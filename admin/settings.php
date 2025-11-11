@@ -1,467 +1,824 @@
-<?php
+<?php declare(strict_types=1);
 
-// --- STEP 1: PHP LOGIC & DATA FETCHING ---
 require_once __DIR__ . '/../includes/config.php';
 require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/functions.php';
 
 baby_katha_require_admin();
 
-// --- All helper functions from your original file (unchanged) ---
-if (!function_exists('baby_katha_slugify')) { function baby_katha_slugify(string $value, int $maxLength = 50): string { $value = strtolower($value); $value = preg_replace('/[^a-z0-9]+/i', '_', $value); $value = trim((string)$value, '_'); if ($value === '') { try { $value = 'role_' . bin2hex(random_bytes(3)); } catch (Exception $e) { $value = 'role_' . substr(sha1((string)mt_rand()), 0, 6); } } if (strlen($value) > $maxLength) { $value = substr($value, 0, $maxLength); $value = rtrim($value, '_'); } return $value; } }
-if (!function_exists('baby_katha_ensure_admin_roles_table')) { function baby_katha_ensure_admin_roles_table(PDO $pdo): void { $pdo->exec("CREATE TABLE IF NOT EXISTS admin_roles (id INT UNSIGNED NOT NULL AUTO_INCREMENT, name VARCHAR(100) NOT NULL, slug VARCHAR(50) NOT NULL UNIQUE, description VARCHAR(255) NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, PRIMARY KEY (id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"); } }
-if (!function_exists('baby_katha_fetch_admin_roles')) { function baby_katha_fetch_admin_roles(PDO $pdo): array { $statement = $pdo->query('SELECT id, name, slug, description FROM admin_roles ORDER BY name ASC'); return $statement ? $statement->fetchAll(PDO::FETCH_ASSOC) : []; } }
-if (!function_exists('baby_katha_seed_admin_roles')) { function baby_katha_seed_admin_roles(PDO $pdo): void { $defaults = [['name' => 'Super Admin', 'slug' => 'super_admin', 'description' => 'Full access to every feature.'], ['name' => 'Manager', 'slug' => 'manager', 'description' => 'Can manage orders and products.'], ['name' => 'Editor', 'slug' => 'editor', 'description' => 'Can update products but has limited access.'], ['name' => 'Viewer', 'slug' => 'viewer', 'description' => 'Read-only access to dashboard insights.']]; $insertSql = "INSERT INTO admin_roles (name, slug, description) VALUES (:name, :slug, :description) ON DUPLICATE KEY UPDATE name = VALUES(name), description = VALUES(description), updated_at = CURRENT_TIMESTAMP"; $statement = $pdo->prepare($insertSql); foreach ($defaults as $role) { $statement->execute($role); } } }
-if (!function_exists('baby_katha_admin_role_slug_exists')) { function baby_katha_admin_role_slug_exists(PDO $pdo, string $slug): bool { $statement = $pdo->prepare('SELECT COUNT(*) FROM admin_roles WHERE slug = :slug'); $statement->execute(['slug' => $slug]); return (int)$statement->fetchColumn() > 0; } }
-if (!function_exists('baby_katha_admin_role_display_name')) { function baby_katha_admin_role_display_name(string $roleSlug, array $roles): string { foreach ($roles as $roleRow) { if (($roleRow['slug'] ?? '') === $roleSlug) { return (string)($roleRow['name'] ?? $roleSlug); } } if ($roleSlug === '') { return 'Admin'; } $fallback = str_replace(['_', '-'], ' ', $roleSlug); $fallback = preg_replace('/\s+/', ' ', $fallback); return ucwords(trim((string)$fallback)); } }
-if (!function_exists('baby_katha_generate_invite_token')) { function baby_katha_generate_invite_token(): string { try { return bin2hex(random_bytes(16)); } catch (Exception $e) { return sha1(uniqid('', true)); } } }
-if (!function_exists('baby_katha_ensure_admin_invitations_table')) { function baby_katha_ensure_admin_invitations_table(PDO $pdo): void { $pdo->exec("CREATE TABLE IF NOT EXISTS admin_invitations (id INT UNSIGNED NOT NULL AUTO_INCREMENT, email VARCHAR(150) NOT NULL, role_slug VARCHAR(50) NOT NULL, token VARCHAR(64) NOT NULL UNIQUE, status VARCHAR(20) NOT NULL DEFAULT 'pending', invited_by INT UNSIGNED NULL, expires_at DATETIME NULL, accepted_at DATETIME NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, PRIMARY KEY (id), INDEX idx_admin_invitations_email (email), INDEX idx_admin_invitations_status (status), CONSTRAINT fk_admin_invited_by FOREIGN KEY (invited_by) REFERENCES admin_users(id) ON DELETE SET NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"); } }
-if (!function_exists('baby_katha_fetch_admin_invitations')) { function baby_katha_fetch_admin_invitations(PDO $pdo, int $limit = 10): array { $sql = "SELECT inv.id, inv.email, inv.role_slug, inv.token, inv.status, inv.expires_at, inv.accepted_at, inv.created_at, inv.invited_by, inviter.name AS inviter_name FROM admin_invitations AS inv LEFT JOIN admin_users AS inviter ON inviter.id = inv.invited_by ORDER BY inv.created_at DESC LIMIT :limit"; $statement = $pdo->prepare($sql); $statement->bindValue(':limit', max(1, $limit), PDO::PARAM_INT); $statement->execute(); return $statement->fetchAll(PDO::FETCH_ASSOC) ?: []; } }
-if (!function_exists('baby_katha_admin_pending_invite_exists')) { function baby_katha_admin_pending_invite_exists(PDO $pdo, string $email): bool { $statement = $pdo->prepare('SELECT COUNT(*) FROM admin_invitations WHERE email = :email AND status = :status'); $statement->execute(['email' => $email, 'status' => 'pending']); return (int)$statement->fetchColumn() > 0; } }
-
-// --- Variable Initialization & Form Handling ---
 $pdo = baby_katha_db();
 $currentAdmin = baby_katha_current_admin();
-if ($currentAdmin === null) { baby_katha_redirect('admin/login.php'); }
+$currentAdminId = (int)($currentAdmin['id'] ?? 0);
+$currentAdminRole = $currentAdmin['role'] ?? 'super_admin';
 
-// --- Initialize Feature Status & Data ---
-try { $pdo->query('SELECT 1 FROM admin_roles LIMIT 1'); $roleTableReady = true; } catch (PDOException $e) { $roleTableReady = false; }
-try { $pdo->query('SELECT 1 FROM admin_invitations LIMIT 1'); $inviteTableReady = true; } catch (PDOException $e) { $inviteTableReady = false; }
-$roleFeatureStatus = ['enabled' => $roleTableReady, 'message' => $roleTableReady ? '' : 'The `admin_roles` table is missing. This feature cannot be used.'];
-$inviteFeatureStatus = ['enabled' => $inviteTableReady, 'message' => $inviteTableReady ? '' : 'The `admin_invitations` table is missing. This feature cannot be used.'];
-$roles = $roleTableReady ? baby_katha_fetch_admin_roles($pdo) : [];
-$invitations = $inviteTableReady ? baby_katha_fetch_admin_invitations($pdo, 15) : [];
+const PERMISSION_CATEGORIES = [
+    'orders'     => 'Orders & Fulfilment',
+    'catalog'    => 'Catalog & Inventory',
+    'customers'  => 'Customers & Support',
+    'marketing'  => 'Marketing & Tracking',
+    'finance'    => 'Finance & Reconciliation',
+    'reports'    => 'Reporting & Insights',
+    'team'       => 'Team & HR',
+    'settings'   => 'Platform Settings',
+];
 
-// --- NEW: Define avatar upload paths ---
-$avatar_upload_dir = __DIR__ . '/../storage/uploads/avatars/';
-$avatar_upload_url = BASE_URL . '/storage/uploads/avatars/';
+$permissionCatalog = [
+    'orders.view'        => ['label' => 'View Orders',            'category' => 'orders',    'description' => 'View orders list and read basic order details.'],
+    'orders.fulfill'     => ['label' => 'Fulfil / Update Orders', 'category' => 'orders',    'description' => 'Update order statuses, assign couriers, or cancel orders.'],
+    'catalog.manage'     => ['label' => 'Manage Catalog',         'category' => 'catalog',   'description' => 'Create and edit products, bundles, and landing pages.'],
+    'inventory.adjust'   => ['label' => 'Adjust Inventory',       'category' => 'catalog',   'description' => 'Change stock levels and batches.'],
+    'customers.manage'   => ['label' => 'Manage Customers',       'category' => 'customers', 'description' => 'Edit customer profiles, notes, or blacklist entries.'],
+    'support.escalate'   => ['label' => 'Escalate Support Cases', 'category' => 'customers', 'description' => 'Escalate complaints and issue refunds or replacements.'],
+    'marketing.manage'   => ['label' => 'Manage Campaign Assets', 'category' => 'marketing', 'description' => 'Update pixels, GTM IDs, coupons, and automations.'],
+    'finance.view'       => ['label' => 'View Finance Dashboard', 'category' => 'finance',   'description' => 'View COD reconciliation, payout status, and invoices.'],
+    'finance.manage'     => ['label' => 'Manage Finance',         'category' => 'finance',   'description' => 'Approve payouts, edit COD adjustments, download statements.'],
+    'reports.view'       => ['label' => 'View BI Reports',        'category' => 'reports',   'description' => 'View dashboards, KPIs, and performance analytics.'],
+    'reports.export'     => ['label' => 'Export Reports',         'category' => 'reports',   'description' => 'Download CSV/Excel data exports.'],
+    'team.manage'        => ['label' => 'Manage Team Accounts',   'category' => 'team',      'description' => 'Create accounts, update roles, and disable access.'],
+    'team.invite'        => ['label' => 'Invite New Admins',      'category' => 'team',      'description' => 'Send invite links to new managers and moderators.'],
+    'settings.manage'    => ['label' => 'Platform Settings',      'category' => 'settings',  'description' => 'Change global configs, integrations, and automation rules.'],
+];
 
-// Ensure avatar directory exists
-if (!is_dir($avatar_upload_dir)) {
-    mkdir($avatar_upload_dir, 0777, true);
-}
+$defaultRoleMatrix = [
+    'super_admin' => array_keys($permissionCatalog),
+    'manager'     => ['orders.view','orders.fulfill','catalog.manage','inventory.adjust','customers.manage','marketing.manage','finance.view','reports.view','reports.export','team.invite'],
+    'moderator'   => ['orders.view','orders.fulfill','customers.manage','support.escalate','catalog.manage','marketing.manage','reports.view'],
+    'editor'      => ['catalog.manage','marketing.manage','reports.view'],
+    'viewer'      => ['orders.view','reports.view'],
+];
 
-// --- Check for available columns in admin_users table ---
-$adminColumns = []; 
-$hasRoleColumn = false; 
-$hasLastLoginColumn = false; 
-$hasAvatarColumn = false;
-$hasUpdatedAtColumn = false; // <<< FIXED: ADDED CHECK FOR updated_at
+bootstrap_admin_tables($pdo, $permissionCatalog, $defaultRoleMatrix);
 
-try { 
-    $columnStatement = $pdo->query('SHOW COLUMNS FROM admin_users'); 
-    if ($columnStatement !== false) { 
-        $adminColumns = $columnStatement->fetchAll(PDO::FETCH_COLUMN, 0); 
-    } 
-} catch (PDOException $e) { 
-    $adminColumns = []; 
-} 
-$adminColumns = is_array($adminColumns) ? $adminColumns : []; 
-$hasRoleColumn = in_array('role', $adminColumns, true); 
-$hasLastLoginColumn = in_array('last_login_at', $adminColumns, true); 
-$hasAvatarColumn = in_array('avatar_url', $adminColumns, true);
-$hasUpdatedAtColumn = in_array('updated_at', $adminColumns, true); // <<< FIXED: ADDED CHECK FOR updated_at
+$hasRoleColumn      = table_has_column($pdo, 'admin_users', 'role');
+$hasAvatarColumn    = table_has_column($pdo, 'admin_users', 'avatar_url');
+$hasUpdatedAtColumn = table_has_column($pdo, 'admin_users', 'updated_at');
+$hasLastLoginColumn = table_has_column($pdo, 'admin_users', 'last_login_at');
 
-// Fetch current admin data
-$profileColumns = ['id', 'name', 'email'];
-if ($hasRoleColumn) { $profileColumns[] = 'role'; }
-if ($hasLastLoginColumn) { $profileColumns[] = 'last_login_at'; }
-if ($hasAvatarColumn) { $profileColumns[] = 'avatar_url'; } 
+$roleSuccess = $roleErrors = $permSuccess = $permErrors = $inviteSuccess = $inviteErrors = [];
+$teamAssignSuccess = $teamAssignErrors = [];
+$teamCreateSuccess = $teamCreateErrors = [];
+$profileErrors = [];
+$profileSuccess = null;
 
-$profileSelectList = implode(', ', array_map(function ($column) { return '`' . $column . '`'; }, $profileColumns)); 
-$adminRecord = $pdo->prepare(sprintf('SELECT %s FROM admin_users WHERE id = :id LIMIT 1', $profileSelectList)); 
-$adminRecord->execute(['id' => $currentAdmin['id']]); 
-$databaseAdmin = $adminRecord->fetch(); 
-if (is_array($databaseAdmin)) { 
-    $currentAdmin = array_merge($currentAdmin, $databaseAdmin); 
-} 
-
-// Initialize form variables
-$name = trim((string)($currentAdmin['name'] ?? '')); 
-$email = trim((string)($currentAdmin['email'] ?? '')); 
-$role = trim((string)($currentAdmin['role'] ?? '')); 
-$avatar_url = trim((string)($currentAdmin['avatar_url'] ?? '')); 
-$success = null; 
-$errors = []; 
-$roleSuccess = null; 
-$roleErrors = []; 
-$roleFormData = ['name' => '', 'description' => '', 'slug' => '']; 
-$inviteSuccess = null; 
-$inviteErrors = []; 
-$inviteFormData = ['email' => '', 'role' => $roleTableReady && !empty($roles) ? (string)($roles[0]['slug'] ?? '') : ($role !== '' ? $role : ''), 'expires_in' => '7']; 
 $action = $_POST['action'] ?? null;
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if ($action === 'create_role') {
-        // ... (this entire block is unchanged)
-    } elseif ($action === 'create_invite') {
-        // ... (this entire block is unchanged)
-    } elseif ($action === 'update_profile') {
-        $name = trim((string)($_POST['name'] ?? ''));
-        $email = trim((string)($_POST['email'] ?? ''));
-        $password = (string)($_POST['password'] ?? '');
-        $passwordConfirmation = (string)($_POST['password_confirmation'] ?? '');
-        $remove_avatar = isset($_POST['remove_avatar']) && $_POST['remove_avatar'] == '1';
+function log_admin_event(PDO $pdo, int $adminId, string $action, array $meta = []): void
+{
+    $pdo->prepare('INSERT INTO admin_activity_logs (admin_id, action, meta, created_at) VALUES (:admin_id, :action, :meta, NOW())')
+        ->execute([
+            'admin_id' => $adminId,
+            'action'   => $action,
+            'meta'     => json_encode($meta, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+        ]);
+}
 
-        if ($name === '') { $errors[] = 'Name is required.'; }
-        if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) { $errors[] = 'A valid email is required.'; } else { $check = $pdo->prepare('SELECT id FROM admin_users WHERE email = :email AND id != :id'); $check->execute(['email' => $email, 'id' => $currentAdmin['id']]); if ($check->fetch()) { $errors[] = 'Email is already in use.'; } }
-        if ($password !== '' && (strlen($password) < 8 || $password !== $passwordConfirmation)) { $errors[] = 'Passwords must match and be at least 8 characters.'; }
+function sync_role_permissions(PDO $pdo, string $roleSlug, array $permissionKeys): void
+{
+    $pdo->prepare('DELETE FROM admin_role_permissions WHERE role_slug = :role')->execute(['role' => $roleSlug]);
+    if (empty($permissionKeys)) {
+        return;
+    }
+    $insert = $pdo->prepare('INSERT INTO admin_role_permissions (role_slug, permission_key) VALUES (:role, :permission)');
+    foreach (array_unique($permissionKeys) as $key) {
+        $insert->execute(['role' => $roleSlug, 'permission' => $key]);
+    }
+}
 
-        $new_avatar_path = $avatar_url; 
-        if ($hasAvatarColumn && $remove_avatar) {
-            if ($avatar_url && file_exists($avatar_upload_dir . basename($avatar_url))) {
-                unlink($avatar_upload_dir . basename($avatar_url));
-            }
-            $new_avatar_path = null;
-        } elseif ($hasAvatarColumn && isset($_FILES['avatar']) && $_FILES['avatar']['error'] === UPLOAD_ERR_OK) {
-            $allowed_types = ['image/jpeg', 'image/png', 'image/gif'];
-            if (in_array($_FILES['avatar']['type'], $allowed_types) && $_FILES['avatar']['size'] < 2000000) {
-                if ($avatar_url && file_exists($avatar_upload_dir . basename($avatar_url))) {
-                    unlink($avatar_upload_dir . basename($avatar_url));
-                }
-                $ext = pathinfo($_FILES['avatar']['name'], PATHINFO_EXTENSION);
-                $avatar_filename = 'admin_' . $currentAdmin['id'] . '_' . time() . '.' . $ext;
-                if (move_uploaded_file($_FILES['avatar']['tmp_name'], $avatar_upload_dir . $avatar_filename)) {
-                    $new_avatar_path = $avatar_upload_url . $avatar_filename;
-                } else {
-                    $errors[] = 'Could not upload profile picture.';
-                }
-            } else {
-                $errors[] = 'Invalid file. Please upload a JPG, PNG, or GIF under 2MB.';
-            }
-        }
+function table_has_column(PDO $pdo, string $table, string $column): bool
+{
+    static $cache = [];
+    $key = $table . ':' . $column;
+    if (array_key_exists($key, $cache)) {
+        return $cache[$key];
+    }
 
-        if (empty($errors)) {
-            $updateSql = 'UPDATE admin_users SET name = :name, email = :email';
-            $params = ['name' => $name, 'email' => $email, 'id' => $currentAdmin['id']];
-            
-            if ($password !== '') {
-                $updateSql .= ', password_hash = :password_hash';
-                $params['password_hash'] = password_hash($password, PASSWORD_BCRYPT);
-            }
-            if ($hasAvatarColumn) { 
-                $updateSql .= ', avatar_url = :avatar_url';
-                $params['avatar_url'] = $new_avatar_path;
-            }
-            
-            // <<< FIXED: ONLY ADD updated_at IF THE COLUMN EXISTS >>>
-            if ($hasUpdatedAtColumn) {
-                $updateSql .= ', updated_at = CURRENT_TIMESTAMP';
-            }
-            
-            $updateSql .= ' WHERE id = :id'; // This is now the final part
-            
-            $update = $pdo->prepare($updateSql);
-            $update->execute($params);
+    if (!preg_match('/^[A-Za-z0-9_]+$/', $table)) {
+        $cache[$key] = false;
+        return false;
+    }
 
-            // Refresh session data
-            $refreshedAdmin = $pdo->prepare(sprintf('SELECT %s FROM admin_users WHERE id = :id', $profileSelectList));
-            $refreshedAdmin->execute(['id' => $currentAdmin['id']]);
-            $dbAdminData = $refreshedAdmin->fetch(PDO::FETCH_ASSOC);
-            if ($dbAdminData) {
-                baby_katha_login_admin($dbAdminData);
-                $avatar_url = $dbAdminData['avatar_url'] ?? $avatar_url; // Update avatar variable for the page
-            }
-            
-            $success = 'Profile updated successfully.';
+    $quotedColumn = $pdo->quote($column);
+    $sql = sprintf('SHOW COLUMNS FROM `%s` LIKE %s', $table, $quotedColumn);
+    $stmt = $pdo->query($sql);
+    $cache[$key] = $stmt && $stmt->fetchColumn();
+    return (bool)$cache[$key];
+}
+
+function bootstrap_admin_tables(PDO $pdo, array $permissionCatalog, array $defaultRoleMatrix): void
+{
+    $pdo->exec("CREATE TABLE IF NOT EXISTS admin_roles (id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, name VARCHAR(100) NOT NULL, slug VARCHAR(50) NOT NULL UNIQUE, description VARCHAR(255) NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    $pdo->exec("CREATE TABLE IF NOT EXISTS admin_permissions (id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, key_name VARCHAR(100) NOT NULL UNIQUE, label VARCHAR(120) NOT NULL, category VARCHAR(50) NOT NULL, description VARCHAR(255) NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    $pdo->exec("CREATE TABLE IF NOT EXISTS admin_role_permissions (id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, role_slug VARCHAR(50) NOT NULL, permission_key VARCHAR(100) NOT NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, UNIQUE KEY uniq_role_permission (role_slug, permission_key), CONSTRAINT fk_role_permission_role FOREIGN KEY (role_slug) REFERENCES admin_roles (slug) ON DELETE CASCADE, CONSTRAINT fk_role_permission_perm FOREIGN KEY (permission_key) REFERENCES admin_permissions (key_name) ON DELETE CASCADE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    $pdo->exec("CREATE TABLE IF NOT EXISTS admin_activity_logs (id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, admin_id INT UNSIGNED NULL, action VARCHAR(120) NOT NULL, meta JSON NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, INDEX idx_admin (admin_id), INDEX idx_action (action), CONSTRAINT fk_admin_activity_admin FOREIGN KEY (admin_id) REFERENCES admin_users (id) ON DELETE SET NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    $pdo->exec("CREATE TABLE IF NOT EXISTS admin_invitations (id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, email VARCHAR(150) NOT NULL, role_slug VARCHAR(50) NOT NULL, token VARCHAR(64) NOT NULL UNIQUE, status ENUM('pending','accepted','expired') NOT NULL DEFAULT 'pending', invited_by INT UNSIGNED NULL, expires_at DATETIME NULL, accepted_at DATETIME NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, CONSTRAINT fk_invite_role FOREIGN KEY (role_slug) REFERENCES admin_roles (slug) ON DELETE CASCADE, CONSTRAINT fk_invite_admin FOREIGN KEY (invited_by) REFERENCES admin_users (id) ON DELETE SET NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
+    $upsertRole = $pdo->prepare("INSERT INTO admin_roles (name, slug, description) VALUES (:name, :slug, :description) ON DUPLICATE KEY UPDATE name = VALUES(name), description = VALUES(description)");
+    foreach ($defaultRoleMatrix as $slug => $permissions) {
+        $label = ucwords(str_replace('_', ' ', $slug));
+        $upsertRole->execute(['name' => $label, 'slug' => $slug, 'description' => ucfirst($label) . ' role']);
+    }
+
+    $insertPermission = $pdo->prepare("INSERT INTO admin_permissions (key_name, label, category, description) VALUES (:key, :label, :category, :description) ON DUPLICATE KEY UPDATE label = VALUES(label), category = VALUES(category), description = VALUES(description)");
+    foreach ($permissionCatalog as $key => $meta) {
+        $insertPermission->execute(['key' => $key, 'label' => $meta['label'], 'category' => $meta['category'], 'description' => $meta['description']]);
+    }
+
+    $roleHasPerm = $pdo->prepare('SELECT COUNT(*) FROM admin_role_permissions WHERE role_slug = :role');
+    foreach ($defaultRoleMatrix as $slug => $permissions) {
+        $roleHasPerm->execute(['role' => $slug]);
+        if ((int)$roleHasPerm->fetchColumn() === 0) {
+            sync_role_permissions($pdo, $slug, $permissions);
         }
     }
 }
 
-// Final variables for display
-$currentRoleLabel = $hasRoleColumn ? baby_katha_admin_role_display_name($role, $roles) : 'Admin';
-$lastLoginLabel = ($hasLastLoginColumn && !empty($currentAdmin['last_login_at'] ?? null)) ? date('M d, Y g:i A', strtotime($currentAdmin['last_login_at'])) : 'Never';
+function fetch_roles(PDO $pdo): array
+{
+    $stmt = $pdo->query('SELECT id, name, slug, description FROM admin_roles ORDER BY name');
+    return $stmt ? $stmt->fetchAll(PDO::FETCH_ASSOC) : [];
+}
+
+function fetch_role_permissions(PDO $pdo): array
+{
+    $stmt = $pdo->query('SELECT role_slug, permission_key FROM admin_role_permissions');
+    $map = [];
+    while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+        $map[$row['role_slug']][] = $row['permission_key'];
+    }
+    return $map;
+}
+
+function fetch_admin_users(PDO $pdo): array
+{
+    $select = 'id, name, email';
+    if (table_has_column($pdo, 'admin_users', 'role')) {
+        $select .= ', role';
+    }
+    if (table_has_column($pdo, 'admin_users', 'last_login_at')) {
+        $select .= ', last_login_at';
+    }
+    $stmt = $pdo->query("SELECT {$select} FROM admin_users ORDER BY name");
+    return $stmt ? $stmt->fetchAll(PDO::FETCH_ASSOC) : [];
+}
+
+function fetch_admin_invitations(PDO $pdo, int $limit = 20): array
+{
+    $sql = "SELECT inv.*, inviter.name AS inviter_name FROM admin_invitations AS inv LEFT JOIN admin_users AS inviter ON inviter.id = inv.invited_by ORDER BY inv.created_at DESC LIMIT :limit";
+    $stmt = $pdo->prepare($sql);
+    $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+    $stmt->execute();
+    return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+}
+
+function fetch_activity_logs(PDO $pdo, int $limit = 15): array
+{
+    $sql = "SELECT l.id, l.admin_id, l.action, l.meta, l.created_at, u.name AS admin_name FROM admin_activity_logs AS l LEFT JOIN admin_users AS u ON u.id = l.admin_id ORDER BY l.created_at DESC LIMIT :limit";
+    $stmt = $pdo->prepare($sql);
+    $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+    $stmt->execute();
+    return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+}
+
+if (!function_exists('baby_katha_admin_role_display_name')) {
+    function baby_katha_admin_role_display_name(string $roleSlug, array $roles): string
+    {
+        foreach ($roles as $roleRow) {
+            if (($roleRow['slug'] ?? '') === $roleSlug) {
+                return (string)($roleRow['name'] ?? $roleSlug);
+            }
+        }
+        if ($roleSlug === '') {
+            return 'Admin';
+        }
+        $fallback = str_replace(['_', '-'], ' ', $roleSlug);
+        $fallback = preg_replace('/\s+/', ' ', $fallback);
+        return ucwords(trim((string)$fallback));
+    }
+}
+
+$rolePermissionsMap = fetch_role_permissions($pdo);
+$roles = fetch_roles($pdo);
+$adminUsers = fetch_admin_users($pdo);
+$invitations = fetch_admin_invitations($pdo);
+$activityLogs = fetch_activity_logs($pdo);
+
+$currentRolePermissions = $rolePermissionsMap[$currentAdminRole] ?? [];
+$canManageTeam = in_array('team.manage', $currentRolePermissions, true) || $currentAdminRole === 'super_admin';
+$canInvite = in_array('team.invite', $currentRolePermissions, true) || $currentAdminRole === 'super_admin';
+
+$avatarUrl = $currentAdmin['avatar_url'] ?? null;
+$name = $currentAdmin['name'] ?? '';
+$email = $currentAdmin['email'] ?? '';
+
+
+$profileSuccess = null;
+
+if (($action === 'update_profile')) {
+    $name = trim($_POST['name'] ?? '');
+    $email = trim($_POST['email'] ?? '');
+    $password = $_POST['password'] ?? '';
+    $passwordConfirmation = $_POST['password_confirmation'] ?? '';
+
+    if ($name === '') {
+        $profileErrors[] = 'Name is required.';
+    }
+    if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $profileErrors[] = 'A valid email is required.';
+    }
+    if ($password !== '' && $password !== $passwordConfirmation) {
+        $profileErrors[] = 'Passwords do not match.';
+    }
+
+    if ($hasAvatarColumn && isset($_FILES['avatar']) && $_FILES['avatar']['error'] === UPLOAD_ERR_OK) {
+        $file = $_FILES['avatar'];
+        $sizeLimit = 2 * 1024 * 1024;
+        $allowedTypes = ['image/jpeg','image/png','image/gif'];
+        if (!in_array($file['type'], $allowedTypes, true) || $file['size'] > $sizeLimit) {
+            $profileErrors[] = 'Avatar must be JPG, PNG, or GIF under 2MB.';
+        } else {
+            $uploadDir = __DIR__ . '/../storage/uploads/avatars';
+            if (!is_dir($uploadDir)) {
+                mkdir($uploadDir, 0775, true);
+            }
+            $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+            $avatarFile = 'admin_' . $currentAdminId . '_' . time() . '.' . $ext;
+            $destination = $uploadDir . '/' . $avatarFile;
+            if (!move_uploaded_file($file['tmp_name'], $destination)) {
+                $profileErrors[] = 'Failed to upload avatar.';
+            } else {
+                $avatarUrl = 'storage/uploads/avatars/' . $avatarFile;
+            }
+        }
+    }
+
+    if ($hasAvatarColumn && isset($_POST['remove_avatar'])) {
+        $avatarUrl = null;
+    }
+
+    if (empty($profileErrors)) {
+        $sql = 'UPDATE admin_users SET name = :name, email = :email';
+        $params = ['name' => $name, 'email' => $email, 'id' => $currentAdminId];
+        if ($password !== '') {
+            $sql .= ', password_hash = :password_hash';
+            $params['password_hash'] = password_hash($password, PASSWORD_BCRYPT, ['cost' => 12]);
+        }
+        if ($hasAvatarColumn) {
+            $sql .= ', avatar_url = :avatar_url';
+            $params['avatar_url'] = $avatarUrl;
+        }
+        if ($hasUpdatedAtColumn) {
+            $sql .= ', updated_at = CURRENT_TIMESTAMP';
+        }
+        $sql .= ' WHERE id = :id';
+        $pdo->prepare($sql)->execute($params);
+        $profileSuccess = 'Profile updated successfully.';
+        log_admin_event($pdo, $currentAdminId, 'profile.updated');
+    }
+}
+
+if ($action === 'create_role' && $canManageTeam) {
+    $roleName = trim($_POST['role_name'] ?? '');
+    $roleSlug = trim($_POST['role_slug'] ?? '');
+    $roleDescription = trim($_POST['role_description'] ?? '');
+    $selectedPermissions = $_POST['permissions'] ?? [];
+    if ($roleName === '') {
+        $roleErrors[] = 'Role name is required.';
+    }
+    if ($roleSlug === '') {
+        $roleSlug = baby_katha_slugify($roleName);
+    } else {
+        $roleSlug = baby_katha_slugify($roleSlug);
+    }
+    if (empty($roleErrors)) {
+        $exists = $pdo->prepare('SELECT COUNT(*) FROM admin_roles WHERE slug = :slug');
+        $exists->execute(['slug' => $roleSlug]);
+        if ($exists->fetchColumn() > 0) {
+            $roleErrors[] = 'Role slug already exists.';
+        }
+    }
+    if (empty($roleErrors)) {
+        $pdo->prepare('INSERT INTO admin_roles (name, slug, description) VALUES (:name, :slug, :description)')
+            ->execute([
+                'name' => $roleName,
+                'slug' => $roleSlug,
+                'description' => $roleDescription !== '' ? $roleDescription : null,
+            ]);
+        sync_role_permissions($pdo, $roleSlug, $selectedPermissions);
+        $roleSuccess[] = 'Role created successfully.';
+        log_admin_event($pdo, $currentAdminId, 'role.created', ['role' => $roleSlug]);
+    }
+}
+
+if ($action === 'update_role_permissions' && $canManageTeam) {
+    $targetRole = $_POST['target_role'] ?? '';
+    $selectedPerms = $_POST['role_permissions'] ?? [];
+    if ($targetRole === '') {
+        $permErrors[] = 'Select a role to update.';
+    } else {
+        sync_role_permissions($pdo, $targetRole, $selectedPerms);
+        $permSuccess[] = 'Permissions updated.';
+        log_admin_event($pdo, $currentAdminId, 'role.permissions_updated', ['role' => $targetRole]);
+    }
+}
+
+if ($action === 'assign_user_role' && $canManageTeam && $hasRoleColumn) {
+    $userId = (int)($_POST['user_id'] ?? 0);
+    $roleSlug = $_POST['role_slug'] ?? '';
+    if ($userId === 0 || $roleSlug === '') {
+        $teamAssignErrors[] = 'User and role are required.';
+    } else {
+        $exists = $pdo->prepare('SELECT COUNT(*) FROM admin_roles WHERE slug = :slug');
+        $exists->execute(['slug' => $roleSlug]);
+        if ($exists->fetchColumn() == 0) {
+            $teamAssignErrors[] = 'Invalid role selected.';
+        } else {
+            $pdo->prepare('UPDATE admin_users SET role = :role WHERE id = :id')->execute(['role' => $roleSlug, 'id' => $userId]);
+            $teamAssignSuccess[] = 'User role updated.';
+            log_admin_event($pdo, $currentAdminId, 'user.role_updated', ['user_id' => $userId, 'role' => $roleSlug]);
+        }
+    }
+}
+
+if ($action === 'create_admin_user' && $canManageTeam) {
+    $newName = trim($_POST['new_admin_name'] ?? '');
+    $newEmail = trim($_POST['new_admin_email'] ?? '');
+    $newPassword = $_POST['new_admin_password'] ?? '';
+    $newRole = $_POST['new_admin_role'] ?? '';
+
+    if ($newName === '') {
+        $teamCreateErrors[] = 'Full name is required.';
+    }
+    if ($newEmail === '' || !filter_var($newEmail, FILTER_VALIDATE_EMAIL)) {
+        $teamCreateErrors[] = 'A valid email address is required.';
+    }
+    if ($newPassword === '' || strlen($newPassword) < 6) {
+        $teamCreateErrors[] = 'Password must be at least 6 characters.';
+    }
+
+    if ($hasRoleColumn) {
+        $validRoleSlugs = array_map(static fn(array $role): string => (string)($role['slug'] ?? ''), $roles);
+        if ($newRole === '' || !in_array($newRole, $validRoleSlugs, true)) {
+            $newRole = $validRoleSlugs[0] ?? 'viewer';
+        }
+    }
+
+    if (empty($teamCreateErrors)) {
+        $exists = $pdo->prepare('SELECT COUNT(*) FROM admin_users WHERE email = :email');
+        $exists->execute(['email' => $newEmail]);
+        if ($exists->fetchColumn() > 0) {
+            $teamCreateErrors[] = 'An account with that email already exists.';
+        }
+    }
+
+    if (empty($teamCreateErrors)) {
+        $insertSql = 'INSERT INTO admin_users (name, email, password_hash';
+        $placeholders = 'VALUES (:name, :email, :password_hash';
+        $params = [
+            'name' => $newName,
+            'email' => $newEmail,
+            'password_hash' => password_hash($newPassword, PASSWORD_BCRYPT, ['cost' => 12]),
+        ];
+
+        if ($hasRoleColumn) {
+            $insertSql .= ', role';
+            $placeholders .= ', :role';
+            $params['role'] = $newRole;
+        }
+
+        $insertSql .= ') ';
+        $placeholders .= ')';
+        $finalSql = $insertSql . $placeholders;
+        $pdo->prepare($finalSql)->execute($params);
+
+        $teamCreateSuccess[] = 'Administrator account created for ' . $newEmail . '.';
+        log_admin_event($pdo, $currentAdminId, 'user.created', ['email' => $newEmail, 'role' => $params['role'] ?? null]);
+    }
+}
+
+if ($action === 'create_invite' && $canInvite) {
+    $inviteEmail = trim($_POST['invite_email'] ?? '');
+    $inviteRole  = trim($_POST['invite_role'] ?? '');
+    $expiresIn   = (int)($_POST['invite_expiry'] ?? 7);
+    if ($inviteEmail === '' || !filter_var($inviteEmail, FILTER_VALIDATE_EMAIL)) {
+        $inviteErrors[] = 'A valid email address is required for invitations.';
+    }
+    if ($inviteRole === '') {
+        $inviteErrors[] = 'Select a role for the invite.';
+    }
+    if (empty($inviteErrors)) {
+        $token = bin2hex(random_bytes(16));
+        $expiresAt = (new DateTimeImmutable("+{$expiresIn} days"))->format('Y-m-d H:i:s');
+        $pdo->prepare('INSERT INTO admin_invitations (email, role_slug, token, invited_by, expires_at) VALUES (:email, :role, :token, :invited_by, :expires_at)')
+            ->execute([
+                'email' => $inviteEmail,
+                'role' => $inviteRole,
+                'token' => $token,
+                'invited_by' => $currentAdminId ?: null,
+                'expires_at' => $expiresAt,
+            ]);
+        $inviteSuccess[] = 'Invitation created. Share: ' . rtrim(BASE_URL, '/') . '/admin/accept-invite.php?token=' . $token;
+        log_admin_event($pdo, $currentAdminId, 'invite.created', ['email' => $inviteEmail, 'role' => $inviteRole]);
+    }
+}
+
+$rolePermissionsMap = fetch_role_permissions($pdo);
+$roles = fetch_roles($pdo);
+$adminUsers = fetch_admin_users($pdo);
+$invitations = fetch_admin_invitations($pdo);
+$activityLogs = fetch_activity_logs($pdo);
+
+$lastLoginLabel = ($hasLastLoginColumn && !empty($currentAdmin['last_login_at'] ?? null))
+    ? date('M d, Y g:i A', strtotime($currentAdmin['last_login_at']))
+    : 'Never';
 
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<!-- ======================================================= -->
-<!-- ============= REBUILT ADMIN SETTINGS INTERFACE =========== -->
-<!-- ======================================================= -->
+
 <div class="space-y-8">
     <div>
-        <h1 class="text-2xl font-semibold text-gray-900">Admin Settings</h1>
-        <p class="mt-1 text-sm text-gray-600">Manage your profile, security, and team access for the dashboard.</p>
+        <p class="text-xs font-semibold uppercase tracking-wide text-indigo-600">Control Room</p>
+        <h1 class="text-2xl font-bold text-slate-900 mt-1">Administrator Settings</h1>
+        <p class="text-sm text-slate-600">Maintain your profile, assign roles, and orchestrate advanced permissions for the entire commerce operations team.</p>
     </div>
 
-    <!-- Tab Navigation -->
-    <div>
-        <div class="border-b border-gray-200">
-            <nav class="-mb-px flex space-x-6" aria-label="Tabs">
-                <a href="#" id="tab-profile" class="tab-link border-indigo-500 text-indigo-600 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm">
-                    Profile & Security
-                </a>
-                <a href="#" id="tab-users" class="tab-link border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm">
-                    User Management
-                </a>
-            </nav>
-        </div>
+    <div class="border-b border-gray-200">
+        <nav class="-mb-px flex flex-wrap gap-4 text-sm font-medium" aria-label="Tabs">
+            <a href="#" data-panel="profile" class="tab-btn border-indigo-500 text-indigo-600 whitespace-nowrap py-3 border-b-2">Profile & Security</a>
+            <a href="#" data-panel="roles" class="tab-btn border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-3 border-b-2">Roles & Permissions</a>
+            <a href="#" data-panel="team" class="tab-btn border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-3 border-b-2">Team & Invitations</a>
+            <a href="#" data-panel="activity" class="tab-btn border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-3 border-b-2">Security & Activity</a>
+        </nav>
     </div>
 
-    <!-- Tab Content -->
-    <div>
-        <!-- PROFILE & SECURITY TAB -->
-        <div id="panel-profile" class="tab-panel space-y-8">
-             <form method="post" enctype="multipart/form-data">
-                <input type="hidden" name="action" value="update_profile">
-                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                    <!-- Left Column: Update Form -->
-                    <div class="lg:col-span-2 bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-                        <h2 class="text-lg font-semibold text-gray-800">Profile Details</h2>
-                        <p class="mt-1 text-sm text-gray-500">Update your name, email, and password.</p>
-                        
-                        <?php if (!empty($success) && ($action === 'update_profile' || $action === null)): ?>
-                            <div class="mt-4 rounded-lg bg-green-50 border border-green-200 text-green-700 px-4 py-3"><?php echo htmlspecialchars($success); ?></div>
-                        <?php endif; ?>
-                        <?php if (!empty($errors)): ?>
-                            <div class="mt-4 rounded-lg bg-red-50 border border-red-200 text-red-700 px-4 py-3 space-y-1">
-                                <?php foreach ($errors as $message): ?><p><?php echo htmlspecialchars($message); ?></p><?php endforeach; ?>
-                            </div>
-                        <?php endif; ?>
-
-                        <div class="mt-6 space-y-6">
-                            <div>
-                                <label for="name" class="block text-sm font-medium text-gray-700">Full Name</label>
-                                <input type="text" id="name" name="name" value="<?php echo htmlspecialchars($name); ?>" class="mt-1 block w-full rounded-lg border-gray-300" required>
-                            </div>
-                            <div>
-                                <label for="email" class="block text-sm font-medium text-gray-700">Email Address</label>
-                                <input type="email" id="email" name="email" value="<?php echo htmlspecialchars($email); ?>" class="mt-1 block w-full rounded-lg border-gray-300" required>
-                            </div>
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                <div>
-                                    <label for="password" class="block text-sm font-medium text-gray-700">New Password</label>
-                                    <input type="password" id="password" name="password" placeholder="Leave blank to keep current" class="mt-1 block w-full rounded-lg border-gray-300">
-                                </div>
-                                <div>
-                                    <label for="password_confirmation" class="block text-sm font-medium text-gray-700">Confirm Password</label>
-                                    <input type="password" id="password_confirmation" name="password_confirmation" class="mt-1 block w-full rounded-lg border-gray-300">
-                                </div>
-                            </div>
-                        </div>
+    <div id="panel-profile" class="panel space-y-8">
+        <form method="post" enctype="multipart/form-data" class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <input type="hidden" name="action" value="update_profile">
+            <div class="lg:col-span-2 bg-white border border-gray-100 rounded-2xl shadow-sm p-6 space-y-6">
+                <div>
+                    <h2 class="text-lg font-semibold text-slate-900">Profile & Credentials</h2>
+                    <p class="text-sm text-slate-500">Keep your login and contact information accurate.</p>
+                </div>
+                <?php if (!empty($profileSuccess)): ?>
+                    <div class="rounded-lg bg-green-50 border border-green-200 text-green-800 px-4 py-3"><?php echo htmlspecialchars($profileSuccess); ?></div>
+                <?php endif; ?>
+                <?php if (!empty($profileErrors)): ?>
+                    <div class="rounded-lg bg-red-50 border border-red-200 text-red-700 px-4 py-3 space-y-1">
+                        <?php foreach ($profileErrors as $message): ?><p><?php echo htmlspecialchars($message); ?></p><?php endforeach; ?>
                     </div>
-                    <!-- Right Column: Account & Picture -->
-                    <div class="lg:col-span-1 space-y-8">
-                        <?php if($hasAvatarColumn): ?>
-                        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-                            <h2 class="text-lg font-semibold text-gray-800">Profile Picture</h2>
-                             <div class="mt-4 flex flex-col items-center space-y-4">
-                                <img id="avatar-preview" class="h-24 w-24 rounded-full object-cover bg-gray-200" src="<?php echo $avatar_url ?: 'https://ui-avatars.com/api/?name=' . urlencode($name) . '&background=random'; ?>" alt="Profile Picture">
-                                <input type="file" name="avatar" id="avatar-input" class="hidden">
-                                <button type="button" onclick="document.getElementById('avatar-input').click()" class="text-sm font-medium text-indigo-600 hover:text-indigo-500">Change Picture</button>
-                                <?php if($avatar_url): ?>
-                                <div class="flex items-center">
-                                    <input type="checkbox" id="remove_avatar" name="remove_avatar" value="1" class="h-4 w-4 text-indigo-600 border-gray-300 rounded">
-                                    <label for="remove_avatar" class="ml-2 block text-sm text-gray-700">Remove picture</label>
-                                </div>
-                                <?php endif; ?>
-                            </div>
-                        </div>
-                        <?php endif; ?>
-                        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-                            <h2 class="text-lg font-semibold text-gray-800">Account Overview</h2>
-                            <dl class="mt-4 space-y-4 text-sm text-gray-600">
-                                <div class="flex justify-between items-center">
-                                    <dt class="flex items-center"><i class="fas fa-user-shield text-gray-400 w-5 mr-2"></i> Role</dt>
-                                    <dd class="font-semibold text-gray-900 text-right"><?php echo htmlspecialchars($currentRoleLabel); ?></dd>
-                                </div>
-                                <div class="flex justify-between items-center">
-                                    <dt class="flex items-center"><i class="fas fa-clock text-gray-400 w-5 mr-2"></i> Last Login</dt>
-                                    <dd class="font-semibold text-gray-900"><?php echo htmlspecialchars($lastLoginLabel); ?></dd>
-                                </div>
-                            </dl>
-                        </div>
+                <?php endif; ?>
+                <div class="grid gap-4">
+                    <label class="block text-sm font-medium text-slate-700">Full Name
+                        <input type="text" name="name" value="<?php echo htmlspecialchars($name); ?>" class="mt-1 block w-full rounded-lg border-gray-300 focus:ring-indigo-500 focus:border-indigo-500" required>
+                    </label>
+                    <label class="block text-sm font-medium text-slate-700">Email Address
+                        <input type="email" name="email" value="<?php echo htmlspecialchars($email); ?>" class="mt-1 block w-full rounded-lg border-gray-300 focus:ring-indigo-500 focus:border-indigo-500" required>
+                    </label>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <label class="block text-sm font-medium text-slate-700">New Password
+                            <input type="password" name="password" placeholder="Leave blank to keep current" class="mt-1 block w-full rounded-lg border-gray-300 focus:ring-indigo-500 focus:border-indigo-500">
+                        </label>
+                        <label class="block text-sm font-medium text-slate-700">Confirm Password
+                            <input type="password" name="password_confirmation" class="mt-1 block w-full rounded-lg border-gray-300 focus:ring-indigo-500 focus:border-indigo-500">
+                        </label>
                     </div>
-                </div>
-                 <div class="flex justify-end pt-2">
-                    <button type="submit" class="inline-flex items-center px-5 py-2.5 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
-                        Save All Changes
-                    </button>
-                </div>
-            </form>
-        </div>
-
-        <!-- USER MANAGEMENT TAB -->
-        <div id="panel-users" class="tab-panel hidden space-y-8">
-            <!-- (The entire User Management HTML from the previous response goes here, unchanged) -->
-            <!-- Section 1: Role Management -->
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                <div class="lg:col-span-2 bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-                    <h2 class="text-lg font-semibold text-gray-800">Role Management</h2>
-                    <p class="mt-1 text-sm text-gray-500">Create and manage access levels for your team members.</p>
-
-                    <?php if (!$roleFeatureStatus['enabled']): ?>
-                        <div class="mt-4 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 px-4 py-3">
-                            <p class="font-medium">Role Feature Disabled</p>
-                            <p class="text-sm mt-1"><?php echo htmlspecialchars($roleFeatureStatus['message']); ?></p>
-                        </div>
-                    <?php else: ?>
-                        <?php if (!empty($roleSuccess)): ?>
-                            <div class="mt-4 rounded-lg bg-green-50 border border-green-200 text-green-700 px-4 py-3"><?php echo htmlspecialchars($roleSuccess); ?></div>
-                        <?php endif; ?>
-                        <?php if (!empty($roleErrors)): ?>
-                            <div class="mt-4 rounded-lg bg-red-50 border border-red-200 text-red-700 px-4 py-3 space-y-1">
-                                <?php foreach ($roleErrors as $message): ?><p><?php echo htmlspecialchars($message); ?></p><?php endforeach; ?>
-                            </div>
-                        <?php endif; ?>
-                        <form method="post" class="mt-6 space-y-4">
-                            <input type="hidden" name="action" value="create_role">
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div>
-                                    <label for="role_name" class="block text-sm font-medium text-gray-700">Role Name</label>
-                                    <input type="text" id="role_name" name="role_name" value="<?php echo htmlspecialchars($roleFormData['name']); ?>" class="mt-1 block w-full rounded-lg border-gray-300" placeholder="e.g. Content Editor" required>
-                                </div>
-                                <div>
-                                    <label for="role_slug" class="block text-sm font-medium text-gray-700">Identifier (Slug)</label>
-                                    <input type="text" id="role_slug" name="role_slug" value="<?php echo htmlspecialchars($roleFormData['slug']); ?>" class="mt-1 block w-full rounded-lg border-gray-300" placeholder="Auto-generated if blank">
-                                </div>
-                            </div>
-                            <div>
-                                <label for="role_description" class="block text-sm font-medium text-gray-700">Description</label>
-                                <textarea id="role_description" name="role_description" rows="2" class="mt-1 block w-full rounded-lg border-gray-300" placeholder="What can this role do?"><?php echo htmlspecialchars($roleFormData['description']); ?></textarea>
-                            </div>
-                            <div class="flex justify-end">
-                                <button type="submit" class="inline-flex items-center px-4 py-2 text-sm font-medium rounded-lg text-white bg-indigo-600 hover:bg-indigo-700">Create Role</button>
-                            </div>
-                        </form>
-                    <?php endif; ?>
-                </div>
-                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 lg:col-span-1">
-                     <h2 class="text-lg font-semibold text-gray-800">Existing Roles</h2>
-                     <?php if ($roleFeatureStatus['enabled'] && !empty($roles)): ?>
-                        <ul class="mt-4 space-y-3 max-h-96 overflow-y-auto">
-                            <?php foreach ($roles as $roleRow): ?>
-                                <li class="border-b border-gray-100 pb-3">
-                                    <p class="font-medium text-gray-900"><?php echo htmlspecialchars($roleRow['name']); ?></p>
-                                    <p class="text-xs text-gray-500 font-mono"><?php echo htmlspecialchars($roleRow['slug']); ?></p>
-                                    <?php if(!empty($roleRow['description'])): ?><p class="mt-1 text-xs text-gray-600"><?php echo htmlspecialchars($roleRow['description']); ?></p><?php endif; ?>
-                                </li>
-                            <?php endforeach; ?>
-                        </ul>
-                     <?php else: ?>
-                        <p class="mt-4 text-sm text-gray-500">No roles found or feature is disabled.</p>
-                     <?php endif; ?>
                 </div>
             </div>
-             <!-- Section 2: Invitations -->
-            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-                <h2 class="text-lg font-semibold text-gray-800">Invite Team Members</h2>
-                <p class="mt-1 text-sm text-gray-500">Grant dashboard access to new users by sending an invitation.</p>
-                
-                <?php if (!$inviteFeatureStatus['enabled']): ?>
-                    <div class="mt-4 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 px-4 py-3">
-                        <p class="font-medium">Invitation Feature Disabled</p>
-                        <p class="text-sm mt-1"><?php echo htmlspecialchars($inviteFeatureStatus['message']); ?></p>
+            <div class="space-y-6">
+                <div class="bg-white border border-gray-100 rounded-2xl shadow-sm p-6">
+                    <h3 class="text-lg font-semibold text-slate-900">Account Snapshot</h3>
+                    <dl class="mt-4 space-y-3 text-sm text-slate-600">
+                        <div class="flex justify-between">
+                            <dt class="font-medium">Role</dt>
+                            <dd class="text-slate-900 font-semibold"><?php echo htmlspecialchars(ucwords(str_replace('_', ' ', $currentAdminRole))); ?></dd>
+                        </div>
+                        <div class="flex justify-between">
+                            <dt class="font-medium">Last Login</dt>
+                            <dd class="text-slate-900 font-semibold"><?php echo htmlspecialchars($lastLoginLabel); ?></dd>
+                        </div>
+                        <div class="flex justify-between">
+                            <dt class="font-medium">MFA</dt>
+                            <dd class="text-amber-600 font-medium">Disabled</dd>
+                        </div>
+                    </dl>
+                </div>
+                <?php if ($hasAvatarColumn): ?>
+                    <div class="bg-white border border-gray-100 rounded-2xl shadow-sm p-6 space-y-4 text-center">
+                        <div class="flex justify-center">
+                            <img id="avatar-preview" src="<?php echo $avatarUrl ? htmlspecialchars($avatarUrl) : 'https://ui-avatars.com/api/?name=' . urlencode($name) . '&background=random'; ?>" class="h-24 w-24 rounded-full object-cover border border-gray-100" alt="Avatar">
+                        </div>
+                        <input type="file" name="avatar" id="avatar-input" class="hidden">
+                        <div class="flex flex-col gap-2">
+                            <button type="button" onclick="document.getElementById('avatar-input').click()" class="text-sm font-medium text-indigo-600 hover:text-indigo-500">Change Picture</button>
+                            <?php if ($avatarUrl): ?>
+                                <label class="text-xs text-slate-600 inline-flex items-center justify-center gap-2">
+                                    <input type="checkbox" name="remove_avatar" value="1" class="rounded border-gray-300 text-indigo-600">
+                                    Remove current photo
+                                </label>
+                            <?php endif; ?>
+                        </div>
                     </div>
-                <?php else: ?>
-                    <?php if (!empty($inviteSuccess)): ?>
-                        <div class="mt-4 rounded-lg bg-green-50 border border-green-200 text-green-700 px-4 py-3"><?php echo htmlspecialchars($inviteSuccess); ?></div>
-                    <?php endif; ?>
-                    <?php if (!empty($inviteErrors)): ?>
-                        <div class="mt-4 rounded-lg bg-red-50 border border-red-200 text-red-700 px-4 py-3 space-y-1">
-                            <?php foreach ($inviteErrors as $message): ?><p><?php echo htmlspecialchars($message); ?></p><?php endforeach; ?>
-                        </div>
-                    <?php endif; ?>
-                    <form method="post" class="mt-6 grid grid-cols-1 md:grid-cols-6 gap-4 items-end">
-                        <input type="hidden" name="action" value="create_invite">
-                        <div class="md:col-span-3">
-                            <label for="invite_email" class="block text-sm font-medium text-gray-700">Email Address</label>
-                            <input type="email" id="invite_email" name="invite_email" class="mt-1 block w-full rounded-lg border-gray-300" placeholder="teammate@example.com" required>
-                        </div>
-                        <div class="md:col-span-2">
-                            <label for="invite_role" class="block text-sm font-medium text-gray-700">Assign Role</label>
-                            <select id="invite_role" name="invite_role" class="mt-1 block w-full rounded-lg border-gray-300" required>
-                                <?php foreach ($roles as $roleOption): ?>
-                                    <option value="<?php echo htmlspecialchars($roleOption['slug']); ?>"><?php echo htmlspecialchars($roleOption['name']); ?></option>
-                                <?php endforeach; ?>
-                            </select>
-                        </div>
-                        <div class="md:col-span-1">
-                            <button type="submit" class="w-full inline-flex justify-center items-center px-4 py-2 text-sm font-medium rounded-lg text-white bg-indigo-600 hover:bg-indigo-700">Send Invite</button>
-                        </div>
-                    </form>
-                    
-                    <h3 class="mt-8 text-md font-semibold text-gray-800">Recent Invitations</h3>
-                    <?php if (!empty($invitations)): ?>
-                        <div class="mt-3 overflow-x-auto rounded-lg border border-gray-200">
-                            <table class="min-w-full text-sm">
-                                <thead class="bg-gray-50 text-left">
-                                    <tr>
-                                        <th class="px-4 py-2 font-medium text-gray-600">Email</th>
-                                        <th class="px-4 py-2 font-medium text-gray-600">Role</th>
-                                        <th class="px-4 py-2 font-medium text-gray-600">Status</th>
-                                        <th class="px-4 py-2 font-medium text-gray-600">Expires</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="divide-y divide-gray-100">
-                                    <?php foreach ($invitations as $invite): ?>
-                                    <tr>
-                                        <td class="px-4 py-3 text-gray-800"><?php echo htmlspecialchars($invite['email']); ?></td>
-                                        <td class="px-4 py-3 text-gray-600"><?php echo htmlspecialchars(baby_katha_admin_role_display_name($invite['role_slug'], $roles)); ?></td>
-                                        <td class="px-4 py-3"><span class="px-2 py-1 text-xs font-semibold rounded-full <?php echo $invite['status'] === 'pending' ? 'bg-blue-100 text-blue-800' : 'bg-green-100 text-green-800'; ?>"><?php echo ucfirst($invite['status']); ?></span></td>
-                                        <td class="px-4 py-3 text-gray-600"><?php echo date('M d, Y', strtotime($invite['expires_at'])); ?></td>
-                                    </tr>
-                                    <?php endforeach; ?>
-                                </tbody>
-                            </table>
-                        </div>
-                    <?php else: ?>
-                        <p class="mt-3 text-sm text-gray-500">No invitations have been sent yet.</p>
-                    <?php endif; ?>
                 <?php endif; ?>
+                <button type="submit" class="w-full inline-flex justify-center items-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">Save Profile</button>
+            </div>
+        </form>
+    </div>
+
+    <div id="panel-roles" class="panel hidden space-y-8">
+        <div class="grid grid-cols-1 xl:grid-cols-3 gap-8">
+            <div class="xl:col-span-1 bg-white border border-gray-100 rounded-2xl shadow-sm p-6">
+                <h2 class="text-lg font-semibold text-slate-900">Create New Role</h2>
+                <p class="text-sm text-slate-500">Define a role for operations such as Warehouse Manager, Support Lead, or Finance Controller.</p>
+                <?php if (!empty($roleSuccess)): ?><div class="mt-4 rounded-lg bg-green-50 border border-green-200 text-green-800 px-4 py-3"><?php foreach ($roleSuccess as $message): ?><p><?php echo htmlspecialchars($message); ?></p><?php endforeach; ?></div><?php endif; ?>
+                <?php if (!empty($roleErrors)): ?><div class="mt-4 rounded-lg bg-red-50 border border-red-200 text-red-700 px-4 py-3"><?php foreach ($roleErrors as $message): ?><p><?php echo htmlspecialchars($message); ?></p><?php endforeach; ?></div><?php endif; ?>
+                <?php if (!$canManageTeam): ?>
+                    <div class="mt-4 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 px-4 py-3">Only Super Admin or users with the <strong>team.manage</strong> permission can create/edit roles.</div>
+                <?php else: ?>
+                    <form method="post" class="mt-6 space-y-4">
+                        <input type="hidden" name="action" value="create_role">
+                        <label class="block text-sm font-medium text-slate-700">Role Name
+                            <input type="text" name="role_name" class="mt-1 block w-full rounded-lg border-gray-300" required placeholder="e.g. Warehouse Manager">
+                        </label>
+                        <label class="block text-sm font-medium text-slate-700">Identifier (Slug)
+                            <input type="text" name="role_slug" class="mt-1 block w-full rounded-lg border-gray-300" placeholder="Auto-generated if blank">
+                        </label>
+                        <label class="block text-sm font-medium text-slate-700">Description
+                            <textarea name="role_description" rows="2" class="mt-1 block w-full rounded-lg border-gray-300" placeholder="Short description of responsibilities."></textarea>
+                        </label>
+                        <div class="space-y-2">
+                            <p class="text-sm font-medium text-slate-700">Default Permissions</p>
+                            <div class="grid grid-cols-2 gap-2 text-sm">
+                                <?php foreach ($permissionCatalog as $key => $meta): ?>
+                                    <label class="inline-flex items-start gap-2 rounded-lg bg-slate-50 px-3 py-2 border border-slate-100">
+                                        <input type="checkbox" name="permissions[]" value="<?php echo $key; ?>" class="rounded text-indigo-600 border-gray-300 mt-1">
+                                        <span>
+                                            <span class="font-medium text-slate-900"><?php echo htmlspecialchars($meta['label']); ?></span><br>
+                                            <span class="text-xs text-slate-500"><?php echo htmlspecialchars($meta['description']); ?></span>
+                                        </span>
+                                    </label>
+                                <?php endforeach; ?>
+                            </div>
+                        </div>
+                        <button type="submit" class="w-full inline-flex justify-center items-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Create Role</button>
+                    </form>
+                <?php endif; ?>
+            </div>
+
+            <div class="xl:col-span-2 bg-white border border-gray-100 rounded-2xl shadow-sm p-6">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                    <div>
+                        <h2 class="text-lg font-semibold text-slate-900">Permission Matrix</h2>
+                        <p class="text-sm text-slate-500">Toggle granular permissions per role.</p>
+                    </div>
+                    <div class="w-full md:w-60">
+                        <label class="text-sm font-semibold text-slate-700">Role</label>
+                        <select id="permission-role-select" class="mt-1 block w-full rounded-lg border-gray-300">
+                            <?php foreach ($roles as $role): ?>
+                                <option value="<?php echo htmlspecialchars($role['slug']); ?>"><?php echo htmlspecialchars($role['name']); ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                </div>
+                <?php if (!empty($permSuccess)): ?><div class="mt-4 rounded-lg bg-green-50 border border-green-200 text-green-800 px-4 py-3"><?php foreach ($permSuccess as $message): ?><p><?php echo htmlspecialchars($message); ?></p><?php endforeach; ?></div><?php endif; ?>
+                <?php if (!empty($permErrors)): ?><div class="mt-4 rounded-lg bg-red-50 border border-red-200 text-red-700 px-4 py-3"><?php foreach ($permErrors as $message): ?><p><?php echo htmlspecialchars($message); ?></p><?php endforeach; ?></div><?php endif; ?>
+                <form method="post" class="mt-6 space-y-6">
+                    <input type="hidden" name="action" value="update_role_permissions">
+                    <input type="hidden" name="target_role" id="target-role-input">
+                    <?php foreach (PERMISSION_CATEGORIES as $categoryKey => $categoryLabel): ?>
+                        <div class="border border-slate-100 rounded-xl p-4">
+                            <p class="text-sm font-semibold text-slate-900 mb-3"><?php echo htmlspecialchars($categoryLabel); ?></p>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+                                <?php foreach ($permissionCatalog as $key => $meta): if ($meta['category'] !== $categoryKey) continue; ?>
+                                    <label class="inline-flex items-start gap-3 rounded-lg border border-slate-100 bg-slate-50 px-3 py-2">
+                                        <input type="checkbox" class="permission-checkbox mt-1 rounded text-indigo-600 border-gray-300" name="role_permissions[]" value="<?php echo htmlspecialchars($key); ?>">
+                                        <span>
+                                            <span class="font-medium text-slate-900"><?php echo htmlspecialchars($meta['label']); ?></span><br>
+                                            <span class="text-xs text-slate-500"><?php echo htmlspecialchars($meta['description']); ?></span>
+                                        </span>
+                                    </label>
+                                <?php endforeach; ?>
+                            </div>
+                        </div>
+                    <?php endforeach; ?>
+                    <div class="flex justify-end">
+                        <button type="submit" class="inline-flex items-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Save Permissions</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="panel-team" class="panel hidden space-y-8">
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-8">
+            <div class="bg-white border border-gray-100 rounded-2xl shadow-sm">
+                <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+                    <div>
+                        <h2 class="text-lg font-semibold text-slate-900">Team Directory</h2>
+                        <p class="text-sm text-slate-500">Assign roles, deactivate sessions, and keep an eye on access levels.</p>
+                    </div>
+                    <span class="inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700"><?php echo count($adminUsers); ?> active</span>
+                </div>
+                <div class="divide-y divide-slate-100">
+                    <?php foreach ($adminUsers as $admin): ?>
+                        <form method="post" class="flex items-center justify-between px-6 py-4 gap-4">
+                            <div>
+                                <p class="text-sm font-semibold text-slate-900"><?php echo htmlspecialchars($admin['name']); ?></p>
+                                <p class="text-xs text-slate-500"><?php echo htmlspecialchars($admin['email']); ?></p>
+                                <?php if ($hasLastLoginColumn && !empty($admin['last_login_at'])): ?>
+                                    <p class="text-xs text-slate-400">Last login: <?php echo date('M d, g:i A', strtotime($admin['last_login_at'])); ?></p>
+                                <?php endif; ?>
+                            </div>
+                            <?php if ($hasRoleColumn && $canManageTeam && $admin['id'] !== $currentAdminId): ?>
+                                <div class="flex items-center gap-2">
+                                    <input type="hidden" name="action" value="assign_user_role">
+                                    <input type="hidden" name="user_id" value="<?php echo $admin['id']; ?>">
+                                    <select name="role_slug" class="rounded-lg border-gray-300 text-sm">
+                                        <?php foreach ($roles as $role): ?>
+                                            <option value="<?php echo htmlspecialchars($role['slug']); ?>" <?php echo (($admin['role'] ?? '') === $role['slug']) ? 'selected' : ''; ?>><?php echo htmlspecialchars($role['name']); ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                    <button type="submit" class="inline-flex items-center rounded-md border border-gray-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-gray-50">Update</button>
+                                </div>
+                            <?php else: ?>
+                                <span class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 text-slate-600"><?php echo htmlspecialchars(baby_katha_admin_role_display_name($admin['role'] ?? '', $roles)); ?></span>
+                            <?php endif; ?>
+                        </form>
+                    <?php endforeach; ?>
+                    <?php if (empty($adminUsers)): ?><p class="px-6 py-4 text-sm text-slate-500">No administrators found.</p><?php endif; ?>
+                </div>
+                <?php if (!empty($teamAssignSuccess)): ?><div class="px-6 py-3 bg-green-50 border-t border-green-200 text-sm text-green-800"><?php echo htmlspecialchars(implode(' ', $teamAssignSuccess)); ?></div><?php endif; ?>
+                <?php if (!empty($teamAssignErrors)): ?><div class="px-6 py-3 bg-red-50 border-t border-red-200 text-sm text-red-700"><?php echo htmlspecialchars(implode(' ', $teamAssignErrors)); ?></div><?php endif; ?>
+            </div>
+
+            <div class="bg-white border border-gray-100 rounded-2xl shadow-sm">
+                <div class="px-6 py-4 border-b border-gray-100">
+                    <h2 class="text-lg font-semibold text-slate-900">Create Admin / Moderator</h2>
+                    <p class="text-sm text-slate-500">Provision accounts instantly with predefined roles.</p>
+                </div>
+                <?php if (!empty($teamCreateSuccess)): ?><div class="px-6 pt-4 text-sm text-green-700 bg-green-50 border-b border-green-200 space-y-1"><?php foreach ($teamCreateSuccess as $message): ?><p><?php echo htmlspecialchars($message); ?></p><?php endforeach; ?></div><?php endif; ?>
+                <?php if (!empty($teamCreateErrors)): ?><div class="px-6 pt-4 text-sm text-red-700 bg-red-50 border-b border-red-200 space-y-1"><?php foreach ($teamCreateErrors as $message): ?><p><?php echo htmlspecialchars($message); ?></p><?php endforeach; ?></div><?php endif; ?>
+                <?php if (!$canManageTeam): ?>
+                    <p class="px-6 py-6 text-sm text-slate-500">You do not have permission to create administrator accounts.</p>
+                <?php else: ?>
+                    <form method="post" class="px-6 py-6 space-y-4">
+                        <input type="hidden" name="action" value="create_admin_user">
+                        <label class="block text-sm font-medium text-slate-700">Full Name
+                            <input type="text" name="new_admin_name" class="mt-1 block w-full rounded-lg border-gray-300" placeholder="Jane Manager" required>
+                        </label>
+                        <label class="block text-sm font-medium text-slate-700">Email Address
+                            <input type="email" name="new_admin_email" class="mt-1 block w-full rounded-lg border-gray-300" placeholder="manager@example.com" required>
+                        </label>
+                        <?php if ($hasRoleColumn): ?>
+                            <label class="block text-sm font-medium text-slate-700">Role
+                                <select name="new_admin_role" class="mt-1 block w-full rounded-lg border-gray-300">
+                                    <?php foreach ($roles as $role): ?><option value="<?php echo htmlspecialchars($role['slug']); ?>"><?php echo htmlspecialchars($role['name']); ?></option><?php endforeach; ?>
+                                </select>
+                            </label>
+                        <?php endif; ?>
+                        <label class="block text-sm font-medium text-slate-700">Temporary Password
+                            <input type="password" name="new_admin_password" class="mt-1 block w-full rounded-lg border-gray-300" placeholder="Minimum 6 characters" required>
+                        </label>
+                        <button type="submit" class="w-full inline-flex justify-center rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800">Create Account</button>
+                    </form>
+                <?php endif; ?>
+            </div>
+
+            <div class="bg-white border border-gray-100 rounded-2xl shadow-sm">
+                <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+                    <div>
+                        <h2 class="text-lg font-semibold text-slate-900">Invite Moderators & Managers</h2>
+                        <p class="text-sm text-slate-500">Generate invite links that expire automatically.</p>
+                    </div>
+                </div>
+                <?php if (!empty($inviteSuccess)): ?><div class="px-6 pt-4 text-sm text-green-700 bg-green-50 border-b border-green-200 space-y-1"><?php foreach ($inviteSuccess as $message): ?><p><?php echo htmlspecialchars($message); ?></p><?php endforeach; ?></div><?php endif; ?>
+                <?php if (!empty($inviteErrors)): ?><div class="px-6 pt-4 text-sm text-red-700 bg-red-50 border-b border-red-200 space-y-1"><?php foreach ($inviteErrors as $message): ?><p><?php echo htmlspecialchars($message); ?></p><?php endforeach; ?></div><?php endif; ?>
+                <?php if (!$canInvite): ?>
+                    <p class="px-6 py-6 text-sm text-slate-500">You do not have permission to send invitations.</p>
+                <?php else: ?>
+                    <form method="post" class="px-6 py-6 space-y-4">
+                        <input type="hidden" name="action" value="create_invite">
+                        <label class="block text-sm font-medium text-slate-700">Email Address
+                            <input type="email" name="invite_email" class="mt-1 block w-full rounded-lg border-gray-300" placeholder="manager@example.com" required>
+                        </label>
+                        <label class="block text-sm font-medium text-slate-700">Role
+                            <select name="invite_role" class="mt-1 block w-full rounded-lg border-gray-300" required>
+                                <?php foreach ($roles as $role): ?><option value="<?php echo htmlspecialchars($role['slug']); ?>"><?php echo htmlspecialchars($role['name']); ?></option><?php endforeach; ?>
+                            </select>
+                        </label>
+                        <label class="block text-sm font-medium text-slate-700">Expires In
+                            <select name="invite_expiry" class="mt-1 block w-full rounded-lg border-gray-300">
+                                <option value="3">3 days</option>
+                                <option value="7" selected>7 days</option>
+                                <option value="14">14 days</option>
+                            </select>
+                        </label>
+                        <button type="submit" class="w-full inline-flex justify-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Generate Invite Link</button>
+                    </form>
+                    <div class="px-6 py-4 border-t border-gray-100">
+                        <h3 class="text-sm font-semibold text-slate-900">Recent Invitations</h3>
+                        <?php if (!empty($invitations)): ?>
+                            <ul class="mt-3 space-y-3 text-sm text-slate-600 max-h-60 overflow-y-auto">
+                                <?php foreach ($invitations as $invite): ?>
+                                    <li class="rounded-lg border border-slate-100 px-3 py-2 bg-slate-50">
+                                        <div class="flex justify-between">
+                                            <span class="font-medium text-slate-900"><?php echo htmlspecialchars($invite['email']); ?></span>
+                                            <span class="text-xs font-semibold px-2 py-0.5 rounded-full <?php echo $invite['status'] === 'pending' ? 'bg-blue-100 text-blue-800' : 'bg-green-100 text-green-800'; ?>"><?php echo ucfirst($invite['status']); ?></span>
+                                        </div>
+                                        <p class="text-xs text-slate-500"><?php echo htmlspecialchars(baby_katha_admin_role_display_name($invite['role_slug'], $roles)); ?> • Expires <?php echo date('M d, Y', strtotime($invite['expires_at'])); ?></p>
+                                        <?php if ($invite['status'] === 'pending'): ?><p class="text-xs text-indigo-600 mt-1 break-all"><?php echo rtrim(BASE_URL, '/') . '/admin/accept-invite.php?token=' . $invite['token']; ?></p><?php endif; ?>
+                                    </li>
+                                <?php endforeach; ?>
+                            </ul>
+                        <?php else: ?><p class="text-xs text-slate-500 mt-2">No invitations have been issued.</p><?php endif; ?>
+                    </div>
+                <?php endif; ?>
+            </div>
+        </div>
+    </div>
+
+    <div id="panel-activity" class="panel hidden space-y-8">
+        <div class="bg-white border border-gray-100 rounded-2xl shadow-sm">
+            <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+                <div>
+                    <h2 class="text-lg font-semibold text-slate-900">Security & Activity Timeline</h2>
+                    <p class="text-sm text-slate-500">Recent admin events, permission changes, and login highlights.</p>
+                </div>
+                <button class="inline-flex items-center rounded-md border border-gray-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-gray-50" type="button">Download CSV</button>
+            </div>
+            <div class="divide-y divide-slate-100">
+                <?php foreach ($activityLogs as $log): ?>
+                    <?php $meta = json_decode($log['meta'] ?? '[]', true) ?: []; ?>
+                    <div class="px-6 py-4 flex items-center justify-between text-sm">
+                        <div>
+                            <p class="font-medium text-slate-900"><?php echo htmlspecialchars($log['action']); ?></p>
+                            <p class="text-xs text-slate-500"><?php echo htmlspecialchars($log['admin_name'] ?? 'System'); ?> • <?php echo date('M d, Y g:i A', strtotime($log['created_at'])); ?></p>
+                            <?php if (!empty($meta)): ?><p class="text-xs text-slate-400"><?php echo htmlspecialchars(json_encode($meta)); ?></p><?php endif; ?>
+                        </div>
+                        <span class="text-xs text-slate-500">#<?php echo (int)$log['id']; ?></span>
+                    </div>
+                <?php endforeach; ?>
+                <?php if (empty($activityLogs)): ?><p class="px-6 py-4 text-sm text-slate-500">No activity logged yet.</p><?php endif; ?>
             </div>
         </div>
     </div>
 </div>
 
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-    const tabs = document.querySelectorAll('.tab-link');
-    const panels = document.querySelectorAll('.tab-panel');
+document.addEventListener('DOMContentLoaded', () => {
+    const tabs = document.querySelectorAll('.tab-btn');
+    const panels = document.querySelectorAll('.panel');
+    const rolePermissions = <?php echo json_encode($rolePermissionsMap, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>;
+    const roleSelect = document.getElementById('permission-role-select');
+    const targetRoleInput = document.getElementById('target-role-input');
+    const permissionCheckboxes = document.querySelectorAll('.permission-checkbox');
+    const avatarInput = document.getElementById('avatar-input');
+    const avatarPreview = document.getElementById('avatar-preview');
 
-    const activateTab = (tabId) => {
-        tabs.forEach(tab => {
-            const isTabActive = tab.id === tabId;
-            tab.classList.toggle('border-indigo-500', isTabActive);
-            tab.classList.toggle('text-indigo-600', isTabActive);
-            tab.classList.toggle('border-transparent', !isTabActive);
-            tab.classList.toggle('text-gray-500', !isTabActive);
-        });
-        panels.forEach(panel => {
-            panel.classList.toggle('hidden', panel.id !== `panel-${tabId.split('-')[1]}`);
+    const showPanel = (panel) => {
+        panels.forEach(p => p.classList.add('hidden'));
+        document.getElementById(`panel-${panel}`).classList.remove('hidden');
+        tabs.forEach(t => {
+            const isActive = t.dataset.panel === panel;
+            t.classList.toggle('border-indigo-500', isActive);
+            t.classList.toggle('text-indigo-600', isActive);
+            t.classList.toggle('border-transparent', !isActive);
+            t.classList.toggle('text-gray-500', !isActive);
         });
     };
 
-    const formAction = '<?php echo $action; ?>';
-    let defaultTabId = 'tab-profile';
-    if (formAction === 'create_role' || formAction === 'create_invite') {
-        defaultTabId = 'tab-users';
-    }
-    activateTab(defaultTabId);
-
     tabs.forEach(tab => {
-        tab.addEventListener('click', function (e) {
-            e.preventDefault();
-            activateTab(this.id);
+        tab.addEventListener('click', (event) => {
+            event.preventDefault();
+            showPanel(tab.dataset.panel);
         });
     });
 
-    // --- NEW: Avatar Preview Script ---
-    const avatarInput = document.getElementById('avatar-input');
-    const avatarPreview = document.getElementById('avatar-preview');
+    const initialPanel = <?php echo json_encode(in_array($action, ['create_role','update_role_permissions','create_invite','assign_user_role']) ? 'roles' : 'profile'); ?>;
+    showPanel(initialPanel);
+
+    const hydratePermissions = (roleSlug) => {
+        permissionCheckboxes.forEach(cb => {
+            cb.checked = (rolePermissions[roleSlug] || []).includes(cb.value);
+        });
+        targetRoleInput.value = roleSlug;
+    };
+
+    if (roleSelect) {
+        hydratePermissions(roleSelect.value);
+        roleSelect.addEventListener('change', () => hydratePermissions(roleSelect.value));
+    }
+
     if (avatarInput && avatarPreview) {
-        avatarInput.addEventListener('change', function(event) {
+        avatarInput.addEventListener('change', (event) => {
             const file = event.target.files[0];
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    avatarPreview.src = e.target.result;
-                }
-                reader.readAsDataURL(file);
-            }
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => { avatarPreview.src = e.target.result; };
+            reader.readAsDataURL(file);
         });
     }
 });
 </script>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>
+

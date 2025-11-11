@@ -186,6 +186,29 @@ if (!empty($_POST['action'])) {
                 $pdo->commit();
                 echo json_encode(['success' => true, 'message' => 'Order deleted successfully!']);
                 break;
+
+            case 'bulk_delete_orders':
+                $rawIds = $_POST['order_ids'] ?? [];
+                if (!is_array($rawIds)) {
+                    $rawIds = [];
+                }
+                $orderIds = array_values(array_unique(array_filter(
+                    array_map(static fn($id) => is_numeric($id) ? (int)$id : 0, $rawIds),
+                    static fn($id) => $id > 0
+                )));
+
+                if (empty($orderIds)) {
+                    echo json_encode(['success' => false, 'message' => 'Select at least one order to delete.']);
+                    break;
+                }
+
+                $placeholders = implode(',', array_fill(0, count($orderIds), '?'));
+                $pdo->beginTransaction();
+                $pdo->prepare("DELETE FROM order_items WHERE order_id IN ($placeholders)")->execute($orderIds);
+                $pdo->prepare("DELETE FROM orders WHERE id IN ($placeholders)")->execute($orderIds);
+                $pdo->commit();
+                echo json_encode(['success' => true, 'message' => 'Selected orders deleted successfully!']);
+                break;
         }
     } catch (PDOException $e) {
         if ($pdo->inTransaction()) $pdo->rollBack();
@@ -203,9 +226,14 @@ require_once __DIR__ . '/includes/header.php';
 <div class="space-y-6">
     <div class="flex flex-col md:flex-row justify-between items-center gap-4">
         <h1 class="text-2xl font-semibold text-gray-900">Order Management</h1>
-        <button onclick="openAddModal()" class="w-full md:w-auto bg-indigo-600 text-white font-semibold px-4 py-2 rounded-lg shadow-md hover:bg-indigo-700 transition-transform transform hover:scale-105">
-            <i class="fas fa-plus mr-2"></i> Add New Order
-        </button>
+        <div class="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
+            <button onclick="openAddModal()" class="flex-1 sm:flex-none bg-indigo-600 text-white font-semibold px-4 py-2 rounded-lg shadow-md hover:bg-indigo-700 transition-transform transform hover:scale-105">
+                <i class="fas fa-plus mr-2"></i> Add New Order
+            </button>
+            <button id="bulk-delete-btn" onclick="handleBulkDelete()" class="flex-1 sm:flex-none bg-red-50 text-red-600 font-semibold px-4 py-2 rounded-lg border border-red-200 hover:bg-red-100 disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                Delete Selected
+            </button>
+        </div>
     </div>
     <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
         <div class="bg-white p-4 rounded-xl shadow"><h3 class="text-sm font-medium text-gray-500">Total Orders</h3><p id="summary-total" class="text-3xl font-bold text-gray-800 mt-2">0</p></div>
@@ -228,7 +256,7 @@ require_once __DIR__ . '/includes/header.php';
              <div id="table-loader" class="absolute inset-0 bg-white bg-opacity-75 flex items-center justify-center hidden"><i class="fas fa-spinner fa-spin text-3xl text-indigo-600"></i></div>
             <table class="w-full text-sm text-left text-gray-500">
                 <thead class="text-xs text-gray-700 uppercase bg-gray-50">
-                    <tr><th class="px-6 py-3">Order ID</th><th class="px-6 py-3">Customer</th><th class="px-6 py-3">Product(s)</th><th class="px-6 py-3">Total</th><th class="px-6 py-3">Date</th><th class="px-6 py-3">Status</th><th class="px-6 py-3 text-center">Actions</th></tr>
+                    <tr><th class="px-4 py-3 w-10"><input type="checkbox" id="select-all-checkbox" onclick="toggleSelectAll(this)" class="rounded border-gray-300 text-indigo-600"></th><th class="px-6 py-3">Order ID</th><th class="px-6 py-3">Customer</th><th class="px-6 py-3">Product(s)</th><th class="px-6 py-3">Total</th><th class="px-6 py-3">Date</th><th class="px-6 py-3">Status</th><th class="px-6 py-3 text-center">Actions</th></tr>
                 </thead>
                 <tbody id="order-table-body"></tbody>
             </table>
@@ -331,11 +359,13 @@ const elements = {
     addModal: document.getElementById('add-order-modal'), deleteModal: document.getElementById('delete-modal'),
     viewModal: document.getElementById('view-order-modal'), 
     addOrderForm: document.getElementById('add-order-form'),
+    bulkDeleteBtn: document.getElementById('bulk-delete-btn'),
     // NEW: Reference to the new product list container
     productListContainer: document.getElementById('product-list-container')
 };
 // Global state to hold product data to avoid re-fetching
 let allProducts = [];
+const selectedOrderIds = new Set();
 
 
 // --- CORE FUNCTION: FETCH & RENDER ORDERS (Unchanged) ---
@@ -356,21 +386,33 @@ async function fetchAndRenderOrders() {
 
 // --- UI RENDER FUNCTIONS (Unchanged) ---
 function renderUI(data) {
+    selectedOrderIds.clear();
     renderTable(data.orders);
     updateSummary(data.summary);
+    updateBulkDeleteButton();
 }
 
 function renderTable(orders) {
     if (orders.length === 0) {
-        elements.tableBody.innerHTML = '<tr><td colspan="7" class="text-center p-6 text-gray-500">No orders found.</td></tr>'; return;
+        elements.tableBody.innerHTML = '<tr><td colspan="8" class="text-center p-6 text-gray-500">No orders found.</td></tr>';
+        const master = document.getElementById('select-all-checkbox');
+        if (master) {
+            master.checked = false;
+            master.indeterminate = false;
+        }
+        return;
     }
     elements.tableBody.innerHTML = orders.map(order => {
         const products = order.product_names ? order.product_names.split('||') : ['N/A'];
         const productDisplay = `${products[0]} ${products.length > 1 ? `<span class="text-xs text-gray-500">+${products.length - 1} more</span>` : ''}`;
         const orderDate = new Date(order.order_date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+        const isChecked = selectedOrderIds.has(order.id) ? 'checked' : '';
         
         return `
             <tr class="bg-white border-b hover:bg-gray-50 text-sm">
+                <td class="px-4 py-4">
+                    <input type="checkbox" class="order-checkbox rounded border-gray-300 text-indigo-600" value="${order.id}" onchange="toggleOrderSelection(this)" ${isChecked}>
+                </td>
                 <td class="px-6 py-4 font-mono text-gray-900">${order.order_number}</td>
                 <td class="px-6 py-4">
                     <div class="font-medium">${order.customer_name}</div>
@@ -395,6 +437,7 @@ function renderTable(orders) {
                 </td>
             </tr>`;
     }).join('');
+    updateSelectAllState();
 }
 function updateSummary(summary) { /* Unchanged */
     const total = Object.values(summary).reduce((sum, count) => sum + count, 0);
@@ -403,6 +446,103 @@ function updateSummary(summary) { /* Unchanged */
     document.getElementById('summary-shipped').textContent = summary.Shipped || 0;
     document.getElementById('summary-delivered').textContent = summary.Delivered || 0;
     document.getElementById('summary-cancelled').textContent = summary.Cancelled || 0;
+}
+
+function updateBulkDeleteButton() {
+    if (!elements.bulkDeleteBtn) {
+        return;
+    }
+    const count = selectedOrderIds.size;
+    elements.bulkDeleteBtn.disabled = count === 0;
+    elements.bulkDeleteBtn.textContent = count > 0 ? `Delete Selected (${count})` : 'Delete Selected';
+}
+
+function toggleOrderSelection(checkbox) {
+    const id = parseInt(checkbox.value, 10);
+    if (Number.isNaN(id)) {
+        return;
+    }
+    if (checkbox.checked) {
+        selectedOrderIds.add(id);
+    } else {
+        selectedOrderIds.delete(id);
+    }
+    updateSelectAllState();
+    updateBulkDeleteButton();
+}
+
+function toggleSelectAll(masterCheckbox) {
+    const checkboxes = document.querySelectorAll('.order-checkbox');
+    if (checkboxes.length === 0) {
+        masterCheckbox.checked = false;
+        masterCheckbox.indeterminate = false;
+        return;
+    }
+    selectedOrderIds.clear();
+    checkboxes.forEach(cb => {
+        cb.checked = masterCheckbox.checked;
+        if (masterCheckbox.checked) {
+            const id = parseInt(cb.value, 10);
+            if (!Number.isNaN(id)) {
+                selectedOrderIds.add(id);
+            }
+        }
+    });
+    updateSelectAllState();
+    updateBulkDeleteButton();
+}
+
+function updateSelectAllState() {
+    const master = document.getElementById('select-all-checkbox');
+    if (!master) {
+        return;
+    }
+    const checkboxes = document.querySelectorAll('.order-checkbox');
+    if (checkboxes.length === 0) {
+        master.checked = false;
+        master.indeterminate = false;
+        return;
+    }
+    const checkedCount = Array.from(checkboxes).filter(cb => cb.checked).length;
+    master.checked = checkedCount === checkboxes.length;
+    master.indeterminate = checkedCount > 0 && checkedCount < checkboxes.length;
+}
+
+async function handleBulkDelete() {
+    if (selectedOrderIds.size === 0) {
+        return;
+    }
+    if (!confirm(`Delete ${selectedOrderIds.size} selected order(s)? This cannot be undone.`)) {
+        return;
+    }
+    const button = elements.bulkDeleteBtn;
+    if (!button) {
+        return;
+    }
+    const originalLabel = button.textContent;
+    button.disabled = true;
+    button.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Deleting...';
+
+    const formData = new FormData();
+    formData.append('action', 'bulk_delete_orders');
+    selectedOrderIds.forEach(id => formData.append('order_ids[]', id));
+
+    try {
+        const response = await fetch('orders.php', { method: 'POST', body: formData });
+        const data = await response.json();
+        if (data.success) {
+            showToast(data.message, 'success');
+            selectedOrderIds.clear();
+            await fetchAndRenderOrders();
+        } else {
+            showToast(data.message || 'Failed to delete orders.', 'error');
+        }
+    } catch (error) {
+        showToast('An error occurred while deleting orders.', 'error');
+    } finally {
+        button.innerHTML = originalLabel;
+        updateBulkDeleteButton();
+    }
 }
 
 // --- SUBMIT HANDLER (Unchanged logic) ---
