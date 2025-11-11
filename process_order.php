@@ -7,6 +7,7 @@ require_once __DIR__ . '/includes/config.php';
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/includes/db.php';
 require_once __DIR__ . '/includes/functions.php';
+require_once __DIR__ . '/tracking/helpers.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ../index.php');
@@ -120,16 +121,32 @@ try {
         'products' => $sessionProducts,
     ];
 
+    $businessModel = baby_katha_business_model();
+    $trackingPlan = baby_katha_tracking_plan();
+    $currencyCode = baby_katha_tracking_currency();
+    $eventName = $businessModel === 'Landing Page' ? 'generate_lead' : 'purchase';
+    $metaEventName = $businessModel === 'Landing Page' ? 'Lead' : 'Purchase';
+
     $_SESSION['order_confirmation_data'] = [
+        'business_model' => $businessModel,
+        'tracking_plan' => $trackingPlan,
         'transaction_id' => $orderNumber,
+        'event_name' => $eventName,
+        'meta_event_name' => $metaEventName,
+        'event_id' => $orderNumber,
         'value' => (float)$total,
-        'currency' => defined('CURRENCY_CODE') ? CURRENCY_CODE : 'BDT',
+        'currency' => $currencyCode,
         'shipping' => (float)$shippingCharge,
         'tax' => 0.0,
         'items' => $trackingItems,
         'user_data' => [
             'name' => $old['full_name'],
             'phone' => $phoneDigits,
+            'city' => $old['city'],
+        ],
+        'lead_context' => [
+            'lead_id' => $orderNumber,
+            'lead_type' => 'checkout_completion',
         ],
     ];
 

@@ -1,14 +1,17 @@
-﻿{
+{
     "project_name": "Baby Katha",
     "primary_language": "PHP",
-    "tracking_level": "Standard",
+    "business_model": "E-commerce",
+    "tracking_plan": "Elite",
+    "tracking_level": "Elite",
     "currency_code": "BDT",
     "thank_you_page": "thank_you.php",
     "order_processing_logic": "process_order.php",
     "global_header_file": "includes/header.php",
-    "gtm_id": "",
-    "analytics_measurement_id": "",
-    "pixel_id": "1382062070009732",
-    "pixel_access_token": "",
-    "integration_notes": ""
+    "gtm_id": "asdf",
+    "analytics_measurement_id": "jhiu",
+    "pixel_id": "487984546578987",
+    "pixel_access_token": "sdfas",
+    "integration_notes": "",
+    "updated_at": "2025-11-11T23:00:20+00:00"
 }

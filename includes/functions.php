@@ -34,6 +34,60 @@ function baby_katha_array_string(array $source, string $key, string $default = '
 }
 
 /**
+ * Detect whether the current request is served over HTTPS.
+ */
+function baby_katha_request_is_https(): bool
+{
+    if (php_sapi_name() === 'cli') {
+        return true;
+    }
+
+    $override = $_ENV['ALLOW_INSECURE_TRACKING_ENDPOINTS'] ?? '0';
+    if ($override === '1') {
+        return true;
+    }
+
+    $appEnv = strtolower((string)($_ENV['APP_ENV'] ?? ''));
+    if (in_array($appEnv, ['local', 'development'], true)) {
+        return true;
+    }
+
+    $host = strtolower((string)($_SERVER['HTTP_HOST'] ?? $_SERVER['SERVER_NAME'] ?? ''));
+    $remote = $_SERVER['REMOTE_ADDR'] ?? '';
+    if ($host === 'localhost' || $host === '127.0.0.1' || $host === '::1') {
+        return true;
+    }
+    if (in_array($remote, ['127.0.0.1', '::1'], true)) {
+        return true;
+    }
+
+    if (!empty($_SERVER['HTTPS']) && strtolower((string)$_SERVER['HTTPS']) !== 'off') {
+        return true;
+    }
+
+    if (!empty($_SERVER['HTTP_X_FORWARDED_PROTO'])) {
+        foreach (explode(',', $_SERVER['HTTP_X_FORWARDED_PROTO']) as $proto) {
+            if (trim(strtolower($proto)) === 'https') {
+                return true;
+            }
+        }
+    }
+
+    return false;
+}
+
+/**
+ * Emit a JSON response and halt execution.
+ */
+function baby_katha_json_response(array $payload, int $status = 200): void
+{
+    http_response_code($status);
+    header('Content-Type: application/json');
+    echo json_encode($payload, JSON_UNESCAPED_SLASHES);
+    exit;
+}
+
+/**
  * Slugify helper used for generating URL-safe identifiers.
  *
  * @param string $value
@@ -142,6 +196,75 @@ function baby_katha_redirect(string $path)
 }
 
 /**
+ * Append a structured entry to the tracking log.
+ */
+function baby_katha_tracking_log(string $message, array $context = []): void
+{
+    static $logPath = null;
+
+    if ($logPath === null) {
+        $logPath = __DIR__ . '/../logs/tracking.log';
+    }
+
+    $context = baby_katha_mask_sensitive_values($context);
+
+    $entry = [
+        'timestamp' => gmdate('c'),
+        'message' => $message,
+        'context' => $context,
+    ];
+
+    $dir = dirname($logPath);
+    if (!is_dir($dir)) {
+        mkdir($dir, 0775, true);
+    }
+
+    file_put_contents($logPath, json_encode($entry, JSON_UNESCAPED_SLASHES) . PHP_EOL, FILE_APPEND);
+}
+
+function baby_katha_mask_sensitive_values(array $context): array
+{
+    $sensitive = ['pixel_access_token', 'access_token', 'token', 'authorization', 'secret'];
+    foreach ($context as $key => $value) {
+        if (is_string($value) && in_array(strtolower((string)$key), $sensitive, true)) {
+            $context[$key] = baby_katha_mask_secret($value);
+        }
+    }
+
+    return $context;
+}
+
+function baby_katha_mask_secret(?string $value): string
+{
+    $value = (string)$value;
+    if ($value === '') {
+        return '';
+    }
+
+    $length = strlen($value);
+    $visible = min(4, $length);
+    return str_repeat('*', max(0, $length - $visible)) . substr($value, -$visible);
+}
+
+/**
+ * Read the tail end of a log file, returning an array of lines.
+ */
+function baby_katha_read_log_tail(string $path, int $lines = 200): array
+{
+    if (!is_readable($path)) {
+        return ["Log file is not readable: {$path}"];
+    }
+
+    $contents = @file($path, FILE_IGNORE_NEW_LINES);
+    if ($contents === false) {
+        return ["Unable to read log file: {$path}"];
+    }
+
+    $slice = array_slice($contents, -1 * max(1, $lines));
+    return $slice === [] ? ['(log file is empty)'] : $slice;
+}
+
+/**
  * Store admin information in the session.
  */
 function baby_katha_login_admin(array $admin): void
@@ -212,37 +335,38 @@ function baby_katha_tracking_settings(): array
         return $settings;
     }
 
-    $defaults = [
-        'project_name' => 'Baby Katha',
-        'primary_language' => 'PHP',
-        'tracking_level' => 'Standard',
-        'currency_code' => 'BDT',
-        'thank_you_page' => 'thank_you.php',
-        'order_processing_logic' => 'process_order.php',
-        'global_header_file' => 'includes/header.php',
-        'gtm_id' => '',
-        'analytics_measurement_id' => '',
-        'pixel_id' => '',
-        'pixel_access_token' => '',
-        'integration_notes' => '',
-    ];
-
-    $storageFile = __DIR__ . '/../storage/api_tracking_settings.json';
-
-    if (is_readable($storageFile)) {
-        $decoded = json_decode(file_get_contents($storageFile), true);
-        if (is_array($decoded)) {
-            $normalized = [];
-            foreach ($decoded as $key => $value) {
-                $normalized[$key] = is_string($value) ? trim($value) : $value;
-            }
-            $settings = array_merge($defaults, $normalized);
-            return $settings;
-        }
-    }
-
-    $settings = $defaults;
+    $settings = baby_katha_read_tracking_settings();
     return $settings;
+}
+
+/**
+ * Metadata used by the dynamic tracking UI.
+ */
+function baby_katha_tracking_levels_meta(): array
+{
+    return [
+        'Essential' => [
+            'slug' => 'essential',
+            'title' => 'Essential',
+            'description' => 'Meta Pixel browser events only.',
+            'features' => ['Meta Pixel base', 'Manual event helpers', 'Verification log'],
+            'artifacts' => ['pixel.js'],
+        ],
+        'Robust' => [
+            'slug' => 'robust',
+            'title' => 'Robust',
+            'description' => 'Pixel + CAPI for browser/server parity.',
+            'features' => ['Meta Pixel', 'CAPI bridge', 'Auto eventID dedupe'],
+            'artifacts' => ['pixel.js', 'capi.php'],
+        ],
+        'Elite' => [
+            'slug' => 'elite',
+            'title' => 'Elite',
+            'description' => 'Full stack with GTM, GA4, and data layer helpers.',
+            'features' => ['Meta Pixel', 'CAPI', 'GTM container JSON', 'Data layer SDK'],
+            'artifacts' => ['pixel.js', 'capi.php', 'datalayer.js', 'gtm_container.json'],
+        ],
+    ];
 }
 
 /**

@@ -1,0 +1,26 @@
+{
+    "active_courier": "steadfast",
+    "couriers": {
+        "pathao": {
+            "label": "Pathao",
+            "api_url": "",
+            "api_key": "",
+            "api_secret": "",
+            "webhook_secret": ""
+        },
+        "steadfast": {
+            "label": "Steadfast",
+            "api_url": "",
+            "api_key": "",
+            "api_secret": "",
+            "webhook_secret": ""
+        },
+        "paperfly": {
+            "label": "Paperfly",
+            "api_url": "",
+            "api_key": "",
+            "api_secret": "",
+            "webhook_secret": ""
+        }
+    }
+}

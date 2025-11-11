@@ -7,40 +7,155 @@ declare(strict_types=1);
  * Values can be managed from the Ads Tracking panel (admin/api_tracking.php).
  */
 
+if (!function_exists('baby_katha_tracking_config_file')) {
+    function baby_katha_tracking_config_file(): string
+    {
+        return __DIR__ . '/config/tracking.json';
+    }
+}
+
+if (!function_exists('baby_katha_tracking_storage_file')) {
+    function baby_katha_tracking_storage_file(): string
+    {
+        return __DIR__ . '/storage/api_tracking_settings.json';
+    }
+}
+
+if (!function_exists('baby_katha_tracking_config_defaults')) {
+    function baby_katha_tracking_config_defaults(): array
+    {
+        return [
+            'project_name' => 'Baby Katha',
+            'primary_language' => 'PHP',
+            'business_model' => 'E-commerce',
+            'tracking_plan' => 'Robust',
+            'tracking_level' => 'Robust',
+            'currency_code' => 'BDT',
+            'thank_you_page' => 'thank_you.php',
+            'order_processing_logic' => 'process_order.php',
+            'global_header_file' => 'includes/header.php',
+            'gtm_id' => '',
+            'analytics_measurement_id' => '',
+            'pixel_id' => '',
+            'pixel_access_token' => '',
+            'integration_notes' => '',
+            'updated_at' => gmdate('c'),
+        ];
+    }
+}
+
+if (!function_exists('baby_katha_normalize_tracking_settings')) {
+    function baby_katha_normalize_tracking_settings(array $settings): array
+    {
+        $defaults = baby_katha_tracking_config_defaults();
+        $allowedBusinessModels = ['E-commerce', 'Landing Page'];
+        $allowedPlans = ['Essential', 'Robust', 'Elite'];
+
+        $settings = array_merge($defaults, array_filter($settings, static fn($value) => $value !== null));
+        $settings['project_name'] = trim((string)$settings['project_name']);
+        $settings['primary_language'] = trim((string)$settings['primary_language']);
+        $settings['business_model'] = in_array($settings['business_model'], $allowedBusinessModels, true)
+            ? $settings['business_model']
+            : $defaults['business_model'];
+
+        $plan = $settings['tracking_plan'] ?: $defaults['tracking_plan'];
+        $planNormalized = ucfirst(strtolower((string)$plan));
+        if (!in_array($planNormalized, $allowedPlans, true)) {
+            $legacy = strtolower((string)($settings['tracking_level'] ?? ''));
+            $planNormalized = match ($legacy) {
+                'basic' => 'Essential',
+                'standard' => 'Robust',
+                'advanced' => 'Elite',
+                default => $defaults['tracking_plan'],
+            };
+        }
+        $settings['tracking_plan'] = $planNormalized;
+        $settings['tracking_level'] = $settings['tracking_plan'];
+
+        $settings['currency_code'] = strtoupper(substr(preg_replace('/[^A-Za-z]/', '', (string)$settings['currency_code']), 0, 3)) ?: $defaults['currency_code'];
+        $settings['thank_you_page'] = trim((string)$settings['thank_you_page']);
+        $settings['order_processing_logic'] = trim((string)$settings['order_processing_logic']);
+        $settings['global_header_file'] = trim((string)$settings['global_header_file']);
+        $settings['gtm_id'] = trim((string)$settings['gtm_id']);
+        $settings['analytics_measurement_id'] = trim((string)$settings['analytics_measurement_id']);
+        $settings['pixel_id'] = trim((string)$settings['pixel_id']);
+        $settings['pixel_access_token'] = trim((string)$settings['pixel_access_token']);
+        $settings['integration_notes'] = trim((string)$settings['integration_notes']);
+        $settings['updated_at'] = gmdate('c');
+
+        return $settings;
+    }
+}
+
+if (!function_exists('baby_katha_read_tracking_settings')) {
+    function baby_katha_read_tracking_settings(): array
+    {
+        $defaults = baby_katha_tracking_config_defaults();
+        $candidates = [
+            baby_katha_tracking_config_file(),
+            baby_katha_tracking_storage_file(),
+        ];
+
+        foreach ($candidates as $path) {
+            if (!is_readable($path)) {
+                continue;
+            }
+
+            $decoded = json_decode((string)file_get_contents($path), true);
+            if (is_array($decoded)) {
+                return baby_katha_normalize_tracking_settings($decoded);
+            }
+        }
+
+        return $defaults;
+    }
+}
+
+if (!function_exists('baby_katha_write_tracking_settings')) {
+    function baby_katha_write_tracking_settings(array $settings): array
+    {
+        $normalized = baby_katha_normalize_tracking_settings($settings);
+        $payload = json_encode($normalized, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+
+        if ($payload === false) {
+            throw new RuntimeException('Tracking settings could not be encoded.');
+        }
+
+        $configPath = baby_katha_tracking_config_file();
+        $storagePath = baby_katha_tracking_storage_file();
+
+        $configDir = dirname($configPath);
+        $storageDir = dirname($storagePath);
+
+        if (!is_dir($configDir)) {
+            mkdir($configDir, 0775, true);
+        }
+        if (!is_dir($storageDir)) {
+            mkdir($storageDir, 0775, true);
+        }
+
+        file_put_contents($configPath, $payload, LOCK_EX);
+        file_put_contents($storagePath, $payload, LOCK_EX);
+
+        return $normalized;
+    }
+}
+
 if (defined('TRACKING_CONFIG_BOOTSTRAPPED')) {
     return;
 }
 
-$trackingStorage = __DIR__ . '/storage/api_tracking_settings.json';
-$defaults = [
-    'project_name' => 'Baby Katha',
-    'primary_language' => 'PHP',
-    'tracking_level' => 'Standard',
-    'currency_code' => 'BDT',
-    'thank_you_page' => 'thank_you.php',
-    'order_processing_logic' => 'process_order.php',
-    'global_header_file' => 'includes/header.php',
-    'gtm_id' => '',
-    'analytics_measurement_id' => '',
-    'pixel_id' => '',
-    'pixel_access_token' => '',
-];
+$trackingSettings = baby_katha_read_tracking_settings();
 
-$trackingSettings = $defaults;
-if (is_readable($trackingStorage)) {
-    $decoded = json_decode((string)file_get_contents($trackingStorage), true);
-    if (is_array($decoded)) {
-        $normalized = [];
-        foreach ($decoded as $key => $value) {
-            $normalized[$key] = is_string($value) ? trim($value) : $value;
-        }
-        $trackingSettings = array_merge($trackingSettings, $normalized);
-    }
+if (!is_file(baby_katha_tracking_config_file())) {
+    baby_katha_write_tracking_settings($trackingSettings);
 }
 
 define('PROJECT_NAME', $trackingSettings['project_name']);
 define('PRIMARY_LANGUAGE', $trackingSettings['primary_language']);
-define('TRACKING_LEVEL', $trackingSettings['tracking_level']);
+define('BUSINESS_MODEL', $trackingSettings['business_model']);
+define('TRACKING_PLAN', $trackingSettings['tracking_plan']);
+define('TRACKING_LEVEL', $trackingSettings['tracking_plan']); // alias for older helpers
 define('CURRENCY_CODE', $trackingSettings['currency_code']);
 define('THANK_YOU_PAGE', $trackingSettings['thank_you_page']);
 define('ORDER_PROCESSING_LOGIC', $trackingSettings['order_processing_logic']);

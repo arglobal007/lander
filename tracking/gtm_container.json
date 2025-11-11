@@ -1,0 +1,59 @@
+{
+  "container_version": {
+    "name": "Auto - Baby Katha",
+    "description": "Elite stack with GA4 + Meta event forwarding",
+    "tagManagerUrl": "https://tagmanager.google.com/#/container/accounts/0/containers/asdf/workspaces/1",
+    "fingerprint": "2025-11-11T23:04:49+00:00",
+    "tags": [
+      {
+        "name": "GA4 - Config",
+        "type": "gaawe",
+        "parameter": [
+          { "type": "TEMPLATE", "key": "measurementId", "value": "jhiu" }
+        ],
+        "firingTriggerId": ["2147483647"]
+      },
+      {
+        "name": "GA4 - Purchase",
+        "type": "gaawe",
+        "parameter": [
+          { "type": "TEMPLATE", "key": "eventName", "value": "purchase" }
+        ],
+        "firingTriggerId": ["3"]
+      },
+      {
+        "name": "Meta - Purchase",
+        "type": "html",
+        "parameter": [
+          {
+            "type": "TEMPLATE",
+            "key": "html",
+            "value": "<script>fbq('track','Purchase',{eventID:{{Event Id}}});</script>"
+          }
+        ],
+        "firingTriggerId": ["3"]
+      }
+    ],
+    "triggers": [
+      {
+        "triggerId": "2147483647",
+        "name": "All Pages",
+        "type": "PAGEVIEW"
+      },
+      {
+        "triggerId": "3",
+        "name": "Event - Purchase",
+        "type": "CUSTOM_EVENT",
+        "customEventFilter": [
+          {
+            "type": "MATCH_REGEX",
+            "parameter": [
+              { "type": "TEMPLATE", "key": "arg0", "value": "{{Event}}" },
+              { "type": "TEMPLATE", "key": "arg1", "value": "^purchase$" }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

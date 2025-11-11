@@ -55,6 +55,27 @@ if (!defined('BABY_KATHA_ENV_LOADED')) {
     define('BABY_KATHA_ENV_LOADED', true);
 }
 
+$logDirectory = __DIR__ . '/../logs';
+if (!is_dir($logDirectory)) {
+    @mkdir($logDirectory, 0775, true);
+}
+
+$appLogFile = $logDirectory . '/app.log';
+if (!file_exists($appLogFile)) {
+    @touch($appLogFile);
+}
+
+$appDebug = $_ENV['APP_DEBUG'] ?? '1';
+$isDebugEnabled = in_array(strtolower((string)$appDebug), ['1', 'true', 'on', 'yes'], true);
+
+ini_set('log_errors', '1');
+ini_set('error_log', $appLogFile);
+ini_set('display_errors', $isDebugEnabled ? '1' : '0');
+error_reporting($isDebugEnabled ? E_ALL : E_ALL & ~E_NOTICE & ~E_STRICT);
+
+define('APP_LOG_FILE', $appLogFile);
+define('APP_LOG_DEBUG', $isDebugEnabled);
+
 if (!function_exists('baby_katha_detect_base_url')) {
     function baby_katha_detect_base_url(): string
     {

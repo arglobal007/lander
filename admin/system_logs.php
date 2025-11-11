@@ -1,0 +1,70 @@
+<?php
+require_once __DIR__ . '/../includes/config.php';
+require_once __DIR__ . '/../includes/functions.php';
+
+baby_katha_require_admin();
+
+$logOptions = [
+    'app' => [
+        'label' => 'Application Log',
+        'path' => defined('APP_LOG_FILE') ? APP_LOG_FILE : ini_get('error_log'),
+    ],
+    'tracking' => [
+        'label' => 'Tracking Log',
+        'path' => __DIR__ . '/../logs/tracking.log',
+    ],
+];
+
+$activeKey = isset($_GET['log']) ? strtolower(trim($_GET['log'])) : 'app';
+if (!array_key_exists($activeKey, $logOptions)) {
+    $activeKey = 'app';
+}
+
+$activeLog = $logOptions[$activeKey];
+$logLines = baby_katha_read_log_tail($activeLog['path'], 400);
+
+require_once __DIR__ . '/includes/header.php';
+?>
+
+<div class="p-6 space-y-6">
+    <header class="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+        <div>
+            <p class="uppercase text-xs font-semibold tracking-widest text-slate-500">Diagnostics</p>
+            <h1 class="text-2xl font-semibold text-slate-900">System Logs</h1>
+            <p class="text-sm text-slate-500">Inspect PHP and tracking logs directly from the admin panel.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+            <?php foreach ($logOptions as $key => $info): ?>
+                <a class="inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium <?php echo $key === $activeKey ? 'border-indigo-500 bg-indigo-50 text-indigo-700' : 'border-slate-200 bg-white text-slate-600'; ?>"
+                   href="?log=<?php echo htmlspecialchars($key); ?>">
+                    <i class="fas fa-file-alt"></i>
+                    <?php echo htmlspecialchars($info['label']); ?>
+                </a>
+            <?php endforeach; ?>
+            <a href="<?php echo htmlspecialchars(rtrim(BASE_URL, '/') . '/logs/' . basename($activeLog['path'])); ?>"
+               target="_blank"
+               rel="noopener"
+               class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50">
+                <i class="fas fa-download"></i>
+                Download Raw
+            </a>
+        </div>
+    </header>
+
+    <section class="rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <header class="flex items-center justify-between border-b border-slate-100 px-5 py-3">
+            <div>
+                <p class="text-sm font-semibold text-slate-800"><?php echo htmlspecialchars($activeLog['label']); ?></p>
+                <p class="text-xs text-slate-500"><?php echo htmlspecialchars($activeLog['path']); ?></p>
+            </div>
+            <span class="text-xs font-medium text-slate-500">Showing latest <?php echo count($logLines); ?> lines</span>
+        </header>
+        <div class="max-h-[65vh] overflow-y-auto px-5 py-4 text-sm font-mono text-slate-700 bg-slate-900/95 text-slate-100 rounded-b-2xl">
+            <?php foreach ($logLines as $line): ?>
+                <div class="whitespace-pre-wrap border-b border-slate-800/40 py-1"><?php echo htmlspecialchars($line); ?></div>
+            <?php endforeach; ?>
+        </div>
+    </section>
+</div>
+
+<?php require_once __DIR__ . '/includes/footer.php'; ?>

@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 require_once __DIR__ . '/includes/config.php';
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/includes/functions.php';
@@ -17,6 +17,11 @@ $orderConfirmation = $_SESSION['order_confirmation_data'] ?? null;
 if ($orderConfirmation !== null) {
     unset($_SESSION['order_confirmation_data']);
 }
+
+$trackingPlan = baby_katha_tracking_plan();
+$businessModel = baby_katha_business_model();
+$defaultMetaEventName = $businessModel === 'Landing Page' ? 'Lead' : 'Purchase';
+$defaultDataLayerEvent = $businessModel === 'Landing Page' ? 'generate_lead' : 'purchase';
 
 $orderId = (int)$orderData['order_id'];
 $orderNumber = $orderData['order_number'] ?? sprintf('ORD-%06d', $orderId);
@@ -38,7 +43,6 @@ if (!empty($orderData['products']) && is_array($orderData['products'])) {
             'price' => (float)($product['price'] ?? 0),
             'line_total' => (float)($product['line_total'] ?? ($product['price'] ?? 0)),
             'image_url' => $product['image_url'] ?? '',
-            // জেনারেটেড প্রোডাক্ট আইডি (যদি SKU না থাকে)
             'id' => substr(md5($product['name']), 0, 12),
         ];
     }
@@ -48,7 +52,7 @@ $subtotal = (float)($orderData['subtotal'] ?? 0);
 $shippingCharge = (float)($orderData['shipping_charge'] ?? 0);
 $total = (float)($orderData['total'] ?? ($subtotal + $shippingCharge));
 
-$currencyCode = defined('CURRENCY_CODE') ? CURRENCY_CODE : 'BDT';
+$currencyCode = baby_katha_tracking_currency();
 $currencySymbol = '৳';
 
 $supportPhoneRaw = $_ENV['SUPPORT_PHONE'] ?? '01700000000';
@@ -65,7 +69,6 @@ $formatCurrency = static function (float $amount) use ($currencySymbol): string 
     return $currencySymbol . number_format($amount, 2);
 };
 
-// Google Analytics এর জন্য ডেটা প্রস্তুত করা
 $analyticsItems = [];
 foreach ($products as $product) {
     $analyticsItems[] = [
@@ -76,94 +79,193 @@ foreach ($products as $product) {
     ];
 }
 
-if ($orderConfirmation === null) {
-    $orderConfirmation = [
-        'transaction_id' => $orderNumber,
-        'value' => round($total, 2),
-        'currency' => $currencyCode,
-        'shipping' => round($shippingCharge, 2),
-        'tax' => 0.0,
-        'items' => $analyticsItems,
-        'user_data' => [
-            'name' => $customerName,
-            'phone' => $customerPhone,
-        ],
+$orderConfirmation = is_array($orderConfirmation) ? $orderConfirmation : [];
+$orderConfirmation = array_merge([
+    'business_model' => $businessModel,
+    'tracking_plan' => $trackingPlan,
+    'transaction_id' => $orderNumber,
+    'event_name' => $defaultDataLayerEvent,
+    'meta_event_name' => $defaultMetaEventName,
+    'event_id' => $orderNumber,
+    'value' => round($total, 2),
+    'currency' => $currencyCode,
+    'shipping' => round($shippingCharge, 2),
+    'tax' => 0.0,
+    'items' => $analyticsItems,
+    'user_data' => [
+        'name' => $customerName,
+        'phone' => $customerPhone,
+    ],
+    'lead_context' => [
+        'lead_id' => $orderNumber,
+        'lead_type' => 'checkout_completion',
+        'user_data' => [],
+    ],
+], $orderConfirmation);
+
+$orderConfirmation['items'] = array_values($orderConfirmation['items'] ?? $analyticsItems);
+$orderConfirmation['user_data'] = array_merge([
+    'name' => $customerName,
+    'phone' => $customerPhone,
+], $orderConfirmation['user_data'] ?? []);
+$orderConfirmation['lead_context'] = array_merge([
+    'lead_id' => $orderConfirmation['transaction_id'],
+    'lead_type' => 'checkout_completion',
+    'user_data' => [],
+], $orderConfirmation['lead_context'] ?? []);
+
+$metaEventName = $orderConfirmation['meta_event_name'] ?? $defaultMetaEventName;
+$dataLayerEventName = $orderConfirmation['event_name'] ?? $defaultDataLayerEvent;
+$eventId = $orderConfirmation['event_id'] ?? $orderConfirmation['transaction_id'] ?? $orderNumber;
+
+if ($eventId === null || $eventId === '') {
+    try {
+        $eventId = sprintf('evt_%s', bin2hex(random_bytes(4)));
+    } catch (Throwable $e) {
+        $eventId = 'evt_' . uniqid('', true);
+    }
+}
+
+$shouldRenderPixelEvent = baby_katha_tracking_requires_meta_pixel();
+$shouldSendCapi = baby_katha_tracking_requires_capi();
+$shouldPushDataLayer = $trackingPlan === 'Elite';
+
+$metaBrowserPayload = [];
+if ($businessModel === 'Landing Page') {
+    $metaBrowserPayload = [
+        'value' => round((float)$orderConfirmation['value'], 2),
+        'currency' => $orderConfirmation['currency'],
+        'content_name' => $orderConfirmation['lead_context']['lead_type'] ?? 'generate_lead',
+    ];
+} else {
+    $metaBrowserPayload = [
+        'value' => round((float)$orderConfirmation['value'], 2),
+        'currency' => $orderConfirmation['currency'],
+        'contents' => array_values(array_map(static fn(array $item): array => [
+            'id' => $item['item_id'] ?? ($item['id'] ?? ''),
+            'quantity' => (int)($item['quantity'] ?? 1),
+            'item_price' => isset($item['price']) ? round((float)$item['price'], 2) : null,
+        ], $orderConfirmation['items'])),
     ];
 }
 
-$dataLayerPurchase = [
-    'event' => 'purchase',
-    'ecommerce' => [
-        'transaction_id' => $orderConfirmation['transaction_id'] ?? $orderNumber,
-        'value'          => round((float)($orderConfirmation['value'] ?? $total), 2),
-        'currency'       => $orderConfirmation['currency'] ?? $currencyCode,
-        'shipping'       => round((float)($orderConfirmation['shipping'] ?? $shippingCharge), 2),
-        'tax'            => round((float)($orderConfirmation['tax'] ?? 0), 2),
-        'items'          => $orderConfirmation['items'] ?? $analyticsItems,
-    ],
-];
-
-// ফেসবুক পিক্সেল ও সার্ভার-সাইড ইভেন্টের জন্য ডেটা প্রস্তুত করা
-$pixelId = defined('FB_PIXEL_ID') ? trim((string)FB_PIXEL_ID) : '';
-$pixelAccessToken = defined('FB_CAPI_ACCESS_TOKEN') ? trim((string)FB_CAPI_ACCESS_TOKEN) : '';
-$shouldSendCapi = (baby_katha_tracking_level() === 'Advanced') && $pixelId !== '' && $pixelAccessToken !== '' && function_exists('curl_init');
-
-// সার্ভার-সাইড ইভেন্ট (Conversions API)
-if ($shouldSendCapi && is_array($orderConfirmation)) {
-    $contents = [];
-    foreach ($orderConfirmation['items'] ?? [] as $item) {
-        $contents[] = [
-            'id'         => $item['item_id'] ?? ($item['id'] ?? ''),
-            'quantity'   => (int)($item['quantity'] ?? 1),
-            'item_price' => isset($item['price']) ? round((float)$item['price'], 2) : null,
+$dataLayerPayload = null;
+if ($shouldPushDataLayer) {
+    if ($businessModel === 'Landing Page') {
+        $dataLayerPayload = [
+            'event' => $dataLayerEventName,
+            'currency' => $orderConfirmation['currency'] ?? $currencyCode,
+            'lead_id' => $orderConfirmation['lead_context']['lead_id'] ?? $eventId,
+            'lead_type' => $orderConfirmation['lead_context']['lead_type'] ?? 'form_submission',
+            'user_data' => array_filter([
+                'email' => $orderConfirmation['user_data']['email'] ?? null,
+                'phone' => $orderConfirmation['user_data']['phone'] ?? null,
+            ]),
+        ];
+    } else {
+        $dataLayerPayload = [
+            'event' => $dataLayerEventName,
+            'currency' => $orderConfirmation['currency'] ?? $currencyCode,
+            'ecommerce' => [
+                'transaction_id' => $orderConfirmation['transaction_id'] ?? $orderNumber,
+                'value' => round((float)$orderConfirmation['value'], 2),
+                'currency' => $orderConfirmation['currency'] ?? $currencyCode,
+                'shipping' => round((float)$orderConfirmation['shipping'], 2),
+                'tax' => round((float)$orderConfirmation['tax'], 2),
+                'items' => $orderConfirmation['items'],
+            ],
+            'user_data' => array_filter([
+                'email' => $orderConfirmation['user_data']['email'] ?? null,
+                'phone' => $orderConfirmation['user_data']['phone'] ?? null,
+                'city' => $orderConfirmation['user_data']['city'] ?? null,
+            ]),
         ];
     }
+}
 
-    $userData = $orderConfirmation['user_data'] ?? [];
-    $hashedUserData = [];
-    if (!empty($userData['phone'])) {
-        $hashedUserData['ph'] = hash('sha256', $sanitizeNumber((string)$userData['phone']));
-    }
-    if (!empty($userData['name'])) {
-        $hashedUserData['fn'] = hash('sha256', strtolower(trim($userData['name'])));
-    }
-    if (!empty($userData['email'])) {
-        $hashedUserData['em'] = hash('sha256', strtolower(trim($userData['email'])));
-    }
+if ($shouldSendCapi) {
+    $pixelId = baby_katha_meta_pixel_id();
+    $pixelAccessToken = baby_katha_meta_capi_token();
 
-    $eventData = [
-        'data' => [
-            [
-                'event_name'    => 'Purchase',
-                'event_time'    => time(),
-                'action_source' => 'website',
-                'event_id'      => $orderConfirmation['transaction_id'] ?? $orderNumber,
-                'user_data'     => array_filter($hashedUserData),
-                'custom_data'   => [
-                    'currency'   => $orderConfirmation['currency'] ?? $currencyCode,
-                    'value'      => round((float)($orderConfirmation['value'] ?? $total), 2),
-                    'contents'   => array_values(array_filter($contents, static fn($c) => ($c['id'] ?? '') !== '')),
+    if ($pixelId !== '' && $pixelAccessToken !== '') {
+        $contents = [];
+        foreach ($orderConfirmation['items'] as $item) {
+            $contents[] = [
+                'id' => $item['item_id'] ?? ($item['id'] ?? ''),
+                'quantity' => (int)($item['quantity'] ?? 1),
+                'item_price' => isset($item['price']) ? round((float)$item['price'], 2) : null,
+            ];
+        }
+        $contents = array_values(array_filter($contents, static fn(array $content): bool => ($content['id'] ?? '') !== ''));
+
+        $userData = $orderConfirmation['user_data'] ?? [];
+        $hashedUserData = [];
+        $cleanPhone = $sanitizeNumber((string)($userData['phone'] ?? ''));
+        if ($cleanPhone !== '') {
+            $hashedUserData['ph'] = hash('sha256', $cleanPhone);
+        }
+        if (!empty($userData['email'])) {
+            $hashedUserData['em'] = hash('sha256', strtolower(trim($userData['email'])));
+        }
+        if (!empty($userData['name'])) {
+            $nameParts = preg_split('/\s+/', trim((string)$userData['name']));
+            if (!empty($nameParts[0])) {
+                $hashedUserData['fn'] = hash('sha256', strtolower($nameParts[0]));
+            }
+            if (!empty($nameParts[1])) {
+                $hashedUserData['ln'] = hash('sha256', strtolower(end($nameParts)));
+            }
+        }
+        if (!empty($userData['city'])) {
+            $hashedUserData['ct'] = hash('sha256', strtolower(trim($userData['city'])));
+        }
+
+        if (!empty($_SERVER['REMOTE_ADDR'])) {
+            $hashedUserData['client_ip_address'] = $_SERVER['REMOTE_ADDR'];
+        }
+        if (!empty($_SERVER['HTTP_USER_AGENT'])) {
+            $hashedUserData['client_user_agent'] = $_SERVER['HTTP_USER_AGENT'];
+        }
+
+        $scheme = (!empty($_SERVER['HTTPS']) && strtolower((string)$_SERVER['HTTPS']) !== 'off') ? 'https' : 'http';
+        $host = $_SERVER['HTTP_HOST'] ?? ($_SERVER['SERVER_NAME'] ?? 'localhost');
+        $uri = $_SERVER['REQUEST_URI'] ?? '/thank_you.php';
+        $eventSourceUrl = sprintf('%s://%s%s', $scheme, $host, $uri);
+
+        $eventData = [
+            'data' => [
+                [
+                    'event_name' => $metaEventName,
+                    'event_time' => time(),
+                    'event_id' => $eventId,
+                    'event_source_url' => $eventSourceUrl,
+                    'action_source' => 'website',
+                    'user_data' => array_filter($hashedUserData),
+                    'custom_data' => array_merge([
+                        'currency' => $orderConfirmation['currency'],
+                        'value' => round((float)$orderConfirmation['value'], 2),
+                    ], $contents !== [] ? ['contents' => $contents] : []),
                 ],
             ],
-        ],
-    ];
+        ];
 
-    $endpoint = sprintf(
-        'https://graph.facebook.com/v18.0/%s/events?access_token=%s',
-        rawurlencode($pixelId),
-        rawurlencode($pixelAccessToken)
-    );
+        $endpoint = sprintf(
+            'https://graph.facebook.com/v18.0/%s/events?access_token=%s',
+            rawurlencode($pixelId),
+            rawurlencode($pixelAccessToken)
+        );
 
-    $ch = curl_init($endpoint);
-    curl_setopt_array($ch, [
-        CURLOPT_POST           => true,
-        CURLOPT_POSTFIELDS     => json_encode($eventData),
-        CURLOPT_HTTPHEADER     => ['Content-Type: application/json'],
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_TIMEOUT        => 5,
-    ]);
-    curl_exec($ch);
-    curl_close($ch);
+        $ch = curl_init($endpoint);
+        curl_setopt_array($ch, [
+            CURLOPT_POST           => true,
+            CURLOPT_POSTFIELDS     => json_encode($eventData, JSON_UNESCAPED_SLASHES),
+            CURLOPT_HTTPHEADER     => ['Content-Type: application/json'],
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT        => 5,
+        ]);
+        curl_exec($ch);
+        curl_close($ch);
+    }
 }
 ?>
 <!DOCTYPE html>
@@ -196,17 +298,25 @@ if ($shouldSendCapi && is_array($orderConfirmation)) {
             },
         };
     </script>
+    <?php if ($dataLayerPayload !== null): ?>
     <script>
         window.dataLayer = window.dataLayer || [];
-        <?php if (!empty($dataLayerPurchase)): ?>
-        window.dataLayer.push(<?php echo json_encode($dataLayerPurchase, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>);
-        <?php endif; ?>
+        window.dataLayer.push(<?php echo json_encode($dataLayerPayload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>);
     </script>
-    <?php baby_katha_render_gtm_head(); ?>
-    
+    <?php endif; ?>
+    <?php baby_katha_render_tracking_head_assets(); ?>
 </head>
 <body class="min-h-screen bg-slate-100 font-sans py-12">
-    <?php baby_katha_render_gtm_body(); ?>
+    <?php baby_katha_render_tracking_body_assets(); ?>
+    <?php if ($shouldRenderPixelEvent): ?>
+        <script>
+            (function() {
+                var payload = <?php echo json_encode($metaBrowserPayload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>;
+                var options = {eventID: <?php echo json_encode($eventId, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>};
+                fbq('track', '<?php echo $metaEventName; ?>', payload, options);
+            })();
+        </script>
+    <?php endif; ?>
 
     <div class="max-w-4xl mx-auto px-4">
         <div class="bg-white shadow-2xl rounded-3xl overflow-hidden border border-slate-200">
@@ -341,5 +451,3 @@ if ($shouldSendCapi && is_array($orderConfirmation)) {
     <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/js/all.min.js" defer></script>
 </body>
 </html>
-
-
