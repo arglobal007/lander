@@ -141,11 +141,13 @@ if ($businessModel === 'Landing Page') {
     $metaBrowserPayload = [
         'value' => round((float)$orderConfirmation['value'], 2),
         'currency' => $orderConfirmation['currency'],
-        'contents' => array_values(array_map(static fn(array $item): array => [
-            'id' => $item['item_id'] ?? ($item['id'] ?? ''),
-            'quantity' => (int)($item['quantity'] ?? 1),
-            'item_price' => isset($item['price']) ? round((float)$item['price'], 2) : null,
-        ], $orderConfirmation['items'])),
+        'contents' => array_values(array_map(static function (array $item): array {
+            return [
+                'id' => $item['item_id'] ?? ($item['id'] ?? ''),
+                'quantity' => (int)($item['quantity'] ?? 1),
+                'item_price' => isset($item['price']) ? round((float)$item['price'], 2) : null,
+            ];
+        }, $orderConfirmation['items'])),
     ];
 }
 
@@ -196,7 +198,9 @@ if ($shouldSendCapi) {
                 'item_price' => isset($item['price']) ? round((float)$item['price'], 2) : null,
             ];
         }
-        $contents = array_values(array_filter($contents, static fn(array $content): bool => ($content['id'] ?? '') !== ''));
+        $contents = array_values(array_filter($contents, static function (array $content): bool {
+            return ($content['id'] ?? '') !== '';
+        }));
 
         $userData = $orderConfirmation['user_data'] ?? [];
         $hashedUserData = [];

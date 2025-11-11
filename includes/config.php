@@ -86,7 +86,9 @@ if (!function_exists('baby_katha_env_candidate_paths')) {
             $paths[] = $customPath;
         }
 
-        return array_values(array_unique(array_filter($paths, static fn($path) => is_string($path) && $path !== '')));
+        return array_values(array_unique(array_filter($paths, static function ($path) {
+            return is_string($path) && $path !== '';
+        })));
     }
 }
 

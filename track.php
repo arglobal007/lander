@@ -140,8 +140,10 @@ function checkRateLimit(string $identifier): bool
 
     foreach ($data as $key => $items) {
         $filtered = array_filter(
-            (array) $items,
-            static fn($timestamp) => ($now - (int) $timestamp) <= RATE_LIMIT_WINDOW
+            (array)$items,
+            static function ($timestamp) use ($now) {
+                return ($now - (int)$timestamp) <= RATE_LIMIT_WINDOW;
+            }
         );
         if ($filtered) {
             $data[$key] = array_values($filtered);

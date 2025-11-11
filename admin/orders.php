@@ -78,7 +78,9 @@ if (!empty($_POST['action'])) {
                 }
                 $product_ids = array_map('intval', array_filter(
                     $rawProductIds,
-                    static fn($value): bool => is_numeric($value)
+                    static function ($value): bool {
+                        return is_numeric($value);
+                    }
                 ));
 
                 $total_amount = 0.0;
@@ -128,7 +130,9 @@ if (!empty($_POST['action'])) {
                 }
                 $product_ids = array_map('intval', array_filter(
                     $rawProductIds,
-                    static fn($value): bool => is_numeric($value)
+                    static function ($value): bool {
+                        return is_numeric($value);
+                    }
                 ));
 
                 $total_amount = 0.0;
@@ -193,8 +197,12 @@ if (!empty($_POST['action'])) {
                     $rawIds = [];
                 }
                 $orderIds = array_values(array_unique(array_filter(
-                    array_map(static fn($id) => is_numeric($id) ? (int)$id : 0, $rawIds),
-                    static fn($id) => $id > 0
+                    array_map(static function ($id) {
+                        return is_numeric($id) ? (int)$id : 0;
+                    }, $rawIds),
+                    static function ($id) {
+                        return $id > 0;
+                    }
                 )));
 
                 if (empty($orderIds)) {

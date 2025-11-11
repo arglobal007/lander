@@ -51,7 +51,9 @@ if (!function_exists('baby_katha_normalize_tracking_settings')) {
         $allowedBusinessModels = ['E-commerce', 'Landing Page'];
         $allowedPlans = ['Essential', 'Robust', 'Elite'];
 
-        $settings = array_merge($defaults, array_filter($settings, static fn($value) => $value !== null));
+        $settings = array_merge($defaults, array_filter($settings, static function ($value) {
+            return $value !== null;
+        }));
         $settings['project_name'] = trim((string)$settings['project_name']);
         $settings['primary_language'] = trim((string)$settings['primary_language']);
         $settings['business_model'] = in_array($settings['business_model'], $allowedBusinessModels, true)
@@ -62,12 +64,20 @@ if (!function_exists('baby_katha_normalize_tracking_settings')) {
         $planNormalized = ucfirst(strtolower((string)$plan));
         if (!in_array($planNormalized, $allowedPlans, true)) {
             $legacy = strtolower((string)($settings['tracking_level'] ?? ''));
-            $planNormalized = match ($legacy) {
-                'basic' => 'Essential',
-                'standard' => 'Robust',
-                'advanced' => 'Elite',
-                default => $defaults['tracking_plan'],
-            };
+            switch ($legacy) {
+                case 'basic':
+                    $planNormalized = 'Essential';
+                    break;
+                case 'standard':
+                    $planNormalized = 'Robust';
+                    break;
+                case 'advanced':
+                    $planNormalized = 'Elite';
+                    break;
+                default:
+                    $planNormalized = $defaults['tracking_plan'];
+                    break;
+            }
         }
         $settings['tracking_plan'] = $planNormalized;
         $settings['tracking_level'] = $settings['tracking_plan'];

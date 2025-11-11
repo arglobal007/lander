@@ -356,7 +356,9 @@ if ($action === 'create_admin_user' && $canManageTeam) {
     }
 
     if ($hasRoleColumn) {
-        $validRoleSlugs = array_map(static fn(array $role): string => (string)($role['slug'] ?? ''), $roles);
+        $validRoleSlugs = array_map(static function (array $role): string {
+            return (string)($role['slug'] ?? '');
+        }, $roles);
         if ($newRole === '' || !in_array($newRole, $validRoleSlugs, true)) {
             $newRole = $validRoleSlugs[0] ?? 'viewer';
         }

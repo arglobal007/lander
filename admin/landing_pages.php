@@ -51,7 +51,9 @@ $scannedEntries = @scandir($landingDir);
 if (is_array($scannedEntries)) {
     $landingPages = array_values(array_filter(
         $scannedEntries,
-        static fn($entry): bool => is_string($entry) && pathinfo($entry, PATHINFO_EXTENSION) === 'php'
+        static function ($entry): bool {
+            return is_string($entry) && pathinfo($entry, PATHINFO_EXTENSION) === 'php';
+        }
     ));
 }
 

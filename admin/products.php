@@ -45,7 +45,9 @@ if ($mediaDirReal !== false && is_dir($mediaDirReal)) {
 }
 
 if (!empty($mediaLibraryImages)) {
-    usort($mediaLibraryImages, static fn(array $a, array $b): int => $b['modified_at'] <=> $a['modified_at']);
+usort($mediaLibraryImages, static function (array $a, array $b): int {
+    return $b['modified_at'] <=> $a['modified_at'];
+});
     $mediaLibraryImages = array_slice($mediaLibraryImages, 0, 24);
 }
 
