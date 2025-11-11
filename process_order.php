@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 // process_order.php
 
 session_start();

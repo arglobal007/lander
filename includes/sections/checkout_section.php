@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 // --- STEP 1: PREPARE DYNAMIC DATA ---
 if (!isset($checkoutProfile) || empty($checkoutProfile) || empty($checkoutProfile['products'])) {
     echo '<div class="text-center p-10 bg-red-100 text-red-700 rounded-lg">Error: Checkout configuration is missing.</div>';
