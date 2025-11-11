@@ -1,14 +1,25 @@
-﻿<?php
+<?php
 declare(strict_types=1);
 
-const REPO_DIR = '/home/djirdunu/git/lander';
-const DOC_ROOT = '/home/djirdunu/public_html/offers';
-const LOG_FILE = DOC_ROOT . '/deploy.log';
-const BRANCH   = 'main';
+const BASE_PATH = '/home/djjrdunu';
+const REPO_DIR  = BASE_PATH . '/git/lander';
+const DOC_ROOT  = BASE_PATH . '/public_html/offers';
+const LOG_FILE  = DOC_ROOT . '/deploy.log';
+const BRANCH    = 'main';
 
 function log_line(string $message): void
 {
-    $entry = sprintf('[%s] %s%s', date('Y-m-d H:i:s'), $message, PHP_EOL);
+    $logDir = dirname(LOG_FILE);
+    if (!is_dir($logDir)) {
+        return;
+    }
+
+    if (!file_exists(LOG_FILE)) {
+        touch(LOG_FILE);
+        chmod(LOG_FILE, 0664);
+    }
+
+    $entry = sprintf("[%s] %s\n", date('Y-m-d H:i:s'), $message);
     file_put_contents(LOG_FILE, $entry, FILE_APPEND | LOCK_EX);
 }
 
@@ -36,7 +47,7 @@ $commands = [
 ];
 
 foreach ($commands as $command) {
-    $bashCommand = '/bin/bash -lc ' . escapeshellarg($command);
+    $bashCommand = '/usr/bin/env bash -lc ' . escapeshellarg($command);
     log_line("Running: $command");
     exec($bashCommand, $output, $exitCode);
     if ($exitCode !== 0) {
