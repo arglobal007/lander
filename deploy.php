@@ -26,9 +26,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
 }
 
 $commands = [
-    sprintf('cd %s', escapeshellarg(REPO_DIR)),
-    'git fetch origin',
-    sprintf('git reset --hard origin/%s', escapeshellarg(BRANCH)),
+    sprintf('cd %s && git fetch origin', escapeshellarg(REPO_DIR)),
+    sprintf('cd %s && git reset --hard origin/%s', escapeshellarg(REPO_DIR), escapeshellarg(BRANCH)),
     sprintf(
         "rsync -av --delete --exclude='.git' %s/ %s/",
         escapeshellarg(REPO_DIR),
