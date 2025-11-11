@@ -50,8 +50,65 @@ function baby_katha_load_env(string $path): void
     }
 }
 
+if (!function_exists('baby_katha_env_persistent_path')) {
+    function baby_katha_env_persistent_path(): string
+    {
+        return __DIR__ . '/../storage/.env.persistent';
+    }
+}
+
+if (!function_exists('baby_katha_seed_env_from_persistent')) {
+    function baby_katha_seed_env_from_persistent(string $primary, string $persistent): void
+    {
+        if (file_exists($primary) || !is_readable($persistent)) {
+            return;
+        }
+
+        @copy($persistent, $primary);
+        @chmod($primary, 0640);
+    }
+}
+
+if (!function_exists('baby_katha_env_candidate_paths')) {
+    function baby_katha_env_candidate_paths(): array
+    {
+        $base = realpath(__DIR__ . '/..') ?: __DIR__ . '/..';
+        $primary = $base . '/.env';
+        $localOverride = $base . '/.env.local';
+        $persistent = baby_katha_env_persistent_path();
+
+        baby_katha_seed_env_from_persistent($primary, $persistent);
+
+        $paths = [$primary, $localOverride, $persistent];
+
+        $customPath = getenv('LANDER_ENV_PATH') ?: ($_SERVER['LANDER_ENV_PATH'] ?? $_ENV['LANDER_ENV_PATH'] ?? '');
+        if ($customPath !== '') {
+            $paths[] = $customPath;
+        }
+
+        return array_values(array_unique(array_filter($paths, static fn($path) => is_string($path) && $path !== '')));
+    }
+}
+
+if (!function_exists('baby_katha_bootstrap_env')) {
+    function baby_katha_bootstrap_env(): void
+    {
+        static $loaded = false;
+
+        if ($loaded) {
+            return;
+        }
+
+        $loaded = true;
+
+        foreach (baby_katha_env_candidate_paths() as $path) {
+            baby_katha_load_env($path);
+        }
+    }
+}
+
 if (!defined('BABY_KATHA_ENV_LOADED')) {
-    baby_katha_load_env(__DIR__ . '/../.env');
+    baby_katha_bootstrap_env();
     define('BABY_KATHA_ENV_LOADED', true);
 }
 

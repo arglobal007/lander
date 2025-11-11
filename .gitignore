@@ -16,6 +16,7 @@ error_log
 *.log
 /storage/logs/
 /storage/uploads/
+storage/.env.persistent
 
 ### PHPStorm metadata ###
 /.phpstorm.meta.php
