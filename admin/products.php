@@ -49,6 +49,50 @@ if (!empty($mediaLibraryImages)) {
     $mediaLibraryImages = array_slice($mediaLibraryImages, 0, 24);
 }
 
+$categorySuccess = [];
+$categoryErrors = [];
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['category_action'])) {
+    $categoryAction = $_POST['category_action'];
+    try {
+        if ($categoryAction === 'create_category') {
+            $categoryName = trim($_POST['category_name'] ?? '');
+            if ($categoryName === '') {
+                $categoryErrors[] = 'Category name cannot be empty.';
+            } else {
+                $stmt = $pdo->prepare('INSERT INTO categories (name) VALUES (?)');
+                $stmt->execute([$categoryName]);
+                $categorySuccess[] = 'Category created successfully.';
+            }
+        } elseif ($categoryAction === 'update_category') {
+            $categoryId = isset($_POST['category_id']) ? (int)$_POST['category_id'] : 0;
+            $categoryName = trim($_POST['category_name'] ?? '');
+            if ($categoryId <= 0 || $categoryName === '') {
+                $categoryErrors[] = 'Valid category and name are required.';
+            } else {
+                $stmt = $pdo->prepare('UPDATE categories SET name = ? WHERE id = ?');
+                $stmt->execute([$categoryName, $categoryId]);
+                $categorySuccess[] = 'Category updated successfully.';
+            }
+        } elseif ($categoryAction === 'delete_category') {
+            $categoryId = isset($_POST['category_id']) ? (int)$_POST['category_id'] : 0;
+            if ($categoryId <= 0) {
+                $categoryErrors[] = 'Invalid category selected for deletion.';
+            } else {
+                $pdo->beginTransaction();
+                $pdo->prepare('UPDATE products SET category_id = NULL WHERE category_id = ?')->execute([$categoryId]);
+                $pdo->prepare('DELETE FROM categories WHERE id = ?')->execute([$categoryId]);
+                $pdo->commit();
+                $categorySuccess[] = 'Category deleted successfully.';
+            }
+        }
+    } catch (PDOException $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        $categoryErrors[] = 'Database error: ' . $e->getMessage();
+    }
+}
 
 // --- Handle Add/Edit Form Submission ---
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_product'])) {
@@ -133,6 +177,14 @@ $products = $products_stmt->fetchAll();
 $categories_stmt = $pdo->query("SELECT * FROM categories ORDER BY name ASC");
 $categories = $categories_stmt->fetchAll();
 
+$categoryProductCounts = [];
+$countStmt = $pdo->query("SELECT category_id, COUNT(*) AS total FROM products WHERE category_id IS NOT NULL GROUP BY category_id");
+if ($countStmt) {
+    foreach ($countStmt as $row) {
+        $categoryProductCounts[(int)$row['category_id']] = (int)$row['total'];
+    }
+}
+
 // --- NEW: Fetch data for Summary Cards ---
 $total_products = $pdo->query("SELECT COUNT(id) FROM products WHERE status != 'Archived'")->fetchColumn();
 $total_stock_value = $pdo->query("SELECT SUM(price * stock_quantity) FROM products WHERE status != 'Archived'")->fetchColumn();
@@ -204,6 +256,84 @@ function get_stock_badge($stock) {
         </div>
     </div>
 
+    <?php if (!empty($categorySuccess)): ?>
+        <div class="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
+            <?php foreach ($categorySuccess as $message): ?>
+                <p><?php echo htmlspecialchars($message); ?></p>
+            <?php endforeach; ?>
+        </div>
+    <?php endif; ?>
+    <?php if (!empty($categoryErrors)): ?>
+        <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+            <?php foreach ($categoryErrors as $message): ?>
+                <p><?php echo htmlspecialchars($message); ?></p>
+            <?php endforeach; ?>
+        </div>
+    <?php endif; ?>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl shadow p-6 border border-gray-100">
+            <h2 class="text-lg font-semibold text-gray-900">Add New Category</h2>
+            <p class="text-sm text-gray-500 mb-4">Create a label to group similar products.</p>
+            <form method="post" class="space-y-4">
+                <input type="hidden" name="category_action" value="create_category">
+                <div>
+                    <label for="new-category-name" class="block text-sm font-medium text-gray-700">Category Name</label>
+                    <input type="text" id="new-category-name" name="category_name" class="mt-1 block w-full rounded-lg border-gray-300 focus:border-indigo-500 focus:ring-indigo-500" placeholder="e.g. Winter Blankets" required>
+                </div>
+                <button type="submit" class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow hover:bg-indigo-700">
+                    <i class="fas fa-plus"></i>
+                    Add Category
+                </button>
+            </form>
+        </div>
+        <div class="bg-white rounded-2xl shadow p-6 border border-gray-100">
+            <h2 class="text-lg font-semibold text-gray-900">Existing Categories</h2>
+            <p class="text-sm text-gray-500 mb-4">Rename or delete categories. Deleting a category will mark linked products as Uncategorized.</p>
+            <?php if (!empty($categories)): ?>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full text-sm text-gray-600">
+                        <thead class="text-xs uppercase text-gray-500 border-b">
+                            <tr>
+                                <th class="py-2 pr-3 text-left">Name</th>
+                                <th class="py-2 pr-3 text-center">Products</th>
+                                <th class="py-2 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y">
+                            <?php foreach ($categories as $category): ?>
+                                <tr>
+                                    <td class="py-3 pr-3">
+                                        <form method="post" class="flex items-center gap-2">
+                                            <input type="hidden" name="category_action" value="update_category">
+                                            <input type="hidden" name="category_id" value="<?php echo (int)$category['id']; ?>">
+                                            <input type="text" name="category_name" value="<?php echo htmlspecialchars($category['name']); ?>" class="flex-1 rounded-lg border-gray-200 focus:border-indigo-500 focus:ring-indigo-500 text-sm">
+                                            <button type="submit" class="text-indigo-600 hover:text-indigo-800 text-xs font-semibold px-2 py-1 rounded">Save</button>
+                                        </form>
+                                    </td>
+                                    <td class="py-3 pr-3 text-center">
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold">
+                                            <?php echo $categoryProductCounts[$category['id']] ?? 0; ?>
+                                        </span>
+                                    </td>
+                                    <td class="py-3 text-right">
+                                        <form method="post" onsubmit="return confirm('Delete this category?');" class="inline">
+                                            <input type="hidden" name="category_action" value="delete_category">
+                                            <input type="hidden" name="category_id" value="<?php echo (int)$category['id']; ?>">
+                                            <button type="submit" class="text-red-600 hover:text-red-800 text-xs font-semibold px-2 py-1 rounded">Delete</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            <?php else: ?>
+                <p class="text-sm text-gray-500">No categories found yet.</p>
+            <?php endif; ?>
+        </div>
+    </div>
+
 
     <!-- Filter and Search Bar -->
     <div class="bg-white p-4 rounded-xl shadow-md">
@@ -257,7 +387,13 @@ function get_stock_badge($stock) {
                                 </div>
                             </div>
                         </td>
-                        <td class="px-6 py-4"><?php echo htmlspecialchars($product['category_name'] ?? 'N/A'); ?></td>
+                        <td class="px-6 py-4">
+                            <?php if (!empty($product['category_name'])): ?>
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-xs font-medium"><?php echo htmlspecialchars($product['category_name']); ?></span>
+                            <?php else: ?>
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-gray-100 text-gray-500 text-xs font-medium">Uncategorized</span>
+                            <?php endif; ?>
+                        </td>
                         <td class="px-6 py-4 font-mono">৳<?php echo number_format($product['price'], 2); ?></td>
                         <td class="px-6 py-4">
                             <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full <?php echo get_stock_badge($product['stock_quantity']); ?>">
