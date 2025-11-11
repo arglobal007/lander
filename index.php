@@ -3,6 +3,8 @@ error_reporting(E_ALL);
 ini_set('display_errors', '1');
 
 require_once __DIR__ . '/includes/config.php';
+require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/tracking/helpers.php';
 
 function baby_katha_asset(string $relativePath): string
 {
@@ -105,8 +107,13 @@ $collectionCards = [
         };
     </script>
     <script src="https://cdn.tailwindcss.com?plugins=typography,forms"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+    </script>
+    <?php baby_katha_render_gtm_head(); ?>
 </head>
 <body class="font-sans text-slate-900 bg-gradient-to-b from-[#fef6ee] via-white to-[#eef9f3] antialiased">
+    <?php baby_katha_render_gtm_body(); ?>
     <div class="relative min-h-screen overflow-hidden">
         <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-alpana opacity-60"></div>
         <header class="relative isolate overflow-hidden bg-white/95">

@@ -213,13 +213,17 @@ function baby_katha_tracking_settings(): array
     }
 
     $defaults = [
-        'courier_api_url' => '',
-        'courier_api_key' => '',
-        'courier_webhook_secret' => '',
-        'pixel_id' => '',
-        'pixel_access_token' => '',
+        'project_name' => 'Baby Katha',
+        'primary_language' => 'PHP',
+        'tracking_level' => 'Standard',
+        'currency_code' => 'BDT',
+        'thank_you_page' => 'thank_you.php',
+        'order_processing_logic' => 'process_order.php',
+        'global_header_file' => 'includes/header.php',
         'gtm_id' => '',
         'analytics_measurement_id' => '',
+        'pixel_id' => '',
+        'pixel_access_token' => '',
         'integration_notes' => '',
     ];
 

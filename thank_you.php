@@ -1,6 +1,8 @@
-<?php
+﻿<?php
 require_once __DIR__ . '/includes/config.php';
+require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/includes/functions.php';
+require_once __DIR__ . '/tracking/helpers.php';
 
 $orderData = $_SESSION['thank_you_data'] ?? null;
 
@@ -11,7 +13,10 @@ if (!is_array($orderData) || empty($orderData['order_id'])) {
 
 unset($_SESSION['thank_you_data']);
 
-$trackingSettings = baby_katha_tracking_settings();
+$orderConfirmation = $_SESSION['order_confirmation_data'] ?? null;
+if ($orderConfirmation !== null) {
+    unset($_SESSION['order_confirmation_data']);
+}
 
 $orderId = (int)$orderData['order_id'];
 $orderNumber = $orderData['order_number'] ?? sprintf('ORD-%06d', $orderId);
@@ -43,7 +48,7 @@ $subtotal = (float)($orderData['subtotal'] ?? 0);
 $shippingCharge = (float)($orderData['shipping_charge'] ?? 0);
 $total = (float)($orderData['total'] ?? ($subtotal + $shippingCharge));
 
-$currencyCode = 'BDT';
+$currencyCode = defined('CURRENCY_CODE') ? CURRENCY_CODE : 'BDT';
 $currencySymbol = '৳';
 
 $supportPhoneRaw = $_ENV['SUPPORT_PHONE'] ?? '01700000000';
@@ -64,48 +69,66 @@ $formatCurrency = static function (float $amount) use ($currencySymbol): string 
 $analyticsItems = [];
 foreach ($products as $product) {
     $analyticsItems[] = [
-        'item_id'   => $product['id'], // item_id যোগ করা হয়েছে
+        'item_id'   => $product['id'],
         'item_name' => $product['name'],
         'price'     => round($product['price'], 2),
         'quantity'  => $product['quantity'],
     ];
 }
 
-$dataLayer = [
+if ($orderConfirmation === null) {
+    $orderConfirmation = [
+        'transaction_id' => $orderNumber,
+        'value' => round($total, 2),
+        'currency' => $currencyCode,
+        'shipping' => round($shippingCharge, 2),
+        'tax' => 0.0,
+        'items' => $analyticsItems,
+        'user_data' => [
+            'name' => $customerName,
+            'phone' => $customerPhone,
+        ],
+    ];
+}
+
+$dataLayerPurchase = [
     'event' => 'purchase',
     'ecommerce' => [
-        'transaction_id' => $orderNumber,
-        'value'          => round($total, 2),
-        'currency'       => $currencyCode,
-        'shipping'       => round($shippingCharge, 2),
-        'tax'            => 0.0,
-        'items'          => $analyticsItems,
+        'transaction_id' => $orderConfirmation['transaction_id'] ?? $orderNumber,
+        'value'          => round((float)($orderConfirmation['value'] ?? $total), 2),
+        'currency'       => $orderConfirmation['currency'] ?? $currencyCode,
+        'shipping'       => round((float)($orderConfirmation['shipping'] ?? $shippingCharge), 2),
+        'tax'            => round((float)($orderConfirmation['tax'] ?? 0), 2),
+        'items'          => $orderConfirmation['items'] ?? $analyticsItems,
     ],
 ];
 
 // ফেসবুক পিক্সেল ও সার্ভার-সাইড ইভেন্টের জন্য ডেটা প্রস্তুত করা
-$pixelId = $trackingSettings['pixel_id'] ?? '';
-$pixelAccessToken = $trackingSettings['pixel_access_token'] ?? '';
-$gtmId = $trackingSettings['gtm_id'] ?? '';
-$gaMeasurementId = $trackingSettings['analytics_measurement_id'] ?? '';
+$pixelId = defined('FB_PIXEL_ID') ? trim((string)FB_PIXEL_ID) : '';
+$pixelAccessToken = defined('FB_CAPI_ACCESS_TOKEN') ? trim((string)FB_CAPI_ACCESS_TOKEN) : '';
+$shouldSendCapi = (baby_katha_tracking_level() === 'Advanced') && $pixelId !== '' && $pixelAccessToken !== '' && function_exists('curl_init');
 
 // সার্ভার-সাইড ইভেন্ট (Conversions API)
-if ($pixelId !== '' && $pixelAccessToken !== '' && function_exists('curl_init')) {
-    $fbContents = [];
-    foreach ($products as $product) {
-        $fbContents[] = [
-            'id'         => $product['id'],
-            'quantity'   => $product['quantity'],
-            'item_price' => round($product['price'], 2),
+if ($shouldSendCapi && is_array($orderConfirmation)) {
+    $contents = [];
+    foreach ($orderConfirmation['items'] ?? [] as $item) {
+        $contents[] = [
+            'id'         => $item['item_id'] ?? ($item['id'] ?? ''),
+            'quantity'   => (int)($item['quantity'] ?? 1),
+            'item_price' => isset($item['price']) ? round((float)$item['price'], 2) : null,
         ];
     }
 
-    $userData = [];
-    if ($customerPhone !== '') {
-        $userData['ph'] = [hash('sha256', $sanitizeNumber($customerPhone))];
+    $userData = $orderConfirmation['user_data'] ?? [];
+    $hashedUserData = [];
+    if (!empty($userData['phone'])) {
+        $hashedUserData['ph'] = hash('sha256', $sanitizeNumber((string)$userData['phone']));
     }
-    if ($customerName !== '') {
-        $userData['fn'] = [hash('sha256', trim(mb_strtolower($customerName)))];
+    if (!empty($userData['name'])) {
+        $hashedUserData['fn'] = hash('sha256', strtolower(trim($userData['name'])));
+    }
+    if (!empty($userData['email'])) {
+        $hashedUserData['em'] = hash('sha256', strtolower(trim($userData['email'])));
     }
 
     $eventData = [
@@ -114,21 +137,19 @@ if ($pixelId !== '' && $pixelAccessToken !== '' && function_exists('curl_init'))
                 'event_name'    => 'Purchase',
                 'event_time'    => time(),
                 'action_source' => 'website',
-                'event_id'      => $orderNumber,
-                'user_data'     => $userData,
+                'event_id'      => $orderConfirmation['transaction_id'] ?? $orderNumber,
+                'user_data'     => array_filter($hashedUserData),
                 'custom_data'   => [
-                    'currency'   => $currencyCode,
-                    'value'      => round($total, 2),
-                    'contents'   => $fbContents,
-                    'num_items'  => count($fbContents),
-                    'order_id'   => $orderNumber,
+                    'currency'   => $orderConfirmation['currency'] ?? $currencyCode,
+                    'value'      => round((float)($orderConfirmation['value'] ?? $total), 2),
+                    'contents'   => array_values(array_filter($contents, static fn($c) => ($c['id'] ?? '') !== '')),
                 ],
             ],
         ],
     ];
 
     $endpoint = sprintf(
-        'https://graph.facebook.com/v15.0/%s/events?access_token=%s',
+        'https://graph.facebook.com/v18.0/%s/events?access_token=%s',
         rawurlencode($pixelId),
         rawurlencode($pixelAccessToken)
     );
@@ -177,83 +198,15 @@ if ($pixelId !== '' && $pixelAccessToken !== '' && function_exists('curl_init'))
     </script>
     <script>
         window.dataLayer = window.dataLayer || [];
-        window.dataLayer.push(<?php echo json_encode($dataLayer, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>);
+        <?php if (!empty($dataLayerPurchase)): ?>
+        window.dataLayer.push(<?php echo json_encode($dataLayerPurchase, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>);
+        <?php endif; ?>
     </script>
-    <?php if ($gtmId !== ''): ?>
-        <script>
-            (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-            new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-            j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-            'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-            })(window,document,'script','dataLayer','<?php echo htmlspecialchars($gtmId, ENT_QUOTES, 'UTF-8'); ?>');
-        </script>
-    <?php endif; ?>
-    <?php if ($gaMeasurementId !== ''): ?>
-        <script async src="https://www.googletagmanager.com/gtag/js?id=<?php echo htmlspecialchars($gaMeasurementId, ENT_QUOTES, 'UTF-8'); ?>"></script>
-        <script>
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', '<?php echo htmlspecialchars($gaMeasurementId, ENT_QUOTES, 'UTF-8'); ?>', {
-                'currency': '<?php echo $currencyCode; ?>'
-            });
-        </script>
-    <?php endif; ?>
-    
-    <!-- FACEBOOK PIXEL CODE SECTION START -->
-    <?php if ($pixelId !== ''): ?>
-        <?php
-        // ব্রাউজার-সাইড ইভেন্টের জন্য ডেটা প্রস্তুত করা
-        $pixelContents = [];
-        $pixelContentIds = [];
-        foreach ($products as $product) {
-            $pixelContents[] = [
-                'id'       => $product['id'],
-                'quantity' => $product['quantity'],
-            ];
-            $pixelContentIds[] = $product['id'];
-        }
-
-        $pixelEventData = [
-            'value'         => round($total, 2),
-            'currency'      => $currencyCode,
-            'content_type'  => 'product',
-            'contents'      => $pixelContents,
-            'content_ids'   => $pixelContentIds,
-            'order_id'      => $orderNumber, // ডিডুপ্লিকেশনের জন্য এটা খুব গুরুত্বপূর্ণ
-            'num_items'     => count($products),
-        ];
-        ?>
-        <script>
-            !function(f,b,e,v,n,t,s)
-            {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-            n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-            if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-            n.queue=[];t=b.createElement(e);t.async=!0;
-            t.src=v;s=b.getElementsByTagName(e)[0];
-            s.parentNode.insertBefore(t,s)}(window, document,'script',
-            'https://connect.facebook.net/en_US/fbevents.js');
-            
-            fbq('init', '<?php echo htmlspecialchars($pixelId, ENT_QUOTES, 'UTF-8'); ?>');
-            fbq('track', 'PageView');
-
-            // পরিবর্তিত এবং উন্নত Purchase ইভেন্ট
-            fbq('track', 'Purchase', <?php echo json_encode($pixelEventData, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>);
-        </script>
-        <noscript>
-            <img height="1" width="1" style="display:none"
-                 src="https://www.facebook.com/tr?id=<?php echo rawurlencode($pixelId); ?>&ev=PageView&noscript=1" />
-            <img height="1" width="1" style="display:none"
-                 src="https://www.facebook.com/tr?id=<?php echo rawurlencode($pixelId); ?>&ev=Purchase&cd[value]=<?php echo rawurlencode((string)round($total, 2)); ?>&cd[currency]=<?php echo rawurlencode($currencyCode); ?>&noscript=1" />
-        </noscript>
-    <?php endif; ?>
-    <!-- FACEBOOK PIXEL CODE SECTION END -->
+    <?php baby_katha_render_gtm_head(); ?>
     
 </head>
 <body class="min-h-screen bg-slate-100 font-sans py-12">
-    <?php if ($gtmId !== ''): ?>
-        <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=<?php echo htmlspecialchars($gtmId, ENT_QUOTES, 'UTF-8'); ?>" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-    <?php endif; ?>
+    <?php baby_katha_render_gtm_body(); ?>
 
     <div class="max-w-4xl mx-auto px-4">
         <div class="bg-white shadow-2xl rounded-3xl overflow-hidden border border-slate-200">
@@ -388,3 +341,5 @@ if ($pixelId !== '' && $pixelAccessToken !== '' && function_exists('curl_init'))
     <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/js/all.min.js" defer></script>
 </body>
 </html>
+
+
