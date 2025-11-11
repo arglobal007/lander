@@ -1,5 +1,5 @@
 {
-  "DEPLOYPATH": "djjrdunu/public_html/offers",
+  "DEPLOYPATH": "/home/djjrdunu/public_html/offers/",
   "task": [
     "*"
   ]
