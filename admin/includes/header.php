@@ -93,6 +93,11 @@ $mobileInactiveClasses = 'inline-flex flex-col items-center justify-center text-
                             Media Library
                         </a>
 
+                        <a href="currire.php" class="<?php echo $currentAdminScript === 'currire.php' ? $navActiveClasses : $navInactiveClasses; ?>">
+                            <i class="fas fa-truck w-6 text-center mr-3"></i>
+                            Currire
+                        </a>
+
                         <a href="checkout_settings.php" class="<?php echo $currentAdminScript === 'checkout_settings.php' ? $navActiveClasses : $navInactiveClasses; ?>">
                             <i class="fas fa-dolly-flatbed w-6 text-center mr-3"></i>
                             Checkout Settings
