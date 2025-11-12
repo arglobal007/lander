@@ -24,6 +24,7 @@ $bootstrap = [
     'levels' => $levelsForClient,
     'artifacts' => $artifacts,
     'verification' => $verification,
+    'baseUrl' => rtrim(BASE_URL, '/'),
     'endpoints' => [
         'load' => rtrim(BASE_URL, '/') . '/ajax/load_context.php',
         'save' => rtrim(BASE_URL, '/') . '/ajax/save_config.php',
@@ -93,12 +94,52 @@ require_once __DIR__ . '/includes/header.php';
 
     <form id="tracking-form" class="space-y-6">
         <input type="hidden" name="tracking_level" id="tracking_level" value="<?php echo htmlspecialchars($currentSlug); ?>">
-        <input type="hidden" id="project_name" name="project_name" value="<?php echo htmlspecialchars($settings['project_name']); ?>">
         <input type="hidden" id="primary_language" name="primary_language" value="<?php echo htmlspecialchars($settings['primary_language']); ?>">
         <input type="hidden" id="business_model" name="business_model" value="<?php echo htmlspecialchars($settings['business_model']); ?>">
         <input type="hidden" id="thank_you_page" name="thank_you_page" value="<?php echo htmlspecialchars($settings['thank_you_page']); ?>">
         <input type="hidden" id="order_processing_logic" name="order_processing_logic" value="<?php echo htmlspecialchars($settings['order_processing_logic']); ?>">
         <input type="hidden" id="global_header_file" name="global_header_file" value="<?php echo htmlspecialchars($settings['global_header_file']); ?>">
+
+        <section class="space-y-4 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+            <header>
+                <h2 class="text-lg font-semibold text-gray-900">Brand Identity</h2>
+                <p class="text-sm text-gray-500">Customize the label and logo that appear across the admin header and tracking artifacts.</p>
+            </header>
+            <div class="grid gap-6 md:grid-cols-2">
+                <div class="space-y-2">
+                    <label for="project_name" class="block text-sm font-medium text-gray-700">Project Name</label>
+                    <input
+                        type="text"
+                        id="project_name"
+                        name="project_name"
+                        value="<?php echo htmlspecialchars($settings['project_name']); ?>"
+                        class="mt-1 w-full rounded-lg border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                        placeholder="Lander"
+                        required
+                    >
+                    <p class="text-xs text-gray-500">Shown on the admin sidebar, dashboards, and data-layer exports.</p>
+                </div>
+                <div class="space-y-3">
+                    <label for="project_logo_url" class="block text-sm font-medium text-gray-700">Header Logo URL</label>
+                    <input
+                        type="text"
+                        id="project_logo_url"
+                        name="project_logo_url"
+                        value="<?php echo htmlspecialchars($settings['project_logo_url'] ?? ''); ?>"
+                        class="mt-1 w-full rounded-lg border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                        placeholder="storage/uploads/brand-logo.png"
+                    >
+                    <p class="text-xs text-gray-500">Use an absolute URL or relative path (e.g. storage/uploads/logo.png).</p>
+                    <div class="flex items-center gap-3">
+                        <div id="brand-logo-preview" class="flex h-12 w-12 items-center justify-center rounded-xl border border-dashed border-gray-300 bg-gray-50">
+                            <img id="brand-logo-preview-img" src="" alt="Brand logo preview" class="hidden h-10 w-10 object-contain">
+                            <span id="brand-logo-preview-fallback" class="text-xs font-semibold text-gray-400">Logo</span>
+                        </div>
+                        <div id="brand-logo-preview-hint" class="text-xs text-gray-500">Preview updates automatically.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
 
         <section class="space-y-4 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
             <header>
@@ -281,9 +322,16 @@ window.trackingBootstrap = <?php echo json_encode($bootstrap, JSON_UNESCAPED_UNI
     const blueprintLevel = document.getElementById('blueprint-level');
     const gtmStatus = document.getElementById('gtm-status');
     const gtmDownload = document.getElementById('download-gtm');
+    const projectNameInput = document.getElementById('project_name');
+    const projectLogoInput = document.getElementById('project_logo_url');
+    const brandLogoImage = document.getElementById('brand-logo-preview-img');
+    const brandLogoFallback = document.getElementById('brand-logo-preview-fallback');
+    const brandLogoHint = document.getElementById('brand-logo-preview-hint');
+    const baseUrl = bootstrap.baseUrl || '';
 
     const fieldMap = [
         'project_name',
+        'project_logo_url',
         'primary_language',
         'business_model',
         'currency_code',
@@ -296,6 +344,43 @@ window.trackingBootstrap = <?php echo json_encode($bootstrap, JSON_UNESCAPED_UNI
         'pixel_access_token',
         'integration_notes',
     ];
+
+    function resolveLogoUrl(value) {
+        const trimmed = (value || '').trim();
+        if (!trimmed) {
+            return '';
+        }
+        if (/^(https?:)?\/\//i.test(trimmed)) {
+            return trimmed;
+        }
+        const normalized = trimmed.replace(/^\/+/, '');
+        return baseUrl ? `${baseUrl}/${normalized}` : normalized;
+    }
+
+    function updateLogoPreview(value, fallbackLabel = '') {
+        if (!brandLogoImage || !brandLogoFallback) {
+            return;
+        }
+        const trimmed = (value || '').trim();
+        if (!trimmed) {
+            brandLogoImage.classList.add('hidden');
+            brandLogoImage.removeAttribute('src');
+            brandLogoFallback.classList.remove('hidden');
+            brandLogoFallback.textContent = fallbackLabel ? fallbackLabel.charAt(0).toUpperCase() : 'Logo';
+            if (brandLogoHint) {
+                brandLogoHint.textContent = 'Provide an absolute URL or relative path (e.g. storage/uploads/logo.png).';
+            }
+            return;
+        }
+
+        const url = resolveLogoUrl(trimmed);
+        brandLogoImage.src = url;
+        brandLogoImage.classList.remove('hidden');
+        brandLogoFallback.classList.add('hidden');
+        if (brandLogoHint) {
+            brandLogoHint.textContent = url;
+        }
+    }
 
     function showAlert(message, tone = 'success') {
         if (!alertBox) {
@@ -394,8 +479,10 @@ window.trackingBootstrap = <?php echo json_encode($bootstrap, JSON_UNESCAPED_UNI
                 input.value = value;
             }
         });
-        if (blueprintProject && settings.project_name) {
-            blueprintProject.textContent = settings.project_name;
+        const nameLabel = settings.project_name || (projectNameInput ? projectNameInput.value : '');
+        updateLogoPreview(settings.project_logo_url || '', nameLabel);
+        if (blueprintProject) {
+            blueprintProject.textContent = nameLabel || '—';
         }
     }
 
@@ -546,6 +633,36 @@ window.trackingBootstrap = <?php echo json_encode($bootstrap, JSON_UNESCAPED_UNI
 
     if (refreshButton) {
         refreshButton.addEventListener('click', () => refreshContext(true));
+    }
+
+    if (brandLogoImage) {
+        brandLogoImage.addEventListener('error', () => {
+            brandLogoImage.classList.add('hidden');
+            brandLogoImage.removeAttribute('src');
+            if (brandLogoFallback) {
+                const labelSource = (projectNameInput && projectNameInput.value) ? projectNameInput.value : 'Logo';
+                brandLogoFallback.textContent = labelSource.charAt(0).toUpperCase();
+                brandLogoFallback.classList.remove('hidden');
+            }
+            if (brandLogoHint) {
+                brandLogoHint.textContent = 'Preview unavailable. Double-check the URL or upload path.';
+            }
+        });
+    }
+
+    if (projectLogoInput) {
+        projectLogoInput.addEventListener('input', () => {
+            updateLogoPreview(projectLogoInput.value, projectNameInput ? projectNameInput.value : '');
+        });
+    }
+
+    if (projectNameInput) {
+        projectNameInput.addEventListener('input', () => {
+            if (blueprintProject) {
+                blueprintProject.textContent = projectNameInput.value || '—';
+            }
+            updateLogoPreview(projectLogoInput ? projectLogoInput.value : '', projectNameInput.value);
+        });
     }
 
     if (form) {

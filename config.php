@@ -25,7 +25,8 @@ if (!function_exists('baby_katha_tracking_config_defaults')) {
     function baby_katha_tracking_config_defaults(): array
     {
         return [
-            'project_name' => 'Baby Katha',
+            'project_name' => 'Lander',
+            'project_logo_url' => '',
             'primary_language' => 'PHP',
             'business_model' => 'E-commerce',
             'tracking_plan' => 'Robust',
@@ -55,6 +56,7 @@ if (!function_exists('baby_katha_normalize_tracking_settings')) {
             return $value !== null;
         }));
         $settings['project_name'] = trim((string)$settings['project_name']);
+        $settings['project_logo_url'] = trim((string)$settings['project_logo_url']);
         $settings['primary_language'] = trim((string)$settings['primary_language']);
         $settings['business_model'] = in_array($settings['business_model'], $allowedBusinessModels, true)
             ? $settings['business_model']
@@ -162,6 +164,7 @@ if (!is_file(baby_katha_tracking_config_file())) {
 }
 
 define('PROJECT_NAME', $trackingSettings['project_name']);
+define('PROJECT_LOGO_URL', $trackingSettings['project_logo_url']);
 define('PRIMARY_LANGUAGE', $trackingSettings['primary_language']);
 define('BUSINESS_MODEL', $trackingSettings['business_model']);
 define('TRACKING_PLAN', $trackingSettings['tracking_plan']);

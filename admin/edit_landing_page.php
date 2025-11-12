@@ -168,8 +168,13 @@ EOD;
 
     <div>
       <label for="code-editor" class="block text-sm font-medium text-gray-700">Page Code (PHP & HTML)</label>
-      <div id="code-editor" class="border rounded-md" style="height:500px;width:100%;"></div>
-      <textarea name="content" id="content" class="hidden"><?= htmlspecialchars($fileContent) ?></textarea>
+      <div id="code-editor" class="border rounded-md hidden" style="height:500px;width:100%;"></div>
+      <textarea name="content" id="content" spellcheck="false"
+        class="mt-2 w-full rounded-md border-gray-300 shadow-sm focus:ring-indigo-500 focus:border-indigo-500 font-mono text-sm p-3"
+        style="min-height:500px;"><?= htmlspecialchars($fileContent) ?></textarea>
+      <p id="editor-fallback" class="hidden text-xs text-amber-700 mt-2">
+        Advanced editor failed to load. Using basic textarea instead.
+      </p>
     </div>
   </div>
 
@@ -185,23 +190,57 @@ EOD;
 <script>
 document.addEventListener('DOMContentLoaded', () => {
   const textarea = document.getElementById('content');
+  const editorContainer = document.getElementById('code-editor');
+  const fallbackNotice = document.getElementById('editor-fallback');
+  const form = document.getElementById('editor-form');
 
-  require.config({ paths: { 'vs': 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.43.0/min/vs' } });
-  require(['vs/editor/editor.main'], function () {
-    const editor = monaco.editor.create(document.getElementById('code-editor'), {
-      value: textarea.value,
-      language: 'php',
-      theme: 'vs-dark',
-      automaticLayout: true,
-      fontSize: 15,
-      minimap: { enabled: true },
-      scrollBeyondLastLine: false,
-    });
+  const showFallbackNotice = () => {
+    if (fallbackNotice) {
+      fallbackNotice.classList.remove('hidden');
+    }
+  };
 
-    document.getElementById('editor-form').addEventListener('submit', () => {
-      textarea.value = editor.getValue();
-    });
-  });
+  const hideFallbackNotice = () => {
+    if (fallbackNotice) {
+      fallbackNotice.classList.add('hidden');
+    }
+  };
+
+  const initMonaco = () => {
+    require.config({ paths: { 'vs': 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.43.0/min/vs' } });
+    require(
+      ['vs/editor/editor.main'],
+      function () {
+        const editor = monaco.editor.create(editorContainer, {
+          value: textarea.value,
+          language: 'php',
+          theme: 'vs-dark',
+          automaticLayout: true,
+          fontSize: 15,
+          minimap: { enabled: true },
+          scrollBeyondLastLine: false,
+        });
+
+        editorContainer.classList.remove('hidden');
+        textarea.classList.add('hidden');
+        hideFallbackNotice();
+
+        form.addEventListener('submit', () => {
+          textarea.value = editor.getValue();
+        });
+      },
+      function (error) {
+        console.error('Monaco editor failed to load', error);
+        showFallbackNotice();
+      }
+    );
+  };
+
+  if (typeof require === 'function') {
+    initMonaco();
+  } else {
+    showFallbackNotice();
+  }
 });
 </script>
 

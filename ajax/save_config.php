@@ -36,6 +36,7 @@ $currency = strtoupper(substr(preg_replace('/[^A-Za-z]/', '', (string)($decoded[
 
 $settings = [
     'project_name' => baby_katha_array_string($decoded, 'project_name', PROJECT_NAME),
+    'project_logo_url' => baby_katha_array_string($decoded, 'project_logo_url', PROJECT_LOGO_URL),
     'primary_language' => baby_katha_array_string($decoded, 'primary_language', PRIMARY_LANGUAGE),
     'business_model' => baby_katha_array_string($decoded, 'business_model', BUSINESS_MODEL),
     'tracking_plan' => $plan,

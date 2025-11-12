@@ -1,6 +1,7 @@
 <?php
 // এটি নিশ্চিত করে যে ফাইলটি সঠিক ডিরেক্টরি থেকে লোড হচ্ছে
 require_once __DIR__ . '/../../includes/config.php';
+require_once __DIR__ . '/../../config.php';
 require_once __DIR__ . '/../../includes/functions.php';
 require_once __DIR__ . '/../../includes/db.php';
 
@@ -9,6 +10,30 @@ baby_katha_require_admin();
 
 // Get the current logged-in admin's information.
 $adminUser = baby_katha_current_admin();
+$projectName = trim((string)(defined('PROJECT_NAME') ? PROJECT_NAME : APP_NAME));
+if ($projectName === '') {
+    $projectName = APP_NAME;
+}
+$brandInitialSource = $projectName !== '' ? $projectName : 'L';
+if (function_exists('mb_substr')) {
+    $brandInitialSource = mb_substr($brandInitialSource, 0, 1, 'UTF-8');
+} else {
+    $brandInitialSource = substr($brandInitialSource, 0, 1);
+}
+$projectInitial = function_exists('mb_strtoupper')
+    ? mb_strtoupper($brandInitialSource, 'UTF-8')
+    : strtoupper($brandInitialSource);
+$rawLogoUrl = defined('PROJECT_LOGO_URL') ? trim((string)PROJECT_LOGO_URL) : '';
+if ($rawLogoUrl === '' && !empty($_ENV['PROJECT_LOGO_URL'])) {
+    $rawLogoUrl = trim((string)$_ENV['PROJECT_LOGO_URL']);
+}
+$brandLogoUrl = '';
+if ($rawLogoUrl !== '') {
+    $brandLogoUrl = preg_match('#^(https?:)?//#i', $rawLogoUrl)
+        ? $rawLogoUrl
+        : rtrim(BASE_URL, '/') . '/' . ltrim($rawLogoUrl, '/');
+}
+$hasBrandLogo = $brandLogoUrl !== '';
 $pendingOrdersBadgeCount = 0;
 
 try {
@@ -42,7 +67,7 @@ $mobileInactiveClasses = 'inline-flex flex-col items-center justify-center text-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?php echo htmlspecialchars(APP_NAME); ?> Dashboard</title>
+    <title><?php echo htmlspecialchars($projectName); ?> Dashboard</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -72,7 +97,16 @@ $mobileInactiveClasses = 'inline-flex flex-col items-center justify-center text-
         <aside id="mobile-sidebar" class="fixed inset-y-0 left-0 z-30 w-64 bg-white border-r transform -translate-x-full transition-transform duration-300 ease-in-out md:relative md:translate-x-0 md:flex md:flex-shrink-0">
             <div class="flex flex-col w-full">
                 <div class="flex items-center justify-center h-16 flex-shrink-0 bg-white shadow-md">
-                    <span class="text-2xl font-bold text-gray-800 font-oswald"><?php echo htmlspecialchars(APP_NAME); ?></span>
+                    <div class="flex items-center gap-3">
+                        <?php if ($hasBrandLogo): ?>
+                            <img src="<?php echo htmlspecialchars($brandLogoUrl); ?>" alt="<?php echo htmlspecialchars($projectName); ?>" class="h-10 w-auto object-contain">
+                        <?php else: ?>
+                            <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-100 text-indigo-700 font-semibold">
+                                <?php echo htmlspecialchars($projectInitial); ?>
+                            </div>
+                        <?php endif; ?>
+                        <span class="text-2xl font-bold text-gray-800 font-oswald"><?php echo htmlspecialchars($projectName); ?></span>
+                    </div>
                 </div>
                 <div class="flex flex-col flex-grow overflow-y-auto">
                     <nav class="flex-1 px-2 py-4 space-y-1">
