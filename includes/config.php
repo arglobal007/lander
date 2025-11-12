@@ -76,10 +76,11 @@ if (!function_exists('baby_katha_env_candidate_paths')) {
         $primary = $base . '/.env';
         $localOverride = $base . '/.env.local';
         $persistent = baby_katha_env_persistent_path();
+        $deployed = $base . '/.env.deployed';
 
         baby_katha_seed_env_from_persistent($primary, $persistent);
 
-        $paths = [$primary, $localOverride, $persistent];
+        $paths = [$primary, $localOverride, $persistent, $deployed];
 
         $customPath = getenv('LANDER_ENV_PATH') ?: ($_SERVER['LANDER_ENV_PATH'] ?? $_ENV['LANDER_ENV_PATH'] ?? '');
         if ($customPath !== '') {
