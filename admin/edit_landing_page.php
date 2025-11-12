@@ -13,6 +13,7 @@ if (!function_exists('str_ends_with')) {
 
 $landingDir  = __DIR__ . '/../landing/';
 $error       = null;
+$success     = null;
 $fileName    = '';
 $fileContent = '';
 $modeParam   = baby_katha_array_string($_GET, 'mode');
@@ -34,10 +35,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $filePath = $landingDir . $fileName;
         if (file_put_contents($filePath, $fileContent) !== false) {
-            header('Location: landing_pages.php');
-            exit;
+            $success = 'Landing page saved successfully.';
+            $mode = 'edit';
+            $pageTitle = "Edit Landing Page: " . htmlspecialchars($fileName);
         } else {
-            $error = "❌ Could not save the file. Please check folder permissions.";
+            $error = "Could not save the file. Please check folder permissions.";
         }
     }
 }
@@ -139,9 +141,16 @@ EOD;
   <strong>Error:</strong> <?= htmlspecialchars($error) ?>
 </div>
 <?php endif; ?>
+<?php if ($success): ?>
+<div class="bg-green-100 border border-green-400 text-green-800 px-4 py-3 rounded mb-4 flex items-center justify-between">
+  <span><strong>Success:</strong> <?= htmlspecialchars($success) ?></span>
+  <button type="button" onclick="window.location.href='landing_pages.php'" class="text-sm font-semibold text-green-800 hover:underline">
+    Close & Return
+  </button>
+</div>
+<?php endif; ?>
 
-<!-- Ace Editor -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.33.0/ace.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.43.0/min/vs/loader.min.js" integrity="sha512-Rek4unw7eJGTVwpnT1M5iXafXtFNK8p9CL+oRDDxStgYGC/Lv1VG5JP2m3n1R0mVAzx5vjuw0O5w4dNEpyLLcg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 
 <form method="POST" id="editor-form" action="edit_landing_page.php?mode=<?= htmlspecialchars($mode) ?>">
   <div class="bg-white p-6 rounded-xl shadow-md space-y-4">
@@ -164,8 +173,9 @@ EOD;
     </div>
   </div>
 
-  <div class="flex justify-end mt-6">
-    <a href="landing_pages.php" class="bg-gray-200 text-gray-700 font-semibold px-4 py-2 rounded-lg mr-3">Cancel</a>
+  <div class="flex justify-end gap-3 mt-6">
+    <button type="button" onclick="window.location.href='landing_pages.php'"
+      class="bg-gray-200 text-gray-700 font-semibold px-4 py-2 rounded-lg">Close</button>
     <button type="submit" class="bg-indigo-600 text-white font-semibold px-4 py-2 rounded-lg shadow-md hover:bg-indigo-700">
       Save Page
     </button>
@@ -174,17 +184,23 @@ EOD;
 
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-  const editor = ace.edit("code-editor");
-  editor.setTheme("ace/theme/tomorrow");
-  editor.session.setMode("ace/mode/php");
-  editor.setFontSize(14);
-  editor.session.setUseWrapMode(true);
-
   const textarea = document.getElementById('content');
-  editor.session.setValue(textarea.value);
 
-  document.getElementById('editor-form').addEventListener('submit', () => {
-    textarea.value = editor.session.getValue();
+  require.config({ paths: { 'vs': 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.43.0/min/vs' } });
+  require(['vs/editor/editor.main'], function () {
+    const editor = monaco.editor.create(document.getElementById('code-editor'), {
+      value: textarea.value,
+      language: 'php',
+      theme: 'vs-dark',
+      automaticLayout: true,
+      fontSize: 15,
+      minimap: { enabled: true },
+      scrollBeyondLastLine: false,
+    });
+
+    document.getElementById('editor-form').addEventListener('submit', () => {
+      textarea.value = editor.getValue();
+    });
   });
 });
 </script>
