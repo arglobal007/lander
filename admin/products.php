@@ -1,610 +1,822 @@
 <?php
-// --- STEP 1: All PHP processing logic must be at the very top ---
+declare(strict_types=1);
 
-// Include database connection FIRST
-require_once __DIR__ . '/../includes/db.php';
-require_once __DIR__ . '/../includes/functions.php';
+require_once __DIR__ . '/../system/bootstrap.php';
+
+
+baby_katha_require_admin();
 
 $pdo = baby_katha_db();
 
-// --- Set upload locations ---
-$upload_dir = __DIR__ . '/../storage/uploads/products/';
-$upload_url = '/All_Projects/Landing-page/Baby-katha/storage/uploads/products/';
-
-// Ensure the upload directory exists
-if (!is_dir($upload_dir)) {
-    mkdir($upload_dir, 0777, true);
+$uploadDirectory = __DIR__ . '/../storage/uploads/products/';
+$uploadPrefix = 'storage/uploads/products/';
+if (!is_dir($uploadDirectory)) {
+    mkdir($uploadDirectory, 0775, true);
 }
 
-$mediaLibraryImages = [];
-$mediaDir = __DIR__ . '/../storage/uploads/media/';
-$mediaDirReal = realpath($mediaDir);
-if ($mediaDirReal !== false && is_dir($mediaDirReal)) {
-    $imageExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'];
-    $mediaEntries = @scandir($mediaDirReal);
-    if (is_array($mediaEntries)) {
-        foreach ($mediaEntries as $entry) {
-            if ($entry === '.' || $entry === '..') {
-                continue;
-            }
-            $fullPath = $mediaDirReal . DIRECTORY_SEPARATOR . $entry;
-            if (!is_file($fullPath)) {
-                continue;
-            }
-            $extension = strtolower(pathinfo($entry, PATHINFO_EXTENSION));
-            if (!in_array($extension, $imageExtensions, true)) {
-                continue;
-            }
-            $mediaLibraryImages[] = [
-                'name' => $entry,
-                'url' => rtrim(BASE_URL, '/') . '/storage/uploads/media/' . rawurlencode($entry),
-                'modified_at' => filemtime($fullPath) ?: time(),
-            ];
+$productStatuses = [
+    'Published' => 'Published',
+    'Draft' => 'Draft',
+    'Archived' => 'Archived',
+];
+
+if (!function_exists('lander_normalize_product_image_path')) {
+    function lander_normalize_product_image_path(?string $path, string $relativePrefix): ?string
+    {
+        if ($path === null) {
+            return null;
         }
-    }
-}
 
-if (!empty($mediaLibraryImages)) {
-usort($mediaLibraryImages, static function (array $a, array $b): int {
-    return $b['modified_at'] <=> $a['modified_at'];
-});
-    $mediaLibraryImages = array_slice($mediaLibraryImages, 0, 24);
-}
+        $clean = trim($path);
+        if ($clean === '') {
+            return null;
+        }
 
-$categorySuccess = [];
-$categoryErrors = [];
-
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['category_action'])) {
-    $categoryAction = $_POST['category_action'];
-    try {
-        if ($categoryAction === 'create_category') {
-            $categoryName = trim($_POST['category_name'] ?? '');
-            if ($categoryName === '') {
-                $categoryErrors[] = 'Category name cannot be empty.';
+        if (preg_match('#^https?://#i', $clean)) {
+            $base = rtrim(BASE_URL, '/');
+            if (strpos($clean, $base) === 0) {
+                $clean = ltrim(substr($clean, strlen($base)), '/');
             } else {
-                $stmt = $pdo->prepare('INSERT INTO categories (name) VALUES (?)');
-                $stmt->execute([$categoryName]);
-                $categorySuccess[] = 'Category created successfully.';
+                return null;
             }
-        } elseif ($categoryAction === 'update_category') {
-            $categoryId = isset($_POST['category_id']) ? (int)$_POST['category_id'] : 0;
-            $categoryName = trim($_POST['category_name'] ?? '');
-            if ($categoryId <= 0 || $categoryName === '') {
-                $categoryErrors[] = 'Valid category and name are required.';
+        }
+
+        $clean = ltrim($clean, '/');
+        if (strpos($clean, $relativePrefix) !== 0) {
+            return null;
+        }
+
+        return $clean;
+    }
+}
+
+if (!function_exists('lander_delete_product_image_file')) {
+    function lander_delete_product_image_file(?string $path, string $uploadDir, string $relativePrefix): void
+    {
+        $normalized = lander_normalize_product_image_path($path, $relativePrefix);
+        if ($normalized === null) {
+            return;
+        }
+
+        $filename = substr($normalized, strlen($relativePrefix));
+        if ($filename === '' || strpos($filename, '..') !== false) {
+            return;
+        }
+
+        $fullPath = rtrim($uploadDir, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . $filename;
+        if (is_file($fullPath)) {
+            @unlink($fullPath);
+        }
+    }
+}
+
+if (!function_exists('lander_store_product_image_file')) {
+    function lander_store_product_image_file(array $file, string $uploadDir, string $relativePrefix, ?string $previousPath = null): string
+    {
+        if (($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+            return $previousPath ?? '';
+        }
+
+        if ($file['error'] !== UPLOAD_ERR_OK) {
+            throw new RuntimeException('Image upload failed. Please try again.');
+        }
+
+        if (($file['size'] ?? 0) > 5 * 1024 * 1024) {
+            throw new RuntimeException('Image must be smaller than 5MB.');
+        }
+
+        $finfo = finfo_open(FILEINFO_MIME_TYPE);
+        $mimeType = $finfo ? finfo_file($finfo, $file['tmp_name']) : null;
+        if ($finfo) {
+            finfo_close($finfo);
+        }
+
+        $allowed = [
+            'image/jpeg' => 'jpg',
+            'image/png' => 'png',
+            'image/gif' => 'gif',
+            'image/webp' => 'webp',
+        ];
+        if (!isset($allowed[$mimeType ?? ''])) {
+            throw new RuntimeException('Unsupported image format. Use JPG, PNG, GIF, or WEBP.');
+        }
+
+        $filename = uniqid('product_', true) . '.' . $allowed[$mimeType];
+        $targetPath = rtrim($uploadDir, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . $filename;
+
+        if (!move_uploaded_file($file['tmp_name'], $targetPath)) {
+            throw new RuntimeException('Unable to store uploaded image.');
+        }
+
+        if ($previousPath) {
+            lander_delete_product_image_file($previousPath, $uploadDir, $relativePrefix);
+        }
+
+        return $relativePrefix . $filename;
+    }
+}
+
+if (!function_exists('lander_product_image_url')) {
+    function lander_product_image_url(?string $path): ?string
+    {
+        if ($path === null) {
+            return null;
+        }
+
+        $clean = trim((string)$path);
+        if ($clean === '') {
+            return null;
+        }
+
+        if (preg_match('#^https?://#i', $clean)) {
+            return $clean;
+        }
+
+        // When legacy data stored the absolute filesystem path, trim it down to a web path.
+        $normalizedClean = str_replace('\\', '/', $clean);
+        static $projectRootNormalized = null;
+        if ($projectRootNormalized === null) {
+            $projectRoot = realpath(__DIR__ . '/..') ?: (__DIR__ . '/..');
+            $projectRootNormalized = strtolower(str_replace('\\', '/', rtrim($projectRoot, '/')));
+        }
+
+        $candidateLower = strtolower($normalizedClean);
+        if (strpos($candidateLower, $projectRootNormalized) === 0) {
+            $normalizedClean = ltrim(substr($normalizedClean, strlen($projectRootNormalized)), '/');
+        }
+
+        if ($normalizedClean === '') {
+            return null;
+        }
+
+        return rtrim(BASE_URL, '/') . '/' . ltrim($normalizedClean, '/');
+    }
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $action = baby_katha_array_string($_POST, 'action');
+
+    if ($action === 'create_product' || $action === 'update_product') {
+        $productIdRaw = $_POST['product_id'] ?? null;
+        $productId = $action === 'update_product' && is_numeric($productIdRaw) ? (int)$productIdRaw : null;
+
+        $name = baby_katha_array_string($_POST, 'name');
+        $sku = baby_katha_array_string($_POST, 'sku');
+        $categoryRaw = $_POST['category_id'] ?? null;
+        $categoryId = is_numeric($categoryRaw) ? (int)$categoryRaw : null;
+        $description = baby_katha_array_string($_POST, 'description', '', false);
+        $priceRaw = baby_katha_array_string($_POST, 'price');
+        $stockRaw = baby_katha_array_string($_POST, 'stock_quantity');
+        $status = baby_katha_array_string($_POST, 'status');
+        $existingImage = baby_katha_array_string($_POST, 'existing_image', '', false);
+
+        $errors = [];
+        if ($name === '') {
+            $errors[] = 'Product name is required.';
+        }
+        if ($sku === '') {
+            $errors[] = 'SKU is required.';
+        }
+
+        $price = is_numeric($priceRaw) ? (float)$priceRaw : null;
+        if ($price === null || $price < 0) {
+            $errors[] = 'Price must be a non-negative number.';
+        }
+
+        $stock = is_numeric($stockRaw) ? (int)$stockRaw : null;
+        if ($stock === null || $stock < 0) {
+            $errors[] = 'Stock quantity must be zero or greater.';
+        }
+
+        if (!isset($productStatuses[$status])) {
+            $errors[] = 'Please choose a valid status.';
+        }
+
+        if ($categoryId !== null && $categoryId > 0) {
+            $categoryCheckStmt = $pdo->prepare('SELECT COUNT(*) FROM categories WHERE id = :id');
+            $categoryCheckStmt->execute(['id' => $categoryId]);
+            if ((int)$categoryCheckStmt->fetchColumn() === 0) {
+                $errors[] = 'Selected category does not exist.';
+            }
+        } else {
+            $categoryId = null;
+        }
+
+        if (!empty($errors)) {
+            baby_katha_set_flash('error', implode(' ', $errors));
+            baby_katha_redirect('admin/products.php');
+            exit;
+        }
+
+        try {
+            $pdo->beginTransaction();
+
+            $skuSql = 'SELECT COUNT(*) FROM products WHERE sku = :sku';
+            $skuParams = ['sku' => $sku];
+            if ($productId) {
+                $skuSql .= ' AND id <> :id';
+                $skuParams['id'] = $productId;
+            }
+            $skuStmt = $pdo->prepare($skuSql);
+            $skuStmt->execute($skuParams);
+            if ((int)$skuStmt->fetchColumn() > 0) {
+                throw new RuntimeException('SKU must be unique.');
+            }
+
+            $imagePath = $existingImage !== '' ? $existingImage : null;
+            if (!empty($_FILES['image']['name'])) {
+                $imagePath = lander_store_product_image_file($_FILES['image'], $uploadDirectory, $uploadPrefix, $imagePath);
+            }
+
+            if ($productId) {
+                $updateStmt = $pdo->prepare(
+                    'UPDATE products
+                     SET name = :name,
+                         sku = :sku,
+                         category_id = :category_id,
+                         description = :description,
+                         price = :price,
+                         stock_quantity = :stock_quantity,
+                         status = :status,
+                         image_url = :image_url,
+                         updated_at = NOW()
+                     WHERE id = :id'
+                );
+                $updateStmt->execute([
+                    'name' => $name,
+                    'sku' => $sku,
+                    'category_id' => $categoryId,
+                    'description' => $description,
+                    'price' => $price,
+                    'stock_quantity' => $stock,
+                    'status' => $status,
+                    'image_url' => $imagePath,
+                    'id' => $productId,
+                ]);
+                $message = 'Product updated successfully.';
             } else {
-                $stmt = $pdo->prepare('UPDATE categories SET name = ? WHERE id = ?');
-                $stmt->execute([$categoryName, $categoryId]);
-                $categorySuccess[] = 'Category updated successfully.';
+                $insertStmt = $pdo->prepare(
+                    'INSERT INTO products (name, sku, category_id, description, price, stock_quantity, status, image_url, created_at, updated_at)
+                     VALUES (:name, :sku, :category_id, :description, :price, :stock_quantity, :status, :image_url, NOW(), NOW())'
+                );
+                $insertStmt->execute([
+                    'name' => $name,
+                    'sku' => $sku,
+                    'category_id' => $categoryId,
+                    'description' => $description,
+                    'price' => $price,
+                    'stock_quantity' => $stock,
+                    'status' => $status,
+                    'image_url' => $imagePath,
+                ]);
+                $message = 'Product created successfully.';
             }
-        } elseif ($categoryAction === 'delete_category') {
-            $categoryId = isset($_POST['category_id']) ? (int)$_POST['category_id'] : 0;
-            if ($categoryId <= 0) {
-                $categoryErrors[] = 'Invalid category selected for deletion.';
+
+            $pdo->commit();
+            baby_katha_set_flash('products', $message, 'success');
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            baby_katha_set_flash('products', 'Unable to save product: ' . $e->getMessage(), 'error');
+        }
+
+        baby_katha_redirect('admin/products.php');
+        exit;
+    }
+
+    if ($action === 'delete_product') {
+        $productIdRaw = $_POST['product_id'] ?? null;
+        $productId = is_numeric($productIdRaw) ? (int)$productIdRaw : 0;
+        if ($productId <= 0) {
+            baby_katha_set_flash('products', 'Invalid product selection.', 'error');
+            baby_katha_redirect('admin/products.php');
+            exit;
+        }
+
+        try {
+            $pdo->beginTransaction();
+
+            $imageStmt = $pdo->prepare('SELECT image_url FROM products WHERE id = :id AND deleted_at IS NULL');
+            $imageStmt->execute(['id' => $productId]);
+            $currentImage = $imageStmt->fetchColumn();
+            if ($currentImage !== false) {
+                $deleteStmt = $pdo->prepare('UPDATE products SET deleted_at = NOW() WHERE id = :id AND deleted_at IS NULL');
+                $deleteStmt->execute(['id' => $productId]);
+                if ($deleteStmt->rowCount() > 0) {
+                    $pdo->commit();
+                    baby_katha_set_flash('products', 'Product archived successfully.', 'success');
+                } else {
+                    $pdo->rollBack();
+                    baby_katha_set_flash('products', 'Product was already archived.', 'warning');
+                }
             } else {
-                $pdo->beginTransaction();
-                $pdo->prepare('UPDATE products SET category_id = NULL WHERE category_id = ?')->execute([$categoryId]);
-                $pdo->prepare('DELETE FROM categories WHERE id = ?')->execute([$categoryId]);
-                $pdo->commit();
-                $categorySuccess[] = 'Category deleted successfully.';
+                $pdo->rollBack();
+                baby_katha_set_flash('products', 'Product not found.', 'error');
             }
-        }
-    } catch (PDOException $e) {
-        if ($pdo->inTransaction()) {
-            $pdo->rollBack();
-        }
-        $categoryErrors[] = 'Database error: ' . $e->getMessage();
-    }
-}
-
-// --- Handle Add/Edit Form Submission ---
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_product'])) {
-    $productIdRaw = $_POST['product_id'] ?? null;
-    $product_id = is_numeric($productIdRaw) ? (int)$productIdRaw : null;
-    if ($product_id === 0) {
-        $product_id = null;
-    }
-
-    $name = baby_katha_array_string($_POST, 'name');
-    $sku = baby_katha_array_string($_POST, 'sku');
-
-    $categoryRaw = $_POST['category_id'] ?? null;
-    $category_id = is_numeric($categoryRaw) ? (int)$categoryRaw : 0;
-
-    $priceRaw = baby_katha_array_string($_POST, 'price');
-    $price = is_numeric($priceRaw) ? (float)$priceRaw : 0.0;
-
-    $stockRaw = baby_katha_array_string($_POST, 'stock');
-    $stock = is_numeric($stockRaw) ? (int)$stockRaw : 0;
-
-    $status = baby_katha_array_string($_POST, 'status');
-
-    $existingImage = baby_katha_array_string($_POST, 'existing_image', '', false);
-    $image_path = $existingImage !== '' ? $existingImage : null;
-    $selectedMedia = baby_katha_array_string($_POST, 'media_image');
-    if ($selectedMedia !== '') {
-        $image_path = $selectedMedia;
-    }
-
-    // Handle image upload
-    if (isset($_FILES['image']) && $_FILES['image']['error'] === UPLOAD_ERR_OK) {
-        // If updating, delete the old image first
-        if ($product_id && $image_path) {
-            $old_image_file = $upload_dir . basename($image_path);
-            if (file_exists($old_image_file)) {
-                unlink($old_image_file);
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
             }
+            baby_katha_set_flash('products', 'Unable to archive product: ' . $e->getMessage(), 'error');
         }
-        $image_name = uniqid() . '-' . basename($_FILES['image']['name']);
-        $target_file = $upload_dir . $image_name;
-        if (move_uploaded_file($_FILES['image']['tmp_name'], $target_file)) {
-            $image_path = $upload_url . $image_name;
-        }
-    }
 
-    if ($product_id) { // Update existing product
-        $stmt = $pdo->prepare("UPDATE products SET name = ?, sku = ?, category_id = ?, price = ?, stock_quantity = ?, status = ?, image_url = ? WHERE id = ?");
-        $stmt->execute([$name, $sku, $category_id, $price, $stock, $status, $image_path, $product_id]);
-    } else { // Add new product
-        $stmt = $pdo->prepare("INSERT INTO products (name, sku, category_id, price, stock_quantity, status, image_url) VALUES (?, ?, ?, ?, ?, ?, ?)");
-        $stmt->execute([$name, $sku, $category_id, $price, $stock, $status, $image_path]);
+        baby_katha_redirect('admin/products.php');
+        exit;
     }
-
-    header("Location: products.php");
-    exit();
 }
 
-// --- Handle "Soft Delete" (Archiving) ---
-if (isset($_GET['action']) && $_GET['action'] === 'delete' && isset($_GET['id'])) {
-    $product_id = $_GET['id'];
-    // Update status to 'Archived' instead of permanently deleting
-    $stmt = $pdo->prepare("UPDATE products SET status = 'Archived' WHERE id = ?");
-    $stmt->execute([$product_id]);
+$productsStmt = $pdo->query(
+    'SELECT p.id,
+            p.name,
+            p.sku,
+            p.description,
+            p.price,
+            p.stock_quantity,
+            p.status,
+            p.image_url,
+            p.category_id,
+            c.name AS category_name
+     FROM products p
+     LEFT JOIN categories c ON c.id = p.category_id
+     WHERE p.deleted_at IS NULL
+     ORDER BY p.created_at DESC'
+);
+$products = $productsStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
 
-    header("Location: products.php");
-    exit();
-}
+$categoriesStmt = $pdo->query('SELECT id, name FROM categories ORDER BY name ASC');
+$categories = $categoriesStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
 
+$normalizeFlash = static function ($payload): ?string {
+    if (is_array($payload)) {
+        return implode("\n", array_map(static fn($line) => (string)$line, $payload));
+    }
+    return $payload ? (string)$payload : null;
+};
 
-// --- STEP 2: Include the header AFTER all processing is done ---
+$successMessage = $normalizeFlash(baby_katha_get_flash('products', 'success'));
+$errorMessage = $normalizeFlash(baby_katha_get_flash('products', 'error'));
+$warningMessage = $normalizeFlash(baby_katha_get_flash('products', 'warning'));
+$currencyCode = defined('CURRENCY_CODE') ? CURRENCY_CODE : 'USD';
+
 require_once __DIR__ . '/includes/header.php';
 
-
-// --- STEP 3: Fetch data for displaying on the page ---
-
-// Fetch products for the table (excluding archived ones)
-$products_stmt = $pdo->query("SELECT p.*, c.name AS category_name FROM products p LEFT JOIN categories c ON p.category_id = c.id WHERE p.status != 'Archived' ORDER BY p.created_at DESC");
-$products = $products_stmt->fetchAll();
-
-// Fetch categories for the modal dropdown
-$categories_stmt = $pdo->query("SELECT * FROM categories ORDER BY name ASC");
-$categories = $categories_stmt->fetchAll();
-
-$categoryProductCounts = [];
-$countStmt = $pdo->query("SELECT category_id, COUNT(*) AS total FROM products WHERE category_id IS NOT NULL GROUP BY category_id");
-if ($countStmt) {
-    foreach ($countStmt as $row) {
-        $categoryProductCounts[(int)$row['category_id']] = (int)$row['total'];
-    }
+function lander_format_price(float $amount, string $currencyCode): string
+{
+    return sprintf('%s %s', $currencyCode, number_format($amount, 2, '.', ','));
 }
 
-// --- NEW: Fetch data for Summary Cards ---
-$total_products = $pdo->query("SELECT COUNT(id) FROM products WHERE status != 'Archived'")->fetchColumn();
-$total_stock_value = $pdo->query("SELECT SUM(price * stock_quantity) FROM products WHERE status != 'Archived'")->fetchColumn();
-$out_of_stock_count = $pdo->query("SELECT COUNT(id) FROM products WHERE stock_quantity = 0 AND status != 'Archived'")->fetchColumn();
-$category_count = count($categories); // More efficient than a separate query
-
-
-// --- Helper Functions ---
-function get_status_badge($status) {
-    return $status === 'Published' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800';
-}
-function get_stock_badge($stock) {
-    return $stock > 0 ? 'bg-blue-100 text-blue-800' : 'bg-red-100 text-red-800';
-}
+$statusBadges = [
+    'Published' => 'bg-green-100 text-green-800',
+    'Draft' => 'bg-yellow-100 text-yellow-800',
+    'Archived' => 'bg-gray-100 text-gray-600',
+];
 ?>
 
-<div class="space-y-6">
-    <div class="flex flex-col md:flex-row justify-between items-center gap-4">
-        <h1 class="text-2xl font-semibold text-gray-900">Product Management</h1>
-        <button onclick="openModal()" class="w-full md:w-auto bg-indigo-600 text-white font-semibold px-4 py-2 rounded-lg shadow-md hover:bg-indigo-700 transition-transform transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 flex items-center justify-center">
-            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
-            Add New Product
-        </button>
-    </div>
-
-    <!-- ======================================================= -->
-    <!-- ============= NEW: Product Summary Cards ============== -->
-    <!-- ======================================================= -->
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <!-- Card 1: Total Products -->
-        <div class="bg-white p-5 rounded-xl shadow flex items-center justify-between">
-            <div>
-                <h3 class="text-sm font-medium text-gray-500">Total Products</h3>
-                <p class="text-3xl font-bold text-gray-800 mt-2"><?php echo $total_products; ?></p>
-            </div>
-            <div class="bg-indigo-100 rounded-full p-3">
-                <i class="fas fa-boxes text-indigo-600 text-2xl"></i>
-            </div>
+<div class="p-6 space-y-6">
+    <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900">Product Catalog</h1>
+            <p class="text-sm text-gray-600">Manage inventory, pricing, and availability across all landing pages.</p>
         </div>
-        <!-- Card 2: Total Stock Value -->
-        <div class="bg-white p-5 rounded-xl shadow flex items-center justify-between">
-            <div>
-                <h3 class="text-sm font-medium text-gray-500">Stock Value</h3>
-                <p class="text-3xl font-bold text-gray-800 mt-2">৳<?php echo number_format($total_stock_value ?? 0, 0); ?></p>
-            </div>
-            <div class="bg-green-100 rounded-full p-3">
-                <i class="fas fa-dollar-sign text-green-600 text-2xl"></i>
-            </div>
-        </div>
-        <!-- Card 3: Out of Stock -->
-        <div class="bg-white p-5 rounded-xl shadow flex items-center justify-between">
-            <div>
-                <h3 class="text-sm font-medium text-gray-500">Out of Stock</h3>
-                <p class="text-3xl font-bold text-gray-800 mt-2"><?php echo $out_of_stock_count; ?></p>
-            </div>
-            <div class="bg-red-100 rounded-full p-3">
-                <i class="fas fa-exclamation-circle text-red-600 text-2xl"></i>
-            </div>
-        </div>
-        <!-- Card 4: Categories -->
-        <div class="bg-white p-5 rounded-xl shadow flex items-center justify-between">
-            <div>
-                <h3 class="text-sm font-medium text-gray-500">Categories</h3>
-                <p class="text-3xl font-bold text-gray-800 mt-2"><?php echo $category_count; ?></p>
-            </div>
-            <div class="bg-yellow-100 rounded-full p-3">
-                <i class="fas fa-tags text-yellow-600 text-2xl"></i>
-            </div>
+        <div>
+            <button id="addProductBtn"
+                    type="button"
+                    class="inline-flex items-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+                <i class="fa-solid fa-box-open mr-2 text-xs"></i>
+                Add New Product
+            </button>
         </div>
     </div>
 
-    <?php if (!empty($categorySuccess)): ?>
-        <div class="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
-            <?php foreach ($categorySuccess as $message): ?>
-                <p><?php echo htmlspecialchars($message); ?></p>
-            <?php endforeach; ?>
-        </div>
-    <?php endif; ?>
-    <?php if (!empty($categoryErrors)): ?>
-        <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
-            <?php foreach ($categoryErrors as $message): ?>
-                <p><?php echo htmlspecialchars($message); ?></p>
-            <?php endforeach; ?>
+    <?php if ($successMessage): ?>
+        <div class="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
+            <?php echo nl2br(htmlspecialchars($successMessage, ENT_QUOTES, 'UTF-8')); ?>
         </div>
     <?php endif; ?>
 
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="bg-white rounded-2xl shadow p-6 border border-gray-100">
-            <h2 class="text-lg font-semibold text-gray-900">Add New Category</h2>
-            <p class="text-sm text-gray-500 mb-4">Create a label to group similar products.</p>
-            <form method="post" class="space-y-4">
-                <input type="hidden" name="category_action" value="create_category">
-                <div>
-                    <label for="new-category-name" class="block text-sm font-medium text-gray-700">Category Name</label>
-                    <input type="text" id="new-category-name" name="category_name" class="mt-1 block w-full rounded-lg border-gray-300 focus:border-indigo-500 focus:ring-indigo-500" placeholder="e.g. Winter Blankets" required>
-                </div>
-                <button type="submit" class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow hover:bg-indigo-700">
-                    <i class="fas fa-plus"></i>
-                    Add Category
-                </button>
-            </form>
+    <?php if ($warningMessage): ?>
+        <div class="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+            <?php echo nl2br(htmlspecialchars($warningMessage, ENT_QUOTES, 'UTF-8')); ?>
         </div>
-        <div class="bg-white rounded-2xl shadow p-6 border border-gray-100">
-            <h2 class="text-lg font-semibold text-gray-900">Existing Categories</h2>
-            <p class="text-sm text-gray-500 mb-4">Rename or delete categories. Deleting a category will mark linked products as Uncategorized.</p>
-            <?php if (!empty($categories)): ?>
-                <div class="overflow-x-auto">
-                    <table class="min-w-full text-sm text-gray-600">
-                        <thead class="text-xs uppercase text-gray-500 border-b">
-                            <tr>
-                                <th class="py-2 pr-3 text-left">Name</th>
-                                <th class="py-2 pr-3 text-center">Products</th>
-                                <th class="py-2 text-right">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y">
-                            <?php foreach ($categories as $category): ?>
-                                <tr>
-                                    <td class="py-3 pr-3">
-                                        <form method="post" class="flex items-center gap-2">
-                                            <input type="hidden" name="category_action" value="update_category">
-                                            <input type="hidden" name="category_id" value="<?php echo (int)$category['id']; ?>">
-                                            <input type="text" name="category_name" value="<?php echo htmlspecialchars($category['name']); ?>" class="flex-1 rounded-lg border-gray-200 focus:border-indigo-500 focus:ring-indigo-500 text-sm">
-                                            <button type="submit" class="text-indigo-600 hover:text-indigo-800 text-xs font-semibold px-2 py-1 rounded">Save</button>
-                                        </form>
-                                    </td>
-                                    <td class="py-3 pr-3 text-center">
-                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold">
-                                            <?php echo $categoryProductCounts[$category['id']] ?? 0; ?>
-                                        </span>
-                                    </td>
-                                    <td class="py-3 text-right">
-                                        <form method="post" onsubmit="return confirm('Delete this category?');" class="inline">
-                                            <input type="hidden" name="category_action" value="delete_category">
-                                            <input type="hidden" name="category_id" value="<?php echo (int)$category['id']; ?>">
-                                            <button type="submit" class="text-red-600 hover:text-red-800 text-xs font-semibold px-2 py-1 rounded">Delete</button>
-                                        </form>
-                                    </td>
-                                </tr>
-                            <?php endforeach; ?>
-                        </tbody>
-                    </table>
-                </div>
-            <?php else: ?>
-                <p class="text-sm text-gray-500">No categories found yet.</p>
-            <?php endif; ?>
+    <?php endif; ?>
+
+    <?php if ($errorMessage): ?>
+        <div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+            <?php echo nl2br(htmlspecialchars($errorMessage, ENT_QUOTES, 'UTF-8')); ?>
         </div>
-    </div>
+    <?php endif; ?>
 
-
-    <!-- Filter and Search Bar -->
-    <div class="bg-white p-4 rounded-xl shadow-md">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <input type="text" placeholder="Search by product name or SKU..." class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
-            <select class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
-                <option value="">All Categories</option>
-                <?php foreach($categories as $category): ?>
-                    <option value="<?php echo $category['id']; ?>"><?php echo htmlspecialchars($category['name']); ?></option>
-                <?php endforeach; ?>
-            </select>
-            <select class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
-                <option value="">All Statuses</option>
-                <option value="Published">Published</option>
-                <option value="Draft">Draft</option>
-            </select>
-        </div>
-    </div>
-
-    <!-- Product Table -->
-    <div class="bg-white rounded-xl shadow-md overflow-hidden">
+    <div class="rounded-2xl bg-white shadow">
         <div class="overflow-x-auto">
-            <table class="w-full text-sm text-left text-gray-500">
-                <thead class="text-xs text-gray-700 uppercase bg-gray-50">
-                    <tr>
-                        <th class="px-6 py-3">Product</th>
-                        <th class="px-6 py-3">Category</th>
-                        <th class="px-6 py-3">Price</th>
-                        <th class="px-6 py-3">Stock</th>
-                        <th class="px-6 py-3">Status</th>
-                        <th class="px-6 py-3 text-center">Actions</th>
-                    </tr>
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                <tr>
+                    <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">Image</th>
+                    <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">Name &amp; SKU</th>
+                    <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">Category</th>
+                    <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">Price</th>
+                    <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">Stock</th>
+                    <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">Status</th>
+                    <th scope="col" class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-gray-500">Actions</th>
+                </tr>
                 </thead>
-                <tbody>
-                    <?php if (empty($products)): ?>
-                        <tr>
-                            <td colspan="6" class="text-center py-10 text-gray-500">
-                                <i class="fas fa-box-open text-4xl mb-3"></i><br>
-                                No products found. Add your first product to get started!
+                <tbody class="divide-y divide-gray-200 bg-white">
+                <?php if (empty($products)): ?>
+                    <tr>
+                        <td colspan="7" class="px-4 py-10 text-center text-sm text-gray-500">
+                            No products found. Use “Add New Product” to create your first listing.
+                        </td>
+                    </tr>
+                <?php else: ?>
+                    <?php foreach ($products as $product): ?>
+                        <?php
+                        $imageUrl = lander_product_image_url($product['image_url'] ?? null)
+                            ?? 'https://via.placeholder.com/80x80.png?text=Product';
+                        $status = $product['status'] ?? 'Draft';
+                        $badgeClass = $statusBadges[$status] ?? $statusBadges['Draft'];
+                        ?>
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="px-4 py-4">
+                                <div class="h-16 w-16 overflow-hidden rounded-lg border border-gray-200 bg-gray-50">
+                                    <img src="<?php echo htmlspecialchars($imageUrl, ENT_QUOTES, 'UTF-8'); ?>"
+                                         alt="<?php echo htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8'); ?>"
+                                         class="h-full w-full object-cover">
+                                </div>
+                            </td>
+                            <td class="px-4 py-4 text-sm text-gray-900">
+                                <div class="font-semibold"><?php echo htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8'); ?></div>
+                                <div class="text-xs text-gray-500">SKU: <?php echo htmlspecialchars($product['sku'], ENT_QUOTES, 'UTF-8'); ?></div>
+                            </td>
+                            <td class="px-4 py-4 text-sm text-gray-700">
+                                <?php echo htmlspecialchars($product['category_name'] ?? 'Unassigned', ENT_QUOTES, 'UTF-8'); ?>
+                            </td>
+                            <td class="px-4 py-4 text-sm text-gray-900">
+                                <?php echo htmlspecialchars(lander_format_price((float)$product['price'], $currencyCode), ENT_QUOTES, 'UTF-8'); ?>
+                            </td>
+                            <td class="px-4 py-4 text-sm text-gray-900">
+                                <?php echo (int)$product['stock_quantity']; ?>
+                            </td>
+                            <td class="px-4 py-4 text-sm">
+                                <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold <?php echo $badgeClass; ?>">
+                                    <?php echo htmlspecialchars($status, ENT_QUOTES, 'UTF-8'); ?>
+                                </span>
+                            </td>
+                            <td class="px-4 py-4 text-right text-sm">
+                                <div class="inline-flex gap-3">
+                                    <button
+                                        type="button"
+                                        class="edit-product-btn text-indigo-600 hover:text-indigo-800 font-semibold"
+                                        data-id="<?php echo (int)$product['id']; ?>"
+                                        data-name="<?php echo htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8'); ?>"
+                                        data-sku="<?php echo htmlspecialchars($product['sku'], ENT_QUOTES, 'UTF-8'); ?>"
+                                        data-category="<?php echo $product['category_id'] !== null ? (int)$product['category_id'] : ''; ?>"
+                                        data-description="<?php echo htmlspecialchars($product['description'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                                        data-price="<?php echo htmlspecialchars(number_format((float)$product['price'], 2, '.', ''), ENT_QUOTES, 'UTF-8'); ?>"
+                                        data-stock="<?php echo htmlspecialchars((string)(int)$product['stock_quantity'], ENT_QUOTES, 'UTF-8'); ?>"
+                                        data-status="<?php echo htmlspecialchars($status, ENT_QUOTES, 'UTF-8'); ?>"
+                                        data-image="<?php echo htmlspecialchars($product['image_url'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
+                                        Edit
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="delete-product-btn text-red-600 hover:text-red-800 font-semibold"
+                                        data-id="<?php echo (int)$product['id']; ?>"
+                                        data-name="<?php echo htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8'); ?>">
+                                        Delete
+                                    </button>
+                                </div>
                             </td>
                         </tr>
-                    <?php endif; ?>
-                    <?php foreach ($products as $product): ?>
-                    <tr class="bg-white border-b hover:bg-gray-50 transition">
-                        <td class="px-6 py-4">
-                            <div class="flex items-center space-x-3">
-                                <img class="w-12 h-12 rounded-lg object-cover bg-gray-100" src="<?php echo $product['image_url'] ? htmlspecialchars($product['image_url']) : 'https://placehold.co/100x100/E2E8F0/4A5568?text=No+Img'; ?>" alt="<?php echo htmlspecialchars($product['name']); ?>">
-                                <div>
-                                    <div class="font-semibold text-gray-900"><?php echo htmlspecialchars($product['name']); ?></div>
-                                    <div class="text-xs text-gray-500 font-mono">SKU: <?php echo htmlspecialchars($product['sku']); ?></div>
-                                </div>
-                            </div>
-                        </td>
-                        <td class="px-6 py-4">
-                            <?php if (!empty($product['category_name'])): ?>
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-xs font-medium"><?php echo htmlspecialchars($product['category_name']); ?></span>
-                            <?php else: ?>
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-gray-100 text-gray-500 text-xs font-medium">Uncategorized</span>
-                            <?php endif; ?>
-                        </td>
-                        <td class="px-6 py-4 font-mono">৳<?php echo number_format($product['price'], 2); ?></td>
-                        <td class="px-6 py-4">
-                            <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full <?php echo get_stock_badge($product['stock_quantity']); ?>">
-                                <?php echo $product['stock_quantity'] > 0 ? htmlspecialchars($product['stock_quantity']) . ' in stock' : 'Out of Stock'; ?>
-                            </span>
-                        </td>
-                        <td class="px-6 py-4">
-                            <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full <?php echo get_status_badge($product['status']); ?>">
-                                <?php echo htmlspecialchars($product['status']); ?>
-                            </span>
-                        </td>
-                        <td class="px-6 py-4 text-center">
-                             <div class="flex justify-center space-x-4">
-                                <button onclick='openModal(<?php echo json_encode($product); ?>)' class="text-indigo-600 hover:text-indigo-900 transition-colors" title="Edit"><i class="fas fa-pencil-alt"></i></button>
-                                <button onclick="openDeleteModal(<?php echo $product['id']; ?>, '<?php echo htmlspecialchars(addslashes($product['name'])); ?>')" class="text-red-600 hover:text-red-900 transition-colors" title="Delete"><i class="fas fa-trash-alt"></i></button>
-                            </div>
-                        </td>
-                    </tr>
                     <?php endforeach; ?>
+                <?php endif; ?>
                 </tbody>
             </table>
         </div>
     </div>
 </div>
 
-<!-- Add/Edit Product Modal -->
-<div id="product-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 hidden transition-opacity duration-300">
-    <div id="modal-content-product" class="bg-white rounded-xl shadow-2xl w-full max-w-2xl mx-4 transform scale-95 transition-transform duration-300">
-        <form method="POST" action="products.php" enctype="multipart/form-data">
-            <input type="hidden" name="product_id" id="product_id">
-            <input type="hidden" name="existing_image" id="existing_image">
-            <div class="flex justify-between items-center p-4 border-b">
-                <h3 id="modal-title" class="text-lg font-semibold text-gray-900">Add New Product</h3>
-                <button type="button" onclick="closeModal()" class="text-gray-400 hover:text-gray-600 p-2 rounded-full">&times;</button>
+<div id="productModal" class="fixed inset-0 z-40 hidden items-center justify-center">
+    <div class="absolute inset-0 bg-gray-900/60"></div>
+    <div class="relative w-full max-w-3xl rounded-2xl bg-white p-6 shadow-xl">
+        <div class="flex items-start justify-between">
+            <div>
+                <h2 id="productModalTitle" class="text-xl font-semibold text-gray-900">Add New Product</h2>
+                <p class="text-sm text-gray-500">Upload product details, pricing, and availability.</p>
             </div>
-            <div class="p-6 space-y-4 max-h-[70vh] overflow-y-auto">
-                <div class="grid md:grid-cols-2 gap-4">
-                    <div><label for="name" class="block text-sm font-medium">Product Name</label><input type="text" id="name" name="name" class="mt-1 w-full border-gray-300 rounded-lg shadow-sm" required></div>
-                    <div><label for="sku" class="block text-sm font-medium">SKU</label><input type="text" id="sku" name="sku" class="mt-1 w-full border-gray-300 rounded-lg shadow-sm" required></div>
-                </div>
-                <div class="grid md:grid-cols-2 gap-4">
-                    <div><label for="category_id" class="block text-sm font-medium">Category</label><select id="category_id" name="category_id" class="mt-1 w-full border-gray-300 rounded-lg shadow-sm"><?php foreach($categories as $category): ?><option value="<?php echo $category['id']; ?>"><?php echo htmlspecialchars($category['name']); ?></option><?php endforeach; ?></select></div>
-                    <div><label for="status" class="block text-sm font-medium">Status</label><select id="status" name="status" class="mt-1 w-full border-gray-300 rounded-lg shadow-sm"><option value="Published">Published</option><option value="Draft">Draft</option></select></div>
-                </div>
-                <div class="grid md:grid-cols-2 gap-4">
-                    <div><label for="price" class="block text-sm font-medium">Price (৳)</label><input type="number" id="price" name="price" step="0.01" class="mt-1 w-full border-gray-300 rounded-lg shadow-sm" required></div>
-                    <div><label for="stock" class="block text-sm font-medium">Stock</label><input type="number" id="stock" name="stock" class="mt-1 w-full border-gray-300 rounded-lg shadow-sm" required></div>
+            <button type="button" class="product-modal-close text-gray-400 hover:text-gray-600">
+                <span class="sr-only">Close</span>
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+
+        <form id="productForm" method="POST" enctype="multipart/form-data" class="mt-6 space-y-4">
+            <input type="hidden" name="action" id="productAction" value="create_product">
+            <input type="hidden" name="product_id" id="productId" value="">
+            <input type="hidden" name="existing_image" id="existingImage" value="">
+
+            <div class="grid gap-4 md:grid-cols-2">
+                <div>
+                    <label for="productName" class="text-sm font-medium text-gray-700">Product Name</label>
+                    <input id="productName"
+                           name="name"
+                           type="text"
+                           required
+                           class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200">
                 </div>
                 <div>
-                    <label for="image" class="block text-sm font-medium">Product Image</label>
-                    <input type="file" id="image" name="image" class="mt-1 w-full text-sm file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
-                    <p class="mt-2 text-xs text-gray-500">Upload a new image or pick one from the media library below.</p>
-                </div>
-                <div class="space-y-3">
-                    <div class="flex items-center justify-between">
-                        <span class="block text-sm font-medium">Use Image from Library</span>
-                        <button type="button" id="clear-media-selection" class="text-xs text-gray-500 hover:text-gray-700 underline">Clear selection</button>
-                    </div>
-                    <?php if (empty($mediaLibraryImages)): ?>
-                        <p class="text-xs text-gray-500 border border-dashed border-gray-200 rounded-lg p-3">
-                            Your media library is empty. Upload images from the Media Library page to reuse them here.
-                        </p>
-                    <?php else: ?>
-                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                            <?php foreach ($mediaLibraryImages as $media): ?>
-                                <label class="media-library-option relative block border border-gray-200 rounded-lg overflow-hidden shadow-sm hover:border-indigo-400 focus-within:border-indigo-500 cursor-pointer transition">
-                                    <input
-                                        type="radio"
-                                        name="media_image"
-                                        value="<?php echo htmlspecialchars($media['url'], ENT_QUOTES, 'UTF-8'); ?>"
-                                        class="media-library-radio sr-only"
-                                    >
-                                    <img
-                                        src="<?php echo htmlspecialchars($media['url'], ENT_QUOTES, 'UTF-8'); ?>"
-                                        alt="<?php echo htmlspecialchars($media['name'], ENT_QUOTES, 'UTF-8'); ?>"
-                                        class="h-28 w-full object-cover"
-                                    >
-                                    <span class="absolute top-2 right-2 hidden text-[10px] font-semibold text-indigo-700 bg-white/90 px-2 py-0.5 rounded-full shadow" data-selected-indicator>Selected</span>
-                                    <div class="px-3 py-2 bg-white text-xs text-gray-600 truncate border-t border-gray-100">
-                                        <?php echo htmlspecialchars($media['name'], ENT_QUOTES, 'UTF-8'); ?>
-                                    </div>
-                                </label>
-                            <?php endforeach; ?>
-                        </div>
-                    <?php endif; ?>
+                    <label for="productSku" class="text-sm font-medium text-gray-700">SKU</label>
+                    <input id="productSku"
+                           name="sku"
+                           type="text"
+                           required
+                           class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200">
                 </div>
             </div>
-            <div class="flex items-center justify-end p-4 border-t bg-gray-50 rounded-b-xl space-x-2">
-                <button type="button" onclick="closeModal()" class="px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300">Cancel</button>
-                <button type="submit" name="save_product" class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700">Save Product</button>
+
+            <div class="grid gap-4 md:grid-cols-2">
+                <div>
+                    <label for="productCategory" class="text-sm font-medium text-gray-700">Category</label>
+                    <select id="productCategory"
+                            name="category_id"
+                            class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200">
+                        <option value="">Unassigned</option>
+                        <?php foreach ($categories as $category): ?>
+                            <option value="<?php echo (int)$category['id']; ?>">
+                                <?php echo htmlspecialchars($category['name'], ENT_QUOTES, 'UTF-8'); ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                    <?php if (empty($categories)): ?>
+                        <p class="mt-2 text-xs text-red-600">No categories found. Create categories first.</p>
+                    <?php endif; ?>
+                </div>
+                <div>
+                    <label for="productStatus" class="text-sm font-medium text-gray-700">Status</label>
+                    <select id="productStatus"
+                            name="status"
+                            required
+                            class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200">
+                        <?php foreach ($productStatuses as $statusKey => $statusLabel): ?>
+                            <option value="<?php echo htmlspecialchars($statusKey, ENT_QUOTES, 'UTF-8'); ?>">
+                                <?php echo htmlspecialchars($statusLabel, ENT_QUOTES, 'UTF-8'); ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+            </div>
+
+            <div>
+                <label for="productDescription" class="text-sm font-medium text-gray-700">Description</label>
+                <textarea id="productDescription"
+                          name="description"
+                          rows="4"
+                          class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"></textarea>
+            </div>
+
+            <div class="grid gap-4 md:grid-cols-2">
+                <div>
+                    <label for="productPrice" class="text-sm font-medium text-gray-700">Price (<?php echo htmlspecialchars($currencyCode, ENT_QUOTES, 'UTF-8'); ?>)</label>
+                    <input id="productPrice"
+                           name="price"
+                           type="number"
+                           step="0.01"
+                           min="0"
+                           required
+                           class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200">
+                </div>
+                <div>
+                    <label for="productStock" class="text-sm font-medium text-gray-700">Stock Quantity</label>
+                    <input id="productStock"
+                           name="stock_quantity"
+                           type="number"
+                           min="0"
+                           required
+                           class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200">
+                </div>
+            </div>
+
+            <div class="grid gap-4 md:grid-cols-2">
+                <div>
+                    <label class="text-sm font-medium text-gray-700" for="productImage">Product Image</label>
+                    <input id="productImage"
+                           name="image"
+                           type="file"
+                           accept="image/*"
+                           class="mt-1 block w-full text-sm text-gray-700 file:mr-4 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-indigo-600 hover:file:bg-indigo-100">
+                    <p class="mt-1 text-xs text-gray-500">Accepted formats: JPG, PNG, GIF, WEBP. Max 5MB.</p>
+                </div>
+                <div id="productImagePreviewWrapper" class="hidden">
+                    <span class="text-sm font-medium text-gray-700">Preview</span>
+                    <div class="mt-2 h-32 w-full overflow-hidden rounded-lg border border-gray-200 bg-gray-50">
+                        <img id="productImagePreview" src="" alt="Product preview" class="h-full w-full rounded-lg object-cover">
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-3 pt-4">
+                <button type="button" class="product-modal-close rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
+                    Cancel
+                </button>
+                <button type="submit" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+                    Save Product
+                </button>
             </div>
         </form>
     </div>
 </div>
 
-<!-- Deletion Confirmation Modal -->
-<div id="delete-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 hidden transition-opacity duration-300">
-    <div id="modal-content-delete" class="bg-white rounded-xl shadow-2xl w-full max-w-md mx-4 transform scale-95 transition-transform duration-300">
-        <div class="p-6 text-center">
-            <svg class="mx-auto mb-4 text-red-500 w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
-            <h3 class="mb-5 text-lg font-normal text-gray-600">Are you sure you want to archive this product?</h3>
-            <p class="mb-5 text-sm text-gray-500">Product: <strong id="product-name-to-delete"></strong></p>
-            <a id="confirm-delete-link" href="#" class="text-white bg-red-600 hover:bg-red-800 font-medium rounded-lg text-sm inline-flex items-center px-5 py-2.5 text-center mr-2">
-                Yes, I'm sure
-            </a>
-            <button onclick="closeDeleteModal()" class="text-gray-500 bg-white hover:bg-gray-100 rounded-lg border border-gray-200 text-sm font-medium px-5 py-2.5 hover:text-gray-900">
-                No, cancel
+<div id="deleteModal" class="fixed inset-0 z-40 hidden items-center justify-center">
+    <div class="absolute inset-0 bg-gray-900/60"></div>
+    <div class="relative w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+        <div class="flex items-start justify-between">
+            <div>
+                <h2 class="text-xl font-semibold text-gray-900">Delete Product</h2>
+                <p class="text-sm text-gray-500">This action permanently removes the product from the catalog.</p>
+            </div>
+            <button type="button" class="delete-modal-close text-gray-400 hover:text-gray-600">
+                <span class="sr-only">Close</span>
+                <i class="fa-solid fa-xmark text-lg"></i>
             </button>
         </div>
+        <div class="mt-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+            Are you sure you want to delete <span id="deleteProductName" class="font-semibold"></span>?
+        </div>
+        <form id="deleteProductForm" method="POST" class="mt-6 space-y-4">
+            <input type="hidden" name="action" value="delete_product">
+            <input type="hidden" name="product_id" id="deleteProductId" value="">
+            <div class="flex items-center justify-end gap-3">
+                <button type="button" class="delete-modal-close rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
+                    Cancel
+                </button>
+                <button type="submit" class="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-500 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2">
+                    Delete
+                </button>
+            </div>
+        </form>
     </div>
 </div>
 
 <script>
-    // --- All JavaScript remains unchanged as it functions correctly ---
-    const productModal = document.getElementById('product-modal');
-    const productModalContent = document.getElementById('modal-content-product');
-    const modalTitle = document.getElementById('modal-title');
-    const productForm = productModal.querySelector('form');
-    const deleteModal = document.getElementById('delete-modal');
-    const deleteModalContent = document.getElementById('modal-content-delete');
-    
-    let mediaRadios = [];
-    let clearMediaButton = null;
+document.addEventListener('DOMContentLoaded', () => {
+    const productModal = document.getElementById('productModal');
+    const productForm = document.getElementById('productForm');
+    const productActionField = document.getElementById('productAction');
+    const productIdField = document.getElementById('productId');
+    const existingImageField = document.getElementById('existingImage');
+    const productModalTitle = document.getElementById('productModalTitle');
+    const productImageInput = document.getElementById('productImage');
+    const productImagePreview = document.getElementById('productImagePreview');
+    const productImagePreviewWrapper = document.getElementById('productImagePreviewWrapper');
+    const addProductBtn = document.getElementById('addProductBtn');
+    const deleteModal = document.getElementById('deleteModal');
+    const deleteProductName = document.getElementById('deleteProductName');
+    const deleteProductId = document.getElementById('deleteProductId');
+    const deleteProductForm = document.getElementById('deleteProductForm');
 
-    function setMediaSelectionByUrl(url) {
-        mediaRadios.forEach((radio) => {
-            radio.checked = url !== '' && radio.value === url;
-        });
-        updateMediaSelectionUI();
-    }
+    const baseUrl = <?php echo json_encode(rtrim(BASE_URL, '/')); ?>;
 
-    function openModal(product = null) {
-        productForm.reset();
-        if (product) {
-            modalTitle.innerText = 'Edit Product';
-            document.getElementById('product_id').value = product.id;
-            document.getElementById('name').value = product.name;
-            document.getElementById('sku').value = product.sku;
-            document.getElementById('category_id').value = product.category_id;
-            document.getElementById('price').value = parseFloat(product.price).toFixed(2);
-            document.getElementById('stock').value = product.stock_quantity;
-            document.getElementById('status').value = product.status;
-            document.getElementById('existing_image').value = product.image_url;
-            setMediaSelectionByUrl(product.image_url || '');
-        } else {
-            modalTitle.innerText = 'Add New Product';
-            document.getElementById('product_id').value = '';
-            document.getElementById('existing_image').value = '';
-            setMediaSelectionByUrl('');
+    const closeModal = (modalEl) => {
+        if (!modalEl) {
+            return;
         }
-        productModal.classList.remove('hidden');
-        setTimeout(() => productModalContent.classList.remove('scale-95'), 10);
-    }
+        modalEl.classList.add('hidden');
+        modalEl.classList.remove('flex');
+        document.body.classList.remove('overflow-hidden');
+    };
 
-    function closeModal() {
-        productModalContent.classList.add('scale-95');
-        setTimeout(() => productModal.classList.add('hidden'), 200);
-    }
+    const openModal = (modalEl) => {
+        if (!modalEl) {
+            return;
+        }
+        modalEl.classList.remove('hidden');
+        modalEl.classList.add('flex');
+        document.body.classList.add('overflow-hidden');
+    };
 
-    function openDeleteModal(id, name) {
-        document.getElementById('product-name-to-delete').innerText = name;
-        document.getElementById('confirm-delete-link').href = `products.php?action=delete&id=${id}`;
-        deleteModal.classList.remove('hidden');
-        setTimeout(() => deleteModalContent.classList.remove('scale-95'), 10);
-    }
+    const clearPreview = () => {
+        productImagePreviewWrapper.classList.add('hidden');
+        productImagePreview.src = '';
+    };
 
-    function closeDeleteModal() {
-        deleteModalContent.classList.add('scale-95');
-        setTimeout(() => deleteModal.classList.add('hidden'), 200);
-    }
+    const setPreview = (path) => {
+        if (!path) {
+            clearPreview();
+            return;
+        }
+        const isAbsolute = path.startsWith('http://') || path.startsWith('https://');
+        const previewUrl = isAbsolute ? path : `${baseUrl}/${path.replace(/^\/+/,'')}`;
+        productImagePreview.src = previewUrl;
+        productImagePreviewWrapper.classList.remove('hidden');
+    };
 
-    mediaRadios = document.querySelectorAll('.media-library-radio');
-    clearMediaButton = document.getElementById('clear-media-selection');
+    const resetForm = () => {
+        productForm.reset();
+        productActionField.value = 'create_product';
+        productIdField.value = '';
+        existingImageField.value = '';
+        clearPreview();
+    };
 
-    function updateMediaSelectionUI() {
-        mediaRadios.forEach((radio) => {
-            const option = radio.closest('.media-library-option');
-            if (!option) {
-                return;
-            }
-            const indicator = option.querySelector('[data-selected-indicator]');
-            if (radio.checked) {
-                option.classList.add('border-indigo-500', 'ring-2', 'ring-indigo-300');
-                if (indicator) {
-                    indicator.classList.remove('hidden');
-                }
-            } else {
-                option.classList.remove('border-indigo-500', 'ring-2', 'ring-indigo-300');
-                if (indicator) {
-                    indicator.classList.add('hidden');
-                }
-            }
-        });
-    }
+    const openCreateModal = () => {
+        resetForm();
+        productModalTitle.textContent = 'Add New Product';
+        openModal(productModal);
+        document.getElementById('productName').focus();
+    };
 
-    mediaRadios.forEach((radio) => {
-        radio.addEventListener('change', () => {
-            updateMediaSelectionUI();
-        });
+    const openEditModal = (button) => {
+        resetForm();
+        productActionField.value = 'update_product';
+        productModalTitle.textContent = 'Edit Product';
+
+        productIdField.value = button.dataset.id || '';
+        document.getElementById('productName').value = button.dataset.name || '';
+        document.getElementById('productSku').value = button.dataset.sku || '';
+        document.getElementById('productCategory').value = button.dataset.category || '';
+        document.getElementById('productDescription').value = button.dataset.description || '';
+        document.getElementById('productPrice').value = button.dataset.price || '';
+        document.getElementById('productStock').value = button.dataset.stock || '';
+        document.getElementById('productStatus').value = button.dataset.status || '';
+
+        existingImageField.value = button.dataset.image || '';
+        setPreview(button.dataset.image || '');
+
+        openModal(productModal);
+    };
+
+    const openDeleteModal = (button) => {
+        deleteProductId.value = button.dataset.id || '';
+        deleteProductName.textContent = button.dataset.name || 'this product';
+        openModal(deleteModal);
+    };
+
+    document.querySelectorAll('.product-modal-close').forEach((btn) => {
+        btn.addEventListener('click', () => closeModal(productModal));
     });
 
-    if (clearMediaButton) {
-        clearMediaButton.addEventListener('click', () => {
-            mediaRadios.forEach((radio) => { radio.checked = false; });
-            updateMediaSelectionUI();
-        });
+    document.querySelectorAll('.delete-modal-close').forEach((btn) => {
+        btn.addEventListener('click', () => closeModal(deleteModal));
+    });
+
+    productModal.addEventListener('click', (event) => {
+        if (event.target === productModal) {
+            closeModal(productModal);
+        }
+    });
+
+    deleteModal.addEventListener('click', (event) => {
+        if (event.target === deleteModal) {
+            closeModal(deleteModal);
+        }
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+            closeModal(productModal);
+            closeModal(deleteModal);
+        }
+    });
+
+    if (addProductBtn) {
+        addProductBtn.addEventListener('click', openCreateModal);
     }
 
-    updateMediaSelectionUI();
+    document.querySelectorAll('.edit-product-btn').forEach((button) => {
+        button.addEventListener('click', () => openEditModal(button));
+    });
+
+    document.querySelectorAll('.delete-product-btn').forEach((button) => {
+        button.addEventListener('click', () => openDeleteModal(button));
+    });
+
+    productImageInput.addEventListener('change', (event) => {
+        const file = event.target.files && event.target.files[0];
+        if (!file) {
+            if (!existingImageField.value) {
+                clearPreview();
+            }
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            productImagePreview.src = e.target?.result || '';
+            productImagePreviewWrapper.classList.remove('hidden');
+        };
+        reader.readAsDataURL(file);
+    });
+
+    deleteProductForm.addEventListener('submit', () => {
+        const submitBtn = deleteProductForm.querySelector('button[type="submit"]');
+        if (submitBtn) {
+            submitBtn.disabled = true;
+        }
+    });
+});
 </script>
 
-<?php require_once __DIR__ . '/includes/footer.php'; ?>
+<?php include __DIR__ . '/includes/footer.php'; ?>
+
+
+

@@ -1,7 +1,6 @@
 <?php
+require_once __DIR__ . '/../system/bootstrap.php';
 // --- STEP 1: PHP API LOGIC (NO HTML OUTPUT HERE) ---
-require_once __DIR__ . '/../includes/db.php';
-require_once __DIR__ . '/../includes/functions.php';
 $pdo = baby_katha_db();
 
 // --- THE ENTIRE PHP API LOGIC SECTION REMAINS UNCHANGED ---
@@ -19,7 +18,18 @@ if (!empty($_POST['action'])) {
             case 'fetch_orders':
                 $search = baby_katha_array_string($_POST, 'search');
                 $status_filter = baby_katha_array_string($_POST, 'status');
-                $sql = "SELECT o.*, GROUP_CONCAT(p.name SEPARATOR '||') as product_names FROM orders o LEFT JOIN order_items oi ON o.id = oi.order_id LEFT JOIN products p ON oi.product_id = p.id WHERE 1=1";
+                $sql = "SELECT 
+                            o.*,
+                            GROUP_CONCAT(p.name SEPARATOR '||') AS product_names,
+                            MAX(COALESCE(lp.id, lp_fallback.id)) AS landing_page_id,
+                            MAX(COALESCE(lp.title, lp_fallback.title)) AS landing_title,
+                            MAX(COALESCE(lp.filename, lp_fallback.filename, o.source_filename)) AS landing_filename
+                        FROM orders AS o
+                        LEFT JOIN order_items AS oi ON o.id = oi.order_id
+                        LEFT JOIN products AS p ON oi.product_id = p.id
+                        LEFT JOIN landing_pages AS lp ON lp.id = o.source_landing_page_id
+                        LEFT JOIN landing_pages AS lp_fallback ON lp_fallback.filename = o.source_filename
+                        WHERE 1=1";
                 $params = [];
 
                 if (!empty($search)) {
@@ -46,7 +56,7 @@ if (!empty($_POST['action'])) {
                 break;
 
             case 'fetch_products':
-                $stmt = $pdo->query("SELECT id, name, price FROM products WHERE status = 'Published' ORDER BY name ASC");
+                $stmt = $pdo->query("SELECT id, name, price FROM products WHERE status = 'Published' AND deleted_at IS NULL ORDER BY name ASC");
                 echo json_encode(['success' => true, 'products' => $stmt->fetchAll(PDO::FETCH_ASSOC)]);
                 break;
             
@@ -87,7 +97,7 @@ if (!empty($_POST['action'])) {
                 $prices = [];
                 if (!empty($product_ids)) {
                     $in_qs = implode(',', array_fill(0, count($product_ids), '?'));
-                    $price_stmt = $pdo->prepare("SELECT id, price FROM products WHERE id IN ($in_qs)");
+                    $price_stmt = $pdo->prepare("SELECT id, price FROM products WHERE id IN ($in_qs) AND deleted_at IS NULL");
                     $price_stmt->execute($product_ids);
                     while ($row = $price_stmt->fetch(PDO::FETCH_ASSOC)) {
                         $productId = (int)$row['id'];
@@ -139,7 +149,7 @@ if (!empty($_POST['action'])) {
                 $prices = [];
                 if (!empty($product_ids)) {
                     $in_qs = implode(',', array_fill(0, count($product_ids), '?'));
-                    $price_stmt = $pdo->prepare("SELECT id, price FROM products WHERE id IN ($in_qs)");
+                    $price_stmt = $pdo->prepare("SELECT id, price FROM products WHERE id IN ($in_qs) AND deleted_at IS NULL");
                     $price_stmt->execute($product_ids);
                     while ($row = $price_stmt->fetch(PDO::FETCH_ASSOC)) {
                         $productId = (int)$row['id'];
@@ -264,7 +274,7 @@ require_once __DIR__ . '/includes/header.php';
              <div id="table-loader" class="absolute inset-0 bg-white bg-opacity-75 flex items-center justify-center hidden"><i class="fas fa-spinner fa-spin text-3xl text-indigo-600"></i></div>
             <table class="w-full text-sm text-left text-gray-500">
                 <thead class="text-xs text-gray-700 uppercase bg-gray-50">
-                    <tr><th class="px-4 py-3 w-10"><input type="checkbox" id="select-all-checkbox" onclick="toggleSelectAll(this)" class="rounded border-gray-300 text-indigo-600"></th><th class="px-6 py-3">Order ID</th><th class="px-6 py-3">Customer</th><th class="px-6 py-3">Product(s)</th><th class="px-6 py-3">Total</th><th class="px-6 py-3">Date</th><th class="px-6 py-3">Status</th><th class="px-6 py-3 text-center">Actions</th></tr>
+                    <tr><th class="px-4 py-3 w-10"><input type="checkbox" id="select-all-checkbox" onclick="toggleSelectAll(this)" class="rounded border-gray-300 text-indigo-600"></th><th class="px-6 py-3">Order ID</th><th class="px-6 py-3">Customer</th><th class="px-6 py-3">Product(s)</th><th class="px-6 py-3">Landing Page</th><th class="px-6 py-3">Total</th><th class="px-6 py-3">Date</th><th class="px-6 py-3">Status</th><th class="px-6 py-3 text-center">Actions</th></tr>
                 </thead>
                 <tbody id="order-table-body"></tbody>
             </table>
@@ -402,7 +412,7 @@ function renderUI(data) {
 
 function renderTable(orders) {
     if (orders.length === 0) {
-        elements.tableBody.innerHTML = '<tr><td colspan="8" class="text-center p-6 text-gray-500">No orders found.</td></tr>';
+        elements.tableBody.innerHTML = '<tr><td colspan="9" class="text-center p-6 text-gray-500">No orders found.</td></tr>';
         const master = document.getElementById('select-all-checkbox');
         if (master) {
             master.checked = false;
@@ -415,6 +425,8 @@ function renderTable(orders) {
         const productDisplay = `${products[0]} ${products.length > 1 ? `<span class="text-xs text-gray-500">+${products.length - 1} more</span>` : ''}`;
         const orderDate = new Date(order.order_date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
         const isChecked = selectedOrderIds.has(order.id) ? 'checked' : '';
+        const landingTitle = order.landing_title || 'Unattributed';
+        const landingSlug = order.landing_filename || '—';
         
         return `
             <tr class="bg-white border-b hover:bg-gray-50 text-sm">
@@ -428,6 +440,10 @@ function renderTable(orders) {
                     <div class="text-xs text-gray-500 truncate" style="max-width: 150px;">${order.shipping_address}</div>
                 </td>
                 <td class="px-6 py-4">${productDisplay}</td>
+                <td class="px-6 py-4">
+                    <div class="font-medium text-gray-900">${landingTitle}</div>
+                    <div class="text-xs text-gray-500 truncate" title="${landingSlug}">${landingSlug}</div>
+                </td>
                 <td class="px-6 py-4 font-mono">৳${parseFloat(order.total_amount).toFixed(2)}</td>
                 <td class="px-6 py-4">${orderDate}</td>
                 <td class="px-6 py-4">
@@ -704,6 +720,8 @@ function closeDeleteModal() { /* Unchanged */
 function openViewModal(order) { /* Unchanged */
     const products = order.product_names ? order.product_names.split('||') : ['N/A'];
     const productsHtml = products.map(p => `<li class="text-sm text-gray-600">${p}</li>`).join('');
+    const landingTitle = order.landing_title || 'Unattributed';
+    const landingSlug = order.landing_filename || '—';
     
     elements.viewModal.innerHTML = `
         <div class="bg-white rounded-xl shadow-2xl w-full max-w-lg mx-4">
@@ -711,6 +729,10 @@ function openViewModal(order) { /* Unchanged */
             <div class="p-6 grid grid-cols-2 gap-4">
                 <div><strong class="block text-sm">Customer:</strong> ${order.customer_name}</div>
                 <div><strong class="block text-sm">Phone:</strong> ${order.customer_phone}</div>
+                <div class="col-span-2"><strong class="block text-sm">Landing Page:</strong>
+                    <div class="text-sm text-gray-700">${landingTitle}</div>
+                    <div class="text-xs text-gray-500">${landingSlug}</div>
+                </div>
                 <div class="col-span-2"><strong class="block text-sm">Address:</strong> ${order.shipping_address}</div>
                 <div class="col-span-2"><strong class="block text-sm">Products:</strong><ul class="list-disc list-inside mt-1">${productsHtml}</ul></div>
                 <div><strong class="block text-sm">Total:</strong> ৳${parseFloat(order.total_amount).toFixed(2)}</div>
@@ -795,3 +817,5 @@ function getStatusBadgeClass(status) { /* Unchanged */
 </script>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>
+
+
