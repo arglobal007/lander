@@ -416,6 +416,12 @@ $tabIcons = [
     'security'     => 'fa-solid fa-shield-halved',
 ];
 
+$formControlClasses = 'w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 placeholder-slate-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition disabled:opacity-60 disabled:cursor-not-allowed';
+$formSelectClasses = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition appearance-none pr-9 disabled:opacity-60 disabled:cursor-not-allowed';
+$primaryButtonClasses = 'inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 disabled:opacity-60 disabled:cursor-not-allowed';
+$secondaryButtonClasses = 'inline-flex items-center gap-2 rounded-lg border border-indigo-200 bg-white px-4 py-2 text-sm font-semibold text-indigo-600 shadow-sm transition hover:bg-indigo-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 disabled:opacity-60 disabled:cursor-not-allowed';
+$dangerButtonClasses = 'inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-rose-600 transition hover:bg-rose-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500';
+
 $rolePermissionsForJs = [];
 foreach ($rolePermissionsMap as $roleId => $permissions) {
     $rolePermissionsForJs[$roleId] = array_keys($permissions);
@@ -424,11 +430,13 @@ foreach ($rolePermissionsMap as $roleId => $permissions) {
 require_once __DIR__ . '/includes/header.php';
 ?>
 <style>
-    .settings-nav-trigger { transition: all 0.2s ease; border: 1px solid rgba(226, 232, 240, 1); background: #fff; }
+    .settings-nav-trigger { transition: all 0.2s ease; border: 1px solid rgba(226, 232, 240, 1); background: #fff; cursor: pointer; border-radius: 1.25rem; }
     .settings-nav-trigger .settings-nav-icon { color: #94a3b8; }
     .settings-nav-trigger.active { background: #eef2ff; border-color: #c7d2fe; box-shadow: inset 4px 0 0 #6366f1; color: #111827; }
     .settings-nav-trigger.active .settings-nav-icon { color: #4f46e5; }
-    .settings-card { border: 1px solid #e2e8f0; border-radius: 1.5rem; background: #fff; box-shadow: 0 20px 45px rgba(15, 23, 42, 0.05); padding: 1.75rem; }
+    .settings-nav-trigger:focus-visible { outline: 2px solid #4f46e5; outline-offset: 3px; }
+    .settings-card { border: 1px solid #e2e8f0; border-radius: 1.5rem; background: #fff; box-shadow: 0 20px 45px rgba(15, 23, 42, 0.05); padding: 1.75rem; position: relative; z-index: 0; }
+    .settings-panel { position: relative; }
 </style>
 
 <div class="max-w-6xl mx-auto px-4 py-10 space-y-8">
@@ -440,7 +448,12 @@ require_once __DIR__ . '/includes/header.php';
 
     <div class="flex flex-col lg:flex-row gap-6">
         <aside class="lg:w-64 flex-shrink-0">
-            <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 space-y-2">
+            <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 space-y-3">
+                <div class="pb-3 border-b border-slate-100">
+                    <p class="text-[10px] font-semibold uppercase tracking-[0.5em] text-indigo-400">Navigation</p>
+                    <h2 class="text-base font-semibold text-slate-900">Settings Sidebar</h2>
+                    <p class="text-xs text-slate-500">Jump between configuration areas.</p>
+                </div>
                 <?php foreach ($tabs as $tabKey => $meta): ?>
                     <?php
                         $isActive = $activeTab === $tabKey;
@@ -448,7 +461,10 @@ require_once __DIR__ . '/includes/header.php';
                     ?>
                     <button type="button"
                             class="settings-nav-trigger <?php echo $isActive ? 'active' : ''; ?> w-full text-left flex gap-3 items-start px-4 py-3 rounded-2xl"
-                            data-settings-target="<?php echo htmlspecialchars($tabKey); ?>">
+                            data-settings-target="<?php echo htmlspecialchars($tabKey); ?>"
+                            aria-controls="settings-panel-<?php echo htmlspecialchars($tabKey); ?>"
+                            aria-pressed="<?php echo $isActive ? 'true' : 'false'; ?>"
+                            aria-current="<?php echo $isActive ? 'page' : 'false'; ?>">
                         <span class="settings-nav-icon text-base mt-1">
                             <i class="<?php echo htmlspecialchars($iconClass); ?>"></i>
                         </span>
@@ -462,7 +478,11 @@ require_once __DIR__ . '/includes/header.php';
         </aside>
 
         <div class="flex-1 space-y-10">
-            <section id="settings-panel-general" class="settings-panel <?php echo $activeTab === 'general' ? '' : 'hidden'; ?>" data-settings-panel="general">
+            <?php $isGeneralPanelActive = $activeTab === 'general'; ?>
+            <section id="settings-panel-general"
+                     class="settings-panel <?php echo $isGeneralPanelActive ? '' : 'hidden'; ?>"
+                     data-settings-panel="general"
+                     aria-hidden="<?php echo $isGeneralPanelActive ? 'false' : 'true'; ?>">
                 <?php render_feedback($messages['general']); ?>
                 <div class="settings-card space-y-6">
                     <div>
@@ -474,28 +494,28 @@ require_once __DIR__ . '/includes/header.php';
                         <input type="hidden" name="action" value="save_general_settings">
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div>
-                                <label class="block text-sm font-semibold text-slate-700 mb-1">Site Name</label>
-                                <input type="text" name="site_name" value="<?php echo htmlspecialchars($generalSettings['site_name']); ?>" class="w-full rounded-2xl border-slate-200 focus:ring-indigo-500 focus:border-indigo-500" required>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Site Name</label>
+                                <input type="text" name="site_name" value="<?php echo htmlspecialchars($generalSettings['site_name']); ?>" class="<?php echo $formControlClasses; ?>" required>
                             </div>
                             <div>
-                                <label class="block text-sm font-semibold text-slate-700 mb-1">Support Phone</label>
-                                <input type="text" name="support_phone" value="<?php echo htmlspecialchars($generalSettings['support_phone']); ?>" class="w-full rounded-2xl border-slate-200 focus:ring-indigo-500 focus:border-indigo-500">
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Support Phone</label>
+                                <input type="text" name="support_phone" value="<?php echo htmlspecialchars($generalSettings['support_phone']); ?>" class="<?php echo $formControlClasses; ?>">
                             </div>
                             <div>
-                                <label class="block text-sm font-semibold text-slate-700 mb-1">Support WhatsApp</label>
-                                <input type="text" name="support_whatsapp" value="<?php echo htmlspecialchars($generalSettings['support_whatsapp']); ?>" class="w-full rounded-2xl border-slate-200 focus:ring-indigo-500 focus:border-indigo-500">
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Support WhatsApp</label>
+                                <input type="text" name="support_whatsapp" value="<?php echo htmlspecialchars($generalSettings['support_whatsapp']); ?>" class="<?php echo $formControlClasses; ?>">
                             </div>
                             <div>
-                                <label class="block text-sm font-semibold text-slate-700 mb-1">Default Currency</label>
-                                <select name="default_currency" class="w-full rounded-2xl border-slate-200 focus:ring-indigo-500 focus:border-indigo-500">
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Default Currency</label>
+                                <select name="default_currency" class="<?php echo $formSelectClasses; ?>">
                                     <?php foreach ($currencyOptions as $value => $label): ?>
                                         <option value="<?php echo htmlspecialchars($value); ?>" <?php echo $generalSettings['default_currency'] === $value ? 'selected' : ''; ?>><?php echo htmlspecialchars($label); ?></option>
                                     <?php endforeach; ?>
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-sm font-semibold text-slate-700 mb-1">Default Timezone</label>
-                                <select name="default_timezone" class="w-full rounded-2xl border-slate-200 focus:ring-indigo-500 focus:border-indigo-500">
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Default Timezone</label>
+                                <select name="default_timezone" class="<?php echo $formSelectClasses; ?>">
                                     <?php foreach ($timezoneOptions as $value => $label): ?>
                                         <option value="<?php echo htmlspecialchars($value); ?>" <?php echo $generalSettings['default_timezone'] === $value ? 'selected' : ''; ?>><?php echo htmlspecialchars($label); ?></option>
                                     <?php endforeach; ?>
@@ -503,7 +523,7 @@ require_once __DIR__ . '/includes/header.php';
                             </div>
                         </div>
                         <div class="flex items-center justify-end">
-                            <button type="submit" class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-indigo-600 text-white font-semibold shadow hover:bg-indigo-700">
+                            <button type="submit" class="<?php echo $primaryButtonClasses; ?>">
                                 <i class="fa-solid fa-floppy-disk"></i>
                                 Save General Settings
                             </button>
@@ -512,7 +532,11 @@ require_once __DIR__ . '/includes/header.php';
                 </div>
             </section>
 
-            <section id="settings-panel-integrations" class="settings-panel <?php echo $activeTab === 'integrations' ? '' : 'hidden'; ?>" data-settings-panel="integrations">
+            <?php $isIntegrationsPanelActive = $activeTab === 'integrations'; ?>
+            <section id="settings-panel-integrations"
+                     class="settings-panel <?php echo $isIntegrationsPanelActive ? '' : 'hidden'; ?>"
+                     data-settings-panel="integrations"
+                     aria-hidden="<?php echo $isIntegrationsPanelActive ? 'false' : 'true'; ?>">
                 <?php render_feedback($messages['integrations']); ?>
                 <div class="settings-card space-y-6">
                     <div>
@@ -525,16 +549,16 @@ require_once __DIR__ . '/includes/header.php';
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <?php foreach ($integrationFields as $fieldKey => $meta): ?>
                                 <div>
-                                    <label class="block text-sm font-semibold text-slate-700 mb-1"><?php echo htmlspecialchars($meta['label']); ?></label>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1"><?php echo htmlspecialchars($meta['label']); ?></label>
                                     <input type="<?php echo htmlspecialchars($meta['type']); ?>"
                                            name="<?php echo htmlspecialchars($fieldKey); ?>"
                                            value="<?php echo htmlspecialchars(get_env_variable($meta['env'], '')); ?>"
-                                           class="w-full rounded-2xl border-slate-200 focus:ring-indigo-500 focus:border-indigo-500">
+                                           class="<?php echo $formControlClasses; ?>">
                                 </div>
                             <?php endforeach; ?>
                         </div>
                         <div class="flex items-center justify-end">
-                            <button type="submit" class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-indigo-600 text-white font-semibold shadow hover:bg-indigo-700">
+                            <button type="submit" class="<?php echo $primaryButtonClasses; ?>">
                                 <i class="fa-solid fa-plug-circle-bolt"></i>
                                 Save Integrations
                             </button>
@@ -543,7 +567,11 @@ require_once __DIR__ . '/includes/header.php';
                 </div>
             </section>
 
-            <section id="settings-panel-ai" class="settings-panel <?php echo $activeTab === 'ai' ? '' : 'hidden'; ?>" data-settings-panel="ai">
+            <?php $isAiPanelActive = $activeTab === 'ai'; ?>
+            <section id="settings-panel-ai"
+                     class="settings-panel <?php echo $isAiPanelActive ? '' : 'hidden'; ?>"
+                     data-settings-panel="ai"
+                     aria-hidden="<?php echo $isAiPanelActive ? 'false' : 'true'; ?>">
                 <?php render_feedback($messages['ai']); ?>
                 <form id="ai-engine-form" method="post" class="space-y-8">
                     <input type="hidden" name="action" value="save_ai_engine">
@@ -556,8 +584,8 @@ require_once __DIR__ . '/includes/header.php';
                             <p class="text-sm text-slate-500">Select the primary provider powering the builder unless a section overrides it.</p>
                         </div>
                         <div>
-                            <label for="default_ai_provider" class="block text-sm font-semibold text-slate-700 mb-1">Provider</label>
-                            <select id="default_ai_provider" name="default_ai_provider" class="w-full rounded-2xl border-slate-200 focus:ring-indigo-500 focus:border-indigo-500">
+                            <label for="default_ai_provider" class="block text-sm font-medium text-slate-700 mb-1">Provider</label>
+                            <select id="default_ai_provider" name="default_ai_provider" class="<?php echo $formSelectClasses; ?>">
                                 <option value="openai" <?php echo $aiSettings['default_provider'] === 'openai' ? 'selected' : ''; ?>>OpenAI</option>
                                 <option value="gemini" <?php echo $aiSettings['default_provider'] === 'gemini' ? 'selected' : ''; ?>>Google Gemini</option>
                             </select>
@@ -575,11 +603,11 @@ require_once __DIR__ . '/includes/header.php';
                             </header>
                             <div>
                                 <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1" for="openai_api_key">API Key</label>
-                                <input type="password" id="openai_api_key" name="openai_api_key" value="<?php echo htmlspecialchars($aiSettings['openai_api_key']); ?>" placeholder="sk-********************************" class="w-full rounded-2xl border-slate-200 focus:ring-indigo-500 focus:border-indigo-500">
+                                <input type="password" id="openai_api_key" name="openai_api_key" value="<?php echo htmlspecialchars($aiSettings['openai_api_key']); ?>" placeholder="sk-********************************" class="<?php echo $formControlClasses; ?>">
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1" for="openai_default_model">Default Model</label>
-                                <input type="text" id="openai_default_model" name="openai_default_model" value="<?php echo htmlspecialchars($aiSettings['openai_default_model']); ?>" placeholder="gpt-4o-mini" class="w-full rounded-2xl border-slate-200 focus:ring-indigo-500 focus:border-indigo-500">
+                                <input type="text" id="openai_default_model" name="openai_default_model" value="<?php echo htmlspecialchars($aiSettings['openai_default_model']); ?>" placeholder="gpt-4o-mini" class="<?php echo $formControlClasses; ?>">
                             </div>
                         </div>
                         <div class="settings-card space-y-4">
@@ -592,11 +620,11 @@ require_once __DIR__ . '/includes/header.php';
                             </header>
                             <div>
                                 <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1" for="gemini_api_key">API Key</label>
-                                <input type="password" id="gemini_api_key" name="gemini_api_key" value="<?php echo htmlspecialchars($aiSettings['gemini_api_key']); ?>" placeholder="AIza************************************" class="w-full rounded-2xl border-slate-200 focus:ring-indigo-500 focus:border-indigo-500">
+                                <input type="password" id="gemini_api_key" name="gemini_api_key" value="<?php echo htmlspecialchars($aiSettings['gemini_api_key']); ?>" placeholder="AIza************************************" class="<?php echo $formControlClasses; ?>">
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1" for="gemini_default_model">Default Model</label>
-                                <input type="text" id="gemini_default_model" name="gemini_default_model" value="<?php echo htmlspecialchars($aiSettings['gemini_default_model']); ?>" placeholder="gemini-pro" class="w-full rounded-2xl border-slate-200 focus:ring-indigo-500 focus:border-indigo-500">
+                                <input type="text" id="gemini_default_model" name="gemini_default_model" value="<?php echo htmlspecialchars($aiSettings['gemini_default_model']); ?>" placeholder="gemini-pro" class="<?php echo $formControlClasses; ?>">
                             </div>
                         </div>
                     </div>
@@ -607,7 +635,7 @@ require_once __DIR__ . '/includes/header.php';
                                 <h3 class="text-lg font-semibold text-slate-900">Bring Your Own Endpoint</h3>
                                 <p class="text-sm text-slate-500">Register experimental providers without touching production defaults.</p>
                             </div>
-                            <button type="button" id="add-custom-model" class="inline-flex items-center gap-2 px-4 py-2 rounded-2xl border border-indigo-200 text-indigo-600 hover:bg-indigo-50">
+                            <button type="button" id="add-custom-model" class="<?php echo $secondaryButtonClasses; ?>">
                                 <i class="fa-solid fa-plus"></i>
                                 Add Custom Model
                             </button>
@@ -616,7 +644,7 @@ require_once __DIR__ . '/includes/header.php';
                     </div>
 
                     <div class="flex items-center justify-end">
-                        <button type="submit" class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-indigo-600 text-white font-semibold shadow hover:bg-indigo-700">
+                        <button type="submit" class="<?php echo $primaryButtonClasses; ?>">
                             <i class="fa-solid fa-floppy-disk"></i>
                             Save AI Settings
                         </button>
@@ -628,19 +656,19 @@ require_once __DIR__ . '/includes/header.php';
                         <div class="flex flex-col gap-4 md:flex-row">
                             <div class="md:w-1/3">
                                 <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1">Model Name</label>
-                                <input type="text" data-field="name" class="w-full rounded-2xl border-slate-200 focus:ring-indigo-500 focus:border-indigo-500" placeholder="Claude 3">
+                                <input type="text" data-field="name" class="<?php echo $formControlClasses; ?>" placeholder="Claude 3">
                             </div>
                             <div class="md:flex-1">
                                 <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1">Endpoint</label>
-                                <input type="text" data-field="endpoint" class="w-full rounded-2xl border-slate-200 focus:ring-indigo-500 focus:border-indigo-500" placeholder="https://api.example.com/v1/chat/completions">
+                                <input type="text" data-field="endpoint" class="<?php echo $formControlClasses; ?>" placeholder="https://api.example.com/v1/chat/completions">
                             </div>
                             <div class="md:flex-1">
                                 <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1">API Key</label>
-                                <input type="text" data-field="api_key" class="w-full rounded-2xl border-slate-200 focus:ring-indigo-500 focus:border-indigo-500" placeholder="Optional">
+                                <input type="text" data-field="api_key" class="<?php echo $formControlClasses; ?>" placeholder="Optional">
                             </div>
                         </div>
                         <div class="flex justify-end">
-                            <button type="button" data-remove-row class="inline-flex items-center gap-2 px-3 py-2 text-sm rounded-2xl text-rose-600 hover:bg-rose-50">
+                            <button type="button" data-remove-row class="<?php echo $dangerButtonClasses; ?>">
                                 <i class="fa-solid fa-trash"></i>
                                 Remove
                             </button>
@@ -649,7 +677,11 @@ require_once __DIR__ . '/includes/header.php';
                 </template>
             </section>
 
-            <section id="settings-panel-roles" class="settings-panel <?php echo $activeTab === 'roles' ? '' : 'hidden'; ?>" data-settings-panel="roles">
+            <?php $isRolesPanelActive = $activeTab === 'roles'; ?>
+            <section id="settings-panel-roles"
+                     class="settings-panel <?php echo $isRolesPanelActive ? '' : 'hidden'; ?>"
+                     data-settings-panel="roles"
+                     aria-hidden="<?php echo $isRolesPanelActive ? 'false' : 'true'; ?>">
                 <?php render_feedback($messages['roles']); ?>
                 <?php if (empty($roles)): ?>
                     <div class="settings-card">
@@ -666,8 +698,8 @@ require_once __DIR__ . '/includes/header.php';
                             <input type="hidden" name="action" value="save_role_permissions">
                             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                                 <div>
-                                    <label class="block text-sm font-semibold text-slate-700 mb-1">Select Role</label>
-                                    <select id="role-selector" name="role_id" class="w-full rounded-2xl border-slate-200 focus:ring-indigo-500 focus:border-indigo-500">
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Select Role</label>
+                                    <select id="role-selector" name="role_id" class="<?php echo $formSelectClasses; ?>">
                                         <?php foreach ($roles as $role): ?>
                                             <option value="<?php echo (int)$role['id']; ?>" <?php echo $selectedRoleId === (int)$role['id'] ? 'selected' : ''; ?>><?php echo htmlspecialchars($role['name']); ?></option>
                                         <?php endforeach; ?>
@@ -710,14 +742,18 @@ require_once __DIR__ . '/includes/header.php';
                                 <?php endforeach; ?>
                             </div>
                             <div class="flex items-center justify-end">
-                                <button type="submit" class="inline-flex items-center px-6 py-3 rounded-2xl bg-indigo-600 text-white font-semibold shadow hover:bg-indigo-700">Save Permissions</button>
+                                <button type="submit" class="<?php echo $primaryButtonClasses; ?>">Save Permissions</button>
                             </div>
                         </form>
                     </div>
                 <?php endif; ?>
             </section>
 
-            <section id="settings-panel-security" class="settings-panel <?php echo $activeTab === 'security' ? '' : 'hidden'; ?>" data-settings-panel="security">
+            <?php $isSecurityPanelActive = $activeTab === 'security'; ?>
+            <section id="settings-panel-security"
+                     class="settings-panel <?php echo $isSecurityPanelActive ? '' : 'hidden'; ?>"
+                     data-settings-panel="security"
+                     aria-hidden="<?php echo $isSecurityPanelActive ? 'false' : 'true'; ?>">
                 <?php render_feedback($messages['security']); ?>
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                     <div class="settings-card space-y-5 lg:col-span-1">
@@ -729,14 +765,14 @@ require_once __DIR__ . '/includes/header.php';
                         <form method="post" class="space-y-4">
                             <input type="hidden" name="action" value="save_password_policy">
                             <div>
-                                <label class="block text-sm font-semibold text-slate-700 mb-1">Minimum Length</label>
-                                <input type="number" name="min_password_length" min="4" value="<?php echo (int)$passwordPolicy['min_length']; ?>" class="w-full rounded-2xl border-slate-200 focus:ring-indigo-500 focus:border-indigo-500">
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Minimum Length</label>
+                                <input type="number" name="min_password_length" min="4" value="<?php echo (int)$passwordPolicy['min_length']; ?>" class="<?php echo $formControlClasses; ?>">
                             </div>
                             <label class="flex items-start gap-3 cursor-pointer">
                                 <input type="checkbox" id="require_special_character" name="require_special_character" class="mt-1 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" <?php echo !empty($passwordPolicy['require_special']) ? 'checked' : ''; ?>>
                                 <span class="text-sm text-slate-700">Require at least one special character</span>
                             </label>
-                            <button type="submit" class="w-full inline-flex items-center justify-center px-4 py-2 rounded-2xl bg-indigo-600 text-white font-semibold shadow hover:bg-indigo-700">Update Policy</button>
+                            <button type="submit" class="w-full <?php echo $primaryButtonClasses; ?>">Update Policy</button>
                         </form>
                     </div>
                     <div class="settings-card lg:col-span-2 space-y-4">
@@ -768,7 +804,7 @@ require_once __DIR__ . '/includes/header.php';
                                                 <td class="px-4 py-4 text-sm font-semibold text-slate-900"><?php echo htmlspecialchars($log['actor_name']); ?></td>
                                                 <td class="px-4 py-4 text-sm text-slate-600"><?php echo htmlspecialchars($log['action']); ?></td>
                                                 <td class="px-4 py-4 text-sm text-slate-500"><?php echo htmlspecialchars($log['ip_address']); ?></td>
-                                                <td class="px-4 py-4 text-sm text-slate-500"><?php echo $log['created_at'] ? date('M j, Y g:i A', strtotime($log['created_at'])) : '—'; ?></td>
+                                                <td class="px-4 py-4 text-sm text-slate-500"><?php echo $log['created_at'] ? date('M j, Y g:i A', strtotime($log['created_at'])) : 'N/A'; ?></td>
                                             </tr>
                                         <?php endforeach; ?>
                                     <?php endif; ?>
@@ -782,29 +818,57 @@ require_once __DIR__ . '/includes/header.php';
     </div>
 </div><script>
     document.addEventListener('DOMContentLoaded', () => {
-        const navTriggers = Array.from(document.querySelectorAll('.settings-nav-trigger'));
-        const panels = Array.from(document.querySelectorAll('.settings-panel'));
-        const initialTab = <?php echo json_encode($activeTab, JSON_UNESCAPED_SLASHES); ?>;
+        const tabButtons = Array.from(document.querySelectorAll('.settings-nav-trigger'));
+        const tabPanels = Array.from(document.querySelectorAll('.settings-panel'));
+        const serverActiveTab = <?php echo json_encode($activeTab, JSON_UNESCAPED_SLASHES); ?> || 'general';
 
-        const activatePanel = (target) => {
-            navTriggers.forEach((trigger) => {
-                const isActive = trigger.dataset.settingsTarget === target;
-                trigger.classList.toggle('active', isActive);
+        const normalizeTarget = (value) => (value || '').replace(/^#?tab-/, '').replace(/^#/, '');
+
+        const resolveInitialTab = () => {
+            const hashCandidate = normalizeTarget(window.location.hash);
+            if (hashCandidate && tabPanels.some(panel => panel.dataset.settingsPanel === hashCandidate)) {
+                return hashCandidate;
+            }
+            return serverActiveTab;
+        };
+
+        const activateTab = (targetKey) => {
+            if (!targetKey || !tabPanels.some(panel => panel.dataset.settingsPanel === targetKey)) {
+                return;
+            }
+
+            tabButtons.forEach((button) => {
+                const isActive = button.dataset.settingsTarget === targetKey;
+                button.classList.toggle('active', isActive);
+                button.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+                button.setAttribute('aria-current', isActive ? 'page' : 'false');
             });
-            panels.forEach((panel) => {
-                panel.classList.toggle('hidden', panel.dataset.settingsPanel !== target);
+
+            tabPanels.forEach((panel) => {
+                const isActive = panel.dataset.settingsPanel === targetKey;
+                panel.classList.toggle('hidden', !isActive);
+                panel.setAttribute('aria-hidden', isActive ? 'false' : 'true');
             });
+
             if (history.replaceState) {
                 const url = new URL(window.location.href);
-                url.searchParams.set('tab', target);
+                url.searchParams.set('tab', targetKey);
+                url.hash = `tab-${targetKey}`;
                 history.replaceState({}, '', url);
             }
         };
 
-        navTriggers.forEach((trigger) => {
-            trigger.addEventListener('click', () => activatePanel(trigger.dataset.settingsTarget));
+        tabButtons.forEach((button) => {
+            button.addEventListener('click', (event) => {
+                event.preventDefault();
+                const targetKey = button.dataset.settingsTarget;
+                if (targetKey) {
+                    activateTab(targetKey);
+                }
+            });
         });
-        activatePanel(initialTab);
+
+        activateTab(resolveInitialTab());
 
         const rolePermissions = <?php echo json_encode($rolePermissionsForJs, JSON_UNESCAPED_SLASHES); ?>;
         const roleSelector = document.getElementById('role-selector');
@@ -812,7 +876,7 @@ require_once __DIR__ . '/includes/header.php';
 
         const syncPermissions = (roleId) => {
             const allowed = new Set(rolePermissions[roleId] || []);
-            permissionCheckboxes.forEach(checkbox => {
+            permissionCheckboxes.forEach((checkbox) => {
                 checkbox.checked = allowed.has(checkbox.dataset.permissionKey);
             });
         };
@@ -874,7 +938,7 @@ require_once __DIR__ . '/includes/header.php';
             const serializeModels = () => {
                 const rows = modelsList.querySelectorAll('.custom-model-row');
                 const payload = [];
-                rows.forEach(row => {
+                rows.forEach((row) => {
                     const name = row.querySelector('[data-field="name"]').value.trim();
                     const endpoint = row.querySelector('[data-field="endpoint"]').value.trim();
                     const apiKey = row.querySelector('[data-field="api_key"]').value.trim();
@@ -1340,4 +1404,5 @@ function render_feedback(array $bag): void
         echo '</ul></div>';
     }
 }
+
 

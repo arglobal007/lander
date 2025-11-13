@@ -25,3 +25,17 @@ ON DUPLICATE KEY UPDATE
   `password_hash` = VALUES(`password_hash`),
   `role` = VALUES(`role`),
   `updated_at` = CURRENT_TIMESTAMP;
+
+CREATE TABLE IF NOT EXISTS `landing_pages` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `filename` VARCHAR(255) NOT NULL UNIQUE,
+  `title` VARCHAR(255) NOT NULL,
+  `tracking_plan` VARCHAR(50) DEFAULT 'essential',
+  `fb_pixel_id` VARCHAR(100) NULL,
+  `capi_access_token` TEXT NULL,
+  `gtm_id` VARCHAR(100) NULL,
+  `ga4_id` VARCHAR(100) NULL,
+  `ads_conv_id` VARCHAR(100) NULL,
+  `ads_conv_label` VARCHAR(100) NULL,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

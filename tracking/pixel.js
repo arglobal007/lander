@@ -2,7 +2,7 @@ window.dataLayer = window.dataLayer || [];
 window.dataLayer.push({
     event: 'tracking_bootstrap',
     trackingLevel: 'Elite',
-    project: 'Baby Katha'
+    project: 'Lander'
 });
 
 (function ensurePixel(w, d, tag, url) {
@@ -23,13 +23,13 @@ window.dataLayer.push({
 })(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
 
 if (typeof fbq === 'function') {
-    fbq('init', '487984546578987');
+    fbq('init', '1394355322303702');
     fbq('track', 'PageView');
 }
 
 window.metaTracking = Object.assign(window.metaTracking || {}, {
     level: 'Elite',
-    project: 'Baby Katha',
+    project: 'Lander',
     capiEndpoint: 'http://localhost/all-projects/lander/tracking/capi.php',
     dataLayerEvent: 'purchase'
 });

@@ -1,169 +1,284 @@
 <?php
-// process_order.php
+declare(strict_types=1);
 
-session_start();
-
-require_once __DIR__ . '/includes/config.php';
-require_once __DIR__ . '/config.php';
-require_once __DIR__ . '/includes/db.php';
-require_once __DIR__ . '/includes/functions.php';
+require_once __DIR__ . '/system/bootstrap.php';
 require_once __DIR__ . '/tracking/helpers.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: ../index.php');
-    exit();
+    header('Location: index.php');
+    exit;
 }
 
 $pdo = baby_katha_db();
-$errors = [];
-$old = [
+baby_katha_initialize_orders_table($pdo);
+
+$redirectTarget = $_SERVER['HTTP_REFERER'] ?? 'index.php';
+$redirectWithErrors = function (array $errors, array $oldInput) use ($redirectTarget): void {
+    $_SESSION['checkout_errors'] = $errors;
+    $_SESSION['checkout_old_input'] = $oldInput;
+    header('Location: ' . $redirectTarget);
+    exit;
+};
+
+$oldInput = [
     'full_name' => baby_katha_array_string($_POST, 'full_name'),
     'phone' => baby_katha_array_string($_POST, 'phone'),
-    'address' => baby_katha_array_string($_POST, 'address'),
+    'address' => baby_katha_array_string($_POST, 'address', '', false),
     'city' => baby_katha_array_string($_POST, 'city'),
-    'delivery_location' => baby_katha_array_string($_POST, 'delivery_location'),
-    'checkout_slug' => baby_katha_array_string($_POST, 'checkout_slug')
+    'delivery_location' => strtolower(baby_katha_array_string($_POST, 'delivery_location', 'inside')),
+    'checkout_slug' => baby_katha_array_string($_POST, 'checkout_slug'),
+    'source_filename' => basename(baby_katha_array_string($_POST, 'source_filename')),
 ];
 
-// --- Validation ---
-if (empty($old['full_name'])) $errors['full_name'] = 'পূর্ণ নাম আবশ্যক।';
-$phoneDigits = preg_replace('/\D+/', '', $old['phone']);
-if (!preg_match('/^01[0-9]{9}$/', $phoneDigits)) $errors['phone'] = 'একটি বৈধ ১১ সংখ্যার বাংলাদেশী মোবাইল নম্বর লিখুন।';
-if (empty($old['address'])) $errors['address'] = 'সম্পূর্ণ ঠিকানা আবশ্যক।';
-if (empty($old['delivery_location'])) $errors['delivery_location'] = 'ডেলিভারি এলাকা নির্বাচন করুন।';
-
-if (!empty($errors)) {
-    $_SESSION['checkout_errors'] = $errors;
-    $_SESSION['checkout_old_input'] = $old;
-    header('Location: ' . ($_SERVER['HTTP_REFERER'] ?? '../index.php'));
-    exit();
+if ($oldInput['source_filename'] === '' && !empty($_SERVER['HTTP_REFERER'])) {
+    $refererPath = parse_url((string)$_SERVER['HTTP_REFERER'], PHP_URL_PATH);
+    if (is_string($refererPath) && $refererPath !== '') {
+        $oldInput['source_filename'] = basename($refererPath);
+    }
 }
+
+if (!in_array($oldInput['delivery_location'], ['inside', 'outside'], true)) {
+    $oldInput['delivery_location'] = 'inside';
+}
+
+$errors = [];
+$phoneDigits = preg_replace('/\D+/', '', $oldInput['phone']);
+
+if ($oldInput['full_name'] === '') {
+    $errors['full_name'] = 'Full name is required.';
+}
+if ($oldInput['address'] === '') {
+    $errors['address'] = 'Delivery address is required.';
+}
+if ($oldInput['checkout_slug'] === '') {
+    $errors['checkout_slug'] = 'Invalid checkout reference supplied.';
+}
+if (!preg_match('/^01[0-9]{9}$/', $phoneDigits)) {
+    $errors['phone'] = 'Please provide a valid Bangladeshi mobile number (11 digits starting with 01).';
+}
+
+if ($errors !== []) {
+    $redirectWithErrors($errors, $oldInput);
+}
+
+$checkoutStmt = $pdo->prepare(
+    'SELECT id, profile_name, delivery_charge_inside, delivery_charge_outside
+     FROM checkout_profiles
+     WHERE slug = :slug
+     LIMIT 1'
+);
+$checkoutStmt->execute(['slug' => $oldInput['checkout_slug']]);
+$checkoutProfile = $checkoutStmt->fetch(PDO::FETCH_ASSOC);
+
+if (!$checkoutProfile) {
+    $errors['checkout_slug'] = 'Checkout configuration could not be found.';
+    $redirectWithErrors($errors, $oldInput);
+}
+
+$productStmt = $pdo->prepare(
+    'SELECT p.id, p.name, p.price
+     FROM checkout_profile_products AS cpp
+     INNER JOIN products AS p ON p.id = cpp.product_id
+     WHERE cpp.checkout_profile_id = :profile_id'
+);
+$productStmt->execute(['profile_id' => $checkoutProfile['id']]);
+$products = $productStmt->fetchAll(PDO::FETCH_ASSOC);
+
+if (!$products) {
+    $errors['products'] = 'No products are linked to this checkout profile.';
+    $redirectWithErrors($errors, $oldInput);
+}
+
+$subtotal = 0.0;
+$sessionProducts = [];
+$trackingItems = [];
+$orderItems = [];
+
+foreach ($products as $product) {
+    $price = isset($product['price']) ? (float)$product['price'] : 0.0;
+    $subtotal += $price;
+
+    $orderItems[] = [
+        'product_id' => (int)$product['id'],
+        'quantity' => 1,
+        'price_per_unit' => $price,
+    ];
+
+    $sessionProducts[] = [
+        'name' => $product['name'],
+        'quantity' => 1,
+        'price' => $price,
+        'line_total' => $price,
+    ];
+
+    $sku = baby_katha_slugify($product['name']);
+    if ($sku === '') {
+        $sku = substr(md5((string)$product['id'] . $product['name']), 0, 12);
+    }
+    $trackingItems[] = [
+        'item_id' => $sku,
+        'item_name' => $product['name'],
+        'price' => $price,
+        'quantity' => 1,
+    ];
+}
+
+$insideCharge = isset($checkoutProfile['delivery_charge_inside'])
+    ? (float)$checkoutProfile['delivery_charge_inside']
+    : 60.0;
+$outsideCharge = isset($checkoutProfile['delivery_charge_outside'])
+    ? (float)$checkoutProfile['delivery_charge_outside']
+    : 120.0;
+$shippingCharge = $oldInput['delivery_location'] === 'inside' ? $insideCharge : $outsideCharge;
+$total = $subtotal + $shippingCharge;
+
+$shippingLines = array_filter([
+    trim($oldInput['address']),
+    trim($oldInput['city']),
+    $oldInput['delivery_location'] === 'inside' ? 'Inside Dhaka' : 'Outside Dhaka',
+]);
+$shippingAddress = implode(PHP_EOL, $shippingLines);
+$billingAddress = trim($oldInput['address']);
+
+$landingPageRecord = null;
+$sourceLandingPageId = null;
+if (!empty($oldInput['source_filename'])) {
+    try {
+        $landingPageRecord = baby_katha_fetch_landing_page($pdo, $oldInput['source_filename']);
+        $sourceLandingPageId = isset($landingPageRecord['id']) ? (int)$landingPageRecord['id'] : null;
+        if ($sourceLandingPageId !== null && $sourceLandingPageId <= 0) {
+            $sourceLandingPageId = null;
+        }
+    } catch (Throwable $exception) {
+        if (APP_LOG_DEBUG) {
+            error_log('[process_order] Failed to resolve landing page for "' . $oldInput['source_filename'] . '": ' . $exception->getMessage());
+        }
+        $landingPageRecord = null;
+        $sourceLandingPageId = null;
+    }
+}
+
+$pageTrackingEffective = $landingPageRecord ? baby_katha_effective_landing_tracking($landingPageRecord) : [];
+$pageTrackingOverrides = $landingPageRecord ? baby_katha_landing_tracking_overrides($landingPageRecord) : [];
+
+$orderNumber = baby_katha_generate_order_number();
+$status = 'Pending';
 
 try {
-    // 1. Get checkout profile
-    $stmt = $pdo->prepare('SELECT * FROM checkout_profiles WHERE slug = ?');
-    $stmt->execute([$old['checkout_slug']]);
-    $checkoutProfile = $stmt->fetch(PDO::FETCH_ASSOC);
+    $pdo->beginTransaction();
 
-    if (!$checkoutProfile) {
-        throw new Exception('Error: Invalid checkout profile submitted.');
-    }
+    $orderInsert = $pdo->prepare(
+        'INSERT INTO orders (
+            order_number,
+            customer_name,
+            customer_phone,
+            shipping_address,
+            billing_address,
+            total_amount,
+            status,
+            source_filename,
+            source_landing_page_id
+        ) VALUES (
+            :order_number,
+            :customer_name,
+            :customer_phone,
+            :shipping_address,
+            :billing_address,
+            :total_amount,
+            :status,
+            :source_filename,
+            :source_landing_page_id
+        )'
+    );
 
-    // 2. Get product details
-    $prod_stmt = $pdo->prepare('SELECT name, price FROM products p JOIN checkout_profile_products cpp ON p.id = cpp.product_id WHERE cpp.checkout_profile_id = ?');
-    $prod_stmt->execute([$checkoutProfile['id']]);
-    $products = $prod_stmt->fetchAll(PDO::FETCH_ASSOC);
-
-    // 3. Calculate totals
-    $subtotal = array_sum(array_column($products, 'price'));
-    $shippingCharge = ($old['delivery_location'] === 'inside') ? $checkoutProfile['delivery_charge_inside'] : $checkoutProfile['delivery_charge_outside'];
-    $total = $subtotal + $shippingCharge;
-    $displayProductName = count($products) > 1 ? $checkoutProfile['profile_name'] : ($products[0]['name'] ?? 'Product');
-
-    $sessionProducts = [];
-    $trackingItems = [];
-    foreach ($products as $product) {
-        $lineTotal = (float)($product['price'] ?? 0);
-
-        $sessionProducts[] = [
-            'name' => $product['name'],
-            'quantity' => 1,
-            'price' => $lineTotal,
-            'line_total' => $lineTotal,
-        ];
-
-        $itemId = baby_katha_slugify($product['name']);
-        if ($itemId === '') {
-            $itemId = substr(md5($product['name']), 0, 12);
-        }
-
-        $trackingItems[] = [
-            'item_id' => $itemId,
-            'item_name' => $product['name'],
-            'price' => $lineTotal,
-            'quantity' => 1,
-        ];
-    }
-
-    // 4. Insert order into the database
-    $insert = $pdo->prepare('INSERT INTO orders (product_name, unit_price, quantity, subtotal, shipping_charge, total, full_name, phone, city, address, payment_method, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
-    $insert->execute([
-        $displayProductName,
-        $subtotal,
-        1,
-        $subtotal,
-        $shippingCharge,
-        $total,
-        $old['full_name'],
-        $phoneDigits,
-        $old['city'],
-        $old['address'],
-        'cod',
-        'Pending'
+    $orderInsert->execute([
+        'order_number' => $orderNumber,
+        'customer_name' => $oldInput['full_name'],
+        'customer_phone' => $phoneDigits,
+        'shipping_address' => $shippingAddress,
+        'billing_address' => $billingAddress,
+        'total_amount' => number_format($total, 2, '.', ''),
+        'status' => $status,
+        'source_filename' => $oldInput['source_filename'] ?: null,
+        'source_landing_page_id' => $sourceLandingPageId,
     ]);
 
-    // 5. Persist confirmation payloads for UI + tracking
-    $orderId = $pdo->lastInsertId();
-    $orderNumber = sprintf('ORD-%06d', $orderId);
-    $shippingLabel = $old['delivery_location'] === 'inside' ? 'Inside Dhaka' : 'Outside Dhaka';
+    $orderId = (int)$pdo->lastInsertId();
 
-    $_SESSION['thank_you_data'] = [
-        'order_id' => $orderId,
-        'order_number' => $orderNumber,
-        'full_name' => $old['full_name'],
-        'phone' => $phoneDigits,
-        'address' => $old['address'],
-        'city' => $old['city'],
-        'shipping_label' => $shippingLabel,
-        'subtotal' => $subtotal,
-        'shipping_charge' => $shippingCharge,
-        'total' => $total,
-        'products' => $sessionProducts,
-    ];
+    if ($orderItems !== []) {
+        $itemInsert = $pdo->prepare(
+            'INSERT INTO order_items (order_id, product_id, quantity, price_per_unit)
+             VALUES (:order_id, :product_id, :quantity, :price_per_unit)'
+        );
+        foreach ($orderItems as $item) {
+            $itemInsert->execute([
+                'order_id' => $orderId,
+                'product_id' => $item['product_id'],
+                'quantity' => $item['quantity'],
+                'price_per_unit' => number_format($item['price_per_unit'], 2, '.', ''),
+            ]);
+        }
+    }
 
-    $businessModel = baby_katha_business_model();
-    $trackingPlan = baby_katha_tracking_plan();
-    $currencyCode = baby_katha_tracking_currency();
-    $eventName = $businessModel === 'Landing Page' ? 'generate_lead' : 'purchase';
-    $metaEventName = $businessModel === 'Landing Page' ? 'Lead' : 'Purchase';
-
-    $_SESSION['order_confirmation_data'] = [
-        'business_model' => $businessModel,
-        'tracking_plan' => $trackingPlan,
-        'transaction_id' => $orderNumber,
-        'event_name' => $eventName,
-        'meta_event_name' => $metaEventName,
-        'event_id' => $orderNumber,
-        'value' => (float)$total,
-        'currency' => $currencyCode,
-        'shipping' => (float)$shippingCharge,
-        'tax' => 0.0,
-        'items' => $trackingItems,
-        'user_data' => [
-            'name' => $old['full_name'],
-            'phone' => $phoneDigits,
-            'city' => $old['city'],
-        ],
-        'lead_context' => [
-            'lead_id' => $orderNumber,
-            'lead_type' => 'checkout_completion',
-        ],
-    ];
-
-    // পুরনো ডেটা মুছে দিন
-    unset($_SESSION['checkout_errors'], $_SESSION['checkout_old_input']);
-
-    // 6. Redirect to the Thank You page
-    header('Location: ../thank_you.php');
-    exit();
-
-} catch (Exception $e) {
-    // কোনো error হলে তা লগ করুন এবং ব্যবহারকারীকে একটি সাধারণ বার্তা দেখান
-    error_log('Order processing failed: ' . $e->getMessage());
-
-    $_SESSION['checkout_errors']['general'] = 'অর্ডার সম্পন্ন করতে একটি সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন অথবা আমাদের সাথে যোগাযোগ করুন।';
-    $_SESSION['checkout_old_input'] = $old;
-    header('Location: ' . ($_SERVER['HTTP_REFERER'] ?? '../index.php'));
-    exit();
+    $pdo->commit();
+} catch (Throwable $exception) {
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+    error_log('Order processing failed: ' . $exception->getMessage());
+    $errors['general'] = 'We could not save your order. Please try again in a moment.';
+    $redirectWithErrors($errors, $oldInput);
 }
-?>
+
+$shippingLabel = $oldInput['delivery_location'] === 'inside' ? 'Inside Dhaka' : 'Outside Dhaka';
+$_SESSION['thank_you_data'] = [
+    'order_id' => $orderId,
+    'order_number' => $orderNumber,
+    'full_name' => $oldInput['full_name'],
+    'phone' => $phoneDigits,
+    'address' => $billingAddress,
+    'shipping_label' => $shippingLabel,
+    'subtotal' => $subtotal,
+    'shipping_charge' => $shippingCharge,
+    'total' => $total,
+    'products' => $sessionProducts,
+    'source_filename' => $oldInput['source_filename'],
+    'source_landing_page_id' => $sourceLandingPageId,
+];
+
+$businessModel = baby_katha_business_model();
+$trackingPlan = $pageTrackingEffective['tracking_plan'] ?? baby_katha_tracking_plan();
+$currencyCode = baby_katha_tracking_currency();
+$eventName = $businessModel === 'Landing Page' ? 'generate_lead' : 'purchase';
+$metaEventName = $businessModel === 'Landing Page' ? 'Lead' : 'Purchase';
+
+$_SESSION['order_confirmation_data'] = [
+    'business_model' => $businessModel,
+    'tracking_plan' => $trackingPlan,
+    'transaction_id' => $orderNumber,
+    'event_name' => $eventName,
+    'meta_event_name' => $metaEventName,
+    'event_id' => $orderNumber,
+    'value' => (float)$total,
+    'currency' => $currencyCode,
+    'shipping' => (float)$shippingCharge,
+    'tax' => 0.0,
+    'items' => $trackingItems,
+    'user_data' => [
+        'name' => $oldInput['full_name'],
+        'phone' => $phoneDigits,
+        'city' => $oldInput['city'],
+    ],
+    'lead_context' => [
+        'lead_id' => $orderNumber,
+        'lead_type' => 'checkout_completion',
+    ],
+    'source_filename' => $oldInput['source_filename'],
+    'source_landing_page_id' => $sourceLandingPageId,
+    'tracking_context' => $pageTrackingEffective,
+    'tracking_overrides' => $pageTrackingOverrides,
+];
+
+unset($_SESSION['checkout_errors'], $_SESSION['checkout_old_input']);
+header('Location: thank_you.php');
+exit;

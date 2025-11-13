@@ -1,8 +1,14 @@
 <?php
-require_once __DIR__ . '/../includes/db.php';
+require_once __DIR__ . '/../system/bootstrap.php';
+require_once __DIR__ . '/../tracking/helpers.php';
 $pdo = baby_katha_db();
 
 $current_page_filename = basename(__FILE__);
+$pageTracking = baby_katha_fetch_landing_page($pdo, $current_page_filename);
+$pageTrackingOverrides = baby_katha_landing_tracking_overrides($pageTracking);
+if ($pageTrackingOverrides !== []) {
+    baby_katha_set_tracking_override($pageTrackingOverrides);
+}
 
 // Fetch assigned checkout profile
 $config_stmt = $pdo->prepare("SELECT checkout_profile_id FROM landing_page_configs WHERE page_filename = ?");
@@ -36,8 +42,10 @@ if ($profile_id) {
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
   <style>body{font-family:'Hind Siliguri',sans-serif}</style>
+  <?php baby_katha_render_tracking_head_assets(); ?>
 </head>
 <body>
+<?php baby_katha_render_tracking_body_assets(); ?>
 
 <div class="container mx-auto p-8">
   <h1 class="text-4xl text-center font-bold">My Awesome Product</h1>
@@ -58,3 +66,4 @@ if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])) {
 </section>
 </body>
 </html>
+

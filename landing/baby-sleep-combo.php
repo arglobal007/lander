@@ -1,8 +1,14 @@
 <?php
-require_once __DIR__ . '/../includes/db.php';
+require_once __DIR__ . '/../system/bootstrap.php';
+require_once __DIR__ . '/../tracking/helpers.php';
 $pdo = baby_katha_db();
 
 $current_page_filename = basename(__FILE__);
+$pageTracking = baby_katha_fetch_landing_page($pdo, $current_page_filename);
+$pageTrackingOverrides = baby_katha_landing_tracking_overrides($pageTracking);
+if ($pageTrackingOverrides !== []) {
+    baby_katha_set_tracking_override($pageTrackingOverrides);
+}
 
 // Fetch assigned checkout profile
 $config_stmt = $pdo->prepare("SELECT checkout_profile_id FROM landing_page_configs WHERE page_filename = ?");
@@ -234,8 +240,10 @@ if (!empty($checkoutProfile['products']) && isset($checkoutProfile['products'][0
       .hero-static{background-image:url('../assets/images/products/hero-size-pc-version-clean-pastel.png')}
     }
   </style>
+  <?php baby_katha_render_tracking_head_assets(); ?>
 </head>
 <body>
+<?php baby_katha_render_tracking_body_assets(); ?>
 
 <!--
 <section class="relative overflow-hidden bg-sky-50">
@@ -1012,3 +1020,5 @@ document.addEventListener('DOMContentLoaded', function () {
 </script>
 </body>
 </html>
+
+

@@ -1,7 +1,5 @@
 <?php
-require_once __DIR__ . '/includes/config.php';
-require_once __DIR__ . '/config.php';
-require_once __DIR__ . '/includes/functions.php';
+require_once __DIR__ . '/system/bootstrap.php';
 require_once __DIR__ . '/tracking/helpers.php';
 
 $orderData = $_SESSION['thank_you_data'] ?? null;
@@ -16,6 +14,14 @@ unset($_SESSION['thank_you_data']);
 $orderConfirmation = $_SESSION['order_confirmation_data'] ?? null;
 if ($orderConfirmation !== null) {
     unset($_SESSION['order_confirmation_data']);
+}
+
+$trackingOverrides = [];
+if (is_array($orderConfirmation) && !empty($orderConfirmation['tracking_overrides'])) {
+    $trackingOverrides = is_array($orderConfirmation['tracking_overrides']) ? $orderConfirmation['tracking_overrides'] : [];
+    if ($trackingOverrides !== []) {
+        baby_katha_set_tracking_override($trackingOverrides);
+    }
 }
 
 $trackingPlan = baby_katha_tracking_plan();

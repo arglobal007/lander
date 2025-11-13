@@ -1,6 +1,5 @@
 <?php
-require_once __DIR__ . '/../includes/db.php';
-require_once __DIR__ . '/../includes/functions.php';
+require_once __DIR__ . '/../system/bootstrap.php';
 
 if (!function_exists('baby_katha_format_bdt')) {
     function baby_katha_format_bdt(float $amount): string

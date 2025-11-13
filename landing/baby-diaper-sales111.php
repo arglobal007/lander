@@ -1,10 +1,16 @@
 <?php
+require_once __DIR__ . '/../system/bootstrap.php';
 // This is your new, "self-aware" landing page template.
-require_once __DIR__ . '/../includes/db.php';
+require_once __DIR__ . '/../tracking/helpers.php';
 $pdo = baby_katha_db();
 
 // 1. Get the current page's filename
 $current_page_filename = basename(__FILE__);
+$pageTracking = baby_katha_fetch_landing_page($pdo, $current_page_filename);
+$pageTrackingOverrides = baby_katha_landing_tracking_overrides($pageTracking);
+if ($pageTrackingOverrides !== []) {
+    baby_katha_set_tracking_override($pageTrackingOverrides);
+}
 
 // 2. Find the assigned checkout profile ID from the database
 $config_stmt = $pdo->prepare("SELECT checkout_profile_id FROM landing_page_configs WHERE page_filename = ?");
@@ -47,8 +53,10 @@ if ($profile_id) {
     <style>
         body { font-family: 'Hind Siliguri', sans-serif; }
     </style>
+  <?php baby_katha_render_tracking_head_assets(); ?>
 </head>
 <body>
+<?php baby_katha_render_tracking_body_assets(); ?>
 
     <!-- ======================================================= -->
     <!-- ============= YOUR LANDING PAGE CONTENT HERE ========== -->
@@ -80,3 +88,5 @@ if ($profile_id) {
 
 </body>
 </html>
+
+

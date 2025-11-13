@@ -1,8 +1,7 @@
 <?php
 declare(strict_types=1);
 
-require_once __DIR__ . '/../includes/config.php';
-require_once __DIR__ . '/../includes/functions.php';
+require_once __DIR__ . '/../system/bootstrap.php';
 require_once __DIR__ . '/helpers.php';
 
 header('Content-Type: application/json');
@@ -13,7 +12,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
-if (!baby_katha_request_is_https()) {
+if (baby_katha_should_enforce_https() && !baby_katha_request_is_https()) {
     http_response_code(403);
     echo json_encode(['error' => 'HTTPS required.']);
     exit;
@@ -27,8 +26,8 @@ if (!is_array($payload)) {
     exit;
 }
 
-$pixelId = '487984546578987';
-$accessToken = 'sdfas';
+$pixelId = '1394355322303702';
+$accessToken = 'EAATT7NmMZBOYBPzLL3k6aWpfPs9bxt6lv9bNPQPpoQ66zlU04kjRlisRZCrbNO9GaNHH2pZAQwsE4RDg4SXzc0Rb4NHwg9ZCEGOoeOtoiNY85gcBrl6m0KZA4W1ZBm24Iv2GTfC4CPYBj3vOVP1KWsUTu5x4dRZCbgeYZCsUC7AbOgfpLC2UAUHso5toQ60f9SzaMwZDZD';
 
 if ($pixelId === '' || $accessToken === '') {
     http_response_code(412);

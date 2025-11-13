@@ -13,7 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
-if (!baby_katha_request_is_https()) {
+if (baby_katha_should_enforce_https() && !baby_katha_request_is_https()) {
     http_response_code(403);
     echo json_encode(['error' => 'HTTPS required.']);
     exit;

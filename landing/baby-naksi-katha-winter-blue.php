@@ -1,9 +1,17 @@
-<?php ob_start(); ?>
 <?php
-require_once __DIR__ . '/../includes/db.php';
+require_once __DIR__ . '/../system/bootstrap.php';
+ob_start(); ?>
+<?php
+require_once __DIR__ . '/../tracking/helpers.php';
 $pdo = baby_katha_db();
 
 $current_page_filename = basename(__FILE__);
+
+$pageTracking = baby_katha_fetch_landing_page($pdo, $current_page_filename);
+$pageTrackingOverrides = baby_katha_landing_tracking_overrides($pageTracking);
+if ($pageTrackingOverrides !== []) {
+    baby_katha_set_tracking_override($pageTrackingOverrides);
+}
 
 // Fetch assigned checkout profile
 $config_stmt = $pdo->prepare("SELECT checkout_profile_id FROM landing_page_configs WHERE page_filename = ?");
@@ -56,28 +64,14 @@ if ($profile_id) {
       }
     }
   </script>
-<!-- Meta Pixel Code -->
-<script>
-!function(f,b,e,v,n,t,s)
-{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-n.queue=[];t=b.createElement(e);t.async=!0;
-t.src=v;s=b.getElementsByTagName(e)[0];
-s.parentNode.insertBefore(t,s)}(window, document,'script',
-'https://connect.facebook.net/en_US/fbevents.js');
-fbq('init', '1347952299696144');
-fbq('track', 'PageView');
-</script>
-<noscript><img height="1" width="1" style="display:none"
-src="https://www.facebook.com/tr?id=1347952299696144&ev=PageView&noscript=1"
-/></noscript>
-<!-- End Meta Pixel Code -->
+
   <!-- Font -->
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
   <!-- Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
+
+  <?php baby_katha_render_tracking_head_assets(); ?>
 
   <!-- Swiper + GLightbox -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
@@ -96,8 +90,9 @@ src="https://www.facebook.com/tr?id=1347952299696144&ev=PageView&noscript=1"
 </head>
 
 <body class="overflow-x-hidden">
+<?php baby_katha_render_tracking_body_assets(); ?>
 
-  <!-- Top Notice Bar -->
+<!-- Top Notice Bar -->
   <div class="w-full bg-brand-dark text-white text-base">
     <div class="max-w-7xl mx-auto px-4 py-2.5 flex items-center justify-center gap-5">
       <span class="inline-flex items-center gap-2"><i class="fa-solid fa-truck-fast"></i> ফ্রি হোম ডেলিভারি</span>
@@ -552,3 +547,7 @@ videoContainers.forEach(container => {
   </script>
 </body>
 </html>
+
+
+
+

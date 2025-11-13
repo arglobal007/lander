@@ -1,0 +1,215 @@
+Folder PATH listing
+Volume serial number is 0000003B F42C:0A3D
+C:\XAMPP\HTDOCS\ALL-PROJECTS\LANDER
+|   .deploy.json
+|   .env
+|   .env.deployed
+|   .env.local
+|   .htaccess
+|   config.php
+|   deploy.php
+|   error_log
+|   foo.txt
+|   generate.php
+|   index.php
+|   lander - Shortcut.lnk
+|   LICENSE
+|   process_order.php
+|   README.md
+|   thank_you.php
+|   track.php
+|   _folder_structure.txt
+|   
++---admin
+|   |   api_tracking.php
+|   |   checkout_settings.php
+|   |   currire.php
+|   |   edit_landing_page.php
+|   |   index.php
+|   |   landing_pages.php
+|   |   login.php
+|   |   logout.php
+|   |   media.php
+|   |   orders.php
+|   |   products.php
+|   |   settings.php
+|   |   system_logs.php
+|   |   
+|   +---includes
+|   |       footer.php
+|   |       header.php
+|   |       
+|   \---settings
++---ajax
+|       load_context.php
+|       save_config.php
+|       verify_install.php
+|       
++---api
+|       send_notification.php
+|       submit_order.php
+|       track_order.php
+|       verify_phone.php
+|       
++---assets
+|   +---css
+|   |       responsive.css
+|   |       style.css
+|   |       
+|   +---images
+|   |   +---hero
+|   |   +---icons
+|   |   +---products
+|   |   |       hero-size-pc-version-clean-pastel.png
+|   |   |       hero-size-phone-version-clean-pastel.png
+|   |   |       product-image-squre1.png
+|   |   |       product-image-squre2.png
+|   |   |       product-image-with-baby-squre-clean-pastel.png
+|   |   |       
+|   |   \---testimonials
+|   \---js
+|           main.js
+|           pixel_events.js
+|           
++---Baby-katha
+|       .env
+|       
++---config
+|       tracking.json
+|       
++---core
+|   \---templates
+|       +---elite
+|       |       capi.php.tpl
+|       |       datalayer.js.tpl
+|       |       gtm_container.json.tpl
+|       |       pixel.js.tpl
+|       |       
+|       +---essential
+|       |       pixel.js.tpl
+|       |       
+|       \---robust
+|               capi.php.tpl
+|               pixel.js.tpl
+|               
++---database
+|       auto_migrate.php
+|       migrations.sql
+|       
++---includes
+|   |   config.php
+|   |   db.php
+|   |   footer.php
+|   |   functions.php
+|   |   header.php
+|   |   landing_checkout_helper.php
+|   |   
+|   \---sections
+|           checkout_section.php
+|           
++---landing
+|       ai-combo-offer.php
+|       alargy-sales.php
+|       babay-pillow.php
+|       baby-diaper-sales111.php
+|       baby-diaper.php
+|       baby-naksi-katha-winter-blue.php
+|       baby-naksi-katha-winter.php
+|       baby-safe-triangular-slope.php
+|       baby-sleep-combo.php
+|       cccc.php
+|       
++---logs
+|       app.log
+|       tracking.log
+|       
++---scripts
++---sections
+|       faq.php
+|       features.php
+|       footer_info.php
+|       gallery.php
+|       hero.php
+|       order_form.php
+|       testimonials.php
+|       
++---storage
+|   |   api_tracking_settings.json
+|   |   courier_settings.json
+|   |   
+|   +---logs
+|   \---uploads
+|       +---avatars
+|       |       admin_1_1761769694.jpg
+|       |       admin_1_1761816739.jpg
+|       |       admin_1_1761817264.jpg
+|       |       admin_1_1761817393.jpg
+|       |       admin_1_1761817527.jpg
+|       |       admin_1_1762895407.jpeg
+|       |       admin_1_1762895447.jpeg
+|       |       admin_1_1762895452.jpeg
+|       |       avatar_6902782d86c76_S7354a60b762a4af68eddaa475ab6a038T.jpg
+|       |       avatar_6902786090482_S7354a60b762a4af68eddaa475ab6a038T.jpg
+|       |       
+|       +---media
+|       |       1-7a9961.jpg
+|       |       1-815e7e.jpg
+|       |       10-130fac.jpg
+|       |       10-eed68a.jpg
+|       |       11-898c37.jpg
+|       |       12-09201e.jpg
+|       |       13-bad39b.jpg
+|       |       14-24a39d.jpg
+|       |       2-2536cb.jpg
+|       |       2-8848f8.jpg
+|       |       3-1c7368.jpg
+|       |       3-45153e.jpg
+|       |       4-4af45e.jpg
+|       |       4-799f09.jpg
+|       |       5-1e449d.jpg
+|       |       5-4334a1.jpg
+|       |       6-cce698.jpg
+|       |       6-ff70c8.jpg
+|       |       7-4a4272.jpg
+|       |       7-57c8da.jpg
+|       |       8-36eb0d.jpg
+|       |       8-c55db1.jpg
+|       |       9-0227a3.jpg
+|       |       9-676563.jpg
+|       |       IMG-20251101-WA0002.jpg
+|       |       IMG-20251101-WA0003.jpg
+|       |       IMG-20251101-WA0004.jpg
+|       |       IMG-20251101-WA0005.jpg
+|       |       IMG-20251101-WA0006.jpg
+|       |       IMG-20251101-WA0007.jpg
+|       |       
+|       \---products
+|               1.jpg
+|               10.jpg
+|               11.jpg
+|               12.jpg
+|               13.jpg
+|               14.jpg
+|               2.jpg
+|               3.jpg
+|               4.jpg
+|               5.jpg
+|               6.jpg
+|               6904923f7d182-product-image-with-baby-squre-clean-pastel.png
+|               6904c76fde0ca-product-image-with-baby-squre-clean-pastel.png
+|               7.jpg
+|               8.jpg
+|               9.jpg
+|               IMG-20250916-WA0042.jpg
+|               
+\---tracking
+        capi.php
+        consent.js
+        datalayer.js
+        google_tag.php
+        gtm_container.json
+        helpers.php
+        pixel.js
+        pixel.php
+        verification_report.json
+        

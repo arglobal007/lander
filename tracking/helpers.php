@@ -7,13 +7,116 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../config.php';
 
+if (!function_exists('baby_katha_tracking_override_store')) {
+    /**
+     * Internal storage for per-request tracking overrides.
+     */
+    function baby_katha_tracking_override_store(?array $overrides = null): array
+    {
+        static $context = [];
+
+        if ($overrides === null) {
+            return $context;
+        }
+
+        if ($overrides === []) {
+            $context = [];
+            return $context;
+        }
+
+        $allowed = [
+            'tracking_plan',
+            'tracking_level',
+            'business_model',
+            'gtm_id',
+            'analytics_measurement_id',
+            'pixel_id',
+            'pixel_access_token',
+            'ads_conv_id',
+            'ads_conv_label',
+        ];
+
+        $filtered = [];
+        foreach ($allowed as $key) {
+            if (!array_key_exists($key, $overrides)) {
+                continue;
+            }
+
+            $value = $overrides[$key];
+            if ($value === null) {
+                continue;
+            }
+
+            $value = is_string($value) ? trim($value) : $value;
+            if ($value === '' || $value === false) {
+                continue;
+            }
+
+            $filtered[$key] = $value;
+        }
+
+        $context = $filtered;
+        return $context;
+    }
+}
+
+if (!function_exists('baby_katha_set_tracking_override')) {
+    function baby_katha_set_tracking_override(?array $overrides): void
+    {
+        if ($overrides === null || $overrides === []) {
+            baby_katha_tracking_override_store([]);
+            return;
+        }
+
+        baby_katha_tracking_override_store($overrides);
+    }
+}
+
+if (!function_exists('baby_katha_tracking_override')) {
+    function baby_katha_tracking_override(): array
+    {
+        return baby_katha_tracking_override_store();
+    }
+}
+
 if (!function_exists('baby_katha_tracking_config')) {
     /**
-     * Return the normalized tracking configuration array.
+     * Return the normalized tracking configuration array merged with overrides.
      */
     function baby_katha_tracking_config(): array
     {
-        return defined('TRACKING_CONFIG') && is_array(TRACKING_CONFIG) ? TRACKING_CONFIG : [];
+        $config = defined('TRACKING_CONFIG') && is_array(TRACKING_CONFIG) ? TRACKING_CONFIG : [];
+        $overrides = baby_katha_tracking_override();
+
+        if ($overrides === []) {
+            return $config;
+        }
+
+        $map = [
+            'tracking_plan' => 'tracking_plan',
+            'tracking_level' => 'tracking_level',
+            'business_model' => 'business_model',
+            'gtm_id' => 'gtm_id',
+            'analytics_measurement_id' => 'analytics_measurement_id',
+            'pixel_id' => 'pixel_id',
+            'pixel_access_token' => 'pixel_access_token',
+            'ads_conv_id' => 'ads_conv_id',
+            'ads_conv_label' => 'ads_conv_label',
+        ];
+
+        foreach ($map as $overrideKey => $configKey) {
+            if (!array_key_exists($overrideKey, $overrides)) {
+                continue;
+            }
+
+            $config[$configKey] = $overrides[$overrideKey];
+        }
+
+        if (isset($config['tracking_plan']) && !isset($config['tracking_level'])) {
+            $config['tracking_level'] = $config['tracking_plan'];
+        }
+
+        return $config;
     }
 }
 

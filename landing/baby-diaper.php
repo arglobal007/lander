@@ -1,8 +1,14 @@
 <?php
-require_once __DIR__ . '/../includes/db.php';
+require_once __DIR__ . '/../system/bootstrap.php';
+require_once __DIR__ . '/../tracking/helpers.php';
 $pdo = baby_katha_db();
 
 $current_page_filename = basename(__FILE__);
+$pageTracking = baby_katha_fetch_landing_page($pdo, $current_page_filename);
+$pageTrackingOverrides = baby_katha_landing_tracking_overrides($pageTracking);
+if ($pageTrackingOverrides !== []) {
+    baby_katha_set_tracking_override($pageTrackingOverrides);
+}
 
 // Fetch assigned checkout profile
 $config_stmt = $pdo->prepare("SELECT checkout_profile_id FROM landing_page_configs WHERE page_filename = ?");
@@ -86,9 +92,11 @@ if ($profile_id) {
     /* Sticky Call */
     .sticky-call { position: fixed; inset-inline: 0; bottom: 12px; z-index: 50; }
   </style>
+  <?php baby_katha_render_tracking_head_assets(); ?>
 </head>
 
 <body class="text-base-text overflow-x-hidden">
+<?php baby_katha_render_tracking_body_assets(); ?>
 
   <!-- Top Notice Bar -->
   <div class="w-full bg-brand-dark text-white text-base md:text-lg">
@@ -448,3 +456,4 @@ if ($profile_id) {
   </script>
 </body>
 </html>
+

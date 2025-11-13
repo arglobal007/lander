@@ -39,6 +39,8 @@ if (!function_exists('baby_katha_tracking_config_defaults')) {
             'analytics_measurement_id' => '',
             'pixel_id' => '',
             'pixel_access_token' => '',
+            'ads_conv_id' => '',
+            'ads_conv_label' => '',
             'integration_notes' => '',
             'updated_at' => gmdate('c'),
         ];
@@ -92,6 +94,8 @@ if (!function_exists('baby_katha_normalize_tracking_settings')) {
         $settings['analytics_measurement_id'] = trim((string)$settings['analytics_measurement_id']);
         $settings['pixel_id'] = trim((string)$settings['pixel_id']);
         $settings['pixel_access_token'] = trim((string)$settings['pixel_access_token']);
+        $settings['ads_conv_id'] = trim((string)$settings['ads_conv_id']);
+        $settings['ads_conv_label'] = trim((string)$settings['ads_conv_label']);
         $settings['integration_notes'] = trim((string)$settings['integration_notes']);
         $settings['updated_at'] = gmdate('c');
 

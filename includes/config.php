@@ -80,7 +80,8 @@ if (!function_exists('baby_katha_env_candidate_paths')) {
 
         baby_katha_seed_env_from_persistent($primary, $persistent);
 
-        $paths = [$primary, $localOverride, $persistent, $deployed];
+        // Load base config, allow deployed snapshot, then let local overrides win last.
+        $paths = [$primary, $deployed, $persistent, $localOverride];
 
         $customPath = getenv('LANDER_ENV_PATH') ?: ($_SERVER['LANDER_ENV_PATH'] ?? $_ENV['LANDER_ENV_PATH'] ?? '');
         if ($customPath !== '') {

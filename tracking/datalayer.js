@@ -12,7 +12,7 @@ window.dataLayer = window.dataLayer || [];
 
     tracker.dataLayerReady = true;
     tracker.level = 'Elite';
-    tracker.project = 'Baby Katha';
+    tracker.project = 'Lander';
 
     var SESSION_STORAGE_KEY = 'mt_session_id';
     var UTM_STORAGE_KEY = 'mt_utm_params';
@@ -93,8 +93,8 @@ window.dataLayer = window.dataLayer || [];
     function basePayload(extra) {
         var payload = {
             sessionId: sessionId,
-            project: 'Baby Katha',
-            siteBrand: 'Baby Katha',
+            project: 'Lander',
+            siteBrand: 'Lander',
             currency: 'BDT',
             timestamp: nowIso()
         };

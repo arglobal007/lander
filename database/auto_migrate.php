@@ -1,6 +1,6 @@
 <?php
 
-require_once __DIR__ . '/../includes/config.php';
+require_once __DIR__ . '/../system/bootstrap.php';
 
 if (!function_exists('str_starts_with')) {
     function str_starts_with(string $haystack, string $needle): bool

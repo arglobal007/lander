@@ -1,7 +1,5 @@
 <?php
-require_once __DIR__ . '/../includes/config.php';
-require_once __DIR__ . '/../includes/db.php';
-require_once __DIR__ . '/../includes/functions.php';
+require_once __DIR__ . '/../system/bootstrap.php';
 
 /**
  * Ensure the specified landing page file includes the auto checkout snippet.
@@ -261,3 +259,6 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 
 <?php include __DIR__ . '/includes/footer.php'; ?>
+
+
+
