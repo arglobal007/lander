@@ -1,37 +1,3 @@
-<?php
-require_once __DIR__ . '/../system/bootstrap.php';
-require_once __DIR__ . '/../tracking/helpers.php';
-$pdo = baby_katha_db();
-
-$current_page_filename = basename(__FILE__);
-$pageTracking = baby_katha_fetch_landing_page($pdo, $current_page_filename);
-$pageTrackingOverrides = baby_katha_landing_tracking_overrides($pageTracking);
-if ($pageTrackingOverrides !== []) {
-    baby_katha_set_tracking_override($pageTrackingOverrides);
-}
-
-// Fetch assigned checkout profile
-$config_stmt = $pdo->prepare("SELECT checkout_profile_id FROM landing_page_configs WHERE page_filename = ?");
-$config_stmt->execute([$current_page_filename]);
-$profile_id = $config_stmt->fetchColumn();
-
-$checkoutProfile = null;
-if ($profile_id) {
-    $stmt = $pdo->prepare("SELECT * FROM checkout_profiles WHERE id = ?");
-    $stmt->execute([$profile_id]);
-    $checkoutProfile = $stmt->fetch(PDO::FETCH_ASSOC);
-
-    if ($checkoutProfile) {
-        $prod_stmt = $pdo->prepare("
-            SELECT p.name, p.price, p.image_url 
-            FROM products p
-            JOIN checkout_profile_products cpp ON p.id = cpp.product_id
-            WHERE cpp.checkout_profile_id = ?");
-        $prod_stmt->execute([$checkoutProfile['id']]);
-        $checkoutProfile['products'] = $prod_stmt->fetchAll(PDO::FETCH_ASSOC);
-    }
-}
-?>
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -84,11 +50,11 @@ if ($profile_id) {
     /* Sticky Call */
     .sticky-call { position: fixed; inset-inline: 0; bottom: 12px; z-index: 50; }
   </style>
-  <?php baby_katha_render_tracking_head_assets(); ?>
+  
 </head>
 
 <body class="text-base-text overflow-x-hidden">
-<?php baby_katha_render_tracking_body_assets(); ?>
+
 
   <!-- Top Notice Bar -->
   <div class="w-full bg-brand text-white text-sm md:text-base">
@@ -171,27 +137,7 @@ if ($profile_id) {
     <div class="max-w-7xl mx-auto px-4 lg:px-8">
       <h2 class="reveal text-3xl lg:text-4xl font-bold text-center mb-8">প্রোডাক্ট গ্যালারি</h2>
       <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-        <?php
-          $productImages = [
-            'storage/uploads/media/12-09201e.jpg',
-            'storage/uploads/media/14-24a39d.jpg',
-            'storage/uploads/media/2-2536cb.jpg',
-            'storage/uploads/media/3-1c7368.jpg',
-            'storage/uploads/media/6-cce698.jpg',
-            'storage/uploads/media/5-4334a1.jpg',
-            'storage/uploads/media/10-eed68a.jpg',
-            'storage/uploads/media/7-57c8da.jpg',
-            'storage/uploads/media/8-c55db1.jpg',
-            'storage/uploads/media/9-0227a3.jpg',
-            'storage/uploads/media/4-799f09.jpg',
-            'storage/uploads/media/1-815e7e.jpg',
-          ];
-          foreach ($productImages as $src) {
-            echo '<div class="reveal group relative overflow-hidden rounded-2xl border border-brand/10 bg-base-bg">
-                    <img src="'.htmlspecialchars($src).'" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.05]" loading="lazy" alt="Product">
-                  </div>';
-          }
-        ?>
+        
       </div>
 
       <div class="text-center mt-8">
@@ -296,23 +242,7 @@ if ($profile_id) {
 
       <div class="reveal swiper reviewSlider">
         <div class="swiper-wrapper">
-          <?php
-            $reviewShots = [
-              'storage/uploads/media/IMG-20251101-WA0004.jpg',
-              'storage/uploads/media/IMG-20251101-WA0003.jpg',
-              'storage/uploads/media/IMG-20251101-WA0002.jpg',
-              'storage/uploads/media/IMG-20251101-WA0006.jpg',
-              'storage/uploads/media/IMG-20251101-WA0005.jpg',
-              'storage/uploads/media/IMG-20251101-WA0007.jpg',
-            ];
-            foreach ($reviewShots as $src) {
-              echo '<div class="swiper-slide">
-                      <div class="bg-white rounded-2xl border border-brand/10 shadow p-3">
-                        <img src="'.htmlspecialchars($src).'" class="w-full rounded-xl" alt="Customer Review" loading="lazy" />
-                      </div>
-                    </div>';
-            }
-          ?>
+          
         </div>
         <div class="swiper-pagination"></div>
       </div>
@@ -366,16 +296,7 @@ if ($profile_id) {
 
   <!-- Checkout Section -->
   <section id="checkout" class="py-16 bg-white">
-    <?php
-    if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])) {
-        require __DIR__ . '/../includes/sections/checkout_section.php';
-    } else {
-        echo '<div class="max-w-6xl mx-auto my-10 text-center p-10 bg-amber-100 text-amber-800 border border-amber-200 rounded-lg">
-                <h2 class="text-2xl font-semibold">Checkout Not Available</h2>
-                <p class="mt-2">A checkout profile has not been assigned to this landing page yet.</p>
-              </div>';
-    }
-    ?>
+    
   </section>
 
   <!-- Footer -->
@@ -446,5 +367,7 @@ if ($profile_id) {
   </script>
 </body>
 </html>
+
+
 
 

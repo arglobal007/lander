@@ -1,0 +1,269 @@
+Folder PATH listing
+Volume serial number is 00000080 F42C:0A3D
+C:\XAMPP\HTDOCS\ALL-PROJECTS\LANDER
+³   .deploy.json
+³   .env
+³   .env.deployed
+³   .env.local
+³   .htaccess
+³   config.php
+³   deploy.php
+³   error_log
+³   folder-tree.txt
+³   foo.txt
+³   generate.php
+³   index.php
+³   lander - Shortcut.lnk
+³   LICENSE
+³   patch.diff
+³   process_order.php
+³   README.md
+³   settings.php
+³   thank_you.php
+³   track.php
+³   _folder_structure.txt
+³   
+ÃÄÄÄadmin
+³   ³   ajax_delete_asset.php
+³   ³   ajax_generate_full_page.php
+³   ³   ajax_generate_section_variants.php
+³   ³   ajax_generate_single_section.php
+³   ³   ajax_generate_variants.php
+³   ³   ajax_get_employee_dashboard.php
+³   ³   ajax_get_employee_view.php
+³   ³   ajax_get_prompt_suggestions.php
+³   ³   ajax_get_sections.php
+³   ³   ajax_save_landing_page.php
+³   ³   ajax_save_section.php
+³   ³   ajax_save_template.php
+³   ³   ajax_save_workspace.php
+³   ³   api_tracking.php
+³   ³   checkout_settings.php
+³   ³   currire.php
+³   ³   edit_landing_page.php
+³   ³   employees.php
+³   ³   index.php
+³   ³   landing_pages.php
+³   ³   login.php
+³   ³   logout.php
+³   ³   media.php
+³   ³   media_library.php
+³   ³   orders.php
+³   ³   orders_api.php
+³   ³   orders_service.php
+³   ³   page_builder.php
+³   ³   products.php
+³   ³   section_builder.php
+³   ³   section_library.php
+³   ³   settings.php
+³   ³   system_logs.php
+³   ³   test.php
+³   ³   
+³   ÃÄÄÄincludes
+³   ³       footer.php
+³   ³       header.php
+³   ³       
+³   ÀÄÄÄsettings
+ÃÄÄÄajax
+³       ajax_auth.php
+³       load_context.php
+³       save_config.php
+³       verify_install.php
+³       
+ÃÄÄÄapi
+³       send_notification.php
+³       submit_order.php
+³       track_order.php
+³       verify_phone.php
+³       
+ÃÄÄÄassets
+³   ÃÄÄÄcss
+³   ³       responsive.css
+³   ³       style.css
+³   ³       
+³   ÃÄÄÄimages
+³   ³   ÃÄÄÄhero
+³   ³   ÃÄÄÄicons
+³   ³   ÃÄÄÄproducts
+³   ³   ³       hero-size-pc-version-clean-pastel.png
+³   ³   ³       hero-size-phone-version-clean-pastel.png
+³   ³   ³       product-image-squre1.png
+³   ³   ³       product-image-squre2.png
+³   ³   ³       product-image-with-baby-squre-clean-pastel.png
+³   ³   ³       
+³   ³   ÀÄÄÄtestimonials
+³   ÀÄÄÄjs
+³           main.js
+³           pixel_events.js
+³           
+ÃÄÄÄBaby-katha
+³       .env
+³       
+ÃÄÄÄconfig
+³       tracking.json
+³       
+ÃÄÄÄcore
+³   ÀÄÄÄtemplates
+³       ÃÄÄÄelite
+³       ³       capi.php.tpl
+³       ³       datalayer.js.tpl
+³       ³       gtm_container.json.tpl
+³       ³       pixel.js.tpl
+³       ³       
+³       ÃÄÄÄessential
+³       ³       pixel.js.tpl
+³       ³       
+³       ÀÄÄÄrobust
+³               capi.php.tpl
+³               pixel.js.tpl
+³               
+ÃÄÄÄdatabase
+³       auto_migrate.php
+³       employee_area_schema.sql
+³       migrations.sql
+³       
+ÃÄÄÄemployee
+³   ³   ajax_get_order_details.php
+³   ³   ajax_update_status.php
+³   ³   dashboard.php
+³   ³   login.php
+³   ³   logout.php
+³   ³   order_details.php
+³   ³   
+³   ÀÄÄÄincludes
+³           footer.php
+³           header.php
+³           
+ÃÄÄÄincludes
+³   ³   config.php
+³   ³   db.php
+³   ³   footer.php
+³   ³   functions.php
+³   ³   header.php
+³   ³   landing_checkout_helper.php
+³   ³   
+³   ÀÄÄÄsections
+³           checkout_section copy.php
+³           checkout_section.php
+³           default_landing_template.php
+³           
+ÃÄÄÄlanding
+³       ai-combo-offer.php
+³       alargy-sales.php
+³       babay-pillow.php
+³       baby-diaper-sales111.php
+³       baby-diaper.php
+³       baby-naksi-katha-winter-blue.php
+³       baby-naksi-katha-winter.php
+³       baby-safe-triangular-slope.php
+³       baby-sleep-combo.php
+³       
+ÃÄÄÄlogs
+³       app.log
+³       tracking.log
+³       
+ÃÄÄÄscripts
+³       seed_landing_pages.php
+³       
+ÃÄÄÄsections
+³       faq.php
+³       features.php
+³       footer_info.php
+³       gallery.php
+³       hero.php
+³       order_form.php
+³       testimonials.php
+³       
+ÃÄÄÄstorage
+³   ³   api_tracking_settings.json
+³   ³   courier_settings.json
+³   ³   
+³   ÃÄÄÄlogs
+³   ÀÄÄÄuploads
+³       ÃÄÄÄavatars
+³       ³       admin_1_1761769694.jpg
+³       ³       admin_1_1761816739.jpg
+³       ³       admin_1_1761817264.jpg
+³       ³       admin_1_1761817393.jpg
+³       ³       admin_1_1761817527.jpg
+³       ³       admin_1_1762895407.jpeg
+³       ³       admin_1_1762895447.jpeg
+³       ³       admin_1_1762895452.jpeg
+³       ³       avatar_6902782d86c76_S7354a60b762a4af68eddaa475ab6a038T.jpg
+³       ³       avatar_6902786090482_S7354a60b762a4af68eddaa475ab6a038T.jpg
+³       ³       
+³       ÃÄÄÄmedia
+³       ³       1-7a9961.jpg
+³       ³       1-815e7e.jpg
+³       ³       1.png
+³       ³       10-130fac.jpg
+³       ³       10-eed68a.jpg
+³       ³       11-898c37.jpg
+³       ³       12-09201e.jpg
+³       ³       13-bad39b.jpg
+³       ³       14-24a39d.jpg
+³       ³       2-2536cb.jpg
+³       ³       2-8848f8.jpg
+³       ³       3-1c7368.jpg
+³       ³       3-45153e.jpg
+³       ³       4-4af45e.jpg
+³       ³       4-799f09.jpg
+³       ³       5-1e449d.jpg
+³       ³       5-4334a1.jpg
+³       ³       6-cce698.jpg
+³       ³       6-ff70c8.jpg
+³       ³       7-4a4272.jpg
+³       ³       7-57c8da.jpg
+³       ³       8-36eb0d.jpg
+³       ³       8-c55db1.jpg
+³       ³       9-0227a3.jpg
+³       ³       9-676563.jpg
+³       ³       IMG-20251101-WA0002.jpg
+³       ³       IMG-20251101-WA0003.jpg
+³       ³       IMG-20251101-WA0004.jpg
+³       ³       IMG-20251101-WA0005.jpg
+³       ³       IMG-20251101-WA0006.jpg
+³       ³       IMG-20251101-WA0007.jpg
+³       ³       media_20251113_055852_014482e2.jpg
+³       ³       media_20251113_055936_29b730eb.png
+³       ³       media_20251113_061746_a14e7a97.jpg
+³       ³       media_20251114_053627_43c40732.jpg
+³       ³       
+³       ÀÄÄÄproducts
+³               1.jpg
+³               10.jpg
+³               11.jpg
+³               12.jpg
+³               13.jpg
+³               14.jpg
+³               2.jpg
+³               3.jpg
+³               4.jpg
+³               5.jpg
+³               6.jpg
+³               6904923f7d182-product-image-with-baby-squre-clean-pastel.png
+³               6904c76fde0ca-product-image-with-baby-squre-clean-pastel.png
+³               7.jpg
+³               8.jpg
+³               9.jpg
+³               IMG-20250916-WA0042.jpg
+³               product_691641c6373fc4.07868472.jpg
+³               product_69169bf60ef953.28867364.jpg
+³               product_69169c1b501f96.37421096.jpg
+³               product_69169c2798eca7.02976539.webp
+³               
+ÃÄÄÄsystem
+³       bootstrap.php
+³       master_template.php
+³       
+ÀÄÄÄtracking
+        capi.php
+        consent.js
+        datalayer.js
+        google_tag.php
+        gtm_container.json
+        helpers.php
+        pixel.js
+        pixel.php
+        verification_report.json
+        

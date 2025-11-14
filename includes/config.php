@@ -4,7 +4,41 @@
  * Global application configuration bootstrap.
  */
 
+if (!function_exists('baby_katha_session_cookie_options')) {
+    function baby_katha_session_cookie_options(): array
+    {
+        $current = session_get_cookie_params();
+        $domain = '';
+        if (is_array($current) && isset($current['domain']) && is_string($current['domain'])) {
+            $domain = $current['domain'];
+        }
+
+        $isSecure = false;
+        $httpsFlag = $_SERVER['HTTPS'] ?? '';
+        if ($httpsFlag !== '' && strtolower((string)$httpsFlag) !== 'off') {
+            $isSecure = true;
+        } elseif (!empty($_SERVER['HTTP_X_FORWARDED_PROTO'])) {
+            foreach (explode(',', (string)$_SERVER['HTTP_X_FORWARDED_PROTO']) as $proto) {
+                if (trim(strtolower($proto)) === 'https') {
+                    $isSecure = true;
+                    break;
+                }
+            }
+        }
+
+        return [
+            'lifetime' => 0,
+            'path' => '/',
+            'domain' => $domain,
+            'secure' => $isSecure,
+            'httponly' => true,
+            'samesite' => 'Lax',
+        ];
+    }
+}
+
 if (session_status() === PHP_SESSION_NONE) {
+    session_set_cookie_params(baby_katha_session_cookie_options());
     session_start();
 }
 

@@ -108,8 +108,8 @@ if (!function_exists('baby_katha_read_tracking_settings')) {
     {
         $defaults = baby_katha_tracking_config_defaults();
         $candidates = [
-            baby_katha_tracking_config_file(),
             baby_katha_tracking_storage_file(),
+            baby_katha_tracking_config_file(),
         ];
 
         foreach ($candidates as $path) {
@@ -117,9 +117,22 @@ if (!function_exists('baby_katha_read_tracking_settings')) {
                 continue;
             }
 
-            $decoded = json_decode((string)file_get_contents($path), true);
+            $json = (string)file_get_contents($path);
+            if ($json === '') {
+                continue;
+            }
+
+            $decoded = json_decode($json, true);
             if (is_array($decoded)) {
                 return baby_katha_normalize_tracking_settings($decoded);
+            }
+
+            if (function_exists('error_log')) {
+                error_log(sprintf(
+                    '[tracking] Unable to decode settings file "%s": %s',
+                    $path,
+                    json_last_error_msg()
+                ));
             }
         }
 
@@ -137,21 +150,35 @@ if (!function_exists('baby_katha_write_tracking_settings')) {
             throw new RuntimeException('Tracking settings could not be encoded.');
         }
 
-        $configPath = baby_katha_tracking_config_file();
-        $storagePath = baby_katha_tracking_storage_file();
+        $targets = [
+            'storage' => baby_katha_tracking_storage_file(),
+            'config' => baby_katha_tracking_config_file(),
+        ];
 
-        $configDir = dirname($configPath);
-        $storageDir = dirname($storagePath);
+        $errors = [];
+        foreach ($targets as $label => $path) {
+            $directory = dirname($path);
+            if (!is_dir($directory) && !@mkdir($directory, 0775, true) && !is_dir($directory)) {
+                $errors[$label] = 'Unable to create directory: ' . $directory;
+                continue;
+            }
 
-        if (!is_dir($configDir)) {
-            mkdir($configDir, 0775, true);
+            if (@file_put_contents($path, $payload, LOCK_EX) === false) {
+                $lastError = error_get_last();
+                $message = $lastError['message'] ?? 'Unknown filesystem error.';
+                $errors[$label] = sprintf('Unable to write to %s (%s)', $path, $message);
+            }
         }
-        if (!is_dir($storageDir)) {
-            mkdir($storageDir, 0775, true);
+
+        if (count($errors) === count($targets)) {
+            throw new RuntimeException('Tracking settings could not be saved. Please verify filesystem permissions.');
         }
 
-        file_put_contents($configPath, $payload, LOCK_EX);
-        file_put_contents($storagePath, $payload, LOCK_EX);
+        if (!empty($errors) && function_exists('error_log')) {
+            foreach ($errors as $label => $message) {
+                error_log(sprintf('[tracking] write warning for %s: %s', $label, $message));
+            }
+        }
 
         return $normalized;
     }

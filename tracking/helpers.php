@@ -7,6 +7,36 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../config.php';
 
+if (!function_exists('baby_katha_tracking_csrf_token')) {
+    /**
+     * Returns (and lazily seeds) the CSRF token used by the tracking hub endpoints.
+     */
+    function baby_katha_tracking_csrf_token(): string
+    {
+        if (session_status() !== PHP_SESSION_ACTIVE) {
+            session_start();
+        }
+
+        if (empty($_SESSION['tracking_hub_csrf'])) {
+            $_SESSION['tracking_hub_csrf'] = bin2hex(random_bytes(32));
+        }
+
+        return (string)$_SESSION['tracking_hub_csrf'];
+    }
+}
+
+if (!function_exists('baby_katha_validate_tracking_csrf')) {
+    function baby_katha_validate_tracking_csrf(?string $token): bool
+    {
+        if (!is_string($token) || $token === '') {
+            return false;
+        }
+
+        $sessionToken = $_SESSION['tracking_hub_csrf'] ?? '';
+        return is_string($sessionToken) && $sessionToken !== '' && hash_equals($sessionToken, $token);
+    }
+}
+
 if (!function_exists('baby_katha_tracking_override_store')) {
     /**
      * Internal storage for per-request tracking overrides.
@@ -76,6 +106,214 @@ if (!function_exists('baby_katha_tracking_override')) {
     function baby_katha_tracking_override(): array
     {
         return baby_katha_tracking_override_store();
+    }
+}
+
+if (!function_exists('baby_katha_landing_tracking_overrides')) {
+    /**
+     * Extract overrides from a landing page record.
+     */
+    function baby_katha_landing_tracking_overrides(array $landing): array
+    {
+        $keys = [
+            'tracking_plan',
+            'pixel_id',
+            'pixel_access_token',
+            'gtm_id',
+            'analytics_measurement_id',
+            'ads_conv_id',
+            'ads_conv_label',
+        ];
+
+        $overrides = [];
+        foreach ($keys as $key) {
+            if (!array_key_exists($key, $landing)) {
+                continue;
+            }
+            $value = $landing[$key];
+            if (is_string($value)) {
+                $value = trim($value);
+            }
+            if ($value === null || $value === '' || $value === false) {
+                continue;
+            }
+            $overrides[$key] = $value;
+        }
+
+        return $overrides;
+    }
+}
+
+if (!function_exists('baby_katha_effective_landing_tracking')) {
+    function baby_katha_effective_landing_tracking(array $landing): array
+    {
+        return array_merge(
+            baby_katha_read_tracking_settings(),
+            baby_katha_landing_tracking_overrides($landing)
+        );
+    }
+}
+
+if (!function_exists('baby_katha_sanitize_tracking_config_for_client')) {
+    function baby_katha_sanitize_tracking_config_for_client(array $config): array
+    {
+        $plan = strtolower((string)($config['tracking_plan'] ?? $config['plan'] ?? 'essential'));
+        $sanitized = $config;
+
+        if ($plan === 'essential') {
+            unset($sanitized['gtm_id'], $sanitized['analytics_measurement_id'], $sanitized['ga4'], $sanitized['gtm'], $sanitized['capi']);
+        } elseif ($plan === 'robust') {
+            unset($sanitized['gtm_id'], $sanitized['analytics_measurement_id'], $sanitized['ga4'], $sanitized['gtm']);
+        }
+
+        if (isset($sanitized['pixel_access_token'])) {
+            unset($sanitized['pixel_access_token']);
+        }
+        if (isset($sanitized['capi']['access_token'])) {
+            unset($sanitized['capi']['access_token']);
+        }
+
+        return $sanitized;
+    }
+}
+
+if (!function_exists('baby_katha_generate_tracking_event_id')) {
+    /**
+     * Generate a cryptographically secure event_id for browser/server deduplication.
+     */
+    function baby_katha_generate_tracking_event_id(string $context = 'evt'): string
+    {
+        $prefix = preg_replace('/[^a-z0-9]+/i', '', strtolower($context)) ?: 'evt';
+        try {
+            $random = bin2hex(random_bytes(8));
+        } catch (\Throwable $e) {
+            $random = bin2hex(random_bytes(4));
+        }
+        return $prefix . '_' . $random;
+    }
+}
+
+if (!function_exists('baby_katha_tracking_store_event_id')) {
+    function baby_katha_tracking_store_event_id(string $context, string $eventId): void
+    {
+        baby_katha_start_session();
+        $_SESSION['_tracking_event_ids'][$context] = $eventId;
+    }
+}
+
+if (!function_exists('baby_katha_tracking_get_event_id')) {
+    function baby_katha_tracking_get_event_id(string $context, bool $forget = false): ?string
+    {
+        baby_katha_start_session();
+        if (empty($_SESSION['_tracking_event_ids'][$context])) {
+            return null;
+        }
+        $eventId = (string)$_SESSION['_tracking_event_ids'][$context];
+        if ($forget) {
+            unset($_SESSION['_tracking_event_ids'][$context]);
+        }
+        return $eventId;
+    }
+}
+
+if (!function_exists('baby_katha_dispatch_tracking_server_event')) {
+    /**
+     * Proxy a tracking payload through the unified CAPI endpoint.
+     */
+    function baby_katha_dispatch_tracking_server_event(array $payload): ?array
+    {
+        $baseUrl = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '';
+        if ($baseUrl === '') {
+            $scheme = function_exists('baby_katha_request_is_https') && baby_katha_request_is_https() ? 'https://' : 'http://';
+            $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
+            $baseUrl = $scheme . $host;
+        }
+
+        $endpoint = $baseUrl . '/tracking/capi.php';
+        $body = json_encode($payload, JSON_UNESCAPED_SLASHES);
+        if ($body === false) {
+            throw new RuntimeException('Unable to encode tracking payload.');
+        }
+
+        if (!function_exists('curl_init')) {
+            throw new RuntimeException('The cURL extension is required to dispatch tracking events.');
+        }
+
+        $ch = curl_init($endpoint);
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => $body,
+            CURLOPT_HTTPHEADER => [
+                'Content-Type: application/json',
+                'Accept: application/json',
+            ],
+            CURLOPT_TIMEOUT => 10,
+        ]);
+
+        $responseBody = curl_exec($ch);
+        $errno = curl_errno($ch);
+        $status = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+
+        if ($errno !== 0) {
+            throw new RuntimeException('Tracking endpoint request failed: ' . $errno);
+        }
+
+        $decoded = json_decode($responseBody, true);
+        if ($status >= 400) {
+            $message = is_array($decoded) ? ($decoded['error'] ?? 'HTTP ' . $status) : ('HTTP ' . $status);
+            throw new RuntimeException('Tracking endpoint responded with an error: ' . $message);
+        }
+
+        return is_array($decoded) ? $decoded : null;
+    }
+}
+
+if (!function_exists('baby_katha_get_effective_tracking_config_for_page')) {
+    /**
+     * Hydrate the final tracking configuration for a landing page by
+     * layering per-page overrides on top of the global JSON settings.
+     */
+    function baby_katha_get_effective_tracking_config_for_page(string $filename): array
+    {
+        $filename = basename(trim($filename));
+        $global = baby_katha_read_tracking_settings();
+        $effective = $global;
+        $effective['page_filename'] = $filename;
+        $effective['landing_page'] = null;
+
+        try {
+            $pdo = baby_katha_db();
+            $page = baby_katha_fetch_landing_page($pdo, $filename);
+        } catch (\Throwable $e) {
+            $page = null;
+        }
+
+        if (is_array($page) && !empty($page)) {
+            $effective['landing_page'] = $page;
+            $overrides = [
+                'tracking_plan' => $page['tracking_plan'] ?? null,
+                'pixel_id' => $page['pixel_id'] ?? null,
+                'pixel_access_token' => $page['pixel_access_token'] ?? null,
+                'gtm_id' => $page['gtm_id'] ?? null,
+                'analytics_measurement_id' => $page['analytics_measurement_id'] ?? null,
+                'ads_conv_id' => $page['ads_conv_id'] ?? null,
+                'ads_conv_label' => $page['ads_conv_label'] ?? null,
+            ];
+
+            foreach ($overrides as $key => $value) {
+                if ($value === null) {
+                    continue;
+                }
+                if (is_string($value) && trim($value) === '') {
+                    continue;
+                }
+                $effective[$key] = is_string($value) ? trim($value) : $value;
+            }
+        }
+
+        return $effective;
     }
 }
 
@@ -365,6 +603,7 @@ if (!function_exists('baby_katha_tracking_template_variables')) {
     function baby_katha_tracking_template_variables(): array
     {
         $settings = baby_katha_tracking_settings();
+        $config = baby_katha_tracking_config();
         return [
             'PROJECT_NAME' => $settings['project_name'] ?? PROJECT_NAME,
             'LEVEL' => baby_katha_tracking_plan(),
@@ -374,7 +613,8 @@ if (!function_exists('baby_katha_tracking_template_variables')) {
             'GENERATED_AT' => gmdate('c'),
             'CURRENCY_CODE' => baby_katha_tracking_currency(),
             'GTM_ID' => baby_katha_gtm_id(),
-            'GA4_MEASUREMENT_ID' => defined('GA4_MEASUREMENT_ID') ? GA4_MEASUREMENT_ID : '',
+            'GA4_MEASUREMENT_ID' => $config['analytics_measurement_id']
+                ?? (defined('GA4_MEASUREMENT_ID') ? GA4_MEASUREMENT_ID : ''),
         ];
     }
 }

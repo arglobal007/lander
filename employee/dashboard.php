@@ -1,597 +1,681 @@
 <?php
 declare(strict_types=1);
 
-/**
- * Modern employee dashboard focused on quick order triage.
- * Provides:
- *  - Session & CSRF protection bootstrap.
- *  - KPI metrics scoped to the logged-in employee.
- *  - Order list with landing-page / status / search filters.
- *  - Tailwind UI with client-side filtering & a placeholder modal.
- */
-
 require_once __DIR__ . '/../system/bootstrap.php';
 
-$employeeData = $_SESSION['employee_data'] ?? null;
-if (!is_array($employeeData) || empty($employeeData['id'])) {
-    header('Location: login.php');
-    exit;
-}
+baby_katha_require_employee();
 
-$employeeId = (int) $employeeData['id'];
-$employeeName = (string) ($employeeData['name'] ?? 'Team Member');
+$employee = baby_katha_current_employee();
+$employeeId = (int)($employee['id'] ?? 0);
+$employeeName = (string)($employee['name'] ?? 'টিম সদস্য');
+
+if ($employeeId <= 0) {
+    lander_redirect('employee/login.php');
+}
 
 if (empty($_SESSION['employee_csrf_token'])) {
     $_SESSION['employee_csrf_token'] = bin2hex(random_bytes(32));
 }
 $csrfToken = $_SESSION['employee_csrf_token'];
 
-$pdo = baby_katha_db();
+$dashboardData = lander_employee_fetch_dashboard_data($employeeId);
+$landingPages = $dashboardData['landing_pages'] ?? [];
+$orders = $dashboardData['orders'] ?? [];
+$kpis = $dashboardData['kpis'] ?? [
+    'my_pending_orders' => 0,
+    'processed_today' => 0,
+    'shipped_today' => 0,
+];
 
-/**
- * Helper: safely escape any string output.
- */
+// Helper functions (unchanged)
 function employee_escape(?string $value): string
 {
     return htmlspecialchars($value ?? '', ENT_QUOTES, 'UTF-8');
 }
 
-/**
- * Helper: format money with a consistent currency code.
- */
-function format_currency($amount, string $currencyCode = 'USD'): string
+function employee_format_currency($amount): string
 {
-    if ($amount === null || $amount === '') {
-        return sprintf('%s %s', $currencyCode, number_format(0, 2));
-    }
-
-    $numeric = is_numeric($amount) ? (float) $amount : 0.0;
-    return sprintf('%s %s', $currencyCode, number_format($numeric, 2, '.', ','));
+    $numeric = is_numeric($amount) ? (float)$amount : 0.0;
+    return '৳' . number_format($numeric, 2, '.', ',');
 }
 
-/**
- * Helper: format timestamps for display.
- */
-function format_order_date(?string $dateValue): string
+function employee_format_date(?string $value): string
 {
-    if ($dateValue === null || trim($dateValue) === '') {
+    if (!$value) {
         return '-';
     }
-
-    $timestamp = strtotime($dateValue);
-    return $timestamp ? date('M j, Y g:i A', $timestamp) : $dateValue;
-}
-
-/**
- * Helper: normalize status keys so CSS + filters stay predictable.
- */
-function normalize_status(?string $status): string
-{
-    $value = strtolower(trim((string) $status));
-    return $value !== '' ? $value : 'pending';
-}
-
-$currencyCode = defined('CURRENCY_CODE') ? CURRENCY_CODE : 'USD';
-
-// Pull every order tied to landing pages assigned to the employee.
-$ordersSql = <<<SQL
-SELECT
-    o.id AS order_id,
-    o.order_number,
-    o.customer_name,
-    o.customer_phone,
-    o.total_amount,
-    o.status,
-    o.order_date,
-    COALESCE(lp_direct.id, lp_fallback.id) AS landing_page_id,
-    COALESCE(lp_direct.title, lp_fallback.title) AS landing_page_title,
-    COALESCE(lp_direct.filename, lp_fallback.filename, o.source_filename) AS landing_page_filename
-FROM orders AS o
-LEFT JOIN landing_pages AS lp_direct
-    ON lp_direct.id = o.source_landing_page_id
-LEFT JOIN landing_pages AS lp_fallback
-    ON lp_fallback.filename = o.source_filename
-INNER JOIN landing_page_assignments AS lpa
-    ON lpa.landing_page_id = COALESCE(lp_direct.id, lp_fallback.id)
-WHERE lpa.employee_id = :employee_id
-ORDER BY o.order_date DESC
-SQL;
-
-$ordersStmt = $pdo->prepare($ordersSql);
-$ordersStmt->execute(['employee_id' => $employeeId]);
-$orders = $ordersStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
-
-// KPI snapshot (today's new orders, total pending, confirmed today).
-$kpiSql = <<<SQL
-SELECT
-    SUM(CASE WHEN DATE(o.order_date) = CURRENT_DATE THEN 1 ELSE 0 END) AS new_today,
-    SUM(CASE WHEN LOWER(o.status) = 'pending' THEN 1 ELSE 0 END) AS total_pending,
-    SUM(
-        CASE
-            WHEN LOWER(o.status) = 'confirmed' AND DATE(o.order_date) = CURRENT_DATE
-            THEN 1 ELSE 0
-        END
-    ) AS confirmed_today
-FROM orders AS o
-LEFT JOIN landing_pages AS lp_direct
-    ON lp_direct.id = o.source_landing_page_id
-LEFT JOIN landing_pages AS lp_fallback
-    ON lp_fallback.filename = o.source_filename
-INNER JOIN landing_page_assignments AS lpa
-    ON lpa.landing_page_id = COALESCE(lp_direct.id, lp_fallback.id)
-WHERE lpa.employee_id = :employee_id
-SQL;
-
-$kpiStmt = $pdo->prepare($kpiSql);
-$kpiStmt->execute(['employee_id' => $employeeId]);
-$kpiRow = $kpiStmt->fetch(PDO::FETCH_ASSOC) ?: [];
-
-$kpis = [
-    'new_today' => (int) ($kpiRow['new_today'] ?? 0),
-    'total_pending' => (int) ($kpiRow['total_pending'] ?? 0),
-    'confirmed_today' => (int) ($kpiRow['confirmed_today'] ?? 0),
-];
-
-// Landing pages feed the dropdown filter.
-$landingSql = <<<SQL
-SELECT lp.id, lp.title, lp.filename
-FROM landing_pages AS lp
-INNER JOIN landing_page_assignments AS lpa
-    ON lpa.landing_page_id = lp.id
-WHERE lpa.employee_id = :employee_id
-ORDER BY lp.title ASC
-SQL;
-
-$landingStmt = $pdo->prepare($landingSql);
-$landingStmt->execute(['employee_id' => $employeeId]);
-$landingPages = $landingStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
-
-// Status metadata drives filters + badges.
-$statusLabels = [
-    'pending' => 'Pending',
-    'confirmed' => 'Confirmed',
-    'shipped' => 'Shipped',
-    'delivered' => 'Delivered',
-    'cancelled' => 'Cancelled',
-    'returned' => 'Returned',
-];
-
-$statusBadgeClasses = [
-    'pending' => 'bg-amber-100 text-amber-800 ring-1 ring-amber-200',
-    'confirmed' => 'bg-emerald-100 text-emerald-800 ring-1 ring-emerald-200',
-    'shipped' => 'bg-sky-100 text-sky-800 ring-1 ring-sky-200',
-    'delivered' => 'bg-indigo-100 text-indigo-800 ring-1 ring-indigo-200',
-    'cancelled' => 'bg-rose-100 text-rose-800 ring-1 ring-rose-200',
-    'returned' => 'bg-slate-200 text-slate-700 ring-1 ring-slate-300',
-];
-
-// Pre-calc status counts so filter buttons show live indicators.
-$statusCounts = array_fill_keys(array_keys($statusLabels), 0);
-foreach ($orders as $order) {
-    $statusKey = normalize_status($order['status'] ?? 'pending');
-    if (!array_key_exists($statusKey, $statusCounts)) {
-        $statusCounts[$statusKey] = 0;
+    try {
+        $dt = new DateTime($value, new DateTimeZone('UTC'));
+        $dt->setTimezone(new DateTimeZone('Asia/Dhaka'));
+        return $dt->format('j M, Y g:i A');
+    } catch (Exception $e) {
+        return $value;
     }
-    $statusCounts[$statusKey] += 1;
 }
-$statusCounts['all'] = count($orders);
 
-$statusFilterOrder = ['all', 'pending', 'confirmed', 'shipped', 'delivered', 'cancelled'];
 
-$todayLabel = date('l, F j');
+function employee_status_badge_classes(): array
+{
+    static $map = null;
+    if ($map !== null) {
+        return $map;
+    }
+    $map = [
+        'pending' => 'bg-amber-100 text-amber-800 border-amber-300',
+        'processing' => 'bg-sky-100 text-sky-800 border-sky-300',
+        'processed' => 'bg-sky-100 text-sky-800 border-sky-300',
+        'confirmed' => 'bg-brand-light text-brand-dark border-brand/30',
+        'shipped' => 'bg-emerald-100 text-emerald-800 border-emerald-300',
+        'delivered' => 'bg-accent-green/20 text-accent-green border-accent-green/30',
+        'cancelled' => 'bg-red-100 text-red-800 border-red-300',
+    ];
+    return $map;
+}
+
+function employee_get_status_badge_class(string $status): string
+{
+    $map = employee_status_badge_classes();
+    $key = strtolower(trim($status));
+    return $map[$key] ?? 'bg-slate-100 text-slate-700 border-slate-200';
+}
+
+$statusLabels = [
+    'all' => 'সব অর্ডার',
+    'pending' => 'পেন্ডিং',
+    'processing' => 'প্রসেসিং',
+    'processed' => 'প্রসেসড',
+    'confirmed' => 'কনফার্মড',
+    'shipped' => 'পাঠানো হয়েছে',
+    'delivered' => 'ডেলিভার্ড',
+    'cancelled' => 'বাতিল',
+];
+
+$statusBadgeClasses = employee_status_badge_classes();
+
+$pageTitle = 'Employee Dashboard';
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Employee Dashboard</title>
+    <title><?php echo employee_escape($pageTitle); ?> | Lander</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
     <script>
         tailwind.config = {
             theme: {
                 extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
+                    colors: {
+                        brand: { DEFAULT: '#FF6FA5', light: '#FFC8DD', dark: '#E2568D' },
+                        accent: { green: '#35B36B', orange: '#F97316' },
+                        base: { bg: '#FFF8FB', text: '#2B2B2B' }
+                    },
+                    boxShadow: {
+                        soft: '0 25px 70px rgba(255, 111, 165, 0.25)'
                     }
                 }
             }
         };
     </script>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Hind Siliguri', system-ui, sans-serif;
+            background-color: #FFF8FB;
+            color: #2B2B2B;
+        }
+        .status-btn-active {
+            background-color: #E2568D !important; /* brand-dark */
+            color: white !important;
+            border-color: transparent !important;
+            box-shadow: 0 4px 14px rgba(226, 86, 141, 0.3);
+        }
+        .view-toggle-btn-active {
+            background-color: #FF6FA5 !important; /* brand */
+            color: white !important;
+        }
+        .modal-enter { opacity: 0; transform: scale(0.95); }
+        .modal-enter-active { opacity: 1; transform: scale(1); }
+        .modal-leave-active { opacity: 0; transform: scale(0.95); }
+    </style>
 </head>
-<body class="min-h-screen bg-slate-50 font-sans text-slate-900">
-    <header class="bg-slate-900 text-white">
-        <div class="mx-auto flex max-w-7xl flex-col gap-4 px-6 py-8 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-                <p class="text-sm text-slate-300"><?= employee_escape($todayLabel); ?></p>
-                <h1 class="mt-1 text-3xl font-semibold tracking-tight">Welcome, <?= employee_escape($employeeName); ?>!</h1>
-                <p class="text-sm text-slate-300">Clean, focused, and ready for action.</p>
-            </div>
-            <div class="flex items-center gap-3">
-                <a href="checkout.php" class="hidden rounded-full border border-white/30 px-4 py-2 text-sm font-medium text-white transition hover:border-white/60 hover:bg-white/10 sm:inline-flex">
-                    Go to Checkout
-                </a>
-                <a href="logout.php" class="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-slate-900 shadow-lg shadow-black/10 transition hover:-translate-y-0.5 hover:bg-slate-100">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6A2.25 2.25 0 005.25 5.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l3 3m0 0l-3 3m3-3H3" />
-                    </svg>
-                    Logout
-                </a>
-            </div>
+<body class="bg-base-bg">
+
+<div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <!-- ========= Header ========= -->
+    <header class="flex flex-col gap-4 rounded-3xl bg-white/80 p-6 shadow-soft sm:flex-row sm:items-center sm:justify-between">
+        <div>
+            <h1 class="text-3xl font-bold text-brand-dark">স্বাগতম, <?php echo employee_escape($employeeName); ?>!</h1>
+            <p class="mt-1 text-base-text/70">আপনার প্রতিটি কাজই আমানত। সততা ও নিষ্ঠার সাথে আপনার কাজ শুরু করুন।</p>
         </div>
+        <a href="<?php echo employee_escape(rtrim(BASE_URL, '/') . '/employee/logout.php'); ?>" class="flex-shrink-0 rounded-2xl bg-brand px-5 py-3 text-base font-semibold text-white shadow-soft transition hover:bg-brand-dark focus:outline-none focus:ring-2 focus:ring-brand/40 focus:ring-offset-2 focus:ring-offset-white">
+            <i class="fa-solid fa-right-from-bracket mr-2"></i>লগআউট
+        </a>
     </header>
 
-    <main class="mx-auto max-w-7xl px-6 py-10 space-y-10">
-        <?php
-        $kpiCards = [
-            [
-                'label' => "Today's New Orders",
-                'value' => $kpis['new_today'],
-                'detail' => 'Orders created since midnight',
-                'colors' => 'from-sky-500 via-sky-600 to-sky-700',
-                'icon' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 13.5l6.75 6.75L21 4.5" />',
-            ],
-            [
-                'label' => 'Total Pending',
-                'value' => $kpis['total_pending'],
-                'detail' => 'Awaiting a status update',
-                'colors' => 'from-amber-500 via-amber-600 to-amber-700',
-                'icon' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6v6l3 3" />',
-            ],
-            [
-                'label' => 'Confirmed Today',
-                'value' => $kpis['confirmed_today'],
-                'detail' => 'Moved to confirmed in the last 24h',
-                'colors' => 'from-emerald-500 via-emerald-600 to-emerald-700',
-                'icon' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4.5 12.75l6 6 9-13.5" />',
-            ],
-        ];
-        ?>
+    <!-- ========= KPIs Section ========= -->
+    <section class="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand to-brand-dark p-6 text-white shadow-soft">
+            <i class="fa-solid fa-inbox absolute -right-4 -top-4 text-8xl text-white/10"></i>
+            <div class="relative z-10">
+                <p class="text-sm font-medium uppercase tracking-wider text-white/80">আমার পেন্ডিং অর্ডার</p>
+                <div class="mt-2 text-5xl font-bold"><?php echo number_format((float)$kpis['my_pending_orders']); ?></div>
+                <p class="mt-2 text-sm opacity-80">ফলো-আপের অপেক্ষায় থাকা মোট অর্ডার।</p>
+            </div>
+        </div>
+        <div class="relative overflow-hidden rounded-3xl border border-accent-orange/10 bg-white p-6 shadow-soft">
+            <i class="fa-solid fa-box-archive absolute -right-4 -top-4 text-8xl text-accent-orange/10"></i>
+            <div class="relative z-10">
+                <p class="text-sm font-medium uppercase tracking-wider text-accent-orange">আজ প্রসেসড</p>
+                <div class="mt-2 text-5xl font-bold text-base-text"><?php echo number_format((float)$kpis['processed_today']); ?></div>
+                <p class="mt-2 text-sm text-base-text/70">আজ কনফার্ম করা মোট অর্ডারের সংখ্যা।</p>
+            </div>
+        </div>
+        <div class="relative overflow-hidden rounded-3xl border border-accent-green/10 bg-white p-6 shadow-soft">
+            <i class="fa-solid fa-truck-fast absolute -right-4 -top-4 text-8xl text-accent-green/10"></i>
+            <div class="relative z-10">
+                <p class="text-sm font-medium uppercase tracking-wider text-accent-green">আজ শিপড</p>
+                <div class="mt-2 text-5xl font-bold text-accent-green"><?php echo number_format((float)$kpis['shipped_today']); ?></div>
+                <p class="mt-2 text-sm text-base-text/70">আজ পাঠানো মোট অর্ডারের সংখ্যা।</p>
+            </div>
+        </div>
+    </section>
 
-        <section class="grid gap-6 md:grid-cols-3">
-            <?php foreach ($kpiCards as $card): ?>
-                <article class="rounded-3xl bg-gradient-to-r <?= employee_escape($card['colors']); ?> p-1 shadow-lg shadow-black/10">
-                    <div class="flex h-full flex-col justify-between rounded-[calc(1.5rem-4px)] bg-white/10 p-5 text-white backdrop-blur">
-                        <div class="flex items-center justify-between">
-                            <div class="rounded-2xl bg-white/20 p-3">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <?= $card['icon']; ?>
-                                </svg>
-                            </div>
-                            <span class="text-xs uppercase tracking-wide text-white/80">Live</span>
-                        </div>
-                        <div class="mt-8">
-                            <p class="text-sm uppercase tracking-wide text-white/80"><?= employee_escape($card['detail']); ?></p>
-                            <p class="mt-2 text-3xl font-semibold"><?= number_format((int) $card['value']); ?></p>
-                            <p class="text-base font-medium"><?= employee_escape($card['label']); ?></p>
-                        </div>
+    <!-- ========= Orders Section ========= -->
+    <section class="mt-10">
+        <!-- Controls & Filters -->
+        <div class="rounded-3xl bg-white p-4 shadow-soft sm:p-6">
+            <div class="flex flex-col gap-y-4 lg:flex-row lg:items-center lg:justify-between">
+                <div class="flex-1">
+                    <div id="statusButtons" class="flex flex-wrap items-center gap-2">
+                         <?php foreach ($statusLabels as $statusKey => $label): ?>
+                            <button type="button" class="status-filter rounded-full border border-brand-light bg-white px-4 py-2 text-sm font-semibold text-brand-dark transition-all duration-200 hover:border-brand" data-status="<?php echo employee_escape($statusKey); ?>">
+                                <?php echo employee_escape($label); ?>
+                            </button>
+                        <?php endforeach; ?>
                     </div>
-                </article>
-            <?php endforeach; ?>
-        </section>
-
-        <section class="space-y-6 rounded-3xl bg-white p-6 shadow-xl shadow-slate-200">
-            <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
-                    <label for="landing-filter" class="text-sm font-medium text-slate-500">Landing Page</label>
-                    <div class="relative">
-                        <select id="landing-filter" class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-200">
-                            <option value="all">All Landing Pages</option>
-                            <?php foreach ($landingPages as $landing): ?>
-                                <option value="<?= (int) $landing['id']; ?>">
-                                    <?= employee_escape($landing['title'] ?? $landing['filename'] ?? 'Landing Page'); ?>
-                                </option>
+                </div>
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+                    <div class="relative w-full sm:w-56">
+                        <select id="landingFilter" class="w-full appearance-none rounded-2xl border border-brand-light/60 bg-base-bg/60 px-4 py-3 text-sm text-base-text placeholder:text-base-text/50 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30">
+                            <option value="all">সব ল্যান্ডিং পেজ</option>
+                            <?php foreach ($landingPages as $page): ?>
+                                <option value="<?php echo (int)$page['id']; ?>"><?php echo employee_escape($page['title']); ?></option>
                             <?php endforeach; ?>
                         </select>
-                        <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-slate-400">&#9662;</span>
+                        <i class="fa-solid fa-chevron-down pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-brand-dark/40"></i>
+                    </div>
+                    <div class="relative w-full sm:w-64">
+                        <i class="fa-solid fa-search pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-brand-dark/40"></i>
+                        <input id="searchInput" type="text" placeholder="ফোন বা অর্ডার #" class="w-full rounded-2xl border border-brand-light/60 bg-base-bg/60 py-3 pl-10 pr-4 text-sm text-base-text placeholder:text-base-text/50 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30" />
+                    </div>
+                    <div id="viewToggleGroup" class="inline-flex self-start rounded-full bg-brand-light/40 p-1">
+                        <button type="button" class="view-toggle-btn rounded-full px-4 py-1.5 text-sm font-semibold text-brand-dark transition-colors" data-view="card" title="Card View"><i class="fa-solid fa-grip"></i></button>
+                        <button type="button" class="view-toggle-btn rounded-full px-4 py-1.5 text-sm font-semibold text-brand-dark transition-colors" data-view="list" title="List View"><i class="fa-solid fa-list"></i></button>
                     </div>
                 </div>
-                <div class="flex flex-wrap items-center gap-2">
-                    <?php foreach ($statusFilterOrder as $statusKey):
-                        $isAll = $statusKey === 'all';
-                        $buttonLabel = $isAll ? 'All' : ($statusLabels[$statusKey] ?? ucfirst($statusKey));
-                        $count = $statusCounts[$statusKey] ?? 0;
-                    ?>
-                        <button
-                            type="button"
-                            data-status-filter="<?= employee_escape($statusKey); ?>"
-                            class="status-filter-btn inline-flex items-center gap-2 rounded-2xl border border-slate-200 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-slate-500 transition hover:border-slate-400 hover:text-slate-700"
-                        >
-                            <span><?= employee_escape($buttonLabel); ?></span>
-                            <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-600"><?= number_format($count); ?></span>
-                        </button>
+            </div>
+        </div>
+
+        <!-- Orders List / Cards Wrapper -->
+        <div class="mt-6">
+            <!-- Card View -->
+            <div id="ordersCardWrapper">
+                <div id="ordersCardBody" class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+                    <?php foreach ($orders as $order): ?>
+                         <?php
+                            $statusKey = $order['status_key'] ?? 'pending';
+                            $badgeClass = employee_get_status_badge_class($statusKey);
+                            $statusLabel = $statusLabels[$statusKey] ?? ucfirst($statusKey);
+                            $searchIndex = strtolower(($order['order_number'] ?? '') . ' ' . ($order['customer_phone'] ?? '') . ' ' . ($order['customer_name'] ?? ''));
+                        ?>
+                        <div class="order-card flex flex-col rounded-3xl border border-brand-light/40 bg-white p-5 shadow-soft transition-all duration-300 hover:border-brand/50 hover:shadow-lg" data-order-entry="card" data-order-id="<?php echo (int)$order['order_id']; ?>" data-landing="<?php echo $order['landing_page_id'] ?? 'unassigned'; ?>" data-status="<?php echo employee_escape($statusKey); ?>" data-search="<?php echo employee_escape($searchIndex); ?>">
+                            <div class="flex items-start justify-between gap-3">
+                                <div>
+                                    <p class="text-lg font-bold text-brand-dark"><?php echo employee_escape($order['order_number']); ?></p>
+                                    <p class="text-xs text-base-text/60"><?php echo employee_escape($order['landing_page_title']); ?></p>
+                                </div>
+                                <span data-status-label-id="<?php echo (int)$order['order_id']; ?>" class="flex-shrink-0 rounded-full border px-3 py-1 text-xs font-semibold <?php echo $badgeClass; ?>"><?php echo employee_escape($statusLabel); ?></span>
+                            </div>
+                            
+                            <div class="my-4 flex-grow space-y-3 border-y border-dashed border-brand-light/50 py-4">
+                                <div>
+                                    <p class="text-xs font-semibold uppercase text-base-text/60">কাস্টমার</p>
+                                    <p class="font-semibold text-base-text"><?php echo employee_escape($order['customer_name']); ?></p>
+                                    <p class="text-sm text-base-text/70"><?php echo employee_escape($order['customer_phone']); ?></p>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-semibold uppercase text-base-text/60">স্ট্যাটাস পরিবর্তন</p>
+                                    <div class="relative mt-1">
+                                        <select class="order-status-select w-full appearance-none rounded-xl border border-brand-light/60 bg-base-bg/60 px-4 py-2.5 text-sm text-base-text focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30" data-order-id="<?php echo (int)$order['order_id']; ?>" data-original-value="<?php echo employee_escape($statusKey); ?>">
+                                            <?php foreach ($statusLabels as $value => $label): if ($value === 'all') continue; ?>
+                                                <option value="<?php echo employee_escape($value); ?>" <?php echo $value === $statusKey ? 'selected' : ''; ?>>
+                                                    <?php echo employee_escape($label); ?>
+                                                </option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                        <i class="fa-solid fa-chevron-down pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-brand-dark/40"></i>
+                                    </div>
+                                </div>
+                            </div>
+                           
+                            <div class="flex items-end justify-between">
+                                <div>
+                                    <p class="text-xs text-base-text/60">সর্বমোট</p>
+                                    <p class="text-xl font-bold text-brand-dark"><?php echo employee_format_currency($order['total_amount']); ?></p>
+                                </div>
+                                <button type="button" class="order-spotlight rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-white shadow-md shadow-brand/30 transition-all hover:bg-brand-dark hover:shadow-lg" data-order-id="<?php echo (int)$order['order_id']; ?>">
+                                    বিবরণ
+                                </button>
+                            </div>
+                        </div>
                     <?php endforeach; ?>
                 </div>
-                <div class="relative w-full sm:max-w-xs">
-                    <label for="order-search" class="sr-only">Search orders</label>
-                    <input
-                        type="search"
-                        id="order-search"
-                        placeholder="Search by phone or order #"
-                        class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2 pl-10 text-sm text-slate-700 shadow-sm focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-200"
-                    >
-                    <svg xmlns="http://www.w3.org/2000/svg" class="absolute left-3 top-2.5 h-5 w-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.75 10.5a7.5 7.5 0 0012.9 6.15z" />
-                    </svg>
+                <div id="ordersCardEmptyState" data-empty-state="card" class="<?php echo empty($orders) ? '' : 'hidden'; ?> rounded-3xl border-2 border-dashed border-brand-light/80 bg-white/70 px-6 py-20 text-center">
+                     <i class="fa-solid fa-folder-open text-5xl text-brand-light"></i>
+                     <p class="mt-4 text-base-text/60">আপনার ফিল্টারের সাথে মিলে এমন কোনো অর্ডার পাওয়া যায়নি।</p>
                 </div>
             </div>
 
-            <div class="-mx-4 overflow-hidden rounded-3xl border border-slate-100 shadow-inner shadow-slate-100/70">
-                <div class="overflow-x-auto p-4">
-                    <table class="min-w-full divide-y divide-slate-100 text-left text-sm text-slate-600">
-                        <thead class="text-xs font-semibold uppercase text-slate-500">
-                            <tr>
-                                <th scope="col" class="px-4 py-3">Order #</th>
-                                <th scope="col" class="px-4 py-3">Customer</th>
-                                <th scope="col" class="px-4 py-3">Landing Page</th>
-                                <th scope="col" class="px-4 py-3">Phone</th>
-                                <th scope="col" class="px-4 py-3">Amount</th>
-                                <th scope="col" class="px-4 py-3">Status</th>
-                                <th scope="col" class="px-4 py-3">Created</th>
-                                <th scope="col" class="px-4 py-3 text-center">Actions</th>
+            <!-- List View -->
+            <div id="ordersTableWrapper" class="hidden">
+                <div class="overflow-x-auto rounded-3xl bg-white shadow-soft">
+                    <table class="min-w-full">
+                        <thead class="bg-brand-light/20">
+                            <tr class="text-left text-xs font-semibold uppercase tracking-wider text-base-text/60">
+                                <th class="px-6 py-4">অর্ডার #</th>
+                                <th class="px-6 py-4">কাস্টমার</th>
+                                <th class="px-6 py-4">ল্যান্ডিং পেজ</th>
+                                <th class="px-6 py-4">সর্বমোট</th>
+                                <th class="px-6 py-4">স্ট্যাটাস</th>
+                                <th class="px-6 py-4">তারিখ</th>
+                                <th class="px-6 py-4 text-right">অ্যাকশন</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-slate-100 bg-white">
-                        <?php if (!empty($orders)): ?>
-                            <?php foreach ($orders as $order):
-                                $statusKey = normalize_status($order['status'] ?? 'pending');
-                                $badgeClass = $statusBadgeClasses[$statusKey] ?? 'bg-slate-200 text-slate-700 ring-1 ring-slate-300';
-                                $landingTitle = $order['landing_page_title'] ?? $order['landing_page_filename'] ?? 'Landing Page';
-                                $searchTokens = strtolower(
-                                    trim(
-                                        implode(' ', [
-                                            (string) ($order['order_number'] ?? ''),
-                                            (string) ($order['customer_name'] ?? ''),
-                                            (string) ($order['customer_phone'] ?? ''),
-                                        ])
-                                    )
-                                );
-                            ?>
-                                <tr
-                                    data-order-row
-                                    data-status="<?= employee_escape($statusKey); ?>"
-                                    data-landing="<?= (int) ($order['landing_page_id'] ?? 0); ?>"
-                                    data-search="<?= employee_escape($searchTokens); ?>"
-                                    class="transition hover:bg-slate-50"
-                                >
-                                    <td class="whitespace-nowrap px-4 py-4 font-semibold text-slate-900">
-                                        <?= employee_escape($order['order_number'] ?? '#'); ?>
+                        <tbody id="ordersTableBody" class="divide-y divide-brand-light/40 text-sm">
+                            <?php foreach ($orders as $order): ?>
+                                <?php
+                                    $statusKey = $order['status_key'] ?? 'pending';
+                                    $searchIndex = strtolower(($order['order_number'] ?? '') . ' ' . ($order['customer_phone'] ?? '') . ' ' . ($order['customer_name'] ?? ''));
+                                ?>
+                                <tr class="transition-colors duration-200 hover:bg-brand-light/20" data-order-entry="table" data-order-id="<?php echo (int)$order['order_id']; ?>" data-landing="<?php echo $order['landing_page_id'] ?? 'unassigned'; ?>" data-status="<?php echo employee_escape($statusKey); ?>" data-search="<?php echo employee_escape($searchIndex); ?>">
+                                    <td class="whitespace-nowrap px-6 py-4 font-semibold text-brand-dark"><?php echo employee_escape($order['order_number']); ?></td>
+                                    <td class="px-6 py-4">
+                                        <div class="font-semibold text-base-text"><?php echo employee_escape($order['customer_name']); ?></div>
+                                        <div class="text-xs text-base-text/70"><?php echo employee_escape($order['customer_phone']); ?></div>
                                     </td>
-                                    <td class="whitespace-nowrap px-4 py-4">
-                                        <div class="flex flex-col">
-                                            <span class="font-medium text-slate-900"><?= employee_escape($order['customer_name'] ?? 'N/A'); ?></span>
-                                            <span class="text-xs text-slate-500"><?= employee_escape($order['customer_phone'] ?? ''); ?></span>
+                                    <td class="whitespace-nowrap px-6 py-4 text-base-text/80"><?php echo employee_escape($order['landing_page_title']); ?></td>
+                                    <td class="whitespace-nowrap px-6 py-4 font-semibold text-base-text"><?php echo employee_format_currency($order['total_amount']); ?></td>
+                                    <td class="whitespace-nowrap px-6 py-4">
+                                        <div class="relative">
+                                            <select class="order-status-select w-40 appearance-none rounded-xl border border-brand-light/60 bg-base-bg/60 px-3 py-2 text-xs font-semibold text-base-text focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30" data-order-id="<?php echo (int)$order['order_id']; ?>" data-original-value="<?php echo employee_escape($statusKey); ?>">
+                                                <?php foreach ($statusLabels as $value => $label): if ($value === 'all') continue; ?>
+                                                    <option value="<?php echo employee_escape($value); ?>" <?php echo $value === $statusKey ? 'selected' : ''; ?>>
+                                                        <?php echo employee_escape($label); ?>
+                                                    </option>
+                                                <?php endforeach; ?>
+                                            </select>
+                                            <i class="fa-solid fa-chevron-down pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-brand-dark/40"></i>
                                         </div>
                                     </td>
-                                    <td class="whitespace-nowrap px-4 py-4">
-                                        <?= employee_escape($landingTitle); ?>
-                                    </td>
-                                    <td class="whitespace-nowrap px-4 py-4 text-slate-500">
-                                        <?= employee_escape($order['customer_phone'] ?? 'N/A'); ?>
-                                    </td>
-                                    <td class="whitespace-nowrap px-4 py-4 font-semibold text-slate-900">
-                                        <?= employee_escape(format_currency($order['total_amount'] ?? null, $currencyCode)); ?>
-                                    </td>
-                                    <td class="whitespace-nowrap px-4 py-4">
-                                        <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold <?= employee_escape($badgeClass); ?>">
-                                            <?= employee_escape($statusLabels[$statusKey] ?? ucfirst($statusKey)); ?>
-                                        </span>
-                                    </td>
-                                    <td class="whitespace-nowrap px-4 py-4 text-slate-500">
-                                        <?= employee_escape(format_order_date($order['order_date'] ?? null)); ?>
-                                    </td>
-                                    <td class="px-4 py-4 text-center">
-                                        <button
-                                            type="button"
-                                            class="view-order-btn inline-flex items-center justify-center rounded-full border border-slate-200 bg-white p-2 text-slate-500 transition hover:border-slate-300 hover:text-slate-900"
-                                            title="View details"
-                                            data-order-id="<?= (int) ($order['order_id'] ?? 0); ?>"
-                                        >
-                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M2.25 12s3.75-6.75 9.75-6.75S21.75 12 21.75 12s-3.75 6.75-9.75 6.75S2.25 12 2.25 12z" />
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 15.75a3.75 3.75 0 100-7.5 3.75 3.75 0 000 7.5z" />
-                                            </svg>
+                                    <td class="whitespace-nowrap px-6 py-4 text-base-text/70"><?php echo employee_format_date($order['order_date']); ?></td>
+                                    <td class="whitespace-nowrap px-6 py-4 text-right">
+                                        <button type="button" class="order-spotlight rounded-xl bg-brand-light px-4 py-2 text-xs font-semibold text-brand-dark transition hover:bg-brand hover:text-white" data-order-id="<?php echo (int)$order['order_id']; ?>">
+                                            বিবরণ
                                         </button>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>
-                        <?php endif; ?>
+                            <tr id="ordersTableEmptyState" data-empty-state="table" class="<?php echo empty($orders) ? '' : 'hidden'; ?>">
+                                <td colspan="7" class="px-6 py-20 text-center">
+                                    <i class="fa-solid fa-folder-open text-5xl text-brand-light"></i>
+                                    <p class="mt-4 text-base-text/60">আপনার ফিল্টারের সাথে মিলে এমন কোনো অর্ডার পাওয়া যায়নি।</p>
+                                </td>
+                            </tr>
                         </tbody>
                     </table>
                 </div>
             </div>
 
-            <div
-                id="orders-empty-state"
-                class="<?= !empty($orders) ? 'hidden' : ''; ?> rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-6 py-10 text-center"
-            >
-                <p class="text-lg font-semibold text-slate-700" data-empty-title><?= !empty($orders) ? 'No orders match your filters.' : 'No orders assigned yet.'; ?></p>
-                <p class="mt-2 text-sm text-slate-500" data-empty-message>
-                    <?= !empty($orders)
-                        ? 'Try adjusting the filters or search query.'
-                        : 'Once orders are assigned to your landing pages they will appear here instantly.'; ?>
-                </p>
-            </div>
-        </section>
-    </main>
+        </div>
+    </section>
+</div>
 
-    <!-- Lightweight modal scaffold for the future AJAX-powered detail view -->
-    <div
-        id="order-details-modal"
-        class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 px-4"
-        aria-hidden="true"
-    >
-        <div
-            class="w-full max-w-2xl rounded-3xl bg-white p-6 shadow-2xl shadow-slate-900/50"
-            role="dialog"
-            aria-modal="true"
-        >
-            <div class="flex items-start justify-between">
-                <div>
-                    <p class="text-sm font-semibold uppercase tracking-wide text-slate-500">Order spotlight</p>
-                    <h2 id="order-modal-title" class="text-2xl font-semibold text-slate-900">Order details</h2>
+<!-- ========= Modal ========= -->
+<div id="orderModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 px-4 transition-opacity duration-300">
+    <div id="modalDialog" class="max-h-[90vh] w-full max-w-2xl transform overflow-hidden rounded-3xl bg-base-bg shadow-soft transition-all duration-300 modal-enter">
+        <div class="flex items-center justify-between border-b border-brand-light/60 bg-white px-6 py-4">
+            <div class="flex items-center gap-3">
+                 <div class="flex h-10 w-10 items-center justify-center rounded-full bg-brand-light text-brand-dark">
+                    <i class="fa-solid fa-receipt"></i>
                 </div>
-                <button
-                    type="button"
-                    class="rounded-full border border-slate-200 p-2 text-slate-500 transition hover:border-slate-300 hover:text-slate-900"
-                    data-modal-close
-                    aria-label="Close order details"
-                >
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                        <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 011.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
-                    </svg>
-                </button>
+                <div>
+                    <h2 id="modalTitle" class="text-lg font-semibold text-brand-dark">অর্ডারের বিবরণী</h2>
+                    <p class="text-sm text-base-text/70">আপনার নির্বাচিত অর্ডারের সম্পূর্ণ তথ্য।</p>
+                </div>
             </div>
-            <div id="order-modal-body" class="mt-6 space-y-4 text-sm text-slate-600">
-                <p class="text-slate-500">Select any order to preview its details without leaving the dashboard. This modal is wired up and ready for AJAX content.</p>
-            </div>
-            <div class="mt-6 flex justify-end">
-                <button
-                    type="button"
-                    class="rounded-2xl bg-slate-900 px-5 py-2 text-sm font-semibold text-white shadow-lg shadow-slate-900/15 hover:bg-slate-800"
-                    data-modal-close
-                >
-                    Close
-                </button>
-            </div>
+            <button type="button" id="closeModal" class="flex h-9 w-9 items-center justify-center rounded-full bg-brand-light/60 text-brand-dark transition-colors hover:bg-brand hover:text-white">
+                <i class="fa-solid fa-times"></i>
+            </button>
+        </div>
+        <div id="modalContent" class="max-h-[calc(90vh-140px)] overflow-y-auto p-6">
+            <!-- Content will be loaded via JS -->
+            <div class="py-10 text-center text-sm text-brand-dark">লোড হচ্ছে...</div>
         </div>
     </div>
+</div>
 
-    <script>
-        (function () {
-            const landingFilter = document.getElementById('landing-filter');
-            const statusButtons = document.querySelectorAll('[data-status-filter]');
-            const searchInput = document.getElementById('order-search');
-            const rows = document.querySelectorAll('[data-order-row]');
-            const emptyState = document.getElementById('orders-empty-state');
-            let activeStatus = 'all';
+<script>
+    // Unchanged part of the script
+    window.employeeDashboard = {
+        csrfToken: <?php echo json_encode($csrfToken, JSON_UNESCAPED_SLASHES); ?>,
+        statusLabels: <?php echo json_encode($statusLabels, JSON_UNESCAPED_UNICODE); ?>,
+        statusBadges: <?php echo json_encode($statusBadgeClasses, JSON_UNESCAPED_UNICODE); ?>
+    };
+</script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Element references
+        const landingFilter = document.getElementById('landingFilter');
+        const searchInput = document.getElementById('searchInput');
+        const statusButtons = document.querySelectorAll('.status-filter');
+        const viewToggleButtons = document.querySelectorAll('.view-toggle-btn');
+        
+        const cardWrapper = document.getElementById('ordersCardWrapper');
+        const tableWrapper = document.getElementById('ordersTableWrapper');
+        const cardEmptyState = document.getElementById('ordersCardEmptyState');
+        const tableEmptyState = document.getElementById('ordersTableEmptyState');
 
-            const setButtonStyles = () => {
-                statusButtons.forEach((btn) => {
-                    if (btn.dataset.statusFilter === activeStatus) {
-                        btn.classList.add('bg-slate-900', 'text-white', 'border-slate-900');
-                        btn.classList.remove('text-slate-500', 'border-slate-200');
-                    } else {
-                        btn.classList.remove('bg-slate-900', 'text-white', 'border-slate-900');
-                        btn.classList.add('text-slate-500', 'border-slate-200');
-                    }
+        const modal = document.getElementById('orderModal');
+        const modalDialog = document.getElementById('modalDialog');
+        const modalContent = document.getElementById('modalContent');
+        const modalTitle = document.getElementById('modalTitle');
+        const closeModalBtn = document.getElementById('closeModal');
+        
+        // Data from PHP
+        const { csrfToken, statusLabels: statusLabelsMap, statusBadges: statusBadgeMap } = window.employeeDashboard;
+        const defaultBadgeClass = 'bg-gray-100 text-gray-600 border border-gray-200';
+        
+        // State
+        let activeStatus = 'all';
+        let activeView = 'card';
+        let lastVisibleOrderCount = <?php echo count($orders); ?>;
+        let toastTimeoutId;
+
+        const getOrderEntries = () => document.querySelectorAll('[data-order-entry]');
+
+        const toggleEmptyStates = (visibleCount) => {
+            const showEmpty = visibleCount === 0;
+            if (activeView === 'card') {
+                cardEmptyState?.classList.toggle('hidden', !showEmpty);
+                tableEmptyState?.classList.add('hidden');
+            } else {
+                tableEmptyState?.classList.toggle('hidden', !showEmpty);
+                cardEmptyState?.classList.add('hidden');
+            }
+        };
+
+        const applyFilters = () => {
+            const landingValue = landingFilter.value;
+            const searchValue = searchInput.value.trim().toLowerCase();
+            let visibleCount = 0;
+
+            getOrderEntries().forEach((entry) => {
+                const isEntryForActiveView = entry.dataset.orderEntry === activeView;
+                if (!isEntryForActiveView && entry.closest('[data-order-entry]')) return;
+
+                const rowLanding = entry.dataset.landing;
+                const rowStatus = entry.dataset.status;
+                const rowSearch = entry.dataset.search;
+
+                const matchesLanding = landingValue === 'all' || rowLanding === landingValue;
+                const matchesStatus = activeStatus === 'all' || rowStatus === activeStatus;
+                const matchesSearch = searchValue === '' || rowSearch.includes(searchValue);
+
+                const shouldBeVisible = matchesLanding && matchesStatus && matchesSearch;
+                entry.classList.toggle('hidden', !shouldBeVisible);
+                if (shouldBeVisible) visibleCount++;
+            });
+            
+            lastVisibleOrderCount = visibleCount;
+            toggleEmptyStates(lastVisibleOrderCount);
+        };
+
+        const setStatusButtonState = () => {
+            statusButtons.forEach((button) => {
+                button.classList.toggle('status-btn-active', button.dataset.status === activeStatus);
+            });
+        };
+
+        const setView = (nextView) => {
+            if (!nextView || activeView === nextView) return;
+            activeView = nextView;
+
+            cardWrapper?.classList.toggle('hidden', activeView !== 'card');
+            tableWrapper?.classList.toggle('hidden', activeView !== 'list');
+            
+            viewToggleButtons.forEach((button) => {
+                button.classList.toggle('view-toggle-btn-active', button.dataset.view === activeView);
+            });
+            
+            try { localStorage.setItem('employeeDashboardOrderView', activeView); } catch (_) {}
+            applyFilters();
+        };
+
+        const initView = () => {
+            let storedViewPref = null;
+            try { storedViewPref = localStorage.getItem('employeeDashboardOrderView'); } catch (_) {}
+            const initialView = ['list', 'card'].includes(storedViewPref) ? storedViewPref : 'card'; // Card is default
+            setView(initialView);
+        };
+
+        const showStatusToast = (message, type = 'info') => {
+            let toast = document.getElementById('employee-status-toast');
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.id = 'employee-status-toast';
+                Object.assign(toast.style, {
+                    position: 'fixed', bottom: '20px', left: '50%', transform: 'translateX(-50%)', 
+                    padding: '12px 24px', borderRadius: '999px', fontWeight: '600', fontSize: '14px', color: '#fff',
+                    boxShadow: '0 10px 25px rgba(0,0,0,0.15)', zIndex: '9999', opacity: '0',
+                    transition: 'opacity 0.3s ease, transform 0.3s ease'
                 });
-            };
-
-            const applyFilters = () => {
-                const landingValue = landingFilter ? landingFilter.value : 'all';
-                const term = searchInput ? searchInput.value.trim().toLowerCase() : '';
-                let visible = 0;
-
-                rows.forEach((row) => {
-                    const matchesLanding = landingValue === 'all' || row.dataset.landing === landingValue;
-                    const matchesStatus = activeStatus === 'all' || row.dataset.status === activeStatus;
-                    const matchesTerm = term === '' || (row.dataset.search || '').includes(term);
-                    const show = matchesLanding && matchesStatus && matchesTerm;
-
-                    row.classList.toggle('hidden', !show);
-                    if (show) {
-                        visible += 1;
-                    }
-                });
-
-                if (emptyState) {
-                    const title = emptyState.querySelector('[data-empty-title]');
-                    const message = emptyState.querySelector('[data-empty-message]');
-                    if (visible === 0) {
-                        emptyState.classList.remove('hidden');
-                        if (rows.length === 0) {
-                            title.textContent = 'No orders assigned yet.';
-                            message.textContent = 'Orders assigned to your landing pages will appear here automatically.';
-                        } else {
-                            title.textContent = 'No orders match your filters.';
-                            message.textContent = 'Try changing the status, landing page, or search query.';
-                        }
-                    } else {
-                        emptyState.classList.add('hidden');
-                    }
-                }
-            };
-
-            statusButtons.forEach((btn) => {
-                btn.addEventListener('click', () => {
-                    activeStatus = btn.dataset.statusFilter || 'all';
-                    setButtonStyles();
-                    applyFilters();
-                });
+                document.body.appendChild(toast);
+            }
+            const palette = { success: '#35B36B', error: '#ef4444', info: '#E2568D' };
+            toast.textContent = message;
+            toast.style.backgroundColor = palette[type] || palette.info;
+            toast.style.transform = 'translateX(-50%) translateY(20px)';
+            
+            requestAnimationFrame(() => {
+              toast.style.transform = 'translateX(-50%) translateY(0)';
+              toast.style.opacity = '1';
             });
 
-            if (landingFilter) {
-                landingFilter.addEventListener('change', applyFilters);
-            }
-            if (searchInput) {
-                searchInput.addEventListener('input', () => {
-                    // Lightweight debouncing to avoid excessive DOM churn.
-                    clearTimeout(searchInput._debounceTimer);
-                    searchInput._debounceTimer = setTimeout(applyFilters, 120);
-                });
-            }
+            clearTimeout(toastTimeoutId);
+            toastTimeoutId = setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(-50%) translateY(20px)';
+            }, 3000);
+        };
 
-            // Kick things off with default state.
-            setButtonStyles();
-            applyFilters();
-        })();
+        const updateStatusLabelUi = (orderId, newStatus) => {
+            const labelText = statusLabelsMap[newStatus] || newStatus;
+            const badgeClass = statusBadgeMap[newStatus] || defaultBadgeClass;
+            document.querySelectorAll(`[data-status-label-id="${orderId}"]`).forEach((label) => {
+                label.textContent = labelText;
+                label.className = `flex-shrink-0 rounded-full border px-3 py-1 text-xs font-semibold ${badgeClass}`;
+            });
+            document.querySelectorAll(`[data-order-entry][data-order-id="${orderId}"]`).forEach((entry) => {
+                entry.dataset.status = newStatus;
+            });
+        };
 
-        (function () {
-            const modal = document.getElementById('order-details-modal');
-            const modalBody = document.getElementById('order-modal-body');
-            const modalTitle = document.getElementById('order-modal-title');
-            const closeButtons = document.querySelectorAll('[data-modal-close]');
-            const viewButtons = document.querySelectorAll('.view-order-btn');
+        const syncSelectValues = (orderId, valueToApply) => {
+            document.querySelectorAll(`.order-status-select[data-order-id="${orderId}"]`).forEach((selectEl) => {
+                selectEl.value = valueToApply;
+                selectEl.dataset.originalValue = valueToApply;
+            });
+        };
 
-            if (!modal || !modalBody || !modalTitle) {
+        const handleStatusUpdate = (event) => {
+            const currentSelect = event.currentTarget;
+            const orderId = currentSelect.dataset.orderId;
+            const previousValue = currentSelect.dataset.originalValue || currentSelect.value;
+            const newValue = currentSelect.value;
+
+            if (!orderId || !newValue) {
+                showStatusToast('অবৈধ স্ট্যাটাস নির্বাচন করা হয়েছে।', 'error');
+                currentSelect.value = previousValue;
                 return;
             }
 
-            const openModal = (orderId) => {
-                modal.classList.remove('hidden');
-                modal.classList.add('flex');
-                document.body.classList.add('overflow-hidden');
+            currentSelect.disabled = true;
+            showStatusToast('স্ট্যাটাস আপডেট হচ্ছে...', 'info');
 
-                modalTitle.textContent = `Order #${orderId}`;
-                modalBody.innerHTML = `
-                    <div class="rounded-2xl border border-slate-100 bg-slate-50 px-4 py-3 text-sm text-slate-600">
-                        Loading order details for <strong>#${orderId}</strong>...
-                    </div>
-                    <p class="text-xs text-slate-400">
-                        TODO: Fetch full details via AJAX (POST to <code>ajax_get_employee_dashboard.php</code> or a new endpoint)
-                        and inject the response into this modal.
-                    </p>
-                `;
-            };
-
-            const closeModal = () => {
+            fetch('ajax_update_status.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest' },
+                body: new URLSearchParams({ order_id: orderId, new_status: newValue, csrf_token: csrfToken })
+            })
+            .then(res => res.json())
+            .then(payload => {
+                if (!payload?.success) throw new Error(payload?.message || 'স্ট্যাটাস আপডেট করা যায়নি।');
+                updateStatusLabelUi(orderId, newValue);
+                syncSelectValues(orderId, newValue);
+                showStatusToast('স্ট্যাটাস সফলভাবে আপডেট হয়েছে।', 'success');
+                setTimeout(applyFilters, 300); // Small delay to allow user to see the change
+            })
+            .catch(error => {
+                syncSelectValues(orderId, previousValue);
+                showStatusToast(error.message, 'error');
+            })
+            .finally(() => { currentSelect.disabled = false; });
+        };
+        
+        // Modal logic
+        const openModal = () => {
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.add('opacity-100');
+                modalDialog.classList.remove('modal-enter');
+                modalDialog.classList.add('modal-enter-active');
+            }, 10);
+        };
+        const closeModal = () => {
+            modalDialog.classList.add('modal-leave-active');
+            modal.classList.remove('opacity-100');
+            setTimeout(() => {
                 modal.classList.add('hidden');
-                modal.classList.remove('flex');
-                document.body.classList.remove('overflow-hidden');
-            };
+                modalDialog.classList.remove('modal-leave-active', 'modal-enter-active');
+                modalDialog.classList.add('modal-enter');
+            }, 300);
+        };
 
-            viewButtons.forEach((button) => {
-                button.addEventListener('click', () => {
-                    const orderId = button.dataset.orderId || '';
-                    if (orderId) {
-                        openModal(orderId);
-                    }
-                });
-            });
+        const renderOrderDetails = (payload) => {
+            if (!payload?.order) {
+                modalContent.innerHTML = '<p class="py-10 text-center text-sm text-red-600">তথ্য পাওয়া যায়নি।</p>';
+                return;
+            }
+            const { order } = payload;
+            modalTitle.textContent = `অর্ডার: ${order.order_number}`;
 
-            closeButtons.forEach((button) => button.addEventListener('click', closeModal));
-            modal.addEventListener('click', (event) => {
-                if (event.target === modal) {
-                    closeModal();
-                }
+            const itemsHtml = (order.items || []).map(item => `
+                <tr class="border-b border-brand-light/40 last:border-b-0">
+                    <td class="p-3 font-medium text-base-text">${item.name}</td>
+                    <td class="p-3 text-center text-base-text/80">${item.quantity}</td>
+                    <td class="p-3 text-right font-semibold text-base-text">৳${parseFloat(item.price).toFixed(2)}</td>
+                </tr>
+            `).join('') || '<tr><td colspan="3" class="p-4 text-center text-sm text-base-text/60">কোনো পণ্য পাওয়া যায়নি।</td></tr>';
+
+            modalContent.innerHTML = `
+                <div class="space-y-5">
+                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div class="rounded-2xl bg-white p-4">
+                            <p class="text-xs font-semibold uppercase text-base-text/60">কাস্টমার</p>
+                            <p class="text-lg font-bold text-base-text">${order.customer_name}</p>
+                            <p class="text-sm text-base-text/70">${order.customer_phone || '-'}</p>
+                        </div>
+                        <div class="rounded-2xl bg-white p-4">
+                            <p class="text-xs font-semibold uppercase text-base-text/60">স্ট্যাটাস ও তারিখ</p>
+                            <p class="text-lg font-bold text-base-text">${order.status_label}</p>
+                            <p class="text-sm text-base-text/70">${order.order_date}</p>
+                        </div>
+                    </div>
+                    <div class="rounded-2xl bg-white p-4">
+                        <p class="text-xs font-semibold uppercase text-base-text/60">ডেলিভারি ঠিকানা</p>
+                        <p class="mt-1 whitespace-pre-line text-base-text">${order.shipping_address || '-'}</p>
+                    </div>
+                    <div>
+                        <p class="mb-2 text-sm font-semibold text-base-text">অর্ডার আইটেম</p>
+                        <div class="overflow-hidden rounded-2xl border border-brand-light/60 bg-white">
+                            <table class="w-full text-sm">
+                                <thead class="bg-brand-light/30 text-left text-xs uppercase text-base-text/70">
+                                    <tr><th class="p-3 font-semibold">পণ্য</th><th class="p-3 text-center font-semibold">পরিমাণ</th><th class="p-3 text-right font-semibold">মূল্য</th></tr>
+                                </thead>
+                                <tbody>${itemsHtml}</tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between rounded-2xl bg-brand-dark px-5 py-4 text-white">
+                        <span class="text-lg font-medium">সর্বমোট</span>
+                        <span class="text-3xl font-bold">৳${parseFloat(order.total_amount).toFixed(2)}</span>
+                    </div>
+                </div>
+            `;
+        };
+        
+        const fetchOrderDetails = (orderId) => {
+            modalContent.innerHTML = '<div class="py-10 text-center text-sm text-brand-dark">লোড হচ্ছে...</div>';
+            openModal();
+
+            fetch('ajax_get_order_details.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest' },
+                body: new URLSearchParams({ order_id: orderId, csrf_token: csrfToken })
+            })
+            .then(res => res.json())
+            .then(payload => {
+                if (!payload.success) throw new Error(payload.message || 'Failed to load details');
+                renderOrderDetails(payload);
+            })
+            .catch(error => {
+                console.error(error);
+                modalContent.innerHTML = '<p class="py-10 text-center text-sm text-red-600">ডেটা লোড করতে সমস্যা হয়েছে।</p>';
             });
-            document.addEventListener('keydown', (event) => {
-                if (event.key === 'Escape' && !modal.classList.contains('hidden')) {
-                    closeModal();
-                }
+        };
+
+        // Event Listeners
+        landingFilter?.addEventListener('change', applyFilters);
+        searchInput?.addEventListener('input', applyFilters);
+        statusButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                activeStatus = button.dataset.status;
+                setStatusButtonState();
+                applyFilters();
             });
-        })();
-    </script>
+        });
+        viewToggleButtons.forEach(button => {
+            button.addEventListener('click', () => setView(button.dataset.view));
+        });
+        document.body.addEventListener('change', e => {
+            if (e.target.matches('.order-status-select')) handleStatusUpdate(e);
+        });
+        document.body.addEventListener('click', e => {
+            const spotlightBtn = e.target.closest('.order-spotlight');
+            if (spotlightBtn) fetchOrderDetails(spotlightBtn.dataset.orderId);
+        });
+        closeModalBtn?.addEventListener('click', closeModal);
+        modal?.addEventListener('click', e => {
+            if (e.target === modal) closeModal();
+        });
+
+        // Initial setup calls
+        setStatusButtonState();
+        initView();
+        applyFilters();
+    });
+</script>
 </body>
 </html>

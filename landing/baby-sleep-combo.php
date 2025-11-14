@@ -1,42 +1,3 @@
-<?php
-require_once __DIR__ . '/../system/bootstrap.php';
-require_once __DIR__ . '/../tracking/helpers.php';
-$pdo = baby_katha_db();
-
-$current_page_filename = basename(__FILE__);
-$pageTracking = baby_katha_fetch_landing_page($pdo, $current_page_filename);
-$pageTrackingOverrides = baby_katha_landing_tracking_overrides($pageTracking);
-if ($pageTrackingOverrides !== []) {
-    baby_katha_set_tracking_override($pageTrackingOverrides);
-}
-
-// Fetch assigned checkout profile
-$config_stmt = $pdo->prepare("SELECT checkout_profile_id FROM landing_page_configs WHERE page_filename = ?");
-$config_stmt->execute([$current_page_filename]);
-$profile_id = $config_stmt->fetchColumn();
-
-$checkoutProfile = null;
-if ($profile_id) {
-    $stmt = $pdo->prepare("SELECT * FROM checkout_profiles WHERE id = ?");
-    $stmt->execute([$profile_id]);
-    $checkoutProfile = $stmt->fetch(PDO::FETCH_ASSOC);
-
-    if ($checkoutProfile) {
-        $prod_stmt = $pdo->prepare("
-            SELECT p.name, p.price, p.image_url 
-            FROM products p
-            JOIN checkout_profile_products cpp ON p.id = cpp.product_id
-            WHERE cpp.checkout_profile_id = ?");
-        $prod_stmt->execute([$checkoutProfile['id']]);
-        $checkoutProfile['products'] = $prod_stmt->fetchAll(PDO::FETCH_ASSOC);
-    }
-}
-
-$primaryProductPrice = null;
-if (!empty($checkoutProfile['products']) && isset($checkoutProfile['products'][0]['price'])) {
-    $primaryProductPrice = (float) $checkoutProfile['products'][0]['price'];
-}
-?>
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -240,10 +201,10 @@ if (!empty($checkoutProfile['products']) && isset($checkoutProfile['products'][0
       .hero-static{background-image:url('../assets/images/products/hero-size-pc-version-clean-pastel.png')}
     }
   </style>
-  <?php baby_katha_render_tracking_head_assets(); ?>
+  
 </head>
 <body>
-<?php baby_katha_render_tracking_body_assets(); ?>
+
 
 <!--
 <section class="relative overflow-hidden bg-sky-50">
@@ -388,11 +349,11 @@ if (!empty($checkoutProfile['products']) && isset($checkoutProfile['products'][0
               <div>
                 <p class="text-xs uppercase tracking-[0.35em] text-white/60">শুরু মাত্র</p>
                 <p class="text-2xl font-bold text-emerald-200">
-                  <?php if ($primaryProductPrice !== null): ?>
-                    ৳<?php echo number_format($primaryProductPrice, 0); ?>
-                  <?php else: ?>
+                  
+                    ৳
+                  
                     ৳২,৯৯০
-                  <?php endif; ?>
+                  
                 </p>
               </div>
               <a href="#checkout" class="inline-flex items-center gap-2 rounded-full bg-emerald-500 px-5 py-2 text-sm font-semibold text-slate-900 shadow-lg shadow-emerald-500/50 transition hover:bg-emerald-400">
@@ -410,25 +371,7 @@ if (!empty($checkoutProfile['products']) && isset($checkoutProfile['products'][0
   </div>
 </section>
 
-<?php
-$productCarouselSlides = [
-    [
-        'src' => "../assets/images/products/product-image-with-baby-squre-clean-pastel.png",
-        'alt' => 'শিশুকে নিয়ে ট্রায়াঙ্গুলার স্লোপ পিলোর ব্যবহার',
-        'caption' => 'শিশুর আরামদায়ক ব্যবহার',
-    ],
-    [
-        'src' => "../assets/images/products/product-image-squre1.png",
-        'alt' => 'ট্রায়াঙ্গুলার স্লোপ পিলোর প্রথম ডিজাইন',
-        'caption' => 'প্রিমিয়াম ফ্যাব্রিক ও স্লোপ ডিজাইন',
-    ],
-    [
-        'src' => "../assets/images/products/product-image-squre2.png",
-        'alt' => 'ট্রায়াঙ্গুলার স্লোপ পিলোর দ্বিতীয় ডিজাইন',
-        'caption' => 'নিরাপদ এবং সাপোর্টিভ গঠন',
-    ],
-];
-?>
+
 <section class="relative overflow-hidden bg-gradient-to-br from-sky-100 via-white to-rose-100 py-16 sm:py-20">
   <div class="absolute inset-x-0 bottom-0 top-1/3 bg-[radial-gradient(circle_at_bottom,_rgba(79,70,229,0.12),_transparent_70%)] opacity-80 pointer-events-none"></div>
   <div class="relative mx-auto max-w-6xl px-6">
@@ -455,14 +398,14 @@ $productCarouselSlides = [
       <div data-carousel class="relative overflow-hidden rounded-[2.5rem] bg-white shadow-2xl shadow-slate-900/15 ring-1 ring-white/80">
         <div class="relative aspect-[4/5] w-full sm:aspect-[3/2]">
           <div class="flex h-full w-full transition-transform duration-500 ease-out" data-carousel-track>
-            <?php foreach ($productCarouselSlides as $slide): ?>
+            
               <figure class="relative h-full w-full flex-shrink-0">
-                <img src="<?php echo $slide['src']; ?>" alt="<?php echo $slide['alt']; ?>" class="h-full w-full object-cover" loading="lazy">
+                <img src="" alt="" class="h-full w-full object-cover" loading="lazy">
                 <figcaption class="absolute inset-x-6 bottom-6 rounded-2xl bg-white/85 px-4 py-3 text-sm font-medium text-slate-800 shadow-md shadow-slate-900/10 backdrop-blur-lg sm:text-base">
-                  <?php echo $slide['caption']; ?>
+                  
                 </figcaption>
               </figure>
-            <?php endforeach; ?>
+            
           </div>
         </div>
         <div class="absolute inset-x-0 bottom-0 flex items-center justify-between px-6 pb-6">
@@ -470,9 +413,9 @@ $productCarouselSlides = [
             <i class="fa-solid fa-arrow-left text-base"></i>
           </button>
           <div class="flex items-center gap-2" data-carousel-dots>
-            <?php foreach ($productCarouselSlides as $index => $_): ?>
-              <span class="h-2.5 w-8 rounded-full bg-slate-200 transition-[width,background]" data-carousel-dot data-index="<?php echo $index; ?>"></span>
-            <?php endforeach; ?>
+            
+              <span class="h-2.5 w-8 rounded-full bg-slate-200 transition-[width,background]" data-carousel-dot data-index=""></span>
+            
           </div>
           <button type="button" class="inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/90 text-slate-700 shadow-lg shadow-sky-900/10 ring-1 ring-white transition hover:scale-105 hover:text-sky-600" aria-label="Next slide" data-carousel-next>
             <i class="fa-solid fa-arrow-right text-base"></i>
@@ -528,24 +471,15 @@ $productCarouselSlides = [
       </p>
     </div>
     <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      <?php
-      $features = [
-        ['icon' => 'fa-mountain', 'title' => 'ট্রায়াঙ্গুলার স্লোপ ডিজাইন', 'desc' => 'সঠিক কোণে মাথা ও বুক রাখে, ফলে শ্বাস-প্রশ্বাস সহজ হয়।'],
-        ['icon' => 'fa-heart', 'title' => 'আরামদায়ক কুশন ম্যাটেরিয়াল', 'desc' => 'হাইপো-অ্যালার্জিক নরম ফোম শিশুকে দেয় মোলায়েম স্পর্শ।'],
-        ['icon' => 'fa-child', 'title' => 'পজিশন ফিক্সড সাপোর্ট', 'desc' => 'শিশুকে সঠিক অবস্থানে ধরে রাখে, অপ্রয়োজনীয় ঝুঁকি কমায়।'],
-        ['icon' => 'fa-wind', 'title' => 'অ্যান্টি-রোল ডিজাইন', 'desc' => 'ডাবল সাইড সাপোর্ট শিশুকে গড়িয়ে পড়া থেকে রক্ষা করে।'],
-        ['icon' => 'fa-water', 'title' => 'সহজে ধোয়া যায়', 'desc' => 'রিমুভেবল কাভার ধুয়ে রাখা যায়, হাইজিন বজায় থাকে।'],
-        ['icon' => 'fa-star', 'title' => 'কিউট ও আকর্ষণীয় লুক', 'desc' => 'সফট কালার ও প্যাটার্ন শিশুর রুমে এনে দেয় প্রিমিয়াম লুক।'],
-      ];
-      foreach ($features as $index => $feature): ?>
-        <div class="group rounded-3xl border border-slate-100 bg-white p-6 shadow-lg shadow-slate-900/5 transition duration-200 hover:-translate-y-1 hover:shadow-xl fade-in-up" data-scroll="<?php echo $index % 2 === 0 ? 'fade-up' : 'fade-right'; ?>">
+      
+        <div class="group rounded-3xl border border-slate-100 bg-white p-6 shadow-lg shadow-slate-900/5 transition duration-200 hover:-translate-y-1 hover:shadow-xl fade-in-up" data-scroll="">
           <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-100 via-sky-100 to-rose-100 text-indigo-600 shadow-inner">
-            <i class="fa-solid <?php echo $feature['icon']; ?> text-xl"></i>
+            <i class="fa-solid  text-xl"></i>
           </div>
-          <h3 class="mt-6 text-lg font-semibold text-slate-900"><?php echo $feature['title']; ?></h3>
-          <p class="mt-2 text-sm leading-relaxed text-slate-600"><?php echo $feature['desc']; ?></p>
+          <h3 class="mt-6 text-lg font-semibold text-slate-900"></h3>
+          <p class="mt-2 text-sm leading-relaxed text-slate-600"></p>
         </div>
-      <?php endforeach; ?>
+      
     </div>
   </div>
 </section>
@@ -562,24 +496,17 @@ $productCarouselSlides = [
       </p>
     </div>
     <div class="mt-12 grid gap-6 sm:grid-cols-2">
-      <?php
-      $benefits = [
-        'শ্বাস-প্রশ্বাসে কোনো বাধা নেই',
-        'মাথা ও ঘাড়ের সঠিক গঠন বজায় রাখে',
-        'আরামদায়ক ঘুম নিশ্চিত করে',
-        'দুর্ঘটনাজনিত শ্বাসরোধের ঝুঁকি কমায়',
-      ];
-      foreach ($benefits as $index => $benefit): ?>
-        <article class="group flex items-center gap-4 rounded-3xl bg-white/80 p-6 shadow-lg shadow-slate-900/5 ring-1 ring-emerald-100 transition duration-200 hover:-translate-y-1 hover:shadow-xl hover:ring-emerald-200 fade-in-up" data-scroll="<?php echo $index % 2 === 0 ? 'fade-left' : 'fade-right'; ?>">
+      
+        <article class="group flex items-center gap-4 rounded-3xl bg-white/80 p-6 shadow-lg shadow-slate-900/5 ring-1 ring-emerald-100 transition duration-200 hover:-translate-y-1 hover:shadow-xl hover:ring-emerald-200 fade-in-up" data-scroll="">
           <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-200 via-green-200 to-sky-200 text-emerald-700 shadow-inner shadow-emerald-500/20">
             <i class="fa-solid fa-check text-xl"></i>
           </span>
           <div>
-            <h3 class="text-lg font-semibold text-slate-900"><?php echo $benefit; ?></h3>
+            <h3 class="text-lg font-semibold text-slate-900"></h3>
             <p class="mt-1 text-sm text-slate-600">নবজাতকের ঘুমের স্বাস্থ্য রক্ষা করতে বিশেষ সহায়ক।</p>
           </div>
         </article>
-      <?php endforeach; ?>
+      
     </div>
   </div>
 </section>
@@ -596,44 +523,20 @@ $productCarouselSlides = [
       </p>
     </div>
     <div class="mt-12 grid gap-6 sm:grid-cols-3">
-      <?php
-      $steps = [
-        [
-          'number' => 'স্টেপ ০১',
-          'title' => 'পিলোটি সমতল স্থানে রাখুন',
-          'desc' => 'বেড বা মাটিতে সমান জায়গায় রেখে সঠিকভাবে সাজিয়ে প্রস্তুত করুন।',
-          'image' => "../assets/images/products/product-image-with-baby-squre-clean-pastel.png",
-          'alt' => 'সমতল স্থানে ট্রায়াঙ্গুলার স্লোপ পিলো সাজিয়ে রাখা হয়েছে',
-        ],
-        [
-          'number' => 'স্টেপ ০২',
-          'title' => 'শিশুকে সাপোর্ট দিয়ে শুইয়ে দিন',
-          'desc' => 'শিশুর মাথা ও বুককে পিলোর উপর রেখে সঠিক সাপোর্ট নিশ্চিত করুন।',
-          'image' => "../assets/images/products/product-image-squre1.png",
-          'alt' => 'শিশুর জন্য সাপোর্টিভ অ্যাঙ্গেলে পিলো ব্যবহার করা হচ্ছে',
-        ],
-        [
-          'number' => 'স্টেপ ০৩',
-          'title' => 'ব্যবহারের পর পরিষ্কার করুন',
-          'desc' => 'সাবান ও পানি দিয়ে কাভার ধুয়ে নিন এবং ভালোভাবে শুকিয়ে আবার ব্যবহার করুন।',
-          'image' => "../assets/images/products/product-image-squre2.png",
-          'alt' => 'ধোয়া ও পরিষ্কার অবস্থায় পিলোর কাভার প্রস্তুত করা হয়েছে',
-        ],
-      ];
-      foreach ($steps as $index => $step): ?>
-        <div class="group flex flex-col gap-4 rounded-[2.2rem] bg-slate-50/85 p-6 shadow-lg shadow-slate-900/5 ring-1 ring-slate-100 transition duration-200 hover:-translate-y-1 hover:bg-white hover:shadow-xl fade-in-up" data-scroll="<?php echo ['fade-left', 'fade-up', 'fade-right'][$index % 3]; ?>">
+      
+        <div class="group flex flex-col gap-4 rounded-[2.2rem] bg-slate-50/85 p-6 shadow-lg shadow-slate-900/5 ring-1 ring-slate-100 transition duration-200 hover:-translate-y-1 hover:bg-white hover:shadow-xl fade-in-up" data-scroll="">
           <figure class="relative overflow-hidden rounded-[1.8rem] bg-white">
-            <img src="<?php echo $step['image']; ?>" alt="<?php echo $step['alt']; ?>" class="h-48 w-full object-cover transition duration-300 ease-out group-hover:scale-[1.03]" loading="lazy">
+            <img src="" alt="" class="h-48 w-full object-cover transition duration-300 ease-out group-hover:scale-[1.03]" loading="lazy">
             <span class="absolute left-5 top-5 inline-flex items-center justify-center rounded-full bg-white/90 px-4 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-slate-900 shadow-md shadow-slate-900/10">
-              <?php echo $step['number']; ?>
+              
             </span>
           </figure>
           <div class="space-y-2">
-            <h3 class="text-lg font-semibold text-slate-900"><?php echo $step['title']; ?></h3>
-            <p class="text-sm leading-relaxed text-slate-600"><?php echo $step['desc']; ?></p>
+            <h3 class="text-lg font-semibold text-slate-900"></h3>
+            <p class="text-sm leading-relaxed text-slate-600"></p>
           </div>
         </div>
-      <?php endforeach; ?>
+      
     </div>
   </div>
 </section>
@@ -724,22 +627,15 @@ $productCarouselSlides = [
       </p>
     </div>
     <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-      <?php
-      $reasons = [
-        ['icon' => 'fa-star', 'title' => 'প্রিমিয়াম কোয়ালিটি', 'desc' => 'উচ্চমানের উপকরণে তৈরি, শিশুর নিরাপত্তা সবার আগে।'],
-        ['icon' => 'fa-smile', 'title' => 'গ্রাহক সন্তুষ্টি', 'desc' => 'আমাদের গ্রাহকেরা প্রতিবারই সন্তুষ্ট অভিজ্ঞতা নিয়ে যাচ্ছেন।'],
-        ['icon' => 'fa-truck', 'title' => 'দ্রুত শিপিং', 'desc' => 'দেশব্যাপী নিরাপদ ও দ্রুত ডেলিভারি সুবিধা।'],
-        ['icon' => 'fa-hand-holding-box', 'title' => 'ক্যাশ অন ডেলিভারি', 'desc' => 'হাতে পণ্য পেয়ে পেমেন্ট করার নির্ভরযোগ্য সুযোগ।'],
-      ];
-      foreach ($reasons as $index => $reason): ?>
-        <div class="group rounded-3xl bg-white p-6 text-center shadow-lg shadow-slate-900/5 ring-1 ring-slate-100 transition duration-200 hover:-translate-y-1 hover:scale-[1.02] hover:shadow-xl fade-in-up" data-scroll="<?php echo ['fade-up', 'fade-right', 'fade-up', 'fade-left'][$index % 4]; ?>">
+      
+        <div class="group rounded-3xl bg-white p-6 text-center shadow-lg shadow-slate-900/5 ring-1 ring-slate-100 transition duration-200 hover:-translate-y-1 hover:scale-[1.02] hover:shadow-xl fade-in-up" data-scroll="">
           <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-100 via-sky-100 to-emerald-100 text-indigo-600 shadow-inner">
-            <i class="fa-solid <?php echo $reason['icon']; ?> text-2xl"></i>
+            <i class="fa-solid  text-2xl"></i>
           </div>
-          <h3 class="mt-6 text-lg font-semibold text-slate-900"><?php echo $reason['title']; ?></h3>
-          <p class="mt-2 text-sm leading-relaxed text-slate-600"><?php echo $reason['desc']; ?></p>
+          <h3 class="mt-6 text-lg font-semibold text-slate-900"></h3>
+          <p class="mt-2 text-sm leading-relaxed text-slate-600"></p>
         </div>
-      <?php endforeach; ?>
+      
     </div>
   </div>
 </section>
@@ -766,16 +662,7 @@ $productCarouselSlides = [
 </div>
 
 <section id="checkout" data-scroll="fade-up">
-<?php
-if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])) {
-    require __DIR__ . '/../includes/sections/checkout_section.php';
-} else {
-    echo '<div class="max-w-6xl mx-auto my-10 text-center p-10 bg-amber-100 text-amber-800 border border-amber-200 rounded-lg">
-            <h2 class="text-2xl font-semibold">Checkout Not Available</h2>
-            <p class="mt-2">A checkout profile has not been assigned to this landing page yet.</p>
-          </div>';
-}
-?>
+
 </section>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
@@ -1020,5 +907,7 @@ document.addEventListener('DOMContentLoaded', function () {
 </script>
 </body>
 </html>
+
+
 
 

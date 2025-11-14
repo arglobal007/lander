@@ -1,40 +1,4 @@
-<?php
-require_once __DIR__ . '/../system/bootstrap.php';
-ob_start(); ?>
-<?php
-require_once __DIR__ . '/../tracking/helpers.php';
-$pdo = baby_katha_db();
 
-$current_page_filename = basename(__FILE__);
-
-$pageTracking = baby_katha_fetch_landing_page($pdo, $current_page_filename);
-$pageTrackingOverrides = baby_katha_landing_tracking_overrides($pageTracking);
-if ($pageTrackingOverrides !== []) {
-    baby_katha_set_tracking_override($pageTrackingOverrides);
-}
-
-// Fetch assigned checkout profile
-$config_stmt = $pdo->prepare("SELECT checkout_profile_id FROM landing_page_configs WHERE page_filename = ?");
-$config_stmt->execute([$current_page_filename]);
-$profile_id = $config_stmt->fetchColumn();
-
-$checkoutProfile = null;
-if ($profile_id) {
-    $stmt = $pdo->prepare("SELECT * FROM checkout_profiles WHERE id = ?");
-    $stmt->execute([$profile_id]);
-    $checkoutProfile = $stmt->fetch(PDO::FETCH_ASSOC);
-
-    if ($checkoutProfile) {
-        $prod_stmt = $pdo->prepare("
-            SELECT p.name, p.price, p.image_url
-            FROM products p
-            JOIN checkout_profile_products cpp ON p.id = cpp.product_id
-            WHERE cpp.checkout_profile_id = ?");
-        $prod_stmt->execute([$checkoutProfile['id']]);
-        $checkoutProfile['products'] = $prod_stmt->fetchAll(PDO::FETCH_ASSOC);
-    }
-}
-?>
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -71,7 +35,7 @@ if ($profile_id) {
   <!-- Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
 
-  <?php baby_katha_render_tracking_head_assets(); ?>
+  
 
   <!-- Swiper + GLightbox -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
@@ -90,7 +54,7 @@ if ($profile_id) {
 </head>
 
 <body class="overflow-x-hidden">
-<?php baby_katha_render_tracking_body_assets(); ?>
+
 
 <!-- Top Notice Bar -->
   <div class="w-full bg-brand-dark text-white text-base">
@@ -299,23 +263,7 @@ if ($profile_id) {
         <h3 class="text-2xl md:text-3xl font-bold text-slate-800 mb-5">🌺 ৫ পিস সুতি কাঁথা (১ পিস ওয়েলকাম বেবি)</h3>
         <div class="swiper kathaSlider rounded-2xl overflow-hidden border border-slate-200">
           <div class="swiper-wrapper">
-            <?php
-              $katha = [
-                ['/../storage/uploads/media/2-8848f8.jpg','ওয়েলকাম বেবি কাঁথা'],
-                ['/../storage/uploads/media/6-ff70c8.jpg','ডিজাইন ১'],
-                ['/../storage/uploads/media/5-1e449d.jpg','ডিজাইন ২'],
-                ['/../storage/uploads/media/4-4af45e.jpg','ডিজাইন ৩'],
-                ['/../storage/uploads/media/3-45153e.jpg','ডিজাইন ৪']
-              ];
-              foreach($katha as $it){
-                echo '<div class="swiper-slide p-3">
-                        <a href="'.htmlspecialchars($it[0]).'" class="glightbox block" data-gallery="katha">
-                          <img src="'.htmlspecialchars($it[0]).'" class="w-full aspect-square object-cover rounded-xl shadow" alt="'.htmlspecialchars($it[1]).'">
-                        </a>
-                        <p class="mt-2 text-center text-sm font-semibold">'.htmlspecialchars($it[1]).'</p>
-                      </div>';
-              }
-            ?>
+            
           </div>
           <div class="swiper-pagination"></div>
         </div>
@@ -370,23 +318,7 @@ if ($profile_id) {
       </div>
       <div class="reveal swiper reviewSlider rounded-2xl border border-slate-200 p-2">
         <div class="swiper-wrapper">
-          <?php
-            $reviews = [
-              '/../storage/uploads/media/IMG-20251101-WA0004.jpg',
-              '/../storage/uploads/media/IMG-20251101-WA0003.jpg',
-              '/../storage/uploads/media/IMG-20251101-WA0002.jpg',
-              '/../storage/uploads/media/IMG-20251101-WA0006.jpg',
-              '/../storage/uploads/media/IMG-20251101-WA0005.jpg',
-              '/../storage/uploads/media/IMG-20251101-WA0007.jpg'
-            ];
-            foreach($reviews as $r){
-              echo '<div class="swiper-slide p-2">
-                      <a href="'.htmlspecialchars($r).'" class="glightbox block" data-gallery="reviews">
-                        <img src="'.htmlspecialchars($r).'" class="w-full rounded-xl shadow" alt="Messenger Review" loading="lazy">
-                      </a>
-                    </div>';
-            }
-          ?>
+          
         </div>
         <div class="swiper-pagination"></div>
       </div>
@@ -452,16 +384,7 @@ if ($profile_id) {
     </div>
     <!-- 🔺🔺 সতর্কবার্তা সেকশন শেষ 🔺🔺 -->
     
-    <?php
-    if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])) {
-        require __DIR__ . '/../includes/sections/checkout_section.php';
-    } else {
-        echo '<div class="max-w-6xl mx-auto my-10 text-center p-10 bg-amber-100 text-amber-800 border border-amber-200 rounded-lg">
-                <h2 class="text-3xl font-semibold">অর্ডার ফর্ম এখন недоступен</h2>
-                <p class="mt-2 text-lg">এই পেজের জন্য এখনো কোনো চেকআউট প্রোফাইল সেট করা হয়নি।</p>
-              </div>';
-    }
-    ?>
+    
 </section>
 
   <!-- Footer -->
@@ -545,8 +468,15 @@ videoContainers.forEach(container => {
 });
 // === ভিডিও এম্বেড করার কোড শেষ ===
   </script>
+
+<?php
+require_once __DIR__ . '/../includes/landing_checkout_helper.php';
+baby_katha_render_landing_checkout(__FILE__);
+?>
 </body>
 </html>
+
+
 
 
 

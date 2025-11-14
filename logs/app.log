@@ -321,3 +321,163 @@ Stack trace:
 [13-Nov-2025 20:53:12 Asia/Dhaka] PHP Warning:  Undefined variable $authMessage in C:\xampp\htdocs\all-projects\lander\admin\index.php on line 192
 [13-Nov-2025 22:23:25 Asia/Dhaka] PHP Fatal error:  Cannot redeclare baby_katha_db() (previously declared in C:\xampp\htdocs\all-projects\lander\includes\db.php:12) in C:\xampp\htdocs\all-projects\lander\includes\functions.php on line 143
 [13-Nov-2025 23:29:14 Asia/Dhaka] PHP Warning:  Undefined variable $authMessage in C:\xampp\htdocs\all-projects\lander\admin\index.php on line 192
+[14-Nov-2025 00:27:43 Asia/Dhaka] PHP Warning:  Undefined array key "ai" in C:\xampp\htdocs\all-projects\lander\admin\settings.php on line 575
+[14-Nov-2025 00:27:43 Asia/Dhaka] PHP Fatal error:  Uncaught TypeError: render_feedback(): Argument #1 ($bag) must be of type array, null given, called in C:\xampp\htdocs\all-projects\lander\admin\settings.php on line 575 and defined in C:\xampp\htdocs\all-projects\lander\admin\settings.php:1393
+Stack trace:
+#0 C:\xampp\htdocs\all-projects\lander\admin\settings.php(575): render_feedback(NULL)
+#1 {main}
+  thrown in C:\xampp\htdocs\all-projects\lander\admin\settings.php on line 1393
+[14-Nov-2025 00:35:12 Asia/Dhaka] PHP Warning:  Undefined array key "ai" in C:\xampp\htdocs\all-projects\lander\admin\settings.php on line 575
+[14-Nov-2025 00:35:12 Asia/Dhaka] PHP Fatal error:  Uncaught TypeError: render_feedback(): Argument #1 ($bag) must be of type array, null given, called in C:\xampp\htdocs\all-projects\lander\admin\settings.php on line 575 and defined in C:\xampp\htdocs\all-projects\lander\admin\settings.php:1442
+Stack trace:
+#0 C:\xampp\htdocs\all-projects\lander\admin\settings.php(575): render_feedback(NULL)
+#1 {main}
+  thrown in C:\xampp\htdocs\all-projects\lander\admin\settings.php on line 1442
+[14-Nov-2025 00:39:27 Asia/Dhaka] PHP Warning:  Undefined array key "ai" in C:\xampp\htdocs\all-projects\lander\admin\settings.php on line 575
+[14-Nov-2025 00:39:27 Asia/Dhaka] PHP Fatal error:  Uncaught TypeError: render_feedback(): Argument #1 ($bag) must be of type array, null given, called in C:\xampp\htdocs\all-projects\lander\admin\settings.php on line 575 and defined in C:\xampp\htdocs\all-projects\lander\admin\settings.php:1393
+Stack trace:
+#0 C:\xampp\htdocs\all-projects\lander\admin\settings.php(575): render_feedback(NULL)
+#1 {main}
+  thrown in C:\xampp\htdocs\all-projects\lander\admin\settings.php on line 1393
+[14-Nov-2025 00:40:10 Asia/Dhaka] PHP Warning:  Undefined array key "ai" in C:\xampp\htdocs\all-projects\lander\admin\settings.php on line 575
+[14-Nov-2025 00:40:10 Asia/Dhaka] PHP Fatal error:  Uncaught TypeError: render_feedback(): Argument #1 ($bag) must be of type array, null given, called in C:\xampp\htdocs\all-projects\lander\admin\settings.php on line 575 and defined in C:\xampp\htdocs\all-projects\lander\admin\settings.php:1393
+Stack trace:
+#0 C:\xampp\htdocs\all-projects\lander\admin\settings.php(575): render_feedback(NULL)
+#1 {main}
+  thrown in C:\xampp\htdocs\all-projects\lander\admin\settings.php on line 1393
+[14-Nov-2025 00:53:26 Asia/Dhaka] PHP Warning:  Undefined array key "ai" in C:\xampp\htdocs\all-projects\lander\admin\settings.php on line 575
+[14-Nov-2025 00:53:26 Asia/Dhaka] PHP Fatal error:  Uncaught TypeError: render_feedback(): Argument #1 ($bag) must be of type array, null given, called in C:\xampp\htdocs\all-projects\lander\admin\settings.php on line 575 and defined in C:\xampp\htdocs\all-projects\lander\admin\settings.php:1256
+Stack trace:
+#0 C:\xampp\htdocs\all-projects\lander\admin\settings.php(575): render_feedback(NULL)
+#1 {main}
+  thrown in C:\xampp\htdocs\all-projects\lander\admin\settings.php on line 1256
+[14-Nov-2025 00:56:13 Asia/Dhaka] PHP Warning:  Undefined array key "ai" in C:\xampp\htdocs\all-projects\lander\admin\settings.php on line 575
+[14-Nov-2025 00:56:13 Asia/Dhaka] PHP Fatal error:  Uncaught TypeError: render_feedback(): Argument #1 ($bag) must be of type array, null given, called in C:\xampp\htdocs\all-projects\lander\admin\settings.php on line 575 and defined in C:\xampp\htdocs\all-projects\lander\admin\settings.php:1442
+Stack trace:
+#0 C:\xampp\htdocs\all-projects\lander\admin\settings.php(575): render_feedback(NULL)
+#1 {main}
+  thrown in C:\xampp\htdocs\all-projects\lander\admin\settings.php on line 1442
+[14-Nov-2025 00:56:51 Asia/Dhaka] PHP Fatal error:  Uncaught TypeError: htmlspecialchars(): Argument #1 ($string) must be of type string, array given in C:\xampp\htdocs\all-projects\lander\admin\employees.php:564
+Stack trace:
+#0 C:\xampp\htdocs\all-projects\lander\admin\employees.php(564): htmlspecialchars(Array, 3, 'UTF-8')
+#1 {main}
+  thrown in C:\xampp\htdocs\all-projects\lander\admin\employees.php on line 564
+[14-Nov-2025 01:41:43 Asia/Dhaka] Checkout render aborted: unable to resolve product IDs for checkout profile ID 2
+[14-Nov-2025 01:41:47 Asia/Dhaka] Checkout render aborted: unable to resolve product IDs for checkout profile ID 2
+[14-Nov-2025 02:45:37 Asia/Dhaka] PHP Warning:  session_regenerate_id(): Session ID cannot be regenerated when there is no active session in C:\xampp\htdocs\all-projects\lander\employee\logout.php on line 27
+[14-Nov-2025 02:59:49 Asia/Dhaka] PHP Warning:  session_regenerate_id(): Session ID cannot be regenerated when there is no active session in C:\xampp\htdocs\all-projects\lander\employee\logout.php on line 27
+[14-Nov-2025 02:59:52 Asia/Dhaka] PHP Warning:  session_regenerate_id(): Session ID cannot be regenerated when there is no active session in C:\xampp\htdocs\all-projects\lander\employee\logout.php on line 27
+[14-Nov-2025 03:11:42 Asia/Dhaka] PHP Warning:  session_regenerate_id(): Session ID cannot be regenerated when there is no active session in C:\xampp\htdocs\all-projects\lander\employee\logout.php on line 27
+[14-Nov-2025 03:24:58 Asia/Dhaka] PHP Warning:  Undefined variable $authMessage in C:\xampp\htdocs\all-projects\lander\admin\index.php on line 192
+[14-Nov-2025 03:53:47 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'role' in 'field list' in C:\xampp\htdocs\all-projects\lander\admin\settings.php:19
+Stack trace:
+#0 C:\xampp\htdocs\all-projects\lander\admin\settings.php(19): PDO->prepare('SELECT role FRO...')
+#1 {main}
+  thrown in C:\xampp\htdocs\all-projects\lander\admin\settings.php on line 19
+[14-Nov-2025 04:14:59 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S02]: Base table or view not found: 1146 Table 'lander2.0_db.order_notes' doesn't exist in C:\xampp\htdocs\all-projects\lander\admin\ajax_get_order_details.php:94
+Stack trace:
+#0 C:\xampp\htdocs\all-projects\lander\admin\ajax_get_order_details.php(94): PDO->prepare('SELECT\n        ...')
+#1 {main}
+  thrown in C:\xampp\htdocs\all-projects\lander\admin\ajax_get_order_details.php on line 94
+[14-Nov-2025 05:24:10 Asia/Dhaka] PHP Warning:  Undefined variable $formAction in C:\xampp\htdocs\all-projects\lander\includes\sections\checkout_section.php on line 113
+[14-Nov-2025 05:24:10 Asia/Dhaka] PHP Warning:  Undefined variable $csrfToken in C:\xampp\htdocs\all-projects\lander\includes\sections\checkout_section.php on line 114
+[14-Nov-2025 05:24:10 Asia/Dhaka] PHP Deprecated:  htmlspecialchars(): Passing null to parameter #1 ($string) of type string is deprecated in C:\xampp\htdocs\all-projects\lander\includes\sections\checkout_section.php on line 114
+[14-Nov-2025 05:24:10 Asia/Dhaka] PHP Warning:  Undefined variable $oldInput in C:\xampp\htdocs\all-projects\lander\includes\sections\checkout_section.php on line 115
+[14-Nov-2025 05:24:10 Asia/Dhaka] PHP Warning:  Trying to access array offset on value of type null in C:\xampp\htdocs\all-projects\lander\includes\sections\checkout_section.php on line 115
+[14-Nov-2025 05:24:10 Asia/Dhaka] PHP Deprecated:  htmlspecialchars(): Passing null to parameter #1 ($string) of type string is deprecated in C:\xampp\htdocs\all-projects\lander\includes\sections\checkout_section.php on line 115
+[14-Nov-2025 05:24:10 Asia/Dhaka] PHP Warning:  Undefined variable $defaultShippingOption in C:\xampp\htdocs\all-projects\lander\includes\sections\checkout_section.php on line 116
+[14-Nov-2025 05:24:10 Asia/Dhaka] PHP Deprecated:  htmlspecialchars(): Passing null to parameter #1 ($string) of type string is deprecated in C:\xampp\htdocs\all-projects\lander\includes\sections\checkout_section.php on line 116
+[14-Nov-2025 05:24:10 Asia/Dhaka] PHP Warning:  Undefined array key "id" in C:\xampp\htdocs\all-projects\lander\includes\sections\checkout_section.php on line 141
+[14-Nov-2025 05:24:10 Asia/Dhaka] PHP Warning:  Undefined variable $initialSelectedProductId in C:\xampp\htdocs\all-projects\lander\includes\sections\checkout_section.php on line 141
+[14-Nov-2025 05:24:10 Asia/Dhaka] PHP Warning:  Undefined variable $oldInput in C:\xampp\htdocs\all-projects\lander\includes\sections\checkout_section.php on line 172
+[14-Nov-2025 05:24:10 Asia/Dhaka] PHP Warning:  Trying to access array offset on value of type null in C:\xampp\htdocs\all-projects\lander\includes\sections\checkout_section.php on line 172
+[14-Nov-2025 05:24:10 Asia/Dhaka] PHP Deprecated:  htmlspecialchars(): Passing null to parameter #1 ($string) of type string is deprecated in C:\xampp\htdocs\all-projects\lander\includes\sections\checkout_section.php on line 172
+[14-Nov-2025 05:24:10 Asia/Dhaka] PHP Warning:  Undefined variable $oldInput in C:\xampp\htdocs\all-projects\lander\includes\sections\checkout_section.php on line 177
+[14-Nov-2025 05:24:10 Asia/Dhaka] PHP Warning:  Trying to access array offset on value of type null in C:\xampp\htdocs\all-projects\lander\includes\sections\checkout_section.php on line 177
+[14-Nov-2025 05:24:10 Asia/Dhaka] PHP Deprecated:  htmlspecialchars(): Passing null to parameter #1 ($string) of type string is deprecated in C:\xampp\htdocs\all-projects\lander\includes\sections\checkout_section.php on line 177
+[14-Nov-2025 05:24:10 Asia/Dhaka] PHP Warning:  Undefined variable $oldInput in C:\xampp\htdocs\all-projects\lander\includes\sections\checkout_section.php on line 182
+[14-Nov-2025 05:24:10 Asia/Dhaka] PHP Warning:  Trying to access array offset on value of type null in C:\xampp\htdocs\all-projects\lander\includes\sections\checkout_section.php on line 182
+[14-Nov-2025 05:24:10 Asia/Dhaka] PHP Deprecated:  htmlspecialchars(): Passing null to parameter #1 ($string) of type string is deprecated in C:\xampp\htdocs\all-projects\lander\includes\sections\checkout_section.php on line 182
+[14-Nov-2025 05:24:10 Asia/Dhaka] PHP Warning:  Undefined variable $defaultProductImage in C:\xampp\htdocs\all-projects\lander\includes\sections\checkout_section.php on line 194
+[14-Nov-2025 05:24:10 Asia/Dhaka] PHP Deprecated:  htmlspecialchars(): Passing null to parameter #1 ($string) of type string is deprecated in C:\xampp\htdocs\all-projects\lander\includes\sections\checkout_section.php on line 194
+[14-Nov-2025 05:24:10 Asia/Dhaka] PHP Warning:  Undefined variable $initialProductName in C:\xampp\htdocs\all-projects\lander\includes\sections\checkout_section.php on line 196
+[14-Nov-2025 05:24:10 Asia/Dhaka] PHP Deprecated:  htmlspecialchars(): Passing null to parameter #1 ($string) of type string is deprecated in C:\xampp\htdocs\all-projects\lander\includes\sections\checkout_section.php on line 196
+[14-Nov-2025 05:24:10 Asia/Dhaka] PHP Warning:  Undefined variable $initialQuantity in C:\xampp\htdocs\all-projects\lander\includes\sections\checkout_section.php on line 197
+[14-Nov-2025 05:24:10 Asia/Dhaka] PHP Warning:  Undefined variable $initialSubtotal in C:\xampp\htdocs\all-projects\lander\includes\sections\checkout_section.php on line 199
+[14-Nov-2025 05:24:10 Asia/Dhaka] PHP Deprecated:  number_format(): Passing null to parameter #1 ($num) of type float is deprecated in C:\xampp\htdocs\all-projects\lander\includes\sections\checkout_section.php on line 199
+[14-Nov-2025 05:24:10 Asia/Dhaka] PHP Warning:  Undefined variable $initialSubtotal in C:\xampp\htdocs\all-projects\lander\includes\sections\checkout_section.php on line 203
+[14-Nov-2025 05:24:10 Asia/Dhaka] PHP Deprecated:  number_format(): Passing null to parameter #1 ($num) of type float is deprecated in C:\xampp\htdocs\all-projects\lander\includes\sections\checkout_section.php on line 203
+[14-Nov-2025 05:24:10 Asia/Dhaka] PHP Warning:  Undefined variable $isFreeDelivery in C:\xampp\htdocs\all-projects\lander\includes\sections\checkout_section.php on line 205
+[14-Nov-2025 05:24:10 Asia/Dhaka] PHP Warning:  Undefined variable $initialDeliveryCharge in C:\xampp\htdocs\all-projects\lander\includes\sections\checkout_section.php on line 207
+[14-Nov-2025 05:24:10 Asia/Dhaka] PHP Deprecated:  number_format(): Passing null to parameter #1 ($num) of type float is deprecated in C:\xampp\htdocs\all-projects\lander\includes\sections\checkout_section.php on line 207
+[14-Nov-2025 05:24:10 Asia/Dhaka] PHP Warning:  Undefined variable $initialTotal in C:\xampp\htdocs\all-projects\lander\includes\sections\checkout_section.php on line 211
+[14-Nov-2025 05:24:10 Asia/Dhaka] PHP Deprecated:  number_format(): Passing null to parameter #1 ($num) of type float is deprecated in C:\xampp\htdocs\all-projects\lander\includes\sections\checkout_section.php on line 211
+[14-Nov-2025 05:24:10 Asia/Dhaka] PHP Warning:  Undefined variable $isFreeDelivery in C:\xampp\htdocs\all-projects\lander\includes\sections\checkout_section.php on line 215
+[14-Nov-2025 05:24:10 Asia/Dhaka] PHP Warning:  Undefined variable $deliveryOptions in C:\xampp\htdocs\all-projects\lander\includes\sections\checkout_section.php on line 218
+[14-Nov-2025 05:24:10 Asia/Dhaka] PHP Warning:  foreach() argument must be of type array|object, null given in C:\xampp\htdocs\all-projects\lander\includes\sections\checkout_section.php on line 218
+[14-Nov-2025 05:24:10 Asia/Dhaka] PHP Warning:  Undefined variable $isFreeDelivery in C:\xampp\htdocs\all-projects\lander\includes\sections\checkout_section.php on line 229
+[14-Nov-2025 05:24:10 Asia/Dhaka] PHP Warning:  Undefined variable $isFreeDelivery in C:\xampp\htdocs\all-projects\lander\includes\sections\checkout_section.php on line 250
+[14-Nov-2025 07:58:38 Asia/Dhaka] PHP Parse error:  syntax error, unexpected token "endif", expecting end of file in C:\xampp\htdocs\all-projects\lander\includes\sections\checkout_section.php on line 408
+[14-Nov-2025 11:00:15 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'p.compare_price' in 'field list' in C:\xampp\htdocs\all-projects\lander\includes\sections\checkout_section.php:86
+Stack trace:
+#0 C:\xampp\htdocs\all-projects\lander\includes\sections\checkout_section.php(86): PDO->prepare('SELECT p.id, p....')
+#1 C:\xampp\htdocs\all-projects\lander\landing\ai-combo-offer.php(232): require('C:\\xampp\\htdocs...')
+#2 {main}
+  thrown in C:\xampp\htdocs\all-projects\lander\includes\sections\checkout_section.php on line 86
+[14-Nov-2025 11:30:30 Asia/Dhaka] PHP Warning:  Undefined variable $authMessage in C:\xampp\htdocs\all-projects\lander\admin\index.php on line 192
+[14-Nov-2025 11:30:34 Asia/Dhaka] PHP Warning:  Undefined variable $authMessage in C:\xampp\htdocs\all-projects\lander\admin\index.php on line 192
+[14-Nov-2025 12:44:31 Asia/Dhaka] PHP Fatal error:  Uncaught Error: Call to undefined function baby_katha_tracking_csrf_token() in C:\xampp\htdocs\all-projects\lander\ajax\ajax_auth.php:11
+Stack trace:
+#0 C:\xampp\htdocs\all-projects\lander\ajax\index.php(7): require_once()
+#1 {main}
+  thrown in C:\xampp\htdocs\all-projects\lander\ajax\ajax_auth.php on line 11
+[14-Nov-2025 12:46:21 Asia/Dhaka] PHP Fatal error:  Uncaught Error: Call to undefined function baby_katha_tracking_csrf_token() in C:\xampp\htdocs\all-projects\lander\ajax\ajax_auth.php:11
+Stack trace:
+#0 C:\xampp\htdocs\all-projects\lander\ajax\index.php(7): require_once()
+#1 {main}
+  thrown in C:\xampp\htdocs\all-projects\lander\ajax\ajax_auth.php on line 11
+[14-Nov-2025 12:55:15 Asia/Dhaka] PHP Fatal error:  Uncaught Error: Call to undefined function baby_katha_tracking_csrf_token() in C:\xampp\htdocs\all-projects\lander\ajax\ajax_auth.php:11
+Stack trace:
+#0 C:\xampp\htdocs\all-projects\lander\ajax\index.php(7): require_once()
+#1 {main}
+  thrown in C:\xampp\htdocs\all-projects\lander\ajax\ajax_auth.php on line 11
+[14-Nov-2025 12:55:23 Asia/Dhaka] PHP Fatal error:  Uncaught Error: Call to undefined function baby_katha_tracking_csrf_token() in C:\xampp\htdocs\all-projects\lander\ajax\ajax_auth.php:11
+Stack trace:
+#0 C:\xampp\htdocs\all-projects\lander\ajax\index.php(7): require_once()
+#1 {main}
+  thrown in C:\xampp\htdocs\all-projects\lander\ajax\ajax_auth.php on line 11
+[14-Nov-2025 13:05:01 Asia/Dhaka] PHP Fatal error:  Uncaught Error: Call to undefined function baby_katha_landing_tracking_overrides() in C:\xampp\htdocs\all-projects\lander\landing\ai-combo-offer.php:10
+Stack trace:
+#0 {main}
+  thrown in C:\xampp\htdocs\all-projects\lander\landing\ai-combo-offer.php on line 10
+[14-Nov-2025 13:05:13 Asia/Dhaka] PHP Fatal error:  Uncaught Error: Call to undefined function baby_katha_landing_tracking_overrides() in C:\xampp\htdocs\all-projects\lander\landing\ai-combo-offer.php:10
+Stack trace:
+#0 {main}
+  thrown in C:\xampp\htdocs\all-projects\lander\landing\ai-combo-offer.php on line 10
+[14-Nov-2025 13:05:27 Asia/Dhaka] PHP Fatal error:  Uncaught Error: Call to undefined function baby_katha_landing_tracking_overrides() in C:\xampp\htdocs\all-projects\lander\landing\babay-pillow.php:8
+Stack trace:
+#0 {main}
+  thrown in C:\xampp\htdocs\all-projects\lander\landing\babay-pillow.php on line 8
+[14-Nov-2025 13:05:44 Asia/Dhaka] PHP Fatal error:  Uncaught Error: Call to undefined function baby_katha_landing_tracking_overrides() in C:\xampp\htdocs\all-projects\lander\landing\baby-safe-triangular-slope.php:8
+Stack trace:
+#0 {main}
+  thrown in C:\xampp\htdocs\all-projects\lander\landing\baby-safe-triangular-slope.php on line 8
+[14-Nov-2025 16:07:24 Asia/Dhaka] PHP Fatal error:  Uncaught Error: Call to undefined function baby_katha_landing_tracking_overrides() in C:\xampp\htdocs\all-projects\lander\landing\baby-naksi-katha-winter.php:8
+Stack trace:
+#0 C:\xampp\htdocs\all-projects\lander\system\master_template.php(51): require()
+#1 {main}
+  thrown in C:\xampp\htdocs\all-projects\lander\landing\baby-naksi-katha-winter.php on line 8
+[14-Nov-2025 16:07:39 Asia/Dhaka] PHP Fatal error:  Uncaught Error: Call to undefined function baby_katha_landing_tracking_overrides() in C:\xampp\htdocs\all-projects\lander\landing\baby-diaper.php:8
+Stack trace:
+#0 C:\xampp\htdocs\all-projects\lander\system\master_template.php(51): require()
+#1 {main}
+  thrown in C:\xampp\htdocs\all-projects\lander\landing\baby-diaper.php on line 8
+[14-Nov-2025 16:10:27 Asia/Dhaka] PHP Fatal error:  Uncaught Error: Call to undefined function baby_katha_landing_tracking_overrides() in C:\xampp\htdocs\all-projects\lander\landing\alargy-sales.php:8
+Stack trace:
+#0 C:\xampp\htdocs\all-projects\lander\system\master_template.php(51): require()
+#1 {main}
+  thrown in C:\xampp\htdocs\all-projects\lander\landing\alargy-sales.php on line 8
+[14-Nov-2025 19:47:14 Asia/Dhaka] PHP Warning:  Undefined variable $authMessage in C:\xampp\htdocs\all-projects\lander\admin\index.php on line 192
+[14-Nov-2025 19:48:43 Asia/Dhaka] PHP Warning:  Undefined variable $authMessage in C:\xampp\htdocs\all-projects\lander\admin\index.php on line 192
+[14-Nov-2025 20:37:46 Asia/Dhaka] PHP Warning:  session_regenerate_id(): Session ID cannot be regenerated when there is no active session in C:\xampp\htdocs\all-projects\lander\employee\logout.php on line 27
+[14-Nov-2025 20:39:08 Asia/Dhaka] PHP Warning:  Undefined variable $authMessage in C:\xampp\htdocs\all-projects\lander\admin\index.php on line 192

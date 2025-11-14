@@ -1,44 +1,4 @@
-<?php
-require_once __DIR__ . '/../system/bootstrap.php';
-// This is your new, "self-aware" landing page template.
-require_once __DIR__ . '/../tracking/helpers.php';
-$pdo = baby_katha_db();
-
-// 1. Get the current page's filename
-$current_page_filename = basename(__FILE__);
-$pageTracking = baby_katha_fetch_landing_page($pdo, $current_page_filename);
-$pageTrackingOverrides = baby_katha_landing_tracking_overrides($pageTracking);
-if ($pageTrackingOverrides !== []) {
-    baby_katha_set_tracking_override($pageTrackingOverrides);
-}
-
-// 2. Find the assigned checkout profile ID from the database
-$config_stmt = $pdo->prepare("SELECT checkout_profile_id FROM landing_page_configs WHERE page_filename = ?");
-$config_stmt->execute([$current_page_filename]);
-$profile_id = $config_stmt->fetchColumn();
-
-// 3. Fetch the complete profile and product data if an ID was found
-$checkoutProfile = null;
-if ($profile_id) {
-    // Fetch the main profile details
-    $stmt = $pdo->prepare("SELECT * FROM checkout_profiles WHERE id = ?");
-    $stmt->execute([$profile_id]);
-    $checkoutProfile = $stmt->fetch(PDO::FETCH_ASSOC);
-
-    if ($checkoutProfile) {
-        // Fetch the associated products
-        $prod_stmt = $pdo->prepare(
-            "SELECT p.name, p.price, p.image_url 
-             FROM products p 
-             JOIN checkout_profile_products cpp ON p.id = cpp.product_id 
-             WHERE cpp.checkout_profile_id = ?"
-        );
-        $prod_stmt->execute([$checkoutProfile['id']]);
-        $checkoutProfile['products'] = $prod_stmt->fetchAll(PDO::FETCH_ASSOC);
-    }
-}
-?>
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="bn">
 <head>
     <meta charset="UTF-8">
@@ -53,11 +13,8 @@ if ($profile_id) {
     <style>
         body { font-family: 'Hind Siliguri', sans-serif; }
     </style>
-  <?php baby_katha_render_tracking_head_assets(); ?>
 </head>
 <body>
-<?php baby_katha_render_tracking_body_assets(); ?>
-
     <!-- ======================================================= -->
     <!-- ============= YOUR LANDING PAGE CONTENT HERE ========== -->
     <!-- ======================================================= -->
@@ -88,5 +45,7 @@ if ($profile_id) {
 
 </body>
 </html>
+
+
 
 

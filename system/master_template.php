@@ -1,103 +1,134 @@
 <?php
 declare(strict_types=1);
 
+header('Content-Type: text/html; charset=utf-8');
+
 require_once __DIR__ . '/bootstrap.php';
+require_once __DIR__ . '/../tracking/helpers.php';
 
-$pdo = baby_katha_db();
-$currentFilename = basename($_SERVER['SCRIPT_NAME'] ?? '');
+/**
+ * Include a tracking snippet and normalize the response.
+ */
+function lander_render_tracking_snippet(string $relativePath, array $vars = []): array
+{
+    $path = LANDER_ROOT_PATH . '/' . ltrim($relativePath, '/');
+    if (!is_file($path)) {
+        return ['head' => '', 'body' => ''];
+    }
 
-if ($currentFilename === '') {
-    http_response_code(500);
-    echo '<main style="font-family:Inter,system-ui;padding:4rem 1rem;text-align:center;color:#b91c1c;">';
-    echo '<h1 style="font-size:2rem;margin-bottom:0.5rem;">Landing page filename missing.</h1>';
-    echo '<p>Please ensure this template is included from a physical landing page file.</p>';
-    echo '</main>';
+    extract($vars, EXTR_SKIP);
+    $LANDER_TRACKING_SNIPPET_MODE = true;
+    $result = include $path;
+
+    if (!is_array($result)) {
+        return ['head' => '', 'body' => ''];
+    }
+
+    return [
+        'head' => trim((string)($result['head'] ?? '')),
+        'body' => trim((string)($result['body'] ?? '')),
+    ];
+}
+
+$requestedPage = baby_katha_array_string($_GET, 'page');
+
+if ($requestedPage === '') {
+    http_response_code(404);
+    echo 'Landing page not specified.';
     exit;
 }
 
-try {
-    $landingPage = baby_katha_fetch_landing_page($pdo, $currentFilename);
-    $structureJson = $landingPage['page_structure'] ?? '';
-    $structure = $structureJson ? json_decode($structureJson, true) : null;
-} catch (Throwable $e) {
-    $structure = null;
+$safeFilename = basename($requestedPage);
+$landingPath = LANDER_ROOT_PATH . '/landing/' . $safeFilename;
+
+if (!is_file($landingPath) || !is_readable($landingPath)) {
+    http_response_code(404);
+    echo 'Landing page not found.';
+    exit;
 }
 
-$checkoutProfileId = null;
+$tracking_config = baby_katha_get_effective_tracking_config_for_page($safeFilename);
+$checkoutProfile = null;
+$current_page_filename = $safeFilename;
+$landingPageFilename = $safeFilename;
+
 try {
-    $cfgStmt = $pdo->prepare('SELECT checkout_profile_id FROM landing_page_configs WHERE page_filename = ? LIMIT 1');
-    $cfgStmt->execute([$currentFilename]);
-    $profileId = $cfgStmt->fetchColumn();
+    $pdo = baby_katha_db();
+
+    $configStmt = $pdo->prepare('SELECT checkout_profile_id FROM landing_page_configs WHERE page_filename = ? LIMIT 1');
+    $configStmt->execute([$safeFilename]);
+    $profileId = $configStmt->fetchColumn();
+
     if ($profileId) {
-        $checkoutProfileId = (int)$profileId;
+        $profileStmt = $pdo->prepare('SELECT * FROM checkout_profiles WHERE id = ? LIMIT 1');
+        $profileStmt->execute([$profileId]);
+        $profile = $profileStmt->fetch(PDO::FETCH_ASSOC);
+
+        if ($profile) {
+            $productsStmt = $pdo->prepare(
+                'SELECT p.* FROM products p
+                 INNER JOIN checkout_profile_products cpp ON p.id = cpp.product_id
+                 WHERE cpp.checkout_profile_id = ? AND p.deleted_at IS NULL'
+            );
+            $productsStmt->execute([$profileId]);
+            $profile['products'] = $productsStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+            $profile['page_filename'] = $safeFilename;
+            $checkoutProfile = $profile;
+        }
     }
 } catch (Throwable $e) {
-    error_log('Unable to load checkout profile for ' . $currentFilename . ': ' . $e->getMessage());
+    $checkoutProfile = null;
 }
 
-$hasStructure = is_array($structure) && !empty($structure);
+ob_start();
+require $landingPath;
+$landingHtml = ob_get_clean();
 
-if ($hasStructure) {
-    $sectionIds = array_values(array_unique(array_filter(array_map(
-        static function ($entry) {
-            $id = $entry['section_id'] ?? $entry['id'] ?? null;
-            return is_numeric($id) ? (int)$id : null;
-        },
-        $structure
-    ), static fn ($value) => $value !== null && $value > 0)));
+$planSlug = strtolower((string)($tracking_config['tracking_plan'] ?? 'essential'));
+$headSnippets = [];
+$bodySnippets = [];
 
-    $sectionMap = [];
-    if (!empty($sectionIds)) {
-        $placeholders = implode(',', array_fill(0, count($sectionIds), '?'));
-        $stmt = $pdo->prepare("SELECT id, html_code FROM sections WHERE id IN ($placeholders)");
-        $stmt->execute($sectionIds);
-        foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) ?: [] as $row) {
-            $sectionMap[(int)$row['id']] = (string)($row['html_code'] ?? '');
-        }
+$appendSnippet = static function (array $chunk) use (&$headSnippets, &$bodySnippets): void {
+    if (!empty($chunk['head'])) {
+        $headSnippets[] = $chunk['head'];
     }
-
-    foreach ($structure as $entry) {
-        $status = strtolower((string)($entry['visibility_status'] ?? $entry['status'] ?? 'visible'));
-        if ($status === 'hidden') {
-            continue;
-        }
-
-        $htmlOverride = (isset($entry['html']) && is_string($entry['html']) && $entry['html'] !== '')
-            ? $entry['html']
-            : null;
-
-        if ($htmlOverride !== null) {
-            echo $htmlOverride;
-            continue;
-        }
-
-        $sectionId = $entry['section_id'] ?? $entry['id'] ?? null;
-        $sectionId = is_numeric($sectionId) ? (int)$sectionId : null;
-        if ($sectionId === null || !isset($sectionMap[$sectionId])) {
-            continue;
-        }
-
-        echo $sectionMap[$sectionId];
+    if (!empty($chunk['body'])) {
+        $bodySnippets[] = $chunk['body'];
     }
-} else {
-    echo '<main style="font-family:Inter,system-ui;padding:4rem 1rem;text-align:center;color:#475569;">';
-    echo '<h1 style="font-size:2.5rem;margin-bottom:1rem;">This landing page has no visual layout yet.</h1>';
-    echo '<p style="font-size:1rem;">Open the admin Visual Builder to add sections and publish the page.</p>';
-    echo '</main>';
+};
+
+$appendSnippet(lander_render_tracking_snippet('tracking/bootstrap.php', compact('tracking_config')));
+
+if (!empty($tracking_config['pixel_id'])) {
+    $appendSnippet(lander_render_tracking_snippet('tracking/pixel.php', compact('tracking_config')));
 }
 
-// --- Dynamic checkout injection ----------------------------------------------------
-if ($checkoutProfileId) {
-    $checkoutHelperPath = LANDER_ROOT_PATH . '/includes/landing_checkout_helper.php';
-    if (is_file($checkoutHelperPath)) {
-        require_once $checkoutHelperPath;
-        baby_katha_render_landing_checkout_by_profile_id($checkoutProfileId);
+if (in_array($planSlug, ['robust', 'elite'], true)) {
+    $appendSnippet(lander_render_tracking_snippet('tracking/capi.php', compact('tracking_config')));
+}
+
+if ($planSlug === 'elite') {
+    $appendSnippet(lander_render_tracking_snippet('tracking/google_tag.php', compact('tracking_config')));
+    $appendSnippet(lander_render_tracking_snippet('tracking/datalayer.php', compact('tracking_config')));
+}
+
+$headPayload = implode("\n", array_filter($headSnippets));
+if ($headPayload !== '') {
+    if (stripos($landingHtml, '</head>') !== false) {
+        $landingHtml = preg_replace('/<\/head>/i', $headPayload . "\n</head>", $landingHtml, 1);
     } else {
-        error_log('landing_checkout_helper.php missing while rendering ' . $currentFilename);
+        $landingHtml = $headPayload . "\n" . $landingHtml;
     }
-} elseif (function_exists('baby_katha_current_admin') && baby_katha_current_admin() !== null) {
-    echo '<div style="border:1px dashed #f97316;background:#fff7ed;color:#9a3412;padding:16px;margin:24px auto;max-width:720px;font-family:Inter,system-ui;">'
-        . '<strong>Admin Notice:</strong> No checkout profile is assigned to <em>' . htmlspecialchars($currentFilename) . '</em>.'
-        . ' Assign one from <strong>Admin &gt; Landing Pages</strong> to enable the checkout form.'
-        . '</div>';
 }
+
+$bodyPayload = implode("\n", array_filter($bodySnippets));
+if ($bodyPayload !== '') {
+    if (preg_match('/<body[^>]*>/i', $landingHtml, $matches, PREG_OFFSET_CAPTURE)) {
+        $pos = $matches[0][1] + strlen($matches[0][0]);
+        $landingHtml = substr($landingHtml, 0, $pos) . "\n" . $bodyPayload . "\n" . substr($landingHtml, $pos);
+    } else {
+        $landingHtml .= "\n" . $bodyPayload;
+    }
+}
+
+echo $landingHtml;

@@ -32,6 +32,8 @@ if ($sessionToken === '' || !hash_equals($sessionToken, $csrfToken)) {
 
 $allowedStatuses = [
     'pending',
+    'processing',
+    'processed',
     'confirmed',
     'shipped',
     'delivered',

@@ -8,6 +8,8 @@ baby_katha_require_admin();
 
 $pdo = baby_katha_db();
 
+baby_katha_products_ensure_size_options_column($pdo);
+
 $uploadDirectory = __DIR__ . '/../storage/uploads/products/';
 $uploadPrefix = 'storage/uploads/products/';
 if (!is_dir($uploadDirectory)) {
@@ -128,12 +130,15 @@ if (!function_exists('lander_product_image_url')) {
             return null;
         }
 
-        if (preg_match('#^https?://#i', $clean)) {
-            return $clean;
+        $normalizedClean = str_replace('\\', '/', $clean);
+        if (preg_match('#^https?://#i', $normalizedClean)) {
+            return $normalizedClean;
         }
 
+        $uploadsPrefix = 'storage/uploads/products/';
+        $uploadsPrefixLower = strtolower($uploadsPrefix);
+
         // When legacy data stored the absolute filesystem path, trim it down to a web path.
-        $normalizedClean = str_replace('\\', '/', $clean);
         static $projectRootNormalized = null;
         if ($projectRootNormalized === null) {
             $projectRoot = realpath(__DIR__ . '/..') ?: (__DIR__ . '/..');
@@ -141,15 +146,38 @@ if (!function_exists('lander_product_image_url')) {
         }
 
         $candidateLower = strtolower($normalizedClean);
-        if (strpos($candidateLower, $projectRootNormalized) === 0) {
+        if ($projectRootNormalized !== '' && strpos($candidateLower, $projectRootNormalized) === 0) {
             $normalizedClean = ltrim(substr($normalizedClean, strlen($projectRootNormalized)), '/');
+            $candidateLower = strtolower($normalizedClean);
         }
 
+        $pos = strpos($candidateLower, $uploadsPrefixLower);
+        if ($pos !== false) {
+            $normalizedClean = substr($normalizedClean, $pos);
+        } elseif ($normalizedClean !== '') {
+            // If only a filename (no slash) was stored, prefix it with the uploads directory.
+            if (strpos($normalizedClean, '/') === false) {
+                $normalizedClean = $uploadsPrefix . $normalizedClean;
+            } else {
+                $normalizedClean = $uploadsPrefix . ltrim($normalizedClean, '/');
+            }
+        }
+
+        $normalizedClean = ltrim(str_replace('\\', '/', $normalizedClean), '/');
         if ($normalizedClean === '') {
             return null;
         }
 
-        return rtrim(BASE_URL, '/') . '/' . ltrim($normalizedClean, '/');
+        $segments = array_map(
+            static fn(string $segment): string => rawurlencode($segment),
+            array_filter(explode('/', $normalizedClean), static fn(string $segment): bool => $segment !== '')
+        );
+
+        if (empty($segments)) {
+            return null;
+        }
+
+        return rtrim(BASE_URL, '/') . '/' . implode('/', $segments);
     }
 }
 
@@ -169,6 +197,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stockRaw = baby_katha_array_string($_POST, 'stock_quantity');
         $status = baby_katha_array_string($_POST, 'status');
         $existingImage = baby_katha_array_string($_POST, 'existing_image', '', false);
+        $sizeOptionsRaw = baby_katha_array_string($_POST, 'size_options_raw', '', false);
+        $normalizedSizeOptions = baby_katha_parse_size_options_input($sizeOptionsRaw);
+        $sizeOptionsJson = !empty($normalizedSizeOptions)
+            ? json_encode($normalizedSizeOptions, JSON_UNESCAPED_UNICODE)
+            : null;
 
         $errors = [];
         if ($name === '') {
@@ -238,6 +271,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                          price = :price,
                          stock_quantity = :stock_quantity,
                          status = :status,
+                         size_options = :size_options,
                          image_url = :image_url,
                          updated_at = NOW()
                      WHERE id = :id'
@@ -250,14 +284,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'price' => $price,
                     'stock_quantity' => $stock,
                     'status' => $status,
+                    'size_options' => $sizeOptionsJson,
                     'image_url' => $imagePath,
                     'id' => $productId,
                 ]);
                 $message = 'Product updated successfully.';
             } else {
                 $insertStmt = $pdo->prepare(
-                    'INSERT INTO products (name, sku, category_id, description, price, stock_quantity, status, image_url, created_at, updated_at)
-                     VALUES (:name, :sku, :category_id, :description, :price, :stock_quantity, :status, :image_url, NOW(), NOW())'
+                    'INSERT INTO products (name, sku, category_id, description, price, stock_quantity, status, image_url, size_options, created_at, updated_at)
+                     VALUES (:name, :sku, :category_id, :description, :price, :stock_quantity, :status, :image_url, :size_options, NOW(), NOW())'
                 );
                 $insertStmt->execute([
                     'name' => $name,
@@ -268,6 +303,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'stock_quantity' => $stock,
                     'status' => $status,
                     'image_url' => $imagePath,
+                    'size_options' => $sizeOptionsJson,
                 ]);
                 $message = 'Product created successfully.';
             }
@@ -335,6 +371,7 @@ $productsStmt = $pdo->query(
             p.stock_quantity,
             p.status,
             p.image_url,
+            p.size_options,
             p.category_id,
             c.name AS category_name
      FROM products p
@@ -433,6 +470,8 @@ $statusBadges = [
                         <?php
                         $imageUrl = lander_product_image_url($product['image_url'] ?? null)
                             ?? 'https://via.placeholder.com/80x80.png?text=Product';
+                        $normalizedImageValue = lander_normalize_product_image_path($product['image_url'] ?? null, $uploadPrefix);
+                        $dataImageValue = $normalizedImageValue ?? ($product['image_url'] ?? '');
                         $status = $product['status'] ?? 'Draft';
                         $badgeClass = $statusBadges[$status] ?? $statusBadges['Draft'];
                         ?>
@@ -475,7 +514,8 @@ $statusBadges = [
                                         data-price="<?php echo htmlspecialchars(number_format((float)$product['price'], 2, '.', ''), ENT_QUOTES, 'UTF-8'); ?>"
                                         data-stock="<?php echo htmlspecialchars((string)(int)$product['stock_quantity'], ENT_QUOTES, 'UTF-8'); ?>"
                                         data-status="<?php echo htmlspecialchars($status, ENT_QUOTES, 'UTF-8'); ?>"
-                                        data-image="<?php echo htmlspecialchars($product['image_url'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
+                                        data-image="<?php echo htmlspecialchars($dataImageValue, ENT_QUOTES, 'UTF-8'); ?>"
+                                        data-sizes="<?php echo htmlspecialchars(baby_katha_size_options_to_text($product['size_options'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>">
                                         Edit
                                     </button>
                                     <button
@@ -574,6 +614,18 @@ $statusBadges = [
                           class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"></textarea>
             </div>
 
+            <div class="md:col-span-2">
+                <label for="productSizes" class="text-sm font-medium text-gray-700">Size Options (one per line)</label>
+                <textarea id="productSizes"
+                          name="size_options_raw"
+                          rows="4"
+                          placeholder="0-3 Months | s&#10;3-15 Months | m&#10;15-36 Months | l"
+                          class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"></textarea>
+                <p class="mt-1 text-xs text-gray-500">
+                    Define each size on its own line using <strong>Label</strong> or <strong>Label | value</strong>. The value is optional and can be a short code like <code>m</code> or <code>l</code>.
+                </p>
+            </div>
+
             <div class="grid gap-4 md:grid-cols-2">
                 <div>
                     <label for="productPrice" class="text-sm font-medium text-gray-700">Price (<?php echo htmlspecialchars($currencyCode, ENT_QUOTES, 'UTF-8'); ?>)</label>
@@ -668,6 +720,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const productImageInput = document.getElementById('productImage');
     const productImagePreview = document.getElementById('productImagePreview');
     const productImagePreviewWrapper = document.getElementById('productImagePreviewWrapper');
+    const productSizesInput = document.getElementById('productSizes');
     const addProductBtn = document.getElementById('addProductBtn');
     const deleteModal = document.getElementById('deleteModal');
     const deleteProductName = document.getElementById('deleteProductName');
@@ -715,6 +768,9 @@ document.addEventListener('DOMContentLoaded', () => {
         productActionField.value = 'create_product';
         productIdField.value = '';
         existingImageField.value = '';
+        if (productSizesInput) {
+            productSizesInput.value = '';
+        }
         clearPreview();
     };
 
@@ -738,6 +794,9 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('productPrice').value = button.dataset.price || '';
         document.getElementById('productStock').value = button.dataset.stock || '';
         document.getElementById('productStatus').value = button.dataset.status || '';
+        if (productSizesInput) {
+            productSizesInput.value = button.dataset.sizes || '';
+        }
 
         existingImageField.value = button.dataset.image || '';
         setPreview(button.dataset.image || '');

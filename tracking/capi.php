@@ -1,8 +1,13 @@
 <?php
 declare(strict_types=1);
 
-require_once __DIR__ . '/../system/bootstrap.php';
+require_once __DIR__ . '/../includes/config.php';
+require_once __DIR__ . '/../includes/functions.php';
 require_once __DIR__ . '/helpers.php';
+
+if (!empty($LANDER_TRACKING_SNIPPET_MODE)) {
+    return ['head' => '', 'body' => ''];
+}
 
 header('Content-Type: application/json');
 
@@ -26,7 +31,7 @@ if (!is_array($payload)) {
     exit;
 }
 
-$pixelId = '1394355322303702';
+$pixelId = '111222333444';
 $accessToken = 'EAATT7NmMZBOYBPzLL3k6aWpfPs9bxt6lv9bNPQPpoQ66zlU04kjRlisRZCrbNO9GaNHH2pZAQwsE4RDg4SXzc0Rb4NHwg9ZCEGOoeOtoiNY85gcBrl6m0KZA4W1ZBm24Iv2GTfC4CPYBj3vOVP1KWsUTu5x4dRZCbgeYZCsUC7AbOgfpLC2UAUHso5toQ60f9SzaMwZDZD';
 
 if ($pixelId === '' || $accessToken === '') {

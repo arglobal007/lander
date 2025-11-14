@@ -17,6 +17,7 @@ require_once $rootPath . '/config.php';
 // Database + helper layer.
 require_once $rootPath . '/includes/db.php';
 require_once $rootPath . '/includes/functions.php';
+require_once $rootPath . '/tracking/helpers.php';
 
 // Ensure PDO connection is initialized up front.
 baby_katha_db();

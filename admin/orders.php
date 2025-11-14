@@ -1,821 +1,1094 @@
 <?php
+declare(strict_types=1);
+
 require_once __DIR__ . '/../system/bootstrap.php';
-// --- STEP 1: PHP API LOGIC (NO HTML OUTPUT HERE) ---
+require_once __DIR__ . '/orders_service.php';
+
+baby_katha_require_admin();
+
 $pdo = baby_katha_db();
+$currentAdmin = baby_katha_current_admin() ?? [];
+$scope = lander_orders_scope($pdo, $currentAdmin);
+$csrfToken = lander_orders_csrf_token();
 
-// --- THE ENTIRE PHP API LOGIC SECTION REMAINS UNCHANGED ---
-// --- It correctly handles all backend actions (fetch, add, update, delete). ---
-if (!empty($_POST['action'])) {
-    header('Content-Type: application/json');
-    $action = baby_katha_array_string($_POST, 'action');
-    if ($action === '') {
-        echo json_encode(['success' => false, 'message' => 'Invalid action specified.']);
-        exit;
-    }
+$filters = lander_orders_parse_filters($_GET ?? [], $scope);
+$ordersResult = lander_orders_fetch_orders($pdo, $filters, $scope);
+$kpis = lander_orders_fetch_metrics($pdo, $filters, $scope);
 
-    try {
-        switch ($action) {
-            case 'fetch_orders':
-                $search = baby_katha_array_string($_POST, 'search');
-                $status_filter = baby_katha_array_string($_POST, 'status');
-                $sql = "SELECT 
-                            o.*,
-                            GROUP_CONCAT(p.name SEPARATOR '||') AS product_names,
-                            MAX(COALESCE(lp.id, lp_fallback.id)) AS landing_page_id,
-                            MAX(COALESCE(lp.title, lp_fallback.title)) AS landing_title,
-                            MAX(COALESCE(lp.filename, lp_fallback.filename, o.source_filename)) AS landing_filename
-                        FROM orders AS o
-                        LEFT JOIN order_items AS oi ON o.id = oi.order_id
-                        LEFT JOIN products AS p ON oi.product_id = p.id
-                        LEFT JOIN landing_pages AS lp ON lp.id = o.source_landing_page_id
-                        LEFT JOIN landing_pages AS lp_fallback ON lp_fallback.filename = o.source_filename
-                        WHERE 1=1";
-                $params = [];
+$options = [
+    'statuses' => lander_orders_status_options(),
+    'per_page' => lander_orders_per_page_options(),
+    'employees' => !empty($scope['is_admin']) ? lander_orders_collect_employees($pdo) : [],
+    'landing_pages' => lander_orders_collect_landing_pages($pdo),
+];
 
-                if (!empty($search)) {
-                    $sql .= " AND (o.order_number LIKE ? OR o.customer_name LIKE ? OR o.customer_phone LIKE ?)";
-                    $likeSearch = '%' . $search . '%';
-                    $params[] = $likeSearch;
-                    $params[] = $likeSearch;
-                    $params[] = $likeSearch;
-                }
-                if (!empty($status_filter)) {
-                    $sql .= " AND o.status = ?";
-                    $params[] = $status_filter;
-                }
-                $sql .= " GROUP BY o.id ORDER BY o.order_date DESC";
-                
-                $stmt = $pdo->prepare($sql);
-                $stmt->execute($params);
-                $orders = $stmt->fetchAll(PDO::FETCH_ASSOC);
+$bootstrap = [
+    'filters' => $filters,
+    'orders' => $ordersResult['orders'],
+    'pagination' => [
+        'page' => $ordersResult['page'],
+        'per_page' => $ordersResult['per_page'],
+        'pages' => $ordersResult['pages'],
+        'total' => $ordersResult['total'],
+        'from' => $ordersResult['from'],
+        'to' => $ordersResult['to'],
+    ],
+    'kpis' => $kpis,
+    'scope' => $scope,
+    'options' => $options,
+    'csrf' => $csrfToken,
+];
 
-                $summary_sql = "SELECT status, COUNT(id) as count FROM orders GROUP BY status";
-                $counts = $pdo->query($summary_sql)->fetchAll(PDO::FETCH_KEY_PAIR);
+$bootstrapJson = json_encode($bootstrap, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
-                echo json_encode(['success' => true, 'orders' => $orders, 'summary' => $counts]);
-                break;
-
-            case 'fetch_products':
-                $stmt = $pdo->query("SELECT id, name, price FROM products WHERE status = 'Published' AND deleted_at IS NULL ORDER BY name ASC");
-                echo json_encode(['success' => true, 'products' => $stmt->fetchAll(PDO::FETCH_ASSOC)]);
-                break;
-            
-            case 'fetch_order_details':
-                $orderIdRaw = $_POST['order_id'] ?? 0;
-                $order_id = is_numeric($orderIdRaw) ? (int)$orderIdRaw : 0;
-                $stmt = $pdo->prepare("SELECT id, customer_name, customer_email, customer_phone, shipping_address, order_number FROM orders WHERE id = ?");
-                $stmt->execute([$order_id]);
-                $order = $stmt->fetch(PDO::FETCH_ASSOC);
-
-                if ($order) {
-                    $item_stmt = $pdo->prepare("SELECT product_id FROM order_items WHERE order_id = ?");
-                    $item_stmt->execute([$order_id]);
-                    $product_ids = $item_stmt->fetchAll(PDO::FETCH_COLUMN, 0);
-                    $order['product_ids'] = $product_ids;
-                    echo json_encode(['success' => true, 'order' => $order]);
-                } else {
-                    echo json_encode(['success' => false, 'message' => 'Order not found.']);
-                }
-                break;
-
-            case 'add_order':
-                $pdo->beginTransaction();
-                $order_number = 'ORD-' . date('ymd') . '-' . strtoupper(uniqid());
-
-                $rawProductIds = $_POST['products'] ?? [];
-                if (!is_array($rawProductIds)) {
-                    $rawProductIds = [];
-                }
-                $product_ids = array_map('intval', array_filter(
-                    $rawProductIds,
-                    static function ($value): bool {
-                        return is_numeric($value);
-                    }
-                ));
-
-                $total_amount = 0.0;
-                $prices = [];
-                if (!empty($product_ids)) {
-                    $in_qs = implode(',', array_fill(0, count($product_ids), '?'));
-                    $price_stmt = $pdo->prepare("SELECT id, price FROM products WHERE id IN ($in_qs) AND deleted_at IS NULL");
-                    $price_stmt->execute($product_ids);
-                    while ($row = $price_stmt->fetch(PDO::FETCH_ASSOC)) {
-                        $productId = (int)$row['id'];
-                        $productPrice = (float)$row['price'];
-                        $prices[$productId] = $productPrice;
-                        $total_amount += $productPrice;
-                    }
-                }
-
-                $customerName = baby_katha_array_string($_POST, 'customer_name');
-                $customerEmail = baby_katha_array_string($_POST, 'customer_email');
-                $customerPhone = baby_katha_array_string($_POST, 'customer_phone');
-                $shippingAddress = baby_katha_array_string($_POST, 'shipping_address', '', false);
-
-                $stmt = $pdo->prepare("INSERT INTO orders (order_number, customer_name, customer_email, customer_phone, shipping_address, total_amount, status) VALUES (?, ?, ?, ?, ?, ?, ?)");
-                $stmt->execute([$order_number, $customerName, $customerEmail, $customerPhone, $shippingAddress, $total_amount, 'Pending']);
-                $order_id = (int)$pdo->lastInsertId();
-
-                if (!empty($product_ids)) {
-                    $item_stmt = $pdo->prepare("INSERT INTO order_items (order_id, product_id, quantity, price_per_unit) VALUES (?, ?, 1, ?)");
-                    foreach ($product_ids as $product_id) {
-                        if (!array_key_exists($product_id, $prices)) {
-                            continue;
-                        }
-                        $item_stmt->execute([$order_id, $product_id, $prices[$product_id]]);
-                    }
-                }
-                $pdo->commit();
-                echo json_encode(['success' => true, 'message' => 'New order created!']);
-                break;
-            
-            case 'update_order':
-                $pdo->beginTransaction();
-                $orderIdRaw = $_POST['order_id'] ?? 0;
-                $order_id = is_numeric($orderIdRaw) ? (int)$orderIdRaw : 0;
-
-                $rawProductIds = $_POST['products'] ?? [];
-                if (!is_array($rawProductIds)) {
-                    $rawProductIds = [];
-                }
-                $product_ids = array_map('intval', array_filter(
-                    $rawProductIds,
-                    static function ($value): bool {
-                        return is_numeric($value);
-                    }
-                ));
-
-                $total_amount = 0.0;
-                $prices = [];
-                if (!empty($product_ids)) {
-                    $in_qs = implode(',', array_fill(0, count($product_ids), '?'));
-                    $price_stmt = $pdo->prepare("SELECT id, price FROM products WHERE id IN ($in_qs) AND deleted_at IS NULL");
-                    $price_stmt->execute($product_ids);
-                    while ($row = $price_stmt->fetch(PDO::FETCH_ASSOC)) {
-                        $productId = (int)$row['id'];
-                        $productPrice = (float)$row['price'];
-                        $prices[$productId] = $productPrice;
-                        $total_amount += $productPrice;
-                    }
-                }
-
-                $customerName = baby_katha_array_string($_POST, 'customer_name');
-                $customerEmail = baby_katha_array_string($_POST, 'customer_email');
-                $customerPhone = baby_katha_array_string($_POST, 'customer_phone');
-                $shippingAddress = baby_katha_array_string($_POST, 'shipping_address', '', false);
-
-                $stmt = $pdo->prepare("UPDATE orders SET customer_name=?, customer_email=?, customer_phone=?, shipping_address=?, total_amount=? WHERE id=?");
-                $stmt->execute([$customerName, $customerEmail, $customerPhone, $shippingAddress, $total_amount, $order_id]);
-
-                $pdo->prepare("DELETE FROM order_items WHERE order_id = ?")->execute([$order_id]);
-
-                if (!empty($product_ids)) {
-                    $item_stmt = $pdo->prepare("INSERT INTO order_items (order_id, product_id, quantity, price_per_unit) VALUES (?, ?, 1, ?)");
-                    foreach ($product_ids as $product_id) {
-                        if (!array_key_exists($product_id, $prices)) {
-                            continue;
-                        }
-                        $item_stmt->execute([$order_id, $product_id, $prices[$product_id]]);
-                    }
-                }
-                $pdo->commit();
-                echo json_encode(['success' => true, 'message' => 'Order updated successfully!']);
-                break;
-
-            case 'update_status':
-                $status = baby_katha_array_string($_POST, 'status');
-                $orderIdRaw = $_POST['order_id'] ?? 0;
-                $order_id = is_numeric($orderIdRaw) ? (int)$orderIdRaw : 0;
-                $stmt = $pdo->prepare("UPDATE orders SET status = ? WHERE id = ?");
-                $stmt->execute([$status, $order_id]);
-                echo json_encode(['success' => true, 'message' => 'Order status updated!']);
-                break;
-            
-            case 'delete_order':
-                $orderIdRaw = $_POST['order_id'] ?? 0;
-                $order_id = is_numeric($orderIdRaw) ? (int)$orderIdRaw : 0;
-                $pdo->beginTransaction();
-                $pdo->prepare("DELETE FROM order_items WHERE order_id = ?")->execute([$order_id]);
-                $pdo->prepare("DELETE FROM orders WHERE id = ?")->execute([$order_id]);
-                $pdo->commit();
-                echo json_encode(['success' => true, 'message' => 'Order deleted successfully!']);
-                break;
-
-            case 'bulk_delete_orders':
-                $rawIds = $_POST['order_ids'] ?? [];
-                if (!is_array($rawIds)) {
-                    $rawIds = [];
-                }
-                $orderIds = array_values(array_unique(array_filter(
-                    array_map(static function ($id) {
-                        return is_numeric($id) ? (int)$id : 0;
-                    }, $rawIds),
-                    static function ($id) {
-                        return $id > 0;
-                    }
-                )));
-
-                if (empty($orderIds)) {
-                    echo json_encode(['success' => false, 'message' => 'Select at least one order to delete.']);
-                    break;
-                }
-
-                $placeholders = implode(',', array_fill(0, count($orderIds), '?'));
-                $pdo->beginTransaction();
-                $pdo->prepare("DELETE FROM order_items WHERE order_id IN ($placeholders)")->execute($orderIds);
-                $pdo->prepare("DELETE FROM orders WHERE id IN ($placeholders)")->execute($orderIds);
-                $pdo->commit();
-                echo json_encode(['success' => true, 'message' => 'Selected orders deleted successfully!']);
-                break;
-        }
-    } catch (PDOException $e) {
-        if ($pdo->inTransaction()) $pdo->rollBack();
-        echo json_encode(['success' => false, 'message' => 'Database Error: ' . $e->getMessage()]);
-    }
-    exit();
-}
-
-// --- STEP 2: HTML STRUCTURE ---
 require_once __DIR__ . '/includes/header.php';
 ?>
+<div
+    id="orderHub"
+    data-bootstrap="<?php echo htmlspecialchars($bootstrapJson, ENT_QUOTES, 'UTF-8'); ?>"
+    data-status-map="<?php echo htmlspecialchars(json_encode($options['statuses'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), ENT_QUOTES, 'UTF-8'); ?>"
+    data-api="orders_api.php"
+>
+    <header class="mb-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div>
+            <p class="text-sm text-slate-500">Fulfilment Workflow</p>
+            <h1 class="text-3xl font-semibold text-slate-900">Order Management Control Tower</h1>
+            <p class="text-sm text-slate-500">Monitor every landing-page order, empower employees, and take action instantly.</p>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm text-sm text-slate-500 max-w-sm">
+            <p class="font-semibold text-slate-900"><?php echo htmlspecialchars($currentAdmin['name'] ?? 'Admin', ENT_QUOTES, 'UTF-8'); ?></p>
+            <p>Role: <span class="text-indigo-600 font-semibold"><?php echo htmlspecialchars($scope['role'] !== '' ? $scope['role'] : 'admin', ENT_QUOTES, 'UTF-8'); ?></span></p>
+        </div>
+    </header>
 
-<!-- UI Elements (Unchanged) -->
-<div id="toast-container" class="fixed top-5 right-5 z-[100] space-y-2"></div>
-<div class="space-y-6">
-    <div class="flex flex-col md:flex-row justify-between items-center gap-4">
-        <h1 class="text-2xl font-semibold text-gray-900">Order Management</h1>
-        <div class="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
-            <button onclick="openAddModal()" class="flex-1 sm:flex-none bg-indigo-600 text-white font-semibold px-4 py-2 rounded-lg shadow-md hover:bg-indigo-700 transition-transform transform hover:scale-105">
-                <i class="fas fa-plus mr-2"></i> Add New Order
-            </button>
-            <button id="bulk-delete-btn" onclick="handleBulkDelete()" class="flex-1 sm:flex-none bg-red-50 text-red-600 font-semibold px-4 py-2 rounded-lg border border-red-200 hover:bg-red-100 disabled:opacity-50 disabled:cursor-not-allowed" disabled>
-                Delete Selected
-            </button>
+    <?php if (!empty($scope['warning'])): ?>
+        <div class="mb-6 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 flex items-start gap-3">
+            <i class="fa-solid fa-circle-info mt-1"></i>
+            <div><?php echo htmlspecialchars($scope['warning'], ENT_QUOTES, 'UTF-8'); ?></div>
         </div>
-    </div>
-    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
-        <div class="bg-white p-4 rounded-xl shadow"><h3 class="text-sm font-medium text-gray-500">Total Orders</h3><p id="summary-total" class="text-3xl font-bold text-gray-800 mt-2">0</p></div>
-        <div class="bg-white p-4 rounded-xl shadow"><h3 class="text-sm font-medium text-yellow-500">Pending</h3><p id="summary-pending" class="text-3xl font-bold text-yellow-500 mt-2">0</p></div>
-        <div class="bg-white p-4 rounded-xl shadow"><h3 class="text-sm font-medium text-blue-500">Shipped</h3><p id="summary-shipped" class="text-3xl font-bold text-blue-500 mt-2">0</p></div>
-        <div class="bg-white p-4 rounded-xl shadow"><h3 class="text-sm font-medium text-green-500">Delivered</h3><p id="summary-delivered" class="text-3xl font-bold text-green-500 mt-2">0</p></div>
-        <div class="bg-white p-4 rounded-xl shadow"><h3 class="text-sm font-medium text-red-500">Cancelled</h3><p id="summary-cancelled" class="text-3xl font-bold text-red-500 mt-2">0</p></div>
-    </div>
-    <div class="bg-white p-4 rounded-xl shadow-md">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <input type="text" id="search-input" placeholder="Search by Order ID, Name, or Number..." class="md:col-span-2 w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
-            <select id="status-filter" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                <option value="">All Statuses</option>
-                <option value="Pending">Pending</option><option value="Processing">Processing</option><option value="Shipped">Shipped</option><option value="Delivered">Delivered</option><option value="Cancelled">Cancelled</option>
-            </select>
-        </div>
-    </div>
-    <div class="bg-white rounded-xl shadow-md overflow-hidden">
-        <div class="overflow-x-auto relative">
-             <div id="table-loader" class="absolute inset-0 bg-white bg-opacity-75 flex items-center justify-center hidden"><i class="fas fa-spinner fa-spin text-3xl text-indigo-600"></i></div>
-            <table class="w-full text-sm text-left text-gray-500">
-                <thead class="text-xs text-gray-700 uppercase bg-gray-50">
-                    <tr><th class="px-4 py-3 w-10"><input type="checkbox" id="select-all-checkbox" onclick="toggleSelectAll(this)" class="rounded border-gray-300 text-indigo-600"></th><th class="px-6 py-3">Order ID</th><th class="px-6 py-3">Customer</th><th class="px-6 py-3">Product(s)</th><th class="px-6 py-3">Landing Page</th><th class="px-6 py-3">Total</th><th class="px-6 py-3">Date</th><th class="px-6 py-3">Status</th><th class="px-6 py-3 text-center">Actions</th></tr>
-                </thead>
-                <tbody id="order-table-body"></tbody>
-            </table>
-        </div>
-    </div>
-</div>
+    <?php endif; ?>
 
-<!-- ===================================================================================== -->
-<!-- ======================= NEW PROFESSIONAL ADD/EDIT ORDER MODAL ======================= -->
-<!-- ===================================================================================== -->
-<div id="add-order-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-60 hidden">
-    <div class="bg-gray-50 rounded-xl shadow-2xl w-full max-w-3xl mx-4 transform transition-all" onclick="event.stopPropagation()">
-        <form id="add-order-form" class="w-full">
-            <input type="hidden" name="order_id" id="edit-order-id">
-            
-            <!-- MODAL HEADER -->
-            <div class="flex justify-between items-center p-5 border-b border-gray-200">
-                <div>
-                    <h3 id="modal-title" class="text-xl font-semibold text-gray-800">Create a New Order</h3>
-                    <p id="modal-subtitle" class="text-sm text-gray-500">Fill in the customer and product details below</p>
-                </div>
-                <button type="button" onclick="closeAddModal()" class="text-gray-400 hover:text-gray-600 p-2 rounded-full">&times;</button>
-            </div>
-            
-            <!-- MODAL BODY -->
-            <div class="p-6 max-h-[70vh] overflow-y-auto">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
-                    <!-- LEFT COLUMN: CUSTOMER DETAILS -->
-                    <div class="space-y-6">
-                        <h4 class="text-lg font-medium text-gray-700 border-b pb-2">Customer Information</h4>
-                        <div>
-                            <label for="customer_name" class="text-sm font-medium text-gray-600">Full Name</label>
-                            <div class="relative mt-1">
-                                <span class="absolute inset-y-0 left-0 flex items-center pl-3"><i class="fas fa-user text-gray-400"></i></span>
-                                <input type="text" name="customer_name" placeholder="e.g., John Doe" class="pl-10 w-full border-gray-300 rounded-lg shadow-sm focus:border-indigo-500 focus:ring-indigo-500" required>
-                            </div>
-                        </div>
-                        <div>
-                            <label for="customer_phone" class="text-sm font-medium text-gray-600">Phone Number</label>
-                             <div class="relative mt-1">
-                                <span class="absolute inset-y-0 left-0 flex items-center pl-3"><i class="fas fa-phone text-gray-400"></i></span>
-                                <input type="tel" name="customer_phone" placeholder="e.g., 01700000000" class="pl-10 w-full border-gray-300 rounded-lg shadow-sm focus:border-indigo-500 focus:ring-indigo-500" required>
-                            </div>
-                        </div>
-                        <div>
-                            <label for="customer_email" class="text-sm font-medium text-gray-600">Email Address <span class="text-xs text-gray-400">(Optional)</span></label>
-                             <div class="relative mt-1">
-                                <span class="absolute inset-y-0 left-0 flex items-center pl-3"><i class="fas fa-envelope text-gray-400"></i></span>
-                                <input type="email" name="customer_email" placeholder="e.g., john.doe@example.com" class="pl-10 w-full border-gray-300 rounded-lg shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
-                            </div>
-                        </div>
-                        <div>
-                            <label for="shipping_address" class="text-sm font-medium text-gray-600">Shipping Address</label>
-                            <div class="relative mt-1">
-                               <span class="absolute top-3 left-0 flex items-center pl-3"><i class="fas fa-map-marker-alt text-gray-400"></i></span>
-                               <textarea name="shipping_address" rows="3" placeholder="Enter full shipping address" class="pl-10 w-full border-gray-300 rounded-lg shadow-sm focus:border-indigo-500 focus:ring-indigo-500" required></textarea>
-                            </div>
-                        </div>
+    <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-6" id="ordersKpiCards">
+        <article class="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
+            <p class="text-sm text-slate-500">Today's New Orders</p>
+            <p class="text-3xl font-semibold text-slate-900 mt-2" data-kpi="todays_new"><?php echo number_format($kpis['todays_new']); ?></p>
+            <p class="text-xs text-emerald-600 mt-1">Realtime capture volume from every landing.</p>
+        </article>
+        <article class="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
+            <p class="text-sm text-slate-500">Total Pending</p>
+            <p class="text-3xl font-semibold text-slate-900 mt-2" data-kpi="total_pending"><?php echo number_format($kpis['total_pending']); ?></p>
+            <p class="text-xs text-amber-600 mt-1">Needs confirmation or fulfillment.</p>
+        </article>
+        <article class="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
+            <p class="text-sm text-slate-500">Processing Now</p>
+            <p class="text-3xl font-semibold text-slate-900 mt-2" data-kpi="processing_now"><?php echo number_format($kpis['processing_now']); ?></p>
+            <p class="text-xs text-sky-600 mt-1">Actively handled by ops.</p>
+        </article>
+        <article class="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
+            <p class="text-sm text-slate-500">Shipped Today</p>
+            <p class="text-3xl font-semibold text-slate-900 mt-2" data-kpi="shipped_today"><?php echo number_format($kpis['shipped_today']); ?></p>
+            <p class="text-xs text-emerald-600 mt-1">Parcels dispatched to carriers.</p>
+        </article>
+    </section>
+
+    <section class="rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <form id="ordersFilters" class="space-y-4 border-b border-slate-100 p-4">
+            <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+                <label class="text-sm text-slate-600">
+                    <span class="mb-1 block font-medium">Live Search</span>
+                    <div class="relative">
+                        <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </span>
+                        <input
+                            type="search"
+                            name="search"
+                            class="w-full rounded-2xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm text-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                            placeholder="Order ID, customer, phone..."
+                        >
                     </div>
+                </label>
+                <label class="text-sm text-slate-600">
+                    <span class="mb-1 block font-medium">Status</span>
+                    <select
+                        name="status"
+                        class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                    >
+                        <option value="all">All statuses</option>
+                        <?php foreach ($options['statuses'] as $key => $meta): if ($key === 'all') { continue; } ?>
+                            <option value="<?php echo htmlspecialchars($key, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($meta['label'], ENT_QUOTES, 'UTF-8'); ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
+                <label class="text-sm text-slate-600">
+                    <span class="mb-1 block font-medium">Start Date</span>
+                    <input type="date" name="start_date" class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100">
+                </label>
+                <label class="text-sm text-slate-600">
+                    <span class="mb-1 block font-medium">End Date</span>
+                    <input type="date" name="end_date" class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100">
+                </label>
+            </div>
+            <div class="grid gap-4 md:grid-cols-3">
+                <label class="text-sm text-slate-600">
+                    <span class="mb-1 block font-medium">Landing Page</span>
+                    <select name="landing_page" class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100">
+                        <option value="0">All landing pages</option>
+                        <?php foreach ($options['landing_pages'] as $landing): ?>
+                            <option value="<?php echo (int)$landing['id']; ?>"><?php echo htmlspecialchars($landing['title'], ENT_QUOTES, 'UTF-8'); ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
 
-                    <!-- RIGHT COLUMN: PRODUCT SELECTION -->
-                    <div class="space-y-6">
-                         <h4 class="text-lg font-medium text-gray-700 border-b pb-2">Select Products</h4>
-                         <div id="product-list-container" class="space-y-3 p-3 bg-white border border-gray-200 rounded-lg max-h-96 overflow-y-auto">
-                            <!-- Product checkboxes will be injected here by JavaScript -->
-                            <p class="text-center text-gray-500">Loading products...</p>
-                         </div>
-                    </div>
-                </div>
+                <?php if (!empty($scope['is_admin'])): ?>
+                    <label class="text-sm text-slate-600">
+                        <span class="mb-1 block font-medium">Employee</span>
+                        <select name="employee" class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100">
+                            <option value="0">Entire team</option>
+                            <?php foreach ($options['employees'] as $employee): ?>
+                                <option value="<?php echo (int)$employee['id']; ?>"><?php echo htmlspecialchars($employee['name'], ENT_QUOTES, 'UTF-8'); ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </label>
+                <?php endif; ?>
+
+                <label class="text-sm text-slate-600">
+                    <span class="mb-1 block font-medium">Rows per page</span>
+                    <select name="per_page" class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100">
+                        <?php foreach ($options['per_page'] as $size): ?>
+                            <option value="<?php echo (int)$size; ?>"><?php echo (int)$size; ?> rows</option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
             </div>
 
-            <!-- MODAL FOOTER -->
-            <div class="flex items-center justify-end p-5 border-t border-gray-200 bg-gray-100 rounded-b-xl">
-                <button type="button" onclick="closeAddModal()" class="px-5 py-2.5 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100 mr-3">Cancel</button>
-                <button type="submit" id="modal-submit-btn" class="px-5 py-2.5 bg-indigo-600 text-white font-semibold rounded-lg shadow-md hover:bg-indigo-700 transition-colors">Create Order</button>
+            <div class="flex flex-wrap gap-3">
+                <button type="submit" class="inline-flex items-center rounded-2xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+                    Apply Filters
+                </button>
+                <button type="button" id="resetFilters" class="inline-flex items-center rounded-2xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-600 hover:text-slate-900 hover:border-slate-300">
+                    Reset
+                </button>
             </div>
         </form>
-    </div>
-</div>
 
-
-
-<!-- Other Modals (View, Delete) - Unchanged -->
-<div id="view-order-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 hidden"></div>
-<div id="delete-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 hidden">
-    <div class="bg-white rounded-xl shadow-2xl w-full max-w-md mx-4 p-6 text-center">
-        <svg class="mx-auto mb-4 text-red-500 w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
-        <h3 class="mb-5 text-lg font-normal text-gray-600">Are you sure you want to delete this order?</h3>
-        <button id="confirm-delete-btn" class="text-white bg-red-600 hover:bg-red-800 font-medium rounded-lg text-sm inline-flex items-center px-5 py-2.5 text-center mr-2">Yes, I'm sure</button>
-        <button onclick="closeDeleteModal()" class="text-gray-500 bg-white hover:bg-gray-100 rounded-lg border border-gray-200 text-sm font-medium px-5 py-2.5">No, cancel</button>
-    </div>
-</div>
-
-
-<script>
-// --- GLOBAL ELEMENTS & STATE ---
-const elements = {
-    searchInput: document.getElementById('search-input'), statusFilter: document.getElementById('status-filter'),
-    tableBody: document.getElementById('order-table-body'), tableLoader: document.getElementById('table-loader'),
-    addModal: document.getElementById('add-order-modal'), deleteModal: document.getElementById('delete-modal'),
-    viewModal: document.getElementById('view-order-modal'), 
-    addOrderForm: document.getElementById('add-order-form'),
-    bulkDeleteBtn: document.getElementById('bulk-delete-btn'),
-    // NEW: Reference to the new product list container
-    productListContainer: document.getElementById('product-list-container')
-};
-// Global state to hold product data to avoid re-fetching
-let allProducts = [];
-const selectedOrderIds = new Set();
-
-
-// --- CORE FUNCTION: FETCH & RENDER ORDERS (Unchanged) ---
-async function fetchAndRenderOrders() {
-    elements.tableLoader.classList.remove('hidden');
-    const formData = new FormData();
-    formData.append('action', 'fetch_orders');
-    formData.append('search', elements.searchInput.value);
-    formData.append('status', elements.statusFilter.value);
-
-    try {
-        const response = await fetch('orders.php', { method: 'POST', body: formData });
-        const data = await response.json();
-        if (data.success) { renderUI(data); } else { showToast(data.message, 'error'); }
-    } catch (error) { showToast('An error occurred while fetching orders.', 'error'); } 
-    finally { elements.tableLoader.classList.add('hidden'); }
-}
-
-// --- UI RENDER FUNCTIONS (Unchanged) ---
-function renderUI(data) {
-    selectedOrderIds.clear();
-    renderTable(data.orders);
-    updateSummary(data.summary);
-    updateBulkDeleteButton();
-}
-
-function renderTable(orders) {
-    if (orders.length === 0) {
-        elements.tableBody.innerHTML = '<tr><td colspan="9" class="text-center p-6 text-gray-500">No orders found.</td></tr>';
-        const master = document.getElementById('select-all-checkbox');
-        if (master) {
-            master.checked = false;
-            master.indeterminate = false;
-        }
-        return;
-    }
-    elements.tableBody.innerHTML = orders.map(order => {
-        const products = order.product_names ? order.product_names.split('||') : ['N/A'];
-        const productDisplay = `${products[0]} ${products.length > 1 ? `<span class="text-xs text-gray-500">+${products.length - 1} more</span>` : ''}`;
-        const orderDate = new Date(order.order_date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-        const isChecked = selectedOrderIds.has(order.id) ? 'checked' : '';
-        const landingTitle = order.landing_title || 'Unattributed';
-        const landingSlug = order.landing_filename || '—';
-        
-        return `
-            <tr class="bg-white border-b hover:bg-gray-50 text-sm">
-                <td class="px-4 py-4">
-                    <input type="checkbox" class="order-checkbox rounded border-gray-300 text-indigo-600" value="${order.id}" onchange="toggleOrderSelection(this)" ${isChecked}>
-                </td>
-                <td class="px-6 py-4 font-mono text-gray-900">${order.order_number}</td>
-                <td class="px-6 py-4">
-                    <div class="font-medium">${order.customer_name}</div>
-                    <div class="text-xs text-gray-500">${order.customer_phone}</div>
-                    <div class="text-xs text-gray-500 truncate" style="max-width: 150px;">${order.shipping_address}</div>
-                </td>
-                <td class="px-6 py-4">${productDisplay}</td>
-                <td class="px-6 py-4">
-                    <div class="font-medium text-gray-900">${landingTitle}</div>
-                    <div class="text-xs text-gray-500 truncate" title="${landingSlug}">${landingSlug}</div>
-                </td>
-                <td class="px-6 py-4 font-mono">৳${parseFloat(order.total_amount).toFixed(2)}</td>
-                <td class="px-6 py-4">${orderDate}</td>
-                <td class="px-6 py-4">
-                    <select onchange="updateStatus(this, ${order.id})" class="text-xs font-semibold border-none rounded-full p-1 pr-7 focus:ring-2 focus:ring-indigo-500 ${getStatusBadgeClass(order.status)}">
-                        ${['Pending', 'Processing', 'Shipped', 'Delivered', 'Cancelled'].map(s => `<option value="${s}" ${order.status === s ? 'selected' : ''}>${s}</option>`).join('')}
-                    </select>
-                </td>
-                <td class="px-6 py-4 text-center">
-                    <div class="flex items-center justify-center space-x-4">
-                        <button onclick='openViewModal(${JSON.stringify(order)})' title="View" class="text-indigo-600 hover:text-indigo-800"><i class="fas fa-eye"></i></button>
-                        <button onclick="openEditModal(${order.id})" title="Edit" class="text-blue-600 hover:text-blue-800"><i class="fas fa-pencil-alt"></i></button>
-                        <button onclick="sendToCourier(${order.id})" title="Send" class="text-green-600 hover:text-green-800"><i id="send-icon-${order.id}" class="fas fa-truck"></i></button>
-                        <button onclick="openDeleteModal(${order.id})" title="Delete" class="text-red-600 hover:text-red-800"><i class="fas fa-trash-alt"></i></button>
-                    </div>
-                </td>
-            </tr>`;
-    }).join('');
-    updateSelectAllState();
-}
-function updateSummary(summary) { /* Unchanged */
-    const total = Object.values(summary).reduce((sum, count) => sum + count, 0);
-    document.getElementById('summary-total').textContent = total;
-    document.getElementById('summary-pending').textContent = summary.Pending || 0;
-    document.getElementById('summary-shipped').textContent = summary.Shipped || 0;
-    document.getElementById('summary-delivered').textContent = summary.Delivered || 0;
-    document.getElementById('summary-cancelled').textContent = summary.Cancelled || 0;
-}
-
-function updateBulkDeleteButton() {
-    if (!elements.bulkDeleteBtn) {
-        return;
-    }
-    const count = selectedOrderIds.size;
-    elements.bulkDeleteBtn.disabled = count === 0;
-    elements.bulkDeleteBtn.textContent = count > 0 ? `Delete Selected (${count})` : 'Delete Selected';
-}
-
-function toggleOrderSelection(checkbox) {
-    const id = parseInt(checkbox.value, 10);
-    if (Number.isNaN(id)) {
-        return;
-    }
-    if (checkbox.checked) {
-        selectedOrderIds.add(id);
-    } else {
-        selectedOrderIds.delete(id);
-    }
-    updateSelectAllState();
-    updateBulkDeleteButton();
-}
-
-function toggleSelectAll(masterCheckbox) {
-    const checkboxes = document.querySelectorAll('.order-checkbox');
-    if (checkboxes.length === 0) {
-        masterCheckbox.checked = false;
-        masterCheckbox.indeterminate = false;
-        return;
-    }
-    selectedOrderIds.clear();
-    checkboxes.forEach(cb => {
-        cb.checked = masterCheckbox.checked;
-        if (masterCheckbox.checked) {
-            const id = parseInt(cb.value, 10);
-            if (!Number.isNaN(id)) {
-                selectedOrderIds.add(id);
-            }
-        }
-    });
-    updateSelectAllState();
-    updateBulkDeleteButton();
-}
-
-function updateSelectAllState() {
-    const master = document.getElementById('select-all-checkbox');
-    if (!master) {
-        return;
-    }
-    const checkboxes = document.querySelectorAll('.order-checkbox');
-    if (checkboxes.length === 0) {
-        master.checked = false;
-        master.indeterminate = false;
-        return;
-    }
-    const checkedCount = Array.from(checkboxes).filter(cb => cb.checked).length;
-    master.checked = checkedCount === checkboxes.length;
-    master.indeterminate = checkedCount > 0 && checkedCount < checkboxes.length;
-}
-
-async function handleBulkDelete() {
-    if (selectedOrderIds.size === 0) {
-        return;
-    }
-    if (!confirm(`Delete ${selectedOrderIds.size} selected order(s)? This cannot be undone.`)) {
-        return;
-    }
-    const button = elements.bulkDeleteBtn;
-    if (!button) {
-        return;
-    }
-    const originalLabel = button.textContent;
-    button.disabled = true;
-    button.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Deleting...';
-
-    const formData = new FormData();
-    formData.append('action', 'bulk_delete_orders');
-    selectedOrderIds.forEach(id => formData.append('order_ids[]', id));
-
-    try {
-        const response = await fetch('orders.php', { method: 'POST', body: formData });
-        const data = await response.json();
-        if (data.success) {
-            showToast(data.message, 'success');
-            selectedOrderIds.clear();
-            await fetchAndRenderOrders();
-        } else {
-            showToast(data.message || 'Failed to delete orders.', 'error');
-        }
-    } catch (error) {
-        showToast('An error occurred while deleting orders.', 'error');
-    } finally {
-        button.innerHTML = originalLabel;
-        updateBulkDeleteButton();
-    }
-}
-
-// --- SUBMIT HANDLER (Unchanged logic) ---
-elements.addOrderForm.addEventListener('submit', async function(e) {
-    e.preventDefault();
-    const submitBtn = document.getElementById('modal-submit-btn');
-    submitBtn.disabled = true;
-    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
-
-    const formData = new FormData(this);
-    const orderId = formData.get('order_id');
-    
-    const action = orderId ? 'update_order' : 'add_order';
-    formData.append('action', action);
-    
-    try {
-        const response = await fetch('orders.php', { method: 'POST', body: formData });
-        const data = await response.json();
-        showToast(data.message, data.success ? 'success' : 'error');
-        if(data.success) {
-            closeAddModal();
-            fetchAndRenderOrders();
-        }
-    } catch(e) { 
-        showToast(`Error ${action === 'add_order' ? 'adding' : 'updating'} order.`, 'error'); 
-    } finally {
-        submitBtn.disabled = false;
-        // The text will be reset by openAddModal/openEditModal
-    }
-});
-
-
-// --- EVENT LISTENERS (Unchanged)---
-elements.searchInput.addEventListener('input', () => debounce(fetchAndRenderOrders, 400)());
-elements.statusFilter.addEventListener('change', fetchAndRenderOrders);
-document.addEventListener('DOMContentLoaded', () => {
-    fetchAndRenderOrders();
-    // Fetch products once on page load for the modal
-    loadProductsIntoState(); 
-});
-
-// --- MODAL & UTILITY FUNCTIONS ---
-
-// --- NEW HELPER: Fetch products and store them in the `allProducts` array ---
-async function loadProductsIntoState() {
-    if (allProducts.length > 0) return Promise.resolve();
-    
-    const formData = new FormData();
-    formData.append('action', 'fetch_products');
-    try {
-        const response = await fetch('orders.php', { method: 'POST', body: formData });
-        const data = await response.json();
-        if (data.success) {
-            allProducts = data.products; // Store products in our global state
-        } else {
-            elements.productListContainer.innerHTML = '<p class="text-red-500">Could not load products.</p>';
-        }
-    } catch (e) {
-        elements.productListContainer.innerHTML = '<p class="text-red-500">Error loading products.</p>';
-    }
-}
-
-// --- NEW HELPER: Render the product checklist from the `allProducts` array ---
-function renderProductChecklist(selectedIds = []) {
-    if(allProducts.length === 0) {
-         elements.productListContainer.innerHTML = '<p class="text-center text-gray-500">No products available.</p>';
-         return;
-    }
-
-    elements.productListContainer.innerHTML = allProducts.map(p => `
-        <label for="product-${p.id}" class="flex items-center p-3 rounded-lg hover:bg-indigo-50 cursor-pointer transition-colors">
-            <input type="checkbox" id="product-${p.id}" name="products[]" value="${p.id}" 
-                   class="h-5 w-5 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
-                   ${selectedIds.includes(String(p.id)) ? 'checked' : ''}>
-            <span class="ml-3 text-sm font-medium text-gray-800">${p.name}</span>
-            <span class="ml-auto text-sm text-gray-500">৳${parseFloat(p.price).toFixed(2)}</span>
-        </label>
-    `).join('');
-}
-
-
-// --- MODIFIED: Open modal in "Add" mode ---
-async function openAddModal() {
-    await loadProductsIntoState(); // Ensure products are loaded
-    
-    // Reset form and render checklist with nothing selected
-    elements.addOrderForm.reset();
-    renderProductChecklist(); 
-    
-    document.getElementById('modal-title').textContent = 'Create a New Order';
-    document.getElementById('modal-subtitle').textContent = 'Fill in the customer and product details below';
-    document.getElementById('modal-submit-btn').textContent = 'Create Order';
-    document.getElementById('edit-order-id').value = ''; 
-    
-    elements.addModal.classList.remove('hidden');
-}
-
-// --- MODIFIED: Open modal in "Edit" mode ---
-async function openEditModal(orderId) {
-    await loadProductsIntoState(); // Ensure products are loaded
-
-    const formData = new FormData();
-    formData.append('action', 'fetch_order_details');
-    formData.append('order_id', orderId);
-
-    try {
-        const response = await fetch('orders.php', { method: 'POST', body: formData });
-        const data = await response.json();
-
-        if (data.success) {
-            const order = data.order;
-            const form = elements.addOrderForm;
-
-            document.getElementById('modal-title').textContent = `Edit Order`;
-            document.getElementById('modal-subtitle').textContent = `Updating details for order #${order.order_number}`;
-            document.getElementById('modal-submit-btn').textContent = 'Update Order';
-            
-            // Populate form fields
-            form.querySelector('[name="order_id"]').value = order.id;
-            form.querySelector('[name="customer_name"]').value = order.customer_name;
-            form.querySelector('[name="customer_email"]').value = order.customer_email || '';
-            form.querySelector('[name="customer_phone"]').value = order.customer_phone;
-            form.querySelector('[name="shipping_address"]').value = order.shipping_address;
-            
-            // Render checklist with the correct products checked
-            renderProductChecklist(order.product_ids);
-
-            elements.addModal.classList.remove('hidden');
-        } else {
-            showToast(data.message, 'error');
-        }
-    } catch(e) {
-        showToast('Failed to fetch order details.', 'error');
-    }
-}
-
-
-function closeAddModal() { 
-    elements.addOrderForm.reset(); 
-    elements.addModal.classList.add('hidden'); 
-}
-
-function openDeleteModal(id) { /* Unchanged */
-    elements.deleteModal.classList.remove('hidden');
-    document.getElementById('confirm-delete-btn').onclick = () => handleDelete(id);
-}
-function closeDeleteModal() { /* Unchanged */
-    elements.deleteModal.classList.add('hidden'); 
-}
-
-function openViewModal(order) { /* Unchanged */
-    const products = order.product_names ? order.product_names.split('||') : ['N/A'];
-    const productsHtml = products.map(p => `<li class="text-sm text-gray-600">${p}</li>`).join('');
-    const landingTitle = order.landing_title || 'Unattributed';
-    const landingSlug = order.landing_filename || '—';
-    
-    elements.viewModal.innerHTML = `
-        <div class="bg-white rounded-xl shadow-2xl w-full max-w-lg mx-4">
-            <div class="flex justify-between items-center p-4 border-b"><h3 class="text-lg font-semibold">Order Details: ${order.order_number}</h3><button type="button" onclick="closeViewModal()" class="text-gray-400">&times;</button></div>
-            <div class="p-6 grid grid-cols-2 gap-4">
-                <div><strong class="block text-sm">Customer:</strong> ${order.customer_name}</div>
-                <div><strong class="block text-sm">Phone:</strong> ${order.customer_phone}</div>
-                <div class="col-span-2"><strong class="block text-sm">Landing Page:</strong>
-                    <div class="text-sm text-gray-700">${landingTitle}</div>
-                    <div class="text-xs text-gray-500">${landingSlug}</div>
+        <div class="p-4 sm:p-6 space-y-4">
+            <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                <div>
+                    <p class="text-sm font-semibold text-slate-900">
+                        <span id="ordersCountLabel"><?php echo number_format($ordersResult['total']); ?></span> orders
+                        <span class="text-slate-500 font-normal">• BDT amounts displayed</span>
+                    </p>
+                    <p class="text-xs text-slate-500" id="ordersRangeLabel">
+                        Showing <?php echo number_format($ordersResult['from']); ?>–<?php echo number_format($ordersResult['to']); ?>
+                    </p>
                 </div>
-                <div class="col-span-2"><strong class="block text-sm">Address:</strong> ${order.shipping_address}</div>
-                <div class="col-span-2"><strong class="block text-sm">Products:</strong><ul class="list-disc list-inside mt-1">${productsHtml}</ul></div>
-                <div><strong class="block text-sm">Total:</strong> ৳${parseFloat(order.total_amount).toFixed(2)}</div>
-                <div><strong class="block text-sm">Status:</strong> <span class="px-2 py-1 text-xs font-semibold rounded-full ${getStatusBadgeClass(order.status)}">${order.status}</span></div>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" class="bulk-action inline-flex items-center gap-2 rounded-full border border-slate-200 px-4 py-2 text-sm font-medium text-slate-500 disabled:opacity-50" data-bulk="status" disabled>
+                        <i class="fa-solid fa-arrows-rotate text-slate-400"></i> Change Status
+                    </button>
+                    <button type="button" class="bulk-action inline-flex items-center gap-2 rounded-full border border-slate-200 px-4 py-2 text-sm font-medium text-rose-600 disabled:opacity-50" data-bulk="delete" disabled>
+                        <i class="fa-solid fa-trash text-rose-400"></i> Delete Selected
+                    </button>
+                    <button type="button" class="bulk-action inline-flex items-center gap-2 rounded-full border border-slate-200 px-4 py-2 text-sm font-medium text-slate-500 disabled:opacity-50" data-bulk="export" disabled>
+                        <i class="fa-solid fa-file-export text-slate-400"></i> Export CSV
+                    </button>
+                </div>
             </div>
-            <div class="flex items-center justify-end p-4 border-t"><button type="button" onclick="closeViewModal()" class="px-4 py-2 bg-gray-200 rounded-lg">Close</button></div>
+
+            <div class="overflow-x-auto rounded-2xl border border-slate-100">
+                <table class="min-w-full divide-y divide-slate-200 text-sm" aria-live="polite">
+                    <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                        <tr>
+                            <th scope="col" class="px-4 py-3">
+                                <input type="checkbox" id="ordersSelectAll" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                            </th>
+                            <th scope="col" class="px-4 py-3 text-left">Order</th>
+                            <th scope="col" class="px-4 py-3 text-left">Customer</th>
+                            <th scope="col" class="px-4 py-3 text-left">Products</th>
+                            <th scope="col" class="px-4 py-3 text-left">Total</th>
+                            <th scope="col" class="px-4 py-3 text-left">Assigned To</th>
+                            <th scope="col" class="px-4 py-3 text-left">Status</th>
+                            <th scope="col" class="px-4 py-3 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ordersTableBody" class="divide-y divide-slate-100 bg-white">
+                        <tr>
+                            <td colspan="8" class="px-4 py-12 text-center text-slate-400">
+                                Loading orders...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between text-sm text-slate-600" id="ordersPaginationBar">
+                <p>
+                    Showing <span class="font-semibold text-slate-900" data-pagination="from"><?php echo number_format($ordersResult['from']); ?></span>
+                    –
+                    <span class="font-semibold text-slate-900" data-pagination="to"><?php echo number_format($ordersResult['to']); ?></span>
+                    of
+                    <span class="font-semibold text-slate-900" data-pagination="total"><?php echo number_format($ordersResult['total']); ?></span>
+                    orders.
+                </p>
+                <div class="flex items-center gap-2">
+                    <button type="button" class="pagination-btn rounded-full border border-slate-200 px-3 py-1 text-xs font-semibold hover:border-slate-300 disabled:opacity-40" data-page-action="prev">Prev</button>
+                    <span class="text-xs text-slate-500">
+                        Page <span data-pagination="page"><?php echo (int)$ordersResult['page']; ?></span> /
+                        <span data-pagination="pages"><?php echo (int)$ordersResult['pages']; ?></span>
+                    </span>
+                    <button type="button" class="pagination-btn rounded-full border border-slate-200 px-3 py-1 text-xs font-semibold hover:border-slate-300 disabled:opacity-40" data-page-action="next">Next</button>
+                </div>
+            </div>
         </div>
-    `;
-    elements.viewModal.classList.remove('hidden');
-}
-function closeViewModal() { /* Unchanged */
-    elements.viewModal.classList.add('hidden'); 
-}
+    </section>
+</div>
+<div id="ordersToastHost" class="fixed right-6 top-20 z-50 flex flex-col gap-3"></div>
 
-let debounceTimer;
-const debounce = (func, delay) => { return (...args) => { clearTimeout(debounceTimer); debounceTimer = setTimeout(() => func.apply(this, args), delay); }; };
+<div id="deleteConfirmModal" class="fixed inset-0 z-50 hidden bg-slate-900/40 p-4" role="dialog" aria-modal="true">
+    <div class="mx-auto flex h-full max-w-md items-center justify-center">
+        <div class="w-full rounded-2xl bg-white p-6 shadow-xl">
+            <h2 class="text-lg font-semibold text-slate-900 mb-2">Confirm Deletion</h2>
+            <p class="text-sm text-slate-600" data-confirm-message>Are you sure you want to delete the selected orders?</p>
+            <div class="mt-6 flex justify-end gap-3">
+                <button type="button" class="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 hover:text-slate-900" data-confirm="cancel">Cancel</button>
+                <button type="button" class="rounded-full bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-700" data-confirm="accept">Delete</button>
+            </div>
+        </div>
+    </div>
+</div>
 
-function showToast(message, type = 'success') { /* Unchanged */
-    const toastContainer = document.getElementById('toast-container');
-    const toast = document.createElement('div');
-    toast.className = `p-4 rounded-lg text-white shadow-lg transform transition-all duration-300 translate-x-full ${type === 'success' ? 'bg-green-500' : type === 'error' ? 'bg-red-500' : 'bg-blue-500'}`;
-    toast.innerText = message;
-    toastContainer.appendChild(toast);
-    setTimeout(() => toast.classList.remove('translate-x-full'), 100);
-    setTimeout(() => { toast.classList.add('translate-x-full'); setTimeout(() => toast.remove(), 300); }, 4000);
-}
+<div id="orderDrawer" class="pointer-events-none fixed inset-0 z-40 hidden" role="dialog" aria-modal="true">
+    <aside class="ml-auto flex h-full w-full max-w-xl flex-col bg-white shadow-2xl transition-transform duration-300 translate-x-full" data-drawer="panel">
+        <header class="flex items-center justify-between border-b border-slate-100 px-6 py-4">
+            <div>
+                <p class="text-xs uppercase tracking-[0.3em] text-slate-400">Order Spotlight</p>
+                <h2 class="text-lg font-semibold text-slate-900" data-drawer="title">—</h2>
+            </div>
+            <button type="button" class="rounded-full border border-slate-200 p-2 text-slate-500 hover:text-slate-900" data-drawer="close">
+                <span class="sr-only">Close</span>
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </header>
+        <div class="flex-1 overflow-y-auto px-6 py-5 space-y-6" data-drawer="body">
+            <div class="space-y-2">
+                <div class="h-6 w-2/3 animate-pulse rounded-2xl bg-slate-100"></div>
+                <div class="h-4 w-full animate-pulse rounded-2xl bg-slate-100"></div>
+                <div class="h-4 w-3/4 animate-pulse rounded-2xl bg-slate-100"></div>
+            </div>
+        </div>
+        <footer class="border-t border-slate-100 px-6 py-4 text-xs text-slate-400">
+            Collaborate on notes & fulfilment tasks without leaving the queue.
+        </footer>
+    </aside>
+</div>
 
+<template id="orderRowTemplate">
+    <tr>
+        <td class="px-4 py-3 align-top">
+            <input type="checkbox" class="order-select rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+        </td>
+        <td class="px-4 py-3 align-top">
+            <p class="font-semibold text-slate-900" data-field="order_number"></p>
+            <p class="text-xs text-slate-500" data-field="order_date"></p>
+        </td>
+        <td class="px-4 py-3 align-top">
+            <p class="font-medium text-slate-900" data-field="customer_name"></p>
+            <p class="text-xs text-slate-500" data-field="customer_phone"></p>
+        </td>
+        <td class="px-4 py-3 align-top">
+            <p class="text-sm text-slate-700 leading-snug" data-field="product_summary"></p>
+        </td>
+        <td class="px-4 py-3 align-top font-semibold text-slate-900" data-field="total_amount"></td>
+        <td class="px-4 py-3 align-top">
+            <p class="text-sm text-slate-700" data-field="assigned_employees"></p>
+            <p class="text-xs text-slate-400" data-field="landing_title"></p>
+        </td>
+        <td class="px-4 py-3 align-top">
+            <button type="button" class="status-pill inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold" data-status></button>
+        </td>
+        <td class="px-4 py-3 align-top text-right">
+            <div class="flex justify-end gap-2">
+                <button type="button" class="inline-flex items-center rounded-full border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-indigo-600" data-action="view">
+                    <i class="fa-solid fa-eye mr-1.5"></i> View
+                </button>
+                <button type="button" class="inline-flex items-center rounded-full border border-rose-100 px-3 py-1.5 text-xs font-semibold text-rose-600 hover:text-rose-700" data-action="delete">
+                    <i class="fa-solid fa-trash mr-1.5"></i> Delete
+                </button>
+            </div>
+        </td>
+    </tr>
+</template>
 
-// --- Full functions (Unchanged) ---
-async function updateStatus(selectElement, orderId) { /* Unchanged */
-    selectElement.disabled = true;
-    const formData = new FormData();
-    formData.append('action', 'update_status');
-    formData.append('order_id', orderId);
-    formData.append('status', selectElement.value);
-    
-    try {
-        const response = await fetch('orders.php', { method: 'POST', body: formData });
-        const data = await response.json();
-        showToast(data.message, data.success ? 'success' : 'error');
-        if(data.success) fetchAndRenderOrders(); // Refresh table and summary
-    } catch(e) { showToast('Error updating status.', 'error'); } 
-    finally { selectElement.disabled = false; }
-}
+<template id="toastTemplate">
+    <div class="rounded-2xl border px-4 py-3 text-sm shadow">
+        <span data-toast-message></span>
+    </div>
+</template>
 
-function handleDelete(orderId) { /* Unchanged */
-    const formData = new FormData();
-    formData.append('action', 'delete_order');
-    formData.append('order_id', orderId);
+<template id="noteTemplate">
+    <article class="rounded-2xl border border-slate-100 bg-slate-50 px-3 py-2">
+        <p class="text-xs text-slate-500 mb-1" data-note-meta></p>
+        <p class="text-sm text-slate-700" data-note-body></p>
+    </article>
+</template>
 
-    fetch('orders.php', { method: 'POST', body: formData })
-        .then(res => res.json())
-        .then(data => {
-            showToast(data.message, data.success ? 'success' : 'error');
-            if(data.success) {
-                closeDeleteModal();
-                fetchAndRenderOrders();
+<noscript>
+    <div class="mt-6 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+        JavaScript is required for the Order Management Hub. Please enable it to interact with orders.
+    </div>
+</noscript>
+<script>
+// Order Management Hub client-side controller
+document.addEventListener('DOMContentLoaded', () => {
+    const hub = document.getElementById('orderHub');
+    if (!hub) {
+        return;
+    }
+
+    const bootstrap = JSON.parse(hub.dataset.bootstrap || '{}');
+    const statusMap = JSON.parse(hub.dataset.statusMap || '{}');
+    const apiEndpoint = hub.dataset.api || 'orders_api.php';
+
+    const state = {
+        filters: bootstrap.filters || {},
+        orders: bootstrap.orders || [],
+        pagination: bootstrap.pagination || { page: 1, pages: 1, total: 0, from: 0, to: 0 },
+        kpis: bootstrap.kpis || {},
+        options: bootstrap.options || {},
+        scope: bootstrap.scope || {},
+        csrf: bootstrap.csrf || '',
+        statusMap,
+        selected: new Set(),
+    };
+
+    const elements = {
+        filtersForm: document.getElementById('ordersFilters'),
+        resetFilters: document.getElementById('resetFilters'),
+        searchInput: document.querySelector('#ordersFilters input[name="search"]'),
+        statusSelect: document.querySelector('#ordersFilters select[name="status"]'),
+        startInput: document.querySelector('#ordersFilters input[name="start_date"]'),
+        endInput: document.querySelector('#ordersFilters input[name="end_date"]'),
+        landingSelect: document.querySelector('#ordersFilters select[name="landing_page"]'),
+        employeeSelect: document.querySelector('#ordersFilters select[name="employee"]'),
+        perPageSelect: document.querySelector('#ordersFilters select[name="per_page"]'),
+        applyFiltersButton: document.querySelector('#ordersFilters button[type="submit"]'),
+        tableBody: document.getElementById('ordersTableBody'),
+        kpiNodes: document.querySelectorAll('[data-kpi]'),
+        ordersCountLabel: document.getElementById('ordersCountLabel'),
+        ordersRangeLabel: document.getElementById('ordersRangeLabel'),
+        paginationBar: document.getElementById('ordersPaginationBar'),
+        paginationButtons: document.querySelectorAll('.pagination-btn'),
+        selectAll: document.getElementById('ordersSelectAll'),
+        bulkButtons: document.querySelectorAll('.bulk-action'),
+        toastHost: document.getElementById('ordersToastHost'),
+        drawer: document.getElementById('orderDrawer'),
+        drawerPanel: document.querySelector('[data-drawer="panel"]'),
+        drawerTitle: document.querySelector('[data-drawer="title"]'),
+        drawerBody: document.querySelector('[data-drawer="body"]'),
+        drawerClose: document.querySelector('[data-drawer="close"]'),
+        rowTemplate: document.getElementById('orderRowTemplate'),
+        toastTemplate: document.getElementById('toastTemplate'),
+        noteTemplate: document.getElementById('noteTemplate'),
+        confirmModal: document.getElementById('deleteConfirmModal'),
+        confirmMessage: document.querySelector('[data-confirm-message]'),
+        confirmAccept: document.querySelector('[data-confirm="accept"]'),
+        confirmCancel: document.querySelector('[data-confirm="cancel"]'),
+    };
+
+    const spinnerIcon = '<svg class="h-4 w-4 animate-spin text-current" viewBox="0 0 24 24" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path></svg>';
+    const loadingRowHtml = '<tr><td colspan="8" class="px-4 py-12 text-center text-slate-400">Loading orders...</td></tr>';
+
+    const setButtonLoading = (button, isLoading, label = 'Working...') => {
+        if (!button) {
+            return;
+        }
+        if (isLoading) {
+            if (button.dataset.loading === 'true') {
+                return;
+            }
+            button.dataset.loading = 'true';
+            button.dataset.originalHtml = button.innerHTML;
+            if ('disabled' in button) {
+                button.dataset.wasDisabled = button.disabled ? 'true' : 'false';
+                button.disabled = true;
+            }
+            button.innerHTML = `<span class="inline-flex items-center justify-center gap-2">${spinnerIcon}<span>${label}</span></span>`;
+        } else if (button.dataset.loading === 'true') {
+            button.innerHTML = button.dataset.originalHtml || '';
+            if ('disabled' in button) {
+                button.disabled = button.dataset.wasDisabled === 'true';
+            }
+            delete button.dataset.originalHtml;
+            delete button.dataset.loading;
+            delete button.dataset.wasDisabled;
+        }
+    };
+
+    const setOrdersLoading = (isLoading) => {
+        if (!isLoading || !elements.tableBody) {
+            return;
+        }
+        elements.tableBody.innerHTML = loadingRowHtml;
+    };
+
+    const getStatusMeta = (statusKey) => {
+        const normalized = (statusKey || '').toLowerCase();
+        return statusMap[normalized] || statusMap['pending'] || { label: normalized, badge: 'bg-slate-100 text-slate-600 border border-slate-200' };
+    };
+
+    const syncFilterInputs = () => {
+        const { filters } = state;
+        if (elements.searchInput) elements.searchInput.value = filters.search || '';
+        if (elements.statusSelect) elements.statusSelect.value = filters.status || 'all';
+        if (elements.startInput) elements.startInput.value = filters.start_date || '';
+        if (elements.endInput) elements.endInput.value = filters.end_date || '';
+        if (elements.landingSelect) elements.landingSelect.value = String(filters.landing_page || 0);
+        if (elements.employeeSelect) elements.employeeSelect.value = String(filters.employee || 0);
+        if (elements.perPageSelect) elements.perPageSelect.value = String(filters.per_page || state.options?.per_page?.[0] || 20);
+    };
+
+    const renderOrders = () => {
+        if (!elements.tableBody || !elements.rowTemplate) return;
+        elements.tableBody.innerHTML = '';
+        if (!state.orders.length) {
+            elements.tableBody.innerHTML = '<tr><td colspan="8" class="px-4 py-12 text-center text-slate-400">No orders match your filters.</td></tr>';
+            return;
+        }
+        state.orders.forEach((order) => {
+            const clone = elements.rowTemplate.content.cloneNode(true);
+            const row = clone.querySelector('tr');
+            const checkbox = clone.querySelector('.order-select');
+            const statusButton = clone.querySelector('[data-status]');
+            const viewButton = clone.querySelector('[data-action="view"]');
+            const deleteButton = clone.querySelector('[data-action="delete"]');
+
+            row.dataset.orderId = order.id;
+            row.dataset.orderLabel = order.order_number || `Order #${order.id}`;
+            checkbox.value = order.id;
+            checkbox.checked = state.selected.has(String(order.id));
+
+            clone.querySelector('[data-field="order_number"]').textContent = order.order_number || `Order #${order.id}`;
+            clone.querySelector('[data-field="order_date"]').textContent = order.order_date ? new Date(order.order_date).toLocaleString() : '—';
+            clone.querySelector('[data-field="customer_name"]').textContent = order.customer_name || 'Unknown';
+            clone.querySelector('[data-field="customer_phone"]').textContent = order.customer_phone || '—';
+            clone.querySelector('[data-field="product_summary"]').textContent = order.product_summary || 'No items recorded';
+            clone.querySelector('[data-field="total_amount"]').textContent = order.total_amount || '৳ 0.00';
+            clone.querySelector('[data-field="assigned_employees"]').textContent = (order.assigned_employees || '').trim() || 'Unassigned';
+            clone.querySelector('[data-field="landing_title"]').textContent = order.landing_title || 'Landing Page';
+
+            const statusMeta = getStatusMeta(order.status);
+            statusButton.textContent = statusMeta.label || order.status;
+            statusButton.className = `status-pill inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ${statusMeta.badge || ''}`;
+            statusButton.dataset.orderId = order.id;
+
+            if (viewButton) {
+                viewButton.dataset.orderId = order.id;
+            }
+            if (deleteButton) {
+                deleteButton.dataset.orderId = order.id;
+            }
+
+            elements.tableBody.appendChild(clone);
+        });
+    };
+
+    const updateKpis = () => {
+        elements.kpiNodes.forEach((node) => {
+            const key = node.dataset.kpi;
+            if (key && key in state.kpis) {
+                node.textContent = Number(state.kpis[key]).toLocaleString();
             }
         });
-}
+    };
 
-function sendToCourier(orderId) { /* Unchanged */
-    const icon = document.getElementById(`send-icon-${orderId}`);
-    icon.className = 'fas fa-spinner fa-spin';
-    showToast('Sending order to courier...');
+    const updatePagination = () => {
+        const { pagination } = state;
+        const setText = (selector, value) => {
+            const target = elements.paginationBar?.querySelector(selector);
+            if (target) {
+                target.textContent = Number(value || 0).toLocaleString();
+            }
+        };
+        setText('[data-pagination="from"]', pagination.from);
+        setText('[data-pagination="to"]', pagination.to);
+        setText('[data-pagination="total"]', pagination.total);
+        setText('[data-pagination="page"]', pagination.page);
+        setText('[data-pagination="pages"]', pagination.pages);
+        elements.paginationButtons.forEach((button) => {
+            if (button.dataset.pageAction === 'prev') {
+                button.disabled = pagination.page <= 1;
+            } else {
+                button.disabled = pagination.page >= pagination.pages;
+            }
+        });
+        if (elements.ordersCountLabel) elements.ordersCountLabel.textContent = Number(pagination.total || 0).toLocaleString();
+        if (elements.ordersRangeLabel) elements.ordersRangeLabel.textContent = `Showing ${Number(pagination.from || 0).toLocaleString()}–${Number(pagination.to || 0).toLocaleString()}`;
+    };
 
-    setTimeout(() => {
-        const isSuccess = Math.random() > 0.2;
-        if (isSuccess) {
-            showToast('Order sent successfully!', 'success');
-            icon.className = 'fas fa-check-circle text-green-500';
-        } else {
-            showToast('Courier API failed. Please try again.', 'error');
-            icon.className = 'fas fa-truck';
+    const updateBulkButtons = () => {
+        const hasSelection = state.selected.size > 0;
+        elements.bulkButtons.forEach((button) => {
+            button.disabled = !hasSelection;
+        });
+        if (elements.selectAll) {
+            const checkboxes = elements.tableBody?.querySelectorAll('.order-select') || [];
+            const selectedOnPage = Array.from(checkboxes).filter((cb) => cb.checked).length;
+            elements.selectAll.checked = checkboxes.length > 0 && selectedOnPage === checkboxes.length;
         }
-    }, 1500);
-}
-function getStatusBadgeClass(status) { /* Unchanged */
-    const classes = { 'Delivered': 'bg-green-100 text-green-800', 'Processing': 'bg-indigo-100 text-indigo-800', 'Shipped': 'bg-blue-100 text-blue-800', 'Pending': 'bg-yellow-100 text-yellow-800', 'Cancelled': 'bg-red-100 text-red-800' };
-    return classes[status] || 'bg-gray-100 text-gray-800';
-}
+    };
+
+    const showToast = (message, variant = 'info') => {
+        if (!elements.toastHost || !elements.toastTemplate) return;
+        const clone = elements.toastTemplate.content.cloneNode(true);
+        const toast = clone.querySelector('div');
+        toast.querySelector('[data-toast-message]').textContent = message;
+        const palette = {
+            success: 'border-emerald-200 bg-emerald-50 text-emerald-800',
+            error: 'border-rose-200 bg-rose-50 text-rose-800',
+            info: 'border-slate-200 bg-white text-slate-700',
+        };
+        toast.className = `${toast.className} ${palette[variant] || palette.info}`;
+        elements.toastHost.appendChild(toast);
+        setTimeout(() => {
+            toast.classList.add('opacity-0');
+            toast.addEventListener('transitionend', () => toast.remove());
+        }, 3500);
+    };
+
+    const removeOrdersFromState = (orderIds = []) => {
+        const normalized = Array.from(new Set(orderIds.map((id) => Number(id)).filter((id) => id > 0)));
+        if (!normalized.length) {
+            return 0;
+        }
+        const idSet = new Set(normalized);
+        const beforeCount = state.orders.length;
+        state.orders = state.orders.filter((order) => !idSet.has(Number(order.id)));
+        normalized.forEach((id) => state.selected.delete(String(id)));
+        renderOrders();
+        updateBulkButtons();
+        const removedCount = beforeCount - state.orders.length;
+        if (removedCount > 0) {
+            state.pagination.total = Math.max(0, Number(state.pagination.total || 0) - removedCount);
+            const perPage = Number(state.filters.per_page || state.options?.per_page?.[0] || 20);
+            const currentPage = Number(state.pagination.page || 1);
+            const pageStart = ((currentPage - 1) * perPage) + 1;
+            if (state.orders.length > 0) {
+                state.pagination.from = Math.min(pageStart, state.pagination.total || pageStart);
+                state.pagination.to = state.pagination.from + state.orders.length - 1;
+            } else if (state.pagination.total === 0) {
+                state.pagination.from = 0;
+                state.pagination.to = 0;
+            } else {
+                state.pagination.from = Math.min(pageStart, state.pagination.total);
+                state.pagination.to = state.pagination.from;
+            }
+            updatePagination();
+        }
+        return removedCount;
+    };
+
+    const confirmState = { onConfirm: null };
+
+    const openConfirmModal = ({ message, confirmLabel = 'Delete', onConfirm }) => {
+        if (!elements.confirmModal) {
+            if (typeof onConfirm === 'function') {
+                onConfirm();
+            }
+            return;
+        }
+        if (elements.confirmMessage) {
+            elements.confirmMessage.textContent = message;
+        }
+        if (elements.confirmAccept) {
+            elements.confirmAccept.textContent = confirmLabel;
+        }
+        elements.confirmModal.classList.remove('hidden');
+        document.body.classList.add('overflow-hidden');
+        confirmState.onConfirm = typeof onConfirm === 'function' ? onConfirm : null;
+        elements.confirmAccept?.focus();
+    };
+
+    const closeConfirmModal = () => {
+        if (!elements.confirmModal) {
+            return;
+        }
+        elements.confirmModal.classList.add('hidden');
+        document.body.classList.remove('overflow-hidden');
+        confirmState.onConfirm = null;
+    };
+
+    let drawerOutsideHandler = null;
+
+    const attachDrawerOutsideHandler = () => {
+        if (drawerOutsideHandler || !elements.drawerPanel) return;
+        drawerOutsideHandler = (event) => {
+            if (!elements.drawerPanel.contains(event.target)) {
+                toggleDrawer(false);
+            }
+        };
+        document.addEventListener('mousedown', drawerOutsideHandler);
+    };
+
+    const detachDrawerOutsideHandler = () => {
+        if (!drawerOutsideHandler) return;
+        document.removeEventListener('mousedown', drawerOutsideHandler);
+        drawerOutsideHandler = null;
+    };
+
+    const toggleDrawer = (visible) => {
+        if (!elements.drawer || !elements.drawerPanel) return;
+        if (visible) {
+            elements.drawer.classList.remove('hidden');
+            elements.drawer.classList.add('pointer-events-auto');
+            requestAnimationFrame(() => {
+                elements.drawerPanel.classList.remove('translate-x-full');
+            });
+            attachDrawerOutsideHandler();
+        } else {
+            elements.drawerPanel.classList.add('translate-x-full');
+            setTimeout(() => {
+                elements.drawer.classList.add('hidden');
+                elements.drawer.classList.remove('pointer-events-auto');
+            }, 200);
+            detachDrawerOutsideHandler();
+        }
+    };
+
+    const setDrawerLoading = () => {
+        if (elements.drawerBody) {
+            elements.drawerBody.innerHTML = '<div class="py-10 text-center text-sm text-slate-500">Loading...</div>';
+        }
+    };
+
+    const fetchJSON = async (payload = {}) => {
+        const requestPayload = { ...payload };
+        if (!requestPayload.action) {
+            throw new Error('Missing action parameter.');
+        }
+        if (!('csrf_token' in requestPayload)) {
+            requestPayload.csrf_token = state.csrf;
+        }
+        const response = await fetch(apiEndpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify(requestPayload),
+        });
+        let data;
+        try {
+            data = await response.json();
+        } catch (error) {
+            throw new Error('Invalid server response.');
+        }
+        if (!response.ok || !data.success) {
+            throw new Error((data && data.message) || 'Request failed.');
+        }
+        return data;
+    };
+
+    const refreshOrders = async ({ trigger = null, silent = false } = {}) => {
+        if (!silent) {
+            setOrdersLoading(true);
+        }
+        setButtonLoading(trigger, true, 'Loading...');
+        try {
+            const data = await fetchJSON({ action: 'list', filters: state.filters });
+            state.orders = data.orders || [];
+            state.pagination = data.pagination || state.pagination;
+            state.kpis = data.kpis || state.kpis;
+            state.filters.page = state.pagination.page;
+            renderOrders();
+            updateKpis();
+            updatePagination();
+            state.selected.clear();
+            updateBulkButtons();
+            if (data.scope_warning) {
+                showToast(data.scope_warning, 'info');
+            }
+        } catch (error) {
+            showToast(error.message || 'Unable to refresh orders.', 'error');
+            if (!silent) {
+                renderOrders();
+                updatePagination();
+                updateBulkButtons();
+            }
+        } finally {
+            setButtonLoading(trigger, false);
+        }
+    };
+
+    const handleFiltersSubmit = (event) => {
+        event.preventDefault();
+        state.filters = {
+            search: elements.searchInput?.value ?? '',
+            status: elements.statusSelect?.value ?? 'all',
+            start_date: elements.startInput?.value ?? '',
+            end_date: elements.endInput?.value ?? '',
+            landing_page: Number(elements.landingSelect?.value || 0),
+            employee: Number(elements.employeeSelect?.value || 0),
+            per_page: Number(elements.perPageSelect?.value || state.filters.per_page || 20),
+            page: 1,
+        };
+        refreshOrders({ trigger: elements.applyFiltersButton });
+    };
+
+    const handleResetFilters = (event) => {
+        event?.preventDefault();
+        state.filters = {
+            search: '',
+            status: 'all',
+            start_date: '',
+            end_date: '',
+            landing_page: 0,
+            employee: 0,
+            per_page: state.options?.per_page?.[0] || 20,
+            page: 1,
+        };
+        syncFilterInputs();
+        refreshOrders({ trigger: event?.currentTarget || elements.resetFilters || null });
+    };
+
+    const handlePaginationClick = (event) => {
+        event.preventDefault();
+        const trigger = event.currentTarget;
+        const action = event.currentTarget.dataset.pageAction;
+        if (action === 'prev' && state.pagination.page > 1) {
+            state.filters.page = state.pagination.page - 1;
+            refreshOrders({ trigger });
+        }
+        if (action === 'next' && state.pagination.page < state.pagination.pages) {
+            state.filters.page = state.pagination.page + 1;
+            refreshOrders({ trigger });
+        }
+    };
+
+    const handleCheckboxChange = (event) => {
+        const checkbox = event.target;
+        if (!checkbox.classList.contains('order-select')) return;
+        if (checkbox.checked) {
+            state.selected.add(checkbox.value);
+        } else {
+            state.selected.delete(checkbox.value);
+        }
+        updateBulkButtons();
+    };
+
+    const handleSelectAll = () => {
+        const checkboxes = elements.tableBody?.querySelectorAll('.order-select') || [];
+        if (!checkboxes.length) return;
+        const shouldCheck = Boolean(elements.selectAll.checked);
+        checkboxes.forEach((cb) => {
+            cb.checked = shouldCheck;
+            if (shouldCheck) {
+                state.selected.add(cb.value);
+            } else {
+                state.selected.delete(cb.value);
+            }
+        });
+        updateBulkButtons();
+    };
+
+    const openStatusMenu = (button, isBulk = false) => {
+        const menu = document.createElement('div');
+        menu.className = 'fixed z-50 w-48 rounded-2xl border border-slate-100 bg-white py-2 shadow-lg text-sm text-slate-700';
+        const rect = button.getBoundingClientRect();
+        Object.entries(statusMap).forEach(([key, meta]) => {
+            if (key === 'all') return;
+            const item = document.createElement('button');
+            item.type = 'button';
+            item.textContent = meta.label || key;
+            item.className = 'block w-full px-4 py-2 text-left hover:bg-slate-50';
+            item.addEventListener('click', async () => {
+                cleanup();
+                if (isBulk) {
+                    await performBulkStatus(key, button);
+                } else {
+                    await updateSingleStatus(button.dataset.orderId, key, button);
+                }
+            });
+            menu.appendChild(item);
+        });
+        menu.style.top = `${rect.bottom + window.scrollY + 8}px`;
+        menu.style.left = `${rect.left + window.scrollX}px`;
+        const cleanup = () => {
+            if (document.body.contains(menu)) document.body.removeChild(menu);
+            document.removeEventListener('click', onClickOutside);
+        };
+        const onClickOutside = (event) => {
+            if (!menu.contains(event.target)) {
+                cleanup();
+            }
+        };
+        document.body.appendChild(menu);
+        setTimeout(() => document.addEventListener('click', onClickOutside), 0);
+    };
+
+    const updateSingleStatus = async (orderId, status, triggerButton = null) => {
+        if (!orderId) return;
+        setButtonLoading(triggerButton, true, 'Updating...');
+        try {
+            await fetchJSON({ action: 'status', order_id: Number(orderId), status });
+            showToast('Status updated.', 'success');
+            await refreshOrders();
+        } catch (error) {
+            showToast(error.message || 'Unable to update status.', 'error');
+        } finally {
+            setButtonLoading(triggerButton, false);
+        }
+    };
+
+    const performBulkStatus = async (status, triggerButton = null) => {
+        if (!state.selected.size) {
+            showToast('Select at least one order.', 'error');
+            return;
+        }
+        const orderIds = Array.from(state.selected).map((id) => Number(id));
+        setButtonLoading(triggerButton, true, 'Updating...');
+        try {
+            await fetchJSON({ action: 'bulk_status', order_ids: orderIds, status });
+            showToast('Bulk status update complete.', 'success');
+            state.selected.clear();
+            await refreshOrders();
+        } catch (error) {
+            showToast(error.message || 'Unable to process bulk action.', 'error');
+        } finally {
+            setButtonLoading(triggerButton, false);
+        }
+    };
+
+    const deleteSingleOrder = async (orderId, triggerButton = null) => {
+        if (!orderId) {
+            showToast('Select a valid order to delete.', 'error');
+            return;
+        }
+        setButtonLoading(triggerButton, true, 'Deleting...');
+        let deletionSucceeded = false;
+        try {
+            await fetchJSON({ action: 'delete', order_id: Number(orderId) });
+            removeOrdersFromState([orderId]);
+            const shouldLoadPreviousPage = state.orders.length === 0 && state.pagination.page > 1 && state.pagination.total > 0;
+            if (shouldLoadPreviousPage) {
+                state.filters.page = state.pagination.page - 1;
+                state.pagination.page = state.filters.page;
+            }
+            showToast('Order deleted.', 'success');
+            deletionSucceeded = true;
+        } catch (error) {
+            showToast(error.message || 'Unable to delete order.', 'error');
+        }
+        if (deletionSucceeded) {
+            try {
+                await refreshOrders({ silent: true });
+            } catch (refreshError) {}
+        }
+        setButtonLoading(triggerButton, false);
+    };
+
+    const deleteSelectedOrders = async (triggerButton = null) => {
+        if (!state.selected.size) {
+            showToast('Select at least one order.', 'error');
+            return;
+        }
+        const orderIds = Array.from(state.selected).map((id) => Number(id));
+        setButtonLoading(triggerButton, true, 'Deleting...');
+        let deletionSucceeded = false;
+        try {
+            await fetchJSON({ action: 'bulk_delete', order_ids: orderIds });
+            removeOrdersFromState(orderIds);
+            const shouldLoadPreviousPage = state.orders.length === 0 && state.pagination.page > 1 && state.pagination.total > 0;
+            if (shouldLoadPreviousPage) {
+                state.filters.page = state.pagination.page - 1;
+                state.pagination.page = state.filters.page;
+            }
+            showToast('Selected orders deleted.', 'success');
+            deletionSucceeded = true;
+        } catch (error) {
+            showToast(error.message || 'Unable to delete selected orders.', 'error');
+        }
+        if (deletionSucceeded) {
+            try {
+                await refreshOrders({ silent: true });
+            } catch (refreshError) {}
+        }
+        setButtonLoading(triggerButton, false);
+    };
+
+    const openDrawerWithOrder = async (orderId, triggerButton = null) => {
+        toggleDrawer(true);
+        setDrawerLoading();
+        setButtonLoading(triggerButton, true, 'Loading...');
+        try {
+            const data = await fetchJSON({ action: 'details', order_id: Number(orderId) });
+            renderDrawerContent(data);
+        } catch (error) {
+            elements.drawerBody.innerHTML = `<div class="py-10 text-center text-sm text-rose-600">${error.message || 'Unable to load order details.'}</div>`;
+        } finally {
+            setButtonLoading(triggerButton, false);
+        }
+    };
+
+    const renderDrawerContent = (data) => {
+        if (!elements.drawerBody || !elements.drawerTitle) return;
+        const { order, items, notes } = data;
+        elements.drawerTitle.textContent = order.order_number || `Order #${order.id}`;
+        const itemsHtml = (items || []).map((item) => `
+            <div class="flex items-center justify-between rounded-xl border border-slate-100 px-3 py-2">
+                <div>
+                    <p class="text-sm font-medium text-slate-900">${item.product_name || 'Product'}</p>
+                    <p class="text-xs text-slate-500">Qty: ${item.quantity || 1}</p>
+                </div>
+                <p class="text-sm font-semibold text-slate-900">${item.line_total || '৳ 0.00'}</p>
+            </div>
+        `).join('') || '<p class="text-sm text-slate-500">No items recorded.</p>';
+        const notesHtml = (notes || []).map((note) => `
+            <article class="rounded-2xl border border-slate-100 bg-slate-50 px-3 py-2">
+                <p class="text-xs text-slate-500 mb-1">${note.author || 'Admin'} • ${note.created_at || ''}</p>
+                <p class="text-sm text-slate-700">${note.message || ''}</p>
+            </article>
+        `).join('') || '<p class="text-sm text-slate-500">No notes yet.</p>';
+        elements.drawerBody.innerHTML = `
+            <div class="space-y-2">
+                <p class="text-xs uppercase tracking-[0.3em] text-slate-400">Customer</p>
+                <h3 class="text-2xl font-semibold text-slate-900">${order.customer_name || ''}</h3>
+                <p class="text-sm text-slate-500">${order.customer_phone || ''}</p>
+                <p class="text-sm text-slate-500">${order.customer_email || ''}</p>
+            </div>
+            <section class="rounded-2xl border border-slate-100 bg-slate-50 p-4 space-y-2">
+                <div>
+                    <p class="text-xs uppercase tracking-wide text-slate-400">Shipping Address</p>
+                    <p class="text-sm text-slate-700 whitespace-pre-line">${order.shipping_address || '—'}</p>
+                </div>
+                <div>
+                    <p class="text-xs uppercase tracking-wide text-slate-400">Total Amount</p>
+                    <p class="text-lg font-semibold text-slate-900">${order.total_amount || ''}</p>
+                </div>
+                <div>
+                    <p class="text-xs uppercase tracking-wide text-slate-400">Status</p>
+                    <span class="inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold">${getStatusMeta(order.status).label}</span>
+                </div>
+            </section>
+            <section>
+                <div class="flex items-center justify-between mb-3">
+                    <h4 class="text-sm font-semibold text-slate-900">Products</h4>
+                    <span class="text-sm font-semibold text-slate-900">${order.total_amount || ''}</span>
+                </div>
+                <div class="space-y-2">${itemsHtml}</div>
+            </section>
+            <section class="space-y-3">
+                <h4 class="text-sm font-semibold text-slate-900">Notes</h4>
+                <div id="drawerNotes">${notesHtml}</div>
+                <form id="drawerNoteForm" class="space-y-2">
+                    <input type="hidden" name="order_id" value="${order.id}">
+                    <textarea name="message" rows="3" class="w-full rounded-2xl border border-slate-200 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" placeholder="Add a quick note"></textarea>
+                    <button type="submit" class="inline-flex items-center rounded-full bg-indigo-600 px-4 py-2 text-xs font-semibold text-white"><i class="fa-solid fa-plus mr-1.5"></i> Save Note</button>
+                </form>
+            </section>
+        `;
+        document.getElementById('drawerNoteForm')?.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const form = event.currentTarget;
+            const message = form.message.value.trim();
+            if (!message) {
+                showToast('Note cannot be empty.', 'error');
+                return;
+            }
+            const submitButton = form.querySelector('button[type="submit"]');
+            setButtonLoading(submitButton, true, 'Saving...');
+            try {
+                const data = await fetchJSON({ action: 'add_note', order_id: Number(order.id), message });
+                const notesContainer = document.getElementById('drawerNotes');
+                if (notesContainer && elements.noteTemplate) {
+                    const clone = elements.noteTemplate.content.cloneNode(true);
+                    clone.querySelector('[data-note-meta]').textContent = `${data.note.author || 'You'} • ${data.note.created_at || ''}`;
+                    clone.querySelector('[data-note-body]').textContent = data.note.message || '';
+                    notesContainer.prepend(clone);
+                }
+                form.reset();
+                showToast('Note added.', 'success');
+            } catch (error) {
+                showToast(error.message || 'Unable to add note.', 'error');
+            } finally {
+                setButtonLoading(submitButton, false);
+            }
+        });
+    };
+
+    elements.confirmCancel?.addEventListener('click', closeConfirmModal);
+    elements.confirmModal?.addEventListener('click', (event) => {
+        if (event.target === elements.confirmModal) {
+            closeConfirmModal();
+        }
+    });
+    elements.confirmAccept?.addEventListener('click', () => {
+        const handler = confirmState.onConfirm;
+        closeConfirmModal();
+        if (typeof handler === 'function') {
+            handler();
+        }
+    });
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && elements.confirmModal && !elements.confirmModal.classList.contains('hidden')) {
+            closeConfirmModal();
+        }
+    });
+
+    elements.filtersForm?.addEventListener('submit', handleFiltersSubmit);
+    elements.resetFilters?.addEventListener('click', handleResetFilters);
+    elements.tableBody?.addEventListener('change', handleCheckboxChange);
+    elements.selectAll?.addEventListener('change', handleSelectAll);
+    elements.tableBody?.addEventListener('click', (event) => {
+        const statusButton = event.target.closest('[data-status]');
+        if (statusButton) {
+            openStatusMenu(statusButton, false);
+            return;
+        }
+        const deleteButton = event.target.closest('[data-action="delete"]');
+        if (deleteButton) {
+            const row = deleteButton.closest('tr');
+            const orderId = row?.dataset.orderId;
+            const orderLabel = row?.dataset.orderLabel || 'this order';
+            openConfirmModal({
+                message: `Delete ${orderLabel}? This action cannot be undone.`,
+                confirmLabel: 'Delete Order',
+                onConfirm: () => deleteSingleOrder(orderId, deleteButton),
+            });
+            return;
+        }
+        const viewButton = event.target.closest('[data-action="view"]');
+        if (viewButton) {
+            openDrawerWithOrder(viewButton.dataset.orderId, viewButton);
+        }
+    });
+    elements.bulkButtons.forEach((button) => {
+        if (button.dataset.bulk === 'status') {
+            button.addEventListener('click', () => openStatusMenu(button, true));
+        } else if (button.dataset.bulk === 'delete') {
+            button.addEventListener('click', () => {
+                if (!state.selected.size) {
+                    showToast('Select at least one order.', 'error');
+                    return;
+                }
+                openConfirmModal({
+                    message: `Delete ${state.selected.size} selected order(s)? This action cannot be undone.`,
+                    confirmLabel: 'Delete Selected',
+                    onConfirm: () => deleteSelectedOrders(button),
+                });
+            });
+        } else {
+            button.addEventListener('click', () => showToast('CSV export will be available soon.', 'info'));
+        }
+    });
+    elements.paginationButtons.forEach((button) => button.addEventListener('click', handlePaginationClick));
+    elements.drawerClose?.addEventListener('click', () => toggleDrawer(false));
+
+    syncFilterInputs();
+    renderOrders();
+    updateKpis();
+    updatePagination();
+    updateBulkButtons();
+});
 </script>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>
-
 

@@ -5,8 +5,7 @@ require_once __DIR__ . '/system/bootstrap.php';
 require_once __DIR__ . '/tracking/helpers.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: index.php');
-    exit;
+    lander_redirect('index.php');
 }
 
 $pdo = baby_katha_db();
@@ -16,8 +15,7 @@ $redirectTarget = $_SERVER['HTTP_REFERER'] ?? 'index.php';
 $redirectWithErrors = function (array $errors, array $oldInput) use ($redirectTarget): void {
     $_SESSION['checkout_errors'] = $errors;
     $_SESSION['checkout_old_input'] = $oldInput;
-    header('Location: ' . $redirectTarget);
-    exit;
+    lander_redirect($redirectTarget);
 };
 
 $oldInput = [
@@ -280,5 +278,4 @@ $_SESSION['order_confirmation_data'] = [
 ];
 
 unset($_SESSION['checkout_errors'], $_SESSION['checkout_old_input']);
-header('Location: thank_you.php');
-exit;
+lander_redirect('thank_you.php');

@@ -1,37 +1,3 @@
-<?php
-require_once __DIR__ . '/../system/bootstrap.php';
-require_once __DIR__ . '/../tracking/helpers.php';
-$pdo = baby_katha_db();
-
-$current_page_filename = basename(__FILE__);
-$pageTracking = baby_katha_fetch_landing_page($pdo, $current_page_filename);
-$pageTrackingOverrides = baby_katha_landing_tracking_overrides($pageTracking);
-if ($pageTrackingOverrides !== []) {
-    baby_katha_set_tracking_override($pageTrackingOverrides);
-}
-
-// Fetch assigned checkout profile
-$config_stmt = $pdo->prepare("SELECT checkout_profile_id FROM landing_page_configs WHERE page_filename = ?");
-$config_stmt->execute([$current_page_filename]);
-$profile_id = $config_stmt->fetchColumn();
-
-$checkoutProfile = null;
-if ($profile_id) {
-    $stmt = $pdo->prepare("SELECT * FROM checkout_profiles WHERE id = ?");
-    $stmt->execute([$profile_id]);
-    $checkoutProfile = $stmt->fetch(PDO::FETCH_ASSOC);
-
-    if ($checkoutProfile) {
-        $prod_stmt = $pdo->prepare("
-            SELECT p.name, p.price, p.image_url 
-            FROM products p
-            JOIN checkout_profile_products cpp ON p.id = cpp.product_id
-            WHERE cpp.checkout_profile_id = ?");
-        $prod_stmt->execute([$checkoutProfile['id']]);
-        $checkoutProfile['products'] = $prod_stmt->fetchAll(PDO::FETCH_ASSOC);
-    }
-}
-?>
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -92,11 +58,11 @@ if ($profile_id) {
     /* Sticky Call */
     .sticky-call { position: fixed; inset-inline: 0; bottom: 12px; z-index: 50; }
   </style>
-  <?php baby_katha_render_tracking_head_assets(); ?>
+  
 </head>
 
 <body class="text-base-text overflow-x-hidden">
-<?php baby_katha_render_tracking_body_assets(); ?>
+
 
   <!-- Top Notice Bar -->
   <div class="w-full bg-brand-dark text-white text-base md:text-lg">
@@ -236,20 +202,7 @@ if ($profile_id) {
     <div class="max-w-7xl mx-auto px-4 lg:px-8">
       <h2 class="reveal text-4xl lg:text-5xl font-bold text-center mb-10 text-brand-dark">পিলো গ্যালারি</h2>
       <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
-        <?php
-         // **গুরুত্বপূর্ণ:** নিচের ছবিগুলোর পাথ আপনার পিলোর ছবি দিয়ে পরিবর্তন করুন
-         $productImages = [
-            'storage/uploads/pillows/gallery-1.jpg', 'storage/uploads/pillows/gallery-2.jpg', 'storage/uploads/pillows/gallery-3.jpg',
-            'storage/uploads/pillows/gallery-4.jpg', 'storage/uploads/pillows/gallery-5.jpg', 'storage/uploads/pillows/gallery-6.jpg',
-            'storage/uploads/pillows/4-238.jpg', 'storage/uploads/pillows/gallery-8.jpg'
-        ];
-
-          foreach ($productImages as $src) {
-            echo '<a href="'.htmlspecialchars($src).'" class="glightbox reveal group block relative overflow-hidden rounded-2xl border-2 border-brand/10 bg-base-bg shadow-sm" data-gallery="product-gallery">
-                    <img src="'.htmlspecialchars($src).'" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.05]" loading="lazy" alt="Pillow Gallery Image">
-                  </a>';
-          }
-        ?>
+        
       </div>
     </div>
   </section>
@@ -294,22 +247,7 @@ if ($profile_id) {
       </div>
       <div class="reveal swiper reviewSlider">
         <div class="swiper-wrapper py-4">
-          <?php
-            // **গুরুত্বপূর্ণ:** এখানে আপনার পিলো বিষয়ক কাস্টমার রিভিউ স্ক্রিনশট দিন
-            $reviewShots = [
-              'storage/uploads/media/IMG-20251101-WA0004.jpg', 'storage/uploads/media/IMG-20251101-WA0003.jpg',
-              'storage/uploads/media/IMG-20251101-WA0002.jpg', 'storage/uploads/media/IMG-20251101-WA0006.jpg',
-            ];
-            foreach ($reviewShots as $src) {
-              echo '<div class="swiper-slide">
-                      <a href="'.htmlspecialchars($src).'" class="glightbox" data-gallery="reviews-gallery">
-                        <div class="bg-white rounded-2xl border border-brand/10 shadow p-3">
-                          <img src="'.htmlspecialchars($src).'" class="w-full rounded-xl" alt="Customer Review" loading="lazy" />
-                        </div>
-                      </a>
-                    </div>';
-            }
-          ?>
+          
         </div>
         <div class="swiper-pagination mt-4 !relative"></div>
       </div>
@@ -361,16 +299,7 @@ if ($profile_id) {
         <h2 class="text-4xl font-bold text-brand-dark">অর্ডার করতে নিচের ফর্মটি পূরণ করুন</h2>
         <p class="mt-3 text-lg text-base-text/80">অর্ডার করতে এক টাকাও অগ্রিম দিতে হবে না। প্রোডাক্ট হাতে পেয়ে চেক করে টাকা পরিশোধ করবেন।</p>
     </div>
-    <?php
-    if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])) {
-        require __DIR__ . '/../includes/sections/checkout_section.php';
-    } else {
-        echo '<div class="max-w-6xl mx-auto my-10 text-center p-10 bg-amber-100 text-amber-800 border border-amber-200 rounded-lg">
-                <h2 class="text-3xl font-semibold">অর্ডার ফর্ম এখন недоступেন</h2>
-                <p class="mt-2 text-lg">এই পেজের জন্য এখনো কোনো চেকআউট প্রোফাইল সেট করা হয়নি।</p>
-              </div>';
-    }
-    ?>
+    
   </section>
 
   <!-- Footer -->
@@ -424,4 +353,6 @@ if ($profile_id) {
   </script>
 </body>
 </html>
+
+
 

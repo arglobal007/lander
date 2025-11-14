@@ -5,21 +5,29 @@ require_once __DIR__ . '/../system/bootstrap.php';
 
 $sessionKey = 'employee_data';
 if (!empty($_SESSION[$sessionKey]['id'])) {
-    header('Location: dashboard.php');
-    exit;
+    lander_redirect('employee/dashboard.php');
 }
+
+if (empty($_SESSION['employee_login_csrf'])) {
+    $_SESSION['employee_login_csrf'] = bin2hex(random_bytes(32));
+}
+$csrfToken = $_SESSION['employee_login_csrf'];
 
 $errorMessage = '';
 $submittedEmail = '';
+$genericCredentialsError = 'অবৈধ ইমেইল বা পাসওয়ার্ড। অনুগ্রহ করে আবার চেষ্টা করুন।';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $submittedEmail = trim((string)($_POST['email'] ?? ''));
-    $password = (string)($_POST['password'] ?? '');
+    $submittedPassword = (string)($_POST['password'] ?? '');
+    $submittedToken = (string)($_POST['csrf_token'] ?? '');
 
-    if (!filter_var($submittedEmail, FILTER_VALIDATE_EMAIL)) {
-        $errorMessage = 'Please enter a valid email address.';
-    } elseif ($password === '') {
-        $errorMessage = 'Password is required.';
+    if ($submittedToken === '' || !hash_equals($csrfToken, $submittedToken)) {
+        $errorMessage = 'নিরাপত্তা যাচাই ব্যর্থ হয়েছে। আবার চেষ্টা করুন।';
+    } elseif (!filter_var($submittedEmail, FILTER_VALIDATE_EMAIL)) {
+        $errorMessage = $genericCredentialsError;
+    } elseif ($submittedPassword === '') {
+        $errorMessage = $genericCredentialsError;
     } else {
         try {
             $pdo = baby_katha_db();
@@ -27,24 +35,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'SELECT id, name, email, password_hash, role_id, is_active FROM employees WHERE email = :email LIMIT 1'
             );
             $stmt->execute(['email' => $submittedEmail]);
-            $employee = $stmt->fetch();
+            $employee = $stmt->fetch(PDO::FETCH_ASSOC);
 
-            if (!$employee) {
-                $errorMessage = 'Invalid credentials.';
-            } elseif ((int)$employee['is_active'] !== 1) {
-                $errorMessage = 'Your account is inactive. Please contact an administrator.';
-            } elseif (!password_verify($password, (string)$employee['password_hash'])) {
-                $errorMessage = 'Invalid credentials.';
+            $isAuthenticated = false;
+            if ($employee !== false) {
+                $hashedPassword = (string)($employee['password_hash'] ?? '');
+                if ($hashedPassword !== '' && password_verify($submittedPassword, $hashedPassword)) {
+                    if ((int)($employee['is_active'] ?? 0) === 1) {
+                        $isAuthenticated = true;
+                    }
+                }
+            }
+
+            if (!$isAuthenticated) {
+                $errorMessage = $genericCredentialsError;
             } else {
-                $_SESSION[$sessionKey] = [
-                    'id' => (int)$employee['id'],
-                    'name' => (string)$employee['name'],
-                    'email' => (string)$employee['email'],
-                    'role_id' => (int)$employee['role_id'],
-                ];
-
                 if (password_needs_rehash((string)$employee['password_hash'], PASSWORD_DEFAULT)) {
-                    $newHash = password_hash($password, PASSWORD_DEFAULT);
+                    $newHash = password_hash($submittedPassword, PASSWORD_DEFAULT);
                     $updateStmt = $pdo->prepare('UPDATE employees SET password_hash = :hash WHERE id = :id');
                     $updateStmt->execute([
                         'hash' => $newHash,
@@ -52,14 +59,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     ]);
                 }
 
-                header('Location: dashboard.php');
-                exit;
+                session_regenerate_id(true);
+                $_SESSION[$sessionKey] = [
+                    'id' => (int)$employee['id'],
+                    'name' => (string)$employee['name'],
+                    'email' => (string)$employee['email'],
+                    'role_id' => (int)$employee['role_id'],
+                ];
+
+                unset($_SESSION['employee_login_csrf']);
+                lander_redirect('employee/dashboard.php');
             }
-        } catch (PDOException $exception) {
+        } catch (Throwable $exception) {
             if (APP_LOG_DEBUG) {
-                error_log('[employee/login.php] Database error: ' . $exception->getMessage());
+                error_log('[employee/login.php] ' . $exception->getMessage());
             }
-            $errorMessage = 'An error occurred. Please try again later.';
+            $errorMessage = 'সিস্টেমে ত্রুটি হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।';
         }
     }
 }
@@ -70,130 +85,99 @@ function employee_escape(string $value): string
 }
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Employee Login</title>
+    <title>Employee Login | Lander</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: { DEFAULT: '#FF6FA5', light: '#FFC8DD', dark: '#E2568D' },
+                        accent: { green: '#35B36B' },
+                        base: { bg: '#FFF8FB', text: '#2B2B2B' }
+                    },
+                    boxShadow: {
+                        soft: '0 25px 70px rgba(255, 111, 165, 0.25)'
+                    }
+                }
+            }
+        };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        :root {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background-color: #f4f6f8;
-            color: #1f2933;
-        }
-
         body {
-            margin: 0;
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: radial-gradient(circle at top, #f8fafc, #e4e7ec);
-            padding: 20px;
-        }
-
-        .login-card {
-            width: 100%;
-            max-width: 420px;
-            background: #fff;
-            border-radius: 14px;
-            box-shadow: 0 12px 35px rgba(15, 23, 42, 0.12);
-            padding: 32px;
-        }
-
-        h1 {
-            margin: 0 0 10px;
-            font-size: 1.75rem;
-            text-align: center;
-        }
-
-        p.subtitle {
-            margin: 0 0 24px;
-            color: #5f6c7b;
-            text-align: center;
-        }
-
-        label {
-            display: block;
-            font-weight: 600;
-            margin-bottom: 6px;
-        }
-
-        input[type="email"],
-        input[type="password"] {
-            width: 100%;
-            padding: 12px 14px;
-            border: 1px solid #d0d5dd;
-            border-radius: 8px;
-            font-size: 1rem;
-            margin-bottom: 18px;
-        }
-
-        input:focus {
-            outline: none;
-            border-color: #2563eb;
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
-        }
-
-        button {
-            width: 100%;
-            padding: 12px 14px;
-            border: none;
-            background-color: #2563eb;
-            color: #fff;
-            font-size: 1rem;
-            font-weight: 600;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: background-color 0.2s ease;
-        }
-
-        button:hover {
-            background-color: #1e4fc8;
-        }
-
-        .error-message {
-            background: #fdecea;
-            color: #b42318;
-            border: 1px solid #f5c2c0;
-            border-radius: 8px;
-            padding: 12px 14px;
-            margin-bottom: 20px;
+            font-family: 'Hind Siliguri', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background-color: #FFF8FB;
+            color: #2B2B2B;
         }
     </style>
 </head>
-<body>
-<div class="login-card">
-    <h1>Employee Access</h1>
-    <p class="subtitle">Sign in to manage your assigned landing pages.</p>
-    <?php if ($errorMessage !== ''): ?>
-        <div class="error-message" role="alert">
-            <?= employee_escape($errorMessage); ?>
+<body class="min-h-screen bg-base-bg flex items-center justify-center px-4 py-10">
+    <div class="w-full max-w-4xl space-y-8">
+        <div class="text-center space-y-3">
+            <p class="inline-flex items-center gap-2 rounded-full border border-brand/30 bg-white/70 px-4 py-2 text-sm text-brand-dark shadow-soft/50">
+                সততা ও নিষ্ঠাই আমাদের শক্তি
+            </p>
+            <h1 class="text-3xl font-semibold text-brand-dark">কর্মী পোর্টালে প্রবেশ করুন</h1>
+            <p class="text-base text-base-text/70">সততা ও নিষ্ঠার সাথে আপনার কাজ শুরু করুন। আপনার প্রতিটি কাজই আমানত।</p>
         </div>
-    <?php endif; ?>
-
-    <form action="login.php" method="post" novalidate>
-        <label for="email">Email</label>
-        <input
-            type="email"
-            id="email"
-            name="email"
-            value="<?= employee_escape($submittedEmail); ?>"
-            placeholder="you@example.com"
-            required
-        >
-
-        <label for="password">Password</label>
-        <input
-            type="password"
-            id="password"
-            name="password"
-            placeholder="Enter your password"
-            required
-        >
-
-        <button type="submit">Sign In</button>
-    </form>
-</div>
+        <div class="grid gap-8 md:grid-cols-2">
+            <div class="rounded-3xl bg-white/90 p-8 shadow-soft ring-1 ring-white/50">
+                <div class="space-y-4">
+                    <p class="text-sm uppercase tracking-[0.2em] text-brand-dark/70">প্রেরণার বাণী</p>
+                    <blockquote class="rounded-2xl border border-brand-light/60 bg-brand-light/40 p-5 text-base text-base-text/90 leading-relaxed">
+                        “নিশ্চয়ই আল্লাহ কোনো সম্প্রদায়ের অবস্থা পরিবর্তন করেন না, যতক্ষণ না তারা নিজেদের অবস্থা নিজেরা পরিবর্তন করে।”<br>
+                        <span class="mt-3 block text-sm font-medium text-brand-dark">— সূরা আর-রাদ, আয়াত: ১১</span>
+                    </blockquote>
+                    <p class="text-sm text-base-text/70">এই পোর্টাল আপনার আস্থার প্রতীক। অনুগ্রহ করে দায়িত্বশীলভাবে ব্যবহারের প্রতিশ্রুতি দিন।</p>
+                </div>
+            </div>
+            <div class="rounded-3xl bg-white p-8 shadow-soft ring-1 ring-white/60">
+                <h2 class="text-2xl font-semibold text-brand-dark mb-6">Employee Area Login</h2>
+                <?php if ($errorMessage !== ''): ?>
+                    <div class="mb-6 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                        <?= employee_escape($errorMessage); ?>
+                    </div>
+                <?php endif; ?>
+                <form action="login.php" method="post" class="space-y-5" novalidate>
+                    <input type="hidden" name="csrf_token" value="<?= employee_escape($csrfToken); ?>">
+                    <div class="space-y-2">
+                        <label for="email" class="text-sm font-semibold text-base-text">ইমেইল</label>
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            value="<?= employee_escape($submittedEmail); ?>"
+                            placeholder="you@example.com"
+                            required
+                            class="w-full rounded-2xl border border-brand-light/60 bg-base-bg/60 px-4 py-3 text-base text-base-text placeholder:text-base-text/50 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"
+                        >
+                    </div>
+                    <div class="space-y-2">
+                        <label for="password" class="text-sm font-semibold text-base-text">পাসওয়ার্ড</label>
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="********"
+                            required
+                            class="w-full rounded-2xl border border-brand-light/60 bg-base-bg/60 px-4 py-3 text-base text-base-text placeholder:text-base-text/50 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"
+                        >
+                    </div>
+                    <button
+                        type="submit"
+                        class="w-full rounded-2xl bg-brand px-5 py-3 text-base font-semibold text-white shadow-soft transition hover:bg-brand-dark focus:outline-none focus:ring-2 focus:ring-brand/40 focus:ring-offset-2 focus:ring-offset-white"
+                    >
+                        সাইন ইন করুন
+                    </button>
+                    <p class="text-center text-xs text-base-text/60">প্রবেশ করতে সমস্যা হলে অ্যাডমিনের সাথে যোগাযোগ করুন।</p>
+                </form>
+            </div>
+        </div>
+    </div>
 </body>
 </html>

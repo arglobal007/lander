@@ -87,27 +87,29 @@ $adminInitials = lander_admin_initials($adminName);
 
 $navGroups = [
     'Main' => [
-        ['label' => 'Dashboard',        'icon' => 'fa-solid fa-house',          'href' => 'index.php',               'match' => ['index.php']],
-        ['label' => 'Orders',           'icon' => 'fa-solid fa-box-archive',    'href' => 'orders.php',              'match' => ['orders.php']],
-        ['label' => 'Products',         'icon' => 'fa-solid fa-tags',           'href' => 'products.php',            'match' => ['products.php']],
-        ['label' => 'Media Library',    'icon' => 'fa-solid fa-photo-film',     'href' => 'media.php',               'match' => ['media.php']],
-        ['label' => 'Landing Pages',    'icon' => 'fa-solid fa-file-lines',     'href' => 'landing_pages.php',       'match' => ['landing_pages.php']],
+        ['label' => 'Dashboard',        'icon' => 'fa-solid fa-house',               'href' => 'index.php',               'match' => ['index.php']],
+        ['label' => 'Orders',           'icon' => 'fa-solid fa-box-archive',         'href' => 'orders.php',              'match' => ['orders.php']],
+        ['label' => 'Media Library',    'icon' => 'fa-solid fa-photo-film',          'href' => 'media.php',               'match' => ['media.php']],
     ],
-    'Builder' => [
-        ['label' => 'Section Library',  'icon' => 'fa-solid fa-layer-group',    'href' => 'section_library.php',     'match' => ['section_library.php']],
-        ['label' => 'Section Builder',  'icon' => 'fa-solid fa-wand-magic-sparkles', 'href' => 'section_builder.php', 'match' => ['section_builder.php']],
-        ['label' => 'Page Builder',     'icon' => 'fa-solid fa-cubes',          'href' => 'page_builder.php',        'match' => ['page_builder.php']],
-        ['label' => 'Create Landing',   'icon' => 'fa-solid fa-plus-circle',    'href' => 'edit_landing_page.php',   'match' => ['edit_landing_page.php']],
+    'Sales Funnel' => [
+        ['label' => '1. Add Products',  'icon' => 'fa-solid fa-tags',                'href' => 'products.php',            'match' => ['products.php']],
+        ['label' => '2. Create Checkout','icon' => 'fa-solid fa-dolly',              'href' => 'checkout_settings.php',   'match' => ['checkout_settings.php']],
+        ['label' => '3. Build Page',    'icon' => 'fa-solid fa-plus-circle',         'href' => 'edit_landing_page.php',   'match' => ['edit_landing_page.php']],
+        ['label' => '4. Assign & Manage','icon' => 'fa-solid fa-file-lines',         'href' => 'landing_pages.php',       'match' => ['landing_pages.php']],
+        ['label' => '5. Setup Tracking','icon' => 'fa-solid fa-satellite-dish',      'href' => 'api_tracking.php',        'match' => ['api_tracking.php']],
+    ],
+    'Builder Tools' => [
+        ['label' => 'Section Library',  'icon' => 'fa-solid fa-layer-group',         'href' => 'section_library.php',     'match' => ['section_library.php']],
+        ['label' => 'Section Builder',  'icon' => 'fa-solid fa-wand-magic-sparkles', 'href' => 'section_builder.php',     'match' => ['section_builder.php']],
+        ['label' => 'Page Builder',     'icon' => 'fa-solid fa-cubes',               'href' => 'page_builder.php',        'match' => ['page_builder.php']],
     ],
     'Team' => [
-        ['label' => 'Employees',        'icon' => 'fa-solid fa-users',          'href' => 'employees.php',           'match' => ['employees.php']],
+        ['label' => 'Employees',        'icon' => 'fa-solid fa-users',               'href' => 'employees.php',           'match' => ['employees.php']],
     ],
     'System' => [
-        ['label' => 'Currire',          'icon' => 'fa-solid fa-truck',          'href' => 'currire.php',             'match' => ['currire.php']],
-        ['label' => 'Checkout Settings','icon' => 'fa-solid fa-dolly',          'href' => 'checkout_settings.php',   'match' => ['checkout_settings.php']],
-        ['label' => 'API & Tracking',   'icon' => 'fa-solid fa-satellite-dish', 'href' => 'api_tracking.php',        'match' => ['api_tracking.php']],
-        ['label' => 'System Logs',      'icon' => 'fa-solid fa-file-waveform',  'href' => 'system_logs.php',         'match' => ['system_logs.php']],
-        ['label' => 'Admin Settings',   'icon' => 'fa-solid fa-user-cog',       'href' => 'settings.php',            'match' => ['settings.php']],
+        ['label' => 'Currire',          'icon' => 'fa-solid fa-truck',               'href' => 'currire.php',             'match' => ['currire.php']],
+        ['label' => 'System Logs',      'icon' => 'fa-solid fa-file-waveform',       'href' => 'system_logs.php',         'match' => ['system_logs.php']],
+        ['label' => 'Admin Settings',   'icon' => 'fa-solid fa-user-cog',            'href' => 'settings.php',            'match' => ['settings.php']],
     ],
 ];
 ?>

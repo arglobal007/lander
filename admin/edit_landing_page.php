@@ -33,8 +33,7 @@ try {
 if ($mode === 'edit' && isset($_GET['page'])) {
     $pageParam = baby_katha_array_string($_GET, 'page');
     if ($pageParam === '') {
-        header('Location: landing_pages.php');
-        exit;
+        lander_redirect('admin/landing_pages.php');
     }
 
     $fileName = basename($pageParam);
@@ -44,8 +43,7 @@ if ($mode === 'edit' && isset($_GET['page'])) {
         $fileContent = file_get_contents($filePath);
         $pageTitle   = 'Edit Landing Page: ' . htmlspecialchars($fileName);
     } else {
-        header('Location: landing_pages.php');
-        exit;
+        lander_redirect('admin/landing_pages.php');
     }
 }
 

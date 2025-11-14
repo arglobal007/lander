@@ -20,6 +20,66 @@ if (!function_exists('baby_katha_media_format_bytes')) {
     }
 }
 
+if (!function_exists('baby_katha_media_public_url')) {
+    function baby_katha_media_public_url(?string $relativePath, ?string $fallbackFilename = null): string
+    {
+        $path = trim((string)$relativePath);
+        if ($path === '' && $fallbackFilename) {
+            $path = 'storage/uploads/media/' . ltrim($fallbackFilename, '/');
+        }
+
+        if ($path === '') {
+            return '';
+        }
+
+        $normalized = str_replace('\\', '/', $path);
+        if (preg_match('#^https?://#i', $normalized)) {
+            return $normalized;
+        }
+
+        static $projectRootNormalized = null;
+        if ($projectRootNormalized === null) {
+            $projectRootNormalized = strtolower(str_replace('\\', '/', rtrim(LANDER_ROOT_PATH, '/')));
+        }
+
+        $lower = strtolower($normalized);
+        if ($projectRootNormalized !== '' && strpos($lower, $projectRootNormalized) === 0) {
+            $normalized = ltrim(substr($normalized, strlen($projectRootNormalized)), '/');
+            $lower = strtolower($normalized);
+        }
+
+        $mediaPrefix = 'storage/uploads/media/';
+        $mediaPrefixLower = strtolower($mediaPrefix);
+
+        $pos = strpos($lower, $mediaPrefixLower);
+        if ($pos !== false) {
+            $normalized = substr($normalized, $pos);
+        } elseif ($normalized !== '') {
+            if (strpos($normalized, '/') === false) {
+                $normalized = $mediaPrefix . $normalized;
+            } else {
+                $normalized = $mediaPrefix . ltrim($normalized, '/');
+            }
+        }
+
+        $normalized = ltrim($normalized, '/');
+        if ($normalized === '') {
+            return '';
+        }
+
+        $segments = array_map(
+            static fn(string $segment): string => rawurlencode($segment),
+            array_filter(explode('/', $normalized), static fn(string $segment): bool => $segment !== '')
+        );
+
+        if (empty($segments)) {
+            return '';
+        }
+
+        return rtrim(BASE_URL, '/') . '/' . implode('/', $segments);
+    }
+}
+
 function baby_katha_media_human_time(?string $timestamp): string
 {
     if (!$timestamp) {
@@ -1363,12 +1423,17 @@ function baby_katha_media_read_dimensions(string $path): ?string
 function baby_katha_media_build_item_payload(array $row): array
 {
     $filename = (string)($row['filename'] ?? '');
-    $mediaBaseUrl = rtrim(BASE_URL, '/') . '/storage/uploads/media/';
+    $relativePath = (string)($row['filepath'] ?? '');
+    if ($relativePath === '') {
+        $relativePath = 'storage/uploads/media/' . $filename;
+    }
+    $publicUrl = baby_katha_media_public_url($relativePath, $filename);
     $filesizeBytes = isset($row['filesize_bytes']) ? (int)$row['filesize_bytes'] : (int)($row['filesize_kb'] ?? 0) * 1024;
     return [
         'id' => (int)($row['id'] ?? 0),
         'filename' => $filename,
-        'url' => $mediaBaseUrl . rawurlencode($filename),
+        'filepath' => $relativePath,
+        'url' => $publicUrl,
         'filetype' => (string)($row['filetype'] ?? ''),
         'filesize_kb' => (int)($row['filesize_kb'] ?? 0),
         'filesize_label' => baby_katha_media_format_bytes(max(0, $filesizeBytes)),

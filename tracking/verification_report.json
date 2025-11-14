@@ -1,6 +1,6 @@
 {
-    "ran_at": "2025-11-13T17:28:38+00:00",
-    "level": "Elite",
+    "ran_at": "2025-11-14T09:11:46+00:00",
+    "level": "Essential",
     "results": [
         {
             "id": "pixel_file",
@@ -11,20 +11,20 @@
         {
             "id": "capi_file",
             "label": "CAPI endpoint",
-            "status": "pass",
-            "details": "OK"
+            "status": "skipped",
+            "details": ""
         },
         {
             "id": "datalayer_file",
             "label": "Data layer helper",
-            "status": "pass",
-            "details": "OK"
+            "status": "skipped",
+            "details": ""
         },
         {
             "id": "gtm_container",
             "label": "GTM container JSON",
-            "status": "pass",
-            "details": "OK"
+            "status": "skipped",
+            "details": ""
         },
         {
             "id": "thank_you_page",

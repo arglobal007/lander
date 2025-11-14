@@ -14,6 +14,11 @@ $employeeRoleOptions = [
     'viewer' => 'Read-Only Viewer',
 ];
 
+if (empty($_SESSION['admin_employees_csrf'])) {
+    $_SESSION['admin_employees_csrf'] = bin2hex(random_bytes(32));
+}
+$employeesCsrfToken = $_SESSION['admin_employees_csrf'];
+
 if (!function_exists('lander_collect_valid_landing_page_ids')) {
     /**
      * Normalize landing page IDs from request data to valid IDs present in the DB.
@@ -156,6 +161,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'landing_page_ids' => $landingIds,
         ]);
         exit;
+    }
+
+    $csrfProtectedActions = ['create_employee', 'update_employee', 'delete_employee'];
+    if (in_array($action, $csrfProtectedActions, true)) {
+        $requestToken = baby_katha_array_string($_POST, 'csrf_token');
+        if ($requestToken === '' || !hash_equals($employeesCsrfToken, $requestToken)) {
+            baby_katha_set_flash('error', 'Your session has expired. Please refresh the page and try again.');
+            baby_katha_redirect('admin/employees.php');
+            exit;
+        }
     }
 
     /**
@@ -369,39 +384,60 @@ try {
 
 $employees = [];
 try {
-    $employeeStmt = $pdo->query(
-        'SELECT e.id, e.name, e.email, COALESCE(er.role_key, \'\') AS role, e.created_at
-         FROM employees AS e
-         LEFT JOIN employee_roles AS er ON er.id = e.role_id
-         ORDER BY e.created_at DESC'
-    );
-    $employees = $employeeStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+    $accessSql = <<<SQL
+SELECT
+    e.id,
+    e.name,
+    e.email,
+    e.created_at,
+    COALESCE(er.role_key, '') AS role,
+    COALESCE(lp_summary.landing_page_titles, '') AS landing_page_titles
+FROM employees AS e
+LEFT JOIN employee_roles AS er ON er.id = e.role_id
+LEFT JOIN (
+    SELECT
+        lpa.employee_id,
+        GROUP_CONCAT(
+            DISTINCT COALESCE(NULLIF(lp.title, ''), lp.filename)
+            ORDER BY COALESCE(NULLIF(lp.title, ''), lp.filename)
+            SEPARATOR '||'
+        ) AS landing_page_titles
+    FROM landing_page_assignments AS lpa
+    INNER JOIN landing_pages AS lp ON lp.id = lpa.landing_page_id
+    GROUP BY lpa.employee_id
+) AS lp_summary ON lp_summary.employee_id = e.id
+ORDER BY e.created_at DESC
+SQL;
+    $employeeStmt = $pdo->query($accessSql);
+    $rawEmployees = $employeeStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
 
-    if (!empty($employees)) {
-        $assignmentStmt = $pdo->query(
-            "SELECT lpa.employee_id,
-                    lpa.landing_page_id,
-                    COALESCE(NULLIF(lp.title, ''), lp.filename) AS landing_title,
-                    lp.filename
-             FROM landing_page_assignments AS lpa
-             INNER JOIN landing_pages AS lp ON lp.id = lpa.landing_page_id
-             ORDER BY landing_title ASC"
-        );
-
-        $assignmentMap = [];
-        while ($assignment = $assignmentStmt->fetch(PDO::FETCH_ASSOC)) {
-            $assignmentMap[(int)$assignment['employee_id']][] = [
-                'id' => (int)$assignment['landing_page_id'],
-                'title' => $assignment['landing_title'],
-                'filename' => $assignment['filename'],
-            ];
+    foreach ($rawEmployees as $employeeRow) {
+        $titles = [];
+        $rawTitles = (string)($employeeRow['landing_page_titles'] ?? '');
+        if ($rawTitles !== '') {
+            $titles = array_values(array_filter(array_map(
+                static function (string $title): string {
+                    return trim($title);
+                },
+                explode('||', $rawTitles)
+            ), static function (string $title): bool {
+                return $title !== '';
+            }));
         }
 
-        foreach ($employees as &$employeeRow) {
-            $employeeId = (int)$employeeRow['id'];
-            $employeeRow['landing_pages'] = $assignmentMap[$employeeId] ?? [];
-        }
-        unset($employeeRow);
+        $employees[] = [
+            'id' => (int)$employeeRow['id'],
+            'name' => $employeeRow['name'],
+            'email' => $employeeRow['email'],
+            'role' => $employeeRow['role'],
+            'created_at' => $employeeRow['created_at'],
+            'landing_pages' => array_map(
+                static function (string $title): array {
+                    return ['title' => $title];
+                },
+                $titles
+            ),
+        ];
     }
 } catch (Throwable $e) {
     $employees = [];
@@ -416,9 +452,9 @@ SELECT
     e.name AS employee_name,
     e.email AS employee_email,
     COUNT(DISTINCT lp.id) AS assigned_pages_count,
-    COUNT(DISTINCT CASE WHEN DATE(o.created_at) = CURDATE() THEN o.id END) AS total_orders_today,
-    COUNT(DISTINCT CASE WHEN o.status = 'Confirmed' AND DATE(o.created_at) = CURDATE() THEN o.id END) AS confirmed_orders_today,
-    COUNT(DISTINCT CASE WHEN o.status = 'Pending' THEN o.id END) AS pending_orders_total
+    COALESCE(SUM(CASE WHEN o.created_at >= CURDATE() AND o.created_at < DATE_ADD(CURDATE(), INTERVAL 1 DAY) THEN 1 ELSE 0 END), 0) AS total_orders_today,
+    COALESCE(SUM(CASE WHEN o.created_at >= CURDATE() AND o.created_at < DATE_ADD(CURDATE(), INTERVAL 1 DAY) AND o.status = 'Confirmed' THEN 1 ELSE 0 END), 0) AS confirmed_orders_today,
+    COALESCE(SUM(CASE WHEN o.status = 'Pending' THEN 1 ELSE 0 END), 0) AS total_pending
 FROM employees AS e
 LEFT JOIN landing_page_assignments AS lpa ON lpa.employee_id = e.id
 LEFT JOIN landing_pages AS lp ON lp.id = lpa.landing_page_id
@@ -440,7 +476,7 @@ SQL;
                 'assigned_pages_count' => (int)$row['assigned_pages_count'],
                 'total_orders_today' => (int)$row['total_orders_today'],
                 'confirmed_orders_today' => (int)$row['confirmed_orders_today'],
-                'pending_orders_total' => (int)$row['pending_orders_total'],
+                'total_pending' => (int)$row['total_pending'],
             ];
         },
         $performanceStmt->fetchAll(PDO::FETCH_ASSOC) ?: []
@@ -449,8 +485,28 @@ SQL;
     $employees_performance = [];
 }
 
-$successMessage = baby_katha_get_flash('success');
-$errorMessage = baby_katha_get_flash('error');
+$normalizeFlashMessage = static function ($value): string {
+    if ($value === null) {
+        return '';
+    }
+    if (is_array($value)) {
+        $merged = array_filter(array_map(
+            static function ($entry): string {
+                return is_scalar($entry) ? (string)$entry : '';
+            },
+            $value
+        ), static function (string $entry): bool {
+            return $entry !== '';
+        });
+
+        return $merged ? implode(' ', $merged) : '';
+    }
+
+    return is_scalar($value) ? (string)$value : '';
+};
+
+$successMessage = $normalizeFlashMessage(baby_katha_get_flash('success'));
+$errorMessage = $normalizeFlashMessage(baby_katha_get_flash('error'));
 
 include __DIR__ . '/includes/header.php';
 
@@ -517,7 +573,7 @@ function lander_format_datetime(?string $value): string
                                 <?php echo number_format((int)$performanceRow['confirmed_orders_today']); ?>
                             </td>
                             <td class="px-6 py-4 text-sm text-gray-700">
-                                <?php echo number_format((int)$performanceRow['pending_orders_total']); ?>
+                                <?php echo number_format((int)$performanceRow['total_pending']); ?>
                             </td>
                             <td class="px-6 py-4 text-right text-sm">
                                 <div class="flex flex-wrap justify-end gap-2">
@@ -587,7 +643,7 @@ function lander_format_datetime(?string $value): string
                 <?php if (empty($employees)): ?>
                     <tr>
                         <td colspan="5" class="px-6 py-10 text-center text-sm text-gray-500">
-                            No employees found yet. Use the “Add New Employee” button to get started.
+                            No employees found yet. Use the "Add New Employee" button to get started.
                         </td>
                     </tr>
                 <?php else: ?>
@@ -693,6 +749,7 @@ function lander_format_datetime(?string $value): string
         <form id="employeeForm" method="POST" class="mt-6 space-y-4">
             <input type="hidden" name="action" id="employeeActionField" value="create_employee">
             <input type="hidden" name="employee_id" id="employeeIdField" value="">
+            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($employeesCsrfToken, ENT_QUOTES, 'UTF-8'); ?>">
             <div class="grid gap-4 md:grid-cols-2">
                 <div>
                     <label for="employeeName" class="text-sm font-medium text-gray-700">Full Name</label>
@@ -790,6 +847,7 @@ function lander_format_datetime(?string $value): string
         <form id="deleteEmployeeForm" method="POST" class="mt-6 space-y-4">
             <input type="hidden" name="action" value="delete_employee">
             <input type="hidden" name="employee_id" id="deleteEmployeeIdField" value="">
+            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($employeesCsrfToken, ENT_QUOTES, 'UTF-8'); ?>">
             <div class="flex items-center justify-end gap-3">
                 <button type="button" class="delete-modal-close rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
                     Cancel
@@ -957,7 +1015,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (employeeDashboardTitle) {
                 employeeDashboardTitle.textContent = employeeName
-                    ? `Employee Dashboard � ${employeeName}`
+                    ? `Employee Dashboard  ${employeeName}`
                     : 'Employee Dashboard';
             }
             if (employeeDashboardSubtitle) {
@@ -1072,9 +1130,9 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 
 <?php include __DIR__ . '/includes/footer.php'; ?>
-
-
-
-
-
-
+
+
+
+
+
+

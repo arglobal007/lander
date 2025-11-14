@@ -3,10 +3,6 @@
     </div> <!-- .flex flex-col -->
 </div> <!-- Main layout container -->
 
-<footer class="hidden md:flex items-center justify-between px-6 py-4 bg-white border-t border-slate-200 text-xs text-slate-500">
-    <span>© <?php echo date('Y'); ?> <?php echo htmlspecialchars($projectName); ?>. All rights reserved.</span>
-    <span>Crafted with ❤️ for high-converting landing pages.</span>
-</footer>
 
 <nav class="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 shadow-lg">
     <ul class="grid grid-cols-4 text-xs font-semibold text-center">

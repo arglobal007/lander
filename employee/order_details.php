@@ -5,8 +5,7 @@ require_once __DIR__ . '/../system/bootstrap.php';
 
 $employeeData = $_SESSION['employee_data'] ?? null;
 if (!is_array($employeeData) || empty($employeeData['id'])) {
-    header('Location: login.php');
-    exit;
+    lander_redirect('employee/login.php');
 }
 
 if (empty($_SESSION['employee_csrf_token'])) {

@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../system/bootstrap.php';
 
 baby_katha_require_admin();
+baby_katha_start_session();
 
 $pdo = baby_katha_db();
 $currentAdmin = baby_katha_current_admin();
@@ -13,6 +14,10 @@ if ($adminName === '') {
     $fallbackIdentity = trim((string)($currentAdmin['email'] ?? ''));
     $adminName = $fallbackIdentity !== '' ? $fallbackIdentity : 'Admin';
 }
+if (empty($_SESSION['admin_settings_csrf'])) {
+    $_SESSION['admin_settings_csrf'] = bin2hex(random_bytes(32));
+}
+$settingsCsrfToken = $_SESSION['admin_settings_csrf'];
 
 const GENERAL_SETTINGS_FILE = LANDER_ROOT_PATH . '/storage/general_settings.json';
 const ENV_FILE = LANDER_ROOT_PATH . '/.env';
@@ -98,38 +103,120 @@ $permissionGroups = [
     ],
 ];
 
-$integrationFields = [
-    'smtp_host' => [
-        'label' => 'SMTP Host',
-        'env'   => 'SMTP_HOST',
-        'type'  => 'text',
+$integrationFieldGroups = [
+    'smtp' => [
+        'label' => 'Email (SMTP)',
+        'icon' => 'fa-solid fa-envelope-open-text',
+        'description' => 'Used for transactional alerts, password resets, and internal notifications.',
+        'fields' => [
+            'smtp_host' => [
+                'label' => 'SMTP Host',
+                'env'   => 'SMTP_HOST',
+                'type'  => 'text',
+                'placeholder' => 'smtp.mailgun.org',
+            ],
+            'smtp_port' => [
+                'label' => 'SMTP Port',
+                'env'   => 'SMTP_PORT',
+                'type'  => 'number',
+                'placeholder' => '587',
+            ],
+            'smtp_username' => [
+                'label' => 'SMTP Username',
+                'env'   => 'SMTP_USERNAME',
+                'type'  => 'text',
+                'placeholder' => 'postmaster@mail.yourdomain.com',
+            ],
+            'smtp_password' => [
+                'label' => 'SMTP Password',
+                'env'   => 'SMTP_PASSWORD',
+                'type'  => 'password',
+            ],
+            'smtp_encryption' => [
+                'label' => 'Encryption',
+                'env'   => 'SMTP_ENCRYPTION',
+                'type'  => 'select',
+                'options' => [
+                    ''    => 'Auto (STARTTLS)',
+                    'tls' => 'TLS',
+                    'ssl' => 'SSL',
+                    'none'=> 'None',
+                ],
+            ],
+            'smtp_from_name' => [
+                'label' => 'From Name',
+                'env'   => 'SMTP_FROM_NAME',
+                'type'  => 'text',
+                'placeholder' => 'Lander HQ',
+            ],
+            'smtp_from_email' => [
+                'label' => 'From Email',
+                'env'   => 'SMTP_FROM_EMAIL',
+                'type'  => 'email',
+                'placeholder' => 'no-reply@yourdomain.com',
+            ],
+        ],
     ],
-    'smtp_port' => [
-        'label' => 'SMTP Port',
-        'env'   => 'SMTP_PORT',
-        'type'  => 'number',
+    'courier' => [
+        'label' => 'Courier Service API',
+        'icon' => 'fa-solid fa-truck-fast',
+        'description' => 'Authenticates the courier gateway for shipment scheduling & tracking.',
+        'fields' => [
+            'courier_api_url' => [
+                'label' => 'Base URL',
+                'env'   => 'COURIER_API_URL',
+                'type'  => 'text',
+                'placeholder' => 'https://api.courier.example/v1',
+            ],
+            'courier_api_key' => [
+                'label' => 'API Key',
+                'env'   => 'COURIER_API_KEY',
+                'type'  => 'text',
+            ],
+            'courier_api_secret' => [
+                'label' => 'API Secret',
+                'env'   => 'COURIER_API_SECRET',
+                'type'  => 'password',
+            ],
+        ],
     ],
-    'smtp_username' => [
-        'label' => 'SMTP Username',
-        'env'   => 'SMTP_USERNAME',
-        'type'  => 'text',
-    ],
-    'smtp_password' => [
-        'label' => 'SMTP Password',
-        'env'   => 'SMTP_PASSWORD',
-        'type'  => 'password',
-    ],
-    'courier_api_key' => [
-        'label' => 'Courier Service API Key',
-        'env'   => 'COURIER_API_KEY',
-        'type'  => 'text',
-    ],
-    'sms_gateway_api_key' => [
-        'label' => 'SMS Gateway API Key',
-        'env'   => 'SMS_GATEWAY_API_KEY',
-        'type'  => 'text',
+    'sms' => [
+        'label' => 'SMS Gateway API',
+        'icon' => 'fa-solid fa-signal',
+        'description' => 'Configures OTP alerts, order confirmations, and employee broadcast messaging.',
+        'fields' => [
+            'sms_gateway_base_url' => [
+                'label' => 'Endpoint URL',
+                'env'   => 'SMS_GATEWAY_BASE_URL',
+                'type'  => 'text',
+                'placeholder' => 'https://sms.example/v2',
+            ],
+            'sms_gateway_api_key' => [
+                'label' => 'API Key',
+                'env'   => 'SMS_GATEWAY_API_KEY',
+                'type'  => 'text',
+            ],
+            'sms_gateway_api_secret' => [
+                'label' => 'API Secret',
+                'env'   => 'SMS_GATEWAY_API_SECRET',
+                'type'  => 'password',
+            ],
+            'sms_gateway_sender_id' => [
+                'label' => 'Sender ID',
+                'env'   => 'SMS_GATEWAY_SENDER_ID',
+                'type'  => 'text',
+                'placeholder' => 'LANDER',
+            ],
+        ],
     ],
 ];
+
+$integrationFieldIndex = [];
+foreach ($integrationFieldGroups as $group) {
+    foreach ($group['fields'] as $fieldKey => $definition) {
+        $integrationFieldIndex[$fieldKey] = $definition;
+    }
+}
 
 $defaultPasswordPolicy = [
     'min_length' => 8,
@@ -138,6 +225,7 @@ $defaultPasswordPolicy = [
 
 $generalDefaults = [
     'site_name'        => 'Lander',
+    'site_logo'        => '',
     'support_phone'    => '',
     'support_whatsapp' => '',
     'default_currency' => 'BDT',
@@ -148,12 +236,12 @@ $generalDefaults = [
 $messages = [
     'general'      => ['success' => null, 'errors' => []],
     'integrations' => ['success' => null, 'errors' => []],
-    'ai_engine'    => ['success' => null, 'errors' => []],
+    'ai'           => ['success' => null, 'errors' => []],
     'roles'        => ['success' => null, 'errors' => []],
     'security'     => ['success' => null, 'errors' => []],
 ];
 
-$action = $_POST['action'] ?? '';
+$action = isset($_POST['action']) ? trim((string)$_POST['action']) : '';
 
 ensure_admin_roles_table($pdo);
 ensure_role_permissions_table($pdo);
@@ -176,12 +264,6 @@ if (!isset($generalSettings['password_policy']) || !is_array($generalSettings['p
 $passwordPolicy = $generalSettings['password_policy'];
 
 $aiSettings = baby_katha_current_ai_settings();
-
-$envPairs = read_env_pairs(ENV_FILE);
-$integrationValues = [];
-foreach ($integrationFields as $fieldKey => $meta) {
-    $integrationValues[$fieldKey] = (string)($envPairs[$meta['env']] ?? '');
-}
 
 $roles = fetch_admin_roles($pdo);
 $rolesById = [];
@@ -213,6 +295,25 @@ if (isset($_POST['role_id'])) {
     }
 }
 
+$actionTabMap = [
+    'save_general_settings'  => 'general',
+    'save_integrations'      => 'integrations',
+    'save_ai_engine'         => 'ai',
+    'save_role_permissions'  => 'roles',
+    'save_password_policy'   => 'security',
+];
+$forcedActiveTab = null;
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($actionTabMap[$action])) {
+    $requestToken = baby_katha_array_string($_POST, 'csrf_token');
+    if ($requestToken === '' || !hash_equals($settingsCsrfToken, $requestToken)) {
+        $bucket = $actionTabMap[$action];
+        $messages[$bucket]['errors'][] = 'Security token mismatch. Please refresh the page and try again.';
+        $forcedActiveTab = $bucket;
+        $action = '__csrf_blocked';
+    }
+}
+
 switch ($action) {
     case 'save_general_settings':
         $siteName = trim((string)($_POST['site_name'] ?? ''));
@@ -220,6 +321,7 @@ switch ($action) {
         $supportWhatsApp = trim((string)($_POST['support_whatsapp'] ?? ''));
         $currency = (string)($_POST['default_currency'] ?? $generalSettings['default_currency']);
         $timezone = (string)($_POST['default_timezone'] ?? $generalSettings['default_timezone']);
+        $siteLogoPath = (string)($generalSettings['site_logo'] ?? '');
 
         if ($siteName === '') {
             $messages['general']['errors'][] = 'Site Name is required.';
@@ -231,8 +333,23 @@ switch ($action) {
             $messages['general']['errors'][] = 'Select a valid timezone.';
         }
 
+        if (isset($_FILES['site_logo']) && is_array($_FILES['site_logo']) && ($_FILES['site_logo']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+            try {
+                $uploadedLogoPath = baby_katha_handle_site_logo_upload($_FILES['site_logo']);
+                if ($uploadedLogoPath !== '') {
+                    if ($siteLogoPath !== '' && $siteLogoPath !== $uploadedLogoPath) {
+                        baby_katha_delete_site_logo($siteLogoPath);
+                    }
+                    $siteLogoPath = $uploadedLogoPath;
+                }
+            } catch (Throwable $e) {
+                $messages['general']['errors'][] = 'Site logo upload failed: ' . $e->getMessage();
+            }
+        }
+
         if ($messages['general']['errors'] === []) {
             $generalSettings['site_name'] = $siteName;
+            $generalSettings['site_logo'] = $siteLogoPath;
             $generalSettings['support_phone'] = $supportPhone;
             $generalSettings['support_whatsapp'] = $supportWhatsApp;
             $generalSettings['default_currency'] = $currency;
@@ -251,15 +368,11 @@ switch ($action) {
         break;
 
     case 'save_integrations':
-        $envUpdates = [];
-        foreach ($integrationFields as $fieldKey => $meta) {
-            $value = trim((string)($_POST[$fieldKey] ?? ''));
-            $integrationValues[$fieldKey] = $value;
-            $envUpdates[$meta['env']] = $value;
-        }
-
         try {
-            write_env_pairs(ENV_FILE, $envUpdates);
+            foreach ($integrationFieldIndex as $fieldKey => $meta) {
+                $value = trim((string)($_POST[$fieldKey] ?? ''));
+                set_env_variable($meta['env'], $value);
+            }
             $messages['integrations']['success'] = 'Integration credentials updated.';
             log_admin_activity($pdo, $adminId, $adminName, 'Updated integration credentials.');
         } catch (Throwable $e) {
@@ -271,7 +384,7 @@ switch ($action) {
         $allowedProviders = ['openai', 'gemini'];
         $defaultProvider = strtolower(trim((string)($_POST['default_ai_provider'] ?? $aiSettings['default_provider'])));
         if (!in_array($defaultProvider, $allowedProviders, true)) {
-            $messages['ai_engine']['errors'][] = 'Select a valid AI provider.';
+            $messages['ai']['errors'][] = 'Select a valid AI provider.';
         }
 
         $openaiApiKey = trim((string)($_POST['openai_api_key'] ?? ''));
@@ -284,7 +397,7 @@ switch ($action) {
         if ($customModelsRaw !== '') {
             $decoded = json_decode($customModelsRaw, true);
             if (!is_array($decoded)) {
-                $messages['ai_engine']['errors'][] = 'Custom model payload is invalid.';
+                $messages['ai']['errors'][] = 'Custom model payload is invalid.';
             } else {
                 foreach ($decoded as $model) {
                     $name = trim((string)($model['name'] ?? ''));
@@ -302,7 +415,7 @@ switch ($action) {
             }
         }
 
-        if ($messages['ai_engine']['errors'] === []) {
+        if ($messages['ai']['errors'] === []) {
             try {
                 set_env_variable('DEFAULT_AI_PROVIDER', $defaultProvider);
                 set_env_variable('OPENAI_API_KEY', $openaiApiKey);
@@ -316,11 +429,11 @@ switch ($action) {
                 }
                 set_env_variable('CUSTOM_AI_MODELS', $encodedCustomModels);
 
-                $messages['ai_engine']['success'] = 'AI engine configuration updated.';
+                $messages['ai']['success'] = 'AI engine configuration updated.';
                 log_admin_activity($pdo, $adminId, $adminName, 'Updated AI engine configuration.');
                 $aiSettings = baby_katha_current_ai_settings();
             } catch (Throwable $e) {
-                $messages['ai_engine']['errors'][] = 'Unable to save AI engine configuration: ' . $e->getMessage();
+                $messages['ai']['errors'][] = 'Unable to save AI engine configuration: ' . $e->getMessage();
             }
         }
         break;
@@ -389,14 +502,9 @@ $requestedTab = isset($_GET['tab']) ? strtolower((string)$_GET['tab']) : null;
 if ($requestedTab !== null && in_array($requestedTab, $allowedTabs, true)) {
     $activeTab = $requestedTab;
 }
-$actionTabMap = [
-    'save_general_settings'  => 'general',
-    'save_integrations'      => 'integrations',
-    'save_ai_engine'         => 'ai',
-    'save_role_permissions'  => 'roles',
-    'save_password_policy'   => 'security',
-];
-if (isset($actionTabMap[$action])) {
+if ($forcedActiveTab !== null) {
+    $activeTab = $forcedActiveTab;
+} elseif (isset($actionTabMap[$action])) {
     $activeTab = $actionTabMap[$action];
 }
 
@@ -409,10 +517,10 @@ $tabs = [
 ];
 
 $tabIcons = [
-    'general'      => 'fa-solid fa-gear',
-    'integrations' => 'fa-solid fa-plug-circle-bolt',
-    'ai'           => 'fa-solid fa-wand-magic-sparkles',
-    'roles'        => 'fa-solid fa-user-shield',
+    'general'      => 'fa-solid fa-sliders',
+    'integrations' => 'fa-solid fa-plug',
+    'ai'           => 'fa-solid fa-robot',
+    'roles'        => 'fa-solid fa-users-cog',
     'security'     => 'fa-solid fa-shield-halved',
 ];
 
@@ -479,57 +587,123 @@ require_once __DIR__ . '/includes/header.php';
 
         <div class="flex-1 space-y-10">
             <?php $isGeneralPanelActive = $activeTab === 'general'; ?>
+            <?php $siteLogoPath = (string)($generalSettings['site_logo'] ?? ''); ?>
+            <?php $siteLogoUrl = $siteLogoPath !== '' ? '/' . ltrim($siteLogoPath, '/') : null; ?>
             <section id="settings-panel-general"
                      class="settings-panel <?php echo $isGeneralPanelActive ? '' : 'hidden'; ?>"
                      data-settings-panel="general"
                      aria-hidden="<?php echo $isGeneralPanelActive ? 'false' : 'true'; ?>">
                 <?php render_feedback($messages['general']); ?>
-                <div class="settings-card space-y-6">
+                <form method="post" class="space-y-6" enctype="multipart/form-data">
+                    <input type="hidden" name="action" value="save_general_settings">
+                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($settingsCsrfToken, ENT_QUOTES, 'UTF-8'); ?>">
                     <div>
                         <p class="text-xs font-semibold uppercase tracking-[0.3em] text-indigo-500">General</p>
-                        <h2 class="text-2xl font-semibold text-slate-900">Brand Identity &amp; Platform Defaults</h2>
-                        <p class="text-sm text-slate-500">Define the default voice, contact points, and locale assumptions used throughout the builder.</p>
+                        <h2 class="text-2xl font-semibold text-slate-900">Define the platform\'s defaults</h2>
+                        <p class="text-sm text-slate-500">Set the brand identity, contact channels, and localisation preferences consumed across every landing page and dashboard.</p>
                     </div>
-                    <form method="post" class="space-y-6">
-                        <input type="hidden" name="action" value="save_general_settings">
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-6">
+                        <div class="settings-card space-y-5">
                             <div>
-                                <label class="block text-sm font-medium text-slate-700 mb-1">Site Name</label>
-                                <input type="text" name="site_name" value="<?php echo htmlspecialchars($generalSettings['site_name']); ?>" class="<?php echo $formControlClasses; ?>" required>
+                                <p class="text-xs font-semibold uppercase tracking-[0.3em] text-indigo-500">Brand Identity</p>
+                                <h3 class="text-xl font-semibold text-slate-900">How the platform shows up</h3>
+                                <p class="text-sm text-slate-500">Configure the name and visual mark that appear across admin chrome and outbound communications.</p>
                             </div>
-                            <div>
-                                <label class="block text-sm font-medium text-slate-700 mb-1">Support Phone</label>
-                                <input type="text" name="support_phone" value="<?php echo htmlspecialchars($generalSettings['support_phone']); ?>" class="<?php echo $formControlClasses; ?>">
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-slate-700 mb-1">Support WhatsApp</label>
-                                <input type="text" name="support_whatsapp" value="<?php echo htmlspecialchars($generalSettings['support_whatsapp']); ?>" class="<?php echo $formControlClasses; ?>">
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-slate-700 mb-1">Default Currency</label>
-                                <select name="default_currency" class="<?php echo $formSelectClasses; ?>">
-                                    <?php foreach ($currencyOptions as $value => $label): ?>
-                                        <option value="<?php echo htmlspecialchars($value); ?>" <?php echo $generalSettings['default_currency'] === $value ? 'selected' : ''; ?>><?php echo htmlspecialchars($label); ?></option>
-                                    <?php endforeach; ?>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-slate-700 mb-1">Default Timezone</label>
-                                <select name="default_timezone" class="<?php echo $formSelectClasses; ?>">
-                                    <?php foreach ($timezoneOptions as $value => $label): ?>
-                                        <option value="<?php echo htmlspecialchars($value); ?>" <?php echo $generalSettings['default_timezone'] === $value ? 'selected' : ''; ?>><?php echo htmlspecialchars($label); ?></option>
-                                    <?php endforeach; ?>
-                                </select>
+                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1" for="site_name">Site Name</label>
+                                    <input type="text"
+                                           id="site_name"
+                                           name="site_name"
+                                           value="<?php echo htmlspecialchars($generalSettings['site_name']); ?>"
+                                           class="<?php echo $formControlClasses; ?>"
+                                           required>
+                                </div>
+                                <div class="space-y-3">
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Site Logo</label>
+                                    <div class="flex items-center gap-4">
+                                        <?php if ($siteLogoUrl): ?>
+                                            <div class="h-16 w-16 flex items-center justify-center rounded-2xl border border-slate-200 bg-white p-2 shadow-sm">
+                                                <img src="<?php echo htmlspecialchars($siteLogoUrl); ?>" alt="Current site logo" class="max-h-12 w-auto object-contain">
+                                            </div>
+                                            <span class="text-sm text-slate-500">Current mark</span>
+                                        <?php else: ?>
+                                            <div class="h-16 w-full max-w-[10rem] rounded-2xl border-2 border-dashed border-slate-200 flex items-center justify-center text-xs font-medium text-slate-400">
+                                                No logo uploaded
+                                            </div>
+                                        <?php endif; ?>
+                                    </div>
+                                    <input type="file"
+                                           name="site_logo"
+                                           id="site_logo"
+                                           accept="image/png,image/jpeg,image/svg+xml,image/webp"
+                                           class="block w-full text-sm text-slate-600 file:mr-4 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-4 file:py-2 file:text-indigo-600 hover:file:bg-indigo-100">
+                                    <p class="text-xs text-slate-500">Upload PNG, SVG, JPG, or WEBP up to 4&nbsp;MB for crisp rendering across the suite.</p>
+                                </div>
                             </div>
                         </div>
-                        <div class="flex items-center justify-end">
-                            <button type="submit" class="<?php echo $primaryButtonClasses; ?>">
-                                <i class="fa-solid fa-floppy-disk"></i>
-                                Save General Settings
-                            </button>
+
+                        <div class="settings-card space-y-5">
+                            <div>
+                                <p class="text-xs font-semibold uppercase tracking-[0.3em] text-indigo-500">Contact &amp; Support</p>
+                                <h3 class="text-xl font-semibold text-slate-900">Surface real humans when someone needs help</h3>
+                                <p class="text-sm text-slate-500">Shared across receipts, alerts, and the employee workspace.</p>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1" for="support_phone">Support Phone</label>
+                                    <input type="text"
+                                           id="support_phone"
+                                           name="support_phone"
+                                           value="<?php echo htmlspecialchars($generalSettings['support_phone']); ?>"
+                                           class="<?php echo $formControlClasses; ?>"
+                                           placeholder="+880 1X XXX XXXX">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1" for="support_whatsapp">Support WhatsApp</label>
+                                    <input type="text"
+                                           id="support_whatsapp"
+                                           name="support_whatsapp"
+                                           value="<?php echo htmlspecialchars($generalSettings['support_whatsapp']); ?>"
+                                           class="<?php echo $formControlClasses; ?>"
+                                           placeholder="+880 1X XXX XXXX">
+                                </div>
+                            </div>
                         </div>
-                    </form>
-                </div>
+
+                        <div class="settings-card space-y-5">
+                            <div>
+                                <p class="text-xs font-semibold uppercase tracking-[0.3em] text-indigo-500">Platform Defaults</p>
+                                <h3 class="text-xl font-semibold text-slate-900">Financial &amp; timezone assumptions</h3>
+                                <p class="text-sm text-slate-500">Used whenever a landing page or automation doesn\'t override these values.</p>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1" for="default_currency">Default Currency</label>
+                                    <select id="default_currency" name="default_currency" class="<?php echo $formSelectClasses; ?>">
+                                        <?php foreach ($currencyOptions as $value => $label): ?>
+                                            <option value="<?php echo htmlspecialchars($value); ?>" <?php echo $generalSettings['default_currency'] === $value ? 'selected' : ''; ?>><?php echo htmlspecialchars($label); ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1" for="default_timezone">Default Timezone</label>
+                                    <select id="default_timezone" name="default_timezone" class="<?php echo $formSelectClasses; ?>">
+                                        <?php foreach ($timezoneOptions as $value => $label): ?>
+                                            <option value="<?php echo htmlspecialchars($value); ?>" <?php echo $generalSettings['default_timezone'] === $value ? 'selected' : ''; ?>><?php echo htmlspecialchars($label); ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-end">
+                        <button type="submit" class="<?php echo $primaryButtonClasses; ?>">
+                            <i class="fa-solid fa-floppy-disk"></i>
+                            Save General Settings
+                        </button>
+                    </div>
+                </form>
             </section>
 
             <?php $isIntegrationsPanelActive = $activeTab === 'integrations'; ?>
@@ -538,33 +712,74 @@ require_once __DIR__ . '/includes/header.php';
                      data-settings-panel="integrations"
                      aria-hidden="<?php echo $isIntegrationsPanelActive ? 'false' : 'true'; ?>">
                 <?php render_feedback($messages['integrations']); ?>
-                <div class="settings-card space-y-6">
+                <form method="post" class="space-y-6">
+                    <input type="hidden" name="action" value="save_integrations">
+                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($settingsCsrfToken, ENT_QUOTES, 'UTF-8'); ?>">
                     <div>
                         <p class="text-xs font-semibold uppercase tracking-[0.3em] text-indigo-500">Integrations</p>
-                        <h2 class="text-2xl font-semibold text-slate-900">Email, Courier &amp; SMS Credentials</h2>
-                        <p class="text-sm text-slate-500">Securely manage the credentials that keep automations humming.</p>
+                        <h2 class="text-2xl font-semibold text-slate-900">Wire up every critical dependency</h2>
+                        <p class="text-sm text-slate-500">Credentials are stored directly in <code>.env</code> so secrets never touch the database.</p>
                     </div>
-                    <form method="post" class="space-y-6">
-                        <input type="hidden" name="action" value="save_integrations">
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <?php foreach ($integrationFields as $fieldKey => $meta): ?>
-                                <div>
-                                    <label class="block text-sm font-medium text-slate-700 mb-1"><?php echo htmlspecialchars($meta['label']); ?></label>
-                                    <input type="<?php echo htmlspecialchars($meta['type']); ?>"
-                                           name="<?php echo htmlspecialchars($fieldKey); ?>"
-                                           value="<?php echo htmlspecialchars(get_env_variable($meta['env'], '')); ?>"
-                                           class="<?php echo $formControlClasses; ?>">
+                    <div class="grid grid-cols-1 gap-6 xl:grid-cols-2">
+                        <?php foreach ($integrationFieldGroups as $groupKey => $groupMeta): ?>
+                            <div class="settings-card space-y-5">
+                                <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                                    <div>
+                                        <p class="text-xs font-semibold uppercase tracking-[0.3em] text-indigo-500">Integration</p>
+                                        <h3 class="text-xl font-semibold text-slate-900"><?php echo htmlspecialchars($groupMeta['label']); ?></h3>
+                                        <p class="text-sm text-slate-500 mt-1"><?php echo htmlspecialchars($groupMeta['description']); ?></p>
+                                    </div>
+                                    <?php if (!empty($groupMeta['icon'])): ?>
+                                        <span class="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
+                                            <i class="<?php echo htmlspecialchars($groupMeta['icon']); ?>"></i>
+                                        </span>
+                                    <?php endif; ?>
                                 </div>
-                            <?php endforeach; ?>
-                        </div>
-                        <div class="flex items-center justify-end">
-                            <button type="submit" class="<?php echo $primaryButtonClasses; ?>">
-                                <i class="fa-solid fa-plug-circle-bolt"></i>
-                                Save Integrations
-                            </button>
-                        </div>
-                    </form>
-                </div>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                    <?php foreach ($groupMeta['fields'] as $fieldKey => $fieldMeta): ?>
+                                        <?php
+                                        $fieldId = 'integration-' . $fieldKey;
+                                        $fieldType = $fieldMeta['type'] ?? 'text';
+                                        $currentValue = (string)get_env_variable($fieldMeta['env'], '');
+                                        ?>
+                                        <div class="space-y-2">
+                                            <label class="block text-sm font-medium text-slate-700" for="<?php echo htmlspecialchars($fieldId); ?>">
+                                                <?php echo htmlspecialchars($fieldMeta['label']); ?>
+                                            </label>
+                                            <?php if ($fieldType === 'select'): ?>
+                                                <select id="<?php echo htmlspecialchars($fieldId); ?>"
+                                                        name="<?php echo htmlspecialchars($fieldKey); ?>"
+                                                        class="<?php echo $formSelectClasses; ?>">
+                                                    <?php foreach (($fieldMeta['options'] ?? []) as $optionValue => $optionLabel): ?>
+                                                        <option value="<?php echo htmlspecialchars($optionValue); ?>" <?php echo $currentValue === (string)$optionValue ? 'selected' : ''; ?>>
+                                                            <?php echo htmlspecialchars($optionLabel); ?>
+                                                        </option>
+                                                    <?php endforeach; ?>
+                                                </select>
+                                            <?php else: ?>
+                                                <input type="<?php echo htmlspecialchars($fieldType); ?>"
+                                                       id="<?php echo htmlspecialchars($fieldId); ?>"
+                                                       name="<?php echo htmlspecialchars($fieldKey); ?>"
+                                                       value="<?php echo htmlspecialchars($currentValue); ?>"
+                                                       class="<?php echo $formControlClasses; ?>"
+                                                       <?php echo !empty($fieldMeta['placeholder']) ? 'placeholder="' . htmlspecialchars($fieldMeta['placeholder']) . '"' : ''; ?>>
+                                            <?php endif; ?>
+                                            <?php if (!empty($fieldMeta['helper'])): ?>
+                                                <p class="text-xs text-slate-500"><?php echo htmlspecialchars($fieldMeta['helper']); ?></p>
+                                            <?php endif; ?>
+                                        </div>
+                                    <?php endforeach; ?>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                    <div class="flex items-center justify-end">
+                        <button type="submit" class="<?php echo $primaryButtonClasses; ?>">
+                            <i class="fa-solid fa-plug"></i>
+                            Save Integrations
+                        </button>
+                    </div>
+                </form>
             </section>
 
             <?php $isAiPanelActive = $activeTab === 'ai'; ?>
@@ -575,6 +790,7 @@ require_once __DIR__ . '/includes/header.php';
                 <?php render_feedback($messages['ai']); ?>
                 <form id="ai-engine-form" method="post" class="space-y-8">
                     <input type="hidden" name="action" value="save_ai_engine">
+                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($settingsCsrfToken, ENT_QUOTES, 'UTF-8'); ?>">
                     <textarea name="custom_models_payload" id="custom-models-payload" class="hidden" aria-hidden="true"></textarea>
 
                     <div class="settings-card space-y-4">
@@ -640,7 +856,13 @@ require_once __DIR__ . '/includes/header.php';
                                 Add Custom Model
                             </button>
                         </div>
-                        <div id="custom-models-list" class="space-y-4" data-models='<?php echo htmlspecialchars(json_encode($aiSettings['custom_models'], JSON_UNESCAPED_SLASHES), ENT_QUOTES, 'UTF-8'); ?>'></div>
+                        <div id="custom-models-list" class="space-y-4" data-models='<?php echo htmlspecialchars(json_encode($aiSettings['custom_models'], JSON_UNESCAPED_SLASHES), ENT_QUOTES, 'UTF-8'); ?>'>
+                            <!-- Dynamic rows are inserted here by JavaScript -->
+                        </div>
+                        <div id="custom-models-placeholder" class="hidden text-center border-2 border-dashed border-slate-300 rounded-xl p-6">
+                            <p class="text-sm text-slate-500">No custom models have been added yet.</p>
+                            <p class="text-xs text-slate-400 mt-1">Click the "Add Custom Model" button to get started.</p>
+                        </div>
                     </div>
 
                     <div class="flex items-center justify-end">
@@ -696,6 +918,7 @@ require_once __DIR__ . '/includes/header.php';
                         </div>
                         <form method="post" class="space-y-8" id="role-permissions-form">
                             <input type="hidden" name="action" value="save_role_permissions">
+                            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($settingsCsrfToken, ENT_QUOTES, 'UTF-8'); ?>">
                             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                                 <div>
                                     <label class="block text-sm font-medium text-slate-700 mb-1">Select Role</label>
@@ -764,6 +987,7 @@ require_once __DIR__ . '/includes/header.php';
                         </div>
                         <form method="post" class="space-y-4">
                             <input type="hidden" name="action" value="save_password_policy">
+                            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($settingsCsrfToken, ENT_QUOTES, 'UTF-8'); ?>">
                             <div>
                                 <label class="block text-sm font-medium text-slate-700 mb-1">Minimum Length</label>
                                 <input type="number" name="min_password_length" min="4" value="<?php echo (int)$passwordPolicy['min_length']; ?>" class="<?php echo $formControlClasses; ?>">
@@ -816,132 +1040,166 @@ require_once __DIR__ . '/includes/header.php';
             </section>
         </div>
     </div>
-</div><script>
+</div>
+<script>
     document.addEventListener('DOMContentLoaded', () => {
-        const tabButtons = Array.from(document.querySelectorAll('.settings-nav-trigger'));
-        const tabPanels = Array.from(document.querySelectorAll('.settings-panel'));
-        const serverActiveTab = <?php echo json_encode($activeTab, JSON_UNESCAPED_SLASHES); ?> || 'general';
+        /**
+         * ------------------------------------------------------------------------
+         * Settings Tab Management
+         * ------------------------------------------------------------------------
+         * Handles the navigation between settings panels (General, AI, etc.)
+         * without page reloads. It updates the UI and the URL hash for
+         * bookmarking and reflects the state from the server on initial load.
+         */
+        (() => {
+            const tabButtons = document.querySelectorAll('.settings-nav-trigger');
+            const tabPanels = document.querySelectorAll('.settings-panel');
+            const serverActiveTab = <?php echo json_encode($activeTab, JSON_UNESCAPED_SLASHES); ?> || 'general';
 
-        const normalizeTarget = (value) => (value || '').replace(/^#?tab-/, '').replace(/^#/, '');
+            const normalizeTarget = (value) => (value || '').replace(/^#?tab-/, '').replace(/^#/, '');
 
-        const resolveInitialTab = () => {
-            const hashCandidate = normalizeTarget(window.location.hash);
-            if (hashCandidate && tabPanels.some(panel => panel.dataset.settingsPanel === hashCandidate)) {
-                return hashCandidate;
-            }
-            return serverActiveTab;
-        };
+            const resolveInitialTab = () => {
+                const hashCandidate = normalizeTarget(window.location.hash);
+                if (hashCandidate && Array.from(tabPanels).some(panel => panel.dataset.settingsPanel === hashCandidate)) {
+                    return hashCandidate;
+                }
+                return serverActiveTab;
+            };
 
-        const activateTab = (targetKey) => {
-            if (!targetKey || !tabPanels.some(panel => panel.dataset.settingsPanel === targetKey)) {
-                return;
-            }
+            const activateTab = (targetKey) => {
+                if (!targetKey) return;
+
+                tabButtons.forEach((button) => {
+                    const isActive = button.dataset.settingsTarget === targetKey;
+                    button.classList.toggle('active', isActive);
+                    button.setAttribute('aria-pressed', String(isActive));
+                    button.setAttribute('aria-current', isActive ? 'page' : 'false');
+                });
+
+                tabPanels.forEach((panel) => {
+                    const isActive = panel.dataset.settingsPanel === targetKey;
+                    panel.classList.toggle('hidden', !isActive);
+                    panel.setAttribute('aria-hidden', String(!isActive));
+                });
+
+                if (history.replaceState) {
+                    const url = new URL(window.location.href);
+                    url.searchParams.set('tab', targetKey);
+                    url.hash = `tab-${targetKey}`;
+                    history.replaceState(null, '', url);
+                }
+            };
 
             tabButtons.forEach((button) => {
-                const isActive = button.dataset.settingsTarget === targetKey;
-                button.classList.toggle('active', isActive);
-                button.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-                button.setAttribute('aria-current', isActive ? 'page' : 'false');
+                button.addEventListener('click', (event) => {
+                    event.preventDefault();
+                    activateTab(button.dataset.settingsTarget);
+                });
             });
 
-            tabPanels.forEach((panel) => {
-                const isActive = panel.dataset.settingsPanel === targetKey;
-                panel.classList.toggle('hidden', !isActive);
-                panel.setAttribute('aria-hidden', isActive ? 'false' : 'true');
-            });
+            activateTab(resolveInitialTab());
+        })();
 
-            if (history.replaceState) {
-                const url = new URL(window.location.href);
-                url.searchParams.set('tab', targetKey);
-                url.hash = `tab-${targetKey}`;
-                history.replaceState({}, '', url);
-            }
-        };
+        /**
+         * ------------------------------------------------------------------------
+         * Roles & Permissions Management
+         * ------------------------------------------------------------------------
+         * Dynamically updates the permission checkboxes based on the selected role
+         * from the dropdown, using data provided by the server.
+         */
+        (() => {
+            const roleSelector = document.getElementById('role-selector');
+            if (!roleSelector) return;
 
-        tabButtons.forEach((button) => {
-            button.addEventListener('click', (event) => {
-                event.preventDefault();
-                const targetKey = button.dataset.settingsTarget;
-                if (targetKey) {
-                    activateTab(targetKey);
-                }
-            });
-        });
+            const rolePermissionsData = <?php echo json_encode($rolePermissionsForJs, JSON_UNESCAPED_SLASHES); ?>;
+            const permissionCheckboxes = document.querySelectorAll('[data-permission-key]');
 
-        activateTab(resolveInitialTab());
+            const syncPermissionsUI = (roleId) => {
+                const allowedPermissions = new Set(rolePermissionsData[roleId] || []);
+                permissionCheckboxes.forEach((checkbox) => {
+                    checkbox.checked = allowedPermissions.has(checkbox.dataset.permissionKey);
+                });
+            };
 
-        const rolePermissions = <?php echo json_encode($rolePermissionsForJs, JSON_UNESCAPED_SLASHES); ?>;
-        const roleSelector = document.getElementById('role-selector');
-        const permissionCheckboxes = Array.from(document.querySelectorAll('[data-permission-key]'));
-
-        const syncPermissions = (roleId) => {
-            const allowed = new Set(rolePermissions[roleId] || []);
-            permissionCheckboxes.forEach((checkbox) => {
-                checkbox.checked = allowed.has(checkbox.dataset.permissionKey);
-            });
-        };
-
-        if (roleSelector) {
             roleSelector.addEventListener('change', () => {
-                syncPermissions(roleSelector.value);
+                syncPermissionsUI(roleSelector.value);
             });
-            syncPermissions(roleSelector.value);
-        }
 
-        const aiForm = document.getElementById('ai-engine-form');
-        if (aiForm) {
+            // Initial sync on page load
+            syncPermissionsUI(roleSelector.value);
+        })();
+
+
+        /**
+         * ------------------------------------------------------------------------
+         * AI Engine Custom Models Management (FIXED)
+         * ------------------------------------------------------------------------
+         * Manages the dynamic "Bring Your Own Endpoint" section. This logic allows
+         * adding and removing custom model configurations. The primary bug fix
+         * ensures that the list can be empty and only shows rows for saved data
+         * or when the user explicitly adds one.
+         */
+        (() => {
+            const aiForm = document.getElementById('ai-engine-form');
+            if (!aiForm) return;
+
             const modelsList = document.getElementById('custom-models-list');
+            const modelsPlaceholder = document.getElementById('custom-models-placeholder');
             const payloadField = document.getElementById('custom-models-payload');
             const template = document.getElementById('custom-model-row-template');
             const addButton = document.getElementById('add-custom-model');
 
+            const updatePlaceholderVisibility = () => {
+                if (!modelsPlaceholder) return;
+                const hasRows = modelsList.querySelector('.custom-model-row') !== null;
+                modelsPlaceholder.classList.toggle('hidden', hasRows);
+            };
+
             const createRow = (model = { name: '', endpoint: '', api_key: '' }) => {
-                if (!template) {
-                    return;
-                }
+                if (!template) return;
+
                 const fragment = template.content.cloneNode(true);
                 const row = fragment.querySelector('.custom-model-row');
-                if (!row) {
-                    return;
-                }
+                if (!row) return;
+
                 row.querySelector('[data-field="name"]').value = model.name || '';
                 row.querySelector('[data-field="endpoint"]').value = model.endpoint || '';
                 row.querySelector('[data-field="api_key"]').value = model.api_key || '';
+
                 const removeButton = row.querySelector('[data-remove-row]');
                 removeButton?.addEventListener('click', () => {
                     row.remove();
-                    ensureAtLeastOneRow();
+                    updatePlaceholderVisibility();
                 });
+
                 modelsList.appendChild(row);
+                updatePlaceholderVisibility();
             };
 
-            const ensureAtLeastOneRow = () => {
-                if (!modelsList.querySelector('.custom-model-row')) {
-                    createRow();
-                }
-            };
-
-            const hydrateExistingRows = () => {
-                let models = [];
+            const hydrateFromInitialData = () => {
+                let initialModels = [];
                 try {
-                    models = JSON.parse(modelsList.dataset.models || '[]');
+                    const modelsJson = modelsList.dataset.models;
+                    if (modelsJson && modelsJson.trim() !== '' && modelsJson.trim() !== '[]') {
+                        initialModels = JSON.parse(modelsJson);
+                    }
                 } catch (error) {
-                    models = [];
+                    console.error('Error parsing custom AI models data:', error);
                 }
-                if (!Array.isArray(models) || models.length === 0) {
-                    createRow();
-                    return;
+
+                if (Array.isArray(initialModels)) {
+                    initialModels.forEach(model => createRow(model));
                 }
-                models.forEach(model => createRow(model));
+                updatePlaceholderVisibility();
             };
 
-            const serializeModels = () => {
-                const rows = modelsList.querySelectorAll('.custom-model-row');
+            const serializeModelsForSubmission = () => {
                 const payload = [];
-                rows.forEach((row) => {
+                modelsList.querySelectorAll('.custom-model-row').forEach((row) => {
                     const name = row.querySelector('[data-field="name"]').value.trim();
                     const endpoint = row.querySelector('[data-field="endpoint"]').value.trim();
                     const apiKey = row.querySelector('[data-field="api_key"]').value.trim();
+
                     if (name !== '' && endpoint !== '') {
                         payload.push({ name, endpoint, api_key: apiKey });
                     }
@@ -949,14 +1207,23 @@ require_once __DIR__ . '/includes/header.php';
                 payloadField.value = JSON.stringify(payload);
             };
 
-            addButton?.addEventListener('click', () => createRow());
-            aiForm.addEventListener('submit', serializeModels);
-            hydrateExistingRows();
-        }
+            addButton?.addEventListener('click', (e) => {
+                e.preventDefault();
+                createRow();
+            });
+
+            aiForm.addEventListener('submit', serializeModelsForSubmission);
+
+            // Populate the list from server data on page load
+            hydrateFromInitialData();
+        })();
     });
 </script>
 <?php
 require_once __DIR__ . '/includes/footer.php';
+
+// --- ALL BACKEND HELPER FUNCTIONS ARE MAINTAINED BELOW THIS LINE ---
+
 function ensure_storage_directory(string $filePath): void
 {
     $directory = dirname($filePath);
@@ -994,96 +1261,6 @@ function persist_settings_file(string $path, array $data): void
     if (file_put_contents($path, $encoded . PHP_EOL, LOCK_EX) === false) {
         throw new RuntimeException('Unable to write settings file: ' . $path);
     }
-}
-
-function read_env_pairs(string $path): array
-{
-    if (!is_file($path)) {
-        return [];
-    }
-
-    $lines = file($path, FILE_IGNORE_NEW_LINES);
-    if ($lines === false) {
-        return [];
-    }
-
-    $pairs = [];
-    foreach ($lines as $line) {
-        $trimmed = trim($line);
-        if ($trimmed === '' || str_starts_with($trimmed, '#')) {
-            continue;
-        }
-        $delimiter = strpos($line, '=');
-        if ($delimiter === false) {
-            continue;
-        }
-        $key = strtoupper(trim(substr($line, 0, $delimiter)));
-        $value = trim(substr($line, $delimiter + 1));
-        if ($value !== '' && ($value[0] === '"' || $value[0] === '\'')) {
-            $quote = $value[0];
-            if (substr($value, -1) === $quote) {
-                $value = substr($value, 1, -1);
-            } else {
-                $value = substr($value, 1);
-            }
-            if ($quote === '"') {
-                $value = stripcslashes($value);
-            }
-        }
-        $pairs[$key] = $value;
-    }
-
-    return $pairs;
-}
-
-function write_env_pairs(string $path, array $updates): void
-{
-    $lines = [];
-    if (is_file($path)) {
-        $lines = file($path, FILE_IGNORE_NEW_LINES);
-        if ($lines === false) {
-            $lines = [];
-        }
-    }
-
-    $index = [];
-    foreach ($lines as $lineNumber => $line) {
-        if (preg_match('/^\s*([A-Z0-9_]+)\s*=/', $line, $matches)) {
-            $index[strtoupper($matches[1])] = $lineNumber;
-        }
-    }
-
-    foreach ($updates as $key => $value) {
-        $envKey = strtoupper($key);
-        $formatted = $envKey . '=' . format_env_value((string)$value);
-        if (array_key_exists($envKey, $index)) {
-            $lines[$index[$envKey]] = $formatted;
-        } else {
-            $lines[] = $formatted;
-        }
-    }
-
-    $contents = implode(PHP_EOL, $lines);
-    if ($contents !== '') {
-        $contents .= PHP_EOL;
-    }
-
-    if (file_put_contents($path, $contents, LOCK_EX) === false) {
-        throw new RuntimeException('Unable to update environment file.');
-    }
-}
-
-function format_env_value(string $value): string
-{
-    if ($value === '') {
-        return '""';
-    }
-
-    if (preg_match('/[\s#\'\"]/', $value)) {
-        return '"' . addcslashes($value, "\\\"") . '"';
-    }
-
-    return $value;
 }
 
 function baby_katha_fetch_table_columns(PDO $pdo, string $table): array
@@ -1390,6 +1567,94 @@ if (!function_exists('log_admin_activity')) {
     }
 }
 
+function baby_katha_handle_site_logo_upload(array $file): string
+{
+    $error = (int)($file['error'] ?? UPLOAD_ERR_NO_FILE);
+    if ($error === UPLOAD_ERR_NO_FILE) {
+        return '';
+    }
+
+    $uploadErrors = [
+        UPLOAD_ERR_INI_SIZE   => 'The uploaded file exceeds the server limit.',
+        UPLOAD_ERR_FORM_SIZE  => 'The uploaded file exceeds the allowed limit.',
+        UPLOAD_ERR_PARTIAL    => 'The file was only partially uploaded. Please retry.',
+        UPLOAD_ERR_NO_FILE    => 'No file was uploaded.',
+        UPLOAD_ERR_NO_TMP_DIR => 'Missing a temporary folder on the server.',
+        UPLOAD_ERR_CANT_WRITE => 'Failed to write the file to disk.',
+        UPLOAD_ERR_EXTENSION  => 'A PHP extension stopped the file upload.',
+    ];
+
+    if ($error !== UPLOAD_ERR_OK) {
+        $message = $uploadErrors[$error] ?? ('Upload failed with error code ' . $error . '.');
+        throw new RuntimeException($message);
+    }
+
+    $tmpName = (string)($file['tmp_name'] ?? '');
+    if ($tmpName === '' || !is_uploaded_file($tmpName)) {
+        throw new RuntimeException('Invalid upload payload received.');
+    }
+
+    $size = (int)($file['size'] ?? 0);
+    $maxBytes = 4 * 1024 * 1024;
+    if ($size > $maxBytes) {
+        throw new RuntimeException('Logo must be 4 MB or smaller.');
+    }
+
+    $finfo = finfo_open(FILEINFO_MIME_TYPE);
+    $mimeType = $finfo ? (string)finfo_file($finfo, $tmpName) : '';
+    if ($finfo) {
+        finfo_close($finfo);
+    }
+
+    $allowedMime = [
+        'image/png'      => 'png',
+        'image/jpeg'     => 'jpg',
+        'image/pjpeg'    => 'jpg',
+        'image/webp'     => 'webp',
+        'image/svg+xml'  => 'svg',
+    ];
+
+    if (!isset($allowedMime[$mimeType])) {
+        throw new RuntimeException('Logo must be a PNG, JPG, WEBP, or SVG file.');
+    }
+
+    $filename = sprintf(
+        'site-logo-%s-%s.%s',
+        date('YmdHis'),
+        bin2hex(random_bytes(4)),
+        $allowedMime[$mimeType]
+    );
+
+    $destination = LANDER_ROOT_PATH . '/storage/uploads/branding/' . $filename;
+    ensure_storage_directory($destination);
+    if (!move_uploaded_file($tmpName, $destination)) {
+        throw new RuntimeException('Unable to store the uploaded logo. Please try again.');
+    }
+
+    return 'storage/uploads/branding/' . $filename;
+}
+
+function baby_katha_delete_site_logo(string $relativePath): void
+{
+    $relativePath = trim($relativePath);
+    if ($relativePath === '') {
+        return;
+    }
+
+    $relativePath = ltrim($relativePath, '/');
+    $absolutePath = LANDER_ROOT_PATH . '/' . $relativePath;
+    $brandingRoot = realpath(LANDER_ROOT_PATH . '/storage/uploads/branding');
+    $assetRealPath = realpath($absolutePath);
+
+    if ($brandingRoot === false || $assetRealPath === false) {
+        return;
+    }
+
+    if (str_starts_with($assetRealPath, $brandingRoot)) {
+        @unlink($assetRealPath);
+    }
+}
+
 function render_feedback(array $bag): void
 {
     if (!empty($bag['success'])) {
@@ -1404,5 +1669,3 @@ function render_feedback(array $bag): void
         echo '</ul></div>';
     }
 }
-
-

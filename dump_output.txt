@@ -1,0 +1,2 @@
+Database connection failed: could not find driver
+

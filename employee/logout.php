@@ -26,5 +26,4 @@ session_destroy();
 session_write_close();
 session_regenerate_id(true);
 
-header('Location: login.php');
-exit;
+lander_redirect('employee/login.php');
