@@ -131,18 +131,12 @@ if (!function_exists('baby_katha_env_candidate_paths')) {
     {
         $base = realpath(__DIR__ . '/..') ?: __DIR__ . '/..';
         $primary = $base . '/.env';
-        $localOverride = $base . '/.env.local';
         $persistent = baby_katha_env_persistent_path();
         $deployed = $base . '/.env.deployed';
 
         baby_katha_seed_env_from_persistent($primary, $persistent);
 
         $paths = [$primary, $deployed, $persistent];
-
-        // Only append the local override at the end so it wins on developer machines.
-        if (is_readable($localOverride)) {
-            $paths[] = $localOverride;
-        }
 
         $customPath = getenv('LANDER_ENV_PATH') ?: ($_SERVER['LANDER_ENV_PATH'] ?? $_ENV['LANDER_ENV_PATH'] ?? '');
         if ($customPath !== '') {
@@ -152,6 +146,91 @@ if (!function_exists('baby_katha_env_candidate_paths')) {
         return array_values(array_unique(array_filter($paths, static function ($path) {
             return is_string($path) && $path !== '';
         })));
+    }
+}
+
+if (!function_exists('baby_katha_env_local_override_path')) {
+    function baby_katha_env_local_override_path(): string
+    {
+        $base = realpath(__DIR__ . '/..') ?: __DIR__ . '/..';
+        return $base . '/.env.local';
+    }
+}
+
+if (!function_exists('baby_katha_value_is_truthy')) {
+    function baby_katha_value_is_truthy($value): bool
+    {
+        $normalized = strtolower(trim((string)$value));
+        if ($normalized === '') {
+            return false;
+        }
+        return in_array($normalized, ['1', 'true', 'on', 'yes', 'y', 'local', 'dev', 'development'], true);
+    }
+}
+
+if (!function_exists('baby_katha_value_is_falsy')) {
+    function baby_katha_value_is_falsy($value): bool
+    {
+        $normalized = strtolower(trim((string)$value));
+        if ($normalized === '') {
+            return false;
+        }
+        return in_array($normalized, ['0', 'false', 'off', 'no', 'n', 'prod', 'production', 'live'], true);
+    }
+}
+
+if (!function_exists('baby_katha_should_load_local_override')) {
+    function baby_katha_should_load_local_override(string $localOverridePath): bool
+    {
+        if (!is_readable($localOverridePath)) {
+            return false;
+        }
+
+        $disableFlag = getenv('LANDER_DISABLE_LOCAL_ENV') ?: ($_SERVER['LANDER_DISABLE_LOCAL_ENV'] ?? $_ENV['LANDER_DISABLE_LOCAL_ENV'] ?? '');
+        if (baby_katha_value_is_truthy($disableFlag)) {
+            return false;
+        }
+
+        $forceFlag = getenv('LANDER_FORCE_LOCAL_ENV') ?: ($_SERVER['LANDER_FORCE_LOCAL_ENV'] ?? $_ENV['LANDER_FORCE_LOCAL_ENV'] ?? '');
+        if ($forceFlag !== null && $forceFlag !== '') {
+            return baby_katha_value_is_truthy($forceFlag);
+        }
+
+        $appEnv = getenv('APP_ENV') ?: ($_ENV['APP_ENV'] ?? '');
+        if ($appEnv !== '') {
+            if (baby_katha_value_is_truthy($appEnv)) {
+                return true;
+            }
+            if (baby_katha_value_is_falsy($appEnv)) {
+                return false;
+            }
+        }
+
+        $hostCandidates = [
+            $_SERVER['HTTP_HOST'] ?? '',
+            $_SERVER['SERVER_NAME'] ?? '',
+            php_uname('n') ?: '',
+        ];
+        foreach ($hostCandidates as $candidate) {
+            $candidate = strtolower(trim((string)$candidate));
+            if ($candidate === '') {
+                continue;
+            }
+            if ($candidate === 'localhost' || $candidate === '127.0.0.1' || substr($candidate, -6) === '.local' || substr($candidate, -5) === '.test') {
+                return true;
+            }
+        }
+
+        $documentRoot = strtolower((string)($_SERVER['DOCUMENT_ROOT'] ?? ''));
+        if ($documentRoot !== '') {
+            foreach (['xampp', 'wamp', 'laragon', 'mamp', 'appserv'] as $keyword) {
+                if (strpos($documentRoot, $keyword) !== false) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 }
 
@@ -168,6 +247,11 @@ if (!function_exists('baby_katha_bootstrap_env')) {
 
         foreach (baby_katha_env_candidate_paths() as $path) {
             baby_katha_load_env($path);
+        }
+
+        $localOverride = baby_katha_env_local_override_path();
+        if (baby_katha_should_load_local_override($localOverride)) {
+            baby_katha_load_env($localOverride);
         }
     }
 }
