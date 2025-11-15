@@ -31,11 +31,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!$admin || !password_verify($password, $admin['password_hash'])) {
             $error = 'ইমেইল বা পাসওয়ার্ড সঠিক নয়।';
         } else {
+            $queuedRedirect = baby_katha_consume_admin_redirect();
             baby_katha_login_admin($admin);
             $update = $pdo->prepare('UPDATE admin_users SET last_login_at = NOW() WHERE id = :id');
             $update->execute(['id' => $admin['id']]);
             baby_katha_set_flash('auth_success', 'স্বাগতম, ' . htmlspecialchars($admin['name'] ?? 'অ্যাডমিন') . '!');
-            $queuedRedirect = baby_katha_consume_admin_redirect();
             if ($queuedRedirect !== null) {
                 baby_katha_redirect($queuedRedirect);
             }
