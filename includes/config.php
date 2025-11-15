@@ -137,8 +137,20 @@ if (!function_exists('baby_katha_env_candidate_paths')) {
 
         baby_katha_seed_env_from_persistent($primary, $persistent);
 
-        // Load base config, allow deployed snapshot, then let local overrides win last.
-        $paths = [$primary, $deployed, $persistent, $localOverride];
+        $paths = [];
+        $hasLocalOverride = is_readable($localOverride);
+
+        if ($hasLocalOverride) {
+            // Load shared defaults first, then let .env.local override locally.
+            $paths[] = $primary;
+            $paths[] = $localOverride;
+        } else {
+            // No local override present (e.g., production), so fall back to .env only.
+            $paths[] = $primary;
+        }
+
+        $paths[] = $deployed;
+        $paths[] = $persistent;
 
         $customPath = getenv('LANDER_ENV_PATH') ?: ($_SERVER['LANDER_ENV_PATH'] ?? $_ENV['LANDER_ENV_PATH'] ?? '');
         if ($customPath !== '') {

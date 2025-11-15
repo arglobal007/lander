@@ -1,0 +1,23 @@
+# Environment configuration
+.env
+.env.local
+.env.deployed
+.env.persistent
+storage/.env.persistent
+
+# Dependencies and build artifacts
+/vendor/
+composer.lock
+
+# Logs and runtime data
+/logs/
+/storage/logs/
+error_log
+*.log
+
+# IDE and OS clutter
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
