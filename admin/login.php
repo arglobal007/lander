@@ -5,7 +5,12 @@ require_once __DIR__ . '/../system/bootstrap.php';
 $pdo = baby_katha_db();
 baby_katha_seed_default_admin($pdo);
 
-if (baby_katha_current_admin() !== null) {
+$currentAdmin = baby_katha_current_admin();
+if ($currentAdmin !== null) {
+    $queuedRedirect = baby_katha_consume_admin_redirect();
+    if ($queuedRedirect !== null) {
+        baby_katha_redirect($queuedRedirect);
+    }
     baby_katha_redirect('admin/index.php');
 }
 
@@ -30,6 +35,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $update = $pdo->prepare('UPDATE admin_users SET last_login_at = NOW() WHERE id = :id');
             $update->execute(['id' => $admin['id']]);
             baby_katha_set_flash('auth_success', 'স্বাগতম, ' . htmlspecialchars($admin['name'] ?? 'অ্যাডমিন') . '!');
+            $queuedRedirect = baby_katha_consume_admin_redirect();
+            if ($queuedRedirect !== null) {
+                baby_katha_redirect($queuedRedirect);
+            }
             baby_katha_redirect('admin/index.php');
         }
     }

@@ -898,11 +898,32 @@ function baby_katha_current_admin(): ?array
  */
 function baby_katha_require_admin(): void
 {
-    if (baby_katha_current_admin() === null) {
-        // The original logic had an AJAX check, but it's better to separate concerns.
-        // This function should ONLY handle non-AJAX requests.
-        lander_redirect('admin/login.php');
+    if (baby_katha_current_admin() !== null) {
+        return;
     }
+
+    $requestUri = (string)($_SERVER['REQUEST_URI'] ?? '');
+    if ($requestUri !== '') {
+        $_SESSION['admin_redirect_after_login'] = $requestUri;
+    }
+
+    lander_redirect('admin/login.php');
+}
+
+function baby_katha_consume_admin_redirect(): ?string
+{
+    $target = '';
+    if (!empty($_SESSION['admin_redirect_after_login'])) {
+        $target = (string)$_SESSION['admin_redirect_after_login'];
+    }
+    unset($_SESSION['admin_redirect_after_login']);
+
+    $trimmed = trim($target);
+    if ($trimmed === '') {
+        return null;
+    }
+
+    return $trimmed;
 }
 
 /**
