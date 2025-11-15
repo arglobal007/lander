@@ -4,6 +4,28 @@
  * Global application configuration bootstrap.
  */
 
+if (!function_exists('baby_katha_initialize_session_storage')) {
+    function baby_katha_initialize_session_storage(): void
+    {
+        static $sessionStorageInitialized = false;
+
+        if ($sessionStorageInitialized || session_status() !== PHP_SESSION_NONE) {
+            return;
+        }
+
+        $sessionStorageInitialized = true;
+        $sessionDirectory = __DIR__ . '/../storage/sessions';
+
+        if (!is_dir($sessionDirectory)) {
+            @mkdir($sessionDirectory, 0700, true);
+        }
+
+        if (is_dir($sessionDirectory) && is_writable($sessionDirectory)) {
+            session_save_path($sessionDirectory);
+        }
+    }
+}
+
 if (!function_exists('baby_katha_session_cookie_options')) {
     function baby_katha_session_cookie_options(): array
     {
@@ -38,6 +60,7 @@ if (!function_exists('baby_katha_session_cookie_options')) {
 }
 
 if (session_status() === PHP_SESSION_NONE) {
+    baby_katha_initialize_session_storage();
     session_set_cookie_params(baby_katha_session_cookie_options());
     session_start();
 }
