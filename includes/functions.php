@@ -10,12 +10,24 @@ if (defined('LANDER_FUNCTIONS_LOADED')) {
  */
 function baby_katha_start_session(): void
 {
-    if (session_status() !== PHP_SESSION_ACTIVE) {
-        if (function_exists('baby_katha_session_cookie_options')) {
-            session_set_cookie_params(baby_katha_session_cookie_options());
-        }
-        session_start();
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        return;
     }
+
+    if (headers_sent($sentFile, $sentLine)) {
+        error_log(sprintf(
+            'baby_katha_start_session(): Cannot start session because headers already sent in %s on line %d',
+            (string)$sentFile,
+            (int)$sentLine
+        ));
+        return;
+    }
+
+    if (function_exists('baby_katha_session_cookie_options')) {
+        session_set_cookie_params(baby_katha_session_cookie_options());
+    }
+
+    session_start();
 }
 
 baby_katha_start_session();
