@@ -94,7 +94,7 @@ $navGroups = [
     'Sales Funnel' => [
         ['label' => '1. Add Products',  'icon' => 'fa-solid fa-tags',                'href' => 'products.php',            'match' => ['products.php']],
         ['label' => '2. Create Checkout','icon' => 'fa-solid fa-dolly',              'href' => 'checkout_settings.php',   'match' => ['checkout_settings.php']],
-        ['label' => '3. Build Page',    'icon' => 'fa-solid fa-plus-circle',         'href' => 'edit_landing_page.php',   'match' => ['edit_landing_page.php']],
+        ['label' => '3. Build Page',    'icon' => 'fa-solid fa-plus-circle',         'href' => 'edit_landing_page.php?mode=create',   'match' => ['edit_landing_page.php']],
         ['label' => '4. Assign & Manage','icon' => 'fa-solid fa-file-lines',         'href' => 'landing_pages.php',       'match' => ['landing_pages.php']],
         ['label' => '5. Setup Tracking','icon' => 'fa-solid fa-satellite-dish',      'href' => 'api_tracking.php',        'match' => ['api_tracking.php']],
     ],
