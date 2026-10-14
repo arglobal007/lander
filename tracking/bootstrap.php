@@ -20,8 +20,8 @@ $baseUrl = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '';
 
 $payload = baby_katha_sanitize_tracking_config_for_client([
     'plan' => $plan,
-    'project' => $tracking_config['project_name'] ?? 'Lander',
-    'currency' => $tracking_config['currency_code'] ?? 'BDT',
+    'project' => $tracking_config['project_name'] ?? 'KhajuraBazar',
+    'currency' => function_exists('baby_katha_tracking_currency') ? baby_katha_tracking_currency() : 'BDT',
     'page' => [
         'filename' => $tracking_config['page_filename'] ?? $pageMeta['filename'] ?? null,
         'title' => $pageMeta['title'] ?? null,

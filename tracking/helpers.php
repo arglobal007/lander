@@ -2,25 +2,25 @@
 declare(strict_types=1);
 
 /**
- * Helper utilities for rendering tracking assets sourced from config.php.
+ * Helper utilities for rendering tracking assets sourced from Tracking Profiles.
  */
 
 require_once __DIR__ . '/../config.php';
+require_once __DIR__ . '/../includes/db.php'; // Ensure DB access
+
+// ============================================================================
+// LEGACY / COMPATIBILITY FUNCTIONS (Restored for admin/api_tracking.php)
+// ============================================================================
 
 if (!function_exists('baby_katha_tracking_csrf_token')) {
-    /**
-     * Returns (and lazily seeds) the CSRF token used by the tracking hub endpoints.
-     */
     function baby_katha_tracking_csrf_token(): string
     {
         if (session_status() !== PHP_SESSION_ACTIVE) {
             session_start();
         }
-
         if (empty($_SESSION['tracking_hub_csrf'])) {
             $_SESSION['tracking_hub_csrf'] = bin2hex(random_bytes(32));
         }
-
         return (string)$_SESSION['tracking_hub_csrf'];
     }
 }
@@ -31,128 +31,67 @@ if (!function_exists('baby_katha_validate_tracking_csrf')) {
         if (!is_string($token) || $token === '') {
             return false;
         }
-
         $sessionToken = $_SESSION['tracking_hub_csrf'] ?? '';
         return is_string($sessionToken) && $sessionToken !== '' && hash_equals($sessionToken, $token);
     }
 }
 
-if (!function_exists('baby_katha_tracking_override_store')) {
-    /**
-     * Internal storage for per-request tracking overrides.
-     */
-    function baby_katha_tracking_override_store(?array $overrides = null): array
+if (!function_exists('baby_katha_read_tracking_settings')) {
+    function baby_katha_read_tracking_settings(): array
     {
-        static $context = [];
-
-        if ($overrides === null) {
-            return $context;
-        }
-
-        if ($overrides === []) {
-            $context = [];
-            return $context;
-        }
-
-        $allowed = [
-            'tracking_plan',
-            'tracking_level',
-            'business_model',
-            'gtm_id',
-            'analytics_measurement_id',
-            'pixel_id',
-            'pixel_access_token',
-            'ads_conv_id',
-            'ads_conv_label',
+        // Return empty or default settings to prevent crash
+        return [
+            'tracking_plan' => 'Robust',
+            'pixel_id' => '',
+            'gtm_id' => '',
+            'analytics_measurement_id' => '',
+            'ads_conv_id' => '',
+            'ads_conv_label' => '',
+            'currency_code' => 'BDT'
         ];
-
-        $filtered = [];
-        foreach ($allowed as $key) {
-            if (!array_key_exists($key, $overrides)) {
-                continue;
-            }
-
-            $value = $overrides[$key];
-            if ($value === null) {
-                continue;
-            }
-
-            $value = is_string($value) ? trim($value) : $value;
-            if ($value === '' || $value === false) {
-                continue;
-            }
-
-            $filtered[$key] = $value;
-        }
-
-        $context = $filtered;
-        return $context;
     }
 }
 
-if (!function_exists('baby_katha_set_tracking_override')) {
-    function baby_katha_set_tracking_override(?array $overrides): void
+if (!function_exists('baby_katha_tracking_levels_meta')) {
+    function baby_katha_tracking_levels_meta(): array
     {
-        if ($overrides === null || $overrides === []) {
-            baby_katha_tracking_override_store([]);
-            return;
-        }
-
-        baby_katha_tracking_override_store($overrides);
-    }
-}
-
-if (!function_exists('baby_katha_tracking_override')) {
-    function baby_katha_tracking_override(): array
-    {
-        return baby_katha_tracking_override_store();
-    }
-}
-
-if (!function_exists('baby_katha_landing_tracking_overrides')) {
-    /**
-     * Extract overrides from a landing page record.
-     */
-    function baby_katha_landing_tracking_overrides(array $landing): array
-    {
-        $keys = [
-            'tracking_plan',
-            'pixel_id',
-            'pixel_access_token',
-            'gtm_id',
-            'analytics_measurement_id',
-            'ads_conv_id',
-            'ads_conv_label',
+        return [
+            ['slug' => 'essential', 'title' => 'Essential'],
+            ['slug' => 'robust', 'title' => 'Robust'],
+            ['slug' => 'elite', 'title' => 'Elite'],
         ];
-
-        $overrides = [];
-        foreach ($keys as $key) {
-            if (!array_key_exists($key, $landing)) {
-                continue;
-            }
-            $value = $landing[$key];
-            if (is_string($value)) {
-                $value = trim($value);
-            }
-            if ($value === null || $value === '' || $value === false) {
-                continue;
-            }
-            $overrides[$key] = $value;
-        }
-
-        return $overrides;
     }
 }
 
-if (!function_exists('baby_katha_effective_landing_tracking')) {
-    function baby_katha_effective_landing_tracking(array $landing): array
+if (!function_exists('baby_katha_tracking_artifacts_state')) {
+    function baby_katha_tracking_artifacts_state(): array
     {
-        return array_merge(
-            baby_katha_read_tracking_settings(),
-            baby_katha_landing_tracking_overrides($landing)
-        );
+        return [];
     }
 }
+
+if (!function_exists('baby_katha_load_verification_report')) {
+    function baby_katha_load_verification_report(): array
+    {
+        return [];
+    }
+}
+
+if (!function_exists('baby_katha_all_landing_pages')) {
+    function baby_katha_all_landing_pages($pdo, $assoc = true): array
+    {
+        // Re-implement or wrap existing logic if needed, or return empty
+        // Since we have a DB connection, let's try to fetch them to be helpful
+        try {
+            $stmt = $pdo->query("SELECT * FROM landing_pages");
+            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        } catch (Exception $e) {
+            return [];
+        }
+    }
+}
+
+// [Conflicting logic removed]
 
 if (!function_exists('baby_katha_sanitize_tracking_config_for_client')) {
     function baby_katha_sanitize_tracking_config_for_client(array $config): array
@@ -292,6 +231,16 @@ if (!function_exists('baby_katha_get_effective_tracking_config_for_page')) {
 
         if (is_array($page) && !empty($page)) {
             $effective['landing_page'] = $page;
+
+            // 1. Apply profile-level overrides (includes test codes, pixel IDs from profile)
+            $profileOverrides = baby_katha_resolve_overrides_for_page($filename);
+            foreach ($profileOverrides as $key => $value) {
+                if ($value !== null && $value !== '') {
+                    $effective[$key] = $value;
+                }
+            }
+
+            // 2. Apply page-level column overrides (takes precedence over profile)
             $overrides = [
                 'tracking_plan' => $page['tracking_plan'] ?? null,
                 'pixel_id' => $page['pixel_id'] ?? null,
@@ -317,6 +266,192 @@ if (!function_exists('baby_katha_get_effective_tracking_config_for_page')) {
     }
 }
 
+if (!function_exists('baby_katha_tracking_override')) {
+    /**
+ * Store manual tracking overrides.
+ */
+function baby_katha_tracking_override_storage(?array $new = null): array
+{
+    static $data = [];
+    if ($new !== null) {
+        $data = $new;
+    }
+    return $data;
+}
+
+/**
+ * Set manual tracking overrides (e.g. from Thank You page).
+ */
+function baby_katha_set_tracking_override(array $overrides): void
+{
+    baby_katha_tracking_override_storage($overrides);
+}
+
+/**
+ * Resolve tracking overrides given a profile ID.
+ */
+function baby_katha_get_tracking_overrides_by_profile_id(int $profileId): array
+{
+    try {
+        $pdo = baby_katha_db();
+        $stmt = $pdo->prepare("SELECT platform_config FROM tracking_profiles WHERE id = ?");
+        $stmt->execute([$profileId]);
+        $configJson = $stmt->fetchColumn();
+
+        if (!$configJson) {
+            return [];
+        }
+
+        $config = json_decode($configJson, true);
+        if (!$config) {
+            return [];
+        }
+
+        $overrides = [];
+
+        // Meta
+        if (!empty($config['meta']['enabled']) && !empty($config['meta']['data']['pixel_id'])) {
+            $overrides['pixel_id'] = $config['meta']['data']['pixel_id'];
+            $metaToken = $config['meta']['data']['capi_token'] ?? $config['meta']['data']['access_token'] ?? null;
+            if (!empty($metaToken)) {
+                $overrides['pixel_access_token'] = trim((string)$metaToken);
+            }
+            if (!empty($config['meta']['data']['test_event_code'])) {
+                $overrides['test_event_code'] = $config['meta']['data']['test_event_code'];
+            }
+        }
+
+        // Google
+        if (!empty($config['google']['enabled'])) {
+            if (!empty($config['google']['data']['gtm_id'])) {
+                $overrides['gtm_id'] = $config['google']['data']['gtm_id'];
+            }
+            if (!empty($config['google']['data']['ga4_id'])) {
+                $overrides['analytics_measurement_id'] = $config['google']['data']['ga4_id'];
+            }
+            if (!empty($config['google']['data']['conversion_id'])) {
+                $overrides['ads_conv_id'] = $config['google']['data']['conversion_id'];
+            }
+            if (!empty($config['google']['data']['conversion_label'])) {
+                $overrides['ads_conv_label'] = $config['google']['data']['conversion_label'];
+            }
+        }
+
+        // TikTok
+        if (!empty($config['tiktok']['enabled']) && !empty($config['tiktok']['data']['pixel_id'])) {
+             $overrides['tiktok_pixel_id'] = $config['tiktok']['data']['pixel_id'];
+        }
+
+        return $overrides;
+    } catch (Exception $e) {
+        return [];
+    }
+}
+
+/**
+ * Resolve tracking overrides from a landing page record.
+ */
+function baby_katha_landing_tracking_overrides(array $landingPage): array
+{
+    $profileId = $landingPage['tracking_profile_id'] ?? null;
+    if (!$profileId) {
+        return [];
+    }
+    return baby_katha_get_tracking_overrides_by_profile_id((int)$profileId);
+}
+
+/**
+ * Resolve tracking overrides for a specific landing page filename.
+ */
+function baby_katha_resolve_overrides_for_page(string $filename, ?int $tenantId = null): array
+{
+    try {
+        $pdo = baby_katha_db();
+        if ($tenantId === null && function_exists('baby_katha_current_tenant_id')) {
+            $tenantId = baby_katha_current_tenant_id();
+        }
+        $tId = (int)($tenantId ?? 1);
+        
+        // 1. Try exact tenant match
+        $stmt = $pdo->prepare("SELECT tracking_profile_id, disable_tracking FROM landing_pages WHERE filename = ? AND tenant_id = ? LIMIT 1");
+        $stmt->execute([$filename, $tId]);
+        $page = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        // 2. Fallback for master tenant only
+        if (!$page && $tId === 1) {
+            $fallbackStmt = $pdo->prepare("SELECT tracking_profile_id, disable_tracking FROM landing_pages WHERE filename = ? LIMIT 1");
+            $fallbackStmt->execute([$filename]);
+            $page = $fallbackStmt->fetch(PDO::FETCH_ASSOC);
+        }
+
+        if (!$page) {
+            return [];
+        }
+
+        // Check if tracking is disabled
+        if (!empty($page['disable_tracking'])) {
+            return [
+                'pixel_id' => '',
+                'gtm_id' => '',
+                'analytics_measurement_id' => '',
+                'ads_conv_id' => '',
+                'tiktok_pixel_id' => '',
+            ];
+        }
+
+        $profileId = $page['tracking_profile_id'];
+        if (!$profileId) {
+            return [];
+        }
+
+        return baby_katha_get_tracking_overrides_by_profile_id((int)$profileId);
+
+    } catch (Exception $e) {
+        return [];
+    }
+}
+
+/**
+ * Fetch tracking overrides based on the current landing page profile or manual overrides.
+ */
+function baby_katha_tracking_override(): array
+{
+    // 0. Check manual overrides first
+    $manual = baby_katha_tracking_override_storage();
+    if (!empty($manual)) {
+        return $manual;
+    }
+
+    $tenantId = function_exists('baby_katha_current_tenant_id') ? baby_katha_current_tenant_id() : 1;
+
+    // 1. Identify current page
+    $scriptName = $_SERVER['SCRIPT_NAME'] ?? '';
+    
+    // If on landing page, resolve page-specific overrides
+    if (strpos($scriptName, '/landing/') !== false) {
+        $pageOverrides = baby_katha_resolve_overrides_for_page(basename($scriptName), $tenantId);
+        if (!empty($pageOverrides)) {
+            return $pageOverrides;
+        }
+    }
+
+    // 2. Fallback to Tenant-specific tracking profile if active tenant > 1
+    if ($tenantId > 1) {
+        try {
+            $pdo = baby_katha_db();
+            $stmt = $pdo->prepare("SELECT id FROM tracking_profiles WHERE tenant_id = ? ORDER BY id DESC LIMIT 1");
+            $stmt->execute([$tenantId]);
+            $tProfileId = (int)$stmt->fetchColumn();
+            if ($tProfileId > 0) {
+                return baby_katha_get_tracking_overrides_by_profile_id($tProfileId);
+            }
+        } catch (Throwable $e) {}
+    }
+
+    return [];
+}
+}
+
 if (!function_exists('baby_katha_tracking_config')) {
     /**
      * Return the normalized tracking configuration array merged with overrides.
@@ -340,9 +475,12 @@ if (!function_exists('baby_katha_tracking_config')) {
             'pixel_access_token' => 'pixel_access_token',
             'ads_conv_id' => 'ads_conv_id',
             'ads_conv_label' => 'ads_conv_label',
+            'tiktok_pixel_id' => 'tiktok_pixel_id', // Add mapping for TikTok
+            'test_event_code' => 'test_event_code',
         ];
 
         foreach ($map as $overrideKey => $configKey) {
+            // Allow empty string to override (to disable)
             if (!array_key_exists($overrideKey, $overrides)) {
                 continue;
             }
@@ -388,7 +526,12 @@ if (!function_exists('baby_katha_tracking_currency')) {
     function baby_katha_tracking_currency(): string
     {
         $config = baby_katha_tracking_config();
-        return $config['currency_code'] ?? (defined('CURRENCY_CODE') ? CURRENCY_CODE : 'BDT');
+        $code = $config['currency_code'] ?? (defined('CURRENCY_CODE') ? CURRENCY_CODE : 'BDT');
+        $code = strtoupper(trim((string)$code));
+        if ($code === '' || $code === '৳' || $code === 'TK' || $code === 'TAKA' || strlen($code) !== 3) {
+            return 'BDT';
+        }
+        return $code;
     }
 }
 
@@ -410,6 +553,170 @@ if (!function_exists('baby_katha_meta_pixel_id')) {
     }
 }
 
+if (!function_exists('baby_katha_tiktok_pixel_id')) {
+    function baby_katha_tiktok_pixel_id(): string
+    {
+        $config = baby_katha_tracking_config();
+        $id = $config['tiktok_pixel_id'] ?? (defined('TIKTOK_PIXEL_ID') ? TIKTOK_PIXEL_ID : '');
+        return trim((string)$id);
+    }
+}
+
+if (!function_exists('baby_katha_render_tiktok_pixel_base')) {
+    function baby_katha_render_tiktok_pixel_base(): void
+    {
+        static $rendered = false;
+
+        if ($rendered) {
+            return;
+        }
+
+        $pixelId = baby_katha_tiktok_pixel_id();
+        if ($pixelId === '') {
+            return;
+        }
+
+        $escapedId = htmlspecialchars($pixelId, ENT_QUOTES, 'UTF-8');
+        $rendered = true;
+
+        echo <<<HTML
+<!-- TikTok Pixel Code -->
+<script>
+!function (w, d, t) {
+  w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie"],ttq.setAndDefer=function(t,e){t.align=0,ttq.chars=0,ttq.methods.forEach(function(o){t[o]=function(){var i=Array.prototype.slice.call(arguments);return t.queue.push([o].concat(i)),t}})},ttq.instance=function(t){var e=ttq._i[t]||[];return e.queue=[],ttq.setAndDefer(e,function(t){var o=Array.prototype.slice.call(arguments);t.queue.push(o)}),ttq._i[t]=e,e},ttq.load=function(e,n){var i="https://analytics.tiktok.com/i18n/pixel/events.js";ttq._i=ttq._i||{},ttq._i[e]=[],ttq._i[e]._u=i,ttq._t=ttq._t||{},ttq._t[e]=+new Date,ttq._o=ttq._o||{},ttq._o[e]=n||{};var o=document.createElement("script");o.type="text/javascript",o.async=!0,o.src=i+"?sdkid="+e+"&lib="+t;var a=document.getElementsByTagName("script")[0];a.parentNode.insertBefore(o,a)};
+  ttq.load('{$escapedId}');
+  ttq.page();
+}(window, document, 'ttq');
+</script>
+<!-- End TikTok Pixel Code -->
+HTML;
+    }
+}
+
+if (!function_exists('baby_katha_render_meta_pixel_base')) {
+    function baby_katha_render_meta_pixel_base(): void
+    {
+        static $rendered = false;
+
+        if ($rendered) {
+            return;
+        }
+
+        $pixelId = baby_katha_meta_pixel_id();
+        if ($pixelId === '') {
+            return;
+        }
+
+        $escapedId = htmlspecialchars($pixelId, ENT_QUOTES, 'UTF-8');
+        $rendered = true;
+
+        echo <<<HTML
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '{$escapedId}');
+(function(w){var m=null;function c(a){if(a&&(a[0]==='track'||a[0]==='trackCustom')&&a[2]&&typeof a[2]==='object'){if(a[2].currency&&(a[2].currency==='৳'||a[2].currency==='TK'||a[2].currency.length!==3)){a[2].currency='BDT';}}}try{Object.defineProperty(w.fbq,'callMethod',{configurable:true,get:function(){return m;},set:function(fn){m=function(){c(arguments);return fn.apply(this,arguments);};}});}catch(e){}})(window);
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id={$escapedId}&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
+HTML;
+    }
+}
+
+if (!function_exists('baby_katha_render_gtm_head')) {
+    function baby_katha_render_gtm_head(): void
+    {
+        $gtmId = baby_katha_gtm_id();
+        if ($gtmId === '') {
+            return;
+        }
+
+        $escapedId = htmlspecialchars($gtmId, ENT_QUOTES, 'UTF-8');
+        echo <<<HTML
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','{$escapedId}');</script>
+<!-- End Google Tag Manager -->
+HTML;
+    }
+}
+
+if (!function_exists('baby_katha_render_gtm_body')) {
+    function baby_katha_render_gtm_body(): void
+    {
+        $gtmId = baby_katha_gtm_id();
+        if ($gtmId === '') {
+            return;
+        }
+
+        $escapedId = htmlspecialchars($gtmId, ENT_QUOTES, 'UTF-8');
+        echo <<<HTML
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id={$escapedId}"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+HTML;
+    }
+}
+
+if (!function_exists('baby_katha_render_tracking_head_assets')) {
+    function baby_katha_render_tracking_head_assets(): void
+    {
+        if (baby_katha_tracking_requires_gtm()) {
+            baby_katha_render_gtm_head();
+            // return; // Allow falling through to render Pixel as well
+        }
+
+        if (baby_katha_tracking_requires_meta_pixel()) {
+            baby_katha_render_meta_pixel_base();
+        }
+
+        if (function_exists('baby_katha_render_tiktok_pixel_base')) {
+            baby_katha_render_tiktok_pixel_base();
+        }
+    }
+}
+
+if (!function_exists('baby_katha_render_tracking_body_assets')) {
+    function baby_katha_render_tracking_body_assets(): void
+    {
+        if (baby_katha_tracking_requires_gtm()) {
+            baby_katha_render_gtm_body();
+        }
+    }
+}
+
+if (!function_exists('render_tracking_header')) {
+    function render_tracking_header(): void
+    {
+        if (function_exists('baby_katha_render_tracking_head_assets')) {
+            baby_katha_render_tracking_head_assets();
+        }
+    }
+}
+
+if (!function_exists('render_tracking_footer')) {
+    function render_tracking_footer(): void
+    {
+        if (function_exists('baby_katha_render_tracking_body_assets')) {
+            baby_katha_render_tracking_body_assets();
+        }
+    }
+}
+
 if (!function_exists('baby_katha_meta_capi_token')) {
     function baby_katha_meta_capi_token(): string
     {
@@ -422,26 +729,22 @@ if (!function_exists('baby_katha_meta_capi_token')) {
 if (!function_exists('baby_katha_tracking_requires_gtm')) {
     function baby_katha_tracking_requires_gtm(): bool
     {
-        return strcasecmp(baby_katha_tracking_plan(), 'Elite') === 0 && baby_katha_gtm_id() !== '';
+        // Allow GTM if ID is present, regardless of plan
+        return baby_katha_gtm_id() !== '';
     }
 }
 
 if (!function_exists('baby_katha_tracking_requires_meta_pixel')) {
     function baby_katha_tracking_requires_meta_pixel(): bool
     {
-        if (baby_katha_tracking_requires_gtm()) {
-            return false;
-        }
-
-        return in_array(baby_katha_tracking_plan(), ['Essential', 'Robust'], true) && baby_katha_meta_pixel_id() !== '';
+        return baby_katha_meta_pixel_id() !== '';
     }
 }
 
 if (!function_exists('baby_katha_tracking_requires_capi')) {
     function baby_katha_tracking_requires_capi(): bool
     {
-        return in_array(baby_katha_tracking_plan(), ['Robust', 'Elite'], true)
-            && baby_katha_meta_pixel_id() !== ''
+        return baby_katha_meta_pixel_id() !== ''
             && baby_katha_meta_capi_token() !== ''
             && function_exists('curl_init');
     }
@@ -464,20 +767,7 @@ if (!function_exists('baby_katha_render_meta_pixel_base')) {
         $escapedId = htmlspecialchars($pixelId, ENT_QUOTES, 'UTF-8');
         $rendered = true;
 
-        $pixelAsset = __DIR__ . '/pixel.js';
-        if (is_readable($pixelAsset)) {
-            $version = (int)@filemtime($pixelAsset);
-            $src = htmlspecialchars(BASE_URL . '/tracking/pixel.js?v=' . $version, ENT_QUOTES, 'UTF-8');
-            echo <<<HTML
-<!-- Meta Pixel Code -->
-<script src="{$src}" defer></script>
-<noscript><img height="1" width="1" style="display:none"
-src="https://www.facebook.com/tr?id={$escapedId}&ev=PageView&noscript=1"
-/></noscript>
-<!-- End Meta Pixel Code -->
-HTML;
-            return;
-        }
+        // Static file check removed to enforce dynamic inline rendering.
 
         echo <<<HTML
 <!-- Meta Pixel Code -->
@@ -491,6 +781,7 @@ t.src=v;s=b.getElementsByTagName(e)[0];
 s.parentNode.insertBefore(t,s)}(window, document,'script',
 'https://connect.facebook.net/en_US/fbevents.js');
 fbq('init', '{$escapedId}');
+(function(w){var m=null;function c(a){if(a&&(a[0]==='track'||a[0]==='trackCustom')&&a[2]&&typeof a[2]==='object'){if(a[2].currency&&(a[2].currency==='৳'||a[2].currency==='TK'||a[2].currency.length!==3)){a[2].currency='BDT';}}}try{Object.defineProperty(w.fbq,'callMethod',{configurable:true,get:function(){return m;},set:function(fn){m=function(){c(arguments);return fn.apply(this,arguments);};}});}catch(e){}})(window);
 fbq('track', 'PageView');
 </script>
 <noscript><img height="1" width="1" style="display:none"
