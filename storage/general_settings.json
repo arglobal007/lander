@@ -1,0 +1,14 @@
+{
+    "site_name": "KhajuraBazar Shop",
+    "site_logo": "",
+    "support_phone": "01836291136",
+    "support_whatsapp": "01836291136",
+    "default_currency": "BDT",
+    "default_timezone": "Asia/Dhaka",
+    "password_policy": {
+        "min_length": 8,
+        "require_special": true
+    },
+    "updated_by": "Google Chacha VIP Architect",
+    "updated_at": "2026-10-15T00:32:00+06:00"
+}

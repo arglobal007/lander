@@ -1,0 +1,98 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Universal Storefront Footer Component
+ * Matches mistyranishop.com clean 4-column layout and styling.
+ */
+require_once dirname(__DIR__) . '/i18n_helper.php';
+
+$store = function_exists('kintecay_store_info') ? kintecay_store_info() : [
+    'name' => 'KhajuraBazar',
+    'phone' => '01700000000',
+    'theme_color' => '#E11D48',
+];
+$footerTheme = $store['theme_color'] ?? '#E11D48';
+?>
+<footer class="border-t border-neutral-200 bg-white pb-20 lg:pb-0">
+  <div class="mx-auto grid max-w-7xl grid-cols-2 gap-8 px-4 py-8 sm:grid-cols-3 lg:grid-cols-4 lg:gap-6 lg:py-8">
+    
+    <!-- Col 1: Brand Overview -->
+    <div class="col-span-2 sm:col-span-1 space-y-3">
+      <div class="text-base font-black" style="color: <?= htmlspecialchars($footerTheme) ?>;"><?= htmlspecialchars($store['name']) ?></div>
+      <p class="text-xs text-neutral-500 leading-relaxed">
+        © <?= htmlspecialchars($store['name']) ?> — Purely authentic shopping.
+      </p>
+      <div class="flex flex-wrap gap-1.5 text-[11px] font-semibold text-rose-700">
+        <span class="rounded-full bg-rose-50 px-2.5 py-0.5 border border-rose-100/80">⚡ Fast Delivery</span>
+        <span class="rounded-full bg-rose-50 px-2.5 py-0.5 border border-rose-100/80">📦 COD</span>
+        <span class="rounded-full bg-rose-50 px-2.5 py-0.5 border border-rose-100/80">🔄 Easy Return</span>
+      </div>
+    </div>
+
+    <!-- Col 2: Company -->
+    <div class="space-y-2.5">
+      <div class="text-sm font-bold text-neutral-900" data-i18n="footer_company">
+        <?= lander_t('footer_company', 'Company', 'কোম্পানি') ?>
+      </div>
+      <ul class="space-y-1.5 text-xs text-neutral-600">
+        <li><a href="/" data-i18n="about_us" class="hover:text-rose-600 transition-colors"><?= lander_t('about_us', 'About Us', 'আমাদের সম্পর্কে') ?></a></li>
+        <li><a href="tel:<?= htmlspecialchars($store['phone']) ?>" data-i18n="customer_support" class="hover:text-rose-600 transition-colors"><?= lander_t('customer_support', 'Customer Support', 'কাস্টমার সাপোর্ট') ?></a></li>
+        <li><a href="track.php" data-i18n="track_order" class="hover:text-rose-600 transition-colors"><?= lander_t('track_order', 'Track Order', 'অর্ডার ট্র্যাক করুন') ?></a></li>
+      </ul>
+    </div>
+
+    <!-- Col 3: Legal Policies -->
+    <div class="space-y-2.5">
+      <div class="text-sm font-bold text-neutral-900" data-i18n="legal_policies">
+        <?= lander_t('legal_policies', 'Legal Policies', 'আইনি নীতিমালা') ?>
+      </div>
+      <ul class="space-y-1.5 text-xs text-neutral-600">
+        <li><a href="terms.php" data-i18n="terms" class="hover:text-rose-600 transition-colors"><?= lander_t('terms', 'Terms & Conditions', 'ব্যবহারের শর্তাবলী') ?></a></li>
+        <li><a href="privacy-policy.php" data-i18n="privacy" class="hover:text-rose-600 transition-colors"><?= lander_t('privacy', 'Privacy Policy', 'গোপনীয়তা নীতি') ?></a></li>
+        <li><a href="return-policy.php" data-i18n="refund_policy" class="hover:text-rose-600 transition-colors"><?= lander_t('refund_policy', 'Refund Policy', 'রিফান্ড পলিসি') ?></a></li>
+      </ul>
+    </div>
+
+    <!-- Col 4: Contact & WhatsApp -->
+    <div class="col-span-2 sm:col-span-1 space-y-2.5">
+      <div class="text-sm font-bold text-neutral-900" data-i18n="contact_us">
+        <?= lander_t('contact_us', 'Contact Us', 'যোগাযোগ') ?>
+      </div>
+      <p class="text-xs text-neutral-500" data-i18n="hotline_sub">
+        <?= lander_t('hotline_sub', 'Call or WhatsApp our hotline', 'হটলাইনে কল বা হোয়াটসঅ্যাপ করুন') ?>
+      </p>
+      
+      <a 
+        href="tel:<?= htmlspecialchars($store['phone']) ?>" 
+        class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-neutral-200 py-2 text-xs font-bold text-neutral-800 hover:border-rose-400 hover:text-rose-600 transition-colors"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-neutral-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+        </svg>
+        <span data-i18n="hotline_btn"><?= lander_t('hotline_btn', 'Hotline', 'হটলাইন') ?></span>
+      </a>
+
+      <a 
+        href="https://wa.me/88<?= preg_replace('/\D+/', '', $store['phone']) ?>" 
+        target="_blank" 
+        rel="noopener" 
+        class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-rose-600 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-rose-700 active:scale-95 transition-all"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/>
+        </svg>
+        <span>WhatsApp</span>
+      </a>
+    </div>
+
+  </div>
+
+  <!-- Bottom Strip -->
+  <div class="border-t border-neutral-100 bg-neutral-50 py-3.5 text-xs text-neutral-500">
+    <div class="mx-auto flex max-w-7xl items-center justify-center px-4 text-center">
+      <p>© <?= date('Y') ?> <?= htmlspecialchars($store['name']) ?>. <span data-i18n="all_rights_reserved"><?= lander_t('all_rights_reserved', 'All rights reserved.', 'সর্বস্বত্ব সংরক্ষিত।') ?></span></p>
+    </div>
+  </div>
+</footer>
+<script src="assets/js/anti_fraud.js" defer></script>

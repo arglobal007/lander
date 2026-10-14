@@ -12,6 +12,9 @@ composer.lock
 # Logs and runtime data
 /logs/
 /storage/logs/
+/storage/uploads/
+/storage/sessions/
+/storage/backups/
 error_log
 *.log
 
