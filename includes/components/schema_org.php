@@ -30,7 +30,7 @@ $schemaData = [
     'telephone' => $storePhone,
     'currenciesAccepted' => 'BDT',
     'paymentAccepted' => 'Cash, Cash on Delivery',
-    'priceRange' => '৳৳',
+    'priceRange' => '$$',
 ];
 ?>
 <!-- Google Search & Meta OpenGraph ISO Currency Armor -->

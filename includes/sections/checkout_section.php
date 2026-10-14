@@ -59,8 +59,10 @@ if (!defined('BABY_KATHA_CHECKOUT_ASSETS_EMITTED')): define('BABY_KATHA_CHECKOUT
         <input type="hidden" name="source_filename" value="<?php echo htmlspecialchars($oldInput['source_filename']); ?>">
         <input type="hidden" name="shipping_option" id="shipping-option-input" value="<?php echo htmlspecialchars($defaultShippingOption); ?>">
         <input type="hidden" name="device_fingerprint" id="checkout_device_fingerprint" value="">
-        <div style="display:none !important; visibility:hidden !important; opacity:0; position:absolute; left:-9999px;">
-            <input type="text" name="website_url" tabindex="-1" autocomplete="off" value="">
+        <input type="hidden" name="gclid" value="<?php echo htmlspecialchars((string)($_GET['gclid'] ?? ($_COOKIE['_gcl_aw'] ?? ''))); ?>">
+        <div style="display:none !important; visibility:hidden !important; opacity:0; position:absolute; left:-9999px;" aria-hidden="true">
+            <label for="honeypot_website_url">Website</label>
+            <input type="text" id="honeypot_website_url" name="website_url" tabindex="-1" autocomplete="off" value="">
         </div>
 
         <div class="max-w-5xl mx-auto px-3 sm:px-4 py-3 sm:py-6 md:py-8">

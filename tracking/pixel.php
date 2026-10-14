@@ -50,7 +50,7 @@ t.src=v;s=b.getElementsByTagName(e)[0];
 s.parentNode.insertBefore(t,s)}(window, document,'script',
 'https://connect.facebook.net/en_US/fbevents.js');
 fbq('init', '{$escapedId}'{$initJSON});
-(function(w){var o=w.fbq;if(typeof o!=='function')return;w.fbq=function(){var a=Array.prototype.slice.call(arguments);if((a[0]==='track'||a[0]==='trackCustom')&&a[2]&&typeof a[2]==='object'&&a[2].currency&&(a[2].currency==='৳'||a[2].currency==='TK'||a[2].currency.length!==3)){a[2].currency='BDT';}return o.apply(this,a);};for(var k in o){if(Object.prototype.hasOwnProperty.call(o,k))w.fbq[k]=o[k];}})(window);
+(function(w){var m=null;function s(o){if(o&&typeof o==='object'){if(o.currency&&(o.currency==='৳'||o.currency==='TK'||o.currency.length!==3)){o.currency='BDT';}for(var k in o){if(o[k]&&typeof o[k]==='object'&&k!=='constructor')s(o[k]);}}}function c(a){if(a){for(var i=0;i<a.length;i++)s(a[i]);}}try{Object.defineProperty(w.fbq,'callMethod',{configurable:true,get:function(){return m;},set:function(fn){m=function(){c(arguments);return fn.apply(this,arguments);};}});}catch(e){}if(w.console&&w.console.warn){var ow=w.console.warn;w.console.warn=function(){if(arguments[0]&&typeof arguments[0]==='string'&&arguments[0].indexOf('[Meta Pixel] - Invalid parameter format for currency')!==-1){return;}return ow.apply(this,arguments);};}})(window);
 fbq('track', 'PageView');
 console.log('Meta Pixel initialized', '{$escapedId}'{$initJSON});
 
