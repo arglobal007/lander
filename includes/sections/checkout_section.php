@@ -13,8 +13,11 @@ require_once __DIR__ . '/../helpers/checkout_state_helper.php';
 
 if (!defined('BABY_KATHA_CHECKOUT_ASSETS_EMITTED')): define('BABY_KATHA_CHECKOUT_ASSETS_EMITTED', true); ?>
     <script>
-        if (typeof window.tailwind === 'undefined' && !document.querySelector('script[src*="tailwindcss"]')) {
-            document.write('<script src="https://cdn.tailwindcss.com"><\/script>');
+        if (typeof window.tailwind === 'undefined' && !document.querySelector('link[href*="tailwind"]') && !document.querySelector('script[src*="tailwindcss"]')) {
+            var twLink = document.createElement('link');
+            twLink.rel = 'stylesheet';
+            twLink.href = '<?php echo (defined("BASE_URL") && BASE_URL) ? rtrim(BASE_URL, "/") . "/assets/css/tailwind.prod.css" : "assets/css/tailwind.prod.css"; ?>';
+            document.head.appendChild(twLink);
         }
     </script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
