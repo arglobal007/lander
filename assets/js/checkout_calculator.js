@@ -47,7 +47,7 @@
 
         function renderSizeOptions(options) {
             if (!sizeCard || !sizeOptionsList) return;
-            const previousValue = form.querySelector('input[name="size"]:checked')?.value || selectedSizeValue;
+            const previousValue = form.querySelector('input[name="size"]:checked')?.value || '';
             const safeOptions = Array.isArray(options) ? options : [];
 
             if (!safeOptions.length) {
@@ -160,11 +160,20 @@
 
         form.addEventListener('submit', function(e) {
             const phoneEl = form.querySelector('#phone');
-            const clean = phoneEl ? phoneEl.value.replace(/\D+/g, '') : '';
-            if (clean.length < 11) {
+            const clean = window.KBPhoneSanitizer 
+                ? window.KBPhoneSanitizer.normalize(phoneEl ? phoneEl.value : '') 
+                : (phoneEl ? phoneEl.value.replace(/\D+/g, '') : '');
+            const isValid = window.KBPhoneSanitizer 
+                ? window.KBPhoneSanitizer.isValid(clean) 
+                : (clean.length === 11 && /^01[3-9]\d{8}$/.test(clean));
+
+            if (!isValid) {
                 e.preventDefault();
-                alert('অনুগ্রহ করে সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন (যেমন: 01XXXXXXXXX)');
-                if (phoneEl) phoneEl.focus();
+                alert('অনুগ্রহ করে সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন (যেমন: 017XXXXXXXX)');
+                if (phoneEl) {
+                    phoneEl.focus();
+                    phoneEl.classList.add('border-red-500');
+                }
                 return false;
             }
             const sBtn = document.getElementById('submit-order-btn');
