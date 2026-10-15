@@ -1,5 +1,4 @@
-<?php ob_start(); ?>
-<?php
+<?php ob_start();
 require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/tracking_helper.php';
 
@@ -7,7 +6,6 @@ $pdo = baby_katha_db();
 $current_page_filename = basename(__FILE__);
 $assetBase = rtrim(BASE_URL, '/');
 
-// Fetch assigned checkout profile
 $config_stmt = $pdo->prepare("SELECT checkout_profile_id FROM landing_page_configs WHERE page_filename = ?");
 $config_stmt->execute([$current_page_filename]);
 $profile_id = $config_stmt->fetchColumn();
@@ -65,7 +63,7 @@ $benefits = [
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css" />
   <style>
     :root { --brand-color: #29B6F6; }
-    body { font-family: 'Anek Bangla', sans-serif; background-color: #F0F4F8; color: #37474F; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cg fill-rule='evenodd'%3E%3Cg fill='%2329B6F6' fill-opacity='0.05'%3E%3Cpath d='M0 38.59l2.83-2.83 1.41 1.41L1.41 40H0v-1.41zM0 1.4l2.83 2.83 1.41-1.41L1.41 0H0v1.41zM38.59 40l-2.83-2.83 1.41-1.41L40 38.59V40h-1.41zM40 1.41l-2.83 2.83-1.41-1.41L38.59 0H40v1.41zM20 18.6l2.83-2.83 1.41 1.41L21.41 20l2.83 2.83-1.41-1.41L20 21.41l-2.83 2.83-1.41-1.41L18.59 20l-2.83-2.83 1.41-1.41L20 18.59z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"); }
+    body { font-family: 'Anek Bangla', sans-serif; background-color: #F0F4F8; color: #37474F; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cg fill-rule='evenodd'%3E%3Cg fill='%2329B6F6' fill-opacity='0.05'%3E%3Cpath d='M0 38.59l2.83-2.83 1.41 1.41L1.41 40H0v-1.41zM0 1.4l2.83 2.83 1.41-1.41L1.41 0H0v1.41zM38.59 40l-2.83-2.83 1.41-1.41L40 38.59V40h-1.41zM40 1.41l-2.83 2.83-1.41-1.41L38.59 0H40v1.41zM20 18.6l2.83-2.83 1.41 1.41L21.41 20l2.83 2.83-1.41 1.41L20 21.41l-2.83 2.83-1.41-1.41L18.59 20l-2.83-2.83 1.41-1.41L20 18.59z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"); }
     h1, h2, h3, p, span, li, a, button { font-family: 'Anek Bangla', sans-serif; font-weight: 600; }
     .reveal { opacity: 0; transform: translateY(20px); transition: opacity .8s ease, transform .8s ease; } .reveal.show { opacity: 1; transform: translateY(0); }
     #stickyBar.hide { transform: translateY(120%); }
@@ -79,7 +77,10 @@ $benefits = [
     <div class="mx-auto flex max-w-md items-center justify-between gap-3 px-3 py-2">
       <p class="text-[18px] font-extrabold leading-snug text-white">🔥 অফার শেষ হতে সময় বাকি</p>
       <div class="flex items-center gap-1.5">
-        <div class="rounded-md bg-neutral-900 px-2 py-1 text-center shadow"><div id="dd" class="text-[18px] font-extrabold leading-none text-white">০০</div><div class="text-[10px] font-bold text-neutral-200">DAY</div></div> <div class="rounded-md bg-neutral-900 px-2 py-1 text-center shadow"><div id="hh" class="text-[18px] font-extrabold leading-none text-white">০০</div><div class="text-[10px] font-bold text-neutral-200">HRS</div></div> <div class="rounded-md bg-neutral-900 px-2 py-1 text-center shadow"><div id="mm" class="text-[18px] font-extrabold leading-none text-white">০০</div><div class="text-[10px] font-bold text-neutral-200">MIN</div></div> <div class="rounded-md bg-neutral-900 px-2 py-1 text-center shadow"><div id="ss" class="text-[18px] font-extrabold leading-none text-white">০০</div><div class="text-[10px] font-bold text-neutral-200">SEC</div></div>
+        <div class="rounded-md bg-neutral-900 px-2 py-1 text-center shadow"><div id="dd" class="text-[18px] font-extrabold leading-none text-white">০০</div><div class="text-[10px] font-bold text-neutral-200">DAY</div></div>
+        <div class="rounded-md bg-neutral-900 px-2 py-1 text-center shadow"><div id="hh" class="text-[18px] font-extrabold leading-none text-white">০০</div><div class="text-[10px] font-bold text-neutral-200">HRS</div></div>
+        <div class="rounded-md bg-neutral-900 px-2 py-1 text-center shadow"><div id="mm" class="text-[18px] font-extrabold leading-none text-white">০০</div><div class="text-[10px] font-bold text-neutral-200">MIN</div></div>
+        <div class="rounded-md bg-neutral-900 px-2 py-1 text-center shadow"><div id="ss" class="text-[18px] font-extrabold leading-none text-white">০০</div><div class="text-[10px] font-bold text-neutral-200">SEC</div></div>
       </div>
     </div>
   </div>
@@ -264,18 +265,13 @@ $benefits = [
   <script>
     (function () {
       const OFFER_HOURS = 6;
-      let endTime = localStorage.getItem("offer_end_time");
-      if (!endTime) { endTime = Date.now() + OFFER_HOURS * 3600000; localStorage.setItem("offer_end_time", endTime); }
+      let endTime = localStorage.getItem("offer_end_time") || (Date.now() + OFFER_HOURS * 3600000);
+      localStorage.setItem("offer_end_time", endTime);
       function tick() {
-        const now = Date.now();
-        let diff = Math.max(0, endTime - now);
+        const diff = Math.max(0, endTime - Date.now());
         if (diff === 0) localStorage.removeItem("offer_end_time");
-        const d = Math.floor(diff / 86400000), h = Math.floor((diff / 3600000) % 24), m = Math.floor((diff / 60000) % 60), s = Math.floor((diff / 1000) % 60);
-        const dd = document.getElementById("dd"), hh = document.getElementById("hh"), mm = document.getElementById("mm"), ss = document.getElementById("ss");
-        if (dd) dd.innerText = String(d).padStart(2, "0");
-        if (hh) hh.innerText = String(h).padStart(2, "0");
-        if (mm) mm.innerText = String(m).padStart(2, "0");
-        if (ss) ss.innerText = String(s).padStart(2, "0");
+        const parts = { dd: Math.floor(diff / 86400000), hh: Math.floor((diff / 3600000) % 24), mm: Math.floor((diff / 60000) % 60), ss: Math.floor((diff / 1000) % 60) };
+        for (const [id, val] of Object.entries(parts)) { const el = document.getElementById(id); if (el) el.innerText = String(val).padStart(2, "0"); }
       }
       tick(); setInterval(tick, 1000);
     })();
