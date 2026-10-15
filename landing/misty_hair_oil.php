@@ -34,18 +34,14 @@ if ($profile_id) {
 
   <!-- Precompiled Production Tailwind CSS & Google Fonts -->
   <link rel="stylesheet" href="<?php echo $assetBase ?: '..'; ?>/assets/css/tailwind.prod.css?v=<?php echo (string)(filemtime(__DIR__ . '/../assets/css/tailwind.prod.css') ?: time()); ?>" />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Anek+Bangla:wght@600;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
-
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Anek+Bangla:wght@600;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
   <style>
     :root { --brand-color: #365314; --brand-light: #bef264; --brand-accent: #4d7c0f; --gold-color: #ca8a04; }
     body { font-family: 'Hind Siliguri', sans-serif; background: linear-gradient(180deg, #f7fee7 0%, #ffffff 100%); min-height: 100vh; }
     .bg-pattern { background-image: radial-gradient(#65a30d 0.5px, transparent 0.5px); background-size: 20px 20px; opacity: 0.2; }
     h1, h2, h3, .heading-font { font-family: 'Anek Bangla', sans-serif; }
-    .bg-gradient-herbal { background: linear-gradient(135deg, #365314 0%, #1a2e05 100%); }
-    .bg-gradient-gold { background: linear-gradient(to right, #eab308, #ca8a04); }
+    .bg-gradient-herbal { background: linear-gradient(135deg, #365314 0%, #1a2e05 100%); } .bg-gradient-gold { background: linear-gradient(to right, #eab308, #ca8a04); }
     .text-brand { color: #365314; } .bg-brand { background-color: #365314; } .border-brand { border-color: #365314; } .bg-brand-light { background-color: #bef264; }
     .text-brand-accent { color: #4d7c0f; } .border-brand-accent\/20 { border-color: rgba(77, 124, 15, 0.2); }
     .border-brand\/10 { border-color: rgba(54, 83, 20, 0.1); } .border-brand\/20 { border-color: rgba(54, 83, 20, 0.2); }
@@ -57,10 +53,8 @@ if ($profile_id) {
     .shadow-glow { box-shadow: 0 0 20px rgba(101, 163, 13, 0.4); } .shadow-card { box-shadow: 0 15px 35px -5px rgba(0, 0, 0, 0.1); }
     .pulse-custom { animation: pulse-c 2s infinite; }
     @keyframes pulse-c { 0% { box-shadow: 0 0 0 0 rgba(202, 138, 4, 0.7); } 70% { box-shadow: 0 0 0 10px rgba(202, 138, 4, 0); } 100% { box-shadow: 0 0 0 0 rgba(202, 138, 4, 0); } }
-    .float-img { animation: float 6s ease-in-out infinite; }
-    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
-    #stickyBar.hide { transform: translateY(100%); }
-    .check-list li { margin-bottom: 12px; display: flex; align-items: center; gap: 10px; }
+    .float-img { animation: float 6s ease-in-out infinite; } @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+    #stickyBar.hide { transform: translateY(100%); } .check-list li { margin-bottom: 12px; display: flex; align-items: center; gap: 10px; }
     .check-list i { color: #fff; background: #65a30d; padding: 4px; border-radius: 50%; font-size: 12px; }
   </style>
 </head>
@@ -95,32 +89,20 @@ if ($profile_id) {
             </p>
 
             <div class="flex flex-wrap justify-center lg:justify-start gap-4 mb-8 text-sm md:text-base">
-              <div class="flex items-center gap-2 bg-white px-4 py-2 rounded-xl shadow-sm border border-green-200">
-                <i class="fa-solid fa-check text-brand-accent text-xl"></i><span class="font-bold text-gray-800">চুল পড়া বন্ধ</span>
-              </div>
-              <div class="flex items-center gap-2 bg-white px-4 py-2 rounded-xl shadow-sm border border-green-200">
-                <i class="fa-solid fa-check text-brand-accent text-xl"></i><span class="font-bold text-gray-800">নতুন চুল গজায়</span>
-              </div>
+              <div class="flex items-center gap-2 bg-white px-4 py-2 rounded-xl shadow-sm border border-green-200"><i class="fa-solid fa-check text-brand-accent text-xl"></i><span class="font-bold text-gray-800">চুল পড়া বন্ধ</span></div>
+              <div class="flex items-center gap-2 bg-white px-4 py-2 rounded-xl shadow-sm border border-green-200"><i class="fa-solid fa-check text-brand-accent text-xl"></i><span class="font-bold text-gray-800">নতুন চুল গজায়</span></div>
             </div>
 
             <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-6">
-              <div class="text-center sm:text-left">
-                <p class="text-gray-400 line-through font-bold">১৫০০৳</p>
-                <p class="text-4xl font-extrabold text-gold">৯০০ টাকা</p>
-              </div>
-              <a href="#checkout" class="pulse-custom bg-gradient-gold text-white text-xl font-bold px-10 py-4 rounded-full shadow-lg hover:scale-105 transition flex items-center gap-3">
-                <i class="fa-solid fa-cart-shopping"></i> অর্ডার করুন
-              </a>
+              <div class="text-center sm:text-left"><p class="text-gray-400 line-through font-bold">১৫০০৳</p><p class="text-4xl font-extrabold text-gold">৯০০ টাকা</p></div>
+              <a href="#checkout" class="pulse-custom bg-gradient-gold text-white text-xl font-bold px-10 py-4 rounded-full shadow-lg hover:scale-105 transition flex items-center gap-3"><i class="fa-solid fa-cart-shopping"></i> অর্ডার করুন</a>
             </div>
           </div>
 
           <!-- Product Image -->
           <div class="order-1 lg:order-2 flex justify-center relative">
             <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-brand-light rounded-full opacity-50 blur-3xl animate-pulse"></div>
-            <img src="<?php echo htmlspecialchars($assetBase); ?>/storage/uploads/media/media_20260114_040536_534ec3cb.jpg" 
-                 alt="Misty Hair Oil" fetchpriority="high" loading="eager"
-                 class="relative w-full max-w-sm rounded-2xl shadow-card border-4 border-white float-img z-10 bg-white"
-                 onerror="this.src='https://placehold.co/500x500/365314/ffffff?text=Misty+Hair+Oil'">
+            <img src="<?php echo htmlspecialchars($assetBase); ?>/storage/uploads/media/media_20260114_040536_534ec3cb.jpg" alt="Misty Hair Oil" fetchpriority="high" loading="eager" class="relative w-full max-w-sm rounded-2xl shadow-card border-4 border-white float-img z-10 bg-white" onerror="this.src='https://placehold.co/500x500/365314/ffffff?text=Misty+Hair+Oil'">
             <div class="absolute -bottom-6 -left-4 bg-white px-5 py-3 rounded-xl shadow-lg border-l-4 border-gold flex items-center gap-3 z-20">
               <div class="bg-yellow-100 p-2 rounded-full text-gold"><i class="fa-solid fa-star text-2xl"></i></div>
               <div><p class="text-xs text-gray-500 font-bold uppercase">Original</p><p class="text-sm font-extrabold text-gray-800">Brand</p></div>
@@ -244,13 +226,9 @@ if ($profile_id) {
             <p class="text-green-100 text-sm mt-1">নিচের ফর্মটি পূরণ করুন, আমরা যোগাযোগ করবো</p>
           </div>
           <div class="p-6 md:p-10">
-            <?php
-              if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])) {
-                  require __DIR__ . '/../includes/sections/checkout_section.php';
-              } else {
-                  echo '<div class="text-center py-10 bg-red-50 rounded-xl border border-red-200"><p class="text-red-500 font-bold">চেকআউট প্রোফাইল লোড হয়নি!</p></div>';
-              }
-            ?>
+            <?php if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])): require __DIR__ . '/../includes/sections/checkout_section.php'; else: ?>
+              <div class="text-center py-10 bg-red-50 rounded-xl border border-red-200"><p class="text-red-500 font-bold">চেকআউট প্রোফাইল লোড হয়নি!</p></div>
+            <?php endif; ?>
           </div>
         </div>
       </div>
@@ -264,13 +242,7 @@ if ($profile_id) {
 
   <!-- STICKY MOBILE BAR -->
   <div id="stickyBar" class="fixed bottom-0 left-0 w-full z-50 md:hidden transition-transform duration-300 translate-y-0">
-    <div class="bg-white border-t border-gray-200 p-3 flex items-center justify-between shadow-[0_-5px_20px_rgba(0,0,0,0.15)]">
-      <div class="flex flex-col pl-2">
-        <span class="text-[10px] text-gray-500 uppercase font-bold tracking-wider">Discount Price</span>
-        <span class="text-xl font-extrabold text-brand">৯০০৳</span>
-      </div>
-      <a href="#checkout" class="bg-gold hover:bg-orange-600 text-white px-8 py-2.5 rounded-lg font-bold shadow-lg animate-pulse">অর্ডার করুন</a>
-    </div>
+    <div class="bg-white border-t border-gray-200 p-3 flex items-center justify-between shadow-[0_-5px_20px_rgba(0,0,0,0.15)]"><div class="flex flex-col pl-2"><span class="text-[10px] text-gray-500 uppercase font-bold tracking-wider">Discount Price</span><span class="text-xl font-extrabold text-brand">৯০০৳</span></div><a href="#checkout" class="bg-gold hover:bg-orange-600 text-white px-8 py-2.5 rounded-lg font-bold shadow-lg animate-pulse">অর্ডার করুন</a></div>
   </div>
 
   <script>

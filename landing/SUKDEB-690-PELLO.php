@@ -25,26 +25,18 @@ if ($profile_id) {
 }
 
 $galleryImages = [
-    'media_20260531_033248_6d35a2ec.jpg',
-    'media_20260531_033252_498903b5.jpg',
-    'media_20260531_033245_e272025b.jpg',
-    'media_20260531_033238_01679bc2.jpg',
-    'media_20260531_033235_c1c8f301.jpg',
+    'media_20260531_033248_6d35a2ec.jpg', 'media_20260531_033252_498903b5.jpg', 'media_20260531_033245_e272025b.jpg',
+    'media_20260531_033238_01679bc2.jpg', 'media_20260531_033235_c1c8f301.jpg'
 ];
 
 $reviewImages = [
-    'media_20260928_023849_459494fe.jpeg', 'media_20260928_023856_c91c86d5.jpeg',
-    'media_20260928_023909_4db3a976.jpeg', 'media_20260928_023914_41848deb.jpeg',
-    'media_20260928_023922_05a96e3b.jpeg', 'media_20260928_023929_9a783ec9.jpeg',
+    'media_20260928_023849_459494fe.jpeg', 'media_20260928_023856_c91c86d5.jpeg', 'media_20260928_023909_4db3a976.jpeg',
+    'media_20260928_023914_41848deb.jpeg', 'media_20260928_023922_05a96e3b.jpeg', 'media_20260928_023929_9a783ec9.jpeg'
 ];
 
 $benefits = [
-    'প্রাকৃতিক সরিষার দানা · মাথার শেপ ঠিক রাখতে সাহায্য করে',
-    'ফ্ল্যাট হেড হওয়া রোধে কার্যকর (Head Shape Correction)',
-    '১০০% নরম ও স্কিন–ফ্রেন্ডলি কটন ফেব্রিক · র‍্যাশ ফ্রি',
-    'ঘাম শোষণ করে শিশুকে রাখে ঠান্ডা ও আরামদায়ক',
-    'ম্যানুয়ালি তৈরি হওয়ায় কোয়ালিটি ও কমফোর্ট নিশ্চিত',
-    'অগ্রিম টাকা নয় · ক্যাশ অন ডেলিভারি '
+    'প্রাকৃতিক সরিষার দানা · মাথার শেপ ঠিক রাখতে সাহায্য করে', 'ফ্ল্যাট হেড হওয়া রোধে কার্যকর (Head Shape Correction)', '১০০% নরম ও স্কিন–ফ্রেন্ডলি কটন ফেব্রিক · র‍্যাশ ফ্রি',
+    'ঘাম শোষণ করে শিশুকে রাখে ঠান্ডা ও আরামদায়ক', 'ম্যানুয়ালি তৈরি হওয়ায় কোয়ালিটি ও কমফোর্ট নিশ্চিত', 'অগ্রিম টাকা নয় · ক্যাশ অন ডেলিভারি '
 ];
 ?>
 <!DOCTYPE html>
@@ -54,21 +46,14 @@ $benefits = [
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>🎁Fast Home Delivery পাচ্ছেন! 🎁 প্রাকৃতিক সরিষার দানা (mustard seeds) দিয়ে তৈরি Head Guard Newborn Pillow</title>
   <meta name="facebook-domain-verification" content="wx7schlkg4q5vvgi80uc5f62evwwjj" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="alternate icon" href="/favicon.ico" />
-  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" /><link rel="alternate icon" href="/favicon.ico" /><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
   <?php render_tracking_codes($pdo, $current_page_filename, 'head'); ?>
   <link rel="stylesheet" href="/assets/css/tailwind.prod.css"><script>window.tailwind = window.tailwind || { config: {} };</script>
-  <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet" /><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css" />
   <style>
-    :root { --brand-color: #29B6F6; }
-    body { font-family: 'Anek Bangla', sans-serif; background-color: #F0F4F8; color: #37474F; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cg fill-rule='evenodd'%3E%3Cg fill='%2329B6F6' fill-opacity='0.05'%3E%3Cpath d='M0 38.59l2.83-2.83 1.41 1.41L1.41 40H0v-1.41zM0 1.4l2.83 2.83 1.41-1.41L1.41 0H0v1.41zM38.59 40l-2.83-2.83 1.41-1.41L40 38.59V40h-1.41zM40 1.41l-2.83 2.83-1.41-1.41L38.59 0H40v1.41zM20 18.6l2.83-2.83 1.41 1.41L21.41 20l2.83 2.83-1.41-1.41L20 21.41l-2.83 2.83-1.41-1.41L18.59 20l-2.83-2.83 1.41-1.41L20 18.59z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"); }
-    h1, h2, h3, p, span, li, a, button { font-family: 'Anek Bangla', sans-serif; font-weight: 600; }
-    .reveal { opacity: 0; transform: translateY(20px); transition: opacity .8s ease, transform .8s ease; } .reveal.show { opacity: 1; transform: translateY(0); }
-    #stickyBar.hide { transform: translateY(120%); }
+    :root { --brand-color: #29B6F6; } body { font-family: 'Anek Bangla', sans-serif; background-color: #F0F4F8; color: #37474F; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cg fill-rule='evenodd'%3E%3Cg fill='%2329B6F6' fill-opacity='0.05'%3E%3Cpath d='M0 38.59l2.83-2.83 1.41 1.41L1.41 40H0v-1.41zM0 1.4l2.83 2.83 1.41-1.41L1.41 0H0v1.41zM38.59 40l-2.83-2.83 1.41-1.41L40 38.59V40h-1.41zM40 1.41l-2.83 2.83-1.41-1.41L38.59 0H40v1.41zM20 18.6l2.83-2.83 1.41 1.41L21.41 20l2.83 2.83-1.41-1.41L20 21.41l-2.83 2.83-1.41-1.41L18.59 20l-2.83-2.83 1.41-1.41L20 18.59z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"); }
+    h1, h2, h3, p, span, li, a, button { font-family: 'Anek Bangla', sans-serif; font-weight: 600; } .reveal { opacity: 0; transform: translateY(20px); transition: opacity .8s ease, transform .8s ease; } .reveal.show { opacity: 1; transform: translateY(0); } #stickyBar.hide { transform: translateY(120%); }
   </style>
 </head>
 <body class="text-base-text overflow-x-hidden">
@@ -99,21 +84,14 @@ $benefits = [
             সোনামণির মাথা চ্যাপ্টা হয়ে যাওয়া নিয়ে চিন্তিত? <br class="hidden lg:block" />
             <span class="text-green-600">প্রাকৃতিক সরিষা দানার পিলো</span> ব্যবহার করুন
           </h1>
-          <div class="flex justify-center lg:justify-start mb-3">
-            <img src="<?= htmlspecialchars($assetBase); ?>/storage/uploads/media/media_20260206_020407_44f08d55.jpeg" alt="Guarantee Card" class="w-[45%] max-w-[160px] h-auto drop-shadow-md rounded-lg" loading="lazy" />
-          </div>
+          <div class="flex justify-center lg:justify-start mb-3"><img src="<?= htmlspecialchars($assetBase); ?>/storage/uploads/media/media_20260206_020407_44f08d55.jpeg" alt="Guarantee Card" class="w-[45%] max-w-[160px] h-auto drop-shadow-md rounded-lg" loading="lazy" /></div>
           <ul class="space-y-3 text-lg text-gray-600">
               <li class="flex items-center gap-3 justify-center lg:justify-start"><i class="fa-solid fa-check-circle text-green-500 text-xl"></i> বাচ্চার মাথার সুন্দর গোল শেপ করে</li>
               <li class="flex items-center gap-3 justify-center lg:justify-start"><i class="fa-solid fa-check-circle text-green-500 text-xl"></i> ঘাম শুষে নেয় ও শান্ত ঘুম নিশ্চিত করে</li>
               <li class="flex items-center gap-3 justify-center lg:justify-start"><i class="fa-solid fa-check-circle text-green-500 text-xl"></i> ১০০% কেমিক্যাল মুক্ত ও নিরাপদ</li>
           </ul>
-          <!-- Price Block -->
           <div class="bg-white border-2 border-green-50 rounded-xl p-5 shadow-sm inline-block w-full lg:w-auto">
-              <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
-                  <div class="text-center sm:text-left"><span class="text-gray-400 line-through text-lg block">১৩৫০ টাকা</span><span class="text-3xl font-extrabold text-gray-900">৬৯০টাকা</span></div>
-                  <div class="h-10 w-px bg-gray-200 hidden sm:block"></div>
-                  <div class="text-center sm:text-left"><p class="text-green-700 font-bold text-sm">✅ ক্যাশ অন ডেলিভারি সুবিধা । পন্য হাতে পেয়ে টাকা পরিশোধ করবেন </p></div>
-              </div>
+              <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4"><div class="text-center sm:text-left"><span class="text-gray-400 line-through text-lg block">১৩৫০ টাকা</span><span class="text-3xl font-extrabold text-gray-900">৬৯০টাকা</span></div><div class="h-10 w-px bg-gray-200 hidden sm:block"></div><div class="text-center sm:text-left"><p class="text-green-700 font-bold text-sm">✅ ক্যাশ অন ডেলিভারি সুবিধা । পন্য হাতে পেয়ে টাকা পরিশোধ করবেন </p></div></div>
           </div>
           <div class="pt-2">
               <a href="#checkout" class="relative inline-flex items-center justify-center w-full sm:w-auto gap-3 bg-green-600 text-white text-xl font-bold px-10 py-4 rounded-full shadow-lg hover:bg-green-700 hover:-translate-y-1 transition-all duration-300 overflow-hidden group">
@@ -236,35 +214,23 @@ $benefits = [
       <p class="text-sm text-gray-500 font-extrabold">সারা দেশে ক্যাশ অন ডেলিভারি · অগ্রিম লাগবে না</p>
     </div>
     <div id="checkout" class="mt-12">
-      <?php
-        if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])) {
-            require __DIR__ . '/../includes/sections/checkout_section.php';
-        } else {
-            echo '<div class="max-w-6xl mx-auto my-10 text-center p-10 bg-amber-100 text-amber-800 border border-amber-200 rounded-lg"><h2 class="text-2xl font-extrabold">Checkout Not Available</h2><p class="mt-2">A checkout profile has not been assigned to this landing page yet.</p></div>';
-        }
-      ?>
+      <?php if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])): require __DIR__ . '/../includes/sections/checkout_section.php'; else: ?>
+        <div class="max-w-6xl mx-auto my-10 text-center p-10 bg-amber-100 text-amber-800 border border-amber-200 rounded-lg"><h2 class="text-2xl font-extrabold">Checkout Not Available</h2><p class="mt-2">A checkout profile has not been assigned to this landing page yet.</p></div>
+      <?php endif; ?>
     </div>
   </section>
 
   <!-- Sticky Bottom Bar for Mobile -->
   <div id="stickyBar" class="fixed bottom-4 left-0 w-full px-3 z-50 md:hidden transition-transform duration-300">
-    <div class="max-w-7xl mx-auto">
-      <div class="w-full bg-white/95 backdrop-blur border border-gray-200 rounded-full shadow-lg flex items-center justify-between px-3 py-2 sm:px-4 sm:py-3">
-        <a id="orderNowBtn" href="#checkout" class="inline-flex items-center gap-2 bg-green-600 text-white px-5 py-2.5 rounded-full font-extrabold hover:bg-green-700 transition"><i class="fa-solid fa-bag-shopping"></i> এখনই অর্ডার</a>
-        <a href="tel:+8801344054883" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full font-extrabold text-gray-800 hover:bg-gray-100 transition"><i class="fa-solid fa-phone text-green-600"></i> 01344-054883</a>
-      </div>
-    </div>
+    <div class="max-w-7xl mx-auto"><div class="w-full bg-white/95 backdrop-blur border border-gray-200 rounded-full shadow-lg flex items-center justify-between px-3 py-2 sm:px-4 sm:py-3"><a id="orderNowBtn" href="#checkout" class="inline-flex items-center gap-2 bg-green-600 text-white px-5 py-2.5 rounded-full font-extrabold hover:bg-green-700 transition"><i class="fa-solid fa-bag-shopping"></i> এখনই অর্ডার</a><a href="tel:+8801344054883" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full font-extrabold text-gray-800 hover:bg-gray-100 transition"><i class="fa-solid fa-phone text-green-600"></i> 01344-054883</a></div></div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/glightbox/dist/js/glightbox.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script><script src="https://cdn.jsdelivr.net/npm/glightbox/dist/js/glightbox.min.js"></script>
   <script>
     (function () {
-      let et = localStorage.getItem("offer_end_time") || (Date.now() + 6 * 3600000);
-      localStorage.setItem("offer_end_time", et);
+      let et = localStorage.getItem("offer_end_time") || (Date.now() + 6 * 3600000); localStorage.setItem("offer_end_time", et);
       function tick() {
-        let diff = Math.max(0, et - Date.now());
-        if (!diff) localStorage.removeItem("offer_end_time");
+        let diff = Math.max(0, et - Date.now()); if (!diff) localStorage.removeItem("offer_end_time");
         const parts = [Math.floor(diff / 86400000), Math.floor((diff / 3600000) % 24), Math.floor((diff / 60000) % 60), Math.floor((diff / 1000) % 60)];
         ['dd', 'hh', 'mm', 'ss'].forEach((id, i) => { const el = document.getElementById(id); if (el) el.innerText = String(parts[i]).padStart(2, "0"); });
       }

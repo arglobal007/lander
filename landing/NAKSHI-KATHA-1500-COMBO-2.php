@@ -44,25 +44,14 @@ $reviewImages = [
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>১০ পিস প্রিমিয়াম সুতি কাঁথা কম্বো - ফ্রী ডেলিভারি!</title>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="alternate icon" href="/favicon.ico" />
-  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" /><link rel="alternate icon" href="/favicon.ico" /><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
   <?php render_tracking_codes($pdo, $current_page_filename, 'head'); ?>
   <link rel="stylesheet" href="/assets/css/tailwind.prod.css"><script>window.tailwind = window.tailwind || { config: {} };</script>
   <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: { sans: ['Noto Sans Bengali', 'sans-serif'] },
-          colors: { brand: '#16A34A', brandDark: '#15803D', brandLight: '#DCFCE7', accent: '#F43F5E', dark: '#1E293B', surface: '#F8FAFC' }
-        }
-      }
-    };
+    tailwind.config = { theme: { extend: { fontFamily: { sans: ['Noto Sans Bengali', 'sans-serif'] }, colors: { brand: '#16A34A', brandDark: '#15803D', brandLight: '#DCFCE7', accent: '#F43F5E', dark: '#1E293B', surface: '#F8FAFC' } } } };
   </script>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet" /><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css" />
   <style>
     body { font-family: 'Noto Sans Bengali', sans-serif; background-color: #F8FAFC; overflow-x: hidden; }
     .soft-shadow { box-shadow: 0 15px 40px -10px rgba(0, 0, 0, 0.05); }
@@ -209,32 +198,21 @@ $reviewImages = [
                     <i class="fa-solid fa-truck-fast text-xl"></i> সারা বাংলাদেশে ফ্রী হোম ডেলিভারি
                 </div>
             </div>
-            <?php
-              if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])) {
-                  require __DIR__ . '/../includes/sections/checkout_section.php';
-              } else {
-                  echo '<div class="text-center p-8 bg-red-50 text-red-600 rounded-2xl font-black border border-red-100 text-xl">সিস্টেম এরর: চেকআউট প্রোফাইল পাওয়া যায়নি।</div>';
-              }
-            ?>
+            <?php if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])): require __DIR__ . '/../includes/sections/checkout_section.php'; else: ?>
+              <div class="text-center p-8 bg-red-50 text-red-600 rounded-2xl font-black border border-red-100 text-xl">সিস্টেম এরর: চেকআউট প্রোফাইল পাওয়া যায়নি।</div>
+            <?php endif; ?>
           </div>
           <div class="mt-16 text-center">
               <p class="text-slate-500 font-bold mb-4 uppercase tracking-widest text-sm">যেকোনো প্রয়োজনে সরাসরি কল করুন</p>
-              <a href="tel:01344054883" class="inline-flex items-center gap-4 bg-surface border border-slate-200 text-dark px-10 py-5 rounded-full text-2xl font-black hover:bg-slate-100 transition shadow-sm">
-                  <i class="fa-solid fa-phone-volume text-brand animate-pulse"></i> 01344-054883
-              </a>
+              <a href="tel:01344054883" class="inline-flex items-center gap-4 bg-surface border border-slate-200 text-dark px-10 py-5 rounded-full text-2xl font-black hover:bg-slate-100 transition shadow-sm"><i class="fa-solid fa-phone-volume text-brand animate-pulse"></i> 01344-054883</a>
           </div>
       </div>
   </section>
 
   <!-- Mobile Sticky Bottom Bar -->
   <div class="fixed bottom-0 left-0 w-full bg-white/95 backdrop-blur-md border-t border-slate-200 p-3 md:hidden flex items-center justify-between z-[100] shadow-[0_-10px_20px_rgba(0,0,0,0.05)] pb-safe">
-      <div class="pl-2">
-          <div class="text-[11px] font-black text-brand uppercase tracking-widest">ফ্রী ডেলিভারি</div>
-          <div class="text-2xl font-black text-dark leading-none mt-0.5">১৫০০৳</div>
-      </div>
-      <a href="#checkout" class="btn-cta text-white px-8 py-3.5 rounded-xl font-black text-sm shadow-md flex items-center gap-2">
-          অর্ডার করুন <i class="fa-solid fa-arrow-right"></i>
-      </a>
+      <div class="pl-2"><div class="text-[11px] font-black text-brand uppercase tracking-widest">ফ্রী ডেলিভারি</div><div class="text-2xl font-black text-dark leading-none mt-0.5">১৫০০৳</div></div>
+      <a href="#checkout" class="btn-cta text-white px-8 py-3.5 rounded-xl font-black text-sm shadow-md flex items-center gap-2">অর্ডার করুন <i class="fa-solid fa-arrow-right"></i></a>
   </div>
 
   <!-- Footer -->
@@ -250,30 +228,12 @@ $reviewImages = [
   </footer>
 
   <!-- Scripts -->
-  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/glightbox/dist/js/glightbox.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script><script src="https://cdn.jsdelivr.net/npm/glightbox/dist/js/glightbox.min.js"></script>
   <script>
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener('click', function (e) {
-            e.preventDefault();
-            const target = document.querySelector(this.getAttribute('href'));
-            if (target) target.scrollIntoView({ behavior: 'smooth' });
-        });
+        anchor.addEventListener('click', function (e) { e.preventDefault(); const target = document.querySelector(this.getAttribute('href')); if (target) target.scrollIntoView({ behavior: 'smooth' }); });
     });
-
-    new Swiper('.reviewSlider', {
-      loop: true,
-      autoplay: { delay: 3000, disableOnInteraction: false },
-      spaceBetween: 16,
-      slidesPerView: 1.1,
-      centeredSlides: true,
-      breakpoints: {
-        640: { slidesPerView: 2.2, spaceBetween: 24, centeredSlides: false },
-        1024: { slidesPerView: 3.2, spaceBetween: 30, centeredSlides: false }
-      },
-      pagination: { el: '.swiper-pagination', clickable: true, dynamicBullets: true }
-    });
-
+    new Swiper('.reviewSlider', { loop: true, autoplay: { delay: 3000, disableOnInteraction: false }, spaceBetween: 16, slidesPerView: 1.1, centeredSlides: true, breakpoints: { 640: { slidesPerView: 2.2, spaceBetween: 24, centeredSlides: false }, 1024: { slidesPerView: 3.2, spaceBetween: 30, centeredSlides: false } }, pagination: { el: '.swiper-pagination', clickable: true, dynamicBullets: true } });
     const lightbox = GLightbox({ touchNavigation: true, loop: true, autoplayVideos: true, zoomable: true });
   </script>
 </body>
