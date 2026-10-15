@@ -39,16 +39,12 @@ $images = [
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>০-২ বছরের বেবিদের ৫ পিস মসলিন কাথা সেট (৩২/২৮ ইঞ্চি) - ৯৯৯ টাকা</title>
   
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="alternate icon" href="/favicon.ico" />
-  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" /><link rel="alternate icon" href="/favicon.ico" /><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
   <?php render_tracking_codes($pdo, $current_page_filename, 'head'); ?>
 
   <!-- Precompiled Production Tailwind CSS (Zero-Runtime Compilation) -->
   <link rel="stylesheet" href="<?php echo $assetBase ?: '..'; ?>/assets/css/tailwind.prod.css?v=<?php echo (string)(filemtime(__DIR__ . '/../assets/css/tailwind.prod.css') ?: time()); ?>" />
-  <link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css" />
 
   <style>
     :root { --brand: #0EA5E9; --brand-dark: #0284C7; --brand-light: #E0F2FE; --accent: #F97316; --accent-hover: #EA580C; --accent-light: #FFEDD5; --dark: #1F2937; }
@@ -71,9 +67,7 @@ $images = [
 <body class="overflow-x-hidden">
   <?php render_tracking_codes($pdo, $current_page_filename, 'body'); ?>
 
-  <a href="https://wa.me/8801341004204" class="wa-float" target="_blank" aria-label="WhatsApp Contact">
-      <i class="fa-brands fa-whatsapp"></i>
-  </a>
+  <a href="https://wa.me/8801341004204" class="wa-float" target="_blank" aria-label="WhatsApp Contact"><i class="fa-brands fa-whatsapp"></i></a>
 
   <div class="bg-brand-dark text-white text-center py-2 px-4 text-sm font-bold shadow-md">
     <i class="fa-solid fa-gift mr-2 animate-bounce"></i> ৫ পিস মসলিন কাথা কিনলেই ৫ পিস রুমাল একদম ফ্রি!
@@ -121,31 +115,15 @@ $images = [
             </div>
 
             <ul class="space-y-3 mb-8 text-gray-700 text-lg font-medium">
-                <li class="flex items-center gap-3">
-                    <i class="fa-solid fa-circle-check text-brand text-xl"></i>
-                    <span>প্রিমিয়াম মসলিন কটন: নবজাতকের জন্য খুবই সফট।</span>
-                </li>
-                <li class="flex items-center gap-3">
-                    <i class="fa-solid fa-circle-check text-brand text-xl"></i>
-                    <span><strong>সাইজ: ৩২/২৮ ইঞ্চি (০-২ বছরের বেবিদের জন্য)।</strong></span>
-                </li>
-                <li class="flex items-center gap-3">
-                    <i class="fa-solid fa-circle-check text-brand text-xl"></i>
-                    <span>উপহার: সাথে ৫ পিস বেবি রুমাল ফ্রি।</span>
-                </li>
-                <li class="flex items-center gap-3">
-                    <i class="fa-solid fa-circle-check text-brand text-xl"></i>
-                    <span>কালার গ্যারান্টি: ধোয়ার পরেও রঙ ১০০% ঠিক থাকবে।</span>
-                </li>
+                <li class="flex items-center gap-3"><i class="fa-solid fa-circle-check text-brand text-xl"></i><span>প্রিমিয়াম মসলিন কটন: নবজাতকের জন্য খুবই সফট।</span></li>
+                <li class="flex items-center gap-3"><i class="fa-solid fa-circle-check text-brand text-xl"></i><span><strong>সাইজ: ৩২/২৮ ইঞ্চি (০-২ বছরের বেবিদের জন্য)।</strong></span></li>
+                <li class="flex items-center gap-3"><i class="fa-solid fa-circle-check text-brand text-xl"></i><span>উপহার: সাথে ৫ পিস বেবি রুমাল ফ্রি।</span></li>
+                <li class="flex items-center gap-3"><i class="fa-solid fa-circle-check text-brand text-xl"></i><span>কালার গ্যারান্টি: ধোয়ার পরেও রঙ ১০০% ঠিক থাকবে।</span></li>
             </ul>
 
             <div class="flex flex-col sm:flex-row gap-4">
-                <a href="#checkout" class="pulse-btn flex-1 bg-accent hover:bg-orange-600 text-white text-center py-4 rounded-full font-bold text-xl shadow-lg transition transform hover:-translate-y-1">
-                    <i class="fa-solid fa-bag-shopping mr-2"></i> অর্ডার করতে চাই
-                </a>
-                <a href="tel:01341004204" class="flex-1 bg-white border-2 border-brand text-brand hover:bg-brand-light text-center py-4 rounded-full font-bold text-xl transition phone-tag">
-                    <i class="fa-solid fa-phone mr-2"></i> 01341-004204
-                </a>
+                <a href="#checkout" class="pulse-btn flex-1 bg-accent hover:bg-orange-600 text-white text-center py-4 rounded-full font-bold text-xl shadow-lg transition transform hover:-translate-y-1"><i class="fa-solid fa-bag-shopping mr-2"></i> অর্ডার করতে চাই</a>
+                <a href="tel:01341004204" class="flex-1 bg-white border-2 border-brand text-brand hover:bg-brand-light text-center py-4 rounded-full font-bold text-xl transition phone-tag"><i class="fa-solid fa-phone mr-2"></i> 01341-004204</a>
             </div>
             
             <div class="mt-6 flex items-center gap-6 text-sm text-gray-500 font-bold">
@@ -161,18 +139,9 @@ $images = [
       <div class="max-w-4xl mx-auto px-4 text-center reveal">
           <h2 class="text-3xl font-bold text-gray-800 mb-8">প্যাকেজে যা যা পাচ্ছেন</h2>
           <div class="flex flex-col md:flex-row justify-center items-center gap-8">
-              <div class="bg-white p-6 rounded-2xl shadow-md w-full md:w-5/12">
-                  <img src="<?php echo img_url($images[0]); ?>" alt="Muslin Katha" class="w-full h-48 object-cover rounded-lg mb-4">
-                  <h3 class="text-2xl font-bold text-brand-dark">৫ পিস মসলিন কাথা</h3>
-                  <p class="text-gray-500 font-bold">সাইজ: ৩২/২৮ ইঞ্চি</p>
-              </div>
+              <div class="bg-white p-6 rounded-2xl shadow-md w-full md:w-5/12"><img src="<?php echo img_url($images[0]); ?>" alt="Muslin Katha" class="w-full h-48 object-cover rounded-lg mb-4"><h3 class="text-2xl font-bold text-brand-dark">৫ পিস মসলিন কাথা</h3><p class="text-gray-500 font-bold">সাইজ: ৩২/২৮ ইঞ্চি</p></div>
               <div class="text-4xl text-gray-400 font-bold"><i class="fa-solid fa-plus"></i></div>
-              <div class="bg-white p-6 rounded-2xl shadow-md w-full md:w-5/12 border-2 border-accent relative">
-                  <div class="absolute -top-3 -right-3 bg-accent text-white px-4 py-1 rounded-full font-bold shadow-md">ফ্রি!</div>
-                  <img src="<?php echo img_url($images[1]); ?>" alt="Baby Rumal" class="w-full h-48 object-cover rounded-lg mb-4">
-                  <h3 class="text-2xl font-bold text-accent">৫ পিস রুমাল সেট</h3>
-                  <p class="text-gray-500 font-bold">০-২ বছরের বেবিদের জন্য</p>
-              </div>
+              <div class="bg-white p-6 rounded-2xl shadow-md w-full md:w-5/12 border-2 border-accent relative"><div class="absolute -top-3 -right-3 bg-accent text-white px-4 py-1 rounded-full font-bold shadow-md">ফ্রি!</div><img src="<?php echo img_url($images[1]); ?>" alt="Baby Rumal" class="w-full h-48 object-cover rounded-lg mb-4"><h3 class="text-2xl font-bold text-accent">৫ পিস রুমাল সেট</h3><p class="text-gray-500 font-bold">০-২ বছরের বেবিদের জন্য</p></div>
           </div>
           <div class="mt-8">
               <div class="inline-block bg-white px-10 py-3 rounded-full shadow-md text-3xl font-bold text-gray-800">
@@ -209,11 +178,7 @@ $images = [
                  <span class="text-brand-dark price-tag text-2xl">৯৯৯৳</span>
              </div>
              
-            <?php
-              if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])) {
-                  require __DIR__ . '/../includes/sections/checkout_section.php';
-              }
-            ?>
+            <?php if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])) { require __DIR__ . '/../includes/sections/checkout_section.php'; } ?>
           </div>
           
           <div class="mt-8 text-center">

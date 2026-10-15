@@ -54,18 +54,10 @@ $offers = [
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>🎁 প্রিমিয়াম বেবি প্যান্ট ডায়াপার</title>
   <meta name="facebook-domain-verification" content="wx7schlkg4q5vvgi80uc5f62evwwjj" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="alternate icon" href="/favicon.ico" />
-  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" /><link rel="alternate icon" href="/favicon.ico" /><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
   <?php render_tracking_codes($pdo, $current_page_filename, 'head'); ?>
-  <link rel="stylesheet" href="/assets/css/tailwind.prod.css"><script>window.tailwind = window.tailwind || { config: {} };</script>
-  <script>
-    tailwind.config = { theme: { extend: { colors: { brand: { DEFAULT: '#29B6F6', light: '#E1F5FE', dark: '#0288D1' }, accent: { orange: '#FF9F1C', green: '#388E3C' }, base: { bg: '#F0F4F8', text: '#37474F' } }, boxShadow: { soft: '0 20px 60px rgba(41, 182, 246, 0.2)' } } } };
-  </script>
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Anek+Bangla:wght@600&family=Noto+Sans+Bengali:wght@600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css" />
+  <link rel="stylesheet" href="/assets/css/tailwind.prod.css"><script>window.tailwind = window.tailwind || { config: {} }; tailwind.config = { theme: { extend: { colors: { brand: { DEFAULT: '#29B6F6', light: '#E1F5FE', dark: '#0288D1' }, accent: { orange: '#FF9F1C', green: '#388E3C' }, base: { bg: '#F0F4F8', text: '#37474F' } }, boxShadow: { soft: '0 20px 60px rgba(41, 182, 246, 0.2)' } } } };</script>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Anek+Bangla:wght@600&family=Noto+Sans+Bengali:wght@600&display=swap" rel="stylesheet" /><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css" />
   <style>
     body { font-family: 'Hind Siliguri', sans-serif; background-color: #F0F4F8; color: #37474F; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cg fill-rule='evenodd'%3E%3Cg fill='%2329B6F6' fill-opacity='0.05'%3E%3Cpath d='M0 38.59l2.83-2.83 1.41 1.41L1.41 40H0v-1.41zM0 1.4l2.83 2.83 1.41-1.41L1.41 0H0v1.41zM38.59 40l-2.83-2.83 1.41-1.41L40 38.59V40h-1.41zM40 1.41l-2.83 2.83-1.41-1.41L38.59 0H40v1.41zM20 18.6l2.83-2.83 1.41 1.41L21.41 20l2.83 2.83-1.41-1.41L20 21.41l-2.83 2.83-1.41-1.41L18.59 20l-2.83-2.83 1.41-1.41L20 18.59z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"); }
     p, #anek { font-family: 'Anek Bangla', sans-serif; font-weight: 600; }
@@ -77,13 +69,7 @@ $offers = [
   <?php render_tracking_codes($pdo, $current_page_filename, 'body'); ?>
 
   <!-- Top Notice Bar -->
-  <div class="w-full bg-green-600 text-white text-base md:text-lg">
-    <div class="max-w-7xl mx-auto px-4 py-2.5 flex items-center justify-center gap-6">
-      <span class="inline-flex items-center gap-2 font-semibold"><i class="fa-solid fa-truck-fast"></i> ফ্রি হোম ডেলিভারি</span>
-      <span class="hidden md:inline">|</span>
-      <span class="inline-flex items-center gap-2 font-semibold"><i class="fa-solid fa-shield-heart"></i> র‍্যাশ-ফ্রি সুরক্ষা</span>
-    </div>
-  </div>
+  <div class="w-full bg-green-600 text-white text-base md:text-lg"><div class="max-w-7xl mx-auto px-4 py-2.5 flex items-center justify-center gap-6"><span class="inline-flex items-center gap-2 font-semibold"><i class="fa-solid fa-truck-fast"></i> ফ্রি হোম ডেলিভারি</span> <span class="hidden md:inline">|</span> <span class="inline-flex items-center gap-2 font-semibold"><i class="fa-solid fa-shield-heart"></i> র‍্যাশ-ফ্রি সুরক্ষা</span></div></div>
 
   <!-- HERO SECTION -->
   <header class="relative overflow-hidden bg-[#fefcf7]">
@@ -96,13 +82,7 @@ $offers = [
         <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-tight text-gray-900">
           ৩ পিস <span class="text-green-600 animate-pulse">৫৫০ টাকা</span> · <span class="text-green-600 font-bold">ফ্রি ডেলিভারি</span>
         </h1>
-        <div class="mt-6 space-y-3">
-          <p class="text-lg text-gray-600">অগ্রিম একটাকাও দিতে হবে না · ক্যাশ অন ডেলিভারি</p>
-          <div class="flex flex-col sm:flex-row items-center sm:items-baseline gap-4">
-            <span class="text-2xl sm:text-3xl font-semibold line-through text-red-500">পূর্বের মূল্য ৮০০ টাকা</span>
-            <span class="text-4xl sm:text-5xl font-extrabold text-green-600 animate-pulse">অফার: ৪ পিস ৭০০ টাকা</span>
-          </div>
-        </div>
+        <div class="mt-6 space-y-3"><p class="text-lg text-gray-600">অগ্রিম একটাকাও দিতে হবে না · ক্যাশ অন ডেলিভারি</p><div class="flex flex-col sm:flex-row items-center sm:items-baseline gap-4"><span class="text-2xl sm:text-3xl font-semibold line-through text-red-500">পূর্বের মূল্য ৮০০ টাকা</span> <span class="text-4xl sm:text-5xl font-extrabold text-green-600 animate-pulse">অফার: ৪ পিস ৭০০ টাকা</span></div></div>
         <div class="mt-8 flex flex-col sm:flex-row items-center gap-4">
           <a href="#checkout" class="inline-flex items-center justify-center gap-3 bg-green-600 text-white text-2xl font-bold px-14 py-5 rounded-2xl shadow-lg hover:bg-green-700 hover:scale-105 transition-transform duration-300">
             <i class="fa-solid fa-bag-shopping"></i> অর্ডার করতে ক্লিক করুন
@@ -145,19 +125,7 @@ $offers = [
       </div>
       <div class="swiper reviewSlider p-4 rounded-3xl shadow-xl bg-white border border-gray-200">
         <div class="swiper-wrapper">
-          <?php $idx = 1; foreach ($reviewImages as $img): ?>
-          <div class="swiper-slide">
-            <div class="rounded-2xl bg-white border border-gray-100 shadow-md hover:shadow-2xl overflow-hidden transform hover:scale-105 transition duration-300">
-              <div class="flex items-center gap-3 px-4 pt-3 pb-2">
-                <span class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-green-600 text-white font-semibold"><?php echo $idx; ?></span>
-                <span class="text-gray-900 font-semibold">রিভিউ <?php echo $idx; ?></span>
-              </div>
-              <a href="<?php echo htmlspecialchars($img); ?>" class="glightbox" data-gallery="messenger-review">
-                <div class="w-full h-[400px] overflow-hidden rounded-b-2xl"><img src="<?php echo htmlspecialchars($img); ?>" alt="রিভিউ <?php echo $idx; ?>" class="w-full h-full object-cover object-center" /></div>
-              </a>
-            </div>
-          </div>
-          <?php $idx++; endforeach; ?>
+          <?php $idx = 1; foreach ($reviewImages as $img): ?><div class="swiper-slide"><div class="rounded-2xl bg-white border border-gray-100 shadow-md hover:shadow-2xl overflow-hidden transform hover:scale-105 transition duration-300"><div class="flex items-center gap-3 px-4 pt-3 pb-2"><span class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-green-600 text-white font-semibold"><?= $idx; ?></span><span class="text-gray-900 font-semibold">রিভিউ <?= $idx; ?></span></div><a href="<?= htmlspecialchars($img); ?>" class="glightbox" data-gallery="messenger-review"><div class="w-full h-[400px] overflow-hidden rounded-b-2xl"><img src="<?= htmlspecialchars($img); ?>" alt="রিভিউ <?= $idx; ?>" class="w-full h-full object-cover object-center" /></div></a></div></div><?php $idx++; endforeach; ?>
         </div>
         <div class="swiper-pagination mt-4"></div>
       </div>
