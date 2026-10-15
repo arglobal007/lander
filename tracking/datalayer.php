@@ -14,10 +14,17 @@ if ($plan !== 'elite') {
 
 $scriptPath = LANDER_ROOT_PATH . '/tracking/datalayer.js';
 $scriptUrl = rtrim(BASE_URL, '/') . '/tracking/datalayer.js';
-$version = is_file($scriptPath) ? (string)filemtime($scriptPath) : (string)time();
-$scriptUrl .= '?v=' . rawurlencode($version);
+$obsPath = LANDER_ROOT_PATH . '/tracking/datalayer_observers.js';
+$obsUrl = rtrim(BASE_URL, '/') . '/tracking/datalayer_observers.js';
 
-$head = '<script src="' . htmlspecialchars($scriptUrl, ENT_QUOTES, 'UTF-8') . '" defer></script>';
+$version = is_file($scriptPath) ? (string)filemtime($scriptPath) : (string)time();
+$obsVersion = is_file($obsPath) ? (string)filemtime($obsPath) : (string)time();
+
+$scriptUrl .= '?v=' . rawurlencode($version);
+$obsUrl .= '?v=' . rawurlencode($obsVersion);
+
+$head = '<script src="' . htmlspecialchars($scriptUrl, ENT_QUOTES, 'UTF-8') . '" defer></script>' . "\n" .
+        '<script src="' . htmlspecialchars($obsUrl, ENT_QUOTES, 'UTF-8') . '" defer></script>';
 
 return [
     'head' => $head,

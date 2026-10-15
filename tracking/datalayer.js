@@ -1,6 +1,13 @@
+/**
+ * DataLayer Core Engine
+ * Rule 3 Compliant: Modular event tracking and payload orchestrator (< 200 lines)
+ */
+
 window.dataLayer = window.dataLayer || [];
 
 (function(root, doc) {
+    'use strict';
+
     if (!root || !doc) {
         return;
     }
@@ -16,9 +23,6 @@ window.dataLayer = window.dataLayer || [];
 
     var SESSION_STORAGE_KEY = 'mt_session_id';
     var UTM_STORAGE_KEY = 'mt_utm_params';
-    var SCROLL_MILESTONES = [25, 50, 75, 100];
-    var scrollReached = {};
-    var pageStart = performance.now ? performance.now() : Date.now();
 
     function nowIso() {
         return new Date().toISOString();
@@ -105,7 +109,7 @@ window.dataLayer = window.dataLayer || [];
     function pushEvent(name, payload) {
         if (!name) {
             return null;
-            }
+        }
         var eventPayload = basePayload(payload);
         eventPayload.event = name;
         eventPayload.eventId = eventPayload.eventId || makeId();
@@ -154,159 +158,27 @@ window.dataLayer = window.dataLayer || [];
         return clone;
     }
 
-    function detectDeviceType() {
-        var width = root.innerWidth || doc.documentElement.clientWidth || 0;
-        if (width <= 768) {
-            return 'mobile';
-        }
-        if (width <= 1024) {
-            return 'tablet';
-        }
-        return 'desktop';
-    }
-
-    function collectPageContext() {
-        return {
-            pageType: doc.body.getAttribute('data-page-type') || 'landing',
-            pageTitle: doc.title || '',
-            pageURL: root.location.href,
-            referrer: doc.referrer || '',
-            deviceType: detectDeviceType(),
-            language: doc.documentElement.lang || (navigator.language || 'en'),
-            timestamp: nowIso()
-        };
-    }
-
-    function handleScrollDepth() {
-        var docEl = doc.documentElement;
-        var scrollTop = root.scrollY || docEl.scrollTop || 0;
-        var maxScrollable = (docEl.scrollHeight - root.innerHeight);
-        if (maxScrollable <= 0) {
-            return;
-        }
-        var depth = Math.min(100, Math.round((scrollTop / maxScrollable) * 100));
-        SCROLL_MILESTONES.forEach(function(milestone) {
-            if (depth >= milestone && !scrollReached[milestone]) {
-                scrollReached[milestone] = true;
-                pushEvent('scroll_depth', {
-                    scrollDepth: milestone,
-                    pageURL: root.location.href
-                });
-            }
-        });
-    }
-
-    function setupScrollTracking() {
-        var ticking = false;
-        function onScroll() {
-            if (!ticking) {
-                ticking = true;
-                root.requestAnimationFrame(function() {
-                    handleScrollDepth();
-                    ticking = false;
-                });
-            }
-        }
-        root.addEventListener('scroll', onScroll, { passive: true });
-        handleScrollDepth();
-    }
-
-    function setupSectionObserver() {
-        if (!('IntersectionObserver' in root)) {
-            return;
-        }
-        var sections = doc.querySelectorAll('[data-section],[data-track-section]');
-        if (!sections.length) {
-            return;
-        }
-
-        var active = new Map();
-        var observer = new IntersectionObserver(function(entries) {
-            entries.forEach(function(entry) {
-                var target = entry.target;
-                var name = target.getAttribute('data-section') ||
-                    target.getAttribute('data-track-section') ||
-                    target.getAttribute('data-section-name') ||
-                    target.id ||
-                    'section';
-
-                if (entry.isIntersecting && entry.intersectionRatio >= 0.4) {
-                    if (!active.has(name)) {
-                        active.set(name, Date.now());
-                        pushEvent('section_view', {
-                            sectionName: name,
-                            sectionDuration: 0
-                        });
-                    }
-                } else if (active.has(name)) {
-                    var start = active.get(name);
-                    active.delete(name);
-                    pushEvent('section_exit', {
-                        sectionName: name,
-                        sectionDuration: Date.now() - start
-                    });
-                }
-            });
-        }, { threshold: [0.4] });
-
-        sections.forEach(function(section) {
-            observer.observe(section);
-        });
-    }
-
-    function setupCtaTracking() {
-        doc.addEventListener('click', function(event) {
-            var target = event.target.closest('[data-cta],[data-track-cta],[data-cta-label]');
-            if (!target) {
-                return;
-            }
-            var label = target.getAttribute('data-cta-label') ||
-                target.getAttribute('data-cta') ||
-                target.textContent.trim();
-            var section = target.getAttribute('data-section') ||
-                target.getAttribute('data-track-section') ||
-                target.closest('[data-section],[data-track-section]')?.getAttribute('data-section') ||
-                null;
-            pushEvent('cta_click', {
-                ctaLabel: label,
-                ctaHref: target.getAttribute('href') || null,
-                sectionName: section,
-                timeOnPage: getTimeOnPage()
-            });
-        });
-    }
-
-    function getTimeOnPage() {
-        var now = performance.now ? performance.now() : Date.now();
-        return Math.round(now - pageStart);
-    }
-
-    function setupPageExit() {
-        root.addEventListener('beforeunload', function() {
-            pushEvent('page_exit', {
-                timeOnPage: getTimeOnPage(),
-                scrollDepth: highestScrollDepth()
-            });
-        });
-    }
-
-    function highestScrollDepth() {
-        var highest = 0;
-        SCROLL_MILESTONES.forEach(function(milestone) {
-            if (scrollReached[milestone] && milestone > highest) {
-                highest = milestone;
-            }
-        });
-        return highest;
-    }
-
     pushEvent('tracking_ready', {
         pageURL: root.location.href
     });
 
-    pushEvent('page_context', collectPageContext());
-    setupScrollTracking();
-    setupSectionObserver();
-    setupCtaTracking();
-    setupPageExit();
+    // Auto-load observers if not already present
+    function ensureObservers() {
+        if (tracker.observersReady) {
+            return;
+        }
+        var currentScript = doc.currentScript || doc.querySelector('script[src*="datalayer.js"]');
+        if (currentScript && currentScript.src) {
+            var obsScript = doc.createElement('script');
+            obsScript.src = currentScript.src.replace('datalayer.js', 'datalayer_observers.js');
+            obsScript.defer = true;
+            doc.head.appendChild(obsScript);
+        }
+    }
+
+    if (doc.readyState === 'loading') {
+        doc.addEventListener('DOMContentLoaded', ensureObservers);
+    } else {
+        ensureObservers();
+    }
 })(window, document);

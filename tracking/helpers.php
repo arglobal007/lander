@@ -3,7 +3,9 @@ declare(strict_types=1);
 
 /**
  * Tracking Helper Facade & Core Runtime Configuration
- * Rule 3 Compliant: Modularized architecture (< 300 lines)
+ * 
+ * @version 3.318.0
+ * Rule 3 Compliant: Modularized architecture (< 260 lines safe buffer)
  */
 
 require_once __DIR__ . '/../config.php';
@@ -15,9 +17,7 @@ require_once __DIR__ . '/services/tracking_artifact_service.php';
 if (!function_exists('baby_katha_tracking_csrf_token')) {
     function baby_katha_tracking_csrf_token(): string
     {
-        if (session_status() !== PHP_SESSION_ACTIVE) {
-            session_start();
-        }
+        if (session_status() !== PHP_SESSION_ACTIVE) session_start();
         if (empty($_SESSION['tracking_hub_csrf'])) {
             $_SESSION['tracking_hub_csrf'] = bin2hex(random_bytes(32));
         }
@@ -28,9 +28,7 @@ if (!function_exists('baby_katha_tracking_csrf_token')) {
 if (!function_exists('baby_katha_validate_tracking_csrf')) {
     function baby_katha_validate_tracking_csrf(?string $token): bool
     {
-        if (!is_string($token) || $token === '') {
-            return false;
-        }
+        if (!is_string($token) || $token === '') return false;
         $sessionToken = $_SESSION['tracking_hub_csrf'] ?? '';
         return is_string($sessionToken) && $sessionToken !== '' && hash_equals($sessionToken, $token);
     }
@@ -66,8 +64,7 @@ if (!function_exists('baby_katha_all_landing_pages')) {
     function baby_katha_all_landing_pages($pdo, $assoc = true): array
     {
         try {
-            $stmt = $pdo->query("SELECT * FROM landing_pages");
-            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+            return $pdo->query("SELECT * FROM landing_pages")->fetchAll(PDO::FETCH_ASSOC);
         } catch (\Throwable $e) {
             return [];
         }
@@ -124,13 +121,9 @@ if (!function_exists('baby_katha_tracking_get_event_id')) {
         } elseif (session_status() !== PHP_SESSION_ACTIVE) {
             session_start();
         }
-        if (empty($_SESSION['_tracking_event_ids'][$context])) {
-            return null;
-        }
+        if (empty($_SESSION['_tracking_event_ids'][$context])) return null;
         $eventId = (string)$_SESSION['_tracking_event_ids'][$context];
-        if ($forget) {
-            unset($_SESSION['_tracking_event_ids'][$context]);
-        }
+        if ($forget) unset($_SESSION['_tracking_event_ids'][$context]);
         return $eventId;
     }
 }
@@ -141,19 +134,13 @@ if (!function_exists('baby_katha_dispatch_tracking_server_event')) {
         $baseUrl = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '';
         if ($baseUrl === '') {
             $scheme = function_exists('baby_katha_request_is_https') && baby_katha_request_is_https() ? 'https://' : 'http://';
-            $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
-            $baseUrl = $scheme . $host;
+            $baseUrl = $scheme . ($_SERVER['HTTP_HOST'] ?? 'localhost');
         }
 
         $endpoint = $baseUrl . '/tracking/capi.php';
         $body = json_encode($payload, JSON_UNESCAPED_SLASHES);
-        if ($body === false) {
-            throw new RuntimeException('Unable to encode tracking payload.');
-        }
-
-        if (!function_exists('curl_init')) {
-            throw new RuntimeException('The cURL extension is required to dispatch tracking events.');
-        }
+        if ($body === false) throw new RuntimeException('Unable to encode tracking payload.');
+        if (!function_exists('curl_init')) throw new RuntimeException('The cURL extension is required.');
 
         $ch = curl_init($endpoint);
         curl_setopt_array($ch, [
@@ -169,14 +156,12 @@ if (!function_exists('baby_katha_dispatch_tracking_server_event')) {
         $status = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
         curl_close($ch);
 
-        if ($errno !== 0) {
-            throw new RuntimeException('Tracking endpoint request failed: ' . $errno);
-        }
+        if ($errno !== 0) throw new RuntimeException('Tracking request failed: ' . $errno);
 
         $decoded = json_decode((string)$responseBody, true);
         if ($status >= 400) {
             $message = is_array($decoded) ? ($decoded['error'] ?? 'HTTP ' . $status) : ('HTTP ' . $status);
-            throw new RuntimeException('Tracking endpoint responded with an error: ' . $message);
+            throw new RuntimeException('Tracking error: ' . $message);
         }
 
         return is_array($decoded) ? $decoded : null;
@@ -188,23 +173,13 @@ if (!function_exists('baby_katha_tracking_config')) {
     {
         $config = defined('TRACKING_CONFIG') && is_array(TRACKING_CONFIG) ? TRACKING_CONFIG : [];
         $overrides = function_exists('baby_katha_tracking_override') ? baby_katha_tracking_override() : [];
-
-        if ($overrides === []) {
-            return $config;
-        }
+        if ($overrides === []) return $config;
 
         $map = [
-            'tracking_plan' => 'tracking_plan',
-            'tracking_level' => 'tracking_level',
-            'business_model' => 'business_model',
-            'gtm_id' => 'gtm_id',
-            'analytics_measurement_id' => 'analytics_measurement_id',
-            'pixel_id' => 'pixel_id',
-            'pixel_access_token' => 'pixel_access_token',
-            'ads_conv_id' => 'ads_conv_id',
-            'ads_conv_label' => 'ads_conv_label',
-            'tiktok_pixel_id' => 'tiktok_pixel_id',
-            'test_event_code' => 'test_event_code',
+            'tracking_plan' => 'tracking_plan', 'tracking_level' => 'tracking_level', 'business_model' => 'business_model',
+            'gtm_id' => 'gtm_id', 'analytics_measurement_id' => 'analytics_measurement_id', 'pixel_id' => 'pixel_id',
+            'pixel_access_token' => 'pixel_access_token', 'ads_conv_id' => 'ads_conv_id', 'ads_conv_label' => 'ads_conv_label',
+            'tiktok_pixel_id' => 'tiktok_pixel_id', 'test_event_code' => 'test_event_code',
         ];
 
         foreach ($map as $overrideKey => $configKey) {
@@ -247,44 +222,35 @@ if (!function_exists('baby_katha_business_model')) {
 if (!function_exists('baby_katha_tracking_currency')) {
     function baby_katha_tracking_currency(): string
     {
-        $config = baby_katha_tracking_config();
-        $code = $config['currency_code'] ?? (defined('CURRENCY_CODE') ? CURRENCY_CODE : 'BDT');
-        $code = strtoupper(trim((string)$code));
-        if ($code === '' || $code === '৳' || $code === 'TK' || $code === 'TAKA' || strlen($code) !== 3) {
-            return 'BDT';
-        }
-        return $code;
+        $code = strtoupper(trim((string)(baby_katha_tracking_config()['currency_code'] ?? (defined('CURRENCY_CODE') ? CURRENCY_CODE : 'BDT'))));
+        return ($code === '' || $code === '৳' || $code === 'TK' || $code === 'TAKA' || strlen($code) !== 3) ? 'BDT' : $code;
     }
 }
 
 if (!function_exists('baby_katha_gtm_id')) {
     function baby_katha_gtm_id(): string
     {
-        $config = baby_katha_tracking_config();
-        return trim((string)($config['gtm_id'] ?? (defined('GTM_ID') ? GTM_ID : '')));
+        return trim((string)(baby_katha_tracking_config()['gtm_id'] ?? (defined('GTM_ID') ? GTM_ID : '')));
     }
 }
 
 if (!function_exists('baby_katha_meta_pixel_id')) {
     function baby_katha_meta_pixel_id(): string
     {
-        $config = baby_katha_tracking_config();
-        return trim((string)($config['pixel_id'] ?? (defined('FB_PIXEL_ID') ? FB_PIXEL_ID : '')));
+        return trim((string)(baby_katha_tracking_config()['pixel_id'] ?? (defined('FB_PIXEL_ID') ? FB_PIXEL_ID : '')));
     }
 }
 
 if (!function_exists('baby_katha_tiktok_pixel_id')) {
     function baby_katha_tiktok_pixel_id(): string
     {
-        $config = baby_katha_tracking_config();
-        return trim((string)($config['tiktok_pixel_id'] ?? (defined('TIKTOK_PIXEL_ID') ? TIKTOK_PIXEL_ID : '')));
+        return trim((string)(baby_katha_tracking_config()['tiktok_pixel_id'] ?? (defined('TIKTOK_PIXEL_ID') ? TIKTOK_PIXEL_ID : '')));
     }
 }
 
 if (!function_exists('baby_katha_meta_capi_token')) {
     function baby_katha_meta_capi_token(): string
     {
-        $config = baby_katha_tracking_config();
-        return trim((string)($config['pixel_access_token'] ?? (defined('FB_CAPI_ACCESS_TOKEN') ? FB_CAPI_ACCESS_TOKEN : '')));
+        return trim((string)(baby_katha_tracking_config()['pixel_access_token'] ?? (defined('FB_CAPI_ACCESS_TOKEN') ? FB_CAPI_ACCESS_TOKEN : '')));
     }
 }

@@ -1,11 +1,4 @@
-window.dataLayer = window.dataLayer || [];
-window.dataLayer.push({
-    event: 'tracking_bootstrap',
-    trackingLevel: 'Elite',
-    project: 'Lander'
-});
-
-(function ensurePixel(w, d, tag, url) {
+(function bootstrapMetaPixel(w, d, tag, url) {
     if (w.fbq) { return; }
     var n = w.fbq = function() {
         n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);
@@ -22,40 +15,34 @@ window.dataLayer.push({
     s.parentNode.insertBefore(t, s);
 })(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
 
+window.metaTracking = window.metaTracking || { level: 'Robust' };
+window.metaTracking.project = 'Lander';
+window.metaTracking.capiEndpoint = 'https://offers.buybestbd.com/tracking/capi.php';
+
 if (typeof fbq === 'function') {
-    fbq('init', '111222333444');
+    fbq('init', '');
     fbq('track', 'PageView');
 }
 
-window.metaTracking = Object.assign(window.metaTracking || {}, {
-    level: 'Elite',
-    project: 'Lander',
-    capiEndpoint: 'http://localhost/all-projects/lander/tracking/capi.php',
-    dataLayerEvent: 'purchase'
-});
-
-window.metaTracking.pushPurchase = function(order) {
-    var eventId = order && order.event_id ? order.event_id : 'evt-' + Math.random().toString(36).slice(2);
-    var ecommerce = order && order.ecommerce ? order.ecommerce : {};
-
-    window.dataLayer.push({
-        event: 'purchase',
-        eventId: eventId,
-        ecommerce: ecommerce
-    });
+window.metaTracking.sendEvent = function(eventName, payload) {
+    if (typeof fbq === 'function') {
+        fbq('track', eventName, payload || {});
+    }
 
     try {
+        var body = {
+            event_name: eventName,
+            event_time: Math.floor(Date.now() / 1000),
+            event_id: payload && payload.event_id ? payload.event_id : 'evt-' + Math.random().toString(36).slice(2),
+            custom_data: payload && payload.custom_data ? payload.custom_data : payload,
+            user_data: payload && payload.user_data ? payload.user_data : undefined,
+            source_url: window.location.href
+        };
         navigator.sendBeacon(
             window.metaTracking.capiEndpoint,
-            JSON.stringify({
-                event_name: 'Purchase',
-                event_id: eventId,
-                event_time: Math.floor(Date.now() / 1000),
-                custom_data: ecommerce,
-                source_url: window.location.href
-            })
+            JSON.stringify(body)
         );
     } catch (err) {
-        console.warn('Server event failed', err);
+        console.warn('CAPI beacon failed', err);
     }
 };
