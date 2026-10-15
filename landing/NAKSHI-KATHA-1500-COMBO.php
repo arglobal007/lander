@@ -1,0 +1,281 @@
+<?php ob_start(); ?>
+<?php
+require_once __DIR__ . '/../includes/db.php';
+require_once __DIR__ . '/../includes/tracking_helper.php';
+
+$pdo = baby_katha_db(); 
+$current_page_filename = basename(__FILE__);
+$assetBase = rtrim(BASE_URL, '/');
+
+$config_stmt = $pdo->prepare("SELECT checkout_profile_id FROM landing_page_configs WHERE page_filename = ?");
+$config_stmt->execute([$current_page_filename]);
+$profile_id = $config_stmt->fetchColumn();
+
+$checkoutProfile = null;
+if ($profile_id) {
+    $stmt = $pdo->prepare("SELECT * FROM checkout_profiles WHERE id = ?");
+    $stmt->execute([$profile_id]);
+    $checkoutProfile = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if ($checkoutProfile) {
+        $prod_stmt = $pdo->prepare("SELECT p.name, p.price, p.image_url FROM products p JOIN checkout_profile_products cpp ON p.id = cpp.product_id WHERE cpp.checkout_profile_id = ? AND p.deleted_at IS NULL");
+        $prod_stmt->execute([$checkoutProfile['id']]);
+        $checkoutProfile['products'] = $prod_stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+}
+
+if (!function_exists('katha_combo_img_url')) {
+    function katha_combo_img_url($name) {
+        global $assetBase;
+        return $assetBase . '/storage/uploads/media/' . $name;
+    }
+}
+function img_url($name) { return katha_combo_img_url($name); }
+
+$reviewImages = [
+    'media_20260928_023936_d32e26b2.jpeg', 'media_20260928_023941_a2234c86.jpeg',
+    'media_20260928_023945_f8dae11c.jpeg', 'media_20260928_023949_de3c189f.jpeg',
+    'media_20260928_023954_2f7c3084.jpeg'
+];
+?>
+<!DOCTYPE html>
+<html lang="bn" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>১০ পিস প্রিমিয়াম সুতি কাঁথা কম্বো - ফ্রী ডেলিভারি!</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="alternate icon" href="/favicon.ico" />
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+  <?php render_tracking_codes($pdo, $current_page_filename, 'head'); ?>
+  <link rel="stylesheet" href="/assets/css/tailwind.prod.css"><script>window.tailwind = window.tailwind || { config: {} };</script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Noto Sans Bengali', 'sans-serif'] },
+          colors: { brand: '#16A34A', brandDark: '#15803D', brandLight: '#DCFCE7', accent: '#F43F5E', dark: '#1E293B', surface: '#F8FAFC' }
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css" />
+  <style>
+    body { font-family: 'Noto Sans Bengali', sans-serif; background-color: #F8FAFC; overflow-x: hidden; }
+    .soft-shadow { box-shadow: 0 15px 40px -10px rgba(0, 0, 0, 0.05); }
+    .btn-cta { background: linear-gradient(135deg, #16A34A 0%, #15803D 100%); box-shadow: 0 10px 25px -5px rgba(22, 163, 74, 0.4); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+    .btn-cta:hover { transform: translateY(-4px) scale(1.02); box-shadow: 0 15px 35px -5px rgba(22, 163, 74, 0.5); }
+    .img-natural { border-radius: 1.5rem; padding: 0.5rem; background-color: #ffffff; box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.08); border: 1px solid #f1f5f9; display: block; }
+    .img-natural img { width: 100%; height: auto; border-radius: 1rem; display: block; object-fit: contain; }
+    .check-list li { position: relative; padding-left: 2.5rem; margin-bottom: 1rem; color: #334155; font-weight: 600; font-size: 1.1rem; line-height: 1.6; }
+    .check-list li::before { content: '\f058'; font-family: 'Font Awesome 6 Free'; font-weight: 900; position: absolute; left: 0; top: 2px; color: #16A34A; font-size: 1.4rem; background: #DCFCE7; border-radius: 50%; }
+  </style>
+</head>
+<body class="text-dark antialiased">
+  <?php render_tracking_codes($pdo, $current_page_filename, 'body'); ?>
+
+  <!-- Top Alert Bar -->
+  <div class="bg-brandDark text-white text-center py-3 px-4 text-sm font-bold z-50 shadow-md sticky top-0">
+    <span class="flex items-center justify-center gap-2 tracking-widest">
+        <i class="fa-solid fa-gift text-yellow-300 animate-pulse"></i> ধামাকা অফার: ১০ পিসের প্যাকেজে সম্পূর্ণ ফ্রী হোম ডেলিভারি!
+    </span>
+  </div>
+
+  <!-- SECTION 1: HERO -->
+  <section class="pt-8 pb-16 bg-white relative">
+      <div class="absolute top-0 right-0 w-96 h-96 bg-brandLight/40 rounded-full blur-3xl -z-10 transform translate-x-1/2 -translate-y-1/2"></div>
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 text-center">
+          <div class="img-natural max-w-2xl mx-auto mb-10 relative group">
+              <img src="<?= img_url('media_20260925_194123_53f25355.jpeg'); ?>" alt="10 Pcs Kantha Package">
+              <div class="absolute top-4 right-4 bg-accent text-white px-4 py-1.5 rounded-full text-sm font-black shadow-lg animate-pulse">১০ পিসের প্যাকেজ</div>
+          </div>
+          <div class="inline-flex items-center gap-2 bg-brandLight text-brandDark px-5 py-2 rounded-full text-xs font-bold mb-6 border border-green-200 shadow-sm">
+              <i class="fa-solid fa-baby"></i> ১০০% সফট ও আরামদায়ক সুতি কাপড়
+          </div>
+          <h1 class="text-3xl md:text-5xl font-black text-dark leading-tight mb-6">
+              বারবার কাঁথা ধোয়া ও শুকানোর ঝামেলা থেকে <span class="text-brand">চিরতরে মুক্তি!</span>
+          </h1>
+          <p class="text-slate-600 text-lg md:text-xl font-medium mb-8 leading-relaxed max-w-2xl mx-auto">
+              নবজাতকের প্রশান্তির ঘুমের জন্য নিয়ে এলাম ১০ পিস প্রিমিয়াম সুতি নকশী কাঁথার বিশাল প্যাকেজ। সাইজ: ৩২/২২ ইঞ্চি।
+          </p>
+          <div class="bg-surface border border-slate-200 rounded-[2rem] p-6 max-w-sm mx-auto mb-10 shadow-sm">
+              <p class="text-slate-400 line-through text-lg font-bold mb-1">রেগুলার মূল্য: ২৫০০৳</p>
+              <div class="text-5xl font-black text-brand mb-2">১৫০০৳</div>
+              <p class="text-sm font-bold text-slate-500 uppercase tracking-widest flex justify-center items-center gap-2">
+                  <i class="fa-solid fa-truck"></i> ফ্রী হোম ডেলিভারি
+              </p>
+          </div>
+          <a href="#checkout" class="btn-cta inline-flex items-center justify-center gap-3 w-full sm:w-auto text-white text-xl md:text-2xl font-black px-12 py-5 rounded-full">
+              <i class="fa-solid fa-cart-shopping"></i> এখনই অর্ডার করুন
+          </a>
+      </div>
+  </section>
+
+  <!-- SECTION 2: BENEFITS -->
+  <section class="py-16 bg-surface border-t border-slate-100">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6">
+          <div class="grid grid-cols-2 gap-4 md:gap-6 mb-12">
+              <div class="img-natural"><img src="<?= img_url('media_20260925_194128_75d7a9af.jpeg'); ?>" alt="Baby Kantha Details 1"></div>
+              <div class="img-natural"><img src="<?= img_url('media_20260925_194134_2564cd26.jpeg'); ?>" alt="Baby Kantha Details 2"></div>
+          </div>
+          <div class="bg-white p-8 md:p-12 rounded-[2.5rem] soft-shadow border border-slate-100">
+              <h2 class="text-3xl font-black text-dark mb-8 text-center">কেন এই প্যাকেজটি মায়েদের এত পছন্দের?</h2>
+              <ul class="check-list">
+                  <li><strong>১০ পিসের বিশাল স্টক:</strong> বাচ্চারা বারবার কাঁথা ভিজিয়ে ফেলে। একসাথে ১০টি কাঁথা থাকায় বারবার ধোয়ার বা কাঁথা ফুরিয়ে যাওয়ার টেনশন থাকে না।</li>
+                  <li><strong>স্ট্যান্ডার্ড সাইজ (৩২/২২ ইঞ্চি):</strong> নবজাতক থেকে শুরু করে বেশ বড় বয়স পর্যন্ত অনায়াসে ব্যবহার করা যায়। মুড়িয়ে রাখা এবং বিছিয়ে দেওয়ার জন্য একদম পারফেক্ট।</li>
+                  <li><strong>১০০% নরম সুতি কাপড়:</strong> খুবই সফট সুতি ফেব্রিক দিয়ে তৈরি, যা সংবেদনশীল ত্বকে কোনো ধরনের র‍্যাশ বা এলার্জি তৈরি করবে না।</li>
+              </ul>
+              <div class="mt-10 text-center">
+                  <a href="#checkout" class="inline-block border-2 border-brand text-brand hover:bg-brand hover:text-white transition-all text-xl font-bold px-8 py-3 rounded-full">অর্ডার করতে এখানে ক্লিক করুন</a>
+              </div>
+          </div>
+      </div>
+  </section>
+
+  <!-- SECTION 3: DURABILITY -->
+  <section class="py-16 bg-white border-t border-slate-100">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6">
+          <div class="grid grid-cols-2 gap-4 md:gap-6 mb-12">
+              <div class="img-natural"><img src="<?= img_url('media_20260925_194143_69b46503.jpeg'); ?>" alt="Baby Kantha Color 1"></div>
+              <div class="img-natural"><img src="<?= img_url('media_20260925_194147_d868be34.jpeg'); ?>" alt="Baby Kantha Color 2"></div>
+          </div>
+          <div class="bg-rose-50/50 p-8 md:p-12 rounded-[2.5rem] soft-shadow border border-rose-100 text-center">
+              <div class="w-16 h-16 bg-white text-accent rounded-full flex items-center justify-center text-3xl mx-auto mb-6 shadow-sm"><i class="fa-solid fa-sun"></i></div>
+              <h2 class="text-3xl font-black text-dark mb-6">দ্রুত শুকায় ও দীর্ঘস্থায়ী কালার</h2>
+              <p class="text-slate-600 text-lg leading-relaxed mb-10 font-medium">
+                  এই কাঁথাগুলোর পুরুত্ব একদম পরিমিত, ফলে ধোয়ার পর খুব অল্প সময়েই বাতাসে শুকিয়ে যায়। মেঘলা দিনেও কাঁথা শুকানো নিয়ে বাড়তি চিন্তা করতে হয় না। তাছাড়া বারবার ধোয়ার পরেও এর কালার ফ্যাকাশে হয় না এবং সুতো থাকে নতুনের মতোই মজবুত।
+              </p>
+              <a href="#checkout" class="btn-cta inline-flex items-center gap-3 text-white text-xl font-black px-10 py-5 rounded-full w-full sm:w-auto justify-center">
+                  <i class="fa-solid fa-gift"></i> অফার থাকতে অর্ডার করুন
+              </a>
+          </div>
+      </div>
+  </section>
+
+  <!-- SECTION 4: REVIEWS -->
+  <section class="py-20 bg-brandLight/20 border-t border-green-100 relative overflow-hidden">
+      <div class="absolute top-1/2 left-0 w-[30rem] h-[30rem] bg-white rounded-full blur-[80px] pointer-events-none transform -translate-y-1/2 -translate-x-1/2"></div>
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 relative z-10">
+          <div class="text-center mb-12 max-w-3xl mx-auto">
+              <span class="text-brandDark tracking-widest uppercase font-black text-sm mb-2 block">Customer Satisfaction</span>
+              <h2 class="text-3xl md:text-5xl font-black mb-4 text-dark">আমাদের কাস্টমার রিভিউ</h2>
+              <p class="text-lg text-slate-600 font-medium">হাজারো মায়ের আস্থার প্রতীক আমাদের এই কাঁথা প্যাকেজ। যারা কিনেছেন, তারা কতটা সন্তুষ্ট তা নিজেরাই দেখে নিন।</p>
+          </div>
+          <div class="swiper reviewSlider px-4 pb-12">
+              <div class="swiper-wrapper">
+                  <?php foreach ($reviewImages as $idx => $imgName): $imgUrl = img_url($imgName); ?>
+                  <div class="swiper-slide">
+                      <div class="bg-white rounded-[2rem] p-4 soft-shadow border border-slate-100 group">
+                          <a href="<?= htmlspecialchars($imgUrl); ?>" class="glightbox block relative overflow-hidden rounded-[1.5rem] bg-slate-50" data-gallery="reviews">
+                              <img src="<?= htmlspecialchars($imgUrl); ?>" alt="Customer Review <?= $idx + 1; ?>" class="w-full h-[400px] object-contain transform group-hover:scale-105 transition duration-500">
+                              <div class="absolute inset-0 bg-brand/10 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-[2px]">
+                                  <div class="bg-white text-brand w-14 h-14 rounded-full flex items-center justify-center text-xl shadow-lg"><i class="fa-solid fa-magnifying-glass-plus"></i></div>
+                              </div>
+                          </a>
+                          <div class="mt-5 text-center pb-2">
+                              <div class="flex justify-center gap-1 text-gold text-lg mb-2 text-amber-400">
+                                  <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                              </div>
+                              <p class="font-bold text-dark text-lg">ভেরিফায়েড কাস্টমার</p>
+                              <p class="text-sm text-slate-500">ফেইসবুক রিভিউ</p>
+                          </div>
+                      </div>
+                  </div>
+                  <?php endforeach; ?>
+              </div>
+              <div class="swiper-pagination mt-4"></div>
+          </div>
+      </div>
+  </section>
+
+  <!-- SECTION 5: CHECKOUT -->
+  <section id="checkout" class="py-20 bg-white relative border-t border-slate-100">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6">
+          <div class="grid grid-cols-2 gap-4 md:gap-6 mb-16">
+              <div class="img-natural"><img src="<?= img_url('media_20260925_194150_69781a46.jpeg'); ?>" alt="Baby Kantha Final 1"></div>
+              <div class="img-natural"><img src="<?= img_url('media_20260925_194128_75d7a9af.jpeg'); ?>" alt="Baby Kantha Final 2"></div>
+          </div>
+          <div class="text-center mb-10">
+              <h2 class="text-3xl md:text-5xl font-black text-dark mb-4">অর্ডার কনফার্ম করুন</h2>
+              <p class="text-lg text-slate-500 font-medium">নিচের ফর্মে আপনার নাম, ঠিকানা ও মোবাইল নাম্বার লিখে অর্ডার সাবমিট করুন।</p>
+          </div>
+          <div class="bg-white p-6 md:p-12 rounded-[2.5rem] soft-shadow border border-slate-100 relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-80 h-80 bg-brandLight/40 rounded-full blur-3xl -z-10 transform translate-x-1/3 -translate-y-1/3"></div>
+            <div class="text-center mb-8">
+                <div class="bg-brand text-white px-8 py-3 rounded-full text-base md:text-lg font-black inline-flex items-center justify-center gap-3 shadow-lg">
+                    <i class="fa-solid fa-truck-fast text-xl"></i> সারা বাংলাদেশে ফ্রী হোম ডেলিভারি
+                </div>
+            </div>
+            <?php
+              if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])) {
+                  require __DIR__ . '/../includes/sections/checkout_section.php';
+              } else {
+                  echo '<div class="text-center p-8 bg-red-50 text-red-600 rounded-2xl font-black border border-red-100 text-xl">সিস্টেম এরর: চেকআউট প্রোফাইল পাওয়া যায়নি।</div>';
+              }
+            ?>
+          </div>
+          <div class="mt-16 text-center">
+              <p class="text-slate-500 font-bold mb-4 uppercase tracking-widest text-sm">যেকোনো প্রয়োজনে সরাসরি কল করুন</p>
+              <a href="tel:01344054883" class="inline-flex items-center gap-4 bg-surface border border-slate-200 text-dark px-10 py-5 rounded-full text-2xl font-black hover:bg-slate-100 transition shadow-sm">
+                  <i class="fa-solid fa-phone-volume text-brand animate-pulse"></i> 01344-054883
+              </a>
+          </div>
+      </div>
+  </section>
+
+  <!-- Mobile Sticky Bottom Bar -->
+  <div class="fixed bottom-0 left-0 w-full bg-white/95 backdrop-blur-md border-t border-slate-200 p-3 md:hidden flex items-center justify-between z-[100] shadow-[0_-10px_20px_rgba(0,0,0,0.05)] pb-safe">
+      <div class="pl-2">
+          <div class="text-[11px] font-black text-brand uppercase tracking-widest">ফ্রী ডেলিভারি</div>
+          <div class="text-2xl font-black text-dark leading-none mt-0.5">১৫০০৳</div>
+      </div>
+      <a href="#checkout" class="btn-cta text-white px-8 py-3.5 rounded-xl font-black text-sm shadow-md flex items-center gap-2">
+          অর্ডার করুন <i class="fa-solid fa-arrow-right"></i>
+      </a>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-slate-50 text-slate-500 py-12 text-center text-sm mb-16 md:mb-0 border-t border-slate-200">
+      <div class="container mx-auto px-6">
+          <h2 class="text-xl md:text-2xl font-black mb-6 text-dark">সোনামণির জন্য সেরা জিনিসটাই বেছে নিন! 🥰</h2>
+          <div class="flex flex-wrap items-center justify-center gap-4 mb-8">
+              <span class="bg-white px-5 py-2.5 rounded-xl font-bold text-dark border border-slate-200 shadow-sm flex items-center gap-2"><i class="fa-solid fa-money-bill-wave text-brand"></i> ক্যাশ অন ডেলিভারি</span>
+              <span class="bg-white px-5 py-2.5 rounded-xl font-bold text-dark border border-slate-200 shadow-sm flex items-center gap-2"><i class="fa-solid fa-shield-halved text-brand"></i> ১০০% নিরাপদ শপিং</span>
+          </div>
+          <p class="font-bold pt-6 border-t border-slate-200 max-w-md mx-auto text-slate-400">© <?= date('Y') ?> Premium Baby Collection - All Rights Reserved.</p>
+      </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/glightbox/dist/js/glightbox.min.js"></script>
+  <script>
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) target.scrollIntoView({ behavior: 'smooth' });
+        });
+    });
+
+    new Swiper('.reviewSlider', {
+      loop: true,
+      autoplay: { delay: 3000, disableOnInteraction: false },
+      spaceBetween: 16,
+      slidesPerView: 1.1,
+      centeredSlides: true,
+      breakpoints: {
+        640: { slidesPerView: 2.2, spaceBetween: 24, centeredSlides: false },
+        1024: { slidesPerView: 3.2, spaceBetween: 30, centeredSlides: false }
+      },
+      pagination: { el: '.swiper-pagination', clickable: true, dynamicBullets: true }
+    });
+
+    const lightbox = GLightbox({ touchNavigation: true, loop: true, autoplayVideos: true, zoomable: true });
+  </script>
+</body>
+</html>
+<?php ob_end_flush(); ?>
