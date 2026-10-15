@@ -41,12 +41,9 @@ $reviews = [
 <!DOCTYPE html>
 <html lang="bn" class="scroll-smooth">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>প্রিমিয়াম স্কার্ট ডায়াপার - বাচ্চার আরামের সেরা সঙ্গী</title>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="alternate icon" href="/favicon.ico" />
-  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" /><link rel="alternate icon" href="/favicon.ico" /><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
   <?php render_tracking_codes($pdo, $current_page_filename, 'head'); ?>
   <link rel="stylesheet" href="/assets/css/tailwind.prod.css"><script>window.tailwind = window.tailwind || { config: {} };</script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
@@ -65,14 +62,8 @@ $reviews = [
 </head>
 <body class="antialiased overflow-x-hidden selection:bg-brand selection:text-white">
   <?php render_tracking_codes($pdo, $current_page_filename, 'body'); ?>
-
   <!-- Top Announcement Bar -->
-  <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white text-center py-3 px-4 text-xs md:text-sm font-bold tracking-wide shadow-md z-50 relative">
-    <div class="flex items-center justify-center gap-2 animate__animated animate__fadeInDown">
-        <span class="animate-bounce">🚚</span> <span>সারা দেশে ফ্রি হোম ডেলিভারি এবং ক্যাশ অন ডেলিভারি সুবিধা!</span>
-    </div>
-  </div>
-
+  <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white text-center py-3 px-4 text-xs md:text-sm font-bold tracking-wide shadow-md z-50 relative"><div class="flex items-center justify-center gap-2 animate__animated animate__fadeInDown"><span class="animate-bounce">🚚</span> <span>সারা দেশে ফ্রি হোম ডেলিভারি এবং ক্যাশ অন ডেলিভারি সুবিধা!</span></div></div>
   <!-- Hero Section -->
   <header class="hero-bg pt-12 pb-20 relative overflow-hidden">
     <div class="absolute top-0 right-0 -mr-20 -mt-20 w-96 h-96 rounded-full bg-teal-100/50 blur-3xl -z-10"></div>
@@ -80,40 +71,19 @@ $reviews = [
     <div class="container mx-auto px-4 md:px-6">
       <div class="flex flex-col lg:flex-row items-center gap-12">
         <div class="w-full lg:w-1/2 text-center lg:text-left z-10">
-          <div class="inline-flex items-center gap-2 bg-white/80 backdrop-blur-sm px-4 py-1.5 rounded-full shadow-sm border border-slate-100 mb-6 animate__animated animate__fadeInDown">
-            <div class="text-gold text-xs"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
-            <span class="text-slate-600 font-bold text-xs">১০,০০০+ মায়ের ভরসা</span>
-          </div>
-          <h1 class="text-4xl md:text-5xl xl:text-6xl font-black leading-[1.2] mb-6 font-heading text-slate-800 animate__animated animate__fadeInUp">
-            আধুনিক মায়েদের স্মার্ট চয়েস <br class="hidden md:block"> 
-            <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand to-brandLight relative">
-              প্রিমিয়াম স্কার্ট ডায়াপার
-              <svg class="absolute w-full h-3 -bottom-1 left-0 text-brandLight/30" viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M0 5 Q 50 10 100 5" stroke="currentColor" stroke-width="4" fill="transparent"/></svg>
-            </span>
-          </h1>
-          <p class="text-lg text-slate-600 mb-8 max-w-lg mx-auto lg:mx-0 font-medium leading-relaxed animate__animated animate__fadeInUp animate__delay-1s">
-            বাচ্চার আরামদায়ক ঘুম এবং আপনার নিশ্চিন্ত রাত নিশ্চিত করতে ব্যবহার করুন আমাদের <span class="text-brand font-bold">১০০% লিকপ্রুফ</span> ও ওয়াশেবল স্কার্ট ডায়াপার।
-          </p>
+          <div class="inline-flex items-center gap-2 bg-white/80 backdrop-blur-sm px-4 py-1.5 rounded-full shadow-sm border border-slate-100 mb-6 animate__animated animate__fadeInDown"><div class="text-gold text-xs"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div><span class="text-slate-600 font-bold text-xs">১০,০০০+ মায়ের ভরসা</span></div>
+          <h1 class="text-4xl md:text-5xl xl:text-6xl font-black leading-[1.2] mb-6 font-heading text-slate-800 animate__animated animate__fadeInUp">আধুনিক মায়েদের স্মার্ট চয়েস <br class="hidden md:block"> <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand to-brandLight relative">প্রিমিয়াম স্কার্ট ডায়াপার<svg class="absolute w-full h-3 -bottom-1 left-0 text-brandLight/30" viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M0 5 Q 50 10 100 5" stroke="currentColor" stroke-width="4" fill="transparent"/></svg></span></h1>
+          <p class="text-lg text-slate-600 mb-8 max-w-lg mx-auto lg:mx-0 font-medium leading-relaxed animate__animated animate__fadeInUp animate__delay-1s">বাচ্চার আরামদায়ক ঘুম এবং আপনার নিশ্চিন্ত রাত নিশ্চিত করতে ব্যবহার করুন আমাদের <span class="text-brand font-bold">১০০% লিকপ্রুফ</span> ও ওয়াশেবল স্কার্ট ডায়াপার।</p>
           <div class="flex flex-col sm:flex-row justify-center lg:justify-start gap-5 items-center animate__animated animate__fadeInUp animate__delay-1s">
-            <a href="#checkout" class="btn-accent text-white px-8 py-4 rounded-full text-lg md:text-xl font-bold transition-all flex items-center justify-center gap-3 w-full sm:w-auto animate-pulse-slow">
-              <i class="fa-solid fa-cart-shopping"></i> অর্ডার করুন
-            </a>
-            <div class="bg-white border-2 border-brand/10 px-6 py-3 rounded-full flex flex-col items-center shadow-sm w-full sm:w-auto">
-                <span class="block text-[11px] text-accent font-black uppercase tracking-wider mb-0.5">🔥 ধামাকা অফার প্রাইস</span>
-                <span class="text-2xl font-black text-slate-800 tracking-tighter leading-none">মাত্র ৯৯৯৳</span>
-            </div>
+            <a href="#checkout" class="btn-accent text-white px-8 py-4 rounded-full text-lg md:text-xl font-bold transition-all flex items-center justify-center gap-3 w-full sm:w-auto animate-pulse-slow"><i class="fa-solid fa-cart-shopping"></i> অর্ডার করুন</a>
+            <div class="bg-white border-2 border-brand/10 px-6 py-3 rounded-full flex flex-col items-center shadow-sm w-full sm:w-auto"><span class="block text-[11px] text-accent font-black uppercase tracking-wider mb-0.5">🔥 ধামাকা অফার প্রাইস</span><span class="text-2xl font-black text-slate-800 tracking-tighter leading-none">মাত্র ৯৯৯৳</span></div>
           </div>
-          <div class="mt-8 flex items-center justify-center lg:justify-start gap-4 text-sm text-slate-500 font-medium font-heading">
-              <span class="flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-green-500"></i> ১০০% কটন</span> <span class="flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-green-500"></i> ওয়াশেবল</span> <span class="flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-green-500"></i> স্কিন ফ্রেন্ডলি</span>
-          </div>
+          <div class="mt-8 flex items-center justify-center lg:justify-start gap-4 text-sm text-slate-500 font-medium font-heading"><span class="flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-green-500"></i> ১০০% কটন</span> <span class="flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-green-500"></i> ওয়াশেবল</span> <span class="flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-green-500"></i> স্কিন ফ্রেন্ডলি</span></div>
         </div>
         <div class="w-full lg:w-1/2 relative">
           <div class="absolute inset-0 bg-gradient-to-tr from-brand/20 to-transparent rounded-[40px] transform rotate-3 scale-105 -z-10"></div>
           <img src="<?= img_url('media_20260129_042447_1c6a6977.jpeg'); ?>" class="w-full h-auto rounded-[35px] shadow-2xl border-[6px] border-white animate__animated animate__zoomIn relative z-10 object-cover" alt="Hero">
-          <div class="absolute -top-4 -right-4 md:top-4 md:-right-8 bg-white p-3 rounded-2xl shadow-xl border border-slate-100 flex items-center gap-3 animate-bounce-slow z-20">
-              <div class="w-10 h-10 bg-rose-100 rounded-full flex items-center justify-center text-accent text-lg"><i class="fa-solid fa-heart"></i></div>
-              <div><p class="text-xs text-slate-500 font-bold">বাচ্চার জন্য</p><p class="text-sm font-black text-slate-800">১০০% নিরাপদ</p></div>
-          </div>
+          <div class="absolute -top-4 -right-4 md:top-4 md:-right-8 bg-white p-3 rounded-2xl shadow-xl border border-slate-100 flex items-center gap-3 animate-bounce-slow z-20"><div class="w-10 h-10 bg-rose-100 rounded-full flex items-center justify-center text-accent text-lg"><i class="fa-solid fa-heart"></i></div><div><p class="text-xs text-slate-500 font-bold">বাচ্চার জন্য</p><p class="text-sm font-black text-slate-800">১০০% নিরাপদ</p></div></div>
         </div>
       </div>
     </div>

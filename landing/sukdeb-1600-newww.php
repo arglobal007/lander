@@ -28,25 +28,17 @@ function img_url($name) { return '/../storage/uploads/media/' . $name; }
 <!DOCTYPE html>
 <html lang="bn" class="scroll-smooth">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>নবজাতক এক্সক্লুসিভ কম্বো - অবিশ্বাস্য অফার ১৬০০৳</title>
-  
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="alternate icon" href="/favicon.ico" />
-  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" /><link rel="alternate icon" href="/favicon.ico" /><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
   <?php render_tracking_codes($pdo, $current_page_filename, 'head'); ?>
-
-  <!-- Precompiled Production Tailwind CSS (Zero-Runtime Compilation) -->
   <link rel="stylesheet" href="<?php echo $assetBase ?: '..'; ?>/assets/css/tailwind.prod.css?v=<?php echo (string)(filemtime(__DIR__ . '/../assets/css/tailwind.prod.css') ?: time()); ?>" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
   <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@600;700;800;900&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
-
   <style>
     :root { --primary: #0891B2; --primary-dark: #164E63; --accent: #E11D48; --accent-hover: #BE185D; --highlight: #F59E0B; --dark: #0F172A; }
-    body { font-family: 'Noto Sans Bengali', sans-serif; background-color: #F8FAFC; color: var(--dark); }
-    .font-heading { font-family: 'Anek Bangla', sans-serif; }
+    body { font-family: 'Noto Sans Bengali', sans-serif; background-color: #F8FAFC; color: var(--dark); } .font-heading { font-family: 'Anek Bangla', sans-serif; }
     .text-primary { color: var(--primary); } .bg-primary { background-color: var(--primary); } .border-primary { border-color: var(--primary); } .border-primary\/20 { border-color: rgba(8, 145, 178, 0.2); } .bg-primary\/10 { background-color: rgba(8, 145, 178, 0.1); } .text-primaryDark { color: var(--primary-dark); } .bg-primaryDark { background-color: var(--primary-dark); }
     .text-accent { color: var(--accent); } .bg-accent { background-color: var(--accent); } .border-accent\/20 { border-color: rgba(225, 29, 72, 0.2); } .bg-accent\/10 { background-color: rgba(225, 29, 72, 0.1); }
     .text-highlight { color: var(--highlight); } .bg-highlight { background-color: var(--highlight); } .bg-highlight\/20 { background-color: rgba(245, 158, 11, 0.2); }
@@ -57,51 +49,28 @@ function img_url($name) { return '/../storage/uploads/media/' . $name; }
     .img-zoom { transition: transform 0.5s ease; } .img-zoom:hover { transform: scale(1.05); }
   </style>
 </head>
-
 <body class="text-dark antialiased overflow-x-hidden">
   <?php render_tracking_codes($pdo, $current_page_filename, 'body'); ?>
-
-  <a href="https://wa.me/8801344054883" target="_blank" class="fixed bottom-24 md:bottom-10 right-4 z-[9999] hover:scale-110 transition-transform duration-300" aria-label="WhatsApp Contact">
-      <div class="w-16 h-16 bg-[#25D366] rounded-full shadow-[0_10px_30px_rgba(37,211,102,0.4)] flex items-center justify-center text-white text-4xl animate-bounce">
-          <i class="fa-brands fa-whatsapp"></i>
-      </div>
-  </a>
-
-  <div class="bg-primaryDark text-white text-center py-3 px-4 text-sm md:text-base font-bold flex items-center justify-center gap-3 shadow-md">
-    <span class="flex h-3 w-3 rounded-full bg-highlight animate-ping"></span>
-    <span class="text-highlight"><i class="fa-solid fa-gift"></i></span> ধামাকা অফার: সারা দেশে ডেলিভারি একদম ফ্রি!
-  </div>
-
+  <a href="https://wa.me/8801344054883" target="_blank" class="fixed bottom-24 md:bottom-10 right-4 z-[9999] hover:scale-110 transition-transform duration-300" aria-label="WhatsApp Contact"><div class="w-16 h-16 bg-[#25D366] rounded-full shadow-[0_10px_30px_rgba(37,211,102,0.4)] flex items-center justify-center text-white text-4xl animate-bounce"><i class="fa-brands fa-whatsapp"></i></div></a>
+  <div class="bg-primaryDark text-white text-center py-3 px-4 text-sm md:text-base font-bold flex items-center justify-center gap-3 shadow-md"><span class="flex h-3 w-3 rounded-full bg-highlight animate-ping"></span><span class="text-highlight"><i class="fa-solid fa-gift"></i></span> ধামাকা অফার: সারা দেশে ডেলিভারি একদম ফ্রি!</div>
   <header class="hero-bg pt-12 pb-24 overflow-hidden">
     <div class="absolute top-0 right-0 w-64 h-64 bg-pink-300 rounded-full mix-blend-multiply filter blur-3xl opacity-50 animate-pulse"></div>
     <div class="absolute bottom-0 left-0 w-72 h-72 bg-cyan-300 rounded-full mix-blend-multiply filter blur-3xl opacity-50 animate-pulse"></div>
-    
     <div class="container mx-auto px-6 relative z-10">
       <div class="flex flex-col lg:flex-row items-center gap-12 lg:gap-16">
         <div class="w-full lg:w-3/5 text-center lg:text-left">
-          <div class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-accent/10 text-accent font-extrabold text-sm uppercase mb-6 border-2 border-accent/20 tracking-wide">
-              🔥 হট সেলিং আইটেম
-          </div>
-          <h1 class="text-4xl md:text-5xl lg:text-6xl font-black text-dark leading-[1.2] mb-6 font-heading">
-            আপনার সোনামণির জন্য <br/>
-            <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-cyan-500">স্পেশাল</span> 
-            <span class="text-accent">এক্সক্লুসিভ কম্বো!</span>
-          </h1>
-          <p class="text-lg md:text-xl text-slate-700 mb-10 leading-relaxed max-w-xl mx-auto lg:mx-0 font-medium">
-            ১০০% সুতি কাপড়ের তৈরি, যা আপনার বাচ্চার কোমল ত্বকের জন্য সম্পূর্ণ নিরাপদ। আলাদা কেনার ঝামেলা বাদ দিন, এক প্যাকেজেই সব!
-          </p>
+          <div class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-accent/10 text-accent font-extrabold text-sm uppercase mb-6 border-2 border-accent/20 tracking-wide">🔥 হট সেলিং আইটেম</div>
+          <h1 class="text-4xl md:text-5xl lg:text-6xl font-black text-dark leading-[1.2] mb-6 font-heading">আপনার সোনামণির জন্য <br/><span class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-cyan-500">স্পেশাল</span> <span class="text-accent">এক্সক্লুসিভ কম্বো!</span></h1>
+          <p class="text-lg md:text-xl text-slate-700 mb-10 leading-relaxed max-w-xl mx-auto lg:mx-0 font-medium">১০০% সুতি কাপড়ের তৈরি, যা আপনার বাচ্চার কোমল ত্বকের জন্য সম্পূর্ণ নিরাপদ। আলাদা কেনার ঝামেলা বাদ দিন, এক প্যাকেজেই সব!</p>
           <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-8 bg-white/60 p-4 rounded-3xl backdrop-blur-sm border border-white shadow-xl inline-flex w-full sm:w-auto">
              <div class="text-center sm:text-left">
                 <p class="text-slate-500 font-bold line-through text-xl">২৪০০৳</p>
                 <p class="text-4xl font-black text-accent tracking-tight drop-shadow-md">১৬০০৳</p>
                 <p class="text-sm font-black text-primary bg-primary/10 px-2 py-1 rounded mt-1 inline-block">ফ্রি ডেলিভারি</p>
              </div>
-             <a href="#checkout" class="btn-pulse text-white text-xl font-black px-10 py-5 rounded-[20px] flex items-center gap-3 w-full sm:w-auto justify-center group">
-               অর্ডার করুন <i class="fa-solid fa-cart-shopping group-hover:translate-x-1 transition-transform"></i>
-             </a>
+             <a href="#checkout" class="btn-pulse text-white text-xl font-black px-10 py-5 rounded-[20px] flex items-center gap-3 w-full sm:w-auto justify-center group">অর্ডার করুন <i class="fa-solid fa-cart-shopping group-hover:translate-x-1 transition-transform"></i></a>
           </div>
         </div>
-        
         <div class="w-full lg:w-2/5 relative">
            <div class="relative rounded-[32px] p-2 bg-gradient-to-tr from-accent to-primary shadow-[0_20px_50px_rgba(8,145,178,0.3)] animate__animated animate__zoomIn">
                <img src="<?php echo img_url('media_20260725_172126_4f8522ae.jpeg'); ?>" alt="Hero Package" class="w-full h-auto rounded-[24px] border-4 border-white">

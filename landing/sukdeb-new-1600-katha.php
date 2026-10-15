@@ -31,98 +31,39 @@ function img_url($name) {
 <!DOCTYPE html>
 <html lang="bn" class="scroll-smooth">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>১৫ পিসের নবজাতক কম্বো - অবিশ্বাস্য অফার ১৬০০৳</title>
-  
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="alternate icon" href="/favicon.ico" />
-  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
-
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" /><link rel="alternate icon" href="/favicon.ico" /><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
   <?php render_tracking_codes($pdo, $current_page_filename, 'head'); ?>
-
-  <!-- Precompiled Production Tailwind CSS (Zero-Runtime Compilation) -->
   <link rel="stylesheet" href="<?php echo $assetBase ?: '..'; ?>/assets/css/tailwind.prod.css?v=<?php echo (string)(filemtime(__DIR__ . '/../assets/css/tailwind.prod.css') ?: time()); ?>" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
   <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@600;700;800;900&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
-
   <style>
-    :root {
-      --primary: #0891B2;
-      --primary-dark: #164E63;
-      --accent: #E11D48;
-      --accent-hover: #BE185D;
-      --highlight: #F59E0B;
-      --dark: #0F172A;
-    }
-    body { font-family: 'Noto Sans Bengali', sans-serif; background-color: #F8FAFC; color: var(--dark); }
-    .font-heading { font-family: 'Anek Bangla', sans-serif; }
-    .text-primary { color: var(--primary); }
-    .bg-primary { background-color: var(--primary); }
-    .border-primary { border-color: var(--primary); }
-    .border-primary\/20 { border-color: rgba(8, 145, 178, 0.2); }
-    .bg-primary\/10 { background-color: rgba(8, 145, 178, 0.1); }
-    .bg-primary\/20 { background-color: rgba(8, 145, 178, 0.2); }
+    :root { --primary: #0891B2; --primary-dark: #164E63; --accent: #E11D48; --accent-hover: #BE185D; --highlight: #F59E0B; --dark: #0F172A; }
+    body { font-family: 'Noto Sans Bengali', sans-serif; background-color: #F8FAFC; color: var(--dark); } .font-heading { font-family: 'Anek Bangla', sans-serif; }
+    .text-primary { color: var(--primary); } .bg-primary { background-color: var(--primary); } .border-primary { border-color: var(--primary); }
+    .border-primary\/20 { border-color: rgba(8, 145, 178, 0.2); } .bg-primary\/10 { background-color: rgba(8, 145, 178, 0.1); } .bg-primary\/20 { background-color: rgba(8, 145, 178, 0.2); }
     .from-primary\/20 { --tw-gradient-from: rgba(8, 145, 178, 0.2) var(--tw-gradient-from-position); --tw-gradient-to: rgba(8, 145, 178, 0) var(--tw-gradient-to-position); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
-    .text-primaryDark { color: var(--primary-dark); }
-    .bg-primaryDark { background-color: var(--primary-dark); }
-    .text-accent { color: var(--accent); }
-    .bg-accent { background-color: var(--accent); }
-    .border-accent { border-color: var(--accent); }
-    .hover\:bg-accentHover:hover { background-color: var(--accent-hover); }
-    .bg-highlight { background-color: var(--highlight); }
-    .text-highlight { color: var(--highlight); }
-    .text-dark { color: var(--dark); }
-    .bg-dark { background-color: var(--dark); }
-    
-    .pop-card {
-        background: white;
-        border-radius: 24px;
-        transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-        border: 2px solid transparent;
-        box-shadow: 0 10px 25px rgba(8, 145, 178, 0.08);
-    }
-    .pop-card:hover { 
-        transform: translateY(-8px) scale(1.02); 
-        border-color: #E11D48;
-        box-shadow: 0 20px 40px rgba(225, 29, 72, 0.2);
-    }
-    
-    .btn-pulse {
-        background: linear-gradient(135deg, #F43F5E 0%, #E11D48 100%);
-        box-shadow: 0 10px 25px -5px rgba(225, 29, 72, 0.5);
-        animation: pulse-glow 2s infinite;
-    }
+    .text-primaryDark { color: var(--primary-dark); } .bg-primaryDark { background-color: var(--primary-dark); } .text-accent { color: var(--accent); } .bg-accent { background-color: var(--accent); } .border-accent { border-color: var(--accent); } .hover\:bg-accentHover:hover { background-color: var(--accent-hover); } .bg-highlight { background-color: var(--highlight); } .text-highlight { color: var(--highlight); } .text-dark { color: var(--dark); } .bg-dark { background-color: var(--dark); }
+    .pop-card { background: white; border-radius: 24px; transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); border: 2px solid transparent; box-shadow: 0 10px 25px rgba(8, 145, 178, 0.08); }
+    .pop-card:hover { transform: translateY(-8px) scale(1.02); border-color: #E11D48; box-shadow: 0 20px 40px rgba(225, 29, 72, 0.2); }
+    .btn-pulse { background: linear-gradient(135deg, #F43F5E 0%, #E11D48 100%); box-shadow: 0 10px 25px -5px rgba(225, 29, 72, 0.5); animation: pulse-glow 2s infinite; }
     .btn-pulse:hover { background: linear-gradient(135deg, #E11D48 0%, #BE185D 100%); }
-    @keyframes pulse-glow {
-        0% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.5); }
-        70% { box-shadow: 0 0 0 15px rgba(225, 29, 72, 0); }
-        100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0); }
-    }
-
-    .hero-bg {
-        background: linear-gradient(135deg, #ECFEFF 0%, #FDF2F8 100%);
-        position: relative;
-    }
-    
-    .reveal { opacity: 0; transform: translateY(30px); transition: 0.8s ease-out; }
-    .reveal.active { opacity: 1; transform: translateY(0); }
+    @keyframes pulse-glow { 0% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.5); } 70% { box-shadow: 0 0 0 15px rgba(225, 29, 72, 0); } 100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0); } }
+    .hero-bg { background: linear-gradient(135deg, #ECFEFF 0%, #FDF2F8 100%); position: relative; }
+    .reveal { opacity: 0; transform: translateY(30px); transition: 0.8s ease-out; } .reveal.active { opacity: 1; transform: translateY(0); }
   </style>
 </head>
-
 <body class="text-dark antialiased selection:bg-rose-500 selection:text-white">
   <?php render_tracking_codes($pdo, $current_page_filename, 'body'); ?>
-
   <div class="bg-dark text-white text-center py-2 px-4 text-xs md:text-sm font-bold flex items-center justify-center gap-2">
     <span class="inline-block w-2 h-2 rounded-full bg-accent animate-ping"></span>
     <span>🔥 ধামাকা অফার: আজকের অর্ডারে হোম ডেলিভারি সম্পূর্ণ ফ্রি! স্টক সীমিত।</span>
   </div>
-
   <header class="hero-bg pt-12 pb-20 border-b border-cyan-100/50">
     <div class="container mx-auto px-4 max-w-6xl">
       <div class="flex flex-col lg:flex-row items-center gap-12">
-        
         <div class="w-full lg:w-3/5 text-center lg:text-left">
           <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white text-primary font-black text-xs md:text-sm mb-6 shadow-sm border border-cyan-100">
               <i class="fa-solid fa-crown text-highlight"></i> প্রিমিয়াম মেগা বেবি কম্বো প্যাকেজ

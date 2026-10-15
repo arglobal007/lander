@@ -25,41 +25,23 @@ if ($profile_id) {
 }
 
 $benefits = [
-    ['icon' => 'fa-bullseye', 'text' => 'সঠিক কাস্টমার টার্গেটিং ও রিটার্গেটিং সেটআপ'],
-    ['icon' => 'fa-chart-line', 'text' => 'স্বচ্ছ রিপোর্ট এবং পারফরম্যান্স ট্র্যাকিং'],
-    ['icon' => 'fa-dollar-sign', 'text' => 'সাশ্রয়ী মূল্য (১ ডলার = ১৩৫ টাকা, মিনিমাম ৫$)'],
-    ['icon' => 'fa-headset', 'text' => 'ডেডিকেটেড ২৪/৭ কাস্টমার সাপোর্ট'],
-    ['icon' => 'fa-shield-halved', 'text' => '১০০% নিরাপদ ট্রানজেকশন ও পলিসি মেইনটেইন'],
-    ['icon' => 'fa-lightbulb', 'text' => 'পণ্য অনুযায়ী ফ্রি অ্যাডভান্সড কনসালটেন্সি']
+    ['icon' => 'fa-bullseye', 'text' => 'সঠিক কাস্টমার টার্গেটিং ও রিটার্গেটিং সেটআপ'], ['icon' => 'fa-chart-line', 'text' => 'স্বচ্ছ রিপোর্ট এবং পারফরম্যান্স ট্র্যাকিং'],
+    ['icon' => 'fa-dollar-sign', 'text' => 'সাশ্রয়ী মূল্য (১ ডলার = ১৩৫ টাকা, মিনিমাম ৫$)'], ['icon' => 'fa-headset', 'text' => 'ডেডিকেটেড ২৪/৭ কাস্টমার সাপোর্ট'],
+    ['icon' => 'fa-shield-halved', 'text' => '১০০% নিরাপদ ট্রানজেকশন ও পলিসি মেইনটেইন'], ['icon' => 'fa-lightbulb', 'text' => 'পণ্য অনুযায়ী ফ্রি অ্যাডভান্সড কনসালটেন্সি']
 ];
-
-$reviewImages = [
-    "https://placehold.co/400x600/e2e8f0/1e293b?text=Result+1",
-    "https://placehold.co/400x600/e2e8f0/1e293b?text=Result+2",
-    "https://placehold.co/400x600/e2e8f0/1e293b?text=Result+3",
-    "https://placehold.co/400x600/e2e8f0/1e293b?text=Result+4",
-    "https://placehold.co/400x600/e2e8f0/1e293b?text=Result+5",
-];
+$reviewImages = ["https://placehold.co/400x600/e2e8f0/1e293b?text=Result+1","https://placehold.co/400x600/e2e8f0/1e293b?text=Result+2","https://placehold.co/400x600/e2e8f0/1e293b?text=Result+3","https://placehold.co/400x600/e2e8f0/1e293b?text=Result+4","https://placehold.co/400x600/e2e8f0/1e293b?text=Result+5"];
 ?>
 <!DOCTYPE html>
 <html lang="bn" class="scroll-smooth">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>🚀 প্রফেশনাল Facebook Boost & Ad Campaign সার্ভিস - সেলস বাড়ান বহুগুণ!</title>
   <meta name="facebook-domain-verification" content="wx7schlkg4q5vvgi80uc5f62evwwjj" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="alternate icon" href="/favicon.ico" />
-  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" /><link rel="alternate icon" href="/favicon.ico" /><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
   <?php render_tracking_codes($pdo, $current_page_filename, 'head'); ?>
-  <link rel="stylesheet" href="/assets/css/tailwind.prod.css"><script>window.tailwind = window.tailwind || { config: {} };</script>
-  <script>
-    tailwind.config = { theme: { extend: { colors: { brand: { DEFAULT: '#1877F2', light: '#E7F3FF', dark: '#165EAB' }, accent: { orange: '#FF9F1C', blue: '#1877F2' }, base: { bg: '#F4F6F9', text: '#1C2B33' } }, boxShadow: { soft: '0 20px 60px rgba(24, 119, 242, 0.2)' } } } };
-  </script>
+  <link rel="stylesheet" href="/assets/css/tailwind.prod.css"><script>window.tailwind = window.tailwind || { config: {} }; tailwind.config = { theme: { extend: { colors: { brand: { DEFAULT: '#1877F2', light: '#E7F3FF', dark: '#165EAB' }, accent: { orange: '#FF9F1C', blue: '#1877F2' }, base: { bg: '#F4F6F9', text: '#1C2B33' } }, boxShadow: { soft: '0 20px 60px rgba(24, 119, 242, 0.2)' } } } };</script>
   <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css" />
   <style>
     body { font-family: 'Anek Bangla', sans-serif; background-color: #F4F6F9; color: #1C2B33; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cg fill-rule='evenodd'%3E%3Cg fill='%231877F2' fill-opacity='0.03'%3E%3Cpath d='M0 38.59l2.83-2.83 1.41 1.41L1.41 40H0v-1.41zM0 1.4l2.83 2.83 1.41-1.41L1.41 0H0v1.41zM38.59 40l-2.83-2.83 1.41-1.41L40 38.59V40h-1.41zM40 1.41l-2.83 2.83-1.41-1.41L38.59 0H40v1.41zM20 18.6l2.83-2.83 1.41 1.41L21.41 20l2.83 2.83-1.41-1.41L20 21.41l-2.83 2.83-1.41-1.41L18.59 20l-2.83-2.83 1.41-1.41L20 18.59z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"); }
     h1, h2, h3, p, span, li, a, button { font-family: 'Anek Bangla', sans-serif; font-weight: 600; }
@@ -72,13 +54,8 @@ $reviewImages = [
 </head>
 <body class="text-base-text overflow-x-hidden">
   <?php render_tracking_codes($pdo, $current_page_filename, 'body'); ?>
-
   <!-- WhatsApp Floating Button -->
-  <a href="https://wa.me/8801836291136" target="_blank" class="wa-float">
-      <i class="fa-brands fa-whatsapp text-3xl"></i>
-      <span>সার্ভিস সম্পর্কে জানতেঃ 01836-291136</span>
-  </a>
-
+  <a href="https://wa.me/8801836291136" target="_blank" class="wa-float"><i class="fa-brands fa-whatsapp text-3xl"></i><span>সার্ভিস সম্পর্কে জানতেঃ 01836-291136</span></a>
   <!-- STICKY OFFER TOPBAR -->
   <div id="offerTopbar" class="sticky top-0 z-[9999] w-full bg-gradient-to-r from-blue-700 via-blue-600 to-blue-700 shadow-md">
     <div class="mx-auto flex max-w-lg items-center justify-between gap-3 px-3 py-2">
@@ -90,7 +67,6 @@ $reviewImages = [
       </div>
     </div>
   </div>
-
   <!-- HERO SECTION WITH VIDEO POPUP -->
   <header class="relative overflow-hidden bg-white">
     <div class="absolute top-0 right-0 -mt-20 -mr-20 w-80 h-80 bg-blue-100 rounded-full blur-3xl opacity-50 animate-pulse"></div>
@@ -99,14 +75,8 @@ $reviewImages = [
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center">
         <!-- COLUMN 1: TEXT & OFFER -->
         <div class="order-2 lg:order-1 text-center lg:text-left space-y-6">
-          <div class="inline-flex items-center gap-2 bg-blue-50 border border-blue-200 px-4 py-2 rounded-full mb-2">
-              <span class="flex text-blue-600 text-sm"><i class="fa-solid fa-bullseye"></i></span>
-              <span class="text-xs font-bold text-gray-700 uppercase tracking-wide">১০০% টার্গেটেড অডিয়েন্স</span>
-          </div>
-          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-gray-900 leading-tight">
-            বিজনেসের সেলস নিয়ে চিন্তিত? <br class="hidden lg:block" />
-            <span class="text-blue-600">প্রফেশনাল এড ক্যাম্পেইন</span> রান করুন!
-          </h1>
+          <div class="inline-flex items-center gap-2 bg-blue-50 border border-blue-200 px-4 py-2 rounded-full mb-2"><span class="flex text-blue-600 text-sm"><i class="fa-solid fa-bullseye"></i></span><span class="text-xs font-bold text-gray-700 uppercase tracking-wide">১০০% টার্গেটেড অডিয়েন্স</span></div>
+          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-gray-900 leading-tight">বিজনেসের সেলস নিয়ে চিন্তিত? <br class="hidden lg:block" /><span class="text-blue-600">প্রফেশনাল এড ক্যাম্পেইন</span> রান করুন!</h1>
           <ul class="space-y-3 text-lg text-gray-600">
               <li class="flex items-center gap-3 justify-center lg:justify-start"><i class="fa-solid fa-check-circle text-blue-500 text-xl"></i> সঠিক কাস্টমার টার্গেটিংয়ের মাধ্যমে সেলস বৃদ্ধি</li>
               <li class="flex items-center gap-3 justify-center lg:justify-start"><i class="fa-solid fa-check-circle text-blue-500 text-xl"></i> যেকোনো অ্যামাউন্টের বুস্ট (সর্বনিম্ন ৫ ডলার থেকে আনলিমিটেড)</li>
@@ -120,10 +90,7 @@ $reviewImages = [
               </div>
           </div>
           <div class="pt-2">
-              <a href="#checkout" class="relative inline-flex items-center justify-center w-full sm:w-auto gap-3 bg-blue-600 text-white text-xl font-bold px-10 py-4 rounded-full shadow-lg hover:bg-blue-700 hover:-translate-y-1 transition-all duration-300 overflow-hidden group">
-                 <span class="absolute w-0 h-0 transition-all duration-500 ease-out bg-white rounded-full group-hover:w-56 group-hover:h-56 opacity-10"></span>
-                 <i class="fa-solid fa-rocket animate-pulse"></i> ক্যাম্পেইন শুরু করুন
-              </a>
+              <a href="#checkout" class="relative inline-flex items-center justify-center w-full sm:w-auto gap-3 bg-blue-600 text-white text-xl font-bold px-10 py-4 rounded-full shadow-lg hover:bg-blue-700 hover:-translate-y-1 transition-all duration-300 overflow-hidden group"><span class="absolute w-0 h-0 transition-all duration-500 ease-out bg-white rounded-full group-hover:w-56 group-hover:h-56 opacity-10"></span><i class="fa-solid fa-rocket animate-pulse"></i> ক্যাম্পেইন শুরু করুন</a>
           </div>
         </div>
 

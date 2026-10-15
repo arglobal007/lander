@@ -34,32 +34,19 @@ $comboItems = [
     ['name' => 'চাকি কটকটি', 'qty' => '১৫ পিস'], ['name' => 'পিনাট বার', 'qty' => '১০ পিস'],
     ['name' => 'জিলাপি পিঠা', 'qty' => '০৬ পিস']
 ];
-
-$galleryImages = [
-    'media_20260129_033501_cd8b70d0.jpeg', 'media_20260129_033505_085974cb.jpeg',
-    'media_20260129_033509_7e79d0c3.jpeg', 'media_20260129_033455_908a57e1.jpeg',
-    'media_20260129_033513_b28918cb.jpeg', 'media_20260129_033516_54e1b134.jpeg',
-    'media_20260129_033520_616284b1.jpeg', 'media_20260129_033524_c5bf196c.jpeg'
-];
+$galleryImages = ['media_20260129_033501_cd8b70d0.jpeg','media_20260129_033505_085974cb.jpeg','media_20260129_033509_7e79d0c3.jpeg','media_20260129_033455_908a57e1.jpeg','media_20260129_033513_b28918cb.jpeg','media_20260129_033516_54e1b134.jpeg','media_20260129_033520_616284b1.jpeg','media_20260129_033524_c5bf196c.jpeg'];
 ?>
 <!DOCTYPE html>
 <html lang="bn" class="scroll-smooth">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>শাহী পিঠা উৎসব - মেগা কম্বো ৯৯০ টাকা</title>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="alternate icon" href="/favicon.ico" />
-  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" /><link rel="alternate icon" href="/favicon.ico" /><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
   <?php render_tracking_codes($pdo, $current_page_filename, 'head'); ?>
-  <link rel="stylesheet" href="/assets/css/tailwind.prod.css"><script>window.tailwind = window.tailwind || { config: {} };</script>
+  <link rel="stylesheet" href="/assets/css/tailwind.prod.css"><script>window.tailwind = window.tailwind || { config: {} }; tailwind.config = { theme: { extend: { fontFamily: { sans: ['Hind Siliguri', 'sans-serif'], heading: ['Anek Bangla', 'sans-serif'] }, colors: { brand: { DEFAULT: '#EA580C', dark: '#C2410C', light: '#FFEDD5' }, whatsapp: '#25D366' }, animation: { float: 'float 6s ease-in-out infinite', wiggle: 'wiggle 1s ease-in-out infinite' }, keyframes: { float: { '0%, 100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-20px)' } }, wiggle: { '0%, 100%': { transform: 'rotate(-3deg)' }, '50%': { transform: 'rotate(3deg)' } } } } } };</script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
-  <script>
-    tailwind.config = { theme: { extend: { fontFamily: { sans: ['Hind Siliguri', 'sans-serif'], heading: ['Anek Bangla', 'sans-serif'] }, colors: { brand: { DEFAULT: '#EA580C', dark: '#C2410C', light: '#FFEDD5' }, whatsapp: '#25D366' }, animation: { float: 'float 6s ease-in-out infinite', wiggle: 'wiggle 1s ease-in-out infinite' }, keyframes: { float: { '0%, 100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-20px)' } }, wiggle: { '0%, 100%': { transform: 'rotate(-3deg)' }, '50%': { transform: 'rotate(3deg)' } } } } } };
-  </script>
   <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css" />
   <style>
     body { font-family: 'Hind Siliguri', sans-serif; background-color: #FFF7ED; } h1, h2, h3, h4, .font-heading { font-family: 'Anek Bangla', sans-serif; }
     .glass-card { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.6); box-shadow: 0 8px 32px 0 rgba(234, 88, 12, 0.15); }
@@ -72,24 +59,10 @@ $galleryImages = [
 </head>
 <body class="text-gray-800 antialiased overflow-x-hidden relative">
   <?php render_tracking_codes($pdo, $current_page_filename, 'body'); ?>
-
   <!-- Floating WhatsApp Button -->
-  <a href="https://wa.me/8801836291136" target="_blank" class="fixed bottom-24 md:bottom-10 right-4 z-[9999] group">
-      <div class="relative flex items-center justify-center w-14 h-14 bg-whatsapp rounded-full shadow-2xl hover:scale-110 transition duration-300 animate-bounce">
-          <i class="fa-brands fa-whatsapp text-white text-3xl"></i>
-          <span class="absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75 animate-ping"></span>
-      </div>
-      <div class="absolute right-16 top-3 bg-white px-3 py-1 rounded shadow-lg text-xs font-bold whitespace-nowrap opacity-0 group-hover:opacity-100 transition duration-300 transform translate-x-4 group-hover:translate-x-0">
-          WhatsApp করুন
-      </div>
-  </a>
-
+  <a href="https://wa.me/8801836291136" target="_blank" class="fixed bottom-24 md:bottom-10 right-4 z-[9999] group"><div class="relative flex items-center justify-center w-14 h-14 bg-whatsapp rounded-full shadow-2xl hover:scale-110 transition duration-300 animate-bounce"><i class="fa-brands fa-whatsapp text-white text-3xl"></i><span class="absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75 animate-ping"></span></div><div class="absolute right-16 top-3 bg-white px-3 py-1 rounded shadow-lg text-xs font-bold whitespace-nowrap opacity-0 group-hover:opacity-100 transition duration-300 transform translate-x-4 group-hover:translate-x-0">WhatsApp করুন</div></a>
   <!-- Urgent Top Bar -->
-  <div class="bg-gradient-to-r from-brand-dark to-brand text-white text-center py-2 px-4 text-sm font-bold shadow-lg z-50 relative flex justify-center items-center gap-2">
-    <span class="animate-pulse bg-white text-brand px-2 py-0.5 rounded text-xs uppercase tracking-wider">Offer</span>
-    <span>স্টক ফুরিয়ে যাচ্ছে! অফারটি লুফে নিতে এখনই অর্ডার করুন</span>
-  </div>
-
+  <div class="bg-gradient-to-r from-brand-dark to-brand text-white text-center py-2 px-4 text-sm font-bold shadow-lg z-50 relative flex justify-center items-center gap-2"><span class="animate-pulse bg-white text-brand px-2 py-0.5 rounded text-xs uppercase tracking-wider">Offer</span><span>স্টক ফুরিয়ে যাচ্ছে! অফারটি লুফে নিতে এখনই অর্ডার করুন</span></div>
   <!-- Hero Section -->
   <header class="relative pt-10 pb-20 lg:pt-20 overflow-hidden">
     <div class="absolute -top-20 -right-20 w-96 h-96 bg-orange-200 rounded-full mix-blend-multiply filter blur-3xl opacity-70 animate-float"></div>
@@ -97,33 +70,17 @@ $galleryImages = [
     <div class="max-w-7xl mx-auto px-4 sm:px-6 relative">
       <div class="flex flex-col-reverse lg:flex-row items-center gap-12">
         <div class="w-full lg:w-1/2 text-center lg:text-left z-10">
-          <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/80 border border-brand/20 shadow-sm mb-6">
-            <i class="fa-solid fa-star text-yellow-500"></i><span class="text-brand-dark font-bold text-sm">১০০% ঘরোয়া ও প্রিমিয়াম</span>
-          </div>
-          <h1 class="text-5xl sm:text-6xl lg:text-7xl font-extrabold text-gray-900 leading-tight mb-6 animate__animated animate__fadeInUp">
-            গ্রাম বাংলার <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand to-brand-dark">শাহী পিঠা</span> ও নাড়ুর উৎসব
-          </h1>
-          <p class="text-lg sm:text-xl text-gray-600 mb-8 leading-relaxed animate__animated animate__fadeInUp animate__delay-1s">
-            শহরের যান্ত্রিকতায় হারিয়ে যাওয়া সেই নানীর হাতের স্বাদ! খাঁটি গুড় ও দেশি উপকরণে তৈরি <span class="font-bold text-brand">১০৮ পিসের</span> বিশাল আয়োজন।
-          </p>
+          <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/80 border border-brand/20 shadow-sm mb-6"><i class="fa-solid fa-star text-yellow-500"></i><span class="text-brand-dark font-bold text-sm">১০০% ঘরোয়া ও প্রিমিয়াম</span></div>
+          <h1 class="text-5xl sm:text-6xl lg:text-7xl font-extrabold text-gray-900 leading-tight mb-6 animate__animated animate__fadeInUp">গ্রাম বাংলার <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand to-brand-dark">শাহী পিঠা</span> ও নাড়ুর উৎসব</h1>
+          <p class="text-lg sm:text-xl text-gray-600 mb-8 leading-relaxed animate__animated animate__fadeInUp animate__delay-1s">শহরের যান্ত্রিকতায় হারিয়ে যাওয়া সেই নানীর হাতের স্বাদ! খাঁটি গুড় ও দেশি উপকরণে তৈরি <span class="font-bold text-brand">১০৮ পিসের</span> বিশাল আয়োজন।</p>
           <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-6 animate__animated animate__fadeInUp animate__delay-2s">
-             <div class="glass-card px-8 py-4 rounded-2xl shadow-xl border-l-4 border-brand relative overflow-hidden group">
-                <div class="absolute top-0 right-0 bg-brand text-white text-[10px] px-2 py-1 rounded-bl-lg">SAVE 35%</div>
-                <p class="text-gray-500 line-through text-sm">১৫৫০৳</p>
-                <p class="text-4xl font-extrabold text-brand-dark group-hover:scale-110 transition duration-300">৯৯০৳</p>
-             </div>
-             <a href="#checkout" class="relative group overflow-hidden bg-brand text-white text-xl font-bold px-10 py-5 rounded-full shadow-lg shadow-orange-300/50 hover:shadow-orange-500/50 transition-all duration-300">
-               <span class="relative z-10 flex items-center gap-3">অর্ডার করুন <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition"></i></span>
-               <div class="absolute inset-0 h-full w-full bg-gradient-to-r from-transparent via-white/30 to-transparent -translate-x-full group-hover:animate-[shimmer_1.5s_infinite]"></div>
-             </a>
+             <div class="glass-card px-8 py-4 rounded-2xl shadow-xl border-l-4 border-brand relative overflow-hidden group"><div class="absolute top-0 right-0 bg-brand text-white text-[10px] px-2 py-1 rounded-bl-lg">SAVE 35%</div><p class="text-gray-500 line-through text-sm">১৫৫০৳</p><p class="text-4xl font-extrabold text-brand-dark group-hover:scale-110 transition duration-300">৯৯০৳</p></div>
+             <a href="#checkout" class="relative group overflow-hidden bg-brand text-white text-xl font-bold px-10 py-5 rounded-full shadow-lg shadow-orange-300/50 hover:shadow-orange-500/50 transition-all duration-300"><span class="relative z-10 flex items-center gap-3">অর্ডার করুন <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition"></i></span><div class="absolute inset-0 h-full w-full bg-gradient-to-r from-transparent via-white/30 to-transparent -translate-x-full group-hover:animate-[shimmer_1.5s_infinite]"></div></a>
           </div>
         </div>
         <div class="w-full lg:w-1/2 relative group animate__animated animate__zoomIn">
            <img src="<?= img_url('media_20260129_033455_908a57e1.jpeg'); ?>" alt="Sweet Village BD Combo" class="w-full h-auto drop-shadow-2xl rounded-3xl border-4 border-white/50">
-           <div class="absolute -bottom-6 -right-4 md:right-10 bg-white p-4 rounded-2xl shadow-2xl border border-orange-100 flex items-center gap-4 animate-float">
-               <div class="bg-orange-100 p-3 rounded-full text-brand text-2xl"><i class="fa-solid fa-gift"></i></div>
-               <div><p class="text-xs text-gray-500 uppercase font-bold">Total Items</p><p class="text-xl font-black text-gray-800">১০৮ পিস</p></div>
-           </div>
+           <div class="absolute -bottom-6 -right-4 md:right-10 bg-white p-4 rounded-2xl shadow-2xl border border-orange-100 flex items-center gap-4 animate-float"><div class="bg-orange-100 p-3 rounded-full text-brand text-2xl"><i class="fa-solid fa-gift"></i></div><div><p class="text-xs text-gray-500 uppercase font-bold">Total Items</p><p class="text-xl font-black text-gray-800">১০৮ পিস</p></div></div>
         </div>
       </div>
     </div>
