@@ -39,16 +39,12 @@ $images = [
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>০-২ বছরের বেবিদের ৫ পিস মসলিন কাথা সেট - মিষ্টি রাণী শপ (৯৯৯ টাকা)</title>
   
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="alternate icon" href="/favicon.ico" />
-  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" /><link rel="alternate icon" href="/favicon.ico" /><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
   <?php render_tracking_codes($pdo, $current_page_filename, 'head'); ?>
 
   <!-- Precompiled Production Tailwind CSS (Zero-Runtime Compilation) -->
   <link rel="stylesheet" href="<?php echo $assetBase ?: '..'; ?>/assets/css/tailwind.prod.css?v=<?php echo (string)(filemtime(__DIR__ . '/../assets/css/tailwind.prod.css') ?: time()); ?>" />
-  <link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css" />
 
   <style>
     :root { --primary: #FF5A79; --primary-dark: #E03355; --secondary: #FFF0F3; --accent: #FF8A00; --dark: #2B2D42; }
@@ -99,35 +95,14 @@ $images = [
             </a>
           </div>
 
-          <div class="grid grid-cols-3 gap-2 border-t border-gray-200/60 pt-4">
-            <div class="text-center md:text-left">
-              <div class="text-brand font-bold"><i class="fa-solid fa-shield-halved"></i> ১০০% পিওর</div>
-              <div class="text-xs text-gray-500">অর্গানিক কটন</div>
-            </div>
-            <div class="text-center md:text-left">
-              <div class="text-brand font-bold"><i class="fa-solid fa-truck-fast"></i> ফাস্ট ডেলিভারি</div>
-              <div class="text-xs text-gray-500">সারা বাংলাদেশে</div>
-            </div>
-            <div class="text-center md:text-left">
-              <div class="text-brand font-bold"><i class="fa-solid fa-hand-holding-dollar"></i> ক্যাশ অন</div>
-              <div class="text-xs text-gray-500">ডেলিভারি সুবিধা</div>
-            </div>
-          </div>
+          <div class="grid grid-cols-3 gap-2 border-t border-gray-200/60 pt-4"><div class="text-center md:text-left"><div class="text-brand font-bold"><i class="fa-solid fa-shield-halved"></i> ১০০% পিওর</div><div class="text-xs text-gray-500">অর্গানিক কটন</div></div><div class="text-center md:text-left"><div class="text-brand font-bold"><i class="fa-solid fa-truck-fast"></i> ফাস্ট ডেলিভারি</div><div class="text-xs text-gray-500">সারা বাংলাদেশে</div></div><div class="text-center md:text-left"><div class="text-brand font-bold"><i class="fa-solid fa-hand-holding-dollar"></i> ক্যাশ অন</div><div class="text-xs text-gray-500">ডেলিভারি সুবিধা</div></div></div>
         </div>
 
         <div class="order-1 md:order-2 flex justify-center relative">
           <div class="relative w-72 h-72 sm:w-96 sm:h-96">
             <div class="absolute inset-0 bg-brand/10 blob"></div>
             <img src="<?php echo img_url($images[0]); ?>" alt="মসলিন কাথা সেট" class="relative z-10 w-full h-full object-cover rounded-3xl shadow-xl floating">
-            <div class="absolute -bottom-4 -left-4 z-20 bg-white p-3 rounded-2xl shadow-lg border border-gray-100 flex items-center gap-2">
-              <div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center text-green-600 font-bold">
-                <i class="fa-solid fa-check"></i>
-              </div>
-              <div class="text-left leading-tight">
-                <div class="text-xs text-gray-400 font-bold">অফার প্রাইস</div>
-                <div class="font-extrabold text-dark price-tag text-lg">৯৯৯ টাকা</div>
-              </div>
-            </div>
+            <div class="absolute -bottom-4 -left-4 z-20 bg-white p-3 rounded-2xl shadow-lg border border-gray-100 flex items-center gap-2"><div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center text-green-600 font-bold"><i class="fa-solid fa-check"></i></div><div class="text-left leading-tight"><div class="text-xs text-gray-400 font-bold">অফার প্রাইস</div><div class="font-extrabold text-dark price-tag text-lg">৯৯৯ টাকা</div></div></div>
           </div>
         </div>
 
@@ -162,45 +137,10 @@ $images = [
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 flex items-start gap-4 reveal">
-          <div class="w-12 h-12 rounded-xl bg-brand/10 text-brand flex items-center justify-center text-xl shrink-0">
-            <i class="fa-solid fa-feather"></i>
-          </div>
-          <div>
-            <h3 class="font-bold text-lg mb-1">অতিরিক্ত সফট ও আরামদায়ক</h3>
-            <p class="text-gray-600 text-sm">১০০% সুতি মসলিন ফেব্রিক যা সংবেদনশীল ত্বকে র‍্যাশ বা অ্যালার্জি হতে দেয় না।</p>
-          </div>
-        </div>
-
-        <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 flex items-start gap-4 reveal">
-          <div class="w-12 h-12 rounded-xl bg-brand/10 text-brand flex items-center justify-center text-xl shrink-0">
-            <i class="fa-solid fa-maximize"></i>
-          </div>
-          <div>
-            <h3 class="font-bold text-lg mb-1">পারফেক্ট সাইজ (৩২/২৮ ইঞ্চি)</h3>
-            <p class="text-gray-600 text-sm">নবজাতক থেকে শুরু করে ২ বছর পর্যন্ত খুব স্বাচ্ছন্দে ব্যবহার করা যায়।</p>
-          </div>
-        </div>
-
-        <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 flex items-start gap-4 reveal">
-          <div class="w-12 h-12 rounded-xl bg-brand/10 text-brand flex items-center justify-center text-xl shrink-0">
-            <i class="fa-solid fa-layer-group"></i>
-          </div>
-          <div>
-            <h3 class="font-bold text-lg mb-1">৪ লেয়ারের দীর্ঘস্থায়ী কোয়ালিটি</h3>
-            <p class="text-gray-600 text-sm">চারটি স্তরে তৈরি হওয়ায় গরমে ঘাম শুষে নেয় এবং হালকা শীতে দেয় পরিমিত ওম।</p>
-          </div>
-        </div>
-
-        <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 flex items-start gap-4 reveal">
-          <div class="w-12 h-12 rounded-xl bg-brand/10 text-brand flex items-center justify-center text-xl shrink-0">
-            <i class="fa-solid fa-wand-magic-sparkles"></i>
-          </div>
-          <div>
-            <h3 class="font-bold text-lg mb-1">৫ পিস ম্যাচিং রুমাল ফ্রি</h3>
-            <p class="text-gray-600 text-sm">বাচ্চার মুখ মোছার জন্য নরম ৫টি ম্যাচিং সুতি রুমাল পাচ্ছেন একদম ফ্রি।</p>
-          </div>
-        </div>
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 flex items-start gap-4 reveal"><div class="w-12 h-12 rounded-xl bg-brand/10 text-brand flex items-center justify-center text-xl shrink-0"><i class="fa-solid fa-feather"></i></div><div><h3 class="font-bold text-lg mb-1">অতিরিক্ত সফট ও আরামদায়ক</h3><p class="text-gray-600 text-sm">১০০% সুতি মসলিন ফেব্রিক যা সংবেদনশীল ত্বকে র‍্যাশ বা অ্যালার্জি হতে দেয় না।</p></div></div>
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 flex items-start gap-4 reveal"><div class="w-12 h-12 rounded-xl bg-brand/10 text-brand flex items-center justify-center text-xl shrink-0"><i class="fa-solid fa-maximize"></i></div><div><h3 class="font-bold text-lg mb-1">পারফেক্ট সাইজ (৩২/২৮ ইঞ্চি)</h3><p class="text-gray-600 text-sm">নবজাতক থেকে শুরু করে ২ বছর পর্যন্ত খুব স্বাচ্ছন্দে ব্যবহার করা যায়।</p></div></div>
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 flex items-start gap-4 reveal"><div class="w-12 h-12 rounded-xl bg-brand/10 text-brand flex items-center justify-center text-xl shrink-0"><i class="fa-solid fa-layer-group"></i></div><div><h3 class="font-bold text-lg mb-1">৪ লেয়ারের দীর্ঘস্থায়ী কোয়ালিটি</h3><p class="text-gray-600 text-sm">চারটি স্তরে তৈরি হওয়ায় গরমে ঘাম শুষে নেয় এবং হালকা শীতে দেয় পরিমিত ওম।</p></div></div>
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 flex items-start gap-4 reveal"><div class="w-12 h-12 rounded-xl bg-brand/10 text-brand flex items-center justify-center text-xl shrink-0"><i class="fa-solid fa-wand-magic-sparkles"></i></div><div><h3 class="font-bold text-lg mb-1">৫ পিস ম্যাচিং রুমাল ফ্রি</h3><p class="text-gray-600 text-sm">বাচ্চার মুখ মোছার জন্য নরম ৫টি ম্যাচিং সুতি রুমাল পাচ্ছেন একদম ফ্রি।</p></div></div>
       </div>
     </div>
   </section>
@@ -219,11 +159,7 @@ $images = [
                  <span class="text-brand-dark price-tag text-2xl">৯৯৯৳</span>
              </div>
              
-            <?php
-              if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])) {
-                  require __DIR__ . '/../includes/sections/checkout_section.php';
-              }
-            ?>
+            <?php if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])) { require __DIR__ . '/../includes/sections/checkout_section.php'; } ?>
           </div>
           
           <div class="mt-8 text-center">
@@ -235,15 +171,7 @@ $images = [
       </div>
   </section>
 
-  <div id="sticky-bar" class="fixed bottom-0 left-0 w-full bg-white shadow-[0_-5px_15px_rgba(0,0,0,0.1)] z-50 px-4 py-3 md:hidden flex items-center justify-between border-t border-gray-200">
-      <div class="flex flex-col">
-          <span class="text-[10px] text-gray-500 font-bold uppercase tracking-wider">স্পেশাল প্রাইস</span>
-          <span class="text-3xl font-extrabold text-brand-dark price-tag">৯৯৯৳</span>
-      </div>
-      <a href="#checkout" class="bg-accent text-white px-8 py-2.5 rounded-full font-bold shadow-lg flex items-center gap-2 pulse-btn">
-          অর্ডার করুন <i class="fa-solid fa-arrow-right"></i>
-      </a>
-  </div>
+  <div id="sticky-bar" class="fixed bottom-0 left-0 w-full bg-white shadow-[0_-5px_15px_rgba(0,0,0,0.1)] z-50 px-4 py-3 md:hidden flex items-center justify-between border-t border-gray-200"><div class="flex flex-col"><span class="text-[10px] text-gray-500 font-bold uppercase tracking-wider">স্পেশাল প্রাইস</span><span class="text-3xl font-extrabold text-brand-dark price-tag">৯৯৯৳</span></div><a href="#checkout" class="bg-accent text-white px-8 py-2.5 rounded-full font-bold shadow-lg flex items-center gap-2 pulse-btn">অর্ডার করুন <i class="fa-solid fa-arrow-right"></i></a></div>
 
   <footer class="bg-gray-900 text-gray-400 py-10 text-center mt-auto">
       <div class="max-w-4xl mx-auto px-4">

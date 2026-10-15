@@ -59,12 +59,7 @@ $benefits = [
   <div id="offerTopbar" class="sticky top-0 z-[9999] w-full bg-gradient-to-r from-green-600 via-green-500 to-green-600 shadow-md">
     <div class="mx-auto flex max-w-md items-center justify-between gap-3 px-3 py-2">
       <p class="text-[18px] font-extrabold leading-snug text-white">🔥 অফার শেষ হতে সময় বাকি</p>
-      <div class="flex items-center gap-1.5">
-        <div class="rounded-md bg-neutral-900 px-2 py-1 text-center shadow"><div id="dd" class="text-[18px] font-extrabold leading-none text-white">০০</div><div class="text-[10px] font-bold text-neutral-200">DAY</div></div>
-        <div class="rounded-md bg-neutral-900 px-2 py-1 text-center shadow"><div id="hh" class="text-[18px] font-extrabold leading-none text-white">০০</div><div class="text-[10px] font-bold text-neutral-200">HRS</div></div>
-        <div class="rounded-md bg-neutral-900 px-2 py-1 text-center shadow"><div id="mm" class="text-[18px] font-extrabold leading-none text-white">০০</div><div class="text-[10px] font-bold text-neutral-200">MIN</div></div>
-        <div class="rounded-md bg-neutral-900 px-2 py-1 text-center shadow"><div id="ss" class="text-[18px] font-extrabold leading-none text-white">০০</div><div class="text-[10px] font-bold text-neutral-200">SEC</div></div>
-      </div>
+      <div class="flex items-center gap-1.5"><div class="rounded-md bg-neutral-900 px-2 py-1 text-center shadow"><div id="dd" class="text-[18px] font-extrabold leading-none text-white">০০</div><div class="text-[10px] font-bold text-neutral-200">DAY</div></div><div class="rounded-md bg-neutral-900 px-2 py-1 text-center shadow"><div id="hh" class="text-[18px] font-extrabold leading-none text-white">০০</div><div class="text-[10px] font-bold text-neutral-200">HRS</div></div><div class="rounded-md bg-neutral-900 px-2 py-1 text-center shadow"><div id="mm" class="text-[18px] font-extrabold leading-none text-white">০০</div><div class="text-[10px] font-bold text-neutral-200">MIN</div></div><div class="rounded-md bg-neutral-900 px-2 py-1 text-center shadow"><div id="ss" class="text-[18px] font-extrabold leading-none text-white">০০</div><div class="text-[10px] font-bold text-neutral-200">SEC</div></div></div>
     </div>
   </div>
 
@@ -86,19 +81,9 @@ $benefits = [
           <div class="flex justify-center lg:justify-start mb-3">
             <img src="<?= htmlspecialchars($assetBase); ?>/storage/uploads/media/media_20260206_020407_44f08d55.jpeg" alt="Guarantee Card" class="w-[45%] max-w-[160px] h-auto drop-shadow-md rounded-lg" loading="lazy" />
           </div>
-          <ul class="space-y-3 text-lg text-gray-600">
-              <li class="flex items-center gap-3 justify-center lg:justify-start"><i class="fa-solid fa-check-circle text-green-500 text-xl"></i> বাচ্চার মাথার সুন্দর গোল শেপ করে</li>
-              <li class="flex items-center gap-3 justify-center lg:justify-start"><i class="fa-solid fa-check-circle text-green-500 text-xl"></i> ঘাম শুষে নেয় ও শান্ত ঘুম নিশ্চিত করে</li>
-              <li class="flex items-center gap-3 justify-center lg:justify-start"><i class="fa-solid fa-check-circle text-green-500 text-xl"></i> ১০০% কেমিক্যাল মুক্ত ও নিরাপদ</li>
-          </ul>
+          <ul class="space-y-3 text-lg text-gray-600"><li class="flex items-center gap-3 justify-center lg:justify-start"><i class="fa-solid fa-check-circle text-green-500 text-xl"></i> বাচ্চার মাথার সুন্দর গোল শেপ করে</li><li class="flex items-center gap-3 justify-center lg:justify-start"><i class="fa-solid fa-check-circle text-green-500 text-xl"></i> ঘাম শুষে নেয় ও শান্ত ঘুম নিশ্চিত করে</li><li class="flex items-center gap-3 justify-center lg:justify-start"><i class="fa-solid fa-check-circle text-green-500 text-xl"></i> ১০০% কেমিক্যাল মুক্ত ও নিরাপদ</li></ul>
           <!-- Price Block -->
-          <div class="bg-white border-2 border-green-50 rounded-xl p-5 shadow-sm inline-block w-full lg:w-auto">
-              <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
-                  <div class="text-center sm:text-left"><span class="text-gray-400 line-through text-lg block">১৩৫০ টাকা</span><span class="text-3xl font-extrabold text-gray-900">৬৯০টাকা</span></div>
-                  <div class="h-10 w-px bg-gray-200 hidden sm:block"></div>
-                  <div class="text-center sm:text-left"><p class="text-green-700 font-bold text-sm">✅ ক্যাশ অন ডেলিভারি সুবিধা । পন্য হাতে পেয়ে টাকা পরিশোধ করবেন </p></div>
-              </div>
-          </div>
+          <div class="bg-white border-2 border-green-50 rounded-xl p-5 shadow-sm inline-block w-full lg:w-auto"><div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4"><div class="text-center sm:text-left"><span class="text-gray-400 line-through text-lg block">১৩৫০ টাকা</span><span class="text-3xl font-extrabold text-gray-900">৬৯০টাকা</span></div><div class="h-10 w-px bg-gray-200 hidden sm:block"></div><div class="text-center sm:text-left"><p class="text-green-700 font-bold text-sm">✅ ক্যাশ অন ডেলিভারি সুবিধা । পন্য হাতে পেয়ে টাকা পরিশোধ করবেন </p></div></div></div>
           <div class="pt-2">
               <a href="#checkout" class="relative inline-flex items-center justify-center w-full sm:w-auto gap-3 bg-green-600 text-white text-xl font-bold px-10 py-4 rounded-full shadow-lg hover:bg-green-700 hover:-translate-y-1 transition-all duration-300 overflow-hidden group">
                  <span class="absolute w-0 h-0 transition-all duration-500 ease-out bg-white rounded-full group-hover:w-56 group-hover:h-56 opacity-10"></span>
@@ -170,12 +155,7 @@ $benefits = [
         <p class="text-lg text-gray-600">আপনার শিশুর মাথা ও ঘাড়ের সঠিক সাপোর্টের সবচেয়ে নিরাপদ ও প্রাকৃতিক সমাধান।</p>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        <?php foreach ($benefits as $benefit): ?>
-        <div class="bg-white rounded-3xl shadow-lg p-6 flex items-start gap-4 hover:shadow-2xl hover:-translate-y-1 transition-all duration-300">
-          <span class="flex-shrink-0 w-12 h-12 flex items-center justify-center bg-green-100 text-green-600 rounded-full text-2xl animate-pulse"><i class="fa-solid fa-circle-check"></i></span>
-          <p class="text-gray-900 font-extrabold text-lg leading-snug"><?= htmlspecialchars($benefit); ?></p>
-        </div>
-        <?php endforeach; ?>
+        <?php foreach ($benefits as $benefit): ?><div class="bg-white rounded-3xl shadow-lg p-6 flex items-start gap-4 hover:shadow-2xl hover:-translate-y-1 transition-all duration-300"><span class="flex-shrink-0 w-12 h-12 flex items-center justify-center bg-green-100 text-green-600 rounded-full text-2xl animate-pulse"><i class="fa-solid fa-circle-check"></i></span><p class="text-gray-900 font-extrabold text-lg leading-snug"><?= htmlspecialchars($benefit); ?></p></div><?php endforeach; ?>
       </div>
       <div class="text-center mt-12">
         <a href="#checkout" class="inline-flex items-center gap-3 bg-green-600 text-white text-xl font-bold px-12 py-4 rounded-2xl shadow-lg hover:bg-green-700 hover:scale-105 transition-transform duration-300">
@@ -209,16 +189,11 @@ $benefits = [
     <div class="max-w-4xl mx-auto px-6 text-center space-y-6">
       <h2 class="text-4xl md:text-5xl font-extrabold text-gray-900 leading-snug">এখনই অর্ডার করুন – দ্রুত ডেলিভারি পাচ্ছেন!</h2>
       <p class="text-lg text-gray-600 max-w-2xl mx-auto font-extrabold">নিচের বাটনে ক্লিক করে আপনার নাম, ঠিকানা এবং মোবাইল নম্বর লিখে অর্ডার সাবমিট করুন।</p>
-      <div class="flex flex-col sm:flex-row justify-center items-center gap-4 mt-6">
-        <a href="#checkout" class="inline-flex items-center gap-3 bg-green-600 hover:bg-green-700 text-white text-2xl font-bold px-12 py-4 rounded-full shadow-[0_8px_20px_rgba(16,185,129,0.35)] transition transform hover:scale-105"><i class="fa-solid fa-bag-shopping"></i> এখনই অর্ডার করুন</a>
-        <a href="tel:<?= htmlspecialchars($phoneRaw); ?>" class="inline-flex items-center gap-3 bg-white text-green-700 border-2 border-green-300 text-xl font-extrabold px-10 py-4 rounded-full shadow-md hover:bg-green-50 transition"><i class="fa-solid fa-phone-volume"></i> <?= htmlspecialchars($phoneDisplay); ?></a>
-      </div>
+      <div class="flex flex-col sm:flex-row justify-center items-center gap-4 mt-6"><a href="#checkout" class="inline-flex items-center gap-3 bg-green-600 hover:bg-green-700 text-white text-2xl font-bold px-12 py-4 rounded-full shadow-[0_8px_20px_rgba(16,185,129,0.35)] transition transform hover:scale-105"><i class="fa-solid fa-bag-shopping"></i> এখনই অর্ডার করুন</a><a href="tel:<?= htmlspecialchars($phoneRaw); ?>" class="inline-flex items-center gap-3 bg-white text-green-700 border-2 border-green-300 text-xl font-extrabold px-10 py-4 rounded-full shadow-md hover:bg-green-50 transition"><i class="fa-solid fa-phone-volume"></i> <?= htmlspecialchars($phoneDisplay); ?></a></div>
       <p class="text-sm text-gray-500 font-extrabold">সারা দেশে ক্যাশ অন ডেলিভারি · অগ্রিম লাগবে না</p>
     </div>
     <div id="checkout" class="mt-12">
-      <?php if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])): require __DIR__ . '/../includes/sections/checkout_section.php'; else: ?>
-        <div class="max-w-6xl mx-auto my-10 text-center p-10 bg-amber-100 text-amber-800 border border-amber-200 rounded-lg"><h2 class="text-2xl font-extrabold">Checkout Not Available</h2><p class="mt-2">A checkout profile has not been assigned to this landing page yet.</p></div>
-      <?php endif; ?>
+      <?php if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])): require __DIR__ . '/../includes/sections/checkout_section.php'; else: echo '<div class="max-w-6xl mx-auto my-10 text-center p-10 bg-amber-100 text-amber-800 border border-amber-200 rounded-lg"><h2 class="text-2xl font-extrabold">Checkout Not Available</h2><p class="mt-2">A checkout profile has not been assigned to this landing page yet.</p></div>'; endif; ?>
     </div>
   </section>
 

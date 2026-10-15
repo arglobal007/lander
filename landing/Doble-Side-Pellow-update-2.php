@@ -19,11 +19,7 @@ if ($profile_id) {
     $checkoutProfile = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if ($checkoutProfile) {
-        $prod_stmt = $pdo->prepare("
-            SELECT p.name, p.price, p.image_url FROM products p
-            JOIN checkout_profile_products cpp ON p.id = cpp.product_id
-            WHERE cpp.checkout_profile_id = ? AND p.deleted_at IS NULL
-        ");
+        $prod_stmt = $pdo->prepare("SELECT p.name, p.price, p.image_url FROM products p JOIN checkout_profile_products cpp ON p.id = cpp.product_id WHERE cpp.checkout_profile_id = ? AND p.deleted_at IS NULL");
         $prod_stmt->execute([$checkoutProfile['id']]);
         $checkoutProfile['products'] = $prod_stmt->fetchAll(PDO::FETCH_ASSOC);
     }
@@ -41,15 +37,12 @@ function img_url($name) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>প্রিমিয়াম বেবি হেড অ্যান্ড নেক সাপোর্ট পিলো | নিশ্চিন্ত ঘুম</title>
   
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="alternate icon" href="/favicon.ico" />
-  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" /><link rel="alternate icon" href="/favicon.ico" /><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
   <?php render_tracking_codes($pdo, $current_page_filename, 'head'); ?>
 
   <!-- Precompiled Production Tailwind CSS (Zero-Runtime Compilation) -->
   <link rel="stylesheet" href="<?php echo $assetBase ?: '..'; ?>/assets/css/tailwind.prod.css?v=<?php echo (string)(filemtime(__DIR__ . '/../assets/css/tailwind.prod.css') ?: time()); ?>" />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" /><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
 
   <style>
     :root {
@@ -78,11 +71,7 @@ function img_url($name) {
   <?php render_tracking_codes($pdo, $current_page_filename, 'body'); ?>
 
   <!-- Top Alert Bar -->
-  <div class="bg-dark text-white text-center py-2.5 px-4 text-xs md:text-sm font-bold z-50 shadow-md">
-    <span class="flex items-center justify-center gap-2">
-        <i class="fa-solid fa-gift text-gold animate-bounce"></i> ধামাকা অফার: ডেলিভারি চার্জ ঢাকা ৮০৳ | ঢাকার বাইরে ১১০৳!
-    </span>
-  </div>
+  <div class="bg-dark text-white text-center py-2.5 px-4 text-xs md:text-sm font-bold z-50 shadow-md"><span class="flex items-center justify-center gap-2"><i class="fa-solid fa-gift text-gold animate-bounce"></i> ধামাকা অফার: ডেলিভারি চার্জ ঢাকা ৮০৳ | ঢাকার বাইরে ১১০৳!</span></div>
 
   <!-- SECTION 1: HERO -->
   <section class="pt-6 pb-12 bg-white">
@@ -106,11 +95,7 @@ function img_url($name) {
                   বাচ্চার সুন্দর গোল মাথার শেপ এবং শান্তিতে একটানা ঘুমের জন্য স্পেশাল ডিজাইন করা।
               </p>
 
-              <div class="bg-slate-50 border border-slate-100 rounded-[2rem] p-6 max-w-sm mx-auto mb-8">
-                  <p class="text-slate-400 line-through text-lg font-bold mb-1">রেগুলার মূল্য: ১৬৫০৳</p>
-                  <div class="text-5xl font-black text-accent mb-2">৮৯০৳</div>
-                  <p class="text-xs font-bold text-slate-500 uppercase tracking-widest">ক্যাশ অন ডেলিভারি</p>
-              </div>
+              <div class="bg-slate-50 border border-slate-100 rounded-[2rem] p-6 max-w-sm mx-auto mb-8"><p class="text-slate-400 line-through text-lg font-bold mb-1">রেগুলার মূল্য: ১৬৫০৳</p><div class="text-5xl font-black text-accent mb-2">৮৯০৳</div><p class="text-xs font-bold text-slate-500 uppercase tracking-widest">ক্যাশ অন ডেলিভারি</p></div>
 
               <a href="#checkout" class="btn-cta inline-flex items-center justify-center gap-3 w-full sm:w-auto text-white text-xl md:text-2xl font-black px-12 py-5 rounded-full">
                   <i class="fa-solid fa-cart-shopping"></i> এখনই অর্ডার করুন
@@ -122,14 +107,7 @@ function img_url($name) {
   <!-- SECTION 2: 2 PHOTOS + DETAILS -->
   <section class="py-16 section-bg-soft border-t border-slate-100">
       <div class="max-w-4xl mx-auto px-4 sm:px-6">
-          <div class="grid grid-cols-2 gap-4 md:gap-6 mb-10">
-              <div class="image-frame">
-                  <img src="<?php echo img_url('media_20260928_021145_6c1c5bc1.jpeg'); ?>" class="w-full h-full object-cover" alt="Detail Image 1">
-              </div>
-              <div class="image-frame">
-                  <img src="<?php echo img_url('media_20260928_021241_cb5ee637.jpeg'); ?>" class="w-full h-full object-cover" alt="Detail Image 2">
-              </div>
-          </div>
+          <div class="grid grid-cols-2 gap-4 md:gap-6 mb-10"><div class="image-frame"><img src="<?php echo img_url('media_20260928_021145_6c1c5bc1.jpeg'); ?>" class="w-full h-full object-cover" alt="Detail Image 1"></div><div class="image-frame"><img src="<?php echo img_url('media_20260928_021241_cb5ee637.jpeg'); ?>" class="w-full h-full object-cover" alt="Detail Image 2"></div></div>
 
           <div class="bg-white p-8 md:p-10 rounded-[2rem] soft-shadow border border-slate-100">
               <h2 class="text-2xl md:text-3xl font-black text-dark mb-6 text-center">কেন এই পিলোটি আপনার শিশুর জন্য জরুরি?</h2>
@@ -139,11 +117,7 @@ function img_url($name) {
                   <li><strong>প্রাকৃতিকভাবে ঠান্ডা রাখে:</strong> সরিষার দানার ভেতর দিয়ে বাতাস চলাচল করতে পারে। ফলে বাচ্চার মাথা ঘেমে যায় না।</li>
               </ul>
               
-              <div class="mt-8 text-center">
-                  <a href="#checkout" class="inline-block border-2 border-brand text-brand hover:bg-brand hover:text-white transition-colors text-lg font-bold px-8 py-3 rounded-full">
-                      অর্ডার করতে এখানে ক্লিক করুন
-                  </a>
-              </div>
+              <div class="mt-8 text-center"><a href="#checkout" class="inline-block border-2 border-brand text-brand hover:bg-brand hover:text-white transition-colors text-lg font-bold px-8 py-3 rounded-full">অর্ডার করতে এখানে ক্লিক করুন</a></div>
           </div>
       </div>
   </section>
@@ -151,14 +125,7 @@ function img_url($name) {
   <!-- SECTION 3: 2 PHOTOS + DETAILS -->
   <section class="py-16 section-bg-rose border-t border-rose-100">
       <div class="max-w-4xl mx-auto px-4 sm:px-6">
-          <div class="grid grid-cols-2 gap-4 md:gap-6 mb-10">
-              <div class="image-frame">
-                  <img src="<?php echo img_url('media_20260928_021151_8e956725.jpeg'); ?>" class="w-full h-full object-cover" alt="Detail Image 3">
-              </div>
-              <div class="image-frame">
-                  <img src="<?php echo img_url('media_20260928_021201_3e1e0197.jpeg'); ?>" class="w-full h-full object-cover" alt="Detail Image 4">
-              </div>
-          </div>
+          <div class="grid grid-cols-2 gap-4 md:gap-6 mb-10"><div class="image-frame"><img src="<?php echo img_url('media_20260928_021151_8e956725.jpeg'); ?>" class="w-full h-full object-cover" alt="Detail Image 3"></div><div class="image-frame"><img src="<?php echo img_url('media_20260928_021201_3e1e0197.jpeg'); ?>" class="w-full h-full object-cover" alt="Detail Image 4"></div></div>
 
           <div class="bg-white p-8 md:p-10 rounded-[2rem] soft-shadow border border-rose-100 text-center">
               <div class="w-16 h-16 bg-rose-100 text-accent rounded-full flex items-center justify-center text-3xl mx-auto mb-6">

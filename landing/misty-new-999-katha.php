@@ -46,11 +46,7 @@ $images = [
 
   <!-- Precompiled Production Tailwind CSS -->
   <link rel="stylesheet" href="<?php echo $assetBase ?: '..'; ?>/assets/css/tailwind.prod.css?v=<?php echo (string)(filemtime(__DIR__ . '/../assets/css/tailwind.prod.css') ?: time()); ?>" />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css" />
 
   <style>
     :root { --brand-color: #0EA5E9; --brand-dark: #0284C7; --brand-light: #E0F2FE; --accent-color: #F97316; }
@@ -75,9 +71,7 @@ $images = [
   <?php render_tracking_codes($pdo, $current_page_filename, 'body'); ?>
 
   <!-- WhatsApp Floating Button -->
-  <a href="https://wa.me/8801836291136" class="wa-float" target="_blank" aria-label="WhatsApp">
-    <i class="fa-brands fa-whatsapp"></i>
-  </a>
+  <a href="https://wa.me/8801836291136" class="wa-float" target="_blank" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
 
   <!-- Top Alert -->
   <div class="bg-brand-dark text-white text-center py-2 px-4 text-sm font-bold shadow-md">
@@ -135,14 +129,7 @@ $images = [
           </ul>
 
           <!-- CTA Buttons -->
-          <div class="flex flex-col sm:flex-row gap-4">
-            <a href="#checkout" class="pulse-btn flex-1 bg-accent hover:bg-orange-600 text-white text-center py-4 rounded-full font-bold text-2xl shadow-lg transition transform hover:-translate-y-1">
-              <i class="fa-solid fa-bag-shopping mr-2"></i> অর্ডার করতে চাই
-            </a>
-            <a href="tel:01836291136" class="flex-1 bg-white border-2 border-brand text-brand hover:bg-brand-light text-center py-4 rounded-full font-bold text-2xl transition phone-font">
-              <i class="fa-solid fa-phone mr-2"></i> 01836-291136
-            </a>
-          </div>
+          <div class="flex flex-col sm:flex-row gap-4"><a href="#checkout" class="pulse-btn flex-1 bg-accent hover:bg-orange-600 text-white text-center py-4 rounded-full font-bold text-2xl shadow-lg transition transform hover:-translate-y-1"><i class="fa-solid fa-bag-shopping mr-2"></i> অর্ডার করতে চাই</a><a href="tel:01836291136" class="flex-1 bg-white border-2 border-brand text-brand hover:bg-brand-light text-center py-4 rounded-full font-bold text-2xl transition phone-font"><i class="fa-solid fa-phone mr-2"></i> 01836-291136</a></div>
           
           <!-- Trust Badges -->
           <div class="mt-6 flex items-center gap-6 text-sm text-gray-500 font-bold">
@@ -158,20 +145,7 @@ $images = [
   <section class="py-12 bg-gradient-to-r from-brand-light to-white">
     <div class="max-w-4xl mx-auto px-4 text-center reveal">
       <h2 class="text-3xl font-bold text-gray-800 mb-8">প্যাকেজে যা যা পাচ্ছেন</h2>
-      <div class="flex flex-col md:flex-row justify-center items-center gap-8">
-        <div class="bg-white p-6 rounded-2xl shadow-float w-full md:w-5/12 relative">
-          <img src="<?php echo img_url($images[0]); ?>" alt="5 pcs Muslin Katha" loading="lazy" class="w-full h-48 object-cover rounded-lg mb-4">
-          <h3 class="text-2xl font-bold text-brand-dark">৫ পিস মসলিন কাথা</h3>
-          <p class="text-gray-500 font-bold">প্রিমিয়াম কোয়ালিটি</p>
-        </div>
-        <div class="text-4xl text-gray-400 font-bold"><i class="fa-solid fa-plus"></i></div>
-        <div class="bg-white p-6 rounded-2xl shadow-float w-full md:w-5/12 relative border-2 border-accent">
-          <div class="absolute -top-3 -right-3 bg-accent text-white px-4 py-1 rounded-full font-bold shadow-md animate-bounce">ফ্রি!</div>
-          <img src="<?php echo img_url($images[1]); ?>" alt="5 pcs Rumal Set" loading="lazy" class="w-full h-48 object-cover rounded-lg mb-4">
-          <h3 class="text-2xl font-bold text-accent">৫ পিস রুমাল সেট</h3>
-          <p class="text-gray-500 font-bold">গিফট আইটেম</p>
-        </div>
-      </div>
+      <div class="flex flex-col md:flex-row justify-center items-center gap-8"><div class="bg-white p-6 rounded-2xl shadow-md w-full md:w-5/12 relative"><img src="<?php echo img_url($images[0]); ?>" alt="5 pcs Muslin Katha" loading="lazy" class="w-full h-48 object-cover rounded-lg mb-4"><h3 class="text-2xl font-bold text-brand-dark">৫ পিস মসলিন কাথা</h3><p class="text-gray-500 font-bold">প্রিমিয়াম কোয়ালিটি</p></div><div class="text-4xl text-gray-400 font-bold"><i class="fa-solid fa-plus"></i></div><div class="bg-white p-6 rounded-2xl shadow-md w-full md:w-5/12 relative border-2 border-accent"><div class="absolute -top-3 -right-3 bg-accent text-white px-4 py-1 rounded-full font-bold shadow-md animate-bounce">ফ্রি!</div><img src="<?php echo img_url($images[1]); ?>" alt="5 pcs Rumal Set" loading="lazy" class="w-full h-48 object-cover rounded-lg mb-4"><h3 class="text-2xl font-bold text-accent">৫ পিস রুমাল সেট</h3><p class="text-gray-500 font-bold">গিফট আইটেম</p></div></div>
       <div class="mt-8">
         <div class="inline-block bg-white px-8 py-3 rounded-full shadow-md text-3xl font-bold text-gray-800">
           মোট ১০ পিস = <span class="text-accent price-font">৯৯৯ টাকা</span>
@@ -209,11 +183,7 @@ $images = [
           <span class="text-brand-dark">পণ্য: ৫ পিস কাথা + ৫ পিস রুমাল</span>
           <span class="text-brand-dark price-font text-xl">৯৯৯৳</span>
         </div>
-        <?php
-          if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])) {
-              require __DIR__ . '/../includes/sections/checkout_section.php';
-          }
-        ?>
+        <?php if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])) { require __DIR__ . '/../includes/sections/checkout_section.php'; } ?>
       </div>
       
       <div class="mt-8 text-center">
@@ -226,15 +196,7 @@ $images = [
   </section>
 
   <!-- Sticky Mobile Footer -->
-  <div id="sticky-bar" class="fixed bottom-0 left-0 w-full bg-white shadow-[0_-5px_15px_rgba(0,0,0,0.1)] z-50 px-4 py-3 md:hidden flex items-center justify-between border-t border-gray-200">
-    <div class="flex flex-col">
-      <span class="text-[10px] text-gray-500 font-bold uppercase tracking-wider">স্পেশাল প্রাইস</span>
-      <span class="text-3xl font-extrabold text-brand-dark price-font">৯৯৯৳</span>
-    </div>
-    <a href="#checkout" class="bg-accent text-white px-8 py-2.5 rounded-full font-bold shadow-lg flex items-center gap-2 pulse-btn">
-      অর্ডার করুন <i class="fa-solid fa-arrow-right"></i>
-    </a>
-  </div>
+  <div id="sticky-bar" class="fixed bottom-0 left-0 w-full bg-white shadow-[0_-5px_15px_rgba(0,0,0,0.1)] z-50 px-4 py-3 md:hidden flex items-center justify-between border-t border-gray-200"><div class="flex flex-col"><span class="text-[10px] text-gray-500 font-bold uppercase tracking-wider">স্পেশাল প্রাইস</span><span class="text-3xl font-extrabold text-brand-dark price-font">৯৯৯৳</span></div><a href="#checkout" class="bg-accent text-white px-8 py-2.5 rounded-full font-bold shadow-lg flex items-center gap-2 pulse-btn">অর্ডার করুন <i class="fa-solid fa-arrow-right"></i></a></div>
 
   <!-- Footer -->
   <footer class="bg-gray-900 text-gray-400 py-10 text-center mt-auto">

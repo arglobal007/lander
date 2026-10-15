@@ -35,9 +35,7 @@ $gallery = ['media_20260726_041850_534fc519.jpeg', 'media_20260726_041855_1bf57a
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>AR Fashion | Premium Micro Fabric Shirt</title>
   
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="alternate icon" href="/favicon.ico" />
-  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" /><link rel="alternate icon" href="/favicon.ico" /><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
   <?php render_tracking_codes($pdo, $current_page_filename, 'head'); ?>
 
   <!-- Precompiled Production Tailwind CSS (Zero-Runtime Compilation) -->
@@ -72,13 +70,7 @@ $gallery = ['media_20260726_041850_534fc519.jpeg', 'media_20260726_041855_1bf57a
     <span class="text-gold"><i class="fa-solid fa-bolt animate-pulse"></i></span>
   </div>
 
-  <nav class="bg-white/95 backdrop-blur-sm border-b border-gray-100 py-4 sticky top-0 z-50 shadow-sm">
-      <div class="container mx-auto px-4 text-center">
-          <h1 class="text-2xl font-serif-en font-black text-brandDark tracking-[0.15em] uppercase">
-              AR <span class="text-gold">Fashion</span>
-          </h1>
-      </div>
-  </nav>
+  <nav class="bg-white/95 backdrop-blur-sm border-b border-gray-100 py-4 sticky top-0 z-50 shadow-sm"><div class="container mx-auto px-4 text-center"><h1 class="text-2xl font-serif-en font-black text-brandDark tracking-[0.15em] uppercase">AR <span class="text-gold">Fashion</span></h1></div></nav>
 
   <!-- Hero Section -->
   <header class="bg-offWhite pb-10 pt-8 lg:py-16">
@@ -97,10 +89,7 @@ $gallery = ['media_20260726_041850_534fc519.jpeg', 'media_20260726_041855_1bf57a
           <div class="bg-white p-3 rounded-3xl img-premium relative z-10">
               <img src="<?php echo img_url('media_20260726_041815_9d3f3e6d.jpeg'); ?>" alt="White Shirt" class="w-full h-[450px] md:h-[600px] object-cover rounded-2xl object-top">
           </div>
-          <div class="absolute -bottom-6 right-4 bg-brandDark text-white px-5 py-3 rounded-xl shadow-xl font-bold flex flex-col items-center z-20 border border-gray-700">
-              <span class="text-[10px] text-gray-400 uppercase tracking-widest mb-1">১ পিস শার্ট</span>
-              <span class="text-2xl font-serif-en text-gold">৳৬৫০</span>
-          </div>
+          <div class="absolute -bottom-6 right-4 bg-brandDark text-white px-5 py-3 rounded-xl shadow-xl font-bold flex flex-col items-center z-20 border border-gray-700"><span class="text-[10px] text-gray-400 uppercase tracking-widest mb-1">১ পিস শার্ট</span><span class="text-2xl font-serif-en text-gold">৳৬৫০</span></div>
       </div>
 
       <div class="px-2 reveal mt-12">
@@ -122,23 +111,9 @@ $gallery = ['media_20260726_041850_534fc519.jpeg', 'media_20260726_041855_1bf57a
               </p>
           </div>
 
-          <div class="grid grid-cols-2 gap-3 reveal">
-              <div class="rounded-2xl overflow-hidden img-premium h-[220px] md:h-[400px]">
-                  <img src="<?php echo img_url('media_20260726_041821_df774b52.jpeg'); ?>" alt="Shirt Detail 1" class="w-full h-full object-cover">
-              </div>
-              <div class="rounded-2xl overflow-hidden img-premium h-[220px] md:h-[400px]">
-                  <img src="<?php echo img_url('media_20260726_041829_d76847cd.jpeg'); ?>" alt="Shirt Detail 2" class="w-full h-full object-cover">
-              </div>
-          </div>
+          <div class="grid grid-cols-2 gap-3 reveal"><div class="rounded-2xl overflow-hidden img-premium h-[220px] md:h-[400px]"><img src="<?php echo img_url('media_20260726_041821_df774b52.jpeg'); ?>" alt="Shirt Detail 1" class="w-full h-full object-cover"></div><div class="rounded-2xl overflow-hidden img-premium h-[220px] md:h-[400px]"><img src="<?php echo img_url('media_20260726_041829_d76847cd.jpeg'); ?>" alt="Shirt Detail 2" class="w-full h-full object-cover"></div></div>
 
-          <div class="mt-6 bg-brandDark text-white p-5 rounded-2xl shadow-lg flex flex-col md:flex-row items-center justify-between gap-4 reveal border border-gray-800">
-             <div class="text-center md:text-left w-full md:w-auto">
-                <span class="text-gold text-[10px] font-bold uppercase tracking-widest bg-gold/10 px-2 py-1 rounded mb-2 inline-block"><i class="fa-solid fa-fire"></i> Hot Combo</span>
-                <p class="font-serif-en text-xl md:text-2xl mt-1">২ পিস মাত্র <span class="text-gold">১৩০০ টাকা</span></p>
-                <p class="text-xs text-green-400 font-bold mt-1"><i class="fa-solid fa-truck-fast"></i> ডেলিভারি চার্জ সম্পূর্ণ ফ্রি!</p>
-             </div>
-             <a href="#checkout" class="btn-gold w-full md:w-auto text-center px-8 py-3 rounded-xl text-sm font-bold uppercase tracking-widest shadow-md">অর্ডার করুন</a>
-          </div>
+          <div class="mt-6 bg-brandDark text-white p-5 rounded-2xl shadow-lg flex flex-col md:flex-row items-center justify-between gap-4 reveal border border-gray-800"><div class="text-center md:text-left w-full md:w-auto"><span class="text-gold text-[10px] font-bold uppercase tracking-widest bg-gold/10 px-2 py-1 rounded mb-2 inline-block"><i class="fa-solid fa-fire"></i> Hot Combo</span><p class="font-serif-en text-xl md:text-2xl mt-1">২ পিস মাত্র <span class="text-gold">১৩০০ টাকা</span></p><p class="text-xs text-green-400 font-bold mt-1"><i class="fa-solid fa-truck-fast"></i> ডেলিভারি চার্জ সম্পূর্ণ ফ্রি!</p></div><a href="#checkout" class="btn-gold w-full md:w-auto text-center px-8 py-3 rounded-xl text-sm font-bold uppercase tracking-widest shadow-md">অর্ডার করুন</a></div>
       </div>
   </section>
 
@@ -153,23 +128,9 @@ $gallery = ['media_20260726_041850_534fc519.jpeg', 'media_20260726_041855_1bf57a
               </p>
           </div>
 
-          <div class="grid grid-cols-2 gap-3 reveal">
-              <div class="rounded-2xl overflow-hidden img-premium h-[220px] md:h-[400px]">
-                  <img src="<?php echo img_url('media_20260726_041835_e27674af.jpeg'); ?>" alt="Shirt Fabric 1" class="w-full h-full object-cover">
-              </div>
-              <div class="rounded-2xl overflow-hidden img-premium h-[220px] md:h-[400px]">
-                  <img src="<?php echo img_url('media_20260726_041842_6fd2c88e.jpeg'); ?>" alt="Shirt Fabric 2" class="w-full h-full object-cover">
-              </div>
-          </div>
+          <div class="grid grid-cols-2 gap-3 reveal"><div class="rounded-2xl overflow-hidden img-premium h-[220px] md:h-[400px]"><img src="<?php echo img_url('media_20260726_041835_e27674af.jpeg'); ?>" alt="Shirt Fabric 1" class="w-full h-full object-cover"></div><div class="rounded-2xl overflow-hidden img-premium h-[220px] md:h-[400px]"><img src="<?php echo img_url('media_20260726_041842_6fd2c88e.jpeg'); ?>" alt="Shirt Fabric 2" class="w-full h-full object-cover"></div></div>
 
-          <div class="mt-6 bg-white border border-gold p-5 rounded-2xl shadow-[0_10px_25px_rgba(212,175,55,0.15)] flex flex-col md:flex-row items-center justify-between gap-4 reveal">
-             <div class="text-center md:text-left w-full md:w-auto">
-                <span class="text-gray-500 text-[10px] font-bold uppercase tracking-widest border border-gray-200 px-2 py-1 rounded mb-2 inline-block">Best Deal</span>
-                <p class="font-serif-en text-xl md:text-2xl text-brandDark font-bold mt-1">২ পিস <span class="text-gold">১৩০০ টাকা</span></p>
-                <p class="text-xs text-green-600 font-bold mt-1"><i class="fa-solid fa-truck"></i> ডেলিভারি একদম ফ্রি!</p>
-             </div>
-             <a href="#checkout" class="btn-dark w-full md:w-auto text-center px-8 py-3 rounded-xl text-sm font-bold uppercase tracking-widest">কিনতে চাই</a>
-          </div>
+          <div class="mt-6 bg-white border border-gold p-5 rounded-2xl shadow-[0_10px_25px_rgba(212,175,55,0.15)] flex flex-col md:flex-row items-center justify-between gap-4 reveal"><div class="text-center md:text-left w-full md:w-auto"><span class="text-gray-500 text-[10px] font-bold uppercase tracking-widest border border-gray-200 px-2 py-1 rounded mb-2 inline-block">Best Deal</span><p class="font-serif-en text-xl md:text-2xl text-brandDark font-bold mt-1">২ পিস <span class="text-gold">১৩০০ টাকা</span></p><p class="text-xs text-green-600 font-bold mt-1"><i class="fa-solid fa-truck"></i> ডেলিভারি একদম ফ্রি!</p></div><a href="#checkout" class="btn-dark w-full md:w-auto text-center px-8 py-3 rounded-xl text-sm font-bold uppercase tracking-widest">কিনতে চাই</a></div>
       </div>
   </section>
 
