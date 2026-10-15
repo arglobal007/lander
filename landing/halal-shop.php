@@ -1,5 +1,4 @@
-<?php ob_start(); ?>
-<?php
+<?php ob_start();
 require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/tracking_helper.php';
 
@@ -25,49 +24,27 @@ if ($profile_id) {
 }
 
 $galleryImages = [
-    $assetBase . '/storage/uploads/media/media_20251119_013114_23a5a6a4.jpg',
-    $assetBase . '/storage/uploads/media/media_20251119_013134_3935eb5e.jpg',
-    $assetBase . '/storage/uploads/media/media_20251119_013145_ca5d5179.jpg',
-    $assetBase . '/storage/uploads/media/media_20251119_013114_010444b0.jpg',
-    $assetBase . '/storage/uploads/media/media_20251119_013115_0a74ebba.jpg',
-    $assetBase . '/storage/uploads/media/media_20251119_013115_d088485c.jpg',
-    $assetBase . '/storage/uploads/media/media_20251119_013114_4961e3ad.jpg',
-    $assetBase . '/storage/uploads/media/media_20251119_035805_d91a1967.jpg',
+    $assetBase . '/storage/uploads/media/media_20251119_013114_23a5a6a4.jpg', $assetBase . '/storage/uploads/media/media_20251119_013134_3935eb5e.jpg',
+    $assetBase . '/storage/uploads/media/media_20251119_013145_ca5d5179.jpg', $assetBase . '/storage/uploads/media/media_20251119_013114_010444b0.jpg',
+    $assetBase . '/storage/uploads/media/media_20251119_013115_0a74ebba.jpg', $assetBase . '/storage/uploads/media/media_20251119_013115_d088485c.jpg',
+    $assetBase . '/storage/uploads/media/media_20251119_013114_4961e3ad.jpg', $assetBase . '/storage/uploads/media/media_20251119_035805_d91a1967.jpg',
 ];
 
 $reviewImages = [
-    $assetBase . "/storage/uploads/media/media_20251119_031818_3a93d8fc.jpg",
-    $assetBase . "/storage/uploads/media/media_20251119_031818_fdde0e1f.jpg",
-    $assetBase . "/storage/uploads/media/media_20251119_031818_17d46f82.jpg",
-    $assetBase . "/storage/uploads/media/media_20251119_031818_25f8d20d.jpg",
+    $assetBase . "/storage/uploads/media/media_20251119_031818_3a93d8fc.jpg", $assetBase . "/storage/uploads/media/media_20251119_031818_fdde0e1f.jpg",
+    $assetBase . "/storage/uploads/media/media_20251119_031818_17d46f82.jpg", $assetBase . "/storage/uploads/media/media_20251119_031818_25f8d20d.jpg",
     $assetBase . "/storage/uploads/media/media_20251119_031818_fdde0e1f.jpg",
 ];
 
 $benefits = [
-    '100% রঙ ও কোয়ালিটি গ্যারান্টি',
-    '100% কটন ফ্যাব্রিক্স · কেমিকেল ফ্রি',
-    'সম্পূর্ণ ওয়াটার প্রুফ · পানি লিক করবে না',
-    'অগ্রিম টাকা নয় · ক্যাশ অন ডেলিভারি',
-    'সারা দেশে ফ্রি হোম ডেলিভারি',
-    'অন্যান্য ডায়াপারের মত বারবার কিনতে ঝামেলা নেই',
+    '100% রঙ ও কোয়ালিটি গ্যারান্টি', '100% কটন ফ্যাব্রিক্স · কেমিকেল ফ্রি', 'সম্পূর্ণ ওয়াটার প্রুফ · পানি লিক করবে না',
+    'অগ্রিম টাকা নয় · ক্যাশ অন ডেলিভারি', 'সারা দেশে ফ্রি হোম ডেলিভারি', 'অন্যান্য ডায়াপারের মত বারবার কিনতে ঝামেলা নেই',
 ];
 
 $offers = [
-    [
-        'badge' => '🔥 সীমিত সময়ের অফার', 'badge_bg' => 'bg-yellow-100 text-yellow-800',
-        'title' => '৩ পিস মাত্র', 'price' => '৫৫০ টাকা', 'prev_price' => 'পূর্বের মূল্য ৬৫০ টাকা',
-        'btn_class' => 'bg-green-600 hover:bg-green-700 text-white', 'age_color' => 'bg-green-50 text-green-700 hover:bg-green-100',
-    ],
-    [
-        'badge' => '⭐ বেস্ট ভ্যালু', 'badge_bg' => 'bg-orange-100 text-orange-800',
-        'title' => '৪ পিস মাত্র', 'price' => '৭০০ টাকা', 'prev_price' => 'পূর্বের মূল্য ৮০০ টাকা',
-        'btn_class' => 'bg-orange-600 hover:bg-orange-700 text-white', 'age_color' => 'bg-orange-50 text-orange-700 hover:bg-orange-100',
-    ],
-    [
-        'badge' => '💎 প্রিমিয়াম সেভিংস', 'badge_bg' => 'bg-green-100 text-green-800',
-        'title' => '৫ পিস মাত্র', 'price' => '৮৫০ টাকা', 'prev_price' => 'পূর্বের মূল্য ৯৫০ টাকা',
-        'btn_class' => 'bg-blue-600 hover:bg-blue-700 text-white', 'age_color' => 'bg-blue-50 text-blue-700 hover:bg-blue-100',
-    ]
+    ['badge' => '🔥 সীমিত সময়ের অফার', 'badge_bg' => 'bg-yellow-100 text-yellow-800', 'title' => '৩ পিস মাত্র', 'price' => '৫৫০ টাকা', 'prev_price' => 'পূর্বের মূল্য ৬৫০ টাকা', 'btn_class' => 'bg-green-600 hover:bg-green-700 text-white', 'age_color' => 'bg-green-50 text-green-700 hover:bg-green-100'],
+    ['badge' => '⭐ বেস্ট ভ্যালু', 'badge_bg' => 'bg-orange-100 text-orange-800', 'title' => '৪ পিস মাত্র', 'price' => '৭০০ টাকা', 'prev_price' => 'পূর্বের মূল্য ৮০০ টাকা', 'btn_class' => 'bg-orange-600 hover:bg-orange-700 text-white', 'age_color' => 'bg-orange-50 text-orange-700 hover:bg-orange-100'],
+    ['badge' => '💎 প্রিমিয়াম সেভিংস', 'badge_bg' => 'bg-green-100 text-green-800', 'title' => '৫ পিস মাত্র', 'price' => '৮৫০ টাকা', 'prev_price' => 'পূর্বের মূল্য ৯৫০ টাকা', 'btn_class' => 'bg-blue-600 hover:bg-blue-700 text-white', 'age_color' => 'bg-blue-50 text-blue-700 hover:bg-blue-100']
 ];
 ?>
 <!DOCTYPE html>

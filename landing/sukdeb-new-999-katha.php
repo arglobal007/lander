@@ -19,11 +19,7 @@ if ($profile_id) {
     $checkoutProfile = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if ($checkoutProfile) {
-        $prod_stmt = $pdo->prepare("
-            SELECT p.name, p.price, p.image_url FROM products p
-            JOIN checkout_profile_products cpp ON p.id = cpp.product_id
-            WHERE cpp.checkout_profile_id = ? AND p.deleted_at IS NULL
-        ");
+        $prod_stmt = $pdo->prepare("SELECT p.name, p.price, p.image_url FROM products p JOIN checkout_profile_products cpp ON p.id = cpp.product_id WHERE cpp.checkout_profile_id = ? AND p.deleted_at IS NULL");
         $prod_stmt->execute([$checkoutProfile['id']]);
         $checkoutProfile['products'] = $prod_stmt->fetchAll(PDO::FETCH_ASSOC);
     }
@@ -32,10 +28,8 @@ if ($profile_id) {
 function img_url($name) { return '/../storage/uploads/media/' . $name; }
 
 $images = [
-    'media_20260531_035702_8d037e5f.jpg', 'media_20260314_054641_fa72f7ab.jpeg', 
-    'media_20260314_054647_7561ce1e.jpeg', 'media_20260314_054655_a006245b.jpeg', 
-    'media_20260314_054710_63b92e46.jpeg', 'media_20260314_054719_1be85ed5.jpeg', 
-    'media_20260314_054726_c69b300e.jpeg', 'media_20260314_054738_be61dc4f.jpeg'
+    'media_20260531_035702_8d037e5f.jpg', 'media_20260314_054641_fa72f7ab.jpeg', 'media_20260314_054647_7561ce1e.jpeg', 'media_20260314_054655_a006245b.jpeg', 
+    'media_20260314_054710_63b92e46.jpeg', 'media_20260314_054719_1be85ed5.jpeg', 'media_20260314_054726_c69b300e.jpeg', 'media_20260314_054738_be61dc4f.jpeg'
 ];
 ?>
 <!DOCTYPE html>
@@ -57,30 +51,17 @@ $images = [
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css" />
 
   <style>
-    :root {
-      --brand: #0EA5E9; --brand-dark: #0284C7; --brand-light: #E0F2FE;
-      --accent: #F97316; --accent-hover: #EA580C; --accent-light: #FFEDD5; --dark: #1F2937;
-    }
-    html { scroll-behavior: smooth; }
-    body { font-family: 'Noto Sans Bengali', sans-serif; background-color: #F8FAFC; color: #334155; }
+    :root { --brand: #0EA5E9; --brand-dark: #0284C7; --brand-light: #E0F2FE; --accent: #F97316; --accent-hover: #EA580C; --accent-light: #FFEDD5; --dark: #1F2937; }
+    html { scroll-behavior: smooth; } body { font-family: 'Noto Sans Bengali', sans-serif; background-color: #F8FAFC; color: #334155; }
     h1, h2, h3, .price-tag, .phone-tag { font-family: 'Baloo Da 2', cursive; }
-    .text-brand { color: var(--brand); } .bg-brand { background-color: var(--brand); }
-    .border-brand { border-color: var(--brand); } .border-brand\/20 { border-color: rgba(14, 165, 233, 0.2); }
-    .hover\:border-brand:hover { border-color: var(--brand); } .hover\:text-brand:hover { color: var(--brand); }
-    .text-brand-dark { color: var(--brand-dark); } .bg-brand-dark { background-color: var(--brand-dark); }
-    .bg-brand-light { background-color: var(--brand-light); }
+    .text-brand { color: var(--brand); } .bg-brand { background-color: var(--brand); } .border-brand { border-color: var(--brand); } .border-brand\/20 { border-color: rgba(14, 165, 233, 0.2); }
+    .hover\:border-brand:hover { border-color: var(--brand); } .hover\:text-brand:hover { color: var(--brand); } .text-brand-dark { color: var(--brand-dark); } .bg-brand-dark { background-color: var(--brand-dark); } .bg-brand-light { background-color: var(--brand-light); }
     .from-brand-light { --tw-gradient-from: #E0F2FE var(--tw-gradient-from-position); --tw-gradient-to: rgba(224, 242, 254, 0) var(--tw-gradient-to-position); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
     .text-accent { color: var(--accent); } .bg-accent { background-color: var(--accent); } .border-accent { border-color: var(--accent); }
-    .reveal { opacity: 0; transform: translateY(20px); transition: all 0.6s ease; }
-    .reveal.active { opacity: 1; transform: translateY(0); }
+    .reveal { opacity: 0; transform: translateY(20px); transition: all 0.6s ease; } .reveal.active { opacity: 1; transform: translateY(0); }
     .pulse-btn { animation: pulse-orange 2s infinite; }
-    @keyframes pulse-orange {
-      0% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.7); }
-      70% { box-shadow: 0 0 0 15px rgba(249, 115, 22, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0); }
-    }
-    #sticky-bar { transition: transform 0.3s ease; }
-    #sticky-bar.hide { transform: translateY(100%); }
+    @keyframes pulse-orange { 0% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.7); } 70% { box-shadow: 0 0 0 15px rgba(249, 115, 22, 0); } 100% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0); } }
+    #sticky-bar { transition: transform 0.3s ease; } #sticky-bar.hide { transform: translateY(100%); }
     .wa-float { position: fixed; width: 60px; height: 60px; bottom: 80px; right: 20px; background-color: #25d366; color: #FFF; border-radius: 50px; text-align: center; font-size: 35px; box-shadow: 2px 2px 10px rgba(0,0,0,0.2); z-index: 100; display: flex; align-items: center; justify-content: center; transition: transform 0.3s ease; }
     .wa-float:hover { transform: scale(1.1); color: white; }
     @media screen and (max-width: 767px) { .wa-float { width: 50px; height: 50px; font-size: 30px; bottom: 85px; right: 15px; } }
@@ -263,14 +244,7 @@ $images = [
 
   <script src="https://cdn.jsdelivr.net/npm/glightbox/dist/js/glightbox.min.js"></script>
   <script>
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('active');
-                observer.unobserve(entry.target);
-            }
-        });
-    }, { threshold: 0.1 });
+    const observer = new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('active'); observer.unobserve(e.target); } }), { threshold: 0.1 });
     document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
     const lightbox = GLightbox({ touchNavigation: true, loop: true });
     const stickyBar = document.getElementById('sticky-bar');

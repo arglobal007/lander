@@ -25,9 +25,8 @@ if ($profile_id) {
 if (!function_exists('new_naksi_img_url')) { function new_naksi_img_url($name) { return '/../storage/uploads/media/' . $name; } }
 function img_url($name) { return new_naksi_img_url($name); }
 $gallery_images = [
-    'media_20260125_010823_2dd49119.jpeg', 'media_20260125_010810_24d8f0f3.jpeg', 'media_20260125_010818_fa721688.jpeg',
-    'media_20260125_010805_d924180e.jpeg', 'media_20260125_010931_8e515e03.jpeg', 'media_20260125_010735_36b6f75f.jpeg',
-    'media_20260125_010927_c7d5ce4c.jpeg', 'media_20260125_010801_05485051.jpeg'
+    'media_20260125_010823_2dd49119.jpeg', 'media_20260125_010810_24d8f0f3.jpeg', 'media_20260125_010818_fa721688.jpeg', 'media_20260125_010805_d924180e.jpeg',
+    'media_20260125_010931_8e515e03.jpeg', 'media_20260125_010735_36b6f75f.jpeg', 'media_20260125_010927_c7d5ce4c.jpeg', 'media_20260125_010801_05485051.jpeg'
 ];
 
 $whyUs = [
@@ -42,23 +41,15 @@ $whyUs = [
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>২৫ পিস প্রিমিয়াম বেবি সেট - মাত্র ১৬০০ টাকা (ফ্রি ডেলিভারি)</title>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="alternate icon" href="/favicon.ico" />
-  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" /><link rel="alternate icon" href="/favicon.ico" /><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
   <?php render_tracking_codes($pdo, $current_page_filename, 'head'); ?>
-  <link rel="stylesheet" href="/assets/css/tailwind.prod.css"><script>window.tailwind = window.tailwind || { config: {} };</script>
-  <script>
-    tailwind.config = { theme: { extend: { fontFamily: { sans: ['Hind Siliguri', 'sans-serif'], display: ['Anek Bangla', 'sans-serif'] }, colors: { brand: { DEFAULT: '#0F52BA', dark: '#0A3D8F', light: '#E8F1FF' }, accent: { DEFAULT: '#F59E0B', hover: '#D97706', light: '#FFFBEB' }, base: { text: '#1E293B', muted: '#64748B' } }, backgroundImage: { 'hero-pattern': "linear-gradient(to bottom right, #E8F1FF, #FFFFFF)", 'premium-gradient': "linear-gradient(135deg, #0F52BA 0%, #0A3D8F 100%)", 'gold-gradient': "linear-gradient(135deg, #F59E0B 0%, #D97706 100%)" }, boxShadow: { 'soft': '0 10px 40px -10px rgba(15, 82, 186, 0.15)', 'glow': '0 0 20px rgba(245, 158, 11, 0.3)' } } } };
-  </script>
-  <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@500;600;700;800&family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css" />
+  <link rel="stylesheet" href="/assets/css/tailwind.prod.css"><script>window.tailwind = window.tailwind || { config: {} }; tailwind.config = { theme: { extend: { fontFamily: { sans: ['Hind Siliguri', 'sans-serif'], display: ['Anek Bangla', 'sans-serif'] }, colors: { brand: { DEFAULT: '#0F52BA', dark: '#0A3D8F', light: '#E8F1FF' }, accent: { DEFAULT: '#F59E0B', hover: '#D97706', light: '#FFFBEB' }, base: { text: '#1E293B', muted: '#64748B' } }, backgroundImage: { 'hero-pattern': "linear-gradient(to bottom right, #E8F1FF, #FFFFFF)", 'premium-gradient': "linear-gradient(135deg, #0F52BA 0%, #0A3D8F 100%)", 'gold-gradient': "linear-gradient(135deg, #F59E0B 0%, #D97706 100%)" }, boxShadow: { 'soft': '0 10px 40px -10px rgba(15, 82, 186, 0.15)', 'glow': '0 0 20px rgba(245, 158, 11, 0.3)' } } } };</script>
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@500;600;700;800&family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet" /><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css" />
   <style>
     html { scroll-behavior: smooth; } body { font-family: 'Hind Siliguri', sans-serif; background-color: #F8FAFC; color: #1E293B; }
     h1, h2, h3, h4 { font-family: 'Anek Bangla', sans-serif; } .reveal { opacity: 0; transform: translateY(30px); transition: all 0.8s ease; } .reveal.active { opacity: 1; transform: translateY(0); }
     .btn-pulse { animation: pulse-gold 2s infinite; } @keyframes pulse-gold { 0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); } 70% { box-shadow: 0 0 0 15px rgba(245, 158, 11, 0); } 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); } }
-    #sticky-bar { transition: transform 0.3s ease; } #sticky-bar.hide { transform: translateY(100%); }
-    .glass { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.3); }
+    #sticky-bar { transition: transform 0.3s ease; } #sticky-bar.hide { transform: translateY(100%); } .glass { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.3); }
   </style>
 </head>
 <body class="overflow-x-hidden selection:bg-brand selection:text-white">
@@ -240,29 +231,18 @@ $whyUs = [
               <div class="inline-block bg-white px-6 py-2 rounded-full shadow-sm border border-slate-200"><span class="text-lg font-bold text-accent">মোট বিল: ১৬০০ টাকা (ফ্রি ডেলিভারি)</span></div>
           </div>
           <div class="bg-white p-6 md:p-10 rounded-3xl shadow-2xl border border-slate-100">
-            <?php
-              if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])) {
-                  require __DIR__ . '/../includes/sections/checkout_section.php';
-              } else {
-                  echo '<div class="text-center p-8 bg-red-50 text-red-600 rounded-lg"><h3 class="font-bold text-xl">System Error</h3><p>Checkout profile needs to be assigned from admin panel.</p></div>';
-              }
-            ?>
+            <?php if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])): require __DIR__ . '/../includes/sections/checkout_section.php';
+            else: echo '<div class="text-center p-8 bg-red-50 text-red-600 rounded-lg"><h3 class="font-bold text-xl">System Error</h3><p>Checkout profile needs to be assigned from admin panel.</p></div>';
+            endif; ?>
           </div>
-          <div class="mt-8 text-center">
-              <p class="text-slate-500 font-medium"><i class="fa-solid fa-phone-volume mr-2 text-brand"></i> প্রয়োজনে কল করুন: <a href="tel:01344054883" class="font-bold text-slate-800 hover:text-brand underline">01344-054883</a></p>
-          </div>
+          <div class="mt-8 text-center"><p class="text-slate-500 font-medium"><i class="fa-solid fa-phone-volume mr-2 text-brand"></i> প্রয়োজনে কল করুন: <a href="tel:01344054883" class="font-bold text-slate-800 hover:text-brand underline">01344-054883</a></p></div>
       </div>
   </section>
 
   <!-- Sticky Bar -->
   <div id="sticky-bar" class="fixed bottom-0 left-0 w-full bg-white/95 backdrop-blur shadow-[0_-5px_20px_rgba(0,0,0,0.1)] z-50 px-4 py-3 md:hidden flex items-center justify-between border-t border-slate-200">
-      <div>
-          <p class="text-[10px] text-slate-500 uppercase font-bold tracking-wider">অফার প্রাইস</p>
-          <p class="text-2xl font-extrabold text-brand-dark">১৬০০৳</p>
-      </div>
-      <a href="#checkout" class="bg-gold-gradient text-white px-8 py-3 rounded-full font-bold shadow-lg shadow-orange-200 flex items-center gap-2 animate-pulse">
-          অর্ডার করুন <i class="fa-solid fa-arrow-right"></i>
-      </a>
+      <div><p class="text-[10px] text-slate-500 uppercase font-bold tracking-wider">অফার প্রাইস</p><p class="text-2xl font-extrabold text-brand-dark">১৬০০৳</p></div>
+      <a href="#checkout" class="bg-gold-gradient text-white px-8 py-3 rounded-full font-bold shadow-lg shadow-orange-200 flex items-center gap-2 animate-pulse">অর্ডার করুন <i class="fa-solid fa-arrow-right"></i></a>
   </div>
 
   <footer class="bg-slate-900 text-slate-400 py-10 text-center mt-auto border-t-4 border-brand">
@@ -271,18 +251,11 @@ $whyUs = [
 
   <script src="https://cdn.jsdelivr.net/npm/glightbox/dist/js/glightbox.min.js"></script>
   <script>
-    const observer = new IntersectionObserver(entries => {
-        entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('active'); observer.unobserve(entry.target); } });
-    }, { threshold: 0.1 });
+    const observer = new IntersectionObserver(entries => { entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('active'); observer.unobserve(e.target); } }); }, { threshold: 0.1 });
     document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
     const lightbox = GLightbox({ touchNavigation: true, loop: true, zoomable: true });
     const stickyBar = document.getElementById('sticky-bar'), checkoutSec = document.getElementById('checkout');
-    window.addEventListener('scroll', () => {
-        if (!stickyBar || !checkoutSec) return;
-        const rect = checkoutSec.getBoundingClientRect();
-        if (rect.top <= window.innerHeight && rect.bottom >= 0) stickyBar.classList.add('hide');
-        else stickyBar.classList.remove('hide');
-    });
+    window.addEventListener('scroll', () => { if (stickyBar && checkoutSec) { const r = checkoutSec.getBoundingClientRect(); stickyBar.classList.toggle('hide', r.top <= window.innerHeight && r.bottom >= 0); } });
   </script>
 </body>
 </html>

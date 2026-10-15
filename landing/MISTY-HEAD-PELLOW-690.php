@@ -39,17 +39,12 @@ $benefits = [
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" /><link rel="alternate icon" href="/favicon.ico" /><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
   <?php render_tracking_codes($pdo, $current_page_filename, 'head'); ?>
   <link rel="stylesheet" href="/assets/css/tailwind.prod.css"><script>window.tailwind = window.tailwind || { config: {} };</script>
-  <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet" /><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css" />
   <style>
     body { font-family: 'Anek Bangla', sans-serif; background-color: #F0F4F8; color: #37474F; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cg fill-rule='evenodd'%3E%3Cg fill='%2329B6F6' fill-opacity='0.05'%3E%3Cpath d='M0 38.59l2.83-2.83 1.41 1.41L1.41 40H0v-1.41zM0 1.4l2.83 2.83 1.41-1.41L1.41 0H0v1.41zM38.59 40l-2.83-2.83 1.41-1.41L40 38.59V40h-1.41zM40 1.41l-2.83 2.83-1.41-1.41L38.59 0H40v1.41zM20 18.6l2.83-2.83 1.41 1.41L21.41 20l2.83 2.83-1.41-1.41L20 21.41l-2.83 2.83-1.41-1.41L18.59 20l-2.83-2.83 1.41-1.41L20 18.59z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"); }
-    h1, h2, h3, p, span, li, a, button { font-family: 'Anek Bangla', sans-serif; font-weight: 600; }
-    .reveal { opacity: 0; transform: translateY(20px); transition: opacity .8s ease, transform .8s ease; } .reveal.show { opacity: 1; transform: translateY(0); }
-    #stickyBar.hide { transform: translateY(120%); }
-    .wa-float { position: fixed; bottom: 100px; right: 20px; background-color: #25d366; color: #FFF; border-radius: 50px; padding: 10px 18px; box-shadow: 2px 5px 15px rgba(0,0,0,0.2); z-index: 100; display: flex; align-items: center; gap: 8px; font-weight: bold; text-decoration: none; transition: transform 0.3s ease; }
-    .wa-float:hover { transform: scale(1.05); }
-    @media screen and (max-width: 767px) { .wa-float { bottom: 85px; right: 15px; padding: 8px 14px; } .wa-float span { display: none; } }
+    h1, h2, h3, p, span, li, a, button { font-family: 'Anek Bangla', sans-serif; font-weight: 600; } .reveal { opacity: 0; transform: translateY(20px); transition: opacity .8s ease, transform .8s ease; } .reveal.show { opacity: 1; transform: translateY(0); } #stickyBar.hide { transform: translateY(120%); }
+    .wa-float { position: fixed; bottom: 100px; right: 20px; background-color: #25d366; color: #FFF; border-radius: 50px; padding: 10px 18px; box-shadow: 2px 5px 15px rgba(0,0,0,0.2); z-index: 100; display: flex; align-items: center; gap: 8px; font-weight: bold; text-decoration: none; transition: transform 0.3s ease; } .wa-float:hover { transform: scale(1.05); } @media screen and (max-width: 767px) { .wa-float { bottom: 85px; right: 15px; padding: 8px 14px; } .wa-float span { display: none; } }
   </style>
 </head>
 <body class="text-base-text overflow-x-hidden">
@@ -135,10 +130,7 @@ $benefits = [
       <p class="text-center text-gray-500 text-sm mb-4">প্রোডাক্টের আরো ছবি</p>
       <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
           <?php foreach ($galleryImages as $var): $img = $assetBase . '/storage/uploads/media/' . $var; ?>
-          <a href="<?= htmlspecialchars($img); ?>" class="glightbox block rounded-xl overflow-hidden bg-white border border-gray-200 shadow-md hover:shadow-lg transition-all duration-300">
-              <div class="w-full h-36 sm:h-44 overflow-hidden bg-white flex items-center justify-center"><img src="<?= htmlspecialchars($img); ?>" class="w-full h-full object-cover transform hover:scale-105 transition-transform duration-300"></div>
-              <div class="px-3 py-2 text-center text-xs text-gray-500 font-bold">আরও দেখুন</div>
-          </a>
+          <a href="<?= htmlspecialchars($img); ?>" class="glightbox block rounded-xl overflow-hidden bg-white border border-gray-200 shadow-md hover:shadow-lg transition-all duration-300"><div class="w-full h-36 sm:h-44 overflow-hidden bg-white flex items-center justify-center"><img src="<?= htmlspecialchars($img); ?>" class="w-full h-full object-cover transform hover:scale-105 transition-transform duration-300"></div><div class="px-3 py-2 text-center text-xs text-gray-500 font-bold">আরও দেখুন</div></a>
           <?php endforeach; ?>
       </div>
     </div>
@@ -221,53 +213,37 @@ $benefits = [
       <p class="text-sm text-gray-500 font-extrabold">সারা দেশে ক্যাশ অন ডেলিভারি · অগ্রিম লাগবে না</p>
     </div>
     <div id="checkout" class="mt-12">
-      <?php
-        if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])) {
-            require __DIR__ . '/../includes/sections/checkout_section.php';
-        } else {
-            echo '<div class="max-w-6xl mx-auto my-10 text-center p-10 bg-amber-100 text-amber-800 border border-amber-200 rounded-lg"><h2 class="text-2xl font-extrabold">Checkout Not Available</h2><p class="mt-2">A checkout profile has not been assigned to this landing page yet.</p></div>';
-        }
-      ?>
+      <?php if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])): require __DIR__ . '/../includes/sections/checkout_section.php';
+      else: echo '<div class="max-w-6xl mx-auto my-10 text-center p-10 bg-amber-100 text-amber-800 border border-amber-200 rounded-lg"><h2 class="text-2xl font-extrabold">Checkout Not Available</h2><p class="mt-2">A checkout profile has not been assigned to this landing page yet.</p></div>';
+      endif; ?>
     </div>
   </section>
 
   <!-- Sticky Bottom Bar for Mobile -->
   <div id="stickyBar" class="fixed bottom-4 left-0 w-full px-3 z-50 md:hidden transition-transform duration-300">
-    <div class="max-w-7xl mx-auto">
-      <div class="w-full bg-white/95 backdrop-blur border border-gray-200 rounded-full shadow-lg flex items-center justify-between px-3 py-2 sm:px-4 sm:py-3">
-        <a id="orderNowBtn" href="#checkout" class="inline-flex items-center gap-2 bg-green-600 text-white px-5 py-2.5 rounded-full font-extrabold hover:bg-green-700 transition"><i class="fa-solid fa-bag-shopping"></i> এখনই অর্ডার</a>
-        <a href="<?= htmlspecialchars($whatsappUrl); ?>" class="inline-flex items-center gap-2 bg-[#25d366] text-white px-4 py-2.5 rounded-full font-extrabold transition"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
-      </div>
+    <div class="max-w-7xl mx-auto flex items-center justify-between px-3 py-2 bg-white/95 backdrop-blur border border-gray-200 rounded-full shadow-lg">
+      <a id="orderNowBtn" href="#checkout" class="inline-flex items-center gap-2 bg-green-600 text-white px-5 py-2.5 rounded-full font-extrabold hover:bg-green-700 transition"><i class="fa-solid fa-bag-shopping"></i> এখনই অর্ডার</a>
+      <a href="<?= htmlspecialchars($whatsappUrl); ?>" class="inline-flex items-center gap-2 bg-[#25d366] text-white px-4 py-2.5 rounded-full font-extrabold transition"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
     </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/glightbox/dist/js/glightbox.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script><script src="https://cdn.jsdelivr.net/npm/glightbox/dist/js/glightbox.min.js"></script>
   <script>
     (function () {
-      const OFFER_HOURS = 6;
-      let endTime = localStorage.getItem("offer_end_time");
+      const OFFER_HOURS = 6; let endTime = localStorage.getItem("offer_end_time");
       if (!endTime) { endTime = Date.now() + OFFER_HOURS * 3600000; localStorage.setItem("offer_end_time", endTime); }
       function tick() {
-        const now = Date.now();
-        let diff = Math.max(0, endTime - now);
-        if (diff === 0) localStorage.removeItem("offer_end_time");
+        const now = Date.now(); let diff = Math.max(0, endTime - now); if (diff === 0) localStorage.removeItem("offer_end_time");
         const d = Math.floor(diff / 86400000), h = Math.floor((diff / 3600000) % 24), m = Math.floor((diff / 60000) % 60), s = Math.floor((diff / 1000) % 60);
         const dd = document.getElementById("dd"), hh = document.getElementById("hh"), mm = document.getElementById("mm"), ss = document.getElementById("ss");
-        if (dd) dd.innerText = String(d).padStart(2, "0");
-        if (hh) hh.innerText = String(h).padStart(2, "0");
-        if (mm) mm.innerText = String(m).padStart(2, "0");
-        if (ss) ss.innerText = String(s).padStart(2, "0");
+        if (dd) dd.innerText = String(d).padStart(2, "0"); if (hh) hh.innerText = String(h).padStart(2, "0");
+        if (mm) mm.innerText = String(m).padStart(2, "0"); if (ss) ss.innerText = String(s).padStart(2, "0");
       }
       tick(); setInterval(tick, 1000);
     })();
     document.addEventListener('DOMContentLoaded', function () {
       const pb = document.getElementById("playButton"), vc = document.getElementById("videoContainer");
-      if (pb && vc) {
-        pb.addEventListener("click", function () {
-          vc.innerHTML = '<iframe class="w-full h-full rounded-3xl" src="https://www.youtube.com/embed/<?= $youtubeId ?>?autoplay=1&mute=0&controls=1&playsinline=1&modestbranding=1&rel=0" title="Customer review video" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
-        });
-      }
+      if (pb && vc) { pb.addEventListener("click", () => { vc.innerHTML = '<iframe class="w-full h-full rounded-3xl" src="https://www.youtube.com/embed/<?= $youtubeId ?>?autoplay=1&mute=0&controls=1&playsinline=1&modestbranding=1&rel=0" title="Customer review video" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>'; }); }
     });
     const io = new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('show'); io.unobserve(e.target); } }), { threshold: .1 });
     document.querySelectorAll('.reveal').forEach(el => io.observe(el));

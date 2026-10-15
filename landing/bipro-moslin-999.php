@@ -30,10 +30,8 @@ if (!function_exists('img_url')) {
 }
 
 $images = [
-    'media_20260314_054633_74f93661.jpeg', 'media_20260314_054641_fa72f7ab.jpeg',
-    'media_20260314_054647_7561ce1e.jpeg', 'media_20260314_054655_a006245b.jpeg',
-    'media_20260314_054710_63b92e46.jpeg', 'media_20260314_054719_1be85ed5.jpeg',
-    'media_20260314_054726_c69b300e.jpeg', 'media_20260314_054738_be61dc4f.jpeg'
+    'media_20260314_054633_74f93661.jpeg', 'media_20260314_054641_fa72f7ab.jpeg', 'media_20260314_054647_7561ce1e.jpeg', 'media_20260314_054655_a006245b.jpeg',
+    'media_20260314_054710_63b92e46.jpeg', 'media_20260314_054719_1be85ed5.jpeg', 'media_20260314_054726_c69b300e.jpeg', 'media_20260314_054738_be61dc4f.jpeg'
 ];
 ?>
 <!DOCTYPE html>
@@ -54,44 +52,21 @@ $images = [
 
   <style>
     :root { --brand-color: #0EA5E9; --brand-dark: #0284C7; --brand-light: #E0F2FE; --accent-color: #F97316; }
-    html { scroll-behavior: smooth; }
-    body { font-family: 'Noto Sans Bengali', sans-serif; background-color: #F8FAFC; color: #334155; }
+    html { scroll-behavior: smooth; } body { font-family: 'Noto Sans Bengali', sans-serif; background-color: #F8FAFC; color: #334155; }
     h1, h2, h3, .price-tag, .phone-tag { font-family: 'Baloo Da 2', cursive; }
-    .text-brand { color: #0EA5E9; }
-    .bg-brand-dark { background-color: #0284C7; }
-    .text-brand-dark { color: #0284C7; }
-    .bg-brand-light { background-color: #E0F2FE; }
-    .border-brand { border-color: #0EA5E9; }
-    .hover\:border-brand:hover { border-color: #0EA5E9; }
-    .hover\:bg-brand-light:hover { background-color: #E0F2FE; }
-    .hover\:text-brand:hover { color: #0EA5E9; }
-    .border-brand\/20 { border-color: rgba(14, 165, 233, 0.2); }
+    .text-brand { color: #0EA5E9; } .bg-brand-dark { background-color: #0284C7; } .text-brand-dark { color: #0284C7; } .bg-brand-light { background-color: #E0F2FE; } .border-brand { border-color: #0EA5E9; }
+    .hover\:border-brand:hover { border-color: #0EA5E9; } .hover\:bg-brand-light:hover { background-color: #E0F2FE; } .hover\:text-brand:hover { color: #0EA5E9; } .border-brand\/20 { border-color: rgba(14, 165, 233, 0.2); }
     .from-brand-light { --tw-gradient-from: #E0F2FE var(--tw-gradient-from-position, ); --tw-gradient-to: rgb(224 242 254 / 0) var(--tw-gradient-to-position, ); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
-    .border-accent { border-color: #F97316; }
-    .bg-accent { background-color: #F97316; }
-    .text-accent { color: #F97316; }
+    .border-accent { border-color: #F97316; } .bg-accent { background-color: #F97316; } .text-accent { color: #F97316; }
     .shadow-float { box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04); }
     .shadow-\[0_-5px_15px_rgba\(0\,0\,0\,0\.1\)\] { box-shadow: 0 -5px 15px rgba(0, 0, 0, 0.1); }
-    .reveal { opacity: 0; transform: translateY(20px); transition: all 0.6s ease; }
-    .reveal.active { opacity: 1; transform: translateY(0); }
+    .reveal { opacity: 0; transform: translateY(20px); transition: all 0.6s ease; } .reveal.active { opacity: 1; transform: translateY(0); }
     .pulse-btn { animation: pulse-orange 2s infinite; }
-    @keyframes pulse-orange {
-      0% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.7); }
-      70% { box-shadow: 0 0 0 15px rgba(249, 115, 22, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0); }
-    }
-    #sticky-bar { transition: transform 0.3s ease; }
-    #sticky-bar.hide { transform: translateY(100%); }
-    .wa-float {
-      position: fixed; width: 60px; height: 60px; bottom: 80px; right: 20px;
-      background-color: #25d366; color: #FFF; border-radius: 50px; text-align: center;
-      font-size: 35px; box-shadow: 2px 2px 10px rgba(0,0,0,0.2); z-index: 100;
-      display: flex; align-items: center; justify-content: center; transition: transform 0.3s ease;
-    }
+    @keyframes pulse-orange { 0% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.7); } 70% { box-shadow: 0 0 0 15px rgba(249, 115, 22, 0); } 100% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0); } }
+    #sticky-bar { transition: transform 0.3s ease; } #sticky-bar.hide { transform: translateY(100%); }
+    .wa-float { position: fixed; width: 60px; height: 60px; bottom: 80px; right: 20px; background-color: #25d366; color: #FFF; border-radius: 50px; text-align: center; font-size: 35px; box-shadow: 2px 2px 10px rgba(0,0,0,0.2); z-index: 100; display: flex; align-items: center; justify-content: center; transition: transform 0.3s ease; }
     .wa-float:hover { transform: scale(1.1); color: white; }
-    @media screen and (max-width: 767px) {
-      .wa-float { width: 50px; height: 50px; font-size: 30px; bottom: 85px; right: 15px; }
-    }
+    @media screen and (max-width: 767px) { .wa-float { width: 50px; height: 50px; font-size: 30px; bottom: 85px; right: 15px; } }
   </style>
 </head>
 
@@ -266,26 +241,14 @@ $images = [
   <!-- Scripts -->
   <script src="https://cdn.jsdelivr.net/npm/glightbox/dist/js/glightbox.min.js"></script>
   <script>
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('active');
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.1 });
+    const observer = new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('active'); observer.unobserve(e.target); } }), { threshold: 0.1 });
     document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
     const lightbox = GLightbox({ touchNavigation: true, loop: true });
-    const stickyBar = document.getElementById('sticky-bar');
-    const checkoutSec = document.getElementById('checkout');
+    const stickyBar = document.getElementById('sticky-bar'), checkoutSec = document.getElementById('checkout');
     window.addEventListener('scroll', () => {
       if (!stickyBar || !checkoutSec) return;
       const rect = checkoutSec.getBoundingClientRect();
-      if (rect.top <= window.innerHeight && rect.bottom >= 0) {
-        stickyBar.classList.add('hide');
-      } else {
-        stickyBar.classList.remove('hide');
-      }
+      stickyBar.classList.toggle('hide', rect.top <= window.innerHeight && rect.bottom >= 0);
     });
   </script>
 </body>
