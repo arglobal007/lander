@@ -26,16 +26,11 @@ $gallery = [
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>এক্সক্লুসিভ বেবি প্যাকেজ - সোনামণির সম্পূর্ণ যত্ন</title>
   
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="alternate icon" href="/favicon.ico" />
-  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" /><link rel="alternate icon" href="/favicon.ico" /><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
   <?php render_tracking_codes($pdo, $current_page_filename, 'head'); ?>
   
   <!-- Precompiled Production Tailwind CSS (Zero-Runtime Compilation) -->
-  <link rel="stylesheet" href="<?php echo $assetBase ?: '..'; ?>/assets/css/tailwind.prod.css?v=<?php echo (string)(filemtime(__DIR__ . '/../assets/css/tailwind.prod.css') ?: time()); ?>" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
-  <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;600;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
+  <link rel="stylesheet" href="<?php echo $assetBase ?: '..'; ?>/assets/css/tailwind.prod.css?v=<?php echo (string)(filemtime(__DIR__ . '/../assets/css/tailwind.prod.css') ?: time()); ?>" /><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/><link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;600;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" /><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
 
   <style>
     :root {
@@ -128,14 +123,7 @@ $gallery = [
         </div>
         
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-4 reveal">
-            <?php foreach ($features as $f): ?>
-            <div class="feature-box">
-                <div class="w-10 h-10 rounded-full bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center shrink-0 border border-[#16A34A]/20">
-                    <span class="font-black text-lg"><?= $f['count'] ?></span>
-                </div>
-                <p class="font-bold text-gray-800 text-lg"><?= $f['title'] ?> <span class="block text-xs text-gray-500 font-normal mt-0.5"><?= $f['desc'] ?></span></p>
-            </div>
-            <?php endforeach; ?>
+            <?php foreach ($features as $f): ?><div class="feature-box"><div class="w-10 h-10 rounded-full bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center shrink-0 border border-[#16A34A]/20"><span class="font-black text-lg"><?= $f['count'] ?></span></div><p class="font-bold text-gray-800 text-lg"><?= $f['title'] ?> <span class="block text-xs text-gray-500 font-normal mt-0.5"><?= $f['desc'] ?></span></p></div><?php endforeach; ?>
         </div>
 
         <div class="text-center mt-10 reveal">
@@ -154,11 +142,7 @@ $gallery = [
               <p class="text-gray-500 font-medium">নিচের ছবিগুলোতে প্রোডাক্টের কোয়ালিটি দেখে নিন</p>
           </div>
           <div class="grid grid-cols-2 md:grid-cols-3 gap-4 reveal">
-              <?php foreach ($gallery as $g): ?>
-              <div class="bg-gray-50 p-2 rounded-xl shadow-sm border border-gray-100 group overflow-hidden">
-                  <img src="https://khajurabazar.store/storage/uploads/media/<?= $g ?>" alt="Package Image" class="w-full aspect-square object-cover rounded-lg group-hover:scale-105 transition-transform duration-500">
-              </div>
-              <?php endforeach; ?>
+              <?php foreach ($gallery as $g): ?><div class="bg-gray-50 p-2 rounded-xl shadow-sm border border-gray-100 group overflow-hidden"><img src="https://khajurabazar.store/storage/uploads/media/<?= $g ?>" alt="Package Image" class="w-full aspect-square object-cover rounded-lg group-hover:scale-105 transition-transform duration-500"></div><?php endforeach; ?>
           </div>
       </div>
   </section>
@@ -197,17 +181,7 @@ $gallery = [
   </a>
 
   <!-- Sticky Bottom CTA for Mobile -->
-  <div id="sticky-bar" class="fixed bottom-0 left-0 w-full bg-white shadow-[0_-5px_15px_rgba(0,0,0,0.1)] z-40 px-4 py-3 md:hidden flex items-center justify-between transition-transform duration-300 translate-y-full border-t border-gray-200">
-      <div class="flex flex-col">
-          <span class="text-[10px] text-gray-500 font-bold">ফ্রি ডেলিভারি</span>
-          <div class="flex items-center gap-1">
-              <span class="text-xl font-black text-[#16A34A] leading-none">১৫০০৳</span>
-          </div>
-      </div>
-      <a href="#checkout" class="btn-main px-6 py-2.5 rounded-lg font-bold text-sm flex items-center gap-2">
-          অর্ডার করুন <i class="fa-solid fa-arrow-right"></i>
-      </a>
-  </div>
+  <div id="sticky-bar" class="fixed bottom-0 left-0 w-full bg-white shadow-[0_-5px_15px_rgba(0,0,0,0.1)] z-40 px-4 py-3 md:hidden flex items-center justify-between transition-transform duration-300 translate-y-full border-t border-gray-200"><div class="flex flex-col"><span class="text-[10px] text-gray-500 font-bold">ফ্রি ডেলিভারি</span><div class="flex items-center gap-1"><span class="text-xl font-black text-[#16A34A] leading-none">১৫০০৳</span></div></div><a href="#checkout" class="btn-main px-6 py-2.5 rounded-lg font-bold text-sm flex items-center gap-2">অর্ডার করুন <i class="fa-solid fa-arrow-right"></i></a></div>
 
 </div> <!-- End Main Wrapper -->
 

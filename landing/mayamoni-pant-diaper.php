@@ -135,12 +135,7 @@ if (!empty($checkoutProfile['products'])) {
   <?php render_diaper_offer_card('৪ পিস', 650, 950, '⭐ বেস্ট ভ্যালু অফার', 'bg-orange-100 text-orange-800', 'bg-orange-600 hover:bg-orange-700', $pkg4Id, $supportPhone, $supportPhoneRaw); ?>
 
   <!-- STEP 2: সাশ্রয় ও ওয়াশেবল স্থায়িত্ব -->
-  <?php render_diaper_story_step([
-    'title' => 'প্রতি মাসে হাজার টাকার সাশ্রয় · বারবার ব্যবহারযোগ্য',
-    'desc' => 'ওয়ান-টাইম ডায়াপারের পেছনে প্রতি মাসে হাজার হাজার টাকা অপচয় না করে, এই ওয়াশেবল ডায়াপার বারবার ধুয়ে শুকিয়ে মাসের পর মাস ব্যবহার করতে পারবেন।',
-    'bg' => 'bg-[#fefcf7]',
-    'images' => ['media_20251119_013145_ca5d5179.jpg', 'media_20251119_013114_010444b0.jpg']
-  ], $assetBase); ?>
+  <?php render_diaper_story_step(['title' => 'প্রতি মাসে হাজার টাকার সাশ্রয় · বারবার ব্যবহারযোগ্য', 'desc' => 'ওয়ান-টাইম ডায়াপারের পেছনে প্রতি মাসে হাজার হাজার টাকা অপচয় না করে, এই ওয়াশেবল ডায়াপার বারবার ধুয়ে শুকিয়ে মাসের পর মাস ব্যবহার করতে পারবেন।', 'bg' => 'bg-[#fefcf7]', 'images' => ['media_20251119_013145_ca5d5179.jpg', 'media_20251119_013114_010444b0.jpg']], $assetBase); ?>
 
   <!-- খন্ড ২: ৫ পিস অফার ব্লক -->
   <?php render_diaper_offer_card('৫ পিস', 799, 1150, '💎 মেগা সেভিংস অফার', 'bg-blue-100 text-blue-800', 'bg-blue-600 hover:bg-blue-700', $pkg5Id, $supportPhone, $supportPhoneRaw); ?>
@@ -184,27 +179,11 @@ if (!empty($checkoutProfile['products'])) {
 
   <!-- CHECKOUT SECTION -->
   <div id="checkout" class="py-6">
-    <?php
-      if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])) {
-          $hideQuantityControls = true;
-          require __DIR__ . '/../includes/sections/checkout_section.php';
-      } else {
-          echo '<div class="max-w-4xl mx-auto my-10 text-center p-8 bg-amber-100 text-amber-800 rounded-2xl font-semibold">চেকআউট ফর্ম লোড হচ্ছে না। দয়া করে অ্যাডমিন প্যানেল থেকে প্রোফাইল অ্যাসাইন করুন।</div>';
-      }
-    ?>
+    <?php if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])) { $hideQuantityControls = true; require __DIR__ . '/../includes/sections/checkout_section.php'; } else { echo '<div class="max-w-4xl mx-auto my-10 text-center p-8 bg-amber-100 text-amber-800 rounded-2xl font-semibold">চেকআউট ফর্ম লোড হচ্ছে না। দয়া করে অ্যাডমিন প্যানেল থেকে প্রোফাইল অ্যাসাইন করুন।</div>'; } ?>
   </div>
 
   <!-- STICKY BOTTOM BAR (Mobile Only) -->
-  <div id="stickyBar" class="fixed bottom-3 left-0 w-full px-3 z-50 md:hidden transition-transform duration-300">
-    <div class="max-w-md mx-auto bg-white/95 backdrop-blur border border-gray-200 rounded-full shadow-lg flex items-center justify-between px-4 py-2">
-      <a id="orderNowBtn" href="#checkout" class="inline-flex items-center gap-1.5 bg-green-600 text-white text-xs px-4 py-2 rounded-full font-bold">
-        <i class="fa-solid fa-bag-shopping"></i> অর্ডার করুন
-      </a>
-      <a href="tel:<?php echo $supportPhoneRaw; ?>" class="text-xs font-bold text-gray-800 hover:text-green-600">
-        <i class="fa-solid fa-phone text-green-600"></i> <?php echo $supportPhone; ?>
-      </a>
-    </div>
-  </div>
+  <div id="stickyBar" class="fixed bottom-3 left-0 w-full px-3 z-50 md:hidden transition-transform duration-300"><div class="max-w-md mx-auto bg-white/95 backdrop-blur border border-gray-200 rounded-full shadow-lg flex items-center justify-between px-4 py-2"><a id="orderNowBtn" href="#checkout" class="inline-flex items-center gap-1.5 bg-green-600 text-white text-xs px-4 py-2 rounded-full font-bold"><i class="fa-solid fa-bag-shopping"></i> অর্ডার করুন</a><a href="tel:<?php echo $supportPhoneRaw; ?>" class="text-xs font-bold text-gray-800 hover:text-green-600"><i class="fa-solid fa-phone text-green-600"></i> <?php echo $supportPhone; ?></a></div></div>
 
   <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/glightbox/dist/js/glightbox.min.js"></script>

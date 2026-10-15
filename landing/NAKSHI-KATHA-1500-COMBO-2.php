@@ -67,11 +67,7 @@ $reviewImages = [
   <?php render_tracking_codes($pdo, $current_page_filename, 'body'); ?>
 
   <!-- Top Alert Bar -->
-  <div class="bg-brandDark text-white text-center py-3 px-4 text-sm font-bold z-50 shadow-md sticky top-0">
-    <span class="flex items-center justify-center gap-2 tracking-widest">
-        <i class="fa-solid fa-gift text-yellow-300 animate-pulse"></i> ধামাকা অফার: ১০ পিসের প্যাকেজে সম্পূর্ণ ফ্রী হোম ডেলিভারি!
-    </span>
-  </div>
+  <div class="bg-brandDark text-white text-center py-3 px-4 text-sm font-bold z-50 shadow-md sticky top-0"><span class="flex items-center justify-center gap-2 tracking-widest"><i class="fa-solid fa-gift text-yellow-300 animate-pulse"></i> ধামাকা অফার: ১০ পিসের প্যাকেজে সম্পূর্ণ ফ্রী হোম ডেলিভারি!</span></div>
 
   <!-- SECTION 1: HERO -->
   <section class="pt-8 pb-16 bg-white relative">
@@ -112,11 +108,7 @@ $reviewImages = [
           </div>
           <div class="bg-white p-8 md:p-12 rounded-[2.5rem] soft-shadow border border-slate-100">
               <h2 class="text-3xl font-black text-dark mb-8 text-center">কেন এই প্যাকেজটি মায়েদের এত পছন্দের?</h2>
-              <ul class="check-list">
-                  <li><strong>১০ পিসের বিশাল স্টক:</strong> বাচ্চারা বারবার কাঁথা ভিজিয়ে ফেলে। একসাথে ১০টি কাঁথা থাকায় বারবার ধোয়ার বা কাঁথা ফুরিয়ে যাওয়ার টেনশন থাকে না।</li>
-                  <li><strong>স্ট্যান্ডার্ড সাইজ (৩২/২২ ইঞ্চি):</strong> নবজাতক থেকে শুরু করে বেশ বড় বয়স পর্যন্ত অনায়াসে ব্যবহার করা যায়। মুড়িয়ে রাখা এবং বিছিয়ে দেওয়ার জন্য একদম পারফেক্ট।</li>
-                  <li><strong>১০০% নরম সুতি কাপড়:</strong> খুবই সফট সুতি ফেব্রিক দিয়ে তৈরি, যা সংবেদনশীল ত্বকে কোনো ধরনের র‍্যাশ বা এলার্জি তৈরি করবে না।</li>
-              </ul>
+              <ul class="check-list"><li><strong>১০ পিসের বিশাল স্টক:</strong> বাচ্চারা বারবার কাঁথা ভিজিয়ে ফেলে। একসাথে ১০টি কাঁথা থাকায় বারবার ধোয়ার বা কাঁথা ফুরিয়ে যাওয়ার টেনশন থাকে না।</li><li><strong>স্ট্যান্ডার্ড সাইজ (৩২/২২ ইঞ্চি):</strong> নবজাতক থেকে শুরু করে বেশ বড় বয়স পর্যন্ত অনায়াসে ব্যবহার করা যায়। মুড়িয়ে রাখা এবং বিছিয়ে দেওয়ার জন্য একদম পারফেক্ট।</li><li><strong>১০০% নরম সুতি কাপড়:</strong> খুবই সফট সুতি ফেব্রিক দিয়ে তৈরি, যা সংবেদনশীল ত্বকে কোনো ধরনের র‍্যাশ বা এলার্জি তৈরি করবে না।</li></ul>
               <div class="mt-10 text-center">
                   <a href="#checkout" class="inline-block border-2 border-brand text-brand hover:bg-brand hover:text-white transition-all text-xl font-bold px-8 py-3 rounded-full">অর্ডার করতে এখানে ক্লিক করুন</a>
               </div>
@@ -156,23 +148,7 @@ $reviewImages = [
           <div class="swiper reviewSlider px-4 pb-12">
               <div class="swiper-wrapper">
                   <?php foreach ($reviewImages as $idx => $imgName): $imgUrl = img_url($imgName); ?>
-                  <div class="swiper-slide">
-                      <div class="bg-white rounded-[2rem] p-4 soft-shadow border border-slate-100 group">
-                          <a href="<?= htmlspecialchars($imgUrl); ?>" class="glightbox block relative overflow-hidden rounded-[1.5rem] bg-slate-50" data-gallery="reviews">
-                              <img src="<?= htmlspecialchars($imgUrl); ?>" alt="Customer Review <?= $idx + 1; ?>" class="w-full h-[400px] object-contain transform group-hover:scale-105 transition duration-500">
-                              <div class="absolute inset-0 bg-brand/10 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-[2px]">
-                                  <div class="bg-white text-brand w-14 h-14 rounded-full flex items-center justify-center text-xl shadow-lg"><i class="fa-solid fa-magnifying-glass-plus"></i></div>
-                              </div>
-                          </a>
-                          <div class="mt-5 text-center pb-2">
-                              <div class="flex justify-center gap-1 text-gold text-lg mb-2 text-amber-400">
-                                  <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
-                              </div>
-                              <p class="font-bold text-dark text-lg">ভেরিফায়েড কাস্টমার</p>
-                              <p class="text-sm text-slate-500">ফেইসবুক রিভিউ</p>
-                          </div>
-                      </div>
-                  </div>
+                  <div class="swiper-slide"><div class="bg-white rounded-[2rem] p-4 soft-shadow border border-slate-100 group"><a href="<?= htmlspecialchars($imgUrl); ?>" class="glightbox block relative overflow-hidden rounded-[1.5rem] bg-slate-50" data-gallery="reviews"><img src="<?= htmlspecialchars($imgUrl); ?>" alt="Customer Review <?= $idx + 1; ?>" class="w-full h-[400px] object-contain transform group-hover:scale-105 transition duration-500"><div class="absolute inset-0 bg-brand/10 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-[2px]"><div class="bg-white text-brand w-14 h-14 rounded-full flex items-center justify-center text-xl shadow-lg"><i class="fa-solid fa-magnifying-glass-plus"></i></div></div></a><div class="mt-5 text-center pb-2"><div class="flex justify-center gap-1 text-gold text-lg mb-2 text-amber-400"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div><p class="font-bold text-dark text-lg">ভেরিফায়েড কাস্টমার</p><p class="text-sm text-slate-500">ফেইসবুক রিভিউ</p></div></div></div>
                   <?php endforeach; ?>
               </div>
               <div class="swiper-pagination mt-4"></div>
@@ -198,9 +174,7 @@ $reviewImages = [
                     <i class="fa-solid fa-truck-fast text-xl"></i> সারা বাংলাদেশে ফ্রী হোম ডেলিভারি
                 </div>
             </div>
-            <?php if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])): require __DIR__ . '/../includes/sections/checkout_section.php'; else: ?>
-              <div class="text-center p-8 bg-red-50 text-red-600 rounded-2xl font-black border border-red-100 text-xl">সিস্টেম এরর: চেকআউট প্রোফাইল পাওয়া যায়নি।</div>
-            <?php endif; ?>
+            <?php if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])): require __DIR__ . '/../includes/sections/checkout_section.php'; else: echo '<div class="text-center p-8 bg-red-50 text-red-600 rounded-2xl font-black border border-red-100 text-xl">সিস্টেম এরর: চেকআউট প্রোফাইল পাওয়া যায়নি।</div>'; endif; ?>
           </div>
           <div class="mt-16 text-center">
               <p class="text-slate-500 font-bold mb-4 uppercase tracking-widest text-sm">যেকোনো প্রয়োজনে সরাসরি কল করুন</p>
@@ -219,10 +193,7 @@ $reviewImages = [
   <footer class="bg-slate-50 text-slate-500 py-12 text-center text-sm mb-16 md:mb-0 border-t border-slate-200">
       <div class="container mx-auto px-6">
           <h2 class="text-xl md:text-2xl font-black mb-6 text-dark">সোনামণির জন্য সেরা জিনিসটাই বেছে নিন! 🥰</h2>
-          <div class="flex flex-wrap items-center justify-center gap-4 mb-8">
-              <span class="bg-white px-5 py-2.5 rounded-xl font-bold text-dark border border-slate-200 shadow-sm flex items-center gap-2"><i class="fa-solid fa-money-bill-wave text-brand"></i> ক্যাশ অন ডেলিভারি</span>
-              <span class="bg-white px-5 py-2.5 rounded-xl font-bold text-dark border border-slate-200 shadow-sm flex items-center gap-2"><i class="fa-solid fa-shield-halved text-brand"></i> ১০০% নিরাপদ শপিং</span>
-          </div>
+          <div class="flex flex-wrap items-center justify-center gap-4 mb-8"><span class="bg-white px-5 py-2.5 rounded-xl font-bold text-dark border border-slate-200 shadow-sm flex items-center gap-2"><i class="fa-solid fa-money-bill-wave text-brand"></i> ক্যাশ অন ডেলিভারি</span> <span class="bg-white px-5 py-2.5 rounded-xl font-bold text-dark border border-slate-200 shadow-sm flex items-center gap-2"><i class="fa-solid fa-shield-halved text-brand"></i> ১০০% নিরাপদ শপিং</span></div>
           <p class="font-bold pt-6 border-t border-slate-200 max-w-md mx-auto text-slate-400">© <?= date('Y') ?> Premium Baby Collection - All Rights Reserved.</p>
       </div>
   </footer>

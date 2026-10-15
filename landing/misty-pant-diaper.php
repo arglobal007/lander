@@ -59,13 +59,7 @@ if (!empty($checkoutProfile['products'])) {
   <title>🎁 প্রিমিয়াম বেবি প্যান্ট ডায়াপার - মিষ্টি রানী শপ</title>
   <meta name="facebook-domain-verification" content="wx7schlkg4q5vvgi80uc5f62evwwjj" />
   <?php render_tracking_codes($pdo, $current_page_filename, 'head'); ?>
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preconnect" href="https://cdnjs.cloudflare.com"><link rel="preconnect" href="https://cdn.jsdelivr.net">
-  <link rel="stylesheet" href="<?php echo $assetBase ?: '..'; ?>/assets/css/tailwind.prod.css?v=<?php echo (string)(filemtime(__DIR__ . '/../assets/css/tailwind.prod.css') ?: time()); ?>" />
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Anek+Bangla:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="<?php echo $assetBase ?: '..'; ?>/assets/css/tailwind.prod.css?v=<?php echo (string)(filemtime(__DIR__ . '/../assets/css/tailwind.prod.css') ?: time()); ?>" /><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Anek+Bangla:wght@600;700&display=swap" rel="stylesheet" /><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css" />
   <style>
     body { font-family: 'Hind Siliguri', sans-serif; background-color: #F0F4F8; color: #37474F; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cg fill-rule='evenodd'%3E%3Cg fill='%2329B6F6' fill-opacity='0.04'%3E%3Cpath d='M0 38.59l2.83-2.83 1.41 1.41L1.41 40H0v-1.41zM0 1.4l2.83 2.83 1.41-1.41L1.41 0H0v1.41zM38.59 40l-2.83-2.83 1.41-1.41L40 38.59V40h-1.41zM40 1.41l-2.83 2.83-1.41-1.41L38.59 0H40v1.41zM20 18.6l2.83-2.83 1.41 1.41L21.41 20l2.83 2.83-1.41 1.41L20 21.41l-2.83 2.83-1.41-1.41L18.59 20l-2.83-2.83 1.41-1.41L20 18.59z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"); }
     .font-anek { font-family: 'Anek Bangla', sans-serif; }
@@ -136,23 +130,13 @@ if (!empty($checkoutProfile['products'])) {
   <?php render_diaper_offer_card('৪ পিস', 650, 1000, '⭐ বেস্ট ভ্যালু অফার', 'bg-orange-100 text-orange-800', 'bg-orange-600 hover:bg-orange-700', $pkg4Id, $supportPhone, $supportPhoneRaw); ?>
 
   <!-- STEP 2: সাশ্রয় ও ওয়াশেবল স্থায়িত্ব -->
-  <?php render_diaper_story_step([
-    'title' => 'প্রতি মাসে হাজার টাকার সাশ্রয় · বারবার ব্যবহারযোগ্য',
-    'desc' => 'ওয়ান-টাইম ডায়াপারের পেছনে প্রতি মাসে হাজার হাজার টাকা অপচয় না করে, এই ওয়াশেবল ডায়াপার বারবার ধুয়ে শুকিয়ে মাসের পর মাস ব্যবহার করতে পারবেন।',
-    'bg' => 'bg-[#fefcf7]',
-    'images' => ['media_20251119_013145_ca5d5179.jpg', 'media_20251119_013114_010444b0.jpg']
-  ], $assetBase); ?>
+  <?php render_diaper_story_step(['title' => 'প্রতি মাসে হাজার টাকার সাশ্রয় · বারবার ব্যবহারযোগ্য', 'desc' => 'ওয়ান-টাইম ডায়াপারের পেছনে প্রতি মাসে হাজার হাজার টাকা অপচয় না করে, এই ওয়াশেবল ডায়াপার বারবার ধুয়ে শুকিয়ে মাসের পর মাস ব্যবহার করতে পারবেন।', 'bg' => 'bg-[#fefcf7]', 'images' => ['media_20251119_013145_ca5d5179.jpg', 'media_20251119_013114_010444b0.jpg']], $assetBase); ?>
 
   <!-- খন্ড ২: ৫ পিস অফার ব্লক -->
   <?php render_diaper_offer_card('৫ পিস', 799, 1350, '💎 মেগা সেভিংস অফার', 'bg-blue-100 text-blue-800', 'bg-blue-600 hover:bg-blue-700', $pkg5Id, $supportPhone, $supportPhoneRaw); ?>
 
   <!-- STEP 3: ক্যাশ অন ডেলিভারি ও শতভাগ নিশ্চিন্তে কেনাকাটা -->
-  <?php render_diaper_story_step([
-    'title' => 'মিষ্টি রানী শপ থেকে শতভাগ নিশ্চিন্তে কিনুন',
-    'desc' => 'অগ্রিম কোনো টাকা দিতে হবে না। পার্সেল হাতে পেয়ে কোয়ালিটি দেখে তারপর মূল্য পরিশোধ করবেন।',
-    'trust' => true,
-    'images' => ['media_20251119_013115_0a74ebba.jpg', 'media_20251119_013115_d088485c.jpg']
-  ], $assetBase); ?>
+  <?php render_diaper_story_step(['title' => 'মিষ্টি রানী শপ থেকে শতভাগ নিশ্চিন্তে কিনুন', 'desc' => 'অগ্রিম কোনো টাকা দিতে হবে না। পার্সেল হাতে পেয়ে কোয়ালিটি দেখে তারপর মূল্য পরিশোধ করবেন।', 'trust' => true, 'images' => ['media_20251119_013115_0a74ebba.jpg', 'media_20251119_013115_d088485c.jpg']], $assetBase); ?>
 
   <!-- খন্ড ৩: ৬ পিস অফার ব্লক -->
   <?php render_diaper_offer_card('৬ পিস', 899, 1600, '👑 সুপার কম্বো অফার', 'bg-purple-100 text-purple-800', 'bg-purple-600 hover:bg-purple-700', $pkg6Id, $supportPhone, $supportPhoneRaw); ?>
@@ -185,27 +169,11 @@ if (!empty($checkoutProfile['products'])) {
 
   <!-- CHECKOUT SECTION -->
   <div id="checkout" class="py-6">
-    <?php
-      if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])) {
-          $hideQuantityControls = true;
-          require __DIR__ . '/../includes/sections/checkout_section.php';
-      } else {
-          echo '<div class="max-w-4xl mx-auto my-10 text-center p-8 bg-amber-100 text-amber-800 rounded-2xl font-semibold">চেকআউট ফর্ম লোড হচ্ছে না। দয়া করে অ্যাডমিন প্যানেল থেকে প্রোফাইল অ্যাসাইন করুন।</div>';
-      }
-    ?>
+    <?php if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])) { $hideQuantityControls = true; require __DIR__ . '/../includes/sections/checkout_section.php'; } else { echo '<div class="max-w-4xl mx-auto my-10 text-center p-8 bg-amber-100 text-amber-800 rounded-2xl font-semibold">চেকআউট ফর্ম লোড হচ্ছে না। দয়া করে অ্যাডমিন প্যানেল থেকে প্রোফাইল অ্যাসাইন করুন।</div>'; } ?>
   </div>
 
   <!-- STICKY BOTTOM BAR (Mobile Only) -->
-  <div id="stickyBar" class="fixed bottom-3 left-0 w-full px-3 z-50 md:hidden transition-transform duration-300">
-    <div class="max-w-md mx-auto bg-white/95 backdrop-blur border border-gray-200 rounded-full shadow-lg flex items-center justify-between px-4 py-2">
-      <a id="orderNowBtn" href="#checkout" class="inline-flex items-center gap-1.5 bg-green-600 text-white text-xs px-4 py-2 rounded-full font-bold">
-        <i class="fa-solid fa-bag-shopping"></i> অর্ডার করুন
-      </a>
-      <a href="tel:<?php echo $supportPhoneRaw; ?>" class="text-xs font-bold text-gray-800 hover:text-green-600">
-        <i class="fa-solid fa-phone text-green-600"></i> <?php echo $supportPhone; ?>
-      </a>
-    </div>
-  </div>
+  <div id="stickyBar" class="fixed bottom-3 left-0 w-full px-3 z-50 md:hidden transition-transform duration-300"><div class="max-w-md mx-auto bg-white/95 backdrop-blur border border-gray-200 rounded-full shadow-lg flex items-center justify-between px-4 py-2"><a id="orderNowBtn" href="#checkout" class="inline-flex items-center gap-1.5 bg-green-600 text-white text-xs px-4 py-2 rounded-full font-bold"><i class="fa-solid fa-bag-shopping"></i> অর্ডার করুন</a><a href="tel:<?php echo $supportPhoneRaw; ?>" class="text-xs font-bold text-gray-800 hover:text-green-600"><i class="fa-solid fa-phone text-green-600"></i> <?php echo $supportPhone; ?></a></div></div>
 
   <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/glightbox/dist/js/glightbox.min.js"></script>

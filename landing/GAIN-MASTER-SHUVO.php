@@ -19,11 +19,7 @@ if ($profile_id) {
     $checkoutProfile = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if ($checkoutProfile) {
-        $prod_stmt = $pdo->prepare("
-            SELECT p.name, p.price, p.image_url FROM products p
-            JOIN checkout_profile_products cpp ON p.id = cpp.product_id
-            WHERE cpp.checkout_profile_id = ? AND p.deleted_at IS NULL
-        ");
+        $prod_stmt = $pdo->prepare("SELECT p.name, p.price, p.image_url FROM products p JOIN checkout_profile_products cpp ON p.id = cpp.product_id WHERE cpp.checkout_profile_id = ? AND p.deleted_at IS NULL");
         $prod_stmt->execute([$checkoutProfile['id']]);
         $checkoutProfile['products'] = $prod_stmt->fetchAll(PDO::FETCH_ASSOC);
     }
@@ -49,11 +45,7 @@ $benefits = [
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>🔥 Free Home Delivery! 🔥 Original Gain Master Protein Powder</title>
   <meta name="facebook-domain-verification" content="wx7schlkg4q5vvgi80uc5f62evwwjj" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" /><link rel="alternate icon" href="/favicon.ico" /><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
-  <?php render_tracking_codes($pdo, $current_page_filename, 'head'); ?>
-  <link rel="stylesheet" href="<?php echo $assetBase ?: '..'; ?>/assets/css/tailwind.prod.css?v=<?php echo (string)(filemtime(__DIR__ . '/../assets/css/tailwind.prod.css') ?: time()); ?>" />
-  <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" /><link rel="alternate icon" href="/favicon.ico" /><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" /><?php render_tracking_codes($pdo, $current_page_filename, 'head'); ?><link rel="stylesheet" href="<?php echo $assetBase ?: '..'; ?>/assets/css/tailwind.prod.css?v=<?php echo (string)(filemtime(__DIR__ . '/../assets/css/tailwind.prod.css') ?: time()); ?>" /><link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet" /><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css" />
   <style>
     :root { --brand: #dc2626; --brand-light: #fee2e2; --brand-dark: #991b1b; --accent-gold: #fbbf24; --accent-dark: #111827; --base-bg: #f8fafc; --base-text: #0f172a; }
     body { font-family: 'Anek Bangla', sans-serif; background-color: var(--base-bg); color: var(--base-text); } html { scroll-behavior: smooth; }
@@ -133,14 +125,7 @@ $benefits = [
         <p class="text-lg text-gray-600">ফিটনেস এবং মাসল বিল্ডিংয়ের জন্য সবচেয়ে নির্ভরযোগ্য এবং প্রিমিয়াম ফর্মুলা।</p>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        <?php foreach ($benefits as $benefit): ?>
-        <div class="bg-slate-50 rounded-2xl border border-slate-100 shadow-sm p-6 flex items-start gap-4 hover:shadow-md hover:border-red-200 transition-all duration-300">
-          <span class="flex-shrink-0 w-12 h-12 flex items-center justify-center bg-red-100 text-red-600 rounded-full text-2xl">
-            <i class="fa-solid fa-circle-check"></i>
-          </span>
-          <p class="text-gray-900 font-bold text-lg leading-snug mt-1"><?php echo htmlspecialchars($benefit); ?></p>
-        </div>
-        <?php endforeach; ?>
+        <?php foreach ($benefits as $benefit): ?><div class="bg-slate-50 rounded-2xl border border-slate-100 shadow-sm p-6 flex items-start gap-4 hover:shadow-md hover:border-red-200 transition-all duration-300"><span class="flex-shrink-0 w-12 h-12 flex items-center justify-center bg-red-100 text-red-600 rounded-full text-2xl"><i class="fa-solid fa-circle-check"></i></span><p class="text-gray-900 font-bold text-lg leading-snug mt-1"><?php echo htmlspecialchars($benefit); ?></p></div><?php endforeach; ?>
       </div>
     </div>
   </section>
@@ -191,28 +176,11 @@ $benefits = [
     </div>
 
     <div id="checkout" class="mt-10">
-      <?php
-        if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])) {
-            require __DIR__ . '/../includes/sections/checkout_section.php';
-        } else {
-            echo '<div class="max-w-6xl mx-auto my-10 text-center p-10 bg-red-50 text-red-800 border border-red-200 rounded-lg"><h2 class="text-2xl font-extrabold">Checkout Not Available</h2></div>';
-        }
-      ?>
+      <?php if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])) { require __DIR__ . '/../includes/sections/checkout_section.php'; } else { echo '<div class="max-w-6xl mx-auto my-10 text-center p-10 bg-red-50 text-red-800 border border-red-200 rounded-lg"><h2 class="text-2xl font-extrabold">Checkout Not Available</h2></div>'; } ?>
     </div>
   </section>
 
-  <div id="stickyBar" class="fixed bottom-4 left-0 w-full px-3 z-50 md:hidden transition-transform duration-300">
-    <div class="max-w-7xl mx-auto">
-      <div class="w-full bg-slate-900/95 backdrop-blur border border-slate-700 rounded-full shadow-2xl flex items-center justify-between px-3 py-2 sm:px-4 sm:py-3">
-        <a id="orderNowBtn" href="#checkout" class="inline-flex items-center gap-2 bg-red-600 text-white px-6 py-2.5 rounded-full font-extrabold hover:bg-red-700 transition shadow-[0_0_15px_rgba(220,38,38,0.5)]">
-          <i class="fa-solid fa-bolt"></i> অর্ডার করুন
-        </a>
-        <a href="https://wa.me/8801836291136" class="inline-flex items-center gap-2 bg-[#25d366] text-white px-5 py-2.5 rounded-full font-extrabold transition">
-          <i class="fa-brands fa-whatsapp text-lg"></i> WhatsApp
-        </a>
-      </div>
-    </div>
-  </div>
+  <div id="stickyBar" class="fixed bottom-4 left-0 w-full px-3 z-50 md:hidden transition-transform duration-300"><div class="max-w-7xl mx-auto"><div class="w-full bg-slate-900/95 backdrop-blur border border-slate-700 rounded-full shadow-2xl flex items-center justify-between px-3 py-2 sm:px-4 sm:py-3"><a id="orderNowBtn" href="#checkout" class="inline-flex items-center gap-2 bg-red-600 text-white px-6 py-2.5 rounded-full font-extrabold hover:bg-red-700 transition shadow-[0_0_15px_rgba(220,38,38,0.5)]"><i class="fa-solid fa-bolt"></i> অর্ডার করুন</a><a href="https://wa.me/8801836291136" class="inline-flex items-center gap-2 bg-[#25d366] text-white px-5 py-2.5 rounded-full font-extrabold transition"><i class="fa-brands fa-whatsapp text-lg"></i> WhatsApp</a></div></div></div>
 
   <script src="https://cdn.jsdelivr.net/npm/glightbox/dist/js/glightbox.min.js"></script>
   <script>

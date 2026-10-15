@@ -44,12 +44,7 @@ $reviews = [
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>প্রিমিয়াম স্কার্ট ডায়াপার - বাচ্চার আরামের সেরা সঙ্গী</title>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" /><link rel="alternate icon" href="/favicon.ico" /><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
-  <?php render_tracking_codes($pdo, $current_page_filename, 'head'); ?>
-  <link rel="stylesheet" href="/assets/css/tailwind.prod.css"><script>window.tailwind = window.tailwind || { config: {} };</script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
-  <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;600;800&family=Hind+Siliguri:wght@400;600;700&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" /><link rel="alternate icon" href="/favicon.ico" /><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" /><?php render_tracking_codes($pdo, $current_page_filename, 'head'); ?><link rel="stylesheet" href="/assets/css/tailwind.prod.css"><script>window.tailwind = window.tailwind || { config: {} };</script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/><link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;600;800&family=Hind+Siliguri:wght@400;600;700&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet" /><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
   <script>tailwind.config = { theme: { extend: { fontFamily: { sans: ['Hind Siliguri', 'sans-serif'], heading: ['Anek Bangla', 'sans-serif'] }, colors: { brand: '#0f766e', brandLight: '#14b8a6', accent: '#e11d48', gold: '#fbbf24' }, animation: { 'bounce-slow': 'bounce 3s infinite', 'pulse-slow': 'pulse 2.5s cubic-bezier(0.4, 0, 0.6, 1) infinite' } } } };</script>
   <style>
     body { font-family: 'Hind Siliguri', sans-serif; background-color: #fafaf9; color: #334155; }
@@ -98,13 +93,7 @@ $reviews = [
             <h2 class="text-3xl md:text-4xl font-heading font-black text-slate-800">সাধারণ ডায়াপার থেকে এটি কেন সেরা?</h2>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <?php foreach ($features as $f): ?>
-            <div class="bg-white p-8 rounded-[30px] premium-card shadow-lg reveal">
-                <div class="w-16 h-16 bg-gradient-to-br <?= $f['bg'] ?> rounded-2xl flex items-center justify-center <?= $f['color'] ?> text-3xl mb-6 shadow-inner"><i class="fa-solid <?= $f['icon'] ?>"></i></div>
-                <h3 class="text-2xl font-bold mb-3 font-heading text-slate-800"><?= $f['title'] ?></h3>
-                <p class="text-slate-500 text-base leading-relaxed"><?= $f['desc'] ?></p>
-            </div>
-            <?php endforeach; ?>
+            <?php foreach ($features as $f): ?><div class="bg-white p-8 rounded-[30px] premium-card shadow-lg reveal"><div class="w-16 h-16 bg-gradient-to-br <?= $f['bg'] ?> rounded-2xl flex items-center justify-center <?= $f['color'] ?> text-3xl mb-6 shadow-inner"><i class="fa-solid <?= $f['icon'] ?>"></i></div><h3 class="text-2xl font-bold mb-3 font-heading text-slate-800"><?= $f['title'] ?></h3><p class="text-slate-500 text-base leading-relaxed"><?= $f['desc'] ?></p></div><?php endforeach; ?>
         </div>
     </div>
   </section>
@@ -118,11 +107,7 @@ $reviews = [
             <p class="text-slate-300 text-lg">প্রতিটি ডিজাইন আপনার সোনামণির জন্য বিশেষভাবে বাছাই করা</p>
         </div>
         <div class="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6">
-            <?php foreach ($skirtGallery as $idx => $img): ?>
-            <div class="rounded-3xl overflow-hidden shadow-2xl reveal border-4 border-slate-700/50 <?= $idx === 4 ? 'col-span-2 md:col-span-1 md:col-start-2' : '' ?>">
-                <img src="<?= img_url($img); ?>" class="w-full h-full object-cover img-hover <?= $idx === 4 ? 'aspect-[2/1] md:aspect-square' : 'aspect-square' ?>" alt="Skirt Collection">
-            </div>
-            <?php endforeach; ?>
+            <?php foreach ($skirtGallery as $idx => $img): ?><div class="rounded-3xl overflow-hidden shadow-2xl reveal border-4 border-slate-700/50 <?= $idx === 4 ? 'col-span-2 md:col-span-1 md:col-start-2' : '' ?>"><img src="<?= img_url($img); ?>" class="w-full h-full object-cover img-hover <?= $idx === 4 ? 'aspect-[2/1] md:aspect-square' : 'aspect-square' ?>" alt="Skirt Collection"></div><?php endforeach; ?>
         </div>
     </div>
   </section>
@@ -136,16 +121,7 @@ $reviews = [
               <p class="text-slate-600 text-lg">০ থেকে ৭ বছর বয়সের বাচ্চাদের জন্য পারফেক্ট সাইজ বেছে নিন</p>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto">
-              <?php foreach ($sizes as $index => $item): ?>
-              <div class="p-8 rounded-[30px] bg-white border-2 border-slate-100 text-center premium-card relative reveal" style="transition-delay: <?= $index * 0.1 ?>s">
-                  <?php if ($item['popular']): ?><div class="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-gradient-to-r from-accent to-pink-500 text-white text-[10px] font-black uppercase px-3 py-1 rounded-full shadow-md whitespace-nowrap">Most Popular</div><?php endif; ?>
-                  <span class="text-slate-400 font-bold uppercase text-sm tracking-wider"><?= $item['age'] ?></span>
-                  <h3 class="text-4xl font-heading font-black my-4 text-slate-800"><?= $item['size'] ?> <span class="text-xl">সাইজ</span></h3>
-                  <div class="border-t border-dashed border-slate-200 my-4"></div>
-                  <p class="text-3xl font-black text-brand">৯৯৯৳</p>
-                  <p class="text-xs text-green-600 font-bold mt-1">ফ্রি ডেলিভারি</p>
-              </div>
-              <?php endforeach; ?>
+              <?php foreach ($sizes as $index => $item): ?><div class="p-8 rounded-[30px] bg-white border-2 border-slate-100 text-center premium-card relative reveal" style="transition-delay: <?= $index * 0.1 ?>s"><?php if ($item['popular']): ?><div class="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-gradient-to-r from-accent to-pink-500 text-white text-[10px] font-black uppercase px-3 py-1 rounded-full shadow-md whitespace-nowrap">Most Popular</div><?php endif; ?><span class="text-slate-400 font-bold uppercase text-sm tracking-wider"><?= $item['age'] ?></span><h3 class="text-4xl font-heading font-black my-4 text-slate-800"><?= $item['size'] ?> <span class="text-xl">সাইজ</span></h3><div class="border-t border-dashed border-slate-200 my-4"></div><p class="text-3xl font-black text-brand">৯৯৯৳</p><p class="text-xs text-green-600 font-bold mt-1">ফ্রি ডেলিভারি</p></div><?php endforeach; ?>
           </div>
           <div class="text-center mt-12 reveal">
              <a href="#checkout" class="inline-flex items-center gap-2 text-brand font-bold hover:text-brandLight transition-colors text-lg">
@@ -163,17 +139,7 @@ $reviews = [
               <p class="text-slate-500 mt-2">যারা ব্যবহার করেছেন তারা কী বলছেন?</p>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto">
-              <?php foreach ($reviews as $rev): ?>
-              <div class="bg-slate-50 p-6 rounded-3xl reveal border border-slate-100 relative">
-                  <i class="fa-solid fa-quote-right absolute top-6 right-6 text-4xl text-slate-200"></i>
-                  <div class="text-gold text-sm mb-3"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star<?= $rev['rating'] == 4.5 ? '-half-stroke' : '' ?>"></i></div>
-                  <p class="text-slate-600 mb-4 font-medium italic">"<?= htmlspecialchars($rev['text']) ?>"</p>
-                  <div class="flex items-center gap-3">
-                      <div class="w-10 h-10 <?= $rev['bg'] ?> rounded-full flex items-center justify-center <?= $rev['color'] ?> font-bold"><?= $rev['avatar'] ?></div>
-                      <div><h4 class="font-bold text-slate-800 text-sm"><?= htmlspecialchars($rev['name']) ?></h4><span class="text-xs text-green-600 font-bold"><i class="fa-solid fa-circle-check"></i> ভেরিফাইড ক্রেতা</span></div>
-                  </div>
-              </div>
-              <?php endforeach; ?>
+              <?php foreach ($reviews as $rev): ?><div class="bg-slate-50 p-6 rounded-3xl reveal border border-slate-100 relative"><i class="fa-solid fa-quote-right absolute top-6 right-6 text-4xl text-slate-200"></i><div class="text-gold text-sm mb-3"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star<?= $rev['rating'] == 4.5 ? '-half-stroke' : '' ?>"></i></div><p class="text-slate-600 mb-4 font-medium italic">"<?= htmlspecialchars($rev['text']) ?>"</p><div class="flex items-center gap-3"><div class="w-10 h-10 <?= $rev['bg'] ?> rounded-full flex items-center justify-center <?= $rev['color'] ?> font-bold"><?= $rev['avatar'] ?></div><div><h4 class="font-bold text-slate-800 text-sm"><?= htmlspecialchars($rev['name']) ?></h4><span class="text-xs text-green-600 font-bold"><i class="fa-solid fa-circle-check"></i> ভেরিফাইড ক্রেতা</span></div></div></div><?php endforeach; ?>
           </div>
       </div>
   </section>
@@ -192,13 +158,7 @@ $reviews = [
                           <p class="text-slate-500 font-medium text-lg">নিচের ফর্মে আপনার সঠিক তথ্য দিয়ে অর্ডারটি সম্পন্ন করুন। <br class="hidden md:block">আমাদের প্রতিনিধি আপনাকে কল করে কনফার্ম করবেন।</p>
                       </div>
                       <div class="bg-slate-50 p-6 rounded-3xl border border-slate-200 mb-8">
-                          <?php
-                          if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])) {
-                              require __DIR__ . '/../includes/sections/checkout_section.php';
-                          } else {
-                              echo '<div class="text-center p-8 bg-red-50 text-red-500 rounded-xl font-bold border border-red-200"><i class="fa-solid fa-triangle-exclamation text-2xl mb-2 block"></i>দুঃখিত! চেকআউট প্রোফাইল পাওয়া যায়নি।</div>';
-                          }
-                          ?>
+                          <?php if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])) { require __DIR__ . '/../includes/sections/checkout_section.php'; } else { echo '<div class="text-center p-8 bg-red-50 text-red-500 rounded-xl font-bold border border-red-200"><i class="fa-solid fa-triangle-exclamation text-2xl mb-2 block"></i>দুঃখিত! চেকআউট প্রোফাইল পাওয়া যায়নি।</div>'; } ?>
                       </div>
                       <div class="flex flex-wrap justify-center items-center gap-4 md:gap-8 pt-4 border-t border-slate-100">
                           <div class="flex items-center gap-2 text-slate-500 text-sm font-bold"><i class="fa-solid fa-truck-fast text-2xl text-brand"></i> ফাস্ট ডেলিভারি</div> <div class="flex items-center gap-2 text-slate-500 text-sm font-bold"><i class="fa-solid fa-hand-holding-dollar text-2xl text-brand"></i> ক্যাশ অন ডেলিভারি</div> <div class="flex items-center gap-2 text-slate-500 text-sm font-bold"><i class="fa-solid fa-shield-check text-2xl text-brand"></i> ১০০% নিরাপদ</div>
@@ -217,13 +177,7 @@ $reviews = [
   </section>
 
   <!-- Sticky Bottom CTA for Mobile -->
-  <div id="sticky-bar" class="fixed bottom-0 left-0 w-full bg-white/90 backdrop-blur-xl shadow-[0_-10px_40px_rgba(0,0,0,0.1)] z-50 px-4 py-3 md:hidden flex items-center justify-between border-t border-slate-100 transition-transform duration-300 translate-y-full">
-      <div>
-          <p class="text-[11px] text-slate-500 font-bold uppercase mb-0.5 line-through">রেগুলার ১৪৫০৳</p>
-          <div class="flex items-end gap-2"><p class="text-2xl font-black text-slate-900 leading-none">৯৯৯৳</p><span class="text-[10px] bg-green-100 text-green-700 px-1.5 py-0.5 rounded font-bold uppercase mb-0.5">ফ্রি ডেলিভারি</span></div>
-      </div>
-      <a href="#checkout" class="btn-accent text-white px-6 py-3.5 rounded-xl font-bold text-sm shadow-lg shadow-accent/30 flex items-center gap-2">অর্ডার করুন <i class="fa-solid fa-cart-arrow-down"></i></a>
-  </div>
+  <div id="sticky-bar" class="fixed bottom-0 left-0 w-full bg-white/90 backdrop-blur-xl shadow-[0_-10px_40px_rgba(0,0,0,0.1)] z-50 px-4 py-3 md:hidden flex items-center justify-between border-t border-slate-100 transition-transform duration-300 translate-y-full"><div><p class="text-[11px] text-slate-500 font-bold uppercase mb-0.5 line-through">রেগুলার ১৪৫০৳</p><div class="flex items-end gap-2"><p class="text-2xl font-black text-slate-900 leading-none">৯৯৯৳</p><span class="text-[10px] bg-green-100 text-green-700 px-1.5 py-0.5 rounded font-bold uppercase mb-0.5">ফ্রি ডেলিভারি</span></div></div><a href="#checkout" class="btn-accent text-white px-6 py-3.5 rounded-xl font-bold text-sm shadow-lg shadow-accent/30 flex items-center gap-2">অর্ডার করুন <i class="fa-solid fa-cart-arrow-down"></i></a></div>
 
   <footer class="bg-slate-900 text-slate-400 py-10 text-center border-t border-slate-800">
       <div class="container mx-auto px-4">

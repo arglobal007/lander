@@ -60,11 +60,7 @@ $reviewImages = ["https://placehold.co/400x600/e2e8f0/1e293b?text=Result+1","htt
   <div id="offerTopbar" class="sticky top-0 z-[9999] w-full bg-gradient-to-r from-blue-700 via-blue-600 to-blue-700 shadow-md">
     <div class="mx-auto flex max-w-lg items-center justify-between gap-3 px-3 py-2">
       <p class="text-[16px] md:text-[18px] font-extrabold leading-snug text-white">🔥 স্পেশাল ডলার রেট অফার শেষ হবে:</p>
-      <div class="flex items-center gap-1.5">
-        <div class="rounded-md bg-neutral-900 px-2 py-1 text-center shadow"><div id="hh" class="text-[16px] md:text-[18px] font-extrabold leading-none text-white">০০</div><div class="text-[10px] font-bold text-neutral-200">HRS</div></div>
-        <div class="rounded-md bg-neutral-900 px-2 py-1 text-center shadow"><div id="mm" class="text-[16px] md:text-[18px] font-extrabold leading-none text-white">০০</div><div class="text-[10px] font-bold text-neutral-200">MIN</div></div>
-        <div class="rounded-md bg-neutral-900 px-2 py-1 text-center shadow"><div id="ss" class="text-[16px] md:text-[18px] font-extrabold leading-none text-white">০০</div><div class="text-[10px] font-bold text-neutral-200">SEC</div></div>
-      </div>
+      <div class="flex items-center gap-1.5"><div class="rounded-md bg-neutral-900 px-2 py-1 text-center shadow"><div id="hh" class="text-[16px] md:text-[18px] font-extrabold leading-none text-white">০০</div><div class="text-[10px] font-bold text-neutral-200">HRS</div></div><div class="rounded-md bg-neutral-900 px-2 py-1 text-center shadow"><div id="mm" class="text-[16px] md:text-[18px] font-extrabold leading-none text-white">০০</div><div class="text-[10px] font-bold text-neutral-200">MIN</div></div><div class="rounded-md bg-neutral-900 px-2 py-1 text-center shadow"><div id="ss" class="text-[16px] md:text-[18px] font-extrabold leading-none text-white">০০</div><div class="text-[10px] font-bold text-neutral-200">SEC</div></div></div>
     </div>
   </div>
   <!-- HERO SECTION WITH VIDEO POPUP -->
@@ -144,19 +140,7 @@ $reviewImages = ["https://placehold.co/400x600/e2e8f0/1e293b?text=Result+1","htt
       </div>
       <div class="swiper reviewSlider p-4 rounded-3xl shadow-lg bg-gray-50 border border-gray-100">
         <div class="swiper-wrapper">
-          <?php $idx = 1; foreach ($reviewImages as $img): ?>
-          <div class="swiper-slide">
-            <div class="rounded-2xl bg-white border border-gray-200 shadow-sm hover:shadow-xl overflow-hidden transform hover:scale-[1.02] transition duration-300">
-              <div class="flex items-center gap-3 px-4 pt-3 pb-2 bg-blue-50">
-                <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-blue-600 text-white font-semibold text-sm"><?php echo $idx; ?></span>
-                <span class="text-gray-900 font-bold text-sm">সাকসেস স্টোরি <?php echo $idx; ?></span>
-              </div>
-              <a href="<?php echo htmlspecialchars($img); ?>" class="glightbox" data-gallery="client-review">
-                <div class="w-full h-[350px] overflow-hidden"><img src="<?php echo htmlspecialchars($img); ?>" alt="Result <?php echo $idx; ?>" class="w-full h-full object-cover object-center" /></div>
-              </a>
-            </div>
-          </div>
-          <?php $idx++; endforeach; ?>
+          <?php $idx = 1; foreach ($reviewImages as $img): ?><div class="swiper-slide"><div class="rounded-2xl bg-white border border-gray-200 shadow-sm hover:shadow-xl overflow-hidden transform hover:scale-[1.02] transition duration-300"><div class="flex items-center gap-3 px-4 pt-3 pb-2 bg-blue-50"><span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-blue-600 text-white font-semibold text-sm"><?php echo $idx; ?></span><span class="text-gray-900 font-bold text-sm">সাকসেস স্টোরি <?php echo $idx; ?></span></div><a href="<?php echo htmlspecialchars($img); ?>" class="glightbox" data-gallery="client-review"><div class="w-full h-[350px] overflow-hidden"><img src="<?php echo htmlspecialchars($img); ?>" alt="Result <?php echo $idx; ?>" class="w-full h-full object-cover object-center" /></div></a></div></div><?php $idx++; endforeach; ?>
         </div>
         <div class="swiper-pagination mt-4"></div>
       </div>
@@ -186,25 +170,12 @@ $reviewImages = ["https://placehold.co/400x600/e2e8f0/1e293b?text=Result+1","htt
       <p class="text-gray-600 font-medium">আপনার পেজের লিংক, বাজেট এবং লক্ষ্য সম্পর্কে আমাদের জানান। আমাদের টিম দ্রুত আপনার সাথে যোগাযোগ করবে।</p>
     </div>
     <div id="checkout">
-      <?php
-        if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])) {
-            require __DIR__ . '/../includes/sections/checkout_section.php';
-        } else {
-            echo '<div class="max-w-4xl mx-auto my-10 text-center p-10 bg-blue-50 text-blue-800 border border-blue-200 rounded-xl shadow-sm"><h2 class="text-2xl font-extrabold mb-2"><i class="fa-solid fa-triangle-exclamation"></i> ফর্ম লোড হচ্ছে না</h2><p class="text-lg">অ্যাডমিন প্যানেল থেকে এই পেজের জন্য চেকাউট প্রোফাইল সেটআপ করা হয়নি।</p></div>';
-        }
-      ?>
+      <?php if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])) { require __DIR__ . '/../includes/sections/checkout_section.php'; } else { echo '<div class="max-w-4xl mx-auto my-10 text-center p-10 bg-blue-50 text-blue-800 border border-blue-200 rounded-xl shadow-sm"><h2 class="text-2xl font-extrabold mb-2"><i class="fa-solid fa-triangle-exclamation"></i> ফর্ম লোড হচ্ছে না</h2><p class="text-lg">অ্যাডমিন প্যানেল থেকে এই পেজের জন্য চেকাউট প্রোফাইল সেটআপ করা হয়নি।</p></div>'; } ?>
     </div>
   </section>
 
   <!-- Sticky Call Bar (Mobile Only) -->
-  <div id="stickyBar" class="fixed bottom-4 left-0 w-full px-3 z-50 md:hidden transition-transform duration-300">
-    <div class="max-w-7xl mx-auto">
-      <div class="w-full bg-white/95 backdrop-blur border border-gray-200 rounded-full shadow-[0_-5px_20px_rgba(0,0,0,0.1)] flex items-center justify-between px-3 py-2 sm:px-4 sm:py-3">
-        <a id="orderNowBtn" href="#checkout" class="inline-flex items-center gap-2 bg-blue-600 text-white px-5 py-2.5 rounded-full font-extrabold hover:bg-blue-700 transition shadow-md"><i class="fa-solid fa-rocket"></i> ক্যাম্পেইন শুরু</a>
-        <a href="https://wa.me/8801836291136" class="inline-flex items-center gap-2 bg-[#25d366] text-white px-4 py-2.5 rounded-full font-extrabold transition shadow-md"><i class="fa-brands fa-whatsapp text-lg"></i> WhatsApp</a>
-      </div>
-    </div>
-  </div>
+  <div id="stickyBar" class="fixed bottom-4 left-0 w-full px-3 z-50 md:hidden transition-transform duration-300"><div class="max-w-7xl mx-auto"><div class="w-full bg-white/95 backdrop-blur border border-gray-200 rounded-full shadow-[0_-5px_20px_rgba(0,0,0,0.1)] flex items-center justify-between px-3 py-2 sm:px-4 sm:py-3"><a id="orderNowBtn" href="#checkout" class="inline-flex items-center gap-2 bg-blue-600 text-white px-5 py-2.5 rounded-full font-extrabold hover:bg-blue-700 transition shadow-md"><i class="fa-solid fa-rocket"></i> ক্যাম্পেইন শুরু</a><a href="https://wa.me/8801836291136" class="inline-flex items-center gap-2 bg-[#25d366] text-white px-4 py-2.5 rounded-full font-extrabold transition shadow-md"><i class="fa-brands fa-whatsapp text-lg"></i> WhatsApp</a></div></div></div>
 
   <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/glightbox/dist/js/glightbox.min.js"></script>
