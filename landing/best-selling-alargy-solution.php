@@ -125,12 +125,7 @@ $features = [
       <div class="swiper reviewSlider p-4 rounded-3xl shadow-xl bg-white border border-gray-200">
         <div class="swiper-wrapper">
           <?php $idx = 1; foreach ($reviewImages as $imgName): $img = $assetBase . "/storage/uploads/media/" . $imgName; ?>
-          <div class="swiper-slide">
-            <div class="rounded-2xl bg-white border border-gray-100 shadow-md hover:shadow-2xl overflow-hidden transform hover:scale-105 transition duration-300">
-              <div class="flex items-center gap-3 px-4 pt-3 pb-2"><span class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-green-600 text-white font-semibold"><?= $idx; ?></span><span class="text-gray-900 font-semibold">রিভিউ <?= $idx; ?></span></div>
-              <a href="<?= htmlspecialchars($img); ?>" class="glightbox" data-gallery="messenger-review"><div class="w-full h-[400px] overflow-hidden rounded-b-2xl"><img src="<?= htmlspecialchars($img); ?>" alt="রিভিউ <?= $idx; ?>" class="w-full h-full object-cover object-center" loading="lazy" /></div></a>
-            </div>
-          </div>
+          <div class="swiper-slide"><div class="rounded-2xl bg-white border border-gray-100 shadow-md hover:shadow-2xl overflow-hidden transform hover:scale-105 transition duration-300"><div class="flex items-center gap-3 px-4 pt-3 pb-2"><span class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-green-600 text-white font-semibold"><?= $idx; ?></span><span class="text-gray-900 font-semibold">রিভিউ <?= $idx; ?></span></div><a href="<?= htmlspecialchars($img); ?>" class="glightbox" data-gallery="messenger-review"><div class="w-full h-[400px] overflow-hidden rounded-b-2xl"><img src="<?= htmlspecialchars($img); ?>" alt="রিভিউ <?= $idx; ?>" class="w-full h-full object-cover object-center" loading="lazy" /></div></a></div></div>
           <?php $idx++; endforeach; ?>
         </div>
         <div class="swiper-pagination mt-4"></div>
@@ -147,12 +142,7 @@ $features = [
         <div class="h-1.5 w-24 bg-yellow-400 mx-auto mt-4 rounded-full"></div>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        <?php foreach ($benefits as $benefit): ?>
-        <div class="bg-white rounded-3xl shadow-lg p-6 flex items-start gap-4 hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 border border-gray-100">
-          <span class="flex-shrink-0 w-12 h-12 flex items-center justify-center bg-green-100 text-[#136906] rounded-full text-2xl animate-pulse"><i class="fa-solid fa-circle-check"></i></span>
-          <p class="text-gray-900 font-semibold text-lg leading-snug"><?= htmlspecialchars($benefit); ?></p>
-        </div>
-        <?php endforeach; ?>
+        <?php foreach ($benefits as $benefit): ?><div class="bg-white rounded-3xl shadow-lg p-6 flex items-start gap-4 hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 border border-gray-100"><span class="flex-shrink-0 w-12 h-12 flex items-center justify-center bg-green-100 text-[#136906] rounded-full text-2xl animate-pulse"><i class="fa-solid fa-circle-check"></i></span><p class="text-gray-900 font-semibold text-lg leading-snug"><?= htmlspecialchars($benefit); ?></p></div><?php endforeach; ?>
       </div>
       <div class="text-center mt-12">
         <a href="#checkout" class="inline-flex items-center gap-3 bg-[#136906] hover:bg-[#0f5205] text-white text-xl font-bold px-12 py-4 rounded-2xl shadow-lg hover:scale-105 transition-transform duration-300"><i class="fa-solid fa-cart-plus animate-bounce"></i> অর্ডার করতে ক্লিক করুন</a>
@@ -187,12 +177,7 @@ $features = [
     <div class="max-w-6xl mx-auto px-6">
       <div class="text-center mb-10"><h2 class="text-3xl md:text-4xl font-bold text-[#054a23]">কেন এটি এত কার্যকরী?</h2><div class="h-1.5 w-24 bg-yellow-400 mx-auto mt-2 rounded-full"></div></div>
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        <?php foreach ($features as $item): ?>
-        <div class="bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 border border-gray-100 group">
-          <div class="h-64 overflow-hidden relative"><img src="<?= htmlspecialchars($item['img']); ?>" alt="Feature Image" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500" loading="lazy"></div>
-          <div class="p-6 text-center"><h3 class="text-gray-800 font-semibold text-lg leading-snug"><?= htmlspecialchars($item['desc']); ?></h3></div>
-        </div>
-        <?php endforeach; ?>
+        <?php foreach ($features as $item): ?><div class="bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 border border-gray-100 group"><div class="h-64 overflow-hidden relative"><img src="<?= htmlspecialchars($item['img']); ?>" alt="Feature Image" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500" loading="lazy"></div><div class="p-6 text-center"><h3 class="text-gray-800 font-semibold text-lg leading-snug"><?= htmlspecialchars($item['desc']); ?></h3></div></div><?php endforeach; ?>
       </div>
       <div class="text-center mt-12"><a href="#checkout" class="inline-block bg-[#FF9E28] hover:bg-red-700 text-white text-xl md:text-2xl font-bold py-3 px-12 rounded-full shadow-lg shadow-red-500/30 animate-pulse transition-all duration-300">অর্ডার করতে ক্লিক করুন</a></div>
     </div>
@@ -210,28 +195,14 @@ $features = [
       <p class="text-sm text-gray-500">ক্যাশ অন ডেলিভারি · অগ্রিম লাগবে না · সারা দেশে ফ্রি ডেলিভারি</p>
     </div>
     <div id="checkout" class="mt-12">
-      <?php
-        if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])) {
-            require __DIR__ . '/../includes/sections/checkout_section.php';
-        } else {
-            echo '<div class="max-w-6xl mx-auto my-10 text-center p-10 bg-amber-100 text-amber-800 border border-amber-200 rounded-lg"><h2 class="text-2xl font-semibold">Checkout Not Available</h2><p class="mt-2">A checkout profile has not been assigned to this landing page yet.</p></div>';
-        }
-      ?>
+      <?php if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])) { require __DIR__ . '/../includes/sections/checkout_section.php'; } else { echo '<div class="max-w-6xl mx-auto my-10 text-center p-10 bg-amber-100 text-amber-800 border border-amber-200 rounded-lg"><h2 class="text-2xl font-semibold">Checkout Not Available</h2><p class="mt-2">A checkout profile has not been assigned to this landing page yet.</p></div>'; } ?>
     </div>
   </section>
 
   <!-- Sticky Bottom Bar for Mobile -->
-  <div id="stickyBar" class="fixed bottom-4 left-0 w-full px-3 z-50 md:hidden transition-transform duration-300">
-    <div class="max-w-7xl mx-auto">
-      <div class="w-full bg-white/95 backdrop-blur border border-gray-200 rounded-full shadow-lg flex items-center justify-between px-3 py-2 sm:px-4 sm:py-3">
-        <a id="orderNowBtn" href="#checkout" class="inline-flex items-center gap-2 bg-green-600 text-white px-5 py-2.5 rounded-full font-semibold hover:bg-green-700 transition"><i class="fa-solid fa-bag-shopping"></i> এখনই অর্ডার</a>
-        <a href="tel:<?= htmlspecialchars($phoneRaw); ?>" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full font-semibold text-gray-800 hover:bg-gray-100 transition"><i class="fa-solid fa-phone text-green-600"></i> <?= htmlspecialchars($phoneDisplay); ?></a>
-      </div>
-    </div>
-  </div>
+  <div id="stickyBar" class="fixed bottom-4 left-0 w-full px-3 z-50 md:hidden transition-transform duration-300"><div class="max-w-7xl mx-auto"><div class="w-full bg-white/95 backdrop-blur border border-gray-200 rounded-full shadow-lg flex items-center justify-between px-3 py-2 sm:px-4 sm:py-3"><a id="orderNowBtn" href="#checkout" class="inline-flex items-center gap-2 bg-green-600 text-white px-5 py-2.5 rounded-full font-semibold hover:bg-green-700 transition"><i class="fa-solid fa-bag-shopping"></i> এখনই অর্ডার</a><a href="tel:<?= htmlspecialchars($phoneRaw); ?>" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full font-semibold text-gray-800 hover:bg-gray-100 transition"><i class="fa-solid fa-phone text-green-600"></i> <?= htmlspecialchars($phoneDisplay); ?></a></div></div></div>
 
-  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/glightbox/dist/js/glightbox.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script><script src="https://cdn.jsdelivr.net/npm/glightbox/dist/js/glightbox.min.js"></script>
   <script>
     const io = new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('show'); io.unobserve(e.target); } }), { threshold: .1 });
     document.querySelectorAll('.reveal').forEach(el => io.observe(el));

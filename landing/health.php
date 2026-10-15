@@ -19,11 +19,7 @@ if ($profile_id) {
     $checkoutProfile = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if ($checkoutProfile) {
-        $prod_stmt = $pdo->prepare("
-            SELECT p.name, p.price, p.image_url FROM products p
-            JOIN checkout_profile_products cpp ON p.id = cpp.product_id
-            WHERE cpp.checkout_profile_id = ? AND p.deleted_at IS NULL
-        ");
+        $prod_stmt = $pdo->prepare("SELECT p.name, p.price, p.image_url FROM products p JOIN checkout_profile_products cpp ON p.id = cpp.product_id WHERE cpp.checkout_profile_id = ? AND p.deleted_at IS NULL");
         $prod_stmt->execute([$checkoutProfile['id']]);
         $checkoutProfile['products'] = $prod_stmt->fetchAll(PDO::FETCH_ASSOC);
     }
@@ -43,15 +39,11 @@ $features = [
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ন্যাচারাল হেলথ - স্থায়ী সমাধান</title>
   
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="alternate icon" href="/favicon.ico" />
-  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" /><link rel="alternate icon" href="/favicon.ico" /><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
   <?php render_tracking_codes($pdo, $current_page_filename, 'head'); ?>
 
   <!-- Precompiled Production Tailwind CSS (Zero-Runtime Compilation) -->
-  <link rel="stylesheet" href="<?php echo $assetBase ?: '..'; ?>/assets/css/tailwind.prod.css?v=<?php echo (string)(filemtime(__DIR__ . '/../assets/css/tailwind.prod.css') ?: time()); ?>" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Anek+Bangla:wght@600;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="<?php echo $assetBase ?: '..'; ?>/assets/css/tailwind.prod.css?v=<?php echo (string)(filemtime(__DIR__ . '/../assets/css/tailwind.prod.css') ?: time()); ?>" /><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Anek+Bangla:wght@600;800&display=swap" rel="stylesheet" />
 
   <style>
     :root {
@@ -145,12 +137,7 @@ $features = [
         <div class="h-1 w-20 bg-cta mx-auto mt-2 rounded"></div>
       </div>
       <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
-        <?php foreach ($features as $f): ?>
-        <div class="bg-white p-6 rounded-2xl text-center shadow-sm border-b-4 border-<?= $f['color'] ?> hover:-translate-y-2 transition">
-          <i class="fa-solid <?= $f['icon'] ?> text-4xl text-<?= $f['color'] ?> mb-3"></i>
-          <h3 class="font-bold text-gray-800"><?= $f['title'] ?></h3>
-        </div>
-        <?php endforeach; ?>
+        <?php foreach ($features as $f): ?><div class="bg-white p-6 rounded-2xl text-center shadow-sm border-b-4 border-<?= $f['color'] ?> hover:-translate-y-2 transition"><i class="fa-solid <?= $f['icon'] ?> text-4xl text-<?= $f['color'] ?> mb-3"></i><h3 class="font-bold text-gray-800"><?= $f['title'] ?></h3></div><?php endforeach; ?>
       </div>
     </div>
   </section>
@@ -170,11 +157,7 @@ $features = [
                 <span class="text-4xl font-extrabold text-brand">৭৯০৳</span>
                 <span class="text-gray-400 line-through">১৫০০৳</span>
             </div>
-            <ul class="check-list text-gray-600 mb-8">
-                <li><i class="fa-solid fa-check"></i> ১টি ফাইল (ন্যাচারাল সাপ্লিমেন্ট)</li>
-                <li><i class="fa-solid fa-check"></i> রুচি ও ওজন বাড়াতে সহায়ক</li>
-                <li><i class="fa-solid fa-check"></i> ফ্রি হোম ডেলিভারি</li>
-            </ul>
+            <ul class="check-list text-gray-600 mb-8"><li><i class="fa-solid fa-check"></i> ১টি ফাইল (ন্যাচারাল সাপ্লিমেন্ট)</li><li><i class="fa-solid fa-check"></i> রুচি ও ওজন বাড়াতে সহায়ক</li><li><i class="fa-solid fa-check"></i> ফ্রি হোম ডেলিভারি</li></ul>
             <a href="#checkout" class="block w-full py-4 bg-brand-light text-brand-dark font-bold text-center rounded-xl hover:bg-brand hover:text-white transition">
                 অর্ডার করুন
             </a>
@@ -188,11 +171,7 @@ $features = [
                 <span class="text-5xl font-extrabold text-cta">১৩০০৳</span>
                 <span class="text-gray-400 line-through">২৫০০৳</span>
             </div>
-            <ul class="check-list text-gray-700 mb-8">
-                <li><i class="fa-solid fa-check text-white !bg-cta"></i> ২টি ফাইল (ফুল কোর্স)</li>
-                <li><i class="fa-solid fa-check text-white !bg-cta"></i> স্থায়ীভাবে স্বাস্থ্য ঠিক রাখে</li>
-                <li><i class="fa-solid fa-check text-white !bg-cta"></i> ১২০০ টাকা সাশ্রয়!</li>
-            </ul>
+            <ul class="check-list text-gray-700 mb-8"><li><i class="fa-solid fa-check text-white !bg-cta"></i> ২টি ফাইল (ফুল কোর্স)</li><li><i class="fa-solid fa-check text-white !bg-cta"></i> স্থায়ীভাবে স্বাস্থ্য ঠিক রাখে</li><li><i class="fa-solid fa-check text-white !bg-cta"></i> ১২০০ টাকা সাশ্রয়!</li></ul>
             <a href="#checkout" class="pulse-orange block w-full py-4 bg-cta text-white font-bold text-center rounded-xl hover:bg-orange-700 transition shadow-orange">
                 ১৩০০ টাকায় অর্ডার করুন
             </a>
@@ -211,13 +190,7 @@ $features = [
                 <p class="text-green-100 text-sm mt-1">নিচের ফর্মটি পূরণ করুন, আমরাই আপনাকে কল করবো</p>
             </div>
             <div class="p-6 md:p-10">
-              <?php
-                if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])) {
-                    require __DIR__ . '/../includes/sections/checkout_section.php';
-                } else {
-                    echo '<div class="text-center py-10 bg-red-50 rounded-xl border border-red-200"><p class="text-red-500 font-bold">চেকআউট প্রোফাইল লোড হয়নি।</p></div>';
-                }
-              ?>
+              <?php if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])) { require __DIR__ . '/../includes/sections/checkout_section.php'; } else { echo '<div class="text-center py-10 bg-red-50 rounded-xl border border-red-200"><p class="text-red-500 font-bold">চেকআউট প্রোফাইল লোড হয়নি।</p></div>'; } ?>
             </div>
         </div>
       </div>
@@ -231,17 +204,7 @@ $features = [
   </footer>
 
   <!-- STICKY MOBILE BAR -->
-  <div id="stickyBar" class="fixed bottom-0 left-0 w-full z-50 md:hidden transition-transform duration-300 translate-y-0">
-    <div class="bg-white border-t border-gray-200 p-3 flex items-center justify-between shadow-[0_-5px_20px_rgba(0,0,0,0.15)]">
-        <div class="flex flex-col pl-2">
-            <span class="text-[10px] text-gray-500 uppercase font-bold tracking-wider">Discount Price</span>
-            <span class="text-xl font-extrabold text-brand">৭৯০৳</span>
-        </div>
-        <a href="#checkout" class="bg-cta hover:bg-orange-700 text-white px-8 py-2.5 rounded-lg font-bold shadow-lg animate-pulse">
-            অর্ডার করুন
-        </a>
-    </div>
-  </div>
+  <div id="stickyBar" class="fixed bottom-0 left-0 w-full z-50 md:hidden transition-transform duration-300 translate-y-0"><div class="bg-white border-t border-gray-200 p-3 flex items-center justify-between shadow-[0_-5px_20px_rgba(0,0,0,0.15)]"><div class="flex flex-col pl-2"><span class="text-[10px] text-gray-500 uppercase font-bold tracking-wider">Discount Price</span><span class="text-xl font-extrabold text-brand">৭৯০৳</span></div><a href="#checkout" class="bg-cta hover:bg-orange-700 text-white px-8 py-2.5 rounded-lg font-bold shadow-lg animate-pulse">অর্ডার করুন</a></div></div>
 
   <script>
     const stickyBar = document.getElementById("stickyBar");

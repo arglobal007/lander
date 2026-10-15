@@ -35,17 +35,12 @@ function img_url($name) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Baby Head & Neck Support Pillow - প্রিমিয়াম বেবি পিলো</title>
   
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="alternate icon" href="/favicon.ico" />
-  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" /><link rel="alternate icon" href="/favicon.ico" /><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
 
   <?php render_tracking_codes($pdo, $current_page_filename, 'head'); ?>
 
   <!-- Precompiled Production Tailwind CSS (Zero-Runtime Compilation) -->
-  <link rel="stylesheet" href="<?php echo $assetBase ?: '..'; ?>/assets/css/tailwind.prod.css?v=<?php echo (string)(filemtime(__DIR__ . '/../assets/css/tailwind.prod.css') ?: time()); ?>" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
-  <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@600;700;800;900&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
+  <link rel="stylesheet" href="<?php echo $assetBase ?: '..'; ?>/assets/css/tailwind.prod.css?v=<?php echo (string)(filemtime(__DIR__ . '/../assets/css/tailwind.prod.css') ?: time()); ?>" /><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/><link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@600;700;800;900&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;600;700;800&display=swap" rel="stylesheet" /><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
 
   <style>
     :root { --primary: #0EA5E9; --primary-dark: #0369A1; --accent: #F43F5E; --accent-dark: #BE123C; --highlight: #F59E0B; --dark: #0F172A; }
@@ -136,26 +131,9 @@ function img_url($name) {
           </div>
           
           <div class="grid grid-cols-1 md:grid-cols-3 gap-10 reveal">
-              <div class="group">
-                  <div class="overflow-hidden rounded-[40px] shadow-lg border-4 border-white transition-all group-hover:shadow-2xl">
-                    <img src="<?php echo img_url('media_20260423_034323_65771e3c.jpeg'); ?>" class="w-full h-auto transform group-hover:scale-110 transition duration-700">
-                  </div>
-                  <h3 class="text-2xl font-black text-center mt-6 text-slate-800">গ্লসি রোজ পিঙ্ক</h3>
-              </div>
-              
-              <div class="group">
-                  <div class="overflow-hidden rounded-[40px] shadow-lg border-4 border-white transition-all group-hover:shadow-2xl">
-                    <img src="<?php echo img_url('media_20260423_034326_d597ad68.jpeg'); ?>" class="w-full h-auto transform group-hover:scale-110 transition duration-700">
-                  </div>
-                  <h3 class="text-2xl font-black text-center mt-6 text-slate-800">স্কাই বেবি ব্লু</h3>
-              </div>
-              
-              <div class="group">
-                  <div class="overflow-hidden rounded-[40px] shadow-lg border-4 border-white transition-all group-hover:shadow-2xl">
-                    <img src="<?php echo img_url('media_20260423_034331_cb114c79.jpeg'); ?>" class="w-full h-auto transform group-hover:scale-110 transition duration-700">
-                  </div>
-                  <h3 class="text-2xl font-black text-center mt-6 text-slate-800">সফট মিল্কি হোয়াইট</h3>
-              </div>
+              <div class="group"><div class="overflow-hidden rounded-[40px] shadow-lg border-4 border-white transition-all group-hover:shadow-2xl"><img src="<?php echo img_url('media_20260423_034323_65771e3c.jpeg'); ?>" class="w-full h-auto transform group-hover:scale-110 transition duration-700"></div><h3 class="text-2xl font-black text-center mt-6 text-slate-800">গ্লসি রোজ পিঙ্ক</h3></div>
+              <div class="group"><div class="overflow-hidden rounded-[40px] shadow-lg border-4 border-white transition-all group-hover:shadow-2xl"><img src="<?php echo img_url('media_20260423_034326_d597ad68.jpeg'); ?>" class="w-full h-auto transform group-hover:scale-110 transition duration-700"></div><h3 class="text-2xl font-black text-center mt-6 text-slate-800">স্কাই বেবি ব্লু</h3></div>
+              <div class="group"><div class="overflow-hidden rounded-[40px] shadow-lg border-4 border-white transition-all group-hover:shadow-2xl"><img src="<?php echo img_url('media_20260423_034331_cb114c79.jpeg'); ?>" class="w-full h-auto transform group-hover:scale-110 transition duration-700"></div><h3 class="text-2xl font-black text-center mt-6 text-slate-800">সফট মিল্কি হোয়াইট</h3></div>
           </div>
       </div>
   </section>
@@ -166,23 +144,9 @@ function img_url($name) {
       
       <div class="container mx-auto px-6 relative z-10">
           <div class="grid grid-cols-1 md:grid-cols-3 gap-12 reveal">
-              <div class="bg-white/5 p-10 rounded-[40px] border border-white/10 backdrop-blur-md">
-                  <div class="text-primary text-5xl mb-6"><i class="fa-solid fa-wind"></i></div>
-                  <h4 class="text-2xl font-black mb-4">ব্রিদেবল মেশ</h4>
-                  <p class="text-slate-400">পিছনের অংশে উন্নত মেশ কাপড় দেওয়া হয়েছে যা বাতাস চলাচলে সাহায্য করে, ফলে বাচ্চা ঘেমে যায় না।</p>
-              </div>
-              
-              <div class="bg-white/5 p-10 rounded-[40px] border border-white/10 backdrop-blur-md">
-                  <div class="text-accent text-5xl mb-6"><i class="fa-solid fa-shield-heart"></i></div>
-                  <h4 class="text-2xl font-black mb-4">মাথার শেপ সুরক্ষা</h4>
-                  <p class="text-slate-400">মাঝখানে বিশেষ গর্ত থাকায় বাচ্চার মাথা চ্যাপ্টা হয় না এবং ঘাড়ের হাড় সুরক্ষিত থাকে।</p>
-              </div>
-              
-              <div class="bg-white/5 p-10 rounded-[40px] border border-white/10 backdrop-blur-md">
-                  <div class="text-highlight text-5xl mb-6"><i class="fa-solid fa-leaf"></i></div>
-                  <h4 class="text-2xl font-black mb-4">অর্গানিক কটন</h4>
-                  <p class="text-slate-400">১০০% অর্গানিক কটন ও প্রিমিয়াম পার্ল কটন দিয়ে তৈরি, যা বাচ্চার ত্বকের জন্য পুরোপুরি নিরাপদ।</p>
-              </div>
+              <div class="bg-white/5 p-10 rounded-[40px] border border-white/10 backdrop-blur-md"><div class="text-primary text-5xl mb-6"><i class="fa-solid fa-wind"></i></div><h4 class="text-2xl font-black mb-4">ব্রিদেবল মেশ</h4><p class="text-slate-400">পিছনের অংশে উন্নত মেশ কাপড় দেওয়া হয়েছে যা বাতাস চলাচলে সাহায্য করে, ফলে বাচ্চা ঘেমে যায় না।</p></div>
+              <div class="bg-white/5 p-10 rounded-[40px] border border-white/10 backdrop-blur-md"><div class="text-accent text-5xl mb-6"><i class="fa-solid fa-shield-heart"></i></div><h4 class="text-2xl font-black mb-4">মাথার শেপ সুরক্ষা</h4><p class="text-slate-400">মাঝখানে বিশেষ গর্ত থাকায় বাচ্চার মাথা চ্যাপ্টা হয় না এবং ঘাড়ের হাড় সুরক্ষিত থাকে।</p></div>
+              <div class="bg-white/5 p-10 rounded-[40px] border border-white/10 backdrop-blur-md"><div class="text-highlight text-5xl mb-6"><i class="fa-solid fa-leaf"></i></div><h4 class="text-2xl font-black mb-4">অর্গানিক কটন</h4><p class="text-slate-400">১০০% অর্গানিক কটন ও প্রিমিয়াম পার্ল কটন দিয়ে তৈরি, যা বাচ্চার ত্বকের জন্য পুরোপুরি নিরাপদ।</p></div>
           </div>
       </div>
   </section>
@@ -200,13 +164,7 @@ function img_url($name) {
               </div>
               
               <div class="bg-white p-8 md:p-16 rounded-[50px] shadow-[0_40px_100px_-20px_rgba(0,0,0,0.15)] border border-slate-100">
-                <?php
-                  if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])) {
-                      require __DIR__ . '/../includes/sections/checkout_section.php';
-                  } else {
-                      echo '<div class="text-center p-12 bg-red-50 text-red-600 rounded-3xl font-black">Error: Checkout Profile Missing</div>';
-                  }
-                ?>
+                <?php if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])) { require __DIR__ . '/../includes/sections/checkout_section.php'; } else { echo '<div class="text-center p-12 bg-red-50 text-red-600 rounded-3xl font-black">Error: Checkout Profile Missing</div>'; } ?>
               </div>
               
               <div class="mt-16 text-center">

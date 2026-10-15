@@ -34,8 +34,7 @@ if ($profile_id) {
 
   <!-- Precompiled Production Tailwind CSS & Google Fonts -->
   <link rel="stylesheet" href="<?php echo $assetBase ?: '..'; ?>/assets/css/tailwind.prod.css?v=<?php echo (string)(filemtime(__DIR__ . '/../assets/css/tailwind.prod.css') ?: time()); ?>" />
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Anek+Bangla:wght@600;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Anek+Bangla:wght@600;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
   <style>
     :root { --brand-color: #022c22; --brand-light: #dcfce7; --brand-accent: #16a34a; --gold-color: #d97706; }
     body { font-family: 'Hind Siliguri', sans-serif; background: linear-gradient(180deg, #ecfccb 0%, #f0fdf4 50%, #ffffff 100%); min-height: 100vh; }
@@ -121,18 +120,10 @@ if ($profile_id) {
         <div class="h-1 w-20 bg-gold mx-auto mt-3 rounded"></div>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
-        <div class="flex items-center gap-4 p-5 rounded-2xl bg-white border-l-4 border-red-500 shadow-md hover:shadow-xl transition">
-          <i class="fa-solid fa-xmark text-white bg-red-500 rounded-full w-8 h-8 flex items-center justify-center"></i><p class="text-gray-700 font-medium">প্রতিদিন প্রচুর পরিমাণে চুল পড়ে যাচ্ছে?</p>
-        </div>
-        <div class="flex items-center gap-4 p-5 rounded-2xl bg-white border-l-4 border-red-500 shadow-md hover:shadow-xl transition">
-          <i class="fa-solid fa-xmark text-white bg-red-500 rounded-full w-8 h-8 flex items-center justify-center"></i><p class="text-gray-700 font-medium">মাথার সামনে বা মাঝখানে টাক পড়ে যাচ্ছে?</p>
-        </div>
-        <div class="flex items-center gap-4 p-5 rounded-2xl bg-white border-l-4 border-red-500 shadow-md hover:shadow-xl transition">
-          <i class="fa-solid fa-xmark text-white bg-red-500 rounded-full w-8 h-8 flex items-center justify-center"></i><p class="text-gray-700 font-medium">অকালে চুল পেকে সাদা হয়ে যাচ্ছে?</p>
-        </div>
-        <div class="flex items-center gap-4 p-5 rounded-2xl bg-white border-l-4 border-red-500 shadow-md hover:shadow-xl transition">
-          <i class="fa-solid fa-xmark text-white bg-red-500 rounded-full w-8 h-8 flex items-center justify-center"></i><p class="text-gray-700 font-medium">খুশকির কারণে চুল রুক্ষ হয়ে গেছে?</p>
-        </div>
+        <div class="flex items-center gap-4 p-5 rounded-2xl bg-white border-l-4 border-red-500 shadow-md hover:shadow-xl transition"><i class="fa-solid fa-xmark text-white bg-red-500 rounded-full w-8 h-8 flex items-center justify-center"></i><p class="text-gray-700 font-medium">প্রতিদিন প্রচুর পরিমাণে চুল পড়ে যাচ্ছে?</p></div>
+        <div class="flex items-center gap-4 p-5 rounded-2xl bg-white border-l-4 border-red-500 shadow-md hover:shadow-xl transition"><i class="fa-solid fa-xmark text-white bg-red-500 rounded-full w-8 h-8 flex items-center justify-center"></i><p class="text-gray-700 font-medium">মাথার সামনে বা মাঝখানে টাক পড়ে যাচ্ছে?</p></div>
+        <div class="flex items-center gap-4 p-5 rounded-2xl bg-white border-l-4 border-red-500 shadow-md hover:shadow-xl transition"><i class="fa-solid fa-xmark text-white bg-red-500 rounded-full w-8 h-8 flex items-center justify-center"></i><p class="text-gray-700 font-medium">অকালে চুল পেকে সাদা হয়ে যাচ্ছে?</p></div>
+        <div class="flex items-center gap-4 p-5 rounded-2xl bg-white border-l-4 border-red-500 shadow-md hover:shadow-xl transition"><i class="fa-solid fa-xmark text-white bg-red-500 rounded-full w-8 h-8 flex items-center justify-center"></i><p class="text-gray-700 font-medium">খুশকির কারণে চুল রুক্ষ হয়ে গেছে?</p></div>
       </div>
     </div>
   </section>
@@ -146,27 +137,10 @@ if ($profile_id) {
         <div class="h-1 w-20 bg-gold mx-auto mt-3 rounded-full"></div>
       </div>
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
-        <div class="bg-white p-5 rounded-2xl text-center shadow-lg border border-brand/10 relative overflow-hidden group hover:-translate-y-2 transition duration-300">
-          <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-brand to-brand-accent"></div>
-          <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-brand to-brand-accent flex items-center justify-center shadow-md group-hover:scale-110 transition"><i class="fa-solid fa-shield-halved text-2xl text-white"></i></div>
-          <h3 class="font-bold text-lg text-gray-800 mb-1">চুল পড়া রোধ</h3><p class="text-xs text-gray-500">৩-৭ দিনেই চুল পড়া কমায়</p>
-        </div>
-        <div class="bg-white p-5 rounded-2xl text-center shadow-lg border border-gold/10 relative overflow-hidden group hover:-translate-y-2 transition duration-300">
-          <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-gold to-yellow-400"></div>
-          <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-gold to-yellow-400 flex items-center justify-center shadow-md group-hover:scale-110 transition"><i class="fa-solid fa-seedling text-2xl text-white"></i></div>
-          <h3 class="font-bold text-lg text-gray-800 mb-1">নতুন চুল</h3><p class="text-xs text-gray-500">চুলের গোড়া শক্ত করে</p>
-        </div>
-        <div class="bg-white p-5 rounded-2xl text-center shadow-lg border border-brand/10 relative overflow-hidden group hover:-translate-y-2 transition duration-300">
-          <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-brand to-brand-accent"></div>
-          <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-brand to-brand-accent flex items-center justify-center shadow-md group-hover:scale-110 transition"><i class="fa-solid fa-wand-magic-sparkles text-2xl text-white"></i></div>
-          <h3 class="font-bold text-lg text-gray-800 mb-1">কালো ও উজ্জ্বল</h3><p class="text-xs text-gray-500">চুলকে করে ঘন ও সিল্কি</p>
-        </div>
-        <div class="bg-white p-5 rounded-2xl text-center shadow-lg border border-gold/10 relative overflow-hidden group hover:-translate-y-2 transition duration-300">
-          <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-gold to-yellow-400"></div>
-          <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-gold to-yellow-400 flex items-center justify-center shadow-md group-hover:scale-110 transition"><i class="fa-solid fa-snowflake text-2xl text-white"></i></div>
-          <h3 class="font-bold text-lg text-gray-800 mb-1">খুশকি মুক্ত</h3><p class="text-xs text-gray-500">মাথার ত্বক পরিষ্কার রাখে</p>
-        </div>
-      </div>
+        <div class="bg-white p-5 rounded-2xl text-center shadow-lg border border-brand/10 relative overflow-hidden group hover:-translate-y-2 transition duration-300"><div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-brand to-brand-accent"></div><div class="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-brand to-brand-accent flex items-center justify-center shadow-md group-hover:scale-110 transition"><i class="fa-solid fa-shield-halved text-2xl text-white"></i></div><h3 class="font-bold text-lg text-gray-800 mb-1">চুল পড়া রোধ</h3><p class="text-xs text-gray-500">৩-৭ দিনেই চুল পড়া কমায়</p></div>
+        <div class="bg-white p-5 rounded-2xl text-center shadow-lg border border-gold/10 relative overflow-hidden group hover:-translate-y-2 transition duration-300"><div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-gold to-yellow-400"></div><div class="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-gold to-yellow-400 flex items-center justify-center shadow-md group-hover:scale-110 transition"><i class="fa-solid fa-seedling text-2xl text-white"></i></div><h3 class="font-bold text-lg text-gray-800 mb-1">নতুন চুল</h3><p class="text-xs text-gray-500">চুলের গোড়া শক্ত করে</p></div>
+        <div class="bg-white p-5 rounded-2xl text-center shadow-lg border border-brand/10 relative overflow-hidden group hover:-translate-y-2 transition duration-300"><div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-brand to-brand-accent"></div><div class="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-brand to-brand-accent flex items-center justify-center shadow-md group-hover:scale-110 transition"><i class="fa-solid fa-wand-magic-sparkles text-2xl text-white"></i></div><h3 class="font-bold text-lg text-gray-800 mb-1">কালো ও উজ্জ্বল</h3><p class="text-xs text-gray-500">চুলকে করে ঘন ও সিল্কি</p></div>
+        <div class="bg-white p-5 rounded-2xl text-center shadow-lg border border-gold/10 relative overflow-hidden group hover:-translate-y-2 transition duration-300"><div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-gold to-yellow-400"></div><div class="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-gold to-yellow-400 flex items-center justify-center shadow-md group-hover:scale-110 transition"><i class="fa-solid fa-snowflake text-2xl text-white"></i></div><h3 class="font-bold text-lg text-gray-800 mb-1">খুশকি মুক্ত</h3><p class="text-xs text-gray-500">মাথার ত্বক পরিষ্কার রাখে</p></div></div>
     </div>
   </section>
 
@@ -187,11 +161,7 @@ if ($profile_id) {
             <span class="text-4xl font-extrabold text-brand">৭৯০৳</span>
             <span class="text-gray-400 line-through">১৫০০৳</span>
           </div>
-          <ul class="check-list text-gray-600 mb-8">
-            <li><i class="fa-solid fa-check"></i> ১টি ফাইল (অরিজিনাল হেয়ার অয়েল)</li>
-            <li><i class="fa-solid fa-check"></i> চুল পড়া বন্ধ করে</li>
-            <li><i class="fa-solid fa-check"></i> ফ্রি হোম ডেলিভারি</li>
-          </ul>
+          <ul class="check-list text-gray-600 mb-8"><li><i class="fa-solid fa-check"></i> ১টি ফাইল (অরিজিনাল হেয়ার অয়েল)</li><li><i class="fa-solid fa-check"></i> চুল পড়া বন্ধ করে</li><li><i class="fa-solid fa-check"></i> ফ্রি হোম ডেলিভারি</li></ul>
           <a href="#checkout" class="block w-full py-3.5 bg-gray-50 text-brand font-bold text-center rounded-xl hover:bg-brand hover:text-white transition">অর্ডার করুন</a>
         </div>
 
@@ -225,9 +195,7 @@ if ($profile_id) {
             <p class="text-green-100 text-sm mt-1">নিচের ফর্মটি পূরণ করুন, আমরা যোগাযোগ করবো</p>
           </div>
           <div class="p-6 md:p-10">
-            <?php if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])): require __DIR__ . '/../includes/sections/checkout_section.php'; else: ?>
-              <div class="text-center py-10 bg-red-50 rounded-xl border border-red-200"><p class="text-red-500 font-bold">চেকআউট প্রোফাইল লোড হয়নি!</p></div>
-            <?php endif; ?>
+            <?php if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])): require __DIR__ . '/../includes/sections/checkout_section.php'; else: echo '<div class="text-center py-10 bg-red-50 rounded-xl border border-red-200"><p class="text-red-500 font-bold">চেকআউট প্রোফাইল লোড হয়নি!</p></div>'; endif; ?>
           </div>
         </div>
       </div>

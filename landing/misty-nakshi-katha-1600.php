@@ -35,17 +35,12 @@ function img_url($name) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>১৫ পিসের নবজাতক কম্বো - মিষ্টি রাণী শপ (১৬০০৳)</title>
   
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="alternate icon" href="/favicon.ico" />
-  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" /><link rel="alternate icon" href="/favicon.ico" /><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
 
   <?php render_tracking_codes($pdo, $current_page_filename, 'head'); ?>
 
   <!-- Precompiled Production Tailwind CSS (Zero-Runtime Compilation) -->
-  <link rel="stylesheet" href="<?php echo $assetBase ?: '..'; ?>/assets/css/tailwind.prod.css?v=<?php echo (string)(filemtime(__DIR__ . '/../assets/css/tailwind.prod.css') ?: time()); ?>" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
-  <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@600;700;800;900&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
+  <link rel="stylesheet" href="<?php echo $assetBase ?: '..'; ?>/assets/css/tailwind.prod.css?v=<?php echo (string)(filemtime(__DIR__ . '/../assets/css/tailwind.prod.css') ?: time()); ?>" /><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/><link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@600;700;800;900&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;600;700;800&display=swap" rel="stylesheet" /><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
 
   <style>
     :root { --primary: #0891B2; --primary-dark: #164E63; --accent: #E11D48; --accent-hover: #BE185D; --highlight: #F59E0B; --dark: #0F172A; }
@@ -131,29 +126,9 @@ function img_url($name) {
           </div>
           
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
-              <div class="bg-slate-50 p-6 rounded-3xl border border-slate-100 card-hover reveal">
-                  <div class="overflow-hidden rounded-2xl mb-5 shadow-sm">
-                    <img src="<?php echo img_url('media_20260422_002353_5583fe0e.jpeg'); ?>" class="w-full h-56 object-cover hover:scale-110 transition duration-500">
-                  </div>
-                  <h3 class="text-xl font-black text-slate-800 font-heading mb-2">৫ পিস প্রিমিয়াম কাথা</h3>
-                  <p class="text-slate-600 text-sm">নবজাতকের নরম ত্বকের উপযোগী ১০০% সুতি ও আরামদায়ক নকশি কাথা সেট।</p>
-              </div>
-              
-              <div class="bg-slate-50 p-6 rounded-3xl border border-slate-100 card-hover reveal">
-                  <div class="overflow-hidden rounded-2xl mb-5 shadow-sm">
-                    <img src="<?php echo img_url('media_20260422_002357_4f11453c.jpeg'); ?>" class="w-full h-56 object-cover hover:scale-110 transition duration-500">
-                  </div>
-                  <h3 class="text-xl font-black text-slate-800 font-heading mb-2">৫ পিস সুতি নিমা ও ফ্রক</h3>
-                  <p class="text-slate-600 text-sm">বাচ্চার দৈনন্দিন ব্যবহারের জন্য নিখুঁত সেলাইয়ের নরম সুতি পোশাক।</p>
-              </div>
-              
-              <div class="bg-slate-50 p-6 rounded-3xl border border-slate-100 card-hover reveal">
-                  <div class="overflow-hidden rounded-2xl mb-5 shadow-sm">
-                    <img src="<?php echo img_url('media_20260422_002401_0ca5c17d.jpeg'); ?>" class="w-full h-56 object-cover hover:scale-110 transition duration-500">
-                  </div>
-                  <h3 class="text-xl font-black text-slate-800 font-heading mb-2">৫ পিস ডায়াপার ও রুমাল</h3>
-                  <p class="text-slate-600 text-sm">সহজে ধোয়া যায় এমন স্বাস্থ্যসম্মত সুতি কাপড় ও নরম ফেস টাওয়েল।</p>
-              </div>
+              <div class="bg-slate-50 p-6 rounded-3xl border border-slate-100 card-hover reveal"><div class="overflow-hidden rounded-2xl mb-5 shadow-sm"><img src="<?php echo img_url('media_20260422_002353_5583fe0e.jpeg'); ?>" class="w-full h-56 object-cover hover:scale-110 transition duration-500"></div><h3 class="text-xl font-black text-slate-800 font-heading mb-2">৫ পিস প্রিমিয়াম কাথা</h3><p class="text-slate-600 text-sm">নবজাতকের নরম ত্বকের উপযোগী ১০০% সুতি ও আরামদায়ক নকশি কাথা সেট।</p></div>
+              <div class="bg-slate-50 p-6 rounded-3xl border border-slate-100 card-hover reveal"><div class="overflow-hidden rounded-2xl mb-5 shadow-sm"><img src="<?php echo img_url('media_20260422_002357_4f11453c.jpeg'); ?>" class="w-full h-56 object-cover hover:scale-110 transition duration-500"></div><h3 class="text-xl font-black text-slate-800 font-heading mb-2">৫ পিস সুতি নিমা ও ফ্রক</h3><p class="text-slate-600 text-sm">বাচ্চার দৈনন্দিন ব্যবহারের জন্য নিখুঁত সেলাইয়ের নরম সুতি পোশাক।</p></div>
+              <div class="bg-slate-50 p-6 rounded-3xl border border-slate-100 card-hover reveal"><div class="overflow-hidden rounded-2xl mb-5 shadow-sm"><img src="<?php echo img_url('media_20260422_002401_0ca5c17d.jpeg'); ?>" class="w-full h-56 object-cover hover:scale-110 transition duration-500"></div><h3 class="text-xl font-black text-slate-800 font-heading mb-2">৫ পিস ডায়াপার ও রুমাল</h3><p class="text-slate-600 text-sm">সহজে ধোয়া যায় এমন স্বাস্থ্যসম্মত সুতি কাপড় ও নরম ফেস টাওয়েল।</p></div>
           </div>
       </div>
   </section>
@@ -166,26 +141,10 @@ function img_url($name) {
           </div>
           
           <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 text-center reveal">
-              <div class="p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm">
-                  <i class="fa-solid fa-leaf text-3xl text-teal-300 mb-3"></i>
-                  <h4 class="font-bold text-base mb-1">১০০% পিওর কটন</h4>
-                  <p class="text-xs text-cyan-200">শিশুর ত্বকে চুলকানি বা র‍্যাশ মুক্ত রাখে</p>
-              </div>
-              <div class="p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm">
-                  <i class="fa-solid fa-droplet text-3xl text-cyan-300 mb-3"></i>
-                  <h4 class="font-bold text-base mb-1">সহজে ধোয়া যায়</h4>
-                  <p class="text-xs text-cyan-200">বারবার ধোয়ায় নষ্ট হয় না বা রং উঠে না</p>
-              </div>
-              <div class="p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm">
-                  <i class="fa-solid fa-gift text-3xl text-pink-300 mb-3"></i>
-                  <h4 class="font-bold text-base mb-1">গিফটের জন্য সেরা</h4>
-                  <p class="text-xs text-cyan-200">যে কারো বাচ্চার অনুষ্ঠানে উপহারের উপযুক্ত</p>
-              </div>
-              <div class="p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm">
-                  <i class="fa-solid fa-shield-halved text-3xl text-yellow-300 mb-3"></i>
-                  <h4 class="font-bold text-base mb-1">দেখে পেমেন্ট</h4>
-                  <p class="text-xs text-cyan-200">পণ্য হাতে পেয়ে চেক করে টাকা দিন</p>
-              </div>
+              <div class="p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm"><i class="fa-solid fa-leaf text-3xl text-teal-300 mb-3"></i><h4 class="font-bold text-base mb-1">১০০% পিওর কটন</h4><p class="text-xs text-cyan-200">শিশুর ত্বকে চুলকানি বা র‍্যাশ মুক্ত রাখে</p></div>
+              <div class="p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm"><i class="fa-solid fa-droplet text-3xl text-cyan-300 mb-3"></i><h4 class="font-bold text-base mb-1">সহজে ধোয়া যায়</h4><p class="text-xs text-cyan-200">বারবার ধোয়ায় নষ্ট হয় না বা রং উঠে না</p></div>
+              <div class="p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm"><i class="fa-solid fa-gift text-3xl text-pink-300 mb-3"></i><h4 class="font-bold text-base mb-1">গিফটের জন্য সেরা</h4><p class="text-xs text-cyan-200">যে কারো বাচ্চার অনুষ্ঠানে উপহারের উপযুক্ত</p></div>
+              <div class="p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm"><i class="fa-solid fa-shield-halved text-3xl text-yellow-300 mb-3"></i><h4 class="font-bold text-base mb-1">দেখে পেমেন্ট</h4><p class="text-xs text-cyan-200">পণ্য হাতে পেয়ে চেক করে টাকা দিন</p></div>
           </div>
       </div>
   </section>
@@ -198,13 +157,7 @@ function img_url($name) {
           </div>
           
           <div class="bg-white p-6 md:p-10 rounded-3xl shadow-2xl border border-cyan-100">
-            <?php
-              if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])) {
-                  require __DIR__ . '/../includes/sections/checkout_section.php';
-              } else {
-                  echo '<div class="text-center p-8 bg-red-50 text-red-600 rounded-2xl font-black">Error: Checkout Profile Missing</div>';
-              }
-            ?>
+            <?php if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])) { require __DIR__ . '/../includes/sections/checkout_section.php'; } else { echo '<div class="text-center p-8 bg-red-50 text-red-600 rounded-2xl font-black">Error: Checkout Profile Missing</div>'; } ?>
           </div>
           
           <div class="mt-8 text-center">
@@ -222,15 +175,7 @@ function img_url($name) {
       </div>
   </a>
 
-  <div id="sticky-bar" class="fixed bottom-0 left-0 w-full bg-white/95 backdrop-blur-md border-t border-slate-200 p-3 md:hidden flex items-center justify-between z-50 shadow-2xl transition-transform duration-300">
-      <div>
-          <div class="text-xl font-black text-accent font-heading leading-tight">১৬০০৳</div>
-          <p class="text-xs font-black text-highlight animate-pulse"><i class="fa-solid fa-truck-fast"></i> ফ্রি ডেলিভারি!</p>
-      </div>
-      <a href="#checkout" class="btn-pulse text-white px-8 py-3.5 rounded-2xl font-black text-sm shadow-xl flex items-center gap-2">
-          অর্ডার করুন <i class="fa-solid fa-arrow-right"></i>
-      </a>
-  </div>
+  <div id="sticky-bar" class="fixed bottom-0 left-0 w-full bg-white/95 backdrop-blur-md border-t border-slate-200 p-3 md:hidden flex items-center justify-between z-50 shadow-2xl transition-transform duration-300"><div><div class="text-xl font-black text-accent font-heading leading-tight">১৬০০৳</div><p class="text-xs font-black text-highlight animate-pulse"><i class="fa-solid fa-truck-fast"></i> ফ্রি ডেলিভারি!</p></div><a href="#checkout" class="btn-pulse text-white px-8 py-3.5 rounded-2xl font-black text-sm shadow-xl flex items-center gap-2">অর্ডার করুন <i class="fa-solid fa-arrow-right"></i></a></div>
 
   <footer class="bg-slate-900 text-slate-400 py-12 text-center">
       <p class="text-sm font-medium">&copy; <?= date('Y') ?> মিষ্টি রাণী শপ. All rights reserved.</p>
