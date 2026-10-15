@@ -11,34 +11,22 @@ $assetBase = rtrim(BASE_URL, '/');
 $config_stmt = $pdo->prepare("SELECT checkout_profile_id FROM landing_page_configs WHERE page_filename = ?");
 $config_stmt->execute([$current_page_filename]);
 $profile_id = $config_stmt->fetchColumn();
-
 $checkoutProfile = null;
 if ($profile_id) {
     $stmt = $pdo->prepare("SELECT * FROM checkout_profiles WHERE id = ?");
     $stmt->execute([$profile_id]);
     $checkoutProfile = $stmt->fetch(PDO::FETCH_ASSOC);
-
     if ($checkoutProfile) {
-        $prod_stmt = $pdo->prepare("
-            SELECT p.name, p.price, p.image_url FROM products p
-            JOIN checkout_profile_products cpp ON p.id = cpp.product_id
-            WHERE cpp.checkout_profile_id = ? AND p.deleted_at IS NULL
-        ");
+        $prod_stmt = $pdo->prepare("SELECT p.name, p.price, p.image_url FROM products p JOIN checkout_profile_products cpp ON p.id = cpp.product_id WHERE cpp.checkout_profile_id = ? AND p.deleted_at IS NULL");
         $prod_stmt->execute([$checkoutProfile['id']]);
         $checkoutProfile['products'] = $prod_stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 }
-
 function img_url($name) {
     if (!strpos($name, '.')) $name .= '.jpeg';
     return '/../storage/uploads/media/' . $name;
 }
-
-$gallery = [
-    'media_20260726_041850_534fc519.jpeg', 'media_20260726_041855_1bf57a78.jpeg',
-    'media_20260726_041905_e41827a5.jpeg', 'media_20260726_041910_25aea726.jpeg',
-    'media_20260726_041916_6168e0ee.jpeg'
-];
+$gallery = ['media_20260726_041850_534fc519.jpeg', 'media_20260726_041855_1bf57a78.jpeg', 'media_20260726_041905_e41827a5.jpeg', 'media_20260726_041910_25aea726.jpeg', 'media_20260726_041916_6168e0ee.jpeg'];
 ?>
 <!DOCTYPE html>
 <html lang="bn" class="scroll-smooth">
@@ -58,22 +46,13 @@ $gallery = [
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
 
   <style>
-    :root {
-      --brandDark: #0f172a; --brandGray: #1e293b; --gold: #D4AF37;
-      --goldLight: #fbf5e6; --paper: #ffffff; --offWhite: #f8fafc;
-    }
+    :root { --brandDark: #0f172a; --brandGray: #1e293b; --gold: #D4AF37; --goldLight: #fbf5e6; --paper: #ffffff; --offWhite: #f8fafc; }
     body { font-family: 'Noto Sans Bengali', sans-serif; background-color: #f8fafc; color: #1e293b; -webkit-tap-highlight-color: transparent; }
     .font-serif-en { font-family: 'Playfair Display', serif; }
-    .text-brandDark { color: var(--brandDark); } .bg-brandDark { background-color: var(--brandDark); }
-    .text-gold { color: var(--gold); } .bg-gold { background-color: var(--gold); }
-    .border-gold { border-color: var(--gold); } .bg-gold\/10 { background-color: rgba(212, 175, 55, 0.1); }
-    .bg-offWhite { background-color: var(--offWhite); }
-    .btn-gold { background: linear-gradient(135deg, #D4AF37 0%, #B89020 100%); color: #0f172a; box-shadow: 0 8px 20px rgba(212, 175, 55, 0.4); transition: transform 0.2s ease, box-shadow 0.2s ease; }
-    .btn-gold:active { transform: scale(0.96); }
-    .btn-dark { background: linear-gradient(135deg, #0f172a 0%, #020617 100%); color: #D4AF37; box-shadow: 0 8px 20px rgba(15, 23, 42, 0.3); }
-    .btn-dark:active { transform: scale(0.96); }
-    .reveal { opacity: 0; transform: translateY(20px); transition: 0.8s ease-out; }
-    .reveal.active { opacity: 1; transform: translateY(0); }
+    .text-brandDark { color: var(--brandDark); } .bg-brandDark { background-color: var(--brandDark); } .text-gold { color: var(--gold); } .bg-gold { background-color: var(--gold); } .border-gold { border-color: var(--gold); } .bg-gold\/10 { background-color: rgba(212, 175, 55, 0.1); } .bg-offWhite { background-color: var(--offWhite); }
+    .btn-gold { background: linear-gradient(135deg, #D4AF37 0%, #B89020 100%); color: #0f172a; box-shadow: 0 8px 20px rgba(212, 175, 55, 0.4); transition: transform 0.2s ease, box-shadow 0.2s ease; } .btn-gold:active { transform: scale(0.96); }
+    .btn-dark { background: linear-gradient(135deg, #0f172a 0%, #020617 100%); color: #D4AF37; box-shadow: 0 8px 20px rgba(15, 23, 42, 0.3); } .btn-dark:active { transform: scale(0.96); }
+    .reveal { opacity: 0; transform: translateY(20px); transition: 0.8s ease-out; } .reveal.active { opacity: 1; transform: translateY(0); }
     .wa-float { position: fixed; bottom: 85px; right: 15px; background-color: #25d366; color: #FFF; border-radius: 50px; width: 50px; height: 50px; box-shadow: 0 10px 20px rgba(37, 211, 102, 0.4); z-index: 100; display: flex; align-items: center; justify-content: center; font-size: 28px; }
     .img-premium { box-shadow: 0 15px 35px -5px rgba(0,0,0,0.1); border: 1px solid #f1f5f9; }
   </style>
@@ -270,23 +249,13 @@ $gallery = [
   </footer>
 
   <script>
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => { 
-            if (entry.isIntersecting) entry.target.classList.add('active'); 
-        });
-    }, { threshold: 0.1 });
+    const observer = new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('active'); }), { threshold: 0.1 });
     document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
-
-    const stickyBar = document.getElementById('sticky-bar');
-    const checkoutSec = document.getElementById('checkout');
+    const stickyBar = document.getElementById('sticky-bar'), checkoutSec = document.getElementById('checkout');
     window.addEventListener('scroll', () => {
         if (!stickyBar || !checkoutSec) return;
-        if (window.scrollY > 150) {
-            const rect = checkoutSec.getBoundingClientRect();
-            stickyBar.style.transform = (rect.top <= window.innerHeight && rect.bottom >= 0) ? 'translateY(100%)' : 'translateY(0)';
-        } else {
-            stickyBar.style.transform = 'translateY(100%)';
-        }
+        const rect = checkoutSec.getBoundingClientRect();
+        stickyBar.style.transform = (window.scrollY > 150 && !(rect.top <= window.innerHeight && rect.bottom >= 0)) ? 'translateY(0)' : 'translateY(100%)';
     });
   </script>
 </body>

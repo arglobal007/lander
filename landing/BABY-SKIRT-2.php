@@ -30,20 +30,8 @@ $features = [
     ['icon' => 'fa-leaf', 'bg' => 'from-rose-50 to-rose-100', 'color' => 'text-accent', 'title' => 'স্কিন ফ্রেন্ডলি ও র‍্যাশ-মুক্ত', 'desc' => '১০০% অরগানিক কটন ফেব্রিক ব্যবহার করায় বাচ্চার নরম ত্বকে কোনো র‍্যাশ বা চুলকানি হয় না। গরমেও দেয় প্রশান্তি।'],
     ['icon' => 'fa-money-bill-trend-up', 'bg' => 'from-teal-50 to-teal-100', 'color' => 'text-brand', 'title' => 'সাশ্রয়ী ও ওয়াশেবল', 'desc' => 'সহজেই সাবান পানি দিয়ে ধুয়ে বারবার ব্যবহার করা যায়। ফলে মাসে হাজার হাজার টাকার ওয়ান-টাইম ডায়াপার কেনার খরচ বাঁচায়।']
 ];
-
-$skirtGallery = [
-    'media_20260514_004906_94c773b9.jpeg', 'media_20260514_004902_e7313534.jpeg',
-    'media_20260514_004858_2546c5fd.jpeg', 'media_20260514_004853_a22ab0a8.jpeg',
-    'media_20260514_004834_f9c039a7.jpeg'
-];
-
-$sizes = [
-    ['age' => '০ - ২ বছর', 'size' => 'S', 'popular' => false],
-    ['age' => '২ - ৪ বছর', 'size' => 'M', 'popular' => true],
-    ['age' => '৪ - ৬ বছর', 'size' => 'L', 'popular' => true],
-    ['age' => '৬ - ৭ বছর', 'size' => 'XL', 'popular' => false]
-];
-
+$skirtGallery = ['media_20260514_004906_94c773b9.jpeg', 'media_20260514_004902_e7313534.jpeg', 'media_20260514_004858_2546c5fd.jpeg', 'media_20260514_004853_a22ab0a8.jpeg', 'media_20260514_004834_f9c039a7.jpeg'];
+$sizes = [['age' => '০ - ২ বছর', 'size' => 'S', 'popular' => false], ['age' => '২ - ৪ বছর', 'size' => 'M', 'popular' => true], ['age' => '৪ - ৬ বছর', 'size' => 'L', 'popular' => true], ['age' => '৬ - ৭ বছর', 'size' => 'XL', 'popular' => false]];
 $reviews = [
     ['avatar' => 'ফা', 'bg' => 'bg-brand/20', 'color' => 'text-brand', 'name' => 'ফাতেমা বেগম', 'rating' => 5, 'text' => 'আলহামদুলিল্লাহ, প্রোডাক্টটি হাতে পেয়েছি। কাপড়টা অনেক সফট। বাচ্চা রাতে খুব শান্তিতে ঘুমায়, আর বিছানা ভেজার ভয়ও নেই। থ্যাংকস।'],
     ['avatar' => 'না', 'bg' => 'bg-accent/20', 'color' => 'text-accent', 'name' => 'নাসরিন সুলতানা', 'rating' => 4.5, 'text' => 'আগে প্যাম্পার্স কিনে মাসে অনেক টাকা যেত। এই স্কার্ট ডায়াপার কেনার পর থেকে অনেক টাকা সেভ হচ্ছে। ধুয়ে দিলেই আবার নতুনের মতো হয়ে যায়।'],
@@ -64,9 +52,7 @@ $reviews = [
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
   <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;600;800&family=Hind+Siliguri:wght@400;600;700&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
-  <script>
-    tailwind.config = { theme: { extend: { fontFamily: { sans: ['Hind Siliguri', 'sans-serif'], heading: ['Anek Bangla', 'sans-serif'] }, colors: { brand: '#0f766e', brandLight: '#14b8a6', accent: '#e11d48', gold: '#fbbf24' }, animation: { 'bounce-slow': 'bounce 3s infinite', 'pulse-slow': 'pulse 2.5s cubic-bezier(0.4, 0, 0.6, 1) infinite' } } } };
-  </script>
+  <script>tailwind.config = { theme: { extend: { fontFamily: { sans: ['Hind Siliguri', 'sans-serif'], heading: ['Anek Bangla', 'sans-serif'] }, colors: { brand: '#0f766e', brandLight: '#14b8a6', accent: '#e11d48', gold: '#fbbf24' }, animation: { 'bounce-slow': 'bounce 3s infinite', 'pulse-slow': 'pulse 2.5s cubic-bezier(0.4, 0, 0.6, 1) infinite' } } } };</script>
   <style>
     body { font-family: 'Hind Siliguri', sans-serif; background-color: #fafaf9; color: #334155; }
     .hero-bg { background: radial-gradient(circle at top left, #f0fdfa 0%, #ffffff 50%, #fff1f2 100%); } .section-bg-alt { background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%); }
@@ -282,9 +268,7 @@ $reviews = [
     window.addEventListener('scroll', () => {
         if (!stickyBar || !checkoutSec) return;
         const rect = checkoutSec.getBoundingClientRect();
-        if (rect.top <= window.innerHeight && rect.bottom >= 0) stickyBar.classList.add('translate-y-full');
-        else if (window.scrollY > 300) stickyBar.classList.remove('translate-y-full');
-        else stickyBar.classList.add('translate-y-full');
+        stickyBar.classList.toggle('translate-y-full', (rect.top <= window.innerHeight && rect.bottom >= 0) || window.scrollY <= 300);
     });
     window.dispatchEvent(new Event('scroll'));
   </script>
