@@ -55,34 +55,19 @@ $galleryImages = [
   <link rel="stylesheet" href="/assets/css/tailwind.prod.css"><script>window.tailwind = window.tailwind || { config: {} };</script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
   <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: { sans: ['Hind Siliguri', 'sans-serif'], heading: ['Anek Bangla', 'sans-serif'] },
-          colors: { brand: { DEFAULT: '#EA580C', dark: '#C2410C', light: '#FFEDD5' }, whatsapp: '#25D366' },
-          animation: { float: 'float 6s ease-in-out infinite', wiggle: 'wiggle 1s ease-in-out infinite' },
-          keyframes: {
-            float: { '0%, 100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-20px)' } },
-            wiggle: { '0%, 100%': { transform: 'rotate(-3deg)' }, '50%': { transform: 'rotate(3deg)' } }
-          }
-        }
-      }
-    };
+    tailwind.config = { theme: { extend: { fontFamily: { sans: ['Hind Siliguri', 'sans-serif'], heading: ['Anek Bangla', 'sans-serif'] }, colors: { brand: { DEFAULT: '#EA580C', dark: '#C2410C', light: '#FFEDD5' }, whatsapp: '#25D366' }, animation: { float: 'float 6s ease-in-out infinite', wiggle: 'wiggle 1s ease-in-out infinite' }, keyframes: { float: { '0%, 100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-20px)' } }, wiggle: { '0%, 100%': { transform: 'rotate(-3deg)' }, '50%': { transform: 'rotate(3deg)' } } } } } };
   </script>
   <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css" />
   <style>
-    body { font-family: 'Hind Siliguri', sans-serif; background-color: #FFF7ED; }
-    h1, h2, h3, h4, .font-heading { font-family: 'Anek Bangla', sans-serif; }
+    body { font-family: 'Hind Siliguri', sans-serif; background-color: #FFF7ED; } h1, h2, h3, h4, .font-heading { font-family: 'Anek Bangla', sans-serif; }
     .glass-card { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.6); box-shadow: 0 8px 32px 0 rgba(234, 88, 12, 0.15); }
-    .reveal { opacity: 0; transform: translateY(40px); transition: all 0.8s ease; }
-    .reveal.active { opacity: 1; transform: translateY(0); }
+    .reveal { opacity: 0; transform: translateY(40px); transition: all 0.8s ease; } .reveal.active { opacity: 1; transform: translateY(0); }
     .custom-shape-divider-bottom-1685023946 { position: absolute; top: 0; left: 0; width: 100%; overflow: hidden; line-height: 0; transform: rotate(180deg); }
     .custom-shape-divider-bottom-1685023946 svg { position: relative; display: block; width: calc(100% + 1.3px); height: 80px; }
     .custom-shape-divider-bottom-1685023946 .shape-fill { fill: #FFF7ED; }
-    #sticky-bar { transition: transform 0.3s ease; }
-    #sticky-bar.hide { transform: translateY(100%); }
+    #sticky-bar { transition: transform 0.3s ease; } #sticky-bar.hide { transform: translateY(100%); }
   </style>
 </head>
 <body class="text-gray-800 antialiased overflow-x-hidden relative">
@@ -271,27 +256,11 @@ $galleryImages = [
   <!-- Scripts -->
   <script src="https://cdn.jsdelivr.net/npm/glightbox/dist/js/glightbox.min.js"></script>
   <script>
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('active');
-                observer.unobserve(entry.target);
-            }
-        });
-    }, { threshold: 0.1 });
-    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    const obs = new IntersectionObserver((es) => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('active'); obs.unobserve(e.target); } }), { threshold: 0.1 });
+    document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
     const lightbox = GLightbox({ touchNavigation: true, loop: true, zoomable: true });
-    const stickyBar = document.getElementById('sticky-bar');
-    const checkoutSec = document.getElementById('checkout');
-    window.addEventListener('scroll', () => {
-        if (!stickyBar || !checkoutSec) return;
-        const rect = checkoutSec.getBoundingClientRect();
-        if (rect.top <= window.innerHeight && rect.bottom >= 0) {
-            stickyBar.classList.add('hide');
-        } else {
-            stickyBar.classList.remove('hide');
-        }
-    });
+    const stickyBar = document.getElementById('sticky-bar'), checkoutSec = document.getElementById('checkout');
+    window.addEventListener('scroll', () => { if (!stickyBar || !checkoutSec) return; const r = checkoutSec.getBoundingClientRect(); stickyBar.classList.toggle('hide', r.top <= window.innerHeight && r.bottom >= 0); });
   </script>
 </body>
 </html>

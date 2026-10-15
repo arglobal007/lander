@@ -46,26 +46,15 @@ if ($profile_id) {
     h1, h2, h3, .heading-font { font-family: 'Anek Bangla', sans-serif; }
     .bg-gradient-herbal { background: linear-gradient(135deg, #365314 0%, #1a2e05 100%); }
     .bg-gradient-gold { background: linear-gradient(to right, #eab308, #ca8a04); }
-    .text-brand { color: #365314; }
-    .bg-brand { background-color: #365314; }
-    .border-brand { border-color: #365314; }
-    .bg-brand-light { background-color: #bef264; }
-    .text-brand-accent { color: #4d7c0f; }
-    .border-brand-accent\/20 { border-color: rgba(77, 124, 15, 0.2); }
-    .border-brand\/10 { border-color: rgba(54, 83, 20, 0.1); }
-    .border-brand\/20 { border-color: rgba(54, 83, 20, 0.2); }
-    .from-brand { --tw-gradient-from: #365314 var(--tw-gradient-from-position, ); --tw-gradient-to: rgb(54 83 20 / 0) var(--tw-gradient-to-position, ); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
-    .to-brand-accent { --tw-gradient-to: #4d7c0f var(--tw-gradient-to-position, ); }
-    .to-brand-light { --tw-gradient-to: #bef264 var(--tw-gradient-to-position, ); }
-    .from-brand-light\/40 { --tw-gradient-from: rgba(190, 242, 100, 0.4) var(--tw-gradient-from-position, ); --tw-gradient-to: rgb(190 242 100 / 0) var(--tw-gradient-to-position, ); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
-    .text-gold { color: #ca8a04; }
-    .bg-gold { background-color: #ca8a04; }
-    .bg-gold-light { background-color: #fef08a; }
-    .border-gold { border-color: #ca8a04; }
-    .border-gold\/10 { border-color: rgba(202, 138, 4, 0.1); }
-    .from-gold { --tw-gradient-from: #ca8a04 var(--tw-gradient-from-position, ); --tw-gradient-to: rgb(202 138 4 / 0) var(--tw-gradient-to-position, ); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
-    .shadow-glow { box-shadow: 0 0 20px rgba(101, 163, 13, 0.4); }
-    .shadow-card { box-shadow: 0 15px 35px -5px rgba(0, 0, 0, 0.1); }
+    .text-brand { color: #365314; } .bg-brand { background-color: #365314; } .border-brand { border-color: #365314; } .bg-brand-light { background-color: #bef264; }
+    .text-brand-accent { color: #4d7c0f; } .border-brand-accent\/20 { border-color: rgba(77, 124, 15, 0.2); }
+    .border-brand\/10 { border-color: rgba(54, 83, 20, 0.1); } .border-brand\/20 { border-color: rgba(54, 83, 20, 0.2); }
+    .from-brand { --tw-gradient-from: #365314; --tw-gradient-to: rgb(54 83 20 / 0); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
+    .to-brand-accent { --tw-gradient-to: #4d7c0f; } .to-brand-light { --tw-gradient-to: #bef264; }
+    .from-brand-light\/40 { --tw-gradient-from: rgba(190, 242, 100, 0.4); --tw-gradient-to: rgb(190 242 100 / 0); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
+    .text-gold { color: #ca8a04; } .bg-gold { background-color: #ca8a04; } .bg-gold-light { background-color: #fef08a; } .border-gold { border-color: #ca8a04; } .border-gold\/10 { border-color: rgba(202, 138, 4, 0.1); }
+    .from-gold { --tw-gradient-from: #ca8a04; --tw-gradient-to: rgb(202 138 4 / 0); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
+    .shadow-glow { box-shadow: 0 0 20px rgba(101, 163, 13, 0.4); } .shadow-card { box-shadow: 0 15px 35px -5px rgba(0, 0, 0, 0.1); }
     .pulse-custom { animation: pulse-c 2s infinite; }
     @keyframes pulse-c { 0% { box-shadow: 0 0 0 0 rgba(202, 138, 4, 0.7); } 70% { box-shadow: 0 0 0 10px rgba(202, 138, 4, 0); } 100% { box-shadow: 0 0 0 0 rgba(202, 138, 4, 0); } }
     .float-img { animation: float 6s ease-in-out infinite; }
@@ -285,12 +274,8 @@ if ($profile_id) {
   </div>
 
   <script>
-    const stickyBar = document.getElementById("stickyBar");
-    const checkoutSection = document.getElementById("checkout");
-    window.addEventListener("scroll", () => {
-      const rect = checkoutSection.getBoundingClientRect();
-      stickyBar.classList.toggle("translate-y-full", rect.top < window.innerHeight && rect.bottom > 0);
-    });
+    const sb = document.getElementById("stickyBar"), co = document.getElementById("checkout");
+    window.addEventListener("scroll", () => { if (!sb || !co) return; const r = co.getBoundingClientRect(); sb.classList.toggle("translate-y-full", r.top < window.innerHeight && r.bottom > 0); });
   </script>
 </body>
 </html>

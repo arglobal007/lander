@@ -260,27 +260,19 @@ $benefits = [
   <script src="https://cdn.jsdelivr.net/npm/glightbox/dist/js/glightbox.min.js"></script>
   <script>
     (function () {
-      const OFFER_HOURS = 6;
-      let endTime = localStorage.getItem("offer_end_time");
-      if (!endTime) { endTime = Date.now() + OFFER_HOURS * 3600000; localStorage.setItem("offer_end_time", endTime); }
+      let et = localStorage.getItem("offer_end_time") || (Date.now() + 6 * 3600000);
+      localStorage.setItem("offer_end_time", et);
       function tick() {
-        const now = Date.now();
-        let diff = Math.max(0, endTime - now);
-        if (diff === 0) localStorage.removeItem("offer_end_time");
-        const d = Math.floor(diff / 86400000), h = Math.floor((diff / 3600000) % 24), m = Math.floor((diff / 60000) % 60), s = Math.floor((diff / 1000) % 60);
-        const dd = document.getElementById("dd"), hh = document.getElementById("hh"), mm = document.getElementById("mm"), ss = document.getElementById("ss");
-        if (dd) dd.innerText = String(d).padStart(2, "0");
-        if (hh) hh.innerText = String(h).padStart(2, "0");
-        if (mm) mm.innerText = String(m).padStart(2, "0");
-        if (ss) ss.innerText = String(s).padStart(2, "0");
+        let diff = Math.max(0, et - Date.now());
+        if (!diff) localStorage.removeItem("offer_end_time");
+        const parts = [Math.floor(diff / 86400000), Math.floor((diff / 3600000) % 24), Math.floor((diff / 60000) % 60), Math.floor((diff / 1000) % 60)];
+        ['dd', 'hh', 'mm', 'ss'].forEach((id, i) => { const el = document.getElementById(id); if (el) el.innerText = String(parts[i]).padStart(2, "0"); });
       }
       tick(); setInterval(tick, 1000);
     })();
     document.addEventListener('DOMContentLoaded', () => {
       const pb = document.getElementById("playButton");
-      if (pb) pb.addEventListener("click", function () {
-        this.parentElement.innerHTML = `<iframe class="w-full h-full rounded-3xl" src="https://www.youtube.com/embed/p5mj7wrJZ3Y?autoplay=1&mute=0&controls=1&playsinline=1&modestbranding=1&rel=0" title="Customer review video" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
-      });
+      if (pb) pb.addEventListener("click", function () { this.parentElement.innerHTML = `<iframe class="w-full h-full rounded-3xl" src="https://www.youtube.com/embed/p5mj7wrJZ3Y?autoplay=1&mute=0&controls=1&playsinline=1&modestbranding=1&rel=0" title="Customer review video" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`; });
       const io = new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('show'); io.unobserve(e.target); } }), { threshold: .1 });
       document.querySelectorAll('.reveal').forEach(el => io.observe(el));
       new Swiper('.reviewSlider', { loop: true, autoplay: { delay: 3000, disableOnInteraction: false }, spaceBetween: 14, slidesPerView: 1.1, centeredSlides: true, breakpoints: { 640: { slidesPerView: 2, spaceBetween: 16 }, 1024: { slidesPerView: 3, spaceBetween: 18 } }, pagination: { el: '.reviewSlider .swiper-pagination', clickable: true } });
@@ -288,7 +280,7 @@ $benefits = [
       const sb = document.getElementById("stickyBar"), ob = document.getElementById("orderNowBtn"), co = document.getElementById("checkout");
       if (ob && co && sb) {
         ob.addEventListener("click", e => { e.preventDefault(); co.scrollIntoView({ behavior: "smooth" }); setTimeout(() => sb.classList.add("hide"), 600); });
-        window.addEventListener("scroll", () => { const r = co.getBoundingClientRect(); if (r.top < window.innerHeight && r.bottom > 0) sb.classList.add("hide"); else sb.classList.remove("hide"); });
+        window.addEventListener("scroll", () => { const r = co.getBoundingClientRect(); sb.classList.toggle("hide", r.top < window.innerHeight && r.bottom > 0); });
       }
     });
   </script>

@@ -46,24 +46,15 @@ if ($profile_id) {
     h1, h2, h3, .heading-font { font-family: 'Anek Bangla', sans-serif; }
     .bg-gradient-premium { background: linear-gradient(135deg, #022c22 0%, #064e3b 100%); }
     .bg-gradient-gold { background: linear-gradient(to right, #f59e0b, #d97706); }
-    .text-brand { color: #022c22; }
-    .bg-brand { background-color: #022c22; }
-    .border-brand { border-color: #022c22; }
-    .border-brand\/10 { border-color: rgba(2, 44, 34, 0.1); }
-    .border-brand\/20 { border-color: rgba(2, 44, 34, 0.2); }
-    .border-brand\/50 { border-color: rgba(2, 44, 34, 0.5); }
-    .text-brand-accent { color: #16a34a; }
-    .bg-brand-accent { background-color: #16a34a; }
-    .from-brand { --tw-gradient-from: #022c22 var(--tw-gradient-from-position, ); --tw-gradient-to: rgb(2 44 34 / 0) var(--tw-gradient-to-position, ); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
-    .to-brand-accent { --tw-gradient-to: #16a34a var(--tw-gradient-to-position, ); }
-    .from-brand-light\/40 { --tw-gradient-from: rgba(220, 252, 231, 0.4) var(--tw-gradient-from-position, ); --tw-gradient-to: rgb(220 252 231 / 0) var(--tw-gradient-to-position, ); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
-    .text-gold { color: #d97706; }
-    .bg-gold { background-color: #d97706; }
-    .border-gold { border-color: #d97706; }
-    .border-gold\/10 { border-color: rgba(217, 119, 6, 0.1); }
-    .from-gold { --tw-gradient-from: #d97706 var(--tw-gradient-from-position, ); --tw-gradient-to: rgb(217 119 6 / 0) var(--tw-gradient-to-position, ); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
-    .shadow-glow { box-shadow: 0 0 20px rgba(22, 163, 74, 0.3); }
-    .shadow-card { box-shadow: 0 15px 35px -5px rgba(0, 0, 0, 0.1); }
+    .text-brand { color: #022c22; } .bg-brand { background-color: #022c22; } .border-brand { border-color: #022c22; }
+    .border-brand\/10 { border-color: rgba(2, 44, 34, 0.1); } .border-brand\/20 { border-color: rgba(2, 44, 34, 0.2); } .border-brand\/50 { border-color: rgba(2, 44, 34, 0.5); }
+    .text-brand-accent { color: #16a34a; } .bg-brand-accent { background-color: #16a34a; }
+    .from-brand { --tw-gradient-from: #022c22; --tw-gradient-to: rgb(2 44 34 / 0); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
+    .to-brand-accent { --tw-gradient-to: #16a34a; }
+    .from-brand-light\/40 { --tw-gradient-from: rgba(220, 252, 231, 0.4); --tw-gradient-to: rgb(220 252 231 / 0); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
+    .text-gold { color: #d97706; } .bg-gold { background-color: #d97706; } .border-gold { border-color: #d97706; } .border-gold\/10 { border-color: rgba(217, 119, 6, 0.1); }
+    .from-gold { --tw-gradient-from: #d97706; --tw-gradient-to: rgb(217 119 6 / 0); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
+    .shadow-glow { box-shadow: 0 0 20px rgba(22, 163, 74, 0.3); } .shadow-card { box-shadow: 0 15px 35px -5px rgba(0, 0, 0, 0.1); }
     .pulse-gold { animation: pulse-gold 2s infinite; }
     @keyframes pulse-gold { 0% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.7); } 70% { box-shadow: 0 0 0 10px rgba(217, 119, 6, 0); } 100% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0); } }
     .float-img { animation: float 6s ease-in-out infinite; }
@@ -287,12 +278,8 @@ if ($profile_id) {
   </div>
 
   <script>
-    const stickyBar = document.getElementById("stickyBar");
-    const checkoutSection = document.getElementById("checkout");
-    window.addEventListener("scroll", () => {
-      const rect = checkoutSection.getBoundingClientRect();
-      stickyBar.classList.toggle("translate-y-full", rect.top < window.innerHeight && rect.bottom > 0);
-    });
+    const sb = document.getElementById("stickyBar"), co = document.getElementById("checkout");
+    window.addEventListener("scroll", () => { if (!sb || !co) return; const r = co.getBoundingClientRect(); sb.classList.toggle("translate-y-full", r.top < window.innerHeight && r.bottom > 0); });
   </script>
 </body>
 </html>

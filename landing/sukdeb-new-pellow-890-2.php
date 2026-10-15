@@ -48,69 +48,24 @@ function img_url($name) {
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
 
   <style>
-    :root {
-      --primary: #0EA5E9;
-      --primary-dark: #0369A1;
-      --accent: #F43F5E;
-      --accent-dark: #BE123C;
-      --highlight: #F59E0B;
-      --dark: #0F172A;
-    }
-    body { font-family: 'Noto Sans Bengali', sans-serif; background-color: #F8FAFC; color: var(--dark); }
-    .font-heading { font-family: 'Anek Bangla', sans-serif; }
-    .text-primary { color: var(--primary); }
-    .bg-primary { background-color: var(--primary); }
-    .border-primary { border-color: var(--primary); }
-    .border-primary\/10 { border-color: rgba(14, 165, 233, 0.1); }
-    .bg-primary\/10 { background-color: rgba(14, 165, 233, 0.1); }
-    .bg-primary\/20 { background-color: rgba(14, 165, 233, 0.2); }
+    :root { --primary: #0EA5E9; --primary-dark: #0369A1; --accent: #F43F5E; --accent-dark: #BE123C; --highlight: #F59E0B; --dark: #0F172A; }
+    body { font-family: 'Noto Sans Bengali', sans-serif; background-color: #F8FAFC; color: var(--dark); } .font-heading { font-family: 'Anek Bangla', sans-serif; }
+    .text-primary { color: var(--primary); } .bg-primary { background-color: var(--primary); } .border-primary { border-color: var(--primary); }
+    .border-primary\/10 { border-color: rgba(14, 165, 233, 0.1); } .bg-primary\/10 { background-color: rgba(14, 165, 233, 0.1); } .bg-primary\/20 { background-color: rgba(14, 165, 233, 0.2); }
     .from-primary\/20 { --tw-gradient-from: rgba(14, 165, 233, 0.2) var(--tw-gradient-from-position); --tw-gradient-to: rgba(14, 165, 233, 0) var(--tw-gradient-to-position); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
-    .text-primaryDark { color: var(--primary-dark); }
-    .bg-primaryDark { background-color: var(--primary-dark); }
-    .text-accent { color: var(--accent); }
-    .bg-accent { background-color: var(--accent); }
-    .border-accent { border-color: var(--accent); }
+    .text-primaryDark { color: var(--primary-dark); } .bg-primaryDark { background-color: var(--primary-dark); }
+    .text-accent { color: var(--accent); } .bg-accent { background-color: var(--accent); } .border-accent { border-color: var(--accent); }
     .shadow-accent\/30 { box-shadow: 0 10px 15px -3px rgba(244, 63, 94, 0.3), 0 4px 6px -4px rgba(244, 63, 94, 0.3); }
-    .to-accent\/20 { --tw-gradient-to: rgba(244, 63, 94, 0.2) var(--tw-gradient-to-position); }
-    .bg-accent\/20 { background-color: rgba(244, 63, 94, 0.2); }
-    .bg-highlight { background-color: var(--highlight); }
-    .text-highlight { color: var(--highlight); }
-    .text-dark { color: var(--dark); }
-    .bg-dark { background-color: var(--dark); }
-
-    .hero-gradient {
-        background: radial-gradient(circle at top right, #E0F2FE, transparent),
-                    radial-gradient(circle at bottom left, #FFE4E6, transparent),
-                    #F8FAFC;
-    }
-    .glass-card {
-        background: rgba(255, 255, 255, 0.8);
-        backdrop-filter: blur(12px);
-        border: 1px solid rgba(255, 255, 255, 0.5);
-        border-radius: 32px;
-    }
-    .pop-card {
-        background: white;
-        border-radius: 28px;
-        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        border: 2px solid transparent;
-        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.05);
-    }
+    .to-accent\/20 { --tw-gradient-to: rgba(244, 63, 94, 0.2) var(--tw-gradient-to-position); } .bg-accent\/20 { background-color: rgba(244, 63, 94, 0.2); }
+    .bg-highlight { background-color: var(--highlight); } .text-highlight { color: var(--highlight); } .text-dark { color: var(--dark); } .bg-dark { background-color: var(--dark); }
+    .hero-gradient { background: radial-gradient(circle at top right, #E0F2FE, transparent), radial-gradient(circle at bottom left, #FFE4E6, transparent), #F8FAFC; }
+    .glass-card { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.5); border-radius: 32px; }
+    .pop-card { background: white; border-radius: 28px; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); border: 2px solid transparent; box-shadow: 0 15px 35px rgba(0, 0, 0, 0.05); }
     .pop-card:hover { transform: translateY(-12px); border-color: #0EA5E9; box-shadow: 0 25px 50px rgba(14, 165, 233, 0.2); }
-    
-    .btn-action {
-        background: linear-gradient(45deg, #F43F5E, #E11D48);
-        box-shadow: 0 10px 20px -5px rgba(225, 29, 72, 0.5);
-        transition: all 0.3s;
-    }
+    .btn-action { background: linear-gradient(45deg, #F43F5E, #E11D48); box-shadow: 0 10px 20px -5px rgba(225, 29, 72, 0.5); transition: all 0.3s; }
     .btn-action:hover { transform: scale(1.05); box-shadow: 0 15px 30px -5px rgba(225, 29, 72, 0.6); }
-
-    .floating { animation: floating 3s ease-in-out infinite; }
-    @keyframes floating { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
-
-    .reveal { opacity: 0; transform: translateY(40px); transition: 1s ease-out; }
-    .reveal.active { opacity: 1; transform: translateY(0); }
-
+    .floating { animation: floating 3s ease-in-out infinite; } @keyframes floating { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+    .reveal { opacity: 0; transform: translateY(40px); transition: 1s ease-out; } .reveal.active { opacity: 1; transform: translateY(0); }
     .price-tag { background: linear-gradient(135deg, #0EA5E9 0%, #0369A1 100%); }
   </style>
 </head>
