@@ -1,0 +1,187 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Manual Order Creation Service (Phone, WhatsApp, Messenger & Walk-in Orders)
+ * Shared across Admin and Employee Portals with strict validation and trust pre-caching.
+ * Multi-Tenant Isolated & Store Scoped.
+ * 
+ * Strict Line Limit: strictly 200 - 300 lines (FAANG Modular Rule 3)
+ * @version 2.0.0 (SemVer 2.0.0)
+ */
+
+class ManualOrderService
+{
+    public static function resolveTenantId(?int $tenantId = null): int
+    {
+        if ($tenantId !== null && $tenantId > 0) return $tenantId;
+        if (function_exists('baby_katha_current_tenant_id')) {
+            $t = (int)baby_katha_current_tenant_id();
+            if ($t > 0) return $t;
+        }
+        return 1;
+    }
+
+    public static function getTenantClause(string $prefix, int $tenantId): string
+    {
+        $col = $prefix !== '' ? "{$prefix}.tenant_id" : "tenant_id";
+        return ($tenantId === 1) ? "({$col} = 1 OR {$col} IS NULL OR {$col} = 0)" : "{$col} = " . (int)$tenantId;
+    }
+
+    public static function getProducts(PDO $pdo, ?int $tenantId = null): array
+    {
+        $tid = self::resolveTenantId($tenantId);
+        $tCond = self::getTenantClause('', $tid);
+        $rows = [];
+        foreach (["SELECT id, name, price FROM products WHERE {$tCond} AND deleted_at IS NULL ORDER BY name ASC", "SELECT id, name, price FROM products WHERE {$tCond} ORDER BY name ASC", "SELECT id, name, price FROM products WHERE {$tCond} ORDER BY id ASC LIMIT 30"] as $q) {
+            try {
+                $rows = $pdo->query($q)?->fetchAll(PDO::FETCH_ASSOC) ?: [];
+                if (!empty($rows)) break;
+            } catch (Throwable) {}
+        }
+        $list = array_map(fn($r) => ['id' => (int)$r['id'], 'name' => (string)($r['name'] ?? 'Product'), 'price' => (float)($r['price'] ?? 0)], $rows);
+        return !empty($list) ? $list : [['id' => 1, 'name' => 'সাধারণ পণ্য (Standard Item)', 'price' => 500.0]];
+    }
+
+    public static function getFbPages(PDO $pdo, ?int $tenantId = null, ?int $employeeId = null): array
+    {
+        $tid = self::resolveTenantId($tenantId);
+        $clause = "(p.tenant_id = " . (int)$tid . " OR p.tenant_id = 1 OR p.tenant_id = 0 OR p.tenant_id IS NULL)";
+        try {
+            $assignedIds = [];
+            if ($employeeId !== null && $employeeId > 0) {
+                $st = $pdo->prepare("SELECT page_id FROM fb_page_assignments WHERE employee_id = ?");
+                $st->execute([$employeeId]);
+                $assignedIds = array_map('intval', $st->fetchAll(PDO::FETCH_COLUMN) ?: []);
+            }
+            $stmt = $pdo->query("SELECT id, name, fb_page_id FROM fb_pages p WHERE {$clause} AND p.is_active = 1 ORDER BY name ASC");
+            $pages = $stmt ? ($stmt->fetchAll(PDO::FETCH_ASSOC) ?: []) : [];
+            if (!empty($assignedIds)) {
+                $assigned = []; $others = [];
+                foreach ($pages as $p) {
+                    if (in_array((int)$p['id'], $assignedIds, true)) { $p['is_assigned'] = true; $assigned[] = $p; }
+                    else { $p['is_assigned'] = false; $others[] = $p; }
+                }
+                return array_merge($assigned, $others);
+            }
+            return $pages;
+        } catch (Throwable) { return []; }
+    }
+
+    public static function createOrder(PDO $pdo, array $data): array
+    {
+        $name = trim((string)($data['customer_name'] ?? ''));
+        $phone = preg_replace('/\D+/', '', (string)($data['customer_phone'] ?? ''));
+        $address = trim((string)($data['shipping_address'] ?? ''));
+        $district = trim((string)($data['district'] ?? ''));
+        $thana = trim((string)($data['thana'] ?? ''));
+        $note = trim((string)($data['note'] ?? ''));
+        $size = trim((string)($data['size'] ?? ''));
+        $color = trim((string)($data['color'] ?? ''));
+        $items = is_array($data['items'] ?? null) ? $data['items'] : [];
+
+        if ($name === '' || strlen($phone) < 11 || $address === '' || empty($items)) {
+            return ['success' => false, 'message' => 'গ্রাহকের নাম, ১১ ডিজিটের মোবাইল নম্বর, ঠিকানা এবং অন্তত ১টি পণ্য আবশ্যক।'];
+        }
+
+        $rawStatus = strtolower(trim((string)($data['status'] ?? 'processing')));
+        $statusMap = ['new' => 'pending', 'pending' => 'pending', 'confirmed' => 'processing', 'processing' => 'processing', 'on_hold' => 'on_hold', 'hold' => 'on_hold'];
+        $dbStatus = $statusMap[$rawStatus] ?? 'processing';
+
+        $shippingCharge = max(0.0, (float)($data['shipping_charge'] ?? 60.0));
+        $discountAmount = max(0.0, (float)($data['discount_amount'] ?? 0.0));
+        $tenantId = self::resolveTenantId(!empty($data['tenant_id']) ? (int)$data['tenant_id'] : null);
+        $tc = self::getTenantClause('', $tenantId);
+
+        $landingPageId = !empty($data['source_landing_page_id']) ? (int)$data['source_landing_page_id'] : null;
+        $sourceFilename = trim((string)($data['source_filename'] ?? 'Manual Order'));
+        if ($landingPageId !== null && $landingPageId > 0) {
+            try {
+                $chkLp = $pdo->prepare("SELECT id, filename FROM landing_pages WHERE id = ? AND {$tc} LIMIT 1");
+                $chkLp->execute([$landingPageId]);
+                $lpRow = $chkLp->fetch(PDO::FETCH_ASSOC);
+                if (!$lpRow) $landingPageId = null;
+                elseif ($sourceFilename === 'Manual Order' && !empty($lpRow['filename'])) $sourceFilename = (string)$lpRow['filename'];
+            } catch (Throwable) { $landingPageId = null; }
+        }
+
+        $fbPageId = !empty($data['fb_page_id']) ? (int)$data['fb_page_id'] : null;
+        $fbPageName = null;
+        if ($fbPageId !== null && $fbPageId > 0) {
+            try {
+                $chkFb = $pdo->prepare("SELECT id, name FROM fb_pages WHERE id = ? AND (tenant_id = ? OR tenant_id = 1 OR tenant_id = 0 OR tenant_id IS NULL) LIMIT 1");
+                $chkFb->execute([$fbPageId, $tenantId]);
+                $fbRow = $chkFb->fetch(PDO::FETCH_ASSOC);
+                if ($fbRow) {
+                    $fbPageName = (string)($fbRow['name'] ?? '');
+                    if ($sourceFilename === 'Manual Order' && $landingPageId === null) $sourceFilename = "FB: " . $fbPageName;
+                } else $fbPageId = null;
+            } catch (Throwable) { $fbPageId = null; }
+        }
+
+        $createdBy = trim((string)($data['created_by'] ?? 'Staff'));
+        $assignedEmployeeId = !empty($data['assigned_employee_id']) ? (int)$data['assigned_employee_id'] : null;
+
+        require_once __DIR__ . '/manual_order_item_helper.php';
+        $itemProc = ManualOrderItemHelper::processItems($pdo, $items, $tc);
+        $subtotal = $itemProc['subtotal'];
+        $cleanItems = $itemProc['clean_items'];
+        $summaryParts = $itemProc['summary_parts'];
+
+        if (empty($cleanItems)) return ['success' => false, 'message' => 'বৈধ পণ্য নির্বাচন করুন।'];
+
+        $totalAmount = max(0.0, $subtotal + $shippingCharge - $discountAmount);
+        $fullAddress = ManualOrderItemHelper::buildFullAddress($address, $thana, $district, $size, $color, $shippingCharge, $note);
+
+        $trust = ['total' => 0, 'delivered' => 0, 'cancelled' => 0, 'rate' => 'New', 'badge' => 'new', 'guide' => ''];
+        try {
+            require_once __DIR__ . '/trust_score_service.php';
+            if (class_exists('TrustScoreService')) $trust = TrustScoreService::get_or_fetch($phone);
+        } catch (Throwable) {}
+
+        $orderNumber = baby_katha_generate_order_number();
+
+        try {
+            $pdo->beginTransaction();
+
+            $sql = "INSERT INTO orders (tenant_id, order_number, customer_name, customer_phone, shipping_address, billing_address, total_amount, discount_amount, status, source_filename, source_landing_page_id, fb_page_id, fb_page_name, assigned_employee_id, courier_total, courier_delivered, courier_cancelled, courier_rate, trust_badge, trust_guide, trust_checked_at, order_date) VALUES (:tenant_id, :order_number, :customer_name, :customer_phone, :shipping_address, :billing_address, :total_amount, :discount_amount, :status, :source_filename, :source_landing_page_id, :fb_page_id, :fb_page_name, :assigned_employee_id, :courier_total, :courier_delivered, :courier_cancelled, :courier_rate, :trust_badge, :trust_guide, NOW(), NOW())";
+            $pdo->prepare($sql)->execute([
+                'tenant_id' => $tenantId, 'order_number' => $orderNumber, 'customer_name' => $name, 'customer_phone' => $phone,
+                'shipping_address' => $fullAddress, 'billing_address' => $fullAddress, 'total_amount' => number_format($totalAmount, 2, '.', ''),
+                'discount_amount' => number_format($discountAmount, 2, '.', ''), 'status' => $dbStatus, 'source_filename' => $sourceFilename,
+                'source_landing_page_id' => $landingPageId, 'fb_page_id' => $fbPageId, 'fb_page_name' => $fbPageName,
+                'assigned_employee_id' => $assignedEmployeeId, 'courier_total' => (int)($trust['total'] ?? 0),
+                'courier_delivered' => (int)($trust['delivered'] ?? 0), 'courier_cancelled' => (int)($trust['cancelled'] ?? 0),
+                'courier_rate' => (string)($trust['rate'] ?? 'New'), 'trust_badge' => (string)($trust['badge'] ?? 'new'), 'trust_guide' => (string)($trust['guide'] ?? ''),
+            ]);
+
+            $orderId = (int)$pdo->lastInsertId();
+            ManualOrderItemHelper::insertItemsAndDeductStock($pdo, $orderId, $cleanItems, $tc);
+
+            try {
+                $noteMsg = "[ম্যানুয়াল অর্ডার তৈরি] এন্ট্রি করেছেন: {$createdBy} | চ্যানেল: {$sourceFilename} | পণ্য: " . implode(', ', $summaryParts);
+                $pdo->prepare("INSERT INTO order_notes (order_id, note) VALUES (?, ?)")->execute([$orderId, $noteMsg]);
+            } catch (Throwable) {}
+
+            $pdo->commit();
+
+            try {
+                require_once __DIR__ . '/sync_webhook_dispatcher.php';
+                SyncWebhookDispatcher::triggerOrder($pdo, 'order.created', (int)$orderId, ['source' => 'manual_entry', 'created_by' => $createdBy]);
+            } catch (Throwable) {}
+
+            require_once __DIR__ . '/order_modification_service.php';
+            $fakeOrder = ['order_number' => $orderNumber, 'customer_name' => $name, 'customer_phone' => $phone, 'shipping_address' => $fullAddress];
+            $copyText = OrderModificationService::buildMessengerCopy($fakeOrder, $cleanItems, $shippingCharge, $discountAmount, $totalAmount, $note);
+
+            return [
+                'success' => true, 'message' => "অর্ডার সফলভাবে তৈরি হয়েছে! (অর্ডার নং: #{$orderNumber})",
+                'order_id' => $orderId, 'order_number' => $orderNumber, 'total_amount' => $totalAmount,
+                'status' => $dbStatus, 'copy_text' => $copyText,
+            ];
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            return ['success' => false, 'message' => 'ডাটাবেজ ত্রুটি: ' . $e->getMessage()];
+        }
+    }
+}

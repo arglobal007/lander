@@ -87,9 +87,16 @@ class TenantSchema
             // 4. Ensure tenant_id column across all core tables
             $tablesToScope = ['orders', 'products', 'landing_pages', 'employees', 'suppliers', 'fraud_blacklist', 'checkout_profiles', 'tracking_profiles'];
             foreach ($tablesToScope as $tbl) {
-                if (function_exists('baby_katha_table_has_column') && !baby_katha_table_has_column($pdo, $tbl, 'tenant_id')) {
-                    $pdo->exec("ALTER TABLE `{$tbl}` ADD COLUMN `tenant_id` INT UNSIGNED NOT NULL DEFAULT 1 AFTER `id`");
-                }
+                try {
+                    $chkStmt = $pdo->prepare("SHOW TABLES LIKE ?");
+                    $chkStmt->execute([$tbl]);
+                    if ($chkStmt->fetchColumn() === false) {
+                        continue;
+                    }
+                    if (function_exists('baby_katha_table_has_column') && !baby_katha_table_has_column($pdo, $tbl, 'tenant_id')) {
+                        $pdo->exec("ALTER TABLE `{$tbl}` ADD COLUMN `tenant_id` INT UNSIGNED NOT NULL DEFAULT 1 AFTER `id`");
+                    }
+                } catch (Throwable) {}
             }
 
             // 5. Seed Ayan Shop Tenant if missing
