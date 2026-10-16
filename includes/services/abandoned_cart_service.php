@@ -10,10 +10,11 @@ declare(strict_types=1);
  * @version 2.1.0 (SemVer 2.0.0)
  */
 
+require_once __DIR__ . '/abandoned_cart_schema.php';
+require_once __DIR__ . '/abandoned_cart_pitch_builder.php';
+
 class AbandonedCartService
 {
-    private static bool $schemaEnsured = false;
-
     public static function resolveTenantId(?int $tenantId = null): int {
         if ($tenantId !== null && $tenantId > 0) return $tenantId;
         return (int)($GLOBALS['tenant_id'] ?? $_SESSION['tenant_id'] ?? 1);
@@ -25,40 +26,7 @@ class AbandonedCartService
 
     public static function ensureSchema(PDO $pdo): void
     {
-        if (self::$schemaEnsured) return;
-        self::$schemaEnsured = true;
-
-        try {
-            $pdo->exec("CREATE TABLE IF NOT EXISTS `abandoned_checkouts` (
-                `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-                `tenant_id` INT NOT NULL DEFAULT 1,
-                `session_id` VARCHAR(100) NOT NULL,
-                `customer_name` VARCHAR(150) NULL,
-                `customer_phone` VARCHAR(25) NOT NULL,
-                `customer_address` TEXT NULL,
-                `product_name` VARCHAR(255) NULL,
-                `cart_total` DECIMAL(10,2) NOT NULL DEFAULT 0.00,
-                `source_url` VARCHAR(255) NULL,
-                `recovery_status` ENUM('abandoned', 'contacted', 'recovered', 'dismissed') NOT NULL DEFAULT 'abandoned',
-                `recovery_token` VARCHAR(64) NOT NULL UNIQUE,
-                `contacted_at` DATETIME NULL,
-                `recovered_at` DATETIME NULL,
-                `order_id` INT UNSIGNED NULL,
-                `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-                `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-                INDEX `idx_tenant_id` (`tenant_id`),
-                INDEX `idx_phone` (`customer_phone`),
-                INDEX `idx_status` (`recovery_status`),
-                INDEX `idx_token` (`recovery_token`)
-            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
-
-            $cols = $pdo->query("SHOW COLUMNS FROM `abandoned_checkouts` LIKE 'tenant_id'")->fetchAll();
-            if (empty($cols)) {
-                $pdo->exec("ALTER TABLE `abandoned_checkouts` ADD COLUMN `tenant_id` INT NOT NULL DEFAULT 1 AFTER `id`, ADD INDEX `idx_tenant_id` (`tenant_id`)");
-            }
-        } catch (Throwable $e) {
-            error_log('[AbandonedCartService::ensureSchema] ' . $e->getMessage());
-        }
+        AbandonedCartSchema::ensureSchema($pdo);
     }
 
     public static function captureCart(PDO $pdo, array $data): array
@@ -187,22 +155,8 @@ class AbandonedCartService
         return ['total_abandoned' => $totalAbandoned, 'recoverable_value' => $recoverableVal, 'total_recovered' => $totalRecovered, 'recovered_value' => $recoveredVal, 'recovery_rate' => $conversionRate, 'tenant_id' => $tid];
     }
 
-    public static function buildRecoveryPitch(array $cart): string {
-        $tid = self::resolveTenantId((int)($cart['tenant_id'] ?? 1)); $shopName = 'খজুরা বাজার'; $domain = 'https://khajurabazar.store';
-        if (function_exists('baby_katha_general_settings')) {
-            $gs = baby_katha_general_settings($tid); if (!empty($gs['site_name'])) $shopName = (string)$gs['site_name'];
-            if (!empty($gs['site_url'])) $domain = rtrim((string)$gs['site_url'], '/');
-        }
-        if ($tid > 1 && $domain === 'https://khajurabazar.store') {
-            try {
-                $st = baby_katha_db()->prepare("SELECT custom_domain, subdomain FROM `tenants` WHERE id = ? LIMIT 1"); $st->execute([$tid]);
-                if ($tRow = $st->fetch(PDO::FETCH_ASSOC)) {
-                    $domain = !empty($tRow['custom_domain']) ? ('https://' . $tRow['custom_domain']) : (!empty($tRow['subdomain']) && $tRow['subdomain'] !== 'main' ? ('https://' . $tRow['subdomain'] . '.khajurabazar.store') : $domain);
-                }
-            } catch (Throwable $e) {}
-        }
-        $name = trim((string)($cart['customer_name'] ?? 'গ্রাহক')); $product = trim((string)($cart['product_name'] ?? 'আপনার পছন্দের পণ্য'));
-        $total = number_format((float)($cart['cart_total'] ?? 0), 2); $token = $cart['recovery_token'] ?? ''; $recUrl = "{$domain}/?recover=" . urlencode((string)$token);
-        return "আসসালামু আলাইকুম {$name}! 🛍️\n\n{$shopName} এ আপনার কার্টে '{$product}' (৳{$total}) অর্ডারটি অসম্পূর্ণ রয়েছে।\n\n🎁 আজই অর্ডার কনফার্ম করলে পাচ্ছেন ক্যাশ অন ডেলিভারিতে স্পেশাল ডিসকাউন্ট ও ফ্রি গিফট!\n\n১-ক্লিকে অর্ডার সম্পন্ন করতে ক্লিক করুন:\n{$recUrl}\n\nঅথবা সরাসরি এই নম্বরে রিপ্লাই দিয়ে অর্ডার কনফার্ম করতে পারেন। ধন্যবাদ!";
+    public static function buildRecoveryPitch(array $cart): string
+    {
+        return AbandonedCartPitchBuilder::buildRecoveryPitch($cart);
     }
 }

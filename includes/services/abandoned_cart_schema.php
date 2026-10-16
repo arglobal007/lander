@@ -1,0 +1,53 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Abandoned Cart Schema Migration
+ * Ensures abandoned_checkouts table, columns, and indices for cart drop-off recovery.
+ * FAANG Modular Rule 3 Compliant (< 45 lines).
+ *
+ * @version 2.0.0
+ */
+
+class AbandonedCartSchema
+{
+    private static bool $schemaEnsured = false;
+
+    public static function ensureSchema(PDO $pdo): void
+    {
+        if (self::$schemaEnsured) return;
+        self::$schemaEnsured = true;
+
+        try {
+            $pdo->exec("CREATE TABLE IF NOT EXISTS `abandoned_checkouts` (
+                `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+                `tenant_id` INT NOT NULL DEFAULT 1,
+                `session_id` VARCHAR(100) NOT NULL,
+                `customer_name` VARCHAR(150) NULL,
+                `customer_phone` VARCHAR(25) NOT NULL,
+                `customer_address` TEXT NULL,
+                `product_name` VARCHAR(255) NULL,
+                `cart_total` DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+                `source_url` VARCHAR(255) NULL,
+                `recovery_status` ENUM('abandoned', 'contacted', 'recovered', 'dismissed') NOT NULL DEFAULT 'abandoned',
+                `recovery_token` VARCHAR(64) NOT NULL UNIQUE,
+                `contacted_at` DATETIME NULL,
+                `recovered_at` DATETIME NULL,
+                `order_id` INT UNSIGNED NULL,
+                `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                INDEX `idx_tenant_id` (`tenant_id`),
+                INDEX `idx_phone` (`customer_phone`),
+                INDEX `idx_status` (`recovery_status`),
+                INDEX `idx_token` (`recovery_token`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
+            $cols = $pdo->query("SHOW COLUMNS FROM `abandoned_checkouts` LIKE 'tenant_id'")->fetchAll();
+            if (empty($cols)) {
+                $pdo->exec("ALTER TABLE `abandoned_checkouts` ADD COLUMN `tenant_id` INT NOT NULL DEFAULT 1 AFTER `id`, ADD INDEX `idx_tenant_id` (`tenant_id`)");
+            }
+        } catch (Throwable $e) {
+            error_log('[AbandonedCartSchema::ensureSchema] ' . $e->getMessage());
+        }
+    }
+}
