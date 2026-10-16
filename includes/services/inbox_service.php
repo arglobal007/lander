@@ -25,26 +25,8 @@ class InboxService
 
     public static function ensureSchema(PDO $pdo): void
     {
-        if (self::$schemaEnsured) return;
-        self::$schemaEnsured = true;
-
-        try {
-            $pdo->exec("CREATE TABLE IF NOT EXISTS `inbox_conversations` (`id` INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY, `tenant_id` INT UNSIGNED NOT NULL DEFAULT 1, `channel` ENUM('messenger', 'instagram', 'whatsapp', 'website', 'comment') NOT NULL DEFAULT 'messenger', `external_sender_id` VARCHAR(150) NOT NULL, `customer_name` VARCHAR(150) NOT NULL DEFAULT 'Customer', `customer_phone` VARCHAR(30) NULL, `customer_avatar` VARCHAR(255) NULL, `status` ENUM('waiting', 'unread', 'open', 'done', 'snoozed') NOT NULL DEFAULT 'open', `assigned_employee_id` INT UNSIGNED NULL, `ai_mode` ENUM('ai_active', 'human_takeover', 'disabled') NOT NULL DEFAULT 'ai_active', `snoozed_until` DATETIME NULL, `snooze_reason` VARCHAR(255) NULL, `team_note` TEXT NULL, `last_message_text` TEXT NULL, `last_message_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, INDEX `idx_tenant_status` (`tenant_id`, `status`), INDEX `idx_tenant_channel` (`tenant_id`, `channel`), INDEX `idx_last_msg` (`last_message_at`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
-
-            $col1 = $pdo->query("SHOW COLUMNS FROM `inbox_conversations` LIKE 'tenant_id'");
-            if ($col1 && $col1->rowCount() === 0) {
-                $pdo->exec("ALTER TABLE `inbox_conversations` ADD COLUMN `tenant_id` INT UNSIGNED NOT NULL DEFAULT 1 AFTER `id`, ADD INDEX `idx_tenant_status` (`tenant_id`, `status`)");
-            }
-
-            $pdo->exec("CREATE TABLE IF NOT EXISTS `inbox_messages` (`id` INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY, `tenant_id` INT UNSIGNED NOT NULL DEFAULT 1, `conversation_id` INT UNSIGNED NOT NULL, `sender_type` ENUM('customer', 'ai', 'agent') NOT NULL, `sender_name` VARCHAR(100) NULL, `message_type` ENUM('text', 'image', 'audio', 'card', 'receipt', 'system') NOT NULL DEFAULT 'text', `message_text` TEXT NULL, `metadata_json` JSON NULL, `is_read` TINYINT(1) NOT NULL DEFAULT 0, `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, INDEX `idx_conv_time` (`conversation_id`, `created_at`), INDEX `idx_tenant` (`tenant_id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
-
-            $col2 = $pdo->query("SHOW COLUMNS FROM `inbox_messages` LIKE 'tenant_id'");
-            if ($col2 && $col2->rowCount() === 0) {
-                $pdo->exec("ALTER TABLE `inbox_messages` ADD COLUMN `tenant_id` INT UNSIGNED NOT NULL DEFAULT 1 AFTER `id`, ADD INDEX `idx_tenant` (`tenant_id`)");
-            }
-        } catch (Throwable $e) {
-            error_log('[InboxService::ensureSchema] ' . $e->getMessage());
-        }
+        require_once __DIR__ . '/inbox_schema.php';
+        InboxSchema::ensure($pdo);
     }
 
     public static function getConversations(PDO $pdo, int $tenantId, array $filters = []): array
@@ -153,36 +135,8 @@ class InboxService
 
     public static function getCustomerDossier(PDO $pdo, int $tenantId, ?string $phone, int $convId): array
     {
-        self::ensureSchema($pdo);
-        $tCond = self::getTenantClause('', $tenantId);
-        $convStmt = $pdo->prepare("SELECT * FROM `inbox_conversations` WHERE `id` = ? AND {$tCond} LIMIT 1");
-        $convStmt->execute([$convId]);
-        $conv = $convStmt->fetch(PDO::FETCH_ASSOC) ?: [];
-
-        $orders = []; $totalOrders = 0; $totalDelivered = 0; $totalReturned = 0; $trustScore = 100;
-        $targetPhone = $phone ?: ($conv['customer_phone'] ?? '');
-
-        if ($targetPhone !== '') {
-            $ordTCond = self::getTenantClause('', $tenantId);
-            $ordStmt = $pdo->prepare("SELECT id, order_number, total_amount, status, order_date AS created_at FROM `orders` WHERE `customer_phone` = ? AND {$ordTCond} ORDER BY `id` DESC LIMIT 5");
-            $ordStmt->execute([$targetPhone]);
-            $orders = $ordStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
-
-            $statStmt = $pdo->prepare("SELECT COUNT(*) as total, SUM(CASE WHEN LOWER(status) = 'delivered' THEN 1 ELSE 0 END) as delivered, SUM(CASE WHEN LOWER(status) IN ('returned', 'return') THEN 1 ELSE 0 END) as returned, MAX(courier_rate) as courier_trust FROM `orders` WHERE `customer_phone` = ? AND {$ordTCond}");
-            $statStmt->execute([$targetPhone]);
-            $st = $statStmt->fetch(PDO::FETCH_ASSOC);
-            $totalOrders = (int)($st['total'] ?? 0);
-            $totalDelivered = (int)($st['delivered'] ?? 0);
-            $totalReturned = (int)($st['returned'] ?? 0);
-
-            if (!empty($st['courier_trust']) && (float)$st['courier_trust'] > 0) {
-                $trustScore = (int)round((float)$st['courier_trust']);
-            } elseif ($totalOrders > 0) {
-                $trustScore = (int)round(($totalDelivered / $totalOrders) * 100);
-            }
-        }
-
-        return ['conversation' => $conv, 'orders' => $orders, 'total_orders' => $totalOrders, 'delivered_count' => $totalDelivered, 'returned_count' => $totalReturned, 'trust_score' => $trustScore];
+        require_once __DIR__ . '/inbox_dossier_service.php';
+        return InboxDossierService::getCustomerDossier($pdo, $tenantId, $phone, $convId);
     }
 
     public static function recordInboundMessage(PDO $pdo, int $tenantId, string $channel, string $externalSenderId, string $customerName, string $messageText, array $metadata = []): int
