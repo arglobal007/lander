@@ -3,8 +3,12 @@ declare(strict_types=1);
 
 /**
  * Landing Pages Repository & Metadata Service
- * Rule 3 Compliant: Modular sub-service (< 300 lines)
+ * Rule 3 Compliant: Modular sub-service (< 180 lines safe buffer)
+ * 
+ * @version 2.2.0 (SemVer 2.0.0)
  */
+
+require_once __DIR__ . '/landing_sync_service.php';
 
 if (!function_exists('baby_katha_ensure_landing_pages_table')) {
     function baby_katha_ensure_landing_pages_table(PDO $pdo): void
@@ -128,35 +132,8 @@ if (!function_exists('baby_katha_all_landing_pages')) {
     function baby_katha_all_landing_pages(PDO $pdo, bool $syncFilesystem = true): array
     {
         baby_katha_ensure_landing_pages_table($pdo);
-
         if ($syncFilesystem) {
-            $landingDir = realpath(dirname(__DIR__, 2) . '/landing');
-            if ($landingDir && is_dir($landingDir)) {
-                $files = glob($landingDir . '/*.php') ?: [];
-                $fsFilenames = array_map('basename', $files);
-                
-                $dbStmt = $pdo->query('SELECT filename FROM landing_pages');
-                $dbFilenames = $dbStmt->fetchAll(PDO::FETCH_COLUMN);
-
-                $toInsert = array_diff($fsFilenames, $dbFilenames);
-                $toDelete = array_diff($dbFilenames, $fsFilenames);
-
-                if ($toInsert) {
-                    $insertStmt = $pdo->prepare('INSERT INTO landing_pages (filename, title, tracking_plan) VALUES (?, ?, ?)');
-                    foreach ($toInsert as $filename) {
-                        $insertStmt->execute([
-                            $filename,
-                            baby_katha_guess_landing_title($filename),
-                            baby_katha_normalize_landing_plan(defined('TRACKING_PLAN') ? TRACKING_PLAN : 'Essential')
-                        ]);
-                    }
-                }
-                if ($toDelete) {
-                    $placeholders = implode(',', array_fill(0, count($toDelete), '?'));
-                    $deleteStmt = $pdo->prepare("DELETE FROM landing_pages WHERE filename IN ($placeholders)");
-                    $deleteStmt->execute(array_values($toDelete));
-                }
-            }
+            LandingSyncService::syncFilesystem($pdo);
         }
 
         $stmt = $pdo->query('SELECT * FROM landing_pages ORDER BY filename ASC');
@@ -170,7 +147,7 @@ if (!function_exists('baby_katha_save_landing_page_tracking')) {
     {
         $filename = basename($filename);
         $current = baby_katha_fetch_landing_page($pdo, $filename);
-        $columns = baby_katha_landing_tracking_column_map($pdo);
+        $columns = LandingSyncService::getTrackingColumnMap($pdo);
 
         $pixelToken = $payload['pixel_access_token'] ?? $current['pixel_access_token'];
         if (function_exists('baby_katha_encrypt_secret')) {
@@ -191,12 +168,9 @@ if (!function_exists('baby_katha_save_landing_page_tracking')) {
         
         $setParts = ['title = :title', 'tracking_plan = :tracking_plan'];
         $paramMap = [
-            'pixel_id' => 'pixel_id',
-            'pixel_access_token' => 'pixel_access_token',
-            'gtm_id' => 'gtm_id',
-            'analytics_measurement_id' => 'analytics_measurement_id',
-            'ads_conv_id' => 'ads_conv_id',
-            'ads_conv_label' => 'ads_conv_label',
+            'pixel_id' => 'pixel_id', 'pixel_access_token' => 'pixel_access_token',
+            'gtm_id' => 'gtm_id', 'analytics_measurement_id' => 'analytics_measurement_id',
+            'ads_conv_id' => 'ads_conv_id', 'ads_conv_label' => 'ads_conv_label',
         ];
 
         foreach ($paramMap as $param => $canonicalColumn) {
@@ -213,43 +187,5 @@ if (!function_exists('baby_katha_save_landing_page_tracking')) {
         $stmt->execute($update);
         
         return baby_katha_fetch_landing_page($pdo, $filename);
-    }
-}
-
-if (!function_exists('baby_katha_landing_tracking_column_map')) {
-    function baby_katha_landing_tracking_column_map(PDO $pdo): array
-    {
-        static $cache = null;
-        if ($cache !== null) {
-            return $cache;
-        }
-
-        $columns = [];
-        try {
-            $columnStmt = $pdo->query('SHOW COLUMNS FROM landing_pages');
-            $columns = $columnStmt->fetchAll(PDO::FETCH_COLUMN) ?: [];
-        } catch (\Throwable $e) {
-            $columns = [];
-        }
-
-        $resolver = static function (array $candidates) use ($columns): ?string {
-            foreach ($candidates as $candidate) {
-                if (in_array($candidate, $columns, true)) {
-                    return $candidate;
-                }
-            }
-            return null;
-        };
-
-        $map = [
-            'pixel_id' => $resolver(['pixel_id', 'fb_pixel_id']),
-            'pixel_access_token' => $resolver(['pixel_access_token', 'capi_access_token']),
-            'gtm_id' => $resolver(['gtm_id', 'gtm_container_id']),
-            'analytics_measurement_id' => $resolver(['analytics_measurement_id', 'ga4_id', 'ga_measurement_id']),
-            'ads_conv_id' => $resolver(['ads_conv_id']),
-            'ads_conv_label' => $resolver(['ads_conv_label']),
-        ];
-
-        return $cache = $map;
     }
 }
