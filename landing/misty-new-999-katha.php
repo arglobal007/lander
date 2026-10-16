@@ -120,54 +120,14 @@ $images = [
             <span class="text-sm text-green-600 font-bold mb-2"> (সেভিং ৮৫১৳)</span>
           </div>
 
-          <!-- Features -->
-          <ul class="space-y-3 mb-8 text-gray-700 text-lg font-medium">
-            <li class="flex items-center gap-3"><i class="fa-solid fa-circle-check text-brand text-xl"></i><span><strong>প্রিমিয়াম মসলিন কটন:</strong> খুবই সফট এবং আরামদায়ক।</span></li>
-            <li class="flex items-center gap-3"><i class="fa-solid fa-circle-check text-brand text-xl"></i><span><strong>উপহার:</strong> সাথে ৫ পিস বেবি রুমাল ফ্রি।</span></li>
-            <li class="flex items-center gap-3"><i class="fa-solid fa-circle-check text-brand text-xl"></i><span><strong>কালার গ্যারান্টি:</strong> ধোয়ার পরেও রঙ নষ্ট হবে না।</span></li>
-            <li class="flex items-center gap-3"><i class="fa-solid fa-circle-check text-brand text-xl"></i><span><strong>সাইজ:</strong> নবজাতক থেকে ১ বছর পর্যন্ত ব্যবহারযোগ্য।</span></li>
-          </ul>
-
-          <!-- CTA Buttons -->
-          <div class="flex flex-col sm:flex-row gap-4"><a href="#checkout" class="pulse-btn flex-1 bg-accent hover:bg-orange-600 text-white text-center py-4 rounded-full font-bold text-2xl shadow-lg transition transform hover:-translate-y-1"><i class="fa-solid fa-bag-shopping mr-2"></i> অর্ডার করতে চাই</a><a href="tel:01836291136" class="flex-1 bg-white border-2 border-brand text-brand hover:bg-brand-light text-center py-4 rounded-full font-bold text-2xl transition phone-font"><i class="fa-solid fa-phone mr-2"></i> 01836-291136</a></div>
-          
-          <!-- Trust Badges -->
-          <div class="mt-6 flex items-center gap-6 text-sm text-gray-500 font-bold">
-            <div class="flex items-center gap-2"><i class="fa-solid fa-truck text-brand"></i> ডেলিভারি চার্জ প্রযোজ্য</div>
-            <div class="flex items-center gap-2"><i class="fa-solid fa-hand-holding-dollar text-brand"></i> ক্যাশ অন ডেলিভারি</div>
+          <?php require __DIR__ . '/components/misty_katha_features_section.php'; ?>
           </div>
         </div>
       </div>
     </div>
   </header>
 
-  <!-- Visual Offer Breakdown -->
-  <section class="py-12 bg-gradient-to-r from-brand-light to-white">
-    <div class="max-w-4xl mx-auto px-4 text-center reveal">
-      <h2 class="text-3xl font-bold text-gray-800 mb-8">প্যাকেজে যা যা পাচ্ছেন</h2>
-      <div class="flex flex-col md:flex-row justify-center items-center gap-8"><div class="bg-white p-6 rounded-2xl shadow-md w-full md:w-5/12 relative"><img src="<?php echo img_url($images[0]); ?>" alt="5 pcs Muslin Katha" loading="lazy" class="w-full h-48 object-cover rounded-lg mb-4"><h3 class="text-2xl font-bold text-brand-dark">৫ পিস মসলিন কাথা</h3><p class="text-gray-500 font-bold">প্রিমিয়াম কোয়ালিটি</p></div><div class="text-4xl text-gray-400 font-bold"><i class="fa-solid fa-plus"></i></div><div class="bg-white p-6 rounded-2xl shadow-md w-full md:w-5/12 relative border-2 border-accent"><div class="absolute -top-3 -right-3 bg-accent text-white px-4 py-1 rounded-full font-bold shadow-md animate-bounce">ফ্রি!</div><img src="<?php echo img_url($images[1]); ?>" alt="5 pcs Rumal Set" loading="lazy" class="w-full h-48 object-cover rounded-lg mb-4"><h3 class="text-2xl font-bold text-accent">৫ পিস রুমাল সেট</h3><p class="text-gray-500 font-bold">গিফট আইটেম</p></div></div>
-      <div class="mt-8">
-        <div class="inline-block bg-white px-8 py-3 rounded-full shadow-md text-3xl font-bold text-gray-800">
-          মোট ১০ পিস = <span class="text-accent price-font">৯৯৯ টাকা</span>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Full Gallery Grid -->
-  <section class="py-14 bg-white">
-    <div class="max-w-6xl mx-auto px-4 text-center">
-      <h2 class="text-4xl font-bold mb-2 text-gray-900">অরিজিনাল ছবির গ্যালারি</h2>
-      <p class="text-gray-500 mb-10 font-bold">সরাসরি মোবাইল দিয়ে তোলা ছবি</p>
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 reveal">
-        <?php foreach($images as $img): ?>
-        <a href="<?php echo img_url($img); ?>" class="glightbox block rounded-lg overflow-hidden shadow-sm hover:shadow-xl transition transform hover:scale-105">
-          <img src="<?php echo img_url($img); ?>" alt="Gallery Photo" loading="lazy" class="w-full h-48 object-cover">
-        </a>
-        <?php endforeach; ?>
-      </div>
-    </div>
-  </section>
+  <?php require __DIR__ . '/components/misty_katha_gallery_section.php'; ?>
 
   <!-- Checkout Section -->
   <section id="checkout" class="py-16 bg-gray-50 border-t border-gray-200">
