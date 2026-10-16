@@ -9,22 +9,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
 
   <!-- Tailwind Config (Theme colors) -->
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            brand: { DEFAULT: '#FF6FA5', light: '#FFC8DD', dark: '#E2568D' },
-            accent: { orange: '#FF9F1C', green: '#35B36B' },
-            base: { bg: '#FFF8FB', text: '#2B2B2B' }
-          },
-          boxShadow: {
-            soft: '0 20px 60px rgba(255, 111, 165, 0.25)'
-          }
-        }
-      }
-    }
-  </script>
+  <script>tailwind.config={theme:{extend:{colors:{brand:{DEFAULT:'#FF6FA5',light:'#FFC8DD',dark:'#E2568D'},accent:{orange:'#FF9F1C',green:'#35B36B'},base:{bg:'#FFF8FB',text:'#2B2B2B'}},boxShadow:{soft:'0 20px 60px rgba(255,111,165,0.25)'}}}}</script>
 
   <!-- Google Font -->
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -37,24 +22,16 @@
 
   <style>
     body { font-family: 'Hind Siliguri', sans-serif; background: #FFF8FB; color:#2B2B2B; }
-    /* Reveal on scroll */
-    .reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s ease; }
-    .reveal.show { opacity: 1; transform: translateY(0); }
-    /* Floating hero */
-    .float-soft { animation: floaty 6s ease-in-out infinite; }
-    @keyframes floaty { 0%,100% { transform: translateY(0px) } 50% { transform: translateY(-10px) } }
-    /* Pulse badge */
-    .pulse { position: relative; }
-    .pulse::after { content:''; position:absolute; inset:-6px; border-radius:9999px; border:2px solid rgba(255,159,28,.35); animation:ring 1.8s ease-out infinite; }
+    .reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s ease; } .reveal.show { opacity: 1; transform: translateY(0); }
+    .float-soft { animation: floaty 6s ease-in-out infinite; } @keyframes floaty { 0%,100% { transform: translateY(0px) } 50% { transform: translateY(-10px) } }
+    .pulse { position: relative; } .pulse::after { content:''; position:absolute; inset:-6px; border-radius:9999px; border:2px solid rgba(255,159,28,.35); animation:ring 1.8s ease-out infinite; }
     @keyframes ring { 0%{transform:scale(.9);opacity:.8} 80%{transform:scale(1.25);opacity:0} 100%{opacity:0} }
-    /* Sticky Call */
     .sticky-call { position: fixed; inset-inline: 0; bottom: 12px; z-index: 50; }
   </style>
-  
+
 </head>
 
 <body class="text-base-text overflow-x-hidden">
-
 
   <!-- Top Notice Bar -->
   <div class="w-full bg-brand text-white text-sm md:text-base">
@@ -132,22 +109,6 @@
     </div>
   </header>
 
-  <!-- Product Image Showcase (12 images grid) -->
-  <section class="py-14 lg:py-16 bg-white">
-    <div class="max-w-7xl mx-auto px-4 lg:px-8">
-      <h2 class="reveal text-3xl lg:text-4xl font-bold text-center mb-8">প্রোডাক্ট গ্যালারি</h2>
-      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-        
-      </div>
-
-      <div class="text-center mt-8">
-        <a href="#checkout" class="inline-block bg-brand text-white text-lg font-semibold px-7 py-3 rounded-xl shadow hover:bg-brand-dark transition">
-          এখনই অর্ডার করুন
-        </a>
-      </div>
-    </div>
-  </section>
-
   <!-- Combo Package (card + list + badge) -->
   <section class="py-14 lg:py-16 bg-base-bg">
     <div class="max-w-5xl mx-auto px-4">
@@ -158,13 +119,10 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
           <div>
             <h2 class="text-3xl lg:text-4xl font-bold">২৫ পিসের কম্ব প্যাকেজ</h2>
-            <ul class="mt-4 text-lg text-base-text font-medium space-y-2">
-              <li>🌺 (৪ পিস সুতি কাঁথা + ১ পিস ওয়েলকাম বেবি কাঁথা)</li>
-              <li>🥀 ৫ পিস নিমা</li>
-              <li>🌹 ৫ পিস ন্যাপি</li>
-              <li>💥 ইউরিন ম্যাট ১টি</li>
-              <li>💫 ক্যাপ টাওয়াল ১ টি</li>
-              <li>🍀 ৮ পিসের রোমাল সেট</li>
+            <ul class="mt-4 text-base text-base-text font-medium space-y-1.5">
+              <?php foreach(['🌺 (৪ পিস সুতি কাঁথা + ১ পিস ওয়েলকাম বেবি কাঁথা)', '🥀 ৫ পিস নিমা', '🌹 ৫ পিস ন্যাপি', '💥 ইউরিন ম্যাট ১টি', '💫 ক্যাপ টাওয়াল ১ টি', '🍀 ৮ পিসের রোমাল সেট'] as $item): ?>
+                <li><?php echo $item; ?></li>
+              <?php endforeach; ?>
             </ul>
 
             <div class="mt-5 text-2xl lg:text-3xl font-bold">
@@ -193,15 +151,10 @@
     <div class="max-w-7xl mx-auto px-4 grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
       <div class="reveal space-y-4">
         <h3 class="text-3xl font-bold">আমাদের উপর কেন আস্থা রাখবেন?</h3>
-        <ul class="space-y-3 text-lg text-base-text font-medium">
-          <li class="flex gap-3"><i class="fa-solid fa-circle-check text-accent-green text-xl mt-1"></i>সম্পূর্ণ হাতে সেলাই করা, কোনো মেশিনের ছোঁয়া ছাড়াই</li>
-          <li class="flex gap-3"><i class="fa-solid fa-circle-check text-accent-green text-xl mt-1"></i>পপলিন সুতি কাপড় এবং মানসম্পন্ন সুতার ব্যবহার</li>
-          <li class="flex gap-3"><i class="fa-solid fa-circle-check text-accent-green text-xl mt-1"></i>টেকসই, আরামদায়ক ও মসৃণ কাপড়</li>
-          <li class="flex gap-3"><i class="fa-solid fa-circle-check text-accent-green text-xl mt-1"></i>বিভিন্ন আকর্ষণীয় রঙে পাওয়া যায়</li>
-          <li class="flex gap-3"><i class="fa-solid fa-circle-check text-accent-green text-xl mt-1"></i>ডাবল লেয়ারড (উভয় পাশে নকশা)</li>
-          <li class="flex gap-3"><i class="fa-solid fa-circle-check text-accent-green text-xl mt-1"></i>ইউনিক এবং আকর্ষণীয় ডিজাইন</li>
-          <li class="flex gap-3"><i class="fa-solid fa-circle-check text-accent-green text-xl mt-1"></i>রঙের গ্যারান্টি (১০০%)</li>
-          <li class="flex gap-3"><i class="fa-solid fa-circle-check text-accent-green text-xl mt-1"></i>অ্যান্টি-অ্যালার্জেনিক এবং সহজে ধোয়া যায়</li>
+        <ul class="space-y-2 text-base text-base-text font-medium">
+          <?php foreach(['সম্পূর্ণ হাতে সেলাই করা, মেশিনের ছোঁয়া ছাড়া', 'পপলিন সুতি কাপড় ও মানসম্পন্ন সুতা', 'টেকসই, আরামদায়ক ও মসৃণ কাপড়', 'বিভিন্ন আকর্ষণীয় রঙে পাওয়া যায়', 'ডাবল লেয়ারড উভয় পাশে নকশা', 'ইউনিক ও আকর্ষণীয় ডিজাইন', 'রঙের ১০০% গ্যারান্টি', 'অ্যান্টি-অ্যালার্জেনিক ও সহজে ধোয়া যায়'] as $t): ?>
+            <li class="flex gap-2.5"><i class="fa-solid fa-circle-check text-accent-green text-lg mt-0.5"></i> <?php echo $t; ?></li>
+          <?php endforeach; ?>
         </ul>
       </div>
 
@@ -222,35 +175,6 @@
           <a href="#checkout" class="bg-brand text-white px-6 py-3 rounded-xl font-semibold shadow hover:bg-brand-dark transition">অর্ডার করতে চাই</a>
           <a href="tel:01826427868" class="bg-white border border-brand/25 text-base-text px-6 py-3 rounded-xl font-semibold hover:shadow transition">📞 কল করুন</a>
         </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Messenger Review Section (2-column slider with dots) -->
-  <section class="py-14 bg-base-bg">
-    <div class="max-w-6xl mx-auto px-4">
-      <div class="reveal text-center mb-6">
-        <span class="inline-flex items-center gap-2 bg-white/80 backdrop-blur px-3 py-1.5 rounded-full shadow border border-brand/20 mb-3">
-          <i class="fa-solid fa-message text-brand"></i>
-          <span class="text-sm font-semibold">রিয়েল কাস্টমার ফিডব্যাক</span>
-        </span>
-        <h2 class="text-3xl lg:text-4xl font-bold">গ্রাহকের ভরসা — মেসেঞ্জার রিভিউ</h2>
-        <p class="text-base md:text-lg text-base-text/80 mt-2">
-          যারা আগে অর্ডার করেছেন, তাদের রিয়েল চ্যাটের স্ক্রিনশট — আপনি চাইলে আরও দেখতে পারবেন।
-        </p>
-      </div>
-
-      <div class="reveal swiper reviewSlider">
-        <div class="swiper-wrapper">
-          
-        </div>
-        <div class="swiper-pagination"></div>
-      </div>
-
-      <div class="text-center mt-8">
-        <a href="#checkout" class="inline-block bg-brand text-white text-lg font-semibold px-7 py-3 rounded-xl shadow hover:bg-brand-dark transition">
-          এখনই অর্ডার করুন
-        </a>
       </div>
     </div>
   </section>
@@ -281,93 +205,26 @@
   </section>
 
   <!-- Hotline Section -->
-  <section class="py-10 bg-base-bg">
-    <div class="max-w-3xl mx-auto px-4 text-center space-y-5">
-      <h2 class="reveal text-2xl md:text-3xl font-bold">
-        <a href="tel:01826427868" class="hover:text-brand transition">প্রয়োজনে কল করুন : 01826427868</a>
-      </h2>
-      <div>
-        <a href="tel:01826427868" class="reveal inline-flex items-center gap-2 bg-brand text-white text-lg font-semibold px-8 py-3 rounded-lg shadow hover:bg-brand-dark transition">
-          <i class="fa-solid fa-phone-square text-xl"></i> 01826-427868
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <!-- Checkout Section -->
-  <section id="checkout" class="py-16 bg-white">
-    
-  </section>
-
-  <!-- Footer -->
-  <footer class="py-8 bg-gray-900 text-white text-center">
-    <p>&copy; <?= date('Y') ?> Baby Katha. All rights reserved.</p>
-  </footer>
-
-  <!-- Sticky Call (Mobile + Desktop) -->
-  <div class="sticky-call px-3">
-    <div class="max-w-7xl mx-auto">
-      <div class="mx-auto bg-white/95 backdrop-blur border border-brand/20 rounded-full shadow-soft flex items-center justify-between px-3 py-2 sm:px-4 sm:py-3">
-        <a href="#checkout" class="inline-flex items-center gap-2 bg-brand text-white px-5 py-2.5 rounded-full font-semibold hover:bg-brand-dark transition">
-          <i class="fa-solid fa-bag-shopping"></i> এখনই অর্ডার
-        </a>
-        <a href="tel:01826427868" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full font-semibold text-base-text hover:bg-base-bg transition">
-          <i class="fa-solid fa-phone text-brand"></i> 01826-427868
-        </a>
-      </div>
-    </div>
-  </div>
-
+  <section class="py-8 bg-base-bg text-center"><div class="max-w-3xl mx-auto px-4 space-y-3">
+    <h2 class="reveal text-2xl font-bold"><a href="tel:01826427868">প্রয়োজনে কল করুন: 01826427868</a></h2>
+    <a href="tel:01826427868" class="reveal inline-flex items-center gap-2 bg-brand text-white font-semibold px-6 py-2.5 rounded-lg shadow hover:bg-brand-dark"><i class="fa-solid fa-phone"></i> 01826-427868</a>
+  </div></section>
+  <section id="checkout" class="py-12 bg-white"></section>
+  <footer class="py-6 bg-gray-900 text-white text-center text-sm"><p>&copy; <?= date('Y') ?> Baby Katha. All rights reserved.</p></footer>
+  <div class="sticky-call px-3"><div class="max-w-7xl mx-auto"><div class="bg-white/95 backdrop-blur border border-brand/20 rounded-full shadow flex items-center justify-between px-4 py-2">
+    <a href="#checkout" class="inline-flex items-center gap-2 bg-brand text-white px-4 py-2 rounded-full font-semibold hover:bg-brand-dark text-sm"><i class="fa-solid fa-bag-shopping"></i> এখনই অর্ডার</a>
+    <a href="tel:01826427868" class="inline-flex items-center gap-2 px-3 py-2 font-semibold text-base-text text-sm"><i class="fa-solid fa-phone text-brand"></i> 01826-427868</a>
+  </div></div></div>
   <!-- Scripts -->
   <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
   <script>
-    // Reveal on scroll
-    const io = new IntersectionObserver((entries)=>{
-      entries.forEach(e=>{
-        if(e.isIntersecting){ e.target.classList.add('show'); io.unobserve(e.target); }
-      })
-    }, {threshold: .15});
+    const io = new IntersectionObserver((es)=>{ es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('show'); io.unobserve(e.target); } }) }, {threshold:.1});
     document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
-
-    // Countdown (48h from first load)
-    (function(){
-      const el = document.getElementById('countdown');
-      if(!el) return;
-      const end = new Date(Date.now()+ 48*60*60*1000).getTime();
-      const pad = n => n.toString().padStart(2,'0');
-      const tick = ()=>{
-        const t = Math.max(0, end - Date.now());
-        const h = Math.floor(t/3_600_000);
-        const m = Math.floor((t%3_600_000)/60_000);
-        const s = Math.floor((t%60_000)/1000);
-        el.textContent = `${pad(h)}:${pad(m)}:${pad(s)}`;
-      };
-      tick(); setInterval(tick, 1000);
-    })();
-
-    // Review slider: 2-column with dot pagination
-    new Swiper('.reviewSlider', {
-      loop: true,
-      autoplay: { delay: 2800, disableOnInteraction: false },
-      spaceBetween: 16,
-      slidesPerView: 1,
-      breakpoints: { 768: { slidesPerView: 2 } },
-      pagination: { el: '.reviewSlider .swiper-pagination', clickable: true }
-    });
-
-    // Spec slider (right column)
-    new Swiper('.specGallery', {
-      loop: true,
-      autoplay: { delay: 3200, disableOnInteraction: false },
-      slidesPerView: 1,
-      spaceBetween: 10,
-      pagination: { el: '.specGallery .swiper-pagination', clickable: true },
-      navigation: { nextEl: '.specGallery .swiper-button-next', prevEl: '.specGallery .swiper-button-prev' }
-    });
+    new Swiper('.specGallery', { loop: true, autoplay: { delay: 3500 }, slidesPerView: 1, pagination: { el: '.specGallery .swiper-pagination', clickable: true }, navigation: { nextEl: '.specGallery .swiper-button-next', prevEl: '.specGallery .swiper-button-prev' } });
   </script>
+<?php
+require_once __DIR__ . '/../includes/landing_checkout_helper.php';
+baby_katha_render_landing_checkout(__FILE__);
+?>
 </body>
 </html>
-
-
-
-

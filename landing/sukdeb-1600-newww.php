@@ -3,7 +3,7 @@
 require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/tracking_helper.php';
 
-$pdo = baby_katha_db(); 
+$pdo = baby_katha_db();
 $current_page_filename = basename(__FILE__);
 $assetBase = rtrim(BASE_URL, '/');
 
@@ -39,10 +39,9 @@ function img_url($name) { return '/../storage/uploads/media/' . $name; }
   <style>
     :root { --primary: #0891B2; --primary-dark: #164E63; --accent: #E11D48; --accent-hover: #BE185D; --highlight: #F59E0B; --dark: #0F172A; }
     body { font-family: 'Noto Sans Bengali', sans-serif; background-color: #F8FAFC; color: var(--dark); } .font-heading { font-family: 'Anek Bangla', sans-serif; }
-    .text-primary { color: var(--primary); } .bg-primary { background-color: var(--primary); } .border-primary { border-color: var(--primary); } .border-primary\/20 { border-color: rgba(8, 145, 178, 0.2); } .bg-primary\/10 { background-color: rgba(8, 145, 178, 0.1); } .text-primaryDark { color: var(--primary-dark); } .bg-primaryDark { background-color: var(--primary-dark); }
-    .text-accent { color: var(--accent); } .bg-accent { background-color: var(--accent); } .border-accent\/20 { border-color: rgba(225, 29, 72, 0.2); } .bg-accent\/10 { background-color: rgba(225, 29, 72, 0.1); }
-    .text-highlight { color: var(--highlight); } .bg-highlight { background-color: var(--highlight); } .bg-highlight\/20 { background-color: rgba(245, 158, 11, 0.2); }
-    .btn-pulse { background: linear-gradient(135deg, #F43F5E 0%, #E11D48 100%); box-shadow: 0 10px 25px -5px rgba(225, 29, 72, 0.5); animation: pulse-glow 2s infinite; } .btn-pulse:hover { background: linear-gradient(135deg, #E11D48 0%, #BE185D 100%); }
+    .text-primary { color: var(--primary); } .bg-primary { background-color: var(--primary); } .border-primary { border-color: var(--primary); }
+    .text-accent { color: var(--accent); } .bg-accent { background-color: var(--accent); } .text-highlight { color: var(--highlight); } .bg-highlight { background-color: var(--highlight); }
+    .btn-pulse { background: linear-gradient(135deg, #F43F5E 0%, #E11D48 100%); box-shadow: 0 10px 25px -5px rgba(225, 29, 72, 0.5); animation: pulse-glow 2s infinite; }
     @keyframes pulse-glow { 0% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.5); } 70% { box-shadow: 0 0 0 15px rgba(225, 29, 72, 0); } 100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0); } }
     .hero-bg { background: linear-gradient(135deg, #ECFEFF 0%, #FDF2F8 100%); position: relative; }
     .reveal { opacity: 0; transform: translateY(30px); transition: 0.8s ease-out; } .reveal.active { opacity: 1; transform: translateY(0); }
@@ -98,16 +97,10 @@ function img_url($name) { return '/../storage/uploads/media/' . $name; }
                   <div class="inline-block bg-primary/10 text-primary px-4 py-1 rounded-full font-bold mb-4 text-sm"><i class="fa-solid fa-star"></i> আরামদায়ক ও নিরাপদ</div>
                   <h3 class="text-3xl lg:text-4xl font-black mb-6 font-heading text-dark">এক্সপোর্ট কোয়ালিটি কাঁথা ও নরম ন্যাপি</h3>
                   <p class="text-slate-600 mb-6 text-lg">নবজাতকের কোমল ত্বকের জন্য সেরা কোয়ালিটির সুতি কাপড় দিয়ে তৈরি এই আইটেমগুলো আপনার সোনামণিকে রাখবে উষ্ণ ও সুরক্ষিত।</p>
-                  <div class="space-y-4">
-                      <div class="flex items-start gap-4 p-4 bg-slate-50 rounded-2xl border border-slate-100">
-                          <div class="text-accent text-2xl mt-1">💢</div>
-                          <div><h4 class="font-bold text-lg text-dark">৫ পিস এক্সপোর্ট কোয়ালিটি সুতি কাথা</h4><p class="text-slate-500 text-sm">সাইজ ৩২/২৮ ইঞ্চি, প্রিমিয়াম ও দীর্ঘস্থায়ী।</p></div>
-                      </div>
-                      <div class="flex items-start gap-4 p-4 bg-slate-50 rounded-2xl border border-slate-100">
-                          <div class="text-accent text-2xl mt-1">🎀</div>
-                          <div><h4 class="font-bold text-lg text-dark">৫ পিস সুতি ন্যাপি</h4><p class="text-slate-500 text-sm">শতভাগ নরম, আরামদায়ক এবং বারবার ব্যবহারের উপযোগী।</p></div>
-                      </div>
-                  </div>
+                  <div class="space-y-3">
+      <div class="flex items-start gap-3 p-3 bg-slate-50 rounded-xl border border-slate-100"><span class="text-accent text-xl">💢</span><div><h4 class="font-bold text-dark">৫ পিস এক্সপোর্ট কোয়ালিটি সুতি কাথা</h4><p class="text-slate-500 text-xs">সাইজ ৩২/২৮ ইঞ্চি, প্রিমিয়াম ও দীর্ঘস্থায়ী।</p></div></div>
+      <div class="flex items-start gap-3 p-3 bg-slate-50 rounded-xl border border-slate-100"><span class="text-accent text-xl">🎀</span><div><h4 class="font-bold text-dark">৫ পিস সুতি ন্যাপি</h4><p class="text-slate-500 text-xs">শতভাগ নরম, আরামদায়ক এবং বারবার ব্যবহারের উপযোগী।</p></div></div>
+    </div>
               </div>
           </div>
 
@@ -117,16 +110,10 @@ function img_url($name) { return '/../storage/uploads/media/' . $name; }
                   <div class="inline-block bg-accent/10 text-accent px-4 py-1 rounded-full font-bold mb-4 text-sm"><i class="fa-solid fa-heart"></i> সুন্দর ডিজাইন ও সুরক্ষা</div>
                   <h3 class="text-3xl lg:text-4xl font-black mb-6 font-heading text-dark">কিউট লেস নিমা ও ইউরিন ম্যাট</h3>
                   <p class="text-slate-600 mb-6 text-lg">গরমে সোনামণির প্রশান্তির জন্য কিউট ডিজাইনের নিমার সাথে থাকছে বিছানা সুরক্ষিত রাখার ম্যাট।</p>
-                  <div class="space-y-4">
-                      <div class="flex items-start gap-4 p-4 bg-white rounded-2xl shadow-sm border border-slate-100">
-                          <div class="text-primary text-2xl mt-1">🧣</div>
-                          <div><h4 class="font-bold text-lg text-dark">৫ পিস সুতি লেস নিমা</h4><p class="text-slate-500 text-sm">আকর্ষণীয় ডিজাইনের আরামদায়ক সুতির নিমা।</p></div>
-                      </div>
-                      <div class="flex items-start gap-4 p-4 bg-white rounded-2xl shadow-sm border border-slate-100">
-                          <div class="text-primary text-2xl mt-1">🎁</div>
-                          <div><h4 class="font-bold text-lg text-dark">১ পিস ইউরিন ম্যাট</h4><p class="text-slate-500 text-sm">বিছানাকে রাখবে সম্পূর্ণ শুকনো ও সুরক্ষিত।</p></div>
-                      </div>
-                  </div>
+                  <div class="space-y-3">
+      <div class="flex items-start gap-3 p-3 bg-white rounded-xl shadow-sm border border-slate-100"><span class="text-primary text-xl">🧣</span><div><h4 class="font-bold text-dark">৫ পিস সুতি লেস নিমা</h4><p class="text-slate-500 text-xs">আকর্ষণীয় ডিজাইনের আরামদায়ক সুতির নিমা।</p></div></div>
+      <div class="flex items-start gap-3 p-3 bg-white rounded-xl shadow-sm border border-slate-100"><span class="text-primary text-xl">🎁</span><div><h4 class="font-bold text-dark">১ পিস ইউরিন ম্যাট</h4><p class="text-slate-500 text-xs">বিছানাকে রাখবে সম্পূর্ণ শুকনো ও সুরক্ষিত।</p></div></div>
+    </div>
               </div>
               <div class="w-full lg:w-1/2 flex gap-4 items-center">
                   <div class="w-1/2 -mt-12"><img src="<?php echo img_url('media_20260725_172142_5740b40d.jpeg'); ?>" alt="Feature 3" class="w-full rounded-[24px] shadow-xl border-4 border-white img-zoom"></div>
@@ -146,16 +133,10 @@ function img_url($name) { return '/../storage/uploads/media/' . $name; }
                   <div class="inline-block bg-highlight/20 text-highlight px-4 py-1 rounded-full font-bold mb-4 text-sm"><i class="fa-solid fa-bath"></i> পরিচ্ছন্নতা ও যত্ন</div>
                   <h3 class="text-3xl lg:text-4xl font-black mb-6 font-heading text-dark">নরম বাথ টাওয়াল ও বেবি রুমাল</h3>
                   <p class="text-slate-600 mb-6 text-lg">বাচ্চার দৈনন্দিন পরিষ্কার পরিচ্ছন্নতার জন্য খুব প্রয়োজনীয় ও নরম আইটেমগুলো যুক্ত করা হয়েছে এই কম্বোতে।</p>
-                  <div class="space-y-4">
-                      <div class="flex items-start gap-4 p-4 bg-slate-50 rounded-2xl border border-slate-100">
-                          <div class="text-highlight text-2xl mt-1">🏵️</div>
-                          <div><h4 class="font-bold text-lg text-dark">১ পিস বাথ টাওয়াল</h4><p class="text-slate-500 text-sm">গোসলের পর শরীর মোছার নরম টাওয়াল।</p></div>
-                      </div>
-                      <div class="flex items-start gap-4 p-4 bg-slate-50 rounded-2xl border border-slate-100">
-                          <div class="text-highlight text-2xl mt-1">🪷</div>
-                          <div><h4 class="font-bold text-lg text-dark">৫ পিস বেবি রুমাল</h4><p class="text-slate-500 text-sm">হাত-মুখ মোছার নরম সুতির রুমাল।</p></div>
-                      </div>
-                  </div>
+                  <div class="space-y-3">
+      <div class="flex items-start gap-3 p-3 bg-slate-50 rounded-xl border border-slate-100"><span class="text-highlight text-xl">🏵️</span><div><h4 class="font-bold text-dark">১ পিস বাথ টাওয়াল</h4><p class="text-slate-500 text-xs">গোসলের পর শরীর মোছার নরম টাওয়াল।</p></div></div>
+      <div class="flex items-start gap-3 p-3 bg-slate-50 rounded-xl border border-slate-100"><span class="text-highlight text-xl">🪷</span><div><h4 class="font-bold text-dark">৫ পিস বেবি রুমাল</h4><p class="text-slate-500 text-xs">হাত-মুখ মোছার নরম সুতির রুমাল।</p></div></div>
+    </div>
                   <div class="mt-10">
                       <a href="#checkout" class="btn-pulse inline-block text-white text-lg font-black px-8 py-4 rounded-2xl shadow-xl">
                           এখনই অর্ডার করুন <i class="fa-solid fa-arrow-down ml-2"></i>
@@ -220,19 +201,12 @@ function img_url($name) { return '/../storage/uploads/media/' . $name; }
       </a>
   </div>
 
-  <footer class="bg-slate-900 text-slate-400 py-12 text-center">
-      <p class="text-sm font-medium">&copy; <?= date('Y') ?> Premium Baby Collection. All rights reserved.</p>
-  </footer>
-
+  <footer class="bg-slate-900 text-slate-400 py-8 text-center"><p class="text-sm font-medium">&copy; <?= date('Y') ?> Premium Baby Collection. All rights reserved.</p></footer>
   <script>
-    const observer = new IntersectionObserver((entries) => { entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('active'); }); }, { threshold: 0.1 });
-    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
-    const stickyBar = document.getElementById('sticky-bar'), checkoutSec = document.getElementById('checkout');
-    window.addEventListener('scroll', () => {
-        if (!stickyBar || !checkoutSec) return;
-        const rect = checkoutSec.getBoundingClientRect();
-        stickyBar.style.transform = (window.scrollY > 300 && !(rect.top <= window.innerHeight && rect.bottom >= 0)) ? 'translateY(0)' : 'translateY(100%)';
-    });
+    const observer = new IntersectionObserver((es)=>{ es.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('active'); }); }, {threshold: 0.1});
+    document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+    const sb = document.getElementById('sticky-bar'), cs = document.getElementById('checkout');
+    window.addEventListener('scroll', ()=>{ if(sb && cs) { const r = cs.getBoundingClientRect(); sb.style.transform = (window.scrollY > 300 && !(r.top <= window.innerHeight && r.bottom >= 0)) ? 'translateY(0)' : 'translateY(100%)'; } });
   </script>
 </body>
 </html>

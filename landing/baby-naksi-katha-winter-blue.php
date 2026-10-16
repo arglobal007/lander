@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -9,25 +8,7 @@
 
   <!-- Tailwind -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            brand: { DEFAULT: '#1E88E5', light: '#E3F2FD', dark: '#1565C0' }, // Winter Blue
-            accent: { green: '#2E7D32', orange: '#FFB300' },
-            base: { bg: '#F7FAFC', text: '#243B53' }
-          },
-          boxShadow: {
-            soft: '0 20px 60px rgba(21, 101, 192, 0.18)'
-          },
-          borderRadius: {
-            '3xl': '1.5rem'
-          }
-        }
-      }
-    }
-  </script>
+  <script>tailwind.config={theme:{extend:{colors:{brand:{DEFAULT:'#1E88E5',light:'#E3F2FD',dark:'#1565C0'},accent:{green:'#2E7D32',orange:'#FFB300'},base:{bg:'#F7FAFC',text:'#243B53'}},boxShadow:{soft:'0 20px 60px rgba(211,47,47,0.2)'}}}}</script>
 
   <!-- Font -->
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -35,35 +16,23 @@
   <!-- Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
 
-  
-
   <!-- Swiper + GLightbox -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css" />
 
   <style>
     body{font-family:'Hind Siliguri',sans-serif;background:#F7FAFC;color:#243B53}
-    .reveal{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease}
-    .reveal.show{opacity:1;transform:translateY(0)}
-    .pulse{position:relative}
-    .pulse::after{content:'';position:absolute;inset:-6px;border-radius:9999px;border:2px solid rgba(30,136,229,.25);animation:ring 2s ease-out infinite}
+    .reveal{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease} .reveal.show{opacity:1;transform:translateY(0)}
+    .pulse{position:relative} .pulse::after{content:'';position:absolute;inset:-6px;border-radius:9999px;border:2px solid rgba(30,136,229,.25);animation:ring 2s ease-out infinite}
     @keyframes ring{0%{transform:scale(.9);opacity:.8}80%{transform:scale(1.25);opacity:0}100%{opacity:0}}
-    .sticky-cta{position:fixed;left:0;right:0;bottom:12px;z-index:50}
-    .glass{background:rgba(255,255,255,.75);backdrop-filter:blur(8px)}
+    .sticky-cta{position:fixed;left:0;right:0;bottom:12px;z-index:50} .glass{background:rgba(255,255,255,.75);backdrop-filter:blur(8px)}
   </style>
 </head>
 
 <body class="overflow-x-hidden">
 
-
 <!-- Top Notice Bar -->
-  <div class="w-full bg-brand-dark text-white text-base">
-    <div class="max-w-7xl mx-auto px-4 py-2.5 flex items-center justify-center gap-5">
-      <span class="inline-flex items-center gap-2"><i class="fa-solid fa-truck-fast"></i> ফ্রি হোম ডেলিভারি</span>
-      <span class="hidden md:inline">|</span>
-      <span class="inline-flex items-center gap-2"><i class="fa-solid fa-shield-heart"></i> হাতে সেলাই করা, কটন পপলিন</span>
-    </div>
-  </div>
+  <div class="w-full bg-brand-dark text-white text-sm py-2 px-4 flex items-center justify-center gap-4"><span><i class="fa-solid fa-truck-fast mr-1"></i> ফ্রি হোম ডেলিভারি</span><span>|</span><span><i class="fa-solid fa-shield-halved mr-1"></i> ১০০% সুতি ফেব্রিক</span></div>
 
   <!-- ====== HEADER (Keep layout as provided) ====== -->
   <header class="bg-slate-100 flex items-center justify-center min-h-screen p-4 sm:p-6 lg:p-8">
@@ -111,56 +80,21 @@
 
             <!-- Package Points -->
             <div class="p-6 flex-grow">
-                        <ul class="space-y-4">
-                            <!-- Item 1 -->
-                            <li class="flex items-start gap-4 p-4 bg-blue-50 border-l-4 border-blue-500 rounded-r-lg">
-                                <span class="mt-1.5 w-3 h-3 bg-blue-500 rounded-full flex-shrink-0"></span>
-                                <div>
-                                    <span class="text-lg font-bold text-gray-800">৫ পিস সুতি কাথা (ওয়েলকাম বেবি কাথা সহ)</span>
-                                    <p class="text-sm text-gray-600 mt-1">নরম ও আরামদায়ক, আপনার সোনামণির কোমল ত্বকের জন্য সেরা।</p>
-                                </div>
-                            </li>
-                            <!-- Item 2 -->
-                            <li class="flex items-start gap-4 p-4 bg-pink-50 border-l-4 border-pink-500 rounded-r-lg">
-                                <span class="mt-1.5 w-3 h-3 bg-pink-500 rounded-full flex-shrink-0"></span>
-                                <div>
-                                    <span class="text-lg font-bold text-gray-800">৫ পিস ন্যাপি</span>
-                                    <p class="text-sm text-gray-600 mt-1">শোষণ ক্ষমতা সম্পন্ন এবং শিশুর ত্বকের জন্য ১০০% নিরাপদ।</p>
-                                </div>
-                            </li>
-                            <!-- Item 3 -->
-                            <li class="flex items-start gap-4 p-4 bg-purple-50 border-l-4 border-purple-500 rounded-r-lg">
-                                <span class="mt-1.5 w-3 h-3 bg-purple-500 rounded-full flex-shrink-0"></span>
-                                <div>
-                                    <span class="text-lg font-bold text-gray-800">৫ পিসের টুপি সেট</span>
-                                    <p class="text-sm text-gray-600 mt-1">কান ও মাথা ঠান্ডা থেকে সুরক্ষিত রাখতে খুবই প্রয়োজনীয়।</p>
-                                </div>
-                            </li>
-                            <!-- Item 4 -->
-                            <li class="flex items-start gap-4 p-4 bg-teal-50 border-l-4 border-teal-500 rounded-r-lg">
-                                <span class="mt-1.5 w-3 h-3 bg-teal-500 rounded-full flex-shrink-0"></span>
-                                <div>
-                                    <span class="text-lg font-bold text-gray-800">১টি ইউরিন ম্যাট</span>
-                                    <p class="text-sm text-gray-600 mt-1">ওয়াটারপ্রুফ ও সহজে পরিষ্কারযোগ্য, বিছানা রাখে সুরক্ষিত।</p>
-                                </div>
-                            </li>
-                            <!-- Item 5 -->
-                            <li class="flex items-start gap-4 p-4 bg-orange-50 border-l-4 border-orange-500 rounded-r-lg">
-                                <span class="mt-1.5 w-3 h-3 bg-orange-500 rounded-full flex-shrink-0"></span>
-                                <div>
-                                    <span class="text-lg font-bold text-gray-800">১টি বেবি ব্লাংকেট</span>
-                                    <p class="text-sm text-gray-600 mt-1">প্রিমিয়াম মানের নরম ব্লাংকেট, শিশুকে উষ্ণ রাখবে সবসময়।</p>
-                                </div>
-                            </li>
-                            <!-- Item 6 -->
-                            <li class="flex items-start gap-4 p-4 bg-green-50 border-l-4 border-green-500 rounded-r-lg">
-                                <span class="mt-1.5 w-3 h-3 bg-green-500 rounded-full flex-shrink-0"></span>
-                                <div>
-                                    <span class="text-lg font-bold text-gray-800">৮ পিসের রোমাল সেট</span>
-                                    <p class="text-sm text-gray-600 mt-1">নরম কাপড়ের রোমাল, যা বিভিন্ন প্রয়োজনীয় কাজে ব্যবহার করা যাবে।</p>
-                                </div>
-                            </li>
-                        </ul>
+                        <ul class="space-y-2">
+          <?php foreach([
+            ['blue', '৫ পিস সুতি কাথা (ওয়েলকাম বেবি কাথা সহ)', 'নরম ও আরামদায়ক সুতি কাপড়।'],
+            ['pink', '৫ পিস ন্যাপি', '১০০% শোষণক্ষম ও নিরাপদ।'],
+            ['purple', '৫ পিসের টুপি সেট', 'কান ও মাথা ঠান্ডা থেকে সুরক্ষিত রাখে।'],
+            ['teal', '১টি ইউরিন ম্যাট', 'ওয়াটারপ্রুফ ও সহজে পরিষ্কারযোগ্য।'],
+            ['orange', '১টি বেবি ব্লাংকেট', 'প্রিমিয়াম নরম ব্লাংকেট।'],
+            ['green', '৮ পিসের রোমাল সেট', 'নরম সুতির মাল্টিপারপাস রোমাল।']
+          ] as $it): ?>
+            <li class="flex items-start gap-2.5 p-2 bg-<?php echo $it[0]; ?>-50 border-l-4 border-<?php echo $it[0]; ?>-500 rounded-r-lg">
+              <span class="mt-1 w-2 h-2 bg-<?php echo $it[0]; ?>-500 rounded-full flex-shrink-0"></span>
+              <div><span class="text-sm font-bold text-gray-800"><?php echo $it[1]; ?></span><p class="text-xs text-gray-600"><?php echo $it[2]; ?></p></div>
+            </li>
+          <?php endforeach; ?>
+        </ul>
                     </div>
 
             <!-- CTA -->
@@ -177,76 +111,22 @@
   </header>
 
   <!-- About / Story -->
-  <section class="py-14 lg:py-20">
-    <div class="max-w-7xl mx-auto px-4 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-      <div class="reveal">
-        <a href="/../storage/uploads/media/10-130fac.jpg" class="glightbox" data-gallery="about">
-          <div class="p-3 bg-white rounded-3xl shadow-soft">
-            <img src="http://offers.buybestbd.com/storage/uploads/media/14-24a39d.jpg" alt="বেবি নকশি কাঁথা"
-                 class="relative w-full max-w-xl mx-auto rounded-2xl" loading="lazy"/>
-          </div>
-        </a>
+  <section class="py-12 bg-white"><div class="max-w-7xl mx-auto px-4 grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+      <div class="reveal"><div class="p-2 bg-white rounded-2xl shadow-soft"><img src="/../storage/uploads/media/10-130fac.jpg" alt="নকশি কাঁথা" class="w-full rounded-xl" loading="lazy"/></div></div>
+      <div class="reveal text-center lg:text-left"><h2 class="text-3xl font-extrabold text-brand-dark">মায়ের হাতের ছোঁয়ায় তৈরি <span class="text-brand">নকশি কাঁথা</span></h2><p class="mt-3 text-base text-slate-600">হাতে সেলাই করা নরম সুতি কাপড়ে তৈরি যা আপনার সোনামনির জন্য দেবে উষ্ণ আরাম।</p>
+        <div class="mt-4"><a href="#checkout" class="inline-flex items-center gap-2 bg-brand text-white font-semibold px-6 py-2.5 rounded-full shadow hover:bg-brand-dark"><i class="fa-solid fa-bag-shopping"></i> অর্ডার করুন</a></div>
       </div>
-      <div class="reveal text-center lg:text-left">
-        <h2 class="text-4xl sm:text-5xl font-extrabold leading-tight text-brand-dark">
-          মায়ের হাতের ছোঁয়ায় তৈরি <span class="text-brand">নকশি কাঁথা</span>
-        </h2>
-        <p class="mt-5 text-xl text-slate-600">
-          সম্পূর্ণ হাতে সেলাই করা, নরম সুতি কাপড়ে তৈরি—সোনামণির জন্য উষ্ণ আরাম ও নিরাপত্তা। প্রতিটি কাঁথা যত্নের সাথে তৈরি, ঐতিহ্যবাহী কারুকার্যের ছোঁয়ায়।
-        </p>
-        <div class="mt-6">
-          <a href="#checkout" class="inline-flex items-center justify-center gap-3 bg-brand text-white text-lg font-semibold px-8 py-3 rounded-full shadow-soft hover:bg-brand-dark transition">
-            <i class="fa-solid fa-bag-shopping"></i> একটি কাঁথা অর্ডার করুন
-          </a>
-        </div>
-      </div>
+    </div></section>
+
+<!-- ভিডিও সেকশন -->
+  <section class="py-12 bg-gradient-to-b from-white to-amber-50 text-center"><div class="max-w-4xl mx-auto px-4 space-y-4">
+    <h2 class="text-3xl font-extrabold text-brand-dark">প্যাকেজের সম্পূর্ণ ভিডিও দেখুন</h2>
+    <div class="video-embed-container relative mx-auto max-w-lg rounded-2xl overflow-hidden shadow-xl aspect-video cursor-pointer" data-youtube-id="OgfbLy9y9Ws">
+      <img src="../storage/uploads/media/1-7a9961.jpg" class="w-full h-full object-cover" alt="ভিডিও" loading="lazy">
+      <div class="absolute inset-0 flex items-center justify-center bg-black/40"><div class="w-16 h-16 bg-white/90 rounded-full flex items-center justify-center shadow-lg"><i class="fa-solid fa-play text-2xl text-brand-dark ml-1"></i></div></div>
     </div>
-  </section>
-
-
-<!-- 🎬 নতুন ভিডিও সেকশন শুরু (মোবাইল-ফ্রেন্ডলি রেশিও সহ) -->
-<section class="py-16 lg:py-20 bg-gradient-to-b from-white to-amber-50">
-  <div class="max-w-5xl mx-auto px-4 text-center space-y-8">
-
-    <!-- শিরোনাম -->
-    <div data-aos="fade-up">
-      <h2 class="text-4xl lg:text-5xl font-extrabold text-brand-dark">
-        প্যাকেজের সম্পূর্ণ ভিডিও দেখুন
-      </h2>
-      <p class="text-lg text-base-text/80 mt-3">
-        সরাসরি ভিডিওতে প্রতিটি পণ্যের কোয়ালিটি এবং বিস্তারিত দেখে নিন
-      </p>
-    </div>
-
-    <!-- 🔻 পরিবর্তনগুলো এখানে করা হয়েছে 🔻 -->
-    <!-- ভিডিও কন্টেইনার (মোবাইলে 9:16, ডেস্কটপে 16:9) -->
-    <div class="video-embed-container relative mx-auto max-w-sm md:max-w-md lg:max-w-2xl rounded-2xl overflow-hidden shadow-2xl border-4 border-white aspect-[9/16] lg:aspect-video cursor-pointer"
-         data-aos="zoom-in" data-aos-delay="150"
-         data-youtube-id="OgfbLy9y9Ws">
-      
-      <!-- কাস্টম থাম্বনেইল এবং প্লে বাটন -->
-      <img src="../storage/uploads/media/1-7a9961.jpg" 
-           class="w-full h-full object-cover"
-           alt="বেবি নকশি কাঁথা প্যাকেজ ভিডিও" loading="lazy">
-      <div class="absolute inset-0 flex items-center justify-center bg-black/40 transition-opacity duration-300 opacity-100">
-        <div class="w-20 h-20 bg-white/90 rounded-full flex items-center justify-center shadow-xl transform transition-transform hover:scale-110">
-          <i class="fa-solid fa-play text-4xl text-brand-dark ml-1"></i>
-        </div>
-      </div>
-    </div>
-    <!-- 🔺 পরিবর্তন এখানেই শেষ 🔺 -->
-
-    <!-- অর্ডার বাটন -->
-    <div data-aos="fade-up" data-aos-delay="250">
-      <a href="#checkout" 
-        class="inline-flex items-center gap-3 bg-brand text-white text-lg md:text-xl font-semibold px-10 py-4 rounded-full shadow-soft hover:bg-brand-dark transition-transform transform hover:scale-105">
-        <i class="fa-solid fa-cart-shopping"></i> অর্ডার করতে চাই
-      </a>
-    </div>
-
-  </div>
-</section>
-<!-- 🎬 নতুন ভিডিও সেকশন শেষ -->
+    <a href="#checkout" class="inline-flex items-center gap-2 bg-brand text-white font-semibold px-8 py-3 rounded-full shadow hover:bg-brand-dark"><i class="fa-solid fa-cart-shopping"></i> অর্ডার করতে চাই</a>
+  </div></section>
 
   <!-- Package Details Section (requested structure) -->
   <section class="py-14 lg:py-20 bg-white">
@@ -258,45 +138,20 @@
         <p class="mt-3 text-lg text-slate-600">সবগুলো একসাথে—শীতের সম্পূর্ণ প্রস্তুতি</p>
       </div>
 
-      <!-- Katha Carousel (2 cols on phone) -->
-      <div class="reveal mb-10">
-        <h3 class="text-2xl md:text-3xl font-bold text-slate-800 mb-5">🌺 ৫ পিস সুতি কাঁথা (১ পিস ওয়েলকাম বেবি)</h3>
-        <div class="swiper kathaSlider rounded-2xl overflow-hidden border border-slate-200">
-          <div class="swiper-wrapper">
-            
-          </div>
-          <div class="swiper-pagination"></div>
-        </div>
-      </div>
-
       <!-- Grid items (2 col on phone) -->
-      <div class="reveal grid grid-cols-2 md:grid-cols-4 gap-5">
+      <div class="reveal grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+        <?php foreach([
+          ['🥀 ৫ পিস ন্যাপি', '/../storage/uploads/media/8-c55db1.jpg', 'ন্যাপি'],
+          ['🌹 ৫ পিসের টুপি সেট', '/../storage/uploads/media/10-130fac.jpg', 'টুপি সেট'],
+          ['💥 ইউরিন ম্যাট', '/../storage/uploads/media/7-4a4272.jpg', 'ইউরিন ম্যাট'],
+          ['💫 বেবি ব্লাংকেট', '/../storage/uploads/media/9-676563.jpg', 'বেবি ব্লাংকেট']
+        ] as $it): ?>
         <div class="text-center">
-          <h4 class="text-lg font-bold text-slate-800 mb-3">🥀 ৫ পিস ন্যাপি</h4>
-          <a href="/../storage/uploads/media/8-c55db1.jpg" class="glightbox block" data-gallery="pkg">
-            <img src="/../storage/uploads/media/8-c55db1.jpg" class="w-full rounded-xl shadow" alt="ন্যাপি" loading="lazy">
-          </a>
+          <h4 class="text-base font-bold text-slate-800 mb-2"><?php echo $it[0]; ?></h4>
+          <a href="<?php echo $it[1]; ?>" class="glightbox block" data-gallery="pkg"><img src="<?php echo $it[1]; ?>" class="w-full rounded-xl shadow" alt="<?php echo $it[2]; ?>" loading="lazy"></a>
         </div>
-        <div class="text-center">
-          <h4 class="text-lg font-bold text-slate-800 mb-3">🌹 ৫ পিসের টুপি সেট</h4>
-          <a href="/../storage/uploads/media/10-130fac.jpg" class="glightbox block" data-gallery="pkg">
-            <img src="/../storage/uploads/media/10-130fac.jpg" class="w-full rounded-xl shadow" alt="টুপি সেট" loading="lazy">
-          </a>
-        </div>
-        <div class="text-center">
-          <h4 class="text-lg font-bold text-slate-800 mb-3">💥 ইউরিন ম্যাট</h4>
-          <a href="/../storage/uploads/media/7-4a4272.jpg" class="glightbox block" data-gallery="pkg">
-            <img src="/../storage/uploads/media/7-4a4272.jpg" class="w-full rounded-xl shadow" alt="ইউরিন ম্যাট" loading="lazy">
-          </a>
-        </div>
-        <div class="text-center">
-          <h4 class="text-lg font-bold text-slate-800 mb-3">💫 বেবি ব্লাংকেট</h4>
-          <a href="/../storage/uploads/media/9-676563.jpg" class="glightbox block" data-gallery="pkg">
-            <img src="/../storage/uploads/media/9-676563.jpg" class="w-full rounded-xl shadow" alt="বেবি ব্লাংকেট" loading="lazy">
-          </a>
-        </div>
+        <?php endforeach; ?>
       </div>
-
       <!-- Single centered card -->
       <div class="reveal flex justify-center mt-8">
         <div class="w-full max-w-md text-center">
@@ -309,164 +164,48 @@
     </div>
   </section>
 
-  <!-- Messenger Reviews -->
-  <section class="py-14 bg-white">
-    <div class="max-w-6xl mx-auto px-4">
-      <div class="reveal text-center mb-8">
-        <h2 class="text-4xl lg:text-5xl font-bold text-brand-dark">গ্রাহকের ভরসা — মেসেঞ্জার রিভিউ</h2>
-        <p class="text-lg text-slate-600 mt-2">আগের অর্ডারের বাস্তব স্ক্রিনশট</p>
-      </div>
-      <div class="reveal swiper reviewSlider rounded-2xl border border-slate-200 p-2">
-        <div class="swiper-wrapper">
-          
-        </div>
-        <div class="swiper-pagination"></div>
-      </div>
-    </div>
-  </section>
-
   <!-- Delivery Times -->
   <section class="py-14 bg-brand-light/50">
     <div class="max-w-4xl mx-auto px-4 text-center">
       <h2 class="reveal text-4xl font-bold text-brand-dark">⏲ ডেলিভারি সময়</h2>
       <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div class="reveal bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
-          <i class="fa-solid fa-city text-brand text-3xl"></i>
-          <p class="mt-3 text-xl font-semibold">ঢাকার ভিতরে</p>
-          <p class="text-lg text-slate-600">১–২ দিন</p>
+        <?php foreach([['fa-city', 'ঢাকার ভিতরে', '১–২ দিন'], ['fa-route', 'ঢাকার বাইরে', '২–৩ দিন'], ['fa-calendar-day', 'ডেলিভারি শুরু', 'অর্ডারের পরদিন']] as $d): ?>
+        <div class="reveal bg-white rounded-2xl p-5 border border-slate-200 shadow-sm text-center">
+          <i class="fa-solid <?php echo $d[0]; ?> text-brand text-2xl"></i>
+          <p class="mt-2 text-lg font-semibold"><?php echo $d[1]; ?></p>
+          <p class="text-sm text-slate-600"><?php echo $d[2]; ?></p>
         </div>
-        <div class="reveal bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
-          <i class="fa-solid fa-route text-brand text-3xl"></i>
-          <p class="mt-3 text-xl font-semibold">ঢাকার বাইরে</p>
-          <p class="text-lg text-slate-600">২–৩ দিন</p>
-        </div>
-        <div class="reveal bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
-          <i class="fa-solid fa-calendar-day text-brand text-3xl"></i>
-          <p class="mt-3 text-xl font-semibold">শুরু হবে</p>
-          <p class="text-lg text-slate-600">অর্ডারের পরবর্তী দিন থেকে</p>
-        </div>
-      </div>
-    </div>
-  </section>
+        <?php endforeach; ?>
+      </div></div></section>
 
   <!-- Hotline -->
-  <section class="py-10 bg-white">
-    <div class="max-w-3xl mx-auto px-4 text-center space-y-5">
-      <h2 class="reveal text-3xl md:text-4xl font-bold text-brand-dark">
-        <a href="tel:01826427868" class="hover:text-brand transition">প্রয়োজনে কল করুন: 01826427868</a>
-      </h2>
-      <div>
-        <a href="tel:01826427868" class="reveal inline-flex items-center gap-3 bg-brand text-white text-xl font-semibold px-8 py-3 rounded-lg shadow-soft hover:bg-brand-dark transition">
-          <i class="fa-solid fa-phone text-2xl"></i> 01826-427868
-        </a>
-      </div>
-    </div>
+  <section class="py-8 bg-white text-center"><div class="max-w-3xl mx-auto px-4 space-y-3">
+    <h2 class="reveal text-2xl font-bold text-brand-dark"><a href="tel:01826427868">প্রয়োজনে কল করুন: 01826427868</a></h2>
+    <a href="tel:01826427868" class="reveal inline-flex items-center gap-2 bg-brand text-white font-semibold px-6 py-2.5 rounded-lg shadow hover:bg-brand-dark"><i class="fa-solid fa-phone"></i> 01826-427868</a>
+  </div></section>
+  <section id="checkout" class="py-12 bg-base-bg">
+    <div class="max-w-4xl mx-auto px-4 mb-6"><div class="bg-amber-100 border-l-4 border-amber-500 text-amber-900 p-4 rounded-lg flex items-center gap-3"><i class="fa-solid fa-triangle-exclamation text-2xl"></i><p class="text-sm font-bold">দয়া করে নিশ্চিত হয়ে অর্ডার করুন। অর্ডার কনফার্ম করে রিসিভ না করলে ১৫০ টাকা চার্জ প্রযোজ্য।</p></div></div>
   </section>
-<!-- Checkout Section -->
-<section id="checkout" class="py-16 bg-base-bg">
-    
-    <!-- 🔻🔻 সতর্কবার্তা সেকশন শুরু 🔻🔻 -->
-    <div class="max-w-4xl mx-auto px-4 mb-10">
-        <div class="reveal bg-amber-100 border-l-4 border-amber-500 text-amber-900 p-6 rounded-lg shadow-md flex items-start gap-4">
-            
-            <!-- Icon -->
-            <div class="text-3xl mt-1">
-                <i class="fa-solid fa-triangle-exclamation"></i>
-            </div>
-            
-            <!-- Content -->
-            <div>
-                <h3 class="text-xl font-bold mb-2">⚠️ দয়া করে মজা করে বা নিশ্চিত না হয়ে কেউ অর্ডার করবেন না।  
-                অর্ডার কনফার্ম করে পার্সেল রিসিভ না করলে ১৫০ টাকা জরিমানা প্রযোজ্য হবে। </h3>
-            </div>
-
-        </div>
-    </div>
-    <!-- 🔺🔺 সতর্কবার্তা সেকশন শেষ 🔺🔺 -->
-    
-    
-</section>
-
-  <!-- Footer -->
-  <footer class="py-8 bg-slate-900 text-white text-center">
-    <p>&copy; <?= date('Y') ?> আল গিফারী. All rights reserved.</p>
-  </footer>
-
+  <footer class="py-6 bg-slate-900 text-white text-center text-sm"><p>&copy; <?= date('Y') ?> আল গিফারী. All rights reserved.</p></footer>
   <!-- Sticky CTA -->
-  <div class="sticky-cta px-3">
-    <div class="max-w-7xl mx-auto">
-      <div class="w-full md:w-auto md:mx-auto glass border border-slate-200 rounded-full shadow-soft flex items-center justify-between px-3 py-2 sm:px-4 sm:py-3">
-        <a href="#checkout" class="inline-flex items-center gap-2 bg-brand text-white px-5 py-2.5 rounded-full font-semibold hover:bg-brand-dark transition">
-          <i class="fa-solid fa-bag-shopping"></i> এখনই অর্ডার
-        </a>
-        <a href="tel:01826427868" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full font-semibold text-slate-700 hover:bg-slate-100 transition">
-          <i class="fa-solid fa-phone text-brand"></i> 01826-427868
-        </a>
-      </div>
-    </div>
-  </div>
-
+  <div class="sticky-cta px-3"><div class="max-w-7xl mx-auto"><div class="glass border border-slate-200 rounded-full shadow flex items-center justify-between px-4 py-2">
+    <a href="#checkout" class="inline-flex items-center gap-2 bg-brand text-white px-4 py-2 rounded-full font-semibold hover:bg-brand-dark text-sm"><i class="fa-solid fa-bag-shopping"></i> এখনই অর্ডার</a>
+    <a href="tel:01826427868" class="inline-flex items-center gap-2 px-3 py-2 font-semibold text-slate-700 text-sm"><i class="fa-solid fa-phone text-brand"></i> 01826-427868</a>
+  </div></div></div>
   <!-- Scripts -->
   <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/glightbox/dist/js/glightbox.min.js"></script>
   <script>
-    // Reveal on scroll
-    const io = new IntersectionObserver((es)=>{
-      es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('show'); io.unobserve(e.target);} })
-    },{threshold:.1});
+    const io = new IntersectionObserver((es)=>{ es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('show'); io.unobserve(e.target); } }) }, {threshold:.1});
     document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
-
-    // Katha slider (2 columns on phone with dots)
-    new Swiper('.kathaSlider', {
-      loop: true,
-      spaceBetween: 12,
-      autoplay: { delay: 3000, disableOnInteraction: false },
-      slidesPerView: 2,
-      breakpoints: {
-        640: { slidesPerView: 3 },
-        1024: { slidesPerView: 4 }
-      },
-      pagination: { el: '.kathaSlider .swiper-pagination', clickable: true }
-    });
-
-    // Review slider (2-col phone pagination feel)
-    new Swiper('.reviewSlider', {
-      loop: true,
-      spaceBetween: 14,
-      autoplay: { delay: 3200, disableOnInteraction: false },
-      slidesPerView: 1.2,
-      centeredSlides: true,
-      breakpoints: { 640: { slidesPerView: 2 }, 1024: { slidesPerView: 3 } },
-      pagination: { el: '.reviewSlider .swiper-pagination', clickable: true }
-    });
-
-    // Lightboxes (images & video)
     GLightbox({ selector: '.glightbox', touchNavigation: true, loop: true });
-    GLightbox({ selector: '.glightbox-video', plyr: { css: '', js: '' } });
-
-
-// === ভিডিও এম্বেড করার জন্য কোড ===
-const videoContainers = document.querySelectorAll('.video-embed-container');
-
-videoContainers.forEach(container => {
-    container.addEventListener('click', function() {
-        const videoId = this.dataset.youtubeId;
-        if (!videoId) return;
-
-        const iframe = document.createElement('iframe');
-        
-        iframe.setAttribute('src', `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1&playsinline=1`);
-        iframe.setAttribute('frameborder', '0');
-        iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
-        iframe.setAttribute('allowfullscreen', '');
-        iframe.setAttribute('class', 'w-full h-full');
-        
-        this.innerHTML = '';
-        this.appendChild(iframe);
+    document.querySelectorAll('.video-embed-container').forEach(c => {
+      c.addEventListener('click', function() {
+        if (!this.dataset.youtubeId) return;
+        this.innerHTML = '<iframe src="https://www.youtube.com/embed/' + this.dataset.youtubeId + '?autoplay=1&rel=0" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen class="w-full h-full"></iframe>';
         this.classList.remove('cursor-pointer');
-    }, { once: true });
-});
-// === ভিডিও এম্বেড করার কোড শেষ ===
+      }, { once: true });
+    });
   </script>
 
 <?php
@@ -475,9 +214,3 @@ baby_katha_render_landing_checkout(__FILE__);
 ?>
 </body>
 </html>
-
-
-
-
-
-
