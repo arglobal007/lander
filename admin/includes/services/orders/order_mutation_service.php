@@ -1,0 +1,140 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Order Mutation Service
+ * Handles single order inspection, detail hydration, notes, status changes, and full updates.
+ * Strictly Rule 3 Compliant (< 210 lines safe buffer)
+ *
+ * @package Khajurabazar
+ * @version 3.363.0
+ */
+
+require_once __DIR__ . '/order_status_mutation_service.php';
+
+if (!function_exists('lander_orders_fetch_single')) {
+    function lander_orders_fetch_single(PDO $pdo, int $orderId, ?int $tenantId = null): ?array
+    {
+        if ($tenantId === null && function_exists('baby_katha_current_tenant_id')) {
+            $tenantId = (int)baby_katha_current_tenant_id();
+        }
+        $sql = 'SELECT * FROM orders WHERE id = :id';
+        $params = ['id' => $orderId];
+        if ($tenantId !== null && $tenantId > 0) {
+            $sql .= ($tenantId === 1) ? ' AND (tenant_id = 1 OR tenant_id IS NULL OR tenant_id = 0)' : ' AND tenant_id = :tenant_id';
+            if ($tenantId > 1) $params['tenant_id'] = $tenantId;
+        }
+        $stmt = $pdo->prepare($sql . ' LIMIT 1');
+        $stmt->execute($params);
+        return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+    }
+}
+
+if (!function_exists('lander_orders_order_is_accessible')) {
+    function lander_orders_order_is_accessible(array $scope, ?int $landingPageId): bool
+    {
+        if (empty($scope['restricted'])) return true;
+        return $landingPageId !== null && in_array((int)$landingPageId, $scope['landing_page_ids'] ?? [], true);
+    }
+}
+
+if (!function_exists('lander_orders_fetch_detail')) {
+    function lander_orders_fetch_detail(PDO $pdo, array $scope, int $orderId): array
+    {
+        $order = lander_orders_fetch_single($pdo, $orderId);
+        if ($order === null) throw new RuntimeException('Order not found.');
+        if (!lander_orders_order_is_accessible($scope, $order['landing_page_id'] ?? null)) throw new RuntimeException('Access denied.');
+
+        $itemsStmt = $pdo->prepare('SELECT * FROM order_items WHERE order_id = :order_id');
+        $itemsStmt->execute(['order_id' => $orderId]);
+        $items = [];
+        foreach ($itemsStmt->fetchAll(PDO::FETCH_ASSOC) as $r) {
+            $pName = !empty($r['product_name']) ? (string)$r['product_name'] : 'Product';
+            if (!empty($r['product_id']) && $pName === 'Product') {
+                $pStmt = $pdo->prepare("SELECT name FROM products WHERE id = ?");
+                $pStmt->execute([$r['product_id']]);
+                $pName = $pStmt->fetchColumn() ?: 'Product';
+            }
+            $price = (float)$r['price_per_unit'];
+            $items[] = [
+                'product_name' => $pName, 'name' => $pName, 'quantity' => (int)$r['quantity'],
+                'price' => $price, 'unit_price' => lander_orders_currency_format($price),
+                'line_total' => lander_orders_currency_format($price * (int)$r['quantity']),
+                'product_id' => (int)$r['product_id']
+            ];
+        }
+
+        try {
+            $notesStmt = $pdo->prepare('SELECT * FROM order_notes WHERE order_id = :order_id ORDER BY created_at DESC');
+            $notesStmt->execute(['order_id' => $orderId]);
+            $notes = $notesStmt->fetchAll(PDO::FETCH_ASSOC);
+        } catch (Exception $e) { $notes = []; }
+
+        try {
+            require_once dirname(__DIR__, 4) . '/includes/services/trust_score_service.php';
+            $trust = TrustScoreService::get_or_fetch((string)($order['customer_phone'] ?? ''));
+        } catch (Throwable $e) { $trust = null; }
+
+        $fmtPath = dirname(__DIR__, 4) . '/employee/includes/helpers/order_format_helper.php';
+        if (file_exists($fmtPath)) require_once $fmtPath;
+        $meta = function_exists('employee_parse_order_meta')
+            ? employee_parse_order_meta((string)($order['shipping_address'] ?? ''), (string)($order['notes'] ?? ''))
+            : ['clean_address' => $order['shipping_address'] ?? '', 'size' => '', 'note' => '', 'delivery_label' => ''];
+
+        return [
+            'order' => [
+                'id' => (int)$order['id'],
+                'tenant_id' => !empty($order['tenant_id']) ? (int)$order['tenant_id'] : 1,
+                'order_number' => $order['order_number'] ?? '',
+                'customer_name' => $order['customer_name'] ?? '',
+                'customer_phone' => $order['customer_phone'] ?? '',
+                'customer_email' => $order['customer_email'] ?? '',
+                'shipping_address' => $order['shipping_address'] ?? '',
+                'clean_shipping_address' => $meta['clean_address'] ?? ($order['shipping_address'] ?? ''),
+                'customer_size' => $meta['size'] ?? '',
+                'customer_note' => $meta['note'] ?? '',
+                'delivery_label' => $meta['delivery_label'] ?? '',
+                'total_amount' => lander_orders_currency_format((float)($order['total_amount'] ?? 0)),
+                'raw_total_amount' => (float)($order['total_amount'] ?? 0),
+                'discount_amount' => (float)($order['discount_amount'] ?? 0),
+                'consignment_id' => $order['consignment_id'] ?? '',
+                'status' => strtolower((string)$order['status']) ?: 'pending',
+                'order_date' => lander_orders_format_date($order['order_date']),
+                'landing_title' => $order['source_filename'] ?? 'Landing Page',
+                'trust' => $trust,
+            ],
+            'items' => $items, 'notes' => $notes, 'trust' => $trust,
+        ];
+    }
+}
+
+if (!function_exists('lander_orders_ensure_notes_table')) {
+    function lander_orders_ensure_notes_table(PDO $pdo): void
+    {
+        $pdo->exec("CREATE TABLE IF NOT EXISTS order_notes (id INT AUTO_INCREMENT PRIMARY KEY, order_id INT, admin_id INT, note TEXT, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)");
+    }
+}
+
+if (!function_exists('lander_orders_add_note')) {
+    function lander_orders_add_note(PDO $pdo, array $scope, array $adminUser, int $orderId, string $message): array
+    {
+        lander_orders_ensure_notes_table($pdo);
+        $pdo->prepare("INSERT INTO order_notes (order_id, admin_id, note) VALUES (?, ?, ?)")->execute([$orderId, $adminUser['id'] ?? null, $message]);
+        return ['success' => true];
+    }
+}
+
+if (!function_exists('lander_orders_filter_accessible_ids')) {
+    function lander_orders_filter_accessible_ids(PDO $pdo, array $scope, array $orderIds): array
+    {
+        if (empty($orderIds)) return [];
+        $ph = implode(',', array_fill(0, count($orderIds), '?'));
+        $stmt = $pdo->prepare("SELECT o.id, COALESCE(lp.id, lp_fallback.id) AS lid FROM orders o LEFT JOIN landing_pages lp ON lp.id=o.source_landing_page_id LEFT JOIN landing_pages lp_fallback ON lp_fallback.filename=o.source_filename WHERE o.id IN ($ph)");
+        $stmt->execute($orderIds);
+        $accessible = [];
+        foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
+            if (lander_orders_order_is_accessible($scope, (int)$row['lid'])) $accessible[] = (int)$row['id'];
+        }
+        return $accessible;
+    }
+}
