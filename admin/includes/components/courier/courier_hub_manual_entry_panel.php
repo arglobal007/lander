@@ -1,0 +1,87 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Component: Manual Parcel Entry Panel (Direct Booking)
+ * Modular component extracted from admin/includes/components/courier_hub_panels.php respecting Rule 3.
+ * 
+ * @version 1.0.0
+ */
+?>
+<!-- 1. Manual Parcel Entry Panel (Direct Booking) -->
+<div id="hub-manual-panel" class="hidden bg-white rounded-2xl border border-slate-200 shadow-xs p-6 space-y-5">
+    <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <div>
+            <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-plus-circle text-orange-600"></i> ম্যানুয়াল কুরিয়ার পার্সেল এন্ট্রি (Direct Booking)
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">অর্ডার ছাড়া বা সরাসরি ফোন/মেসেঞ্জারের কাস্টমারের জন্য সরাসরি কুরিয়ার বুকিং করুন।</p>
+        </div>
+        <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">1-Click Live Dispatch</span>
+    </div>
+
+    <form id="hub-manual-form" onsubmit="CourierHub.submitManualEntry(event)" class="space-y-4 text-xs">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label class="block font-bold text-slate-700 mb-1">গ্রাহকের নাম <span class="text-rose-500">*</span></label>
+                <input type="text" id="man-name" required placeholder="যেমন: মো: করিম" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 font-medium focus:border-orange-500 focus:outline-hidden">
+            </div>
+            <div>
+                <label class="block font-bold text-slate-700 mb-1">মোবাইল নম্বর <span class="text-rose-500">*</span></label>
+                <input type="tel" id="man-phone" required placeholder="01XXXXXXXXX" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 font-medium focus:border-orange-500 focus:outline-hidden">
+            </div>
+        </div>
+
+        <div>
+            <label class="block font-bold text-slate-700 mb-1">সম্পূর্ণ ডেলিভারি ঠিকানা <span class="text-rose-500">*</span></label>
+            <textarea id="man-address" required rows="2" placeholder="বাড়ি/রোড, গ্রাম/এলাকা, থানা, জেলা" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 font-medium focus:border-orange-500 focus:outline-hidden"></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+                <label class="block font-bold text-slate-700 mb-1">COD কালেকশন টাকা (৳) <span class="text-rose-500">*</span></label>
+                <input type="number" id="man-cod" required min="0" step="1" placeholder="যেমন: 1250" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 font-bold text-slate-900 focus:border-orange-500 focus:outline-hidden">
+            </div>
+            <div>
+                <label class="block font-bold text-slate-700 mb-1">পণ্যের বিবরণ</label>
+                <input type="text" id="man-items" placeholder="যেমন: প্রিমিয়াম বেবি কাঁথা x ২" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 font-medium focus:border-orange-500 focus:outline-hidden">
+            </div>
+            <div>
+                <label class="block font-bold text-slate-700 mb-1">ডেলিভারি নোট</label>
+                <input type="text" id="man-note" placeholder="যেমন: দেখে টাকা দিবে" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 font-medium focus:border-orange-500 focus:outline-hidden">
+            </div>
+        </div>
+
+        <div>
+            <label class="block font-bold text-slate-700 mb-2">কুরিয়ার নির্বাচন করুন (Pinned Providers)</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label class="flex items-center gap-3 p-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-50/50 cursor-pointer transition">
+                    <input type="radio" name="manual_provider" value="steadfast" checked class="w-4 h-4 text-emerald-600">
+                    <div>
+                        <div class="font-bold text-slate-900 flex items-center gap-2">
+                            <span>Steadfast Courier</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold">PINNED • 1-CLICK</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-0.5">অটোমেটিক বুকিং, ইনস্ট্যান্ট Consignment ID তৈরি</p>
+                    </div>
+                </label>
+                <label class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 cursor-pointer transition">
+                    <input type="radio" name="manual_provider" value="pathao" class="w-4 h-4 text-rose-600">
+                    <div>
+                        <div class="font-bold text-slate-900 flex items-center gap-2">
+                            <span>Pathao Aladdin</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-extrabold">PINNED • ALADDIN v2</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-0.5">Misty Rani Shop Jashore (#258728) থেকে পিকআপ</p>
+                    </div>
+                </label>
+            </div>
+        </div>
+
+        <div class="pt-2 flex justify-end">
+            <button type="submit" id="btn-manual-submit" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold shadow-md transition">
+                <i class="fa-solid fa-paper-plane"></i> সরাসরি কুরিয়ারে বুকিং সম্পন্ন করুন
+            </button>
+        </div>
+    </form>
+</div>
