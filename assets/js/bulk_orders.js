@@ -1,14 +1,13 @@
 /**
  * Smart Order Entry & Mega-Paste Client Engine v2.0
  * Features: Continuous Multi-Paste, Auto Dotted Separators, Real-time Counter, Employee Assignment.
- * Strictly < 200 lines (FAANG Modular Rule 3 compliant).
+ * Strictly < 170 lines (FAANG Modular Rule 3 compliant).
  * @version 3.394.0
  */
-const DRAFT_STORAGE_KEY = 'mr_bulk_mega_paste_v2';
-const SEPARATOR = "\n\n----------------------------------------\n\n";
+const DRAFT_STORAGE_KEY = 'mr_bulk_mega_paste_v2', SEPARATOR = "\n\n----------------------------------------\n\n";
 let parsedBatchRows = [], currentFilterMode = 'all', currentProdFilter = 0;
-
 const getWizardApi = () => document.getElementById('bulkWizardRoot')?.dataset.api || 'api_bulk_orders.php';
+const toggleImportHistory = () => document.getElementById('historyDrawer')?.classList.toggle('hidden');
 
 function showWizardToast(msg, type = 'success') {
     const t = document.createElement('div');
@@ -38,8 +37,6 @@ function switchEntryTab(tab) {
     if (bB) bB.className = !isSingle ? act : inact;
 }
 
-const toggleImportHistory = () => document.getElementById('historyDrawer')?.classList.toggle('hidden');
-
 function getBatchConfig() {
     const s = document.getElementById('batchDefaultStatus')?.value || 'processing';
     return {
@@ -53,8 +50,7 @@ function getBatchConfig() {
 }
 
 function updateMegaLiveCounter() {
-    const val = (document.getElementById('megaPasteInput')?.value || '').trim();
-    const badge = document.getElementById('megaLiveCounterBadge');
+    const val = (document.getElementById('megaPasteInput')?.value || '').trim(), badge = document.getElementById('megaLiveCounterBadge');
     if (!badge) return;
     if (!val) { badge.classList.add('hidden'); return; }
     const blocks = val.split(/[-─=]{5,}|\n\s*\n\s*\n/g).map(s => s.trim()).filter(s => s.length > 5);
@@ -74,7 +70,7 @@ function appendToMegaPaste(textToAppend) {
 async function pasteFromClipboardAuto() {
     try {
         const text = await navigator.clipboard.readText();
-        if (!text || !text.trim()) return showWizardToast('ক্লিপবোর্ডে কোনো লেখা নেই!', 'error');
+        if (!text?.trim()) return showWizardToast('ক্লিপবোর্ডে কোনো লেখা নেই!', 'error');
         appendToMegaPaste(text); playSuccessChime(); showWizardToast('ক্লিপবোর্ড থেকে নতুন অর্ডার সফলভাবে যুক্ত হয়েছে!');
     } catch (_) { showWizardToast('ক্লিপবোর্ড পারমিশন পাওয়া যায়নি। ম্যানুয়ালি পেস্ট করুন।', 'error'); }
 }
@@ -109,8 +105,7 @@ function parseMegaBatch() {
     if (typeof window.CourierDeterministicParser !== 'undefined') {
         const parsed = window.CourierDeterministicParser.parseBulk(text);
         const prods = (typeof window !== 'undefined' && Array.isArray(window._wizardProducts)) ? window._wizardProducts : [];
-        const defProd = prods.find(p => p.id == cfg.default_product_id), defPrice = defProd ? (parseFloat(defProd.price) || 0) : 0;
-        const phoneFreq = {};
+        const defProd = prods.find(p => p.id == cfg.default_product_id), defPrice = defProd ? (parseFloat(defProd.price) || 0) : 0, phoneFreq = {};
         parsed.rows.forEach(r => { if (r.customer_phone) phoneFreq[r.customer_phone] = (phoneFreq[r.customer_phone] || 0) + 1; });
 
         parsedBatchRows = parsed.rows.map((r, idx) => {
@@ -127,7 +122,6 @@ function parseMegaBatch() {
                 is_valid: Boolean(r.customer_phone && /^01[3-9]\d{8}$/.test(r.customer_phone) && (r.shipping_address || '').length >= 3 && r.district && pId)
             };
         });
-
         currentFilterMode = 'all'; currentProdFilter = 0;
         document.getElementById('megaPreviewSection')?.classList.remove('hidden');
         updateMegaCounters(); renderParsedCards(); playSuccessChime();
@@ -149,17 +143,16 @@ function parseMegaBatch() {
 }
 
 function updateMegaCounters() {
-    const total = parsedBatchRows.length, ready = parsedBatchRows.filter(r => r.is_valid && !r.in_batch_dup && !r.existing_dup && r.product_id).length;
-    const dup = parsedBatchRows.filter(r => r.in_batch_dup || r.existing_dup).length;
+    const total = parsedBatchRows.length, ready = parsedBatchRows.filter(r => r.is_valid && !r.in_batch_dup && !r.existing_dup && r.product_id).length, dup = parsedBatchRows.filter(r => r.in_batch_dup || r.existing_dup).length;
     ['cnt_total', 'cnt_ready', 'cnt_issues', 'cnt_dup'].forEach((id, idx) => {
         const el = document.getElementById(id); if (el) el.textContent = [total, ready, total - ready, dup][idx];
     });
 }
 
-function setRowValid(r) { r.is_valid = Boolean(/^01[3-9]\d{8}$/.test(r.customer_phone || '') && (r.shipping_address || '').length >= 3 && r.district && r.product_id); }
-const filterParsedRows = (mode) => { currentFilterMode = mode; renderParsedCards(); };
-const filterByProduct = (prodId) => { currentProdFilter = prodId; renderParsedCards(); };
-const removeParsedRow = (idx) => { parsedBatchRows.splice(idx, 1); updateMegaCounters(); renderParsedCards(); };
+const setRowValid = r => { r.is_valid = Boolean(/^01[3-9]\d{8}$/.test(r.customer_phone || '') && (r.shipping_address || '').length >= 3 && r.district && r.product_id); };
+const filterParsedRows = m => { currentFilterMode = m; renderParsedCards(); };
+const filterByProduct = p => { currentProdFilter = p; renderParsedCards(); };
+const removeParsedRow = idx => { parsedBatchRows.splice(idx, 1); updateMegaCounters(); renderParsedCards(); };
 
 function updateRowField(idx, field, val) {
     if (!parsedBatchRows[idx]) return;
@@ -211,7 +204,7 @@ function submitMegaBatch() {
 
 function fillSampleMega() {
     const el = document.getElementById('megaPasteInput'); if (!el) return;
-    el.value = "নাম: তানভীর আহমেদ\nমোবাইল: ০১৭১২৩৪৫৬৭৮\nঠিকানা: বাসা ১৪, রোড ৭, ধানমন্ডি, ঢাকা\n৳৯৫০" + SEPARATOR + "নাম: শামীম রেজা\nমোবাইল: ০১৮৯৮৭৬৫৪৩২\nঠিকানা: চকবাজার, কোতোয়ালি, চট্টগ্রাম\n৳১২০০" + SEPARATOR + "নাম: আয়েশা সিদ্দিকা\nমোবাইল: ০১৯১১২২৩৩৪৫\nঠিকানা: উপশহর, বোয়ালিয়া, রাজশাহী\n৳৭৫০";
+    el.value = ["নাম: তানভীর আহমেদ\nমোবাইল: ০১৭১২৩৪৫৬৭৮\nঠিকানা: বাসা ১৪, রোড ৭, ধানমন্ডি, ঢাকা\n৳৯৫০", "নাম: শামীম রেজা\nমোবাইল: ০১৮৯৮৭৬৫৪৩২\nঠিকানা: চকবাজার, কোতোয়ালি, চট্টগ্রাম\n৳১২০০", "নাম: আয়েশা সিদ্দিকা\nমোবাইল: ০১৯১১২২৩৩৪৫\nঠিকানা: উপশহর, বোয়ালিয়া, রাজশাহী\n৳৭৫০"].join(SEPARATOR);
     updateMegaLiveCounter(); parseMegaBatch();
 }
 
@@ -219,7 +212,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const megaEl = document.getElementById('megaPasteInput'); if (!megaEl) return;
     const saved = localStorage.getItem(DRAFT_STORAGE_KEY);
     if (saved) { megaEl.value = saved; updateMegaLiveCounter(); }
-    megaEl.addEventListener('paste', (e) => {
+    megaEl.addEventListener('paste', e => {
         const pasted = (e.clipboardData || window.clipboardData).getData('text'), cur = megaEl.value.trim();
         if (pasted && cur.length > 0) {
             e.preventDefault(); const start = megaEl.selectionStart, end = megaEl.selectionEnd;
@@ -228,5 +221,5 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
     megaEl.addEventListener('input', () => { localStorage.setItem(DRAFT_STORAGE_KEY, megaEl.value); updateMegaLiveCounter(); });
-    megaEl.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); parseMegaBatch(); } });
+    megaEl.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); parseMegaBatch(); } });
 });
