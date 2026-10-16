@@ -1,0 +1,116 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Enterprise Scanner Dispatch Service
+ * Barcode/QR lookup, pack sealing, and warehouse radar stats.
+ * Extracted from admin/api_scanner.php strictly respecting FAANG Rule 3 (< 130 lines).
+ * 
+ * @version 1.0.0
+ */
+
+final class ScannerDispatchService
+{
+    public static function findOrder(PDO $pdo, string $q): ?array
+    {
+        $q = trim($q);
+        if ($q === '') return null;
+        $cleanPhone = preg_replace('/\D+/', '', $q);
+        if (strlen($cleanPhone) === 13 && str_starts_with($cleanPhone, '880')) {
+            $cleanPhone = substr($cleanPhone, 2);
+        }
+
+        $params = [
+            'q1' => $q,
+            'q2' => $q,
+            'id' => ctype_digit($q) ? (int)$q : 0,
+        ];
+
+        $phoneClause = "0 = 1";
+        if ($cleanPhone !== '') {
+            $phoneClause = "o.customer_phone LIKE :phonelike";
+            $params['phonelike'] = '%' . substr($cleanPhone, -8);
+        }
+
+        $sql = "SELECT o.id, o.order_number, o.customer_name, o.customer_phone, o.shipping_address,
+                       o.total_amount, o.status, o.courier_provider, o.consignment_id,
+                       o.packed_at, o.packed_by, o.returned_received_at, o.label_printed_at,
+                       GROUP_CONCAT(CONCAT(COALESCE(p.name, 'Item'), ' x', oi.quantity) SEPARATOR ', ') AS items_summary,
+                       SUM(COALESCE(oi.quantity, 1)) AS total_qty
+                FROM orders o
+                LEFT JOIN order_items oi ON oi.order_id = o.id
+                LEFT JOIN products p ON p.id = oi.product_id
+                WHERE o.deleted_at IS NULL
+                  AND (
+                      o.order_number = :q1
+                      OR o.consignment_id = :q2
+                      OR o.id = :id
+                      OR {$phoneClause}
+                  )
+                GROUP BY o.id
+                ORDER BY o.id DESC
+                LIMIT 1";
+
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute($params);
+        return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+    }
+
+    public static function getStats(PDO $pdo): array
+    {
+        $statStmt = $pdo->query("SELECT
+            SUM(CASE WHEN DATE(packed_at) = CURDATE() THEN 1 ELSE 0 END) AS packed_today,
+            SUM(CASE WHEN DATE(returned_received_at) = CURDATE() THEN 1 ELSE 0 END) AS returned_today,
+            SUM(CASE WHEN LOWER(status) IN ('processing', 'courier') AND packed_at IS NULL THEN 1 ELSE 0 END) AS pending_pack
+        FROM orders WHERE deleted_at IS NULL");
+        $st = $statStmt ? $statStmt->fetch(PDO::FETCH_ASSOC) : [];
+        return [
+            'packed_today'   => (int)($st['packed_today'] ?? 0),
+            'returned_today' => (int)($st['returned_today'] ?? 0),
+            'pending_pack'   => (int)($st['pending_pack'] ?? 0),
+        ];
+    }
+
+    public static function sealPack(PDO $pdo, array &$ord, string $actorName): array
+    {
+        $orderId = (int)$ord['id'];
+        $isAlreadyPacked = !empty($ord['packed_at']);
+
+        if ($isAlreadyPacked) {
+            return [
+                'success' => false,
+                'is_warning' => true,
+                'message' => "⚠️ পার্সেলটি ইতিমধ্যে প্যাক ও সিল করা হয়েছে ({$ord['packed_at']} - {$ord['packed_by']})!",
+                'order' => $ord,
+            ];
+        }
+
+        $pdo->prepare("UPDATE orders 
+                       SET packed_at = NOW(), 
+                           packed_by = :staff,
+                           status = CASE WHEN LOWER(status) = 'pending' THEN 'processing' ELSE status END
+                       WHERE id = :id")
+            ->execute(['staff' => $actorName, 'id' => $orderId]);
+
+        try {
+            $pdo->prepare("INSERT INTO order_notes (order_id, admin_id, note, created_at) VALUES (?, 1, ?, NOW())")
+                ->execute([$orderId, "📦 ওয়্যারহাউস সিল সম্পন্ন: স্টিকার স্ক্যান ও প্যাকেজিং নিশ্চিত করেছেন {$actorName}"]);
+        } catch (Throwable $e) {}
+
+        $ord['packed_at'] = date('Y-m-d H:i:s');
+        $ord['packed_by'] = $actorName;
+
+        return [
+            'success' => true,
+            'action' => 'pack',
+            'message' => "✓ পার্সেল #{$ord['order_number']} সফলভাবে সিল ও প্যাকিং নিশ্চিত হয়েছে!",
+            'order' => $ord,
+        ];
+    }
+
+    public static function unsealPack(PDO $pdo, int $orderId): bool
+    {
+        return $pdo->prepare("UPDATE orders SET packed_at = NULL, packed_by = NULL WHERE id = ?")
+                   ->execute([$orderId]);
+    }
+}
