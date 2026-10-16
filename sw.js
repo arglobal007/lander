@@ -4,7 +4,7 @@
  * Architecture: FAANG-Grade Network-First Dynamic + Autonomous Cache Purge
  */
 
-const CACHE_NAME = 'kb-desk-pwa-v1792154480';
+const CACHE_NAME = 'kb-desk-pwa-v1792170080';
 const OFFLINE_URL = '/offline.html';
 
 const PRECACHE_ASSETS = [
@@ -31,142 +31,93 @@ const PRECACHE_ASSETS = [
   '/assets/js/touch_ripple_engine.js'
 ];
 
-// Install Event: Precache offline shell & essential assets, activate immediately
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(PRECACHE_ASSETS);
-    }).then(() => self.skipWaiting())
+// Install & Activate: Precache offline shell & clean obsolete versions
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(PRECACHE_ASSETS)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil(
+    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
   );
 });
 
-// Activate Event: Cleanup stale caches and claim clients immediately
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((cacheNames) => {
-      return Promise.all(
-        cacheNames.map((name) => {
-          if (name !== CACHE_NAME) {
-            return caches.delete(name);
-          }
-        })
-      );
-    }).then(() => self.clients.claim())
-  );
-});
-
-// Message Event: Handle instant SKIP_WAITING & PURGE_CACHE commands
-self.addEventListener('message', (event) => {
-  if (!event.data) return;
-  if (event.data.type === 'SKIP_WAITING') {
-    self.skipWaiting();
-  }
-  if (event.data.type === 'PURGE_CACHE') {
-    event.waitUntil(
-      caches.keys().then((names) => Promise.all(names.map((n) => caches.delete(n))))
-    );
+// Control Messages: Instant skip-waiting and cache purge
+self.addEventListener('message', (e) => {
+  if (!e.data) return;
+  if (e.data.type === 'SKIP_WAITING') self.skipWaiting();
+  if (e.data.type === 'PURGE_CACHE') {
+    e.waitUntil(caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k)))));
   }
 });
 
-// Helper: Determine if request is a mutable action or sensitive API
-function isSensitiveApi(url, method) {
+// Route Classifier Helpers
+const isSensitiveApi = (url, method) => {
   if (method !== 'GET') return true;
-  const path = url.pathname.toLowerCase();
-  return (
-    path.includes('/api_') ||
-    path.includes('/ajax_') ||
-    path.includes('/api/') ||
-    path.includes('api_version') ||
-    path.includes('orders_api') ||
-    path.includes('process_order') ||
-    path.includes('cart_checkout') ||
-    path.includes('/admin/api/') ||
-    path.includes('/admin/ajax/')
-  );
-}
+  const p = url.pathname.toLowerCase();
+  return ['/api_', '/ajax_', '/api/', 'api_version', 'orders_api', 'process_order', 'cart_checkout', '/admin/api/', '/admin/ajax/'].some((s) => p.includes(s));
+};
 
-// Helper: Determine if request is an application script or style (requires fresh network-first)
-function isAppCode(url) {
-  const path = url.pathname.toLowerCase();
-  return path.includes('/assets/js/') || path.includes('/assets/css/') || path.endsWith('.js') || path.endsWith('.css');
-}
+const isAppCode = (url) => {
+  const p = url.pathname.toLowerCase();
+  return p.includes('/assets/js/') || p.includes('/assets/css/') || p.endsWith('.js') || p.endsWith('.css');
+};
 
-// Helper: Determine if request is a static asset
-function isStaticAsset(url) {
-  const path = url.pathname.toLowerCase();
-  return (
-    path.includes('/assets/') ||
-    path.endsWith('.svg') ||
-    path.endsWith('.png') ||
-    path.endsWith('.jpg') ||
-    path.endsWith('.jpeg') ||
-    path.endsWith('.webp') ||
-    path.endsWith('.woff2') ||
-    path.endsWith('.woff')
-  );
-}
+const isStaticAsset = (url) => {
+  const p = url.pathname.toLowerCase();
+  return p.includes('/assets/') || /\.(svg|png|jpe?g|webp|woff2?)$/i.test(p);
+};
 
-// Fetch Event Router
+// Fetch Event Router: Network-first for code/nav, Stale-while-revalidate for assets
 self.addEventListener('fetch', (event) => {
-  const request = event.request;
-  const url = new URL(request.url);
+  const req = event.request;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
 
-  // Ignore cross-origin non-GET or external telemetry requests
-  if (url.origin !== self.location.origin) {
-    return;
-  }
-
-  // Strategy 1: HTML Navigations (Network-First with Graceful Offline Fallback)
-  if (request.mode === 'navigate') {
+  // 1. Navigation: Network-First with Offline Fallback
+  if (req.mode === 'navigate') {
     event.respondWith(
-      fetch(request).catch(async () => {
-        const offlinePage = await caches.match(OFFLINE_URL);
-        return offlinePage || new Response('Offline', { status: 503, statusText: 'Offline' });
-      })
+      fetch(req).catch(async () => (await caches.match(OFFLINE_URL)) || new Response('Offline', { status: 503, statusText: 'Offline' }))
     );
     return;
   }
 
   // Bypass cache completely for mutations & dynamic APIs
-  if (isSensitiveApi(url, request.method)) {
-    return;
-  }
+  if (isSensitiveApi(url, req.method)) return;
 
-  // Strategy 2A: Application Code JS/CSS (Network-First with Offline Fallback)
+  // 2. Application Code JS/CSS: Network-First
   if (isAppCode(url)) {
     event.respondWith(
-      fetch(request).then((networkResponse) => {
-        if (networkResponse && networkResponse.status === 200) {
-          const copy = networkResponse.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+      fetch(req).then((res) => {
+        if (res && res.status === 200) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
         }
-        return networkResponse;
-      }).catch(() => {
-        return caches.match(request);
-      })
+        return res;
+      }).catch(() => caches.match(req))
     );
     return;
   }
 
-  // Strategy 2B: Static Media & Fonts (Stale-While-Revalidate)
+  // 3. Static Media & Fonts: Stale-While-Revalidate
   if (isStaticAsset(url)) {
     event.respondWith(
-      caches.match(request).then((cachedResponse) => {
-        const fetchPromise = fetch(request).then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
-            const copy = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+      caches.match(req).then((cached) => {
+        const fetchPromise = fetch(req).then((res) => {
+          if (res && res.status === 200) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
           }
-          return networkResponse;
-        }).catch(() => cachedResponse);
-
-        return cachedResponse || fetchPromise;
+          return res;
+        }).catch(() => cached);
+        return cached || fetchPromise;
       })
     );
   }
 });
 
-// Strategy 3: OS-Level Push Notifications (Handles phone locked / background delivery)
+// OS-Level Push Notifications
 self.addEventListener('push', (event) => {
   let pushData = {
     title: 'KB Desk Notification',
@@ -180,27 +131,21 @@ self.addEventListener('push', (event) => {
   const processPush = async () => {
     if (event.data) {
       try {
-        const payload = event.data.json();
-        pushData = { ...pushData, ...payload };
-      } catch (e) {
+        pushData = { ...pushData, ...event.data.json() };
+      } catch (_) {
         pushData.body = event.data.text() || pushData.body;
       }
     } else {
-      // Fallback: Fetch latest notification payload if wake-up carries no binary payload
       try {
         const res = await fetch('/api/latest_push.php', { cache: 'no-store' });
         if (res.ok) {
           const json = await res.json();
-          if (json && json.success && json.data) {
-            pushData = { ...pushData, ...json.data };
-          }
+          if (json?.success && json.data) pushData = { ...pushData, ...json.data };
         }
-      } catch (err) {
-        // Fallback to default pushData
-      }
+      } catch (_) {}
     }
 
-    const options = {
+    return self.registration.showNotification(pushData.title, {
       body: pushData.body,
       icon: pushData.icon || '/assets/icons/icon-192x192.png',
       badge: pushData.badge || '/favicon.svg',
@@ -208,31 +153,24 @@ self.addEventListener('push', (event) => {
       vibrate: pushData.vibrate || [200, 100, 200],
       tag: pushData.tag || 'kb-desk-push',
       renotify: true,
-      requireInteraction: pushData.requireInteraction || false
-    };
-
-    return self.registration.showNotification(pushData.title, options);
+      requireInteraction: Boolean(pushData.requireInteraction)
+    });
   };
 
   event.waitUntil(processPush());
 });
 
-// Notification Click Event: Focus existing window or open target URL
+// Notification Click Event: Focus or Open Target
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const targetUrl = (event.notification.data && event.notification.data.url) ? event.notification.data.url : '/employee/orders.php';
+  const targetUrl = event.notification.data?.url || '/employee/orders.php';
 
   event.waitUntil(
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
       for (const client of clientList) {
-        if (client.url.includes(targetUrl) && 'focus' in client) {
-          return client.focus();
-        }
+        if (client.url.includes(targetUrl) && 'focus' in client) return client.focus();
       }
-      if (clients.openWindow) {
-        return clients.openWindow(targetUrl);
-      }
+      if (clients.openWindow) return clients.openWindow(targetUrl);
     })
   );
 });
-
