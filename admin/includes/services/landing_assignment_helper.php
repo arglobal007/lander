@@ -1,0 +1,101 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Landing Page Assignment & Snippet Injector Helper
+ * Strictly under 110 lines (FAANG Modular Rule 3).
+ */
+
+if (!function_exists('baby_katha_attach_checkout_snippet')) {
+    function baby_katha_attach_checkout_snippet(string $filePath): bool
+    {
+        if (!is_file($filePath) || !is_writable($filePath)) {
+            return false;
+        }
+
+        $contents = file_get_contents($filePath);
+        if ($contents === false) {
+            return false;
+        }
+
+        if (strpos($contents, 'baby_katha_render_landing_checkout') !== false
+            || strpos($contents, 'checkout_section.php') !== false
+            || strpos($contents, 'landing_checkout_helper.php') !== false) {
+            return true;
+        }
+
+        $snippet = PHP_EOL
+            . '<?php' . PHP_EOL
+            . "require_once __DIR__ . '/../includes/landing_checkout_helper.php';" . PHP_EOL
+            . "baby_katha_render_landing_checkout(__FILE__);" . PHP_EOL
+            . '?>' . PHP_EOL;
+
+        $insertPos = stripos($contents, '</body>');
+        if ($insertPos !== false) {
+            $contents = substr($contents, 0, $insertPos) . $snippet . substr($contents, $insertPos);
+        } else {
+            $contents .= $snippet;
+        }
+
+        return file_put_contents($filePath, $contents) !== false;
+    }
+}
+
+if (!function_exists('lander_assign_employees_to_landing')) {
+    function lander_assign_employees_to_landing(PDO $pdo, string $rawFilename, array $employeeIds, int $activeTenantId): array
+    {
+        $filename = basename($rawFilename);
+        if ($filename === '') {
+            return ['success' => false, 'message' => 'Invalid landing page filename.'];
+        }
+
+        $cleanedIds = array_values(array_unique(array_filter(
+            array_map('intval', $employeeIds),
+            static fn(int $id): bool => $id > 0
+        )));
+
+        try {
+            $stmt = $pdo->prepare('SELECT id FROM landing_pages WHERE filename = ? AND (tenant_id = ? OR tenant_id IS NULL OR tenant_id = 0) ORDER BY (tenant_id = ?) DESC');
+            $stmt->execute([$filename, $activeTenantId, $activeTenantId]);
+            $landingPageIds = $stmt->fetchAll(PDO::FETCH_COLUMN) ?: [];
+
+            if (empty($landingPageIds)) {
+                $title = ucwords(str_replace(['-', '_', '.php'], [' ', ' ', ''], $filename));
+                $ins = $pdo->prepare('INSERT INTO landing_pages (filename, title, tenant_id) VALUES (?, ?, ?)');
+                $ins->execute([$filename, $title, $activeTenantId]);
+                $landingPageIds = [(int)$pdo->lastInsertId()];
+            }
+
+            foreach ($landingPageIds as $lpId) {
+                $del = $pdo->prepare('DELETE FROM landing_page_assignments WHERE landing_page_id = ?');
+                $del->execute([$lpId]);
+
+                if (!empty($cleanedIds)) {
+                    $insAssign = $pdo->prepare('INSERT INTO landing_page_assignments (landing_page_id, employee_id) VALUES (?, ?)');
+                    foreach ($cleanedIds as $empId) {
+                        $insAssign->execute([$lpId, $empId]);
+                    }
+                }
+            }
+            $landingPageId = (int)$landingPageIds[0];
+
+            $assigned = [];
+            if (!empty($cleanedIds)) {
+                $placeholders = implode(',', array_fill(0, count($cleanedIds), '?'));
+                $fetchStmt = $pdo->prepare("SELECT id, name FROM employees WHERE id IN ($placeholders) ORDER BY name ASC");
+                $fetchStmt->execute($cleanedIds);
+                $assigned = $fetchStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+            }
+
+            return [
+                'success' => true,
+                'message' => 'কর্মীদের সফলভাবে অ্যাসাইন করা হয়েছে!',
+                'filename' => $filename,
+                'landing_page_id' => $landingPageId,
+                'employees' => $assigned,
+            ];
+        } catch (Throwable $e) {
+            return ['success' => false, 'message' => $e->getMessage()];
+        }
+    }
+}
