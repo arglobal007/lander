@@ -141,15 +141,7 @@ foreach ($rolePermissionsMap as $rId => $perms) { $rolePermissionsForJs[$rId] = 
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<style>
-    .settings-nav-trigger { transition: all 0.2s ease; border: 1px solid rgba(226, 232, 240, 1); background: #fff; cursor: pointer; border-radius: 1.25rem; }
-    .settings-nav-trigger .settings-nav-icon { color: #94a3b8; }
-    .settings-nav-trigger.active { background: #eef2ff; border-color: #c7d2fe; box-shadow: inset 4px 0 0 #6366f1; color: #111827; }
-    .settings-nav-trigger.active .settings-nav-icon { color: #4f46e5; }
-    .settings-nav-trigger:focus-visible { outline: 2px solid #4f46e5; outline-offset: 3px; }
-    .settings-card { border: 1px solid #e2e8f0; border-radius: 1.5rem; background: #fff; box-shadow: 0 20px 45px rgba(15, 23, 42, 0.05); padding: 1.75rem; position: relative; z-index: 0; }
-    .settings-panel { position: relative; }
-</style>
+<link rel="stylesheet" href="assets/css/settings_hub.css?v=<?= filemtime(__DIR__ . '/assets/css/settings_hub.css') ?: time() ?>">
 
 <div class="max-w-6xl mx-auto px-4 py-10 space-y-8">
     <div class="text-center space-y-3">
@@ -158,32 +150,8 @@ require_once __DIR__ . '/includes/header.php';
         <p class="text-slate-500 max-w-3xl mx-auto">Control the core engine of the platform from one place. Tweak the brand foundation, connect integrations, and define who can access every lever.</p>
     </div>
 
-    <!-- Mobile Horizontal Settings Tab Scroller -->
-    <div class="lg:hidden flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none -mx-1 px-1 select-none">
-        <?php foreach ($tabs as $tabKey => $meta): $isActive = $activeTab === $tabKey; $iconClass = $tabIcons[$tabKey] ?? 'fa-solid fa-circle'; ?>
-            <button type="button" class="settings-nav-trigger <?= $isActive ? 'active' : '' ?> flex-shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap shadow-xs" data-settings-target="<?= htmlspecialchars($tabKey) ?>" aria-controls="settings-panel-<?= htmlspecialchars($tabKey) ?>" aria-pressed="<?= $isActive ? 'true' : 'false' ?>" aria-current="<?= $isActive ? 'page' : 'false' ?>">
-                <i class="<?= htmlspecialchars($iconClass) ?> settings-nav-icon text-xs"></i>
-                <span><?= htmlspecialchars($meta['label']) ?></span>
-            </button>
-        <?php endforeach; ?>
-    </div>
-
     <div class="flex flex-col lg:flex-row gap-6">
-        <aside class="hidden lg:block lg:w-64 flex-shrink-0">
-            <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 space-y-3">
-                <div class="pb-3 border-b border-slate-100">
-                    <p class="text-[10px] font-semibold uppercase tracking-[0.5em] text-indigo-400">Navigation</p>
-                    <h2 class="text-base font-semibold text-slate-900">Settings Sidebar</h2>
-                    <p class="text-xs text-slate-500">Jump between configuration areas.</p>
-                </div>
-                <?php foreach ($tabs as $tabKey => $meta): $isActive = $activeTab === $tabKey; $iconClass = $tabIcons[$tabKey] ?? 'fa-solid fa-circle'; ?>
-                    <button type="button" class="settings-nav-trigger <?= $isActive ? 'active' : '' ?> w-full text-left flex gap-3 items-start px-4 py-3 rounded-2xl" data-settings-target="<?= htmlspecialchars($tabKey) ?>" aria-controls="settings-panel-<?= htmlspecialchars($tabKey) ?>" aria-pressed="<?= $isActive ? 'true' : 'false' ?>" aria-current="<?= $isActive ? 'page' : 'false' ?>">
-                        <span class="settings-nav-icon text-base mt-1"><i class="<?= htmlspecialchars($iconClass) ?>"></i></span>
-                        <span><span class="block text-sm font-semibold text-slate-800"><?= htmlspecialchars($meta['label']) ?></span><span class="block text-xs text-slate-500"><?= htmlspecialchars($meta['description']) ?></span></span>
-                    </button>
-                <?php endforeach; ?>
-            </div>
-        </aside>
+        <?php require __DIR__ . '/includes/components/settings/settings_navigation.php'; ?>
 
         <div class="flex-1 space-y-10">
             <?php 

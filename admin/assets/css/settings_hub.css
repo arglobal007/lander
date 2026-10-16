@@ -1,0 +1,11 @@
+/**
+ * Admin Settings Hub Styles
+ * @version 1.0.0
+ */
+.settings-nav-trigger { transition: all 0.2s ease; border: 1px solid rgba(226, 232, 240, 1); background: #fff; cursor: pointer; border-radius: 1.25rem; }
+.settings-nav-trigger .settings-nav-icon { color: #94a3b8; }
+.settings-nav-trigger.active { background: #eef2ff; border-color: #c7d2fe; box-shadow: inset 4px 0 0 #6366f1; color: #111827; }
+.settings-nav-trigger.active .settings-nav-icon { color: #4f46e5; }
+.settings-nav-trigger:focus-visible { outline: 2px solid #4f46e5; outline-offset: 3px; }
+.settings-card { border: 1px solid #e2e8f0; border-radius: 1.5rem; background: #fff; box-shadow: 0 20px 45px rgba(15, 23, 42, 0.05); padding: 1.75rem; position: relative; z-index: 0; }
+.settings-panel { position: relative; }
