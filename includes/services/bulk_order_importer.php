@@ -1,0 +1,119 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Bulk Order Database Import Worker
+ * Modular component extracted from includes/services/bulk_order_service.php respecting Rule 3.
+ * 
+ * @version 1.0.0
+ */
+
+class BulkOrderImporter
+{
+    public static function importBatch(PDO $pdo, array $rows, array $batchMeta = [], array $actor = []): array
+    {
+        BulkOrderService::ensureSchema($pdo);
+        $dupAction = $batchMeta['duplicate_action'] ?? 'allow';
+        $defaultProductId = (int)($batchMeta['default_product_id'] ?? 0);
+        $landingPageId = !empty($batchMeta['landing_page_id']) ? (int)$batchMeta['landing_page_id'] : null;
+        $fbPageId = !empty($batchMeta['fb_page_id']) ? (int)$batchMeta['fb_page_id'] : null;
+        $fbPageName = null;
+        if ($fbPageId !== null && $fbPageId > 0) {
+            try {
+                $fStmt = $pdo->prepare('SELECT id, name FROM fb_pages WHERE id = ? LIMIT 1');
+                $fStmt->execute([$fbPageId]);
+                $fbRow = $fStmt->fetch(PDO::FETCH_ASSOC);
+                $fbPageName = $fbRow ? (string)($fbRow['name'] ?? '') : null;
+                if (!$fbRow) $fbPageId = null;
+            } catch (Throwable) { $fbPageId = null; }
+        }
+        $employeeId = !empty($batchMeta['assigned_employee_id']) ? (int)$batchMeta['assigned_employee_id'] : (($actor['type'] ?? '') === 'employee' ? (int)($actor['id'] ?? 0) : null);
+        if ($employeeId === 0) $employeeId = null;
+        $defaultStatus = !empty($batchMeta['default_status']) ? trim((string)$batchMeta['default_status']) : (!empty($batchMeta['status']) ? trim((string)$batchMeta['status']) : 'processing');
+        $courierProvider = strtolower(trim((string)($batchMeta['courier_provider'] ?? 'steadfast')));
+        $batchCode = 'BAT-' . date('Ymd-His') . '-' . mt_rand(100, 999);
+        $tenantId = max(1, (int)($batchMeta['tenant_id'] ?? $actor['tenant_id'] ?? (function_exists('baby_katha_current_tenant_id') ? baby_katha_current_tenant_id() : 1)));
+        $tCond = BulkOrderService::getTenantClause('', $tenantId);
+
+        $sourceFilename = 'bulk_wizard'; $sourceLabel = 'মেগা বাল্ক পেস্ট';
+        if ($landingPageId !== null && $landingPageId > 0) {
+            try {
+                $lpStmt = $pdo->prepare('SELECT id, filename, title FROM landing_pages WHERE id = ? LIMIT 1');
+                $lpStmt->execute([$landingPageId]);
+                if ($lp = $lpStmt->fetch(PDO::FETCH_ASSOC)) {
+                    $sourceFilename = $lp['filename'] ?: 'bulk_wizard'; $sourceLabel = $lp['title'] ?: $sourceFilename;
+                } else { $landingPageId = null; }
+            } catch (Throwable) { $landingPageId = null; }
+        } elseif ($fbPageName !== null) {
+            $sourceFilename = 'FB: ' . $fbPageName; $sourceLabel = 'FB: ' . $fbPageName;
+        }
+
+        $orderStmt = $pdo->prepare("INSERT INTO orders (tenant_id, order_number, customer_name, customer_phone, shipping_address, billing_address, total_amount, status, source_landing_page_id, source_filename, access_token, assigned_employee_id, fb_page_id, fb_page_name, courier_provider) VALUES (:tenant_id, :order_number, :customer_name, :customer_phone, :shipping_address, :billing_address, :total_amount, :status, :lp_id, :source_filename, :access_token, :emp_id, :fb_page_id, :fb_page_name, :courier_provider)");
+        $itemStmt = $pdo->prepare("INSERT INTO order_items (order_id, product_id, quantity, price_per_unit) VALUES (:order_id, :product_id, :quantity, :price_per_unit)");
+        $noteStmt = $pdo->prepare("INSERT INTO order_notes (order_id, admin_id, note, created_at) VALUES (:order_id, :admin_id, :note, NOW())");
+        $createdCount = 0; $skippedCount = 0; $failedCount = 0; $createdOrders = [];
+
+        foreach ($rows as $r) {
+            $phone = trim((string)($r['customer_phone'] ?? '')); $address = trim((string)($r['shipping_address'] ?? ''));
+            $district = trim((string)($r['district'] ?? '')); $thana = trim((string)($r['thana'] ?? '')); $name = trim((string)($r['customer_name'] ?? ''));
+            $amount = (float)($r['amount'] ?? 0.0); $qty = max(1, (int)($r['quantity'] ?? 1)); $productId = (int)($r['product_id'] ?? $defaultProductId);
+            $note = trim((string)($r['note'] ?? '')); $color = trim((string)($r['color'] ?? '')); $size = trim((string)($r['size'] ?? ''));
+
+            if ($phone === '' || mb_strlen($address) < 2) { $failedCount++; continue; }
+            if ($dupAction === 'skip') {
+                $chk = $pdo->prepare("SELECT id FROM orders WHERE customer_phone = ? AND {$tCond} LIMIT 1");
+                $chk->execute([$phone]);
+                if ($chk->fetch()) { $skippedCount++; continue; }
+            }
+
+            $fullAddress = $address;
+            $locParts = array_filter([$thana, $district]);
+            if (!empty($locParts) && !str_contains($fullAddress, $district)) $fullAddress .= ", " . implode(', ', $locParts);
+            if ($size !== '') $fullAddress .= "
+সাইজ: " . $size;
+            if ($color !== '') $fullAddress .= " (কালার: " . $color . ")";
+
+            try {
+                $pdo->beginTransaction();
+                $tempNum = 'AR-' . time() . '-' . mt_rand(100, 999);
+                $orderStmt->execute([
+                    'tenant_id' => $tenantId, 'order_number' => $tempNum, 'customer_name' => $name !== '' ? $name : 'সম্মানিত গ্রাহক',
+                    'customer_phone' => $phone, 'shipping_address' => $fullAddress, 'billing_address' => $address,
+                    'total_amount' => number_format($amount, 2, '.', ''), 'status' => ($defaultStatus === 'push_courier') ? 'processing' : $defaultStatus,
+                    'lp_id' => $landingPageId, 'source_filename' => $sourceFilename, 'access_token' => bin2hex(random_bytes(24)),
+                    'emp_id' => $employeeId, 'fb_page_id' => $fbPageId, 'fb_page_name' => $fbPageName, 'courier_provider' => $courierProvider,
+                ]);
+                $orderId = (int)$pdo->lastInsertId();
+                $orderNumber = 'AR-' . $orderId;
+                $pdo->prepare('UPDATE orders SET order_number = :num WHERE id = :id')->execute(['num' => $orderNumber, 'id' => $orderId]);
+
+                if ($productId > 0) {
+                    $itemStmt->execute(['order_id' => $orderId, 'product_id' => $productId, 'quantity' => $qty, 'price_per_unit' => number_format($qty > 0 ? ($amount / $qty) : $amount, 2, '.', '')]);
+                }
+
+                $audit = ["স্মার্ট বাল্ক ইমপোর্ট ({$batchCode})", "এন্ট্রিকারী: " . ($actor['name'] ?? 'Admin')];
+                if ($employeeId) $audit[] = "অ্যাসাইনড এমপ্লয়ী আইডি: #{$employeeId}";
+                if ($fbPageName) $audit[] = "ফেসবুক পেজ: {$fbPageName}";
+                if ($note !== '') $audit[] = "নোট: {$note}";
+                $noteStmt->execute(['order_id' => $orderId, 'admin_id' => 1, 'note' => implode(' | ', $audit)]);
+                $pdo->commit();
+
+                if ($defaultStatus === 'push_courier') {
+                    try { CourierDispatchService::pushOrderToCourier($pdo, $orderId, $courierProvider, ['note' => $note], (string)($actor['name'] ?? 'Admin')); } catch (Throwable) {}
+                }
+                $createdCount++;
+                $createdOrders[] = ['id' => $orderId, 'order_number' => $orderNumber, 'customer_name' => $name, 'customer_phone' => $phone, 'amount' => $amount];
+            } catch (Throwable) {
+                if ($pdo->inTransaction()) $pdo->rollBack();
+                $failedCount++;
+            }
+        }
+
+        try {
+            $logStmt = $pdo->prepare("INSERT INTO bulk_import_logs (tenant_id, batch_code, actor_type, actor_id, actor_name, total_rows, created_count, skipped_count, failed_count, source_landing_page_id, source_label, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())");
+            $logStmt->execute([$tenantId, $batchCode, (string)($actor['type'] ?? 'admin'), (int)($actor['id'] ?? 0), (string)($actor['name'] ?? 'Admin'), count($rows), $createdCount, $skippedCount, $failedCount, $landingPageId, $sourceLabel]);
+        } catch (Throwable) {}
+
+        return ['success' => true, 'batch_code' => $batchCode, 'total' => count($rows), 'created' => $createdCount, 'skipped' => $skippedCount, 'failed' => $failedCount, 'orders' => $createdOrders];
+    }
+}
