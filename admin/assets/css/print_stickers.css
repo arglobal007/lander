@@ -1,0 +1,18 @@
+/**
+ * Enterprise A4 12-Up Sticker Sheet Styles
+ * @version 1.0.0
+ */
+body { font-family: 'Hind Siliguri', sans-serif; background: #f8fafc; margin: 0; padding: 0; }
+.font-mono { font-family: 'JetBrains Mono', monospace; }
+@page { size: A4 portrait; margin: 6mm 4mm 6mm 4mm; }
+@media screen {
+    .sheet { width: 210mm; min-height: 297mm; margin: 15px auto; background: white; box-shadow: 0 4px 20px rgba(0,0,0,0.08); padding: 4mm 3mm; box-sizing: border-box; }
+}
+@media print {
+    body { background: white !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .no-print { display: none !important; }
+    .sheet { width: 100% !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; page-break-after: always; break-after: page; }
+    .sticker-card { break-inside: avoid; page-break-inside: avoid; }
+}
+.stickers-grid { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(4, 70mm); gap: 2.5mm; width: 100%; }
+.sticker-card { box-sizing: border-box; height: 70mm; border: 1.5px dashed #4b5563; border-radius: 6px; padding: 2.5mm 3mm; position: relative; background: #fff; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
