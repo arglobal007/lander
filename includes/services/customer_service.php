@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/customer_rfm_calculator.php';
+
 /**
  * Customer Intelligence & RFM Segmentation Service
  * Implements Recency, Frequency, Monetary (RFM) analytics, Customer Lifetime Value (LTV),
@@ -105,11 +107,12 @@ class CustomerService
             $recencyDays = max(0, (int)($r['recency_days'] ?? 0));
             $aov = $ordersCount > 0 ? round($ltv / $ordersCount, 2) : 0.0;
 
-            $rScore = $recencyDays <= 15 ? 5 : ($recencyDays <= 30 ? 4 : ($recencyDays <= 60 ? 3 : ($recencyDays <= 120 ? 2 : 1)));
-            $fScore = $ordersCount >= 10 ? 5 : ($ordersCount >= 6 ? 4 : ($ordersCount >= 3 ? 3 : ($ordersCount === 2 ? 2 : 1)));
-            $mScore = $ltv >= 20000 ? 5 : ($ltv >= 10000 ? 4 : ($ltv >= 5000 ? 3 : ($ltv >= 2000 ? 2 : 1)));
-            $segmentKey = ($rScore >= 4 && $fScore >= 3) ? 'champion' : ($fScore >= 3 ? 'loyal' : (($rScore >= 4 && $fScore <= 2) ? 'new' : (($rScore <= 2 && $fScore >= 2) ? 'at_risk' : ($rScore <= 2 ? 'inactive' : 'regular'))));
-            $churnRisk = ($recencyDays > 120 && $ordersCount >= 2) ? 'high' : (($recencyDays > 60 && $ordersCount >= 2) ? 'medium' : 'low');
+            $scores = CustomerRfmCalculator::computeScores($recencyDays, $ordersCount, $ltv);
+            $rScore = $scores['r_score'];
+            $fScore = $scores['f_score'];
+            $mScore = $scores['m_score'];
+            $segmentKey = $scores['segment'];
+            $churnRisk = $scores['churn_risk'];
 
             $totalLtv += $ltv;
             if ($ordersCount > 1) $repeatCount++;
@@ -158,42 +161,6 @@ class CustomerService
 
     public static function getCustomerOrders(PDO $pdo, string $phone, ?int $tenantId = null): array
     {
-        $clean = self::cleanPhone($phone);
-        if ($clean === '') return [];
-
-        if ($tenantId === null && function_exists('baby_katha_current_tenant_id')) {
-            $tenantId = baby_katha_current_tenant_id();
-        }
-
-        $params = [$clean, '0' . ltrim($clean, '0'), "%$clean%"];
-        $sql = "SELECT id, order_number, total_amount, status, shipping_address, order_date
-                FROM orders
-                WHERE (customer_phone = ? OR customer_phone = ? OR customer_phone LIKE ?)";
-
-        try {
-            require_once dirname(__DIR__) . '/services/trash_service.php';
-            if (class_exists('TrashService') && TrashService::hasDeletedAtColumn($pdo)) {
-                $sql .= " AND deleted_at IS NULL";
-            }
-        } catch (Throwable $e) {}
-
-        if ($tenantId !== null && $tenantId > 0) {
-            if ($tenantId === 1) {
-                $sql .= " AND (tenant_id = 1 OR tenant_id IS NULL OR tenant_id = 0)";
-            } else {
-                $sql .= " AND tenant_id = ?";
-                $params[] = $tenantId;
-            }
-        }
-        $sql .= " ORDER BY id DESC LIMIT 20";
-
-        try {
-            $stmt = $pdo->prepare($sql);
-            $stmt->execute($params);
-            return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
-        } catch (Throwable $e) {
-            error_log('[CustomerService::getCustomerOrders] ' . $e->getMessage());
-            return [];
-        }
+        return CustomerRfmCalculator::getCustomerOrders($pdo, $phone, $tenantId);
     }
 }

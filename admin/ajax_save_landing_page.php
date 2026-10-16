@@ -1,5 +1,11 @@
 <?php
 require_once __DIR__ . '/../system/bootstrap.php';
+require_once __DIR__ . '/includes/helpers/landing_compiler_helper.php';
+require_once __DIR__ . '/../includes/services/landing_slug_service.php';
+require_once __DIR__ . '/includes/services/landing_pages_service.php';
+require_once __DIR__ . '/includes/helpers/landing_save_db_helper.php';
+
+baby_katha_require_admin();
 
 // Backward compatibility for PHP < 8
 if (!function_exists('str_ends_with')) {
@@ -13,34 +19,9 @@ if (!function_exists('str_ends_with')) {
     }
 }
 
-if (!function_exists('lander_compile_visual_structure_html')) {
-    function lander_compile_visual_structure_html(array $sections): string {
-        $chunks = [];
-        foreach ($sections as $entry) {
-            if (!is_array($entry)) {
-                continue;
-            }
-
-            $status = strtolower(trim((string)($entry['visibility_status'] ?? 'visible')));
-            if ($status === 'hidden') {
-                continue;
-            }
-
-            $html = (string)($entry['html_code'] ?? '');
-            if ($html === '') {
-                continue;
-            }
-
-            $chunks[] = $html;
-        }
-
-        return implode("\n\n", $chunks);
-    }
-}
-
 header('Content-Type: application/json; charset=utf-8');
 
-$landingDir = __DIR__ . '/../landing/';
+$landingDir = LandingSlugService::getLandingDirectory();
 
 $sendResponse = static function (int $statusCode, array $payload): void {
     http_response_code($statusCode);
@@ -55,25 +36,32 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     ]);
 }
 
-$fileName             = baby_katha_array_string($_POST, 'filename');
-$fileContent          = baby_katha_array_string($_POST, 'content', '', false);
-$editorModeInput      = strtolower(baby_katha_array_string($_POST, 'editor_mode', 'code'));
-$pageStructureInput   = baby_katha_array_string($_POST, 'page_structure_json', '', false);
+$rawFileName          = baby_katha_array_string($_POST, 'filename');
+$originalFileName     = basename(baby_katha_array_string($_POST, 'original_filename'));
+$contentBase64        = baby_katha_array_string($_POST, 'content_base64', '', false);
+if ($contentBase64 !== '') {
+    $fileContent = base64_decode($contentBase64) ?: '';
+} else {
+    $fileContent = baby_katha_array_string($_POST, 'content', '', false);
+}
+$editorModeInput       = strtolower(baby_katha_array_string($_POST, 'editor_mode', 'code'));
+$pageStructureBase64   = baby_katha_array_string($_POST, 'page_structure_json_base64', '', false);
+if ($pageStructureBase64 !== '') {
+    $pageStructureInput = base64_decode($pageStructureBase64) ?: '';
+} else {
+    $pageStructureInput   = baby_katha_array_string($_POST, 'page_structure_json', '', false);
+}
 $decodedStructure     = null;
 $shouldPersistStructure = ($editorModeInput === 'visual');
 $pageStructureJson    = '';
 $structureSaveWarning = null;
 
-$fileName = basename($fileName);
+$fileName = LandingSlugService::formatFilename($rawFileName);
 if ($fileName === '') {
     $sendResponse(422, [
         'success' => false,
-        'message' => 'File name cannot be empty.',
+        'message' => 'File name / slug cannot be empty.',
     ]);
-}
-
-if (!str_ends_with($fileName, '.php')) {
-    $fileName .= '.php';
 }
 
 if ($pageStructureInput !== '') {
@@ -87,14 +75,53 @@ if ($pageStructureInput !== '') {
     $pageStructureJson = '[]';
 }
 
-if ($decodedStructure !== null && $shouldPersistStructure) {
-    $compiledHtml = lander_compile_visual_structure_html($decodedStructure);
-    if ($compiledHtml !== '') {
-        $fileContent = $compiledHtml;
+$pdo = null;
+try {
+    $pdo = baby_katha_db();
+} catch (Throwable $e) {
+    $pdo = null;
+}
+
+$activeTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
+
+if ($activeTenantId > 1 && $pdo) {
+    if ($originalFileName !== '' && !lander_can_manage_page($pdo, $originalFileName, $activeTenantId)) {
+        $sendResponse(403, [
+            'success' => false,
+            'message' => 'এই ল্যান্ডিং পেজটি পরিবর্তন করার অনুমতি আপনার নেই।',
+        ]);
+    }
+    if ($originalFileName === '' && is_file($landingDir . $fileName)) {
+        $sendResponse(422, [
+            'success' => false,
+            'message' => "এই নামে ({$fileName}) ইতিমধ্যে একটি পেজ বিদ্যমান। অন্য একটি নাম দিন।",
+        ]);
+    }
+}
+
+$isRenamed = ($originalFileName !== '' && $originalFileName !== $fileName);
+
+if ($isRenamed && $pdo) {
+    $check = LandingSlugService::checkSlugAvailability($pdo, $fileName, $originalFileName);
+    if (!$check['available']) {
+        $sendResponse(422, [
+            'success' => false,
+            'message' => $check['message'] ?? 'নির্বাচিত স্লাগটি পাওয়া যাচ্ছে না বা ইতিমধ্যে ব্যবহৃত হচ্ছে।',
+        ]);
     }
 }
 
 $filePath = $landingDir . $fileName;
+$existingDiskContent = (is_file($filePath) && is_readable($filePath)) ? (string)file_get_contents($filePath) : '';
+
+if ($decodedStructure !== null && $shouldPersistStructure) {
+    $compiledHtml = lander_compile_visual_structure_html($decodedStructure);
+    if ($compiledHtml !== '') {
+        $fileContent = lander_build_full_landing_document($compiledHtml, $fileName, $existingDiskContent ?: $fileContent);
+    }
+} elseif ($fileContent !== '' && stripos($fileContent, '<!DOCTYPE') === false && stripos($fileContent, '<html') === false) {
+    $fileContent = lander_build_full_landing_document($fileContent, $fileName, $existingDiskContent);
+}
 
 if (file_put_contents($filePath, $fileContent) === false) {
     $sendResponse(500, [
@@ -103,34 +130,41 @@ if (file_put_contents($filePath, $fileContent) === false) {
     ]);
 }
 
-$pdo = null;
-try {
-    $pdo = baby_katha_db();
-} catch (Throwable $e) {
-    $pdo = null;
-}
-
-if ($shouldPersistStructure) {
+if ($isRenamed) {
+    $oldFilePath = $landingDir . $originalFileName;
+    if (is_file($oldFilePath)) {
+        @unlink($oldFilePath);
+    }
     if ($pdo) {
-        try {
-            baby_katha_fetch_landing_page($pdo, $fileName);
-            $stmt = $pdo->prepare('UPDATE landing_pages SET page_structure = :structure WHERE filename = :filename LIMIT 1');
-            $stmt->execute([
-                'structure' => $pageStructureJson,
-                'filename' => $fileName,
-            ]);
-        } catch (Throwable $dbException) {
-            $structureSaveWarning = 'Visual layout metadata could not be saved to the database.';
-        }
-    } else {
-        $structureSaveWarning = 'Visual layout metadata could not be saved to the database.';
+        LandingSlugService::migrateDatabaseReferences($pdo, $originalFileName, $fileName);
     }
 }
 
+if ($pdo) {
+    $structureSaveWarning = LandingSaveDbHelper::sync_landing_page_meta(
+        $pdo,
+        $fileName,
+        $activeTenantId,
+        $shouldPersistStructure,
+        $pageStructureJson,
+        $_POST
+    );
+} elseif ($shouldPersistStructure) {
+    $structureSaveWarning = 'Visual layout metadata could not be saved to the database.';
+}
+
+$urls = LandingSlugService::buildPublicUrls($fileName);
+
 $response = [
     'success' => true,
-    'message' => 'Landing page saved successfully.',
+    'message' => $isRenamed 
+        ? "পেজের স্লাগ সফলভাবে পরিবর্তন করা হয়েছে! নতুন লিংক: {$urls['relative_url']}" 
+        : 'Landing page saved successfully.',
     'filename' => $fileName,
+    'renamed' => $isRenamed,
+    'old_filename' => $originalFileName,
+    'clean_slug' => $urls['clean_slug'],
+    'urls' => $urls,
     'mode' => 'edit',
     'saved_at' => date(DATE_ATOM),
 ];
