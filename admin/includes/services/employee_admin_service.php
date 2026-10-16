@@ -1,0 +1,185 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Staff & Roles Service Layer (Admin)
+ * Governs employee CRUD, landing page assignments, role resolution, and KPI aggregation.
+ * Strictly < 240 lines (FAANG Modular Rule 3).
+ */
+class EmployeeAdminService
+{
+    /**
+     * Normalize landing page IDs to valid tenant IDs.
+     * @return int[]
+     */
+    public static function collectValidLandingPageIds(PDO $pdo, $rawIds, int $tenantId = 1): array
+    {
+        if (!is_array($rawIds)) return [];
+        $ids = array_values(array_unique(array_filter(array_map(static fn($v) => is_numeric($v) ? (int)$v : 0, $rawIds), static fn($v) => $v > 0)));
+        if (empty($ids)) return [];
+
+        $placeholders = implode(',', array_fill(0, count($ids), '?'));
+        $stmt = $pdo->prepare("SELECT id FROM landing_pages WHERE id IN ($placeholders) AND tenant_id = ?");
+        $stmt->execute(array_merge($ids, [$tenantId]));
+        return array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN));
+    }
+
+    /**
+     * Replace all landing page assignments for an employee.
+     */
+    public static function syncLandingPages(PDO $pdo, int $employeeId, array $landingPageIds): void
+    {
+        $pdo->prepare('DELETE FROM landing_page_assignments WHERE employee_id = :emp_id')->execute(['emp_id' => $employeeId]);
+        if (empty($landingPageIds)) return;
+
+        $ins = $pdo->prepare('INSERT INTO landing_page_assignments (employee_id, landing_page_id) VALUES (:emp_id, :lp_id)');
+        foreach ($landingPageIds as $lpId) {
+            $ins->execute(['emp_id' => $employeeId, 'lp_id' => $lpId]);
+        }
+    }
+
+    /**
+     * Resolve role key to employee_roles ID.
+     */
+    public static function resolveRoleId(PDO $pdo, string $roleKey, string $roleLabel): ?int
+    {
+        $key = trim($roleKey);
+        if ($key === '') return null;
+        $label = $roleLabel !== '' ? $roleLabel : ucwords(str_replace('_', ' ', $key));
+        $pdo->prepare('INSERT INTO employee_roles (role_key, role_name) VALUES (:k, :n) ON DUPLICATE KEY UPDATE role_name = VALUES(role_name)')->execute(['k' => $key, 'n' => $label]);
+        $sel = $pdo->prepare('SELECT id FROM employee_roles WHERE role_key = :k LIMIT 1');
+        $sel->execute(['k' => $key]);
+        $val = $sel->fetchColumn();
+        return $val !== false ? (int)$val : null;
+    }
+
+    /**
+     * Fetch all landing pages for tenant.
+     */
+    public static function getLandingPages(PDO $pdo, int $tenantId): array
+    {
+        try {
+            $stmt = $pdo->prepare("SELECT id, COALESCE(NULLIF(title, ''), filename) AS title, filename FROM landing_pages WHERE tenant_id = :tid ORDER BY title ASC");
+            $stmt->execute(['tid' => $tenantId]);
+            return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        } catch (Throwable $e) {
+            return [];
+        }
+    }
+
+    /**
+     * Fetch list of employees with assigned landing page badges.
+     */
+    public static function getEmployeesList(PDO $pdo, int $tenantId): array
+    {
+        $sql = "SELECT e.id, e.name, e.email, e.created_at, COALESCE(er.role_key, '') AS role,
+                       COALESCE(lp_summary.landing_page_titles, '') AS landing_page_titles
+                FROM employees AS e
+                LEFT JOIN employee_roles AS er ON er.id = e.role_id
+                LEFT JOIN (
+                    SELECT lpa.employee_id, GROUP_CONCAT(DISTINCT COALESCE(NULLIF(lp.title, ''), lp.filename) ORDER BY COALESCE(NULLIF(lp.title, ''), lp.filename) SEPARATOR '||') AS landing_page_titles
+                    FROM landing_page_assignments AS lpa
+                    INNER JOIN landing_pages AS lp ON lp.id = lpa.landing_page_id
+                    GROUP BY lpa.employee_id
+                ) AS lp_summary ON lp_summary.employee_id = e.id
+                WHERE e.tenant_id = :tid ORDER BY e.created_at DESC";
+        try {
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute(['tid' => $tenantId]);
+            $rows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+
+            $result = [];
+            foreach ($rows as $r) {
+                $rawTitles = (string)($r['landing_page_titles'] ?? '');
+                $titles = $rawTitles !== '' ? array_values(array_filter(array_map('trim', explode('||', $rawTitles)))) : [];
+                $result[] = [
+                    'id' => (int)$r['id'],
+                    'name' => $r['name'],
+                    'email' => $r['email'],
+                    'role' => $r['role'],
+                    'created_at' => $r['created_at'],
+                    'landing_pages' => array_map(static fn($t) => ['title' => $t], $titles),
+                ];
+            }
+            return $result;
+        } catch (Throwable $e) {
+            return [];
+        }
+    }
+
+    /**
+     * Aggregate daily KPI performance for each employee.
+     * Strictly synchronized with Asia/Dhaka UTC+6 boundaries and multi-tenant isolation.
+     */
+    public static function getEmployeesPerformance(PDO $pdo, int $tenantId): array
+    {
+        require_once __DIR__ . '/employee_admin_performance_helper.php';
+        return EmployeeAdminPerformanceHelper::getPerformance($pdo, $tenantId);
+    }
+
+
+    /**
+     * Create a new employee with transactions.
+     */
+    public static function createEmployee(PDO $pdo, int $tenantId, array $payload): void
+    {
+        $pdo->beginTransaction();
+        try {
+            $chk = $pdo->prepare('SELECT COUNT(*) FROM employees WHERE email = :email');
+            $chk->execute(['email' => $payload['email']]);
+            if ((int)$chk->fetchColumn() > 0) throw new RuntimeException('Another employee already uses that email address.');
+
+            $ins = $pdo->prepare('INSERT INTO employees (tenant_id, name, email, password_hash, role_id) VALUES (:tid, :name, :email, :pwd, :rid)');
+            $ins->execute(['tid' => $tenantId, 'name' => $payload['name'], 'email' => $payload['email'], 'pwd' => $payload['password_hash'], 'rid' => $payload['role_id']]);
+            $empId = (int)$pdo->lastInsertId();
+            self::syncLandingPages($pdo, $empId, $payload['landing_page_ids']);
+            $pdo->commit();
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            throw $e;
+        }
+    }
+
+    /**
+     * Update existing employee details and assignments.
+     */
+    public static function updateEmployee(PDO $pdo, int $empId, array $payload): void
+    {
+        $pdo->beginTransaction();
+        try {
+            $chk = $pdo->prepare('SELECT COUNT(*) FROM employees WHERE email = :email AND id <> :id');
+            $chk->execute(['email' => $payload['email'], 'id' => $empId]);
+            if ((int)$chk->fetchColumn() > 0) throw new RuntimeException('Another employee already uses that email address.');
+
+            if (!empty($payload['password_hash'])) {
+                $upd = $pdo->prepare('UPDATE employees SET name = :name, email = :email, role_id = :rid, password_hash = :pwd WHERE id = :id');
+                $upd->execute(['name' => $payload['name'], 'email' => $payload['email'], 'rid' => $payload['role_id'], 'pwd' => $payload['password_hash'], 'id' => $empId]);
+            } else {
+                $upd = $pdo->prepare('UPDATE employees SET name = :name, email = :email, role_id = :rid WHERE id = :id');
+                $upd->execute(['name' => $payload['name'], 'email' => $payload['email'], 'rid' => $payload['role_id'], 'id' => $empId]);
+            }
+
+            self::syncLandingPages($pdo, $empId, $payload['landing_page_ids']);
+            $pdo->commit();
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            throw $e;
+        }
+    }
+
+    /**
+     * Delete employee and assignments.
+     */
+    public static function deleteEmployee(PDO $pdo, int $empId): void
+    {
+        $pdo->beginTransaction();
+        try {
+            $pdo->prepare('DELETE FROM landing_page_assignments WHERE employee_id = :id')->execute(['id' => $empId]);
+            $pdo->prepare('DELETE FROM employees WHERE id = :id')->execute(['id' => $empId]);
+            $pdo->commit();
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            throw $e;
+        }
+    }
+}

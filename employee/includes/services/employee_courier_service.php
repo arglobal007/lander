@@ -4,9 +4,9 @@ declare(strict_types=1);
 /**
  * Employee Personal Courier & Attempt Fulfillment Service
  * Scoped tracking, delivery attempts (1st, 2nd, 3rd+), rider communication, and notes.
- * Strictly adheres to FAANG multi-tenant modularity (< 200 lines, Rule 3 compliant).
+ * Strictly adheres to FAANG multi-tenant modularity (< 140 lines, Rule 3 compliant).
  * 
- * @version 3.382.0 (SemVer 2.0.0)
+ * @version 3.383.0 (SemVer 2.0.0)
  */
 
 require_once __DIR__ . '/../../../includes/services/courier_dispatch_service.php';
@@ -15,6 +15,7 @@ require_once __DIR__ . '/../../../admin/includes/courier/Steadfast.php';
 require_once __DIR__ . '/../../../admin/includes/courier/Pathao.php';
 require_once __DIR__ . '/employee_courier_tracker.php';
 require_once __DIR__ . '/employee_courier_attempt_helper.php';
+require_once __DIR__ . '/employee_courier_query_helper.php';
 
 class EmployeeCourierService
 {
@@ -94,84 +95,14 @@ class EmployeeCourierService
 
     public function getSummary(): array
     {
-        CourierDispatchService::ensureSchema($this->pdo);
         [$scopeSql, $scopeParams] = $this->buildScopeSql();
-        $del = TrashService::hasDeletedAtColumn($this->pdo) ? ' AND o.deleted_at IS NULL ' : '';
-        $join = $this->getJoinClause();
-        [$sToday, $eToday] = $this->getTodayDateBounds();
-        $todayDelivCond = "((o.assigned_for_delivery_at >= '{$sToday}' AND o.assigned_for_delivery_at <= '{$eToday}') OR (o.last_attempt_at >= '{$sToday}' AND o.last_attempt_at <= '{$eToday}') OR LOWER(o.courier_status) IN ('delivering','out_for_delivery','assigned_for_delivery'))";
-
-        $summary = ['ready_count' => 0, 'ready_cod' => 0.0, 'delivery_day_count' => 0, 'delivery_day_cod' => 0.0, 'attempt_1_count' => 0, 'attempt_1_cod' => 0.0, 'attempt_2_count' => 0, 'attempt_2_cod' => 0.0, 'attempt_3_count' => 0, 'attempt_3_cod' => 0.0, 'transit_count' => 0, 'transit_cod' => 0.0, 'delivered_count' => 0, 'delivered_cod' => 0.0, 'returned_count' => 0, 'returned_cod' => 0.0, 'all_count' => 0, 'all_cod' => 0.0];
-
-        try {
-            $activePushed = "((o.consignment_id IS NOT NULL AND o.consignment_id != '') OR LOWER(o.status) IN ('courier','shipped')) AND LOWER(o.status) NOT IN ('delivered','returned','canceled','cancelled')";
-            $notFin = "AND LOWER(o.status) NOT IN ('delivered','returned','canceled','cancelled')";
-            $sql = "SELECT COUNT(DISTINCT CASE WHEN (o.consignment_id IS NULL OR o.consignment_id = '') {$notFin} THEN o.id END) AS ready_count, SUM(CASE WHEN (o.consignment_id IS NULL OR o.consignment_id = '') {$notFin} THEN o.total_amount ELSE 0 END) AS ready_cod, COUNT(DISTINCT CASE WHEN {$activePushed} AND {$todayDelivCond} THEN o.id END) AS delivery_day_count, SUM(CASE WHEN {$activePushed} AND {$todayDelivCond} THEN o.total_amount ELSE 0 END) AS delivery_day_cod, COUNT(DISTINCT CASE WHEN {$activePushed} AND o.delivery_attempt = 1 THEN o.id END) AS attempt_1_count, SUM(CASE WHEN {$activePushed} AND o.delivery_attempt = 1 THEN o.total_amount ELSE 0 END) AS attempt_1_cod, COUNT(DISTINCT CASE WHEN {$activePushed} AND o.delivery_attempt = 2 THEN o.id END) AS attempt_2_count, SUM(CASE WHEN {$activePushed} AND o.delivery_attempt = 2 THEN o.total_amount ELSE 0 END) AS attempt_2_cod, COUNT(DISTINCT CASE WHEN {$activePushed} AND o.delivery_attempt >= 3 THEN o.id END) AS attempt_3_count, SUM(CASE WHEN {$activePushed} AND o.delivery_attempt >= 3 THEN o.total_amount ELSE 0 END) AS attempt_3_cod, COUNT(DISTINCT CASE WHEN {$activePushed} AND (o.delivery_attempt IS NULL OR o.delivery_attempt = 0) THEN o.id END) AS transit_count, SUM(CASE WHEN {$activePushed} AND (o.delivery_attempt IS NULL OR o.delivery_attempt = 0) THEN o.total_amount ELSE 0 END) AS transit_cod, COUNT(DISTINCT CASE WHEN LOWER(o.status) = 'delivered' THEN o.id END) AS delivered_count, SUM(CASE WHEN LOWER(o.status) = 'delivered' THEN o.total_amount ELSE 0 END) AS delivered_cod, COUNT(DISTINCT CASE WHEN LOWER(o.status) IN ('returned','canceled','cancelled') THEN o.id END) AS returned_count, SUM(CASE WHEN LOWER(o.status) IN ('returned','canceled','cancelled') THEN o.total_amount ELSE 0 END) AS returned_cod, COUNT(DISTINCT o.id) AS all_count, SUM(o.total_amount) AS all_cod FROM orders o {$join} WHERE {$scopeSql} {$del}";
-            $stmt = $this->pdo->prepare($sql);
-            $stmt->execute($scopeParams);
-            $row = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
-            foreach (['ready', 'delivery_day', 'attempt_1', 'attempt_2', 'attempt_3', 'transit', 'delivered', 'returned', 'all'] as $k) {
-                $summary[$k . '_count'] = (int)($row[$k . '_count'] ?? 0);
-                $summary[$k . '_cod'] = (float)($row[$k . '_cod'] ?? 0);
-            }
-        } catch (Throwable $e) { error_log('[EmployeeCourierService::getSummary] ' . $e->getMessage()); }
-        return $summary;
+        return EmployeeCourierQueryHelper::getSummary($this->pdo, $scopeSql, $scopeParams, $this->getJoinClause(), $this->getTodayDateBounds());
     }
 
     public function listParcels(string $tab = 'all', string $search = '', int $limit = 100): array
     {
-        CourierDispatchService::ensureSchema($this->pdo);
         [$scopeSql, $scopeParams] = $this->buildScopeSql();
-        $where = [$scopeSql]; $params = $scopeParams;
-        if (TrashService::hasDeletedAtColumn($this->pdo)) $where[] = "o.deleted_at IS NULL";
-
-        $activePushed = "((o.consignment_id IS NOT NULL AND o.consignment_id != '') OR LOWER(o.status) IN ('courier','shipped')) AND LOWER(o.status) NOT IN ('delivered','returned','canceled','cancelled')";
-        $matchTab = [
-            'ready' => "(o.consignment_id IS NULL OR o.consignment_id = '') AND LOWER(o.status) NOT IN ('delivered','returned','canceled','cancelled')",
-            'pending_booking' => "(o.consignment_id IS NULL OR o.consignment_id = '') AND LOWER(o.status) NOT IN ('delivered','returned','canceled','cancelled')",
-            'attempt_1' => "{$activePushed} AND o.delivery_attempt = 1",
-            'attempt_2' => "{$activePushed} AND o.delivery_attempt = 2",
-            'attempt_3' => "{$activePushed} AND o.delivery_attempt >= 3",
-            'transit' => "{$activePushed} AND (o.delivery_attempt IS NULL OR o.delivery_attempt = 0)",
-            'delivered' => "LOWER(o.status) = 'delivered'",
-            'returned' => "LOWER(o.status) IN ('returned','canceled','cancelled')",
-        ];
-
-        if (isset($matchTab[$tab])) {
-            $where[] = $matchTab[$tab];
-        } elseif ($tab === 'delivery_day') {
-            [$sToday, $eToday] = $this->getTodayDateBounds();
-            $where[] = "{$activePushed} AND ((o.assigned_for_delivery_at >= '{$sToday}' AND o.assigned_for_delivery_at <= '{$eToday}') OR (o.last_attempt_at >= '{$sToday}' AND o.last_attempt_at <= '{$eToday}') OR LOWER(o.courier_status) IN ('delivering','out_for_delivery','assigned_for_delivery'))";
-        } elseif ($tab !== 'all') {
-            $where[] = "((o.consignment_id IS NOT NULL AND o.consignment_id != '') OR LOWER(o.status) IN ('courier','shipped','delivered','returned','canceled','cancelled'))";
-        }
-
-        if ($search !== '') {
-            $where[] = "(o.order_number LIKE ? OR o.customer_name LIKE ? OR o.customer_phone LIKE ? OR o.consignment_id LIKE ?)";
-            $q = '%' . $search . '%';
-            $params = array_merge($params, [$q, $q, $q, $q]);
-        }
-
-        $sql = "SELECT o.id, o.order_number, o.customer_name, o.customer_phone, o.shipping_address, o.total_amount, o.status, o.order_date, o.courier_provider, o.consignment_id, o.courier_tracking_code, o.courier_status, o.courier_fee, o.dispatched_at, o.notes, COALESCE(o.delivery_attempt, 0) AS delivery_attempt, o.assigned_for_delivery_at, o.rider_name, o.rider_phone, COALESCE(NULLIF(TRIM(lp.title), ''), NULLIF(TRIM(lp_fb.title), ''), NULLIF(TRIM(lp.filename), ''), 'Assigned Page') AS landing_page_title FROM orders o {$this->getJoinClause()} WHERE " . implode(' AND ', $where) . " GROUP BY o.id ORDER BY o.id DESC LIMIT {$limit}";
-
-        try {
-            $stmt = $this->pdo->prepare($sql);
-            $stmt->execute($params);
-            $rows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
-            $itemMap = EmployeeCourierAttemptHelper::loadOrderProducts($this->pdo, array_column($rows, 'id'));
-            foreach ($rows as &$r) {
-                $r['items_summary'] = implode(', ', array_values(array_unique($itemMap[$r['id']] ?? ['Product'])));
-                $rawLp = trim((string)($r['landing_page_title'] ?? ''));
-                if ($rawLp === '' || str_ends_with(strtolower($rawLp), '.php') || str_contains($rawLp, '-') || str_contains($rawLp, '_')) {
-                    $r['landing_page_title'] = ucwords(str_replace(['-', '_'], ' ', preg_replace('/.php$/i', '', $rawLp)));
-                }
-            }
-            unset($r);
-            return $rows;
-        } catch (Throwable $e) {
-            error_log('[EmployeeCourierService::listParcels] ' . $e->getMessage());
-            return [];
-        }
+        return EmployeeCourierQueryHelper::listParcels($this->pdo, $scopeSql, $scopeParams, $this->getJoinClause(), $this->getTodayDateBounds(), $tab, $search, $limit);
     }
 
     public function updateAttempt(int $orderId, int $attempt): array
