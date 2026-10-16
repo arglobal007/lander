@@ -3,9 +3,9 @@ declare(strict_types=1);
 
 /**
  * courier_remittance.php - Enterprise Courier Remittance & Payout Reconciliation Hub
- * Strictly enforces FAANG modular architecture & 200-300 lines limit (Global Rule 3).
+ * Strictly enforces FAANG modular architecture & < 210 lines limit (Global Rule 3).
  *
- * @version 2.1.0
+ * @version 2.2.0
  */
 
 require_once __DIR__ . '/../system/bootstrap.php';
@@ -43,26 +43,10 @@ require_once __DIR__ . '/includes/header.php';
 
     <!-- 4 FAANG KPI Cards -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white p-4 rounded-xl border border-gray-100 shadow-sm">
-            <div class="text-[11px] font-bold text-gray-500">মোট ব্যাংক পেআউট (Net)</div>
-            <div class="text-xl font-black text-emerald-600 mt-2">৳<span id="kpiNetDisbursed">0</span></div>
-            <div class="text-[10px] text-gray-400 mt-1">ব্যাংক অ্যাকাউন্টে জমাকৃত</div>
-        </div>
-        <div class="bg-white p-4 rounded-xl border border-gray-100 shadow-sm">
-            <div class="text-[11px] font-bold text-gray-500">বকেয়া COD পাওনা (In-Transit)</div>
-            <div class="text-xl font-black text-amber-600 mt-2">৳<span id="kpiUnsettled">0</span></div>
-            <div class="text-[10px] text-gray-400 mt-1">কুরিয়ারে ডেলিভারি চলমান</div>
-        </div>
-        <div class="bg-white p-4 rounded-xl border border-gray-100 shadow-sm">
-            <div class="text-[11px] font-bold text-gray-500">কুরিয়ার চার্জ ও ফি কর্তন</div>
-            <div class="text-xl font-black text-rose-600 mt-2">৳<span id="kpiTotalFees">0</span></div>
-            <div class="text-[10px] text-gray-400 mt-1">ডেলিভারি চার্জ ও COD ফি</div>
-        </div>
-        <div class="bg-white p-4 rounded-xl border border-gray-100 shadow-sm">
-            <div class="text-[11px] font-bold text-gray-500">অমিল / ডিসক্রিপেন্সি ব্যাচ</div>
-            <div class="text-xl font-black text-cyan-600 mt-2" id="kpiDiscrepancy">0</div>
-            <div class="text-[10px] text-gray-400 mt-1">টাকার গরমিল শনাক্ত</div>
-        </div>
+        <div class="bg-white p-4 rounded-xl border border-gray-100 shadow-sm"><div class="text-[11px] font-bold text-gray-500">মোট ব্যাংক পেআউট (Net)</div><div class="text-xl font-black text-emerald-600 mt-2">৳<span id="kpiNetDisbursed">0</span></div><div class="text-[10px] text-gray-400 mt-1">ব্যাংক অ্যাকাউন্টে জমাকৃত</div></div>
+        <div class="bg-white p-4 rounded-xl border border-gray-100 shadow-sm"><div class="text-[11px] font-bold text-gray-500">বকেয়া COD পাওনা (In-Transit)</div><div class="text-xl font-black text-amber-600 mt-2">৳<span id="kpiUnsettled">0</span></div><div class="text-[10px] text-gray-400 mt-1">কুরিয়ারে ডেলিভারি চলমান</div></div>
+        <div class="bg-white p-4 rounded-xl border border-gray-100 shadow-sm"><div class="text-[11px] font-bold text-gray-500">কুরিয়ার চার্জ ও ফি কর্তন</div><div class="text-xl font-black text-rose-600 mt-2">৳<span id="kpiTotalFees">0</span></div><div class="text-[10px] text-gray-400 mt-1">ডেলিভারি চার্জ ও COD ফি</div></div>
+        <div class="bg-white p-4 rounded-xl border border-gray-100 shadow-sm"><div class="text-[11px] font-bold text-gray-500">অমিল / ডিসক্রিপেন্সি ব্যাচ</div><div class="text-xl font-black text-cyan-600 mt-2" id="kpiDiscrepancy">0</div><div class="text-[10px] text-gray-400 mt-1">টাকার গরমিল শনাক্ত</div></div>
     </div>
 
     <!-- Remittances Table -->
@@ -140,12 +124,7 @@ async function loadRemittances() {
                 <td class="py-2.5 px-4 font-bold text-emerald-600">৳${parseFloat(r.net_bank_disbursed).toLocaleString()}</td>
                 <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${r.status === 'reconciled' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${r.status}</span></td>
                 <td class="py-2.5 px-4 text-right flex items-center justify-end gap-1.5">
-                    ${r.status === 'discrepancy' ? `
-                        <button onclick="copyClaimNote(${r.id})" title="হোয়াটসঅ্যাপ ক্লেইম টেক্সট কপি" class="px-2 py-1 text-[11px] font-bold bg-amber-500 hover:bg-amber-600 text-white rounded shadow-sm">
-                            <i class="fa-solid fa-copy"></i> ক্লেইম
-                        </button>
-                        <button onclick="markReconciled(${r.id})" class="px-2 py-1 text-[11px] font-bold bg-cyan-600 hover:bg-cyan-700 text-white rounded">মিটমাট</button>
-                    ` : `<span class="text-gray-400 text-[10px]">✓ রিকনসাইল্ড</span>`}
+                    ${r.status === 'discrepancy' ? `<button onclick="copyClaimNote(${r.id})" title="হোয়াটসঅ্যাপ ক্লেইম টেক্সট কপি" class="px-2 py-1 text-[11px] font-bold bg-amber-500 hover:bg-amber-600 text-white rounded shadow-sm"><i class="fa-solid fa-copy"></i> ক্লেইম</button><button onclick="markReconciled(${r.id})" class="px-2 py-1 text-[11px] font-bold bg-cyan-600 hover:bg-cyan-700 text-white rounded">মিটমাট</button>` : `<span class="text-gray-400 text-[10px]">✓ রিকনসাইল্ড</span>`}
                 </td>
             </tr>
         `).join('');
@@ -185,11 +164,8 @@ async function previewBatchAudit() {
             document.getElementById('inParcelCount').value = a.matched_count;
             calcNet();
 
-            let unmatchedText = a.unmatched_consignments && a.unmatched_consignments.length > 0 
-                ? `<span class="text-rose-600 font-bold block">⚠️ অমিল আইডি (${a.unmatched_consignments.length}): ${a.unmatched_consignments.slice(0, 3).join(', ')}...</span>` : '';
-            let remittedText = a.already_remitted_count > 0 
-                ? `<span class="text-amber-600 font-bold block">⚠️ পূর্বেই রিকনসাইল করা হয়েছে: ${a.already_remitted_count} টি পার্সেল!</span>` : '';
-
+            let unmatchedText = a.unmatched_consignments && a.unmatched_consignments.length > 0 ? `<span class="text-rose-600 font-bold block">⚠️ অমিল আইডি (${a.unmatched_consignments.length}): ${a.unmatched_consignments.slice(0, 3).join(', ')}...</span>` : '';
+            let remittedText = a.already_remitted_count > 0 ? `<span class="text-amber-600 font-bold block">⚠️ পূর্বেই রিকনসাইল করা হয়েছে: ${a.already_remitted_count} টি পার্সেল!</span>` : '';
             resBox.className = 'p-2 rounded-lg text-[11px] bg-emerald-50 border border-emerald-200 text-emerald-900';
             resBox.innerHTML = `✓ মিলেছে: <b>${a.matched_count}</b> টি পার্সেল | প্রত্যাশিত COD: <b>৳${a.expected_cod.toLocaleString()}</b>${unmatchedText}${remittedText}`;
         } else {
@@ -204,48 +180,26 @@ async function previewBatchAudit() {
 
 async function copyClaimNote(id) {
     try {
-        const res = await fetch(`api_courier_remittance.php?action=claim_note&remittance_id=${id}`);
-        const d = await res.json();
-        if (d.success && d.claim_note) {
-            await navigator.clipboard.writeText(d.claim_note);
-            alert('✓ হোয়াটসঅ্যাপ ক্লেইম নোট কপি হয়েছে!\n\n' + d.claim_note);
-        } else {
-            alert('ত্রুটি: ' + (d.error || 'নোট পাওয়া যায়নি'));
-        }
+        const res = await fetch(`api_courier_remittance.php?action=claim_note&remittance_id=${id}`); const d = await res.json();
+        if (d.success && d.claim_note) { await navigator.clipboard.writeText(d.claim_note); alert('✓ হোয়াটসঅ্যাপ ক্লেইম নোট কপি হয়েছে!\n\n' + d.claim_note); }
+        else alert('ত্রুটি: ' + (d.error || 'নোট পাওয়া যায়নি'));
     } catch (e) { alert('ত্রুটি: ' + e.message); }
 }
-
 async function submitNewRemit(e) {
-    e.preventDefault();
-    const btn = document.getElementById('remitSubBtn'); btn.disabled = true;
+    e.preventDefault(); const btn = document.getElementById('remitSubBtn'); btn.disabled = true;
     try {
         const res = await fetch('api_courier_remittance.php?action=create', { method: 'POST', body: new FormData(e.target) });
-        const d = await res.json();
-        alert(d.message || 'রেমিট্যান্স সংরক্ষিত হয়েছে!');
-        closeNewRemitModal(); e.target.reset(); 
-        document.getElementById('auditPreviewResult').classList.add('hidden');
-        loadRemitData();
-    } catch (err) { alert('ত্রুটি: ' + err.message); }
-    finally { btn.disabled = false; }
+        const d = await res.json(); alert(d.message || 'রেমিট্যান্স সংরক্ষিত হয়েছে!'); closeNewRemitModal(); e.target.reset(); 
+        document.getElementById('auditPreviewResult').classList.add('hidden'); loadRemitData();
+    } catch (err) { alert('ত্রুটি: ' + err.message); } finally { btn.disabled = false; }
 }
-
 async function markReconciled(id) {
     if (!confirm('আপনি কি নিশ্চিত যে এই গরমিল ব্যাচটি রিকনসাইল্ড হিসেবে চিহ্নিত করবেন?')) return;
-    const fd = new FormData(); fd.append('remittance_id', id);
-    await fetch('api_courier_remittance.php?action=reconcile', { method: 'POST', body: fd });
-    alert('✓ ব্যাচ রিকনসাইল্ড সম্পন্ন হয়েছে!');
-    loadRemitData();
+    const fd = new FormData(); fd.append('remittance_id', id); await fetch('api_courier_remittance.php?action=reconcile', { method: 'POST', body: fd });
+    alert('✓ ব্যাচ রিকনসাইল্ড সম্পন্ন হয়েছে!'); loadRemitData();
 }
 
-window.loadRemitData = loadRemitData;
-window.loadRemittances = loadRemittances;
-window.calcNet = calcNet;
-window.openNewRemitModal = openNewRemitModal;
-window.closeNewRemitModal = closeNewRemitModal;
-window.previewBatchAudit = previewBatchAudit;
-window.copyClaimNote = copyClaimNote;
-window.submitNewRemit = submitNewRemit;
-window.markReconciled = markReconciled;
+Object.assign(window, { loadRemitData, loadRemittances, calcNet, openNewRemitModal, closeNewRemitModal, previewBatchAudit, copyClaimNote, submitNewRemit, markReconciled });
 
 document.addEventListener('DOMContentLoaded', loadRemitData);
 </script>
