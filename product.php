@@ -3,7 +3,9 @@ declare(strict_types=1);
 
 /**
  * Product Details & 1-Click Express Checkout Page
- * Strictly modular & FAANG-Grade (< 260 lines)
+ * Strictly modular & FAANG-Grade (< 210 lines safe buffer)
+ * 
+ * @version 2.2.0 (SemVer 2.0.0)
  */
 
 if (session_status() === PHP_SESSION_NONE) {
@@ -73,14 +75,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <meta property="og:title" content="<?= htmlspecialchars($product['title']) ?>" />
   <meta property="og:description" content="<?= htmlspecialchars($product['description']) ?>" />
   <meta property="og:image" content="<?= htmlspecialchars($product['image']) ?>" />
+  <meta property="og:type" content="product" />
+  <meta property="product:price:amount" content="<?= number_format((float)$product['price'], 2, '.', '') ?>" />
+  <meta property="product:price:currency" content="BDT" />
   
-  <!-- Favicon -->
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="alternate icon" href="favicon.ico" />
   <?php require_once __DIR__ . '/includes/components/pwa_meta.php'; ?>
   <?php require_once __DIR__ . '/includes/components/schema_org.php'; ?>
 
-  <!-- FAANG-Grade Compiled Static Tailwind CSS -->
   <link rel="stylesheet" href="assets/css/tailwind.prod.css?v=<?= (string)(filemtime(__DIR__ . '/assets/css/tailwind.prod.css') ?: time()) ?>" />
   <style>
     :root {
@@ -88,10 +91,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
   </style>
   <link rel="stylesheet" href="assets/css/storefront.css?v=<?= (string)(filemtime(__DIR__ . '/assets/css/storefront.css') ?: time()) ?>" />
-
-  <!-- Universal Dual-Language Localization Engine -->
   <script src="assets/js/i18n.js?v=<?= (string)(filemtime(__DIR__ . '/assets/js/i18n.js') ?: time()) ?>"></script>
-
   <?php if (function_exists('render_tracking_header')) { render_tracking_header(); } ?>
 </head>
 
@@ -125,7 +125,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
           <img 
             src="<?= htmlspecialchars($product['image']) ?>" 
             alt="<?= htmlspecialchars($product['title']) ?>" 
+            width="600"
+            height="600"
             class="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
           />
         </div>
 
@@ -196,50 +201,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </div>
 
     <!-- Related Products -->
-    <?php if (!empty($relatedProducts)): ?>
-      <div class="pt-12">
-        <h2 class="text-[18px] sm:text-[22px] font-black text-neutral-900 mb-4" data-i18n="related_products">
-          <?= lander_t('related_products', 'You May Also Like', 'আরও পছন্দ হতে পারে') ?>
-        </h2>
-        <div class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
-          <?php foreach ($relatedProducts as $rel): ?>
-            <a href="product.php?id=<?= $rel['id'] ?>" class="group block rounded-2xl border border-neutral-200 bg-white p-3 hover:border-rose-400 hover:shadow-md transition-all">
-              <div class="aspect-square rounded-xl overflow-hidden bg-neutral-100 mb-2">
-                <img src="<?= htmlspecialchars($rel['image']) ?>" alt="<?= htmlspecialchars($rel['title']) ?>" class="h-full w-full object-cover group-hover:scale-105 transition-transform" />
-              </div>
-              <h4 class="text-xs font-bold text-neutral-900 line-clamp-1 group-hover:text-rose-600 transition-colors"><?= htmlspecialchars($rel['title']) ?></h4>
-              <div class="text-xs font-black text-rose-600 mt-1">৳<?= number_format($rel['price']) ?></div>
-            </a>
-          <?php endforeach; ?>
-        </div>
-      </div>
-    <?php endif; ?>
+    <?php require_once __DIR__ . '/includes/components/product_related_section.php'; ?>
   </main>
 
   <!-- Sticky Mobile Buy Bar -->
-  <div class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-neutral-200 p-2.5 px-4 flex items-center justify-between shadow-2xl">
-    <div class="flex items-center gap-3">
-      <a href="/" class="flex flex-col items-center text-neutral-500 hover:text-rose-600 text-[10px] font-medium" title="<?= htmlspecialchars(lander_t('home', 'Home', 'হোম')) ?>">
-        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-        <span data-i18n="home"><?= lander_t('home', 'Home', 'হোম') ?></span>
-      </a>
-      <div class="h-5 w-px bg-neutral-200"></div>
-      <div>
-        <div class="text-[10px] text-neutral-500 font-medium" data-i18n="order_amount_label"><?= lander_t('order_amount_label', 'Order Total:', 'অর্ডার মূল্য:') ?></div>
-        <div class="text-base font-black text-rose-600 leading-none tabular-nums">৳<?= number_format($product['price']) ?></div>
-      </div>
-    </div>
-    <?php if ($isOutOfStock): ?>
-      <a href="tel:<?= htmlspecialchars($store['phone']) ?>" class="rounded-xl bg-amber-600 hover:bg-amber-700 px-4 py-2.5 text-xs font-black text-white shadow-md active:scale-95 transition-transform flex items-center gap-1.5">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-        <span data-i18n="out_of_stock"><?= lander_t('out_of_stock', 'Out of Stock (Call us)', 'স্টক শেষ (কল করুন)') ?></span>
-      </a>
-    <?php else: ?>
-      <a href="#order-section" class="rounded-xl bg-rose-600 px-5 py-2.5 text-xs font-extrabold text-white shadow-md active:scale-95 transition-transform">
-        <span data-i18n="order_now_btn"><?= lander_t('order_now_btn', 'Order Now', 'এখনই অর্ডার করুন') ?></span>
-      </a>
-    <?php endif; ?>
-  </div>
+  <?php require_once __DIR__ . '/includes/components/product_mobile_bar.php'; ?>
 
   <?php require_once __DIR__ . '/includes/components/footer.php'; ?>
   <?php require_once __DIR__ . '/includes/components/cart_drawer.php'; ?>
