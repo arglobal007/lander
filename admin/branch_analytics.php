@@ -1,0 +1,186 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Enterprise Multi-Branch Command Center & P&L Analytics Desk
+ * Side-by-side branch comparison (Jashore vs Dhaka), financial P&L, and anti-fraud radar.
+ * Strictly < 190 lines (FAANG Rule 3 Compliant).
+ * @version 2.0.0
+ */
+
+require_once __DIR__ . '/../system/bootstrap.php';
+require_once __DIR__ . '/../includes/services/branch_service.php';
+require_once __DIR__ . '/../includes/services/branch_analytics_service.php';
+
+baby_katha_require_admin();
+$pdo = baby_katha_db();
+$tenantId = function_exists('baby_katha_current_tenant_id') ? baby_katha_current_tenant_id() : 1;
+
+BranchService::ensureSchema($pdo);
+
+$syncMsg = '';
+if (!empty($_GET['sync_pathao'])) {
+    $syncRes = BranchService::syncPathaoStores($pdo, $tenantId);
+    $syncMsg = $syncRes['message'] ?? '';
+}
+
+$datePreset = trim((string)($_GET['preset'] ?? 'all'));
+$startDate = '';
+$endDate = '';
+
+switch ($datePreset) {
+    case 'today':
+        $startDate = date('Y-m-d');
+        $endDate = date('Y-m-d');
+        break;
+    case '7days':
+        $startDate = date('Y-m-d', strtotime('-7 days'));
+        $endDate = date('Y-m-d');
+        break;
+    case 'this_month':
+        $startDate = date('Y-m-01');
+        $endDate = date('Y-m-t');
+        break;
+    default:
+        $datePreset = 'all';
+        $startDate = trim((string)($_GET['start_date'] ?? ''));
+        $endDate = trim((string)($_GET['end_date'] ?? ''));
+        break;
+}
+
+$branchComparisons = BranchAnalyticsService::getSideBySideComparison($pdo, $startDate, $endDate, $tenantId);
+$clearanceRadar = BranchAnalyticsService::getDailyClearanceRadar($pdo, $tenantId);
+$fraudAlerts = BranchAnalyticsService::getAntiFraudAlerts($pdo, $tenantId);
+
+$pageTitle = 'মাল্টি-ব্রাঞ্চ P&L ও অ্যান্টি-ফ্রড রাডার';
+require_once __DIR__ . '/includes/header.php';
+?>
+
+<div class="space-y-6 max-w-7xl mx-auto">
+    <!-- Header -->
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold uppercase tracking-wider mb-1">
+                <i class="fa-solid fa-code-branch"></i> Multi-Branch Enterprise P&L
+            </div>
+            <h1 class="text-2xl font-black text-slate-900 flex items-center gap-2">
+                🏢 মাল্টি-ব্রাঞ্চ লাভ-লস ও অ্যান্টি-ফ্রড কমান্ড সেন্টার
+            </h1>
+            <p class="text-xs text-slate-500">যশোর ও ঢাকা ব্রাঞ্চের পৃথক পারফরম্যান্স, লাভ-লস, ডেলিভারি কোয়ালিটি ও লিকেজ ওয়াচডগ।</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="courier_hub.php" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition">
+                <i class="fa-solid fa-arrow-left mr-1"></i> কুরিয়ার হাব
+            </a>
+            <a href="branch_analytics.php?sync_pathao=1" class="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition">
+                <i class="fa-solid fa-rotate mr-1"></i> <span>Pathao স্টোর সিঙ্ক</span>
+            </a>
+        </div>
+    </div>
+
+    <?php if ($syncMsg): ?>
+        <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-800 text-xs font-bold flex items-center gap-2">
+            <i class="fa-solid fa-circle-check text-base"></i> <span><?= htmlspecialchars($syncMsg) ?></span>
+        </div>
+    <?php endif; ?>
+
+    <!-- Filter Bar -->
+    <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-3 text-xs font-bold">
+        <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-slate-400 mr-1"><i class="fa-solid fa-filter"></i> ফিল্টার:</span>
+            <a href="branch_analytics.php?preset=all" class="px-3 py-1.5 rounded-lg <?= $datePreset === 'all' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' ?>">সকল সময়</a>
+            <a href="branch_analytics.php?preset=today" class="px-3 py-1.5 rounded-lg <?= $datePreset === 'today' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' ?>">আজকে</a>
+            <a href="branch_analytics.php?preset=7days" class="px-3 py-1.5 rounded-lg <?= $datePreset === '7days' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' ?>">বিগত ৭ দিন</a>
+            <a href="branch_analytics.php?preset=this_month" class="px-3 py-1.5 rounded-lg <?= $datePreset === 'this_month' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' ?>">এই মাস</a>
+        </div>
+        <span class="text-slate-500 font-medium text-[11px]">
+            রেঞ্জ: <span class="font-bold text-slate-800"><?= $startDate ? "$startDate হতে $endDate" : 'সকল রেকর্ড' ?></span>
+        </span>
+    </div>
+
+    <!-- Side-by-Side Branch Comparison Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <?php foreach ($branchComparisons as $idx => $bc): 
+            $b = $bc['branch'];
+            $m = $bc['metrics'];
+            $isJashore = stripos($b['branch_code'], 'jashore') !== false;
+            $accentColor = $isJashore ? 'border-amber-400/60' : 'border-indigo-400/60';
+            $badgeColor = $isJashore ? 'bg-amber-100 text-amber-800' : 'bg-indigo-100 text-indigo-800';
+        ?>
+        <div class="bg-white rounded-3xl border-2 <?= $accentColor ?> shadow-sm overflow-hidden flex flex-col justify-between">
+            <div class="p-5 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between">
+                <div>
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider <?= $badgeColor ?>">
+                        <?= htmlspecialchars($b['branch_code']) ?>
+                    </span>
+                    <h2 class="text-lg font-black text-slate-900 mt-1 flex items-center gap-1.5">
+                        <i class="fa-solid fa-store text-sm text-slate-500"></i>
+                        <?= htmlspecialchars($b['branch_name']) ?>
+                    </h2>
+                    <p class="text-[11px] text-slate-500 font-medium">Pathao Store ID: <span class="font-bold text-slate-800"><?= $b['pathao_store_id'] ?: 'N/A' ?></span></p>
+                </div>
+                <div class="text-right">
+                    <span class="text-[11px] font-bold text-slate-500 uppercase">নিট লাভ (P&L)</span>
+                    <div class="text-2xl font-black <?= ($m['net_profit'] ?? 0) >= 0 ? 'text-emerald-600' : 'text-rose-600' ?>">
+                        ৳<?= number_format((float)($m['net_profit'] ?? 0)) ?>
+                    </div>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full <?= ($m['profit_margin'] ?? 0) >= 15 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600' ?>">
+                        মার্জিন: <?= $m['profit_margin'] ?? 0 ?>%
+                    </span>
+                </div>
+            </div>
+
+            <!-- Financial Breakdown Table -->
+            <div class="p-5 space-y-4">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+                    <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                        <span class="text-[10px] font-bold text-slate-500 block uppercase">গ্রস ক্যাশ সেলস</span>
+                        <span class="text-sm font-black text-slate-800">৳<?= number_format((float)($m['gross_revenue'] ?? 0)) ?></span>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                        <span class="text-[10px] font-bold text-slate-500 block uppercase">আনুমানিক COGS</span>
+                        <span class="text-sm font-bold text-slate-700">৳<?= number_format((float)($m['estimated_cogs'] ?? 0)) ?></span>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                        <span class="text-[10px] font-bold text-slate-500 block uppercase">কুরিয়ার ডেলিভারি চার্জ</span>
+                        <span class="text-sm font-bold text-rose-600">৳<?= number_format((float)($m['delivery_fees'] ?? 0)) ?></span>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                        <span class="text-[10px] font-bold text-slate-500 block uppercase">রিটার্ন লজিস্টিক ক্ষতি</span>
+                        <span class="text-sm font-bold text-rose-700">৳<?= number_format((float)($m['return_loss'] ?? 0)) ?></span>
+                    </div>
+                </div>
+
+                <!-- Quality & Success Bars -->
+                <div class="space-y-2 pt-2 border-t border-slate-100 text-xs">
+                    <div class="flex items-center justify-between font-bold">
+                        <span class="text-slate-600"><i class="fa-solid fa-shield-check text-emerald-500 mr-1"></i> ডেলিভারি সাকসেস রেট:</span>
+                        <span class="text-emerald-700"><?= $m['success_rate'] ?? 0 ?>% (<?= $m['delivered_count'] ?? 0 ?> টি)</span>
+                    </div>
+                    <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                        <div class="bg-emerald-500 h-2 rounded-full" style="width: <?= min(100, max(0, $m['success_rate'] ?? 0)) ?>%"></div>
+                    </div>
+
+                    <div class="flex items-center justify-between font-bold pt-1">
+                        <span class="text-slate-600"><i class="fa-solid fa-arrow-rotate-left text-rose-500 mr-1"></i> রিটার্ন রেট:</span>
+                        <span class="text-rose-600"><?= $m['return_rate'] ?? 0 ?>% (<?= $m['returned_count'] ?? 0 ?> টি)</span>
+                    </div>
+                    <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                        <div class="bg-rose-500 h-2 rounded-full" style="width: <?= min(100, max(0, $m['return_rate'] ?? 0)) ?>%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Meta -->
+            <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 text-[11px] text-slate-500 font-semibold flex items-center justify-between">
+                <span>ইন-ট্রানজিট ভলিউম: <strong class="text-slate-800">৳<?= number_format((float)($m['in_transit_volume'] ?? 0)) ?></strong> (<?= $m['in_transit_count'] ?? 0 ?> টি)</span>
+                <span>মোট অর্ডার: <strong class="text-slate-800"><?= $m['total_orders'] ?? 0 ?></strong></span>
+            </div>
+        </div>
+        <?php endforeach; ?>
+    </div>
+
+    <?php require __DIR__ . '/includes/components/branch/branch_clearance_and_fraud_view.php'; ?>
+</div>
+
+<?php require_once __DIR__ . '/includes/footer.php'; ?>

@@ -1,0 +1,149 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Sector 2: Enterprise Courier Automation & Central Dispatch Hub Service
+ * Ported from Misty Rani Shop (DispatchDesk, admin.courier.parcels, admin.courier.balance)
+ * Strictly < 160 lines (FAANG Rule 3 Compliant).
+ * @version 2.3.0
+ */
+
+require_once __DIR__ . '/../../admin/includes/courier/Steadfast.php';
+require_once __DIR__ . '/../../admin/includes/courier/Pathao.php';
+require_once __DIR__ . '/courier_dispatch_helper.php';
+require_once __DIR__ . '/courier_sync_service.php';
+require_once __DIR__ . '/courier_hub_query_service.php';
+
+class CourierDispatchService
+{
+    public static function ensureSchema(PDO $pdo): void { CourierDispatchHelper::ensureSchema($pdo); }
+    public static function logAction(PDO $pdo, int $orderId, string $provider, string $cid, string $tcode, string $action, string $status, string $actor): void { CourierDispatchHelper::logAction($pdo, $orderId, $provider, $cid, $tcode, $action, $status, $actor); }
+    public static function getTrackingHistory(PDO $pdo, int $orderId): array { return CourierDispatchHelper::getTrackingHistory($pdo, $orderId); }
+
+    public static function getHubSummary(PDO $pdo, ?int $tenantId = null): array
+    {
+        self::ensureSchema($pdo);
+        return CourierHubQueryService::getHubSummary($pdo, $tenantId);
+    }
+
+    public static function listParcels(PDO $pdo, array $filters = []): array
+    {
+        self::ensureSchema($pdo);
+        return CourierHubQueryService::listParcels($pdo, $filters);
+    }
+
+    public static function pushOrderToCourier(PDO $pdo, int $orderId, string $provider, array $extra = [], string $actorName = 'Admin'): array
+    {
+        self::ensureSchema($pdo);
+        $provider = strtolower(trim($provider));
+
+        $stmt = $pdo->prepare("SELECT o.*, GROUP_CONCAT(CONCAT(COALESCE(p.name, 'Item'), ' x', oi.quantity) SEPARATOR ', ') AS item_desc, SUM(COALESCE(oi.quantity, 1)) AS total_qty
+                               FROM orders o LEFT JOIN order_items oi ON oi.order_id = o.id LEFT JOIN products p ON p.id = oi.product_id
+                               WHERE o.id = ? GROUP BY o.id LIMIT 1");
+        $stmt->execute([$orderId]);
+        $order = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$order) return ['success' => false, 'message' => "Order #{$orderId} not found."];
+
+        $orderTenantId = !empty($order['tenant_id']) ? (int)$order['tenant_id'] : 1;
+        $activeTenant = function_exists('baby_katha_current_tenant_id') ? baby_katha_current_tenant_id() : 1;
+        if ($activeTenant > 1 && $orderTenantId !== $activeTenant) {
+            return ['success' => false, 'message' => "নিরাপত্তা সতর্কতা: অর্ডার #{$orderId} অন্য স্টোরের আওতাভুক্ত।"];
+        }
+
+        if (file_exists(__DIR__ . '/rto_prevention_service.php')) {
+            require_once __DIR__ . '/rto_prevention_service.php';
+            $rtoLock = RtoPreventionService::isOrderDispatchLocked($pdo, $orderId);
+            if (!empty($rtoLock['locked'])) return ['success' => false, 'message' => 'RTO হোল্ড লক: ' . $rtoLock['reason']];
+        }
+
+        $invoice = (string)($order['order_number'] ?: $order['id']);
+        $phone = preg_replace('/\D+/', '', (string)$order['customer_phone']);
+        if (strlen($phone) === 13 && str_starts_with($phone, '880')) $phone = substr($phone, 2);
+
+        $cid = ''; $trackingCode = ''; $fee = 0.0; $courierStatus = 'in_review';
+
+        try {
+            CourierHelper::set_tenant_override($orderTenantId);
+            if ($provider === 'steadfast') {
+                $payload = [
+                    'invoice'           => $invoice,
+                    'recipient_name'    => (string)$order['customer_name'],
+                    'recipient_phone'   => $phone,
+                    'recipient_address' => (string)($order['shipping_address'] ?? 'Dhaka'),
+                    'cod_amount'        => (float)$order['total_amount'],
+                    'note'              => (string)($extra['note'] ?? 'Deliver carefully'),
+                    'item_description'  => (string)($order['item_desc'] ?: 'Product'),
+                ];
+                $res = SteadfastCourier::create_order($payload);
+                if ((isset($res['status']) && $res['status'] === 'error') || empty($res['consignment']['consignment_id'])) {
+                    $errMsg = is_array($res['message'] ?? null) ? json_encode($res['message']) : (string)($res['message'] ?? 'Steadfast API booking failed');
+                    return ['success' => false, 'message' => $errMsg];
+                }
+                $cid = (string)$res['consignment']['consignment_id'];
+                $trackingCode = (string)($res['consignment']['tracking_code'] ?? $cid);
+                $courierStatus = (string)($res['consignment']['status'] ?? 'in_review');
+            } elseif ($provider === 'pathao') {
+                $tStore = CourierDispatchHelper::resolveStoreId($pdo, $order, $extra);
+                $cityId = (int)($extra['city_id'] ?? 0);
+                $zoneId = (int)($extra['zone_id'] ?? 0);
+                if ($cityId <= 0 || $zoneId <= 0) {
+                    require_once __DIR__ . '/pathao_geo_service.php';
+                    $geo = PathaoGeoService::resolve((string)($order['shipping_address'] ?? ''), (string)($order['district'] ?? ''), (string)($order['thana'] ?? ''));
+                    if ($cityId <= 0) $cityId = (int)$geo['city_id'];
+                    if ($zoneId <= 0) $zoneId = (int)$geo['zone_id'];
+                }
+                $payload = [
+                    'merchant_order_id' => $invoice,
+                    'recipient_name'    => (string)$order['customer_name'],
+                    'recipient_phone'   => $phone,
+                    'recipient_address' => (string)($order['shipping_address'] ?? 'Dhaka'),
+                    'recipient_city'    => $cityId > 0 ? $cityId : 1,
+                    'recipient_zone'    => $zoneId > 0 ? $zoneId : 1,
+                    'amount_to_collect' => (int)round((float)$order['total_amount']),
+                    'item_quantity'     => max(1, (int)($order['total_qty'] ?? 1)),
+                    'item_description'  => (string)($order['item_desc'] ?: 'Product'),
+                    'delivery_type'     => 48, 'item_type' => 2,
+                ];
+                if ($tStore > 0) $payload['store_id'] = $tStore;
+                $res = PathaoCourier::create_order($payload);
+                if (($res['type'] ?? '') === 'error' || empty($res['consignment_id'])) {
+                    return ['success' => false, 'message' => (string)($res['message'] ?? 'Pathao booking failed')];
+                }
+                $cid = (string)$res['consignment_id'];
+                $trackingCode = $cid; $fee = (float)($res['delivery_fee'] ?? 0); $courierStatus = 'Pending';
+            } elseif ($provider === 'manual') {
+                $cid = trim((string)($extra['consignment_id'] ?? 'EXT-' . $orderId));
+                $trackingCode = trim((string)($extra['tracking_code'] ?? $cid)); $courierStatus = 'manual_dispatched';
+            } else {
+                return ['success' => false, 'message' => 'Invalid courier provider.'];
+            }
+        } finally {
+            CourierHelper::set_tenant_override(null);
+        }
+
+        $upd = $pdo->prepare("UPDATE orders SET status = 'courier', courier_provider = :prov, consignment_id = :cid, courier_tracking_code = :tcode, courier_status = :cstat, courier_fee = :fee, delivery_attempt = 0, dispatched_at = NOW() WHERE id = :id");
+        $upd->execute(['prov' => $provider, 'cid' => $cid, 'tcode' => $trackingCode, 'cstat' => $courierStatus, 'fee' => $fee, 'id' => $orderId]);
+        self::logAction($pdo, $orderId, $provider, $cid, $trackingCode, 'dispatch', $courierStatus, $actorName);
+
+        if ($phone !== '' && strlen($phone) >= 11) {
+            try {
+                $cleanP = substr(preg_replace('/\D+/', '', $phone), -11);
+                $syncStmt = $pdo->prepare("UPDATE orders SET status = 'courier', courier_provider = :prov, consignment_id = :cid, courier_tracking_code = :tcode, courier_status = :cstat, courier_fee = :fee, delivery_attempt = 0, dispatched_at = NOW(), notes = CONCAT(COALESCE(notes, ''), '\n[Auto-Reconciled: ', :cid_note, ']') WHERE deleted_at IS NULL AND id != :id AND status IN ('pending', 'new', 'processing', 'confirmed') AND (consignment_id IS NULL OR consignment_id = '') AND RIGHT(REGEXP_REPLACE(customer_phone, '[^0-9]', ''), 11) = :clean_phone");
+                $syncStmt->execute(['prov' => $provider, 'cid' => $cid, 'tcode' => $trackingCode, 'cstat' => $courierStatus, 'fee' => $fee, 'cid_note' => $cid, 'id' => $orderId, 'clean_phone' => $cleanP]);
+            } catch (Throwable $e) {}
+        }
+
+        try {
+            require_once __DIR__ . '/sync_webhook_dispatcher.php';
+            SyncWebhookDispatcher::triggerOrder($pdo, 'order.courier_dispatched', (int)$orderId, ['provider' => $provider, 'consignment_id' => $cid]);
+        } catch (Throwable $e) {}
+
+        return ['success' => true, 'order_id' => $orderId, 'provider' => $provider, 'consignment_id' => $cid, 'tracking_code' => $trackingCode, 'courier_status' => $courierStatus];
+    }
+
+    public static function syncParcelStatus(PDO $pdo, int $orderId, string $actorName = 'Admin'): array
+    {
+        return CourierSyncService::syncSingleOrder($pdo, $orderId, $actorName);
+    }
+}
