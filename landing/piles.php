@@ -3,31 +3,12 @@
 require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/tracking_helper.php';
 
+require_once __DIR__ . '/../includes/helpers/landing_profile_loader.php';
+
 $pdo = baby_katha_db();
 $current_page_filename = basename(__FILE__);
 $assetBase = rtrim(BASE_URL, '/');
-
-// ডাটাবেস থেকে চেকআউট প্রোফাইল লোড করা
-$config_stmt = $pdo->prepare("SELECT checkout_profile_id FROM landing_page_configs WHERE page_filename = ?");
-$config_stmt->execute([$current_page_filename]);
-$profile_id = $config_stmt->fetchColumn();
-
-$checkoutProfile = null;
-if ($profile_id) {
-    $stmt = $pdo->prepare("SELECT * FROM checkout_profiles WHERE id = ?");
-    $stmt->execute([$profile_id]);
-    $checkoutProfile = $stmt->fetch(PDO::FETCH_ASSOC);
-
-    if ($checkoutProfile) {
-        $prod_stmt = $pdo->prepare("
-            SELECT p.name, p.price, p.image_url FROM products p
-            JOIN checkout_profile_products cpp ON p.id = cpp.product_id
-            WHERE cpp.checkout_profile_id = ? AND p.deleted_at IS NULL
-        ");
-        $prod_stmt->execute([$checkoutProfile['id']]);
-        $checkoutProfile['products'] = $prod_stmt->fetchAll(PDO::FETCH_ASSOC);
-    }
-}
+$checkoutProfile = baby_katha_get_checkout_profile_for_page($pdo, $current_page_filename);
 
 $benefits = [
     ['icon' => 'fa-droplet-slash', 'title' => 'রক্ত পড়া বন্ধ', 'desc' => 'প্রথম ৩-৫ দিনেই রক্ত পড়া এবং জ্বালাপোড়া সম্পূর্ণ বন্ধ করতে সাহায্য করে।', 'border' => 'border-brand', 'hover' => 'hover:bg-brand'],

@@ -3,99 +3,90 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../system/bootstrap.php';
 
-$employeeData = baby_katha_current_employee();
+$employeeData = baby_katha_current_employee() ?? [];
 $employeeName = $employeeData['name'] ?? 'Employee';
 $pageTitle = isset($pageTitle) && is_string($pageTitle) && trim($pageTitle) !== ''
     ? trim($pageTitle)
-    : 'Employee Dashboard';
+    : 'Employee Dashboard | khajurabazar.store';
 ?>
 <!DOCTYPE html>
 <html lang="bn">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8'); ?></title>
+    
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+    <?php require_once __DIR__ . '/components/auto_update_head.php'; ?>
+    <?php require_once __DIR__ . '/../../includes/components/pwa_meta.php'; ?>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <script>
-        window.tailwind = window.tailwind || {};
-        window.tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        brand: { DEFAULT: '#FF6FA5', light: '#FFC8DD', dark: '#E2568D' },
-                        accent: { orange: '#FF9F1C', green: '#35B36B' },
-                        base: { bg: '#FFF8FB', text: '#2B2B2B' }
-                    },
-                    boxShadow: {
-                        soft: '0 20px 60px rgba(255, 111, 165, 0.25)'
-                    }
-                }
-            }
-        };
-    </script>
-    <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
-    <script src="https://kit.fontawesome.com/a2e0bf0e4f.js" crossorigin="anonymous"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- VIP Customizable Theme Engine & FAANG Design Tokens -->
+    <link rel="stylesheet" href="/assets/css/vip_theme.css?v=<?= (string)(file_exists(__DIR__ . '/../../assets/css/vip_theme.css') ? filemtime(__DIR__ . '/../../assets/css/vip_theme.css') : time()) ?>">
+    <link rel="stylesheet" href="/assets/css/vip_premium_polish.css?v=<?= (string)(file_exists(__DIR__ . '/../../assets/css/vip_premium_polish.css') ? filemtime(__DIR__ . '/../../assets/css/vip_premium_polish.css') : time()) ?>">
+    <script src="/assets/js/vip_theme_engine.js?v=<?= (string)(file_exists(__DIR__ . '/../../assets/js/vip_theme_engine.js') ? filemtime(__DIR__ . '/../../assets/js/vip_theme_engine.js') : time()) ?>"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+    <link rel="stylesheet" href="/assets/css/tailwind.prod.css?v=<?= (string)(file_exists(__DIR__ . '/../../assets/css/tailwind.prod.css') ? filemtime(__DIR__ . '/../../assets/css/tailwind.prod.css') : time()) ?>">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        :root {
-            --employee-heading-font: 'Hind Siliguri', sans-serif;
-            --employee-body-font: 'Anek Bangla', sans-serif;
-        }
-        body {
-            font-family: var(--employee-body-font);
-            background-color: #FFF8FB;
-            color: #2B2B2B;
-        }
-        h1, h2, h3, h4, h5, h6,
-        .font-hind,
-        .btn,
-        button,
-        .button-text,
-        .headline {
-            font-family: var(--employee-heading-font);
-        }
-        .font-anek {
-            font-family: var(--employee-body-font);
-        }
-        .btn-primary {
-            background-image: linear-gradient(90deg, #FF6FA5, #FF9F1C);
-            color: #fff;
-        }
-        .status-btn-active,
-        .view-toggle-btn-active {
-            background-color: #FF6FA5;
-            color: #fff;
-            border-color: transparent;
-        }
-        .order-card {
-            transition: transform 0.18s ease, box-shadow 0.18s ease;
-        }
-        .order-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 20px 45px rgba(255, 111, 165, 0.25);
+        body, .font-sans { 
+            font-family: 'Inter', 'Noto Sans Bengali', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Nirmala UI', sans-serif !important; 
         }
     </style>
 </head>
-<body class="bg-base-bg text-base-text antialiased">
-<div class="min-h-screen bg-base-bg flex flex-col">
-    <header class="bg-gradient-to-r from-brand via-brand-dark to-accent-orange text-white shadow-soft">
-        <div class="mx-auto flex w-full max-w-7xl flex-col gap-3 px-6 py-5 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-                <p class="text-xs uppercase tracking-[0.25em] text-white/70 font-hind">Employee Portal</p>
-                <h1 class="text-3xl font-semibold font-hind">স্বাগতম, <?= htmlspecialchars($employeeName, ENT_QUOTES, 'UTF-8'); ?></h1>
-                <p class="text-sm text-white/80 font-anek">আপনার নিজস্ব ড্যাশবোর্ড থেকে অর্ডার ম্যানেজ করুন।</p>
+<body class="bg-gray-50/70 min-h-screen text-gray-800 antialiased pb-20 md:pb-0 overflow-x-hidden">
+<?php require_once __DIR__ . '/components/sidebar.php'; ?>
+
+<div class="flex-1 md:ml-64 flex flex-col min-w-0 max-w-full overflow-x-hidden">
+    <?php require_once __DIR__ . '/components/impersonation_bar.php'; ?>
+    <!-- Top Navigation Bar -->
+    <header class="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-gray-200/80 dark:border-slate-800/80 px-2.5 sm:px-4 py-2 sm:py-3.5 flex items-center justify-between sticky top-0 z-30 shadow-2xs transition-colors">
+        <div class="flex items-center gap-1.5 sm:gap-3 min-w-0 flex-1 mr-2">
+            <button type="button" onclick="toggleEmpSidebar(true)" class="md:hidden text-gray-700 dark:text-gray-300 hover:text-orange-600 p-1.5 rounded-xl hover:bg-gray-100 dark:hover:bg-slate-800 transition active:scale-95 shrink-0" aria-label="Open Menu">
+                <i class="fas fa-bars text-base sm:text-lg"></i>
+            </button>
+            <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+                <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-orange-100 dark:bg-orange-950 text-orange-600 dark:text-orange-400 flex items-center justify-center text-xs sm:text-sm font-black shrink-0">
+                    <i class="fas fa-layer-group"></i>
+                </span>
+                <div class="min-w-0">
+                    <h1 class="text-xs sm:text-base font-extrabold text-gray-900 dark:text-white leading-tight truncate"><?= htmlspecialchars($pageTitle) ?></h1>
+                    <p class="text-[11px] text-gray-400 hidden sm:block">এমপ্লয়ি অর্ডার ম্যানেজমেন্ট প্যানেল</p>
+                </div>
             </div>
-            <nav class="flex items-center gap-3 font-hind text-sm">
-                <a href="dashboard.php" class="btn-primary rounded-full px-4 py-2 shadow-lg hover:opacity-90 transition text-white flex items-center gap-2">
-                    <i class="fa-solid fa-table-cells-large"></i>
-                    ড্যাশবোর্ড
+        </div>
+
+        <div class="flex items-center gap-1 sm:gap-2 shrink-0 ml-auto">
+            <!-- ⚡ AI পার্সেল এন্ট্রি (Smart Bulk/Single Quick Link) -->
+            <a href="bulk_orders.php?tab=bulk" class="hidden md:flex px-2.5 sm:px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 active:scale-95 text-white text-xs font-extrabold shadow-2xs transition items-center gap-1.5" title="AI পার্সেল এন্ট্রি">
+                <i class="fas fa-bolt text-[11px]"></i> <span>AI পার্সেল এন্ট্রি</span>
+            </a>
+            <a href="dashboard.php" class="hidden md:flex px-2 sm:px-3 py-1.5 rounded-xl border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-800 hover:bg-gray-100 dark:hover:bg-slate-700 text-gray-700 dark:text-gray-200 text-xs font-bold transition items-center gap-1.5" title="ড্যাশবোর্ড">
+                <i class="fas fa-house text-[11px] text-orange-600"></i> <span>ড্যাশবোর্ড</span>
+            </a>
+            <a href="orders.php" class="hidden md:flex px-2 sm:px-3 py-1.5 rounded-xl border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-800 hover:bg-gray-100 dark:hover:bg-slate-700 text-gray-700 dark:text-gray-200 text-xs font-bold transition items-center gap-1.5" title="অল অর্ডার">
+                <i class="fas fa-boxes-stacked text-[11px] text-indigo-600"></i> <span>অল অর্ডার</span>
+            </a>
+            <a href="profile.php" class="hidden sm:flex px-2 sm:px-3 py-1.5 rounded-xl bg-orange-50 dark:bg-slate-800 hover:bg-orange-100 text-orange-700 dark:text-orange-400 text-xs font-bold transition items-center gap-1.5" title="প্রোফাইল">
+                <i class="fas fa-user-gear text-[11px]"></i> <span><?= htmlspecialchars($employeeName) ?></span>
+            </a>
+            <?php if (!empty($_SESSION['admin_impersonating'])): ?>
+                <a href="switch_back.php" class="flex px-2.5 sm:px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs shadow-2xs transition items-center gap-1.5" title="অ্যাডমিনে ফিরে যান">
+                    <i class="fas fa-crown text-amber-900"></i> <span>অ্যাডমিন</span>
                 </a>
-                <a href="logout.php" class="rounded-full border border-white/40 px-4 py-2 text-white hover:bg-white/15 transition flex items-center gap-2">
-                    <i class="fa-solid fa-arrow-right-from-bracket"></i>
-                    লগআউট
+            <?php else: ?>
+                <a href="logout.php" onclick="return confirm('আপনি কি নিশ্চিত যে লগআউট করতে চান?')" class="hidden sm:flex p-2 rounded-xl border border-gray-200 dark:border-slate-700 text-gray-600 dark:text-gray-300 hover:bg-rose-50 hover:text-rose-600 text-xs transition" title="লগআউট">
+                    <i class="fas fa-power-off"></i>
                 </a>
-            </nav>
+            <?php endif; ?>
+            <!-- 1-Tap Dual-Language Switcher (EN / BN) -->
+            <?php require __DIR__ . '/../../includes/components/lang_switcher.php'; ?>
+            <!-- VIP Theme Switcher Popover -->
+            <?php require __DIR__ . '/../../includes/components/vip_theme_switcher.php'; ?>
         </div>
     </header>
-    <main class="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
+
+    <main class="mx-auto w-full max-w-7xl flex-1 px-3 sm:px-6 py-4 sm:py-6 pb-28 sm:pb-8 overflow-x-hidden">

@@ -1,0 +1,181 @@
+/**
+ * Employee Courier DOM Rendering Engine
+ * Renders desktop table rows & ultra-responsive mobile parcel cards.
+ * Strictly < 200 lines (FAANG Modular Rule).
+ */
+
+function getAttemptPillHtml(att) {
+    if (att <= 0) return `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-cyan-100 text-cyan-800 border border-cyan-200" data-i18n="in_transit">🚚 ইন-ট্রানজিট</span>`;
+    if (att === 1) return `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-blue-100 text-blue-800 border border-blue-200" data-i18n="attempt_1">🎯 ১ম অ্যাটেমপ্ট</span>`;
+    const urgent = `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-red-600 text-white animate-pulse shadow-xs ml-1" title="রিটার্ন ঝুঁকি এড়াতে দ্রুত ফলোআপ দিন"><i class="fas fa-phone-volume text-[9px]"></i> Urgent</span>`;
+    if (att === 2) return `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-900 border border-amber-300" data-i18n="attempt_2">২য় অ্যাটেমপ্ট</span>${urgent}`;
+    return `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-100 text-rose-900 border border-rose-400 animate-pulse" data-i18n="attempt_3">৩য়+ অ্যাটেমপ্ট</span>${urgent}`;
+}
+
+function renderCourierTable(parcels) {
+    const tbody = document.getElementById('courierTableBody');
+    if (!tbody) return;
+    if (!parcels || parcels.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-12 text-center text-gray-400"><i class="fas fa-inbox text-3xl mb-2 block opacity-40"></i><span data-i18n="no_parcels_found">এই ক্যাটাগরিতে কোনো পার্সেল পাওয়া যায়নি</span></td></tr>`;
+        if (window.kbI18n) window.kbI18n.apply();
+        return;
+    }
+
+    tbody.innerHTML = parcels.map(p => {
+        const oid = Number(p.id);
+        const cid = (p.consignment_id || p.courier_tracking_code || '').trim();
+        const phone = String(p.customer_phone || '');
+        const cleanPhone = phone.replace(/\D+/g, '');
+        const waPhone = cleanPhone.startsWith('88') ? cleanPhone : ('88' + cleanPhone);
+        const trackUrl = 'https://khajurabazar.store/track.php?q=' + encodeURIComponent(p.order_number || phone);
+        const provider = (p.courier_provider || 'Steadfast');
+        const attempt = Math.max(0, Number(p.delivery_attempt ?? 0));
+        const riderPhone = String(p.rider_phone || '').trim();
+        const cleanRiderPhone = riderPhone.replace(/\D+/g, '');
+        const waRider = cleanRiderPhone.startsWith('88') ? cleanRiderPhone : ('88' + cleanRiderPhone);
+
+        return `
+        <tr class="hover:bg-orange-50/20 transition-colors" data-order-id="${oid}">
+            <td class="px-4 py-3 align-top font-medium">
+                <span class="font-bold text-gray-900 block font-mono text-xs">#${escapeHtml(p.order_number)}</span>
+                <span class="text-[10px] text-gray-400 block mt-0.5">${escapeHtml((p.order_date || '').slice(0, 16))}</span>
+                <span class="inline-block mt-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-orange-50 text-orange-700 border border-orange-200/60 max-w-[130px] truncate">${escapeHtml(p.landing_page_title || 'Assigned Page')}</span>
+            </td>
+            <td class="px-4 py-3 align-top">
+                <p class="font-bold text-gray-900">${escapeHtml(p.customer_name)}</p>
+                <div class="flex items-center gap-1.5 mt-0.5">
+                    <span class="font-mono text-xs text-gray-600 select-all">${escapeHtml(phone)}</span>
+                    <a href="tel:${escapeHtml(phone)}" class="text-emerald-600 hover:text-emerald-700"><i class="fas fa-phone-alt text-[10px]"></i></a>
+                    <button type="button" onclick="sendTrackingWhatsApp('${escapeJs(waPhone)}', '${escapeJs(p.customer_name)}', '${escapeJs(p.order_number)}', '${escapeJs(cid)}', '${escapeJs(trackUrl)}')" class="text-[#25D366] hover:opacity-80"><i class="fab fa-whatsapp text-xs"></i></button>
+                </div>
+                <p class="text-[11px] text-gray-500 mt-0.5 max-w-[180px] truncate">${escapeHtml(p.shipping_address)}</p>
+            </td>
+            <td class="px-4 py-3 align-top">
+                <p class="font-medium text-gray-800 line-clamp-2 max-w-[170px]">${escapeHtml(p.items_summary || 'Product')}</p>
+                <p class="font-bold text-orange-600 font-mono mt-1 text-xs">৳${Number(p.total_amount).toLocaleString()} COD</p>
+                ${cid ? `<div class="flex items-center gap-1 mt-1 font-mono text-[10px] text-gray-500"><span>CID:</span> <span class="font-bold text-gray-800">${escapeHtml(cid)}</span><button type="button" onclick="copyToClipboard('${escapeJs(cid)}', this)" class="text-gray-400 hover:text-orange-600"><i class="far fa-copy text-[9px]"></i></button></div>` : '<div class="mt-1 text-[10px] text-amber-600 font-bold"><i class="fas fa-clock mr-1"></i>কুরিয়ার বুকিং বাকি</div>'}
+            </td>
+            <td class="px-4 py-3 align-top whitespace-nowrap">
+                <div class="space-y-1.5">
+                    <div>${getAttemptPillHtml(attempt)}</div>
+                    <select onchange="updateParcelAttempt(${oid}, this.value, this)" class="px-2 py-1 text-[11px] font-bold rounded-lg border border-gray-200 bg-white cursor-pointer">
+                        <option value="0" ${attempt === 0 ? 'selected' : ''}>🚚 ইন-ট্রানজিট</option>
+                        <option value="1" ${attempt === 1 ? 'selected' : ''}>🎯 ১ম অ্যাটেমপ্ট</option>
+                        <option value="2" ${attempt === 2 ? 'selected' : ''}>⚠️ ২য় অ্যাটেমপ্ট</option>
+                        <option value="3" ${attempt >= 3 ? 'selected' : ''}>🚨 ৩য়+ অ্যাটেমপ্ট</option>
+                    </select>
+                </div>
+            </td>
+            <td class="px-4 py-3 align-top">
+                <div class="space-y-1">
+                    <input type="tel" value="${escapeHtml(riderPhone)}" onchange="saveRiderPhone(${oid}, this.value)" placeholder="রাইডারের ফোন..." data-i18n-placeholder="rider_phone_ph" class="w-28 px-2 py-1 bg-gray-50 border border-gray-200 rounded-lg text-xs font-mono">
+                    ${riderPhone ? `<div class="flex items-center gap-1"><a href="tel:${escapeHtml(riderPhone)}" class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-bold"><i class="fas fa-phone-alt mr-0.5"></i><span data-i18n="call">কল</span></a><button type="button" onclick="window.open('https://wa.me/${escapeHtml(waRider)}?text=${encodeURIComponent('আসসালামু আলাইকুম রাইডার ভাই, পার্সেল #' + p.order_number + ' নিয়ে কথা ছিল।')}', '_blank')" class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[10px] font-bold"><i class="fab fa-whatsapp mr-0.5"></i><span data-i18n="chat">চ্যাট</span></button></div>` : ''}
+                </div>
+            </td>
+            <td class="px-4 py-3 align-top">
+                <input type="text" value="${escapeHtml(p.notes || '')}" onchange="saveParcelNote(${oid}, this.value)" placeholder="নোট লিখুন..." data-i18n-placeholder="note_ph" class="w-full min-w-[130px] px-2 py-1 bg-gray-50 hover:bg-white focus:bg-white border border-gray-200 rounded-lg text-xs">
+            </td>
+            <td class="px-4 py-3 align-top text-right whitespace-nowrap">
+                <div class="flex items-center justify-end gap-1.5">
+                    ${cid ? `
+                        <button type="button" onclick="openDeliveryMsgModalByOrder(${oid})" class="px-2 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold shadow-2xs transition flex items-center gap-1"><i class="fas fa-paper-plane text-[10px]"></i> <span data-i18n="msg_hub">মেসেজ</span></button>
+                        <button type="button" onclick="openLiveTrackingModal('${escapeJs(cid)}', '${escapeJs(provider)}')" class="px-2.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold shadow-2xs transition"><i class="fas fa-location-dot text-[10px]"></i> <span data-i18n="track">ট্র্যাক</span></button>
+                        <button type="button" onclick="copyToClipboard('${escapeJs(trackUrl)}', this)" class="w-7 h-7 bg-white hover:bg-orange-50 border border-gray-200 rounded-lg text-gray-600 hover:text-orange-600 flex items-center justify-center transition shadow-2xs"><i class="fas fa-link text-[10px]"></i></button>
+                    ` : `
+                        <a href="orders.php?search=${encodeURIComponent(p.order_number || '')}" class="px-2.5 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-bold shadow-2xs transition flex items-center gap-1"><i class="fas fa-paper-plane text-[10px]"></i> বুকিং দিন</a>
+                    `}
+                </div>
+            </td>
+        </tr>`;
+    }).join('');
+
+    if (window.kbI18n) window.kbI18n.apply();
+}
+
+function renderCourierMobileCards(parcels) {
+    const cont = document.getElementById('courierMobileCardContainer');
+    if (!cont) return;
+    if (!parcels || parcels.length === 0) {
+        cont.innerHTML = `<div class="bg-white rounded-2xl border-2 border-gray-200 p-8 text-center text-gray-400 shadow-2xs"><i class="fas fa-inbox text-4xl mb-2 block opacity-40"></i><p class="font-bold text-gray-600 text-sm" data-i18n="no_parcels_found">এই ক্যাটাগরিতে কোনো পার্সেল নেই</p></div>`;
+        if (window.kbI18n) window.kbI18n.apply();
+        return;
+    }
+
+    cont.innerHTML = parcels.map(p => {
+        const oid = Number(p.id);
+        const cid = (p.consignment_id || p.courier_tracking_code || '').trim();
+        const phone = String(p.customer_phone || '');
+        const cleanPhone = phone.replace(/\D+/g, '');
+        const waPhone = cleanPhone.startsWith('88') ? cleanPhone : ('88' + cleanPhone);
+        const trackUrl = 'https://khajurabazar.store/track.php?q=' + encodeURIComponent(p.order_number || phone);
+        const attempt = Math.max(0, Number(p.delivery_attempt ?? 0));
+        const riderPhone = String(p.rider_phone || '').trim();
+        const cleanRiderPhone = riderPhone.replace(/\D+/g, '');
+        const waRider = cleanRiderPhone.startsWith('88') ? cleanRiderPhone : ('88' + cleanRiderPhone);
+        let borderClass = 'border-l-cyan-500';
+        if (attempt === 1) borderClass = 'border-l-blue-500';
+        if (attempt === 2) borderClass = 'border-l-amber-500';
+        if (attempt >= 3) borderClass = 'border-l-rose-600';
+
+        return `
+        <div class="bg-white rounded-2xl border border-gray-200/90 ${borderClass} border-l-[6px] shadow-sm p-3.5 space-y-3" data-order-id="${oid}">
+            <div class="flex items-center justify-between border-b border-gray-100 pb-2.5">
+                <div class="flex items-center gap-1.5 min-w-0">
+                    <span class="font-extrabold text-xs font-mono text-gray-900 bg-gray-100 px-2 py-0.5 rounded-lg border">#${escapeHtml(p.order_number)}</span>
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-orange-50 text-orange-700 border truncate max-w-[110px]">${escapeHtml(p.landing_page_title || '')}</span>
+                </div>
+                <div>${getAttemptPillHtml(attempt)}</div>
+            </div>
+            <div class="bg-slate-50/80 rounded-xl p-2.5 border border-slate-100 flex items-start justify-between gap-2">
+                <div class="min-w-0 flex-1">
+                    <p class="font-bold text-gray-900 text-xs truncate">${escapeHtml(p.customer_name)}</p>
+                    <p class="text-xs font-mono font-semibold text-slate-700 mt-0.5 select-all">${escapeHtml(phone)}</p>
+                    <p class="text-[11px] text-gray-500 mt-1 line-clamp-2"><i class="fas fa-map-marker-alt text-rose-500 mr-0.5"></i>${escapeHtml(p.shipping_address)}</p>
+                </div>
+                <div class="flex flex-col gap-1.5 shrink-0">
+                    <a href="tel:${escapeHtml(phone)}" class="h-8 px-2.5 rounded-lg bg-emerald-600 text-white font-bold text-[11px] flex items-center justify-center gap-1 shadow-2xs"><i class="fas fa-phone-alt text-[10px]"></i> <span data-i18n="call">কল</span></a>
+                    <button type="button" onclick="sendTrackingWhatsApp('${escapeJs(waPhone)}', '${escapeJs(p.customer_name)}', '${escapeJs(p.order_number)}', '${escapeJs(cid)}', '${escapeJs(trackUrl)}')" class="h-8 px-2.5 rounded-lg bg-[#25D366] text-white font-bold text-[11px] flex items-center justify-center gap-1 shadow-2xs"><i class="fab fa-whatsapp text-xs"></i> <span data-i18n="chat">চ্যাট</span></button>
+                </div>
+            </div>
+            <div class="p-2.5 rounded-xl border border-gray-100 bg-gray-50/60 flex items-center justify-between text-xs gap-2">
+                <div class="min-w-0 flex-1">
+                    <p class="text-[11px] text-gray-600 truncate">${escapeHtml(p.items_summary || 'Product')}</p>
+                    ${cid ? `<div class="flex items-center gap-1.5 mt-1 font-mono text-[11px]"><span class="px-1.5 py-0.2 rounded text-[10px] font-black uppercase ${String(p.courier_provider||'').toLowerCase()==='pathao'?'bg-red-100 text-red-800':'bg-emerald-100 text-emerald-800'}">${escapeHtml(p.courier_provider||'Steadfast')}</span><span class="text-gray-500">CID:</span> <span class="font-bold select-all">${escapeHtml(cid)}</span></div>` : '<div class="mt-1 text-[10px] text-amber-600 font-bold"><i class="fas fa-clock mr-1"></i>কুরিয়ার বুকিং বাকি</div>'}
+                </div>
+                <div class="text-right shrink-0">
+                    <span class="text-[10px] text-gray-400 block" data-i18n="courier_cod">কুরিয়ার COD</span>
+                    <span class="font-extrabold text-sm text-orange-600 font-mono">৳${Number(p.total_amount).toLocaleString()}</span>
+                </div>
+            </div>
+            <div class="bg-orange-50/60 p-2 rounded-xl border border-orange-200/60">
+                <div class="grid grid-cols-4 gap-1">
+                    <button type="button" onclick="quickSetAttempt(${oid}, 0, this)" class="h-8 rounded-lg text-[10px] font-bold border transition ${attempt === 0 ? 'bg-cyan-600 text-white border-cyan-600 shadow-2xs' : 'bg-white text-gray-700 border-gray-200'}"><span>🚚 ট্রানজিট</span></button>
+                    <button type="button" onclick="quickSetAttempt(${oid}, 1, this)" class="h-8 rounded-lg text-[10px] font-bold border transition ${attempt === 1 ? 'bg-blue-600 text-white border-blue-600 shadow-2xs' : 'bg-white text-gray-700 border-gray-200'}"><span>🎯 ১ম</span></button>
+                    <button type="button" onclick="quickSetAttempt(${oid}, 2, this)" class="h-8 rounded-lg text-[10px] font-bold border transition ${attempt === 2 ? 'bg-amber-500 text-white border-amber-500 shadow-2xs' : 'bg-white text-gray-700 border-gray-200'}"><span>⚠️ ২য়</span></button>
+                    <button type="button" onclick="quickSetAttempt(${oid}, 3, this)" class="h-8 rounded-lg text-[10px] font-bold border transition ${attempt >= 3 ? 'bg-rose-600 text-white border-rose-600 shadow-2xs' : 'bg-white text-gray-700 border-gray-200'}"><span>🚨 ৩য়+</span></button>
+                </div>
+            </div>
+            <div class="p-2 rounded-xl border border-indigo-100 bg-indigo-50/30 flex items-center gap-1.5">
+                <div class="relative flex-1">
+                    <i class="fas fa-motorcycle absolute left-2.5 top-2.5 text-indigo-500 text-[10px]"></i>
+                    <input type="tel" value="${escapeHtml(riderPhone)}" onchange="saveRiderPhone(${oid}, this.value)" placeholder="রাইডারের মোবাইল নং..." data-i18n-placeholder="rider_phone_ph" class="w-full pl-7 pr-2 py-1.5 bg-white border border-indigo-200 rounded-lg text-xs font-mono">
+                </div>
+                ${riderPhone ? `<a href="tel:${escapeHtml(riderPhone)}" class="h-8 w-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs shadow-2xs"><i class="fas fa-phone-alt text-[10px]"></i></a>` : ''}
+            </div>
+            <input type="text" value="${escapeHtml(p.notes || '')}" onchange="saveParcelNote(${oid}, this.value)" placeholder="নোট লিখুন..." data-i18n-placeholder="note_mobile_ph" class="w-full px-2.5 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-xs">
+            ${cid ? `
+            <div class="grid grid-cols-3 gap-1.5 pt-1 border-t border-gray-100">
+                <button type="button" onclick="openDeliveryMsgModalByOrder(${oid})" class="h-9 rounded-xl bg-emerald-600 text-white font-bold text-xs flex items-center justify-center gap-1 shadow-2xs"><i class="fas fa-paper-plane text-[10px]"></i> <span data-i18n="msg_hub">মেসেজ</span></button>
+                <button type="button" onclick="openLiveTrackingModal('${escapeJs(cid)}', '${escapeJs(p.courier_provider||'steadfast')}')" class="h-9 rounded-xl bg-blue-600 text-white font-bold text-xs flex items-center justify-center gap-1 shadow-2xs"><i class="fas fa-location-dot text-[11px]"></i> <span data-i18n="live_track">ট্র্যাক</span></button>
+                <button type="button" onclick="copyToClipboard('${escapeJs(trackUrl)}', this)" class="h-9 rounded-xl bg-gray-100 text-gray-700 border border-gray-200 font-bold text-xs flex items-center justify-center gap-1 shadow-2xs"><i class="fas fa-link text-[11px]"></i> <span data-i18n="copy_link">লিংক</span></button>
+            </div>
+            ` : `
+            <div class="pt-1 border-t border-gray-100">
+                <a href="orders.php?search=${encodeURIComponent(p.order_number || '')}" class="w-full h-9 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-2xs"><i class="fas fa-paper-plane text-xs"></i> কুরিয়ার বুকিং দিন</a>
+            </div>
+            `}
+        </div>`;
+    }).join('');
+
+    if (window.kbI18n) window.kbI18n.apply();
+}

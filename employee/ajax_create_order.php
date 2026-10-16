@@ -1,0 +1,122 @@
+<?php
+declare(strict_types=1);
+
+header('Content-Type: application/json');
+
+require_once __DIR__ . '/../system/bootstrap.php';
+
+baby_katha_require_employee();
+
+$employee = baby_katha_current_employee();
+$employeeId = (int)($employee['id'] ?? 0);
+$employeeName = (string)($employee['name'] ?? 'Employee #' . $employeeId);
+
+if ($employeeId <= 0) {
+    echo json_encode(['success' => false, 'message' => 'Unauthorized']);
+    exit;
+}
+
+$rawBody = file_get_contents('php://input');
+$input = json_decode((string)$rawBody, true);
+if (!is_array($input)) {
+    $input = $_POST;
+}
+
+$csrfToken = (string)($input['csrf_token'] ?? $_POST['csrf_token'] ?? '');
+$validTokens = array_filter([
+    $_SESSION['employee_csrf_token'] ?? '',
+    $_SESSION['admin_csrf_token'] ?? '',
+    $_SESSION['lander_orders_csrf'] ?? ''
+]);
+
+$isValidCsrf = false;
+if (!empty($csrfToken) && !empty($validTokens)) {
+    foreach ($validTokens as $vt) {
+        if (hash_equals($vt, $csrfToken)) {
+            $isValidCsrf = true;
+            break;
+        }
+    }
+} elseif (!empty($_SESSION['admin_impersonating'])) {
+    $isValidCsrf = true;
+}
+
+if (!$isValidCsrf) {
+    echo json_encode([
+        'success'      => false,
+        'csrf_expired' => true,
+        'message'      => 'নিরাপত্তা টোকেন মেয়াদোত্তীর্ণ। টোকেন অটো-রিফ্রেশ হচ্ছে...'
+    ]);
+    exit;
+}
+
+try {
+    $pdo = baby_katha_db();
+    require_once __DIR__ . '/includes/services/employee_order_service.php';
+    require_once __DIR__ . '/../includes/services/manual_order_service.php';
+
+    $empTenantId = (int)($employee['tenant_id'] ?? ($_SESSION['employee_data']['tenant_id'] ?? 1));
+    if ($empTenantId <= 0) {
+        $empTenantId = 1;
+    }
+
+    $orderService = new EmployeeOrderService($pdo, $employeeId);
+    $assignedPages = $orderService->getAssignedPages();
+    $assignedIds = array_map(static fn($p) => (int)$p['id'], $assignedPages);
+
+    $requestedLpId = (int)($input['landing_page_id'] ?? 0);
+    $finalLpId = null;
+    $lpFilename = 'Manual Order';
+
+    if (!empty($assignedIds)) {
+        $finalLpId = in_array($requestedLpId, $assignedIds, true) ? $requestedLpId : $assignedIds[0];
+        foreach ($assignedPages as $ap) {
+            if ((int)$ap['id'] === $finalLpId && !empty($ap['filename'])) {
+                $lpFilename = (string)$ap['filename'];
+                break;
+            }
+        }
+    } else {
+        // Fallback for employee with no explicit landing page assignments
+        try {
+            $fallbackStmt = $pdo->prepare('SELECT id, filename, title FROM landing_pages WHERE tenant_id = ? ORDER BY id ASC LIMIT 1');
+            $fallbackStmt->execute([$empTenantId]);
+            $fallbackLp = $fallbackStmt->fetch(PDO::FETCH_ASSOC);
+            if ($fallbackLp) {
+                $finalLpId = (int)$fallbackLp['id'];
+                $lpFilename = (string)($fallbackLp['filename'] ?: 'Manual Order');
+            } elseif ($requestedLpId > 0) {
+                $finalLpId = $requestedLpId;
+            }
+        } catch (Throwable $eLp) {
+            $finalLpId = $requestedLpId > 0 ? $requestedLpId : null;
+        }
+    }
+
+    $payload = [
+        'customer_name'          => $input['customer_name'] ?? '',
+        'customer_phone'         => $input['customer_phone'] ?? '',
+        'shipping_address'       => $input['shipping_address'] ?? '',
+        'district'               => $input['district'] ?? '',
+        'thana'                  => $input['thana'] ?? '',
+        'size'                   => $input['size'] ?? '',
+        'color'                  => $input['color'] ?? '',
+        'note'                   => $input['note'] ?? '',
+        'shipping_charge'        => $input['shipping_charge'] ?? 60,
+        'discount_amount'        => $input['discount_amount'] ?? 0,
+        'status'                 => $input['status'] ?? 'processing',
+        'source_landing_page_id' => $finalLpId,
+        'fb_page_id'             => !empty($input['fb_page_id']) ? (int)$input['fb_page_id'] : null,
+        'source_filename'        => $lpFilename,
+        'created_by'             => "কর্মী: {$employeeName}",
+        'assigned_employee_id'   => $employeeId,
+        'tenant_id'              => $empTenantId,
+        'items'                  => $input['items'] ?? [],
+    ];
+
+    $result = ManualOrderService::createOrder($pdo, $payload);
+    echo json_encode($result);
+} catch (Throwable $e) {
+    error_log('[ajax_create_order] Error: ' . $e->getMessage());
+    echo json_encode(['success' => false, 'message' => 'সার্ভার ত্রুটি: ' . $e->getMessage()]);
+}

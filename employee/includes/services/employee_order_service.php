@@ -124,6 +124,7 @@ class EmployeeOrderService
             require_once $root . '/includes/services/trash_service.php';
             if (TrashService::hasDeletedAtColumn($this->pdo)) $where[] = 'o.deleted_at IS NULL';
         } catch (Throwable $e) {}
+        $where[] = '(o.is_duplicate = 0 OR o.is_duplicate IS NULL)';
         $params = $scopeParams;
 
         $status = strtolower($filters['status'] ?? 'all');

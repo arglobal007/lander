@@ -1,0 +1,148 @@
+<?php
+declare(strict_types=1);
+?>
+<!-- Order Edit & Call Confirmation Modal -->
+<div id="orderEditModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden z-50 flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[92vh] overflow-hidden shadow-2xl border border-gray-100 flex flex-col">
+        <!-- Modal Header -->
+        <div class="sticky top-0 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-white px-5 py-3.5 flex justify-between items-center z-10 shrink-0">
+            <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center font-bold text-sm shadow-xs">
+                    <i class="fas fa-edit text-base"></i>
+                </span>
+                <div>
+                    <h2 class="text-sm sm:text-base font-extrabold" id="modalEditOrderTitle">অর্ডার এডিট ও কল কনফার্মেশন</h2>
+                    <p class="text-[11px] text-amber-100 font-mono" id="modalEditOrderSubtitle">অর্ডার লোড হচ্ছে...</p>
+                </div>
+            </div>
+            <button type="button" onclick="closeEditModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition">
+                <i class="fas fa-times text-sm"></i>
+            </button>
+        </div>
+
+        <!-- Scrollable Form Body -->
+        <form id="orderEditForm" onsubmit="event.preventDefault(); saveEditOrder();" class="overflow-y-auto p-4 sm:p-5 space-y-4 text-xs flex-1">
+            <input type="hidden" id="editOrderId" value="">
+
+            <!-- Customer Details Card -->
+            <div class="bg-slate-50/80 rounded-xl p-3.5 border border-slate-200/80 space-y-3">
+                <div class="flex items-center justify-between border-b border-slate-200/60 pb-2">
+                    <span class="font-bold text-slate-800 flex items-center gap-1.5 text-xs">
+                        <i class="fas fa-user-circle text-orange-500"></i> গ্রাহকের তথ্য
+                    </span>
+                    <span class="text-[10px] text-slate-500">অন-কল তথ্যের ভিত্তিতে পরিবর্তন করুন</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">গ্রাহকের নাম <span class="text-rose-500">*</span></label>
+                        <input type="text" id="editCustomerName" required class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-orange-400 focus:outline-none font-medium">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">মোবাইল নম্বর <span class="text-rose-500">*</span></label>
+                        <input type="tel" id="editCustomerPhone" required maxlength="14" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white font-mono focus:ring-2 focus:ring-orange-400 focus:outline-none font-bold">
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">ডেলিভারি ঠিকানা <span class="text-rose-500">*</span></label>
+                    <textarea id="editShippingAddress" rows="2" required class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-orange-400 focus:outline-none font-medium leading-relaxed"></textarea>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-0.5">
+                    <div>
+                        <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">সাইজ (যদি থাকে)</label>
+                        <input type="text" id="editCustomerSize" placeholder="XL / 36 / Free" class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg bg-white">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">কালার (যদি থাকে)</label>
+                        <input type="text" id="editCustomerColor" placeholder="কালো / Blue" class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg bg-white">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">গ্রাহকের বিশেষ নোট</label>
+                        <input type="text" id="editCustomerNote" placeholder="যেমন: বিকালে কল দিন" class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg bg-white">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dynamic Product Manager Card -->
+            <div class="bg-amber-50/40 rounded-xl p-3.5 border border-amber-200/80 space-y-3">
+                <div class="flex items-center justify-between border-b border-amber-200/60 pb-2">
+                    <span class="font-bold text-amber-950 flex items-center gap-1.5 text-xs">
+                        <i class="fas fa-box-open text-orange-500"></i> পণ্য ও প্রাইস কাস্টমাইজেশন
+                    </span>
+                    <button type="button" onclick="addEditProductRow()" class="px-2.5 py-1 bg-white hover:bg-orange-50 text-orange-600 border border-orange-200 rounded-lg font-bold text-[11px] shadow-2xs flex items-center gap-1 transition">
+                        <i class="fas fa-plus text-[9px]"></i> পণ্য যোগ করুন
+                    </button>
+                </div>
+
+                <div id="editProductRows" class="space-y-2">
+                    <!-- Dynamic Product Rows Injected by JS -->
+                </div>
+            </div>
+
+            <!-- Pricing, Delivery & Discount Adjustments -->
+            <div class="bg-white rounded-xl p-3.5 border border-slate-200 space-y-3 shadow-2xs">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">
+                            <i class="fas fa-truck text-indigo-500 mr-1"></i> ডেলিভারি চার্জ (৳)
+                        </label>
+                        <input type="number" id="editShippingCharge" value="60" min="0" oninput="recalcEditOrderTotal()" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg font-bold text-slate-800 text-sm focus:ring-2 focus:ring-indigo-400">
+                        <div class="flex gap-1 mt-1.5">
+                            <button type="button" onclick="setEditDeliveryFee(0)" class="px-2 py-0.5 bg-slate-100 hover:bg-slate-200 rounded text-[10px] font-semibold text-slate-700">ফ্রি (৳০)</button>
+                            <button type="button" onclick="setEditDeliveryFee(60)" class="px-2 py-0.5 bg-indigo-50 hover:bg-indigo-100 rounded text-[10px] font-semibold text-indigo-700">ঢাকা (৳৬০)</button>
+                            <button type="button" onclick="setEditDeliveryFee(120)" class="px-2 py-0.5 bg-purple-50 hover:bg-purple-100 rounded text-[10px] font-semibold text-purple-700">বাহিরে (৳১২০)</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">
+                            <i class="fas fa-gift text-rose-500 mr-1"></i> ডিসকাউন্ট (৳)
+                        </label>
+                        <input type="number" id="editDiscountAmount" value="0" min="0" oninput="recalcEditOrderTotal()" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg font-bold text-rose-600 text-sm focus:ring-2 focus:ring-rose-400">
+                        <p class="text-[10px] text-slate-400 mt-1.5">কল কনফার্মেশনে ছাড়ের পরিমাণ</p>
+                    </div>
+
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">
+                            <i class="fas fa-flag text-amber-500 mr-1"></i> স্ট্যাটাস
+                        </label>
+                        <select id="editOrderStatus" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg font-bold bg-indigo-50 text-indigo-900 text-xs focus:ring-2 focus:ring-orange-400">
+                            <option value="processing" selected>কনফার্ম (Processing)</option>
+                            <option value="on_hold">অন হোল্ড (On Hold)</option>
+                            <option value="new">নিউ অর্ডার (Pending)</option>
+                            <option value="canceled">ক্যানসেল (Canceled)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Final Real-time Calculation Summary -->
+                <div class="bg-gradient-to-r from-orange-50 to-amber-50 p-3 rounded-xl border border-orange-200/80 flex flex-wrap justify-between items-center gap-2">
+                    <div class="space-y-0.5">
+                        <span class="text-[11px] text-slate-500 block">সাবটোটাল: <strong id="editSubtotalDisplay" class="text-slate-800">৳০</strong> | ডেলিভারি: <strong id="editDeliveryDisplay" class="text-slate-800">+৳৬০</strong> | ডিসকাউন্ট: <strong id="editDiscountDisplay" class="text-rose-600">-৳০</strong></span>
+                        <span class="text-xs font-bold text-slate-800 block">সর্বমোট ক্যাশ অন ডেলিভারি (COD):</span>
+                    </div>
+                    <div class="text-right">
+                        <strong id="editTotalDisplay" class="text-xl sm:text-2xl font-black text-orange-600 font-mono tracking-tight">৳০</strong>
+                    </div>
+                </div>
+            </div>
+        </form>
+
+        <!-- Sticky Footer -->
+        <div class="sticky bottom-0 bg-gray-50 px-5 py-3 border-t flex flex-wrap justify-between items-center gap-2 shrink-0">
+            <button type="button" id="editCopyMessengerBtn" onclick="copyEditOrderInfo(this)" class="px-3.5 py-2 bg-white border border-gray-300 hover:bg-orange-50 hover:text-orange-600 text-gray-700 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-2xs transition active:scale-95">
+                <i class="fas fa-copy text-gray-500"></i>
+                <span data-i18n="copy_info">কপি ইনফো</span>
+            </button>
+
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="closeEditModal()" class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-xl text-xs font-bold transition" data-i18n="cancel">
+                    বাতিল
+                </button>
+                <button type="button" id="editSubmitBtn" onclick="saveEditOrder()" class="px-5 py-2 bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 active:scale-95 text-white rounded-xl text-xs font-extrabold shadow-md flex items-center gap-1.5 transition">
+                    <i class="fas fa-check-circle"></i>
+                    <span data-i18n="save_confirm">সংরক্ষণ ও কনফার্ম করুন</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

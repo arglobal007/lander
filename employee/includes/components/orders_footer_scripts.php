@@ -1,0 +1,27 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Employee Orders Footer Scripts Component
+ * Included by employee/orders.php
+ */
+?>
+<script src="../assets/js/i18n.js?v=<?= BABY_KATHA_APP_VER ?>"></script>
+<script src="../assets/js/order_sync_bus.js?v=<?= BABY_KATHA_APP_VER ?>"></script>
+<script src="assets/js/modules/performance_widget.js?v=<?= BABY_KATHA_APP_VER ?>"></script>
+<script src="assets/js/modules/status_manager.js?v=<?= BABY_KATHA_APP_VER ?>"></script>
+<script src="assets/js/modules/whatsapp_manager.js?v=<?= BABY_KATHA_APP_VER ?>"></script>
+<script src="assets/js/modules/manual_location_cascader.js?v=<?= BABY_KATHA_APP_VER ?>"></script>
+<script src="assets/js/modules/manual_order_manager.js?v=<?= BABY_KATHA_APP_VER ?>"></script>
+<script src="assets/js/modules/order_edit_manager.js?v=<?= BABY_KATHA_APP_VER ?>"></script>
+<script src="assets/js/modules/modal_renderer.js?v=<?= BABY_KATHA_APP_VER ?>"></script>
+<script src="assets/js/employee_dashboard.js?v=<?= BABY_KATHA_APP_VER ?>"></script>
+<script src="assets/js/modules/employee_bulk_dispatch.js?v=<?= BABY_KATHA_APP_VER ?>"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const sp = new URLSearchParams(window.location.search);
+        if (sp.has('new_order') || sp.get('action') === 'new' || window.location.hash === '#new-order') {
+            setTimeout(() => { if (typeof openManualOrderModal === 'function') openManualOrderModal(false); }, 300);
+        }
+    });
+</script>

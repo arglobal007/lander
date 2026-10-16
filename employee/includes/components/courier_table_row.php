@@ -1,0 +1,103 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Employee Courier Table Row Component
+ * Included by courier_table.php for each parcel in the loop.
+ * 
+ * @var array  $p
+ * @var int    $oid
+ * @var string $cid
+ * @var bool   $hasCid
+ * @var int    $attempt
+ * @var string $phone
+ * @var string $waPhone
+ * @var string $trackUrl
+ * @var string $riderPhone
+ * @var string $waRiderPhone
+ */
+?>
+<tr class="hover:bg-orange-50/20 transition-colors" data-order-id="<?= $oid ?>">
+    <!-- 1. Order -->
+    <td class="px-4 py-3 align-top font-medium">
+        <span class="font-bold text-gray-900 block font-mono text-xs">#<?= htmlspecialchars((string)$p['order_number']) ?></span>
+        <span class="text-[10px] text-gray-400 block mt-0.5"><?= htmlspecialchars((string)substr($p['order_date'] ?? '', 0, 16)) ?></span>
+        <span class="inline-block mt-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-orange-50 text-orange-700 border border-orange-200/60 max-w-[130px] truncate" title="<?= htmlspecialchars((string)$p['landing_page_title']) ?>">
+            <?= htmlspecialchars((string)$p['landing_page_title']) ?>
+        </span>
+    </td>
+
+    <!-- 2. Customer -->
+    <td class="px-4 py-3 align-top">
+        <p class="font-bold text-gray-900"><?= htmlspecialchars((string)$p['customer_name']) ?></p>
+        <div class="flex items-center gap-1.5 mt-0.5">
+            <span class="font-mono text-xs text-gray-600 select-all"><?= htmlspecialchars($phone) ?></span>
+            <a href="tel:<?= htmlspecialchars($phone) ?>" class="text-emerald-600 hover:text-emerald-700" title="সরাসরি কল"><i class="fas fa-phone-alt text-[10px]"></i></a>
+            <button type="button" onclick="sendTrackingWhatsApp('<?= htmlspecialchars($waPhone) ?>', '<?= htmlspecialchars((string)$p['customer_name']) ?>', '<?= htmlspecialchars((string)$p['order_number']) ?>', '<?= htmlspecialchars($cid) ?>', '<?= htmlspecialchars($trackUrl) ?>')" class="text-[#25D366] hover:opacity-80" title="WhatsApp বার্তা"><i class="fab fa-whatsapp text-xs"></i></button>
+        </div>
+        <p class="text-[11px] text-gray-500 mt-0.5 max-w-[180px] truncate" title="<?= htmlspecialchars((string)$p['shipping_address']) ?>"><?= htmlspecialchars((string)$p['shipping_address']) ?></p>
+    </td>
+
+    <!-- 3. Items & COD -->
+    <td class="px-4 py-3 align-top">
+        <p class="font-medium text-gray-800 line-clamp-2 max-w-[170px]"><?= htmlspecialchars((string)($p['items_summary'] ?: 'Product')) ?></p>
+        <p class="font-bold text-orange-600 font-mono mt-1 text-xs">৳<?= number_format((float)$p['total_amount']) ?> COD</p>
+        <?php if ($hasCid): ?>
+        <div class="flex items-center gap-1 mt-1 font-mono text-[10px] text-gray-500">
+            <span>CID:</span> <span class="font-bold text-gray-800 select-all"><?= htmlspecialchars($cid) ?></span>
+            <button type="button" onclick="copyToClipboard('<?= htmlspecialchars($cid) ?>', this, event)" class="text-gray-400 hover:text-orange-600"><i class="far fa-copy text-[9px]"></i></button>
+        </div>
+        <?php endif; ?>
+    </td>
+
+    <!-- 4. Delivery Attempt Selector -->
+    <td class="px-4 py-3 align-top whitespace-nowrap">
+        <div class="space-y-1.5">
+            <div><?= employee_courier_attempt_pill($attempt) ?></div>
+            <select onchange="updateParcelAttempt(<?= $oid ?>, this.value, this)" class="px-2 py-1 text-[11px] font-bold rounded-lg border border-gray-200 bg-white focus:outline-none focus:ring-1 focus:ring-orange-400 cursor-pointer">
+                <option value="1" <?= $attempt === 1 ? 'selected' : '' ?>>🎯 ১ম অ্যাটেমপ্ট</option>
+                <option value="2" <?= $attempt === 2 ? 'selected' : '' ?>>⚠️ ২য় অ্যাটেমপ্ট</option>
+                <option value="3" <?= $attempt >= 3 ? 'selected' : '' ?>>🚨 ৩য়+ অ্যাটেমপ্ট</option>
+            </select>
+        </div>
+    </td>
+
+    <!-- 5. Rider Contact -->
+    <td class="px-4 py-3 align-top">
+        <div class="space-y-1">
+            <input type="tel" value="<?= htmlspecialchars($riderPhone) ?>" onchange="saveRiderPhone(<?= $oid ?>, this.value)" placeholder="রাইডারের ফোন..." data-i18n-placeholder="rider_phone_ph" class="w-28 px-2 py-1 bg-gray-50 border border-gray-200 rounded-lg text-xs font-mono focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-400">
+            <?php if ($riderPhone !== ''): ?>
+            <div class="flex items-center gap-1">
+                <a href="tel:<?= htmlspecialchars($riderPhone) ?>" class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-[10px] font-bold"><i class="fas fa-phone-alt mr-0.5"></i>কল</a>
+                <button type="button" onclick="window.open('https://wa.me/<?= htmlspecialchars($waRiderPhone) ?>?text=<?= urlencode('আসসালামু আলাইকুম রাইডার ভাই, পার্সেল #' . $p['order_number'] . ' নিয়ে কথা ছিল।') ?>', '_blank')" class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-[10px] font-bold"><i class="fab fa-whatsapp mr-0.5"></i>চ্যাট</button>
+            </div>
+            <?php endif; ?>
+        </div>
+    </td>
+
+    <!-- 6. Internal Note -->
+    <td class="px-4 py-3 align-top">
+        <input type="text" value="<?= htmlspecialchars((string)($p['notes'] ?? '')) ?>" onchange="saveParcelNote(<?= $oid ?>, this.value)" placeholder="নোট লিখুন..." data-i18n-placeholder="note_ph" class="w-full min-w-[130px] px-2 py-1 bg-gray-50 hover:bg-white focus:bg-white border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-1 focus:ring-orange-400">
+    </td>
+
+    <!-- 7. Actions -->
+    <td class="px-4 py-3 align-top text-right whitespace-nowrap">
+        <div class="flex items-center justify-end gap-1.5">
+            <button type="button" onclick="openDeliveryMsgModalByOrder(<?= $oid ?>)" class="px-2 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold shadow-2xs transition flex items-center gap-1" title="ডেলিভারি মেসেজিং হাব">
+                <i class="fas fa-paper-plane text-[10px]"></i> <span data-i18n="msg_hub">মেসেজ</span>
+            </button>
+            <?php if ($hasCid): ?>
+            <button type="button" onclick="openLiveTrackingModal('<?= htmlspecialchars($cid) ?>', '<?= htmlspecialchars((string)($p['courier_provider'] ?: 'steadfast')) ?>')" class="px-2.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold shadow-2xs transition flex items-center gap-1" title="লাইভ ট্র্যাকিং দেখুন">
+                <i class="fas fa-location-dot text-[10px]"></i> <span data-i18n="track">ট্র্যাক</span>
+            </button>
+            <?php else: ?>
+            <a href="orders.php?search=<?= urlencode((string)$p['order_number']) ?>" class="px-2 py-1.5 bg-purple-600 hover:bg-purple-700 text-white rounded-lg text-xs font-bold shadow-2xs transition flex items-center gap-1" title="অর্ডারে যান ও বুকিং দিন">
+                <i class="fas fa-paper-plane text-[10px]"></i> <span>বুকিং দিন</span>
+            </a>
+            <?php endif; ?>
+            <button type="button" onclick="copyToClipboard('<?= htmlspecialchars($trackUrl) ?>', this, event)" class="w-7 h-7 bg-white hover:bg-orange-50 border border-gray-200 rounded-lg text-gray-600 hover:text-orange-600 flex items-center justify-center transition shadow-2xs" title="কাস্টমার ট্র্যাকিং লিংক কপি">
+                <i class="fas fa-link text-[10px]"></i>
+            </button>
+        </div>
+    </td>
+</tr>

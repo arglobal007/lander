@@ -26,7 +26,7 @@ class EmployeeOrderStatsHelper
         try {
             $root = defined('LANDER_ROOT_PATH') ? LANDER_ROOT_PATH : dirname(__DIR__, 3);
             require_once $root . '/includes/services/trash_service.php';
-            $del = TrashService::hasDeletedAtColumn($pdo) ? ' AND o.deleted_at IS NULL ' : '';
+            $del = (TrashService::hasDeletedAtColumn($pdo) ? ' AND o.deleted_at IS NULL ' : '') . ' AND (o.is_duplicate = 0 OR o.is_duplicate IS NULL) ';
 
             $stmt = $pdo->prepare("SELECT LOWER(o.status) as st, COUNT(DISTINCT o.id) as cnt, COALESCE(SUM(o.total_amount), 0) as cod FROM orders o {$join} WHERE {$scopeSql} {$del} GROUP BY LOWER(o.status)");
             $stmt->execute($scopeParams);

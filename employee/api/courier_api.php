@@ -1,0 +1,113 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Employee Personal Courier & Attempt AJAX Endpoint
+ * Handles parcel listing, delivery attempts, rider contact, live tracking & notes.
+ * Strictly < 140 lines (FAANG Modular Rule).
+ */
+
+require_once __DIR__ . '/../../system/bootstrap.php';
+baby_katha_require_employee_ajax();
+
+require_once __DIR__ . '/../includes/services/employee_courier_service.php';
+
+header('Content-Type: application/json; charset=UTF-8');
+header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+
+$raw = file_get_contents('php://input');
+$payload = json_decode($raw ?: 'null', true);
+if (!is_array($payload)) {
+    $payload = $_POST ?: $_GET ?: [];
+}
+
+$csrfToken = (string)($payload['csrf_token'] ?? ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? ''));
+$storedCsrf = (string)($_SESSION['employee_csrf_token'] ?? '');
+if ($csrfToken === '' || !hash_equals($storedCsrf, $csrfToken)) {
+    echo json_encode(['success' => false, 'message' => 'নিরাপত্তা যাচাই ব্যর্থ (CSRF invalid)।']);
+    exit;
+}
+
+$employee = baby_katha_current_employee() ?? [];
+$empId = (int)($employee['id'] ?? 0);
+
+if ($empId <= 0) {
+    echo json_encode(['success' => false, 'message' => 'লগইন আবশ্যক।']);
+    exit;
+}
+
+$pdo = baby_katha_db();
+$service = new EmployeeCourierService($pdo, $empId);
+$action = trim((string)($payload['action'] ?? 'list'));
+try {
+    switch ($action) {
+        case 'list':
+            $tab = trim((string)($payload['tab'] ?? 'all'));
+            if ($tab === '') $tab = 'all';
+            $search = trim((string)($payload['search'] ?? ''));
+            $limit = min(200, max(10, (int)($payload['limit'] ?? 100)));
+
+            $summary = $service->getSummary();
+            $parcels = $service->listParcels($tab, $search, $limit);
+
+            echo json_encode([
+                'success' => true,
+                'summary' => $summary,
+                'parcels' => $parcels,
+            ]);
+            break;
+
+        case 'update_attempt':
+            $orderId = (int)($payload['order_id'] ?? 0);
+            $attempt = max(0, min(5, (int)($payload['attempt'] ?? 0)));
+            if ($orderId <= 0) {
+                throw new InvalidArgumentException('অর্ডার আইডি দিন।');
+            }
+            $res = $service->updateAttempt($orderId, $attempt);
+            echo json_encode($res);
+            break;
+
+        case 'save_rider':
+            $orderId = (int)($payload['order_id'] ?? 0);
+            $riderPhone = trim((string)($payload['rider_phone'] ?? ''));
+            $riderName = trim((string)($payload['rider_name'] ?? ''));
+            if ($orderId <= 0) {
+                throw new InvalidArgumentException('অর্ডার আইডি দিন।');
+            }
+            $res = $service->saveRiderInfo($orderId, $riderPhone, $riderName);
+            echo json_encode($res);
+            break;
+
+        case 'dispatch':
+            echo json_encode([
+                'success' => false,
+                'message' => 'কুরিয়ার পুশ বা বুকিং করার অনুমতি শুধুমাত্র অ্যাডমিন বা সেন্ট্রাল কুরিয়ার ম্যানেজারের রয়েছে।'
+            ]);
+            break;
+
+        case 'track':
+            $query = trim((string)($payload['query'] ?? ''));
+            if ($query === '') {
+                throw new InvalidArgumentException('ট্র্যাকিং কোড বা অর্ডার নম্বর দিন।');
+            }
+            $res = $service->trackOrder($query);
+            echo json_encode($res);
+            break;
+
+        case 'save_note':
+            $orderId = (int)($payload['order_id'] ?? 0);
+            $note = trim((string)($payload['note'] ?? ''));
+            if ($orderId <= 0) {
+                throw new InvalidArgumentException('অর্ডার আইডি নির্দিষ্ট করুন।');
+            }
+            $res = $service->saveNote($orderId, $note);
+            echo json_encode($res);
+            break;
+
+        default:
+            echo json_encode(['success' => false, 'message' => 'অবৈধ অ্যাকশন অনুরোধ।']);
+            break;
+    }
+} catch (Throwable $e) {
+    echo json_encode(['success' => false, 'message' => $e->getMessage()]);
+}

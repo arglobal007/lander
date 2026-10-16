@@ -6,18 +6,11 @@ $current_page_filename = basename(__FILE__);
 $assetBase = rtrim(BASE_URL, '/');
 
 $features = [
-    ['count' => '৪', 'title' => 'পিস সুতি কাথা', 'desc' => '(সাইজ ৩২/২৬ ইঞ্চি)'],
-    ['count' => '৪', 'title' => 'পিস নিমা', 'desc' => '(সফট কটন)'],
-    ['count' => '৪', 'title' => 'পিস ন্যাপি', 'desc' => '(ওয়াশেবল)'],
-    ['count' => '১', 'title' => 'পিস ক্যাপ টাওয়াল', 'desc' => '(মাথা মোছার জন্য)'],
-    ['count' => '১', 'title' => 'পিস ইউরিন ম্যাট', 'desc' => '(লিক-প্রুফ)'],
-    ['count' => '৮', 'title' => 'পিস বেবি রুমাল', 'desc' => '(নরম সুতি)']
+    ['count' => '৪', 'title' => 'পিস সুতি কাথা', 'desc' => '(সাইজ ৩২/২৬ ইঞ্চি)'], ['count' => '৪', 'title' => 'পিস নিমা', 'desc' => '(সফট কটন)'],
+    ['count' => '৪', 'title' => 'পিস ন্যাপি', 'desc' => '(ওয়াশেবল)'], ['count' => '১', 'title' => 'পিস ক্যাপ টাওয়াল', 'desc' => '(মাথা মোছার জন্য)'],
+    ['count' => '১', 'title' => 'পিস ইউরিন ম্যাট', 'desc' => '(লিক-প্রুফ)'], ['count' => '৮', 'title' => 'পিস বেবি রুমাল', 'desc' => '(নরম সুতি)']
 ];
-$gallery = [
-    'media_20260925_185004_1b501b7e.jpeg', 'media_20260925_185008_ff97dad5.jpeg',
-    'media_20260925_185013_c5f3d444.jpeg', 'media_20260925_185018_ed14c8bd.jpeg',
-    'media_20260925_185022_b2348208.jpeg', 'media_20260925_185026_bba6bcd6.jpeg'
-];
+$gallery = ['media_20260925_185004_1b501b7e.jpeg', 'media_20260925_185008_ff97dad5.jpeg', 'media_20260925_185013_c5f3d444.jpeg', 'media_20260925_185018_ed14c8bd.jpeg', 'media_20260925_185022_b2348208.jpeg', 'media_20260925_185026_bba6bcd6.jpeg'];
 ?>
 <!DOCTYPE html>
 <html lang="bn" class="scroll-smooth">

@@ -1,0 +1,7 @@
+# Anti-cache configuration for Employee Workspace
+<IfModule mod_headers.c>
+    # Disable browser disk caching for all employee dashboard dynamic pages & API endpoints
+    Header set Cache-Control "no-store, no-cache, must-revalidate, max-age=0, post-check=0, pre-check=0"
+    Header set Pragma "no-cache"
+    Header set Expires "Thu, 01 Jan 1970 00:00:00 GMT"
+</IfModule>

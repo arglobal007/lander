@@ -117,51 +117,38 @@ function copyRowOrder(btn, evt) {
     if (text) copyToClipboard(text, button || btn, e);
 }
 
-function updateStatus(orderId, newStatus, selectEl = null) {
-    if (typeof handleStatusChange === 'function') {
-        handleStatusChange(orderId, newStatus, selectEl);
-        return;
-    }
-    const formData = new FormData();
-    formData.append('order_id', orderId);
-    formData.append('status', newStatus);
-    formData.append('csrf_token', csrfToken);
-
-    fetch('ajax_update_status.php', { method: 'POST', body: formData })
-        .then(r => r.json())
-        .then(d => {
-            showToast(d.success ? 'অর্ডার স্ট্যাটাস সফলভাবে আপডেট হয়েছে!' : (d.message || 'ব্যর্থ হয়েছে'), d.success ? 'success' : 'error');
-        })
-        .catch(() => showToast('নেটওয়ার্ক ত্রুটি! অনুগ্রহ করে আবার চেষ্টা করুন।', 'error'));
+async function postEmployeeFormData(url, data) {
+    const fd = new FormData();
+    Object.entries({ csrf_token: csrfToken, ...data }).forEach(([k, v]) => fd.append(k, String(v)));
+    return await fetch(url, { method: 'POST', body: fd }).then(r => r.json());
 }
 
-function viewOrder(orderId) {
-    const modal = document.getElementById('orderModal');
-    const content = document.getElementById('modalContent');
-    const title = document.getElementById('modalOrderNumber');
-    const src = document.getElementById('modalOrderSource');
-    
+async function updateStatus(orderId, newStatus, selectEl = null) {
+    if (typeof handleStatusChange === 'function') return handleStatusChange(orderId, newStatus, selectEl);
+    try {
+        const d = await postEmployeeFormData('ajax_update_status.php', { order_id: orderId, status: newStatus });
+        showToast(d.success ? 'অর্ডার স্ট্যাটাস সফলভাবে আপডেট হয়েছে!' : (d.message || 'ব্যর্থ হয়েছে'), d.success ? 'success' : 'error');
+    } catch (_) { showToast('নেটওয়ার্ক ত্রুটি! অনুগ্রহ করে আবার চেষ্টা করুন।', 'error'); }
+}
+
+async function viewOrder(orderId) {
+    const modal = document.getElementById('orderModal'), content = document.getElementById('modalContent');
+    const title = document.getElementById('modalOrderNumber'), src = document.getElementById('modalOrderSource');
+    if (!modal || !content) return;
     modal.classList.remove('hidden');
     content.innerHTML = '<div class="text-center py-10"><i class="fas fa-spinner fa-spin text-3xl text-orange-500"></i><p class="text-xs text-gray-400 mt-2 font-medium">অর্ডার ডেটা লোড হচ্ছে...</p></div>';
 
-    const formData = new FormData();
-    formData.append('order_id', orderId);
-    formData.append('csrf_token', csrfToken);
-
-    fetch('ajax_get_order_details.php', { method: 'POST', body: formData })
-        .then(r => r.json())
-        .then(d => {
-            if (d.success && d.order) {
-                const o = d.order;
-                window.currentOrder = o;
-                title.textContent = `অর্ডার #${o.order_number}`;
-                src.textContent = `${o.landing_page_title || 'Direct Store'} • ${o.order_date}`;
-                renderModalBody(o, content);
-            } else {
-                content.innerHTML = `<div class="text-center py-8 text-rose-500 font-medium">${d.message || 'লোড করা সম্ভব হয়নি'}</div>`;
-            }
-        })
-        .catch(() => { content.innerHTML = '<div class="text-center py-8 text-rose-500 font-medium">নেটওয়ার্ক এরর!</div>'; });
+    try {
+        const d = await postEmployeeFormData('ajax_get_order_details.php', { order_id: orderId });
+        if (d.success && d.order) {
+            window.currentOrder = d.order;
+            if (title) title.textContent = `অর্ডার #${d.order.order_number}`;
+            if (src) src.textContent = `${d.order.landing_page_title || 'Direct Store'} • ${d.order.order_date}`;
+            renderModalBody(d.order, content);
+        } else {
+            content.innerHTML = `<div class="text-center py-8 text-rose-500 font-medium">${d.message || 'লোড করা সম্ভব হয়নি'}</div>`;
+        }
+    } catch (_) { content.innerHTML = '<div class="text-center py-8 text-rose-500 font-medium">নেটওয়ার্ক এরর!</div>'; }
 }
 
 function renderTrustBadgeHtml(tr) {
@@ -182,33 +169,22 @@ function renderTrustBadgeHtml(tr) {
     return `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border cursor-help shadow-sm ${cfg.bg}" title="${title}" data-trust-badge><i class="fa-solid ${cfg.icon} text-[10px]"></i> ${text}</span>`;
 }
 
-function refreshTrust(orderId, phone) {
+async function refreshTrust(orderId, phone) {
     showToast('সারা বাংলাদেশের কুরিয়ার ডেটা চেক হচ্ছে...', 'success');
-    const fd = new FormData();
-    fd.append('order_id', orderId);
-    fd.append('phone', phone);
-    fd.append('refresh', '1');
-    fd.append('csrf_token', csrfToken);
-
-    fetch('ajax_check_trust.php', { method: 'POST', body: fd })
-        .then(r => r.json())
-        .then(d => {
-            if (d.success && d.trust) {
-                showToast('কুরিয়ার ট্রাস্ট ডেটা সফলভাবে আপডেট হয়েছে!', 'success');
-                if (window.currentOrder && window.currentOrder.id === orderId) {
-                    window.currentOrder.trust = d.trust;
-                    if (typeof renderModalBody === 'function') {
-                        renderModalBody(window.currentOrder, document.getElementById('modalContent'));
-                    }
-                }
-                const badgeHtml = renderTrustBadgeHtml(d.trust);
-                document.querySelectorAll(`[data-order-id="${orderId}"] [data-trust-badge]`).forEach(el => {
-                    el.outerHTML = badgeHtml;
-                });
-            } else {
-                showToast(d.message || 'আপডেট করা সম্ভব হয়নি', 'error');
+    try {
+        const d = await postEmployeeFormData('ajax_check_trust.php', { order_id: orderId, phone, refresh: '1' });
+        if (d.success && d.trust) {
+            showToast('কুরিয়ার ট্রাস্ট ডেটা সফলভাবে আপডেট হয়েছে!', 'success');
+            if (window.currentOrder && window.currentOrder.id === orderId) {
+                window.currentOrder.trust = d.trust;
+                if (typeof renderModalBody === 'function') renderModalBody(window.currentOrder, document.getElementById('modalContent'));
             }
-        });
+            const badgeHtml = renderTrustBadgeHtml(d.trust);
+            document.querySelectorAll(`[data-order-id="${orderId}"] [data-trust-badge]`).forEach(el => { el.outerHTML = badgeHtml; });
+        } else {
+            showToast(d.message || 'আপডেট করা সম্ভব হয়নি', 'error');
+        }
+    } catch (_) { showToast('নেটওয়ার্ক এরর!', 'error'); }
 }
 
 function closeModal() {

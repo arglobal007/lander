@@ -1,0 +1,150 @@
+<?php
+declare(strict_types=1);
+
+header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0, post-check=0, pre-check=0');
+header('Pragma: no-cache');
+header('Expires: Thu, 01 Jan 1970 00:00:00 GMT');
+
+date_default_timezone_set('Asia/Dhaka');
+require_once __DIR__ . '/../system/bootstrap.php';
+
+baby_katha_require_employee();
+
+$employee = baby_katha_current_employee();
+$employeeId = (int)($employee['id'] ?? 0);
+$employeeName = $employee['name'] ?? 'Employee';
+
+if ($employeeId <= 0) {
+    header('Location: login.php');
+    exit;
+}
+
+if (empty($_SESSION['employee_csrf_token'])) {
+    $_SESSION['employee_csrf_token'] = bin2hex(random_bytes(32));
+}
+$csrfToken = $_SESSION['employee_csrf_token'];
+
+$pdo = baby_katha_db();
+require_once __DIR__ . '/includes/services/employee_order_service.php';
+$orderService = new EmployeeOrderService($pdo, $employeeId);
+
+$currentStatus = strtolower(trim((string)($_GET['status'] ?? 'all')));
+$isToday = !empty($_GET['today']) || $currentStatus === 'today_new';
+$searchQuery = trim((string)($_GET['search'] ?? ''));
+$startDate = trim((string)($_GET['start_date'] ?? ''));
+$endDate = trim((string)($_GET['end_date'] ?? ''));
+$landingPageFilter = (int)($_GET['landing_page'] ?? 0);
+$currentPage = max(1, (int)($_GET['page'] ?? 1));
+$perPage = 20;
+
+$filters = [
+    'status'       => $currentStatus,
+    'today'        => $isToday,
+    'search'       => $searchQuery,
+    'start_date'   => $startDate,
+    'end_date'     => $endDate,
+    'landing_page' => $landingPageFilter,
+];
+
+$landingPages = $orderService->getAssignedPages();
+$activeLandingPage = null;
+if ($landingPageFilter > 0) {
+    foreach ($landingPages as $lp) {
+        if ((int)$lp['id'] === $landingPageFilter) {
+            $activeLandingPage = $lp;
+            break;
+        }
+    }
+}
+$stats = $orderService->getStats($landingPageFilter);
+$orderResult = $orderService->getOrders($filters, $currentPage, $perPage);
+
+require_once __DIR__ . '/../includes/services/employee_performance_service.php';
+$assignedPageIds = array_column($landingPages, 'id');
+$empTenantId = $orderService->getTenantId();
+$perfMetrics = EmployeePerformanceService::getMyDailyMetrics($pdo, $employeeId, $assignedPageIds, $empTenantId);
+$leaderboard = EmployeePerformanceService::getLeaderboard($pdo, 5, $empTenantId);
+
+$orders = $orderResult['orders'];
+$orderProducts = $orderResult['order_products'];
+$totalOrders = $orderResult['total'];
+$totalPages = $orderResult['pages'];
+$currentPage = $orderResult['current_page'];
+?>
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>All Orders Fulfillment | khajurabazar.store</title>
+    <meta name="csrf-token" content="<?= htmlspecialchars($csrfToken) ?>">
+    <?php require __DIR__ . '/includes/components/auto_update_head.php'; ?>
+    <script>
+        window.csrfToken = <?= json_encode($csrfToken) ?>;
+    </script>
+    <script>
+        (function() {
+            const savedTheme = localStorage.getItem('kb_emp_theme');
+            if (savedTheme === 'dark') {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+                if (!savedTheme) localStorage.setItem('kb_emp_theme', 'light');
+            }
+        })();
+    </script>
+    <link rel="stylesheet" href="/assets/css/tailwind.prod.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+    <link rel="alternate icon" href="../favicon.ico" />
+    <?php require_once __DIR__ . '/../includes/components/pwa_meta.php'; ?>
+    <link rel="stylesheet" href="assets/css/employee_dashboard.css?v=<?= BABY_KATHA_APP_VER ?>">
+    <script src="assets/js/employee_theme.js?v=<?= BABY_KATHA_APP_VER ?>"></script>
+</head>
+<body class="bg-gray-50/60 dark:bg-slate-950 min-h-screen font-sans text-gray-800 dark:text-slate-100 antialiased pb-20 lg:pb-0 overflow-x-hidden">
+    <?php require __DIR__ . '/includes/components/sidebar.php'; ?>
+
+    <div class="flex-1 lg:ml-64 flex flex-col min-w-0 max-w-full overflow-x-hidden">
+        <?php require __DIR__ . '/includes/components/impersonation_bar.php'; ?>
+        <?php require __DIR__ . '/includes/components/orders_header_nav.php'; ?>
+
+
+        <!-- Main Workspace (Instant Mobile Access to Orders & Desktop Widescreen Layout) -->
+        <main class="w-full min-w-0 px-3 sm:px-6 md:px-8 py-3 sm:py-6 pb-28 lg:pb-8">
+            <!-- Mobile Instant-Access KPI Toggle (Zero Scroll Friction) -->
+            <div class="md:hidden mb-3">
+                <button type="button" 
+                        onclick="const s = document.getElementById('empMobileKpis'); s.classList.toggle('hidden'); this.querySelector('.kpi-chev').classList.toggle('rotate-180');" 
+                        class="w-full py-2.5 px-3.5 bg-white dark:bg-slate-900 border border-gray-200/90 dark:border-slate-800 rounded-2xl shadow-xs flex items-center justify-between text-xs font-black text-gray-800 dark:text-gray-100 active:scale-[0.99] transition cursor-pointer">
+                    <span class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-lg bg-orange-100 dark:bg-orange-950 text-orange-600 dark:text-orange-400 flex items-center justify-center text-xs">
+                            <i class="fas fa-chart-line"></i>
+                        </span>
+                        <span>আজকের টার্গেট ও গতি মিটার</span>
+                        <span class="text-[10px] bg-amber-100 dark:bg-amber-950 text-amber-900 dark:text-amber-300 px-2 py-0.5 rounded-full font-bold">
+                            <?= (int)($stats['pending'] ?? 0) ?> কল বাকি
+                        </span>
+                    </span>
+                    <i class="fas fa-chevron-down kpi-chev transition-transform duration-200 text-gray-400"></i>
+                </button>
+            </div>
+            <div id="empMobileKpis" class="hidden md:block transition-all space-y-4 mb-4">
+                <?php require __DIR__ . '/includes/components/daily_target_widget.php'; ?>
+                <?php require __DIR__ . '/includes/components/orders_overview_cards.php'; ?>
+            </div>
+            <?php require __DIR__ . '/includes/components/filter_bar.php'; ?>
+            <?php require __DIR__ . '/includes/components/orders_table.php'; ?>
+            <?php require __DIR__ . '/includes/components/order_modal.php'; ?>
+            <?php require __DIR__ . '/includes/components/status_modal.php'; ?>
+            <?php require __DIR__ . '/includes/components/whatsapp_modal.php'; ?>
+            <?php require __DIR__ . '/includes/components/manual_order_modal.php'; ?>
+            <?php require __DIR__ . '/includes/components/order_edit_modal.php'; ?>
+            <?php require __DIR__ . '/includes/components/assigned_pages_modal.php'; ?>
+        </main>
+    </div>
+
+    <?php require __DIR__ . '/includes/components/mobile_nav.php'; ?>
+
+    <?php require __DIR__ . '/includes/components/orders_footer_scripts.php'; ?>
+</body>
+</html>

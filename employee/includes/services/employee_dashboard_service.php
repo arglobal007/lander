@@ -72,9 +72,10 @@ class EmployeeDashboardService
     {
         $metrics = [
             'total_orders' => 0, 'total_cod' => 0.0, 'today_orders' => 0, 'today_cod' => 0.0,
-            'pending_orders' => 0, 'confirmed_orders' => 0, 'in_transit_orders' => 0, 'in_transit_cod' => 0.0,
-            'delivered_orders' => 0, 'delivered_cod' => 0.0, 'returned_orders' => 0, 'at_risk_orders' => 0,
-            'delivery_rate' => 0.0, 'jashore_count' => 0, 'jashore_cod' => 0.0, 'dhaka_count' => 0, 'dhaka_cod' => 0.0,
+            'pending_orders' => 0, 'confirmed_orders' => 0, 'on_hold_orders' => 0, 'canceled_orders' => 0,
+            'in_transit_orders' => 0, 'in_transit_cod' => 0.0, 'delivered_orders' => 0, 'delivered_cod' => 0.0,
+            'returned_orders' => 0, 'at_risk_orders' => 0, 'delivery_rate' => 0.0,
+            'jashore_count' => 0, 'jashore_cod' => 0.0, 'dhaka_count' => 0, 'dhaka_cod' => 0.0,
         ];
         try {
             $tCond = $this->getTenantCond('o.');
@@ -92,11 +93,13 @@ class EmployeeDashboardService
                 COALESCE(SUM(CASE WHEN {$tf} THEN o.total_amount ELSE 0 END), 0) as today_cod,
                 COUNT(CASE WHEN LOWER(o.status) IN ('pending', 'new') THEN 1 END) as pending_orders,
                 COUNT(CASE WHEN LOWER(o.status) IN ('processing', 'confirmed') THEN 1 END) as confirmed_orders,
+                COUNT(CASE WHEN LOWER(o.status) IN ('hold', 'on_hold') THEN 1 END) as on_hold_orders,
+                COUNT(CASE WHEN LOWER(o.status) IN ('canceled', 'cancelled') THEN 1 END) as canceled_orders,
                 COUNT(CASE WHEN LOWER(o.status) IN ('courier', 'shipped') OR (o.consignment_id IS NOT NULL AND o.consignment_id != '' AND LOWER(o.status) NOT IN ('delivered', 'returned', 'return_received', 'canceled', 'cancelled')) THEN 1 END) as in_transit_orders,
                 COALESCE(SUM(CASE WHEN LOWER(o.status) IN ('courier', 'shipped') OR (o.consignment_id IS NOT NULL AND o.consignment_id != '' AND LOWER(o.status) NOT IN ('delivered', 'returned', 'return_received', 'canceled', 'cancelled')) THEN o.total_amount ELSE 0 END), 0) as in_transit_cod,
                 COUNT(CASE WHEN LOWER(o.status) = 'delivered' THEN 1 END) as delivered_orders,
                 COALESCE(SUM(CASE WHEN LOWER(o.status) = 'delivered' THEN o.total_amount ELSE 0 END), 0) as delivered_cod,
-                COUNT(CASE WHEN LOWER(o.status) IN ('returned', 'return_received', 'canceled', 'cancelled') THEN 1 END) as returned_orders,
+                COUNT(CASE WHEN LOWER(o.status) IN ('returned', 'return_received') THEN 1 END) as returned_orders,
                 COUNT(CASE WHEN (LOWER(o.status) IN ('courier', 'shipped') OR o.consignment_id IS NOT NULL) AND COALESCE(o.delivery_attempt, 1) >= 2 AND LOWER(o.status) NOT IN ('delivered', 'returned', 'canceled') THEN 1 END) as at_risk_orders,
                 COUNT(CASE WHEN (o.branch_id = 2 OR o.branch_code = 'dhaka') THEN 1 END) as dhaka_count,
                 COALESCE(SUM(CASE WHEN (o.branch_id = 2 OR o.branch_code = 'dhaka') THEN o.total_amount ELSE 0 END), 0) as dhaka_cod,

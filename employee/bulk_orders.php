@@ -1,0 +1,91 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Employee Smart Order Entry & Mega-Paste Wizard Controller
+ * Ported from Misty Rani Shop (/employee/orders/new)
+ * Enforces strict per-employee landing page isolation.
+ * Complies with strict 200-300 lines limit.
+ */
+
+require_once __DIR__ . '/../system/bootstrap.php';
+require_once __DIR__ . '/../includes/services/bulk_order_service.php';
+
+baby_katha_require_employee();
+$employee = baby_katha_current_employee();
+$employeeId = (int)$employee['id'];
+$employeeName = (string)($employee['name'] ?? 'Employee');
+
+$pdo = baby_katha_db();
+BulkOrderService::ensureSchema($pdo);
+
+$empTenantId = (int)($employee['tenant_id'] ?? ($_SESSION['employee_data']['tenant_id'] ?? 1));
+$wizardOptions = BulkOrderService::getOptions($pdo, $employeeId, $empTenantId);
+$importHistory = BulkOrderService::getHistory($pdo, $employeeId, 15, $empTenantId);
+$portalMode    = 'employee';
+$apiEndpoint   = '../admin/api_bulk_orders.php';
+$ordersBackUrl = 'dashboard.php';
+$currentEmployeeId = $employeeId;
+if (empty($_SESSION['employee_csrf_token'])) {
+    $_SESSION['employee_csrf_token'] = bin2hex(random_bytes(32));
+}
+$csrfToken = $_SESSION['employee_csrf_token'];
+?>
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="<?= htmlspecialchars($csrfToken) ?>">
+    <?php require __DIR__ . '/includes/components/auto_update_head.php'; ?>
+    <title>স্মার্ট অর্ডার ও মেগা পেস্ট উইজার্ড | KhajuraBazar</title>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+    <link rel="alternate icon" href="../favicon.ico" />
+    <link rel="stylesheet" href="/assets/css/tailwind.prod.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="assets/css/employee_dashboard.css">
+</head>
+<body class="bg-gray-50/60 min-h-screen font-sans text-gray-800 overflow-x-hidden">
+    <?php require __DIR__ . '/includes/components/impersonation_bar.php'; ?>
+    <!-- Top Header Navigation -->
+    <header class="bg-white shadow-sm border-b sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-3 sm:px-4 py-3 sm:py-4 flex justify-between items-center">
+            <div class="flex items-center gap-2 sm:gap-3">
+                <a href="dashboard.php" class="w-9 h-9 sm:w-10 sm:h-10 bg-orange-100 text-orange-600 rounded-full flex items-center justify-center hover:bg-orange-200 transition">
+                    <i class="fa-solid fa-arrow-left"></i>
+                </a>
+                <div>
+                    <p class="text-[11px] sm:text-xs text-gray-500">কর্মী অর্ডার এন্ট্রি ডেস্ক</p>
+                    <h1 class="font-bold text-orange-500 text-sm sm:text-base"><?= htmlspecialchars($employeeName) ?></h1>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5 sm:gap-3">
+                <!-- 1-Tap Dual-Language Switcher (EN / BN) -->
+                <?php require __DIR__ . '/../includes/components/lang_switcher.php'; ?>
+
+                <a href="dashboard.php" class="flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs sm:text-sm font-bold shadow-sm transition">
+                    <i class="fa-solid fa-list-ul"></i> <span class="hidden sm:inline">অর্ডার ড্যাশবোর্ড</span>
+                </a>
+                <a href="logout.php" class="flex items-center gap-2 px-2.5 sm:px-4 py-1.5 sm:py-2 border rounded-lg hover:bg-gray-50 text-xs sm:text-sm text-gray-700 transition">
+                    <i class="fa-solid fa-right-from-bracket"></i> <span class="hidden sm:inline">Logout</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 py-6">
+        <?php require __DIR__ . '/../includes/components/bulk_wizard_view.php'; ?>
+    </main>
+
+    <script src="../assets/js/i18n.js?v=<?= filemtime(__DIR__ . '/../assets/js/i18n.js') ?: time() ?>"></script>
+    <script src="../assets/js/modules/bd_geo_intelligence.js?v=<?= filemtime(__DIR__ . '/../assets/js/modules/bd_geo_intelligence.js') ?: time() ?>"></script>
+    <script src="../assets/js/modules/courier_bulk_deterministic_parser.js?v=<?= filemtime(__DIR__ . '/../assets/js/modules/courier_bulk_deterministic_parser.js') ?: time() ?>"></script>
+    <script src="../assets/js/modules/bulk_grid_render.js?v=<?= filemtime(__DIR__ . '/../assets/js/modules/bulk_grid_render.js') ?: time() ?>"></script>
+    <script src="../assets/js/bulk_orders.js?v=<?= filemtime(__DIR__ . '/../assets/js/bulk_orders.js') ?: time() ?>"></script>
+    <script src="../assets/js/modules/single_quick_entry.js?v=<?= filemtime(__DIR__ . '/../assets/js/modules/single_quick_entry.js') ?: time() ?>"></script>
+    <script src="../assets/js/modules/fb_page_live_filter.js?v=<?= filemtime(__DIR__ . '/../assets/js/modules/fb_page_live_filter.js') ?: time() ?>"></script>
+    <?php if (isset($_GET['tab']) && $_GET['tab'] === 'bulk'): ?>
+    <script>document.addEventListener('DOMContentLoaded', () => switchEntryTab('bulk'));</script>
+    <?php endif; ?>
+</body>
+</html>
