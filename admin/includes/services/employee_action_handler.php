@@ -1,0 +1,143 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Employee Action Handler (Admin)
+ * Handles AJAX employee fetch and POST mutations (create, update, delete).
+ * Extracted from admin/employees.php respecting FAANG Modular Rule 3.
+ *
+ * @version 1.0.0
+ */
+
+class EmployeeActionHandler
+{
+    public static function handle(PDO $pdo, int $currTid, string $employeesCsrfToken, array $employeeRoleOptions): void
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            return;
+        }
+
+        $action = baby_katha_array_string($_POST, 'action');
+
+        if ($action === 'fetch_employee') {
+            header('Content-Type: application/json');
+            $empId = is_numeric($_POST['employee_id'] ?? 0) ? (int)$_POST['employee_id'] : 0;
+            if ($empId <= 0) {
+                echo json_encode(['success' => false, 'message' => 'Invalid employee reference.']);
+                exit;
+            }
+
+            $stmt = $pdo->prepare('SELECT e.id, e.name, e.email, COALESCE(er.role_key, \'\') AS role FROM employees AS e LEFT JOIN employee_roles AS er ON er.id = e.role_id WHERE e.id = :id LIMIT 1');
+            $stmt->execute(['id' => $empId]);
+            $employee = $stmt->fetch(PDO::FETCH_ASSOC);
+
+            if (!$employee) {
+                echo json_encode(['success' => false, 'message' => 'Employee not found.']);
+                exit;
+            }
+
+            $assignStmt = $pdo->prepare('SELECT landing_page_id FROM landing_page_assignments WHERE employee_id = :emp_id');
+            $assignStmt->execute(['emp_id' => $empId]);
+            $landingIds = array_map('intval', $assignStmt->fetchAll(PDO::FETCH_COLUMN));
+
+            echo json_encode(['success' => true, 'employee' => $employee, 'landing_page_ids' => $landingIds]);
+            exit;
+        }
+
+        $csrfActions = ['create_employee', 'update_employee', 'delete_employee'];
+        if (in_array($action, $csrfActions, true)) {
+            $reqToken = baby_katha_array_string($_POST, 'csrf_token');
+            if ($reqToken === '' || !hash_equals($employeesCsrfToken, $reqToken)) {
+                baby_katha_set_flash('error', 'Your session has expired. Please refresh the page and try again.');
+                baby_katha_redirect('admin/employees.php');
+                exit;
+            }
+        }
+
+        $validatePayload = static function(bool $requirePassword) use ($pdo, $employeeRoleOptions, $currTid): array {
+            $name = baby_katha_array_string($_POST, 'name');
+            $email = strtolower(baby_katha_array_string($_POST, 'email'));
+            $role = baby_katha_array_string($_POST, 'role');
+            $pwd = baby_katha_array_string($_POST, 'password', '');
+            $errors = [];
+
+            if ($name === '') $errors[] = 'Name is required.';
+            if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) $errors[] = 'A valid email address is required.';
+            if (!array_key_exists($role, $employeeRoleOptions)) $errors[] = 'Please choose a valid role.';
+
+            $roleId = EmployeeAdminService::resolveRoleId($pdo, $role, $employeeRoleOptions[$role] ?? '');
+            if ($roleId === null) $errors[] = 'Unable to assign the selected role.';
+
+            $pwdHash = null;
+            if ($requirePassword) {
+                if ($pwd === '' || strlen($pwd) < 6) {
+                    $errors[] = 'Password must be at least 6 characters.';
+                } else {
+                    $pwdHash = password_hash($pwd, PASSWORD_DEFAULT);
+                }
+            } else {
+                if ($pwd !== '') {
+                    if (strlen($pwd) < 6) {
+                        $errors[] = 'New password must be at least 6 characters.';
+                    } else {
+                        $pwdHash = password_hash($pwd, PASSWORD_DEFAULT);
+                    }
+                }
+            }
+
+            $lpIds = EmployeeAdminService::collectValidLandingPageIds($pdo, $_POST['landing_pages'] ?? [], $currTid);
+            return [
+                'errors' => $errors,
+                'payload' => ['name' => $name, 'email' => $email, 'role_id' => $roleId, 'password_hash' => $pwdHash, 'landing_page_ids' => $lpIds]
+            ];
+        };
+
+        if ($action === 'create_employee') {
+            $res = $validatePayload(true);
+            if (!empty($res['errors'])) {
+                baby_katha_set_flash('error', implode(' ', $res['errors']));
+            } else {
+                try {
+                    EmployeeAdminService::createEmployee($pdo, $currTid, $res['payload']);
+                    baby_katha_set_flash('success', 'Employee added successfully.');
+                } catch (Throwable $e) {
+                    baby_katha_set_flash('error', 'Unable to create employee: ' . $e->getMessage());
+                }
+            }
+            baby_katha_redirect('admin/employees.php');
+            exit;
+        }
+
+        if ($action === 'update_employee') {
+            $empId = is_numeric($_POST['employee_id'] ?? 0) ? (int)$_POST['employee_id'] : 0;
+            $res = $validatePayload(false);
+            if ($empId <= 0) baby_katha_set_flash('error', 'Invalid employee selected.');
+            elseif (!empty($res['errors'])) baby_katha_set_flash('error', implode(' ', $res['errors']));
+            else {
+                try {
+                    EmployeeAdminService::updateEmployee($pdo, $empId, $res['payload']);
+                    baby_katha_set_flash('success', 'Employee updated successfully.');
+                } catch (Throwable $e) {
+                    baby_katha_set_flash('error', 'Unable to update employee: ' . $e->getMessage());
+                }
+            }
+            baby_katha_redirect('admin/employees.php');
+            exit;
+        }
+
+        if ($action === 'delete_employee') {
+            $empId = is_numeric($_POST['employee_id'] ?? 0) ? (int)$_POST['employee_id'] : 0;
+            if ($empId <= 0) baby_katha_set_flash('error', 'Unable to determine employee to delete.');
+            else {
+                try {
+                    EmployeeAdminService::deleteEmployee($pdo, $empId);
+                    baby_katha_set_flash('success', 'Employee deleted successfully.');
+                } catch (Throwable $e) {
+                    baby_katha_set_flash('error', 'Unable to delete employee: ' . $e->getMessage());
+                }
+            }
+            baby_katha_redirect('admin/employees.php');
+            exit;
+        }
+    }
+}
