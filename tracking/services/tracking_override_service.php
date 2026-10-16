@@ -3,12 +3,15 @@ declare(strict_types=1);
 
 /**
  * Tracking Override & Profile Resolution Service
- * Rule 3 Compliant: Modular sub-service for tracking/helpers.php (< 300 lines)
+ * Rule 3 Compliant: Modular sub-service for tracking/helpers.php (< 200 lines limit)
+ * 
+ * @version 2.2.0 (SemVer 2.0.0)
  */
 
 require_once __DIR__ . '/../../config.php';
 require_once __DIR__ . '/../../includes/db.php';
 require_once __DIR__ . '/../../includes/services/landing_repository_service.php';
+require_once __DIR__ . '/tracking_profile_parser.php';
 
 if (!function_exists('baby_katha_get_effective_tracking_config_for_page')) {
     /**
@@ -33,7 +36,7 @@ if (!function_exists('baby_katha_get_effective_tracking_config_for_page')) {
         if (is_array($page) && !empty($page)) {
             $effective['landing_page'] = $page;
 
-            // 1. Apply profile-level overrides (includes test codes, pixel IDs from profile)
+            // 1. Apply profile-level overrides
             $profileOverrides = baby_katha_resolve_overrides_for_page($filename);
             foreach ($profileOverrides as $key => $value) {
                 if ($value !== null && $value !== '') {
@@ -53,10 +56,7 @@ if (!function_exists('baby_katha_get_effective_tracking_config_for_page')) {
             ];
 
             foreach ($overrides as $key => $value) {
-                if ($value === null) {
-                    continue;
-                }
-                if (is_string($value) && trim($value) === '') {
+                if ($value === null || (is_string($value) && trim($value) === '')) {
                     continue;
                 }
                 $effective[$key] = is_string($value) ? trim($value) : $value;
@@ -68,9 +68,6 @@ if (!function_exists('baby_katha_get_effective_tracking_config_for_page')) {
 }
 
 if (!function_exists('baby_katha_tracking_override_storage')) {
-    /**
-     * Store manual tracking overrides.
-     */
     function baby_katha_tracking_override_storage(?array $new = null): array
     {
         static $data = [];
@@ -82,9 +79,6 @@ if (!function_exists('baby_katha_tracking_override_storage')) {
 }
 
 if (!function_exists('baby_katha_set_tracking_override')) {
-    /**
-     * Set manual tracking overrides (e.g. from Thank You page).
-     */
     function baby_katha_set_tracking_override(array $overrides): void
     {
         baby_katha_tracking_override_storage($overrides);
@@ -93,7 +87,7 @@ if (!function_exists('baby_katha_set_tracking_override')) {
 
 if (!function_exists('baby_katha_get_tracking_overrides_by_profile_id')) {
     /**
-     * Resolve tracking overrides given a profile ID.
+     * Resolve tracking overrides given a profile ID via parser helper.
      */
     function baby_katha_get_tracking_overrides_by_profile_id(int $profileId): array
     {
@@ -108,46 +102,11 @@ if (!function_exists('baby_katha_get_tracking_overrides_by_profile_id')) {
             }
 
             $config = json_decode((string)$configJson, true);
-            if (!$config) {
+            if (!is_array($config)) {
                 return [];
             }
 
-            $overrides = [];
-
-            // Meta
-            if (!empty($config['meta']['enabled']) && !empty($config['meta']['data']['pixel_id'])) {
-                $overrides['pixel_id'] = $config['meta']['data']['pixel_id'];
-                $metaToken = $config['meta']['data']['capi_token'] ?? $config['meta']['data']['access_token'] ?? null;
-                if (!empty($metaToken)) {
-                    $overrides['pixel_access_token'] = trim((string)$metaToken);
-                }
-                if (!empty($config['meta']['data']['test_event_code'])) {
-                    $overrides['test_event_code'] = $config['meta']['data']['test_event_code'];
-                }
-            }
-
-            // Google
-            if (!empty($config['google']['enabled'])) {
-                if (!empty($config['google']['data']['gtm_id'])) {
-                    $overrides['gtm_id'] = $config['google']['data']['gtm_id'];
-                }
-                if (!empty($config['google']['data']['ga4_id'])) {
-                    $overrides['analytics_measurement_id'] = $config['google']['data']['ga4_id'];
-                }
-                if (!empty($config['google']['data']['conversion_id'])) {
-                    $overrides['ads_conv_id'] = $config['google']['data']['conversion_id'];
-                }
-                if (!empty($config['google']['data']['conversion_label'])) {
-                    $overrides['ads_conv_label'] = $config['google']['data']['conversion_label'];
-                }
-            }
-
-            // TikTok
-            if (!empty($config['tiktok']['enabled']) && !empty($config['tiktok']['data']['pixel_id'])) {
-                $overrides['tiktok_pixel_id'] = $config['tiktok']['data']['pixel_id'];
-            }
-
-            return $overrides;
+            return baby_katha_parse_tracking_profile_config($config);
         } catch (\Throwable $e) {
             return [];
         }
@@ -155,16 +114,10 @@ if (!function_exists('baby_katha_get_tracking_overrides_by_profile_id')) {
 }
 
 if (!function_exists('baby_katha_landing_tracking_overrides')) {
-    /**
-     * Resolve tracking overrides from a landing page record.
-     */
     function baby_katha_landing_tracking_overrides(array $landingPage): array
     {
         $profileId = $landingPage['tracking_profile_id'] ?? null;
-        if (!$profileId) {
-            return [];
-        }
-        return baby_katha_get_tracking_overrides_by_profile_id((int)$profileId);
+        return $profileId ? baby_katha_get_tracking_overrides_by_profile_id((int)$profileId) : [];
     }
 }
 
@@ -181,12 +134,10 @@ if (!function_exists('baby_katha_resolve_overrides_for_page')) {
             }
             $tId = (int)($tenantId ?? 1);
             
-            // 1. Try exact tenant match
             $stmt = $pdo->prepare("SELECT tracking_profile_id, disable_tracking FROM landing_pages WHERE filename = ? AND tenant_id = ? LIMIT 1");
             $stmt->execute([$filename, $tId]);
             $page = $stmt->fetch(PDO::FETCH_ASSOC);
 
-            // 2. Fallback for master tenant only
             if (!$page && $tId === 1) {
                 $fallbackStmt = $pdo->prepare("SELECT tracking_profile_id, disable_tracking FROM landing_pages WHERE filename = ? LIMIT 1");
                 $fallbackStmt->execute([$filename]);
@@ -197,7 +148,6 @@ if (!function_exists('baby_katha_resolve_overrides_for_page')) {
                 return [];
             }
 
-            // Check if tracking is disabled
             if (!empty($page['disable_tracking'])) {
                 return [
                     'pixel_id' => '',
@@ -209,12 +159,7 @@ if (!function_exists('baby_katha_resolve_overrides_for_page')) {
             }
 
             $profileId = $page['tracking_profile_id'];
-            if (!$profileId) {
-                return [];
-            }
-
-            return baby_katha_get_tracking_overrides_by_profile_id((int)$profileId);
-
+            return $profileId ? baby_katha_get_tracking_overrides_by_profile_id((int)$profileId) : [];
         } catch (\Throwable $e) {
             return [];
         }
@@ -227,18 +172,14 @@ if (!function_exists('baby_katha_tracking_override')) {
      */
     function baby_katha_tracking_override(): array
     {
-        // 0. Check manual overrides first
         $manual = baby_katha_tracking_override_storage();
         if (!empty($manual)) {
             return $manual;
         }
 
         $tenantId = function_exists('baby_katha_current_tenant_id') ? baby_katha_current_tenant_id() : 1;
-
-        // 1. Identify current page
         $scriptName = $_SERVER['SCRIPT_NAME'] ?? '';
         
-        // If on landing page, resolve page-specific overrides
         if (strpos($scriptName, '/landing/') !== false) {
             $pageOverrides = baby_katha_resolve_overrides_for_page(basename($scriptName), $tenantId);
             if (!empty($pageOverrides)) {
@@ -246,7 +187,6 @@ if (!function_exists('baby_katha_tracking_override')) {
             }
         }
 
-        // 2. Fallback to Tenant-specific tracking profile if active tenant > 1
         if ($tenantId > 1) {
             try {
                 $pdo = baby_katha_db();
