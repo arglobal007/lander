@@ -88,18 +88,7 @@ $shareUrl = "https://" . ($_SERVER['HTTP_HOST'] ?? 'khajurabazar.store') . "/adm
     <link rel="stylesheet" href="/assets/css/tailwind.prod.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
     <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700;800&family=JetBrains+Mono:wght@600;800&display=swap" rel="stylesheet">
-    <style>
-        body { font-family: 'Hind Siliguri', sans-serif; background: #f8fafc; color: #0f172a; }
-        .font-mono { font-family: 'JetBrains Mono', monospace; }
-        @page { size: A4 portrait; margin: 8mm 6mm; }
-        @media print {
-            .no-print { display: none !important; }
-            body { background: white !important; font-size: 11px; }
-            .print-table { width: 100% !important; border-collapse: collapse !important; }
-            .print-table th, .print-table td { border: 1px solid #334155 !important; padding: 4px 6px !important; }
-            .page-break { page-break-after: always; }
-        }
-    </style>
+    <link rel="stylesheet" href="assets/css/print_manifest.css?v=<?= filemtime(__DIR__ . '/assets/css/print_manifest.css') ?>">
 </head>
 <body class="p-2 sm:p-6">
 
@@ -125,68 +114,9 @@ $shareUrl = "https://" . ($_SERVER['HTTP_HOST'] ?? 'khajurabazar.store') . "/adm
             </div>
         </div>
 
-        <!-- Detailed Parcel Table for Packer -->
-        <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse print-table">
-                <thead>
-                    <tr class="bg-slate-900 text-white text-xs uppercase font-extrabold">
-                        <th class="p-2.5 text-center w-10">ক্র.</th>
-                        <th class="p-2.5 w-32">কনসাইনমেন্ট নং (CID)</th>
-                        <th class="p-2.5">গ্রাহক ও এলাকা</th>
-                        <th class="p-2.5">পণ্য ও সাইজ (Packer Focus)</th>
-                        <th class="p-2.5">প্যাকিং নোট</th>
-                        <th class="p-2.5 text-right w-24">নিট COD</th>
-                        <th class="p-2.5 text-center w-14">চেক</th>
-                    </tr>
-                </thead>
-                <tbody class="text-xs divide-y divide-slate-200">
-                    <?php 
-                    $sl = 1;
-                    foreach ($orders as $ord): 
-                        $cid = htmlspecialchars((string)($ord['consignment_id'] ?: 'N/A'));
-                        $ordNum = htmlspecialchars((string)$ord['order_number']);
-                        $name = htmlspecialchars((string)$ord['customer_name']);
-                        $phone = htmlspecialchars((string)$ord['customer_phone']);
-                        $addr = htmlspecialchars((string)$ord['shipping_address']);
-                        $items = htmlspecialchars((string)($ord['items_summary'] ?: 'Diaper Package'));
-                        $note = trim((string)($ord['notes'] ?? ''));
-                        $cod = number_format((float)$ord['total_amount'], 0);
-                        $empId = (int)$ord['assigned_employee_id'];
-                        $empBadge = $empId === 21 ? 'যশোর (হুরায়রা)' : ($empId === 19 ? 'ঢাকা (রানা)' : 'ঢাকা (মারুফ)');
-                    ?>
-                    <tr class="hover:bg-slate-50 transition border-b border-slate-200">
-                        <td class="p-2.5 text-center font-bold text-slate-600"><?= $sl++ ?></td>
-                        <td class="p-2.5">
-                            <span class="font-mono font-black text-slate-900 block text-[11px]"><?= $cid ?></span>
-                            <span class="text-[10px] font-mono text-slate-500">#<?= $ordNum ?></span>
-                            <span class="inline-block text-[9px] font-bold px-1.5 py-0.2 rounded bg-slate-100 text-slate-700"><?= $empBadge ?></span>
-                        </td>
-                        <td class="p-2.5">
-                            <div class="font-extrabold text-slate-900"><?= $name ?></div>
-                            <div class="font-mono font-bold text-slate-700"><?= $phone ?></div>
-                            <div class="text-[10px] text-slate-500 line-clamp-1"><?= $addr ?></div>
-                        </td>
-                        <td class="p-2.5">
-                            <div class="font-black text-slate-900 text-sm leading-snug"><?= $items ?></div>
-                        </td>
-                        <td class="p-2.5">
-                            <?php if ($note !== ''): ?>
-                                <div class="bg-amber-50 border border-amber-300 rounded px-2 py-1 text-rose-800 font-extrabold text-[11px] leading-snug">
-                                    <i class="fa-solid fa-triangle-exclamation text-amber-500 mr-1"></i><?= $note ?>
-                                </div>
-                            <?php else: ?>
-                                <span class="text-slate-400 italic">কোনো বিশেষ নোট নেই</span>
-                            <?php endif; ?>
-                        </td>
-                        <td class="p-2.5 text-right font-mono font-black text-emerald-800 text-sm">৳<?= $cod ?></td>
-                        <td class="p-2.5 text-center">
-                            <div class="w-5 h-5 mx-auto border-2 border-slate-400 rounded"></div>
-                        </td>
-                    </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
-        </div>
+        <!-- Detailed Parcel Table for Packer Component -->
+        <?php require __DIR__ . '/includes/components/manifest/manifest_table.php'; ?>
+
 
         <!-- Footer Signatures -->
         <div class="mt-8 pt-6 border-t border-slate-300 flex justify-between items-end text-xs text-slate-600">

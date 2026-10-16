@@ -1,0 +1,13 @@
+/**
+ * print_manifest.css - Stylesheet for A4 Packing Manifest & Picklist
+ */
+body { font-family: 'Hind Siliguri', sans-serif; background: #f8fafc; color: #0f172a; }
+.font-mono { font-family: 'JetBrains Mono', monospace; }
+@page { size: A4 portrait; margin: 8mm 6mm; }
+@media print {
+    .no-print { display: none !important; }
+    body { background: white !important; font-size: 11px; }
+    .print-table { width: 100% !important; border-collapse: collapse !important; }
+    .print-table th, .print-table td { border: 1px solid #334155 !important; padding: 4px 6px !important; }
+    .page-break { page-break-after: always; }
+}

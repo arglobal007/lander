@@ -1,0 +1,144 @@
+<?php
+declare(strict_types=1);
+
+require_once __DIR__ . '/../system/bootstrap.php';
+require_once __DIR__ . '/../includes/services/inbox_service.php';
+require_once __DIR__ . '/../includes/services/ai_knowledge_service.php';
+
+baby_katha_require_admin();
+$pdo = baby_katha_db();
+$tenantId = function_exists('baby_katha_current_tenant_id') ? baby_katha_current_tenant_id() : 1;
+InboxService::ensureSchema($pdo);
+AiKnowledgeService::ensureSchema($pdo);
+
+$pageTitle = 'Omni Inbox (সব ইনবক্স এক জায়গায়) | Admin';
+require_once __DIR__ . '/includes/header.php';
+?>
+
+<div class="p-4 sm:p-6 max-w-[1600px] mx-auto">
+    <!-- Header Banner -->
+    <div class="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+            <div class="flex items-center gap-2 mb-1">
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
+                    <i class="fa-solid fa-satellite-dish animate-pulse"></i> LIVE OMNICHANNEL RADAR
+                </span>
+                <span class="text-xs text-slate-400">• ৫টি চ্যানেল এক স্ক্রিনে</span>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-black text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-comments text-emerald-600"></i>
+                <span>অমনি-চ্যানেল সোশ্যাল ইনবক্স ও এআই সেলস ডেস্ক</span>
+            </h1>
+        </div>
+        <div class="flex items-center gap-2">
+            <button type="button" onclick="InboxWhatsApp.openModal()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-xs" title="মেটা হোয়াটসঅ্যাপ ক্লাউড এপিআই কনফিগারেশন ও টেস্ট">
+                <i class="fa-brands fa-whatsapp text-white text-sm"></i> <span>WhatsApp কানেক্ট</span>
+            </button>
+            <button type="button" id="btnLiveSync" onclick="InboxDesk.triggerLiveSync()" class="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-xs" title="ফেসবুক ও সোশ্যাল চ্যানেল থেকে সরাসরি নতুন মেসেজ সিঙ্ক করুন">
+                <i class="fa-solid fa-rotate text-emerald-400"></i> <span>লাইভ সিঙ্ক</span>
+            </button>
+            <span class="text-xs text-slate-500 font-medium hidden sm:inline">ইনবক্স জিরো (Inbox Zero) ফিলোসফি সক্রিয়</span>
+        </div>
+    </div>
+
+    <!-- 3-Column Inbox Grid -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col lg:flex-row h-[780px]">
+        
+        <!-- Col 1: Conversations List & Triage Bar Component -->
+        <?php require __DIR__ . '/includes/components/inbox/inbox_conversation_sidebar.php'; ?>
+
+
+        <!-- Col 2: Active Chat View (Flex-1) -->
+        <div class="flex-1 flex flex-col bg-slate-100/50">
+            <!-- Active Conversation Top Bar -->
+            <div id="inboxActiveHeader" class="p-3.5 bg-white border-b border-slate-200 flex items-center justify-between min-h-[64px]">
+                <div class="text-xs text-slate-400">কোনো চ্যাট সিলেক্ট করা হয়নি</div>
+            </div>
+
+            <!-- Message Stream -->
+            <div id="inboxMessageStream" class="flex-1 overflow-y-auto p-4 space-y-3">
+                <div class="p-8 text-center text-slate-400 text-xs">চ্যাট সিলেক্ট করুন</div>
+            </div>
+
+            <!-- Quick Action Pills -->
+            <div class="px-4 py-2 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-1.5 overflow-x-auto text-xs">
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <span class="text-[10px] text-slate-400 font-bold uppercase shrink-0">কুইক রিপ্লাই:</span>
+                    <button type="button" onclick="InboxDesk.sendQuick('সাইজ M')" class="px-2.5 py-1 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg text-slate-700 text-[11px] font-bold shrink-0">সাইজ M</button>
+                    <button type="button" onclick="InboxDesk.sendQuick('সাইজ L')" class="px-2.5 py-1 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg text-slate-700 text-[11px] font-bold shrink-0">সাইজ L</button>
+                    <button type="button" onclick="InboxDesk.sendQuick('ঢাকার ভেতরে ডেলিভারি চার্জ ৭০ টাকা, বাইরে ১৩০ টাকা।')" class="px-2.5 py-1 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg text-slate-700 text-[11px] font-bold shrink-0">🚚 ডেলিভারি চার্জ</button>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0 pl-2 border-l border-slate-200">
+                    <button type="button" id="btnSimulateVoice" onclick="InboxMultimodal.simulateVoiceNote()" class="px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg font-bold text-[11px] flex items-center gap-1 shadow-xs transition" title="গ্রাহকের বাংলা ভয়েস মেসেজ টেস্ট করুন">
+                        <i class="fa-solid fa-microphone text-rose-500"></i> <span class="hidden sm:inline">ভয়েস টেস্ট</span>
+                    </button>
+                    <button type="button" id="btnSimulatePhoto" onclick="InboxMultimodal.simulateCustomerPhoto()" class="px-2.5 py-1 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded-lg font-bold text-[11px] flex items-center gap-1 shadow-xs transition" title="কাস্টমার প্রোডাক্ট স্ক্রিনশট রিকগনিশন টেস্ট করুন">
+                        <i class="fa-solid fa-camera text-sky-500"></i> <span class="hidden sm:inline">ছবি টেস্ট</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Message Input Box -->
+            <form id="inboxMsgForm" class="p-3 bg-white border-t border-slate-200 flex items-center gap-2">
+                <button type="button" onclick="InboxCheckout.openProductPicker()" class="px-3 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shrink-0" title="প্রোডাক্ট কার্ড পাঠান বা ইনস্ট্যান্ট অর্ডার নিন">
+                    <i class="fa-solid fa-tags text-emerald-600"></i> <span class="hidden sm:inline">প্রোডাক্ট</span>
+                </button>
+                <button type="button" onclick="document.getElementById('inboxMediaUpload').click()" class="px-2.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-bold transition flex items-center gap-1 shrink-0" title="ভয়েস বা ছবি আপলোড">
+                    <i class="fa-solid fa-paperclip"></i>
+                </button>
+                <input type="file" id="inboxMediaUpload" accept="audio/*,image/*" class="hidden" onchange="InboxMultimodal.handleFileUpload(this)">
+                <input type="text" id="inboxMsgInput" placeholder="মেসেজ লিখুন... (টিপস: শুধু '.' লিখলে এআই সাথে সাথে থামবে)" class="flex-1 px-4 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <button type="submit" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-xs transition active:scale-95 flex items-center gap-1.5 shrink-0">
+                    <span>পাঠান</span> <i class="fa-solid fa-paper-plane text-xs"></i>
+                </button>
+            </form>
+        </div>
+
+        <!-- Col 3: Customer 360° Dossier & AI Co-Pilot Drawer (300px) -->
+        <div class="w-full lg:w-76 border-l border-slate-200 bg-slate-50/70 p-3.5 overflow-y-auto">
+            <!-- Dual Tab Switcher -->
+            <div class="pb-3 border-b border-slate-200 mb-3">
+                <div class="flex items-center gap-1 p-1 bg-slate-200/80 rounded-xl text-xs font-bold">
+                    <button type="button" id="tabBtnDossier" onclick="InboxCopilot.switchSidebarTab('dossier')" class="flex-1 py-1.5 rounded-lg text-center transition bg-white text-slate-900 shadow-xs flex items-center justify-center gap-1 font-bold">
+                        <i class="fa-solid fa-address-card text-emerald-600"></i>
+                        <span>কাস্টমার ৩৬০°</span>
+                    </button>
+                    <button type="button" id="tabBtnCopilot" onclick="InboxCopilot.switchSidebarTab('copilot')" class="flex-1 py-1.5 rounded-lg text-center transition text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1 relative">
+                        <i class="fa-solid fa-wand-magic-sparkles text-purple-600"></i>
+                        <span>AI কো-পাইলট</span>
+                        <span id="badgeUnansweredCount" class="hidden px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[9px] font-black">0</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tab 1: Dossier -->
+            <div id="inboxDossierContainer">
+                <p class="text-xs text-slate-400 text-center py-8">কাস্টমারের তথ্য লোড করতে চ্যাট সিলেক্ট করুন।</p>
+            </div>
+
+            <!-- Tab 2: AI Co-Pilot Panel -->
+            <div id="inboxCopilotContainer" class="hidden space-y-4">
+                <div class="p-8 text-center text-slate-400 text-xs">চ্যাট সিলেক্ট করলে এআই কো-পাইলট সাজেশন লোড হবে।</div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Modal: Snooze / Later Component -->
+<?php require __DIR__ . '/includes/components/inbox/inbox_snooze_modal.php'; ?>
+
+
+<?php require_once __DIR__ . '/includes/components/inbox_checkout_modal.php'; ?>
+<?php require_once __DIR__ . '/includes/components/ai_knowledge_modal.php'; ?>
+<?php require_once __DIR__ . '/includes/components/whatsapp_settings_modal.php'; ?>
+
+<script src="../assets/js/inbox_ui.js?v=<?= filemtime(__DIR__ . '/../assets/js/inbox_ui.js') ?: time() ?>"></script>
+<script src="../assets/js/inbox_checkout.js?v=<?= filemtime(__DIR__ . '/../assets/js/inbox_checkout.js') ?: time() ?>"></script>
+<script src="../assets/js/inbox_multimodal.js?v=<?= filemtime(__DIR__ . '/../assets/js/inbox_multimodal.js') ?: time() ?>"></script>
+<script src="../assets/js/inbox_knowledge_desk.js?v=<?= filemtime(__DIR__ . '/../assets/js/inbox_knowledge_desk.js') ?: time() ?>"></script>
+<script src="../assets/js/inbox_copilot.js?v=<?= filemtime(__DIR__ . '/../assets/js/inbox_copilot.js') ?: time() ?>"></script>
+<script src="../assets/js/inbox_whatsapp.js?v=<?= filemtime(__DIR__ . '/../assets/js/inbox_whatsapp.js') ?: time() ?>"></script>
+<script src="../assets/js/inbox_desk.js?v=<?= filemtime(__DIR__ . '/../assets/js/inbox_desk.js') ?: time() ?>"></script>
+
+<?php require_once __DIR__ . '/includes/footer.php'; ?>
