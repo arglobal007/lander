@@ -7,10 +7,10 @@ declare(strict_types=1);
  * Strict Line Limit: strictly 200 - 300 lines (FAANG Modular Rule 3)
  * @version 2.0.0
  */
+require_once __DIR__ . '/anti_fraud_blacklist_helper.php';
+
 class AntiFraudService
 {
-    private static bool $bootstrapped = false;
-
     public static function resolveTenantId(?int $tenantId = null): int
     {
         if ($tenantId !== null && $tenantId > 0) return $tenantId;
@@ -33,38 +33,7 @@ class AntiFraudService
 
     public static function ensureSchema(PDO $pdo): void
     {
-        if (self::$bootstrapped) return;
-        self::$bootstrapped = true;
-        try {
-            $pdo->exec("CREATE TABLE IF NOT EXISTS `fraud_blacklist` (
-                `id` INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-                `tenant_id` INT UNSIGNED NOT NULL DEFAULT 1,
-                `type` ENUM('ip', 'phone', 'device') NOT NULL,
-                `value` VARCHAR(100) NOT NULL,
-                `reason` VARCHAR(255) NULL,
-                `blocked_by` VARCHAR(100) NOT NULL DEFAULT 'System',
-                `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-                UNIQUE KEY `idx_tenant_type_val` (`tenant_id`, `type`, `value`),
-                INDEX `idx_tenant_id` (`tenant_id`), INDEX `idx_val` (`value`)
-            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
-
-            if (function_exists('baby_katha_table_has_column')) {
-                if (!baby_katha_table_has_column($pdo, 'fraud_blacklist', 'tenant_id')) {
-                    $pdo->exec("ALTER TABLE `fraud_blacklist` ADD COLUMN `tenant_id` INT UNSIGNED NOT NULL DEFAULT 1 AFTER `id`, ADD INDEX `idx_tenant_id` (`tenant_id`)");
-                }
-                $cols = [
-                    'ip_address' => 'VARCHAR(45) NULL AFTER `customer_phone`',
-                    'device_fingerprint' => 'VARCHAR(64) NULL AFTER `ip_address`',
-                    'is_suspicious' => 'TINYINT(1) NOT NULL DEFAULT 0 AFTER `device_fingerprint`',
-                    'fraud_flags' => 'VARCHAR(255) NULL AFTER `is_suspicious`'
-                ];
-                foreach ($cols as $c => $d) {
-                    if (!baby_katha_table_has_column($pdo, 'orders', $c)) $pdo->exec("ALTER TABLE `orders` ADD COLUMN `{$c}` {$d}");
-                }
-            }
-        } catch (Throwable $e) {
-            error_log('[AntiFraudService::ensureSchema] ' . $e->getMessage());
-        }
+        AntiFraudBlacklistHelper::ensureSchema($pdo);
     }
 
     public static function getClientIp(): string
@@ -112,15 +81,24 @@ class AntiFraudService
             }
         } catch (Throwable $e) {}
 
-        // 3. Same Phone Velocity Lock (15-Minute Window)
+        // 3. Same Phone Order Frequency & Max 2 Orders Threshold Check
         try {
             $hasCust = function_exists('baby_katha_table_has_column') ? baby_katha_table_has_column($pdo, 'orders', 'customer_phone') : false;
             $phoneCol = $hasCust ? 'customer_phone' : 'phone';
-            $pStmt = $pdo->prepare("SELECT order_number FROM `orders` WHERE ({$phoneCol} = ? OR {$phoneCol} = ?) AND {$tClause} AND order_date >= (NOW() - INTERVAL 15 MINUTE) ORDER BY id DESC LIMIT 1");
-            $pStmt->execute([$cleanPhone, '88' . $cleanPhone]);
-            if ($recent = $pStmt->fetch(PDO::FETCH_ASSOC)) {
-                $ordNum = $recent['order_number'] ?? '';
-                return ['allowed' => false, 'reason' => 'duplicate_phone', 'order_number' => $ordNum, 'message' => "আপনার নাম্বার থেকে কিছুক্ষণ আগেই এই শপে একটি অর্ডার জমা হয়েছে (অর্ডার নং: {$ordNum})।"];
+
+            $cntStmt = $pdo->prepare("SELECT COUNT(*) FROM `orders` WHERE ({$phoneCol} = ? OR {$phoneCol} = ?) AND {$tClause} AND status IN ('Pending', 'Processing', 'Confirmed', 'On Hold') AND order_date >= (NOW() - INTERVAL 48 HOUR)");
+            $cntStmt->execute([$cleanPhone, '88' . $cleanPhone]);
+            $activeCount = (int)$cntStmt->fetchColumn();
+
+            // Strict Policy: Max 2 orders allowed online. 3rd+ attempt is blocked with direct call message!
+            if ($activeCount >= 2) {
+                $settings = function_exists('baby_katha_general_settings') ? baby_katha_general_settings($tenantId) : [];
+                $supportPhone = !empty($settings['support_phone']) ? $settings['support_phone'] : '01836291136';
+                return [
+                    'allowed' => false,
+                    'reason' => 'max_duplicate_limit',
+                    'message' => "অলরেডি আপনি এর আগে অর্ডার করছেন। যদি আরও কিছু নেওয়ার থাকে তাহলে আপনি ডাইরেক্ট কল করে অর্ডার করতে পারেন: {$supportPhone}"
+                ];
             }
         } catch (Throwable $e) {
             error_log('[AntiFraudService::phoneVelocity] ' . $e->getMessage());
@@ -147,56 +125,28 @@ class AntiFraudService
 
     public static function ban(PDO $pdo, string $type, string $value, string $reason = '', string $by = 'Admin', ?int $tenantId = null): bool
     {
-        self::ensureSchema($pdo);
         $tid = self::resolveTenantId($tenantId);
-        $type = in_array($type, ['ip', 'phone', 'device'], true) ? $type : 'ip';
-        $value = trim($value);
-        if ($type === 'phone') $value = self::cleanPhone($value);
-        if ($value === '') return false;
-        try {
-            $stmt = $pdo->prepare("INSERT INTO `fraud_blacklist` (`tenant_id`, `type`, `value`, `reason`, `blocked_by`, `created_at`) VALUES (?, ?, ?, ?, ?, NOW()) ON DUPLICATE KEY UPDATE `reason` = VALUES(`reason`), `blocked_by` = VALUES(`blocked_by`)");
-            return $stmt->execute([$tid, $type, $value, $reason, $by]);
-        } catch (Throwable $e) {
-            error_log('[AntiFraudService::ban] ' . $e->getMessage());
-            return false;
-        }
+        return AntiFraudBlacklistHelper::ban($pdo, $type, $value, $reason, $by, $tid);
     }
 
     public static function unban(PDO $pdo, string $type, string $value, ?int $tenantId = null): bool
     {
-        self::ensureSchema($pdo);
         $tid = self::resolveTenantId($tenantId);
         $tClause = self::getTenantClause('', $tid);
-        $value = trim($value);
-        if ($type === 'phone') $value = self::cleanPhone($value);
-        try {
-            $stmt = $pdo->prepare("DELETE FROM `fraud_blacklist` WHERE {$tClause} AND `type` = ? AND `value` = ?");
-            $stmt->execute([$type, $value]);
-            return $stmt->rowCount() > 0;
-        } catch (Throwable $e) {
-            return false;
-        }
+        return AntiFraudBlacklistHelper::unban($pdo, $type, $value, $tid, $tClause);
     }
 
     public static function unbanById(PDO $pdo, int $id, ?int $tenantId = null): bool
     {
-        self::ensureSchema($pdo);
         $tid = self::resolveTenantId($tenantId);
         $tClause = self::getTenantClause('', $tid);
-        try {
-            $stmt = $pdo->prepare("DELETE FROM `fraud_blacklist` WHERE `id` = ? AND {$tClause}");
-            $stmt->execute([$id]);
-            return $stmt->rowCount() > 0;
-        } catch (Throwable $e) {
-            return false;
-        }
+        return AntiFraudBlacklistHelper::unbanById($pdo, $id, $tClause);
     }
 
     public static function getBlacklistCount(PDO $pdo, ?int $tenantId = null): int
     {
-        self::ensureSchema($pdo);
         $tid = self::resolveTenantId($tenantId);
         $tClause = self::getTenantClause('', $tid);
-        return (int)$pdo->query("SELECT COUNT(*) FROM `fraud_blacklist` WHERE {$tClause}")->fetchColumn();
+        return AntiFraudBlacklistHelper::getBlacklistCount($pdo, $tClause);
     }
 }

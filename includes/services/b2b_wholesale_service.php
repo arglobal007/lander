@@ -9,6 +9,7 @@ declare(strict_types=1);
  */
 
 require_once __DIR__ . '/b2b_wholesale_schema.php';
+require_once __DIR__ . '/b2b_pricing_helper.php';
 
 class B2BWholesaleService
 {
@@ -36,24 +37,7 @@ class B2BWholesaleService
     public static function getStats(PDO $pdo, int $tenantId = 0): array
     {
         self::ensureSchema($pdo);
-        try {
-            if ($tenantId === 0) {
-                $total = (int)$pdo->query("SELECT COUNT(*) FROM `b2b_wholesale_catalog` WHERE `status` = 'active'")->fetchColumn();
-                $stockVal = (float)$pdo->query("SELECT COALESCE(SUM(superadmin_cost * warehouse_stock), 0) FROM `b2b_wholesale_catalog` WHERE `status` = 'active'")->fetchColumn();
-                $activeTenants = (int)$pdo->query("SELECT COUNT(DISTINCT tenant_id) FROM `b2b_merchant_imports`")->fetchColumn();
-                $potentialProfit = (float)$pdo->query("SELECT COALESCE(SUM((wholesale_price - superadmin_cost) * warehouse_stock), 0) FROM `b2b_wholesale_catalog` WHERE `status` = 'active'")->fetchColumn();
-                return ['total_products' => $total, 'stock_value' => $stockVal, 'active_tenants' => $activeTenants, 'potential_profit' => $potentialProfit];
-            }
-
-            $stmt = $pdo->prepare("SELECT COUNT(*) as imported, COALESCE(SUM(b.warehouse_stock), 0) as stock_pcs, COALESCE(SUM((b.suggested_retail_price - b.wholesale_price) * 10), 0) as potential_profit FROM `b2b_merchant_imports` m JOIN `b2b_wholesale_catalog` b ON b.id = m.b2b_product_id WHERE m.tenant_id = ?");
-            $stmt->execute([$tenantId]);
-            $res = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
-            $avail = (int)$pdo->query("SELECT COUNT(*) FROM `b2b_wholesale_catalog` WHERE `status` = 'active'")->fetchColumn();
-
-            return ['available_products' => $avail, 'imported_products' => (int)($res['imported'] ?? 0), 'stock_pcs' => (int)($res['stock_pcs'] ?? 0), 'potential_profit' => (float)($res['potential_profit'] ?? 0.0)];
-        } catch (Throwable $e) {
-            return ['total_products' => 0, 'stock_value' => 0.0, 'active_tenants' => 0, 'potential_profit' => 0.0];
-        }
+        return B2BPricingHelper::getStats($pdo, $tenantId);
     }
 
     public static function getCatalog(PDO $pdo, string $search = '', string $category = 'all', int $tenantId = 0): array
@@ -109,103 +93,25 @@ class B2BWholesaleService
 
     public static function pushToTenant(PDO $pdo, int $b2bId, int $tenantId = 0, ?float $customPrice = null): bool
     {
-        self::ensureSchema($pdo);
-        $tid = self::resolveTenantId($tenantId);
-        if ($b2bId <= 0 || $tid <= 0) return false;
-
-        try {
-            $b2b = $pdo->prepare("SELECT * FROM `b2b_wholesale_catalog` WHERE `id` = ?");
-            $b2b->execute([$b2bId]);
-            $item = $b2b->fetch(PDO::FETCH_ASSOC);
-            if (!$item) return false;
-
-            $check = $pdo->prepare("SELECT merchant_product_id FROM `b2b_merchant_imports` WHERE `tenant_id` = ? AND `b2b_product_id` = ?");
-            $check->execute([$tid, $b2bId]);
-            if ($check->fetchColumn()) return true;
-
-            $catId = 1;
-            try {
-                $c = $pdo->query("SELECT id FROM `categories` LIMIT 1")->fetchColumn();
-                if ($c) $catId = (int)$c;
-            } catch (Throwable $ignore) {}
-
-            $merchantSku = $item['sku'] . '-T' . $tid;
-            $sellPrice = ($customPrice !== null && $customPrice > 0) ? $customPrice : (float)$item['suggested_retail_price'];
-
-            $existStmt = $pdo->prepare("SELECT id FROM `products` WHERE `tenant_id` = ? AND `sku` = ? LIMIT 1");
-            $existStmt->execute([$tid, $merchantSku]);
-            $existingId = (int)$existStmt->fetchColumn();
-
-            if ($existingId > 0) {
-                $pdo->prepare("UPDATE `products` SET `deleted_at` = NULL, `status` = 'Published', `price` = ?, `stock_quantity` = ?, `updated_at` = NOW() WHERE `id` = ?")->execute([$sellPrice, $item['warehouse_stock'], $existingId]);
-                $prodId = $existingId;
-            } else {
-                $ins = $pdo->prepare("INSERT INTO `products` (`tenant_id`, `name`, `sku`, `category_id`, `description`, `price`, `stock_quantity`, `status`, `image_url`, `created_at`, `updated_at`) VALUES (?, ?, ?, ?, ?, ?, ?, 'Published', ?, NOW(), NOW())");
-                $ins->execute([$tid, $item['name'], $merchantSku, $catId, $item['description'], $sellPrice, $item['warehouse_stock'], $item['image_url']]);
-                $prodId = (int)$pdo->lastInsertId();
-            }
-
-            $pdo->prepare("INSERT INTO `b2b_merchant_imports` (`b2b_product_id`, `tenant_id`, `merchant_product_id`, `imported_at`) VALUES (?, ?, ?, NOW())")->execute([$b2bId, $tid, $prodId]);
-            $pdo->prepare("UPDATE `b2b_wholesale_catalog` SET `total_pushed_stores` = (SELECT COUNT(*) FROM `b2b_merchant_imports` WHERE `b2b_product_id` = ?) WHERE `id` = ?")->execute([$b2bId, $b2bId]);
-            return true;
-        } catch (Throwable $e) {
-            error_log('[B2BWholesaleService::pushToTenant] ' . $e->getMessage());
-            return false;
-        }
+        require_once __DIR__ . '/b2b_import_engine.php';
+        return B2BImportEngine::pushToTenant($pdo, $b2bId, $tenantId, $customPrice);
     }
 
     public static function pushToAllTenants(PDO $pdo, int $b2bId): int
     {
-        self::ensureSchema($pdo);
-        $tenants = $pdo->query("SELECT id FROM `tenants` WHERE `id` > 1 AND `status` = 'active'")->fetchAll(PDO::FETCH_COLUMN) ?: [];
-        $pushed = 0;
-        foreach ($tenants as $tId) {
-            if (self::pushToTenant($pdo, $b2bId, (int)$tId)) $pushed++;
-        }
-        return $pushed;
+        require_once __DIR__ . '/b2b_import_engine.php';
+        return B2BImportEngine::pushToAllTenants($pdo, $b2bId);
     }
 
     public static function unimportProduct(PDO $pdo, int $b2bId, int $tenantId = 0): bool
     {
-        self::ensureSchema($pdo);
-        $tid = self::resolveTenantId($tenantId);
-        if ($b2bId <= 0 || $tid <= 0) return false;
-
-        try {
-            $stmt = $pdo->prepare("SELECT merchant_product_id FROM `b2b_merchant_imports` WHERE `b2b_product_id` = ? AND `tenant_id` = ?");
-            $stmt->execute([$b2bId, $tid]);
-            $prodId = (int)$stmt->fetchColumn();
-            if ($prodId <= 0) return false;
-
-            $pdo->prepare("UPDATE `products` SET `deleted_at` = NOW(), `status` = 'Archived' WHERE `id` = ? AND `tenant_id` = ?")->execute([$prodId, $tid]);
-            $del = $pdo->prepare("DELETE FROM `b2b_merchant_imports` WHERE `b2b_product_id` = ? AND `tenant_id` = ?");
-            $del->execute([$b2bId, $tid]);
-            $pdo->prepare("UPDATE `b2b_wholesale_catalog` SET `total_pushed_stores` = (SELECT COUNT(*) FROM `b2b_merchant_imports` WHERE `b2b_product_id` = ?) WHERE `id` = ?")->execute([$b2bId, $b2bId]);
-            return true;
-        } catch (Throwable $e) {
-            error_log('[B2BWholesaleService::unimportProduct] ' . $e->getMessage());
-            return false;
-        }
+        require_once __DIR__ . '/b2b_import_engine.php';
+        return B2BImportEngine::unimportProduct($pdo, $b2bId, $tenantId);
     }
 
     public static function calculateTieredPrice(PDO $pdo, int $b2bId, int $quantity): array
     {
         self::ensureSchema($pdo);
-        $stmt = $pdo->prepare("SELECT id, name, wholesale_price, suggested_retail_price, moq, tiered_pricing_json FROM `b2b_wholesale_catalog` WHERE `id` = ? LIMIT 1");
-        $stmt->execute([$b2bId]);
-        $prod = $stmt->fetch(PDO::FETCH_ASSOC);
-        if (!$prod) throw new InvalidArgumentException('B2B Product not found');
-
-        $baseWholesale = (float)$prod['wholesale_price'];
-        $retail = (float)$prod['suggested_retail_price'];
-        $moq = max(1, (int)$prod['moq']);
-        $qty = max(1, $quantity);
-
-        $unitPrice = ($qty < $moq) ? $retail : (($qty >= 50) ? round($baseWholesale * 0.88, 2) : (($qty >= 20) ? round($baseWholesale * 0.94, 2) : $baseWholesale));
-        $total = round($unitPrice * $qty, 2);
-        $totalRetail = round($retail * $qty, 2);
-        $savings = max(0.0, round($totalRetail - $total, 2));
-
-        return ['product_id' => $b2bId, 'quantity' => $qty, 'moq' => $moq, 'unit_price' => $unitPrice, 'total_amount' => $total, 'retail_value' => $totalRetail, 'wholesale_savings' => $savings];
+        return B2BPricingHelper::calculateTieredPrice($pdo, $b2bId, $quantity);
     }
 }
