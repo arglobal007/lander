@@ -123,7 +123,7 @@ $benefits = [
     <div class="max-w-7xl mx-auto px-4 pb-10">
       <p class="text-center text-gray-500 text-sm mb-4">প্রোডাক্টের আরো আকর্ষণীয় কালার দেখুন</p>
       <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
-          <?php foreach (variants as $var): $img = $assetBase . '/storage/uploads/media/' . $var; ?><a href="<?= htmlspecialchars($img); ?>" class="glightbox block rounded-xl overflow-hidden bg-white border border-gray-200 shadow-md hover:shadow-lg transition-all duration-300"><div class="w-full h-36 sm:h-44 overflow-hidden bg-white flex items-center justify-center"><img src="<?= htmlspecialchars($img); ?>" class="w-full h-full object-cover transform hover:scale-105 transition-transform duration-300"></div><div class="px-3 py-2 text-center text-xs text-gray-500 font-bold">আরও দেখুন</div></a><?php endforeach; ?>
+          <?php foreach ($variants as $var): $img = $assetBase . '/storage/uploads/media/' . $var; ?><a href="<?= htmlspecialchars($img); ?>" class="glightbox block rounded-xl overflow-hidden bg-white border border-gray-200 shadow-md hover:shadow-lg transition-all duration-300"><div class="w-full h-36 sm:h-44 overflow-hidden bg-white flex items-center justify-center"><img src="<?= htmlspecialchars($img); ?>" class="w-full h-full object-cover transform hover:scale-105 transition-transform duration-300"></div><div class="px-3 py-2 text-center text-xs text-gray-500 font-bold">আরও দেখুন</div></a><?php endforeach; ?>
       </div>
     </div>
   </header>
