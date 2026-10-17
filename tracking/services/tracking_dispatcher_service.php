@@ -8,6 +8,8 @@ declare(strict_types=1);
  * @version 1.0.0
  */
 
+require_once __DIR__ . '/google_ads_render_service.php';
+
 if (!function_exists('baby_katha_generate_tracking_event_id')) {
     function baby_katha_generate_tracking_event_id(string $context = 'evt'): string
     {

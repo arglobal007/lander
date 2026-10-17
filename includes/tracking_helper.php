@@ -107,6 +107,24 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <!-- End Google Tag Manager -->\n";
         }
 
+        // --- Google Ads (gtag.js) (Head) ---
+        $convId = !empty($config['google']['data']['conversion_id']) ? trim((string)$config['google']['data']['conversion_id']) : '';
+        if ($convId === '' && !empty($config['google']['enabled'])) {
+            $convId = 'AW-18180353805';
+        }
+        if ($convId !== '') {
+            $convIdEsc = htmlspecialchars($convId, ENT_QUOTES, 'UTF-8');
+            echo "<!-- Google Ads Global Site Tag (gtag.js) -->
+<script async src=\"https://www.googletagmanager.com/gtag/js?id={$convIdEsc}\"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', '{$convIdEsc}');
+</script>
+<!-- End Google Ads Global Site Tag -->\n";
+        }
+
         // --- TIKTOK PIXEL ---
         if (!empty($config['tiktok']['enabled']) && !empty($config['tiktok']['data']['pixel_id'])) {
             $ttPixelId = htmlspecialchars($config['tiktok']['data']['pixel_id']);

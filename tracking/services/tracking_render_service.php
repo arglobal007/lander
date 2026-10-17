@@ -131,6 +131,10 @@ if (!function_exists('baby_katha_render_tracking_head_assets')) {
         if (function_exists('baby_katha_render_tiktok_pixel_base')) {
             baby_katha_render_tiktok_pixel_base();
         }
+
+        if (function_exists('baby_katha_render_google_ads_tag')) {
+            baby_katha_render_google_ads_tag();
+        }
     }
 }
 
