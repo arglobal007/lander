@@ -1,0 +1,183 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Centralized Order Service for Storefront & Product Checkout
+ * Safely creates orders in `orders` and `order_items` tables.
+ * 
+ * @version 3.369.0
+ * Rule 3 Compliant: Strict 200-300 lines limit (< 240 lines safe buffer)
+ */
+
+if (!function_exists('kintecay_create_order')) {
+    function kintecay_create_order(array $customer, array $items, string $source = 'storefront'): array
+    {
+        $name = trim((string)($customer['name'] ?? ''));
+        $rawPhone = (string)($customer['phone'] ?? '');
+        $phone = preg_replace('/\D+/', '', str_replace(
+            ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'],
+            ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'],
+            $rawPhone
+        ));
+        if (str_starts_with($phone, '880') && strlen($phone) === 13) $phone = substr($phone, 2);
+        $address = trim((string)($customer['address'] ?? ''));
+        $note = trim((string)($customer['note'] ?? ''));
+
+        if ($name === '' || strlen($phone) !== 11 || !preg_match('/^01[3-9]\d{8}$/', $phone) || $address === '' || empty($items)) {
+            return ['success' => false, 'error' => 'অনুগ্রহ করে সঠিক ১১ ডিজিটের মোবাইল নম্বর ও তথ্য প্রদান করুন।'];
+        }
+
+        $pdoStk = function_exists('baby_katha_db') ? baby_katha_db() : null;
+        $currTenant = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
+        if ($pdoStk instanceof PDO) {
+            foreach ($items as $chkItem) {
+                $cId = (int)($chkItem['id'] ?? $chkItem['product_id'] ?? 0);
+                if ($cId > 0) {
+                    $stkStmt = $pdoStk->prepare("SELECT name, stock_quantity, tenant_id FROM products WHERE id = ? AND deleted_at IS NULL LIMIT 1");
+                    $stkStmt->execute([$cId]);
+                    $prodRow = $stkStmt->fetch(PDO::FETCH_ASSOC);
+                    if (!$prodRow || (int)($prodRow['tenant_id'] ?? 0) !== $currTenant) {
+                        return ['success' => false, 'error' => 'দুঃখিত! এই পণ্যটি এই শপের আওতাভুক্ত নয়।'];
+                    }
+                    if ((int)($prodRow['stock_quantity'] ?? 0) <= 0) {
+                        return ['success' => false, 'error' => 'দুঃখিত! "' . $prodRow['name'] . '" পণ্যটি বর্তমানে স্টক আউট (Out of Stock)।'];
+                    }
+                }
+            }
+        }
+
+        $subtotal = 0.0;
+        foreach ($items as $item) {
+            $subtotal += ((float)($item['price'] ?? 0)) * max(1, (int)($item['quantity'] ?? 1));
+        }
+
+        $district = trim((string)($customer['district'] ?? ''));
+        $thana = trim((string)($customer['thana'] ?? ''));
+        if (($district === '' || $thana === '') && file_exists($locHelper = dirname(__DIR__) . '/helpers/bd_locations_helper.php')) {
+            require_once $locHelper;
+            if (function_exists('resolve_bd_location')) {
+                $resolved = resolve_bd_location($address);
+                if ($district === '' && !empty($resolved['district'])) $district = (string)$resolved['district'];
+                if ($thana === '' && !empty($resolved['thana'])) $thana = (string)$resolved['thana'];
+            }
+        }
+        $shippingCharge = isset($customer['shipping_charge']) ? (float)$customer['shipping_charge'] : 0.0;
+        if ($shippingCharge <= 0 && $district !== '') {
+            $shippingCharge = ($district === 'ঢাকা') ? 70.0 : 130.0;
+        }
+
+        $discountAmount = 0.0;
+        $appliedCouponCode = null;
+        $couponCodeInput = strtoupper(trim((string)($customer['coupon_code'] ?? '')));
+        if ($couponCodeInput !== '' && file_exists(__DIR__ . '/coupon_service.php')) {
+            require_once __DIR__ . '/coupon_service.php';
+            if (class_exists('CouponService') && $pdoStk instanceof PDO) {
+                CouponService::ensureSchema($pdoStk);
+                $couponRes = CouponService::applyCoupon($pdoStk, $couponCodeInput, $subtotal);
+                if ($couponRes['ok']) {
+                    $discountAmount = (float)$couponRes['discount'];
+                    $appliedCouponCode = $couponRes['code'];
+                }
+            }
+        }
+
+        $total = max(0.0, $subtotal - $discountAmount + $shippingCharge);
+        $orderNumber = function_exists('baby_katha_generate_order_number') ? baby_katha_generate_order_number() : 'AR-' . time();
+        $accessToken = bin2hex(random_bytes(32));
+
+        $locParts = [];
+        if ($district !== '') $locParts[] = "জেলা: " . $district;
+        if ($thana !== '') $locParts[] = "থানা: " . $thana;
+        $fullAddress = (!empty($locParts) ? implode(', ', $locParts) . "\n" : '') . $address . ($note !== '' ? "\nনোট: " . $note : '');
+
+        try {
+            $pdo = function_exists('baby_katha_db') ? baby_katha_db() : null;
+            if ($pdo instanceof PDO) {
+                if (function_exists('baby_katha_initialize_orders_table')) baby_katha_initialize_orders_table($pdo);
+                if (file_exists(__DIR__ . '/coupon_service.php')) {
+                    require_once __DIR__ . '/coupon_service.php';
+                    if (class_exists('CouponService')) CouponService::ensureSchema($pdo);
+                }
+
+                $clientIp = $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
+                $deviceFp = null;
+                if (file_exists(__DIR__ . '/anti_fraud_service.php')) {
+                    require_once __DIR__ . '/anti_fraud_service.php';
+                    if (class_exists('AntiFraudService')) {
+                        $fraudCheck = AntiFraudService::evaluate($pdo, $phone, null, $currTenant);
+                        if (!$fraudCheck['allowed']) return ['success' => false, 'error' => $fraudCheck['message'] ?? 'অর্ডার সাময়িকভাবে স্থগিত রাখা হয়েছে।'];
+                        $clientIp = $fraudCheck['ip'] ?? $clientIp;
+                        $deviceFp = $fraudCheck['device'] ?? null;
+                    }
+                }
+
+                $trust = ['total' => 0, 'delivered' => 0, 'cancelled' => 0, 'rate' => '0%', 'badge' => 'new', 'guide' => ''];
+                if (file_exists(__DIR__ . '/trust_score_service.php')) {
+                    require_once __DIR__ . '/trust_score_service.php';
+                    if (class_exists('TrustScoreService')) {
+                        baby_katha_ensure_trust_schema($pdo);
+                        $trust = TrustScoreService::get_or_fetch($phone);
+                    }
+                }
+
+                $pdo->beginTransaction();
+
+                $stmt = $pdo->prepare(
+                    'INSERT INTO orders (tenant_id, order_number, customer_name, customer_phone, ip_address, device_fingerprint, shipping_address, billing_address, total_amount, coupon_code, discount_amount, status, source_filename, access_token, courier_total, courier_delivered, courier_cancelled, courier_rate, trust_badge, trust_guide, trust_checked_at) 
+                     VALUES (:tenant_id, :order_number, :customer_name, :customer_phone, :ip, :device, :shipping_address, :billing_address, :total_amount, :coupon_code, :discount_amount, :status, :source_filename, :access_token, :c_total, :c_del, :c_can, :c_rate, :badge, :guide, NOW())'
+                );
+                $stmt->execute([
+                    'tenant_id' => $currTenant, 'order_number' => $orderNumber, 'customer_name' => $name, 'customer_phone' => $phone,
+                    'ip' => $clientIp, 'device' => $deviceFp, 'shipping_address' => $fullAddress, 'billing_address' => $address,
+                    'total_amount' => number_format($total, 2, '.', ''), 'coupon_code' => $appliedCouponCode,
+                    'discount_amount' => number_format($discountAmount, 2, '.', ''), 'status' => 'Pending', 'source_filename' => $source,
+                    'access_token' => $accessToken, 'c_total' => (int)($trust['total'] ?? 0), 'c_del' => (int)($trust['delivered'] ?? 0),
+                    'c_can' => (int)($trust['cancelled'] ?? 0), 'c_rate' => (string)($trust['rate'] ?? '0%'),
+                    'badge' => (string)($trust['badge'] ?? 'new'), 'guide' => (string)($trust['guide'] ?? '')
+                ]);
+
+                $orderId = (int)$pdo->lastInsertId();
+                $orderNumber = 'AR-' . $orderId;
+                $pdo->prepare('UPDATE orders SET order_number = ? WHERE id = ?')->execute([$orderNumber, $orderId]);
+
+                $itemStmt = $pdo->prepare('INSERT INTO order_items (order_id, product_id, quantity, price_per_unit) VALUES (?, ?, ?, ?)');
+                $formattedItems = [];
+                foreach ($items as $item) {
+                    $pid = (int)($item['product_id'] ?? $item['id'] ?? 0);
+                    $qty = max(1, (int)($item['quantity'] ?? $item['qty'] ?? 1));
+                    $price = (float)($item['price'] ?? 0);
+                    if ($pid > 0) {
+                        $itemStmt->execute([$orderId, $pid, $qty, number_format($price, 2, '.', '')]);
+                    }
+                    $formattedItems[] = [
+                        'name' => $item['title'] ?? $item['name'] ?? 'Product', 'product_id' => $pid,
+                        'quantity' => $qty, 'price_per_unit' => $price, 'line_total' => $price * $qty,
+                    ];
+                }
+
+                $pdo->commit();
+
+                // Post-Order Intelligence & Fraud Radars
+                require_once __DIR__ . '/order_post_processor.php';
+                OrderPostProcessor::handle($pdo, $orderId, $phone, $name, $address, (float)$total, $appliedCouponCode, $customer, $currTenant);
+
+                $_SESSION['thank_you_data'] = [
+                    'order_id' => $orderId, 'order_number' => $orderNumber, 'full_name' => $name, 'phone' => $phone,
+                    'address' => $address, 'shipping_label' => 'ক্যাশ অন ডেলিভারি (হোম ডেলিভারি)',
+                    'products' => $formattedItems, 'subtotal' => $subtotal, 'shipping_charge' => $shippingCharge,
+                    'discount_amount' => $discountAmount, 'coupon_code' => $appliedCouponCode, 'total' => $total,
+                    'source_filename' => $source, 'access_token' => $accessToken,
+                ];
+
+                return ['success' => true, 'order_id' => $orderId, 'order_number' => $orderNumber, 'access_token' => $accessToken];
+            }
+        } catch (Throwable $e) {
+            if (isset($pdo) && $pdo instanceof PDO && $pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            error_log('[kintecay_create_order] Error: ' . $e->getMessage());
+        }
+
+        return ['success' => false, 'error' => 'অর্ডার প্রক্রিয়াকরণে ত্রুটি হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।'];
+    }
+}
