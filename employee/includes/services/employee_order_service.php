@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/employee_order_stats_helper.php';
 require_once __DIR__ . '/employee_order_items_loader.php';
+require_once __DIR__ . '/employee_order_query_helper.php';
 
 /**
  * Employee Order Service - Strict Per-Employee & Per-Tenant Isolation
@@ -118,50 +119,7 @@ class EmployeeOrderService
     public function getOrders(array $filters, int $page = 1, int $perPage = 20): array
     {
         [$scopeSql, $scopeParams] = $this->buildScopeCondition((int)($filters['landing_page'] ?? 0));
-        $where = [$scopeSql];
-        try {
-            $root = defined('LANDER_ROOT_PATH') ? LANDER_ROOT_PATH : dirname(__DIR__, 3);
-            require_once $root . '/includes/services/trash_service.php';
-            if (TrashService::hasDeletedAtColumn($this->pdo)) $where[] = 'o.deleted_at IS NULL';
-        } catch (Throwable $e) {}
-        $where[] = '(o.is_duplicate = 0 OR o.is_duplicate IS NULL)';
-        $params = $scopeParams;
-
-        $status = strtolower($filters['status'] ?? 'all');
-        if (!empty($filters['today']) || $status === 'today_new') {
-            [$tStart, $tEnd] = $this->getTodayUtcRange();
-            $where[] = 'o.order_date >= ? AND o.order_date <= ?';
-            $params[] = $tStart; $params[] = $tEnd;
-        }
-
-        $tc = "(LOWER(o.status) IN ('courier', 'shipped', 'in_transit') OR (o.consignment_id IS NOT NULL AND o.consignment_id != '' AND LOWER(o.status) NOT IN ('delivered', 'returned', 'return_received', 'canceled', 'cancelled')))";
-        $stMap = [
-            'pending' => "LOWER(o.status) IN ('pending', 'new')", 'new' => "LOWER(o.status) IN ('pending', 'new')",
-            'on_hold' => "LOWER(o.status) IN ('on_hold', 'hold')", 'hold' => "LOWER(o.status) IN ('on_hold', 'hold')",
-            'processing' => "LOWER(o.status) IN ('processing', 'confirmed')", 'confirmed' => "LOWER(o.status) IN ('processing', 'confirmed')",
-            'canceled' => "LOWER(o.status) IN ('canceled', 'cancelled')", 'cancelled' => "LOWER(o.status) IN ('canceled', 'cancelled')",
-            'in_transit' => $tc, 'transit' => $tc, 'courier' => $tc,
-        ];
-        if ($status !== 'all' && $status !== 'today_new') {
-            if (isset($stMap[$status])) $where[] = $stMap[$status];
-            else { $where[] = 'LOWER(o.status) = ?'; $params[] = $status; }
-        }
-
-        $search = trim($filters['search'] ?? '');
-        if ($search !== '') {
-            $where[] = '(o.customer_name LIKE ? OR o.customer_phone LIKE ? OR o.order_number LIKE ?)';
-            $like = "%{$search}%"; $params = array_merge($params, [$like, $like, $like]);
-        }
-
-        foreach (['start_date' => '>=', 'end_date' => '<='] as $fKey => $op) {
-            if (!empty($filters[$fKey])) {
-                $time = ($fKey === 'start_date') ? '00:00:00' : '23:59:59';
-                try {
-                    $dt = (new DateTime($filters[$fKey] . ' ' . $time, new DateTimeZone('Asia/Dhaka')))->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
-                } catch (Throwable $e) { $dt = $filters[$fKey] . ' ' . $time; }
-                $where[] = "o.order_date {$op} ?"; $params[] = $dt;
-            }
-        }
+        [$where, $params] = EmployeeOrderQueryHelper::buildFilters($this->pdo, $filters, $scopeSql, $scopeParams, $this->getTodayUtcRange());
 
         $whereClause = 'WHERE ' . implode(' AND ', $where);
         $join = $this->getJoinClause();
