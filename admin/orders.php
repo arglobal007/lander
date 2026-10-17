@@ -126,6 +126,7 @@ window._adminCsrfToken = '<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') 
 <!-- Orders Hub Modular Suite -->
 <script src="assets/js/modules/orders_hub/orders_shared_state.js?v=<?= $appVer ?>"></script>
 <script src="assets/js/modules/orders_hub/orders_table_renderer.js?v=<?= $appVer ?>"></script>
+<script src="assets/js/modules/orders_hub/orders_mobile_card_events.js?v=<?= $appVer ?>"></script>
 <script src="assets/js/modules/orders_hub/orders_mobile_card_renderer.js?v=<?= $appVer ?>"></script>
 <script src="assets/js/modules/orders_hub/orders_courier_modal.js?v=<?= $appVer ?>"></script>
 <script src="assets/js/modules/orders_hub/orders_courier_tracking_modal.js?v=<?= $appVer ?>"></script>

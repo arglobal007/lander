@@ -74,9 +74,11 @@ $appTitle = $isStaffPortal ? 'KB Desk' : 'KhajuraBazar';
 <!-- FAANG-Grade Skeleton Shimmer UI & Offline IndexedDB Order Queue -->
 <link rel="stylesheet" href="/assets/css/skeleton_shimmer.css?v=<?= htmlspecialchars((string)$appBuildVer) ?>" />
 <script src="/assets/js/skeleton_shimmer.js?v=<?= htmlspecialchars((string)$appBuildVer) ?>" defer></script>
+<script src="/assets/js/modules/offline_order_badge.js?v=<?= htmlspecialchars((string)$appBuildVer) ?>" defer></script>
 <script src="/assets/js/offline_order_queue.js?v=<?= htmlspecialchars((string)$appBuildVer) ?>" defer></script>
 
 <!-- Biometric WebAuthn Platform Authenticator Engine (1-Tap Fingerprint Unlock) -->
+<script src="/assets/js/modules/biometric_register_helper.js?v=<?= htmlspecialchars((string)$appBuildVer) ?>" defer></script>
 <script src="/assets/js/biometric_auth_manager.js?v=<?= htmlspecialchars((string)$appBuildVer) ?>" defer></script>
 
 <!-- FAANG-Grade Native Haptic Touch Vibration Engine (W3C Vibration API) -->

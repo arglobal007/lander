@@ -9,25 +9,8 @@
 (function (window, document) {
   'use strict';
 
-  function bufferToBase64Url(buffer) {
-    const bytes = new Uint8Array(buffer);
-    let binary = '';
-    for (let i = 0; i < bytes.byteLength; i++) {
-      binary += String.fromCharCode(bytes[i]);
-    }
-    return window.btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  }
-
-  function base64UrlToBuffer(base64url) {
-    const padding = '='.repeat((4 - (base64url.length % 4)) % 4);
-    const base64 = (base64url + padding).replace(/-/g, '+').replace(/_/g, '/');
-    const rawData = window.atob(base64);
-    const outputArray = new Uint8Array(rawData.length);
-    for (let i = 0; i < rawData.length; ++i) {
-      outputArray[i] = rawData.charCodeAt(i);
-    }
-    return outputArray.buffer;
-  }
+  const toB64Url = (buf) => window.BiometricRegisterHelper ? BiometricRegisterHelper.bufferToBase64Url(buf) : '';
+  const toBuffer = (str) => window.BiometricRegisterHelper ? BiometricRegisterHelper.base64UrlToBuffer(str) : new ArrayBuffer(0);
 
   const BiometricAuthManager = {
     async isSupported() {
@@ -40,66 +23,11 @@
       return false;
     },
 
-    async registerDeviceBiometrics(btnEl = null) {
-      const supported = await this.isSupported();
-      if (!supported) {
-        alert('আপনার এই ডিভাইসে ফিঙ্গারপ্রিন্ট বা বায়োমেট্রিক সেন্সর সক্রিয় নেই বা ব্রাউজারে সাপোর্ট করছে না।');
-        return false;
+    registerDeviceBiometrics(btnEl = null) {
+      if (window.BiometricRegisterHelper) {
+        return BiometricRegisterHelper.register(btnEl, () => this.isSupported());
       }
-
-      const origHtml = btnEl ? btnEl.innerHTML : '';
-      if (btnEl) {
-        btnEl.disabled = true;
-        btnEl.innerHTML = '<i class="fas fa-spinner fa-spin"></i> সেন্সর চেক হচ্ছে...';
-      }
-
-      try {
-        const res = await fetch('/api/biometric_auth.php?action=register_options', { method: 'POST' });
-        const json = await res.json();
-        if (!json.ok || !json.options) throw new Error(json.error || 'Failed to fetch options');
-
-        const opt = json.options;
-        opt.challenge = base64UrlToBuffer(opt.challenge);
-        opt.user.id = base64UrlToBuffer(opt.user.id);
-
-        const credential = await navigator.credentials.create({ publicKey: opt });
-        if (!credential) throw new Error('Biometric setup cancelled');
-
-        const payload = {
-          id: credential.id,
-          rawId: bufferToBase64Url(credential.rawId),
-          type: credential.type,
-          deviceName: navigator.userAgent.includes('Mobile') ? 'Mobile Biometrics' : 'Desktop Biometrics',
-          response: {
-            clientDataJSON: bufferToBase64Url(credential.response.clientDataJSON),
-            attestationObject: bufferToBase64Url(credential.response.attestationObject)
-          }
-        };
-
-        const verifyRes = await fetch('/api/biometric_auth.php?action=register_verify', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        const verifyData = await verifyRes.json();
-
-        if (verifyData && verifyData.ok) {
-          if (window.VipAudio?.playChime) window.VipAudio.playChime('success');
-          alert('✅ বায়োমেট্রিক ফিঙ্গারপ্রিন্ট সফলভাবে সক্রিয় হয়েছে! এখন থেকে ১-ট্যাপে লগইন করতে পারবেন।');
-          return true;
-        }
-        throw new Error(verifyData.error || 'Verification failed');
-      } catch (err) {
-        if (err.name !== 'NotAllowedError') {
-          alert('বায়োমেট্রিক রেজিস্ট্রেশন ত্রুটি: ' + err.message);
-        }
-      } finally {
-        if (btnEl) {
-          btnEl.disabled = false;
-          btnEl.innerHTML = origHtml;
-        }
-      }
-      return false;
+      return Promise.resolve(false);
     },
 
     async loginWithBiometrics(btnEl = null) {
@@ -118,11 +46,11 @@
         if (!json.ok || !json.options) throw new Error(json.error || 'Failed to get login options');
 
         const opt = json.options;
-        opt.challenge = base64UrlToBuffer(opt.challenge);
+        opt.challenge = toBuffer(opt.challenge);
         if (Array.isArray(opt.allowCredentials)) {
           opt.allowCredentials = opt.allowCredentials.map(c => ({
             ...c,
-            id: base64UrlToBuffer(c.id)
+            id: toBuffer(c.id)
           }));
         }
 
@@ -131,12 +59,12 @@
 
         const payload = {
           id: assertion.id,
-          rawId: bufferToBase64Url(assertion.rawId),
+          rawId: toB64Url(assertion.rawId),
           type: assertion.type,
           response: {
-            authenticatorData: bufferToBase64Url(assertion.response.authenticatorData),
-            clientDataJSON: bufferToBase64Url(assertion.response.clientDataJSON),
-            signature: bufferToBase64Url(assertion.response.signature)
+            authenticatorData: toB64Url(assertion.response.authenticatorData),
+            clientDataJSON: toB64Url(assertion.response.clientDataJSON),
+            signature: toB64Url(assertion.response.signature)
           }
         };
 

@@ -133,12 +133,14 @@ require_once __DIR__ . '/includes/header.php';
 <?php require_once __DIR__ . '/includes/components/ai_knowledge_modal.php'; ?>
 <?php require_once __DIR__ . '/includes/components/whatsapp_settings_modal.php'; ?>
 
+<script src="../assets/js/modules/inbox_special_card.js?v=<?= filemtime(__DIR__ . '/../assets/js/modules/inbox_special_card.js') ?: time() ?>"></script>
 <script src="../assets/js/inbox_ui.js?v=<?= filemtime(__DIR__ . '/../assets/js/inbox_ui.js') ?: time() ?>"></script>
 <script src="../assets/js/inbox_checkout.js?v=<?= filemtime(__DIR__ . '/../assets/js/inbox_checkout.js') ?: time() ?>"></script>
 <script src="../assets/js/inbox_multimodal.js?v=<?= filemtime(__DIR__ . '/../assets/js/inbox_multimodal.js') ?: time() ?>"></script>
 <script src="../assets/js/inbox_knowledge_desk.js?v=<?= filemtime(__DIR__ . '/../assets/js/inbox_knowledge_desk.js') ?: time() ?>"></script>
 <script src="../assets/js/inbox_copilot.js?v=<?= filemtime(__DIR__ . '/../assets/js/inbox_copilot.js') ?: time() ?>"></script>
 <script src="../assets/js/inbox_whatsapp.js?v=<?= filemtime(__DIR__ . '/../assets/js/inbox_whatsapp.js') ?: time() ?>"></script>
+<script src="../assets/js/modules/inbox_desk_actions.js?v=<?= filemtime(__DIR__ . '/../assets/js/modules/inbox_desk_actions.js') ?: time() ?>"></script>
 <script src="../assets/js/inbox_desk.js?v=<?= filemtime(__DIR__ . '/../assets/js/inbox_desk.js') ?: time() ?>"></script>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

@@ -49,6 +49,7 @@ require_once __DIR__ . '/includes/header.php';
 <script src="../assets/js/modules/bd_geo_intelligence.js?v=<?php echo time(); ?>"></script>
 <script src="../assets/js/modules/courier_bulk_deterministic_parser.js?v=<?php echo time(); ?>"></script>
 <script src="../assets/js/modules/courier_fix_wizard.js?v=<?php echo time(); ?>"></script>
+<script src="../assets/js/modules/courier_location_matcher.js?v=<?php echo time(); ?>"></script>
 <script src="../assets/js/courier_location_cascader.js?v=<?php echo time(); ?>"></script>
 <script src="../assets/js/modules/courier_ai_radar_badges.js?v=<?php echo time(); ?>"></script>
 <script src="../assets/js/courier_ai_parser.js?v=<?php echo time(); ?>"></script>

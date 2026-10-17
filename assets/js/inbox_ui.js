@@ -80,57 +80,8 @@ const InboxUI = {
     },
 
     renderSpecialCard(meta) {
-        if (!meta) return '';
-        if (meta.type === 'card') {
-            const prodObj = JSON.stringify({ id: meta.product_id || 0, name: meta.product_name, price: meta.price, code: meta.code, image_url: meta.image_url || '' }).replace(/"/g, '&quot;');
-            return `
-                <div class="mt-2.5 p-3 bg-white rounded-2xl border border-slate-200 shadow-sm max-w-xs text-slate-800">
-                    <div class="h-28 bg-slate-100 rounded-xl mb-2 flex items-center justify-center text-slate-400 font-bold text-xs overflow-hidden">
-                        ${meta.image_url ? `<img src="${meta.image_url}" class="w-full h-full object-cover" onerror="this.style.display='none';this.parentElement.textContent='👗 '+this.alt;" alt="${this.escapeHtml(meta.product_name || 'Product Image')}">` : `👗 ${this.escapeHtml(meta.product_name || 'Product Image')}`}
-                    </div>
-                    <h4 class="font-bold text-slate-900 text-xs">${this.escapeHtml(meta.product_name)}</h4>
-                    <p class="text-xs font-black text-rose-600 mt-0.5">৳${meta.price} <span class="text-[10px] text-slate-400 font-normal">কোড: ${meta.code}</span></p>
-                    <div class="flex gap-1.5 mt-2.5">
-                        <button type="button" onclick="InboxCheckout.openCheckout(${prodObj})" class="flex-1 py-1.5 bg-gradient-to-r from-emerald-600 to-teal-600 text-white text-[11px] font-black rounded-xl hover:from-emerald-700 hover:to-teal-700 transition shadow-xs flex items-center justify-center gap-1"><i class="fa-solid fa-cart-shopping"></i> <span>এটি নিতে চাই</span></button>
-                        <button type="button" onclick="InboxDesk.sendQuick('${meta.product_name}-এর বিস্তারিত বিবরণ ও সাইজ চার্ট দিন')" class="px-2.5 py-1.5 bg-slate-100 text-slate-700 text-[11px] font-bold rounded-xl hover:bg-slate-200 transition">বিস্তারিত</button>
-                    </div>
-                </div>`;
-        }
-        if (meta.type === 'receipt') {
-            return `
-                <div class="mt-2.5 p-3.5 bg-slate-900 text-white rounded-2xl border border-slate-800 shadow-md max-w-xs text-xs">
-                    <div class="flex items-center justify-between pb-2 border-b border-slate-800 mb-2">
-                        <span class="font-bold text-amber-400 flex items-center gap-1.5"><i class="fa-solid fa-receipt"></i> <span>অর্ডার #${meta.order_number || meta.order_id}</span></span>
-                        <span class="px-2 py-0.5 bg-emerald-500/20 text-emerald-400 text-[10px] rounded-full font-bold">Confirmed</span>
-                    </div>
-                    <div class="space-y-1 mb-2.5 text-[11px] text-slate-300">
-                        <p class="truncate"><strong class="text-white">${this.escapeHtml(meta.product_name || 'পণ্য')}</strong> ${meta.size ? `<span class="text-amber-300 font-mono">(${meta.size})</span>` : ''} x ${meta.quantity || 1}</p>
-                        <p class="text-slate-400 text-[10px] truncate">🚚 ${this.escapeHtml(meta.address || 'ঠিকানা')}</p>
-                        <p class="text-xs pt-1 flex items-center justify-between font-bold"><span>মোট টাকা (COD):</span><span class="text-emerald-400 text-sm font-black">৳${meta.total}</span></p>
-                    </div>
-                    <div class="pt-2 border-t border-slate-800">
-                        <div class="flex items-center justify-between text-[9px] text-slate-400 mb-1"><span class="text-emerald-400 font-bold">✓ কনফার্ম</span><span>প্যাকিং</span><span>কুরিয়ার</span><span>ডেলিভারি</span></div>
-                        <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden"><div class="bg-emerald-500 h-full w-1/4 rounded-full"></div></div>
-                        <div class="mt-2 text-right"><a href="../track.php?order=${meta.order_number || meta.order_id}" target="_blank" class="text-[10px] text-amber-400 hover:text-amber-300 font-bold inline-flex items-center gap-1"><span>লাইভ ট্র্যাকিং দেখুন</span> <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div>
-                    </div>
-                </div>`;
-        }
-        if (meta.type === 'audio') {
-            return `
-                <div class="mt-2 p-2.5 bg-rose-50/90 rounded-2xl border border-rose-100 max-w-xs text-xs text-rose-950 flex items-center gap-2.5 shadow-xs">
-                    <div class="w-8 h-8 rounded-full bg-rose-500 text-white flex items-center justify-center shrink-0"><i class="fa-solid fa-microphone text-xs"></i></div>
-                    <div class="min-w-0 flex-1">
-                        <div class="flex items-center justify-between text-[10px] text-rose-600 font-bold mb-0.5"><span>ভয়েস নোট (০:১২)</span><span class="px-1.5 py-0.2 rounded bg-rose-100 text-rose-700 font-mono">বাংলা AI</span></div>
-                        <p class="text-[11px] text-slate-700 italic font-medium">"${this.escapeHtml(meta.transcription || '')}"</p>
-                    </div>
-                </div>`;
-        }
-        if (meta.type === 'image') {
-            return `
-                <div class="mt-2 p-2.5 bg-sky-50/90 rounded-2xl border border-sky-100 max-w-xs text-xs text-sky-950 shadow-xs">
-                    <div class="flex items-center justify-between text-[10px] text-sky-700 font-bold mb-1"><span class="flex items-center gap-1"><i class="fa-solid fa-camera"></i> এআই ভিশন ডিটেকশন</span><span class="px-1.5 py-0.5 rounded-full bg-sky-100 text-sky-800 font-bold">${meta.confidence || 95}% ম্যাচ</span></div>
-                    <p class="text-[11px] text-slate-700 font-medium">🎯 শনাক্ত: ${this.escapeHtml(meta.features || 'ক্যাটালগ পণ্য')}</p>
-                </div>`;
+        if (window.InboxSpecialCard) {
+            return InboxSpecialCard.render(meta, this.escapeHtml);
         }
         return '';
     },
