@@ -10,6 +10,12 @@ $config_stmt = $pdo->prepare("SELECT checkout_profile_id FROM landing_page_confi
 $config_stmt->execute([$current_page_filename]);
 $profile_id = $config_stmt->fetchColumn();
 
+if (!$profile_id) {
+    $baseName = preg_replace('/-2(?=\.php$)/', '', $current_page_filename);
+    $config_stmt->execute([$baseName]);
+    $profile_id = $config_stmt->fetchColumn() ?: 18;
+}
+
 $checkoutProfile = null;
 if ($profile_id) {
     $stmt = $pdo->prepare("SELECT * FROM checkout_profiles WHERE id = ?");
