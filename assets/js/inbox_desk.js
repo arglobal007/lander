@@ -20,42 +20,8 @@ const InboxDesk = {
     },
 
     bindEvents() {
-        document.querySelectorAll('.inbox-status-tab').forEach(tab => {
-            tab.addEventListener('click', () => {
-                document.querySelectorAll('.inbox-status-tab').forEach(t => t.classList.remove('bg-white', 'text-slate-900', 'shadow-xs', 'font-bold'));
-                tab.classList.add('bg-white', 'text-slate-900', 'shadow-xs', 'font-bold');
-                this.activeStatus = tab.dataset.status;
-                this.loadConversations();
-            });
-        });
-
-        document.querySelectorAll('.inbox-channel-pill').forEach(pill => {
-            pill.addEventListener('click', () => {
-                document.querySelectorAll('.inbox-channel-pill').forEach(p => p.classList.remove('bg-emerald-500', 'text-white'));
-                pill.classList.add('bg-emerald-500', 'text-white');
-                this.activeChannel = pill.dataset.channel;
-                this.loadConversations();
-            });
-        });
-
-        const searchInput = document.getElementById('inboxSearchInput');
-        if (searchInput) {
-            let debounce;
-            searchInput.addEventListener('input', (e) => {
-                clearTimeout(debounce);
-                debounce = setTimeout(() => {
-                    this.searchQuery = e.target.value.trim();
-                    this.loadConversations();
-                }, 300);
-            });
-        }
-
-        const msgForm = document.getElementById('inboxMsgForm');
-        if (msgForm) {
-            msgForm.addEventListener('submit', (e) => {
-                e.preventDefault();
-                this.sendMessage();
-            });
+        if (window.InboxDeskActions) {
+            InboxDeskActions.bindEvents(this);
         }
     },
 
@@ -152,39 +118,30 @@ const InboxDesk = {
     },
 
     openSnoozeModal() {
-        document.getElementById('modalSnooze')?.classList.remove('hidden');
+        if (window.InboxDeskActions) InboxDeskActions.openSnoozeModal();
     },
 
     async applySnooze(minutes, reason) {
-        await this.postAction('snooze', { minutes, reason });
-        document.getElementById('modalSnooze')?.classList.add('hidden');
-        this.loadConversations();
+        if (window.InboxDeskActions) {
+            await InboxDeskActions.applySnooze(this.postAction.bind(this), minutes, reason, () => this.loadConversations());
+        }
     },
 
     async pushToCrm(stage) {
-        if (!this.activeConvId) return alert('একটি চ্যাট সিলেক্ট করুন।');
-        const data = await this.postAction('push_to_crm', { stage: stage || 'hot_followup' });
-        alert(data.success ? `সাফল্য! ${data.message}` : (data.message || 'সিআরএম-এ পুশ করা সম্ভব হয়নি।'));
+        if (window.InboxDeskActions) {
+            await InboxDeskActions.pushToCrm(this.postAction.bind(this), this.activeConvId, stage);
+        }
     },
 
     async seedDemo() {
-        await fetch('api_inbox.php?action=seed_demo');
-        this.loadConversations();
+        if (window.InboxDeskActions) {
+            await InboxDeskActions.seedDemo(() => this.loadConversations());
+        }
     },
 
     async triggerLiveSync() {
-        const btn = document.getElementById('btnLiveSync');
-        if (btn) btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-emerald-400"></i> <span>সিঙ্ক হচ্ছে...</span>';
-        try {
-            const res = await fetch('api_webhook_sync.php?action=sync_recent_messages');
-            const data = await res.json();
-            if (data.success) {
-                await this.loadConversations();
-                alert(data.message || 'সিঙ্ক সম্পন্ন হয়েছে!');
-            }
-        } catch (e) { console.error(e); }
-        finally {
-            if (btn) btn.innerHTML = '<i class="fa-solid fa-rotate text-emerald-400"></i> <span>লাইভ সিঙ্ক</span>';
+        if (window.InboxDeskActions) {
+            await InboxDeskActions.triggerLiveSync(() => this.loadConversations());
         }
     },
 

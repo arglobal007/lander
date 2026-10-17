@@ -92,24 +92,13 @@ function affiliatesHubApp() {
 
         openNewPartner() {
             this.isEditingPartner = false;
-            this.partnerForm = {
-                id: 0, name: '', phone: '', channel_name: '',
-                referral_code: 'KB' + Math.floor(1000 + Math.random() * 9000),
-                commission_type: 'flat', commission_rate: 50, payout_channel: 'bkash',
-                payout_account: '', status: 'active'
-            };
+            this.partnerForm = window.AffiliatesModalHelper ? AffiliatesModalHelper.getNewPartnerState() : { id: 0 };
             this.showPartnerModal = true;
         },
 
         editPartner(p) {
             this.isEditingPartner = true;
-            this.partnerForm = {
-                id: p.id, name: p.name, phone: p.phone,
-                channel_name: p.channel_name || '', referral_code: p.referral_code,
-                commission_type: p.commission_type, commission_rate: parseFloat(p.commission_rate),
-                payout_channel: p.payout_channel || 'bkash', payout_account: p.payout_account || '',
-                status: p.status
-            };
+            this.partnerForm = window.AffiliatesModalHelper ? AffiliatesModalHelper.getEditPartnerState(p) : { id: p.id };
             this.showPartnerModal = true;
         },
 
@@ -147,21 +136,15 @@ function affiliatesHubApp() {
         },
 
         copyLink(p) {
-            const url = `https://khajurabazar.store/?ref=${encodeURIComponent(p.referral_code)}`;
-            if (navigator.clipboard?.writeText) {
-                navigator.clipboard.writeText(url).then(() => alert(`রেফারেল লিংক কপি হয়েছে!\n${url}`));
-            } else {
-                prompt('রেফারেল লিংক কপি করুন:', url);
+            if (window.AffiliatesModalHelper) {
+                AffiliatesModalHelper.copyLink(p.referral_code);
             }
         },
 
         openPayoutModal(p) {
             const unpaid = parseFloat(p.unpaid_approved_commission || 0);
             if (unpaid <= 0) return alert('এই পার্টনারের কোনো অনুমোদিত অব্যাবহৃত কমিশন নেই।');
-            this.payoutForm = {
-                partner_id: p.id, partner_name: p.name, amount: unpaid,
-                payout_channel: p.payout_channel || 'bkash', trx_id: ''
-            };
+            this.payoutForm = window.AffiliatesModalHelper ? AffiliatesModalHelper.getPayoutState(p) : { partner_id: p.id, amount: unpaid };
             this.showPayoutModal = true;
         },
 
