@@ -12,7 +12,9 @@ declare(strict_types=1);
 <script src="assets/js/modules/status_manager.js?v=<?= BABY_KATHA_APP_VER ?>"></script>
 <script src="assets/js/modules/whatsapp_manager.js?v=<?= BABY_KATHA_APP_VER ?>"></script>
 <script src="assets/js/modules/manual_location_cascader.js?v=<?= BABY_KATHA_APP_VER ?>"></script>
+<script src="assets/js/modules/manual_order_phone_radar.js?v=<?= BABY_KATHA_APP_VER ?>"></script>
 <script src="assets/js/modules/manual_order_manager.js?v=<?= BABY_KATHA_APP_VER ?>"></script>
+<script src="assets/js/modules/order_edit_copier.js?v=<?= BABY_KATHA_APP_VER ?>"></script>
 <script src="assets/js/modules/order_edit_manager.js?v=<?= BABY_KATHA_APP_VER ?>"></script>
 <script src="assets/js/modules/modal_renderer.js?v=<?= BABY_KATHA_APP_VER ?>"></script>
 <script src="assets/js/employee_dashboard.js?v=<?= BABY_KATHA_APP_VER ?>"></script>

@@ -52,8 +52,11 @@ $featuredProducts = count($allProducts) > 6 ? array_slice($allProducts, 0, 12) :
               <img 
                 src="<?= htmlspecialchars($product['image']) ?>" 
                 alt="<?= htmlspecialchars($product['title']) ?>" 
+                width="300"
+                height="300"
                 class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                 loading="lazy"
+                decoding="async"
                 itemprop="image"
               />
             </a>

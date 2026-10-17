@@ -1,0 +1,200 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * KhajuraBazar Dynamic Tenant Resolver Service
+ * Resolves active tenant from Custom Domain, Subdomain, or Admin Session.
+ * 
+ * @version 1.0.0 (SemVer 2.0.0)
+ * Line limit: < 160 lines
+ */
+
+require_once __DIR__ . '/tenant_service.php';
+
+class TenantResolverService
+{
+    private static ?array $currentTenant = null;
+
+    public static function setOverride(?array $tenant): void
+    {
+        self::$currentTenant = $tenant;
+    }
+
+    public static function resolve(PDO $pdo): array
+    {
+        if (self::$currentTenant !== null) {
+            return self::$currentTenant;
+        }
+
+        // Superadmin bypass: When browsing inside /superadmin/, ALWAYS force Master Tenant #1
+        $reqUri = $_SERVER['REQUEST_URI'] ?? '';
+        if (str_contains($reqUri, '/superadmin/')) {
+            $def = TenantService::getTenantById($pdo, 1) ?: [
+                'id' => 1,
+                'name' => 'KhajuraBazar',
+                'subdomain' => 'main',
+                'custom_domain' => 'khajurabazar.store',
+                'status' => 'active',
+                'plan' => 'enterprise',
+                'brand_color' => '#E11D48',
+            ];
+            self::$currentTenant = $def;
+            return $def;
+        }
+
+        if (!empty($_SERVER['SCRIPT_NAME']) && str_contains($_SERVER['SCRIPT_NAME'], '/admin/')) {
+            TenantService::ensureSchema($pdo);
+        }
+
+        // 1. Extract and sanitize HTTP host
+        $rawHost = $_SERVER['HTTP_HOST'] ?? 'khajurabazar.store';
+        $host = strtolower(trim(explode(':', $rawHost)[0]));
+        if (str_starts_with($host, 'www.')) {
+            $host = substr($host, 4);
+        }
+
+        // 2. Custom Domain Priority (e.g. mayamonibd.com, mistyrani.store, ayanbrand.com)
+        if ($host !== 'khajurabazar.store' && !str_ends_with($host, '.khajurabazar.store')) {
+            $stmt = $pdo->prepare("SELECT * FROM `tenants` WHERE (`custom_domain` = ? OR `custom_domain` = ?) AND `status` != 'deleted' LIMIT 1");
+            $stmt->execute([$host, 'www.' . $host]);
+            $tenant = $stmt->fetch(PDO::FETCH_ASSOC);
+            if ($tenant) {
+                self::$currentTenant = $tenant;
+                return $tenant;
+            }
+        }
+
+        // 3. Subdomain match (e.g. mayamoni.khajurabazar.store)
+        $masterDomain = 'khajurabazar.store';
+        if (str_ends_with($host, '.' . $masterDomain)) {
+            $sub = substr($host, 0, -(strlen($masterDomain) + 1));
+            if ($sub !== '' && $sub !== 'www') {
+                $subStmt = $pdo->prepare("SELECT * FROM `tenants` WHERE `subdomain` = ? AND `status` != 'deleted' LIMIT 1");
+                $subStmt->execute([$sub]);
+                $sTenant = $subStmt->fetch(PDO::FETCH_ASSOC);
+                if ($sTenant) {
+                    self::$currentTenant = $sTenant;
+                    return $sTenant;
+                }
+            }
+        }
+
+        // 4. Session-based active tenant (for Superadmin shadow view or authenticated employee inside portal)
+        if (session_status() === PHP_SESSION_ACTIVE && !str_contains($reqUri, 'staff.php') && !str_contains($reqUri, 'login.php')) {
+            $sessTid = (int)($_SESSION['active_tenant_id'] ?? ($_SESSION['employee_data']['tenant_id'] ?? 0));
+            if ($sessTid > 0) {
+                $t = TenantService::getTenantById($pdo, $sessTid);
+                if ($t) {
+                    self::$currentTenant = $t;
+                    return $t;
+                }
+            }
+        }
+
+        // Staff Portals Security Guard: Never allow loose query param or cookie to hijack staff contexts
+        $isStaffRoute = str_contains($reqUri, '/employee/') || str_contains($reqUri, '/admin/') || str_contains($reqUri, 'staff.php') || str_contains($reqUri, 'login.php');
+
+        // 5. Query param or cookie-based store switching for public landing page preview
+        if (!$isStaffRoute) {
+            $storeSlug = '';
+            if (!empty($_GET['store'])) {
+                $storeSlug = strtolower(trim((string)$_GET['store']));
+            } elseif (!empty($_GET['tenant'])) {
+                $storeSlug = strtolower(trim((string)$_GET['tenant']));
+            }
+
+            if ($storeSlug !== '') {
+                if ($storeSlug === 'reset' || $storeSlug === 'main') {
+                    if (!headers_sent()) {
+                        setcookie('_kb_store', '', time() - 3600, '/');
+                    }
+                    unset($_COOKIE['_kb_store']);
+                } else {
+                    $qStmt = $pdo->prepare("SELECT * FROM `tenants` WHERE (`subdomain` = ? OR `id` = ? OR `custom_domain` = ?) AND `status` != 'deleted' LIMIT 1");
+                    $qStmt->execute([$storeSlug, is_numeric($storeSlug) ? (int)$storeSlug : 0, $storeSlug]);
+                    $qTenant = $qStmt->fetch(PDO::FETCH_ASSOC);
+                    if ($qTenant) {
+                        if (!headers_sent()) {
+                            setcookie('_kb_store', (string)$qTenant['subdomain'], time() + (30 * 86400), '/', '', false, true);
+                        }
+                        $_COOKIE['_kb_store'] = (string)$qTenant['subdomain'];
+                        self::$currentTenant = $qTenant;
+                        return $qTenant;
+                    }
+                }
+            }
+
+            // 6. Check persistent cookie if on master domain without explicit subdomain
+            if (!empty($_COOKIE['_kb_store'])) {
+                $cSlug = strtolower(trim((string)$_COOKIE['_kb_store']));
+                $cStmt = $pdo->prepare("SELECT * FROM `tenants` WHERE `subdomain` = ? AND `status` != 'deleted' LIMIT 1");
+                $cStmt->execute([$cSlug]);
+                $cTenant = $cStmt->fetch(PDO::FETCH_ASSOC);
+                if ($cTenant) {
+                    self::$currentTenant = $cTenant;
+                    return $cTenant;
+                }
+            }
+        }
+
+        // 5. Fallback to Master Tenant #1 (KhajuraBazar)
+        $def = TenantService::getTenantById($pdo, 1);
+        if (!$def) {
+            $def = [
+                'id' => 1,
+                'name' => 'KhajuraBazar',
+                'subdomain' => 'main',
+                'custom_domain' => 'khajurabazar.store',
+                'status' => 'active',
+                'plan' => 'enterprise',
+                'brand_color' => '#E11D48',
+            ];
+        }
+
+        self::$currentTenant = $def;
+        return $def;
+    }
+
+    public static function currentId(PDO $pdo): int
+    {
+        $t = self::resolve($pdo);
+        return (int)($t['id'] ?? 1);
+    }
+
+    public static function isMaster(PDO $pdo): bool
+    {
+        return self::currentId($pdo) === 1;
+    }
+
+    public static function checkSuspended(PDO $pdo): void
+    {
+        $t = self::resolve($pdo);
+        if (($t['status'] ?? 'active') === 'suspended') {
+            http_response_code(403);
+            echo '<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><title>Store Inactive</title><link rel="stylesheet" href="/assets/css/tailwind.prod.css"></head><body class="bg-slate-100 flex items-center justify-center min-h-screen p-4">';
+            echo '<div class="bg-white p-8 rounded-2xl shadow-lg max-w-md w-full text-center">';
+            echo '<div class="w-16 h-16 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center mx-auto text-2xl font-bold mb-4">⚠️</div>';
+            echo '<h1 class="text-xl font-bold text-slate-800">' . htmlspecialchars($t['name'] ?? 'দোকান') . ' সাময়িকভাবে স্থগিত</h1>';
+            echo '<p class="text-xs text-slate-500 mt-2">এই অনলাইন স্টোরটি প্ল্যাটফর্ম অ্যাডমিনিস্ট্রেটর দ্বারা সাময়িকভাবে স্থগিত রাখা হয়েছে। অনুগ্রহ করে স্টোর কর্তৃপক্ষের সাথে যোগাযোগ করুন।</p>';
+            echo '</div></body></html>';
+            exit;
+        }
+    }
+}
+
+// Global functions
+if (!function_exists('baby_katha_current_tenant')) {
+    function baby_katha_current_tenant(): array
+    {
+        $pdo = baby_katha_db();
+        return TenantResolverService::resolve($pdo);
+    }
+}
+
+if (!function_exists('baby_katha_current_tenant_id')) {
+    function baby_katha_current_tenant_id(): int
+    {
+        $pdo = baby_katha_db();
+        return TenantResolverService::currentId($pdo);
+    }
+}

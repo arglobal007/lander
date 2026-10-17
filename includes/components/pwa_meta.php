@@ -14,13 +14,19 @@ $appBuildVer = function_exists('baby_katha_app_version') ? baby_katha_app_versio
 <!-- Resource Preconnect & DNS-Prefetch Optimization (Google VIP Core Web Vitals) -->
 <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
 <link rel="dns-prefetch" href="https://fonts.gstatic.com" />
-<link rel="dns-prefetch" href="https://cdn.tailwindcss.com" />
 <link rel="dns-prefetch" href="https://connect.facebook.net" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
+<?php
+$reqScript = (string)($_SERVER['SCRIPT_NAME'] ?? '');
+$reqUri = (string)($_SERVER['REQUEST_URI'] ?? '');
+$isStaffPortal = (str_contains($reqScript, 'staff.php') || str_contains($reqUri, 'employee') || str_contains($reqUri, 'admin'));
+$manifestFile = $isStaffPortal ? '/manifest_staff.webmanifest' : '/manifest.webmanifest';
+$appTitle = $isStaffPortal ? 'KB Desk' : 'KhajuraBazar';
+?>
 <!-- Web App Manifest for PWA -->
-<link rel="manifest" href="/manifest.webmanifest" />
+<link rel="manifest" href="<?= $manifestFile ?>?v=<?= htmlspecialchars((string)$appBuildVer) ?>" />
 
 <!-- Dynamic App Version for Autonomous Live Updates -->
 <meta name="app-version" content="<?= htmlspecialchars((string)$appBuildVer) ?>" />
@@ -31,7 +37,7 @@ $appBuildVer = function_exists('baby_katha_app_version') ? baby_katha_app_versio
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="apple-mobile-web-app-title" content="KB Desk" />
+<meta name="apple-mobile-web-app-title" content="<?= htmlspecialchars($appTitle) ?>" />
 
 <!-- Apple Touch Icons for iOS Home Screen -->
 <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />

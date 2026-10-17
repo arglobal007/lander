@@ -1,0 +1,108 @@
+/**
+ * Admin Products Hub Client Controller
+ * Handles add/edit modals, image preview, deletion confirmation, and form safeguards.
+ *
+ * FAANG Modular Architecture - khajurabazar.store
+ * @version 3.389.0
+ */
+
+document.addEventListener('DOMContentLoaded', () => {
+    'use strict';
+    const $ = id => document.getElementById(id);
+    const productModal = $('productModal'), productForm = $('productForm'), productActionField = $('productAction');
+    const productIdField = $('productId'), existingImageField = $('existingImage'), productModalTitle = $('productModalTitle');
+    const productImageInput = $('productImage'), productImagePreview = $('productImagePreview'), productImagePreviewWrapper = $('productImagePreviewWrapper');
+    const productSizesInput = $('productSizes'), addProductBtn = $('addProductBtn'), deleteModal = $('deleteModal');
+    const deleteProductName = $('deleteProductName'), deleteProductId = $('deleteProductId'), deleteProductForm = $('deleteProductForm');
+
+    const baseUrl = (window.ADMIN_PRODUCTS_CONFIG?.baseUrl) ? window.ADMIN_PRODUCTS_CONFIG.baseUrl.replace(/\/+$/, '') : window.location.origin;
+
+    const toggleModal = (modalEl, open) => {
+        if (!modalEl) return;
+        modalEl.classList.toggle('hidden', !open);
+        modalEl.classList.toggle('flex', open);
+        document.body.classList.toggle('overflow-hidden', open);
+    };
+    const closeModal = modalEl => toggleModal(modalEl, false);
+    const openModal = modalEl => toggleModal(modalEl, true);
+
+    const clearPreview = () => {
+        if (productImagePreviewWrapper) productImagePreviewWrapper.classList.add('hidden');
+        if (productImagePreview) productImagePreview.src = '';
+    };
+
+    const setPreview = (path) => {
+        if (!path) return clearPreview();
+        const isAbs = path.startsWith('http://') || path.startsWith('https://');
+        if (productImagePreview) productImagePreview.src = isAbs ? path : `${baseUrl}/${path.replace(/^\/+/, '')}`;
+        if (productImagePreviewWrapper) productImagePreviewWrapper.classList.remove('hidden');
+    };
+
+    const resetForm = () => {
+        productForm?.reset();
+        if (productActionField) productActionField.value = 'create_product';
+        if (productIdField) productIdField.value = '';
+        if (existingImageField) existingImageField.value = '';
+        if (productSizesInput) productSizesInput.value = '';
+        clearPreview();
+    };
+
+    const openCreateModal = () => {
+        resetForm();
+        if (productModalTitle) productModalTitle.textContent = 'Add New Product';
+        openModal(productModal);
+        $('productName')?.focus();
+    };
+
+    const openEditModal = (btn) => {
+        resetForm();
+        if (productActionField) productActionField.value = 'update_product';
+        if (productModalTitle) productModalTitle.textContent = 'Edit Product';
+
+        const fields = [
+            [productIdField, 'id'], [$('productName'), 'name'], [$('productSku'), 'sku'],
+            [$('productCategory'), 'category'], [$('productDescription'), 'description'],
+            [$('productPrice'), 'price'], [$('productStock'), 'stock'], [$('productStatus'), 'status'],
+            [productSizesInput, 'sizes'], [existingImageField, 'image']
+        ];
+        fields.forEach(([el, key]) => { if (el) el.value = btn.dataset[key] || ''; });
+        setPreview(btn.dataset.image || '');
+        openModal(productModal);
+    };
+
+    const openDeleteModal = (btn) => {
+        if (deleteProductId) deleteProductId.value = btn.dataset.id || '';
+        if (deleteProductName) deleteProductName.textContent = btn.dataset.name || 'this product';
+        openModal(deleteModal);
+    };
+
+    document.querySelectorAll('.product-modal-close').forEach(b => b.addEventListener('click', () => closeModal(productModal)));
+    document.querySelectorAll('.delete-modal-close').forEach(b => b.addEventListener('click', () => closeModal(deleteModal)));
+
+    [productModal, deleteModal].forEach(m => m?.addEventListener('click', e => { if (e.target === m) closeModal(m); }));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(productModal); closeModal(deleteModal); } });
+
+    addProductBtn?.addEventListener('click', openCreateModal);
+    document.querySelectorAll('.edit-product-btn').forEach(b => b.addEventListener('click', () => openEditModal(b)));
+    document.querySelectorAll('.delete-product-btn').forEach(b => b.addEventListener('click', () => openDeleteModal(b)));
+
+    productImageInput?.addEventListener('change', (event) => {
+        const file = event.target.files?.[0];
+        if (!file) { if (!existingImageField?.value) clearPreview(); return; }
+        const reader = new FileReader();
+        reader.onload = e => {
+            if (productImagePreview) productImagePreview.src = e.target?.result || '';
+            if (productImagePreviewWrapper) productImagePreviewWrapper.classList.remove('hidden');
+        };
+        reader.readAsDataURL(file);
+    });
+
+    const attachSubmitSpinner = (form, label) => {
+        form?.addEventListener('submit', () => {
+            const btn = form.querySelector('button[type="submit"]');
+            if (btn) { btn.disabled = true; btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-2"></i>${label}`; }
+        });
+    };
+    attachSubmitSpinner(productForm, 'Saving...');
+    attachSubmitSpinner(deleteProductForm, 'Deleting...');
+});

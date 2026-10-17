@@ -1,0 +1,136 @@
+/* ========================================================
+   KhajuraBazar Superadmin Adaptive Theme Engine
+   Modes: 
+     1. theme-orange-light (Default: Admin Panel Warm Orange Light)
+     2. theme-dark (Night / Dark Royal Mode)
+     3. theme-amber-light (Warm Gold / Amber Light Mode)
+   @version 1.1.0 (SemVer 2.0.0)
+   ======================================================== */
+@import url('theme_modes.css');
+
+/* --------------------------------------------------------
+   1. ORANGE WARM LIGHT THEME (Matches /admin/ Orange Theme)
+   -------------------------------------------------------- */
+html.theme-orange-light body,
+html:not([data-theme="dark"]):not([data-theme="amber-light"]) body {
+    background-color: #f1f5f9 !important; /* bg-slate-100 */
+    color: #1e293b !important; /* text-slate-800 */
+}
+
+/* Top Nav Bar: Pure Vibrant Orange-600 */
+html.theme-orange-light nav,
+html:not([data-theme="dark"]):not([data-theme="amber-light"]) nav {
+    background: #ea580c !important; /* bg-orange-600 */
+    background-color: #ea580c !important;
+    border-color: #c2410c !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1) !important;
+}
+
+html.theme-orange-light nav h1,
+html:not([data-theme="dark"]):not([data-theme="amber-light"]) nav h1 {
+    color: #ffffff !important;
+}
+
+html.theme-orange-light nav p.text-amber-400,
+html:not([data-theme="dark"]):not([data-theme="amber-light"]) nav p.text-amber-400 {
+    color: #ffedd5 !important;
+}
+
+html.theme-orange-light nav .bg-slate-800,
+html:not([data-theme="dark"]):not([data-theme="amber-light"]) nav .bg-slate-800 {
+    background-color: #c2410c !important;
+    color: #ffffff !important;
+    border-color: #9a3412 !important;
+}
+
+html.theme-orange-light nav .bg-slate-800:hover,
+html:not([data-theme="dark"]):not([data-theme="amber-light"]) nav .bg-slate-800:hover {
+    background-color: #9a3412 !important;
+}
+
+html.theme-orange-light nav .border-slate-800,
+html:not([data-theme="dark"]):not([data-theme="amber-light"]) nav .border-slate-800 {
+    border-color: rgba(255, 255, 255, 0.25) !important;
+}
+
+html.theme-orange-light nav .text-slate-400,
+html:not([data-theme="dark"]):not([data-theme="amber-light"]) nav .text-slate-400 {
+    color: #fed7aa !important;
+}
+
+html.theme-orange-light nav .text-slate-200,
+html:not([data-theme="dark"]):not([data-theme="amber-light"]) nav .text-slate-200 {
+    color: #ffffff !important;
+}
+
+/* Sidebar: Crisp White with Slate Accents */
+html.theme-orange-light aside,
+html:not([data-theme="dark"]):not([data-theme="amber-light"]) aside {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    border-color: #e2e8f0 !important;
+    box-shadow: 2px 0 6px rgba(0, 0, 0, 0.04) !important;
+}
+
+html.theme-orange-light aside .text-slate-500,
+html:not([data-theme="dark"]):not([data-theme="amber-light"]) aside .text-slate-500 {
+    color: #64748b !important;
+}
+
+html.theme-orange-light aside a.text-slate-300,
+html:not([data-theme="dark"]):not([data-theme="amber-light"]) aside a.text-slate-300 {
+    color: #334155 !important;
+}
+
+html.theme-orange-light aside a.text-slate-300:hover,
+html:not([data-theme="dark"]):not([data-theme="amber-light"]) aside a.text-slate-300:hover {
+    background-color: #fff7ed !important;
+    color: #ea580c !important;
+}
+
+html.theme-orange-light aside a.bg-amber-500,
+html:not([data-theme="dark"]):not([data-theme="amber-light"]) aside a.bg-amber-500 {
+    background: linear-gradient(135deg, #ea580c 0%, #f97316 100%) !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 10px rgba(234, 88, 12, 0.25) !important;
+}
+
+html.theme-orange-light aside .border-slate-800,
+html:not([data-theme="dark"]):not([data-theme="amber-light"]) aside .border-slate-800 {
+    border-color: #e2e8f0 !important;
+}
+
+/* Main Workspace */
+html.theme-orange-light main,
+html:not([data-theme="dark"]):not([data-theme="amber-light"]) main {
+    background-color: #f8fafc !important;
+    color: #1e293b !important;
+}
+
+/* Containers & Cards: Pure White with Soft Shadow */
+html.theme-orange-light .bg-slate-900:not(nav):not(aside),
+html:not([data-theme="dark"]):not([data-theme="amber-light"]) .bg-slate-900:not(nav):not(aside),
+html.theme-orange-light .bg-gradient-to-br,
+html:not([data-theme="dark"]):not([data-theme="amber-light"]) .bg-gradient-to-br {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    border-color: #e2e8f0 !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.03) !important;
+}
+
+/* Nested Inner Cards & Badges */
+html.theme-orange-light .bg-slate-950,
+html:not([data-theme="dark"]):not([data-theme="amber-light"]) .bg-slate-950,
+html.theme-orange-light .bg-slate-950\/80,
+html:not([data-theme="dark"]):not([data-theme="amber-light"]) .bg-slate-950\/80,
+html.theme-orange-light .bg-slate-950\/70,
+html:not([data-theme="dark"]):not([data-theme="amber-light"]) .bg-slate-950\/70,
+html.theme-orange-light .bg-slate-950\/60,
+html:not([data-theme="dark"]):not([data-theme="amber-light"]) .bg-slate-950\/60 {
+    background-color: #f8fafc !important;
+    border-color: #e2e8f0 !important;
+}
+
+/* Tables, Form Controls, Buttons, Amber Gold & Dark Modes are imported via theme_modes.css */
+

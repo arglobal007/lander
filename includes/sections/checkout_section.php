@@ -116,7 +116,10 @@ if (!defined('BABY_KATHA_CHECKOUT_ASSETS_EMITTED')): define('BABY_KATHA_CHECKOUT
     <?php
     $baseUrl = rtrim(defined('BASE_URL') ? BASE_URL : '', '/');
     $calcVer = (string)(filemtime(__DIR__ . '/../../assets/js/checkout_calculator.js') ?: time());
+    $phoneVer = (string)(filemtime(__DIR__ . '/../../assets/js/phone_sanitizer.js') ?: time());
     ?>
+    <script src="<?php echo $baseUrl; ?>/assets/js/phone_sanitizer.js?v=<?php echo $phoneVer; ?>"></script>
+    <script src="<?php echo $baseUrl; ?>/assets/js/modules/checkout_pixel_tracker.js?v=<?php echo $calcVer; ?>"></script>
     <script src="<?php echo $baseUrl; ?>/assets/js/checkout_calculator.js?v=<?php echo $calcVer; ?>"></script>
     <script src="<?php echo $baseUrl; ?>/assets/js/anti_fraud.js" defer></script>
 

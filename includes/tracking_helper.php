@@ -18,13 +18,13 @@ function render_tracking_codes(PDO $pdo, string $page_filename, string $position
     $tenantId = function_exists('baby_katha_current_tenant_id') ? baby_katha_current_tenant_id() : 1;
 
     // Strict tenant landing page lookup
-    $stmt = $pdo->prepare("SELECT tracking_profile_id, disable_tracking FROM landing_pages WHERE filename = ? AND tenant_id = ? LIMIT 1");
+    $stmt = $pdo->prepare("SELECT tracking_profile_id, disable_tracking, tenant_id FROM landing_pages WHERE filename = ? AND tenant_id = ? LIMIT 1");
     $stmt->execute([$page_filename, $tenantId]);
     $page = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    // Fallback only for master tenant legacy pages (Never leak cross-tenant for tenant_id > 1)
-    if (!$page && $tenantId === 1) {
-        $fallbackStmt = $pdo->prepare("SELECT tracking_profile_id, disable_tracking FROM landing_pages WHERE filename = ? AND (tenant_id IS NULL OR tenant_id = 0 OR tenant_id = 1) LIMIT 1");
+    // Fallback lookup if not found under active host tenant
+    if (!$page) {
+        $fallbackStmt = $pdo->prepare("SELECT tracking_profile_id, disable_tracking, tenant_id FROM landing_pages WHERE filename = ? LIMIT 1");
         $fallbackStmt->execute([$page_filename]);
         $page = $fallbackStmt->fetch(PDO::FETCH_ASSOC);
     }
@@ -52,9 +52,10 @@ function render_tracking_codes(PDO $pdo, string $page_filename, string $position
         return; // Profile not found or empty
     }
 
-    // Strict isolation boundary: A tenant can never load another business's tracking profile
+    // Strict isolation boundary: Allow profile if tenant matches or matches page owner tenant
     $profTenantId = (int)($profileRow['tenant_id'] ?? 1);
-    if ($tenantId > 1 && $profTenantId !== $tenantId) {
+    $pageTenantId = (int)($page['tenant_id'] ?? 1);
+    if ($tenantId > 1 && $profTenantId !== $tenantId && $profTenantId !== $pageTenantId) {
         error_log("[TrackingSecurity] Blocked unauthorized profile {$profileId} (Tenant {$profTenantId}) on active Tenant {$tenantId}");
         return;
     }

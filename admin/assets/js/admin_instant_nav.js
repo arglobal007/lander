@@ -105,21 +105,66 @@
         const href = anchor.getAttribute('href');
         if (!href || href.startsWith('#') || href.startsWith('javascript:')) return;
 
+        // Immediate 0ms tactile feedback
+        try {
+            anchor.style.transition = 'transform 100ms ease, filter 100ms ease';
+            anchor.style.transform = 'scale(0.97)';
+            anchor.style.filter = 'brightness(0.92)';
+            setTimeout(() => {
+                if (anchor) {
+                    anchor.style.transform = '';
+                    anchor.style.filter = '';
+                }
+            }, 180);
+        } catch (e) {}
+
         try {
             const parsed = new URL(anchor.href, window.location.href);
             if (parsed.origin === window.location.origin && parsed.pathname.includes('/admin/')) {
-                // If it's the exact same page without query diff, let normal browser handle
+                startProgress();
+
+                // If user is already on the exact same page & query (e.g. orders.php -> orders.php):
                 if (parsed.pathname === window.location.pathname && parsed.search === window.location.search) {
+                    e.preventDefault();
+                    window.location.reload();
                     return;
                 }
-                startProgress();
+
+                // If navigating to base hub clearing query filters (e.g. orders.php?landing_page=193 -> orders.php):
+                if (parsed.pathname === window.location.pathname && parsed.search !== window.location.search) {
+                    e.preventDefault();
+                    window.location.href = anchor.href;
+                    return;
+                }
             }
         } catch (err) {}
     }
 
-    // 5. Idle Prefetch for Common Hubs (orders.php)
+    // 5. Speculation Rules for Chrome 108+ Speculative Pre-warming
+    function injectSpeculationRules() {
+        if (!HTMLScriptElement.supports || !HTMLScriptElement.supports('speculationrules')) return;
+        try {
+            if (document.getElementById('admin-speculation-rules')) return;
+            const script = document.createElement('script');
+            script.id = 'admin-speculation-rules';
+            script.type = 'speculationrules';
+            script.textContent = JSON.stringify({
+                prefetch: [
+                    {
+                        source: 'list',
+                        urls: ['/admin/orders.php', '/admin/index.php', '/admin/courier_hub.php', '/admin/bulk_orders.php'],
+                        eagerness: 'moderate'
+                    }
+                ]
+            });
+            document.head.appendChild(script);
+        } catch (e) {}
+    }
+
+    // 6. Idle Prefetch for Common Hubs (orders.php)
     function idlePrewarmHubs() {
-        const hubs = ['/admin/orders.php', '/admin/index.php'];
+        injectSpeculationRules();
+        const hubs = ['/admin/orders.php', '/admin/index.php', '/admin/courier_hub.php'];
         hubs.forEach(hub => {
             if (window.location.pathname !== hub) {
                 prefetchUrl(hub);
@@ -139,7 +184,7 @@
         if ('requestIdleCallback' in window) {
             window.requestIdleCallback(idlePrewarmHubs, { timeout: 2500 });
         } else {
-            setTimeout(idlePrewarmHubs, 1500);
+            setTimeout(idlePrewarmHubs, 1200);
         }
     });
 

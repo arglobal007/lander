@@ -1,45 +1,14 @@
 /**
  * Sector 2: Courier AI Fast Parse & Single Entry Handler
  * Client-Side Deterministic Auto-Fill, Live Duplicate Phone Radar & Dual Dispatch.
- * Strictly < 280 lines (FAANG Rule 3).
+ * Strictly < 220 lines (FAANG Rule 3).
  */
 
-let aiSmartParseTimer = null;
-let dupCheckTimer = null;
+let aiSmartParseTimer = null, dupCheckTimer = null;
 
-function escapeHtml(str) {
-    return (str || '').toString().replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-}
-
-function setRadarBadge(id, active, activeHtml, defHtml, isMono = false) {
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.className = active
-        ? `px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold flex items-center gap-1 ${isMono ? 'font-mono' : ''}`
-        : 'px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-500 font-bold flex items-center gap-1';
-    el.innerHTML = active ? `<i class="fa-solid fa-circle-check text-emerald-600"></i> ${activeHtml}` : `<i class="fa-solid fa-circle text-[7px] text-slate-300"></i> ${defHtml}`;
-}
-
-function updateAiRadarBadges(p) {
-    setRadarBadge('badgeAiName', !!p.customer_name, escapeHtml(p.customer_name), 'নাম');
-    setRadarBadge('badgeAiPhone', !!(p.customer_phone && p.customer_phone.length === 11), escapeHtml(p.customer_phone), 'ফোন নম্বর', true);
-    setRadarBadge('badgeAiCod', p.amount > 0, `৳${p.amount}`, 'COD বিল', true);
-    const bZone = document.getElementById('badgeAiZone'), bZoneText = document.getElementById('badgeAiZoneText');
-    if (bZone && bZoneText) {
-        const isIn = p.delivery_zone === 'inside', isOut = p.delivery_zone === 'outside';
-        bZone.classList.toggle('hidden', !isIn && !isOut);
-        if (isIn || isOut) {
-            bZone.className = `px-2.5 py-1 rounded-lg border font-extrabold flex items-center gap-1 ${isIn ? 'bg-blue-50 border-blue-200 text-blue-700' : 'bg-amber-50 border-amber-200 text-amber-700'}`;
-            bZoneText.textContent = isIn ? 'ঢাকার ভেতর' : 'ঢাকার বাইরে';
-        }
-    }
-    const bLoc = document.getElementById('badgeAiLocation');
-    if (bLoc) {
-        const parts = [p.thana, p.district].filter(Boolean);
-        bLoc.className = parts.length > 0 ? 'px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold flex items-center gap-1' : 'px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-500 font-bold flex items-center gap-1';
-        bLoc.innerHTML = parts.length > 0 ? `<i class="fa-solid fa-map-location-dot text-emerald-600"></i> ${escapeHtml(parts.join(', '))}` : '<i class="fa-solid fa-circle text-[7px] text-slate-300"></i> জেলা ও থানা';
-    }
-}
+const escapeHtml = str => (window.CourierAiRadar?.escapeHtml || ((s) => s))(str);
+const setRadarBadge = (id, active, activeHtml, defHtml, isMono = false) => window.CourierAiRadar?.setRadarBadge?.(id, active, activeHtml, defHtml, isMono);
+const updateAiRadarBadges = (p) => window.CourierAiRadar?.updateAiRadarBadges?.(p);
 
 async function applySingleParsedData(p) {
     if (p.customer_name) document.getElementById('custName').value = p.customer_name;
@@ -63,9 +32,7 @@ async function applySingleParsedData(p) {
     }
     if (p.product_name) window._detectedProductName = p.product_name;
 
-    if (typeof setDistrictAndThana === 'function') {
-        await setDistrictAndThana(p.district || '', p.thana || '');
-    }
+    if (typeof setDistrictAndThana === 'function') await setDistrictAndThana(p.district || '', p.thana || '');
     updateAiRadarBadges(p);
     const swapEl = document.getElementById('swapAlert');
     if (swapEl) swapEl.classList.toggle('hidden', !p.was_swapped);
@@ -83,30 +50,16 @@ async function triggerSmartParse(text) {
 
     const btn = document.querySelector('button[onclick*="triggerManualAiParse"]');
     const origHtml = btn ? btn.innerHTML : '';
-    if (btn) {
-        btn.disabled = true;
-        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> পার্স হচ্ছে...';
-    }
+    if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> পার্স হচ্ছে...'; }
     try {
-        const res = await fetch('api_courier_entry.php', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'parse_single', text })
-        });
+        const res = await fetch('api_courier_entry.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'parse_single', text }) });
         const d = await res.json();
-        if (d.success && d.parsed) {
-            await applySingleParsedData(d.parsed);
-            return true;
-        }
+        if (d.success && d.parsed) { await applySingleParsedData(d.parsed); return true; }
         return false;
     } catch (err) {
-        console.error('AI Smart Parse fallback failed:', err);
-        return false;
+        console.error('AI Smart Parse fallback failed:', err); return false;
     } finally {
-        if (btn) {
-            btn.disabled = false;
-            btn.innerHTML = origHtml;
-        }
+        if (btn) { btn.disabled = false; btn.innerHTML = origHtml; }
     }
 }
 
@@ -123,18 +76,13 @@ async function pasteFromClipboard() {
         const input = document.getElementById('smartInputText');
         if (input) input.value = text;
         await triggerSmartParse(text);
-    } catch {
-        alert('ক্লিপবোর্ড পড়ার অনুমতি দিন অথবা ইনপুট বক্সে ম্যানুয়ালি পেস্ট করুন।');
-    }
+    } catch { alert('ক্লিপবোর্ড পড়ার অনুমতি দিন অথবা ইনপুট বক্সে ম্যানুয়ালি পেস্ট করুন।'); }
 }
 
 function swapNameAddress() {
-    const n = document.getElementById('custName');
-    const a = document.getElementById('custAddress');
+    const n = document.getElementById('custName'), a = document.getElementById('custAddress');
     if (!n || !a) return;
-    const tmp = n.value;
-    n.value = a.value;
-    a.value = tmp;
+    const tmp = n.value; n.value = a.value; a.value = tmp;
     document.getElementById('swapAlert')?.classList.add('hidden');
 }
 
@@ -152,7 +100,7 @@ function normalizePhone(val) {
     return num;
 }
 
-function onSinglePhoneInput(val) { checkPhoneDuplicates(normalizePhone(val)); }
+const onSinglePhoneInput = val => checkPhoneDuplicates(normalizePhone(val));
 
 function validateSinglePhone() {
     const el = document.getElementById('custPhone');
@@ -161,22 +109,7 @@ function validateSinglePhone() {
     checkPhoneDuplicates(el.value);
 }
 
-function checkPhoneDuplicates(phone) {
-    clearTimeout(dupCheckTimer);
-    const alertEl = document.getElementById('duplicatePhoneAlert'), textEl = document.getElementById('duplicatePhoneText');
-    if (!phone || phone.length < 11) { if (alertEl) alertEl.classList.add('hidden'); return; }
-    dupCheckTimer = setTimeout(async () => {
-        try {
-            const res = await fetch('api_courier_entry.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'check_duplicate', phone }) });
-            const d = await res.json();
-            if (d.success && d.count > 0 && alertEl && textEl) {
-                const lat = d.duplicates[0] || {};
-                textEl.innerHTML = `<strong>⚠️ ডুপ্লিকেট সতর্কতা:</strong> এই নম্বরে <strong>${d.count}টি</strong> অর্ডার রয়েছে (সর্বশেষ: #${escapeHtml(lat.order_number || lat.id)}, ৳${lat.total_amount}, স্ট্যাটাস: ${escapeHtml(lat.status)})`;
-                alertEl.classList.remove('hidden');
-            } else if (alertEl) alertEl.classList.add('hidden');
-        } catch (e) { console.warn('Duplicate check warning:', e); }
-    }, 250);
-}
+const checkPhoneDuplicates = phone => window.CourierAiRadar?.checkPhoneDuplicates?.(phone);
 
 async function submitSingleOrder(pushToCourier = true) {
     const form = document.getElementById('singleParcelForm');
@@ -216,10 +149,7 @@ async function submitSingleOrder(pushToCourier = true) {
     finally { if (activeBtn) { activeBtn.disabled = false; activeBtn.innerHTML = origHtml; } }
 }
 
-function handleSingleSubmit(e) {
-    e.preventDefault();
-    submitSingleOrder(true);
-}
+const handleSingleSubmit = e => { e.preventDefault(); submitSingleOrder(true); };
 
 function resetSingleForm() {
     window._detectedEmployeeName = ''; window._detectedProductName = '';

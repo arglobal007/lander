@@ -1,0 +1,85 @@
+/**
+ * Courier Bulk Parser Regex & Extraction Helper
+ * Provides Bengali digit normalization, phone detection, COD/amount extraction, and label cleaning.
+ * @package Khajurabazar
+ * @version 3.413.0
+ */
+
+(function (root, factory) {
+    if (typeof define === 'function' && define.amd) define([], factory);
+    else if (typeof module === 'object' && module.exports) module.exports = factory();
+    else root.CourierParserRegexHelper = factory();
+}(typeof self !== 'undefined' ? self : this, function () {
+    'use strict';
+
+    const BN_DIGITS = {'০':'0','১':'1','২':'2','৩':'3','৪':'4','৫':'5','৬':'6','৭':'7','৮':'8','৯':'9'};
+    const bnToEnDigits = str => (str || '').replace(/[০-৯]/g, d => BN_DIGITS[d] || d);
+
+    function normalizeBDPhone(raw) {
+        let d = bnToEnDigits(raw).replace(/\D/g, '');
+        if (d.startsWith('8801') && d.length === 13) d = d.slice(2);
+        if (d.length === 10 && d.startsWith('1')) d = '0' + d;
+        return (/^01[3-9]\d{8}$/.test(d)) ? d : '';
+    }
+
+    function extractPhones(text) {
+        const found = [], en = bnToEnDigits(text);
+        const re = /(?<!\d)(?:\+?880|0{1,2}880)?[ \-.]?0?1[3-9](?:[ \-.()]?\d){8}(?!\d)/g;
+        let m;
+        while ((m = re.exec(en)) !== null) {
+            const p = normalizeBDPhone(m[0]);
+            if (p && !found.includes(p)) found.push(p);
+        }
+        return found;
+    }
+
+    const MONEY_RE = /(?:৳|tk\.?|taka|টাকা|\bcod\b|মূল্য|দাম|price|amount|total)\s*[:=-]?\s*(\d{2,7})|(\d{2,7})\s*(?:৳|tk\.?|taka|টাকা|\/-|\/(?!\d))/i;
+    function extractAmount(line) {
+        const en = bnToEnDigits(line).replace(/[,،]/g, '').replace(/0?1[3-9]\d{8}/g, '');
+        const m = en.match(MONEY_RE);
+        return m ? parseInt(m[1] || m[2] || '0', 10) : null;
+    }
+
+    function extractBareAmount(line) {
+        const en = bnToEnDigits(line).replace(/[,،]/g, '').trim();
+        const m = en.match(/^[^\dA-Za-zঀ-৿]*(\d{2,7})\s*(?:\/-)?[^\dA-Za-zঀ-৿]*$/);
+        return (m && m[1].length < 10 && parseInt(m[1], 10) <= 999999) ? parseInt(m[1], 10) : null;
+    }
+
+    function extractQuantity(line) {
+        const en = bnToEnDigits(line).toLowerCase();
+        const m = en.match(/(?:^|\s)(?:x|×|qty[:\s=]*|পরিমাণ[:\s=]*)(\d{1,3})(?:\s|$|pcs|pc|piece)/i)
+            || en.match(/(\d{1,3})\s*(?:pcs|pc|piece|টি|টা)\b/i);
+        return m ? parseInt(m[1], 10) : null;
+    }
+
+    const LOC_WORDS = 'district|jela|city|police\\s*station|thana|tana|upazila|union|village|market|area|post\\s*office|address|ঠিকানা|জেলা|থানা|উপজেলা|গ্রাম|বাজার|এলাকা';
+    const LOC_LABEL_COLON_RE = new RegExp(`^\\s*(?:${LOC_WORDS})\\s*(?:\\([^)]*\\))?\\s*[:：\\-=]\\s*`, 'i');
+    const LOC_LABEL_BARE_RE = new RegExp(`^\\s*(?:district|jela|police\\s*station|thana|upazila|village|address|ঠিকানা|জেলা|থানা|উপজেলা|গ্রাম)\\s+(?![:：\\-=])`, 'i');
+
+    function stripLocationLabel(val) {
+        let out = (val || '');
+        for (let i = 0; i < 3; i++) {
+            const next = out.replace(LOC_LABEL_COLON_RE, '').replace(LOC_LABEL_BARE_RE, '');
+            if (next === out) break;
+            out = next;
+        }
+        return out.trim().replace(/^[,\s]+|[,\s]+$/g, '');
+    }
+
+    function stripPhoneFromAddress(addr, phone) {
+        if (!addr || !phone) return addr;
+        return addr.replace(new RegExp(`(?:\\+?88)?0?${phone}`, 'g'), '').replace(/^[,\s]+|[,\s]+$/g, '');
+    }
+
+    return {
+        bnToEnDigits,
+        normalizeBDPhone,
+        extractPhones,
+        extractAmount,
+        extractBareAmount,
+        extractQuantity,
+        stripLocationLabel,
+        stripPhoneFromAddress
+    };
+}));

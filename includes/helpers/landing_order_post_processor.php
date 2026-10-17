@@ -28,6 +28,20 @@ class LandingOrderPostProcessor
             require_once __DIR__ . '/../services/sync_webhook_dispatcher.php';
             SyncWebhookDispatcher::triggerOrder($pdo, 'order.created', $orderId, ['source' => 'landing_page']);
         } catch (Throwable $e) {}
+
+        try {
+            $dupServicePath = __DIR__ . '/../services/duplicate_service.php';
+            if (file_exists($dupServicePath)) {
+                require_once $dupServicePath;
+                if (class_exists('DuplicateService')) {
+                    $oStmt = $pdo->prepare('SELECT customer_phone, customer_name, shipping_address, tenant_id FROM orders WHERE id = ? LIMIT 1');
+                    $oStmt->execute([$orderId]);
+                    if ($oRow = $oStmt->fetch(PDO::FETCH_ASSOC)) {
+                        DuplicateService::evaluate_and_tag($pdo, $orderId, (string)$oRow['customer_phone'], (string)$oRow['customer_name'], (string)$oRow['shipping_address'], (int)$oRow['tenant_id']);
+                    }
+                }
+            }
+        } catch (Throwable $e) {}
     }
 
     /**

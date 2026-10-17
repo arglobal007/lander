@@ -1,0 +1,138 @@
+/* ========================================================
+   KhajuraBazar Superadmin Theme Components & Alternate Modes
+   Includes: Form controls, table styling, button overrides,
+   Amber Gold Light Mode and Night/Dark Royal Mode.
+   @version 1.1.0 (SemVer 2.0.0)
+   ======================================================== */
+
+/* Text Hierarchy */
+html.theme-orange-light main h1, 
+html.theme-orange-light main h2, 
+html.theme-orange-light main h3,
+html.theme-orange-light main .text-white,
+html.theme-orange-light aside .text-white,
+html:not([data-theme="dark"]):not([data-theme="amber-light"]) main h1.text-white,
+html:not([data-theme="dark"]):not([data-theme="amber-light"]) main h2.text-white,
+html:not([data-theme="dark"]):not([data-theme="amber-light"]) main h3.text-white,
+html:not([data-theme="dark"]):not([data-theme="amber-light"]) main .text-white {
+    color: #0f172a !important; /* Slate-900 */
+}
+
+html.theme-orange-light main .text-slate-100,
+html.theme-orange-light main .text-slate-200,
+html.theme-orange-light aside .text-slate-200 {
+    color: #1e293b !important;
+}
+
+html.theme-orange-light main .text-slate-300 {
+    color: #334155 !important;
+}
+
+html.theme-orange-light main .text-slate-400 {
+    color: #64748b !important;
+}
+
+/* Tables */
+html.theme-orange-light table thead,
+html:not([data-theme="dark"]):not([data-theme="amber-light"]) table thead,
+html.theme-orange-light thead.bg-slate-950\/70 {
+    background-color: #f1f5f9 !important;
+    border-color: #e2e8f0 !important;
+    color: #475569 !important;
+}
+
+html.theme-orange-light table tbody tr,
+html:not([data-theme="dark"]):not([data-theme="amber-light"]) table tbody tr {
+    background-color: #ffffff !important;
+    border-color: #f1f5f9 !important;
+}
+
+html.theme-orange-light table tbody tr:hover,
+html:not([data-theme="dark"]):not([data-theme="amber-light"]) table tbody tr:hover {
+    background-color: #fff7ed !important; /* Soft orange highlight */
+}
+
+html.theme-orange-light .divide-slate-800 > :not([hidden]) ~ :not([hidden]),
+html.theme-orange-light .border-slate-800 {
+    border-color: #e2e8f0 !important;
+}
+
+/* Inputs & Form Controls */
+html.theme-orange-light input[type="text"],
+html.theme-orange-light input[type="search"],
+html.theme-orange-light select,
+html.theme-orange-light textarea {
+    background-color: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+}
+
+html.theme-orange-light input::placeholder {
+    color: #94a3b8 !important;
+}
+
+/* Secondary Action Buttons */
+html.theme-orange-light .bg-slate-800:not(nav *),
+html:not([data-theme="dark"]):not([data-theme="amber-light"]) .bg-slate-800:not(nav *) {
+    background-color: #f1f5f9 !important;
+    color: #334155 !important;
+    border-color: #cbd5e1 !important;
+}
+
+html.theme-orange-light .bg-slate-800:not(nav *):hover {
+    background-color: #e2e8f0 !important;
+    color: #0f172a !important;
+}
+
+/* Primary Amber Buttons: Enhanced Orange Glow */
+html.theme-orange-light .bg-amber-500,
+html:not([data-theme="dark"]):not([data-theme="amber-light"]) .bg-amber-500 {
+    background: linear-gradient(135deg, #ea580c 0%, #f97316 100%) !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 10px rgba(234, 88, 12, 0.25) !important;
+}
+
+html.theme-orange-light .bg-amber-500:hover {
+    background: linear-gradient(135deg, #c2410c 0%, #ea580c 100%) !important;
+}
+
+/* --------------------------------------------------------
+   2. AMBER GOLD LIGHT THEME (Warm Golden Sunlight Mode)
+   -------------------------------------------------------- */
+html[data-theme="amber-light"] body {
+    background-color: #fefce8 !important;
+    color: #422006 !important;
+}
+
+html[data-theme="amber-light"] nav {
+    background-color: #d97706 !important;
+    border-color: #b45309 !important;
+    color: #ffffff !important;
+}
+
+html[data-theme="amber-light"] aside {
+    background-color: #ffffff !important;
+    border-color: #fef08a !important;
+}
+
+html[data-theme="amber-light"] main {
+    background-color: #fffbeb !important;
+}
+
+html[data-theme="amber-light"] .bg-slate-900:not(nav):not(aside) {
+    background-color: #ffffff !important;
+    border-color: #fef08a !important;
+    box-shadow: 0 1px 3px rgba(217, 119, 6, 0.08) !important;
+}
+
+html[data-theme="amber-light"] main .text-white {
+    color: #451a03 !important;
+}
+
+/* --------------------------------------------------------
+   3. NIGHT / DARK ROYAL MODE (Original Midnight Mode)
+   -------------------------------------------------------- */
+html[data-theme="dark"] body {
+    background-color: #020617 !important;
+    color: #f8fafc !important;
+}

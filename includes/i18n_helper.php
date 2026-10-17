@@ -1,0 +1,149 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Universal Storefront Localization Helper (i18n)
+ * Provides server-side bilingual rendering for Lander storefronts.
+ * Strict English default across all master and tenant shops.
+ * 
+ * Strict Line Limit: strictly < 150 lines (FAANG Modular Rule 3)
+ * @version 1.0.0
+ */
+
+if (!function_exists('lander_current_lang')) {
+    /**
+     * Get the active language code.
+     * Strictly defaults to 'en' (English).
+     */
+    function lander_current_lang(): string
+    {
+        $lang = $_COOKIE['_kb_lang'] ?? 'en';
+        return in_array($lang, ['en', 'bn'], true) ? $lang : 'en';
+    }
+}
+
+if (!function_exists('lander_t')) {
+    /**
+     * Bilingual text selector.
+     * Outputs English by default, or Bangla if 'bn' is active.
+     */
+    function lander_t(string $key, string $en, string $bn): string
+    {
+        return lander_current_lang() === 'bn' ? $bn : $en;
+    }
+}
+
+if (!function_exists('lander_i18n_attr')) {
+    /**
+     * Output data-i18n attribute for client-side syncing.
+     */
+    function lander_i18n_attr(string $key): string
+    {
+        return 'data-i18n="' . htmlspecialchars($key) . '"';
+    }
+}
+
+if (!function_exists('lander_translate_category')) {
+    /**
+     * Translate well-known Bengali category names to English.
+     */
+    function lander_translate_category(string $catName): string
+    {
+        if (lander_current_lang() === 'bn') {
+            return $catName;
+        }
+
+        static $categoryMap = [
+            'সকল পণ্য' => 'All Products', 'সব' => 'All', 'সব প্রোডাক্ট' => 'All Products',
+            'বাচ্চাদের পণ্য' => 'Baby Items', 'খাদ্য ও মুদি' => 'Grocery & Foods',
+            'পোশাক ও ফ্যাশন' => 'Fashion & Clothing', 'স্বাস্থ্য ও অর্গানিক' => 'Health & Organic',
+            'ঘরের জিনিসপত্র' => 'Home & Living', 'ইলেকট্রনিক্স' => 'Electronics',
+            'বিশেষ অফার' => 'Special Offers', 'অফার' => 'Offers',
+            'ডায়পার' => 'Diapers', 'ডায়াপার' => 'Diapers',
+            'প্যান্ট ডায়পার' => 'Pant Diapers', 'প্যান্ট ডায়াপার' => 'Pant Diapers',
+            'স্কার্ট ডায়াপার' => 'Skirt Diapers', 'বাচ্চাদের বিছানা' => 'Baby Bedding',
+            'বেবি নকশিকাঁথা' => 'Baby Nakshi Katha', 'নকশী কাঁথা' => 'Handmade Nakshi Katha',
+            'প্রিমিয়াম কাঁথা' => 'Premium Katha', 'ডায়াপার ও ব্যাগ' => 'Diapers & Bags',
+            'ডায়াপার ও ব্যাগ' => 'Diapers & Bags', 'খেলনা সামগ্রী' => 'Baby Toys',
+            'খেলনা' => 'Baby Toys', 'বেবি টয়' => 'Baby Toys',
+            'বেবি কেয়ার' => 'Baby Care', 'বেবি কেয়ার' => 'Baby Care',
+            'বেবি ড্রেস' => 'Baby Dresses', 'বেবি পিলো' => 'Baby Pillows',
+            'বেবি ডায়াপার' => 'Baby Diapers', 'বেবি ডায়াপার' => 'Baby Diapers',
+            'বেবি ফিডার' => 'Baby Feeders', 'বেবি কম্বল' => 'Baby Blankets',
+            'বেবি ওয়াইপস' => 'Baby Wipes', 'ম্যাজিক কেলিগ্রাফি' => 'Magic Calligraphy Books',
+            'শীতের পোশাক' => 'Winter Clothing', 'ব্যাগ' => 'Bags',
+        ];
+
+        $trimmed = trim($catName);
+        return $categoryMap[$trimmed] ?? $trimmed;
+    }
+}
+
+if (!function_exists('lander_translate_badge')) {
+    /**
+     * Translate product card badges (e.g. হট অফার -> Hot Offer).
+     */
+    function lander_translate_badge(?string $badge): string
+    {
+        if ($badge === null || trim($badge) === '') {
+            return '';
+        }
+        if (lander_current_lang() === 'bn') {
+            return $badge;
+        }
+
+        static $badgeMap = [
+            'হট অফার' => 'Hot Offer',
+            'হট ডিল' => 'Hot Deal',
+            'নতুন' => 'New',
+            'নতুন কালেকশন' => 'New Collection',
+            'জনপ্রিয়' => 'Popular',
+            'বেস্ট সেলার' => 'Best Seller',
+            'অফার' => 'Special Offer',
+            'বিশেষ অফার' => 'Special Offer',
+        ];
+
+        $trimmed = trim($badge);
+        return $badgeMap[$trimmed] ?? $trimmed;
+    }
+}
+
+if (!function_exists('lander_translate_district')) {
+    /**
+     * Translate district names to English when English is active (All 64 Districts).
+     */
+    function lander_translate_district(string $distName): string
+    {
+        if (lander_current_lang() === 'bn') {
+            return $distName;
+        }
+
+        static $districtMap = [
+            'ঢাকা' => 'Dhaka', 'গাজীপুর' => 'Gazipur', 'নারায়ণগঞ্জ' => 'Narayanganj',
+            'চট্টগ্রাম' => 'Chattogram', 'সিলেট' => 'Sylhet', 'রাজশাহী' => 'Rajshahi',
+            'খুলনা' => 'Khulna', 'বরিশাল' => 'Barishal', 'রংপুর' => 'Rangpur',
+            'ময়মনসিংহ' => 'Mymensingh', 'কুমিল্লা' => 'Cumilla', 'বগুড়া' => 'Bogura',
+            'যশোর' => 'Jashore', 'কক্সবাজার' => "Cox's Bazar", 'নোয়াখালী' => 'Noakhali',
+            'ফেনী' => 'Feni', 'ব্রাহ্মণবাড়িয়া' => 'Brahmanbaria', 'চাঁদপুর' => 'Chandpur',
+            'লক্ষ্মীপুর' => 'Lakshmipur', 'টাঙ্গাইল' => 'Tangail', 'কিশোরগঞ্জ' => 'Kishoreganj',
+            'নরসিংদী' => 'Narsingdi', 'মানিকগঞ্জ' => 'Manikganj', 'মুন্সীগঞ্জ' => 'Munshiganj',
+            'ফরিদপুর' => 'Faridpur', 'মাদারীপুর' => 'Madaripur', 'শরীয়তপুর' => 'Shariatpur',
+            'গোপালগঞ্জ' => 'Gopalganj', 'রাজবাড়ী' => 'Rajbari', 'দিনাজপুর' => 'Dinajpur',
+            'পাবনা' => 'Pabna', 'সিরাজগঞ্জ' => 'Sirajganj', 'নাটোর' => 'Natore',
+            'নওগাঁ' => 'Naogaon', 'চাঁপাইনবাবগঞ্জ' => 'Chapainawabganj', 'জয়পুরহাট' => 'Joypurhat',
+            'কুষ্টিয়া' => 'Kushtia', 'ঝিনাইদহ' => 'Jhenaidah', 'চুয়াডাঙ্গা' => 'Chuadanga',
+            'মেহেরপুর' => 'Meherpur', 'মাগুরা' => 'Magura', 'নড়াইল' => 'Narail',
+            'সাতক্ষীরা' => 'Satkhira', 'বাগেরহাট' => 'Bagerhat', 'জামালপুর' => 'Jamalpur',
+            'শেরপুর' => 'Sherpur', 'নেত্রকোনা' => 'Netrokona', 'মৌলভীবাজার' => 'Moulvibazar',
+            'হবিগঞ্জ' => 'Habiganj', 'সুনামগঞ্জ' => 'Sunamganj', 'পটুয়াখালী' => 'Patuakhali',
+            'ভোলা' => 'Bhola', 'পিরোজপুর' => 'Pirojpur', 'ঝালকাঠি' => 'Jhalakathi',
+            'বরগুনা' => 'Barguna', 'কুড়িগ্রাম' => 'Kurigram', 'গাইবান্ধা' => 'Gaibandha',
+            'নীলফামারী' => 'Nilphamari', 'লালমনিরহাট' => 'Lalmonirhat', 'ঠাকুরগাঁও' => 'Thakurgaon',
+            'পঞ্চগড়' => 'Panchagarh', 'রাঙ্গামাটি' => 'Rangamati', 'বান্দরবান' => 'Bandarban',
+            'খাগড়াছড়ি' => 'Khagrachhari',
+        ];
+
+        $trimmed = trim($distName);
+        return $districtMap[$trimmed] ?? $trimmed;
+    }
+}

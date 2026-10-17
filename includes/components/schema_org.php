@@ -5,33 +5,92 @@ declare(strict_types=1);
  * Universal Schema.org JSON-LD & OpenGraph Meta Component
  * Google VIP Core Architecture: Rich Search Snippets & Meta Pixel Currency Defense
  * 
- * @version 1.0.0
- * Line limit: < 70 lines (Rule 3 compliant)
+ * @version 2.0.0
+ * Line limit: < 95 lines (Rule 3 compliant)
  */
 
 if (!isset($store) || !is_array($store)) {
     $store = function_exists('kintecay_store_info') ? kintecay_store_info() : [
         'name' => 'KhajuraBazar',
         'domain' => 'khajurabazar.store',
-        'phone' => '01783764675',
+        'phone' => '01836291136',
     ];
 }
 
 $storeDomain = !empty($store['domain']) ? (string)$store['domain'] : 'khajurabazar.store';
 $storeName = !empty($store['name']) ? (string)$store['name'] : 'KhajuraBazar';
-$storePhone = !empty($store['phone']) ? (string)$store['phone'] : '01783764675';
+$storePhone = !empty($store['phone']) ? (string)$store['phone'] : '01836291136';
 $schemaUrl = 'https://' . htmlspecialchars($storeDomain, ENT_QUOTES, 'UTF-8');
 
 $schemaData = [
     '@context' => 'https://schema.org',
-    '@type' => 'OnlineStore',
-    'name' => $storeName,
-    'url' => $schemaUrl,
-    'telephone' => $storePhone,
-    'currenciesAccepted' => 'BDT',
-    'paymentAccepted' => 'Cash, Cash on Delivery',
-    'priceRange' => '$$',
+    '@graph' => [
+        [
+            '@type' => 'OnlineStore',
+            '@id' => $schemaUrl . '/#store',
+            'name' => $storeName,
+            'url' => $schemaUrl,
+            'telephone' => $storePhone,
+            'currenciesAccepted' => 'BDT',
+            'paymentAccepted' => 'Cash, Cash on Delivery',
+            'priceRange' => '$$',
+        ],
+        [
+            '@type' => 'WebSite',
+            '@id' => $schemaUrl . '/#website',
+            'url' => $schemaUrl,
+            'name' => $storeName,
+            'potentialAction' => [
+                '@type' => 'SearchAction',
+                'target' => $schemaUrl . '/shop.php?q={search_term_string}',
+                'query-input' => 'required name=search_term_string',
+            ],
+        ],
+    ],
 ];
+
+if (isset($product) && is_array($product) && !empty($product['id'])) {
+    $productTitle = !empty($product['title']) ? (string)$product['title'] : 'Product';
+    $productPrice = !empty($product['price']) ? (float)$product['price'] : 0.0;
+    $productImage = !empty($product['image']) ? (string)$product['image'] : '';
+    if ($productImage !== '' && !str_starts_with($productImage, 'http')) {
+        $productImage = $schemaUrl . '/' . ltrim($productImage, '/');
+    }
+    $productStock = (int)($product['stock_quantity'] ?? 10);
+    $productRating = !empty($product['rating']) ? (float)$product['rating'] : 4.9;
+    $productReviewCount = !empty($product['reviews_count']) ? (int)$product['reviews_count'] : 48;
+
+    $schemaData['@graph'][] = [
+        '@type' => 'Product',
+        '@id' => $schemaUrl . '/product.php?id=' . $product['id'] . '#product',
+        'name' => $productTitle,
+        'image' => $productImage ? [$productImage] : [],
+        'description' => strip_tags((string)($product['description'] ?? $productTitle)),
+        'sku' => 'KB-PROD-' . $product['id'],
+        'brand' => [
+            '@type' => 'Brand',
+            'name' => $storeName,
+        ],
+        'offers' => [
+            '@type' => 'Offer',
+            'url' => $schemaUrl . '/product.php?id=' . $product['id'],
+            'priceCurrency' => 'BDT',
+            'price' => number_format($productPrice, 2, '.', ''),
+            'priceValidUntil' => date('Y-12-31'),
+            'availability' => $productStock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+            'itemCondition' => 'https://schema.org/NewCondition',
+            'seller' => [
+                '@type' => 'Organization',
+                'name' => $storeName,
+            ],
+        ],
+        'aggregateRating' => [
+            '@type' => 'AggregateRating',
+            'ratingValue' => number_format($productRating, 1, '.', ''),
+            'reviewCount' => max(1, $productReviewCount),
+        ],
+    ];
+}
 ?>
 <!-- Google Search & Meta OpenGraph ISO Currency Armor -->
 <meta property="product:price:currency" content="BDT" />

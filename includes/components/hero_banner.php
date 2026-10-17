@@ -1,0 +1,56 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Hero Banner Component for storefront
+ * Matches luxury aesthetic with dynamic store identity & clean typography.
+ */
+require_once dirname(__DIR__) . '/i18n_helper.php';
+
+$heroStoreInfo = function_exists('kintecay_store_info') ? kintecay_store_info() : [];
+$heroStoreName = $heroStoreInfo['name'] ?? 'Online Shop';
+$heroTagline = !empty($heroStoreInfo['tagline']) 
+    ? $heroStoreInfo['tagline'] 
+    : lander_t('tagline', 'Premium collection & 100% authentic products', 'প্রিমিয়াম কালেকশন ও ১০০% অথেনটিক পণ্য');
+$heroThemeColor = $heroStoreInfo['theme_color'] ?? '#E11D48';
+
+// Signature KhajuraBazar banner headline
+$headline = !empty($heroStoreInfo['banner_headline']) 
+    ? (string)$heroStoreInfo['banner_headline'] 
+    : lander_t('headline', 'A New Dimension of Tradition.', 'ঐতিহ্যের নতুন রূপ।');
+$heroImg = !empty($heroStoreInfo['banner_image'])
+    ? (string)$heroStoreInfo['banner_image']
+    : 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=2000&auto=format&fit=crop&q=85';
+?>
+<section class="mx-auto max-w-7xl px-4 pt-4 lg:px-6 lg:pt-6">
+  <a href="shop.php" class="relative block overflow-hidden rounded-2xl group shadow-sm">
+    <img 
+      src="<?= htmlspecialchars($heroImg) ?>" 
+      alt="<?= htmlspecialchars($heroStoreName) ?>" 
+      width="1280"
+      height="300"
+      class="h-[220px] w-full object-cover lg:h-[280px] xl:h-[300px] transition-transform duration-700 ease-out group-hover:scale-105" 
+      loading="eager"
+      fetchpriority="high"
+      decoding="async"
+    />
+    <div class="absolute inset-0" style="background: linear-gradient(90deg, <?= htmlspecialchars($heroThemeColor) ?>EA 0%, <?= htmlspecialchars($heroThemeColor) ?>88 55%, transparent 100%);"></div>
+    <div class="absolute inset-0 flex flex-col justify-center gap-2 sm:gap-3 p-6 text-white lg:p-12">
+      <span data-i18n="new_collection" class="inline-flex w-fit rounded-md bg-white/20 backdrop-blur-sm px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide">
+        <?= lander_t('new_collection', 'New Collection', 'নতুন কালেকশন') ?>
+      </span>
+      <h1 class="max-w-md text-[26px] font-bold leading-tight lg:text-[42px] tracking-tight">
+        <?= htmlspecialchars($headline) ?>
+      </h1>
+      <p class="hidden max-w-md text-[14px] text-white/95 sm:block leading-relaxed">
+        <?= htmlspecialchars($heroTagline) ?>
+      </p>
+      <span class="mt-2 inline-flex w-fit items-center gap-2 rounded-full bg-neutral-900 px-4 py-2 text-[13px] font-semibold text-white shadow-md hover:bg-neutral-800 transition-colors">
+        <span data-i18n="explore_collection"><?= lander_t('explore_collection', 'Explore Collection', 'কালেকশন দেখুন') ?></span>
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m9 18 6-6-6-6"/>
+        </svg>
+      </span>
+    </div>
+  </a>
+</section>

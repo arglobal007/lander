@@ -183,6 +183,7 @@
 <section id="checkout" data-scroll="fade-up">
 
 </section>
+<script src="../assets/js/modules/vanilla_carousel.js"></script>
 <script src="../assets/js/baby_sleep_combo.js"></script>
 <?php
 require_once __DIR__ . '/../includes/landing_checkout_helper.php';
