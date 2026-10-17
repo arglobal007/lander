@@ -10,6 +10,7 @@ declare(strict_types=1);
  */
 
 require_once __DIR__ . '/tenant_service.php';
+require_once __DIR__ . '/tenant_preview_resolver.php';
 
 class TenantResolverService
 {
@@ -96,44 +97,10 @@ class TenantResolverService
 
         // 5. Query param or cookie-based store switching for public landing page preview
         if (!$isStaffRoute) {
-            $storeSlug = '';
-            if (!empty($_GET['store'])) {
-                $storeSlug = strtolower(trim((string)$_GET['store']));
-            } elseif (!empty($_GET['tenant'])) {
-                $storeSlug = strtolower(trim((string)$_GET['tenant']));
-            }
-
-            if ($storeSlug !== '') {
-                if ($storeSlug === 'reset' || $storeSlug === 'main') {
-                    if (!headers_sent()) {
-                        setcookie('_kb_store', '', time() - 3600, '/');
-                    }
-                    unset($_COOKIE['_kb_store']);
-                } else {
-                    $qStmt = $pdo->prepare("SELECT * FROM `tenants` WHERE (`subdomain` = ? OR `id` = ? OR `custom_domain` = ?) AND `status` != 'deleted' LIMIT 1");
-                    $qStmt->execute([$storeSlug, is_numeric($storeSlug) ? (int)$storeSlug : 0, $storeSlug]);
-                    $qTenant = $qStmt->fetch(PDO::FETCH_ASSOC);
-                    if ($qTenant) {
-                        if (!headers_sent()) {
-                            setcookie('_kb_store', (string)$qTenant['subdomain'], time() + (30 * 86400), '/', '', false, true);
-                        }
-                        $_COOKIE['_kb_store'] = (string)$qTenant['subdomain'];
-                        self::$currentTenant = $qTenant;
-                        return $qTenant;
-                    }
-                }
-            }
-
-            // 6. Check persistent cookie if on master domain without explicit subdomain
-            if (!empty($_COOKIE['_kb_store'])) {
-                $cSlug = strtolower(trim((string)$_COOKIE['_kb_store']));
-                $cStmt = $pdo->prepare("SELECT * FROM `tenants` WHERE `subdomain` = ? AND `status` != 'deleted' LIMIT 1");
-                $cStmt->execute([$cSlug]);
-                $cTenant = $cStmt->fetch(PDO::FETCH_ASSOC);
-                if ($cTenant) {
-                    self::$currentTenant = $cTenant;
-                    return $cTenant;
-                }
+            $previewTenant = TenantPreviewResolver::resolveFromQueryOrCookie($pdo);
+            if ($previewTenant !== null) {
+                self::$currentTenant = $previewTenant;
+                return $previewTenant;
             }
         }
 
