@@ -4,7 +4,7 @@
  * Architecture: FAANG-Grade Network-First Dynamic + Autonomous Cache Purge
  */
 
-const CACHE_NAME = 'kb-desk-pwa-v1792219994';
+const CACHE_NAME = 'kb-desk-pwa-v1792225460';
 const OFFLINE_URL = '/offline.html';
 
 const PRECACHE_ASSETS = [
@@ -77,6 +77,12 @@ self.addEventListener('fetch', (event) => {
 
   // 1. Navigation: Network-First with Offline Fallback
   if (req.mode === 'navigate') {
+    const pathname = url.pathname.toLowerCase();
+    // Strictly bypass Service Worker for operational workspaces and staff/login routes
+    const isStaffOrAuthRoute = ['/employee', '/admin', '/superadmin', 'staff', 'login', '/er', '/emp', 'switch_'].some(kw => pathname.includes(kw));
+    if (isStaffOrAuthRoute) {
+      return;
+    }
     event.respondWith(
       fetch(req).catch(async () => (await caches.match(OFFLINE_URL)) || new Response('Offline', { status: 503, statusText: 'Offline' }))
     );

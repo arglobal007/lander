@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ইন্টারনেট সংযোগ নেই — KhajuraBazar</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 1.5rem;
+      text-align: center;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 1.5rem;
+      padding: 2.25rem 1.5rem;
+      max-width: 420px;
+      width: 100%;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+    }
+    .icon-box {
+      width: 4.5rem;
+      height: 4.5rem;
+      margin: 0 auto 1.25rem;
+      background: #ffe4e6;
+      color: #e11d48;
+      border-radius: 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 0.5rem;
+    }
+    p {
+      font-size: 0.875rem;
+      color: #64748b;
+      line-height: 1.5;
+      margin-bottom: 1.5rem;
+    }
+    .btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      background-color: #e11d48;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.925rem;
+      padding: 0.85rem 1.25rem;
+      border-radius: 0.875rem;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color 0.15s ease;
+    }
+    .btn-primary:active { background-color: #be123c; }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      background-color: #f1f5f9;
+      color: #334155;
+      font-weight: 600;
+      font-size: 0.875rem;
+      padding: 0.75rem 1.25rem;
+      border-radius: 0.875rem;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="icon-box">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="1" y1="1" x2="23" y2="23"></line>
+        <path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"></path>
+        <path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"></path>
+        <path d="M10.71 5.05A16 16 0 0 1 22.58 9"></path>
+        <path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"></path>
+        <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+        <line x1="12" y1="20" x2="12.01" y2="20"></line>
+      </svg>
+    </div>
+    <h1>ইন্টারনেট সংযোগ নেই</h1>
+    <p>আপনার মোবাইল ডেটা অথবা ওয়াইফাই সংযোগটি সাময়িকভাবে বিচ্ছিন্ন রয়েছে। পুনরায় সংযোগ পেলে নিচের বাটনে চাপ দিন।</p>
+    <div class="btn-group">
+      <button class="btn-primary" onclick="window.clearCacheAndRecover(false)">
+        <span>🔄 আবার চেষ্টা করুন (রিফ্রেশ)</span>
+      </button>
+      <button class="btn-secondary" style="background-color: #fef3c7; color: #92400e; font-weight: 700; border: 1px solid #fde68a;" onclick="window.clearCacheAndRecover(true)">
+        <span>⚡ ক্যাশ ক্লিয়ার ও আনলক করুন</span>
+      </button>
+      <div style="display: flex; gap: 0.5rem; margin-top: 0.25rem;">
+        <a class="btn-secondary" style="flex: 1; font-size: 0.825rem; padding: 0.65rem 0.5rem;" href="/employee/login.php">
+          <span>💼 স্টাফ লগইন</span>
+        </a>
+        <a class="btn-secondary" style="flex: 1; font-size: 0.825rem; padding: 0.65rem 0.5rem;" href="/">
+          <span>🏠 হোমপেজ</span>
+        </a>
+      </div>
+      <a class="btn-secondary" href="tel:01836291136">
+        <span>📞 জরুরি হটলাইন: 01836291136</span>
+      </a>
+      <a class="btn-secondary" style="background-color: #ecfdf5; color: #047857; font-weight: 700;" href="https://wa.me/8801836291136?text=%E0%A6%86%E0%A6%B8%E0%A6%B8%E0%A6%BE%E0%A6%B2%E0%A6%BE%E0%A6%AE%E0%A7%81%20%E0%A6%86%E0%A6%B2%E0%A6%BE%E0%A6%87%E0%A6%95%E0%A7%81%E0%A6%AE">
+        <span>💬 হোয়াটসঅ্যাপ সহায়তা</span>
+      </a>
+    </div>
+  </div>
+  <script>
+    (function () {
+      window.clearCacheAndRecover = async function (goToLogin) {
+        try {
+          if ('serviceWorker' in navigator) {
+            const regs = await navigator.serviceWorker.getRegistrations();
+            for (const r of regs) { await r.unregister(); }
+          }
+          if ('caches' in window) {
+            const keys = await caches.keys();
+            await Promise.all(keys.map(k => caches.delete(k)));
+          }
+        } catch (_) {}
+        const target = goToLogin ? '/employee/login.php' : (document.referrer && !document.referrer.includes('offline.html') ? document.referrer : '/');
+        window.location.replace(target + (target.includes('?') ? '&' : '?') + '_c=' + Date.now());
+      };
+
+      function checkConnectionAndRecover() {
+        if (navigator.onLine) {
+          fetch('/api_version.php?_t=' + Date.now(), { cache: 'no-store' })
+            .then(res => {
+              if (res.ok) {
+                const ref = document.referrer;
+                if (ref && !ref.includes('offline.html')) {
+                  window.location.replace(ref);
+                } else {
+                  window.location.replace('/?_t=' + Date.now());
+                }
+              }
+            })
+            .catch(() => {});
+        }
+      }
+
+      window.addEventListener('online', checkConnectionAndRecover);
+      setInterval(checkConnectionAndRecover, 2500);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') checkConnectionAndRecover();
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Universal High-Performance Landing Page Router & Case-Insensitive Slug Resolver
+ * FAANG-Grade Architectural Routing: Guarantees 0% 404 drops for Ad Campaigns
+ * 
+ * Supports:
+ * - Exact slug matches (e.g. /mayamoni-pant-diaper)
+ * - Case-insensitive matches (e.g. /sukdeb-690-pello -> SUKDEB-690-PELLO.php)
+ * - Trailing slashes (e.g. /hasibul-pant-dp/)
+ * - Space/Hyphen normalization (e.g. /sukdeb-update-colour-690 -> 'sukdeb update colour 690.php')
+ * - Direct .php extensions (e.g. /landing/HASIBUL-PANT-DP.php)
+ * 
+ * @version 1.0.0
+ * Line Limit: Strictly < 180 lines
+ */
+
+require_once __DIR__ . '/bootstrap.php';
+
+// 1. Extract and sanitize raw requested slug
+$rawSlug = (string)($_GET['slug'] ?? $_GET['page'] ?? '');
+
+if ($rawSlug === '') {
+    $requestUri = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '';
+    $trimmedUri = trim($requestUri, '/');
+    if (str_starts_with($trimmedUri, 'landing/')) {
+        $trimmedUri = substr($trimmedUri, 8);
+    }
+    $rawSlug = $trimmedUri;
+}
+
+$rawSlug = trim($rawSlug, "/ \t\n\r\0\x0B");
+
+if ($rawSlug === '' || $rawSlug === 'index' || $rawSlug === 'index.php') {
+    header('Location: /', true, 301);
+    exit;
+}
+
+// Strip trailing .php if provided
+$cleanSlug = preg_replace('/\.php$/i', '', $rawSlug);
+
+// Smart Employee & Staff Typo Self-Healing Guard (FAANG Resilient Routing)
+$lowerClean = strtolower($cleanSlug);
+if (in_array($lowerClean, ['er', 'em', 'emp', 'employ', 'employee', 'employe', 'staff', 'portal', 'dashboard', 'employee-login', 'staff-login'], true)) {
+    header('Location: /employee/login.php', true, 302);
+    exit;
+}
+if (in_array($lowerClean, ['adm', 'admn', 'admin-login'], true)) {
+    header('Location: /admin/login.php', true, 302);
+    exit;
+}
+
+$landingDir = LANDER_ROOT_PATH . '/landing';
+
+// 2. Resolver Engine
+function baby_katha_resolve_landing_file(string $slug, string $landingDir): ?string {
+    // Phase A: Direct match with .php
+    $directPath = $landingDir . '/' . $slug . '.php';
+    if (is_file($directPath)) {
+        return $slug . '.php';
+    }
+
+    // Phase B: Direct match if slug already had filename
+    if (is_file($landingDir . '/' . $slug)) {
+        return $slug;
+    }
+
+    // Phase C: Scan directory for Case-Insensitive & Space/Hyphen Normalized matches
+    if (!is_dir($landingDir)) {
+        return null;
+    }
+
+    $files = scandir($landingDir);
+    if (!$files) {
+        return null;
+    }
+
+    $targetLower = strtolower($slug);
+    $targetNormalized = strtolower(str_replace([' ', '_', '-'], '', $slug));
+
+    $candidateFile = null;
+
+    foreach ($files as $file) {
+        if ($file === '.' || $file === '..' || !str_ends_with(strtolower($file), '.php')) {
+            continue;
+        }
+
+        $base = substr($file, 0, -4);
+        $baseLower = strtolower($base);
+
+        // Exact case-insensitive match
+        if ($baseLower === $targetLower) {
+            return $file;
+        }
+
+        // Hyphen to space match (e.g. 'sukdeb-update-colour-690' -> 'sukdeb update colour 690')
+        $baseHyphenated = strtolower(str_replace([' ', '_'], '-', $base));
+        $targetHyphenated = strtolower(str_replace([' ', '_'], '-', $slug));
+        if ($baseHyphenated === $targetHyphenated) {
+            return $file;
+        }
+
+        // Deep normalized match (ignoring all separators)
+        $baseNormalized = strtolower(str_replace([' ', '_', '-'], '', $base));
+        if ($baseNormalized === $targetNormalized) {
+            $candidateFile = $file;
+        }
+    }
+
+    if ($candidateFile !== null) {
+        return $candidateFile;
+    }
+
+    // Phase D: Database Alias / Tenant Slug Fallback
+    try {
+        $pdo = baby_katha_db();
+        $stmt = $pdo->prepare("SELECT filename FROM landing_pages WHERE slug = ? OR page_filename = ? OR title = ? LIMIT 1");
+        $stmt->execute([$slug, $slug . '.php', $slug]);
+        $dbFile = $stmt->fetchColumn();
+        if ($dbFile && is_file($landingDir . '/' . $dbFile)) {
+            return (string)$dbFile;
+        }
+    } catch (Throwable $_) {}
+
+    return null;
+}
+
+$matchedFilename = baby_katha_resolve_landing_file($cleanSlug, $landingDir);
+
+if ($matchedFilename !== null) {
+    $_GET['page'] = $matchedFilename;
+    require __DIR__ . '/master_template.php';
+    exit;
+}
+
+// 3. Fallback: 404 Handler
+http_response_code(404);
+$custom404 = LANDER_ROOT_PATH . '/404.php';
+if (is_file($custom404)) {
+    require $custom404;
+    exit;
+}
+
+echo '<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><title>404 - পেজটি পাওয়া যায়নি</title></head>';
+echo '<body style="font-family:sans-serif;text-align:center;padding:50px;"><h1>৪০৪ - পেজটি পাওয়া যায়নি</h1><p>দুঃখিত, আপনি যে পণ্য বা পেজটি খুঁজছেন তা পাওয়া যায়নি।</p><p><a href="/" style="color:#047857;font-weight:bold;">হোমপেজে ফিরে যান</a></p></body></html>';
+exit;
