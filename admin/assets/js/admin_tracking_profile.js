@@ -103,46 +103,15 @@
     }
 
     function updateJsonPreview() {
-        const preview = document.getElementById('json_preview');
-        if (!preview) return;
-        const name = document.getElementById('profile_name')?.value.trim() || 'Untitled Profile';
-        preview.value = JSON.stringify({
-            profile_name: name,
-            updated_at: new Date().toISOString(),
-            platforms: getPlatformConfig()
-        }, null, 2);
+        window.AdminTrackingPreviewHelper?.updateJsonPreview(getPlatformConfig);
     }
 
     function copyJsonPreview() {
-        const preview = document.getElementById('json_preview');
-        if (!preview || !preview.value) return;
-        const copySuccess = () => showToast('JSON কনফিগারেশন ক্লিপবোর্ডে কপি হয়েছে!');
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(preview.value).then(copySuccess).catch(() => fallbackCopy(preview));
-        } else {
-            fallbackCopy(preview);
-        }
-    }
-
-    function fallbackCopy(textarea) {
-        textarea.select();
-        document.execCommand('copy');
-        showToast('JSON কনফিগারেশন ক্লিপবোর্ডে কপি হয়েছে!');
+        window.AdminTrackingPreviewHelper?.copyJsonPreview(showToast);
     }
 
     function downloadJsonPreview() {
-        const preview = document.getElementById('json_preview');
-        const name = (document.getElementById('profile_name')?.value.trim() || 'tracking_profile').toLowerCase().replace(/[^a-z0-9_-]+/g, '_');
-        const blob = new Blob([preview ? preview.value : '{}'], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `${name}_config.json`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        showToast('কনফিগারেশন ফাইল ডাউনলোড শুরু হয়েছে।');
+        window.AdminTrackingPreviewHelper?.downloadJsonPreview(showToast);
     }
 
     async function saveConfiguration() {

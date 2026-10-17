@@ -128,11 +128,15 @@ window._adminCsrfToken = '<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') 
 <script src="assets/js/modules/orders_hub/orders_table_renderer.js?v=<?= $appVer ?>"></script>
 <script src="assets/js/modules/orders_hub/orders_mobile_card_renderer.js?v=<?= $appVer ?>"></script>
 <script src="assets/js/modules/orders_hub/orders_courier_modal.js?v=<?= $appVer ?>"></script>
+<script src="assets/js/modules/orders_hub/orders_courier_tracking_modal.js?v=<?= $appVer ?>"></script>
+<script src="assets/js/modules/orders_hub/orders_drawer_renderer.js?v=<?= $appVer ?>"></script>
 <script src="assets/js/modules/orders_hub/orders_drawer_manager.js?v=<?= $appVer ?>"></script>
+<script src="assets/js/modules/orders_hub/orders_confirm_modal.js?v=<?= $appVer ?>"></script>
 <script src="assets/js/modules/orders_hub/orders_actions_manager.js?v=<?= $appVer ?>"></script>
 <script src="assets/js/modules/orders_hub/orders_modal_manager.js?v=<?= $appVer ?>"></script>
 <script src="assets/js/modules/orders_hub/orders_hub_events.js?v=<?= $appVer ?>"></script>
 <script src="assets/js/modules/orders_hub/orders_hub_main.js?v=<?= $appVer ?>"></script>
+<script src="assets/js/modules/admin_order_editor_items.js?v=<?= $appVer ?>"></script>
 <script src="assets/js/admin_order_editor.js?v=<?= $appVer ?>"></script>
 <script src="assets/js/admin_manual_order.js?v=<?= $appVer ?>"></script>
 <script src="assets/js/modules/duplicate_history_modal.js?v=<?= $appVer ?>"></script>

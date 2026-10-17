@@ -66,6 +66,7 @@ $appTitle = $isStaffPortal ? 'KB Desk' : 'KhajuraBazar';
 
 <!-- Mobile PWA Native-Feel & UX Assistant (Scroll-To-Top & Offline Radar) -->
 <script src="/assets/js/mobile_native_ux.js?v=<?= htmlspecialchars((string)$appBuildVer) ?>" defer></script>
+<script src="/assets/js/modules/mobile_modal_backstack.js?v=<?= htmlspecialchars((string)$appBuildVer) ?>" defer></script>
 
 <!-- OS-Level Background Push Notification Manager (W3C WebPush + VAPID) -->
 <script src="/assets/js/vip_push_manager.js?v=<?= htmlspecialchars((string)$appBuildVer) ?>" defer></script>

@@ -13,10 +13,6 @@
     let autoSaveTimerId = null, hasPendingChanges = false, saveInProgress = false,
         queuedSaveReason = null, lastSavedAt = null, saveButtonFlashTimer = null;
 
-    const toB64 = str => {
-        try { return btoa(unescape(encodeURIComponent(str || ''))); } catch (e) { return null; }
-    };
-
     const EditorStateManager = {
         init() {
             this.form = document.getElementById('editor-form');
@@ -97,16 +93,11 @@
         },
 
         sanitizeSlugForPreview(val) {
-            let slug = (val || '').trim();
-            if (slug.endsWith('.php')) slug = slug.slice(0, -4);
-            return slug.toLowerCase().replace(/[^a-z0-9\-]+/g, '-').replace(/\-+/g, '-').replace(/^\-+|\-+$/g, '');
+            return window.EditorPayloadHelper?.sanitizeSlugForPreview(val) || '';
         },
 
         updateLiveSlugPreview() {
-            if (!this.liveSlugPreview || !this.filenameInput) return;
-            const cleanSlug = this.sanitizeSlugForPreview(this.filenameInput.value.trim());
-            const displayFile = cleanSlug ? (cleanSlug + '.php') : '...';
-            this.liveSlugPreview.innerHTML = `🔗 লিংক: <span class="font-bold text-indigo-700">/landing/${cleanSlug || 'your-slug'}</span> <span class="text-gray-400 font-normal">(${displayFile})</span>`;
+            window.EditorPayloadHelper?.updateLiveSlugPreview(this.liveSlugPreview, this.filenameInput);
         },
 
         lockFilenameInput() {
@@ -115,44 +106,15 @@
         },
 
         updatePageTitleAfterSave(filename) {
-            if (this.pageTitleHeading && filename) this.pageTitleHeading.textContent = `Edit Landing Page: ${filename}`;
+            window.EditorPayloadHelper?.updatePageTitleAfterSave(this.pageTitleHeading, filename);
         },
 
         updateUrlAfterSave(filename) {
-            if (!filename) return;
-            const url = new URL(window.location.href);
-            url.searchParams.set('mode', 'edit');
-            url.searchParams.set('page', filename);
-            const search = url.searchParams.toString();
-            window.history.replaceState({}, '', search ? `${url.pathname}?${search}` : url.pathname);
+            window.EditorPayloadHelper?.updateUrlAfterSave(filename);
         },
 
         buildSavePayload() {
-            if (!this.form) return null;
-            if (window.MonacoCodeManager) {
-                window.MonacoCodeManager.syncEditorModeInput();
-                if (window.MonacoCodeManager.currentMode === 'visual') {
-                    const compiled = window.MonacoCodeManager.syncVisualToCode();
-                    if (compiled) document.getElementById('content').value = compiled;
-                } else {
-                    document.getElementById('content').value = window.MonacoCodeManager.getEditorContent();
-                    const structIn = document.getElementById('page-structure-json'), canvas = document.getElementById('visual-canvas');
-                    if (structIn && (!canvas || !canvas.children.length)) structIn.value = '[]';
-                }
-            }
-
-            const formData = new FormData(this.form);
-            const rawContent = document.getElementById('content')?.value || '', b64Content = toB64(rawContent);
-            if (b64Content !== null) { formData.set('content_base64', b64Content); formData.delete('content'); }
-            else { formData.set('content', rawContent); }
-
-            const structIn = document.getElementById('page-structure-json');
-            if (structIn) {
-                const b64Struct = toB64(structIn.value || '[]');
-                if (b64Struct !== null) { formData.set('page_structure_json_base64', b64Struct); formData.delete('page_structure_json'); }
-                else { formData.set('page_structure_json', structIn.value || '[]'); }
-            }
-            return formData;
+            return window.EditorPayloadHelper?.buildSavePayload(this.form) || null;
         },
 
         async saveLandingPage({ reason = 'auto', force = false } = {}) {

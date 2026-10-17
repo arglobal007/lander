@@ -71,6 +71,7 @@ require_once __DIR__ . '/includes/header.php';
     window.CRM_API_ENDPOINT = '../admin/api_crm_pipeline.php';
 </script>
 <script src="../assets/js/crm_actions.js?v=<?= filemtime(__DIR__ . '/../assets/js/crm_actions.js') ?: time() ?>"></script>
+<script src="../assets/js/modules/crm_drawer_renderer.js?v=<?= filemtime(__DIR__ . '/../assets/js/modules/crm_drawer_renderer.js') ?: time() ?>"></script>
 <script src="../assets/js/crm_drawer.js?v=<?= filemtime(__DIR__ . '/../assets/js/crm_drawer.js') ?: time() ?>"></script>
 <script src="../assets/js/crm_broadcast.js?v=<?= filemtime(__DIR__ . '/../assets/js/crm_broadcast.js') ?: time() ?>"></script>
 <?php if ($activeTab === 'crm'): ?>

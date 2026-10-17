@@ -119,6 +119,7 @@ $parcels = $courierService->listParcels($currentTab, '', 100);
         window.parcelsCacheMap = <?= json_encode(array_column($parcels, null, 'id'), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?: '{}' ?>;
     </script>
     <script src="../assets/js/i18n.js?v=<?= filemtime(__DIR__ . '/../assets/js/i18n.js') ?: time() ?>"></script>
+    <script src="assets/js/modules/employee_clipboard_engine.js?v=<?= filemtime(__DIR__ . '/assets/js/modules/employee_clipboard_engine.js') ?: time() ?>"></script>
     <script src="assets/js/employee_dashboard.js?v=<?= filemtime(__DIR__ . '/assets/js/employee_dashboard.js') ?: time() ?>"></script>
     <script src="assets/js/employee_courier_render.js?v=<?= filemtime(__DIR__ . '/assets/js/employee_courier_render.js') ?: time() ?>"></script>
     <script src="assets/js/delivery_messaging.js?v=<?= filemtime(__DIR__ . '/assets/js/delivery_messaging.js') ?: time() ?>"></script>

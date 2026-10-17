@@ -140,6 +140,7 @@ require_once __DIR__ . '/includes/header.php';
 <?php require_once __DIR__ . '/includes/components/ai_brain_modals.php'; ?>
 
 <?php require_once __DIR__ . '/includes/components/ai_bulk_modal.php'; ?>
+<script src="../assets/js/modules/ai_brain_sandbox.js?v=<?= filemtime(__DIR__ . '/../assets/js/modules/ai_brain_sandbox.js') ?: time() ?>"></script>
 <script src="../assets/js/ai_brain.js?v=<?= filemtime(__DIR__ . '/../assets/js/ai_brain.js') ?: time() ?>"></script>
 <script src="../assets/js/ai_brain_teach.js?v=<?= filemtime(__DIR__ . '/../assets/js/ai_brain_teach.js') ?: time() ?>"></script>
 <script src="../assets/js/ai_brain_bulk.js?v=<?= filemtime(__DIR__ . '/../assets/js/ai_brain_bulk.js') ?: time() ?>"></script>

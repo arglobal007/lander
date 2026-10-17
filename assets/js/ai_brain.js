@@ -166,43 +166,8 @@ const AiBrainDesk = {
     closeBulkModal() { if (typeof AiBrainBulk !== 'undefined') AiBrainBulk.closeModal(); },
     submitBulkImport(e) { if (typeof AiBrainBulk !== 'undefined') AiBrainBulk.submitImport(e); },
 
-    async runSandboxTest() {
-        const q = this.$('sandboxQuestionInput')?.value?.trim();
-        if (!q) return alert('অনুগ্রহ করে একটি প্রশ্ন লিখুন।');
-
-        const resultBox = this.$('sandboxResultBox'), snippetEl = this.$('sandboxSnippetText'), replyEl = this.$('sandboxReplyText');
-        resultBox.classList.remove('hidden');
-        snippetEl.textContent = 'নলেজ রুলস সার্চ হচ্ছে...'; replyEl.textContent = 'এআই উত্তর প্রস্তুত করছে...';
-
-        const fd = new FormData(); fd.append('question', q);
-        try {
-            const res = await fetch('api_ai_brain.php?action=test_brain', { method: 'POST', body: fd });
-            const data = await res.json();
-            if (!data.success || !data.result.ok) throw new Error(data.message || data.result?.error);
-            const r = data.result, conf = parseInt(r.confidence) || 0;
-
-            const confText = this.$('sandboxConfidenceText'), confBar = this.$('sandboxConfidenceBar'), badge = this.$('sandboxRoutingBadge');
-            const kwEl = this.$('sandboxMatchedKw'), reasonEl = this.$('sandboxReasonText');
-
-            if (confText) confText.textContent = conf + '%';
-            if (confBar) {
-                confBar.style.width = conf + '%';
-                confBar.className = 'h-full rounded-full transition-all duration-500 ' + (conf >= 80 ? 'bg-emerald-500' : (conf >= 50 ? 'bg-amber-500' : 'bg-rose-500'));
-            }
-            if (badge) {
-                const map = { auto_reply: ['স্বয়ংক্রিয় এআই উত্তর', 'bg-emerald-100 text-emerald-800'], copilot_draft: ['কো-পাইলট ড্রাফট', 'bg-amber-100 text-amber-800'] };
-                const cur = map[r.routing_action] || ['লার্নিং কিউ', 'bg-rose-100 text-rose-800'];
-                badge.className = `px-2 py-0.5 rounded-full text-[10px] font-black uppercase ${cur[1]}`;
-                badge.textContent = cur[0];
-            }
-            if (kwEl) {
-                kwEl.innerHTML = (r.matched_keywords && r.matched_keywords.length > 0)
-                    ? '<strong class="text-slate-700">ম্যাচড কিওয়ার্ড:</strong> ' + r.matched_keywords.map(k => `<code class="px-1.5 py-0.2 bg-slate-200 text-slate-800 rounded font-bold">${this.escape(k)}</code>`).join(' ') : '';
-            }
-            if (reasonEl) reasonEl.textContent = r.reason || '';
-            snippetEl.textContent = r.knowledge_snippet || '(কোনো সরাসরি নলেজ রুল মেলেনি)';
-            replyEl.textContent = r.reply;
-        } catch (err) { replyEl.textContent = 'টেস্ট ত্রুটি: ' + err.message; }
+    runSandboxTest() {
+        window.AiBrainSandbox?.runSandboxTest(s => this.escape(s));
     },
 
     escape(str) {

@@ -117,65 +117,16 @@
             this.updateModeButtons();
         },
 
-        ensureSectionEditorInstance() {
-            if (!this.sectionEditorContainer) return null;
-            if (typeof monaco === 'undefined') {
-                alert('Code editor is still loading. Please try again in a moment.');
-                return null;
-            }
-            if (!this.sectionModalEditor) {
-                this.sectionModalEditor = monaco.editor.create(this.sectionEditorContainer, {
-                    value: '', language: 'html', theme: 'vs-dark', automaticLayout: true,
-                    fontSize: 14, minimap: { enabled: false }, scrollBeyondLastLine: false,
-                });
-            }
-            return this.sectionModalEditor;
-        },
-
         openSectionEditor(sectionBlock) {
-            if (!sectionBlock) return;
-            const editorInstance = this.ensureSectionEditorInstance();
-            if (!editorInstance) return;
-
-            this.activeSectionBlock = sectionBlock;
-            const rawSourceEl = sectionBlock.querySelector('.section-raw-source'), contentEl = sectionBlock.querySelector('.section-block-content');
-            const isPlaceholder = sectionBlock.dataset.isPlaceholder === 'true';
-            const existingHtml = (rawSourceEl ? rawSourceEl.value : (contentEl?.innerHTML ?? '')).trim();
-            const startingValue = isPlaceholder ? DEFAULT_SECTION_HTML : (existingHtml || DEFAULT_SECTION_HTML);
-
-            editorInstance.setValue(startingValue);
-            this.sectionEditorModal?.classList.remove('hidden');
-            this.sectionEditorModal?.classList.add('flex');
-            setTimeout(() => editorInstance.layout(), 50);
+            return window.SectionCodeEditorModal?.openSectionEditor(sectionBlock);
         },
 
         closeSectionEditor() {
-            this.sectionEditorModal?.classList.add('hidden');
-            this.sectionEditorModal?.classList.remove('flex');
-            this.activeSectionBlock = null;
-            this.sectionModalEditor?.setValue('');
+            return window.SectionCodeEditorModal?.closeSectionEditor();
         },
 
         saveSectionEditorChanges() {
-            if (!this.activeSectionBlock || !this.sectionModalEditor) { this.closeSectionEditor(); return; }
-            const rawSourceEl = this.activeSectionBlock.querySelector('.section-raw-source');
-            const contentEl = this.activeSectionBlock.querySelector('.section-block-content');
-            if (!contentEl) { this.closeSectionEditor(); return; }
-
-            const newMarkup = this.sectionModalEditor.getValue(), trimmedMarkup = (newMarkup || '').trim();
-            const finalMarkup = trimmedMarkup || DEFAULT_SECTION_HTML;
-            if (rawSourceEl) rawSourceEl.value = finalMarkup;
-            contentEl.innerHTML = window.VisualCanvasManager.buildSafeVisualPreviewHtml(finalMarkup);
-            this.activeSectionBlock.dataset.isPlaceholder = trimmedMarkup === '' ? 'true' : 'false';
-            window.VisualCanvasManager.refreshVisualSectionControls(this.activeSectionBlock, contentEl, rawSourceEl);
-            window.VisualCanvasManager.handleVisualMutation();
-            this.closeSectionEditor();
-        },
-
-        initSectionEditorModalEvents() {
-            this.sectionEditorModal?.querySelectorAll('[data-close-section-editor]')?.forEach(btn => btn.addEventListener('click', () => this.closeSectionEditor()));
-            this.sectionEditorModal?.addEventListener('click', (e) => { if (e.target === this.sectionEditorModal) this.closeSectionEditor(); });
-            this.sectionEditorSaveBtn?.addEventListener('click', () => this.saveSectionEditorChanges());
+            return window.SectionCodeEditorModal?.saveSectionEditorChanges();
         },
 
         initSortable() {

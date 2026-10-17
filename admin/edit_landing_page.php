@@ -47,10 +47,13 @@ window.initialPageStructure = <?= $initialStructureForJs ?: '[]' ?>;
 </script>
 
 <!-- Modular Client-Side Engine Scripts -->
+<script src="assets/js/modules/landing_editor/editor_payload_helper.js?v=<?= filemtime(__DIR__ . '/assets/js/modules/landing_editor/editor_payload_helper.js') ?>"></script>
 <script src="assets/js/modules/landing_editor/editor_state_manager.js?v=<?= filemtime(__DIR__ . '/assets/js/modules/landing_editor/editor_state_manager.js') ?>"></script>
+<script src="assets/js/modules/landing_editor/visual_canvas_interactivity.js?v=<?= filemtime(__DIR__ . '/assets/js/modules/landing_editor/visual_canvas_interactivity.js') ?>"></script>
 <script src="assets/js/modules/landing_editor/visual_canvas_manager.js?v=<?= filemtime(__DIR__ . '/assets/js/modules/landing_editor/visual_canvas_manager.js') ?>"></script>
 <script src="assets/js/modules/landing_editor/section_toolbar_builder.js?v=<?= filemtime(__DIR__ . '/assets/js/modules/landing_editor/section_toolbar_builder.js') ?>"></script>
 <script src="assets/js/modules/landing_editor/visual_section_builder.js?v=<?= filemtime(__DIR__ . '/assets/js/modules/landing_editor/visual_section_builder.js') ?>"></script>
+<script src="assets/js/modules/landing_editor/section_code_editor_modal.js?v=<?= filemtime(__DIR__ . '/assets/js/modules/landing_editor/section_code_editor_modal.js') ?>"></script>
 <script src="assets/js/modules/landing_editor/monaco_code_manager.js?v=<?= filemtime(__DIR__ . '/assets/js/modules/landing_editor/monaco_code_manager.js') ?>"></script>
 <script src="assets/js/modules/landing_editor/landing_editor_main.js?v=<?= filemtime(__DIR__ . '/assets/js/modules/landing_editor/landing_editor_main.js') ?>"></script>
 
