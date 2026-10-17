@@ -1,0 +1,90 @@
+/**
+ * Admin Employee Dashboard Drawer Module
+ * FAANG Modular Architecture - Safe Buffer 70-120 Lines
+ */
+const AdminEmployeesDashboard = (() => {
+    const $ = id => document.getElementById(id);
+    let activeDashboardRequestId = 0;
+    const defaultDashboardSubtitle = 'Select an employee to load their dashboard.';
+
+    function getElements() {
+        return {
+            modal: $('employeeDashboardModal'),
+            content: $('employeeDashboardContent'),
+            title: $('employeeDashboardTitle'),
+            subtitle: $('employeeDashboardSubtitle'),
+            overlay: $('employeeDashboardModal')?.querySelector('[data-dashboard-overlay]') ?? null
+        };
+    }
+
+    function reset() {
+        activeDashboardRequestId = 0;
+        const { title, subtitle, content } = getElements();
+        if (title) title.textContent = 'Employee Dashboard';
+        if (subtitle) subtitle.textContent = defaultDashboardSubtitle;
+        if (content) content.innerHTML = `<div class="p-6 text-sm text-gray-500">${defaultDashboardSubtitle}</div>`;
+    }
+
+    function close() {
+        const { modal } = getElements();
+        if (modal) {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.classList.remove('overflow-hidden');
+        }
+        reset();
+    }
+
+    function open(btn) {
+        const empId = btn?.dataset?.employeeId;
+        if (!empId) return;
+        const name = btn.dataset.employeeName || '';
+        const email = btn.dataset.employeeEmail || '';
+        const { modal, title, subtitle, content } = getElements();
+
+        if (title) title.textContent = name ? `Employee Dashboard — ${name}` : 'Employee Dashboard';
+        if (subtitle) subtitle.textContent = email || 'Loading dashboard...';
+        if (content) content.innerHTML = '<div class="p-6 text-sm text-gray-500"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Loading dashboard...</div>';
+
+        if (modal) {
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.classList.add('overflow-hidden');
+        }
+
+        const reqId = ++activeDashboardRequestId;
+        fetch('ajax_get_employee_view.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest' },
+            body: new URLSearchParams({ employee_id: empId }).toString()
+        })
+            .then(res => res.ok ? res.text() : Promise.reject())
+            .then(html => {
+                if (reqId !== activeDashboardRequestId) return;
+                const { content: c, subtitle: s } = getElements();
+                if (c) c.innerHTML = html;
+                if (s) s.textContent = email || 'Latest orders loaded.';
+            })
+            .catch(() => {
+                if (reqId !== activeDashboardRequestId) return;
+                const { content: c, subtitle: s } = getElements();
+                if (c) c.innerHTML = '<div class="p-6 text-sm text-red-600">Unable to load dashboard. Please try again.</div>';
+                if (s) s.textContent = 'Dashboard unavailable.';
+            });
+    }
+
+    function init() {
+        reset();
+        document.querySelectorAll('.view-dashboard-btn').forEach(btn => {
+            btn.addEventListener('click', () => open(btn));
+        });
+        document.querySelectorAll('.dashboard-modal-close').forEach(btn => {
+            btn.addEventListener('click', close);
+        });
+        const { overlay } = getElements();
+        overlay?.addEventListener('click', close);
+    }
+
+    return { init, open, close, reset };
+})();
+window.AdminEmployeesDashboard = AdminEmployeesDashboard;

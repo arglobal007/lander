@@ -1,0 +1,167 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * push_campaigns.php - Web Push Notification & Gamified Spin-Wheel Funnel Desk
+ * Real-time browser push broadcasts, lucky draw lead acquisition, and WhatsApp conversion desk.
+ * 
+ * Strict Line Limit: strictly 200 - 300 lines (FAANG Modular Rule 3)
+ * @version 1.4.0 (SemVer 2.0.0)
+ */
+
+require_once __DIR__ . '/includes/header.php';
+require_once __DIR__ . '/../includes/services/gamified_funnel_service.php';
+
+$pdo = baby_katha_db();
+GamifiedFunnelService::ensureSchema($pdo);
+?>
+
+<div class="max-w-7xl mx-auto space-y-6">
+    <!-- Header Banner -->
+    <div class="bg-gradient-to-r from-slate-950 via-teal-950 to-emerald-950 rounded-3xl p-6 text-white shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div>
+            <div class="flex items-center gap-2 mb-2">
+                <span class="px-3 py-1 rounded-full text-xs font-black bg-teal-400/20 text-teal-300 border border-teal-400/30 flex items-center gap-1.5">
+                    <i class="fa-solid fa-bell text-teal-400"></i> PUSH NOTIFICATIONS & SPIN FUNNEL
+                </span>
+                <span class="text-xs text-slate-400">• ওয়েব পুশ ও গ্যামিফাইড স্পিন লিড</span>
+            </div>
+            <h1 class="text-2xl font-black text-white flex items-center gap-2">
+                <i class="fa-solid fa-bullhorn text-teal-400"></i>
+                <span>ওয়েব পুশ ক্যাম্পেইন ও স্পিন-হুইল লিড কমান্ড হাব</span>
+            </h1>
+            <p class="text-xs text-slate-300 mt-1">রিয়েল-টাইম ব্রাউজার পুশ ব্রডকাস্ট, গ্যামিফাইড লাকি-ড্র লিড সংগ্রহ এবং ওয়ান-ক্লিক হোয়াটসঅ্যাপ কুপন কনভার্সন।</p>
+        </div>
+        <div class="flex items-center gap-3">
+            <button type="button" onclick="PushCampaignsManager.openBroadcastModal()" class="px-4 py-2.5 bg-gradient-to-r from-teal-500 to-emerald-600 hover:from-teal-600 hover:to-emerald-700 text-white font-black rounded-2xl text-xs shadow-lg transition active:scale-95 flex items-center gap-2">
+                <i class="fa-solid fa-paper-plane"></i> <span>+ নতুন পুশ ক্যাম্পেইন</span>
+            </button>
+            <button type="button" onclick="PushCampaignsManager.openHistoryDrawer()" class="px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white rounded-2xl text-xs font-bold transition flex items-center gap-1.5">
+                <i class="fa-solid fa-clock-rotate-left text-teal-400"></i> <span>ক্যাম্পেইন হিস্ট্রি</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- 4 FAANG KPI Cards -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="p-4 bg-white rounded-2xl border border-slate-200 shadow-xs">
+            <span class="text-xs font-bold text-slate-500 uppercase block mb-1">স্পিন-হুইল লিড সংখ্যা</span>
+            <strong id="kpiSpinLeads" class="text-2xl font-black text-teal-700">0 জন</strong>
+        </div>
+        <div class="p-4 bg-emerald-50/80 rounded-2xl border border-emerald-100 shadow-xs">
+            <span class="text-xs font-bold text-emerald-700 uppercase block mb-1">অ্যাক্টিভ পুশ গ্রাহক</span>
+            <strong id="kpiActiveSubs" class="text-2xl font-black text-emerald-800">0 জন</strong>
+        </div>
+        <div class="p-4 bg-sky-50/80 rounded-2xl border border-sky-100 shadow-xs">
+            <span class="text-xs font-bold text-sky-700 uppercase block mb-1">মোট পুশ নোটিফিকেশন</span>
+            <strong id="kpiTotalBroadcasts" class="text-2xl font-black text-sky-800">0 টি</strong>
+        </div>
+        <div class="p-4 bg-amber-50/80 rounded-2xl border border-amber-100 shadow-xs">
+            <span class="text-xs font-bold text-amber-700 uppercase block mb-1">কুপন রিডিম কনভার্সন</span>
+            <strong id="kpiRedemptionRate" class="text-2xl font-black text-amber-800">0.0%</strong>
+        </div>
+    </div>
+
+    <!-- Search Toolbar -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+            <span class="text-xs font-black text-slate-800 flex items-center gap-1.5">
+                <i class="fa-solid fa-dharmachakra text-teal-600"></i> স্পিন-হুইল বিজয়ী লিড তালিকা
+            </span>
+            <span id="leadsBadgeCount" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-teal-100 text-teal-800">0 লিড</span>
+        </div>
+        <div class="flex items-center gap-2 w-full md:w-auto">
+            <div class="relative flex-1 md:w-72">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+                <input type="text" id="searchLeadsInput" placeholder="নাম, ফোন বা কুপন খুঁজুন..." oninput="PushCampaignsManager.onSearch(this.value)" class="w-full pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-teal-500">
+            </div>
+            <button onclick="PushCampaignsManager.refreshAll()" class="p-2 text-slate-500 hover:text-teal-600 hover:bg-slate-50 rounded-xl transition" title="রিফ্রেশ"><i class="fa-solid fa-arrows-rotate text-xs"></i></button>
+        </div>
+    </div>
+
+    <!-- Leads Table -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold text-xs uppercase">
+                    <tr>
+                        <th class="p-4">গ্রাহকের নাম ও ফোন</th>
+                        <th class="p-4">অর্জিত প্রাইজ ও অফার</th>
+                        <th class="p-4 text-center">কুপন কোড & ছাড়</th>
+                        <th class="p-4 text-center">স্ট্যাটাস</th>
+                        <th class="p-4">তারিখ ও সময়</th>
+                        <th class="p-4 text-right">অ্যাকশন</th>
+                    </tr>
+                </thead>
+                <tbody id="leadsTableBody" class="divide-y divide-slate-100 text-xs">
+                    <tr><td colspan="6" class="p-8 text-center text-slate-400">লোড হচ্ছে...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: New Push Broadcast -->
+<div id="modalBroadcast" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+            <h3 class="font-black text-slate-900 text-base flex items-center gap-2">
+                <i class="fa-solid fa-bullhorn text-teal-600"></i> নতুন পুশ নোটিফিকেশন ব্রডকাস্ট
+            </h3>
+            <button type="button" onclick="PushCampaignsManager.closeBroadcastModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-400 hover:text-slate-700 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form id="formBroadcast" onsubmit="PushCampaignsManager.submitBroadcast(event)" class="space-y-3 text-xs">
+            <div>
+                <label class="block font-bold text-slate-700 mb-1">ক্যাম্পেইন শিরোনাম (Title) *</label>
+                <input type="text" name="title" required placeholder="🔥 আজকের বিশেষ ফ্ল্যাশ সেল শুরু!" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500 font-bold">
+            </div>
+            <div>
+                <label class="block font-bold text-slate-700 mb-1">বার্তা (Message Body) *</label>
+                <textarea name="body" rows="3" required placeholder="খাজুর গুড় ও প্রিমিয়াম প্রডাক্টে অতিরিক্ত ১৫% ছাড় উপভোগ করুন..." class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+            </div>
+            <div>
+                <label class="block font-bold text-slate-700 mb-1">টার্গেট ল্যান্ডিং পেজ URL *</label>
+                <input type="url" name="target_url" value="https://khajurabazar.store/" required class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500 font-mono">
+            </div>
+            <div>
+                <label class="block font-bold text-slate-700 mb-1">আইকন বা ইমেজ URL</label>
+                <input type="url" name="icon_url" value="https://khajurabazar.store/favicon.svg" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500 font-mono">
+            </div>
+            <button type="submit" id="btnSubmitBroadcast" class="w-full py-3 bg-teal-600 hover:bg-teal-700 text-white font-black rounded-2xl shadow-md transition active:scale-98 flex items-center justify-center gap-2">
+                <i class="fa-solid fa-paper-plane"></i> <span>অবিলম্বে ব্রডকাস্ট করুন</span>
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- Drawer: Campaign History -->
+<div id="drawerCampaigns" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex justify-end hidden">
+    <div class="bg-white w-full max-w-xl h-full p-6 shadow-2xl flex flex-col space-y-4">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+            <h4 class="font-black text-slate-900 text-sm flex items-center gap-2">
+                <i class="fa-solid fa-clock-rotate-left text-teal-600"></i> পুশ ক্যাম্পেইন ব্রডকাস্ট হিস্ট্রি
+            </h4>
+            <button type="button" onclick="PushCampaignsManager.closeHistoryDrawer()" class="w-7 h-7 rounded-full bg-slate-100 text-slate-400 hover:text-slate-700 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="flex-1 overflow-y-auto">
+            <table class="w-full text-left border-collapse">
+                <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold text-[10px] uppercase">
+                    <tr>
+                        <th class="p-2.5">শিরোনাম ও বার্তা</th>
+                        <th class="p-2.5 text-center">পৌঁছেছে</th>
+                        <th class="p-2.5 text-center">ক্লিক</th>
+                        <th class="p-2.5 text-right">তারিখ</th>
+                    </tr>
+                </thead>
+                <tbody id="campaignsDrawerBody" class="divide-y divide-slate-100 text-xs">
+                    <tr><td colspan="4" class="p-6 text-center text-slate-400">লোড হচ্ছে...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script src="../assets/js/modules/push_campaigns_broadcast_modal.js?v=<?= filemtime(__DIR__ . '/../assets/js/modules/push_campaigns_broadcast_modal.js') ?: time() ?>"></script>
+<script src="../assets/js/push_campaigns_manager.js?v=<?= filemtime(__DIR__ . '/../assets/js/push_campaigns_manager.js') ?: time() ?>"></script>
+
+<?php require_once __DIR__ . '/includes/footer.php'; ?>

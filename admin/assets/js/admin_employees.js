@@ -14,12 +14,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const togglePasswordText = $('togglePasswordText'), addEmployeeBtn = $('addEmployeeBtn');
     const deleteModal = $('deleteModal'), deleteEmployeeName = $('deleteEmployeeName');
     const deleteEmployeeIdField = $('deleteEmployeeIdField'), deleteEmployeeForm = $('deleteEmployeeForm');
-    const employeeDashboardModal = $('employeeDashboardModal'), employeeDashboardContent = $('employeeDashboardContent');
-    const employeeDashboardTitle = $('employeeDashboardTitle'), employeeDashboardSubtitle = $('employeeDashboardSubtitle');
-    const employeeDashboardOverlay = employeeDashboardModal?.querySelector('[data-dashboard-overlay]') ?? null;
 
-    let activeDashboardRequestId = 0;
-    const defaultDashboardSubtitle = 'Select an employee to load their dashboard.';
 
     const lpCheckboxes = () => document.querySelectorAll('.lp-checkbox');
     const lpItemCards = () => document.querySelectorAll('.lp-item-card');
@@ -84,15 +79,7 @@ document.addEventListener('DOMContentLoaded', () => {
         updateLpUI();
     };
 
-    const resetDashboardModal = () => {
-        activeDashboardRequestId = 0;
-        if (employeeDashboardTitle) employeeDashboardTitle.textContent = 'Employee Dashboard';
-        if (employeeDashboardSubtitle) employeeDashboardSubtitle.textContent = defaultDashboardSubtitle;
-        if (employeeDashboardContent) employeeDashboardContent.innerHTML = `<div class="p-6 text-sm text-gray-500">${defaultDashboardSubtitle}</div>`;
-    };
 
-    const closeDashboardModal = () => { closeModal(employeeDashboardModal); resetDashboardModal(); };
-    resetDashboardModal();
 
     const resetPasswordVisibility = () => {
         if (passwordInput) passwordInput.type = 'password';
@@ -152,51 +139,25 @@ document.addEventListener('DOMContentLoaded', () => {
         openModal(deleteModal);
     };
 
-    document.querySelectorAll('.view-dashboard-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const empId = btn.dataset.employeeId; if (!empId) return;
-            const name = btn.dataset.employeeName || '', email = btn.dataset.employeeEmail || '';
-            if (employeeDashboardTitle) employeeDashboardTitle.textContent = name ? `Employee Dashboard — ${name}` : 'Employee Dashboard';
-            if (employeeDashboardSubtitle) employeeDashboardSubtitle.textContent = email || 'Loading dashboard...';
-            if (employeeDashboardContent) employeeDashboardContent.innerHTML = '<div class="p-6 text-sm text-gray-500"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Loading dashboard...</div>';
-
-            openModal(employeeDashboardModal);
-            const reqId = ++activeDashboardRequestId;
-
-            fetch('ajax_get_employee_view.php', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest' },
-                body: new URLSearchParams({ employee_id: empId }).toString()
-            })
-                .then(res => res.ok ? res.text() : Promise.reject())
-                .then(html => {
-                    if (reqId !== activeDashboardRequestId) return;
-                    if (employeeDashboardContent) employeeDashboardContent.innerHTML = html;
-                    if (employeeDashboardSubtitle) employeeDashboardSubtitle.textContent = email || 'Latest orders loaded.';
-                })
-                .catch(() => {
-                    if (reqId !== activeDashboardRequestId) return;
-                    if (employeeDashboardContent) employeeDashboardContent.innerHTML = '<div class="p-6 text-sm text-red-600">Unable to load dashboard. Please try again.</div>';
-                    if (employeeDashboardSubtitle) employeeDashboardSubtitle.textContent = 'Dashboard unavailable.';
-                });
-        });
-    });
+    if (window.AdminEmployeesDashboard) AdminEmployeesDashboard.init();
 
     document.querySelectorAll('.modal-close').forEach(btn => btn.addEventListener('click', () => closeModal(employeeModal)));
     document.querySelectorAll('.delete-modal-close').forEach(btn => btn.addEventListener('click', () => closeModal(deleteModal)));
-    document.querySelectorAll('.dashboard-modal-close').forEach(btn => btn.addEventListener('click', closeDashboardModal));
-    employeeDashboardOverlay?.addEventListener('click', closeDashboardModal);
 
     if (addEmployeeBtn) addEmployeeBtn.addEventListener('click', () => setEmployeeModal(false));
     document.querySelectorAll('.edit-employee-btn').forEach(btn => btn.addEventListener('click', () => setEmployeeModal(true, btn)));
     document.querySelectorAll('.delete-employee-btn').forEach(btn => btn.addEventListener('click', () => openDeleteModal(btn)));
 
-    [employeeModal, deleteModal, employeeDashboardModal].forEach(m => {
+    [employeeModal, deleteModal].forEach(m => {
         m?.addEventListener('click', e => { if (e.target === m) closeModal(m); });
     });
 
     document.addEventListener('keydown', e => {
-        if (e.key === 'Escape') { closeModal(employeeModal); closeModal(deleteModal); closeDashboardModal(); }
+        if (e.key === 'Escape') {
+            closeModal(employeeModal);
+            closeModal(deleteModal);
+            if (window.AdminEmployeesDashboard) AdminEmployeesDashboard.close();
+        }
     });
 
     deleteEmployeeForm?.addEventListener('submit', () => {

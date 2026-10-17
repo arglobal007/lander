@@ -23,6 +23,7 @@ require_once __DIR__ . '/includes/header.php';
 
 <script src="../assets/js/modules/courier_hub_diagnostics.js?v=<?php echo time(); ?>"></script>
 <script src="../assets/js/courier_hub_helpers.js?v=<?php echo time(); ?>"></script>
+<script src="../assets/js/modules/courier_hub_renderer.js?v=<?php echo time(); ?>"></script>
 <script src="../assets/js/courier_hub.js?v=<?php echo time(); ?>"></script>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

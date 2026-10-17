@@ -113,6 +113,7 @@ require_once __DIR__ . '/includes/header.php';
 <!-- Component 3: Modals -->
 <?php require_once __DIR__ . '/includes/components/employees/employee_modals.php'; ?>
 
+<script src="assets/js/modules/admin_employees_dashboard_drawer.js?v=<?= filemtime(__DIR__ . '/assets/js/modules/admin_employees_dashboard_drawer.js') ?: time() ?>"></script>
 <script src="assets/js/admin_employees.js?v=<?= filemtime(__DIR__ . '/assets/js/admin_employees.js') ?: time() ?>"></script>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

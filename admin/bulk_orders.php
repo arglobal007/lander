@@ -41,6 +41,7 @@ window._adminCsrfToken = '<?= htmlspecialchars(lander_orders_csrf_token(), ENT_Q
 <script src="../assets/js/modules/bulk_grid_render.js?v=<?= filemtime(__DIR__ . '/../assets/js/modules/bulk_grid_render.js') ?: time() ?>"></script>
 <script src="../assets/js/modules/bulk_orders_submitter.js?v=<?= filemtime(__DIR__ . '/../assets/js/modules/bulk_orders_submitter.js') ?: time() ?>"></script>
 <script src="../assets/js/bulk_orders.js?v=<?= filemtime(__DIR__ . '/../assets/js/bulk_orders.js') ?: time() ?>"></script>
+<script src="../assets/js/modules/single_quick_entry_result.js?v=<?= filemtime(__DIR__ . '/../assets/js/modules/single_quick_entry_result.js') ?: time() ?>"></script>
 <script src="../assets/js/modules/single_quick_entry.js?v=<?= filemtime(__DIR__ . '/../assets/js/modules/single_quick_entry.js') ?: time() ?>"></script>
 <script src="../assets/js/modules/fb_page_live_filter.js?v=<?= filemtime(__DIR__ . '/../assets/js/modules/fb_page_live_filter.js') ?: time() ?>"></script>
 <?php if (isset($_GET['tab']) && $_GET['tab'] === 'bulk'): ?>
