@@ -10,6 +10,7 @@ declare(strict_types=1);
  */
 
 require_once __DIR__ . '/order_modification_copy_helper.php';
+require_once __DIR__ . '/order_modification_items_helper.php';
 
 class OrderModificationService
 {
@@ -141,36 +142,12 @@ class OrderModificationService
                 EmployeePerformanceService::recordConfirmation($pdo, $orderId, $employeeId, $t);
             }
 
-            $delStmt = $pdo->prepare("DELETE FROM order_items WHERE order_id = ?");
-            $delStmt->execute([$orderId]);
+            OrderModificationItemsHelper::syncItemsAndLog(
+                $pdo, $orderId, $cleanItems, $tc, $isAdmin,
+                $employeeName, $newStatus, $summaryList,
+                $shippingCharge, $discountAmount, $totalAmount
+            );
 
-            $insStmt = $pdo->prepare("INSERT INTO order_items (order_id, product_id, product_name, quantity, price_per_unit) VALUES (?, ?, ?, ?, ?)");
-            foreach ($cleanItems as $ci) {
-                $pIdVal = null;
-                if (!empty($ci['product_id']) && (int)$ci['product_id'] > 0) {
-                    try {
-                        $pChk = $pdo->prepare("SELECT id FROM products WHERE id = ? LIMIT 1");
-                        $pChk->execute([(int)$ci['product_id']]);
-                        if ($pChk->fetchColumn()) $pIdVal = (int)$ci['product_id'];
-                    } catch (Throwable $e) {}
-                }
-                if ($pIdVal === null || $pIdVal <= 0) {
-                    try {
-                        $fbStmt = $pdo->prepare("SELECT id FROM products WHERE {$tc} ORDER BY id ASC LIMIT 1");
-                        $fbStmt->execute();
-                        $pIdVal = (int)$fbStmt->fetchColumn();
-                        if ($pIdVal <= 0) $pIdVal = (int)$pdo->query("SELECT id FROM products ORDER BY id ASC LIMIT 1")->fetchColumn();
-                    } catch (Throwable $e) {}
-                }
-                $insStmt->execute([$orderId, $pIdVal, $ci['name'], $ci['quantity'], number_format($ci['price'], 2, '.', '')]);
-            }
-
-            try {
-                $roleLabel = $isAdmin ? 'অ্যাডমিন' : 'কর্মী';
-                $logMsg = "[অর্ডার এডিট] {$roleLabel}: {$employeeName} | স্ট্যাটাস: {$newStatus} | পণ্য: {$summaryList} | ডেলিভারি: ৳{$shippingCharge} | ডিসকাউন্ট: ৳{$discountAmount} | মোট COD: ৳{$totalAmount}";
-                $noteStmt = $pdo->prepare("INSERT INTO order_notes (order_id, note) VALUES (?, ?)");
-                $noteStmt->execute([$orderId, $logMsg]);
-            } catch (Throwable $e) {}
 
             if ($pdo->inTransaction()) {
                 try { $pdo->commit(); } catch (Throwable $commitEx) {
