@@ -84,42 +84,85 @@ class EmployeePerformanceService
             if ($custom !== false && (int)$custom > 0) $defaultTarget = (int)$custom;
         } catch (Throwable $e) {}
 
+        $isOwnerOrAdmin = false;
+        if ($employeeId > 0) {
+            try {
+                $rStmt = $pdo->prepare("SELECT e.role_id, er.role_key FROM employees e LEFT JOIN employee_roles er ON er.id = e.role_id WHERE e.id = ? LIMIT 1");
+                $rStmt->execute([$employeeId]);
+                $rRow = $rStmt->fetch(PDO::FETCH_ASSOC);
+                if ($rRow) {
+                    $rk = strtolower(trim((string)($rRow['role_key'] ?? '')));
+                    $rid = (int)($rRow['role_id'] ?? 0);
+                    if ($rid === 99 || in_array($rk, ['owner', 'business_owner', 'super_admin'], true)) {
+                        $isOwnerOrAdmin = true;
+                    }
+                }
+            } catch (Throwable $e) {}
+        }
+
         $confirmedCount = 0; $pendingCount = 0; $onHoldCount = 0; $nextUrgentOrder = null;
         try {
-            $pageScopeSql = ''; $pageScopeParams = [];
-            if (!empty($assignedPageIds)) {
-                $ph = implode(',', array_fill(0, count($assignedPageIds), '?'));
-                $pageScopeSql = " OR ((o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0) AND o.source_landing_page_id IN ({$ph}))";
-                $pageScopeParams = array_values(array_map('intval', $assignedPageIds));
-            }
-
             $dupFilter = " AND o.deleted_at IS NULL AND (o.is_duplicate = 0 OR o.is_duplicate IS NULL)";
 
-            $confSql = "SELECT COUNT(DISTINCT o.id) FROM orders o WHERE {$oTCond}
-                        AND (o.confirmed_by_employee_id = ? OR (o.confirmed_by_employee_id IS NULL AND (o.assigned_employee_id = ?{$pageScopeSql})))
-                        AND LOWER(o.status) IN ('processing', 'confirmed', 'courier', 'shipped', 'delivered')
-                        AND DATE(COALESCE(o.confirmed_at, o.order_date)) = CURDATE(){$dupFilter}";
-            $stmt = $pdo->prepare($confSql);
-            $stmt->execute(array_merge([$employeeId, $employeeId], $pageScopeParams));
-            $confirmedCount = (int)$stmt->fetchColumn();
+            if ($isOwnerOrAdmin) {
+                $confSql = "SELECT COUNT(DISTINCT o.id) FROM orders o WHERE {$oTCond}
+                            AND LOWER(o.status) IN ('processing', 'confirmed', 'courier', 'shipped', 'delivered')
+                            AND DATE(COALESCE(o.confirmed_at, o.order_date)) = CURDATE(){$dupFilter}";
+                $stmt = $pdo->prepare($confSql);
+                $stmt->execute();
+                $confirmedCount = (int)$stmt->fetchColumn();
 
-            $backlogSql = "SELECT LOWER(o.status) as st, COUNT(DISTINCT o.id) as cnt FROM orders o WHERE {$oTCond}
-                           AND (o.assigned_employee_id = ?{$pageScopeSql}) AND LOWER(o.status) IN ('new', 'pending', 'on_hold', 'hold'){$dupFilter}
-                           GROUP BY LOWER(o.status)";
-            $stmt = $pdo->prepare($backlogSql);
-            $stmt->execute(array_merge([$employeeId], $pageScopeParams));
-            foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
-                $st = strtolower($row['st'] ?? ''); $c = (int)$row['cnt'];
-                if ($st === 'new' || $st === 'pending') $pendingCount += $c;
-                elseif ($st === 'on_hold' || $st === 'hold') $onHoldCount += $c;
+                $backlogSql = "SELECT LOWER(o.status) as st, COUNT(DISTINCT o.id) as cnt FROM orders o WHERE {$oTCond}
+                               AND LOWER(o.status) IN ('new', 'pending', 'on_hold', 'hold'){$dupFilter}
+                               GROUP BY LOWER(o.status)";
+                $stmt = $pdo->prepare($backlogSql);
+                $stmt->execute();
+                foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
+                    $st = strtolower($row['st'] ?? ''); $c = (int)$row['cnt'];
+                    if ($st === 'new' || $st === 'pending') $pendingCount += $c;
+                    elseif ($st === 'on_hold' || $st === 'hold') $onHoldCount += $c;
+                }
+
+                $urgentSql = "SELECT o.id, o.order_number, o.customer_name, o.customer_phone, o.total_amount, o.order_date
+                              FROM orders o WHERE {$oTCond} AND LOWER(o.status) IN ('new', 'pending'){$dupFilter}
+                              ORDER BY o.order_date ASC, o.id ASC LIMIT 1";
+                $stmt = $pdo->prepare($urgentSql);
+                $stmt->execute();
+                $urgent = $stmt->fetch(PDO::FETCH_ASSOC);
+            } else {
+                $pageScopeSql = ''; $pageScopeParams = [];
+                if (!empty($assignedPageIds)) {
+                    $ph = implode(',', array_fill(0, count($assignedPageIds), '?'));
+                    $pageScopeSql = " OR ((o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0) AND o.source_landing_page_id IN ({$ph}))";
+                    $pageScopeParams = array_values(array_map('intval', $assignedPageIds));
+                }
+
+                $confSql = "SELECT COUNT(DISTINCT o.id) FROM orders o WHERE {$oTCond}
+                            AND (o.confirmed_by_employee_id = ? OR (o.confirmed_by_employee_id IS NULL AND (o.assigned_employee_id = ?{$pageScopeSql})))
+                            AND LOWER(o.status) IN ('processing', 'confirmed', 'courier', 'shipped', 'delivered')
+                            AND DATE(COALESCE(o.confirmed_at, o.order_date)) = CURDATE(){$dupFilter}";
+                $stmt = $pdo->prepare($confSql);
+                $stmt->execute(array_merge([$employeeId, $employeeId], $pageScopeParams));
+                $confirmedCount = (int)$stmt->fetchColumn();
+
+                $backlogSql = "SELECT LOWER(o.status) as st, COUNT(DISTINCT o.id) as cnt FROM orders o WHERE {$oTCond}
+                               AND (o.assigned_employee_id = ?{$pageScopeSql}) AND LOWER(o.status) IN ('new', 'pending', 'on_hold', 'hold'){$dupFilter}
+                               GROUP BY LOWER(o.status)";
+                $stmt = $pdo->prepare($backlogSql);
+                $stmt->execute(array_merge([$employeeId], $pageScopeParams));
+                foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
+                    $st = strtolower($row['st'] ?? ''); $c = (int)$row['cnt'];
+                    if ($st === 'new' || $st === 'pending') $pendingCount += $c;
+                    elseif ($st === 'on_hold' || $st === 'hold') $onHoldCount += $c;
+                }
+
+                $urgentSql = "SELECT o.id, o.order_number, o.customer_name, o.customer_phone, o.total_amount, o.order_date
+                              FROM orders o WHERE {$oTCond} AND (o.assigned_employee_id = ?{$pageScopeSql}) AND LOWER(o.status) IN ('new', 'pending'){$dupFilter}
+                              ORDER BY o.order_date ASC, o.id ASC LIMIT 1";
+                $stmt = $pdo->prepare($urgentSql);
+                $stmt->execute(array_merge([$employeeId], $pageScopeParams));
+                $urgent = $stmt->fetch(PDO::FETCH_ASSOC);
             }
-
-            $urgentSql = "SELECT o.id, o.order_number, o.customer_name, o.customer_phone, o.total_amount, o.order_date
-                          FROM orders o WHERE {$oTCond} AND (o.assigned_employee_id = ?{$pageScopeSql}) AND LOWER(o.status) IN ('new', 'pending'){$dupFilter}
-                          ORDER BY o.order_date ASC, o.id ASC LIMIT 1";
-            $stmt = $pdo->prepare($urgentSql);
-            $stmt->execute(array_merge([$employeeId], $pageScopeParams));
-            $urgent = $stmt->fetch(PDO::FETCH_ASSOC);
             if ($urgent) {
                 $nextUrgentOrder = [
                     'id' => (int)$urgent['id'], 'order_number' => (string)$urgent['order_number'], 'customer_name' => (string)$urgent['customer_name'],
