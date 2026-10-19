@@ -44,14 +44,6 @@ $isCustomStore = !empty($storeInfo['is_custom']);
 
       <!-- Action Items -->
       <div class="flex shrink-0 items-center gap-2.5">
-        <!-- App Button -->
-        <button id="header-app-install-btn" type="button" class="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-600 hover:bg-rose-100 transition-colors">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/>
-          </svg>
-          <span data-i18n="app"><?= lander_t('app', 'App', 'অ্যাপ') ?></span>
-        </button>
-
         <!-- Track Order Button -->
         <a href="track.php" class="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-neutral-100 px-3 py-1.5 text-xs font-bold text-neutral-700 hover:bg-neutral-200 transition-colors">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-neutral-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

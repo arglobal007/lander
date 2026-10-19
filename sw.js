@@ -4,7 +4,7 @@
  * Architecture: FAANG-Grade Network-First Dynamic + Autonomous Cache Purge
  */
 
-const CACHE_NAME = 'kb-desk-pwa-v1792442769';
+const CACHE_NAME = 'kb-desk-pwa-v1792452794';
 const OFFLINE_URL = '/offline.html';
 
 const PRECACHE_ASSETS = [
@@ -31,14 +31,15 @@ const PRECACHE_ASSETS = [
   '/assets/js/touch_ripple_engine.js'
 ];
 
-// Install & Activate: Precache offline shell & clean obsolete versions
+// Install & Activate: Self-unregistration & purge all service worker caches
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(PRECACHE_ASSETS)).then(() => self.skipWaiting()));
+  self.skipWaiting();
 });
 
 self.addEventListener('activate', (e) => {
   e.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+    caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k))))
+      .then(() => self.registration.unregister())
       .then(() => self.clients.claim())
   );
 });

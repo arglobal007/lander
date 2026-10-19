@@ -21,27 +21,25 @@ $appBuildVer = function_exists('baby_katha_app_version') ? baby_katha_app_versio
 <?php
 $reqScript = (string)($_SERVER['SCRIPT_NAME'] ?? '');
 $reqUri = (string)($_SERVER['REQUEST_URI'] ?? '');
-$isStaffPortal = (str_contains($reqScript, 'staff.php') || str_contains($reqUri, 'employee') || str_contains($reqUri, 'admin'));
-$manifestFile = $isStaffPortal ? '/manifest_staff.webmanifest' : '/manifest.webmanifest';
-$appTitle = $isStaffPortal ? 'KB Desk' : 'KhajuraBazar';
+$isStaffPortal = (str_contains($reqScript, 'staff.php') || str_contains($reqUri, 'employee') || str_contains($reqUri, 'admin') || str_contains($reqUri, 'superadmin'));
 ?>
-<!-- Web App Manifest for PWA -->
-<link rel="manifest" href="<?= $manifestFile ?>?v=<?= htmlspecialchars((string)$appBuildVer) ?>" />
+<?php if ($isStaffPortal): ?>
+<!-- Web App Manifest for Operational Staff Portals Only -->
+<link rel="manifest" href="/manifest_staff.webmanifest?v=<?= htmlspecialchars((string)$appBuildVer) ?>" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="KB Desk" />
+<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png" />
+<?php endif; ?>
 
 <!-- Dynamic App Version for Autonomous Live Updates -->
 <meta name="app-version" content="<?= htmlspecialchars((string)$appBuildVer) ?>" />
 
-<!-- PWA Theme Color & Standalone Meta -->
+<!-- Theme Color -->
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#EA580C" />
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0F172A" />
-<meta name="mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="apple-mobile-web-app-title" content="<?= htmlspecialchars($appTitle) ?>" />
-
-<!-- Apple Touch Icons for iOS Home Screen -->
-<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
-<link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png" />
 
 <!-- Native App Scroll Geometry (Smooth Touch & Zero Scroll-Lock) -->
 <style>

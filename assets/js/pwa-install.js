@@ -13,48 +13,45 @@
   const isInAppBrowser = /fban|fbav|instagram|messenger|musical_ly|tiktok|wv|micromessenger/.test(ua);
   const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
 
-  // 1. Service Worker Management: Bypass & Autonomous Cache Purge for Operational Portals
+  // 1. Service Worker & Cache Management: Proactive Autonomous Unregistration
   const pathname = window.location.pathname.toLowerCase();
   const isOpsPortal = ['/employee', '/admin', '/superadmin', 'staff.php'].some(p => pathname.includes(p));
 
-  if (isOpsPortal) {
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.getRegistrations().then((regs) => {
-        for (const reg of regs) {
-          reg.unregister();
-        }
-      });
-    }
-    if ('caches' in window) {
-      caches.keys().then((keys) => {
-        for (const key of keys) {
+  // Clean unregister all service workers across storefront and portals to eliminate rogue PWA prompts and cache traps
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistrations().then((regs) => {
+      for (const reg of regs) {
+        reg.unregister();
+      }
+    }).catch(() => {});
+  }
+
+  // Purge lingering service worker caches
+  if ('caches' in window) {
+    caches.keys().then((keys) => {
+      for (const key of keys) {
+        if (key.includes('kb-desk') || key.includes('pwa') || isOpsPortal) {
           caches.delete(key);
         }
-      });
-    }
-  } else if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/sw.js')
-        .then((reg) => {
-          if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
-          reg.addEventListener('updatefound', () => {
-            const newWorker = reg.installing;
-            if (newWorker) {
-              newWorker.addEventListener('statechange', () => {
-                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                  newWorker.postMessage({ type: 'SKIP_WAITING' });
-                }
-              });
-            }
-          });
-        })
-        .catch((err) => { console.warn('[PWA] Service Worker registration skipped:', err); });
+      }
+    }).catch(() => {});
+  }
+
+  // Instant Controller-Change Auto-Refresh: Reload cleanly if SW claims clients
+  if ('serviceWorker' in navigator) {
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!refreshing) {
+        refreshing = true;
+        window.location.reload();
+      }
     });
   }
 
-  // 2. Capture beforeinstallprompt event (Chrome, Edge, Android)
+  // 2. Capture beforeinstallprompt event (Only on operational staff portals if deferred prompt is needed)
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
+    if (!isOpsPortal) return; // Never show app prompts on customer storefront
     deferredPrompt = e;
     window.kbDeferredInstallPrompt = e;
     revealInstallPrompts();
@@ -69,14 +66,15 @@
   });
 
   function revealInstallPrompts() {
-    document.querySelectorAll('[data-pwa-install-btn], #staff-app-install-btn, #header-app-install-btn, #strip-app-install-btn, #admin-app-install-btn').forEach((el) => {
+    if (!isOpsPortal) return;
+    document.querySelectorAll('[data-pwa-install-btn], #staff-app-install-btn, #admin-app-install-btn').forEach((el) => {
       el.classList.remove('hidden');
       el.removeAttribute('style');
     });
   }
 
   function hideInstallPrompts() {
-    document.querySelectorAll('[data-pwa-install-btn], #staff-app-install-btn').forEach((el) => el.classList.add('hidden'));
+    document.querySelectorAll('[data-pwa-install-btn], #staff-app-install-btn, #admin-app-install-btn').forEach((el) => el.classList.add('hidden'));
   }
 
   // 4. Universal Install Trigger Function
@@ -184,14 +182,16 @@
     }, 3000);
   }
 
-  // 9. Auto-bind click events
+  // 9. Auto-bind click events (Only for staff portals)
   document.addEventListener('DOMContentLoaded', () => {
-    document.querySelectorAll('[data-pwa-install-btn], #staff-app-install-btn, #header-app-install-btn, #strip-app-install-btn').forEach((btn) => {
-      btn.addEventListener('click', (e) => {
-        e.preventDefault();
-        window.triggerKbAppInstall();
+    if (isOpsPortal) {
+      document.querySelectorAll('[data-pwa-install-btn], #staff-app-install-btn, #admin-app-install-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          window.triggerKbAppInstall();
+        });
       });
-    });
+    }
     if (isStandalone) hideInstallPrompts();
   });
 })();

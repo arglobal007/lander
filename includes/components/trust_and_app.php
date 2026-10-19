@@ -44,34 +44,4 @@ require_once dirname(__DIR__) . '/i18n_helper.php';
   </div>
 </section>
 
-<!-- App Install Banner Strip -->
-<div class="border-y border-neutral-200/80 bg-gradient-to-r from-rose-500/10 via-rose-500/5 to-rose-500/10">
-  <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 py-4 sm:flex-row">
-    <div class="flex items-center gap-3 text-center sm:text-left">
-      <div class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-rose-500/15 text-rose-600">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>
-        </svg>
-      </div>
-      <div class="min-w-0">
-        <div class="text-sm font-bold text-rose-600" data-i18n="install_app_title">
-          <?= lander_t('install_app_title', 'Install our App', 'আমাদের App ইনস্টল করুন') ?>
-        </div>
-        <div class="mt-0.5 text-[11px] text-neutral-500" data-i18n="install_app_sub">
-          <?= lander_t('install_app_sub', 'Fast Ordering · Offline Access · Instant Updates', 'দ্রুত অর্ডার · অফলাইন ব্রাউজিং · ইনস্ট্যান্ট নোটিফিকেশন') ?>
-        </div>
-      </div>
-    </div>
 
-    <button 
-      type="button" 
-      id="strip-app-install-btn" 
-      class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-rose-700 active:scale-95 transition-all whitespace-nowrap cursor-pointer"
-    >
-      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/>
-      </svg>
-      <span data-i18n="install_app_btn"><?= lander_t('install_app_btn', 'Install App', 'অ্যাপ ইনস্টল করুন') ?></span>
-    </button>
-  </div>
-</div>
