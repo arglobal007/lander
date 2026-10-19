@@ -63,4 +63,30 @@ if (!defined('BABY_KATHA_APP_VER')) {
     define('BABY_KATHA_APP_VER', baby_katha_app_version());
 }
 
+if (!function_exists('baby_katha_table_has_column')) {
+    function baby_katha_table_has_column(PDO $pdo, string $table, string $column): bool {
+        static $columnCache = [];
+        $key = "{$table}.{$column}";
+        if (isset($columnCache[$key])) {
+            return $columnCache[$key];
+        }
+        try {
+            $stmt = $pdo->prepare("SHOW COLUMNS FROM `{$table}` LIKE ?");
+            $stmt->execute([$column]);
+            $exists = (bool)$stmt->fetchColumn();
+            $columnCache[$key] = $exists;
+            return $exists;
+        } catch (Throwable $e) {
+            return false;
+        }
+    }
+}
+
+// Autonomous 24/7/365 Auto-Healing Background Sync Worker (0ms visitor perception via shutdown hook)
+if (!defined('LANDER_AUTONOMOUS_WORKER_LOADED')) {
+    define('LANDER_AUTONOMOUS_WORKER_LOADED', true);
+    require_once $rootPath . '/includes/services/autonomous_sync_worker.php';
+    AutonomousSyncWorker::sweepIfNeeded(baby_katha_db());
+}
+
 define('LANDER_BOOTSTRAP_LOADED', true);

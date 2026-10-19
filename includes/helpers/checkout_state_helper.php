@@ -10,6 +10,13 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../system/bootstrap.php';
 
+// Zero-stale-cache invariant: guarantees landing page checkout never freezes on old client variants
+if (!headers_sent() && php_sapi_name() !== 'cli') {
+    header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0, post-check=0, pre-check=0');
+    header('Pragma: no-cache');
+    header('Expires: Thu, 01 Jan 1970 00:00:00 GMT');
+}
+
 $themeHelperPath = __DIR__ . '/../landing_checkout_helper.php';
 if (!function_exists('baby_katha_checkout_theme_defaults') && is_file($themeHelperPath)) {
     require_once $themeHelperPath;
@@ -119,7 +126,7 @@ if ($oldPackageId <= 0 || !isset($checkoutProfile['products'][$oldPackageId])) $
 $oldQuantities = $_SESSION['checkout_old_quantities'] ?? [];
 unset($_SESSION['checkout_old_quantities']);
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     require_once __DIR__ . '/landing_order_processor.php';
     LandingOrderProcessor::process($pdo, $checkoutProfile, $deliveryOptions, $productsById, $productSizeOptionsMap, $csrfToken);
 }
