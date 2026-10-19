@@ -41,7 +41,7 @@ $tab = $currentTab ?? 'all';
                     $oid = (int)$p['id'];
                     $cid = (string)($p['consignment_id'] ?: $p['courier_tracking_code']);
                     $hasCid = ($cid !== '');
-                    $attempt = max(1, (int)($p['delivery_attempt'] ?? 1));
+                    $attempt = (int)($p['delivery_attempt'] ?? 0);
                     $phone = (string)$p['customer_phone'];
                     $cleanPhone = preg_replace('/\D+/', '', $phone);
                     $waPhone = str_starts_with($cleanPhone, '88') ? $cleanPhone : ('88' . $cleanPhone);

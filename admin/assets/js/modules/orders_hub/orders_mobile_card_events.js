@@ -12,6 +12,13 @@
             const statusBtn = card.querySelector('[data-status]');
             if (statusBtn) statusBtn.onclick = () => ActionsManager?.openStatusMenu && ActionsManager.openStatusMenu(statusBtn, false);
 
+            card.querySelectorAll('[data-action="copy_order"]').forEach(btn => {
+                btn.onclick = (e) => {
+                    e.stopPropagation();
+                    window.copyToClipboard(order.copy_text || `${order.customer_name || ''}\n${order.customer_phone || ''}\n${order.clean_address || order.shipping_address || ''}\n${order.product_summary || ''}\nCOD: ${order.total_amount || ''}`, btn, e);
+                };
+            });
+
             const editBtn = card.querySelector('[data-action="edit"]');
             if (editBtn) editBtn.onclick = () => typeof window.openAdminEditOrderModal === 'function' && window.openAdminEditOrderModal(order.id);
 

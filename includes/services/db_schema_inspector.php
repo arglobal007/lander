@@ -12,13 +12,21 @@ declare(strict_types=1);
 if (!function_exists('baby_katha_table_has_column')) {
     function baby_katha_table_has_column(PDO $pdo, string $table, string $column): bool
     {
-        try {
-            $table = str_replace('`', '``', $table);
-            $column = str_replace(['`', "'"], '', $column);
-            $sql = sprintf("SHOW COLUMNS FROM `%s` LIKE '%s'", $table, addslashes($column));
-            $stmt = $pdo->query($sql);
+        static $columnCache = [];
+        $cacheKey = strtolower("{$table}.{$column}");
+        if (isset($columnCache[$cacheKey])) {
+            return $columnCache[$cacheKey];
+        }
 
-            return (bool)$stmt->fetch(PDO::FETCH_ASSOC);
+        try {
+            $tableEsc = str_replace('`', '``', $table);
+            $columnEsc = str_replace(['`', "'"], '', $column);
+            $sql = sprintf("SHOW COLUMNS FROM `%s` LIKE '%s'", $tableEsc, addslashes($columnEsc));
+            $stmt = $pdo->query($sql);
+            $res = (bool)$stmt->fetch(PDO::FETCH_ASSOC);
+            $columnCache[$cacheKey] = $res;
+
+            return $res;
         } catch (\Throwable $e) {
             return false;
         }
@@ -28,13 +36,21 @@ if (!function_exists('baby_katha_table_has_column')) {
 if (!function_exists('baby_katha_table_has_index')) {
     function baby_katha_table_has_index(PDO $pdo, string $table, string $index): bool
     {
-        try {
-            $table = str_replace('`', '``', $table);
-            $index = str_replace(['`', "'"], '', $index);
-            $sql = sprintf("SHOW INDEX FROM `%s` WHERE Key_name = '%s'", $table, addslashes($index));
-            $stmt = $pdo->query($sql);
+        static $indexCache = [];
+        $cacheKey = strtolower("{$table}.{$index}");
+        if (isset($indexCache[$cacheKey])) {
+            return $indexCache[$cacheKey];
+        }
 
-            return (bool)$stmt->fetch(PDO::FETCH_ASSOC);
+        try {
+            $tableEsc = str_replace('`', '``', $table);
+            $indexEsc = str_replace(['`', "'"], '', $index);
+            $sql = sprintf("SHOW INDEX FROM `%s` WHERE Key_name = '%s'", $tableEsc, addslashes($indexEsc));
+            $stmt = $pdo->query($sql);
+            $res = (bool)$stmt->fetch(PDO::FETCH_ASSOC);
+            $indexCache[$cacheKey] = $res;
+
+            return $res;
         } catch (\Throwable $e) {
             return false;
         }
@@ -51,6 +67,12 @@ if (!function_exists('baby_katha_has_index')) {
 if (!function_exists('baby_katha_table_has_foreign_key')) {
     function baby_katha_table_has_foreign_key(PDO $pdo, string $table, string $constraint): bool
     {
+        static $fkCache = [];
+        $cacheKey = strtolower("{$table}.{$constraint}");
+        if (isset($fkCache[$cacheKey])) {
+            return $fkCache[$cacheKey];
+        }
+
         try {
             $sql = 'SELECT CONSTRAINT_NAME FROM information_schema.REFERENTIAL_CONSTRAINTS
                     WHERE CONSTRAINT_SCHEMA = DATABASE() AND TABLE_NAME = :table_name AND CONSTRAINT_NAME = :constraint_name
@@ -60,8 +82,10 @@ if (!function_exists('baby_katha_table_has_foreign_key')) {
                 'table_name' => $table,
                 'constraint_name' => $constraint,
             ]);
+            $res = (bool)$stmt->fetch(PDO::FETCH_ASSOC);
+            $fkCache[$cacheKey] = $res;
 
-            return (bool)$stmt->fetch(PDO::FETCH_ASSOC);
+            return $res;
         } catch (\Throwable $e) {
             return false;
         }

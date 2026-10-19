@@ -5,10 +5,6 @@ require_once __DIR__ . '/../includes/config.php';
 require_once __DIR__ . '/../includes/functions.php';
 require_once __DIR__ . '/helpers.php';
 
-if (!empty($LANDER_TRACKING_SNIPPET_MODE)) {
-    return ['head' => '', 'body' => ''];
-}
-
 header('Content-Type: application/json');
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -31,8 +27,16 @@ if (!is_array($payload)) {
     exit;
 }
 
-$pixelId = '111222333444';
-$accessToken = 'EAATT7NmMZBOYBPzLL3k6aWpfPs9bxt6lv9bNPQPpoQ66zlU04kjRlisRZCrbNO9GaNHH2pZAQwsE4RDg4SXzc0Rb4NHwg9ZCEGOoeOtoiNY85gcBrl6m0KZA4W1ZBm24Iv2GTfC4CPYBj3vOVP1KWsUTu5x4dRZCbgeYZCsUC7AbOgfpLC2UAUHso5toQ60f9SzaMwZDZD';
+// 1. Resolve Pixel ID & Access Token dynamically from payload or fallback helpers
+$pixelId = trim((string)($payload['pixel_id'] ?? ''));
+if ($pixelId === '' && function_exists('baby_katha_meta_pixel_id')) {
+    $pixelId = trim(baby_katha_meta_pixel_id());
+}
+
+$accessToken = trim((string)($payload['access_token'] ?? ''));
+if ($accessToken === '' && function_exists('baby_katha_meta_capi_token')) {
+    $accessToken = trim(baby_katha_meta_capi_token());
+}
 
 if ($pixelId === '' || $accessToken === '') {
     http_response_code(412);
@@ -55,11 +59,37 @@ $hash = static function (?string $value): ?string {
     return hash('sha256', strtolower($value));
 };
 
+$hashPhone = static function (?string $phone): ?string {
+    $digits = preg_replace('/\D+/', '', (string)$phone);
+    if ($digits === '') {
+        return null;
+    }
+    if (str_starts_with($digits, '01')) {
+        $digits = '88' . $digits;
+    }
+    return hash('sha256', $digits);
+};
+
+// Client IP & User Agent (Prioritize customer data forwarded from thank_you.php)
+$clientIp = trim((string)($userDataRaw['client_ip_address'] ?? $_SERVER['HTTP_CF_CONNECTING_IP'] ?? $_SERVER['HTTP_X_FORWARDED_FOR'] ?? $_SERVER['REMOTE_ADDR'] ?? ''));
+if ($clientIp !== '' && str_contains($clientIp, ',')) {
+    $clientIp = trim(explode(',', $clientIp)[0]);
+}
+
+$clientUserAgent = trim((string)($userDataRaw['client_user_agent'] ?? $_SERVER['HTTP_USER_AGENT'] ?? ''));
+
 $userData = array_filter([
     'em' => $hash($userDataRaw['email'] ?? null),
-    'ph' => $hash($userDataRaw['phone'] ?? null),
-    'client_user_agent' => $_SERVER['HTTP_USER_AGENT'] ?? null,
-    'client_ip_address' => $_SERVER['REMOTE_ADDR'] ?? null,
+    'ph' => $hashPhone($userDataRaw['phone'] ?? null),
+    'fn' => $hash($userDataRaw['fn'] ?? null),
+    'ln' => $hash($userDataRaw['ln'] ?? null),
+    'ct' => $hash($userDataRaw['ct'] ?? null),
+    'st' => $hash($userDataRaw['st'] ?? null),
+    'country' => $hash($userDataRaw['country'] ?? 'bd'),
+    'fbp' => !empty($userDataRaw['fbp']) ? trim((string)$userDataRaw['fbp']) : ($_COOKIE['_fbp'] ?? null),
+    'fbc' => !empty($userDataRaw['fbc']) ? trim((string)$userDataRaw['fbc']) : ($_COOKIE['_fbc'] ?? null),
+    'client_user_agent' => $clientUserAgent !== '' ? $clientUserAgent : null,
+    'client_ip_address' => $clientIp !== '' ? $clientIp : null,
 ]);
 
 $event = [
@@ -72,8 +102,14 @@ $event = [
     'custom_data' => $customData,
 ];
 
-$endpoint = sprintf('https://graph.facebook.com/v18.0/%s/events', rawurlencode($pixelId));
-$body = json_encode(['data' => [$event], 'test_event_code' => $payload['test_event_code'] ?? null], JSON_UNESCAPED_SLASHES);
+$requestData = ['data' => [$event]];
+$testEventCode = trim((string)($payload['test_event_code'] ?? ''));
+if ($testEventCode !== '') {
+    $requestData['test_event_code'] = $testEventCode;
+}
+
+$endpoint = sprintf('https://graph.facebook.com/v21.0/%s/events', rawurlencode($pixelId));
+$body = json_encode($requestData, JSON_UNESCAPED_SLASHES);
 
 $ch = curl_init($endpoint);
 curl_setopt_array($ch, [
@@ -94,7 +130,7 @@ curl_close($ch);
 
 if ($errno !== 0) {
     baby_katha_tracking_log('capi.dispatch.error', [
-        'level' => 'Elite',
+        'level' => 'Robust',
         'pixel_id' => $pixelId,
         'event_id' => $eventId,
         'error' => $errno,
@@ -105,7 +141,7 @@ if ($errno !== 0) {
 }
 
 baby_katha_tracking_log('capi.dispatch.success', [
-    'level' => 'Elite',
+    'level' => 'Robust',
     'pixel_id' => $pixelId,
     'event_id' => $eventId,
     'status' => $status,

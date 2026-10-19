@@ -49,108 +49,21 @@ function getSelectedOrderIds() {
 }
 
 async function bulkDispatchOrders(provider = 'pathao') {
-    const ids = getSelectedOrderIds();
-    if (ids.length === 0) {
-        if (typeof showToast === 'function') {
-            showToast('অনুগ্রহ করে অন্তত ১টি অর্ডার সিলেক্ট করুন', 'error');
-        } else {
-            alert('অনুগ্রহ করে অন্তত ১টি অর্ডার সিলেক্ট করুন');
-        }
-        return;
-    }
-
-    const provName = provider === 'pathao' ? 'পাঠাও (Pathao Aladdin)' : 'স্টেডফাস্ট (Steadfast)';
-    const overlay = document.getElementById('bulkDispatchOverlay');
-    const progText = document.getElementById('bulkDispatchProgressText');
-
-    if (overlay) {
-        if (progText) progText.textContent = `${ids.length}টি অর্ডার ${provName} সার্ভিসে স্বয়ংক্রিয়ভাবে জোন ম্যাপিং ও বুকিং হচ্ছে...`;
-        overlay.classList.remove('hidden');
-    }
-
-    let csrf = getBulkCsrfToken();
-
-    try {
-        let resp = await fetch('api/ajax_bulk_dispatch.php', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                csrf_token: csrf,
-                order_ids: ids,
-                provider: provider
-            })
-        });
-
-        let data = await resp.json();
-
-        // Transparent CSRF Auto-Healing
-        if (data && data.csrf_expired) {
-            try {
-                const hb = await fetch('api/csrf_heartbeat.php');
-                const hbData = await hb.json();
-                if (hbData && hbData.success && hbData.csrf_token) {
-                    csrf = hbData.csrf_token;
-                    const metaCsrf = document.querySelector('meta[name="csrf-token"]');
-                    if (metaCsrf) metaCsrf.content = csrf;
-
-                    // Retry once with fresh token
-                    resp = await fetch('api/ajax_bulk_dispatch.php', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            csrf_token: csrf,
-                            order_ids: ids,
-                            provider: provider
-                        })
-                    });
-                    data = await resp.json();
-                }
-            } catch (e) {
-                console.error('CSRF recovery failed', e);
-            }
-        }
-
-        if (overlay) overlay.classList.add('hidden');
-
-        if (data && data.success) {
-            if (typeof showToast === 'function') {
-                showToast(data.message || `${data.successful}টি অর্ডার সফলভাবে বুকিং হয়েছে!`, 'success');
-            }
-
-            // Instant 1-Click Sticker Print Window
-            if (data.print_url) {
-                const printWin = window.open(data.print_url, '_blank');
-                if (!printWin) {
-                    console.warn('Popup blocked, print URL:', data.print_url);
-                }
-            }
-
-            setTimeout(() => {
-                location.reload();
-            }, 1200);
-        } else {
-            const err = (data && data.message) ? data.message : 'বাল্ক বুকিং ব্যর্থ হয়েছে।';
-            if (typeof showToast === 'function') {
-                showToast(err, 'error');
-            } else {
-                alert(err);
-            }
-        }
-    } catch (err) {
-        if (overlay) overlay.classList.add('hidden');
-        console.error('Bulk dispatch network error:', err);
-        if (typeof showToast === 'function') {
-            showToast('নেটওয়ার্ক ত্রুটি! অনুগ্রহ করে আবার চেষ্টা করুন।', 'error');
-        } else {
-            alert('নেটওয়ার্ক ত্রুটি! অনুগ্রহ করে আবার চেষ্টা করুন।');
-        }
+    const msg = 'কুরিয়ারে পার্সেল বুকিং শুধুমাত্র অ্যাডমিন প্যানেল থেকে সম্পন্ন করা যায়।';
+    if (typeof showToast === 'function') {
+        showToast(msg, 'warning');
+    } else {
+        alert(msg);
     }
 }
 
 function quickDispatchSingle(orderId, provider = 'pathao') {
-    document.querySelectorAll('.order-select').forEach(cb => { cb.checked = (parseInt(cb.value, 10) === orderId); });
-    updateBulkBar();
-    bulkDispatchOrders(provider);
+    const msg = 'কুরিয়ারে পার্সেল বুকিং শুধুমাত্র অ্যাডমিন প্যানেল থেকে সম্পন্ন করা যায়।';
+    if (typeof showToast === 'function') {
+        showToast(msg, 'warning');
+    } else {
+        alert(msg);
+    }
 }
 
 function bulkPrintStickers() {

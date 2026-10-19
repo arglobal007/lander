@@ -116,11 +116,15 @@
         copyCtmText(elementId, btn) {
             const text = document.getElementById(elementId)?.textContent?.trim();
             if (text && text !== '—') {
-                navigator.clipboard.writeText(text);
-                const orig = btn.innerHTML;
-                btn.innerHTML = '<i class="fa-solid fa-check text-emerald-500"></i>';
-                setTimeout(() => { btn.innerHTML = orig; }, 1500);
-                window.OrdersHub.showToast('কপি করা হয়েছে!', 'success');
+                if (typeof window.copyToClipboard === 'function') {
+                    window.copyToClipboard(text, btn);
+                } else if (navigator.clipboard?.writeText) {
+                    navigator.clipboard.writeText(text);
+                    const orig = btn.innerHTML;
+                    btn.innerHTML = '<i class="fa-solid fa-check text-emerald-500"></i>';
+                    setTimeout(() => { btn.innerHTML = orig; }, 1500);
+                    window.OrdersHub.showToast('কপি করা হয়েছে!', 'success');
+                }
             }
         }
     };

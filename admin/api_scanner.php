@@ -61,6 +61,20 @@ try {
             echo json_encode($sealRes);
             break;
 
+        case 'scan_inspect':
+            $ord = ScannerDispatchService::findOrder($pdo, $query);
+            if (!$ord) {
+                echo json_encode(['success' => false, 'message' => "অর্ডার পাওয়া যায়নি ('{$query}')! সঠিক বারকোড/QR বা নম্বর দিন।"]);
+                exit;
+            }
+            echo json_encode([
+                'success' => true,
+                'action' => 'inspect',
+                'message' => "🔍 পার্সেল তথ্য যাচাই সম্পন্ন (#" . ($ord['order_number'] ?: $ord['id']) . ")",
+                'order' => $ord
+            ]);
+            break;
+
         case 'unseal_pack':
             $ord = ScannerDispatchService::findOrder($pdo, $query);
             if (!$ord) {

@@ -110,7 +110,8 @@ $buildCopyItems = static function(array $itemBadges, array $fallbackItems = []):
                         $itemBadges = array_map(static fn($p) => employee_detect_variant((string)$p, $meta['size']), $items);
                         $copyItems = $buildCopyItems($itemBadges, $items);
                         $copyText = employee_build_copy_text($ord, $copyItems, $meta);
-                        $normStatus = strtolower(trim((string)($ord['status'] ?? 'new')));
+                        $rawStatus = strtolower(trim((string)($ord['status'] ?? 'new')));
+                        $normStatus = in_array($rawStatus, ['new', 'pending'], true) ? 'new' : $rawStatus;
                         $isCourierPushed = employee_is_courier_pushed($ord);
                         $statusBadge = employee_status_badge((string)($ord['status'] ?? 'new'));
                     ?>
@@ -166,7 +167,7 @@ $buildCopyItems = static function(array $itemBadges, array $fallbackItems = []):
                                     <span class="px-1.5 py-0.5 rounded text-[9px] font-black uppercase tracking-wider <?= $prov === 'pathao' ? 'bg-rose-100 text-rose-800 border border-rose-200' : 'bg-emerald-100 text-emerald-800 border border-emerald-200' ?>"><?= htmlspecialchars($prov ?: 'Courier') ?></span>
                                     <div class="flex items-center gap-1 font-mono text-[11px] font-bold text-gray-700 dark:text-gray-300">
                                         <span><?= htmlspecialchars($cid) ?></span>
-                                        <button type="button" onclick="navigator.clipboard.writeText('<?= htmlspecialchars($cid) ?>'); alert('ট্র্যাকিং আইডি কপি হয়েছে!');" class="text-gray-400 hover:text-orange-600 transition" title="কপি করুন"><i class="fas fa-copy text-[10px]"></i></button>
+                                        <button type="button" onclick="window.copyToClipboard('<?= htmlspecialchars($cid) ?>', this, event);" class="text-gray-400 hover:text-orange-600 transition cursor-pointer" title="কপি করুন"><i class="fas fa-copy text-[10px]"></i></button>
                                     </div>
                                 </div>
                             <?php else: ?>

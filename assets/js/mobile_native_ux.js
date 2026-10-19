@@ -132,12 +132,19 @@
     }
   }
 
-  window.addEventListener('offline', function () { showNetworkStatus(false); });
-  window.addEventListener('online', function () { showNetworkStatus(true); });
+  const isOpsPortal = ['/employee', '/admin', '/superadmin', 'staff.php'].some(p => window.location.pathname.toLowerCase().includes(p));
 
-  // Initial check
-  if (typeof navigator.onLine === 'boolean' && !navigator.onLine) {
-    setTimeout(function () { showNetworkStatus(false); }, 1200);
+  // Suppress false offline banners during operations
+  if (!isOpsPortal) {
+    window.addEventListener('offline', function () { showNetworkStatus(false); });
+    window.addEventListener('online', function () { showNetworkStatus(true); });
+
+    // Initial check with 3.5s warm-up to prevent false positives on mobile wake-up
+    setTimeout(function () {
+      if (typeof navigator.onLine === 'boolean' && !navigator.onLine) {
+        showNetworkStatus(false);
+      }
+    }, 3500);
   }
 
   // Initialize on DOM load

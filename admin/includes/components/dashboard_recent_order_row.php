@@ -94,7 +94,7 @@ $cStatLabel = match($cStat) {
         <?php if ($hasCid): ?>
             <div class="flex items-center gap-1">
                 <span class="<?= $provBadge ?> px-1.5 py-0.2 rounded text-[9px] font-black uppercase border"><?= strtoupper($provider ?: 'কুরিয়ার') ?></span>
-                <button type="button" onclick="navigator.clipboard.writeText('<?= $cid ?>'); this.innerText='কপি!'; setTimeout(() => this.innerText='#<?= $cid ?>', 1200);" class="font-mono text-[10px] font-bold text-slate-700 hover:text-orange-600 cursor-pointer" title="কপি করুন">
+                <button type="button" onclick="window.copyToClipboard('<?= $cid ?>', this, event);" class="font-mono text-[10px] font-bold text-slate-700 hover:text-orange-600 cursor-pointer" title="কপি করুন">
                     #<?= htmlspecialchars($cid) ?>
                 </button>
             </div>

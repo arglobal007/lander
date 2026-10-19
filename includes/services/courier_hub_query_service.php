@@ -73,13 +73,24 @@ class CourierHubQueryService
             $params['tenant_id'] = (int)$tenantId;
         }
 
+        $statusFilter = strtolower(trim((string)($filters['status_filter'] ?? 'all')));
+        $dateFilter = strtolower(trim((string)($filters['date_filter'] ?? '')));
+
         $tabMap = [
-            'dispatch_queue' => "LOWER(o.status) IN ('processing', 'confirmed', 'pending')",
+            'dispatch_queue' => ($statusFilter === 'confirmed' || $statusFilter === 'processing')
+                ? "LOWER(o.status) IN ('processing', 'confirmed')"
+                : ($statusFilter === 'pending'
+                    ? "LOWER(o.status) = 'pending'"
+                    : "LOWER(o.status) IN ('processing', 'confirmed', 'pending')"),
             'in_transit'     => "LOWER(o.status) IN ('courier', 'shipped', 'assigned_for_delivery')",
             'delivered'      => "LOWER(o.status) = 'delivered'",
             'returned'       => "LOWER(o.status) IN ('returned', 'canceled', 'return_received')"
         ];
         $where[] = $tabMap[$tab] ?? "LOWER(o.status) IN ('processing', 'confirmed', 'pending', 'courier', 'shipped', 'delivered', 'returned')";
+
+        if ($dateFilter === 'today') {
+            $where[] = "DATE(o.order_date) = CURDATE()";
+        }
 
         if ($provider !== '' && $provider !== 'all') {
             if ($provider === 'unassigned') {
@@ -105,11 +116,31 @@ class CourierHubQueryService
         $sql = "SELECT o.id, o.order_number, o.customer_name, o.customer_phone, o.shipping_address,
                        o.total_amount, o.status, o.order_date, o.courier_provider, o.consignment_id,
                        o.courier_tracking_code, o.courier_status, o.courier_fee, o.dispatched_at,
-                       o.label_printed_at, o.courier_rate, o.trust_badge, o.branch_id, b.branch_name,
+                       o.label_printed_at, o.courier_rate, o.trust_badge, o.branch_id,
+                       COALESCE(b.branch_name, 'পাই স্টোর') AS branch_name,
+                       o.assigned_employee_id,
+                       COALESCE(e.name, 'আনঅ্যাসাইনড') AS assigned_employee_name,
+                       o.source_landing_page_id,
+                       COALESCE(lp.title, lp.filename, '') AS landing_page_title,
+                       o.fb_page_id, o.fb_page_name,
+                       CASE
+                           WHEN o.source_landing_page_id > 0 OR (o.source_filename IS NOT NULL AND o.source_filename != '') THEN 'landing_page'
+                           WHEN o.fb_page_id > 0 OR (o.fb_page_name IS NOT NULL AND o.fb_page_name != '') THEN 'facebook_page'
+                           WHEN (o.notes LIKE '%কল%' OR o.notes LIKE '%call%') THEN 'free_call'
+                           ELSE 'direct'
+                       END AS order_channel,
+                       CASE
+                           WHEN o.source_landing_page_id > 0 OR (o.source_filename IS NOT NULL AND o.source_filename != '') THEN COALESCE(lp.title, lp.filename, 'ল্যান্ডিং পেজ')
+                           WHEN o.fb_page_id > 0 OR (o.fb_page_name IS NOT NULL AND o.fb_page_name != '') THEN COALESCE(o.fb_page_name, 'ফেসবুক পেজ')
+                           WHEN (o.notes LIKE '%কল%' OR o.notes LIKE '%call%') THEN 'ফ্রি কল'
+                           ELSE 'ডাইরেক্ট স্টোর'
+                       END AS channel_title,
                        GROUP_CONCAT(CONCAT(COALESCE(p.name, 'Product'), ' x', oi.quantity) SEPARATOR ', ') AS items_summary,
                        SUM(COALESCE(oi.quantity, 1)) AS total_pieces
                 FROM orders o
                 LEFT JOIN business_branches b ON b.id = o.branch_id
+                LEFT JOIN employees e ON e.id = o.assigned_employee_id
+                LEFT JOIN landing_pages lp ON lp.id = o.source_landing_page_id
                 LEFT JOIN order_items oi ON oi.order_id = o.id
                 LEFT JOIN products p ON p.id = oi.product_id
                 WHERE {$whereSql} GROUP BY o.id ORDER BY o.id DESC LIMIT {$limit}";

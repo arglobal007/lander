@@ -27,7 +27,7 @@ declare(strict_types=1);
                         <p><span class="text-slate-500">Name / Host:</span> <strong class="text-white">@</strong></p>
                         <p><span class="text-slate-500">Points to (Server IP):</span> <strong class="text-blue-400">93.127.173.193</strong></p>
                     </div>
-                    <button type="button" onclick="navigator.clipboard.writeText('93.127.173.193'); showToast('সার্ভার আইপি কপি হয়েছে!');" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 text-[10px] font-bold">কপি আইপি</button>
+                    <button type="button" onclick="window.copyToClipboard('93.127.173.193', this, event);" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 text-[10px] font-bold cursor-pointer">কপি আইপি</button>
                 </div>
                 <div class="border-t border-slate-800 my-1"></div>
                 <p><span class="text-slate-500">Record Type:</span> <strong class="text-emerald-400">CNAME</strong></p>

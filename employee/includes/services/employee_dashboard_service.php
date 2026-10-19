@@ -13,6 +13,7 @@ class EmployeeDashboardService
     private PDO $pdo;
     private int $employeeId;
     private int $tenantId = 1;
+    private bool $isOwnerOrAdmin = false;
     private array $assignedPageIds = [];
 
     public function __construct(PDO $pdo, int $employeeId)
@@ -20,7 +21,28 @@ class EmployeeDashboardService
         $this->pdo = $pdo;
         $this->employeeId = $employeeId;
         $this->loadTenant();
+        $this->resolveOwnerOrAdminStatus();
         $this->loadAssignedPageIds();
+    }
+
+    private function resolveOwnerOrAdminStatus(): void
+    {
+        try {
+            $stmt = $this->pdo->prepare("SELECT e.name, er.role_key, e.role_id FROM employees e LEFT JOIN employee_roles er ON er.id = e.role_id WHERE e.id = ? LIMIT 1");
+            $stmt->execute([$this->employeeId]);
+            $row = $stmt->fetch(PDO::FETCH_ASSOC);
+            if ($row) {
+                $rk = strtolower(trim((string)($row['role_key'] ?? '')));
+                $rid = (int)($row['role_id'] ?? 0);
+                if ($rid === 99 || in_array($rk, ['owner', 'business_owner', 'super_admin'], true)) {
+                    $this->isOwnerOrAdmin = true;
+                } else {
+                    $this->isOwnerOrAdmin = false;
+                }
+            }
+        } catch (Throwable $e) {
+            $this->isOwnerOrAdmin = false;
+        }
     }
 
     private function loadTenant(): void
@@ -56,18 +78,22 @@ class EmployeeDashboardService
     private function getJoinClause(): string
     {
         $fbCond = $this->getTenantCond('lp_fb.');
-        return "LEFT JOIN landing_pages lp ON lp.id = o.source_landing_page_id LEFT JOIN landing_pages lp_fb ON ((o.source_landing_page_id IS NULL OR o.source_landing_page_id = 0) AND o.source_filename IS NOT NULL AND o.source_filename != '' AND lp_fb.filename = o.source_filename AND {$fbCond})";
+        return "LEFT JOIN landing_pages lp ON lp.id = o.source_landing_page_id LEFT JOIN landing_pages lp_fb ON ((o.source_landing_page_id IS NULL OR o.source_landing_page_id = 0) AND o.source_filename IS NOT NULL AND o.source_filename != '' AND (LOWER(lp_fb.filename) = LOWER(o.source_filename) OR LOWER(REPLACE(lp_fb.filename, '.php', '')) = LOWER(REPLACE(o.source_filename, '.php', ''))) AND {$fbCond})";
     }
 
     private function buildScopeCondition(): array
     {
         $tCond = $this->getTenantCond('o.');
+        if ($this->isOwnerOrAdmin) {
+            return ["({$tCond})", []];
+        }
+        $asgnClause = "(o.assigned_employee_id = ? OR EXISTS (SELECT 1 FROM order_assignments oa WHERE oa.order_id = o.id AND oa.employee_id = ?))";
         if (!empty($this->assignedPageIds)) {
             $ph = implode(',', array_fill(0, count($this->assignedPageIds), '?'));
-            $params = array_merge([$this->employeeId], $this->assignedPageIds, $this->assignedPageIds);
-            return ["(o.assigned_employee_id = ? OR ({$tCond} AND (o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0) AND (o.source_landing_page_id IN ($ph) OR ((o.source_landing_page_id IS NULL OR o.source_landing_page_id = 0) AND lp_fb.id IN ($ph)))))", $params];
+            $params = array_merge([$this->employeeId, $this->employeeId], $this->assignedPageIds, $this->assignedPageIds);
+            return ["({$asgnClause} OR ({$tCond} AND (o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0) AND (o.source_landing_page_id IN ($ph) OR ((o.source_landing_page_id IS NULL OR o.source_landing_page_id = 0) AND lp_fb.id IN ($ph)))))", $params];
         }
-        return ["(o.assigned_employee_id = ?)", [$this->employeeId]];
+        return ["({$asgnClause} AND {$tCond})", [$this->employeeId, $this->employeeId]];
     }
 
     public function getExecutiveMetrics(): array
@@ -107,7 +133,7 @@ class EmployeeDashboardService
                 COALESCE(SUM(CASE WHEN (o.branch_id = 2 OR o.branch_code = 'dhaka') THEN o.total_amount ELSE 0 END), 0) as dhaka_cod,
                 COUNT(CASE WHEN (o.branch_id = 1 OR o.branch_code = 'jashore' OR (COALESCE(o.branch_id, 0) != 2 AND COALESCE(o.branch_code, '') != 'dhaka')) THEN 1 END) as jashore_count,
                 COALESCE(SUM(CASE WHEN (o.branch_id = 1 OR o.branch_code = 'jashore' OR (COALESCE(o.branch_id, 0) != 2 AND COALESCE(o.branch_code, '') != 'dhaka')) THEN o.total_amount ELSE 0 END), 0) as jashore_cod
-            FROM orders o {$join} WHERE {$scopeSql} AND {$tCond} AND o.deleted_at IS NULL";
+            FROM orders o {$join} WHERE {$scopeSql} AND {$tCond} AND o.deleted_at IS NULL AND (o.is_duplicate = 0 OR o.is_duplicate IS NULL)";
 
             $stmt = $this->pdo->prepare($sql);
             $stmt->execute($scopeParams);

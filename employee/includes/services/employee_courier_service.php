@@ -22,6 +22,7 @@ class EmployeeCourierService
     private PDO $pdo;
     private int $employeeId;
     private int $tenantId = 1;
+    private bool $isOwnerOrAdmin = false;
     private array $assignedPageIds = [];
 
     public function __construct(PDO $pdo, int $employeeId)
@@ -30,7 +31,28 @@ class EmployeeCourierService
         $this->employeeId = $employeeId;
         CourierDispatchService::ensureSchema($pdo);
         $this->loadTenant();
+        $this->resolveOwnerOrAdminStatus();
         $this->loadAssignedPageIds();
+    }
+
+    private function resolveOwnerOrAdminStatus(): void
+    {
+        try {
+            $stmt = $this->pdo->prepare("SELECT e.name, er.role_key, e.role_id FROM employees e LEFT JOIN employee_roles er ON er.id = e.role_id WHERE e.id = ? LIMIT 1");
+            $stmt->execute([$this->employeeId]);
+            $row = $stmt->fetch(PDO::FETCH_ASSOC);
+            if ($row) {
+                $rk = strtolower(trim((string)($row['role_key'] ?? '')));
+                $rid = (int)($row['role_id'] ?? 0);
+                if ($rid === 99 || in_array($rk, ['owner', 'business_owner', 'super_admin'], true)) {
+                    $this->isOwnerOrAdmin = true;
+                } else {
+                    $this->isOwnerOrAdmin = false;
+                }
+            }
+        } catch (Throwable $e) {
+            $this->isOwnerOrAdmin = false;
+        }
     }
 
     private function loadTenant(): void
@@ -63,12 +85,15 @@ class EmployeeCourierService
     private function getJoinClause(): string
     {
         $fbCond = $this->getTenantCond('lp_fb.');
-        return "LEFT JOIN landing_pages lp ON lp.id = o.source_landing_page_id LEFT JOIN landing_pages lp_fb ON ((o.source_landing_page_id IS NULL OR o.source_landing_page_id = 0) AND o.source_filename IS NOT NULL AND o.source_filename != '' AND lp_fb.filename = o.source_filename AND {$fbCond})";
+        return "LEFT JOIN landing_pages lp ON lp.id = o.source_landing_page_id LEFT JOIN landing_pages lp_fb ON ((o.source_landing_page_id IS NULL OR o.source_landing_page_id = 0) AND o.source_filename IS NOT NULL AND o.source_filename != '' AND (LOWER(lp_fb.filename) = LOWER(o.source_filename) OR LOWER(REPLACE(lp_fb.filename, '.php', '')) = LOWER(REPLACE(o.source_filename, '.php', ''))) AND {$fbCond})";
     }
 
     private function buildScopeSql(): array
     {
         $tCond = $this->getTenantCond('o.');
+        if ($this->isOwnerOrAdmin) {
+            return ["({$tCond})", []];
+        }
         if (!empty($this->assignedPageIds)) {
             $ph = implode(',', array_fill(0, count($this->assignedPageIds), '?'));
             $params = array_merge([$this->employeeId], $this->assignedPageIds, $this->assignedPageIds);
@@ -141,11 +166,20 @@ class EmployeeCourierService
                 'id' => (int)$ord['id'], 'order_number' => (string)$ord['order_number'], 'customer_name' => (string)$ord['customer_name'],
                 'customer_phone' => (string)$ord['customer_phone'], 'total_amount' => (float)$ord['total_amount'], 'courier_provider' => $provider,
                 'consignment_id' => $cid, 'courier_tracking_code' => (string)($ord['courier_tracking_code'] ?? ''),
-                'courier_status' => (string)($ord['courier_status'] ?? $liveData['status']), 'delivery_attempt' => (int)($ord['delivery_attempt'] ?? 1),
+                'courier_status' => (string)($ord['courier_status'] ?? $liveData['status']), 'delivery_attempt' => (int)($ord['delivery_attempt'] ?? 0),
                 'rider_phone' => (string)($ord['rider_phone'] ?? ''), 'notes' => (string)($ord['notes'] ?? ''),
             ],
             'live' => $liveData,
             'public_url' => 'https://khajurabazar.store/track.php?q=' . urlencode((string)($ord['order_number'] ?: $ord['customer_phone'])),
         ];
+    }
+
+    public function getActiveCourierOrderIds(int $limit = 40): array
+    {
+        [$scopeSql, $scopeParams] = $this->buildScopeSql();
+        $del = TrashService::hasDeletedAtColumn($this->pdo) ? ' AND o.deleted_at IS NULL ' : '';
+        $stmt = $this->pdo->prepare("SELECT o.id FROM orders o {$this->getJoinClause()} WHERE (o.consignment_id IS NOT NULL AND o.consignment_id != '') AND o.status IN ('courier', 'in_transit', 'assigned_for_delivery', 'on_hold') {$del} AND {$scopeSql} ORDER BY (o.last_synced_at IS NULL) DESC, o.last_synced_at ASC, o.id DESC LIMIT " . (int)$limit);
+        $stmt->execute($scopeParams);
+        return array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN) ?: []);
     }
 }

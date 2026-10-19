@@ -4,7 +4,7 @@
  * Strictly < 250 lines (FAANG modular rule).
  */
 const CourierHub = (() => {
-    let activeTab = 'dispatch_queue', parcels = [], logs = [], selectedIds = new Set(), debounceTimer = null;
+    let activeTab = 'dispatch_queue', parcels = [], logs = [], selectedIds = new Set(), debounceTimer = null, statusFilter = 'confirmed', dateFilter = '';
     const fmt = (n) => Number(n || 0).toLocaleString('en-IN');
     const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -19,7 +19,7 @@ const CourierHub = (() => {
             const res = await fetch('api_courier_hub.php', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ action: 'list', tab: activeTab, provider, branch_id: branchId, search })
+                body: JSON.stringify({ action: 'list', tab: activeTab, provider, branch_id: branchId, search, status_filter: statusFilter, date_filter: dateFilter })
             });
             const data = await res.json();
             if (!data.success) throw new Error(data.message || 'Failed to load');
@@ -31,6 +31,10 @@ const CourierHub = (() => {
             if (selAll) selAll.checked = false;
 
             renderSummary(data.summary || {});
+            window.CourierHubBreakdown?.render('hub-breakdown-container', parcels, () => {
+                renderTable();
+                updateSelectionSummary();
+            });
             renderTable();
             renderLogs();
             updateSelectionSummary();
@@ -76,7 +80,8 @@ const CourierHub = (() => {
     }
 
     function renderTable() {
-        if (window.CourierHubRenderer) CourierHubRenderer.renderTable(parcels, selectedIds);
+        const displayList = window.CourierHubBreakdown ? window.CourierHubBreakdown.filterParcels(parcels) : parcels;
+        if (window.CourierHubRenderer) CourierHubRenderer.renderTable(displayList, selectedIds);
     }
 
     function renderLogs() {
@@ -84,11 +89,39 @@ const CourierHub = (() => {
     }
 
     function toggleRow(id, checked) { checked ? selectedIds.add(Number(id)) : selectedIds.delete(Number(id)); updateSelectionSummary(); }
-    function toggleAll(checked) { selectedIds.clear(); if (checked) parcels.forEach((p) => selectedIds.add(Number(p.id))); renderTable(); updateSelectionSummary(); }
+    function toggleAll(checked) {
+        selectedIds.clear();
+        const displayList = window.CourierHubBreakdown ? window.CourierHubBreakdown.filterParcels(parcels) : parcels;
+        if (checked) displayList.forEach((p) => selectedIds.add(Number(p.id)));
+        renderTable();
+        updateSelectionSummary();
+    }
     function updateSelectionSummary() {
         const cntEl = document.getElementById('hub-selected-count'), codEl = document.getElementById('hub-selected-cod');
         let totalCod = 0; parcels.forEach((p) => { if (selectedIds.has(Number(p.id))) totalCod += Number(p.total_amount || 0); });
         if (cntEl) cntEl.textContent = selectedIds.size; if (codEl) codEl.textContent = fmt(totalCod);
+    }
+
+    function setStatusFilter(s) {
+        statusFilter = s;
+        document.querySelectorAll('.hub-status-pill').forEach(b => {
+            const match = b.getAttribute('data-status') === s;
+            b.className = match
+                ? 'hub-status-pill px-3 py-1.5 rounded-xl text-xs font-black transition bg-emerald-600 text-white shadow-xs flex items-center gap-1.5'
+                : 'hub-status-pill px-3 py-1.5 rounded-xl text-xs font-bold transition bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 flex items-center gap-1.5';
+        });
+        reload();
+    }
+
+    function setDateFilter(d) {
+        dateFilter = (dateFilter === d ? '' : d);
+        document.querySelectorAll('.hub-date-pill').forEach(b => {
+            const match = (dateFilter === b.getAttribute('data-date'));
+            b.className = match
+                ? 'hub-date-pill px-3 py-1.5 rounded-xl text-xs font-black transition bg-orange-600 text-white shadow-xs flex items-center gap-1.5'
+                : 'hub-date-pill px-3 py-1.5 rounded-xl text-xs font-bold transition bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 flex items-center gap-1.5';
+        });
+        reload();
     }
 
     async function pushSingle(id, prov) { selectedIds.clear(); selectedIds.add(Number(id)); await pushSelected(prov); }
@@ -140,13 +173,41 @@ const CourierHub = (() => {
         if (window.OrderSyncBus) {
             window.OrderSyncBus.subscribe(() => debouncedReload());
         }
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('#hub-print-dropdown')) {
+                document.getElementById('hub-print-menu')?.classList.add('hidden');
+            }
+        });
     });
     return {
         reload, debouncedReload, switchTab, filterByProvider, toggleRow, toggleAll,
-        pushSingle, pushSelected, attachCid, syncSelectedStatus,
-        printLabels: () => { const list = selectedIds.size ? parcels.filter((p) => selectedIds.has(Number(p.id))) : parcels; CourierHubHelpers.printLabels(list); setTimeout(reload, 1000); },
-        shareStickerLink: () => { const list = selectedIds.size ? parcels.filter((p) => selectedIds.has(Number(p.id))) : parcels; CourierHubHelpers.shareStickerLink(list); },
-        copyPackingSheet: () => { const list = selectedIds.size ? parcels.filter((p) => selectedIds.has(Number(p.id))) : parcels; CourierHubHelpers.copyPackingSheet(list); },
+        pushSingle, pushSelected, attachCid, syncSelectedStatus, setStatusFilter, setDateFilter,
+        printLabels: (layout = '15') => {
+            const displayList = window.CourierHubBreakdown ? window.CourierHubBreakdown.filterParcels(parcels) : parcels;
+            const list = selectedIds.size ? displayList.filter((p) => selectedIds.has(Number(p.id))) : displayList;
+            CourierHubHelpers.printLabels(list, layout);
+            setTimeout(reload, 1000);
+        },
+        exportPackingCsv: () => {
+            const displayList = window.CourierHubBreakdown ? window.CourierHubBreakdown.filterParcels(parcels) : parcels;
+            const list = selectedIds.size ? displayList.filter((p) => selectedIds.has(Number(p.id))) : displayList;
+            CourierHubHelpers.exportPackingCsv(list);
+        },
+        printPackingDocument: () => {
+            const displayList = window.CourierHubBreakdown ? window.CourierHubBreakdown.filterParcels(parcels) : parcels;
+            const list = selectedIds.size ? displayList.filter((p) => selectedIds.has(Number(p.id))) : displayList;
+            CourierHubHelpers.openPackingDocument(list);
+        },
+        shareStickerLink: () => {
+            const displayList = window.CourierHubBreakdown ? window.CourierHubBreakdown.filterParcels(parcels) : parcels;
+            const list = selectedIds.size ? displayList.filter((p) => selectedIds.has(Number(p.id))) : displayList;
+            CourierHubHelpers.shareStickerLink(list);
+        },
+        copyPackingSheet: () => {
+            const displayList = window.CourierHubBreakdown ? window.CourierHubBreakdown.filterParcels(parcels) : parcels;
+            const list = selectedIds.size ? displayList.filter((p) => selectedIds.has(Number(p.id))) : displayList;
+            CourierHubHelpers.copyPackingSheet(list);
+        },
         runApiTest: (p) => CourierHubHelpers.runApiTest(p),
         trackSingleParcel: (e) => CourierHubHelpers.trackSingleParcel(e),
         submitManualEntry: (e) => CourierHubHelpers.submitManualEntry(e, () => { switchTab('in_transit'); reload(); }),

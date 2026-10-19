@@ -32,7 +32,7 @@ function openAdminEditOrderModal(orderId) {
             $('adminEditCustomerPhone').value = o.customer_phone || '';
             $('adminEditShippingAddress').value = o.clean_shipping_address || o.shipping_address || '';
             $('adminEditCustomerSize').value = o.customer_size || '';
-            $('adminEditCustomerColor').value = '';
+            $('adminEditCustomerColor').value = o.customer_color || '';
             $('adminEditCustomerNote').value = o.customer_note || '';
 
             let shipFee = 60;

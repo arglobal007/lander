@@ -52,6 +52,17 @@ final class FacebookApiPageHandler
                 $pageId = (int)($_POST['page_id'] ?? 0);
                 $employeeId = (int)($_POST['employee_id'] ?? 0);
                 if (!$pageId || !$employeeId) throw new Exception('পেজ ও কর্মী নির্বাচন আবশ্যক।');
+
+                // Multi-Tenant Isolation Guards: Verify page belongs to this tenant
+                $chkPage = baby_katha_db()->prepare("SELECT id FROM fb_pages WHERE id = ? AND tenant_id = ? LIMIT 1");
+                $chkPage->execute([$pageId, $tenantId]);
+                if (!$chkPage->fetchColumn()) throw new Exception('অবৈধ পেজ অথবা এই পেজে আপনার অ্যাক্সেস নেই।');
+
+                // Verify employee belongs strictly to this tenant
+                $chkEmp = baby_katha_db()->prepare("SELECT id FROM employees WHERE id = ? AND tenant_id = ? AND is_active = 1 LIMIT 1");
+                $chkEmp->execute([$employeeId, $tenantId]);
+                if (!$chkEmp->fetchColumn()) throw new Exception('অবৈধ কর্মী বা এই দোকানের কোনো কর্মী নয়।');
+
                 $ins = baby_katha_db()->prepare("INSERT INTO fb_page_assignments (tenant_id, page_id, employee_id, role) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE role = VALUES(role)");
                 $ins->execute([$tenantId, $pageId, $employeeId, trim($_POST['role'] ?? 'operator')]);
                 echo json_encode(['ok' => true, 'message' => 'কর্মী পেজে সফলভাবে যুক্ত হয়েছেন!']);

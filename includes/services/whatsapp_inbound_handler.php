@@ -59,8 +59,15 @@ class WhatsAppInboundHandler
             $cStmt->execute([$convId]);
             $aiMode = $cStmt->fetchColumn() ?: 'ai_active';
 
+            require_once __DIR__ . '/whatsapp_order_verifier_service.php';
+            $orderVerResult = WhatsAppOrderVerifierService::processCustomerResponse($pdo, $tenantId, $fromWaId, $text);
+
             $aiReply = null;
-            if ($aiMode === 'ai_active') {
+            if ($orderVerResult !== null && !empty($orderVerResult['reply'])) {
+                $aiReply = $orderVerResult['reply'];
+                InboxService::sendMessage($pdo, $tenantId, $convId, 'ai', $aiReply);
+                WhatsAppCloudService::sendMessage($pdo, $tenantId, $fromWaId, $aiReply);
+            } elseif ($aiMode === 'ai_active') {
                 $copilot = AiKnowledgeService::generateCoPilotSuggestions($pdo, $tenantId, [
                     ['sender_type' => 'customer', 'message_text' => $text]
                 ], $custName);

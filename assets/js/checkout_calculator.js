@@ -24,6 +24,7 @@
         const summaryProductPrice = get('summary-product-price'), summarySubtotal = get('summary-subtotal');
         const summaryDelivery = get('summary-delivery'), summaryTotal = get('summary-total'), btnTotal = get('btn-total');
         const sizeCard = get('size-options-card'), sizeOptionsList = get('size-options-list');
+        const summarySizeCard = get('summary-size-options-card'), summarySizeOptionsList = get('summary-size-options-list');
 
         const formatAmount = (value) => {
             const number = Number.isFinite(value) ? value : parseFloat(value) || 0;
@@ -41,33 +42,56 @@
         }
 
         function renderSizeOptions(options) {
-            if (!sizeCard || !sizeOptionsList) return;
-            const previousValue = form.querySelector('input[name="size"]:checked')?.value || '';
+            const previousValue = form.querySelector('input[name="size"]:checked')?.value 
+                || form.querySelector('input[name="size_summary"]:checked')?.value || '';
             const safeOptions = Array.isArray(options) ? options : [];
 
             if (!safeOptions.length) {
-                sizeCard.style.display = 'none';
-                sizeOptionsList.innerHTML = '';
+                if (sizeCard) sizeCard.style.display = 'none';
+                if (sizeOptionsList) sizeOptionsList.innerHTML = '';
+                if (summarySizeCard) summarySizeCard.style.display = 'none';
+                if (summarySizeOptionsList) summarySizeOptionsList.innerHTML = '';
                 return;
             }
 
-            sizeCard.style.display = '';
-            sizeOptionsList.innerHTML = safeOptions.map((option, index) => {
-                const label = String(option?.label ?? '').trim();
-                const value = String(option?.value ?? '').trim() || label;
-                if (!label) return '';
-                const optionId = `size-option-dynamic-${index}`;
-                const isChecked = previousValue ? (previousValue === value) : (index === 0);
-                return `
-                    <label class="flex items-center gap-2 text-base font-medium text-[var(--secondary-color)] cursor-pointer" for="${optionId}">
-                        <input type="radio" id="${optionId}" name="size" value="${escapeHtml(value)}" class="h-4 w-4 text-[var(--primary-color)] border-gray-300 focus:ring-[var(--primary-color)]" ${isChecked ? 'checked' : ''}>
-                        <span>${escapeHtml(label)}</span>
-                    </label>`;
-            }).join('');
+            if (sizeCard) {
+                sizeCard.style.display = '';
+                if (sizeOptionsList) {
+                    sizeOptionsList.innerHTML = safeOptions.map((option, index) => {
+                        const label = String(option?.label ?? '').trim();
+                        const value = String(option?.value ?? '').trim() || label;
+                        if (!label) return '';
+                        const optionId = `size-option-dynamic-${index}`;
+                        const isChecked = previousValue ? (previousValue === value) : (index === 0);
+                        return `
+                            <label class="flex items-center gap-2 text-base font-medium text-[var(--secondary-color)] cursor-pointer" for="${optionId}">
+                                <input type="radio" id="${optionId}" name="size" value="${escapeHtml(value)}" class="h-4 w-4 text-[var(--primary-color)] border-gray-300 focus:ring-[var(--primary-color)]" ${isChecked ? 'checked' : ''}>
+                                <span>${escapeHtml(label)}</span>
+                            </label>`;
+                    }).join('');
+                }
+            }
+
+            if (summarySizeCard) {
+                summarySizeCard.style.display = '';
+                if (summarySizeOptionsList) {
+                    summarySizeOptionsList.innerHTML = safeOptions.map((option, index) => {
+                        const label = String(option?.label ?? '').trim();
+                        const value = String(option?.value ?? '').trim() || label;
+                        if (!label) return '';
+                        const isChecked = previousValue ? (previousValue === value) : (index === 0);
+                        return `
+                            <label class="summary-size-pill flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-2 border-gray-200 bg-white text-xs font-bold text-gray-700 cursor-pointer transition-all duration-150 hover:border-orange-400 has-[:checked]:border-orange-500 has-[:checked]:bg-orange-500 has-[:checked]:text-white has-[:checked]:shadow-xs">
+                                <input type="radio" name="size_summary" value="${escapeHtml(value)}" class="h-3.5 w-3.5 accent-orange-500 cursor-pointer" ${isChecked ? 'checked' : ''}>
+                                <span>${escapeHtml(label)}</span>
+                            </label>`;
+                    }).join('');
+                }
+            }
         }
 
         function refreshSizeOptionsForSelectedPackage() {
-            if (!sizeCard || !sizeOptionsList) return;
+            if (!sizeCard && !summarySizeCard) return;
             const selectedPackage = form.querySelector('input[name="package"]:checked');
             if (!selectedPackage) { renderSizeOptions([]); return; }
             const rawOptions = productSizeOptionsMap[selectedPackage.value];
@@ -110,6 +134,18 @@
             if (e.target.name === 'package' || e.target.name === 'delivery_area') {
                 if (e.target.name === 'package') refreshSizeOptionsForSelectedPackage();
                 updateSummary();
+            } else if (e.target.name === 'size_summary') {
+                const escapedVal = e.target.value.replace(/"/g, '\\"');
+                const targetRadio = form.querySelector(`input[name="size"][value="${escapedVal}"]`);
+                if (targetRadio && !targetRadio.checked) {
+                    targetRadio.checked = true;
+                }
+            } else if (e.target.name === 'size') {
+                const escapedVal = e.target.value.replace(/"/g, '\\"');
+                const summaryRadio = form.querySelector(`input[name="size_summary"][value="${escapedVal}"]`);
+                if (summaryRadio && !summaryRadio.checked) {
+                    summaryRadio.checked = true;
+                }
             }
         });
 
@@ -142,7 +178,29 @@
             });
         });
 
+        let isOrderSubmitting = false;
+
         form.addEventListener('submit', function(e) {
+            if (isOrderSubmitting) {
+                e.preventDefault();
+                return false;
+            }
+
+            const sizeVal = form.querySelector('input[name="size"]:checked')?.value || form.querySelector('input[name="size_summary"]:checked')?.value;
+            if (sizeVal) {
+                let mainRadio = form.querySelector('input[name="size"]:checked');
+                if (!mainRadio) {
+                    let hiddenSize = form.querySelector('input[type="hidden"][name="size"]');
+                    if (!hiddenSize) {
+                        hiddenSize = document.createElement('input');
+                        hiddenSize.type = 'hidden';
+                        hiddenSize.name = 'size';
+                        form.appendChild(hiddenSize);
+                    }
+                    hiddenSize.value = sizeVal;
+                }
+            }
+
             const phoneEl = form.querySelector('#phone');
             const clean = window.KBPhoneSanitizer 
                 ? window.KBPhoneSanitizer.normalize(phoneEl ? phoneEl.value : '') 
@@ -157,8 +215,20 @@
                 if (phoneEl) { phoneEl.focus(); phoneEl.classList.add('border-red-500'); }
                 return false;
             }
-            const sBtn = document.getElementById('submit-order-btn'), sTxt = document.getElementById('submit-btn-text');
-            if (sBtn && !sBtn.disabled) {
+
+            const addressEl = form.querySelector('textarea[name="address"], input[name="address"], #address');
+            const addressVal = addressEl ? addressEl.value.trim() : '';
+            if (addressVal.length < 10) {
+                e.preventDefault();
+                alert('অনুগ্রহ করে আপনার পূর্ণ ডেলিভারি ঠিকানা দিন (যেমন: গ্রাম/রোড, থানা ও জেলাসহ কমপক্ষে ১০ অক্ষর)।');
+                if (addressEl) { addressEl.focus(); addressEl.classList.add('border-red-500'); }
+                return false;
+            }
+
+            isOrderSubmitting = true;
+            const sBtn = document.getElementById('submit-order-btn') || form.querySelector('button[type="submit"]');
+            const sTxt = document.getElementById('submit-btn-text');
+            if (sBtn) {
                 sBtn.disabled = true;
                 sBtn.classList.add('opacity-80', 'cursor-not-allowed');
                 if (sTxt) sTxt.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i> অর্ডার প্রসেস হচ্ছে...';

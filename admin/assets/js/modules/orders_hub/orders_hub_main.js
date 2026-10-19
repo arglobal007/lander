@@ -93,16 +93,22 @@
         window.refreshOrders = refreshOrders;
         window.filterOrdersByKpi = (status, isToday = false) => window.filterByEmployeeAndStatus(0, status, isToday);
 
-        window.filterByEmployeeAndStatus = (empId = 0, status = 'all', isToday = false) => {
+        window.filterByEmployeeAndStatus = (empId = 0, status = 'all', isToday = false, startDate = '', endDate = '') => {
             if (status === 'shipped' || status === 'in_transit') status = 'courier';
-            const dateVal = isToday ? getDhakaTodayStr() : '', el = elements;
+            let startVal = startDate || '';
+            let endVal = endDate || '';
+            if (!startVal && !endVal && isToday) {
+                startVal = getDhakaTodayStr();
+                endVal = getDhakaTodayStr();
+            }
+            const el = elements;
             if (el.employeeSelect) el.employeeSelect.value = String(empId || 0);
             if (el.statusSelect) el.statusSelect.value = status;
-            if (el.startInput) el.startInput.value = dateVal;
-            if (el.endInput) el.endInput.value = dateVal;
+            if (el.startInput) el.startInput.value = startVal;
+            if (el.endInput) el.endInput.value = endVal;
             if (el.searchInput) el.searchInput.value = '';
-            Object.assign(state.filters, { employee: Number(empId || 0), status, start_date: dateVal, end_date: dateVal, page: 1, search: '' });
-            syncFilterInputs(); syncUrlParams(); highlightKpiCard(status, isToday);
+            Object.assign(state.filters, { employee: Number(empId || 0), status, start_date: startVal, end_date: endVal, page: 1, search: '' });
+            syncFilterInputs(); syncUrlParams(); highlightKpiCard(status, Boolean(startVal && startVal === endVal));
             refreshOrders({ trigger: el.applyFiltersButton });
             document.getElementById('ordersFilters')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         };
@@ -139,7 +145,7 @@
 
         window.OrdersHub.EventsManager?.init(refreshOrders);
 
-        ['CourierModal', 'DrawerManager', 'ActionsManager', 'ModalManager'].forEach(m => window.OrdersHub[m]?.init());
+        ['CourierModal', 'DrawerManager', 'ActionsManager', 'ModalManager', 'AssignmentManager'].forEach(m => window.OrdersHub[m]?.init());
 
         syncFilterInputs();
         highlightKpiCard(state.filters.status || 'all', Boolean(state.filters.start_date && state.filters.start_date === state.filters.end_date));

@@ -1,8 +1,20 @@
 <?php
+
 declare(strict_types=1);
+
+/**
+ * Admin Orders API Router & Gateway
+ * Dispatches AJAX requests to modular Orders Hub controllers.
+ *
+ * @package Khajurabazar
+ * @version 3.122.0
+ */
 
 require_once __DIR__ . '/../system/bootstrap.php';
 require_once __DIR__ . '/orders_service.php';
+require_once __DIR__ . '/includes/controllers/orders/order_api_crud_controller.php';
+require_once __DIR__ . '/includes/controllers/orders/order_api_dispatch_controller.php';
+require_once __DIR__ . '/includes/controllers/orders/order_api_fraud_controller.php';
 
 baby_katha_require_admin();
 
@@ -19,6 +31,11 @@ $pdo = baby_katha_db();
 $currentAdmin = baby_katha_current_admin() ?? [];
 $scope = lander_orders_scope($pdo, $currentAdmin);
 
+// Release session lock immediately so background AJAX never blocks UI navigation or parallel tabs
+if (session_status() === PHP_SESSION_ACTIVE) {
+    session_write_close();
+}
+
 $respond = static function (array $data, int $status = 200): void {
     http_response_code($status);
     echo json_encode($data);
@@ -31,169 +48,95 @@ if ($action === '') {
 
 try {
     switch ($action) {
+        // CRUD Operations
         case 'list':
-            $filters = lander_orders_parse_filters($payload['filters'] ?? [], $scope);
-            $ordersResult = lander_orders_fetch_orders($pdo, $filters, $scope);
-            $kpis = lander_orders_fetch_metrics($pdo, $filters, $scope);
-
-            $respond([
-                'success' => true,
-                'orders' => $ordersResult['orders'],
-                'pagination' => [
-                    'page' => $ordersResult['page'],
-                    'per_page' => $ordersResult['per_page'],
-                    'pages' => $ordersResult['pages'],
-                    'total' => $ordersResult['total'],
-                    'from' => $ordersResult['from'],
-                    'to' => $ordersResult['to'],
-                ],
-                'filters' => $filters,
-                'kpis' => $kpis,
-                'scope_warning' => $scope['warning'],
-            ]);
+            OrderApiCrudController::handleList($pdo, $scope, $payload, $respond);
             break;
-
+        case 'sync_tracking':
+            OrderApiCrudController::handleSyncTracking($pdo, $respond);
+            break;
         case 'status':
-            $token = baby_katha_array_string($payload, 'csrf_token');
-            if (!lander_orders_validate_csrf($token)) {
-                throw new RuntimeException('Security token mismatch. Refresh the page and try again.');
-            }
-
-            $orderId = (int)($payload['order_id'] ?? 0);
-            if ($orderId <= 0) {
-                throw new RuntimeException('Select a valid order.');
-            }
-
-            $status = baby_katha_array_string($payload, 'status');
-            lander_orders_update_status($pdo, $scope, [$orderId], $status);
-
-            $respond([
-                'success' => true,
-                'message' => 'Order status updated successfully.',
-            ]);
+            OrderApiCrudController::handleStatus($pdo, $scope, $payload, $respond);
             break;
-
         case 'bulk_status':
-            $token = baby_katha_array_string($payload, 'csrf_token');
-            if (!lander_orders_validate_csrf($token)) {
-                throw new RuntimeException('Security token mismatch. Refresh the page and try again.');
-            }
-
-            $orderIds = $payload['order_ids'] ?? [];
-            if (!is_array($orderIds) || empty($orderIds)) {
-                throw new RuntimeException('Select at least one order.');
-            }
-
-            $status = baby_katha_array_string($payload, 'status');
-            $updated = lander_orders_update_status($pdo, $scope, $orderIds, $status);
-
-            $respond([
-                'success' => true,
-                'message' => sprintf('Updated %d order(s).', $updated),
-            ]);
+            OrderApiCrudController::handleBulkStatus($pdo, $scope, $payload, $respond);
             break;
-
         case 'details':
-            $orderId = (int)($payload['order_id'] ?? 0);
-            if ($orderId <= 0) {
-                throw new RuntimeException('Invalid order reference.');
-            }
-
-            $detail = lander_orders_fetch_detail($pdo, $scope, $orderId);
-            $respond([
-                'success' => true,
-                'order' => $detail['order'],
-                'items' => $detail['items'],
-                'notes' => $detail['notes'],
-            ]);
+            OrderApiCrudController::handleDetails($pdo, $scope, $payload, $respond);
             break;
-
+        case 'duplicate_history':
+            OrderApiCrudController::handleDuplicateHistory($pdo, $payload, $respond);
+            break;
         case 'add_note':
-            $token = baby_katha_array_string($payload, 'csrf_token');
-            if (!lander_orders_validate_csrf($token)) {
-                throw new RuntimeException('Security token mismatch. Refresh and try again.');
-            }
-
-            $orderId = (int)($payload['order_id'] ?? 0);
-            $message = trim((string)($payload['message'] ?? ''));
-            if ($orderId <= 0 || $message === '') {
-                throw new RuntimeException('Note content cannot be empty.');
-            }
-
-            $note = lander_orders_add_note($pdo, $scope, $currentAdmin, $orderId, $message);
-            $respond([
-                'success' => true,
-                'note' => $note,
-                'message' => 'Note added.',
-            ]);
+            OrderApiCrudController::handleAddNote($pdo, $scope, $currentAdmin, $payload, $respond);
             break;
-
         case 'delete':
-            $token = baby_katha_array_string($payload, 'csrf_token');
-            if (!lander_orders_validate_csrf($token)) {
-                throw new RuntimeException('Security token mismatch. Refresh and try again.');
-            }
-
-            $orderId = (int)($payload['order_id'] ?? 0);
-            if ($orderId <= 0) {
-                throw new RuntimeException('Select a valid order to delete.');
-            }
-
-            $accessible = lander_orders_filter_accessible_ids($pdo, $scope, [$orderId]);
-            if (empty($accessible)) {
-                throw new RuntimeException('You do not have permission to delete this order.');
-            }
-
-            $stmt = $pdo->prepare('DELETE FROM orders WHERE id = ?');
-            $stmt->execute([$accessible[0]]);
-
-            if ($stmt->rowCount() === 0) {
-                throw new RuntimeException('Order could not be deleted or no longer exists.');
-            }
-
-            $respond([
-                'success' => true,
-                'message' => 'Order deleted successfully.',
-            ]);
+            OrderApiCrudController::handleDelete($pdo, $scope, $payload, $respond);
+            break;
+        case 'bulk_delete':
+            OrderApiCrudController::handleBulkDelete($pdo, $scope, $payload, $respond);
+            break;
+        case 'edit_order':
+            OrderApiCrudController::handleEditOrder($pdo, $currentAdmin, $payload, $respond);
+            break;
+        case 'create_manual_order':
+            OrderApiCrudController::handleCreateManualOrder($pdo, $currentAdmin, $payload, $respond);
+            break;
+        case 'assign_order':
+            OrderApiCrudController::handleAssignOrder($pdo, $scope, $currentAdmin, $payload, $respond);
+            break;
+        case 'bulk_assign':
+            OrderApiCrudController::handleBulkAssign($pdo, $scope, $currentAdmin, $payload, $respond);
+            break;
+        case 'get_order_assignments':
+            OrderApiCrudController::handleGetOrderAssignments($pdo, $scope, $payload, $respond);
             break;
 
-        case 'bulk_delete':
-            $token = baby_katha_array_string($payload, 'csrf_token');
-            if (!lander_orders_validate_csrf($token)) {
-                throw new RuntimeException('Security token mismatch. Refresh the page and try again.');
-            }
+        // Courier Logistics
+        case 'push_steadfast':
+            OrderApiDispatchController::handlePushSteadfast($pdo, $scope, $currentAdmin, $payload, $respond);
+            break;
+        case 'get_pathao_cities':
+            OrderApiDispatchController::handleGetPathaoCities($respond);
+            break;
+        case 'get_pathao_zones':
+            OrderApiDispatchController::handleGetPathaoZones($payload, $respond);
+            break;
+        case 'push_pathao':
+            OrderApiDispatchController::handlePushPathao($pdo, $scope, $currentAdmin, $payload, $respond);
+            break;
+        case 'test_courier':
+            OrderApiDispatchController::handleTestCourier($payload, $respond);
+            break;
+        case 'sync_courier_status':
+            OrderApiDispatchController::handleSyncCourierStatus($pdo, $currentAdmin, $payload, $respond);
+            break;
+        case 'get_courier_tracking':
+            OrderApiDispatchController::handleGetCourierTracking($pdo, $payload, $respond);
+            break;
 
-            $orderIds = $payload['order_ids'] ?? [];
-            if (!is_array($orderIds) || empty($orderIds)) {
-                throw new RuntimeException('Select at least one order to delete.');
-            }
+        // Fraud & Risk Radar
+        case 'check_fraud':
+            OrderApiFraudController::handleCheckFraud($pdo, $payload, $respond);
+            break;
+        case 'ban_fraud':
+            OrderApiFraudController::handleBanFraud($pdo, $currentAdmin, $payload, $respond);
+            break;
+        case 'unban_fraud':
+            OrderApiFraudController::handleUnbanFraud($pdo, $payload, $respond);
+            break;
 
-            $orderIds = array_values(array_unique(array_filter(array_map('intval', $orderIds), static function ($value) {
-                return $value > 0;
-            })));
-
-            if (empty($orderIds)) {
-                throw new RuntimeException('Select at least one valid order.');
-            }
-
-            $accessible = lander_orders_filter_accessible_ids($pdo, $scope, $orderIds);
-            if (empty($accessible)) {
-                throw new RuntimeException('You do not have permission to delete the selected orders.');
-            }
-
-            $placeholders = implode(',', array_fill(0, count($accessible), '?'));
-            $stmt = $pdo->prepare("DELETE FROM orders WHERE id IN ($placeholders)");
-            $stmt->execute($accessible);
-
-            $deleted = $stmt->rowCount();
-            if ($deleted === 0) {
-                throw new RuntimeException('No orders were deleted. They may have already been removed.');
-            }
-
+        // Employee Live & Historical Performance Breakdown
+        case 'employee_breakdown':
+            require_once __DIR__ . '/includes/services/orders/order_employee_breakdown_service.php';
+            $activeTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : (int)($scope['tenant_id'] ?? 1);
+            $range = (string)($payload['range'] ?? 'today');
+            $customStart = !empty($payload['start_date']) ? (string)$payload['start_date'] : null;
+            $customEnd = !empty($payload['end_date']) ? (string)$payload['end_date'] : null;
+            $data = OrderEmployeeBreakdownService::getEmployeeBreakdown($pdo, $activeTenantId, $range, $customStart, $customEnd);
             $respond([
                 'success' => true,
-                'message' => sprintf('Deleted %d order(s).', $deleted),
-                'deleted' => $deleted,
+                'data' => $data,
             ]);
             break;
 

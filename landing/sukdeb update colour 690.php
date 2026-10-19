@@ -1,4 +1,4 @@
-﻿<?php ob_start(); ?>
+<?php ob_start(); ?>
 <?php
 require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/tracking_helper.php'; // Include tracking helper
@@ -155,8 +155,22 @@ if ($profile_id) {
         <!-- NEW: Dynamic Color Variants Section with updated .jpeg images -->
         <div class="mt-6 border-t border-gray-200 pt-6">
             <p class="text-sm font-bold text-gray-700 mb-3 uppercase tracking-wide">১০০% অর্গানিক - আপনার পছন্দের কালারটি নির্বাচন করুন</p>
-            <div class="flex flex-wrap justify-center lg:justify-start gap-4" id="colorVariantContain
+            <div class="flex flex-wrap justify-center lg:justify-start gap-3" id="colorVariantContainer">
+                <a href="#checkout" class="px-4 py-2 rounded-xl bg-orange-100 text-orange-800 text-xs font-extrabold border border-orange-300 hover:bg-orange-200 transition">🌸 পিংক (Pink)</a>
+                <a href="#checkout" class="px-4 py-2 rounded-xl bg-sky-100 text-sky-800 text-xs font-extrabold border border-sky-300 hover:bg-sky-200 transition">🌊 স্কাই ব্লু (Sky Blue)</a>
+                <a href="#checkout" class="px-4 py-2 rounded-xl bg-amber-100 text-amber-800 text-xs font-extrabold border border-amber-300 hover:bg-amber-200 transition">🤍 সাদা / ক্রিম (White)</a>
+            </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</header>
+
+<div id="checkout" class="py-12 bg-white">
 <?php
 require_once __DIR__ . '/../includes/landing_checkout_helper.php';
 baby_katha_render_landing_checkout(__FILE__);
 ?>
+</div>
+</body>
+</html>

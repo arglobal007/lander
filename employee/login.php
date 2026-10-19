@@ -5,7 +5,11 @@ require_once __DIR__ . '/../system/bootstrap.php';
 require_once __DIR__ . '/../includes/services/courier_dispatch_service.php';
 
 try {
-    CourierDispatchService::ensureSchema(baby_katha_db());
+    $db = baby_katha_db();
+    CourierDispatchService::ensureSchema($db);
+    if (function_exists('baby_katha_ensure_tenant_default_employees')) {
+        baby_katha_ensure_tenant_default_employees($db);
+    }
 } catch (Throwable $e) {}
 
 $sessionKey = 'employee_data';

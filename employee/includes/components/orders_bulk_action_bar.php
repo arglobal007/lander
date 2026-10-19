@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /**
  * Employee Orders Floating Bulk Action Bar Component
- * Displays 1-Click Pathao/Steadfast bulk dispatch and instant sticker printing.
+ * Displays bulk selection counter and instant sticker printing.
  * Strictly < 80 lines (Rule 3 compliant).
  */
 ?>
@@ -19,22 +19,10 @@ declare(strict_types=1);
 
     <!-- Action Buttons with FAANG Gradients -->
     <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
-        <!-- 1-Click Send to Pathao -->
-        <button type="button" onclick="bulkDispatchOrders('pathao')" id="bulkBtnPathao" class="bg-gradient-to-r from-red-600 via-rose-600 to-red-500 hover:from-red-500 hover:to-rose-500 text-white font-extrabold text-xs px-3.5 sm:px-4 py-2 rounded-xl sm:rounded-xl shadow-md shadow-red-900/30 transition flex items-center gap-1.5 active:scale-95 cursor-pointer border border-red-400/30">
-            <i class="fas fa-motorcycle text-sm"></i>
-            <span>🚀 পাঠাওয়ে বুকিং (1-Click)</span>
-        </button>
-
-        <!-- 1-Click Send to Steadfast -->
-        <button type="button" onclick="bulkDispatchOrders('steadfast')" id="bulkBtnSteadfast" class="bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-500 hover:from-emerald-500 hover:to-teal-500 text-white font-extrabold text-xs px-3.5 sm:px-4 py-2 rounded-xl sm:rounded-xl shadow-md shadow-emerald-900/30 transition flex items-center gap-1.5 active:scale-95 cursor-pointer border border-emerald-400/30">
-            <i class="fas fa-truck-fast text-sm"></i>
-            <span>📦 স্টেডফাস্ট বুকিং</span>
-        </button>
-
         <!-- Print Stickers (12-Up Sheet) -->
-        <button type="button" onclick="bulkPrintStickers()" id="bulkBtnPrint" class="bg-slate-800/90 hover:bg-slate-700/90 text-slate-100 border border-slate-600/80 font-bold text-xs px-3 py-2 rounded-xl shadow-xs transition flex items-center gap-1.5 active:scale-95 cursor-pointer">
-            <i class="fas fa-print text-sm text-indigo-400"></i>
-            <span class="hidden md:inline">স্টিকার প্রিন্ট</span>
+        <button type="button" onclick="bulkPrintStickers()" id="bulkBtnPrint" class="bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-extrabold text-xs px-4 py-2 rounded-xl shadow-md shadow-indigo-900/30 transition flex items-center gap-1.5 active:scale-95 cursor-pointer border border-indigo-400/30">
+            <i class="fas fa-print text-sm"></i>
+            <span>স্টিকার প্রিন্ট করুন</span>
         </button>
     </div>
 

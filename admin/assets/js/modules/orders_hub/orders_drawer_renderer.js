@@ -60,6 +60,15 @@
 
             const statusMeta = window.OrdersHub.TableRenderer?.getStatusMeta?.(order.status) || { label: order.status };
 
+            const orderSummaryText = [
+                order.customer_name || '',
+                rawPhone || '',
+                order.shipping_address || '',
+                (items || []).map(i => `${i.product_name || 'Item'} × ${i.quantity || 1}`).join('\n'),
+                `COD: ${order.total_amount || '৳ 0'}`,
+                order.customer_note ? `Note: ${order.customer_note}` : ''
+            ].filter(Boolean).join('\n');
+
             elements.drawerBody.innerHTML = `
                 <div class="space-y-2">
                     <p class="text-xs uppercase tracking-[0.3em] text-slate-400">Customer</p>
@@ -69,6 +78,9 @@
                     <div class="flex items-center gap-2 pt-1 flex-wrap">
                         <button type="button" onclick="openAdminEditOrderModal(${order.id})" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white text-xs font-bold shadow-xs transition cursor-pointer">
                             <i class="fa-solid fa-pen-to-square text-xs"></i> <span>Edit Order</span>
+                        </button>
+                        <button type="button" onclick="window.copyToClipboard(decodeURIComponent('${encodeURIComponent(orderSummaryText)}'), this, event)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-200 transition cursor-pointer" title="সম্পূর্ণ অর্ডার তথ্য কপি করুন">
+                            <i class="fa-regular fa-copy text-xs"></i> <span>কপি ইনফো</span>
                         </button>
                         <a href="tel:${order.customer_phone || ''}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 text-blue-700 hover:bg-blue-100 text-xs font-bold border border-blue-200 transition">
                             <i class="fa-solid fa-phone text-[11px]"></i> Call

@@ -42,6 +42,27 @@ class LandingOrderPostProcessor
                 }
             }
         } catch (Throwable $e) {}
+
+        try {
+            $waVerifierPath = __DIR__ . '/../services/whatsapp_order_verifier_service.php';
+            if (file_exists($waVerifierPath)) {
+                require_once $waVerifierPath;
+                WhatsAppOrderVerifierService::dispatchOrderConfirmation($pdo, $orderId);
+            }
+        } catch (Throwable $waEx) {}
+
+        try {
+            $asgnStmt = $pdo->prepare('SELECT assigned_employee_id, tenant_id FROM orders WHERE id = ? LIMIT 1');
+            $asgnStmt->execute([$orderId]);
+            if ($asgnRow = $asgnStmt->fetch(PDO::FETCH_ASSOC)) {
+                $empId = (int)($asgnRow['assigned_employee_id'] ?? 0);
+                $tId = (int)($asgnRow['tenant_id'] ?? 1);
+                if ($empId > 0) {
+                    $oaStmt = $pdo->prepare('INSERT INTO order_assignments (order_id, employee_id, tenant_id) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE tenant_id = VALUES(tenant_id)');
+                    $oaStmt->execute([$orderId, $empId, $tId]);
+                }
+            }
+        } catch (Throwable $oaEx) {}
     }
 
     /**

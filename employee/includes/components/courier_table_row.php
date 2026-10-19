@@ -55,6 +55,7 @@ declare(strict_types=1);
         <div class="space-y-1.5">
             <div><?= employee_courier_attempt_pill($attempt) ?></div>
             <select onchange="updateParcelAttempt(<?= $oid ?>, this.value, this)" class="px-2 py-1 text-[11px] font-bold rounded-lg border border-gray-200 bg-white focus:outline-none focus:ring-1 focus:ring-orange-400 cursor-pointer">
+                <option value="0" <?= $attempt === 0 ? 'selected' : '' ?>>🚚 ইন-ট্রানজিট</option>
                 <option value="1" <?= $attempt === 1 ? 'selected' : '' ?>>🎯 ১ম অ্যাটেমপ্ট</option>
                 <option value="2" <?= $attempt === 2 ? 'selected' : '' ?>>⚠️ ২য় অ্যাটেমপ্ট</option>
                 <option value="3" <?= $attempt >= 3 ? 'selected' : '' ?>>🚨 ৩য়+ অ্যাটেমপ্ট</option>
@@ -91,9 +92,9 @@ declare(strict_types=1);
                 <i class="fas fa-location-dot text-[10px]"></i> <span data-i18n="track">ট্র্যাক</span>
             </button>
             <?php else: ?>
-            <a href="orders.php?search=<?= urlencode((string)$p['order_number']) ?>" class="px-2 py-1.5 bg-purple-600 hover:bg-purple-700 text-white rounded-lg text-xs font-bold shadow-2xs transition flex items-center gap-1" title="অর্ডারে যান ও বুকিং দিন">
-                <i class="fas fa-paper-plane text-[10px]"></i> <span>বুকিং দিন</span>
-            </a>
+            <span class="px-2.5 py-1.5 bg-slate-100 text-slate-500 rounded-lg text-xs font-bold inline-flex items-center gap-1 border border-slate-200" title="কুরিয়ার পার্সেল এখনো বুকিং করা হয়নি">
+                <i class="fas fa-clock text-slate-400 text-[10px]"></i> <span>বুকিং বাকি</span>
+            </span>
             <?php endif; ?>
             <button type="button" onclick="copyToClipboard('<?= htmlspecialchars($trackUrl) ?>', this, event)" class="w-7 h-7 bg-white hover:bg-orange-50 border border-gray-200 rounded-lg text-gray-600 hover:text-orange-600 flex items-center justify-center transition shadow-2xs" title="কাস্টমার ট্র্যাকিং লিংক কপি">
                 <i class="fas fa-link text-[10px]"></i>

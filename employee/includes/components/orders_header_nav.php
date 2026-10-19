@@ -24,6 +24,11 @@ declare(strict_types=1);
                     <h1 class="font-extrabold text-gray-900 dark:text-white text-xs sm:text-base leading-tight tracking-tight whitespace-nowrap">
                         অল অর্ডার ফুলফিলমেন্ট
                     </h1>
+                    <?php if (!empty($orderService) && $orderService->isOwnerOrAdmin()): ?>
+                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-black bg-purple-100 dark:bg-purple-950/80 text-purple-900 dark:text-purple-300 border border-purple-300 dark:border-purple-800/80 shadow-2xs shrink-0" title="স্টোর ওনার মোড: স্টোরের সকল অর্ডার দৃশ্যমান">
+                            <i class="fas fa-crown text-[9px] text-amber-500"></i> বিজনেস ওনার কনসোল
+                        </span>
+                    <?php endif; ?>
                     <button type="button" onclick="openAssignedPagesModal()" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-black bg-amber-100 dark:bg-amber-950/80 hover:bg-amber-200 text-amber-900 dark:text-amber-300 border border-amber-300/80 dark:border-amber-800/80 shadow-2xs transition active:scale-95 cursor-pointer shrink-0" title="এসাইন করা ল্যান্ডিং পেজের তালিকা দেখুন">
                         <i class="fas fa-layer-group text-orange-600 dark:text-amber-400 text-[10px]"></i> <?= count($landingPages) ?>টি পেজ
                     </button>

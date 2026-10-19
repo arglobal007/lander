@@ -93,7 +93,7 @@ declare(strict_types=1);
         </div>
 
         <div class="flex flex-col sm:flex-row justify-end gap-2 pt-2 border-t border-slate-100">
-            <button type="button" @click="navigator.clipboard.writeText(getKitText(selectedTenant)); alert('অনবোর্ডিং মেসেজ কপি হয়েছে!');" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs transition flex items-center justify-center gap-1.5 cursor-pointer">
+            <button type="button" @click="window.copyToClipboard(getKitText(selectedTenant), $el, $event);" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs transition flex items-center justify-center gap-1.5 cursor-pointer">
                 <i class="fa-regular fa-copy"></i> মেসেজ কপি করুন
             </button>
             <a :href="'https://wa.me/88' + (selectedTenant ? selectedTenant.phone.replace(/[^0-9]/g, '') : '') + '?text=' + encodeURIComponent(getKitText(selectedTenant))" target="_blank" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs shadow-md transition flex items-center justify-center gap-1.5 cursor-pointer">

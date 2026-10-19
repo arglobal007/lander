@@ -63,6 +63,43 @@ declare(strict_types=1);
             <i class="fa-solid fa-truck-fast text-emerald-600 mr-1"></i> সারা বাংলাদেশে ফ্রি ডেলিভারি! 🎉
         </div>
 
+        <?php if (!empty($sizeSectionShouldRender)): ?>
+        <!-- Color / Size Variant Selector (Directly Above Submit Button) -->
+        <div id="summary-size-options-card" class="mt-3 p-3 bg-gradient-to-r from-orange-50/80 to-amber-50/80 border-2 border-orange-200 rounded-xl"<?php echo $sizeCardInitialAttribute; ?>>
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-gray-800 flex items-center gap-1.5">
+                    <i class="fa-solid fa-palette text-orange-500 text-sm"></i>
+                    <span>কালার নির্বাচন করুন:</span>
+                    <span class="text-red-500 font-bold">*</span>
+                </span>
+                <span class="text-[11px] font-semibold text-orange-600 bg-orange-100 px-2 py-0.5 rounded-full">পছন্দমতো সিলেক্ট করুন</span>
+            </div>
+            <div id="summary-size-options-list" class="flex flex-wrap gap-2">
+                <?php 
+                $resolvedSizeOptions = !empty($initialProductSizeOptions) 
+                    ? $initialProductSizeOptions 
+                    : (!empty($productSizeOptionsMap) ? (reset($productSizeOptionsMap) ?: []) : []);
+                if (!empty($resolvedSizeOptions)): 
+                ?>
+                    <?php foreach ($resolvedSizeOptions as $sIdx => $sOpt): 
+                        $sLabel = trim((string)($sOpt['label'] ?? ''));
+                        $sValue = trim((string)($sOpt['value'] ?? '')) ?: $sLabel;
+                        if ($sLabel === '') continue;
+                        $sChecked = ($selectedSizeValue !== '') ? ($selectedSizeValue === $sValue) : ($sIdx === 0);
+                    ?>
+                    <label class="summary-size-pill flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-2 border-gray-200 bg-white text-xs font-bold text-gray-700 cursor-pointer transition-all duration-150 hover:border-orange-400 has-[:checked]:border-orange-500 has-[:checked]:bg-orange-500 has-[:checked]:text-white has-[:checked]:shadow-xs">
+                        <input type="radio" name="size_summary" value="<?php echo htmlspecialchars($sValue); ?>" class="h-3.5 w-3.5 accent-orange-500 cursor-pointer" <?php echo $sChecked ? 'checked' : ''; ?>>
+                        <span><?php echo htmlspecialchars($sLabel); ?></span>
+                    </label>
+                    <?php endforeach; ?>
+                <?php endif; ?>
+            </div>
+            <?php if (isset($errors['size'])): ?>
+                <p class="mt-1.5 text-xs text-red-600 font-bold"><?php echo htmlspecialchars($errors['size']); ?></p>
+            <?php endif; ?>
+        </div>
+        <?php endif; ?>
+
         <div class="mt-3 sm:mt-4">
             <button type="submit" id="submit-order-btn" class="w-full flex justify-between items-center bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 text-white text-base sm:text-lg font-black py-3 sm:py-3.5 px-4 sm:px-5 rounded-xl shadow-lg hover:shadow-xl transition-all transform active:scale-[0.98] cursor-pointer">
                 <span id="submit-btn-text"><i class="fa-solid fa-lock mr-1.5"></i> অর্ডার কনফার্ম করুন</span>

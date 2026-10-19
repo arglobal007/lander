@@ -91,5 +91,6 @@ $csrfToken = $_SESSION['employee_csrf_token'];
     <?php if (isset($_GET['tab']) && $_GET['tab'] === 'bulk'): ?>
     <script>document.addEventListener('DOMContentLoaded', () => switchEntryTab('bulk'));</script>
     <?php endif; ?>
+    <script src="assets/js/modules/employee_instant_nav.js?v=<?= filemtime(__DIR__ . '/assets/js/modules/employee_instant_nav.js') ?: time() ?>"></script>
 </body>
 </html>

@@ -9,16 +9,81 @@ const CourierHubHelpers = (() => {
     }[c]));
     const fmt = (n) => Number(n || 0).toLocaleString('en-IN');
 
-    function printLabels(list) {
-        if (!list.length) return alert('প্রিন্ট করার জন্য পার্সেল সিলেক্ট করুন!');
+    function printLabels(list, layout = '15') {
+        if (!list || !list.length) return alert('প্রিন্ট করার জন্য পার্সেল সিলেক্ট করুন!');
         const ids = list.map((p) => p.id).join(',');
-        fetch('api_sticker_share.php?ids=' + encodeURIComponent(ids))
+        const layoutParam = (layout && layout !== '15') ? ('&layout=' + encodeURIComponent(layout)) : '';
+        fetch('api_sticker_share.php?ids=' + encodeURIComponent(ids) + layoutParam)
             .then(r => r.json())
             .then(data => {
-                window.open(data.share_url || ('print_stickers.php?ids=' + encodeURIComponent(ids)), '_blank');
+                window.open(data.share_url || ('print_stickers.php?ids=' + encodeURIComponent(ids) + layoutParam), '_blank');
             }).catch(() => {
-                window.open('print_stickers.php?ids=' + encodeURIComponent(ids), '_blank');
+                window.open('print_stickers.php?ids=' + encodeURIComponent(ids) + layoutParam, '_blank');
             });
+    }
+
+    function openPackingDocument(list) {
+        return printLabels(list, 'table');
+    }
+
+    function exportPackingCsv(list) {
+        if (!list || !list.length) return alert('প্যাকার এক্সপোর্ট ফাইলের জন্য অন্তত একটি পার্সেল সিলেক্ট করুন!');
+        const headers = [
+            'ক্রমিক (SL)',
+            'অর্ডার নম্বর (Order #)',
+            'কাস্টমার নাম (Customer Name)',
+            'মোবাইল নম্বর (Phone)',
+            'সম্পূর্ণ ঠিকানা (Address)',
+            'পণ্য বিবরণ (Items)',
+            'মোট পিস (Total Qty)',
+            'ক্যাশ অন ডেলিভারি (COD ৳)',
+            'কুরিয়ার প্রোভাইডার (Courier)',
+            'কনসাইনমেন্ট / ট্র্যাকিং আইডি (CID)',
+            'দায়িত্বরত স্টাফ (Staff)',
+            'অর্ডার চ্যানেল / পেজ (Source)',
+            'ব্রাঞ্চ (Branch)',
+            'স্পেশাল নোট (Note)'
+        ];
+
+        const escapeCsv = (val) => {
+            const s = String(val === null || val === undefined ? '' : val).replace(/"/g, '""');
+            return `"${s}"`;
+        };
+
+        const rows = list.map((p, idx) => {
+            const phone = String(p.customer_phone || '').trim();
+            const formattedPhone = phone.startsWith('0') ? `="${phone}"` : phone;
+            return [
+                idx + 1,
+                p.order_number || p.id,
+                p.customer_name || '',
+                formattedPhone,
+                p.shipping_address || '',
+                p.items_summary || p.item_desc || 'প্রোডাক্ট',
+                p.total_pieces || p.total_quantity || 1,
+                Number(p.total_amount || 0),
+                (p.courier_provider || 'Unassigned').toUpperCase(),
+                p.consignment_id || p.courier_tracking_code || '',
+                p.assigned_employee_name || p.employee_name || 'Admin',
+                p.channel_title || p.order_source || 'Direct',
+                p.branch_name || 'Main Branch',
+                p.last_note || p.notes || ''
+            ].map(escapeCsv).join(',');
+        });
+
+        const csvContent = '\uFEFF' + [headers.map(escapeCsv).join(','), ...rows].join('\r\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const now = new Date();
+        const dateStr = now.toISOString().slice(0, 10);
+        const timeStr = `${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}`;
+        a.href = url;
+        a.download = `Packing_Manifest_${dateStr}_${timeStr}_(${list.length}_orders).csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
     }
 
     function shareStickerLink(list) {
@@ -146,6 +211,6 @@ const CourierHubHelpers = (() => {
         window.open('https://wa.me/' + waPhone + '?text=' + encodeURIComponent(msg), '_blank');
     }
 
-    return { printLabels, shareStickerLink, copyPackingSheet, runApiTest, trackSingleParcel, submitManualEntry, openPathaoModal, closePathaoModal, loadPathaoZones, sendCustomerDispatchWhatsApp };
+    return { printLabels, openPackingDocument, exportPackingCsv, shareStickerLink, copyPackingSheet, runApiTest, trackSingleParcel, submitManualEntry, openPathaoModal, closePathaoModal, loadPathaoZones, sendCustomerDispatchWhatsApp };
 })();
 window.CourierHubHelpers = CourierHubHelpers;

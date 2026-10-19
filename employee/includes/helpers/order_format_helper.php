@@ -17,6 +17,7 @@ if (!function_exists('employee_parse_order_meta')) {
         $lines = preg_split('/\r\n|\r|\n/', trim($rawAddress));
         $cleanAddressLines = [];
         $size = '';
+        $color = '';
         $extractedNote = trim($notes);
         $deliveryLabel = '';
         $capturingNote = false;
@@ -25,14 +26,19 @@ if (!function_exists('employee_parse_order_meta')) {
         foreach ($lines as $line) {
             $lineTrim = trim($line);
             if ($lineTrim === '') continue;
-            if (preg_match('/^(?:প্রয়োজনীয় সাইজ|সাইজ|Size)\s*[:：ঃ=-]?\s*(.+)$/iu', $lineTrim, $m)) {
+            if (preg_match('/^(?:প্রয়োজনীয় সাইজ|সাইজ|Size)\s*[-:：ঃ=]?\s*(.+)$/iu', $lineTrim, $m)) {
                 $size = trim($m[1]);
                 while (str_ends_with($size, ')') && substr_count($size, ')') > substr_count($size, '(')) $size = rtrim(substr($size, 0, -1));
                 $capturingNote = false;
-            } elseif (preg_match('/^(?:গ্রাহকের নোট|নোট|Note)\s*[:：ঃ=-]?\s*(.+)$/iu', $lineTrim, $m)) {
-                $capturingNote = true; $noteLines[] = trim($m[1]);
+            } elseif (preg_match('/^(?:প্রয়োজনীয় কালার|পছন্দের কালার|কালার|রং|পছন্দের রং|Color|Colour)\s*[-:：ঃ=]?\s*(.+)$/iu', $lineTrim, $m)) {
+                $color = trim($m[1]);
+                $capturingNote = false;
+            } elseif (preg_match('/^(?:গ্রাহকের নোট|এক্সট্রা নোট|ডেলিভারি নোট|নোট|বিশেষ দ্রষ্টব্য|মন্তব্য|Note|Special Note|Customer Note|Instructions)\s*[-:：ঃ=]?\s*(.+)$/iu', $lineTrim, $m)) {
+                $capturingNote = true;
+                $noteLines[] = trim($m[1]);
             } elseif (preg_match('/^(?:ঢাকার মধ্যে ডেলিভারি|ঢাকার বাইরে ডেলিভারি|ডেলিভারি চার্জ|ডেলিভারি অপশন|ফ্রি ডেলিভারি)/iu', $lineTrim)) {
-                $deliveryLabel = $lineTrim; $capturingNote = false;
+                $deliveryLabel = $lineTrim;
+                $capturingNote = false;
             } elseif ($capturingNote) {
                 $noteLines[] = $lineTrim;
             } else {
@@ -40,7 +46,14 @@ if (!function_exists('employee_parse_order_meta')) {
             }
         }
 
-        if (!empty($noteLines) && $extractedNote === '') $extractedNote = implode(' ', $noteLines);
+        if (!empty($noteLines)) {
+            $combinedLines = implode(' ', $noteLines);
+            if ($extractedNote === '') {
+                $extractedNote = $combinedLines;
+            } elseif (!str_contains($extractedNote, $combinedLines)) {
+                $extractedNote .= ' | ' . $combinedLines;
+            }
+        }
 
         if ($size === '' && $notes !== '') {
             if (preg_match('/(?:প্রয়োজনীয় সাইজ|সাইজ|Size)\s*[:：ঃ=-]?\s*([^\r\n,]+)/iu', $notes, $nm)) {
@@ -49,28 +62,48 @@ if (!function_exists('employee_parse_order_meta')) {
             }
         }
 
-        return ['clean_address' => implode(', ', $cleanAddressLines) ?: $rawAddress, 'size' => $size, 'note' => $extractedNote, 'delivery_label' => $deliveryLabel];
+        if ($color === '' && $notes !== '') {
+            if (preg_match('/(?:প্রয়োজনীয় কালার|পছন্দের কালার|কালার|রং|পছন্দের রং|Color|Colour)\s*[:：ঃ=-]?\s*([^\r\n,]+)/iu', $notes, $cm)) {
+                $color = trim($cm[1]);
+            }
+        }
+
+        if ($color === '' && $size !== '') {
+            if (preg_match('/(?:পিংক|Pink|ব্লু|Blue|সাদা|White|কালো|Black|লাল|Red|সবুজ|Green|হলুদ|Yellow|মেরুন|Maroon|কমলা|Orange|বেগুনী|Purple|নেভি|Navy|বিস্কুট|Biscuit|চকলেট|Chocolate|গ্রে|Grey|Gray)/iu', $size)) {
+                $color = $size;
+            }
+        }
+
+        return [
+            'clean_address'  => implode(', ', $cleanAddressLines) ?: $rawAddress,
+            'size'           => $size,
+            'color'          => $color,
+            'note'           => $extractedNote,
+            'delivery_label' => $deliveryLabel
+        ];
     }
 }
 
 if (!function_exists('employee_detect_variant')) {
-    function employee_detect_variant(string $productName, string $detectedSize = ''): array
+    function employee_detect_variant(string $productName, string $detectedSize = '', string $detectedColor = ''): array
     {
-        $color = '';
+        $color = trim($detectedColor);
         $size = trim($detectedSize);
         while (str_ends_with($size, ')') && substr_count($size, ')') > substr_count($size, '(')) $size = rtrim(substr($size, 0, -1));
 
-        $patterns = [
-            '/(?:NAVY\s*BLUE|নেভি\s*ব্লু)/i' => 'Navy Blue', '/(?:BISCUIT|বিস্কুট)/i' => 'Biscuit',
-            '/(?:BLUE|নীল)/i' => 'Blue', '/(?:RED|লাল)/i' => 'Red', '/(?:GREEN|সবুজ)/i' => 'Green',
-            '/(?:BLACK|কালো)/i' => 'Black', '/(?:WHITE|সাদা)/i' => 'White', '/(?:YELLOW|হলুদ)/i' => 'Yellow',
-            '/(?:PINK|গোলাপি)/i' => 'Pink', '/(?:GREY|GRAY|গ্রে)/i' => 'Grey',
-            '/(?:CHOCOLATE|চকলেট)/i' => 'Chocolate', '/(?:MAROON|মেরুন)/i' => 'Maroon',
-            '/(?:ORANGE|কমলা)/i' => 'Orange', '/(?:PURPLE|বেগুনী)/i' => 'Purple',
-        ];
+        if ($color === '') {
+            $patterns = [
+                '/(?:NAVY\s*BLUE|নেভি\s*ব্লু)/i' => 'Navy Blue', '/(?:BISCUIT|বিস্কুট)/i' => 'Biscuit',
+                '/(?:BLUE|নীল)/i' => 'Blue', '/(?:RED|লাল)/i' => 'Red', '/(?:GREEN|সবুজ)/i' => 'Green',
+                '/(?:BLACK|কালো)/i' => 'Black', '/(?:WHITE|সাদা)/i' => 'White', '/(?:YELLOW|হলুদ)/i' => 'Yellow',
+                '/(?:PINK|গোলাপি)/i' => 'Pink', '/(?:GREY|GRAY|গ্রে)/i' => 'Grey',
+                '/(?:CHOCOLATE|চকলেট)/i' => 'Chocolate', '/(?:MAROON|মেরুন)/i' => 'Maroon',
+                '/(?:ORANGE|কমলা)/i' => 'Orange', '/(?:PURPLE|বেগুনী)/i' => 'Purple',
+            ];
 
-        foreach ($patterns as $pattern => $label) {
-            if (preg_match($pattern, $productName)) { $color = $label; break; }
+            foreach ($patterns as $pattern => $label) {
+                if (preg_match($pattern, $productName)) { $color = $label; break; }
+            }
         }
 
         if ($size === '' && preg_match('/\b(XXL|XL|L|M|S|Free\s*Size|০-৬\s*মাস|৬-১২\s*মাস|১-২\s*বছর)\b/i', $productName, $sm)) {
@@ -139,15 +172,37 @@ if (!function_exists('employee_build_copy_text')) {
             }
         }
 
+        $colorVal = trim((string)($meta['color'] ?? ''));
+        if ($colorVal !== '') {
+            $hasColorInItems = false;
+            foreach ($cleanedItems as $ci) {
+                if (stripos($ci, 'কালার') !== false || stripos($ci, 'color') !== false || stripos($ci, 'রং') !== false) {
+                    $hasColorInItems = true; break;
+                }
+            }
+            if (!$hasColorInItems) {
+                if (!empty($cleanedItems)) $cleanedItems[0] .= " [কালার: {$colorVal}]";
+                else $cleanedItems[] = "পণ্য [কালার: {$colorVal}]";
+            }
+        }
+
         $productsBlock = !empty($cleanedItems) ? implode("\n", $cleanedItems) : 'পণ্য';
         if ($sizeVal !== '' && stripos($productsBlock, $sizeVal) === false) {
             $productsBlock .= " [সাইজ: {$sizeVal}]";
+        }
+        if ($colorVal !== '' && stripos($productsBlock, $colorVal) === false) {
+            $productsBlock .= " [কালার: {$colorVal}]";
         }
         $amount = number_format((float)($order['total_amount'] ?? 0), 0);
         $codLine = "COD: ৳{$amount}";
 
         $parts = [$customerName, $phone, $address, $productsBlock, $codLine];
-        if (!empty($meta['note'])) $parts[] = "নোট: " . trim((string)$meta['note']);
+        if (!empty($meta['note'])) {
+            $noteText = trim((string)$meta['note']);
+            if ($noteText !== '') {
+                $parts[] = "নোট: {$noteText}";
+            }
+        }
         return implode("\n", array_filter($parts, static fn($v) => trim((string)$v) !== ''));
     }
 }

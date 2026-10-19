@@ -25,6 +25,8 @@ if (empty($_SESSION['employee_csrf_token'])) {
 $csrfToken = $_SESSION['employee_csrf_token'];
 
 $pdo = baby_katha_db();
+require_once __DIR__ . '/../includes/services/autonomous_sync_worker.php';
+AutonomousSyncWorker::sweepIfNeeded($pdo);
 require_once __DIR__ . '/includes/services/employee_order_service.php';
 $orderService = new EmployeeOrderService($pdo, $employeeId);
 
@@ -111,10 +113,13 @@ $currentPage = $orderResult['current_page'];
 
         <!-- Main Workspace (Instant Mobile Access to Orders & Desktop Widescreen Layout) -->
         <main class="w-full min-w-0 px-3 sm:px-6 md:px-8 py-3 sm:py-6 pb-28 lg:pb-8">
-            <!-- Mobile Instant-Access KPI Toggle (Zero Scroll Friction) -->
+            <!-- VIP 6-Pillar Overview Cards (Always Beautifully Visible on Top in Desktop & Mobile) -->
+            <?php require __DIR__ . '/includes/components/orders_overview_cards.php'; ?>
+
+            <!-- Mobile Target & Velocity Meter Toggle -->
             <div class="md:hidden mb-3">
                 <button type="button" 
-                        onclick="const s = document.getElementById('empMobileKpis'); s.classList.toggle('hidden'); this.querySelector('.kpi-chev').classList.toggle('rotate-180');" 
+                        onclick="const s = document.getElementById('empMobileTarget'); s.classList.toggle('hidden'); this.querySelector('.kpi-chev').classList.toggle('rotate-180');" 
                         class="w-full py-2.5 px-3.5 bg-white dark:bg-slate-900 border border-gray-200/90 dark:border-slate-800 rounded-2xl shadow-xs flex items-center justify-between text-xs font-black text-gray-800 dark:text-gray-100 active:scale-[0.99] transition cursor-pointer">
                     <span class="flex items-center gap-2">
                         <span class="w-6 h-6 rounded-lg bg-orange-100 dark:bg-orange-950 text-orange-600 dark:text-orange-400 flex items-center justify-center text-xs">
@@ -128,9 +133,8 @@ $currentPage = $orderResult['current_page'];
                     <i class="fas fa-chevron-down kpi-chev transition-transform duration-200 text-gray-400"></i>
                 </button>
             </div>
-            <div id="empMobileKpis" class="hidden md:block transition-all space-y-4 mb-4">
+            <div id="empMobileTarget" class="hidden md:block transition-all space-y-4 mb-4">
                 <?php require __DIR__ . '/includes/components/daily_target_widget.php'; ?>
-                <?php require __DIR__ . '/includes/components/orders_overview_cards.php'; ?>
             </div>
             <?php require __DIR__ . '/includes/components/filter_bar.php'; ?>
             <?php require __DIR__ . '/includes/components/orders_table.php'; ?>

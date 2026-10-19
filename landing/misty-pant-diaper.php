@@ -4,6 +4,10 @@ if (str_contains($rawHost, 'mayamoni')) {
     require __DIR__ . '/mayamoni-pant-diaper.php';
     return;
 }
+if (str_contains($rawHost, 'ayan')) {
+    require __DIR__ . '/ayan-baby-shop-pant-diaper.php';
+    return;
+}
 require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/tracking_helper.php';
 require_once __DIR__ . '/components/diaper/offer_block_helper.php';

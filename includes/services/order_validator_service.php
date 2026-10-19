@@ -36,7 +36,11 @@ if (!class_exists('OrderValidatorService')) {
                 $input['delivery_location'] = 'inside';
             }
 
-            $input['clean_phone'] = (string)preg_replace('/\D+/', '', $input['phone']);
+            $rawDigits = (string)preg_replace('/\D+/', '', $input['phone']);
+            if (strlen($rawDigits) === 13 && str_starts_with($rawDigits, '8801')) {
+                $rawDigits = substr($rawDigits, 2);
+            }
+            $input['clean_phone'] = $rawDigits;
 
             return $input;
         }
@@ -54,8 +58,11 @@ if (!class_exists('OrderValidatorService')) {
                 $errors['full_name'] = 'Full name is required.';
             }
 
-            if (trim($input['address']) === '') {
+            $addressText = trim((string)($input['address'] ?? ''));
+            if ($addressText === '') {
                 $errors['address'] = 'Delivery address is required.';
+            } elseif (mb_strlen($addressText, 'UTF-8') < 10) {
+                $errors['address'] = 'অনুগ্রহ করে পূর্ণ ঠিকানা লিখুন (যেমন: বাড়ি/গ্রাম, রোড/ওয়ার্ড, থানা ও জেলা - কমপক্ষে ১০ অক্ষর)।';
             }
 
             if (trim($input['checkout_slug']) === '') {

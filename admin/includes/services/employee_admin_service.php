@@ -125,9 +125,9 @@ class EmployeeAdminService
     {
         $pdo->beginTransaction();
         try {
-            $chk = $pdo->prepare('SELECT COUNT(*) FROM employees WHERE email = :email');
-            $chk->execute(['email' => $payload['email']]);
-            if ((int)$chk->fetchColumn() > 0) throw new RuntimeException('Another employee already uses that email address.');
+            $chk = $pdo->prepare('SELECT COUNT(*) FROM employees WHERE email = :email AND tenant_id = :tid');
+            $chk->execute(['email' => $payload['email'], 'tid' => $tenantId]);
+            if ((int)$chk->fetchColumn() > 0) throw new RuntimeException('Another employee in this store already uses that email address.');
 
             $ins = $pdo->prepare('INSERT INTO employees (tenant_id, name, email, password_hash, role_id) VALUES (:tid, :name, :email, :pwd, :rid)');
             $ins->execute(['tid' => $tenantId, 'name' => $payload['name'], 'email' => $payload['email'], 'pwd' => $payload['password_hash'], 'rid' => $payload['role_id']]);
@@ -143,20 +143,20 @@ class EmployeeAdminService
     /**
      * Update existing employee details and assignments.
      */
-    public static function updateEmployee(PDO $pdo, int $empId, array $payload): void
+    public static function updateEmployee(PDO $pdo, int $tenantId, int $empId, array $payload): void
     {
         $pdo->beginTransaction();
         try {
-            $chk = $pdo->prepare('SELECT COUNT(*) FROM employees WHERE email = :email AND id <> :id');
-            $chk->execute(['email' => $payload['email'], 'id' => $empId]);
-            if ((int)$chk->fetchColumn() > 0) throw new RuntimeException('Another employee already uses that email address.');
+            $chk = $pdo->prepare('SELECT COUNT(*) FROM employees WHERE email = :email AND id <> :id AND tenant_id = :tid');
+            $chk->execute(['email' => $payload['email'], 'id' => $empId, 'tid' => $tenantId]);
+            if ((int)$chk->fetchColumn() > 0) throw new RuntimeException('Another employee in this store already uses that email address.');
 
             if (!empty($payload['password_hash'])) {
-                $upd = $pdo->prepare('UPDATE employees SET name = :name, email = :email, role_id = :rid, password_hash = :pwd WHERE id = :id');
-                $upd->execute(['name' => $payload['name'], 'email' => $payload['email'], 'rid' => $payload['role_id'], 'pwd' => $payload['password_hash'], 'id' => $empId]);
+                $upd = $pdo->prepare('UPDATE employees SET name = :name, email = :email, role_id = :rid, password_hash = :pwd WHERE id = :id AND tenant_id = :tid');
+                $upd->execute(['name' => $payload['name'], 'email' => $payload['email'], 'rid' => $payload['role_id'], 'pwd' => $payload['password_hash'], 'id' => $empId, 'tid' => $tenantId]);
             } else {
-                $upd = $pdo->prepare('UPDATE employees SET name = :name, email = :email, role_id = :rid WHERE id = :id');
-                $upd->execute(['name' => $payload['name'], 'email' => $payload['email'], 'rid' => $payload['role_id'], 'id' => $empId]);
+                $upd = $pdo->prepare('UPDATE employees SET name = :name, email = :email, role_id = :rid WHERE id = :id AND tenant_id = :tid');
+                $upd->execute(['name' => $payload['name'], 'email' => $payload['email'], 'rid' => $payload['role_id'], 'id' => $empId, 'tid' => $tenantId]);
             }
 
             self::syncLandingPages($pdo, $empId, $payload['landing_page_ids']);
@@ -170,12 +170,12 @@ class EmployeeAdminService
     /**
      * Delete employee and assignments.
      */
-    public static function deleteEmployee(PDO $pdo, int $empId): void
+    public static function deleteEmployee(PDO $pdo, int $tenantId, int $empId): void
     {
         $pdo->beginTransaction();
         try {
             $pdo->prepare('DELETE FROM landing_page_assignments WHERE employee_id = :id')->execute(['id' => $empId]);
-            $pdo->prepare('DELETE FROM employees WHERE id = :id')->execute(['id' => $empId]);
+            $pdo->prepare('DELETE FROM employees WHERE id = :id AND tenant_id = :tid')->execute(['id' => $empId, 'tid' => $tenantId]);
             $pdo->commit();
         } catch (Throwable $e) {
             if ($pdo->inTransaction()) $pdo->rollBack();

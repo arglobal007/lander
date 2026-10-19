@@ -20,8 +20,9 @@ class BulkOrderService
     {
         try {
             $pdo->exec("CREATE TABLE IF NOT EXISTS bulk_import_logs (id INT AUTO_INCREMENT PRIMARY KEY, tenant_id INT UNSIGNED NOT NULL DEFAULT 1, batch_code VARCHAR(32) NOT NULL, actor_type VARCHAR(20) NOT NULL DEFAULT 'admin', actor_id INT NOT NULL DEFAULT 0, actor_name VARCHAR(100) NOT NULL DEFAULT '', total_rows INT NOT NULL DEFAULT 0, created_count INT NOT NULL DEFAULT 0, skipped_count INT NOT NULL DEFAULT 0, failed_count INT NOT NULL DEFAULT 0, source_landing_page_id INT NULL, source_label VARCHAR(120) NOT NULL DEFAULT '', created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, INDEX idx_tenant (tenant_id), INDEX idx_batch (batch_code), INDEX idx_actor (actor_type, actor_id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
-            $chk = $pdo->query("SHOW COLUMNS FROM bulk_import_logs LIKE 'tenant_id'");
-            if (!$chk || !$chk->fetch()) $pdo->exec("ALTER TABLE bulk_import_logs ADD COLUMN tenant_id INT UNSIGNED NOT NULL DEFAULT 1 AFTER id, ADD INDEX idx_tenant (tenant_id)");
+            if (!baby_katha_table_has_column($pdo, 'bulk_import_logs', 'tenant_id')) {
+                $pdo->exec("ALTER TABLE bulk_import_logs ADD COLUMN tenant_id INT UNSIGNED NOT NULL DEFAULT 1 AFTER id, ADD INDEX idx_tenant (tenant_id)");
+            }
             $pdo->exec("ALTER TABLE orders ADD COLUMN IF NOT EXISTS assigned_employee_id INT NULL DEFAULT NULL, ADD COLUMN IF NOT EXISTS fb_page_id INT NULL DEFAULT NULL, ADD COLUMN IF NOT EXISTS fb_page_name VARCHAR(150) NULL DEFAULT NULL");
             $pdo->exec("ALTER TABLE orders MODIFY COLUMN status VARCHAR(50) NOT NULL DEFAULT 'processing'");
             $pdo->exec("CREATE TABLE IF NOT EXISTS order_notes (id INT AUTO_INCREMENT PRIMARY KEY, order_id INT, admin_id INT, note TEXT, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)");

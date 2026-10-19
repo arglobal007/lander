@@ -30,7 +30,7 @@ $baseUrl = rtrim(BASE_URL, '/');
     <meta charset="UTF-8">
     <title>Media Library &bull; Image Picker</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/assets/css/tailwind.prod.css">
     <style>
         body { font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
         .media-card { cursor: pointer; transition: transform .2s ease, box-shadow .2s ease; }

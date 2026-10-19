@@ -71,15 +71,28 @@ if (!function_exists('lander_orders_fetch_detail')) {
         } catch (Exception $e) { $notes = []; }
 
         try {
-            require_once dirname(__DIR__, 4) . '/includes/services/trust_score_service.php';
-            $trust = TrustScoreService::get_or_fetch((string)($order['customer_phone'] ?? ''));
+            $normPhone = preg_replace('/\D+/', '', (string)($order['customer_phone'] ?? ''));
+            if (strlen($normPhone) === 13 && str_starts_with($normPhone, '880')) {
+                $normPhone = substr($normPhone, 2);
+            }
+            $tcStmt = $pdo->prepare("SELECT phone, trust_badge, success_rate, courier_total, courier_delivered, courier_cancelled, trust_guide FROM customer_trust_cache WHERE phone = ? LIMIT 1");
+            $tcStmt->execute([$normPhone]);
+            $tc = $tcStmt->fetch(PDO::FETCH_ASSOC);
+            $trust = $tc ? [
+                'total' => (int)($tc['courier_total'] ?? 0),
+                'delivered' => (int)($tc['courier_delivered'] ?? 0),
+                'cancelled' => (int)($tc['courier_cancelled'] ?? 0),
+                'rate' => !empty($tc['success_rate']) ? ($tc['success_rate'] . '%') : 'New',
+                'badge' => $tc['trust_badge'] ?? 'new',
+                'guide' => $tc['trust_guide'] ?? ''
+            ] : null;
         } catch (Throwable $e) { $trust = null; }
 
         $fmtPath = dirname(__DIR__, 4) . '/employee/includes/helpers/order_format_helper.php';
         if (file_exists($fmtPath)) require_once $fmtPath;
         $meta = function_exists('employee_parse_order_meta')
             ? employee_parse_order_meta((string)($order['shipping_address'] ?? ''), (string)($order['notes'] ?? ''))
-            : ['clean_address' => $order['shipping_address'] ?? '', 'size' => '', 'note' => '', 'delivery_label' => ''];
+            : ['clean_address' => $order['shipping_address'] ?? '', 'size' => '', 'color' => '', 'note' => '', 'delivery_label' => ''];
 
         return [
             'order' => [
@@ -92,6 +105,7 @@ if (!function_exists('lander_orders_fetch_detail')) {
                 'shipping_address' => $order['shipping_address'] ?? '',
                 'clean_shipping_address' => $meta['clean_address'] ?? ($order['shipping_address'] ?? ''),
                 'customer_size' => $meta['size'] ?? '',
+                'customer_color' => $meta['color'] ?? '',
                 'customer_note' => $meta['note'] ?? '',
                 'delivery_label' => $meta['delivery_label'] ?? '',
                 'total_amount' => lander_orders_currency_format((float)($order['total_amount'] ?? 0)),

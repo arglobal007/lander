@@ -44,7 +44,7 @@ $brandColor = $store['theme_color'] ?? '#E11D48';
   <meta property="og:title" content="<?= htmlspecialchars($store['name']) ?>" />
   <meta property="og:description" content="<?= htmlspecialchars($store['tagline']) ?>" />
   <meta property="og:type" content="website" />
-  <meta property="og:image" content="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=1200&auto=format&fit=crop&q=80" />
+  <meta property="og:image" content="<?= htmlspecialchars((defined('BASE_URL') ? rtrim((string)BASE_URL, '/') : '') . '/assets/icons/icon-512x512.png') ?>" />
 
   <!-- FAANG-Grade Compiled Static Tailwind CSS -->
   <link rel="stylesheet" href="assets/css/tailwind.prod.css?v=<?= (string)(filemtime(__DIR__ . '/assets/css/tailwind.prod.css') ?: time()) ?>" />

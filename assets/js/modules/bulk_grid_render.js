@@ -3,6 +3,7 @@
  * Features: Inline Product, District & Thana cascading, Traffic-light QC radar,
  * Product breakdown summary pills, and zero-latency cell inputs.
  * Strictly < 250 lines (FAANG Modular Rule 3).
+ * @version 2.0.0
  */
 
 (function (root, factory) {
@@ -16,15 +17,39 @@
 }(typeof self !== 'undefined' ? self : this, function (Geo) {
     'use strict';
 
-    const BadgeRenderer = (typeof root !== 'undefined' && root.BulkGridBadgeRenderer) ? root.BulkGridBadgeRenderer : {
-        escapeHtml: escapeHtml,
-        renderStatusBadge: (r) => (r.in_batch_dup ? '<span class="px-2 py-0.5 rounded text-[10px] font-black bg-rose-100 text-rose-800 border border-rose-300">ব্যাচ ডুপ্লিকেট</span>' : '<span class="px-2 py-0.5 rounded text-[10px] font-black bg-emerald-100 text-emerald-800">রেডি</span>'),
-        updateRowStatus: () => {}
-    };
+    function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+
+    function getStatusBadge(r) {
+        const globalBadgeRenderer = (typeof window !== 'undefined' && window.BulkGridBadgeRenderer)
+            ? window.BulkGridBadgeRenderer
+            : null;
+        if (globalBadgeRenderer && typeof globalBadgeRenderer.renderStatusBadge === 'function') {
+            return globalBadgeRenderer.renderStatusBadge(r);
+        }
+        return (r.in_batch_dup
+            ? '<span class="px-2 py-0.5 rounded text-[10px] font-black bg-rose-100 text-rose-800 border border-rose-300">ব্যাচ ডুপ্লিকেট</span>'
+            : '<span class="px-2 py-0.5 rounded text-[10px] font-black bg-emerald-100 text-emerald-800">রেডি</span>');
+    }
 
     return {
-        renderStatusBadge: (r) => (root.BulkGridBadgeRenderer?.renderStatusBadge || BadgeRenderer.renderStatusBadge)(r),
-        updateRowStatus: (idx, r) => (root.BulkGridBadgeRenderer?.updateRowStatus || BadgeRenderer.updateRowStatus)(idx, r),
+        escapeHtml: escapeHtml,
+        renderStatusBadge: (r) => getStatusBadge(r),
+        updateRowStatus: (idx, r) => {
+            const globalBadgeRenderer = (typeof window !== 'undefined' && window.BulkGridBadgeRenderer)
+                ? window.BulkGridBadgeRenderer
+                : null;
+            if (globalBadgeRenderer && typeof globalBadgeRenderer.updateRowStatus === 'function') {
+                globalBadgeRenderer.updateRowStatus(idx, r);
+            }
+        },
         render: function (container, rows, filterMode, onUpdate, onRemove, onDistrictChange, onProductChange, activeProdFilter) {
             if (!container) return;
 
@@ -92,10 +117,14 @@
                 return;
             }
 
-            // 2. High-Density Table
+            // 2. High-Density Table with Mobile Guidance
             let html = summaryHtml + `
-            <div class="overflow-x-auto rounded-2xl border border-slate-200">
-                <table class="w-full text-left border-collapse text-xs">
+            <div class="sm:hidden flex items-center justify-between px-3 py-1.5 text-[11px] text-slate-600 font-bold bg-slate-100/80 rounded-xl mb-2 border border-slate-200">
+                <span><i class="fa-solid fa-mobile-screen text-orange-600 mr-1"></i> মোবাইল ভিউ</span>
+                <span><i class="fa-solid fa-arrows-left-right text-slate-400 mr-1"></i> ডানে স্ক্রল করে সব কলাম দেখুন ও এডিট করুন</span>
+            </div>
+            <div class="overflow-x-auto rounded-2xl border border-slate-200 shadow-xs bg-white">
+                <table class="w-full text-left border-collapse text-xs min-w-[950px]">
                     <thead class="bg-slate-100/90 text-slate-700 font-black uppercase text-[11px] sticky top-0 z-10 border-b border-slate-200">
                         <tr>
                             <th class="py-2.5 px-2 text-center w-10">#</th>
@@ -140,7 +169,7 @@
                 html += `
                 <tr class="transition ${rowBg}" id="row_tr_${i}">
                     <td class="py-2 px-2 text-center font-mono font-bold text-slate-500">${i + 1}</td>
-                    <td class="py-2 px-2" id="row_status_${i}">${renderStatusBadge(r)}</td>
+                    <td class="py-2 px-2" id="row_status_${i}">${getStatusBadge(r)}</td>
                     <td class="py-2 px-2">
                         <select onchange="onRowProductSelect(${i}, this.value)" id="row_prod_${i}" class="w-full text-xs font-bold px-2 py-1.5 rounded-lg border ${r.product_id ? 'border-slate-300 bg-white text-slate-800' : 'border-amber-400 bg-amber-50 text-amber-900 font-extrabold ring-1 ring-amber-300'} focus:border-orange-500 focus:outline-none">
                             ${prodOpts}

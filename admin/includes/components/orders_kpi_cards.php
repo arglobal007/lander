@@ -27,6 +27,7 @@ declare(strict_types=1);
 </style>
 
 <?php require __DIR__ . '/orders_duplicate_alert_banner.php'; ?>
+<?php require __DIR__ . '/orders_return_saver_alert_banner.php'; ?>
 <?php require __DIR__ . '/orders_kpi_mobile_toggle.php'; ?>
 
 <!-- KPI CARDS SECTION (Interactive Click-to-Filter) -->

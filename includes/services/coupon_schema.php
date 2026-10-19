@@ -49,14 +49,12 @@ class CouponSchema
             } catch (Throwable $e) {}
 
             try {
-                $chkComp = $pdo->query("SHOW INDEX FROM `coupons` WHERE Key_name = 'idx_tenant_code'");
-                if (!$chkComp || $chkComp->rowCount() === 0) {
+                if (!baby_katha_table_has_index($pdo, 'coupons', 'idx_tenant_code')) {
                     $pdo->exec("ALTER TABLE `coupons` ADD UNIQUE KEY `idx_tenant_code` (`tenant_id`, `code`)");
                 }
             } catch (Throwable $e) {}
 
-            $chkCol = $pdo->query("SHOW COLUMNS FROM `orders` LIKE 'coupon_code'");
-            if (!$chkCol || $chkCol->rowCount() === 0) {
+            if (!baby_katha_table_has_column($pdo, 'orders', 'coupon_code')) {
                 $pdo->exec("ALTER TABLE `orders` ADD COLUMN `coupon_code` VARCHAR(50) NULL DEFAULT NULL AFTER `total_amount`");
                 $pdo->exec("ALTER TABLE `orders` ADD COLUMN `discount_amount` DECIMAL(10,2) NOT NULL DEFAULT 0.00 AFTER `coupon_code`");
             }

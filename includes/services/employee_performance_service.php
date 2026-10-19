@@ -89,20 +89,22 @@ class EmployeePerformanceService
             $pageScopeSql = ''; $pageScopeParams = [];
             if (!empty($assignedPageIds)) {
                 $ph = implode(',', array_fill(0, count($assignedPageIds), '?'));
-                $pageScopeSql = " OR o.source_landing_page_id IN ({$ph})";
+                $pageScopeSql = " OR ((o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0) AND o.source_landing_page_id IN ({$ph}))";
                 $pageScopeParams = array_values(array_map('intval', $assignedPageIds));
             }
+
+            $dupFilter = " AND o.deleted_at IS NULL AND (o.is_duplicate = 0 OR o.is_duplicate IS NULL)";
 
             $confSql = "SELECT COUNT(DISTINCT o.id) FROM orders o WHERE {$oTCond}
                         AND (o.confirmed_by_employee_id = ? OR (o.confirmed_by_employee_id IS NULL AND (o.assigned_employee_id = ?{$pageScopeSql})))
                         AND LOWER(o.status) IN ('processing', 'confirmed', 'courier', 'shipped', 'delivered')
-                        AND DATE(COALESCE(o.confirmed_at, o.order_date)) = CURDATE()";
+                        AND DATE(COALESCE(o.confirmed_at, o.order_date)) = CURDATE(){$dupFilter}";
             $stmt = $pdo->prepare($confSql);
             $stmt->execute(array_merge([$employeeId, $employeeId], $pageScopeParams));
             $confirmedCount = (int)$stmt->fetchColumn();
 
             $backlogSql = "SELECT LOWER(o.status) as st, COUNT(DISTINCT o.id) as cnt FROM orders o WHERE {$oTCond}
-                           AND (o.assigned_employee_id = ?{$pageScopeSql}) AND LOWER(o.status) IN ('new', 'pending', 'on_hold', 'hold')
+                           AND (o.assigned_employee_id = ?{$pageScopeSql}) AND LOWER(o.status) IN ('new', 'pending', 'on_hold', 'hold'){$dupFilter}
                            GROUP BY LOWER(o.status)";
             $stmt = $pdo->prepare($backlogSql);
             $stmt->execute(array_merge([$employeeId], $pageScopeParams));
@@ -113,7 +115,7 @@ class EmployeePerformanceService
             }
 
             $urgentSql = "SELECT o.id, o.order_number, o.customer_name, o.customer_phone, o.total_amount, o.order_date
-                          FROM orders o WHERE {$oTCond} AND (o.assigned_employee_id = ?{$pageScopeSql}) AND LOWER(o.status) IN ('new', 'pending')
+                          FROM orders o WHERE {$oTCond} AND (o.assigned_employee_id = ?{$pageScopeSql}) AND LOWER(o.status) IN ('new', 'pending'){$dupFilter}
                           ORDER BY o.order_date ASC, o.id ASC LIMIT 1";
             $stmt = $pdo->prepare($urgentSql);
             $stmt->execute(array_merge([$employeeId], $pageScopeParams));

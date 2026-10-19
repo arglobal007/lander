@@ -120,18 +120,20 @@ if (!function_exists('kintecay_create_order')) {
                     }
                 }
 
-                $pdo->beginTransaction();
+                require_once __DIR__ . '/../helpers/landing_order_assignment_helper.php';
+                $assignedEmployeeId = LandingOrderAssignmentHelper::getTenantOwnerEmployeeId($pdo, $currTenant);
 
                 $stmt = $pdo->prepare(
-                    'INSERT INTO orders (tenant_id, order_number, customer_name, customer_phone, ip_address, device_fingerprint, shipping_address, billing_address, total_amount, coupon_code, discount_amount, status, source_filename, access_token, courier_total, courier_delivered, courier_cancelled, courier_rate, trust_badge, trust_guide, trust_checked_at) 
-                     VALUES (:tenant_id, :order_number, :customer_name, :customer_phone, :ip, :device, :shipping_address, :billing_address, :total_amount, :coupon_code, :discount_amount, :status, :source_filename, :access_token, :c_total, :c_del, :c_can, :c_rate, :badge, :guide, NOW())'
+                    'INSERT INTO orders (tenant_id, order_number, customer_name, customer_phone, ip_address, device_fingerprint, shipping_address, billing_address, total_amount, coupon_code, discount_amount, status, source_filename, access_token, assigned_employee_id, courier_total, courier_delivered, courier_cancelled, courier_rate, trust_badge, trust_guide, trust_checked_at) 
+                     VALUES (:tenant_id, :order_number, :customer_name, :customer_phone, :ip, :device, :shipping_address, :billing_address, :total_amount, :coupon_code, :discount_amount, :status, :source_filename, :access_token, :assigned_employee_id, :c_total, :c_del, :c_can, :c_rate, :badge, :guide, NOW())'
                 );
                 $stmt->execute([
                     'tenant_id' => $currTenant, 'order_number' => $orderNumber, 'customer_name' => $name, 'customer_phone' => $phone,
                     'ip' => $clientIp, 'device' => $deviceFp, 'shipping_address' => $fullAddress, 'billing_address' => $address,
                     'total_amount' => number_format($total, 2, '.', ''), 'coupon_code' => $appliedCouponCode,
                     'discount_amount' => number_format($discountAmount, 2, '.', ''), 'status' => 'Pending', 'source_filename' => $source,
-                    'access_token' => $accessToken, 'c_total' => (int)($trust['total'] ?? 0), 'c_del' => (int)($trust['delivered'] ?? 0),
+                    'access_token' => $accessToken, 'assigned_employee_id' => $assignedEmployeeId,
+                    'c_total' => (int)($trust['total'] ?? 0), 'c_del' => (int)($trust['delivered'] ?? 0),
                     'c_can' => (int)($trust['cancelled'] ?? 0), 'c_rate' => (string)($trust['rate'] ?? '0%'),
                     'badge' => (string)($trust['badge'] ?? 'new'), 'guide' => (string)($trust['guide'] ?? '')
                 ]);
@@ -153,6 +155,13 @@ if (!function_exists('kintecay_create_order')) {
                         'name' => $item['title'] ?? $item['name'] ?? 'Product', 'product_id' => $pid,
                         'quantity' => $qty, 'price_per_unit' => $price, 'line_total' => $price * $qty,
                     ];
+                }
+
+                if ($assignedEmployeeId > 0) {
+                    try {
+                        $oaStmt = $pdo->prepare('INSERT INTO order_assignments (order_id, employee_id, tenant_id) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE tenant_id = VALUES(tenant_id)');
+                        $oaStmt->execute([$orderId, $assignedEmployeeId, $currTenant]);
+                    } catch (Throwable $oaEx) {}
                 }
 
                 $pdo->commit();

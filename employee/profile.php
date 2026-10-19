@@ -179,5 +179,6 @@ $empInitials = mb_substr($profile['name'] ?? 'E', 0, 2, 'UTF-8');
         }
     }
     </script>
+    <script src="assets/js/modules/employee_instant_nav.js?v=<?= filemtime(__DIR__ . '/assets/js/modules/employee_instant_nav.js') ?: time() ?>"></script>
 </body>
 </html>

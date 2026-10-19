@@ -19,7 +19,7 @@ if ($profile_id) {
     $checkoutProfile = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if ($checkoutProfile) {
-        $prod_stmt = $pdo->prepare("SELECT p.name, p.price, p.image_url FROM products p JOIN checkout_profile_products cpp ON p.id = cpp.product_id WHERE cpp.checkout_profile_id = ? AND p.deleted_at IS NULL");
+        $prod_stmt = $pdo->prepare("SELECT p.id, p.name, p.price, p.image_url, p.size_options FROM products p JOIN checkout_profile_products cpp ON p.id = cpp.product_id WHERE cpp.checkout_profile_id = ? AND p.deleted_at IS NULL");
         $prod_stmt->execute([$checkoutProfile['id']]);
         $checkoutProfile['products'] = $prod_stmt->fetchAll(PDO::FETCH_ASSOC);
     }
@@ -121,22 +121,36 @@ function img_url($name) {
 
           <!-- Color Variants Selector Before Form -->
           <div class="bg-slate-50 p-6 rounded-[2rem] mb-10 border border-slate-100 text-center">
-              <p class="text-sm font-bold text-slate-600 mb-4">সবগুলো কালার ডিজাইন দেখুন:</p>
+              <p class="text-sm font-bold text-slate-600 mb-4">সবগুলো কালার ডিজাইন দেখুন (সিলেক্ট করতে ট্যাপ করুন):</p>
               <div class="flex flex-wrap justify-center gap-3">
                   <?php
                   $variants = [
-                      'media_20260928_021138_c7602308.jpeg', 'media_20260928_021145_6c1c5bc1.jpeg',
-                      'media_20260928_021241_cb5ee637.jpeg', 'media_20260928_021151_8e956725.jpeg',
-                      'media_20260928_021201_3e1e0197.jpeg', 'media_20260928_021157_8d909c1c.jpeg'
+                      ['img' => 'media_20260928_021138_c7602308.jpeg', 'val' => 'Sky Blue', 'label' => 'স্কাই ব্লু'],
+                      ['img' => 'media_20260928_021145_6c1c5bc1.jpeg', 'val' => 'Pink', 'label' => 'পিংক'],
+                      ['img' => 'media_20260928_021241_cb5ee637.jpeg', 'val' => 'Sky Blue', 'label' => 'স্কাই ব্লু'],
+                      ['img' => 'media_20260928_021151_8e956725.jpeg', 'val' => 'White', 'label' => 'সাদা / ক্রিম'],
+                      ['img' => 'media_20260928_021201_3e1e0197.jpeg', 'val' => 'White', 'label' => 'সাদা / ক্রিম'],
+                      ['img' => 'media_20260928_021157_8d909c1c.jpeg', 'val' => 'Pink', 'label' => 'পিংক']
                   ];
                   foreach ($variants as $var):
                   ?>
-                  <div class="w-14 h-14 rounded-full border-2 border-slate-200 overflow-hidden bg-white">
-                      <img src="<?php echo htmlspecialchars(img_url($var)); ?>" alt="Color Variant" class="w-full h-full object-cover">
-                  </div>
+                  <button type="button" onclick="selectColorVariant('<?php echo $var['val']; ?>')" class="w-14 h-14 rounded-full border-2 border-slate-200 overflow-hidden bg-white hover:scale-110 hover:border-orange-500 transition-all cursor-pointer shadow-xs" title="<?php echo htmlspecialchars($var['label']); ?>">
+                      <img src="<?php echo htmlspecialchars(img_url($var['img'])); ?>" alt="<?php echo htmlspecialchars($var['label']); ?>" class="w-full h-full object-cover">
+                  </button>
                   <?php endforeach; ?>
               </div>
           </div>
+          <script>
+            function selectColorVariant(val) {
+                const target = document.querySelector(`input[name="size_summary"][value="${val}"]`) || document.querySelector(`input[name="size"][value="${val}"]`);
+                if (target) {
+                    target.checked = true;
+                    target.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+                const btn = document.getElementById('submit-order-btn');
+                if (btn) btn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+          </script>
           
           <!-- Checkout Form -->
           <div class="bg-white p-6 md:p-10 rounded-[2rem] soft-shadow border border-slate-100 relative overflow-hidden">

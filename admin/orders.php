@@ -24,10 +24,15 @@ if ($activeTenantId > 1 && !empty($_GET['repair_demo'])) {
 }
 
 require_once __DIR__ . '/includes/services/orders/order_hub_bootstrap_helper.php';
-$liveKpis = OrderHubBootstrapHelper::getLiveKpis($pdo, $activeTenantId);
+OrderHubBootstrapHelper::ensurePerformanceIndexes($pdo);
 
 require_once __DIR__ . '/includes/services/orders/order_employee_breakdown_service.php';
-$employeeBreakdown = OrderEmployeeBreakdownService::getTodayEmployeeBreakdown($pdo, $activeTenantId);
+$empRange = (string)($_GET['range'] ?? ($_GET['emp_range'] ?? 'today'));
+$empStart = !empty($_GET['start_date']) ? (string)$_GET['start_date'] : (!empty($_GET['emp_start']) ? (string)$_GET['emp_start'] : null);
+$empEnd = !empty($_GET['end_date']) ? (string)$_GET['end_date'] : (!empty($_GET['emp_end']) ? (string)$_GET['emp_end'] : null);
+
+$liveKpis = OrderHubBootstrapHelper::getLiveKpis($pdo, $activeTenantId, $empStart, $empEnd);
+$employeeBreakdown = OrderEmployeeBreakdownService::getEmployeeBreakdown($pdo, $activeTenantId, $empRange, $empStart, $empEnd);
 
 // --- 2. Filters, Orders, & Options Parsing ---
 $filters = lander_orders_parse_filters($_GET ?? [], $scope);
@@ -96,6 +101,9 @@ require_once __DIR__ . '/includes/header.php';
         </div>
     </div>
 
+    <!-- Master Unified Date Range Filter Bar (Placed strictly ABOVE KPI cards & tables) -->
+    <?php require_once __DIR__ . '/includes/components/orders_master_date_bar.php'; ?>
+
     <!-- Modular KPI Cards Component -->
     <?php require_once __DIR__ . '/includes/components/orders_kpi_cards.php'; ?>
 
@@ -124,6 +132,7 @@ window._adminCsrfToken = '<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') 
 </script>
 <?php $appVer = defined('BABY_KATHA_APP_VER') ? BABY_KATHA_APP_VER : (string)time(); ?>
 <!-- Orders Hub Modular Suite -->
+<script src="../assets/js/modules/universal_clipboard_engine.js?v=<?= $appVer ?>"></script>
 <script src="assets/js/modules/orders_hub/orders_shared_state.js?v=<?= $appVer ?>"></script>
 <script src="assets/js/modules/orders_hub/orders_table_renderer.js?v=<?= $appVer ?>"></script>
 <script src="assets/js/modules/orders_hub/orders_mobile_card_events.js?v=<?= $appVer ?>"></script>
@@ -134,9 +143,11 @@ window._adminCsrfToken = '<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') 
 <script src="assets/js/modules/orders_hub/orders_drawer_manager.js?v=<?= $appVer ?>"></script>
 <script src="assets/js/modules/orders_hub/orders_confirm_modal.js?v=<?= $appVer ?>"></script>
 <script src="assets/js/modules/orders_hub/orders_actions_manager.js?v=<?= $appVer ?>"></script>
+<script src="assets/js/modules/orders_hub/orders_assignment_manager.js?v=<?= $appVer ?>"></script>
 <script src="assets/js/modules/orders_hub/orders_modal_manager.js?v=<?= $appVer ?>"></script>
 <script src="assets/js/modules/orders_hub/orders_hub_events.js?v=<?= $appVer ?>"></script>
 <script src="assets/js/modules/orders_hub/orders_hub_main.js?v=<?= $appVer ?>"></script>
+<script src="assets/js/modules/orders_hub/employee_breakdown_filter.js?v=<?= $appVer ?>"></script>
 <script src="assets/js/modules/admin_order_editor_items.js?v=<?= $appVer ?>"></script>
 <script src="assets/js/admin_order_editor.js?v=<?= $appVer ?>"></script>
 <script src="assets/js/admin_manual_order.js?v=<?= $appVer ?>"></script>

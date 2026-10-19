@@ -175,3 +175,5 @@ require_once __DIR__ . '/includes/header.php';
 <?php require_once __DIR__ . '/includes/components/rto_advance_modal.php'; ?>
 
 <script src="../assets/js/rto_radar.js?v=<?= (string)time() ?>"></script>
+<?php require_once __DIR__ . '/includes/footer.php'; ?>
+

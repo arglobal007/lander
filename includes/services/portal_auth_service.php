@@ -145,6 +145,9 @@ if (!function_exists('baby_katha_current_employee')) {
             'email' => (string)($payload['email'] ?? ''),
             'phone' => (string)($payload['phone'] ?? ''),
             'tenant_id' => (int)($payload['tenant_id'] ?? 1),
+            'role_id' => (int)($payload['role_id'] ?? 1),
+            'role_name' => (string)($payload['role_name'] ?? 'Order Manager'),
+            'role_key' => (string)($payload['role_key'] ?? 'order_manager'),
         ];
     }
 }

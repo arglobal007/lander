@@ -25,7 +25,7 @@ if (!function_exists('lander_orders_build_where_clause')) {
         } catch (Throwable $e) {}
 
         // Multi-Tenant Isolation
-        $tenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
+        $tenantId = !empty($scope['tenant_id']) ? (int)$scope['tenant_id'] : (function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1);
         if ($tenantId === 1) {
             $clauses[] = '(o.tenant_id = 1 OR o.tenant_id IS NULL OR o.tenant_id = 0)';
         } else {
@@ -60,6 +60,8 @@ if (!function_exists('lander_orders_build_where_clause')) {
                 $clauses[] = "LOWER(o.status) IN ('on_hold', 'hold')";
             } elseif (in_array($stLower, ['delivered', 'delivery'], true)) {
                 $clauses[] = "LOWER(o.status) IN ('delivered', 'delivery')";
+            } elseif (in_array($stLower, ['return_risk', 'rto_risk', 'risk'], true)) {
+                $clauses[] = "(COALESCE(o.delivery_attempt, 0) >= 2 OR LOWER(COALESCE(o.courier_status, '')) IN ('hold', 'failed', 'rescheduled', 'unreachable') OR LOWER(o.status) = 'rto_risk') AND LOWER(o.status) NOT IN ('delivered', 'returned', 'return_received', 'canceled', 'cancelled')";
             } elseif ($stLower === 'stale') {
                 $clauses[] = "LOWER(o.status) IN ('pending', 'new') AND o.order_date < DATE_SUB(UTC_TIMESTAMP(), INTERVAL 7 DAY)";
             } else {
@@ -68,7 +70,7 @@ if (!function_exists('lander_orders_build_where_clause')) {
             }
         }
 
-        if ($filters['start_date'] !== null) {
+        if (isset($filters['start_date']) && $filters['start_date'] !== null) {
             $clauses[] = 'o.order_date >= :start_date';
             try {
                 $dtStart = new DateTime($filters['start_date'] . ' 00:00:00', new DateTimeZone('Asia/Dhaka'));
@@ -79,7 +81,7 @@ if (!function_exists('lander_orders_build_where_clause')) {
             }
         }
 
-        if ($filters['end_date'] !== null) {
+        if (isset($filters['end_date']) && $filters['end_date'] !== null) {
             $clauses[] = 'o.order_date <= :end_date';
             try {
                 $dtEnd = new DateTime($filters['end_date'] . ' 23:59:59', new DateTimeZone('Asia/Dhaka'));
@@ -90,7 +92,7 @@ if (!function_exists('lander_orders_build_where_clause')) {
             }
         }
 
-        if ($filters['landing_page'] > 0) {
+        if (!empty($filters['landing_page']) && $filters['landing_page'] > 0) {
             $clauses[] = 'COALESCE(lp.id, lp_fallback.id) = :landing_page';
             $params['landing_page'] = $filters['landing_page'];
         }
@@ -109,13 +111,14 @@ if (!function_exists('lander_orders_build_where_clause')) {
         }
 
         if (!empty($scope['is_admin']) && $filters['employee'] > 0) {
-            $clauses[] = '(o.assigned_employee_id = :filter_employee_id OR (o.assigned_employee_id IS NULL AND EXISTS (
+            $clauses[] = '(o.assigned_employee_id = :filter_employee_id_1 OR (o.assigned_employee_id IS NULL AND EXISTS (
                 SELECT 1
                 FROM landing_page_assignments AS lpa_filter
                 WHERE lpa_filter.landing_page_id = COALESCE(lp.id, lp_fallback.id)
-                  AND lpa_filter.employee_id = :filter_employee_id
+                  AND lpa_filter.employee_id = :filter_employee_id_2
             )))';
-            $params['filter_employee_id'] = $filters['employee'];
+            $params['filter_employee_id_1'] = $filters['employee'];
+            $params['filter_employee_id_2'] = $filters['employee'];
         }
 
         if (!empty($scope['restricted'])) {

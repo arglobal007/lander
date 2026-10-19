@@ -138,7 +138,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // Save Assignments via AJAX
-    btnSave?.addEventListener('click', async () => {
+    btnSave?.addEventListener('click', () => {
         const filename = filenameInput?.value || '';
         if (!filename) return;
 
@@ -146,63 +146,6 @@ document.addEventListener('DOMContentLoaded', () => {
             .map(cb => parseInt(cb.value, 10))
             .filter(id => id > 0);
 
-        btnSave.disabled = true;
-        btnSave.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>সংরক্ষণ হচ্ছে...</span>';
-
-        try {
-            const res = await fetch('landing_pages.php', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: new URLSearchParams({
-                    action: 'assign_employees',
-                    filename: filename,
-                    employee_ids: JSON.stringify(selectedIds)
-                })
-            }).then(r => r.json());
-
-            if (res?.success) {
-                notify('✅ ' + (res.message || 'কর্মীদের সফলভাবে অ্যাসাইন করা হয়েছে!'), 'success');
-                
-                // Update Table Row DOM
-                const safeFileKey = filename.replace(/[^a-zA-Z0-9_-]/g, '_');
-                const badgesBox = document.querySelector(`.staff-badges-box[data-file-key="${safeFileKey}"]`);
-                const rowBtn = document.querySelector(`.assign-staff-btn[data-filename="${filename}"]`);
-
-                if (badgesBox) {
-                    badgesBox.innerHTML = '';
-                    const assignedList = res.employees || [];
-                    if (assignedList.length > 0) {
-                        assignedList.forEach(emp => {
-                            const badge = document.createElement('span');
-                            badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
-                            badge.innerHTML = `<i class="fa-solid fa-user-check text-[10px]"></i> ${emp.name}`;
-                            badgesBox.appendChild(badge);
-                        });
-                    } else {
-                        badgesBox.innerHTML = '<span class="text-xs text-gray-400 italic no-staff-label">কেউ অ্যাসাইন নেই</span>';
-                    }
-                }
-
-                if (rowBtn) {
-                    rowBtn.dataset.assignedIds = JSON.stringify(selectedIds);
-                    const labelSpan = rowBtn.querySelector('.btn-staff-label');
-                    if (labelSpan) {
-                        labelSpan.textContent = selectedIds.length > 0 
-                            ? `স্টাফ পরিবর্তন (${selectedIds.length})` 
-                            : '+ স্টাফ অ্যাসাইন';
-                    }
-                }
-
-                closeModal();
-            } else {
-                notify('❌ ' + (res?.message || 'সংরক্ষণ ব্যর্থ হয়েছে'), 'error');
-            }
-        } catch (e) {
-            console.error(e);
-            notify('❌ নেটওয়ার্ক এরর ঘটেছে। আবার চেষ্টা করুন।', 'error');
-        } finally {
-            btnSave.disabled = false;
-            btnSave.innerHTML = '<i class="fa-solid fa-check"></i> <span>সংরক্ষণ করুন</span>';
-        }
+        window.AdminLandingPagesStaffSync?.saveAssignments({ filename, selectedIds, btnSave, closeModal, notify });
     });
 });

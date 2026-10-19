@@ -43,6 +43,8 @@ $activeTenantId = function_exists('baby_katha_current_tenant_id') ? baby_katha_c
 if ($activeTenantId > 1) {
     $where[] = "o.tenant_id = ?";
     $params[] = $activeTenantId;
+} else {
+    $where[] = "(o.tenant_id = 1 OR o.tenant_id IS NULL OR o.tenant_id = 0)";
 }
 
 if ($idsParam !== '') {

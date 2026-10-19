@@ -67,7 +67,7 @@ class EmployeeLiveOrdersService
             $params = array_merge($params, [$lk, $lk, $lk, $lk]);
         }
 
-        $whereClause = 'WHERE ' . implode(' AND ', $where) . ' AND o.deleted_at IS NULL';
+        $whereClause = 'WHERE ' . implode(' AND ', $where) . ' AND o.deleted_at IS NULL AND (o.is_duplicate = 0 OR o.is_duplicate IS NULL)';
         $sql = "SELECT o.id, o.order_number, o.order_date, o.customer_name, o.customer_phone,
                        o.shipping_address, o.notes, o.total_amount, o.status, o.courier_provider,
                        o.consignment_id, o.courier_tracking_code, o.courier_status, o.courier_fee,

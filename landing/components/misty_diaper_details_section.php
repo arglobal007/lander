@@ -29,7 +29,10 @@
 <?php render_diaper_offer_card('৫ পিস', 799, 1350, '💎 মেগা সেভিংস অফার', 'bg-blue-100 text-blue-800', 'bg-blue-600 hover:bg-blue-700', $pkg5Id, $supportPhone, $supportPhoneRaw); ?>
 
 <!-- STEP 3: ক্যাশ অন ডেলিভারি ও শতভাগ নিশ্চিন্তে কেনাকাটা -->
-<?php render_diaper_story_step(['title' => 'মিষ্টি রানী শপ থেকে শতভাগ নিশ্চিন্তে কিনুন', 'desc' => 'অগ্রিম কোনো টাকা দিতে হবে না। পার্সেল হাতে পেয়ে কোয়ালিটি দেখে তারপর মূল্য পরিশোধ করবেন।', 'trust' => true, 'images' => ['media_20251119_013115_0a74ebba.jpg', 'media_20251119_013115_d088485c.jpg']], $assetBase); ?>
+<?php 
+$trustStoreTitle = (!empty($diaperStoreName) ? $diaperStoreName : 'মিষ্টি রানী শপ') . ' থেকে শতভাগ নিশ্চিন্তে কিনুন';
+render_diaper_story_step(['title' => $trustStoreTitle, 'desc' => 'অগ্রিম কোনো টাকা দিতে হবে না। পার্সেল হাতে পেয়ে কোয়ালিটি দেখে তারপর মূল্য পরিশোধ করবেন।', 'trust' => true, 'images' => ['media_20251119_013115_0a74ebba.jpg', 'media_20251119_013115_d088485c.jpg']], $assetBase); 
+?>
 
 <!-- খন্ড ৩: ৬ পিস অফার ব্লক -->
 <?php render_diaper_offer_card('৬ পিস', 899, 1600, '👑 সুপার কম্বো অফার', 'bg-purple-100 text-purple-800', 'bg-purple-600 hover:bg-purple-700', $pkg6Id, $supportPhone, $supportPhoneRaw); ?>

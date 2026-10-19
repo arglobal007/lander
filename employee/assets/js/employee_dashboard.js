@@ -37,18 +37,6 @@ function playOrderChime() {
     } catch (e) {}
 }
 
-function copyToClipboard(text, triggerBtn, evt) {
-    if (typeof window.copyToClipboard === 'function' && window.copyToClipboard !== copyToClipboard) {
-        return window.copyToClipboard(text, triggerBtn, evt);
-    }
-}
-
-function copyRowOrder(btn, evt) {
-    if (typeof window.copyRowOrder === 'function' && window.copyRowOrder !== copyRowOrder) {
-        return window.copyRowOrder(btn, evt);
-    }
-}
-
 async function postEmployeeFormData(url, data) {
     const fd = new FormData();
     Object.entries({ csrf_token: csrfToken, ...data }).forEach(([k, v]) => fd.append(k, String(v)));
@@ -131,7 +119,9 @@ function copyOrderInfo(btn, evt) {
     const phone = (o.customer_phone || '').replace(/^880?/, '0');
     const addr = o.clean_shipping_address || o.shipping_address || '';
     const text = o.copy_text || `${o.customer_name}\n${phone}\n${addr}\nCOD: ৳${o.total_amount}`;
-    copyToClipboard(text, btn || document.getElementById('modalCopyBtn'), e);
+    if (typeof window.copyToClipboard === 'function') {
+        window.copyToClipboard(text, btn || document.getElementById('modalCopyBtn'), e);
+    }
 }
 
 document.getElementById('orderModal')?.addEventListener('click', function(e) {
@@ -145,6 +135,6 @@ window.addEventListener('kb:new_order', function() {
 });
 
 Object.assign(window, {
-    showToast, playOrderChime, copyToClipboard, copyRowOrder,
+    showToast, playOrderChime,
     updateStatus, viewOrder, refreshTrust, closeModal, copyOrderInfo
 });

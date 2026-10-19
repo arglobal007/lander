@@ -15,6 +15,16 @@ $token = trim((string)($_GET['token'] ?? ''));
 $idsParam = trim((string)($_GET['ids'] ?? ''));
 $statusParam = trim((string)($_GET['status'] ?? ''));
 $limit = min(500, max(1, (int)($_GET['limit'] ?? 240)));
+$layout = trim((string)($_GET['layout'] ?? '15'));
+if (!in_array($layout, ['12', '15', '16', 'table'], true)) {
+    $layout = '15';
+}
+$perPage = match($layout) {
+    '15' => 15,
+    '16' => 16,
+    'table' => 20,
+    default => 12
+};
 
 $isAuth = false;
 if ($token !== '') {
@@ -31,11 +41,11 @@ if (!$isAuth) {
 
 $pdo = baby_katha_db();
 CourierDispatchService::ensureSchema($pdo);
+$activeTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
+if ($activeTenantId <= 0) { $activeTenantId = 1; }
+
 $where = ["o.deleted_at IS NULL"];
 $params = [];
-
-$activeTenantId = function_exists('baby_katha_current_tenant_id') ? baby_katha_current_tenant_id() : 1;
-if ($activeTenantId > 1) { $where[] = "o.tenant_id = ?"; $params[] = $activeTenantId; }
 
 if ($idsParam !== '') {
     $ids = array_values(array_filter(array_map('intval', explode(',', $idsParam))));
@@ -44,11 +54,19 @@ if ($idsParam !== '') {
         $where[] = "o.id IN ({$ph})";
         $params = array_merge($params, $ids);
     }
-} elseif ($statusParam !== '') {
-    $where[] = "LOWER(o.status) = ?";
-    $params[] = strtolower($statusParam);
 } else {
-    $where[] = "LOWER(o.status) IN ('processing', 'courier', 'pending', 'confirmed')";
+    if ($activeTenantId > 1) { 
+        $where[] = "o.tenant_id = ?"; 
+        $params[] = $activeTenantId; 
+    } else {
+        $where[] = "(o.tenant_id = 1 OR o.tenant_id IS NULL OR o.tenant_id = 0)";
+    }
+    if ($statusParam !== '') {
+        $where[] = "LOWER(o.status) = ?";
+        $params[] = strtolower($statusParam);
+    } else {
+        $where[] = "LOWER(o.status) IN ('processing', 'courier', 'pending', 'confirmed')";
+    }
 }
 
 $whereSql = implode(' AND ', $where);
@@ -86,60 +104,161 @@ if (!empty($orders) && isset($_GET['mark']) && $_GET['mark'] === '1') {
     $allIds = array_column($orders, 'id');
     $pdo->prepare("UPDATE orders SET label_printed_at = NOW() WHERE id IN (" . implode(',', array_fill(0, count($allIds), '?')) . ")")->execute($allIds);
 }
+
+$layoutTitle = match($layout) {
+    '15' => '১৫-পিস কাটিং স্টিকার শিট (৩×৫)',
+    '16' => '১৬-পিস কাটিং স্টিকার শিট (৪×৪)',
+    'table' => 'A4 ডিসপ্যাচ ও প্যাকিং চেকলিস্ট',
+    default => '১২-পিস কাটিং স্টিকার শিট (৩×৪)'
+};
+$layoutSub = match($layout) {
+    '15' => 'প্রতি পেজে ১৫টি স্টিকার (কাগজ সাশ্রয়ী ৩x৫ গ্রিড) ও বারকোড/QR স্ক্যানার।',
+    '16' => 'প্রতি পেজে ১৬টি স্টিকার (৪ কলাম গ্রিড) ও বারকোড/QR স্ক্যানার।',
+    'table' => 'মাল প্যাকিং চেকলিস্ট, পণ্যের তালিকা ও বারকোড গান স্ক্যানিং উপযোগী টেবিল।',
+    default => 'প্রতি পেজে হুবহু ১২টি স্টিকার (৩x৪ গ্রিড) ও স্পষ্ট ড্যাশ কাটিং গাইডলাইন।'
+};
+$buildLayoutUrl = function(string $l): string {
+    $q = $_GET; $q['layout'] = $l;
+    return 'print_stickers.php?' . http_build_query($q);
+};
+$chunks = array_chunk($orders, $perPage);
 ?>
 <!DOCTYPE html>
 <html lang="bn">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>A4 ১২-পিস পার্সেল স্টিকার শিট (<?= count($orders) ?> টি পার্সেল) — <?= htmlspecialchars($shopName) ?></title>
+    <title><?= $layoutTitle ?> (<?= count($orders) ?> টি পার্সেল) — <?= htmlspecialchars($shopName) ?></title>
     <link rel="stylesheet" href="/assets/css/tailwind.prod.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
     <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=JetBrains+Mono:wght@600;800&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.5/JsBarcode.all.min.js"></script>
     <link rel="stylesheet" href="assets/css/print_stickers.css?v=<?= filemtime(__DIR__ . '/assets/css/print_stickers.css') ?: time() ?>">
 </head>
 <body>
-    <div class="no-print bg-slate-900 text-white px-6 py-4 shadow-xl sticky top-0 z-50 flex flex-wrap items-center justify-between gap-4">
+    <div class="no-print bg-slate-900/95 backdrop-blur-md text-white px-5 py-3 shadow-2xl border-b border-slate-700/60 sticky top-0 z-50 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
-            <a href="courier_hub.php" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold transition flex items-center gap-1.5"><i class="fa-solid fa-arrow-left"></i> কুরিয়ার হাব</a>
+            <a href="courier_hub.php" class="px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-xs font-bold transition flex items-center gap-1.5 border border-slate-700/80 shadow-xs active:scale-95"><i class="fa-solid fa-arrow-left text-slate-400"></i> <span class="hidden sm:inline">কুরিয়ার হাব</span></a>
             <div>
-                <h1 class="text-sm font-extrabold flex items-center gap-2">
-                    <span>🖨️ A4 ১২-পিস কাটিং স্টিকার শিট</span>
-                    <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[11px] font-bold">মোট: <?= count($orders) ?> টি পার্সেল (<?= ceil(count($orders) / 12) ?> পেজ)</span>
+                <h1 class="text-xs sm:text-sm font-extrabold flex items-center gap-2">
+                    <span class="tracking-tight">🖨️ <?= $layoutTitle ?></span>
+                    <span class="px-2 py-0.5 rounded-full bg-orange-500/15 border border-orange-500/30 text-orange-400 text-[10.5px] font-black"><i class="fa-solid fa-boxes-packing mr-1"></i><?= count($orders) ?> টি</span>
+                    <span class="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-slate-300 text-[10.5px] font-mono font-bold"><?= count($chunks) ?> শিট</span>
                 </h1>
-                <p class="text-[11px] text-slate-400">প্রতি পেজে হুবহু ১২টি স্টিকার (৩x৪ গ্রিড) ও স্পষ্ট ড্যাশ কাটিং গাইডলাইন।</p>
+                <p class="text-[10px] text-slate-400 hidden md:block"><?= $layoutSub ?> • <span class="text-emerald-400 font-bold">মার্জিন: ডিফল্ট/None</span> • <span class="text-sky-400 font-bold">স্কেল: ১০০%</span></p>
             </div>
         </div>
-        <div class="flex flex-wrap items-center gap-3">
-            <button type="button" onclick="window.print()" class="px-5 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-black shadow-lg transition flex items-center gap-2">
-                <i class="fa-solid fa-print text-sm"></i> প্রিন্ট দিন (Print / Save as PDF)
+        <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-1 bg-slate-950/80 p-1 rounded-xl border border-slate-800 shadow-inner">
+                <a href="<?= htmlspecialchars($buildLayoutUrl('12')) ?>" class="px-2.5 py-1 rounded-lg text-xs font-bold transition <?= $layout === '12' ? 'bg-orange-600 text-white shadow-xs' : 'text-slate-300 hover:text-white' ?>">১২-পিস</a>
+                <a href="<?= htmlspecialchars($buildLayoutUrl('15')) ?>" class="px-2.5 py-1 rounded-lg text-xs font-bold transition <?= $layout === '15' ? 'bg-orange-600 text-white shadow-xs' : 'text-slate-300 hover:text-white' ?>">১৫-পিস</a>
+                <a href="<?= htmlspecialchars($buildLayoutUrl('16')) ?>" class="px-2.5 py-1 rounded-lg text-xs font-bold transition <?= $layout === '16' ? 'bg-orange-600 text-white shadow-xs' : 'text-slate-300 hover:text-white' ?>">১৬-পিস</a>
+                <a href="<?= htmlspecialchars($buildLayoutUrl('table')) ?>" class="px-2.5 py-1 rounded-lg text-xs font-bold transition <?= $layout === 'table' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-300 hover:text-white' ?>"><i class="fa-solid fa-table-list mr-1"></i> চেকলিস্ট</a>
+            </div>
+            <button type="button" onclick="exportCurrentStickersCsv()" class="px-3 py-1.5 rounded-xl bg-teal-700/90 hover:bg-teal-600 text-white text-xs font-bold transition flex items-center gap-1.5 border border-teal-500/40 shadow-xs active:scale-95" title="প্যাকারের জন্য এক্সেল/CSV ফাইল ডাউনলোড করুন (ঐচ্ছিক)">
+                <i class="fa-solid fa-file-excel"></i> <span class="hidden xl:inline">প্যাকার CSV</span>
             </button>
-            <button type="button" onclick="markAllAsPrinted()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition flex items-center gap-1.5">
-                <i class="fa-solid fa-check-double text-emerald-400"></i> প্রিন্টেড মার্ক করুন
+            <button type="button" onclick="markAllAsPrinted()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition flex items-center gap-1.5 border border-slate-700 shadow-xs active:scale-95">
+                <i class="fa-solid fa-check-double text-emerald-400"></i> <span class="hidden xl:inline">প্রিন্টেড মার্ক</span>
+            </button>
+            <button type="button" onclick="window.print()" class="px-4 py-1.5 rounded-xl bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 hover:from-orange-600 hover:to-amber-600 text-white text-xs font-black shadow-lg shadow-orange-500/25 transition transform active:scale-95 flex items-center gap-1.5 border border-orange-400/50">
+                <i class="fa-solid fa-print"></i> <span>প্রিন্ট দিন</span> <kbd class="hidden lg:inline-block px-1.5 py-0.2 text-[8.5px] font-mono bg-black/30 rounded border border-white/20">Ctrl+P</kbd>
             </button>
         </div>
     </div>
 
-    <?php $chunks = array_chunk($orders, 12); if (empty($chunks)): ?>
+    <?php if (empty($chunks)): ?>
         <div class="max-w-md mx-auto my-20 p-8 bg-white rounded-2xl border text-center space-y-3">
             <div class="w-12 h-12 mx-auto rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-xl font-bold"><i class="fa-solid fa-triangle-exclamation"></i></div>
             <h2 class="text-base font-extrabold text-slate-900">প্রিন্ট করার মতো কোনো পার্সেল পাওয়া যায়নি</h2>
             <p class="text-xs text-slate-500">কুরিয়ার হাবে যান এবং অর্ডার সিলেক্ট করে প্রিন্ট দিন।</p>
             <a href="courier_hub.php" class="inline-block px-4 py-2 bg-orange-600 text-white rounded-xl text-xs font-bold">কুরিয়ার হাবে ফিরে যান</a>
         </div>
-    <?php else: foreach ($chunks as $pageOrders): ?>
+    <?php else: foreach ($chunks as $pageIndex => $pageOrders): ?>
     <div class="sheet">
-        <div class="stickers-grid">
-            <?php foreach ($pageOrders as $ord): 
-                require __DIR__ . '/includes/components/stickers/sticker_card.php';
-            endforeach; ?>
-        </div>
+        <?php if ($layout === 'table'): ?>
+            <div class="flex items-center justify-between pb-2 mb-2 border-b-2 border-slate-800">
+                <div>
+                    <h2 class="text-sm font-black text-slate-900 tracking-tight flex items-center gap-2">
+                        <span>📦 <?= htmlspecialchars($shopName) ?> — ডিসপ্যাচ ও প্যাকিং চেকলিস্ট</span>
+                        <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-100 font-bold border">পৃষ্ঠা <?= $pageIndex + 1 ?> / <?= count($chunks) ?></span>
+                    </h2>
+                    <div class="text-[10px] text-slate-500 font-medium">প্রিন্ট সময়: <?= date('d M Y, h:i A') ?> • মোট পার্সেল: <?= count($orders) ?> টি</div>
+                </div>
+                <div class="text-right text-[10px] font-mono font-bold text-slate-700">বারকোড স্ক্যানার গান সার্টিফাইড</div>
+            </div>
+            <table class="manifest-table">
+                <thead>
+                    <tr>
+                        <th style="width: 26px; text-align: center;">চেক</th>
+                        <th style="width: 28px; text-align: center;">নং</th>
+                        <th style="width: 105px;">অর্ডার ও ট্র্যাকিং</th>
+                        <th>গ্রাহকের নাম ও পূর্ণ ঠিকানা</th>
+                        <th style="width: 90px;">মোবাইল</th>
+                        <th>পণ্যের বিবরণ</th>
+                        <th style="width: 60px; text-align: right;">COD ৳</th>
+                        <th style="width: 44px; text-align: center;">QR স্ক্যান</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($pageOrders as $idx => $ord): 
+                        $ordId = (int)$ord['id'];
+                        $ordNum = (string)($ord['order_number'] ?: $ordId);
+                        $cid = (string)($ord['consignment_id'] ?: '');
+                    ?>
+                    <tr>
+                        <td style="text-align: center;"><input type="checkbox" style="width: 12px; height: 12px;"></td>
+                        <td style="text-align: center; font-weight: bold; font-family: monospace;"><?= ($pageIndex * $perPage) + $idx + 1 ?></td>
+                        <td>
+                            <div class="font-mono font-extrabold text-slate-900">#<?= htmlspecialchars($ordNum) ?></div>
+                            <?php if ($cid !== ''): ?>
+                                <div class="text-[8.5px] font-mono text-emerald-800 font-bold"><?= htmlspecialchars((string)$ord['courier_provider']) ?>: <?= htmlspecialchars($cid) ?></div>
+                            <?php endif; ?>
+                        </td>
+                        <td>
+                            <div class="font-bold text-slate-900"><?= htmlspecialchars((string)$ord['customer_name']) ?></div>
+                            <div class="text-[9px] text-slate-600 line-clamp-1"><?= htmlspecialchars((string)$ord['shipping_address']) ?></div>
+                        </td>
+                        <td class="font-mono font-bold text-slate-900"><?= htmlspecialchars((string)$ord['customer_phone']) ?></td>
+                        <td class="font-medium text-[9.5px]">
+                            <?= htmlspecialchars((string)($ord['items_summary'] ?: 'Standard Package')) ?>
+                            <?php if (!empty($ord['last_note'])): ?>
+                                <span class="text-rose-600 font-bold block text-[8.5px]">নোট: <?= htmlspecialchars((string)$ord['last_note']) ?></span>
+                            <?php endif; ?>
+                        </td>
+                        <td style="text-align: right; font-family: monospace; font-weight: 800; color: #047857; font-size: 11px;">৳<?= number_format((float)$ord['total_amount'], 0) ?></td>
+                        <td style="text-align: center;">
+                            <canvas id="qr-<?= $ordId ?>" width="38" height="38" class="w-8 h-8 mx-auto inline-block bg-white p-0.5 border border-slate-200 rounded"></canvas>
+                        </td>
+                    </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        <?php else: ?>
+            <div class="stickers-grid grid-<?= htmlspecialchars($layout) ?>">
+                <?php foreach ($pageOrders as $ord): 
+                    require __DIR__ . '/includes/components/stickers/sticker_card.php';
+                endforeach; ?>
+            </div>
+        <?php endif; ?>
     </div>
     <?php endforeach; endif; ?>
 
     <script>
-        window.stickerOrdersData = <?= json_encode(array_map(fn($o) => ['id' => (int)$o['id'], 'num' => (string)($o['consignment_id'] ?: ($o['order_number'] ?: $o['id']))], $orders)) ?>;
+        window.stickerOrdersData = <?= json_encode(array_map(fn($o) => [
+            'id' => (int)$o['id'],
+            'order_number' => (string)($o['order_number'] ?: $o['id']),
+            'num' => (string)($o['consignment_id'] ?: ($o['order_number'] ?: $o['id'])),
+            'customer_name' => (string)($o['customer_name'] ?? ''),
+            'customer_phone' => (string)($o['customer_phone'] ?? ''),
+            'shipping_address' => (string)($o['shipping_address'] ?? ''),
+            'items_summary' => (string)($o['items_summary'] ?? ''),
+            'total_amount' => (float)($o['total_amount'] ?? 0),
+            'courier_provider' => (string)($o['courier_provider'] ?? ''),
+            'consignment_id' => (string)($o['consignment_id'] ?? ''),
+            'last_note' => (string)($o['last_note'] ?? '')
+        ], $orders), JSON_UNESCAPED_UNICODE) ?>;
     </script>
     <script src="assets/js/print_stickers.js?v=<?= filemtime(__DIR__ . '/assets/js/print_stickers.js') ?: time() ?>"></script>
 </body>

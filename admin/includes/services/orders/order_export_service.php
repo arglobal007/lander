@@ -88,6 +88,8 @@ final class OrderExportService
         if ($activeTenantId > 1) {
             $clauses[] = 'o.tenant_id = :active_export_tenant_id';
             $params['active_export_tenant_id'] = $activeTenantId;
+        } else {
+            $clauses[] = '(o.tenant_id = 1 OR o.tenant_id IS NULL OR o.tenant_id = 0)';
         }
 
         $whereSql = !empty($clauses) ? 'WHERE ' . implode(' AND ', $clauses) : '';

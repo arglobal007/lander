@@ -17,7 +17,7 @@ class PathaoCourier {
     private const TOKEN_EXPIRY_TIME = 21600;
     private const REQUEST_TIMEOUT = 15;
 
-    private static function stringify_error(mixed $err): string {
+    public static function stringify_error(mixed $err): string {
         if (is_string($err)) return $err;
         if (is_array($err)) {
             if (!empty($err['message']) && is_string($err['message'])) return $err['message'];
@@ -68,7 +68,7 @@ class PathaoCourier {
         return $access_token ?: ['error' => 'Access token missing after login'];
     }
 
-    private static function make_api_request(string $endpoint, array $data = [], ?string $access_token = null, string $method = 'POST'): array {
+    public static function make_api_request(string $endpoint, array $data = [], ?string $access_token = null, string $method = 'POST'): array {
         $headers = ['Content-Type' => 'application/json', 'Accept' => 'application/json'];
         if ($access_token) $headers['Authorization'] = 'Bearer ' . $access_token;
 

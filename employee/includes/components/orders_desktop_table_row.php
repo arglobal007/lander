@@ -14,7 +14,7 @@ declare(strict_types=1);
 $oid = (int)$order['id'];
 $items = $orderProducts[$oid] ?? [];
 $meta = employee_parse_order_meta((string)$order['shipping_address'], (string)($order['notes'] ?? ''));
-$itemBadges = array_map(static fn($p) => employee_detect_variant((string)$p, $meta['size']), $items);
+$itemBadges = array_map(static fn($p) => employee_detect_variant((string)$p, $meta['size'], $meta['color']), $items);
 $copyItems = $buildCopyItems($itemBadges, $items);
 $copyText = employee_build_copy_text($order, $copyItems, $meta);
 $rawPhone = (string)$order['customer_phone'];
@@ -25,22 +25,38 @@ $lpTitle = trim((string)($order['landing_page_title'] ?? ''));
 if ($lpTitle === '') $lpTitle = 'Direct Storefront';
 $isPushed = employee_is_courier_pushed($order);
 ?>
-<tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/50 transition-colors" data-order-id="<?= $oid ?>">
+<tr class="group hover:bg-slate-50/70 dark:hover:bg-slate-800/50 transition-colors" data-order-id="<?= $oid ?>">
     <!-- 1. Checkbox Selection -->
     <td class="px-3.5 py-2.5 align-middle text-center w-10 min-w-[40px]">
         <input type="checkbox" class="order-select rounded border-slate-300 text-orange-600 focus:ring-orange-500 cursor-pointer" value="<?= $oid ?>">
     </td>
 
     <!-- 2. Order Number & Date -->
-    <td class="px-4 py-2.5 align-top whitespace-nowrap min-w-[130px]">
+    <td class="px-3.5 py-2.5 align-top whitespace-nowrap min-w-[115px]">
         <p class="font-bold text-slate-900 dark:text-white text-xs font-mono">#<?= $orderNumber ?></p>
         <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5"><?= employee_format_order_date($order['order_date'] ?? null) ?></p>
     </td>
 
     <!-- 3. Customer Info & Quick Contact -->
-    <td class="px-4 py-2.5 align-top whitespace-nowrap min-w-[160px]">
+    <td class="px-3.5 py-2.5 align-top whitespace-nowrap min-w-[140px]">
         <div class="flex items-center gap-1 flex-wrap">
             <span class="font-semibold text-slate-900 dark:text-white text-xs"><?= htmlspecialchars((string)$order['customer_name']) ?></span>
+            <?php 
+                $waStatus = (string)($order['wa_verification_status'] ?? '');
+                if ($waStatus === 'confirmed'): 
+            ?>
+            <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-black bg-emerald-100 dark:bg-emerald-950 text-emerald-900 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-700 shadow-2xs" title="গ্রাহক হোয়াটসঅ্যাপে অর্ডারটি কনফার্ম করেছেন">
+                <i class="fab fa-whatsapp text-emerald-600 text-[10px]"></i> WA কনফার্ম্ড
+            </span>
+            <?php elseif ($waStatus === 'pending_reply'): ?>
+            <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-50 dark:bg-amber-950 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-700 shadow-2xs" title="হোয়াটসঅ্যাপে মেসেজ পাঠানো হয়েছে, উত্তরের অপেক্ষায়">
+                <i class="fab fa-whatsapp text-amber-500 text-[10px]"></i> WA পেন্ডিং
+            </span>
+            <?php elseif ($waStatus === 'cancelled_by_customer'): ?>
+            <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-100 dark:bg-rose-950 text-rose-900 dark:text-rose-200 border border-rose-300 dark:border-rose-700 shadow-2xs" title="গ্রাহক হোয়াটসঅ্যাপে অর্ডার বাতিল করেছেন">
+                <i class="fas fa-times-circle text-rose-600 text-[10px]"></i> WA বাতিল
+            </span>
+            <?php endif; ?>
             <?php if (!empty($order['is_duplicate'])): 
                 $dupCount = (int)($order['duplicate_count'] ?? 2);
                 $otherNos = (array)($order['duplicate_other_numbers'] ?? []);
@@ -75,7 +91,7 @@ $isPushed = employee_is_courier_pushed($order);
     </td>
 
     <!-- 4. Products & Variants -->
-    <td class="px-4 py-2.5 align-top min-w-[240px]">
+    <td class="px-3.5 py-2.5 align-top min-w-[190px]">
         <div class="space-y-0.5">
             <?php foreach ($itemBadges as $ib): ?>
             <div class="flex items-center gap-1.5 flex-wrap">
@@ -99,17 +115,27 @@ $isPushed = employee_is_courier_pushed($order);
                 <i class="fas fa-sticky-note text-[8px] text-amber-600"></i><?= htmlspecialchars($meta['note']) ?>
             </span>
             <?php endif; ?>
+            <?php $orderedProdNames = !empty($items) ? implode(', ', $items) : ($order['product_summary'] ?? 'Product'); ?>
+            <div class="pt-0.5">
+                <button type="button" 
+                        data-copy="<?= htmlspecialchars($orderedProdNames, ENT_QUOTES, 'UTF-8') ?>" 
+                        onclick="window.copyToClipboard(this.dataset.copy, this, event)" 
+                        class="inline-flex items-center gap-1 text-[10px] text-slate-400 hover:text-emerald-600 transition cursor-pointer" 
+                        title="অর্ডারকৃত প্রোডাক্টের নাম কপি করুন">
+                    <i class="fa-regular fa-copy text-[10px]"></i> <span>পণ্য কপি</span>
+                </button>
+            </div>
         </div>
     </td>
 
     <!-- 5. Total (৳ COD) -->
-    <td class="px-4 py-2.5 align-top whitespace-nowrap min-w-[90px]">
+    <td class="px-3.5 py-2.5 align-top whitespace-nowrap min-w-[75px]">
         <p class="text-xs text-slate-500 dark:text-slate-400 font-normal">৳</p>
         <p class="font-bold text-slate-900 dark:text-white text-sm leading-tight"><?= number_format((float)$order['total_amount'], 2) ?></p>
     </td>
 
     <!-- 6. Assigned To & Landing Page -->
-    <td class="px-4 py-2.5 align-top whitespace-nowrap min-w-[150px]">
+    <td class="px-3.5 py-2.5 align-top whitespace-nowrap min-w-[125px]">
         <?php if (!empty($order['assigned_employee_id']) && !empty($order['assigned_employee_name'])): ?>
             <p class="text-xs font-semibold text-slate-800 dark:text-slate-200 leading-snug flex items-center gap-1">
                 <i class="fas fa-user-check text-emerald-600 text-[10px]"></i>
@@ -126,12 +152,12 @@ $isPushed = employee_is_courier_pushed($order);
     </td>
 
     <!-- 7. Courier Trust Radar -->
-    <td class="px-4 py-2.5 align-top whitespace-nowrap min-w-[130px]">
+    <td class="px-3.5 py-2.5 align-top whitespace-nowrap min-w-[105px]">
         <?= employee_trust_badge_html($order) ?>
     </td>
 
     <!-- 8. Status Dropdown / Courier In-Transit -->
-    <td class="px-4 py-2.5 align-top whitespace-nowrap min-w-[125px]">
+    <td class="px-3.5 py-2.5 align-top whitespace-nowrap min-w-[110px]">
         <?php if ($isPushed): ?>
             <?= employee_courier_stage_badge($order) ?>
         <?php else: ?>
@@ -147,8 +173,8 @@ $isPushed = employee_is_courier_pushed($order);
         <?php endif; ?>
     </td>
 
-    <!-- 9. Actions -->
-    <td class="px-4 py-2.5 align-middle text-right whitespace-nowrap min-w-[160px]">
+    <!-- 9. Actions (Sticky Right for Chrome Mobile Desktop Site & Touch UX) -->
+    <td class="sticky right-0 z-10 px-4 py-2.5 align-middle text-right whitespace-nowrap min-w-[140px] bg-white dark:bg-slate-900 group-hover:bg-slate-50 dark:group-hover:bg-slate-800 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)] transition-colors">
         <div class="flex items-center justify-end gap-1.5 flex-nowrap">
             <button type="button" onclick="openEditOrderModal(<?= $oid ?>)" class="inline-flex items-center gap-1 rounded-lg border border-amber-300 bg-amber-50/80 hover:bg-amber-100 text-amber-800 px-2.5 py-1 text-xs font-bold transition shadow-2xs cursor-pointer" title="অর্ডার এডিট">
                 <i class="fa-solid fa-pen-to-square text-amber-600 text-xs"></i> <span>Edit</span>
@@ -163,13 +189,6 @@ $isPushed = employee_is_courier_pushed($order);
             <a href="courier.php?search=<?= urlencode((string)$order['order_number']) ?>" class="inline-flex items-center gap-1 rounded-lg border border-sky-300 bg-sky-50 hover:bg-sky-100 text-sky-800 px-2.5 py-1 text-xs font-bold transition shadow-2xs" title="কুরিয়ার ট্র্যাক">
                 <i class="fa-solid fa-location-dot text-sky-600 text-xs"></i> <span>Track</span>
             </a>
-            <?php else: ?>
-            <button type="button" onclick="quickDispatchSingle(<?= $oid ?>, 'steadfast')" class="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100 text-emerald-800 px-2 py-1 text-xs font-bold transition shadow-2xs cursor-pointer" title="Send to Steadfast">
-                <i class="fa-solid fa-truck-fast text-emerald-600 text-xs"></i> <span class="text-[11px]">SF</span>
-            </button>
-            <button type="button" onclick="quickDispatchSingle(<?= $oid ?>, 'pathao')" class="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-red-50/70 hover:bg-red-100 text-red-700 px-2 py-1 text-xs font-bold transition shadow-2xs cursor-pointer" title="Send to Pathao">
-                <i class="fa-solid fa-motorcycle text-red-600 text-xs"></i> <span class="text-[11px]">Pathao</span>
-            </button>
             <?php endif; ?>
         </div>
     </td>

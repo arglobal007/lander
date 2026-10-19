@@ -38,9 +38,30 @@ class TenantProvisioningService
         // 3. Provision Courier Settings JSON
         self::provisionCourierSettings($tenantId);
 
-        // 4. Provision Initial Scoped Employee Account
+        // 4. Provision Default Tracking Profile
+        self::provisionTrackingProfile($pdo, $tenantId, $storeName);
+
+        // 5. Provision Initial Scoped Employee Account
         if ($adminEmail !== '') {
             self::provisionScopedEmployee($pdo, $tenantId, $adminName, $adminEmail, $adminPassword);
+        }
+    }
+
+    /**
+     * Creates default tracking profile if none exists for this tenant.
+     */
+    private static function provisionTrackingProfile(PDO $pdo, int $tenantId, string $storeName): void
+    {
+        try {
+            $stmt = $pdo->prepare("SELECT id FROM `tracking_profiles` WHERE `tenant_id` = ? LIMIT 1");
+            $stmt->execute([$tenantId]);
+            if ($stmt->fetchColumn()) return;
+
+            $insert = $pdo->prepare("INSERT INTO `tracking_profiles` (`tenant_id`, `profile_name`, `platform_config`, `created_at`, `updated_at`)
+                VALUES (?, ?, '[]', NOW(), NOW())");
+            $insert->execute([$tenantId, $storeName . ' Default Pixel']);
+        } catch (Throwable $e) {
+            error_log('[TenantProvisioningService::provisionTrackingProfile] ' . $e->getMessage());
         }
     }
 

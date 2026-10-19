@@ -75,7 +75,10 @@ class LandingOrderProcessor
 
                 $orderNumber = baby_katha_generate_order_number($pdo);
                 $shippingAddressDetails = [$deliveryOptions[$oldInput['shipping_option']]['label'], 'ডেলিভারি চার্জ: ৳' . number_format($shippingCharge)];
-                if ($selectedSizeLabel !== '') $shippingAddressDetails[] = 'প্রয়োজনীয় সাইজ: ' . $selectedSizeLabel;
+                if ($selectedSizeLabel !== '') {
+                    $isColor = (bool)preg_match('/(?:পিংক|Pink|ব্লু|Blue|সাদা|White|কালো|Black|লাল|Red|সবুজ|Green|হলুদ|Yellow|মেরুন|Maroon|কমলা|Orange|বেগুনী|Purple|নেভি|Navy|বিস্কুট|Biscuit|চকলেট|Chocolate|গ্রে|Grey|Gray|কালার|Color)/iu', $selectedSizeLabel);
+                    $shippingAddressDetails[] = ($isColor ? 'পছন্দের কালার: ' : 'প্রয়োজনীয় সাইজ: ') . $selectedSizeLabel;
+                }
                 if (!empty($oldInput['note'])) $shippingAddressDetails[] = 'গ্রাহকের নোট: ' . $oldInput['note'];
                 $gclid = trim((string)($_POST['gclid'] ?? ($_GET['gclid'] ?? ($_COOKIE['_gcl_aw'] ?? ''))));
                 if ($gclid !== '') $shippingAddressDetails[] = 'Google Ads Click: ' . $gclid;
@@ -94,6 +97,29 @@ class LandingOrderProcessor
                 $tenantId = $assignment['tenant_id'];
                 $assignedEmployeeId = $assignment['assigned_employee_id'];
 
+                // Lifetime Debounce & Idempotency Guard (Anti Double-Tap Shield)
+                require_once __DIR__ . '/../services/order_submission_guard.php';
+                $recentDuplicate = OrderSubmissionGuard::findRecentDuplicate(
+                    $pdo,
+                    $tenantId,
+                    $phoneDigits,
+                    (float)$total,
+                    90
+                );
+                if ($recentDuplicate !== null) {
+                    LandingOrderPostProcessor::completeThankYouRedirect([
+                        'order_id' => (int)$recentDuplicate['id'], 'order_number' => (string)$recentDuplicate['order_number'],
+                        'full_name' => $oldInput['full_name'], 'phone' => $phoneDigits,
+                        'address' => $oldInput['address'], 'shipping_label' => $deliveryOptions[$oldInput['shipping_option']]['label'] ?? '',
+                        'note' => $oldInput['note'], 'products' => $orderItems, 'subtotal' => $subtotal, 'shipping_charge' => $shippingCharge,
+                        'total' => $total, 'source_filename' => $oldInput['source_filename'], 'source_landing_page_id' => $sourceLandingPageId,
+                        'selected_size' => $oldInput['size'], 'selected_size_label' => $selectedSizeLabel, 'access_token' => $accessToken,
+                        'fbp' => $_COOKIE['_fbp'] ?? null, 'fbc' => $_COOKIE['_fbc'] ?? (!empty($_GET['fbclid']) ? ('fb.1.' . time() . '.' . $_GET['fbclid']) : null),
+                        'gclid' => $gclid ?: null, 'ttclid' => $_COOKIE['ttclid'] ?? ($_GET['ttclid'] ?? null),
+                        'is_duplicate' => true,
+                    ], $accessToken);
+                }
+
                 try {
                     $orderId = 0;
                     for ($attempt = 1; $attempt <= 3; $attempt++) {
@@ -110,11 +136,16 @@ class LandingOrderProcessor
                                 'assigned_employee_id' => $assignedEmployeeId, 'access_token' => $accessToken,
                             ]);
                             $orderId = (int)$pdo->lastInsertId();
-                            $itemStmt = $pdo->prepare('INSERT INTO order_items (order_id, product_id, quantity, price_per_unit) VALUES (:order_id, :product_id, :quantity, :price_per_unit)');
+                            $itemStmt = $pdo->prepare('INSERT INTO order_items (order_id, product_id, product_name, quantity, price_per_unit) VALUES (:order_id, :product_id, :product_name, :quantity, :price_per_unit)');
                             $stockStmt = $pdo->prepare('UPDATE products SET stock_quantity = GREATEST(0, stock_quantity - :qty) WHERE id = :pid');
                             foreach ($orderItems as $item) {
+                                $orderedItemName = $item['name'];
+                                if (!empty($item['selected_size_label'])) {
+                                    $orderedItemName .= ' - ' . $item['selected_size_label'];
+                                }
                                 $itemStmt->execute([
                                     'order_id' => $orderId, 'product_id' => $item['product_id'],
+                                    'product_name' => $orderedItemName,
                                     'quantity' => $item['quantity'], 'price_per_unit' => number_format((float)$item['price_per_unit'], 2, '.', ''),
                                 ]);
                                 if (!empty($item['product_id']) && (int)$item['product_id'] > 0) {

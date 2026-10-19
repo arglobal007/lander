@@ -1,18 +1,124 @@
 /**
- * Enterprise A4 12-Up Sticker Sheet Styles
- * @version 1.0.0
+ * Enterprise A4 Flexible Multi-Layout Sticker Sheet & Dispatch Manifest Styles
+ * Supports 12-Up (3x4), 15-Up (3x5), 16-Up (4x4), and Table Checklist Manifest.
+ * FAANG Studio Grade (< 150 lines).
+ * @version 2.1.0
  */
-body { font-family: 'Hind Siliguri', sans-serif; background: #f8fafc; margin: 0; padding: 0; }
+body { font-family: 'Hind Siliguri', sans-serif; background: #0f172a; margin: 0; padding: 0; min-height: 100vh; }
 .font-mono { font-family: 'JetBrains Mono', monospace; }
-@page { size: A4 portrait; margin: 6mm 4mm 6mm 4mm; }
+@page { size: A4 portrait; margin: 4mm 4mm 4mm 4mm; }
+
 @media screen {
-    .sheet { width: 210mm; min-height: 297mm; margin: 15px auto; background: white; box-shadow: 0 4px 20px rgba(0,0,0,0.08); padding: 4mm 3mm; box-sizing: border-box; }
+    .sheet { 
+        width: 210mm; 
+        min-height: 297mm; 
+        max-height: 297mm; 
+        margin: 20px auto; 
+        background: #ffffff; 
+        box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.45); 
+        padding: 4mm 4mm; 
+        box-sizing: border-box; 
+        overflow: hidden; 
+        border-radius: 4px;
+    }
 }
+
 @media print {
     body { background: white !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .no-print { display: none !important; }
-    .sheet { width: 100% !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; page-break-after: always; break-after: page; }
+    .sheet { width: 100% !important; height: 100% !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; border-radius: 0 !important; page-break-after: always; break-after: page; page-break-inside: avoid; break-inside: avoid; overflow: hidden; }
     .sticker-card { break-inside: avoid; page-break-inside: avoid; }
+    .manifest-table tr { break-inside: avoid; page-break-inside: avoid; }
 }
-.stickers-grid { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(4, 70mm); gap: 2.5mm; width: 100%; }
-.sticker-card { box-sizing: border-box; height: 70mm; border: 1.5px dashed #4b5563; border-radius: 6px; padding: 2.5mm 3mm; position: relative; background: #fff; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
+
+/* Base Sticker Card Styling */
+.sticker-card {
+    box-sizing: border-box;
+    position: relative;
+    background: #ffffff;
+    border: 1px solid #1e293b;
+    border-radius: 4px;
+    padding: 2mm 2.2mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+}
+
+.sticker-card svg {
+    height: 18px !important;
+    max-width: 140px;
+    display: block;
+}
+
+/* Layout 15: Exactly 3 Columns × 5 Rows = 15 Stickers per A4 sheet */
+/* Spacious 6.0mm Vertical & 5.5mm Horizontal Wide Scissor Cutting Highway */
+.stickers-grid.grid-15 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(5, 51.5mm);
+    gap: 6mm 5.5mm;
+    width: 100%;
+}
+.grid-15 .sticker-card {
+    height: 51.5mm;
+    padding: 2mm 2.2mm;
+}
+.grid-15 .sticker-card canvas {
+    width: 38px !important;
+    height: 38px !important;
+    image-rendering: -webkit-optimize-contrast;
+    image-rendering: crisp-edges;
+    image-rendering: pixelated;
+}
+.grid-15 .card-header { font-size: 10px; }
+.grid-15 .card-name { font-size: 10.5px; }
+.grid-15 .card-phone { font-size: 10.5px; }
+.grid-15 .card-address { font-size: 8.5px; line-height: 1.25; }
+.grid-15 .card-items { font-size: 8.5px; }
+.grid-15 .card-cod { font-size: 14px; }
+
+/* Layout 12 (3x4 = 12 stickers) */
+.stickers-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(4, 65mm);
+    gap: 6mm 5.5mm;
+    width: 100%;
+}
+.stickers-grid:not(.grid-15):not(.grid-16) .sticker-card {
+    height: 65mm;
+    padding: 2.5mm 3mm;
+}
+.stickers-grid:not(.grid-15):not(.grid-16) .sticker-card canvas {
+    width: 44px !important;
+    height: 44px !important;
+    image-rendering: -webkit-optimize-contrast;
+    image-rendering: crisp-edges;
+}
+
+/* Layout 16 (4x4 = 16 stickers) */
+.stickers-grid.grid-16 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(4, 65mm);
+    gap: 6mm 4mm;
+    width: 100%;
+}
+.grid-16 .sticker-card {
+    height: 68mm;
+    padding: 2mm 2mm;
+}
+.grid-16 .sticker-card canvas {
+    width: 38px !important;
+    height: 38px !important;
+    image-rendering: -webkit-optimize-contrast;
+    image-rendering: crisp-edges;
+}
+
+/* Manifest Checklist Table Mode */
+.manifest-table { width: 100%; border-collapse: collapse; font-size: 10px; }
+.manifest-table th { background: #f1f5f9; border: 1px solid #cbd5e1; padding: 5px 6px; font-weight: 800; text-transform: uppercase; color: #1e293b; }
+.manifest-table td { border: 1px solid #e2e8f0; padding: 4.5px 6px; vertical-align: middle; color: #0f172a; }
+.manifest-table tr:nth-child(even) td { background-color: #f8fafc; }
+.manifest-table canvas { width: 36px !important; height: 36px !important; image-rendering: crisp-edges; }

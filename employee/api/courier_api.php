@@ -104,6 +104,33 @@ try {
             echo json_encode($res);
             break;
 
+        case 'sync_all':
+            require_once __DIR__ . '/../../includes/services/courier_sync_service.php';
+            $activeOids = $service->getActiveCourierOrderIds(40);
+            $syncedCount = 0;
+            $actor = 'Employee Sync (' . ($employee['name'] ?? ('ID ' . $empId)) . ')';
+            foreach ($activeOids as $oid) {
+                try {
+                    $sRes = CourierSyncService::syncSingleOrder($pdo, (int)$oid, $actor);
+                    if (!empty($sRes['success'])) {
+                        $syncedCount++;
+                    }
+                } catch (Throwable $e) {}
+            }
+
+            $summary = $service->getSummary();
+            $tab = trim((string)($payload['tab'] ?? 'all'));
+            $parcels = $service->listParcels($tab !== '' ? $tab : 'all', '', 100);
+
+            echo json_encode([
+                'success' => true,
+                'message' => "{$syncedCount}টি পার্সেলের লাইভ কুরিয়ার স্ট্যাটাস সিঙ্ক সম্পন্ন হয়েছে।",
+                'synced_count' => $syncedCount,
+                'summary' => $summary,
+                'parcels' => $parcels,
+            ]);
+            break;
+
         default:
             echo json_encode(['success' => false, 'message' => 'অবৈধ অ্যাকশন অনুরোধ।']);
             break;

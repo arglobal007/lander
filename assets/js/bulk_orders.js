@@ -43,11 +43,52 @@ function updateMegaLiveCounter() {
     badge.classList.remove('hidden');
 }
 
+const BANGLISH_PROD_MAP = {
+    'balis': ['বালিশ', 'pillow', 'pellow'], 'balish': ['বালিশ', 'pillow', 'pellow'],
+    'pillow': ['বালিশ', 'pillow', 'pellow'], 'pellow': ['বালিশ', 'pillow', 'pellow'],
+    'diaper': ['ডায়াপার', 'ডায়াপার'], 'daiper': ['ডায়াপার', 'ডায়াপার'],
+    'pant': ['প্যান্ট'], 'katha': ['কাথা'], 'oil': ['তেল', 'oil'], 'honey': ['মধু', 'honey']
+};
+const NUM_MAP = {'১':'1','২':'2','৩':'3','৪':'4','৫':'5','৬':'6','1':'1','2':'2','3':'3','4':'4','5':'5','6':'6'};
+
+function resolveBilingualProduct(rawProd, rawNote, prods) {
+    if (!prods || !prods.length) return null;
+    const combined = ((rawProd || '') + ' ' + (rawNote || '')).toLowerCase();
+    if (!combined.trim()) return null;
+    const clean = combined.replace(/[-_]/g, ' '), tokens = clean.split(/\s+/).filter(Boolean);
+    const searchTerms = [];
+    tokens.forEach(t => {
+        searchTerms.push(t);
+        const bare = t.replace(/\d+/g, '');
+        if (bare && bare !== t) searchTerms.push(bare);
+        if (BANGLISH_PROD_MAP[bare]) searchTerms.push(...BANGLISH_PROD_MAP[bare]);
+        if (BANGLISH_PROD_MAP[t]) searchTerms.push(...BANGLISH_PROD_MAP[t]);
+    });
+    let bestProd = null, bestScore = 0;
+    for (const p of prods) {
+        const pLower = p.name.toLowerCase();
+        let score = 0;
+        for (const term of searchTerms) {
+            if (!term || term.length < 2) continue;
+            if (pLower.includes(term.toLowerCase())) score += (term.length >= 3) ? 5 : 2;
+        }
+        ['1','2','3','4','5','6','১','২','৩','৪','৫','৬'].forEach(n => {
+            const canonical = NUM_MAP[n];
+            if (combined.includes(n) && (pLower.includes(n) || (canonical && pLower.includes(canonical)))) score += 8;
+        });
+        if (combined.includes('pink') && pLower.includes('pink')) score += 10;
+        if ((combined.includes('coffee') || combined.includes('chocolate')) && (pLower.includes('chocolate') || pLower.includes('চকলেট'))) score += 10;
+        if (combined.includes('black') && (pLower.includes('black') || pLower.includes('ব্ল্যাক'))) score += 10;
+        if (combined.includes('white') && (pLower.includes('white') || pLower.includes('হোয়াইট'))) score += 10;
+        if (score > bestScore) { bestScore = score; bestProd = p; }
+    }
+    return bestScore >= 4 ? bestProd : null;
+}
+
 function appendToMegaPaste(textToAppend) {
     const el = document.getElementById('megaPasteInput');
     if (!el || !textToAppend.trim()) return;
     el.value = el.value.trim() ? el.value.trim() + SEPARATOR + textToAppend.trim() : textToAppend.trim();
-    localStorage.setItem(DRAFT_STORAGE_KEY, el.value);
     updateMegaLiveCounter();
     el.scrollTop = el.scrollHeight;
 }
@@ -64,7 +105,7 @@ function clearMegaPaste() {
     const el = document.getElementById('megaPasteInput');
     if (el) el.value = '';
     parsedBatchRows = []; currentProdFilter = 0;
-    localStorage.removeItem(DRAFT_STORAGE_KEY);
+    try { localStorage.removeItem(DRAFT_STORAGE_KEY); } catch (_) {}
     document.getElementById('megaPreviewSection')?.classList.add('hidden');
     updateMegaLiveCounter();
 }
@@ -95,14 +136,21 @@ function parseMegaBatch() {
 
         parsedBatchRows = parsed.rows.map((r, idx) => {
             let pId = cfg.default_product_id || 0, pName = defProd?.name || '';
-            if (!pId && r.product_name) {
-                const m = prods.find(p => p.name.toLowerCase().includes(r.product_name.toLowerCase()) || r.product_name.toLowerCase().includes(p.name.toLowerCase()));
-                if (m) { pId = m.id; pName = m.name; }
+            if (!pId) {
+                const matched = resolveBilingualProduct(r.product_name, r.note, prods);
+                if (matched) { pId = matched.id; pName = matched.name; }
+                else if (r.product_name) {
+                    const m = prods.find(p => p.name.toLowerCase().includes(r.product_name.toLowerCase()) || r.product_name.toLowerCase().includes(p.name.toLowerCase()));
+                    if (m) { pId = m.id; pName = m.name; }
+                }
             }
+            const unitPrice = pId ? (parseFloat(prods.find(p => p.id == pId)?.price) || 0) : defPrice;
+            const finalAmt = (r.amount && r.amount > 0) ? r.amount : (unitPrice > 0 ? unitPrice * (r.quantity || 1) : 0);
+
             return {
                 id: idx + 1, customer_name: r.customer_name || 'গ্রাহক', customer_phone: r.customer_phone || '', secondary_phone: r.secondary_phone || '',
                 shipping_address: r.shipping_address || '', district: r.district || '', thana: r.thana || 'সদর', quantity: r.quantity || 1,
-                amount: r.amount || (defPrice > 0 ? defPrice * (r.quantity || 1) : 0), product_id: pId, product_name: pName, note: r.note || '',
+                amount: finalAmt, product_id: pId, product_name: pName, note: r.note || '',
                 in_batch_dup: (phoneFreq[r.customer_phone] || 0) > 1, existing_dup: null, issues: r.issues || [], raw_text: r.raw_text || '',
                 is_valid: Boolean(r.customer_phone && /^01[3-9]\d{8}$/.test(r.customer_phone) && (r.shipping_address || '').length >= 3 && r.district && pId)
             };
@@ -183,16 +231,17 @@ function fillSampleMega() {
 
 document.addEventListener('DOMContentLoaded', () => {
     const megaEl = document.getElementById('megaPasteInput'); if (!megaEl) return;
-    const saved = localStorage.getItem(DRAFT_STORAGE_KEY);
-    if (saved) { megaEl.value = saved; updateMegaLiveCounter(); }
+    try { localStorage.removeItem(DRAFT_STORAGE_KEY); } catch (_) {}
+    megaEl.value = '';
+    updateMegaLiveCounter();
     megaEl.addEventListener('paste', e => {
         const pasted = (e.clipboardData || window.clipboardData).getData('text'), cur = megaEl.value.trim();
         if (pasted && cur.length > 0) {
             e.preventDefault(); const start = megaEl.selectionStart, end = megaEl.selectionEnd;
             megaEl.setRangeText(start === cur.length ? (SEPARATOR + pasted.trim()) : pasted, start, end, 'end');
-            localStorage.setItem(DRAFT_STORAGE_KEY, megaEl.value); updateMegaLiveCounter();
+            updateMegaLiveCounter();
         }
     });
-    megaEl.addEventListener('input', () => { localStorage.setItem(DRAFT_STORAGE_KEY, megaEl.value); updateMegaLiveCounter(); });
+    megaEl.addEventListener('input', () => { updateMegaLiveCounter(); });
     megaEl.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); parseMegaBatch(); } });
 });

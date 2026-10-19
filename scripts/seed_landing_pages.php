@@ -65,4 +65,3 @@ function exit_with_message(string $message, bool $success = false): void
     echo json_encode(['success' => $success, 'message' => $message], JSON_PRETTY_PRINT);
     exit;
 }
-*** End Patch

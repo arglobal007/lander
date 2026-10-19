@@ -26,15 +26,28 @@ class AffiliateQueryHelper
             }
         }
 
+        $statsByPartner = [];
+        if (!empty($partners)) {
+            $partnerIds = array_map(fn($p) => (int)$p['id'], $partners);
+            $inPlaceholders = implode(',', array_fill(0, count($partnerIds), '?'));
+            $sql = "SELECT partner_id,
+                           SUM(CASE WHEN `status` = 'pending' THEN commission_amount ELSE 0 END) AS pending_commission,
+                           SUM(CASE WHEN `status` = 'approved' THEN commission_amount ELSE 0 END) AS unpaid_approved_commission
+                    FROM `affiliate_commissions`
+                    WHERE `partner_id` IN ({$inPlaceholders}) AND {$tcC}
+                    GROUP BY `partner_id`";
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute($partnerIds);
+            while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+                $statsByPartner[(int)$row['partner_id']] = $row;
+            }
+        }
+
         foreach ($partners as &$p) {
             $pid = (int)$p['id'];
-            $pendingStmt = $pdo->prepare("SELECT COALESCE(SUM(commission_amount), 0) FROM `affiliate_commissions` WHERE `partner_id` = ? AND `status` = 'pending' AND {$tcC}");
-            $pendingStmt->execute([$pid]);
-            $p['pending_commission'] = (float)$pendingStmt->fetchColumn();
-
-            $approvedStmt = $pdo->prepare("SELECT COALESCE(SUM(commission_amount), 0) FROM `affiliate_commissions` WHERE `partner_id` = ? AND `status` = 'approved' AND {$tcC}");
-            $approvedStmt->execute([$pid]);
-            $p['unpaid_approved_commission'] = (float)$approvedStmt->fetchColumn();
+            $st = $statsByPartner[$pid] ?? null;
+            $p['pending_commission'] = $st ? (float)$st['pending_commission'] : 0.0;
+            $p['unpaid_approved_commission'] = $st ? (float)$st['unpaid_approved_commission'] : 0.0;
             $p['referral_url'] = $domain . '/?ref=' . urlencode((string)$p['referral_code']);
             $p['store_name'] = $storeName;
         }

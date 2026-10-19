@@ -20,7 +20,7 @@ require_once __DIR__ . '/../helpers/order_format_helper.php';
             $oid = (int)$p['id'];
             $cid = (string)($p['consignment_id'] ?: $p['courier_tracking_code']);
             $hasCid = ($cid !== '');
-            $attempt = max(1, (int)($p['delivery_attempt'] ?? 1));
+            $attempt = (int)($p['delivery_attempt'] ?? 0);
             $rawPhone = (string)$p['customer_phone'];
             $cleanPhone = employee_clean_phone($rawPhone);
             $waPhone = str_starts_with($cleanPhone, '88') ? $cleanPhone : ('88' . $cleanPhone);
@@ -29,7 +29,8 @@ require_once __DIR__ . '/../helpers/order_format_helper.php';
             $cleanRiderPhone = employee_clean_phone($riderPhone);
             $waRiderPhone = str_starts_with($cleanRiderPhone, '88') ? $cleanRiderPhone : ('88' . $cleanRiderPhone);
 
-            $borderClass = 'border-l-blue-500';
+            $borderClass = 'border-l-cyan-500';
+            if ($attempt === 1) $borderClass = 'border-l-blue-500';
             if ($attempt === 2) $borderClass = 'border-l-amber-500';
             if ($attempt >= 3) $borderClass = 'border-l-rose-600';
             if (strtolower($p['status'] ?? '') === 'delivered') $borderClass = 'border-l-emerald-500';
@@ -97,15 +98,18 @@ require_once __DIR__ . '/../helpers/order_format_helper.php';
                     <span class="font-bold text-gray-700"><i class="fas fa-sliders text-orange-600 mr-1"></i><span data-i18n="delivery_stage_title">ডেলিভারি অ্যাটেমপ্ট স্টেজ:</span></span>
                     <span class="text-[10px] text-gray-500"><span data-i18n="tap_to_change">ট্যাপ করে পরিবর্তন করুন</span></span>
                 </div>
-                <div class="grid grid-cols-3 gap-1.5">
-                    <button type="button" onclick="quickSetAttempt(<?= $oid ?>, 1, this)" class="h-8 rounded-lg text-xs font-bold border transition <?= $attempt === 1 ? 'bg-blue-600 text-white border-blue-600 shadow-2xs' : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50' ?>">
-                        <span data-i18n="btn_attempt_1">🎯 ১ম অ্যাটেমপ্ট</span>
+                <div class="grid grid-cols-4 gap-1">
+                    <button type="button" onclick="quickSetAttempt(<?= $oid ?>, 0, this)" class="h-8 rounded-lg text-[11px] font-bold border transition <?= $attempt === 0 ? 'bg-cyan-600 text-white border-cyan-600 shadow-2xs' : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50' ?>">
+                        <span data-i18n="btn_attempt_0">🚚 ট্রানজিট</span>
                     </button>
-                    <button type="button" onclick="quickSetAttempt(<?= $oid ?>, 2, this)" class="h-8 rounded-lg text-xs font-bold border transition <?= $attempt === 2 ? 'bg-amber-500 text-white border-amber-500 shadow-2xs' : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50' ?>">
-                        <span data-i18n="btn_attempt_2">⚠️ ২য় অ্যাটেমপ্ট</span>
+                    <button type="button" onclick="quickSetAttempt(<?= $oid ?>, 1, this)" class="h-8 rounded-lg text-[11px] font-bold border transition <?= $attempt === 1 ? 'bg-blue-600 text-white border-blue-600 shadow-2xs' : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50' ?>">
+                        <span data-i18n="btn_attempt_1">🎯 ১ম</span>
                     </button>
-                    <button type="button" onclick="quickSetAttempt(<?= $oid ?>, 3, this)" class="h-8 rounded-lg text-xs font-bold border transition <?= $attempt >= 3 ? 'bg-rose-600 text-white border-rose-600 shadow-2xs' : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50' ?>">
-                        <span data-i18n="btn_attempt_3">🚨 ৩য়+ অ্যাটেমপ্ট</span>
+                    <button type="button" onclick="quickSetAttempt(<?= $oid ?>, 2, this)" class="h-8 rounded-lg text-[11px] font-bold border transition <?= $attempt === 2 ? 'bg-amber-500 text-white border-amber-500 shadow-2xs' : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50' ?>">
+                        <span data-i18n="btn_attempt_2">⚠️ ২য়</span>
+                    </button>
+                    <button type="button" onclick="quickSetAttempt(<?= $oid ?>, 3, this)" class="h-8 rounded-lg text-[11px] font-bold border transition <?= $attempt >= 3 ? 'bg-rose-600 text-white border-rose-600 shadow-2xs' : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50' ?>">
+                        <span data-i18n="btn_attempt_3">🚨 ৩য়+</span>
                     </button>
                 </div>
             </div>

@@ -16,16 +16,34 @@ class BranchFraudRadar
         $branches = BranchService::getAllBranches($pdo, $tenantId);
         $report = [];
 
+        $defaultBranchId = 0;
+        foreach ($branches as $b) {
+            if (!empty($b['is_default'])) {
+                $defaultBranchId = (int)$b['id'];
+                break;
+            }
+        }
+        if ($defaultBranchId === 0 && !empty($branches)) {
+            $defaultBranchId = (int)$branches[0]['id'];
+        }
+
+        $stmt = $pdo->prepare("SELECT
+            COALESCE(o.branch_id, ?) AS effective_branch_id,
+            SUM(CASE WHEN (DATE(o.dispatched_at) = CURDATE() OR (o.dispatched_at IS NULL AND DATE(o.order_date) = CURDATE() AND LOWER(o.status) IN ('courier', 'shipped'))) THEN 1 ELSE 0 END) AS dispatched_today,
+            SUM(CASE WHEN LOWER(o.status) = 'delivered' AND (DATE(o.order_date) = CURDATE() OR (o.dispatched_at IS NOT NULL AND DATE(o.dispatched_at) = CURDATE())) THEN 1 ELSE 0 END) AS delivered_today,
+            SUM(CASE WHEN (LOWER(o.status) = 'returned' OR o.returned_received_at IS NOT NULL) AND (DATE(o.order_date) = CURDATE() OR (o.returned_received_at IS NOT NULL AND DATE(o.returned_received_at) = CURDATE())) THEN 1 ELSE 0 END) AS returned_today
+            FROM orders o
+            WHERE o.deleted_at IS NULL AND o.tenant_id = ?
+            GROUP BY effective_branch_id");
+        $stmt->execute([$defaultBranchId, $tenantId]);
+        $statsByBranch = [];
+        while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+            $statsByBranch[(int)$row['effective_branch_id']] = $row;
+        }
+
         foreach ($branches as $b) {
             $bId = (int)$b['id'];
-            $stmt = $pdo->prepare("SELECT
-                SUM(CASE WHEN (DATE(o.dispatched_at) = CURDATE() OR (o.dispatched_at IS NULL AND DATE(o.order_date) = CURDATE() AND LOWER(o.status) IN ('courier', 'shipped'))) THEN 1 ELSE 0 END) AS dispatched_today,
-                SUM(CASE WHEN LOWER(o.status) = 'delivered' AND (DATE(o.order_date) = CURDATE() OR (o.dispatched_at IS NOT NULL AND DATE(o.dispatched_at) = CURDATE())) THEN 1 ELSE 0 END) AS delivered_today,
-                SUM(CASE WHEN (LOWER(o.status) = 'returned' OR o.returned_received_at IS NOT NULL) AND (DATE(o.order_date) = CURDATE() OR (o.returned_received_at IS NOT NULL AND DATE(o.returned_received_at) = CURDATE())) THEN 1 ELSE 0 END) AS returned_today
-                FROM orders o
-                WHERE o.deleted_at IS NULL AND o.tenant_id = ? AND (o.branch_id = ? OR (o.branch_id IS NULL AND ? = 1))");
-            $stmt->execute([$tenantId, $bId, (int)$b['is_default']]);
-            $row = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
+            $row = $statsByBranch[$bId] ?? [];
 
             $disp = (int)($row['dispatched_today'] ?? 0);
             $deliv = (int)($row['delivered_today'] ?? 0);

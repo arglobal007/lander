@@ -27,8 +27,8 @@ class EmployeeActionHandler
                 exit;
             }
 
-            $stmt = $pdo->prepare('SELECT e.id, e.name, e.email, COALESCE(er.role_key, \'\') AS role FROM employees AS e LEFT JOIN employee_roles AS er ON er.id = e.role_id WHERE e.id = :id LIMIT 1');
-            $stmt->execute(['id' => $empId]);
+            $stmt = $pdo->prepare('SELECT e.id, e.name, e.email, COALESCE(er.role_key, \'\') AS role FROM employees AS e LEFT JOIN employee_roles AS er ON er.id = e.role_id WHERE e.id = :id AND e.tenant_id = :tid LIMIT 1');
+            $stmt->execute(['id' => $empId, 'tid' => $currTid]);
             $employee = $stmt->fetch(PDO::FETCH_ASSOC);
 
             if (!$employee) {
@@ -36,8 +36,8 @@ class EmployeeActionHandler
                 exit;
             }
 
-            $assignStmt = $pdo->prepare('SELECT landing_page_id FROM landing_page_assignments WHERE employee_id = :emp_id');
-            $assignStmt->execute(['emp_id' => $empId]);
+            $assignStmt = $pdo->prepare('SELECT lpa.landing_page_id FROM landing_page_assignments lpa JOIN landing_pages lp ON lp.id = lpa.landing_page_id WHERE lpa.employee_id = :emp_id AND lp.tenant_id = :tid');
+            $assignStmt->execute(['emp_id' => $empId, 'tid' => $currTid]);
             $landingIds = array_map('intval', $assignStmt->fetchAll(PDO::FETCH_COLUMN));
 
             echo json_encode(['success' => true, 'employee' => $employee, 'landing_page_ids' => $landingIds]);
@@ -115,7 +115,7 @@ class EmployeeActionHandler
             elseif (!empty($res['errors'])) baby_katha_set_flash('error', implode(' ', $res['errors']));
             else {
                 try {
-                    EmployeeAdminService::updateEmployee($pdo, $empId, $res['payload']);
+                    EmployeeAdminService::updateEmployee($pdo, $currTid, $empId, $res['payload']);
                     baby_katha_set_flash('success', 'Employee updated successfully.');
                 } catch (Throwable $e) {
                     baby_katha_set_flash('error', 'Unable to update employee: ' . $e->getMessage());
@@ -130,7 +130,7 @@ class EmployeeActionHandler
             if ($empId <= 0) baby_katha_set_flash('error', 'Unable to determine employee to delete.');
             else {
                 try {
-                    EmployeeAdminService::deleteEmployee($pdo, $empId);
+                    EmployeeAdminService::deleteEmployee($pdo, $currTid, $empId);
                     baby_katha_set_flash('success', 'Employee deleted successfully.');
                 } catch (Throwable $e) {
                     baby_katha_set_flash('error', 'Unable to delete employee: ' . $e->getMessage());

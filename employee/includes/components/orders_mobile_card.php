@@ -118,24 +118,22 @@ $landingTitle = htmlspecialchars($rawLpTitle !== '' ? $rawLpTitle : 'Assigned Pa
         <!-- 3. Product & Color/Size Variant Showcase -->
         <div class="p-3 rounded-xl border border-amber-200/60 dark:border-slate-800 bg-amber-50/30 dark:bg-slate-900/60 space-y-2">
             <?php foreach ($itemBadges as $ib): ?>
-            <div class="flex items-start justify-between gap-2 text-xs">
-                <div class="min-w-0 flex-1">
-                    <p class="font-bold text-gray-900 dark:text-slate-100 leading-snug flex items-start gap-1.5">
-                        <i class="fas fa-box text-orange-500 text-[11px] mt-0.5 shrink-0"></i>
-                        <span class="break-words flex-1 min-w-0"><?= htmlspecialchars($ib['display_name']) ?></span>
-                    </p>
-                    <div class="flex flex-wrap items-center gap-1.5 mt-1">
-                        <?php if (!empty($ib['color'])): ?>
-                        <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-100 dark:bg-amber-950 text-amber-900 dark:text-amber-300 border border-amber-300/80 dark:border-amber-800 shadow-2xs">
-                            <i class="fas fa-palette mr-1 text-[9px] text-amber-700 dark:text-amber-400"></i>কালার: <?= htmlspecialchars($ib['color']) ?>
-                        </span>
-                        <?php endif; ?>
-                        <?php if (!empty($ib['size'])): ?>
-                        <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-100 dark:bg-blue-950 text-blue-900 dark:text-blue-300 border border-blue-300/80 dark:border-blue-800 shadow-2xs">
-                            <i class="fas fa-ruler mr-1 text-[9px] text-blue-700 dark:text-blue-400"></i>সাইজ: <?= htmlspecialchars($ib['size']) ?>
-                        </span>
-                        <?php endif; ?>
-                    </div>
+            <div class="text-xs">
+                <p class="font-bold text-gray-900 dark:text-slate-100 leading-snug flex items-start gap-1.5">
+                    <i class="fas fa-box text-orange-500 text-[11px] mt-0.5 shrink-0"></i>
+                    <span class="break-words flex-1 min-w-0"><?= htmlspecialchars($ib['display_name']) ?></span>
+                </p>
+                <div class="flex flex-wrap items-center gap-1.5 mt-1 pl-4">
+                    <?php if (!empty($ib['color'])): ?>
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-100 dark:bg-amber-950 text-amber-900 dark:text-amber-300 border border-amber-300/80 dark:border-amber-800 shadow-2xs">
+                        <i class="fas fa-palette mr-1 text-[9px] text-amber-700 dark:text-amber-400"></i>কালার: <?= htmlspecialchars($ib['color']) ?>
+                    </span>
+                    <?php endif; ?>
+                    <?php if (!empty($ib['size'])): ?>
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-100 dark:bg-blue-950 text-blue-900 dark:text-blue-300 border border-blue-300/80 dark:border-blue-800 shadow-2xs">
+                        <i class="fas fa-ruler mr-1 text-[9px] text-blue-700 dark:text-blue-400"></i>সাইজ: <?= htmlspecialchars($ib['size']) ?>
+                    </span>
+                    <?php endif; ?>
                 </div>
             </div>
             <?php endforeach; ?>
@@ -144,16 +142,26 @@ $landingTitle = htmlspecialchars($rawLpTitle !== '' ? $rawLpTitle : 'Assigned Pa
             <?php if (!empty($meta['note'])): ?>
             <div class="text-[11px] text-amber-950 dark:text-amber-200 bg-amber-100/80 dark:bg-amber-950/70 p-2 rounded-lg border border-amber-300 dark:border-amber-800 font-medium flex items-start gap-1.5">
                 <i class="fas fa-quote-left text-amber-600 mt-0.5 shrink-0 text-[10px]"></i>
-                <div>
+                <div class="break-words min-w-0 flex-1">
                     <span class="font-bold text-amber-900 dark:text-amber-300">কাস্টমার নোট:</span>
                     <span><?= htmlspecialchars($meta['note']) ?></span>
                 </div>
             </div>
             <?php endif; ?>
 
-            <!-- Trust Badge & Total Amount Row -->
-            <div class="pt-2 flex items-center justify-between border-t border-amber-200/50 dark:border-slate-800">
-                <div><?= employee_trust_badge_html($order) ?></div>
+            <!-- Trust Badge, Product Copy & Total Amount Row -->
+            <?php $orderedProdNames = !empty($items) ? implode(', ', $items) : ($order['product_summary'] ?? 'Product'); ?>
+            <div class="pt-2 flex items-center justify-between border-t border-amber-200/50 dark:border-slate-800 flex-wrap gap-2">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                    <?= employee_trust_badge_html($order) ?>
+                    <button type="button" 
+                            data-copy="<?= htmlspecialchars($orderedProdNames, ENT_QUOTES, 'UTF-8') ?>" 
+                            onclick="window.copyToClipboard(this.dataset.copy, this, event)" 
+                            class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white dark:bg-slate-800 border border-amber-300/80 dark:border-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-200 hover:text-orange-600 shadow-2xs transition active:scale-95 cursor-pointer" 
+                            title="অর্ডারকৃত প্রোডাক্টের নাম কপি করুন">
+                        <i class="fa-regular fa-copy text-[10px] text-orange-500"></i> <span>পণ্য কপি</span>
+                    </button>
+                </div>
                 <div class="text-right">
                     <span class="text-[11px] text-gray-500 dark:text-gray-400" data-i18n="total">মোট বিল:</span>
                     <span class="font-black text-base text-gray-900 dark:text-white">৳<?= number_format((float)$order['total_amount'], 0) ?></span>

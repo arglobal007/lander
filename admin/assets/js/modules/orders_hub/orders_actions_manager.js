@@ -84,12 +84,15 @@
             if (!orderId) return;
             window.OrdersHub.setButtonLoading(triggerButton, true, 'Updating...');
             try {
+                const targetOrder = window.OrdersHub.state?.orders?.find(o => String(o.id) === String(orderId));
+                if (targetOrder) targetOrder.status = status;
                 await window.OrdersHub.fetchJSON({ action: 'status', order_id: Number(orderId), status });
                 window.OrdersHub.showToast('Status updated.', 'success');
                 window.OrderSyncBus?.broadcast('order_status_changed', { orderId, status, source: 'orders_hub' });
-                await window.OrdersHub.refreshOrders();
+                await window.OrdersHub.refreshOrders({ silent: true });
             } catch (error) {
                 window.OrdersHub.showToast(error.message || 'Unable to update status.', 'error');
+                await window.OrdersHub.refreshOrders({ silent: true }).catch(() => {});
             } finally {
                 window.OrdersHub.setButtonLoading(triggerButton, false);
             }
@@ -105,7 +108,7 @@
                 window.OrdersHub.showToast('Bulk status update complete.', 'success');
                 state.selected.clear();
                 window.OrderSyncBus?.broadcast('order_status_changed', { orderIds, status, source: 'orders_hub' });
-                await window.OrdersHub.refreshOrders();
+                await window.OrdersHub.refreshOrders({ silent: true });
             } catch (error) {
                 window.OrdersHub.showToast(error.message || 'Unable to process bulk action.', 'error');
             } finally {

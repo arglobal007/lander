@@ -35,8 +35,7 @@ class DailyDeskSchema
                 INDEX idx_ddc_status (status), INDEX idx_ddc_emp (assigned_employee_id)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
 
-            $col1 = $pdo->query("SHOW COLUMNS FROM daily_desk_cases LIKE 'tenant_id'");
-            if ($col1 && $col1->rowCount() === 0) {
+            if (!baby_katha_table_has_column($pdo, 'daily_desk_cases', 'tenant_id')) {
                 $pdo->exec("ALTER TABLE daily_desk_cases ADD COLUMN tenant_id INT UNSIGNED NOT NULL DEFAULT 1 AFTER id, ADD INDEX idx_ddc_tenant (tenant_id)");
             }
 
@@ -55,8 +54,7 @@ class DailyDeskSchema
                 INDEX idx_epl_tenant (tenant_id), INDEX idx_epl_emp (employee_id), INDEX idx_epl_status (status)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
 
-            $col2 = $pdo->query("SHOW COLUMNS FROM employee_payout_ledger LIKE 'tenant_id'");
-            if ($col2 && $col2->rowCount() === 0) {
+            if (!baby_katha_table_has_column($pdo, 'employee_payout_ledger', 'tenant_id')) {
                 $pdo->exec("ALTER TABLE employee_payout_ledger ADD COLUMN tenant_id INT UNSIGNED NOT NULL DEFAULT 1 AFTER id, ADD INDEX idx_epl_tenant (tenant_id)");
             }
         } catch (Throwable $e) {

@@ -27,6 +27,7 @@ class CourierBatchSweeper
             $stmt->execute([$scopedTenantId]);
             $orders = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
         } else {
+            $tenantCap = max(10, (int)ceil($limit / 2));
             $sql = "WITH RankedParcels AS (
                 SELECT id, courier_provider, consignment_id, status, courier_status, 
                        delivery_attempt, customer_name, customer_phone, total_amount, order_number, tenant_id,
@@ -41,7 +42,7 @@ class CourierBatchSweeper
             )
             SELECT id, courier_provider, consignment_id, status, courier_status, 
                    delivery_attempt, customer_name, customer_phone, total_amount, order_number, tenant_id
-            FROM RankedParcels WHERE rn <= 5 ORDER BY rn ASC, id DESC LIMIT " . (int)$limit;
+            FROM RankedParcels WHERE rn <= " . (int)$tenantCap . " ORDER BY rn ASC, id DESC LIMIT " . (int)$limit;
             $orders = $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC) ?: [];
         }
 

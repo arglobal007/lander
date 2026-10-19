@@ -51,8 +51,7 @@ class InboxCommentService
                 INDEX `idx_tenant_bump` (`tenant_id`, `bump_status`, `reminder_bump_at`), INDEX `idx_comment_id` (`comment_id`)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
 
-            $col = $pdo->query("SHOW COLUMNS FROM `post_comments` LIKE 'tenant_id'");
-            if ($col && $col->rowCount() === 0) {
+            if (!baby_katha_table_has_column($pdo, 'post_comments', 'tenant_id')) {
                 $pdo->exec("ALTER TABLE `post_comments` ADD COLUMN `tenant_id` INT UNSIGNED NOT NULL DEFAULT 1 AFTER `id`, ADD INDEX `idx_tenant_bump` (`tenant_id`, `bump_status`, `reminder_bump_at`)");
             }
         } catch (Throwable $e) {

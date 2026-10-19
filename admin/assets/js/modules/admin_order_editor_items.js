@@ -84,6 +84,8 @@
         const name = $('adminEditCustomerName')?.value?.trim() || '';
         const phone = ($('adminEditCustomerPhone')?.value?.trim() || '').replace(/\D+/g, '');
         const addr = $('adminEditShippingAddress')?.value?.trim() || '';
+        const size = $('adminEditCustomerSize')?.value?.trim() || '';
+        const color = $('adminEditCustomerColor')?.value?.trim() || '';
         const note = $('adminEditCustomerNote')?.value?.trim() || '';
         const { total } = recalcAdminEditOrderTotal();
 
@@ -91,19 +93,26 @@
         document.querySelectorAll('#adminEditProductRows .admin-edit-item-row').forEach(row => {
             const sel = row.querySelector('.admin-edit-prod-select'), qty = Number(row.querySelector('.admin-edit-prod-qty')?.value || 1);
             const isCustom = sel?.value === 'custom';
-            const pName = isCustom ? (row.querySelector('.admin-edit-custom-name')?.value?.trim() || 'Item') : (sel?.options[sel.selectedIndex]?.getAttribute('data-name') || 'Product');
+            let pName = isCustom ? (row.querySelector('.admin-edit-custom-name')?.value?.trim() || 'Item') : (sel?.options[sel.selectedIndex]?.getAttribute('data-name') || 'Product');
+            if (size && !pName.includes(size)) pName += ` [সাইজ: ${size}]`;
+            if (color && !pName.includes(color)) pName += ` [কালার: ${color}]`;
             lines.push(`${pName} × ${qty}`);
         });
         lines.push(`COD: ৳${total.toLocaleString()}`);
-        if (note) lines.push(`Note: ${note}`);
+        if (note) lines.push(`নোট: ${note}`);
 
-        navigator.clipboard.writeText(lines.filter(Boolean).join('\n')).then(() => {
-            if (btn) {
-                const orig = btn.innerHTML;
-                btn.innerHTML = '<i class="fa-solid fa-check text-emerald-500"></i> Copied!';
-                setTimeout(() => { btn.innerHTML = orig; }, 1500);
-            }
-        });
+        const textToCopy = lines.filter(Boolean).join('\n');
+        if (typeof window.copyToClipboard === 'function') {
+            window.copyToClipboard(textToCopy, btn);
+        } else if (navigator.clipboard?.writeText) {
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                if (btn) {
+                    const orig = btn.innerHTML;
+                    btn.innerHTML = '<i class="fa-solid fa-check text-emerald-500"></i> Copied!';
+                    setTimeout(() => { btn.innerHTML = orig; }, 1500);
+                }
+            });
+        }
     }
 
     window.AdminOrderEditorItems = {

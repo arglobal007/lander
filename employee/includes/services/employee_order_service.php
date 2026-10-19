@@ -17,6 +17,7 @@ class EmployeeOrderService
     private PDO $pdo;
     private int $employeeId;
     private int $tenantId = 1;
+    private bool $isOwnerOrAdmin = false;
     private array $assignedPages = [];
     private array $assignedPageIds = [];
 
@@ -24,7 +25,10 @@ class EmployeeOrderService
     {
         $this->pdo = $pdo;
         $this->employeeId = $employeeId;
+        require_once dirname(__DIR__, 3) . '/admin/includes/services/orders/order_assignment_service.php';
+        OrderAssignmentService::ensureTableExists($this->pdo);
         $this->loadTenant();
+        $this->resolveOwnerOrAdminStatus();
         $this->loadAssignedPages();
     }
 
@@ -36,6 +40,31 @@ class EmployeeOrderService
             $t = (int)$stmt->fetchColumn();
             $this->tenantId = $t > 0 ? $t : 1;
         } catch (Throwable $e) { $this->tenantId = 1; }
+    }
+
+    private function resolveOwnerOrAdminStatus(): void
+    {
+        try {
+            $stmt = $this->pdo->prepare("SELECT e.name, er.role_key, e.role_id FROM employees e LEFT JOIN employee_roles er ON er.id = e.role_id WHERE e.id = ? LIMIT 1");
+            $stmt->execute([$this->employeeId]);
+            $row = $stmt->fetch(PDO::FETCH_ASSOC);
+            if ($row) {
+                $rk = strtolower(trim((string)($row['role_key'] ?? '')));
+                $rid = (int)($row['role_id'] ?? 0);
+                if ($rid === 99 || in_array($rk, ['owner', 'business_owner', 'super_admin'], true)) {
+                    $this->isOwnerOrAdmin = true;
+                } else {
+                    $this->isOwnerOrAdmin = false;
+                }
+            }
+        } catch (Throwable $e) {
+            $this->isOwnerOrAdmin = false;
+        }
+    }
+
+    public function isOwnerOrAdmin(): bool
+    {
+        return $this->isOwnerOrAdmin;
     }
 
     public static function cleanTitle(string $raw, string $fallback = ''): string
@@ -52,8 +81,13 @@ class EmployeeOrderService
         $this->assignedPages = []; $this->assignedPageIds = [];
         try {
             $tCond = ($this->tenantId === 1) ? '(lp.tenant_id = 1 OR lp.tenant_id IS NULL OR lp.tenant_id = 0)' : 'lp.tenant_id = ' . $this->tenantId;
-            $stmt = $this->pdo->prepare("SELECT lp.id, COALESCE(NULLIF(lp.title, ''), lp.filename) AS title, lp.filename FROM landing_page_assignments lpa INNER JOIN landing_pages lp ON lp.id = lpa.landing_page_id WHERE lpa.employee_id = :emp_id AND {$tCond} ORDER BY title ASC");
-            $stmt->execute(['emp_id' => $this->employeeId]);
+            if ($this->isOwnerOrAdmin) {
+                $stmt = $this->pdo->prepare("SELECT lp.id, COALESCE(NULLIF(lp.title, ''), lp.filename) AS title, lp.filename FROM landing_pages lp WHERE {$tCond} ORDER BY title ASC");
+                $stmt->execute();
+            } else {
+                $stmt = $this->pdo->prepare("SELECT lp.id, COALESCE(NULLIF(lp.title, ''), lp.filename) AS title, lp.filename FROM landing_page_assignments lpa INNER JOIN landing_pages lp ON lp.id = lpa.landing_page_id WHERE lpa.employee_id = :emp_id AND {$tCond} ORDER BY title ASC");
+                $stmt->execute(['emp_id' => $this->employeeId]);
+            }
             foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) ?: [] as $r) {
                 $id = (int)$r['id']; $this->assignedPageIds[] = $id;
                 $this->assignedPages[] = ['id' => $id, 'title' => self::cleanTitle((string)$r['title'], (string)($r['filename'] ?? '')), 'filename' => trim((string)($r['filename'] ?? ''))];
@@ -88,21 +122,33 @@ class EmployeeOrderService
     private function getJoinClause(): string
     {
         $fbCond = $this->getTenantCond('lp_fb.');
-        return "LEFT JOIN landing_pages lp ON lp.id = o.source_landing_page_id LEFT JOIN landing_pages lp_fb ON (o.source_filename IS NOT NULL AND o.source_filename != '' AND lp_fb.filename = o.source_filename AND {$fbCond})";
+        return "LEFT JOIN landing_pages lp ON lp.id = o.source_landing_page_id LEFT JOIN landing_pages lp_fb ON (o.source_filename IS NOT NULL AND o.source_filename != '' AND (LOWER(lp_fb.filename) = LOWER(o.source_filename) OR LOWER(REPLACE(lp_fb.filename, '.php', '')) = LOWER(REPLACE(o.source_filename, '.php', ''))) AND {$fbCond}) LEFT JOIN employees emp_asgn ON emp_asgn.id = o.assigned_employee_id";
     }
 
     private function buildScopeCondition(int $specificPageId = 0): array
     {
         $tCond = $this->getTenantCond('o.');
+        if ($this->isOwnerOrAdmin) {
+            if ($specificPageId > 0) {
+                return [" ({$tCond} AND (o.source_landing_page_id = ? OR lp_fb.id = ?)) ", [$specificPageId, $specificPageId]];
+            }
+            return [" ({$tCond}) ", []];
+        }
+
         $sukdebExtra = ($this->employeeId === 3) ? " OR LOWER(o.source_filename) LIKE '%sukdeb%'" : "";
+        $asgnCond = "(o.assigned_employee_id = ?{$sukdebExtra} OR EXISTS (SELECT 1 FROM order_assignments oa WHERE oa.order_id = o.id AND oa.employee_id = ?))";
+
         if ($specificPageId > 0) {
-            return [" ({$tCond} AND (o.assigned_employee_id = ?{$sukdebExtra} OR ((o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0) AND (o.source_landing_page_id = ? OR lp_fb.id = ?)))) ", [$this->employeeId, $specificPageId, $specificPageId]];
+            if (in_array($specificPageId, $this->assignedPageIds, true)) {
+                return [" ({$tCond} AND ({$asgnCond} OR ((o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0) AND (o.source_landing_page_id = ? OR lp_fb.id = ?)))) ", [$this->employeeId, $this->employeeId, $specificPageId, $specificPageId]];
+            }
+            return [" ({$tCond} AND {$asgnCond} AND (o.source_landing_page_id = ? OR lp_fb.id = ?)) ", [$this->employeeId, $this->employeeId, $specificPageId, $specificPageId]];
         }
         if (!empty($this->assignedPageIds)) {
             $inLp = implode(',', array_map('intval', $this->assignedPageIds));
-            return [" ({$tCond} AND (o.assigned_employee_id = ?{$sukdebExtra} OR ((o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0) AND (o.source_landing_page_id IN ({$inLp}) OR lp_fb.id IN ({$inLp}))))) ", [$this->employeeId]];
+            return [" ({$tCond} AND ({$asgnCond} OR ((o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0) AND (o.source_landing_page_id IN ({$inLp}) OR lp_fb.id IN ({$inLp}))))) ", [$this->employeeId, $this->employeeId]];
         }
-        return [" ({$tCond} AND (o.assigned_employee_id = ?{$sukdebExtra})) ", [$this->employeeId]];
+        return [" ({$tCond} AND {$asgnCond}) ", [$this->employeeId, $this->employeeId]];
     }
 
     public function getTodayUtcRange(): array
@@ -132,7 +178,7 @@ class EmployeeOrderService
         $page = max(1, min($page, $totalPages));
         $offset = ($page - 1) * $perPage;
 
-        $ordersSql = "SELECT o.*, COALESCE(NULLIF(TRIM(lp.title), ''), NULLIF(TRIM(lp_fb.title), ''), NULLIF(TRIM(lp.filename), ''), NULLIF(TRIM(lp_fb.filename), ''), NULLIF(TRIM(o.source_filename), ''), 'Assigned Page') as landing_page_title FROM orders o {$join} {$whereClause} GROUP BY o.id ORDER BY CASE WHEN LOWER(o.status) IN ('pending', 'new') THEN 0 ELSE 1 END ASC, o.order_date DESC LIMIT {$perPage} OFFSET {$offset}";
+        $ordersSql = "SELECT o.*, COALESCE(emp_asgn.name, '') as assigned_employee_name, COALESCE(NULLIF(TRIM(lp.title), ''), NULLIF(TRIM(lp_fb.title), ''), NULLIF(TRIM(lp.filename), ''), NULLIF(TRIM(lp_fb.filename), ''), NULLIF(TRIM(o.source_filename), ''), 'Assigned Page') as landing_page_title FROM orders o {$join} {$whereClause} GROUP BY o.id ORDER BY CASE WHEN LOWER(o.status) IN ('pending', 'new') THEN 0 ELSE 1 END ASC, o.order_date DESC LIMIT {$perPage} OFFSET {$offset}";
         $ordersStmt = $this->pdo->prepare($ordersSql);
         $ordersStmt->execute($params);
         $orders = $ordersStmt->fetchAll(PDO::FETCH_ASSOC);
@@ -144,13 +190,31 @@ class EmployeeOrderService
         EmployeeDuplicateRadar::enrich($this->pdo, $orders);
 
         if (class_exists('TrustScoreService')) {
+            $cleanPhoneMap = [];
+            foreach ($orders as $o) {
+                $cl = TrustScoreService::normalize_phone($o['customer_phone'] ?? '');
+                if (strlen($cl) >= 10) $cleanPhoneMap[$cl] = true;
+            }
+            $trustCacheMap = [];
+            if (!empty($cleanPhoneMap)) {
+                $inClean = implode(',', array_fill(0, count($cleanPhoneMap), '?'));
+                try {
+                    $tcStmt = $this->pdo->prepare("SELECT phone, trust_badge, success_rate, courier_total, courier_delivered, courier_cancelled, trust_guide FROM customer_trust_cache WHERE phone IN ({$inClean})");
+                    $tcStmt->execute(array_keys($cleanPhoneMap));
+                    foreach ($tcStmt->fetchAll(PDO::FETCH_ASSOC) ?: [] as $tc) {
+                        $trustCacheMap[$tc['phone']] = $tc;
+                    }
+                } catch (Throwable $e) {}
+            }
             foreach ($orders as &$ord) {
-                if (!empty($ord['customer_phone'])) {
-                    $tr = TrustScoreService::get_or_fetch((string)$ord['customer_phone']);
-                    $ord['courier_total'] = $tr['total'] ?? 0; $ord['courier_delivered'] = $tr['delivered'] ?? 0;
-                    $ord['courier_cancelled'] = $tr['cancelled'] ?? 0; $ord['courier_rate'] = $tr['rate'] ?? 'New';
-                    $ord['trust_badge'] = $tr['badge'] ?? 'new'; $ord['trust_guide'] = $tr['guide'] ?? '';
-                }
+                $cl = TrustScoreService::normalize_phone($ord['customer_phone'] ?? '');
+                $tc = $trustCacheMap[$cl] ?? null;
+                $ord['courier_total'] = (int)($tc['courier_total'] ?? 0);
+                $ord['courier_delivered'] = (int)($tc['courier_delivered'] ?? 0);
+                $ord['courier_cancelled'] = (int)($tc['courier_cancelled'] ?? 0);
+                $ord['courier_rate'] = !empty($tc) ? ($tc['success_rate'] . '%') : 'New';
+                $ord['trust_badge'] = $tc['trust_badge'] ?? 'new';
+                $ord['trust_guide'] = $tc['trust_guide'] ?? '';
             }
             unset($ord);
         }

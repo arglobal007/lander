@@ -25,8 +25,14 @@ function playAudioChime(type = 'success') {
 function setScannerMode(mode) {
     currentMode = mode;
     const isP = mode === 'pack';
-    document.getElementById('modeBtn-pack').className = isP ? 'p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-left transition flex items-center gap-3' : 'p-4 rounded-2xl border-2 border-slate-200 bg-white hover:bg-emerald-50 text-left transition flex items-center gap-3';
-    document.getElementById('modeBtn-return').className = !isP ? 'p-4 rounded-2xl border-2 border-amber-500 bg-amber-50 text-left transition flex items-center gap-3' : 'p-4 rounded-2xl border-2 border-slate-200 bg-white hover:bg-amber-50 text-left transition flex items-center gap-3';
+    const isI = mode === 'inspect';
+    const isR = mode === 'return';
+    const pBtn = document.getElementById('modeBtn-pack');
+    const iBtn = document.getElementById('modeBtn-inspect');
+    const rBtn = document.getElementById('modeBtn-return');
+    if (pBtn) pBtn.className = isP ? 'p-3.5 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-left transition flex items-center gap-2.5' : 'p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:bg-emerald-50 text-left transition flex items-center gap-2.5';
+    if (iBtn) iBtn.className = isI ? 'p-3.5 rounded-2xl border-2 border-indigo-500 bg-indigo-50 text-left transition flex items-center gap-2.5' : 'p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:bg-indigo-50 text-left transition flex items-center gap-2.5';
+    if (rBtn) rBtn.className = isR ? 'p-3.5 rounded-2xl border-2 border-amber-500 bg-amber-50 text-left transition flex items-center gap-2.5' : 'p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:bg-amber-50 text-left transition flex items-center gap-2.5';
     document.getElementById('scanner-input')?.focus();
 }
 
@@ -48,7 +54,7 @@ async function submitCurrentScan() {
     if (!query) return;
     inp.value = '';
 
-    const action = currentMode === 'pack' ? 'scan_pack' : 'scan_return';
+    const action = currentMode === 'pack' ? 'scan_pack' : (currentMode === 'inspect' ? 'scan_inspect' : 'scan_return');
     try {
         const res = await fetch('api_scanner.php', {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -83,19 +89,40 @@ function renderScanResult(data) {
 
     const o = data.order || {};
     const isPack = data.action === 'pack';
-    card.className = `rounded-2xl p-5 border-2 ${isPack ? 'border-emerald-400 bg-emerald-50 text-emerald-950' : 'border-amber-400 bg-amber-50 text-amber-950'} space-y-3`;
+    const isInspect = data.action === 'inspect';
+    const borderBg = isPack ? 'border-emerald-400 bg-emerald-50 text-emerald-950' : (isInspect ? 'border-indigo-400 bg-indigo-50 text-indigo-950' : 'border-amber-400 bg-amber-50 text-amber-950');
+    const icon = isPack ? '✓' : (isInspect ? '🔍' : '↩️');
+
+    card.className = `rounded-2xl p-5 border-2 ${borderBg} space-y-3`;
     card.innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b ${isPack ? 'border-emerald-200' : 'border-amber-200'} pb-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b ${isPack ? 'border-emerald-200' : (isInspect ? 'border-indigo-200' : 'border-amber-200')} pb-2">
             <div class="flex items-center gap-2">
-                <span class="text-xl">${isPack ? '✓' : '↩️'}</span>
+                <span class="text-xl">${icon}</span>
                 <span class="font-black text-sm">${data.message}</span>
             </div>
             <span class="font-mono font-black text-sm bg-slate-900 text-white px-2 py-0.5 rounded">#${o.order_number || o.id}</span>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-            <div><span class="text-slate-500 block font-bold">গ্রাহক:</span><span class="font-extrabold text-slate-900">${o.customer_name}</span> <span class="font-mono font-bold block">${o.customer_phone}</span></div>
-            <div><span class="text-slate-500 block font-bold">পণ্য ও সংখ্যা:</span><span class="font-bold text-slate-900">${o.items_summary || 'পণ্য'}</span></div>
-            <div><span class="text-slate-500 block font-bold">COD বিল:</span><span class="text-base font-black text-slate-900 font-mono">৳${Number(o.total_amount || 0).toLocaleString()}</span></div>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
+            <div>
+                <span class="text-slate-500 block font-bold">গ্রাহকের নাম:</span>
+                <span class="font-extrabold text-slate-900">${o.customer_name}</span>
+            </div>
+            <div>
+                <span class="text-slate-500 block font-bold">আসল ফোন নম্বর (আনমাস্কড):</span>
+                <span class="font-mono font-extrabold text-emerald-700 block">${o.customer_phone}</span>
+            </div>
+            <div>
+                <span class="text-slate-500 block font-bold">পণ্য ও সংখ্যা:</span>
+                <span class="font-bold text-slate-900">${o.items_summary || 'পণ্য'}</span>
+            </div>
+            <div>
+                <span class="text-slate-500 block font-bold">COD বিল:</span>
+                <span class="text-base font-black text-slate-900 font-mono">৳${Number(o.total_amount || 0).toLocaleString()}</span>
+            </div>
+        </div>
+        <div class="pt-2 border-t border-slate-200 text-xs flex flex-wrap items-center justify-between gap-2">
+            <div><span class="text-slate-500 font-bold">ঠিকানা:</span> <span class="text-slate-800">${o.shipping_address || '—'}</span></div>
+            <div class="font-mono text-[11px]"><span class="text-slate-500 font-bold">কুরিয়ার:</span> ${o.courier_provider || 'Unassigned'} ${o.consignment_id ? `(${o.consignment_id})` : ''}</div>
         </div>
     `;
 }

@@ -37,7 +37,7 @@ require_once __DIR__ . '/includes/header.php';
                 <i class="fa-solid fa-truck mr-1"></i> কুরিয়ার হাব
             </a>
             <a href="print_stickers.php" target="_blank" class="px-3.5 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold shadow-sm transition">
-                <i class="fa-solid fa-print mr-1"></i> ১২-পিস স্টিকার শিট
+                <i class="fa-solid fa-print mr-1"></i> ১৫-পিস স্টিকার শিট
             </a>
         </div>
     </div>
@@ -60,14 +60,18 @@ require_once __DIR__ . '/includes/header.php';
 
     <!-- Mode Selector & Input Command Terminal -->
     <div class="bg-white rounded-3xl border-2 border-slate-200 p-6 shadow-sm space-y-6">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <button type="button" id="modeBtn-pack" onclick="setScannerMode('pack')" class="p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-left transition flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-lg"><i class="fa-solid fa-seal"></i></div>
-                <div><div class="text-sm font-black text-emerald-950">📦 মোড ১: প্যাকিং ও সিল কনফার্মেশন</div><div class="text-[11px] text-emerald-700">স্টিকার স্ক্যান করে পার্সেল সিল নিশ্চিত ও স্ট্যাটাস আপডেট</div></div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <button type="button" id="modeBtn-pack" onclick="setScannerMode('pack')" class="p-3.5 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-left transition flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-base shrink-0"><i class="fa-solid fa-seal"></i></div>
+                <div><div class="text-xs font-black text-emerald-950">📦 ১. প্যাকিং সিল ও হ্যান্ডওভার</div><div class="text-[10px] text-emerald-700">স্ক্যান করে সিল ও রাইডারে হ্যান্ডওভার নিশ্চিত</div></div>
             </button>
-            <button type="button" id="modeBtn-return" onclick="setScannerMode('return')" class="p-4 rounded-2xl border-2 border-slate-200 bg-white hover:bg-amber-50 text-left transition flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-amber-600 text-white flex items-center justify-center text-lg"><i class="fa-solid fa-boxes-packing"></i></div>
-                <div><div class="text-sm font-black text-slate-900">↩️ মোড ২: কুরিয়ার রিটার্ন ইনটেক</div><div class="text-[11px] text-slate-500">ফেরত পার্সেল গ্রহণ ও স্বয়ংক্রিয়ভাবে ইনভেন্টরিতে স্টক যুক্ত</div></div>
+            <button type="button" id="modeBtn-inspect" onclick="setScannerMode('inspect')" class="p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:bg-indigo-50 text-left transition flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-base shrink-0"><i class="fa-solid fa-magnifying-glass-chart"></i></div>
+                <div><div class="text-xs font-black text-slate-900">🔍 ২. পার্সেল তথ্য তদন্ত ও যাচাই</div><div class="text-[10px] text-slate-500">ভুল/মিসিং সন্দেহ হলে আনমাস্কড হিস্ট্রি চেক</div></div>
+            </button>
+            <button type="button" id="modeBtn-return" onclick="setScannerMode('return')" class="p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:bg-amber-50 text-left transition flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-amber-600 text-white flex items-center justify-center text-base shrink-0"><i class="fa-solid fa-boxes-packing"></i></div>
+                <div><div class="text-xs font-black text-slate-900">↩️ ৩. কুরিয়ার রিটার্ন ইনটেক</div><div class="text-[10px] text-slate-500">ফেরত পার্সেল গ্রহণ ও ইনভেন্টরি স্টক রিস্টোর</div></div>
             </button>
         </div>
 

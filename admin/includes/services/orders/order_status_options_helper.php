@@ -71,6 +71,11 @@ if (!function_exists('lander_orders_status_options')) {
                 'badge'  => 'bg-stone-100 text-stone-700 border border-stone-300',
                 'manual' => false,
             ],
+            'return_risk' => [
+                'label'  => $isBn ? 'রিটার্ন ঝুঁকি (Return Risk)' : 'Return Risk',
+                'badge'  => 'bg-rose-100 text-rose-900 border border-rose-300',
+                'manual' => false,
+            ],
         ];
     }
 }

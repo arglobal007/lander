@@ -19,9 +19,9 @@
     // 64 Districts with synonyms and key Thanas/Areas
     const GEO_MAP = {
         'ঢাকা': ['dhaka', 'ঢাকা', 'সাভার', 'কেরানীগঞ্জ', 'দোহার', 'ধামরাই', 'মিরপুর', 'উত্তরা', 'ধানমন্ডি', 'গুলশান', 'বনানী', 'মোহাম্মদপুর', 'যাত্রাবাড়ী', 'বাড্ডা', 'খিলগাঁও', 'রামপুরা', 'তেজগাঁও', 'পল্টন', 'মতিঝিল', 'লালবাগ', 'কামরাঙ্গীরচর', 'শ্যামপুর', 'ডেমরা', 'তুরাগ', 'খিলক্ষেত', 'ক্যান্টনমেন্ট', 'শাহবাগ', 'কলাবাগান', 'ওয়ারী', 'চকবাজার', 'ভাষানটেক', 'পল্লবী', 'কাফরুল', 'আদাবর'],
-        'গাজীপুর': ['gazipur', 'গাজীপুর', 'টঙ্গী', 'কালিয়াকৈর', 'শ্রীপুর', 'কাপাসিয়া', 'কালীগঞ্জ', 'জয়দেবপুর', 'কোনাবাড়ী', 'বোর্ড বাজার'],
+        'গাজীপুর': ['gazipur', 'গাজীপুর', 'টঙ্গী', 'কালিয়াকৈর', 'শ্রীপুর', 'কাপাসিয়া', 'কালীগঞ্জ', 'জয়দেবপুর', 'কোনাবাড়ী', 'বোর্ড বাজার', 'কাশিমপুর'],
         'নারায়ণগঞ্জ': ['narayanganj', 'নারায়ণগঞ্জ', 'সিদ্ধিরগঞ্জ', 'ফতুল্লা', 'রূপগঞ্জ', 'সোনারগাঁও', 'আড়াইহাজার', 'বন্দর', 'কাঁচপুর', 'চাষাড়া'],
-        'চট্টগ্রাম': ['chattogram', 'chittagong', 'চট্টগ্রাম', 'চিটাগাং', 'ctg', 'পতেঙ্গা', 'হালিশহর', 'পাঁচলাইশ', 'কোতোয়ালী', 'ডবলমুরিং', 'চান্দগাঁও', 'বাকলিয়া', 'বায়েজিদ', 'পাহাড়তলী', 'খুলশী', 'কর্ণফুলী', 'সীতাকুণ্ড', 'মীরসরাই', 'হাটহাজারী', 'রাউজান', 'পটিয়া', 'আগ্রাবাদ'],
+        'চট্টগ্রাম': ['chattogram', 'chittagong', 'চট্টগ্রাম', 'চিটাগাং', 'ctg', 'পতেঙ্গা', 'হালিশহর', 'পাঁচলাইশ', 'কোতোয়ালী', 'ডবলমুরিং', 'চান্দগাঁও', 'বাকলিয়া', 'বায়েজিদ', 'পাহাড়তলী', 'খুলশী', 'কর্ণফুলী', 'সীতাকুণ্ড', 'মীরসরাই', 'হাটহাজারী', 'রাউজান', 'পটিয়া', 'আগ্রাবাদ', 'চকবাজার'],
         'সিলেট': ['sylhet', 'সিলেট', 'বিয়ানীবাজার', 'গোলাপগঞ্জ', 'বিশ্বনাথ', 'ফেঞ্চুগঞ্জ', 'বালাগঞ্জ', 'জকিগঞ্জ', 'কানাইঘাট', 'কোম্পানীগঞ্জ', 'দক্ষিণ সুরমা', 'আম্বরখানা', 'জিন্দাবাজার'],
         'রাজশাহী': ['rajshahi', 'রাজশাহী', 'বোয়ালিয়া', 'মতিহার', 'রাজপাড়া', 'পবা', 'গোদাগাড়ী', 'তানোর', 'বাগমারা', 'পুঠিয়া', 'চারঘাট', 'সাহেব বাজার'],
         'খুলনা': ['khulna', 'খুলনা', 'সোনাডাঙ্গা', 'খালিশপুর', 'দৌলতপুর', 'রূপসা', 'দিঘলিয়া', 'তেরখাদা', 'বটিয়াঘাটা', 'ডুমুরিয়া', 'ফুলতলা', 'পাইকগাছা'],
@@ -32,7 +32,7 @@
         'বগুড়া': ['bogura', 'bogra', 'বগুড়া', 'বগুড়া', 'শেরপুর', 'শাজাহানপুর', 'শিবগঞ্জ', 'সোনাতলা', 'গাবতলী', 'সারিয়াকান্দি', 'দুপচাঁচিয়া', 'কাহালু', 'ধুনট'],
         'যশোর': ['jashore', 'jessore', 'যশোর', 'ঝিকরগাছা', 'শার্শা', 'বেনাপোল', 'চৌগাছা', 'অভয়নগর', 'নওয়াপাড়া', 'মণিরামপুর', 'কেশবপুর'],
         'কক্সবাজার': ['coxsbazar', 'কক্সবাজার', 'চকরিয়া', 'টেকনাফ', 'উখিয়া', 'রামু', 'মহেশখালী', 'পেকুয়া', 'কুতুবদিয়া'],
-        'নোয়াখালী': ['noakhali', 'নোয়াখালী', 'মাইজদী', 'বেগমগঞ্জ', 'চৌমুহনী', 'সেনবাগ', 'সোনাইমুড়ী', 'চাটখিল', 'কোম্পানীগঞ্জ', 'বসুরহাট', 'হাতিয়া'],
+        'নোয়াখালী': ['noakhali', 'নোয়াখালী', 'মাইজদী', 'বেগমগঞ্জ', 'চৌমুহনী', 'সেনবাগ', 'সোনাইমুড়ী', 'চাটখিল', 'কোম্পানীগঞ্জ', 'বসুরহাট', 'হাতিয়া', 'hatia', 'সুবর্ণচর', 'subarnachar', 'subarn char', 'কবিরহাট', 'kabirhat'],
         'ফেনী': ['feni', 'ফেনী', 'দাগনভূঞা', 'সোনাগাজী', 'ছাগলনাইয়া', 'পরশুরাম', 'ফুলগাজী', 'মহিপাল'],
         'ব্রাহ্মণবাড়িয়া': ['brahmanbaria', 'ব্রাহ্মণবাড়িয়া', 'বি-বাড়িয়া', 'আশুগঞ্জ', 'সরাইল', 'নবীনগর', 'কসবা', 'আখাউড়া', 'বাঞ্ছারামপুর'],
         'চাঁদপুর': ['chandpur', 'চাঁদপুর', 'হাজীগঞ্জ', 'শাহরাস্তি', 'কচুয়া', 'মতলব', 'ফরিদগঞ্জ'],
@@ -86,6 +86,40 @@
 
     const ALL_DISTRICTS = Object.keys(GEO_MAP);
 
+    const normText = function(s) {
+        return (s || '').toLowerCase()
+            .replace(/য়/g, 'য়').replace(/ড়/g, 'ড়').replace(/ঢ়/g, 'ঢ়').replace(/িয়/g, 'িয়')
+            .replace(/ী/g, 'ি').replace(/ূ/g, 'ু');
+    };
+
+    // Pre-compiled District Identifiers for Pass-1 Deterministic Matching
+    const DISTRICT_IDENTIFIERS = {};
+    for (const dist of ALL_DISTRICTS) {
+        const aliases = [dist.toLowerCase()];
+        const list = GEO_MAP[dist];
+        if (list[0]) aliases.push(list[0].toLowerCase());
+        if (list[1] && list[1] !== dist) aliases.push(list[1].toLowerCase());
+        if (dist === 'চট্টগ্রাম') aliases.push('চিটাগাং', 'ctg');
+        if (dist === 'কুমিল্লা') aliases.push('comilla');
+        if (dist === 'বগুড়া') aliases.push('bogra', 'বগুড়া');
+        if (dist === 'যশোর') aliases.push('jessore');
+        if (dist === 'ব্রাহ্মণবাড়িয়া') aliases.push('বি-বাড়িয়া', 'ব্রাহ্মনবাড়িয়া', 'বিবাড়িয়া');
+        if (dist === 'কক্সবাজার') aliases.push('কক্স বাজার');
+        DISTRICT_IDENTIFIERS[dist] = aliases;
+    }
+
+    const THANA_CANONICAL = {
+        'hatia': 'হাতিয়া', 'subarnachar': 'সুবর্ণচর', 'subarn char': 'সুবর্ণচর', 'kabirhat': 'কবিরহাট',
+        'savar': 'সাভার', 'uttara': 'উত্তরা', 'mirpur': 'মিরপুর', 'dhanmondi': 'ধানমন্ডি', 'gulshan': 'গুলশান'
+    };
+
+    const isDistrictAlias = function (term, dist) {
+        if (!term || !dist) return false;
+        const norm = normText(term);
+        const aliases = DISTRICT_IDENTIFIERS[dist] || [];
+        return aliases.some(a => normText(a) === norm);
+    };
+
     return {
         getDistricts: function () {
             return ALL_DISTRICTS.slice();
@@ -95,9 +129,9 @@
             if (!district || !GEO_MAP[district]) return ['সদর'];
             const thanas = ['সদর'];
             const list = GEO_MAP[district];
-            for (let i = 2; i < list.length; i++) {
+            for (let i = 1; i < list.length; i++) {
                 const item = list[i];
-                if (/[\u0980-\u09FF]/.test(item) && item !== district && !thanas.includes(item)) {
+                if (/[\u0980-\u09FF]/.test(item) && !isDistrictAlias(item, district) && !thanas.includes(item)) {
                     thanas.push(item);
                 }
             }
@@ -108,23 +142,63 @@
             if (!rawText || typeof rawText !== 'string') {
                 return { district: '', thana: '', delivery_zone: 'inside', matched: false };
             }
-            const normText = function(s) {
-                return s.toLowerCase().replace(/য়/g, 'য়').replace(/ড়/g, 'ড়').replace(/ঢ়/g, 'ঢ়').replace(/িয়/g, 'িয়');
-            };
             const clean = normText(rawText);
             let foundDist = '', foundThana = '';
 
-            for (const [dist, keywords] of Object.entries(GEO_MAP)) {
-                for (let i = 0; i < keywords.length; i++) {
-                    const kw = normText(keywords[i]);
-                    if (clean.includes(kw)) {
-                        if (!foundDist) foundDist = dist;
-                        if (i >= 2 && keywords[i] !== dist && !foundThana) {
-                            foundThana = keywords[i];
+            // Pass 1: Explicit 64-District Matching (Top Priority)
+            const matchedDists = [];
+            for (const [dist, aliases] of Object.entries(DISTRICT_IDENTIFIERS)) {
+                for (const alias of aliases) {
+                    const normAlias = normText(alias);
+                    if (clean.includes(normAlias)) {
+                        matchedDists.push(dist);
+                        break;
+                    }
+                }
+            }
+
+            if (matchedDists.length > 0) {
+                let bestDist = matchedDists[0];
+                let bestScore = -1;
+                let bestThana = '';
+
+                for (const dist of matchedDists) {
+                    let score = 5;
+                    let localThana = '';
+                    const list = GEO_MAP[dist] || [];
+                    // Search thanas of this candidate district
+                    for (let i = 1; i < list.length; i++) {
+                        const th = list[i];
+                        if (isDistrictAlias(th, dist)) continue;
+                        if (clean.includes(normText(th))) {
+                            localThana = th;
+                            score += 10;
+                            break;
+                        }
+                    }
+                    if (score > bestScore) {
+                        bestScore = score;
+                        bestDist = dist;
+                        bestThana = localThana;
+                    }
+                }
+                foundDist = bestDist;
+                foundThana = THANA_CANONICAL[bestThana] || bestThana || 'সদর';
+            } else {
+                // Pass 2: Implicit Thana / Area Matching (when district is omitted)
+                let longestThanaLen = 0;
+                for (const [dist, keywords] of Object.entries(GEO_MAP)) {
+                    for (let i = 1; i < keywords.length; i++) {
+                        const th = keywords[i];
+                        if (isDistrictAlias(th, dist)) continue;
+                        const normTh = normText(th);
+                        if (clean.includes(normTh) && normTh.length > longestThanaLen) {
+                            longestThanaLen = normTh.length;
+                            foundDist = dist;
+                            foundThana = THANA_CANONICAL[th] || th;
                         }
                     }
                 }
-                if (foundDist && foundThana) break;
             }
 
             if (!foundThana || foundThana === foundDist) {

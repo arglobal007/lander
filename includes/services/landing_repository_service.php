@@ -96,7 +96,7 @@ if (!function_exists('baby_katha_fetch_landing_page')) {
         }
 
         if ($tId === 1) {
-            $fallbackStmt = $pdo->prepare('SELECT * FROM landing_pages WHERE filename = ? LIMIT 1');
+            $fallbackStmt = $pdo->prepare('SELECT * FROM landing_pages WHERE filename = ? AND (tenant_id = 1 OR tenant_id IS NULL OR tenant_id = 0) LIMIT 1');
             $fallbackStmt->execute([$filename]);
             $row = $fallbackStmt->fetch(PDO::FETCH_ASSOC);
 

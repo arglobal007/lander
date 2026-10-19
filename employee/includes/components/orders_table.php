@@ -72,7 +72,7 @@ $buildCopyItems = static function(array $itemBadges, array $fallbackItems = []):
             $oid = (int)$order['id'];
             $items = $orderProducts[$oid] ?? [];
             $meta = employee_parse_order_meta((string)$order['shipping_address'], (string)($order['notes'] ?? ''));
-            $itemBadges = array_map(static fn($p) => employee_detect_variant((string)$p, $meta['size']), $items);
+            $itemBadges = array_map(static fn($p) => employee_detect_variant((string)$p, $meta['size'], $meta['color']), $items);
             $copyItems = $buildCopyItems($itemBadges, $items);
             $copyText = employee_build_copy_text($order, $copyItems, $meta);
             $rawPhone = (string)$order['customer_phone'];
@@ -168,9 +168,18 @@ function switchOrderViewMode(mode) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    const savedMode = localStorage.getItem('kb_emp_order_view_mode') || 'table';
-    if (window.innerWidth < 1024) {
-        switchOrderViewMode(savedMode);
+    const isMobileViewport = window.innerWidth < 768;
+    const explicitMode = localStorage.getItem('kb_emp_order_view_mode');
+    
+    // Mobile Chrome "Desktop site" sets viewport to ~980px.
+    // In desktop mode (>= 980px), prefer 'table'. In normal phone frame (< 768px), default to 'cards' unless user chose otherwise.
+    let targetMode = explicitMode;
+    if (!targetMode) {
+        targetMode = isMobileViewport ? 'cards' : 'table';
+    } else if (window.innerWidth >= 980 && explicitMode === 'cards') {
+        targetMode = 'table';
     }
+    
+    switchOrderViewMode(targetMode);
 });
 </script>

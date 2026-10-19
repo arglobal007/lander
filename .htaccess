@@ -15,7 +15,57 @@ ServerSignature Off
     Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
 </IfModule>
 
-<FilesMatch "^\.">
+# FAANG-Grade Gzip Compression
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css
+    AddOutputFilterByType DEFLATE application/javascript application/x-javascript text/javascript
+    AddOutputFilterByType DEFLATE application/json application/xml application/rss+xml
+    AddOutputFilterByType DEFLATE image/svg+xml
+</IfModule>
+
+# FAANG-Grade Browser Caching Control
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresDefault "access plus 1 day"
+
+    # Media & Images (30 Days)
+    ExpiresByType image/jpeg "access plus 30 days"
+    ExpiresByType image/jpg "access plus 30 days"
+    ExpiresByType image/png "access plus 30 days"
+    ExpiresByType image/webp "access plus 30 days"
+    ExpiresByType image/svg+xml "access plus 30 days"
+    ExpiresByType image/x-icon "access plus 30 days"
+
+    # Modern Web Fonts (1 Year)
+    ExpiresByType font/woff2 "access plus 1 year"
+    ExpiresByType font/woff "access plus 1 year"
+    ExpiresByType application/font-woff2 "access plus 1 year"
+
+    # Application CSS & JS (Always revalidate with server, zero stale cache)
+    ExpiresByType text/css "access plus 0 seconds"
+    ExpiresByType application/javascript "access plus 0 seconds"
+    ExpiresByType text/javascript "access plus 0 seconds"
+    ExpiresByType application/x-javascript "access plus 0 seconds"
+</IfModule>
+
+# Force unconditional revalidation on scripts & styles so browser never runs stale code
+<FilesMatch "\.(js|css)$">
+    <IfModule mod_headers.c>
+        Header set Cache-Control "no-cache, must-revalidate"
+    </IfModule>
+</FilesMatch>
+
+# Dynamic PHP endpoints: strictly zero-cache
+<FilesMatch "\.php$">
+    <IfModule mod_headers.c>
+        Header set Cache-Control "no-store, no-cache, must-revalidate, max-age=0, post-check=0, pre-check=0"
+        Header set Pragma "no-cache"
+        Header set Expires "0"
+    </IfModule>
+</FilesMatch>
+
+
+<FilesMatch "^\.(?!well-known)">
     <IfModule mod_authz_core.c>
         Require all denied
     </IfModule>
@@ -25,7 +75,7 @@ ServerSignature Off
     </IfModule>
 </FilesMatch>
 
-<FilesMatch "(composer\.(json|lock)|package(-lock)?\.json|yarn\.lock|config\.php|\.env|\.ini|\.log|\.bak|\.sql)$">
+<FilesMatch "^(error_log|composer\.(json|lock)|package(-lock)?\.json|yarn\.lock|config\.php|\.env.*)$">
     <IfModule mod_authz_core.c>
         Require all denied
     </IfModule>
@@ -34,22 +84,66 @@ ServerSignature Off
         Deny from all
     </IfModule>
 </FilesMatch>
+
+<FilesMatch "\.(log|ini|bak|sql|sql\.gz|zip|tar|tar\.gz|gz|rar|diff|patch)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+<FilesMatch "^(debug_|inspect_|cleanup_).*\.php$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+ErrorDocument 404 /404.php
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
-    RewriteBase /all-projects/lander/
 
-    # 1) Allow the master template itself and stop processing.
+    # 1) Allow critical system endpoints and stop processing.
+    RewriteRule ^system/landing_router\.php$ - [L]
     RewriteRule ^system/master_template\.php$ - [L]
+    RewriteRule ^404\.php$ - [L]
+    RewriteRule ^offline\.html$ - [L]
+    RewriteRule ^sw\.js$ - [L]
+    RewriteRule ^api_version\.php$ - [L]
 
-    # 2) Allow public asset directories.
+    # 2) Allow public asset directories & .well-known
+    RewriteRule ^\.well-known/ - [L]
     RewriteRule ^(assets|tracking|scripts|storage/uploads|logs/export)/ - [L]
     RewriteRule ^ajax/.* - [L]
+    RewriteRule ^api/.* - [L]
 
     # 3) Block direct access to sensitive directories/files.
     RewriteRule ^(system|includes|core|config|database|storage(?!/uploads)|backups?|logs|vendor)/ - [F,L]
 
-    # 4) Route landing page requests through the master template.
-    RewriteCond %{REQUEST_FILENAME} -f
-    RewriteRule ^landing/(.+\.php)$ system/master_template.php?page=$1 [L,QSA]
+    # 4) Storefront friendly URLs
+    RewriteRule ^shop/?$ shop.php [L,QSA]
+    RewriteRule ^product/([0-9]+)/?$ product.php?id=$1 [L,QSA]
+    RewriteRule ^privacy-policy/?$ privacy-policy.php [L,QSA]
+    RewriteRule ^terms/?$ terms.php [L,QSA]
+    RewriteRule ^return-policy/?$ return-policy.php [L,QSA]
+    RewriteRule ^sitemap\.xml$ sitemap.php [L,QSA]
+
+    # 5) Universal Landing Page Routing via Smart Case-Insensitive Router
+    # 5a) Direct /landing/<slug> or /landing/<slug>.php
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^landing/(.+)$ system/landing_router.php?slug=$1 [L,QSA]
+
+    # 5b) Root-level clean landing slugs (e.g. /sukdeb-690-pello, /HASIBUL-PANT-DP, /baby-skirt-2)
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_URI} !^/(admin|employee|superadmin|assets|tracking|storage|logs|ajax|api|system|includes|core|scripts)/ [NC]
+    RewriteRule ^([^/.]+)/?$ system/landing_router.php?slug=$1 [L,QSA]
 </IfModule>
+

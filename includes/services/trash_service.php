@@ -20,10 +20,7 @@ class TrashService
     {
         if (self::$hasDeletedAt !== null) return self::$hasDeletedAt;
         self::ensureSchema($pdo);
-        try {
-            $chk = $pdo->query("SHOW COLUMNS FROM `orders` LIKE 'deleted_at'");
-            self::$hasDeletedAt = ($chk && $chk->rowCount() > 0);
-        } catch (Throwable $e) { self::$hasDeletedAt = false; }
+        self::$hasDeletedAt = baby_katha_table_has_column($pdo, 'orders', 'deleted_at');
         return self::$hasDeletedAt;
     }
 
@@ -33,8 +30,7 @@ class TrashService
         self::$bootstrapped = true;
 
         try {
-            $chkCol = $pdo->query("SHOW COLUMNS FROM `orders` LIKE 'deleted_at'");
-            if (!$chkCol || $chkCol->rowCount() === 0) {
+            if (!baby_katha_table_has_column($pdo, 'orders', 'deleted_at')) {
                 $pdo->exec("ALTER TABLE `orders` ADD COLUMN `deleted_at` DATETIME NULL DEFAULT NULL");
                 try { $pdo->exec("ALTER TABLE `orders` ADD INDEX `idx_orders_deleted_at` (`deleted_at`)"); } catch (Throwable $e) {}
             }

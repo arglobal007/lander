@@ -28,14 +28,21 @@ if (!class_exists('OrderSubmissionService')) {
         {
             $phoneDigits = $input['clean_phone'];
             $trust = ['total' => 0, 'delivered' => 0, 'cancelled' => 0, 'rate' => 'New', 'badge' => 'new', 'guide' => ''];
-            $trustFile = LANDER_ROOT_PATH . '/includes/services/trust_score_service.php';
-            if (file_exists($trustFile)) {
-                require_once $trustFile;
-                if (class_exists('TrustScoreService')) {
-                    baby_katha_ensure_trust_schema($pdo);
-                    $trust = TrustScoreService::get_or_fetch($phoneDigits);
+            try {
+                $tcStmt = $pdo->prepare("SELECT trust_badge, success_rate, courier_total, courier_delivered, courier_cancelled, trust_guide FROM customer_trust_cache WHERE phone = ? LIMIT 1");
+                $tcStmt->execute([$phoneDigits]);
+                $cachedTrust = $tcStmt->fetch(PDO::FETCH_ASSOC);
+                if ($cachedTrust) {
+                    $trust = [
+                        'total' => (int)($cachedTrust['courier_total'] ?? 0),
+                        'delivered' => (int)($cachedTrust['courier_delivered'] ?? 0),
+                        'cancelled' => (int)($cachedTrust['courier_cancelled'] ?? 0),
+                        'rate' => !empty($cachedTrust['success_rate']) ? ($cachedTrust['success_rate'] . '%') : 'New',
+                        'badge' => (string)($cachedTrust['trust_badge'] ?? 'new'),
+                        'guide' => (string)($cachedTrust['trust_guide'] ?? '')
+                    ];
                 }
-            }
+            } catch (Throwable $e) {}
 
             if (!function_exists('baby_katha_current_tenant_id')) {
                 $resolverPath = LANDER_ROOT_PATH . '/includes/services/tenant_resolver_service.php';
@@ -46,14 +53,32 @@ if (!class_exists('OrderSubmissionService')) {
             $lpTenantId = !empty($landingPageRecord['tenant_id']) ? (int)$landingPageRecord['tenant_id'] : null;
             $profTenantId = !empty($checkoutData['profile_tenant_id']) ? (int)$checkoutData['profile_tenant_id'] : null;
 
-            if ($lpTenantId !== null && $lpTenantId > 0) {
-                $orderTenantId = $lpTenantId;
-            } elseif ($profTenantId !== null && $profTenantId > 0) {
-                $orderTenantId = $profTenantId;
-            } elseif ($activeHostTenantId > 1) {
-                $orderTenantId = $activeHostTenantId;
-            } else {
-                $orderTenantId = 1;
+            require_once __DIR__ . '/../helpers/landing_order_assignment_helper.php';
+            $assignment = LandingOrderAssignmentHelper::resolveTenantAndEmployee(
+                $pdo,
+                $activeHostTenantId,
+                $profTenantId,
+                !empty($checkoutData['source_landing_page_id']) ? (int)$checkoutData['source_landing_page_id'] : null,
+                $input['source_filename'] ?? ''
+            );
+            $orderTenantId = (int)$assignment['tenant_id'];
+            $assignedEmployeeId = $assignment['assigned_employee_id'];
+
+            // Lifetime Debounce & Idempotency Guard (Anti Double-Tap Shield)
+            require_once __DIR__ . '/order_submission_guard.php';
+            $recentDuplicate = OrderSubmissionGuard::findRecentDuplicate(
+                $pdo,
+                $orderTenantId,
+                $phoneDigits,
+                (float)$checkoutData['total'],
+                90
+            );
+            if ($recentDuplicate !== null) {
+                return [
+                    'order_id' => (int)$recentDuplicate['id'],
+                    'order_number' => (string)$recentDuplicate['order_number'],
+                    'is_duplicate' => true,
+                ];
             }
 
             $pdo->beginTransaction();
@@ -65,12 +90,12 @@ if (!class_exists('OrderSubmissionService')) {
                 'INSERT INTO orders (
                     tenant_id, order_number, customer_name, customer_phone, ip_address, device_fingerprint,
                     shipping_address, billing_address, total_amount, status, source_filename,
-                    source_landing_page_id, courier_total, courier_delivered, courier_cancelled,
+                    source_landing_page_id, assigned_employee_id, courier_total, courier_delivered, courier_cancelled,
                     courier_rate, trust_badge, trust_guide, trust_checked_at
                 ) VALUES (
                     :tenant_id, :order_number, :customer_name, :customer_phone, :ip, :device,
                     :shipping_address, :billing_address, :total_amount, :status, :source_filename,
-                    :source_landing_page_id, :c_tot, :c_del, :c_can, :c_rate, :badge, :guide, NOW()
+                    :source_landing_page_id, :assigned_employee_id, :c_tot, :c_del, :c_can, :c_rate, :badge, :guide, NOW()
                 )'
             );
 
@@ -87,6 +112,7 @@ if (!class_exists('OrderSubmissionService')) {
                 'status' => $status,
                 'source_filename' => $input['source_filename'] ?: null,
                 'source_landing_page_id' => $checkoutData['source_landing_page_id'],
+                'assigned_employee_id' => $assignedEmployeeId,
                 'c_tot' => (int)($trust['total'] ?? 0),
                 'c_del' => (int)($trust['delivered'] ?? 0),
                 'c_can' => (int)($trust['cancelled'] ?? 0),
@@ -118,6 +144,13 @@ if (!class_exists('OrderSubmissionService')) {
                         } catch (Throwable $e) {}
                     }
                 }
+            }
+
+            if ($assignedEmployeeId > 0) {
+                try {
+                    $oaStmt = $pdo->prepare('INSERT INTO order_assignments (order_id, employee_id, tenant_id) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE tenant_id = VALUES(tenant_id)');
+                    $oaStmt->execute([$orderId, $assignedEmployeeId, $orderTenantId]);
+                } catch (Throwable $oaEx) {}
             }
 
             $pdo->commit();

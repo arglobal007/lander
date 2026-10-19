@@ -145,13 +145,19 @@ function showToast(msg) {
     setTimeout(() => t.classList.add('hidden'), 3000);
 }
 
-function copyCredentials(name, owner, email, subdomain) {
+function copyCredentials(name, owner, email, subdomain, btn, evt) {
     const text = `🛍️ স্টোর: ${name}\n👤 ওনার / অ্যাডমিন: ${owner}\n🔗 অ্যাডমিন লগইন লিংক: https://khajurabazar.store/admin/login.php\n📧 লগইন ইমেইল: ${email}\n🌐 স্টোর ওয়েবসাইট: https://${subdomain}.khajurabazar.store`;
-    navigator.clipboard.writeText(text).then(() => {
-        showToast('লগইন লিংক ও ক্রেডেনশিয়াল কপি হয়েছে!');
-    }).catch(() => {
+    if (typeof window.copyToClipboard === 'function') {
+        window.copyToClipboard(text, btn || 'লগইন লিংক ও ক্রেডেনশিয়াল কপি হয়েছে!', evt);
+    } else if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+            showToast('লগইন লিংক ও ক্রেডেনশিয়াল কপি হয়েছে!');
+        }).catch(() => {
+            alert(text);
+        });
+    } else {
         alert(text);
-    });
+    }
 }
 
 function openEditTenant(tenant) {

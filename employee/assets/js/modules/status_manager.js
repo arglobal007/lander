@@ -15,11 +15,21 @@ const STATUS_BADGE_CLASSES = {
 
 const ALL_BADGE_CLASSES = Object.values(STATUS_BADGE_CLASSES).flat();
 
-function handleStatusChange(orderId, newStatus, selectEl) {
-    const prevStatus = selectEl?.getAttribute('data-prev-status') || selectEl?.value || 'new';
-    const targetStatus = String(newStatus).toLowerCase();
+function normalizeStatusValue(status) {
+    const s = String(status || '').toLowerCase().trim();
+    if (s === 'pending' || s === 'new') return 'new';
+    if (s === 'confirmed' || s === 'processing') return 'processing';
+    if (s === 'hold' || s === 'on_hold') return 'on_hold';
+    if (s === 'cancelled' || s === 'canceled') return 'canceled';
+    return s || 'new';
+}
 
-    const allowed = ['new', 'pending', 'processing', 'confirmed', 'on_hold', 'hold', 'canceled', 'cancelled'];
+function handleStatusChange(orderId, newStatus, selectEl) {
+    const rawPrev = selectEl?.getAttribute('data-prev-status') || selectEl?.value || 'new';
+    const prevStatus = normalizeStatusValue(rawPrev);
+    const targetStatus = normalizeStatusValue(newStatus);
+
+    const allowed = ['new', 'processing', 'on_hold', 'canceled'];
     if (!allowed.includes(targetStatus)) {
         if (typeof showToast === 'function') {
             showToast('কর্মীদের জন্য শুধুমাত্র নিউ অর্ডার, কনফার্ম, অন হোল্ড ও ক্যানসেল অনুমোদিত।', 'error');
@@ -28,119 +38,68 @@ function handleStatusChange(orderId, newStatus, selectEl) {
         return;
     }
 
-    if (targetStatus === 'on_hold' || targetStatus === 'hold' || targetStatus === 'canceled' || targetStatus === 'cancelled') {
+    if (targetStatus === 'on_hold' || targetStatus === 'canceled') {
         openStatusModal(orderId, targetStatus, selectEl, prevStatus);
     } else {
-        executeStatusUpdate(orderId, targetStatus === 'new' ? 'new' : targetStatus, '', selectEl);
+        executeStatusUpdate(orderId, targetStatus, '', selectEl);
     }
 }
 
 function openStatusModal(orderId, newStatus, selectEl, prevStatus) {
-    const modal = document.getElementById('statusReasonModal');
-    if (!modal) {
-        executeStatusUpdate(orderId, newStatus, '', selectEl);
-        return;
-    }
-
-    const isHold = (newStatus === 'on_hold' || newStatus === 'hold');
-    const typeKey = isHold ? 'on_hold' : 'canceled';
-    pendingStatusChange = { orderId, newStatus: typeKey, selectEl, prevStatus };
-
-    const titleEl = document.getElementById('statusModalActionText');
-    const iconEl = document.getElementById('statusModalIcon');
-    const subTitleEl = document.getElementById('statusModalSubtitle');
-    const orderNum = selectEl?.getAttribute('data-order-number') || ('#' + orderId);
-
-    if (titleEl) {
-        titleEl.textContent = isHold ? 'অর্ডার অন হোল্ডে রাখার কারণ' : 'অর্ডার ক্যানসেল করার কারণ';
-    }
-    if (subTitleEl) {
-        subTitleEl.textContent = `অর্ডার #${orderNum.replace(/^#/, '')} এর স্ট্যাটাস পরিবর্তনের জন্য কারণ নির্বাচন করুন`;
-    }
-    if (iconEl) {
-        iconEl.className = isHold ? 'fas fa-pause-circle text-orange-500' : 'fas fa-ban text-rose-500';
-    }
-
-    const reasons = window.STATUS_REASONS?.[typeKey] || (isHold ? [
-        'কল ধরছে না', 'নম্বর বন্ধ', 'পরে কল করতে বলেছে', 'ঠিকানা অসম্পূর্ণ', 'এখন টাকা নেই', 'অন্যান্য'
-    ] : [
-        'কাস্টমার নিতে চাচ্ছেন না', 'দাম বেশি মনে করছেন', 'ডেলিভারি চার্জ বেশি মনে করছেন',
-        'ডুপ্লিকেট অর্ডার', 'ভুল করে অর্ডার দিয়েছেন', 'কল রিসিভ করে বাতিল করতে বলেছেন',
-        'অন্য জায়গা থেকে কিনে ফেলেছেন', 'এখন টাকা নেই / পরে নেবেন', 'অন্যান্য'
-    ]);
-
-    const listEl = document.getElementById('statusReasonsList');
-    if (listEl) {
-        listEl.innerHTML = reasons.map((r, i) => `
-            <label class="flex items-center gap-2.5 p-2 rounded-xl border border-gray-200 hover:border-orange-400 hover:bg-orange-50/40 cursor-pointer transition select-none">
-                <input type="radio" name="status_reason_choice" value="${r}" ${i === 0 ? 'checked' : ''} class="w-4 h-4 text-orange-600 focus:ring-orange-400">
-                <span class="text-xs font-semibold text-gray-800">${r}</span>
-            </label>
-        `).join('');
-    }
-
-    const noteInput = document.getElementById('statusCustomNote');
-    if (noteInput) {
-        noteInput.value = '';
-    }
-
-    modal.classList.remove('hidden');
+    window.StatusReasonModal?.open(orderId, newStatus, selectEl, prevStatus, (id, st, note, el) => executeStatusUpdate(id, st, note, el));
 }
 
 function cancelStatusModal() {
-    if (pendingStatusChange?.selectEl) {
-        pendingStatusChange.selectEl.value = pendingStatusChange.prevStatus;
-    }
-    pendingStatusChange = null;
-    document.getElementById('statusReasonModal')?.classList.add('hidden');
+    window.StatusReasonModal?.cancel();
 }
 
 function submitStatusWithReason() {
-    if (!pendingStatusChange) return;
-
-    const selectedReason = document.querySelector('input[name="status_reason_choice"]:checked')?.value || '';
-    const customNote = document.getElementById('statusCustomNote')?.value?.trim() || '';
-    const finalReason = customNote ? (selectedReason ? `${selectedReason} - ${customNote}` : customNote) : selectedReason;
-
-    const { orderId, newStatus, selectEl } = pendingStatusChange;
-    document.getElementById('statusReasonModal')?.classList.add('hidden');
-    pendingStatusChange = null;
-
-    executeStatusUpdate(orderId, newStatus, finalReason, selectEl);
+    window.StatusReasonModal?.submit((id, st, note, el) => executeStatusUpdate(id, st, note, el));
 }
 
 function executeStatusUpdate(orderId, newStatus, reasonNote, selectEl) {
+    const normTarget = normalizeStatusValue(newStatus);
+    const rawPrev = selectEl?.getAttribute('data-prev-status') || selectEl?.value || 'new';
+    const prevStatus = normalizeStatusValue(rawPrev);
+
     const token = document.querySelector('meta[name="csrf-token"]')?.content || (typeof window.csrfToken !== 'undefined' ? window.csrfToken : '');
     const formData = new FormData();
     formData.append('order_id', orderId);
-    formData.append('status', newStatus);
+    formData.append('status', normTarget);
     formData.append('note', reasonNote);
     formData.append('csrf_token', token);
 
-    const prevStatus = selectEl?.getAttribute('data-prev-status') || selectEl?.value || 'new';
-
-    // ★ Instant Optimistic UI Update (0ms visual feedback)
-    if (selectEl) {
-        selectEl.value = newStatus;
-        ALL_BADGE_CLASSES.forEach(cls => selectEl.classList.remove(cls));
-        const optimisticClasses = STATUS_BADGE_CLASSES[newStatus] || ['bg-gray-50', 'text-gray-700', 'border-gray-300'];
-        optimisticClasses.forEach(cls => selectEl.classList.add(cls));
-        selectEl.classList.add('animate-pulse', 'ring-2', 'ring-orange-400');
+    // Find all matching selects for this order (desktop table row + mobile card)
+    const matchingSelects = Array.from(document.querySelectorAll(`select[onchange*="handleStatusChange(${orderId},"]`));
+    if (selectEl && !matchingSelects.includes(selectEl)) {
+        matchingSelects.push(selectEl);
     }
+
+    // ★ Instant Optimistic UI Update (0ms visual feedback across both desktop & mobile)
+    matchingSelects.forEach(sel => {
+        sel.value = normTarget;
+        ALL_BADGE_CLASSES.forEach(cls => sel.classList.remove(cls));
+        const optimisticClasses = STATUS_BADGE_CLASSES[normTarget] || ['bg-gray-50', 'text-gray-700', 'border-gray-300'];
+        optimisticClasses.forEach(cls => sel.classList.add(cls));
+        sel.classList.add('animate-pulse', 'ring-2', 'ring-orange-400');
+    });
 
     fetch('ajax_update_status.php', { method: 'POST', body: formData })
         .then(r => r.json())
         .then(d => {
-            if (selectEl) {
-                selectEl.classList.remove('animate-pulse', 'ring-2', 'ring-orange-400');
-            }
+            matchingSelects.forEach(sel => {
+                sel.classList.remove('animate-pulse', 'ring-2', 'ring-orange-400');
+            });
+
             if (d.success) {
-                if (selectEl) {
-                    selectEl.setAttribute('data-prev-status', newStatus);
-                    ALL_BADGE_CLASSES.forEach(cls => selectEl.classList.remove(cls));
-                    const newClasses = STATUS_BADGE_CLASSES[newStatus] || ['bg-gray-50', 'text-gray-700', 'border-gray-300'];
-                    newClasses.forEach(cls => selectEl.classList.add(cls));
-                }
+                const confirmedStatus = normalizeStatusValue(d.new_status || normTarget);
+                matchingSelects.forEach(sel => {
+                    sel.setAttribute('data-prev-status', confirmedStatus);
+                    sel.value = confirmedStatus;
+                    ALL_BADGE_CLASSES.forEach(cls => sel.classList.remove(cls));
+                    const newClasses = STATUS_BADGE_CLASSES[confirmedStatus] || ['bg-gray-50', 'text-gray-700', 'border-gray-300'];
+                    newClasses.forEach(cls => sel.classList.add(cls));
+                });
 
                 if (typeof showToast === 'function') {
                     showToast('অর্ডার স্ট্যাটাস সফলভাবে আপডেট হয়েছে!', 'success');
@@ -150,28 +109,28 @@ function executeStatusUpdate(orderId, newStatus, reasonNote, selectEl) {
                 }
 
                 if (window.OrderSyncBus) {
-                    window.OrderSyncBus.broadcast('order_status_changed', { orderId, newStatus });
+                    window.OrderSyncBus.broadcast('order_status_changed', { orderId, newStatus: confirmedStatus });
                 }
 
                 // If currently inside a specific filter view (e.g. pending/new), dim row
                 const urlParams = new URLSearchParams(window.location.search);
                 const activeFilter = urlParams.get('status');
-                if (activeFilter && activeFilter !== 'all' && activeFilter !== newStatus) {
-                    const rowCard = selectEl?.closest('[data-order-id]');
-                    if (rowCard) {
-                        rowCard.style.transition = 'all 0.4s ease-out';
-                        rowCard.style.opacity = '0.35';
-                        rowCard.style.filter = 'grayscale(80%)';
-                    }
+                if (activeFilter && activeFilter !== 'all' && activeFilter !== confirmedStatus) {
+                    const rowCards = document.querySelectorAll(`[data-order-id="${orderId}"]`);
+                    rowCards.forEach(card => {
+                        card.style.transition = 'all 0.4s ease-out';
+                        card.style.opacity = '0.35';
+                        card.style.filter = 'grayscale(80%)';
+                    });
                 }
             } else {
                 // Rollback to previous state on failure
-                if (selectEl) {
-                    selectEl.value = prevStatus;
-                    ALL_BADGE_CLASSES.forEach(cls => selectEl.classList.remove(cls));
+                matchingSelects.forEach(sel => {
+                    sel.value = prevStatus;
+                    ALL_BADGE_CLASSES.forEach(cls => sel.classList.remove(cls));
                     const rollbackClasses = STATUS_BADGE_CLASSES[prevStatus] || ['bg-gray-50', 'text-gray-700', 'border-gray-300'];
-                    rollbackClasses.forEach(cls => selectEl.classList.add(cls));
-                }
+                    rollbackClasses.forEach(cls => sel.classList.add(cls));
+                });
                 if (typeof showToast === 'function') {
                     showToast(d.message || 'স্ট্যাটাস আপডেট ব্যর্থ হয়েছে', 'error');
                 }
@@ -179,13 +138,13 @@ function executeStatusUpdate(orderId, newStatus, reasonNote, selectEl) {
         })
         .catch(() => {
             // Rollback to previous state on network error
-            if (selectEl) {
-                selectEl.classList.remove('animate-pulse', 'ring-2', 'ring-orange-400');
-                selectEl.value = prevStatus;
-                ALL_BADGE_CLASSES.forEach(cls => selectEl.classList.remove(cls));
+            matchingSelects.forEach(sel => {
+                sel.classList.remove('animate-pulse', 'ring-2', 'ring-orange-400');
+                sel.value = prevStatus;
+                ALL_BADGE_CLASSES.forEach(cls => sel.classList.remove(cls));
                 const rollbackClasses = STATUS_BADGE_CLASSES[prevStatus] || ['bg-gray-50', 'text-gray-700', 'border-gray-300'];
-                rollbackClasses.forEach(cls => selectEl.classList.add(cls));
-            }
+                rollbackClasses.forEach(cls => sel.classList.add(cls));
+            });
             if (typeof showToast === 'function') {
                 showToast('নেটওয়ার্ক ত্রুটি! অনুগ্রহ করে আবার চেষ্টা করুন।', 'error');
             }

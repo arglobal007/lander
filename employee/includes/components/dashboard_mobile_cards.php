@@ -34,7 +34,8 @@ declare(strict_types=1);
             $itemBadges = array_map(static fn($p) => employee_detect_variant((string)$p, $meta['size']), $items);
             $copyItems = $buildCopyItems($itemBadges, $items);
             $copyText = employee_build_copy_text($ord, $copyItems, $meta);
-            $normStatus = strtolower(trim((string)($ord['status'] ?? 'new')));
+            $rawStatus = strtolower(trim((string)($ord['status'] ?? 'new')));
+            $normStatus = in_array($rawStatus, ['new', 'pending'], true) ? 'new' : $rawStatus;
             $isCourierPushed = employee_is_courier_pushed($ord);
             $statusBadge = employee_status_badge((string)($ord['status'] ?? 'new'));
         ?>
@@ -135,7 +136,7 @@ declare(strict_types=1);
                         </span>
                         <span class="font-mono font-bold text-gray-700 dark:text-gray-300 select-all"><?= htmlspecialchars($cid) ?></span>
                     </div>
-                    <button type="button" onclick="navigator.clipboard.writeText('<?= htmlspecialchars($cid) ?>'); alert('ট্র্যাকিং আইডি কপি হয়েছে!');" class="px-2 py-0.5 rounded bg-white dark:bg-slate-700 border border-gray-200 dark:border-slate-600 text-gray-600 dark:text-gray-300 text-[10px] font-bold flex items-center gap-1 hover:text-orange-600 transition">
+                    <button type="button" onclick="window.copyToClipboard('<?= htmlspecialchars($cid) ?>', this, event);" class="px-2 py-0.5 rounded bg-white dark:bg-slate-700 border border-gray-200 dark:border-slate-600 text-gray-600 dark:text-gray-300 text-[10px] font-bold flex items-center gap-1 hover:text-orange-600 transition cursor-pointer">
                         <i class="fas fa-copy text-[9px]"></i> ট্র্যাকিং কপি
                     </button>
                 </div>

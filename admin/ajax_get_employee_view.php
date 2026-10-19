@@ -45,7 +45,7 @@ try {
         LEFT JOIN landing_pages AS lp_direct ON lp_direct.id = o.source_landing_page_id
         LEFT JOIN landing_pages AS lp_fallback ON ((o.source_landing_page_id IS NULL OR o.source_landing_page_id = 0) AND lp_fallback.filename = o.source_filename)
         LEFT JOIN landing_page_assignments AS lpa ON lpa.landing_page_id = COALESCE(lp_direct.id, lp_fallback.id)
-        WHERE (o.assigned_employee_id = :employee_id OR (o.assigned_employee_id IS NULL AND lpa.employee_id = :employee_id))
+        WHERE (o.assigned_employee_id = :employee_id OR lpa.employee_id = :employee_id)
         GROUP BY o.id ORDER BY o.order_date DESC LIMIT 250";
     $orderStmt = $pdo->prepare($orderSql);
     $orderStmt->execute(['employee_id' => $employeeId]);
@@ -59,7 +59,7 @@ try {
         LEFT JOIN landing_pages AS lp_direct ON lp_direct.id = o.source_landing_page_id
         LEFT JOIN landing_pages AS lp_fallback ON ((o.source_landing_page_id IS NULL OR o.source_landing_page_id = 0) AND lp_fallback.filename = o.source_filename)
         LEFT JOIN landing_page_assignments AS lpa ON lpa.landing_page_id = COALESCE(lp_direct.id, lp_fallback.id)
-        WHERE (o.assigned_employee_id = :employee_id OR (o.assigned_employee_id IS NULL AND lpa.employee_id = :employee_id))";
+        WHERE (o.assigned_employee_id = :employee_id OR lpa.employee_id = :employee_id)";
     $kpiStmt = $pdo->prepare($kpiSql);
     $kpiStmt->execute(['employee_id' => $employeeId]);
     $kpiRow = $kpiStmt->fetch(PDO::FETCH_ASSOC) ?: [];

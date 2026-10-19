@@ -39,3 +39,28 @@ CREATE TABLE IF NOT EXISTS `landing_pages` (
   `ads_conv_label` VARCHAR(100) NULL,
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Phase 401: Performance Composite Indexing & Assigned Employee Field
+ALTER TABLE `orders` ADD COLUMN IF NOT EXISTS `assigned_employee_id` INT UNSIGNED NULL DEFAULT NULL AFTER `tenant_id`;
+ALTER TABLE `orders` ADD INDEX IF NOT EXISTS `idx_orders_tenant_status_assigned` (`tenant_id`, `status`, `assigned_employee_id`, `id`);
+ALTER TABLE `orders` ADD INDEX IF NOT EXISTS `idx_orders_phone` (`customer_phone`(20));
+ALTER TABLE `orders` ADD INDEX IF NOT EXISTS `idx_orders_assigned_employee` (`assigned_employee_id`);
+
+-- Phase 408: Scoped Multi-Tenant Employee Index
+ALTER TABLE `employees` DROP INDEX `email`;
+ALTER TABLE `employees` ADD UNIQUE KEY `uniq_tenant_email` (`tenant_id`, `email`);
+
+-- Phase 177: Multi-Employee Order Assignments Table (v3.453.0)
+CREATE TABLE IF NOT EXISTS `order_assignments` (
+  `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `order_id` INT UNSIGNED NOT NULL,
+  `employee_id` INT UNSIGNED NOT NULL,
+  `tenant_id` INT UNSIGNED DEFAULT 1,
+  `assigned_by` INT UNSIGNED NULL,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY `uniq_order_emp` (`order_id`, `employee_id`),
+  INDEX `idx_oa_emp` (`employee_id`, `order_id`),
+  INDEX `idx_oa_tenant` (`tenant_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+

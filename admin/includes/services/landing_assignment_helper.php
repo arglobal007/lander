@@ -54,6 +54,16 @@ if (!function_exists('lander_assign_employees_to_landing')) {
             static fn(int $id): bool => $id > 0
         )));
 
+        $tenantId = $activeTenantId > 0 ? $activeTenantId : 1;
+
+        // Multi-Tenant Isolation Guard: Only permit employees belonging to this tenant
+        if (!empty($cleanedIds)) {
+            $placeholders = implode(',', array_fill(0, count($cleanedIds), '?'));
+            $valStmt = $pdo->prepare("SELECT id FROM employees WHERE id IN ($placeholders) AND tenant_id = ? AND is_active = 1");
+            $valStmt->execute(array_merge($cleanedIds, [$tenantId]));
+            $cleanedIds = array_map('intval', $valStmt->fetchAll(PDO::FETCH_COLUMN) ?: []);
+        }
+
         try {
             $stmt = $pdo->prepare('SELECT id FROM landing_pages WHERE filename = ? AND (tenant_id = ? OR tenant_id IS NULL OR tenant_id = 0) ORDER BY (tenant_id = ?) DESC');
             $stmt->execute([$filename, $activeTenantId, $activeTenantId]);
@@ -82,8 +92,8 @@ if (!function_exists('lander_assign_employees_to_landing')) {
             $assigned = [];
             if (!empty($cleanedIds)) {
                 $placeholders = implode(',', array_fill(0, count($cleanedIds), '?'));
-                $fetchStmt = $pdo->prepare("SELECT id, name FROM employees WHERE id IN ($placeholders) ORDER BY name ASC");
-                $fetchStmt->execute($cleanedIds);
+                $fetchStmt = $pdo->prepare("SELECT id, name FROM employees WHERE id IN ($placeholders) AND tenant_id = ? ORDER BY name ASC");
+                $fetchStmt->execute(array_merge($cleanedIds, [$tenantId]));
                 $assigned = $fetchStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
             }
 

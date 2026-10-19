@@ -15,11 +15,6 @@ final class OrderApiCrudController
 {
     public static function handleList(PDO $pdo, array $scope, array $payload, callable $respond): void
     {
-        try {
-            require_once dirname(__DIR__, 4) . '/includes/services/capi_recovery_service.php';
-            CapiRecoveryService::syncPendingOrders($pdo, 5);
-        } catch (Throwable $e) {}
-
         $filters = lander_orders_parse_filters($payload['filters'] ?? [], $scope);
         $ordersResult = lander_orders_fetch_orders($pdo, $filters, $scope);
         $kpis = lander_orders_fetch_metrics($pdo, $filters, $scope);
@@ -99,7 +94,13 @@ final class OrderApiCrudController
 
         require_once dirname(__DIR__, 4) . '/includes/services/duplicate_order_service.php';
         $history = DuplicateOrderService::getFullHistoryForPhone($pdo, $phone, $currentOrderId);
-        $respond(['success' => true, 'phone' => $phone, 'orders' => $history['orders'] ?? [], 'summary' => $history['summary'] ?? []]);
+        $respond([
+            'success'        => true,
+            'phone'          => $phone,
+            'orders'         => $history['orders'] ?? [],
+            'summary'        => $history['summary'] ?? [],
+            'decision_guide' => $history['decision_guide'] ?? null,
+        ]);
     }
 
     public static function handleAddNote(PDO $pdo, array $scope, array $currentAdmin, array $payload, callable $respond): void
@@ -139,5 +140,83 @@ final class OrderApiCrudController
     {
         require_once __DIR__ . '/order_api_mutation_handler.php';
         OrderApiMutationHandler::handleCreateManualOrder($pdo, $currentAdmin, $payload, $respond);
+    }
+
+    public static function handleAssignOrder(PDO $pdo, array $scope, array $currentAdmin, array $payload, callable $respond): void
+    {
+        $token = baby_katha_array_string($payload, 'csrf_token');
+        if (!lander_orders_validate_csrf($token)) {
+            throw new RuntimeException('Security token mismatch. Refresh and try again.');
+        }
+
+        $orderId = (int)($payload['order_id'] ?? 0);
+        if ($orderId <= 0) {
+            throw new RuntimeException('Select a valid order.');
+        }
+
+        $employeeIds = $payload['employee_ids'] ?? [];
+        if (!is_array($employeeIds)) {
+            $employeeIds = !empty($payload['employee_id']) ? [(int)$payload['employee_id']] : [];
+        }
+
+        require_once dirname(__DIR__, 2) . '/services/orders/order_assignment_service.php';
+        $activeTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : (int)($scope['tenant_id'] ?? 1);
+        $adminId = !empty($currentAdmin['id']) ? (int)$currentAdmin['id'] : null;
+
+        $result = OrderAssignmentService::assignEmployeesToOrder($pdo, $orderId, $employeeIds, $activeTenantId, $adminId);
+
+        $respond([
+            'success' => true,
+            'message' => 'কর্মীর অ্যাসাইনমেন্ট সফলভাবে আপডেট করা হয়েছে।',
+            'order_id' => $orderId,
+            'assigned_employees' => $result['assigned_employees'],
+            'assigned_employee_ids' => $result['assigned_employee_ids'],
+        ]);
+    }
+
+    public static function handleBulkAssign(PDO $pdo, array $scope, array $currentAdmin, array $payload, callable $respond): void
+    {
+        $token = baby_katha_array_string($payload, 'csrf_token');
+        if (!lander_orders_validate_csrf($token)) {
+            throw new RuntimeException('Security token mismatch. Refresh and try again.');
+        }
+
+        $orderIds = $payload['order_ids'] ?? [];
+        if (!is_array($orderIds) || empty($orderIds)) {
+            throw new RuntimeException('Select at least one order.');
+        }
+
+        $employeeIds = $payload['employee_ids'] ?? [];
+        if (!is_array($employeeIds)) {
+            $employeeIds = !empty($payload['employee_id']) ? [(int)$payload['employee_id']] : [];
+        }
+
+        require_once dirname(__DIR__, 2) . '/services/orders/order_assignment_service.php';
+        $activeTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : (int)($scope['tenant_id'] ?? 1);
+        $adminId = !empty($currentAdmin['id']) ? (int)$currentAdmin['id'] : null;
+
+        $result = OrderAssignmentService::bulkAssignEmployees($pdo, $orderIds, $employeeIds, $activeTenantId, $adminId);
+
+        $respond([
+            'success' => true,
+            'message' => sprintf('মোট %d টি অর্ডারে কর্মী সফলভাবে অ্যাসাইন করা হয়েছে।', $result['updated_orders_count']),
+            'data' => $result,
+        ]);
+    }
+
+    public static function handleGetOrderAssignments(PDO $pdo, array $scope, array $payload, callable $respond): void
+    {
+        $orderId = (int)($payload['order_id'] ?? $_GET['order_id'] ?? 0);
+        if ($orderId <= 0) {
+            throw new RuntimeException('Invalid order reference.');
+        }
+
+        require_once dirname(__DIR__, 2) . '/services/orders/order_assignment_service.php';
+        $result = OrderAssignmentService::getOrderAssignments($pdo, $orderId);
+
+        $respond([
+            'success' => true,
+            'data' => $result,
+        ]);
     }
 }

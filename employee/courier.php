@@ -126,5 +126,6 @@ $parcels = $courierService->listParcels($currentTab, '', 100);
     <script src="assets/js/delivery_messaging.js?v=<?= filemtime(__DIR__ . '/assets/js/delivery_messaging.js') ?: time() ?>"></script>
     <script src="assets/js/modules/employee_courier_tracking.js?v=<?= filemtime(__DIR__ . '/assets/js/modules/employee_courier_tracking.js') ?: time() ?>"></script>
     <script src="assets/js/employee_courier.js?v=<?= filemtime(__DIR__ . '/assets/js/employee_courier.js') ?: time() ?>"></script>
+    <script src="assets/js/modules/employee_instant_nav.js?v=<?= filemtime(__DIR__ . '/assets/js/modules/employee_instant_nav.js') ?: time() ?>"></script>
 </body>
 </html>

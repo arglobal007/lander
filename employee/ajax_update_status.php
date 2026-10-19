@@ -35,6 +35,11 @@ if (!$csrfOk) {
     exit;
 }
 
+// Early session release to prevent PHP session deadlock on rapid status changes
+if (session_status() === PHP_SESSION_ACTIVE) {
+    session_write_close();
+}
+
 // Get POST data
 $orderId = (int)($_POST['order_id'] ?? 0);
 $newStatus = strtolower(trim($_POST['status'] ?? ''));
@@ -75,7 +80,8 @@ try {
     $isAdmin = !empty($_SESSION['admin_logged_in']) 
         || !empty($_SESSION['admin_user']) 
         || !empty($_SESSION['is_admin']) 
-        || (($employee['role'] ?? '') === 'admin');
+        || !empty($_SESSION['admin_impersonating'])
+        || in_array(strtolower((string)($employee['role'] ?? '')), ['admin', 'super_admin', 'manager'], true);
 
     require_once __DIR__ . '/includes/services/employee_order_service.php';
     $orderService = new EmployeeOrderService($pdo, $employeeId);
@@ -98,7 +104,10 @@ try {
     $prevStatus = strtolower(trim((string)($order['status'] ?? 'pending')));
 
     // Update order status & claim order if unassigned (0ms wait, instant DML)
-    $updateSql = "UPDATE orders SET status = ?, assigned_employee_id = COALESCE(assigned_employee_id, ?) WHERE id = ?";
+    $updateSql = "UPDATE orders 
+                  SET status = ?, 
+                      assigned_employee_id = CASE WHEN assigned_employee_id IS NULL OR assigned_employee_id = 0 THEN ? ELSE assigned_employee_id END 
+                  WHERE id = ?";
     $updateStmt = $pdo->prepare($updateSql);
     $updateStmt->execute([$dbStatus, $employeeId, $orderId]);
 

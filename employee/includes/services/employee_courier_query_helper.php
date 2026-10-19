@@ -17,8 +17,7 @@ final class EmployeeCourierQueryHelper
 {
     public static function getSummary(PDO $pdo, string $scopeSql, array $scopeParams, string $join, array $todayBounds): array
     {
-        CourierDispatchService::ensureSchema($pdo);
-        $del = TrashService::hasDeletedAtColumn($pdo) ? ' AND o.deleted_at IS NULL ' : '';
+        $del = (TrashService::hasDeletedAtColumn($pdo) ? ' AND o.deleted_at IS NULL ' : '') . ' AND (o.is_duplicate = 0 OR o.is_duplicate IS NULL) ';
         [$sToday, $eToday] = $todayBounds;
         $todayDelivCond = "((o.assigned_for_delivery_at >= '{$sToday}' AND o.assigned_for_delivery_at <= '{$eToday}') OR (o.last_attempt_at >= '{$sToday}' AND o.last_attempt_at <= '{$eToday}') OR LOWER(o.courier_status) IN ('delivering','out_for_delivery','assigned_for_delivery'))";
 
@@ -74,9 +73,10 @@ final class EmployeeCourierQueryHelper
     public static function listParcels(PDO $pdo, string $scopeSql, array $scopeParams, string $join, array $todayBounds, string $tab, string $search, int $limit): array
     {
         CourierDispatchService::ensureSchema($pdo);
-        $where = [$scopeSql]; 
+        $where = [$scopeSql];
         $params = $scopeParams;
         if (TrashService::hasDeletedAtColumn($pdo)) $where[] = "o.deleted_at IS NULL";
+        $where[] = "(o.is_duplicate = 0 OR o.is_duplicate IS NULL)";
 
         $activePushed = "((o.consignment_id IS NOT NULL AND o.consignment_id != '') OR LOWER(o.status) IN ('courier','shipped')) AND LOWER(o.status) NOT IN ('delivered','returned','canceled','cancelled')";
         $matchTab = [

@@ -142,3 +142,33 @@ function escapeJs(s) {
     return s ? String(s).replace(/'/g, "\\'").replace(/"/g, '\\"') : '';
 }
 
+async function syncAllCourierParcels() {
+    const btn = document.getElementById('btnCourierSyncAll');
+    const icon = document.getElementById('syncAllIcon');
+    if (btn) btn.disabled = true;
+    if (icon) icon.className = 'fas fa-spinner fa-spin text-[11px]';
+
+    showToast('কুরিয়ার থেকে লাইভ আপডেট সিঙ্ক হচ্ছে...', 'success');
+
+    try {
+        const d = await courierApiPost('sync_all', { tab: activeCourierTab });
+        if (d.success) {
+            showToast(d.message || 'কুরিয়ার স্ট্যাটাস সিঙ্ক সম্পন্ন হয়েছে!', 'success');
+            if (d.summary) updateCourierKpis(d.summary);
+            if (d.parcels) {
+                window.parcelsCacheMap = {};
+                d.parcels.forEach(p => { window.parcelsCacheMap[p.id] = p; });
+                renderCourierTable(d.parcels);
+                renderCourierMobileCards(d.parcels);
+            }
+        } else {
+            showToast(d.message || 'সিঙ্ক ব্যর্থ হয়েছে', 'error');
+        }
+    } catch (e) {
+        showToast('নেটওয়ার্ক ত্রুটি! আবার চেষ্টা করুন।', 'error');
+    } finally {
+        if (btn) btn.disabled = false;
+        if (icon) icon.className = 'fas fa-bolt text-[11px]';
+    }
+}
+

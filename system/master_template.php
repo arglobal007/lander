@@ -97,19 +97,54 @@ $appendSnippet = static function (array $chunk) use (&$headSnippets, &$bodySnipp
     }
 };
 
-$appendSnippet(lander_render_tracking_snippet('tracking/bootstrap.php', compact('tracking_config')));
-
-if (!empty($tracking_config['pixel_id'])) {
-    $appendSnippet(lander_render_tracking_snippet('tracking/pixel.php', compact('tracking_config')));
+// 1. Bootstrap tracking object (inject only if not already present)
+if (stripos($landingHtml, '__LANDER_TRACKING__') === false) {
+    $appendSnippet(lander_render_tracking_snippet('tracking/bootstrap.php', compact('tracking_config')));
 }
 
-if (in_array($planSlug, ['robust', 'elite'], true)) {
-    $appendSnippet(lander_render_tracking_snippet('tracking/capi.php', compact('tracking_config')));
+// 2. Meta Pixel: prevent double PageView and duplicate initialization
+$hasMetaPixelInHtml = (
+    stripos($landingHtml, 'connect.facebook.net') !== false ||
+    stripos($landingHtml, "fbq('init'") !== false ||
+    stripos($landingHtml, 'fbq("init"') !== false
+);
+
+if (!$hasMetaPixelInHtml && !empty($tracking_config['pixel_id'])) {
+    $appendSnippet(lander_render_tracking_snippet('tracking/pixel.php', compact('tracking_config', 'checkoutProfile')));
+} elseif ($hasMetaPixelInHtml && !empty($tracking_config['pixel_id']) && isset($checkoutProfile) && !empty($checkoutProfile['products'])) {
+    // If base pixel exists in file but ViewContent was not emitted, safely append ViewContent
+    if (stripos($landingHtml, "'ViewContent'") === false && stripos($landingHtml, '"ViewContent"') === false) {
+        $products = $checkoutProfile['products'];
+        $contentIds = [];
+        $totalVal = 0.0;
+        foreach ($products as $p) {
+            $contentIds[] = (string)($p['id'] ?? $p['name']);
+            $totalVal += (float)($p['price'] ?? 0);
+        }
+        $jsonIds = json_encode($contentIds);
+        $headSnippets[] = "<script>\ndocument.addEventListener('DOMContentLoaded', function() {\n  if (typeof fbq === 'function') {\n    fbq('track', 'ViewContent', { content_ids: {$jsonIds}, content_type: 'product', value: {$totalVal}, currency: 'BDT' });\n  }\n});\n</script>";
+    }
 }
 
-if ($planSlug === 'elite') {
+// 3. Google Tag Manager / GA4 / Google Ads: inject if profile enabled and not in HTML
+$hasGoogleInHtml = (
+    stripos($landingHtml, 'googletagmanager.com') !== false ||
+    stripos($landingHtml, 'dataLayer') !== false
+);
+
+if (!$hasGoogleInHtml && (!empty($tracking_config['gtm_id']) || !empty($tracking_config['ads_conv_id']))) {
     $appendSnippet(lander_render_tracking_snippet('tracking/google_tag.php', compact('tracking_config')));
     $appendSnippet(lander_render_tracking_snippet('tracking/datalayer.php', compact('tracking_config')));
+}
+
+// 4. TikTok Pixel: inject if profile enabled and not in HTML
+$hasTikTokInHtml = (
+    stripos($landingHtml, 'analytics.tiktok.com') !== false ||
+    stripos($landingHtml, 'ttq.load') !== false
+);
+
+if (!$hasTikTokInHtml && !empty($tracking_config['tiktok_pixel_id'])) {
+    $appendSnippet(lander_render_tracking_snippet('tracking/tiktok.php', compact('tracking_config')));
 }
 
 $headPayload = implode("\n", array_filter($headSnippets));

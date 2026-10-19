@@ -9,6 +9,7 @@ declare(strict_types=1);
 <script src="../assets/js/i18n.js?v=<?= BABY_KATHA_APP_VER ?>"></script>
 <script src="../assets/js/order_sync_bus.js?v=<?= BABY_KATHA_APP_VER ?>"></script>
 <script src="assets/js/modules/performance_widget.js?v=<?= BABY_KATHA_APP_VER ?>"></script>
+<script src="assets/js/modules/status_reason_modal.js?v=<?= BABY_KATHA_APP_VER ?>"></script>
 <script src="assets/js/modules/status_manager.js?v=<?= BABY_KATHA_APP_VER ?>"></script>
 <script src="assets/js/modules/whatsapp_templates.js?v=<?= BABY_KATHA_APP_VER ?>"></script>
 <script src="assets/js/modules/whatsapp_manager.js?v=<?= BABY_KATHA_APP_VER ?>"></script>
@@ -19,8 +20,11 @@ declare(strict_types=1);
 <script src="assets/js/modules/order_edit_items.js?v=<?= BABY_KATHA_APP_VER ?>"></script>
 <script src="assets/js/modules/order_edit_manager.js?v=<?= BABY_KATHA_APP_VER ?>"></script>
 <script src="assets/js/modules/modal_renderer.js?v=<?= BABY_KATHA_APP_VER ?>"></script>
+<script src="../assets/js/modules/universal_clipboard_engine.js?v=<?= BABY_KATHA_APP_VER ?>"></script>
+<script src="assets/js/modules/employee_clipboard_engine.js?v=<?= BABY_KATHA_APP_VER ?>"></script>
 <script src="assets/js/employee_dashboard.js?v=<?= BABY_KATHA_APP_VER ?>"></script>
 <script src="assets/js/modules/employee_bulk_dispatch.js?v=<?= BABY_KATHA_APP_VER ?>"></script>
+<script src="assets/js/modules/employee_instant_nav.js?v=<?= BABY_KATHA_APP_VER ?>"></script>
 <script>
     document.addEventListener('DOMContentLoaded', () => {
         const sp = new URLSearchParams(window.location.search);

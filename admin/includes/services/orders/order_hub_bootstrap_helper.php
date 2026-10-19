@@ -8,39 +8,70 @@ declare(strict_types=1);
 
 class OrderHubBootstrapHelper
 {
-    public static function getLiveKpis(PDO $pdo, int $activeTenantId): array
+    public static function getLiveKpis(PDO $pdo, int $activeTenantId, ?string $startDate = null, ?string $endDate = null): array
     {
         $dhakaTz = new DateTimeZone('Asia/Dhaka');
         $utcTz = new DateTimeZone('UTC');
-        $todayDhaka = (new DateTime('now', $dhakaTz))->format('Y-m-d');
-        $dtStart = new DateTime($todayDhaka . ' 00:00:00', $dhakaTz);
-        $dtStart->setTimezone($utcTz);
-        $kpiTodayStart = $dtStart->format('Y-m-d H:i:s');
-        $dtEnd = new DateTime($todayDhaka . ' 23:59:59', $dhakaTz);
-        $dtEnd->setTimezone($utcTz);
-        $kpiTodayEnd = $dtEnd->format('Y-m-d H:i:s');
 
-        $qTodayStart = $pdo->quote($kpiTodayStart);
-        $qTodayEnd = $pdo->quote($kpiTodayEnd);
+        $hasRange = !empty($startDate);
+        if ($hasRange) {
+            $dtStart = new DateTime($startDate . ' 00:00:00', $dhakaTz);
+            $dtStart->setTimezone($utcTz);
+            $qStart = $pdo->quote($dtStart->format('Y-m-d H:i:s'));
+
+            $endStr = !empty($endDate) ? $endDate : $startDate;
+            $dtEnd = new DateTime($endStr . ' 23:59:59', $dhakaTz);
+            $dtEnd->setTimezone($utcTz);
+            $qEnd = $pdo->quote($dtEnd->format('Y-m-d H:i:s'));
+
+            $dateClause = "AND (order_date >= {$qStart} AND order_date <= {$qEnd})";
+            $cacheKey = "kpi_summary_t{$activeTenantId}_" . md5($qStart . $qEnd);
+        } else {
+            $todayDhaka = (new DateTime('now', $dhakaTz))->format('Y-m-d');
+            $dtStart = new DateTime($todayDhaka . ' 00:00:00', $dhakaTz);
+            $dtStart->setTimezone($utcTz);
+            $qTodayStart = $pdo->quote($dtStart->format('Y-m-d H:i:s'));
+            $dtEnd = new DateTime($todayDhaka . ' 23:59:59', $dhakaTz);
+            $dtEnd->setTimezone($utcTz);
+            $qTodayEnd = $pdo->quote($dtEnd->format('Y-m-d H:i:s'));
+
+            $dateClause = "";
+            $cacheKey = "kpi_summary_t{$activeTenantId}";
+        }
 
         $tenantKpiWhere = ($activeTenantId === 1)
             ? "(tenant_id = 1 OR tenant_id IS NULL OR tenant_id = 0)"
             : "tenant_id = :tenant_id";
 
         require_once __DIR__ . '/../../../../includes/services/fast_transient_cache.php';
-        return FastTransientCache::remember("kpi_summary_t{$activeTenantId}", 20, function() use ($pdo, $tenantKpiWhere, $qTodayStart, $qTodayEnd, $activeTenantId) {
-            $kpiSql = "SELECT 
-                COUNT(DISTINCT id) as all_orders,
-                COUNT(DISTINCT CASE WHEN LOWER(status) IN ('pending', 'new') AND order_date >= {$qTodayStart} AND order_date <= {$qTodayEnd} THEN id END) as todays_new,
-                COUNT(DISTINCT CASE WHEN LOWER(status) = 'pending' THEN id END) as pending,
-                COUNT(DISTINCT CASE WHEN LOWER(status) = 'processing' THEN id END) as processing,
-                COUNT(DISTINCT CASE WHEN LOWER(status) IN ('on_hold', 'hold') THEN id END) as on_hold,
-                COUNT(DISTINCT CASE WHEN LOWER(status) IN ('courier', 'shipped', 'assigned_for_delivery', 'in_transit') THEN id END) as shipped,
-                COUNT(DISTINCT CASE WHEN LOWER(status) IN ('delivered', 'delivery') THEN id END) as delivered,
-                COUNT(DISTINCT CASE WHEN LOWER(status) = 'canceled' AND order_date >= {$qTodayStart} AND order_date <= {$qTodayEnd} THEN id END) as cancelled_today,
-                COUNT(DISTINCT CASE WHEN LOWER(status) = 'returned' THEN id END) as returned
-            FROM orders
-            WHERE {$tenantKpiWhere} AND (deleted_at IS NULL)";
+        return FastTransientCache::remember($cacheKey, 20, function() use ($pdo, $tenantKpiWhere, $hasRange, $dateClause, $qTodayStart, $qTodayEnd, $activeTenantId) {
+            if ($hasRange) {
+                $kpiSql = "SELECT 
+                    COUNT(DISTINCT id) as all_orders,
+                    COUNT(DISTINCT CASE WHEN LOWER(status) IN ('pending', 'new') THEN id END) as todays_new,
+                    COUNT(DISTINCT CASE WHEN LOWER(status) = 'pending' THEN id END) as pending,
+                    COUNT(DISTINCT CASE WHEN LOWER(status) = 'processing' THEN id END) as processing,
+                    COUNT(DISTINCT CASE WHEN LOWER(status) IN ('on_hold', 'hold') THEN id END) as on_hold,
+                    COUNT(DISTINCT CASE WHEN LOWER(status) IN ('courier', 'shipped', 'assigned_for_delivery', 'in_transit') THEN id END) as shipped,
+                    COUNT(DISTINCT CASE WHEN LOWER(status) IN ('delivered', 'delivery') THEN id END) as delivered,
+                    COUNT(DISTINCT CASE WHEN LOWER(status) = 'canceled' THEN id END) as cancelled_today,
+                    COUNT(DISTINCT CASE WHEN LOWER(status) = 'returned' THEN id END) as returned
+                FROM orders
+                WHERE {$tenantKpiWhere} {$dateClause} AND (deleted_at IS NULL) AND (is_duplicate = 0 OR is_duplicate IS NULL)";
+            } else {
+                $kpiSql = "SELECT 
+                    COUNT(DISTINCT id) as all_orders,
+                    COUNT(DISTINCT CASE WHEN LOWER(status) IN ('pending', 'new') AND order_date >= {$qTodayStart} AND order_date <= {$qTodayEnd} THEN id END) as todays_new,
+                    COUNT(DISTINCT CASE WHEN LOWER(status) = 'pending' THEN id END) as pending,
+                    COUNT(DISTINCT CASE WHEN LOWER(status) = 'processing' THEN id END) as processing,
+                    COUNT(DISTINCT CASE WHEN LOWER(status) IN ('on_hold', 'hold') THEN id END) as on_hold,
+                    COUNT(DISTINCT CASE WHEN LOWER(status) IN ('courier', 'shipped', 'assigned_for_delivery', 'in_transit') THEN id END) as shipped,
+                    COUNT(DISTINCT CASE WHEN LOWER(status) IN ('delivered', 'delivery') THEN id END) as delivered,
+                    COUNT(DISTINCT CASE WHEN LOWER(status) = 'canceled' AND order_date >= {$qTodayStart} AND order_date <= {$qTodayEnd} THEN id END) as cancelled_today,
+                    COUNT(DISTINCT CASE WHEN LOWER(status) = 'returned' THEN id END) as returned
+                FROM orders
+                WHERE {$tenantKpiWhere} AND (deleted_at IS NULL) AND (is_duplicate = 0 OR is_duplicate IS NULL)";
+            }
 
             $kpiStmt = $pdo->prepare($kpiSql);
             if ($activeTenantId === 1) {
@@ -118,5 +149,35 @@ class OrderHubBootstrapHelper
             'csrf' => $csrfToken,
             'enabled_couriers' => $enabledCouriers,
         ];
+    }
+
+    public static function ensurePerformanceIndexes(PDO $pdo): void
+    {
+        $flagFile = __DIR__ . '/../../../../storage/cache/order_perf_indexes_v2.flag';
+        if (file_exists($flagFile)) {
+            return;
+        }
+        try {
+            $indexes = [
+                'idx_orders_tenant_date' => 'ALTER TABLE orders ADD INDEX idx_orders_tenant_date (tenant_id, order_date DESC)',
+                'idx_orders_tenant_dispatched' => 'ALTER TABLE orders ADD INDEX idx_orders_tenant_dispatched (tenant_id, dispatched_at DESC)',
+                'idx_orders_consignment' => 'ALTER TABLE orders ADD INDEX idx_orders_consignment (consignment_id)',
+                'idx_orders_tracking' => 'ALTER TABLE orders ADD INDEX idx_orders_tracking (courier_tracking_code)',
+                'idx_orders_tenant_duplicate' => 'ALTER TABLE orders ADD INDEX idx_orders_tenant_duplicate (tenant_id, is_duplicate)',
+                'idx_orders_tenant_rto' => 'ALTER TABLE orders ADD INDEX idx_orders_tenant_rto (tenant_id, rto_hold_status)',
+            ];
+            foreach ($indexes as $idxName => $sql) {
+                if (function_exists('baby_katha_table_has_index') && !baby_katha_table_has_index($pdo, 'orders', $idxName)) {
+                    $pdo->exec($sql);
+                }
+            }
+            $dir = dirname($flagFile);
+            if (!is_dir($dir)) {
+                @mkdir($dir, 0755, true);
+            }
+            @file_put_contents($flagFile, 'ready_' . time());
+        } catch (\Throwable $e) {
+            // Suppress schema permission or race exceptions
+        }
     }
 }

@@ -143,3 +143,69 @@ if (!function_exists('baby_katha_seed_default_admin')) {
         ]);
     }
 }
+
+if (!function_exists('baby_katha_ensure_tenant_default_employees')) {
+    function baby_katha_ensure_tenant_default_employees(PDO $pdo): void
+    {
+        static $checked = false;
+        if ($checked) { return; }
+        $checked = true;
+
+        try {
+            $pdo->exec("CREATE TABLE IF NOT EXISTS employee_roles (
+                id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+                role_name VARCHAR(100) NOT NULL,
+                role_key VARCHAR(50) NOT NULL UNIQUE,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
+            $pdo->exec("INSERT INTO employee_roles (id, role_name, role_key) 
+                        VALUES (99, 'Business Owner (মালিক)', 'owner') 
+                        ON DUPLICATE KEY UPDATE role_name = 'Business Owner (মালিক)', role_key = 'owner'");
+
+            $defaultHash = '$2y$10$6iwLb.iGKmlY8V8sd.bSSex61DJQHFk1LkxS6XZ2nCwIXVqgPkxaW';
+
+            // 1. Seed Dedicated Business Owners for each tenant
+            $owners = [
+                [1, 'Aminur Rahman (বিজনেস ওনার)', 'aminurverifyfbid@gmail.com'],
+                [2, 'Misty Rani (বিজনেস ওনার)', 'jashore.mistyrani@gmail.com'],
+                [3, 'JS Kids Mart Owner (বিজনেস ওনার)', 'admin@jskidsmart.com'],
+                [5, 'Sohag Munshi (বিজনেস ওনার)', 'sohagmunshi@gmail.com'],
+                [6, 'আশরাফুল ইসলাম (বিজনেস ওনার)', 'mdashraful220@gmail.com'],
+            ];
+
+            $chkOwner = $pdo->prepare('SELECT id, role_id FROM employees WHERE tenant_id = ? AND email = ? LIMIT 1');
+            $updOwner = $pdo->prepare('UPDATE employees SET role_id = 99, is_active = 1 WHERE id = ?');
+            $insOwner = $pdo->prepare('INSERT INTO employees (tenant_id, name, email, password_hash, role_id, is_active, created_at, updated_at) VALUES (?, ?, ?, ?, 99, 1, NOW(), NOW())');
+
+            foreach ($owners as [$tid, $name, $email]) {
+                $chkOwner->execute([$tid, $email]);
+                $existing = $chkOwner->fetch(PDO::FETCH_ASSOC);
+                if ($existing) {
+                    if ((int)($existing['role_id'] ?? 0) !== 99) {
+                        $updOwner->execute([(int)$existing['id']]);
+                    }
+                } else {
+                    $insOwner->execute([$tid, $name, $email, $defaultHash]);
+                }
+            }
+
+            // 2. Seed default fulfillment staff
+            $staff = [
+                [3, 'Sukdeb Paul', 'sukdebkumarpaul482@gmail.com'],
+                [3, 'JS Kidsmart Staff', 'staff@jskidsmart.com'],
+                [2, 'রিমন মিত্র (Rimon Mitra)', 'rimon.mistyrani@gmail.com'],
+            ];
+            $chkStaff = $pdo->prepare('SELECT id FROM employees WHERE tenant_id = ? AND email = ? LIMIT 1');
+            $insStaff = $pdo->prepare('INSERT INTO employees (tenant_id, name, email, password_hash, role_id, is_active, created_at, updated_at) VALUES (?, ?, ?, ?, 1, 1, NOW(), NOW())');
+            foreach ($staff as [$tid, $name, $email]) {
+                $chkStaff->execute([$tid, $email]);
+                if (!$chkStaff->fetchColumn()) {
+                    $insStaff->execute([$tid, $name, $email, $defaultHash]);
+                }
+            }
+        } catch (\Throwable $e) {}
+    }
+}
+
+

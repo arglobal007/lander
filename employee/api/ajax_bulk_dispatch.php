@@ -26,6 +26,21 @@ if ($employeeId <= 0) {
     exit;
 }
 
+// 0. Security Guard: Courier dispatch is strictly restricted to Admin Panel
+$isAdmin = !empty($_SESSION['admin_logged_in'])
+    || !empty($_SESSION['superadmin_logged_in'])
+    || !empty($_SESSION['admin_impersonating'])
+    || !empty($_SESSION['superadmin_impersonating']);
+
+if (!$isAdmin) {
+    http_response_code(403);
+    echo json_encode([
+        'success' => false,
+        'message' => 'অননুমোদিত অ্যাক্সেস। কুরিয়ারে বুকিং শুধুমাত্র অ্যাডমিন প্যানেল থেকে সম্ভব।'
+    ], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
 $input = json_decode((string)file_get_contents('php://input'), true);
 if (!is_array($input)) {
     echo json_encode(['success' => false, 'message' => 'অনুরোধের তথ্য ত্রুটিপূর্ণ।']);

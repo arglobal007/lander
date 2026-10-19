@@ -1,240 +1,190 @@
 <?php
 require_once __DIR__ . '/../../system/bootstrap.php';
-
 baby_katha_require_admin();
 
 if (!function_exists('lander_admin_initials')) {
-    function lander_admin_initials(?string $name): string
-    {
-        $trimmed = trim((string)$name);
-        if ($trimmed === '') {
-            return 'AD';
+    function lander_admin_initials(?string $name): string {
+        $t = trim((string)$name);
+        if ($t === '') return 'AD';
+        $parts = preg_split('/\s+/', $t); $init = '';
+        foreach ($parts as $p) {
+            if ($p === '') continue;
+            $init .= function_exists('mb_substr') ? mb_substr($p, 0, 1, 'UTF-8') : substr($p, 0, 1);
+            if (strlen($init) >= 2) break;
         }
-
-        $parts = preg_split('/\s+/', $trimmed);
-        $initials = '';
-
-        foreach ($parts as $part) {
-            if ($part === '') {
-                continue;
-            }
-            $initials .= function_exists('mb_substr')
-                ? mb_substr($part, 0, 1, 'UTF-8')
-                : substr($part, 0, 1);
-            if (strlen($initials) >= 2) {
-                break;
-            }
-        }
-
-        $initials = $initials !== '' ? $initials : strtoupper($trimmed[0]);
-
-        return function_exists('mb_strtoupper')
-            ? mb_strtoupper($initials, 'UTF-8')
-            : strtoupper($initials);
+        return strtoupper($init ?: $t[0]);
     }
 }
 
 $adminUser = baby_katha_current_admin() ?? [];
-$projectName = trim((string)(defined('PROJECT_NAME') ? PROJECT_NAME : APP_NAME));
-if ($projectName === '') {
-    $projectName = APP_NAME;
-}
+$activeTenant = function_exists('baby_katha_current_tenant') ? baby_katha_current_tenant() : null;
+$activeTenantId = function_exists('baby_katha_current_tenant_id') ? baby_katha_current_tenant_id() : 1;
+$projectName = !empty($activeTenant['name']) ? (string)$activeTenant['name'] : ($activeTenantId === 2 ? 'Misty Rani Shop' : (trim((string)(defined('PROJECT_NAME') ? PROJECT_NAME : APP_NAME)) ?: 'KhajuraBazar'));
 
-$rawLogoUrl = defined('PROJECT_LOGO_URL') ? trim((string)PROJECT_LOGO_URL) : '';
-if ($rawLogoUrl === '' && !empty($_ENV['PROJECT_LOGO_URL'])) {
-    $rawLogoUrl = trim((string)$_ENV['PROJECT_LOGO_URL']);
-}
-$brandLogoUrl = '';
-if ($rawLogoUrl !== '') {
-    $brandLogoUrl = preg_match('#^(https?:)?//#i', $rawLogoUrl)
-        ? $rawLogoUrl
-        : rtrim(BASE_URL, '/') . '/' . ltrim($rawLogoUrl, '/');
-}
+$rawLogoUrl = !empty($activeTenant['logo_url']) ? (string)$activeTenant['logo_url'] : (defined('PROJECT_LOGO_URL') ? trim((string)PROJECT_LOGO_URL) : (!empty($_ENV['PROJECT_LOGO_URL']) ? trim((string)$_ENV['PROJECT_LOGO_URL']) : ''));
+$brandLogoUrl = $rawLogoUrl !== '' ? (preg_match('#^(https?:)?//#i', $rawLogoUrl) ? $rawLogoUrl : rtrim(BASE_URL, '/') . '/' . ltrim($rawLogoUrl, '/')) : '';
 $hasBrandLogo = $brandLogoUrl !== '';
 $fallbackBadge = lander_admin_initials($projectName);
+
+$storefrontUrl = '../';
+if (!empty($activeTenant)) {
+    if (!empty($activeTenant['custom_domain'])) $storefrontUrl = 'https://' . rtrim((string)$activeTenant['custom_domain'], '/') . '/';
+    elseif (!empty($activeTenant['subdomain']) && $activeTenant['subdomain'] !== 'main') $storefrontUrl = 'https://' . rtrim((string)$activeTenant['subdomain'], '/') . '.khajurabazar.store/';
+}
 
 $pendingOrdersBadgeCount = 0;
 try {
     $pdo = baby_katha_db();
-    $badgeStmt = $pdo->query("SELECT COUNT(*) FROM orders WHERE LOWER(status) = 'pending'");
-    if ($badgeStmt !== false) {
-        $pendingOrdersBadgeCount = (int)$badgeStmt->fetchColumn();
-    }
-} catch (Throwable $e) {
-    $pendingOrdersBadgeCount = 0;
-}
+    require_once __DIR__ . '/../../includes/services/fast_transient_cache.php';
+    $pendingOrdersBadgeCount = (int)FastTransientCache::remember("pending_badge_t{$activeTenantId}", 15, function() use ($pdo, $activeTenantId) {
+        $badgeStmt = $pdo->prepare("SELECT COUNT(*) FROM orders WHERE LOWER(status) = 'pending' AND tenant_id = ? AND deleted_at IS NULL AND (is_duplicate = 0 OR is_duplicate IS NULL)");
+        $badgeStmt->execute([$activeTenantId]);
+        return (int)$badgeStmt->fetchColumn();
+    });
+} catch (Throwable $e) { $pendingOrdersBadgeCount = 0; }
 
 $currentAdminScript = basename($_SERVER['PHP_SELF'] ?? '');
-$navActiveClasses = 'flex items-center px-4 py-2 rounded-xl bg-indigo-100 text-indigo-700 font-medium shadow-sm';
-$navInactiveClasses = 'flex items-center px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition';
-$navLinkClass = static function (array $scripts) use ($currentAdminScript, $navActiveClasses, $navInactiveClasses): string {
-    return in_array($currentAdminScript, $scripts, true) ? $navActiveClasses : $navInactiveClasses;
-};
-$mobileActiveClasses = 'inline-flex flex-col items-center justify-center px-4 text-indigo-600';
-$mobileInactiveClasses = 'inline-flex flex-col items-center justify-center px-4 text-slate-500 hover:text-indigo-600';
-
-$adminName = trim((string)($adminUser['name'] ?? 'Admin User'));
+$adminName = trim((string)($adminUser['name'] ?? '')) ?: (!empty($activeTenant['admin_name']) ? trim((string)$activeTenant['admin_name']) : 'Admin');
 $avatarUrl = trim((string)($adminUser['avatar_url'] ?? ''));
-if ($avatarUrl !== '' && !preg_match('#^(https?:)?//#i', $avatarUrl)) {
-    $avatarUrl = rtrim(BASE_URL, '/') . '/' . ltrim($avatarUrl, '/');
-}
-$defaultAvatarUrl = rtrim(BASE_URL, '/') . '/admin/assets/img/default-avatar.png';
-$hasAvatar = $avatarUrl !== '';
-if (!$hasAvatar) {
-    $avatarUrl = $defaultAvatarUrl;
-}
-$adminInitials = lander_admin_initials($adminName);
+$avatarUrl = ($avatarUrl !== '' && !preg_match('#^(https?:)?//#i', $avatarUrl)) ? rtrim(BASE_URL, '/') . '/' . ltrim($avatarUrl, '/') : ($avatarUrl ?: rtrim(BASE_URL, '/') . '/admin/assets/img/default-avatar.png');
+$hasAvatar = !empty($adminUser['avatar_url']); $adminInitials = lander_admin_initials($adminName);
 
-$navGroups = [
-    'Main' => [
-        ['label' => 'Dashboard',        'icon' => 'fa-solid fa-house',               'href' => 'index.php',               'match' => ['index.php']],
-        ['label' => 'Orders',           'icon' => 'fa-solid fa-box-archive',         'href' => 'orders.php',              'match' => ['orders.php']],
-        ['label' => 'Media Library',    'icon' => 'fa-solid fa-photo-film',          'href' => 'media.php',               'match' => ['media.php']],
-    ],
-    'Sales Funnel' => [
-        ['label' => '1. Add Products',  'icon' => 'fa-solid fa-tags',                'href' => 'products.php',            'match' => ['products.php']],
-        ['label' => '2. Create Checkout','icon' => 'fa-solid fa-dolly',              'href' => 'checkout_settings.php',   'match' => ['checkout_settings.php']],
-        ['label' => '3. Build Page',    'icon' => 'fa-solid fa-plus-circle',         'href' => 'edit_landing_page.php?mode=create',   'match' => ['edit_landing_page.php']],
-        ['label' => '4. Assign & Manage','icon' => 'fa-solid fa-file-lines',         'href' => 'landing_pages.php',       'match' => ['landing_pages.php']],
-        ['label' => '5. Setup Tracking','icon' => 'fa-solid fa-satellite-dish',      'href' => 'api_tracking.php',        'match' => ['api_tracking.php']],
-    ],
-    'Builder Tools' => [
-        ['label' => 'Section Library',  'icon' => 'fa-solid fa-layer-group',         'href' => 'section_library.php',     'match' => ['section_library.php']],
-        ['label' => 'Section Builder',  'icon' => 'fa-solid fa-wand-magic-sparkles', 'href' => 'section_builder.php',     'match' => ['section_builder.php']],
-        ['label' => 'Page Builder',     'icon' => 'fa-solid fa-cubes',               'href' => 'page_builder.php',        'match' => ['page_builder.php']],
-    ],
-    'Team' => [
-        ['label' => 'Employees',        'icon' => 'fa-solid fa-users',               'href' => 'employees.php',           'match' => ['employees.php']],
-    ],
-    'System' => [
-        ['label' => 'Currire',          'icon' => 'fa-solid fa-truck',               'href' => 'currire.php',             'match' => ['currire.php']],
-        ['label' => 'System Logs',      'icon' => 'fa-solid fa-file-waveform',       'href' => 'system_logs.php',         'match' => ['system_logs.php']],
-        ['label' => 'Admin Settings',   'icon' => 'fa-solid fa-user-cog',            'href' => 'settings.php',            'match' => ['settings.php']],
-    ],
+require_once __DIR__ . '/helpers/admin_nav_config.php';
+$navGroups = admin_get_nav_groups($pendingOrdersBadgeCount);
+
+$tenantStores = [
+    2 => '🌸 Misty Rani Shop',
+    1 => '🏬 KhajuraBazar (মাস্টার)',
+    6 => '🛒 Ayan Shop',
+    5 => '✨ Maya Moni Shop',
+    3 => '🧒 JS Kids Mart',
 ];
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?php echo htmlspecialchars($projectName); ?> | Lander Admin</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><?= htmlspecialchars($projectName) ?> | Admin Panel</title>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+    <?php require_once __DIR__ . '/../../includes/components/pwa_meta.php'; ?>
+    <link rel="stylesheet" href="/assets/css/tailwind.prod.css?v=<?= (string)(file_exists(__DIR__ . '/../../assets/css/tailwind.prod.css') ? filemtime(__DIR__ . '/../../assets/css/tailwind.prod.css') : time()) ?>">
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/vip_theme.css?v=<?= (string)(file_exists(__DIR__ . '/../../assets/css/vip_theme.css') ? filemtime(__DIR__ . '/../../assets/css/vip_theme.css') : time()) ?>">
+    <link rel="stylesheet" href="/assets/css/vip_premium_polish.css?v=<?= (string)(file_exists(__DIR__ . '/../../assets/css/vip_premium_polish.css') ? filemtime(__DIR__ . '/../../assets/css/vip_premium_polish.css') : time()) ?>">
+    <script src="/assets/js/vip_theme_engine.js?v=<?= (string)(file_exists(__DIR__ . '/../../assets/js/vip_theme_engine.js') ? filemtime(__DIR__ . '/../../assets/js/vip_theme_engine.js') : time()) ?>"></script>
     <style>
-        body { font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
-        .sidebar-link i { width: 1.25rem; }
+        body, .font-sans { font-family: 'Inter', 'Noto Sans Bengali', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Nirmala UI', sans-serif !important; }
+        ::-webkit-scrollbar { width: 5px; height: 5px; } ::-webkit-scrollbar-track { background: transparent; } ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        .admin-sidebar-scroll::-webkit-scrollbar { width: 4px; } .admin-sidebar-scroll::-webkit-scrollbar-track { background: transparent; } .admin-sidebar-scroll::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 9999px; }
+        [x-cloak] { display: none !important; }
     </style>
+    <script src="../assets/js/i18n.js?v=<?= (string)(filemtime(__DIR__ . '/../../assets/js/i18n.js') ?: time()) ?>"></script>
+    <script src="/admin/assets/js/admin_instant_nav.js?v=<?= (string)(file_exists(__DIR__ . '/../assets/js/admin_instant_nav.js') ? filemtime(__DIR__ . '/../assets/js/admin_instant_nav.js') : time()) ?>"></script>
 </head>
-<body class="bg-slate-50 text-slate-800">
-<div class="flex h-screen">
-    <div
-        id="mobile-sidebar"
-        class="fixed inset-y-0 left-0 z-30 w-72 bg-white border-r border-slate-200 shadow-xl transform -translate-x-full transition-transform duration-200 md:relative md:translate-x-0 md:flex md:flex-col md:w-72"
-    >
-        <div class="h-16 flex items-center px-6 border-b border-slate-100">
-            <?php if ($hasBrandLogo): ?>
-                <img src="<?php echo htmlspecialchars($brandLogoUrl); ?>" alt="<?php echo htmlspecialchars($projectName); ?>" class="h-9 w-auto">
-            <?php else: ?>
-                <div class="h-11 w-11 rounded-2xl bg-indigo-600 text-white font-semibold flex items-center justify-center text-lg">
-                    <?php echo htmlspecialchars($fallbackBadge); ?>
-                </div>
-                <span class="ml-3 font-semibold text-lg text-slate-900"><?php echo htmlspecialchars($projectName); ?></span>
-            <?php endif; ?>
-        </div>
-        <div class="flex-1 overflow-y-auto px-4 py-6 space-y-6">
-            <?php foreach ($navGroups as $groupLabel => $links): ?>
-                <div>
-                    <p class="text-xs uppercase tracking-[0.3em] text-slate-400 px-2 mb-2"><?php echo htmlspecialchars($groupLabel); ?></p>
-                    <nav class="space-y-1">
-                        <?php foreach ($links as $link): ?>
-                            <a
-                                href="<?php echo htmlspecialchars($link['href']); ?>"
-                                class="sidebar-link <?php echo $navLinkClass($link['match']); ?>"
-                            >
-                                <i class="<?php echo htmlspecialchars($link['icon']); ?> mr-3 text-base"></i>
-                                <?php echo htmlspecialchars($link['label']); ?>
-                            </a>
-                        <?php endforeach; ?>
-                    </nav>
-                </div>
-            <?php endforeach; ?>
-            <div class="pt-4 border-t border-slate-100">
-                <a href="logout.php" class="flex items-center px-4 py-2 text-rose-600 hover:bg-rose-50 rounded-xl transition font-medium">
-                    <i class="fa-solid fa-arrow-right-from-bracket mr-3"></i> Logout
-                </a>
-            </div>
-        </div>
-    </div>
+<body class="bg-gray-100" x-data="{ sidebarOpen: false, profileOpen: false }">
 
-    <div id="sidebar-overlay" class="fixed inset-0 bg-black/40 z-20 hidden md:hidden"></div>
-
-    <div class="flex flex-col flex-1 w-0 overflow-hidden">
-        <header class="flex items-center justify-between h-16 bg-white border-b border-slate-200 px-4 md:px-6">
-            <div class="flex items-center gap-3">
-                <button id="mobile-menu-button" class="md:hidden p-2 rounded-lg border border-slate-200 text-slate-600">
-                    <span class="sr-only">Toggle Menu</span>
-                    <i class="fa-solid fa-bars"></i>
-                </button>
-                <form action="#" method="get" class="hidden sm:block">
-                    <label class="sr-only" for="global-search">Search</label>
-                    <div class="relative">
-                        <i class="fa-solid fa-magnifying-glass text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                        <input
-                            id="global-search"
-                            type="search"
-                            name="search"
-                            placeholder="Search orders, products..."
-                            class="w-72 rounded-2xl border border-slate-200 pl-10 pr-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-200"
-                        >
-                    </div>
-                </form>
-            </div>
-            <div class="flex items-center gap-4">
-                <button class="relative p-2 text-slate-500 hover:text-slate-900">
-                    <span class="sr-only">Notifications</span>
-                    <i class="fa-regular fa-bell text-lg"></i>
-                    <?php if ($pendingOrdersBadgeCount > 0): ?>
-                        <span class="absolute -top-1 -right-0 bg-rose-500 text-white text-[10px] font-semibold rounded-full px-1.5">
-                            <?php echo $pendingOrdersBadgeCount > 99 ? '99+' : (int)$pendingOrdersBadgeCount; ?>
-                        </span>
-                    <?php endif; ?>
-                </button>
-                <div class="relative">
-                    <button
-                        id="profile-menu-button"
-                        type="button"
-                        class="flex items-center gap-3 rounded-full border border-slate-200 py-1 pl-1 pr-3 bg-white hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-300"
-                        aria-haspopup="true"
-                        aria-expanded="false"
-                    >
-                        <?php if ($hasAvatar): ?>
-                            <img src="<?php echo htmlspecialchars($avatarUrl); ?>" alt="<?php echo htmlspecialchars($adminName); ?>" class="h-9 w-9 rounded-full object-cover">
-                        <?php else: ?>
-                            <span class="h-9 w-9 rounded-full bg-indigo-100 text-indigo-700 font-semibold flex items-center justify-center">
-                                <?php echo htmlspecialchars($adminInitials); ?>
-                            </span>
-                        <?php endif; ?>
-                        <span class="hidden md:block text-sm font-medium text-slate-700"><?php echo htmlspecialchars($adminName); ?></span>
-                        <i class="fa-solid fa-chevron-down text-xs text-slate-400 md:block hidden"></i>
+    <!-- Top Navigation Bar (Orange Theme) -->
+    <nav class="bg-orange-600 text-white shadow-lg fixed w-full z-30 h-16 flex items-center justify-between px-2.5 sm:px-4 md:px-6">
+        <div class="flex items-center gap-1.5 sm:gap-3 min-w-0 flex-1 mr-2 sm:mr-3">
+            <button @click="sidebarOpen = !sidebarOpen" class="md:hidden focus:outline-none hover:bg-orange-700 p-1.5 sm:p-2 rounded-lg transition shrink-0" aria-label="Toggle Menu"><i class="fas fa-bars text-base sm:text-lg"></i></button>
+            <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+                <?php if ($hasBrandLogo): ?>
+                    <img src="<?= htmlspecialchars($brandLogoUrl) ?>" alt="<?= htmlspecialchars($projectName) ?>" class="h-6 sm:h-8 w-auto shrink-0">
+                <?php else: ?>
+                    <img src="/assets/img/kb_brand_mark.svg" alt="<?= htmlspecialchars($projectName) ?>" class="w-6 h-6 sm:w-8 sm:h-8 rounded-md sm:rounded-lg object-contain shadow-2xs shrink-0">
+                <?php endif; ?>
+                <div class="relative min-w-0 flex-1 max-w-fit" x-data="{ storeMenu: false }">
+                    <button @click="storeMenu = !storeMenu" type="button" class="flex items-center gap-1 min-w-0 max-w-full text-xs sm:text-base md:text-xl font-black tracking-tight hover:text-orange-200 transition focus:outline-none">
+                        <span class="truncate block min-w-0 max-w-[85px] xs:max-w-[110px] sm:max-w-[200px] md:max-w-none text-xs sm:text-base md:text-xl"><?= htmlspecialchars($projectName) ?></span>
+                        <i class="fa-solid fa-chevron-down text-[9px] sm:text-[10px] opacity-75 shrink-0"></i>
                     </button>
-                    <div id="profile-dropdown" class="hidden absolute right-0 mt-2 w-56 bg-white border border-slate-100 rounded-xl shadow-lg overflow-hidden z-30">
-                        <div class="px-4 py-3 border-b border-slate-100">
-                            <p class="text-xs text-slate-500 uppercase tracking-wide">Signed in as</p>
-                            <p class="font-semibold text-slate-900"><?php echo htmlspecialchars($adminName); ?></p>
-                            <?php if (!empty($adminUser['email'])): ?>
-                                <p class="text-xs text-slate-500 truncate"><?php echo htmlspecialchars($adminUser['email']); ?></p>
-                            <?php endif; ?>
+                    <div x-show="storeMenu" @click.away="storeMenu = false" x-cloak class="absolute left-0 mt-2 w-60 rounded-xl bg-white shadow-2xl border border-slate-200 py-1.5 z-50 text-slate-800 text-xs font-bold divide-y divide-slate-100">
+                        <div class="px-3 py-1.5 text-[10px] text-slate-400 uppercase tracking-wider">🏢 অ্যাক্টিভ স্টোর পরিবর্তন</div>
+                        <div class="py-1">
+                            <?php foreach ($tenantStores as $tId => $tLabel): ?>
+                            <a href="switch_store.php?tenant_id=<?= $tId ?>" class="flex items-center justify-between px-3 py-2 hover:bg-orange-50 <?= $activeTenantId === $tId ? 'text-orange-600 font-black bg-orange-50/70' : 'text-slate-700' ?>">
+                                <span><?= $tLabel ?></span>
+                                <?php if ($activeTenantId === $tId): ?><i class="fa-solid fa-check text-orange-600"></i><?php endif; ?>
+                            </a>
+                            <?php endforeach; ?>
                         </div>
-                        <a href="settings.php" class="block px-4 py-2 text-sm text-slate-600 hover:bg-slate-50">Account Settings</a>
-                        <a href="logout.php" class="block px-4 py-2 text-sm text-rose-600 hover:bg-rose-50">Sign out</a>
                     </div>
                 </div>
             </div>
-        </header>
+        </div>
 
-        <main class="flex-1 relative overflow-y-auto overflow-x-hidden focus:outline-none pb-24 md:pb-10">
-            <div class="px-3 py-4 md:px-6 md:py-6 w-full max-w-full">
+        <!-- Search Bar (Desktop) -->
+        <form action="#" method="get" class="hidden md:flex flex-1 max-w-lg mx-8 relative">
+            <input type="text" name="search" placeholder="Search orders, products..." class="w-full pl-10 pr-4 py-2 rounded-xl bg-orange-700/80 text-white placeholder-orange-200 border border-transparent focus:outline-none focus:bg-white focus:text-gray-800 transition shadow-inner text-sm">
+            <i class="fas fa-search absolute left-3 top-2.5 text-orange-200"></i>
+        </form>
+
+        <!-- Right Side Icons -->
+        <div class="flex items-center gap-1 sm:gap-2 shrink-0 ml-auto">
+            <?php if (!empty($_SESSION['superadmin_impersonating'])): ?>
+                <a href="../superadmin/switch_back.php" class="flex items-center gap-1 px-1.5 sm:px-3 py-1 sm:py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-[11px] sm:text-xs font-black text-slate-950 transition shadow-md shrink-0" title="সুপার-অ্যাডমিন হাব">
+                    <span>👑 <span class="hidden sm:inline">সুপার-অ্যাডমিন হাব</span></span>
+                </a>
+            <?php endif; ?>
+
+            <a href="courier_entry.php" class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-400 via-orange-400 to-amber-500 hover:from-amber-300 hover:to-orange-500 text-xs font-black text-slate-950 shadow-md hover:shadow-lg transition shrink-0 transform hover:scale-105" title="⚡ AI পার্সেল এন্ট্রি">
+                <i class="fa-solid fa-wand-magic-sparkles text-slate-950"></i>
+                <span class="tracking-tight font-extrabold">⚡ AI পার্সেল এন্ট্রি</span>
+            </a>
+
+            <?php require_once __DIR__ . '/../../includes/components/lang_switcher.php'; ?>
+            <?php require_once __DIR__ . '/../../includes/components/vip_theme_switcher.php'; ?>
+
+            <a href="<?= htmlspecialchars($storefrontUrl) ?>" target="_blank" rel="noopener" class="hidden sm:flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-orange-700 hover:bg-orange-800 text-xs font-bold text-white transition shadow-sm shrink-0" title="View Storefront">
+                <i class="fas fa-store"></i><span class="hidden md:inline" data-i18n="storefront">Storefront</span>
+            </a>
+
+            <a href="orders.php" class="relative hover:bg-orange-700 p-1.5 sm:p-2 rounded-full transition flex items-center justify-center shrink-0" title="Pending Orders">
+                <i class="fas fa-bell text-xs sm:text-base"></i>
+                <?php if ($pendingOrdersBadgeCount > 0): ?>
+                    <span class="absolute top-1 right-1 bg-red-500 w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full border-2 border-orange-600 animate-pulse"></span>
+                <?php endif; ?>
+            </a>
+            
+            <div class="relative shrink-0">
+                <button @click="profileOpen = !profileOpen" class="flex items-center gap-1 hover:bg-orange-700/80 p-0.5 sm:px-2.5 sm:py-1 rounded-full transition focus:outline-none">
+                    <?php if ($hasAvatar): ?>
+                        <img src="<?= htmlspecialchars($avatarUrl) ?>" alt="Admin" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full border-2 border-white object-cover">
+                    <?php else: ?>
+                        <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full border-2 border-white bg-orange-500 flex items-center justify-center text-xs font-black"><?= htmlspecialchars($adminInitials) ?></div>
+                    <?php endif; ?>
+                    <span class="text-xs sm:text-sm font-bold hidden md:block max-w-[100px] truncate"><?= htmlspecialchars($adminName) ?></span>
+                    <i class="fas fa-chevron-down text-[10px] hidden sm:block opacity-75"></i>
+                </button>
+                <div x-show="profileOpen" @click.away="profileOpen = false" x-cloak class="absolute right-0 mt-3 w-52 bg-white rounded-2xl shadow-2xl py-2 text-gray-800 border border-slate-100 z-50">
+                    <div class="px-4 py-2 border-b border-gray-100">
+                        <p class="text-sm font-black text-gray-900 truncate"><?= htmlspecialchars($adminName) ?></p>
+                        <p class="text-xs text-gray-500 truncate"><?= htmlspecialchars($adminUser['email'] ?? '') ?></p>
+                    </div>
+                    <a href="settings.php" class="block px-4 py-2 text-xs font-bold text-slate-700 hover:bg-orange-50 hover:text-orange-600 transition"><i class="fas fa-cog mr-2 text-gray-400"></i> <span data-i18n="settings">Settings</span></a>
+                    <div class="border-t my-1 border-slate-100"></div>
+                    <a href="logout.php" class="block px-4 py-2 text-xs font-bold text-red-600 hover:bg-red-50 transition"><i class="fas fa-sign-out-alt mr-2"></i> <span data-i18n="logout">Logout</span></a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="flex pt-16 min-h-screen md:h-screen md:overflow-hidden">
+        <?php require_once __DIR__ . '/components/sidebar.php'; ?>
+        <main class="flex-1 min-w-0 overflow-x-hidden md:overflow-y-auto bg-gray-100 p-2.5 sm:p-4 md:p-8 pb-28 md:pb-8">
+            <?php require_once __DIR__ . '/components/billing_guard.php'; ?>
+            <?php if ($currentAdminScript === 'index.php'): ?>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-2 border-b border-slate-200">
+                <div>
+                    <div class="flex items-center gap-2 text-xs font-bold text-orange-600 uppercase tracking-wider mb-1"><i class="fa-solid fa-gauge-high"></i> ওভারভিউ ও পারফরম্যান্স</div>
+                    <h2 class="text-2xl font-black text-slate-900 flex items-center gap-2"><span>ড্যাশবোর্ড ওভারভিউ</span><span class="text-xs bg-orange-100 text-orange-700 px-2.5 py-0.5 rounded-full font-bold">লাইভ</span></h2>
+                    <p class="text-xs text-slate-500 mt-0.5">স্বাগতম, <strong class="text-slate-800 font-bold"><?= htmlspecialchars($adminName) ?></strong>! স্টোরের বর্তমান অবস্থা ও লাইভ মেট্রিক্স নিচে দেওয়া হলো।</p>
+                </div>
+                <div class="flex items-center gap-2 text-xs font-bold text-slate-600 bg-white px-3.5 py-2 rounded-xl border border-slate-200/80 shadow-xs">
+                    <i class="fa-regular fa-calendar-days text-orange-600"></i><span><?= date('l, F j, Y') ?></span>
+                </div>
+            </div>
+            <?php endif; ?>

@@ -1,26 +1,89 @@
 /**
- * Single Quick Order Entry Result Applier
- * FAANG Modular Architecture - Safe Buffer 60-100 Lines
+ * Single Quick Order Entry Result Applier & Customer Trust Engine
+ * FAANG Modular Architecture - Strictly < 150 Lines (Rule 3)
+ * @version 2.0.0
  */
 (function (root) {
     'use strict';
 
+    root.checkSingleCustomerTrust = function (phone, getApi) {
+        const trustBadge = document.getElementById('s_phoneTrustBadge');
+        if (!trustBadge || !phone || !/^01[3-9]\d{8}$/.test(phone)) {
+            if (trustBadge) trustBadge.classList.add('hidden');
+            return;
+        }
+
+        trustBadge.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200';
+        trustBadge.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> হিস্ট্রি যাচাই...';
+        trustBadge.classList.remove('hidden');
+
+        const api = (typeof getApi === 'function') ? getApi() : 'api_bulk_orders.php';
+        fetch(api, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'check_duplicates', phones: [phone] })
+        }).then(res => res.json()).then(data => {
+            const info = data?.duplicates?.[phone];
+            if (info && info.count > 0) {
+                if (info.badge_tier === 'risk') {
+                    trustBadge.className = 'text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 border border-rose-300 shadow-2xs';
+                    trustBadge.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1"></i> ${info.badge_label}`;
+                } else if (info.badge_tier === 'vip') {
+                    trustBadge.className = 'text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 shadow-2xs';
+                    trustBadge.innerHTML = `<i class="fa-solid fa-crown text-amber-600 mr-1"></i> ${info.badge_label}`;
+                } else {
+                    trustBadge.className = 'text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-blue-100 text-blue-900 border border-blue-300 shadow-2xs';
+                    trustBadge.innerHTML = `<i class="fa-solid fa-circle-check text-blue-600 mr-1"></i> ${info.badge_label}`;
+                }
+            } else {
+                trustBadge.className = 'text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-2xs';
+                trustBadge.innerHTML = '<i class="fa-solid fa-sparkles text-emerald-500 mr-1"></i> ✨ নতুন কাস্টমার';
+            }
+        }).catch(() => {
+            if (trustBadge) trustBadge.classList.add('hidden');
+        });
+    };
+
     root.applySingleParsedResult = function (r, cfg, getApi, toast, chime) {
         if (!r) return;
-        document.getElementById('s_name').value = r.customer_name || '';
-        document.getElementById('s_phone').value = r.customer_phone || '';
-        document.getElementById('s_address').value = r.shipping_address || '';
-        document.getElementById('s_qty').value = r.quantity || 1;
+        const nameEl = document.getElementById('s_name'); if (nameEl) nameEl.value = r.customer_name || '';
+        const phoneEl = document.getElementById('s_phone'); if (phoneEl) phoneEl.value = r.customer_phone || '';
+        const secPhoneEl = document.getElementById('s_secondary_phone'); if (secPhoneEl) secPhoneEl.value = r.secondary_phone || '';
+        const addrEl = document.getElementById('s_address'); if (addrEl) addrEl.value = r.shipping_address || '';
+        const qtyEl = document.getElementById('s_qty'); if (qtyEl) qtyEl.value = r.quantity || 1;
 
-        let amt = r.amount || 0;
-        if (amt <= 0 && cfg && cfg.default_product_id) {
-            const prods = (typeof window !== 'undefined' && Array.isArray(window._wizardProducts)) ? window._wizardProducts : [];
-            const p = prods.find(item => item.id == cfg.default_product_id);
-            if (p) amt = (parseFloat(p.price) || 0) * (r.quantity || 1);
+        // Auto-select product if matched or default
+        const prodEl = document.getElementById('s_product');
+        let selectedProdPrice = 0;
+        if (prodEl) {
+            let pId = r.product_id || (cfg && cfg.default_product_id) || 0;
+            if (!pId && r.product_name) {
+                const prods = (typeof window !== 'undefined' && Array.isArray(window._wizardProducts)) ? window._wizardProducts : [];
+                const m = prods.find(item => item.name.toLowerCase().includes(r.product_name.toLowerCase()) || r.product_name.toLowerCase().includes(item.name.toLowerCase()));
+                if (m) pId = m.id;
+            }
+            if (pId > 0) {
+                prodEl.value = pId;
+                const opt = prodEl.options[prodEl.selectedIndex];
+                selectedProdPrice = parseFloat(opt?.dataset?.price || '0');
+            }
         }
-        document.getElementById('s_amount').value = amt;
-        document.getElementById('s_note').value = [r.color ? `কালার: ${r.color}` : '', r.size ? `সাইজ: ${r.size}` : '', r.note || ''].filter(Boolean).join(' | ');
 
+        // Amount calculation
+        let amt = r.amount || 0;
+        if (amt <= 0 && selectedProdPrice > 0) {
+            amt = selectedProdPrice * (r.quantity || 1);
+        }
+        const amtEl = document.getElementById('s_amount');
+        if (amtEl) amtEl.value = amt > 0 ? amt : '';
+
+        // Notes / Color / Size
+        const noteEl = document.getElementById('s_note');
+        if (noteEl) {
+            noteEl.value = [r.color ? `কালার: ${r.color}` : '', r.size ? `সাইজ: ${r.size}` : '', r.note || ''].filter(Boolean).join(' | ');
+        }
+
+        // District & Thana
         const distEl = document.getElementById('s_district');
         const distBadge = document.getElementById('s_distBadge');
         const thanaBadge = document.getElementById('s_thanaBadge');
@@ -29,7 +92,10 @@
             const target = r.district.trim().toLowerCase();
             for (let i = 0; i < distEl.options.length; i++) {
                 const val = distEl.options[i].value.trim().toLowerCase();
-                if (val && (val === target || val.includes(target) || target.includes(val))) { distEl.selectedIndex = i; break; }
+                if (val && (val === target || val.includes(target) || target.includes(val))) {
+                    distEl.selectedIndex = i;
+                    break;
+                }
             }
             if (typeof root.onWizardDistrictChange === 'function') {
                 root.onWizardDistrictChange(r.thana || '');
@@ -43,35 +109,22 @@
                 thanaBadge.innerHTML = '✓ ' + (r.thana || 'সদর') + ' (একুরেট)';
             }
         }
+
+        // Confidence badge
         const badge = document.getElementById('singleConfidenceBadge');
         if (badge) {
-            const conf = r.confidence || (r.customer_phone && r.shipping_address && r.district ? 98 : 75);
+            const conf = r.confidence || (r.customer_phone && r.shipping_address && r.district ? 98 : 80);
             badge.textContent = `${conf}% নিশ্চিত`;
             badge.classList.remove('hidden');
         }
 
-        const dupAlert = document.getElementById('singleDupAlert'), dupText = document.getElementById('singleDupText');
-        if (r.existing_dup && dupAlert && dupText) {
-            dupText.textContent = `সতর্কতা: আগে ${r.existing_dup.count}টি অর্ডার রয়েছে (#${r.existing_dup.order_number})`;
-            dupAlert.classList.remove('hidden');
-        } else if (dupAlert && r.customer_phone && /^01[3-9]\d{8}$/.test(r.customer_phone)) {
-            dupAlert.classList.add('hidden');
-            const api = (typeof getApi === 'function') ? getApi() : 'api_bulk_orders.php';
-            fetch(api, {
-                method: 'POST', headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ action: 'check_duplicates', phones: [r.customer_phone] })
-            }).then(res => res.json()).then(data => {
-                const dup = data?.duplicates?.[r.customer_phone];
-                if (dup && dupText) {
-                    dupText.textContent = `সতর্কতা: আগে ${dup.count}টি অর্ডার রয়েছে (#${dup.order_number})`;
-                    dupAlert.classList.remove('hidden');
-                }
-            }).catch(() => {});
-        } else if (dupAlert) {
-            dupAlert.classList.add('hidden');
+        // Customer Trust & Duplicate Verification
+        if (r.customer_phone) {
+            root.checkSingleCustomerTrust(r.customer_phone, getApi);
         }
+
         if (typeof chime === 'function') chime();
-        if (typeof toast === 'function') toast('তথ্য ফর্ম প্রস্তুত!');
+        if (typeof toast === 'function') toast('তথ্য স্বয়ংক্রিয়ভাবে প্রস্তুত!');
     };
 
 }(typeof window !== 'undefined' ? window : this));

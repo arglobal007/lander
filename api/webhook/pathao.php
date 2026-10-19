@@ -58,16 +58,26 @@ try {
     $pdo = baby_katha_db();
     CourierDispatchService::ensureSchema($pdo);
 
-    $stmt = $pdo->prepare("SELECT id, order_number, status FROM orders WHERE consignment_id = ? OR order_number = ? LIMIT 1");
+    $stmt = $pdo->prepare("SELECT id, order_number, status, delivery_attempt FROM orders WHERE consignment_id = ? OR order_number = ? LIMIT 1");
     $stmt->execute([$consignmentId, $merchantOrderId]);
     $order = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if ($order) {
+        $attemptSql = "";
+        if (in_array($normStatus, ['assigned_for_delivery', 'out_for_delivery'], true)) {
+            $attemptSql = ", delivery_attempt = CASE WHEN (delivery_attempt IS NULL OR delivery_attempt = 0) THEN 1 ELSE delivery_attempt END, assigned_for_delivery_at = COALESCE(assigned_for_delivery_at, NOW()), last_attempt_at = NOW()";
+        } elseif (in_array($normStatus, ['hold', 'failed', 'rescheduled', 'unreachable'], true)) {
+            $attemptSql = ", delivery_attempt = GREATEST(2, COALESCE(delivery_attempt, 1) + 1), last_attempt_at = NOW()";
+        } elseif (in_array($normStatus, ['order_returned', 'returned', 'return_received', 'cancelled'], true)) {
+            $attemptSql = ", delivery_attempt = GREATEST(3, COALESCE(delivery_attempt, 2) + 1), last_attempt_at = NOW()";
+        }
+
         if ($newStatus === 'return_received') {
             require_once __DIR__ . '/../../includes/services/return_verification_service.php';
             ReturnVerificationService::intakeReturn($pdo, (int)$order['id'], 'Pathao Webhook');
+            $pdo->prepare("UPDATE orders SET delivery_attempt = GREATEST(3, COALESCE(delivery_attempt, 2) + 1), last_attempt_at = NOW() WHERE id = ?")->execute([$order['id']]);
         } else {
-            $updateStmt = $pdo->prepare("UPDATE orders SET status = ?, courier_status = ? WHERE id = ?");
+            $updateStmt = $pdo->prepare("UPDATE orders SET status = ?, courier_status = ?{$attemptSql} WHERE id = ?");
             $updateStmt->execute([$newStatus, $rawStatus, $order['id']]);
         }
 

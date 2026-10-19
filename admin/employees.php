@@ -89,7 +89,7 @@ require_once __DIR__ . '/includes/header.php';
             </div>
         </div>
         <div class="flex items-center gap-2">
-            <button type="button" onclick="navigator.clipboard.writeText('<?= htmlspecialchars($empLoginUrl, ENT_QUOTES, 'UTF-8') ?>').then(() => { const oldHtml = this.innerHTML; this.innerHTML = '<i class=\'fa-solid fa-check mr-1\'></i> কপি হয়েছে!'; setTimeout(() => this.innerHTML = oldHtml, 2000); })" class="inline-flex items-center rounded-lg border border-indigo-200 bg-white px-3 py-1.5 font-bold text-indigo-700 shadow-sm transition hover:bg-indigo-50 active:scale-95 cursor-pointer">
+            <button type="button" onclick="window.copyToClipboard('<?= htmlspecialchars($empLoginUrl, ENT_QUOTES, 'UTF-8') ?>', this, event);" class="inline-flex items-center rounded-lg border border-indigo-200 bg-white px-3 py-1.5 font-bold text-indigo-700 shadow-sm transition hover:bg-indigo-50 active:scale-95 cursor-pointer">
                 <i class="fa-regular fa-copy mr-1"></i> কপি লিঙ্ক
             </button>
             <a href="<?= htmlspecialchars($empLoginUrl, ENT_QUOTES, 'UTF-8') ?>" target="_blank" class="inline-flex items-center rounded-lg bg-indigo-600 px-3 py-1.5 font-bold text-white shadow-sm transition hover:bg-indigo-700 active:scale-95">

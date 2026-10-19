@@ -13,8 +13,15 @@ $pdo = baby_katha_db();
 $search = trim((string)($_GET['search'] ?? ''));
 $statusFilter = trim((string)($_GET['stock_status'] ?? 'all'));
 
+$empTenantId = (int)($employee['tenant_id'] ?? (function_exists('baby_katha_current_tenant_id') ? baby_katha_current_tenant_id() : 1));
+
 $where = ["p.deleted_at IS NULL"];
 $params = [];
+
+if ($empTenantId > 0) {
+    $where[] = "p.tenant_id = :tenant_id";
+    $params['tenant_id'] = $empTenantId;
+}
 
 if ($search !== '') {
     $where[] = "(p.name LIKE :q OR p.sku LIKE :q OR p.description LIKE :q)";
@@ -122,7 +129,26 @@ $totalProducts = count($products);
                         $img = trim((string)$p['image_url']);
                         $imgSrc = $img !== '' ? (preg_match('#^https?://#i', $img) ? $img : '../' . ltrim($img, '/')) : 'data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%23cbd5e1%22><rect width=%2224%22 height=%2224%22/><text x=%2250%%22 y=%2250%%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%2364748b%22 font-size=%226%22>No Image</text></svg>';
                         $price = number_format((float)$p['price']);
-                        $copyText = "প্রোডাক্ট: {$p['name']}\nমূল্য: ৳{$price}\nSKU: {$p['sku']}\nক্যাশ অন ডেলিভারি সুবিধা আছে।";
+                        $stockLabel = $stock > 0 ? "ইন-স্টক ({$stock} টি)" : "স্টক আউট";
+                        $descText = trim(strip_tags((string)($p['description'] ?? '')));
+                        $sizesText = !empty($p['size_options']) ? (function_exists('baby_katha_size_options_to_text') ? baby_katha_size_options_to_text($p['size_options']) : '') : '';
+                        $sizesClean = trim(preg_replace('/\s*[\r\n]+\s*/', ', ', $sizesText));
+
+                        $copyLines = [
+                            "🛍️ প্রোডাক্ট: " . $p['name'],
+                            "💰 বিক্রয় মূল্য: ৳" . $price,
+                            "📦 SKU: " . $p['sku'],
+                            "📂 ক্যাটাগরি: " . ($p['category_name'] ?? 'General'),
+                            "📊 স্টক: " . $stockLabel,
+                        ];
+                        if ($sizesClean !== '') {
+                            $copyLines[] = "📏 সাইজ/ভ্যারিয়েন্ট: " . $sizesClean;
+                        }
+                        if ($descText !== '') {
+                            $copyLines[] = "📝 বিবরণ: " . $descText;
+                        }
+                        $copyLines[] = "🚚 ক্যাশ অন ডেলিভারি (পণ্য হাতে পেয়ে মূল্য পরিশোধ) সুবিধা রয়েছে।";
+                        $copyText = implode("\n", $copyLines);
                     ?>
                         <div class="bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition overflow-hidden flex flex-col group">
                             <!-- Image Header -->
@@ -167,8 +193,12 @@ $totalProducts = count($products);
                                         <span class="text-[10px] text-gray-400 block">বিক্রয় মূল্য</span>
                                         <span class="text-base font-black text-emerald-600 font-mono">৳<?= $price ?></span>
                                     </div>
-                                    <button type="button" onclick="copyProductDetails(<?= htmlspecialchars(json_encode($copyText)) ?>, this)" class="px-3 py-1.5 bg-gray-50 hover:bg-emerald-50 hover:text-emerald-700 text-gray-600 rounded-xl text-xs font-bold border border-gray-200 transition flex items-center gap-1.5" title="কাস্টমারকে পাঠানোর জন্য বিবরণ কপি করুন">
-                                        <i class="fas fa-copy text-[11px]"></i> <span>কপি</span>
+                                    <button type="button" 
+                                            data-copy="<?= htmlspecialchars($copyText, ENT_QUOTES, 'UTF-8') ?>" 
+                                            onclick="(window.copyToClipboard || copyProductDetails)(this.dataset.copy, this, event)" 
+                                            class="copy-prod-btn px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 active:scale-95 rounded-xl text-xs font-bold border border-emerald-200 transition flex items-center gap-1.5 shadow-2xs cursor-pointer" 
+                                            title="কাস্টমারকে পাঠানোর জন্য সম্পূর্ণ বিবরণ কপি করুন">
+                                        <i class="fa-regular fa-copy text-xs"></i> <span>কপি</span>
                                     </button>
                                 </div>
                             </div>
@@ -180,16 +210,33 @@ $totalProducts = count($products);
     </div>
 
     <?php require __DIR__ . '/includes/components/mobile_nav.php'; ?>
-    <script src="../assets/js/i18n.js?v=<?= filemtime(__DIR__ . '/../assets/js/i18n.js') ?: time() ?>"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="/assets/js/modules/universal_clipboard_engine.js?v=<?= file_exists(__DIR__ . '/../assets/js/modules/universal_clipboard_engine.js') ? filemtime(__DIR__ . '/../assets/js/modules/universal_clipboard_engine.js') : time() ?>"></script>
+    <script src="/assets/js/i18n.js?v=<?= filemtime(__DIR__ . '/../assets/js/i18n.js') ?: time() ?>"></script>
 
     <script>
-    function copyProductDetails(text, btn) {
-        navigator.clipboard.writeText(text).then(() => {
-            const orig = btn.innerHTML;
-            btn.innerHTML = '<i class="fas fa-check text-emerald-600"></i> <span class="text-emerald-600">কপি হয়েছে!</span>';
-            setTimeout(() => { btn.innerHTML = orig; }, 2000);
-        });
+    function copyProductDetails(text, btn, evt) {
+        if (typeof window.copyToClipboard === 'function') {
+            window.copyToClipboard(text, btn, evt);
+        } else if (navigator.clipboard?.writeText) {
+            navigator.clipboard.writeText(text).then(() => {
+                if (btn) {
+                    const orig = btn.innerHTML;
+                    btn.innerHTML = '<i class="fa-solid fa-check text-emerald-600"></i> <span class="text-emerald-600">কপি হয়েছে!</span>';
+                    setTimeout(() => { btn.innerHTML = orig; }, 1600);
+                }
+            });
+        }
     }
+    document.addEventListener('click', function (e) {
+        const btn = e.target.closest('.copy-prod-btn');
+        if (btn && btn.dataset.copy) {
+            e.preventDefault();
+            e.stopPropagation();
+            copyProductDetails(btn.dataset.copy, btn, e);
+        }
+    });
     </script>
+    <script src="assets/js/modules/employee_instant_nav.js?v=<?= filemtime(__DIR__ . '/assets/js/modules/employee_instant_nav.js') ?: time() ?>"></script>
 </body>
 </html>

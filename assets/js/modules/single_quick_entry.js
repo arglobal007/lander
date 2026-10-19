@@ -2,6 +2,7 @@
  * Single Quick Order Entry Controller
  * Handles 1-Click AI paste parsing, district-thana auto cascade, visual confirmation badges, and order dispatch.
  * Complies with strict 200-300 lines limit (FAANG Modular Rule 3).
+ * @version 2.0.0
  */
 
 (function (root) {
@@ -34,7 +35,7 @@
     root.fillSampleSingle = function () {
         const el = document.getElementById('singlePasteInput');
         if (!el) return;
-        el.value = "নাম: তানভীর আহমেদ\nমোবাইল: ০১৭১২৩৪৫৬৭৮\nঠিকানা: বাসা ১৪, রোড ৭, ধানমন্ডি, ঢাকা\nসুন্দরবনের মধু ১ কেজি ৯৫০ টাকা\nকালার: গোল্ডেন";
+        el.value = "নাম: তানভীর আহমেদ\nমোবাইল: ০১৭১২৩৪৫৬৭৮\nবিকল্প ফোন: ০১৮৯৯৮৮৭৭৬৬\nঠিকানা: বাসা ১৪, রোড ৭, ধানমন্ডি, ঢাকা\nসুন্দরবনের মধু ১ কেজি ৯৫০ টাকা\nকালার: গোল্ডেন";
         root.parseSingleQuick();
     };
 
@@ -72,12 +73,13 @@
     };
 
     root.clearSingleForm = function () {
-        ['singlePasteInput', 's_name', 's_phone', 's_address', 's_district', 's_thana', 's_amount', 's_note'].forEach(id => {
+        ['singlePasteInput', 's_name', 's_phone', 's_secondary_phone', 's_address', 's_district', 's_thana', 's_amount', 's_note'].forEach(id => {
             const el = document.getElementById(id); if (el) el.value = '';
         });
+        const pEl = document.getElementById('s_product'); if (pEl) pEl.selectedIndex = 0;
         const qEl = document.getElementById('s_qty'); if (qEl) qEl.value = '1';
         document.getElementById('singleConfidenceBadge')?.classList.add('hidden');
-        document.getElementById('singleDupAlert')?.classList.add('hidden');
+        document.getElementById('s_phoneTrustBadge')?.classList.add('hidden');
         const dB = document.getElementById('s_distBadge'), tB = document.getElementById('s_thanaBadge');
         if (dB) { dB.className = 'text-[10px] text-orange-600 font-bold bg-orange-100 px-1 rounded'; dB.textContent = 'অটো-শনাক্ত'; }
         if (tB) { tB.className = 'text-[10px] text-indigo-600 font-bold bg-indigo-100 px-1 rounded'; tB.textContent = 'অটো-শনাক্ত'; }
@@ -110,16 +112,21 @@
     };
 
     root.submitSingleOrder = function () {
+        const prodVal = parseInt(document.getElementById('s_product')?.value || '0', 10);
+        const batchProdVal = parseInt(document.getElementById('batchDefaultProduct')?.value || '0', 10);
+        const productId = prodVal > 0 ? prodVal : batchProdVal;
+
         const row = {
             customer_name: document.getElementById('s_name')?.value.trim() || '',
             customer_phone: document.getElementById('s_phone')?.value.trim() || '',
+            secondary_phone: document.getElementById('s_secondary_phone')?.value.trim() || '',
             shipping_address: document.getElementById('s_address')?.value.trim() || '',
             district: document.getElementById('s_district')?.value.trim() || '',
             thana: document.getElementById('s_thana')?.value.trim() || '',
             quantity: parseInt(document.getElementById('s_qty')?.value || '1', 10),
             amount: parseFloat(document.getElementById('s_amount')?.value || '0'),
             note: document.getElementById('s_note')?.value.trim() || '',
-            product_id: parseInt(document.getElementById('batchDefaultProduct')?.value || '0', 10)
+            product_id: productId
         };
         if (!row.customer_phone || !row.shipping_address) { toast('মোবাইল ও ঠিকানা আবশ্যক!', 'error'); return; }
         const btn = document.getElementById('singleSubmitBtn'); if (btn) btn.disabled = true;
@@ -140,6 +147,29 @@
         if (inp) {
             inp.addEventListener('paste', () => {
                 setTimeout(() => { if (inp.value.trim().length > 10) root.parseSingleQuick(); }, 60);
+            });
+        }
+
+        const phoneInp = document.getElementById('s_phone');
+        if (phoneInp) {
+            phoneInp.addEventListener('blur', () => {
+                const ph = phoneInp.value.trim();
+                if (ph && typeof root.checkSingleCustomerTrust === 'function') {
+                    root.checkSingleCustomerTrust(ph, getApi);
+                }
+            });
+        }
+
+        const prodSel = document.getElementById('s_product');
+        if (prodSel) {
+            prodSel.addEventListener('change', () => {
+                const amtInp = document.getElementById('s_amount');
+                const opt = prodSel.options[prodSel.selectedIndex];
+                const price = parseFloat(opt?.dataset?.price || '0');
+                if (price > 0 && amtInp && (!amtInp.value || parseFloat(amtInp.value) <= 0)) {
+                    const qty = parseInt(document.getElementById('s_qty')?.value || '1', 10) || 1;
+                    amtInp.value = price * qty;
+                }
             });
         }
     });

@@ -30,19 +30,27 @@ const CourierHubRenderer = (() => {
             const id = Number(p.id);
             const cid = (p.consignment_id || p.courier_tracking_code || '').trim();
             const prov = (p.courier_provider || '').toLowerCase();
-            const provBadge = prov === 'steadfast' ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">Steadfast</span>' : prov === 'pathao' ? '<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-bold">Pathao</span>' : '<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-500">Unassigned</span>';
+            const provBadge = prov === 'steadfast'
+                ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">Steadfast</span>'
+                : prov === 'pathao'
+                    ? '<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-bold">Pathao</span>'
+                    : '<span class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 font-bold"><i class="fa-solid fa-box-open mr-1 text-amber-600"></i>আনবুকড</span>';
             const cidHtml = cid ? `<div class="mt-1 font-mono font-bold text-indigo-700">CID: ${esc(cid)}</div>` : `<div class="mt-1 flex items-center gap-1"><input type="text" id="cid-in-${id}" placeholder="CID..." class="w-24 px-1.5 py-1 border rounded text-[11px] font-mono"><button type="button" onclick="CourierHub.attachCid(${id})" class="px-2 py-1 rounded bg-slate-800 text-white text-[10px] font-bold">সেভ</button></div>`;
-            const branchBadge = p.branch_name ? `<span class="inline-block px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 text-[10px] font-bold border border-amber-200 ml-1">${esc(p.branch_name)}</span>` : '';
+            const branchBadge = p.branch_name ? `<span class="inline-block px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 text-[10px] font-bold border border-amber-200 ml-1" title="ওয়্যারহাউস/স্টোর">${esc(p.branch_name)}</span>` : '';
+            const empBadge = p.assigned_employee_name ? `<span class="inline-block px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-800 text-[10px] font-bold border border-indigo-200 ml-1" title="অ্যাসাইনড এমপ্লয়ি"><i class="fa-solid fa-user-tie text-[9px] mr-0.5 text-indigo-600"></i>${esc(p.assigned_employee_name)}</span>` : '';
+            const chanBadge = p.channel_title ? `<span class="inline-block px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 text-[10px] font-bold border border-emerald-200 ml-1" title="অর্ডার সোর্স"><i class="fa-solid fa-bullhorn text-[9px] mr-0.5 text-emerald-600"></i>${esc(p.channel_title)}</span>` : '';
             const printed = p.label_printed_at ? '<span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-bold text-[10px]"><i class="fa-solid fa-check"></i> প্রিন্টেড</span>' : '<span class="px-2 py-0.5 rounded bg-amber-50 text-amber-700 font-bold text-[10px]">প্রিন্ট বাকি</span>';
+            const isConf = (p.status || '').toLowerCase() === 'processing' || (p.status || '').toLowerCase() === 'confirmed';
+            const statusBadge = isConf ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-extrabold text-[10px]">কনফার্ম (রেডি)</span>' : '<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-bold text-[10px]">পেন্ডিং (কনফার্ম বাকি)</span>';
 
             return `<tr class="hover:bg-orange-50/40 transition">
                 <td class="p-3 text-center"><input type="checkbox" value="${id}" data-id="${id}" ${selectedIds && selectedIds.has(id)?'checked':''} onchange="CourierHub.toggleRow(${id}, this.checked)" class="w-4 h-4 rounded text-orange-600"></td>
-                <td class="p-3"><div class="font-extrabold text-slate-900 flex items-center flex-wrap">#${esc(p.order_number || p.id)}${branchBadge}</div><div class="text-[11px] text-slate-400">${esc(p.order_date || '')}</div></td>
+                <td class="p-3"><div class="font-extrabold text-slate-900 flex items-center flex-wrap">#${esc(p.order_number || p.id)}${branchBadge}${empBadge}${chanBadge}</div><div class="text-[11px] text-slate-400">${esc(p.order_date || '')}</div></td>
                 <td class="p-3"><div class="font-bold text-slate-800">${esc(p.customer_name)}</div><div class="font-mono text-indigo-700 font-semibold">${esc(p.customer_phone)}</div><div class="text-[11px] text-slate-500 max-w-xs truncate">${esc(p.shipping_address)}</div></td>
                 <td class="p-3"><div class="font-semibold text-slate-800 max-w-xs">${esc(p.items_summary || 'পণ্য')}</div><div class="text-[10px] text-slate-500 font-bold mt-0.5">মোট পিস: ${Number(p.total_pieces || 1)}</div></td>
                 <td class="p-3 font-black text-slate-900 text-sm">৳${fmt(p.total_amount)}</td>
                 <td class="p-3">${provBadge}${cidHtml}</td>
-                <td class="p-3 space-y-1"><div class="font-bold uppercase text-[11px] text-slate-700">${esc(p.courier_status || p.status)}</div><div>${printed}</div></td>
+                <td class="p-3 space-y-1"><div>${statusBadge}</div><div>${printed}</div></td>
                 <td class="p-3 text-right space-x-1.5 whitespace-nowrap">
                     ${cid ? `<button type="button" onclick="CourierHub.sendDispatchMsg(${id})" class="px-2 py-1.5 rounded-lg bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold text-xs shadow-sm transition active:scale-95" title="কাস্টমারকে WhatsApp ট্র্যাকিং মেসেজ পাঠান"><i class="fa-brands fa-whatsapp text-sm"></i></button>` : ''}
                     <button type="button" onclick="CourierHub.pushSingle(${id}, 'steadfast')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-sm transition active:scale-95" title="Steadfast কুরিয়ারে বুকিং দিন">Steadfast</button>

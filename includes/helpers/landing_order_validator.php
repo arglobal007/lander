@@ -33,14 +33,20 @@ class LandingOrderValidator
             'note' => baby_katha_array_string($_POST, 'note'),
             'source_filename' => basename(baby_katha_array_string($_POST, 'source_filename')),
             'package' => baby_katha_array_string($_POST, 'package'),
-            'size' => baby_katha_array_string($_POST, 'size'),
+            'size' => baby_katha_array_string($_POST, 'size') !== '' ? baby_katha_array_string($_POST, 'size') : baby_katha_array_string($_POST, 'size_summary'),
         ];
         $selectedPackageId = (int)$oldInput['package'];
         $selectedSizeLabel = '';
         $errors = [];
 
         if (empty($oldInput['full_name'])) $errors['full_name'] = 'অনুগ্রহ করে আপনার পূর্ণ নাম লিখুন।';
-        if (empty($oldInput['address'])) $errors['address'] = 'ডেলিভারি ঠিকানা লিখুন।';
+        $addressVal = trim((string)($oldInput['address'] ?? ''));
+        if ($addressVal === '') {
+            $errors['address'] = 'ডেলিভারি ঠিকানা লিখুন।';
+        } elseif (mb_strlen($addressVal, 'UTF-8') < 10) {
+            $errors['address'] = 'অনুগ্রহ করে পূর্ণ ঠিকানা লিখুন (যেমন: বাড়ি/গ্রাম, রোড/ওয়ার্ড, থানা ও জেলা - কমপক্ষে ১০ অক্ষর)।';
+        }
+
         if (!array_key_exists($oldInput['shipping_option'], $deliveryOptions)) $errors['shipping'] = 'অনুগ্রহ করে একটি বৈধ ডেলিভারি অপশন নির্বাচন করুন।';
         if ($selectedPackageId <= 0 || !isset($productsById[$selectedPackageId])) $errors['package'] = 'অনুগ্রহ করে একটি প্যাকেজ নির্বাচন করুন।';
 
@@ -62,8 +68,11 @@ class LandingOrderValidator
         }
 
         $phoneDigits = preg_replace('/\D+/', '', $oldInput['phone']);
-        if (!preg_match('/^[0-9]{11,13}$/', $phoneDigits)) {
-            $errors['phone'] = 'অনুগ্রহ করে ১১ থেকে ১৩ সংখ্যার একটি বৈধ মোবাইল নম্বর দিন।';
+        if (strlen($phoneDigits) === 13 && str_starts_with($phoneDigits, '8801')) {
+            $phoneDigits = substr($phoneDigits, 2);
+        }
+        if (!preg_match('/^01[3-9]\d{8}$/', $phoneDigits)) {
+            $errors['phone'] = 'অনুগ্রহ করে সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন (যেমন: 017XXXXXXXX)।';
         }
 
         // KhajuraBazar Shield Armor — Anti-Fraud & Bot Trap Verification

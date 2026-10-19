@@ -35,10 +35,22 @@ if (!function_exists('baby_katha_get_effective_tracking_config_for_page')) {
 
         if (is_array($page) && !empty($page)) {
             $effective['landing_page'] = $page;
+            $pageTenantId = (int)($page['tenant_id'] ?? 1);
 
-            // 1. Apply profile-level overrides
+            // 1. Multi-tenant isolation: non-root tenants NEVER inherit Tenant 1's global credentials!
+            if ($pageTenantId > 1) {
+                $effective['pixel_id'] = '';
+                $effective['pixel_access_token'] = '';
+                $effective['gtm_id'] = '';
+                $effective['analytics_measurement_id'] = '';
+                $effective['ads_conv_id'] = '';
+                $effective['ads_conv_label'] = '';
+                $effective['tiktok_pixel_id'] = '';
+            }
+
+            // 2. Apply profile-level overrides
             if (function_exists('baby_katha_resolve_overrides_for_page')) {
-                $profileOverrides = baby_katha_resolve_overrides_for_page($filename);
+                $profileOverrides = baby_katha_resolve_overrides_for_page($filename, $pageTenantId);
                 foreach ($profileOverrides as $key => $value) {
                     if ($value !== null && $value !== '') {
                         $effective[$key] = $value;
@@ -46,7 +58,7 @@ if (!function_exists('baby_katha_get_effective_tracking_config_for_page')) {
                 }
             }
 
-            // 2. Apply page-level column overrides (takes precedence over profile)
+            // 3. Apply page-level column overrides (takes precedence over profile)
             $overrides = [
                 'tracking_plan' => $page['tracking_plan'] ?? null,
                 'pixel_id' => $page['pixel_id'] ?? null,
@@ -62,6 +74,17 @@ if (!function_exists('baby_katha_get_effective_tracking_config_for_page')) {
                     continue;
                 }
                 $effective[$key] = is_string($value) ? trim($value) : $value;
+            }
+
+            // 4. Honor disable_tracking flag
+            if (!empty($page['disable_tracking'])) {
+                $effective['pixel_id'] = '';
+                $effective['pixel_access_token'] = '';
+                $effective['gtm_id'] = '';
+                $effective['analytics_measurement_id'] = '';
+                $effective['ads_conv_id'] = '';
+                $effective['ads_conv_label'] = '';
+                $effective['tiktok_pixel_id'] = '';
             }
         }
 

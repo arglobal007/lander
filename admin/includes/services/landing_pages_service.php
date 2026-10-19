@@ -16,7 +16,7 @@ if (!function_exists('lander_get_landing_pages')) {
     {
         if ($activeTenantId > 1) {
             try {
-                $stmt = $pdo->prepare('SELECT DISTINCT filename FROM landing_pages WHERE tenant_id = ?');
+                $stmt = $pdo->prepare('SELECT DISTINCT filename FROM landing_pages WHERE tenant_id = ? ORDER BY filename ASC');
                 $stmt->execute([$activeTenantId]);
                 return $stmt->fetchAll(PDO::FETCH_COLUMN) ?: [];
             } catch (Throwable $e) {
@@ -29,9 +29,16 @@ if (!function_exists('lander_get_landing_pages')) {
             return [];
         }
 
+        $otherTenantsFiles = [];
+        try {
+            $stmt = $pdo->query('SELECT DISTINCT filename FROM landing_pages WHERE tenant_id > 1');
+            $otherTenantsFiles = $stmt->fetchAll(PDO::FETCH_COLUMN) ?: [];
+        } catch (Throwable $e) {}
+        $otherTenantsMap = array_flip($otherTenantsFiles);
+
         return array_values(array_filter(
             $scanned,
-            static fn($entry): bool => is_string($entry) && strtolower(pathinfo($entry, PATHINFO_EXTENSION)) === 'php'
+            static fn($entry): bool => is_string($entry) && strtolower(pathinfo($entry, PATHINFO_EXTENSION)) === 'php' && !isset($otherTenantsMap[$entry])
         ));
     }
 }
@@ -40,13 +47,11 @@ if (!function_exists('lander_get_checkout_profiles')) {
     function lander_get_checkout_profiles(PDO $pdo, int $activeTenantId): array
     {
         try {
-            if ($activeTenantId > 1) {
-                $stmt = $pdo->prepare('SELECT id, profile_name FROM checkout_profiles WHERE tenant_id = ? OR tenant_id = 1 OR tenant_id IS NULL OR tenant_id = 0 ORDER BY (tenant_id = ?) DESC, profile_name ASC');
-                $stmt->execute([$activeTenantId, $activeTenantId]);
-                $rows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
-                if (!empty($rows)) return $rows;
-            }
-            return $pdo->query('SELECT id, profile_name FROM checkout_profiles ORDER BY profile_name ASC')->fetchAll(PDO::FETCH_ASSOC) ?: [];
+            $stmt = $pdo->prepare('SELECT id, profile_name FROM checkout_profiles WHERE tenant_id = ? ORDER BY profile_name ASC');
+            $stmt->execute([$activeTenantId]);
+            $rows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+            if (!empty($rows)) return $rows;
+            return $pdo->query('SELECT id, profile_name FROM checkout_profiles WHERE tenant_id = 1 OR tenant_id IS NULL OR tenant_id = 0 ORDER BY profile_name ASC')->fetchAll(PDO::FETCH_ASSOC) ?: [];
         } catch (Throwable $e) { return []; }
     }
 }
@@ -55,13 +60,11 @@ if (!function_exists('lander_get_tracking_profiles')) {
     function lander_get_tracking_profiles(PDO $pdo, int $activeTenantId): array
     {
         try {
-            if ($activeTenantId > 1) {
-                $stmt = $pdo->prepare('SELECT id, profile_name FROM tracking_profiles WHERE tenant_id = ? OR tenant_id = 1 OR tenant_id IS NULL OR tenant_id = 0 ORDER BY (tenant_id = ?) DESC, profile_name ASC');
-                $stmt->execute([$activeTenantId, $activeTenantId]);
-                $rows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
-                if (!empty($rows)) return $rows;
-            }
-            return $pdo->query('SELECT id, profile_name FROM tracking_profiles ORDER BY profile_name ASC')->fetchAll(PDO::FETCH_ASSOC) ?: [];
+            $stmt = $pdo->prepare('SELECT id, profile_name FROM tracking_profiles WHERE tenant_id = ? ORDER BY profile_name ASC');
+            $stmt->execute([$activeTenantId]);
+            $rows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+            if (!empty($rows)) return $rows;
+            return $pdo->query('SELECT id, profile_name FROM tracking_profiles WHERE tenant_id = 1 OR tenant_id IS NULL OR tenant_id = 0 ORDER BY profile_name ASC')->fetchAll(PDO::FETCH_ASSOC) ?: [];
         } catch (Throwable $e) { return []; }
     }
 }
@@ -94,13 +97,10 @@ if (!function_exists('lander_get_employees')) {
     function lander_get_employees(PDO $pdo, int $activeTenantId): array
     {
         try {
-            if ($activeTenantId > 1) {
-                $stmt = $pdo->prepare('SELECT id, name, email FROM employees WHERE (tenant_id = ? OR tenant_id IS NULL OR tenant_id = 0) AND is_active = 1 ORDER BY name ASC');
-                $stmt->execute([$activeTenantId]);
-                $rows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
-                if (!empty($rows)) return $rows;
-            }
-            return $pdo->query('SELECT id, name, email FROM employees WHERE is_active = 1 ORDER BY name ASC')->fetchAll(PDO::FETCH_ASSOC) ?: [];
+            $tenantId = $activeTenantId > 0 ? $activeTenantId : 1;
+            $stmt = $pdo->prepare('SELECT id, name, email FROM employees WHERE tenant_id = ? AND is_active = 1 ORDER BY name ASC');
+            $stmt->execute([$tenantId]);
+            return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
         } catch (Throwable $e) { return []; }
     }
 }
@@ -110,11 +110,15 @@ if (!function_exists('lander_get_employee_assignments_by_landing')) {
     {
         $assignments = [];
         try {
-            $whereClause = ($activeTenantId > 1) ? 'WHERE (lp.tenant_id = ? OR lp.tenant_id IS NULL OR lp.tenant_id = 0)' : '';
-            $params = ($activeTenantId > 1) ? [$activeTenantId] : [];
-            $sql = 'SELECT DISTINCT lp.filename, e.id AS employee_id, e.name AS employee_name FROM landing_page_assignments lpa JOIN landing_pages lp ON lp.id = lpa.landing_page_id JOIN employees e ON e.id = lpa.employee_id ' . $whereClause . ' ORDER BY e.name ASC';
+            $tenantId = $activeTenantId > 0 ? $activeTenantId : 1;
+            $sql = 'SELECT DISTINCT lp.filename, e.id AS employee_id, e.name AS employee_name 
+                    FROM landing_page_assignments lpa 
+                    JOIN landing_pages lp ON lp.id = lpa.landing_page_id 
+                    JOIN employees e ON e.id = lpa.employee_id 
+                    WHERE lp.tenant_id = ? AND e.tenant_id = ? AND e.is_active = 1
+                    ORDER BY e.name ASC';
             $stmt = $pdo->prepare($sql);
-            $stmt->execute($params);
+            $stmt->execute([$tenantId, $tenantId]);
             $rows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
             foreach ($rows as $row) {
                 $assignments[(string)$row['filename']][] = ['id' => (int)$row['employee_id'], 'name' => (string)$row['employee_name']];

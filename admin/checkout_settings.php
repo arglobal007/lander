@@ -14,8 +14,7 @@ baby_katha_require_admin();
 $pdo = baby_katha_db();
 
 try {
-    $colCheck = $pdo->query("SHOW COLUMNS FROM checkout_profiles LIKE 'is_free_delivery'")->fetch();
-    if (!$colCheck) {
+    if (!baby_katha_table_has_column($pdo, 'checkout_profiles', 'is_free_delivery')) {
         $pdo->exec("ALTER TABLE checkout_profiles ADD COLUMN is_free_delivery TINYINT(1) NOT NULL DEFAULT 0 AFTER delivery_charge_outside");
     }
     // Auto-heal empty status products across the ecosystem

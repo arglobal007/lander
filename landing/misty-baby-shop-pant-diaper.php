@@ -1,5 +1,10 @@
 <?php
 ob_start();
+$rawHost = strtolower($_SERVER['HTTP_HOST'] ?? '');
+if (str_contains($rawHost, 'ayan')) {
+    require __DIR__ . '/ayan-baby-shop-pant-diaper.php';
+    return;
+}
 require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/tracking_helper.php';
 

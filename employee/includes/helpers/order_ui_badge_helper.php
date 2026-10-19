@@ -78,9 +78,12 @@ if (!function_exists('employee_normalize_status')) {
     {
         $st = strtolower(trim($st));
         return match ($st) {
-            'new', 'pending' => 'pending', 'confirmed', 'processing' => 'processing',
-            'hold', 'on_hold' => 'on_hold', 'cancelled', 'canceled' => 'canceled',
-            'return', 'returned' => 'returned', 'delivery', 'delivered' => 'delivered',
+            'new', 'pending' => 'new',
+            'confirmed', 'processing' => 'processing',
+            'hold', 'on_hold' => 'on_hold',
+            'cancelled', 'canceled' => 'canceled',
+            'return', 'returned' => 'returned',
+            'delivery', 'delivered' => 'delivered',
             default => $st,
         };
     }

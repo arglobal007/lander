@@ -16,10 +16,26 @@ $pdo = baby_katha_db();
 $current_page_filename = basename(__FILE__);
 $assetBase = rtrim(BASE_URL, '/');
 
-// Assigned checkout profile for Misty Rani Pant Diaper
-$config_stmt = $pdo->prepare("SELECT checkout_profile_id FROM landing_page_configs WHERE page_filename = ?");
-$config_stmt->execute([$current_page_filename]);
-$profile_id = (int)($config_stmt->fetchColumn() ?: 51); // Fallback to Misty Rani diaper profile ID 51
+// Multi-tenant resolution
+$currentTenantId = function_exists('baby_katha_current_tenant_id') ? baby_katha_current_tenant_id() : 2;
+$rawHost = strtolower($_SERVER['HTTP_HOST'] ?? '');
+if (str_contains($rawHost, 'jskidsmart') || $currentTenantId === 3) {
+    $currentTenantId = 3;
+    $diaperStoreName = 'JS Kids Mart';
+    $tSettings = function_exists('baby_katha_general_settings') ? baby_katha_general_settings(3) : [];
+    $supportPhone = !empty($tSettings['support_phone']) ? $tSettings['support_phone'] : '01344054883';
+    $profile_id = 57; // JS Kids Mart diaper checkout profile
+} else {
+    $currentTenantId = 2;
+    $diaperStoreName = 'মিষ্টি রানী শপ';
+    $tSettings = function_exists('baby_katha_general_settings') ? baby_katha_general_settings(2) : [];
+    $supportPhone = !empty($tSettings['support_phone']) ? $tSettings['support_phone'] : '01836-291136';
+    $profile_id = 51; // Misty Rani diaper profile
+}
+
+$supportPhoneRaw = preg_replace('/[^0-9]/', '', $supportPhone);
+$altPhone = !empty($tSettings['support_phone_alt']) ? $tSettings['support_phone_alt'] : (!empty($tSettings['whatsapp']) ? $tSettings['whatsapp'] : $supportPhone);
+$altPhoneRaw = preg_replace('/[^0-9]/', '', $altPhone);
 
 $checkoutProfile = null;
 if ($profile_id) {
@@ -27,20 +43,22 @@ if ($profile_id) {
     $stmt->execute([$profile_id]);
     $checkoutProfile = $stmt->fetch(PDO::FETCH_ASSOC);
     if ($checkoutProfile) {
-        $prod_stmt = $pdo->prepare("SELECT p.id, p.name, p.price, p.image_url FROM products p JOIN checkout_profile_products cpp ON p.id = cpp.product_id WHERE cpp.checkout_profile_id = ? AND p.deleted_at IS NULL ORDER BY p.price ASC");
+        $prod_stmt = $pdo->prepare("
+            SELECT p.id, p.name, p.price, p.image_url, p.size_options 
+            FROM products p 
+            JOIN checkout_profile_products cpp ON p.id = cpp.product_id 
+            WHERE cpp.checkout_profile_id = ? AND p.deleted_at IS NULL 
+            ORDER BY p.price ASC
+        ");
         $prod_stmt->execute([$checkoutProfile['id']]);
         $checkoutProfile['products'] = $prod_stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 }
 
-$diaperStoreName = 'মিষ্টি রানী শপ';
-$t2Settings = function_exists('baby_katha_general_settings') ? baby_katha_general_settings(2) : [];
-$supportPhone = !empty($t2Settings['support_phone']) ? $t2Settings['support_phone'] : '01836-291136';
-$supportPhoneRaw = preg_replace('/[^0-9]/', '', $supportPhone);
-$altPhone = !empty($t2Settings['support_phone_alt']) ? $t2Settings['support_phone_alt'] : (!empty($t2Settings['whatsapp']) ? $t2Settings['whatsapp'] : '01836-291136');
-$altPhoneRaw = preg_replace('/[^0-9]/', '', $altPhone);
-
-$pkg3Id = 127; $pkg4Id = 125; $pkg5Id = 123; $pkg6Id = 124;
+$pkg3Id = ($currentTenantId === 3) ? 189 : 127;
+$pkg4Id = ($currentTenantId === 3) ? 190 : 125;
+$pkg5Id = ($currentTenantId === 3) ? 191 : 123;
+$pkg6Id = ($currentTenantId === 3) ? 192 : 124;
 if (!empty($checkoutProfile['products'])) {
     foreach ($checkoutProfile['products'] as $p) {
         $pr = (int)round((float)$p['price']);
@@ -56,10 +74,13 @@ if (!empty($checkoutProfile['products'])) {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>🎁 প্রিমিয়াম বেবি প্যান্ট ডায়াপার - মিষ্টি রানী শপ | TikTok স্পেশাল অফার</title>
+  <title>🎁 প্রিমিয়াম বেবি প্যান্ট ডায়াপার - <?php echo htmlspecialchars($diaperStoreName); ?> | TikTok স্পেশাল অফার</title>
+  <?php if ($currentTenantId === 2): ?>
   <meta name="facebook-domain-verification" content="wx7schlkg4q5vvgi80uc5f62evwwjj" />
+  <?php endif; ?>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" /><link rel="alternate icon" href="/favicon.ico" /><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
   <?php render_tracking_codes($pdo, $current_page_filename, 'head'); ?>
+  <?php if ($currentTenantId === 2): ?>
   <!-- TikTok Direct Pixel & Funnel Events Engine (DB7V34JC77UC7FTGKMK0) -->
   <script>
     if (!window.ttq) {
@@ -71,9 +92,10 @@ if (!empty($checkoutProfile['products'])) {
       }(window, document, 'ttq');
     }
     if (window.ttq && typeof window.ttq.track === 'function') {
-      window.ttq.track('ViewContent', { content_id: '127', content_type: 'product', content_name: 'Premium Baby Pant Diaper - Misty Rani Shop', value: 499, currency: 'BDT' });
+      window.ttq.track('ViewContent', { content_id: '<?php echo $pkg3Id; ?>', content_type: 'product', content_name: 'Premium Baby Pant Diaper - <?php echo htmlspecialchars($diaperStoreName); ?>', value: 499, currency: 'BDT' });
     }
   </script>
+  <?php endif; ?>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="<?php echo $assetBase ?: '..'; ?>/assets/css/tailwind.prod.css?v=<?php echo (string)(filemtime(__DIR__ . '/../assets/css/tailwind.prod.css') ?: time()); ?>" /><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Anek+Bangla:wght@600;700&display=swap" rel="stylesheet" /><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css" />
   <style>
     body { font-family: 'Hind Siliguri', sans-serif; background-color: #F0F4F8; color: #37474F; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cg fill-rule='evenodd'%3E%3Cg fill='%2329B6F6' fill-opacity='0.04'%3E%3Cpath d='M0 38.59l2.83-2.83 1.41 1.41L1.41 40H0v-1.41zM0 1.4l2.83 2.83 1.41-1.41L1.41 0H0v1.41zM38.59 40l-2.83-2.83 1.41-1.41L40 38.59V40h-1.41zM40 1.41l-2.83 2.83-1.41-1.41L38.59 0H40v1.41zM20 18.6l2.83-2.83 1.41 1.41L21.41 20l2.83 2.83-1.41 1.41L20 21.41l-2.83 2.83-1.41-1.41L18.59 20l-2.83-2.83 1.41-1.41L20 18.59z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"); }
@@ -95,49 +117,14 @@ if (!empty($checkoutProfile['products'])) {
   </div>
 
   <!-- HERO SECTION -->
-  <header class="relative bg-[#fefcf7] py-12 sm:py-16 border-b border-gray-100">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 text-center space-y-5">
-      <div class="inline-flex items-center gap-2 bg-yellow-100 px-6 py-2 rounded-full shadow-xs border border-yellow-300 animate-pulse">
-        <span class="text-yellow-800 text-sm sm:text-base font-bold">⚡ TikTok স্পেশাল অফার · দ্রুত ডেলিভারি! ✅</span>
-      </div>
-
-      <h1 class="text-4xl sm:text-6xl font-extrabold text-gray-900 leading-tight">
-        ৩ পিস মাত্র <span class="text-green-600 animate-pulse">৪৯৯ টাকা</span> · <span class="text-green-600 font-bold">ফ্রি ডেলিভারি</span>
-      </h1>
-
-      <div class="space-y-2">
-        <p class="text-base sm:text-xl text-gray-600 font-anek">আগে ১ টাকাও দেওয়া লাগবে না · পণ্য হাতে পেয়ে চেক করে টাকা দেবেন</p>
-        <div class="flex items-center justify-center gap-4 flex-wrap">
-          <span class="text-xl sm:text-2xl font-semibold line-through text-red-500">পূর্বের মূল্য ৮০০ টাকা</span>
-          <span class="text-2xl sm:text-3xl font-extrabold text-green-600 animate-pulse">অফার: ৩ পিস ৪৯৯ টাকা</span>
-        </div>
-      </div>
-
-      <div class="pt-2">
-        <a href="#checkout" onclick="selectOfferPackage(<?php echo $pkg3Id; ?>)" class="inline-flex items-center justify-center gap-3 bg-green-600 text-white text-xl sm:text-2xl font-bold px-10 sm:px-14 py-4 rounded-2xl shadow-xl hover:bg-green-700 hover:scale-105 transition-transform duration-300">
-          <i class="fa-solid fa-bag-shopping"></i> অর্ডার করতে ক্লিক করুন
-        </a>
-      </div>
-
-      <!-- Hero Image -->
-      <div class="pt-4 max-w-sm sm:max-w-md mx-auto relative">
-        <div class="absolute inset-0 bg-green-100 rounded-full blur-3xl opacity-40 animate-pulse"></div>
-        <a href="<?php echo htmlspecialchars($assetBase . '/storage/uploads/media/media_20251119_013140_bfeade39.jpg'); ?>" class="glightbox block relative z-10" data-gallery="story-gallery">
-          <div class="p-3 bg-white rounded-3xl shadow-xl border border-amber-100 hover:scale-105 transition-transform duration-300">
-            <img src="<?php echo htmlspecialchars($assetBase . '/storage/uploads/media/media_20251119_013140_bfeade39.jpg'); ?>" alt="মিষ্টি রানী ডায়াপার প্যাক" class="w-full rounded-2xl object-cover"/>
-            <p class="text-center text-xs text-gray-400 mt-2 font-medium">🔍 ট্যাপ করে ফুল স্ক্রিনে দেখুন</p>
-          </div>
-        </a>
-      </div>
-    </div>
-  </header>
+  <?php require __DIR__ . '/components/diaper/tiktok_hero_section.php'; ?>
 
   <?php require __DIR__ . '/components/misty_diaper_details_section.php'; ?>
   <!-- CUSTOMER REVIEWS SLIDER -->
   <?php require __DIR__ . '/components/diaper/reviews_slider.php'; ?>
 
   <!-- কেন আমাদের থেকে কিনবেন? (BENEFITS GRID) -->
-  <?php render_diaper_benefits_grid('মিষ্টি রানী শপ'); ?>
+  <?php render_diaper_benefits_grid($diaperStoreName); ?>
 
   <!-- HOTLINE & CALL TO ACTION -->
   <section class="py-12 bg-gradient-to-b from-[#fdfaf5] to-[#faf7ef] text-center border-b border-gray-200">

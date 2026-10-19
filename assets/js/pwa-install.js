@@ -13,8 +13,26 @@
   const isInAppBrowser = /fban|fbav|instagram|messenger|musical_ly|tiktok|wv|micromessenger/.test(ua);
   const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
 
-  // 1. Register Service Worker (Zero-Cache Dynamic Bypass handled natively in sw.js)
-  if ('serviceWorker' in navigator) {
+  // 1. Service Worker Management: Bypass & Autonomous Cache Purge for Operational Portals
+  const pathname = window.location.pathname.toLowerCase();
+  const isOpsPortal = ['/employee', '/admin', '/superadmin', 'staff.php'].some(p => pathname.includes(p));
+
+  if (isOpsPortal) {
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then((regs) => {
+        for (const reg of regs) {
+          reg.unregister();
+        }
+      });
+    }
+    if ('caches' in window) {
+      caches.keys().then((keys) => {
+        for (const key of keys) {
+          caches.delete(key);
+        }
+      });
+    }
+  } else if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('/sw.js')
         .then((reg) => {

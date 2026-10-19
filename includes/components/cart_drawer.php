@@ -186,3 +186,4 @@ $drawerStoreName = $drawerStoreInfo['name'] ?? 'Online Shop';
     </form>
   </div>
 </div>
+<script src="assets/js/modules/storefront_cart_renderer.js?v=<?= (string)(file_exists(__DIR__ . '/../../assets/js/modules/storefront_cart_renderer.js') ? filemtime(__DIR__ . '/../../assets/js/modules/storefront_cart_renderer.js') : time()) ?>"></script>

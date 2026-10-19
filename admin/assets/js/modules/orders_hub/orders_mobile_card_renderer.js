@@ -64,9 +64,13 @@
                     <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
                         <div class="flex items-center gap-2 min-w-0">
                             <input type="checkbox" value="${order.id}" class="order-select rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 shrink-0" ${state.selected?.has(String(order.id)) ? 'checked' : ''}>
-                            <span class="font-extrabold text-xs text-slate-900 font-mono tracking-tight bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200">
+                            <span class="font-extrabold text-xs text-slate-900 font-mono tracking-tight bg-slate-100 px-2 py-1 rounded-lg border border-slate-200 whitespace-nowrap">
                                 ${order.order_number || '#' + order.id}
                             </span>
+                            <button type="button" data-action="copy_order" class="h-6 px-1.5 rounded-md bg-indigo-50 border border-indigo-200 text-indigo-700 hover:bg-indigo-100 flex items-center justify-center gap-1 transition active:scale-95 cursor-pointer" title="১-ক্লিক সম্পূর্ণ অর্ডার কপি">
+                                <i class="fa-solid fa-copy text-[10px]"></i>
+                                <span class="text-[10px] font-bold">কপি</span>
+                            </button>
                             <span class="text-[11px] text-slate-400 font-medium whitespace-nowrap">
                                 <i class="fa-regular fa-clock text-[10px] mr-0.5"></i>${order.order_date || '—'}
                             </span>
@@ -85,7 +89,7 @@
                             <div class="flex items-center gap-2 mt-1.5">
                                 <span class="text-sm font-mono font-black text-slate-950 tracking-wide select-all">${order.customer_phone || '—'}</span>
                                 ${cleanPhone ? `
-                                <button type="button" onclick="navigator.clipboard?.writeText('${cleanPhone}'); if(window.Swal) Swal.fire({toast:true,position:'top',icon:'success',title:'কপি হয়েছে',timer:1000,showConfirmButton:false});" class="text-slate-400 hover:text-orange-600 transition" title="ফোন নং কপি করুন">
+                                <button type="button" onclick="window.copyToClipboard('${cleanPhone}', this, event);" class="text-slate-400 hover:text-orange-600 transition cursor-pointer" title="ফোন নং কপি করুন">
                                     <i class="fa-regular fa-copy text-xs"></i>
                                 </button>` : ''}
                             </div>
@@ -111,8 +115,10 @@
                                 <i class="fa-solid fa-box-open text-orange-500 text-[11px] mt-0.5 shrink-0"></i>
                                 <span class="break-words">${order.product_summary || 'পণ্য পাওয়া যায়নি'}</span>
                             </p>
-                            <div class="flex items-center gap-2 text-[10px] text-slate-500 mt-1">
-                                <span><i class="fa-solid fa-user-tag mr-0.5 text-slate-400"></i>${order.assigned_employees || 'Direct Store'}</span>
+                            <div class="flex items-center gap-2 text-[10px] text-slate-500 mt-1 flex-wrap">
+                                <button type="button" onclick="window.OrdersHub.AssignmentManager?.openModal(${order.id})" class="inline-flex items-center gap-1 font-bold ${order.assigned_employees && order.assigned_employees !== 'Direct Store' ? 'text-indigo-600' : 'text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded'} hover:underline cursor-pointer" title="কর্মী অ্যাসাইন করতে ট্যাপ করুন">
+                                    <i class="fa-solid fa-user-tag text-slate-400"></i> ${order.assigned_employees || 'Direct Store (অ্যাসাইন)'}
+                                </button>
                                 <span>•</span>
                                 <span class="truncate">${order.landing_title || 'Storefront'}</span>
                             </div>
@@ -123,33 +129,45 @@
                         </div>
                     </div>
 
-                    <!-- 4. Tactile Action Toolbar -->
-                    <div class="flex items-center justify-between gap-1.5 pt-1 border-t border-slate-100 flex-wrap">
-                        <button type="button" data-action="edit" data-order-id="${order.id}" class="flex-1 min-w-[72px] h-9 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold flex items-center justify-center gap-1 active:scale-95 transition cursor-pointer">
-                            <i class="fa-solid fa-pen-to-square text-amber-600"></i> এডিট
-                        </button>
-                        <button type="button" data-action="view" data-order-id="${order.id}" class="h-9 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold flex items-center justify-center gap-1 active:scale-95 transition shadow-2xs cursor-pointer">
-                            <i class="fa-solid fa-eye text-xs"></i> ভিউ
-                        </button>
-                        ${order.consignment_id ? `
-                        <button type="button" data-action="track" data-order-id="${order.id}" class="h-9 px-2.5 rounded-xl border border-sky-200 bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-bold flex items-center justify-center gap-1 active:scale-95 transition shadow-2xs cursor-pointer" title="কুরিয়ার ট্র্যাকিং">
-                            <i class="fa-solid fa-location-dot text-sky-600"></i> Track
-                        </button>` : `
-                        ${state.enabledCouriers?.has('steadfast') ? `
-                        <button type="button" data-action="push_steadfast" data-order-id="${order.id}" class="h-9 px-2.5 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold flex items-center justify-center gap-1 active:scale-95 transition shadow-2xs cursor-pointer" title="Push to Steadfast">
-                            <i class="fa-solid fa-truck-fast text-[11px]"></i> SF
-                        </button>` : ''}
-                        ${state.enabledCouriers?.has('pathao') ? `
-                        <button type="button" data-action="push_pathao" data-order-id="${order.id}" class="h-9 px-2.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold flex items-center justify-center gap-1 active:scale-95 transition shadow-2xs cursor-pointer" title="Push to Pathao">
-                            <i class="fa-solid fa-motorcycle text-[11px]"></i> Pathao
-                        </button>` : ''}
-                        `}
-                        <a href="invoice.php?id=${order.id}" target="_blank" class="h-9 px-2.5 rounded-xl border border-indigo-200 bg-indigo-50/60 hover:bg-indigo-100 text-indigo-700 text-xs font-bold flex items-center justify-center gap-1 active:scale-95 transition shadow-2xs cursor-pointer" title="ইনভয়েস">
-                            <i class="fa-solid fa-receipt text-xs"></i>
-                        </a>
-                        <button type="button" data-action="delete" data-order-id="${order.id}" class="h-9 w-9 rounded-xl hover:bg-rose-50 text-slate-400 hover:text-rose-600 flex items-center justify-center transition active:scale-95 cursor-pointer" title="ডিলিট">
-                            <i class="fa-solid fa-trash text-xs"></i>
-                        </button>
+                    <!-- 4. Tactile Action Toolbar (FAANG 2-Tier Mobile Grid) -->
+                    <div class="space-y-2 pt-2 border-t border-slate-100">
+                        <!-- Tier 1: Primary High-Priority Actions (3-Column Equal Grid) -->
+                        <div class="grid grid-cols-3 gap-2">
+                            <button type="button" data-action="copy_order" class="h-9 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-xs font-black flex items-center justify-center gap-1.5 shadow-2xs transition cursor-pointer" title="১-ক্লিক সম্পূর্ণ অর্ডার কপি">
+                                <i class="fa-solid fa-copy text-xs"></i> <span>কপি</span>
+                            </button>
+                            <button type="button" data-action="edit" data-order-id="${order.id}" class="h-9 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 active:scale-95 text-amber-900 text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer">
+                                <i class="fa-solid fa-pen-to-square text-amber-600 text-xs"></i> <span>এডিট</span>
+                            </button>
+                            <button type="button" data-action="view" data-order-id="${order.id}" class="h-9 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 active:scale-95 text-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer">
+                                <i class="fa-solid fa-eye text-xs text-slate-500"></i> <span>ভিউ</span>
+                            </button>
+                        </div>
+
+                        <!-- Tier 2: Courier & Utility Row -->
+                        <div class="flex items-center justify-between gap-1.5 pt-0.5">
+                            <div class="flex items-center gap-1.5 flex-1 min-w-0">
+                                ${order.consignment_id ? `
+                                <button type="button" data-action="track" data-order-id="${order.id}" class="flex-1 h-8 px-2 rounded-lg border border-sky-200 bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-bold flex items-center justify-center gap-1 active:scale-95 transition cursor-pointer" title="কুরিয়ার ট্র্যাকিং">
+                                    <i class="fa-solid fa-location-dot text-sky-600 text-[11px]"></i> Track
+                                </button>` : `
+                                ${state.enabledCouriers?.has('steadfast') ? `
+                                <button type="button" data-action="push_steadfast" data-order-id="${order.id}" class="flex-1 h-8 px-2 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold flex items-center justify-center gap-1 active:scale-95 transition cursor-pointer" title="Push to Steadfast">
+                                    <i class="fa-solid fa-truck-fast text-[11px]"></i> SF
+                                </button>` : ''}
+                                ${state.enabledCouriers?.has('pathao') ? `
+                                <button type="button" data-action="push_pathao" data-order-id="${order.id}" class="flex-1 h-8 px-2 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold flex items-center justify-center gap-1 active:scale-95 transition cursor-pointer" title="Push to Pathao">
+                                    <i class="fa-solid fa-motorcycle text-[11px]"></i> Pathao
+                                </button>` : ''}
+                                `}
+                                <a href="invoice.php?id=${order.id}" target="_blank" class="h-8 px-2.5 rounded-lg border border-indigo-200 bg-indigo-50/60 hover:bg-indigo-100 text-indigo-700 text-xs font-bold flex items-center justify-center gap-1 active:scale-95 transition cursor-pointer shrink-0" title="ইনভয়েস">
+                                    <i class="fa-solid fa-receipt text-[11px]"></i> <span class="text-[11px]">ইনভয়েস</span>
+                                </a>
+                            </div>
+                            <button type="button" data-action="delete" data-order-id="${order.id}" class="h-8 w-8 rounded-lg hover:bg-rose-50 text-slate-400 hover:text-rose-600 flex items-center justify-center transition active:scale-95 cursor-pointer shrink-0" title="ডিলিট">
+                                <i class="fa-solid fa-trash text-xs"></i>
+                            </button>
+                        </div>
                     </div>
                 `;
 

@@ -68,6 +68,10 @@ declare(strict_types=1);
         <button type="button" onclick="applyCourierSearch()" class="px-3 py-1.5 bg-orange-600 hover:bg-orange-700 text-white rounded-xl text-xs font-bold shadow-xs transition shrink-0">
             <span data-i18n="search">খুঁজুন</span>
         </button>
+        <button type="button" onclick="syncAllCourierParcels()" id="btnCourierSyncAll" class="px-3 py-1.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl text-xs font-bold shadow-xs transition shrink-0 flex items-center gap-1.5" title="সক্রিয় পার্সেলগুলোর লাইভ কুরিয়ার স্ট্যাটাস ও ডেলিভারি স্টেজ অটো-সিঙ্ক করুন">
+            <i class="fas fa-bolt text-[11px]" id="syncAllIcon"></i>
+            <span>অটো-সিঙ্ক</span>
+        </button>
         <button type="button" onclick="reloadCourierList()" class="w-8 h-8 rounded-xl border border-gray-200 hover:bg-gray-50 text-gray-600 flex items-center justify-center text-xs transition shrink-0" title="রিফ্রেশ" data-i18n-title="refresh">
             <i class="fas fa-sync" id="courierRefreshIcon"></i>
         </button>
