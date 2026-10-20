@@ -64,26 +64,26 @@ require_once __DIR__ . '/includes/header.php';
 ?>
 
 <div class="p-4 md:p-6 space-y-6">
-  <!-- Title & Action Bar Banner -->
-  <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-gradient-to-r from-slate-900 via-stone-900 to-amber-950 p-5 md:p-6 rounded-2xl border border-amber-900/40 shadow-lg text-white">
+  <!-- Title & Action Bar Banner: Orange-White Luxury Theme Header -->
+  <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-5 md:p-6 rounded-2xl border border-orange-200/80 shadow-xs">
     <div>
       <div class="flex items-center gap-2 mb-1">
-        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/30">
-          <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Misty Rani Shop
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-orange-50 text-orange-700 border border-orange-200">
+          <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Misty Rani Shop
         </span>
-        <span class="text-xs text-amber-200/60 font-medium">| Financial Intelligence</span>
+        <span class="text-xs text-slate-500 font-medium">| Financial Intelligence</span>
       </div>
-      <h1 class="text-xl md:text-2xl font-black text-white tracking-tight flex items-center gap-2">
-        <i class="fa-solid fa-chart-line text-amber-400"></i>
+      <h1 class="text-xl md:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+        <i class="fa-solid fa-chart-line text-orange-500"></i>
         <span>প্রফিট অ্যান্ড লস (P&L) ও আর্থিক খতিয়ান</span>
       </h1>
-      <p class="text-xs md:text-sm text-stone-300 mt-0.5">আসল বিক্রয়, পণ্যের কেনা খরচ, কুরিয়ার চার্জ, বিজ্ঞাপন ও নেট লাভের হিসাব।</p>
+      <p class="text-xs md:text-sm text-slate-500 mt-0.5">আসল বিক্রয়, পণ্যের কেনা খরচ, কুরিয়ার চার্জ, বিজ্ঞাপন ও নেট লাভের হিসাব।</p>
     </div>
     <div class="flex items-center gap-2 flex-wrap">
       <!-- Quick Filter Pills -->
-      <a href="?range=today" class="px-3 py-1.5 rounded-xl text-xs font-bold transition <?= $range === 'today' ? 'bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow-xs' : 'bg-stone-800 text-stone-300 hover:bg-stone-700 border border-stone-700' ?>">আজকে</a>
-      <a href="?range=last_7_days" class="px-3 py-1.5 rounded-xl text-xs font-bold transition <?= $range === 'last_7_days' ? 'bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow-xs' : 'bg-stone-800 text-stone-300 hover:bg-stone-700 border border-stone-700' ?>">গত ৭ দিন</a>
-      <a href="?range=this_month" class="px-3 py-1.5 rounded-xl text-xs font-bold transition <?= $range === 'this_month' ? 'bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow-xs' : 'bg-stone-800 text-stone-300 hover:bg-stone-700 border border-stone-700' ?>">এই মাস</a>
+      <a href="?range=today" class="px-3 py-1.5 rounded-xl text-xs font-bold transition <?= $range === 'today' ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-xs' : 'bg-orange-50/60 text-slate-700 hover:bg-orange-100 border border-orange-200' ?>">আজকে</a>
+      <a href="?range=last_7_days" class="px-3 py-1.5 rounded-xl text-xs font-bold transition <?= $range === 'last_7_days' ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-xs' : 'bg-orange-50/60 text-slate-700 hover:bg-orange-100 border border-orange-200' ?>">গত ৭ দিন</a>
+      <a href="?range=this_month" class="px-3 py-1.5 rounded-xl text-xs font-bold transition <?= $range === 'this_month' ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-xs' : 'bg-orange-50/60 text-slate-700 hover:bg-orange-100 border border-orange-200' ?>">এই মাস</a>
       <button onclick="document.getElementById('spendModal').classList.remove('hidden')" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-700 text-white text-xs font-bold hover:from-emerald-700 hover:to-teal-800 shadow-md transition active:scale-95 flex items-center gap-1.5 cursor-pointer">
         <i class="fa-solid fa-plus text-[10px]"></i> খরচ / Ad Spend যোগ করুন
       </button>

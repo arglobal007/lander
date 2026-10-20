@@ -42,25 +42,25 @@ require_once __DIR__ . '/includes/header.php';
 ?>
 
 <div class="p-4 md:p-6 space-y-6 max-w-7xl mx-auto">
-    <!-- Header Banner -->
-    <div class="bg-gradient-to-r from-slate-900 via-stone-900 to-amber-950 p-5 md:p-6 rounded-2xl border border-amber-900/40 shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4 text-white">
+    <!-- Header Banner: Orange-White Luxury Theme Header -->
+    <div class="bg-white p-5 md:p-6 rounded-2xl border border-orange-200/80 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
             <div class="flex items-center gap-2 mb-1">
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Misty Rani Shop
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-orange-50 text-orange-700 border border-orange-200">
+                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Misty Rani Shop
                 </span>
-                <span class="text-xs text-amber-200/60 font-medium">| Shield Armor</span>
+                <span class="text-xs text-slate-500 font-medium">| Shield Armor</span>
             </div>
-            <h1 class="text-xl md:text-2xl font-black text-white tracking-tight flex items-center gap-2">
-                <i class="fa-solid fa-shield-halved text-amber-400"></i>
+            <h1 class="text-xl md:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+                <i class="fa-solid fa-shield-halved text-orange-500"></i>
                 <span>অ্যান্টি-ফ্রড ও ব্লকলিস্ট কমান্ড সেন্টার</span>
             </h1>
-            <p class="text-xs md:text-sm text-stone-300 mt-0.5">ক্ষতিকারক আইপি, ফেক ফোন নম্বর ও ডিভাইস ব্লকলিস্ট পরিচালনা ও আক্রমণ প্রতিরোধ।</p>
+            <p class="text-xs md:text-sm text-slate-500 mt-0.5">ক্ষতিকারক আইপি, ফেক ফোন নম্বর ও ডিভাইস ব্লকলিস্ট পরিচালনা ও আক্রমণ প্রতিরোধ।</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-            <a href="fraud_disputes.php" class="px-3.5 py-2 rounded-xl bg-rose-950/80 border border-rose-800 text-xs font-bold text-rose-200 hover:bg-rose-900 transition"><i class="fa-solid fa-scale-balanced mr-1 text-amber-400"></i> কুরিয়ার বিরোধ</a>
-            <a href="orders.php" class="px-3.5 py-2 rounded-xl border border-stone-700 bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-bold transition"><i class="fa-solid fa-box-archive mr-1 text-amber-400"></i> অর্ডার হাব</a>
-            <button onclick="location.reload()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white text-xs font-bold transition active:scale-95 cursor-pointer"><i class="fa-solid fa-rotate mr-1"></i> রিফ্রেশ</button>
+            <a href="fraud_disputes.php" class="px-3.5 py-2 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-700 hover:bg-rose-100 transition"><i class="fa-solid fa-scale-balanced mr-1 text-rose-500"></i> কুরিয়ার বিরোধ</a>
+            <a href="orders.php" class="px-3.5 py-2 rounded-xl border border-orange-200 bg-orange-50/60 hover:bg-orange-100 text-orange-800 text-xs font-bold transition"><i class="fa-solid fa-box-archive mr-1 text-orange-600"></i> অর্ডার হাব</a>
+            <button onclick="location.reload()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white text-xs font-bold transition active:scale-95 cursor-pointer shadow-xs"><i class="fa-solid fa-rotate mr-1"></i> রিফ্রেশ</button>
         </div>
     </div>
 

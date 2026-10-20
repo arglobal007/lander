@@ -57,26 +57,26 @@ require_once __DIR__ . '/includes/header.php';
 ?>
 
 <div class="p-4 md:p-6 space-y-6 max-w-7xl mx-auto">
-    <!-- Header Banner -->
-    <div class="bg-gradient-to-r from-slate-900 via-stone-900 to-amber-950 p-5 md:p-6 rounded-2xl border border-amber-900/40 shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4 text-white">
+    <!-- Header Banner: Orange-White Luxury Theme Header -->
+    <div class="bg-white p-5 md:p-6 rounded-2xl border border-orange-200/80 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
             <div class="flex items-center gap-2 mb-1">
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Misty Rani Shop
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-orange-50 text-orange-700 border border-orange-200">
+                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Misty Rani Shop
                 </span>
-                <span class="text-xs text-amber-200/60 font-medium">| Multi-Branch Intelligence</span>
+                <span class="text-xs text-slate-500 font-medium">| Multi-Branch Intelligence</span>
             </div>
-            <h1 class="text-xl md:text-2xl font-black text-white tracking-tight flex items-center gap-2">
-                <i class="fa-solid fa-code-branch text-amber-400"></i>
+            <h1 class="text-xl md:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+                <i class="fa-solid fa-code-branch text-orange-500"></i>
                 <span>মাল্টি-ব্রাঞ্চ লাভ-লস ও অ্যান্টি-ফ্রড কমান্ড সেন্টার</span>
             </h1>
-            <p class="text-xs md:text-sm text-stone-300 mt-0.5">যশোর ও ঢাকা ব্রাঞ্চের পৃথক পারফরম্যান্স, লাভ-লস, ডেলিভারি কোয়ালিটি ও লিকেজ ওয়াচডগ।</p>
+            <p class="text-xs md:text-sm text-slate-500 mt-0.5">যশোর ও ঢাকা ব্রাঞ্চের পৃথক পারফরম্যান্স, লাভ-লস, ডেলিভারি কোয়ালিটি ও লিকেজ ওয়াচডগ।</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-            <a href="courier_hub.php" class="px-3.5 py-2 rounded-xl border border-stone-700 bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-bold transition">
-                <i class="fa-solid fa-arrow-left mr-1 text-amber-400"></i> কুরিয়ার হাব
+            <a href="courier_hub.php" class="px-3.5 py-2 rounded-xl border border-orange-200 bg-orange-50/60 hover:bg-orange-100 text-orange-800 text-xs font-bold transition">
+                <i class="fa-solid fa-arrow-left mr-1 text-orange-600"></i> কুরিয়ার হাব
             </a>
-            <a href="branch_analytics.php?sync_pathao=1" class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-md transition active:scale-95 cursor-pointer">
+            <a href="branch_analytics.php?sync_pathao=1" class="px-4 py-2 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs transition active:scale-95 cursor-pointer">
                 <i class="fa-solid fa-rotate mr-1"></i> <span>Pathao স্টোর সিঙ্ক</span>
             </a>
         </div>

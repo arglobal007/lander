@@ -82,22 +82,22 @@ require_once __DIR__ . '/includes/header.php';
 ?>
 
 <div class="space-y-4 sm:space-y-6">
-    <!-- Header Banner: Fashion Luxury Header -->
-    <div class="bg-gradient-to-r from-slate-950 via-slate-900 to-orange-950 rounded-2xl sm:rounded-3xl p-4 sm:p-6 text-white shadow-lg border border-orange-500/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+    <!-- Header Banner: Orange-White Luxury Theme Header -->
+    <div class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-orange-200/80 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
             <div class="flex items-center gap-2 mb-1.5">
-                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-orange-400/20 text-orange-300 border border-orange-400/30 flex items-center gap-1.5">
-                    <i class="fa-solid fa-clone text-orange-400"></i> DUPLICATE RADAR
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-orange-50 text-orange-600 border border-orange-200 flex items-center gap-1.5">
+                    <i class="fa-solid fa-clone text-orange-500"></i> DUPLICATE RADAR
                 </span>
-                <span class="text-xs text-slate-400">• সন্দেহ বক্স ও মার্জ কন্ট্রোল</span>
+                <span class="text-xs text-slate-500 font-medium">• সন্দেহ দূর ও মার্জ কন্ট্রোল</span>
             </div>
-            <h1 class="text-xl sm:text-2xl font-black text-white flex items-center gap-2">
-                <i class="fa-solid fa-shield-halved text-orange-400"></i>
+            <h1 class="text-xl sm:text-2xl font-black text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-shield-halved text-orange-500"></i>
                 <span>ডুপ্লিকেট অর্ডার রিভিউ ও সুরক্ষা</span>
             </h1>
-            <p class="text-xs text-slate-300 mt-1 max-w-2xl">একই কাস্টমারের একাধিক অর্ডার পাশাপাশি তুলনা করুন। গ্রাহককে সরাসরি কল বা হোয়াটসঅ্যাপ করে নিশ্চিত হয়ে ১-ক্লিকে মার্জ বা বাতিল করুন।</p>
+            <p class="text-xs text-slate-500 mt-1 max-w-2xl">একই কাস্টমারের একাধিক অর্ডার পাশাপাশি তুলনা করুন। গ্রাহককে সরাসরি কল বা হোয়াটসঅ্যাপ করে নিশ্চিত হয়ে ১-ক্লিকে মার্জ বা বাতিল করুন।</p>
         </div>
-        <a href="orders.php" class="inline-flex items-center gap-2 px-3.5 py-2 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-bold transition shrink-0 active:scale-95">
+        <a href="orders.php" class="inline-flex items-center gap-2 px-3.5 py-2 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white rounded-xl text-xs font-bold transition shrink-0 active:scale-95 shadow-sm">
             <i class="fa-solid fa-arrow-left"></i> <span>অর্ডারে ফিরুন</span>
         </a>
     </div>
