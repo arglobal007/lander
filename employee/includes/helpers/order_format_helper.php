@@ -39,10 +39,15 @@ if (!function_exists('employee_parse_order_meta')) {
             } elseif (preg_match('/^(?:ঢাকার মধ্যে ডেলিভারি|ঢাকার বাইরে ডেলিভারি|ডেলিভারি চার্জ|ডেলিভারি অপশন|ফ্রি ডেলিভারি)/iu', $lineTrim)) {
                 $deliveryLabel = $lineTrim;
                 $capturingNote = false;
+            } elseif (preg_match('/^(?:নাম|গ্রাহকের নাম|গ্রাহক|কাস্টমার নাম|কাস্টমার|Name)\s*[-:：ঃ=]/iu', $lineTrim)) {
+                $capturingNote = false;
+            } elseif (preg_match('/^(?:মোবাইল|ফোন|নাম্বার|Mobile|Phone|Contact)\s*[-:：ঃ=]/iu', $lineTrim)) {
+                $capturingNote = false;
             } elseif ($capturingNote) {
                 $noteLines[] = $lineTrim;
             } else {
-                $cleanAddressLines[] = $lineTrim;
+                $cleanLine = preg_replace('/^(?:ঠিকানা|এড্রেস|সম্পূর্ণ ঠিকানা|ডেলিভারি ঠিকানা|Address)\s*[-:：ঃ=]?\s*/iu', '', $lineTrim);
+                if ($cleanLine !== '') $cleanAddressLines[] = $cleanLine;
             }
         }
 
@@ -74,8 +79,14 @@ if (!function_exists('employee_parse_order_meta')) {
             }
         }
 
+        if (preg_match('/^https?:\/\//i', $size)) $size = '';
+        if (preg_match('/^https?:\/\//i', $color)) $color = '';
+
+        $cleanAddr = implode(', ', $cleanAddressLines) ?: $rawAddress;
+        $cleanAddr = preg_replace('/^(?:ঠিকানা|এড্রেস|সম্পূর্ণ ঠিকানা|ডেলিভারি ঠিকানা|Address)\s*[-:：ঃ=]?\s*/iu', '', $cleanAddr);
+
         return [
-            'clean_address'  => implode(', ', $cleanAddressLines) ?: $rawAddress,
+            'clean_address'  => trim($cleanAddr, " ,\t\n\r"),
             'size'           => $size,
             'color'          => $color,
             'note'           => $extractedNote,
@@ -117,6 +128,15 @@ if (!function_exists('employee_detect_variant')) {
     }
 }
 
+if (!function_exists('employee_clean_customer_name')) {
+    function employee_clean_customer_name(string $raw): string
+    {
+        $clean = preg_replace('/^(?:নাম|গ্রাহকের নাম|গ্রাহক|কাস্টমার নাম|কাস্টমার|Name|Customer)\s*[-:：ঃ=]?\s*/iu', '', trim($raw));
+        $clean = preg_replace('/\s+/', ' ', (string)$clean);
+        return trim($clean, " -•,:\t\n\r");
+    }
+}
+
 if (!function_exists('employee_clean_phone')) {
     function employee_clean_phone(string $raw): string
     {
@@ -124,6 +144,8 @@ if (!function_exists('employee_clean_phone')) {
         if (str_starts_with($digits, '8801') && strlen($digits) === 13) {
             $digits = substr($digits, 2);
         } elseif (str_starts_with($digits, '880') && strlen($digits) === 13) {
+            $digits = substr($digits, 2);
+        } elseif (str_starts_with($digits, '88') && strlen($digits) === 13) {
             $digits = substr($digits, 2);
         } elseif (strlen($digits) === 10 && str_starts_with($digits, '1')) {
             $digits = '0' . $digits;
@@ -135,11 +157,16 @@ if (!function_exists('employee_clean_phone')) {
 if (!function_exists('employee_build_copy_text')) {
     function employee_build_copy_text(array $order, array $itemsTextList, array $meta): string
     {
-        $customerName = trim((string)($order['customer_name'] ?? ''));
+        $customerName = employee_clean_customer_name((string)($order['customer_name'] ?? ''));
         $phone = employee_clean_phone((string)($order['customer_phone'] ?? ''));
         
         $address = trim((string)($meta['clean_address'] ?: ($order['shipping_address'] ?? '')));
-        $address = preg_replace('/\s*\((?:ডেলিভারি চার্জ|ডেলিভারি অপশন|ঢাকার মধ্যে|ঢাকার বাইরে)[^)]*\)/iu', '', $address);
+        $address = preg_replace('/\b(?:নাম|গ্রাহক|Name|Customer)\s*[-:：ঃ=]\s*[^,\r\n]+(?:,\s*)?/iu', '', $address);
+        $address = preg_replace('/\b(?:মোবাইল|ফোন|নাম্বার|Phone|Mobile)\s*[-:：ঃ=]\s*[^,\r\n]+(?:,\s*)?/iu', '', $address);
+        $address = preg_replace('/^(?:ঠিকানা|এড্রেস|সম্পূর্ণ ঠিকানা|ডেলিভারি ঠিকানা|Address)\s*[-:：ঃ=]?\s*/iu', '', $address);
+        $address = preg_replace('/,\s*(?:ঠিকানা|এড্রেস|Address)\s*[-:：ঃ=]?\s*/iu', ', ', $address);
+        $address = preg_replace('/\s*\((?:ডেলিভারি চার্জ|ডেলিভারি অপশন|ঢাকার মধ্যে|ঢাকার বাইরে|ফ্রি ডেলিভারি)[^)]*\)/iu', '', $address);
+        $address = preg_replace('/\s*(?:ডেলিভারি চার্জ|ডেলিভারি অপশন|ঢাকার মধ্যে|ঢাকার বাইরে|ফ্রি ডেলিভারি)[^\r\n,]*/iu', '', $address);
         $address = preg_replace('/\s*,\s*,+/', ',', $address);
         $address = trim($address, " ,\t\n\r");
         
@@ -150,15 +177,18 @@ if (!function_exists('employee_build_copy_text')) {
         foreach ($itemsTextList as $item) {
             $itemStr = trim((string)$item);
             if ($itemStr === '') continue;
+            $itemStr = preg_replace('/(?:-\s*)?https?:\/\/[^\s\]\)\>]+/iu', '', $itemStr);
             $itemStr = preg_replace('/^[•\s\-\*🎁🛍️📦]+\s*/u', '', $itemStr);
             $itemStr = preg_replace('/\s+(?:-\s*)?\d{2,6}\s*(?:TK|টাকা)\s*(?=[(\[])/iu', ' ', $itemStr);
             $itemStr = preg_replace('/\s+(?:-\s*)?\d{2,6}\s*(?:TK|টাকা)\s*$/iu', '', $itemStr);
             $itemStr = preg_replace('/\s*-\s*\d{2,6}\s*(?:TK|টাকা)?\s*$/iu', '', $itemStr);
             $itemStr = preg_replace('/\s+/', ' ', $itemStr);
-            $cleanedItems[] = trim($itemStr);
+            $itemStr = trim($itemStr, " -•,");
+            if ($itemStr !== '') $cleanedItems[] = $itemStr;
         }
 
         $sizeVal = trim((string)($meta['size'] ?? ''));
+        if (preg_match('/^https?:\/\//i', $sizeVal)) $sizeVal = '';
         if ($sizeVal !== '') {
             $hasSizeInItems = false;
             foreach ($cleanedItems as $ci) {
@@ -173,6 +203,7 @@ if (!function_exists('employee_build_copy_text')) {
         }
 
         $colorVal = trim((string)($meta['color'] ?? ''));
+        if (preg_match('/^https?:\/\//i', $colorVal)) $colorVal = '';
         if ($colorVal !== '') {
             $hasColorInItems = false;
             foreach ($cleanedItems as $ci) {
@@ -199,6 +230,8 @@ if (!function_exists('employee_build_copy_text')) {
         $parts = [$customerName, $phone, $address, $productsBlock, $codLine];
         if (!empty($meta['note'])) {
             $noteText = trim((string)$meta['note']);
+            $noteText = preg_replace('/(?:কর্মী|পেজ|স্টোর|Employee|Store|Landing Page)\s*:\s*[^|]+(?:\|\s*)?/iu', '', $noteText);
+            $noteText = trim($noteText, " |-\t\n\r");
             if ($noteText !== '') {
                 $parts[] = "নোট: {$noteText}";
             }

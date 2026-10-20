@@ -54,23 +54,28 @@ class OrderModificationCopyHelper
 
     public static function buildCourierCopy(string $name, string $phone, string $addr, array $items, float $total, string $note = '', string $size = '', string $color = ''): string
     {
+        $cleanName = preg_replace('/^(?:নাম|গ্রাহকের নাম|গ্রাহক|কাস্টমার|Name)\s*[-:：ঃ=]?\s*/iu', '', trim($name));
         $cleanPhone = preg_replace('/\D+/', '', $phone);
         if (str_starts_with($cleanPhone, '880') || str_starts_with($cleanPhone, '88')) $cleanPhone = substr($cleanPhone, 2);
         if (!str_starts_with($cleanPhone, '0')) $cleanPhone = '0' . $cleanPhone;
 
+        $cleanAddr = preg_replace('/^(?:ঠিকানা|এড্রেস|Address)\s*[-:：ঃ=]?\s*/iu', '', trim($addr));
+
         $pLines = [];
         foreach ($items as $it) {
-            $pn = (string)($it['name'] ?? 'Product');
+            $pn = preg_replace('/(?:-\s*)?https?:\/\/[^\s\]\)\>]+/iu', '', (string)($it['name'] ?? 'Product'));
             $q = (int)($it['quantity'] ?? 1);
-            $line = "{$pn} × {$q}";
-            if ($size !== '') $line .= " [সাইজ: {$size}]";
-            if ($color !== '') $line .= " [কালার: {$color}]";
+            $line = trim($pn) . " × {$q}";
+            if ($size !== '' && !preg_match('/^https?:\/\//i', $size)) $line .= " [সাইজ: {$size}]";
+            if ($color !== '' && !preg_match('/^https?:\/\//i', $color)) $line .= " [কালার: {$color}]";
             $pLines[] = $line;
         }
-        $parts = [$name, $cleanPhone, $addr, implode("
-", $pLines), "COD: ৳" . number_format($total, 0)];
-        if ($note !== '') $parts[] = "নোট: {$note}";
-        return implode("
-", array_filter($parts, static fn($v) => trim((string)$v) !== ''));
+        $parts = [$cleanName, $cleanPhone, $cleanAddr, implode("\n", $pLines), "COD: ৳" . number_format($total, 0)];
+        if ($note !== '') {
+            $cleanNote = preg_replace('/(?:কর্মী|পেজ|স্টোর|Employee|Store|Landing Page)\s*:\s*[^|]+(?:\|\s*)?/iu', '', $note);
+            $cleanNote = trim($cleanNote, " |-\t\n\r");
+            if ($cleanNote !== '') $parts[] = "নোট: {$cleanNote}";
+        }
+        return implode("\n", array_filter($parts, static fn($v) => trim((string)$v) !== ''));
     }
 }

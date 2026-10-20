@@ -91,7 +91,11 @@
             const address = document.querySelector('.bg-gray-50.p-3')?.textContent?.trim() || '';
             const total = document.querySelector('strong.text-orange-600')?.textContent?.trim() || '';
 
-            const summary = `📦 কাস্টমার: ${name}\n📞 মোবাইল: ${phone}\n📍 ঠিকানা: ${address}\n💰 মোট বিল: ${total}`;
+            const cleanName = name.replace(/^(?:নাম|গ্রাহকের নাম|কাস্টমার|Name)\s*[-:：ঃ=]?\s*/i, '');
+            const cleanPhone = phone.replace(/^880?/, '0');
+            const cleanAddr = address.replace(/^(?:ঠিকানা|এড্রেস|Address)\s*[-:：ঃ=]?\s*/i, '');
+            const cleanTotal = total ? `COD: ${total}` : '';
+            const summary = [cleanName, cleanPhone, cleanAddr, cleanTotal].filter(Boolean).join('\n');
             copyToClipboard(summary, 'অর্ডারের বিবরণ কপি হয়েছে!');
         }
     }
