@@ -30,10 +30,10 @@ class EmployeeAdminPerformanceHelper
                 LEFT JOIN landing_page_assignments AS lpa ON lpa.employee_id = e.id
                 LEFT JOIN landing_pages AS lp ON lp.id = lpa.landing_page_id
                 LEFT JOIN orders AS o ON (
-                    (o.assigned_employee_id = e.id OR (
-                        (o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0)
-                        AND (o.source_landing_page_id = lp.id OR ((o.source_landing_page_id IS NULL OR o.source_landing_page_id = 0) AND o.source_filename = lp.filename))
-                    ))
+                    (o.assigned_employee_id = e.id 
+                     OR EXISTS (SELECT 1 FROM order_assignments oa WHERE oa.employee_id = e.id AND oa.order_id = o.id)
+                     OR (o.source_landing_page_id = lp.id OR ((o.source_landing_page_id IS NULL OR o.source_landing_page_id = 0) AND o.source_filename = lp.filename))
+                    )
                     AND {$tCond} AND (o.deleted_at IS NULL)
                 )
                 WHERE e.tenant_id = :emp_tid GROUP BY e.id, e.name, e.email ORDER BY e.name ASC";

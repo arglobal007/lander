@@ -133,7 +133,7 @@ class EmployeePerformanceService
                 $pageScopeSql = ''; $pageScopeParams = [];
                 if (!empty($assignedPageIds)) {
                     $ph = implode(',', array_fill(0, count($assignedPageIds), '?'));
-                    $pageScopeSql = " OR ((o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0) AND o.source_landing_page_id IN ({$ph}))";
+                    $pageScopeSql = " OR o.source_landing_page_id IN ({$ph})";
                     $pageScopeParams = array_values(array_map('intval', $assignedPageIds));
                 }
 

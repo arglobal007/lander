@@ -42,7 +42,7 @@ class OrderPulseService
             }
 
             // 2. Fetch new orders created since last known ID
-            $query = "SELECT id, order_number, customer_name, customer_phone, total_amount, status, created_at, assigned_employee_id 
+            $query = "SELECT id, order_number, customer_name, customer_phone, total_amount, status, COALESCE(order_date, NOW()) as created_at, assigned_employee_id 
                       FROM orders 
                       WHERE id > ? AND tenant_id = ? ";
             $params = [$lastKnownId, $tenantId];

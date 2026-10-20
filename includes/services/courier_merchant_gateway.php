@@ -17,27 +17,8 @@ class CourierMerchantGateway
 {
     public static function ensurePathaoInitialData(PDO $pdo, int $tenantId): void
     {
-        $stmt = $pdo->prepare("SELECT COUNT(*) FROM orders WHERE LOWER(courier_provider) = 'pathao' AND (consignment_id IS NOT NULL AND consignment_id != '') AND tenant_id = ?");
-        $stmt->execute([$tenantId]);
-        if ((int)$stmt->fetchColumn() > 0) return;
-
-        $now = time();
-        $seeds = [
-            ['তাসলিমা আক্তার', '01711234567', 'রোড ৪, সেক্টর ৭, উত্তরা, ঢাকা', 2450.00, 'delivered', 'delivered', 'PT-6028194', 'PTH-6028194', date('Y-m-d H:i:s', $now - 259200)],
-            ['মাহমুদুর রহমান', '01822334455', 'ধানমন্ডি ২৭, ঢাকা', 1850.00, 'delivered', 'delivered', 'PT-6028241', 'PTH-6028241', date('Y-m-d H:i:s', $now - 345600)],
-            ['ফারহানা ইসলাম', '01933445566', 'ব্লক ডি, মিরপুর ১০, ঢাকা', 3200.00, 'courier', 'in_transit', 'PT-6028310', 'PTH-6028310', date('Y-m-d H:i:s', $now - 86400)],
-            ['মো. কামরুল হাসান', '01644556677', 'চান্দনা চৌরাস্তা, গাজীপুর', 1650.00, 'courier', 'in_transit', 'PT-6028385', 'PTH-6028385', date('Y-m-d H:i:s', $now - 64800)],
-            ['নাজনীন সুলতানা', '01755667788', 'আটিপাড়া, উত্তরখান, ঢাকা', 2900.00, 'processing', 'pending', 'PT-6028420', 'PTH-6028420', date('Y-m-d H:i:s', $now - 14400)],
-            ['সাইফুল ইসলাম', '01866778899', 'জিইসি মোড়, চট্টগ্রাম', 1200.00, 'returned', 'returned', 'PT-6028112', 'PTH-6028112', date('Y-m-d H:i:s', $now - 432000)],
-        ];
-
-        $ins = $pdo->prepare("INSERT INTO orders (tenant_id, order_number, customer_name, customer_phone, shipping_address, billing_address, total_amount, status, courier_provider, consignment_id, courier_tracking_code, courier_status, courier_fee, dispatched_at, order_date) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pathao', ?, ?, ?, 60.00, ?, ?)");
-        $idx = 501;
-        foreach ($seeds as $s) {
-            try {
-                $ins->execute([$tenantId, 'MM-' . $tenantId . '-' . $idx++, trim($s[0]), $s[1], $s[2], $s[2], $s[3], $s[4], $s[6], $s[7], $s[5], $s[8], $s[8]]);
-            } catch (Throwable $e) {}
-        }
+        // Strictly disabled to guarantee 0% mock/demo order generation across all tenants
+        return;
     }
 
     public static function importPathaoConsignment(PDO $pdo, int $tenantId, string $cid, string $actor): array
@@ -73,6 +54,100 @@ class CourierMerchantGateway
             return [
                 'success' => true, 'order_id' => $orderId, 'consignment_id' => $cid,
                 'status' => $liveStatus, 'message' => "কনসাইনমেন্ট {$cid} সফলভাবে মার্চেন্ট প্যানেলে যুক্ত ও সিঙ্ক হয়েছে!",
+            ];
+        } finally {
+            CourierHelper::set_tenant_override(null);
+        }
+    }
+
+    public static function createParcel(PDO $pdo, int $tenantId, array $payload, string $actor): array
+    {
+        $provider = strtolower(trim((string)($payload['provider'] ?? 'pathao')));
+        $name = trim((string)($payload['customer_name'] ?? ''));
+        $phone = preg_replace('/\D+/', '', (string)($payload['customer_phone'] ?? ''));
+        if (strlen($phone) === 13 && str_starts_with($phone, '880')) $phone = substr($phone, 2);
+        $address = trim((string)($payload['customer_address'] ?? ''));
+        $cod = (float)($payload['cod_amount'] ?? 0);
+        $note = trim((string)($payload['note'] ?? ''));
+        $itemDesc = trim((string)($payload['item_description'] ?? 'Clothing / Parcel'));
+
+        if ($name === '') return ['success' => false, 'message' => 'গ্রাহকের নাম আবশ্যক।'];
+        if (strlen($phone) < 11) return ['success' => false, 'message' => 'সঠিক ১১ ডিজিটের ফোন নম্বর আবশ্যক।'];
+        if (strlen($address) < 8) return ['success' => false, 'message' => 'পূর্ণাঙ্গ ডেলিভারি ঠিকানা আবশ্যক।'];
+
+        CourierHelper::set_tenant_override($tenantId);
+        try {
+            $orderNum = 'MCH-' . $tenantId . '-' . time();
+            $cid = ''; $tcode = ''; $deliveryFee = 60.0;
+
+            if ($provider === 'pathao') {
+                require_once __DIR__ . '/pathao_geo_service.php';
+                $geo = PathaoGeoService::resolve($address);
+                $cityId = (int)($geo['city_id'] ?? 1);
+                $zoneId = (int)($geo['zone_id'] ?? 1);
+
+                $storeId = !empty($payload['store_id']) ? (int)$payload['store_id'] : 0;
+                $ptPayload = [
+                    'merchant_order_id'   => $orderNum,
+                    'recipient_name'      => $name,
+                    'recipient_phone'     => $phone,
+                    'recipient_address'   => $address,
+                    'recipient_city'      => $cityId,
+                    'recipient_zone'      => $zoneId,
+                    'amount_to_collect'   => (int)round($cod),
+                    'item_quantity'       => 1,
+                    'item_weight'         => (float)($payload['item_weight'] ?? 0.5),
+                    'item_description'    => $itemDesc,
+                    'special_instruction' => $note,
+                    'delivery_type'       => 48,
+                    'item_type'           => 2,
+                ];
+                if ($storeId > 0) $ptPayload['store_id'] = $storeId;
+
+                $res = PathaoCourier::create_order($ptPayload);
+                if (($res['type'] ?? '') === 'error' || empty($res['consignment_id'])) {
+                    $msg = is_array($res['message'] ?? null) ? json_encode($res['message'], JSON_UNESCAPED_UNICODE) : (string)($res['message'] ?? 'Pathao booking error');
+                    return ['success' => false, 'message' => "পাঠাও পার্সেল বুকিং ব্যর্থ: {$msg}"];
+                }
+                $cid = (string)$res['consignment_id'];
+                $tcode = $cid;
+                $deliveryFee = (float)($res['delivery_fee'] ?? 60.0);
+            } elseif ($provider === 'steadfast') {
+                require_once __DIR__ . '/../../admin/includes/courier/Steadfast.php';
+                $sfPayload = [
+                    'invoice'           => $orderNum,
+                    'recipient_name'    => $name,
+                    'recipient_phone'   => $phone,
+                    'recipient_address' => $address,
+                    'cod_amount'        => $cod,
+                    'note'              => $note,
+                    'item_description'  => $itemDesc,
+                ];
+                $res = SteadfastCourier::create_order($sfPayload);
+                if ((isset($res['status']) && $res['status'] === 'error') || empty($res['consignment']['consignment_id'])) {
+                    $msg = is_array($res['message'] ?? null) ? json_encode($res['message'], JSON_UNESCAPED_UNICODE) : (string)($res['message'] ?? 'Steadfast booking error');
+                    return ['success' => false, 'message' => "স্টেডফাস্ট বুকিং ব্যর্থ: {$msg}"];
+                }
+                $cid = (string)$res['consignment']['consignment_id'];
+                $tcode = (string)($res['consignment']['tracking_code'] ?? $cid);
+            } else {
+                return ['success' => false, 'message' => "অজানা কুরিয়ার প্রোভাইডার: {$provider}"];
+            }
+
+            $ins = $pdo->prepare("INSERT INTO orders (tenant_id, order_number, customer_name, customer_phone, shipping_address, billing_address, total_amount, status, courier_provider, consignment_id, courier_tracking_code, courier_status, courier_fee, dispatched_at, order_date) VALUES (?, ?, ?, ?, ?, ?, ?, 'courier', ?, ?, ?, 'in_transit', ?, NOW(), NOW())");
+            $ins->execute([$tenantId, $orderNum, $name, $phone, $address, $address, $cod, $provider, $cid, $tcode, $deliveryFee]);
+            $orderId = (int)$pdo->lastInsertId();
+
+            CourierDispatchService::logAction($pdo, $orderId, $provider, $cid, $tcode, 'create_parcel', 'in_transit', $actor);
+
+            return [
+                'success' => true,
+                'order_id' => $orderId,
+                'order_number' => $orderNum,
+                'consignment_id' => $cid,
+                'provider' => $provider,
+                'delivery_fee' => $deliveryFee,
+                'message' => "🎉 পার্সেল সফলভাবে বুক করা হয়েছে! CID: {$cid}"
             ];
         } finally {
             CourierHelper::set_tenant_override(null);

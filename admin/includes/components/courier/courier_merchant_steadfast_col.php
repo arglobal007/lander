@@ -57,5 +57,18 @@ declare(strict_types=1);
                 </table>
             </div>
         </div>
+
+        <div class="p-3 hidden" id="sfPanelPayments">
+            <div class="overflow-x-auto max-h-80 border border-gray-100 rounded-xl">
+                <table class="w-full text-left text-xs">
+                    <thead class="bg-gray-50 text-gray-600 font-bold sticky top-0">
+                        <tr><th class="p-2.5">পেমেন্ট আইডি</th><th class="p-2.5 text-right">নেট পেইড</th><th class="p-2.5 text-center">মাধ্যম</th><th class="p-2.5 text-right">তারিখ</th></tr>
+                    </thead>
+                    <tbody id="sfPaymentsBody" class="divide-y divide-gray-100 bg-white">
+                        <tr><td colspan="4" class="p-4 text-center text-gray-400">লোড হচ্ছে...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
 </div>

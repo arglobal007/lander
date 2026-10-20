@@ -21,8 +21,19 @@
   } catch (_) {}
 
   // 2. AUTONOMOUS ZERO-TOUCH AUTO-UPDATER
-  let isUpdating = false, pendingUpdateVersion = null, lastCheckTime = 0;
+  let isUpdating = false, pendingUpdateVersion = null, lastCheckTime = 0, lastActiveTime = Date.now();
   const isOperationalWorkspace = Boolean(window.location.pathname.match(/\/(?:employee|admin|superadmin)(?:\/|$)/i));
+
+  // Clean URL parameter _v after successful reload to keep browser address clean
+  try {
+    if (window.location.search && window.location.search.includes('_v=')) {
+      setTimeout(() => {
+        const cleanUrl = new URL(window.location.href);
+        cleanUrl.searchParams.delete('_v');
+        window.history.replaceState({}, document.title, cleanUrl.toString());
+      }, 2000);
+    }
+  } catch (_) {}
 
   function getCurrentClientVersion() {
     const metaVer = document.querySelector('meta[name="app-version"]');
@@ -153,14 +164,19 @@
 
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') {
+      lastActiveTime = Date.now();
       if (pendingUpdateVersion && !isUserInteracting()) {
         executeReload(pendingUpdateVersion, true);
       }
     } else if (document.visibilityState === 'visible') {
+      const elapsedMs = Date.now() - lastActiveTime;
+      lastActiveTime = Date.now();
+      // Morning wake-up / long idle re-entry: force check if asleep > 30 minutes
+      const isMorningWakeup = elapsedMs > 30 * 60 * 1000;
       if (pendingUpdateVersion && !isUserInteracting()) {
         executeReload(pendingUpdateVersion, true);
       } else {
-        window.checkKbAppFreshness(true);
+        window.checkKbAppFreshness(isMorningWakeup || true);
       }
     }
   });
@@ -175,6 +191,6 @@
 
   window.addEventListener('online', () => window.checkKbAppFreshness(true));
 
-  setTimeout(() => window.checkKbAppFreshness(false), 2000);
-  setInterval(() => window.checkKbAppFreshness(false), 15000);
+  setTimeout(() => window.checkKbAppFreshness(false), 2500);
+  setInterval(() => window.checkKbAppFreshness(false), 45000);
 })();

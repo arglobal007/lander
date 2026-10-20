@@ -55,6 +55,7 @@
           gainNode.gain.exponentialRampToValueAtTime(n.gain, n.start + 0.04);
           gainNode.gain.exponentialRampToValueAtTime(0.0001, n.stop);
           osc.connect(gainNode); gainNode.connect(ctx.destination);
+          osc.onended = () => { try { osc.disconnect(); gainNode.disconnect(); } catch (_) {} };
           osc.start(n.start); osc.stop(n.stop);
         });
         navigator.vibrate?.([120, 80, 140]);
@@ -65,6 +66,7 @@
         gainNode.gain.setValueAtTime(0.2, now);
         gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
         osc.connect(gainNode); gainNode.connect(ctx.destination);
+        osc.onended = () => { try { osc.disconnect(); gainNode.disconnect(); } catch (_) {} };
         osc.start(now); osc.stop(now + 0.38);
         navigator.vibrate?.(40);
       }

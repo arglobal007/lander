@@ -17,6 +17,11 @@ $currentAdmin = baby_katha_current_admin() ?? [];
 $scope = lander_orders_scope($pdo, $currentAdmin);
 $csrfToken = lander_orders_csrf_token();
 
+// Release session write-lock early to ensure multi-tab navigation never waits on heavy order queries
+if (session_status() === PHP_SESSION_ACTIVE) {
+    session_write_close();
+}
+
 $activeTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
 if ($activeTenantId > 1 && !empty($_GET['repair_demo'])) {
     require_once __DIR__ . '/../includes/services/tenant_demo_seeder.php';
@@ -61,17 +66,23 @@ require_once __DIR__ . '/includes/header.php';
     data-status-map="<?php echo htmlspecialchars(json_encode($options['statuses'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), ENT_QUOTES, 'UTF-8'); ?>"
     data-api="orders_api.php"
 >
-    <!-- Page Header -->
-    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-3">
+    <!-- Page Header (Fashion-Grade Minimalist Command Bar) -->
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-5 gap-3.5">
         <div>
-            <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Order Management</h1>
-            <p class="text-xs sm:text-sm text-slate-500">Overview of all orders, courier dispatch & fulfillment</p>
+            <div class="flex items-center gap-2">
+                <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">অর্ডার ম্যানেজমেন্ট</h1>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-50 text-orange-700 border border-orange-200">
+                    <span class="w-1.5 h-1.5 rounded-full bg-orange-500 animate-pulse"></span> লাইভ ডেক
+                </span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">সকল অর্ডার প্রসেসিং, কুরিয়ার ডেসপ্যাচ ও ট্র্যাকিং কমান্ড সেন্টার</p>
         </div>
+
         <div class="w-full md:w-auto flex flex-col sm:flex-row sm:items-center gap-2.5">
             <?php $adminDisplayName = trim((string)($currentAdmin['name'] ?? '')) ?: (!empty($currentAdmin['admin_name']) ? (string)$currentAdmin['admin_name'] : 'Admin'); ?>
             <div class="flex items-center justify-between sm:justify-start gap-2">
-                <div class="bg-white px-3 py-1.5 rounded-xl shadow-xs text-xs text-gray-600 border border-slate-200 flex items-center gap-2">
-                    <span class="font-bold text-slate-900 truncate max-w-[140px]"><?php echo htmlspecialchars($adminDisplayName, ENT_QUOTES, 'UTF-8'); ?></span>
+                <div class="bg-white px-3 py-1.5 rounded-xl shadow-xs text-xs text-slate-700 border border-slate-200 flex items-center gap-2">
+                    <span class="font-black text-slate-900 truncate max-w-[140px]"><?php echo htmlspecialchars($adminDisplayName, ENT_QUOTES, 'UTF-8'); ?></span>
                     <span class="text-[10px] bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full font-black uppercase"><?php echo htmlspecialchars($scope['role'] !== '' ? $scope['role'] : 'admin', ENT_QUOTES, 'UTF-8'); ?></span>
                 </div>
                 <div class="bg-white px-3 py-1.5 rounded-xl shadow-xs text-xs font-bold text-slate-600 border border-slate-200 hidden lg:flex items-center gap-1.5">
@@ -80,22 +91,22 @@ require_once __DIR__ . '/includes/header.php';
                 </div>
             </div>
             
-            <!-- Action Toolbar (Grid on Mobile, Flex on Desktop) -->
-            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
-                <a href="courier_hub.php" class="bg-orange-600 hover:bg-orange-700 text-white px-3 sm:px-4 py-2 rounded-xl shadow-xs transition text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 active:scale-98">
-                    <i class="fa-solid fa-truck-fast"></i> <span data-i18n="btn_courier_hub"><?= lander_t('btn_courier_hub', 'Courier Hub', 'কুরিয়ার হাব') ?></span>
-                </a>
-                <button type="button" onclick="openManualOrderModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 sm:px-4 py-2 rounded-xl shadow-xs transition text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 active:scale-98">
-                    <i class="fa-solid fa-plus-circle"></i> <span data-i18n="btn_new_order"><?= lander_t('btn_new_order', '+ New Order', '+ নতুন অর্ডার') ?></span>
+            <!-- Action Toolbar (Streamlined Unified Palette) -->
+            <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto w-full sm:w-auto pb-1 sm:pb-0">
+                <button type="button" onclick="openManualOrderModal()" class="flex-1 sm:flex-initial bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 hover:from-orange-600 hover:to-amber-600 text-white px-3 sm:px-4 py-2 rounded-xl shadow-xs hover:shadow-sm transition text-xs font-black flex items-center justify-center gap-1.5 active:scale-95 shrink-0 cursor-pointer">
+                    <i class="fa-solid fa-plus-circle"></i> <span>+ নতুন অর্ডার</span>
                 </button>
-                <a href="bulk_orders.php?tab=bulk" class="bg-rose-600 hover:bg-rose-700 text-white px-3 sm:px-4 py-2 rounded-xl shadow-xs transition text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 active:scale-98">
-                    <i class="fa-solid fa-bolt"></i> <span data-i18n="btn_bulk_entry"><?= lander_t('btn_bulk_entry', 'Mega Paste', 'মেগা পেস্ট') ?></span>
+                <a href="courier_hub.php" class="bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 px-3 py-2 rounded-xl shadow-2xs hover:shadow-xs transition text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95 shrink-0">
+                    <i class="fa-solid fa-truck-fast text-orange-600"></i> <span>কুরিয়ার হাব</span>
                 </a>
-                <button type="button" class="bg-slate-800 text-white px-3 sm:px-4 py-2 rounded-xl shadow-xs hover:bg-slate-700 transition text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 active:scale-98" data-modal-toggle="fraudCheckModal">
-                    <i class="fa-solid fa-shield-halved"></i> <span>Fraud Check</span>
+                <a href="bulk_orders.php?tab=bulk" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-2.5 sm:px-3 py-2 rounded-xl shadow-2xs transition text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95 shrink-0" title="মেগা পেস্ট বাল্ক এন্ট্রি">
+                    <i class="fa-solid fa-bolt text-amber-500"></i> <span class="hidden sm:inline">মেগা পেস্ট</span>
+                </a>
+                <button type="button" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-2.5 sm:px-3 py-2 rounded-xl shadow-2xs transition text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95 shrink-0 cursor-pointer" data-modal-toggle="fraudCheckModal" title="ফ্রড ও আরটিও চেক">
+                    <i class="fa-solid fa-shield-halved text-purple-600"></i> <span class="hidden sm:inline">ফ্রড চেক</span>
                 </button>
-                <button type="button" class="col-span-2 sm:col-span-1 bg-emerald-600 hover:bg-emerald-700 text-white px-3 sm:px-4 py-2 rounded-xl shadow-xs transition text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 active:scale-98" data-modal-toggle="exportOrdersModal">
-                    <i class="fa-solid fa-file-arrow-down"></i> <span>Export Orders</span>
+                <button type="button" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-2.5 sm:px-3 py-2 rounded-xl shadow-2xs transition text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95 shrink-0 cursor-pointer" data-modal-toggle="exportOrdersModal" title="এক্সপোর্ট অর্ডার্স">
+                    <i class="fa-solid fa-file-arrow-down text-emerald-600"></i> <span class="hidden sm:inline">এক্সপোর্ট</span>
                 </button>
             </div>
         </div>

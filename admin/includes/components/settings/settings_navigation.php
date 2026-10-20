@@ -22,11 +22,11 @@ declare(strict_types=1);
 </div>
 
 <aside class="hidden lg:block lg:w-64 flex-shrink-0">
-    <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 space-y-3">
-        <div class="pb-3 border-b border-slate-100">
-            <p class="text-[10px] font-semibold uppercase tracking-[0.5em] text-indigo-400">Navigation</p>
-            <h2 class="text-base font-semibold text-slate-900">Settings Sidebar</h2>
-            <p class="text-xs text-slate-500">Jump between configuration areas.</p>
+    <div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-3.5 space-y-2">
+        <div class="pb-2.5 border-b border-slate-100">
+            <p class="text-[10px] font-bold uppercase tracking-[0.3em] text-orange-500">Navigation</p>
+            <h2 class="text-sm font-black text-slate-900">সেটিংস মেনু</h2>
+            <p class="text-[11px] text-slate-400">কনফিগারেশন বিভাগসমূহ</p>
         </div>
         <?php foreach ($tabs as $tabKey => $meta): 
             $isActive = $activeTab === $tabKey; 

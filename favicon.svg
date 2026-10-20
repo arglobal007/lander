@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="favBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E293B"/>
+    </linearGradient>
+    <linearGradient id="favPrimary" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FBBF24"/>
+      <stop offset="50%" stop-color="#F97316"/>
+      <stop offset="100%" stop-color="#EA580C"/>
+    </linearGradient>
+    <linearGradient id="favCrown" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Squircle Base with Gold Edge -->
+  <rect x="4" y="4" width="112" height="112" rx="28" fill="url(#favBg)" stroke="url(#favPrimary)" stroke-width="3"/>
+
+  <!-- Fulfillment Monogram 'K' Core -->
+  <g transform="translate(60, 68)">
+    <path d="M-26 -28 L-14 -32 L-14 24 L-26 20 Z" fill="url(#favPrimary)"/>
+    <path d="M-10 -5 L14 -30 L26 -22 L-2 -1 Z" fill="url(#favPrimary)"/>
+    <path d="M-2 5 L26 26 L14 32 L-10 10 Z" fill="#FB7185"/>
+    <polygon points="-2,-2 6,5 -2,12 -10,5" fill="#FFFFFF"/>
+  </g>
+
+  <!-- Golden Crown -->
+  <g transform="translate(60, 26)">
+    <path d="M-18 6 L-24 -6 L-10 0 L0 -10 L10 0 L24 -6 L18 6 Z" fill="url(#favCrown)"/>
+    <circle cx="0" cy="-10" r="2.5" fill="#FEF08A"/>
+    <circle cx="-24" cy="-6" r="2" fill="#FEF08A"/>
+    <circle cx="24" cy="-6" r="2" fill="#FEF08A"/>
+  </g>
+</svg>

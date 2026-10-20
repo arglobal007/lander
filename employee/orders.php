@@ -24,6 +24,11 @@ if (empty($_SESSION['employee_csrf_token'])) {
 }
 $csrfToken = $_SESSION['employee_csrf_token'];
 
+// Release session write-lock early so navigation and parallel tabs never block
+if (session_status() === PHP_SESSION_ACTIVE) {
+    session_write_close();
+}
+
 $pdo = baby_katha_db();
 require_once __DIR__ . '/../includes/services/autonomous_sync_worker.php';
 AutonomousSyncWorker::sweepIfNeeded($pdo);

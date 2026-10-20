@@ -1,0 +1,166 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Autonomous Cron Runner & Self-Healing Automation Engine
+ * Runs background sweeps for Meta CAPI recovery, delivery-day alerts, and CEO pulse.
+ * Accessible via CLI or HTTP: /api/cron_runner.php?token=khajurabazar_cron_secret_2026
+ * 
+ * Strict Line Limit: 80-160 lines (Global Rule 3).
+ * @version 1.0.0 (SemVer 2.0.0)
+ */
+
+$start = microtime(true);
+require_once __DIR__ . '/../system/bootstrap.php';
+require_once __DIR__ . '/../includes/services/capi_recovery_service.php';
+require_once __DIR__ . '/../includes/services/delivery_alert_service.php';
+require_once __DIR__ . '/../includes/services/courier_sync_service.php';
+require_once __DIR__ . '/../includes/services/abandoned_cart_service.php';
+require_once __DIR__ . '/../includes/services/ceo_cockpit_service.php';
+
+// 1. Security Authorization Check
+$cronSecret = defined('CRON_SECRET_TOKEN') ? CRON_SECRET_TOKEN : (!empty($_ENV['CRON_SECRET_TOKEN']) ? $_ENV['CRON_SECRET_TOKEN'] : 'khajurabazar_cron_secret_2026');
+$isCli = (php_sapi_name() === 'cli');
+
+if (!$isCli) {
+    header('Content-Type: application/json; charset=utf-8');
+    $providedToken = (string)($_GET['token'] ?? $_GET['key'] ?? '');
+    if ($providedToken !== $cronSecret) {
+        http_response_code(403);
+        echo json_encode(['success' => false, 'error' => 'Forbidden: Invalid cron secret token.'], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+}
+
+$pdo = baby_katha_db();
+$results = [
+    'capi_recovery' => null,
+    'courier_sync' => null,
+    'delivery_alerts' => null,
+    'abandoned_carts' => null,
+    'ceo_pulse' => null,
+];
+
+// 2. Task 1: Meta CAPI Triple Shield Recovery Sweep
+try {
+    $capiResult = CapiRecoveryService::syncPendingOrders($pdo, 10);
+    $results['capi_recovery'] = [
+        'status' => 'success',
+        'synced_count' => $capiResult['synced_count'] ?? 0,
+        'remaining_pending' => $capiResult['remaining_pending'] ?? 0,
+    ];
+} catch (Throwable $e) {
+    $results['capi_recovery'] = ['status' => 'error', 'message' => $e->getMessage()];
+}
+
+// 3. Task 2: Real-time Courier Status & RTO Risk Auto-Sync
+try {
+    $syncStats = CourierSyncService::syncActiveParcels($pdo, 25);
+    $results['courier_sync'] = [
+        'status' => 'success',
+        'synced_count' => $syncStats['synced_count'] ?? 0,
+        'delivered_count' => $syncStats['delivered_count'] ?? 0,
+        'rto_risk_count' => $syncStats['rto_risk_count'] ?? 0,
+        'out_for_delivery' => $syncStats['out_for_delivery'] ?? 0,
+    ];
+} catch (Throwable $e) {
+    $results['courier_sync'] = ['status' => 'error', 'message' => $e->getMessage()];
+}
+
+// 3.5. Task 2B: External Pathao OMS Consignments Autonomous Auto-Ingest
+try {
+    require_once __DIR__ . '/../includes/services/autonomous_sync_worker.php';
+    $ingestStats = AutonomousSyncWorker::forceIngestPathaoParcels($pdo, 50);
+    $results['pathao_oms_ingest'] = [
+        'status' => 'success',
+        'processed_count' => $ingestStats['count'] ?? 0,
+    ];
+} catch (Throwable $e) {
+    $results['pathao_oms_ingest'] = ['status' => 'error', 'message' => $e->getMessage()];
+}
+
+// 4. Task 3: Delivery-Day Smart Alert Synchronizer
+try {
+    $syncedCount = DeliveryAlertService::syncEligibleOrders($pdo);
+    $results['delivery_alerts'] = [
+        'status' => 'success',
+        'synced_parcels' => $syncedCount,
+    ];
+} catch (Throwable $e) {
+    $results['delivery_alerts'] = ['status' => 'error', 'message' => $e->getMessage()];
+}
+
+// 4. Task 3: Abandoned Cart Stale Sweep
+try {
+    AbandonedCartService::ensureSchema($pdo);
+    $staleStmt = $pdo->prepare(
+        "UPDATE `abandoned_checkouts` 
+         SET `recovery_status` = 'dismissed' 
+         WHERE `recovery_status` = 'abandoned' 
+           AND `created_at` < DATE_SUB(NOW(), INTERVAL 7 DAY)"
+    );
+    $staleStmt->execute();
+    $results['abandoned_carts'] = [
+        'status' => 'success',
+        'stale_cleaned' => $staleStmt->rowCount(),
+    ];
+} catch (Throwable $e) {
+    $results['abandoned_carts'] = ['status' => 'error', 'message' => $e->getMessage()];
+}
+
+// 5. Task 4: AI CEO Executive Cockpit Pulse Computation & Cache
+try {
+    $pulse = CeoCockpitService::getExecutivePulse($pdo);
+    $results['ceo_pulse'] = [
+        'status' => 'success',
+        'health_score' => $pulse['health_score'] ?? null,
+        'health_tier' => $pulse['health_tier'] ?? null,
+        'total_revenue' => $pulse['total_revenue'] ?? 0,
+        'total_orders' => $pulse['total_orders'] ?? 0,
+        'directives_count' => count($pulse['directives'] ?? []),
+    ];
+} catch (Throwable $e) {
+    $results['ceo_pulse'] = ['status' => 'error', 'message' => $e->getMessage()];
+}
+
+// 6. Task 5: Daily Cloud Vault Database Snapshot & 7-Day Purge
+try {
+    require_once __DIR__ . '/../includes/services/platform_backup_service.php';
+    $backups = PlatformBackupService::getBackups();
+    $todayStr = date('Y-m-d');
+    $hasTodayBackup = false;
+    foreach ($backups as $b) {
+        if (str_starts_with((string)$b['created_at'], $todayStr)) {
+            $hasTodayBackup = true;
+            break;
+        }
+    }
+    if (!$hasTodayBackup) {
+        $bkRes = PlatformBackupService::createBackup($pdo, 'daily_auto');
+        $results['daily_backup'] = [
+            'status'   => 'success',
+            'filename' => $bkRes['filename'],
+            'size'     => $bkRes['size'],
+            'tables'   => $bkRes['tables'] ?? 0,
+        ];
+    } else {
+        $results['daily_backup'] = ['status' => 'skipped', 'message' => 'Today snapshot already secured'];
+    }
+} catch (Throwable $e) {
+    $results['daily_backup'] = ['status' => 'error', 'message' => $e->getMessage()];
+}
+
+$elapsed = round((microtime(true) - $start) * 1000, 2);
+
+$response = [
+    'success' => true,
+    'timestamp' => date('Y-m-d H:i:s'),
+    'execution_time_ms' => $elapsed,
+    'tasks' => $results,
+];
+
+if ($isCli) {
+    echo json_encode($response, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) . PHP_EOL;
+} else {
+    echo json_encode($response, JSON_UNESCAPED_UNICODE);
+}

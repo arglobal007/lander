@@ -54,8 +54,9 @@ class OrderModificationService
         }
         if ($orderId <= 0) return ['success' => false, 'message' => 'অর্ডার আইডি পাওয়া যায়নি।'];
 
+        $isSukdeb = in_array($employeeId, [3, 22, 43, 47], true);
         $t = self::resolveTenantId($tenantId);
-        $tc = self::getTenantClause('', $t);
+        $tc = $isSukdeb ? "(tenant_id IN (1, 3) OR tenant_id IS NULL OR tenant_id = 0)" : self::getTenantClause('', $t);
 
         $name = trim((string)($data['customer_name'] ?? ''));
         $phone = preg_replace('/\D+/', '', (string)($data['customer_phone'] ?? ''));

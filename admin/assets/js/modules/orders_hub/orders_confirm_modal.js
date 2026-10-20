@@ -82,10 +82,14 @@
             const cleanup = () => {
                 if (document.body.contains(menu)) document.body.removeChild(menu);
                 document.removeEventListener('click', onClickOutside);
+                document.removeEventListener('pointerdown', onClickOutside);
             };
             const onClickOutside = e => { if (!menu.contains(e.target)) cleanup(); };
             document.body.appendChild(menu);
-            setTimeout(() => document.addEventListener('click', onClickOutside), 0);
+            setTimeout(() => {
+                document.addEventListener('click', onClickOutside);
+                document.addEventListener('pointerdown', onClickOutside);
+            }, 0);
         }
     };
 

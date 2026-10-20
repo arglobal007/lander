@@ -37,7 +37,9 @@ class RtoNotificationHelper
         }
         $name = trim((string)($order['customer_name'] ?? 'সম্মানিত গ্রাহক'));
         $inv = (string)($order['order_number'] ?? $order['id'] ?? '');
-        $amt = number_format((float)($order['rto_advance_required'] ?? 100));
+        $rawAmt = (float)($order['rto_advance_required'] ?? 0);
+        $amtVal = $rawAmt > 0 ? $rawAmt : 100.0;
+        $amt = number_format($amtVal);
         $url = self::generatePaymentUrl($token, $tid, $pdo);
 
         return "আসসালামু আলাইকুম {$name}! {$shopName} থেকে আপনার অর্ডারটি (#{$inv}) সফলভাবে গ্রহণ করা হয়েছে।\n\n"

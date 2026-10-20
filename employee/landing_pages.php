@@ -24,11 +24,10 @@ if (!empty($pages)) {
             SELECT source_landing_page_id, COUNT(*) as total_orders,
                    SUM(CASE WHEN LOWER(status) IN ('confirmed','processing','delivered') THEN total_amount ELSE 0 END) as confirmed_sales
             FROM orders
-            WHERE (assigned_employee_id = ? OR assigned_employee_id IS NULL OR assigned_employee_id = 0)
-              AND source_landing_page_id IN ($ph) AND deleted_at IS NULL
+            WHERE source_landing_page_id IN ($ph) AND deleted_at IS NULL
             GROUP BY source_landing_page_id
         ");
-        $stmt->execute(array_merge([$employeeId], $pids));
+        $stmt->execute($pids);
         foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
             $pageStats[(int)$row['source_landing_page_id']] = [
                 'total_orders' => (int)$row['total_orders'],

@@ -1,0 +1,152 @@
+<?php
+declare(strict_types=1);
+
+require_once __DIR__ . '/../system/bootstrap.php';
+
+// Strict FAANG Security Guard: Only authenticated Admins can impersonate
+baby_katha_require_admin();
+
+$pdo = baby_katha_db();
+$admin = baby_katha_current_admin();
+$activeTenantId = function_exists('baby_katha_current_tenant_id') ? baby_katha_current_tenant_id() : 1;
+$targetId = isset($_GET['id']) ? (int)$_GET['id'] : 0;
+
+// Helper function to switch session and redirect
+$performSwitch = static function (array $employee, array $adminUser) use ($activeTenantId): void {
+    if (session_status() !== PHP_SESSION_ACTIVE) {
+        baby_katha_start_session();
+    }
+    $_SESSION['employee_data'] = [
+        'id'        => (int)$employee['id'],
+        'name'      => (string)$employee['name'],
+        'email'     => (string)$employee['email'],
+        'role_id'   => (int)($employee['role_id'] ?? 0),
+        'tenant_id' => (int)($employee['tenant_id'] ?? $activeTenantId),
+    ];
+    if (empty($_SESSION['employee_csrf_token'])) {
+        $_SESSION['employee_csrf_token'] = bin2hex(random_bytes(32));
+    }
+    $_SESSION['admin_impersonating'] = true;
+    $_SESSION['admin_impersonator'] = [
+        'id'    => $adminUser['id'] ?? 0,
+        'name'  => $adminUser['name'] ?? 'Super Admin',
+        'email' => $adminUser['email'] ?? '',
+        'time'  => time(),
+    ];
+    header('Location: ../employee/dashboard.php');
+    exit;
+};
+
+// Case 1: Specific employee requested
+if ($targetId > 0) {
+    $stmt = $pdo->prepare('SELECT id, name, email, role_id, tenant_id, is_active FROM employees WHERE id = :id AND tenant_id = :tenant_id LIMIT 1');
+    $stmt->execute(['id' => $targetId, 'tenant_id' => $activeTenantId]);
+    $employee = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if ($employee) {
+        $performSwitch($employee, $admin);
+    } else {
+        baby_katha_set_flash('error', 'অনুরোধকৃত এমপ্লয়ি অ্যাকাউন্টটি পাওয়া যায়নি।');
+        header('Location: employees.php');
+        exit;
+    }
+}
+
+// Case 2: No specific ID provided — fetch all active employees
+$query = "
+    SELECT e.id, e.name, e.email, e.role_id, e.tenant_id,
+           COALESCE(er.role_name, er.role_key, 'Order Manager') AS role_title,
+           COUNT(lpa.landing_page_id) AS assigned_count
+    FROM employees e
+    LEFT JOIN employee_roles er ON er.id = e.role_id
+    LEFT JOIN landing_page_assignments lpa ON lpa.employee_id = e.id
+    WHERE e.is_active = 1 AND e.tenant_id = :tenant_id
+    GROUP BY e.id, e.name, e.email, e.role_id, e.tenant_id, er.role_name, er.role_key
+    ORDER BY e.id ASC
+";
+$stmt = $pdo->prepare($query);
+$stmt->execute(['tenant_id' => $activeTenantId]);
+$activeEmployees = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+if (empty($activeEmployees)) {
+    baby_katha_set_flash('error', 'কোনো সক্রিয় এমপ্লয়ি অ্যাকাউন্ট পাওয়া যায়নি। প্রথমে এমপ্লয়ি যোগ করুন।');
+    header('Location: employees.php');
+    exit;
+}
+
+// If only 1 employee exists, switch immediately without showing picker
+if (count($activeEmployees) === 1) {
+    $performSwitch($activeEmployees[0], $admin);
+}
+?>
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>এমপ্লয়ি পোর্টাল সুইচার | Super Admin</title>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+    <link rel="stylesheet" href="/assets/css/tailwind.prod.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>body { font-family: 'Hind Siliguri', sans-serif; }</style>
+</head>
+<body class="bg-slate-100 min-h-screen text-slate-800 flex flex-col justify-between">
+    <div class="max-w-4xl mx-auto w-full px-4 py-10">
+        <div class="flex items-center justify-between mb-8 pb-4 border-b border-slate-200">
+            <div>
+                <a href="employees.php" class="text-xs font-bold text-orange-600 hover:text-orange-700 flex items-center gap-1.5 mb-1 transition">
+                    <i class="fa-solid fa-arrow-left"></i> ব্যাক টু এমপ্লয়িজ তালিকা
+                </a>
+                <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 flex items-center gap-2.5">
+                    <i class="fa-solid fa-crown text-amber-500"></i>
+                    <span>এমপ্লয়ি পোর্টাল সুইচার</span>
+                </h1>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1">পাসওয়ার্ড ছাড়াই যেকোনো এমপ্লয়ির ড্যাশবোর্ডে ১০০% পাওয়ার নিয়ে সুইচ করুন</p>
+            </div>
+            <a href="index.php" class="px-3.5 py-2 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl text-xs font-bold text-slate-700 shadow-sm transition">
+                <i class="fa-solid fa-house"></i> অ্যাডমিন হোম
+            </a>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <?php foreach ($activeEmployees as $emp): ?>
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md hover:border-orange-300 transition flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-start justify-between gap-3 mb-3">
+                            <div class="flex items-center gap-3">
+                                <div class="w-11 h-11 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center font-bold text-lg shrink-0">
+                                    <i class="fa-solid fa-user-check"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-slate-900 text-base leading-snug">
+                                        <?= htmlspecialchars((string)$emp['name'], ENT_QUOTES, 'UTF-8'); ?>
+                                    </h3>
+                                    <p class="text-xs text-slate-400 truncate max-w-[180px]">
+                                        <?= htmlspecialchars((string)$emp['email'], ENT_QUOTES, 'UTF-8'); ?>
+                                    </p>
+                                </div>
+                            </div>
+                            <span class="inline-block px-2.5 py-1 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-100 shrink-0">
+                                <?= htmlspecialchars((string)$emp['role_title'], ENT_QUOTES, 'UTF-8'); ?>
+                            </span>
+                        </div>
+                        <div class="bg-slate-50 rounded-xl p-2.5 text-xs text-slate-600 mb-4 flex items-center justify-between">
+                            <span><i class="fa-solid fa-file-lines text-slate-400 mr-1.5"></i>অ্যাসাইনড ল্যান্ডিং পেজ:</span>
+                            <strong class="font-bold text-slate-800"><?= (int)$emp['assigned_count']; ?> টি</strong>
+                        </div>
+                    </div>
+                    <a href="switch_employee.php?id=<?= (int)$emp['id']; ?>"
+                       class="w-full py-2.5 px-4 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold text-sm rounded-xl shadow-sm text-center flex items-center justify-center gap-2 transition active:scale-95">
+                        <i class="fa-solid fa-bolt"></i>
+                        <span>এই ড্যাশবোর্ডে প্রবেশ করুন</span>
+                    </a>
+                </div>
+            <?php endforeach; ?>
+        </div>
+    </div>
+    <footer class="py-4 text-center text-xs text-slate-400 border-t border-slate-200 bg-white">
+        khajurabazar.store &bull; Enterprise FAANG Impersonation System &bull; Secure Superuser Session
+    </footer>
+</body>
+</html>

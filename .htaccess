@@ -55,6 +55,15 @@ ServerSignature Off
     </IfModule>
 </FilesMatch>
 
+# FAANG Core PWA & Lifecycle Synchronizers: Strictly zero-cache (Never stored in browser disk/memory cache)
+<FilesMatch "(sw\.js|manifest.*\.webmanifest|manifest\.json|api_version\.php)$">
+    <IfModule mod_headers.c>
+        Header set Cache-Control "no-store, no-cache, must-revalidate, max-age=0, post-check=0, pre-check=0"
+        Header set Pragma "no-cache"
+        Header set Expires "0"
+    </IfModule>
+</FilesMatch>
+
 # Dynamic PHP endpoints: strictly zero-cache
 <FilesMatch "\.php$">
     <IfModule mod_headers.c>

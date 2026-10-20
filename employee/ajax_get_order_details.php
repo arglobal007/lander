@@ -52,6 +52,11 @@ try {
         || !empty($_SESSION['is_admin']) 
         || (($employee['role'] ?? '') === 'admin');
 
+    // Release session write-lock early to keep UI fully responsive during order hydration
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        session_write_close();
+    }
+
     require_once __DIR__ . '/includes/services/employee_order_service.php';
     $orderService = new EmployeeOrderService($pdo, $employeeId);
     $order = $orderService->getAccessibleOrder($orderId, $isAdmin);

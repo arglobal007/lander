@@ -29,6 +29,11 @@ require_once __DIR__ . '/includes/services/landing_pages_action_handler.php';
 baby_katha_handle_landing_pages_actions($pdo, $activeTenantId, $landingDir, $lpCsrfToken);
 
 // Fetch Catalog Data
+$lpStoreName = 'Misty Rani Shop';
+if (function_exists('baby_katha_general_settings')) {
+    $lpGs = baby_katha_general_settings($activeTenantId);
+    if (!empty($lpGs['site_name'])) $lpStoreName = (string)$lpGs['site_name'];
+}
 $landingPages = lander_get_landing_pages($pdo, $activeTenantId, $landingDir);
 $checkoutProfiles = lander_get_checkout_profiles($pdo, $activeTenantId);
 $trackingProfiles = lander_get_tracking_profiles($pdo, $activeTenantId);

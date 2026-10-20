@@ -34,6 +34,11 @@ $productStatuses = [
 ];
 
 $currentTenantId = function_exists('baby_katha_current_tenant_id') ? baby_katha_current_tenant_id() : 1;
+$storeName = 'Misty Rani Shop';
+if (function_exists('baby_katha_general_settings')) {
+    $gs = baby_katha_general_settings($currentTenantId);
+    if (!empty($gs['site_name'])) $storeName = (string)$gs['site_name'];
+}
 
 // Execute POST Action Processing
 baby_katha_handle_product_actions($pdo, $currentTenantId, $uploadDirectory, $uploadPrefix, $productStatuses);

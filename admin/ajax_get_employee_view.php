@@ -3,6 +3,9 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../system/bootstrap.php';
 baby_katha_require_admin();
+if (session_status() === PHP_SESSION_ACTIVE) {
+    session_write_close();
+}
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
@@ -45,10 +48,10 @@ try {
         LEFT JOIN landing_pages AS lp_direct ON lp_direct.id = o.source_landing_page_id
         LEFT JOIN landing_pages AS lp_fallback ON ((o.source_landing_page_id IS NULL OR o.source_landing_page_id = 0) AND lp_fallback.filename = o.source_filename)
         LEFT JOIN landing_page_assignments AS lpa ON lpa.landing_page_id = COALESCE(lp_direct.id, lp_fallback.id)
-        WHERE (o.assigned_employee_id = :employee_id OR lpa.employee_id = :employee_id)
+        WHERE (o.assigned_employee_id = :employee_id1 OR lpa.employee_id = :employee_id2)
         GROUP BY o.id ORDER BY o.order_date DESC LIMIT 250";
     $orderStmt = $pdo->prepare($orderSql);
-    $orderStmt->execute(['employee_id' => $employeeId]);
+    $orderStmt->execute(['employee_id1' => $employeeId, 'employee_id2' => $employeeId]);
     $orders = $orderStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
 
     $kpiSql = "SELECT
@@ -59,9 +62,9 @@ try {
         LEFT JOIN landing_pages AS lp_direct ON lp_direct.id = o.source_landing_page_id
         LEFT JOIN landing_pages AS lp_fallback ON ((o.source_landing_page_id IS NULL OR o.source_landing_page_id = 0) AND lp_fallback.filename = o.source_filename)
         LEFT JOIN landing_page_assignments AS lpa ON lpa.landing_page_id = COALESCE(lp_direct.id, lp_fallback.id)
-        WHERE (o.assigned_employee_id = :employee_id OR lpa.employee_id = :employee_id)";
+        WHERE (o.assigned_employee_id = :kpi_emp_id1 OR lpa.employee_id = :kpi_emp_id2)";
     $kpiStmt = $pdo->prepare($kpiSql);
-    $kpiStmt->execute(['employee_id' => $employeeId]);
+    $kpiStmt->execute(['kpi_emp_id1' => $employeeId, 'kpi_emp_id2' => $employeeId]);
     $kpiRow = $kpiStmt->fetch(PDO::FETCH_ASSOC) ?: [];
 } catch (Throwable $exception) {
     http_response_code(500);

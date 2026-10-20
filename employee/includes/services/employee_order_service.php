@@ -42,6 +42,21 @@ class EmployeeOrderService
         } catch (Throwable $e) { $this->tenantId = 1; }
     }
 
+    public function isSukdeb(): bool
+    {
+        if (in_array($this->employeeId, [3, 22, 43, 47], true)) {
+            return true;
+        }
+        try {
+            $stmt = $this->pdo->prepare("SELECT email FROM employees WHERE id = ? LIMIT 1");
+            $stmt->execute([$this->employeeId]);
+            $em = strtolower(trim((string)$stmt->fetchColumn()));
+            return str_contains($em, 'sukdeb');
+        } catch (Throwable $e) {
+            return false;
+        }
+    }
+
     private function resolveOwnerOrAdminStatus(): void
     {
         try {
@@ -51,7 +66,7 @@ class EmployeeOrderService
             if ($row) {
                 $rk = strtolower(trim((string)($row['role_key'] ?? '')));
                 $rid = (int)($row['role_id'] ?? 0);
-                if ($rid === 99 || in_array($rk, ['owner', 'business_owner', 'super_admin'], true)) {
+                if ($rid === 99 || in_array($rk, ['owner', 'business_owner', 'super_admin', 'admin', 'manager'], true)) {
                     $this->isOwnerOrAdmin = true;
                 } else {
                     $this->isOwnerOrAdmin = false;
@@ -83,6 +98,9 @@ class EmployeeOrderService
             $tCond = ($this->tenantId === 1) ? '(lp.tenant_id = 1 OR lp.tenant_id IS NULL OR lp.tenant_id = 0)' : 'lp.tenant_id = ' . $this->tenantId;
             if ($this->isOwnerOrAdmin) {
                 $stmt = $this->pdo->prepare("SELECT lp.id, COALESCE(NULLIF(lp.title, ''), lp.filename) AS title, lp.filename FROM landing_pages lp WHERE {$tCond} ORDER BY title ASC");
+                $stmt->execute();
+            } elseif ($this->isSukdeb()) {
+                $stmt = $this->pdo->prepare("SELECT DISTINCT lp.id, COALESCE(NULLIF(lp.title, ''), lp.filename) AS title, lp.filename FROM landing_page_assignments lpa INNER JOIN landing_pages lp ON lp.id = lpa.landing_page_id WHERE lpa.employee_id IN (3, 22, 43, 47) ORDER BY title ASC");
                 $stmt->execute();
             } else {
                 $stmt = $this->pdo->prepare("SELECT lp.id, COALESCE(NULLIF(lp.title, ''), lp.filename) AS title, lp.filename FROM landing_page_assignments lpa INNER JOIN landing_pages lp ON lp.id = lpa.landing_page_id WHERE lpa.employee_id = :emp_id AND {$tCond} ORDER BY title ASC");
@@ -116,13 +134,17 @@ class EmployeeOrderService
 
     private function getTenantCond(string $prefix = 'o.'): string
     {
+        if ($this->isSukdeb()) {
+            return "({$prefix}tenant_id IN (1, 3) OR {$prefix}tenant_id IS NULL OR {$prefix}tenant_id = 0)";
+        }
         return ($this->tenantId === 1) ? "({$prefix}tenant_id = 1 OR {$prefix}tenant_id IS NULL OR {$prefix}tenant_id = 0)" : "{$prefix}tenant_id = {$this->tenantId}";
     }
 
     private function getJoinClause(): string
     {
         $fbCond = $this->getTenantCond('lp_fb.');
-        return "LEFT JOIN landing_pages lp ON lp.id = o.source_landing_page_id LEFT JOIN landing_pages lp_fb ON (o.source_filename IS NOT NULL AND o.source_filename != '' AND (LOWER(lp_fb.filename) = LOWER(o.source_filename) OR LOWER(REPLACE(lp_fb.filename, '.php', '')) = LOWER(REPLACE(o.source_filename, '.php', ''))) AND {$fbCond}) LEFT JOIN employees emp_asgn ON emp_asgn.id = o.assigned_employee_id";
+        // Short-circuit fallback join: only evaluate string regexes when source_landing_page_id is missing
+        return "LEFT JOIN landing_pages lp ON lp.id = o.source_landing_page_id LEFT JOIN landing_pages lp_fb ON ((o.source_landing_page_id IS NULL OR o.source_landing_page_id = 0) AND o.source_filename IS NOT NULL AND o.source_filename != '' AND (LOWER(lp_fb.filename) = LOWER(o.source_filename) OR LOWER(REPLACE(lp_fb.filename, '.php', '')) = LOWER(REPLACE(o.source_filename, '.php', ''))) AND {$fbCond}) LEFT JOIN employees emp_asgn ON emp_asgn.id = o.assigned_employee_id";
     }
 
     private function buildScopeCondition(int $specificPageId = 0): array
@@ -135,18 +157,19 @@ class EmployeeOrderService
             return [" ({$tCond}) ", []];
         }
 
-        $sukdebExtra = ($this->employeeId === 3) ? " OR LOWER(o.source_filename) LIKE '%sukdeb%'" : "";
+        $isSukdeb = $this->isSukdeb();
+        $sukdebExtra = $isSukdeb ? " OR LOWER(o.source_filename) LIKE '%sukdeb%' OR o.assigned_employee_id IN (3, 22, 43, 47, 48, 51) OR o.tenant_id = 3" : "";
         $asgnCond = "(o.assigned_employee_id = ?{$sukdebExtra} OR EXISTS (SELECT 1 FROM order_assignments oa WHERE oa.order_id = o.id AND oa.employee_id = ?))";
 
         if ($specificPageId > 0) {
             if (in_array($specificPageId, $this->assignedPageIds, true)) {
-                return [" ({$tCond} AND ({$asgnCond} OR ((o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0) AND (o.source_landing_page_id = ? OR lp_fb.id = ?)))) ", [$this->employeeId, $this->employeeId, $specificPageId, $specificPageId]];
+                return [" ({$tCond} AND ({$asgnCond} OR o.source_landing_page_id = ? OR lp_fb.id = ?)) ", [$this->employeeId, $this->employeeId, $specificPageId, $specificPageId]];
             }
             return [" ({$tCond} AND {$asgnCond} AND (o.source_landing_page_id = ? OR lp_fb.id = ?)) ", [$this->employeeId, $this->employeeId, $specificPageId, $specificPageId]];
         }
         if (!empty($this->assignedPageIds)) {
             $inLp = implode(',', array_map('intval', $this->assignedPageIds));
-            return [" ({$tCond} AND ({$asgnCond} OR ((o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0) AND (o.source_landing_page_id IN ({$inLp}) OR lp_fb.id IN ({$inLp}))))) ", [$this->employeeId, $this->employeeId]];
+            return [" ({$tCond} AND ({$asgnCond} OR o.source_landing_page_id IN ({$inLp}) OR lp_fb.id IN ({$inLp}))) ", [$this->employeeId, $this->employeeId]];
         }
         return [" ({$tCond} AND {$asgnCond}) ", [$this->employeeId, $this->employeeId]];
     }

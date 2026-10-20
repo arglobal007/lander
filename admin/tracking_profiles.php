@@ -11,6 +11,11 @@ require_once __DIR__ . '/includes/header.php';
 
 $pdo = baby_katha_db();
 $activeTenantId = function_exists('baby_katha_current_tenant_id') ? baby_katha_current_tenant_id() : 1;
+$storeName = 'Misty Rani Shop';
+if (function_exists('baby_katha_general_settings')) {
+    $gs = baby_katha_general_settings($activeTenantId);
+    if (!empty($gs['site_name'])) $storeName = (string)$gs['site_name'];
+}
 
 // Fetch profiles strictly for active tenant (Zero cross-tenant leakage)
 $profiles = [];
@@ -44,32 +49,35 @@ foreach ($profiles as $p) {
 ?>
 
 <div class="max-w-6xl mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
-    <!-- Top Header & Actions -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
-        <div>
-            <div class="flex items-center gap-2 text-xs font-bold text-orange-600 uppercase tracking-wider">
-                <i class="fa-solid fa-bullseye"></i> Multi-Platform Tracking
+    <!-- 1. Luxury Header Banner (Dark-Orange & Slate Theme) -->
+    <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 via-orange-950 to-slate-900 border border-orange-500/30 p-5 sm:p-6 text-white shadow-xl">
+        <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-orange-500 to-amber-500 text-white flex items-center justify-center font-black text-xl shadow-lg shadow-orange-500/30 shrink-0">
+                    <i class="fa-solid fa-bullseye"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white">পিক্সেল ও ট্র্যাকিং প্রোফাইলস</h1>
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-orange-500/20 text-orange-300 border border-orange-500/40 uppercase tracking-wider"><?= htmlspecialchars($storeName) ?></span>
+                        <span class="hidden sm:inline-block px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">CAPI Live</span>
+                    </div>
+                    <p class="text-xs text-orange-200/80 mt-0.5 font-medium">মেটা কনভার্সন এপিআই (CAPI), গুগল ট্যাগ ম্যানেজার ও টিকটক পিক্সেল সেন্ট্রাল কনফিগারেশন</p>
+                </div>
             </div>
-            <h1 class="text-2xl font-black text-slate-900 mt-1 flex items-center gap-2">
-                <span>পিক্সেল ও ট্র্যাকিং প্রোফাইলস</span>
-                <span class="text-xs bg-orange-100 text-orange-700 px-2.5 py-0.5 rounded-full font-bold">CAPI Live</span>
-            </h1>
-            <p class="text-xs text-slate-500 mt-1">
-                মেটা কনভার্সন এপিআই (CAPI), গুগল ট্যাগ ম্যানেজার ও টিকটক পিক্সেল সেন্ট্রাল কনফিগারেশন।
-            </p>
-        </div>
 
-        <div class="flex items-center gap-2.5 flex-wrap">
-            <a href="tracking_health.php" class="px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-50 transition shadow-xs flex items-center gap-1.5">
-                <i class="fa-solid fa-heart-pulse text-indigo-600"></i> হেলথ ও সিএপিআই মনিটর
-            </a>
-            <a href="manage_tracking_profile.php" class="px-4 py-2 bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 rounded-xl text-xs font-bold text-white transition shadow-sm flex items-center gap-1.5">
-                <i class="fa-solid fa-circle-plus"></i> + নতুন প্রোফাইল তৈরি
-            </a>
+            <div class="flex items-center gap-2.5 flex-wrap">
+                <a href="tracking_health.php" class="px-3.5 py-2 bg-slate-800/80 hover:bg-slate-700 border border-slate-700 rounded-xl text-xs font-bold text-slate-200 transition shadow-xs flex items-center gap-1.5 active:scale-95">
+                    <i class="fa-solid fa-heart-pulse text-rose-400"></i> হেলথ মনিটর
+                </a>
+                <a href="manage_tracking_profile.php" class="px-4 py-2 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 rounded-xl text-xs font-bold text-white transition shadow-md flex items-center gap-1.5 active:scale-95">
+                    <i class="fa-solid fa-circle-plus"></i> + নতুন প্রোফাইল তৈরি
+                </a>
+            </div>
         </div>
     </div>
 
-    <!-- Search & Summary Bar -->
+    <!-- 2. Search & Summary Bar -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-xs">
         <div class="relative flex-1 max-w-md">
             <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-2.5 text-slate-400 text-xs"></i>
@@ -81,7 +89,7 @@ foreach ($profiles as $p) {
         </div>
     </div>
 
-    <!-- Profiles Grid / List Container -->
+    <!-- 3. Profiles Grid / List Container -->
     <div id="profileListContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         <!-- Rendered via JavaScript -->
     </div>

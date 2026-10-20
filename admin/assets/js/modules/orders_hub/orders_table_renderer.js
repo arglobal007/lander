@@ -162,9 +162,16 @@
                 }
 
                 const waLink = clone.querySelector('[data-wa-link]');
-                if (waLink && order.wa_link) {
-                    waLink.href = order.wa_link;
-                    waLink.classList.remove('hidden');
+                if (waLink) {
+                    const rawPh = String(order.customer_phone || '').trim();
+                    const waPhone = window.OrdersHub.formatWaPhone ? window.OrdersHub.formatWaPhone(rawPh) : '';
+                    if (waPhone) {
+                        const waMsg = window.OrdersHub.buildOrderWaTemplate ? window.OrdersHub.buildOrderWaTemplate(order) : '';
+                        waLink.href = `https://wa.me/${waPhone}?text=${encodeURIComponent(waMsg)}`;
+                        waLink.classList.remove('hidden');
+                    } else {
+                        waLink.remove();
+                    }
                 }
 
                 const returnRiskBadge = clone.querySelector('[data-return-risk-badge]');

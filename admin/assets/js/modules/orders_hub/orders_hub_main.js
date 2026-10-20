@@ -54,7 +54,19 @@
         };
 
         let prevOrderTotal = null;
+        let lastUserActionTime = Date.now();
+        ['pointerdown', 'touchstart', 'keydown', 'input', 'change'].forEach(evt => {
+            window.addEventListener(evt, () => { lastUserActionTime = Date.now(); }, { passive: true });
+        });
+
+        const isUserInteracting = () => {
+            const hasRecentTouch = (Date.now() - lastUserActionTime) < 12000;
+            const hasOpenOverlay = Boolean(document.querySelector('.fixed.z-50:not(.hidden), [data-modal]:not(.hidden), .swal2-container, #statusReasonModal:not(.hidden)'));
+            return hasRecentTouch || hasOpenOverlay;
+        };
+
         const refreshOrders = async ({ trigger = null, silent = false } = {}) => {
+            if (silent && isUserInteracting()) return;
             if (!silent) window.OrdersHub.setOrdersLoading(true);
             window.OrdersHub.setButtonLoading(trigger, true, 'Loading...');
             const syncBadge = document.getElementById('ordersLiveSyncIndicator');
@@ -163,11 +175,19 @@
             }
         });
 
-        const liveSyncInterval = setInterval(() => { if (!document.hidden) refreshOrders({ silent: true }).catch(() => {}); }, 5000);
+        const liveSyncInterval = setInterval(() => {
+            if (!document.hidden && !isUserInteracting()) refreshOrders({ silent: true }).catch(() => {});
+        }, 30000);
         window.addEventListener('beforeunload', () => clearInterval(liveSyncInterval));
+
+        let syncBusDebounceTimer = null;
         if (window.OrderSyncBus) {
             window.OrderSyncBus.subscribe((evt) => {
-                if (evt?.payload?.source !== 'orders_hub') refreshOrders({ silent: true }).catch(() => {});
+                if (evt?.payload?.source === 'orders_hub') return;
+                clearTimeout(syncBusDebounceTimer);
+                syncBusDebounceTimer = setTimeout(() => {
+                    if (!document.hidden && !isUserInteracting()) refreshOrders({ silent: true }).catch(() => {});
+                }, 1500);
             });
         }
     }

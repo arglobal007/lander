@@ -60,10 +60,10 @@ class EmployeeOrderDetailsService
                         LEFT JOIN landing_pages AS lp_fallback ON (o.source_filename IS NOT NULL AND o.source_filename != '' AND lp_fallback.filename = o.source_filename)
                         WHERE o.id = ?
                           AND o.deleted_at IS NULL
-                          AND (o.assigned_employee_id = ? OR ({$tCond} AND (o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0) AND (o.source_landing_page_id IN ($placeholders) OR lp_fallback.id IN ($placeholders))))
+                          AND (o.assigned_employee_id = ? OR EXISTS (SELECT 1 FROM order_assignments oa WHERE oa.order_id = o.id AND oa.employee_id = ?) OR ({$tCond} AND (o.source_landing_page_id IN ($placeholders) OR lp_fallback.id IN ($placeholders))))
                         LIMIT 1
                     ";
-                    $params = array_merge([$orderId, $employeeId], $assignedPageIds, $assignedPageIds);
+                    $params = array_merge([$orderId, $employeeId, $employeeId], $assignedPageIds, $assignedPageIds);
                 } else {
                     $orderSql = "
                         SELECT
@@ -74,10 +74,10 @@ class EmployeeOrderDetailsService
                         LEFT JOIN landing_pages AS lp_fallback ON (o.source_filename IS NOT NULL AND o.source_filename != '' AND lp_fallback.filename = o.source_filename)
                         WHERE o.id = ?
                           AND o.deleted_at IS NULL
-                          AND o.assigned_employee_id = ?
+                          AND (o.assigned_employee_id = ? OR EXISTS (SELECT 1 FROM order_assignments oa WHERE oa.order_id = o.id AND oa.employee_id = ?))
                         LIMIT 1
                     ";
-                    $params = [$orderId, $employeeId];
+                    $params = [$orderId, $employeeId, $employeeId];
                 }
 
                 $orderStmt = $pdo->prepare($orderSql);

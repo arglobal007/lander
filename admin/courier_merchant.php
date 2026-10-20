@@ -16,15 +16,21 @@ baby_katha_require_admin();
 $pdo = baby_katha_db();
 CourierDispatchService::ensureSchema($pdo);
 
-$courierSettings = CourierHelper::get_settings();
-$sfEnabled = !empty($courierSettings['couriers']['steadfast']['enabled']);
-$ptEnabled = !empty($courierSettings['couriers']['pathao']['enabled']);
-if (!$sfEnabled && !$ptEnabled) {
+$tenantId = !empty($_GET['tenant_id']) 
+    ? (int)$_GET['tenant_id'] 
+    : (!empty($_GET['account_id']) ? (int)$_GET['account_id'] : (function_exists('baby_katha_current_tenant_id') ? baby_katha_current_tenant_id() : 1));
+
+CourierHelper::set_tenant_override($tenantId);
+try {
+    $courierSettings = CourierHelper::get_settings();
+    $hasSf = !empty($courierSettings['couriers']['steadfast']['enabled']) || !empty($courierSettings['couriers']['steadfast']['api_key']);
+    $hasPt = !empty($courierSettings['couriers']['pathao']['enabled']) || !empty($courierSettings['couriers']['pathao']['username']);
+    $defaultPortal = ($hasPt && !$hasSf) ? 'pathao' : (($hasSf && !$hasPt) ? 'steadfast' : 'pathao');
+    $sfEnabled = true;
     $ptEnabled = true;
+} finally {
+    CourierHelper::set_tenant_override(null);
 }
-$isOnlyPathao = ($ptEnabled && !$sfEnabled);
-$isOnlySteadfast = ($sfEnabled && !$ptEnabled);
-$tenantId = function_exists('baby_katha_current_tenant_id') ? baby_katha_current_tenant_id() : 1;
 
 require_once __DIR__ . '/includes/header.php';
 ?>
@@ -36,10 +42,9 @@ require_once __DIR__ . '/includes/header.php';
 <script>
     window.COURIER_CONFIG = {
         tenantId: <?php echo json_encode($tenantId); ?>,
-        sfEnabled: <?php echo json_encode($sfEnabled); ?>,
-        ptEnabled: <?php echo json_encode($ptEnabled); ?>,
-        isOnlyPathao: <?php echo json_encode($isOnlyPathao); ?>,
-        isOnlySteadfast: <?php echo json_encode($isOnlySteadfast); ?>
+        defaultPortal: <?php echo json_encode($defaultPortal); ?>,
+        hasPathao: <?php echo json_encode($hasPt); ?>,
+        hasSteadfast: <?php echo json_encode($hasSf); ?>
     };
 </script>
 <script src="../assets/js/courier_merchant_modals.js?v=<?php echo time(); ?>"></script>

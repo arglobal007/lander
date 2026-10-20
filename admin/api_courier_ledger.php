@@ -1,0 +1,116 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Sector 2: Courier Financial Ledger API
+ * Aggregates COD, remittances, balance, and settlement reconciliations.
+ * Strictly < 200 lines. Complies with 200-300 lines limit.
+ */
+
+require_once __DIR__ . '/../system/bootstrap.php';
+require_once __DIR__ . '/../includes/services/courier_dispatch_service.php';
+
+baby_katha_require_admin();
+
+header('Content-Type: application/json; charset=UTF-8');
+
+$raw = file_get_contents('php://input');
+$payload = json_decode($raw ?: 'null', true);
+if (!is_array($payload)) {
+    $payload = $_POST ?: $_GET ?: [];
+}
+
+$action = trim((string)($payload['action'] ?? 'get_ledger'));
+$pdo = baby_katha_db();
+
+try {
+    CourierDispatchService::ensureSchema($pdo);
+
+    switch ($action) {
+        case 'get_ledger':
+            // 1. Fetch live balances from APIs
+            $sfRes = SteadfastCourier::get_balance();
+            $sfBalance = (float)($sfRes['current_balance'] ?? 0);
+
+            $ptRes = PathaoCourier::get_stores();
+            $ptStores = $ptRes['data']['data'] ?? ($ptRes['data'] ?? []);
+            $ptActive = !empty($ptStores);
+
+            // 2. Query orders table for courier dispatched orders
+            $tenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
+            if ($tenantId === 1) {
+                $tenantClause = " AND (tenant_id = 1 OR tenant_id IS NULL OR tenant_id = 0)";
+            } else {
+                $tenantClause = " AND tenant_id = " . (int)$tenantId;
+            }
+            $sql = "SELECT id, order_number, customer_name, customer_phone, shipping_address,
+                           total_amount, courier_provider, consignment_id, courier_tracking_code,
+                           courier_status, dispatched_at, order_date
+                    FROM orders
+                    WHERE ((consignment_id IS NOT NULL AND consignment_id != '')
+                       OR (courier_provider IS NOT NULL AND courier_provider != '')
+                       OR status IN ('courier', 'shipped')) {$tenantClause}
+                    ORDER BY id DESC LIMIT 150";
+            $stmt = $pdo->query($sql);
+            $orders = $stmt ? $stmt->fetchAll(PDO::FETCH_ASSOC) : [];
+
+            $totalCod = 0.0;
+            $inTransitCod = 0.0;
+            $deliveredCod = 0.0;
+            $totalParcels = count($orders);
+
+            $rows = [];
+            foreach ($orders as $o) {
+                $amt = (float)($o['total_amount'] ?? 0);
+                $st = strtolower(trim((string)($o['courier_status'] ?? 'in_transit')));
+                $prov = strtolower(trim((string)($o['courier_provider'] ?? 'steadfast')));
+
+                // Approximate delivery charge if not stored: ৳60 inside dhaka / jashore, ৳110 outside
+                $estFee = (stripos((string)$o['shipping_address'], 'ঢাকা') !== false || stripos((string)$o['shipping_address'], 'dhaka') !== false) ? 60.0 : 110.0;
+                $netReceivable = max(0.0, $amt - $estFee);
+
+                $totalCod += $amt;
+                if ($st === 'delivered') {
+                    $deliveredCod += $amt;
+                } else {
+                    $inTransitCod += $amt;
+                }
+
+                $rows[] = [
+                    'id'             => (int)$o['id'],
+                    'order_number'   => (string)$o['order_number'],
+                    'customer_name'  => (string)$o['customer_name'],
+                    'customer_phone' => (string)$o['customer_phone'],
+                    'courier_provider' => $prov,
+                    'consignment_id' => (string)($o['consignment_id'] ?? ''),
+                    'tracking_code'  => (string)($o['courier_tracking_code'] ?? ''),
+                    'courier_status' => $st,
+                    'cod_amount'     => $amt,
+                    'estimated_fee'  => $estFee,
+                    'net_receivable' => $netReceivable,
+                    'dispatched_at'  => (string)($o['dispatched_at'] ?? $o['order_date'] ?? ''),
+                ];
+            }
+
+            echo json_encode([
+                'success' => true,
+                'metrics' => [
+                    'steadfast_balance' => $sfBalance,
+                    'pathao_stores'     => count($ptStores),
+                    'pathao_connected'  => $ptActive,
+                    'total_cod'         => $totalCod,
+                    'in_transit_cod'    => $inTransitCod,
+                    'delivered_cod'     => $deliveredCod,
+                    'total_parcels'     => $totalParcels,
+                ],
+                'orders'  => $rows,
+            ]);
+            break;
+
+        default:
+            throw new RuntimeException('অকার্যকর অ্যাকশন।');
+    }
+} catch (Throwable $e) {
+    http_response_code(422);
+    echo json_encode(['success' => false, 'message' => $e->getMessage()]);
+}

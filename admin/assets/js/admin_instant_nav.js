@@ -14,6 +14,9 @@
     const prefetchedUrls = new Set();
     let progressBar = null;
     let progressTimer = null;
+    let prewarmDebounceTimer = null;
+    let prefetchCount = 0;
+    const MAX_PREFETCH_PER_SESSION = 15;
 
     // 1. Initialize Top Progress Bar
     function initProgressBar() {
@@ -64,7 +67,7 @@
 
     // 2. Speculative Prefetcher
     function prefetchUrl(url) {
-        if (!url || prefetchedUrls.has(url)) return;
+        if (!url || prefetchedUrls.has(url) || prefetchCount >= MAX_PREFETCH_PER_SESSION) return;
         try {
             const parsed = new URL(url, window.location.href);
             // Only prefetch same-origin internal admin pages
@@ -72,6 +75,7 @@
             if (!parsed.pathname.includes('/admin/')) return;
             if (parsed.pathname.endsWith('.php') || parsed.pathname.endsWith('/')) {
                 prefetchedUrls.add(url);
+                prefetchCount++;
                 const link = document.createElement('link');
                 link.rel = 'prefetch';
                 link.href = parsed.href;
@@ -81,14 +85,21 @@
         } catch (e) {}
     }
 
-    // 3. Hover & Touch Pre-warming
+    // 3. Hover Intent & Touch Pre-warming (Debounced 85ms)
     function handleLinkPrewarm(e) {
         if (!e || !e.target || typeof e.target.closest !== 'function') return;
         const anchor = e.target.closest('a');
         if (!anchor || !anchor.href) return;
         const href = anchor.getAttribute('href');
         if (!href || href.startsWith('#') || href.startsWith('javascript:')) return;
-        prefetchUrl(anchor.href);
+        clearTimeout(prewarmDebounceTimer);
+        prewarmDebounceTimer = setTimeout(() => {
+            prefetchUrl(anchor.href);
+        }, 85);
+    }
+
+    function handleLinkLeave() {
+        clearTimeout(prewarmDebounceTimer);
     }
 
     // 4. Click Feedback Handler
@@ -161,31 +172,14 @@
         } catch (e) {}
     }
 
-    // 6. Idle Prefetch for Common Hubs (orders.php)
-    function idlePrewarmHubs() {
-        injectSpeculationRules();
-        const hubs = ['/admin/orders.php', '/admin/index.php', '/admin/courier_hub.php'];
-        hubs.forEach(hub => {
-            if (window.location.pathname !== hub) {
-                prefetchUrl(hub);
-            }
-        });
-    }
-
     // Mount listeners
     document.addEventListener('DOMContentLoaded', () => {
         initProgressBar();
 
         document.addEventListener('pointerenter', handleLinkPrewarm, { passive: true, capture: true });
+        document.addEventListener('pointerleave', handleLinkLeave, { passive: true, capture: true });
         document.addEventListener('touchstart', handleLinkPrewarm, { passive: true, capture: true });
         document.addEventListener('click', handleLinkClick, { capture: true });
-
-        // Idle prefetch after 1.2 seconds of initial load
-        if ('requestIdleCallback' in window) {
-            window.requestIdleCallback(idlePrewarmHubs, { timeout: 2500 });
-        } else {
-            setTimeout(idlePrewarmHubs, 1200);
-        }
     });
 
     // Reset progress on bfcache restore

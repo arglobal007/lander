@@ -1,0 +1,172 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Unified JSON API Endpoint for Smart Mega-Paste & Bulk Order Entry
+ * Serves both Admin and Employee Bulk Entry Wizards with strict role scoping.
+ */
+
+require_once __DIR__ . '/../system/bootstrap.php';
+require_once __DIR__ . '/../includes/services/bulk_order_service.php';
+
+header('Content-Type: application/json; charset=utf-8');
+
+$adminUser = function_exists('baby_katha_current_admin') ? baby_katha_current_admin() : null;
+$adminId = $adminUser['id'] ?? null;
+$employee = function_exists('baby_katha_current_employee') ? baby_katha_current_employee() : null;
+
+if (!$adminId && (empty($employee) || empty($employee['id']))) {
+    http_response_code(403);
+    echo json_encode(['success' => false, 'message' => 'অনুমতি নেই। অনুগ্রহ করে লগইন করুন।'], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+$rawInput = file_get_contents('php://input');
+$payload = json_decode($rawInput ?: '{}', true);
+if (!is_array($payload)) {
+    $payload = $_POST;
+}
+
+$isImpersonating = !empty($_SESSION['admin_impersonating']) && !empty($employee['id']);
+$isEmployeePortalRequest = (
+    ($payload['portal_mode'] ?? $_GET['portal_mode'] ?? '') === 'employee'
+    || (($payload['batch']['portal_mode'] ?? '') === 'employee')
+    || (isset($_SERVER['HTTP_REFERER']) && str_contains($_SERVER['HTTP_REFERER'], '/employee/'))
+);
+
+$isEmployeeActor = !empty($employee['id']) && (!$adminId || ($isImpersonating && $isEmployeePortalRequest) || $isImpersonating);
+$scopedEmployeeId = $isEmployeeActor ? (int)$employee['id'] : null;
+
+$actor = $isEmployeeActor ? [
+    'type'      => 'employee',
+    'id'        => (int)$employee['id'],
+    'name'      => (string)($employee['name'] ?? 'Employee'),
+    'tenant_id' => (int)($employee['tenant_id'] ?? ($_SESSION['employee_data']['tenant_id'] ?? 1)),
+] : [
+    'type'      => 'admin',
+    'id'        => (int)$adminId,
+    'name'      => (string)($adminUser['name'] ?? $_SESSION['admin_username'] ?? 'Admin'),
+    'tenant_id' => (int)($adminUser['tenant_id'] ?? (function_exists('baby_katha_current_tenant_id') ? baby_katha_current_tenant_id() : 1)),
+];
+
+$action = trim((string)($payload['action'] ?? $_GET['action'] ?? ''));
+$pdo = baby_katha_db();
+
+try {
+    if ($action === 'parse') {
+        $text = (string)($payload['text'] ?? '');
+        $defaultProductId = !empty($payload['default_product_id']) ? (int)$payload['default_product_id'] : null;
+
+        if (trim($text) === '') {
+            echo json_encode(['success' => false, 'message' => 'পেস্ট বক্সে কোনো লেখা পাওয়া যায়নি।'], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+
+        $result = BulkOrderService::parseAndEnrich($pdo, $text, $defaultProductId, $scopedEmployeeId, (int)($actor['tenant_id'] ?? 1));
+        $encoded = json_encode([
+            'success' => true,
+            'rows'    => $result['rows'] ?? [],
+            'summary' => $result['summary'] ?? null,
+            'options' => $result['options'] ?? [],
+        ], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+        if ($encoded === false) {
+            echo json_encode(['success' => false, 'message' => 'JSON encode error: ' . json_last_error_msg()]);
+        } else {
+            echo $encoded;
+        }
+        exit;
+    }
+
+    if ($action === 'import') {
+        $rows = is_array($payload['rows'] ?? null) ? $payload['rows'] : [];
+        $batchConfig = is_array($payload['batch'] ?? null) ? $payload['batch'] : [];
+
+        if (empty($rows)) {
+            echo json_encode(['success' => false, 'message' => 'বুক করার মতো কোনো অর্ডার নেই।'], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+
+        $batchConfig['tenant_id'] = $actor['tenant_id'] ?? 1;
+
+        // Role & Landing Page Scoping
+        if ($scopedEmployeeId !== null) {
+            $batchConfig['assigned_employee_id'] = $scopedEmployeeId;
+            $opts = BulkOrderService::getOptions($pdo, $scopedEmployeeId, (int)($actor['tenant_id'] ?? 1));
+            $allowedLpIds = array_map(static fn($lp) => (int)$lp['id'], $opts['landing_pages']);
+            $reqLpId = !empty($batchConfig['landing_page_id']) ? (int)$batchConfig['landing_page_id'] : 0;
+
+            if (!empty($allowedLpIds)) {
+                if ($reqLpId === 0 || !in_array($reqLpId, $allowedLpIds, true)) {
+                    $batchConfig['landing_page_id'] = $allowedLpIds[0];
+                }
+            } else {
+                $batchConfig['landing_page_id'] = null;
+            }
+        }
+
+        $importResult = BulkOrderService::importBatch($pdo, $rows, $batchConfig, $actor);
+        echo json_encode($importResult, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+        exit;
+    }
+
+    if ($action === 'check_duplicates') {
+        $phones = (array)($payload['phones'] ?? (isset($_GET['phones']) ? json_decode((string)$_GET['phones'], true) : []));
+        $uniquePhones = [];
+        foreach ($phones as $p) {
+            $extracted = class_exists('OrderNLPTokenizerService') ? OrderNLPTokenizerService::extractPhones((string)$p) : [];
+            $norm = !empty($extracted[0]) ? $extracted[0] : (preg_match('/01[3-9]\d{8}/', (string)$p, $m) ? $m[0] : '');
+            if ($norm !== '' && !in_array($norm, $uniquePhones, true)) {
+                $uniquePhones[] = $norm;
+            }
+        }
+        $dupMap = [];
+        if (!empty($uniquePhones)) {
+            $activeTenantId = (int)($actor['tenant_id'] ?? 1);
+            $tCond = BulkOrderService::getTenantClause('', $activeTenantId);
+            $delClause = TrashService::hasDeletedAtColumn($pdo) ? ' AND deleted_at IS NULL ' : '';
+            $placeholders = implode(',', array_fill(0, count($uniquePhones), '?'));
+            $sql = "SELECT customer_phone, COUNT(*) AS cnt, 
+                           SUM(CASE WHEN LOWER(status) IN ('delivered', 'complete', 'completed') THEN 1 ELSE 0 END) AS delivered_cnt,
+                           SUM(CASE WHEN LOWER(status) IN ('cancelled', 'canceled', 'returned', 'return') THEN 1 ELSE 0 END) AS returned_cnt,
+                           MAX(order_number) AS last_order_number, MAX(status) AS last_status, MAX(order_date) AS last_date 
+                    FROM orders 
+                    WHERE customer_phone IN ($placeholders) AND {$tCond} {$delClause} 
+                    GROUP BY customer_phone";
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute($uniquePhones);
+            foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) ?: [] as $r) {
+                $cnt = (int)$r['cnt'];
+                $deliv = (int)($r['delivered_cnt'] ?? 0);
+                $ret = (int)($r['returned_cnt'] ?? 0);
+                $badgeTier = ($ret > 0) ? 'risk' : (($deliv >= 2) ? 'vip' : (($deliv === 1) ? 'good' : 'repeat'));
+                $badgeLabel = ($ret > 0) ? "⚠️ সতর্কতা: পূর্বে {$ret}টি রিটার্ন/বাতিল ছিল"
+                    : (($deliv >= 2) ? "⭐ ভিআইপি ({$deliv}টি সফল ডেলিভারি)"
+                    : (($deliv === 1) ? "✓ বিশ্বস্ত ({$deliv}টি সফল)" : "পূর্বে {$cnt}টি অর্ডার রয়েছে"));
+
+                $dupMap[$r['customer_phone']] = [
+                    'count'        => $cnt,
+                    'delivered'    => $deliv,
+                    'returned'     => $ret,
+                    'order_number' => (string)$r['last_order_number'],
+                    'status'       => (string)$r['last_status'],
+                    'order_date'   => (string)$r['last_date'],
+                    'badge_tier'   => $badgeTier,
+                    'badge_label'  => $badgeLabel,
+                ];
+            }
+        }
+        echo json_encode(['success' => true, 'duplicates' => (object)$dupMap], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    if ($action === 'history') {
+        $logs = BulkOrderService::getHistory($pdo, $scopedEmployeeId, 20, (int)($actor['tenant_id'] ?? 1));
+        echo json_encode(['success' => true, 'history' => $logs], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    echo json_encode(['success' => false, 'message' => 'অবৈধ অ্যাকশন।'], JSON_UNESCAPED_UNICODE);
+} catch (Throwable $e) {
+    http_response_code(500);
+    echo json_encode(['success' => false, 'message' => 'সার্ভার ত্রুটি: ' . $e->getMessage()], JSON_UNESCAPED_UNICODE);
+}

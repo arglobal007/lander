@@ -190,19 +190,30 @@ const CourierHubHelpers = (() => {
         } catch (e) {}
     }
 
+    function formatWaPhone(phone) {
+        const digits = String(phone || '').replace(/\D+/g, '');
+        if (!digits) return '';
+        if (digits.startsWith('880')) return digits;
+        if (digits.startsWith('01')) return '88' + digits;
+        if (digits.startsWith('1') && digits.length === 10) return '880' + digits;
+        return '880' + digits.replace(/^0+/, '');
+    }
+
     function sendCustomerDispatchWhatsApp(p) {
         if (!p) return;
         const phone = String(p.customer_phone || '').replace(/\D+/g, '');
         if (!phone) return alert('কাস্টমারের ফোন নম্বর পাওয়া যায়নি।');
-        const waPhone = phone.startsWith('88') ? phone : ('88' + phone);
+        const waPhone = formatWaPhone(phone);
         const name = p.customer_name || 'সম্মানিত গ্রাহক';
         const ordNum = p.order_number || p.id;
         const prov = p.courier_provider || 'Steadfast';
         const cid = (p.consignment_id || p.courier_tracking_code || '').trim();
         const cod = Number(p.total_amount || 0).toLocaleString();
-        const trackUrl = 'https://khajurabazar.store/track.php?q=' + encodeURIComponent(phone);
+        const shopName = (document.title && document.title.includes('Misty Rani')) ? 'Misty Rani Shop' : (window.location.hostname || 'Misty Rani Shop');
+        const cleanLocalPhone = phone.startsWith('880') ? ('0' + phone.slice(3)) : phone;
+        const trackUrl = window.location.origin + '/track.php?q=' + encodeURIComponent(cleanLocalPhone);
         const msg = `আসসালামু আলাইকুম ${name}! 🌸\n\n` +
-            `khajurabazar.store থেকে আপনার অর্ডারকৃত পার্সেলটি (#${ordNum}) সফলভাবে ${prov}-এ বুকিং করা হয়েছে। 🚚\n\n` +
+            `${shopName} থেকে আপনার অর্ডারকৃত পার্সেলটি (#${ordNum}) সফলভাবে ${prov}-এ বুকিং করা হয়েছে। 🚚\n\n` +
             (cid ? `📦 ট্র্যাকিং কোড: ${cid}\n` : '') +
             `💵 প্রদেয় ক্যাশ অন ডেলিভারি বিল: ৳${cod}\n` +
             `🔍 লাইভ ট্র্যাকিং লিংক: ${trackUrl}\n\n` +

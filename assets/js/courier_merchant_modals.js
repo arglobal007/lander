@@ -103,8 +103,86 @@ const MerchantModals = (() => {
         }
     }
 
+    function openCreateParcelModal(stores = [], activeStoreId = null) {
+        const storeSel = document.getElementById('cpStoreSelect');
+        if (storeSel && Array.isArray(stores) && stores.length > 0) {
+            storeSel.innerHTML = stores.map(st => `<option value="${esc(st.store_id)}" ${String(st.store_id) === String(activeStoreId) ? 'selected' : ''}>${esc(st.store_name)} (#${esc(st.store_id)})</option>`).join('');
+        }
+        document.getElementById('modalCreateParcel')?.classList.remove('hidden');
+    }
+
+    function closeCreateParcelModal() {
+        document.getElementById('modalCreateParcel')?.classList.add('hidden');
+    }
+
+    async function submitCreateParcel(apiFn, reloadFn) {
+        const provider = document.getElementById('cpProviderSelect')?.value || 'pathao';
+        const store_id = document.getElementById('cpStoreSelect')?.value || '';
+        const customer_name = (document.getElementById('cpCustomerName')?.value || '').trim();
+        const customer_phone = (document.getElementById('cpCustomerPhone')?.value || '').trim();
+        const customer_address = (document.getElementById('cpCustomerAddress')?.value || '').trim();
+        const cod_amount = Number(document.getElementById('cpCodAmount')?.value || 0);
+        const item_weight = Number(document.getElementById('cpItemWeight')?.value || 0.5);
+        const item_description = (document.getElementById('cpItemNote')?.value || '').trim();
+
+        if (!customer_name) return alert('অনুগ্রহ করে গ্রাহকের নাম লিখুন');
+        if (!customer_phone || customer_phone.length < 11) return alert('সঠিক ১১ ডিজিটের ফোন নম্বর লিখুন');
+        if (!customer_address || customer_address.length < 8) return alert('অনুগ্রহ করে পূর্ণাঙ্গ ডেলিভারি ঠিকানা লিখুন');
+
+        const btn = document.getElementById('btnSubmitCreateParcel');
+        const orig = btn ? btn.innerHTML : '';
+        if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> বুকিং হচ্ছে...'; }
+
+        try {
+            const d = await apiFn('create_parcel', {
+                provider, store_id, customer_name, customer_phone, customer_address,
+                cod_amount, item_weight, item_description
+            });
+            if (!d.success) throw new Error(d.message || 'বুকিং ব্যর্থ');
+            alert(d.message || '🎉 পার্সেল সফলভাবে তৈরি হয়েছে!');
+            closeCreateParcelModal();
+            ['cpCustomerName', 'cpCustomerPhone', 'cpCustomerAddress', 'cpCodAmount', 'cpItemNote'].forEach(id => {
+                const el = document.getElementById(id); if (el) el.value = '';
+            });
+            if (reloadFn) await reloadFn();
+        } catch (e) {
+            alert('❌ পার্সেল বুকিং ত্রুটি: ' + e.message);
+        } finally {
+            if (btn) { btn.disabled = false; btn.innerHTML = orig; }
+        }
+    }
+
+    function openPrintModal(r, storeName = 'Shopno Mart') {
+        const area = document.getElementById('printStickerArea');
+        if (!area || !r) return;
+        const cid = esc(r.consignment_id || r.id || '');
+        const cod = Number(r.total_amount || 0).toLocaleString('en-BD');
+        const phone = esc(r.customer_phone || '');
+        const name = esc(r.customer_name || 'Customer').replace(/^Name:\s*/i, '');
+        const addr = esc(r.shipping_address || 'বাংলাদেশ');
+        const date = esc(r.dispatched_at || r.order_date || '').slice(0, 10);
+        const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${encodeURIComponent(cid)}`;
+
+        area.innerHTML = `<div class="border-b-2 border-black pb-2 flex items-center justify-between"><div><span class="text-xs font-black uppercase tracking-wider text-[#EA0029] flex items-center gap-1"><i class="fa-solid fa-motorcycle"></i> PATHAO COURIER</span><div class="text-[10px] text-gray-600 font-bold mt-0.5">পিকআপ: ${esc(storeName)}</div></div><img src="${qrUrl}" alt="QR" class="w-12 h-12 border border-gray-300 rounded p-0.5" /></div><div class="py-2 border-b border-gray-300"><div class="text-[10px] text-gray-500 font-bold uppercase">প্রাপক / গ্রাহক:</div><div class="font-black text-sm text-gray-900">${name}</div><div class="font-mono font-bold text-xs text-gray-800 mt-0.5"><i class="fa-solid fa-phone text-[10px]"></i> ${phone}</div><div class="text-[11px] text-gray-700 mt-1 leading-snug"><i class="fa-solid fa-location-dot text-[10px]"></i> ${addr}</div></div><div class="pt-2 flex items-center justify-between bg-gray-50 p-2 rounded-lg"><div><div class="text-[9px] text-gray-500 font-bold uppercase">ক্যাশ অন ডেলিভারি (COD)</div><div class="text-xl font-black text-gray-900">৳${cod}</div></div><div class="text-right"><div class="text-[9px] text-gray-500 font-bold">তারিখ: ${date}</div><div class="font-mono text-xs font-black text-gray-700 mt-0.5">${cid}</div></div></div>`;
+        document.getElementById('modalPrintSticker')?.classList.remove('hidden');
+    }
+
+    function closePrintModal() {
+        document.getElementById('modalPrintSticker')?.classList.add('hidden');
+    }
+
+    function triggerPrint() {
+        const content = document.getElementById('printStickerArea')?.innerHTML;
+        if (!content) return;
+        const win = window.open('', '_blank', 'width=450,height=600');
+        win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Shipping Label</title><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"><style>body { font-family: sans-serif; padding: 15px; margin: 0; } .sticker { width: 320px; border: 2px dashed #000; padding: 12px; border-radius: 8px; margin: auto; } @media print { body { padding: 0; } .sticker { border: 2px solid #000; width: 100%; } }</style></head><body><div class="sticker">${content}</div><script>window.onload = function() { window.print(); window.close(); }<\/script></body></html>`);
+        win.document.close();
+    }
+
     return {
         openImportModal, closeImportModal, submitImport,
-        openTrackModal, closeTrackModal, syncAll, testApiConnection
+        openTrackModal, closeTrackModal, syncAll, testApiConnection,
+        openCreateParcelModal, closeCreateParcelModal, submitCreateParcel,
+        openPrintModal, closePrintModal, triggerPrint
     };
 })();

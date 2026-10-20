@@ -28,15 +28,15 @@ document.addEventListener('DOMContentLoaded', () => {
             const cb = card.querySelector('.lp-checkbox'), pill = card.querySelector('.lp-status-pill');
             const isChecked = cb && cb.checked;
             if (isChecked) count++;
-            card.className = `lp-item-card flex items-center justify-between p-2 rounded-lg border ${isChecked ? 'border-indigo-400 bg-indigo-50/70' : 'border-gray-200 bg-white hover:border-indigo-300 hover:bg-indigo-50/30'} shadow-xs transition cursor-pointer select-none group`;
+            card.className = `lp-item-card flex items-center justify-between p-2 rounded-lg border ${isChecked ? 'border-amber-400 bg-amber-50/70' : 'border-stone-200 bg-white hover:border-amber-300 hover:bg-amber-50/30'} shadow-xs transition cursor-pointer select-none group`;
             if (pill) {
                 pill.textContent = isChecked ? '✓ সিলেক্টেড' : 'অ্যাসাইন করুন';
-                pill.className = `lp-status-pill text-[10px] font-extrabold px-1.5 py-0.5 rounded ${isChecked ? 'bg-indigo-100 text-indigo-700' : 'text-gray-400 group-hover:text-indigo-500'} transition`;
+                pill.className = `lp-status-pill text-[10px] font-extrabold px-1.5 py-0.5 rounded ${isChecked ? 'bg-amber-100 text-amber-800' : 'text-slate-400 group-hover:text-amber-700'} transition`;
             }
         });
         if (lpSelectedBadge) {
             lpSelectedBadge.textContent = `${count} / ${allCards.length} টি পেজ সিলেক্টেড`;
-            lpSelectedBadge.className = `inline-flex items-center px-2 py-0.5 rounded-full text-xs font-extrabold ${count > 0 ? 'bg-indigo-100 text-indigo-700' : 'bg-gray-100 text-gray-500'}`;
+            lpSelectedBadge.className = `inline-flex items-center px-2 py-0.5 rounded-full text-xs font-extrabold ${count > 0 ? 'bg-amber-100 text-amber-800' : 'bg-stone-100 text-slate-500'}`;
         }
     };
 

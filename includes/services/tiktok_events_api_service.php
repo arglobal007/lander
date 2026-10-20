@@ -32,8 +32,15 @@ class TikTokEventsApiService
         return '';
     }
 
-    public static function getPixelId(): string
+    public static function getPixelId(?int $tenantId = null): string
     {
+        if ($tenantId === 6) {
+            return 'DBB865RC77UF47DK10IG'; // Ayan Shop TikTok Pixel
+        }
+        if ($tenantId === 2) {
+            return 'DB7V34JC77UC7FTGKMK0'; // Misty Rani Shop TikTok Pixel
+        }
+
         if (function_exists('baby_katha_tiktok_pixel_id')) {
             $id = baby_katha_tiktok_pixel_id();
             if ($id !== '') {
@@ -71,7 +78,8 @@ class TikTokEventsApiService
 
     public static function dispatchCompletePayment(array $orderData, string $eventId): array
     {
-        $pixelId = self::getPixelId();
+        $orderTenantId = (int)($orderData['tenant_id'] ?? 1);
+        $pixelId = self::getPixelId($orderTenantId);
         $token = self::getAccessToken();
 
         $total = (float)($orderData['total'] ?? $orderData['total_amount'] ?? 0);

@@ -88,12 +88,24 @@ class DuplicateService
                 "SELECT d.id AS dup_id, d.order_number AS dup_order_no, d.customer_name AS dup_name, 
                         d.customer_phone AS dup_phone, d.shipping_address AS dup_address, 
                         d.total_amount AS dup_amount, d.order_date AS dup_created_at, 
+                        d.status AS dup_status, d.courier_provider AS dup_courier_provider,
+                        d.consignment_id AS dup_consignment_id, d.courier_status AS dup_courier_status,
+                        d.dispatched_at AS dup_dispatched_at, d.notes AS dup_notes,
                         d.duplicate_reason, d.duplicate_of_id,
+                        ed.name AS dup_assigned_name,
+                        (SELECT GROUP_CONCAT(CONCAT(COALESCE(oi.product_name, 'আইটেম'), ' x', oi.quantity) SEPARATOR ', ') FROM order_items oi WHERE oi.order_id = d.id) AS dup_items,
                         p.id AS pri_id, p.order_number AS pri_order_no, p.customer_name AS pri_name, 
                         p.customer_phone AS pri_phone, p.shipping_address AS pri_address, 
-                        p.total_amount AS pri_amount, p.order_date AS pri_created_at, p.status AS pri_status
+                        p.total_amount AS pri_amount, p.order_date AS pri_created_at, p.status AS pri_status,
+                        p.courier_provider AS pri_courier_provider, p.consignment_id AS pri_consignment_id,
+                        p.courier_status AS pri_courier_status, p.dispatched_at AS pri_dispatched_at,
+                        p.notes AS pri_notes,
+                        ep.name AS pri_assigned_name,
+                        (SELECT GROUP_CONCAT(CONCAT(COALESCE(oi2.product_name, 'আইটেম'), ' x', oi2.quantity) SEPARATOR ', ') FROM order_items oi2 WHERE oi2.order_id = p.id) AS pri_items
                  FROM orders d
                  LEFT JOIN orders p ON d.duplicate_of_id = p.id
+                 LEFT JOIN employees ep ON p.assigned_employee_id = ep.id
+                 LEFT JOIN employees ed ON d.assigned_employee_id = ed.id
                  WHERE d.is_duplicate = 1 AND {$tCond}
                    AND d.status IN ('Pending', 'Processing', 'Confirmed', 'On Hold')
                  ORDER BY d.id DESC"
@@ -132,5 +144,20 @@ class DuplicateService
     public static function dismiss_warning(PDO $pdo, int $dupId, ?int $tenantId = null): bool
     {
         return DuplicateResolutionService::dismiss_warning($pdo, $dupId, $tenantId);
+    }
+
+    public static function delete_primary_and_keep_duplicate(PDO $pdo, int $priId, int $dupId, ?int $assignEmpId = null, ?int $tenantId = null): bool
+    {
+        return DuplicateResolutionService::delete_primary_and_keep_duplicate($pdo, $priId, $dupId, $assignEmpId, $tenantId);
+    }
+
+    public static function delete_duplicate(PDO $pdo, int $dupId, ?int $assignEmpId = null, ?int $tenantId = null, ?int $priId = null): bool
+    {
+        return DuplicateResolutionService::delete_duplicate($pdo, $dupId, $assignEmpId, $tenantId, $priId);
+    }
+
+    public static function assign_order_employee(PDO $pdo, int $orderId, int $employeeId, ?int $tenantId = null): bool
+    {
+        return DuplicateResolutionService::assign_order_employee($pdo, $orderId, $employeeId, $tenantId);
     }
 }

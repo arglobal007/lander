@@ -13,18 +13,22 @@ require_once __DIR__ . '/../../admin/includes/courier/Steadfast.php';
 require_once __DIR__ . '/../../admin/includes/courier/Pathao.php';
 require_once __DIR__ . '/courier_dispatch_service.php';
 require_once __DIR__ . '/courier_merchant_gateway.php';
+require_once __DIR__ . '/../../admin/includes/courier/PathaoOmsService.php';
 
 class CourierMerchantService
 {
-    public static function getDashboardData(PDO $pdo, int $tenantId): array
+    public static function getDashboardData(PDO $pdo, int $tenantId, ?string $storeIdOverride = null, int $page = 1, ?string $fromDate = null, ?string $toDate = null): array
     {
         CourierDispatchService::ensureSchema($pdo);
         CourierHelper::set_tenant_override($tenantId);
         try {
             $settings = CourierHelper::get_settings();
-            $sfEnabled = !empty($settings['couriers']['steadfast']['enabled']);
-            $ptEnabled = !empty($settings['couriers']['pathao']['enabled']);
-            if (!$sfEnabled && !$ptEnabled) $ptEnabled = true;
+            $sfEnabled = !empty($settings['couriers']['steadfast']['enabled']) || !empty($settings['couriers']['steadfast']['api_key']);
+            $ptEnabled = !empty($settings['couriers']['pathao']['enabled']) || !empty($settings['couriers']['pathao']['username']);
+            if (!$sfEnabled && !$ptEnabled) {
+                $sfEnabled = true;
+                $ptEnabled = true;
+            }
 
             $ptData = ['connected' => false, 'stores' => [], 'primary_store' => 'Pathao Store', 'primary_store_id' => 0, 'stats' => []];
             if ($ptEnabled) {
@@ -32,13 +36,26 @@ class CourierMerchantService
                 $ptStores = $ptStoresRes['data']['data'] ?? ($ptStoresRes['data'] ?? []);
                 $ptConnected = !empty($ptStores) || !empty($settings['couriers']['pathao']['session']['access_token']);
 
-                $cfgStoreId = (string)($settings['couriers']['pathao']['store_id'] ?? '');
+                $cfgStoreId = $storeIdOverride ?: (string)($settings['couriers']['pathao']['store_id'] ?? '');
                 $matchedStore = null;
                 if (is_array($ptStores)) {
                     foreach ($ptStores as $st) {
                         if ((string)($st['store_id'] ?? '') === $cfgStoreId) { $matchedStore = $st; break; }
                     }
                     if (!$matchedStore && !empty($ptStores[0])) $matchedStore = $ptStores[0];
+                }
+
+                $activeSid = (string)($matchedStore['store_id'] ?? $cfgStoreId);
+                $liveStats = PathaoOmsService::get_live_stats($tenantId);
+                $liveConsignments = PathaoOmsService::get_active_deliveries($tenantId, 50, $activeSid, $page, $fromDate, $toDate);
+
+                if ($liveStats !== null && !empty($liveStats['total_orders'])) {
+                    $ptConnected = true;
+                    $localStats = self::calculateProviderStats($pdo, 'pathao', $tenantId);
+                    $liveStats['consignments'] = !empty($liveConsignments) ? $liveConsignments : ($localStats['consignments'] ?? []);
+                    $finalPtStats = $liveStats;
+                } else {
+                    $finalPtStats = self::calculateProviderStats($pdo, 'pathao', $tenantId);
                 }
 
                 $ptData = [
@@ -48,7 +65,8 @@ class CourierMerchantService
                     'primary_store_id' => (int)($matchedStore['store_id'] ?? ($cfgStoreId ?: 0)),
                     'store_address'    => $matchedStore['store_address'] ?? 'Dhaka, Bangladesh',
                     'hub_id'           => (int)($matchedStore['hub_id'] ?? 2),
-                    'stats'            => self::calculateProviderStats($pdo, 'pathao', $tenantId),
+                    'current_page'     => $page,
+                    'stats'            => $finalPtStats,
                 ];
             }
 
@@ -147,6 +165,11 @@ class CourierMerchantService
     public static function importPathaoConsignment(PDO $pdo, int $tenantId, string $cid, string $actor): array
     {
         return CourierMerchantGateway::importPathaoConsignment($pdo, $tenantId, $cid, $actor);
+    }
+
+    public static function createParcel(PDO $pdo, int $tenantId, array $payload, string $actor): array
+    {
+        return CourierMerchantGateway::createParcel($pdo, $tenantId, $payload, $actor);
     }
 
     public static function trackConsignment(string $cid, int $tenantId = 1): array

@@ -47,8 +47,8 @@ class EmployeeProfileService
             $pageStmt->execute(['id' => $employeeId]);
             $emp['assigned_pages_count'] = (int)$pageStmt->fetchColumn();
 
-            $ordersStmt = $this->pdo->prepare("SELECT COUNT(*) FROM orders o WHERE (o.assigned_employee_id = :id1 OR ((o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0) AND o.source_landing_page_id IN (SELECT landing_page_id FROM landing_page_assignments WHERE employee_id = :id2)))");
-            $ordersStmt->execute(['id1' => $employeeId, 'id2' => $employeeId]);
+            $ordersStmt = $this->pdo->prepare("SELECT COUNT(*) FROM orders o WHERE (o.assigned_employee_id = :id1 OR EXISTS (SELECT 1 FROM order_assignments oa WHERE oa.order_id = o.id AND oa.employee_id = :id2) OR o.source_landing_page_id IN (SELECT landing_page_id FROM landing_page_assignments WHERE employee_id = :id3))");
+            $ordersStmt->execute(['id1' => $employeeId, 'id2' => $employeeId, 'id3' => $employeeId]);
             $emp['total_orders_count'] = (int)$ordersStmt->fetchColumn();
 
             $rawAvatar = trim((string)($emp['avatar'] ?? ''));

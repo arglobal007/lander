@@ -1,0 +1,82 @@
+<?php
+/**
+ * Diaper Landing: Visual Baby Size Guide Component
+ * Helps parents accurately choose size according to baby weight and age
+ */
+$sizes = [
+    [
+        'size' => 'M সাইজ',
+        'weight' => '৫ – ১০ কেজি',
+        'age' => '৩ থেকে ১২ মাস',
+        'badge' => 'ছোট সোনামণি',
+        'color' => 'from-blue-500 to-indigo-600',
+        'bg' => 'bg-blue-50 border-blue-200'
+    ],
+    [
+        'size' => 'L সাইজ',
+        'weight' => '৯ – ১৪ কেজি',
+        'age' => '১ থেকে ২ বছর',
+        'badge' => 'সবচেয়ে জনপ্রিয়',
+        'color' => 'from-emerald-500 to-green-600',
+        'bg' => 'bg-emerald-50 border-emerald-300 ring-2 ring-emerald-400/40'
+    ],
+    [
+        'size' => 'XL সাইজ',
+        'weight' => '১২ – ১৭ কেজি',
+        'age' => '২ থেকে ৩ বছর',
+        'badge' => 'মিডিয়াম বেবি',
+        'color' => 'from-amber-500 to-orange-600',
+        'bg' => 'bg-amber-50 border-amber-200'
+    ],
+    [
+        'size' => 'XXL সাইজ',
+        'weight' => '১৫ – ২৫ কেজি',
+        'age' => '৩+ বছর',
+        'badge' => 'লার্জ বেবি',
+        'color' => 'from-purple-500 to-pink-600',
+        'bg' => 'bg-purple-50 border-purple-200'
+    ]
+];
+?>
+<section class="pt-8 pb-6 sm:pt-10 sm:pb-8 bg-white border-b border-gray-100">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6">
+    <div class="text-center mb-6 sm:mb-8">
+      <span class="inline-block text-xs font-bold text-green-700 bg-green-100 px-4 py-1.5 rounded-full mb-2">
+        📏 সঠিক সাইজ নির্বাচন নির্দেশিকা
+      </span>
+      <h2 class="text-2xl sm:text-4xl font-extrabold text-gray-900 font-anek">
+        সোনামণির ওজন অনুযায়ী সঠিক সাইজ বেছে নিন
+      </h2>
+      <p class="text-gray-500 text-sm sm:text-base font-anek mt-1">
+        আমাদের ডায়াপারে ৩-ধাপ স্ন্যাপ বাটন থাকায় শিশুর কম্ফোর্ট অনুযায়ী সহজে ছোট-বড় অ্যাডজাস্ট করা যায়
+      </p>
+    </div>
+
+    <!-- 4 Size Cards Grid -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+      <?php foreach ($sizes as $s): ?>
+      <div class="rounded-2xl p-4 sm:p-5 border text-center shadow-xs hover:shadow-md transition <?php echo $s['bg']; ?> flex flex-col justify-between">
+        <div>
+          <span class="inline-block text-[10px] sm:text-xs font-bold text-white bg-gradient-to-r <?php echo $s['color']; ?> px-2.5 py-0.5 rounded-full shadow-2xs mb-2">
+            <?php echo $s['badge']; ?>
+          </span>
+          <h3 class="text-xl sm:text-2xl font-black text-gray-900 font-anek"><?php echo $s['size']; ?></h3>
+          <p class="text-sm sm:text-base font-bold text-green-700 mt-1">ওজন: <?php echo $s['weight']; ?></p>
+          <p class="text-xs text-gray-600 font-medium">বয়স: <?php echo $s['age']; ?></p>
+        </div>
+        <div class="mt-3 pt-2 border-t border-gray-200/60 text-[11px] font-semibold text-gray-600">
+          ✓ পারফেক্ট ফিটিং
+        </div>
+      </div>
+      <?php endforeach; ?>
+    </div>
+
+    <!-- Reassurance callout -->
+    <div class="mt-4 sm:mt-5 p-3.5 sm:p-4 bg-emerald-50/80 border border-emerald-200 rounded-2xl flex items-center gap-3 text-xs sm:text-sm text-emerald-900 font-anek">
+      <span class="text-2xl">💡</span>
+      <p>
+        <strong>সাইজ নিয়ে একদম চিন্তা করবেন না:</strong> অর্ডার সাবমিট করার পর আমাদের সাপোর্ট টিম আপনাকে কল করে সোনামণির সঠিক বয়স ও ওজন নিশ্চিত করে সঠিক সাইজ পাঠিয়ে দেবে।
+      </p>
+    </div>
+  </div>
+</section>

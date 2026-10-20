@@ -1,0 +1,76 @@
+{
+  "name": "KhajuraBazar Shop — অনলাইন শপিং",
+  "short_name": "KhajuraBazar",
+  "description": "খাজুরা বাজার — সেরা মূল্যে খাঁটি ও প্রাকৃতিক পণ্য এবং প্রিমিয়াম লাইফস্টাইল সামগ্রী।",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": [
+    "window-controls-overlay",
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait",
+  "background_color": "#0F172A",
+  "theme_color": "#E11D48",
+  "lang": "bn",
+  "dir": "ltr",
+  "prefer_related_applications": false,
+  "categories": [
+    "shopping",
+    "lifestyle"
+  ],
+  "icons": [
+    {
+      "src": "/assets/icons/icon-96x96.png",
+      "sizes": "96x96",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icons/icon-144x144.png",
+      "sizes": "144x144",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icons/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icons/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icons/icon-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "সকল পণ্য ব্রাউজ করুন",
+      "short_name": "শপ",
+      "description": "সকল ক্যাটাগরির সেরা পণ্য দেখুন",
+      "url": "/shop.php?source=pwa",
+      "icons": [{ "src": "/assets/icons/icon-96x96.png", "sizes": "96x96" }]
+    },
+    {
+      "name": "পার্সেল ট্র্যাক করুন",
+      "short_name": "ট্র্যাক",
+      "description": "আপনার অর্ডার ও ডেলিভারি স্ট্যাটাস দেখুন",
+      "url": "/track.php?source=pwa",
+      "icons": [{ "src": "/assets/icons/icon-96x96.png", "sizes": "96x96" }]
+    }
+  ]
+}

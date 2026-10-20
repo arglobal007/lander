@@ -32,6 +32,11 @@ $currEmp = baby_katha_current_employee() ?? [];
 $empTid = (int)($currEmp['tenant_id'] ?? 1);
 $tCond = ($empTid === 1) ? '(tenant_id = 1 OR tenant_id IS NULL OR tenant_id = 0)' : 'tenant_id = :tid';
 
+// Release session lock before initiating external network/DB lookups
+if (session_status() === PHP_SESSION_ACTIVE) {
+    session_write_close();
+}
+
 if ($phone === '' && $orderId > 0) {
     try {
         $pdo = baby_katha_db();

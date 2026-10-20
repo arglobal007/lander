@@ -3,10 +3,10 @@ declare(strict_types=1);
 
 /**
  * Duplicate Order Resolution Service
- * Handles cancellation, merging items into primary order, and dismissing duplicate warnings.
- * FAANG Modular Rule 3 Compliant (< 80 lines).
+ * Handles cancellation, merging items, soft deletion, employee reassignment, and dismissing warnings.
+ * FAANG Modular Rule 3 Compliant (< 180 lines).
  *
- * @version 2.0.0
+ * @version 2.5.0
  */
 
 require_once __DIR__ . '/duplicate_schema.php';
@@ -86,6 +86,84 @@ class DuplicateResolutionService
             $stmt = $pdo->prepare("UPDATE orders SET is_duplicate = 0, duplicate_reviewed_at = NOW() WHERE id = :id AND " . self::tenantClause($tenantId, $params));
             $stmt->execute($params);
             return $stmt->rowCount() > 0;
+        } catch (Throwable $e) {
+            return false;
+        }
+    }
+
+    public static function delete_primary_and_keep_duplicate(PDO $pdo, int $priId, int $dupId, ?int $assignEmpId = null, ?int $tenantId = null): bool
+    {
+        baby_katha_ensure_duplicate_schema($pdo);
+        try {
+            $pdo->beginTransaction();
+
+            // 1. Soft-delete old primary order
+            $pParams = ['id' => $priId];
+            $tCondP = self::tenantClause($tenantId, $pParams);
+            $stmtP = $pdo->prepare("UPDATE orders SET deleted_at = NOW() WHERE id = :id AND {$tCondP}");
+            $stmtP->execute($pParams);
+
+            // 2. Unflag duplicate order so it remains as single active valid order
+            $dParams = [
+                'note' => "\n[পূর্ববর্তী বাতিল] আগের অর্ডার #{$priId} ডিলিট করা হয়েছে। এই অর্ডারটি একক ও সক্রিয় রাখা হলো।",
+                'id' => $dupId
+            ];
+            $tCondD = self::tenantClause($tenantId, $dParams);
+            $stmtD = $pdo->prepare("UPDATE orders SET is_duplicate = 0, duplicate_of_id = NULL, duplicate_reviewed_at = NOW(), notes = CONCAT(COALESCE(notes, ''), :note) WHERE id = :id AND {$tCondD}");
+            $stmtD->execute($dParams);
+
+            // 3. Assign employee if provided
+            if ($assignEmpId !== null && $assignEmpId > 0) {
+                self::assign_order_employee($pdo, $dupId, $assignEmpId, $tenantId);
+            }
+
+            $pdo->commit();
+            return true;
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            return false;
+        }
+    }
+
+    public static function delete_duplicate(PDO $pdo, int $dupId, ?int $assignEmpId = null, ?int $tenantId = null, ?int $priId = null): bool
+    {
+        baby_katha_ensure_duplicate_schema($pdo);
+        try {
+            $pdo->beginTransaction();
+
+            // 1. Soft-delete duplicate order
+            $dParams = ['id' => $dupId];
+            $tCondD = self::tenantClause($tenantId, $dParams);
+            $stmtD = $pdo->prepare("UPDATE orders SET deleted_at = NOW(), is_duplicate = 0, duplicate_reviewed_at = NOW() WHERE id = :id AND {$tCondD}");
+            $stmtD->execute($dParams);
+
+            // 2. Assign employee to primary order if provided
+            if ($priId !== null && $priId > 0 && $assignEmpId !== null && $assignEmpId > 0) {
+                self::assign_order_employee($pdo, $priId, $assignEmpId, $tenantId);
+            }
+
+            $pdo->commit();
+            return true;
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            return false;
+        }
+    }
+
+    public static function assign_order_employee(PDO $pdo, int $orderId, int $employeeId, ?int $tenantId = null): bool
+    {
+        if ($orderId <= 0 || $employeeId <= 0) return false;
+        try {
+            $assignmentService = dirname(__DIR__, 2) . '/admin/includes/services/orders/order_assignment_service.php';
+            if (file_exists($assignmentService)) {
+                require_once $assignmentService;
+                $tId = $tenantId ?? 1;
+                OrderAssignmentService::assignEmployeesToOrder($pdo, $orderId, [$employeeId], $tId);
+            } else {
+                $upd = $pdo->prepare("UPDATE orders SET assigned_employee_id = ? WHERE id = ?");
+                $upd->execute([$employeeId, $orderId]);
+            }
+            return true;
         } catch (Throwable $e) {
             return false;
         }

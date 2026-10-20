@@ -1,0 +1,14 @@
+{
+    "site_name": "JS Kids Mart",
+    "site_logo": "",
+    "support_phone": "01344054883",
+    "support_whatsapp": "01344054883",
+    "default_currency": "BDT",
+    "default_timezone": "Asia/Dhaka",
+    "password_policy": {
+        "min_length": 8,
+        "require_special": true
+    },
+    "updated_by": "JS Kids Mart Admin",
+    "updated_at": "2026-10-12T21:00:00+06:00"
+}

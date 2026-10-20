@@ -21,23 +21,36 @@ window._wizardProducts = <?php echo json_encode($products, JSON_UNESCAPED_UNICOD
 </script>
 <div class="max-w-7xl mx-auto space-y-5" id="bulkWizardRoot" data-api="<?= htmlspecialchars($apiEndpoint) ?>" data-mode="<?= htmlspecialchars($portalMode) ?>">
 
-    <!-- 1. Header & Tabs -->
-    <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div>
-            <div class="flex items-center gap-2">
-                <a href="<?= htmlspecialchars($ordersBackUrl) ?>" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition" title="অর্ডার লিস্ট"><i class="fa-solid fa-arrow-left text-xs"></i></a>
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-orange-50 text-orange-600 border border-orange-200">High-Speed Desk</span>
-                <h1 class="text-lg sm:text-xl font-black text-slate-900 tracking-tight">মেগা বাল্ক এন্ট্রি ও ডিসপ্যাচ উইজার্ড</h1>
+    <!-- 1. Luxury Header Banner (Dark-Orange & Slate Theme) -->
+    <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 via-orange-950 to-slate-900 border border-orange-500/30 p-5 sm:p-6 text-white shadow-xl">
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+                <a href="<?= htmlspecialchars($ordersBackUrl) ?>" class="w-10 h-10 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center justify-center transition active:scale-95 shrink-0" title="অর্ডার লিস্ট">
+                    <i class="fa-solid fa-arrow-left text-sm"></i>
+                </a>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white">মেগা বাল্ক এন্ট্রি ও ডিসপ্যাচ উইজার্ড</h1>
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-orange-500/20 text-orange-300 border border-orange-500/40 uppercase tracking-wider"><?= htmlspecialchars($storeName ?? 'Misty Rani Shop') ?></span>
+                        <span class="hidden sm:inline-block px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Auto-Separator</span>
+                    </div>
+                    <p class="text-xs text-orange-200/80 mt-0.5 font-medium">একনাগাড়ে পেস্ট করুন (স্বয়ংক্রিয় ড্যাশ সেপারেটর), কর্মী ও প্রোডাক্ট সিলেক্ট করে ১-ক্লিকে কনফার্ম করুন।</p>
+                </div>
             </div>
-            <p class="text-xs text-slate-500 mt-1 ml-10">একনাগাড়ে পেস্ট করুন (স্বয়ংক্রিয় ড্যাশ সেপারেটর), এমপ্লয়ি ও প্রোডাক্ট সিলেক্ট করে ১-ক্লিকে কনফার্ম করুন।</p>
-        </div>
 
-        <div class="flex flex-wrap items-center gap-2">
-            <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
-                <button type="button" onclick="switchEntryTab('bulk')" id="tabBtn_bulk" class="px-3.5 py-2 rounded-lg text-xs font-extrabold transition flex items-center gap-1.5 bg-white text-orange-600 shadow-xs"><i class="fa-solid fa-layer-group"></i> <span>মেগা বাল্ক পেস্ট (৩০০-৫০০+)</span></button>
-                <button type="button" onclick="switchEntryTab('single')" id="tabBtn_single" class="px-3.5 py-2 rounded-lg text-xs font-extrabold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900"><i class="fa-solid fa-bolt"></i> <span>একক কুইক পেস্ট</span></button>
+            <div class="flex flex-wrap items-center gap-2.5">
+                <div class="inline-flex rounded-xl bg-slate-800/80 p-1 border border-slate-700 shadow-inner">
+                    <button type="button" onclick="switchEntryTab('bulk')" id="tabBtn_bulk" class="px-3.5 py-2 rounded-lg text-xs font-black transition flex items-center gap-1.5 bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-sm active:scale-95">
+                        <i class="fa-solid fa-layer-group"></i> <span>মেগা বাল্ক (৩০০-৫০০+)</span>
+                    </button>
+                    <button type="button" onclick="switchEntryTab('single')" id="tabBtn_single" class="px-3.5 py-2 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-slate-300 hover:text-white">
+                        <i class="fa-solid fa-bolt text-amber-400"></i> <span>একক কুইক পেস্ট</span>
+                    </button>
+                </div>
+                <button type="button" onclick="toggleImportHistory()" class="px-3.5 py-2 rounded-xl border border-slate-700 bg-slate-800/80 hover:bg-slate-700 text-xs font-bold text-slate-200 flex items-center gap-1.5 transition active:scale-95">
+                    <i class="fa-solid fa-clock-rotate-left text-orange-400"></i> <span>ইমপোর্ট লগ</span>
+                </button>
             </div>
-            <button type="button" onclick="toggleImportHistory()" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 flex items-center gap-1.5 transition"><i class="fa-solid fa-clock-rotate-left text-slate-500"></i> <span>ইমপোর্ট লগ</span></button>
         </div>
     </div>
 
@@ -119,7 +132,7 @@ window._wizardProducts = <?php echo json_encode($products, JSON_UNESCAPED_UNICOD
                         <label class="block font-bold text-slate-700">মোবাইল নম্বর *</label>
                         <span id="s_phoneTrustBadge" class="hidden text-[10px] font-bold px-1.5 py-0.5 rounded transition"></span>
                     </div>
-                    <input type="text" id="s_phone" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono font-bold focus:border-orange-500 focus:outline-none" placeholder="01XXXXXXXXX" />
+                    <input type="tel" inputmode="tel" id="s_phone" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono font-bold focus:border-orange-500 focus:outline-none" placeholder="01XXXXXXXXX" />
                 </div>
                 <div>
                     <label class="block font-bold text-slate-700 mb-1">বিকল্প মোবাইল (ঐচ্ছিক)</label>
@@ -151,14 +164,14 @@ window._wizardProducts = <?php echo json_encode($products, JSON_UNESCAPED_UNICOD
                 </div>
                 <div>
                     <label class="block font-bold text-slate-700 mb-1">পরিমাণ</label>
-                    <input type="number" id="s_qty" value="1" min="1" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold focus:border-orange-500 focus:outline-none" />
+                    <input type="number" inputmode="numeric" id="s_qty" value="1" min="1" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold focus:border-orange-500 focus:outline-none" />
                 </div>
                 <div>
                     <label class="block font-bold text-slate-700 mb-1 flex items-center justify-between">
                         <span>সিওডি বিল (৳) *</span>
                         <span class="text-[10px] text-emerald-600 font-semibold">(ডেলিভারি চার্জ অন্তর্ভুক্ত)</span>
                     </label>
-                    <input type="number" id="s_amount" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-extrabold text-orange-600 focus:border-orange-500 focus:outline-none" placeholder="৳" />
+                    <input type="number" inputmode="numeric" id="s_amount" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-extrabold text-orange-600 focus:border-orange-500 focus:outline-none" placeholder="৳" />
                 </div>
                 <div class="sm:col-span-2">
                     <label class="block font-bold text-slate-700 mb-1">নোট / কালার / সাইজ</label>

@@ -42,7 +42,7 @@ class UniversalCheckoutProfileHydrator
     public static function hydrateProducts(PDO $pdo, int $profileId, int $tenantId): array
     {
         // 1. Query products explicitly attached to this profile
-        $stmt = $pdo->prepare("SELECT p.id, p.name, p.price, p.image_url, p.stock_quantity
+        $stmt = $pdo->prepare("SELECT p.id, p.name, p.price, p.image_url, p.size_options, p.stock_quantity
             FROM `products` p
             JOIN `checkout_profile_products` cpp ON p.id = cpp.product_id
             WHERE cpp.checkout_profile_id = ? AND p.deleted_at IS NULL
@@ -55,7 +55,7 @@ class UniversalCheckoutProfileHydrator
         }
 
         // 2. Self-Healing Fallback: Fetch active products for this tenant
-        $stmt = $pdo->prepare("SELECT p.id, p.name, p.price, p.image_url, p.stock_quantity
+        $stmt = $pdo->prepare("SELECT p.id, p.name, p.price, p.image_url, p.size_options, p.stock_quantity
             FROM `products` p
             WHERE p.tenant_id = ? AND p.deleted_at IS NULL
             ORDER BY p.price ASC LIMIT 6");
@@ -67,7 +67,7 @@ class UniversalCheckoutProfileHydrator
         }
 
         // 3. Fallback to Master products if tenant has no products yet
-        $stmt = $pdo->prepare("SELECT p.id, p.name, p.price, p.image_url, p.stock_quantity
+        $stmt = $pdo->prepare("SELECT p.id, p.name, p.price, p.image_url, p.size_options, p.stock_quantity
             FROM `products` p
             WHERE p.tenant_id = 1 AND p.deleted_at IS NULL
             ORDER BY p.price ASC LIMIT 4");

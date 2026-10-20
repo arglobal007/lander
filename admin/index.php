@@ -54,6 +54,9 @@ require_once __DIR__ . '/includes/header.php';
     <!-- AI Morning Executive Briefing Card (Phase 189) -->
     <?php require_once __DIR__ . '/includes/components/dashboard_executive_briefing_card.php'; ?>
 
+    <!-- Executive Quick Action Launchpad -->
+    <?php require_once __DIR__ . '/includes/components/dashboard_quick_actions.php'; ?>
+
     <!-- Modular High-Level KPI Cards -->
     <?php require_once __DIR__ . '/includes/components/dashboard_kpi_cards.php'; ?>
 

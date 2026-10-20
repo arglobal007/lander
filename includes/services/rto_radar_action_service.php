@@ -79,10 +79,36 @@ final class RtoRadarActionService
 
         foreach ($orders as &$ord) {
             $token = (string)($ord['rto_advance_token'] ?? '');
+            if ($token === '') {
+                $token = bin2hex(random_bytes(16));
+                try {
+                    $uStmt = $pdo->prepare("UPDATE `orders` SET `rto_advance_token` = ? WHERE `id` = ?");
+                    $uStmt->execute([$token, (int)$ord['id']]);
+                    $ord['rto_advance_token'] = $token;
+                } catch (Throwable) {}
+            }
             $ordTenantId = (int)($ord['tenant_id'] ?? $activeTenantId);
-            $ord['payment_url'] = $token !== '' ? RtoPreventionService::generatePaymentUrl($token, $ordTenantId, $pdo) : '';
-            $cleanPhone = preg_replace('/\D+/', '', (string)$ord['customer_phone']);
-            $waPhone = str_starts_with($cleanPhone, '88') ? $cleanPhone : ('88' . $cleanPhone);
+            $ord['payment_url'] = RtoPreventionService::generatePaymentUrl($token, $ordTenantId, $pdo);
+
+            $rawAmt = (float)($ord['rto_advance_required'] ?? 0);
+            $ord['rto_advance_required'] = $rawAmt > 0 ? $rawAmt : 100.0;
+
+            $digits = preg_replace('/\D+/', '', (string)($ord['customer_phone'] ?? ''));
+            if (str_starts_with($digits, '880')) {
+                $waPhone = $digits;
+            } elseif (str_starts_with($digits, '01')) {
+                $waPhone = '88' . $digits;
+            } elseif (str_starts_with($digits, '1') && strlen($digits) === 10) {
+                $waPhone = '880' . $digits;
+            } else {
+                $waPhone = '880' . ltrim($digits, '0');
+            }
+            $cleanPhone = $digits;
+            if (str_starts_with($cleanPhone, '880')) {
+                $cleanPhone = '0' . substr($cleanPhone, 3);
+            }
+            $ord['customer_phone_clean'] = $cleanPhone;
+
             $msg = RtoPreventionService::generateWhatsAppMessage($ord, $token, $pdo);
             $ord['wa_link'] = 'https://wa.me/' . $waPhone . '?text=' . urlencode($msg);
         }

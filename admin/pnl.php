@@ -4,6 +4,9 @@ declare(strict_types=1);
 /**
  * Enterprise Profit & Loss (P&L) Command Center
  * Matches Misty Rani Shop financial analytics standard.
+ * Strictly < 190 lines (FAANG Modular Rule 3).
+ *
+ * @version 3.527.0
  */
 
 require_once __DIR__ . '/../system/bootstrap.php';
@@ -60,46 +63,99 @@ $dailyRecords = FinanceService::getDailyBreakdown($pdo, 14, $activeTenantId);
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<div class="space-y-6">
-  <!-- Title & Action Bar -->
-  <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+<div class="p-4 md:p-6 space-y-6">
+  <!-- Title & Action Bar Banner -->
+  <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-gradient-to-r from-slate-900 via-stone-900 to-amber-950 p-5 md:p-6 rounded-2xl border border-amber-900/40 shadow-lg text-white">
     <div>
-      <h1 class="text-xl font-bold text-slate-800 flex items-center gap-2">
-        <i class="fa-solid fa-chart-line text-indigo-600"></i>
+      <div class="flex items-center gap-2 mb-1">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+          <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Misty Rani Shop
+        </span>
+        <span class="text-xs text-amber-200/60 font-medium">| Financial Intelligence</span>
+      </div>
+      <h1 class="text-xl md:text-2xl font-black text-white tracking-tight flex items-center gap-2">
+        <i class="fa-solid fa-chart-line text-amber-400"></i>
         <span>প্রফিট অ্যান্ড লস (P&L) ও আর্থিক খতিয়ান</span>
       </h1>
-      <p class="text-xs text-slate-500 mt-1">আসল বিক্রয়, কেনা খরচ, কুরিয়ার চার্জ ও নেট লাভের হিসাব</p>
+      <p class="text-xs md:text-sm text-stone-300 mt-0.5">আসল বিক্রয়, পণ্যের কেনা খরচ, কুরিয়ার চার্জ, বিজ্ঞাপন ও নেট লাভের হিসাব।</p>
     </div>
     <div class="flex items-center gap-2 flex-wrap">
       <!-- Quick Filter Pills -->
-      <a href="?range=today" class="px-3 py-1.5 rounded-xl text-xs font-semibold <?= $range === 'today' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' ?>">আজকে</a>
-      <a href="?range=last_7_days" class="px-3 py-1.5 rounded-xl text-xs font-semibold <?= $range === 'last_7_days' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' ?>">গত ৭ দিন</a>
-      <a href="?range=this_month" class="px-3 py-1.5 rounded-xl text-xs font-semibold <?= $range === 'this_month' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' ?>">এই মাস</a>
-      <button onclick="document.getElementById('spendModal').classList.remove('hidden')" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 shadow-sm flex items-center gap-1.5">
-        <i class="fa-solid fa-plus"></i> খরচ / Ad Spend যোগ করুন
+      <a href="?range=today" class="px-3 py-1.5 rounded-xl text-xs font-bold transition <?= $range === 'today' ? 'bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow-xs' : 'bg-stone-800 text-stone-300 hover:bg-stone-700 border border-stone-700' ?>">আজকে</a>
+      <a href="?range=last_7_days" class="px-3 py-1.5 rounded-xl text-xs font-bold transition <?= $range === 'last_7_days' ? 'bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow-xs' : 'bg-stone-800 text-stone-300 hover:bg-stone-700 border border-stone-700' ?>">গত ৭ দিন</a>
+      <a href="?range=this_month" class="px-3 py-1.5 rounded-xl text-xs font-bold transition <?= $range === 'this_month' ? 'bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow-xs' : 'bg-stone-800 text-stone-300 hover:bg-stone-700 border border-stone-700' ?>">এই মাস</a>
+      <button onclick="document.getElementById('spendModal').classList.remove('hidden')" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-700 text-white text-xs font-bold hover:from-emerald-700 hover:to-teal-800 shadow-md transition active:scale-95 flex items-center gap-1.5 cursor-pointer">
+        <i class="fa-solid fa-plus text-[10px]"></i> খরচ / Ad Spend যোগ করুন
       </button>
     </div>
   </div>
 
   <?php if ($flashMessage): ?>
-    <div class="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-xs font-bold"><?= htmlspecialchars($flashMessage) ?></div>
+    <div class="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-xs font-bold shadow-xs"><?= htmlspecialchars($flashMessage) ?></div>
   <?php endif; ?>
 
   <!-- Key P&L Summary Cards Component -->
   <?php require __DIR__ . '/includes/components/pnl/pnl_summary_cards.php'; ?>
 
-
-  <!-- Daily Breakdown Table -->
-  <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-    <div class="p-4 border-b border-slate-100 flex justify-between items-center">
-      <h2 class="text-sm font-bold text-slate-800">দৈনিক পারফরম্যান্স ও লাভ-ক্ষতি (গত ১৪ দিন)</h2>
-      <button onclick="window.print()" class="text-xs font-semibold text-slate-500 hover:text-slate-800 flex items-center gap-1">
-        <i class="fa-solid fa-print"></i> প্রিন্ট রিপোর্ট
+  <!-- Daily Breakdown Table & Mobile Cards -->
+  <div class="bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden">
+    <div class="p-4 border-b border-stone-100 flex justify-between items-center bg-stone-50/50">
+      <div class="flex items-center gap-2">
+        <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 text-xs">
+          <i class="fa-solid fa-calendar-days"></i>
+        </span>
+        <h2 class="text-sm font-bold text-slate-800">দৈনিক পারফরম্যান্স ও লাভ-ক্ষতি (গত ১৪ দিন)</h2>
+      </div>
+      <button onclick="window.print()" class="text-xs font-bold text-slate-600 hover:text-slate-900 border border-stone-200 bg-white px-2.5 py-1 rounded-lg shadow-2xs transition flex items-center gap-1 cursor-pointer">
+        <i class="fa-solid fa-print text-amber-600"></i> প্রিন্ট রিপোর্ট
       </button>
     </div>
-    <div class="overflow-x-auto">
+
+    <!-- Mobile Dual-View Daily Cards (block md:hidden) -->
+    <div class="block md:hidden p-4 space-y-3">
+      <?php if (!empty($dailyRecords)): ?>
+        <?php foreach ($dailyRecords as $day): ?>
+          <div class="rounded-xl border border-stone-200 bg-white p-3.5 shadow-xs space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-1.5 font-bold text-slate-800 text-xs">
+                <i class="fa-regular fa-calendar text-amber-600 text-[11px]"></i>
+                <span><?= htmlspecialchars($day['day']) ?></span>
+              </div>
+              <span class="font-mono font-bold text-xs <?= $day['est_net_profit'] > 0 ? 'text-emerald-700 bg-emerald-50 border border-emerald-200' : 'text-slate-600 bg-stone-100' ?> px-2 py-0.5 rounded-md">
+                লাভ: ৳ <?= number_format($day['est_net_profit']) ?>
+              </span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 py-2 px-2.5 bg-stone-50/70 rounded-lg border border-stone-100 text-center text-xs">
+              <div>
+                <span class="text-[10px] text-slate-400 font-bold block uppercase">অর্ডার</span>
+                <span class="font-bold text-slate-700"><?= $day['orders_count'] ?> টি</span>
+              </div>
+              <div>
+                <span class="text-[10px] text-slate-400 font-bold block uppercase">ডেলিভার্ড</span>
+                <span class="font-bold text-emerald-600"><?= $day['delivered'] ?> টি</span>
+              </div>
+              <div>
+                <span class="text-[10px] text-slate-400 font-bold block uppercase">রিটার্ন</span>
+                <span class="font-bold text-rose-500"><?= $day['returned'] ?> টি</span>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-1 border-t border-stone-100 text-xs">
+              <span class="text-slate-500 font-medium">বিক্রয় রেভিনিউ:</span>
+              <span class="font-mono font-bold text-slate-900">৳ <?= number_format($day['revenue'], 2) ?></span>
+            </div>
+          </div>
+        <?php endforeach; ?>
+      <?php else: ?>
+        <div class="py-8 text-center text-xs text-slate-400 bg-stone-50 rounded-xl border border-dashed border-stone-200">এই সময়সীমার মধ্যে কোনো সেলস রেকর্ড পাওয়া যায়নি।</div>
+      <?php endif; ?>
+    </div>
+
+    <!-- Desktop View (hidden md:block) -->
+    <div class="hidden md:block overflow-x-auto">
       <table class="w-full text-left text-xs">
-        <thead class="bg-slate-50 text-slate-500 font-bold uppercase text-[10px] tracking-wider border-b border-slate-100">
+        <thead class="bg-stone-50 text-slate-600 font-bold uppercase text-[10px] tracking-wider border-b border-stone-200">
           <tr>
             <th class="py-3 px-4">তারিখ</th>
             <th class="py-3 px-4 text-center">মোট অর্ডার</th>
@@ -109,10 +165,10 @@ require_once __DIR__ . '/includes/header.php';
             <th class="py-3 px-4 text-right">আনুমানিক লাভ (৳)</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-slate-100">
+        <tbody class="divide-y divide-stone-100">
           <?php if (!empty($dailyRecords)): ?>
             <?php foreach ($dailyRecords as $day): ?>
-              <tr class="hover:bg-slate-50/80 transition">
+              <tr class="hover:bg-amber-50/30 transition">
                 <td class="py-3 px-4 font-bold text-slate-800"><?= htmlspecialchars($day['day']) ?></td>
                 <td class="py-3 px-4 text-center font-semibold text-slate-700"><?= $day['orders_count'] ?></td>
                 <td class="py-3 px-4 text-center text-emerald-600 font-bold"><?= $day['delivered'] ?></td>
@@ -136,6 +192,5 @@ require_once __DIR__ . '/includes/header.php';
 
 <!-- Add Spend Modal Component -->
 <?php require __DIR__ . '/includes/components/pnl/pnl_spend_modal.php'; ?>
-
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

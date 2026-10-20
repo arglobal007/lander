@@ -17,6 +17,11 @@ $pdo = baby_katha_db();
 BulkOrderService::ensureSchema($pdo);
 
 $activeTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
+$storeName = 'Misty Rani Shop';
+if (function_exists('baby_katha_general_settings')) {
+    $gs = baby_katha_general_settings($activeTenantId);
+    if (!empty($gs['site_name'])) $storeName = (string)$gs['site_name'];
+}
 $wizardOptions = BulkOrderService::getOptions($pdo, null, $activeTenantId);
 $importHistory = BulkOrderService::getHistory($pdo, null, 20, $activeTenantId);
 $portalMode    = 'admin';

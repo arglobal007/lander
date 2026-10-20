@@ -91,7 +91,7 @@ class EmployeeDashboardService
         if (!empty($this->assignedPageIds)) {
             $ph = implode(',', array_fill(0, count($this->assignedPageIds), '?'));
             $params = array_merge([$this->employeeId, $this->employeeId], $this->assignedPageIds, $this->assignedPageIds);
-            return ["({$asgnClause} OR ({$tCond} AND (o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0) AND (o.source_landing_page_id IN ($ph) OR ((o.source_landing_page_id IS NULL OR o.source_landing_page_id = 0) AND lp_fb.id IN ($ph)))))", $params];
+            return ["({$tCond} AND ({$asgnClause} OR o.source_landing_page_id IN ($ph) OR lp_fb.id IN ($ph)))", $params];
         }
         return ["({$asgnClause} AND {$tCond})", [$this->employeeId, $this->employeeId]];
     }

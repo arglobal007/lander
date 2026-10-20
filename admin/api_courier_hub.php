@@ -1,0 +1,197 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Sector 2: Central Courier & Dispatch Hub JSON API
+ * Strictly Rule 3 Compliant (< 200 lines safe buffer)
+ * 
+ * @version 3.361.0
+ */
+
+require_once __DIR__ . '/../system/bootstrap.php';
+require_once __DIR__ . '/../includes/services/courier_dispatch_service.php';
+require_once __DIR__ . '/../includes/helpers/bd_locations_helper.php';
+require_once __DIR__ . '/../includes/services/branch_service.php';
+baby_katha_require_admin();
+header('Content-Type: application/json; charset=UTF-8');
+
+$raw = file_get_contents('php://input');
+$payload = json_decode($raw ?: 'null', true) ?: ($_POST ?: $_GET ?: []);
+
+$action = trim((string)($payload['action'] ?? 'list'));
+$pdo = baby_katha_db();
+$adminUser = baby_katha_current_admin() ?? [];
+$actorName = trim((string)($adminUser['name'] ?? 'Admin'));
+$activeTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
+$parseIds = fn() => array_values(array_filter(array_map('intval', (array)($payload['order_ids'] ?? []))));
+
+// Non-blocking session release: external courier calls won't lock user's other browser tabs
+if (session_status() === PHP_SESSION_ACTIVE) {
+    session_write_close();
+}
+
+try {
+    switch ($action) {
+        case 'list':
+            $payload['tenant_id'] = $activeTenantId;
+            $summary = CourierDispatchService::getHubSummary($pdo, $activeTenantId);
+            $parcels = CourierDispatchService::listParcels($pdo, $payload);
+            $logsStmt = $pdo->prepare("SELECT l.*, o.order_number, o.customer_name, o.customer_phone, o.total_amount FROM courier_dispatch_logs l JOIN orders o ON o.id = l.order_id WHERE o.tenant_id = ? ORDER BY l.id DESC LIMIT 60");
+            $logsStmt->execute([$activeTenantId]);
+            echo json_encode(['success' => true, 'summary' => $summary, 'parcels' => $parcels, 'logs' => $logsStmt ? $logsStmt->fetchAll(PDO::FETCH_ASSOC) : []]);
+            break;
+
+        case 'push_bulk':
+            $orderIds = $parseIds();
+            $provider = strtolower(trim((string)($payload['provider'] ?? 'steadfast')));
+            if (empty($orderIds)) throw new RuntimeException('অন্তত একটি পার্সেল সিলেক্ট করুন।');
+            $ok = 0; $failed = 0; $results = [];
+            foreach ($orderIds as $oid) {
+                $res = CourierDispatchService::pushOrderToCourier($pdo, $oid, $provider, (array)($payload['extra'] ?? []), $actorName);
+                if (!empty($res['success'])) { $ok++; } else { $failed++; }
+                $results[] = $res + ['order_id' => $oid];
+            }
+            echo json_encode(['success' => true, 'ok' => $ok, 'failed' => $failed, 'results' => $results, 'message' => sprintf('বুকিং সম্পন্ন: %d টি সফল, %d টি ব্যর্থ।', $ok, $failed)]);
+            break;
+
+        case 'attach_cid':
+            $orderId = (int)($payload['order_id'] ?? 0);
+            $cid = trim((string)($payload['consignment_id'] ?? ''));
+            $provider = strtolower(trim((string)($payload['provider'] ?? 'steadfast')));
+            if ($orderId <= 0 || $cid === '') throw new RuntimeException('সঠিক অর্ডার এবং Consignment ID দিন।');
+            CourierDispatchService::ensureSchema($pdo);
+            $pdo->prepare("UPDATE orders SET status = 'courier', courier_provider = ?, consignment_id = ?, courier_tracking_code = ?, courier_status = 'in_transit', dispatched_at = COALESCE(dispatched_at, NOW()) WHERE id = ?")
+                ->execute([$provider, $cid, $cid, $orderId]);
+            CourierDispatchService::logAction($pdo, $orderId, $provider, $cid, $cid, 'manual_cid', 'in_transit', $actorName);
+            echo json_encode(['success' => true, 'message' => "Order #{$orderId}-এ Consignment ID ({$cid}) যুক্ত হয়েছে!"]);
+            break;
+
+        case 'sync_bulk':
+            $orderIds = $parseIds();
+            if (empty($orderIds)) throw new RuntimeException('সিঙ্ক করার জন্য পার্সেল সিলেক্ট করুন।');
+            $synced = 0; $failed = 0;
+            foreach ($orderIds as $oid) {
+                $r = CourierDispatchService::syncParcelStatus($pdo, $oid, $actorName);
+                if (!empty($r['success'])) { $synced++; } else { $failed++; }
+            }
+            echo json_encode(['success' => true, 'synced' => $synced, 'failed' => $failed, 'message' => sprintf('%d টি পার্সেলের লাইভ স্ট্যাটাস আপডেট হয়েছে (%d টি অপরিবর্তিত)।', $synced, $failed)]);
+            break;
+
+        case 'mark_printed':
+            $orderIds = $parseIds();
+            if (!empty($orderIds)) {
+                CourierDispatchService::ensureSchema($pdo);
+                $ph = implode(',', array_fill(0, count($orderIds), '?'));
+                $pdo->prepare("UPDATE orders SET label_printed_at = NOW() WHERE id IN ({$ph})")->execute($orderIds);
+            }
+            echo json_encode(['success' => true, 'count' => count($orderIds)]);
+            break;
+
+        case 'test_api':
+            $target = strtolower(trim((string)($payload['provider'] ?? 'all')));
+            $reqTenant = ($activeTenantId > 1) ? $activeTenantId : (!empty($payload['tenant_id']) ? (int)$payload['tenant_id'] : 1);
+            CourierHelper::set_tenant_override($reqTenant);
+            $results = [];
+            try {
+                if ($target === 'steadfast' || $target === 'all') {
+                    $t0 = microtime(true);
+                    $sfRes = SteadfastCourier::get_balance();
+                    $sfMs = (int)round((microtime(true) - $t0) * 1000);
+                    $sfOk = isset($sfRes['status']) && (int)$sfRes['status'] === 200;
+                    $bal = (float)($sfRes['current_balance'] ?? 0);
+                    $results['steadfast'] = ['provider' => 'Steadfast Courier', 'success' => $sfOk, 'balance' => $bal, 'latency' => "{$sfMs}ms", 'message' => $sfOk ? "কানেক্টেড (ব্যালেন্স: ৳" . number_format($bal, 2) . ")" : ($sfRes['message'] ?? 'সংযোগ ব্যর্থ'), 'raw' => $sfRes];
+                }
+                if ($target === 'pathao' || $target === 'all') {
+                    $t0 = microtime(true);
+                    $ptRes = PathaoCourier::get_stores();
+                    $ptMs = (int)round((microtime(true) - $t0) * 1000);
+                    $ptStores = $ptRes['data']['data'] ?? ($ptRes['data'] ?? []);
+                    $ptOk = (!empty($ptStores) || (isset($ptRes['code']) && (int)$ptRes['code'] === 200));
+                    $results['pathao'] = ['provider' => 'Pathao Aladdin Courier', 'success' => $ptOk, 'stores_count' => count($ptStores), 'stores' => $ptStores, 'latency' => "{$ptMs}ms", 'message' => $ptOk ? "কানেক্টেড (স্টোর সংখ্যা: " . count($ptStores) . ")" : ($ptRes['error'] ?? ($ptRes['message'] ?? 'সংযোগ ব্যর্থ')), 'raw' => $ptRes];
+                }
+            } finally {
+                CourierHelper::set_tenant_override(null);
+            }
+            echo json_encode(['success' => true, 'tenant_id' => $reqTenant, 'tests' => $results]);
+            break;
+
+        case 'track_single':
+            $query = trim((string)($payload['cid'] ?? ($payload['query'] ?? '')));
+            $provider = strtolower(trim((string)($payload['provider'] ?? 'auto')));
+            if ($query === '') throw new RuntimeException('Consignment ID, Tracking Code, Invoice বা Phone দিন।');
+            $stmt = $pdo->prepare("SELECT id, order_number, customer_name, customer_phone, shipping_address, total_amount, courier_provider, consignment_id, courier_tracking_code, courier_status FROM orders WHERE consignment_id = ? OR courier_tracking_code = ? OR order_number = ? OR customer_phone = ? ORDER BY id DESC LIMIT 1");
+            $stmt->execute([$query, $query, $query, $query]);
+            $localOrder = $stmt->fetch(PDO::FETCH_ASSOC);
+            $cid = $localOrder['consignment_id'] ?? $query;
+            if ($provider === 'auto' && !empty($localOrder['courier_provider'])) $provider = strtolower((string)$localOrder['courier_provider']);
+            $trackResult = null;
+            if ($provider === 'steadfast' || $provider === 'auto') {
+                $sf = SteadfastCourier::get_status_by_cid($cid);
+                if (empty($sf['delivery_status']) || $sf['delivery_status'] === 'error') $sf = SteadfastCourier::get_status_by_tracking_code($cid);
+                if (empty($sf['delivery_status']) || $sf['delivery_status'] === 'error') $sf = SteadfastCourier::get_status_by_invoice($cid);
+                if (!empty($sf['delivery_status']) && $sf['delivery_status'] !== 'error') $trackResult = ['provider' => 'Steadfast', 'data' => $sf, 'status' => $sf['delivery_status']];
+            }
+            if (!$trackResult && ($provider === 'pathao' || $provider === 'auto')) {
+                $pt = PathaoCourier::get_order_status($cid);
+                if (!empty($pt['data']['order_status'])) $trackResult = ['provider' => 'Pathao', 'data' => $pt['data'], 'status' => $pt['data']['order_status']];
+            }
+            if (!$trackResult) throw new RuntimeException("কুরিয়ার সার্ভারে '{$query}'-এর কোনো লাইভ ট্র্যাকিং তথ্য পাওয়া যায়নি।");
+            echo json_encode(['success' => true, 'tracking' => $trackResult, 'local_order' => $localOrder]);
+            break;
+
+        case 'manual_entry':
+            $name = trim((string)($payload['customer_name'] ?? ''));
+            $phone = trim((string)($payload['customer_phone'] ?? ''));
+            $address = trim((string)($payload['shipping_address'] ?? ''));
+            $amount = (float)($payload['total_amount'] ?? 0);
+            $items = trim((string)($payload['item_description'] ?? 'Product Parcel'));
+            $prov = strtolower(trim((string)($payload['provider'] ?? 'steadfast')));
+            $branchId = (int)($payload['branch_id'] ?? 0);
+            $storeId = (int)($payload['store_id'] ?? 0);
+            $branchCode = null;
+
+            if ($phone === '' || $name === '' || $address === '' || $amount <= 0) {
+                throw new RuntimeException('নাম, ফোন, ঠিকানা ও টাকার পরিমাণ সঠিকভাবে পূরণ করুন।');
+            }
+            if ($branchId > 0) {
+                $bInfo = BranchService::getBranchById($pdo, $branchId);
+                if ($bInfo) {
+                    $branchCode = (string)($bInfo['branch_code'] ?? '');
+                    if ($storeId <= 0 && !empty($bInfo['pathao_store_id'])) $storeId = (int)$bInfo['pathao_store_id'];
+                }
+            }
+            $targetEmpId = (int)($payload['assigned_employee_id'] ?? $payload['employee_id'] ?? 0);
+            $empName = trim((string)($payload['employee_name'] ?? ''));
+            if ($targetEmpId <= 0 && $empName !== '') {
+                $eStmt = $pdo->prepare("SELECT id FROM employees WHERE LOWER(name) LIKE ? AND (tenant_id = ? OR tenant_id = 1) LIMIT 1");
+                $eStmt->execute(['%' . mb_strtolower($empName, 'UTF-8') . '%', $activeTenantId]);
+                $targetEmpId = (int)$eStmt->fetchColumn();
+            }
+            $orderNum = 'MNT-' . date('ymd') . '-' . strtoupper(substr(bin2hex(random_bytes(3)), 0, 5));
+            $stmt = $pdo->prepare("INSERT INTO orders (tenant_id, branch_id, branch_code, assigned_employee_id, source_filename, order_number, customer_name, customer_phone, shipping_address, billing_address, total_amount, status, order_date) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'processing', NOW())");
+            $stmt->execute([$activeTenantId, $branchId > 0 ? $branchId : null, $branchCode, $targetEmpId > 0 ? $targetEmpId : null, trim((string)($payload['source_filename'] ?? 'Free Order')) ?: 'Free Order', $orderNum, $name, $phone, $address, $address, $amount]);
+            $newOrderId = (int)$pdo->lastInsertId();
+
+            if ($newOrderId > 0 && $items !== '') {
+                try {
+                    $pdo->prepare("INSERT INTO order_items (order_id, product_name, quantity, price, total) VALUES (?, ?, 1, ?, ?)")->execute([$newOrderId, $items, $amount, $amount]);
+                } catch (Throwable $e) {}
+            }
+            $pushRes = CourierDispatchService::pushOrderToCourier($pdo, $newOrderId, $prov, ['note' => trim((string)($payload['note'] ?? '')), 'store_id' => $storeId, 'city_id' => (int)($payload['city_id'] ?? 1), 'zone_id' => (int)($payload['zone_id'] ?? 1)], $actorName);
+            $isPushOk = !empty($pushRes['success']);
+            $msg = $isPushOk ? "অর্ডার #{$orderNum} তৈরি ও " . ucfirst($prov) . "-এ সফলভাবে বুকিং হয়েছে!" : "অর্ডার #{$orderNum} তৈরি হয়েছে, তবে কুরিয়ার বুকিং ফেইল করেছে: " . ($pushRes['message'] ?? 'অজানা ত্রুটি');
+            echo json_encode(['success' => $isPushOk, 'order_id' => $newOrderId, 'order_number' => $orderNum, 'dispatch' => $pushRes, 'message' => $msg]);
+            break;
+
+        case 'get_pathao_stores':
+            $stores = PathaoCourier::get_stores();
+            echo json_encode(['success' => true, 'stores' => $stores['data']['data'] ?? ($stores['data'] ?? [])]);
+            break;
+
+        default:
+            throw new RuntimeException('অকার্যকর অ্যাকশন।');
+    }
+} catch (Throwable $e) {
+    http_response_code(422);
+    echo json_encode(['success' => false, 'message' => $e->getMessage()]);
+}

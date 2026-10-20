@@ -81,7 +81,8 @@ try {
         || !empty($_SESSION['admin_user']) 
         || !empty($_SESSION['is_admin']) 
         || !empty($_SESSION['admin_impersonating'])
-        || in_array(strtolower((string)($employee['role'] ?? '')), ['admin', 'super_admin', 'manager'], true);
+        || (int)($employee['role_id'] ?? 0) === 99
+        || in_array(strtolower((string)($employee['role'] ?? '')), ['admin', 'super_admin', 'manager', 'owner', 'business_owner'], true);
 
     require_once __DIR__ . '/includes/services/employee_order_service.php';
     $orderService = new EmployeeOrderService($pdo, $employeeId);

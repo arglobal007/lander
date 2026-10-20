@@ -25,6 +25,19 @@ declare(strict_types=1);
             <span class="inline-block px-3 py-1 bg-rose-50 text-rose-600 text-xs font-bold rounded-lg border border-rose-100 mb-2">ক্যাশ অন ডেলিভারি (COD)</span>
             <h2 class="text-lg font-bold text-slate-900">ইনভয়েস: #<?= htmlspecialchars((string)($order['order_number'] ?? '')) ?></h2>
             <p class="text-xs text-slate-500 mt-0.5">তারিখ: <?= htmlspecialchars((string)($order['order_date'] ?? date('d M, Y'))) ?></p>
+            <?php if (!empty($order['consignment_id'])): ?>
+                <div class="mt-2 text-right">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 text-emerald-800 text-xs font-black rounded-lg border border-emerald-200">
+                        <i class="fa-solid fa-truck-fast text-emerald-600"></i>
+                        <?= htmlspecialchars(strtoupper((string)($order['courier_provider'] ?? 'Steadfast'))) ?> CID: <?= htmlspecialchars((string)$order['consignment_id']) ?>
+                    </span>
+                    <?php if (!empty($order['courier_tracking_code']) && ($order['courier_tracking_code'] ?? '') !== ($order['consignment_id'] ?? '')): ?>
+                        <div class="text-[10px] font-mono text-slate-500 font-bold mt-0.5">
+                            ট্র্যাকিং: <?= htmlspecialchars((string)$order['courier_tracking_code']) ?>
+                        </div>
+                    <?php endif; ?>
+                </div>
+            <?php endif; ?>
         </div>
     </div>
 

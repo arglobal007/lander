@@ -1,0 +1,180 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Admin Dashboard Metrics & KPI Service
+ * FAANG Modular Architecture - khajurabazar.store
+ * Strictly Rule 3 Compliant (< 180 lines)
+ * 
+ * @version 3.361.0
+ */
+class AdminDashboardService
+{
+    public static function formatBdt(float $amount): string
+    {
+        return '৳' . number_format($amount, 2);
+    }
+
+    public static function calculateGrowth(float $current, float $previous): array
+    {
+        if ($previous <= 0 && $current <= 0) return [0, 'neutral'];
+        if ($previous <= 0) return [100, 'positive'];
+        $change = (($current - $previous) / $previous) * 100;
+        if ($change > 0) return [round($change, 1), 'positive'];
+        if ($change < 0) return [round($change, 1), 'negative'];
+        return [0, 'neutral'];
+    }
+
+    public static function getDashboardData(PDO $pdo, int $tenantId): array
+    {
+        // 1. Landing Pages Count
+        $landingCount = 0;
+        try {
+            if ($tenantId > 1) {
+                $stmtLp = $pdo->prepare("SELECT COUNT(*) FROM landing_pages WHERE tenant_id = ?");
+                $stmtLp->execute([$tenantId]);
+                $landingCount = (int)$stmtLp->fetchColumn();
+            } else {
+                $landingDir = realpath(__DIR__ . '/../../../landing');
+                $landingCount = ($landingDir && is_dir($landingDir)) ? count((array)glob($landingDir . '/*.php')) : 0;
+            }
+        } catch (Throwable $e) { $landingCount = 0; }
+
+        // 2. High-Level Lifetime Aggregates
+        $stmtTot = $pdo->prepare("SELECT COUNT(*) as orders, COALESCE(SUM(total_amount), 0) as rev, SUM(CASE WHEN LOWER(status) = 'pending' THEN 1 ELSE 0 END) as pending, SUM(CASE WHEN LOWER(status) = 'delivered' THEN 1 ELSE 0 END) as delivered, SUM(CASE WHEN LOWER(status) IN ('cancelled', 'canceled') THEN 1 ELSE 0 END) as canceled FROM orders WHERE tenant_id = ? AND deleted_at IS NULL");
+        $stmtTot->execute([$tenantId]);
+        $tot = $stmtTot->fetch(PDO::FETCH_ASSOC) ?: [];
+
+        $totalRevenue = (float)($tot['rev'] ?? 0);
+        $totalOrders = (int)($tot['orders'] ?? 0);
+        $pendingOrders = (int)($tot['pending'] ?? 0);
+        $deliveredOrders = (int)($tot['delivered'] ?? 0);
+        $canceledOrders = (int)($tot['canceled'] ?? 0);
+
+        // 3. Time Windows (Asia/Dhaka UTC+6)
+        $dhaka = new DateTime('now', new DateTimeZone('Asia/Dhaka'));
+        $todayStart = (clone $dhaka)->setTime(0, 0, 0)->format('Y-m-d H:i:s');
+        $todayEnd   = (clone $dhaka)->setTime(23, 59, 59)->format('Y-m-d H:i:s');
+        $yestStart  = (clone $dhaka)->modify('-1 day')->setTime(0, 0, 0)->format('Y-m-d H:i:s');
+        $yestEnd    = (clone $dhaka)->modify('-1 day')->setTime(23, 59, 59)->format('Y-m-d H:i:s');
+        $weekStart  = (clone $dhaka)->modify('-6 days')->setTime(0, 0, 0)->format('Y-m-d H:i:s');
+
+        $fetchWindow = function(string $start, string $end) use ($pdo, $tenantId): array {
+            $stmt = $pdo->prepare("SELECT COUNT(*) as orders, COALESCE(SUM(total_amount), 0) as rev, SUM(CASE WHEN LOWER(status) = 'pending' THEN 1 ELSE 0 END) as pending, SUM(CASE WHEN LOWER(status) = 'delivered' THEN 1 ELSE 0 END) as delivered, SUM(CASE WHEN LOWER(status) IN ('cancelled', 'canceled') THEN 1 ELSE 0 END) as canceled FROM orders WHERE tenant_id = ? AND deleted_at IS NULL AND order_date >= ? AND order_date <= ?");
+            $stmt->execute([$tenantId, $start, $end]);
+            return $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
+        };
+
+        $td = $fetchWindow($todayStart, $todayEnd);
+        $yd = $fetchWindow($yestStart, $yestEnd);
+
+        $todayRevenue = (float)($td['rev'] ?? 0);
+        $todayOrders = (int)($td['orders'] ?? 0);
+        $pendingToday = (int)($td['pending'] ?? 0);
+        $deliveredToday = (int)($td['delivered'] ?? 0);
+        $canceledToday = (int)($td['canceled'] ?? 0);
+
+        $yesterdayRevenue = (float)($yd['rev'] ?? 0);
+        $yesterdayOrders = (int)($yd['orders'] ?? 0);
+        $pendingYesterday = (int)($yd['pending'] ?? 0);
+        $deliveredYesterday = (int)($yd['delivered'] ?? 0);
+        $canceledYesterday = (int)($yd['canceled'] ?? 0);
+
+        // 4. 7-Day Performance & Customer Counts
+        $stmtWk = $pdo->prepare("SELECT COUNT(*) as orders, COALESCE(SUM(total_amount), 0) as rev FROM orders WHERE tenant_id = ? AND deleted_at IS NULL AND order_date >= ?");
+        $stmtWk->execute([$tenantId, $weekStart]);
+        $wk = $stmtWk->fetch(PDO::FETCH_ASSOC) ?: [];
+        $weekRevenue = (float)($wk['rev'] ?? 0);
+        $weekOrders = (int)($wk['orders'] ?? 0);
+
+        $stmtCust = $pdo->prepare("SELECT COUNT(DISTINCT customer_phone) FROM orders WHERE tenant_id = ? AND deleted_at IS NULL AND customer_phone IS NOT NULL AND customer_phone <> ''");
+        $stmtCust->execute([$tenantId]);
+        $uniqueCustomers = (int)$stmtCust->fetchColumn();
+        $averageOrderValue = $totalOrders > 0 ? $totalRevenue / $totalOrders : 0.0;
+
+        // 5. Unified Executive Operations Pulse (Latest 25 Orders & Couriers)
+        if (file_exists(__DIR__ . '/../../../includes/helpers/bd_locations_helper.php')) {
+            require_once __DIR__ . '/../../../includes/helpers/bd_locations_helper.php';
+        }
+
+        $stmtRecent = $pdo->prepare("
+            SELECT 
+                o.id, o.order_number, o.customer_name, o.customer_phone, o.shipping_address,
+                o.order_date, o.total_amount, o.status, o.courier_provider, o.consignment_id,
+                o.courier_tracking_code, o.courier_status, o.rto_advance_paid, o.access_token,
+                o.notes,
+                e.name AS employee_name,
+                (
+                    SELECT GROUP_CONCAT(CONCAT(COALESCE(oi.product_name, 'আইটেম'), ' x', oi.quantity) SEPARATOR ', ')
+                    FROM order_items oi
+                    WHERE oi.order_id = o.id
+                ) AS items_summary
+            FROM orders o
+            LEFT JOIN employees e ON e.id = o.assigned_employee_id
+            WHERE o.tenant_id = ? AND o.deleted_at IS NULL
+            ORDER BY o.order_date DESC, o.id DESC
+            LIMIT 25
+        ");
+        $stmtRecent->execute([$tenantId]);
+        $recentOrders = $stmtRecent->fetchAll(PDO::FETCH_ASSOC) ?: [];
+
+        foreach ($recentOrders as &$ord) {
+            $addr = (string)($ord['shipping_address'] ?? '');
+            $loc = function_exists('resolve_bd_location') ? resolve_bd_location($addr) : ['district' => ''];
+            $ord['detected_district'] = !empty($loc['district']) ? $loc['district'] : 'বাংলাদেশ';
+
+            // Relative age calculation
+            $orderTs = !empty($ord['order_date']) ? strtotime((string)$ord['order_date']) : 0;
+            $diffSec = max(0, time() - $orderTs);
+            if ($orderTs > 0) {
+                if ($diffSec < 60) {
+                    $ord['relative_age'] = 'এইমাত্র';
+                    $ord['is_fresh'] = true;
+                } elseif ($diffSec < 3600) {
+                    $ord['relative_age'] = floor($diffSec / 60) . ' মি. আগে';
+                    $ord['is_fresh'] = ($diffSec < 900);
+                } elseif ($diffSec < 86400) {
+                    $ord['relative_age'] = floor($diffSec / 3600) . ' ঘণ্টা আগে';
+                    $ord['is_fresh'] = false;
+                } else {
+                    $days = floor($diffSec / 86400);
+                    $ord['relative_age'] = $days . ' দিন আগে';
+                    $ord['is_fresh'] = false;
+                }
+            } else {
+                $ord['relative_age'] = '—';
+                $ord['is_fresh'] = false;
+            }
+        }
+        unset($ord);
+
+        // 6. Structured Card Metrics
+        $cardMetrics = [
+            'revenue' => ['label' => 'মোট রেভিনিউ (Revenue)', 'total' => self::formatBdt($totalRevenue), 'today' => $todayRevenue, 'yesterday' => $yesterdayRevenue, 'icon' => 'fa-sack-dollar', 'color' => 'emerald'],
+            'orders' => ['label' => 'মোট অর্ডার (Orders)', 'total' => number_format($totalOrders), 'today' => $todayOrders, 'yesterday' => $yesterdayOrders, 'icon' => 'fa-cart-shopping', 'color' => 'indigo'],
+            'pending' => ['label' => 'পেন্ডিং অর্ডার (Pending)', 'total' => number_format($pendingOrders), 'today' => $pendingToday, 'yesterday' => $pendingYesterday, 'icon' => 'fa-hourglass-half', 'color' => 'amber'],
+            'delivered' => ['label' => 'ডেলিভার্ড অর্ডার (Delivered)', 'total' => number_format($deliveredOrders), 'today' => $deliveredToday, 'yesterday' => $deliveredYesterday, 'icon' => 'fa-truck-fast', 'color' => 'blue'],
+            'canceled' => ['label' => 'বাতিল অর্ডার (Canceled)', 'total' => number_format($canceledOrders), 'today' => $canceledToday, 'yesterday' => $canceledYesterday, 'icon' => 'fa-ban', 'color' => 'rose'],
+            'landing_pages' => ['label' => 'ল্যান্ডিং পেজ (Funnels)', 'total' => number_format($landingCount), 'today' => $landingCount, 'yesterday' => $landingCount, 'icon' => 'fa-file-lines', 'color' => 'orange'],
+        ];
+
+        foreach ($cardMetrics as &$metric) {
+            [$growthPercent, $trend] = self::calculateGrowth((float)$metric['today'], (float)$metric['yesterday']);
+            $metric['growth_percent'] = $growthPercent;
+            $metric['trend'] = $trend;
+        }
+        unset($metric);
+
+        // 7. Overview / Quick Stats
+        $overviewMetrics = [
+            ['label' => 'আজকের আয় (Today\'s Revenue)', 'value' => self::formatBdt($todayRevenue), 'tooltip' => 'আজকের মোট অর্ডার ভ্যালু'],
+            ['label' => 'আজকের অর্ডার (Today\'s Orders)', 'value' => number_format($todayOrders), 'tooltip' => 'আজ তৈরি হওয়া অর্ডারের সংখ্যা'],
+            ['label' => 'গত ৭ দিনের আয় (7-Day Revenue)', 'value' => self::formatBdt($weekRevenue), 'tooltip' => 'বিগত ৭ দিনের মোট সেলস'],
+            ['label' => 'গত ৭ দিনের অর্ডার (7-Day Orders)', 'value' => number_format($weekOrders), 'tooltip' => 'বিগত ৭ দিনে গৃহীত মোট অর্ডার'],
+            ['label' => 'গড় অর্ডার মূল্য (Avg Order Value)', 'value' => self::formatBdt($averageOrderValue), 'tooltip' => 'মোট রেভিনিউ ÷ মোট অর্ডার সংখ্যা'],
+            ['label' => 'ইউনিক কাস্টমার (Unique Customers)', 'value' => number_format($uniqueCustomers), 'tooltip' => 'ইউনিক ফোন নম্বরের ভিত্তিতে গ্রাহক সংখ্যা'],
+        ];
+
+        return ['cardMetrics' => $cardMetrics, 'overviewMetrics' => $overviewMetrics, 'recentOrders' => $recentOrders];
+    }
+}

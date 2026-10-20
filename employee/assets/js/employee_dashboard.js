@@ -9,9 +9,23 @@
 const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
 window.currentOrder = null;
 
+let _sharedAudioCtx = null;
+function getSharedAudioContext() {
+    try {
+        if (!_sharedAudioCtx) {
+            const AudioCtxClass = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtxClass) _sharedAudioCtx = new AudioCtxClass();
+        }
+        if (_sharedAudioCtx && _sharedAudioCtx.state === 'suspended') {
+            _sharedAudioCtx.resume().catch(() => {});
+        }
+    } catch (_) {}
+    return _sharedAudioCtx;
+}
+
 function showToast(msg, type = 'success') {
     const t = document.createElement('div');
-    t.className = `fixed bottom-5 right-5 px-4 py-2.5 rounded-xl text-xs font-semibold text-white z-50 shadow-lg flex items-center gap-2 transition-all transform duration-300 ${type === 'success' ? 'bg-emerald-600' : 'bg-rose-600'}`;
+    t.className = `fixed bottom-5 right-5 px-4 py-2.5 rounded-xl text-xs font-semibold text-white z-50 shadow-lg flex items-center gap-2 transition-all transform duration-300 pointer-events-none ${type === 'success' ? 'bg-emerald-600' : 'bg-rose-600'}`;
     t.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-triangle'}"></i> <span>${msg}</span>`;
     document.body.appendChild(t);
     setTimeout(() => {
@@ -23,17 +37,22 @@ function showToast(msg, type = 'success') {
 
 function playOrderChime() {
     try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const ctx = getSharedAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.connect(gain);
         gain.connect(ctx.destination);
-        osc.frequency.setValueAtTime(587.33, ctx.currentTime);
-        osc.frequency.setValueAtTime(880, ctx.currentTime + 0.15);
-        gain.gain.setValueAtTime(0.2, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
-        osc.start(ctx.currentTime);
-        osc.stop(ctx.currentTime + 0.45);
+        osc.frequency.setValueAtTime(587.33, now);
+        osc.frequency.setValueAtTime(880, now + 0.15);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+        osc.start(now);
+        osc.stop(now + 0.45);
+        osc.onended = () => {
+            try { osc.disconnect(); gain.disconnect(); } catch (_) {}
+        };
     } catch (e) {}
 }
 

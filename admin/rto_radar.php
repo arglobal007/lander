@@ -5,7 +5,7 @@ declare(strict_types=1);
  * Executive RTO Return Prevention Radar & High-Risk COD Advance Gateway
  * Real-time Return Risk Scoring, Dispatch Hold Locks & COD Advance Management.
  * 
- * @version 1.0.0 (SemVer 2.0.0)
+ * @version 1.2.0 (SemVer 2.0.0)
  * Line limit: strictly 200 - 300 lines (FAANG Modular Rule 3)
  */
 
@@ -16,60 +16,71 @@ baby_katha_require_admin();
 $pdo = baby_katha_db();
 RtoPreventionService::ensureSchema($pdo);
 
+$activeTenantId = function_exists('baby_katha_current_tenant_id') ? baby_katha_current_tenant_id() : 1;
+$rtoStoreName = 'Misty Rani Shop';
+if (function_exists('baby_katha_general_settings')) {
+    $rtoGs = baby_katha_general_settings($activeTenantId);
+    if (!empty($rtoGs['site_name'])) $rtoStoreName = (string)$rtoGs['site_name'];
+}
+
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<div class="space-y-6 max-w-7xl mx-auto pb-12" x-data="rtoRadarApp()" x-init="init()">
-    <!-- Header Banner -->
-    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
-        <div>
-            <h1 class="text-xl font-bold text-slate-900 flex items-center gap-2.5">
-                <span class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-lg shadow-sm border border-rose-100">
-                    <i class="fa-solid fa-radar"></i>
-                </span>
-                <span>RTO রিটার্ন প্রিভেনশন রাডার ও স্মার্ট ফেক শিল্ড</span>
-            </h1>
-            <p class="text-xs text-slate-500 mt-1">কুরিয়ার হিস্ট্রি বিশ্লেষণ, উচ্চ ঝুঁকিপূর্ণ ফেক অর্ডার শনাক্তকরণ ও ১০০ টাকা অগ্রিম চার্জ গেটওয়ে</p>
-        </div>
-        <div class="flex items-center gap-2.5">
-            <button @click="triggerBulkScan()" :disabled="scanning" class="px-3.5 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold transition flex items-center gap-2 shadow-sm disabled:opacity-50">
-                <i class="fa-solid fa-arrows-rotate" :class="{ 'fa-spin': scanning }"></i>
-                <span x-text="scanning ? 'স্ক্যানিং চলছে...' : 'নতুন অর্ডার স্ক্যান'"></span>
-            </button>
-            <button @click="fetchData()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
-                <i class="fa-solid fa-rotate"></i>
-            </button>
-        </div>
-    </div>
-
-    <!-- 4 Tactile KPI Metric Cards -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 border-l-4 border-l-blue-500">
-            <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">মোট স্ক্যানকৃত অর্ডার</p>
-            <h3 class="text-2xl font-black text-slate-900 mt-1" x-text="stats.scanned_count + ' টি'">--</h3>
-            <p class="text-[11px] text-blue-600 mt-0.5 font-semibold">সর্বমোট <span x-text="stats.total_orders">0</span> টি অর্ডারের মধ্যে</p>
-        </div>
-        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 border-l-4 border-l-rose-500">
-            <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">উচ্চ ঝুঁকি / হোল্ডে আটকানো</p>
-            <h3 class="text-2xl font-black text-rose-600 mt-1" x-text="stats.hold_advance_count + ' টি'">--</h3>
-            <p class="text-[11px] text-rose-500 mt-0.5 font-semibold">অগ্রিম ছাড়া কুরিয়ারে বুকিং বন্ধ</p>
-        </div>
-        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 border-l-4 border-l-emerald-500">
-            <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">সংগৃহীত কুরিয়ার অগ্রিম</p>
-            <h3 class="text-2xl font-black text-emerald-600 mt-1" x-text="'৳' + formatMoney(stats.total_advance_collected)">--</h3>
-            <p class="text-[11px] text-emerald-600 mt-0.5 font-semibold">নিশ্চিত পেমেন্ট সংগৃহীত</p>
-        </div>
-        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 border-l-4 border-l-purple-500">
-            <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">সম্ভাব্য ক্ষতি রোধ (Prevented)</p>
-            <h3 class="text-2xl font-black text-purple-600 mt-1" x-text="'৳' + formatMoney(stats.prevented_loss_est)">--</h3>
-            <p class="text-[11px] text-purple-600 mt-0.5 font-semibold">রিটার্ন ও কুরিয়ার ফি সেভিংস</p>
+<div class="space-y-5 max-w-7xl mx-auto pb-12" x-data="rtoRadarApp()" x-init="init()">
+    <!-- 1. Luxury Header Banner (Dark-Orange & Slate Theme) -->
+    <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 via-orange-950 to-slate-900 border border-orange-500/30 p-5 sm:p-6 text-white shadow-xl">
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-rose-500 to-orange-500 text-white flex items-center justify-center font-black text-xl shadow-lg shadow-rose-500/30 shrink-0">
+                    <i class="fa-solid fa-radar animate-pulse"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white">RTO রিটার্ন প্রিভেনশন রাডার</h1>
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-orange-500/20 text-orange-300 border border-orange-500/40 uppercase tracking-wider"><?= htmlspecialchars($rtoStoreName) ?></span>
+                    </div>
+                    <p class="text-xs text-orange-200/80 mt-0.5 font-medium">কুরিয়ার হিস্ট্রি বিশ্লেষণ, উচ্চ ঝুঁকিপূর্ণ ফেক অর্ডার শনাক্তকরণ ও ১০০ টাকা অগ্রিম চার্জ গেটওয়ে</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <button @click="triggerBulkScan()" :disabled="scanning" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white text-xs font-bold transition flex items-center gap-2 shadow-md active:scale-95 disabled:opacity-50">
+                    <i class="fa-solid fa-arrows-rotate" :class="{ 'fa-spin': scanning }"></i>
+                    <span x-text="scanning ? 'স্ক্যানিং চলছে...' : 'নতুন অর্ডার স্ক্যান'"></span>
+                </button>
+                <button @click="fetchData()" class="px-3 py-2 rounded-xl border border-slate-700 bg-slate-800/80 text-xs font-bold text-slate-200 hover:bg-slate-700 transition active:scale-95">
+                    <i class="fa-solid fa-rotate"></i>
+                </button>
+            </div>
         </div>
     </div>
 
-    <!-- Filter Tabs & Search Bar -->
+    <!-- 2. Four Tactile KPI Metric Cards (Mobile Compact 2-Col Grid) -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+        <div class="bg-white p-3.5 sm:p-4 rounded-2xl shadow-sm border border-slate-200 border-l-4 border-l-blue-500">
+            <p class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider">মোট স্ক্যানকৃত</p>
+            <h3 class="text-lg sm:text-2xl font-black text-slate-900 mt-0.5" x-text="stats.scanned_count + ' টি'">--</h3>
+            <p class="text-[10px] sm:text-[11px] text-blue-600 mt-0.5 font-semibold">মোট <span x-text="stats.total_orders">0</span> টি অর্ডারের মধ্যে</p>
+        </div>
+        <div class="bg-white p-3.5 sm:p-4 rounded-2xl shadow-sm border border-slate-200 border-l-4 border-l-rose-500">
+            <p class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider">উচ্চ ঝুঁকি / হোল্ড</p>
+            <h3 class="text-lg sm:text-2xl font-black text-rose-600 mt-0.5" x-text="stats.hold_advance_count + ' টি'">--</h3>
+            <p class="text-[10px] sm:text-[11px] text-rose-500 mt-0.5 font-semibold">অগ্রিম ছাড়া বুকিং লক</p>
+        </div>
+        <div class="bg-white p-3.5 sm:p-4 rounded-2xl shadow-sm border border-slate-200 border-l-4 border-l-emerald-500">
+            <p class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider">সংগৃহীত অগ্রিম</p>
+            <h3 class="text-lg sm:text-2xl font-black text-emerald-600 mt-0.5" x-text="'৳' + formatMoney(stats.total_advance_collected)">--</h3>
+            <p class="text-[10px] sm:text-[11px] text-emerald-600 mt-0.5 font-semibold">নিশ্চিত পেমেন্ট জমা</p>
+        </div>
+        <div class="bg-white p-3.5 sm:p-4 rounded-2xl shadow-sm border border-slate-200 border-l-4 border-l-purple-500">
+            <p class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider">ক্ষতি রোধ (Prevented)</p>
+            <h3 class="text-lg sm:text-2xl font-black text-purple-600 mt-0.5" x-text="'৳' + formatMoney(stats.prevented_loss_est)">--</h3>
+            <p class="text-[10px] sm:text-[11px] text-purple-600 mt-0.5 font-semibold">রিটার্ন ও কুরিয়ার ফি সেভিংস</p>
+        </div>
+    </div>
+
+    <!-- 3. Filter Tabs & Search Bar -->
     <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-4">
         <div class="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
-            <!-- Tabs -->
             <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none text-xs">
                 <button @click="setTab('all')" :class="tab === 'all' ? 'bg-slate-900 text-white font-bold' : 'text-slate-600 hover:bg-slate-100 font-medium'" class="px-3.5 py-1.5 rounded-xl transition whitespace-nowrap">সবগুলো</button>
                 <button @click="setTab('hold_advance')" :class="tab === 'hold_advance' ? 'bg-rose-600 text-white font-bold' : 'text-rose-600 hover:bg-rose-50 font-medium'" class="px-3.5 py-1.5 rounded-xl transition whitespace-nowrap">
@@ -85,16 +96,89 @@ require_once __DIR__ . '/includes/header.php';
                     🟢 ক্লিয়ারড / সেইফ
                 </button>
             </div>
-
-            <!-- Search -->
             <div class="relative min-w-[240px]">
                 <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
                 <input type="text" x-model="searchQuery" @input.debounce.300ms="fetchOrders()" placeholder="নাম, ফোন বা অর্ডার নং..." class="w-full pl-9 pr-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-orange-500 outline-none">
             </div>
         </div>
 
-        <!-- Orders Table -->
-        <div class="overflow-x-auto rounded-xl border border-slate-100">
+        <!-- 4. Dual-View Orders: Mobile Cards Container (block md:hidden) -->
+        <div class="block md:hidden space-y-3">
+            <template x-if="loading">
+                <div class="p-8 text-center text-slate-400 bg-slate-50 rounded-2xl"><i class="fa-solid fa-spinner fa-spin text-xl mr-2"></i> লোডিং হচ্ছে...</div>
+            </template>
+            <template x-if="!loading && orders.length === 0">
+                <div class="p-8 text-center text-slate-400 bg-slate-50 rounded-2xl">কোনো অর্ডার পাওয়া যায়নি</div>
+            </template>
+            <template x-for="order in orders" :key="'m-' + order.id">
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="font-mono font-black text-sm text-slate-900">#<span x-text="order.order_number || order.id"></span></span>
+                            <span class="text-[10px] text-slate-400 font-mono" x-text="order.order_date ? order.order_date.split(' ')[0] : ''"></span>
+                        </div>
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-emerald-50 text-emerald-800 border border-emerald-200">
+                            ৳<span x-text="formatMoney(order.total_amount)"></span> COD
+                        </span>
+                    </div>
+
+                    <div class="bg-slate-50/80 p-3 rounded-xl border border-slate-100 flex items-start justify-between gap-2">
+                        <div class="min-w-0 flex-1">
+                            <p class="font-bold text-xs text-slate-900 truncate" x-text="order.customer_name"></p>
+                            <p class="text-[11px] text-slate-500 truncate mt-0.5" x-text="order.shipping_address"></p>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <a :href="'tel:' + (order.customer_phone_clean || order.customer_phone)" class="w-8 h-8 rounded-full bg-blue-50 text-blue-700 border border-blue-200 flex items-center justify-center text-xs active:scale-95 transition" title="সরাসরি কল">
+                                <i class="fa-solid fa-phone"></i>
+                            </a>
+                            <a :href="order.wa_link" target="_blank" class="w-8 h-8 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center text-sm active:scale-95 transition" title="হোয়াটসঅ্যাপে ১০০৳ অগ্রিম চার্জ দাবি করুন">
+                                <i class="fa-brands fa-whatsapp text-emerald-600"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-100 text-xs">
+                        <div>
+                            <div class="flex items-center justify-between text-[10px] font-bold mb-1">
+                                <span class="text-slate-500">RTO রিস্ক:</span>
+                                <span :class="getScoreTextColor(order.rto_risk_score)" x-text="(order.rto_risk_score || 0) + '/100'"></span>
+                            </div>
+                            <div class="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                                <div class="h-full rounded-full transition-all" :style="'width: ' + (order.rto_risk_score || 0) + '%;'" :class="getScoreColor(order.rto_risk_score)"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="text-[10px] font-bold text-slate-500 mb-1">কুরিয়ার ট্রাস্ট:</div>
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border" :class="getTrustBadgeClass(order.trust_badge)">
+                                <i class="fa-solid fa-shield-halved mr-1"></i>
+                                <span x-text="(order.courier_rate || 'New') + ' (' + (order.courier_delivered || 0) + '/' + (order.courier_total || 0) + ')'"></span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+                        <div>
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border" :class="getHoldBadgeClass(order.rto_hold_status)">
+                                <span x-text="getHoldLabel(order.rto_hold_status, order.rto_advance_paid)"></span>
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button @click="openAdvanceModal(order)" class="px-2.5 py-1.5 bg-gradient-to-r from-orange-500 to-amber-500 text-white rounded-xl text-xs font-bold shadow-xs active:scale-95 transition flex items-center gap-1">
+                                <i class="fa-solid fa-credit-card"></i> ৳ এন্ট্রি
+                            </button>
+                            <template x-if="order.rto_hold_status === 'hold_advance' || order.rto_hold_status === 'hold_phone_confirm'">
+                                <button @click="clearHold(order)" class="px-2 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition" title="হোল্ড ক্লিয়ার">
+                                    <i class="fa-solid fa-unlock"></i>
+                                </button>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+            </template>
+        </div>
+
+        <!-- 5. Dual-View Orders: Desktop Table (hidden md:block) -->
+        <div class="hidden md:block overflow-x-auto rounded-xl border border-slate-100">
             <table class="w-full text-left text-xs">
                 <thead class="bg-slate-50 text-slate-500 uppercase font-semibold text-[11px] border-b border-slate-200">
                     <tr>
@@ -113,8 +197,8 @@ require_once __DIR__ . '/includes/header.php';
                     <template x-if="!loading && orders.length === 0">
                         <tr><td colspan="6" class="px-4 py-12 text-center text-slate-400">কোনো অর্ডার পাওয়া যায়নি</td></tr>
                     </template>
-                    <template x-for="order in orders" :key="order.id">
-                        <tr class="hover:bg-slate-50/80 transition-colors">
+                    <template x-for="order in orders" :key="'d-' + order.id">
+                        <tr class="hover:bg-orange-50/40 transition-colors">
                             <td class="px-4 py-3 align-top font-medium">
                                 <span class="font-bold text-slate-900 block font-mono">#<span x-text="order.order_number || order.id"></span></span>
                                 <span class="text-[10px] text-slate-400" x-text="order.order_date"></span>
@@ -171,9 +255,9 @@ require_once __DIR__ . '/includes/header.php';
             </table>
         </div>
     </div>
+</div>
 
 <?php require_once __DIR__ . '/includes/components/rto_advance_modal.php'; ?>
 
 <script src="../assets/js/rto_radar.js?v=<?= (string)time() ?>"></script>
 <?php require_once __DIR__ . '/includes/footer.php'; ?>
-

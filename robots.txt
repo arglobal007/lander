@@ -1,0 +1,28 @@
+# FAANG-Grade Robots Policy for KhajuraBazar Shop
+# Optimized for Googlebot, Bingbot & Search Engine Crawlers
+
+User-agent: *
+Allow: /
+Allow: /shop.php
+Allow: /product.php
+Allow: /product/
+Allow: /landing/
+Allow: /track.php
+Allow: /privacy-policy.php
+Allow: /terms.php
+Allow: /return-policy.php
+
+# Shield Internal & Sensitive Admin Systems
+Disallow: /admin/
+Disallow: /employee/
+Disallow: /superadmin/
+Disallow: /system/
+Disallow: /storage/
+Disallow: /config/
+Disallow: /ajax/
+Disallow: /scratch/
+Disallow: /api/
+Disallow: /logs/
+
+# Auto-Discovery Dynamic Sitemap
+Sitemap: https://khajurabazar.store/sitemap.xml

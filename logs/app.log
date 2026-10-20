@@ -17813,3 +17813,492 @@ Stack trace:
 [20-Oct-2026 02:45:55 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
 [20-Oct-2026 02:45:56 Asia/Dhaka] [TrashService::ensureSchema] Call to undefined function baby_katha_table_has_column()
 [20-Oct-2026 02:45:57 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1792442757 (ID: 4359).
+[20-Oct-2026 02:50:19 Asia/Dhaka] PHP Warning:  Undefined array key "REQUEST_METHOD" in D:\khajurabazar.store\public_html\includes\helpers\checkout_state_helper.php on line 122
+[20-Oct-2026 02:50:19 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[20-Oct-2026 02:50:19 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[20-Oct-2026 02:50:19 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[20-Oct-2026 02:50:21 Asia/Dhaka] [TrashService::ensureSchema] Call to undefined function baby_katha_table_has_column()
+[20-Oct-2026 02:50:21 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1792443021 (ID: 4362).
+[20-Oct-2026 02:55:10 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'page_name' in 'field list' in C:\Users\just_\.gemini\antigravity\brain\ffb1287f-a458-4b6e-89ce-9ca8ba50d2c6\scratch\check_tracking.php:6
+Stack trace:
+#0 C:\Users\just_\.gemini\antigravity\brain\ffb1287f-a458-4b6e-89ce-9ca8ba50d2c6\scratch\check_tracking.php(6): PDO->query('SELECT id, file...')
+#1 {main}
+  thrown in C:\Users\just_\.gemini\antigravity\brain\ffb1287f-a458-4b6e-89ce-9ca8ba50d2c6\scratch\check_tracking.php on line 6
+[20-Oct-2026 02:55:33 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'domain' in 'field list' in C:\Users\just_\.gemini\antigravity\brain\ffb1287f-a458-4b6e-89ce-9ca8ba50d2c6\scratch\check_tracking.php:6
+Stack trace:
+#0 C:\Users\just_\.gemini\antigravity\brain\ffb1287f-a458-4b6e-89ce-9ca8ba50d2c6\scratch\check_tracking.php(6): PDO->query('SELECT id, name...')
+#1 {main}
+  thrown in C:\Users\just_\.gemini\antigravity\brain\ffb1287f-a458-4b6e-89ce-9ca8ba50d2c6\scratch\check_tracking.php on line 6
+[20-Oct-2026 02:57:31 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'updated_at' in 'field list' in C:\Users\just_\.gemini\antigravity\brain\ffb1287f-a458-4b6e-89ce-9ca8ba50d2c6\scratch\setup_ayan_pixel.php:56
+Stack trace:
+#0 C:\Users\just_\.gemini\antigravity\brain\ffb1287f-a458-4b6e-89ce-9ca8ba50d2c6\scratch\setup_ayan_pixel.php(56): PDO->prepare('INSERT INTO lan...')
+#1 {main}
+  thrown in C:\Users\just_\.gemini\antigravity\brain\ffb1287f-a458-4b6e-89ce-9ca8ba50d2c6\scratch\setup_ayan_pixel.php on line 56
+[20-Oct-2026 03:00:27 Asia/Dhaka] PHP Warning:  Undefined array key "REQUEST_METHOD" in D:\khajurabazar.store\public_html\includes\helpers\checkout_state_helper.php on line 122
+[20-Oct-2026 03:00:28 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[20-Oct-2026 03:00:28 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[20-Oct-2026 03:00:28 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[20-Oct-2026 03:00:29 Asia/Dhaka] [TrashService::ensureSchema] Call to undefined function baby_katha_table_has_column()
+[20-Oct-2026 03:00:29 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1792443629 (ID: 4365).
+[20-Oct-2026 03:28:43 Asia/Dhaka] PHP Fatal error:  Uncaught Error: Call to undefined method EmployeeOrderService::getAssignedPageIds() in D:\khajurabazar.store\tests\test_courier_audit.php:11
+Stack trace:
+#0 {main}
+  thrown in D:\khajurabazar.store\tests\test_courier_audit.php on line 11
+[20-Oct-2026 03:28:57 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'username' in 'field list' in C:\Users\just_\.gemini\antigravity\brain\3fd1fcb3-bc71-4bd2-9688-295b252fd5e5\scratch\inspect_emp.php:4
+Stack trace:
+#0 C:\Users\just_\.gemini\antigravity\brain\3fd1fcb3-bc71-4bd2-9688-295b252fd5e5\scratch\inspect_emp.php(4): PDO->query('SELECT id, name...')
+#1 {main}
+  thrown in C:\Users\just_\.gemini\antigravity\brain\3fd1fcb3-bc71-4bd2-9688-295b252fd5e5\scratch\inspect_emp.php on line 4
+[20-Oct-2026 03:36:59 Asia/Dhaka] PHP Warning:  Undefined array key "REQUEST_METHOD" in D:\khajurabazar.store\public_html\includes\helpers\checkout_state_helper.php on line 122
+[20-Oct-2026 03:36:59 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[20-Oct-2026 03:36:59 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[20-Oct-2026 03:36:59 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[20-Oct-2026 03:37:00 Asia/Dhaka] [TrashService::ensureSchema] Call to undefined function baby_katha_table_has_column()
+[20-Oct-2026 03:37:00 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1792445820 (ID: 4368).
+[20-Oct-2026 03:49:13 Asia/Dhaka] PHP Warning:  Undefined array key "REQUEST_METHOD" in D:\khajurabazar.store\public_html\includes\helpers\checkout_state_helper.php on line 122
+[20-Oct-2026 03:49:14 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[20-Oct-2026 03:49:14 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[20-Oct-2026 03:49:14 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[20-Oct-2026 03:49:15 Asia/Dhaka] [TrashService::ensureSchema] Call to undefined function baby_katha_table_has_column()
+[20-Oct-2026 03:49:15 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1792446555 (ID: 4371).
+[20-Oct-2026 03:49:47 Asia/Dhaka] PHP Warning:  Undefined array key "REQUEST_METHOD" in D:\khajurabazar.store\public_html\includes\helpers\checkout_state_helper.php on line 122
+[20-Oct-2026 03:49:47 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[20-Oct-2026 03:49:47 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[20-Oct-2026 03:49:47 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[20-Oct-2026 03:49:49 Asia/Dhaka] [TrashService::ensureSchema] Call to undefined function baby_katha_table_has_column()
+[20-Oct-2026 03:49:49 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1792446589 (ID: 4374).
+[20-Oct-2026 03:54:20 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'username' in 'field list' in C:\Users\just_\.gemini\antigravity\brain\3fd1fcb3-bc71-4bd2-9688-295b252fd5e5\scratch\check_admin_users.php:4
+Stack trace:
+#0 C:\Users\just_\.gemini\antigravity\brain\3fd1fcb3-bc71-4bd2-9688-295b252fd5e5\scratch\check_admin_users.php(4): PDO->query('SELECT id, user...')
+#1 {main}
+  thrown in C:\Users\just_\.gemini\antigravity\brain\3fd1fcb3-bc71-4bd2-9688-295b252fd5e5\scratch\check_admin_users.php on line 4
+[20-Oct-2026 03:57:17 Asia/Dhaka] PHP Warning:  file_put_contents(D:\khajurabazar.store\scripts/../storage/courier_settings_3.json): Failed to open stream: No such file or directory in D:\khajurabazar.store\scripts\setup_sukdeb_brand_owner.php on line 71
+[20-Oct-2026 03:57:51 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'pixel_id' in 'field list' in C:\Users\just_\.gemini\antigravity\brain\3fd1fcb3-bc71-4bd2-9688-295b252fd5e5\scratch\check_tracking_profiles.php:4
+Stack trace:
+#0 C:\Users\just_\.gemini\antigravity\brain\3fd1fcb3-bc71-4bd2-9688-295b252fd5e5\scratch\check_tracking_profiles.php(4): PDO->query('SELECT id, tena...')
+#1 {main}
+  thrown in C:\Users\just_\.gemini\antigravity\brain\3fd1fcb3-bc71-4bd2-9688-295b252fd5e5\scratch\check_tracking_profiles.php on line 4
+[20-Oct-2026 03:58:21 Asia/Dhaka] PHP Warning:  Undefined array key "REQUEST_METHOD" in D:\khajurabazar.store\public_html\includes\helpers\checkout_state_helper.php on line 122
+[20-Oct-2026 03:58:37 Asia/Dhaka] PHP Fatal error:  Uncaught Error: Call to undefined function baby_katha_render_tracking_head() in C:\Users\just_\.gemini\antigravity\brain\3fd1fcb3-bc71-4bd2-9688-295b252fd5e5\scratch\test_tracking_render.php:14
+Stack trace:
+#0 {main}
+  thrown in C:\Users\just_\.gemini\antigravity\brain\3fd1fcb3-bc71-4bd2-9688-295b252fd5e5\scratch\test_tracking_render.php on line 14
+[20-Oct-2026 03:59:08 Asia/Dhaka] PHP Warning:  Undefined array key "REQUEST_METHOD" in D:\khajurabazar.store\public_html\includes\helpers\checkout_state_helper.php on line 122
+[20-Oct-2026 03:59:41 Asia/Dhaka] PHP Warning:  Undefined array key "REQUEST_METHOD" in D:\khajurabazar.store\public_html\includes\helpers\checkout_state_helper.php on line 122
+[20-Oct-2026 03:59:42 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[20-Oct-2026 03:59:42 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[20-Oct-2026 03:59:42 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[20-Oct-2026 03:59:43 Asia/Dhaka] [TrashService::ensureSchema] Call to undefined function baby_katha_table_has_column()
+[20-Oct-2026 03:59:43 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1792447183 (ID: 4377).
+[20-Oct-2026 03:59:53 Asia/Dhaka] PHP Warning:  Undefined array key "REQUEST_METHOD" in D:\khajurabazar.store\public_html\includes\helpers\checkout_state_helper.php on line 122
+[20-Oct-2026 03:59:54 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[20-Oct-2026 03:59:54 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[20-Oct-2026 03:59:54 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[20-Oct-2026 03:59:55 Asia/Dhaka] [TrashService::ensureSchema] Call to undefined function baby_katha_table_has_column()
+[20-Oct-2026 03:59:55 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1792447195 (ID: 4380).
+[20-Oct-2026 04:09:17 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'username' in 'field list' in D:\khajurabazar.store\scripts\audit_rana_hamid.php:6
+Stack trace:
+#0 D:\khajurabazar.store\scripts\audit_rana_hamid.php(6): PDO->query('SELECT id, name...')
+#1 {main}
+  thrown in D:\khajurabazar.store\scripts\audit_rana_hamid.php on line 6
+[20-Oct-2026 04:10:35 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'created_at' in 'field list' in D:\khajurabazar.store\scripts\audit_rana_hamid.php:12
+Stack trace:
+#0 D:\khajurabazar.store\scripts\audit_rana_hamid.php(12): PDO->query('SELECT id, orde...')
+#1 {main}
+  thrown in D:\khajurabazar.store\scripts\audit_rana_hamid.php on line 12
+[20-Oct-2026 04:20:47 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'username' in 'field list' in C:\Users\just_\.gemini\antigravity\brain\3fd1fcb3-bc71-4bd2-9688-295b252fd5e5\scratch\check_db.php:6
+Stack trace:
+#0 C:\Users\just_\.gemini\antigravity\brain\3fd1fcb3-bc71-4bd2-9688-295b252fd5e5\scratch\check_db.php(6): PDO->query('SELECT id, name...')
+#1 {main}
+  thrown in C:\Users\just_\.gemini\antigravity\brain\3fd1fcb3-bc71-4bd2-9688-295b252fd5e5\scratch\check_db.php on line 6
+[20-Oct-2026 04:30:57 Asia/Dhaka] PHP Warning:  Undefined array key "REQUEST_METHOD" in D:\khajurabazar.store\public_html\includes\helpers\checkout_state_helper.php on line 122
+[20-Oct-2026 04:31:51 Asia/Dhaka] PHP Warning:  Undefined array key "REQUEST_METHOD" in D:\khajurabazar.store\public_html\includes\helpers\checkout_state_helper.php on line 122
+[20-Oct-2026 04:31:51 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[20-Oct-2026 04:31:51 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[20-Oct-2026 04:31:51 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[20-Oct-2026 04:31:52 Asia/Dhaka] [TrashService::ensureSchema] Call to undefined function baby_katha_table_has_column()
+[20-Oct-2026 04:31:53 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1792449113 (ID: 4383).
+[20-Oct-2026 04:35:15 Asia/Dhaka] PHP Warning:  Undefined array key "REQUEST_METHOD" in D:\khajurabazar.store\public_html\includes\helpers\checkout_state_helper.php on line 122
+[20-Oct-2026 04:35:16 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[20-Oct-2026 04:35:16 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[20-Oct-2026 04:35:16 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[20-Oct-2026 04:35:17 Asia/Dhaka] [TrashService::ensureSchema] Call to undefined function baby_katha_table_has_column()
+[20-Oct-2026 04:35:17 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1792449317 (ID: 4386).
+[20-Oct-2026 04:40:27 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'cp.title' in 'field list' in C:\Users\just_\.gemini\antigravity\brain\3fd1fcb3-bc71-4bd2-9688-295b252fd5e5\scratch\check_sukdeb_profiles.php:24
+Stack trace:
+#0 C:\Users\just_\.gemini\antigravity\brain\3fd1fcb3-bc71-4bd2-9688-295b252fd5e5\scratch\check_sukdeb_profiles.php(24): PDO->query('SELECT cp.id, c...')
+#1 {main}
+  thrown in C:\Users\just_\.gemini\antigravity\brain\3fd1fcb3-bc71-4bd2-9688-295b252fd5e5\scratch\check_sukdeb_profiles.php on line 24
+[20-Oct-2026 04:45:34 Asia/Dhaka] PHP Warning:  Undefined array key "REQUEST_METHOD" in D:\khajurabazar.store\public_html\includes\helpers\checkout_state_helper.php on line 122
+[20-Oct-2026 04:45:35 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[20-Oct-2026 04:45:35 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[20-Oct-2026 04:45:35 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[20-Oct-2026 04:45:36 Asia/Dhaka] [TrashService::ensureSchema] Call to undefined function baby_katha_table_has_column()
+[20-Oct-2026 04:45:36 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1792449936 (ID: 4389).
+[20-Oct-2026 04:53:04 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[23000]: Integrity constraint violation: 1452 Cannot add or update a child row: a foreign key constraint fails (`lander`.`landing_page_configs`, CONSTRAINT `landing_page_configs_ibfk_1` FOREIGN KEY (`checkout_profile_id`) REFERENCES `checkout_profiles` (`id`) ON DELETE SET NULL ON UPDATE CASCADE) in D:\khajurabazar.store\scripts\fix_variant_color_redundancy.php:44
+Stack trace:
+#0 D:\khajurabazar.store\scripts\fix_variant_color_redundancy.php(44): PDOStatement->execute(Array)
+#1 {main}
+  thrown in D:\khajurabazar.store\scripts\fix_variant_color_redundancy.php on line 44
+[20-Oct-2026 04:54:09 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'created_at' in 'field list' in D:\khajurabazar.store\scratch\inspect_ayan_orders.php:4
+Stack trace:
+#0 D:\khajurabazar.store\scratch\inspect_ayan_orders.php(4): PDO->prepare('SELECT id, tena...')
+#1 {main}
+  thrown in D:\khajurabazar.store\scratch\inspect_ayan_orders.php on line 4
+[20-Oct-2026 04:54:38 Asia/Dhaka] PHP Warning:  Undefined array key "REQUEST_METHOD" in D:\khajurabazar.store\public_html\includes\helpers\checkout_state_helper.php on line 122
+[20-Oct-2026 04:54:39 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[20-Oct-2026 04:54:39 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[20-Oct-2026 04:54:39 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[20-Oct-2026 04:54:40 Asia/Dhaka] [TrashService::ensureSchema] Call to undefined function baby_katha_table_has_column()
+[20-Oct-2026 04:54:40 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1792450480 (ID: 4392).
+[20-Oct-2026 04:55:30 Asia/Dhaka] PHP Warning:  Undefined array key "REQUEST_METHOD" in D:\khajurabazar.store\public_html\includes\helpers\checkout_state_helper.php on line 122
+[20-Oct-2026 04:55:31 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[20-Oct-2026 04:55:31 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[20-Oct-2026 04:55:31 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[20-Oct-2026 04:55:32 Asia/Dhaka] [TrashService::ensureSchema] Call to undefined function baby_katha_table_has_column()
+[20-Oct-2026 04:55:32 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1792450532 (ID: 4395).
+[20-Oct-2026 05:07:00 Asia/Dhaka] PHP Warning:  Undefined array key "REQUEST_METHOD" in D:\khajurabazar.store\public_html\includes\helpers\checkout_state_helper.php on line 122
+[20-Oct-2026 05:07:01 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[20-Oct-2026 05:07:01 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[20-Oct-2026 05:07:01 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[20-Oct-2026 05:07:02 Asia/Dhaka] [TrashService::ensureSchema] Call to undefined function baby_katha_table_has_column()
+[20-Oct-2026 05:07:02 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1792451222 (ID: 4398).
+[20-Oct-2026 05:08:06 Asia/Dhaka] PHP Warning:  Undefined array key "REQUEST_METHOD" in D:\khajurabazar.store\public_html\includes\helpers\checkout_state_helper.php on line 122
+[20-Oct-2026 05:08:06 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[20-Oct-2026 05:08:06 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[20-Oct-2026 05:08:06 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[20-Oct-2026 05:08:07 Asia/Dhaka] [TrashService::ensureSchema] Call to undefined function baby_katha_table_has_column()
+[20-Oct-2026 05:08:08 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1792451288 (ID: 4401).
+[20-Oct-2026 05:08:08 Asia/Dhaka] PHP Warning:  Undefined array key "REQUEST_METHOD" in D:\khajurabazar.store\public_html\includes\helpers\checkout_state_helper.php on line 122
+[20-Oct-2026 05:08:09 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[20-Oct-2026 05:08:09 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[20-Oct-2026 05:08:09 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[20-Oct-2026 05:08:10 Asia/Dhaka] [TrashService::ensureSchema] Call to undefined function baby_katha_table_has_column()
+[20-Oct-2026 05:08:10 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1792451290 (ID: 4404).
+[20-Oct-2026 05:13:31 Asia/Dhaka] PHP Warning:  Undefined array key "REQUEST_METHOD" in D:\khajurabazar.store\public_html\includes\helpers\checkout_state_helper.php on line 122
+[20-Oct-2026 05:13:32 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[20-Oct-2026 05:13:32 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[20-Oct-2026 05:13:32 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[20-Oct-2026 05:13:33 Asia/Dhaka] [TrashService::ensureSchema] Call to undefined function baby_katha_table_has_column()
+[20-Oct-2026 05:13:33 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1792451613 (ID: 4407).
+[20-Oct-2026 05:13:53 Asia/Dhaka] PHP Fatal error:  Uncaught Error: Class "DbSchemaInspector" not found in Command line code:1
+Stack trace:
+#0 {main}
+  thrown in Command line code on line 1
+[20-Oct-2026 05:14:25 Asia/Dhaka] PHP Warning:  Undefined array key "REQUEST_METHOD" in D:\khajurabazar.store\public_html\includes\helpers\checkout_state_helper.php on line 122
+[20-Oct-2026 05:14:26 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[20-Oct-2026 05:14:26 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[20-Oct-2026 05:14:26 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[20-Oct-2026 05:14:27 Asia/Dhaka] [TrashService::ensureSchema] Call to undefined function baby_katha_table_has_column()
+[20-Oct-2026 05:14:27 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1792451667 (ID: 4410).
+[20-Oct-2026 05:15:22 Asia/Dhaka] [AutonomousSyncWorker] Background sweep failed: SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicate entry 'AR-1000611' for key 'order_number'
+[20-Oct-2026 05:15:22 Asia/Dhaka] [CapiRecoveryService] Order #4460 (Tenant #1): Pixel ID or Access Token missing.
+[20-Oct-2026 05:15:22 Asia/Dhaka] [CapiRecoveryService] Order #4459 (Tenant #1): Pixel ID or Access Token missing.
+[20-Oct-2026 05:15:22 Asia/Dhaka] [CapiRecoveryService] Order #4458 (Tenant #1): Pixel ID or Access Token missing.
+[20-Oct-2026 05:15:22 Asia/Dhaka] [CapiRecoveryService] Order #4457 (Tenant #1): Pixel ID or Access Token missing.
+[20-Oct-2026 05:15:22 Asia/Dhaka] [CapiRecoveryService] Order #4456 (Tenant #1): Pixel ID or Access Token missing.
+[20-Oct-2026 05:15:22 Asia/Dhaka] [CapiRecoveryService] Order #4455 (Tenant #1): Pixel ID or Access Token missing.
+[20-Oct-2026 05:15:22 Asia/Dhaka] [CapiRecoveryService] Order #4454 (Tenant #1): Pixel ID or Access Token missing.
+[20-Oct-2026 05:15:22 Asia/Dhaka] [CapiRecoveryService] Order #4453 (Tenant #1): Pixel ID or Access Token missing.
+[20-Oct-2026 05:15:22 Asia/Dhaka] [CapiRecoveryService] Order #4452 (Tenant #1): Pixel ID or Access Token missing.
+[20-Oct-2026 05:15:22 Asia/Dhaka] [CapiRecoveryService] Order #4451 (Tenant #1): Pixel ID or Access Token missing.
+[20-Oct-2026 05:16:25 Asia/Dhaka] [CapiRecoveryService] Order #4450 (Tenant #1): Pixel ID or Access Token missing.
+[20-Oct-2026 05:16:25 Asia/Dhaka] [CapiRecoveryService] Order #4449 (Tenant #1): Pixel ID or Access Token missing.
+[20-Oct-2026 05:16:25 Asia/Dhaka] [CapiRecoveryService] Order #4448 (Tenant #1): Pixel ID or Access Token missing.
+[20-Oct-2026 05:16:25 Asia/Dhaka] [CapiRecoveryService] Order #4447 (Tenant #1): Pixel ID or Access Token missing.
+[20-Oct-2026 05:16:25 Asia/Dhaka] [CapiRecoveryService] Order #4446 (Tenant #1): Pixel ID or Access Token missing.
+[20-Oct-2026 05:16:25 Asia/Dhaka] [CapiRecoveryService] Order #4445 (Tenant #1): Pixel ID or Access Token missing.
+[20-Oct-2026 05:16:25 Asia/Dhaka] [CapiRecoveryService] Order #4444 (Tenant #1): Pixel ID or Access Token missing.
+[20-Oct-2026 05:16:25 Asia/Dhaka] [CapiRecoveryService] Order #4443 (Tenant #1): Pixel ID or Access Token missing.
+[20-Oct-2026 05:16:25 Asia/Dhaka] [CapiRecoveryService] Order #4442 (Tenant #1): Pixel ID or Access Token missing.
+[20-Oct-2026 05:16:25 Asia/Dhaka] [CapiRecoveryService] Order #4441 (Tenant #1): Pixel ID or Access Token missing.
+[20-Oct-2026 05:16:51 Asia/Dhaka] PHP Warning:  file_put_contents(storage/courier_sync_last_tick.json): Failed to open stream: No such file or directory in Command line code on line 1
+[20-Oct-2026 05:18:08 Asia/Dhaka] PHP Warning:  Undefined array key "REQUEST_METHOD" in D:\khajurabazar.store\public_html\includes\helpers\checkout_state_helper.php on line 122
+[20-Oct-2026 05:18:09 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[20-Oct-2026 05:18:09 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[20-Oct-2026 05:18:09 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[20-Oct-2026 05:18:10 Asia/Dhaka] [TrashService::ensureSchema] Call to undefined function baby_katha_table_has_column()
+[20-Oct-2026 05:18:10 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1792451890 (ID: 4515).
+[20-Oct-2026 05:18:30 Asia/Dhaka] PHP Warning:  Undefined array key "REQUEST_METHOD" in D:\khajurabazar.store\public_html\includes\helpers\checkout_state_helper.php on line 122
+[20-Oct-2026 05:18:30 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[20-Oct-2026 05:18:30 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[20-Oct-2026 05:18:30 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[20-Oct-2026 05:18:31 Asia/Dhaka] [TrashService::ensureSchema] Call to undefined function baby_katha_table_has_column()
+[20-Oct-2026 05:18:32 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1792451912 (ID: 4518).
+[20-Oct-2026 05:21:07 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'domain' in 'field list' in Command line code:1
+Stack trace:
+#0 Command line code(1): PDO->query('SELECT id, name...')
+#1 {main}
+  thrown in Command line code on line 1
+[20-Oct-2026 05:24:58 Asia/Dhaka] PHP Warning:  Undefined array key "REQUEST_METHOD" in D:\khajurabazar.store\public_html\includes\helpers\checkout_state_helper.php on line 129
+[20-Oct-2026 05:24:59 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[20-Oct-2026 05:24:59 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[20-Oct-2026 05:24:59 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[20-Oct-2026 05:25:00 Asia/Dhaka] [TrashService::ensureSchema] Call to undefined function baby_katha_table_has_column()
+[20-Oct-2026 05:25:00 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1792452300 (ID: 4521).
+[20-Oct-2026 05:25:10 Asia/Dhaka] PHP Warning:  Undefined array key "REQUEST_METHOD" in D:\khajurabazar.store\public_html\includes\helpers\checkout_state_helper.php on line 129
+[20-Oct-2026 05:25:10 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[20-Oct-2026 05:25:10 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[20-Oct-2026 05:25:10 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[20-Oct-2026 05:25:11 Asia/Dhaka] [TrashService::ensureSchema] Call to undefined function baby_katha_table_has_column()
+[20-Oct-2026 05:25:12 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1792452312 (ID: 4524).
+[20-Oct-2026 05:28:44 Asia/Dhaka] [CapiRecoveryService] Order #4512 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 05:28:44 Asia/Dhaka] [CapiRecoveryService] Order #4511 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 05:28:44 Asia/Dhaka] [CapiRecoveryService] Order #4510 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 05:28:44 Asia/Dhaka] [CapiRecoveryService] Order #4509 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 05:28:44 Asia/Dhaka] [CapiRecoveryService] Order #4508 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 05:28:44 Asia/Dhaka] [CapiRecoveryService] Order #4507 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 05:28:44 Asia/Dhaka] [CapiRecoveryService] Order #4506 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 05:28:44 Asia/Dhaka] [CapiRecoveryService] Order #4505 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 05:28:44 Asia/Dhaka] [CapiRecoveryService] Order #4504 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 05:28:44 Asia/Dhaka] [CapiRecoveryService] Order #4503 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 05:29:35 Asia/Dhaka] PHP Warning:  Undefined array key "REQUEST_METHOD" in D:\khajurabazar.store\public_html\includes\helpers\checkout_state_helper.php on line 129
+[20-Oct-2026 05:29:36 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[20-Oct-2026 05:29:36 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[20-Oct-2026 05:29:36 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[20-Oct-2026 05:29:37 Asia/Dhaka] [TrashService::ensureSchema] Call to undefined function baby_katha_table_has_column()
+[20-Oct-2026 05:29:37 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1792452577 (ID: 4527).
+[20-Oct-2026 05:29:47 Asia/Dhaka] PHP Warning:  Undefined array key "REQUEST_METHOD" in D:\khajurabazar.store\public_html\includes\helpers\checkout_state_helper.php on line 129
+[20-Oct-2026 05:29:48 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[20-Oct-2026 05:29:48 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[20-Oct-2026 05:29:48 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[20-Oct-2026 05:29:49 Asia/Dhaka] [TrashService::ensureSchema] Call to undefined function baby_katha_table_has_column()
+[20-Oct-2026 05:29:49 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1792452589 (ID: 4530).
+[20-Oct-2026 05:30:01 Asia/Dhaka] PHP Warning:  Undefined array key "REQUEST_METHOD" in D:\khajurabazar.store\public_html\includes\helpers\checkout_state_helper.php on line 129
+[20-Oct-2026 05:30:02 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[20-Oct-2026 05:30:02 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[20-Oct-2026 05:30:02 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[20-Oct-2026 05:30:03 Asia/Dhaka] [TrashService::ensureSchema] Call to undefined function baby_katha_table_has_column()
+[20-Oct-2026 05:30:03 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1792452603 (ID: 4533).
+[20-Oct-2026 05:32:13 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'page_path' in 'where clause' in D:\khajurabazar.store\scratch\check_piles.php:7
+Stack trace:
+#0 D:\khajurabazar.store\scratch\check_piles.php(7): PDO->query('SELECT * FROM c...')
+#1 {main}
+  thrown in D:\khajurabazar.store\scratch\check_piles.php on line 7
+[20-Oct-2026 05:32:21 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'name' in 'field list' in D:\khajurabazar.store\scratch\check_piles.php:7
+Stack trace:
+#0 D:\khajurabazar.store\scratch\check_piles.php(7): PDO->query('SELECT id, name...')
+#1 {main}
+  thrown in D:\khajurabazar.store\scratch\check_piles.php on line 7
+[20-Oct-2026 05:32:56 Asia/Dhaka] PHP Warning:  Undefined array key "REQUEST_METHOD" in D:\khajurabazar.store\public_html\includes\helpers\checkout_state_helper.php on line 129
+[20-Oct-2026 05:32:56 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[20-Oct-2026 05:32:56 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[20-Oct-2026 05:32:56 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[20-Oct-2026 05:32:58 Asia/Dhaka] [TrashService::ensureSchema] Call to undefined function baby_katha_table_has_column()
+[20-Oct-2026 05:32:58 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1792452778 (ID: 4556).
+[20-Oct-2026 05:41:23 Asia/Dhaka] PHP Warning:  Undefined array key "REQUEST_METHOD" in D:\khajurabazar.store\public_html\includes\helpers\checkout_state_helper.php on line 129
+[20-Oct-2026 05:41:24 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[20-Oct-2026 05:41:24 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[20-Oct-2026 05:41:24 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[20-Oct-2026 05:41:25 Asia/Dhaka] [TrashService::ensureSchema] Call to undefined function baby_katha_table_has_column()
+[20-Oct-2026 05:41:25 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1792453285 (ID: 4593).
+[20-Oct-2026 05:41:36 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'domain' in 'field list' in D:\khajurabazar.store\scratch\check_tenants.php:4
+Stack trace:
+#0 D:\khajurabazar.store\scratch\check_tenants.php(4): PDO->query('SELECT id, name...')
+#1 {main}
+  thrown in D:\khajurabazar.store\scratch\check_tenants.php on line 4
+[20-Oct-2026 05:42:29 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'sort_order' in 'field list' in D:\khajurabazar.store\scratch\setup_methi_product.php:62
+Stack trace:
+#0 D:\khajurabazar.store\scratch\setup_methi_product.php(62): PDO->prepare('INSERT INTO che...')
+#1 {main}
+  thrown in D:\khajurabazar.store\scratch\setup_methi_product.php on line 62
+[20-Oct-2026 05:42:39 Asia/Dhaka] PHP Warning:  Undefined array key "REQUEST_METHOD" in D:\khajurabazar.store\public_html\includes\helpers\checkout_state_helper.php on line 129
+[20-Oct-2026 05:42:40 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[20-Oct-2026 05:42:40 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[20-Oct-2026 05:42:40 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[20-Oct-2026 05:42:41 Asia/Dhaka] [TrashService::ensureSchema] Call to undefined function baby_katha_table_has_column()
+[20-Oct-2026 05:42:41 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1792453361 (ID: 4596).
+[20-Oct-2026 05:43:02 Asia/Dhaka] PHP Warning:  Undefined variable $pdo in D:\khajurabazar.store\scratch\list_tenants.php on line 3
+[20-Oct-2026 05:43:02 Asia/Dhaka] PHP Fatal error:  Uncaught Error: Call to a member function query() on null in D:\khajurabazar.store\scratch\list_tenants.php:3
+Stack trace:
+#0 {main}
+  thrown in D:\khajurabazar.store\scratch\list_tenants.php on line 3
+[20-Oct-2026 05:43:12 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'domain' in 'field list' in D:\khajurabazar.store\scratch\list_tenants.php:4
+Stack trace:
+#0 D:\khajurabazar.store\scratch\list_tenants.php(4): PDO->query('SELECT id, name...')
+#1 {main}
+  thrown in D:\khajurabazar.store\scratch\list_tenants.php on line 4
+[20-Oct-2026 05:43:25 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S02]: Base table or view not found: 1146 Table 'lander.tenant_courier_credentials' doesn't exist in D:\khajurabazar.store\scratch\list_courier_creds.php:4
+Stack trace:
+#0 D:\khajurabazar.store\scratch\list_courier_creds.php(4): PDO->prepare('SELECT * FROM t...')
+#1 {main}
+  thrown in D:\khajurabazar.store\scratch\list_courier_creds.php on line 4
+[20-Oct-2026 05:43:36 Asia/Dhaka] [CapiRecoveryService] Order #4590 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 05:43:36 Asia/Dhaka] [CapiRecoveryService] Order #4589 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 05:43:36 Asia/Dhaka] [CapiRecoveryService] Order #4588 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 05:43:36 Asia/Dhaka] [CapiRecoveryService] Order #4587 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 05:43:36 Asia/Dhaka] [CapiRecoveryService] Order #4586 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 05:43:36 Asia/Dhaka] [CapiRecoveryService] Order #4564 (Tenant #1): Pixel ID or Access Token missing.
+[20-Oct-2026 05:43:36 Asia/Dhaka] [CapiRecoveryService] Order #4563 (Tenant #1): Pixel ID or Access Token missing.
+[20-Oct-2026 05:43:36 Asia/Dhaka] [CapiRecoveryService] Order #4562 (Tenant #1): Pixel ID or Access Token missing.
+[20-Oct-2026 05:43:36 Asia/Dhaka] [CapiRecoveryService] Order #4561 (Tenant #1): Pixel ID or Access Token missing.
+[20-Oct-2026 05:43:36 Asia/Dhaka] [CapiRecoveryService] Order #4560 (Tenant #1): Pixel ID or Access Token missing.
+[20-Oct-2026 05:43:41 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'created_at' in 'field list' in D:\khajurabazar.store\scratch\audit_db.php:18
+Stack trace:
+#0 D:\khajurabazar.store\scratch\audit_db.php(18): PDO->query('SELECT id, orde...')
+#1 {main}
+  thrown in D:\khajurabazar.store\scratch\audit_db.php on line 18
+[20-Oct-2026 05:44:23 Asia/Dhaka] PHP Warning:  Undefined array key "REQUEST_METHOD" in D:\khajurabazar.store\public_html\includes\helpers\checkout_state_helper.php on line 129
+[20-Oct-2026 05:44:24 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[20-Oct-2026 05:44:24 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[20-Oct-2026 05:44:24 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[20-Oct-2026 05:44:26 Asia/Dhaka] [TrashService::ensureSchema] Call to undefined function baby_katha_table_has_column()
+[20-Oct-2026 05:44:26 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1792453466 (ID: 4599).
+[20-Oct-2026 05:45:36 Asia/Dhaka] PHP Warning:  Undefined array key "REQUEST_METHOD" in D:\khajurabazar.store\public_html\includes\helpers\checkout_state_helper.php on line 129
+[20-Oct-2026 05:45:37 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[20-Oct-2026 05:45:37 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[20-Oct-2026 05:45:37 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[20-Oct-2026 05:45:39 Asia/Dhaka] [TrashService::ensureSchema] Call to undefined function baby_katha_table_has_column()
+[20-Oct-2026 05:45:39 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1792453539 (ID: 4602).
+[20-Oct-2026 05:47:37 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'page_url' in 'field list' in D:\khajurabazar.store\scripts\check_tenant3_pages.php:4
+Stack trace:
+#0 D:\khajurabazar.store\scripts\check_tenant3_pages.php(4): PDO->query('SELECT id, titl...')
+#1 {main}
+  thrown in D:\khajurabazar.store\scripts\check_tenant3_pages.php on line 4
+[20-Oct-2026 05:48:21 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[20-Oct-2026 05:48:21 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[20-Oct-2026 05:48:21 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[20-Oct-2026 05:48:23 Asia/Dhaka] [TrashService::ensureSchema] Call to undefined function baby_katha_table_has_column()
+[20-Oct-2026 05:48:24 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1792453704 (ID: 4605).
+[20-Oct-2026 05:49:12 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'landing_page_id' in 'where clause' in D:\khajurabazar.store\scripts\inspect_old_pages.php:4
+Stack trace:
+#0 D:\khajurabazar.store\scripts\inspect_old_pages.php(4): PDO->query('SELECT COUNT(*)...')
+#1 {main}
+  thrown in D:\khajurabazar.store\scripts\inspect_old_pages.php on line 4
+[20-Oct-2026 05:49:36 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1792453776 (ID: 4606).
+[20-Oct-2026 05:49:48 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[20-Oct-2026 05:49:48 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[20-Oct-2026 05:49:48 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[20-Oct-2026 05:49:50 Asia/Dhaka] [TrashService::ensureSchema] Call to undefined function baby_katha_table_has_column()
+[20-Oct-2026 05:49:50 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1792453790 (ID: 4609).
+[20-Oct-2026 05:50:20 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[20-Oct-2026 05:50:20 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[20-Oct-2026 05:50:20 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[20-Oct-2026 05:50:22 Asia/Dhaka] [TrashService::ensureSchema] Call to undefined function baby_katha_table_has_column()
+[20-Oct-2026 05:50:22 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1792453822 (ID: 4612).
+[20-Oct-2026 05:54:41 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[20-Oct-2026 05:54:41 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[20-Oct-2026 05:54:41 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[20-Oct-2026 05:54:43 Asia/Dhaka] [TrashService::ensureSchema] Call to undefined function baby_katha_table_has_column()
+[20-Oct-2026 05:54:43 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1792454083 (ID: 4615).
+[20-Oct-2026 05:57:07 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S02]: Base table or view not found: 1146 Table 'lander.tracking_codes' doesn't exist in D:\khajurabazar.store\scratch\check_tracking.php:4
+Stack trace:
+#0 D:\khajurabazar.store\scratch\check_tracking.php(4): PDO->query('SELECT * FROM t...')
+#1 {main}
+  thrown in D:\khajurabazar.store\scratch\check_tracking.php on line 4
+[20-Oct-2026 05:58:36 Asia/Dhaka] [CapiRecoveryService] Order #4559 (Tenant #1): Pixel ID or Access Token missing.
+[20-Oct-2026 05:58:36 Asia/Dhaka] [CapiRecoveryService] Order #4558 (Tenant #1): Pixel ID or Access Token missing.
+[20-Oct-2026 05:58:36 Asia/Dhaka] [CapiRecoveryService] Order #4557 (Tenant #1): Pixel ID or Access Token missing.
+[20-Oct-2026 05:58:36 Asia/Dhaka] [CapiRecoveryService] Order #4553 (Tenant #1): Pixel ID or Access Token missing.
+[20-Oct-2026 05:58:36 Asia/Dhaka] [CapiRecoveryService] Order #4552 (Tenant #1): Pixel ID or Access Token missing.
+[20-Oct-2026 05:58:36 Asia/Dhaka] [CapiRecoveryService] Order #4551 (Tenant #1): Pixel ID or Access Token missing.
+[20-Oct-2026 05:58:36 Asia/Dhaka] [CapiRecoveryService] Order #4550 (Tenant #1): Pixel ID or Access Token missing.
+[20-Oct-2026 05:58:36 Asia/Dhaka] [CapiRecoveryService] Order #4549 (Tenant #1): Pixel ID or Access Token missing.
+[20-Oct-2026 05:58:36 Asia/Dhaka] [CapiRecoveryService] Order #4548 (Tenant #1): Pixel ID or Access Token missing.
+[20-Oct-2026 05:58:36 Asia/Dhaka] [CapiRecoveryService] Order #4547 (Tenant #1): Pixel ID or Access Token missing.
+[20-Oct-2026 06:04:03 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'note' in 'field list' in D:\khajurabazar.store\scratch\cancel_test_order.php:4
+Stack trace:
+#0 D:\khajurabazar.store\scratch\cancel_test_order.php(4): PDO->prepare('UPDATE orders S...')
+#1 {main}
+  thrown in D:\khajurabazar.store\scratch\cancel_test_order.php on line 4
+[20-Oct-2026 06:13:36 Asia/Dhaka] [CapiRecoveryService] Order #4546 (Tenant #1): Pixel ID or Access Token missing.
+[20-Oct-2026 06:13:36 Asia/Dhaka] [CapiRecoveryService] Order #4545 (Tenant #1): Pixel ID or Access Token missing.
+[20-Oct-2026 06:13:36 Asia/Dhaka] [CapiRecoveryService] Order #4544 (Tenant #1): Pixel ID or Access Token missing.
+[20-Oct-2026 06:13:36 Asia/Dhaka] [CapiRecoveryService] Order #4543 (Tenant #1): Pixel ID or Access Token missing.
+[20-Oct-2026 06:13:36 Asia/Dhaka] [CapiRecoveryService] Order #4542 (Tenant #1): Pixel ID or Access Token missing.
+[20-Oct-2026 06:13:36 Asia/Dhaka] [CapiRecoveryService] Order #4541 (Tenant #1): Pixel ID or Access Token missing.
+[20-Oct-2026 06:13:36 Asia/Dhaka] [CapiRecoveryService] Order #4540 (Tenant #1): Pixel ID or Access Token missing.
+[20-Oct-2026 06:13:36 Asia/Dhaka] [CapiRecoveryService] Order #4539 (Tenant #1): Pixel ID or Access Token missing.
+[20-Oct-2026 06:13:36 Asia/Dhaka] [CapiRecoveryService] Order #4538 (Tenant #1): Pixel ID or Access Token missing.
+[20-Oct-2026 06:13:36 Asia/Dhaka] [CapiRecoveryService] Order #4537 (Tenant #1): Pixel ID or Access Token missing.
+[20-Oct-2026 06:20:55 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S02]: Base table or view not found: 1146 Table 'lander.business_owners' doesn't exist in D:\khajurabazar.store\scratch\test_checkout_profile.php:14
+Stack trace:
+#0 D:\khajurabazar.store\scratch\test_checkout_profile.php(14): PDO->query('SELECT id, name...')
+#1 {main}
+  thrown in D:\khajurabazar.store\scratch\test_checkout_profile.php on line 14
+[20-Oct-2026 06:21:12 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'username' in 'field list' in D:\khajurabazar.store\scratch\test_checkout_profile.php:14
+Stack trace:
+#0 D:\khajurabazar.store\scratch\test_checkout_profile.php(14): PDO->query('SELECT id, tena...')
+#1 {main}
+  thrown in D:\khajurabazar.store\scratch\test_checkout_profile.php on line 14
+[20-Oct-2026 06:21:34 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'page_path' in 'where clause' in D:\khajurabazar.store\scratch\test_checkout_profile.php:6
+Stack trace:
+#0 D:\khajurabazar.store\scratch\test_checkout_profile.php(6): PDO->prepare('SELECT * FROM l...')
+#1 {main}
+  thrown in D:\khajurabazar.store\scratch\test_checkout_profile.php on line 6
+[20-Oct-2026 06:22:15 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'landing_page_id' in 'where clause' in D:\khajurabazar.store\scratch\test_checkout_profile.php:20
+Stack trace:
+#0 D:\khajurabazar.store\scratch\test_checkout_profile.php(20): PDO->prepare('SELECT * FROM l...')
+#1 {main}
+  thrown in D:\khajurabazar.store\scratch\test_checkout_profile.php on line 20
+[20-Oct-2026 06:23:57 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'created_at' in 'field list' in D:\khajurabazar.store\scratch\test_checkout_profile.php:6
+Stack trace:
+#0 D:\khajurabazar.store\scratch\test_checkout_profile.php(6): PDO->query('SELECT id, orde...')
+#1 {main}
+  thrown in D:\khajurabazar.store\scratch\test_checkout_profile.php on line 6
+[20-Oct-2026 06:28:44 Asia/Dhaka] [CapiRecoveryService] Order #4536 (Tenant #1): Pixel ID or Access Token missing.
+[20-Oct-2026 06:28:44 Asia/Dhaka] [CapiRecoveryService] Order #4535 (Tenant #1): Pixel ID or Access Token missing.
+[20-Oct-2026 06:28:44 Asia/Dhaka] [CapiRecoveryService] Order #4534 (Tenant #1): Pixel ID or Access Token missing.
+[20-Oct-2026 06:28:44 Asia/Dhaka] [CapiRecoveryService] Order #4502 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 06:28:44 Asia/Dhaka] [CapiRecoveryService] Order #4501 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 06:28:44 Asia/Dhaka] [CapiRecoveryService] Order #4500 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 06:28:44 Asia/Dhaka] [CapiRecoveryService] Order #4499 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 06:28:44 Asia/Dhaka] [CapiRecoveryService] Order #4498 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 06:28:44 Asia/Dhaka] [CapiRecoveryService] Order #4497 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 06:28:44 Asia/Dhaka] [CapiRecoveryService] Order #4496 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 06:44:01 Asia/Dhaka] [CapiRecoveryService] Order #4495 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 06:44:01 Asia/Dhaka] [CapiRecoveryService] Order #4494 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 06:44:01 Asia/Dhaka] [CapiRecoveryService] Order #4493 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 06:44:01 Asia/Dhaka] [CapiRecoveryService] Order #4492 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 06:44:01 Asia/Dhaka] [CapiRecoveryService] Order #4491 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 06:44:01 Asia/Dhaka] [CapiRecoveryService] Order #4490 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 06:44:01 Asia/Dhaka] [CapiRecoveryService] Order #4489 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 06:44:01 Asia/Dhaka] [CapiRecoveryService] Order #4488 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 06:44:01 Asia/Dhaka] [CapiRecoveryService] Order #4487 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 06:44:01 Asia/Dhaka] [CapiRecoveryService] Order #4486 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 06:58:45 Asia/Dhaka] [CapiRecoveryService] Order #4485 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 06:58:45 Asia/Dhaka] [CapiRecoveryService] Order #4484 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 06:58:45 Asia/Dhaka] [CapiRecoveryService] Order #4483 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 06:58:45 Asia/Dhaka] [CapiRecoveryService] Order #4482 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 06:58:45 Asia/Dhaka] [CapiRecoveryService] Order #4481 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 06:58:45 Asia/Dhaka] [CapiRecoveryService] Order #4480 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 06:58:45 Asia/Dhaka] [CapiRecoveryService] Order #4479 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 06:58:45 Asia/Dhaka] [CapiRecoveryService] Order #4478 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 06:58:45 Asia/Dhaka] [CapiRecoveryService] Order #4477 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 06:58:45 Asia/Dhaka] [CapiRecoveryService] Order #4476 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 22:31:38 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[20-Oct-2026 22:31:38 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[20-Oct-2026 22:31:38 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[20-Oct-2026 22:48:27 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[20-Oct-2026 22:48:27 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[20-Oct-2026 22:48:27 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[20-Oct-2026 22:48:30 Asia/Dhaka] [TrashService::ensureSchema] Call to undefined function baby_katha_table_has_column()
+[20-Oct-2026 22:48:30 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1792514910 (ID: 4618).
+[20-Oct-2026 22:49:58 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[20-Oct-2026 22:49:58 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[20-Oct-2026 22:49:58 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[20-Oct-2026 22:50:01 Asia/Dhaka] [TrashService::ensureSchema] Call to undefined function baby_katha_table_has_column()
+[20-Oct-2026 22:50:01 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1792515001 (ID: 4681).
+[20-Oct-2026 22:58:36 Asia/Dhaka] [CapiRecoveryService] Order #4678 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 22:58:36 Asia/Dhaka] [CapiRecoveryService] Order #4677 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 22:58:36 Asia/Dhaka] [CapiRecoveryService] Order #4676 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 22:58:36 Asia/Dhaka] [CapiRecoveryService] Order #4675 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 22:58:36 Asia/Dhaka] [CapiRecoveryService] Order #4674 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 22:58:36 Asia/Dhaka] [CapiRecoveryService] Order #4673 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 22:58:36 Asia/Dhaka] [CapiRecoveryService] Order #4672 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 22:58:36 Asia/Dhaka] [CapiRecoveryService] Order #4671 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 22:58:36 Asia/Dhaka] [CapiRecoveryService] Order #4670 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 22:58:36 Asia/Dhaka] [CapiRecoveryService] Order #4669 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 23:13:36 Asia/Dhaka] [CapiRecoveryService] Order #4668 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 23:13:36 Asia/Dhaka] [CapiRecoveryService] Order #4667 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 23:13:36 Asia/Dhaka] [CapiRecoveryService] Order #4666 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 23:13:36 Asia/Dhaka] [CapiRecoveryService] Order #4665 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 23:13:36 Asia/Dhaka] [CapiRecoveryService] Order #4664 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 23:13:36 Asia/Dhaka] [CapiRecoveryService] Order #4663 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 23:13:36 Asia/Dhaka] [CapiRecoveryService] Order #4662 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 23:13:36 Asia/Dhaka] [CapiRecoveryService] Order #4661 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 23:13:36 Asia/Dhaka] [CapiRecoveryService] Order #4660 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 23:13:36 Asia/Dhaka] [CapiRecoveryService] Order #4659 (Tenant #5): Pixel ID or Access Token missing.
+[20-Oct-2026 23:14:27 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[20-Oct-2026 23:14:27 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[20-Oct-2026 23:14:27 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6

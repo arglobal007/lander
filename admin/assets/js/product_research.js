@@ -1,10 +1,12 @@
 /**
- * Lander Product Research & Winning Hunter Engine
- * Client-Side Calculator, Meta Ad Library Spy & Winner Vault Manager
- * Strictly < 230 lines (FAANG Modular Rule 3)
+ * Lander Product Research & Winning Hunter Orchestrator
+ * FAANG Modular Orchestrator (< 210 lines, Rule 3)
  */
 (function() {
     'use strict';
+
+    var currentAiProduct = { name: '', category: '', price: 0 };
+    var currentSourcingKeyword = '';
 
     window.LanderResearch = {
         openMetaAdLibrary: function(keyword) {
@@ -22,16 +24,14 @@
             keyword = keyword || document.getElementById('researchKeywordInput')?.value || '';
             keyword = keyword.trim();
             if (!keyword) return;
-            var url = 'https://trends.google.com/trends/explore?geo=BD&q=' + encodeURIComponent(keyword);
-            window.open(url, '_blank');
+            window.open('https://trends.google.com/trends/explore?geo=BD&q=' + encodeURIComponent(keyword), '_blank');
         },
 
         openTikTokSearch: function(keyword) {
             keyword = keyword || document.getElementById('researchKeywordInput')?.value || '';
             keyword = keyword.trim();
             if (!keyword) return;
-            var url = 'https://www.tiktok.com/search?q=' + encodeURIComponent(keyword);
-            window.open(url, '_blank');
+            window.open('https://www.tiktok.com/search?q=' + encodeURIComponent(keyword), '_blank');
         },
 
         setNicheKeyword: function(keyword, category) {
@@ -41,7 +41,54 @@
             if (nameInput && !nameInput.value) nameInput.value = keyword;
             var catInput = document.getElementById('vault_category');
             if (catInput && category) catInput.value = category;
+            var catSelect = document.getElementById('sim_category_selector');
+            if (catSelect && category) {
+                catSelect.value = category;
+                this.applyCategoryPreset(category);
+            }
             this.openMetaAdLibrary(keyword);
+        },
+
+        applyCategoryPreset: function(catKey) {
+            var select = document.getElementById('sim_category_selector');
+            if (!select) return;
+            var opt = select.options[select.selectedIndex];
+            if (!opt) return;
+            var rate = opt.getAttribute('data-rate');
+            var pkg = opt.getAttribute('data-pkg');
+            var cpa = opt.getAttribute('data-cpa');
+
+            if (rate) {
+                var elDel = document.getElementById('sim_del_rate');
+                var elDelSlider = document.getElementById('sim_del_slider');
+                if (elDel) elDel.value = rate;
+                if (elDelSlider) elDelSlider.value = rate;
+            }
+            if (pkg) {
+                var elPkg = document.getElementById('sim_pkg_cost');
+                if (elPkg) elPkg.value = pkg;
+            }
+            if (cpa) {
+                var elCpa = document.getElementById('sim_cpa');
+                var elCpaSlider = document.getElementById('sim_cpa_slider');
+                if (elCpa) elCpa.value = cpa;
+                if (elCpaSlider) elCpaSlider.value = cpa;
+            }
+            this.calculateMargin();
+        },
+
+        syncSlider: function(inputId, sliderId) {
+            var input = document.getElementById(inputId);
+            var slider = document.getElementById(sliderId);
+            if (input && slider) slider.value = input.value;
+            this.calculateMargin();
+        },
+
+        syncInput: function(sliderId, inputId) {
+            var slider = document.getElementById(sliderId);
+            var input = document.getElementById(inputId);
+            if (slider && input) input.value = slider.value;
+            this.calculateMargin();
         },
 
         calculateMargin: function() {
@@ -58,7 +105,7 @@
             var marginPct = sell > 0 ? ((netProfit / sell) * 100).toFixed(1) : '0';
             var breakEvenCpa = Math.max(0, sell - buy - pkg - avgRtoLoss);
 
-            // Compute Lander Winning Potential Score (0-100)
+            // Winning Potential Score (0-100)
             var score = 40;
             if (marginPct >= 35) score += 25;
             else if (marginPct >= 20) score += 15;
@@ -87,88 +134,124 @@
 
             if (elBadge) {
                 if (score >= 80) {
-                    elBadge.className = 'px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300';
+                    elBadge.className = 'px-2.5 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300';
                     elBadge.innerText = '🟢 Golden Winner';
                 } else if (score >= 60) {
-                    elBadge.className = 'px-2 py-0.5 rounded text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300';
+                    elBadge.className = 'px-2.5 py-0.5 rounded text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300';
                     elBadge.innerText = '🟡 Good Potential';
                 } else {
-                    elBadge.className = 'px-2 py-0.5 rounded text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-300';
+                    elBadge.className = 'px-2.5 py-0.5 rounded text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-300';
                     elBadge.innerText = '🔴 High Risk';
                 }
             }
 
-            // Sync hidden inputs for vault save
+            if (window.LanderResearchChart) {
+                window.LanderResearchChart.updateDonut(buy, cpa, avgRtoLoss, netProfit, sell);
+            }
             var hScore = document.getElementById('vault_winning_score');
             if (hScore) hScore.value = score;
         },
 
-        openSaveModal: function(editData) {
-            var modal = document.getElementById('saveWinnerModal');
+        openAiCopyModal: function(item) {
+            var modal = document.getElementById('aiCopyModal');
             if (!modal) return;
-
-            var f = document.getElementById('saveWinnerForm');
-            if (f) f.reset();
-
-            var kw = document.getElementById('researchKeywordInput')?.value || '';
-            var buy = document.getElementById('sim_buy_price')?.value || '';
-            var sell = document.getElementById('sim_sell_price')?.value || '';
-            var cpa = document.getElementById('sim_cpa')?.value || '';
-            var del = document.getElementById('sim_del_rate')?.value || '80';
-            var score = document.getElementById('vault_winning_score')?.value || '65';
-
-            if (editData) {
-                document.getElementById('vault_id').value = editData.id || 0;
-                document.getElementById('vault_product_name').value = editData.product_name || '';
-                document.getElementById('vault_keyword').value = editData.keyword || '';
-                document.getElementById('vault_category').value = editData.category || 'General';
-                document.getElementById('vault_buy_price').value = editData.target_buying_price || 0;
-                document.getElementById('vault_sell_price').value = editData.target_selling_price || 0;
-                document.getElementById('vault_cpa').value = editData.target_cpa || 0;
-                document.getElementById('vault_delivery_rate').value = editData.delivery_rate || 80;
-                document.getElementById('vault_status').value = editData.status || 'idea';
-                document.getElementById('vault_notes').value = editData.competitor_notes || '';
-            } else {
-                document.getElementById('vault_id').value = 0;
-                document.getElementById('vault_product_name').value = kw;
-                document.getElementById('vault_keyword').value = kw;
-                document.getElementById('vault_buy_price').value = buy;
-                document.getElementById('vault_sell_price').value = sell;
-                document.getElementById('vault_cpa').value = cpa;
-                document.getElementById('vault_delivery_rate').value = del;
-                document.getElementById('vault_status').value = 'validated';
-                document.getElementById('vault_winning_score').value = score;
-            }
-
+            currentAiProduct = {
+                name: (typeof item === 'object' ? item.product_name : item) || 'উইনিং প্রোডাক্ট',
+                category: (typeof item === 'object' ? item.category : 'General') || 'General',
+                price: (typeof item === 'object' ? item.target_selling_price : 990) || 990
+            };
+            this.regenerateAiCopy();
             modal.classList.remove('hidden');
         },
 
-        closeSaveModal: function() {
-            var modal = document.getElementById('saveWinnerModal');
+        closeAiCopyModal: function() {
+            var modal = document.getElementById('aiCopyModal');
             if (modal) modal.classList.add('hidden');
         },
 
-        deleteResearch: function(id) {
-            if (!confirm('Are you sure you want to remove this product research from your vault?')) return;
-            var form = new FormData();
-            form.append('action', 'delete');
-            form.append('id', id);
+        regenerateAiCopy: function() {
+            if (!window.LanderResearchAiCopy) return;
+            var res = window.LanderResearchAiCopy.generate(currentAiProduct.name, currentAiProduct.category, currentAiProduct.price);
+            
+            var elTitle = document.getElementById('ai_copy_prod_title');
+            if (elTitle) elTitle.innerText = currentAiProduct.name + ' (' + currentAiProduct.category + ') - ৳' + currentAiProduct.price;
 
-            fetch('product_research.php', { method: 'POST', body: form })
-                .then(function(r) { return r.json(); })
-                .then(function(res) {
-                    if (res.success) {
-                        window.location.reload();
-                    } else {
-                        alert(res.message || 'Failed to delete');
-                    }
-                })
-                .catch(function(err) { alert('Request failed: ' + err); });
+            var elHooks = document.getElementById('ai_hooks_content');
+            if (elHooks) {
+                elHooks.innerHTML = '<div class="p-2 bg-white rounded border border-indigo-100 font-medium">🎯 <b>হুক ১ (Pain Point):</b> ' + res.hook1 + '</div>' +
+                                    '<div class="p-2 bg-white rounded border border-indigo-100 font-medium">🔥 <b>হুক ২ (FOMO):</b> ' + res.hook2 + '</div>' +
+                                    '<div class="p-2 bg-white rounded border border-indigo-100 font-medium">⚡ <b>হুক ৩ (Demo):</b> ' + res.hook3 + '</div>';
+            }
+
+            var elFb = document.getElementById('ai_ad_copy_content');
+            if (elFb) elFb.innerText = res.facebookCopy;
+
+            var elWa = document.getElementById('ai_wa_script_content');
+            if (elWa) elWa.innerText = res.whatsappScript;
+
+            var elSb = document.getElementById('ai_storyboard_content');
+            if (elSb) elSb.innerText = res.videoStoryboard || '';
         },
 
+        copyGeneratedSection: function(elementId, btnElement) {
+            this.copyToClipboard(elementId, btnElement);
+        },
+
+        copyToClipboard: function(elementId, btnElement) {
+            var el = document.getElementById(elementId);
+            if (!el) return;
+            navigator.clipboard.writeText(el.innerText || el.textContent).then(function() {
+                var oldHtml = btnElement ? btnElement.innerHTML : '';
+                if (btnElement) {
+                    btnElement.innerHTML = '<i class="fa-solid fa-check text-emerald-500"></i> কপি হয়েছে!';
+                    setTimeout(function() { btnElement.innerHTML = oldHtml; }, 2000);
+                }
+            });
+        },
+
+        openSourcingModal: function(item) {
+            if (window.LanderResearchSourcing) {
+                window.LanderResearchSourcing.openModal(item);
+            }
+        },
+
+        closeSourcingModal: function() {
+            if (window.LanderResearchSourcing) {
+                window.LanderResearchSourcing.closeModal();
+            }
+        },
+
+        openChawkbazarSearch: function() {
+            if (window.LanderResearchSourcing) window.LanderResearchSourcing.openChawkbazar(currentSourcingKeyword);
+        },
+
+        open1688Search: function() {
+            if (window.LanderResearchSourcing) window.LanderResearchSourcing.open1688(currentSourcingKeyword);
+        },
+
+        openAlibabaSearch: function() {
+            if (window.LanderResearchSourcing) window.LanderResearchSourcing.openAlibaba(currentSourcingKeyword);
+        },
+
+        openDarazSearch: function() {
+            if (window.LanderResearchSourcing) window.LanderResearchSourcing.openDaraz(currentSourcingKeyword);
+        },
+
+        // Delegations to LanderResearchVault
+        openSaveModal: function(editData) {
+            if (window.LanderResearchVault) window.LanderResearchVault.openSaveModal(editData);
+        },
+        closeSaveModal: function() {
+            if (window.LanderResearchVault) window.LanderResearchVault.closeSaveModal();
+        },
+        deleteResearch: function(id) {
+            if (window.LanderResearchVault) window.LanderResearchVault.deleteResearch(id);
+        },
         createLandingPageForWinner: function(productName, sellPrice) {
-            var url = 'edit_landing_page.php?mode=create&title=' + encodeURIComponent(productName) + '&price=' + encodeURIComponent(sellPrice);
-            window.location.href = url;
+            if (window.LanderResearchVault) window.LanderResearchVault.createLandingPageForWinner(productName, sellPrice);
+        },
+        copyWhatsAppFeasibilityReport: function() {
+            if (window.LanderResearchVault) window.LanderResearchVault.copyWhatsAppFeasibilityReport();
         }
     };
 
@@ -182,11 +265,6 @@
                 }
             });
         }
-        var simInputs = ['sim_buy_price', 'sim_sell_price', 'sim_cpa', 'sim_del_rate', 'sim_pkg_cost'];
-        simInputs.forEach(function(id) {
-            var el = document.getElementById(id);
-            if (el) el.addEventListener('input', function() { window.LanderResearch.calculateMargin(); });
-        });
         window.LanderResearch.calculateMargin();
     });
 })();

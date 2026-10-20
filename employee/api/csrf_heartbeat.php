@@ -35,6 +35,11 @@ if (empty($_SESSION['employee_csrf_token'])) {
 
 $csrfToken = (string)$_SESSION['employee_csrf_token'];
 
+// Commit session write and release lock immediately
+if (session_status() === PHP_SESSION_ACTIVE) {
+    session_write_close();
+}
+
 echo json_encode([
     'success'    => true,
     'csrf_token' => $csrfToken,

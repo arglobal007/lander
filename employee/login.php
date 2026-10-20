@@ -42,6 +42,7 @@ function employee_escape(string $value): string
     <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
     <link rel="alternate icon" href="../favicon.ico" />
     <?php require_once __DIR__ . '/../includes/components/pwa_meta.php'; ?>
+    <?php require __DIR__ . '/includes/components/auto_update_head.php'; ?>
     
     <link rel="stylesheet" href="../assets/css/tailwind.prod.css?v=<?= (string)(filemtime(__DIR__ . '/../assets/css/tailwind.prod.css') ?: time()); ?>" />
     <link rel="preconnect" href="https://fonts.googleapis.com">

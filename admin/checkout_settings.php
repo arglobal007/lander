@@ -137,6 +137,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $postAction !== '') {
  * Data fetching for view rendering with robust multi-tenant fallback.
  */
 $activeTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
+$storeName = 'Misty Rani Shop';
+if (function_exists('baby_katha_general_settings')) {
+    $gs = baby_katha_general_settings($activeTenantId);
+    if (!empty($gs['site_name'])) $storeName = (string)$gs['site_name'];
+}
 
 // 1. Fetch Profiles: strictly isolated per tenant
 $profileWhere = ($activeTenantId === 1)

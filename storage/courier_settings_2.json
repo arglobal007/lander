@@ -1,0 +1,42 @@
+{
+    "active_courier": "pathao",
+    "couriers": {
+        "pathao": {
+            "label": "Pathao",
+            "enabled": true,
+            "api_url": "https:\/\/api-hermes.pathao.com\/aladdin\/api\/v1",
+            "client_id": "oQeZWYvapZ",
+            "client_secret": "1uqj0dA4KFjSI9IOgqN6WXj63ZB2y9M49JYRSK15",
+            "username": "jashore.mistyrani@gmail.com",
+            "password": "A34981755ff.",
+            "store_id": "258728",
+            "api_key": "oQeZWYvapZ",
+            "api_secret": "1uqj0dA4KFjSI9IOgqN6WXj63ZB2y9M49JYRSK15",
+            "webhook_secret": "",
+            "session": {
+                "access_token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyNjU1MTIiLCJhdWQiOlsiMTU2NzciXSwiZXhwIjoxODAwMjI4NTU4LCJuYmYiOjE3OTI0NTI1NTgsImlhdCI6MTc5MjQ1MjU1OCwianRpIjoiYmVhMmI1MGZkOGYxNzhhZmUxYTBiYzE0NjIzYTljM2YzNGI5YzllYzA4ZjI0N2MxZDg1ZmI2NGUzM2I5ZDE4MyIsIm1lcmNoYW50X2lkIjoiTVllcjBBbFdiTyIsInNjb3BlcyI6W119.AVXMxZzn0GU8aZuqLIHNz6mD5yRsOLRD668QtsUX6nUmkUnPuZErW5T86g86aYu9Co3e5OyIlxFGuOZ2j2HxJrFrXKNw7-r8a31dYN3XKa3yU3CAgWC5PxQZmo8Yt5nZvCD5Mhz-LaNqnRvNgHRP0Du9X_WM5NNX1MOZXn_A4_k8zfslCraNIdsg_yrGuoPVwt2XE1F878B3n7L-5cJpbvOOFYLBiUX_Y17lYNPzmsQ7os-CvacaSRIw08LSXrKdG9hVpUVSm2ZZ4t3YvKtDZDyvaVEWUVLbqIHxfs0k0GOSfeGoIQX2y7-sOKZ7IXdnO5B7bpkcGGG3OkXxGG262kCRsVALORMYfuFHPsNrH0paJqIuKsXZMCNoNuyNogsO3UlNgKHLBRgUNbMLGxLms-jmvNtUtntCCdL-2ZQBbgDUnDYSVlT9yyWpp-sXT7Us6ra7dusAwf1zguZ5EtHV7T3J6WY7HFys3NTmIvZrypsl6zlHSybG5G0jw5nzGJuVwQLNmRIV1QWve4ctp010D5d4OtqQiNHYVPHM6a1fdSqIXBYW9hM6METICeSCIwFGTuiGZ8Up6QTKMw_RUHuksSOXDLm_DUsC8ccs_nlMPGWCnbxMe_40Zg71h3tjp4QXljdgjodVT8qT-9alRKuAsfpgaqobTJRXWgTlLjpeNgA",
+                "refresh_token": "def502003c936a98becf12046f78c79752174ddec5edf3682d62ccdfdbe194662fbd64c288d3c03f3a887fdcf0f8228f3e70accb80c25d3b84ec65015e9f64502aee67faab3f9a740fe5cfe3069a1850029a8355fbe552a30d8db74caa0a7a1e2f41553995abc315c56a1ce3f7534d5922e2fb7117fbef655edc1862c123d6c499329d97b31e19ab6d7babf33fd969f051f878c108257a36bec89b7d62814dd4bd77975fbe045c454d497a94dd7cef7c032ae661b6afa511cbabbc68593dae33f397669bb57d183bbf4998207db000ba74da9cad751877270f901ff6663d09ba4a1e0fd325071dafeaab5e3c1bb1568a07eaf410749d6d70056d857bc4e9c9ffa2ac2edb9facce12cc2d21496bc4a0c68f669b1efc5fa872c0b23a3634a5a2d25ea1372a8d0d548ac4709edcd250a5989bf52acb326bffad8565bf8cbca85ed6fc7033b0963239e209bd589db7ddd349b348128a5f0a22b6554d3d79",
+                "last_login": 1792452561
+            }
+        },
+        "steadfast": {
+            "label": "Steadfast",
+            "enabled": true,
+            "api_url": "https:\/\/portal.packzy.com\/api\/v1\/",
+            "api_key": "lrv1prvolkygcbsmi6hzdakox6krw71s",
+            "api_secret": "kdlbulivahpxtrprcscvjxwl",
+            "secret_key": "kdlbulivahpxtrprcscvjxwl",
+            "webhook_secret": ""
+        },
+        "redx": {
+            "label": "RedX",
+            "enabled": true,
+            "api_url": "https:\/\/openapi.redx.com.bd\/v1.0.0-beta",
+            "api_key": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI4OTk1MjQiLCJpYXQiOjE3OTEyMzY0ODAsImlzcyI6InoxbTJ4NnNBNm1OMVFvMTlBQUtVcW9zOUIyeWlweWVqIiwic2hvcF9pZCI6ODk5NTI0LCJ1c2VyX2lkIjo4OTQxOTYyfQ.vgsmwY35Mqk-2vG4C4gLcYFl5blnoma14Uk-Si8Kv-w",
+            "api_secret": "",
+            "store_id": "358357",
+            "area_id": "769",
+            "webhook_secret": ""
+        }
+    }
+}

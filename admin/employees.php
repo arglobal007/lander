@@ -6,7 +6,7 @@ declare(strict_types=1);
  * FAANG-Grade Modular Controller: Orchestrates staff management, permissions, and KPI analytics.
  * Strictly < 140 lines (FAANG Modular Rule 3).
  *
- * @version 3.384.0
+ * @version 3.525.0
  */
 
 require_once __DIR__ . '/../system/bootstrap.php';
@@ -57,53 +57,59 @@ $empLoginUrl = ((isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on') || (iss
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<div class="p-6 space-y-6">
+<div class="p-4 md:p-6 space-y-6">
     <!-- Component 1: Performance Table -->
     <?php require_once __DIR__ . '/includes/components/employees/employee_performance_table.php'; ?>
 
-    <!-- Action Header -->
-    <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+    <!-- Action Header Banner -->
+    <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between bg-gradient-to-r from-slate-900 via-stone-900 to-amber-950 p-5 md:p-6 rounded-2xl border border-amber-900/40 shadow-lg text-white">
         <div>
-            <h1 class="text-2xl font-bold text-gray-900">Employee Access Control</h1>
-            <p class="text-sm text-gray-600">Manage Order Managers and control which landing pages they can monitor.</p>
+            <div class="flex items-center gap-2 mb-1">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Misty Rani Shop
+                </span>
+                <span class="text-xs text-amber-200/60 font-medium">| Staff & Access Control</span>
+            </div>
+            <h1 class="text-xl md:text-2xl font-black text-white tracking-tight">টিম ও পারমিশন কন্ট্রোল</h1>
+            <p class="text-xs md:text-sm text-stone-300 mt-0.5">অর্ডার ম্যানেজারদের পারফরম্যান্স পর্যবেক্ষণ করুন এবং ল্যান্ডিং পেজ এক্সেস নির্ধারণ করুন।</p>
         </div>
-        <div class="flex gap-3">
-            <a href="switch_employee.php" target="_blank" class="inline-flex items-center justify-center rounded-lg bg-gradient-to-r from-amber-500 to-orange-600 px-4 py-2 text-sm font-bold text-white shadow-sm transition hover:from-amber-600 hover:to-orange-700 active:scale-95" title="পাসওয়ার্ড ছাড়াই এমপ্লয়ি ড্যাশবোর্ডে সুইচ করুন">
+        <div class="flex flex-wrap items-center gap-2.5">
+            <a href="switch_employee.php" target="_blank" class="inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 px-4 py-2.5 text-xs font-bold text-white shadow-md transition hover:from-amber-600 hover:to-orange-700 active:scale-95" title="পাসওয়ার্ড ছাড়াই এমপ্লয়ি ড্যাশবোর্ডে সুইচ করুন">
                 <i class="fa-solid fa-crown mr-2 text-xs text-yellow-200"></i> এমপ্লয়ি পোর্টাল সুইচার
             </a>
-            <button id="addEmployeeBtn" type="button" class="inline-flex items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500 cursor-pointer">
-                <i class="fa-solid fa-user-plus mr-2 text-xs"></i> Add New Employee
+            <button id="addEmployeeBtn" type="button" class="inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-stone-800 to-stone-700 border border-stone-600/60 hover:bg-stone-700 px-4 py-2.5 text-xs font-bold text-white shadow-md transition active:scale-95 cursor-pointer">
+                <i class="fa-solid fa-user-plus mr-2 text-amber-400"></i> নতুন এমপ্লয়ি যুক্ত করুন
             </button>
         </div>
     </div>
 
     <!-- Employee Portal Quick Access Bar -->
-    <div class="flex flex-col sm:flex-row items-center justify-between gap-3 rounded-xl border border-indigo-100 bg-gradient-to-r from-indigo-50/80 via-white to-blue-50/80 p-3.5 text-xs shadow-sm">
+    <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 rounded-xl border border-stone-200 bg-white p-3.5 text-xs shadow-sm">
         <div class="flex items-center gap-2.5">
-            <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white shadow-sm">
+            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-sm">
                 <i class="fa-solid fa-key text-xs"></i>
             </span>
-            <div>
-                <span class="font-bold text-slate-800">এমপ্লয়ি লগইন লিঙ্ক:</span>
-                <a href="<?= htmlspecialchars($empLoginUrl, ENT_QUOTES, 'UTF-8') ?>" target="_blank" class="ml-1 font-mono font-semibold text-indigo-600 hover:underline"><?= htmlspecialchars($empLoginUrl, ENT_QUOTES, 'UTF-8') ?></a>
+            <div class="min-w-0">
+                <div class="font-bold text-slate-800">এমপ্লয়ি লগইন লিঙ্ক:</div>
+                <a href="<?= htmlspecialchars($empLoginUrl, ENT_QUOTES, 'UTF-8') ?>" target="_blank" class="font-mono text-xs font-semibold text-amber-700 hover:text-amber-800 hover:underline truncate block"><?= htmlspecialchars($empLoginUrl, ENT_QUOTES, 'UTF-8') ?></a>
             </div>
         </div>
-        <div class="flex items-center gap-2">
-            <button type="button" onclick="window.copyToClipboard('<?= htmlspecialchars($empLoginUrl, ENT_QUOTES, 'UTF-8') ?>', this, event);" class="inline-flex items-center rounded-lg border border-indigo-200 bg-white px-3 py-1.5 font-bold text-indigo-700 shadow-sm transition hover:bg-indigo-50 active:scale-95 cursor-pointer">
-                <i class="fa-regular fa-copy mr-1"></i> কপি লিঙ্ক
+        <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="window.copyToClipboard('<?= htmlspecialchars($empLoginUrl, ENT_QUOTES, 'UTF-8') ?>', this, event);" class="inline-flex items-center rounded-lg border border-stone-200 bg-stone-50 px-3 py-1.5 font-bold text-slate-700 shadow-xs transition hover:bg-stone-100 active:scale-95 cursor-pointer">
+                <i class="fa-regular fa-copy mr-1 text-amber-600"></i> কপি লিঙ্ক
             </button>
-            <a href="<?= htmlspecialchars($empLoginUrl, ENT_QUOTES, 'UTF-8') ?>" target="_blank" class="inline-flex items-center rounded-lg bg-indigo-600 px-3 py-1.5 font-bold text-white shadow-sm transition hover:bg-indigo-700 active:scale-95">
-                <i class="fa-solid fa-arrow-up-right-from-square mr-1 text-[10px]"></i> ওপেন
+            <a href="<?= htmlspecialchars($empLoginUrl, ENT_QUOTES, 'UTF-8') ?>" target="_blank" class="inline-flex items-center rounded-lg bg-slate-900 px-3 py-1.5 font-bold text-white shadow-xs transition hover:bg-slate-800 active:scale-95">
+                <i class="fa-solid fa-arrow-up-right-from-square mr-1 text-[10px] text-amber-400"></i> ওপেন
             </a>
         </div>
     </div>
 
     <?php if ($successMessage !== ''): ?>
-        <div class="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800"><?= htmlspecialchars($successMessage, ENT_QUOTES, 'UTF-8') ?></div>
+        <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 shadow-xs"><?= htmlspecialchars($successMessage, ENT_QUOTES, 'UTF-8') ?></div>
     <?php endif; ?>
 
     <?php if ($errorMessage !== ''): ?>
-        <div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"><?= htmlspecialchars($errorMessage, ENT_QUOTES, 'UTF-8') ?></div>
+        <div class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 shadow-xs"><?= htmlspecialchars($errorMessage, ENT_QUOTES, 'UTF-8') ?></div>
     <?php endif; ?>
 
     <!-- Component 2: Access Table -->

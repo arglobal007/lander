@@ -1,0 +1,144 @@
+/**
+ * VIP Premium Polish & Executive Design Tokens
+ * Part of Phase 403 (v3.262.0) - Apple & FAANG Grade Design Architecture
+ * Strictly < 240 lines (Rule 3 compliant)
+ */
+
+/* 1. Universal Glassmorphism & Micro-Elevation */
+.vip-glass {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(226, 232, 240, 0.8);
+}
+.dark .vip-glass {
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(51, 65, 85, 0.8);
+}
+
+.vip-card-hover {
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+}
+.vip-card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.08), 0 4px 10px -2px rgba(15, 23, 42, 0.03);
+}
+
+/* 2. Soft Ambient Glows & Status Badges */
+.badge-glow-urgent {
+  animation: urgentPulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  box-shadow: 0 0 10px rgba(239, 68, 68, 0.35);
+}
+@keyframes urgentPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.85; transform: scale(1.03); }
+}
+
+.badge-glow-pulse {
+  animation: softPulse 2.5s ease-in-out infinite;
+}
+@keyframes softPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.02); }
+}
+
+/* 3. Luxury Floating Action Island (#empBulkActionBar) */
+#empBulkActionBar {
+  background: rgba(15, 23, 42, 0.92) !important;
+  backdrop-filter: blur(20px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+  box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.12) inset !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+#empBulkActionBar.active-island {
+  transform: translate(-50%, 0) scale(1) !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+/* 4. Diaper Size & Combo Pills Tactile Ergonomics */
+.diaper-pill {
+  transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.diaper-pill:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+}
+.diaper-pill:active {
+  transform: scale(0.95);
+}
+.diaper-pill.active {
+  background: linear-gradient(135deg, #ea580c 0%, #f97316 100%) !important;
+  color: #ffffff !important;
+  border-color: #c2410c !important;
+  box-shadow: 0 4px 12px rgba(234, 88, 12, 0.35) !important;
+}
+
+/* 5. Precision Table Styling & Clean Grid Layout */
+.table-luxury-row {
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.table-luxury-row:hover {
+  background-color: rgba(248, 250, 252, 0.85);
+}
+.dark .table-luxury-row:hover {
+  background-color: rgba(30, 41, 59, 0.6);
+}
+
+/* 6. High-Contrast Status Pills */
+.status-pill-clean {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.65rem;
+  border-radius: 9999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.015em;
+  transition: all 0.18s ease;
+  border-width: 1px;
+}
+.status-pill-clean:hover {
+  filter: brightness(0.96);
+  transform: translateY(-0.5px);
+}
+
+/* 7. Premium Shimmer for Highlights */
+.shimmer-badge {
+  position: relative;
+  overflow: hidden;
+}
+.shimmer-badge::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: linear-gradient(
+    60deg,
+    rgba(255, 255, 255, 0) 20%,
+    rgba(255, 255, 255, 0.25) 50%,
+    rgba(255, 255, 255, 0) 80%
+  );
+  transform: rotate(30deg);
+  animation: badgeShimmer 4s infinite;
+}
+@keyframes badgeShimmer {
+  0% { transform: translateX(-100%) rotate(30deg); }
+  25%, 100% { transform: translateX(100%) rotate(30deg); }
+}
+
+/* 8. Modern Focus States & Input Ergonomics */
+input:focus, textarea:focus, select:focus {
+  outline: none !important;
+  box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.18) !important;
+}
+
+/* 9. Native Fast-Tap Feedback */
+button:active:not(:disabled), .action-btn:active {
+  transform: scale(0.975);
+}

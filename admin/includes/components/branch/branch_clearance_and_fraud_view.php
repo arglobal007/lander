@@ -3,23 +3,56 @@ declare(strict_types=1);
 
 /**
  * Branch Clearance Monitor & Anti-Fraud Watchdog View
- * Modular component extracted from branch_analytics.php respecting Rule 3.
+ * Dual-View: Mobile cards (< 768px) and Desktop table (>= 768px).
+ * Strictly < 110 lines (FAANG Modular Rule 3).
  * 
- * @version 1.0.0
+ * @version 3.528.0
  */
 ?>
-
 <!-- Daily Clearance Radar -->
-<div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-3">
-    <div class="flex items-center justify-between">
-        <h3 class="text-sm font-black text-slate-900 uppercase flex items-center gap-2">
+<div class="bg-white rounded-2xl border border-stone-200 shadow-xs p-4 sm:p-5 space-y-3">
+    <div class="flex items-center justify-between border-b border-stone-100 pb-3">
+        <h3 class="text-xs sm:text-sm font-black text-slate-900 uppercase flex items-center gap-2">
             <i class="fa-solid fa-calendar-check text-emerald-600"></i> ব্রাঞ্চভিত্তিক আজকের পার্সেল ক্লিয়ারেন্স মনিটর
         </h3>
         <span class="text-[11px] text-slate-400 font-semibold">তারিখ: <?= date('d M, Y') ?></span>
     </div>
-    <div class="overflow-x-auto">
+
+    <!-- Mobile Dual-View Cards (block md:hidden) -->
+    <div class="block md:hidden space-y-2.5">
+        <?php foreach ($clearanceRadar as $cr): ?>
+            <div class="p-3.5 rounded-xl border border-stone-200 bg-stone-50/50 space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="font-bold text-slate-900 text-xs flex items-center gap-1.5">
+                        <i class="fa-solid fa-store text-amber-600"></i>
+                        <?= htmlspecialchars($cr['branch_name']) ?>
+                    </span>
+                    <span class="px-2 py-0.5 rounded-full font-bold text-[10px] <?= $cr['clearance_rate'] >= 80 ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-amber-100 text-amber-800 border border-amber-200' ?>">
+                        ক্লিয়ারেন্স: <?= $cr['clearance_rate'] ?>%
+                    </span>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-center text-xs py-1.5 px-2 bg-white rounded-lg border border-stone-200/60">
+                    <div>
+                        <span class="text-[10px] text-slate-400 font-bold block uppercase">ডিসপ্যাচ</span>
+                        <span class="font-bold text-slate-700"><?= $cr['dispatched_today'] ?> টি</span>
+                    </div>
+                    <div>
+                        <span class="text-[10px] text-slate-400 font-bold block uppercase">ডেলিভার্ড</span>
+                        <span class="font-bold text-emerald-600"><?= $cr['delivered_today'] ?> টি</span>
+                    </div>
+                    <div>
+                        <span class="text-[10px] text-slate-400 font-bold block uppercase">রিটার্ন</span>
+                        <span class="font-bold text-rose-600"><?= $cr['returned_today'] ?> টি</span>
+                    </div>
+                </div>
+            </div>
+        <?php endforeach; ?>
+    </div>
+
+    <!-- Desktop View (hidden md:block) -->
+    <div class="hidden md:block overflow-x-auto">
         <table class="w-full text-xs text-left">
-            <thead class="bg-slate-50 text-slate-500 font-bold uppercase border-b">
+            <thead class="bg-stone-50 text-slate-500 font-bold uppercase border-b border-stone-200">
                 <tr>
                     <th class="p-3">ব্রাঞ্চ</th>
                     <th class="p-3 text-center">আজকের ডিসপ্যাচ</th>
@@ -28,9 +61,9 @@ declare(strict_types=1);
                     <th class="p-3 text-center">ক্লিয়ারেন্স রেট</th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-slate-100 font-semibold">
+            <tbody class="divide-y divide-stone-100 font-semibold">
                 <?php foreach ($clearanceRadar as $cr): ?>
-                <tr>
+                <tr class="hover:bg-amber-50/30 transition">
                     <td class="p-3 font-bold text-slate-900"><?= htmlspecialchars($cr['branch_name']) ?></td>
                     <td class="p-3 text-center text-slate-700"><?= $cr['dispatched_today'] ?> টি</td>
                     <td class="p-3 text-center text-emerald-600"><?= $cr['delivered_today'] ?> টি</td>
@@ -48,28 +81,25 @@ declare(strict_types=1);
 </div>
 
 <!-- Anti-Fraud & Leakage Watchdog Alerts -->
-<div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-3">
-    <h3 class="text-sm font-black text-slate-900 uppercase flex items-center gap-2">
-        <i class="fa-solid fa-radar text-rose-600"></i> অ্যান্টি-ফ্রড ও লিকেজ ওয়াচডগ (ফাঁকি রোধ সতর্কতা)
+<div class="bg-white rounded-2xl border border-stone-200 shadow-xs p-4 sm:p-5 space-y-3">
+    <h3 class="text-xs sm:text-sm font-black text-slate-900 uppercase flex items-center gap-2">
+        <i class="fa-solid fa-shield-halved text-rose-600"></i> অ্যান্টি-ফ্রড ও লিকেজ ওয়াচডগ (ফাঁকি রোধ সতর্কতা)
     </h3>
     <?php if (empty($fraudAlerts)): ?>
         <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center gap-2">
-            <i class="fa-solid fa-circle-check text-base"></i>
+            <i class="fa-solid fa-circle-check text-base text-emerald-600"></i>
             <span>কোনো লজিস্টিকস গ্যাপ বা গরমিল পাওয়া যায়নি! সকল ব্রাঞ্চ ১০০% সৎ ও নির্ভুলভাবে পরিচালিত হচ্ছে।</span>
         </div>
     <?php else: ?>
         <div class="space-y-2">
             <?php foreach ($fraudAlerts as $fa): ?>
-            <div class="p-3.5 rounded-xl border <?= $fa['severity'] === 'danger' ? 'bg-rose-50 border-rose-300 text-rose-900' : 'bg-amber-50 border-amber-300 text-amber-900' ?> flex items-start justify-between gap-3 text-xs">
-                <div>
-                    <strong class="font-black text-sm block"><?= htmlspecialchars($fa['title']) ?></strong>
-                    <p class="mt-0.5 font-medium opacity-90"><?= htmlspecialchars($fa['details']) ?></p>
-                    <span class="text-[10px] font-bold uppercase opacity-75 mt-1 block">ব্রাঞ্চ: <?= htmlspecialchars($fa['branch']) ?></span>
+                <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-triangle-exclamation text-rose-600"></i>
+                        <span class="font-bold"><?= htmlspecialchars($fa['message']) ?></span>
+                    </div>
+                    <span class="text-[10px] px-2 py-0.5 rounded bg-rose-200 text-rose-800 font-extrabold"><?= htmlspecialchars($fa['severity']) ?></span>
                 </div>
-                <a href="courier_tracking.php?order_id=<?= $fa['order_id'] ?>" class="px-3 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-bold hover:bg-slate-800 transition whitespace-nowrap">
-                    তদন্ত করুন
-                </a>
-            </div>
             <?php endforeach; ?>
         </div>
     <?php endif; ?>

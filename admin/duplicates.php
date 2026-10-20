@@ -26,6 +26,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $priId = (int)($_POST['pri_id'] ?? 0);
         $priOrderNo = (string)($_POST['pri_order_no'] ?? '');
 
+        $empId = (int)($_POST['employee_id'] ?? 0);
+        $targetOrderId = (int)($_POST['target_order_id'] ?? 0);
+
         if ($action === 'cancel' && $dupId > 0) {
             if (DuplicateService::cancel_duplicate($pdo, $dupId, $priOrderNo, $activeTenantId)) {
                 $message = "ডুপ্লিকেট অর্ডার #{$dupId} সফলভাবে বাতিল করা হয়েছে।";
@@ -41,6 +44,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $message = "অর্ডার #{$dupId} সফলভাবে মূল অর্ডার প্যানেলে পাঠানো হয়েছে এবং বৈধ হিসেবে অন্তর্ভুক্ত করা হলো।";
                 $msgType = 'success';
             }
+        } elseif ($action === 'delete_primary' && $priId > 0 && $dupId > 0) {
+            if (DuplicateService::delete_primary_and_keep_duplicate($pdo, $priId, $dupId, $empId > 0 ? $empId : null, $activeTenantId)) {
+                $message = "পূর্ববর্তী অর্ডার #{$priId} ডিলিট করা হয়েছে এবং নতুন অর্ডার #{$dupId} সক্রিয় রাখা হয়েছে।";
+                if ($empId > 0) {
+                    $message .= " অর্ডারটি নির্দিষ্ট কর্মচারীকে সফলভাবে অ্যাসাইন করা হলো।";
+                }
+                $msgType = 'success';
+            }
+        } elseif ($action === 'delete_duplicate' && $dupId > 0) {
+            if (DuplicateService::delete_duplicate($pdo, $dupId, $empId > 0 ? $empId : null, $activeTenantId, $priId > 0 ? $priId : null)) {
+                $message = "ডুপ্লিকেট অর্ডার #{$dupId} ট্র্যাশে পাঠানো হয়েছে এবং মূল অর্ডার সক্রিয় রাখা হয়েছে।";
+                if ($empId > 0 && $priId > 0) {
+                    $message .= " মূল অর্ডারটি নির্দিষ্ট কর্মচারীকে সফলভাবে অ্যাসাইন করা হলো।";
+                }
+                $msgType = 'success';
+            }
+        } elseif ($action === 'assign_employee' && $targetOrderId > 0 && $empId > 0) {
+            if (DuplicateService::assign_order_employee($pdo, $targetOrderId, $empId, $activeTenantId)) {
+                $message = "অর্ডার #{$targetOrderId} সফলভাবে কর্মচারীকে অ্যাসাইন করা হয়েছে।";
+                $msgType = 'success';
+            }
         }
     }
 }
@@ -50,53 +74,62 @@ $clusters = DuplicateService::get_duplicate_clusters($pdo, $activeTenantId);
 $totalDups = count($clusters);
 $estSavedLoss = $totalDups * 130; // ৳130 avg return loss
 
+$empStmt = $pdo->prepare("SELECT id, name FROM employees WHERE (tenant_id = :tid OR tenant_id = 1) AND is_active = 1 ORDER BY name ASC");
+$empStmt->execute([':tid' => $activeTenantId]);
+$activeEmployees = $empStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<div class="space-y-6">
-    <!-- Header Title -->
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+<div class="space-y-4 sm:space-y-6">
+    <!-- Header Banner: Fashion Luxury Header -->
+    <div class="bg-gradient-to-r from-slate-950 via-slate-900 to-orange-950 rounded-2xl sm:rounded-3xl p-4 sm:p-6 text-white shadow-lg border border-orange-500/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-            <h1 class="text-2xl font-bold text-gray-900 flex items-center gap-2">
-                <i class="fa-solid fa-clone text-orange-600"></i> সন্দেহ বক্স — ডুপ্লিকেট অর্ডার রিভিউ
+            <div class="flex items-center gap-2 mb-1.5">
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-orange-400/20 text-orange-300 border border-orange-400/30 flex items-center gap-1.5">
+                    <i class="fa-solid fa-clone text-orange-400"></i> DUPLICATE RADAR
+                </span>
+                <span class="text-xs text-slate-400">• সন্দেহ বক্স ও মার্জ কন্ট্রোল</span>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-black text-white flex items-center gap-2">
+                <i class="fa-solid fa-shield-halved text-orange-400"></i>
+                <span>ডুপ্লিকেট অর্ডার রিভিউ ও সুরক্ষা</span>
             </h1>
-            <p class="text-sm text-gray-500 mt-1">
-                একই ক্রেতার সম্ভাব্য ডুপ্লিকেট ও ফেক অর্ডার পাশাপাশি তুলনা করে মার্জ বা বাতিল করুন।
-            </p>
+            <p class="text-xs text-slate-300 mt-1 max-w-2xl">একই কাস্টমারের একাধিক অর্ডার পাশাপাশি তুলনা করুন। গ্রাহককে সরাসরি কল বা হোয়াটসঅ্যাপ করে নিশ্চিত হয়ে ১-ক্লিকে মার্জ বা বাতিল করুন।</p>
         </div>
-        <a href="orders.php" class="inline-flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 shadow-sm transition">
-            <i class="fa-solid fa-arrow-left"></i> অর্ডার তালিকায় ফিরুন
+        <a href="orders.php" class="inline-flex items-center gap-2 px-3.5 py-2 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-bold transition shrink-0 active:scale-95">
+            <i class="fa-solid fa-arrow-left"></i> <span>অর্ডারে ফিরুন</span>
         </a>
     </div>
 
-    <!-- Stats Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm flex items-center gap-4">
-            <div class="w-12 h-12 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center text-xl">
-                <i class="fa-solid fa-triangle-exclamation"></i>
+    <!-- Stats Cards (Mobile 3-Col Compact Grid) -->
+    <div class="grid grid-cols-3 gap-2 sm:gap-4">
+        <div class="bg-white p-3 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-200/90 shadow-2xs">
+            <div class="flex items-center justify-between mb-1">
+                <span class="text-[10px] sm:text-xs font-bold uppercase text-slate-400 truncate">পেন্ডিং ডুপ্লিকেট</span>
+                <div class="w-6 h-6 rounded-lg bg-orange-50 text-orange-600 flex items-center justify-center text-[10px] shrink-0">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
             </div>
-            <div>
-                <p class="text-xs font-semibold uppercase text-gray-500 tracking-wider">পেন্ডিং ডুপ্লিকেট কেস</p>
-                <h3 class="text-2xl font-bold text-gray-900 mt-0.5"><?php echo number_format($totalDups); ?> টি</h3>
-            </div>
+            <h3 class="text-base sm:text-2xl font-black text-slate-900 font-mono"><?php echo number_format($totalDups); ?><span class="text-xs text-slate-400 ml-0.5">টি</span></h3>
         </div>
-        <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm flex items-center gap-4">
-            <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl">
-                <i class="fa-solid fa-shield-halved"></i>
+        <div class="bg-white p-3 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-200/90 shadow-2xs">
+            <div class="flex items-center justify-between mb-1">
+                <span class="text-[10px] sm:text-xs font-bold uppercase text-slate-400 truncate">রিস্ক প্রটেকশন</span>
+                <div class="w-6 h-6 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-[10px] shrink-0">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
             </div>
-            <div>
-                <p class="text-xs font-semibold uppercase text-gray-500 tracking-wider">রিস্ক প্রটেকশন</p>
-                <h3 class="text-2xl font-bold text-gray-900 mt-0.5">অ্যাক্টিভ (সচল)</h3>
-            </div>
+            <h3 class="text-base sm:text-2xl font-black text-emerald-600 font-mono">সচল</h3>
         </div>
-        <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm flex items-center gap-4">
-            <div class="w-12 h-12 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center text-xl">
-                <i class="fa-solid fa-bangladeshi-taka-sign"></i>
+        <div class="bg-white p-3 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-200/90 shadow-2xs">
+            <div class="flex items-center justify-between mb-1">
+                <span class="text-[10px] sm:text-xs font-bold uppercase text-slate-400 truncate">সেভড কুরিয়ার ফি</span>
+                <div class="w-6 h-6 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center text-[10px] shrink-0">
+                    <i class="fa-solid fa-bangladeshi-taka-sign"></i>
+                </div>
             </div>
-            <div>
-                <p class="text-xs font-semibold uppercase text-gray-500 tracking-wider">সম্ভাব্য সেভড কুরিয়ার ফি</p>
-                <h3 class="text-2xl font-bold text-blue-600 mt-0.5">৳<?php echo number_format($estSavedLoss); ?></h3>
-            </div>
+            <h3 class="text-base sm:text-2xl font-black text-blue-600 font-mono">৳<?php echo number_format($estSavedLoss); ?></h3>
         </div>
     </div>
 

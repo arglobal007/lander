@@ -1,0 +1,137 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Landing Pages Modals Component
+ * Renders Delete modal, Slug Rename modal, and includes Phone Preview modal.
+ *
+ * FAANG Modular Architecture - khajurabazar.store
+ */
+?>
+
+<!-- Delete Modal -->
+<div id="deleteModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex justify-center items-center">
+    <div class="bg-white p-6 rounded-xl shadow-lg w-80 text-center">
+        <h3 class="text-lg font-semibold mb-3">Delete Landing Page</h3>
+        <p class="text-sm text-gray-600 mb-4" id="deleteMessage"></p>
+        <div class="flex justify-center gap-4">
+            <button id="confirmDelete" class="bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700 text-sm font-semibold transition">Delete</button>
+            <button id="cancelDelete" class="bg-gray-300 px-4 py-2 rounded-md hover:bg-gray-400 text-sm font-medium transition">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<!-- Rename Slug Modal -->
+<div id="renameModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex justify-center items-center">
+    <div class="bg-white p-6 rounded-xl shadow-lg w-96 text-left">
+        <h3 class="text-lg font-bold text-gray-800 mb-1 flex items-center gap-2">
+            <i class="fa-solid fa-pen-to-square text-amber-500"></i> Rename Landing Page Slug
+        </h3>
+        <p class="text-xs text-gray-500 mb-4">ফাইলের নাম বা স্লাগ পরিবর্তন করলে নতুন লিংক স্বয়ংক্রিয়ভাবে কার্যকর হবে।</p>
+        
+        <input type="hidden" id="renameOldFile" value="">
+        <div class="mb-3">
+            <label class="block text-xs font-semibold text-gray-700 mb-1">বর্তমান ফাইল:</label>
+            <div id="renameCurrentLabel" class="text-xs font-mono bg-gray-100 p-2 rounded text-gray-700 break-all"></div>
+        </div>
+        <div class="mb-4">
+            <label class="block text-xs font-semibold text-gray-700 mb-1">নতুন স্লাগ / নাম:</label>
+            <input type="text" id="renameNewSlugInput" placeholder="e.g. baby-pillow-new-offer" class="w-full text-sm border border-gray-300 rounded-lg p-2 font-mono focus:ring-2 focus:ring-amber-500 focus:outline-none">
+            <div id="renameLivePreview" class="text-xs text-indigo-600 mt-1 font-mono truncate"></div>
+        </div>
+        
+        <div class="flex justify-end gap-2">
+            <button id="cancelRename" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg text-xs font-semibold hover:bg-gray-300 transition">বাতিল</button>
+            <button id="confirmRename" class="px-4 py-2 bg-amber-600 text-white rounded-lg text-xs font-semibold hover:bg-amber-700 transition flex items-center gap-1">
+                <span>রিনেম ও সেভ</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Multi-Employee Assignment Modal -->
+<div id="assignStaffModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex justify-center items-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden flex flex-col max-h-[90vh] animate-in fade-in zoom-in duration-200">
+        <!-- Modal Header -->
+        <div class="px-5 py-4 bg-gradient-to-r from-indigo-600 to-indigo-700 text-white flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-base">
+                    <i class="fa-solid fa-users-gear"></i>
+                </div>
+                <div>
+                    <h3 class="text-sm font-bold">কর্মী (Staff) অ্যাসাইন করুন</h3>
+                    <p class="text-[11px] text-indigo-100">এক বা একাধিক কর্মী নির্বাচন করুন</p>
+                </div>
+            </div>
+            <button type="button" id="closeAssignStaffModal" class="text-white/80 hover:text-white text-base p-1 transition">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <!-- Modal Body -->
+        <div class="p-5 flex-1 overflow-y-auto space-y-3.5">
+            <input type="hidden" id="assignStaffFilename" value="">
+            
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center justify-between">
+                <div class="truncate mr-2">
+                    <span class="text-[11px] text-slate-500 font-medium block">টার্গেট ল্যান্ডিং পেজ:</span>
+                    <span id="assignStaffTargetTitle" class="text-xs font-bold text-slate-800 font-mono truncate block"></span>
+                </div>
+                <span class="text-[11px] px-2.5 py-1 bg-indigo-100 text-indigo-700 rounded-full font-semibold whitespace-nowrap" id="assignStaffSelectedCount">০ জন নির্বাচিত</span>
+            </div>
+
+            <!-- Search & Quick Selection -->
+            <div class="flex items-center justify-between gap-2">
+                <div class="relative flex-1">
+                    <i class="fa-solid fa-search absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+                    <input type="text" id="staffSearchInput" placeholder="কর্মী খুঁজুন (নাম/ফোন)..." class="w-full pl-7 pr-2.5 py-1.5 text-xs border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                </div>
+                <div class="flex items-center gap-1">
+                    <button type="button" id="btnSelectAllStaff" class="text-[11px] px-2 py-1.5 font-medium text-indigo-600 hover:bg-indigo-50 rounded-lg transition border border-indigo-200">সবাই</button>
+                    <button type="button" id="btnDeselectAllStaff" class="text-[11px] px-2 py-1.5 font-medium text-slate-600 hover:bg-slate-100 rounded-lg transition border border-slate-200">বাতিল</button>
+                </div>
+            </div>
+
+            <!-- Employee Checkbox List -->
+            <div class="border border-slate-200 rounded-xl divide-y divide-slate-100 max-h-56 overflow-y-auto" id="staffCheckboxList">
+                <?php if (empty($allEmployees)): ?>
+                    <div class="p-5 text-center text-xs text-gray-500">
+                        <i class="fa-solid fa-user-slash text-xl text-gray-300 mb-1.5 block"></i>
+                        কোনো সক্রিয় কর্মী পাওয়া যায়নি।
+                    </div>
+                <?php else: ?>
+                    <?php foreach ($allEmployees as $emp): ?>
+                        <label class="staff-checkbox-item flex items-center justify-between p-2.5 hover:bg-slate-50 cursor-pointer transition select-none" data-emp-name="<?= htmlspecialchars(strtolower($emp['name'])) ?>" data-emp-meta="<?= htmlspecialchars(strtolower(($emp['email'] ?? '') . ' ' . ($emp['phone'] ?? ''))) ?>">
+                            <div class="flex items-center gap-2.5 truncate mr-2">
+                                <input type="checkbox" value="<?= (int)$emp['id'] ?>" class="staff-emp-checkbox w-4 h-4 text-indigo-600 rounded border-gray-300 focus:ring-indigo-500">
+                                <div class="truncate">
+                                    <div class="text-xs font-semibold text-gray-800 truncate"><?= htmlspecialchars($emp['name']) ?></div>
+                                    <div class="text-[10px] text-gray-400 truncate">
+                                        <?= !empty($emp['phone']) ? htmlspecialchars($emp['phone']) : (!empty($emp['email']) ? htmlspecialchars($emp['email']) : 'ID #' . (int)$emp['id']) ?>
+                                    </div>
+                                </div>
+                            </div>
+                            <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-mono whitespace-nowrap">ID: <?= (int)$emp['id'] ?></span>
+                        </label>
+                    <?php endforeach; ?>
+                <?php endif; ?>
+            </div>
+            
+            <p class="text-[10px] text-gray-500 italic">
+                <i class="fa-solid fa-circle-info text-indigo-500 mr-1"></i> নির্বাচিত কর্মীরা তাদের প্যানেলে এই পেজের সকল অর্ডার দেখতে ও প্রসেস করতে পারবে।
+            </p>
+        </div>
+
+        <!-- Modal Footer -->
+        <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end gap-2.5">
+            <button type="button" id="cancelAssignStaff" class="px-3.5 py-1.5 bg-white border border-slate-300 text-slate-700 rounded-lg text-xs font-semibold hover:bg-slate-100 transition">বাতিল</button>
+            <button type="button" id="saveAssignStaff" class="px-4 py-1.5 bg-indigo-600 text-white rounded-lg text-xs font-semibold hover:bg-indigo-700 transition flex items-center gap-1.5 shadow-sm">
+                <i class="fa-solid fa-check"></i>
+                <span>সংরক্ষণ করুন</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Universal Phone Frame Preview Modal Component -->
+<?php require_once __DIR__ . '/phone_preview_modal.php'; ?>

@@ -28,6 +28,21 @@ if (!function_exists('baby_katha_initialize_session_storage')) {
 
         if (is_dir($sessionDirectory) && is_writable($sessionDirectory)) {
             session_save_path($sessionDirectory);
+            // Self-healing lightweight session GC (1% chance, max 120 stale files pruned per tick)
+            if (mt_rand(1, 100) === 1) {
+                $cutoff = time() - 604800; // 7 days retention
+                $sessFiles = @glob($sessionDirectory . '/sess_*');
+                if ($sessFiles) {
+                    $pruned = 0;
+                    foreach ($sessFiles as $sf) {
+                        if ($pruned >= 120) break;
+                        if (@filemtime($sf) < $cutoff) {
+                            @unlink($sf);
+                            $pruned++;
+                        }
+                    }
+                }
+            }
         }
         @ini_set('session.gc_maxlifetime', '2592000');
     }

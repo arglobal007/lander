@@ -51,7 +51,9 @@ const AbandonedCartsManager = (function () {
 
     function renderFiltered() {
         const tb = document.getElementById('cartsTableBody');
-        if (!tb) return;
+        const cb = document.getElementById('cartsCardsContainer');
+        if (!tb && !cb) return;
+
         const list = allCarts.filter(c => {
             const matchF = currentFilter === 'all' || c.recovery_status === currentFilter;
             const matchS = !searchQuery || (c.customer_name && c.customer_name.toLowerCase().includes(searchQuery)) ||
@@ -61,57 +63,115 @@ const AbandonedCartsManager = (function () {
         });
 
         if (list.length === 0) {
-            tb.innerHTML = '<tr><td colspan="6" class="p-8 text-center text-slate-400 text-xs">কোনো ড্রপ-অফ কার্ট পাওয়া যায়নি।</td></tr>';
+            const emptyHtml = '<div class="p-8 text-center text-slate-400 text-xs">কোনো ড্রপ-অফ কার্ট পাওয়া যায়নি।</div>';
+            if (tb) tb.innerHTML = `<tr><td colspan="6">${emptyHtml}</td></tr>`;
+            if (cb) cb.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs">${emptyHtml}</div>`;
             return;
         }
 
-        tb.innerHTML = list.map(c => {
-            const clean = String(c.customer_phone || '').replace(/\D/g, '');
-            const rawPhone = clean.startsWith('88') ? clean.slice(2) : clean;
-            return `<tr class="hover:bg-slate-50 transition border-b border-slate-100 text-xs">
-                <td class="p-3.5">
-                    <div class="flex items-center gap-2">
-                        <div class="w-8 h-8 rounded-full bg-amber-100 text-amber-700 font-black flex items-center justify-center text-xs">
-                            ${(c.customer_name || 'G').charAt(0).toUpperCase()}
+        // Render Desktop Table Rows (>= md)
+        if (tb) {
+            tb.innerHTML = list.map(c => {
+                const clean = String(c.customer_phone || '').replace(/\D/g, '');
+                const rawPhone = clean.startsWith('88') ? clean.slice(2) : clean;
+                return `<tr class="hover:bg-slate-50 transition border-b border-slate-100 text-xs">
+                    <td class="p-3.5">
+                        <div class="flex items-center gap-2">
+                            <div class="w-8 h-8 rounded-full bg-amber-100 text-amber-700 font-black flex items-center justify-center text-xs">
+                                ${(c.customer_name || 'G').charAt(0).toUpperCase()}
+                            </div>
+                            <div>
+                                <div class="font-bold text-slate-900">${esc(c.customer_name || 'গ্রাহক')}</div>
+                                <div class="text-[11px] text-slate-500 font-mono">${esc(c.customer_phone)}</div>
+                            </div>
                         </div>
-                        <div>
-                            <div class="font-bold text-slate-900">${esc(c.customer_name || 'গ্রাহক')}</div>
-                            <div class="text-[11px] text-slate-500 font-mono">${esc(c.customer_phone)}</div>
+                    </td>
+                    <td class="p-3.5">
+                        <div class="font-bold text-slate-800 line-clamp-1">${esc(c.product_name || 'পণ্য')}</div>
+                        <div class="text-[10px] text-slate-400">${esc(c.customer_address || 'ঠিকানা দেওয়া হয়নি')}</div>
+                    </td>
+                    <td class="p-3.5 text-right font-mono font-black text-amber-600 text-sm">৳${Number(c.cart_total || 0).toLocaleString()}</td>
+                    <td class="p-3.5 text-slate-500 font-mono text-[11px]">${esc(c.time_ago || 'এইমাত্র')}</td>
+                    <td class="p-3.5 text-center">
+                        <select onchange="AbandonedCartsManager.handleStatusChange(${c.id}, this.value)" 
+                                class="px-2 py-1 rounded-xl text-[10px] font-bold border focus:outline-none ${statusSelectClass(c.recovery_status)}">
+                            <option value="abandoned" ${c.recovery_status === 'abandoned' ? 'selected' : ''}>⏳ ড্রপ-অফ (Abandoned)</option>
+                            <option value="contacted" ${c.recovery_status === 'contacted' ? 'selected' : ''}>💬 যোগাযোগকৃত (Contacted)</option>
+                            <option value="recovered" ${c.recovery_status === 'recovered' ? 'selected' : ''}>✓ রিকভার্ড (Recovered)</option>
+                            <option value="dismissed" ${c.recovery_status === 'dismissed' ? 'selected' : ''}>✕ বাতিল (Dismissed)</option>
+                        </select>
+                    </td>
+                    <td class="p-3.5 text-right">
+                        <div class="flex items-center justify-end gap-1.5">
+                            <a href="${c.wa_url}" target="_blank" onclick="AbandonedCartsManager.onWhatsAppClick(${c.id})" 
+                               class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition flex items-center gap-1" title="WhatsApp বার্তা পাঠান">
+                                <i class="fa-brands fa-whatsapp"></i> <span>রিকভার</span>
+                            </a>
+                            <button onclick="AbandonedCartsManager.showPitchModal(${JSON.stringify(c).replace(/"/g, '&quot;')})" 
+                                    class="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition" title="মেসেজ প্রিভিউ">
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                            <a href="tel:${rawPhone}" class="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-blue-600 transition" title="কল করুন">
+                                <i class="fa-solid fa-phone"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        // Render Mobile Native Cards (< md)
+        if (cb) {
+            cb.innerHTML = list.map(c => {
+                const clean = String(c.customer_phone || '').replace(/\D/g, '');
+                const rawPhone = clean.startsWith('88') ? clean.slice(2) : clean;
+                return `
+                <div class="bg-white p-3.5 rounded-2xl border border-slate-200/90 shadow-2xs space-y-2.5">
+                    <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <div class="w-7 h-7 rounded-full bg-amber-100 text-amber-800 font-black flex items-center justify-center text-xs shrink-0">
+                                ${(c.customer_name || 'G').charAt(0).toUpperCase()}
+                            </div>
+                            <div class="min-w-0">
+                                <h4 class="font-extrabold text-xs text-slate-900 truncate">${esc(c.customer_name || 'গ্রাহক')}</h4>
+                                <span class="text-[10px] text-slate-400 font-mono">${esc(c.time_ago || 'এইমাত্র')}</span>
+                            </div>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <span class="font-black text-sm text-amber-600 font-mono">৳${Number(c.cart_total || 0).toLocaleString()}</span>
                         </div>
                     </div>
-                </td>
-                <td class="p-3.5">
-                    <div class="font-bold text-slate-800 line-clamp-1">${esc(c.product_name || 'পণ্য')}</div>
-                    <div class="text-[10px] text-slate-400">${esc(c.customer_address || 'ঠিকানা দেওয়া হয়নি')}</div>
-                </td>
-                <td class="p-3.5 text-right font-mono font-black text-amber-600 text-sm">৳${Number(c.cart_total || 0).toLocaleString()}</td>
-                <td class="p-3.5 text-slate-500 font-mono text-[11px]">${esc(c.time_ago || 'এইমাত্র')}</td>
-                <td class="p-3.5 text-center">
-                    <select onchange="AbandonedCartsManager.handleStatusChange(${c.id}, this.value)" 
-                            class="px-2 py-1 rounded-xl text-[10px] font-bold border focus:outline-none ${statusSelectClass(c.recovery_status)}">
-                        <option value="abandoned" ${c.recovery_status === 'abandoned' ? 'selected' : ''}>⏳ ড্রপ-অফ (Abandoned)</option>
-                        <option value="contacted" ${c.recovery_status === 'contacted' ? 'selected' : ''}>💬 যোগাযোগকৃত (Contacted)</option>
-                        <option value="recovered" ${c.recovery_status === 'recovered' ? 'selected' : ''}>✓ রিকভার্ড (Recovered)</option>
-                        <option value="dismissed" ${c.recovery_status === 'dismissed' ? 'selected' : ''}>✕ বাতিল (Dismissed)</option>
-                    </select>
-                </td>
-                <td class="p-3.5 text-right">
-                    <div class="flex items-center justify-end gap-1.5">
+                    <div class="bg-slate-50/80 rounded-xl p-2.5 border border-slate-100 flex items-center justify-between gap-2">
+                        <div class="min-w-0 flex-1">
+                            <p class="font-bold text-xs text-slate-800 truncate"><i class="fa-solid fa-cart-shopping text-amber-500 text-[10px] mr-1"></i>${esc(c.product_name || 'পণ্য')}</p>
+                            <p class="text-[10px] text-slate-400 truncate mt-0.5"><i class="fa-solid fa-location-dot text-rose-400 text-[9px] mr-1"></i>${esc(c.customer_address || 'ঠিকানা দেওয়া হয়নি')}</p>
+                            <span class="font-mono text-xs font-black text-slate-900 mt-1 block">${esc(c.customer_phone)}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <a href="tel:${rawPhone}" class="w-8 h-8 rounded-full bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white border border-blue-200 flex items-center justify-center text-xs transition shadow-2xs" title="সরাসরি কল">
+                                <i class="fa-solid fa-phone"></i>
+                            </a>
+                            <button onclick="AbandonedCartsManager.showPitchModal(${JSON.stringify(c).replace(/"/g, '&quot;')})" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 border border-slate-200 flex items-center justify-center text-xs transition shadow-2xs" title="মেসেজ প্রিভিউ">
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-100">
+                        <select onchange="AbandonedCartsManager.handleStatusChange(${c.id}, this.value)" 
+                                class="px-2 py-1.5 rounded-xl text-[10px] font-bold border focus:outline-none ${statusSelectClass(c.recovery_status)} shrink-0">
+                            <option value="abandoned" ${c.recovery_status === 'abandoned' ? 'selected' : ''}>⏳ ড্রপ-অফ</option>
+                            <option value="contacted" ${c.recovery_status === 'contacted' ? 'selected' : ''}>💬 যোগাযোগকৃত</option>
+                            <option value="recovered" ${c.recovery_status === 'recovered' ? 'selected' : ''}>✓ রিকভার্ড</option>
+                            <option value="dismissed" ${c.recovery_status === 'dismissed' ? 'selected' : ''}>✕ বাতিল</option>
+                        </select>
                         <a href="${c.wa_url}" target="_blank" onclick="AbandonedCartsManager.onWhatsAppClick(${c.id})" 
-                           class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition flex items-center gap-1" title="WhatsApp বার্তা পাঠান">
-                            <i class="fa-brands fa-whatsapp"></i> <span>রিকভার</span>
-                        </a>
-                        <button onclick="AbandonedCartsManager.showPitchModal(${JSON.stringify(c).replace(/"/g, '&quot;')})" 
-                                class="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition" title="মেসেজ প্রিভিউ">
-                            <i class="fa-solid fa-eye"></i>
-                        </button>
-                        <a href="tel:${rawPhone}" class="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-blue-600 transition" title="কল করুন">
-                            <i class="fa-solid fa-phone"></i>
+                           class="flex-1 py-1.5 px-3 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs rounded-xl shadow-2xs transition active:scale-95 flex items-center justify-center gap-1.5" title="WhatsApp রিকভারি মেসেজ পাঠান">
+                            <i class="fa-brands fa-whatsapp text-sm"></i> <span>WhatsApp রিকভার</span>
                         </a>
                     </div>
-                </td>
-            </tr>`;
-        }).join('');
+                </div>`;
+            }).join('');
+        }
     }
 
     function statusSelectClass(s) {

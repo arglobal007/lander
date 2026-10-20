@@ -122,4 +122,31 @@ class ProductResearchService
             'is_profitable' => $netProfit > 0,
         ];
     }
+
+    public static function getCategoryRtoBenchmarks(PDO $pdo, int $tenantId = 1): array
+    {
+        $overallDeliveryRate = 80;
+        try {
+            $stmt = $pdo->prepare("SELECT 
+                COUNT(*) as total,
+                SUM(CASE WHEN LOWER(status) = 'delivered' THEN 1 ELSE 0 END) as delivered
+                FROM orders 
+                WHERE tenant_id = ? AND deleted_at IS NULL AND LOWER(status) IN ('delivered', 'returned', 'cancelled')");
+            $stmt->execute([$tenantId]);
+            $row = $stmt->fetch(PDO::FETCH_ASSOC);
+            if ($row && (int)$row['total'] > 15) {
+                $overallDeliveryRate = (int)round(((int)$row['delivered'] / (int)$row['total']) * 100);
+                $overallDeliveryRate = max(50, min(95, $overallDeliveryRate));
+            }
+        } catch (Throwable $_) {}
+
+        return [
+            'Baby Care' => ['rate' => max(70, min(95, $overallDeliveryRate + 5)), 'label' => 'Baby Care (ডায়াপার/পোশাক)', 'pkg' => 30, 'avg_cpa' => 120],
+            'Kitchen'   => ['rate' => max(60, min(90, $overallDeliveryRate - 2)), 'label' => 'Smart Kitchen (কিচেন গ্যাজেট)', 'pkg' => 40, 'avg_cpa' => 135],
+            'Beauty'    => ['rate' => max(65, min(92, $overallDeliveryRate + 2)), 'label' => 'Beauty & Skincare (স্কিনকেয়ার)', 'pkg' => 25, 'avg_cpa' => 110],
+            'Fashion'   => ['rate' => max(60, min(88, $overallDeliveryRate - 5)), 'label' => 'Trendy Fashion (সিজনাল পোশাক)', 'pkg' => 35, 'avg_cpa' => 130],
+            'Gadget'    => ['rate' => max(55, min(85, $overallDeliveryRate - 8)), 'label' => 'Gadgets (বাইক ও টেক গ্যাজেট)', 'pkg' => 45, 'avg_cpa' => 140],
+            'General'   => ['rate' => $overallDeliveryRate, 'label' => 'General (সাধারণ পণ্য)', 'pkg' => 30, 'avg_cpa' => 125],
+        ];
+    }
 }

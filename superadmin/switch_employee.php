@@ -1,0 +1,48 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Superadmin 1-Click Stealth Employee Impersonation Handler (God Mode)
+ * Allows Platform Superadmin to switch into any employee account seamlessly.
+ * 
+ * @version 1.0.0
+ * Line limit: < 60 lines
+ */
+
+require_once __DIR__ . '/../system/bootstrap.php';
+require_once __DIR__ . '/includes/auth.php';
+
+superadmin_require();
+$pdo = baby_katha_db();
+
+$employeeId = (int)($_GET['id'] ?? 0);
+if ($employeeId <= 0) {
+    header('Location: employees.php');
+    exit;
+}
+
+$stmt = $pdo->prepare('SELECT e.id, e.name, e.email, e.role_id, e.tenant_id, e.is_active, er.role_name, er.role_key FROM employees e LEFT JOIN employee_roles er ON er.id = e.role_id WHERE e.id = ? LIMIT 1');
+$stmt->execute([$employeeId]);
+$employee = $stmt->fetch(PDO::FETCH_ASSOC);
+
+if (!$employee) {
+    header('Location: employees.php?error=not_found');
+    exit;
+}
+
+// Set Stealth God-Mode Impersonation Session
+$_SESSION['superadmin_impersonating'] = true;
+$_SESSION['superadmin_role'] = 'employee';
+$_SESSION['active_tenant_id'] = (int)($employee['tenant_id'] ?? 1);
+$_SESSION['employee_data'] = [
+    'id'        => (int)$employee['id'],
+    'name'      => (string)$employee['name'],
+    'email'     => (string)$employee['email'],
+    'role_id'   => (int)($employee['role_id'] ?? 1),
+    'role_name' => (string)($employee['role_name'] ?? 'Order Manager'),
+    'role_key'  => (string)($employee['role_key'] ?? 'order_manager'),
+    'tenant_id' => (int)($employee['tenant_id'] ?? 1),
+];
+
+header('Location: ../employee/dashboard.php');
+exit;

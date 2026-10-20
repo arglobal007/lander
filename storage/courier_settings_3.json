@@ -1,0 +1,35 @@
+{
+    "active_courier": "steadfast",
+    "couriers": {
+        "pathao": {
+            "label": "Pathao",
+            "enabled": false,
+            "api_url": "https://api-hermes.pathao.com/aladdin/api/v1",
+            "client_id": "",
+            "client_secret": "",
+            "username": "",
+            "password": "",
+            "store_id": "",
+            "api_key": "",
+            "api_secret": "",
+            "webhook_secret": ""
+        },
+        "steadfast": {
+            "label": "Steadfast",
+            "enabled": true,
+            "api_url": "https://portal.packzy.com/api/v1/",
+            "api_key": "lrv1prvolkygcbsmi6hzdakox6krw71s",
+            "api_secret": "kdlbulivahpxtrprcscvjxwl",
+            "secret_key": "kdlbulivahpxtrprcscvjxwl",
+            "webhook_secret": ""
+        },
+        "redx": {
+            "label": "RedX",
+            "enabled": false,
+            "api_url": "",
+            "api_key": "",
+            "api_secret": "",
+            "webhook_secret": ""
+        }
+    }
+}

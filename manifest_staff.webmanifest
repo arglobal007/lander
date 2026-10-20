@@ -1,0 +1,91 @@
+{
+  "name": "KB Desk — কর্মী ও অ্যাডমিন পোর্টাল",
+  "short_name": "KB Desk",
+  "description": "KhajuraBazar কর্মী ফুলফিলমেন্ট ডেস্ক, কুরিয়ার হাব ও অ্যাডমিন ম্যানেজমেন্ট অ্যাপ।",
+  "start_url": "/staff.php?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": [
+    "window-controls-overlay",
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait",
+  "background_color": "#0F172A",
+  "theme_color": "#EA580C",
+  "lang": "bn",
+  "dir": "ltr",
+  "prefer_related_applications": false,
+  "categories": [
+    "business",
+    "productivity",
+    "shopping"
+  ],
+  "icons": [
+    {
+      "src": "/assets/icons/icon-96x96.png",
+      "sizes": "96x96",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icons/icon-144x144.png",
+      "sizes": "144x144",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icons/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icons/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icons/icon-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "নতুন অর্ডার এন্ট্রি",
+      "short_name": "+ অর্ডার",
+      "description": "ইনস্ট্যান্ট ১-ট্যাপ নতুন গ্রাহক অর্ডার এন্ট্রি",
+      "url": "/employee/orders.php?new_order=1&source=pwa",
+      "icons": [{ "src": "/assets/icons/icon-96x96.png", "sizes": "96x96" }]
+    },
+    {
+      "name": "অল অর্ডার ফুলফিলমেন্ট",
+      "short_name": "অর্ডার",
+      "description": "লাইভ কাস্টমার অর্ডার তালিকা ও প্রসেসিং",
+      "url": "/employee/orders.php?source=pwa",
+      "icons": [{ "src": "/assets/icons/icon-96x96.png", "sizes": "96x96" }]
+    },
+    {
+      "name": "কুরিয়ার হাব",
+      "short_name": "কুরিয়ার",
+      "description": "ওয়ান-ক্লিক কুরিয়ার বুকিং ও ট্র্যাকিং",
+      "url": "/employee/courier.php?source=pwa",
+      "icons": [{ "src": "/assets/icons/icon-96x96.png", "sizes": "96x96" }]
+    },
+    {
+      "name": "কর্মী ড্যাশবোর্ড",
+      "short_name": "ড্যাশবোর্ড",
+      "description": "দৈনিক অর্ডার ও ফুলফিলমেন্ট ডেস্ক",
+      "url": "/employee/dashboard.php?source=pwa",
+      "icons": [{ "src": "/assets/icons/icon-96x96.png", "sizes": "96x96" }]
+    }
+  ]
+}

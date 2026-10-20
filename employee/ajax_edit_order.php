@@ -53,7 +53,8 @@ try {
     $isAdmin = !empty($_SESSION['admin_logged_in']) 
         || !empty($_SESSION['admin_user']) 
         || !empty($_SESSION['is_admin']) 
-        || (($employee['role'] ?? '') === 'admin');
+        || (int)($employee['role_id'] ?? 0) === 99
+        || in_array(strtolower((string)($employee['role'] ?? '')), ['admin', 'super_admin', 'manager', 'owner', 'business_owner'], true);
 
     $activeTenantId = function_exists('baby_katha_current_tenant_id') 
         ? (int)baby_katha_current_tenant_id() 
