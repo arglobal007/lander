@@ -17,11 +17,13 @@ class LandingOrderAssignmentHelper
      */
     public static function resolveTenantAndEmployee(PDO $pdo, int $activeHostTenantId, ?int $checkoutProfileTenantId, ?int $sourceLandingPageId, string $sourceFilename): array
     {
-        // 1. Strict Host Domain Authority: The active host domain is the supreme, inviolable tenant boundary
-        $tenantId = $activeHostTenantId > 0 ? $activeHostTenantId : (!empty($checkoutProfileTenantId) ? (int)$checkoutProfileTenantId : 1);
+        // 1. Resolve Initial Tenant:
+        // If active host is dedicated tenant (> 1), it has authority.
+        // Otherwise, allow dedicated checkout profile or landing page to determine tenant.
+        $tenantId = $activeHostTenantId > 1 ? $activeHostTenantId : (!empty($checkoutProfileTenantId) && (int)$checkoutProfileTenantId > 1 ? (int)$checkoutProfileTenantId : 1);
         $assignedEmployeeId = null;
 
-        // 2. Strict Tenant Alignment for Landing Page ID (Never let foreign tenant LP hijack domain)
+        // 2. Strict Tenant Alignment for Landing Page ID
         if ($sourceLandingPageId > 0) {
             try {
                 $lpCheck = $pdo->prepare("SELECT id, tenant_id FROM landing_pages WHERE id = ? LIMIT 1");
@@ -29,8 +31,9 @@ class LandingOrderAssignmentHelper
                 $lpRow = $lpCheck->fetch(PDO::FETCH_ASSOC);
                 $lpTenant = $lpRow ? (int)$lpRow['tenant_id'] : 0;
                 
-                // If the landing page row belongs to another tenant, auto-resolve the correct LP for this tenant
-                if ($lpTenant !== $tenantId && !empty($sourceFilename)) {
+                if ($tenantId === 1 && $lpTenant > 1) {
+                    $tenantId = $lpTenant;
+                } elseif ($lpTenant !== $tenantId && !empty($sourceFilename)) {
                     $tCond = ($tenantId === 1) ? '(tenant_id = 1 OR tenant_id IS NULL OR tenant_id = 0)' : 'tenant_id = ' . $tenantId;
                     $corrStmt = $pdo->prepare("SELECT id FROM landing_pages WHERE filename = ? AND {$tCond} ORDER BY (tenant_id = ?) DESC, id DESC LIMIT 1");
                     $corrStmt->execute([$sourceFilename, $tenantId]);
@@ -71,15 +74,14 @@ class LandingOrderAssignmentHelper
 
         // 4. Sukdeb specific assignment strictly partitioned by tenant
         if ($assignedEmployeeId === null && !empty($sourceFilename) && (stripos($sourceFilename, 'sukdeb') !== false || stripos($sourceFilename, 'pello') !== false || stripos($sourceFilename, 'katha') !== false)) {
-            if ($tenantId === 1) {
-                // Tenant 1 (Khajura Bazar): Assign Sukdeb Paul (#3)
-                $assignedEmployeeId = 3;
-            } elseif ($tenantId === 3) {
+            if ($tenantId === 3) {
                 // Tenant 3 (JS Kids Mart): Assign Sukdeb (#55 / #52)
                 $sukdebT3Stmt = $pdo->prepare("SELECT id FROM employees WHERE tenant_id = 3 AND is_active = 1 AND (email LIKE '%sukdeb%' OR name LIKE '%sukdeb%') ORDER BY (role_id = 1) DESC, id ASC LIMIT 1");
                 $sukdebT3Stmt->execute();
                 $sId = (int)$sukdebT3Stmt->fetchColumn();
                 if ($sId > 0) $assignedEmployeeId = $sId;
+            } else {
+                $assignedEmployeeId = self::getTenantOwnerEmployeeId($pdo, $tenantId);
             }
         }
 
