@@ -161,27 +161,9 @@ final class AutonomousSyncWorker
                         if ($currStatus !== $status || empty($existing['consignment_id'])) {
                             $updateStmt->execute([$status, $cid, $cid, (int)$existing['id']]);
                         }
-                    } else {
-                        $finalOrdNum = $targetOrdNum ?: ('PT-' . $cid);
-                        $checkNumStmt->execute([$finalOrdNum]);
-                        if ($checkNumStmt->fetchColumn()) {
-                            $finalOrdNum = 'PT-' . $cid . '-' . rand(10, 99);
-                        }
-
-                        $name = !empty($item['customer_name']) ? (string)$item['customer_name'] : 'Pathao Customer';
-                        $phone = !empty($item['customer_phone']) ? (string)$item['customer_phone'] : '01700000000';
-                        $addr = !empty($item['shipping_address']) ? (string)$item['shipping_address'] : 'Bangladesh';
-                        $amount = (float)($item['total_amount'] ?? 0.0);
-                        $orderDate = !empty($item['order_date']) ? (string)$item['order_date'] : date('Y-m-d H:i:s');
-                        $tracking = !empty($item['courier_tracking_code']) ? (string)$item['courier_tracking_code'] : $cid;
-
-                        $insertStmt->execute([
-                            $tId, $finalOrdNum, $name, $phone,
-                            $addr, $addr, $amount,
-                            $cid, $tracking,
-                            $status, $orderDate, $orderDate
-                        ]);
                     }
+                    // Strict Multi-Tenant Clean Protection: Never auto-insert external unlinked courier parcels
+                    // as ghost orders into tenant shops. Only update genuine store-placed orders.
                     $processedCount++;
                 }
                 $syncedTenants[] = $tId;
@@ -192,10 +174,8 @@ final class AutonomousSyncWorker
 
         // Persist self-healing telemetry for monitoring
         @file_put_contents($storageDir . '/cache/autonomous_sync_telemetry.json', json_encode([
-            'timestamp'       => date('Y-m-d H:i:s'),
-            'tenants_scanned' => count($candidateTenants),
-            'tenants_synced'  => $syncedTenants,
-            'total_parcels'   => $processedCount,
+            'timestamp' => date('Y-m-d H:i:s'), 'tenants_scanned' => count($candidateTenants),
+            'tenants_synced' => $syncedTenants, 'total_parcels' => $processedCount,
         ], JSON_PRETTY_PRINT));
 
         return ['success' => true, 'count' => $processedCount, 'tenants' => $syncedTenants];
