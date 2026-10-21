@@ -63,6 +63,7 @@ if (!class_exists('OrderSubmissionService')) {
             );
             $orderTenantId = (int)$assignment['tenant_id'];
             $assignedEmployeeId = $assignment['assigned_employee_id'];
+            $finalLandingPageId = !empty($assignment['source_landing_page_id']) ? (int)$assignment['source_landing_page_id'] : $checkoutData['source_landing_page_id'];
 
             // Lifetime Debounce & Idempotency Guard (Anti Double-Tap Shield)
             require_once __DIR__ . '/order_submission_guard.php';
@@ -111,7 +112,7 @@ if (!class_exists('OrderSubmissionService')) {
                 'total_amount' => number_format($checkoutData['total'], 2, '.', ''),
                 'status' => $status,
                 'source_filename' => $input['source_filename'] ?: null,
-                'source_landing_page_id' => $checkoutData['source_landing_page_id'],
+                'source_landing_page_id' => $finalLandingPageId,
                 'assigned_employee_id' => $assignedEmployeeId,
                 'c_tot' => (int)($trust['total'] ?? 0),
                 'c_del' => (int)($trust['delivered'] ?? 0),

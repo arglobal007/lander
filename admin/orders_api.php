@@ -7,7 +7,7 @@ declare(strict_types=1);
  * Dispatches AJAX requests to modular Orders Hub controllers.
  *
  * @package Khajurabazar
- * @version 3.122.0
+ * @version 3.534.0
  */
 
 require_once __DIR__ . '/../system/bootstrap.php';
@@ -18,7 +18,7 @@ require_once __DIR__ . '/includes/controllers/orders/order_api_fraud_controller.
 
 baby_katha_require_admin();
 
-header('Content-Type: application/json');
+header('Content-Type: application/json; charset=utf-8');
 
 $rawPayload = file_get_contents('php://input');
 $payload = json_decode($rawPayload ?: 'null', true);
@@ -38,7 +38,16 @@ if (session_status() === PHP_SESSION_ACTIVE) {
 
 $respond = static function (array $data, int $status = 200): void {
     http_response_code($status);
-    echo json_encode($data);
+    $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+    if ($json === false) {
+        http_response_code(500);
+        $json = json_encode([
+            'success' => false,
+            'message' => 'JSON encode error: ' . json_last_error_msg(),
+            'code' => json_last_error()
+        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+    }
+    echo $json;
     exit;
 };
 

@@ -13,6 +13,10 @@ require_once __DIR__ . '/orders_service.php';
 baby_katha_require_admin();
 
 $pdo = baby_katha_db();
+try {
+    $pdo->exec("SET SESSION group_concat_max_len = 65535");
+} catch (Throwable $e) {}
+
 $currentAdmin = baby_katha_current_admin() ?? [];
 $scope = lander_orders_scope($pdo, $currentAdmin);
 $csrfToken = lander_orders_csrf_token();
@@ -55,7 +59,10 @@ $options = [
 
 $enabledCouriers = OrderHubBootstrapHelper::getEnabledCouriers();
 $bootstrap = OrderHubBootstrapHelper::buildBootstrap($filters, $ordersResult, $liveKpis, $scope, $options, $csrfToken, $enabledCouriers);
-$bootstrapJson = json_encode($bootstrap, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+$bootstrapJson = json_encode($bootstrap, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+if (!is_string($bootstrapJson)) {
+    $bootstrapJson = '{}';
+}
 
 require_once __DIR__ . '/includes/header.php';
 ?>

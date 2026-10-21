@@ -7,12 +7,16 @@ declare(strict_types=1);
  * Executes high-performance pagination with FAANG two-phase deferred joins and duplicate mapping.
  *
  * @package Khajurabazar
- * @version 3.119.0
+ * @version 3.534.0
  */
 
 if (!function_exists('lander_orders_fetch_orders')) {
     function lander_orders_fetch_orders(PDO $pdo, array $filters, array $scope): array
     {
+        try {
+            $pdo->exec("SET SESSION group_concat_max_len = 65535");
+        } catch (Throwable $e) {}
+
         require_once dirname(__DIR__, 4) . '/includes/services/courier_dispatch_service.php';
         CourierDispatchService::ensureSchema($pdo);
         require_once dirname(__DIR__, 4) . '/includes/services/whatsapp_order_verifier_service.php';

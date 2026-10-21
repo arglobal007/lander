@@ -10,7 +10,7 @@ require_once __DIR__ . '/employee_order_query_helper.php';
  * Guarantees zero duplicate rows, zero double-counted orders, and FAANG multi-tenant security.
  * Strictly Rule 3 Compliant (< 180 lines safe buffer)
  * 
- * @version 3.380.0
+ * @version 3.534.0
  */
 class EmployeeOrderService
 {
@@ -40,21 +40,6 @@ class EmployeeOrderService
             $t = (int)$stmt->fetchColumn();
             $this->tenantId = $t > 0 ? $t : 1;
         } catch (Throwable $e) { $this->tenantId = 1; }
-    }
-
-    public function isSukdeb(): bool
-    {
-        if (in_array($this->employeeId, [3, 22, 43, 47], true)) {
-            return true;
-        }
-        try {
-            $stmt = $this->pdo->prepare("SELECT email FROM employees WHERE id = ? LIMIT 1");
-            $stmt->execute([$this->employeeId]);
-            $em = strtolower(trim((string)$stmt->fetchColumn()));
-            return str_contains($em, 'sukdeb');
-        } catch (Throwable $e) {
-            return false;
-        }
     }
 
     private function resolveOwnerOrAdminStatus(): void
@@ -99,9 +84,6 @@ class EmployeeOrderService
             if ($this->isOwnerOrAdmin) {
                 $stmt = $this->pdo->prepare("SELECT lp.id, COALESCE(NULLIF(lp.title, ''), lp.filename) AS title, lp.filename FROM landing_pages lp WHERE {$tCond} ORDER BY title ASC");
                 $stmt->execute();
-            } elseif ($this->isSukdeb()) {
-                $stmt = $this->pdo->prepare("SELECT DISTINCT lp.id, COALESCE(NULLIF(lp.title, ''), lp.filename) AS title, lp.filename FROM landing_page_assignments lpa INNER JOIN landing_pages lp ON lp.id = lpa.landing_page_id WHERE lpa.employee_id IN (3, 22, 43, 47) ORDER BY title ASC");
-                $stmt->execute();
             } else {
                 $stmt = $this->pdo->prepare("SELECT lp.id, COALESCE(NULLIF(lp.title, ''), lp.filename) AS title, lp.filename FROM landing_page_assignments lpa INNER JOIN landing_pages lp ON lp.id = lpa.landing_page_id WHERE lpa.employee_id = :emp_id AND {$tCond} ORDER BY title ASC");
                 $stmt->execute(['emp_id' => $this->employeeId]);
@@ -134,9 +116,6 @@ class EmployeeOrderService
 
     private function getTenantCond(string $prefix = 'o.'): string
     {
-        if ($this->isSukdeb()) {
-            return "({$prefix}tenant_id IN (1, 3) OR {$prefix}tenant_id IS NULL OR {$prefix}tenant_id = 0)";
-        }
         return ($this->tenantId === 1) ? "({$prefix}tenant_id = 1 OR {$prefix}tenant_id IS NULL OR {$prefix}tenant_id = 0)" : "{$prefix}tenant_id = {$this->tenantId}";
     }
 
@@ -157,9 +136,7 @@ class EmployeeOrderService
             return [" ({$tCond}) ", []];
         }
 
-        $isSukdeb = $this->isSukdeb();
-        $sukdebExtra = $isSukdeb ? " OR LOWER(o.source_filename) LIKE '%sukdeb%' OR o.assigned_employee_id IN (3, 22, 43, 47, 48, 51) OR o.tenant_id = 3" : "";
-        $asgnCond = "(o.assigned_employee_id = ?{$sukdebExtra} OR EXISTS (SELECT 1 FROM order_assignments oa WHERE oa.order_id = o.id AND oa.employee_id = ?))";
+        $asgnCond = "(o.assigned_employee_id = ? OR EXISTS (SELECT 1 FROM order_assignments oa WHERE oa.order_id = o.id AND oa.employee_id = ?))";
 
         if ($specificPageId > 0) {
             if (in_array($specificPageId, $this->assignedPageIds, true)) {
