@@ -3,27 +3,25 @@ declare(strict_types=1);
 
 /**
  * Individual A4 Parcel Sticker Card Partial
- * Global Enterprise Logistics Standard (< 135 lines, Global Rule 3 compliant).
- * Features:
- *  - 100% Unmasked & Bold Customer Phone Number
- *  - Shopno Mart / Dynamic Tenant Branding
- *  - Prominent Warehouse Packing & Size Box for Godown Manager
- *  - 1D Code 128 Laser Barcode + 2D QR Code + 10-Foot Bold COD Block
+ * Exact Replica of User's Image 2 Template with Corner 2D QR Scanner.
+ * Strictly < 160 lines (Global Rule 3 compliant).
  * @var array $ord
  * @var callable $getBrand
+ * @var string|null $cardSerial
  */
 $ordId = (int)$ord['id'];
 $ordNum = htmlspecialchars((string)($ord['order_number'] ?: $ordId));
 $custName = htmlspecialchars((string)$ord['customer_name']);
+$serialTag = htmlspecialchars((string)($cardSerial ?? sprintf('#%03d', $ordId % 1000)));
 
-// Full unmasked phone number for warehouse cross-referencing & rider contact
+// Full unmasked phone number
 $rawPhone = preg_replace('/\D+/', '', (string)$ord['customer_phone']);
 if (strlen($rawPhone) === 13 && str_starts_with($rawPhone, '880')) {
     $rawPhone = substr($rawPhone, 2);
 }
 $custPhone = htmlspecialchars($rawPhone);
 
-// Smart auto-condensed address
+// Smart clean address
 $rawAddress = (string)$ord['shipping_address'];
 $cleanAddress = preg_replace('/\s*(?:ফ্রি\s*ডেলিভারি|ডেলিভারি\s*চার্জ|সারা\s*বাংলাদেশ|delivery\s*charge)[^,]*/iu', '', $rawAddress);
 $cleanAddress = trim(preg_replace('/[,\s]+$/u', '', preg_replace('/\s+/', ' ', $cleanAddress)));
@@ -32,25 +30,7 @@ if (mb_strlen($cleanAddress) > 85) {
 }
 $address = htmlspecialchars($cleanAddress);
 
-// Extract routing hub (District & Thana)
-$hubTag = 'BANGLADESH';
-if (preg_match('/(?:জেলা|jela|district)\s*[:\s-]*([^,\/]+)/iu', $rawAddress, $m)) {
-    $dist = trim($m[1]); $thana = '';
-    if (preg_match('/(?:থানা|thana|upazila|উপজেলা)\s*[:\s-]*([^,\/]+)/iu', $rawAddress, $tm)) {
-        $thana = trim($tm[1]);
-    }
-    $hubTag = mb_strtoupper($thana ? "{$dist} • {$thana}" : $dist);
-} elseif (preg_match('/(?:থানা|thana)\s*[:\s-]*([^,\/]+)/iu', $rawAddress, $tm)) {
-    $hubTag = mb_strtoupper(trim($tm[1]));
-} else {
-    $districts = ['ঢাকা', 'চট্টগ্রাম', 'রাজশাহী', 'খুলনা', 'বরিশাল', 'সিলেট', 'রংপুর', 'ময়মনসিংহ', 'পাবনা', 'বগুড়া', 'কুমিল্লা', 'গাজীপুর', 'নারায়ণগঞ্জ', 'যশোর'];
-    foreach ($districts as $d) {
-        if (mb_stripos($rawAddress, $d) !== false) { $hubTag = mb_strtoupper($d); break; }
-    }
-}
-if (mb_strlen($hubTag) > 20) { $hubTag = mb_substr($hubTag, 0, 18) . '..'; }
-
-// Warehouse item, size, quantity & note extraction
+// Extract items summary, size, qty & note
 $fullDesc = trim(((string)($ord['items_summary'] ?? '')) . ' ' . ((string)($ord['last_note'] ?? '')));
 
 // 1. Customer Note
@@ -93,16 +73,18 @@ $sizeTag = trim($sizeTag, " ,;:-");
 $pcsTag = '';
 if (preg_match('/(\d+)\s*(?:pec|pic|pcs|pis|piece|পিস|ta)/iu', $fullDesc, $pm)) {
     $pcsTag = $pm[1] . ' পিস';
+    $qtyNum = $pm[1];
 } else {
     $pcsTag = '৩ পিস';
+    $qtyNum = '3';
 }
 
 // 5. Product Type
-$prodType = 'প্যান্ট ডায়াপার';
+$prodType = 'প্রিমিয়াম প্যান্ট ডায়াপার';
 if (stripos($fullDesc, 'pad') !== false || stripos($fullDesc, 'প্যাড') !== false) {
     $prodType = (stripos($fullDesc, 'Dp1') !== false) ? 'ডায়াপার + প্যাড' : 'এক্সট্রা প্যাড';
 } elseif (stripos($fullDesc, 'button') !== false || stripos($fullDesc, 'বাটন') !== false) {
-    $prodType = 'বাটন ডায়াপার';
+    $prodType = 'প্রিমিয়াম বাটন ডায়াপার';
 }
 
 if ($codeTag !== '') {
@@ -111,72 +93,68 @@ if ($codeTag !== '') {
 
 $amount = number_format((float)$ord['total_amount'], 0);
 $cid = htmlspecialchars((string)($ord['consignment_id'] ?: 'DISPATCH-REQ'));
-$prov = strtoupper((string)($ord['courier_provider'] ?: 'COURIER'));
 $cardBrand = $getBrand((int)($ord['tenant_id'] ?? 1));
 $brandName = ((int)($ord['tenant_id'] ?? 1) === 5 || $cardBrand['name'] === 'Maya Moni Shop') ? 'SHOPNO MART' : htmlspecialchars((string)$cardBrand['name']);
 ?>
 <div class="sticker-card">
-    <!-- Zone 1: Logistics Routing & Brand Header -->
-    <div class="border-b-2 border-slate-900 pb-0.5 leading-none">
-        <div class="flex items-center justify-between text-[8.5px] font-black uppercase tracking-tight text-slate-950 mb-0.5">
-            <span class="truncate pr-1"><i class="fa-solid fa-store text-amber-600 mr-0.5"></i><?= $brandName ?></span>
-            <span class="shrink-0 bg-slate-950 text-white px-1.5 py-0.2 rounded num-font text-[7px] font-bold"><?= $prov ?> • <?= htmlspecialchars($hubTag) ?></span>
+    <!-- Top Row: #001 SHOPNO MART | 📞 01619251049 -->
+    <div class="flex items-center justify-between pb-1 border-b border-slate-200 leading-none">
+        <div class="flex items-center gap-1.5">
+            <span class="bg-slate-950 text-white font-mono font-black text-[9.5px] px-1.5 py-0.5 rounded tracking-wider"><?= $serialTag ?></span>
+            <span class="font-black text-[11.5px] text-slate-950 tracking-tight"><?= $brandName ?></span>
         </div>
-        <div class="flex items-center justify-between gap-1">
-            <svg id="barcode-<?= $ordId ?>" class="h-3.5 max-w-[125px]"></svg>
-            <div class="text-right num-font font-black text-slate-950 leading-tight shrink-0">
-                <div class="text-[9px]">#<?= $ordNum ?></div>
-                <div class="text-[6.5px] text-slate-600 font-bold"><?= $cid ?></div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Zone 2: Recipient Info (Phone Unmasked & Bold for Warehouse Check) -->
-    <div class="my-0.5 leading-tight text-slate-900">
-        <div class="flex items-center justify-between gap-1 leading-none">
-            <div class="font-black text-[9.5px] truncate text-slate-950">
-                <span class="text-[7.5px] font-bold text-slate-500 uppercase mr-0.5">TO:</span><?= $custName ?>
-            </div>
-            <div class="num-font font-black text-[11px] text-slate-950 shrink-0 bg-slate-100 px-1.5 py-0.2 rounded border border-slate-300">
-                <?= $custPhone ?>
-            </div>
-        </div>
-        <div class="text-slate-600 text-[8px] leading-tight truncate mt-0.5 font-medium">
-            <i class="fa-solid fa-location-dot text-[7px] text-slate-400 mr-0.5"></i><?= $address ?>
-        </div>
-    </div>
-
-    <!-- Zone 3: HERO WAREHOUSE PACKING ZONE (প্যাকার ও গোডাউন ম্যানেজারের জন্য স্পষ্ট ও হাইলাইটেড) -->
-    <div class="bg-slate-50 border border-slate-900 rounded px-1.5 py-0.5 my-0.5 leading-tight">
-        <div class="flex items-center justify-between gap-1">
-            <div class="font-black text-[9.5px] text-slate-950 truncate">
-                <i class="fa-solid fa-box text-blue-600 text-[7.5px] mr-0.5"></i><?= htmlspecialchars($pcsTag) ?> <?= htmlspecialchars($prodType) ?>
-            </div>
-            <?php if ($sizeTag !== ''): ?>
-                <span class="shrink-0 bg-slate-950 text-amber-300 num-font font-black text-[9px] px-1.5 py-0.2 rounded shadow-xs">
-                    সাইজ: <?= htmlspecialchars($sizeTag) ?>
-                </span>
-            <?php endif; ?>
-        </div>
-        <?php if ($custNote !== ''): ?>
-            <div class="text-[7px] font-bold text-rose-700 bg-rose-50/80 border border-rose-200/80 px-1 rounded truncate mt-0.5 flex items-center gap-0.5">
-                <i class="fa-solid fa-triangle-exclamation text-[6.5px]"></i><span>নোট: <?= htmlspecialchars($custNote) ?></span>
-            </div>
-        <?php endif; ?>
-    </div>
-
-    <!-- Zone 4: Dual Scan 2D QR & High-Contrast COD Box -->
-    <div class="flex items-center justify-between pt-0.5 border-t-2 border-slate-900">
         <div class="flex items-center gap-1">
-            <canvas id="qr-<?= $ordId ?>" width="120" height="120" class="shrink-0 bg-white border border-slate-300 rounded"></canvas>
-            <div class="leading-none text-[6px] text-slate-500 font-black hidden sm:block">
-                <span>SCAN</span><br><span>2D</span>
+            <i class="fa-solid fa-phone text-rose-500 text-[9.5px]"></i>
+            <span class="num-font font-black text-[12px] text-emerald-600 tracking-tight"><?= $custPhone ?></span>
+        </div>
+    </div>
+
+    <!-- Customer Info -->
+    <div class="py-0.5 leading-tight">
+        <div class="font-bold text-[12px] text-slate-950 flex items-center gap-1.5 truncate">
+            <i class="fa-solid fa-user text-purple-600 text-[10px] shrink-0"></i>
+            <span class="truncate"><?= $custName ?></span>
+        </div>
+        <div class="text-[9px] text-slate-600 truncate flex items-center gap-1 mt-0.5 font-medium">
+            <i class="fa-solid fa-location-dot text-rose-500 text-[9px] shrink-0"></i>
+            <span class="truncate"><?= $address ?></span>
+        </div>
+    </div>
+
+    <!-- Product Compartment Box (Godown Packer Zone) -->
+    <div class="bg-slate-50/80 border border-slate-300 rounded-md p-1 mt-0.5 space-y-1">
+        <!-- Line 1: Product Name & COD Amount -->
+        <div class="flex items-center justify-between gap-1 leading-tight">
+            <div class="font-bold text-[10px] text-slate-900 flex items-center gap-1 truncate">
+                <i class="fa-solid fa-box text-amber-700 text-[9px] shrink-0"></i>
+                <span class="truncate"><?= htmlspecialchars($pcsTag) ?> <?= htmlspecialchars($prodType) ?> ×<?= htmlspecialchars($qtyNum) ?></span>
+            </div>
+            <div class="num-font font-black text-[13px] text-rose-600 shrink-0">
+                ৳ <?= $amount ?>
             </div>
         </div>
-        <div class="text-right border-l-2 border-slate-900 pl-1.5 flex flex-col justify-center leading-none">
-            <span class="text-[6.5px] font-black uppercase text-slate-500 tracking-wider block mb-0.5">CASH ON DELIVERY</span>
-            <div class="num-font font-black text-slate-950 text-[15px] leading-tight">৳<?= $amount ?></div>
-            <span class="text-[6.5px] font-bold text-emerald-800 block mt-0.5">✓ পণ্য দেখে মূল্য দিন</span>
+
+        <!-- Line 2: Size Pill + Note + CID + Pack Check + Corner Scanner QR -->
+        <div class="flex items-center justify-between gap-1 pt-0.5 border-t border-slate-200 text-[9px] leading-none">
+            <div class="flex items-center gap-1 shrink-0">
+                <?php if ($sizeTag !== ''): ?>
+                    <span class="bg-slate-950 text-white font-mono font-black text-[8.5px] px-1.5 py-0.5 rounded tracking-wide uppercase">
+                        SIZE: <?= htmlspecialchars($sizeTag) ?>
+                    </span>
+                <?php endif; ?>
+                <?php if ($custNote !== ''): ?>
+                    <span class="bg-amber-100 text-amber-900 font-bold text-[7.5px] px-1 py-0.2 rounded border border-amber-300 truncate max-w-[110px]" title="<?= htmlspecialchars($custNote) ?>">
+                        <?= htmlspecialchars($custNote) ?>
+                    </span>
+                <?php endif; ?>
+            </div>
+            <div class="num-font text-[8.5px] text-slate-500 font-bold tracking-tight truncate">
+                <?= $cid ?>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+                <span class="text-[8px] text-slate-500 font-bold hidden sm:inline">[ প্যাকড চেক ]</span>
+                <canvas id="qr-<?= $ordId ?>" width="100" height="100" class="qr-corner border border-slate-300 rounded bg-white shadow-2xs" title="স্ক্যানার কোড"></canvas>
+            </div>
         </div>
     </div>
 </div>

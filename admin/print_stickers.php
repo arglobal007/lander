@@ -254,7 +254,8 @@ $chunks = array_chunk($orders, $perPage);
             </table>
         <?php else: ?>
             <div class="stickers-grid grid-<?= htmlspecialchars($layout) ?>">
-                <?php foreach ($pageOrders as $ord): 
+                <?php foreach ($pageOrders as $ordIdx => $ord): 
+                    $cardSerial = sprintf('#%03d', ($pageIndex * $perPage) + $ordIdx + 1);
                     require __DIR__ . '/includes/components/stickers/sticker_card.php';
                 endforeach; ?>
             </div>

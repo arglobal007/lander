@@ -2,7 +2,7 @@
  * Enterprise A4 Flexible Multi-Layout Sticker Sheet & Dispatch Manifest Styles
  * Supports 12-Up (3x4), 15-Up (3x5), 16-Up (4x4), and Table Checklist Manifest.
  * FAANG Studio Grade (< 150 lines, Global Rule 3 compliant).
- * @version 2.2.0 (VIP Logistics Standard - Zero Overlap & Tabular Clean Fonts)
+ * @version 2.3.0 (Image 2 Exact Replica - Proportional Typography & Corner QR)
  */
 :root {
     --font-body: 'Hind Siliguri', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
@@ -50,23 +50,26 @@ body {
     .manifest-table tr { break-inside: avoid; page-break-inside: avoid; }
 }
 
-/* Base Sticker Card Styling */
+/* Base Sticker Card Styling (Image 2 Exact Replica) */
 .sticker-card {
     box-sizing: border-box;
     position: relative;
     background: #ffffff;
     border: 1.5px solid #1e293b;
-    border-radius: 4px;
-    padding: 1.8mm 2.2mm;
+    border-radius: 8px;
+    padding: 2.2mm 2.5mm;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     overflow: hidden;
 }
 
-.sticker-card svg {
-    height: 14px !important;
-    max-width: 125px;
+.qr-corner {
+    width: 26px !important;
+    height: 26px !important;
+    image-rendering: -webkit-optimize-contrast;
+    image-rendering: crisp-edges;
+    image-rendering: pixelated;
     display: block;
 }
 
@@ -80,17 +83,10 @@ body {
 }
 .grid-15 .sticker-card {
     height: 52.5mm;
-    padding: 1.6mm 2mm;
-}
-.grid-15 .sticker-card canvas {
-    width: 32px !important;
-    height: 32px !important;
-    image-rendering: -webkit-optimize-contrast;
-    image-rendering: crisp-edges;
-    image-rendering: pixelated;
+    padding: 2mm 2.5mm;
 }
 
-/* Layout 12 (3x4 = 12 stickers) - High Spacing Luxury */
+/* Layout 12 (3x4 = 12 stickers) - Spacious Luxury */
 .stickers-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -100,13 +96,11 @@ body {
 }
 .stickers-grid:not(.grid-15):not(.grid-16) .sticker-card {
     height: 66mm;
-    padding: 2.5mm 3mm;
+    padding: 3mm 3.5mm;
 }
-.stickers-grid:not(.grid-15):not(.grid-16) .sticker-card canvas {
-    width: 42px !important;
-    height: 42px !important;
-    image-rendering: -webkit-optimize-contrast;
-    image-rendering: crisp-edges;
+.stickers-grid:not(.grid-15):not(.grid-16) .qr-corner {
+    width: 32px !important;
+    height: 32px !important;
 }
 
 /* Layout 16 (4x4 = 16 stickers) */
@@ -119,13 +113,7 @@ body {
 }
 .grid-16 .sticker-card {
     height: 66mm;
-    padding: 1.8mm 1.8mm;
-}
-.grid-16 .sticker-card canvas {
-    width: 32px !important;
-    height: 32px !important;
-    image-rendering: -webkit-optimize-contrast;
-    image-rendering: crisp-edges;
+    padding: 2mm 2.2mm;
 }
 
 /* Manifest Checklist Table Mode */
@@ -133,4 +121,3 @@ body {
 .manifest-table th { background: #f1f5f9; border: 1px solid #cbd5e1; padding: 5px 6px; font-weight: 800; text-transform: uppercase; color: #1e293b; }
 .manifest-table td { border: 1px solid #e2e8f0; padding: 4.5px 6px; vertical-align: middle; color: #0f172a; }
 .manifest-table tr:nth-child(even) td { background-color: #f8fafc; }
-.manifest-table canvas { width: 34px !important; height: 34px !important; image-rendering: crisp-edges; }
