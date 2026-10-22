@@ -23,6 +23,19 @@ class LandingOrderAssignmentHelper
         $tenantId = $activeHostTenantId > 1 ? $activeHostTenantId : (!empty($checkoutProfileTenantId) && (int)$checkoutProfileTenantId > 1 ? (int)$checkoutProfileTenantId : 1);
         $assignedEmployeeId = null;
 
+        // Auto-route Sukdeb / JS Kids Mart dedicated landing pages strictly to Tenant 3
+        if ($tenantId === 1 && !empty($sourceFilename)) {
+            try {
+                $t3LpCheck = $pdo->prepare("SELECT id FROM landing_pages WHERE filename = ? AND tenant_id = 3 ORDER BY id DESC LIMIT 1");
+                $t3LpCheck->execute([$sourceFilename]);
+                $t3LpId = (int)$t3LpCheck->fetchColumn();
+                if ($t3LpId > 0) {
+                    $tenantId = 3;
+                    $sourceLandingPageId = $t3LpId;
+                }
+            } catch (Throwable $e) {}
+        }
+
         // 2. Strict Tenant Alignment for Landing Page ID
         if ($sourceLandingPageId > 0) {
             try {
@@ -73,13 +86,13 @@ class LandingOrderAssignmentHelper
         }
 
         // 4. Sukdeb specific assignment strictly partitioned by tenant
-        if ($assignedEmployeeId === null && !empty($sourceFilename) && (stripos($sourceFilename, 'sukdeb') !== false || stripos($sourceFilename, 'pello') !== false || stripos($sourceFilename, 'katha') !== false)) {
+        if ($assignedEmployeeId === null && !empty($sourceFilename) && (stripos($sourceFilename, 'sukdeb') !== false || stripos($sourceFilename, 'pello') !== false || stripos($sourceFilename, 'katha') !== false || $tenantId === 3)) {
             if ($tenantId === 3) {
                 // Tenant 3 (JS Kids Mart): Assign Sukdeb (#55 / #52)
                 $sukdebT3Stmt = $pdo->prepare("SELECT id FROM employees WHERE tenant_id = 3 AND is_active = 1 AND (email LIKE '%sukdeb%' OR name LIKE '%sukdeb%') ORDER BY (role_id = 1) DESC, id ASC LIMIT 1");
                 $sukdebT3Stmt->execute();
                 $sId = (int)$sukdebT3Stmt->fetchColumn();
-                if ($sId > 0) $assignedEmployeeId = $sId;
+                $assignedEmployeeId = $sId > 0 ? $sId : 55;
             } else {
                 $assignedEmployeeId = self::getTenantOwnerEmployeeId($pdo, $tenantId);
             }
