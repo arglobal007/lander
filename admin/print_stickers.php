@@ -14,6 +14,8 @@ require_once __DIR__ . '/../includes/services/courier_dispatch_service.php';
 $token = trim((string)($_GET['token'] ?? ''));
 $idsParam = trim((string)($_GET['ids'] ?? ''));
 $statusParam = trim((string)($_GET['status'] ?? ''));
+$dateParam = trim((string)($_GET['date'] ?? ''));
+$unprintedOnly = !empty($_GET['unprinted']) && $_GET['unprinted'] === '1';
 $limit = min(500, max(1, (int)($_GET['limit'] ?? 240)));
 $layout = trim((string)($_GET['layout'] ?? '15'));
 if (!in_array($layout, ['12', '15', '16', 'table'], true)) {
@@ -42,6 +44,9 @@ if (!$isAuth) {
 $pdo = baby_katha_db();
 CourierDispatchService::ensureSchema($pdo);
 $activeTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
+if (!empty($_GET['tenant_id'])) {
+    $activeTenantId = (int)$_GET['tenant_id'];
+}
 if ($activeTenantId <= 0) { $activeTenantId = 1; }
 
 $where = ["o.deleted_at IS NULL"];
@@ -67,12 +72,21 @@ if ($idsParam !== '') {
     } else {
         $where[] = "LOWER(o.status) IN ('processing', 'courier', 'pending', 'confirmed')";
     }
+    if ($dateParam !== '') {
+        $targetDate = ($dateParam === 'today') ? date('Y-m-d') : $dateParam;
+        $where[] = "(DATE(o.order_date) = ? OR DATE(o.dispatched_at) = ?)";
+        $params[] = $targetDate;
+        $params[] = $targetDate;
+    }
+    if ($unprintedOnly) {
+        $where[] = "o.label_printed_at IS NULL";
+    }
 }
 
 $whereSql = implode(' AND ', $where);
 $sql = "SELECT o.id, o.order_number, o.customer_name, o.customer_phone, o.shipping_address, o.total_amount, o.status,
                o.courier_provider, o.consignment_id, o.tenant_id, o.courier_tracking_code, o.label_printed_at, o.order_date,
-               o.notes AS last_note, GROUP_CONCAT(CONCAT(COALESCE(p.name, 'Item'), ' x', oi.quantity) SEPARATOR ' + ') AS items_summary
+               o.notes AS last_note, GROUP_CONCAT(CONCAT(COALESCE(NULLIF(oi.product_name, ''), p.name, 'Item'), ' x', oi.quantity) SEPARATOR ' + ') AS items_summary
         FROM orders o LEFT JOIN order_items oi ON oi.order_id = o.id LEFT JOIN products p ON p.id = oi.product_id
         WHERE {$whereSql} GROUP BY o.id ORDER BY o.id DESC LIMIT {$limit}";
 
@@ -91,6 +105,9 @@ $getBrand = function(int $tid) use ($pdo, &$tenantBrands): array {
         $tr = $pdo->query("SELECT name, phone FROM tenants WHERE id = " . (int)$tid)->fetch(PDO::FETCH_ASSOC);
         if ($tr) { $name = (string)$tr['name']; $phone = $phone ?: (string)($tr['phone'] ?? ''); }
     }
+    if ($tid === 5 || $name === 'Maya Moni Shop') {
+        $name = 'Shopno Mart';
+    }
     if ($name === '') {
         $name = defined('PROJECT_NAME') && PROJECT_NAME ? PROJECT_NAME : 'Khajura Bazar Express';
         $phone = defined('SUPPORT_PHONE') ? SUPPORT_PHONE : '';
@@ -98,7 +115,7 @@ $getBrand = function(int $tid) use ($pdo, &$tenantBrands): array {
     return $tenantBrands[$tid] = ['name' => $name, 'phone' => $phone];
 };
 $tSettings = function_exists('baby_katha_general_settings') ? baby_katha_general_settings($activeTenantId) : [];
-$shopName = !empty($tSettings['site_name']) ? (string)$tSettings['site_name'] : (defined('PROJECT_NAME') && PROJECT_NAME ? PROJECT_NAME : 'Khajura Bazar Express');
+$shopName = ($activeTenantId === 5) ? 'Shopno Mart' : (!empty($tSettings['site_name']) ? (string)$tSettings['site_name'] : (defined('PROJECT_NAME') && PROJECT_NAME ? PROJECT_NAME : 'Khajura Bazar Express'));
 
 if (!empty($orders) && isset($_GET['mark']) && $_GET['mark'] === '1') {
     $allIds = array_column($orders, 'id');
