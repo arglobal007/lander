@@ -36,12 +36,16 @@ $chunks = array_chunk(array_slice($demoOrders, 0, $perPage), $perPage);
     <title>VIP এন্টারপ্রাইজ স্টিকার শিট (<?= $layout ?>-পিস) — SHOPNO MART</title>
     <link rel="stylesheet" href="/assets/css/tailwind.prod.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700;800&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700;800&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.5/JsBarcode.all.min.js"></script>
     <style>
-        body { font-family: 'Hind Siliguri', sans-serif; background: #0b0f19; margin: 0; padding: 0; }
-        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        :root {
+            --font-body: 'Hind Siliguri', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            --font-num: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        body { font-family: var(--font-body); background: #0b0f19; margin: 0; padding: 0; -webkit-font-smoothing: antialiased; }
+        .num-font, .font-mono { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
         @page { size: A4 portrait; margin: 3.5mm; }
         @media screen {
             .sheet { width: 210mm; min-height: 297mm; max-height: 297mm; margin: 20px auto; background: #ffffff; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.7); padding: 3.5mm; box-sizing: border-box; overflow: hidden; border-radius: 6px; }

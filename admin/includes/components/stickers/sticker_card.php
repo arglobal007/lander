@@ -117,15 +117,15 @@ $brandName = ((int)($ord['tenant_id'] ?? 1) === 5 || $cardBrand['name'] === 'May
 ?>
 <div class="sticker-card">
     <!-- Zone 1: Logistics Routing & Brand Header -->
-    <div class="border-b border-slate-900 pb-0.5 leading-none">
+    <div class="border-b-2 border-slate-900 pb-0.5 leading-none">
         <div class="flex items-center justify-between text-[8.5px] font-black uppercase tracking-tight text-slate-950 mb-0.5">
-            <span class="truncate pr-1"><i class="fa-solid fa-store text-slate-700 mr-0.5"></i><?= $brandName ?></span>
-            <span class="shrink-0 bg-slate-950 text-white px-1.5 py-0.2 rounded font-mono text-[7px] font-bold"><?= $prov ?> • <?= htmlspecialchars($hubTag) ?></span>
+            <span class="truncate pr-1"><i class="fa-solid fa-store text-amber-600 mr-0.5"></i><?= $brandName ?></span>
+            <span class="shrink-0 bg-slate-950 text-white px-1.5 py-0.2 rounded num-font text-[7px] font-bold"><?= $prov ?> • <?= htmlspecialchars($hubTag) ?></span>
         </div>
         <div class="flex items-center justify-between gap-1">
-            <svg id="barcode-<?= $ordId ?>" class="h-4 max-w-[125px]"></svg>
-            <div class="text-right font-mono font-black text-slate-950 text-[8.5px] leading-tight shrink-0">
-                <div>#<?= $ordNum ?></div>
+            <svg id="barcode-<?= $ordId ?>" class="h-3.5 max-w-[125px]"></svg>
+            <div class="text-right num-font font-black text-slate-950 leading-tight shrink-0">
+                <div class="text-[9px]">#<?= $ordNum ?></div>
                 <div class="text-[6.5px] text-slate-600 font-bold"><?= $cid ?></div>
             </div>
         </div>
@@ -137,45 +137,45 @@ $brandName = ((int)($ord['tenant_id'] ?? 1) === 5 || $cardBrand['name'] === 'May
             <div class="font-black text-[9.5px] truncate text-slate-950">
                 <span class="text-[7.5px] font-bold text-slate-500 uppercase mr-0.5">TO:</span><?= $custName ?>
             </div>
-            <div class="font-mono font-black text-[10.5px] text-slate-950 shrink-0 bg-slate-100 px-1 py-0.2 rounded border border-slate-300">
-                <i class="fa-solid fa-phone text-[7px] text-slate-600 mr-0.5"></i><?= $custPhone ?>
+            <div class="num-font font-black text-[11px] text-slate-950 shrink-0 bg-slate-100 px-1.5 py-0.2 rounded border border-slate-300">
+                <?= $custPhone ?>
             </div>
         </div>
-        <div class="text-slate-700 text-[8px] leading-tight line-clamp-1 mt-0.5">
+        <div class="text-slate-600 text-[8px] leading-tight truncate mt-0.5 font-medium">
             <i class="fa-solid fa-location-dot text-[7px] text-slate-400 mr-0.5"></i><?= $address ?>
         </div>
     </div>
 
     <!-- Zone 3: HERO WAREHOUSE PACKING ZONE (প্যাকার ও গোডাউন ম্যানেজারের জন্য স্পষ্ট ও হাইলাইটেড) -->
-    <div class="bg-amber-50/90 border border-amber-500/90 rounded px-1.5 py-0.5 my-0.5 leading-tight">
+    <div class="bg-slate-50 border border-slate-900 rounded px-1.5 py-0.5 my-0.5 leading-tight">
         <div class="flex items-center justify-between gap-1">
             <div class="font-black text-[9.5px] text-slate-950 truncate">
-                <i class="fa-solid fa-box text-amber-700 text-[8px] mr-0.5"></i><?= htmlspecialchars($pcsTag) ?> <?= htmlspecialchars($prodType) ?>
+                <i class="fa-solid fa-box text-blue-600 text-[7.5px] mr-0.5"></i><?= htmlspecialchars($pcsTag) ?> <?= htmlspecialchars($prodType) ?>
             </div>
             <?php if ($sizeTag !== ''): ?>
-                <span class="shrink-0 bg-slate-950 text-amber-300 font-mono font-black text-[9.5px] px-1.5 py-0.2 rounded border border-slate-900 shadow-xs">
+                <span class="shrink-0 bg-slate-950 text-amber-300 num-font font-black text-[9px] px-1.5 py-0.2 rounded shadow-xs">
                     সাইজ: <?= htmlspecialchars($sizeTag) ?>
                 </span>
             <?php endif; ?>
         </div>
         <?php if ($custNote !== ''): ?>
-            <div class="text-[7.5px] font-bold text-rose-700 truncate mt-0.5 border-t border-amber-200/80 pt-0.2">
-                <i class="fa-solid fa-triangle-exclamation mr-0.5"></i>নোট: <?= htmlspecialchars($custNote) ?>
+            <div class="text-[7px] font-bold text-rose-700 bg-rose-50/80 border border-rose-200/80 px-1 rounded truncate mt-0.5 flex items-center gap-0.5">
+                <i class="fa-solid fa-triangle-exclamation text-[6.5px]"></i><span>নোট: <?= htmlspecialchars($custNote) ?></span>
             </div>
         <?php endif; ?>
     </div>
 
     <!-- Zone 4: Dual Scan 2D QR & High-Contrast COD Box -->
-    <div class="flex items-stretch justify-between pt-0.5 border-t border-slate-900">
+    <div class="flex items-center justify-between pt-0.5 border-t-2 border-slate-900">
         <div class="flex items-center gap-1">
-            <canvas id="qr-<?= $ordId ?>" width="160" height="160" class="shrink-0 bg-white"></canvas>
-            <div class="leading-tight text-[6px] text-slate-500 font-black hidden sm:block">
+            <canvas id="qr-<?= $ordId ?>" width="120" height="120" class="shrink-0 bg-white border border-slate-300 rounded"></canvas>
+            <div class="leading-none text-[6px] text-slate-500 font-black hidden sm:block">
                 <span>SCAN</span><br><span>2D</span>
             </div>
         </div>
-        <div class="text-right border-l border-slate-900 pl-1.5 flex flex-col justify-center leading-none">
+        <div class="text-right border-l-2 border-slate-900 pl-1.5 flex flex-col justify-center leading-none">
             <span class="text-[6.5px] font-black uppercase text-slate-500 tracking-wider block mb-0.5">CASH ON DELIVERY</span>
-            <div class="font-mono font-black text-slate-950 text-[14px] leading-none">৳<?= $amount ?></div>
+            <div class="num-font font-black text-slate-950 text-[15px] leading-tight">৳<?= $amount ?></div>
             <span class="text-[6.5px] font-bold text-emerald-800 block mt-0.5">✓ পণ্য দেখে মূল্য দিন</span>
         </div>
     </div>
