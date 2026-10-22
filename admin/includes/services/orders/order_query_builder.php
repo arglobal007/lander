@@ -122,6 +122,15 @@ if (!function_exists('lander_orders_build_where_clause')) {
             $params['filter_employee_id_1'] = $filters['employee'];
             $params['filter_employee_id_2'] = $filters['employee'];
             $params['filter_employee_id_3'] = $filters['employee'];
+        } elseif (!empty($scope['is_admin']) && $filters['employee'] === -1) {
+            $clauses[] = '(
+                (o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0)
+                AND NOT EXISTS (SELECT 1 FROM order_assignments oa_u WHERE oa_u.order_id = o.id)
+                AND NOT EXISTS (
+                    SELECT 1 FROM landing_page_assignments lpa_u 
+                    WHERE lpa_u.landing_page_id = COALESCE(lp.id, lp_fallback.id)
+                )
+            )';
         }
 
         if (!empty($scope['restricted'])) {

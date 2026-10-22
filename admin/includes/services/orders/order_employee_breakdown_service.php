@@ -133,10 +133,16 @@ final class OrderEmployeeBreakdownService
                             SELECT 1 FROM order_assignments oa 
                             WHERE oa.employee_id = e.id AND oa.order_id = o.id
                         )
-                        OR EXISTS (
-                            SELECT 1 FROM landing_page_assignments lpa 
-                            WHERE lpa.employee_id = e.id 
-                              AND lpa.landing_page_id = o.source_landing_page_id
+                        OR (
+                            (o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0)
+                            AND NOT EXISTS (
+                                SELECT 1 FROM order_assignments oa2 WHERE oa2.order_id = o.id
+                            )
+                            AND EXISTS (
+                                SELECT 1 FROM landing_page_assignments lpa 
+                                WHERE lpa.employee_id = e.id 
+                                  AND lpa.landing_page_id = o.source_landing_page_id
+                            )
                         )
                     ) AND (o.deleted_at IS NULL) AND (o.is_duplicate = 0 OR o.is_duplicate IS NULL) AND {$tenantOrdersClause}
                       AND (o.order_date >= {$qStart} OR LOWER(o.status) IN ('pending', 'new', 'on_hold', 'hold'))
@@ -163,6 +169,23 @@ final class OrderEmployeeBreakdownService
                 return $r;
             }, $rawEmployees);
 
+            $activeEmpIds = array_filter(array_map('intval', array_column($rawEmployees, 'employee_id')));
+            if (!empty($activeEmpIds)) {
+                $empInClause = implode(',', $activeEmpIds);
+                $unassignedEmpExclude = "
+                  AND (o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0 OR o.assigned_employee_id NOT IN ({$empInClause}))
+                  AND NOT EXISTS (
+                      SELECT 1 FROM order_assignments oa 
+                      WHERE oa.order_id = o.id AND oa.employee_id IN ({$empInClause})
+                  )
+                  AND NOT EXISTS (
+                      SELECT 1 FROM landing_page_assignments lpa 
+                      WHERE lpa.landing_page_id = o.source_landing_page_id AND lpa.employee_id IN ({$empInClause})
+                  )";
+            } else {
+                $unassignedEmpExclude = "";
+            }
+
             $unassignedSql = "SELECT 
                 COUNT(DISTINCT CASE WHEN o.order_date >= {$qStart} AND o.order_date <= {$qEnd} THEN o.id END) AS period_assigned,
                 COUNT(DISTINCT CASE 
@@ -186,15 +209,7 @@ final class OrderEmployeeBreakdownService
               AND (o.deleted_at IS NULL)
               AND (o.is_duplicate = 0 OR o.is_duplicate IS NULL)
               AND (o.order_date >= {$qStart} OR LOWER(o.status) IN ('pending', 'new', 'on_hold', 'hold'))
-              AND (o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0)
-              AND NOT EXISTS (
-                  SELECT 1 FROM order_assignments oa 
-                  WHERE oa.order_id = o.id
-              )
-              AND NOT EXISTS (
-                  SELECT 1 FROM landing_page_assignments lpa 
-                  WHERE lpa.landing_page_id = o.source_landing_page_id
-              )";
+              {$unassignedEmpExclude}";
 
             $uStmt = $pdo->prepare($unassignedSql);
             if ($tenantId === 1) {
@@ -215,9 +230,28 @@ final class OrderEmployeeBreakdownService
                 ((int)($unassigned['total_pending'] ?? 0)) > 0
             );
 
+            $totAssigned = (int)array_sum(array_column($employees, 'today_assigned')) + (int)($unassigned['today_assigned'] ?? 0);
+            $totConfirmed = (int)array_sum(array_column($employees, 'today_confirmed')) + (int)($unassigned['today_confirmed'] ?? 0);
+            $totOnHold = (int)array_sum(array_column($employees, 'today_on_hold')) + (int)($unassigned['today_on_hold'] ?? 0);
+            $totCanceled = (int)array_sum(array_column($employees, 'today_canceled')) + (int)($unassigned['today_canceled'] ?? 0);
+            $totPending = (int)array_sum(array_column($employees, 'total_pending')) + (int)($unassigned['total_pending'] ?? 0);
+
+            $totals = [
+                'period_assigned' => $totAssigned,
+                'today_assigned' => $totAssigned,
+                'period_confirmed' => $totConfirmed,
+                'today_confirmed' => $totConfirmed,
+                'period_on_hold' => $totOnHold,
+                'today_on_hold' => $totOnHold,
+                'period_canceled' => $totCanceled,
+                'today_canceled' => $totCanceled,
+                'total_pending' => $totPending,
+            ];
+
             return [
                 'employees' => $employees,
                 'unassigned' => $unassigned,
+                'totals' => $totals,
                 'has_unassigned' => $hasUnassigned,
                 'hasUnassigned' => $hasUnassigned,
                 'range' => $range,

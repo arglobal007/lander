@@ -70,7 +70,12 @@ $endParam = "'" . addslashes($currentEndDate) . "'";
                     <th scope="col" class="px-3 py-2.5 text-center"><span id="thConfLabel"><?= ($currentRange === 'today') ? 'কনফার্ম (আজ)' : (($currentRange === 'yesterday') ? 'কনফার্ম (গতকাল)' : 'কনফার্ম') ?></span></th>
                     <th scope="col" class="px-3 py-2.5 text-center"><span id="thHoldLabel">কল হোল্ড (On Hold)</span></th>
                     <th scope="col" class="px-3 py-2.5 text-center"><span id="thCancLabel"><?= ($currentRange === 'today') ? 'বাতিল (আজ)' : (($currentRange === 'yesterday') ? 'বাতিল (গতকাল)' : 'বাতিল') ?></span></th>
-                    <th scope="col" class="px-3 py-2.5 text-center">পেন্ডিং বাকি</th>
+                    <th scope="col" class="px-3 py-2.5 text-center">
+                        <button type="button" onclick="filterByEmployeeAndStatus(0, 'pending', false, '', '')" class="group inline-flex items-center gap-1 hover:text-amber-600 transition cursor-pointer" title="পুরো টিমের সকল পেন্ডিং অর্ডার ফিল্টার করুন">
+                            <span>পেন্ডিং বাকি</span>
+                            <i class="fa-solid fa-filter text-[9px] text-amber-500 opacity-70 group-hover:opacity-100"></i>
+                        </button>
+                    </th>
                     <th scope="col" class="px-4 py-2.5 text-right">১-ক্লিক ফিল্টার ও অ্যাকশন</th>
                 </tr>
             </thead>
@@ -158,16 +163,70 @@ $endParam = "'" . addslashes($currentEndDate) . "'";
                             <?= number_format((int)($unassignedData['period_canceled'] ?? $unassignedData['today_canceled'] ?? 0)) ?>
                         </td>
                         <td class="px-3 py-2.5 text-center font-bold text-amber-700">
-                            <?= number_format((int)($unassignedData['total_pending'] ?? 0)) ?>
+                            <button type="button" onclick="filterByEmployeeAndStatus(-1, 'pending', false, '', '')" class="inline-flex items-center gap-1 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200/80 px-2.5 py-0.5 rounded-full font-bold shadow-2xs transition active:scale-95 cursor-pointer" title="আন-অ্যাসাইনড পেন্ডিং অর্ডার দেখতে ক্লিক করুন">
+                                <i class="fa-solid fa-clock text-[9px] text-amber-600"></i>
+                                <span><?= number_format((int)($unassignedData['total_pending'] ?? 0)) ?></span>
+                            </button>
                         </td>
                         <td class="px-4 py-2.5 text-right">
-                            <button type="button" onclick="filterByEmployeeAndStatus(0, 'all', <?= $isTodayParam ?>, <?= $startParam ?>, <?= $endParam ?>)" class="px-2.5 py-1 rounded-lg border border-amber-300 bg-amber-100/60 hover:bg-amber-100 text-[11px] font-bold text-amber-900 shadow-2xs transition active:scale-95 cursor-pointer">
-                                সকল আন-অ্যাসাইনড দেখুন
+                            <button type="button" onclick="filterByEmployeeAndStatus(-1, 'all', <?= $isTodayParam ?>, <?= $startParam ?>, <?= $endParam ?>)" class="px-2.5 py-1 rounded-lg border border-amber-300 bg-amber-100/60 hover:bg-amber-100 text-[11px] font-bold text-amber-900 shadow-2xs transition active:scale-95 cursor-pointer">
+                                আন-অ্যাসাইনড দেখুন
                             </button>
                         </td>
                     </tr>
                 <?php endif; ?>
             </tbody>
+            <?php
+            $totalsData = $employeeBreakdown['totals'] ?? [];
+            $totAssigned = (int)($totalsData['today_assigned'] ?? (array_sum(array_column($empSummary, 'today_assigned')) + (int)($unassignedData['today_assigned'] ?? 0)));
+            $totConfirmed = (int)($totalsData['today_confirmed'] ?? (array_sum(array_column($empSummary, 'today_confirmed')) + (int)($unassignedData['today_confirmed'] ?? 0)));
+            $totOnHold = (int)($totalsData['today_on_hold'] ?? (array_sum(array_column($empSummary, 'today_on_hold')) + (int)($unassignedData['today_on_hold'] ?? 0)));
+            $totCanceled = (int)($totalsData['today_canceled'] ?? (array_sum(array_column($empSummary, 'today_canceled')) + (int)($unassignedData['today_canceled'] ?? 0)));
+            $totPending = (int)($totalsData['total_pending'] ?? (array_sum(array_column($empSummary, 'total_pending')) + (int)($unassignedData['total_pending'] ?? 0)));
+            ?>
+            <tfoot id="empBreakdownTableFoot" class="bg-slate-100/90 font-black border-t-2 border-slate-300 text-xs text-slate-800">
+                <tr>
+                    <td class="px-4 py-3">
+                        <div class="flex items-center gap-1.5">
+                            <i class="fa-solid fa-calculator text-indigo-600"></i>
+                            <span class="font-extrabold uppercase tracking-wide">সর্বমোট (Total)</span>
+                        </div>
+                    </td>
+                    <td class="px-3 py-3 text-center">
+                        <span class="bg-white border border-slate-200 text-slate-900 px-2.5 py-0.5 rounded-full font-black shadow-2xs"><?= number_format($totAssigned) ?></span>
+                    </td>
+                    <td class="px-3 py-3 text-center">
+                        <button type="button" onclick="filterByEmployeeAndStatus(0, 'processing', <?= $isTodayParam ?>, <?= $startParam ?>, <?= $endParam ?>)" class="inline-flex items-center gap-1 bg-emerald-100 hover:bg-emerald-200 text-emerald-900 border border-emerald-300 px-2.5 py-0.5 rounded-full font-black shadow-2xs transition active:scale-95 cursor-pointer" title="সকল কনফার্মড অর্ডার দেখতে ক্লিক করুন">
+                            <i class="fa-solid fa-circle-check text-[9px] text-emerald-700"></i>
+                            <span><?= number_format($totConfirmed) ?></span>
+                        </button>
+                    </td>
+                    <td class="px-3 py-3 text-center">
+                        <button type="button" onclick="filterByEmployeeAndStatus(0, 'on_hold', <?= $isTodayParam ?>, <?= $startParam ?>, <?= $endParam ?>)" class="inline-flex items-center gap-1 bg-orange-100 hover:bg-orange-200 text-orange-900 border border-orange-300 px-2.5 py-0.5 rounded-full font-black shadow-2xs transition active:scale-95 cursor-pointer" title="সকল অন হোল্ড পার্সেল দেখতে ক্লিক করুন">
+                            <i class="fa-solid fa-phone-slash text-[9px] text-orange-700"></i>
+                            <span><?= number_format($totOnHold) ?></span>
+                        </button>
+                    </td>
+                    <td class="px-3 py-3 text-center">
+                        <button type="button" onclick="filterByEmployeeAndStatus(0, 'canceled', <?= $isTodayParam ?>, <?= $startParam ?>, <?= $endParam ?>)" class="inline-flex items-center gap-1 bg-rose-100 hover:bg-rose-200 text-rose-900 border border-rose-300 px-2.5 py-0.5 rounded-full font-black shadow-2xs transition active:scale-95 cursor-pointer" title="সকল বাতিল অর্ডার দেখতে ক্লিক করুন">
+                            <i class="fa-solid fa-ban text-[9px] text-rose-700"></i>
+                            <span><?= number_format($totCanceled) ?></span>
+                        </button>
+                    </td>
+                    <td class="px-3 py-3 text-center">
+                        <button type="button" onclick="filterByEmployeeAndStatus(0, 'pending', false, '', '')" class="inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-600 text-white border border-amber-600 px-3 py-1 rounded-full font-black shadow-xs transition active:scale-95 cursor-pointer ring-2 ring-amber-300 animate-pulse" title="পুরো টিমের সকল পেন্ডিং অর্ডার দেখতে ক্লিক করুন">
+                            <i class="fa-solid fa-clock text-[10px]"></i>
+                            <span id="empDeskTotalPending"><?= number_format($totPending) ?></span>
+                        </button>
+                    </td>
+                    <td class="px-4 py-3 text-right">
+                        <button type="button" onclick="filterByEmployeeAndStatus(0, 'all', <?= $isTodayParam ?>, <?= $startParam ?>, <?= $endParam ?>)" class="px-3 py-1 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-black shadow-2xs transition active:scale-95 cursor-pointer inline-flex items-center gap-1">
+                            <i class="fa-solid fa-list-check text-[10px]"></i>
+                            <span>সকল অর্ডার দেখুন</span>
+                        </button>
+                    </td>
+                </tr>
+            </tfoot>
         </table>
     </div>
 </section>

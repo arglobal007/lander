@@ -104,6 +104,7 @@
                     <span class="mb-1 block truncate" data-i18n="filter_employee"><?= lander_t('filter_employee', 'Employee', 'এমপ্লয়ি') ?></span>
                     <select name="employee" class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs sm:text-sm font-medium text-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 truncate">
                         <option value="0">Entire team</option>
+                        <option value="-1">সরাসরি স্টোর / আন-অ্যাসাইনড</option>
                         <?php foreach ($options['employees'] as $employee): ?>
                             <option value="<?php echo (int)$employee['id']; ?>"><?php echo htmlspecialchars($employee['name'], ENT_QUOTES, 'UTF-8'); ?></option>
                         <?php endforeach; ?>

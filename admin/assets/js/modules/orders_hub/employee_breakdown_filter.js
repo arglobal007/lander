@@ -32,23 +32,13 @@
 
     function updatePillUI(range) {
         document.querySelectorAll('.emp-pill-btn').forEach((btn) => {
-            const btnRange = btn.getAttribute('data-range');
-            if (btnRange === range) {
-                btn.className = 'emp-pill-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer active:scale-95 bg-indigo-600 text-white shadow-2xs';
-            } else {
-                btn.className = 'emp-pill-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer active:scale-95 text-slate-600 hover:text-slate-900 hover:bg-white/80';
-            }
+            const isMatch = btn.getAttribute('data-range') === range;
+            btn.className = `emp-pill-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer active:scale-95 ${isMatch ? 'bg-indigo-600 text-white shadow-2xs' : 'text-slate-600 hover:text-slate-900 hover:bg-white/80'}`;
         });
-
         const customBar = document.getElementById('empCustomDateBar');
         if (customBar) {
-            if (range === 'custom') {
-                customBar.classList.remove('hidden');
-                customBar.classList.add('flex');
-            } else {
-                customBar.classList.add('hidden');
-                customBar.classList.remove('flex');
-            }
+            customBar.classList.toggle('hidden', range !== 'custom');
+            customBar.classList.toggle('flex', range === 'custom');
         }
     }
 
@@ -56,22 +46,16 @@
         const customBar = document.getElementById('empCustomDateBar');
         if (!customBar) return;
         const isHidden = customBar.classList.contains('hidden');
+        customBar.classList.toggle('hidden', !isHidden);
+        customBar.classList.toggle('flex', isHidden);
         if (isHidden) {
-            customBar.classList.remove('hidden');
-            customBar.classList.add('flex');
             updatePillUI('custom');
             document.getElementById('empBreakdownStart')?.focus();
-        } else {
-            customBar.classList.add('hidden');
-            customBar.classList.remove('flex');
         }
     }
 
     function switchEmpBreakdownRange(range) {
-        if (range === 'custom') {
-            toggleEmpCustomDate();
-            return;
-        }
+        if (range === 'custom') return toggleEmpCustomDate();
         updatePillUI(range);
         fetchEmpBreakdown(range, '', '');
     }
@@ -79,10 +63,7 @@
     function applyEmpCustomDate() {
         const start = document.getElementById('empBreakdownStart')?.value?.trim() || '';
         const end = document.getElementById('empBreakdownEnd')?.value?.trim() || '';
-        if (!start) {
-            alert('অনুগ্রহ করে শুরুর তারিখ নির্বাচন করুন');
-            return;
-        }
+        if (!start) return alert('অনুগ্রহ করে শুরুর তারিখ নির্বাচন করুন');
         updatePillUI('custom');
         fetchEmpBreakdown('custom', start, end || start);
     }
@@ -185,13 +166,10 @@
         if (subTitleEl) subTitleEl.textContent = data.sub_label || 'লাইভ রিপোর্ট ও ১-ক্লিক ফিল্টার';
         if (staffBadge && data.employees) staffBadge.textContent = `${data.employees.length} স্টাফ`;
 
-        // Column Labels in TH
-        const leadLabel = document.getElementById('thLeadLabel');
-        const confLabel = document.getElementById('thConfLabel');
-        const cancLabel = document.getElementById('thCancLabel');
-        if (leadLabel) leadLabel.textContent = (currentRange === 'today') ? 'আজকের লিড' : ((currentRange === 'yesterday') ? 'গতকালের লিড' : 'মোট লিড');
-        if (confLabel) confLabel.textContent = (currentRange === 'today') ? 'কনফার্ম (আজ)' : ((currentRange === 'yesterday') ? 'কনফার্ম (গতকাল)' : 'কনফার্ম');
-        if (cancLabel) cancLabel.textContent = (currentRange === 'today') ? 'বাতিল (আজ)' : ((currentRange === 'yesterday') ? 'বাতিল (গতকাল)' : 'বাতিল');
+        const [leadL, confL, cancL] = [document.getElementById('thLeadLabel'), document.getElementById('thConfLabel'), document.getElementById('thCancLabel')];
+        if (leadL) leadL.textContent = (currentRange === 'today') ? 'আজকের লিড' : ((currentRange === 'yesterday') ? 'গতকালের লিড' : 'মোট লিড');
+        if (confL) confL.textContent = (currentRange === 'today') ? 'কনফার্ম (আজ)' : ((currentRange === 'yesterday') ? 'কনফার্ম (গতকাল)' : 'কনফার্ম');
+        if (cancL) cancL.textContent = (currentRange === 'today') ? 'বাতিল (আজ)' : ((currentRange === 'yesterday') ? 'বাতিল (গতকাল)' : 'বাতিল');
 
         const tbody = document.getElementById('empBreakdownTableBody');
         if (!tbody) return;
@@ -255,15 +233,13 @@
         }).join('');
 
         let unassignedHtml = '';
-        if (hasUnassigned) {
-            const [uAssigned, uConfirmed, uOnHold, uCanceled, uPending] = [
-                Number(unassigned.period_assigned ?? unassigned.today_assigned ?? 0),
-                Number(unassigned.period_confirmed ?? unassigned.today_confirmed ?? 0),
-                Number(unassigned.period_on_hold ?? unassigned.today_on_hold ?? 0),
-                Number(unassigned.period_canceled ?? unassigned.today_canceled ?? 0),
-                Number(unassigned.total_pending ?? 0)
-            ];
+        const uAssigned = Number(unassigned.period_assigned ?? unassigned.today_assigned ?? 0);
+        const uConfirmed = Number(unassigned.period_confirmed ?? unassigned.today_confirmed ?? 0);
+        const uOnHold = Number(unassigned.period_on_hold ?? unassigned.today_on_hold ?? 0);
+        const uCanceled = Number(unassigned.period_canceled ?? unassigned.today_canceled ?? 0);
+        const uPending = Number(unassigned.total_pending ?? 0);
 
+        if (hasUnassigned) {
             unassignedHtml = `
                 <tr class="bg-amber-50/30 hover:bg-amber-50/50 transition border-t-2 border-slate-200">
                     <td class="px-4 py-2.5">
@@ -274,24 +250,44 @@
                     <td class="px-3 py-2.5 text-center font-bold text-emerald-700">${uConfirmed.toLocaleString()}</td>
                     <td class="px-3 py-2.5 text-center font-bold text-orange-700">${uOnHold.toLocaleString()}</td>
                     <td class="px-3 py-2.5 text-center font-bold text-rose-700">${uCanceled.toLocaleString()}</td>
-                    <td class="px-3 py-2.5 text-center font-bold text-amber-700">${uPending.toLocaleString()}</td>
+                    <td class="px-3 py-2.5 text-center font-bold text-amber-700">
+                        <button type="button" onclick="filterByEmployeeAndStatus(-1, 'pending', false, '', '')" class="inline-flex items-center gap-1 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200/80 px-2.5 py-0.5 rounded-full font-bold shadow-2xs transition active:scale-95 cursor-pointer" title="আন-অ্যাসাইনড পেন্ডিং দেখুন"><i class="fa-solid fa-clock text-[9px] text-amber-600"></i><span>${uPending.toLocaleString()}</span></button>
+                    </td>
                     <td class="px-4 py-2.5 text-right">
-                        <button type="button" onclick="filterByEmployeeAndStatus(0, 'all', ${isTodayParam}, '${sVal}', '${eVal}')" class="px-2.5 py-1 rounded-lg border border-amber-300 bg-amber-100/60 hover:bg-amber-100 text-[11px] font-bold text-amber-900 shadow-2xs transition active:scale-95 cursor-pointer">সকল আন-অ্যাসাইনড দেখুন</button>
+                        <button type="button" onclick="filterByEmployeeAndStatus(-1, 'all', ${isTodayParam}, '${sVal}', '${eVal}')" class="px-2.5 py-1 rounded-lg border border-amber-300 bg-amber-100/60 hover:bg-amber-100 text-[11px] font-bold text-amber-900 shadow-2xs transition active:scale-95 cursor-pointer">আন-অ্যাসাইনড দেখুন</button>
                     </td>
                 </tr>
             `;
         }
 
         tbody.innerHTML = rowsHtml + unassignedHtml;
+
+        const tfoot = document.getElementById('empBreakdownTableFoot');
+        if (tfoot) {
+            const totAssigned = employees.reduce((s, e) => s + Number(e.period_assigned ?? e.today_assigned ?? 0), 0) + (hasUnassigned ? uAssigned : 0);
+            const totConfirmed = employees.reduce((s, e) => s + Number(e.period_confirmed ?? e.today_confirmed ?? 0), 0) + (hasUnassigned ? uConfirmed : 0);
+            const totOnHold = employees.reduce((s, e) => s + Number(e.period_on_hold ?? e.today_on_hold ?? 0), 0) + (hasUnassigned ? uOnHold : 0);
+            const totCanceled = employees.reduce((s, e) => s + Number(e.period_canceled ?? e.today_canceled ?? 0), 0) + (hasUnassigned ? uCanceled : 0);
+            const totPending = employees.reduce((s, e) => s + Number(e.total_pending ?? 0), 0) + (hasUnassigned ? uPending : 0);
+
+            tfoot.innerHTML = `
+                <tr>
+                    <td class="px-4 py-3"><div class="flex items-center gap-1.5"><i class="fa-solid fa-calculator text-indigo-600"></i><span class="font-extrabold uppercase tracking-wide">সর্বমোট (Total)</span></div></td>
+                    <td class="px-3 py-3 text-center"><span class="bg-white border border-slate-200 text-slate-900 px-2.5 py-0.5 rounded-full font-black shadow-2xs">${totAssigned.toLocaleString()}</span></td>
+                    <td class="px-3 py-3 text-center"><button type="button" onclick="filterByEmployeeAndStatus(0, 'processing', ${isTodayParam}, '${sVal}', '${eVal}')" class="inline-flex items-center gap-1 bg-emerald-100 hover:bg-emerald-200 text-emerald-900 border border-emerald-300 px-2.5 py-0.5 rounded-full font-black shadow-2xs transition active:scale-95 cursor-pointer" title="সকল কনফার্মড অর্ডার দেখতে ক্লিক করুন"><i class="fa-solid fa-circle-check text-[9px] text-emerald-700"></i><span>${totConfirmed.toLocaleString()}</span></button></td>
+                    <td class="px-3 py-3 text-center"><button type="button" onclick="filterByEmployeeAndStatus(0, 'on_hold', ${isTodayParam}, '${sVal}', '${eVal}')" class="inline-flex items-center gap-1 bg-orange-100 hover:bg-orange-200 text-orange-900 border border-orange-300 px-2.5 py-0.5 rounded-full font-black shadow-2xs transition active:scale-95 cursor-pointer" title="সকল অন হোল্ড পার্সেল দেখতে ক্লিক করুন"><i class="fa-solid fa-phone-slash text-[9px] text-orange-700"></i><span>${totOnHold.toLocaleString()}</span></button></td>
+                    <td class="px-3 py-3 text-center"><button type="button" onclick="filterByEmployeeAndStatus(0, 'canceled', ${isTodayParam}, '${sVal}', '${eVal}')" class="inline-flex items-center gap-1 bg-rose-100 hover:bg-rose-200 text-rose-900 border border-rose-300 px-2.5 py-0.5 rounded-full font-black shadow-2xs transition active:scale-95 cursor-pointer" title="সকল বাতিল অর্ডার দেখতে ক্লিক করুন"><i class="fa-solid fa-ban text-[9px] text-rose-700"></i><span>${totCanceled.toLocaleString()}</span></button></td>
+                    <td class="px-3 py-3 text-center"><button type="button" onclick="filterByEmployeeAndStatus(0, 'pending', false, '', '')" class="inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-600 text-white border border-amber-600 px-3 py-1 rounded-full font-black shadow-xs transition active:scale-95 cursor-pointer ring-2 ring-amber-300 animate-pulse" title="পুরো টিমের সকল পেন্ডিং অর্ডার দেখতে ক্লিক করুন"><i class="fa-solid fa-clock text-[10px]"></i><span>${totPending.toLocaleString()}</span></button></td>
+                    <td class="px-4 py-3 text-right"><button type="button" onclick="filterByEmployeeAndStatus(0, 'all', ${isTodayParam}, '${sVal}', '${eVal}')" class="px-3 py-1 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-black shadow-2xs transition active:scale-95 cursor-pointer inline-flex items-center gap-1"><i class="fa-solid fa-list-check text-[10px]"></i><span>সকল অর্ডার দেখুন</span></button></td>
+                </tr>
+            `;
+        }
     }
 
     function escapeHtml(str) {
         return String(str || '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
     }
 
-    window.switchEmpBreakdownRange = switchEmpBreakdownRange;
-    window.toggleEmpCustomDate = toggleEmpCustomDate;
-    window.applyEmpCustomDate = applyEmpCustomDate;
-
+    Object.assign(window, { switchEmpBreakdownRange, toggleEmpCustomDate, applyEmpCustomDate });
     document.addEventListener('DOMContentLoaded', initBreakdownState);
 })(window, document);
