@@ -66,110 +66,210 @@ async function setManualDistrictAndThana(district, thana) {
     }
 }
 
+function matchProductForEmpOrder(text, detectedName) {
+    const products = Array.isArray(window.MANUAL_ORDER_PRODUCTS) ? window.MANUAL_ORDER_PRODUCTS : [];
+    if (!products.length) return null;
+    const norm = (text + ' ' + (detectedName || '')).toLowerCase();
+
+    const digitMap = {'২':'2','৩':'3','৪':'4','৫':'5','৬':'6','৭':'7','৮':'8','৯':'9','দুই':'2','তিন':'3','চার':'4','পাঁচ':'5','ছয়':'6'};
+    const pieceMatch = norm.match(/([২৩৪৫৬৭৮৯23456789]|\b(?:দুই|তিন|চার|পাঁচ|ছয়|সাত|আট))\s*(?:টি|টা|পিস|pcs?|pis|piece)/i)
+        || norm.match(/([২৩৪৫৬৭৮৯23456789])\s*(?:ডায়পার|ডায়াপার|কাথা|বালিশ|কম্বো)/i);
+    const targetQty = pieceMatch ? (digitMap[pieceMatch[1]] || pieceMatch[1]) : null;
+
+    const tokens = [
+        ['সরিষা|সরিষার', 40],
+        ['বালিশ|বালি|balis|pellow|pillow', 35],
+        ['ডায়াপার|ডায়পার|diaper', 35],
+        ['প্যান্ট|pant', 25],
+        ['বাটন|button', 25],
+        ['স্কার্ট|skirt', 25],
+        ['নকশী|নকশি|nakshi', 40],
+        ['কাথা|কাঁথা|katha', 30],
+        ['কম্বো|combo', 20],
+        ['মসলিন|moslin', 35],
+        ['মেথি|methi', 40],
+        ['gain master|গেইন মাস্টার', 60],
+        ['প্রোটিন|protein', 30],
+        ['হেয়ার অয়েল|hair oil|তেল', 40]
+    ];
+
+    let best = null, maxScore = 20;
+    for (const p of products) {
+        const pName = (p.name || '').toLowerCase();
+        let score = 0;
+        if (norm.includes(pName)) score += 200;
+
+        if (targetQty) {
+            const pQtyMatch = pName.match(/([২৩৪৫৬৭৮৯23456789])\s*(?:টি|টা|পিস|pcs?|pis|piece)/i);
+            if (pQtyMatch) {
+                const pDigit = digitMap[pQtyMatch[1]] || pQtyMatch[1];
+                if (pDigit === targetQty) score += 60;
+                else score -= 50;
+            }
+        }
+
+        for (const [pattern, weight] of tokens) {
+            const re = new RegExp(pattern, 'i');
+            if (re.test(norm) && re.test(pName)) score += weight;
+        }
+
+        const pr = Math.round(Number(p.price || 0));
+        if (pr > 0 && norm.includes(String(pr))) score += 45;
+
+        if (score > maxScore) {
+            maxScore = score;
+            best = p;
+        }
+    }
+    return best;
+}
+
+function detectEmpAttributes(text) {
+    const colorMatch = text.match(/(?:কালার|রং|রঙ|color)\s*[:：\-=]?\s*([^\n\r,|;।]+)/i);
+    const sizeMatch = text.match(/(?:সাইজ|size)\s*[:：\-=]?\s*([^\n\r,|;।]+)/i);
+    return {
+        color: colorMatch ? colorMatch[1].trim() : '',
+        size: sizeMatch ? sizeMatch[1].trim() : ''
+    };
+}
+
 async function parseAndFillManualOrder() {
     const inputEl = document.getElementById('moAiPaste');
     const text = inputEl ? inputEl.value.trim() : '';
     if (!text) {
-        if (typeof showToast === 'function') {
-            showToast('অনুগ্রহ করে মেসেজ বা পার্সেল টেক্সট পেস্ট করুন।', 'error');
-        } else {
-            alert('অনুগ্রহ করে মেসেজ বা পার্সেল টেক্সট পেস্ট করুন।');
-        }
-        return;
+        const notify = (typeof showToast === 'function') ? showToast : alert;
+        return notify('অনুগ্রহ করে মেসেজ বা পার্সেল টেক্সট পেস্ট করুন।', 'error');
     }
 
     const btn = document.querySelector('button[onclick="parseAndFillManualOrder()"]');
     const origHtml = btn ? btn.innerHTML : '';
-    if (btn) {
-        btn.disabled = true;
-        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> প্রসেস হচ্ছে...';
-    }
+    if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> প্রসেস হচ্ছে...'; }
 
     try {
-        const apiEndpoint = window.location.pathname.includes('/admin/') ? 'api_courier_entry.php' : '../admin/api_courier_entry.php';
-        const res = await fetch(apiEndpoint, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'parse_single', text })
-        });
-        const d = await res.json();
-
-        if (d.success && d.parsed) {
-            const p = d.parsed;
-
-            if (p.customer_name) {
-                const nameEl = document.getElementById('moCustomerName');
-                if (nameEl) nameEl.value = p.customer_name;
-            }
-
-            if (p.customer_phone) {
-                const phoneEl = document.getElementById('moCustomerPhone');
-                if (phoneEl) {
-                    phoneEl.value = p.customer_phone;
-                    if (typeof onManualPhoneInput === 'function') {
-                        onManualPhoneInput(p.customer_phone);
-                    }
-                }
-            }
-
-            if (p.shipping_address) {
-                const addrEl = document.getElementById('moAddress');
-                if (addrEl) addrEl.value = p.shipping_address;
-            }
-
-            if (p.district) {
-                await setManualDistrictAndThana(p.district, p.thana || '');
-            }
-
-            if (p.delivery_zone) {
-                const shipEl = document.getElementById('moShippingCharge');
-                if (shipEl) {
-                    shipEl.value = (p.delivery_zone === 'inside') ? '60' : '120';
-                }
-            }
-
-            if (p.size) {
-                const sizeEl = document.getElementById('moSize');
-                if (sizeEl) sizeEl.value = p.size;
-            }
-
-            if (p.color) {
-                const colorEl = document.getElementById('moColor');
-                if (colorEl) colorEl.value = p.color;
-            }
-
-            if (p.note) {
-                const noteEl = document.getElementById('moNote');
-                if (noteEl) noteEl.value = p.note;
-            }
-
-            // Set quantity or amount if detected
-            if (p.amount > 0) {
-                const priceInput = document.querySelector('#moProductRows .mo-prod-price');
-                const qtyInput = document.querySelector('#moProductRows .mo-prod-qty');
-                if (qtyInput && p.quantity > 0) qtyInput.value = p.quantity;
-                if (priceInput) priceInput.value = p.amount;
-            }
-
-            if (typeof recalcManualOrderTotal === 'function') {
-                recalcManualOrderTotal();
-            }
-
-            if (typeof showToast === 'function') {
-                showToast('⚡ AI পার্সেল তথ্য সফলভাবে অটো-ফিল হয়েছে!', 'success');
-            }
+        let p = null;
+        if (window.CourierDeterministicParser && typeof window.CourierDeterministicParser.parseSingle === 'function') {
+            p = window.CourierDeterministicParser.parseSingle(text, 0);
         } else {
-            throw new Error(d.message || 'পার্স করা যায়নি');
+            const ph = text.match(/(?:(?:\+|00)?88)?(01[3-9]\d{8})/);
+            const amt = text.match(/(?:৳|tk\.?|taka|টাকা|\bcod\b|মূল্য|দাম|price|total)\s*[:=-]?\s*(\d{2,7})|(\d{2,7})\s*(?:৳|tk\.?|taka|টাকা|\/-)/i);
+            const nm = text.match(/(?:name|নাম|গ্রাহক|কাস্টমার)\s*[:：\-=]\s*([^\n,]+)/i);
+            p = {
+                customer_phone: ph ? ph[1] : '',
+                customer_name: nm ? nm[1].trim() : '',
+                shipping_address: text.slice(0, 120),
+                amount: amt ? Number(amt[1] || amt[2]) : 0,
+                quantity: 1
+            };
+        }
+
+        if (p.customer_name && p.customer_name !== 'গ্রাহক') {
+            const nameEl = document.getElementById('moCustomerName');
+            if (nameEl) nameEl.value = p.customer_name;
+        }
+
+        if (p.customer_phone) {
+            const phoneEl = document.getElementById('moCustomerPhone');
+            if (phoneEl) {
+                phoneEl.value = p.customer_phone;
+                if (typeof onManualPhoneInput === 'function') {
+                    onManualPhoneInput(p.customer_phone);
+                }
+            }
+        }
+
+        if (p.shipping_address) {
+            const addrEl = document.getElementById('moAddress');
+            if (addrEl) addrEl.value = p.shipping_address;
+        }
+
+        let district = p.district || '', thana = p.thana || '';
+        if ((!district || !thana) && window.BDGeoIntelligence && typeof window.BDGeoIntelligence.resolveLocation === 'function') {
+            const res = window.BDGeoIntelligence.resolveLocation(p.shipping_address || text);
+            if (!district) district = res.district || '';
+            if (!thana) thana = res.thana || '';
+        }
+
+        if (district) {
+            await setManualDistrictAndThana(district, thana || '');
+        }
+
+        const isDhaka = /dhaka|ঢাকা/i.test(district) || /dhaka|ঢাকা|মিরপুর|ধানমন্ডি|উত্তরা|গুলশান|বনানী|বাড্ডা|মোহাম্মদপুর|যাত্রাবাড়ী/i.test(p.shipping_address || text);
+        const shipEl = document.getElementById('moShippingCharge');
+        if (shipEl) {
+            shipEl.value = isDhaka ? '60' : '120';
+        }
+
+        const attrs = detectEmpAttributes(text);
+        const sizeEl = document.getElementById('moSize');
+        if (sizeEl) sizeEl.value = attrs.size || p.size || '';
+        const colorEl = document.getElementById('moColor');
+        if (colorEl) colorEl.value = attrs.color || p.color || '';
+
+        const noteEl = document.getElementById('moNote');
+        if (noteEl) {
+            const notes = [];
+            if (p.secondary_phone) notes.push('বিকল্প ফোন: ' + p.secondary_phone);
+            if (p.note) notes.push(p.note);
+            if (notes.length) noteEl.value = notes.join(' | ');
+        }
+
+        // Product matching
+        const matchedProd = matchProductForEmpOrder(text, p.product_name);
+        const rows = document.querySelectorAll('#moProductRows .mo-item-row');
+        if (rows.length > 0 && matchedProd) {
+            const firstRow = rows[0];
+            const sel = firstRow.querySelector('.mo-prod-select');
+            const qty = firstRow.querySelector('.mo-prod-qty');
+            const pr = firstRow.querySelector('.mo-prod-price');
+            if (sel) sel.value = String(matchedProd.id);
+            if (pr) pr.value = String(matchedProd.price);
+            if (qty && p.quantity > 0) qty.value = String(p.quantity);
+        }
+
+        // Total COD & Discount calculation
+        if (typeof recalcManualOrderTotal === 'function') {
+            recalcManualOrderTotal();
+        }
+
+        if (p.amount > 0) {
+            const shipVal = Number(document.getElementById('moShippingCharge')?.value || (isDhaka ? 60 : 120));
+            if (rows.length === 1 && !matchedProd) {
+                const pr = rows[0].querySelector('.mo-prod-price');
+                if (pr && p.amount > shipVal) pr.value = p.amount - shipVal;
+            } else {
+                const subtotal = Math.max(0, Number(matchedProd?.price || 0) * (p.quantity || 1));
+                if (subtotal > 0 && p.amount < (subtotal + shipVal)) {
+                    const diff = (subtotal + shipVal) - p.amount;
+                    const discInput = document.getElementById('moDiscount');
+                    if (discInput && diff > 0) discInput.value = diff;
+                }
+            }
+            if (typeof recalcManualOrderTotal === 'function') recalcManualOrderTotal();
+        }
+
+        if (typeof showToast === 'function') {
+            showToast('⚡ AI পার্সেল তথ্য সফলভাবে অটো-ফিল হয়েছে!', 'success');
         }
     } catch (err) {
         console.error('Smart parse error:', err);
-        if (typeof showToast === 'function') {
-            showToast('AI পার্সিং ব্যর্থ হয়েছে: ' + err.message, 'error');
-        }
+        if (typeof showToast === 'function') showToast('AI পার্সিং ব্যর্থ হয়েছে: ' + err.message, 'error');
     } finally {
-        if (btn) {
-            btn.disabled = false;
-            btn.innerHTML = origHtml;
-        }
+        if (btn) { btn.disabled = false; btn.innerHTML = origHtml; }
     }
+}
+
+async function pasteMoAiFromClipboard() {
+    try {
+        const text = await navigator.clipboard.readText();
+        if (!text || !text.trim()) return;
+        const el = document.getElementById('moAiPaste');
+        if (el) { el.value = text; parseAndFillManualOrder(); }
+    } catch (_) {
+        if (typeof showToast === 'function') showToast('ক্লিপবোর্ডে অনুমতি দিন বা বক্সে পেস্ট করুন।', 'warning');
+    }
+}
+
+function clearMoAiPasteBox() {
+    const el = document.getElementById('moAiPaste');
+    if (el) el.value = '';
 }

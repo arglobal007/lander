@@ -13,6 +13,9 @@ declare(strict_types=1);
 <script src="assets/js/modules/status_manager.js?v=<?= BABY_KATHA_APP_VER ?>"></script>
 <script src="assets/js/modules/whatsapp_templates.js?v=<?= BABY_KATHA_APP_VER ?>"></script>
 <script src="assets/js/modules/whatsapp_manager.js?v=<?= BABY_KATHA_APP_VER ?>"></script>
+<script src="../assets/js/modules/bd_geo_intelligence.js?v=<?= BABY_KATHA_APP_VER ?>"></script>
+<script src="../assets/js/modules/courier_parser_regex_helper.js?v=<?= BABY_KATHA_APP_VER ?>"></script>
+<script src="../assets/js/modules/courier_bulk_deterministic_parser.js?v=<?= BABY_KATHA_APP_VER ?>"></script>
 <script src="assets/js/modules/manual_location_cascader.js?v=<?= BABY_KATHA_APP_VER ?>"></script>
 <script src="assets/js/modules/manual_order_phone_radar.js?v=<?= BABY_KATHA_APP_VER ?>"></script>
 <script src="assets/js/modules/manual_order_manager.js?v=<?= BABY_KATHA_APP_VER ?>"></script>

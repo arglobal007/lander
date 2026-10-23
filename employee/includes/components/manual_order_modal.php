@@ -43,9 +43,17 @@ $allDistricts = !empty($allDistrictsThanas) ? array_keys($allDistrictsThanas) : 
                     <label for="moAiPaste" class="font-extrabold text-orange-950 dark:text-orange-200 flex items-center gap-1.5 text-xs">
                         <i class="fas fa-bolt text-amber-500 animate-pulse"></i> ⚡ AI পার্সেল এন্ট্রি (স্মার্ট পেস্ট)
                     </label>
-                    <button type="button" onclick="parseAndFillManualOrder()" class="px-3 py-1 bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 active:scale-95 text-white font-black text-[11px] rounded-lg shadow-2xs transition flex items-center gap-1">
-                        <i class="fas fa-wand-magic-sparkles"></i> অটো ফিল
-                    </button>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="pasteMoAiFromClipboard()" class="px-2.5 py-1 bg-white dark:bg-slate-800 hover:bg-orange-50 dark:hover:bg-slate-750 text-slate-700 dark:text-gray-200 font-bold border border-slate-200 dark:border-slate-700 transition flex items-center gap-1 text-[11px] rounded-lg shadow-2xs cursor-pointer" title="ক্লিপবোর্ড থেকে পেস্ট">
+                            <i class="far fa-clipboard text-orange-500"></i> পেস্ট
+                        </button>
+                        <button type="button" onclick="parseAndFillManualOrder()" class="px-3 py-1 bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 active:scale-95 text-white font-black text-[11px] rounded-lg shadow-2xs transition flex items-center gap-1 cursor-pointer">
+                            <i class="fas fa-bolt"></i> অটো ফিল
+                        </button>
+                        <button type="button" onclick="clearMoAiPasteBox()" class="px-2 py-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-[11px] font-bold cursor-pointer" title="মুছুন">
+                            <i class="fas fa-eraser"></i>
+                        </button>
+                    </div>
                 </div>
                 <textarea id="moAiPaste" rows="2" onpaste="setTimeout(parseAndFillManualOrder, 60)" placeholder="গ্রাহকের সম্পূর্ণ মেসেজ বা পার্সেল টেক্সট এখানে পেস্ট করুন (নাম, ফোন, ঠিকানা, জেলা, থানা, টাকার পরিমাণ স্বয়ংক্রিয়ভাবে ফিল্ডে বসে যাবে)..." class="w-full px-3 py-2 text-xs border border-orange-300/80 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-850 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-orange-400 placeholder:text-gray-400 dark:placeholder:text-gray-500"></textarea>
             </div>

@@ -33,7 +33,26 @@ function openManualOrderModal(focusAi = false) {
     const distEl = document.getElementById('moDistrict'); if (distEl) distEl.selectedIndex = 0;
     const thanaEl = document.getElementById('moThana'); if (thanaEl) thanaEl.innerHTML = '<option value="">-- থানা নির্বাচন করুন --</option>';
     const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
-    setVal('moDiscount', '0'); setVal('moFbPage', '0');
+    setVal('moDiscount', '0');
+
+    // Restore persistent default Landing Page and FB Page
+    const lpEl = document.getElementById('moLandingPage');
+    const savedLp = localStorage.getItem('kb_emp_default_lp');
+    if (lpEl && savedLp && lpEl.querySelector('option[value="' + savedLp + '"]')) {
+        lpEl.value = savedLp;
+    } else if (lpEl && !savedLp && lpEl.options.length > 1) {
+        lpEl.selectedIndex = 1;
+        localStorage.setItem('kb_emp_default_lp', lpEl.value);
+    }
+
+    const fbEl = document.getElementById('moFbPage');
+    const savedFb = localStorage.getItem('kb_emp_default_fb');
+    if (fbEl && savedFb && fbEl.querySelector('option[value="' + savedFb + '"]')) {
+        fbEl.value = savedFb;
+    } else if (fbEl && !savedFb && fbEl.options.length > 1) {
+        fbEl.selectedIndex = 1;
+        localStorage.setItem('kb_emp_default_fb', fbEl.value);
+    }
     const banner = document.getElementById('moTrustBanner'); if (banner) { banner.innerHTML = ''; banner.classList.add('hidden'); }
     window._lastMoCheckedPhone = '';
     const container = document.getElementById('moProductRows');
@@ -174,3 +193,19 @@ document.getElementById('manualOrderModal')?.addEventListener('click', (e) => {
 if (typeof window.onManualPhoneInput !== 'function') {
     window.onManualPhoneInput = function(rawVal) {};
 }
+
+// Persistent Landing Page & FB Page listener
+document.addEventListener('DOMContentLoaded', () => {
+    const lpEl = document.getElementById('moLandingPage');
+    if (lpEl) {
+        lpEl.addEventListener('change', () => {
+            if (lpEl.value) localStorage.setItem('kb_emp_default_lp', lpEl.value);
+        });
+    }
+    const fbEl = document.getElementById('moFbPage');
+    if (fbEl) {
+        fbEl.addEventListener('change', () => {
+            if (fbEl.value) localStorage.setItem('kb_emp_default_fb', fbEl.value);
+        });
+    }
+});
