@@ -11,7 +11,7 @@ declare(strict_types=1);
  */
 class TrashPurgeService
 {
-    public static function purge(PDO $pdo, string $entity, int $id, string $pin = ''): bool
+    public static function purge(PDO $pdo, string $entity, int $id): bool
     {
         if ($entity === 'order') {
             $pdo->prepare("DELETE FROM `order_items` WHERE `order_id` = ?")->execute([$id]);
@@ -52,7 +52,7 @@ class TrashPurgeService
         return $restored;
     }
 
-    public static function purgeExpired(PDO $pdo, string $pin = '', int $days = 30, ?int $tenantId = null): int
+    public static function purgeExpired(PDO $pdo, int $days = 30, ?int $tenantId = null): int
     {
         if ($tenantId === null && function_exists('baby_katha_current_tenant_id')) $tenantId = baby_katha_current_tenant_id();
         $tenantId = ($tenantId !== null && $tenantId > 0) ? $tenantId : null;

@@ -9,7 +9,6 @@ declare(strict_types=1);
  * @version 3.0.0 (SemVer 2.0.0)
  * Strict line limit: < 200 lines (Global Rule 3 compliant)
  */
-require_once __DIR__ . '/trash_pin_service.php';
 require_once __DIR__ . '/trash_purge_service.php';
 
 class TrashService
@@ -37,16 +36,6 @@ class TrashService
             }
             self::$hasDeletedAt = true;
         } catch (Throwable $e) { error_log('[TrashService::ensureSchema] ' . $e->getMessage()); }
-    }
-
-    public static function verifyPin(PDO $pdo, string $pin = ''): bool
-    {
-        return TrashPinService::verifyPin($pdo, $pin);
-    }
-
-    public static function updatePin(PDO $pdo, string $newPin, string $currentPin = ''): bool
-    {
-        return TrashPinService::updatePin($pdo, $newPin, $currentPin);
     }
 
     public static function getCounts(PDO $pdo, ?int $tenantId = null): array
@@ -129,9 +118,9 @@ class TrashService
         return TrashPurgeService::restoreBulk($pdo, $items, $tenantId);
     }
 
-    public static function purge(PDO $pdo, string $entity, int $id, string $pin = ''): bool
+    public static function purge(PDO $pdo, string $entity, int $id): bool
     {
-        return TrashPurgeService::purge($pdo, $entity, $id, $pin);
+        return TrashPurgeService::purge($pdo, $entity, $id);
     }
 
     public static function purgeBulk(PDO $pdo, array $items, ?int $tenantId = null): int
@@ -139,8 +128,8 @@ class TrashService
         return TrashPurgeService::purgeBulk($pdo, $items, $tenantId);
     }
 
-    public static function purgeExpired(PDO $pdo, string $pin = '', int $days = 30, ?int $tenantId = null): int
+    public static function purgeExpired(PDO $pdo, int $days = 30, ?int $tenantId = null): int
     {
-        return TrashPurgeService::purgeExpired($pdo, $pin, $days, $tenantId);
+        return TrashPurgeService::purgeExpired($pdo, $days, $tenantId);
     }
 }

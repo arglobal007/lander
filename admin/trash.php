@@ -36,7 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $count = TrashService::restoreBulk($pdo, $items, $tenantId);
             $flashMsg = "{$count} টি আইটেম সফলভাবে পুনরুদ্ধার করা হয়েছে!";
         } elseif ($action === 'purge_expired') {
-            $count = TrashService::purgeExpired($pdo, '', 30, $tenantId);
+            $count = TrashService::purgeExpired($pdo, 30, $tenantId);
             $flashMsg = "{$count} টি মেয়াদোত্তীর্ণ আইটেম স্থায়ীভাবে মুছে ফেলা হয়েছে।";
         }
     } catch (Throwable $e) { $flashMsg = $e->getMessage(); $flashType = 'error'; }
@@ -97,7 +97,7 @@ require_once __DIR__ . '/includes/header.php';
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm"><p class="text-xs font-semibold uppercase tracking-wider text-slate-500">মোট ট্র্যাশ আইটেম</p><p class="text-2xl font-bold text-slate-900 mt-1"><?= number_format($counts['total']) ?></p><p class="text-xs text-slate-400 mt-1">সর্বোচ্চ ৩০ দিন সংরক্ষিত</p></div>
         <div class="bg-white p-5 rounded-2xl border border-blue-200 bg-blue-50/20 shadow-sm"><p class="text-xs font-semibold uppercase tracking-wider text-blue-600">মুছে ফেলা অর্ডার</p><p class="text-2xl font-bold text-blue-900 mt-1"><?= number_format($counts['orders']) ?></p><p class="text-xs text-blue-600/70 mt-1">১-ক্লিকে ফিরিয়ে আনা যায়</p></div>
         <div class="bg-white p-5 rounded-2xl border border-amber-200 bg-amber-50/20 shadow-sm"><p class="text-xs font-semibold uppercase tracking-wider text-amber-600">মুছে ফেলা প্রোডাক্ট</p><p class="text-2xl font-bold text-amber-900 mt-1"><?= number_format($counts['products']) ?></p><p class="text-xs text-amber-600/70 mt-1">১-ক্লিকে স্টক পুনরুদ্ধার</p></div>
-        <div class="bg-white p-5 rounded-2xl border border-emerald-200 bg-emerald-50/20 shadow-sm"><p class="text-xs font-semibold uppercase tracking-wider text-emerald-600">এডমিন পাওয়ার কন্ট্রোল</p><p class="text-sm font-bold text-emerald-900 mt-2 flex items-center gap-1.5"><i class="fa-solid fa-unlock-keyhole text-emerald-600"></i> ফুল এক্সেস (আনলকড)</p><p class="text-xs text-emerald-600/70 mt-1">পিন ছাড়া ডিরেক্ট পার্মানেন্ট ডিলিট</p></div>
+        <div class="bg-white p-5 rounded-2xl border border-emerald-200 bg-emerald-50/20 shadow-sm"><p class="text-xs font-semibold uppercase tracking-wider text-emerald-600">এডমিন পাওয়ার কন্ট্রোল</p><p class="text-sm font-bold text-emerald-900 mt-2 flex items-center gap-1.5"><i class="fa-solid fa-unlock-keyhole text-emerald-600"></i> ফুল এক্সেস (আনলকড)</p><p class="text-xs text-emerald-600/70 mt-1">সরাসরি ১-ক্লিকে পার্মানেন্ট রিমুভ</p></div>
     </div>
 
     <!-- Filter Bar & Search -->
