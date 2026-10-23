@@ -12,6 +12,8 @@ function openManualOrderModal() {
     document.getElementById('adminMoShipping').value = '60';
     document.getElementById('adminMoDiscount').value = '0';
     document.getElementById('adminMoNote').value = '';
+    const sEl = document.getElementById('adminMoSize'); if (sEl) sEl.value = '';
+    const cEl = document.getElementById('adminMoColor'); if (cEl) cEl.value = '';
     const lpEl = document.getElementById('adminMoLandingPage'); if (lpEl) lpEl.value = '0';
     const fbEl = document.getElementById('adminMoFbPage'); if (fbEl) fbEl.value = '0';
     document.getElementById('adminMoTrustBanner').classList.add('hidden');

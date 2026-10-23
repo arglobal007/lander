@@ -32,22 +32,59 @@
     function matchProductFromText(text, detectedName) {
         const products = Array.isArray(root._adminManualProducts) ? root._adminManualProducts : [];
         if (!products.length) return null;
-        const normText = (text + ' ' + (detectedName || '')).toLowerCase();
+        const norm = (text + ' ' + (detectedName || '')).toLowerCase();
 
+        const digitMap = {'২':'2','৩':'3','৪':'4','৫':'5','৬':'6','৭':'7','৮':'8','৯':'9','দুই':'2','তিন':'3','চার':'4','পাঁচ':'5','ছয়':'6'};
+        const pieceMatch = norm.match(/([২৩৪৫৬৭৮৯23456789]|\b(?:দুই|তিন|চার|পাঁচ|ছয়|সাত|আট))\s*(?:টি|টা|পিস|pcs?|pis|piece)/i)
+            || norm.match(/([২৩৪৫৬৭৮৯23456789])\s*(?:ডায়পার|ডায়াপার|কাথা|বালিশ|কম্বো)/i);
+        const targetQty = pieceMatch ? (digitMap[pieceMatch[1]] || pieceMatch[1]) : null;
+
+        const tokens = [
+            ['সরিষা|সরিষার', 40],
+            ['বালিশ|বালি|balis|pellow|pillow', 35],
+            ['ডায়াপার|ডায়পার|diaper', 35],
+            ['প্যান্ট|pant', 25],
+            ['বাটন|button', 25],
+            ['স্কার্ট|skirt', 25],
+            ['নকশী|নকশি|nakshi', 40],
+            ['কাথা|কাঁথা|katha', 30],
+            ['কম্বো|combo', 20],
+            ['মসলিন|moslin', 35],
+            ['মেথি|methi', 40],
+            ['gain master|গেইন মাস্টার', 60],
+            ['প্রোটিন|protein', 30],
+            ['হেয়ার অয়েল|hair oil|তেল', 40]
+        ];
+
+        let best = null, maxScore = 20;
         for (const p of products) {
             const pName = (p.name || '').toLowerCase();
-            if (normText.includes(pName) || (detectedName && pName.includes(detectedName.toLowerCase()))) {
-                return p;
+            let score = 0;
+            if (norm.includes(pName)) score += 200;
+
+            if (targetQty) {
+                const pQtyMatch = pName.match(/([২৩৪৫৬৭৮৯23456789])\s*(?:টি|টা|পিস|pcs?|pis|piece)/i);
+                if (pQtyMatch) {
+                    const pDigit = digitMap[pQtyMatch[1]] || pQtyMatch[1];
+                    if (pDigit === targetQty) score += 60;
+                    else score -= 50;
+                }
+            }
+
+            for (const [pattern, weight] of tokens) {
+                const re = new RegExp(pattern, 'i');
+                if (re.test(norm) && re.test(pName)) score += weight;
+            }
+
+            const pr = Math.round(Number(p.price || 0));
+            if (pr > 0 && norm.includes(String(pr))) score += 45;
+
+            if (score > maxScore) {
+                maxScore = score;
+                best = p;
             }
         }
-        // Sub-token match fallback
-        for (const p of products) {
-            const words = (p.name || '').toLowerCase().split(/[\s,/-]+/).filter(w => w.length >= 3);
-            for (const w of words) {
-                if (normText.includes(w)) return p;
-            }
-        }
-        return null;
+        return best;
     }
 
     function detectAttributes(text) {
@@ -162,14 +199,10 @@
 
         // 6. Notes, Attributes & Secondary Phone
         const attrs = detectAttributes(rawText);
-        if (attrs.size) {
-            const sEl = document.getElementById('adminMoSize');
-            if (sEl) sEl.value = attrs.size;
-        }
-        if (attrs.color) {
-            const cEl = document.getElementById('adminMoColor');
-            if (cEl) cEl.value = attrs.color;
-        }
+        const sEl = document.getElementById('adminMoSize');
+        if (sEl) sEl.value = attrs.size || '';
+        const cEl = document.getElementById('adminMoColor');
+        if (cEl) cEl.value = attrs.color || '';
 
         const noteEl = document.getElementById('adminMoNote');
         if (noteEl) {
@@ -227,6 +260,8 @@
             updateBadge(id, false, id.replace('badgeMoAi', ''));
         });
         document.getElementById('badgeMoAiZone')?.classList.add('hidden');
+        const sEl = document.getElementById('adminMoSize'); if (sEl) sEl.value = '';
+        const cEl = document.getElementById('adminMoColor'); if (cEl) cEl.value = '';
     };
 
     document.addEventListener('DOMContentLoaded', function () {
