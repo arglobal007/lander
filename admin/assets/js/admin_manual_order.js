@@ -15,6 +15,7 @@ function openManualOrderModal() {
     const lpEl = document.getElementById('adminMoLandingPage'); if (lpEl) lpEl.value = '0';
     const fbEl = document.getElementById('adminMoFbPage'); if (fbEl) fbEl.value = '0';
     document.getElementById('adminMoTrustBanner').classList.add('hidden');
+    if (typeof window.clearAdminMoAiBox === 'function') window.clearAdminMoAiBox();
     
     const rows = document.getElementById('adminMoProductRows');
     rows.innerHTML = '';

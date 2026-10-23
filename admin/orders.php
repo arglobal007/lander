@@ -35,6 +35,9 @@ if ($activeTenantId > 1 && !empty($_GET['repair_demo'])) {
 require_once __DIR__ . '/includes/services/orders/order_hub_bootstrap_helper.php';
 OrderHubBootstrapHelper::ensurePerformanceIndexes($pdo);
 
+require_once __DIR__ . '/../includes/services/autonomous_sync_worker.php';
+AutonomousSyncWorker::sweepIfNeeded($pdo);
+
 require_once __DIR__ . '/includes/services/orders/order_employee_breakdown_service.php';
 $empRange = (string)($_GET['range'] ?? ($_GET['emp_range'] ?? 'today'));
 $empStart = !empty($_GET['start_date']) ? (string)$_GET['start_date'] : (!empty($_GET['emp_start']) ? (string)$_GET['emp_start'] : null);
@@ -152,6 +155,7 @@ window._adminCsrfToken = '<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') 
 <!-- Orders Hub Modular Suite -->
 <script src="../assets/js/modules/universal_clipboard_engine.js?v=<?= $appVer ?>"></script>
 <script src="assets/js/modules/orders_hub/orders_shared_state.js?v=<?= $appVer ?>"></script>
+<script src="assets/js/modules/orders_hub/orders_courier_lifecycle_helper.js?v=<?= $appVer ?>"></script>
 <script src="assets/js/modules/orders_hub/orders_table_renderer.js?v=<?= $appVer ?>"></script>
 <script src="assets/js/modules/orders_hub/orders_mobile_card_events.js?v=<?= $appVer ?>"></script>
 <script src="assets/js/modules/orders_hub/orders_mobile_card_renderer.js?v=<?= $appVer ?>"></script>
@@ -168,7 +172,11 @@ window._adminCsrfToken = '<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') 
 <script src="assets/js/modules/orders_hub/employee_breakdown_filter.js?v=<?= $appVer ?>"></script>
 <script src="assets/js/modules/admin_order_editor_items.js?v=<?= $appVer ?>"></script>
 <script src="assets/js/admin_order_editor.js?v=<?= $appVer ?>"></script>
+<script src="../assets/js/modules/bd_geo_intelligence.js?v=<?= $appVer ?>"></script>
+<script src="../assets/js/modules/courier_parser_regex_helper.js?v=<?= $appVer ?>"></script>
+<script src="../assets/js/modules/courier_bulk_deterministic_parser.js?v=<?= $appVer ?>"></script>
 <script src="assets/js/admin_manual_order.js?v=<?= $appVer ?>"></script>
+<script src="assets/js/modules/admin_manual_order_ai_parser.js?v=<?= $appVer ?>"></script>
 <script src="assets/js/modules/duplicate_history_modal.js?v=<?= $appVer ?>"></script>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

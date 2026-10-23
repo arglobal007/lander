@@ -1,0 +1,247 @@
+/**
+ * Admin Manual Order Entry - AI Smart Parser Engine
+ * Client-side Deterministic Auto-Fill & Instant Trust Trigger
+ * FAANG Modular Architecture - Strictly < 190 lines (Rule 3)
+ */
+
+(function (root) {
+    'use strict';
+
+    let parseDebounceTimer = null;
+
+    function getDeterministicParser() {
+        return root.CourierDeterministicParser || null;
+    }
+
+    function getGeoIntelligence() {
+        return root.BDGeoIntelligence || null;
+    }
+
+    function updateBadge(id, active, text) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (active) {
+            el.className = 'px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-300 text-emerald-800 font-extrabold flex items-center gap-1 shadow-2xs';
+            el.innerHTML = '<i class="fa-solid fa-circle-check text-[7px] text-emerald-600"></i> ' + (text || '');
+        } else {
+            el.className = 'px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-400 font-bold flex items-center gap-1';
+            el.innerHTML = '<i class="fa-solid fa-circle text-[6px] text-slate-300"></i> ' + (text || '');
+        }
+    }
+
+    function matchProductFromText(text, detectedName) {
+        const products = Array.isArray(root._adminManualProducts) ? root._adminManualProducts : [];
+        if (!products.length) return null;
+        const normText = (text + ' ' + (detectedName || '')).toLowerCase();
+
+        for (const p of products) {
+            const pName = (p.name || '').toLowerCase();
+            if (normText.includes(pName) || (detectedName && pName.includes(detectedName.toLowerCase()))) {
+                return p;
+            }
+        }
+        // Sub-token match fallback
+        for (const p of products) {
+            const words = (p.name || '').toLowerCase().split(/[\s,/-]+/).filter(w => w.length >= 3);
+            for (const w of words) {
+                if (normText.includes(w)) return p;
+            }
+        }
+        return null;
+    }
+
+    function detectAttributes(text) {
+        const colorMatch = text.match(/(?:কালার|রং|রঙ|color)\s*[:：\-=]?\s*([^\n\r,|;।]+)/i);
+        const sizeMatch = text.match(/(?:সাইজ|size)\s*[:：\-=]?\s*([^\n\r,|;।]+)/i);
+        return {
+            color: colorMatch ? colorMatch[1].trim() : '',
+            size: sizeMatch ? sizeMatch[1].trim() : ''
+        };
+    }
+
+    function applyParsedOrder(p, rawText) {
+        if (!p) return;
+
+        // 1. Phone & Instant Fraud / Trust Trigger
+        if (p.customer_phone) {
+            const phEl = document.getElementById('adminMoPhone');
+            if (phEl) {
+                phEl.value = p.customer_phone;
+                if (typeof root.onAdminMoPhoneInput === 'function') {
+                    root.onAdminMoPhoneInput(p.customer_phone);
+                }
+            }
+            updateBadge('badgeMoAiPhone', true, p.customer_phone);
+        } else {
+            updateBadge('badgeMoAiPhone', false, 'ফোন নম্বর');
+        }
+
+        // 2. Customer Name
+        if (p.customer_name && p.customer_name !== 'গ্রাহক') {
+            const nEl = document.getElementById('adminMoName');
+            if (nEl) nEl.value = p.customer_name;
+            updateBadge('badgeMoAiName', true, p.customer_name.slice(0, 16));
+        } else {
+            updateBadge('badgeMoAiName', false, 'নাম');
+        }
+
+        // 3. Address & Geo Intelligence
+        const fullAddr = p.shipping_address || '';
+        const addrEl = document.getElementById('adminMoAddress');
+        if (addrEl && fullAddr) addrEl.value = fullAddr;
+
+        const geo = getGeoIntelligence();
+        let district = p.district || '';
+        let thana = p.thana || '';
+        if ((!district || !thana) && geo && typeof geo.resolveLocation === 'function') {
+            const res = geo.resolveLocation(fullAddr || rawText);
+            if (!district) district = res.district || '';
+            if (!thana) thana = res.thana || '';
+        }
+
+        const isDhaka = /dhaka|ঢাকা/i.test(district) || /dhaka|ঢাকা|মিরপুর|ধানমন্ডি|উত্তরা|গুলশান|বনানী|বাড্ডা|মোহাম্মদপুর|যাত্রাবাড়ী/i.test(fullAddr);
+        const zoneBadge = document.getElementById('badgeMoAiZone');
+        const zoneText = document.getElementById('badgeMoAiZoneText');
+
+        if (fullAddr || district) {
+            updateBadge('badgeMoAiLocation', true, (district || 'ঠিকানা') + (thana ? ` (${thana})` : ''));
+            if (typeof root.setAdminMoShipping === 'function') {
+                root.setAdminMoShipping(isDhaka ? 60 : 120);
+            }
+            if (zoneBadge && zoneText) {
+                zoneBadge.classList.remove('hidden');
+                zoneText.textContent = isDhaka ? 'ঢাকা (৳৬০)' : 'ঢাকার বাইরে (৳১২০)';
+            }
+        } else {
+            updateBadge('badgeMoAiLocation', false, 'ঠিকানা ও জেলা');
+            if (zoneBadge) zoneBadge.classList.add('hidden');
+        }
+
+        // 4. Product Matching
+        const matchedProd = matchProductFromText(rawText, p.product_name);
+        const rows = document.querySelectorAll('#adminMoProductRows .admin-mo-row');
+        if (rows.length > 0 && matchedProd) {
+            const firstRow = rows[0];
+            const sel = firstRow.querySelector('.admin-mo-sel');
+            const qty = firstRow.querySelector('.admin-mo-qty');
+            const pr = firstRow.querySelector('.admin-mo-pr');
+            if (sel) sel.value = String(matchedProd.id);
+            if (pr) pr.value = String(matchedProd.price);
+            if (qty && p.quantity > 0) qty.value = String(p.quantity);
+            updateBadge('badgeMoAiProduct', true, matchedProd.name.slice(0, 16));
+        } else {
+            updateBadge('badgeMoAiProduct', false, 'প্রোডাক্ট');
+        }
+
+        // 5. Total COD Calculation & Discount Adjustment
+        if (typeof root.recalcAdminMoTotal === 'function') {
+            root.recalcAdminMoTotal();
+        }
+        if (p.amount > 0) {
+            updateBadge('badgeMoAiCod', true, '৳' + p.amount);
+            const shipVal = Number(document.getElementById('adminMoShipping')?.value || (isDhaka ? 60 : 120));
+            const rows = document.querySelectorAll('#adminMoProductRows .admin-mo-row');
+            if (rows.length === 1 && !matchedProd) {
+                const pr = rows[0].querySelector('.admin-mo-pr');
+                if (pr && p.amount > shipVal) {
+                    pr.value = p.amount - shipVal;
+                }
+            } else {
+                const subtotalText = document.getElementById('adminMoSubtotalDisplay')?.textContent || '0';
+                const subtotalNum = Number(subtotalText.replace(/\D/g, '') || 0);
+                if (subtotalNum > 0 && p.amount < (subtotalNum + shipVal)) {
+                    const discDiff = (subtotalNum + shipVal) - p.amount;
+                    const discInput = document.getElementById('adminMoDiscount');
+                    if (discInput && discDiff > 0) discInput.value = discDiff;
+                }
+            }
+            if (typeof root.recalcAdminMoTotal === 'function') root.recalcAdminMoTotal();
+        } else {
+            updateBadge('badgeMoAiCod', false, 'COD');
+        }
+
+        // 6. Notes, Attributes & Secondary Phone
+        const attrs = detectAttributes(rawText);
+        if (attrs.size) {
+            const sEl = document.getElementById('adminMoSize');
+            if (sEl) sEl.value = attrs.size;
+        }
+        if (attrs.color) {
+            const cEl = document.getElementById('adminMoColor');
+            if (cEl) cEl.value = attrs.color;
+        }
+
+        const noteEl = document.getElementById('adminMoNote');
+        if (noteEl) {
+            const notes = [];
+            if (p.secondary_phone) notes.push('বিকল্প ফোন: ' + p.secondary_phone);
+            if (p.note) notes.push(p.note);
+            if (notes.length) noteEl.value = notes.join(' | ');
+        }
+    }
+
+    root.triggerAdminMoAiParse = function () {
+        const input = document.getElementById('adminMoAiInput');
+        const text = input ? input.value.trim() : '';
+        if (!text) return;
+
+        const parser = getDeterministicParser();
+        if (parser && typeof parser.parseSingle === 'function') {
+            const parsed = parser.parseSingle(text, 0);
+            applyParsedOrder(parsed, text);
+            return;
+        }
+
+        // Fallback basic regex extraction
+        const phMatch = text.match(/(?:(?:\+|00)?88)?(01[3-9]\d{8})/);
+        const amtMatch = text.match(/(?:৳|tk\.?|taka|টাকা|\bcod\b|মূল্য|দাম|price|total)\s*[:=-]?\s*(\d{2,7})|(\d{2,7})\s*(?:৳|tk\.?|taka|টাকা|\/-)/i);
+        const nameMatch = text.match(/(?:name|নাম|গ্রাহক|কাস্টমার)\s*[:：\-=]\s*([^\n,]+)/i);
+
+        applyParsedOrder({
+            customer_phone: phMatch ? phMatch[1] : '',
+            customer_name: nameMatch ? nameMatch[1].trim() : '',
+            shipping_address: text.slice(0, 100),
+            amount: amtMatch ? Number(amtMatch[1] || amtMatch[2]) : 0,
+            quantity: 1
+        }, text);
+    };
+
+    root.pasteAdminMoFromClipboard = async function () {
+        try {
+            const text = await navigator.clipboard.readText();
+            if (!text || !text.trim()) return;
+            const input = document.getElementById('adminMoAiInput');
+            if (input) {
+                input.value = text;
+                root.triggerAdminMoAiParse();
+            }
+        } catch (e) {
+            alert('ক্লিপবোর্ড থেকে সরাসরি পেস্ট করা যায়নি। দয়া করে বক্সে পেস্ট (Ctrl+V) করুন।');
+        }
+    };
+
+    root.clearAdminMoAiBox = function () {
+        const input = document.getElementById('adminMoAiInput');
+        if (input) input.value = '';
+        ['badgeMoAiName', 'badgeMoAiPhone', 'badgeMoAiLocation', 'badgeMoAiProduct', 'badgeMoAiCod'].forEach(id => {
+            updateBadge(id, false, id.replace('badgeMoAi', ''));
+        });
+        document.getElementById('badgeMoAiZone')?.classList.add('hidden');
+    };
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const input = document.getElementById('adminMoAiInput');
+        if (input) {
+            input.addEventListener('input', function () {
+                clearTimeout(parseDebounceTimer);
+                parseDebounceTimer = setTimeout(function () {
+                    if (input.value.trim().length >= 10) root.triggerAdminMoAiParse();
+                }, 120);
+            });
+            input.addEventListener('paste', function () {
+                setTimeout(root.triggerAdminMoAiParse, 60);
+            });
+        }
+    });
+
+}(typeof window !== 'undefined' ? window : this));

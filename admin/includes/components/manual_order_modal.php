@@ -35,6 +35,9 @@ $adminEmployees = !empty($scope['is_admin']) ? lander_orders_collect_employees($
 
         <!-- Scrollable Form Body -->
         <div class="p-4 sm:p-5 overflow-y-auto space-y-3.5 text-xs flex-1">
+            <!-- AI Smart Paste Box -->
+            <?php require __DIR__ . '/manual_order_ai_box.php'; ?>
+
             <!-- Customer Phone & Name -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
