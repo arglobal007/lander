@@ -96,6 +96,22 @@
         };
     }
 
+    function extractFullAddress(rawText, fallback) {
+        if (!rawText) return fallback || '';
+        const lbls = '(?:name|নাম|গ্রাহক|কাস্টমার|mobile|phone|ফোন|মোবাইল|নাম্বার|নম্বর|product|প্রোডাক্ট|পণ্য|আইটেম|item|cod|টাকা|দাম|মূল্য|বিল|মোট|টোটাল|price|amount|note|নোট|size|সাইজ|color|কালার)';
+        const re = new RegExp('(?:^|[\\r\\n,;\\s])(?:address|ঠিকানা|এড্রেস|addr)\\s*[:：=-]\\s*([\\s\\S]+?)(?=(?:[\\r\\n,;\\s]+' + lbls + '\\s*[:：=-]|(?:\\+|00)?88?01[3-9]\\d{8}|(?:৳|tk\\.?|taka|টাকা|\\bcod\\b)\\s*[:=-]?\\s*\\d+|$))', 'i');
+        const match = rawText.match(re);
+        if (match && match[1]) {
+            const cleaned = match[1].trim().replace(/^[,\s]+|[,\s]+$/g, '');
+            if (cleaned) return cleaned;
+        }
+        const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        for (const line of lines) {
+            if (/^(?:গ্রাম|রোড|বাড়ি|হাউস|থানা|জেলা)\s*[:：=-]/i.test(line)) return line;
+        }
+        return fallback || '';
+    }
+
     function applyParsedOrder(p, rawText) {
         if (!p) return;
 
@@ -123,7 +139,7 @@
         }
 
         // 3. Address & Geo Intelligence
-        const fullAddr = p.shipping_address || '';
+        const fullAddr = extractFullAddress(rawText, p.shipping_address);
         const addrEl = document.getElementById('adminMoAddress');
         if (addrEl && fullAddr) addrEl.value = fullAddr;
 

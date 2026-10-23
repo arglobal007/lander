@@ -133,6 +133,22 @@ function detectEmpAttributes(text) {
     };
 }
 
+function extractFullAddress(rawText, fallback) {
+    if (!rawText) return fallback || '';
+    const lbls = '(?:name|নাম|গ্রাহক|কাস্টমার|mobile|phone|ফোন|মোবাইল|নাম্বার|নম্বর|product|প্রোডাক্ট|পণ্য|আইটেম|item|cod|টাকা|দাম|মূল্য|বিল|মোট|টোটাল|price|amount|note|নোট|size|সাইজ|color|কালার)';
+    const re = new RegExp('(?:^|[\\r\\n,;\\s])(?:address|ঠিকানা|এড্রেস|addr)\\s*[:：=-]\\s*([\\s\\S]+?)(?=(?:[\\r\\n,;\\s]+' + lbls + '\\s*[:：=-]|(?:\\+|00)?88?01[3-9]\\d{8}|(?:৳|tk\\.?|taka|টাকা|\\bcod\\b)\\s*[:=-]?\\s*\\d+|$))', 'i');
+    const match = rawText.match(re);
+    if (match && match[1]) {
+        const cleaned = match[1].trim().replace(/^[,\s]+|[,\s]+$/g, '');
+        if (cleaned) return cleaned;
+    }
+    const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    for (const line of lines) {
+        if (/^(?:গ্রাম|রোড|বাড়ি|হাউস|থানা|জেলা)\s*[:：=-]/i.test(line)) return line;
+    }
+    return fallback || '';
+}
+
 async function parseAndFillManualOrder() {
     const inputEl = document.getElementById('moAiPaste');
     const text = inputEl ? inputEl.value.trim() : '';
@@ -177,14 +193,15 @@ async function parseAndFillManualOrder() {
             }
         }
 
-        if (p.shipping_address) {
+        const fullAddr = extractFullAddress(text, p.shipping_address);
+        if (fullAddr) {
             const addrEl = document.getElementById('moAddress');
-            if (addrEl) addrEl.value = p.shipping_address;
+            if (addrEl) addrEl.value = fullAddr;
         }
 
         let district = p.district || '', thana = p.thana || '';
         if ((!district || !thana) && window.BDGeoIntelligence && typeof window.BDGeoIntelligence.resolveLocation === 'function') {
-            const res = window.BDGeoIntelligence.resolveLocation(p.shipping_address || text);
+            const res = window.BDGeoIntelligence.resolveLocation(fullAddr || text);
             if (!district) district = res.district || '';
             if (!thana) thana = res.thana || '';
         }
@@ -193,7 +210,7 @@ async function parseAndFillManualOrder() {
             await setManualDistrictAndThana(district, thana || '');
         }
 
-        const isDhaka = /dhaka|ঢাকা/i.test(district) || /dhaka|ঢাকা|মিরপুর|ধানমন্ডি|উত্তরা|গুলশান|বনানী|বাড্ডা|মোহাম্মদপুর|যাত্রাবাড়ী/i.test(p.shipping_address || text);
+        const isDhaka = /dhaka|ঢাকা/i.test(district) || /dhaka|ঢাকা|মিরপুর|ধানমন্ডি|উত্তরা|গুলশান|বনানী|বাড্ডা|মোহাম্মদপুর|যাত্রাবাড়ী/i.test(fullAddr || text);
         const shipEl = document.getElementById('moShippingCharge');
         if (shipEl) {
             shipEl.value = isDhaka ? '60' : '120';
