@@ -2,11 +2,12 @@
 declare(strict_types=1);
 
 /**
- * Trash & Security PIN Service
- * FAANG-grade data protection, soft-delete management, and security PIN verification.
+ * Trash & Recovery Service
+ * FAANG-grade data protection, soft-delete management, and bulk recovery/purge engine.
+ * Full Admin Authority: No secondary PIN roadblock required.
  * 
- * @version 1.0.0 (SemVer 2.0.0)
- * Strict line limit: < 220 lines (Global Rule 3 compliant)
+ * @version 3.0.0 (SemVer 2.0.0)
+ * Strict line limit: < 200 lines (Global Rule 3 compliant)
  */
 require_once __DIR__ . '/trash_pin_service.php';
 require_once __DIR__ . '/trash_purge_service.php';
@@ -35,27 +36,15 @@ class TrashService
                 try { $pdo->exec("ALTER TABLE `orders` ADD INDEX `idx_orders_deleted_at` (`deleted_at`)"); } catch (Throwable $e) {}
             }
             self::$hasDeletedAt = true;
-
-            $pdo->exec("CREATE TABLE IF NOT EXISTS `system_security_settings` (
-                `setting_key` VARCHAR(64) NOT NULL PRIMARY KEY, `setting_value` TEXT NULL,
-                `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
-
-            $chkPin = $pdo->prepare("SELECT setting_value FROM `system_security_settings` WHERE `setting_key` = 'trash_security_pin' LIMIT 1");
-            $chkPin->execute();
-            if (!$chkPin->fetchColumn()) {
-                $pdo->prepare("INSERT INTO `system_security_settings` (`setting_key`, `setting_value`) VALUES ('trash_security_pin', ?)")
-                    ->execute([password_hash('1234', PASSWORD_BCRYPT)]);
-            }
         } catch (Throwable $e) { error_log('[TrashService::ensureSchema] ' . $e->getMessage()); }
     }
 
-    public static function verifyPin(PDO $pdo, string $pin): bool
+    public static function verifyPin(PDO $pdo, string $pin = ''): bool
     {
         return TrashPinService::verifyPin($pdo, $pin);
     }
 
-    public static function updatePin(PDO $pdo, string $newPin, string $currentPin): bool
+    public static function updatePin(PDO $pdo, string $newPin, string $currentPin = ''): bool
     {
         return TrashPinService::updatePin($pdo, $newPin, $currentPin);
     }
@@ -135,12 +124,22 @@ class TrashService
         return $tbl ? $pdo->prepare("UPDATE `{$tbl}` SET `deleted_at` = NULL WHERE `id` = ?")->execute([$id]) : false;
     }
 
-    public static function purge(PDO $pdo, string $entity, int $id, string $pin): bool
+    public static function restoreBulk(PDO $pdo, array $items, ?int $tenantId = null): int
+    {
+        return TrashPurgeService::restoreBulk($pdo, $items, $tenantId);
+    }
+
+    public static function purge(PDO $pdo, string $entity, int $id, string $pin = ''): bool
     {
         return TrashPurgeService::purge($pdo, $entity, $id, $pin);
     }
 
-    public static function purgeExpired(PDO $pdo, string $pin, int $days = 30, ?int $tenantId = null): int
+    public static function purgeBulk(PDO $pdo, array $items, ?int $tenantId = null): int
+    {
+        return TrashPurgeService::purgeBulk($pdo, $items, $tenantId);
+    }
+
+    public static function purgeExpired(PDO $pdo, string $pin = '', int $days = 30, ?int $tenantId = null): int
     {
         return TrashPurgeService::purgeExpired($pdo, $pin, $days, $tenantId);
     }
