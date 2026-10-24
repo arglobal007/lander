@@ -27,10 +27,24 @@ class ThankYouThemeHelper
         ));
     }
 
-    public static function resolveTenantContacts(PDO $pdo, int $orderTenantId): array
+    public static function resolveTenantContacts(PDO $pdo, int $orderTenantId, ?int $assignedEmployeeId = null): array
     {
+        // 1. If assigned employee has a dedicated phone, prioritize it
+        $employeePhone = null;
+        if ($assignedEmployeeId && $assignedEmployeeId > 0) {
+            try {
+                $eStmt = $pdo->prepare("SELECT phone FROM employees WHERE id = ? AND is_active = 1 LIMIT 1");
+                $eStmt->execute([$assignedEmployeeId]);
+                $ePhone = trim((string)($eStmt->fetchColumn() ?: ''));
+                if ($ePhone !== '') {
+                    $employeePhone = $ePhone;
+                }
+            } catch (Throwable $e) {}
+        }
+
+        // 2. Tenant general settings / tenant phone
         $general = function_exists('baby_katha_general_settings') ? baby_katha_general_settings($orderTenantId) : [];
-        $phone = !empty($general['support_phone']) ? (string)$general['support_phone'] : '';
+        $phone = $employeePhone ?: (!empty($general['support_phone']) ? (string)$general['support_phone'] : '');
         if ($phone === '') {
             try {
                 $stmt = $pdo->prepare("SELECT phone FROM tenants WHERE id = ? LIMIT 1");
@@ -39,17 +53,26 @@ class ThankYouThemeHelper
             } catch (Throwable $e) {}
         }
 
-        $wa = !empty($general['support_whatsapp']) ? (string)$general['support_whatsapp'] : $phone;
-        $site = !empty($general['site_name']) ? (string)$general['site_name'] : '';
-        if ($site === '' && $orderTenantId > 1) {
+        if ($orderTenantId === 5 && $phone === '') {
+            $phone = '01777-239330';
+        }
+
+        $wa = $employeePhone ?: (!empty($general['support_whatsapp']) ? (string)$general['support_whatsapp'] : $phone);
+        
+        // 3. Brand / Domain name
+        $site = '';
+        if ($orderTenantId === 5) {
+            $site = 'mayamonibd.com';
+        } elseif ($orderTenantId > 1) {
             try {
-                $stmt = $pdo->prepare("SELECT name FROM tenants WHERE id = ? LIMIT 1");
+                $stmt = $pdo->prepare("SELECT custom_domain, name FROM tenants WHERE id = ? LIMIT 1");
                 $stmt->execute([$orderTenantId]);
-                $site = (string)($stmt->fetchColumn() ?: '');
+                $tRow = $stmt->fetch(PDO::FETCH_ASSOC);
+                $site = !empty($tRow['custom_domain']) ? (string)$tRow['custom_domain'] : (!empty($tRow['name']) ? (string)$tRow['name'] : '');
             } catch (Throwable $e) {}
         }
         if ($site === '') {
-            $site = function_exists('baby_katha_brand_name') ? baby_katha_brand_name() : 'Lander Store';
+            $site = !empty($general['site_name']) ? (string)$general['site_name'] : (function_exists('baby_katha_brand_name') ? baby_katha_brand_name() : 'Lander Store');
         }
 
         return [

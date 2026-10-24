@@ -46,11 +46,51 @@ $customerPhone = htmlspecialchars((string)($order['customer_phone'] ?? ''));
 $shippingAddress = nl2br(htmlspecialchars((string)($order['shipping_address'] ?? '')));
 $orderDate = !empty($order['order_date']) ? date('d M Y, h:i A', strtotime((string)$order['order_date'])) : date('d M Y');
 $status = ucfirst(htmlspecialchars((string)($order['status'] ?? 'Pending')));
+$orderTenantId = (int)($order['tenant_id'] ?? 1);
+$assignedEmployeeId = !empty($order['assigned_employee_id']) ? (int)$order['assigned_employee_id'] : null;
+
+// 1. Resolve Assigned Employee Phone (First Priority)
+$employeePhone = null;
+if ($assignedEmployeeId > 0) {
+    try {
+        $eStmt = $pdo->prepare("SELECT phone FROM employees WHERE id = ? AND is_active = 1 LIMIT 1");
+        $eStmt->execute([$assignedEmployeeId]);
+        $empPhone = trim((string)($eStmt->fetchColumn() ?: ''));
+        if ($empPhone !== '') {
+            $employeePhone = $empPhone;
+        }
+    } catch (Throwable $e) {}
+}
+
+// 2. Resolve Tenant Identity & Contacts
 $siteName = 'KhajuraBazar.store';
 $supportPhone = '01836291136';
 $supportEmail = 'support@khajurabazar.store';
+$logoLetter = 'K';
 
-$rawSupportDigits = preg_replace('/\D+/', '', $supportPhone ?: '01836291136');
+if ($orderTenantId === 5) {
+    $siteName = 'mayamonibd.com';
+    $supportPhone = $employeePhone ?: '01777-239330';
+    $supportEmail = 'support@mayamonibd.com';
+    $logoLetter = 'M';
+} elseif ($orderTenantId > 1) {
+    try {
+        $tStmt = $pdo->prepare("SELECT name, company_name, custom_domain, phone FROM tenants WHERE id = ? LIMIT 1");
+        $tStmt->execute([$orderTenantId]);
+        if ($tRow = $tStmt->fetch(PDO::FETCH_ASSOC)) {
+            $siteName = !empty($tRow['custom_domain']) ? $tRow['custom_domain'] : (!empty($tRow['name']) ? $tRow['name'] : 'Online Store');
+            $supportPhone = $employeePhone ?: (!empty($tRow['phone']) ? $tRow['phone'] : '01777239330');
+            $supportEmail = 'support@' . (!empty($tRow['custom_domain']) ? $tRow['custom_domain'] : 'khajurabazar.store');
+            $logoLetter = strtoupper(substr($siteName, 0, 1)) ?: 'T';
+        }
+    } catch (Throwable $e) {}
+} else {
+    if ($employeePhone) {
+        $supportPhone = $employeePhone;
+    }
+}
+
+$rawSupportDigits = preg_replace('/\D+/', '', $supportPhone);
 $waPhone = str_starts_with($rawSupportDigits, '0') ? ('88' . $rawSupportDigits) : (!str_starts_with($rawSupportDigits, '88') ? ('880' . $rawSupportDigits) : $rawSupportDigits);
 $waInvoiceUrl = 'https://wa.me/' . $waPhone . '?text=' . rawurlencode('আসসালামু আলাইকুম, ক্যাশ মেমো ' . $orderNumber . ' সম্পর্কিত তথ্যের জন্য যোগাযোগ করছি।');
 ?>
@@ -95,7 +135,7 @@ $waInvoiceUrl = 'https://wa.me/' . $waPhone . '?text=' . rawurlencode('আসস
         <div class="flex items-start justify-between border-b border-slate-200 pb-5 mb-5">
             <div>
                 <div class="flex items-center gap-2">
-                    <div class="w-8 h-8 rounded-lg bg-rose-600 flex items-center justify-center text-white font-extrabold text-lg">K</div>
+                    <div class="w-8 h-8 rounded-lg bg-rose-600 flex items-center justify-center text-white font-extrabold text-lg"><?= $logoLetter ?></div>
                     <span class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight"><?= $siteName ?></span>
                 </div>
                 <p class="text-xs text-slate-500 mt-1">কাস্টমার কেয়ার: <?= $supportPhone ?> | <?= $supportEmail ?></p>

@@ -68,6 +68,8 @@ if (is_array($orderData) && !empty($orderData['order_id'])) {
             'total' => (float)$order['total_amount'],
             'source_filename' => $order['source_filename'],
             'access_token' => $order['access_token'] ?? $token,
+            'tenant_id' => (int)($order['tenant_id'] ?? 1),
+            'assigned_employee_id' => !empty($order['assigned_employee_id']) ? (int)$order['assigned_employee_id'] : null,
         ];
 
         if (empty($_GET['preview'])) {
@@ -138,7 +140,8 @@ $currencyCode = $trackingResult['currency_code'];
 $formatCurrency = static fn (float $amount): string => '৳' . number_format($amount, 0);
 
 $orderTenantId = (int)($order['tenant_id'] ?? ($orderData['tenant_id'] ?? (function_exists('baby_katha_current_tenant_id') ? baby_katha_current_tenant_id() : 1)));
-$contacts = ThankYouThemeHelper::resolveTenantContacts($pdo, $orderTenantId);
+$assignedEmployeeId = !empty($order['assigned_employee_id']) ? (int)$order['assigned_employee_id'] : (!empty($orderData['assigned_employee_id']) ? (int)$orderData['assigned_employee_id'] : null);
+$contacts = ThankYouThemeHelper::resolveTenantContacts($pdo, $orderTenantId, $assignedEmployeeId);
 $supportPhoneRaw = $contacts['phone'];
 $supportWhatsappRaw = $contacts['whatsapp'];
 $tenantBrandName = $contacts['brand_name'];
@@ -147,7 +150,16 @@ $trackUrl = 'track.php?q=' . urlencode((string)$orderNumber);
 
 $sanitizeNumber = static fn(string $input): string => preg_replace('/\D+/', '', $input);
 $callHref = 'tel:' . $sanitizeNumber($supportPhoneRaw);
-$whatsappHref = 'https://wa.me/' . $sanitizeNumber($supportWhatsappRaw);
+
+$rawWaDigits = $sanitizeNumber($supportWhatsappRaw);
+if (str_starts_with($rawWaDigits, '0')) {
+    $waPhone = '88' . $rawWaDigits;
+} elseif (!str_starts_with($rawWaDigits, '88')) {
+    $waPhone = '880' . $rawWaDigits;
+} else {
+    $waPhone = $rawWaDigits;
+}
+$whatsappHref = 'https://wa.me/' . $waPhone;
 
 $shouldRenderPixelEvent = $trackingResult['should_render_pixel'];
 $metaBrowserPayload = $trackingResult['meta_browser_payload'];

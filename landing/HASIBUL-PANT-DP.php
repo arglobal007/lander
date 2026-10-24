@@ -27,9 +27,8 @@ if ($profile_id > 0) {
     }
 }
 
-$t5Settings = function_exists('baby_katha_general_settings') ? baby_katha_general_settings(5) : [];
-$supportPhone = !empty($t5Settings['support_phone']) ? $t5Settings['support_phone'] : '01777-239330';
-$supportPhoneRaw = preg_replace('/[^0-9]/', '', $supportPhone);
+$supportPhone = '01725-911245'; // Dedicated Hasibul contact number
+$supportPhoneRaw = '01725911245';
 
 $pkg3Id = 141; $pkg4Id = 142; $pkg5Id = 143; $pkg6Id = 144;
 if (!empty($checkoutProfile['products'])) {

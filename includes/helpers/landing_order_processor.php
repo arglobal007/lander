@@ -173,6 +173,7 @@ class LandingOrderProcessor
                         'note' => $oldInput['note'], 'products' => $orderItems, 'subtotal' => $subtotal, 'shipping_charge' => $shippingCharge,
                         'total' => $total, 'source_filename' => $oldInput['source_filename'], 'source_landing_page_id' => $sourceLandingPageId,
                         'selected_size' => $oldInput['size'], 'selected_size_label' => $selectedSizeLabel, 'access_token' => $accessToken,
+                        'tenant_id' => $tenantId, 'assigned_employee_id' => $assignedEmployeeId,
                         'fbp' => $_COOKIE['_fbp'] ?? null, 'fbc' => $_COOKIE['_fbc'] ?? (!empty($_GET['fbclid']) ? ('fb.1.' . time() . '.' . $_GET['fbclid']) : null),
                         'gclid' => $gclid ?: null, 'ttclid' => $_COOKIE['ttclid'] ?? ($_GET['ttclid'] ?? null),
                     ], $accessToken);
