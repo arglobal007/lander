@@ -94,7 +94,14 @@
         // Notes / Color / Size
         const noteEl = document.getElementById('s_note');
         if (noteEl) {
-            noteEl.value = [r.color ? `কালার: ${r.color}` : '', r.size ? `সাইজ: ${r.size}` : '', r.note || ''].filter(Boolean).join(' | ');
+            const parts = [];
+            if (r.color) parts.push('কালার: ' + r.color);
+            if (r.size) parts.push('সাইজ: ' + r.size);
+            if (r.note) {
+                const extra = r.note.replace(/(?:কালার|রং|রঙ|color)\s*[:：\-=]?\s*[^\n\r,|;।|]+/gi, '').replace(/(?:সাইজ|size)\s*[:：\-=]?\s*[^\n\r,|;।|]+/gi, '').trim().replace(/^[|,\s]+|[|,\s]+$/g, '');
+                if (extra && !parts.includes(extra)) parts.push(extra);
+            }
+            noteEl.value = parts.join(' | ');
         }
 
         // District & Thana
