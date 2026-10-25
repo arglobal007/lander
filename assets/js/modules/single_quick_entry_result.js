@@ -59,13 +59,21 @@
             let pId = r.product_id || (cfg && cfg.default_product_id) || 0;
             if (!pId && r.product_name) {
                 const prods = (typeof window !== 'undefined' && Array.isArray(window._wizardProducts)) ? window._wizardProducts : [];
-                const m = prods.find(item => item.name.toLowerCase().includes(r.product_name.toLowerCase()) || r.product_name.toLowerCase().includes(item.name.toLowerCase()));
-                if (m) pId = m.id;
+                const resolver = (typeof root.resolveBilingualProduct === 'function') ? root.resolveBilingualProduct : (typeof window !== 'undefined' ? window.resolveBilingualProduct : null);
+                if (typeof resolver === 'function') {
+                    const matched = resolver(r.product_name, r.note, prods);
+                    if (matched) pId = matched.id;
+                }
+                if (!pId) {
+                    const m = prods.find(item => item.name.toLowerCase().includes(r.product_name.toLowerCase()) || r.product_name.toLowerCase().includes(item.name.toLowerCase()));
+                    if (m) pId = m.id;
+                }
             }
             if (pId > 0) {
                 prodEl.value = pId;
                 const opt = prodEl.options[prodEl.selectedIndex];
                 selectedProdPrice = parseFloat(opt?.dataset?.price || '0');
+                prodEl.dispatchEvent(new Event('change'));
             }
         }
 

@@ -87,6 +87,10 @@ function resolveBilingualProduct(rawProd, rawNote, prods) {
     }
     return bestScore >= 4 ? bestProd : null;
 }
+if (typeof window !== 'undefined') {
+    window.resolveBilingualProduct = resolveBilingualProduct;
+    window.BANGLISH_PROD_MAP = BANGLISH_PROD_MAP;
+}
 
 function appendToMegaPaste(textToAppend) {
     const el = document.getElementById('megaPasteInput');
