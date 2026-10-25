@@ -39,9 +39,10 @@ $csrfToken = $_SESSION['employee_csrf_token'];
     <meta name="csrf-token" content="<?= htmlspecialchars($csrfToken) ?>">
     <?php require __DIR__ . '/includes/components/auto_update_head.php'; ?>
     <title>স্মার্ট অর্ডার ও মেগা পেস্ট উইজার্ড | KhajuraBazar</title>
-    <link rel="icon" type="image/svg+xml" href="../favicon.svg?v=3.707.0" />
-    <link rel="alternate icon" href="../favicon.ico?v=3.707.0" />
-    <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png?v=3.707.0" />
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg?v=3.708.0" />
+    <link rel="alternate icon" href="../favicon.ico?v=3.708.0" />
+    <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png?v=3.708.0" />
+    <script src="/assets/js/brand_icon_engine.js?v=3.708.0" defer></script>
     <link rel="stylesheet" href="/assets/css/tailwind.prod.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="assets/css/employee_dashboard.css">

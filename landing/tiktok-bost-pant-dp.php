@@ -78,7 +78,7 @@ if (!empty($checkoutProfile['products'])) {
   <?php if ($currentTenantId === 2): ?>
   <meta name="facebook-domain-verification" content="wx7schlkg4q5vvgi80uc5f62evwwjj" />
   <?php endif; ?>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3.707.0" /><link rel="alternate icon" href="/favicon.ico?v=3.707.0" /><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png?v=3.707.0" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3.708.0" /><link rel="alternate icon" href="/favicon.ico?v=3.708.0" /><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png?v=3.708.0" /><script src="/assets/js/brand_icon_engine.js?v=3.708.0" defer></script>
   <?php render_tracking_codes($pdo, $current_page_filename, 'head'); ?>
   <?php if ($currentTenantId === 2): ?>
   <!-- TikTok Direct Pixel & Funnel Events Engine (DB7V34JC77UC7FTGKMK0) -->

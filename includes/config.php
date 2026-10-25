@@ -201,4 +201,10 @@ define('DB_PASS', $_ENV['DB_PASS'] ?? '');
 
 define('ADMIN_SESSION_KEY', $_ENV['ADMIN_SESSION_KEY'] ?? 'baby_katha_admin');
 
+if (!defined('BABY_KATHA_APP_VER')) {
+    $vFile = __DIR__ . '/../system/build_version.txt';
+    $v = file_exists($vFile) ? trim((string)@file_get_contents($vFile)) : '';
+    define('BABY_KATHA_APP_VER', $v !== '' ? $v : '3.708.0');
+}
+
 date_default_timezone_set($_ENV['APP_TIMEZONE'] ?? 'Asia/Dhaka');

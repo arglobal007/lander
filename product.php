@@ -79,9 +79,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <meta property="product:price:amount" content="<?= number_format((float)$product['price'], 2, '.', '') ?>" />
   <meta property="product:price:currency" content="BDT" />
   
-  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=3.707.0" />
-  <link rel="alternate icon" href="favicon.ico?v=3.707.0" />
-  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png?v=3.707.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=3.708.0" />
+  <link rel="alternate icon" href="favicon.ico?v=3.708.0" />
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png?v=3.708.0" />
+  <script src="/assets/js/brand_icon_engine.js?v=3.708.0" defer></script>
   <?php require_once __DIR__ . '/includes/components/pwa_meta.php'; ?>
   <?php require_once __DIR__ . '/includes/components/schema_org.php'; ?>
 

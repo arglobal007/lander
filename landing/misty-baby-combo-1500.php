@@ -26,7 +26,7 @@ $gallery = [
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>এক্সক্লুসিভ বেবি প্যাকেজ - মিষ্টি রাণী শপ (১৫০০৳)</title>
   
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3.707.0" /><link rel="alternate icon" href="/favicon.ico?v=3.707.0" /><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png?v=3.707.0" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3.708.0" /><link rel="alternate icon" href="/favicon.ico?v=3.708.0" /><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png?v=3.708.0" /><script src="/assets/js/brand_icon_engine.js?v=3.708.0" defer></script>
   <?php render_tracking_codes($pdo, $current_page_filename, 'head'); ?>
   
   <!-- Precompiled Production Tailwind CSS (Zero-Runtime Compilation) -->

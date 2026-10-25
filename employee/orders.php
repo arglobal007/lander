@@ -102,9 +102,10 @@ $currentPage = $orderResult['current_page'];
     </script>
     <link rel="stylesheet" href="/assets/css/tailwind.prod.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="icon" type="image/svg+xml" href="../favicon.svg?v=3.707.0" />
-    <link rel="alternate icon" href="../favicon.ico?v=3.707.0" />
-    <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png?v=3.707.0" />
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg?v=3.708.0" />
+    <link rel="alternate icon" href="../favicon.ico?v=3.708.0" />
+    <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png?v=3.708.0" />
+    <script src="/assets/js/brand_icon_engine.js?v=3.708.0" defer></script>
     <?php require_once __DIR__ . '/../includes/components/pwa_meta.php'; ?>
     <link rel="stylesheet" href="assets/css/employee_dashboard.css?v=<?= BABY_KATHA_APP_VER ?>">
     <script src="assets/js/employee_theme.js?v=<?= BABY_KATHA_APP_VER ?>"></script>
