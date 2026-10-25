@@ -46,8 +46,11 @@ function updateMegaLiveCounter() {
 const BANGLISH_PROD_MAP = {
     'balis': ['বালিশ', 'pillow', 'pellow'], 'balish': ['বালিশ', 'pillow', 'pellow'],
     'pillow': ['বালিশ', 'pillow', 'pellow'], 'pellow': ['বালিশ', 'pillow', 'pellow'],
-    'diaper': ['ডায়াপার', 'ডায়াপার'], 'daiper': ['ডায়াপার', 'ডায়াপার'],
-    'pant': ['প্যান্ট'], 'katha': ['কাথা'], 'oil': ['তেল', 'oil'], 'honey': ['মধু', 'honey']
+    'diaper': ['ডায়াপার', 'ডায়াপার', 'ডায়পার', 'diaper', 'daiper'], 'daiper': ['ডায়াপার', 'ডায়াপার', 'ডায়পার'],
+    'ডায়পার': ['diaper', 'ডায়াপার', 'ডায়াপার', 'প্যান্ট'],
+    'pant': ['প্যান্ট', 'pant'], 'katha': ['কাথা', 'কাঁথা', 'nakshi'], 'oil': ['তেল', 'oil'], 'honey': ['মধু', 'honey'],
+    'methi': ['মেথি', 'methi'], 'gain': ['গেইন', 'gain master'], 'master': ['গেইন মাস্টার'],
+    'iqra': ['ইকরা', 'iqra'], 'book': ['বই', 'book', 'ইকরা'], 'blanket': ['কম্বল', 'blanket'], 'sheet': ['চাদর', 'bedsheet', 'বেডশিট']
 };
 const NUM_MAP = {'১':'1','২':'2','৩':'3','৪':'4','৫':'5','৬':'6','1':'1','2':'2','3':'3','4':'4','5':'5','6':'6'};
 
