@@ -206,8 +206,16 @@ function saveEditOrder() {
     const submitBtn = document.getElementById('editSubmitBtn'), origHtml = submitBtn ? submitBtn.innerHTML : '';
     if (submitBtn) { submitBtn.disabled = true; submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> সংরক্ষণ হচ্ছে...'; }
 
-    fetch('ajax_edit_order.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
-        .then(r => r.json()).then(d => {
+    fetch('ajax_edit_order.php', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, body: JSON.stringify(payload) })
+        .then(async r => {
+            const text = await r.text();
+            try {
+                return JSON.parse(text);
+            } catch (jsonErr) {
+                console.error('[order_edit_manager] ajax_edit_order.php non-JSON response:', text, jsonErr);
+                throw new Error('সার্ভার থেকে সঠিক তথ্য পাওয়া যায়নি (' + r.status + ')');
+            }
+        }).then(d => {
             if (submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = origHtml; }
             if (d.success) {
                 if (typeof playOrderChime === 'function') playOrderChime();
@@ -223,14 +231,16 @@ function saveEditOrder() {
                         if (cur && next) { cur.innerHTML = next.innerHTML; cur.className = next.className; }
                         else if (cur && !next) { cur.style.opacity = '0'; setTimeout(() => cur.remove(), 350); }
                     });
-                }).catch(() => {});
+                }).catch(err => console.error('[order_edit_manager reload error]', err));
             } else {
+                console.error('[order_edit_manager] Update rejected:', d);
                 showToast(d.message || 'আপডেট ব্যর্থ হয়েছে', 'error');
             }
         })
-        .catch(() => {
+        .catch((err) => {
+            console.error('[order_edit_manager Network Error]', err);
             if (submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = origHtml; }
-            showToast('সার্ভার যোগাযোগে ত্রুটি!', 'error');
+            showToast(err.message || 'সার্ভার যোগাযোগে ত্রুটি!', 'error');
         });
 }
 

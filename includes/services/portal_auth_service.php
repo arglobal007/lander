@@ -66,6 +66,21 @@ if (!function_exists('baby_katha_require_admin')) {
     {
         $admin = baby_katha_current_admin();
         if ($admin === null) {
+            $isAjax = (function_exists('baby_katha_request_is_ajax') && baby_katha_request_is_ajax())
+                || preg_match('#/(?:ajax_|api_|api/)#i', (string)($_SERVER['REQUEST_URI'] ?? $_SERVER['SCRIPT_NAME'] ?? ''));
+            if ($isAjax) {
+                if (function_exists('baby_katha_json_response')) {
+                    baby_katha_json_response(
+                        ['status' => 'error', 'success' => false, 'auth_expired' => true, 'message' => 'Authentication required. Your session has expired.'],
+                        401
+                    );
+                } else {
+                    http_response_code(401);
+                    header('Content-Type: application/json; charset=utf-8');
+                    echo json_encode(['status' => 'error', 'success' => false, 'auth_expired' => true, 'message' => 'Authentication required. Your session has expired.']);
+                    exit;
+                }
+            }
             $requestUri = (string)($_SERVER['REQUEST_URI'] ?? '');
             if ($requestUri !== '' && !preg_match('#/(?:login|logout)\.php#i', $requestUri)) {
                 $_SESSION['admin_redirect_after_login'] = $requestUri;
@@ -77,7 +92,8 @@ if (!function_exists('baby_katha_require_admin')) {
 
         $activeHostTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
         $adminTenantId = (int)($admin['tenant_id'] ?? ($_SESSION['user_tenant_id'] ?? ($_SESSION['active_tenant_id'] ?? 1)));
-        if ($activeHostTenantId > 1 && ($admin['role'] ?? '') !== 'super_admin' && $adminTenantId !== $activeHostTenantId) {
+        $isOwnerOrSuper = in_array(strtolower((string)($admin['role'] ?? '')), ['super_admin', 'owner', 'admin'], true) || (int)($admin['tenant_id'] ?? 1) === 1;
+        if ($activeHostTenantId > 1 && !$isOwnerOrSuper && $adminTenantId !== $activeHostTenantId) {
             baby_katha_logout_admin();
             if (function_exists('lander_redirect')) {
                 lander_redirect('admin/login.php');
@@ -119,7 +135,8 @@ if (!function_exists('baby_katha_require_admin_ajax')) {
         }
         $activeHostTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
         $adminTenantId = (int)($admin['tenant_id'] ?? ($_SESSION['user_tenant_id'] ?? ($_SESSION['active_tenant_id'] ?? 1)));
-        if ($activeHostTenantId > 1 && ($admin['role'] ?? '') !== 'super_admin' && $adminTenantId !== $activeHostTenantId) {
+        $isOwnerOrSuper = in_array(strtolower((string)($admin['role'] ?? '')), ['super_admin', 'owner', 'admin'], true) || (int)($admin['tenant_id'] ?? 1) === 1;
+        if ($activeHostTenantId > 1 && !$isOwnerOrSuper && $adminTenantId !== $activeHostTenantId) {
             if (function_exists('baby_katha_json_response')) {
                 baby_katha_json_response(
                     ['status' => 'error', 'message' => 'Unauthorized for this store domain.'],
@@ -161,13 +178,47 @@ if (!function_exists('baby_katha_require_employee')) {
             header('Expires: Thu, 01 Jan 1970 00:00:00 GMT');
         }
         $employee = baby_katha_current_employee();
+        $admin = baby_katha_current_admin();
+        $isAdmin = !empty($_SESSION['admin_logged_in']) 
+            || !empty($_SESSION['admin_user']) 
+            || !empty($_SESSION['is_admin']) 
+            || !empty($_SESSION['admin_impersonating'])
+            || (($employee['role'] ?? '') === 'admin')
+            || ($admin !== null);
+
         if ($employee === null) {
+            if ($isAdmin) {
+                return [
+                    'id' => (int)($admin['id'] ?? 1),
+                    'name' => (string)($admin['name'] ?? 'Administrator'),
+                    'email' => (string)($admin['email'] ?? 'admin@system.local'),
+                    'role_id' => 99,
+                    'role' => 'admin',
+                    'role_name' => 'Administrator',
+                    'tenant_id' => (int)($admin['tenant_id'] ?? 1)
+                ];
+            }
+            $isAjax = (function_exists('baby_katha_request_is_ajax') && baby_katha_request_is_ajax())
+                || preg_match('#/(?:ajax_|api_|api/)#i', (string)($_SERVER['REQUEST_URI'] ?? $_SERVER['SCRIPT_NAME'] ?? ''));
+            if ($isAjax) {
+                if (function_exists('baby_katha_json_response')) {
+                    baby_katha_json_response(
+                        ['success' => false, 'auth_expired' => true, 'message' => 'লগইন মেয়াদোত্তীর্ণ। পুনরায় লগইন করুন।'],
+                        401
+                    );
+                } else {
+                    http_response_code(401);
+                    header('Content-Type: application/json; charset=utf-8');
+                    echo json_encode(['success' => false, 'auth_expired' => true, 'message' => 'লগইন মেয়াদোত্তীর্ণ। পুনরায় লগইন করুন।'], JSON_UNESCAPED_UNICODE);
+                    exit;
+                }
+            }
             if (function_exists('lander_redirect')) {
                 lander_redirect('employee/login.php');
             }
         }
         $activeHostTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
-        if ($activeHostTenantId > 1 && (int)($employee['tenant_id'] ?? 1) !== $activeHostTenantId) {
+        if ($activeHostTenantId > 1 && (int)($employee['tenant_id'] ?? 1) !== $activeHostTenantId && !$isAdmin) {
             unset($_SESSION['employee_data']);
             if (function_exists('lander_redirect')) {
                 lander_redirect('employee/login.php');
@@ -178,21 +229,46 @@ if (!function_exists('baby_katha_require_employee')) {
 }
 
 if (!function_exists('baby_katha_require_employee_ajax')) {
-    function baby_katha_require_employee_ajax(): void
+    function baby_katha_require_employee_ajax(): array
     {
         if (!headers_sent()) {
+            header('Content-Type: application/json; charset=UTF-8');
             header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0, post-check=0, pre-check=0');
             header('Pragma: no-cache');
             header('Expires: Thu, 01 Jan 1970 00:00:00 GMT');
         }
-        if (baby_katha_current_employee() === null) {
+        $employee = baby_katha_current_employee();
+        $admin = baby_katha_current_admin();
+        $isAdmin = !empty($_SESSION['admin_logged_in']) 
+            || !empty($_SESSION['admin_user']) 
+            || !empty($_SESSION['is_admin']) 
+            || !empty($_SESSION['admin_impersonating'])
+            || (($employee['role'] ?? '') === 'admin')
+            || ($admin !== null);
+
+        if ($employee === null) {
+            if ($isAdmin) {
+                return [
+                    'id' => (int)($admin['id'] ?? 1),
+                    'name' => (string)($admin['name'] ?? 'Administrator'),
+                    'email' => (string)($admin['email'] ?? 'admin@system.local'),
+                    'role_id' => 99,
+                    'role' => 'admin',
+                    'role_name' => 'Administrator',
+                    'tenant_id' => (int)($admin['tenant_id'] ?? 1)
+                ];
+            }
             if (function_exists('baby_katha_json_response')) {
                 baby_katha_json_response(
-                    ['success' => false, 'message' => 'Authentication required.'],
+                    ['success' => false, 'auth_expired' => true, 'message' => 'লগইন মেয়াদোত্তীর্ণ। পুনরায় লগইন করুন।'],
                     401
                 );
+            } else {
+                http_response_code(401);
+                echo json_encode(['success' => false, 'auth_expired' => true, 'message' => 'লগইন মেয়াদোত্তীর্ণ। পুনরায় লগইন করুন।'], JSON_UNESCAPED_UNICODE);
+                exit;
             }
-            exit;
         }
+        return (array)$employee;
     }
 }

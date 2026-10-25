@@ -14,15 +14,13 @@ require_once __DIR__ . '/../../system/bootstrap.php';
 require_once __DIR__ . '/../../includes/services/courier_dispatch_service.php';
 require_once __DIR__ . '/../includes/services/employee_order_service.php';
 
-baby_katha_require_employee();
-
-$employee = baby_katha_current_employee() ?? [];
+$employee = baby_katha_require_employee_ajax();
 $employeeId = (int)($employee['id'] ?? 0);
 $employeeName = $employee['name'] ?? 'Employee';
 
 if ($employeeId <= 0) {
     http_response_code(401);
-    echo json_encode(['success' => false, 'message' => 'অননুমোদিত অ্যাক্সেস। অনুগ্রহ করে পুনরায় লগইন করুন।']);
+    echo json_encode(['success' => false, 'auth_expired' => true, 'message' => 'অননুমোদিত অ্যাক্সেস। অনুগ্রহ করে পুনরায় লগইন করুন।']);
     exit;
 }
 

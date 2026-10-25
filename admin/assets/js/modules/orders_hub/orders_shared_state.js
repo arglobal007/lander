@@ -135,17 +135,20 @@
 
             const response = await fetch(apiEndpoint, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
                 credentials: 'same-origin',
                 body: JSON.stringify(requestPayload),
             });
+            const text = await response.text();
             let data;
             try {
-                data = await response.json();
+                data = JSON.parse(text);
             } catch (error) {
-                throw new Error('Invalid server response.');
+                console.error(`[OrdersHub API Error] ${apiEndpoint} invalid JSON:`, text, error);
+                throw new Error('Invalid server response (' + response.status + ').');
             }
             if (!response.ok || !data.success) {
+                console.error(`[OrdersHub API Failure] ${apiEndpoint}:`, data);
                 throw new Error((data && data.message) || 'Request failed.');
             }
             return data;

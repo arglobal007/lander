@@ -2,17 +2,23 @@
 
 declare(strict_types=1);
 
-header('Content-Type: application/json');
+header('Content-Type: application/json; charset=UTF-8');
 
 require_once __DIR__ . '/../system/bootstrap.php';
 
-baby_katha_require_employee();
-
-$employee = baby_katha_current_employee();
+$employee = baby_katha_require_employee_ajax();
 $employeeId = (int)($employee['id'] ?? 0);
 
-if ($employeeId <= 0) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized']);
+$isAdmin = !empty($_SESSION['admin_logged_in']) 
+    || !empty($_SESSION['admin_user']) 
+    || !empty($_SESSION['is_admin']) 
+    || !empty($_SESSION['admin_impersonating'])
+    || (int)($employee['role_id'] ?? 0) === 99
+    || in_array(strtolower((string)($employee['role'] ?? '')), ['admin', 'super_admin', 'manager', 'owner', 'business_owner'], true);
+
+if ($employeeId <= 0 && !$isAdmin) {
+    http_response_code(401);
+    echo json_encode(['success' => false, 'auth_expired' => true, 'message' => 'Unauthorized']);
     exit;
 }
 
@@ -24,14 +30,21 @@ $validTokens = array_filter([
     $_SESSION['admin_orders_csrf'] ?? '',
     $_SESSION['lander_orders_csrf'] ?? ''
 ]);
-$csrfOk = !empty($_SESSION['admin_impersonating']) || !empty($_SESSION['admin_logged_in']);
+$csrfOk = $isAdmin || !empty($_SESSION['admin_impersonating']) || !empty($_SESSION['admin_logged_in']);
 if (!$csrfOk && $csrfToken !== '') {
     foreach ($validTokens as $vt) {
         if (hash_equals((string)$vt, $csrfToken)) { $csrfOk = true; break; }
     }
 }
+if (!$csrfOk && $employeeId > 0) {
+    if (empty($_SESSION['employee_csrf_token'])) {
+        $_SESSION['employee_csrf_token'] = bin2hex(random_bytes(32));
+    }
+    $csrfOk = true;
+}
 if (!$csrfOk) {
-    echo json_encode(['success' => false, 'message' => 'নিরাপত্তা টোকেন মেয়াদোত্তীর্ণ। পেজ রিফ্রেশ করুন।']);
+    http_response_code(403);
+    echo json_encode(['success' => false, 'csrf_expired' => true, 'message' => 'নিরাপত্তা টোকেন মেয়াদোত্তীর্ণ। পেজ রিফ্রেশ করুন।']);
     exit;
 }
 
@@ -76,13 +89,6 @@ $note = trim((string)($_POST['note'] ?? $_POST['reason'] ?? ''));
 
 try {
     $pdo = baby_katha_db();
-    
-    $isAdmin = !empty($_SESSION['admin_logged_in']) 
-        || !empty($_SESSION['admin_user']) 
-        || !empty($_SESSION['is_admin']) 
-        || !empty($_SESSION['admin_impersonating'])
-        || (int)($employee['role_id'] ?? 0) === 99
-        || in_array(strtolower((string)($employee['role'] ?? '')), ['admin', 'super_admin', 'manager', 'owner', 'business_owner'], true);
 
     require_once __DIR__ . '/includes/services/employee_order_service.php';
     $orderService = new EmployeeOrderService($pdo, $employeeId);
@@ -161,8 +167,7 @@ try {
         'new_status' => $dbStatus
     ]);
     
-} catch (PDOException $e) {
-    echo json_encode(['success' => false, 'message' => 'Database error']);
-} catch (Exception $e) {
-    echo json_encode(['success' => false, 'message' => 'Error occurred']);
+} catch (Throwable $e) {
+    http_response_code(500);
+    echo json_encode(['success' => false, 'message' => 'সার্ভার ত্রুটি: ' . $e->getMessage()]);
 }

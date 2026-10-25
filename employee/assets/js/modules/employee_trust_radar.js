@@ -20,27 +20,37 @@ function handleTrustSearch(e) {
 
     fetch('ajax_check_trust.php', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest' },
         body: new URLSearchParams({
             csrf_token: getCsrf(),
             phone: phone,
-            refresh: 1
+            refresh: '1'
         })
     })
-    .then(r => r.json())
+    .then(async r => {
+        const text = await r.text();
+        try {
+            return JSON.parse(text);
+        } catch (jsonErr) {
+            console.error('[employee_trust_radar] ajax_check_trust.php invalid JSON:', text, jsonErr);
+            throw new Error('সার্ভার থেকে সঠিক তথ্য আসেনি (' + r.status + ')');
+        }
+    })
     .then(data => {
         btn.disabled = false;
         btn.innerHTML = origHtml;
         if (data.success && data.trust) {
             renderTrustResult(phone, data.trust);
         } else {
+            console.error('[employee_trust_radar] Request failed:', data);
             alert(data.message || 'স্কোর পেতে ব্যর্থ হয়েছে');
         }
     })
-    .catch(() => {
+    .catch((err) => {
+        console.error('[employee_trust_radar Network Error]', err);
         btn.disabled = false;
         btn.innerHTML = origHtml;
-        alert('নেটওয়ার্ক সমস্যা! আবার চেষ্টা করুন।');
+        alert(err.message || 'নেটওয়ার্ক সমস্যা! আবার চেষ্টা করুন।');
     });
 }
 

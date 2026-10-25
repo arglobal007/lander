@@ -10,14 +10,12 @@ header('Content-Type: application/json; charset=UTF-8');
 header('Cache-Control: no-cache, no-store, must-revalidate');
 
 require_once __DIR__ . '/../system/bootstrap.php';
-baby_katha_require_employee();
-
-$employee = baby_katha_current_employee();
+$employee = baby_katha_require_employee_ajax();
 $employeeId = (int)($employee['id'] ?? 0);
 
 if ($employeeId <= 0) {
     http_response_code(401);
-    echo json_encode(['success' => false, 'message' => 'Unauthorized']);
+    echo json_encode(['success' => false, 'auth_expired' => true, 'message' => 'Unauthorized']);
     exit;
 }
 

@@ -91,6 +91,7 @@
                 window.OrderSyncBus?.broadcast('order_status_changed', { orderId, status, source: 'orders_hub' });
                 await window.OrdersHub.refreshOrders({ silent: true });
             } catch (error) {
+                console.error('[OrdersHub updateSingleStatus Error]', error);
                 window.OrdersHub.showToast(error.message || 'Unable to update status.', 'error');
                 await window.OrdersHub.refreshOrders({ silent: true }).catch(() => {});
             } finally {
@@ -110,6 +111,7 @@
                 window.OrderSyncBus?.broadcast('order_status_changed', { orderIds, status, source: 'orders_hub' });
                 await window.OrdersHub.refreshOrders({ silent: true });
             } catch (error) {
+                console.error('[OrdersHub performBulkStatus Error]', error);
                 window.OrdersHub.showToast(error.message || 'Unable to process bulk action.', 'error');
             } finally {
                 window.OrdersHub.setButtonLoading(triggerButton, false);

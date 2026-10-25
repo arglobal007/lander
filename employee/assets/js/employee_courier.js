@@ -14,10 +14,16 @@ function getCsrfToken() {
 async function courierApiPost(action, payload = {}) {
     const r = await fetch('api/courier_api.php', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
         body: JSON.stringify({ csrf_token: getCsrfToken(), action, ...payload })
     });
-    return await r.json();
+    const text = await r.text();
+    try {
+        return JSON.parse(text);
+    } catch (err) {
+        console.error('[courierApiPost] Invalid JSON response:', text, err);
+        throw new Error('সার্ভার থেকে ত্রুটিপূর্ণ উত্তর এসেছে (' + r.status + ')');
+    }
 }
 
 function showToast(msg, type = 'success') {
@@ -69,10 +75,12 @@ async function reloadCourierList() {
             renderCourierTable(d.parcels);
             renderCourierMobileCards(d.parcels);
         } else {
+            console.error('[reloadCourierList] Server error:', d);
             showToast(d.message || 'পার্সেল লোড ব্যর্থ হয়েছে', 'error');
         }
     } catch (e) {
-        showToast('নেটওয়ার্ক ত্রুটি! আবার চেষ্টা করুন।', 'error');
+        console.error('[reloadCourierList Network Error]', e);
+        showToast(e.message || 'নেটওয়ার্ক ত্রুটি! আবার চেষ্টা করুন।', 'error');
     } finally {
         if (icon) icon.classList.remove('fa-spin');
     }
@@ -105,19 +113,27 @@ async function updateParcelAttempt(orderId, attempt, elem) {
             showToast(d.message || 'অ্যাটেমপ্ট আপডেট হয়েছে', 'success');
             reloadCourierList();
         } else {
+            console.error('[updateParcelAttempt] Rejected:', d);
             showToast(d.message || 'আপডেট ব্যর্থ হয়েছে', 'error');
         }
     } catch (e) {
-        showToast('নেটওয়ার্ক ত্রুটি!', 'error');
+        console.error('[updateParcelAttempt Error]', e);
+        showToast(e.message || 'নেটওয়ার্ক ত্রুটি!', 'error');
     }
 }
 
 async function saveRiderPhone(orderId, phone) {
     try {
         const d = await courierApiPost('save_rider', { order_id: Number(orderId), rider_phone: String(phone).trim() });
-        showToast(d.success ? 'রাইডারের ফোন সেভ হয়েছে!' : (d.message || 'সেভ ব্যর্থ হয়েছে'), d.success ? 'success' : 'error');
+        if (d.success) {
+            showToast(d.message || 'রাইডারের ফোন সেভ হয়েছে!', 'success');
+        } else {
+            console.error('[saveRiderPhone] Rejected:', d);
+            showToast(d.message || 'সেভ ব্যর্থ হয়েছে', 'error');
+        }
     } catch (e) {
-        showToast('নেটওয়ার্ক ত্রুটি!', 'error');
+        console.error('[saveRiderPhone Error]', e);
+        showToast(e.message || 'নেটওয়ার্ক ত্রুটি!', 'error');
     }
 }
 

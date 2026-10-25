@@ -58,7 +58,10 @@
                         ${tr.guide ? `<p class="text-[11px] leading-snug opacity-90">${tr.guide}</p>` : ''}
                         ${autoFilled ? `<div class="text-[11px] font-bold text-emerald-700 bg-white/90 px-2 py-1 rounded-lg border border-emerald-200 flex items-center gap-1"><i class="fas fa-magic"></i> পূর্বের রেকর্ড থেকে নাম ও ঠিকানা অটো-ফিল হয়েছে!</div>` : ''}
                     </div>`;
-            }).catch(() => banner.classList.add('hidden'));
+            }).catch(err => {
+                console.error('[manual_order_phone_radar Error]', err);
+                banner.classList.add('hidden');
+            });
         };
         doCheck(csrf);
     }

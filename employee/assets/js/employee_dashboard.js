@@ -58,8 +58,30 @@ function playOrderChime() {
 
 async function postEmployeeFormData(url, data) {
     const fd = new FormData();
-    Object.entries({ csrf_token: csrfToken, ...data }).forEach(([k, v]) => fd.append(k, String(v)));
-    return await fetch(url, { method: 'POST', body: fd }).then(r => r.json());
+    const token = (typeof csrfToken !== 'undefined' ? csrfToken : '') || document.querySelector('meta[name="csrf-token"]')?.content || '';
+    Object.entries({ csrf_token: token, ...data }).forEach(([k, v]) => fd.append(k, String(v)));
+    try {
+        const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            body: fd
+        });
+        const text = await res.text();
+        let json;
+        try {
+            json = JSON.parse(text);
+        } catch (jsonErr) {
+            console.error(`[Employee API Error] ${url} invalid JSON:`, text, jsonErr);
+            throw new Error(`সার্ভার থেকে সঠিক তথ্য পাওয়া যায়নি (${res.status})`);
+        }
+        if (!res.ok && !json.message) {
+            console.error(`[Employee API Failure] ${url} HTTP ${res.status}:`, json);
+        }
+        return json;
+    } catch (err) {
+        console.error(`[Employee API Network Error] ${url}:`, err);
+        throw err;
+    }
 }
 
 async function updateStatus(orderId, newStatus, selectEl = null) {
@@ -67,7 +89,10 @@ async function updateStatus(orderId, newStatus, selectEl = null) {
     try {
         const d = await postEmployeeFormData('ajax_update_status.php', { order_id: orderId, status: newStatus });
         showToast(d.success ? 'অর্ডার স্ট্যাটাস সফলভাবে আপডেট হয়েছে!' : (d.message || 'ব্যর্থ হয়েছে'), d.success ? 'success' : 'error');
-    } catch (_) { showToast('নেটওয়ার্ক ত্রুটি! অনুগ্রহ করে আবার চেষ্টা করুন।', 'error'); }
+    } catch (err) {
+        console.error('[updateStatus Error]', err);
+        showToast(err.message || 'নেটওয়ার্ক ত্রুটি! অনুগ্রহ করে আবার চেষ্টা করুন।', 'error');
+    }
 }
 
 async function viewOrder(orderId) {
@@ -85,9 +110,13 @@ async function viewOrder(orderId) {
             if (src) src.textContent = `${d.order.landing_page_title || 'Direct Store'} • ${d.order.order_date}`;
             renderModalBody(d.order, content);
         } else {
+            console.error('[viewOrder Response Error]', d);
             content.innerHTML = `<div class="text-center py-8 text-rose-500 font-medium">${d.message || 'লোড করা সম্ভব হয়নি'}</div>`;
         }
-    } catch (_) { content.innerHTML = '<div class="text-center py-8 text-rose-500 font-medium">নেটওয়ার্ক এরর!</div>'; }
+    } catch (err) {
+        console.error('[viewOrder Network Error]', err);
+        content.innerHTML = `<div class="text-center py-8 text-rose-500 font-medium">নেটওয়ার্ক এরর! (${err.message || 'ব্যর্থ'})</div>`;
+    }
 }
 
 function renderTrustBadgeHtml(tr) {
@@ -121,9 +150,13 @@ async function refreshTrust(orderId, phone) {
             const badgeHtml = renderTrustBadgeHtml(d.trust);
             document.querySelectorAll(`[data-order-id="${orderId}"] [data-trust-badge]`).forEach(el => { el.outerHTML = badgeHtml; });
         } else {
+            console.error('[refreshTrust Response Error]', d);
             showToast(d.message || 'আপডেট করা সম্ভব হয়নি', 'error');
         }
-    } catch (_) { showToast('নেটওয়ার্ক এরর!', 'error'); }
+    } catch (err) {
+        console.error('[refreshTrust Error]', err);
+        showToast(err.message || 'নেটওয়ার্ক এরর!', 'error');
+    }
 }
 
 function closeModal() {

@@ -6,11 +6,10 @@
  */
 
 require_once __DIR__ . '/../system/bootstrap.php';
-baby_katha_require_employee();
+$employee = baby_katha_require_employee_ajax();
 
 header('Content-Type: application/json; charset=utf-8');
 
-$employee = baby_katha_current_employee();
 $employeeId = (int)($employee['id'] ?? 0);
 $tenantId = function_exists('baby_katha_current_tenant_id') ? baby_katha_current_tenant_id() : 1;
 $action = $_GET['action'] ?? $_POST['action'] ?? '';

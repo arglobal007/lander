@@ -85,7 +85,15 @@ function executeStatusUpdate(orderId, newStatus, reasonNote, selectEl) {
     });
 
     fetch('ajax_update_status.php', { method: 'POST', body: formData })
-        .then(r => r.json())
+        .then(async r => {
+            const text = await r.text();
+            try {
+                return JSON.parse(text);
+            } catch (err) {
+                console.error('[status_manager] ajax_update_status.php non-JSON response:', text, err);
+                throw new Error('সার্ভার থেকে সঠিক তথ্য পাওয়া যায়নি (' + r.status + ')');
+            }
+        })
         .then(d => {
             matchingSelects.forEach(sel => {
                 sel.classList.remove('animate-pulse', 'ring-2', 'ring-orange-400');
@@ -124,6 +132,7 @@ function executeStatusUpdate(orderId, newStatus, reasonNote, selectEl) {
                     });
                 }
             } else {
+                console.error('[status_manager] Status update rejected:', d);
                 // Rollback to previous state on failure
                 matchingSelects.forEach(sel => {
                     sel.value = prevStatus;
@@ -136,7 +145,8 @@ function executeStatusUpdate(orderId, newStatus, reasonNote, selectEl) {
                 }
             }
         })
-        .catch(() => {
+        .catch((err) => {
+            console.error('[status_manager Network Error]', err);
             // Rollback to previous state on network error
             matchingSelects.forEach(sel => {
                 sel.classList.remove('animate-pulse', 'ring-2', 'ring-orange-400');
@@ -146,7 +156,7 @@ function executeStatusUpdate(orderId, newStatus, reasonNote, selectEl) {
                 rollbackClasses.forEach(cls => sel.classList.add(cls));
             });
             if (typeof showToast === 'function') {
-                showToast('নেটওয়ার্ক ত্রুটি! অনুগ্রহ করে আবার চেষ্টা করুন।', 'error');
+                showToast(err.message || 'নেটওয়ার্ক ত্রুটি! অনুগ্রহ করে আবার চেষ্টা করুন।', 'error');
             }
         });
 }

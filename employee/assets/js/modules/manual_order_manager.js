@@ -163,10 +163,22 @@ function submitManualOrder() {
 
     const sendOrder = (token, isRetry = false) => {
         payload.csrf_token = token;
-        fetch(window.MANUAL_ORDER_ENDPOINT || 'ajax_create_order.php', {
-            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
-        }).then(r => r.json()).then(async d => {
+        const endpoint = window.MANUAL_ORDER_ENDPOINT || 'ajax_create_order.php';
+        fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+            body: JSON.stringify(payload)
+        }).then(async r => {
+            const text = await r.text();
+            try {
+                return JSON.parse(text);
+            } catch (jsonErr) {
+                console.error('[manual_order_manager] ajax_create_order.php invalid JSON:', text, jsonErr);
+                throw new Error('সার্ভার থেকে সঠিক তথ্য পাওয়া যায়নি (' + r.status + ')');
+            }
+        }).then(async d => {
             if (d?.csrf_expired && !isRetry) {
+                console.warn('[manual_order_manager] CSRF expired, refreshing token...');
                 const freshToken = await refreshCsrfToken();
                 return sendOrder(freshToken, true);
             }
@@ -178,8 +190,14 @@ function submitManualOrder() {
                 if (typeof openWhatsAppModal === 'function') {
                     openWhatsAppModal({ order_number: d.order_number, customer_name: d.customer_name, customer_phone: d.customer_phone, total_amount: d.total_amount, product_summary: d.product_summary });
                 } else { setTimeout(() => window.location.reload(), 900); }
-            } else { notify((d && d.message) ? d.message : 'অর্ডার তৈরি ব্যর্থ হয়েছে।', 'error'); }
-        }).catch(() => handleOfflineDraft('নেটওয়ার্ক ড্রপ হয়েছে!'));
+            } else {
+                console.error('[manual_order_manager] Order creation failed:', d);
+                notify((d && d.message) ? d.message : 'অর্ডার তৈরি ব্যর্থ হয়েছে।', 'error');
+            }
+        }).catch((err) => {
+            console.error('[manual_order_manager Network Error]', err);
+            handleOfflineDraft(err.message || 'নেটওয়ার্ক ড্রপ হয়েছে!');
+        });
     };
     sendOrder(csrf);
 }

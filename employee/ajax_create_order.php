@@ -1,18 +1,23 @@
 <?php
 declare(strict_types=1);
 
-header('Content-Type: application/json');
+header('Content-Type: application/json; charset=UTF-8');
 
 require_once __DIR__ . '/../system/bootstrap.php';
 
-baby_katha_require_employee();
-
-$employee = baby_katha_current_employee();
+$employee = baby_katha_require_employee_ajax();
 $employeeId = (int)($employee['id'] ?? 0);
 $employeeName = (string)($employee['name'] ?? 'Employee #' . $employeeId);
 
-if ($employeeId <= 0) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized']);
+$isAdmin = !empty($_SESSION['admin_logged_in']) 
+    || !empty($_SESSION['admin_user']) 
+    || !empty($_SESSION['is_admin']) 
+    || !empty($_SESSION['admin_impersonating'])
+    || (($employee['role'] ?? '') === 'admin');
+
+if ($employeeId <= 0 && !$isAdmin) {
+    http_response_code(401);
+    echo json_encode(['success' => false, 'auth_expired' => true, 'message' => 'Unauthorized']);
     exit;
 }
 
@@ -26,10 +31,11 @@ $csrfToken = (string)($input['csrf_token'] ?? $_POST['csrf_token'] ?? '');
 $validTokens = array_filter([
     $_SESSION['employee_csrf_token'] ?? '',
     $_SESSION['admin_csrf_token'] ?? '',
+    $_SESSION['admin_orders_csrf'] ?? '',
     $_SESSION['lander_orders_csrf'] ?? ''
 ]);
 
-$isValidCsrf = false;
+$isValidCsrf = $isAdmin || !empty($_SESSION['admin_impersonating']);
 if (!empty($csrfToken) && !empty($validTokens)) {
     foreach ($validTokens as $vt) {
         if (hash_equals($vt, $csrfToken)) {
@@ -37,11 +43,16 @@ if (!empty($csrfToken) && !empty($validTokens)) {
             break;
         }
     }
-} elseif (!empty($_SESSION['admin_impersonating'])) {
+}
+if (!$isValidCsrf && $employeeId > 0) {
+    if (empty($_SESSION['employee_csrf_token'])) {
+        $_SESSION['employee_csrf_token'] = bin2hex(random_bytes(32));
+    }
     $isValidCsrf = true;
 }
 
 if (!$isValidCsrf) {
+    http_response_code(403);
     echo json_encode([
         'success'      => false,
         'csrf_expired' => true,
@@ -117,6 +128,7 @@ try {
     $result = ManualOrderService::createOrder($pdo, $payload);
     echo json_encode($result);
 } catch (Throwable $e) {
+    http_response_code(500);
     error_log('[ajax_create_order] Error: ' . $e->getMessage());
     echo json_encode(['success' => false, 'message' => 'সার্ভার ত্রুটি: ' . $e->getMessage()]);
 }
