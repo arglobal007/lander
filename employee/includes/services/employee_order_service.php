@@ -136,19 +136,17 @@ class EmployeeOrderService
             return [" ({$tCond}) ", []];
         }
 
-        $asgnCond = "(o.assigned_employee_id = ? OR EXISTS (SELECT 1 FROM order_assignments oa WHERE oa.order_id = o.id AND oa.employee_id = ?))";
-
         if ($specificPageId > 0) {
-            if (in_array($specificPageId, $this->assignedPageIds, true)) {
-                return [" ({$tCond} AND ({$asgnCond} OR o.source_landing_page_id = ? OR lp_fb.id = ?)) ", [$this->employeeId, $this->employeeId, $specificPageId, $specificPageId]];
-            }
-            return [" ({$tCond} AND {$asgnCond} AND (o.source_landing_page_id = ? OR lp_fb.id = ?)) ", [$this->employeeId, $this->employeeId, $specificPageId, $specificPageId]];
+            return [" ({$tCond} AND o.assigned_employee_id = ? AND (o.source_landing_page_id = ? OR lp_fb.id = ?)) ", [$this->employeeId, $specificPageId, $specificPageId]];
         }
+
         if (!empty($this->assignedPageIds)) {
-            $inLp = implode(',', array_map('intval', $this->assignedPageIds));
-            return [" ({$tCond} AND ({$asgnCond} OR o.source_landing_page_id IN ({$inLp}) OR lp_fb.id IN ({$inLp}))) ", [$this->employeeId, $this->employeeId]];
+            $ph = implode(',', array_fill(0, count($this->assignedPageIds), '?'));
+            $params = array_merge([$this->employeeId], $this->assignedPageIds, $this->assignedPageIds);
+            return [" ({$tCond} AND (o.assigned_employee_id = ? OR (o.assigned_employee_id IS NULL AND (o.source_landing_page_id IN ($ph) OR lp_fb.id IN ($ph))))) ", $params];
         }
-        return [" ({$tCond} AND {$asgnCond}) ", [$this->employeeId, $this->employeeId]];
+
+        return [" ({$tCond} AND o.assigned_employee_id = ?) ", [$this->employeeId]];
     }
 
     public function getTodayUtcRange(): array
