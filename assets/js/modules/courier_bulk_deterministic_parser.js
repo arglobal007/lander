@@ -131,8 +131,11 @@
                 }
                 continue;
             }
-            if (extractAmount(l) !== null) {
-                const p = bnToEnDigits(l).replace(MONEY_RE, '').replace(/(?:৳|tk\.?|taka|টাকা|\/-|\bcod\b|মূল্য|দাম|price|amount|total)/gi, '').replace(/[-:,=\d\s]+/g, ' ').trim();
+            const lineAmt = extractAmount(l);
+            if (lineAmt !== null) {
+                let p = bnToEnDigits(l).replace(MONEY_RE, '').replace(/(?:৳|tk\.?|taka|টাকা|\/-|\bcod\b|মূল্য|দাম|price|amount|total)\s*[:：\-=]?\s*/gi, '').trim();
+                if (lineAmt) p = p.replace(new RegExp('(?:^|[\\s:=,-])' + lineAmt + '(?:[\\s:=,-]|$)', 'g'), ' ').trim();
+                p = p.replace(/[-:,=]+/g, ' ').replace(/\s{2,}/g, ' ').trim();
                 if (p.length >= 2) {
                     if (PROD_LABEL_RE.test(l) || PRODUCT_LINE_RE.test(p)) {
                         const cleanP = p.replace(/^(?:product|পণ্য|আইটেম|item|মালামাল|মাল|প্রোডাক্ট)\s*[:：\-=]?\s*/i, '').trim();
