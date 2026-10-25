@@ -52,11 +52,12 @@ const BANGLISH_PROD_MAP = {
     'methi': ['মেথি', 'methi'], 'gain': ['গেইন', 'gain master'], 'master': ['গেইন মাস্টার'],
     'iqra': ['ইকরা', 'iqra'], 'book': ['বই', 'book', 'ইকরা'], 'blanket': ['কম্বল', 'blanket'], 'sheet': ['চাদর', 'bedsheet', 'বেডশিট']
 };
-const NUM_MAP = {'১':'1','২':'2','৩':'3','৪':'4','৫':'5','৬':'6','1':'1','2':'2','3':'3','4':'4','5':'5','6':'6'};
+const EN_TO_BN_NUM = {'1':'১','2':'২','3':'৩','4':'৪','5':'৫','6':'৬'};
 
 function resolveBilingualProduct(rawProd, rawNote, prods) {
     if (!prods || !prods.length) return null;
-    const combined = ((rawProd || '') + ' ' + (rawNote || '')).toLowerCase();
+    const prodLower = (rawProd || '').toLowerCase();
+    const combined = (prodLower + ' ' + (rawNote || '')).toLowerCase();
     if (!combined.trim()) return null;
     const clean = combined.replace(/[-_]/g, ' '), tokens = clean.split(/\s+/).filter(Boolean);
     const searchTerms = [];
@@ -75,9 +76,12 @@ function resolveBilingualProduct(rawProd, rawNote, prods) {
             if (!term || term.length < 2) continue;
             if (pLower.includes(term.toLowerCase())) score += (term.length >= 3) ? 5 : 2;
         }
-        ['1','2','3','4','5','6','১','২','৩','৪','৫','৬'].forEach(n => {
-            const canonical = NUM_MAP[n];
-            if (combined.includes(n) && (pLower.includes(n) || (canonical && pLower.includes(canonical)))) score += 8;
+        ['1','2','3','4','5','6'].forEach(d => {
+            const bn = EN_TO_BN_NUM[d];
+            const prodHasNum = prodLower.includes(d) || prodLower.includes(bn);
+            const nameHasNum = pLower.includes(d) || pLower.includes(bn);
+            if (prodHasNum && nameHasNum) score += 20;
+            else if (prodHasNum && !nameHasNum) score -= 10;
         });
         if (combined.includes('pink') && pLower.includes('pink')) score += 10;
         if ((combined.includes('coffee') || combined.includes('chocolate')) && (pLower.includes('chocolate') || pLower.includes('চকলেট'))) score += 10;
