@@ -1,11 +1,91 @@
 /**
  * Order Edit & Call Confirmation Module
- * FAANG Grade Architecture - Strictly < 280 lines (Rule 3 Compliant: < 210 safe buffer)
- * Features: Touch Stepper Quantity, Live Recalc, Unified Courier Copy & Realtime DOM Sync
- * @version 3.380.0
+ * FAANG Grade Architecture - Strictly < 240 lines (Rule 3 Compliant: 200-300 lines limit)
+ * Features: 0ms Optimistic Pre-hydration, Auto-Healing CSRF, Touch Stepper, Realtime DOM Sync
+ * @version 3.695.0
  */
 
 window._currentEditingOrder = null;
+
+function preHydrateFromDOM(orderId) {
+    const card = document.querySelector(`[data-order-id="${orderId}"]`);
+    if (!card) return;
+    try {
+        const text = card.innerText || '';
+        const ordMatch = text.match(/#(AR-\d+|ORD-\d+|[A-Z0-9-]+)/i);
+        if (ordMatch) {
+            document.getElementById('modalEditOrderTitle').textContent = `অর্ডার #${ordMatch[1]} এডিট`;
+        }
+        const phoneMatch = text.match(/(01[3-9]\d{8})/);
+        if (phoneMatch) {
+            const pEl = document.getElementById('editCustomerPhone');
+            if (pEl && !pEl.value) pEl.value = phoneMatch[1];
+        }
+        const userIcon = card.querySelector('.fa-user, .fa-user-circle');
+        if (userIcon) {
+            const nameEl = userIcon.closest('div')?.parentElement?.querySelector('p, span');
+            if (nameEl && nameEl.textContent) {
+                const cleanName = nameEl.textContent.trim();
+                const nEl = document.getElementById('editCustomerName');
+                if (nEl && !nEl.value) nEl.value = cleanName;
+            }
+        }
+        const mapIcon = card.querySelector('.fa-map-marker-alt');
+        if (mapIcon) {
+            const addrEl = mapIcon.parentElement?.querySelector('span');
+            if (addrEl && addrEl.textContent) {
+                const cleanAddr = addrEl.textContent.trim();
+                const aEl = document.getElementById('editShippingAddress');
+                if (aEl && !aEl.value) aEl.value = cleanAddr;
+            }
+        }
+    } catch (_) {}
+}
+
+async function fetchOrderDetailsWithAutoHeal(orderId, retryCount = 1) {
+    let token = window.csrfToken || document.querySelector('meta[name="csrf-token"]')?.content || '';
+    const fd = new FormData();
+    fd.append('order_id', orderId);
+    fd.append('csrf_token', token);
+
+    try {
+        const res = await fetch('ajax_get_order_details.php', { method: 'POST', body: fd });
+        if (res.status === 401) {
+            if (typeof showToast === 'function') {
+                showToast('লগইন মেয়াদোত্তীর্ণ। অনুগ্রহ করে আবার লগইন করুন।', 'error');
+            }
+            setTimeout(() => { window.location.href = 'login.php'; }, 1500);
+            return { success: false, auth_expired: true };
+        }
+        const d = await res.json();
+        
+        if (d && d.csrf_token) {
+            window.csrfToken = d.csrf_token;
+            const meta = document.querySelector('meta[name="csrf-token"]');
+            if (meta) meta.content = d.csrf_token;
+        }
+
+        if (d && !d.success && d.message && d.message.includes('টোকেন') && retryCount > 0) {
+            try {
+                const hb = await fetch('api/csrf_heartbeat.php');
+                const hbData = await hb.json();
+                if (hbData?.csrf_token) {
+                    window.csrfToken = hbData.csrf_token;
+                    const meta = document.querySelector('meta[name="csrf-token"]');
+                    if (meta) meta.content = hbData.csrf_token;
+                    return fetchOrderDetailsWithAutoHeal(orderId, retryCount - 1);
+                }
+            } catch (_) {}
+        }
+        return d;
+    } catch (err) {
+        if (retryCount > 0) {
+            await new Promise(r => setTimeout(r, 350));
+            return fetchOrderDetailsWithAutoHeal(orderId, retryCount - 1);
+        }
+        throw err;
+    }
+}
 
 function openEditOrderModal(orderId) {
     const modal = document.getElementById('orderEditModal'), submitBtn = document.getElementById('editSubmitBtn');
@@ -13,17 +93,22 @@ function openEditOrderModal(orderId) {
     if (submitBtn) { submitBtn.disabled = true; submitBtn.classList.add('opacity-50', 'pointer-events-none'); }
 
     document.getElementById('editOrderId').value = orderId;
-    document.getElementById('modalEditOrderSubtitle').textContent = 'অর্ডার ডেটা লোড হচ্ছে...';
+    document.getElementById('modalEditOrderSubtitle').textContent = 'সার্ভার থেকে আইটেম সিঙ্ক হচ্ছে...';
     ['editCustomerName', 'editCustomerPhone', 'editShippingAddress', 'editCustomerSize', 'editCustomerColor', 'editCustomerNote'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
     document.getElementById('editProductRows').innerHTML = '<div class="text-center py-6 text-slate-400"><i class="fas fa-spinner fa-spin mr-1"></i> লোড হচ্ছে...</div>';
+
+    // 1. Instant Optimistic Pre-hydration from Card DOM (0ms)
+    preHydrateFromDOM(orderId);
+
+    // 2. Open Modal cleanly with flex
     modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    modal.style.display = 'flex';
 
-    const fd = new FormData();
-    fd.append('order_id', orderId);
-    fd.append('csrf_token', document.querySelector('meta[name="csrf-token"]')?.content || '');
-
-    fetch('ajax_get_order_details.php', { method: 'POST', body: fd }).then(r => r.json()).then(d => {
+    // 3. Autonomous Fetch with Auto-Heal & Retry
+    fetchOrderDetailsWithAutoHeal(orderId).then(d => {
         if (submitBtn) { submitBtn.disabled = false; submitBtn.classList.remove('opacity-50', 'pointer-events-none'); }
+        if (d?.auth_expired) { closeEditModal(); return; }
         if (d?.success && d.order) {
             const o = d.order;
             window._currentEditingOrder = o;
@@ -53,17 +138,36 @@ function openEditOrderModal(orderId) {
             recalcEditOrderTotal();
         } else {
             showToast(d?.message || 'অর্ডার ডেটা লোড করা সম্ভব হয়নি', 'error');
-            closeEditModal();
+            // If pre-hydrated info exists, keep form open for editing; otherwise close
+            if (!document.getElementById('editCustomerPhone')?.value) {
+                closeEditModal();
+            } else {
+                document.getElementById('modalEditOrderSubtitle').textContent = 'অফলাইন মোড (কার্ড ডাটা সক্রিয়)';
+            }
         }
     }).catch(() => {
         if (submitBtn) { submitBtn.disabled = false; submitBtn.classList.remove('opacity-50', 'pointer-events-none'); }
-        showToast('নেটওয়ার্ক ত্রুটি! অনুগ্রহ করে আবার চেষ্টা করুন।', 'error');
-        closeEditModal();
+        showToast('নেটওয়ার্ক ড্রপ! অফলাইন তথ্যের ভিত্তিতে এডিট চালু আছে।', 'error');
+        if (!document.getElementById('editCustomerPhone')?.value) {
+            closeEditModal();
+        } else {
+            document.getElementById('modalEditOrderSubtitle').textContent = 'অফলাইন মোড (লোকাল ডাটা সক্রিয়)';
+            const rowsContainer = document.getElementById('editProductRows');
+            if (rowsContainer && rowsContainer.innerHTML.includes('লোড হচ্ছে')) {
+                rowsContainer.innerHTML = '';
+                addEditProductRow(null);
+            }
+        }
     });
 }
 
 function closeEditModal() {
-    document.getElementById('orderEditModal')?.classList.add('hidden');
+    const modal = document.getElementById('orderEditModal');
+    if (modal) {
+        modal.classList.remove('flex');
+        modal.classList.add('hidden');
+        modal.style.display = 'none';
+    }
     const submitBtn = document.getElementById('editSubmitBtn');
     if (submitBtn) { submitBtn.disabled = false; submitBtn.classList.remove('opacity-50', 'pointer-events-none'); }
     window._currentEditingOrder = null;
@@ -92,7 +196,7 @@ function saveEditOrder() {
     if (items.length === 0) return showToast('অন্তত একটি পণ্য যোগ করুন', 'error');
 
     const payload = {
-        csrf_token: document.querySelector('meta[name="csrf-token"]')?.content || '',
+        csrf_token: window.csrfToken || document.querySelector('meta[name="csrf-token"]')?.content || '',
         order_id: orderId, customer_name: name, customer_phone: phone, shipping_address: address,
         size: getVal('editCustomerSize'), color: getVal('editCustomerColor'), note: getVal('editCustomerNote'),
         shipping_charge: Number(getVal('editShippingCharge') || 0), discount_amount: Number(getVal('editDiscountAmount') || 0),

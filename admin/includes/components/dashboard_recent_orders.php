@@ -103,7 +103,7 @@ foreach ($recentOrders as $ro) {
         <table class="w-full text-left text-xs whitespace-nowrap">
             <thead class="uppercase tracking-wider border-b border-slate-200/80 bg-slate-50 text-slate-500 font-bold text-[10px]">
                 <tr>
-                    <th class="px-3.5 py-3">অর্ডার ও বয়স</th>
+                    <th class="px-3.5 py-3">অর্ডার ও সময়</th>
                     <th class="px-3.5 py-3">গ্রাহক ও জেলা</th>
                     <th class="px-3.5 py-3">প্রোডাক্ট সংক্ষেপ</th>
                     <th class="px-3.5 py-3">টাকা ও পেমেন্ট</th>

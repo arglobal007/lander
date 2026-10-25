@@ -132,11 +132,12 @@ if (file_put_contents($filePath, $fileContent) === false) {
 
 if ($isRenamed) {
     $oldFilePath = $landingDir . $originalFileName;
-    if (is_file($oldFilePath)) {
-        @unlink($oldFilePath);
-    }
+    // Keep old file as 301 permanent redirect wrapper so running campaigns never drop
+    $stub = "<?php\ndeclare(strict_types=1);\n// Auto 301 Redirect for Active Ad Campaigns\n\$target = '/landing/" . $fileName . "';\n\$p = \$_GET;\nunset(\$p['slug'], \$p['page']);\nif (!empty(\$p)) \$target .= '?' . http_build_query(\$p);\nheader('HTTP/1.1 301 Moved Permanently');\nheader('Location: ' . \$target);\nheader('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');\nexit;\n";
+    @file_put_contents($oldFilePath, $stub);
+
     if ($pdo) {
-        LandingSlugService::migrateDatabaseReferences($pdo, $originalFileName, $fileName);
+        LandingSlugService::migrateDatabaseReferences($pdo, $originalFileName, $fileName, $activeTenantId);
     }
 }
 

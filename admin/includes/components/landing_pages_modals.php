@@ -22,27 +22,32 @@ declare(strict_types=1);
 </div>
 
 <!-- Rename Slug Modal -->
-<div id="renameModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex justify-center items-center">
-    <div class="bg-white p-6 rounded-xl shadow-lg w-96 text-left">
-        <h3 class="text-lg font-bold text-gray-800 mb-1 flex items-center gap-2">
-            <i class="fa-solid fa-pen-to-square text-amber-500"></i> Rename Landing Page Slug
+<div id="renameModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex justify-center items-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 text-left animate-in fade-in zoom-in duration-200">
+        <h3 class="text-base font-bold text-gray-800 mb-1 flex items-center gap-2">
+            <span class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-sm">
+                <i class="fa-solid fa-pen-nib"></i>
+            </span>
+            <span>ল্যান্ডিং পেজের নাম পরিবর্তন (Rename)</span>
         </h3>
-        <p class="text-xs text-gray-500 mb-4">ফাইলের নাম বা স্লাগ পরিবর্তন করলে নতুন লিংক স্বয়ংক্রিয়ভাবে কার্যকর হবে।</p>
+        <p class="text-xs text-gray-500 mb-4">ফাইলের নাম বা স্লাগ পরিবর্তন করলে নতুন সাইট লিংক স্বয়ংক্রিয়ভাবে কার্যকর হবে।</p>
         
         <input type="hidden" id="renameOldFile" value="">
         <div class="mb-3">
             <label class="block text-xs font-semibold text-gray-700 mb-1">বর্তমান ফাইল:</label>
-            <div id="renameCurrentLabel" class="text-xs font-mono bg-gray-100 p-2 rounded text-gray-700 break-all"></div>
+            <div id="renameCurrentLabel" class="text-xs font-mono bg-slate-100 p-2.5 rounded-xl text-slate-800 break-all border border-slate-200"></div>
         </div>
         <div class="mb-4">
-            <label class="block text-xs font-semibold text-gray-700 mb-1">নতুন স্লাগ / নাম:</label>
-            <input type="text" id="renameNewSlugInput" placeholder="e.g. baby-pillow-new-offer" class="w-full text-sm border border-gray-300 rounded-lg p-2 font-mono focus:ring-2 focus:ring-amber-500 focus:outline-none">
-            <div id="renameLivePreview" class="text-xs text-indigo-600 mt-1 font-mono truncate"></div>
+            <label class="block text-xs font-semibold text-gray-700 mb-1">নতুন নাম / স্লাগ:</label>
+            <input type="text" id="renameNewSlugInput" placeholder="যেমন: sukdeb-999-katha-new" class="w-full text-sm border border-gray-300 rounded-xl p-2.5 font-mono focus:ring-2 focus:ring-amber-500 focus:outline-none">
+            <p class="text-[11px] text-gray-400 mt-1">💡 শুধুমাত্র ইংরেজি অক্ষর, সংখ্যা ও হাইফেন (-) ব্যবহার করুন। স্পেস দিলে স্বয়ংক্রিয়ভাবে হাইফেন হবে।</p>
+            <div id="renameLivePreview" class="text-xs text-indigo-600 mt-1 font-mono font-medium truncate"></div>
         </div>
         
-        <div class="flex justify-end gap-2">
-            <button id="cancelRename" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg text-xs font-semibold hover:bg-gray-300 transition">বাতিল</button>
-            <button id="confirmRename" class="px-4 py-2 bg-amber-600 text-white rounded-lg text-xs font-semibold hover:bg-amber-700 transition flex items-center gap-1">
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+            <button id="cancelRename" class="px-4 py-2 bg-slate-100 text-slate-700 rounded-xl text-xs font-semibold hover:bg-slate-200 transition">বাতিল</button>
+            <button id="confirmRename" class="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold shadow-md transition flex items-center gap-1.5 cursor-pointer">
+                <i class="fa-solid fa-check"></i>
                 <span>রিনেম ও সেভ</span>
             </button>
         </div>

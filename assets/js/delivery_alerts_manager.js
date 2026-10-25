@@ -1,7 +1,8 @@
 /**
  * delivery_alerts_manager.js - Front-controller for Delivery-Day Smart Alert Desk
- * Strict Line Limit: strictly < 220 lines (FAANG Modular Rule 3)
- * @version 1.5.0 (SemVer 2.0.0)
+ * Dual-View: Reactive Desktop Table & Tactile Mobile Card Renderer.
+ * Strictly < 210 lines (FAANG Modular Rule 3).
+ * @version 3.531.0
  */
 
 const DeliveryAlertsManager = {
@@ -44,59 +45,108 @@ const DeliveryAlertsManager = {
     },
 
     renderAlerts(list) {
+        const statusConfig = {
+            pending: { label: '⏳ অপেক্ষমান', bg: 'bg-amber-100 text-amber-800' },
+            sent: { label: '📨 প্রেরিত', bg: 'bg-sky-100 text-sky-800' },
+            confirmed: { label: '✅ নিশ্চিতকৃত', bg: 'bg-emerald-100 text-emerald-800' },
+            rescheduled: { label: '📅 রিসিডিউল', bg: 'bg-indigo-100 text-indigo-800' },
+            rto_risk: { label: '🚨 উচ্চ ঝুঁকি', bg: 'bg-rose-100 text-rose-800' }
+        };
+
         const tbody = document.getElementById('alertsTableBody');
-        if (!tbody) return;
-        if (!list || list.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="6" class="p-8 text-center text-slate-400">কোনো ডেলিভারি অ্যালার্ট চালান পাওয়া যায়নি।</td></tr>';
-            return;
+        if (tbody) {
+            if (!list || list.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="p-8 text-center text-slate-400">কোনো ডেলিভারি অ্যালার্ট চালান পাওয়া যায়নি।</td></tr>';
+            } else {
+                tbody.innerHTML = list.map(item => {
+                    const cfg = statusConfig[item.alert_status] || statusConfig.pending;
+                    return `
+                        <tr class="hover:bg-amber-50/30 transition border-b border-stone-100">
+                            <td class="p-4 font-mono font-bold text-slate-900">
+                                <span class="block">${this.escape(item.order_number || ('#ORD-' + item.order_id))}</span>
+                                <span class="text-[10px] text-slate-400 font-normal">ID: #${item.order_id}</span>
+                            </td>
+                            <td class="p-4">
+                                <strong class="text-slate-900 block font-bold">${this.escape(item.customer_name)}</strong>
+                                <span class="text-slate-500 font-mono text-[11px]">${this.escape(item.customer_phone)}</span>
+                            </td>
+                            <td class="p-4">
+                                <span class="px-2 py-0.5 rounded-lg bg-stone-100 text-slate-700 font-bold text-[10px] inline-block mb-1 border border-stone-200">${this.escape(item.courier_name)}</span>
+                                <div class="text-[11px] text-slate-500 font-mono">${this.escape(item.consignment_id || 'ট্র্যাকিং নেই')}</div>
+                            </td>
+                            <td class="p-4 text-center">
+                                <strong class="text-slate-900 font-black text-sm">৳${parseFloat(item.cod_amount || 0).toFixed(2)}</strong>
+                            </td>
+                            <td class="p-4 text-center">
+                                <span class="px-2.5 py-1 rounded-full font-bold text-[10px] ${cfg.bg}">${cfg.label}</span>
+                            </td>
+                            <td class="p-4 text-right">
+                                <div class="flex items-center justify-end gap-1.5">
+                                    <button onclick="DeliveryAlertsManager.sendWhatsAppAlert(${item.id}, '${this.escape(item.wa_url)}')" class="px-2.5 py-1 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white font-bold rounded-lg text-[10px] flex items-center gap-1 shadow-xs transition cursor-pointer">
+                                        <i class="fa-brands fa-whatsapp text-xs"></i> অ্যালার্ট পাঠান
+                                    </button>
+                                    <select onchange="DeliveryAlertsManager.updateAlertStatus(${item.id}, this.value)" class="p-1 rounded-lg border border-stone-300 text-[10px] font-bold bg-white text-slate-700 focus:outline-none">
+                                        <option value="" disabled selected>স্ট্যাটাস...</option>
+                                        <option value="confirmed">✅ কনফার্ম</option>
+                                        <option value="rescheduled">📅 রিসিডিউল</option>
+                                        <option value="rto_risk">🚨 RTO ঝুঁকি</option>
+                                    </select>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
         }
 
-        tbody.innerHTML = list.map(item => {
-            const statusConfig = {
-                pending: { label: '⏳ অপেক্ষমান', bg: 'bg-amber-100 text-amber-800' },
-                sent: { label: '📨 প্রেরিত', bg: 'bg-sky-100 text-sky-800' },
-                confirmed: { label: '✅ নিশ্চিতকৃত', bg: 'bg-emerald-100 text-emerald-800' },
-                rescheduled: { label: '📅 রিসিডিউল', bg: 'bg-indigo-100 text-indigo-800' },
-                rto_risk: { label: '🚨 উচ্চ ঝুঁকি', bg: 'bg-rose-100 text-rose-800' }
-            };
-            const cfg = statusConfig[item.alert_status] || statusConfig.pending;
-
-            return `
-                <tr class="hover:bg-slate-50 transition border-b border-slate-100">
-                    <td class="p-4 font-mono font-bold text-slate-900">
-                        <span class="block">${this.escape(item.order_number || ('#ORD-' + item.order_id))}</span>
-                        <span class="text-[10px] text-slate-400 font-normal">ID: #${item.order_id}</span>
-                    </td>
-                    <td class="p-4">
-                        <strong class="text-slate-900 block font-bold">${this.escape(item.customer_name)}</strong>
-                        <span class="text-slate-500 font-mono text-[11px]">${this.escape(item.customer_phone)}</span>
-                    </td>
-                    <td class="p-4">
-                        <span class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 font-bold text-[10px] inline-block mb-1">${this.escape(item.courier_name)}</span>
-                        <div class="text-[11px] text-slate-500 font-mono">${this.escape(item.consignment_id || 'ট্র্যাকিং নেই')}</div>
-                    </td>
-                    <td class="p-4 text-center">
-                        <strong class="text-slate-900 font-black text-sm">৳${parseFloat(item.cod_amount || 0).toFixed(2)}</strong>
-                    </td>
-                    <td class="p-4 text-center">
-                        <span class="px-2.5 py-1 rounded-full font-bold text-[10px] ${cfg.bg}">${cfg.label}</span>
-                    </td>
-                    <td class="p-4 text-right">
-                        <div class="flex items-center justify-end gap-1.5">
-                            <button onclick="DeliveryAlertsManager.sendWhatsAppAlert(${item.id}, '${this.escape(item.wa_url)}')" class="px-2.5 py-1 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-lg text-[10px] flex items-center gap-1 shadow-xs transition">
-                                <i class="fa-brands fa-whatsapp"></i> অ্যালার্ট পাঠান
-                            </button>
-                            <select onchange="DeliveryAlertsManager.updateAlertStatus(${item.id}, this.value)" class="p-1 rounded-lg border border-slate-200 text-[10px] font-bold bg-white text-slate-700 focus:outline-none">
-                                <option value="" disabled selected>স্ট্যাটাস...</option>
-                                <option value="confirmed">✅ কনফার্ম</option>
-                                <option value="rescheduled">📅 রিসিডিউল</option>
-                                <option value="rto_risk">🚨 RTO ঝুঁকি</option>
-                            </select>
+        const mob = document.getElementById('alertsMobileCards');
+        if (mob) {
+            if (!list || list.length === 0) {
+                mob.innerHTML = '<div class="py-12 text-center text-slate-400 bg-stone-50 rounded-xl border border-dashed border-stone-200 text-xs font-bold">কোনো ডেলিভারি অ্যালার্ট চালান পাওয়া যায়নি।</div>';
+            } else {
+                mob.innerHTML = list.map(item => {
+                    const cfg = statusConfig[item.alert_status] || statusConfig.pending;
+                    return `
+                        <div class="p-3.5 rounded-xl border border-stone-200 bg-white shadow-2xs space-y-2.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <div>
+                                    <span class="font-mono font-bold text-slate-900 text-xs block">${this.escape(item.order_number || ('#ORD-' + item.order_id))}</span>
+                                    <span class="text-[10px] text-slate-400">ID: #${item.order_id}</span>
+                                </div>
+                                <span class="px-2 py-0.5 rounded-full font-bold text-[10px] ${cfg.bg}">${cfg.label}</span>
+                            </div>
+                            <div class="text-xs space-y-1">
+                                <div class="flex items-center justify-between">
+                                    <strong class="text-slate-800">${this.escape(item.customer_name)}</strong>
+                                    <a href="tel:${this.escape(item.customer_phone)}" class="text-blue-600 font-mono text-[11px] font-bold hover:underline flex items-center gap-1">
+                                        <i class="fa-solid fa-phone text-[10px]"></i> ${this.escape(item.customer_phone)}
+                                    </a>
+                                </div>
+                                <div class="flex items-center justify-between text-[11px] text-slate-500">
+                                    <span class="px-1.5 py-0.5 rounded bg-stone-100 text-slate-700 font-bold text-[10px] border border-stone-200">${this.escape(item.courier_name)}</span>
+                                    <span class="font-mono">${this.escape(item.consignment_id || 'ট্র্যাকিং নেই')}</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between py-1.5 px-2.5 bg-stone-50 rounded-lg border border-stone-100 text-xs">
+                                <span class="text-slate-500 font-medium">প্রদেয় COD বিল:</span>
+                                <span class="font-mono font-black text-slate-900 text-sm">৳${parseFloat(item.cod_amount || 0).toFixed(2)}</span>
+                            </div>
+                            <div class="flex items-center gap-2 pt-1 border-t border-stone-100">
+                                <button onclick="DeliveryAlertsManager.sendWhatsAppAlert(${item.id}, '${this.escape(item.wa_url)}')" class="flex-1 py-1.5 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white font-bold rounded-lg text-xs flex items-center justify-center gap-1.5 shadow-xs transition active:scale-95 cursor-pointer">
+                                    <i class="fa-brands fa-whatsapp text-sm"></i> অ্যালার্ট পাঠান
+                                </button>
+                                <select onchange="DeliveryAlertsManager.updateAlertStatus(${item.id}, this.value)" class="p-1.5 rounded-lg border border-stone-300 text-xs font-bold bg-white text-slate-700 focus:outline-none">
+                                    <option value="" disabled selected>স্ট্যাটাস...</option>
+                                    <option value="confirmed">✅ কনফার্ম</option>
+                                    <option value="rescheduled">📅 রিসিডিউল</option>
+                                    <option value="rto_risk">🚨 RTO ঝুঁকি</option>
+                                </select>
+                            </div>
                         </div>
-                    </td>
-                </tr>
-            `;
-        }).join('');
+                    `;
+                }).join('');
+            }
+        }
     },
 
     async sendWhatsAppAlert(alertId, waUrl) {
@@ -138,8 +188,8 @@ const DeliveryAlertsManager = {
         this.activeStatus = status;
         document.querySelectorAll('.alert-tab-btn').forEach(btn => {
             const isActive = btn.dataset.status === status;
-            btn.className = `alert-tab-btn px-3 py-1.5 rounded-xl font-bold transition ${
-                isActive ? 'bg-slate-900 text-white' : 'bg-white text-slate-600 hover:text-slate-900 border border-slate-200'
+            btn.className = `alert-tab-btn px-3 py-1.5 rounded-lg font-bold transition ${
+                isActive ? 'bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow-xs' : 'bg-stone-100 text-slate-700 hover:bg-stone-200'
             }`;
         });
         this.fetchAlerts();

@@ -31,7 +31,17 @@ $assignedTrackingProfileId = $ctx['assigned_tracking_profile_id'];
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<h1 id="editor-page-title" class="text-2xl font-bold text-gray-800 mb-4"><?= $pageTitle ?></h1>
+<div class="flex items-center justify-between mb-4 flex-wrap gap-3">
+    <h1 id="editor-page-title" class="text-2xl font-bold text-gray-800"><?= $pageTitle ?></h1>
+    <div class="flex items-center gap-2">
+        <a href="landing_pages.php" class="px-3.5 py-2 rounded-lg border border-gray-300 text-gray-700 bg-white hover:bg-gray-50 text-xs font-semibold shadow-xs transition">
+            <i class="fa-solid fa-arrow-left mr-1"></i> ল্যান্ডিং পেজ তালিকা
+        </a>
+        <button type="button" id="top-save-page-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2 rounded-lg text-xs shadow-md transition flex items-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-cloud-arrow-up"></i> <span>সেভ করুন</span>
+        </button>
+    </div>
+</div>
 <div id="save-feedback" class="hidden mb-4 rounded-lg border px-4 py-3 text-sm" role="status"></div>
 
 <!-- External CDN Dependencies: Sortable loaded before Monaco AMD loader -->

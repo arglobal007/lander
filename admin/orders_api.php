@@ -15,6 +15,7 @@ require_once __DIR__ . '/orders_service.php';
 require_once __DIR__ . '/includes/controllers/orders/order_api_crud_controller.php';
 require_once __DIR__ . '/includes/controllers/orders/order_api_dispatch_controller.php';
 require_once __DIR__ . '/includes/controllers/orders/order_api_fraud_controller.php';
+require_once dirname(__DIR__) . '/includes/services/autonomous_sync_worker.php';
 
 baby_katha_require_admin();
 
@@ -28,6 +29,7 @@ if (!is_array($payload)) {
 
 $action = baby_katha_array_string($payload, 'action');
 $pdo = baby_katha_db();
+AutonomousSyncWorker::sweepIfNeeded($pdo);
 $currentAdmin = baby_katha_current_admin() ?? [];
 $scope = lander_orders_scope($pdo, $currentAdmin);
 
@@ -123,10 +125,17 @@ try {
         case 'get_courier_tracking':
             OrderApiDispatchController::handleGetCourierTracking($pdo, $payload, $respond);
             break;
+        case 'cancel_courier_pickup':
+            require_once __DIR__ . '/includes/controllers/orders/order_api_courier_canceller.php';
+            OrderApiCourierCanceller::handleCancelPickup($pdo, $scope, $currentAdmin, $payload, $respond);
+            break;
 
         // Fraud & Risk Radar
         case 'check_fraud':
             OrderApiFraudController::handleCheckFraud($pdo, $payload, $respond);
+            break;
+        case 'batch_check_fraud':
+            OrderApiFraudController::handleBatchCheckFraud($pdo, $payload, $respond);
             break;
         case 'ban_fraud':
             OrderApiFraudController::handleBanFraud($pdo, $currentAdmin, $payload, $respond);

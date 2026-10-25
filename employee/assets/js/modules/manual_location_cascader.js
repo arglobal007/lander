@@ -210,11 +210,8 @@ async function parseAndFillManualOrder() {
             await setManualDistrictAndThana(district, thana || '');
         }
 
-        const isDhaka = /dhaka|ঢাকা/i.test(district) || /dhaka|ঢাকা|মিরপুর|ধানমন্ডি|উত্তরা|গুলশান|বনানী|বাড্ডা|মোহাম্মদপুর|যাত্রাবাড়ী/i.test(fullAddr || text);
         const shipEl = document.getElementById('moShippingCharge');
-        if (shipEl) {
-            shipEl.value = isDhaka ? '60' : '120';
-        }
+        if (shipEl) shipEl.value = '0';
 
         const attrs = detectEmpAttributes(text);
         const sizeEl = document.getElementById('moSize');
@@ -233,13 +230,14 @@ async function parseAndFillManualOrder() {
         // Product matching
         const matchedProd = matchProductForEmpOrder(text, p.product_name);
         const rows = document.querySelectorAll('#moProductRows .mo-item-row');
-        if (rows.length > 0 && matchedProd) {
+        if (rows.length > 0) {
             const firstRow = rows[0];
             const sel = firstRow.querySelector('.mo-prod-select');
             const qty = firstRow.querySelector('.mo-prod-qty');
             const pr = firstRow.querySelector('.mo-prod-price');
-            if (sel) sel.value = String(matchedProd.id);
-            if (pr) pr.value = String(matchedProd.price);
+            if (matchedProd && sel) sel.value = String(matchedProd.id);
+            if (p.amount > 0 && pr) pr.value = String(p.amount);
+            else if (matchedProd && pr) pr.value = String(matchedProd.price);
             if (qty && p.quantity > 0) qty.value = String(p.quantity);
         }
 

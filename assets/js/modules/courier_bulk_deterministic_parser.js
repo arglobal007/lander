@@ -84,9 +84,15 @@
     }
 
     const ADDR_HINTS = /(রোড|বাড়ি|হোল্ডিং|ফ্ল্যাট|বাজার|পাড়া|গ্রাম|থানা|উপজেলা|জেলা|ঢাকা|চট্টগ্রাম|খুলনা|বরিশাল|রাজশাহী|রংপুর|সিলেট|ময়মনসিংহ|road|house|holding|flat|bazar|thana|district|dhaka|ctg)/i;
-    const PRODUCT_LINE_RE = /(\b(?:pcs?|pis|piece|pieces|pack|packet|packs|set|combo|box|bottle|jar|kg|gm|gram|ml|ltr|size|pant|pants|diaper|daiper|napkin|oil|cream|soap|shampoo|lotion|powder|tshirt|shirt|panjabi|saree|kurti|honey|pillow|balis|methi|gain|iqra|book|blanket)\b|পিস|পিসিস|টা|টি|সাইজ|সেট|কম্বো|তেল|ক্রিম|সাবান|প্যান্ট|ডায়াপার|ডায়াপার|ডায়পার|বালিশ|মধু|শাড়ি|পাঞ্জাবি|মেথি|গেইন|ইকরা|বই|কম্বল|প্রোডাক্ট|পণ্য|আইটেম)/i;
+    const PRODUCT_LINE_RE = /(\b(?:pcs?|pis|piece|pieces|pack|packet|packs|set|combo|box|bottle|jar|kg|gm|gram|ml|ltr|size|pant|pants|diaper|daiper|diper|daipar|dayaper|dp|napkin|oil|cream|soap|shampoo|lotion|powder|tshirt|shirt|panjabi|saree|kurti|honey|pillow|balis|methi|gain|iqra|book|blanket|bed|sheet|bedsheet)\b|পিস|পিসিস|টা|টি|সাইজ|সেট|কম্বো|তেল|ক্রিম|সাবান|প্যান্ট|ডায়াপার|ডায়াপার|ডায়পার|ডিপি|বালিশ|মধু|শাড়ি|পাঞ্জাবি|মেথি|গেইন|ইকরা|বই|কম্বল|বেডশিট|চাদর|বেড|মশারি|প্রোডাক্ট|পণ্য|আইটেম)/i;
     const looksLikeAddress = line => !NOTE_LINE_RE.test(line) && (ADDR_HINTS.test(line) || (line.match(/,/g) || []).length >= 2 || (line.length >= 25 && !extractPhones(line).length && extractAmount(line) === null));
     const looksLikeName = line => !COLOR_WORDS_RE.test(line.trim()) && !extractPhones(line).length && extractAmount(line) === null && extractBareAmount(line) === null && !looksLikeAddress(line) && line.length <= 60 && line.trim().split(/\s+/).length <= 6 && /[A-Za-zঀ-৿]/.test(line);
+
+    function extractSizeAndColor(text) {
+        const sm = (text || '').match(/(?:সাইজ|size)\s*[:：\-=]?\s*([^\n\r,|;।]+)|\b(?:free\s*size|small|medium|large|extra\s*large|xs|s|m|l|xl|xxl|xxxl|\d{1,2}\s*(?:inch|ইঞ্চি|মাস|বছর|months|years)|[234]\d)\b/i);
+        const cm = (text || '').match(/(?:কালার|রং|রঙ|color)\s*[:：\-=]?\s*([^\n\r,|;।]+)|\b(?:coffee|pink|chocolate|black|white|blue|green|red|yellow|golden|orange|navy|maroon|ash|grey|purple|violet|rose|skin|cream|চকলেট|পিঙ্ক|কালো|সাদা|নীল|লাল|হলুদ|মেরুন|গোলাপী|আকাশি)\b/i);
+        return { size: sm ? (sm[1] || sm[0]).trim() : '', color: cm ? (cm[1] || cm[0]).trim() : '' };
+    }
 
     function parseSingleParcel(rawBlock, idx) {
         const exploded = explodeInlineLabels(rawBlock.trim());
@@ -175,11 +181,13 @@
         if (!address || address.length < 5) { health = 'problem'; issues.push('ঠিকানা অসম্পূর্ণ'); }
         if (amount <= 0) { if (health !== 'problem') health = 'warning'; issues.push('COD টাকার পরিমাণ ০'); }
         if (!customerName) { customerName = 'গ্রাহক'; issues.push('নাম পাওয়া যায়নি'); }
+        const { size, color } = extractSizeAndColor(exploded);
 
         return {
             id: idx + 1, customer_name: customerName, customer_phone: primaryPhone, secondary_phone: secondaryPhone,
             shipping_address: address, district: district, thana: thana, amount: amount, quantity: quantity,
-            product_name: product, note: noteParts.join(' | '), health: health, issues: issues, raw_text: rawBlock
+            product_name: product, size: size, color: color,
+            note: noteParts.join(' | '), health: health, issues: issues, raw_text: rawBlock
         };
     }
 
@@ -200,5 +208,5 @@
         return { total: rows.length, stats: { total: rows.length, ready, warnings, problems }, rows };
     }
 
-    return { bnToEnDigits, normalizeBDPhone, extractPhones, stripPhoneFromAddress, parseSingleParcel, parseSingle: parseSingleParcel, parseBulk };
+    return { bnToEnDigits, normalizeBDPhone, extractPhones, stripPhoneFromAddress, extractSizeAndColor, parseSingleParcel, parseSingle: parseSingleParcel, parseBulk };
 }));

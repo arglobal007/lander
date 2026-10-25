@@ -32,6 +32,19 @@ function renderProfiles(list = profiles) {
             ? `<span class="px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-900 text-white flex items-center gap-1" title="TikTok Active"><i class="fa-brands fa-tiktok"></i> TikTok</span>` 
             : '';
 
+        const testCodeBadge = p.test_event_code 
+            ? `<div class="text-[10px] font-mono text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200/80 font-bold flex items-center gap-1"><i class="fa-solid fa-flask text-[9px]"></i> Test: <span class="select-all font-black">${p.test_event_code}</span></div>` 
+            : '';
+
+        const pixelSnippet = p.pixel_id 
+            ? `<div class="space-y-1.5">
+                <div class="text-[11px] font-mono text-slate-600 font-bold flex items-center justify-between bg-slate-50 px-2 py-1 rounded-lg border border-slate-200/60 flex-wrap gap-1">
+                    <span class="flex items-center gap-1.5"><i class="fa-solid fa-hashtag text-[10px] text-orange-500"></i> Pixel: <span class="text-slate-900 select-all font-black">${p.pixel_id}</span></span>
+                    ${testCodeBadge}
+                </div>
+               </div>`
+            : `<div class="text-[11px] text-slate-400 font-medium italic">কোনো পিক্সেল আইডি নেই</div>`;
+
         return `
             <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs hover:shadow-md transition flex flex-col justify-between gap-4 group">
                 <div class="space-y-2">
@@ -40,6 +53,7 @@ function renderProfiles(list = profiles) {
                         <div class="flex items-center gap-1.5 flex-wrap">${metaBadge}${googleBadge}${tiktokBadge}</div>
                     </div>
                     <h3 class="font-extrabold text-sm text-slate-900 group-hover:text-orange-600 transition leading-snug break-words">${p.name}</h3>
+                    ${pixelSnippet}
                 </div>
                 <div class="flex items-center justify-between pt-3 border-t border-slate-100">
                     <span class="text-[11px] text-slate-400 font-semibold flex items-center gap-1"><i class="fa-solid fa-circle-check text-emerald-500 text-[10px]"></i> রেডি</span>

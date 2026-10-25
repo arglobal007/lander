@@ -50,7 +50,8 @@ function addAdminMoProductRow() {
 }
 
 function setAdminMoShipping(fee) {
-    document.getElementById('adminMoShipping').value = fee;
+    const el = document.getElementById('adminMoShipping');
+    if (el) el.value = 0;
     recalcAdminMoTotal();
 }
 
@@ -61,13 +62,13 @@ function recalcAdminMoTotal() {
         const p = Math.max(0, Number(r.querySelector('.admin-mo-pr')?.value || 0));
         subtotal += (q * p);
     });
-    const ship = Math.max(0, Number(document.getElementById('adminMoShipping')?.value || 0));
     const disc = Math.max(0, Number(document.getElementById('adminMoDiscount')?.value || 0));
-    const total = Math.max(0, subtotal + ship - disc);
+    const total = Math.max(0, subtotal - disc);
 
-    document.getElementById('adminMoSubtotalDisplay').textContent = '৳' + subtotal.toLocaleString();
-    document.getElementById('adminMoShippingDisplay').textContent = ship <= 0 ? 'Free (৳0)' : '+৳' + ship.toLocaleString();
-    document.getElementById('adminMoTotalDisplay').textContent = '৳' + total.toLocaleString();
+    const subEl = document.getElementById('adminMoSubtotalDisplay');
+    if (subEl) subEl.textContent = '৳' + subtotal.toLocaleString();
+    const totEl = document.getElementById('adminMoTotalDisplay');
+    if (totEl) totEl.textContent = '৳' + total.toLocaleString();
 }
 
 function onAdminMoPhoneInput(phone) {

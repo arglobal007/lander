@@ -44,23 +44,26 @@ function updateMegaLiveCounter() {
 }
 
 const BANGLISH_PROD_MAP = {
-    'balis': ['বালিশ', 'pillow', 'pellow'], 'balish': ['বালিশ', 'pillow', 'pellow'],
-    'pillow': ['বালিশ', 'pillow', 'pellow'], 'pellow': ['বালিশ', 'pillow', 'pellow'],
-    'diaper': ['ডায়াপার', 'ডায়াপার', 'ডায়পার', 'diaper', 'daiper'], 'daiper': ['ডায়াপার', 'ডায়াপার', 'ডায়পার'],
-    'ডায়পার': ['diaper', 'ডায়াপার', 'ডায়াপার', 'প্যান্ট'],
-    'pant': ['প্যান্ট', 'pant'], 'katha': ['কাথা', 'কাঁথা', 'nakshi'], 'oil': ['তেল', 'oil'], 'honey': ['মধু', 'honey'],
+    'balis': ['বালিশ', 'pillow', 'pellow', 'হেড গার্ড'], 'balish': ['বালিশ', 'pillow', 'pellow', 'হেড গার্ড'],
+    'pillow': ['বালিশ', 'pillow', 'pellow', 'হেড গার্ড'], 'pellow': ['বালিশ', 'pillow', 'pellow', 'হেড গার্ড'],
+    'diaper': ['ডায়াপার', 'ডায়াপার', 'ডায়পার', 'diaper', 'daiper', 'প্যান্ট', 'dp'], 'daiper': ['ডায়াপার', 'ডায়াপার', 'ডায়পার', 'dp'],
+    'diper': ['ডায়াপার', 'ডায়াপার', 'ডায়পার', 'dp'], 'dayaper': ['ডায়াপার', 'ডায়াপার', 'ডায়পার', 'dp'],
+    'dp': ['ডায়াপার', 'ডায়াপার', 'ডায়পার', 'প্যান্ট', 'diaper'], 'ডিপি': ['ডায়াপার', 'ডায়াপার', 'ডায়পার', 'প্যান্ট', 'diaper'],
+    'ডায়পার': ['diaper', 'ডায়াপার', 'ডায়াপার', 'প্যান্ট', 'dp'], 'pant': ['প্যান্ট', 'pant'],
+    'katha': ['কাথা', 'কাঁথা', 'nakshi'], 'oil': ['তেল', 'oil'], 'honey': ['মধু', 'honey'],
     'methi': ['মেথি', 'methi'], 'gain': ['গেইন', 'gain master'], 'master': ['গেইন মাস্টার'],
-    'iqra': ['ইকরা', 'iqra'], 'book': ['বই', 'book', 'ইকরা'], 'blanket': ['কম্বল', 'blanket'], 'sheet': ['চাদর', 'bedsheet', 'বেডশিট']
+    'iqra': ['ইকরা', 'iqra'], 'book': ['বই', 'book', 'ইকরা'], 'blanket': ['কম্বল', 'blanket'],
+    'sheet': ['চাদর', 'bedsheet', 'বেডশিট', 'স্লিপিং', 'বেড'], 'bedsheet': ['চাদর', 'bedsheet', 'বেডশিট', 'স্লিপিং', 'বেড'],
+    'বেডশিট': ['চাদর', 'bedsheet', 'বেডশিট', 'স্লিপিং', 'বেড', 'মশারি'], 'বেড': ['বেড', 'bed', 'স্লিপিং', 'মশারি', 'চাদর'],
+    'bed': ['বেড', 'bed', 'স্লিপিং', 'মশারি', 'চাদর']
 };
 const EN_TO_BN_NUM = {'1':'১','2':'২','3':'৩','4':'৪','5':'৫','6':'৬'};
 
-function resolveBilingualProduct(rawProd, rawNote, prods) {
+function resolveBilingualProduct(rawProd, rawNote, prods, rawAmount = 0) {
     if (!prods || !prods.length) return null;
-    const prodLower = (rawProd || '').toLowerCase();
-    const combined = (prodLower + ' ' + (rawNote || '')).toLowerCase();
-    if (!combined.trim()) return null;
-    const clean = combined.replace(/[-_]/g, ' '), tokens = clean.split(/\s+/).filter(Boolean);
-    const searchTerms = [];
+    const prodLower = (rawProd || '').toLowerCase(), combined = (prodLower + ' ' + (rawNote || '')).toLowerCase();
+    if (!combined.trim() && !(rawAmount > 0)) return null;
+    const clean = combined.replace(/[-_]/g, ' '), tokens = clean.split(/\s+/).filter(Boolean), searchTerms = [];
     tokens.forEach(t => {
         searchTerms.push(t);
         const bare = t.replace(/\d+/g, '');
@@ -77,12 +80,11 @@ function resolveBilingualProduct(rawProd, rawNote, prods) {
             if (pLower.includes(term.toLowerCase())) score += (term.length >= 3) ? 5 : 2;
         }
         ['1','2','3','4','5','6'].forEach(d => {
-            const bn = EN_TO_BN_NUM[d];
-            const prodHasNum = prodLower.includes(d) || prodLower.includes(bn);
-            const nameHasNum = pLower.includes(d) || pLower.includes(bn);
+            const bn = EN_TO_BN_NUM[d], prodHasNum = prodLower.includes(d) || prodLower.includes(bn), nameHasNum = pLower.includes(d) || pLower.includes(bn);
             if (prodHasNum && nameHasNum) score += 20;
             else if (prodHasNum && !nameHasNum) score -= 10;
         });
+        if (rawAmount > 0 && Math.abs((parseFloat(p.price) || 0) - rawAmount) < 1) score += 25;
         if (combined.includes('pink') && pLower.includes('pink')) score += 10;
         if ((combined.includes('coffee') || combined.includes('chocolate')) && (pLower.includes('chocolate') || pLower.includes('চকলেট'))) score += 10;
         if (combined.includes('black') && (pLower.includes('black') || pLower.includes('ব্ল্যাক'))) score += 10;
@@ -146,22 +148,29 @@ function parseMegaBatch() {
         parsed.rows.forEach(r => { if (r.customer_phone) phoneFreq[r.customer_phone] = (phoneFreq[r.customer_phone] || 0) + 1; });
 
         parsedBatchRows = parsed.rows.map((r, idx) => {
-            let pId = cfg.default_product_id || 0, pName = defProd?.name || '';
-            if (!pId) {
-                const matched = resolveBilingualProduct(r.product_name, r.note, prods);
-                if (matched) { pId = matched.id; pName = matched.name; }
-                else if (r.product_name) {
-                    const m = prods.find(p => p.name.toLowerCase().includes(r.product_name.toLowerCase()) || r.product_name.toLowerCase().includes(p.name.toLowerCase()));
-                    if (m) { pId = m.id; pName = m.name; }
-                }
+            let pId = 0, pName = '';
+            const matched = resolveBilingualProduct(r.product_name, r.note, prods, r.amount);
+            if (matched) { pId = matched.id; pName = matched.name; }
+            else if (r.product_name) {
+                const m = prods.find(p => p.name.toLowerCase().includes(r.product_name.toLowerCase()) || r.product_name.toLowerCase().includes(p.name.toLowerCase()));
+                if (m) { pId = m.id; pName = m.name; }
             }
+            if (!pId && r.amount > 0) {
+                const priceMatch = prods.filter(p => Math.abs((parseFloat(p.price) || 0) - r.amount) < 1);
+                if (priceMatch.length === 1) { pId = priceMatch[0].id; pName = priceMatch[0].name; }
+            }
+            if (!pId && cfg.default_product_id) { pId = cfg.default_product_id; pName = defProd?.name || ''; }
+            if (!pId && prods.length === 1) { pId = prods[0].id; pName = prods[0].name; }
             const unitPrice = pId ? (parseFloat(prods.find(p => p.id == pId)?.price) || 0) : defPrice;
             const finalAmt = (r.amount && r.amount > 0) ? r.amount : (unitPrice > 0 ? unitPrice * (r.quantity || 1) : 0);
+            let noteFormatted = r.note || '';
+            if (r.size && !noteFormatted.includes(r.size)) noteFormatted = `[সাইজ: ${r.size}] ` + noteFormatted;
+            if (r.color && !noteFormatted.includes(r.color)) noteFormatted = `[কালার: ${r.color}] ` + noteFormatted;
 
             return {
                 id: idx + 1, customer_name: r.customer_name || 'গ্রাহক', customer_phone: r.customer_phone || '', secondary_phone: r.secondary_phone || '',
                 shipping_address: r.shipping_address || '', district: r.district || '', thana: r.thana || 'সদর', quantity: r.quantity || 1,
-                amount: finalAmt, product_id: pId, product_name: pName, note: r.note || '',
+                amount: finalAmt, product_id: pId, product_name: pName, size: r.size || '', color: r.color || '', note: noteFormatted.trim(),
                 in_batch_dup: (phoneFreq[r.customer_phone] || 0) > 1, existing_dup: null, issues: r.issues || [], raw_text: r.raw_text || '',
                 is_valid: Boolean(r.customer_phone && /^01[3-9]\d{8}$/.test(r.customer_phone) && (r.shipping_address || '').length >= 3 && r.district && pId)
             };
@@ -248,6 +257,20 @@ document.addEventListener('DOMContentLoaded', () => {
         if (saved && el.querySelector(`option[value="${saved}"]`)) el.value = saved;
         el.addEventListener('change', () => {
             if (el.value) localStorage.setItem('kb_wizard_' + id, el.value);
+            if (id === 'batchDefaultProduct' && Array.isArray(parsedBatchRows) && parsedBatchRows.length) {
+                const sId = parseInt(el.value || '0', 10);
+                const pObj = (window._wizardProducts || []).find(p => p.id == sId);
+                if (pObj) {
+                    parsedBatchRows.forEach(row => {
+                        if (!row.product_id || !row.is_valid) {
+                            row.product_id = pObj.id; row.product_name = pObj.name;
+                            if (!row.amount || row.amount <= 0) row.amount = (parseFloat(pObj.price) || 0) * (row.quantity || 1);
+                            row.is_valid = Boolean(row.customer_phone && /^01[3-9]\d{8}$/.test(row.customer_phone) && (row.shipping_address || '').length >= 3 && row.district && row.product_id);
+                        }
+                    });
+                    updateMegaCounters(); renderParsedCards();
+                }
+            }
         });
     });
     const megaEl = document.getElementById('megaPasteInput'); if (!megaEl) return;

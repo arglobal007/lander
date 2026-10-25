@@ -27,11 +27,16 @@
                     <label for="filename" class="block text-sm font-medium text-gray-700">File Name (স্লাগ / ফাইলের নাম)</label>
                     <span class="text-xs bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full font-medium">✏️ যেকোনো সময় এডিটযোগ্য</span>
                 </div>
-                <input type="text" name="filename" id="filename" value="<?= htmlspecialchars($fileName) ?>" placeholder="e.g., baby-pillow-offer.php" class="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:ring-indigo-500 focus:border-indigo-500 font-mono" required>
+                <div class="mt-1 flex items-center gap-1.5">
+                    <input type="text" name="filename" id="filename" value="<?= htmlspecialchars($fileName) ?>" placeholder="e.g., baby-pillow-offer.php" class="block flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:ring-indigo-500 focus:border-indigo-500 font-mono" required>
+                    <button type="button" id="quick-rename-btn" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition active:scale-95 cursor-pointer" title="সরাসরি নাম পরিবর্তন ও সেভ">
+                        <i class="fa-solid fa-bolt"></i> <span>রিনেম ও সেভ</span>
+                    </button>
+                </div>
                 <input type="hidden" name="original_filename" id="original_filename" value="<?= htmlspecialchars($fileName) ?>">
                 <div class="mt-1.5 flex flex-col gap-0.5 text-xs">
                     <span id="live-slug-preview" class="text-indigo-600 font-mono font-medium truncate">🔗 লিংক: /landing/<?= htmlspecialchars($fileName) ?></span>
-                    <span class="text-gray-500">💡 নাম পরিবর্তন করে সেভ দিলেই স্বয়ংক্রিয়ভাবে নতুন লাইভ লিংক কার্যকর হবে।</span>
+                    <span class="text-gray-500">💡 নাম পরিবর্তন করে 'রিনেম ও সেভ' বাটনে ক্লিক করলেই স্বয়ংক্রিয়ভাবে নতুন লাইভ লিংক কার্যকর হবে।</span>
                 </div>
             </div>
 

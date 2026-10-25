@@ -17,6 +17,11 @@ if (!function_exists('lander_ensure_checkout_snippet')) {
             return $htmlDocument;
         }
 
+        // Safety Guard: Never append checkout snippet to pure PHP redirect/utility scripts without HTML tags
+        if (stripos($htmlDocument, '<body') === false && stripos($htmlDocument, '<html') === false) {
+            return $htmlDocument;
+        }
+
         $snippet = "\n<!-- section:start -->\n<section id=\"checkout\" class=\"scroll-mt-6\">\n<?php\nrequire_once __DIR__ . '/../includes/landing_checkout_helper.php';\nbaby_katha_render_landing_checkout(__FILE__);\n?>\n</section>\n<!-- section:end -->\n";
 
         $bodyEndPos = strripos($htmlDocument, '</body>');

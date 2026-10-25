@@ -36,6 +36,10 @@ class EmployeeAdminService
         foreach ($landingPageIds as $lpId) {
             $ins->execute(['emp_id' => $employeeId, 'lp_id' => $lpId]);
         }
+
+        // Autonomous Order Ownership Sync: Instantly sync all unfulfilled/admin orders to the assigned staff
+        require_once dirname(__DIR__, 3) . '/includes/services/landing_order_sync_service.php';
+        LandingOrderSyncService::syncOrdersForLandingPages($pdo, $landingPageIds);
     }
 
     /**

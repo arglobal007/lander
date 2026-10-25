@@ -63,6 +63,10 @@ try {
             $pdo->prepare("UPDATE orders SET status = 'courier', courier_provider = ?, consignment_id = ?, courier_tracking_code = ?, courier_status = 'in_transit', dispatched_at = COALESCE(dispatched_at, NOW()) WHERE id = ?")
                 ->execute([$provider, $cid, $cid, $orderId]);
             CourierDispatchService::logAction($pdo, $orderId, $provider, $cid, $cid, 'manual_cid', 'in_transit', $actorName);
+            try {
+                require_once __DIR__ . '/../includes/services/fast_transient_cache.php';
+                FastTransientCache::forgetTenant($tenantId);
+            } catch (Throwable $e) {}
             echo json_encode(['success' => true, 'message' => "Order #{$orderId}-এ Consignment ID ({$cid}) যুক্ত হয়েছে!"]);
             break;
 

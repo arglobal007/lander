@@ -89,6 +89,12 @@ if (!function_exists('lander_assign_employees_to_landing')) {
             }
             $landingPageId = (int)$landingPageIds[0];
 
+            // Autonomous Order Ownership Sync: Instantly sync all unfulfilled/admin orders to the assigned staff
+            if (!empty($cleanedIds)) {
+                require_once dirname(__DIR__, 3) . '/includes/services/landing_order_sync_service.php';
+                LandingOrderSyncService::syncOrdersForLandingPages($pdo, $landingPageIds, $tenantId);
+            }
+
             $assigned = [];
             if (!empty($cleanedIds)) {
                 $placeholders = implode(',', array_fill(0, count($cleanedIds), '?'));

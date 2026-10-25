@@ -56,18 +56,24 @@
         const prodEl = document.getElementById('s_product');
         let selectedProdPrice = 0;
         if (prodEl) {
-            let pId = r.product_id || (cfg && cfg.default_product_id) || 0;
-            if (!pId && r.product_name) {
-                const prods = (typeof window !== 'undefined' && Array.isArray(window._wizardProducts)) ? window._wizardProducts : [];
+            let pId = r.product_id || 0;
+            const prods = (typeof window !== 'undefined' && Array.isArray(window._wizardProducts)) ? window._wizardProducts : [];
+            if (!pId) {
                 const resolver = (typeof root.resolveBilingualProduct === 'function') ? root.resolveBilingualProduct : (typeof window !== 'undefined' ? window.resolveBilingualProduct : null);
                 if (typeof resolver === 'function') {
-                    const matched = resolver(r.product_name, r.note, prods);
+                    const matched = resolver(r.product_name, r.note, prods, r.amount);
                     if (matched) pId = matched.id;
                 }
-                if (!pId) {
+                if (!pId && r.product_name) {
                     const m = prods.find(item => item.name.toLowerCase().includes(r.product_name.toLowerCase()) || r.product_name.toLowerCase().includes(item.name.toLowerCase()));
                     if (m) pId = m.id;
                 }
+                if (!pId && r.amount > 0) {
+                    const priceMatch = prods.filter(p => Math.abs((parseFloat(p.price) || 0) - r.amount) < 1);
+                    if (priceMatch.length === 1) pId = priceMatch[0].id;
+                }
+                if (!pId && cfg && cfg.default_product_id) pId = cfg.default_product_id;
+                if (!pId && prods.length === 1) pId = prods[0].id;
             }
             if (pId > 0) {
                 prodEl.value = pId;

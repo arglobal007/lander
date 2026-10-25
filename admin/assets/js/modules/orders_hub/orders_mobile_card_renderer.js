@@ -61,10 +61,9 @@
                 // Status Badge Markup (Compact Luxury Pill)
                 let statusHtml = '';
                 if (isCourierLocked) {
-                    const cProv = (order.courier_provider || 'Courier').toLowerCase();
-                    const cIcon = cProv === 'pathao' ? 'fa-motorcycle' : 'fa-truck-fast';
-                    statusHtml = `<button type="button" data-status data-order-id="${order.id}" data-courier-locked="true" class="status-pill inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-black shadow-2xs border ${statusMeta.badge} hover:opacity-85 transition cursor-pointer" title="কুরিয়ার ট্র্যাকিং দেখুন">
-                        <i class="fa-solid fa-lock text-[8px] opacity-60"></i> <i class="fa-solid ${cIcon} text-[9px]"></i> <span>${statusMeta.label || order.status}</span>
+                    const lifecycle = TableRenderer?.getCourierLifecycle ? TableRenderer.getCourierLifecycle(order) : { label: order.status, badge: statusMeta.badge, icon: 'fa-truck-fast', is_pickup_pending: false };
+                    statusHtml = `<button type="button" data-status data-order-id="${order.id}" data-courier-locked="true" data-is-pickup-pending="${lifecycle.is_pickup_pending ? 'true' : 'false'}" class="status-pill inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-black shadow-2xs border ${lifecycle.badge} hover:opacity-85 transition cursor-pointer" title="${lifecycle.title || 'কুরিয়ার ট্র্যাকিং দেখুন'}">
+                        <i class="fa-solid fa-lock text-[8px] opacity-60"></i> <i class="fa-solid ${lifecycle.icon} text-[9px]"></i> <span>${lifecycle.label}</span>
                     </button>`;
                 } else {
                     statusHtml = `<button type="button" data-status data-order-id="${order.id}" data-courier-locked="false" class="status-pill inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-black shadow-2xs border ${statusMeta.badge} hover:opacity-85 transition cursor-pointer" title="স্ট্যাটাস পরিবর্তন করুন">

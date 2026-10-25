@@ -1,12 +1,12 @@
 /**
  * Enterprise A4 Flexible Multi-Layout Sticker Sheet & Dispatch Manifest Styles
  * Supports 12-Up (3x4), 15-Up (3x5), 16-Up (4x4), and Table Checklist Manifest.
- * FAANG Studio Grade (< 150 lines, Global Rule 3 compliant).
- * @version 2.3.0 (Image 2 Exact Replica - Proportional Typography & Corner QR)
+ * FAANG Studio Grade (< 140 lines, Global Rule 3 compliant).
+ * @version 2.5.0 (International Standard Noto Sans Bengali & Inter Typography)
  */
 :root {
-    --font-body: 'Hind Siliguri', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    --font-num: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --font-body: 'Noto Sans Bengali', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --font-num: 'Inter', Roboto, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
 body { 
@@ -50,23 +50,91 @@ body {
     .manifest-table tr { break-inside: avoid; page-break-inside: avoid; }
 }
 
-/* Base Sticker Card Styling (Image 2 Exact Replica) */
+/* Base Sticker Card Styling (Facebook & YouTube International UI Look) */
 .sticker-card {
     box-sizing: border-box;
     position: relative;
     background: #ffffff;
     border: 1.5px solid #1e293b;
-    border-radius: 8px;
-    padding: 2.2mm 2.5mm;
+    border-radius: 6px;
+    padding: 2.2mm 2.8mm 1.8mm 2.8mm;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     overflow: hidden;
 }
 
+/* Header Elements: Small Serial, Stacked Brand, Unclipped Phone Pill */
+.serial-badge {
+    font-size: 7.5px !important;
+    padding: 1px 3px !important;
+    line-height: 1 !important;
+    background: #0f172a;
+    color: #ffffff;
+    border-radius: 3px;
+}
+.brand-col {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    line-height: 1 !important;
+}
+.brand-text {
+    font-size: 7px !important;
+    font-weight: 900 !important;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    color: #0f172a;
+}
+.phone-pill {
+    display: flex;
+    align-items: center;
+    gap: 2.5px;
+    background: #ecfdf5;
+    border: 1.2px solid #059669;
+    border-radius: 4px;
+    padding: 1.5px 3.5px !important;
+}
+.cust-phone {
+    font-size: 10.5px !important;
+    font-weight: 900 !important;
+    font-family: var(--font-num) !important;
+    color: #064e3b;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+}
+.size-badge {
+    font-size: 7px !important;
+    font-weight: 900 !important;
+    font-family: var(--font-num) !important;
+    padding: 1px 4px !important;
+    line-height: 1.1 !important;
+    background: #0f172a;
+    color: #ffffff;
+    border-radius: 3px;
+    letter-spacing: 0.02em;
+}
+.note-box {
+    background: #fef3c7;
+    color: #78350f;
+    border: 1px solid #f59e0b;
+    border-radius: 3px;
+    padding: 1.5px 3.5px;
+    font-size: 7.5px;
+    font-weight: 700;
+    line-height: 1.18;
+    word-break: break-word;
+}
+
+.barcode-svg {
+    max-height: 28px;
+    width: 100%;
+    display: block;
+}
+
 .qr-corner {
-    width: 26px !important;
-    height: 26px !important;
+    width: 38px !important;
+    height: 38px !important;
     image-rendering: -webkit-optimize-contrast;
     image-rendering: crisp-edges;
     image-rendering: pixelated;
@@ -83,8 +151,15 @@ body {
 }
 .grid-15 .sticker-card {
     height: 52.5mm;
-    padding: 2mm 2.5mm;
+    padding: 2mm 2.2mm 1.6mm 2.2mm;
 }
+.grid-15 .serial-badge { font-size: 8.5px !important; }
+.grid-15 .brand-text { font-size: 7.5px !important; }
+.grid-15 .cust-phone { font-size: 11.5px !important; }
+.grid-15 .size-badge { font-size: 7.5px !important; }
+.grid-15 .note-box { font-size: 8px; }
+.grid-15 .barcode-svg { max-height: 24px; }
+.grid-15 .qr-corner { width: 34px !important; height: 34px !important; }
 
 /* Layout 12 (3x4 = 12 stickers) - Spacious Luxury */
 .stickers-grid {
@@ -96,25 +171,35 @@ body {
 }
 .stickers-grid:not(.grid-15):not(.grid-16) .sticker-card {
     height: 66mm;
-    padding: 3mm 3.5mm;
+    padding: 3mm 3.5mm 2.5mm 3.5mm;
+}
+.stickers-grid:not(.grid-15):not(.grid-16) .barcode-svg {
+    max-height: 36px;
 }
 .stickers-grid:not(.grid-15):not(.grid-16) .qr-corner {
-    width: 32px !important;
-    height: 32px !important;
+    width: 48px !important;
+    height: 48px !important;
 }
 
-/* Layout 16 (4x4 = 16 stickers) */
+/* Layout 16 (4x4 = 16 stickers) - Precision 4-Column Header Fit Guarantee */
 .stickers-grid.grid-16 {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     grid-template-rows: repeat(4, 66mm);
-    gap: 4.5mm 3.5mm;
+    gap: 4.5mm 3mm;
     width: 100%;
 }
 .grid-16 .sticker-card {
     height: 66mm;
-    padding: 2mm 2.2mm;
+    padding: 2mm 2.2mm 1.6mm 2.2mm;
 }
+.grid-16 .serial-badge { font-size: 7.5px !important; padding: 1px 3px !important; }
+.grid-16 .brand-text { font-size: 6.8px !important; letter-spacing: -0.01em; }
+.grid-16 .cust-phone { font-size: 10.5px !important; }
+.grid-16 .size-badge { font-size: 7px !important; }
+.grid-16 .note-box { font-size: 7.5px; }
+.grid-16 .barcode-svg { max-height: 24px; }
+.grid-16 .qr-corner { width: 34px !important; height: 34px !important; }
 
 /* Manifest Checklist Table Mode */
 .manifest-table { width: 100%; border-collapse: collapse; font-size: 10px; }

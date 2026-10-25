@@ -30,11 +30,24 @@ document.addEventListener('DOMContentLoaded', () => {
     const addVideoSectionBtn = document.getElementById('add-video-section-btn');
     const addImageSectionBtn = document.getElementById('add-image-section-btn');
     const livePhonePreviewBtn = document.getElementById('live-phone-preview-btn');
+    const topSaveBtn = document.getElementById('top-save-page-btn');
+    const quickRenameBtn = document.getElementById('quick-rename-btn');
 
-    // 2. Form submission
+    // 2. Form submission & Quick Save Triggers
     form?.addEventListener('submit', (event) => {
         event.preventDefault();
+        window.EditorStateManager?.markDirty('manual_save');
         window.EditorStateManager?.saveLandingPage({ reason: 'manual', force: true });
+    });
+
+    topSaveBtn?.addEventListener('click', () => {
+        window.EditorStateManager?.markDirty('manual_save');
+        window.EditorStateManager?.saveLandingPage({ reason: 'manual', force: true });
+    });
+
+    quickRenameBtn?.addEventListener('click', () => {
+        window.EditorStateManager?.markDirty('filename');
+        window.EditorStateManager?.saveLandingPage({ reason: 'rename', force: true });
     });
 
     // 3. Fallback textarea input
@@ -47,11 +60,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 4. Filename & live slug
     if (filenameInput) {
-        filenameInput.addEventListener('input', () => {
+        const handleSlugChange = () => {
             window.EditorStateManager?.flagFilenameError(false);
             window.EditorStateManager?.updateLiveSlugPreview();
             window.EditorStateManager?.markDirty('filename');
-        });
+        };
+        filenameInput.addEventListener('input', handleSlugChange);
+        filenameInput.addEventListener('change', handleSlugChange);
+        filenameInput.addEventListener('paste', () => setTimeout(handleSlugChange, 50));
         window.EditorStateManager?.updateLiveSlugPreview();
     }
 

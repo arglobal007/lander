@@ -20,10 +20,19 @@ final class OrderApiFraudController
         }
 
         $orderId = (int)($payload['order_id'] ?? 0);
-        $forceRefresh = !empty($payload['refresh']);
+        $forceRefresh = !empty($payload['refresh']) || !empty($payload['force_refresh']);
+        $tenantId = !empty($payload['tenant_id']) ? (int)$payload['tenant_id'] : (function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1);
+        if ($orderId > 0) {
+            try {
+                $tStmt = $pdo->prepare("SELECT tenant_id FROM orders WHERE id = ? LIMIT 1");
+                $tStmt->execute([$orderId]);
+                $dbTid = (int)$tStmt->fetchColumn();
+                if ($dbTid > 0) $tenantId = $dbTid;
+            } catch (Throwable $e) {}
+        }
 
         require_once dirname(__DIR__, 4) . '/includes/services/trust_score_service.php';
-        $tr = TrustScoreService::get_or_fetch($phone, $forceRefresh);
+        $tr = TrustScoreService::get_or_fetch($phone, $forceRefresh, $tenantId);
 
         if ($orderId > 0) {
             try {
@@ -65,6 +74,60 @@ final class OrderApiFraudController
                 'breakdown' => $tr['breakdown'] ?? []
             ]
         ]);
+    }
+
+    public static function handleBatchCheckFraud(PDO $pdo, array $payload, callable $respond): void
+    {
+        $items = (array)($payload['items'] ?? []);
+        if (empty($items)) {
+            $respond(['success' => true, 'results' => (object)[]]);
+        }
+
+        require_once dirname(__DIR__, 4) . '/includes/services/trust_score_service.php';
+        $defaultTenantId = !empty($payload['tenant_id']) ? (int)$payload['tenant_id'] : (function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1);
+        $variantMap = ['vip' => 'success', 'trusted' => 'success', 'warning' => 'warning', 'danger' => 'danger', 'new' => 'warning'];
+
+        $results = [];
+        $upStmt = $pdo->prepare('UPDATE orders SET courier_total = :tot, courier_delivered = :del, courier_cancelled = :can, courier_rate = :rate, trust_badge = :badge, trust_guide = :guide, trust_checked_at = NOW() WHERE id = :id');
+
+        $sliced = array_slice($items, 0, 30);
+        foreach ($sliced as $item) {
+            $phone = trim((string)($item['phone'] ?? ''));
+            $orderId = (int)($item['order_id'] ?? 0);
+            if ($phone === '') continue;
+
+            $tenantId = !empty($item['tenant_id']) ? (int)$item['tenant_id'] : $defaultTenantId;
+            $tr = TrustScoreService::get_or_fetch($phone, false, $tenantId);
+
+            if ($orderId > 0) {
+                try {
+                    $upStmt->execute([
+                        'tot' => $tr['total'], 'del' => $tr['delivered'], 'can' => $tr['cancelled'],
+                        'rate' => $tr['rate'], 'badge' => $tr['badge'], 'guide' => $tr['guide'],
+                        'id' => $orderId
+                    ]);
+                } catch (Throwable $e) {}
+            }
+
+            $results[$orderId] = [
+                'order_id' => $orderId,
+                'phone'    => $phone,
+                'history'  => ['success' => $tr['delivered'], 'cancel' => $tr['cancelled'], 'total' => $tr['total']],
+                'trust'    => [
+                    'score'     => $tr['rate'],
+                    'label'     => $tr['label'],
+                    'variant'   => $variantMap[$tr['badge']] ?? 'warning',
+                    'rate'      => $tr['rate'],
+                    'badge'     => $tr['badge'],
+                    'guide'     => $tr['guide'],
+                    'total'     => $tr['total'],
+                    'delivered' => $tr['delivered'],
+                    'cancelled' => $tr['cancelled'],
+                ]
+            ];
+        }
+
+        $respond(['success' => true, 'count' => count($results), 'results' => (object)$results]);
     }
 
     public static function handleBanFraud(PDO $pdo, array $currentAdmin, array $payload, callable $respond): void

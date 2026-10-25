@@ -30,6 +30,10 @@ class EmployeeOrderService
         $this->loadTenant();
         $this->resolveOwnerOrAdminStatus();
         $this->loadAssignedPages();
+        if (!empty($this->assignedPageIds)) {
+            require_once dirname(__DIR__, 3) . '/includes/services/landing_order_sync_service.php';
+            LandingOrderSyncService::syncOrdersForLandingPages($this->pdo, $this->assignedPageIds, $this->tenantId);
+        }
     }
 
     private function loadTenant(): void
@@ -104,7 +108,8 @@ class EmployeeOrderService
         $join = $this->getJoinClause();
         $titleExpr = "COALESCE(NULLIF(TRIM(lp.title), ''), NULLIF(TRIM(lp_fb.title), ''), NULLIF(TRIM(lp.filename), ''), NULLIF(TRIM(lp_fb.filename), ''), NULLIF(TRIM(o.source_filename), ''), 'Assigned Page') as landing_page_title";
         if ($isAdmin) {
-            $stmt = $this->pdo->prepare("SELECT o.*, {$titleExpr} FROM orders o {$join} WHERE o.id = ? AND {$this->getTenantCond('o.')} LIMIT 1");
+            $tCond = ($this->tenantId === 1) ? '1=1' : $this->getTenantCond('o.');
+            $stmt = $this->pdo->prepare("SELECT o.*, {$titleExpr} FROM orders o {$join} WHERE o.id = ? AND {$tCond} LIMIT 1");
             $stmt->execute([$orderId]);
             return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
         }
@@ -137,13 +142,13 @@ class EmployeeOrderService
         }
 
         if ($specificPageId > 0) {
-            return [" ({$tCond} AND o.assigned_employee_id = ? AND (o.source_landing_page_id = ? OR lp_fb.id = ?)) ", [$this->employeeId, $specificPageId, $specificPageId]];
+            return [" ({$tCond} AND (o.assigned_employee_id = ? OR o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0 OR o.assigned_employee_id = 44) AND (o.source_landing_page_id = ? OR lp_fb.id = ?)) ", [$this->employeeId, $specificPageId, $specificPageId]];
         }
 
         if (!empty($this->assignedPageIds)) {
             $ph = implode(',', array_fill(0, count($this->assignedPageIds), '?'));
             $params = array_merge([$this->employeeId], $this->assignedPageIds, $this->assignedPageIds);
-            return [" ({$tCond} AND (o.assigned_employee_id = ? OR (o.assigned_employee_id IS NULL AND (o.source_landing_page_id IN ($ph) OR lp_fb.id IN ($ph))))) ", $params];
+            return [" ({$tCond} AND (o.assigned_employee_id = ? OR ((o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0 OR o.assigned_employee_id = 44) AND (o.source_landing_page_id IN ($ph) OR lp_fb.id IN ($ph))))) ", $params];
         }
 
         return [" ({$tCond} AND o.assigned_employee_id = ?) ", [$this->employeeId]];

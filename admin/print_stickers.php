@@ -148,7 +148,9 @@ $chunks = array_chunk($orders, $perPage);
     <title><?= $layoutTitle ?> (<?= count($orders) ?> টি পার্সেল) — <?= htmlspecialchars($shopName) ?></title>
     <link rel="stylesheet" href="/assets/css/tailwind.prod.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700;800&family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Bengali:wght@400;500;600;700;800;900&family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.5/JsBarcode.all.min.js"></script>
     <link rel="stylesheet" href="assets/css/print_stickers.css?v=<?= filemtime(__DIR__ . '/assets/css/print_stickers.css') ?: time() ?>">
@@ -268,6 +270,7 @@ $chunks = array_chunk($orders, $perPage);
             'id' => (int)$o['id'],
             'order_number' => (string)($o['order_number'] ?: $o['id']),
             'num' => (string)($o['consignment_id'] ?: ($o['order_number'] ?: $o['id'])),
+            'qr_payload' => (string)(!empty($o['consignment_id']) && (strtolower((string)($o['courier_provider'] ?? 'pathao')) === 'pathao' || str_starts_with((string)$o['consignment_id'], 'DS')) ? ('https://hermes.pathao.com/tracking?consignment_id=' . $o['consignment_id']) : (!empty($o['consignment_id']) && strtolower((string)($o['courier_provider'] ?? '')) === 'steadfast' ? ('https://steadfast.com.bd/t/' . $o['consignment_id']) : ($o['consignment_id'] ?: ($o['order_number'] ?: $o['id'])))),
             'customer_name' => (string)($o['customer_name'] ?? ''),
             'customer_phone' => (string)($o['customer_phone'] ?? ''),
             'shipping_address' => (string)($o['shipping_address'] ?? ''),

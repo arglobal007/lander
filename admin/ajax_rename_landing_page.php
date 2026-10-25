@@ -13,7 +13,11 @@ require_once __DIR__ . '/../system/bootstrap.php';
 require_once __DIR__ . '/../includes/services/landing_slug_service.php';
 require_once __DIR__ . '/includes/services/landing_pages_service.php';
 
-baby_katha_require_admin();
+if (function_exists('baby_katha_require_admin_ajax')) {
+    baby_katha_require_admin_ajax();
+} else {
+    baby_katha_require_admin();
+}
 
 header('Content-Type: application/json; charset=utf-8');
 

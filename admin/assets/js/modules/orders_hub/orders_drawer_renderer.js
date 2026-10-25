@@ -58,7 +58,8 @@
                     <p class="text-sm text-slate-700">${note.message || ''}</p>
                 </article>`).join('') || '<p class="text-sm text-slate-500">No notes yet.</p>';
 
-            const statusMeta = window.OrdersHub.TableRenderer?.getStatusMeta?.(order.status) || { label: order.status };
+            const lifecycle = (order.consignment_id && window.OrdersHub.TableRenderer?.getCourierLifecycle) ? window.OrdersHub.TableRenderer.getCourierLifecycle(order) : null;
+            const statusMeta = lifecycle || window.OrdersHub.TableRenderer?.getStatusMeta?.(order.status) || { label: order.status, badge: 'border-slate-200 bg-slate-50 text-slate-700' };
 
             const orderSummaryText = [
                 order.customer_name || '',
@@ -95,7 +96,7 @@
                     <div><p class="text-xs uppercase tracking-wide text-slate-400">Order Date</p><p class="text-sm font-semibold text-slate-800 flex items-center gap-1.5"><i class="fa-regular fa-calendar-days text-indigo-500"></i>${order.order_date || '—'}</p></div>
                     <div><p class="text-xs uppercase tracking-wide text-slate-400">Shipping Address</p><p class="text-sm text-slate-700 whitespace-pre-line">${order.shipping_address || '—'}</p></div>
                     <div><p class="text-xs uppercase tracking-wide text-slate-400">Total Amount</p><p class="text-lg font-semibold text-slate-900">${order.total_amount || ''}</p></div>
-                    <div><p class="text-xs uppercase tracking-wide text-slate-400">Status</p><span class="inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold">${statusMeta.label}</span></div>
+                    <div><p class="text-xs uppercase tracking-wide text-slate-400">Status</p><span class="inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-semibold ${statusMeta.badge || ''}">${lifecycle ? `<i class="fa-solid ${lifecycle.icon} text-[10px]"></i> ` : ''}${statusMeta.label}</span></div>
                 </section>
                 <section>
                     <div class="flex items-center justify-between mb-3"><h4 class="text-sm font-semibold text-slate-900">Products</h4><span class="text-sm font-semibold text-slate-900">${order.total_amount || ''}</span></div>

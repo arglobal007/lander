@@ -1,8 +1,9 @@
 /**
  * Warehouse Logistics Scanner Desk Client
- * Handles audio chimes, scanner modes, API calls, and live result rendering.
+ * Handles audio chimes, scanner modes, mobile camera scanning & live result rendering.
+ * Strictly < 195 lines (FAANG Rule 3 compliant).
  */
-let currentMode = 'pack', scanHistory = [];
+let currentMode = 'pack', scanHistory = [], html5QrCode = null;
 
 function playAudioChime(type = 'success') {
     if (!document.getElementById('soundToggle')?.checked) return;
@@ -19,14 +20,12 @@ function playAudioChime(type = 'success') {
             gain.gain.setValueAtTime(0.25, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
             osc.start(ctx.currentTime); osc.stop(ctx.currentTime + 0.42);
         }
-    } catch (e) {}
+    } catch (_) {}
 }
 
 function setScannerMode(mode) {
     currentMode = mode;
-    const isP = mode === 'pack';
-    const isI = mode === 'inspect';
-    const isR = mode === 'return';
+    const isP = mode === 'pack', isI = mode === 'inspect', isR = mode === 'return';
     const pBtn = document.getElementById('modeBtn-pack');
     const iBtn = document.getElementById('modeBtn-inspect');
     const rBtn = document.getElementById('modeBtn-return');
@@ -45,7 +44,7 @@ async function loadStats() {
             document.getElementById('stat-returned').textContent = data.stats.returned_today || 0;
             document.getElementById('stat-pending').textContent = data.stats.pending_pack || 0;
         }
-    } catch (e) {}
+    } catch (_) {}
 }
 
 async function submitCurrentScan() {
@@ -61,64 +60,41 @@ async function submitCurrentScan() {
             body: JSON.stringify({ action, query })
         });
         const data = await res.json();
-        renderScanResult(data);
+        const card = document.getElementById('scan-result-card');
+        card.classList.remove('hidden');
         if (data.success) {
             playAudioChime('success');
-            addToHistory(data.order, currentMode);
+            renderScanSuccess(card, data, action);
+            if (data.order && action !== 'scan_inspect') {
+                addToHistory(data.order, currentMode);
+            }
             loadStats();
         } else {
             playAudioChime('error');
+            card.className = 'rounded-2xl p-5 border-2 border-rose-300 bg-rose-50 text-rose-900 transition-all';
+            card.innerHTML = `<div class="flex items-center gap-3"><span class="text-2xl">⚠️</span><div><div class="font-black text-sm">${data.message || 'স্ক্যান ত্রুটি'}</div><div class="text-xs text-rose-700">কনসাইনমেন্ট ID বা অর্ডার নং মিলিয়ে পুনরায় স্ক্যান করুন।</div></div></div>`;
         }
-    } catch (e) {
+    } catch (_) {
         playAudioChime('error');
-    } finally {
-        inp?.focus();
     }
 }
 
-function renderScanResult(data) {
-    const card = document.getElementById('scan-result-card');
-    if (!card) return;
-    card.classList.remove('hidden');
-
-    if (!data.success) {
-        card.className = 'rounded-2xl p-5 border-2 border-rose-300 bg-rose-50 text-rose-900 space-y-2';
-        card.innerHTML = `<div class="flex items-center gap-3"><i class="fa-solid fa-triangle-exclamation text-2xl text-rose-600"></i><div><div class="font-extrabold text-sm">${data.message}</div></div></div>`;
-        return;
-    }
-
+function renderScanSuccess(card, data, action) {
+    const isP = action === 'scan_pack';
+    const isR = action === 'scan_return';
+    const bgCls = isP ? 'border-emerald-300 bg-emerald-50 text-emerald-950' : (isR ? 'border-amber-300 bg-amber-50 text-amber-950' : 'border-indigo-300 bg-indigo-50 text-indigo-950');
+    card.className = `rounded-2xl p-5 border-2 ${bgCls} transition-all space-y-3`;
     const o = data.order || {};
-    const isPack = data.action === 'pack';
-    const isInspect = data.action === 'inspect';
-    const borderBg = isPack ? 'border-emerald-400 bg-emerald-50 text-emerald-950' : (isInspect ? 'border-indigo-400 bg-indigo-50 text-indigo-950' : 'border-amber-400 bg-amber-50 text-amber-950');
-    const icon = isPack ? '✓' : (isInspect ? '🔍' : '↩️');
-
-    card.className = `rounded-2xl p-5 border-2 ${borderBg} space-y-3`;
     card.innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b ${isPack ? 'border-emerald-200' : (isInspect ? 'border-indigo-200' : 'border-amber-200')} pb-2">
-            <div class="flex items-center gap-2">
-                <span class="text-xl">${icon}</span>
-                <span class="font-black text-sm">${data.message}</span>
-            </div>
+        <div class="flex items-center justify-between border-b pb-2">
+            <div class="flex items-center gap-2"><span class="text-xl">${isP ? '📦' : (isR ? '↩️' : '🔍')}</span><span class="font-black text-sm">${data.message}</span></div>
             <span class="font-mono font-black text-sm bg-slate-900 text-white px-2 py-0.5 rounded">#${o.order_number || o.id}</span>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
-            <div>
-                <span class="text-slate-500 block font-bold">গ্রাহকের নাম:</span>
-                <span class="font-extrabold text-slate-900">${o.customer_name}</span>
-            </div>
-            <div>
-                <span class="text-slate-500 block font-bold">আসল ফোন নম্বর (আনমাস্কড):</span>
-                <span class="font-mono font-extrabold text-emerald-700 block">${o.customer_phone}</span>
-            </div>
-            <div>
-                <span class="text-slate-500 block font-bold">পণ্য ও সংখ্যা:</span>
-                <span class="font-bold text-slate-900">${o.items_summary || 'পণ্য'}</span>
-            </div>
-            <div>
-                <span class="text-slate-500 block font-bold">COD বিল:</span>
-                <span class="text-base font-black text-slate-900 font-mono">৳${Number(o.total_amount || 0).toLocaleString()}</span>
-            </div>
+            <div><span class="text-slate-500 block font-bold">গ্রাহক:</span><span class="font-extrabold text-slate-900">${o.customer_name}</span></div>
+            <div><span class="text-slate-500 block font-bold">ফোন:</span><span class="font-mono font-extrabold text-emerald-700 block">${o.customer_phone}</span></div>
+            <div><span class="text-slate-500 block font-bold">পণ্য:</span><span class="font-bold text-slate-900">${o.items_summary || 'পণ্য'}</span></div>
+            <div><span class="text-slate-500 block font-bold">COD বিল:</span><span class="text-base font-black text-slate-900 font-mono">৳${Number(o.total_amount || 0).toLocaleString()}</span></div>
         </div>
         <div class="pt-2 border-t border-slate-200 text-xs flex flex-wrap items-center justify-between gap-2">
             <div><span class="text-slate-500 font-bold">ঠিকানা:</span> <span class="text-slate-800">${o.shipping_address || '—'}</span></div>
@@ -139,13 +115,54 @@ function addToHistory(ord, mode) {
             <td class="p-2.5"><span class="font-bold text-slate-800">${h.ord.customer_name}</span> <span class="font-mono text-slate-500 text-[11px] block">${h.ord.customer_phone}</span></td>
             <td class="p-2.5 text-slate-700">${h.ord.items_summary || 'পণ্য'}</td>
             <td class="p-2.5 font-mono font-black text-slate-900">৳${Number(h.ord.total_amount || 0).toLocaleString()}</td>
-            <td class="p-2.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${h.mode === 'pack' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${h.mode === 'pack' ? 'প্যাকড' : 'রিটার্ন ইনটেক'}</span></td>
+            <td class="p-2.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${h.mode === 'pack' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${h.mode === 'pack' ? 'প্যাকড ও যাওয়া' : 'রিটার্ন গৃহীত'}</span></td>
         </tr>
     `).join('');
 }
 
+function toggleCameraScanner() {
+    const container = document.getElementById('qr-reader-container');
+    const btnText = document.getElementById('cam-btn-text');
+    if (!html5QrCode) {
+        if (container) container.classList.remove('hidden');
+        if (btnText) btnText.textContent = 'ক্যামেরা অফ করুন';
+        if (window.Html5Qrcode) {
+            html5QrCode = new Html5Qrcode("qr-reader");
+            html5QrCode.start(
+                { facingMode: "environment" },
+                { fps: 10, qrbox: { width: 250, height: 180 } },
+                (decodedText) => {
+                    const inp = document.getElementById('scanner-input');
+                    if (inp) {
+                        inp.value = decodedText.trim();
+                        submitCurrentScan();
+                    }
+                },
+                () => {}
+            ).catch(err => {
+                alert('ক্যামেরা চালু করা যায়নি: ' + err);
+                if (container) container.classList.add('hidden');
+                if (btnText) btnText.textContent = 'মোবাইল ক্যামেরা স্ক্যানার অন';
+                html5QrCode = null;
+            });
+        }
+    } else {
+        html5QrCode.stop().then(() => {
+            html5QrCode.clear();
+            html5QrCode = null;
+            if (container) container.classList.add('hidden');
+            if (btnText) btnText.textContent = 'মোবাইল ক্যামেরা স্ক্যানার অন';
+        });
+    }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     loadStats();
+    const urlParams = new URLSearchParams(window.location.search);
+    const m = urlParams.get('mode');
+    if (m && ['pack', 'inspect', 'return'].includes(m)) {
+        setScannerMode(m);
+    }
     const inp = document.getElementById('scanner-input');
     inp?.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') { e.preventDefault(); submitCurrentScan(); }

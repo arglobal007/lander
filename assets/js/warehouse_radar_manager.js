@@ -50,48 +50,89 @@ const WarehouseRadarManager = (function () {
     }
 
     async function loadRadar() {
-        const tb = $('radarTableBody');
+        const tb = $('radarTableBody'), mc = $('radarMobileCards');
         if (tb) tb.innerHTML = '<tr><td colspan="6" class="p-8 text-center text-slate-400 text-xs">স্টক রাডার স্ক্যান হচ্ছে...</td></tr>';
+        if (mc) mc.innerHTML = '<div class="p-8 text-center text-slate-400 text-xs">স্টক রাডার স্ক্যান হচ্ছে...</div>';
         try {
             const res = await fetch('api_warehouse_radar.php?action=get_radar');
             const data = await res.json();
             if (data.success && Array.isArray(data.items)) { allItems = data.items; renderFiltered(); }
-        } catch { if (tb) tb.innerHTML = '<tr><td colspan="6" class="p-8 text-center text-rose-500 text-xs">ডাটা লোড ত্রুটি</td></tr>'; }
+        } catch {
+            if (tb) tb.innerHTML = '<tr><td colspan="6" class="p-8 text-center text-rose-500 text-xs">ডাটা লোড ত্রুটি</td></tr>';
+            if (mc) mc.innerHTML = '<div class="p-8 text-center text-rose-500 text-xs">ডাটা লোড ত্রুটি</div>';
+        }
     }
 
     function setTier(tier) {
         currentTier = tier;
         document.querySelectorAll('.filter-tab-btn').forEach(btn => {
             btn.className = (btn.getAttribute('data-tier') === tier)
-                ? 'filter-tab-btn px-3 py-1.5 rounded-xl font-bold bg-slate-900 text-white transition'
-                : 'filter-tab-btn px-3 py-1.5 rounded-xl font-bold bg-white text-slate-600 hover:text-slate-900 border border-slate-200 transition';
+                ? 'filter-tab-btn px-3 py-1.5 rounded-xl font-bold bg-amber-500 text-white shadow-xs transition'
+                : 'filter-tab-btn px-3 py-1.5 rounded-xl font-bold bg-white text-slate-600 hover:text-slate-900 border border-stone-200 transition';
         });
         renderFiltered();
     }
 
     function renderFiltered() {
-        const tb = $('radarTableBody');
-        if (!tb) return;
+        const tb = $('radarTableBody'), mc = $('radarMobileCards');
+        if (!tb && !mc) return;
         const list = allItems.filter(p => {
             const matchT = currentTier === 'all' || p.tier === currentTier;
             const matchS = !searchQuery || (p.name && p.name.toLowerCase().includes(searchQuery)) || (p.sku && p.sku.toLowerCase().includes(searchQuery));
             return matchT && matchS;
         });
 
-        if (!list.length) { tb.innerHTML = '<tr><td colspan="6" class="p-8 text-center text-slate-400 text-xs">কোনো পণ্য পাওয়া যায়নি।</td></tr>'; return; }
+        if (!list.length) {
+            if (tb) tb.innerHTML = '<tr><td colspan="6" class="p-8 text-center text-slate-400 text-xs">কোনো পণ্য পাওয়া যায়নি।</td></tr>';
+            if (mc) mc.innerHTML = '<div class="p-8 text-center text-slate-400 text-xs font-bold">কোনো পণ্য পাওয়া যায়নি।</div>';
+            return;
+        }
 
-        tb.innerHTML = list.map(p => {
-            const waPoUrl = 'https://wa.me/?text=' + encodeURIComponent(p.supplier_pitch);
-            const whBadges = (p.wh_allocations || []).map(w => `<span class="inline-block px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border text-[10px] font-mono mr-1 mb-1">${esc(w.code)}: <strong>${w.stock_qty || 0}</strong></span>`).join('');
-            return `<tr class="hover:bg-slate-50 transition border-b border-slate-100 text-xs">
-                <td class="p-3.5"><div class="font-bold text-slate-900 flex items-center gap-1.5"><span>${esc(p.name)}</span></div><div class="text-[11px] text-slate-400 font-mono">SKU: ${esc(p.sku || '—')}</div></td>
-                <td class="p-3.5">${whBadges || '<span class="text-slate-400 text-[10px]">অ্যালোকেট করা হয়নি</span>'}</td>
-                <td class="p-3.5 text-center font-bold text-slate-800"><span class="text-sm font-black">${p.stock_qty}</span> পিস<span class="text-[10px] text-slate-400 block">${p.daily_velocity} পিস/দিন</span></td>
-                <td class="p-3.5 text-center"><span class="px-2.5 py-1 rounded-full text-[11px] border ${p.tier_badge}">${esc(p.tier_text)}</span></td>
-                <td class="p-3.5 text-right font-mono text-xs"><div class="font-bold text-slate-800">৳${Number(p.buying_price || 0).toLocaleString()}</div><div class="text-[10px] text-slate-400">বিক্রয়: ৳${Number(p.price || 0).toLocaleString()}</div></td>
-                <td class="p-3.5 text-right"><div class="flex items-center justify-end gap-1.5"><a href="${waPoUrl}" target="_blank" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] transition shadow-xs flex items-center gap-1" title="সাপ্লায়ারকে রিঅর্ডার পাঠান"><i class="fa-brands fa-whatsapp"></i> <span>রিঅর্ডার</span></a><button onclick="WarehouseRadarManager.openTransferModal(${p.id}, '${esc(p.name)}', ${p.stock_qty})" class="p-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition" title="স্টক ট্রান্সফার"><i class="fa-solid fa-arrow-right-arrow-left"></i></button></div></td>
-            </tr>`;
-        }).join('');
+        if (tb) {
+            tb.innerHTML = list.map(p => {
+                const waPoUrl = 'https://wa.me/?text=' + encodeURIComponent(p.supplier_pitch);
+                const whBadges = (p.wh_allocations || []).map(w => `<span class="inline-block px-2 py-0.5 rounded-md bg-stone-100 text-slate-700 border text-[10px] font-mono mr-1 mb-1">${esc(w.code)}: <strong>${w.stock_qty || 0}</strong></span>`).join('');
+                return `<tr class="hover:bg-amber-50/20 transition border-b border-stone-100 text-xs">
+                    <td class="p-3.5"><div class="font-bold text-slate-900">${esc(p.name)}</div><div class="text-[11px] text-slate-400 font-mono">SKU: ${esc(p.sku || '—')}</div></td>
+                    <td class="p-3.5">${whBadges || '<span class="text-slate-400 text-[10px]">অ্যালোকেট করা হয়নি</span>'}</td>
+                    <td class="p-3.5 text-center font-bold text-slate-800"><span class="text-sm font-black">${p.stock_qty}</span> পিস<span class="text-[10px] text-slate-400 block">${p.daily_velocity} পিস/দিন</span></td>
+                    <td class="p-3.5 text-center"><span class="px-2.5 py-1 rounded-full text-[11px] border font-bold ${p.tier_badge}">${esc(p.tier_text)}</span></td>
+                    <td class="p-3.5 text-right font-mono text-xs"><div class="font-bold text-slate-800">৳${Number(p.buying_price || 0).toLocaleString()}</div><div class="text-[10px] text-slate-400">বিক্রয়: ৳${Number(p.price || 0).toLocaleString()}</div></td>
+                    <td class="p-3.5 text-right"><div class="flex items-center justify-end gap-1.5"><a href="${waPoUrl}" target="_blank" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] transition shadow-xs flex items-center gap-1" title="সাপ্লায়ারকে রিঅর্ডার পাঠান"><i class="fa-brands fa-whatsapp"></i> <span>রিঅর্ডার</span></a><button onclick="WarehouseRadarManager.openTransferModal(${p.id}, '${esc(p.name)}', ${p.stock_qty})" class="p-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 transition" title="স্টক ট্রান্সফার"><i class="fa-solid fa-arrow-right-arrow-left"></i></button></div></td>
+                </tr>`;
+            }).join('');
+        }
+
+        if (mc) {
+            mc.innerHTML = list.map(p => {
+                const waPoUrl = 'https://wa.me/?text=' + encodeURIComponent(p.supplier_pitch);
+                const whBadges = (p.wh_allocations || []).map(w => `<span class="inline-block px-2 py-0.5 rounded-md bg-stone-100 text-slate-700 border text-[10px] font-mono mr-1">${esc(w.code)}: <strong>${w.stock_qty || 0}</strong></span>`).join('');
+                return `<div class="p-3.5 rounded-xl border border-stone-200 bg-white hover:border-amber-300 shadow-xs space-y-2.5">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <div class="font-bold text-slate-900 text-xs">${esc(p.name)}</div>
+                            <div class="text-[10px] text-slate-400 font-mono">SKU: ${esc(p.sku || '—')}</div>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border shrink-0 ${p.tier_badge}">${esc(p.tier_text)}</span>
+                    </div>
+                    <div class="flex flex-wrap gap-1">${whBadges || '<span class="text-slate-400 text-[10px]">গোডাউন নির্ধারণ নেই</span>'}</div>
+                    <div class="flex items-center justify-between pt-1 border-t border-stone-100 text-xs">
+                        <div>
+                            <div class="text-[10px] text-slate-400">মজুদ ও ভেলোসিটি</div>
+                            <div class="font-black text-slate-800">${p.stock_qty} <span class="text-[10px] font-normal text-slate-500">(${p.daily_velocity}/দিন)</span></div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-[10px] text-slate-400">ক্রয় / বিক্রয়</div>
+                            <div class="font-mono font-bold text-slate-800">৳${Number(p.buying_price || 0).toLocaleString()} <span class="text-[10px] font-normal text-slate-400">/ ৳${Number(p.price || 0).toLocaleString()}</span></div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 pt-1">
+                        <a href="${waPoUrl}" target="_blank" class="flex-1 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] text-center flex items-center justify-center gap-1.5 shadow-xs"><i class="fa-brands fa-whatsapp"></i><span>রিঅর্ডার</span></a>
+                        <button onclick="WarehouseRadarManager.openTransferModal(${p.id}, '${esc(p.name)}', ${p.stock_qty})" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-amber-100 text-slate-700 hover:text-amber-900 font-bold text-[11px] transition flex items-center gap-1"><i class="fa-solid fa-arrow-right-arrow-left"></i><span>ট্রান্সফার</span></button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
     }
 
     function openWarehouseModal() { $('whForm')?.reset(); $('modalWarehouse')?.classList.remove('hidden'); }

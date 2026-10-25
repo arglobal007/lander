@@ -192,5 +192,40 @@ function baby_katha_media_ensure_table(PDO $pdo): void
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
     );
 
+    $mediaDir = defined('LANDER_ROOT_PATH') ? (LANDER_ROOT_PATH . '/storage/uploads/media/') : (dirname(__DIR__, 2) . '/storage/uploads/media/');
+    baby_katha_media_sync_disk_files($pdo, $mediaDir);
+
     $ensured = true;
+}
+
+function baby_katha_media_sync_disk_files(PDO $pdo, string $mediaDir): void
+{
+    try {
+        $exists = $pdo->query("SELECT 1 FROM media WHERE filename LIKE 'nokshi_katha%' LIMIT 1")->fetchColumn();
+        if ($exists) {
+            return;
+        }
+
+        $files = glob(rtrim($mediaDir, '/\\') . '/nokshi_katha_*');
+        if (empty($files)) {
+            return;
+        }
+
+        $ins = $pdo->prepare('INSERT INTO media (filename, filepath, filetype, filesize_kb, dimensions, uploaded_by) VALUES (:fn, :fp, :ft, :fs, :dim, 1)');
+        foreach ($files as $file) {
+            $fn = basename($file);
+            $ext = strtolower(pathinfo($fn, PATHINFO_EXTENSION));
+            $ft = ($ext === 'webp') ? 'image/webp' : 'image/jpeg';
+            $fs = (int)ceil((filesize($file) ?: 0) / 1024);
+            $sz = @getimagesize($file);
+            $dim = ($sz && isset($sz[0], $sz[1])) ? "{$sz[0]}x{$sz[1]}" : null;
+            $ins->execute([
+                'fn' => $fn,
+                'fp' => 'storage/uploads/media/' . $fn,
+                'ft' => $ft,
+                'fs' => $fs,
+                'dim' => $dim
+            ]);
+        }
+    } catch (Throwable $e) {}
 }

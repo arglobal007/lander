@@ -158,13 +158,8 @@
 
         if (fullAddr || district) {
             updateBadge('badgeMoAiLocation', true, (district || 'ঠিকানা') + (thana ? ` (${thana})` : ''));
-            if (typeof root.setAdminMoShipping === 'function') {
-                root.setAdminMoShipping(isDhaka ? 60 : 120);
-            }
-            if (zoneBadge && zoneText) {
-                zoneBadge.classList.remove('hidden');
-                zoneText.textContent = isDhaka ? 'ঢাকা (৳৬০)' : 'ঢাকার বাইরে (৳১২০)';
-            }
+            if (typeof root.setAdminMoShipping === 'function') root.setAdminMoShipping(0);
+            if (zoneBadge) zoneBadge.classList.add('hidden');
         } else {
             updateBadge('badgeMoAiLocation', false, 'ঠিকানা ও জেলা');
             if (zoneBadge) zoneBadge.classList.add('hidden');
@@ -179,7 +174,7 @@
             const qty = firstRow.querySelector('.admin-mo-qty');
             const pr = firstRow.querySelector('.admin-mo-pr');
             if (sel) sel.value = String(matchedProd.id);
-            if (pr) pr.value = String(matchedProd.price);
+            if (pr) pr.value = String(p.amount > 0 ? p.amount : matchedProd.price);
             if (qty && p.quantity > 0) qty.value = String(p.quantity);
             updateBadge('badgeMoAiProduct', true, matchedProd.name.slice(0, 16));
         } else {
@@ -192,18 +187,15 @@
         }
         if (p.amount > 0) {
             updateBadge('badgeMoAiCod', true, '৳' + p.amount);
-            const shipVal = Number(document.getElementById('adminMoShipping')?.value || (isDhaka ? 60 : 120));
             const rows = document.querySelectorAll('#adminMoProductRows .admin-mo-row');
             if (rows.length === 1 && !matchedProd) {
                 const pr = rows[0].querySelector('.admin-mo-pr');
-                if (pr && p.amount > shipVal) {
-                    pr.value = p.amount - shipVal;
-                }
+                if (pr) pr.value = p.amount;
             } else {
                 const subtotalText = document.getElementById('adminMoSubtotalDisplay')?.textContent || '0';
                 const subtotalNum = Number(subtotalText.replace(/\D/g, '') || 0);
-                if (subtotalNum > 0 && p.amount < (subtotalNum + shipVal)) {
-                    const discDiff = (subtotalNum + shipVal) - p.amount;
+                if (subtotalNum > 0 && p.amount < subtotalNum) {
+                    const discDiff = subtotalNum - p.amount;
                     const discInput = document.getElementById('adminMoDiscount');
                     if (discInput && discDiff > 0) discInput.value = discDiff;
                 }

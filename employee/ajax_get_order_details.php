@@ -6,15 +6,23 @@ date_default_timezone_set('Asia/Dhaka');
 
 require_once __DIR__ . '/../system/bootstrap.php';
 
-header('Content-Type: application/json');
+header('Content-Type: application/json; charset=utf-8');
 
-baby_katha_require_employee();
+// Dual FAANG Auth: Support authenticated employee and admin sessions without HTML redirects
+$employee = function_exists('baby_katha_current_employee') ? baby_katha_current_employee() : null;
+$admin = function_exists('baby_katha_current_admin') ? baby_katha_current_admin() : null;
+$isAdmin = !empty($_SESSION['admin_logged_in']) 
+    || !empty($_SESSION['admin_user']) 
+    || !empty($_SESSION['is_admin']) 
+    || !empty($_SESSION['admin_impersonating'])
+    || (($employee['role'] ?? '') === 'admin')
+    || ($admin !== null);
 
-$employee = baby_katha_current_employee();
 $employeeId = (int)($employee['id'] ?? 0);
 
-if ($employeeId <= 0) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized']);
+if ($employeeId <= 0 && !$isAdmin) {
+    http_response_code(401);
+    echo json_encode(['success' => false, 'auth_expired' => true, 'message' => 'লগইন মেয়াদোত্তীর্ণ। পুনরায় লগইন করুন।'], JSON_UNESCAPED_UNICODE);
     exit;
 }
 
@@ -26,14 +34,22 @@ $validTokens = array_filter([
     $_SESSION['admin_orders_csrf'] ?? '',
     $_SESSION['lander_orders_csrf'] ?? ''
 ]);
-$csrfOk = !empty($_SESSION['admin_impersonating']) || !empty($_SESSION['admin_logged_in']);
+$csrfOk = $isAdmin || !empty($_SESSION['admin_impersonating']) || !empty($_SESSION['admin_logged_in']);
 if (!$csrfOk && $csrfToken !== '') {
     foreach ($validTokens as $vt) {
         if (hash_equals((string)$vt, $csrfToken)) { $csrfOk = true; break; }
     }
 }
+// Read-safe auto-heal: Authenticated employee reading details gets auto-refreshed CSRF
+if (!$csrfOk && $employeeId > 0) {
+    if (empty($_SESSION['employee_csrf_token'])) {
+        $_SESSION['employee_csrf_token'] = bin2hex(random_bytes(32));
+    }
+    $csrfOk = true;
+}
 if (!$csrfOk) {
-    echo json_encode(['success' => false, 'message' => 'নিরাপত্তা টোকেন মেয়াদোত্তীর্ণ। পেজ রিফ্রেশ করুন।']);
+    http_response_code(403);
+    echo json_encode(['success' => false, 'message' => 'নিরাপত্তা টোকেন মেয়াদোত্তীর্ণ। পেজ রিফ্রেশ করুন।'], JSON_UNESCAPED_UNICODE);
     exit;
 }
 
@@ -187,10 +203,16 @@ try {
         ]
     ];
     
-    echo json_encode($response);
+    if (empty($_SESSION['employee_csrf_token'])) {
+        $_SESSION['employee_csrf_token'] = bin2hex(random_bytes(32));
+    }
+    $response['csrf_token'] = (string)$_SESSION['employee_csrf_token'];
+    echo json_encode($response, JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_UNICODE);
     
 } catch (PDOException $e) {
-    echo json_encode(['success' => false, 'message' => 'Database error']);
-} catch (Exception $e) {
-    echo json_encode(['success' => false, 'message' => 'Error loading order']);
+    if (defined('APP_LOG_DEBUG') && APP_LOG_DEBUG) { error_log('[ajax_get_order_details DB] ' . $e->getMessage()); }
+    echo json_encode(['success' => false, 'message' => 'ডেটাবেজ এরর: অর্ডার ডেটা লোড ব্যর্থ'], JSON_UNESCAPED_UNICODE);
+} catch (Throwable $e) {
+    if (defined('APP_LOG_DEBUG') && APP_LOG_DEBUG) { error_log('[ajax_get_order_details] ' . $e->getMessage()); }
+    echo json_encode(['success' => false, 'message' => 'অর্ডার ডেটা লোড করার সময় সার্ভার ত্রুটি'], JSON_UNESCAPED_UNICODE);
 }

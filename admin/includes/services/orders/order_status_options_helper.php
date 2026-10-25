@@ -80,6 +80,94 @@ if (!function_exists('lander_orders_status_options')) {
     }
 }
 
+if (!function_exists('lander_orders_courier_lifecycle_meta')) {
+    function lander_orders_courier_lifecycle_meta(?string $courierStatus, string $orderStatus = 'courier', ?string $provider = 'courier'): array
+    {
+        $isBn = function_exists('lander_current_lang') && lander_current_lang() === 'bn';
+        $cs = strtolower(trim((string)$courierStatus));
+        $prov = strtolower(trim((string)$provider));
+        $brand = $prov === 'pathao' ? 'Pathao' : ($prov === 'steadfast' ? 'Steadfast' : 'Courier');
+        $icon = $prov === 'pathao' ? 'fa-motorcycle' : 'fa-truck-fast';
+
+        if (in_array($cs, ['pending', 'in_review', 'pickup_requested', 'order_placed', 'created', 'assigned_for_pickup', ''], true)) {
+            return [
+                'stage'             => 'pickup_requested',
+                'label'             => $isBn ? 'Pickup Requested (পিকআপ পেন্ডিং)' : 'Pickup Requested',
+                'badge'             => 'bg-amber-100 text-amber-900 border border-amber-300',
+                'icon'              => 'fa-box-archive',
+                'brand'             => $brand,
+                'is_pickup_pending' => true,
+                'can_cancel_pickup' => true,
+                'title'             => "🔒 {$brand} - পিকআপ রিকোয়েস্টে আছে (রাইডার এখনও পার্সেল নেয়নি, বাতিল করা সম্ভব)",
+            ];
+        }
+
+        if (in_array($cs, ['in_transit', 'picked', 'picked_up', 'transit', 'at_sorting_hub', 'received_at_sorting_hub', 'shipped'], true)) {
+            return [
+                'stage'             => 'in_transit',
+                'label'             => $isBn ? 'In-Transit (ইন-ট্রানজিটে)' : 'In-Transit',
+                'badge'             => 'bg-sky-100 text-sky-800 border border-sky-300',
+                'icon'              => $icon,
+                'brand'             => $brand,
+                'is_pickup_pending' => false,
+                'can_cancel_pickup' => false,
+                'title'             => "🔒 {$brand} - পার্সেল কুরিয়ারে চলমান (ইন-ট্রানজিট)",
+            ];
+        }
+
+        if (in_array($cs, ['assigned_for_delivery', 'out_for_delivery', 'delivering'], true) || $orderStatus === 'assigned_for_delivery') {
+            return [
+                'stage'             => 'out_for_delivery',
+                'label'             => $isBn ? 'Out for Delivery (ডেলিভারিম্যান)' : 'Out for Delivery',
+                'badge'             => 'bg-yellow-100 text-yellow-800 border border-yellow-400',
+                'icon'              => 'fa-person-biking',
+                'brand'             => $brand,
+                'is_pickup_pending' => false,
+                'can_cancel_pickup' => false,
+                'title'             => "🔒 {$brand} - ডেলিভারিম্যান পার্সেল নিয়ে বের হয়েছে",
+            ];
+        }
+
+        if (in_array($cs, ['delivered', 'partial_delivered'], true) || $orderStatus === 'delivered') {
+            return [
+                'stage'             => 'delivered',
+                'label'             => $isBn ? 'Delivered (সফল ডেলিভারি)' : 'Delivered',
+                'badge'             => 'bg-emerald-100 text-emerald-800 border border-emerald-300',
+                'icon'              => 'fa-circle-check',
+                'brand'             => $brand,
+                'is_pickup_pending' => false,
+                'can_cancel_pickup' => false,
+                'title'             => "🔒 {$brand} - সফলভাবে ডেলিভারি সম্পন্ন",
+            ];
+        }
+
+        if (in_array($cs, ['cancelled', 'returned', 'return', 'return_in_transit', 'return_received', 'pickup_cancelled'], true) || in_array($orderStatus, ['returned', 'return_received'], true)) {
+            $isCancel = str_contains($cs, 'cancel');
+            return [
+                'stage'             => 'returned',
+                'label'             => $isCancel ? ($isBn ? 'Pickup Cancelled (বাতিল)' : 'Pickup Cancelled') : ($isBn ? 'Returned (রিটার্ন)' : 'Returned'),
+                'badge'             => 'bg-rose-100 text-rose-800 border border-rose-300',
+                'icon'              => 'fa-arrow-rotate-left',
+                'brand'             => $brand,
+                'is_pickup_pending' => false,
+                'can_cancel_pickup' => false,
+                'title'             => "🔒 {$brand} - " . ($isCancel ? 'পিকআপ বাতিল করা হয়েছে' : 'পার্সেল রিটার্ন হয়েছে'),
+            ];
+        }
+
+        return [
+            'stage'             => 'courier',
+            'label'             => $isBn ? 'In-Transit (কুরিয়ারে)' : 'In-Transit',
+            'badge'             => 'bg-sky-100 text-sky-800 border border-sky-300',
+            'icon'              => $icon,
+            'brand'             => $brand,
+            'is_pickup_pending' => false,
+            'can_cancel_pickup' => false,
+            'title'             => "🔒 {$brand} - কুরিয়ারে অন্তর্ভুক্ত",
+        ];
+    }
+}
+
 if (!function_exists('lander_orders_per_page_options')) {
     function lander_orders_per_page_options(): array
     {

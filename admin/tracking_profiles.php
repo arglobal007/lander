@@ -36,9 +36,13 @@ try {
 $jsProfiles = [];
 foreach ($profiles as $p) {
     $config = json_decode((string)($p['platform_config'] ?? '{}'), true) ?: [];
+    $pixelId = (string)($config['meta']['data']['pixel_id'] ?? '');
+    $testEventCode = (string)($config['meta']['data']['test_event_code'] ?? '');
     $jsProfiles[] = [
         'id' => (int)$p['id'],
         'name' => (string)($p['profile_name'] ?? 'Untitled Profile'),
+        'pixel_id' => $pixelId,
+        'test_event_code' => $testEventCode,
         'platforms' => [
             'meta' => !empty($config['meta']['enabled']),
             'google' => !empty($config['google']['enabled']),

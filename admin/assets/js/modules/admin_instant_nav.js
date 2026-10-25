@@ -65,6 +65,16 @@
                 prefetchUrl(anchor.href);
             }
         }, { passive: true });
+
+        // Idle prefetch for high-priority navigation links & core hubs
+        if ('requestIdleCallback' in window) {
+            window.requestIdleCallback(() => {
+                const coreHubs = ['orders.php', 'courier_hub.php', 'duplicates.php', 'abandoned_carts.php', 'rto_radar.php'];
+                coreHubs.forEach(h => prefetchUrl(h));
+                const topLinks = document.querySelectorAll('a[data-prefetch]');
+                topLinks.forEach(l => prefetchUrl(l.href));
+            });
+        }
     }
 
     if (document.readyState === 'loading') {

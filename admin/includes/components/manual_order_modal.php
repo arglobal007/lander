@@ -122,22 +122,12 @@ $adminEmployees = !empty($scope['is_admin']) ? lander_orders_collect_employees($
                 </div>
             </div>
 
-            <!-- Delivery & Discount -->
+            <!-- Delivery & Discount (Delivery Charge Hidden: All COD is inclusive) -->
             <div class="bg-gray-50 border border-gray-200 rounded-xl p-3 space-y-2.5">
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block font-bold text-gray-700 mb-1">Delivery Charge (৳)</label>
-                        <input type="number" id="adminMoShipping" value="60" min="0" oninput="recalcAdminMoTotal()" class="w-full px-3 py-1.5 border border-gray-300 rounded-xl font-bold">
-                        <div class="flex gap-1 mt-1">
-                            <button type="button" onclick="setAdminMoShipping(0)" class="px-2 py-0.5 bg-white border border-gray-200 rounded text-[10px] font-semibold text-gray-600 hover:bg-gray-100 cursor-pointer">Free (৳0)</button>
-                            <button type="button" onclick="setAdminMoShipping(60)" class="px-2 py-0.5 bg-indigo-50 border border-indigo-200 rounded text-[10px] font-semibold text-indigo-700 hover:bg-indigo-100 cursor-pointer">Dhaka (৳60)</button>
-                            <button type="button" onclick="setAdminMoShipping(120)" class="px-2 py-0.5 bg-purple-50 border border-purple-200 rounded text-[10px] font-semibold text-purple-700 hover:bg-purple-100 cursor-pointer">Outside (৳120)</button>
-                        </div>
-                    </div>
-                    <div>
-                        <label class="block font-bold text-gray-700 mb-1">Discount (৳)</label>
-                        <input type="number" id="adminMoDiscount" value="0" min="0" oninput="recalcAdminMoTotal()" class="w-full px-3 py-1.5 border border-gray-300 rounded-xl font-bold text-rose-600">
-                    </div>
+                <input type="hidden" id="adminMoShipping" value="0">
+                <div>
+                    <label class="block font-bold text-gray-700 mb-1">Discount (৳) (Optional)</label>
+                    <input type="number" id="adminMoDiscount" value="0" min="0" oninput="recalcAdminMoTotal()" placeholder="0" class="w-full px-3 py-1.5 border border-gray-300 rounded-xl font-bold text-rose-600">
                 </div>
 
                 <div>
@@ -148,7 +138,7 @@ $adminEmployees = !empty($scope['is_admin']) ? lander_orders_collect_employees($
                 <!-- Live Summary -->
                 <div class="bg-gradient-to-r from-orange-50 to-amber-50 p-3 rounded-xl border border-orange-200 flex justify-between items-center">
                     <div>
-                        <span class="text-[11px] text-gray-600 block">Subtotal: <strong id="adminMoSubtotalDisplay">৳0</strong> | Delivery: <strong id="adminMoShippingDisplay">+৳60</strong></span>
+                        <span class="text-[11px] text-gray-600 block">Subtotal: <strong id="adminMoSubtotalDisplay">৳0</strong> <span id="adminMoShippingDisplay" class="hidden">+৳0</span></span>
                         <span class="text-xs font-bold text-gray-800">Total COD:</span>
                     </div>
                     <div class="text-right">

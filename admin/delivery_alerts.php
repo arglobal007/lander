@@ -4,9 +4,9 @@ declare(strict_types=1);
 /**
  * delivery_alerts.php - Delivery-Day Smart Alert & Live RTO WhatsApp Dispatcher Desk
  * Day-of-delivery proactive customer notification and return rejection mitigation hub.
- * 
- * Strict Line Limit: strictly 200 - 300 lines (FAANG Modular Rule 3)
- * @version 1.5.0 (SemVer 2.0.0)
+ * Strictly < 130 lines (FAANG Modular Rule 3).
+ *
+ * @version 3.531.0
  */
 
 require_once __DIR__ . '/includes/header.php';
@@ -16,75 +16,81 @@ $pdo = baby_katha_db();
 DeliveryAlertService::ensureSchema($pdo);
 ?>
 
-<div class="max-w-7xl mx-auto space-y-6">
+<div class="p-4 md:p-6 space-y-6 max-w-7xl mx-auto">
     <!-- Header Banner -->
-    <div class="bg-gradient-to-r from-slate-950 via-sky-950 to-indigo-950 rounded-3xl p-6 text-white shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+    <div class="bg-gradient-to-r from-slate-900 via-stone-900 to-amber-950 p-5 md:p-6 rounded-2xl border border-amber-900/40 shadow-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-white">
         <div>
-            <div class="flex items-center gap-2 mb-2">
-                <span class="px-3 py-1 rounded-full text-xs font-black bg-sky-400/20 text-sky-300 border border-sky-400/30 flex items-center gap-1.5">
-                    <i class="fa-solid fa-truck-ramp-box text-sky-400"></i> DELIVERY-DAY RADAR & RTO SHIELD
+            <div class="flex items-center gap-2 mb-1">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Misty Rani Shop
                 </span>
-                <span class="text-xs text-slate-400">• ডেলিভারি দিন অ্যালার্ট ও RTO প্রতিরোধ</span>
+                <span class="text-xs text-amber-200/60 font-medium">| Delivery-Day Radar</span>
             </div>
-            <h1 class="text-2xl font-black text-white flex items-center gap-2">
-                <i class="fa-solid fa-bell-concierge text-sky-400"></i>
+            <h1 class="text-xl md:text-2xl font-black text-white tracking-tight flex items-center gap-2">
+                <i class="fa-solid fa-bell-concierge text-amber-400"></i>
                 <span>ডেলিভারি-ডে স্মার্ট অ্যালার্ট ও লাইভ RTO ডিসপ্যাচার</span>
             </h1>
-            <p class="text-xs text-slate-300 mt-1">ডেলিভারির দিনে গ্রাহককে ওয়ান-ক্লিক সতর্কবার্তা প্রদান, ক্যাশ প্রস্তুতকরণ ও রিটার্ন (RTO) ক্ষতি প্রতিরোধ।</p>
+            <p class="text-xs md:text-sm text-stone-300 mt-0.5">ডেলিভারির দিনে গ্রাহককে ওয়ান-ক্লিক সতর্কবার্তা প্রদান, ক্যাশ প্রস্তুতকরণ ও রিটার্ন (RTO) ক্ষতি প্রতিরোধ।</p>
         </div>
-        <div class="flex items-center gap-3">
-            <button type="button" onclick="DeliveryAlertsManager.syncOrders()" class="px-4 py-2.5 bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-600 hover:to-indigo-700 text-white font-black rounded-2xl text-xs shadow-lg transition active:scale-95 flex items-center gap-2">
+        <div class="flex items-center gap-2.5 flex-wrap">
+            <button type="button" onclick="DeliveryAlertsManager.syncOrders()" class="px-4 py-2.5 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-bold rounded-xl text-xs shadow-md transition active:scale-95 flex items-center gap-1.5 cursor-pointer">
                 <i class="fa-solid fa-arrows-rotate"></i> <span>নতুন চালান সিঙ্ক করুন</span>
             </button>
-            <button type="button" onclick="DeliveryAlertsManager.refreshAll()" class="px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white rounded-2xl text-xs font-bold transition flex items-center gap-1.5">
-                <i class="fa-solid fa-rotate text-sky-400"></i> <span>রিফ্রেশ</span>
+            <button type="button" onclick="DeliveryAlertsManager.refreshAll()" class="px-3.5 py-2.5 bg-stone-800 hover:bg-stone-700 border border-stone-700 text-stone-200 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+                <i class="fa-solid fa-rotate text-amber-400"></i> <span>রিফ্রেশ</span>
             </button>
         </div>
     </div>
 
     <!-- 4 FAANG KPI Cards -->
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div class="p-4 bg-white rounded-2xl border border-slate-200 shadow-xs">
-            <span class="text-xs font-bold text-slate-500 uppercase block mb-1">অপেক্ষমান ডেলিভারি অ্যালার্ট</span>
-            <strong id="kpiPendingAlerts" class="text-2xl font-black text-sky-700">0 টি</strong>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+        <div class="p-3.5 sm:p-4 bg-white rounded-2xl border border-stone-200 shadow-sm border-l-4 border-l-amber-500">
+            <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1">অপেক্ষমান অ্যালার্ট</span>
+            <strong id="kpiPendingAlerts" class="text-lg sm:text-2xl font-black text-amber-700">0 টি</strong>
         </div>
-        <div class="p-4 bg-emerald-50/80 rounded-2xl border border-emerald-100 shadow-xs">
-            <span class="text-xs font-bold text-emerald-700 uppercase block mb-1">প্রেরিত হোয়াটসঅ্যাপ অ্যালার্ট</span>
-            <strong id="kpiAlertsSent" class="text-2xl font-black text-emerald-800">0 টি</strong>
+        <div class="p-3.5 sm:p-4 bg-white rounded-2xl border border-stone-200 shadow-sm border-l-4 border-l-emerald-500">
+            <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1">প্রেরিত অ্যালার্ট</span>
+            <strong id="kpiAlertsSent" class="text-lg sm:text-2xl font-black text-emerald-800">0 টি</strong>
         </div>
-        <div class="p-4 bg-indigo-50/80 rounded-2xl border border-indigo-100 shadow-xs">
-            <span class="text-xs font-bold text-indigo-700 uppercase block mb-1">গ্রাহক নিশ্চিত করেছে</span>
-            <strong id="kpiConfirmedDeliveries" class="text-2xl font-black text-indigo-800">0 টি</strong>
+        <div class="p-3.5 sm:p-4 bg-white rounded-2xl border border-stone-200 shadow-sm border-l-4 border-l-blue-500">
+            <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1">গ্রাহক নিশ্চিত করেছে</span>
+            <strong id="kpiConfirmedDeliveries" class="text-lg sm:text-2xl font-black text-blue-800">0 টি</strong>
         </div>
-        <div class="p-4 bg-rose-50/80 rounded-2xl border border-rose-100 shadow-xs">
-            <span class="text-xs font-bold text-rose-700 uppercase block mb-1">উচ্চ RTO ঝুঁকি / রিজেক্ট</span>
-            <strong id="kpiRtoRiskAlerts" class="text-2xl font-black text-rose-800">0 টি</strong>
+        <div class="p-3.5 sm:p-4 bg-white rounded-2xl border border-stone-200 shadow-sm border-l-4 border-l-rose-500">
+            <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1">উচ্চ RTO ঝুঁকি / রিজেক্ট</span>
+            <strong id="kpiRtoRiskAlerts" class="text-lg sm:text-2xl font-black text-rose-800">0 টি</strong>
         </div>
     </div>
 
     <!-- Filter & Search Toolbar -->
-    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
+    <div class="bg-white rounded-2xl border border-stone-200 p-3.5 sm:p-4 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div class="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
-            <button onclick="DeliveryAlertsManager.setStatus('all')" data-status="all" class="alert-tab-btn px-3 py-1.5 rounded-xl font-bold bg-slate-900 text-white transition">সবগুলো</button>
-            <button onclick="DeliveryAlertsManager.setStatus('pending')" data-status="pending" class="alert-tab-btn px-3 py-1.5 rounded-xl font-bold bg-white text-slate-600 hover:text-slate-900 border border-slate-200 transition">⏳ অপেক্ষমান</button>
-            <button onclick="DeliveryAlertsManager.setStatus('sent')" data-status="sent" class="alert-tab-btn px-3 py-1.5 rounded-xl font-bold bg-white text-slate-600 hover:text-slate-900 border border-slate-200 transition">📨 প্রেরিত</button>
-            <button onclick="DeliveryAlertsManager.setStatus('confirmed')" data-status="confirmed" class="alert-tab-btn px-3 py-1.5 rounded-xl font-bold bg-white text-slate-600 hover:text-slate-900 border border-slate-200 transition">✅ নিশ্চিতকৃত</button>
-            <button onclick="DeliveryAlertsManager.setStatus('rto_risk')" data-status="rto_risk" class="alert-tab-btn px-3 py-1.5 rounded-xl font-bold bg-white text-slate-600 hover:text-slate-900 border border-slate-200 transition">🚨 উচ্চ ঝুঁকি</button>
+            <button onclick="DeliveryAlertsManager.setStatus('all')" data-status="all" class="alert-tab-btn px-3 py-1.5 rounded-lg font-bold bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow-xs transition">সবগুলো</button>
+            <button onclick="DeliveryAlertsManager.setStatus('pending')" data-status="pending" class="alert-tab-btn px-3 py-1.5 rounded-lg font-bold bg-stone-100 text-slate-700 hover:bg-stone-200 transition">⏳ অপেক্ষমান</button>
+            <button onclick="DeliveryAlertsManager.setStatus('sent')" data-status="sent" class="alert-tab-btn px-3 py-1.5 rounded-lg font-bold bg-stone-100 text-slate-700 hover:bg-stone-200 transition">📨 প্রেরিত</button>
+            <button onclick="DeliveryAlertsManager.setStatus('confirmed')" data-status="confirmed" class="alert-tab-btn px-3 py-1.5 rounded-lg font-bold bg-stone-100 text-slate-700 hover:bg-stone-200 transition">✅ নিশ্চিতকৃত</button>
+            <button onclick="DeliveryAlertsManager.setStatus('rto_risk')" data-status="rto_risk" class="alert-tab-btn px-3 py-1.5 rounded-lg font-bold bg-stone-100 text-slate-700 hover:bg-stone-200 transition">🚨 উচ্চ ঝুঁকি</button>
         </div>
         <div class="flex items-center gap-2 w-full md:w-auto">
             <div class="relative flex-1 md:w-72">
-                <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
-                <input type="text" id="searchAlertsInput" placeholder="অর্ডার, নাম, ফোন বা ট্র্যাকিং..." oninput="DeliveryAlertsManager.onSearch(this.value)" class="w-full pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-sky-500">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-stone-400 text-xs"></i>
+                <input type="text" id="searchAlertsInput" placeholder="অর্ডার, নাম, ফোন বা ট্র্যাকিং..." oninput="DeliveryAlertsManager.onSearch(this.value)" class="w-full pl-8 pr-3 py-1.5 bg-stone-50 border border-stone-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-amber-200 focus:border-amber-500">
             </div>
-            <span id="alertsCountBadge" class="px-2.5 py-1 rounded-full text-[10px] font-black bg-sky-100 text-sky-800 whitespace-nowrap">0 টি চালান</span>
+            <span id="alertsCountBadge" class="px-2.5 py-1 rounded-full text-[10px] font-black bg-amber-100 text-amber-800 whitespace-nowrap">0 টি চালান</span>
         </div>
     </div>
 
-    <!-- Delivery Alerts Table -->
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-        <div class="overflow-x-auto">
+    <!-- Delivery Alerts Table & Mobile Cards -->
+    <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+        <!-- Mobile Dual-View Cards (block md:hidden) -->
+        <div id="alertsMobileCards" class="block md:hidden p-4 space-y-3">
+            <div class="p-8 text-center text-slate-400 text-xs">লোড হচ্ছে...</div>
+        </div>
+
+        <!-- Desktop View (hidden md:block) -->
+        <div class="hidden md:block overflow-x-auto">
             <table class="w-full text-left border-collapse">
-                <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold text-xs uppercase">
+                <thead class="bg-stone-50 border-b border-stone-200 text-slate-600 font-bold text-xs uppercase tracking-wider">
                     <tr>
                         <th class="p-4">অর্ডার নং</th>
                         <th class="p-4">গ্রাহকের নাম ও ফোন</th>
@@ -94,7 +100,7 @@ DeliveryAlertService::ensureSchema($pdo);
                         <th class="p-4 text-right">অ্যাকশন</th>
                     </tr>
                 </thead>
-                <tbody id="alertsTableBody" class="divide-y divide-slate-100 text-xs">
+                <tbody id="alertsTableBody" class="divide-y divide-stone-100 text-xs">
                     <tr><td colspan="6" class="p-8 text-center text-slate-400">লোড হচ্ছে...</td></tr>
                 </tbody>
             </table>

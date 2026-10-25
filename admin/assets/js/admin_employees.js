@@ -20,6 +20,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const lpItemCards = () => document.querySelectorAll('.lp-item-card');
     const lpSelectedBadge = $('lpSelectedBadge'), lpSearchInput = $('lpSearchInput');
     const lpSelectAllBtn = $('lpSelectAllBtn'), lpDeselectAllBtn = $('lpDeselectAllBtn');
+    const lpFooterSelectedCount = $('lpFooterSelectedCount');
+    const employeeSubmitBtnText = $('employeeSubmitBtnText');
 
     const updateLpUI = () => {
         let count = 0;
@@ -37,6 +39,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (lpSelectedBadge) {
             lpSelectedBadge.textContent = `${count} / ${allCards.length} টি পেজ সিলেক্টেড`;
             lpSelectedBadge.className = `inline-flex items-center px-2 py-0.5 rounded-full text-xs font-extrabold ${count > 0 ? 'bg-amber-100 text-amber-800' : 'bg-stone-100 text-slate-500'}`;
+        }
+        if (lpFooterSelectedCount) {
+            lpFooterSelectedCount.innerHTML = count > 0 
+                ? `<span class="inline-flex items-center gap-1 text-amber-700 font-extrabold"><i class="fa-solid fa-circle-check text-xs text-amber-600"></i> ${count}টি পেজ নির্বাচিত</span>` 
+                : '<span class="text-slate-400 font-medium">কোনো পেজ সিলেক্ট করা হয়নি</span>';
         }
     };
 
@@ -100,6 +107,7 @@ document.addEventListener('DOMContentLoaded', () => {
         resetEmployeeForm(); resetPasswordVisibility();
         if (employeeModalTitle) employeeModalTitle.textContent = isEdit ? 'Edit Employee' : 'Add New Employee';
         if (employeeActionField) employeeActionField.value = isEdit ? 'update_employee' : 'create_employee';
+        if (employeeSubmitBtnText) employeeSubmitBtnText.textContent = isEdit ? 'আপডেট ও কনফার্ম' : 'কনফার্ম ও সংরক্ষণ';
         if (passwordFieldGroup) passwordFieldGroup.classList.remove('hidden');
         if (passwordInput) {
             passwordInput.required = !isEdit; passwordInput.disabled = false; passwordInput.value = '';
@@ -149,7 +157,9 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.delete-employee-btn').forEach(btn => btn.addEventListener('click', () => openDeleteModal(btn)));
 
     [employeeModal, deleteModal].forEach(m => {
-        m?.addEventListener('click', e => { if (e.target === m) closeModal(m); });
+        m?.addEventListener('click', e => { 
+            if (e.target === m || e.target.classList.contains('modal-close-overlay')) closeModal(m); 
+        });
     });
 
     document.addEventListener('keydown', e => {

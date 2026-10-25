@@ -1,48 +1,61 @@
 /**
- * Sticker Sheet Client QR Generator, Print Manager & Optional CSV Exporter
- * FAANG Modular Standard (< 100 lines).
- * @version 2.0.0
+ * Sticker Sheet Client QR & Barcode Generator, Print Manager & Optional CSV Exporter
+ * FAANG Modular Standard (< 105 lines, Rule 3 compliant).
+ * @version 2.2.0 (Dual-Scan Barcode & QR Auto-Render Engine)
  */
-document.addEventListener('DOMContentLoaded', () => {
-    const orderList = window.stickerOrdersData || [];
-    orderList.forEach(item => {
-        // 1D Code 128 Barcode for Laser Scanner Guns
-        const barcodeEl = document.getElementById('barcode-' + item.id);
-        if (barcodeEl && window.JsBarcode) {
+function renderStickerCodes() {
+    const list = window.stickerOrdersData || [];
+    list.forEach(item => {
+        const val = String(item.num || item.consignment_id || item.order_number || item.id).trim();
+        const qrVal = String(item.qr_payload || val).trim();
+        if (!val) return;
+        const bc = document.getElementById('barcode-' + item.id);
+        if (bc && window.JsBarcode && !bc.dataset.rendered) {
             try {
-                JsBarcode(barcodeEl, String(item.num || item.order_number || item.id).trim(), {
-                    format: "CODE128",
-                    width: 1.1,
-                    height: 18,
-                    displayValue: false,
-                    margin: 0
-                });
+                JsBarcode(bc, val, { format: "CODE128", width: 1.15, height: 18, fontSize: 8.5, textMargin: 1, displayValue: true, fontOptions: "bold", font: "Inter, monospace", margin: 0 });
+                bc.dataset.rendered = "1";
             } catch (_) {}
         }
-
-        // 2D QR Code for Mobile & 2D Imagers
-        const canvas = document.getElementById('qr-' + item.id);
-        if (canvas && window.QRious) {
-            new QRious({
-                element: canvas,
-                value: String(item.num || '').trim(),
-                size: 160,
-                level: 'H',
-                padding: 0
-            });
+        const qr = document.getElementById('qr-' + item.id);
+        if (qr && window.QRious && !qr.dataset.rendered) {
+            try {
+                new QRious({ element: qr, value: qrVal, size: 100, level: 'M' });
+                qr.dataset.rendered = "1";
+            } catch (_) {}
         }
     });
 
-    // Keyboard shortcut: Ctrl+P or Cmd+P
-    document.addEventListener('keydown', (e) => {
-        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p') {
-            e.preventDefault();
-            window.print();
+    // Fallback scanner querySelector for standalone/partial renders
+    document.querySelectorAll('.barcode-svg:not([data-rendered])').forEach(el => {
+        const v = el.dataset.barcode;
+        if (v && window.JsBarcode) {
+            try {
+                JsBarcode(el, v, { format: "CODE128", width: 1.15, height: 18, fontSize: 8.5, textMargin: 1, displayValue: true, fontOptions: "bold", font: "Inter, monospace", margin: 0 });
+                bc.dataset.rendered = "1";
+            } catch (_) {}
         }
     });
+    document.querySelectorAll('.qr-corner:not([data-rendered])').forEach(el => {
+        const v = el.dataset.qr || el.dataset.barcode;
+        if (v && window.QRious) {
+            try {
+                new QRious({ element: el, value: v, size: 100, level: 'M' });
+                el.dataset.rendered = "1";
+            } catch (_) {}
+        }
+    });
+}
 
-    if (new URLSearchParams(window.location.search).get('autoprint') === '1') {
-        setTimeout(() => window.print(), 600);
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', renderStickerCodes);
+} else {
+    renderStickerCodes();
+}
+
+document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p') {
+        e.preventDefault();
+        window.print();
     }
 });
 
@@ -56,40 +69,19 @@ function markAllAsPrinted() {
     }).then(() => alert('✓ সব পার্সেল লেবেল সফলভাবে "প্রিন্টেড" হিসেবে চিহ্নিত হয়েছে!'));
 }
 
-/**
- * Purely Optional CSV Download: only executes on explicit user button click!
- */
 function exportCurrentStickersCsv() {
     const list = window.stickerOrdersData || [];
     if (!list.length) return alert('এক্সপোর্ট করার জন্য কোনো পার্সেল পাওয়া যায়নি!');
     const headers = ['ক্রমিক (SL)', 'অর্ডার নম্বর', 'কাস্টমার নাম', 'মোবাইল নম্বর', 'ঠিকানা', 'পণ্য বিবরণ', 'টাকা (COD)', 'কুরিয়ার', 'কনসাইনমেন্ট ID', 'নোট'];
-    const escapeCsv = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+    const esc = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
     const rows = list.map((p, idx) => {
         const rawPhone = String(p.customer_phone || '').trim();
         const formattedPhone = rawPhone.startsWith('0') ? `="${rawPhone}"` : rawPhone;
-        return [
-            idx + 1,
-            p.order_number || p.id,
-            p.customer_name || '',
-            formattedPhone,
-            p.shipping_address || '',
-            p.items_summary || 'প্যাকেজ',
-            Number(p.total_amount || 0),
-            (p.courier_provider || 'Unassigned').toUpperCase(),
-            p.consignment_id || '',
-            p.last_note || ''
-        ].map(escapeCsv).join(',');
+        return [idx + 1, p.order_number || p.id, p.customer_name || '', formattedPhone, p.shipping_address || '', p.items_summary || 'প্যাকেজ', Number(p.total_amount || 0), (p.courier_provider || 'Unassigned').toUpperCase(), p.consignment_id || '', p.last_note || ''].map(esc).join(',');
     });
-    const csvContent = '\uFEFF' + [headers.map(escapeCsv).join(','), ...rows].join('\r\n');
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
+    const blob = new Blob(['\uFEFF' + [headers.map(esc).join(','), ...rows].join('\r\n')], { type: 'text/csv;charset=utf-8;' });
     const a = document.createElement('a');
-    const now = new Date();
-    const dateStr = now.toISOString().slice(0, 10);
-    a.href = url;
-    a.download = `Packing_Manifest_${dateStr}_(${list.length}_orders).csv`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    a.href = URL.createObjectURL(blob);
+    a.download = `Packing_Manifest_${new Date().toISOString().slice(0, 10)}_(${list.length}_orders).csv`;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
 }

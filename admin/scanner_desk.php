@@ -3,8 +3,8 @@ declare(strict_types=1);
 
 /**
  * Enterprise Warehouse Pack Confirmation & Return Intake Scanner Desk
- * Fast-action terminal with audio chimes, barcode/QR input & instant restock.
- * Strictly < 255 lines (FAANG modular architecture, Rule 3 compliant).
+ * Fast-action terminal with audio chimes, mobile camera QR/barcode scanner & auto restock.
+ * Strictly < 240 lines (FAANG modular architecture, Rule 3 compliant).
  */
 
 require_once __DIR__ . '/../system/bootstrap.php';
@@ -59,11 +59,11 @@ require_once __DIR__ . '/includes/header.php';
     </div>
 
     <!-- Mode Selector & Input Command Terminal -->
-    <div class="bg-white rounded-3xl border-2 border-slate-200 p-6 shadow-sm space-y-6">
+    <div class="bg-white rounded-3xl border-2 border-slate-200 p-6 shadow-sm space-y-5">
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <button type="button" id="modeBtn-pack" onclick="setScannerMode('pack')" class="p-3.5 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-left transition flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-base shrink-0"><i class="fa-solid fa-seal"></i></div>
-                <div><div class="text-xs font-black text-emerald-950">📦 ১. প্যাকিং সিল ও হ্যান্ডওভার</div><div class="text-[10px] text-emerald-700">স্ক্যান করে সিল ও রাইডারে হ্যান্ডওভার নিশ্চিত</div></div>
+                <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-base shrink-0"><i class="fa-solid fa-truck-fast"></i></div>
+                <div><div class="text-xs font-black text-emerald-950">📦 ১. যাওয়া স্ক্যান (ডিসপ্যাচ)</div><div class="text-[10px] text-emerald-700">স্ক্যান করে সিল ও রাইডারে হ্যান্ডওভার নিশ্চিত</div></div>
             </button>
             <button type="button" id="modeBtn-inspect" onclick="setScannerMode('inspect')" class="p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:bg-indigo-50 text-left transition flex items-center gap-2.5">
                 <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-base shrink-0"><i class="fa-solid fa-magnifying-glass-chart"></i></div>
@@ -71,24 +71,35 @@ require_once __DIR__ . '/includes/header.php';
             </button>
             <button type="button" id="modeBtn-return" onclick="setScannerMode('return')" class="p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:bg-amber-50 text-left transition flex items-center gap-2.5">
                 <div class="w-9 h-9 rounded-xl bg-amber-600 text-white flex items-center justify-center text-base shrink-0"><i class="fa-solid fa-boxes-packing"></i></div>
-                <div><div class="text-xs font-black text-slate-900">↩️ ৩. কুরিয়ার রিটার্ন ইনটেক</div><div class="text-[10px] text-slate-500">ফেরত পার্সেল গ্রহণ ও ইনভেন্টরি স্টক রিস্টোর</div></div>
+                <div><div class="text-xs font-black text-slate-900">↩️ ৩. রিটার্ন স্ক্যান (ইনটেক)</div><div class="text-[10px] text-slate-500">ফেরত পার্সেল গ্রহণ ও ইনভেন্টরি স্টক রিস্টোর</div></div>
             </button>
         </div>
 
-        <!-- Scan Input Field -->
+        <!-- Scan Input Field & Camera Scanner Toggle -->
         <div class="space-y-2">
-            <div class="flex items-center justify-between text-xs font-bold text-slate-700">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-700">
                 <label for="scanner-input" class="flex items-center gap-2">
                     <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span>স্ক্যানার ইনপুট ফোকাস (Ready to Scan)</span>
+                    <span>স্ক্যানার ইনপুট (Ready to Scan)</span>
                 </label>
-                <div class="flex items-center gap-2 text-slate-500">
-                    <input type="checkbox" id="soundToggle" checked class="rounded text-emerald-600">
-                    <label for="soundToggle" class="cursor-pointer"><i class="fa-solid fa-volume-high"></i> অডিও বিপ অন</label>
+                <div class="flex items-center gap-3">
+                    <button type="button" onclick="toggleCameraScanner()" class="px-3 py-1 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-black transition flex items-center gap-1.5 shadow-xs">
+                        <i class="fa-solid fa-camera"></i> <span id="cam-btn-text">মোবাইল ক্যামেরা স্ক্যানার অন</span>
+                    </button>
+                    <div class="flex items-center gap-1 text-slate-500">
+                        <input type="checkbox" id="soundToggle" checked class="rounded text-emerald-600">
+                        <label for="soundToggle" class="cursor-pointer text-[11px]"><i class="fa-solid fa-volume-high"></i> বিপ অন</label>
+                    </div>
                 </div>
             </div>
+
+            <!-- Mobile Camera Live Viewport -->
+            <div id="qr-reader-container" class="hidden my-3 max-w-sm mx-auto overflow-hidden rounded-2xl border-2 border-indigo-500 bg-black shadow-lg">
+                <div id="qr-reader" class="w-full"></div>
+            </div>
+
             <div class="relative">
-                <input type="text" id="scanner-input" autofocus autocomplete="off" placeholder="বারকোড/QR স্ক্যান করুন বা অর্ডার নং / ফোন লিখুন..." class="w-full text-base sm:text-lg font-mono font-black text-slate-900 px-5 py-4 rounded-2xl border-2 border-slate-300 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100 focus:outline-none transition bg-slate-50 focus:bg-white" />
+                <input type="text" id="scanner-input" autofocus autocomplete="off" placeholder="বারকোড/QR স্ক্যান করুন বা অর্ডার নং / কনসাইনমেন্ট লিখুন..." class="w-full text-base sm:text-lg font-mono font-black text-slate-900 px-5 py-4 rounded-2xl border-2 border-slate-300 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100 focus:outline-none transition bg-slate-50 focus:bg-white" />
                 <button type="button" onclick="submitCurrentScan()" class="absolute right-3 top-2.5 bottom-2.5 px-6 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-black transition flex items-center gap-1.5">
                     <span>কনফার্ম</span> <i class="fa-solid fa-arrow-right"></i>
                 </button>
@@ -120,6 +131,7 @@ require_once __DIR__ . '/includes/header.php';
     </div>
 </div>
 
+<script src="https://unpkg.com/html5-qrcode"></script>
 <script src="assets/js/scanner_desk.js?v=<?= filemtime(__DIR__ . '/assets/js/scanner_desk.js') ?>"></script>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

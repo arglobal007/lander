@@ -10,7 +10,7 @@ declare(strict_types=1);
  */
 ?>
 <!-- Employee Live Dashboard Modal -->
-<div id="employeeDashboardModal" class="fixed inset-0 z-50 hidden items-stretch justify-center p-2 sm:p-4">
+<div id="employeeDashboardModal" class="fixed inset-0 z-[60] hidden items-stretch justify-center p-2 sm:p-4">
     <div class="absolute inset-0 bg-slate-900/70 backdrop-blur-xs" data-dashboard-overlay="true"></div>
     <div class="relative mx-auto flex h-full w-full max-w-6xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
         <div class="flex items-start justify-between border-b border-stone-200 px-5 py-4 bg-stone-50">
@@ -30,128 +30,137 @@ declare(strict_types=1);
 </div>
 
 <!-- Add / Edit Employee Modal -->
-<div id="employeeModal" class="fixed inset-0 z-40 hidden items-center justify-center p-3 sm:p-4">
-    <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-xs"></div>
-    <div class="relative w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-2xl bg-white p-5 md:p-6 shadow-2xl border border-stone-100">
-        <div class="flex items-start justify-between border-b border-stone-100 pb-3">
+<div id="employeeModal" class="fixed inset-0 z-[60] hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="absolute inset-0 bg-slate-900/70 backdrop-blur-xs modal-close-overlay"></div>
+    <div class="relative w-full max-w-2xl h-[92dvh] sm:h-auto sm:max-h-[90vh] flex flex-col rounded-t-3xl sm:rounded-2xl bg-white shadow-2xl border border-stone-100 overflow-hidden">
+        <!-- Sticky Modal Header -->
+        <div class="flex items-start justify-between border-b border-stone-100 px-4 py-3.5 sm:px-6 sm:py-4 bg-stone-50/80 shrink-0">
             <div>
-                <h2 id="employeeModalTitle" class="text-lg md:text-xl font-bold text-slate-900">Add New Employee</h2>
-                <p class="text-xs text-slate-500">এমপ্লয়িরা শুধুমাত্র আপনার নির্ধারিত ল্যান্ডিং পেজের অর্ডারই দেখতে পারবে।</p>
+                <h2 id="employeeModalTitle" class="text-base sm:text-lg md:text-xl font-bold text-slate-900">Add New Employee</h2>
+                <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">এমপ্লয়িরা শুধুমাত্র আপনার নির্ধারিত ল্যান্ডিং পেজের অর্ডারই দেখতে পারবে।</p>
             </div>
-            <button type="button" class="modal-close text-slate-400 hover:text-slate-600 p-1 cursor-pointer">
+            <button type="button" class="modal-close text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-stone-200 transition cursor-pointer">
                 <span class="sr-only">Close</span>
                 <i class="fa-solid fa-xmark text-lg"></i>
             </button>
         </div>
 
-        <form id="employeeForm" method="POST" class="mt-5 space-y-4">
+        <form id="employeeForm" method="POST" class="flex flex-col flex-1 min-h-0 overflow-hidden">
             <input type="hidden" name="action" id="employeeActionField" value="create_employee">
             <input type="hidden" name="employee_id" id="employeeIdField" value="">
             <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($employeesCsrfToken, ENT_QUOTES, 'UTF-8'); ?>">
             
-            <div class="grid gap-3 sm:grid-cols-2">
-                <div>
-                    <label for="employeeName" class="text-xs font-bold text-slate-700">নাম (Full Name)</label>
-                    <input id="employeeName" name="name" type="text" required class="mt-1 w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
-                </div>
-                <div>
-                    <label for="employeeEmail" class="text-xs font-bold text-slate-700">ইমেইল (Email)</label>
-                    <input id="employeeEmail" name="email" type="email" required class="mt-1 w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
-                </div>
-            </div>
-
-            <div class="grid gap-3 sm:grid-cols-2">
-                <div>
-                    <label for="employeeRole" class="text-xs font-bold text-slate-700">রোল (Role)</label>
-                    <select id="employeeRole" name="role" required class="mt-1 w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200 bg-white">
-                        <option value="">একটি রোল সিলেক্ট করুন</option>
-                        <?php foreach ($employeeRoleOptions as $roleKey => $roleLabel): ?>
-                            <option value="<?php echo htmlspecialchars($roleKey, ENT_QUOTES, 'UTF-8'); ?>">
-                                <?php echo htmlspecialchars($roleLabel, ENT_QUOTES, 'UTF-8'); ?>
-                            </option>
-                        <?php endforeach; ?>
-                    </select>
-                </div>
-                <div id="passwordFieldGroup">
-                    <div class="flex items-center justify-between">
-                        <label for="employeePassword" id="passwordLabel" class="text-xs font-bold text-slate-700">পাসওয়ার্ড</label>
-                        <button type="button" id="togglePasswordVisibility" class="text-xs text-amber-700 hover:text-amber-800 font-bold transition flex items-center gap-1 cursor-pointer">
-                            <i class="fa-regular fa-eye" id="togglePasswordIcon"></i>
-                            <span id="togglePasswordText">Show</span>
-                        </button>
-                    </div>
-                    <div class="relative mt-1">
-                        <input id="employeePassword" name="password" type="password" minlength="6" required class="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200" placeholder="Min 6 characters">
-                    </div>
-                    <p id="passwordHelpText" class="mt-1 text-[11px] text-slate-400">নতুন কর্মীর জন্য লগইন পাসওয়ার্ড দিন।</p>
-                </div>
-            </div>
-
-            <div class="space-y-2.5 pt-1">
-                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-stone-100 pb-2">
+            <!-- Scrollable Content Body -->
+            <div class="flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 sm:py-5 space-y-4">
+                <div class="grid gap-3 sm:grid-cols-2">
                     <div>
-                        <div class="flex items-center gap-2">
-                            <label class="text-xs font-bold text-slate-800">Landing Page Access (ল্যান্ডিং পেজ এক্সেস)</label>
-                            <span id="lpSelectedBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800">
-                                0 টি সিলেক্টেড
-                            </span>
+                        <label for="employeeName" class="text-xs font-bold text-slate-700">নাম (Full Name)</label>
+                        <input id="employeeName" name="name" type="text" required class="mt-1 w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
+                    </div>
+                    <div>
+                        <label for="employeeEmail" class="text-xs font-bold text-slate-700">ইমেইল (Email)</label>
+                        <input id="employeeEmail" name="email" type="email" required class="mt-1 w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
+                    </div>
+                </div>
+
+                <div class="grid gap-3 sm:grid-cols-2">
+                    <div>
+                        <label for="employeeRole" class="text-xs font-bold text-slate-700">রোল (Role)</label>
+                        <select id="employeeRole" name="role" required class="mt-1 w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200 bg-white">
+                            <option value="">একটি রোল সিলেক্ট করুন</option>
+                            <?php foreach ($employeeRoleOptions as $roleKey => $roleLabel): ?>
+                                <option value="<?php echo htmlspecialchars($roleKey, ENT_QUOTES, 'UTF-8'); ?>">
+                                    <?php echo htmlspecialchars($roleLabel, ENT_QUOTES, 'UTF-8'); ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div id="passwordFieldGroup">
+                        <div class="flex items-center justify-between">
+                            <label for="employeePassword" id="passwordLabel" class="text-xs font-bold text-slate-700">পাসওয়ার্ড</label>
+                            <button type="button" id="togglePasswordVisibility" class="text-xs text-amber-700 hover:text-amber-800 font-bold transition flex items-center gap-1 cursor-pointer">
+                                <i class="fa-regular fa-eye" id="togglePasswordIcon"></i>
+                                <span id="togglePasswordText">Show</span>
+                            </button>
                         </div>
-                        <p class="text-[11px] text-slate-400 mt-0.5">যে যে পেজে টিক দেবেন, শুধুমাত্র সেই পেজের অর্ডারগুলোই এই এমপ্লয়ির ড্যাশবোর্ডে শো করবে।</p>
-                    </div>
-                    <div class="flex items-center gap-1.5 self-start sm:self-auto">
-                        <button type="button" id="lpSelectAllBtn" class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold rounded-lg bg-amber-50 text-amber-800 hover:bg-amber-100 transition active:scale-95 cursor-pointer">
-                            <i class="fa-solid fa-check-double text-[10px]"></i> সিলেক্ট অল
-                        </button>
-                        <button type="button" id="lpDeselectAllBtn" class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold rounded-lg bg-stone-100 text-slate-600 hover:bg-stone-200 transition active:scale-95 cursor-pointer">
-                            <i class="fa-solid fa-xmark text-[10px]"></i> আন-সিলেক্ট
-                        </button>
+                        <div class="relative mt-1">
+                            <input id="employeePassword" name="password" type="password" minlength="6" required class="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200" placeholder="Min 6 characters">
+                        </div>
+                        <p id="passwordHelpText" class="mt-1 text-[11px] text-slate-400">নতুন কর্মীর জন্য লগইন পাসওয়ার্ড দিন।</p>
                     </div>
                 </div>
 
-                <!-- Instant Live Search Filter -->
-                <div class="relative">
-                    <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-stone-400">
-                        <i class="fa-solid fa-magnifying-glass text-xs"></i>
-                    </span>
-                    <input type="text" id="lpSearchInput" placeholder="পেজের নাম বা ফাইল দিয়ে দ্রুত খুঁজুন..." class="w-full pl-8.5 pr-3 py-2 text-xs rounded-xl border border-stone-200 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 focus:outline-none transition">
-                </div>
+                <div class="space-y-2.5 pt-1">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-stone-100 pb-2">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <label class="text-xs font-bold text-slate-800">Landing Page Access (ল্যান্ডিং পেজ এক্সেস)</label>
+                                <span id="lpSelectedBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800">
+                                    0 টি সিলেক্টেড
+                                </span>
+                            </div>
+                            <p class="text-[11px] text-slate-400 mt-0.5">যে যে পেজে টিক দেবেন, শুধুমাত্র সেই পেজের অর্ডারগুলোই এই এমপ্লয়ির ড্যাশবোর্ডে শো করবে।</p>
+                        </div>
+                        <div class="flex items-center gap-1.5 self-start sm:self-auto">
+                            <button type="button" id="lpSelectAllBtn" class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold rounded-lg bg-amber-50 text-amber-800 hover:bg-amber-100 transition active:scale-95 cursor-pointer">
+                                <i class="fa-solid fa-check-double text-[10px]"></i> সিলেক্ট অল
+                            </button>
+                            <button type="button" id="lpDeselectAllBtn" class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold rounded-lg bg-stone-100 text-slate-600 hover:bg-stone-200 transition active:scale-95 cursor-pointer">
+                                <i class="fa-solid fa-xmark text-[10px]"></i> আন-সিলেক্ট
+                            </button>
+                        </div>
+                    </div>
 
-                <!-- Scrollable Checkbox Card List -->
-                <div id="lpCheckboxContainer" class="max-h-52 overflow-y-auto space-y-1.5 pr-1 border border-stone-200 rounded-xl p-2 bg-stone-50/50">
-                    <?php if (empty($landingPages)): ?>
-                        <div class="text-center py-6 text-xs text-rose-500 font-medium">কোনো ল্যান্ডিং পেজ পাওয়া যায়নি। আগে ল্যান্ডিং পেজ তৈরি করুন।</div>
-                    <?php else: ?>
-                        <?php foreach ($landingPages as $page): ?>
-                            <label class="lp-item-card flex items-center justify-between p-2 rounded-lg border border-stone-200 bg-white hover:border-amber-300 hover:bg-amber-50/30 transition cursor-pointer select-none group" data-title="<?php echo strtolower(htmlspecialchars($page['title'] . ' ' . $page['filename'], ENT_QUOTES, 'UTF-8')); ?>">
-                                <div class="flex items-center gap-2.5 min-w-0 pr-2">
-                                    <input type="checkbox" name="landing_pages[]" value="<?php echo (int)$page['id']; ?>" class="lp-checkbox h-4 w-4 rounded border-stone-300 text-amber-600 focus:ring-amber-500 cursor-pointer">
-                                    <div class="min-w-0">
-                                        <p class="text-xs font-bold text-slate-800 truncate group-hover:text-amber-700 transition"><?php echo htmlspecialchars($page['title'], ENT_QUOTES, 'UTF-8'); ?></p>
-                                        <p class="text-[11px] text-slate-400 font-mono truncate"><?php echo htmlspecialchars($page['filename'], ENT_QUOTES, 'UTF-8'); ?></p>
+                    <!-- Instant Live Search Filter -->
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-stone-400">
+                            <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                        </span>
+                        <input type="text" id="lpSearchInput" placeholder="পেজের নাম বা ফাইল দিয়ে দ্রুত খুঁজুন..." class="w-full pl-8.5 pr-3 py-2 text-xs rounded-xl border border-stone-200 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 focus:outline-none transition">
+                    </div>
+
+                    <!-- Scrollable Checkbox Card List -->
+                    <div id="lpCheckboxContainer" class="max-h-56 overflow-y-auto overscroll-contain space-y-1.5 pr-1 border border-stone-200 rounded-xl p-2 bg-stone-50/50">
+                        <?php if (empty($landingPages)): ?>
+                            <div class="text-center py-6 text-xs text-rose-500 font-medium">কোনো ল্যান্ডিং পেজ পাওয়া যায়নি। আগে ল্যান্ডিং পেজ তৈরি করুন।</div>
+                        <?php else: ?>
+                            <?php foreach ($landingPages as $page): ?>
+                                <label class="lp-item-card flex items-center justify-between p-2 rounded-lg border border-stone-200 bg-white hover:border-amber-300 hover:bg-amber-50/30 transition cursor-pointer select-none group" data-title="<?php echo strtolower(htmlspecialchars($page['title'] . ' ' . $page['filename'], ENT_QUOTES, 'UTF-8')); ?>">
+                                    <div class="flex items-center gap-2.5 min-w-0 pr-2">
+                                        <input type="checkbox" name="landing_pages[]" value="<?php echo (int)$page['id']; ?>" class="lp-checkbox h-4 w-4 rounded border-stone-300 text-amber-600 focus:ring-amber-500 cursor-pointer">
+                                        <div class="min-w-0">
+                                            <p class="text-xs font-bold text-slate-800 truncate group-hover:text-amber-700 transition"><?php echo htmlspecialchars($page['title'], ENT_QUOTES, 'UTF-8'); ?></p>
+                                            <p class="text-[11px] text-slate-400 font-mono truncate"><?php echo htmlspecialchars($page['filename'], ENT_QUOTES, 'UTF-8'); ?></p>
+                                        </div>
                                     </div>
-                                </div>
-                                <span class="lp-status-pill text-[10px] font-bold px-1.5 py-0.5 rounded text-slate-400 group-hover:text-amber-600 transition">অ্যাসাইন করুন</span>
-                            </label>
-                        <?php endforeach; ?>
-                    <?php endif; ?>
+                                    <span class="lp-status-pill text-[10px] font-bold px-1.5 py-0.5 rounded text-slate-400 group-hover:text-amber-600 transition">অ্যাসাইন করুন</span>
+                                </label>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+                    </div>
                 </div>
             </div>
 
-            <div class="flex items-center justify-end gap-2.5 pt-4 border-t border-stone-100">
-                <button type="button" class="modal-close rounded-xl border border-stone-300 px-4 py-2 text-xs font-bold text-slate-700 hover:bg-stone-50 cursor-pointer">
-                    Cancel
-                </button>
-                <button type="submit" class="rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 px-5 py-2 text-xs font-bold text-white hover:from-amber-600 hover:to-orange-700 shadow-md transition active:scale-95 cursor-pointer">
-                    সংরক্ষণ করুন
-                </button>
+            <!-- Permanent Sticky Action Footer (Always 100% visible on Mobile & Desktop) -->
+            <div class="flex items-center justify-between gap-2.5 px-4 py-3 sm:px-6 sm:py-3.5 border-t border-stone-200 bg-stone-50/95 backdrop-blur-sm shrink-0 shadow-xs">
+                <span id="lpFooterSelectedCount" class="text-xs font-bold text-slate-600 hidden sm:inline-block"></span>
+                <div class="flex items-center justify-end gap-2 w-full sm:w-auto">
+                    <button type="button" class="modal-close flex-1 sm:flex-initial rounded-xl border border-stone-300 px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-stone-100 transition active:scale-95 cursor-pointer">
+                        Cancel
+                    </button>
+                    <button type="submit" id="employeeSubmitBtn" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-500 via-orange-500 to-orange-600 px-5 py-2.5 text-xs sm:text-sm font-extrabold text-white hover:from-amber-600 hover:to-orange-700 shadow-md shadow-orange-500/20 transition active:scale-95 cursor-pointer">
+                        <i class="fa-solid fa-circle-check text-xs"></i>
+                        <span id="employeeSubmitBtnText">কনফার্ম ও সংরক্ষণ</span>
+                    </button>
+                </div>
             </div>
         </form>
     </div>
 </div>
 
 <!-- Delete Employee Confirmation Modal -->
-<div id="deleteModal" class="fixed inset-0 z-40 hidden items-center justify-center p-3 sm:p-4">
-    <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-xs"></div>
+<div id="deleteModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-3 sm:p-4">
+    <div class="absolute inset-0 bg-slate-900/70 backdrop-blur-xs modal-close-overlay"></div>
     <div class="relative w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl border border-stone-100">
         <div class="flex items-start justify-between">
             <div>

@@ -62,6 +62,14 @@
                 prefetchUrl(anchor.href);
             }
         }, { passive: true });
+
+        // Idle prefetch for priority employee navigation links
+        if ('requestIdleCallback' in window) {
+            window.requestIdleCallback(() => {
+                const links = document.querySelectorAll('a[data-prefetch]');
+                links.forEach(l => prefetchUrl(l.href));
+            });
+        }
     }
 
     if (document.readyState === 'loading') {

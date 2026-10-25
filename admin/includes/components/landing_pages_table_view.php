@@ -142,6 +142,9 @@ declare(strict_types=1);
                             <button type="button" data-copy-url="../landing/<?= urlencode($file) ?>" class="copy-link-btn px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold border border-emerald-200 transition active:scale-95 cursor-pointer" title="অ্যাড লিংক কপি">
                                 <i class="fa-solid fa-link text-emerald-600"></i>
                             </button>
+                            <button type="button" data-rename-file="<?= htmlspecialchars($file) ?>" class="rename-page-btn px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold border border-amber-200 transition active:scale-95 cursor-pointer" title="রিনেম">
+                                <i class="fa-solid fa-pen-nib text-amber-600"></i>
+                            </button>
                             <a href="edit_landing_page.php?page=<?= urlencode($file) ?>&mode=edit" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition active:scale-95" title="এডিট পেজ">
                                 <i class="fa-solid fa-pen-to-square"></i>
                             </a>
@@ -242,8 +245,8 @@ declare(strict_types=1);
                                         <button type="button" data-copy-url="../landing/<?= urlencode($file) ?>" class="copy-link-btn px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold border border-emerald-200 transition active:scale-95 cursor-pointer" title="অ্যাড লিংক কপি">
                                             <i class="fa-solid fa-link text-emerald-600"></i>
                                         </button>
-                                        <button type="button" data-rename-file="<?= htmlspecialchars($file) ?>" class="rename-page-btn px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold border border-amber-200 transition active:scale-95 cursor-pointer" title="নাম পরিবর্তন">
-                                            <i class="fa-solid fa-pen-to-square"></i>
+                                        <button type="button" data-rename-file="<?= htmlspecialchars($file) ?>" class="rename-page-btn px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold border border-amber-300 transition active:scale-95 cursor-pointer inline-flex items-center gap-1" title="নাম পরিবর্তন">
+                                            <i class="fa-solid fa-pen-nib text-amber-600"></i> <span>রিনেম</span>
                                         </button>
                                         <button type="button" data-duplicate-file="<?= htmlspecialchars($file) ?>" class="duplicate-page-btn px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition active:scale-95 cursor-pointer" title="ডুপ্লিকেট">
                                             <i class="fa-regular fa-copy"></i>

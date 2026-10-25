@@ -29,7 +29,7 @@
             this.initModeButtons();
             this.initSortable();
             this.initMonaco();
-            this.initSectionEditorModalEvents();
+            window.SectionCodeEditorModal?.init();
         },
 
         showFallbackNotice() { this.fallbackNotice?.classList.remove('hidden'); },

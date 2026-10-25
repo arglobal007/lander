@@ -74,13 +74,25 @@ declare(strict_types=1);
 
                 <!-- Instant Live Sync Button -->
                 <div>
-                    <button type="button" id="ctmSyncBtn" onclick="syncCurrentCourierStatus()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-4 rounded-xl shadow-md transition flex items-center justify-center gap-2 text-sm">
+                    <button type="button" id="ctmSyncBtn" onclick="syncCurrentCourierStatus()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-4 rounded-xl shadow-md transition flex items-center justify-center gap-2 text-sm cursor-pointer">
                         <i class="fa-solid fa-arrows-rotate"></i>
                         <span>কুরিয়ার থেকে লাইভ স্ট্যাটাস আপডেট আনুন</span>
                     </button>
                     <p class="text-[11px] text-center text-slate-400 mt-1.5">
                         <i class="fa-solid fa-shield-halved text-emerald-500 mr-1"></i>
                         কুরিয়ার এপিআই থেকে সরাসরি রিয়েল-টাইম স্ট্যাটাস ফেচ করবে
+                    </p>
+                </div>
+
+                <!-- Instant Cancel Pickup Request Button (Pre-Transit) -->
+                <div id="ctmCancelPickupContainer" class="hidden">
+                    <button type="button" id="ctmCancelPickupBtn" onclick="cancelCurrentCourierPickup()" class="w-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 font-bold py-2.5 px-4 rounded-xl shadow-xs transition flex items-center justify-center gap-2 text-sm cursor-pointer">
+                        <i class="fa-solid fa-ban text-rose-600"></i>
+                        <span>পিকআপ রিকোয়েস্ট বাতিল করুন (Cancel Pickup)</span>
+                    </button>
+                    <p class="text-[11px] text-center text-rose-500 mt-1">
+                        <i class="fa-solid fa-circle-exclamation mr-1"></i>
+                        রাইডার পিকআপ করার পূর্বেই পার্সেল প্রত্যাহার করে প্রসেসিং তালিকায় ফেরত নেওয়া যাবে
                     </p>
                 </div>
 

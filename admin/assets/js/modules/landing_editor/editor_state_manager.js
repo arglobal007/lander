@@ -119,17 +119,20 @@
 
         async saveLandingPage({ reason = 'auto', force = false } = {}) {
             if (saveInProgress) { queuedSaveReason = reason; return; }
-            if (!hasPendingChanges) {
+
+            const currentFilename = this.filenameInput?.value?.trim() || '';
+            const origFilename = this.originalFilenameInput?.value?.trim() || '';
+            const isSlugChanged = Boolean(currentFilename && origFilename && currentFilename !== origFilename);
+
+            if (!force && !isSlugChanged && !hasPendingChanges) {
                 this.setSaveStatus('saved', 'All changes saved');
-                if (force) this.flashSaveButtonSuccess();
                 return;
             }
 
             window.clearTimeout(autoSaveTimerId);
             autoSaveTimerId = null;
 
-            const filenameValue = this.filenameInput?.value?.trim();
-            if (!filenameValue) {
+            if (!currentFilename) {
                 this.setSaveStatus('error', 'Enter a file name to save');
                 this.showSaveFeedbackMessage('error', 'Enter a file name before saving.');
                 this.flagFilenameError(true);

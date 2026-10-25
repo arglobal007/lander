@@ -158,20 +158,11 @@ $allDistricts = !empty($allDistrictsThanas) ? array_keys($allDistrictsThanas) : 
 
             </div>
 
-            <!-- Shipping Zone & Discount -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                    <label class="block font-bold text-gray-700 dark:text-gray-300 mb-1">ডেলিভারি চার্জ</label>
-                    <select id="moShippingCharge" onchange="recalcManualOrderTotal()" class="w-full px-3 py-2 border border-gray-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 dark:text-gray-100 font-semibold focus:outline-none focus:ring-2 focus:ring-orange-400">
-                        <option value="60">ঢাকার ভেতরে (৳৬০)</option>
-                        <option value="120" selected>ঢাকার বাইরে (৳১২০)</option>
-                        <option value="0">ফ্রি ডেলিভারি (৳০)</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="block font-bold text-gray-700 dark:text-gray-300 mb-1">ডিসকাউন্ট ছাড় (৳)</label>
-                    <input type="number" id="moDiscount" value="0" min="0" oninput="recalcManualOrderTotal()" class="w-full px-3 py-2 border border-gray-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-orange-400">
-                </div>
+            <!-- Shipping Zone & Discount (Delivery Charge Hidden: All COD is inclusive) -->
+            <input type="hidden" id="moShippingCharge" value="0">
+            <div>
+                <label class="block font-bold text-gray-700 dark:text-gray-300 mb-1">ডিসকাউন্ট ছাড় (৳) (ঐচ্ছিক)</label>
+                <input type="number" id="moDiscount" value="0" min="0" oninput="recalcManualOrderTotal()" placeholder="0" class="w-full px-3 py-2 border border-gray-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-orange-400">
             </div>
 
             <!-- Customer Note -->

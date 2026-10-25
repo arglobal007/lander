@@ -66,6 +66,14 @@ final class OrderApiCourierPusher
             lander_orders_add_note($pdo, $scope, $currentAdmin, $orderId, 
                 "Pushed to Steadfast. CID: " . $cid . " Tracking: " . $tcode
             );
+            try {
+                $tenantId = !empty($rawOrder['tenant_id']) ? (int)$rawOrder['tenant_id'] : (function_exists('baby_katha_current_tenant_id') ? baby_katha_current_tenant_id() : 1);
+                $cacheFile = dirname(__DIR__, 4) . '/includes/services/fast_transient_cache.php';
+                if (file_exists($cacheFile)) {
+                    require_once $cacheFile;
+                    FastTransientCache::forgetTenant($tenantId);
+                }
+            } catch (Throwable $e) {}
         }
 
         $respond([
@@ -138,6 +146,14 @@ final class OrderApiCourierPusher
             lander_orders_add_note($pdo, $scope, $currentAdmin, $orderId, 
                 "Pushed to Pathao. CID: " . $cid . " Fee: " . $fee
             );
+            try {
+                $tenantId = !empty($rawOrder['tenant_id']) ? (int)$rawOrder['tenant_id'] : (function_exists('baby_katha_current_tenant_id') ? baby_katha_current_tenant_id() : 1);
+                $cacheFile = dirname(__DIR__, 4) . '/includes/services/fast_transient_cache.php';
+                if (file_exists($cacheFile)) {
+                    require_once $cacheFile;
+                    FastTransientCache::forgetTenant($tenantId);
+                }
+            } catch (Throwable $e) {}
         }
 
         $respond([

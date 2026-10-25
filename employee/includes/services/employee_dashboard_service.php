@@ -87,12 +87,13 @@ class EmployeeDashboardService
         if ($this->isOwnerOrAdmin) {
             return ["({$tCond})", []];
         }
+        $asgnClause = "(o.assigned_employee_id = ? OR EXISTS (SELECT 1 FROM order_assignments oa WHERE oa.order_id = o.id AND oa.employee_id = ?))";
         if (!empty($this->assignedPageIds)) {
             $ph = implode(',', array_fill(0, count($this->assignedPageIds), '?'));
-            $params = array_merge([$this->employeeId], $this->assignedPageIds, $this->assignedPageIds);
-            return ["({$tCond} AND (o.assigned_employee_id = ? OR (o.assigned_employee_id IS NULL AND (o.source_landing_page_id IN ($ph) OR lp_fb.id IN ($ph)))))", $params];
+            $params = array_merge([$this->employeeId, $this->employeeId], $this->assignedPageIds, $this->assignedPageIds);
+            return ["({$tCond} AND ({$asgnClause} OR ((o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0) AND (o.source_landing_page_id IN ($ph) OR lp_fb.id IN ($ph)))))", $params];
         }
-        return ["({$tCond} AND o.assigned_employee_id = ?)", [$this->employeeId]];
+        return ["({$tCond} AND {$asgnClause})", [$this->employeeId, $this->employeeId]];
     }
 
     public function getExecutiveMetrics(): array

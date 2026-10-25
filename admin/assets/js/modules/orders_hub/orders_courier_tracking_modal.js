@@ -40,11 +40,27 @@
                     setText('ctmDispatchedAt', ord.dispatched_at ? `Dispatched: ${ord.dispatched_at}` : 'Dispatched: Yes');
 
                     const statusMeta = window.OrdersHub.TableRenderer?.getStatusMeta ? window.OrdersHub.TableRenderer.getStatusMeta(ord.status) : {};
+                    const lifecycle = window.OrdersHub.TableRenderer?.getCourierLifecycle ? window.OrdersHub.TableRenderer.getCourierLifecycle(ord) : null;
                     const badgeEl = document.getElementById('ctmStatusBadge');
                     if (badgeEl) {
-                        badgeEl.className = `inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold ${statusMeta.badge || 'bg-sky-100 text-sky-800'}`;
-                        badgeEl.textContent = statusMeta.label || ord.courier_status || ord.status;
+                        if (lifecycle) {
+                            badgeEl.className = `inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${lifecycle.badge}`;
+                            badgeEl.innerHTML = `<i class="fa-solid ${lifecycle.icon} text-[10px]"></i> <span>${lifecycle.label}</span>`;
+                        } else {
+                            badgeEl.className = `inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold ${statusMeta.badge || 'bg-sky-100 text-sky-800'}`;
+                            badgeEl.textContent = statusMeta.label || ord.courier_status || ord.status;
+                        }
                     }
+
+                    const cancelBox = document.getElementById('ctmCancelPickupContainer');
+                    if (cancelBox) {
+                        if (lifecycle && lifecycle.is_pickup_pending) {
+                            cancelBox.classList.remove('hidden');
+                        } else {
+                            cancelBox.classList.add('hidden');
+                        }
+                    }
+
                     this.renderCtmTimeline(data.logs || [], data.notes || [], ord);
                 } else {
                     window.OrdersHub.showToast(data.message || 'কুরিয়ার তথ্য লোড করা যায়নি', 'error');
@@ -126,6 +142,41 @@
                     window.OrdersHub.showToast('কপি করা হয়েছে!', 'success');
                 }
             }
+        },
+
+        async cancelCurrentCourierPickup() {
+            if (!currentTrackingOrderId) return;
+            const confirmed = window.confirm('আপনি কি নিশ্চিত যে এই অর্ডারের কুরিয়ার পিকআপ রিকোয়েস্ট বাতিল করতে চান?\n\nএটি পাঠাও/কুরিয়ার থেকে রিকোয়েস্ট প্রত্যাহার করবে এবং অর্ডারটি আবার প্রসেসিং অবস্থায় ফেরত নিয়ে আসবে।');
+            if (!confirmed) return;
+
+            const btn = document.getElementById('ctmCancelPickupBtn');
+            const orig = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin mr-1"></i> পিকআপ বাতিল হচ্ছে...';
+            }
+
+            try {
+                const res = await window.OrdersHub.fetchJSON({
+                    action: 'cancel_courier_pickup',
+                    order_id: Number(currentTrackingOrderId),
+                    csrf_token: window.OrdersHub.state?.csrf
+                });
+                if (res.success) {
+                    window.OrdersHub.showToast(res.message || 'পিকআপ রিকোয়েস্ট সফলভাবে বাতিল করা হয়েছে!', 'success');
+                    this.closeCourierTrackingModal();
+                    await window.OrdersHub.refreshOrders();
+                } else {
+                    window.OrdersHub.showToast(res.message || 'পিকআপ বাতিল ব্যর্থ হয়েছে', 'error');
+                }
+            } catch (err) {
+                window.OrdersHub.showToast(err.message || 'কুরিয়ার এপিআই এর সাথে সংযোগ ব্যর্থ', 'error');
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = orig;
+                }
+            }
         }
     };
 
@@ -133,5 +184,6 @@
     window.openCourierTrackingModal = (orderId) => OrdersCourierTrackingModal.openCourierTrackingModal(orderId);
     window.closeCourierTrackingModal = () => OrdersCourierTrackingModal.closeCourierTrackingModal();
     window.syncCurrentCourierStatus = () => OrdersCourierTrackingModal.syncCurrentCourierStatus();
+    window.cancelCurrentCourierPickup = () => OrdersCourierTrackingModal.cancelCurrentCourierPickup();
     window.copyCtmText = (elementId, btn) => OrdersCourierTrackingModal.copyCtmText(elementId, btn);
 })(window);

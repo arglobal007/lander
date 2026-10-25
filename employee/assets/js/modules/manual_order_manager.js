@@ -109,9 +109,8 @@ function recalcManualOrderTotal() {
         const qty = Math.max(1, Number(row.querySelector('.mo-prod-qty')?.value || 1)), price = Math.max(0, Number(row.querySelector('.mo-prod-price')?.value || 0));
         subtotal += (qty * price);
     });
-    const shipping = Math.max(0, Number(document.getElementById('moShippingCharge')?.value || 0));
     const discount = Math.max(0, Number(document.getElementById('moDiscount')?.value || 0));
-    const total = Math.max(0, subtotal - discount + shipping);
+    const total = Math.max(0, subtotal - discount);
     const display = document.getElementById('moTotalDisplay');
     if (display) display.textContent = '৳' + total.toLocaleString('en-IN');
     return total;
