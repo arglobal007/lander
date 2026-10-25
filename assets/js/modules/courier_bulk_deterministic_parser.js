@@ -85,7 +85,7 @@
 
     const ADDR_HINTS = /(রোড|বাড়ি|হোল্ডিং|ফ্ল্যাট|বাজার|পাড়া|গ্রাম|থানা|উপজেলা|জেলা|ঢাকা|চট্টগ্রাম|খুলনা|বরিশাল|রাজশাহী|রংপুর|সিলেট|ময়মনসিংহ|road|house|holding|flat|bazar|thana|district|dhaka|ctg)/i;
     const PRODUCT_LINE_RE = /(\b(?:pcs?|pis|piece|pieces|pack|packet|packs|set|combo|box|bottle|jar|kg|gm|gram|ml|ltr|size|pant|pants|diaper|daiper|napkin|oil|cream|soap|shampoo|lotion|powder|tshirt|shirt|panjabi|saree|kurti|honey|pillow|balis|methi|gain|iqra|book|blanket)\b|পিস|পিসিস|টা|টি|সাইজ|সেট|কম্বো|তেল|ক্রিম|সাবান|প্যান্ট|ডায়াপার|ডায়াপার|ডায়পার|বালিশ|মধু|শাড়ি|পাঞ্জাবি|মেথি|গেইন|ইকরা|বই|কম্বল|প্রোডাক্ট|পণ্য|আইটেম)/i;
-    const looksLikeAddress = line => ADDR_HINTS.test(line) || (line.match(/,/g) || []).length >= 2 || (line.length >= 25 && !extractPhones(line).length && extractAmount(line) === null);
+    const looksLikeAddress = line => !NOTE_LINE_RE.test(line) && (ADDR_HINTS.test(line) || (line.match(/,/g) || []).length >= 2 || (line.length >= 25 && !extractPhones(line).length && extractAmount(line) === null));
     const looksLikeName = line => !COLOR_WORDS_RE.test(line.trim()) && !extractPhones(line).length && extractAmount(line) === null && extractBareAmount(line) === null && !looksLikeAddress(line) && line.length <= 60 && line.trim().split(/\s+/).length <= 6 && /[A-Za-zঀ-৿]/.test(line);
 
     function parseSingleParcel(rawBlock, idx) {
@@ -146,11 +146,11 @@
                 if (!product) product = p; else noteParts.push(l);
                 continue;
             }
+            if (NOTE_LINE_RE.test(l) || NOTE_HINT_RE.test(l)) { noteParts.push(l); continue; }
             if (/^\s*(?:address|ঠিকানা|এড্রেস|addr)\s*[:：\-=]/i.test(l) || looksLikeAddress(l)) {
                 addressParts.push(stripLocationLabel(l));
                 continue;
             }
-            if (NOTE_LINE_RE.test(l) || NOTE_HINT_RE.test(l)) { noteParts.push(l); continue; }
             if (!customerName && looksLikeName(l)) { customerName = l; continue; }
             if (PRODUCT_LINE_RE.test(l)) { if (!product) product = l; else noteParts.push(l); continue; }
             addressParts.push(stripLocationLabel(l));
