@@ -64,8 +64,8 @@ async function onDistrictDropdownChange(selectedThana = '') {
             thanaEl.selectedIndex = 1;
         }
     } else {
-        const map = window._bdDistrictsMap || {};
-        const thanas = Array.isArray(map[dist]) ? map[dist] : ['সদর'];
+        const map = window._bdDistrictsMap || (window.BDGeoIntelligence ? window.BDGeoIntelligence.getDistrictThanasMap() : {});
+        const thanas = Array.isArray(map[dist]) ? map[dist] : (window.BDGeoIntelligence ? window.BDGeoIntelligence.getThanas(dist) : ['সদর']);
 
         let matched = false;
         thanas.forEach(t => {

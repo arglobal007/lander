@@ -1,8 +1,8 @@
 /**
  * BD Geo Intelligence Engine
- * Universal 64-District & Thana Resolver for Single & Bulk E-Commerce Dispatch.
+ * Universal 64-District & 495-Upazila/Thana Resolver for Single & Bulk E-Commerce Dispatch.
  * Provides client-side instant phonetic resolution, Thana cascading, and zone mapping.
- * Strictly < 250 lines (FAANG Modular Rule 3).
+ * Strictly < 280 lines (FAANG Modular Rule 3).
  */
 
 (function (root, factory) {
@@ -16,109 +16,115 @@
 }(typeof self !== 'undefined' ? self : this, function () {
     'use strict';
 
-    // 64 Districts with synonyms and key Thanas/Areas
+    // 64 Districts with all 495 Upazilas/Thanas, key metro areas & phonetic aliases
     const GEO_MAP = {
-        'ঢাকা': ['dhaka', 'ঢাকা', 'সাভার', 'কেরানীগঞ্জ', 'দোহার', 'ধামরাই', 'মিরপুর', 'উত্তরা', 'ধানমন্ডি', 'গুলশান', 'বনানী', 'মোহাম্মদপুর', 'যাত্রাবাড়ী', 'বাড্ডা', 'খিলগাঁও', 'রামপুরা', 'তেজগাঁও', 'পল্টন', 'মতিঝিল', 'লালবাগ', 'কামরাঙ্গীরচর', 'শ্যামপুর', 'ডেমরা', 'তুরাগ', 'খিলক্ষেত', 'ক্যান্টনমেন্ট', 'শাহবাগ', 'কলাবাগান', 'ওয়ারী', 'চকবাজার', 'ভাষানটেক', 'পল্লবী', 'কাফরুল', 'আদাবর'],
-        'গাজীপুর': ['gazipur', 'গাজীপুর', 'টঙ্গী', 'কালিয়াকৈর', 'শ্রীপুর', 'কাপাসিয়া', 'কালীগঞ্জ', 'জয়দেবপুর', 'কোনাবাড়ী', 'বোর্ড বাজার', 'কাশিমপুর'],
-        'নারায়ণগঞ্জ': ['narayanganj', 'নারায়ণগঞ্জ', 'সিদ্ধিরগঞ্জ', 'ফতুল্লা', 'রূপগঞ্জ', 'সোনারগাঁও', 'আড়াইহাজার', 'বন্দর', 'কাঁচপুর', 'চাষাড়া'],
-        'চট্টগ্রাম': ['chattogram', 'chittagong', 'চট্টগ্রাম', 'চিটাগাং', 'ctg', 'পতেঙ্গা', 'হালিশহর', 'পাঁচলাইশ', 'কোতোয়ালী', 'ডবলমুরিং', 'চান্দগাঁও', 'বাকলিয়া', 'বায়েজিদ', 'পাহাড়তলী', 'খুলশী', 'কর্ণফুলী', 'সীতাকুণ্ড', 'মীরসরাই', 'হাটহাজারী', 'রাউজান', 'পটিয়া', 'আগ্রাবাদ', 'চকবাজার'],
-        'সিলেট': ['sylhet', 'সিলেট', 'বিয়ানীবাজার', 'গোলাপগঞ্জ', 'বিশ্বনাথ', 'ফেঞ্চুগঞ্জ', 'বালাগঞ্জ', 'জকিগঞ্জ', 'কানাইঘাট', 'কোম্পানীগঞ্জ', 'দক্ষিণ সুরমা', 'আম্বরখানা', 'জিন্দাবাজার'],
-        'রাজশাহী': ['rajshahi', 'রাজশাহী', 'বোয়ালিয়া', 'মতিহার', 'রাজপাড়া', 'পবা', 'গোদাগাড়ী', 'তানোর', 'বাগমারা', 'পুঠিয়া', 'চারঘাট', 'সাহেব বাজার'],
-        'খুলনা': ['khulna', 'খুলনা', 'সোনাডাঙ্গা', 'খালিশপুর', 'দৌলতপুর', 'রূপসা', 'দিঘলিয়া', 'তেরখাদা', 'বটিয়াঘাটা', 'ডুমুরিয়া', 'ফুলতলা', 'পাইকগাছা'],
-        'বরিশাল': ['barishal', 'বরিশাল', 'বাকেরগঞ্জ', 'বাবুগঞ্জ', 'উজিরপুর', 'বানারীপাড়া', 'গৌরনদী', 'আগৈলঝাড়া', 'মেহেন্দিগঞ্জ', 'মুলাদী'],
-        'রংপুর': ['rangpur', 'রংপুর', 'মিঠাপুকুর', 'পীরগঞ্জ', 'পীরগাছা', 'কাউনিয়া', 'গঙ্গাচড়া', 'তারাগঞ্জ', 'বদরগঞ্জ'],
-        'ময়মনসিংহ': ['mymensingh', 'ময়মনসিংহ', 'ত্রিশাল', 'ভালুকা', 'গফরগাঁও', 'মুক্তাগাছা', 'ফুলবাড়িয়া', 'ঈশ্বরগঞ্জ', 'গৌরীপুর', 'নান্দাইল', 'হালুয়াঘাট'],
-        'কুমিল্লা': ['cumilla', 'comilla', 'কুমিল্লা', 'চৌদ্দগ্রাম', 'লাকসাম', 'দাউদকান্দি', 'দেবিদ্বার', 'মুরাদনগর', 'বুড়িচং', 'চান্দিনা', 'হোমনা', 'নাঙ্গলকোট'],
-        'বগুড়া': ['bogura', 'bogra', 'বগুড়া', 'বগুড়া', 'শেরপুর', 'শাজাহানপুর', 'শিবগঞ্জ', 'সোনাতলা', 'গাবতলী', 'সারিয়াকান্দি', 'দুপচাঁচিয়া', 'কাহালু', 'ধুনট'],
-        'যশোর': ['jashore', 'jessore', 'যশোর', 'ঝিকরগাছা', 'শার্শা', 'বেনাপোল', 'চৌগাছা', 'অভয়নগর', 'নওয়াপাড়া', 'মণিরামপুর', 'কেশবপুর'],
-        'কক্সবাজার': ['coxsbazar', 'কক্সবাজার', 'চকরিয়া', 'টেকনাফ', 'উখিয়া', 'রামু', 'মহেশখালী', 'পেকুয়া', 'কুতুবদিয়া'],
-        'নোয়াখালী': ['noakhali', 'নোয়াখালী', 'মাইজদী', 'বেগমগঞ্জ', 'চৌমুহনী', 'সেনবাগ', 'সোনাইমুড়ী', 'চাটখিল', 'কোম্পানীগঞ্জ', 'বসুরহাট', 'হাতিয়া', 'hatia', 'সুবর্ণচর', 'subarnachar', 'subarn char', 'কবিরহাট', 'kabirhat'],
-        'ফেনী': ['feni', 'ফেনী', 'দাগনভূঞা', 'সোনাগাজী', 'ছাগলনাইয়া', 'পরশুরাম', 'ফুলগাজী', 'মহিপাল'],
-        'ব্রাহ্মণবাড়িয়া': ['brahmanbaria', 'ব্রাহ্মণবাড়িয়া', 'বি-বাড়িয়া', 'আশুগঞ্জ', 'সরাইল', 'নবীনগর', 'কসবা', 'আখাউড়া', 'বাঞ্ছারামপুর'],
-        'চাঁদপুর': ['chandpur', 'চাঁদপুর', 'হাজীগঞ্জ', 'শাহরাস্তি', 'কচুয়া', 'মতলব', 'ফরিদগঞ্জ'],
-        'লক্ষ্মীপুর': ['lakshmipur', 'লক্ষ্মীপুর', 'রায়পুর', 'রামগঞ্জ', 'রামগতি', 'কমলনগর'],
-        'টাঙ্গাইল': ['tangail', 'টাঙ্গাইল', 'মির্জাপুর', 'কালিহাতী', 'সখিপুর', 'বাসাইল', 'ঘাটাইল', 'মধুপুর', 'ধনবাড়ী', 'গোপালপুর'],
-        'কিশোরগঞ্জ': ['kishoreganj', 'কিশোরগঞ্জ', 'ভৈরব', 'বাজিতপুর', 'কুলিয়ারচর', 'পাকুন্দিয়া', 'কটিয়াদী', 'হোসেনপুর', 'করিমগঞ্জ'],
-        'নরসিংদী': ['narsingdi', 'নরসিংদী', 'মাধবদী', 'পলাশ', 'ঘোড়াশাল', 'শিবপুর', 'মনোহরদী', 'রায়পুরা'],
-        'মানিকগঞ্জ': ['manikganj', 'মানিকগঞ্জ', 'সিংগাইর', 'সাটুরিয়া', 'ঘিওর', 'শিবালয়', 'হরিরামপুর'],
-        'মুন্সীগঞ্জ': ['munshiganj', 'মুন্সীগঞ্জ', 'শ্রীনগর', 'সিরাজদিখান', 'লৌহজং', 'টঙ্গীবাড়ী', 'গজারিয়া'],
-        'ফরিদপুর': ['faridpur', 'ফরিদপুর', 'ভাঙ্গা', 'বোয়ালমারী', 'মধুখালী', 'নগরকান্দা', 'সদরপুর'],
-        'মাদারীপুর': ['madaripur', 'মাদারীপুর', 'শিবচর', 'কালকিনি', 'রাজৈর'],
-        'শরীয়তপুর': ['shariatpur', 'শরীয়তপুর', 'জাজিরা', 'নড়িয়া', 'ভেদরগঞ্জ', 'ডামুড্যা'],
-        'গোপালগঞ্জ': ['gopalganj', 'গোপালগঞ্জ', 'টুঙ্গিপাড়া', 'কোটালীপাড়া', 'মুকসুদপুর', 'কাশিয়ানী'],
-        'রাজবাড়ী': ['rajbari', 'রাজবাড়ী', 'গোয়ালন্দ', 'পাংশা', 'বালিয়াকান্দি'],
-        'দিনাজপুর': ['dinajpur', 'দিনাজপুর', 'বীরগঞ্জ', 'পার্বতীপুর', 'ফুলবাড়ী', 'বিরামপুর', 'হাকিমপুর', 'হিলি', 'চিরিরবন্দর'],
-        'পাবনা': ['pabna', 'পাবনা', 'ঈশ্বরদী', 'সাঁথিয়া', 'বেড়া', 'সুজানগর', 'চাটমোহর'],
-        'সিরাজগঞ্জ': ['sirajganj', 'সিরাজগঞ্জ', 'শাহজাদপুর', 'উল্লাপাড়া', 'বেলকুচি', 'রায়গঞ্জ', 'তাড়াশ'],
-        'নাটোর': ['natore', 'নাটোর', 'সিংড়া', 'বড়াইগ্রাম', 'গুরুদাসপুর', 'লালপুর', 'বাগাতিপাড়া'],
-        'নওগাঁ': ['naogaon', 'নওগাঁ', 'বদলগাছী', 'মহাদেবপুর', 'পত্নীতলা', 'সাপাহার', 'মান্দা'],
-        'চাঁপাইনবাবগঞ্জ': ['chapainawabganj', 'চাঁপাইনবাবগঞ্জ', 'শিবগঞ্জ', 'গোমস্তাপুর', 'নাচোল', 'ভোলাহাট'],
-        'জয়পুরহাট': ['joypurhat', 'জয়পুরহাট', 'পাঁচবিবি', 'কালাই', 'ক্ষেতলাল', 'আক্কেলপুর'],
-        'কুষ্টিয়া': ['kushtia', 'কুষ্টিয়া', 'কুমারখালী', 'খোকসা', 'মিরপুর', 'ভেড়ামারা', 'দৌলতপুর'],
-        'ঝিনাইদহ': ['jhenaidah', 'ঝিনাইদহ', 'কালীগঞ্জ', 'কোটচাঁদপুর', 'মহেশপুর', 'শৈলকুপা', 'হরিণাকুণ্ডু'],
-        'চুয়াডাঙ্গা': ['chuadanga', 'চুয়াডাঙ্গা', 'আলমডাঙ্গা', 'দামুড়হুদা', 'জীবননগর'],
-        'মেহেরপুর': ['meherpur', 'মেহেরপুর', 'গাংনী', 'মুজিবনগর'],
-        'মাগুরা': ['magura', 'মাগুরা', 'শ্রীপুর', 'মহম্মদপুর', 'শালিখা'],
-        'নড়াইল': ['narail', 'নড়াইল', 'লোহাগড়া', 'কালিয়া'],
-        'সাতক্ষীরা': ['satkhira', 'সাতক্ষীরা', 'কলারোয়া', 'তালা', 'আশাশুনি', 'দেবহাটা', 'শ্যামনগর'],
-        'বাগেরহাট': ['bagerhat', 'বাগেরহাট', 'ফকিরহাট', 'মোল্লাহাট', 'চিতলমারী', 'মোংলা', 'রামপাল'],
-        'জামালপুর': ['jamalpur', 'জামালপুর', 'সরিষাবাড়ী', 'মেলান্দহ', 'ইসলামপুর', 'দেওয়ানগঞ্জ', 'মাদারগঞ্জ'],
-        'শেরপুর': ['sherpur', 'শেরপুর', 'নকলা', 'নালিতাবাড়ী', 'শ্রীবরদী', 'ঝিনাইগাতী'],
-        'নেত্রকোনা': ['netrokona', 'নেত্রকোনা', 'কেন্দুয়া', 'মদন', 'মোহনগঞ্জ', 'বারহাট্টা', 'দুর্গাপুর'],
-        'মৌলভীবাজার': ['moulvibazar', 'মৌলভীবাজার', 'শ্রীমঙ্গল', 'কুলাউড়া', 'কমলগঞ্জ', 'বড়লেখা'],
-        'হবিগঞ্জ': ['habiganj', 'হবিগঞ্জ', 'মাধবপুর', 'চুনারুঘাট', 'বাহুবল', 'নবীগঞ্জ', 'বানিয়াচং'],
-        'সুনামগঞ্জ': ['sunamganj', 'সুনামগঞ্জ', 'ছাতক', 'জগন্নাথপুর', 'দিরাই', 'তাহিরপুর'],
-        'পটুয়াখালী': ['patuakhali', 'পটুয়াখালী', 'কলাপাড়া', 'কুয়াকাটা', 'গলাচিপা', 'বাউফল'],
-        'ভোলা': ['bhola', 'ভোলা', 'চরফ্যাশন', 'লালমোহন', 'বোরহানউদ্দিন', 'দৌলতখান'],
-        'পিরোজপুর': ['pirojpur', 'পিরোজপুর', 'ভান্ডারিয়া', 'মঠবাড়িয়া', 'স্বরূপকাঠি', 'নাজিরপুর'],
-        'ঝালকাঠি': ['jhalokati', 'ঝালকাঠি', 'নলছিটি', 'রাজাপুর', 'কাঁঠালিয়া'],
-        'বরগুনা': ['barguna', 'বরগুনা', 'আমতলী', 'পাথরঘাটা', 'বেতাগী', 'বামনা'],
-        'কুড়িগ্রাম': ['kurigram', 'কুড়িগ্রাম', 'উলিপুর', 'নাগেশ্বরী', 'ভূরুঙ্গামারী', 'রৌমারী'],
-        'গাইবান্ধা': ['gaibandha', 'গাইবান্ধা', 'গোবিন্দগঞ্জ', 'পলাশবাড়ী', 'সুন্দরগঞ্জ', 'সাদুল্লাপুর'],
-        'নীলফামারী': ['nilphamari', 'নীলফামারী', 'সৈয়দপুর', 'ডোমার', 'ডিমলা', 'জলঢাকা'],
-        'লালমনিরহাট': ['lalmonirhat', 'লালমনিরহাট', 'হাতীবান্ধা', 'কালীগঞ্জ', 'পাটগ্রাম'],
-        'ঠাকুরগাঁও': ['thakurgaon', 'ঠাকুরগাঁও', 'পীরগঞ্জ', 'রাণীশংকৈল', 'বালিয়াডাঙ্গী'],
-        'পঞ্চগড়': ['panchagarh', 'পঞ্চগড়', 'তেঁতুলিয়া', 'বোদা', 'দেবীগঞ্জ', 'আটোয়ারী'],
-        'রাঙ্গামাটি': ['rangamati', 'রাঙ্গামাটি', 'কাপ্তাই', 'বাঘাইছড়ি', 'লংগদু'],
-        'বান্দরবান': ['bandarban', 'বান্দরবান', 'লামা', 'আলীকদম', 'নাইক্ষ্যংছড়ি', 'রুমা'],
-        'খাগড়াছড়ি': ['khagrachhari', 'খাগড়াছড়ি', 'মাটিরাঙ্গা', 'রামগড়', 'দীঘিনালা']
+        'ঢাকা': ['dhaka', 'ঢাকা', 'সাভার', 'কেরানীগঞ্জ', 'দোহার', 'নবাবগঞ্জ', 'ধামরাই', 'মিরপুর', 'উত্তরা', 'ধানমন্ডি', 'গুলশান', 'বনানী', 'মোহাম্মদপুর', 'যাত্রাবাড়ী', 'বাড্ডা', 'খিলগাঁও', 'রামপুরা', 'তেজগাঁও', 'পল্টন', 'মতিঝিল', 'লালবাগ', 'কামরাঙ্গীরচর', 'শ্যামপুর', 'ডেমরা', 'তুরাগ', 'খিলক্ষেত', 'ক্যান্টনমেন্ট', 'শাহবাগ', 'নিউমার্কেট', 'হাজারীবাগ', 'কলাবাগান', 'সবুজবাগ', 'গেন্ডারিয়া', 'ওয়ারী', 'চকবাজার', 'বংশাল', 'কদমতলী', 'ভাষানটেক', 'দারুসসালাম', 'রূপনগর', 'পল্লবী', 'কাফরুল', 'আদাবর', 'শেরবাংলা নগর', 'ভাটারা', 'হাতিরঝিল', 'savar', 'keraniganj', 'dohar', 'dhamrai', 'mirpur', 'uttara', 'gulshan', 'banani', 'dhanmondi'],
+        'গাজীপুর': ['gazipur', 'গাজীপুর', 'গাজিপুর', 'জয়দেবপুর', 'টঙ্গী', 'কালিয়াকৈর', 'শ্রীপুর', 'কাপাসিয়া', 'কালীগঞ্জ', 'বাসন', 'কোনাবাড়ী', 'গাছা', 'পুবাইল', 'বোর্ড বাজার', 'চৌরাস্তা', 'tongi', 'kaliakair', 'sreepur', 'kapasia', 'joydebpur'],
+        'নারায়ণগঞ্জ': ['narayanganj', 'নারায়ণগঞ্জ', 'নারায়নগঞ্জ', 'সিদ্ধিরগঞ্জ', 'ফতুল্লা', 'রূপগঞ্জ', 'সোনারগাঁও', 'আড়াইহাজার', 'বন্দর', 'কাঁচপুর', 'চাষাড়া', 'মদনপুর', 'সাইনবোর্ড', 'siddhirganj', 'fatullah', 'rupganj', 'sonargaon', 'araihazar', 'bandar'],
+        'টাঙ্গাইল': ['tangail', 'টাঙ্গাইল', 'মির্জাপুর', 'কালিহাতী', 'ঘাটাইল', 'মধুপুর', 'ধনবাড়ী', 'সখিপুর', 'বাসাইল', 'দেলদুয়ার', 'নাগরপুর', 'ভুঞাপুর', 'ভূঞাপুর', 'গোপালপুর', 'mirzapur', 'madhupur', 'ghatail', 'sakhipur'],
+        'কিশোরগঞ্জ': ['kishoreganj', 'কিশোরগঞ্জ', 'ভৈরব', 'বাজিতপুর', 'কুলিয়ারচর', 'পাকুন্দিয়া', 'কটিয়াদী', 'হোসেনপুর', 'করিমগঞ্জ', 'তাড়াইল', 'ইটনা', 'মিঠামইন', 'অষ্টগ্রাম', 'নিকলী', 'bhairab', 'bajitpur', 'kuliarchar'],
+        'নরসিংদী': ['narsingdi', 'নরসিংদী', 'নরসিংদি', 'মাধবদী', 'পলাশ', 'ঘোড়াশাল', 'শিবপুর', 'মনোহরদী', 'বেলাবো', 'রায়পুরা', 'madhabdi', 'palash', 'raipura', 'shibpur'],
+        'মানিকগঞ্জ': ['manikganj', 'মানিকগঞ্জ', 'সিংগাইর', 'সাটুরিয়া', 'ঘিওর', 'শিবালয়', 'হরিরামপুর', 'দৌলতপুর', 'singair', 'saturia', 'shibalaya'],
+        'মুন্সীগঞ্জ': ['munshiganj', 'মুন্সীগঞ্জ', 'মুন্সিগঞ্জ', 'শ্রীনগর', 'সিরাজদিখান', 'লৌহজং', 'টঙ্গীবাড়ী', 'গজারিয়া', 'sreenagar', 'sirajdikhan', 'louhajang', 'gajaria'],
+        'ফরিদপুর': ['faridpur', 'ফরিদপুর', 'ভাঙ্গা', 'বোয়ালমারী', 'মধুখালী', 'নগরকান্দা', 'সালথা', 'আলফাডাঙ্গা', 'চরভদ্রাসন', 'সদরপুর', 'bhanga', 'boalmari', 'madhukhali'],
+        'মাদারীপুর': ['madaripur', 'মাদারীপুর', 'শিবচর', 'কালকিনি', 'রাজৈর', 'ডাসার', 'shibchar', 'kalkini', 'rajoir'],
+        'শরীয়তপুর': ['shariatpur', 'শরীয়তপুর', 'শরিয়তপুর', 'জাজিরা', 'নড়িয়া', 'ভেদরগঞ্জ', 'ডামুড্যা', 'গোসাইরহাট', 'jajira', 'naria', 'bhedarganj', 'damudya'],
+        'গোপালগঞ্জ': ['gopalganj', 'গোপালগঞ্জ', 'টুঙ্গিপাড়া', 'কোটালীপাড়া', 'মুকসুদপুর', 'কাশিয়ানী', 'tungipara', 'kotalipara', 'muksudpur', 'kashiani'],
+        'রাজবাড়ী': ['rajbari', 'রাজবাড়ী', 'রাজবাড়ি', 'গোয়ালন্দ', 'পাংশা', 'বালিয়াকান্দি', 'কালুখালী', 'goalanda', 'pangsha', 'baliakandi'],
+        'চট্টগ্রাম': ['chattogram', 'chittagong', 'চট্টগ্রাম', 'চিটাগাং', 'চিটাগং', 'ctg', 'কোতোয়ালী', 'পাঁচলাইশ', 'হালিশহর', 'ডবলমুরিং', 'চান্দগাঁও', 'বাকলিয়া', 'বায়েজিদ', 'পাহাড়তলী', 'খুলশী', 'পতেঙ্গা', 'কর্ণফুলী', 'আকবর শাহ', 'চকবাজার', 'সীতাকুণ্ড', 'মীরসরাই', 'মিরসরাই', 'হাটহাজারী', 'রাউজান', 'রাঙ্গুনিয়া', 'পটিয়া', 'বোয়ালখালী', 'আনোয়ারা', 'চন্দনাইশ', 'সাতকানিয়া', 'লোহাগাড়া', 'বাঁশখালী', 'ফটিকছড়ি', 'সন্দ্বীপ', 'আগ্রাবাদ', 'sitakunda', 'mirsharai', 'hathazari', 'raozan', 'rangunia', 'patiya', 'anwara', 'satkania', 'lohagara', 'fatikchhari'],
+        'কুমিল্লা': ['cumilla', 'comilla', 'কুমিল্লা', 'কুমিল্রা', 'চৌদ্দগ্রাম', 'লাকসাম', 'দাউদকান্দি', 'দেবিদ্বার', 'মুরাদনগর', 'বুড়িচং', 'চান্দিনা', 'বরুড়া', 'বরুড়া', 'ব্রাহ্মণপাড়া', 'হোমনা', 'মেঘনা', 'তিতাস', 'মনোহরগঞ্জ', 'নাঙ্গলকোট', 'লালমাই', 'সদর দক্ষিণ', 'chauddagram', 'laksam', 'daudkandi', 'debidwar', 'muradnagar', 'barura', 'chandina', 'burichang'],
+        'নোয়াখালী': ['noakhali', 'নোয়াখালী', 'নোয়াখালী', 'মাইজদী', 'মাইজদি', 'বেগমগঞ্জ', 'চৌমুহনী', 'সেনবাগ', 'সোনাইমুড়ী', 'সোনাইমুড়ী', 'চাটখিল', 'কোম্পানীগঞ্জ', 'বসুরহাট', 'কবিরহাট', 'সুবর্ণচর', 'হাতিয়া', 'hatia', 'subarnachar', 'kabirhat', 'chatkhil', 'begumganj', 'choumuhani', 'senbagh'],
+        'ফেনী': ['feni', 'ফেনী', 'ফেনি', 'দাগনভূঞা', 'সোনাগাজী', 'ছাগলনাইয়া', 'ছাগলনাইয়া', 'পরশুরাম', 'ফুলগাজী', 'মহিপাল', 'daganbhuiyan', 'sonagazi', 'chhagalnaiya', 'parshuram', 'fulgazi', 'mahipal'],
+        'ব্রাহ্মণবাড়িয়া': ['brahmanbaria', 'ব্রাহ্মণবাড়িয়া', 'ব্রাহ্মনবাড়িয়া', 'বি-বাড়িয়া', 'বিবাড়িয়া', 'b-baria', 'আশুগঞ্জ', 'সরাইল', 'নবীনগর', 'কসবা', 'আখাউড়া', 'বাঞ্ছারামপুর', 'নাসিরনগর', 'বিজয়নগর', 'ashuganj', 'sarail', 'nabinagar', 'kasba', 'akhaura', 'bancharampur'],
+        'চাঁদপুর': ['chandpur', 'চাঁদপুর', 'চাদপুর', 'হাজীগঞ্জ', 'শাহরাস্তি', 'কচুয়া', 'মতলব', 'মতলব উত্তর', 'মতলব দক্ষিণ', 'ফরিদগঞ্জ', 'হাইমচর', 'hajiganj', 'shahrasti', 'kachua', 'matlab', 'faridganj'],
+        'লক্ষ্মীপুর': ['lakshmipur', 'laxmipur', 'লক্ষ্মীপুর', 'লক্ষীপুর', 'রায়পুর', 'রামগঞ্জ', 'রামগতি', 'কমলনগর', 'raipur', 'ramganj', 'ramgati', 'kamalnagar'],
+        'কক্সবাজার': ['coxsbazar', 'coxs bazar', 'cox\'s bazar', 'কক্সবাজার', 'কক্স বাজার', 'চকরিয়া', 'টেকনাফ', 'উখিয়া', 'উখিয়া', 'রামু', 'মহেশখালী', 'পেকুয়া', 'পেকুয়া', 'কুতুবদিয়া', 'ঈদগাঁও', 'chakaria', 'teknaf', 'ukhiya', 'ramu', 'maheshkhali', 'pekua', 'kutubdia'],
+        'রাঙ্গামাটি': ['rangamati', 'রাঙ্গামাটি', 'রাঙামাটি', 'কাপ্তাই', 'বাঘাইছড়ি', 'লংগদু', 'কাউখালী', 'রাজস্থলী', 'জুরাইছড়ি', 'বরকল', 'বিলাইছড়ি', 'নানিয়ারচর', 'kaptai', 'baghaichhari', 'langadu'],
+        'বান্দরবান': ['bandarban', 'বান্দরবান', 'বান্দর বান', 'লামা', 'আলীকদম', 'নাইক্ষ্যংছড়ি', 'রুমা', 'থানচি', 'রোয়াংছড়ি', 'lama', 'alikadam', 'naikhongchhari', 'ruma', 'thanchi'],
+        'খাগড়াছড়ি': ['khagrachhari', 'খাগড়াছড়ি', 'খাগড়াছড়ি', 'মাটিরাঙ্গা', 'রামগড়', 'রামগড়', 'দীঘিনালা', 'পানছড়ি', 'মানিকছড়ি', 'লক্ষ্মীছড়ি', 'মহালছড়ি', 'গুইমারা', 'matiranga', 'ramgarh', 'dighinala'],
+        'সিলেট': ['sylhet', 'সিলেট', 'সিলেত', 'দক্ষিণ সুরমা', 'বিয়ানীবাজার', 'বিয়ানীবাজার', 'গোলাপগঞ্জ', 'বিশ্বনাথ', 'ফেঞ্চুগঞ্জ', 'বালাগঞ্জ', 'ওসমানীনগর', 'জকিগঞ্জ', 'কানাইঘাট', 'জৈন্তাপুর', 'গোয়াইনঘাট', 'কোম্পানীগঞ্জ', 'শাহপরান', 'আম্বরখানা', 'জিন্দাবাজার', 'beanibazar', 'golapganj', 'bishwanath', 'fenchuganj', 'osmaninagar', 'jakiganj'],
+        'মৌলভীবাজার': ['moulvibazar', 'moulvibazar', 'মৌলভীবাজার', 'মৌলভী বাজার', 'শ্রীমঙ্গল', 'কুলাউড়া', 'কুলাউড়া', 'কমলগঞ্জ', 'বড়লেখা', 'জুড়ী', 'রাজনগর', 'sreemangal', 'kulaura', 'kamalganj', 'barlekha', 'juri', 'rajnagar'],
+        'হবিগঞ্জ': ['habiganj', 'হবিগঞ্জ', 'হবি গঞ্জ', 'মাধবপুর', 'চুনারুঘাট', 'বাহুবল', 'নবীগঞ্জ', 'বানিয়াচং', 'আজমিরীগঞ্জ', 'লাখাই', 'শায়েস্তাগঞ্জ', 'madhabpur', 'chunarughat', 'bahubal', 'nabiganj', 'baniachong'],
+        'সুনামগঞ্জ': ['sunamganj', 'সুনামগঞ্জ', 'সুনাম গঞ্জ', 'ছাতক', 'জগন্নাথপুর', 'দিরাই', 'শাল্লা', 'জামালগঞ্জ', 'ধর্মপাশা', 'তাহিরপুর', 'বিশ্বম্ভরপুর', 'দোয়ারাবাজার', 'শান্তিগঞ্জ', 'মধ্যনগর', 'chhatak', 'jagannathpur', 'dirai', 'tahirpur'],
+        'রাজশাহী': ['rajshahi', 'রাজশাহী', 'রাজসাহী', 'বোয়ালিয়া', 'মতিহার', 'রাজপাড়া', 'শাহ মখদুম', 'পবা', 'গোদাগাড়ী', 'তানোর', 'মোহনপুর', 'বাগমারা', 'দুর্গাপুর', 'পুঠিয়া', 'চারঘাট', 'বাঘা', 'সাহেব বাজার', 'paba', 'godagari', 'tanore', 'bagmara', 'puthia', 'charghat'],
+        'বগুড়া': ['bogura', 'bogra', 'বগুড়া', 'বগুড়া', 'শেরপুর', 'শাজাহানপুর', 'শিবগঞ্জ', 'সোনাতলা', 'গাবতলী', 'সারিয়াকান্দি', 'আদমদীঘি', 'দুপচাঁচিয়া', 'কাহালু', 'নন্দীগ্রাম', 'ধুনট', 'sherpur', 'shajahanpur', 'shibganj', 'sonatala', 'gabtali', 'adamdighi', 'dupchanchia', 'dhunat'],
+        'পাবনা': ['pabna', 'পাবনা', 'ঈশ্বরদী', 'ঈশ্বরদি', 'সাঁথিয়া', 'বেড়া', 'সুজানগর', 'আটঘরিয়া', 'চাটমোহর', 'ভাঙ্গুড়া', 'ফরিদপুর', 'ishwardi', 'santhia', 'bera', 'sujanagar', 'chatmohar', 'bhangura'],
+        'সিরাজগঞ্জ': ['sirajganj', 'সিরাজগঞ্জ', 'শাহজাদপুর', 'উল্লাপাড়া', 'বেলকুচি', 'রায়গঞ্জ', 'কামারখন্দ', 'কাজীপুর', 'তাড়াশ', 'চৌহালী', 'shahjadpur', 'ullapara', 'belkuchi', 'raiganj', 'tarash'],
+        'নাটোর': ['natore', 'নাটোর', 'সিংড়া', 'বড়াইগ্রাম', 'গুরুদাসপুর', 'লালপুর', 'বাগাতিপাড়া', 'নলডাঙ্গা', 'singra', 'baraigram', 'gurudaspur', 'lalpur', 'bagatipara', 'naldanga'],
+        'নওগাঁ': ['naogaon', 'নওগাঁ', 'নওগা', 'বদলগাছী', 'মহাদেবপুর', 'পত্নীতলা', 'ধামইরহাট', 'সাপাহার', 'পোরশা', 'মান্দা', 'নিয়ামতপুর', 'রাণীনগর', 'আত্রাই', 'badalgachhi', 'mahadevpura', 'patnitala', 'manda', 'raninagar', 'atrai'],
+        'চাঁপাইনবাবগঞ্জ': ['chapainawabganj', 'chapainababganj', 'চাঁপাইনবাবগঞ্জ', 'চাপাইনবাবগঞ্জ', 'নবাবগঞ্জ', 'শিবগঞ্জ', 'গোমস্তাপুর', 'নাচোল', 'ভোলাহাট', 'shibganj', 'gomastapur', 'nachole', 'bholahat'],
+        'জয়পুরহাট': ['joypurhat', 'জয়পুরহাট', 'জয়পুরহাট', 'পাঁচবিবি', 'কালাই', 'ক্ষেতলাল', 'আক্কেলপুর', 'panchbibi', 'kalai', 'khetlal', 'akkelpur'],
+        'খুলনা': ['khulna', 'খুলনা', 'সোনাডাঙ্গা', 'খালিশপুর', 'দৌলতপুর', 'খান জাহান আলী', 'লবণচরা', 'হরিণটানা', 'রূপসা', 'দিঘলিয়া', 'তেরখাদা', 'বটিয়াঘাটা', 'ডুমুরিয়া', 'ফুলতলা', 'পাইকগাছা', 'কয়রা', 'দাকোপ', 'sonadanga', 'khalishpur', 'daulatpur', 'rupsha', 'dumuria', 'paikgachha', 'koyra'],
+        'যশোর': ['jashore', 'jessore', 'যশোর', 'যসোর', 'ঝিকরগাছা', 'শার্শা', 'বেনাপোল', 'চৌগাছা', 'অভয়নগর', 'নওয়াপাড়া', 'মণিরামপুর', 'কেশবপুর', 'বাঘারপাড়া', 'benapole', 'jhikargachha', 'sharsha', 'chaugachha', 'abhaynagar', 'manirampur', 'keshabpur'],
+        'কুষ্টিয়া': ['kushtia', 'কুষ্টিয়া', 'কুষ্টিয়া', 'কুমারখালী', 'খোকসা', 'মিরপুর', 'ভেড়ামারা', 'দৌলতপুর', 'kumarkhali', 'khoksa', 'mirpur', 'bheramara', 'daulatpur'],
+        'ঝিনাইদহ': ['jhenaidah', 'ঝিনাইদহ', 'ঝিনাইদা', 'কালীগঞ্জ', 'কোটচাঁদপুর', 'মহেশপুর', 'শৈলকুপা', 'হরিণাকুণ্ডু', 'kaliganj', 'kotchandpur', 'maheshpur', 'shailkupa', 'harinakundu'],
+        'চুয়াডাঙ্গা': ['chuadanga', 'চুয়াডাঙ্গা', 'চুয়াডাঙ্গা', 'আলমডাঙ্গা', 'দামুড়হুদা', 'জীবননগর', 'alamdanga', 'damurhuda', 'jibannagar'],
+        'মেহেরপুর': ['meherpur', 'মেহেরপুর', 'গাংনী', 'মুজিবনগর', 'gangni', 'mujibnagar'],
+        'মাগুরা': ['magura', 'মাগুরা', 'শ্রীপুর', 'মহম্মদপুর', 'শালিখা', 'sreepur', 'mohammadpur', 'shalikha'],
+        'নড়াইল': ['narail', 'নড়াইল', 'নড়াইল', 'লোহাগড়া', 'লোহাগড়া', 'কালিয়া', 'lohagara', 'kalia'],
+        'সাতক্ষীরা': ['satkhira', 'সাতক্ষীরা', 'কলারোয়া', 'তালা', 'আশাশুনি', 'দেবহাটা', 'কালীগঞ্জ', 'শ্যামনগর', 'kalaroa', 'tala', 'assasuni', 'debhatta', 'kaliganj', 'shyamnagar'],
+        'বাগেরহাট': ['bagerhat', 'বাগেরহাট', 'ফকিরহাট', 'মোল্লাহাট', 'চিতলমারী', 'কচুয়া', 'মোড়েলগঞ্জ', 'শরণখোলা', 'মোংলা', 'মংলা', 'রামপাল', 'fakirhat', 'mollahat', 'chitalmari', 'kachua', 'mongla', 'rampal'],
+        'বরিশাল': ['barishal', 'barisal', 'বরিশাল', 'বরিসাল', 'বাকেরগঞ্জ', 'বাবুগঞ্জ', 'উজিরপুর', 'বানারীপাড়া', 'গৌরনদী', 'আগৈলঝাড়া', 'মেহেন্দিগঞ্জ', 'মুলাদী', 'হিজলা', 'bakerganj', 'babuganj', 'wazirpur', 'gournadi', 'agailjhara', 'mehendiganj', 'muladi'],
+        'পটুয়াখালী': ['patuakhali', 'পটুয়াখালী', 'পটুয়াখালী', 'কলাপাড়া', 'কুয়াকাটা', 'গলাচিপা', 'বাউফল', 'দশমিনা', 'মির্জাগঞ্জ', 'দুমকি', 'রাঙ্গাবালী', 'kalapara', 'kuakata', 'galachipa', 'bauphal', 'dumki'],
+        'ভোলা': ['bhola', 'ভোলা', 'চরফ্যাশন', 'লালমোহন', 'বোরহানউদ্দিন', 'তজুমদ্দিন', 'দৌলতখান', 'মনপুরা', 'charfasson', 'lalmohan', 'borhanuddin', 'tazumuddin', 'daulatkhan', 'manpura'],
+        'পিরোজপুর': ['pirojpur', 'পিরোজপুর', 'ভান্ডারিয়া', 'মঠবাড়িয়া', 'নেছারাবাদ', 'স্বরূপকাঠি', 'কাউখালী', 'নাজিরপুর', 'ইন্দুরকানী', 'bhandaria', 'mathbaria', 'nesarabad', 'kawkhali', 'nazirpur'],
+        'ঝালকাঠি': ['jhalokati', 'jhalakathi', 'ঝালকাঠি', 'ঝালকাঠী', 'নলছিটি', 'রাজাপুর', 'কাঁঠালিয়া', 'কাঠালিয়া', 'nalchity', 'rajapur', 'kathalia'],
+        'বরগুনা': ['barguna', 'বরগুনা', 'আমতলী', 'পাথরঘাটা', 'বেতাগী', 'বামনা', 'তালতলী', 'amtali', 'patharghata', 'betagi', 'bamna', 'taltoli'],
+        'রংপুর': ['rangpur', 'রংপুর', 'মিঠাপুকুর', 'পীরগঞ্জ', 'পীরগাছা', 'কাউনিয়া', 'গঙ্গাচড়া', 'তারাগঞ্জ', 'বদরগঞ্জ', 'mithapukur', 'pirganj', 'pirgachha', 'kaunia', 'gangachhara', 'badarganj'],
+        'দিনাজপুর': ['dinajpur', 'দিনাজপুর', 'বীরগঞ্জ', 'পার্বতীপুর', 'ফুলবাড়ী', 'বিরামপুর', 'হাকিমপুর', 'হিলি', 'নবাবগঞ্জ', 'ঘোড়াঘাট', 'চিরিরবন্দর', 'বিরল', 'বোচাগঞ্জ', 'কাহারোল', 'খানসামা', 'birganj', 'parbatipur', 'phulbari', 'birampur', 'hakimpur', 'hili', 'ghoraghat', 'chirirbandar'],
+        'কুড়িগ্রাম': ['kurigram', 'কুড়িগ্রাম', 'কুড়িগ্রাম', 'উলিপুর', 'নাগেশ্বরী', 'ভূরুঙ্গামারী', 'ফুলবাড়ী', 'রাজারহাট', 'চিলমারী', 'রৌমারী', 'রাজিবপুর', 'ulipur', 'nageshwari', 'bhurungamari', 'rajarhat', 'chilmari', 'roumari'],
+        'গাইবান্ধা': ['gaibandha', 'গাইবান্ধা', 'গোবিন্দগঞ্জ', 'পলাশবাড়ী', 'সুন্দরগঞ্জ', 'সাদুল্লাপুর', 'সাঘাটা', 'ফুলছড়ি', 'gobindaganj', 'palashbari', 'sundarganj', 'sadullapur', 'saghata'],
+        'নীলফামারী': ['nilphamari', 'নীলফামারী', 'নীলফামারি', 'সৈয়দপুর', 'ডোমার', 'ডিমলা', 'জলঢাকা', 'কিশোরগঞ্জ', 'saidpur', 'domar', 'dimla', 'jaldhaka'],
+        'লালমনিরহাট': ['lalmonirhat', 'লালমনিরহাট', 'হাতীবান্ধা', 'কালীগঞ্জ', 'আদিতমারী', 'পাটগ্রাম', 'hatibandha', 'kaliganj', 'aditmari', 'patgram'],
+        'ঠাকুরগাঁও': ['thakurgaon', 'ঠাকুরগাঁও', 'ঠাকুরগা', 'পীরগঞ্জ', 'রাণীশংকৈল', 'বালিয়াডাঙ্গী', 'হরিপুর', 'pirganj', 'ranisankail', 'baliadangi', 'haripur'],
+        'পঞ্চগড়': ['panchagarh', 'পঞ্চগড়', 'পঞ্চগড়', 'তেঁতুলিয়া', 'বোদা', 'দেবীগঞ্জ', 'আটোয়ারী', 'tetulia', 'boda', 'debiganj', 'atwari'],
+        'ময়মনসিংহ': ['mymensingh', 'ময়মনসিংহ', 'ময়মনসিংহ', 'ত্রিশাল', 'ভালুকা', 'গফরগাঁও', 'মুক্তাগাছা', 'ফুলবাড়িয়া', 'ঈশ্বরগঞ্জ', 'গৌরীপুর', 'নান্দাইল', 'হালুয়াঘাট', 'ধোবাউড়া', 'ফুলপুর', 'তারাকান্দা', 'trishal', 'bhaluka', 'gafargaon', 'muktagachha', 'fulbaria', 'ishwarganj', 'gouripur', 'nandail', 'haluaghat', 'tarakanda'],
+        'জামালপুর': ['jamalpur', 'জামালপুর', 'সরিষাবাড়ী', 'মেলান্দহ', 'ইসলামপুর', 'দেওয়ানগঞ্জ', 'মাদারগঞ্জ', 'বকশীগঞ্জ', 'sarishabari', 'melandaha', 'islampur', 'dewanganj', 'madarganj', 'bakshiganj'],
+        'শেরপুর': ['sherpur', 'শেরপুর', 'নকলা', 'নালিতাবাড়ী', 'শ্রীবরদী', 'ঝিনাইগাতী', 'nakla', 'nalitabari', 'sribardi', 'jhinaigati'],
+        'নেত্রকোনা': ['netrokona', 'নেত্রকোনা', 'নেত্রকোণা', 'কেন্দুয়া', 'মদন', 'খালিয়াজুরী', 'মোহনগঞ্জ', 'বারহাট্টা', 'আটপাড়া', 'পূর্বধলা', 'দুর্গাপুর', 'কলমাকান্দা', 'kendua', 'madan', 'khaliajuri', 'mohanganj', 'barhatta', 'durgapur', 'kalmakanda']
     };
 
     const ALL_DISTRICTS = Object.keys(GEO_MAP);
 
-    const normText = function(s) {
+    const norm = function (s) {
         return (s || '').toLowerCase()
-            .replace(/য়/g, 'য়').replace(/ড়/g, 'ড়').replace(/ঢ়/g, 'ঢ়').replace(/িয়/g, 'িয়')
-            .replace(/ী/g, 'ি').replace(/ূ/g, 'ু');
+            .replace(/[ঁ]/g, '')
+            .replace(/য়/g, 'য').replace(/য়/g, 'য')
+            .replace(/ড়/g, 'র').replace(/ড়/g, 'র').replace(/ঢ়/g, 'র').replace(/ঢ়/g, 'র')
+            .replace(/ী/g, 'ি').replace(/ূ/g, 'ু')
+            .replace(/ণ/g, 'ন').replace(/ষ/g, 'স').replace(/শ/g, 'স')
+            .replace(/[-_.,;:|/\\]/g, ' ')
+            .replace(/\s+/g, ' ').trim();
     };
 
-    // Pre-compiled District Identifiers for Pass-1 Deterministic Matching
-    const DISTRICT_IDENTIFIERS = {};
+    const DISTRICT_ALIASES = {};
+    const THANA_INDEX = {};
+
     for (const dist of ALL_DISTRICTS) {
-        const aliases = [dist.toLowerCase()];
-        const list = GEO_MAP[dist];
-        if (list[0]) aliases.push(list[0].toLowerCase());
-        if (list[1] && list[1] !== dist) aliases.push(list[1].toLowerCase());
-        if (dist === 'চট্টগ্রাম') aliases.push('চিটাগাং', 'ctg');
-        if (dist === 'কুমিল্লা') aliases.push('comilla');
-        if (dist === 'বগুড়া') aliases.push('bogra', 'বগুড়া');
-        if (dist === 'যশোর') aliases.push('jessore');
-        if (dist === 'ব্রাহ্মণবাড়িয়া') aliases.push('বি-বাড়িয়া', 'ব্রাহ্মনবাড়িয়া', 'বিবাড়িয়া');
-        if (dist === 'কক্সবাজার') aliases.push('কক্স বাজার');
-        DISTRICT_IDENTIFIERS[dist] = aliases;
+        const list = GEO_MAP[dist] || [];
+        const aliases = new Set([
+            norm(dist),
+            norm(dist).replace(/\s+/g, ''),
+            norm(list[0]),
+            norm(list[0]).replace(/\s+/g, '')
+        ]);
+        if (dist === 'চট্টগ্রাম') { ['চিটাগাং', 'চিটাগং', 'ctg'].forEach(a => aliases.add(norm(a))); }
+        if (dist === 'কুমিল্লা') { ['comilla', 'কুমিল্রা'].forEach(a => aliases.add(norm(a))); }
+        if (dist === 'বগুড়া') { ['bogra', 'বগুড়া'].forEach(a => aliases.add(norm(a))); }
+        if (dist === 'যশোর') { ['jessore', 'যসোর'].forEach(a => aliases.add(norm(a))); }
+        if (dist === 'ব্রাহ্মণবাড়িয়া') { ['বি-বাড়িয়া', 'বিবাড়িয়া', 'ব্রাহ্মনবাড়িয়া', 'b baria', 'b-baria'].forEach(a => aliases.add(norm(a))); }
+        if (dist === 'কক্সবাজার') { ['কক্স বাজার', 'coxs bazar', 'cox bazar'].forEach(a => aliases.add(norm(a))); }
+        if (dist === 'মৌলভীবাজার') { ['মৌলভী বাজার'].forEach(a => aliases.add(norm(a))); }
+        DISTRICT_ALIASES[dist] = aliases;
+
+        for (let i = 1; i < list.length; i++) {
+            const th = list[i];
+            const n = norm(th);
+            if (n.length < 3 || aliases.has(n)) continue;
+            if (!THANA_INDEX[n]) THANA_INDEX[n] = [];
+            THANA_INDEX[n].push({ dist, thana: th });
+        }
     }
-
-    const THANA_CANONICAL = {
-        'hatia': 'হাতিয়া', 'subarnachar': 'সুবর্ণচর', 'subarn char': 'সুবর্ণচর', 'kabirhat': 'কবিরহাট',
-        'savar': 'সাভার', 'uttara': 'উত্তরা', 'mirpur': 'মিরপুর', 'dhanmondi': 'ধানমন্ডি', 'gulshan': 'গুলশান'
-    };
-
-    const isDistrictAlias = function (term, dist) {
-        if (!term || !dist) return false;
-        const norm = normText(term);
-        const aliases = DISTRICT_IDENTIFIERS[dist] || [];
-        return aliases.some(a => normText(a) === norm);
-    };
 
     return {
         getDistricts: function () {
@@ -128,89 +134,120 @@
         getThanas: function (district) {
             if (!district || !GEO_MAP[district]) return ['সদর'];
             const thanas = ['সদর'];
+            const seenNorm = new Set([norm('সদর')]);
             const list = GEO_MAP[district];
+            const aliases = DISTRICT_ALIASES[district] || new Set();
             for (let i = 1; i < list.length; i++) {
                 const item = list[i];
-                if (/[\u0980-\u09FF]/.test(item) && !isDistrictAlias(item, district) && !thanas.includes(item)) {
+                const n = norm(item);
+                if (/[\u0980-\u09FF]/.test(item) && !aliases.has(n) && !seenNorm.has(n)) {
                     thanas.push(item);
+                    seenNorm.add(n);
                 }
             }
             return thanas;
         },
 
+        getDistrictThanasMap: function () {
+            const res = {};
+            for (const dist of ALL_DISTRICTS) {
+                res[dist] = this.getThanas(dist);
+            }
+            return res;
+        },
+
         resolveLocation: function (rawText) {
             if (!rawText || typeof rawText !== 'string') {
-                return { district: '', thana: '', delivery_zone: 'inside', matched: false };
+                return { district: '', thana: 'সদর', delivery_zone: 'inside', matched: false };
             }
-            const clean = normText(rawText);
-            let foundDist = '', foundThana = '';
+            const clean = norm(rawText);
 
-            // Pass 1: Explicit 64-District Matching (Top Priority)
-            const matchedDists = [];
-            for (const [dist, aliases] of Object.entries(DISTRICT_IDENTIFIERS)) {
-                for (const alias of aliases) {
-                    const normAlias = normText(alias);
-                    if (clean.includes(normAlias)) {
-                        matchedDists.push(dist);
-                        break;
+            // Tier 1: Explicit Label Priority Regex
+            const distMatch = rawText.match(/(?:^|[\r\n,;|/\s])(?:জেলা|district|jela)\s*[:：=-]\s*([^\r\n,;|/]+)/i);
+            const thanaMatch = rawText.match(/(?:^|[\r\n,;|/\s])(?:থানা|উপজেলা|thana|tana|upazila|ps)\s*[:：=-]\s*([^\r\n,;|/]+)/i);
+
+            let explicitDist = '', explicitThana = '';
+            if (distMatch) {
+                const rawDistVal = norm(distMatch[1]);
+                for (const [dist, aliases] of Object.entries(DISTRICT_ALIASES)) {
+                    for (const a of aliases) {
+                        if (rawDistVal.includes(a)) { explicitDist = dist; break; }
                     }
+                    if (explicitDist) break;
                 }
             }
+            if (thanaMatch) explicitThana = thanaMatch[1].trim();
 
-            if (matchedDists.length > 0) {
-                let bestDist = matchedDists[0];
-                let bestScore = -1;
-                let bestThana = '';
-
-                for (const dist of matchedDists) {
-                    let score = 5;
-                    let localThana = '';
-                    const list = GEO_MAP[dist] || [];
-                    // Search thanas of this candidate district
+            if (explicitDist) {
+                const list = GEO_MAP[explicitDist] || [];
+                let foundThana = '';
+                if (explicitThana) {
+                    const normET = norm(explicitThana);
                     for (let i = 1; i < list.length; i++) {
-                        const th = list[i];
-                        if (isDistrictAlias(th, dist)) continue;
-                        if (clean.includes(normText(th))) {
-                            localThana = th;
-                            score += 10;
-                            break;
-                        }
+                        if (normET.includes(norm(list[i]))) { foundThana = list[i]; break; }
                     }
-                    if (score > bestScore) {
-                        bestScore = score;
-                        bestDist = dist;
-                        bestThana = localThana;
+                    if (!foundThana) foundThana = explicitThana;
+                } else {
+                    for (let i = 1; i < list.length; i++) {
+                        const kw = list[i];
+                        if (DISTRICT_ALIASES[explicitDist].has(norm(kw))) continue;
+                        if (clean.includes(norm(kw))) { foundThana = kw; break; }
                     }
                 }
-                foundDist = bestDist;
-                foundThana = THANA_CANONICAL[bestThana] || bestThana || 'সদর';
-            } else {
-                // Pass 2: Implicit Thana / Area Matching (when district is omitted)
+                if (!foundThana || norm(foundThana) === norm(explicitDist)) foundThana = 'সদর';
+                const isDh = (explicitDist === 'ঢাকা');
+                return { district: explicitDist, thana: foundThana, delivery_zone: isDh ? 'inside' : 'outside', matched: true };
+            }
+
+            // Tier 2: Token-Scoring Geo Matcher
+            let bestDist = '', bestScore = -1, bestThana = '';
+            for (const [dist, list] of Object.entries(GEO_MAP)) {
+                let score = 0;
+                let matchedThana = '';
+                const distAliases = DISTRICT_ALIASES[dist];
+
+                for (const a of distAliases) {
+                    if (clean.includes(a)) { score += 50; break; }
+                }
+
+                for (let i = 1; i < list.length; i++) {
+                    const kw = list[i];
+                    const normKw = norm(kw);
+                    if (normKw.length < 3 || distAliases.has(normKw)) continue;
+                    if (clean.includes(normKw)) {
+                        score += 25 + normKw.length;
+                        if (!matchedThana || normKw.length > norm(matchedThana).length) {
+                            matchedThana = kw;
+                        }
+                    }
+                }
+
+                if (score > bestScore && score >= 20) {
+                    bestScore = score;
+                    bestDist = dist;
+                    bestThana = matchedThana;
+                }
+            }
+
+            // Tier 3: Implicit Unique Thana Resolver
+            if (!bestDist) {
                 let longestThanaLen = 0;
-                for (const [dist, keywords] of Object.entries(GEO_MAP)) {
-                    for (let i = 1; i < keywords.length; i++) {
-                        const th = keywords[i];
-                        if (isDistrictAlias(th, dist)) continue;
-                        const normTh = normText(th);
-                        if (clean.includes(normTh) && normTh.length > longestThanaLen) {
-                            longestThanaLen = normTh.length;
-                            foundDist = dist;
-                            foundThana = THANA_CANONICAL[th] || th;
-                        }
+                for (const [thNorm, entries] of Object.entries(THANA_INDEX)) {
+                    if (clean.includes(thNorm) && thNorm.length > longestThanaLen) {
+                        longestThanaLen = thNorm.length;
+                        bestDist = entries[0].dist;
+                        bestThana = entries[0].thana;
                     }
                 }
             }
 
-            if (!foundThana || foundThana === foundDist) {
-                foundThana = 'সদর';
-            }
-
-            const zone = (foundDist === 'ঢাকা') ? 'inside' : 'outside';
+            if (!bestThana || norm(bestThana) === norm(bestDist)) bestThana = 'সদর';
+            const isDhakaDist = (bestDist === 'ঢাকা');
             return {
-                district: foundDist,
-                thana: foundThana,
-                delivery_zone: zone,
-                matched: Boolean(foundDist)
+                district: bestDist,
+                thana: bestThana,
+                delivery_zone: isDhakaDist ? 'inside' : 'outside',
+                matched: Boolean(bestDist)
             };
         },
 

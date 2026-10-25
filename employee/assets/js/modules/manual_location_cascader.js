@@ -13,8 +13,8 @@ function onManualDistrictChange(selectedThana = '') {
     thanaEl.innerHTML = '<option value="">-- থানা নির্বাচন করুন --</option>';
     if (!dist) return;
 
-    const map = window._bdDistrictsMap || {};
-    const thanas = Array.isArray(map[dist]) ? map[dist] : ['সদর'];
+    const map = window._bdDistrictsMap || (window.BDGeoIntelligence ? window.BDGeoIntelligence.getDistrictThanasMap() : {});
+    const thanas = Array.isArray(map[dist]) ? map[dist] : (window.BDGeoIntelligence ? window.BDGeoIntelligence.getThanas(dist) : ['সদর']);
     let targetThana = (selectedThana || '').trim();
     if (!targetThana || targetThana === dist) {
         targetThana = 'সদর';
