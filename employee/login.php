@@ -39,8 +39,9 @@ function employee_escape(string $value): string
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Employee Portal | KhajuraBazar</title>
     
-    <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
-    <link rel="alternate icon" href="../favicon.ico" />
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg?v=3.707.0" />
+    <link rel="alternate icon" href="../favicon.ico?v=3.707.0" />
+    <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png?v=3.707.0" />
     <?php require_once __DIR__ . '/../includes/components/pwa_meta.php'; ?>
     <?php require __DIR__ . '/includes/components/auto_update_head.php'; ?>
     
