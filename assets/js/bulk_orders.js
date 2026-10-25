@@ -241,6 +241,15 @@ function fillSampleMega() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+    ['batchLandingPage', 'batchFbPage', 'batchDefaultProduct'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const saved = localStorage.getItem('kb_wizard_' + id);
+        if (saved && el.querySelector(`option[value="${saved}"]`)) el.value = saved;
+        el.addEventListener('change', () => {
+            if (el.value) localStorage.setItem('kb_wizard_' + id, el.value);
+        });
+    });
     const megaEl = document.getElementById('megaPasteInput'); if (!megaEl) return;
     try { localStorage.removeItem(DRAFT_STORAGE_KEY); } catch (_) {}
     megaEl.value = '';
