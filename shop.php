@@ -71,8 +71,9 @@ $shopTheme = $store['theme_color'] ?? '#E11D48';
   <title><?= htmlspecialchars(lander_translate_category($activeCatName)) ?> — <?= htmlspecialchars($store['name']) ?></title>
   <meta name="description" content="<?= htmlspecialchars($store['tagline']) ?>" />
   
-  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link rel="alternate icon" href="favicon.ico" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=3.707.0" />
+  <link rel="alternate icon" href="favicon.ico?v=3.707.0" />
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png?v=3.707.0" />
   <?php require_once __DIR__ . '/includes/components/pwa_meta.php'; ?>
   
   <link rel="stylesheet" href="assets/css/tailwind.prod.css?v=<?= (string)(filemtime(__DIR__ . '/assets/css/tailwind.prod.css') ?: time()) ?>" />

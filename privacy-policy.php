@@ -30,6 +30,10 @@ $store = kintecay_store_info();
   <title>প্রাইভেসি পলিসি — <?= htmlspecialchars($store['name']) ?></title>
   <meta name="description" content="<?= htmlspecialchars($store['name']) ?> এর গোপনীয়তা নীতি ও তথ্যের সুরক্ষা নির্দেশিকা।" />
   
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=3.707.0" />
+  <link rel="alternate icon" href="favicon.ico?v=3.707.0" />
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png?v=3.707.0" />
+  
   <!-- FAANG-Grade Compiled Static Tailwind CSS -->
   <link rel="stylesheet" href="assets/css/tailwind.prod.css?v=<?= (string)(filemtime(__DIR__ . '/assets/css/tailwind.prod.css') ?: time()) ?>" />
   <link rel="stylesheet" href="assets/css/storefront.css" />

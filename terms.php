@@ -30,6 +30,10 @@ $store = kintecay_store_info();
   <title>শর্তাবলী ও নিয়মাবলী — <?= htmlspecialchars($store['name']) ?></title>
   <meta name="description" content="<?= htmlspecialchars($store['name']) ?> ব্যবহারের নিয়মাবলী ও শর্তসমূহ।" />
   
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=3.707.0" />
+  <link rel="alternate icon" href="favicon.ico?v=3.707.0" />
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png?v=3.707.0" />
+  
   <!-- FAANG-Grade Compiled Static Tailwind CSS -->
   <link rel="stylesheet" href="assets/css/tailwind.prod.css?v=<?= (string)(filemtime(__DIR__ . '/assets/css/tailwind.prod.css') ?: time()) ?>" />
   <link rel="stylesheet" href="assets/css/storefront.css" />

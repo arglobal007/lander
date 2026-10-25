@@ -37,7 +37,7 @@ function img_url($name) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>প্রিমিয়াম বেবি হেড অ্যান্ড নেক সাপোর্ট পিলো | নিশ্চিন্ত ঘুম</title>
   
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" /><link rel="alternate icon" href="/favicon.ico" /><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3.707.0" /><link rel="alternate icon" href="/favicon.ico?v=3.707.0" /><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png?v=3.707.0" />
   <?php render_tracking_codes($pdo, $current_page_filename, 'head'); ?>
 
   <!-- Precompiled Production Tailwind CSS (Zero-Runtime Compilation) -->

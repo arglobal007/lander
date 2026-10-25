@@ -7,7 +7,7 @@ $pdo = baby_katha_db();
 $current_page_filename = basename(__FILE__);
 $assetBase = rtrim(BASE_URL, '/');
 
-// Fetch assigned checkout profile
+// Fetch assigned checkout profile for Misty Rani Shop
 $config_stmt = $pdo->prepare("SELECT checkout_profile_id FROM landing_page_configs WHERE page_filename = ?");
 $config_stmt->execute([$current_page_filename]);
 $profile_id = $config_stmt->fetchColumn();
@@ -19,19 +19,19 @@ if ($profile_id) {
     $checkoutProfile = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if ($checkoutProfile) {
-        $prod_stmt = $pdo->prepare("SELECT p.name, p.price, p.image_url FROM products p JOIN checkout_profile_products cpp ON p.id = cpp.product_id WHERE cpp.checkout_profile_id = ? AND p.deleted_at IS NULL");
+        $prod_stmt = $pdo->prepare("SELECT p.id, p.name, p.price, p.image_url FROM products p JOIN checkout_profile_products cpp ON p.id = cpp.product_id WHERE cpp.checkout_profile_id = ? AND p.deleted_at IS NULL");
         $prod_stmt->execute([$checkoutProfile['id']]);
         $checkoutProfile['products'] = $prod_stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 }
 
 $galleryImages = [
-  'https://khajurabazar.store/storage/uploads/media/media_20260531_032017_896f6862.jpg',
-  'https://khajurabazar.store/storage/uploads/media/media_20260531_032025_0236a8ab.jpg',
-  'https://khajurabazar.store/storage/uploads/media/media_20260531_032103_107e50b3.jpg',
-  'https://khajurabazar.store/storage/uploads/media/media_20260531_032107_db492a77.jpg',
-  'https://khajurabazar.store/storage/uploads/media/media_20260531_032110_fb7c77c1.jpg',
-  'https://khajurabazar.store/storage/uploads/media/media_20260531_032113_ddd7fa54.jpg'
+  $assetBase . '/storage/uploads/media/media_20260531_032017_896f6862.jpg',
+  $assetBase . '/storage/uploads/media/media_20260531_032025_0236a8ab.jpg',
+  $assetBase . '/storage/uploads/media/media_20260531_032103_107e50b3.jpg',
+  $assetBase . '/storage/uploads/media/media_20260531_032107_db492a77.jpg',
+  $assetBase . '/storage/uploads/media/media_20260531_032110_fb7c77c1.jpg',
+  $assetBase . '/storage/uploads/media/media_20260531_032113_ddd7fa54.jpg'
 ];
 $benefits = [
   'দ্রুত মাসল গ্রোথ ও রিকভারি নিশ্চিত করে', 'EnergyEdge Shake বানিয়ে খাওয়া যায়',
@@ -43,9 +43,9 @@ $benefits = [
 <html lang="bn">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>🔥 Free Home Delivery! 🔥 Original Gain Master Protein Powder</title>
+  <title>🔥 Free Home Delivery! 🔥 Original Gain Master Protein Powder - Misty Rani Shop</title>
   <meta name="facebook-domain-verification" content="wx7schlkg4q5vvgi80uc5f62evwwjj" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" /><link rel="alternate icon" href="/favicon.ico" /><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" /><?php render_tracking_codes($pdo, $current_page_filename, 'head'); ?><link rel="stylesheet" href="<?php echo $assetBase ?: '..'; ?>/assets/css/tailwind.prod.css?v=<?php echo (string)(filemtime(__DIR__ . '/../assets/css/tailwind.prod.css') ?: time()); ?>" /><link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet" /><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3.707.0" /><link rel="alternate icon" href="/favicon.ico?v=3.707.0" /><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png?v=3.707.0" /><?php render_tracking_codes($pdo, $current_page_filename, 'head'); ?><link rel="stylesheet" href="<?php echo $assetBase ?: '..'; ?>/assets/css/tailwind.prod.css?v=<?php echo (string)(filemtime(__DIR__ . '/../assets/css/tailwind.prod.css') ?: time()); ?>" /><link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet" /><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css" />
   <style>
     :root { --brand: #dc2626; --brand-light: #fee2e2; --brand-dark: #991b1b; --accent-gold: #fbbf24; --accent-dark: #111827; --base-bg: #f8fafc; --base-text: #0f172a; }
     body { font-family: 'Anek Bangla', sans-serif; background-color: var(--base-bg); color: var(--base-text); } html { scroll-behavior: smooth; }
@@ -78,7 +78,7 @@ $benefits = [
     <section class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-20">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center">
         <div class="order-2 lg:order-1 text-center lg:text-left space-y-6">
-          <div class="inline-flex items-center gap-2 bg-slate-900 border border-slate-700 px-4 py-2 rounded-full mb-2"><span class="flex text-yellow-500 text-sm"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></span><span class="text-xs font-bold text-white uppercase tracking-wide">১০০% অরিজিনাল প্রোটিন</span></div>
+          <div class="inline-flex items-center gap-2 bg-slate-900 border border-slate-700 px-4 py-2 rounded-full mb-2"><span class="flex text-yellow-500 text-sm"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></span><span class="text-xs font-bold text-white uppercase tracking-wide">১০০% অরিজিনাল প্রোটিন · মিষ্টি রাণী শপ</span></div>
           <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-gray-900 leading-tight">দুর্বলতা কাটিয়ে মাসল গেইন করতে চান? <br class="hidden lg:block" /><span class="text-red-600">Gain Master Protein Powder</span> ব্যবহার করুন</h1>
           <ul class="space-y-3 text-lg text-gray-700 mt-6">
               <li class="flex items-center gap-3 justify-center lg:justify-start"><i class="fa-solid fa-dumbbell text-red-600 text-xl"></i> দ্রুত মাসল গেইন ও রিকভারি নিশ্চিত করে</li>
@@ -97,7 +97,7 @@ $benefits = [
         <div class="order-1 lg:order-2 flex justify-center">
           <div class="relative w-full max-w-md mx-auto group">
               <div class="absolute inset-0 bg-gradient-to-tr from-red-100 to-orange-50 rounded-3xl transform rotate-3 scale-105 -z-10 transition-transform duration-500 group-hover:rotate-6"></div>
-              <img src="https://khajurabazar.store/storage/uploads/media/media_20260531_032017_896f6862.jpg" alt="Gain Master Original" class="w-full h-auto drop-shadow-2xl rounded-3xl border-4 border-white object-cover" loading="lazy" />
+              <img src="<?php echo htmlspecialchars($assetBase . '/storage/uploads/media/media_20260531_032017_896f6862.jpg'); ?>" alt="Gain Master Original" class="w-full h-auto drop-shadow-2xl rounded-3xl border-4 border-white object-cover" loading="lazy" />
           </div>
         </div>
       </div>

@@ -64,6 +64,13 @@ $diaperStoreName = 'মিষ্টি রানী শপ';
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>🎁 প্রিমিয়াম বেবি প্যান্ট ডায়াপার - মিষ্টি রানী শপ</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3.707.0" />
+  <link rel="alternate icon" href="/favicon.ico?v=3.707.0" />
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png?v=3.707.0" />
+  <meta property="og:title" content="🎁 প্রিমিয়াম বেবি প্যান্ট ডায়াপার - মিষ্টি রানী শপ" />
+  <meta property="og:description" content="বেবি ডায়াপার স্পেশাল অফারে ফ্রি ডেলিভারি সহ ঘরে বসেই অর্ডার করুন।" />
+  <meta property="og:image" content="/assets/icons/icon-512x512.png?v=3.707.0" />
+  <meta property="og:type" content="website" />
   <meta name="facebook-domain-verification" content="wx7schlkg4q5vvgi80uc5f62evwwjj" />
   <?php render_tracking_codes($pdo, $current_page_filename, 'head'); ?>
   <link rel="preconnect" href="https://fonts.googleapis.com">

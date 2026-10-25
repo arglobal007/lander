@@ -44,6 +44,7 @@ $diaperStoreName = 'মা বেবি শপ';
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>🎁 প্রিমিয়াম বেবি প্যান্ট ডায়াপার - মা বেবি শপ</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3.707.0" /><link rel="alternate icon" href="/favicon.ico?v=3.707.0" /><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png?v=3.707.0" />
   <meta name="facebook-domain-verification" content="wx7schlkg4q5vvgi80uc5f62evwwjj" />
   <?php render_tracking_codes($pdo, $current_page_filename, 'head'); ?>
   <!-- Google Ads Global Site Tag (gtag.js) for Conversion Attribution -->

@@ -87,15 +87,15 @@ try {
         $tkProfileId = (int)$pdo->lastInsertId();
     }
     foreach (['ayan-baby-shop-pant-diaper.php', 'ayan-pant-diaper.php'] as $lpFile) {
-        $lpStmt = $pdo->prepare("SELECT id FROM landing_pages WHERE filename = ? AND tenant_id = 6 LIMIT 1");
+        $lpStmt = $pdo->prepare("SELECT id, tracking_profile_id FROM landing_pages WHERE filename = ? AND tenant_id = 6 LIMIT 1");
         $lpStmt->execute([$lpFile]);
-        $lpRowId = (int)$lpStmt->fetchColumn();
-        if (!$lpRowId) {
+        $lpRow = $lpStmt->fetch(PDO::FETCH_ASSOC);
+        if (!$lpRow) {
             $insLp = $pdo->prepare("INSERT INTO landing_pages (tenant_id, filename, title, tracking_profile_id, disable_tracking) VALUES (6, ?, 'আয়ান শপ প্যান্ট ডায়াপার', ?, 0)");
             $insLp->execute([$lpFile, $tkProfileId]);
-        } else {
+        } elseif (empty($lpRow['tracking_profile_id'])) {
             $updLp = $pdo->prepare("UPDATE landing_pages SET tracking_profile_id = ?, disable_tracking = 0 WHERE id = ?");
-            $updLp->execute([$tkProfileId, $lpRowId]);
+            $updLp->execute([$tkProfileId, $lpRow['id']]);
         }
         $lpcStmt = $pdo->prepare("SELECT id FROM landing_page_configs WHERE page_filename = ? LIMIT 1");
         $lpcStmt->execute([$lpFile]);
@@ -138,6 +138,7 @@ $diaperStoreName = 'আয়ান শপ';
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>🎁 প্রিমিয়াম বেবি প্যান্ট ডায়াপার - আয়ান শপ</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3.707.0" /><link rel="alternate icon" href="/favicon.ico?v=3.707.0" /><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png?v=3.707.0" />
   <!-- TikTok Pixel Base & ViewContent for Ayan Shop (Pixel ID: DBB865RC77UF47DK10IG) -->
   <script>
   !function (w, d, t) {

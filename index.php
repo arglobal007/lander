@@ -35,8 +35,9 @@ $brandColor = $store['theme_color'] ?? '#E11D48';
   <meta name="description" content="<?= htmlspecialchars($store['name']) ?> — <?= htmlspecialchars($store['tagline']) ?>। ক্যাশ অন ডেলিভারি সারা বাংলাদেশে।" />
   
   <!-- Favicon -->
-  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link rel="alternate icon" href="favicon.ico" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=3.707.0" />
+  <link rel="alternate icon" href="favicon.ico?v=3.707.0" />
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png?v=3.707.0" />
   <?php require_once __DIR__ . '/includes/components/pwa_meta.php'; ?>
   <?php require_once __DIR__ . '/includes/components/schema_org.php'; ?>
   

@@ -16,7 +16,9 @@ $pageTitle = isset($pageTitle) && is_string($pageTitle) && trim($pageTitle) !== 
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8'); ?></title>
     
-    <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg?v=3.707.0" />
+    <link rel="alternate icon" href="../favicon.ico?v=3.707.0" />
+    <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png?v=3.707.0" />
     <?php require_once __DIR__ . '/components/auto_update_head.php'; ?>
     <?php require_once __DIR__ . '/../../includes/components/pwa_meta.php'; ?>
     <link rel="preconnect" href="https://fonts.googleapis.com">

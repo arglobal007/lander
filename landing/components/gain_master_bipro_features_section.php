@@ -22,7 +22,7 @@
   <div class="absolute top-0 right-0 w-64 h-64 bg-red-600 rounded-full mix-blend-multiply filter blur-3xl opacity-20"></div>
   <div class="max-w-6xl mx-auto px-6 grid lg:grid-cols-3 gap-10 relative z-10">
     <div class="lg:col-start-1 lg:col-span-1 flex justify-center items-center">
-        <img src="https://khajurabazar.store/storage/uploads/media/media_20260531_032107_db492a77.jpg" alt="Special Offer" class="rounded-3xl shadow-2xl border-4 border-slate-700 w-full max-w-[300px] object-cover">
+        <img src="<?php echo htmlspecialchars(($assetBase ?? '') . '/storage/uploads/media/media_20260531_032107_db492a77.jpg'); ?>" alt="Special Offer" class="rounded-3xl shadow-2xl border-4 border-slate-700 w-full max-w-[300px] object-cover">
     </div>
     <div class="bg-white rounded-3xl shadow-2xl p-10 flex flex-col justify-between hover:scale-105 transition-transform duration-300 lg:col-start-2 lg:col-span-2 border-t-4 border-red-600">
       <div class="text-center lg:text-left">

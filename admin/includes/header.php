@@ -70,7 +70,9 @@ $tenantStores = [
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg?v=3.707.0" />
+    <link rel="alternate icon" href="../favicon.ico?v=3.707.0" />
+    <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png?v=3.707.0" />
     <?php require_once __DIR__ . '/../../includes/components/pwa_meta.php'; ?>
     <script src="/assets/js/app_lifecycle.js?v=<?= htmlspecialchars((string)$adminAppVer) ?>" defer></script>
     <link rel="stylesheet" href="/assets/css/tailwind.prod.css?v=<?= (string)(file_exists(__DIR__ . '/../../assets/css/tailwind.prod.css') ? filemtime(__DIR__ . '/../../assets/css/tailwind.prod.css') : time()) ?>">
