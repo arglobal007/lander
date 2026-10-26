@@ -71,7 +71,7 @@ function img_url($name) {
   <?php render_tracking_codes($pdo, $current_page_filename, 'body'); ?>
 
   <!-- Top Alert Bar -->
-  <div class="bg-dark text-white text-center py-2.5 px-4 text-xs md:text-sm font-bold z-50 shadow-md"><span class="flex items-center justify-center gap-2"><i class="fa-solid fa-gift text-gold animate-bounce"></i> ধামাকা অফার: ডেলিভারি চার্জ ঢাকা ৮০৳ | ঢাকার বাইরে ১১০৳!</span></div>
+  <div class="bg-dark text-white text-center py-2.5 px-4 text-xs md:text-sm font-bold z-50 shadow-md"><span class="flex items-center justify-center gap-2"><i class="fa-solid fa-gift text-gold animate-bounce"></i> ধামাকা অফার: ডেলিভারি চার্জ ঢাকা 80 টাকা | ঢাকার বাইরে 120 টাকা!</span></div>
 
   <!-- SECTION 1: HERO -->
   <section class="pt-6 pb-12 bg-white">

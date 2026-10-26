@@ -107,8 +107,8 @@ if (empty($checkoutProfile['products'])) {
 
 $chargeInside = (int)($checkoutProfile['delivery_charge_inside'] ?? 60);
 $chargeOutside = (int)($checkoutProfile['delivery_charge_outside'] ?? 120);
-$labelInside = $chargeInside > 0 ? 'ঢাকার মধ্যে ডেলিভারি (৳' . $chargeInside . ')' : 'ফ্রি ডেলিভারি (সারা বাংলাদেশ)';
-$labelOutside = $chargeOutside > 0 ? 'ঢাকার বাইরে ডেলিভারি (৳' . $chargeOutside . ')' : 'ফ্রি ডেলিভারি (সারা বাংলাদেশ)';
+$labelInside = $chargeInside > 0 ? 'ঢাকার মধ্যে ডেলিভারি' : 'ফ্রি ডেলিভারি (সারা বাংলাদেশ)';
+$labelOutside = $chargeOutside > 0 ? 'ঢাকার বাইরে ডেলিভারি' : 'ফ্রি ডেলিভারি (সারা বাংলাদেশ)';
 
 $deliveryOptions = [
     'inside' => ['label' => $labelInside, 'charge' => $chargeInside],

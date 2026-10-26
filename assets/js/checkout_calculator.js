@@ -28,8 +28,7 @@
 
         const formatAmount = (value) => {
             const number = Number.isFinite(value) ? value : parseFloat(value) || 0;
-            try { return new Intl.NumberFormat('bn-BD').format(Math.round(number)); } 
-            catch (error) { return Math.round(number).toString(); }
+            return Math.round(number).toString();
         };
 
         const escapeHtml = (value = '') => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');

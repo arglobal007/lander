@@ -52,7 +52,7 @@ declare(strict_types=1);
                            class="h-4 w-4 text-[var(--primary-color)] border-gray-300 focus:ring-[var(--primary-color)]" <?php echo $defaultShippingOption === $key ? 'checked' : ''; ?>>
                     <div class="flex justify-between w-full font-medium text-xs sm:text-sm text-gray-700">
                         <span><?php echo htmlspecialchars($option['label']); ?></span>
-                        <span class="font-bold text-gray-800">৳<?php echo number_format($option['charge'], 0); ?></span>
+                        <span class="font-bold text-gray-800"><?php echo $option['charge'] > 0 ? number_format($option['charge'], 0) . ' টাকা' : 'ফ্রি'; ?></span>
                     </div>
                 </label>
                 <?php endforeach; ?>
