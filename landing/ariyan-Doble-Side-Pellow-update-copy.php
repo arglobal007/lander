@@ -35,7 +35,7 @@ function img_url($name) {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>প্রিমিয়াম বেবি হেড অ্যান্ড নেক সাপোর্ট পিলো | নিশ্চিন্ত ঘুম</title>
+  <title>প্রিমিয়াম বেবি ডাবল হেড শেপিং কোলবালিশ | নিশ্চিন্ত ঘুম</title>
   
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3.708.0" /><link rel="alternate icon" href="/favicon.ico?v=3.708.0" /><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png?v=3.708.0" /><script src="/assets/js/brand_icon_engine.js?v=3.708.0" defer></script>
   <?php render_tracking_codes($pdo, $current_page_filename, 'head'); ?>
@@ -77,7 +77,7 @@ function img_url($name) {
   <section class="pt-6 pb-12 bg-white">
       <div class="max-w-3xl mx-auto px-4 sm:px-6">
           <div class="image-frame mb-8 relative">
-              <img src="<?php echo img_url('media_20260928_021138_c7602308.jpeg'); ?>" alt="Premium Baby Mustard Seed Pillow" class="w-full h-auto object-cover">
+              <img src="<?php echo img_url('media_20260928_021138_c7602308.jpeg'); ?>" alt="প্রিমিয়াম বেবি ডাবল হেড শেপিং কোলবালিশ" class="w-full h-auto object-cover">
               <div class="absolute top-4 right-4 bg-accent text-white px-4 py-1.5 rounded-full text-sm font-black shadow-lg animate-pulse">
                   ৪৬% ডিসকাউন্ট
               </div>
@@ -85,14 +85,14 @@ function img_url($name) {
 
           <div class="text-center mb-8">
               <div class="inline-block bg-brandLight text-brandDark px-4 py-1 rounded-full text-xs font-extrabold mb-4 border border-green-200">
-                  <i class="fa-solid fa-leaf"></i> ১০০% প্রাকৃতিক সরিষার দানা
+                  <i class="fa-solid fa-feather"></i> ১০০% নরম তুলতুলে কটন ফাইবার
               </div>
               <h1 class="text-3xl md:text-4xl lg:text-5xl font-black text-dark leading-snug mb-4">
-                  সোনামণির মাথা চ্যাপ্টা হওয়া রোধে <br/> 
-                  <span class="text-brand">প্রাকৃতিক সরিষা দানার পিলো!</span>
+                  সোনামণির নিশ্চিন্ত ঘুম ও ডাবল সাইড সুরক্ষায় <br/> 
+                  <span class="text-brand">নরম তুলতুলে ডাবল হেড শেপিং কোলবালিশ!</span>
               </h1>
               <p class="text-slate-500 text-lg md:text-xl font-medium mb-6">
-                  বাচ্চার সুন্দর গোল মাথার শেপ এবং শান্তিতে একটানা ঘুমের জন্য স্পেশাল ডিজাইন করা।
+                  দুই পাশে নরম কোলবালিশের সাপোর্ট, সুন্দর গোল মাথার শেপ এবং বাচ্চার শান্তিময় একটানা ঘুমের নিশ্চয়তা।
               </p>
 
               <div class="bg-slate-50 border border-slate-100 rounded-[2rem] p-6 max-w-sm mx-auto mb-8"><p class="text-slate-400 line-through text-lg font-bold mb-1">রেগুলার মূল্য: ১৬৫০৳</p><div class="text-5xl font-black text-accent mb-2">৮৯০৳</div><p class="text-xs font-bold text-slate-500 uppercase tracking-widest">ক্যাশ অন ডেলিভারি</p></div>

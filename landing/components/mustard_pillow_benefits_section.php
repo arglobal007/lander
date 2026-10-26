@@ -1,10 +1,10 @@
 <?php
 /**
- * Baby Mustard Seed Pillow Benefits & Feature Showcase Component
+ * Baby Double Side Shaping Pillow Benefits & Feature Showcase Component
  * Shared across Doble-Side-Pellow-update.php and Doble-Side-Pellow-update-2.php
  *
  * @package KhajuraBazar
- * @version 3.403.0
+ * @version 3.710.0
  */
 ?>
   <!-- SECTION 2: 2 PHOTOS + DETAILS -->
@@ -13,11 +13,12 @@
           <div class="grid grid-cols-2 gap-4 md:gap-6 mb-10"><div class="image-frame"><img src="<?php echo img_url('media_20260928_021145_6c1c5bc1.jpeg'); ?>" class="w-full h-full object-cover" alt="Detail Image 1"></div><div class="image-frame"><img src="<?php echo img_url('media_20260928_021241_cb5ee637.jpeg'); ?>" class="w-full h-full object-cover" alt="Detail Image 2"></div></div>
 
           <div class="bg-white p-8 md:p-10 rounded-[2rem] soft-shadow border border-slate-100">
-              <h2 class="text-2xl md:text-3xl font-black text-dark mb-6 text-center">কেন এই পিলোটি আপনার শিশুর জন্য জরুরি?</h2>
+              <h2 class="text-2xl md:text-3xl font-black text-dark mb-6 text-center">কেন এই ডাবল হেড কোলবালিশটি আপনার শিশুর জন্য জরুরি?</h2>
               <ul class="check-list text-lg">
-                  <li><strong>ফ্ল্যাট হেড সিনড্রোম প্রতিরোধ:</strong> সাধারণ বালিশে বাচ্চার নরম মাথা চ্যাপ্টা হয়ে যেতে পারে। সরিষার দানা মাথার আকার অনুযায়ী এডজাস্ট হয়ে সুন্দর গোল শেপ তৈরি করে।</li>
-                  <li><strong>ঘাড় ও মেরুদণ্ডের সুরক্ষা:</strong> এর বিশেষ 'U-Shape' ডিজাইন বাচ্চার ঘাড়কে সঠিক পজিশনে রাখে, যা মেরুদণ্ডের স্বাভাবিক বিকাশে সাহায্য করে।</li>
-                  <li><strong>প্রাকৃতিকভাবে ঠান্ডা রাখে:</strong> সরিষার দানার ভেতর দিয়ে বাতাস চলাচল করতে পারে। ফলে বাচ্চার মাথা ঘেমে যায় না।</li>
+                  <li><strong>ডাবল সাইড কোলবালিশ সাপোর্ট:</strong> দুই পাশের নরম ও তুলতুলে কোলবালিশের সাপোর্ট বাচ্চাকে ঘুমের মধ্যে মায়ের কোলে থাকার মতো সুরক্ষিত রাখে এবং পাশ ফিরে পড়ে যাওয়া বা উল্টে যাওয়া সম্পূর্ণ রোধ করে।</li>
+                  <li><strong>ফ্ল্যাট হেড ও মাথার শেপ সুরক্ষা:</strong> সেন্টারে বিশেষ শেপিং গর্ত এবং নরম তুলা বাচ্চার নরম মাথায় সমান চাপ বজায় রাখে, ফলে বাচ্চার মাথার পিছন বা পাশ চ্যাপ্টা হওয়া প্রতিরোধ করে সুন্দর গোল শেপ বজায় থাকে।</li>
+                  <li><strong>ঘাড় ও মেরুদণ্ডের প্রাকৃতিক সুরক্ষা:</strong> এর এরগনোমিক সাইড-স্লিপার ডিজাইন বাচ্চার ঘাড় ও শিরদাঁড়াকে একদম আরামদায়ক সোজা পজিশনে রাখে, যা সুষম শারীরিক বিকাশে সহায়তা করে।</li>
+                  <li><strong>ব্রেথেবল ও অ্যান্টি-সোয়েট কটন:</strong> ১০০% নরম বাতাস চলাচল উপযোগী পিওর কটন ফেব্রিক অতিরিক্ত ঘাম শুষে নেয় এবং শিশুকে রাখে সারারাত ঠান্ডা ও প্রশান্ত।</li>
               </ul>
               
               <div class="mt-8 text-center"><a href="#checkout" class="inline-block border-2 border-brand text-brand hover:bg-brand hover:text-white transition-colors text-lg font-bold px-8 py-3 rounded-full">অর্ডার করতে এখানে ক্লিক করুন</a></div>
@@ -34,9 +35,9 @@
               <div class="w-16 h-16 bg-rose-100 text-accent rounded-full flex items-center justify-center text-3xl mx-auto mb-6">
                   <i class="fa-solid fa-shield-halved"></i>
               </div>
-              <h2 class="text-2xl md:text-3xl font-black text-dark mb-4">১০০% নিরাপদ ও আরামদায়ক</h2>
+              <h2 class="text-2xl md:text-3xl font-black text-dark mb-4">১০০% নরম তুলা ও ওয়াশেবল কটন ফেব্রিক</h2>
               <p class="text-slate-600 text-lg leading-relaxed mb-8">
-                  আমরা জানি বাচ্চার ত্বক কতটা সেনসিটিভ। তাই এই বালিশটি তৈরি করা হয়েছে উন্নতমানের পরিষ্কার সরিষার দানা এবং অত্যন্ত নরম, স্কিন-ফ্রেন্ডলি অর্গানিক কটন ফেব্রিক দিয়ে। এতে কোনো ক্ষতিকর কেমিক্যাল নেই, র‍্যাশ বা এলার্জির কোনো ভয় নেই।
+                  আমরা জানি বাচ্চার কোমল ত্বক কতটা সংবেদনশীল। তাই এই ডাবল হেড কোলবালিশটি তৈরি করা হয়েছে প্রিমিয়াম কোয়ালিটির ১০০% নরম তুলতুলে অর্গানিক কটন ও ওয়াশেবল ফাইবার তুলা দিয়ে। এতে কোনো শক্ত দানা বা ক্ষতিকর উপাদান নেই—র‍্যাশ ও এলার্জির ভয় মুক্ত, শতভাগ কোমল ও বাচ্চার জন্য সম্পূর্ণ নিরাপদ।
               </p>
               
               <a href="#checkout" class="btn-cta inline-flex items-center gap-2 text-white text-lg font-black px-10 py-4 rounded-full">
