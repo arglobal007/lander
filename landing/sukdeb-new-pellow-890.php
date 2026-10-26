@@ -10,6 +10,11 @@ $assetBase = rtrim(BASE_URL, '/');
 $config_stmt = $pdo->prepare("SELECT checkout_profile_id FROM landing_page_configs WHERE page_filename = ?");
 $config_stmt->execute([$current_page_filename]);
 $profile_id = (int)($config_stmt->fetchColumn() ?: 0);
+if ($profile_id <= 0) {
+    $altName = preg_replace('/(?=\.php$)/', '-2', $current_page_filename);
+    $config_stmt->execute([$altName]);
+    $profile_id = (int)($config_stmt->fetchColumn() ?: 37);
+}
 
 $checkoutProfile = null;
 if ($profile_id > 0) {

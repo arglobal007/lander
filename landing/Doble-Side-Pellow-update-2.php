@@ -11,6 +11,11 @@ $assetBase = rtrim(BASE_URL, '/');
 $config_stmt = $pdo->prepare("SELECT checkout_profile_id FROM landing_page_configs WHERE page_filename = ?");
 $config_stmt->execute([$current_page_filename]);
 $profile_id = $config_stmt->fetchColumn();
+if (!$profile_id) {
+    $baseName = preg_replace('/-2(?=\.php$)/', '', $current_page_filename);
+    $config_stmt->execute([$baseName]);
+    $profile_id = $config_stmt->fetchColumn() ?: 37;
+}
 
 $checkoutProfile = null;
 if ($profile_id) {
@@ -19,7 +24,7 @@ if ($profile_id) {
     $checkoutProfile = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if ($checkoutProfile) {
-        $prod_stmt = $pdo->prepare("SELECT p.name, p.price, p.image_url FROM products p JOIN checkout_profile_products cpp ON p.id = cpp.product_id WHERE cpp.checkout_profile_id = ? AND p.deleted_at IS NULL");
+        $prod_stmt = $pdo->prepare("SELECT p.id, p.name, p.price, p.image_url, p.size_options FROM products p JOIN checkout_profile_products cpp ON p.id = cpp.product_id WHERE cpp.checkout_profile_id = ? AND p.deleted_at IS NULL");
         $prod_stmt->execute([$checkoutProfile['id']]);
         $checkoutProfile['products'] = $prod_stmt->fetchAll(PDO::FETCH_ASSOC);
     }
