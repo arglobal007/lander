@@ -59,7 +59,7 @@ $benefits = [
   <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet" /><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css" />
   <style>
     :root { --brand-color: #29B6F6; } body { font-family: 'Anek Bangla', sans-serif; background-color: #F0F4F8; color: #37474F; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cg fill-rule='evenodd'%3E%3Cg fill='%2329B6F6' fill-opacity='0.05'%3E%3Cpath d='M0 38.59l2.83-2.83 1.41 1.41L1.41 40H0v-1.41zM0 1.4l2.83 2.83 1.41-1.41L1.41 0H0v1.41zM38.59 40l-2.83-2.83 1.41-1.41L40 38.59V40h-1.41zM40 1.41l-2.83 2.83-1.41-1.41L38.59 0H40v1.41zM20 18.6l2.83-2.83 1.41 1.41L21.41 20l2.83 2.83-1.41-1.41L20 21.41l-2.83 2.83-1.41-1.41L18.59 20l-2.83-2.83 1.41-1.41L20 18.59z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"); }
-    h1, h2, h3, p, span, li, a, button { font-family: 'Anek Bangla', sans-serif; font-weight: 600; } .reveal { opacity: 0; transform: translateY(20px); transition: opacity .8s ease, transform .8s ease; } .reveal.show { opacity: 1; transform: translateY(0); } #stickyBar.hide { transform: translateY(120%); }
+    h1, h2, h3, p, span, li, a, button { font-family: 'Anek Bangla', sans-serif; font-weight: 600; } .reveal { opacity: 0; transform: translateY(20px); transition: opacity .8s ease, transform .8s ease; } .reveal.show { opacity: 1; transform: translateY(0); } #stickyBar { will-change: transform; -webkit-backface-visibility: hidden; backface-visibility: hidden; } #stickyBar.hide { transform: translateY(120%); pointer-events: none; }
   </style>
 </head>
 <body class="text-base-text overflow-x-hidden">
@@ -146,7 +146,7 @@ $benefits = [
       </div>
       <p class="text-sm text-gray-500 font-extrabold">সারা দেশে ক্যাশ অন ডেলিভারি · অগ্রিম লাগবে না</p>
     </div>
-    <div id="checkout" class="mt-12">
+    <div id="checkout" class="mt-12 scroll-mt-20">
       <?php if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])): require __DIR__ . '/../includes/sections/checkout_section.php'; else: echo '<div class="max-w-6xl mx-auto my-10 text-center p-10 bg-amber-100 text-amber-800 border border-amber-200 rounded-lg"><h2 class="text-2xl font-extrabold">Checkout Not Available</h2><p class="mt-2">A checkout profile has not been assigned to this landing page yet.</p></div>'; endif; ?>
     </div>
   </section>
@@ -176,11 +176,22 @@ $benefits = [
     document.querySelectorAll('.reveal').forEach(el => io.observe(el));
     new Swiper('.reviewSlider', { loop: true, autoplay: { delay: 3000, disableOnInteraction: false }, spaceBetween: 14, slidesPerView: 1.1, centeredSlides: true, breakpoints: { 640: { slidesPerView: 2, spaceBetween: 16 }, 1024: { slidesPerView: 3, spaceBetween: 18 } }, pagination: { el: '.reviewSlider .swiper-pagination', clickable: true } });
     GLightbox({ touchNavigation: true, loop: true, autoplayVideos: true });
-    const sb = document.getElementById("stickyBar"), ob = document.getElementById("orderNowBtn"), co = document.getElementById("checkout");
-    if (ob && co && sb) {
-      ob.addEventListener("click", e => { e.preventDefault(); co.scrollIntoView({ behavior: "smooth" }); setTimeout(() => sb.classList.add("hide"), 600); });
-      window.addEventListener("scroll", () => { const r = co.getBoundingClientRect(); sb.classList.toggle("hide", r.top < window.innerHeight && r.bottom > 0); });
+    const sb = document.getElementById("stickyBar"), co = document.getElementById("checkout");
+    if (sb && co) {
+      const checkoutObserver = new IntersectionObserver(entries => {
+        entries.forEach(entry => sb.classList.toggle("hide", entry.isIntersecting));
+      }, { rootMargin: "0px 0px -40px 0px", threshold: 0.05 });
+      checkoutObserver.observe(co);
     }
+    document.querySelectorAll('a[href="#checkout"]').forEach(btn => {
+      btn.addEventListener("click", e => {
+        if (co) {
+          e.preventDefault();
+          if (sb) sb.classList.add("hide");
+          co.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    });
   </script>
 </body>
 </html>
