@@ -10,6 +10,10 @@ class TenantActionHandler
 {
     public static function handle(PDO $pdo, array $post): array
     {
+        if (function_exists('superadmin_require_csrf')) {
+            superadmin_require_csrf();
+        }
+
         $flashMsg = '';
         $newlyCreated = null;
         $action = $post['action'] ?? '';

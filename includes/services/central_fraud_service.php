@@ -12,14 +12,24 @@ class CentralFraudService
 {
     public static function resolveTenantId(?int $tenantId = null): int
     {
-        if ($tenantId !== null && $tenantId > 0) return $tenantId;
+        if ($tenantId !== null) return $tenantId;
+        if (function_exists('superadmin_current') && superadmin_current() !== null) {
+            return 0; // Superadmin global overview across all platform stores
+        }
         if (isset($GLOBALS['tenant_id']) && (int)$GLOBALS['tenant_id'] > 0) return (int)$GLOBALS['tenant_id'];
         if (isset($_SESSION['tenant_id']) && (int)$_SESSION['tenant_id'] > 0) return (int)$_SESSION['tenant_id'];
+        if (function_exists('baby_katha_current_tenant_id')) {
+            $t = (int)baby_katha_current_tenant_id();
+            if ($t > 0) return $t;
+        }
         return 1;
     }
 
     public static function getTenantClause(string $prefix, int $tenantId): string
     {
+        if ($tenantId === 0) {
+            return "1=1";
+        }
         $col = ($prefix !== '' ? "{$prefix}." : "") . 'tenant_id';
         return ($tenantId === 1) ? "({$col} = 1 OR {$col} IS NULL OR {$col} = 0)" : "{$col} = " . (int)$tenantId;
     }
@@ -115,9 +125,12 @@ class CentralFraudService
                         MAX(o.customer_name) AS customer_name,
                         MAX(o.shipping_address) AS last_address,
                         COUNT(o.id) AS total_orders,
+                        COUNT(DISTINCT o.tenant_id) AS stores_affected,
+                        GROUP_CONCAT(DISTINCT COALESCE(t.name, 'Main') SEPARATOR ', ') AS stores_list,
                         SUM(CASE WHEN LOWER(o.status) IN ('cancelled', 'canceled', 'cancel', 'returned', 'return') THEN 1 ELSE 0 END) AS return_count,
                         MAX(o.order_date) AS last_order_date
                     FROM `orders` o
+                    LEFT JOIN `tenants` t ON t.id = o.tenant_id
                     WHERE o.customer_phone IS NOT NULL AND o.customer_phone != ''
                       AND {$tClause}
                     GROUP BY o.customer_phone

@@ -38,6 +38,7 @@ declare(strict_types=1);
                         <td class="py-3 px-4 text-right">
                             <?php if ($r['status'] === 'pending'): ?>
                             <form method="POST" class="inline">
+                                <input type="hidden" name="csrf_token" value="<?= superadmin_csrf_token() ?>">
                                 <input type="hidden" name="action" value="approve_recharge">
                                 <input type="hidden" name="recharge_id" value="<?= (int)$r['id'] ?>">
                                 <button type="submit" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition text-xs">

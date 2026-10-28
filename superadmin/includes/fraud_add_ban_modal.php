@@ -17,6 +17,7 @@ declare(strict_types=1);
             <button @click="addModalOpen = false" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <form method="POST" class="space-y-4 text-xs">
+            <input type="hidden" name="csrf_token" value="<?= superadmin_csrf_token() ?>">
             <input type="hidden" name="action" value="add_ban">
             <div>
                 <label class="block font-bold text-slate-300 mb-1">ব্যানের ধরন (Type)</label>

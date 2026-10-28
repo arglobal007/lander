@@ -17,12 +17,23 @@ if (session_status() === PHP_SESSION_NONE) {
 
 $wasEmployee = !empty($_SESSION['superadmin_role']) && $_SESSION['superadmin_role'] === 'employee';
 
+if (function_exists('baby_katha_logout_admin')) {
+    baby_katha_logout_admin();
+}
+
 unset(
     $_SESSION['superadmin_impersonating'],
     $_SESSION['superadmin_role'],
     $_SESSION['active_tenant_id'],
     $_SESSION['employee_data'],
-    $_SESSION['admin_user']
+    $_SESSION['admin_user'],
+    $_SESSION['admin_impersonating'],
+    $_SESSION['user_id'],
+    $_SESSION['user_name'],
+    $_SESSION['user_email'],
+    $_SESSION['user_role'],
+    $_SESSION['user_tenant_id'],
+    $_SESSION['is_admin']
 );
 
 $target = $wasEmployee ? 'employees.php' : 'tenants.php';

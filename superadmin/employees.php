@@ -19,6 +19,9 @@ TenantService::ensureSchema($pdo);
 
 $flashMsg = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (function_exists('superadmin_require_csrf')) {
+        superadmin_require_csrf();
+    }
     $action = $_POST['action'] ?? '';
     if ($action === 'delete_employee') {
         $empId = (int)($_POST['employee_id'] ?? 0);
@@ -48,9 +51,14 @@ $sql = "SELECT e.id, e.name, e.email, e.is_active, e.role_id,
         COUNT(DISTINCT lpa.landing_page_id) as assigned_pages_count,
         (
             SELECT COUNT(*) FROM `orders` o 
-            WHERE o.source_landing_page_id IN (
-                SELECT landing_page_id FROM `landing_page_assignments` WHERE employee_id = e.id
-            )
+            WHERE (
+                o.source_landing_page_id IN (
+                    SELECT landing_page_id FROM `landing_page_assignments` WHERE employee_id = e.id
+                )
+                OR o.id IN (
+                    SELECT order_id FROM `order_assignments` WHERE employee_id = e.id
+                )
+            ) AND o.deleted_at IS NULL
         ) as employee_orders_count
         FROM `employees` e
         LEFT JOIN `employee_roles` er ON er.id = e.role_id

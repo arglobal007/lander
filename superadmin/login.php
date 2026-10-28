@@ -30,24 +30,42 @@ if (superadmin_current() !== null) {
 $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $email = strtolower(trim((string)($_POST['email'] ?? '')));
-    $password = (string)($_POST['password'] ?? '');
+    $ip = (string)($_SERVER['REMOTE_ADDR'] ?? '127.0.0.1');
+    $failKey = 'sa_login_fails_' . md5($ip);
+    $attempts = (int)($_SESSION[$failKey] ?? 0);
+    $lastFail = (int)($_SESSION[$failKey . '_time'] ?? 0);
 
-    if ($email === '' || $password === '') {
-        $error = 'অনুগ্রহ করে ইমেইল ও পাসওয়ার্ড প্রদান করুন।';
+    if ($attempts >= 5 && (time() - $lastFail) < 900) {
+        $waitMins = (int)ceil((900 - (time() - $lastFail)) / 60);
+        $error = "অতিরিক্ত ভুল চেষ্টার কারণে লগইন সাময়িকভাবে লক করা হয়েছে। {$waitMins} মিনিট পর পুনরায় চেষ্টা করুন।";
+    } elseif (!superadmin_verify_csrf()) {
+        $error = 'সিকিউরিটি টোকেন যাচাই ব্যর্থ হয়েছে। পেজ রিফ্রেশ করে আবার চেষ্টা করুন।';
     } else {
-        $stmt = $pdo->prepare("SELECT * FROM `super_admins` WHERE `email` = ? LIMIT 1");
-        $stmt->execute([$email]);
-        $user = $stmt->fetch(PDO::FETCH_ASSOC);
+        $email = strtolower(trim((string)($_POST['email'] ?? '')));
+        $password = (string)($_POST['password'] ?? '');
 
-        if ($user && password_verify($password, $user['password'])) {
-            superadmin_login($user);
-            $redirect = $_SESSION['superadmin_redirect'] ?? 'index.php';
-            unset($_SESSION['superadmin_redirect']);
-            header('Location: ' . $redirect);
-            exit;
+        if ($email === '' || $password === '') {
+            $error = 'অনুগ্রহ করে ইমেইল ও পাসওয়ার্ড প্রদান করুন।';
         } else {
-            $error = 'ভুল ইমেইল বা পাসওয়ার্ড। পুনরায় চেষ্টা করুন।';
+            $stmt = $pdo->prepare("SELECT * FROM `super_admins` WHERE `email` = ? LIMIT 1");
+            $stmt->execute([$email]);
+            $user = $stmt->fetch(PDO::FETCH_ASSOC);
+
+            if ($user && password_verify($password, $user['password'])) {
+                unset($_SESSION[$failKey], $_SESSION[$failKey . '_time']);
+                superadmin_login($user);
+                $redirect = $_SESSION['superadmin_redirect'] ?? 'index.php';
+                unset($_SESSION['superadmin_redirect']);
+                header('Location: ' . $redirect);
+                exit;
+            } else {
+                $_SESSION[$failKey] = $attempts + 1;
+                $_SESSION[$failKey . '_time'] = time();
+                $rem = max(0, 5 - ($attempts + 1));
+                $error = $rem > 0 
+                    ? "ভুল ইমেইল বা পাসওয়ার্ড। অবশিষ্ট সুযোগ: {$rem} বার।" 
+                    : 'ভুল ইমেইল বা পাসওয়ার্ড। একাউন্ট ১৫ মিনিটের জন্য লক করা হয়েছে।';
+            }
         }
     }
 }
@@ -85,6 +103,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <?php endif; ?>
 
             <form method="POST" class="space-y-4">
+                <input type="hidden" name="csrf_token" value="<?= superadmin_csrf_token() ?>">
                 <div>
                     <label class="block text-xs font-semibold text-slate-400 mb-1.5">সুপার-অ্যাডমিন ইমেইল</label>
                     <input type="email" name="email" value="<?= htmlspecialchars($_POST['email'] ?? 'aminurverifyfbid@gmail.com') ?>" required class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs focus:outline-none focus:ring-2 focus:ring-amber-500 transition">

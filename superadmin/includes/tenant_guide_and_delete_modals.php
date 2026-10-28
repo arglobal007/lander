@@ -7,6 +7,9 @@ declare(strict_types=1);
  * 
  * @version 1.0.0
  */
+$serverIp = (!empty($_SERVER['SERVER_ADDR']) && !in_array($_SERVER['SERVER_ADDR'], ['127.0.0.1', '::1'], true)) 
+    ? (string)$_SERVER['SERVER_ADDR'] 
+    : '93.127.173.193';
 ?>
 
 <!-- Modal: DNS Guide -->
@@ -25,9 +28,9 @@ declare(strict_types=1);
                     <div>
                         <p><span class="text-slate-500">Record Type:</span> <strong class="text-emerald-400">A Record</strong></p>
                         <p><span class="text-slate-500">Name / Host:</span> <strong class="text-white">@</strong></p>
-                        <p><span class="text-slate-500">Points to (Server IP):</span> <strong class="text-blue-400">93.127.173.193</strong></p>
+                        <p><span class="text-slate-500">Points to (Server IP):</span> <strong class="text-blue-400"><?= htmlspecialchars($serverIp) ?></strong></p>
                     </div>
-                    <button type="button" onclick="window.copyToClipboard('93.127.173.193', this, event);" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 text-[10px] font-bold cursor-pointer">কপি আইপি</button>
+                    <button type="button" onclick="window.copyToClipboard('<?= htmlspecialchars($serverIp) ?>', this, event);" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 text-[10px] font-bold cursor-pointer">কপি আইপি</button>
                 </div>
                 <div class="border-t border-slate-800 my-1"></div>
                 <p><span class="text-slate-500">Record Type:</span> <strong class="text-emerald-400">CNAME</strong></p>
@@ -57,6 +60,7 @@ declare(strict_types=1);
             </div>
         </div>
         <form method="POST" class="space-y-3">
+            <input type="hidden" name="csrf_token" value="<?= superadmin_csrf_token() ?>">
             <input type="hidden" name="action" value="delete_tenant">
             <input type="hidden" name="tenant_id" id="delete_tenant_id" value="">
             <div class="flex items-center gap-2 pt-2">
@@ -65,10 +69,4 @@ declare(strict_types=1);
             </div>
         </form>
     </div>
-</div>
-
-<!-- Toast Notification -->
-<div id="toastMessage" class="fixed bottom-6 right-6 z-50 hidden px-4 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs shadow-2xl flex items-center gap-2 transition-all">
-    <i class="fa-solid fa-circle-check"></i>
-    <span id="toastText">ক্লিপবোর্ডে কপি করা হয়েছে!</span>
 </div>

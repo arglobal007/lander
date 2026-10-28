@@ -73,7 +73,7 @@ declare(strict_types=1);
         <div>
             <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-2">সিস্টেম ইনফরমেশন</p>
             <div class="bg-slate-950/60 p-3 rounded-xl border border-slate-800 text-[11px] space-y-1.5 text-slate-400">
-                <p class="flex justify-between"><span>Core Engine:</span> <span class="font-bold text-slate-200">v3.407.0</span></p>
+                <p class="flex justify-between"><span>Core Engine:</span> <span class="font-bold text-slate-200"><?= defined('BABY_KATHA_APP_VER') ? 'v' . BABY_KATHA_APP_VER : 'v3.741.0' ?></span></p>
                 <p class="flex justify-between"><span>Architecture:</span> <span class="font-bold text-amber-400">Multi-Tenant SaaS</span></p>
                 <p class="flex justify-between"><span>Cloud Host:</span> <span class="font-bold text-emerald-400">Hostinger Live</span></p>
             </div>

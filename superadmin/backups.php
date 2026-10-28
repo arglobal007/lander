@@ -27,6 +27,9 @@ $feedbackType = 'success';
 
 // Handle POST actions
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (function_exists('superadmin_require_csrf')) {
+        superadmin_require_csrf();
+    }
     $action = trim((string)($_POST['action'] ?? ''));
 
     if ($action === 'create_backup') {
@@ -68,6 +71,7 @@ require_once __DIR__ . '/includes/header.php';
             <p class="text-xs text-slate-400 mt-1">সকল টেন্যান্ট স্টোর, কাস্টমার লেক ও ট্রানজেকশনের ১-ক্লিক সুরক্ষিত ব্যাকআপ ভল্ট</p>
         </div>
         <form method="POST" @submit="creating = true">
+            <input type="hidden" name="csrf_token" value="<?= superadmin_csrf_token() ?>">
             <input type="hidden" name="action" value="create_backup">
             <button type="submit" :disabled="creating" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-black text-xs transition shadow-lg flex items-center gap-2 disabled:opacity-50">
                 <i class="fa-solid fa-cloud-arrow-down" :class="creating ? 'animate-bounce' : ''"></i>
@@ -158,6 +162,7 @@ require_once __DIR__ . '/includes/header.php';
                                     <i class="fa-solid fa-download"></i> ডাউনলোড
                                 </a>
                                 <form method="POST" class="inline" onsubmit="return confirm('আপনি কি নিশ্চিত যে এই ব্যাকআপটি ডিলিট করতে চান?');">
+                                    <input type="hidden" name="csrf_token" value="<?= superadmin_csrf_token() ?>">
                                     <input type="hidden" name="action" value="delete_backup">
                                     <input type="hidden" name="filename" value="<?= htmlspecialchars($b['filename']) ?>">
                                     <button type="submit" class="px-2.5 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500 text-rose-400 hover:text-white transition border border-rose-500/30 text-[11px]" title="ডিলিট">

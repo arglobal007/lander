@@ -21,6 +21,9 @@ $feedbackType = 'success';
 
 // Handle POST actions
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (function_exists('superadmin_require_csrf')) {
+        superadmin_require_csrf();
+    }
     $action = trim((string)($_POST['action'] ?? ''));
 
     if ($action === 'approve_recharge') {
@@ -168,6 +171,7 @@ require_once __DIR__ . '/includes/header.php';
                 <button @click="creditModal = false" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <form method="POST" class="space-y-3.5 text-xs">
+                <input type="hidden" name="csrf_token" value="<?= superadmin_csrf_token() ?>">
                 <input type="hidden" name="action" value="manual_credit">
                 <div>
                     <label class="block font-bold text-slate-300 mb-1">মার্চেন্ট স্টোর নির্বাচন করুন</label>

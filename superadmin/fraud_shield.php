@@ -21,6 +21,9 @@ $feedbackType = 'success';
 
 // Handle POST actions
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (function_exists('superadmin_require_csrf')) {
+        superadmin_require_csrf();
+    }
     $action = trim((string)($_POST['action'] ?? ''));
 
     if ($action === 'add_ban') {

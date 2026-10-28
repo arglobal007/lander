@@ -16,6 +16,7 @@ declare(strict_types=1);
                 <button @click="pushModal = false" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <form method="POST" class="space-y-3.5 text-xs">
+                <input type="hidden" name="csrf_token" value="<?= superadmin_csrf_token() ?>">
                 <input type="hidden" name="action" value="push_single">
                 <input type="hidden" name="b2b_id" :value="selectedProduct ? selectedProduct.id : ''">
                 <div>

@@ -19,6 +19,7 @@ declare(strict_types=1);
             <button type="button" onclick="document.getElementById('modalNewTenant').classList.add('hidden')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <form method="POST" class="space-y-3">
+            <input type="hidden" name="csrf_token" value="<?= superadmin_csrf_token() ?>">
             <input type="hidden" name="action" value="create_tenant">
             <div>
                 <label class="block text-[11px] font-semibold text-slate-400 mb-1">বিজনেস / স্টোরের নাম (Store Name) *</label>
@@ -74,6 +75,7 @@ declare(strict_types=1);
             <button type="button" onclick="document.getElementById('modalEditTenant').classList.add('hidden')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <form method="POST" class="space-y-3">
+            <input type="hidden" name="csrf_token" value="<?= superadmin_csrf_token() ?>">
             <input type="hidden" name="action" value="update_tenant">
             <input type="hidden" name="tenant_id" id="edit_tenant_id" value="">
             <div>

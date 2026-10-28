@@ -47,6 +47,7 @@ declare(strict_types=1);
                         </td>
                         <td class="py-3 px-4 text-right">
                             <form method="POST" onsubmit="return confirm('এই নম্বরটিকে কি পুরো প্ল্যাটফর্মে ব্যান করতে চান?');" class="inline">
+                                <input type="hidden" name="csrf_token" value="<?= superadmin_csrf_token() ?>">
                                 <input type="hidden" name="action" value="quick_ban_returner">
                                 <input type="hidden" name="phone" value="<?= htmlspecialchars($hr['customer_phone']) ?>">
                                 <button type="submit" class="px-3 py-1.5 rounded-xl bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white border border-rose-500/30 transition font-bold text-xs">

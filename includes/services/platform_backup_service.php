@@ -57,54 +57,72 @@ class PlatformBackupService
     {
         $dir = self::getBackupDir();
         $timestamp = date('Y-m-d_His');
-        $useGzip = function_exists('gzencode');
+        $useGzip = function_exists('gzopen');
         $ext = $useGzip ? '.sql.gz' : '.sql';
         $filename = "backup_{$prefix}_{$timestamp}{$ext}";
         $filepath = $dir . '/' . $filename;
 
+        $handle = $useGzip ? @gzopen($filepath, 'w9') : @fopen($filepath, 'w');
+        if (!$handle) {
+            throw new RuntimeException("Cannot open backup destination: {$filepath}");
+        }
+
+        $write = function(string $data) use ($handle, $useGzip): void {
+            if ($useGzip) {
+                gzwrite($handle, $data);
+            } else {
+                fwrite($handle, $data);
+            }
+        };
+
         $tables = $pdo->query("SHOW FULL TABLES WHERE Table_Type = 'BASE TABLE'")->fetchAll(PDO::FETCH_COLUMN);
+        $version = defined('BABY_KATHA_APP_VER') ? 'v' . BABY_KATHA_APP_VER : 'v3.737.0';
         
         $sqlHeader = "-- KhajuraBazar SaaS Cloud Vault Snapshot\n"
                    . "-- Generated: " . date('Y-m-d H:i:s') . "\n"
-                   . "-- Core Engine: v3.25.0\n"
+                   . "-- Core Engine: {$version}\n"
                    . "SET FOREIGN_KEY_CHECKS=0;\n"
                    . "SET SQL_MODE='NO_AUTO_VALUE_ON_ZERO';\n\n";
 
-        $buffer = $sqlHeader;
+        $write($sqlHeader);
 
         foreach ($tables as $table) {
             // Table structure
             $createRow = $pdo->query("SHOW CREATE TABLE `{$table}`")->fetch(PDO::FETCH_NUM);
             if (!empty($createRow[1])) {
-                $buffer .= "DROP TABLE IF EXISTS `{$table}`;\n";
-                $buffer .= $createRow[1] . ";\n\n";
+                $write("DROP TABLE IF EXISTS `{$table}`;\n" . $createRow[1] . ";\n\n");
             }
 
-            // Table rows
-            $rows = $pdo->query("SELECT * FROM `{$table}`")->fetchAll(PDO::FETCH_ASSOC);
-            if (!empty($rows)) {
-                $buffer .= "INSERT INTO `{$table}` VALUES\n";
+            // Stream rows cursor-by-cursor in batches of 100
+            $stmt = $pdo->query("SELECT * FROM `{$table}`");
+            if ($stmt) {
                 $rowClauses = [];
-                foreach ($rows as $row) {
+                $isFirstBatch = true;
+                while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
                     $vals = array_map(function ($val) use ($pdo) {
                         return $val === null ? 'NULL' : $pdo->quote((string)$val);
                     }, $row);
                     $rowClauses[] = "(" . implode(", ", $vals) . ")";
                     if (count($rowClauses) >= 100) {
-                        $buffer .= implode(",\n", $rowClauses) . ";\nINSERT INTO `{$table}` VALUES\n";
+                        $pfx = $isFirstBatch ? "INSERT INTO `{$table}` VALUES\n" : "";
+                        $write($pfx . implode(",\n", $rowClauses) . ";\nINSERT INTO `{$table}` VALUES\n");
                         $rowClauses = [];
+                        $isFirstBatch = false;
                     }
                 }
                 if (!empty($rowClauses)) {
-                    $buffer .= implode(",\n", $rowClauses) . ";\n\n";
+                    $pfx = $isFirstBatch ? "INSERT INTO `{$table}` VALUES\n" : "";
+                    $write($pfx . implode(",\n", $rowClauses) . ";\n\n");
                 }
             }
         }
 
-        $buffer .= "SET FOREIGN_KEY_CHECKS=1;\n";
-
-        $finalContent = $useGzip ? gzencode($buffer, 9) : $buffer;
-        @file_put_contents($filepath, $finalContent);
+        $write("SET FOREIGN_KEY_CHECKS=1;\n");
+        if ($useGzip) {
+            gzclose($handle);
+        } else {
+            fclose($handle);
+        }
 
         $size = (int)@filesize($filepath);
         $formattedSize = $size > 1048576 ? round($size / 1048576, 2) . ' MB' : round($size / 1024, 1) . ' KB';

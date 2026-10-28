@@ -21,6 +21,9 @@ $feedbackType = 'success';
 
 // Handle POST actions
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (function_exists('superadmin_require_csrf')) {
+        superadmin_require_csrf();
+    }
     $action = trim((string)($_POST['action'] ?? ''));
 
     if ($action === 'push_all') {
@@ -148,6 +151,7 @@ require_once __DIR__ . '/includes/header.php';
                             <td class="py-3 px-3 text-center font-bold text-white font-mono"><?= number_format((int)$p['warehouse_stock']) ?> পিস</td>
                             <td class="py-3 px-4 text-right space-x-1 whitespace-nowrap">
                                 <form method="POST" onsubmit="return confirm('এই পণ্যটি কি সব মার্চেন্টের দোকানে ১-ক্লিকে যুক্ত করতে চান?');" class="inline">
+                                    <input type="hidden" name="csrf_token" value="<?= superadmin_csrf_token() ?>">
                                     <input type="hidden" name="action" value="push_all">
                                     <input type="hidden" name="b2b_id" value="<?= (int)$p['id'] ?>">
                                     <button type="submit" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-black text-xs transition shadow-md">

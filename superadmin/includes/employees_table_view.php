@@ -60,6 +60,7 @@ declare(strict_types=1);
                             </td>
                             <td class="p-3.5">
                                 <form method="POST" class="inline">
+                                    <input type="hidden" name="csrf_token" value="<?= superadmin_csrf_token() ?>">
                                     <input type="hidden" name="action" value="toggle_employee_status">
                                     <input type="hidden" name="employee_id" value="<?= $emp['id'] ?>">
                                     <input type="hidden" name="is_active" value="<?= $emp['is_active'] ?>">
@@ -99,6 +100,7 @@ declare(strict_types=1);
             <p class="font-bold text-white text-xs" id="delete_emp_name">—</p>
         </div>
         <form method="POST" class="space-y-3">
+            <input type="hidden" name="csrf_token" value="<?= superadmin_csrf_token() ?>">
             <input type="hidden" name="action" value="delete_employee">
             <input type="hidden" name="employee_id" id="delete_emp_id" value="">
             <div class="flex items-center gap-2 pt-2">

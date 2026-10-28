@@ -15,6 +15,7 @@ declare(strict_types=1);
             <button @click="payModal = false" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <form method="POST" class="space-y-3.5 text-xs">
+            <input type="hidden" name="csrf_token" value="<?= superadmin_csrf_token() ?>">
             <input type="hidden" name="action" value="record_payment">
             <input type="hidden" name="tenant_id" :value="selectedTenant ? selectedTenant.id : ''">
             <div>

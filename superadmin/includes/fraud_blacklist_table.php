@@ -29,6 +29,7 @@ declare(strict_types=1);
                     <td class="py-3 px-3 text-slate-500 font-mono text-[11px]"><?= date('d M Y, h:i A', strtotime($b['created_at'])) ?></td>
                     <td class="py-3 px-4 text-right">
                         <form method="POST" onsubmit="return confirm('আপনি কি নিশ্চিত এই এন্ট্রিটি ব্ল্যাকলিস্ট থেকে অপসারণ করতে চান?');" class="inline">
+                            <input type="hidden" name="csrf_token" value="<?= superadmin_csrf_token() ?>">
                             <input type="hidden" name="action" value="remove_ban"><input type="hidden" name="ban_id" value="<?= (int)$b['id'] ?>">
                             <button type="submit" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-300 hover:text-rose-400 border border-slate-700 transition text-[11px]"><i class="fa-solid fa-trash-can mr-1"></i> আনব্যান</button>
                         </form>

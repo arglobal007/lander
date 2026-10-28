@@ -52,6 +52,7 @@ declare(strict_types=1);
                             </button>
                             <?php if ($t['status'] === 'suspended' || $t['billing_status'] === 'suspended'): ?>
                                 <form method="POST" class="inline">
+                                    <input type="hidden" name="csrf_token" value="<?= superadmin_csrf_token() ?>">
                                     <input type="hidden" name="action" value="toggle_status">
                                     <input type="hidden" name="tenant_id" value="<?= (int)$t['id'] ?>">
                                     <input type="hidden" name="new_status" value="paid">
@@ -62,6 +63,7 @@ declare(strict_types=1);
                                 </form>
                             <?php else: ?>
                                 <form method="POST" onsubmit="return confirm('এই মার্চেন্টের ড্যাশবোর্ড কি সাসপেন্ড/লক করতে চান?');" class="inline">
+                                    <input type="hidden" name="csrf_token" value="<?= superadmin_csrf_token() ?>">
                                     <input type="hidden" name="action" value="toggle_status">
                                     <input type="hidden" name="tenant_id" value="<?= (int)$t['id'] ?>">
                                     <input type="hidden" name="new_status" value="suspended">

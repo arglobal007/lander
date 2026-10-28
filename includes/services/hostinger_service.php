@@ -14,15 +14,11 @@ class HostingerService
     private const BASE_URL = 'https://developers.hostinger.com';
     private const USERNAME = 'u156476271';
     private const MAIN_DOMAIN = 'khajurabazar.store';
-    private const FALLBACK_TOKEN = '4lU9c2Dv1C4boG6oOQnQcAvQbRpJkGzjL08paeUif89aa462';
 
     public static function getToken(): string
     {
-        $token = getenv('HOSTINGER_API_TOKEN') ?: ($_ENV['HOSTINGER_API_TOKEN'] ?? '');
-        if (!empty($token)) {
-            return trim((string)$token);
-        }
-        return self::FALLBACK_TOKEN;
+        $token = getenv('HOSTINGER_API_TOKEN') ?: ($_ENV['HOSTINGER_API_TOKEN'] ?? ($_SERVER['HOSTINGER_API_TOKEN'] ?? ''));
+        return trim((string)$token);
     }
 
     /**

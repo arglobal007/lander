@@ -60,5 +60,34 @@ function superadmin_login(array $user): void
 
 function superadmin_logout(): void
 {
-    unset($_SESSION['superadmin_logged_in'], $_SESSION['superadmin_user'], $_SESSION['superadmin_impersonating'], $_SESSION['active_tenant_id']);
+    unset(
+        $_SESSION['superadmin_logged_in'],
+        $_SESSION['superadmin_user'],
+        $_SESSION['superadmin_impersonating'],
+        $_SESSION['active_tenant_id'],
+        $_SESSION['superadmin_csrf_token']
+    );
+}
+
+function superadmin_csrf_token(): string
+{
+    if (empty($_SESSION['superadmin_csrf_token'])) {
+        $_SESSION['superadmin_csrf_token'] = bin2hex(random_bytes(32));
+    }
+    return (string)$_SESSION['superadmin_csrf_token'];
+}
+
+function superadmin_verify_csrf(?string $token = null): bool
+{
+    $token = $token ?? (string)($_POST['csrf_token'] ?? ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? ''));
+    $sessionToken = (string)($_SESSION['superadmin_csrf_token'] ?? '');
+    return $token !== '' && $sessionToken !== '' && hash_equals($sessionToken, $token);
+}
+
+function superadmin_require_csrf(): void
+{
+    if (!superadmin_verify_csrf()) {
+        http_response_code(403);
+        die('CSRF Security Validation Failed. Please reload the page and try again.');
+    }
 }

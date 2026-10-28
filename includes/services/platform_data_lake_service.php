@@ -61,6 +61,8 @@ class PlatformDataLakeService
         $having = "";
         if ($tier === 'vip') {
             $having = "HAVING lifetime_spent >= 3000 OR lifetime_orders >= 3";
+        } elseif ($tier === 'frequent') {
+            $having = "HAVING lifetime_orders >= 2";
         } elseif ($tier === 'cross_store') {
             $having = "HAVING stores_shopped >= 2";
         }

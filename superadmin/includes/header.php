@@ -22,10 +22,10 @@ $currentScript = basename($_SERVER['PHP_SELF'] ?? '');
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SaaS Superadmin | Master Command Center</title>
-    <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=3.708.0" />
-    <link rel="alternate icon" href="../../favicon.ico?v=3.708.0" />
-    <link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png?v=3.708.0" />
-    <script src="/assets/js/brand_icon_engine.js?v=3.708.0" defer></script>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=<?= defined('BABY_KATHA_APP_VER') ? BABY_KATHA_APP_VER : '3.737.0' ?>" />
+    <link rel="alternate icon" href="/favicon.ico?v=<?= defined('BABY_KATHA_APP_VER') ? BABY_KATHA_APP_VER : '3.737.0' ?>" />
+    <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png?v=<?= defined('BABY_KATHA_APP_VER') ? BABY_KATHA_APP_VER : '3.737.0' ?>" />
+    <script src="/assets/js/brand_icon_engine.js?v=<?= defined('BABY_KATHA_APP_VER') ? BABY_KATHA_APP_VER : '3.737.0' ?>" defer></script>
     <!-- Compiled Static Production Tailwind CSS -->
     <link rel="stylesheet" href="/assets/css/tailwind.prod.css?v=<?= (string)(file_exists(__DIR__ . '/../../assets/css/tailwind.prod.css') ? filemtime(__DIR__ . '/../../assets/css/tailwind.prod.css') : time()) ?>">
     <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
@@ -127,6 +127,9 @@ $currentScript = basename($_SERVER['PHP_SELF'] ?? '');
             </div>
         </div>
     </nav>
+
+    <!-- Mobile Sidebar Backdrop Overlay -->
+    <div x-show="sidebarOpen" @click="sidebarOpen = false" x-cloak class="fixed inset-0 bg-black/60 z-30 md:hidden backdrop-blur-xs transition-opacity duration-200"></div>
 
     <div class="flex pt-16 min-h-screen">
         <?php require_once __DIR__ . '/sidebar.php'; ?>
