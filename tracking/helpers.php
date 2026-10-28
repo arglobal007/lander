@@ -100,7 +100,7 @@ if (!function_exists('baby_katha_tracking_config')) {
             'tracking_plan' => 'tracking_plan', 'tracking_level' => 'tracking_level', 'business_model' => 'business_model',
             'gtm_id' => 'gtm_id', 'analytics_measurement_id' => 'analytics_measurement_id', 'pixel_id' => 'pixel_id',
             'pixel_access_token' => 'pixel_access_token', 'ads_conv_id' => 'ads_conv_id', 'ads_conv_label' => 'ads_conv_label',
-            'tiktok_pixel_id' => 'tiktok_pixel_id', 'test_event_code' => 'test_event_code',
+            'tiktok_pixel_id' => 'tiktok_pixel_id', 'tiktok_access_token' => 'tiktok_access_token', 'test_event_code' => 'test_event_code',
         ];
 
         foreach ($map as $overrideKey => $configKey) {
@@ -173,5 +173,12 @@ if (!function_exists('baby_katha_meta_capi_token')) {
     function baby_katha_meta_capi_token(): string
     {
         return trim((string)(baby_katha_tracking_config()['pixel_access_token'] ?? (defined('FB_CAPI_ACCESS_TOKEN') ? FB_CAPI_ACCESS_TOKEN : '')));
+    }
+}
+
+if (!function_exists('baby_katha_tiktok_access_token')) {
+    function baby_katha_tiktok_access_token(): string
+    {
+        return trim((string)(baby_katha_tracking_config()['tiktok_access_token'] ?? (defined('TIKTOK_EVENTS_API_TOKEN') ? TIKTOK_EVENTS_API_TOKEN : '')));
     }
 }

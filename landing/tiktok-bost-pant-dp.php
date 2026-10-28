@@ -90,6 +90,9 @@ if (!empty($checkoutProfile['products'])) {
         ttq.load('DB7V34JC77UC7FTGKMK0');
         ttq.page();
       }(window, document, 'ttq');
+    } else if (!window.ttq._i || !window.ttq._i['DB7V34JC77UC7FTGKMK0']) {
+      window.ttq.load('DB7V34JC77UC7FTGKMK0');
+      window.ttq.page();
     }
     if (window.ttq && typeof window.ttq.track === 'function') {
       window.ttq.track('ViewContent', { content_id: '<?php echo $pkg3Id; ?>', content_type: 'product', content_name: 'Premium Baby Pant Diaper - <?php echo htmlspecialchars($diaperStoreName); ?>', value: 499, currency: 'BDT' });

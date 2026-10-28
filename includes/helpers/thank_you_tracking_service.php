@@ -68,6 +68,19 @@ if (!function_exists('thank_you_process_order_tracking')) {
         $currencyCode = function_exists('baby_katha_tracking_currency') ? baby_katha_tracking_currency() : 'BDT';
 
         $orderTenantId = (int)($orderData['tenant_id'] ?? 1);
+        if (empty($trackingOverrides)) {
+            $sourceLpId = (int)($orderData['source_landing_page_id'] ?? 0);
+            if ($sourceLpId > 0) {
+                try {
+                    $stmt = $pdo->prepare("SELECT tracking_profile_id FROM landing_pages WHERE id = ? LIMIT 1");
+                    $stmt->execute([$sourceLpId]);
+                    $lpProfileId = (int)$stmt->fetchColumn();
+                    if ($lpProfileId > 0 && function_exists('baby_katha_get_tracking_overrides_by_profile_id')) {
+                        $trackingOverrides = baby_katha_get_tracking_overrides_by_profile_id($lpProfileId);
+                    }
+                } catch (Throwable $e) {}
+            }
+        }
         if (empty($trackingOverrides) && $orderTenantId > 1) {
             try {
                 $stmt = $pdo->prepare("SELECT id FROM tracking_profiles WHERE tenant_id = ? ORDER BY id DESC LIMIT 1");

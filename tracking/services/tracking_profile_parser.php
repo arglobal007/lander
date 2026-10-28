@@ -47,6 +47,9 @@ if (!function_exists('baby_katha_parse_tracking_profile_config')) {
         // 3. TikTok
         if (!empty($config['tiktok']['enabled']) && !empty($config['tiktok']['data']['pixel_id'])) {
             $overrides['tiktok_pixel_id'] = $config['tiktok']['data']['pixel_id'];
+            if (!empty($config['tiktok']['data']['access_token'])) {
+                $overrides['tiktok_access_token'] = trim((string)$config['tiktok']['data']['access_token']);
+            }
         }
 
         return $overrides;

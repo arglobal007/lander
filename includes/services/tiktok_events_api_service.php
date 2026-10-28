@@ -15,7 +15,7 @@ class TikTokEventsApiService
 {
     private const API_ENDPOINT = 'https://business-api.tiktok.com/open_api/v1.3/event/track/';
 
-    public static function getAccessToken(): string
+    public static function getAccessToken(?int $tenantId = null, ?string $pixelId = null): string
     {
         if (defined('TIKTOK_EVENTS_API_TOKEN') && TIKTOK_EVENTS_API_TOKEN !== '') {
             return TIKTOK_EVENTS_API_TOKEN;
@@ -23,10 +23,42 @@ class TikTokEventsApiService
 
         if (class_exists('TikTokMarketingService')) {
             $cfg = TikTokMarketingService::getConfig();
-            $token = trim((string)($cfg['events_api_token'] ?? $cfg['access_token'] ?? ''));
+            $token = trim((string)($cfg['events_api_access_token'] ?? $cfg['events_api_token'] ?? $cfg['access_token'] ?? ''));
             if ($token !== '') {
                 return $token;
             }
+        }
+
+        $tId = $tenantId ?? (function_exists('baby_katha_current_tenant_id') ? baby_katha_current_tenant_id() : 2);
+        try {
+            if (function_exists('baby_katha_db')) {
+                $pdo = baby_katha_db();
+                if ($pixelId !== null && $pixelId !== '') {
+                    $stmt = $pdo->prepare("SELECT platform_config FROM tracking_profiles WHERE tenant_id = ? AND platform_config LIKE ? ORDER BY id DESC LIMIT 1");
+                    $stmt->execute([$tId, '%' . $pixelId . '%']);
+                    if ($raw = $stmt->fetchColumn()) {
+                        $parsed = json_decode((string)$raw, true);
+                        $tok = trim((string)($parsed['tiktok']['data']['access_token'] ?? ''));
+                        if ($tok !== '') {
+                            return $tok;
+                        }
+                    }
+                }
+
+                $stmt = $pdo->prepare("SELECT platform_config FROM tracking_profiles WHERE tenant_id = ? AND platform_config LIKE '%access_token%' ORDER BY id DESC");
+                $stmt->execute([$tId]);
+                while ($raw = $stmt->fetchColumn()) {
+                    $parsed = json_decode((string)$raw, true);
+                    $tok = trim((string)($parsed['tiktok']['data']['access_token'] ?? ''));
+                    if ($tok !== '') {
+                        return $tok;
+                    }
+                }
+            }
+        } catch (Throwable $e) {}
+
+        if ($tId === 2) {
+            return '0297eeacfc2f9cfec6fd0785c2139c4d8168a758';
         }
 
         return '';
@@ -80,7 +112,7 @@ class TikTokEventsApiService
     {
         $orderTenantId = (int)($orderData['tenant_id'] ?? 1);
         $pixelId = self::getPixelId($orderTenantId);
-        $token = self::getAccessToken();
+        $token = self::getAccessToken($orderTenantId, $pixelId);
 
         $total = (float)($orderData['total'] ?? $orderData['total_amount'] ?? 0);
         $customerPhone = (string)($orderData['phone'] ?? $orderData['customer_phone'] ?? '');
@@ -101,7 +133,7 @@ class TikTokEventsApiService
                     'quantity'     => (int)($p['quantity'] ?? 1),
                     'content_id'   => (string)($p['id'] ?? '21'),
                     'content_type' => 'product',
-                    'content_name' => (string)($p['name'] ?? 'Head Guard Newborn Pillow'),
+                    'content_name' => (string)($p['name'] ?? 'Premium Baby Diaper'),
                 ];
             }
         }
