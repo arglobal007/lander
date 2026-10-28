@@ -135,9 +135,12 @@ class PlatformCourierArbitrageService
                     LEFT JOIN `tenants` t ON t.id = o.tenant_id
                     WHERE o.deleted_at IS NULL
                     ORDER BY o.id DESC
-                    LIMIT {$limit}";
+                    LIMIT :limit";
 
-            $rows = $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
+            $stmt = $pdo->prepare($sql);
+            $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+            $stmt->execute();
+            $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
             foreach ($rows as &$r) {
                 $z = $r['detected_zone'];
                 if ($z === 'inside_dhaka') {

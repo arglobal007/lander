@@ -70,7 +70,7 @@ declare(strict_types=1);
                                 </form>
                             </td>
                             <td class="p-3.5 pr-5 text-right whitespace-nowrap space-x-1">
-                                <a href="switch_employee.php?id=<?= $emp['id'] ?>" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 font-black text-xs shadow-md transition active:scale-95" title="এমপ্লয়ি অ্যাকাউন্টে শ্যাডো লগইন করুন (God Mode)">
+                                <a href="switch_employee.php?id=<?= $emp['id'] ?>&csrf_token=<?= superadmin_csrf_token() ?>" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 font-black text-xs shadow-md transition active:scale-95" title="এমপ্লয়ি অ্যাকাউন্টে শ্যাডো লগইন করুন (God Mode)">
                                     <i class="fa-solid fa-user-secret"></i>
                                     <span>শ্যাডো সুইচ</span>
                                 </a>

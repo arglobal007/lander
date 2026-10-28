@@ -128,6 +128,7 @@ function doParkDomain() {
     btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Hostinger-এ পার্ক করা হচ্ছে...';
 
     const fd = new FormData();
+    fd.append('csrf_token', '<?= superadmin_csrf_token() ?>');
     fd.append('action', 'park');
     fd.append('domain', currentTargetDomain);
 

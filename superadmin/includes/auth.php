@@ -79,7 +79,7 @@ function superadmin_csrf_token(): string
 
 function superadmin_verify_csrf(?string $token = null): bool
 {
-    $token = $token ?? (string)($_POST['csrf_token'] ?? ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? ''));
+    $token = $token ?? (string)($_POST['csrf_token'] ?? ($_REQUEST['csrf_token'] ?? ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? '')));
     $sessionToken = (string)($_SESSION['superadmin_csrf_token'] ?? '');
     return $token !== '' && $sessionToken !== '' && hash_equals($sessionToken, $token);
 }

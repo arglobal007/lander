@@ -48,6 +48,9 @@ require_once __DIR__ . '/includes/header.php';
             <a href="?export=meta_csv&tier=vip" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-black text-xs transition shadow-md flex items-center gap-1.5">
                 <i class="fa-brands fa-facebook"></i> VIP অডিয়েন্স CSV
             </a>
+            <a href="?export=meta_csv&tier=frequent" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-400 font-bold text-xs transition border border-slate-700 flex items-center gap-1.5">
+                <i class="fa-solid fa-repeat text-amber-400"></i> রিপিট বায়ার CSV
+            </a>
             <a href="?export=meta_csv&tier=all" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs transition border border-slate-700 flex items-center gap-1.5">
                 <i class="fa-solid fa-file-csv text-emerald-400"></i> সকল কাস্টমার CSV
             </a>
@@ -83,6 +86,7 @@ require_once __DIR__ . '/includes/header.php';
         <div class="flex items-center gap-1.5 flex-wrap text-xs">
             <a href="?tier=all" class="px-3 py-1.5 rounded-xl font-bold <?= $tier === 'all' ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-400 hover:text-white' ?>">সব বায়ার (<?= number_format($stats['total_buyers']) ?>)</a>
             <a href="?tier=vip" class="px-3 py-1.5 rounded-xl font-bold <?= $tier === 'vip' ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-400 hover:text-white' ?>">👑 ভিআইপি (<?= number_format($stats['vip_buyers']) ?>)</a>
+            <a href="?tier=frequent" class="px-3 py-1.5 rounded-xl font-bold <?= $tier === 'frequent' ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-400 hover:text-white' ?>">🔁 রিপিট বায়ার</a>
             <a href="?tier=cross_store" class="px-3 py-1.5 rounded-xl font-bold <?= $tier === 'cross_store' ? 'bg-purple-500 text-white' : 'bg-slate-800 text-slate-400 hover:text-white' ?>">🔄 ক্রস-স্টোর বায়ার</a>
         </div>
         <form method="GET" class="w-full sm:w-64">

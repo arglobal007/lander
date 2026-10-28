@@ -125,7 +125,7 @@ require_once __DIR__ . '/includes/header.php';
                                 <?php endif; ?>
                             </td>
                             <td class="py-3 px-4 text-right">
-                                <a href="switch_tenant.php?id=<?= $s['id'] ?>" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[11px] transition shadow-xs" title="সরাসরি এই স্টোরের অ্যাডমিন প্যানেলে প্রবেশ করুন">
+                                <a href="switch_tenant.php?id=<?= $s['id'] ?>&csrf_token=<?= superadmin_csrf_token() ?>" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[11px] transition shadow-xs" title="সরাসরি এই স্টোরের অ্যাডমিন প্যানেলে প্রবেশ করুন">
                                     <i class="fa-solid fa-arrow-right-to-bracket"></i> প্রবেশ
                                 </a>
                             </td>

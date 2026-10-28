@@ -13,6 +13,13 @@ require_once __DIR__ . '/../system/bootstrap.php';
 require_once __DIR__ . '/includes/auth.php';
 
 superadmin_require();
+
+$token = (string)($_GET['csrf_token'] ?? '');
+if (!superadmin_verify_csrf($token)) {
+    header('Location: employees.php?error=invalid_csrf');
+    exit;
+}
+
 $pdo = baby_katha_db();
 
 $employeeId = (int)($_GET['id'] ?? 0);

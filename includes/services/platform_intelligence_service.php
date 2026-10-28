@@ -101,6 +101,8 @@ class PlatformIntelligenceService
      */
     public static function getCustomerDataLake(PDO $pdo, string $search = '', string $tier = 'all', int $limit = 50, int $offset = 0): array
     {
+        $limit = max(1, min(500, $limit));
+        $offset = max(0, $offset);
         $where = "WHERE o.deleted_at IS NULL AND o.customer_phone IS NOT NULL AND o.customer_phone != ''";
         $params = [];
 

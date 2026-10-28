@@ -19,6 +19,13 @@ superadmin_require();
 
 $action = trim((string)($_REQUEST['action'] ?? ''));
 
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!superadmin_verify_csrf()) {
+        echo json_encode(['success' => false, 'message' => 'CSRF Security Verification Failed. Please reload and retry.']);
+        exit;
+    }
+}
+
 try {
     if ($action === 'park') {
         $domain = trim((string)($_POST['domain'] ?? ''));

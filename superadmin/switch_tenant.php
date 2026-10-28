@@ -13,6 +13,13 @@ require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/../includes/services/tenant_service.php';
 
 superadmin_require();
+
+$token = (string)($_GET['csrf_token'] ?? '');
+if (!superadmin_verify_csrf($token)) {
+    header('Location: tenants.php?error=invalid_csrf');
+    exit;
+}
+
 $pdo = baby_katha_db();
 
 $tenantId = (int)($_GET['id'] ?? 0);

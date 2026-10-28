@@ -185,6 +185,7 @@ function confirmDeleteTenant(id, name) {
 function activateTenantStock(tenantId) {
     if (!confirm('আপনি কি এই স্টোরের সকল পণ্যের স্টক সক্রিয় (৫০ ইউনিট) করতে চান?')) return;
     const fd = new FormData();
+    fd.append('csrf_token', '<?= superadmin_csrf_token() ?>');
     fd.append('action', 'activate_stock');
     fd.append('tenant_id', tenantId);
     fetch('api_hostinger.php', { method: 'POST', body: fd })

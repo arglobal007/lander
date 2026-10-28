@@ -80,7 +80,7 @@ declare(strict_types=1);
                                     <i class="fa-solid fa-boxes-packing"></i> স্টক ৫০
                                 </button>
                             <?php endif; ?>
-                            <a href="switch_tenant.php?id=<?= $t['id'] ?>" title="১-ক্লিকে এই স্টোরে শ্যাডো সুইচ করুন" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition shadow-sm">
+                            <a href="switch_tenant.php?id=<?= $t['id'] ?>&csrf_token=<?= superadmin_csrf_token() ?>" title="১-ক্লিকে এই স্টোরে শ্যাডো সুইচ করুন" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition shadow-sm">
                                 <i class="fa-solid fa-arrow-right-to-bracket"></i> প্রবেশ
                             </a>
                             <?php if ((int)$t['id'] > 1): ?>
