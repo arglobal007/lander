@@ -49,6 +49,14 @@ $isPushed = employee_is_courier_pushed($order);
             <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-black bg-emerald-100 dark:bg-emerald-950 text-emerald-900 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-700 shadow-2xs" title="গ্রাহক হোয়াটসঅ্যাপে অর্ডারটি কনফার্ম করেছেন">
                 <i class="fab fa-whatsapp text-emerald-600 text-[10px]"></i> WA কনফার্ম্ড
             </span>
+            <?php elseif ($waStatus === 'agent_handover'): ?>
+            <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-black bg-purple-100 dark:bg-purple-950 text-purple-900 dark:text-purple-200 border border-purple-300 dark:border-purple-700 shadow-2xs animate-pulse" title="গ্রাহক হোয়াটসঅ্যাপে মানুষের সাথে কথা বলতে চেয়েছেন (এজেন্ট সহায়তা আবশ্যক)">
+                <i class="fas fa-headset text-purple-600 text-[10px]"></i> হ্যান্ডওভার
+            </span>
+            <?php elseif ($waStatus === 'address_correction_requested'): ?>
+            <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-sky-100 dark:bg-sky-950 text-sky-900 dark:text-sky-200 border border-sky-300 dark:border-sky-700 shadow-2xs" title="গ্রাহক ঠিকানা পরিবর্তনের আবেদন করেছেন">
+                <i class="fas fa-map-marker-alt text-sky-600 text-[10px]"></i> ঠিকানা পরিবর্তন
+            </span>
             <?php elseif ($waStatus === 'pending_reply'): ?>
             <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-50 dark:bg-amber-950 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-700 shadow-2xs" title="হোয়াটসঅ্যাপে মেসেজ পাঠানো হয়েছে, উত্তরের অপেক্ষায়">
                 <i class="fab fa-whatsapp text-amber-500 text-[10px]"></i> WA পেন্ডিং

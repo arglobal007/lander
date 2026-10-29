@@ -66,11 +66,23 @@ $landingTitle = htmlspecialchars($rawLpTitle !== '' ? $rawLpTitle : 'Assigned Pa
                     </span>
                 </div>
                 <?php endif; ?>
-                <div class="flex items-center gap-1.5">
+                <div class="flex items-center gap-1.5 flex-wrap">
                     <div class="w-6 h-6 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center text-[10px] font-bold shrink-0">
                         <i class="fas fa-user text-[10px]"></i>
                     </div>
                     <p class="font-extrabold text-gray-900 dark:text-white text-sm truncate"><?= htmlspecialchars((string)$order['customer_name']) ?></p>
+                    <?php 
+                        $mWaStatus = (string)($order['wa_verification_status'] ?? '');
+                        if ($mWaStatus === 'agent_handover'): 
+                    ?>
+                    <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-black bg-purple-100 dark:bg-purple-950 text-purple-900 dark:text-purple-200 border border-purple-300 dark:border-purple-700 shadow-2xs animate-pulse">
+                        <i class="fas fa-headset text-purple-600 text-[9px]"></i> হ্যান্ডওভার
+                    </span>
+                    <?php elseif ($mWaStatus === 'confirmed'): ?>
+                    <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-black bg-emerald-100 dark:bg-emerald-950 text-emerald-900 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-700 shadow-2xs">
+                        <i class="fab fa-whatsapp text-emerald-600 text-[9px]"></i> WA OK
+                    </span>
+                    <?php endif; ?>
                 </div>
                 <div class="flex items-center gap-2 mt-1.5 ml-0.5">
                     <span class="text-sm font-mono font-black text-slate-950 dark:text-amber-400 select-all tracking-wide"><?= htmlspecialchars($phone !== '' ? $phone : (string)$order['customer_phone']) ?></span>

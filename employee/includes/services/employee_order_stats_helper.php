@@ -22,7 +22,7 @@ class EmployeeOrderStatsHelper
 
     public static function computeStats(PDO $pdo, string $scopeSql, array $scopeParams, string $join): array
     {
-        $stats = ['all' => 0, 'today_new' => 0, 'new' => 0, 'pending' => 0, 'on_hold' => 0, 'processing' => 0, 'canceled' => 0, 'in_transit' => 0, 'transit' => 0, 'today_cod' => 0.0, 'total_cod' => 0.0];
+        $stats = ['all' => 0, 'today_new' => 0, 'new' => 0, 'pending' => 0, 'on_hold' => 0, 'processing' => 0, 'canceled' => 0, 'in_transit' => 0, 'transit' => 0, 'agent_handover' => 0, 'today_cod' => 0.0, 'total_cod' => 0.0];
         try {
             $root = defined('LANDER_ROOT_PATH') ? LANDER_ROOT_PATH : dirname(__DIR__, 3);
             require_once $root . '/includes/services/trash_service.php';
@@ -46,6 +46,10 @@ class EmployeeOrderStatsHelper
             $tStmt->execute($scopeParams);
             $stats['in_transit'] = (int)$tStmt->fetchColumn();
             $stats['transit'] = $stats['in_transit'];
+
+            $hoStmt = $pdo->prepare("SELECT COUNT(DISTINCT o.id) FROM orders o {$join} WHERE {$scopeSql} {$del} AND o.wa_verification_status = 'agent_handover'");
+            $hoStmt->execute($scopeParams);
+            $stats['agent_handover'] = (int)$hoStmt->fetchColumn();
 
             [$tStart, $tEnd] = self::getTodayUtcRange();
             $todayStmt = $pdo->prepare("SELECT COUNT(DISTINCT o.id) as cnt, COALESCE(SUM(o.total_amount), 0) as cod FROM orders o {$join} WHERE {$scopeSql} {$del} AND o.order_date >= ? AND o.order_date <= ?");

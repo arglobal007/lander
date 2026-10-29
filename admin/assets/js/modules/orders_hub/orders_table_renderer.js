@@ -140,6 +140,14 @@
                         waBadge.className = 'inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-900 border border-emerald-300 shadow-2xs';
                         waBadge.innerHTML = '<i class="fa-brands fa-whatsapp mr-1 text-emerald-600"></i>WA কনফার্ম্ড';
                         waBadge.title = `গ্রাহক হোয়াটসঅ্যাপে অর্ডারটি কনফার্ম করেছেন (${order.wa_verified_at || ''})`;
+                    } else if (ws === 'agent_handover') {
+                        waBadge.className = 'inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-purple-100 text-purple-900 border border-purple-300 shadow-2xs animate-pulse';
+                        waBadge.innerHTML = '<i class="fa-solid fa-headset mr-1 text-purple-600"></i>এজেন্ট হ্যান্ডওভার';
+                        waBadge.title = 'গ্রাহক হোয়াটসঅ্যাপে মানুষের সাথে কথা বলতে চেয়েছেন (এজেন্ট সহায়তা আবশ্যক)';
+                    } else if (ws === 'address_correction_requested') {
+                        waBadge.className = 'inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-sky-100 text-sky-900 border border-sky-300 shadow-2xs';
+                        waBadge.innerHTML = '<i class="fa-solid fa-location-dot mr-1 text-sky-600"></i>ঠিকানা সংশোধন';
+                        waBadge.title = 'গ্রাহক ঠিকানা পরিবর্তনের আবেদন করেছেন';
                     } else if (ws === 'pending_reply') {
                         waBadge.className = 'inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-50 text-amber-800 border border-amber-200';
                         waBadge.innerHTML = '<i class="fa-brands fa-whatsapp mr-1 text-amber-500"></i>WA পেন্ডিং';

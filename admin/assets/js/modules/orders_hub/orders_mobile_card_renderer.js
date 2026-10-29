@@ -97,6 +97,17 @@
                     </button>` 
                     : '';
 
+                // WhatsApp Verification Badge
+                let waHtml = '';
+                const ws = order.wa_verification_status;
+                if (ws === 'agent_handover') {
+                    waHtml = `<span class="inline-flex items-center px-1.5 py-0.2 rounded text-[9px] font-black bg-purple-100 text-purple-900 border border-purple-300 shadow-2xs animate-pulse" title="এজেন্ট সহায়তা আবশ্যক"><i class="fa-solid fa-headset mr-0.5 text-purple-600"></i>হ্যান্ডওভার</span>`;
+                } else if (ws === 'confirmed') {
+                    waHtml = `<span class="inline-flex items-center px-1.5 py-0.2 rounded text-[9px] font-bold bg-emerald-100 text-emerald-900 border border-emerald-300 shadow-2xs" title="WA কনফার্ম্ড"><i class="fa-brands fa-whatsapp mr-0.5 text-emerald-600"></i>WA OK</span>`;
+                } else if (ws === 'cancelled_by_customer') {
+                    waHtml = `<span class="inline-flex items-center px-1.5 py-0.2 rounded text-[9px] font-bold bg-rose-100 text-rose-900 border border-rose-300 shadow-2xs" title="WA বাতিল"><i class="fa-solid fa-xmark mr-0.5 text-rose-600"></i>WA বাতিল</span>`;
+                }
+
                 // Clean phone & WhatsApp URL with pre-filled confirmation template
                 const rawPhone = String(order.customer_phone || '').trim();
                 const cleanPhone = rawPhone.replace(/\D/g, '');
@@ -149,6 +160,7 @@
                             <div class="flex items-center gap-1.5 flex-wrap">
                                 <span class="font-extrabold text-slate-900 text-xs truncate">${order.customer_name || 'নাম নেই'}</span>
                                 ${dupeHtml}
+                                ${waHtml}
                             </div>
                             <div class="flex items-center gap-1.5 mt-0.5">
                                 <span class="text-xs font-mono font-black text-slate-900 tracking-wider">${order.customer_phone || '—'}</span>

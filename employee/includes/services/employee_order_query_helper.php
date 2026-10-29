@@ -58,6 +58,8 @@ class EmployeeOrderQueryHelper
             'courier' => $tc,
             'return_risk' => "(COALESCE(o.delivery_attempt, 0) >= 2 OR LOWER(COALESCE(o.courier_status, '')) IN ('hold', 'failed', 'rescheduled', 'unreachable') OR LOWER(o.status) = 'rto_risk') AND LOWER(o.status) NOT IN ('delivered', 'returned', 'return_received', 'canceled', 'cancelled')",
             'rto_risk' => "(COALESCE(o.delivery_attempt, 0) >= 2 OR LOWER(COALESCE(o.courier_status, '')) IN ('hold', 'failed', 'rescheduled', 'unreachable') OR LOWER(o.status) = 'rto_risk') AND LOWER(o.status) NOT IN ('delivered', 'returned', 'return_received', 'canceled', 'cancelled')",
+            'agent_handover' => "o.wa_verification_status = 'agent_handover'",
+            'wa_handover' => "o.wa_verification_status = 'agent_handover'",
         ];
         if ($status !== 'all' && $status !== 'today_new') {
             if (isset($stMap[$status])) {

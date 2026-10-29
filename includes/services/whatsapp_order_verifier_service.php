@@ -207,25 +207,11 @@ class WhatsAppOrderVerifierService
         $orderId = (int)$order['id'];
         $currStatus = strtolower((string)$order['status']);
         $custName = trim((string)($order['customer_name'] ?? 'সম্মানিত গ্রাহক'));
-        $normText = mb_strtolower(trim($rawText));
-        $normId = strtolower(trim($replyId));
+        require_once __DIR__ . '/whatsapp_nlp_intent_service.php';
+        $classification = WhatsAppNlpIntentService::classify($rawText, $replyId);
+        $intent = $classification['intent'];
 
-        // 1. CONFIRMATION INTENT: '1', '১', 'yes', 'হ্যাঁ', 'কনফার্ম', 'confirm', 'ঠিক আছে', 'btn_confirm'
-        $isConfirm = ($normId === 'btn_confirm')
-                  || preg_match('/^(1|১|yes|yeah|ha|haa|হাঁ|হ্যাঁ|কনফার্ম|কনফার্ম করুন|confirm|ঠিক আছে|ok|done|thik ache)$/iu', $normText)
-                  || str_contains($normText, 'কনফার্ম') || str_contains($normText, 'confirm') || str_contains($normText, 'ঠিক আছে');
-
-        // 2. CANCELLATION INTENT: '3', '৩', 'no', 'না', 'বাতিল', 'বাতিল করুন', 'cancel', 'btn_cancel'
-        $isCancel = ($normId === 'btn_cancel')
-                 || preg_match('/^(3|৩|no|na|না|বাতিল|বাতিল করুন|cancel|cancel order|অর্ডার বাতিল|লাগবে না)$/iu', $normText)
-                 || str_contains($normText, 'বাতিল') || str_contains($normText, 'লাগবে না') || str_contains($normText, 'cancel');
-
-        // 3. ADDRESS CHANGE INTENT: '2', '২', 'ঠিকানা', 'ঠিকানা পরিবর্তন', 'ঠিকানা বদল', 'address', 'btn_address_change'
-        $isAddrChange = ($normId === 'btn_address_change')
-                     || preg_match('/^(2|২|ঠিকানা|ঠিকানা পরিবর্তন|ঠিকানা বদল|address|change address)$/iu', $normText)
-                     || str_contains($normText, 'ঠিকানা পরিবর্তন') || str_contains($normText, 'ঠিকানা বদল') || str_contains($normText, 'নতুন ঠিকানা');
-
-        if ($isConfirm) {
+        if ($intent === 'confirm') {
             $pdo->prepare("UPDATE `orders` SET `status` = 'Confirmed', `wa_verification_status` = 'confirmed', `wa_verified_at` = NOW() WHERE id = ?")
                 ->execute([$orderId]);
 
@@ -233,7 +219,7 @@ class WhatsAppOrderVerifierService
             return ['action' => 'confirmed', 'order_id' => $orderId, 'reply' => $reply];
         }
 
-        if ($isCancel) {
+        if ($intent === 'cancel') {
             $pdo->prepare("UPDATE `orders` SET `status` = 'Cancelled', `wa_verification_status` = 'cancelled_by_customer' WHERE id = ?")
                 ->execute([$orderId]);
 
@@ -241,7 +227,7 @@ class WhatsAppOrderVerifierService
             return ['action' => 'cancelled', 'order_id' => $orderId, 'reply' => $reply];
         }
 
-        if ($isAddrChange || $order['wa_verification_status'] === 'address_correction_requested') {
+        if ($intent === 'address_change' || $order['wa_verification_status'] === 'address_correction_requested') {
             if ($order['wa_verification_status'] === 'address_correction_requested' && mb_strlen($rawText) > 6) {
                 // Update with new address
                 $newAddr = trim($rawText);
@@ -257,6 +243,19 @@ class WhatsAppOrderVerifierService
 
             $reply = "জি {$custName}! অনুগ্রহ করে এই মেসেজে আপনার নতুন সম্পূর্ণ ডেলিভারি ঠিকানাটি (বাসা/গ্রাম, থানা, জেলা) লিখে পাঠান।";
             return ['action' => 'address_prompted', 'order_id' => $orderId, 'reply' => $reply];
+        }
+
+        if ($intent === 'support' || $intent === 'inquiry') {
+            $pdo->prepare("UPDATE `orders` SET `wa_verification_status` = 'agent_handover' WHERE id = ?")
+                ->execute([$orderId]);
+
+            $storePhone = '01836291136';
+            if (function_exists('kintecay_store_info')) {
+                $sInfo = kintecay_store_info();
+                if (!empty($sInfo['phone'])) $storePhone = (string)$sInfo['phone'];
+            }
+            $reply = "ধন্যবাদ {$custName}! আপনার বার্তাটি আমাদের কাস্টমার কেয়ার প্রতিনিধির কাছে হস্তান্তর করা হয়েছে। খুব দ্রুত আমাদের প্রতিনিধি আপনার সাথে কথা বলবেন। যেকোনো জরুরি প্রয়োজনে কল করতে পারেন: {$storePhone} 😊";
+            return ['action' => 'agent_handover', 'order_id' => $orderId, 'reply' => $reply];
         }
 
         return null;

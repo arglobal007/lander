@@ -100,6 +100,8 @@ if (!function_exists('lander_orders_build_where_clause')) {
                 $clauses[] = "(COALESCE(o.delivery_attempt, 0) >= 2 OR LOWER(COALESCE(o.courier_status, '')) IN ('hold', 'failed', 'rescheduled', 'unreachable') OR o.status = 'rto_risk') AND o.status NOT IN ('delivered', 'returned', 'return_received', 'canceled', 'cancelled')";
             } elseif ($stLower === 'stale') {
                 $clauses[] = "o.status IN ('pending', 'new') AND o.order_date < DATE_SUB(UTC_TIMESTAMP(), INTERVAL 7 DAY)";
+            } elseif (in_array($stLower, ['agent_handover', 'wa_handover', 'handover'], true)) {
+                $clauses[] = "o.wa_verification_status = 'agent_handover'";
             } else {
                 $clauses[] = 'o.status = :status';
                 $params['status'] = $stLower;
