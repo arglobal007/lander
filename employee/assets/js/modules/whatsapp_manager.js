@@ -33,6 +33,7 @@ function openWhatsAppModal(orderData) {
     const card = document.getElementById('whatsappModalCard');
     if (modal && card) {
         modal.classList.remove('hidden');
+        modal.style.display = 'flex';
         setTimeout(() => {
             card.classList.remove('scale-95', 'opacity-0');
             card.classList.add('scale-100', 'opacity-100');
@@ -173,6 +174,9 @@ function closeWhatsAppModal() {
         card.classList.add('scale-95', 'opacity-0');
     }
     setTimeout(() => {
-        if (modal) modal.classList.add('hidden');
+        if (modal) {
+            modal.classList.add('hidden');
+            modal.style.display = 'none';
+        }
     }, 150);
 }

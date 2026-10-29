@@ -10,7 +10,7 @@ declare(strict_types=1);
 <!-- Employee Order Entry Mode Selection Modal -->
 <div id="orderEntryChoiceModal" 
      class="fixed inset-0 flex items-start justify-center p-2 sm:p-4 bg-slate-950/75 dark:bg-slate-950/85 backdrop-blur-sm hidden transition-opacity duration-200 overscroll-contain" 
-     style="position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important; width: 100vw !important; height: 100% !important; z-index: 100005 !important; display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: flex-start !important; padding: 12px 10px !important; overflow: hidden !important; touch-action: pan-y;"
+     style="position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important; width: 100vw !important; height: 100% !important; z-index: 100005 !important; flex-direction: column !important; align-items: center !important; justify-content: flex-start !important; padding: 12px 10px !important; overflow: hidden !important; touch-action: pan-y; display: none;"
      role="dialog" 
      aria-modal="true" 
      aria-labelledby="empOrderEntryChoiceTitle" 
@@ -112,6 +112,7 @@ function openOrderChoiceModal() {
     const card = document.getElementById('empOrderEntryChoiceCard');
     if (!modal || !card) return;
     modal.classList.remove('hidden');
+    modal.style.display = 'flex';
     requestAnimationFrame(() => {
         card.classList.remove('scale-95', 'opacity-0');
         card.classList.add('scale-100', 'opacity-100');
@@ -126,12 +127,16 @@ function closeOrderChoiceModal() {
     card.classList.add('scale-95', 'opacity-0');
     setTimeout(() => {
         modal.classList.add('hidden');
+        modal.style.display = 'none';
     }, 150);
 }
 
 function handleEmpChoiceSingleOrder() {
     const modal = document.getElementById('orderEntryChoiceModal');
-    if (modal) modal.classList.add('hidden');
+    if (modal) {
+        modal.classList.add('hidden');
+        modal.style.display = 'none';
+    }
     if (typeof openManualOrderModal === 'function') {
         openManualOrderModal(false);
     }

@@ -62,6 +62,7 @@
             if (noteInput) noteInput.value = '';
 
             modal.classList.remove('hidden');
+            modal.style.display = 'flex';
             try { document.body.style.overflow = 'hidden'; } catch (_) {}
         },
 
@@ -72,7 +73,11 @@
                 pendingStatusChange.selectEl.value = norm;
             }
             pendingStatusChange = null;
-            document.getElementById('statusReasonModal')?.classList.add('hidden');
+            const m = document.getElementById('statusReasonModal');
+            if (m) {
+                m.classList.add('hidden');
+                m.style.display = 'none';
+            }
             try { document.body.style.overflow = ''; } catch (_) {}
         },
 
@@ -84,7 +89,11 @@
             const finalReason = customNote ? (selectedReason ? `${selectedReason} - ${customNote}` : customNote) : selectedReason;
 
             const { orderId, newStatus, selectEl, executeFn } = pendingStatusChange;
-            document.getElementById('statusReasonModal')?.classList.add('hidden');
+            const m = document.getElementById('statusReasonModal');
+            if (m) {
+                m.classList.add('hidden');
+                m.style.display = 'none';
+            }
             try { document.body.style.overflow = ''; } catch (_) {}
             pendingStatusChange = null;
 

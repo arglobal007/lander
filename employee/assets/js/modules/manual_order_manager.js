@@ -59,9 +59,16 @@ function openManualOrderModal(focusAi = false) {
     if (container) { container.innerHTML = ''; addManualProductRow(); }
     recalcManualOrderTotal();
     modal.classList.remove('hidden');
+    modal.style.display = 'flex';
     if (focusAi) setTimeout(() => document.getElementById('moAiPaste')?.focus(), 150);
 }
-function closeManualOrderModal() { document.getElementById('manualOrderModal')?.classList.add('hidden'); }
+function closeManualOrderModal() {
+    const m = document.getElementById('manualOrderModal');
+    if (m) {
+        m.classList.add('hidden');
+        m.style.display = 'none';
+    }
+}
 
 function addManualProductRow() {
     const container = document.getElementById('moProductRows');

@@ -102,6 +102,7 @@ async function viewOrder(orderId) {
     if (modal.parentElement !== document.body) document.body.appendChild(modal);
     document.body.classList.add('overflow-hidden');
     modal.classList.remove('hidden');
+    modal.style.display = 'flex';
     content.innerHTML = '<div class="text-center py-10"><i class="fas fa-spinner fa-spin text-3xl text-orange-500"></i><p class="text-xs text-gray-400 mt-2 font-medium">অর্ডার ডেটা লোড হচ্ছে...</p></div>';
 
     try {
@@ -162,7 +163,11 @@ async function refreshTrust(orderId, phone) {
 }
 
 function closeModal() {
-    document.getElementById('orderModal')?.classList.add('hidden');
+    const m = document.getElementById('orderModal');
+    if (m) {
+        m.classList.add('hidden');
+        m.style.display = 'none';
+    }
     document.body.classList.remove('overflow-hidden');
 }
 
