@@ -29,7 +29,9 @@ require_once __DIR__ . '/includes/services/landing_pages_action_handler.php';
 baby_katha_handle_landing_pages_actions($pdo, $activeTenantId, $landingDir, $lpCsrfToken);
 
 // Fetch Catalog Data
-$lpStoreName = 'Misty Rani Shop';
+require_once __DIR__ . '/../includes/services/tenant_service.php';
+$activeTenant = TenantService::getTenantById($pdo, $activeTenantId);
+$lpStoreName = !empty($activeTenant['name']) ? (string)$activeTenant['name'] : 'Store';
 if (function_exists('baby_katha_general_settings')) {
     $lpGs = baby_katha_general_settings($activeTenantId);
     if (!empty($lpGs['site_name'])) $lpStoreName = (string)$lpGs['site_name'];

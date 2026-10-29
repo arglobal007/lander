@@ -15,6 +15,7 @@ require_once __DIR__ . '/auth.php';
 superadmin_require();
 $superUser = superadmin_current() ?? [];
 $currentScript = basename($_SERVER['PHP_SELF'] ?? '');
+$saAppVer = function_exists('baby_katha_app_version') ? baby_katha_app_version() : (defined('BABY_KATHA_APP_VER') ? BABY_KATHA_APP_VER : '3.763.0');
 ?>
 <!DOCTYPE html>
 <html lang="bn">
@@ -22,10 +23,10 @@ $currentScript = basename($_SERVER['PHP_SELF'] ?? '');
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SaaS Superadmin | Master Command Center</title>
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=<?= defined('BABY_KATHA_APP_VER') ? BABY_KATHA_APP_VER : '3.737.0' ?>" />
-    <link rel="alternate icon" href="/favicon.ico?v=<?= defined('BABY_KATHA_APP_VER') ? BABY_KATHA_APP_VER : '3.737.0' ?>" />
-    <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png?v=<?= defined('BABY_KATHA_APP_VER') ? BABY_KATHA_APP_VER : '3.737.0' ?>" />
-    <script src="/assets/js/brand_icon_engine.js?v=<?= defined('BABY_KATHA_APP_VER') ? BABY_KATHA_APP_VER : '3.737.0' ?>" defer></script>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=<?= htmlspecialchars($saAppVer) ?>" />
+    <link rel="alternate icon" href="/favicon.ico?v=<?= htmlspecialchars($saAppVer) ?>" />
+    <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png?v=<?= htmlspecialchars($saAppVer) ?>" />
+    <script src="/assets/js/brand_icon_engine.js?v=<?= htmlspecialchars($saAppVer) ?>" defer></script>
     <!-- Compiled Static Production Tailwind CSS -->
     <link rel="stylesheet" href="/assets/css/tailwind.prod.css?v=<?= (string)(file_exists(__DIR__ . '/../../assets/css/tailwind.prod.css') ? filemtime(__DIR__ . '/../../assets/css/tailwind.prod.css') : time()) ?>">
     <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>

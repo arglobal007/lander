@@ -37,13 +37,15 @@ if (!$tenant) {
 // Set Impersonation Session
 $_SESSION['superadmin_impersonating'] = true;
 $_SESSION['active_tenant_id'] = $tenantId;
+$_SESSION['user_tenant_id'] = $tenantId;
 
 // Log into admin panel as this tenant's administrator
 baby_katha_login_admin([
-    'id'    => 1, // Store root admin
-    'name'  => $tenant['admin_name'] ?? 'Store Admin',
-    'email' => $tenant['admin_email'] ?? 'admin@store.com',
-    'role'  => 'admin',
+    'id'        => (int)$tenant['id'],
+    'name'      => $tenant['admin_name'] ?? 'Store Admin',
+    'email'     => $tenant['admin_email'] ?? 'admin@store.com',
+    'role'      => 'admin',
+    'tenant_id' => $tenantId,
 ]);
 
 header('Location: ../admin/index.php');

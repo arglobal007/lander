@@ -27,9 +27,28 @@ class TenantResolverService
             return self::$currentTenant;
         }
 
-        // Superadmin bypass: When browsing inside /superadmin/, ALWAYS force Master Tenant #1
         $reqUri = $_SERVER['REQUEST_URI'] ?? '';
+
+        // 1. Extract and sanitize HTTP host
+        $rawHost = $_SERVER['HTTP_HOST'] ?? 'khajurabazar.store';
+        $host = strtolower(trim(explode(':', $rawHost)[0]));
+        if (str_starts_with($host, 'www.')) {
+            $host = substr($host, 4);
+        }
+
+        // Superadmin bypass: When browsing inside /superadmin/
         if (str_contains($reqUri, '/superadmin/')) {
+            // If request comes from an unauthorized branch custom domain, resolve to that branch tenant so auth guard 404s it!
+            if ($host !== 'khajurabazar.store' && !str_ends_with($host, '.khajurabazar.store') && !in_array($host, ['mistyranishop.com', 'mistyrani.store', 'localhost', '127.0.0.1'], true)) {
+                $stmt = $pdo->prepare("SELECT * FROM `tenants` WHERE (`custom_domain` = ? OR `custom_domain` = ?) AND `status` != 'deleted' LIMIT 1");
+                $stmt->execute([$host, 'www.' . $host]);
+                $bTenant = $stmt->fetch(PDO::FETCH_ASSOC);
+                if ($bTenant) {
+                    self::$currentTenant = $bTenant;
+                    return $bTenant;
+                }
+            }
+
             $def = TenantService::getTenantById($pdo, 1) ?: [
                 'id' => 1,
                 'name' => 'KhajuraBazar',
@@ -45,13 +64,6 @@ class TenantResolverService
 
         if (!empty($_SERVER['SCRIPT_NAME']) && str_contains($_SERVER['SCRIPT_NAME'], '/admin/')) {
             TenantService::ensureSchema($pdo);
-        }
-
-        // 1. Extract and sanitize HTTP host
-        $rawHost = $_SERVER['HTTP_HOST'] ?? 'khajurabazar.store';
-        $host = strtolower(trim(explode(':', $rawHost)[0]));
-        if (str_starts_with($host, 'www.')) {
-            $host = substr($host, 4);
         }
 
         // 2. Custom Domain Priority (e.g. mayamonibd.com, mistyrani.store, ayanbrand.com)

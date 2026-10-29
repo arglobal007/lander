@@ -137,7 +137,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $postAction !== '') {
  * Data fetching for view rendering with robust multi-tenant fallback.
  */
 $activeTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
-$storeName = 'Misty Rani Shop';
+require_once __DIR__ . '/../includes/services/tenant_service.php';
+$activeTenant = TenantService::getTenantById($pdo, $activeTenantId);
+$storeName = !empty($activeTenant['name']) ? (string)$activeTenant['name'] : 'Store';
 if (function_exists('baby_katha_general_settings')) {
     $gs = baby_katha_general_settings($activeTenantId);
     if (!empty($gs['site_name'])) $storeName = (string)$gs['site_name'];

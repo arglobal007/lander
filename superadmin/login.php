@@ -12,11 +12,17 @@ require_once __DIR__ . '/../system/bootstrap.php';
 require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/../includes/services/tenant_service.php';
 
+if (!superadmin_is_host_allowed()) {
+    http_response_code(404);
+    echo '<!DOCTYPE html><html><head><title>404 Not Found</title></head><body style="font-family:sans-serif;text-align:center;padding:50px;"><h1>404 Not Found</h1><p>The requested URL was not found on this server.</p></body></html>';
+    exit;
+}
+
 $pdo = baby_katha_db();
 TenantService::ensureSchema($pdo);
 
 $curTenantId = function_exists('baby_katha_current_tenant_id') ? baby_katha_current_tenant_id() : 1;
-if ($curTenantId > 1) {
+if ($curTenantId > 1 && $curTenantId !== 2) {
     http_response_code(404);
     echo '<!DOCTYPE html><html><head><title>404 Not Found</title></head><body style="font-family:sans-serif;text-align:center;padding:50px;"><h1>404 Not Found</h1><p>The requested URL was not found on this server.</p></body></html>';
     exit;

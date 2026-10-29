@@ -15,13 +15,8 @@ if (!function_exists('lander_get_landing_pages')) {
     function lander_get_landing_pages(PDO $pdo, int $activeTenantId, string $landingDir): array
     {
         try {
-            $stmt = $pdo->prepare('
-                SELECT DISTINCT filename FROM landing_pages WHERE tenant_id = ?
-                UNION
-                SELECT DISTINCT source_filename AS filename FROM orders WHERE tenant_id = ? AND source_filename IS NOT NULL AND source_filename != ""
-                ORDER BY filename ASC
-            ');
-            $stmt->execute([$activeTenantId, $activeTenantId]);
+            $stmt = $pdo->prepare('SELECT DISTINCT filename FROM landing_pages WHERE tenant_id = ? ORDER BY filename ASC');
+            $stmt->execute([$activeTenantId]);
             $files = $stmt->fetchAll(PDO::FETCH_COLUMN) ?: [];
             return array_values(array_filter($files, static fn($f): bool => is_string($f) && is_file($landingDir . '/' . basename($f))));
         } catch (Throwable $e) {
@@ -34,11 +29,9 @@ if (!function_exists('lander_get_checkout_profiles')) {
     function lander_get_checkout_profiles(PDO $pdo, int $activeTenantId): array
     {
         try {
-            $stmt = $pdo->prepare('SELECT id, profile_name, tenant_id FROM checkout_profiles ORDER BY (tenant_id = ?) DESC, profile_name ASC');
+            $stmt = $pdo->prepare('SELECT id, profile_name, tenant_id FROM checkout_profiles WHERE tenant_id = ? ORDER BY profile_name ASC');
             $stmt->execute([$activeTenantId]);
-            $rows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
-            if (!empty($rows)) return $rows;
-            return $pdo->query('SELECT id, profile_name, tenant_id FROM checkout_profiles ORDER BY profile_name ASC')->fetchAll(PDO::FETCH_ASSOC) ?: [];
+            return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
         } catch (Throwable $e) { return []; }
     }
 }
@@ -49,9 +42,7 @@ if (!function_exists('lander_get_tracking_profiles')) {
         try {
             $stmt = $pdo->prepare('SELECT id, profile_name FROM tracking_profiles WHERE tenant_id = ? ORDER BY profile_name ASC');
             $stmt->execute([$activeTenantId]);
-            $rows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
-            if (!empty($rows)) return $rows;
-            return $pdo->query('SELECT id, profile_name FROM tracking_profiles WHERE tenant_id = 1 OR tenant_id IS NULL OR tenant_id = 0 ORDER BY profile_name ASC')->fetchAll(PDO::FETCH_ASSOC) ?: [];
+            return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
         } catch (Throwable $e) { return []; }
     }
 }
@@ -63,10 +54,9 @@ if (!function_exists('lander_get_tracking_assignments')) {
             if ($activeTenantId > 1) {
                 $stmt = $pdo->prepare('SELECT filename, tracking_profile_id, disable_tracking FROM landing_pages WHERE tenant_id = ?');
                 $stmt->execute([$activeTenantId]);
-                $rows = $stmt->fetchAll(PDO::FETCH_UNIQUE | PDO::FETCH_ASSOC) ?: [];
-                if (!empty($rows)) return $rows;
+                return $stmt->fetchAll(PDO::FETCH_UNIQUE | PDO::FETCH_ASSOC) ?: [];
             }
-            return $pdo->query('SELECT filename, tracking_profile_id, disable_tracking FROM landing_pages ORDER BY id DESC')->fetchAll(PDO::FETCH_UNIQUE | PDO::FETCH_ASSOC) ?: [];
+            return $pdo->query('SELECT filename, tracking_profile_id, disable_tracking FROM landing_pages WHERE tenant_id = 1 OR tenant_id IS NULL OR tenant_id = 0 ORDER BY id DESC')->fetchAll(PDO::FETCH_UNIQUE | PDO::FETCH_ASSOC) ?: [];
         } catch (Throwable $e) { return []; }
     }
 }
@@ -139,7 +129,7 @@ if (!function_exists('lander_can_manage_page')) {
         $baseNoExt = (string)preg_replace('/\.php$/i', '', $filename);
         $baseWithPhp = $baseNoExt . '.php';
         try {
-            $stmt = $pdo->prepare('SELECT COUNT(*) FROM landing_pages WHERE (filename = ? OR filename = ?) AND (tenant_id = ? OR tenant_id IS NULL OR tenant_id = 0)');
+            $stmt = $pdo->prepare('SELECT COUNT(*) FROM landing_pages WHERE (filename = ? OR filename = ?) AND tenant_id = ?');
             $stmt->execute([$baseNoExt, $baseWithPhp, $activeTenantId]);
             return (int)$stmt->fetchColumn() > 0;
         } catch (Throwable $e) {

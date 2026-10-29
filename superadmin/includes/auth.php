@@ -23,14 +23,48 @@ function superadmin_current(): ?array
     return null;
 }
 
+function superadmin_is_host_allowed(): bool
+{
+    $rawHost = $_SERVER['HTTP_HOST'] ?? '';
+    $host = strtolower(trim(explode(':', $rawHost)[0]));
+    if (str_starts_with($host, 'www.')) {
+        $host = substr($host, 4);
+    }
+    $allowed = [
+        'khajurabazar.store',
+        'admin.khajurabazar.store',
+        'superadmin.khajurabazar.store',
+        'mistyranishop.com',
+        'mistyrani.store',
+        'localhost',
+        '127.0.0.1',
+    ];
+    if (in_array($host, $allowed, true)) {
+        return true;
+    }
+    if ($host === '' || str_ends_with($host, '.khajurabazar.store')) {
+        $sub = explode('.', $host)[0];
+        if (!in_array($sub, ['ayan', 'jskidsmart', 'mayamoni'], true)) {
+            return true;
+        }
+    }
+    return false;
+}
+
 function superadmin_require(): void
 {
+    if (!superadmin_is_host_allowed()) {
+        http_response_code(404);
+        echo '<!DOCTYPE html><html><head><title>404 Not Found</title></head><body style="font-family:sans-serif;text-align:center;padding:50px;"><h1>404 Not Found</h1><p>The requested URL was not found on this server.</p></body></html>';
+        exit;
+    }
+
     if (superadmin_current() !== null) {
         unset($_SESSION['active_tenant_id'], $_SESSION['superadmin_impersonating']);
     }
 
     $curTenantId = function_exists('baby_katha_current_tenant_id') ? baby_katha_current_tenant_id() : 1;
-    if ($curTenantId > 1) {
+    if ($curTenantId > 1 && $curTenantId !== 2) {
         http_response_code(404);
         echo '<!DOCTYPE html><html><head><title>404 Not Found</title></head><body style="font-family:sans-serif;text-align:center;padding:50px;"><h1>404 Not Found</h1><p>The requested URL was not found on this server.</p></body></html>';
         exit;
