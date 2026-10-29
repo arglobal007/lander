@@ -87,13 +87,30 @@ $gridClass = ($productCount >= 3) ? 'grid grid-cols-2 gap-2 sm:gap-3' : 'grid gr
 </div>
 
 <!-- Size Selection Card (Conditional) -->
-<?php if ($sizeSectionShouldRender): ?>
+<?php if ($sizeSectionShouldRender): 
+    $firstOptLabel = !empty($initialProductSizeOptions[0]['label']) ? $initialProductSizeOptions[0]['label'] : '';
+    $isSizeVariant = (bool)preg_match('/(কেজি|kg|সাইজ|size|\bS\b|\bM\b|\bL\b|\bXL\b)/iu', $firstOptLabel);
+    $sizeBadgeText = $isSizeVariant ? 'সাইজ বাছাই করুন' : 'কালার বাছাই করুন';
+?>
 <div id="size-options-card" class="relative border-2 border-[var(--primary-color)] rounded-lg p-4 pt-9 bg-white shadow-xs"<?php echo $sizeCardInitialAttribute; ?>>
     <div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-[var(--primary-color)] text-white font-semibold text-sm px-4 py-1 rounded-md shadow-md">
-        সাইজ বাছাই করুন <span class="text-white/80 font-bold">*</span>
+        <span id="size-card-title-text"><?php echo $sizeBadgeText; ?></span> <span class="text-white/80 font-bold">*</span>
     </div>
     <div id="size-options-list" class="flex flex-wrap gap-x-6 gap-y-3">
-        <!-- JS will dynamically render size radio options here -->
+        <?php if (!empty($initialProductSizeOptions)): ?>
+            <?php foreach ($initialProductSizeOptions as $idx => $sOpt): 
+                $sLabel = trim((string)($sOpt['label'] ?? ''));
+                $sValue = trim((string)($sOpt['value'] ?? '')) ?: $sLabel;
+                if ($sLabel === '') continue;
+                $optionId = "size-option-dynamic-{$idx}";
+                $isChecked = ($selectedSizeValue !== '') ? ($selectedSizeValue === $sValue) : ($idx === 0);
+            ?>
+            <label class="flex items-center gap-2 text-base font-medium text-[var(--secondary-color)] cursor-pointer" for="<?php echo $optionId; ?>">
+                <input type="radio" id="<?php echo $optionId; ?>" name="size" value="<?php echo htmlspecialchars($sValue); ?>" class="h-4 w-4 text-[var(--primary-color)] border-gray-300 focus:ring-[var(--primary-color)]" <?php echo $isChecked ? 'checked' : ''; ?>>
+                <span><?php echo htmlspecialchars($sLabel); ?></span>
+            </label>
+            <?php endforeach; ?>
+        <?php endif; ?>
     </div>
     <?php if (isset($errors['size'])): ?>
         <p class="mt-2 text-sm text-[var(--error-color)]"><?php echo htmlspecialchars($errors['size']); ?></p>

@@ -55,6 +55,11 @@
 
             if (sizeCard) {
                 sizeCard.style.display = '';
+                const titleTextEl = document.getElementById('size-card-title-text');
+                if (titleTextEl) {
+                    const isSize = safeOptions.some(o => /(কেজি|kg|সাইজ|size|\bS\b|\bM\b|\bL\b|\bXL\b)/iu.test(String(o?.label || '')));
+                    titleTextEl.textContent = isSize ? 'সাইজ বাছাই করুন' : 'কালার বাছাই করুন';
+                }
                 if (sizeOptionsList) {
                     sizeOptionsList.innerHTML = safeOptions.map((option, index) => {
                         const label = String(option?.label ?? '').trim();
