@@ -20,8 +20,8 @@ function baby_katha_handle_landing_pages_actions(
     $action = $_POST['action'] ?? '';
     $json = static fn(bool $ok, string $msg, array $extra = []) => exit(json_encode(['success' => $ok, 'message' => $msg] + $extra));
     $findPageId = static function(PDO $pdo, string $file, int $tid): ?int {
-        $st = $pdo->prepare("SELECT id FROM landing_pages WHERE filename = ? AND (tenant_id = ? OR tenant_id IS NULL OR tenant_id = 0) ORDER BY (tenant_id = ?) DESC LIMIT 1");
-        $st->execute([$file, $tid, $tid]);
+        $st = $pdo->prepare("SELECT id FROM landing_pages WHERE filename = ? AND tenant_id = ? LIMIT 1");
+        $st->execute([$file, $tid]);
         $v = $st->fetchColumn();
         return $v !== false ? (int)$v : null;
     };
@@ -46,13 +46,12 @@ function baby_katha_handle_landing_pages_actions(
         try {
             $existsId = $findPageId($pdo, $filename, $activeTenantId);
             if ($existsId) {
-                $stmt = $pdo->prepare("UPDATE landing_pages SET tracking_profile_id = ?, tenant_id = COALESCE(tenant_id, ?) WHERE id = ?");
-                $stmt->execute([$profileId, $activeTenantId, $existsId]);
+                $stmt = $pdo->prepare("UPDATE landing_pages SET tracking_profile_id = ? WHERE id = ? AND tenant_id = ?");
+                $stmt->execute([$profileId, $existsId, $activeTenantId]);
+                $json(true, 'Tracking Profile updated!');
             } else {
-                $stmt = $pdo->prepare("INSERT INTO landing_pages (filename, tracking_profile_id, tenant_id) VALUES (?, ?, ?)");
-                $stmt->execute([$filename, $profileId, $activeTenantId]);
+                $json(false, 'ল্যান্ডিং পেজটি এই স্টোরের তালিকায় নেই।');
             }
-            $json(true, 'Tracking Profile updated!');
         } catch (Throwable $e) { $json(false, $e->getMessage()); }
     }
 
@@ -69,13 +68,12 @@ function baby_katha_handle_landing_pages_actions(
         try {
             $existsId = $findPageId($pdo, $filename, $activeTenantId);
             if ($existsId) {
-                $stmt = $pdo->prepare("UPDATE landing_pages SET disable_tracking = ?, tenant_id = COALESCE(tenant_id, ?) WHERE id = ?");
-                $stmt->execute([$status, $activeTenantId, $existsId]);
+                $stmt = $pdo->prepare("UPDATE landing_pages SET disable_tracking = ? WHERE id = ? AND tenant_id = ?");
+                $stmt->execute([$status, $existsId, $activeTenantId]);
+                $json(true, 'Tracking status updated!');
             } else {
-                $stmt = $pdo->prepare("INSERT INTO landing_pages (filename, disable_tracking, tenant_id) VALUES (?, ?, ?)");
-                $stmt->execute([$filename, $status, $activeTenantId]);
+                $json(false, 'ল্যান্ডিং পেজটি এই স্টোরের তালিকায় নেই।');
             }
-            $json(true, 'Tracking status updated!');
         } catch (Throwable $e) { $json(false, $e->getMessage()); }
     }
 

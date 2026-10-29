@@ -227,6 +227,9 @@ if (!function_exists('baby_katha_ensure_landing_multi_tenant_boundaries')) {
             $pdo->exec("UPDATE landing_pages SET tracking_profile_id = NULL WHERE id IN (36, 73) AND tracking_profile_id IN (32, 34)");
             $pdo->exec("DELETE FROM landing_page_configs WHERE page_filename = 'Head-Guard-Newborn-Pillow.php' AND checkout_profile_id = 53");
             $pdo->exec("DELETE lpa FROM landing_page_assignments lpa JOIN landing_pages lp ON lp.id = lpa.landing_page_id JOIN employees e ON e.id = lpa.employee_id WHERE e.tenant_id != lp.tenant_id");
+            $pdo->exec("DELETE FROM landing_pages WHERE tenant_id IN (1, 2) AND (filename LIKE '%sukdeb%' OR filename LIKE '%SUKDEB%')");
+            $pdo->exec("DELETE FROM landing_pages WHERE tenant_id IN (1, 2, 3) AND (filename LIKE '%ayan%' OR filename LIKE '%AYAN%')");
+            $pdo->exec("DELETE FROM landing_pages WHERE tenant_id IN (1, 3) AND (filename LIKE '%misty%' OR filename LIKE '%MISTY%')");
         } catch (\Throwable $e) {}
     }
 }

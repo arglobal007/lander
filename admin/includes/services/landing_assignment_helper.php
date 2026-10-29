@@ -65,15 +65,12 @@ if (!function_exists('lander_assign_employees_to_landing')) {
         }
 
         try {
-            $stmt = $pdo->prepare('SELECT id FROM landing_pages WHERE filename = ? AND (tenant_id = ? OR tenant_id IS NULL OR tenant_id = 0) ORDER BY (tenant_id = ?) DESC');
-            $stmt->execute([$filename, $activeTenantId, $activeTenantId]);
+            $stmt = $pdo->prepare('SELECT id FROM landing_pages WHERE filename = ? AND tenant_id = ?');
+            $stmt->execute([$filename, $activeTenantId]);
             $landingPageIds = $stmt->fetchAll(PDO::FETCH_COLUMN) ?: [];
 
             if (empty($landingPageIds)) {
-                $title = ucwords(str_replace(['-', '_', '.php'], [' ', ' ', ''], $filename));
-                $ins = $pdo->prepare('INSERT INTO landing_pages (filename, title, tenant_id) VALUES (?, ?, ?)');
-                $ins->execute([$filename, $title, $activeTenantId]);
-                $landingPageIds = [(int)$pdo->lastInsertId()];
+                return ['success' => false, 'message' => 'এই ল্যান্ডিং পেজটি এই স্টোরের তালিকায় নেই।'];
             }
 
             foreach ($landingPageIds as $lpId) {
