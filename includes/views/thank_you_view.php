@@ -51,6 +51,21 @@ $i18nAssetVer = (string)(filemtime(dirname(__DIR__, 2) . '/assets/js/i18n.js') ?
 <body class="bg-[var(--background-color)] font-sans text-[var(--text-color)] py-8 md:py-14">
     <?php baby_katha_render_tracking_body_assets(); ?>
     <?php if ($shouldRenderPixelEvent): ?>
+        <?php if (!empty($trackingResult['all_meta_pixels'])): 
+            $fbUserData = array_filter([
+                'ph' => $customerPhone !== '' ? (str_starts_with($customerPhone, '88') ? $customerPhone : ('88' . ltrim($customerPhone, '0'))) : null,
+                'fn' => $customerName !== '' ? explode(' ', $customerName)[0] : null,
+            ]);
+        ?>
+            <script>(function(){ if (typeof fbq === 'function') {
+                <?php foreach ($trackingResult['all_meta_pixels'] as $px): 
+                    $initParams = !empty($px['test_code']) ? array_merge($fbUserData, ['test_event_code' => $px['test_code']]) : $fbUserData;
+                    $extraInit = !empty($initParams) ? (", " . json_encode($initParams, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) : "";
+                ?>
+                fbq('init', <?= json_encode($px['id']) ?><?= $extraInit ?>);
+                <?php endforeach; ?>
+            } })();</script>
+        <?php endif; ?>
         <script>(function(){ if (typeof fbq === 'function') { fbq('track', '<?php echo $metaEventName; ?>', <?php echo json_encode($metaBrowserPayload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>, {eventID: <?php echo json_encode($eventId, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>}); } })();</script>
     <?php endif; ?>
     <?php if ($browserPurchasePayload !== null): ?>

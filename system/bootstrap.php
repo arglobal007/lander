@@ -40,6 +40,34 @@ if (!empty($_GET['ref']) && !headers_sent()) {
     }
 }
 
+// Enterprise Ad-Tracking Click ID Persistence (fbclid, _fbc, ttclid, gclid)
+if (!headers_sent() && php_sapi_name() !== 'cli') {
+    if (!empty($_GET['fbclid'])) {
+        $cleanFbclid = preg_replace('/[^a-zA-Z0-9_\-\.]/', '', (string)$_GET['fbclid']);
+        if ($cleanFbclid !== '') {
+            $fbcVal = 'fb.1.' . time() . '.' . $cleanFbclid;
+            setcookie('fbclid', $cleanFbclid, time() + (90 * 86400), '/', '', true, false);
+            setcookie('_fbc', $fbcVal, time() + (90 * 86400), '/', '', true, false);
+            $_COOKIE['fbclid'] = $cleanFbclid;
+            $_COOKIE['_fbc'] = $fbcVal;
+        }
+    }
+    if (!empty($_GET['ttclid'])) {
+        $cleanTtclid = preg_replace('/[^a-zA-Z0-9_\-\.]/', '', (string)$_GET['ttclid']);
+        if ($cleanTtclid !== '') {
+            setcookie('ttclid', $cleanTtclid, time() + (30 * 86400), '/', '', true, false);
+            $_COOKIE['ttclid'] = $cleanTtclid;
+        }
+    }
+    if (!empty($_GET['gclid'])) {
+        $cleanGclid = preg_replace('/[^a-zA-Z0-9_\-\.]/', '', (string)$_GET['gclid']);
+        if ($cleanGclid !== '') {
+            setcookie('gclid', $cleanGclid, time() + (90 * 86400), '/', '', true, false);
+            $_COOKIE['gclid'] = $cleanGclid;
+        }
+    }
+}
+
 if (!function_exists('baby_katha_app_version')) {
     function baby_katha_app_version(): string {
         static $cachedVer = null;

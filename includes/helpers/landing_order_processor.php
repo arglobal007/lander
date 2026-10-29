@@ -80,8 +80,15 @@ class LandingOrderProcessor
                     $shippingAddressDetails[] = ($isColor ? 'পছন্দের কালার: ' : 'প্রয়োজনীয় সাইজ: ') . $selectedSizeLabel;
                 }
                 if (!empty($oldInput['note'])) $shippingAddressDetails[] = 'গ্রাহকের নোট: ' . $oldInput['note'];
-                $gclid = trim((string)($_POST['gclid'] ?? ($_GET['gclid'] ?? ($_COOKIE['_gcl_aw'] ?? ''))));
+                $gclid = trim((string)($_POST['gclid'] ?? ($_GET['gclid'] ?? ($_COOKIE['_gcl_aw'] ?? ($_COOKIE['gclid'] ?? '')))));
                 if ($gclid !== '') $shippingAddressDetails[] = 'Google Ads Click: ' . $gclid;
+                $fbclid = trim((string)($_POST['fbclid'] ?? ($_GET['fbclid'] ?? ($_COOKIE['fbclid'] ?? ''))));
+                $fbc = trim((string)($_POST['fbc'] ?? ($_COOKIE['_fbc'] ?? '')));
+                if ($fbc === '' && $fbclid !== '') {
+                    $fbc = 'fb.1.' . time() . '.' . preg_replace('/[^a-zA-Z0-9_\-\.]/', '', $fbclid);
+                }
+                $fbp = trim((string)($_COOKIE['_fbp'] ?? ''));
+                $ttclid = trim((string)($_POST['ttclid'] ?? ($_GET['ttclid'] ?? ($_COOKIE['ttclid'] ?? ''))));
                 $fullShippingAddress = $oldInput['address'] . PHP_EOL . PHP_EOL . implode(PHP_EOL, $shippingAddressDetails);
 
                 $accessToken = bin2hex(random_bytes(32));
@@ -114,8 +121,8 @@ class LandingOrderProcessor
                         'note' => $oldInput['note'], 'products' => $orderItems, 'subtotal' => $subtotal, 'shipping_charge' => $shippingCharge,
                         'total' => $total, 'source_filename' => $oldInput['source_filename'], 'source_landing_page_id' => $sourceLandingPageId,
                         'selected_size' => $oldInput['size'], 'selected_size_label' => $selectedSizeLabel, 'access_token' => $accessToken,
-                        'fbp' => $_COOKIE['_fbp'] ?? null, 'fbc' => $_COOKIE['_fbc'] ?? (!empty($_GET['fbclid']) ? ('fb.1.' . time() . '.' . $_GET['fbclid']) : null),
-                        'gclid' => $gclid ?: null, 'ttclid' => $_COOKIE['ttclid'] ?? ($_GET['ttclid'] ?? null),
+                        'fbp' => $fbp ?: null, 'fbc' => $fbc ?: null,
+                        'gclid' => $gclid ?: null, 'ttclid' => $ttclid ?: null,
                         'is_duplicate' => true,
                     ], $accessToken);
                 }
@@ -174,8 +181,8 @@ class LandingOrderProcessor
                         'total' => $total, 'source_filename' => $oldInput['source_filename'], 'source_landing_page_id' => $sourceLandingPageId,
                         'selected_size' => $oldInput['size'], 'selected_size_label' => $selectedSizeLabel, 'access_token' => $accessToken,
                         'tenant_id' => $tenantId, 'assigned_employee_id' => $assignedEmployeeId,
-                        'fbp' => $_COOKIE['_fbp'] ?? null, 'fbc' => $_COOKIE['_fbc'] ?? (!empty($_GET['fbclid']) ? ('fb.1.' . time() . '.' . $_GET['fbclid']) : null),
-                        'gclid' => $gclid ?: null, 'ttclid' => $_COOKIE['ttclid'] ?? ($_GET['ttclid'] ?? null),
+                        'fbp' => $fbp ?: null, 'fbc' => $fbc ?: null,
+                        'gclid' => $gclid ?: null, 'ttclid' => $ttclid ?: null,
                     ], $accessToken);
                 } catch (Throwable $e) {
                     if ($pdo->inTransaction()) { try { $pdo->rollBack(); } catch (Throwable $rbEx) {} }

@@ -62,8 +62,10 @@ if (!defined('BABY_KATHA_CHECKOUT_ASSETS_EMITTED')): define('BABY_KATHA_CHECKOUT
         <input type="hidden" name="source_filename" value="<?php echo htmlspecialchars($oldInput['source_filename']); ?>">
         <input type="hidden" name="shipping_option" id="shipping-option-input" value="<?php echo htmlspecialchars($defaultShippingOption); ?>">
         <input type="hidden" name="device_fingerprint" id="checkout_device_fingerprint" value="">
-        <input type="hidden" name="gclid" value="<?php echo htmlspecialchars((string)($_GET['gclid'] ?? ($_COOKIE['_gcl_aw'] ?? ''))); ?>">
+        <input type="hidden" name="gclid" value="<?php echo htmlspecialchars((string)($_GET['gclid'] ?? ($_COOKIE['_gcl_aw'] ?? ($_COOKIE['gclid'] ?? '')))); ?>">
         <input type="hidden" name="ttclid" value="<?php echo htmlspecialchars((string)($_GET['ttclid'] ?? ($_COOKIE['ttclid'] ?? ''))); ?>">
+        <input type="hidden" name="fbclid" value="<?php echo htmlspecialchars((string)($_GET['fbclid'] ?? ($_COOKIE['fbclid'] ?? ''))); ?>">
+        <input type="hidden" name="fbc" value="<?php echo htmlspecialchars((string)($_COOKIE['_fbc'] ?? (!empty($_GET['fbclid']) ? ('fb.1.' . time() . '.' . preg_replace('/[^a-zA-Z0-9_\-\.]/', '', (string)$_GET['fbclid'])) : ''))); ?>">
         <div style="display:none !important; visibility:hidden !important; opacity:0; position:absolute; left:-9999px;" aria-hidden="true">
             <label for="honeypot_website_url">Website</label>
             <input type="text" id="honeypot_website_url" name="website_url" tabindex="-1" autocomplete="off" value="">

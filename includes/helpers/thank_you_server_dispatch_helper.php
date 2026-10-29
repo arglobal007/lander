@@ -21,8 +21,17 @@ if (!function_exists('thank_you_dispatch_server_events')) {
     ): void {
         $shouldSendCapi = function_exists('baby_katha_tracking_requires_capi') ? baby_katha_tracking_requires_capi() : true;
         if ($shouldSendCapi && function_exists('baby_katha_dispatch_tracking_server_event')) {
-            $fbp = $_COOKIE['_fbp'] ?? null;
+            $fbp = $_COOKIE['_fbp'] ?? ($orderData['fbp'] ?? null);
             $fbc = $_COOKIE['_fbc'] ?? ($orderData['fbc'] ?? null);
+
+            $cleanPhoneDigits = preg_replace('/\D+/', '', $customerPhone);
+            if (str_starts_with($cleanPhoneDigits, '01') && strlen($cleanPhoneDigits) === 11) {
+                $e164Phone = '88' . $cleanPhoneDigits;
+            } elseif (str_starts_with($cleanPhoneDigits, '8801') && strlen($cleanPhoneDigits) === 13) {
+                $e164Phone = $cleanPhoneDigits;
+            } else {
+                $e164Phone = $cleanPhoneDigits;
+            }
 
             $parts = explode(' ', $customerName);
             $lastName = array_pop($parts);
@@ -54,7 +63,7 @@ if (!function_exists('thank_you_dispatch_server_events')) {
                 'source_url' => (defined('BASE_URL') ? rtrim(BASE_URL, '/') : '') . '/thank_you.php',
                 'custom_data' => ['currency' => $currencyCode, 'value' => round($total, 2), 'shipping' => round($shippingCharge, 2), 'tax' => 0.0, 'contents' => $contents],
                 'user_data' => array_filter([
-                    'phone' => $customerPhone, 'fn' => $firstName, 'ln' => $lastName, 'ct' => $city, 'country' => 'bd',
+                    'phone' => $e164Phone !== '' ? $e164Phone : $customerPhone, 'fn' => $firstName, 'ln' => $lastName, 'ct' => $city, 'country' => 'bd',
                     'external_id' => $eventId, 'fbp' => $fbp, 'fbc' => $fbc,
                     'client_user_agent' => $_SERVER['HTTP_USER_AGENT'] ?? null, 'client_ip_address' => $clientIp !== '' ? $clientIp : null,
                 ]),
