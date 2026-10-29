@@ -87,6 +87,26 @@ async function fetchOrderDetailsWithAutoHeal(orderId, retryCount = 1) {
     }
 }
 
+function fitEditModalViewport() {
+    const modal = document.getElementById('orderEditModal');
+    if (!modal || modal.style.display === 'none') return;
+    const card = modal.firstElementChild;
+    if (!card) return;
+    const vv = window.visualViewport;
+    const vh = Math.floor(vv ? vv.height : window.innerHeight);
+    const avail = Math.max(200, vh - 16);
+    card.style.maxHeight = `${avail}px`;
+    card.style.height = 'auto';
+    const form = document.getElementById('orderEditForm');
+    if (form) form.style.maxHeight = `${Math.max(120, avail - 105)}px`;
+}
+
+if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', fitEditModalViewport);
+} else {
+    window.addEventListener('resize', fitEditModalViewport);
+}
+
 function openEditOrderModal(orderId) {
     const modal = document.getElementById('orderEditModal'), submitBtn = document.getElementById('editSubmitBtn');
     if (!modal) return;
@@ -117,6 +137,7 @@ function openEditOrderModal(orderId) {
     modal.classList.remove('hidden');
     modal.classList.add('flex');
     modal.style.display = 'flex';
+    fitEditModalViewport();
     if (form) form.scrollTop = 0;
 
     // 3. Autonomous Fetch with Auto-Heal & Retry
@@ -150,6 +171,7 @@ function openEditOrderModal(orderId) {
             rowsContainer.innerHTML = '';
             if (o.items && o.items.length > 0) o.items.forEach(it => addEditProductRow(it)); else addEditProductRow(null);
             recalcEditOrderTotal();
+            fitEditModalViewport();
         } else {
             showToast(d?.message || 'অর্ডার ডেটা লোড করা সম্ভব হয়নি', 'error');
             // If pre-hydrated info exists, keep form open for editing; otherwise close

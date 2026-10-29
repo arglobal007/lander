@@ -2,8 +2,8 @@
 declare(strict_types=1);
 ?>
 <!-- Order Edit & Call Confirmation Modal -->
-<div id="orderEditModal" class="fixed inset-0 bg-slate-950/75 dark:bg-slate-950/85 backdrop-blur-sm hidden items-start justify-center p-2 sm:p-4 overscroll-contain" style="position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important; width: 100vw !important; height: 100% !important; z-index: 100005 !important; flex-direction: column !important; align-items: center !important; justify-content: flex-start !important; padding: 8px 10px !important; overflow: hidden !important; touch-action: pan-y; display: none;" onclick="if (event.target === this) closeEditModal();">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl max-w-xl w-full overflow-hidden shadow-2xl border border-slate-200/90 dark:border-slate-800 flex flex-col mx-auto" style="width: min(96vw, 560px) !important; max-width: 96vw !important; height: calc(100% - 8px) !important; max-height: calc(100% - 8px) !important; margin: 0 auto !important; transform: none !important; left: auto !important; right: auto !important; display: flex !important; flex-direction: column !important; overflow: hidden !important;">
+<div id="orderEditModal" class="fixed inset-0 bg-slate-950/75 dark:bg-slate-950/85 backdrop-blur-sm hidden items-start justify-center p-2 sm:p-4 overscroll-contain" style="position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important; width: 100vw !important; height: 100% !important; height: 100vh !important; height: 100dvh !important; max-height: 100dvh !important; z-index: 100005 !important; flex-direction: column !important; align-items: center !important; justify-content: flex-start !important; padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)) 10px !important; box-sizing: border-box !important; overflow: hidden !important; touch-action: pan-y; display: none;" onclick="if (event.target === this) closeEditModal();">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl max-w-xl w-full overflow-hidden shadow-2xl border border-slate-200/90 dark:border-slate-800 flex flex-col mx-auto" style="width: min(96vw, 560px) !important; max-width: 96vw !important; height: auto !important; max-height: calc(100dvh - 16px - env(safe-area-inset-bottom, 0px)) !important; max-height: calc(100vh - 16px) !important; margin: 0 auto !important; transform: none !important; left: auto !important; right: auto !important; display: flex !important; flex-direction: column !important; overflow: hidden !important; box-sizing: border-box !important;">
         <!-- Modal Header -->
         <div class="sticky top-0 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-white px-4 sm:px-5 py-2.5 sm:py-3.5 flex justify-between items-center z-10 shrink-0">
             <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
@@ -21,7 +21,7 @@ declare(strict_types=1);
         </div>
 
         <!-- Scrollable Form Body -->
-        <form id="orderEditForm" onsubmit="event.preventDefault(); saveEditOrder();" class="overflow-y-auto p-3 sm:p-5 space-y-2.5 sm:space-y-3.5 text-xs flex-1 overscroll-contain" style="-webkit-overflow-scrolling: touch; min-height: 0; flex: 1 1 auto;">
+        <form id="orderEditForm" onsubmit="event.preventDefault(); saveEditOrder();" class="overflow-y-auto p-3 sm:p-5 space-y-2.5 sm:space-y-3.5 text-xs flex-1 overscroll-contain" style="-webkit-overflow-scrolling: touch !important; touch-action: pan-y !important; min-height: 0 !important; flex: 1 1 auto !important; overflow-y: auto !important; overscroll-behavior-y: contain !important; max-height: calc(100dvh - 120px) !important;">
             <input type="hidden" id="editOrderId" value="">
 
             <!-- Customer Details Card -->
