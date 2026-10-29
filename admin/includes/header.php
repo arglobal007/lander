@@ -2,6 +2,12 @@
 require_once __DIR__ . '/../../system/bootstrap.php';
 baby_katha_require_admin();
 
+if (!headers_sent()) {
+    header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0, post-check=0, pre-check=0');
+    header('Pragma: no-cache');
+    header('Expires: Thu, 01 Jan 1970 00:00:00 GMT');
+}
+
 if (!function_exists('lander_admin_initials')) {
     function lander_admin_initials(?string $name): string {
         $t = trim((string)$name);
