@@ -8,8 +8,17 @@
 let currentParsedBulkRows = [];
 let pathaoCitiesCache = null;
 
-const $ = (id) => document.getElementById(id);
-const escapeHtml = (str) => (str || '').toString().replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+window.$ = window.$ || ((id) => document.getElementById(id));
+var escapeHtml = window.escapeHtml = window.escapeHtml || ((str) => (str || '').toString().replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;'));
+
+window.courierToast = function(msg, type = 'info') {
+    const d = document.createElement('div');
+    const bg = type === 'success' ? 'bg-emerald-900 border-emerald-500' : (type === 'error' ? 'bg-rose-900 border-rose-500' : 'bg-slate-900 border-slate-700');
+    d.className = `fixed bottom-5 right-5 z-50 text-white px-4 py-3 rounded-2xl shadow-2xl border text-xs font-bold transition duration-300 max-w-sm ${bg}`;
+    d.innerHTML = `<div class="flex items-center gap-2"><i class="fa-solid ${type === 'success' ? 'fa-circle-check text-emerald-400' : (type === 'error' ? 'fa-circle-exclamation text-rose-400' : 'fa-circle-info text-blue-400')}"></i><span>${escapeHtml(msg)}</span></div>`;
+    document.body.appendChild(d);
+    setTimeout(() => { d.style.opacity = '0'; setTimeout(() => d.remove(), 400); }, 3500);
+};
 
 function getStatusBadge(health) {
     const map = { ready: 'bg-emerald-100 text-emerald-800">Ready', warning: 'bg-amber-100 text-amber-800">Warning', problem: 'bg-rose-100 text-rose-800">Invalid' };
@@ -27,25 +36,26 @@ function switchEntryTab(tab) {
 
 async function parseBulkText() {
     const raw = $('bulkRawInput').value.trim();
-    if (!raw) return alert('দয়া করে অর্ডার টেক্সট পেস্ট করুন।');
+    if (!raw) return window.courierToast('দয়া করে অর্ডার টেক্সট পেস্ট করুন।', 'error');
     const btn = $('btnParseBulk');
     btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> পার্স হচ্ছে...';
 
     try {
+        const defaultBulkProd = $('bulkDefaultProductSelect')?.value || '';
         if (typeof window.CourierDeterministicParser !== 'undefined') {
             const parsed = window.CourierDeterministicParser.parseBulk(raw);
-            currentParsedBulkRows = (parsed.rows || []).map(r => ({ ...r, selected: r.health !== 'problem' }));
+            currentParsedBulkRows = (parsed.rows || []).map(r => ({ ...r, selected: r.health !== 'problem', product_name: r.product_name || defaultBulkProd }));
             updateBulkStats(parsed.stats); checkBulkDuplicates(currentParsedBulkRows);
         } else {
             const res = await fetch('api_courier_entry.php', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ action: 'parse_bulk', text: raw }) });
             const d = await res.json();
             if (!d.success) throw new Error(d.message || 'পার্স করতে সমস্যা হয়েছে');
-            currentParsedBulkRows = (d.rows || []).map(r => ({ ...r, selected: r.health !== 'problem' }));
+            currentParsedBulkRows = (d.rows || []).map(r => ({ ...r, selected: r.health !== 'problem', product_name: r.product_name || defaultBulkProd }));
             updateBulkStats(d.stats); checkBulkDuplicates(currentParsedBulkRows);
         }
         renderBulkTable(currentParsedBulkRows);
         $('bulkResultsContainer').classList.remove('hidden');
-    } catch (e) { alert('❌ ' + e.message); }
+    } catch (e) { window.courierToast('ত্রুটি: ' + e.message, 'error'); }
     finally { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> পার্স ও যাচাই করুন'; }
 }
 
@@ -146,16 +156,22 @@ function renderBulkTable(rows) {
         const dup = (r.in_batch_dup || r.existing_dup) ? `<span class="ml-1 px-1.5 py-0.2 rounded text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300" title="${r.in_batch_dup ? 'এই ব্যাচেই রয়েছে' : 'পূর্বে অর্ডার করা হয়েছে'}">⚠️ ডুপ্লিকেট</span>` : '';
         const isChecked = r.selected !== false;
         const fixBtn = (r.health !== 'ready') ? `<button type="button" onclick="openFixWizard(${i})" class="p-1 text-amber-600 hover:text-amber-800 transition mr-1 cursor-pointer" title="ফিক্স উইজার্ড"><i class="fa-solid fa-wand-magic-sparkles text-xs"></i></button>` : '';
+        const prodBadge = r.product_name ? `<span class="text-[10px] text-slate-500 font-medium truncate max-w-[110px]" title="${escapeHtml(r.product_name)}">📦 ${escapeHtml(r.product_name)}</span>` : '';
+        const varBadge = (r.size || r.color) ? `<span class="px-1 py-0.2 rounded bg-indigo-50 text-indigo-700 text-[9px] font-bold">${escapeHtml([r.size, r.color].filter(Boolean).join('/'))}</span>` : '';
 
         return `
             <tr class="hover:bg-gray-50/80 transition ${isChecked ? '' : 'opacity-50'}" id="bulkRow-${i}">
-                <td class="p-2.5 text-center"><input type="checkbox" id="cbBulkRow_${i}" ${isChecked ? 'checked' : ''} onchange="toggleRowSelect(${i}, this.checked)" class="rounded text-orange-600 focus:ring-orange-500 cursor-pointer"></td>
-                <td class="p-2.5"><input type="text" value="${escapeHtml(r.customer_name)}" onchange="updateBulkField(${i}, 'customer_name', this.value)" class="w-full text-xs font-semibold px-2 py-1 rounded border border-gray-200 focus:border-orange-500 focus:outline-none bg-white"></td>
-                <td class="p-2.5"><div class="flex items-center"><input type="text" value="${escapeHtml(r.customer_phone)}" onchange="updateBulkField(${i}, 'customer_phone', this.value)" class="w-28 text-xs font-mono font-bold px-2 py-1 rounded border border-gray-200 focus:border-orange-500 focus:outline-none bg-white">${secPh}${dup}</div></td>
+                <td class="p-2.5 text-center"><label for="cbBulkRow_${i}" class="sr-only">পার্সেল #${i+1} সিলেক্ট</label><input type="checkbox" id="cbBulkRow_${i}" name="bulk_selected[]" aria-label="পার্সেল #${i+1} সিলেক্ট" ${isChecked ? 'checked' : ''} onchange="toggleRowSelect(${i}, this.checked)" class="rounded text-orange-600 focus:ring-orange-500 cursor-pointer"></td>
+                <td class="p-2.5">
+                    <label for="bulk_cust_name_${i}" class="sr-only">গ্রাহকের নাম #${i+1}</label>
+                    <input type="text" id="bulk_cust_name_${i}" name="bulk_cust_name_${i}" autocomplete="name" aria-label="গ্রাহকের নাম #${i+1}" value="${escapeHtml(r.customer_name)}" onchange="updateBulkField(${i}, 'customer_name', this.value)" class="w-full text-xs font-semibold px-2 py-1 rounded border border-gray-200 focus:border-orange-500 focus:outline-none bg-white">
+                    <div class="flex items-center gap-1 mt-0.5 flex-wrap">${prodBadge}${varBadge}</div>
+                </td>
+                <td class="p-2.5"><div class="flex items-center"><label for="bulk_cust_phone_${i}" class="sr-only">গ্রাহকের ফোন #${i+1}</label><input type="text" id="bulk_cust_phone_${i}" name="bulk_cust_phone_${i}" autocomplete="tel" aria-label="গ্রাহকের ফোন #${i+1}" value="${escapeHtml(r.customer_phone)}" onchange="updateBulkField(${i}, 'customer_phone', this.value)" class="w-28 text-xs font-mono font-bold px-2 py-1 rounded border border-gray-200 focus:border-orange-500 focus:outline-none bg-white">${secPh}${dup}</div></td>
                 <td class="p-2.5">${dist}</td>
                 <td class="p-2.5">${thana}</td>
-                <td class="p-2.5"><input type="text" value="${escapeHtml(r.shipping_address)}" onchange="updateBulkField(${i}, 'shipping_address', this.value)" class="w-full text-xs px-2 py-1 rounded border border-gray-200 focus:border-orange-500 focus:outline-none bg-white truncate" title="${escapeHtml(r.shipping_address)}"></td>
-                <td class="p-2.5"><div class="flex items-center"><span class="text-xs text-gray-500 mr-1">৳</span><input type="number" min="0" value="${r.amount}" onchange="updateBulkField(${i}, 'amount', parseFloat(this.value)||0)" class="w-20 text-xs font-bold font-mono px-2 py-1 rounded border border-gray-200 focus:border-orange-500 focus:outline-none bg-white text-orange-600"></div></td>
+                <td class="p-2.5"><label for="bulk_shipping_address_${i}" class="sr-only">ঠিকানা #${i+1}</label><input type="text" id="bulk_shipping_address_${i}" name="bulk_shipping_address_${i}" autocomplete="street-address" aria-label="ঠিকানা #${i+1}" value="${escapeHtml(r.shipping_address)}" onchange="updateBulkField(${i}, 'shipping_address', this.value)" class="w-full text-xs px-2 py-1 rounded border border-gray-200 focus:border-orange-500 focus:outline-none bg-white truncate" title="${escapeHtml(r.shipping_address)}"></td>
+                <td class="p-2.5"><div class="flex items-center"><label for="bulk_amount_${i}" class="sr-only">COD টাকা #${i+1}</label><span class="text-xs text-gray-500 mr-1">৳</span><input type="number" id="bulk_amount_${i}" name="bulk_amount_${i}" autocomplete="off" aria-label="COD টাকা #${i+1}" min="0" value="${r.amount}" onchange="updateBulkField(${i}, 'amount', parseFloat(this.value)||0)" class="w-20 text-xs font-bold font-mono px-2 py-1 rounded border border-gray-200 focus:border-orange-500 focus:outline-none bg-white text-orange-600"></div></td>
                 <td class="p-2.5 text-center" id="bulkStatus_${i}">${getStatusBadge(r.health)}</td>
                 <td class="p-2.5 text-center"><div class="flex items-center justify-center">${fixBtn}<button type="button" onclick="removeBulkRow(${i})" class="p-1 text-gray-400 hover:text-rose-600 transition cursor-pointer" title="মুছুন"><i class="fa-solid fa-trash-can text-xs"></i></button></div></td>
             </tr>`;
@@ -164,13 +180,13 @@ function renderBulkTable(rows) {
 
 async function pushReadyBulkParcels() {
     const ready = currentParsedBulkRows.filter(r => r.selected !== false && r.health !== 'problem');
-    if (!ready.length) return alert('বুকিং করার মতো কোনো সঠিক পার্সেল সিলেক্ট করা নেই।');
+    if (!ready.length) return window.courierToast('বুকিং করার মতো কোনো সঠিক পার্সেল সিলেক্ট করা নেই।', 'error');
     if (confirm(`${ready.length} টি পার্সেল কুরিয়ারে সরাসরি বুকিং দিতে চান?`)) executeBulkDispatch(ready, true);
 }
 
 async function saveBulkOrdersOnly() {
     const ready = currentParsedBulkRows.filter(r => r.selected !== false && r.health !== 'problem');
-    if (!ready.length) return alert('সেভ করার মতো কোনো সঠিক পার্সেল সিলেক্ট করা নেই।');
+    if (!ready.length) return window.courierToast('সেভ করার মতো কোনো সঠিক পার্সেল সিলেক্ট করা নেই।', 'error');
     if (confirm(`${ready.length} টি পার্সেল সিস্টেমে Confirmed হিসেবে সেভ করতে চান (কুরিয়ার পুশ ছাড়া)?`)) executeBulkDispatch(ready, false);
 }
 
@@ -182,14 +198,15 @@ async function executeBulkDispatch(readyRows, pushToCourier) {
 
     try {
         const provider = $('bulkCourierProvider').value, branchId = $('bulkBranchSelect')?.value || 0;
+        const bulkFbPage = parseInt($('bulkFbPageSelect')?.value || '0');
         const res = await fetch('api_courier_entry.php', {
             method: 'POST', headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({ action: 'push_bulk_raw', orders: readyRows, provider: provider, branch_id: branchId, skip_courier_push: !pushToCourier })
+            body: JSON.stringify({ action: 'push_bulk_raw', orders: readyRows, fb_page_id: bulkFbPage, provider: provider, branch_id: branchId, skip_courier_push: !pushToCourier })
         });
         const d = await res.json();
         pBar.style.width = '100%'; pText.textContent = d.message || 'সম্পন্ন';
-        alert((d.success ? '🎉 ' : '❌ ') + (d.message || 'প্রক্রিয়া শেষ'));
-    } catch (e) { alert('❌ ত্রুটি: ' + e.message); }
+        window.courierToast(d.message || (d.success ? 'সফলভাবে সম্পন্ন হয়েছে' : 'ব্যর্থ হয়েছে'), d.success ? 'success' : 'error');
+    } catch (e) { window.courierToast('সার্ভার ত্রুটি: ' + e.message, 'error'); }
     finally { if (btn) btn.disabled = false; }
 }
 
