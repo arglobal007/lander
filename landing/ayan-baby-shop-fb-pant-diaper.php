@@ -83,10 +83,10 @@ try {
     $lpStmt->execute([$current_page_filename]);
     $lpRow = $lpStmt->fetch(PDO::FETCH_ASSOC);
     if (!$lpRow) {
-        $insLp = $pdo->prepare("INSERT INTO landing_pages (tenant_id, filename, title, tracking_profile_id, disable_tracking) VALUES (6, ?, 'আয়ান শপ ফেসবুক প্যান্ট ডায়াপার', 68, 0)");
+        $insLp = $pdo->prepare("INSERT INTO landing_pages (tenant_id, filename, title, tracking_profile_id, disable_tracking) VALUES (6, ?, 'আয়ান শপ ফেসবুক প্যান্ট ডায়াপার', 73, 0)");
         $insLp->execute([$current_page_filename]);
     } elseif (empty($lpRow['tracking_profile_id'])) {
-        $updLp = $pdo->prepare("UPDATE landing_pages SET tracking_profile_id = 68, disable_tracking = 0 WHERE id = ?");
+        $updLp = $pdo->prepare("UPDATE landing_pages SET tracking_profile_id = 73, disable_tracking = 0 WHERE id = ?");
         $updLp->execute([$lpRow['id']]);
     }
     $lpcStmt = $pdo->prepare("SELECT id FROM landing_page_configs WHERE page_filename = ? LIMIT 1");
@@ -228,6 +228,7 @@ $diaperStoreName = 'আয়ান শপ';
     });
     const lightbox = GLightbox({ touchNavigation: true, loop: true });
 
+    const pkgPrices = { '193': 499, '194': 650, '195': 799, '196': 899 };
     function selectOfferPackage(productId) {
       if (!productId) return;
       const radio = document.querySelector(`input[name="package"][value="${productId}"]`);
@@ -235,10 +236,15 @@ $diaperStoreName = 'আয়ান শপ';
         radio.checked = true;
         radio.dispatchEvent(new Event('change', { bubbles: true }));
       }
+      const val = pkgPrices[String(productId)] || 499;
+      if (window.ttq && typeof window.ttq.track === 'function') {
+        window.ttq.track('InitiateCheckout', { content_id: String(productId), content_type: 'product', value: val, currency: 'BDT' });
+      }
       if (window.fbq && typeof window.fbq === 'function') {
         window.fbq('track', 'InitiateCheckout', {
           content_ids: [String(productId)],
           content_type: 'product',
+          value: val,
           currency: 'BDT'
         });
       }
@@ -247,6 +253,20 @@ $diaperStoreName = 'আয়ান শপ';
         orderForm.scrollIntoView({ behavior: 'smooth' });
       }
     }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      document.querySelectorAll('input[name="package"]').forEach(function(el) {
+        el.addEventListener('change', function() {
+          const val = pkgPrices[String(el.value)] || 499;
+          if (window.ttq && typeof window.ttq.track === 'function') {
+            window.ttq.track('InitiateCheckout', { content_id: String(el.value), content_type: 'product', value: val, currency: 'BDT' });
+          }
+          if (window.fbq && typeof window.fbq === 'function') {
+            window.fbq('track', 'InitiateCheckout', { content_ids: [String(el.value)], content_type: 'product', value: val, currency: 'BDT' });
+          }
+        });
+      });
+    });
 
     const stickyBar = document.getElementById("stickyBar"), checkoutEl = document.getElementById("checkout");
     if (checkoutEl && stickyBar) {

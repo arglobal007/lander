@@ -101,7 +101,7 @@ async function submitThresholdForm(e) {
 
     try {
         MarketingPortal.toast('থ্রেশহোল্ড আপডেট হচ্ছে...', 'success');
-        const res = await fetch('api_meta.php', {
+        const res = await fetch('/marketing/api_meta.php', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(data)
@@ -128,7 +128,7 @@ async function submitCardForm(e) {
 
     try {
         MarketingPortal.toast('কার্ড ভল্টে সংরক্ষিত হচ্ছে...', 'success');
-        const res = await fetch('api_meta.php', {
+        const res = await fetch('/marketing/api_meta.php', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(data)
@@ -151,7 +151,7 @@ async function deleteCardRecord(cardId, actId) {
 
     try {
         MarketingPortal.toast('কার্ড মুছে ফেলা হচ্ছে...', 'success');
-        const res = await fetch('api_meta.php', {
+        const res = await fetch('/marketing/api_meta.php', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({

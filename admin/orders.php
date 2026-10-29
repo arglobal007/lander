@@ -50,6 +50,12 @@ $employeeBreakdown = OrderEmployeeBreakdownService::getEmployeeBreakdown($pdo, $
 $filters = lander_orders_parse_filters($_GET ?? [], $scope);
 $ordersResult = lander_orders_fetch_orders($pdo, $filters, $scope);
 
+$crossTenant = null;
+if ($ordersResult['total'] === 0 && !empty($filters['search'])) {
+    require_once __DIR__ . '/includes/services/orders/order_cross_tenant_finder.php';
+    $crossTenant = OrderCrossTenantFinder::find($pdo, (string)$filters['search'], $activeTenantId);
+}
+
 $cachedDropdowns = OrderHubBootstrapHelper::getCachedDropdowns($pdo, $scope, $activeTenantId);
 $options = [
     'statuses' => lander_orders_status_options(),
@@ -61,7 +67,7 @@ $options = [
 ];
 
 $enabledCouriers = OrderHubBootstrapHelper::getEnabledCouriers();
-$bootstrap = OrderHubBootstrapHelper::buildBootstrap($filters, $ordersResult, $liveKpis, $scope, $options, $csrfToken, $enabledCouriers);
+$bootstrap = OrderHubBootstrapHelper::buildBootstrap($filters, $ordersResult, $liveKpis, $scope, $options, $csrfToken, $enabledCouriers, $crossTenant);
 $bootstrapJson = json_encode($bootstrap, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
 if (!is_string($bootstrapJson)) {
     $bootstrapJson = '{}';
@@ -157,6 +163,7 @@ window._adminCsrfToken = '<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') 
 <script src="../assets/js/modules/universal_clipboard_engine.js?v=<?= $appVer ?>"></script>
 <script src="assets/js/modules/orders_hub/orders_shared_state.js?v=<?= $appVer ?>"></script>
 <script src="assets/js/modules/orders_hub/orders_courier_lifecycle_helper.js?v=<?= $appVer ?>"></script>
+<script src="assets/js/modules/orders_hub/orders_trust_verifier.js?v=<?= $appVer ?>"></script>
 <script src="assets/js/modules/orders_hub/orders_table_renderer.js?v=<?= $appVer ?>"></script>
 <script src="assets/js/modules/orders_hub/orders_mobile_card_events.js?v=<?= $appVer ?>"></script>
 <script src="assets/js/modules/orders_hub/orders_mobile_card_renderer.js?v=<?= $appVer ?>"></script>

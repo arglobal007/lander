@@ -7,10 +7,11 @@ declare(strict_types=1);
  * Handles filter parsing, normalization, and parameterized SQL WHERE clauses with tenant scoping.
  *
  * @package Khajurabazar
- * @version 3.119.0
+ * @version 3.756.0
  */
 
 require_once __DIR__ . '/order_filter_parser.php';
+require_once dirname(__DIR__, 4) . '/includes/services/order_search_sanitizer.php';
 
 if (!function_exists('lander_orders_build_where_clause')) {
     function lander_orders_build_where_clause(array $filters, array $scope, array &$params): string
@@ -36,12 +37,47 @@ if (!function_exists('lander_orders_build_where_clause')) {
         // Quarantine duplicate orders from the primary operational list
         $clauses[] = '(o.is_duplicate = 0 OR o.is_duplicate IS NULL)';
 
-        if ($filters['search'] !== '') {
-            $clauses[] = '(o.order_number LIKE :search_1 OR o.customer_name LIKE :search_2 OR o.customer_phone LIKE :search_3)';
-            $searchVal = '%' . $filters['search'] . '%';
-            $params['search_1'] = $searchVal;
-            $params['search_2'] = $searchVal;
-            $params['search_3'] = $searchVal;
+        $searchSanitized = $filters['search_sanitized'] ?? OrderSearchSanitizer::parse((string)($filters['search'] ?? ''));
+        $hasSpecificTarget = !empty($searchSanitized['has_specific_target']);
+
+        if (!empty($searchSanitized['raw'])) {
+            $searchClauses = [];
+
+            // 1. Order number match (clean string e.g. AR-1006596)
+            $searchClauses[] = 'o.order_number LIKE :search_order_clean';
+            $params['search_order_clean'] = '%' . $searchSanitized['clean'] . '%';
+
+            // 2. Customer name
+            $searchClauses[] = 'o.customer_name LIKE :search_name';
+            $params['search_name'] = '%' . $searchSanitized['clean'] . '%';
+
+            // 3. Customer phone (matches clean BD phone or raw digits or clean string)
+            if ($searchSanitized['phone'] !== '') {
+                $searchClauses[] = 'o.customer_phone LIKE :search_phone';
+                $params['search_phone'] = '%' . $searchSanitized['phone'] . '%';
+            } elseif ($searchSanitized['digits'] !== '' && strlen($searchSanitized['digits']) >= 6) {
+                $searchClauses[] = 'o.customer_phone LIKE :search_phone_digits';
+                $params['search_phone_digits'] = '%' . $searchSanitized['digits'] . '%';
+            } else {
+                $searchClauses[] = 'o.customer_phone LIKE :search_phone_raw';
+                $params['search_phone_raw'] = '%' . $searchSanitized['clean'] . '%';
+            }
+
+            // 4. Numeric Order ID (e.g. 1006596 from #AR-1006596 or raw 1006596)
+            if ($searchSanitized['id'] > 0) {
+                $searchClauses[] = 'o.id = :search_order_id';
+                $params['search_order_id'] = $searchSanitized['id'];
+            }
+
+            // 5. Courier Consignment ID & Tracking Code
+            if (strlen($searchSanitized['clean']) >= 4) {
+                $searchClauses[] = 'o.consignment_id LIKE :search_consignment';
+                $params['search_consignment'] = '%' . $searchSanitized['clean'] . '%';
+                $searchClauses[] = 'o.courier_tracking_code LIKE :search_tracking';
+                $params['search_tracking'] = '%' . $searchSanitized['clean'] . '%';
+            }
+
+            $clauses[] = '(' . implode(' OR ', $searchClauses) . ')';
         }
 
         if ($filters['status'] !== 'all') {
@@ -70,25 +106,28 @@ if (!function_exists('lander_orders_build_where_clause')) {
             }
         }
 
-        if (isset($filters['start_date']) && $filters['start_date'] !== null) {
-            $clauses[] = 'o.order_date >= :start_date';
-            try {
-                $dtStart = new DateTime($filters['start_date'] . ' 00:00:00', new DateTimeZone('Asia/Dhaka'));
-                $dtStart->setTimezone(new DateTimeZone('UTC'));
-                $params['start_date'] = $dtStart->format('Y-m-d H:i:s');
-            } catch (Throwable $e) {
-                $params['start_date'] = $filters['start_date'] . ' 00:00:00';
+        // Relax date boundaries if user is specifically searching for an order ID, phone, or tracking code
+        if (!$hasSpecificTarget) {
+            if (isset($filters['start_date']) && $filters['start_date'] !== null) {
+                $clauses[] = 'o.order_date >= :start_date';
+                try {
+                    $dtStart = new DateTime($filters['start_date'] . ' 00:00:00', new DateTimeZone('Asia/Dhaka'));
+                    $dtStart->setTimezone(new DateTimeZone('UTC'));
+                    $params['start_date'] = $dtStart->format('Y-m-d H:i:s');
+                } catch (Throwable $e) {
+                    $params['start_date'] = $filters['start_date'] . ' 00:00:00';
+                }
             }
-        }
 
-        if (isset($filters['end_date']) && $filters['end_date'] !== null) {
-            $clauses[] = 'o.order_date <= :end_date';
-            try {
-                $dtEnd = new DateTime($filters['end_date'] . ' 23:59:59', new DateTimeZone('Asia/Dhaka'));
-                $dtEnd->setTimezone(new DateTimeZone('UTC'));
-                $params['end_date'] = $dtEnd->format('Y-m-d H:i:s');
-            } catch (Throwable $e) {
-                $params['end_date'] = $filters['end_date'] . ' 23:59:59';
+            if (isset($filters['end_date']) && $filters['end_date'] !== null) {
+                $clauses[] = 'o.order_date <= :end_date';
+                try {
+                    $dtEnd = new DateTime($filters['end_date'] . ' 23:59:59', new DateTimeZone('Asia/Dhaka'));
+                    $dtEnd->setTimezone(new DateTimeZone('UTC'));
+                    $params['end_date'] = $dtEnd->format('Y-m-d H:i:s');
+                } catch (Throwable $e) {
+                    $params['end_date'] = $filters['end_date'] . ' 23:59:59';
+                }
             }
         }
 

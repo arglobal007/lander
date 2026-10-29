@@ -81,6 +81,24 @@ if (!function_exists('thank_you_process_order_tracking')) {
                 } catch (Throwable $e) {}
             }
         }
+        if (empty($trackingOverrides)) {
+            $sourceFilename = trim((string)($orderData['source_filename'] ?? ''));
+            if ($sourceFilename !== '') {
+                try {
+                    $stmt = $pdo->prepare("SELECT tracking_profile_id FROM landing_pages WHERE filename = ? AND tenant_id = ? AND tracking_profile_id IS NOT NULL LIMIT 1");
+                    $stmt->execute([$sourceFilename, $orderTenantId]);
+                    $lpProfileId = (int)$stmt->fetchColumn();
+                    if (!$lpProfileId) {
+                        $stmt = $pdo->prepare("SELECT tracking_profile_id FROM landing_pages WHERE filename = ? AND tracking_profile_id IS NOT NULL LIMIT 1");
+                        $stmt->execute([$sourceFilename]);
+                        $lpProfileId = (int)$stmt->fetchColumn();
+                    }
+                    if ($lpProfileId > 0 && function_exists('baby_katha_get_tracking_overrides_by_profile_id')) {
+                        $trackingOverrides = baby_katha_get_tracking_overrides_by_profile_id($lpProfileId);
+                    }
+                } catch (Throwable $e) {}
+            }
+        }
         if (empty($trackingOverrides) && $orderTenantId > 1) {
             try {
                 $stmt = $pdo->prepare("SELECT id FROM tracking_profiles WHERE tenant_id = ? ORDER BY id DESC LIMIT 1");

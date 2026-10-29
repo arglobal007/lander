@@ -36,7 +36,7 @@ async function loadAccountCampaigns(actId, actName) {
     modal.classList.remove('hidden');
 
     try {
-        const res = await fetch(`api_meta.php?action=get_campaigns&ad_account_id=${encodeURIComponent(actId)}`);
+        const res = await fetch(`/marketing/api_meta.php?action=get_campaigns&ad_account_id=${encodeURIComponent(actId)}`);
         const json = await res.json();
 
         if (!json.ok) {
@@ -87,7 +87,7 @@ async function toggleCampaign(campId, newStatus) {
     const csrf = document.querySelector('input[name="csrf_token"]')?.value;
     try {
         MarketingPortal.toast('স্ট্যাটাস আপডেট হচ্ছে...', 'success');
-        const res = await fetch('api_meta.php', {
+        const res = await fetch('/marketing/api_meta.php', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -124,7 +124,7 @@ async function loadPagePostsForBoost(pageId) {
         postSelect.innerHTML = '<option value="">পোস্ট ফেচ হচ্ছে...</option>';
         postSelect.classList.remove('hidden');
 
-        const res = await fetch(`api_meta.php?action=get_page_posts&page_id=${encodeURIComponent(pageId)}`);
+        const res = await fetch(`/marketing/api_meta.php?action=get_page_posts&page_id=${encodeURIComponent(pageId)}`);
         const json = await res.json();
 
         if (json.ok && Array.isArray(json.posts) && json.posts.length > 0) {
@@ -158,7 +158,7 @@ async function submitDirectBoost(e) {
     btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>মেটা এপিআই-তে তৈরি হচ্ছে...</span>';
 
     try {
-        const res = await fetch('api_meta.php', {
+        const res = await fetch('/marketing/api_meta.php', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(data)

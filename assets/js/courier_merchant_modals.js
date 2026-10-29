@@ -179,10 +179,98 @@ const MerchantModals = (() => {
         win.document.close();
     }
 
+    let activeSettingsProvider = 'steadfast';
+    function switchSettingsTab(prov) {
+        activeSettingsProvider = prov;
+        const sfF = document.getElementById('settingsSfFields');
+        const ptF = document.getElementById('settingsPtFields');
+        const btnSf = document.getElementById('btnTabSf');
+        const btnPt = document.getElementById('btnTabPt');
+        if (prov === 'steadfast') {
+            sfF?.classList.remove('hidden'); ptF?.classList.add('hidden');
+            btnSf?.classList.add('border-emerald-600', 'text-emerald-800'); btnSf?.classList.remove('border-transparent', 'text-gray-500');
+            btnPt?.classList.add('border-transparent', 'text-gray-500'); btnPt?.classList.remove('border-red-600', 'text-red-800');
+        } else {
+            ptF?.classList.remove('hidden'); sfF?.classList.add('hidden');
+            btnPt?.classList.add('border-red-600', 'text-red-800'); btnPt?.classList.remove('border-transparent', 'text-gray-500');
+            btnSf?.classList.add('border-transparent', 'text-gray-500'); btnSf?.classList.remove('border-emerald-600', 'text-emerald-800');
+        }
+    }
+
+    async function openSettingsModal() {
+        const modal = document.getElementById('modalCourierSettings');
+        if (!modal) return;
+        modal.classList.remove('hidden');
+        try {
+            const res = await fetch('api_courier_merchant.php?action=get_credentials&tenant_id=' + (window.COURIER_CONFIG?.tenantId || 1));
+            const data = await res.json();
+            if (data.success) {
+                if (data.steadfast) {
+                    const sfEn = document.getElementById('sfEnabled'); if (sfEn) sfEn.checked = !!data.steadfast.enabled;
+                    const sfKey = document.getElementById('sfApiKey'); if (sfKey && !sfKey.value) sfKey.placeholder = data.steadfast.api_key || 'Steadfast API Key দিন';
+                    const sfSec = document.getElementById('sfApiSecret'); if (sfSec && data.steadfast.has_secret) sfSec.placeholder = '•••••••• (সংরক্ষিত আছে)';
+                }
+                if (data.pathao) {
+                    const ptEn = document.getElementById('ptEnabled'); if (ptEn) ptEn.checked = !!data.pathao.enabled;
+                    const ptCid = document.getElementById('ptClientId'); if (ptCid) ptCid.value = data.pathao.client_id || '';
+                    const ptSec = document.getElementById('ptClientSecret'); if (ptSec && data.pathao.has_secret) ptSec.placeholder = '•••••••• (সংরক্ষিত আছে)';
+                    const ptUser = document.getElementById('ptUsername'); if (ptUser) ptUser.value = data.pathao.username || '';
+                    const ptStore = document.getElementById('ptStoreId'); if (ptStore) ptStore.value = data.pathao.store_id || '';
+                }
+            }
+        } catch (_) {}
+    }
+
+    function closeSettingsModal() {
+        document.getElementById('modalCourierSettings')?.classList.add('hidden');
+    }
+
+    async function submitCourierSettings() {
+        const btn = document.getElementById('btnSaveCourierSettings');
+        const orig = btn ? btn.innerHTML : '';
+        if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> সেভ হচ্ছে...'; }
+        try {
+            let payload = { action: 'save_credentials', provider: activeSettingsProvider, tenant_id: (window.COURIER_CONFIG?.tenantId || 1) };
+            if (activeSettingsProvider === 'steadfast') {
+                payload.enabled = document.getElementById('sfEnabled')?.checked ? 1 : 0;
+                payload.api_key = document.getElementById('sfApiKey')?.value || '';
+                payload.api_secret = document.getElementById('sfApiSecret')?.value || '';
+            } else {
+                payload.enabled = document.getElementById('ptEnabled')?.checked ? 1 : 0;
+                payload.client_id = document.getElementById('ptClientId')?.value || '';
+                payload.client_secret = document.getElementById('ptClientSecret')?.value || '';
+                payload.username = document.getElementById('ptUsername')?.value || '';
+                payload.password = document.getElementById('ptPassword')?.value || '';
+                payload.store_id = document.getElementById('ptStoreId')?.value || '';
+            }
+            const res = await fetch('api_courier_merchant.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const d = await res.json();
+            if (!d.success) throw new Error(d.message || 'সেভ ব্যর্থ');
+            alert(d.message || '🎉 ক্রেডেনশিয়াল সংরক্ষিত হয়েছে!');
+            closeSettingsModal();
+        } catch (e) {
+            alert('❌ ত্রুটি: ' + e.message);
+        } finally {
+            if (btn) { btn.disabled = false; btn.innerHTML = orig; }
+        }
+    }
+
+    // Auto-open if query parameter open_settings=1 present
+    document.addEventListener('DOMContentLoaded', () => {
+        if (new URLSearchParams(window.location.search).get('open_settings') === '1') {
+            openSettingsModal();
+        }
+    });
+
     return {
         openImportModal, closeImportModal, submitImport,
         openTrackModal, closeTrackModal, syncAll, testApiConnection,
         openCreateParcelModal, closeCreateParcelModal, submitCreateParcel,
-        openPrintModal, closePrintModal, triggerPrint
+        openPrintModal, closePrintModal, triggerPrint,
+        openSettingsModal, closeSettingsModal, switchSettingsTab, submitCourierSettings
     };
 })();

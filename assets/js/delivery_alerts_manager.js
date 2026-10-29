@@ -85,7 +85,7 @@ const DeliveryAlertsManager = {
                                     <button onclick="DeliveryAlertsManager.sendWhatsAppAlert(${item.id}, '${this.escape(item.wa_url)}')" class="px-2.5 py-1 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white font-bold rounded-lg text-[10px] flex items-center gap-1 shadow-xs transition cursor-pointer">
                                         <i class="fa-brands fa-whatsapp text-xs"></i> অ্যালার্ট পাঠান
                                     </button>
-                                    <select onchange="DeliveryAlertsManager.updateAlertStatus(${item.id}, this.value)" class="p-1 rounded-lg border border-stone-300 text-[10px] font-bold bg-white text-slate-700 focus:outline-none">
+                                    <select id="alert-status-${item.id}" name="alert_status_${item.id}" aria-label="অ্যালার্ট স্ট্যাটাস পরিবর্তন" onchange="DeliveryAlertsManager.updateAlertStatus(${item.id}, this.value)" class="p-1 rounded-lg border border-stone-300 text-[10px] font-bold bg-white text-slate-700 focus:outline-none">
                                         <option value="" disabled selected>স্ট্যাটাস...</option>
                                         <option value="confirmed">✅ কনফার্ম</option>
                                         <option value="rescheduled">📅 রিসিডিউল</option>
@@ -135,7 +135,7 @@ const DeliveryAlertsManager = {
                                 <button onclick="DeliveryAlertsManager.sendWhatsAppAlert(${item.id}, '${this.escape(item.wa_url)}')" class="flex-1 py-1.5 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white font-bold rounded-lg text-xs flex items-center justify-center gap-1.5 shadow-xs transition active:scale-95 cursor-pointer">
                                     <i class="fa-brands fa-whatsapp text-sm"></i> অ্যালার্ট পাঠান
                                 </button>
-                                <select onchange="DeliveryAlertsManager.updateAlertStatus(${item.id}, this.value)" class="p-1.5 rounded-lg border border-stone-300 text-xs font-bold bg-white text-slate-700 focus:outline-none">
+                                <select id="alert-status-mob-${item.id}" name="alert_status_mob_${item.id}" aria-label="অ্যালার্ট স্ট্যাটাস পরিবর্তন" onchange="DeliveryAlertsManager.updateAlertStatus(${item.id}, this.value)" class="p-1.5 rounded-lg border border-stone-300 text-xs font-bold bg-white text-slate-700 focus:outline-none">
                                     <option value="" disabled selected>স্ট্যাটাস...</option>
                                     <option value="confirmed">✅ কনফার্ম</option>
                                     <option value="rescheduled">📅 রিসিডিউল</option>

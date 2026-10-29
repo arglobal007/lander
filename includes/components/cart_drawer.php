@@ -187,3 +187,5 @@ $drawerStoreName = $drawerStoreInfo['name'] ?? 'Online Shop';
   </div>
 </div>
 <script src="assets/js/modules/storefront_cart_renderer.js?v=<?= (string)(file_exists(__DIR__ . '/../../assets/js/modules/storefront_cart_renderer.js') ? filemtime(__DIR__ . '/../../assets/js/modules/storefront_cart_renderer.js') : time()) ?>"></script>
+<script src="assets/js/phone_sanitizer.js?v=<?= (string)(file_exists(__DIR__ . '/../../assets/js/phone_sanitizer.js') ? filemtime(__DIR__ . '/../../assets/js/phone_sanitizer.js') : time()) ?>"></script>
+<script src="assets/js/abandoned_cart_beacon.js?v=<?= (string)(file_exists(__DIR__ . '/../../assets/js/abandoned_cart_beacon.js') ? filemtime(__DIR__ . '/../../assets/js/abandoned_cart_beacon.js') : time()) ?>" defer></script>

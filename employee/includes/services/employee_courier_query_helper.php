@@ -100,9 +100,23 @@ final class EmployeeCourierQueryHelper
         }
 
         if ($search !== '') {
-            $where[] = "(o.order_number LIKE ? OR o.customer_name LIKE ? OR o.customer_phone LIKE ? OR o.consignment_id LIKE ?)";
-            $q = '%' . $search . '%';
+            require_once dirname(__DIR__, 3) . '/includes/services/order_search_sanitizer.php';
+            $norm = OrderSearchSanitizer::parse($search);
+            $q = '%' . $norm['clean'] . '%';
+            $searchClauses = ['o.order_number LIKE ?', 'o.customer_name LIKE ?', 'o.consignment_id LIKE ?', 'o.courier_tracking_code LIKE ?'];
             $params = array_merge($params, [$q, $q, $q, $q]);
+            if ($norm['phone'] !== '') {
+                $searchClauses[] = 'o.customer_phone LIKE ?';
+                $params[] = '%' . $norm['phone'] . '%';
+            } else {
+                $searchClauses[] = 'o.customer_phone LIKE ?';
+                $params[] = $q;
+            }
+            if ($norm['id'] > 0) {
+                $searchClauses[] = 'o.id = ?';
+                $params[] = $norm['id'];
+            }
+            $where[] = '(' . implode(' OR ', $searchClauses) . ')';
         }
 
         $sql = "SELECT o.id, o.order_number, o.customer_name, o.customer_phone, o.shipping_address, o.total_amount, o.status, o.order_date, o.courier_provider, o.consignment_id, o.courier_tracking_code, o.courier_status, o.courier_fee, o.dispatched_at, o.notes, COALESCE(o.delivery_attempt, 0) AS delivery_attempt, o.assigned_for_delivery_at, o.rider_name, o.rider_phone, COALESCE(NULLIF(TRIM(lp.title), ''), NULLIF(TRIM(lp_fb.title), ''), NULLIF(TRIM(lp.filename), ''), 'Assigned Page') AS landing_page_title FROM orders o {$join} WHERE " . implode(' AND ', $where) . " GROUP BY o.id ORDER BY o.id DESC LIMIT {$limit}";

@@ -216,7 +216,11 @@
             if (!isValid) {
                 e.preventDefault();
                 alert('অনুগ্রহ করে সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন (যেমন: 017XXXXXXXX)');
-                if (phoneEl) { phoneEl.focus(); phoneEl.classList.add('border-red-500'); }
+                if (phoneEl) { 
+                    phoneEl.focus(); 
+                    phoneEl.classList.add('border-red-500', 'ring-2', 'ring-red-400');
+                    phoneEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
                 return false;
             }
 
@@ -225,7 +229,11 @@
             if (addressVal.length < 10) {
                 e.preventDefault();
                 alert('অনুগ্রহ করে আপনার পূর্ণ ডেলিভারি ঠিকানা দিন (যেমন: গ্রাম/রোড, থানা ও জেলাসহ কমপক্ষে ১০ অক্ষর)।');
-                if (addressEl) { addressEl.focus(); addressEl.classList.add('border-red-500'); }
+                if (addressEl) { 
+                    addressEl.focus(); 
+                    addressEl.classList.add('border-red-500', 'ring-2', 'ring-red-400');
+                    addressEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
                 return false;
             }
 

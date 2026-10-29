@@ -30,6 +30,9 @@ $phone = preg_replace('/\D+/', '', $cleanPhone);
 if (str_starts_with($phone, '880') && strlen($phone) === 13) {
     $phone = substr($phone, 2);
 }
+if (strlen($phone) === 10 && str_starts_with($phone, '1')) {
+    $phone = '0' . $phone;
+}
 if (strlen($phone) < 10) {
     echo json_encode(['success' => false, 'message' => 'Phone required']);
     exit;

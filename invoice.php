@@ -127,9 +127,10 @@ $waInvoiceUrl = 'https://wa.me/' . $waPhone . '?text=' . rawurlencode('আসস
             <span class="text-xs sm:text-sm font-bold text-slate-800">ক্যাশ মেমো #<?= $orderNumber ?></span>
         </div>
         <div class="flex items-center gap-2">
+            <a href="track.php?order=<?= urlencode((string)$orderNumber) ?>" class="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold shadow-sm transition flex items-center gap-1.5"><i class="fa-solid fa-truck-fast"></i> লাইভ ট্র্যাক</a>
             <a href="<?= htmlspecialchars($waInvoiceUrl) ?>" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-sm transition flex items-center gap-1.5"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
             <button onclick="toggleThermal()" id="thermalBtn" type="button" aria-label="Toggle POS 80mm Thermal Receipt View" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition"><i class="fa-solid fa-receipt mr-1"></i> POS 80mm</button>
-            <button onclick="window.print()" type="button" aria-label="Print Invoice or Save PDF" class="px-4 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold shadow-sm transition flex items-center gap-1.5 cursor-pointer"><i class="fa-solid fa-print"></i> প্রিন্ট / PDF</button>
+            <button onclick="window.print()" type="button" aria-label="Print Invoice or Save PDF" class="px-4 py-1.5 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-xs font-bold shadow-sm transition flex items-center gap-1.5 cursor-pointer"><i class="fa-solid fa-print"></i> প্রিন্ট</button>
         </div>
     </div>
 

@@ -122,6 +122,16 @@ if (!empty($checkoutProfile['products'])) {
   <!-- HERO SECTION -->
   <?php require __DIR__ . '/components/diaper/tiktok_hero_section.php'; ?>
 
+  <!-- DIRECT HIGH-CONVERTING HERO CHECKOUT SECTION -->
+  <div id="checkout" class="py-4 sm:py-6 bg-white border-y border-amber-200/70 shadow-xs">
+    <div class="max-w-4xl mx-auto px-4 mb-2 text-center">
+      <div class="inline-flex items-center gap-2 bg-emerald-50 border border-emerald-300 text-emerald-800 px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold shadow-xs">
+        <i class="fa-solid fa-circle-check text-emerald-600"></i> কোনো অগ্রিম টাকা লাগবে না · পণ্য হাতে পেয়ে চেক করে ডেলিভারিম্যানকে টাকা দিন
+      </div>
+    </div>
+    <?php if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])) { $hideQuantityControls = true; require __DIR__ . '/../includes/sections/checkout_section.php'; } else { echo '<div class="max-w-4xl mx-auto my-10 text-center p-8 bg-amber-100 text-amber-800 rounded-2xl font-semibold">চেকআউট ফর্ম লোড হচ্ছে না। দয়া করে অ্যাডমিন প্যানেল থেকে প্রোফাইল অ্যাসাইন করুন।</div>'; } ?>
+  </div>
+
   <?php require __DIR__ . '/components/misty_diaper_details_section.php'; ?>
   <!-- CUSTOMER REVIEWS SLIDER -->
   <?php require __DIR__ . '/components/diaper/reviews_slider.php'; ?>
@@ -130,29 +140,24 @@ if (!empty($checkoutProfile['products'])) {
   <?php render_diaper_benefits_grid($diaperStoreName); ?>
 
   <!-- HOTLINE & CALL TO ACTION -->
-  <section class="py-12 bg-gradient-to-b from-[#fdfaf5] to-[#faf7ef] text-center border-b border-gray-200">
+  <section class="py-10 bg-gradient-to-b from-[#fdfaf5] to-[#faf7ef] text-center border-b border-gray-200">
     <div class="max-w-4xl mx-auto px-4 space-y-4">
-      <h2 class="text-3xl sm:text-5xl font-extrabold text-gray-900 leading-tight">
-        এখনই অর্ডার করুন – ফ্রি ডেলিভারি পাচ্ছেন!
+      <h2 class="text-2xl sm:text-4xl font-extrabold text-gray-900 leading-tight">
+        এখনই অর্ডার করুন – ফ্রি হোম ডেলিভারি!
       </h2>
-      <p class="text-base sm:text-lg text-gray-600 max-w-xl mx-auto font-anek">
-        নিচের ফর্মে আপনার নাম, মোবাইল নাম্বার এবং পূর্ণ ঠিকানা লিখে অর্ডার সম্পন্ন করুন।
+      <p class="text-sm sm:text-base text-gray-600 max-w-xl mx-auto font-anek">
+        উপরের ফর্মটিতে নাম ও মোবাইল লিখে অর্ডার সম্পন্ন করুন অথবা সরাসরি ফোনে কথা বলুন।
       </p>
       <div class="flex flex-col sm:flex-row justify-center items-center gap-3 pt-2">
-        <a href="#checkout" class="inline-flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white text-xl font-bold px-10 py-4 rounded-full shadow-lg transition transform hover:scale-105">
-          <i class="fa-solid fa-bag-shopping"></i> এখনই অর্ডার করুন
+        <a href="#checkout" class="inline-flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white text-lg font-bold px-8 py-3.5 rounded-full shadow-lg transition transform hover:scale-105">
+          <i class="fa-solid fa-arrow-up"></i> উপরে ফর্ম পূরণ করুন
         </a>
-        <a href="tel:<?php echo $supportPhoneRaw; ?>" class="inline-flex items-center gap-2 bg-white text-green-700 border-2 border-green-400 text-lg font-bold px-8 py-3.5 rounded-full shadow-sm hover:bg-green-50 transition">
+        <a href="tel:<?php echo $supportPhoneRaw; ?>" class="inline-flex items-center gap-2 bg-white text-green-700 border-2 border-green-400 text-base font-bold px-6 py-3 rounded-full shadow-sm hover:bg-green-50 transition">
           <i class="fa-solid fa-phone-volume text-green-600"></i> <?php echo $supportPhone; ?>
         </a>
       </div>
     </div>
   </section>
-
-  <!-- CHECKOUT SECTION -->
-  <div id="checkout" class="py-6 bg-white">
-    <?php if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])) { $hideQuantityControls = true; require __DIR__ . '/../includes/sections/checkout_section.php'; } else { echo '<div class="max-w-4xl mx-auto my-10 text-center p-8 bg-amber-100 text-amber-800 rounded-2xl font-semibold">চেকআউট ফর্ম লোড হচ্ছে না। দয়া করে অ্যাডমিন প্যানেল থেকে প্রোফাইল অ্যাসাইন করুন।</div>'; } ?>
-  </div>
 
   <!-- STICKY BOTTOM BAR (Mobile Only) -->
   <div id="stickyBar" class="fixed bottom-3 left-0 w-full px-3 z-50 md:hidden transition-transform duration-300"><div class="max-w-md mx-auto bg-white/95 backdrop-blur border border-gray-200 rounded-full shadow-lg flex items-center justify-between px-4 py-2"><a id="orderNowBtn" href="#checkout" class="inline-flex items-center gap-1.5 bg-green-600 text-white text-xs px-4 py-2 rounded-full font-bold"><i class="fa-solid fa-bag-shopping"></i> অর্ডার করুন</a><a href="tel:<?php echo $supportPhoneRaw; ?>" class="text-xs font-bold text-gray-800 hover:text-green-600"><i class="fa-solid fa-phone text-green-600"></i> <?php echo $supportPhone; ?></a></div></div>

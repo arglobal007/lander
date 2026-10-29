@@ -19,6 +19,17 @@ final class OrderApiCrudController
         $ordersResult = lander_orders_fetch_orders($pdo, $filters, $scope);
         $kpis = lander_orders_fetch_metrics($pdo, $filters, $scope);
 
+        $crossTenant = null;
+        $scopeWarning = $scope['warning'] ?? null;
+        if ($ordersResult['total'] === 0 && !empty($filters['search'])) {
+            require_once dirname(__DIR__, 2) . '/services/orders/order_cross_tenant_finder.php';
+            $currTenantId = !empty($scope['tenant_id']) ? (int)$scope['tenant_id'] : (function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1);
+            $crossTenant = OrderCrossTenantFinder::find($pdo, (string)$filters['search'], $currTenantId);
+            if ($crossTenant !== null) {
+                $scopeWarning = "অর্ডার #{$crossTenant['order_number']} টি আপনার '{$crossTenant['tenant_name']}' স্টোরে রয়েছে।";
+            }
+        }
+
         $respond([
             'success' => true,
             'orders' => $ordersResult['orders'],
@@ -27,7 +38,8 @@ final class OrderApiCrudController
                 'pages' => $ordersResult['pages'], 'total' => $ordersResult['total'],
                 'from' => $ordersResult['from'], 'to' => $ordersResult['to'],
             ],
-            'filters' => $filters, 'kpis' => $kpis, 'scope_warning' => $scope['warning'],
+            'filters' => $filters, 'kpis' => $kpis, 'scope_warning' => $scopeWarning,
+            'cross_tenant' => $crossTenant,
         ]);
     }
 

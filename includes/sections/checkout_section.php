@@ -105,6 +105,7 @@ if (!defined('BABY_KATHA_CHECKOUT_ASSETS_EMITTED')): define('BABY_KATHA_CHECKOUT
 
     <script>
         window.KB_CHECKOUT_CONFIG = {
+            tenantId: <?php echo (int)($checkoutProfile['tenant_id'] ?? 1); ?>,
             isFreeDelivery: <?php echo $isFreeDelivery ? 'true' : 'false'; ?>,
             productSizeOptionsMap: <?php echo $productSizeOptionsJson ?: '{}'; ?>,
             selectedSizeValue: <?php echo json_encode($selectedSizeValue, JSON_UNESCAPED_UNICODE); ?>,
@@ -122,6 +123,7 @@ if (!defined('BABY_KATHA_CHECKOUT_ASSETS_EMITTED')): define('BABY_KATHA_CHECKOUT
     <script src="<?php echo $baseUrl; ?>/assets/js/phone_sanitizer.js?v=<?php echo $phoneVer; ?>"></script>
     <script src="<?php echo $baseUrl; ?>/assets/js/modules/checkout_pixel_tracker.js?v=<?php echo $calcVer; ?>"></script>
     <script src="<?php echo $baseUrl; ?>/assets/js/checkout_calculator.js?v=<?php echo $calcVer; ?>"></script>
+    <script src="<?php echo $baseUrl; ?>/assets/js/abandoned_cart_beacon.js?v=<?php echo $calcVer; ?>" defer></script>
     <script src="<?php echo $baseUrl; ?>/assets/js/anti_fraud.js" defer></script>
 
     <!-- FAANG-Grade Touch Ripple, Haptic Feedback & Crystal Audio for Customer Checkout -->

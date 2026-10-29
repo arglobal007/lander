@@ -19,6 +19,7 @@ final class OrderApiCourierPusher
 
         $orderId = (int)($payload['order_id'] ?? 0);
         if ($orderId <= 0) throw new RuntimeException('Invalid order ID.');
+        self::assertRtoUnlocked($pdo, $orderId);
 
         $detail = lander_orders_fetch_detail($pdo, $scope, $orderId);
         $rawOrder = lander_orders_fetch_single($pdo, $orderId);
@@ -47,8 +48,15 @@ final class OrderApiCourierPusher
             'item_description' => $itemDescriptionStr ?: 'Item'
         ];
 
+        $orderTenantId = !empty($rawOrder['tenant_id']) ? (int)$rawOrder['tenant_id'] : 1;
+        require_once dirname(__DIR__, 2) . '/courier/CourierHelper.php';
         require_once dirname(__DIR__, 2) . '/courier/Steadfast.php';
-        $result = SteadfastCourier::create_order($orderData);
+        try {
+            CourierHelper::set_tenant_override($orderTenantId);
+            $result = SteadfastCourier::create_order($orderData);
+        } finally {
+            CourierHelper::set_tenant_override(null);
+        }
 
         if (isset($result['status']) && $result['status'] === 'error') {
             $msg = $result['message'] ?? 'Unknown error from Steadfast';
@@ -105,6 +113,7 @@ final class OrderApiCourierPusher
 
         if ($orderId <= 0) throw new RuntimeException('Invalid order ID.');
         if ($cityId <= 0 || $zoneId <= 0) throw new RuntimeException('City and Zone are required for Pathao.');
+        self::assertRtoUnlocked($pdo, $orderId);
 
         $detail = lander_orders_fetch_detail($pdo, $scope, $orderId);
         $rawOrder = lander_orders_fetch_single($pdo, $orderId);
@@ -134,8 +143,15 @@ final class OrderApiCourierPusher
             'item_type' => 2,
         ];
 
+        $orderTenantId = !empty($rawOrder['tenant_id']) ? (int)$rawOrder['tenant_id'] : 1;
+        require_once dirname(__DIR__, 2) . '/courier/CourierHelper.php';
         require_once dirname(__DIR__, 2) . '/courier/Pathao.php';
-        $result = PathaoCourier::create_order($orderData);
+        try {
+            CourierHelper::set_tenant_override($orderTenantId);
+            $result = PathaoCourier::create_order($orderData);
+        } finally {
+            CourierHelper::set_tenant_override(null);
+        }
 
         if (isset($result['type']) && $result['type'] === 'error') {
             $msg = $result['message'] ?? 'Unknown error from Pathao';
@@ -179,5 +195,17 @@ final class OrderApiCourierPusher
             'message' => 'Order pushed to Pathao successfully!',
             'result' => $result
         ]);
+    }
+
+    private static function assertRtoUnlocked(PDO $pdo, int $orderId): void
+    {
+        $rtoFile = dirname(__DIR__, 4) . '/includes/services/rto_prevention_service.php';
+        if (file_exists($rtoFile)) {
+            require_once $rtoFile;
+            $rtoLock = RtoPreventionService::isOrderDispatchLocked($pdo, $orderId);
+            if (!empty($rtoLock['locked'])) {
+                throw new RuntimeException('RTO হোল্ড লক: ' . $rtoLock['reason']);
+            }
+        }
     }
 }

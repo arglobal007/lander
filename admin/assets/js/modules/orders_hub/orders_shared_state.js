@@ -35,6 +35,7 @@
                 enabledCouriers: new Set(bootstrap.enabled_couriers || []),
                 statusMap,
                 selected: new Set(),
+                crossTenant: bootstrap.cross_tenant || null,
             };
 
             window.OrdersHub.elements = {

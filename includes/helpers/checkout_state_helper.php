@@ -65,9 +65,10 @@ $csrfToken = $_SESSION['csrf_token'];
 $needsHydration = false;
 foreach ($checkoutProfile['products'] as $product) {
     if (!isset($product['id']) && !isset($product['product_id'])) { $needsHydration = true; break; }
+    if (!array_key_exists('size_options', $product)) { $needsHydration = true; break; }
 }
 if ($needsHydration && isset($checkoutProfile['id'])) {
-    $stmt = $pdo->prepare('SELECT p.id, p.name, p.price, p.image_url, p.size_options FROM products p INNER JOIN checkout_profile_products cpp ON p.id = cpp.product_id WHERE cpp.checkout_profile_id = ? AND p.deleted_at IS NULL');
+    $stmt = $pdo->prepare('SELECT p.id, p.name, p.price, p.image_url, p.size_options FROM products p INNER JOIN checkout_profile_products cpp ON p.id = cpp.product_id WHERE cpp.checkout_profile_id = ? AND p.deleted_at IS NULL ORDER BY p.price ASC');
     $stmt->execute([$checkoutProfile['id']]);
     $hydratedProducts = $stmt->fetchAll(PDO::FETCH_ASSOC);
     if (!empty($hydratedProducts)) $checkoutProfile['products'] = $hydratedProducts;

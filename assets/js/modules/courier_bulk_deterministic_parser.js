@@ -30,8 +30,11 @@
     const LOC_WORDS = (Helper && Helper.LOC_WORDS) ? Helper.LOC_WORDS : 'district|jela|city|police\\s*station|thana|tana|upazila|union|village|market|area|post\\s*office|address|ঠিকানা|জেলা|থানা|উপজেলা|গ্রাম|বাজার|এলাকা';
     const MONEY_RE = (Helper && Helper.MONEY_RE) ? Helper.MONEY_RE : /(?:৳|tk\.?|taka|টাকা|\bcod\b|মূল্য|দাম|price|amount|total)\s*[:=-]?\s*(\d{2,7})|(\d{2,7})\s*(?:৳|tk\.?|taka|টাকা|\/-|\/(?!\d))/i;
 
-    const COLOR_WORDS_RE = /^(?:coffee|pink|chocolate|black|white|blue|green|red|yellow|golden|orange|navy|maroon|ash|grey|purple|rose|skin|cream|চকলেট|পিঙ্ক|কালো|সাদা|নীল|লাল|হলুদ|মেরুন)$/i;
-    const NOTE_HINT_RE = /(বিকাশ|নগদ|রকেট|অগ্রিম|পেমেন্ট|পেইড|পরিশোধ|bkash|nagad|advance|paid|কালার|রঙ|রং|সাইজ|অফিস\s*টাইম|ডেলিভারি|delivery|কল\s*(?:করে|করলে)?\s*দিবেন|ফোন\s*(?:করে|করলে)?\s*দিবেন|দেখে\s*(?:শুনে)?\s*টাকা|সাবধানে|বক্স\s*খোলা|coffee|pink|chocolate|black|white|blue|green|red|yellow|golden|orange|navy|maroon|ash|grey|purple|violet|rose|skin|cream|চকলেট|পিঙ্ক|কালো|সাদা|নীল|লাল|হলুদ|মেরুন|অ্যাশ|\b(?:size\s*[:=-]?\s*)?(?:free\s*size|small|medium|large|extra\s*large|xs|s|m|l|xl|xxl|xxxl|\d{1,2}\s*(?:inch|ইঞ্চি|মাস|বছর|months|years))\b)/i;
+    const BOUNDARY_PRE = '(?:^|[^a-zA-Z0-9\\u0980-\\u09FF])';
+    const BOUNDARY_POST = '(?=[^a-zA-Z0-9\\u0980-\\u09FF]|$)';
+    const COLOR_LIST = 'coffee|pink|chocolate|black|white|blue|green|red|yellow|golden|orange|navy|maroon|ash|grey|purple|violet|rose|skin|cream|স্কাই\\s*ব্লু|নেভি\\s*ব্লু|চকলেট|পিঙ্ক|পিংক|কালো|সাদা|নীল|লাল|হলুদ|মেরুন|গোলাপী|গোলাপি|আকাশি|আকাশী|ব্লু|পেস্ট|অ্যাশ|খয়েরি|খয়েরী|সবুজ|বেগুনি';
+    const COLOR_WORDS_RE = new RegExp('^(?:' + COLOR_LIST + ')$', 'i');
+    const NOTE_HINT_RE = new RegExp('(বিকাশ|নগদ|রকেট|অগ্রিম|পেমেন্ট|পেইড|পরিশোধ|bkash|nagad|advance|paid|কালার|রঙ|রং|সাইজ|অফিস\\s*টাইম|ডেলিভারি|delivery|কল\\s*(?:করে|করলে)?\\s*দিবেন|ফোন\\s*(?:করে|করলে)?\\s*দিবেন|দেখে\\s*(?:শুনে)?\\s*টাকা|সাবধানে|বক্স\\s*খোলা|' + BOUNDARY_PRE + '(?:' + COLOR_LIST + ')' + BOUNDARY_POST + '|\\b(?:size\\s*[:=-]?\\s*)?(?:free\\s*size|small|medium|large|extra\\s*large|xs|s|m|l|xl|xxl|xxxl|\\d{1,2}\\s*(?:inch|ইঞ্চি|মাস|বছর|months|years))\\b)', 'i');
     const NOTE_LINE_RE = /^\s*(?:note|নোট|মন্তব্য|n\.?\s*b\.?)\s*[:：\-–—.]/i;
     const PROD_LABEL_RE = /^\s*(?:product|পণ্য|আইটেম|item|মালামাল|মাল|প্রোডাক্ট)\s*[:：\-=]\s*/i;
     const INLINE_LABEL_WORDS = `name|নাম|mobile|phone|ফোন|backup|বিকল্প|address|ঠিকানা|amount|টাকা|cod|দাম|মূল্য|product|পণ্য|প্রোডাক্ট|আইটেম|item|${LOC_WORDS}`;
@@ -66,20 +69,36 @@
         if (sepRegex.test(cleaned)) {
             return cleaned.split(sepRegex).map(s => s.trim()).filter(s => s.length > 3);
         }
-        const rawChunks = cleaned.split(/\n\s*\n+/g).map(s => s.trim()).filter(Boolean);
+
+        const lines = cleaned.split('\n');
         const blocks = [];
-        let currentBlock = [];
-        for (const chunk of rawChunks) {
-            const hasPhone = extractPhones(chunk).length > 0;
-            if (hasPhone) {
-                if (currentBlock.length > 0) blocks.push(currentBlock.join('\n'));
-                currentBlock = [chunk];
+        let currentLines = [];
+
+        for (let i = 0; i < lines.length; i++) {
+            const line = lines[i].trim();
+            if (!line) {
+                if (currentLines.length > 0) {
+                    blocks.push(currentLines.join('\n'));
+                    currentLines = [];
+                }
+                continue;
+            }
+
+            const linePhones = extractPhones(line);
+            const currentHasPhone = currentLines.length > 0 && extractPhones(currentLines.join('\n')).length > 0;
+            const isNumberedOrder = /^(?:order|অর্ডার|পার্সেল|parcel|\d+[\.\)\-:]|[১-৯]+[\.\)\-:])/i.test(line);
+            const isExplicitName = /^(?:name|নাম|গ্রাহক|কাস্টমার)\s*[:：\-=]/i.test(line);
+
+            if (currentLines.length > 0 && ((linePhones.length > 0 && currentHasPhone) || isNumberedOrder || (isExplicitName && currentHasPhone))) {
+                blocks.push(currentLines.join('\n'));
+                currentLines = [line];
             } else {
-                if (currentBlock.length > 0) currentBlock.push(chunk);
-                else currentBlock = [chunk];
+                currentLines.push(line);
             }
         }
-        if (currentBlock.length > 0) blocks.push(currentBlock.join('\n'));
+        if (currentLines.length > 0) {
+            blocks.push(currentLines.join('\n'));
+        }
         return blocks;
     }
 
@@ -88,10 +107,37 @@
     const looksLikeAddress = line => !NOTE_LINE_RE.test(line) && (ADDR_HINTS.test(line) || (line.match(/,/g) || []).length >= 2 || (line.length >= 25 && !extractPhones(line).length && extractAmount(line) === null));
     const looksLikeName = line => !COLOR_WORDS_RE.test(line.trim()) && !extractPhones(line).length && extractAmount(line) === null && extractBareAmount(line) === null && !looksLikeAddress(line) && line.length <= 60 && line.trim().split(/\s+/).length <= 6 && /[A-Za-zঀ-৿]/.test(line);
 
+    const KNOWN_COLORS_RE = new RegExp(BOUNDARY_PRE + '(' + COLOR_LIST + ')' + BOUNDARY_POST, 'i');
+    const KNOWN_SIZE_RE = new RegExp(BOUNDARY_PRE + '(free\\s*size|extra\\s*large|small|medium|large|xxxl|xxl|xl|xs|[sml]|ডাবল\\s*এক্সেল|এক্সএক্সএল|এক্সএল|এক্সেল|স্মল|লার্জ|মিডিয়াম|এম|এল|এস|[০-৯0-9]{1,2}\\s*[-–]\\s*[০-৯0-9]{1,2}\\s*(?:মাস|month|months|m)|[০-৯0-9]{1,2}\\s*(?:inch|ইঞ্চি|মাস|বছর|months|years)|[234]\\d|[২৩৪][০-৯])' + BOUNDARY_POST, 'i');
+
     function extractSizeAndColor(text) {
-        const sm = (text || '').match(/(?:সাইজ|size)\s*[:：\-=]?\s*([^\n\r,|;।]+)|\b(?:free\s*size|small|medium|large|extra\s*large|xs|s|m|l|xl|xxl|xxxl|\d{1,2}\s*(?:inch|ইঞ্চি|মাস|বছর|months|years)|[234]\d)\b/i);
-        const cm = (text || '').match(/(?:কালার|রং|রঙ|color)\s*[:：\-=]?\s*([^\n\r,|;।]+)|\b(?:coffee|pink|chocolate|black|white|blue|green|red|yellow|golden|orange|navy|maroon|ash|grey|purple|violet|rose|skin|cream|চকলেট|পিঙ্ক|কালো|সাদা|নীল|লাল|হলুদ|মেরুন|গোলাপী|আকাশি)\b/i);
-        return { size: sm ? (sm[1] || sm[0]).trim() : '', color: cm ? (cm[1] || cm[0]).trim() : '' };
+        let size = '', color = '';
+        const t = text || '';
+        const bnSizeMap = {'এম':'M','এল':'L','এক্সএল':'XL','এক্সেল':'XL','ডাবল এক্সেল':'XXL','এক্সএক্সএল':'XXL','স্মল':'S','এস':'S'};
+        const sl = t.match(/(?:সাইজ|size)\s*[:：=\-]?\s*([^\n\r,|;।]+)/i);
+        if (sl && sl[1].trim()) {
+            let rawSize = sl[1].trim().split(/(?:কালার|রং|রঙ|color)\s*[:：=\-]?/i)[0].trim();
+            if (bnSizeMap[rawSize]) rawSize = bnSizeMap[rawSize];
+            size = /^[০-৯]+$/.test(rawSize) ? bnToEnDigits(rawSize) : rawSize;
+        } else {
+            const sk = t.match(KNOWN_SIZE_RE);
+            if (sk) {
+                let rawSize = bnToEnDigits((sk[1] || sk[0]).trim());
+                if (bnSizeMap[rawSize]) rawSize = bnSizeMap[rawSize];
+                size = rawSize;
+            }
+        }
+
+        const cl = t.match(/(?:কালার|রং|রঙ|color)\s*[:：=\-]?\s*([^\n\r,|;।]+)/i);
+        if (cl && cl[1].trim()) {
+            const rawCol = cl[1].trim();
+            const ckInLabel = rawCol.match(KNOWN_COLORS_RE);
+            color = ckInLabel ? (ckInLabel[1] || ckInLabel[0]).trim() : rawCol;
+        } else {
+            const ck = t.match(KNOWN_COLORS_RE);
+            if (ck) color = (ck[1] || ck[0]).trim();
+        }
+        return { size, color };
     }
 
     function parseSingleParcel(rawBlock, idx) {
@@ -168,11 +214,12 @@
         let address = addressParts.filter((v, i, a) => v && a.indexOf(v) === i).join(', ');
         phones.forEach(p => { address = stripPhoneFromAddress(address, p); });
 
-        let district = '', thana = '';
+        let district = '', thana = '', district_en = '', thana_en = '';
         const geoEngine = (root && root.BDGeoIntelligence) || (typeof require === 'function' ? require('./bd_geo_intelligence.js') : null);
         if (geoEngine && typeof geoEngine.resolveLocation === 'function') {
             const g = geoEngine.resolveLocation(address || exploded);
             district = g.district || ''; thana = g.thana || '';
+            district_en = g.district_en || ''; thana_en = g.thana_en || '';
         }
 
         let health = 'ready';
@@ -185,7 +232,8 @@
 
         return {
             id: idx + 1, customer_name: customerName, customer_phone: primaryPhone, secondary_phone: secondaryPhone,
-            shipping_address: address, district: district, thana: thana, amount: amount, quantity: quantity,
+            shipping_address: address, district: district, thana: thana,
+            district_en: district_en, thana_en: thana_en, amount: amount, quantity: quantity,
             product_name: product, size: size, color: color,
             note: noteParts.join(' | '), health: health, issues: issues, raw_text: rawBlock
         };

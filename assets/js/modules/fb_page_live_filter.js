@@ -32,13 +32,29 @@
         if (!searchInput || !selectEl || !dropdown || !optionsList) return;
 
         // Parse and cache all pages from the server-rendered select element
-        const pages = Array.from(selectEl.options).map(opt => ({
-            value: opt.value,
-            name: opt.text.replace(/^⭐\s*/, ''),
-            fullText: opt.text,
-            isAssigned: opt.text.startsWith('⭐'),
-            isDefault: opt.value === '0'
-        }));
+        let pages = [];
+        function reloadPagesFromSelect() {
+            pages = Array.from(selectEl.options).map(opt => ({
+                value: opt.value,
+                name: opt.text.replace(/^⭐\s*/, ''),
+                fullText: opt.text,
+                isAssigned: opt.text.startsWith('⭐'),
+                isDefault: opt.value === '0'
+            }));
+            const countActual = pages.filter(p => !p.isDefault).length;
+            if (countBadge) countBadge.textContent = `${countActual}টি`;
+            if (dropdownCount) dropdownCount.textContent = `${countActual}টি`;
+        }
+        reloadPagesFromSelect();
+
+        root.refreshFbPageFilter = function (newVal, newName) {
+            reloadPagesFromSelect();
+            if (newVal !== undefined && newVal !== null) {
+                selectPage(newVal, newName || '', false);
+            } else {
+                syncInputWithSelection();
+            }
+        };
 
         let activeHighlightedIndex = -1;
 

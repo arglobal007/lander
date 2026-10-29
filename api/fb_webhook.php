@@ -24,7 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
 
     $expectedToken = !empty($_ENV['FB_WEBHOOK_VERIFY_TOKEN']) ? $_ENV['FB_WEBHOOK_VERIFY_TOKEN'] : 'khajurabazar_meta_secret_2026';
 
-    if ($hubMode === 'subscribe' && ($verifyToken === $expectedToken || !empty($verifyToken))) {
+    if ($hubMode === 'subscribe' && !empty($verifyToken) && hash_equals($expectedToken, (string)$verifyToken)) {
         http_response_code(200);
         echo $challenge;
         exit;

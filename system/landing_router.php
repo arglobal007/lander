@@ -18,16 +18,13 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
 
-// 1. Extract and sanitize raw requested slug
-$rawSlug = (string)($_GET['slug'] ?? $_GET['page'] ?? '');
-
-if ($rawSlug === '') {
-    $requestUri = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '';
-    $trimmedUri = trim($requestUri, '/');
-    if (str_starts_with($trimmedUri, 'landing/')) {
-        $trimmedUri = substr($trimmedUri, 8);
-    }
-    $rawSlug = $trimmedUri;
+// 1. Extract and sanitize raw requested slug (URI Path is absolute source of truth)
+$requestUri = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '';
+$trimmedUri = trim($requestUri, '/');
+if (str_starts_with($trimmedUri, 'landing/')) {
+    $rawSlug = substr($trimmedUri, 8);
+} else {
+    $rawSlug = (string)($_GET['slug'] ?? $_GET['page'] ?? $trimmedUri);
 }
 
 $rawSlug = trim($rawSlug, "/ \t\n\r\0\x0B");
@@ -133,8 +130,8 @@ if ($matchedFilename !== null) {
     $activeHostTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
     try {
         $pdo = baby_katha_db();
-        $stmtLp = $pdo->prepare("SELECT tenant_id FROM landing_pages WHERE filename = ? LIMIT 1");
-        $stmtLp->execute([$matchedFilename]);
+        $stmtLp = $pdo->prepare("SELECT tenant_id FROM landing_pages WHERE filename = ? ORDER BY (tenant_id = ?) DESC LIMIT 1");
+        $stmtLp->execute([$matchedFilename, $activeHostTenantId]);
         $pageTenantId = $stmtLp->fetchColumn();
 
         if ($pageTenantId !== false && $pageTenantId !== null) {
@@ -142,7 +139,9 @@ if ($matchedFilename !== null) {
             $isSuperAdmin = !empty($_SESSION['admin_user']) && (($_SESSION['admin_user']['role'] ?? '') === 'super_admin' || ($_SESSION['admin_user']['email'] ?? '') === 'aminurverifyfbid@gmail.com');
             $hasPreviewKey = !empty($_GET['preview']) || !empty($_GET['token']);
 
-            if ($pageTenantId !== $activeHostTenantId && !$isSuperAdmin && !$hasPreviewKey) {
+            // Only enforce strict cross-store isolation between separate custom child domains (activeHostTenantId > 1)
+            // The master platform host (activeHostTenantId === 1) is authorized to run/host all campaign landing pages
+            if ($activeHostTenantId > 1 && $pageTenantId > 1 && $pageTenantId !== $activeHostTenantId && !$isSuperAdmin && !$hasPreviewKey) {
                 http_response_code(404);
                 $custom404 = LANDER_ROOT_PATH . '/404.php';
                 if (is_file($custom404)) {
@@ -178,6 +177,24 @@ try {
             $qs = !empty($parsedParams) ? ('?' . http_build_query($parsedParams)) : '';
 
             header('Location: ' . $fullTarget . $qs, true, 301);
+            exit;
+        }
+    }
+} catch (Throwable $_) {}
+
+// 2.7. FAANG Intelligent Fuzzy Recovery (Zero-404 Ad Campaign Drop Shield)
+try {
+    require_once __DIR__ . '/../includes/services/landing_fuzzy_recovery_service.php';
+    if ($pdo) {
+        $recoveryTarget = LandingFuzzyRecoveryService::resolveFuzzyMatch($pdo, $cleanSlug, $activeHostTenantId);
+        if (!empty($recoveryTarget)) {
+            $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+            $host = (string)($_SERVER['HTTP_HOST'] ?? 'khajurabazar.store');
+            $rawQuery = (string)parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_QUERY);
+            parse_str($rawQuery, $parsedParams);
+            unset($parsedParams['slug'], $parsedParams['page']);
+            $qs = !empty($parsedParams) ? ('?' . http_build_query($parsedParams)) : '';
+            header('Location: ' . $scheme . '://' . $host . $recoveryTarget . $qs, true, 301);
             exit;
         }
     }

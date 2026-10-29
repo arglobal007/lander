@@ -8,8 +8,10 @@ declare(strict_types=1);
  * FAANG Modular Rule 3 Compliant (< 100 lines).
  *
  * @package Khajurabazar
- * @version 3.412.0
+ * @version 3.756.0
  */
+
+require_once dirname(__DIR__, 4) . '/includes/services/order_search_sanitizer.php';
 
 if (!function_exists('lander_orders_parse_filters')) {
     function lander_orders_parse_filters(array $input, array $scope): array
@@ -18,6 +20,8 @@ if (!function_exists('lander_orders_parse_filters')) {
         $perPageOptions = lander_orders_per_page_options();
 
         $search = trim((string)($input['search'] ?? ''));
+        $searchSanitized = OrderSearchSanitizer::parse($search);
+
         $status = strtolower(trim((string)($input['status'] ?? 'all')));
         
         // Mapping aliases to DB keys
@@ -73,6 +77,7 @@ if (!function_exists('lander_orders_parse_filters')) {
 
         return [
             'search' => $search,
+            'search_sanitized' => $searchSanitized,
             'status' => $status,
             'start_date' => $startDate,
             'end_date' => $endDate,

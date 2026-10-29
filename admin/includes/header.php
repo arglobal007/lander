@@ -148,9 +148,9 @@ $tenantStores = $canSwitchStores ? [
         </div>
 
         <!-- Search Bar (Desktop) -->
-        <form action="#" method="get" class="hidden md:flex flex-1 max-w-lg mx-8 relative">
-            <label for="globalHeaderSearch" class="sr-only">Search orders, products</label>
-            <input type="text" id="globalHeaderSearch" name="search" autocomplete="off" aria-label="Search orders, products" placeholder="Search orders, products..." class="w-full pl-10 pr-4 py-2 rounded-xl bg-orange-700/80 text-white placeholder-orange-200 border border-transparent focus:outline-none focus:bg-white focus:text-gray-800 transition shadow-inner text-sm">
+        <form action="orders.php" method="get" class="hidden md:flex flex-1 max-w-lg mx-8 relative">
+            <label for="globalHeaderSearch" class="sr-only">অর্ডার খুঁজুন</label>
+            <input type="text" id="globalHeaderSearch" name="search" autocomplete="off" aria-label="অর্ডার খুঁজুন" placeholder="অর্ডার খুঁজুন (#আইডি, ফোন নম্বর, কাস্টমার)..." class="w-full pl-10 pr-4 py-2 rounded-xl bg-orange-700/80 text-white placeholder-orange-200 border border-transparent focus:outline-none focus:bg-white focus:text-gray-800 transition shadow-inner text-sm">
             <i class="fas fa-search absolute left-3 top-2.5 text-orange-200"></i>
         </form>
 

@@ -35,6 +35,13 @@ function baby_katha_handle_landing_pages_actions(
             $json(false, 'এই ল্যান্ডিং পেজে ট্র্যাকিং প্রোফাইল পরিবর্তনের অনুমতি নেই।');
         }
         $profileId = !empty($_POST['profile_id']) ? (int)$_POST['profile_id'] : null;
+        if ($profileId !== null && $profileId > 0 && $activeTenantId > 1) {
+            $valTp = $pdo->prepare("SELECT id FROM tracking_profiles WHERE id = ? AND tenant_id = ?");
+            $valTp->execute([$profileId, $activeTenantId]);
+            if (!$valTp->fetchColumn()) {
+                $json(false, 'অননুমোদিত ট্র্যাকিং প্রোফাইল। অন্য দোকানের প্রোফাইল ব্যবহার করা যাবে না।');
+            }
+        }
 
         try {
             $existsId = $findPageId($pdo, $filename, $activeTenantId);
@@ -82,6 +89,13 @@ function baby_katha_handle_landing_pages_actions(
         }
         $profileIdRaw = $_POST['profile_id'] ?? 0;
         $profileId = (is_numeric($profileIdRaw) && (int)$profileIdRaw > 0) ? (int)$profileIdRaw : null;
+        if ($profileId !== null && $profileId > 0 && $activeTenantId > 1) {
+            $valCp = $pdo->prepare("SELECT id FROM checkout_profiles WHERE id = ? AND (tenant_id = ? OR tenant_id = 1)");
+            $valCp->execute([$profileId, $activeTenantId]);
+            if (!$valCp->fetchColumn()) {
+                $json(false, 'অননুমোদিত চেকআউট প্রোফাইল। অন্য দোকানের প্রোফাইল ব্যবহার করা যাবে না।');
+            }
+        }
 
         try {
             $stmt = $pdo->prepare("INSERT INTO landing_page_configs (page_filename, checkout_profile_id) VALUES (?, ?) ON DUPLICATE KEY UPDATE checkout_profile_id = VALUES(checkout_profile_id)");

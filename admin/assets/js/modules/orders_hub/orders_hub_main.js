@@ -79,6 +79,7 @@
                 state.pagination = data.pagination || state.pagination;
                 state.kpis = data.kpis || state.kpis;
                 state.filters.page = state.pagination.page;
+                state.crossTenant = data.cross_tenant || null;
                 window.OrdersHub.TableRenderer.renderOrders();
                 window.OrdersHub.TableRenderer.updateKpis();
                 window.OrdersHub.TableRenderer.updatePagination();

@@ -23,23 +23,9 @@
         },
 
         formatTrustBadge(badge, rate, total, delivered, cancelled, guide) {
-            const colors = {
-                vip: 'bg-emerald-100 text-emerald-800 border-emerald-300', trusted: 'bg-blue-100 text-blue-800 border-blue-300',
-                warning: 'bg-amber-100 text-amber-800 border-amber-300', danger: 'bg-rose-100 text-rose-800 border-rose-300',
-                new: 'bg-slate-100 text-slate-800 border-slate-300', success: 'bg-emerald-100 text-emerald-800 border border-emerald-300'
-            };
-            const icons = { vip: 'fa-crown', trusted: 'fa-shield-halved', warning: 'fa-triangle-exclamation', danger: 'fa-skull-crossbones', new: 'fa-user-plus' };
-            const cTot = parseInt(total || 0, 10), cDel = parseInt(delivered || 0, 10);
-            const isNew = (badge === 'new' || badge === 'unknown' || !rate || rate === '0%' || rate === 'New') && cTot === 0;
-            const label = (isNew && badge !== 'trusted' && badge !== 'vip') 
-                ? 'New Customer' 
-                : (cTot > 0 ? `${badge.toUpperCase()} • ${rate} (${cDel}/${cTot})` : `${badge.toUpperCase()}${rate && rate !== '0%' && rate !== 'New' ? ` (${rate})` : ''}`);
-            const title = (cTot > 0 ? `সারা বাংলাদেশে: মোট ${cTot} টি, সফল ${cDel} টি, ক্যানসেল ${parseInt(cancelled || 0, 10)} টি` : 'কুরিয়ার রেকর্ড ক্লিন (কোনো ব্যাড রেকর্ড নেই)') + (guide ? ' | ' + guide : '');
-            return {
-                className: `trust-badge inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold border ${colors[badge] || 'bg-slate-100 text-slate-800 border-slate-300'}`,
-                html: `<i class="fa-solid ${icons[badge] || 'fa-shield-halved'} mr-1"></i> ${label}`,
-                title
-            };
+            return window.OrdersHub.TrustVerifier?.formatTrustBadge
+                ? window.OrdersHub.TrustVerifier.formatTrustBadge(badge, rate, total, delivered, cancelled, guide)
+                : { className: 'trust-badge inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold border bg-slate-100 text-slate-800 border-slate-300', html: badge, title: '' };
         },
 
         renderOrders() {
@@ -48,7 +34,26 @@
 
             elements.tableBody.innerHTML = '';
             if (!state.orders.length) {
-                elements.tableBody.innerHTML = '<tr><td colspan="9" class="px-4 py-12 text-center text-slate-400">No orders match your filters.</td></tr>';
+                if (state.crossTenant) {
+                    const ct = state.crossTenant;
+                    elements.tableBody.innerHTML = `<tr><td colspan="9" class="px-4 py-8 text-center">
+                        <div class="inline-flex flex-col items-center max-w-md mx-auto p-5 rounded-2xl bg-amber-50/90 border border-amber-200/90 shadow-sm text-center">
+                            <div class="w-12 h-12 rounded-full bg-amber-100 flex items-center justify-center text-amber-600 text-lg mb-3">
+                                <i class="fa-solid fa-store"></i>
+                            </div>
+                            <h4 class="text-sm font-black text-slate-800 mb-1">বর্তমান স্টোরে অর্ডারটি পাওয়া যায়নি</h4>
+                            <p class="text-xs text-slate-600 mb-3">
+                                তবে অর্ডার <strong>#${ct.order_number || ''}</strong> আপনার <span class="font-bold text-orange-600">${ct.tenant_name || 'অন্য'}</span> স্টোরে রয়েছে!
+                            </p>
+                            <a href="superadmin/switch_tenant.php?tenant_id=${ct.tenant_id}&redirect=admin/orders.php?search=${encodeURIComponent(ct.order_number || '')}" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold shadow-xs transition">
+                                <span>${ct.tenant_name}-এ স্যুইচ করুন</span>
+                                <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                            </a>
+                        </div>
+                    </td></tr>`;
+                } else {
+                    elements.tableBody.innerHTML = '<tr><td colspan="9" class="px-4 py-12 text-center text-slate-400">No orders match your filters.</td></tr>';
+                }
                 window.OrdersHub.MobileCardRenderer?.renderCards?.();
                 return;
             }
@@ -219,58 +224,15 @@
         },
 
         async fetchTrustScores() {
-            const { state, elements, apiEndpoint } = window.OrdersHub;
-            if (!elements?.tableBody) return;
-            const rows = elements.tableBody.querySelectorAll('tr[data-order-id]');
-            const pending = [], badgeMap = new Map();
-            rows.forEach(r => {
-                const oid = r.dataset.orderId, phone = r.querySelector('[data-field="customer_phone"]')?.textContent.trim(), badge = r.querySelector('[data-trust-badge]');
-                if (phone && phone !== '—' && badge && badge.dataset.loaded !== 'true') {
-                    pending.push({ order_id: parseInt(oid, 10), phone });
-                    badgeMap.set(String(oid), badge);
-                }
-            });
-            if (!pending.length) return;
-            try {
-                const res = await fetch(apiEndpoint, {
-                    method: 'POST', headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ action: 'batch_check_fraud', items: pending.slice(0, 30), csrf_token: state.csrf })
-                });
-                const data = await res.json();
-                if (data.success && data.results) {
-                    Object.entries(data.results).forEach(([id, item]) => {
-                        const b = badgeMap.get(String(id));
-                        if (!b || !item.trust) return;
-                        const t = item.trust, meta = this.formatTrustBadge(t.badge, t.rate, t.total, t.delivered, t.cancelled, t.guide);
-                        b.className = `${meta.className} cursor-pointer hover:opacity-80 transition select-none`;
-                        b.innerHTML = meta.html; b.title = `${meta.title} (ক্লিক করে রি-ভেরিফাই করুন)`;
-                        b.dataset.loaded = 'true';
-                    });
-                }
-            } catch (e) { console.error('Batch trust error', e); }
+            if (window.OrdersHub.TrustVerifier?.fetchTrustScores) {
+                return window.OrdersHub.TrustVerifier.fetchTrustScores();
+            }
         },
 
         async recheckSingleTrust(orderId, phone, badgeEl) {
-            const { state, apiEndpoint } = window.OrdersHub;
-            if (!phone || phone === '—' || !badgeEl) return;
-            const orig = badgeEl.innerHTML;
-            badgeEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Checking...';
-            try {
-                const res = await fetch(apiEndpoint, {
-                    method: 'POST', headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ action: 'check_fraud', phone, order_id: orderId, force_refresh: true, csrf_token: state.csrf })
-                });
-                const data = await res.json();
-                if (data.success && data.trust) {
-                    const hTot = data.history ? parseInt(data.history.total || 0, 10) : 0;
-                    const hDel = data.history ? parseInt(data.history.success || 0, 10) : 0;
-                    const hCan = data.history ? parseInt(data.history.cancelled || 0, 10) : 0;
-                    const meta = this.formatTrustBadge(data.trust.badge || data.trust.variant, data.trust.rate, hTot, hDel, hCan, data.trust.guide);
-                    badgeEl.className = `${meta.className} cursor-pointer hover:opacity-80 transition select-none`;
-                    badgeEl.innerHTML = meta.html; badgeEl.title = `${meta.title} (ক্লিক করে রি-ভেরিফাই করুন)`;
-                    badgeEl.dataset.loaded = 'true';
-                } else { badgeEl.innerHTML = orig; }
-            } catch (e) { badgeEl.innerHTML = orig; }
+            if (window.OrdersHub.TrustVerifier?.recheckSingleTrust) {
+                return window.OrdersHub.TrustVerifier.recheckSingleTrust(orderId, phone, badgeEl);
+            }
         },
 
         updateKpis() {

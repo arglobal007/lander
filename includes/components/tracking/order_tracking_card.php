@@ -2,103 +2,161 @@
 declare(strict_types=1);
 
 /**
- * Order Tracking Result Card Component
- * Strictly under 110 lines (FAANG Modular Rule 3).
+ * Customer Order Tracking Result Card Component
+ * FAANG Mobile-First Responsive Design (< 160 lines)
+ * 
+ * @var array $ord
  */
+
+$statusGuide = $ord['status_guide'] ?? [
+    'badge' => 'bg-blue-100 text-blue-900 border-blue-300',
+    'icon' => 'fa-solid fa-box-open',
+    'title' => 'অর্ডার প্রসেসিং চলছে',
+    'desc' => 'আপনার অর্ডারটি নিরাপদে প্রস্তুত করা হচ্ছে।'
+];
 ?>
-<div class="bg-white rounded-2xl border border-neutral-200 shadow-md overflow-hidden">
-    <!-- Card Header -->
-    <div class="bg-neutral-50 px-5 py-4 border-b border-neutral-200 flex flex-wrap items-center justify-between gap-3">
-        <div>
-            <span class="text-xs font-bold text-rose-600 font-mono tracking-wide">
-                <?= htmlspecialchars($ord['order_number']) ?>
-            </span>
-            <h3 class="text-base font-bold text-neutral-900 mt-0.5">
-                <span data-i18n="buyer_label"><?= lander_t('buyer_label', 'Customer:', 'ক্রেতা:') ?></span> <?= htmlspecialchars($ord['customer_name']) ?> (<?= htmlspecialchars($ord['customer_phone']) ?>)
-            </h3>
+<div class="bg-white rounded-2xl border border-slate-200 shadow-md overflow-hidden transition-all duration-200">
+    <!-- Card Header: Order Number, Customer, Badges & Quick Copy Actions -->
+    <div class="bg-slate-50/90 px-4 sm:px-6 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-sm sm:text-base font-black text-rose-600 font-mono tracking-tight bg-rose-50 px-2.5 py-0.5 rounded-lg border border-rose-200">
+                    #<?= htmlspecialchars($ord['order_number']) ?>
+                </span>
+                <button 
+                    type="button" 
+                    onclick="navigator.clipboard.writeText('<?= htmlspecialchars($ord['order_number']) ?>').then(()=>{this.innerHTML='<i class=\'fa-solid fa-check text-emerald-600\'></i> কপি হয়েছে'; setTimeout(()=>{this.innerHTML='<i class=\'fa-regular fa-copy\'></i> কপি'}, 2000);})"
+                    class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 shadow-2xs transition cursor-pointer flex items-center gap-1 active:scale-95"
+                    title="অর্ডার কোড কপি করুন"
+                >
+                    <i class="fa-regular fa-copy"></i> <span>কপি</span>
+                </button>
+                <button 
+                    type="button" 
+                    onclick="navigator.clipboard.writeText('<?= htmlspecialchars($ord['direct_track_url']) ?>').then(()=>{this.innerHTML='<i class=\'fa-solid fa-check text-emerald-600\'></i> লিংক কপি হয়েছে'; setTimeout(()=>{this.innerHTML='<i class=\'fa-solid fa-link\'></i> লিংক কপি'}, 2000);})"
+                    class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-white hover:bg-slate-100 text-indigo-700 border border-indigo-200 shadow-2xs transition cursor-pointer flex items-center gap-1 active:scale-95"
+                    title="সরাসরি ট্র্যাকিং লিংক কপি করুন"
+                >
+                    <i class="fa-solid fa-link"></i> <span>লিংক কপি</span>
+                </button>
+            </div>
+            <p class="text-xs sm:text-sm font-bold text-slate-800 mt-1.5 flex items-center gap-1.5">
+                <i class="fa-solid fa-user text-slate-400 text-xs"></i>
+                <span><?= htmlspecialchars($ord['customer_name']) ?></span>
+                <span class="text-slate-400 font-normal font-mono text-xs">(<?= htmlspecialchars($ord['customer_phone']) ?>)</span>
+            </p>
         </div>
-        <div class="flex items-center gap-2">
-            <?php if (!empty($ord['access_token'])): ?>
-                <a href="invoice.php?token=<?= urlencode($ord['access_token']) ?>" target="_blank" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-800 hover:bg-slate-900 text-white transition flex items-center gap-1 shadow-2xs">
-                    <i class="fa-solid fa-file-invoice"></i> <span data-i18n="cash_memo"><?= lander_t('cash_memo', 'Cash Memo', 'ক্যাশ মেমো') ?></span>
-                </a>
-            <?php endif; ?>
-            <a href="https://wa.me/8801836291136?text=<?= urlencode('আসসালামু আলাইকুম, আমি আমার অর্ডার #' . $ord['order_number'] . ' সম্পর্কে জানতে চাই।') ?>" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition flex items-center gap-1 shadow-2xs">
-                <i class="fa-brands fa-whatsapp text-sm"></i> <span>সহায়তা</span>
-            </a>
-            <span class="px-3 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">
-                <?= lander_current_lang() === 'bn' ? htmlspecialchars($ord['status_bangla'] ?? 'প্রসেসিং') : htmlspecialchars(ucfirst($ord['status_raw'] ?? 'Processing')) ?>
+        
+        <div class="flex items-center gap-2 flex-wrap">
+            <span class="px-3 py-1 rounded-full text-xs font-black border <?= htmlspecialchars($statusGuide['badge']) ?> flex items-center gap-1.5 shadow-2xs">
+                <i class="<?= htmlspecialchars($statusGuide['icon']) ?> text-xs"></i>
+                <span><?= htmlspecialchars($ord['status_bangla']) ?></span>
             </span>
         </div>
     </div>
 
-    <div class="p-6 space-y-6">
-        <!-- Step Timeline -->
+    <div class="p-4 sm:p-6 space-y-5">
+        <!-- Friendly Reassuring Status Explanation Box -->
+        <div class="p-3.5 sm:p-4 rounded-xl border <?= htmlspecialchars($statusGuide['badge']) ?> flex items-start gap-3">
+            <div class="w-9 h-9 rounded-xl bg-white/70 shadow-2xs flex items-center justify-center text-base shrink-0 mt-0.5">
+                <i class="<?= htmlspecialchars($statusGuide['icon']) ?>"></i>
+            </div>
+            <div class="min-w-0 flex-1">
+                <h4 class="text-xs sm:text-sm font-black tracking-tight"><?= htmlspecialchars($statusGuide['title']) ?></h4>
+                <p class="text-xs mt-0.5 opacity-90 leading-relaxed"><?= htmlspecialchars($statusGuide['desc']) ?></p>
+            </div>
+        </div>
+
+        <!-- 5-Step Visual Timeline Progress Stepper -->
         <div>
-            <h4 class="text-xs font-bold uppercase text-neutral-400 tracking-wider mb-4" data-i18n="delivery_progress">
-                <?= lander_t('delivery_progress', 'Delivery Progress', 'ডেলিভারি অগ্রগতি (Delivery Progress)') ?>
+            <h4 class="text-[11px] font-extrabold uppercase text-slate-400 tracking-wider mb-3 flex items-center gap-1.5">
+                <i class="fa-solid fa-route text-rose-500"></i>
+                <span>ডেলিভারি ট্র্যাকিং ধাপসমূহ (Live Timeline)</span>
             </h4>
             
-            <div class="grid grid-cols-1 sm:grid-cols-5 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
                 <?php foreach ($ord['timeline']['steps'] as $idx => $step): ?>
-                    <div class="flex sm:flex-col items-center sm:items-center gap-3 sm:gap-2 p-3 rounded-xl border <?= $step['done'] ? 'bg-emerald-50/70 border-emerald-200 text-emerald-900' : 'bg-neutral-50 border-neutral-200 text-neutral-400' ?>">
-                        <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs <?= $step['done'] ? 'bg-emerald-600 text-white' : 'bg-neutral-200 text-neutral-500' ?>">
+                    <div class="flex sm:flex-col items-center sm:items-center gap-3 sm:gap-2 p-2.5 sm:p-3 rounded-xl border <?= $step['done'] ? 'bg-emerald-50/80 border-emerald-300 text-emerald-950 font-bold shadow-2xs' : 'bg-slate-50/60 border-slate-200 text-slate-400' ?> transition-colors">
+                        <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-xs font-black shrink-0 <?= $step['done'] ? 'bg-emerald-600 text-white shadow-xs' : 'bg-slate-200 text-slate-500' ?>">
                             <?= $step['done'] ? '<i class="fa-solid fa-check text-[10px]"></i>' : ($idx + 1) ?>
                         </div>
-                        <div class="text-left sm:text-center">
-                            <p class="text-xs font-bold leading-tight"><?= htmlspecialchars($step['label']) ?></p>
-                            <p class="text-[10px] mt-0.5 opacity-80 leading-snug"><?= htmlspecialchars($step['desc']) ?></p>
+                        <div class="text-left sm:text-center min-w-0">
+                            <p class="text-xs leading-tight font-extrabold"><?= htmlspecialchars($step['label']) ?></p>
+                            <p class="text-[10px] mt-0.5 opacity-80 leading-snug hidden sm:block"><?= htmlspecialchars($step['desc']) ?></p>
                         </div>
                     </div>
                 <?php endforeach; ?>
             </div>
         </div>
 
-        <!-- Courier Dispatch Box -->
+        <!-- Courier Consignment & Live Dispatch Status Box -->
         <?php if (!empty($ord['consignment_id'])): ?>
-            <div class="bg-blue-50/80 border border-blue-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="bg-gradient-to-r from-blue-50 to-indigo-50/80 border border-blue-200 rounded-xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-lg bg-blue-600 text-white flex items-center justify-center text-lg shrink-0">
-                        <i class="fa-solid fa-box-check"></i>
+                    <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center text-lg shrink-0 shadow-xs">
+                        <i class="fa-solid fa-truck-ramp-box"></i>
                     </div>
                     <div>
-                        <p class="text-xs text-blue-700 font-medium" data-i18n="consignment_label">
-                            <?= lander_t('consignment_label', 'Courier Tracking Code (Consignment ID)', 'কুরিয়ার ট্র্যাকিং কোড (Consignment ID)') ?>
-                        </p>
-                        <p class="text-sm font-bold text-blue-950 font-mono">
+                        <p class="text-xs text-blue-700 font-bold">কুরিয়ার ট্র্যাকিং কোড (Consignment ID)</p>
+                        <p class="text-sm sm:text-base font-black text-blue-950 font-mono">
                             <?= htmlspecialchars($ord['consignment_id']) ?> 
-                            <span class="text-xs font-normal text-blue-700">(<?= htmlspecialchars(ucfirst($ord['courier_provider'])) ?>)</span>
+                            <span class="text-xs font-semibold text-blue-700">(<?= htmlspecialchars(ucfirst($ord['courier_provider'])) ?>)</span>
                         </p>
                     </div>
                 </div>
                 <?php if (!empty($ord['tracking_url'])): ?>
-                    <a href="<?= htmlspecialchars($ord['tracking_url']) ?>" target="_blank" rel="noopener noreferrer" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 shrink-0">
-                        <span data-i18n="view_on_courier"><?= lander_t('view_on_courier', 'View on Courier', 'কুরিয়ারে দেখুন') ?></span> <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                    <a href="<?= htmlspecialchars($ord['tracking_url']) ?>" target="_blank" rel="noopener noreferrer" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white rounded-xl text-xs font-black transition flex items-center justify-center gap-1.5 shadow-xs shrink-0 cursor-pointer">
+                        <span>কুরিয়ারে লাইভ দেখুন</span>
+                        <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
                     </a>
                 <?php endif; ?>
             </div>
         <?php endif; ?>
 
-        <!-- Items List & Total -->
-        <div class="border-t border-neutral-100 pt-4 flex flex-wrap items-center justify-between gap-4 text-xs">
-            <div class="space-y-1">
-                <p class="font-bold text-neutral-700" data-i18n="ordered_items_label">
-                    <?= lander_t('ordered_items_label', 'Ordered Items:', 'অর্ডারকৃত পণ্যসমূহ:') ?>
+        <!-- Order Items, Shipping Address & Financial Summary -->
+        <div class="border-t border-slate-100 pt-4 grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="space-y-2">
+                <p class="font-extrabold text-slate-800 flex items-center gap-1.5">
+                    <i class="fa-solid fa-bag-shopping text-rose-500"></i>
+                    <span>অর্ডারকৃত পণ্যসমূহ:</span>
                 </p>
-                <?php foreach ($ord['items'] as $it): ?>
-                    <p class="text-neutral-600">• <?= htmlspecialchars($it['name']) ?> × <?= (int)$it['quantity'] ?></p>
-                <?php endforeach; ?>
-            </div>
-            <div class="text-right flex flex-col items-end gap-1.5">
-                <div>
-                    <p class="text-neutral-500" data-i18n="cod_label">
-                        <?= lander_t('cod_label', 'Cash on Delivery (COD):', 'ক্যাশ অন ডেলিভারি (COD):') ?>
-                    </p>
-                    <p class="text-lg font-bold text-rose-600">৳<?= number_format($ord['total_amount'], 2) ?></p>
+                <div class="space-y-1.5 pl-4 border-l-2 border-rose-200">
+                    <?php foreach ($ord['items'] as $it): ?>
+                        <div class="flex justify-between items-center text-slate-700 font-medium">
+                            <span>• <?= htmlspecialchars($it['name']) ?></span>
+                            <span class="font-bold text-slate-900 bg-slate-100 px-2 py-0.5 rounded">× <?= (int)$it['quantity'] ?></span>
+                        </div>
+                    <?php endforeach; ?>
                 </div>
-                <a href="shop.php" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 hover:text-rose-600 bg-slate-100 hover:bg-slate-200 px-3 py-1 rounded-lg transition">
-                    <i class="fa-solid fa-repeat text-[10px]"></i> <span>আবার অর্ডার করুন</span>
-                </a>
+
+                <?php if (!empty($ord['shipping_address'])): ?>
+                    <div class="pt-2">
+                        <p class="font-extrabold text-slate-800 flex items-center gap-1.5 mb-1">
+                            <i class="fa-solid fa-location-dot text-rose-500"></i>
+                            <span>ডেলিভারি ঠিকানা:</span>
+                        </p>
+                        <p class="text-slate-600 leading-relaxed whitespace-pre-line pl-4 text-[11px]"><?= htmlspecialchars(trim($ord['shipping_address'])) ?></p>
+                    </div>
+                <?php endif; ?>
+            </div>
+
+            <div class="flex flex-col justify-between items-start md:items-end gap-3 bg-slate-50/60 p-3.5 rounded-xl border border-slate-100">
+                <div class="md:text-right w-full">
+                    <span class="text-slate-500 block text-xs">ক্যাশ অন ডেলিভারি (মূল্য পরিশোধ):</span>
+                    <span class="text-xl sm:text-2xl font-black text-rose-600 font-mono">৳<?= number_format($ord['total_amount'], 2) ?></span>
+                    <p class="text-[10px] text-slate-400 mt-0.5">পার্সেল রিসিভ করার সময় ডেলিভারিম্যানকে দিন</p>
+                </div>
+                
+                <div class="flex items-center gap-2 w-full md:w-auto flex-wrap">
+                    <?php if (!empty($ord['access_token'])): ?>
+                        <a href="invoice.php?token=<?= urlencode($ord['access_token']) ?>" target="_blank" class="flex-1 md:flex-none px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-900 text-white transition flex items-center justify-center gap-1.5 shadow-2xs">
+                            <i class="fa-solid fa-file-invoice"></i> <span>ক্যাশ মেমো</span>
+                        </a>
+                    <?php endif; ?>
+                    <a href="https://wa.me/8801836291136?text=<?= urlencode('আসসালামু আলাইকুম, আমি আমার অর্ডার #' . $ord['order_number'] . ' সম্পর্কে জানতে চাই।') ?>" target="_blank" rel="noopener" class="flex-1 md:flex-none px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition flex items-center justify-center gap-1.5 shadow-2xs">
+                        <i class="fa-brands fa-whatsapp text-sm"></i> <span>হোয়াটসঅ্যাপ সাপোর্ট</span>
+                    </a>
+                </div>
             </div>
         </div>
     </div>

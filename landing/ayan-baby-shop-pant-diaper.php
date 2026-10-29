@@ -198,7 +198,7 @@ $diaperStoreName = 'আয়ান শপ';
         নিচের ফর্মে আপনার নাম, মোবাইল নাম্বার এবং পূর্ণ ঠিকানা লিখে কনফার্ম করুন।
       </p>
       <div class="flex flex-col sm:flex-row justify-center items-center gap-3 pt-2">
-        <a href="#checkout" onclick="selectOfferPackage(<?php echo (int)$pkg4Id; ?>)" class="inline-flex items-center gap-2.5 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white text-lg sm:text-xl font-black px-10 py-4 rounded-2xl shadow-xl hover:scale-105 transition-transform duration-300 font-anek">
+        <a href="#checkout" onclick="selectOfferPackage(<?php echo (int)$pkg3Id; ?>)" class="inline-flex items-center gap-2.5 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white text-lg sm:text-xl font-black px-10 py-4 rounded-2xl shadow-xl hover:scale-105 transition-transform duration-300 font-anek">
           <i class="fa-solid fa-cart-shopping animate-bounce"></i> এখনই অর্ডার করতে ক্লিক করুন
         </a>
         <a href="tel:<?php echo $supportPhoneRaw; ?>" class="inline-flex items-center gap-2 bg-white text-green-700 border-2 border-green-500 text-base sm:text-lg font-bold px-8 py-3.5 rounded-2xl shadow-sm hover:bg-green-50 transition font-anek">
@@ -210,6 +210,7 @@ $diaperStoreName = 'আয়ান শপ';
 
   <!-- 9. PRESERVED CHECKOUT SECTION (FAANG Compact Polish) -->
   <div id="checkout" class="py-3 sm:py-6 bg-white border-b border-gray-100">
+    <?php require __DIR__ . '/components/diaper/checkout_trust_badges.php'; ?>
     <?php
       if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])) {
           $hideQuantityControls = true;
@@ -223,7 +224,7 @@ $diaperStoreName = 'আয়ান শপ';
   <!-- 10. STICKY BOTTOM BAR (Mobile Only) -->
   <div id="stickyBar" class="fixed bottom-3 inset-x-3 z-50 md:hidden transition-transform duration-300">
     <div class="max-w-md mx-auto bg-white/95 backdrop-blur border border-green-200 rounded-full shadow-2xl flex items-center justify-between px-3 py-2">
-      <a id="orderNowBtn" href="#checkout" onclick="selectOfferPackage(<?php echo (int)$pkg4Id; ?>)" class="inline-flex items-center gap-2 bg-gradient-to-r from-green-600 to-emerald-600 text-white text-sm px-5 py-2.5 rounded-full font-black shadow-md font-anek">
+      <a id="orderNowBtn" href="#checkout" onclick="selectOfferPackage(<?php echo (int)$pkg3Id; ?>)" class="inline-flex items-center gap-2 bg-gradient-to-r from-green-600 to-emerald-600 text-white text-sm px-5 py-2.5 rounded-full font-black shadow-md font-anek">
         <i class="fa-solid fa-cart-shopping"></i> অর্ডার করুন
       </a>
       <a href="tel:<?php echo $supportPhoneRaw; ?>" class="text-xs font-black text-gray-800 hover:text-green-600 px-3 py-1 flex items-center gap-1.5 font-anek">
@@ -254,11 +255,10 @@ $diaperStoreName = 'আয়ান শপ';
         radio.dispatchEvent(new Event('change', { bubbles: true }));
       }
       if (window.ttq && typeof window.ttq.track === 'function') {
-        window.ttq.track('InitiateCheckout', {
-          content_id: String(productId),
-          content_type: 'product',
-          currency: 'BDT'
-        });
+        window.ttq.track('InitiateCheckout', { content_id: String(productId), content_type: 'product', currency: 'BDT' });
+      }
+      if (window.fbq && typeof window.fbq === 'function') {
+        window.fbq('track', 'InitiateCheckout', { content_ids: [String(productId)], content_type: 'product', currency: 'BDT' });
       }
       const orderForm = document.getElementById('order-form') || document.getElementById('checkout');
       if (orderForm) {
@@ -270,11 +270,10 @@ $diaperStoreName = 'আয়ান শপ';
       document.querySelectorAll('input[name="package"]').forEach(function(el) {
         el.addEventListener('change', function() {
           if (window.ttq && typeof window.ttq.track === 'function') {
-            window.ttq.track('InitiateCheckout', {
-              content_id: String(el.value),
-              content_type: 'product',
-              currency: 'BDT'
-            });
+            window.ttq.track('InitiateCheckout', { content_id: String(el.value), content_type: 'product', currency: 'BDT' });
+          }
+          if (window.fbq && typeof window.fbq === 'function') {
+            window.fbq('track', 'InitiateCheckout', { content_ids: [String(el.value)], content_type: 'product', currency: 'BDT' });
           }
         });
       });

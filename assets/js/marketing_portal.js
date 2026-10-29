@@ -124,7 +124,7 @@ const MarketingPortal = {
                 target_url: targetSelect ? targetSelect.value : '', utm_source: sourceInput ? sourceInput.value : '',
                 utm_medium: mediumInput ? mediumInput.value : '', utm_campaign: campaignInput.value.trim(), full_utm_url: previewEl.value
             };
-            const res = await fetch('api.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+            const res = await fetch('/marketing/api.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
             const data = await res.json();
             if (data.success) {
                 this.toast('UTM ক্যাম্পেইন সফলভাবে সেভ হয়েছে!', 'success');
@@ -146,7 +146,7 @@ const MarketingPortal = {
         obj.action = 'save_spend';
 
         try {
-            const res = await fetch('api.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(obj) });
+            const res = await fetch('/marketing/api.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(obj) });
             const data = await res.json();
             if (data.success) {
                 this.toast('বিজ্ঞাপন খরচ সফলভাবে সেভ হয়েছে!', 'success');

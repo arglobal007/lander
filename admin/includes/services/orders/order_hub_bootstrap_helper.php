@@ -96,10 +96,10 @@ class OrderHubBootstrapHelper
 
         return FastTransientCache::remember("orders_dropdowns_t{$activeTenantId}", 60, function() use ($pdo, $scope, $activeTenantId) {
             return [
-                'employees' => !empty($scope['is_admin']) ? lander_orders_collect_employees($pdo) : [],
-                'landing_pages' => lander_orders_collect_landing_pages($pdo),
+                'employees' => !empty($scope['is_admin']) ? lander_orders_collect_employees($pdo, $activeTenantId) : [],
+                'landing_pages' => lander_orders_collect_landing_pages($pdo, $activeTenantId),
                 'fb_pages' => ManualOrderService::getFbPages($pdo, $activeTenantId),
-                'products' => lander_orders_collect_products($pdo),
+                'products' => lander_orders_collect_products($pdo, $activeTenantId),
             ];
         });
     }
@@ -130,7 +130,8 @@ class OrderHubBootstrapHelper
         array $scope,
         array $options,
         string $csrfToken,
-        array $enabledCouriers
+        array $enabledCouriers,
+        ?array $crossTenant = null
     ): array {
         return [
             'filters' => $filters,
@@ -148,6 +149,7 @@ class OrderHubBootstrapHelper
             'options' => $options,
             'csrf' => $csrfToken,
             'enabled_couriers' => $enabledCouriers,
+            'cross_tenant' => $crossTenant,
         ];
     }
 

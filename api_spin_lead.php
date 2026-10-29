@@ -48,7 +48,15 @@ if ($action === 'subscribe_push') {
 }
 
 // Default action: Record Spin Wheel Lead
-$phone = trim((string)($data['phone'] ?? ''));
+$rawPhone = trim((string)($data['phone'] ?? ''));
+$cleanPhone = str_replace(['০','১','২','৩','৪','৫','৬','৭','৮','৯'], ['0','1','2','3','4','5','6','7','8','9'], $rawPhone);
+$phone = preg_replace('/\D+/', '', $cleanPhone);
+if (str_starts_with($phone, '880') && strlen($phone) === 13) {
+    $phone = substr($phone, 2);
+}
+if (strlen($phone) === 10 && str_starts_with($phone, '1')) {
+    $phone = '0' . $phone;
+}
 $name = trim((string)($data['name'] ?? ''));
 $code = trim((string)($data['code'] ?? $data['prize_code'] ?? 'SPIN50'));
 $label = trim((string)($data['label'] ?? $data['prize_label'] ?? '৳৫০ স্পেশাল ছাড়'));

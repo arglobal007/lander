@@ -51,8 +51,8 @@ if (!is_file($landingPath) || !is_readable($landingPath)) {
 $activeHostTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
 try {
     $pdo = baby_katha_db();
-    $pageTenantStmt = $pdo->prepare('SELECT tenant_id FROM landing_pages WHERE filename = ? LIMIT 1');
-    $pageTenantStmt->execute([$safeFilename]);
+    $pageTenantStmt = $pdo->prepare('SELECT tenant_id FROM landing_pages WHERE filename = ? ORDER BY (tenant_id = ?) DESC LIMIT 1');
+    $pageTenantStmt->execute([$safeFilename, $activeHostTenantId]);
     $pageTenantId = $pageTenantStmt->fetchColumn();
 
     if ($pageTenantId !== false && $pageTenantId !== null) {
@@ -60,7 +60,9 @@ try {
         $isSuperAdmin = !empty($_SESSION['admin_user']) && (($_SESSION['admin_user']['role'] ?? '') === 'super_admin' || ($_SESSION['admin_user']['email'] ?? '') === 'aminurverifyfbid@gmail.com');
         $hasPreviewKey = !empty($_GET['preview']) || !empty($_GET['token']);
 
-        if ($pageTenantId !== $activeHostTenantId && !$isSuperAdmin && !$hasPreviewKey) {
+        // Only enforce strict cross-store isolation between separate custom child domains (activeHostTenantId > 1)
+        // The master platform host (activeHostTenantId === 1) is authorized to run/host all campaign landing pages
+        if ($activeHostTenantId > 1 && $pageTenantId > 1 && $pageTenantId !== $activeHostTenantId && !$isSuperAdmin && !$hasPreviewKey) {
             http_response_code(404);
             $custom404 = LANDER_ROOT_PATH . '/404.php';
             if (is_file($custom404)) { require $custom404; } else { echo 'Landing page not found.'; }

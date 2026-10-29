@@ -48,8 +48,12 @@
 
     function extractQuantity(line) {
         const en = bnToEnDigits(line).toLowerCase();
-        const m = en.match(/(?:^|\s)(?:x|×|qty[:\s=]*|পরিমাণ[:\s=]*)(\d{1,3})(?:\s|$|pcs|pc|piece)/i)
-            || en.match(/(\d{1,3})\s*(?:pcs|pc|piece|টি|টা)\b/i);
+        const explicitQty = en.match(/(?:^|\s)(?:qty|quantity|পরিমাণ|অর্ডার|order)\s*[:：\-=]?\s*(\d{1,3})/i);
+        if (explicitQty) return parseInt(explicitQty[1], 10);
+        const mult = en.match(/(?:^|\s)(?:x|×)\s*(\d{1,2})(?:\s|[.,;।\-=]|$)/i);
+        if (mult) return parseInt(mult[1], 10);
+        if (/(?:diaper|pant|ডায়াপার|ডায়পার|ডায়াপার|dp|ডিপি)/i.test(en)) return 1;
+        const m = en.match(/(?:^|\D)(\d{1,3})\s*(?:টি|টা|প্যাকেট|জোড়া|জোড়া|বক্স|সেট|packs?|boxes|sets?|pairs?)(?:\s|[.,;।\-=]|$)/i);
         return m ? parseInt(m[1], 10) : null;
     }
 

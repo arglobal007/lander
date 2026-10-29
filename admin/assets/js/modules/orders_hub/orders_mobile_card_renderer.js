@@ -46,7 +46,26 @@
 
             container.innerHTML = '';
             if (!orders.length) {
-                container.innerHTML = '<div class="p-8 text-center text-xs font-semibold text-slate-400 bg-slate-50/50 rounded-2xl border border-dashed border-slate-200">কোনো অর্ডার পাওয়া যায়নি।</div>';
+                if (state?.crossTenant) {
+                    const ct = state.crossTenant;
+                    container.innerHTML = `<div class="p-6 text-center rounded-2xl bg-amber-50 border border-amber-200/90 shadow-2xs space-y-2">
+                        <div class="w-10 h-10 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mx-auto text-base">
+                            <i class="fa-solid fa-store"></i>
+                        </div>
+                        <h4 class="text-xs font-black text-slate-800">বর্তমান স্টোরে অর্ডারটি পাওয়া যায়নি</h4>
+                        <p class="text-[11px] text-slate-600">
+                            তবে অর্ডার <strong>#${ct.order_number || ''}</strong> আপনার <span class="font-bold text-orange-600">${ct.tenant_name || 'অন্য'}</span> স্টোরে রয়েছে!
+                        </p>
+                        <div class="pt-1">
+                            <a href="superadmin/switch_tenant.php?tenant_id=${ct.tenant_id}&redirect=admin/orders.php?search=${encodeURIComponent(ct.order_number || '')}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-orange-600 text-white text-[11px] font-bold shadow-xs">
+                                <span>${ct.tenant_name}-এ স্যুইচ করুন</span>
+                                <i class="fa-solid fa-arrow-right text-[9px]"></i>
+                            </a>
+                        </div>
+                    </div>`;
+                } else {
+                    container.innerHTML = '<div class="p-8 text-center text-xs font-semibold text-slate-400 bg-slate-50/50 rounded-2xl border border-dashed border-slate-200">কোনো অর্ডার পাওয়া যায়নি।</div>';
+                }
                 return;
             }
 
