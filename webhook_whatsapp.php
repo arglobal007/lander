@@ -28,7 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         $expectedToken = $_ENV['META_WEBHOOK_VERIFY_TOKEN'];
     }
 
-    if ($mode === 'subscribe' && ($token === $expectedToken || !empty($token))) {
+    if ($mode === 'subscribe' && !empty($token) && hash_equals($expectedToken, (string)$token)) {
         http_response_code(200);
         header('Content-Type: text/plain');
         echo $challenge;
@@ -47,6 +47,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         http_response_code(200);
         echo "EMPTY_PAYLOAD";
         exit;
+    }
+
+    $appSecret = !empty($_ENV['META_APP_SECRET']) ? (string)$_ENV['META_APP_SECRET'] : '';
+    if ($appSecret !== '') {
+        $hubSig = (string)($_SERVER['HTTP_X_HUB_SIGNATURE_256'] ?? '');
+        $expected = 'sha256=' . hash_hmac('sha256', (string)$rawInput, $appSecret);
+        if (!hash_equals($expected, $hubSig)) {
+            http_response_code(401);
+            echo "INVALID_SIGNATURE";
+            exit;
+        }
     }
 
     $payload = json_decode($rawInput, true);

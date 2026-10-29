@@ -55,15 +55,19 @@ $pageTitle = lander_t('track_parcel_title', 'Track Your Parcel', 'অর্ড�
             </p>
 
             <!-- Search Form -->
-            <form method="GET" action="track.php" class="mt-6 flex flex-col sm:flex-row gap-2">
+            <form role="search" method="GET" action="track.php" class="mt-6 flex flex-col sm:flex-row gap-2">
                 <div class="relative flex-1">
+                    <label for="track_search_input" class="sr-only" data-i18n="track_input_label"><?= lander_t('track_input_label', 'Track by phone number or order code', 'মোবাইল নম্বর বা অর্ডার কোড দিয়ে ট্র্যাক করুন') ?></label>
                     <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-neutral-400"></i>
                     <input 
                         type="text" 
+                        id="track_search_input"
                         name="q" 
                         value="<?= htmlspecialchars($query) ?>" 
+                        aria-label="<?= htmlspecialchars(lander_t('track_input_ph', 'e.g. 01712345678 or #ORD-XXXXXX', 'যেমন: 01712345678 অথবা #ORD-XXXXXX')) ?>"
                         placeholder="<?= htmlspecialchars(lander_t('track_input_ph', 'e.g. 01712345678 or #ORD-XXXXXX', 'যেমন: 01712345678 অথবা #ORD-XXXXXX')) ?>" 
                         data-i18n-placeholder="track_input_ph"
+                        autocomplete="off"
                         oninput="this.value = this.value.replace(/[০-৯]/g, function(d){ return {'০':'0','১':'1','২':'2','৩':'3','৪':'4','৫':'5','৬':'6','৭':'7','৮':'8','৯':'9'}[d] || d; });"
                         required
                         class="w-full pl-11 pr-4 py-3 bg-white border border-neutral-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500 shadow-sm"

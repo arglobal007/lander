@@ -110,7 +110,10 @@ $waInvoiceUrl = 'https://wa.me/' . $waPhone . '?text=' . rawurlencode('আসস
             body { background: #fff !important; padding: 0 !important; color: #000 !important; }
             .memo-container { box-shadow: none !important; border: 1px solid #cbd5e1 !important; width: 100% !important; max-width: 100% !important; margin: 0 !important; border-radius: 0 !important; }
         }
-        .thermal-active { max-width: 80mm !important; font-size: 11px !important; margin: 0 auto !important; }
+        .thermal-active { max-width: 80mm !important; font-size: 11px !important; margin: 0 auto !important; padding: 12px !important; }
+        .thermal-active .header-flex { flex-direction: column !important; align-items: flex-start !important; gap: 8px !important; }
+        .thermal-active .header-badge { text-align: left !important; }
+        .thermal-active th, .thermal-active td { padding-left: 6px !important; padding-right: 6px !important; }
         .thermal-active .hide-thermal { display: none !important; }
     </style>
 </head>
@@ -125,14 +128,14 @@ $waInvoiceUrl = 'https://wa.me/' . $waPhone . '?text=' . rawurlencode('আসস
         </div>
         <div class="flex items-center gap-2">
             <a href="<?= htmlspecialchars($waInvoiceUrl) ?>" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-sm transition flex items-center gap-1.5"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
-            <button onclick="toggleThermal()" id="thermalBtn" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition"><i class="fa-solid fa-receipt mr-1"></i> POS 80mm</button>
-            <button onclick="window.print()" class="px-4 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold shadow-sm transition flex items-center gap-1.5 cursor-pointer"><i class="fa-solid fa-print"></i> প্রিন্ট / PDF</button>
+            <button onclick="toggleThermal()" id="thermalBtn" type="button" aria-label="Toggle POS 80mm Thermal Receipt View" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition"><i class="fa-solid fa-receipt mr-1"></i> POS 80mm</button>
+            <button onclick="window.print()" type="button" aria-label="Print Invoice or Save PDF" class="px-4 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold shadow-sm transition flex items-center gap-1.5 cursor-pointer"><i class="fa-solid fa-print"></i> প্রিন্ট / PDF</button>
         </div>
     </div>
 
     <!-- Main Memo Container -->
     <div id="memoCard" class="memo-container w-full max-w-2xl bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-8 relative overflow-hidden transition-all duration-200">
-        <div class="flex items-start justify-between border-b border-slate-200 pb-5 mb-5">
+        <div class="flex items-start justify-between border-b border-slate-200 pb-5 mb-5 header-flex">
             <div>
                 <div class="flex items-center gap-2">
                     <div class="w-8 h-8 rounded-lg bg-rose-600 flex items-center justify-center text-white font-extrabold text-lg"><?= $logoLetter ?></div>
@@ -141,7 +144,7 @@ $waInvoiceUrl = 'https://wa.me/' . $waPhone . '?text=' . rawurlencode('আসস
                 <p class="text-xs text-slate-500 mt-1">কাস্টমার কেয়ার: <?= $supportPhone ?> | <?= $supportEmail ?></p>
                 <p class="text-xs text-slate-500">Dhaka, Bangladesh</p>
             </div>
-            <div class="text-right">
+            <div class="text-right header-badge">
                 <span class="inline-block px-3 py-1 text-xs font-extrabold uppercase tracking-wider bg-rose-50 text-rose-700 border border-rose-200 rounded-lg">CUSTOMER CASH MEMO</span>
                 <p class="text-xs text-slate-500 mt-1.5">অর্ডার নং: <strong class="text-slate-800 font-mono"><?= $orderNumber ?></strong></p>
                 <p class="text-xs text-slate-400">তারিখ: <?= $orderDate ?></p>

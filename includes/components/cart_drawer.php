@@ -34,7 +34,7 @@ $drawerStoreName = $drawerStoreInfo['name'] ?? 'Online Shop';
       </div>
     </div>
 
-    <button id="close-cart-drawer" type="button" class="grid h-9 w-9 place-items-center rounded-full text-neutral-500 hover:bg-neutral-100 hover:text-neutral-800 transition-colors">
+    <button id="close-cart-drawer" type="button" aria-label="<?= htmlspecialchars(lander_t('close_cart', 'Close shopping bag', 'শপিং ব্যাগ বন্ধ করুন')) ?>" title="<?= htmlspecialchars(lander_t('close_cart', 'Close shopping bag', 'শপিং ব্যাগ বন্ধ করুন')) ?>" class="grid h-9 w-9 place-items-center rounded-full text-neutral-500 hover:bg-neutral-100 hover:text-neutral-800 transition-colors">
       <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
       </svg>

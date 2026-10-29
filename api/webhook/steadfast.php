@@ -24,6 +24,19 @@ if (json_last_error() !== JSON_ERROR_NONE) {
     exit;
 }
 
+// Optional Secret Token Validation Gate
+require_once __DIR__ . '/../../admin/includes/courier/CourierHelper.php';
+$cSettings = CourierHelper::get_settings();
+$expectedSecret = (string)($cSettings['couriers']['steadfast']['webhook_secret'] ?? '');
+if ($expectedSecret !== '') {
+    $incomingSecret = $_SERVER['HTTP_X_STEADFAST_SECRET'] ?? ($_GET['secret'] ?? ($_GET['token'] ?? ''));
+    if (empty($incomingSecret) || !hash_equals($expectedSecret, (string)$incomingSecret)) {
+        http_response_code(401);
+        echo json_encode(['status' => 'error', 'message' => 'Unauthorized: Invalid or missing webhook secret']);
+        exit;
+    }
+}
+
 // Log webhook for debugging (optional, remove in production if high volume)
 // file_put_contents(__DIR__ . '/steadfast_webhook.log', date('Y-m-d H:i:s') . " - " . $rawInput . "\n", FILE_APPEND);
 
@@ -35,9 +48,9 @@ if ($notificationType === 'delivery_status') {
     $invoice = $data['invoice'] ?? ''; // This might be our order number or ID
     $status = strtolower($data['status'] ?? '');
     
-    if (!$consignmentId || !$invoice) {
+    if (!$consignmentId) {
         http_response_code(400);
-        echo json_encode(['status' => 'error', 'message' => 'Missing consignment_id or invoice']);
+        echo json_encode(['status' => 'error', 'message' => 'Missing consignment_id']);
         exit;
     }
 
@@ -66,12 +79,44 @@ if ($notificationType === 'delivery_status') {
             require_once __DIR__ . '/../../includes/services/courier_dispatch_service.php';
             CourierDispatchService::ensureSchema($pdo);
 
-            // Find order by consignment_id or invoice (order_number/id)
-            $stmt = $pdo->prepare("SELECT id, order_number, status, delivery_attempt FROM orders WHERE consignment_id = ? OR order_number = ? OR id = ? LIMIT 1");
-            $stmt->execute([(string)$consignmentId, $invoice, (int)$invoice]);
+            // 1. Multi-key order resolution (consignment_id -> invoice -> order_id -> customer_phone)
+            $order = null;
+            $stmt = $pdo->prepare("SELECT id, order_number, status, delivery_attempt, consignment_id, courier_provider, customer_phone FROM orders WHERE consignment_id = ? LIMIT 1");
+            $stmt->execute([(string)$consignmentId]);
             $order = $stmt->fetch(PDO::FETCH_ASSOC);
 
+            if (!$order && !empty($invoice)) {
+                $rawInv = trim((string)$invoice);
+                $numOnly = preg_replace('/\D+/', '', $rawInv);
+
+                // Match order_number or numeric id
+                if ($numOnly !== '' && (int)$numOnly > 0) {
+                    $stmt = $pdo->prepare("SELECT id, order_number, status, delivery_attempt, consignment_id, courier_provider, customer_phone FROM orders WHERE order_number = ? OR id = ? LIMIT 1");
+                    $stmt->execute([$rawInv, (int)$numOnly]);
+                } else {
+                    $stmt = $pdo->prepare("SELECT id, order_number, status, delivery_attempt, consignment_id, courier_provider, customer_phone FROM orders WHERE order_number = ? LIMIT 1");
+                    $stmt->execute([$rawInv]);
+                }
+                $order = $stmt->fetch(PDO::FETCH_ASSOC);
+
+                // Fallback: If invoice contains customer phone number (external manual booking)
+                if (!$order && strlen($numOnly) >= 10) {
+                    $cleanPhone = substr($numOnly, -11);
+                    $stmt = $pdo->prepare("SELECT id, order_number, status, delivery_attempt, consignment_id, courier_provider, customer_phone FROM orders WHERE RIGHT(REGEXP_REPLACE(customer_phone, '[^0-9]', ''), 11) = ? AND (consignment_id IS NULL OR consignment_id = '' OR consignment_id = ?) ORDER BY id DESC LIMIT 1");
+                    $stmt->execute([$cleanPhone, (string)$consignmentId]);
+                    $order = $stmt->fetch(PDO::FETCH_ASSOC);
+                }
+            }
+
             if ($order) {
+                // Auto-bind consignment ID & provider if booked externally
+                $wasExternal = false;
+                if (empty($order['consignment_id'])) {
+                    $wasExternal = true;
+                    $pdo->prepare("UPDATE orders SET consignment_id = ?, courier_tracking_code = ?, courier_provider = 'steadfast', dispatched_at = COALESCE(dispatched_at, NOW()) WHERE id = ?")
+                        ->execute([(string)$consignmentId, (string)$consignmentId, (int)$order['id']]);
+                }
+
                 // Determine delivery attempt update
                 $attemptSql = "";
                 if (in_array($status, ['assigned_for_delivery', 'out_for_delivery', 'delivering'], true)) {
@@ -85,9 +130,9 @@ if ($notificationType === 'delivery_status') {
                 if ($newStatus === 'return_received') {
                     require_once __DIR__ . '/../../includes/services/return_verification_service.php';
                     ReturnVerificationService::intakeReturn($pdo, (int)$order['id'], 'Steadfast Webhook');
-                    $pdo->prepare("UPDATE orders SET delivery_attempt = GREATEST(3, COALESCE(delivery_attempt, 2) + 1), last_attempt_at = NOW() WHERE id = ?")->execute([$order['id']]);
+                    $pdo->prepare("UPDATE orders SET delivery_attempt = GREATEST(3, COALESCE(delivery_attempt, 2) + 1), last_attempt_at = NOW(), last_synced_at = NOW() WHERE id = ?")->execute([$order['id']]);
                 } else {
-                    $updateStmt = $pdo->prepare("UPDATE orders SET status = ?, courier_status = ?{$attemptSql} WHERE id = ?");
+                    $updateStmt = $pdo->prepare("UPDATE orders SET status = ?, courier_status = ?{$attemptSql}, last_synced_at = NOW() WHERE id = ?");
                     $updateStmt->execute([$newStatus, $status, $order['id']]);
                 }
                 
@@ -102,11 +147,12 @@ if ($notificationType === 'delivery_status') {
 
                 // Add note in order_notes
                 $trackingMsg = trim((string)($data['tracking_message'] ?? ''));
-                $note = "Steadfast Webhook: স্ট্যাটাস আপডেট -> " . strtoupper($status) . ($trackingMsg !== '' ? " ({$trackingMsg})" : '');
+                $extLabel = $wasExternal ? ' [Auto-Bound External Booking]' : '';
+                $note = "Steadfast Webhook{$extLabel}: স্ট্যাটাস আপডেট -> " . strtoupper($status) . ($trackingMsg !== '' ? " ({$trackingMsg})" : '');
                 $noteStmt = $pdo->prepare("INSERT INTO order_notes (order_id, admin_id, note, created_at) VALUES (?, 1, ?, NOW())");
                 $noteStmt->execute([$order['id'], $note]);
 
-                echo json_encode(['status' => 'success', 'message' => 'Order status updated']);
+                echo json_encode(['status' => 'success', 'message' => 'Order status updated', 'auto_bound' => $wasExternal]);
                 exit;
             } else {
                 http_response_code(404);

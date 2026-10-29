@@ -23,6 +23,20 @@ if (json_last_error() !== JSON_ERROR_NONE || !is_array($data)) {
     exit;
 }
 
+// Optional Signature / Token Validation Gate
+require_once __DIR__ . '/../../admin/includes/courier/CourierHelper.php';
+$cSettings = CourierHelper::get_settings();
+$pathaoSecret = (string)($cSettings['couriers']['pathao']['webhook_secret'] ?? '');
+if ($pathaoSecret !== '') {
+    $incomingSig = $_SERVER['HTTP_X_PATHAO_SIGNATURE'] ?? ($_GET['secret'] ?? ($_GET['token'] ?? ''));
+    $expectedSig = hash_hmac('sha256', (string)$rawInput, $pathaoSecret);
+    if (empty($incomingSig) || (!hash_equals($expectedSig, (string)$incomingSig) && !hash_equals($pathaoSecret, (string)$incomingSig))) {
+        http_response_code(401);
+        echo json_encode(['status' => 'error', 'message' => 'Unauthorized: Invalid Pathao signature or token']);
+        exit;
+    }
+}
+
 $consignmentId = (string)($data['consignment_id'] ?? ($data['data']['consignment_id'] ?? ''));
 $merchantOrderId = (string)($data['merchant_order_id'] ?? ($data['data']['merchant_order_id'] ?? ''));
 $rawStatus = (string)($data['order_status'] ?? ($data['data']['order_status'] ?? ($data['event'] ?? '')));
@@ -48,21 +62,59 @@ $statusMap = [
     'picked'                => 'courier',
     'pickup_requested'      => 'courier',
     'pending'               => 'courier',
+    'hold'                  => 'on_hold',
     'order_delivered'       => 'delivered',
     'order_returned'        => 'returned',
 ];
 
 $newStatus = $statusMap[$normStatus] ?? 'courier';
+$riderName = trim((string)($data['rider_name'] ?? ($data['data']['rider_name'] ?? '')));
+$riderPhone = trim((string)($data['rider_phone'] ?? ($data['data']['rider_phone'] ?? '')));
 
 try {
     $pdo = baby_katha_db();
     CourierDispatchService::ensureSchema($pdo);
 
-    $stmt = $pdo->prepare("SELECT id, order_number, status, delivery_attempt FROM orders WHERE consignment_id = ? OR order_number = ? LIMIT 1");
-    $stmt->execute([$consignmentId, $merchantOrderId]);
-    $order = $stmt->fetch(PDO::FETCH_ASSOC);
+    // 1. Multi-key order resolution (consignment_id -> merchant_order_id -> numeric id -> customer_phone)
+    $order = null;
+    if ($consignmentId !== '') {
+        $stmt = $pdo->prepare("SELECT id, order_number, status, delivery_attempt, consignment_id, courier_provider, customer_phone FROM orders WHERE consignment_id = ? LIMIT 1");
+        $stmt->execute([$consignmentId]);
+        $order = $stmt->fetch(PDO::FETCH_ASSOC);
+    }
+
+    if (!$order && $merchantOrderId !== '') {
+        $rawInv = trim($merchantOrderId);
+        $numOnly = preg_replace('/\D+/', '', $rawInv);
+
+        // Match order_number or numeric id
+        if ($numOnly !== '' && (int)$numOnly > 0) {
+            $stmt = $pdo->prepare("SELECT id, order_number, status, delivery_attempt, consignment_id, courier_provider, customer_phone FROM orders WHERE order_number = ? OR id = ? LIMIT 1");
+            $stmt->execute([$rawInv, (int)$numOnly]);
+        } else {
+            $stmt = $pdo->prepare("SELECT id, order_number, status, delivery_attempt, consignment_id, courier_provider, customer_phone FROM orders WHERE order_number = ? LIMIT 1");
+            $stmt->execute([$rawInv]);
+        }
+        $order = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        // Fallback: If merchant_order_id contains customer phone number (external manual booking)
+        if (!$order && strlen($numOnly) >= 10) {
+            $cleanPhone = substr($numOnly, -11);
+            $stmt = $pdo->prepare("SELECT id, order_number, status, delivery_attempt, consignment_id, courier_provider, customer_phone FROM orders WHERE RIGHT(REGEXP_REPLACE(customer_phone, '[^0-9]', ''), 11) = ? AND (consignment_id IS NULL OR consignment_id = '' OR consignment_id = ?) ORDER BY id DESC LIMIT 1");
+            $stmt->execute([$cleanPhone, $consignmentId]);
+            $order = $stmt->fetch(PDO::FETCH_ASSOC);
+        }
+    }
 
     if ($order) {
+        // Auto-bind consignment ID & provider if booked externally
+        $wasExternal = false;
+        if (empty($order['consignment_id']) && $consignmentId !== '') {
+            $wasExternal = true;
+            $pdo->prepare("UPDATE orders SET consignment_id = ?, courier_tracking_code = ?, courier_provider = 'pathao', dispatched_at = COALESCE(dispatched_at, NOW()) WHERE id = ?")
+                ->execute([$consignmentId, $consignmentId, (int)$order['id']]);
+        }
+
         $attemptSql = "";
         if (in_array($normStatus, ['assigned_for_delivery', 'out_for_delivery'], true)) {
             $attemptSql = ", delivery_attempt = CASE WHEN (delivery_attempt IS NULL OR delivery_attempt = 0) THEN 1 ELSE delivery_attempt END, assigned_for_delivery_at = COALESCE(assigned_for_delivery_at, NOW()), last_attempt_at = NOW()";
@@ -72,13 +124,25 @@ try {
             $attemptSql = ", delivery_attempt = GREATEST(3, COALESCE(delivery_attempt, 2) + 1), last_attempt_at = NOW()";
         }
 
+        $riderSql = "";
+        $updateParams = [$newStatus, $rawStatus];
+        if ($riderName !== '') {
+            $riderSql .= ", rider_name = ?";
+            $updateParams[] = $riderName;
+        }
+        if ($riderPhone !== '') {
+            $riderSql .= ", rider_phone = ?";
+            $updateParams[] = $riderPhone;
+        }
+        $updateParams[] = $order['id'];
+
         if ($newStatus === 'return_received') {
             require_once __DIR__ . '/../../includes/services/return_verification_service.php';
             ReturnVerificationService::intakeReturn($pdo, (int)$order['id'], 'Pathao Webhook');
-            $pdo->prepare("UPDATE orders SET delivery_attempt = GREATEST(3, COALESCE(delivery_attempt, 2) + 1), last_attempt_at = NOW() WHERE id = ?")->execute([$order['id']]);
+            $pdo->prepare("UPDATE orders SET delivery_attempt = GREATEST(3, COALESCE(delivery_attempt, 2) + 1), last_attempt_at = NOW(), last_synced_at = NOW() WHERE id = ?")->execute([$order['id']]);
         } else {
-            $updateStmt = $pdo->prepare("UPDATE orders SET status = ?, courier_status = ?{$attemptSql} WHERE id = ?");
-            $updateStmt->execute([$newStatus, $rawStatus, $order['id']]);
+            $updateStmt = $pdo->prepare("UPDATE orders SET status = ?, courier_status = ?{$attemptSql}{$riderSql}, last_synced_at = NOW() WHERE id = ?");
+            $updateStmt->execute($updateParams);
         }
 
         CourierDispatchService::logAction($pdo, (int)$order['id'], 'pathao', $consignmentId, $consignmentId, 'webhook', $rawStatus, 'Pathao Webhook');
@@ -89,11 +153,12 @@ try {
             AffiliatePartnerService::syncOrderStatusCommissions($pdo, (int)$order['id'], $newStatus);
         }
 
-        $note = "Pathao Webhook: স্ট্যাটাস আপডেট -> " . strtoupper($rawStatus);
+        $extLabel = $wasExternal ? ' [Auto-Bound External Booking]' : '';
+        $note = "Pathao Webhook{$extLabel}: স্ট্যাটাস আপডেট -> " . strtoupper($rawStatus);
         $noteStmt = $pdo->prepare("INSERT INTO order_notes (order_id, admin_id, note, created_at) VALUES (?, 1, ?, NOW())");
         $noteStmt->execute([$order['id'], $note]);
 
-        echo json_encode(['status' => 'success', 'message' => 'Pathao status updated']);
+        echo json_encode(['status' => 'success', 'message' => 'Pathao status updated', 'auto_bound' => $wasExternal]);
         exit;
     } else {
         // Autonomous Ingestion: Auto-fetch and create order from Pathao API

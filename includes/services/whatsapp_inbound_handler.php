@@ -42,17 +42,34 @@ class WhatsAppInboundHandler
 
             $custName = $contactMap[$fromWaId] ?? "গ্রাহক (+{$fromWaId})";
             $type = $msg['type'] ?? 'text';
-            $text = ($type === 'text') ? trim((string)($msg['text']['body'] ?? ''))
-                : (($type === 'button') ? trim((string)($msg['button']['text'] ?? ''))
-                : (($type === 'interactive') ? trim((string)($msg['interactive']['button_reply']['title'] ?? ''))
-                : '[' . $type . ' পাঠানো হয়েছে]'));
+            $replyId = '';
+            if ($type === 'button') {
+                $text = trim((string)($msg['button']['text'] ?? ''));
+                $replyId = trim((string)($msg['button']['payload'] ?? ''));
+            } elseif ($type === 'interactive') {
+                $btnReply = $msg['interactive']['button_reply'] ?? null;
+                $listReply = $msg['interactive']['list_reply'] ?? null;
+                if ($btnReply) {
+                    $text = trim((string)($btnReply['title'] ?? ''));
+                    $replyId = trim((string)($btnReply['id'] ?? ''));
+                } elseif ($listReply) {
+                    $text = trim((string)($listReply['title'] ?? ''));
+                    $replyId = trim((string)($listReply['id'] ?? ''));
+                } else {
+                    $text = '[' . $type . ' পাঠানো হয়েছে]';
+                }
+            } elseif ($type === 'text') {
+                $text = trim((string)($msg['text']['body'] ?? ''));
+            } else {
+                $text = '[' . $type . ' পাঠানো হয়েছে]';
+            }
 
             if ($text === '') {
                 continue;
             }
 
             $convId = InboxService::recordInboundMessage($pdo, $tenantId, 'whatsapp', $fromWaId, $custName, $text, [
-                'wa_id' => $fromWaId, 'wa_mid' => $msg['id'] ?? null, 'type' => $type
+                'wa_id' => $fromWaId, 'wa_mid' => $msg['id'] ?? null, 'type' => $type, 'reply_id' => $replyId
             ]);
 
             $cStmt = $pdo->prepare("SELECT ai_mode FROM `inbox_conversations` WHERE id = ? LIMIT 1");
@@ -60,7 +77,7 @@ class WhatsAppInboundHandler
             $aiMode = $cStmt->fetchColumn() ?: 'ai_active';
 
             require_once __DIR__ . '/whatsapp_order_verifier_service.php';
-            $orderVerResult = WhatsAppOrderVerifierService::processCustomerResponse($pdo, $tenantId, $fromWaId, $text);
+            $orderVerResult = WhatsAppOrderVerifierService::processCustomerResponse($pdo, $tenantId, $fromWaId, $text, $replyId);
 
             $aiReply = null;
             if ($orderVerResult !== null && !empty($orderVerResult['reply'])) {

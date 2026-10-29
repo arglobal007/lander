@@ -106,8 +106,9 @@ $isCleared = in_array((string)($order['rto_hold_status'] ?? ''), ['cleared', 'ad
             </div>
             <h2 class="text-lg font-bold text-slate-900 mb-1">অর্ডার খুঁজে পাওয়া যায়নি</h2>
             <p class="text-xs text-slate-500 mb-5">দয়া করে সঠিক পেমেন্ট লিংক ব্যবহার করুন অথবা আপনার অর্ডার নম্বর দিয়ে খুঁজুন।</p>
-            <form method="GET" class="flex gap-2">
-                <input type="text" name="order" placeholder="অর্ডার নং (উদা: #AR-12345)" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-orange-500 outline-none" required>
+            <form role="search" method="GET" class="flex gap-2">
+                <label for="advance_order_search" class="sr-only">অর্ডার নম্বর দিয়ে খুঁজুন</label>
+                <input type="text" id="advance_order_search" aria-label="অর্ডার নম্বর (যেমন: #AR-12345)" autocomplete="off" name="order" placeholder="অর্ডার নং (উদা: #AR-12345)" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-orange-500 outline-none" required>
                 <button type="submit" class="bg-orange-600 hover:bg-orange-700 text-white px-5 py-2.5 rounded-xl text-sm font-semibold transition">খুঁজুন</button>
             </form>
         </div>

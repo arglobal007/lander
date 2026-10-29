@@ -180,7 +180,7 @@ class WhatsAppOrderVerifierService
     /**
      * Autonomously parse customer WhatsApp reply and execute order action.
      */
-    public static function processCustomerResponse(PDO $pdo, int $tenantId, string $phone, string $rawText): ?array
+    public static function processCustomerResponse(PDO $pdo, int $tenantId, string $phone, string $rawText, string $replyId = ''): ?array
     {
         self::ensureSchema($pdo);
         require_once __DIR__ . '/whatsapp_cloud_service.php';
@@ -205,18 +205,22 @@ class WhatsAppOrderVerifierService
         $currStatus = strtolower((string)$order['status']);
         $custName = trim((string)($order['customer_name'] ?? 'সম্মানিত গ্রাহক'));
         $normText = mb_strtolower(trim($rawText));
+        $normId = strtolower(trim($replyId));
 
         // 1. CONFIRMATION INTENT: '1', '১', 'yes', 'হ্যাঁ', 'কনফার্ম', 'confirm', 'ঠিক আছে', 'btn_confirm'
-        $isConfirm = preg_match('/^(1|১|yes|yeah|ha|haa|হাঁ|হ্যাঁ|কনফার্ম|কনফার্ম করুন|confirm|ঠিক আছে|ok|done|thik ache)$/iu', $normText)
+        $isConfirm = ($normId === 'btn_confirm')
+                  || preg_match('/^(1|১|yes|yeah|ha|haa|হাঁ|হ্যাঁ|কনফার্ম|কনফার্ম করুন|confirm|ঠিক আছে|ok|done|thik ache)$/iu', $normText)
                   || str_contains($normText, 'কনফার্ম') || str_contains($normText, 'confirm') || str_contains($normText, 'ঠিক আছে');
 
         // 2. CANCELLATION INTENT: '3', '৩', 'no', 'না', 'বাতিল', 'বাতিল করুন', 'cancel', 'btn_cancel'
-        $isCancel = preg_match('/^(3|৩|no|na|না|বাতিল|বাতিল করুন|cancel|cancel order|অর্ডার বাতিল|লাগবে না)$/iu', $normText)
+        $isCancel = ($normId === 'btn_cancel')
+                 || preg_match('/^(3|৩|no|na|না|বাতিল|বাতিল করুন|cancel|cancel order|অর্ডার বাতিল|লাগবে না)$/iu', $normText)
                  || str_contains($normText, 'বাতিল') || str_contains($normText, 'লাগবে না') || str_contains($normText, 'cancel');
 
-        // 3. ADDRESS CHANGE INTENT: '2', '২', 'ঠিকানা', 'ঠিকানা পরিবর্তন', 'address', 'btn_address_change'
-        $isAddrChange = preg_match('/^(2|২|ঠিকানা|ঠিকানা পরিবর্তন|address|change address)$/iu', $normText)
-                     || str_contains($normText, 'ঠিকানা পরিবর্তন');
+        // 3. ADDRESS CHANGE INTENT: '2', '২', 'ঠিকানা', 'ঠিকানা পরিবর্তন', 'ঠিকানা বদল', 'address', 'btn_address_change'
+        $isAddrChange = ($normId === 'btn_address_change')
+                     || preg_match('/^(2|২|ঠিকানা|ঠিকানা পরিবর্তন|ঠিকানা বদল|address|change address)$/iu', $normText)
+                     || str_contains($normText, 'ঠিকানা পরিবর্তন') || str_contains($normText, 'ঠিকানা বদল') || str_contains($normText, 'নতুন ঠিকানা');
 
         if ($isConfirm) {
             $pdo->prepare("UPDATE `orders` SET `status` = 'Confirmed', `wa_verification_status` = 'confirmed', `wa_verified_at` = NOW() WHERE id = ?")

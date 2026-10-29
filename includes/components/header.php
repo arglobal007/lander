@@ -29,6 +29,7 @@ $isCustomStore = !empty($storeInfo['is_custom']);
 
       <!-- Search Bar -->
       <div class="mx-4 flex h-10 w-full min-w-0 max-w-xl shrink items-center gap-2 rounded-full border border-neutral-300 bg-neutral-50 px-4 transition-all focus-within:border-rose-500 focus-within:bg-white focus-within:ring-2 focus-within:ring-rose-500/15">
+        <label for="store-search-desktop" class="sr-only" data-i18n="search_placeholder"><?= lander_t('search_placeholder', 'Search products', 'পণ্য খুঁজুন') ?></label>
         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-neutral-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
         </svg>
@@ -108,6 +109,7 @@ $isCustomStore = !empty($storeInfo['is_custom']);
     <!-- Mobile Search -->
     <div class="px-4 pb-2">
       <div class="flex h-9 items-center gap-2 rounded-full border border-neutral-300 bg-neutral-50 px-3.5 focus-within:border-neutral-500 focus-within:bg-white focus-within:ring-2 focus-within:ring-black/5">
+        <label for="store-search-mobile" class="sr-only" data-i18n="search_placeholder"><?= lander_t('search_placeholder', 'Search products', 'পণ্য খুঁজুন') ?></label>
         <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-neutral-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
         </svg>

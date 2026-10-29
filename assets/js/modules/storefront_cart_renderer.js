@@ -41,12 +41,12 @@
                         <h4 class="text-xs font-bold text-neutral-900 truncate">${item.title}</h4>
                         <div class="text-xs font-black text-rose-600 mt-0.5">৳${item.price.toLocaleString()}</div>
                         <div class="flex items-center gap-2 mt-1.5">
-                            <button type="button" class="cart-qty-btn grid h-6 w-6 place-items-center rounded-md border border-neutral-300 text-neutral-700 hover:bg-neutral-100" data-id="${item.id}" data-delta="-1">-</button>
+                            <button type="button" class="cart-qty-btn grid h-6 w-6 place-items-center rounded-md border border-neutral-300 text-neutral-700 hover:bg-neutral-100" data-id="${item.id}" data-delta="-1" aria-label="Decrease quantity">-</button>
                             <span class="text-xs font-bold tabular-nums">${item.qty}</span>
-                            <button type="button" class="cart-qty-btn grid h-6 w-6 place-items-center rounded-md border border-neutral-300 text-neutral-700 hover:bg-neutral-100" data-id="${item.id}" data-delta="1">+</button>
+                            <button type="button" class="cart-qty-btn grid h-6 w-6 place-items-center rounded-md border border-neutral-300 text-neutral-700 hover:bg-neutral-100" data-id="${item.id}" data-delta="1" aria-label="Increase quantity">+</button>
                         </div>
                     </div>
-                    <button type="button" class="cart-remove-btn text-neutral-400 hover:text-rose-600 p-1" data-id="${item.id}">
+                    <button type="button" class="cart-remove-btn text-neutral-400 hover:text-rose-600 p-1" data-id="${item.id}" aria-label="Remove item" title="Remove item">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
                     </button>
                 </div>

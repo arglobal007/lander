@@ -123,6 +123,7 @@ $shopTheme = $store['theme_color'] ?? '#E11D48';
         <select 
           id="sort-select" 
           name="sort" 
+          aria-label="<?= htmlspecialchars(lander_t('sort_label', 'Sort by', 'সর্ট করুন')) ?>"
           onchange="this.form.submit()"
           class="h-9 rounded-xl border border-neutral-300 bg-white px-3 text-xs font-semibold text-neutral-800 focus:border-rose-500 focus:outline-none"
         >
