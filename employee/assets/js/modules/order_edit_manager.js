@@ -101,6 +101,8 @@ function openEditOrderModal(orderId) {
     }
     modal.scrollLeft = 0;
     modal.scrollTop = 0;
+    const form = document.getElementById('orderEditForm');
+    if (form) form.scrollTop = 0;
     document.body.classList.add('overflow-hidden');
 
     document.getElementById('editOrderId').value = orderId;
@@ -115,7 +117,6 @@ function openEditOrderModal(orderId) {
     modal.classList.remove('hidden');
     modal.classList.add('flex');
     modal.style.display = 'flex';
-    const form = document.getElementById('orderEditForm');
     if (form) form.scrollTop = 0;
 
     // 3. Autonomous Fetch with Auto-Heal & Retry
