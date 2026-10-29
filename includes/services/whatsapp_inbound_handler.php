@@ -84,6 +84,10 @@ class WhatsAppInboundHandler
                 $aiReply = $orderVerResult['reply'];
                 InboxService::sendMessage($pdo, $tenantId, $convId, 'ai', $aiReply);
                 WhatsAppCloudService::sendMessage($pdo, $tenantId, $fromWaId, $aiReply);
+                if (($orderVerResult['action'] ?? '') === 'agent_handover') {
+                    $pdo->prepare("UPDATE `inbox_conversations` SET `ai_mode` = 'human_agent', `status` = 'open' WHERE id = ?")
+                        ->execute([$convId]);
+                }
             } elseif ($aiMode === 'ai_active') {
                 $copilot = AiKnowledgeService::generateCoPilotSuggestions($pdo, $tenantId, [
                     ['sender_type' => 'customer', 'message_text' => $text]
