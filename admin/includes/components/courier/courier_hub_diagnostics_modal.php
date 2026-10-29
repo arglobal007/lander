@@ -51,7 +51,7 @@ declare(strict_types=1);
     </div>
 
     <div>
-        <label class="block font-bold text-slate-700 mb-1 text-xs">রিয়েল-টাইম ডায়াগনস্টিকস লগ ও JSON রেসপন্স</label>
+        <span class="block font-bold text-slate-700 mb-1 text-xs">রিয়েল-টাইম ডায়াগনস্টিকস লগ ও JSON রেসপন্স</span>
         <pre id="diag-console" class="p-4 rounded-xl bg-slate-900 text-emerald-400 font-mono text-xs overflow-x-auto max-h-60">// 'উভয় API টেস্ট করুন' বাটনে ক্লিক করলে লাইভ ডায়াগনস্টিকস রেসপন্স এখানে দেখা যাবে...</pre>
     </div>
 </div>
@@ -69,14 +69,14 @@ declare(strict_types=1);
                 <div class="text-[11px] text-rose-700">বাঘারপাড়া, খাজুরা বাজার, যশোর।</div>
             </div>
             <div>
-                <label class="block font-bold text-slate-700 mb-1">জেলা / সিটি সিলেক্ট করুন (Pathao City)</label>
-                <select id="hub-pathao-city" onchange="CourierHub.loadPathaoZones(this.value)" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-medium">
+                <label for="hub-pathao-city" class="block font-bold text-slate-700 mb-1">জেলা / সিটি সিলেক্ট করুন (Pathao City)</label>
+                <select id="hub-pathao-city" name="pathao_city" aria-label="জেলা / সিটি সিলেক্ট করুন" onchange="CourierHub.loadPathaoZones(this.value)" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-medium">
                     <option value="1">Dhaka (Default)</option>
                 </select>
             </div>
             <div>
-                <label class="block font-bold text-slate-700 mb-1">জোন / এরিয়া সিলেক্ট করুন (Pathao Zone)</label>
-                <select id="hub-pathao-zone" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-medium">
+                <label for="hub-pathao-zone" class="block font-bold text-slate-700 mb-1">জোন / এরিয়া সিলেক্ট করুন (Pathao Zone)</label>
+                <select id="hub-pathao-zone" name="pathao_zone" aria-label="জোন / এরিয়া সিলেক্ট করুন" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-medium">
                     <option value="1">Select Zone...</option>
                 </select>
             </div>

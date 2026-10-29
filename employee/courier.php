@@ -48,8 +48,20 @@ $parcels = $courierService->listParcels($currentTab, '', 100);
     <link rel="stylesheet" href="/assets/css/tailwind.prod.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <?php require_once __DIR__ . '/../includes/components/pwa_meta.php'; ?>
+    <script>
+        (function() {
+            const savedTheme = localStorage.getItem('kb_emp_theme');
+            if (savedTheme === 'dark') {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+                if (!savedTheme) localStorage.setItem('kb_emp_theme', 'light');
+            }
+        })();
+    </script>
+    <script src="assets/js/employee_theme.js?v=<?= BABY_KATHA_APP_VER ?>"></script>
 </head>
-<body class="bg-gray-50/60 min-h-screen font-sans text-gray-800 antialiased pb-20 lg:pb-0 overflow-x-hidden">
+<body class="bg-gray-50/60 dark:bg-slate-950 min-h-screen font-sans text-gray-800 dark:text-slate-100 antialiased pb-20 lg:pb-0 overflow-x-hidden">
     <?php require __DIR__ . '/includes/components/sidebar.php'; ?>
 
     <div class="flex-1 lg:ml-64 flex flex-col min-w-0 max-w-full overflow-x-hidden">

@@ -33,6 +33,14 @@ final class OrderApiMutationHandler
         $stmt->execute([$accessible[0]]);
         if ($stmt->rowCount() === 0) throw new RuntimeException('Order could not be deleted or no longer exists.');
 
+        try {
+            require_once dirname(__DIR__, 4) . '/includes/services/sync_webhook_dispatcher.php';
+            SyncWebhookDispatcher::triggerOrder($pdo, 'order.deleted', (int)$accessible[0], [
+                'source' => 'admin_orders_hub_trash',
+                'actor' => (string)($scope['admin_name'] ?? 'Admin')
+            ]);
+        } catch (Throwable $e) {}
+
         $respond(['success' => true, 'message' => 'অর্ডারটি ট্র্যাশ বিনে পাঠানো হয়েছে। (Moved to Trash)']);
     }
 
@@ -61,6 +69,16 @@ final class OrderApiMutationHandler
 
         $deleted = $stmt->rowCount();
         if ($deleted === 0) throw new RuntimeException('No orders were deleted. They may have already been removed.');
+
+        try {
+            require_once dirname(__DIR__, 4) . '/includes/services/sync_webhook_dispatcher.php';
+            foreach ($accessible as $delOid) {
+                SyncWebhookDispatcher::triggerOrder($pdo, 'order.deleted', (int)$delOid, [
+                    'source' => 'admin_orders_hub_bulk_trash',
+                    'actor' => (string)($scope['admin_name'] ?? 'Admin')
+                ]);
+            }
+        } catch (Throwable $e) {}
 
         $respond([
             'success' => true,

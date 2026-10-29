@@ -58,7 +58,7 @@ declare(strict_types=1);
 
       <!-- Email / Phone Input -->
       <div>
-        <label id="label-email" class="block text-xs font-semibold text-slate-300 mb-1.5">
+        <label id="label-email" for="field-email" class="block text-xs font-semibold text-slate-300 mb-1.5">
           <?= $activeSector === 'admin' ? 'অ্যাডমিন ইমেইল বা ফোন নম্বর' : 'কর্মীর অফিসিয়াল ইমেইল' ?>
         </label>
         <div class="relative">
@@ -80,7 +80,7 @@ declare(strict_types=1);
 
       <!-- Password Input with Eye Toggle -->
       <div>
-        <label class="block text-xs font-semibold text-slate-300 mb-1.5">গোপন পাসওয়ার্ড</label>
+        <label for="field-password" class="block text-xs font-semibold text-slate-300 mb-1.5">গোপন পাসওয়ার্ড</label>
         <div class="relative">
           <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500 text-xs">
             <i class="fa-solid fa-lock"></i>

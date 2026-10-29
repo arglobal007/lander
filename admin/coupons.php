@@ -21,6 +21,7 @@ $flashType = 'success';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = trim((string)($_POST['action'] ?? ''));
     try {
+        baby_katha_require_csrf(true);
         if ($action === 'create') {
             if (CouponService::createCoupon($pdo, $_POST, $activeTenantId)) {
                 $flashMsg = 'নতুন কুপন সফলভাবে তৈরি করা হয়েছে!';
@@ -68,7 +69,7 @@ require_once __DIR__ . '/includes/header.php';
         <div>
             <div class="flex items-center gap-2 mb-1">
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Misty Rani Shop
+                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span> <?= htmlspecialchars($projectName) ?>
                 </span>
                 <span class="text-xs text-amber-200/60 font-medium">| Promotional Hub</span>
             </div>

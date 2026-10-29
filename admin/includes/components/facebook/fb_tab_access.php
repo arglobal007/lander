@@ -37,8 +37,8 @@ $assignments = $assignStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
         </h3>
         <form onsubmit="window.assignEmployeePage(this); return false;" class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
             <div>
-                <label class="block font-semibold text-gray-700 mb-1">কর্মী নির্বাচন করুন</label>
-                <select name="employee_id" required class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2 font-medium">
+                <label for="access-emp-id" class="block font-semibold text-gray-700 mb-1">কর্মী নির্বাচন করুন</label>
+                <select id="access-emp-id" name="employee_id" required class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2 font-medium">
                     <option value="">-- কর্মী বাছুন --</option>
                     <?php if (empty($employees)): ?>
                         <option value="" disabled>কোনো সক্রিয় কর্মী নেই (প্রথমে কর্মী তৈরি করুন)</option>
@@ -50,8 +50,8 @@ $assignments = $assignStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
                 </select>
             </div>
             <div>
-                <label class="block font-semibold text-gray-700 mb-1">ফেসবুক পেজ</label>
-                <select name="page_id" required class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2 font-medium">
+                <label for="access-page-id" class="block font-semibold text-gray-700 mb-1">ফেসবুক পেজ</label>
+                <select id="access-page-id" name="page_id" required class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2 font-medium">
                     <option value="">-- পেজ বাছুন --</option>
                     <?php foreach ($pages as $p): ?>
                         <option value="<?= (int)$p['id'] ?>"><?= htmlspecialchars($p['name']) ?></option>
@@ -59,8 +59,8 @@ $assignments = $assignStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
                 </select>
             </div>
             <div>
-                <label class="block font-semibold text-gray-700 mb-1">অনুমোদিত ভূমিকা (Role)</label>
-                <select name="role" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2 font-medium">
+                <label for="access-role" class="block font-semibold text-gray-700 mb-1">অনুমোদিত ভূমিকা (Role)</label>
+                <select id="access-role" name="role" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2 font-medium">
                     <option value="operator">অপারেটর (ইনবক্স ও কমেন্ট)</option>
                     <option value="moderator">মডারেটর (ইনবক্স, কমেন্ট ও পোস্ট)</option>
                     <option value="manager">ম্যানেজার (পূর্ণাঙ্গ কন্ট্রোল)</option>

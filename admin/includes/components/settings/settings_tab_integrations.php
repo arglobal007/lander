@@ -51,6 +51,7 @@ $isIntegrationsPanelActive = $activeTab === 'integrations';
                                 <?php if ($fieldType === 'select'): ?>
                                     <select id="<?php echo htmlspecialchars($fieldId); ?>"
                                             name="<?php echo htmlspecialchars($fieldKey); ?>"
+                                            aria-label="<?php echo htmlspecialchars($fieldMeta['label']); ?>"
                                             class="<?php echo $formSelectClasses; ?>">
                                         <?php foreach (($fieldMeta['options'] ?? []) as $optionValue => $optionLabel): ?>
                                             <option value="<?php echo htmlspecialchars($optionValue); ?>" <?php echo $currentValue === (string)$optionValue ? 'selected' : ''; ?>>
@@ -63,6 +64,8 @@ $isIntegrationsPanelActive = $activeTab === 'integrations';
                                            id="<?php echo htmlspecialchars($fieldId); ?>"
                                            name="<?php echo htmlspecialchars($fieldKey); ?>"
                                            value="<?php echo htmlspecialchars($currentValue); ?>"
+                                           autocomplete="off"
+                                           aria-label="<?php echo htmlspecialchars($fieldMeta['label']); ?>"
                                            class="<?php echo $formControlClasses; ?>"
                                            <?php echo !empty($fieldMeta['placeholder']) ? 'placeholder="' . htmlspecialchars($fieldMeta['placeholder']) . '"' : ''; ?>>
                                 <?php endif; ?>

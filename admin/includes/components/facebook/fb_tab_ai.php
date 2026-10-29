@@ -81,16 +81,16 @@ $allProducts = FacebookCommerceService::getOrderProducts($tenantId);
                         <!-- VIP Dual Training Engine & Hero Product Isolation -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
-                                <label class="block font-semibold text-gray-700 mb-1">ট্রেনিং মোড</label>
-                                <select name="training_mode" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2 font-medium">
+                                <label for="training_mode_<?= (int)$tp['id'] ?>" class="block font-semibold text-gray-700 mb-1">ট্রেনিং মোড</label>
+                                <select id="training_mode_<?= (int)$tp['id'] ?>" name="training_mode" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2 font-medium">
                                     <option value="hybrid" <?= $trainingMode === 'hybrid' ? 'selected' : '' ?>>💎 হাইব্রিড VIP (ম্যানুয়াল + এমপ্লয়ি লার্নিং)</option>
                                     <option value="manual" <?= $trainingMode === 'manual' ? 'selected' : '' ?>>✍️ শুধুমাত্র ম্যানুয়াল ট্রেনিং</option>
                                     <option value="auto_learning" <?= $trainingMode === 'auto_learning' ? 'selected' : '' ?>>🧠 শুধুমাত্র অটো-লার্নিং মোড</option>
                                 </select>
                             </div>
                             <div>
-                                <label class="block font-semibold text-gray-700 mb-1">হিরো প্রোডাক্ট লক (পেজের ১-২টি পণ্য)</label>
-                                <select name="hero_product_ids[]" multiple size="2" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-1.5 font-medium text-[11px]">
+                                <label for="hero_product_ids_<?= (int)$tp['id'] ?>" class="block font-semibold text-gray-700 mb-1">হিরো প্রোডাক্ট লক (পেজের ১-২টি পণ্য)</label>
+                                <select id="hero_product_ids_<?= (int)$tp['id'] ?>" name="hero_product_ids[]" multiple size="2" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-1.5 font-medium text-[11px]">
                                     <?php foreach ($allProducts as $p): ?>
                                         <option value="<?= (int)$p['id'] ?>" <?= in_array((int)$p['id'], $heroIds) ? 'selected' : '' ?>>
                                             <?= htmlspecialchars($p['product_name']) ?> (৳<?= number_format($p['price']) ?>)
@@ -132,45 +132,45 @@ $allProducts = FacebookCommerceService::getOrderProducts($tenantId);
                                 </label>
                             </div>
                             <div class="grid grid-cols-2 gap-3 pt-1 border-t border-purple-100">
-                                <div><label class="block text-[11px] font-semibold text-purple-900 mb-1">শুরুর সময়:</label><input type="time" name="schedule_start" value="<?= htmlspecialchars($schedStart) ?>" class="w-full bg-white border border-purple-200 rounded-lg p-1.5 font-mono text-purple-900"></div>
-                                <div><label class="block text-[11px] font-semibold text-purple-900 mb-1">শেষের সময়:</label><input type="time" name="schedule_end" value="<?= htmlspecialchars($schedEnd) ?>" class="w-full bg-white border border-purple-200 rounded-lg p-1.5 font-mono text-purple-900"></div>
+                                <div><label for="sched_start_<?= (int)$tp['id'] ?>" class="block text-[11px] font-semibold text-purple-900 mb-1">শুরুর সময়:</label><input type="time" id="sched_start_<?= (int)$tp['id'] ?>" name="schedule_start" value="<?= htmlspecialchars($schedStart) ?>" class="w-full bg-white border border-purple-200 rounded-lg p-1.5 font-mono text-purple-900"></div>
+                                <div><label for="sched_end_<?= (int)$tp['id'] ?>" class="block text-[11px] font-semibold text-purple-900 mb-1">শেষের সময়:</label><input type="time" id="sched_end_<?= (int)$tp['id'] ?>" name="schedule_end" value="<?= htmlspecialchars($schedEnd) ?>" class="w-full bg-white border border-purple-200 rounded-lg p-1.5 font-mono text-purple-900"></div>
                             </div>
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
-                                <label class="block font-semibold text-gray-700 mb-1">এআই মডেল</label>
-                                <select name="model" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2 font-medium">
+                                <label for="model_<?= (int)$tp['id'] ?>" class="block font-semibold text-gray-700 mb-1">এআই মডেল</label>
+                                <select id="model_<?= (int)$tp['id'] ?>" name="model" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2 font-medium">
                                     <option value="gemini-1.5-flash" <?= $model === 'gemini-1.5-flash' ? 'selected' : '' ?>>Google Gemini 1.5 Flash (Super Fast)</option>
                                     <option value="gemini-2.0-flash" <?= $model === 'gemini-2.0-flash' ? 'selected' : '' ?>>Google Gemini 2.0 Flash</option>
                                     <option value="gemini-1.5-pro" <?= $model === 'gemini-1.5-pro' ? 'selected' : '' ?>>Google Gemini 1.5 Pro (Advanced)</option>
                                 </select>
                             </div>
                             <div>
-                                <label class="block font-semibold text-gray-700 mb-1">এআই ব্যক্তিত্ব ও টোন (Persona)</label>
-                                <input type="text" name="persona" value="<?= htmlspecialchars($persona) ?>" class="w-full border border-gray-300 rounded-lg p-2">
+                                <label for="persona_<?= (int)$tp['id'] ?>" class="block font-semibold text-gray-700 mb-1">এআই ব্যক্তিত্ব ও টোন (Persona)</label>
+                                <input type="text" id="persona_<?= (int)$tp['id'] ?>" name="persona" value="<?= htmlspecialchars($persona) ?>" class="w-full border border-gray-300 rounded-lg p-2">
                             </div>
                         </div>
 
                         <div class="grid grid-cols-2 gap-3">
                             <div>
-                                <label class="block font-semibold text-gray-700 mb-1">ঢাকার ভেতর ডেলিভারি চার্জ (৳)</label>
-                                <input type="number" name="delivery_inside" value="<?= htmlspecialchars((string)$delInside) ?>" class="w-full border border-gray-300 rounded-lg p-2 font-mono">
+                                <label for="delivery_inside_<?= (int)$tp['id'] ?>" class="block font-semibold text-gray-700 mb-1">ঢাকার ভেতর ডেলিভারি চার্জ (৳)</label>
+                                <input type="number" id="delivery_inside_<?= (int)$tp['id'] ?>" name="delivery_inside" value="<?= htmlspecialchars((string)$delInside) ?>" class="w-full border border-gray-300 rounded-lg p-2 font-mono">
                             </div>
                             <div>
-                                <label class="block font-semibold text-gray-700 mb-1">ঢাকার বাইরে ডেলিভারি চার্জ (৳)</label>
-                                <input type="number" name="delivery_outside" value="<?= htmlspecialchars((string)$delOutside) ?>" class="w-full border border-gray-300 rounded-lg p-2 font-mono">
+                                <label for="delivery_outside_<?= (int)$tp['id'] ?>" class="block font-semibold text-gray-700 mb-1">ঢাকার বাইরে ডেলিভারি চার্জ (৳)</label>
+                                <input type="number" id="delivery_outside_<?= (int)$tp['id'] ?>" name="delivery_outside" value="<?= htmlspecialchars((string)$delOutside) ?>" class="w-full border border-gray-300 rounded-lg p-2 font-mono">
                             </div>
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
-                                <label class="block font-semibold text-gray-700 mb-1">ম্যানুয়াল শপ নির্দেশিকা ও পলিসি</label>
-                                <textarea name="knowledge_base" rows="2" placeholder="যেমন: ১০০% অরিজিনাল, চেক করে নেয়ার সুবিধা।" class="w-full border border-gray-300 rounded-lg p-2"><?= htmlspecialchars($kb) ?></textarea>
+                                <label for="kb_<?= (int)$tp['id'] ?>" class="block font-semibold text-gray-700 mb-1">ম্যানুয়াল শপ নির্দেশিকা ও পলিসি</label>
+                                <textarea id="kb_<?= (int)$tp['id'] ?>" name="knowledge_base" rows="2" placeholder="যেমন: ১০০% অরিজিনাল, চেক করে নেয়ার সুবিধা।" class="w-full border border-gray-300 rounded-lg p-2"><?= htmlspecialchars($kb) ?></textarea>
                             </div>
                             <div>
-                                <label class="block font-semibold text-gray-700 mb-1">ভিআইপি সেলস প্লেবুক (আপত্তি সমাধান)</label>
-                                <textarea name="sales_playbook" rows="2" placeholder="যেমন: দাম বেশি বললে কোয়ালিটি বুঝিয়ে সেল ক্লোজ করা।" class="w-full border border-gray-300 rounded-lg p-2"><?= htmlspecialchars($salesPlaybook) ?></textarea>
+                                <label for="playbook_<?= (int)$tp['id'] ?>" class="block font-semibold text-gray-700 mb-1">ভিআইপি সেলস প্লেবুক (আপত্তি সমাধান)</label>
+                                <textarea id="playbook_<?= (int)$tp['id'] ?>" name="sales_playbook" rows="2" placeholder="যেমন: দাম বেশি বললে কোয়ালিটি বুঝিয়ে সেল ক্লোজ করা।" class="w-full border border-gray-300 rounded-lg p-2"><?= htmlspecialchars($salesPlaybook) ?></textarea>
                             </div>
                         </div>
 

@@ -84,7 +84,7 @@ declare(strict_types=1);
                             </button>
                         </div>
                         <div class="relative mt-1">
-                            <input id="employeePassword" name="password" type="password" minlength="6" required class="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200" placeholder="Min 6 characters">
+                            <input id="employeePassword" name="password" type="password" autocomplete="new-password" minlength="6" required class="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200" placeholder="Min 6 characters">
                         </div>
                         <p id="passwordHelpText" class="mt-1 text-[11px] text-slate-400">নতুন কর্মীর জন্য লগইন পাসওয়ার্ড দিন।</p>
                     </div>
@@ -94,7 +94,7 @@ declare(strict_types=1);
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-stone-100 pb-2">
                         <div>
                             <div class="flex items-center gap-2">
-                                <label class="text-xs font-bold text-slate-800">Landing Page Access (ল্যান্ডিং পেজ এক্সেস)</label>
+                                <span class="text-xs font-bold text-slate-800">Landing Page Access (ল্যান্ডিং পেজ এক্সেস)</span>
                                 <span id="lpSelectedBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800">
                                     0 টি সিলেক্টেড
                                 </span>
@@ -113,10 +113,11 @@ declare(strict_types=1);
 
                     <!-- Instant Live Search Filter -->
                     <div class="relative">
+                        <label for="lpSearchInput" class="sr-only">ল্যান্ডিং পেজ খুঁজুন</label>
                         <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-stone-400">
                             <i class="fa-solid fa-magnifying-glass text-xs"></i>
                         </span>
-                        <input type="text" id="lpSearchInput" placeholder="পেজের নাম বা ফাইল দিয়ে দ্রুত খুঁজুন..." class="w-full pl-8.5 pr-3 py-2 text-xs rounded-xl border border-stone-200 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 focus:outline-none transition">
+                        <input type="text" id="lpSearchInput" placeholder="পেজের নাম বা ফাইল দিয়ে দ্রুত খুঁজুন..." autocomplete="off" aria-label="ল্যান্ডিং পেজ খুঁজুন" class="w-full pl-8.5 pr-3 py-2 text-xs rounded-xl border border-stone-200 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 focus:outline-none transition">
                     </div>
 
                     <!-- Scrollable Checkbox Card List -->

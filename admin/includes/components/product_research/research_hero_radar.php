@@ -27,9 +27,10 @@ declare(strict_types=1);
 
     <!-- Search Input Bar & Spy Launcher -->
     <div class="mt-5 flex flex-col sm:flex-row gap-2.5">
-        <div class="relative flex-1">
-            <i class="fa-solid fa-search absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
-            <input type="text" id="researchKeywordInput" placeholder="<?= htmlspecialchars(lander_t('search_ph', 'Enter product name (e.g. Diaper, Baby Sleeping Bag, Kitchen Gadget)...', 'প্রোডাক্টের নাম লিখুন (যেমন: ডায়াপার, বেবি স্লিপিং ব্যাগ, কিচেন গেজেট)...')) ?>" class="w-full pl-11 pr-4 py-3 bg-slate-50 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-500 transition shadow-2xs">
+        <div class="relative flex-1" role="search">
+            <label for="researchKeywordInput" class="sr-only"><?= htmlspecialchars(lander_t('search_ph', 'Enter product name (e.g. Diaper, Baby Sleeping Bag, Kitchen Gadget)...', 'প্রোডাক্টের নাম লিখুন (যেমন: ডায়াপার, বেবি স্লিপিং ব্যাগ, কিচেন গেজেট)...')) ?></label>
+            <i class="fa-solid fa-search absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true"></i>
+            <input type="text" id="researchKeywordInput" name="research_keyword" autocomplete="off" aria-label="<?= htmlspecialchars(lander_t('search_ph', 'Enter product name (e.g. Diaper, Baby Sleeping Bag, Kitchen Gadget)...', 'প্রোডাক্টের নাম লিখুন (যেমন: ডায়াপার, বেবি স্লিপিং ব্যাগ, কিচেন গেজেট)...')) ?>" placeholder="<?= htmlspecialchars(lander_t('search_ph', 'Enter product name (e.g. Diaper, Baby Sleeping Bag, Kitchen Gadget)...', 'প্রোডাক্টের নাম লিখুন (যেমন: ডায়াপার, বেবি স্লিপিং ব্যাগ, কিচেন গেজেট)...')) ?>" class="w-full pl-11 pr-4 py-3 bg-slate-50 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-500 transition shadow-2xs">
         </div>
         <button type="button" onclick="window.LanderResearchDossier.openDossier()" class="px-4 sm:px-5 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold text-xs shadow-xs transition flex items-center justify-center gap-2 cursor-pointer">
             <i class="fa-solid fa-file-invoice-dollar text-amber-300"></i><span><?= lander_t('btn_dossier', 'Full Dossier & Sourcing', 'পূর্ণাঙ্গ রিপোর্ট ও সোর্সিং') ?></span>

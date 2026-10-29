@@ -52,13 +52,22 @@ $hasAvatar = !empty($adminUser['avatar_url']); $adminInitials = lander_admin_ini
 require_once __DIR__ . '/helpers/admin_nav_config.php';
 $navGroups = admin_get_nav_groups($pendingOrdersBadgeCount);
 
-$tenantStores = [
+$adminEmail = strtolower(trim((string)($adminUser['email'] ?? '')));
+$adminRole = strtolower(trim((string)($adminUser['role'] ?? '')));
+$isMasterSuperAdmin = ($adminRole === 'super_admin') 
+    || in_array($adminEmail, ['aminurverifyfbid@gmail.com', 'rahadverifyfbid@gmail.com', 'admin@buybestbd.com'], true);
+
+// Strict White-Label: Only Super Admin OR Misty Rani Shop (Tenant 2) has Super Power to switch stores.
+// Any other store (Ayan Shop 6, JS Kids Mart 3, Maya Moni 5, etc.) NEVER sees the store switcher.
+$canSwitchStores = ($isMasterSuperAdmin || (int)$activeTenantId === 2) && empty($_SESSION['admin_impersonating']);
+
+$tenantStores = $canSwitchStores ? [
     2 => '🌸 Misty Rani Shop',
     1 => '🏬 KhajuraBazar (মাস্টার)',
     6 => '🛒 Ayan Shop',
     5 => '✨ Maya Moni Shop',
     3 => '🧒 JS Kids Mart',
-];
+] : [];
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -105,13 +114,19 @@ $tenantStores = [
                 <?php else: ?>
                     <img src="/assets/img/kb_brand_mark.svg" alt="<?= htmlspecialchars($projectName) ?>" class="w-6 h-6 sm:w-8 sm:h-8 rounded-md sm:rounded-lg object-contain shadow-2xs shrink-0">
                 <?php endif; ?>
+                <?php if ($canSwitchStores): ?>
                 <div class="relative min-w-0 flex-1 max-w-fit" x-data="{ storeMenu: false }">
-                    <button @click="storeMenu = !storeMenu" type="button" class="flex items-center gap-1 min-w-0 max-w-full text-xs sm:text-base md:text-xl font-black tracking-tight hover:text-orange-200 transition focus:outline-none">
+                    <button @click="storeMenu = !storeMenu" type="button" class="flex items-center gap-1 min-w-0 max-w-full text-xs sm:text-base md:text-xl font-black tracking-tight hover:text-orange-200 transition focus:outline-none cursor-pointer">
                         <span class="truncate block min-w-0 max-w-[85px] xs:max-w-[110px] sm:max-w-[200px] md:max-w-none text-xs sm:text-base md:text-xl"><?= htmlspecialchars($projectName) ?></span>
                         <i class="fa-solid fa-chevron-down text-[9px] sm:text-[10px] opacity-75 shrink-0"></i>
                     </button>
                     <div x-show="storeMenu" @click.away="storeMenu = false" x-cloak class="absolute left-0 mt-2 w-60 rounded-xl bg-white shadow-2xl border border-slate-200 py-1.5 z-50 text-slate-800 text-xs font-bold divide-y divide-slate-100">
-                        <div class="px-3 py-1.5 text-[10px] text-slate-400 uppercase tracking-wider">🏢 অ্যাক্টিভ স্টোর পরিবর্তন</div>
+                        <div class="px-3 py-1.5 text-[10px] text-slate-400 uppercase tracking-wider flex items-center justify-between">
+                            <span>🏢 অ্যাক্টিভ স্টোর পরিবর্তন</span>
+                            <?php if ($isMasterSuperAdmin && (int)$activeTenantId !== 2): ?>
+                            <span class="text-[9px] text-amber-600 font-extrabold bg-amber-50 px-1 py-0.5 rounded border border-amber-200">সুপার মোড</span>
+                            <?php endif; ?>
+                        </div>
                         <div class="py-1">
                             <?php foreach ($tenantStores as $tId => $tLabel): ?>
                             <a href="switch_store.php?tenant_id=<?= $tId ?>" class="flex items-center justify-between px-3 py-2 hover:bg-orange-50 <?= $activeTenantId === $tId ? 'text-orange-600 font-black bg-orange-50/70' : 'text-slate-700' ?>">
@@ -122,12 +137,20 @@ $tenantStores = [
                         </div>
                     </div>
                 </div>
+                <?php else: ?>
+                <div class="min-w-0 flex-1 max-w-fit flex items-center">
+                    <span class="truncate block min-w-0 max-w-[140px] xs:max-w-[180px] sm:max-w-[260px] md:max-w-none text-xs sm:text-base md:text-xl font-black tracking-tight select-none">
+                        <?= htmlspecialchars($projectName) ?>
+                    </span>
+                </div>
+                <?php endif; ?>
             </div>
         </div>
 
         <!-- Search Bar (Desktop) -->
         <form action="#" method="get" class="hidden md:flex flex-1 max-w-lg mx-8 relative">
-            <input type="text" name="search" placeholder="Search orders, products..." class="w-full pl-10 pr-4 py-2 rounded-xl bg-orange-700/80 text-white placeholder-orange-200 border border-transparent focus:outline-none focus:bg-white focus:text-gray-800 transition shadow-inner text-sm">
+            <label for="globalHeaderSearch" class="sr-only">Search orders, products</label>
+            <input type="text" id="globalHeaderSearch" name="search" autocomplete="off" aria-label="Search orders, products" placeholder="Search orders, products..." class="w-full pl-10 pr-4 py-2 rounded-xl bg-orange-700/80 text-white placeholder-orange-200 border border-transparent focus:outline-none focus:bg-white focus:text-gray-800 transition shadow-inner text-sm">
             <i class="fas fa-search absolute left-3 top-2.5 text-orange-200"></i>
         </form>
 

@@ -61,12 +61,12 @@ $allDistricts = !empty($allDistrictsThanas) ? array_keys($allDistrictsThanas) : 
             <!-- Customer Name & Phone -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                    <label class="block font-bold text-gray-700 dark:text-gray-300 mb-1">মোবাইল নম্বর (১১ ডিজিট) <span class="text-rose-500">*</span></label>
-                    <input type="tel" id="moCustomerPhone" oninput="onManualPhoneInput(this.value)" placeholder="017XXXXXXXX (টাইপ করলেই অটো-চেক হবে)" maxlength="14" class="w-full px-3 py-2 border border-gray-300 dark:border-slate-700 rounded-xl font-mono dark:bg-slate-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-orange-400">
+                    <label for="moCustomerPhone" class="block font-bold text-gray-700 dark:text-gray-300 mb-1">মোবাইল নম্বর (১১ ডিজিট) <span class="text-rose-500">*</span></label>
+                    <input type="tel" id="moCustomerPhone" name="customer_phone" autocomplete="tel" oninput="onManualPhoneInput(this.value)" placeholder="017XXXXXXXX (টাইপ করলেই অটো-চেক হবে)" maxlength="14" class="w-full px-3 py-2 border border-gray-300 dark:border-slate-700 rounded-xl font-mono dark:bg-slate-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-orange-400">
                 </div>
                 <div>
-                    <label class="block font-bold text-gray-700 dark:text-gray-300 mb-1">গ্রাহকের নাম <span class="text-rose-500">*</span></label>
-                    <input type="text" id="moCustomerName" placeholder="যেমন: মো: করিম উদ্দিন" class="w-full px-3 py-2 border border-gray-300 dark:border-slate-700 rounded-xl dark:bg-slate-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-orange-400">
+                    <label for="moCustomerName" class="block font-bold text-gray-700 dark:text-gray-300 mb-1">গ্রাহকের নাম <span class="text-rose-500">*</span></label>
+                    <input type="text" id="moCustomerName" name="customer_name" autocomplete="name" placeholder="যেমন: মো: করিম উদ্দিন" class="w-full px-3 py-2 border border-gray-300 dark:border-slate-700 rounded-xl dark:bg-slate-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-orange-400">
                 </div>
             </div>
 
@@ -75,15 +75,15 @@ $allDistricts = !empty($allDistrictsThanas) ? array_keys($allDistrictsThanas) : 
 
             <!-- Full Delivery Address -->
             <div>
-                <label class="block font-bold text-gray-700 dark:text-gray-300 mb-1">সম্পূর্ণ ডেলিভারি ঠিকানা <span class="text-rose-500">*</span></label>
-                <textarea id="moAddress" rows="2" placeholder="বাড়ি/রোড, গ্রাম/এলাকা, থানা, জেলা..." class="w-full px-3 py-2 border border-gray-300 dark:border-slate-700 rounded-xl dark:bg-slate-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-orange-400"></textarea>
+                <label for="moAddress" class="block font-bold text-gray-700 dark:text-gray-300 mb-1">সম্পূর্ণ ডেলিভারি ঠিকানা <span class="text-rose-500">*</span></label>
+                <textarea id="moAddress" name="shipping_address" autocomplete="street-address" rows="2" placeholder="বাড়ি/রোড, গ্রাম/এলাকা, থানা, জেলা..." class="w-full px-3 py-2 border border-gray-300 dark:border-slate-700 rounded-xl dark:bg-slate-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-orange-400"></textarea>
             </div>
 
             <!-- District & Thana Cascading Dropdown -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                    <label class="block font-bold text-gray-700 dark:text-gray-300 mb-1">জেলা (District) <span class="text-rose-500">*</span></label>
-                    <select id="moDistrict" onchange="onManualDistrictChange(this.value)" class="w-full px-3 py-2 border border-gray-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 dark:text-gray-100 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-orange-400">
+                    <label for="moDistrict" class="block font-bold text-gray-700 dark:text-gray-300 mb-1">জেলা (District) <span class="text-rose-500">*</span></label>
+                    <select id="moDistrict" name="district" onchange="onManualDistrictChange(this.value)" class="w-full px-3 py-2 border border-gray-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 dark:text-gray-100 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-orange-400">
                         <option value="">-- জেলা নির্বাচন করুন --</option>
                         <?php foreach ($allDistricts as $dist): ?>
                         <option value="<?= htmlspecialchars($dist) ?>"><?= htmlspecialchars($dist) ?></option>
@@ -103,8 +103,8 @@ $allDistricts = !empty($allDistrictsThanas) ? array_keys($allDistrictsThanas) : 
                     </div>
                 </div>
                 <div>
-                    <label class="block font-bold text-gray-700 dark:text-gray-300 mb-1">থানা / উপজেলা (Thana) <span class="text-rose-500">*</span></label>
-                    <select id="moThana" class="w-full px-3 py-2 border border-gray-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 dark:text-gray-100 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-orange-400">
+                    <label for="moThana" class="block font-bold text-gray-700 dark:text-gray-300 mb-1">থানা / উপজেলা (Thana) <span class="text-rose-500">*</span></label>
+                    <select id="moThana" name="thana" class="w-full px-3 py-2 border border-gray-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 dark:text-gray-100 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-orange-400">
                         <option value="">-- থানা নির্বাচন করুন --</option>
                     </select>
                 </div>
@@ -113,8 +113,8 @@ $allDistricts = !empty($allDistrictsThanas) ? array_keys($allDistrictsThanas) : 
             <!-- Assigned Page, Facebook Page & Status -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                    <label class="block font-bold text-gray-700 dark:text-gray-300 mb-1">ল্যান্ডিং পেজ / সোর্স</label>
-                    <select id="moLandingPage" class="w-full px-3 py-2 border border-gray-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-orange-400">
+                    <label for="moLandingPage" class="block font-bold text-gray-700 dark:text-gray-300 mb-1">ল্যান্ডিং পেজ / সোর্স</label>
+                    <select id="moLandingPage" name="landing_page_id" class="w-full px-3 py-2 border border-gray-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-orange-400">
                         <option value="0">ডিফল্ট / নেই</option>
                         <?php foreach ($landingPages as $lp): ?>
                         <option value="<?= (int)$lp['id'] ?>"><?= htmlspecialchars($lp['title'] ?? $lp['filename'] ?? 'Page') ?></option>
@@ -122,8 +122,8 @@ $allDistricts = !empty($allDistrictsThanas) ? array_keys($allDistrictsThanas) : 
                     </select>
                 </div>
                 <div>
-                    <label class="block font-bold text-gray-700 dark:text-gray-300 mb-1"><i class="fa-brands fa-facebook text-blue-600 mr-1"></i>ফেসবুক পেজ</label>
-                    <select id="moFbPage" class="w-full px-3 py-2 border border-gray-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-orange-400">
+                    <label for="moFbPage" class="block font-bold text-gray-700 dark:text-gray-300 mb-1"><i class="fa-brands fa-facebook text-blue-600 mr-1"></i>ফেসবুক পেজ</label>
+                    <select id="moFbPage" name="fb_page_id" class="w-full px-3 py-2 border border-gray-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-orange-400">
                         <option value="0">ডিফল্ট / নেই</option>
                         <?php foreach ($empFbPages as $fbp): ?>
                         <option value="<?= (int)$fbp['id'] ?>"><?= htmlspecialchars($fbp['name'] ?? 'FB Page') ?></option>
@@ -131,8 +131,8 @@ $allDistricts = !empty($allDistrictsThanas) ? array_keys($allDistrictsThanas) : 
                     </select>
                 </div>
                 <div>
-                    <label class="block font-bold text-gray-700 dark:text-gray-300 mb-1">অর্ডার স্ট্যাটাস</label>
-                    <select id="moStatus" class="w-full px-3 py-2 border border-gray-300 dark:border-slate-700 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-900 dark:text-indigo-300 font-bold focus:outline-none focus:ring-2 focus:ring-orange-400">
+                    <label for="moStatus" class="block font-bold text-gray-700 dark:text-gray-300 mb-1">অর্ডার স্ট্যাটাস</label>
+                    <select id="moStatus" name="status" class="w-full px-3 py-2 border border-gray-300 dark:border-slate-700 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-900 dark:text-indigo-300 font-bold focus:outline-none focus:ring-2 focus:ring-orange-400">
                         <option value="processing" selected>কনফার্ম (Confirmed)</option>
                         <option value="new">নিউ অর্ডার (New)</option>
                         <option value="on_hold">অন হোল্ড (On Hold)</option>
@@ -143,9 +143,9 @@ $allDistricts = !empty($allDistrictsThanas) ? array_keys($allDistrictsThanas) : 
             <!-- Product Items Section -->
             <div class="bg-amber-50/50 dark:bg-slate-800/60 border border-amber-200/80 dark:border-slate-700 rounded-xl p-3 space-y-2.5">
                 <div class="flex items-center justify-between">
-                    <label class="font-bold text-gray-800 dark:text-gray-200 flex items-center gap-1.5">
+                    <span class="font-bold text-gray-800 dark:text-gray-200 flex items-center gap-1.5">
                         <i class="fas fa-box-open text-orange-500"></i> পণ্য ও পরিমাণ নির্বাচন <span class="text-rose-500">*</span>
-                    </label>
+                    </span>
                     <button type="button" onclick="addManualProductRow()" class="text-[11px] font-bold text-orange-600 dark:text-orange-400 hover:text-orange-700 bg-white dark:bg-slate-800 px-2.5 py-1 rounded-lg border border-orange-200 dark:border-slate-700 shadow-2xs transition">
                         <i class="fas fa-plus mr-0.5"></i> আরও পণ্য
                     </button>
@@ -161,14 +161,14 @@ $allDistricts = !empty($allDistrictsThanas) ? array_keys($allDistrictsThanas) : 
             <!-- Shipping Zone & Discount (Delivery Charge Hidden: All COD is inclusive) -->
             <input type="hidden" id="moShippingCharge" value="0">
             <div>
-                <label class="block font-bold text-gray-700 dark:text-gray-300 mb-1">ডিসকাউন্ট ছাড় (৳) (ঐচ্ছিক)</label>
-                <input type="number" id="moDiscount" value="0" min="0" oninput="recalcManualOrderTotal()" placeholder="0" class="w-full px-3 py-2 border border-gray-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-orange-400">
+                <label for="moDiscount" class="block font-bold text-gray-700 dark:text-gray-300 mb-1">ডিসকাউন্ট ছাড় (৳) (ঐচ্ছিক)</label>
+                <input type="number" id="moDiscount" name="discount" autocomplete="off" value="0" min="0" oninput="recalcManualOrderTotal()" placeholder="0" class="w-full px-3 py-2 border border-gray-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-orange-400">
             </div>
 
             <!-- Customer Note -->
             <div>
-                <label class="block font-bold text-gray-700 dark:text-gray-300 mb-1">বিশেষ নোট / নির্দেশনা (ঐচ্ছিক)</label>
-                <input type="text" id="moNote" placeholder="গ্রাহকের কোনো বিশেষ অনুরোধ থাকলে লিখুন..." class="w-full px-3 py-2 border border-gray-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-orange-400">
+                <label for="moNote" class="block font-bold text-gray-700 dark:text-gray-300 mb-1">বিশেষ নোট / নির্দেশনা (ঐচ্ছিক)</label>
+                <input type="text" id="moNote" name="note" autocomplete="off" placeholder="গ্রাহকের কোনো বিশেষ অনুরোধ থাকলে লিখুন..." class="w-full px-3 py-2 border border-gray-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-orange-400">
             </div>
         </div>
 

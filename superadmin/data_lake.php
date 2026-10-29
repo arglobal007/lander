@@ -89,11 +89,12 @@ require_once __DIR__ . '/includes/header.php';
             <a href="?tier=frequent" class="px-3 py-1.5 rounded-xl font-bold <?= $tier === 'frequent' ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-400 hover:text-white' ?>">🔁 রিপিট বায়ার</a>
             <a href="?tier=cross_store" class="px-3 py-1.5 rounded-xl font-bold <?= $tier === 'cross_store' ? 'bg-purple-500 text-white' : 'bg-slate-800 text-slate-400 hover:text-white' ?>">🔄 ক্রস-স্টোর বায়ার</a>
         </div>
-        <form method="GET" class="w-full sm:w-64">
+        <form method="GET" class="w-full sm:w-64" role="search">
             <input type="hidden" name="tier" value="<?= htmlspecialchars($tier) ?>">
             <div class="relative">
+                <label for="lakeSearchInput" class="sr-only">নাম, ফোন বা জেলা খুঁজুন</label>
                 <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-500 text-xs"></i>
-                <input type="text" name="q" value="<?= htmlspecialchars($search) ?>" placeholder="নাম, ফোন বা জেলা খুঁজুন..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                <input type="text" id="lakeSearchInput" name="q" value="<?= htmlspecialchars($search) ?>" placeholder="নাম, ফোন বা জেলা খুঁজুন..." autocomplete="off" aria-label="নাম, ফোন বা জেলা খুঁজুন" class="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
             </div>
         </form>
     </div>

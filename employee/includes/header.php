@@ -27,6 +27,18 @@ $pageTitle = isset($pageTitle) && is_string($pageTitle) && trim($pageTitle) !== 
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <!-- VIP Customizable Theme Engine & FAANG Design Tokens -->
+    <script>
+        (function() {
+            const savedTheme = localStorage.getItem('kb_emp_theme');
+            if (savedTheme === 'dark') {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+                if (!savedTheme) localStorage.setItem('kb_emp_theme', 'light');
+            }
+        })();
+    </script>
+    <script src="assets/js/employee_theme.js?v=<?= BABY_KATHA_APP_VER ?>"></script>
     <link rel="stylesheet" href="/assets/css/vip_theme.css?v=<?= (string)(file_exists(__DIR__ . '/../../assets/css/vip_theme.css') ? filemtime(__DIR__ . '/../../assets/css/vip_theme.css') : time()) ?>">
     <link rel="stylesheet" href="/assets/css/vip_premium_polish.css?v=<?= (string)(file_exists(__DIR__ . '/../../assets/css/vip_premium_polish.css') ? filemtime(__DIR__ . '/../../assets/css/vip_premium_polish.css') : time()) ?>">
     <script src="/assets/js/vip_theme_engine.js?v=<?= (string)(file_exists(__DIR__ . '/../../assets/js/vip_theme_engine.js') ? filemtime(__DIR__ . '/../../assets/js/vip_theme_engine.js') : time()) ?>"></script>
@@ -40,15 +52,15 @@ $pageTitle = isset($pageTitle) && is_string($pageTitle) && trim($pageTitle) !== 
         }
     </style>
 </head>
-<body class="bg-gray-50/70 min-h-screen text-gray-800 antialiased pb-20 md:pb-0 overflow-x-hidden">
+<body class="bg-gray-50/70 dark:bg-slate-950 min-h-screen text-gray-800 dark:text-slate-100 antialiased pb-20 lg:pb-0 overflow-x-hidden">
 <?php require_once __DIR__ . '/components/sidebar.php'; ?>
 
-<div class="flex-1 md:ml-64 flex flex-col min-w-0 max-w-full overflow-x-hidden">
+<div class="flex-1 lg:ml-64 flex flex-col min-w-0 max-w-full overflow-x-hidden">
     <?php require_once __DIR__ . '/components/impersonation_bar.php'; ?>
     <!-- Top Navigation Bar -->
     <header class="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-gray-200/80 dark:border-slate-800/80 px-2.5 sm:px-4 py-2 sm:py-3.5 flex items-center justify-between sticky top-0 z-30 shadow-2xs transition-colors">
         <div class="flex items-center gap-1.5 sm:gap-3 min-w-0 flex-1 mr-2">
-            <button type="button" onclick="toggleEmpSidebar(true)" class="md:hidden text-gray-700 dark:text-gray-300 hover:text-orange-600 p-1.5 rounded-xl hover:bg-gray-100 dark:hover:bg-slate-800 transition active:scale-95 shrink-0" aria-label="Open Menu">
+            <button type="button" onclick="toggleEmpSidebar(true)" class="lg:hidden text-gray-700 dark:text-gray-300 hover:text-orange-600 p-1.5 rounded-xl hover:bg-gray-100 dark:hover:bg-slate-800 transition active:scale-95 shrink-0" aria-label="Open Menu">
                 <i class="fas fa-bars text-base sm:text-lg"></i>
             </button>
             <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">

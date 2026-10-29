@@ -165,6 +165,14 @@ try {
         exit;
     }
 
+    if ($action === 'create_demo_page') {
+        require_once __DIR__ . '/../includes/services/manual_order_service.php';
+        $pageName = trim((string)($payload['name'] ?? ''));
+        $res = ManualOrderService::createDemoPage($pdo, $pageName, (int)($actor['tenant_id'] ?? 1));
+        echo json_encode($res, JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
     echo json_encode(['success' => false, 'message' => 'অবৈধ অ্যাকশন।'], JSON_UNESCAPED_UNICODE);
 } catch (Throwable $e) {
     http_response_code(500);

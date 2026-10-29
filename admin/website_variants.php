@@ -11,6 +11,7 @@ WebsiteProductService::ensureTables($pdo);
 
 // Handle inline stock updates or delete
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    baby_katha_require_csrf();
     $action = $_POST['action'] ?? '';
     $variantId = (int)($_POST['variant_id'] ?? 0);
     if ($variantId > 0) {
@@ -118,9 +119,10 @@ $flashMsg = baby_katha_get_flash('v_msg', 'success');
                                 </td>
                                 <td class="px-4 py-3 text-center">
                                     <form method="POST" class="inline-flex items-center gap-1.5 justify-center">
+                                        <?= baby_katha_csrf_field() ?>
                                         <input type="hidden" name="action" value="update_stock">
                                         <input type="hidden" name="variant_id" value="<?= (int)$v['id'] ?>">
-                                        <input type="number" name="stock_quantity" value="<?= (int)$v['stock_quantity'] ?>" class="w-16 px-2 py-1 text-xs border rounded-lg text-center font-bold <?= (int)$v['stock_quantity'] <= 5 ? 'text-red-600 bg-red-50 border-red-200' : 'text-gray-800' ?>">
+                                        <input type="number" id="variant_stock_<?= (int)$v['id'] ?>" name="stock_quantity" value="<?= (int)$v['stock_quantity'] ?>" aria-label="<?= htmlspecialchars($v['product_name'] . ' - ' . $v['variant_name']) ?> স্টক সংখ্যা" title="স্টক সংখ্যা" class="w-16 px-2 py-1 text-xs border rounded-lg text-center font-bold <?= (int)$v['stock_quantity'] <= 5 ? 'text-red-600 bg-red-50 border-red-200' : 'text-gray-800' ?>">
                                         <button type="submit" class="px-2 py-1 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold rounded shadow-xs" title="স্টক সেভ করুন"><i class="fa-solid fa-check"></i></button>
                                     </form>
                                 </td>
@@ -128,6 +130,7 @@ $flashMsg = baby_katha_get_flash('v_msg', 'success');
                                     <div class="flex items-center justify-end gap-2">
                                         <a href="website_product_edit.php?id=<?= (int)$v['product_id'] ?>" class="p-1.5 text-gray-500 hover:text-orange-600 rounded transition" title="প্রোডাক্ট এডিট"><i class="fa-solid fa-pen-to-square"></i></a>
                                         <form method="POST" onsubmit="return confirm('এই ভেরিয়েন্ট মুছে ফেলতে চান?');" class="inline">
+                                            <?= baby_katha_csrf_field() ?>
                                             <input type="hidden" name="action" value="delete">
                                             <input type="hidden" name="variant_id" value="<?= (int)$v['id'] ?>">
                                             <button type="submit" class="p-1.5 text-gray-400 hover:text-red-600 rounded transition" title="মুছে ফেলুন"><i class="fa-solid fa-trash-can"></i></button>

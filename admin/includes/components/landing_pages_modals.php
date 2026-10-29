@@ -34,12 +34,12 @@ declare(strict_types=1);
         
         <input type="hidden" id="renameOldFile" value="">
         <div class="mb-3">
-            <label class="block text-xs font-semibold text-gray-700 mb-1">বর্তমান ফাইল:</label>
+            <span class="block text-xs font-semibold text-gray-700 mb-1">বর্তমান ফাইল:</span>
             <div id="renameCurrentLabel" class="text-xs font-mono bg-slate-100 p-2.5 rounded-xl text-slate-800 break-all border border-slate-200"></div>
         </div>
         <div class="mb-4">
-            <label class="block text-xs font-semibold text-gray-700 mb-1">নতুন নাম / স্লাগ:</label>
-            <input type="text" id="renameNewSlugInput" placeholder="যেমন: sukdeb-999-katha-new" class="w-full text-sm border border-gray-300 rounded-xl p-2.5 font-mono focus:ring-2 focus:ring-amber-500 focus:outline-none">
+            <label for="renameNewSlugInput" class="block text-xs font-semibold text-gray-700 mb-1">নতুন নাম / স্লাগ:</label>
+            <input type="text" id="renameNewSlugInput" name="new_slug" aria-label="নতুন নাম বা স্লাগ" placeholder="যেমন: sukdeb-999-katha-new" class="w-full text-sm border border-gray-300 rounded-xl p-2.5 font-mono focus:ring-2 focus:ring-amber-500 focus:outline-none">
             <p class="text-[11px] text-gray-400 mt-1">💡 শুধুমাত্র ইংরেজি অক্ষর, সংখ্যা ও হাইফেন (-) ব্যবহার করুন। স্পেস দিলে স্বয়ংক্রিয়ভাবে হাইফেন হবে।</p>
             <div id="renameLivePreview" class="text-xs text-indigo-600 mt-1 font-mono font-medium truncate"></div>
         </div>
@@ -87,9 +87,10 @@ declare(strict_types=1);
 
             <!-- Search & Quick Selection -->
             <div class="flex items-center justify-between gap-2">
-                <div class="relative flex-1">
+                <div class="relative flex-1" role="search">
+                    <label for="staffSearchInput" class="sr-only">কর্মী খুঁজুন (নাম/ফোন)</label>
                     <i class="fa-solid fa-search absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
-                    <input type="text" id="staffSearchInput" placeholder="কর্মী খুঁজুন (নাম/ফোন)..." class="w-full pl-7 pr-2.5 py-1.5 text-xs border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    <input type="text" id="staffSearchInput" name="staff_search" placeholder="কর্মী খুঁজুন (নাম/ফোন)..." autocomplete="off" aria-label="কর্মী খুঁজুন (নাম/ফোন)" class="w-full pl-7 pr-2.5 py-1.5 text-xs border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none">
                 </div>
                 <div class="flex items-center gap-1">
                     <button type="button" id="btnSelectAllStaff" class="text-[11px] px-2 py-1.5 font-medium text-indigo-600 hover:bg-indigo-50 rounded-lg transition border border-indigo-200">সবাই</button>

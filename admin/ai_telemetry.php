@@ -70,9 +70,10 @@ AiTelemetryService::ensureSchema($pdo);
             </span>
             <span id="logsCountBadge" class="px-2.5 py-1 rounded-full text-[10px] font-black bg-teal-100 text-teal-800">0 টি কল</span>
         </div>
-        <div class="relative w-full md:w-72">
-            <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
-            <input type="text" id="searchTelemetryInput" placeholder="মডেল বা মডিউল খুঁজুন..." oninput="AiTelemetryManager.onSearch(this.value)" class="w-full pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-teal-500">
+        <div class="relative w-full md:w-72" role="search">
+            <label for="searchTelemetryInput" class="sr-only">মডেল বা মডিউল খুঁজুন</label>
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs" aria-hidden="true"></i>
+            <input type="text" id="searchTelemetryInput" name="telemetry_search" autocomplete="off" aria-label="মডেল বা মডিউল খুঁজুন" placeholder="মডেল বা মডিউল খুঁজুন..." oninput="AiTelemetryManager.onSearch(this.value)" class="w-full pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-teal-500">
         </div>
     </div>
 

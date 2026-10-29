@@ -28,7 +28,7 @@ declare(strict_types=1);
         <div class="space-y-3.5 text-xs">
             <!-- 1. Date Mode Selector -->
             <div>
-                <label class="block font-bold text-slate-700 mb-1.5">📅 তারিখ নির্ধারণ পদ্ধতি</label>
+                <span class="block font-bold text-slate-700 mb-1.5">📅 তারিখ নির্ধারণ পদ্ধতি</span>
                 <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl">
                     <button type="button" id="btn-mode-single" onclick="MarketingRoi.setDateMode('single')" class="py-1.5 px-3 rounded-lg font-bold text-xs bg-white text-blue-700 shadow-sm transition">
                         একক দিন (১ দিন)
@@ -41,20 +41,20 @@ declare(strict_types=1);
 
             <!-- Single Date Input -->
             <div id="spend-date-single-wrap">
-                <label class="block font-bold text-slate-700 mb-1">খরচের তারিখ</label>
-                <input type="date" id="spend-date-single" value="<?php echo date('Y-m-d'); ?>" class="w-full rounded-xl border border-slate-300 p-2 font-bold text-slate-800">
+                <label for="spend-date-single" class="block font-bold text-slate-700 mb-1">খরচের তারিখ</label>
+                <input type="date" id="spend-date-single" name="spend_date_single" aria-label="খরচের তারিখ" value="<?php echo date('Y-m-d'); ?>" class="w-full rounded-xl border border-slate-300 p-2 font-bold text-slate-800">
             </div>
 
             <!-- Range Date Inputs -->
             <div id="spend-date-range-wrap" class="hidden space-y-2 bg-blue-50/60 p-3 rounded-2xl border border-blue-100">
                 <div class="grid grid-cols-2 gap-2">
                     <div>
-                        <label class="block font-bold text-slate-700 mb-1">শুরুর তারিখ</label>
-                        <input type="date" id="spend-date-start" value="<?php echo date('Y-m-01'); ?>" onchange="MarketingRoi.calcRangeDays()" class="w-full rounded-xl border border-slate-300 p-2 font-bold text-slate-800 text-xs">
+                        <label for="spend-date-start" class="block font-bold text-slate-700 mb-1">শুরুর তারিখ</label>
+                        <input type="date" id="spend-date-start" name="spend_date_start" aria-label="শুরুর তারিখ" value="<?php echo date('Y-m-01'); ?>" onchange="MarketingRoi.calcRangeDays()" class="w-full rounded-xl border border-slate-300 p-2 font-bold text-slate-800 text-xs">
                     </div>
                     <div>
-                        <label class="block font-bold text-slate-700 mb-1">শেষ তারিখ</label>
-                        <input type="date" id="spend-date-end" value="<?php echo date('Y-m-d'); ?>" onchange="MarketingRoi.calcRangeDays()" class="w-full rounded-xl border border-slate-300 p-2 font-bold text-slate-800 text-xs">
+                        <label for="spend-date-end" class="block font-bold text-slate-700 mb-1">শেষ তারিখ</label>
+                        <input type="date" id="spend-date-end" name="spend_date_end" aria-label="শেষ তারিখ" value="<?php echo date('Y-m-d'); ?>" onchange="MarketingRoi.calcRangeDays()" class="w-full rounded-xl border border-slate-300 p-2 font-bold text-slate-800 text-xs">
                     </div>
                 </div>
                 <div class="flex items-center justify-between pt-1">
@@ -69,15 +69,15 @@ declare(strict_types=1);
             <!-- 2. Employee & Asset Selector -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1">👤 দায়িত্বপ্রাপ্ত কর্মী (Employee)</label>
-                    <select id="spend-employee" onchange="MarketingRoi.onEmployeeChange()" class="w-full rounded-xl border border-slate-300 p-2 font-bold text-slate-800">
+                    <label for="spend-employee" class="block font-bold text-slate-700 mb-1">👤 দায়িত্বপ্রাপ্ত কর্মী (Employee)</label>
+                    <select id="spend-employee" name="spend_employee" aria-label="দায়িত্বপ্রাপ্ত কর্মী" onchange="MarketingRoi.onEmployeeChange()" class="w-full rounded-xl border border-slate-300 p-2 font-bold text-slate-800">
                         <option value="">-- সার্বিক / জেনারেল খরচ --</option>
                         <!-- Populated by JS -->
                     </select>
                 </div>
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1">🎯 চ্যানেল / অ্যাসেট টাইপ</label>
-                    <select id="spend-channel-type" onchange="MarketingRoi.onChannelTypeChange()" class="w-full rounded-xl border border-slate-300 p-2 font-bold text-slate-800">
+                    <label for="spend-channel-type" class="block font-bold text-slate-700 mb-1">🎯 চ্যানেল / অ্যাসেট টাইপ</label>
+                    <select id="spend-channel-type" name="spend_channel_type" aria-label="চ্যানেল / অ্যাসেট টাইপ" onchange="MarketingRoi.onChannelTypeChange()" class="w-full rounded-xl border border-slate-300 p-2 font-bold text-slate-800">
                         <option value="landing_page">🌐 ওয়েবসাইট ল্যান্ডিং পেজ</option>
                         <option value="facebook_page">📱 ফেসবুক পেজ (Messenger/Lead)</option>
                         <option value="other">📌 অন্যান্য সাধারণ ক্যাম্পেইন</option>
@@ -87,12 +87,13 @@ declare(strict_types=1);
 
             <!-- Asset / Page Selection -->
             <div>
-                <label class="block font-bold text-slate-700 mb-1">🏷️ ল্যান্ডিং পেজ বা ফেসবুক পেজের নাম</label>
+                <label for="spend-asset-preset" class="block font-bold text-slate-700 mb-1">🏷️ ল্যান্ডিং পেজ বা ফেসবুক পেজের নাম</label>
                 <div class="space-y-1.5">
-                    <select id="spend-asset-preset" onchange="MarketingRoi.onAssetPresetChange()" class="w-full rounded-xl border border-slate-300 p-2 font-semibold text-slate-800">
+                    <select id="spend-asset-preset" name="spend_asset_preset" aria-label="ল্যান্ডিং পেজ বা ফেসবুক পেজের নাম" onchange="MarketingRoi.onAssetPresetChange()" class="w-full rounded-xl border border-slate-300 p-2 font-semibold text-slate-800">
                         <!-- Populated dynamically -->
                     </select>
-                    <input type="text" id="spend-channel-name" placeholder="কাস্টম পেজ বা ক্যাম্পেইনের নাম" class="w-full rounded-xl border border-slate-300 p-2 text-slate-800">
+                    <label for="spend-channel-name" class="sr-only">কাস্টম পেজ বা ক্যাম্পেইনের নাম</label>
+                    <input type="text" id="spend-channel-name" name="spend_channel_name" autocomplete="off" aria-label="কাস্টম পেজ বা ক্যাম্পেইনের নাম" placeholder="কাস্টম পেজ বা ক্যাম্পেইনের নাম" class="w-full rounded-xl border border-slate-300 p-2 text-slate-800">
                 </div>
             </div>
 
@@ -106,16 +107,16 @@ declare(strict_types=1);
                 </div>
                 <div class="grid grid-cols-3 gap-2">
                     <div>
-                        <label class="block font-bold text-blue-700 mb-1">ডলারে খরচ ($ USD)</label>
-                        <input type="number" step="0.01" id="spend-amount-usd" oninput="MarketingRoi.calcFromUsd()" placeholder="10.00" class="w-full rounded-xl border border-blue-300 p-2 font-black text-blue-800 text-sm">
+                        <label for="spend-amount-usd" class="block font-bold text-blue-700 mb-1">ডলারে খরচ ($ USD)</label>
+                        <input type="number" step="0.01" id="spend-amount-usd" name="spend_amount_usd" aria-label="ডলারে খরচ" oninput="MarketingRoi.calcFromUsd()" placeholder="10.00" class="w-full rounded-xl border border-blue-300 p-2 font-black text-blue-800 text-sm">
                     </div>
                     <div>
-                        <label class="block font-bold text-slate-600 mb-1">রেট (৳ Rate)</label>
-                        <input type="number" step="0.01" id="spend-exchange-rate" value="123.00" oninput="MarketingRoi.calcFromUsd()" class="w-full rounded-xl border border-slate-300 p-2 font-bold text-slate-700 text-sm">
+                        <label for="spend-exchange-rate" class="block font-bold text-slate-600 mb-1">রেট (৳ Rate)</label>
+                        <input type="number" step="0.01" id="spend-exchange-rate" name="spend_exchange_rate" aria-label="ডলার রেট" value="123.00" oninput="MarketingRoi.calcFromUsd()" class="w-full rounded-xl border border-slate-300 p-2 font-bold text-slate-700 text-sm">
                     </div>
                     <div>
-                        <label class="block font-bold text-emerald-700 mb-1">মোট টাকা (৳ BDT)</label>
-                        <input type="number" step="0.01" id="spend-amount-bdt" oninput="MarketingRoi.calcFromBdt()" placeholder="1230" class="w-full rounded-xl border border-emerald-300 p-2 font-black text-emerald-800 text-sm">
+                        <label for="spend-amount-bdt" class="block font-bold text-emerald-700 mb-1">মোট টাকা (৳ BDT)</label>
+                        <input type="number" step="0.01" id="spend-amount-bdt" name="spend_amount_bdt" aria-label="মোট টাকা" oninput="MarketingRoi.calcFromBdt()" placeholder="1230" class="w-full rounded-xl border border-emerald-300 p-2 font-black text-emerald-800 text-sm">
                     </div>
                 </div>
             </div>
@@ -123,8 +124,8 @@ declare(strict_types=1);
             <!-- Campaign & Platform -->
             <div class="grid grid-cols-2 gap-2">
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1">প্ল্যাটফর্ম</label>
-                    <select id="spend-platform" class="w-full rounded-xl border border-slate-300 p-2 font-bold">
+                    <label for="spend-platform" class="block font-bold text-slate-700 mb-1">প্ল্যাটফর্ম</label>
+                    <select id="spend-platform" name="spend_platform" aria-label="বিজ্ঞাপন প্ল্যাটফর্ম" class="w-full rounded-xl border border-slate-300 p-2 font-bold">
                         <option value="facebook">Facebook Ads</option>
                         <option value="google">Google Ads</option>
                         <option value="tiktok">TikTok Ads</option>
@@ -132,15 +133,15 @@ declare(strict_types=1);
                     </select>
                 </div>
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1">ক্যাম্পেইনের নাম</label>
-                    <input type="text" id="spend-campaign" placeholder="যেমন: Diaper Website Sales Boost" class="w-full rounded-xl border border-slate-300 p-2">
+                    <label for="spend-campaign" class="block font-bold text-slate-700 mb-1">ক্যাম্পেইনের নাম</label>
+                    <input type="text" id="spend-campaign" name="spend_campaign" autocomplete="off" aria-label="ক্যাম্পেইনের নাম" placeholder="যেমন: Diaper Website Sales Boost" class="w-full rounded-xl border border-slate-300 p-2">
                 </div>
             </div>
 
             <!-- Notes -->
             <div>
-                <label class="block font-bold text-slate-700 mb-1">মন্তব্য / নোট (ঐচ্ছিক)</label>
-                <input type="text" id="spend-notes" placeholder="যেমন: অক্টোবর স্প্রিন্ট ১০ দিনের স্প্রেডশিট খরচ" class="w-full rounded-xl border border-slate-300 p-2 text-slate-600">
+                <label for="spend-notes" class="block font-bold text-slate-700 mb-1">মন্তব্য / নোট (ঐচ্ছিক)</label>
+                <input type="text" id="spend-notes" name="spend_notes" autocomplete="off" aria-label="মন্তব্য / নোট" placeholder="যেমন: অক্টোবর স্প্রিন্ট ১০ দিনের স্প্রেডশিট খরচ" class="w-full rounded-xl border border-slate-300 p-2 text-slate-600">
             </div>
         </div>
 

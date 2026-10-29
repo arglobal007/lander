@@ -40,19 +40,19 @@
         <form id="formWhatsAppSettings" onsubmit="InboxWhatsApp.saveSettings(event)" class="space-y-3 text-xs">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1">Phone Number ID</label>
+                    <label for="waPhoneNumberId" class="block font-bold text-slate-700 mb-1">Phone Number ID</label>
                     <input type="text" id="waPhoneNumberId" name="phone_number_id" placeholder="e.g. 106548769..." class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono text-[11px]">
                 </div>
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1">WABA ID (Account ID)</label>
+                    <label for="waWabaId" class="block font-bold text-slate-700 mb-1">WABA ID (Account ID)</label>
                     <input type="text" id="waWabaId" name="waba_id" placeholder="e.g. 102983746..." class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono text-[11px]">
                 </div>
             </div>
 
             <div>
-                <label class="block font-bold text-slate-700 mb-1">Permanent Access Token (EAAG...)</label>
+                <label for="waAccessToken" class="block font-bold text-slate-700 mb-1">Permanent Access Token (EAAG...)</label>
                 <div class="relative">
-                    <input type="password" id="waAccessToken" name="access_token" placeholder="নতুন টোকেন পেস্ট করুন (খালি রাখলে বিদ্যমান টোকেন থাকবে)" class="w-full pl-3 pr-8 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono text-[11px]">
+                    <input type="password" id="waAccessToken" name="access_token" autocomplete="new-password" placeholder="নতুন টোকেন পেস্ট করুন (খালি রাখলে বিদ্যমান টোকেন থাকবে)" class="w-full pl-3 pr-8 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono text-[11px]">
                     <button type="button" onclick="InboxWhatsApp.toggleTokenVisibility()" class="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-600">
                         <i id="iconWaEye" class="fa-solid fa-eye text-xs"></i>
                     </button>
@@ -62,7 +62,7 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1">Verify Token</label>
+                    <label for="waVerifyToken" class="block font-bold text-slate-700 mb-1">Verify Token</label>
                     <input type="text" id="waVerifyToken" name="verify_token" value="khajurabazar_meta_webhook_2026" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono text-[11px]">
                 </div>
                 <div class="flex items-center gap-2 pt-6">
@@ -88,11 +88,18 @@
             </h4>
             <div class="p-3 bg-purple-50/50 rounded-xl border border-purple-100 space-y-2 text-xs">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <input type="text" id="simWaName" placeholder="কাস্টমারের নাম (যেমন: তানভীর আহমেদ)" value="তানভীর আহমেদ" class="px-3 py-1.5 rounded-lg border border-purple-200 bg-white text-xs">
-                    <input type="text" id="simWaPhone" placeholder="মোবাইল নম্বর (018...)" value="01819204517" class="px-3 py-1.5 rounded-lg border border-purple-200 bg-white text-xs">
+                    <div>
+                        <label for="simWaName" class="sr-only">কাস্টমারের নাম</label>
+                        <input type="text" id="simWaName" name="sim_wa_name" placeholder="কাস্টমারের নাম (যেমন: তানভীর আহমেদ)" value="তানভীর আহমেদ" autocomplete="name" aria-label="কাস্টমারের নাম" class="w-full px-3 py-1.5 rounded-lg border border-purple-200 bg-white text-xs">
+                    </div>
+                    <div>
+                        <label for="simWaPhone" class="sr-only">মোবাইল নম্বর</label>
+                        <input type="text" id="simWaPhone" name="sim_wa_phone" placeholder="মোবাইল নম্বর (018...)" value="01819204517" autocomplete="tel" aria-label="মোবাইল নম্বর" class="w-full px-3 py-1.5 rounded-lg border border-purple-200 bg-white text-xs">
+                    </div>
                 </div>
                 <div class="flex gap-2">
-                    <input type="text" id="simWaText" placeholder="কাস্টমারের হোয়াটসঅ্যাপ মেসেজ..." value="ভাইয়া, প্রিমিয়াম পাঞ্জাবি কালেকশনের দাম কত?" class="flex-1 px-3 py-1.5 rounded-lg border border-purple-200 bg-white text-xs">
+                    <label for="simWaText" class="sr-only">কাস্টমারের হোয়াটসঅ্যাপ মেসেজ</label>
+                    <input type="text" id="simWaText" name="sim_wa_text" placeholder="কাস্টমারের হোয়াটসঅ্যাপ মেসেজ..." value="ভাইয়া, প্রিমিয়াম পাঞ্জাবি কালেকশনের দাম কত?" autocomplete="off" aria-label="কাস্টমারের হোয়াটসঅ্যাপ মেসেজ" class="flex-1 px-3 py-1.5 rounded-lg border border-purple-200 bg-white text-xs">
                     <button type="button" id="btnSimulateWa" onclick="InboxWhatsApp.simulateInbound()" class="px-3.5 py-1.5 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-lg transition flex items-center gap-1 shrink-0 text-xs shadow-xs">
                         <i class="fa-solid fa-play"></i> <span>সিমুলেট করুন</span>
                     </button>

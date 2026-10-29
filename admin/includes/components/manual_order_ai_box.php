@@ -31,7 +31,8 @@ declare(strict_types=1);
         </div>
     </div>
 
-    <textarea id="adminMoAiInput" rows="2" class="w-full text-xs font-mono bg-white border border-orange-200 rounded-xl p-2.5 focus:ring-2 focus:ring-orange-400 focus:outline-none shadow-inner placeholder-slate-400" placeholder="কাস্টমারের পুরো মেসেজ (নাম, ফোন, ঠিকানা, প্রোডাক্ট, টাকা) এখানে পেস্ট করুন..."></textarea>
+    <label for="adminMoAiInput" class="sr-only">কাস্টমারের পুরো মেসেজ পেস্ট করুন</label>
+    <textarea id="adminMoAiInput" rows="2" aria-label="কাস্টমারের পুরো মেসেজ পেস্ট করুন" class="w-full text-xs font-mono bg-white border border-orange-200 rounded-xl p-2.5 focus:ring-2 focus:ring-orange-400 focus:outline-none shadow-inner placeholder-slate-400" placeholder="কাস্টমারের পুরো মেসেজ (নাম, ফোন, ঠিকানা, প্রোডাক্ট, টাকা) এখানে পেস্ট করুন..."></textarea>
 
     <!-- Real-time AI Status Radar Badges -->
     <div id="adminMoAiRadar" class="flex flex-wrap items-center gap-1.5 pt-0.5 text-[10px]">

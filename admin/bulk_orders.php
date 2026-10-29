@@ -49,6 +49,7 @@ window._adminCsrfToken = '<?= htmlspecialchars(lander_orders_csrf_token(), ENT_Q
 <script src="../assets/js/modules/single_quick_entry_result.js?v=<?= filemtime(__DIR__ . '/../assets/js/modules/single_quick_entry_result.js') ?: time() ?>"></script>
 <script src="../assets/js/modules/single_quick_entry.js?v=<?= filemtime(__DIR__ . '/../assets/js/modules/single_quick_entry.js') ?: time() ?>"></script>
 <script src="../assets/js/modules/fb_page_live_filter.js?v=<?= filemtime(__DIR__ . '/../assets/js/modules/fb_page_live_filter.js') ?: time() ?>"></script>
+<script src="../assets/js/modules/fb_demo_page_modal.js?v=<?= filemtime(__DIR__ . '/../assets/js/modules/fb_demo_page_modal.js') ?: time() ?>"></script>
 <?php if (isset($_GET['tab']) && $_GET['tab'] === 'bulk'): ?>
 <script>document.addEventListener('DOMContentLoaded', () => switchEntryTab('bulk'));</script>
 <?php endif; ?>

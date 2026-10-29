@@ -103,8 +103,9 @@ declare(strict_types=1);
                     <!-- Config Selectors: Checkout & Tracking -->
                     <div class="grid grid-cols-2 gap-2 text-xs">
                         <div>
-                            <label class="block text-[10px] font-bold text-slate-500 mb-0.5">চেকআউট প্রোফাইল</label>
-                            <select data-filename="<?= htmlspecialchars($file) ?>"
+                            <label for="m_co_<?= $safeFileKey ?>" class="block text-[10px] font-bold text-slate-500 mb-0.5">চেকআউট প্রোফাইল</label>
+                            <select id="m_co_<?= $safeFileKey ?>" data-filename="<?= htmlspecialchars($file) ?>"
+                                    aria-label="<?= htmlspecialchars($file) ?> চেকআউট প্রোফাইল"
                                     class="checkout-assign-select border border-slate-300 rounded-xl px-2 py-1.5 w-full text-[11px] font-semibold bg-white focus:ring-1 focus:ring-orange-500">
                                 <option value="0">-- None --</option>
                                 <?php foreach ($checkoutProfiles as $profile): ?>
@@ -115,8 +116,9 @@ declare(strict_types=1);
                             </select>
                         </div>
                         <div>
-                            <label class="block text-[10px] font-bold text-slate-500 mb-0.5">পিক্সেল ট্র্যাকিং</label>
-                            <select data-filename="<?= htmlspecialchars($file) ?>"
+                            <label for="m_tr_<?= $safeFileKey ?>" class="block text-[10px] font-bold text-slate-500 mb-0.5">পিক্সেল ট্র্যাকিং</label>
+                            <select id="m_tr_<?= $safeFileKey ?>" data-filename="<?= htmlspecialchars($file) ?>"
+                                    aria-label="<?= htmlspecialchars($file) ?> ট্র্যাকিং প্রোফাইল"
                                     class="tracking-assign-select border border-slate-300 rounded-xl px-2 py-1.5 w-full text-[11px] font-semibold bg-white focus:ring-1 focus:ring-orange-500">
                                 <option value="">-- Profile --</option>
                                 <?php foreach ($trackingProfiles as $tp): ?>
@@ -131,7 +133,7 @@ declare(strict_types=1);
                     <!-- Action Dock -->
                     <div class="flex items-center justify-between pt-2 border-t border-slate-100">
                         <label class="relative inline-flex items-center cursor-pointer">
-                            <input type="checkbox" class="sr-only peer tracking-toggle" data-filename="<?= htmlspecialchars($file) ?>" <?= !$trackingDisabled ? 'checked' : '' ?>>
+                            <input type="checkbox" aria-label="<?= htmlspecialchars($file) ?> পিক্সেল ট্র্যাকিং সুইচ" class="sr-only peer tracking-toggle" data-filename="<?= htmlspecialchars($file) ?>" <?= !$trackingDisabled ? 'checked' : '' ?>>
                             <div class="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500"></div>
                             <span class="ml-2 text-[10px] font-bold text-slate-600 status-text"><?= !$trackingDisabled ? 'Pixel On' : 'Pixel Off' ?></span>
                         </label>
@@ -188,7 +190,8 @@ declare(strict_types=1);
                                 <td class="px-4 py-3.5 font-bold text-slate-400 text-center"><?= $i++; ?></td>
                                 <td class="px-4 py-3.5 font-bold text-slate-900"><?= htmlspecialchars($file) ?></td>
                                 <td class="px-4 py-3.5">
-                                    <select data-filename="<?= htmlspecialchars($file) ?>"
+                                    <select id="d_co_<?= $safeFileKey ?>" data-filename="<?= htmlspecialchars($file) ?>"
+                                            aria-label="<?= htmlspecialchars($file) ?> চেকআউট প্রোফাইল"
                                             class="checkout-assign-select border border-slate-300 rounded-lg px-2 py-1 w-full text-xs font-semibold focus:ring-1 focus:ring-orange-500">
                                         <option value="0">-- None --</option>
                                         <?php foreach ($checkoutProfiles as $profile): ?>
@@ -199,7 +202,8 @@ declare(strict_types=1);
                                     </select>
                                 </td>
                                 <td class="px-4 py-3.5">
-                                    <select data-filename="<?= htmlspecialchars($file) ?>"
+                                    <select id="d_tr_<?= $safeFileKey ?>" data-filename="<?= htmlspecialchars($file) ?>"
+                                            aria-label="<?= htmlspecialchars($file) ?> ট্র্যাকিং প্রোফাইল"
                                             class="tracking-assign-select border border-slate-300 rounded-lg px-2 py-1 w-full text-xs font-semibold focus:ring-1 focus:ring-orange-500">
                                         <option value="">-- Profile --</option>
                                         <?php foreach ($trackingProfiles as $tp): ?>
@@ -232,7 +236,7 @@ declare(strict_types=1);
                                 </td>
                                 <td class="px-4 py-3.5 text-center">
                                     <label class="relative inline-flex items-center cursor-pointer">
-                                        <input type="checkbox" class="sr-only peer tracking-toggle" data-filename="<?= htmlspecialchars($file) ?>" <?= !$trackingDisabled ? 'checked' : '' ?>>
+                                        <input type="checkbox" aria-label="<?= htmlspecialchars($file) ?> পিক্সেল ট্র্যাকিং সুইচ" class="sr-only peer tracking-toggle" data-filename="<?= htmlspecialchars($file) ?>" <?= !$trackingDisabled ? 'checked' : '' ?>>
                                         <div class="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500"></div>
                                         <span class="ml-2 text-[10px] font-bold text-slate-600 status-text"><?= !$trackingDisabled ? 'Active' : 'Off' ?></span>
                                     </label>

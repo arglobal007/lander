@@ -42,7 +42,7 @@ declare(strict_types=1);
                 <i class="fas fa-bolt text-xs"></i> 
                 <span>বাল্ক এন্ট্রি</span>
             </a>
-            <button type="button" onclick="openManualOrderModal(false)" class="hidden sm:flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 bg-slate-900 hover:bg-slate-800 active:scale-95 text-white rounded-xl text-xs font-bold shadow-sm transition cursor-pointer shrink-0" title="ম্যানুয়াল নতুন অর্ডার এন্ট্রি">
+            <button type="button" onclick="if(typeof openOrderChoiceModal==='function'){openOrderChoiceModal();}else{openManualOrderModal(false);}" class="hidden sm:flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 bg-slate-900 hover:bg-slate-800 active:scale-95 text-white rounded-xl text-xs font-bold shadow-sm transition cursor-pointer shrink-0" title="ম্যানুয়াল নতুন অর্ডার এন্ট্রি">
                 <i class="fas fa-plus text-xs"></i> 
                 <span>নতুন অর্ডার</span>
             </button>

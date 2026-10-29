@@ -67,16 +67,16 @@ $employeesList = $recallEmployees ?? [];
         </div>
         <div class="flex flex-wrap items-center gap-2.5 text-xs">
             <div>
-                <label class="block text-[10px] font-bold text-slate-500 mb-0.5">গ্রাহক সোর্স বাকেট</label>
-                <select id="rc-gen-bucket" class="rounded-xl border border-purple-300 bg-white px-3 py-2 font-bold text-slate-800">
+                <label for="rc-gen-bucket" class="block text-[10px] font-bold text-slate-500 mb-0.5">গ্রাহক সোর্স বাকেট</label>
+                <select id="rc-gen-bucket" name="rc_gen_bucket" aria-label="গ্রাহক সোর্স বাকেট" class="rounded-xl border border-purple-300 bg-white px-3 py-2 font-bold text-slate-800">
                     <option value="delivered">✅ ডেলিভার্ড / রিপিট বায়ার (Delivered)</option>
                     <option value="on_hold">⏸️ অন-হোল্ড অর্ডার রিকভারি (On Hold)</option>
                     <option value="canceled">❌ ক্যানসেল/রিটার্ন উইন-ব্যাক (Canceled)</option>
                 </select>
             </div>
             <div>
-                <label class="block text-[10px] font-bold text-slate-500 mb-0.5">কত দিন আগের অর্ডার?</label>
-                <select id="rc-gen-days" class="rounded-xl border border-purple-300 bg-white px-3 py-2 font-bold text-slate-800">
+                <label for="rc-gen-days" class="block text-[10px] font-bold text-slate-500 mb-0.5">কত দিন আগের অর্ডার?</label>
+                <select id="rc-gen-days" name="rc_gen_days" aria-label="কত দিন আগের অর্ডার?" class="rounded-xl border border-purple-300 bg-white px-3 py-2 font-bold text-slate-800">
                     <option value="0">যেকোনো দিন (সব যোগ্য গ্রাহক)</option>
                     <option value="3">৩+ দিন আগের</option>
                     <option value="7">৭+ দিন আগের</option>
@@ -85,8 +85,8 @@ $employeesList = $recallEmployees ?? [];
                 </select>
             </div>
             <div>
-                <label class="block text-[10px] font-bold text-slate-500 mb-0.5">প্রতি কর্মীর ডেইলি কোটা</label>
-                <input type="number" id="rc-gen-quota" value="25" min="1" max="200" class="w-24 rounded-xl border border-purple-300 bg-white px-3 py-2 font-bold text-slate-800">
+                <label for="rc-gen-quota" class="block text-[10px] font-bold text-slate-500 mb-0.5">প্রতি কর্মীর ডেইলি কোটা</label>
+                <input type="number" id="rc-gen-quota" name="rc_gen_quota" aria-label="প্রতি কর্মীর ডেইলি কোটা" value="25" min="1" max="200" class="w-24 rounded-xl border border-purple-300 bg-white px-3 py-2 font-bold text-slate-800">
             </div>
             <button type="button" onclick="RecallCenter.autoGenerate(this)" class="mt-4 px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold shadow-sm transition flex items-center gap-1.5">
                 <i class="fa-solid fa-bolt"></i> লিড জেনারেট ও বণ্টন করুন
@@ -99,7 +99,8 @@ $employeesList = $recallEmployees ?? [];
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-2">
-                <select id="rc-stage-filter" onchange="RecallCenter.reload()" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-slate-700">
+                <label for="rc-stage-filter" class="sr-only">রিকল স্টেজ ফিল্টার</label>
+                <select id="rc-stage-filter" name="rc_stage_filter" aria-label="রিকল স্টেজ ফিল্টার" onchange="RecallCenter.reload()" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-slate-700">
                     <option value="all">সব স্টেজ (All Stages)</option>
                     <option value="open">🔔 ওপেন (Open)</option>
                     <option value="working">⏳ চলমান / কলব্যাক (Working)</option>
@@ -109,7 +110,8 @@ $employeesList = $recallEmployees ?? [];
                 </select>
 
                 <?php if ($isAdminView): ?>
-                <select id="rc-emp-filter" onchange="RecallCenter.reload()" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-slate-700">
+                <label for="rc-emp-filter" class="sr-only">কর্মী ফিল্টার</label>
+                <select id="rc-emp-filter" name="rc_emp_filter" aria-label="কর্মী ফিল্টার" onchange="RecallCenter.reload()" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-slate-700">
                     <option value="all">সব কর্মী (All Staff)</option>
                     <?php foreach ($employeesList as $emp): ?>
                         <option value="<?php echo (int)$emp['id']; ?>"><?php echo htmlspecialchars((string)$emp['name']); ?></option>
@@ -118,8 +120,9 @@ $employeesList = $recallEmployees ?? [];
                 <?php endif; ?>
             </div>
 
-            <div class="relative">
-                <input type="text" id="rc-search-input" oninput="RecallCenter.debouncedReload()" placeholder="নাম, মোবাইল বা আগের পণ্য খুঁজুন..." class="w-64 pl-8 pr-3 py-2 rounded-xl border border-slate-300 text-xs">
+            <div class="relative" role="search">
+                <label for="rc-search-input" class="sr-only">নাম, মোবাইল বা আগের পণ্য খুঁজুন</label>
+                <input type="text" id="rc-search-input" name="rc_search" autocomplete="off" aria-label="নাম, মোবাইল বা আগের পণ্য খুঁজুন" oninput="RecallCenter.debouncedReload()" placeholder="নাম, মোবাইল বা আগের পণ্য খুঁজুন..." class="w-64 pl-8 pr-3 py-2 rounded-xl border border-slate-300 text-xs">
                 <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2.5 text-slate-400 text-xs"></i>
             </div>
         </div>
@@ -155,8 +158,8 @@ $employeesList = $recallEmployees ?? [];
         <div class="space-y-3 text-xs">
             <div class="p-3 rounded-xl bg-purple-50 text-purple-900 font-bold" id="rc-modal-customer-label"></div>
             <div>
-                <label class="block font-bold text-slate-700 mb-1">কলের ফলাফল নির্বাচন করুন</label>
-                <select id="rc-modal-outcome" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 font-bold text-slate-800">
+                <label for="rc-modal-outcome" class="block font-bold text-slate-700 mb-1">কলের ফলাফল নির্বাচন করুন</label>
+                <select id="rc-modal-outcome" name="rc_modal_outcome" aria-label="কলের ফলাফল নির্বাচন করুন" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 font-bold text-slate-800">
                     <option value="reordered">🛍️ আলহামদুলিল্লাহ! পুনরায় অর্ডার করেছেন (Reordered)</option>
                     <option value="callback_15d">📅 পরে নিবেন / ১৫ দিন পর কল করতে বলেছেন</option>
                     <option value="no_answer">📵 কল ধরেননি (৩ দিন পর অটো-রিমাইন্ডার)</option>
@@ -166,8 +169,8 @@ $employeesList = $recallEmployees ?? [];
                 </select>
             </div>
             <div>
-                <label class="block font-bold text-slate-700 mb-1">কাস্টমারের মন্তব্য / স্পেশাল নোট</label>
-                <textarea id="rc-modal-note" rows="3" placeholder="কাস্টমার কী বলেছেন সংক্ষেপে লিখুন..." class="w-full rounded-xl border border-slate-300 p-2.5"></textarea>
+                <label for="rc-modal-note" class="block font-bold text-slate-700 mb-1">কাস্টমারের মন্তব্য / স্পেশাল নোট</label>
+                <textarea id="rc-modal-note" name="rc_modal_note" autocomplete="off" aria-label="কাস্টমারের মন্তব্য / স্পেশাল নোট" rows="3" placeholder="কাস্টমার কী বলেছেন সংক্ষেপে লিখুন..." class="w-full rounded-xl border border-slate-300 p-2.5"></textarea>
             </div>
         </div>
         <div class="flex justify-end gap-2 pt-2">

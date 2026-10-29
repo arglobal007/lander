@@ -86,6 +86,17 @@ class ReturnVerificationService
             $ord['courier_status'] = 'return_received';
             $ord['returned_received_at'] = date('Y-m-d H:i:s');
 
+            try {
+                require_once __DIR__ . '/sync_webhook_dispatcher.php';
+                SyncWebhookDispatcher::triggerOrder($pdo, 'order.status_updated', $orderId, [
+                    'status' => 'return_received',
+                    'courier_status' => 'return_received',
+                    'actor' => $actor,
+                    'restocked_count' => $restockedPieces,
+                    'source' => 'return_intake'
+                ]);
+            } catch (Throwable $e) {}
+
             return ['success' => true, 'already_returned' => false, 'restocked_count' => $restockedPieces, 'message' => "↩️ পার্সেল #{$ord['order_number']} রিটার্ন ইনটেক সফল! ইনভেন্টরি (+{$restockedPieces} পিস) রিস্টোর করা হয়েছে।", 'order' => $ord];
         } catch (Throwable $e) {
             error_log('[ReturnVerificationService::intakeReturn] ' . $e->getMessage());

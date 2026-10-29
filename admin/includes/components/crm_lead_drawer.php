@@ -89,9 +89,9 @@ declare(strict_types=1);
 
         <!-- Card 3: Staff Assignment & Ownership -->
         <div class="p-3.5 bg-slate-50 rounded-2xl border border-slate-200/80 space-y-2">
-            <span class="font-bold text-slate-500 uppercase text-[10px] block">স্টাফ অ্যাসাইনমেন্ট ও দায়িত্ব</span>
+            <label for="dStaffSelect" class="font-bold text-slate-500 uppercase text-[10px] block">স্টাফ অ্যাসাইনমেন্ট ও দায়িত্ব</label>
             <div class="flex items-center gap-2">
-                <select id="dStaffSelect" class="flex-1 p-2 rounded-xl border border-slate-200 bg-white font-bold text-slate-800 text-xs focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                <select id="dStaffSelect" name="assigned_staff_id" aria-label="স্টাফ অ্যাসাইনমেন্ট ও দায়িত্ব" class="flex-1 p-2 rounded-xl border border-slate-200 bg-white font-bold text-slate-800 text-xs focus:ring-2 focus:ring-purple-500 focus:outline-none">
                     <option value="0">কারো কাছে অ্যাসাইন করা নেই</option>
                 </select>
                 <button type="button" onclick="CrmDrawer.submitAssign()" class="px-3 py-2 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl shadow-xs transition active:scale-95 shrink-0">
@@ -111,7 +111,8 @@ declare(strict_types=1);
 
             <!-- Add Note Form -->
             <form onsubmit="event.preventDefault(); CrmDrawer.submitNote();" class="space-y-2">
-                <textarea id="dNewNote" rows="2" placeholder="গ্রাহকের সাথে কি কথা হলো নোট রাখুন..." required class="w-full p-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-purple-500 focus:outline-none text-xs bg-white"></textarea>
+                <label for="dNewNote" class="sr-only">নোট লিখুন</label>
+                <textarea id="dNewNote" name="new_note" autocomplete="off" aria-label="নোট লিখুন" rows="2" placeholder="গ্রাহকের সাথে কি কথা হলো নোট রাখুন..." required class="w-full p-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-purple-500 focus:outline-none text-xs bg-white"></textarea>
                 <button type="submit" id="btnSubmitNote" class="w-full py-2 bg-slate-800 hover:bg-slate-900 text-white font-black rounded-xl shadow-xs transition active:scale-98 flex items-center justify-center gap-1.5 text-xs">
                     <i class="fa-solid fa-plus"></i> <span>নোট সংরক্ষণ করুন</span>
                 </button>

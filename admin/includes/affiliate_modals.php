@@ -20,41 +20,41 @@ declare(strict_types=1);
             <input type="hidden" id="partnerId" name="id" value="">
             <div class="grid grid-cols-2 gap-3">
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1">পার্টনারের নাম *</label>
-                    <input type="text" id="partnerName" name="name" required placeholder="মোঃ শাকিল" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500 font-bold">
+                    <label for="partnerName" class="block font-bold text-slate-700 mb-1">পার্টনারের নাম *</label>
+                    <input type="text" id="partnerName" name="name" autocomplete="name" aria-label="পার্টনারের নাম" required placeholder="মোঃ শাকিল" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500 font-bold">
                 </div>
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1">ফোন নম্বর *</label>
-                    <input type="text" id="partnerPhone" name="phone" required placeholder="017xxxxxxxx" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500 font-mono font-bold">
-                </div>
-            </div>
-            <div class="grid grid-cols-2 gap-3">
-                <div>
-                    <label class="block font-bold text-slate-700 mb-1">চ্যানেল বা পেজের নাম</label>
-                    <input type="text" id="partnerChannel" name="channel_name" placeholder="Shakil Vlogs" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500">
-                </div>
-                <div>
-                    <label class="block font-bold text-slate-700 mb-1">রেফারেল কোড *</label>
-                    <input type="text" id="partnerRefCode" name="referral_code" required placeholder="SHAKIL10" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500 uppercase font-mono font-bold">
+                    <label for="partnerPhone" class="block font-bold text-slate-700 mb-1">ফোন নম্বর *</label>
+                    <input type="text" id="partnerPhone" name="phone" autocomplete="tel" aria-label="ফোন নম্বর" required placeholder="017xxxxxxxx" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500 font-mono font-bold">
                 </div>
             </div>
             <div class="grid grid-cols-2 gap-3">
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1">কমিশনের ধরন</label>
-                    <select id="partnerCommType" name="commission_type" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500 font-medium">
+                    <label for="partnerChannel" class="block font-bold text-slate-700 mb-1">চ্যানেল বা পেজের নাম</label>
+                    <input type="text" id="partnerChannel" name="channel_name" autocomplete="off" aria-label="চ্যানেল বা পেজের নাম" placeholder="Shakil Vlogs" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                </div>
+                <div>
+                    <label for="partnerRefCode" class="block font-bold text-slate-700 mb-1">রেফারেল কোড *</label>
+                    <input type="text" id="partnerRefCode" name="referral_code" autocomplete="off" aria-label="রেফারেল কোড" required placeholder="SHAKIL10" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500 uppercase font-mono font-bold">
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label for="partnerCommType" class="block font-bold text-slate-700 mb-1">কমিশনের ধরন</label>
+                    <select id="partnerCommType" name="commission_type" aria-label="কমিশনের ধরন" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500 font-medium">
                         <option value="flat">ফিক্সড টাকা (৳ / অর্ডার)</option>
                         <option value="percentage">পারসেন্টেজ (%)</option>
                     </select>
                 </div>
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1">কমিশন রেট</label>
-                    <input type="number" step="0.5" id="partnerCommRate" name="commission_rate" required value="50" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500 font-bold">
+                    <label for="partnerCommRate" class="block font-bold text-slate-700 mb-1">কমিশন রেট</label>
+                    <input type="number" step="0.5" id="partnerCommRate" name="commission_rate" aria-label="কমিশন রেট" required value="50" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500 font-bold">
                 </div>
             </div>
             <div class="grid grid-cols-2 gap-3">
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1">পেআউট মাধ্যম</label>
-                    <select id="partnerPayChannel" name="payout_channel" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500 font-medium">
+                    <label for="partnerPayChannel" class="block font-bold text-slate-700 mb-1">পেআউট মাধ্যম</label>
+                    <select id="partnerPayChannel" name="payout_channel" aria-label="পেআউট মাধ্যম" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500 font-medium">
                         <option value="bkash">bKash (বিকাশ)</option>
                         <option value="nagad">Nagad (নগদ)</option>
                         <option value="rocket">Rocket (রকেট)</option>
@@ -62,8 +62,8 @@ declare(strict_types=1);
                     </select>
                 </div>
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1">অ্যাকাউন্ট নম্বর</label>
-                    <input type="text" id="partnerPayAccount" name="payout_account" placeholder="017xxxxxxxx" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500 font-mono">
+                    <label for="partnerPayAccount" class="block font-bold text-slate-700 mb-1">অ্যাকাউন্ট নম্বর</label>
+                    <input type="text" id="partnerPayAccount" name="payout_account" autocomplete="off" aria-label="অ্যাকাউন্ট নম্বর" placeholder="017xxxxxxxx" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500 font-mono">
                 </div>
             </div>
             <button type="submit" class="w-full py-3 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-black rounded-2xl shadow-md transition active:scale-98 flex items-center justify-center gap-2">
@@ -90,12 +90,12 @@ declare(strict_types=1);
             <input type="hidden" id="payoutPartnerId" name="partner_id" value="">
             <input type="hidden" id="payoutChannel" name="payout_channel" value="bkash">
             <div>
-                <label class="block font-bold text-slate-700 mb-1">পরিশোধের পরিমাণ (৳) *</label>
-                <input type="number" step="1" id="payoutAmount" name="amount" required class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bold font-mono">
+                <label for="payoutAmount" class="block font-bold text-slate-700 mb-1">পরিশোধের পরিমাণ (৳) *</label>
+                <input type="number" step="1" id="payoutAmount" name="amount" aria-label="পরিশোধের পরিমাণ" required class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bold font-mono">
             </div>
             <div>
-                <label class="block font-bold text-slate-700 mb-1">ট্রানজেকশন আইডি (TrxID) *</label>
-                <input type="text" id="payoutTrxId" name="trx_id" required placeholder="BKASH-TRX-XXXX" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono font-bold uppercase">
+                <label for="payoutTrxId" class="block font-bold text-slate-700 mb-1">ট্রানজেকশন আইডি (TrxID) *</label>
+                <input type="text" id="payoutTrxId" name="trx_id" autocomplete="off" aria-label="ট্রানজেকশন আইডি" required placeholder="BKASH-TRX-XXXX" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono font-bold uppercase">
             </div>
             <button type="submit" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-2xl shadow-md transition active:scale-98 flex items-center justify-center gap-2">
                 <i class="fa-solid fa-check-circle"></i> <span>পেআউট কনফার্ম করুন</span>

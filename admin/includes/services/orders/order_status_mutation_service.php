@@ -55,6 +55,22 @@ if (!function_exists('lander_orders_update_status')) {
                 FastTransientCache::forgetTenant($tenantId ?: 1);
             }
         } catch (Throwable $e) {}
+
+        try {
+            $syncDispatcherPath = dirname(__DIR__, 4) . '/includes/services/sync_webhook_dispatcher.php';
+            if (file_exists($syncDispatcherPath)) {
+                require_once $syncDispatcherPath;
+                if (class_exists('SyncWebhookDispatcher')) {
+                    foreach ($orderIds as $oid) {
+                        SyncWebhookDispatcher::triggerOrder($pdo, 'order.status_updated', (int)$oid, [
+                            'status' => $status,
+                            'source' => 'admin_orders_hub'
+                        ]);
+                    }
+                }
+            }
+        } catch (Throwable $_) {}
+
         return $stmt->rowCount();
     }
 }

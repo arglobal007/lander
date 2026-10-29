@@ -34,20 +34,20 @@ require_once __DIR__ . '/includes/header.php';
 
 <div class="w-full max-w-7xl mx-auto space-y-4">
     <!-- Top Desk Mode Switcher Tabs -->
-    <div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-2xs flex items-center justify-between gap-2">
+    <div class="bg-white dark:bg-slate-900 p-2 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs flex items-center justify-between gap-2">
         <div class="flex items-center gap-1.5">
             <a href="followups.php?tab=crm" 
-               class="px-4 py-2 rounded-xl text-xs font-black transition flex items-center gap-2 <?= $activeTab === 'crm' ? 'bg-purple-600 text-white shadow-xs' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' ?>">
+               class="px-4 py-2 rounded-xl text-xs font-black transition flex items-center gap-2 <?= $activeTab === 'crm' ? 'bg-purple-600 text-white shadow-xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-750' ?>">
                 <i class="fa-solid fa-fire text-amber-300"></i>
                 <span>সিআরএম লিড পাইপলাইন</span>
             </a>
             <a href="followups.php?tab=recall" 
-               class="px-4 py-2 rounded-xl text-xs font-black transition flex items-center gap-2 <?= $activeTab === 'recall' ? 'bg-purple-600 text-white shadow-xs' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' ?>">
+               class="px-4 py-2 rounded-xl text-xs font-black transition flex items-center gap-2 <?= $activeTab === 'recall' ? 'bg-purple-600 text-white shadow-xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-750' ?>">
                 <i class="fa-solid fa-phone-volume text-sky-300"></i>
                 <span>কাস্টমার রিকল ডেস্ক</span>
             </a>
         </div>
-        <div class="hidden sm:flex items-center gap-2 text-[11px] text-slate-400 font-bold px-2">
+        <div class="hidden sm:flex items-center gap-2 text-[11px] text-slate-400 dark:text-slate-500 font-bold px-2">
             <span>স্টাফ: <?= htmlspecialchars((string)($employeeData['name'] ?? 'Employee')) ?></span>
         </div>
     </div>

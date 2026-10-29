@@ -18,20 +18,20 @@ declare(strict_types=1);
         </div>
         <form id="whForm" onsubmit="WarehouseRadarManager.handleSaveWarehouse(event)" class="space-y-3 text-xs">
             <div>
-                <label class="block font-bold text-slate-700 mb-1">গোডাউনের নাম *</label>
-                <input type="text" name="name" required placeholder="উত্তরা ডিপো বা সিলেট হাব" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-bold">
+                <label for="whNameInput" class="block font-bold text-slate-700 mb-1">গোডাউনের নাম *</label>
+                <input type="text" id="whNameInput" name="name" autocomplete="off" aria-label="গোডাউনের নাম" required placeholder="উত্তরা ডিপো বা সিলেট হাব" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-bold">
             </div>
             <div>
-                <label class="block font-bold text-slate-700 mb-1">ইউনিক কোড *</label>
-                <input type="text" name="code" required placeholder="WH-UTTARA" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono font-bold uppercase">
+                <label for="whCodeInput" class="block font-bold text-slate-700 mb-1">ইউনিক কোড *</label>
+                <input type="text" id="whCodeInput" name="code" autocomplete="off" aria-label="ইউনিক কোড" required placeholder="WH-UTTARA" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono font-bold uppercase">
             </div>
             <div>
-                <label class="block font-bold text-slate-700 mb-1">ঠিকানা / লোকেশন</label>
-                <input type="text" name="address" placeholder="রোড ৩, সেক্টর ৯, উত্তরা" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <label for="whAddressInput" class="block font-bold text-slate-700 mb-1">ঠিকানা / লোকেশন</label>
+                <input type="text" id="whAddressInput" name="address" autocomplete="street-address" aria-label="ঠিকানা বা লোকেশন" placeholder="রোড ৩, সেক্টর ৯, উত্তরা" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
             </div>
             <div>
-                <label class="block font-bold text-slate-700 mb-1">যোগাযোগ ফোন</label>
-                <input type="text" name="phone" placeholder="017XXXXXXXX" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono">
+                <label for="whPhoneInput" class="block font-bold text-slate-700 mb-1">যোগাযোগ ফোন</label>
+                <input type="text" id="whPhoneInput" name="phone" autocomplete="tel" aria-label="যোগাযোগ ফোন" placeholder="017XXXXXXXX" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono">
             </div>
             <button type="submit" class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-2xl shadow-md transition active:scale-98 flex items-center justify-center gap-2">
                 <i class="fa-solid fa-save"></i> <span>গোডাউন সেভ করুন</span>
@@ -56,20 +56,20 @@ declare(strict_types=1);
         <form id="transferForm" onsubmit="WarehouseRadarManager.handleTransferSubmit(event)" class="space-y-3 text-xs">
             <input type="hidden" id="transferProdId" name="product_id" value="">
             <div>
-                <label class="block font-bold text-slate-700 mb-1">উৎস গোডাউন (From) *</label>
-                <select id="transferFromWh" name="from_warehouse_id" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-bold"></select>
+                <label for="transferFromWh" class="block font-bold text-slate-700 mb-1">উৎস গোডাউন (From) *</label>
+                <select id="transferFromWh" name="from_warehouse_id" aria-label="উৎস গোডাউন" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-bold"></select>
             </div>
             <div>
-                <label class="block font-bold text-slate-700 mb-1">গন্তব্য গোডাউন (To) *</label>
-                <select id="transferToWh" name="to_warehouse_id" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-bold"></select>
+                <label for="transferToWh" class="block font-bold text-slate-700 mb-1">গন্তব্য গোডাউন (To) *</label>
+                <select id="transferToWh" name="to_warehouse_id" aria-label="গন্তব্য গোডাউন" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-bold"></select>
             </div>
             <div>
-                <label class="block font-bold text-slate-700 mb-1">ট্রান্সফার পরিমাণ (পিস) *</label>
-                <input type="number" id="transferQty" name="quantity" required min="1" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-bold font-mono">
+                <label for="transferQty" class="block font-bold text-slate-700 mb-1">ট্রান্সফার পরিমাণ (পিস) *</label>
+                <input type="number" id="transferQty" name="quantity" autocomplete="off" aria-label="ট্রান্সফার পরিমাণ" required min="1" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-bold font-mono">
             </div>
             <div>
-                <label class="block font-bold text-slate-700 mb-1">নোট বা রেফারেন্স</label>
-                <input type="text" name="notes" placeholder="জরুরি কুরিয়ার সাপোর্টের জন্য" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <label for="transferNotes" class="block font-bold text-slate-700 mb-1">নোট বা রেফারেন্স</label>
+                <input type="text" id="transferNotes" name="notes" autocomplete="off" aria-label="নোট বা রেফারেন্স" placeholder="জরুরি কুরিয়ার সাপোর্টের জন্য" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
             </div>
             <button type="submit" class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-2xl shadow-md transition active:scale-98 flex items-center justify-center gap-2">
                 <i class="fa-solid fa-paper-plane"></i> <span>ট্রান্সফার চালানে পাঠান</span>

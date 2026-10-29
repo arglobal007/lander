@@ -11,7 +11,7 @@ declare(strict_types=1);
 
 final class ScannerDispatchService
 {
-    public static function findOrder(PDO $pdo, string $q): ?array
+    public static function findOrder(PDO $pdo, string $q, ?int $tenantId = null): ?array
     {
         $q = trim($q);
         if ($q === '') return null;
@@ -25,6 +25,14 @@ final class ScannerDispatchService
             'q2' => $q,
             'id' => ctype_digit($q) ? (int)$q : 0,
         ];
+
+        $tenantSql = "";
+        if ($tenantId !== null && $tenantId > 1) {
+            $tenantSql = " AND o.tenant_id = :tid";
+            $params['tid'] = $tenantId;
+        } elseif ($tenantId === 1) {
+            $tenantSql = " AND (o.tenant_id = 1 OR o.tenant_id IS NULL OR o.tenant_id = 0)";
+        }
 
         $phoneClause = "0 = 1";
         if ($cleanPhone !== '') {
@@ -41,6 +49,7 @@ final class ScannerDispatchService
                 LEFT JOIN order_items oi ON oi.order_id = o.id
                 LEFT JOIN products p ON p.id = oi.product_id
                 WHERE o.deleted_at IS NULL
+                  {$tenantSql}
                   AND (
                       o.order_number = :q1
                       OR o.consignment_id = :q2
@@ -56,14 +65,26 @@ final class ScannerDispatchService
         return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
     }
 
-    public static function getStats(PDO $pdo): array
+    public static function getStats(PDO $pdo, ?int $tenantId = null): array
     {
-        $statStmt = $pdo->query("SELECT
+        $tenantSql = "";
+        $params = [];
+        if ($tenantId !== null && $tenantId > 1) {
+            $tenantSql = " AND tenant_id = ?";
+            $params[] = $tenantId;
+        } elseif ($tenantId === 1) {
+            $tenantSql = " AND (tenant_id = 1 OR tenant_id IS NULL OR tenant_id = 0)";
+        }
+
+        $sql = "SELECT
             SUM(CASE WHEN DATE(packed_at) = CURDATE() THEN 1 ELSE 0 END) AS packed_today,
             SUM(CASE WHEN DATE(returned_received_at) = CURDATE() THEN 1 ELSE 0 END) AS returned_today,
             SUM(CASE WHEN LOWER(status) IN ('processing', 'courier') AND packed_at IS NULL THEN 1 ELSE 0 END) AS pending_pack
-        FROM orders WHERE deleted_at IS NULL");
-        $st = $statStmt ? $statStmt->fetch(PDO::FETCH_ASSOC) : [];
+        FROM orders WHERE deleted_at IS NULL {$tenantSql}";
+
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute($params);
+        $st = $stmt ? $stmt->fetch(PDO::FETCH_ASSOC) : [];
         return [
             'packed_today'   => (int)($st['packed_today'] ?? 0),
             'returned_today' => (int)($st['returned_today'] ?? 0),
@@ -100,6 +121,16 @@ final class ScannerDispatchService
         $ord['packed_at'] = date('Y-m-d H:i:s');
         $ord['packed_by'] = $actorName;
 
+        try {
+            require_once __DIR__ . '/sync_webhook_dispatcher.php';
+            SyncWebhookDispatcher::triggerOrder($pdo, 'order.updated', $orderId, [
+                'source' => 'warehouse_pack_scanner',
+                'packed_by' => $actorName,
+                'packed_at' => $ord['packed_at'],
+                'status' => 'processing'
+            ]);
+        } catch (Throwable $e) {}
+
         return [
             'success' => true,
             'action' => 'pack',
@@ -110,7 +141,16 @@ final class ScannerDispatchService
 
     public static function unsealPack(PDO $pdo, int $orderId): bool
     {
-        return $pdo->prepare("UPDATE orders SET packed_at = NULL, packed_by = NULL WHERE id = ?")
+        $ok = $pdo->prepare("UPDATE orders SET packed_at = NULL, packed_by = NULL WHERE id = ?")
                    ->execute([$orderId]);
+        if ($ok) {
+            try {
+                require_once __DIR__ . '/sync_webhook_dispatcher.php';
+                SyncWebhookDispatcher::triggerOrder($pdo, 'order.updated', $orderId, [
+                    'source' => 'warehouse_unseal_pack'
+                ]);
+            } catch (Throwable $e) {}
+        }
+        return $ok;
     }
 }

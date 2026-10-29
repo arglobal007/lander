@@ -18,6 +18,7 @@ $action = $_GET['action'] ?? '';
 $feedbackMessage = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    baby_katha_require_csrf();
     if ($action === 'save_account') {
         GoogleAdsService::saveAccount($_POST, $tenantId);
         header('Location: google_hub.php?tab=accounts&saved=1');

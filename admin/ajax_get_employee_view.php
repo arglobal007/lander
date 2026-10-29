@@ -42,6 +42,7 @@ try {
     $landingPages = $landingStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
 
     $orderSql = "SELECT o.id, o.order_number, o.customer_name, o.customer_phone, o.total_amount, o.status, o.order_date,
+            o.fb_page_id, o.fb_page_name,
             COALESCE(lp_direct.id, lp_fallback.id) AS landing_page_id,
             COALESCE(lp_direct.title, lp_fallback.title, lp_direct.filename, lp_fallback.filename, o.source_filename, 'Direct Order') AS landing_title
         FROM orders AS o
@@ -53,6 +54,9 @@ try {
     $orderStmt = $pdo->prepare($orderSql);
     $orderStmt->execute(['employee_id1' => $employeeId, 'employee_id2' => $employeeId]);
     $orders = $orderStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+
+    require_once __DIR__ . '/includes/services/employee_channel_analytics_helper.php';
+    $channelAnalytics = EmployeeChannelAnalyticsHelper::computeChannelBreakdown($orders);
 
     $kpiSql = "SELECT
             COUNT(DISTINCT CASE WHEN DATE(o.order_date) = CURRENT_DATE THEN o.id END) AS new_today,

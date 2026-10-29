@@ -74,7 +74,7 @@ require_once __DIR__ . '/includes/header.php';
         <div>
             <div class="flex items-center gap-2 mb-1">
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Misty Rani Shop
+                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span> <?= htmlspecialchars($tenantBrandName) ?>
                 </span>
                 <span class="text-xs text-amber-200/60 font-medium">| RFM VIP Intelligence</span>
             </div>
@@ -108,10 +108,11 @@ require_once __DIR__ . '/includes/header.php';
             <a href="?segment=at_risk" class="px-3 py-1.5 text-xs font-bold rounded-lg <?= $segmentFilter === 'at_risk' ? 'bg-rose-600 text-white shadow-xs' : 'bg-rose-50 text-rose-800 hover:bg-rose-100' ?>"><i class="fa-solid fa-triangle-exclamation text-[10px] mr-1"></i> ঝুঁকিতে (<?= $t['segments']['at_risk'] ?>)</a>
             <a href="?segment=inactive" class="px-3 py-1.5 text-xs font-bold rounded-lg <?= $segmentFilter === 'inactive' ? 'bg-slate-800 text-white shadow-xs' : 'bg-stone-100 text-slate-600 hover:bg-stone-200' ?>"><i class="fa-solid fa-bed text-[10px] mr-1"></i> নিষ্ক্রিয় (<?= $t['segments']['inactive'] ?>)</a>
         </div>
-        <form method="GET" class="flex items-center gap-2 w-full md:w-72">
+        <form method="GET" class="flex items-center gap-2 w-full md:w-72" role="search">
             <input type="hidden" name="segment" value="<?= htmlspecialchars($segmentFilter) ?>">
             <div class="relative w-full">
-                <input type="text" name="search" value="<?= htmlspecialchars($searchQuery) ?>" placeholder="নাম বা মোবাইল নম্বর..." class="w-full text-xs pl-8 pr-3 py-2 border border-stone-300 rounded-xl focus:border-amber-500 focus:ring-1 focus:ring-amber-500 focus:outline-none">
+                <label for="customerSearchInput" class="sr-only">নাম বা মোবাইল নম্বর খুঁজুন</label>
+                <input type="text" id="customerSearchInput" name="search" value="<?= htmlspecialchars($searchQuery) ?>" placeholder="নাম বা মোবাইল নম্বর..." autocomplete="off" aria-label="নাম বা মোবাইল নম্বর খুঁজুন" class="w-full text-xs pl-8 pr-3 py-2 border border-stone-300 rounded-xl focus:border-amber-500 focus:ring-1 focus:ring-amber-500 focus:outline-none">
                 <i class="fa-solid fa-search absolute left-2.5 top-2.5 text-stone-400 text-xs"></i>
             </div>
             <button type="submit" class="px-3.5 py-2 bg-stone-100 hover:bg-stone-200 text-slate-700 text-xs font-bold rounded-xl transition cursor-pointer">খুঁজুন</button>

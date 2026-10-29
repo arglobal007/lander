@@ -18,7 +18,7 @@
                 </button>
             </div>
             <div class="relative">
-                <input type="text" id="thread-search" placeholder="কাস্টমার খুঁজুন..." onkeyup="window.filterThreads(this.value)" class="w-full pl-8 pr-3 py-1.5 text-xs bg-gray-100 rounded-lg border-0 focus:ring-1 focus:ring-blue-500">
+                <input type="text" id="thread-search" autocomplete="off" aria-label="কাস্টমার খুঁজুন" placeholder="কাস্টমার খুঁজুন..." onkeyup="window.filterThreads(this.value)" class="w-full pl-8 pr-3 py-1.5 text-xs bg-gray-100 rounded-lg border-0 focus:ring-1 focus:ring-blue-500">
                 <i class="fa-solid fa-search absolute left-2.5 top-2 text-gray-400 text-xs"></i>
             </div>
         </div>
@@ -87,7 +87,7 @@
         <div class="p-3 border-t border-gray-200 bg-white space-y-2">
             <div class="flex items-center justify-between text-xs">
                 <div class="flex items-center gap-2">
-                    <select onchange="window.insertQuickReply(this.value); this.selectedIndex=0;" class="text-[11px] bg-gray-50 border border-gray-300 rounded px-2 py-1 text-gray-700">
+                    <select id="quick-reply-picker" name="quick_reply_picker" aria-label="কুইক রিপ্লাই নির্বাচন করুন" onchange="window.insertQuickReply(this.value); this.selectedIndex=0;" class="text-[11px] bg-gray-50 border border-gray-300 rounded px-2 py-1 text-gray-700">
                         <option value="">⚡ কুইক সেভড রিপ্লাই...</option>
                         <?php foreach ($quickReplies as $qr): ?>
                             <option value="<?= htmlspecialchars($qr['body']) ?>"><?= htmlspecialchars($qr['title']) ?></option>
@@ -101,7 +101,7 @@
             </div>
 
             <form onsubmit="window.sendMessage(event)" class="flex gap-2">
-                <textarea id="message-input" rows="2" placeholder="মেসেজ লিখুন... (Enter চাপলে পাঠানো হবে)" class="flex-1 text-xs border border-gray-300 rounded-lg p-2 focus:ring-2 focus:ring-blue-500 focus:outline-none resize-none" onkeydown="if(event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); window.sendMessage(event); }"></textarea>
+                <textarea id="message-input" aria-label="মেসেজ লিখুন" rows="2" placeholder="মেসেজ লিখুন... (Enter চাপলে পাঠানো হবে)" class="flex-1 text-xs border border-gray-300 rounded-lg p-2 focus:ring-2 focus:ring-blue-500 focus:outline-none resize-none" onkeydown="if(event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); window.sendMessage(event); }"></textarea>
                 <button type="submit" id="btn-send-msg" class="w-14 bg-blue-600 hover:bg-blue-700 text-white rounded-lg flex items-center justify-center text-base transition shadow-sm">
                     <i class="fa-solid fa-paper-plane"></i>
                 </button>

@@ -5,7 +5,6 @@
  */
 
 let activeCourierTab = (typeof window.activeCourierTab !== 'undefined' && window.activeCourierTab) ? window.activeCourierTab : 'all';
-let currentTrackData = null;
 
 function getCsrfToken() {
     return document.querySelector('meta[name="csrf-token"]')?.content || '';

@@ -57,25 +57,37 @@ $totalProducts = count($products);
     <link rel="stylesheet" href="/assets/css/tailwind.prod.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <?php require_once __DIR__ . '/../includes/components/pwa_meta.php'; ?>
+    <script>
+        (function() {
+            const savedTheme = localStorage.getItem('kb_emp_theme');
+            if (savedTheme === 'dark') {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+                if (!savedTheme) localStorage.setItem('kb_emp_theme', 'light');
+            }
+        })();
+    </script>
+    <script src="assets/js/employee_theme.js?v=<?= BABY_KATHA_APP_VER ?>"></script>
 </head>
-<body class="bg-gray-50/70 min-h-screen font-sans text-gray-800 antialiased pb-20 lg:pb-0">
+<body class="bg-gray-50/70 dark:bg-slate-950 min-h-screen font-sans text-gray-800 dark:text-slate-100 antialiased pb-20 lg:pb-0">
     <?php require __DIR__ . '/includes/components/sidebar.php'; ?>
 
     <!-- Main Workspace -->
     <div class="flex-1 lg:ml-64 flex flex-col min-w-0">
         <?php require __DIR__ . '/includes/components/impersonation_bar.php'; ?>
         <!-- Top Navigation -->
-        <header class="bg-white border-b border-gray-200/80 px-4 py-3.5 flex items-center justify-between sticky top-0 z-30 shadow-2xs">
+        <header class="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-gray-200/80 dark:border-slate-800/80 px-4 py-3.5 flex items-center justify-between sticky top-0 z-30 shadow-2xs transition-colors">
             <div class="flex items-center gap-3">
-                <button type="button" onclick="toggleEmpSidebar(true)" class="lg:hidden text-gray-700 hover:text-orange-600 p-2 rounded-xl hover:bg-gray-100 transition">
+                <button type="button" onclick="toggleEmpSidebar(true)" class="lg:hidden text-gray-700 dark:text-gray-300 hover:text-orange-600 p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-slate-800 transition">
                     <i class="fas fa-bars text-lg"></i>
                 </button>
                 <div class="flex items-center gap-2">
-                    <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center text-sm font-black">
+                    <span class="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-sm font-black">
                         <i class="fas fa-boxes-stacked"></i>
                     </span>
                     <div>
-                        <h1 class="text-sm sm:text-base font-extrabold text-gray-900 leading-tight">প্রোডাক্ট ও স্টক ক্যাটালগ</h1>
+                        <h1 class="text-sm sm:text-base font-extrabold text-gray-900 dark:text-white leading-tight">প্রোডাক্ট ও স্টক ক্যাটালগ</h1>
                         <p class="text-[11px] text-gray-400">লাইভ স্টক, দাম ও স্পেসিফিকেশন ডিরেক্টরি</p>
                     </div>
                 </div>
@@ -84,7 +96,7 @@ $totalProducts = count($products);
                 <!-- 1-Tap Dual-Language Switcher (EN / BN) -->
                 <?php require __DIR__ . '/../includes/components/lang_switcher.php'; ?>
 
-                <span class="px-2.5 sm:px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                <span class="px-2.5 sm:px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
                     <span class="hidden sm:inline">মোট</span> <?= number_format($totalProducts) ?>টি প্রোডাক্ট
                 </span>
             </div>
@@ -92,13 +104,13 @@ $totalProducts = count($products);
 
         <!-- Search & Filter Bar -->
         <main class="flex-1 p-4 md:p-6 max-w-7xl w-full mx-auto space-y-5">
-            <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex flex-col sm:flex-row gap-3 items-center justify-between">
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row gap-3 items-center justify-between">
                 <form method="GET" class="flex-1 w-full flex items-center gap-2">
                     <div class="relative flex-1">
                         <i class="fas fa-search absolute left-3.5 top-3 text-gray-400 text-xs"></i>
-                        <input type="text" name="search" value="<?= htmlspecialchars($search) ?>" placeholder="প্রোডাক্ট নাম, SKU বা বিবরণ দিয়ে খুঁজুন..." class="w-full pl-9 pr-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:ring-1 focus:ring-emerald-500">
+                        <input type="text" name="search" value="<?= htmlspecialchars($search) ?>" placeholder="প্রোডাক্ট নাম, SKU বা বিবরণ দিয়ে খুঁজুন..." class="w-full pl-9 pr-3 py-2 bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl text-xs text-gray-800 dark:text-white focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-1 focus:ring-emerald-500">
                     </div>
-                    <select name="stock_status" onchange="this.form.submit()" class="px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:ring-1 focus:ring-emerald-500">
+                    <select name="stock_status" onchange="this.form.submit()" class="px-3 py-2 bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl text-xs text-gray-800 dark:text-white focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-1 focus:ring-emerald-500">
                         <option value="all" <?= $statusFilter === 'all' ? 'selected' : '' ?>>সকল স্টক</option>
                         <option value="in_stock" <?= $statusFilter === 'in_stock' ? 'selected' : '' ?>>ইন-স্টক (Available)</option>
                         <option value="out_of_stock" <?= $statusFilter === 'out_of_stock' ? 'selected' : '' ?>>স্টক শেষ (Out of Stock)</option>
@@ -150,12 +162,12 @@ $totalProducts = count($products);
                         $copyLines[] = "🚚 ক্যাশ অন ডেলিভারি (পণ্য হাতে পেয়ে মূল্য পরিশোধ) সুবিধা রয়েছে।";
                         $copyText = implode("\n", $copyLines);
                     ?>
-                        <div class="bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition overflow-hidden flex flex-col group">
+                        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm hover:shadow-md transition overflow-hidden flex flex-col group">
                             <!-- Image Header -->
-                            <div class="relative h-44 bg-gray-100 overflow-hidden">
+                            <div class="relative h-44 bg-gray-100 dark:bg-slate-800 overflow-hidden">
                                 <img src="<?= htmlspecialchars($imgSrc) ?>" alt="<?= htmlspecialchars((string)$p['name']) ?>" onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 80 80\' fill=\'%23f1f5f9\'%3E%3Crect width=\'80\' height=\'80\' fill=\'%23f1f5f9\'/%3E%3Ctext x=\'50%25\' y=\'52%25\' dominant-baseline=\'middle\' text-anchor=\'middle\' fill=\'%2394a3b8\' font-size=\'11\' font-weight=\'bold\' font-family=\'sans-serif\'%3EProduct%3C/text%3E%3C/svg%3E';" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" loading="lazy">
                                 <div class="absolute top-2.5 left-2.5">
-                                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-white/90 backdrop-blur-xs text-gray-800 shadow-2xs">
+                                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-white/90 dark:bg-slate-800/90 backdrop-blur-xs text-gray-800 dark:text-gray-200 shadow-2xs">
                                         <?= htmlspecialchars((string)$p['category_name']) ?>
                                     </span>
                                 </div>
@@ -179,24 +191,24 @@ $totalProducts = count($products);
                             <!-- Details Body -->
                             <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
                                 <div>
-                                    <span class="text-[10px] font-mono text-gray-400 block mb-0.5">SKU: <?= htmlspecialchars((string)$p['sku']) ?></span>
-                                    <h3 class="font-bold text-gray-900 text-sm leading-tight line-clamp-2" title="<?= htmlspecialchars((string)$p['name']) ?>">
+                                    <span class="text-[10px] font-mono text-gray-400 dark:text-slate-500 block mb-0.5">SKU: <?= htmlspecialchars((string)$p['sku']) ?></span>
+                                    <h3 class="font-bold text-gray-900 dark:text-white text-sm leading-tight line-clamp-2" title="<?= htmlspecialchars((string)$p['name']) ?>">
                                         <?= htmlspecialchars((string)$p['name']) ?>
                                     </h3>
                                     <?php if (!empty($p['description'])): ?>
-                                        <p class="text-[11px] text-gray-500 mt-1 line-clamp-2"><?= htmlspecialchars(strip_tags((string)$p['description'])) ?></p>
+                                        <p class="text-[11px] text-gray-500 dark:text-slate-400 mt-1 line-clamp-2"><?= htmlspecialchars(strip_tags((string)$p['description'])) ?></p>
                                     <?php endif; ?>
                                 </div>
 
-                                <div class="pt-2 border-t border-gray-100 flex items-center justify-between">
+                                <div class="pt-2 border-t border-gray-100 dark:border-slate-800 flex items-center justify-between">
                                     <div>
-                                        <span class="text-[10px] text-gray-400 block">বিক্রয় মূল্য</span>
-                                        <span class="text-base font-black text-emerald-600 font-mono">৳<?= $price ?></span>
+                                        <span class="text-[10px] text-gray-400 dark:text-slate-500 block">বিক্রয় মূল্য</span>
+                                        <span class="text-base font-black text-emerald-600 dark:text-emerald-400 font-mono">৳<?= $price ?></span>
                                     </div>
                                     <button type="button" 
                                             data-copy="<?= htmlspecialchars($copyText, ENT_QUOTES, 'UTF-8') ?>" 
                                             onclick="(window.copyToClipboard || copyProductDetails)(this.dataset.copy, this, event)" 
-                                            class="copy-prod-btn px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 active:scale-95 rounded-xl text-xs font-bold border border-emerald-200 transition flex items-center gap-1.5 shadow-2xs cursor-pointer" 
+                                            class="copy-prod-btn px-3 py-1.5 bg-emerald-50 dark:bg-emerald-950/70 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 active:scale-95 rounded-xl text-xs font-bold border border-emerald-200 dark:border-emerald-800 transition flex items-center gap-1.5 shadow-2xs cursor-pointer" 
                                             title="কাস্টমারকে পাঠানোর জন্য সম্পূর্ণ বিবরণ কপি করুন">
                                         <i class="fa-regular fa-copy text-xs"></i> <span>কপি</span>
                                     </button>

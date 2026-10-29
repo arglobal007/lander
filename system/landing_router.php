@@ -134,6 +134,29 @@ if ($matchedFilename !== null) {
     exit;
 }
 
+// 2.5. Zero-Loss Slug Redirect Check (FAANG 301 Ad Shield with UTM Preservation)
+try {
+    require_once __DIR__ . '/../includes/services/landing_slug_redirect_service.php';
+    $activeHostTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
+    $pdo = function_exists('baby_katha_db') ? baby_katha_db() : null;
+    if ($pdo) {
+        $redir = LandingSlugRedirectService::resolveRedirect($pdo, $cleanSlug, $activeHostTenantId);
+        if (!empty($redir['target_url'])) {
+            $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+            $host = (string)($_SERVER['HTTP_HOST'] ?? 'khajurabazar.store');
+            $fullTarget = $scheme . '://' . $host . $redir['target_url'];
+
+            $rawQuery = (string)parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_QUERY);
+            parse_str($rawQuery, $parsedParams);
+            unset($parsedParams['slug'], $parsedParams['page']);
+            $qs = !empty($parsedParams) ? ('?' . http_build_query($parsedParams)) : '';
+
+            header('Location: ' . $fullTarget . $qs, true, 301);
+            exit;
+        }
+    }
+} catch (Throwable $_) {}
+
 // 3. Fallback: 404 Handler
 http_response_code(404);
 $custom404 = LANDER_ROOT_PATH . '/404.php';

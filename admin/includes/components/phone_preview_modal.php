@@ -55,7 +55,7 @@ declare(strict_types=1);
 
             <!-- Screen Area with Iframe -->
             <div id="phone-screen-container" class="w-full h-full bg-white rounded-[38px] overflow-hidden relative shadow-inner">
-                <iframe id="phone-preview-iframe" class="w-full h-full border-0 bg-white" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals"></iframe>
+                <iframe id="phone-preview-iframe" class="w-full h-full border-0 bg-white" sandbox="allow-scripts allow-forms allow-popups allow-modals"></iframe>
             </div>
 
             <!-- Home Indicator Bar (Mobile Mode) -->

@@ -23,24 +23,24 @@ declare(strict_types=1);
         <div class="space-y-3">
             <div class="grid grid-cols-2 gap-3">
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">টাকার পরিমাণ (৳)</label>
-                    <input type="number" x-model="advanceForm.amount" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold focus:ring-2 focus:ring-orange-500 outline-none">
+                    <label for="rtoAdvAmount" class="block text-xs font-bold text-slate-700 mb-1">টাকার পরিমাণ (৳)</label>
+                    <input type="number" id="rtoAdvAmount" name="rto_adv_amount" aria-label="টাকার পরিমাণ" x-model="advanceForm.amount" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold focus:ring-2 focus:ring-orange-500 outline-none">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">মেথড</label>
-                    <select x-model="advanceForm.method" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold focus:ring-2 focus:ring-orange-500 outline-none">
+                    <label for="rtoAdvMethod" class="block text-xs font-bold text-slate-700 mb-1">মেথড</label>
+                    <select id="rtoAdvMethod" name="rto_adv_method" aria-label="পেমেন্ট মেথড" x-model="advanceForm.method" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold focus:ring-2 focus:ring-orange-500 outline-none">
                         <option value="bkash">বিকাশ (bKash)</option>
                         <option value="nagad">নগদ (Nagad)</option>
                     </select>
                 </div>
             </div>
             <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">ট্রানজেকশন আইডি (TrxID) *</label>
-                <input type="text" x-model="advanceForm.trxid" placeholder="উদা: 9A8B7C6D5E" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono font-bold uppercase focus:ring-2 focus:ring-orange-500 outline-none">
+                <label for="rtoAdvTrxId" class="block text-xs font-bold text-slate-700 mb-1">ট্রানজেকশন আইডি (TrxID) *</label>
+                <input type="text" id="rtoAdvTrxId" name="rto_adv_trxid" autocomplete="off" aria-label="ট্রানজেকশন আইডি" x-model="advanceForm.trxid" placeholder="উদা: 9A8B7C6D5E" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono font-bold uppercase focus:ring-2 focus:ring-orange-500 outline-none">
             </div>
             <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">মন্তব্য (ঐচ্ছিক)</label>
-                <input type="text" x-model="advanceForm.notes" placeholder="উদা: গ্রাহক ফোনে নিশ্চিত করেছেন" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-orange-500 outline-none">
+                <label for="rtoAdvNotes" class="block text-xs font-bold text-slate-700 mb-1">মন্তব্য (ঐচ্ছিক)</label>
+                <input type="text" id="rtoAdvNotes" name="rto_adv_notes" autocomplete="off" aria-label="মন্তব্য" x-model="advanceForm.notes" placeholder="উদা: গ্রাহক ফোনে নিশ্চিত করেছেন" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-orange-500 outline-none">
             </div>
         </div>
         <div class="flex justify-end gap-2 pt-2">

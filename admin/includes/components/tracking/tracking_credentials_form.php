@@ -38,7 +38,7 @@
                 <div class="col-span-1 md:col-span-2" data-scope="robust,elite">
                     <label for="pixel_access_token" class="block mb-2 text-sm font-medium text-slate-900">Meta CAPI Access Token</label>
                     <div class="relative">
-                        <input type="password" id="pixel_access_token" name="pixel_access_token" class="bg-slate-50 border border-slate-300 text-slate-900 text-sm rounded-lg focus:ring-cyan-500 focus:border-cyan-500 block w-full p-2.5 pr-12 font-mono text-xs" placeholder="EAAG... (Server-side token)">
+                        <input type="password" id="pixel_access_token" name="pixel_access_token" autocomplete="new-password" class="bg-slate-50 border border-slate-300 text-slate-900 text-sm rounded-lg focus:ring-cyan-500 focus:border-cyan-500 block w-full p-2.5 pr-12 font-mono text-xs" placeholder="EAAG... (Server-side token)">
                         <button type="button" id="toggle-pixel-access-token" class="absolute inset-y-0 right-0 flex items-center px-3 text-slate-500 hover:text-slate-700 focus:outline-none" aria-label="Show access token">
                             <i class="fas fa-eye"></i>
                         </button>

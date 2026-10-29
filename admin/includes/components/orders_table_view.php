@@ -50,7 +50,8 @@ declare(strict_types=1);
             <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
                 <tr>
                     <th scope="col" class="px-4 py-3">
-                        <input type="checkbox" id="ordersSelectAll" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                        <label for="ordersSelectAll" class="sr-only">সব অর্ডার নির্বাচন করুন</label>
+                        <input type="checkbox" id="ordersSelectAll" aria-label="সব অর্ডার নির্বাচন করুন" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer">
                     </th>
                     <th scope="col" class="px-4 py-3 text-left">Order</th>
                     <th scope="col" class="px-4 py-3 text-left">Customer</th>
@@ -95,7 +96,10 @@ declare(strict_types=1);
 <template id="orderRowTemplate">
     <tr>
         <td class="px-4 py-3 align-top">
-            <input type="checkbox" class="order-select rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+            <label class="inline-flex items-center cursor-pointer m-0 p-0">
+                <input type="checkbox" class="order-select rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" aria-label="অর্ডার নির্বাচন করুন">
+                <span class="sr-only">অর্ডার নির্বাচন</span>
+            </label>
         </td>
         <td class="px-4 py-3 align-top">
             <div class="flex items-center gap-1.5">

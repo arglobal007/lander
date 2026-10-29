@@ -23,8 +23,10 @@ require __DIR__ . '/courier/courier_hub_manual_entry_panel.php';
     </div>
 
     <form onsubmit="CourierHub.trackSingleParcel(event)" class="flex flex-wrap items-center gap-3 text-xs">
-        <input type="text" id="track-input-cid" required placeholder="Consignment ID বা Tracking Code দিন..." class="flex-1 min-w-[240px] rounded-xl border border-slate-300 px-4 py-2.5 font-bold text-slate-900 focus:border-blue-500 focus:outline-hidden">
-        <select id="track-provider" class="rounded-xl border border-slate-300 px-3.5 py-2.5 font-bold text-slate-700 focus:outline-hidden">
+        <label for="track-input-cid" class="sr-only">Consignment ID বা Tracking Code</label>
+        <input type="text" id="track-input-cid" name="tracking_code" autocomplete="off" aria-label="Consignment ID বা Tracking Code" required placeholder="Consignment ID বা Tracking Code দিন..." class="flex-1 min-w-[240px] rounded-xl border border-slate-300 px-4 py-2.5 font-bold text-slate-900 focus:border-blue-500 focus:outline-hidden">
+        <label for="track-provider" class="sr-only">কুরিয়ার সিলেক্ট করুন</label>
+        <select id="track-provider" name="tracking_provider" aria-label="কুরিয়ার সিলেক্ট করুন" class="rounded-xl border border-slate-300 px-3.5 py-2.5 font-bold text-slate-700 focus:outline-hidden">
             <option value="auto">Auto Detect Provider</option>
             <option value="steadfast">Steadfast Courier</option>
             <option value="pathao">Pathao Aladdin</option>

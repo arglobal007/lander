@@ -14,16 +14,29 @@ $allDistricts = array_keys($allDistrictsThanas);
 $pathaoCityMap = function_exists('bd_district_to_pathao_city_map') ? bd_district_to_pathao_city_map() : [];
 
 $entryEmployees = [];
+$entryProducts = [];
+$entryFbPages = [];
 try {
-    $eStmt = baby_katha_db()->prepare("SELECT id, name FROM employees WHERE (tenant_id = :tid OR tenant_id = 1) ORDER BY name ASC");
+    $db = baby_katha_db();
+    $eStmt = $db->prepare("SELECT id, name FROM employees WHERE (tenant_id = :tid OR tenant_id = 1) ORDER BY name ASC");
     $eStmt->execute(['tid' => $entryTenantId ?? 1]);
     $entryEmployees = $eStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+
+    $pClause = ($entryTenantId === 1) ? "(tenant_id = 1 OR tenant_id IS NULL OR tenant_id = 0)" : "tenant_id = " . (int)$entryTenantId;
+    $pStmt = $db->prepare("SELECT id, name, price, sku FROM products WHERE deleted_at IS NULL AND {$pClause} ORDER BY name ASC");
+    $pStmt->execute();
+    $entryProducts = $pStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+
+    require_once dirname(__DIR__, 3) . '/includes/services/manual_order_service.php';
+    $entryFbPages = ManualOrderService::getFbPages($db, $entryTenantId ?? 1);
 } catch (Throwable $e) {}
 ?>
 <script>
 window._bdDistrictsMap = <?php echo json_encode($allDistrictsThanas, JSON_UNESCAPED_UNICODE); ?>;
 window._bdToPathaoCityMap = <?php echo json_encode($pathaoCityMap, JSON_UNESCAPED_UNICODE); ?>;
 window._allEmployeesMap = <?php echo json_encode($entryEmployees, JSON_UNESCAPED_UNICODE); ?>;
+window._allProductsMap = <?php echo json_encode($entryProducts, JSON_UNESCAPED_UNICODE); ?>;
+window._allFbPagesMap = <?php echo json_encode($entryFbPages, JSON_UNESCAPED_UNICODE); ?>;
 </script>
 
 <div class="bg-white rounded-2xl shadow-xs border border-slate-200 overflow-hidden">
@@ -45,8 +58,8 @@ window._allEmployeesMap = <?php echo json_encode($entryEmployees, JSON_UNESCAPED
             $singleBranches = BranchService::getAllBranches(baby_katha_db(), $entryTenantId ?? 1);
             ?>
             <div class="flex items-center gap-1.5 bg-slate-100 px-2.5 py-1 rounded-xl border border-slate-200">
-                <span class="text-xs font-bold text-slate-700">🏢 ব্রাঞ্চ:</span>
-                <select id="singleBranchSelect" onchange="onSingleBranchChange(this.value)" class="text-xs border border-indigo-300 rounded-lg px-2 py-1 font-bold bg-white text-indigo-900 focus:ring-2 focus:ring-indigo-500">
+                <label for="singleBranchSelect" class="text-xs font-bold text-slate-700">🏢 ব্রাঞ্চ:</label>
+                <select id="singleBranchSelect" name="single_branch" aria-label="ব্রাঞ্চ নির্বাচন" onchange="onSingleBranchChange(this.value)" class="text-xs border border-indigo-300 rounded-lg px-2 py-1 font-bold bg-white text-indigo-900 focus:ring-2 focus:ring-indigo-500">
                     <?php foreach ($singleBranches as $sbr): ?>
                         <option value="<?= $sbr['id'] ?>" data-store-id="<?= $sbr['pathao_store_id'] ?>" <?= !empty($sbr['is_default']) ? 'selected' : '' ?>>
                             <?= htmlspecialchars($sbr['branch_name']) ?>
@@ -57,14 +70,14 @@ window._allEmployeesMap = <?php echo json_encode($entryEmployees, JSON_UNESCAPED
             <!-- Courier Provider Selection Pills -->
             <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
                 <?php if ($isSteadfastAvailable): ?>
-                <label class="cursor-pointer text-xs font-bold px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 provider-toggle-btn <?= $defaultProvider === 'steadfast' ? 'active-provider' : '' ?>" id="lblProvSteadfast">
-                    <input type="radio" name="courier_provider" value="steadfast" <?= $defaultProvider === 'steadfast' ? 'checked' : '' ?> class="hidden" onchange="onProviderChange('steadfast')">
+                <label for="courierProvSteadfast" class="cursor-pointer text-xs font-bold px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 provider-toggle-btn <?= $defaultProvider === 'steadfast' ? 'active-provider' : '' ?>" id="lblProvSteadfast">
+                    <input type="radio" id="courierProvSteadfast" name="courier_provider" value="steadfast" aria-label="Steadfast Courier" <?= $defaultProvider === 'steadfast' ? 'checked' : '' ?> class="hidden" onchange="onProviderChange('steadfast')">
                     <i class="fa-solid fa-truck-moving text-orange-600"></i> Steadfast
                 </label>
                 <?php endif; ?>
                 <?php if ($isPathaoAvailable): ?>
-                <label class="cursor-pointer text-xs font-bold px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 <?= $defaultProvider === 'pathao' ? 'active-provider' : 'text-slate-600' ?> provider-toggle-btn" id="lblProvPathao">
-                    <input type="radio" name="courier_provider" value="pathao" <?= $defaultProvider === 'pathao' ? 'checked' : '' ?> class="hidden" onchange="onProviderChange('pathao')">
+                <label for="courierProvPathao" class="cursor-pointer text-xs font-bold px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 <?= $defaultProvider === 'pathao' ? 'active-provider' : 'text-slate-600' ?> provider-toggle-btn" id="lblProvPathao">
+                    <input type="radio" id="courierProvPathao" name="courier_provider" value="pathao" aria-label="Pathao Courier" <?= $defaultProvider === 'pathao' ? 'checked' : '' ?> class="hidden" onchange="onProviderChange('pathao')">
                     <i class="fa-solid fa-motorcycle text-red-600"></i> Pathao
                 </label>
                 <?php endif; ?>
@@ -77,55 +90,138 @@ window._allEmployeesMap = <?php echo json_encode($entryEmployees, JSON_UNESCAPED
 
         <!-- Single Form Inputs -->
         <form id="singleParcelForm" onsubmit="handleSingleSubmit(event)" class="space-y-4">
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
-                <div><label class="block text-xs font-black text-slate-700 mb-1">গ্রাহকের নাম *</label><input type="text" id="custName" required placeholder="উদা: মোঃ সাব্বির আহমেদ" class="w-full text-xs font-semibold border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-2 focus:ring-orange-500 focus:outline-none"></div>
+            <!-- Row 1: Core Customer Details (3 Columns) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
                 <div>
-                    <label class="block text-xs font-black text-slate-700 mb-1">১১ ডিজিটের মোবাইল নম্বর *</label>
-                    <input type="tel" inputmode="tel" id="custPhone" required placeholder="01XXXXXXXXX" maxlength="14" class="w-full text-xs font-mono font-bold border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-2 focus:ring-orange-500 focus:outline-none" onblur="validateSinglePhone()" oninput="onSinglePhoneInput(this.value)">
+                    <label for="custName" class="block text-xs font-black text-slate-700 mb-1">গ্রাহকের নাম *</label>
+                    <input type="text" id="custName" name="customer_name" autocomplete="name" aria-label="গ্রাহকের নাম" required placeholder="উদা: মোঃ সাব্বির আহমেদ" class="w-full text-xs font-semibold border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-2 focus:ring-orange-500 focus:outline-none">
+                </div>
+                <div>
+                    <label for="custPhone" class="block text-xs font-black text-slate-700 mb-1">১১ ডিজিটের মোবাইল নম্বর *</label>
+                    <input type="tel" inputmode="tel" id="custPhone" name="customer_phone" autocomplete="tel" aria-label="মোবাইল নম্বর" required placeholder="01XXXXXXXXX" maxlength="14" class="w-full text-xs font-mono font-bold border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-2 focus:ring-orange-500 focus:outline-none" onblur="validateSinglePhone()" oninput="onSinglePhoneInput(this.value)">
                     <div id="duplicatePhoneAlert" class="hidden mt-1.5 p-2 rounded-lg bg-amber-50 border border-amber-300 text-amber-800 text-[11px] font-semibold flex items-center gap-1.5 shadow-2xs"><i class="fa-solid fa-triangle-exclamation text-amber-600"></i><span id="duplicatePhoneText">এই নম্বরে ইতিমধ্যে অর্ডার আছে!</span></div>
                 </div>
-                <div><label class="block text-xs font-black text-slate-700 mb-1">ক্যাশ অন ডেলিভারি (COD ৳) *</label><input type="number" inputmode="numeric" id="codAmount" required min="0" step="1" placeholder="উদা: 650" class="w-full text-xs font-mono font-black text-slate-900 border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-2 focus:ring-orange-500 focus:outline-none"></div>
                 <div>
-                    <label class="block text-xs font-black text-slate-700 mb-1 flex items-center justify-between"><span>কর্মী এসাইন (Staff)</span><span class="text-[10px] text-orange-600 font-bold bg-orange-100 px-1.5 py-0.2 rounded">অটো-শনাক্ত</span></label>
-                    <select id="singleEmployeeSelect" class="w-full text-xs font-bold border border-slate-300 rounded-xl px-2.5 py-2.5 bg-white text-slate-800 focus:ring-2 focus:ring-orange-500 focus:outline-none"><option value="0">-- কর্মী সিলেক্ট করুন --</option><?php foreach ($entryEmployees as $e): ?><option value="<?= (int)$e['id'] ?>"><?= htmlspecialchars($e['name']) ?></option><?php endforeach; ?></select>
+                    <label for="codAmount" class="block text-xs font-black text-slate-700 mb-1">ক্যাশ অন ডেলিভারি (COD ৳) *</label>
+                    <input type="number" inputmode="numeric" id="codAmount" name="cod_amount" autocomplete="off" aria-label="ক্যাশ অন ডেলিভারি (COD)" required min="0" step="1" placeholder="উদা: 650" class="w-full text-xs font-mono font-black text-slate-900 border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-2 focus:ring-orange-500 focus:outline-none">
+                </div>
+            </div>
+
+            <!-- Row 2: Staff, Facebook Page (Searchable 100 Pages), Source & Invoice (4 Columns) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                <div>
+                    <label for="singleEmployeeSelect" class="block text-xs font-black text-slate-700 mb-1 flex items-center justify-between">
+                        <span>কর্মী এসাইন (Staff)</span>
+                        <span class="text-[10px] text-orange-600 font-bold bg-orange-100 px-1.5 py-0.2 rounded">অটো-শনাক্ত</span>
+                    </label>
+                    <select id="singleEmployeeSelect" name="employee_id" aria-label="কর্মী এসাইন" class="w-full text-xs font-bold border border-slate-300 rounded-xl px-2.5 py-2.5 bg-white text-slate-800 focus:ring-2 focus:ring-orange-500 focus:outline-none">
+                        <option value="0">-- কর্মী সিলেক্ট করুন --</option>
+                        <?php foreach ($entryEmployees as $e): ?>
+                            <option value="<?= (int)$e['id'] ?>"><?= htmlspecialchars($e['name']) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+
+                <!-- 100 Facebook Pages Searchable Combobox -->
+                <div class="relative" id="singleFbPageContainer">
+                    <label for="singleFbPageSearchInput" class="block text-xs font-black text-slate-700 mb-1 flex items-center justify-between">
+                        <span class="flex items-center gap-1"><i class="fa-brands fa-facebook text-blue-600"></i> ফেসবুক পেজ</span>
+                        <span id="singleFbPageCount" class="text-[10px] text-blue-600 font-bold bg-blue-50 px-1.5 py-0.2 rounded"><?= count($entryFbPages) ?>টি পেজ</span>
+                    </label>
+                    <div class="relative">
+                        <input type="text" id="singleFbPageSearchInput" placeholder="🔍 পেজ নাম লিখে খুঁজুন..." autocomplete="off" class="w-full text-xs font-bold border border-slate-300 rounded-xl px-2.5 py-2.5 pr-7 bg-white text-slate-800 placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:outline-none cursor-pointer">
+                        <button type="button" id="singleFbPageClearBtn" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-red-500 text-xs font-black transition p-0.5" title="রিসেট">&times;</button>
+                    </div>
+                    <select id="singleFbPageSelect" name="fb_page_id" class="hidden">
+                        <option value="0">-- পেজ সিলেক্ট করুন (ঐচ্ছিক) --</option>
+                        <?php foreach ($entryFbPages as $fb): ?>
+                            <option value="<?= (int)$fb['id'] ?>"><?= (!empty($fb['is_assigned']) ? '⭐ ' : '') . htmlspecialchars((string)$fb['name']) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                    <!-- Floating Dropdown for 100 Pages -->
+                    <div id="singleFbPageDropdown" class="hidden absolute left-0 right-0 top-full mt-1.5 z-50 bg-white rounded-xl border border-slate-200 shadow-2xl overflow-hidden flex flex-col">
+                        <div class="p-2 border-b border-slate-100 bg-slate-50 flex items-center justify-between text-[11px] text-slate-500 font-semibold">
+                            <span>পেজের তালিকা (<span id="singleFbDropdownCount"><?= count($entryFbPages) ?>টি</span>)</span>
+                            <span class="text-[10px] text-slate-400">টাইপ করে ফিল্টার</span>
+                        </div>
+                        <div id="singleFbPageOptionsList" class="overflow-y-auto divide-y divide-slate-100 max-h-52"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="singleSourceSelect" class="block text-xs font-black text-slate-700 mb-1 flex items-center justify-between">
+                        <span>অর্ডার সোর্স (Source)</span>
+                        <span class="text-[10px] text-emerald-600 font-bold bg-emerald-100 px-1.5 py-0.2 rounded">সরাসরি</span>
+                    </label>
+                    <select id="singleSourceSelect" name="order_source" aria-label="অর্ডার সোর্স" class="w-full text-xs font-bold border border-slate-300 rounded-xl px-2.5 py-2.5 bg-white text-slate-800 focus:ring-2 focus:ring-orange-500 focus:outline-none">
+                        <option value="Facebook Direct" selected>💬 ফেসবুক ডিরেক্ট (Messenger / DM)</option>
+                        <option value="Free Order">🎁 Free Order (ফ্রি অর্ডার / সরাসরি)</option>
+                        <option value="Phone Call">📞 ফোন কল অর্ডার (Direct Call)</option>
+                        <option value="Landing Page">🌐 ল্যান্ডিং পেজ (Landing Page)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="invoiceId" class="block text-xs font-black text-slate-700 mb-1">ইনভয়েস / রেফারেন্স (ঐচ্ছিক)</label>
+                    <input type="text" id="invoiceId" name="invoice_id" autocomplete="off" aria-label="ইনভয়েস আইডি" placeholder="অটো জেনারেট হবে" class="w-full text-xs border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-2 focus:ring-orange-500 focus:outline-none bg-slate-50">
+                </div>
+            </div>
+
+            <!-- Product & Variant Selection (AI Auto-Match & Manual Override) -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 p-3.5 rounded-xl bg-slate-50/80 border border-slate-200">
+                <div class="sm:col-span-2">
+                    <label for="singleProductSelect" class="block text-xs font-black text-slate-800 mb-1 flex items-center justify-between">
+                        <span class="flex items-center gap-1.5"><i class="fa-solid fa-boxes-stacked text-orange-600"></i> প্রোডাক্ট নির্বাচন (Product)</span>
+                        <span id="productStatusBadge" class="text-[10px] text-orange-600 font-bold bg-orange-100 px-1.5 py-0.5 rounded">অটো-শনাক্ত</span>
+                    </label>
+                    <select id="singleProductSelect" name="product_name" aria-label="প্রোডাক্ট নির্বাচন" onchange="onSingleProductSelectChange(this)" class="w-full text-xs font-bold border border-slate-300 rounded-xl px-3 py-2 bg-white text-slate-900 focus:ring-2 focus:ring-orange-500 focus:outline-none">
+                        <option value="">-- স্বয়ংক্রিয় এআই প্রোডাক্ট ডিটেকশন --</option>
+                        <?php foreach ($entryProducts as $p): ?>
+                            <option value="<?= htmlspecialchars($p['name']) ?>" data-price="<?= (float)$p['price'] ?>" data-sku="<?= htmlspecialchars($p['sku'] ?? '') ?>">
+                                <?= htmlspecialchars($p['name']) ?> (৳<?= number_format((float)$p['price']) ?>)
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
                 </div>
                 <div>
-                    <label class="block text-xs font-black text-slate-700 mb-1 flex items-center justify-between"><span>অর্ডার সোর্স (Source)</span><span class="text-[10px] text-emerald-600 font-bold bg-emerald-100 px-1.5 py-0.2 rounded">ফ্রি অর্ডার</span></label>
-                    <select id="singleSourceSelect" class="w-full text-xs font-bold border border-slate-300 rounded-xl px-2.5 py-2.5 bg-white text-slate-800 focus:ring-2 focus:ring-orange-500 focus:outline-none"><option value="Free Order" selected>🎁 Free Order (ফ্রি অর্ডার / সরাসরি)</option><option value="Landing Page">🌐 ল্যান্ডিং পেজ (Landing Page)</option><option value="Facebook Direct">💬 ফেসবুক ডিরেক্ট (Messenger / DM)</option><option value="Phone Call">📞 ফোন কল অর্ডার (Direct Call)</option></select>
+                    <label for="custVariant" class="block text-xs font-black text-slate-800 mb-1 flex items-center justify-between">
+                        <span>সাইজ / কালার (Variant)</span>
+                        <span class="text-[10px] text-indigo-600 font-bold bg-indigo-50 px-1.5 py-0.5 rounded">অটো-শনাক্ত</span>
+                    </label>
+                    <input type="text" id="custVariant" name="product_variant" autocomplete="off" aria-label="সাইজ / কালার" placeholder="উদা: M, XL, পিংক" class="w-full text-xs font-bold border border-slate-300 rounded-xl px-3 py-2 bg-white focus:ring-2 focus:ring-orange-500 focus:outline-none">
                 </div>
-                <div><label class="block text-xs font-black text-slate-700 mb-1">ইনভয়েস আইডি (ঐচ্ছিক)</label><input type="text" id="invoiceId" placeholder="অটো জেনারেট হবে" class="w-full text-xs border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-2 focus:ring-orange-500 focus:outline-none bg-slate-50"></div>
             </div>
 
             <!-- District & Thana Interactive Dropdowns (Auto-Selected by AI) -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-xl bg-orange-50/40 border border-orange-200/80">
                 <div>
-                    <label class="block text-xs font-black text-slate-800 mb-1 flex items-center justify-between"><span class="flex items-center gap-1.5"><i class="fa-solid fa-map-location-dot text-orange-600"></i> জেলা (District / City) *</span><span id="districtStatusBadge" class="text-[10px] text-slate-500 font-bold bg-slate-100 px-1.5 py-0.5 rounded transition">অটো-শনাক্ত</span></label>
-                    <select id="custDistrict" onchange="onDistrictDropdownChange()" class="w-full text-xs font-bold border border-slate-300 rounded-xl px-3 py-2.5 bg-white focus:ring-2 focus:ring-orange-500 focus:outline-none"><option value="">-- জেলা নির্বাচন করুন --</option><?php foreach ($allDistricts as $dist): ?><option value="<?= htmlspecialchars($dist) ?>"><?= htmlspecialchars($dist) ?></option><?php endforeach; ?></select>
+                    <label for="custDistrict" class="block text-xs font-black text-slate-800 mb-1 flex items-center justify-between"><span class="flex items-center gap-1.5"><i class="fa-solid fa-map-location-dot text-orange-600"></i> জেলা (District / City) *</span><span id="districtStatusBadge" class="text-[10px] text-slate-500 font-bold bg-slate-100 px-1.5 py-0.5 rounded transition">অটো-শনাক্ত</span></label>
+                    <select id="custDistrict" name="district" aria-label="জেলা নির্বাচন" onchange="onDistrictDropdownChange()" class="w-full text-xs font-bold border border-slate-300 rounded-xl px-3 py-2.5 bg-white focus:ring-2 focus:ring-orange-500 focus:outline-none"><option value="">-- জেলা নির্বাচন করুন --</option><?php foreach ($allDistricts as $dist): ?><option value="<?= htmlspecialchars($dist) ?>"><?= htmlspecialchars($dist) ?></option><?php endforeach; ?></select>
                 </div>
                 <div>
-                    <label class="block text-xs font-black text-slate-800 mb-1 flex items-center justify-between"><span class="flex items-center gap-1.5"><i class="fa-solid fa-city text-indigo-600"></i> <span id="lblThanaZone">থানা / জোন (Thana / Zone) *</span></span><span id="thanaStatusBadge" class="text-[10px] text-slate-500 font-bold bg-slate-100 px-1.5 py-0.5 rounded transition">অটো-শনাক্ত</span></label>
-                    <select id="custThana" onchange="onThanaDropdownChange()" class="w-full text-xs font-bold border border-slate-300 rounded-xl px-3 py-2.5 bg-white focus:ring-2 focus:ring-orange-500 focus:outline-none"><option value="">-- থানা / জোন নির্বাচন করুন --</option></select>
+                    <label for="custThana" class="block text-xs font-black text-slate-800 mb-1 flex items-center justify-between"><span class="flex items-center gap-1.5"><i class="fa-solid fa-city text-indigo-600"></i> <span id="lblThanaZone">থানা / জোন (Thana / Zone) *</span></span><span id="thanaStatusBadge" class="text-[10px] text-slate-500 font-bold bg-slate-100 px-1.5 py-0.5 rounded transition">অটো-শনাক্ত</span></label>
+                    <select id="custThana" name="thana" aria-label="থানা বা জোন নির্বাচন" onchange="onThanaDropdownChange()" class="w-full text-xs font-bold border border-slate-300 rounded-xl px-3 py-2.5 bg-white focus:ring-2 focus:ring-orange-500 focus:outline-none"><option value="">-- থানা / জোন নির্বাচন করুন --</option></select>
                 </div>
             </div>
 
             <div>
-                <label class="block text-xs font-black text-slate-800 mb-1 flex items-center justify-between">
+                <label for="custAddress" class="block text-xs font-black text-slate-800 mb-1 flex items-center justify-between">
                     <span class="flex items-center gap-1.5"><i class="fa-solid fa-house-chimney text-orange-600"></i> ফুল অ্যাড্রেস (Full Address) *</span>
                     <span class="text-[10px] text-slate-500 font-medium">রোড, বাড়ি, গ্রাম বা হোল্ডিং নম্বর</span>
                 </label>
-                <textarea id="custAddress" required rows="2" placeholder="বাড়ি/হোল্ডিং নম্বর, রোড নম্বর, গ্রাম, এলাকা..." class="w-full text-xs border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-orange-500 focus:outline-none"></textarea>
+                <textarea id="custAddress" name="shipping_address" autocomplete="street-address" aria-label="ফুল অ্যাড্রেস" required rows="2" placeholder="বাড়ি/হোল্ডিং নম্বর, রোড নম্বর, গ্রাম, এলাকা..." class="w-full text-xs border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-orange-500 focus:outline-none"></textarea>
             </div>
 
             <!-- Pathao Extra Fields (Hidden for Steadfast) -->
             <div id="pathaoExtraFields" class="hidden p-3.5 rounded-xl bg-red-50/70 border border-red-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div class="flex items-center gap-2"><span class="w-6 h-6 rounded-lg bg-red-600 text-white flex items-center justify-center text-xs"><i class="fa-solid fa-store"></i></span><div><span class="text-xs font-black text-red-950 block">পাঠাও পিকআপ হাব / মার্চেন্ট স্টোর</span><span class="text-[10px] text-red-700">পার্সেল কালেকশন ওয়্যারহাউস</span></div></div>
-                <select id="pathaoStoreSelect" class="text-xs border border-red-300 rounded-lg px-3 py-1.5 bg-white font-bold text-red-900 focus:ring-2 focus:ring-red-500"><?php foreach ($singleBranches as $sbr): ?><option value="<?= $sbr['pathao_store_id'] ?>" data-branch-id="<?= $sbr['id'] ?>" <?= !empty($sbr['is_default']) ? 'selected' : '' ?>><?= htmlspecialchars($sbr['branch_name']) ?> (<?= $sbr['pathao_store_id'] ?>)</option><?php endforeach; ?></select>
+                <div class="flex items-center gap-2"><span class="w-6 h-6 rounded-lg bg-red-600 text-white flex items-center justify-center text-xs"><i class="fa-solid fa-store"></i></span><div><label for="pathaoStoreSelect" class="text-xs font-black text-red-950 block">পাঠাও পিকআপ হাব / মার্চেন্ট স্টোর</label><span class="text-[10px] text-red-700">পার্সেল কালেকশন ওয়্যারহাউস</span></div></div>
+                <select id="pathaoStoreSelect" name="pathao_store_id" aria-label="পাঠাও পিকআপ হাব" class="text-xs border border-red-300 rounded-lg px-3 py-1.5 bg-white font-bold text-red-900 focus:ring-2 focus:ring-red-500"><?php foreach ($singleBranches as $sbr): ?><option value="<?= $sbr['pathao_store_id'] ?>" data-branch-id="<?= $sbr['id'] ?>" <?= !empty($sbr['is_default']) ? 'selected' : '' ?>><?= htmlspecialchars($sbr['branch_name']) ?> (<?= $sbr['pathao_store_id'] ?>)</option><?php endforeach; ?></select>
             </div>
 
             <!-- Courier Note Presets -->
             <div>
-                <label class="block text-xs font-black text-slate-700 mb-1">কুরিয়ার স্পেশাল ইনস্ট্রাকশন / নোট</label>
-                <input type="text" id="courierNote" placeholder="ডেলিভারিম্যানের জন্য বিশেষ নির্দেশিকা..." class="w-full text-xs border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-orange-500 focus:outline-none">
+                <label for="courierNote" class="block text-xs font-black text-slate-700 mb-1">কুরিয়ার স্পেশাল ইনস্ট্রাকশন / নোট</label>
+                <input type="text" id="courierNote" name="courier_note" autocomplete="off" aria-label="কুরিয়ার স্পেশাল ইনস্ট্রাকশন বা নোট" placeholder="ডেলিভারিম্যানের জন্য বিশেষ নির্দেশিকা..." class="w-full text-xs border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-orange-500 focus:outline-none">
                 <div class="mt-2 flex flex-wrap gap-1.5">
                     <button type="button" onclick="appendNote('কল করে ডেলিভারি দিবেন')" class="px-2.5 py-1 rounded-full text-xs bg-slate-100 hover:bg-orange-100 text-slate-700 hover:text-orange-700 transition border border-slate-200 cursor-pointer">📞 কল করে ডেলিভারি</button>
                     <button type="button" onclick="appendNote('দেখে টাকা দিবে')" class="px-2.5 py-1 rounded-full text-xs bg-slate-100 hover:bg-orange-100 text-slate-700 hover:text-orange-700 transition border border-slate-200 cursor-pointer">👀 দেখে টাকা দিবে</button>

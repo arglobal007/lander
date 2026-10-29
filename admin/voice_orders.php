@@ -68,9 +68,10 @@ VoiceOrderService::ensureSchema($pdo);
             <button onclick="VoiceOrdersManager.setStatus('rejected')" data-status="rejected" class="voice-tab-btn px-3 py-1.5 rounded-xl font-bold bg-white text-slate-600 hover:text-slate-900 border border-slate-200 transition">❌ বাতিল</button>
         </div>
         <div class="flex items-center gap-2 w-full md:w-auto">
-            <div class="relative flex-1 md:w-72">
-                <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
-                <input type="text" id="searchVoiceInput" placeholder="নাম, ফোন বা ট্রান্সক্রিপ্ট খুঁজুন..." oninput="VoiceOrdersManager.onSearch(this.value)" class="w-full pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-purple-500">
+            <div class="relative flex-1 md:w-72" role="search">
+                <label for="searchVoiceInput" class="sr-only">নাম, ফোন বা ট্রান্সক্রিপ্ট খুঁজুন</label>
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs" aria-hidden="true"></i>
+                <input type="text" id="searchVoiceInput" name="voice_search" placeholder="নাম, ফোন বা ট্রান্সক্রিপ্ট খুঁজুন..." oninput="VoiceOrdersManager.onSearch(this.value)" autocomplete="off" aria-label="নাম, ফোন বা ট্রান্সক্রিপ্ট খুঁজুন" class="w-full pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-purple-500">
             </div>
             <span id="voiceCountBadge" class="px-2.5 py-1 rounded-full text-[10px] font-black bg-purple-100 text-purple-800 whitespace-nowrap">0 টি অডিও</span>
         </div>

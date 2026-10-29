@@ -31,15 +31,15 @@
 
         row.innerHTML = `
             <div class="flex items-center gap-2">
-                <select class="admin-edit-prod-select flex-1 px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white font-medium text-xs focus:ring-2 focus:ring-orange-400">${optionsHtml}</select>
+                <select class="admin-edit-prod-select flex-1 px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white font-medium text-xs focus:ring-2 focus:ring-orange-400" aria-label="পণ্য নির্বাচন করুন">${optionsHtml}</select>
                 <button type="button" onclick="this.closest('.admin-edit-item-row').remove(); recalcAdminEditOrderTotal();" class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 flex items-center justify-center transition shrink-0 cursor-pointer" title="Remove Item"><i class="fa-solid fa-trash text-xs"></i></button>
             </div>
             <div class="admin-custom-name-wrap ${isCustom ? '' : 'hidden'}">
-                <input type="text" class="admin-edit-custom-name w-full px-2.5 py-1 border border-amber-300 rounded-lg bg-amber-50/40 text-xs" placeholder="Custom product name" value="${initialName.replace(/"/g, '&quot;')}">
+                <input type="text" class="admin-edit-custom-name w-full px-2.5 py-1 border border-amber-300 rounded-lg bg-amber-50/40 text-xs" aria-label="কাস্টম পণ্যের নাম" placeholder="Custom product name" value="${initialName.replace(/"/g, '&quot;')}">
             </div>
             <div class="grid grid-cols-2 gap-2 pt-0.5">
-                <div class="flex items-center gap-1.5"><span class="text-[11px] text-slate-500 font-semibold shrink-0">Qty:</span><input type="number" class="admin-edit-prod-qty w-full px-2 py-1 border border-slate-300 rounded-lg font-bold text-center text-xs" min="1" value="${initialQty}" oninput="recalcAdminEditOrderTotal()"></div>
-                <div class="flex items-center gap-1.5"><span class="text-[11px] text-slate-500 font-semibold shrink-0">Price: ৳</span><input type="number" class="admin-edit-prod-price w-full px-2 py-1 border border-slate-300 rounded-lg font-bold text-right text-xs" min="0" value="${initialPrice}" oninput="recalcAdminEditOrderTotal()"></div>
+                <div class="flex items-center gap-1.5"><span class="text-[11px] text-slate-500 font-semibold shrink-0">Qty:</span><input type="number" class="admin-edit-prod-qty w-full px-2 py-1 border border-slate-300 rounded-lg font-bold text-center text-xs" aria-label="পণ্যের পরিমাণ" min="1" value="${initialQty}" oninput="recalcAdminEditOrderTotal()"></div>
+                <div class="flex items-center gap-1.5"><span class="text-[11px] text-slate-500 font-semibold shrink-0">Price: ৳</span><input type="number" class="admin-edit-prod-price w-full px-2 py-1 border border-slate-300 rounded-lg font-bold text-right text-xs" aria-label="পণ্যের মূল্য" min="0" value="${initialPrice}" oninput="recalcAdminEditOrderTotal()"></div>
             </div>`;
 
         const selectEl = row.querySelector('.admin-edit-prod-select'), customWrap = row.querySelector('.admin-custom-name-wrap'), priceEl = row.querySelector('.admin-edit-prod-price');

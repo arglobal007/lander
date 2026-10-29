@@ -28,6 +28,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'dossier') {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    baby_katha_require_csrf();
     $action = $_POST['action'] ?? '';
 
     if ($action === 'delete') {

@@ -64,12 +64,12 @@ require_once __DIR__ . '/includes/header.php';
     <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-3 text-xs font-bold">
         <form method="GET" class="flex flex-wrap items-center gap-2">
             <div class="flex items-center gap-1.5">
-                <label class="text-slate-500">তারিখ:</label>
-                <input type="date" name="date" value="<?= htmlspecialchars($selectedDate) ?>" class="px-3 py-1.5 rounded-xl border border-slate-300 font-semibold text-slate-800 focus:outline-none">
+                <label for="reconDate" class="text-slate-500">তারিখ:</label>
+                <input type="date" id="reconDate" name="date" aria-label="ফিল্টার তারিখ" value="<?= htmlspecialchars($selectedDate) ?>" class="px-3 py-1.5 rounded-xl border border-slate-300 font-semibold text-slate-800 focus:outline-none">
             </div>
             <div class="flex items-center gap-1.5">
-                <label class="text-slate-500">কুরিয়ার:</label>
-                <select name="provider" class="px-3 py-1.5 rounded-xl border border-slate-300 font-semibold text-slate-800 focus:outline-none">
+                <label for="reconProvider" class="text-slate-500">কুরিয়ার:</label>
+                <select id="reconProvider" name="provider" aria-label="কুরিয়ার প্রোভাইডার" class="px-3 py-1.5 rounded-xl border border-slate-300 font-semibold text-slate-800 focus:outline-none">
                     <option value="all" <?= $selectedProvider === 'all' ? 'selected' : '' ?>>উভয় কুরিয়ার (Steadfast + Pathao)</option>
                     <option value="steadfast" <?= $selectedProvider === 'steadfast' ? 'selected' : '' ?>>Steadfast Courier</option>
                     <option value="pathao" <?= $selectedProvider === 'pathao' ? 'selected' : '' ?>>Pathao Aladdin</option>
@@ -115,7 +115,8 @@ require_once __DIR__ . '/includes/header.php';
     <?php endif; ?>
 </div>
 
-<textarea id="claimNoticeText" class="hidden"><?= htmlspecialchars($claimText) ?></textarea>
+<label for="claimNoticeText" class="sr-only">ক্লেইম নোটিস টেক্সট</label>
+<textarea id="claimNoticeText" name="claim_notice_text" aria-label="ক্লেইম নোটিস টেক্সট" class="hidden"><?= htmlspecialchars($claimText) ?></textarea>
 
 <script src="../assets/js/courier_reconciliation.js?v=<?= (string)time() ?>"></script>
 

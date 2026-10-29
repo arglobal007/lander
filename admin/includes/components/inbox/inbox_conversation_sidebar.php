@@ -36,9 +36,10 @@ declare(strict_types=1);
         </div>
 
         <!-- Search Input -->
-        <div class="relative mt-2.5">
+        <div class="relative mt-2.5" role="search">
+            <label for="inboxSearchInput" class="sr-only">নাম, ফোন, অর্ডার # বা কথা খুঁজুন</label>
             <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
-            <input type="text" id="inboxSearchInput" placeholder="নাম, ফোন, অর্ডার # বা কথা খুঁজুন..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <input type="text" id="inboxSearchInput" name="inbox_search" placeholder="নাম, ফোন, অর্ডার # বা কথা খুঁজুন..." autocomplete="off" aria-label="নাম, ফোন, অর্ডার # বা কথা খুঁজুন" class="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
         </div>
     </div>
 

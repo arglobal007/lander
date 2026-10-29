@@ -46,7 +46,8 @@
                 </span>
                 <button type="button" id="close-copy-preview" class="text-xs font-semibold text-emerald-700 hover:text-emerald-900 px-2 py-0.5 rounded bg-emerald-100">বন্ধ করুন ✕</button>
             </div>
-            <textarea id="bulk-copy-textarea" readonly rows="4" class="w-full rounded-xl border border-emerald-200 bg-white p-3 font-mono text-xs text-slate-700 focus:outline-none"></textarea>
+            <label for="bulk-copy-textarea" class="sr-only">কপি করা লিঙ্কসমূহ</label>
+            <textarea id="bulk-copy-textarea" name="bulk_copied_tags" aria-label="কপি করা লিঙ্কসমূহ" readonly rows="4" class="w-full rounded-xl border border-emerald-200 bg-white p-3 font-mono text-xs text-slate-700 focus:outline-none"></textarea>
         </div>
 
         <?php require __DIR__ . '/media_toolbar.php'; ?>
@@ -55,7 +56,7 @@
             <section class="space-y-6">
                 <!-- Multi-Photo Gallery Dropzone -->
                 <div id="media-drop-zone" class="relative rounded-3xl border-2 border-dashed border-indigo-300 bg-white px-6 py-8 text-center shadow-sm transition hover:border-indigo-500 hover:bg-indigo-50/20">
-                    <input type="file" id="media-file-input" name="media_files[]" class="sr-only" multiple="multiple" accept="image/*,video/*,.jpg,.jpeg,.jfif,.png,.gif,.webp,.mp4,.webm">
+                    <input type="file" id="media-file-input" name="media_files[]" class="sr-only" multiple="multiple" accept="image/*,video/*,.jpg,.jpeg,.jfif,.png,.gif,.webp,.mp4,.webm" aria-label="গ্যালারি থেকে ছবি বা ভিডিও সিলেক্ট করুন">
                     <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 shadow-inner">
                         <i class="fa-solid fa-cloud-arrow-up text-2xl"></i>
                     </div>
@@ -112,7 +113,7 @@
                                 <article class="media-card group flex flex-col overflow-hidden rounded-2xl border-2 border-slate-200/80 bg-white shadow-sm" data-selected="false" data-id="<?= (int)$item['id']; ?>" data-media="<?= $dataset; ?>">
                                     <div class="relative aspect-square sm:aspect-video w-full overflow-hidden bg-slate-100">
                                         <?php if ($isImage): ?>
-                                            <img src="<?= htmlspecialchars($item['url']); ?>" alt="<?= htmlspecialchars($item['filename']); ?>" loading="lazy" class="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]">
+                                            <img src="<?= htmlspecialchars($item['url']); ?>" alt="<?= htmlspecialchars($item['filename']); ?>" loading="lazy" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'100\' height=\'100\' viewBox=\'0 0 100 100\'><rect width=\'100\' height=\'100\' fill=\'%23f1f5f9\'/><text x=\'50%25\' y=\'50%25\' font-size=\'10\' fill=\'%2394a3b8\' text-anchor=\'middle\' dominant-baseline=\'middle\'>No Image</text></svg>';" class="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]">
                                         <?php else: ?>
                                             <div class="flex h-full w-full flex-col items-center justify-center gap-2 text-slate-500">
                                                 <i class="fa-solid fa-video text-3xl"></i>

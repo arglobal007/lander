@@ -30,8 +30,8 @@ $isRolesPanelActive = $activeTab === 'roles';
                 <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($settingsCsrfToken, ENT_QUOTES, 'UTF-8'); ?>">
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-1">Select Role</label>
-                        <select id="role-selector" name="role_id" class="<?php echo $formSelectClasses; ?>">
+                        <label for="role-selector" class="block text-sm font-medium text-slate-700 mb-1">Select Role</label>
+                        <select id="role-selector" name="role_id" aria-label="Select Role" class="<?php echo $formSelectClasses; ?>">
                             <?php foreach ($roles as $role): ?>
                                 <option value="<?php echo (int)$role['id']; ?>" <?php echo $selectedRoleId === (int)$role['id'] ? 'selected' : ''; ?>><?php echo htmlspecialchars($role['name']); ?></option>
                             <?php endforeach; ?>

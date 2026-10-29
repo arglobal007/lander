@@ -86,8 +86,10 @@ require_once __DIR__ . '/includes/header.php';
                 <button type="button" onclick="document.getElementById('inboxMediaUpload').click()" class="px-2.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-bold transition flex items-center gap-1 shrink-0" title="ভয়েস বা ছবি আপলোড">
                     <i class="fa-solid fa-paperclip"></i>
                 </button>
-                <input type="file" id="inboxMediaUpload" accept="audio/*,image/*" class="hidden" onchange="InboxMultimodal.handleFileUpload(this)">
-                <input type="text" id="inboxMsgInput" placeholder="মেসেজ লিখুন... (টিপস: শুধু '.' লিখলে এআই সাথে সাথে থামবে)" class="flex-1 px-4 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <label for="inboxMediaUpload" class="sr-only">ভয়েস বা ছবি আপলোড</label>
+                <input type="file" id="inboxMediaUpload" name="inbox_media_upload" aria-label="ভয়েস বা ছবি আপলোড" accept="audio/*,image/*" class="hidden" onchange="InboxMultimodal.handleFileUpload(this)">
+                <label for="inboxMsgInput" class="sr-only">মেসেজ লিখুন</label>
+                <input type="text" id="inboxMsgInput" name="inbox_message" autocomplete="off" aria-label="মেসেজ লিখুন" placeholder="মেসেজ লিখুন... (টিপস: শুধু '.' লিখলে এআই সাথে সাথে থামবে)" class="flex-1 px-4 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
                 <button type="submit" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-xs transition active:scale-95 flex items-center gap-1.5 shrink-0">
                     <span>পাঠান</span> <i class="fa-solid fa-paper-plane text-xs"></i>
                 </button>

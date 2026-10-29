@@ -118,6 +118,7 @@ $pageTitle = 'Executive Dashboard | ' . $employeeName . ' | khajurabazar.store';
             <?php require __DIR__ . '/includes/components/dashboard_executive_cards.php'; ?>
             <?php require __DIR__ . '/includes/components/dashboard_hub_breakdown.php'; ?>
             <?php require __DIR__ . '/includes/components/dashboard_live_courier_table.php'; ?>
+            <?php require __DIR__ . '/includes/components/order_entry_choice_modal.php'; ?>
             <?php require __DIR__ . '/includes/components/manual_order_modal.php'; ?>
             <?php require __DIR__ . '/includes/components/status_modal.php'; ?>
         </main>

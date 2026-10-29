@@ -23,18 +23,18 @@ declare(strict_types=1);
             <input type="hidden" name="tenant_id" :value="selectedTenant ? selectedTenant.id : 0">
 
             <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">মার্চেন্ট স্টোর</label>
+                <span class="block text-xs font-bold text-slate-700 mb-1">মার্চেন্ট স্টোর</span>
                 <div class="p-2.5 bg-slate-50 rounded-xl font-bold text-slate-800 text-xs" x-text="selectedTenant ? selectedTenant.name : ''"></div>
             </div>
 
             <div class="grid grid-cols-2 gap-3">
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">পেমেন্ট অ্যামাউন্ট (৳)</label>
-                    <input type="number" step="0.01" name="amount" :value="selectedTenant ? selectedTenant.monthly_fee : 2000" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-mono font-bold focus:ring-2 focus:ring-emerald-500">
+                    <label for="billing_pay_amount" class="block text-xs font-bold text-slate-700 mb-1">পেমেন্ট অ্যামাউন্ট (৳)</label>
+                    <input type="number" id="billing_pay_amount" aria-label="পেমেন্ট অ্যামাউন্ট (৳)" step="0.01" name="amount" :value="selectedTenant ? selectedTenant.monthly_fee : 2000" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-mono font-bold focus:ring-2 focus:ring-emerald-500">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">পেমেন্ট মেথড</label>
-                    <select name="method" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-medium focus:ring-2 focus:ring-emerald-500">
+                    <label for="billing_pay_method" class="block text-xs font-bold text-slate-700 mb-1">পেমেন্ট মেথড</label>
+                    <select id="billing_pay_method" aria-label="পেমেন্ট মেথড" name="method" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-medium focus:ring-2 focus:ring-emerald-500">
                         <option value="bKash">bKash (বিকাশ)</option>
                         <option value="Nagad">Nagad (নগদ)</option>
                         <option value="Bank">Bank Transfer (ব্যাংক)</option>
@@ -45,18 +45,18 @@ declare(strict_types=1);
 
             <div class="grid grid-cols-2 gap-3">
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">ট্রানজাকশন আইডি (TrxID)</label>
-                    <input type="text" name="trx_id" placeholder="যেমন: 8N2K90P1" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-mono focus:ring-2 focus:ring-emerald-500">
+                    <label for="billing_pay_trx_id" class="block text-xs font-bold text-slate-700 mb-1">ট্রানজাকশন আইডি (TrxID)</label>
+                    <input type="text" id="billing_pay_trx_id" aria-label="ট্রানজাকশন আইডি (TrxID)" name="trx_id" placeholder="যেমন: 8N2K90P1" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-mono focus:ring-2 focus:ring-emerald-500">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">পরবর্তী বিলিং তারিখ</label>
-                    <input type="date" name="next_due_date" value="<?= date('Y-m-d', strtotime('+30 days')) ?>" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-mono focus:ring-2 focus:ring-emerald-500">
+                    <label for="billing_pay_next_due_date" class="block text-xs font-bold text-slate-700 mb-1">পরবর্তী বিলিং তারিখ</label>
+                    <input type="date" id="billing_pay_next_due_date" aria-label="পরবর্তী বিলিং তারিখ" name="next_due_date" value="<?= date('Y-m-d', strtotime('+30 days')) ?>" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-mono focus:ring-2 focus:ring-emerald-500">
                 </div>
             </div>
 
             <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">নোট / বিবরণ (ঐচ্ছিক)</label>
-                <input type="text" name="notes" placeholder="অক্টোবর মাসের সাবস্ক্রিপশন ফি" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-emerald-500">
+                <label for="billing_pay_notes" class="block text-xs font-bold text-slate-700 mb-1">নোট / বিবরণ (ঐচ্ছিক)</label>
+                <input type="text" id="billing_pay_notes" aria-label="নোট / বিবরণ (ঐচ্ছিক)" name="notes" placeholder="অক্টোবর মাসের সাবস্ক্রিপশন ফি" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-emerald-500">
             </div>
 
             <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
@@ -79,7 +79,7 @@ declare(strict_types=1);
         
         <div class="space-y-3 text-xs">
             <div>
-                <label class="block font-bold text-slate-700 mb-1">প্রাপক মার্চেন্ট ও ফোন নম্বর</label>
+                <span class="block font-bold text-slate-700 mb-1">প্রাপক মার্চেন্ট ও ফোন নম্বর</span>
                 <div class="p-2.5 bg-slate-50 rounded-xl font-bold text-slate-800 flex justify-between items-center">
                     <span x-text="selectedTenant ? selectedTenant.name + ' (' + (selectedTenant.admin_name || 'ওনার') + ')' : ''"></span>
                     <span class="font-mono text-emerald-700" x-text="selectedTenant ? selectedTenant.phone : ''"></span>
@@ -87,8 +87,8 @@ declare(strict_types=1);
             </div>
 
             <div>
-                <label class="block font-bold text-slate-700 mb-1">প্রি-ফরম্যাটেড অনবোর্ডিং মেসেজ</label>
-                <textarea readonly rows="8" class="w-full p-3 font-mono text-xs bg-slate-50 border border-slate-200 rounded-xl text-slate-800 outline-hidden select-all" :value="getKitText(selectedTenant)"></textarea>
+                <label for="billing_kit_text" class="block font-bold text-slate-700 mb-1">প্রি-ফরম্যাটেড অনবোর্ডিং মেসেজ</label>
+                <textarea id="billing_kit_text" aria-label="প্রি-ফরম্যাটেড অনবোর্ডিং মেসেজ" readonly rows="8" class="w-full p-3 font-mono text-xs bg-slate-50 border border-slate-200 rounded-xl text-slate-800 outline-hidden select-all" :value="getKitText(selectedTenant)"></textarea>
             </div>
         </div>
 

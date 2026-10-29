@@ -58,8 +58,9 @@ require_once __DIR__ . '/includes/header.php';
             </span>
             <span class="text-[11px] text-slate-400">রিস্ক স্কোরিং ইঞ্জিন সক্রিয়</span>
         </div>
-        <div class="flex flex-col sm:flex-row items-center gap-2">
-            <input type="text" id="checkPhoneInput" placeholder="গ্রাহকের ১১ ডিজিটের মোবাইল নম্বর লিখুন (017...)" class="flex-1 w-full bg-slate-800/90 border border-slate-700 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-rose-400 font-mono">
+        <div class="flex flex-col sm:flex-row items-center gap-2" role="search">
+            <label for="checkPhoneInput" class="sr-only">গ্রাহকের মোবাইল নম্বর</label>
+            <input type="text" id="checkPhoneInput" name="check_phone" autocomplete="off" aria-label="গ্রাহকের মোবাইল নম্বর" placeholder="গ্রাহকের ১১ ডিজিটের মোবাইল নম্বর লিখুন (017...)" class="flex-1 w-full bg-slate-800/90 border border-slate-700 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-rose-400 font-mono">
             <button onclick="checkPhoneRisk()" class="w-full sm:w-auto px-5 py-2.5 bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold rounded-lg transition flex items-center justify-center gap-1.5 cursor-pointer">
                 <i class="fa-solid fa-magnifying-glass"></i> ফ্রড স্কোর চেক
             </button>
@@ -85,14 +86,15 @@ require_once __DIR__ . '/includes/header.php';
                 <i class="fa-solid fa-list-check text-rose-600"></i> কুরিয়ার ডিসপিউট ও ক্লেইম তালিকা
             </h3>
             <div class="flex items-center gap-2 text-xs">
-                <select id="filterStatus" onchange="loadDisputes()" class="p-1.5 border border-gray-200 rounded-lg bg-gray-50 text-xs">
+                <label for="filterStatus" class="sr-only">স্ট্যাটাস ফিল্টার</label>
+                <select id="filterStatus" name="filter_status" aria-label="স্ট্যাটাস ফিল্টার" onchange="loadDisputes()" class="p-1.5 border border-gray-200 rounded-lg bg-gray-50 text-xs">
                     <option value="">সকল স্ট্যাটাস</option>
                     <option value="open">ওপেন (Open)</option>
                     <option value="under_review">তদন্তাধীন (Under Review)</option>
                     <option value="resolved_won">জয়ী ক্লেইম (Won)</option>
                     <option value="resolved_lost">বাতিল (Lost)</option>
                 </select>
-                <button onclick="loadDisputes()" class="p-1.5 px-3 bg-gray-100 hover:bg-gray-200 rounded-lg text-gray-700 font-bold cursor-pointer"><i class="fa-solid fa-rotate"></i></button>
+                <button onclick="loadDisputes()" class="p-1.5 px-3 bg-gray-100 hover:bg-gray-200 rounded-lg text-gray-700 font-bold cursor-pointer" aria-label="ডিসপিউট তালিকা রিলোড"><i class="fa-solid fa-rotate" aria-hidden="true"></i></button>
             </div>
         </div>
         <div class="overflow-x-auto">

@@ -174,20 +174,20 @@ require_once __DIR__ . '/includes/header.php';
                 <input type="hidden" name="csrf_token" value="<?= superadmin_csrf_token() ?>">
                 <input type="hidden" name="action" value="manual_credit">
                 <div>
-                    <label class="block font-bold text-slate-300 mb-1">মার্চেন্ট স্টোর নির্বাচন করুন</label>
-                    <select name="tenant_id" :value="selectedTenant ? selectedTenant.id : ''" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white">
+                    <label for="sms_tenant_id" class="block font-bold text-slate-300 mb-1">মার্চেন্ট স্টোর নির্বাচন করুন</label>
+                    <select id="sms_tenant_id" name="tenant_id" :value="selectedTenant ? selectedTenant.id : ''" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white">
                         <?php foreach ($tenants as $t): ?>
                         <option value="<?= (int)$t['id'] ?>"><?= htmlspecialchars($t['name']) ?> (বর্তমান: <?= (int)$t['sms_balance'] ?> SMS)</option>
                         <?php endforeach; ?>
                     </select>
                 </div>
                 <div>
-                    <label class="block font-bold text-slate-300 mb-1">এসএমএস সংখ্যা (Count)</label>
-                    <input type="number" name="sms_count" value="500" required class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white font-mono font-bold">
+                    <label for="sms_count" class="block font-bold text-slate-300 mb-1">এসএমএস সংখ্যা (Count)</label>
+                    <input type="number" id="sms_count" name="sms_count" value="500" required class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white font-mono font-bold">
                 </div>
                 <div>
-                    <label class="block font-bold text-slate-300 mb-1">টপ-আপের কারণ / রেফারেন্স</label>
-                    <input type="text" name="reason" value="সুপার-অ্যাডমিন স্পেশাল বোনাস" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white">
+                    <label for="sms_reason" class="block font-bold text-slate-300 mb-1">টপ-আপের কারণ / রেফারেন্স</label>
+                    <input type="text" id="sms_reason" name="reason" value="সুপার-অ্যাডমিন স্পেশাল বোনাস" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white">
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" @click="creditModal = false" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 font-bold hover:bg-slate-700">বাতিল</button>

@@ -123,7 +123,7 @@ try {
             OrderApiDispatchController::handleSyncCourierStatus($pdo, $currentAdmin, $payload, $respond);
             break;
         case 'get_courier_tracking':
-            OrderApiDispatchController::handleGetCourierTracking($pdo, $payload, $respond);
+            OrderApiDispatchController::handleGetCourierTracking($pdo, $scope, $payload, $respond);
             break;
         case 'cancel_courier_pickup':
             require_once __DIR__ . '/includes/controllers/orders/order_api_courier_canceller.php';

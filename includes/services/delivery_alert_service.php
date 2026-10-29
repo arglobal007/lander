@@ -68,7 +68,15 @@ class DeliveryAlertService
 
         foreach ($alerts as &$a) {
             $rawPhone = preg_replace('/\D+/', '', (string)$a['customer_phone']);
-            $waPhone = (strlen($rawPhone) === 11 && str_starts_with($rawPhone, '01')) ? '88' . $rawPhone : $rawPhone;
+            if (str_starts_with($rawPhone, '880')) {
+                $waPhone = $rawPhone;
+            } elseif (str_starts_with($rawPhone, '0')) {
+                $waPhone = '880' . substr($rawPhone, 1);
+            } elseif (str_starts_with($rawPhone, '1')) {
+                $waPhone = '880' . $rawPhone;
+            } else {
+                $waPhone = '880' . $rawPhone;
+            }
             $pitch = self::buildWhatsAppPitch($a);
             $a['wa_url'] = "https://wa.me/{$waPhone}?text=" . rawurlencode($pitch);
             $a['pitch_text'] = $pitch;

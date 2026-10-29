@@ -22,30 +22,30 @@ $orderDate = employee_format_order_date($order['order_date'] ?? null);
 $rawLpTitle = trim((string)($order['landing_page_title'] ?? ''));
 $landingTitle = htmlspecialchars($rawLpTitle !== '' ? $rawLpTitle : 'Assigned Page');
 ?>
-<div class="bg-white rounded-2xl border border-gray-200/90 <?= $accentBorder ?> border-l-[5px] shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden" data-order-id="<?= $oid ?>">
+<div class="bg-white dark:bg-slate-900 rounded-2xl border border-gray-200/90 dark:border-slate-800 <?= $accentBorder ?> border-l-[5px] shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden" data-order-id="<?= $oid ?>">
     <!-- 1. Header Bar: Order # + Fast Copy + Landing Tag + Time -->
-    <div class="px-4 pt-3.5 pb-2.5 bg-gray-50/70 border-b border-gray-100 flex items-center justify-between gap-2">
+    <div class="px-4 pt-3.5 pb-2.5 bg-gray-50/70 dark:bg-slate-800/60 border-b border-gray-100 dark:border-slate-800 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0">
-            <span class="font-extrabold text-xs sm:text-sm text-gray-900 font-mono tracking-tight bg-white px-2.5 py-1 rounded-lg border border-gray-200/80 shadow-xs">
+            <span class="font-extrabold text-xs sm:text-sm text-gray-900 dark:text-white font-mono tracking-tight bg-white dark:bg-slate-800 px-2.5 py-1 rounded-lg border border-gray-200/80 dark:border-slate-700 shadow-xs">
                 #<?= $orderNumber ?>
             </span>
-            <button type="button" onclick="copyToClipboard('<?= $orderNumber ?>', this, event)" class="w-7 h-7 rounded-lg bg-white border border-gray-200 hover:bg-orange-50 text-gray-500 hover:text-orange-600 flex items-center justify-center transition active:scale-95 shadow-2xs" title="অর্ডার নং কপি করুন">
+            <button type="button" onclick="copyToClipboard('<?= $orderNumber ?>', this, event)" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 hover:bg-orange-50 dark:hover:bg-slate-700 text-gray-500 dark:text-slate-300 hover:text-orange-600 dark:hover:text-orange-400 flex items-center justify-center transition active:scale-95 shadow-2xs" title="অর্ডার নং কপি করুন">
                 <i class="far fa-copy text-xs"></i>
             </button>
-            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-orange-50 text-orange-700 border border-orange-200/60 truncate max-w-[110px]" title="<?= $landingTitle ?>">
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-orange-50 dark:bg-orange-950/60 text-orange-700 dark:text-orange-300 border border-orange-200/60 dark:border-orange-800 truncate max-w-[110px]" title="<?= $landingTitle ?>">
                 <i class="fas fa-layer-group text-[9px] mr-1 opacity-70"></i><?= $landingTitle ?>
             </span>
             <?php if (!empty($order['assigned_employee_id']) && !empty($order['assigned_employee_name'])): ?>
-            <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200/80 truncate max-w-[95px]" title="অ্যাসাইন্ড: <?= htmlspecialchars((string)$order['assigned_employee_name']) ?>">
+            <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800 truncate max-w-[95px]" title="অ্যাসাইন্ড: <?= htmlspecialchars((string)$order['assigned_employee_name']) ?>">
                 <i class="fas fa-user-check text-[9px] mr-0.5 text-emerald-600"></i><?= htmlspecialchars((string)$order['assigned_employee_name']) ?>
             </span>
             <?php else: ?>
-            <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200/80">
+            <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200/80 dark:border-blue-800">
                 <i class="fas fa-globe text-[9px] mr-0.5"></i>উন্মুক্ত
             </span>
             <?php endif; ?>
         </div>
-        <span class="text-[11px] font-medium text-gray-400 whitespace-nowrap shrink-0">
+        <span class="text-[11px] font-medium text-gray-400 dark:text-slate-400 whitespace-nowrap shrink-0">
             <i class="far fa-clock text-[10px] mr-0.5"></i><?= $orderDate ?>
         </span>
     </div>

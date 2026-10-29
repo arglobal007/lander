@@ -50,26 +50,26 @@ declare(strict_types=1);
             <!-- Input Fields -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                    <label class="block text-[11px] font-black text-slate-700 mb-1">গ্রাহকের নাম</label>
-                    <input type="text" id="wizardCustName" class="w-full text-xs font-semibold border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-orange-500 focus:outline-none">
+                    <label for="wizardCustName" class="block text-[11px] font-black text-slate-700 mb-1">গ্রাহকের নাম</label>
+                    <input type="text" id="wizardCustName" name="wizard_customer_name" autocomplete="name" aria-label="গ্রাহকের নাম" class="w-full text-xs font-semibold border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-orange-500 focus:outline-none">
                 </div>
                 <div>
-                    <label class="block text-[11px] font-black text-slate-700 mb-1">১১ ডিজিটের মোবাইল নম্বর *</label>
-                    <input type="text" id="wizardCustPhone" maxlength="14" class="w-full text-xs font-mono font-bold border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-orange-500 focus:outline-none">
+                    <label for="wizardCustPhone" class="block text-[11px] font-black text-slate-700 mb-1">১১ ডিজিটের মোবাইল নম্বর *</label>
+                    <input type="text" id="wizardCustPhone" name="wizard_customer_phone" autocomplete="tel" aria-label="১১ ডিজিটের মোবাইল নম্বর" maxlength="14" class="w-full text-xs font-mono font-bold border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-orange-500 focus:outline-none">
                 </div>
                 <div>
-                    <label class="block text-[11px] font-black text-slate-700 mb-1">COD টাকা (৳) *</label>
-                    <input type="number" id="wizardAmount" min="0" class="w-full text-xs font-mono font-bold border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-orange-500 focus:outline-none">
+                    <label for="wizardAmount" class="block text-[11px] font-black text-slate-700 mb-1">COD টাকা (৳) *</label>
+                    <input type="number" id="wizardAmount" name="wizard_amount" autocomplete="off" aria-label="COD টাকা" min="0" class="w-full text-xs font-mono font-bold border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-orange-500 focus:outline-none">
                 </div>
                 <div>
-                    <label class="block text-[11px] font-black text-slate-700 mb-1">জেলা (District)</label>
-                    <input type="text" id="wizardDistrict" placeholder="উদা: ঢাকা / খুলনা" class="w-full text-xs font-semibold border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-orange-500 focus:outline-none">
+                    <label for="wizardDistrict" class="block text-[11px] font-black text-slate-700 mb-1">জেলা (District)</label>
+                    <input type="text" id="wizardDistrict" name="wizard_district" autocomplete="address-level2" aria-label="জেলা" placeholder="উদা: ঢাকা / খুলনা" class="w-full text-xs font-semibold border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-orange-500 focus:outline-none">
                 </div>
             </div>
 
             <div>
-                <label class="block text-[11px] font-black text-slate-700 mb-1">পূর্ণাঙ্গ ঠিকানা *</label>
-                <textarea id="wizardAddress" rows="2" class="w-full text-xs border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-orange-500 focus:outline-none"></textarea>
+                <label for="wizardAddress" class="block text-[11px] font-black text-slate-700 mb-1">পূর্ণাঙ্গ ঠিকানা *</label>
+                <textarea id="wizardAddress" name="wizard_address" autocomplete="street-address" aria-label="পূর্ণাঙ্গ ঠিকানা" rows="2" class="w-full text-xs border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-orange-500 focus:outline-none"></textarea>
             </div>
 
             <div>

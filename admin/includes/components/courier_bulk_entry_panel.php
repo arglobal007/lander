@@ -24,8 +24,8 @@ declare(strict_types=1);
                 $availableBranches = BranchService::getAllBranches(baby_katha_db(), $entryTenantId);
                 ?>
                 <div class="flex items-center gap-1.5">
-                    <span class="text-xs font-semibold text-gray-600">🏢 ব্রাঞ্চ:</span>
-                    <select id="bulkBranchSelect" class="text-xs border border-indigo-300 rounded-lg px-2.5 py-1.5 font-bold bg-indigo-50/50 text-indigo-900 focus:ring-2 focus:ring-indigo-500">
+                    <label for="bulkBranchSelect" class="text-xs font-semibold text-gray-600">🏢 ব্রাঞ্চ:</label>
+                    <select id="bulkBranchSelect" name="bulk_branch" aria-label="ব্রাঞ্চ নির্বাচন" class="text-xs border border-indigo-300 rounded-lg px-2.5 py-1.5 font-bold bg-indigo-50/50 text-indigo-900 focus:ring-2 focus:ring-indigo-500">
                         <?php foreach ($availableBranches as $br): ?>
                             <option value="<?= $br['id'] ?>" data-store-id="<?= $br['pathao_store_id'] ?>" <?= !empty($br['is_default']) ? 'selected' : '' ?>>
                                 <?= htmlspecialchars($br['branch_name']) ?>
@@ -34,8 +34,34 @@ declare(strict_types=1);
                     </select>
                 </div>
                 <div class="flex items-center gap-1.5">
-                    <span class="text-xs font-semibold text-gray-600">কুরিয়ার:</span>
-                    <select id="bulkCourierProvider" class="text-xs border border-gray-300 rounded-lg px-3 py-1.5 font-bold bg-white focus:ring-2 focus:ring-orange-500">
+                    <label for="bulkFbPageSelect" class="text-xs font-semibold text-gray-600"><i class="fa-brands fa-facebook text-blue-600"></i> পেজ:</label>
+                    <select id="bulkFbPageSelect" name="bulk_fb_page" aria-label="ফেসবুক পেজ নির্বাচন" class="text-xs border border-blue-300 rounded-lg px-2.5 py-1.5 font-bold bg-blue-50/50 text-blue-900 focus:ring-2 focus:ring-blue-500 max-w-[170px] truncate">
+                        <option value="0">-- কোনো পেজ নয় --</option>
+                        <?php if (!empty($entryFbPages)): ?>
+                            <?php foreach ($entryFbPages as $fb): ?>
+                                <option value="<?= (int)$fb['id'] ?>">
+                                    <?= (!empty($fb['is_assigned']) ? '⭐ ' : '') . htmlspecialchars((string)$fb['name']) ?>
+                                </option>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+                    </select>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <label for="bulkDefaultProductSelect" class="text-xs font-semibold text-gray-600">📦 প্রোডাক্ট:</label>
+                    <select id="bulkDefaultProductSelect" name="bulk_product" aria-label="ডিফল্ট প্রোডাক্ট নির্বাচন" class="text-xs border border-orange-300 rounded-lg px-2.5 py-1.5 font-bold bg-orange-50/50 text-orange-900 focus:ring-2 focus:ring-orange-500">
+                        <option value="">-- স্বয়ংক্রিয় এআই ডিটেকশন --</option>
+                        <?php if (!empty($entryProducts)): ?>
+                            <?php foreach ($entryProducts as $p): ?>
+                                <option value="<?= htmlspecialchars($p['name']) ?>">
+                                    <?= htmlspecialchars($p['name']) ?>
+                                </option>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+                    </select>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <label for="bulkCourierProvider" class="text-xs font-semibold text-gray-600">কুরিয়ার:</label>
+                    <select id="bulkCourierProvider" name="bulk_courier_provider" aria-label="কুরিয়ার নির্বাচন" class="text-xs border border-gray-300 rounded-lg px-3 py-1.5 font-bold bg-white focus:ring-2 focus:ring-orange-500">
                         <option value="steadfast">Steadfast Courier</option>
                         <option value="pathao">Pathao Aladdin</option>
                     </select>
@@ -47,10 +73,10 @@ declare(strict_types=1);
             <!-- Raw Text Area -->
             <div>
                 <div class="flex items-center justify-between text-xs font-bold text-gray-700 mb-1.5">
-                    <span>মাল্টি-লাইন অর্ডার টেক্সট পেস্ট করুন</span>
+                    <label for="bulkRawInput">মাল্টি-লাইন অর্ডার টেক্সট পেস্ট করুন</label>
                     <button type="button" onclick="loadSampleBulk()" class="text-orange-600 hover:underline">নমুনা ডেটা দেখুন</button>
                 </div>
-                <textarea id="bulkRawInput" rows="6" class="w-full text-xs font-mono border border-gray-300 rounded-xl p-3 focus:ring-2 focus:ring-orange-500 focus:outline-none" placeholder="কাস্টমারের একাধিক অর্ডার লাইন বা মেসেজ এখানে পেস্ট করুন..."></textarea>
+                <textarea id="bulkRawInput" name="bulk_raw_input" aria-label="মাল্টি-লাইন অর্ডার টেক্সট" rows="6" class="w-full text-xs font-mono border border-gray-300 rounded-xl p-3 focus:ring-2 focus:ring-orange-500 focus:outline-none" placeholder="কাস্টমারের একাধিক অর্ডার লাইন বা মেসেজ এখানে পেস্ট করুন..."></textarea>
             </div>
 
             <!-- Action Button -->
@@ -109,7 +135,8 @@ declare(strict_types=1);
                         <thead class="bg-gray-100 text-gray-700 sticky top-0 uppercase font-semibold">
                             <tr>
                                 <th class="p-3 w-10 text-center">
-                                    <input type="checkbox" id="bulkSelectAll" checked onchange="toggleSelectAllBulk(this.checked)" class="rounded text-orange-600 focus:ring-orange-500 cursor-pointer" title="সব সিলেক্ট / আনসিলেক্ট">
+                                    <label for="bulkSelectAll" class="sr-only">সব সিলেক্ট / আনসিলেক্ট</label>
+                                    <input type="checkbox" id="bulkSelectAll" name="bulk_select_all" aria-label="সব সিলেক্ট / আনসিলেক্ট" checked onchange="toggleSelectAllBulk(this.checked)" class="rounded text-orange-600 focus:ring-orange-500 cursor-pointer" title="সব সিলেক্ট / আনসিলেক্ট">
                                 </th>
                                 <th class="p-3">গ্রাহক</th>
                                 <th class="p-3">মোবাইল নম্বর</th>

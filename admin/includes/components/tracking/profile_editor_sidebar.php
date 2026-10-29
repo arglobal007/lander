@@ -40,7 +40,8 @@ declare(strict_types=1);
                 Live Preview
             </span>
         </div>
-        <textarea id="json_preview" readonly rows="8" class="w-full p-3 bg-slate-900 border border-slate-800 text-emerald-400 font-mono text-[11px] rounded-xl focus:outline-none resize-none leading-relaxed select-all"></textarea>
+        <label for="json_preview" class="sr-only">লাইভ JSON স্ট্রাকচার প্রিভিউ</label>
+        <textarea id="json_preview" name="json_preview" aria-label="লাইভ JSON স্ট্রাকচার প্রিভিউ" readonly rows="8" class="w-full p-3 bg-slate-900 border border-slate-800 text-emerald-400 font-mono text-[11px] rounded-xl focus:outline-none resize-none leading-relaxed select-all"></textarea>
         <div class="flex items-center gap-2">
             <button type="button" onclick="window.copyJsonPreview()" class="flex-1 py-2 bg-slate-100 hover:bg-slate-200 rounded-xl text-xs font-bold text-slate-700 transition flex items-center justify-center gap-1.5 cursor-pointer">
                 <i class="fa-regular fa-copy"></i> কপি JSON

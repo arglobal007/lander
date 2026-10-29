@@ -20,20 +20,20 @@ declare(strict_types=1);
             <input type="hidden" name="csrf_token" value="<?= superadmin_csrf_token() ?>">
             <input type="hidden" name="action" value="add_ban">
             <div>
-                <label class="block font-bold text-slate-300 mb-1">ব্যানের ধরন (Type)</label>
-                <select name="type" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:ring-2 focus:ring-rose-500">
+                <label for="ban_type" class="block font-bold text-slate-300 mb-1">ব্যানের ধরন (Type)</label>
+                <select id="ban_type" name="type" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:ring-2 focus:ring-rose-500">
                     <option value="phone">📱 মোবাইল নম্বর (Phone Number)</option>
                     <option value="ip">🌐 আইপি অ্যাড্রেস (IP Address)</option>
                     <option value="device">💻 ডিভাইস ফিঙ্গারপ্রিন্ট (Device)</option>
                 </select>
             </div>
             <div>
-                <label class="block font-bold text-slate-300 mb-1">টার্গেট ভ্যালু (Value)</label>
-                <input type="text" name="value" required placeholder="017... অথবা IP address" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:ring-2 focus:ring-rose-500 font-mono">
+                <label for="ban_value" class="block font-bold text-slate-300 mb-1">টার্গেট ভ্যালু (Value)</label>
+                <input type="text" id="ban_value" name="value" required placeholder="017... অথবা IP address" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:ring-2 focus:ring-rose-500 font-mono">
             </div>
             <div>
-                <label class="block font-bold text-slate-300 mb-1">ব্যানের কারণ (Reason)</label>
-                <input type="text" name="reason" placeholder="উদাঃ ভুয়া অর্ডার স্প্যামার / পার্সেল রিজেক্ট" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:ring-2 focus:ring-rose-500">
+                <label for="ban_reason" class="block font-bold text-slate-300 mb-1">ব্যানের কারণ (Reason)</label>
+                <input type="text" id="ban_reason" name="reason" placeholder="উদাঃ ভুয়া অর্ডার স্প্যামার / পার্সেল রিজেক্ট" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:ring-2 focus:ring-rose-500">
             </div>
             <div class="flex justify-end gap-2 pt-2">
                 <button type="button" @click="addModalOpen = false" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 font-bold hover:bg-slate-700">বাতিল</button>

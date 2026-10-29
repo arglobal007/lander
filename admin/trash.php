@@ -21,6 +21,7 @@ $tenantId = function_exists('baby_katha_current_tenant_id') ? baby_katha_current
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = trim((string)($_POST['action'] ?? ''));
     try {
+        baby_katha_require_csrf(true);
         if ($action === 'restore') {
             $entity = trim((string)($_POST['entity'] ?? '')); $id = (int)($_POST['id'] ?? 0);
             if (TrashService::restore($pdo, $entity, $id)) $flashMsg = 'আইটেমটি সফলভাবে পুনরুদ্ধার (Restore) করা হয়েছে!';
@@ -107,11 +108,12 @@ require_once __DIR__ . '/includes/header.php';
             <a href="?tab=order" class="px-4 py-2 text-xs font-semibold rounded-lg <?= $activeTab === 'order' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' ?>">অর্ডার (<?= $counts['orders'] ?>)</a>
             <a href="?tab=product" class="px-4 py-2 text-xs font-semibold rounded-lg <?= $activeTab === 'product' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' ?>">প্রোডাক্ট (<?= $counts['products'] ?>)</a>
         </div>
-        <form method="GET" class="flex items-center gap-2 w-full md:w-72">
+        <form method="GET" class="flex items-center gap-2 w-full md:w-72" role="search">
             <input type="hidden" name="tab" value="<?= htmlspecialchars($activeTab) ?>">
             <div class="relative w-full">
-                <input type="text" name="q" value="<?= htmlspecialchars($searchQuery) ?>" placeholder="আইটেম বা ফোন খুঁজুন..." class="w-full text-xs pl-8 pr-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:outline-none">
-                <i class="fa-solid fa-search absolute left-2.5 top-2.5 text-slate-400 text-xs"></i>
+                <label for="trashSearchInput" class="sr-only">আইটেম বা ফোন খুঁজুন</label>
+                <input type="text" id="trashSearchInput" name="q" value="<?= htmlspecialchars($searchQuery) ?>" placeholder="আইটেম বা ফোন খুঁজুন..." autocomplete="off" aria-label="আইটেম বা ফোন খুঁজুন" class="w-full text-xs pl-8 pr-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:outline-none">
+                <i class="fa-solid fa-search absolute left-2.5 top-2.5 text-slate-400 text-xs" aria-hidden="true"></i>
             </div>
             <button type="submit" class="px-3 py-2 bg-slate-100 text-slate-700 text-xs font-semibold rounded-lg hover:bg-slate-200">খুঁজুন</button>
         </form>
@@ -127,6 +129,7 @@ require_once __DIR__ . '/includes/header.php';
         </div>
         <div class="flex items-center gap-2">
             <form method="POST" onsubmit="return confirm('নির্বাচিত সব আইটেম কি রিস্টোর করতে চান?');" class="inline">
+                <?= baby_katha_csrf_field() ?>
                 <input type="hidden" name="action" value="bulk_restore">
                 <template x-for="item in selectedItems" :key="item">
                     <input type="hidden" name="items[]" :value="item">
@@ -151,7 +154,7 @@ require_once __DIR__ . '/includes/header.php';
                 <thead class="bg-slate-50 text-slate-700 uppercase font-semibold text-xs border-b border-slate-200">
                     <tr>
                         <th class="py-3 px-4 w-10 text-center">
-                            <input type="checkbox" @change="toggleAll($event)" title="সব সিলেক্ট করুন" class="w-4 h-4 rounded text-rose-600 focus:ring-rose-500 border-slate-300 cursor-pointer">
+                            <input type="checkbox" id="trashSelectAll" name="select_all_trash" aria-label="সব আইটেম নির্বাচন করুন" @change="toggleAll($event)" title="সব সিলেক্ট করুন" class="w-4 h-4 rounded text-rose-600 focus:ring-rose-500 border-slate-300 cursor-pointer">
                         </th>
                         <th class="py-3 px-4">ধরণ</th>
                         <th class="py-3 px-4">আইটেমের বিবরণ</th>
@@ -167,7 +170,7 @@ require_once __DIR__ . '/includes/header.php';
                     <?php else: foreach ($items as $item): ?>
                     <tr class="hover:bg-slate-50/70 transition-colors">
                         <td class="py-3 px-4 text-center">
-                            <input type="checkbox" class="trash-row-checkbox w-4 h-4 rounded text-rose-600 focus:ring-rose-500 border-slate-300 cursor-pointer" value="<?= $item['entity'] . ':' . $item['id'] ?>" x-model="selectedItems">
+                            <input type="checkbox" aria-label="<?= htmlspecialchars((string)$item['title']) ?> নির্বাচন করুন" class="trash-row-checkbox w-4 h-4 rounded text-rose-600 focus:ring-rose-500 border-slate-300 cursor-pointer" value="<?= $item['entity'] . ':' . $item['id'] ?>" x-model="selectedItems">
                         </td>
                         <td class="py-3 px-4">
                             <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium <?= $item['entity'] === 'order' ? 'bg-blue-100 text-blue-800' : 'bg-amber-100 text-amber-800' ?>">
@@ -182,6 +185,7 @@ require_once __DIR__ . '/includes/header.php';
                         <td class="py-3 px-4 text-right">
                             <div class="flex items-center justify-end gap-2">
                                 <form method="POST" onsubmit="return confirm('এই আইটেমটি কি রিস্টোর করতে চান?');">
+                                    <?= baby_katha_csrf_field() ?>
                                     <input type="hidden" name="action" value="restore">
                                     <input type="hidden" name="entity" value="<?= $item['entity'] ?>">
                                     <input type="hidden" name="id" value="<?= $item['id'] ?>">

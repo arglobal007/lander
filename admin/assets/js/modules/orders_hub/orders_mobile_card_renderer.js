@@ -107,7 +107,10 @@
                     <!-- 1. Header: Selection, Order ID, 1-Click Copy & Status -->
                     <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
                         <div class="flex items-center gap-1.5 min-w-0">
-                            <input type="checkbox" value="${order.id}" class="order-select rounded border-slate-300 text-orange-600 focus:ring-orange-500 shrink-0" ${state.selected?.has(String(order.id)) ? 'checked' : ''}>
+                            <label class="inline-flex items-center cursor-pointer shrink-0 m-0 p-0">
+                                <input type="checkbox" value="${order.id}" aria-label="অর্ডার #${order.id} নির্বাচন করুন" class="order-select rounded border-slate-300 text-orange-600 focus:ring-orange-500 shrink-0" ${state.selected?.has(String(order.id)) ? 'checked' : ''}>
+                                <span class="sr-only">অর্ডার #${order.id} নির্বাচন</span>
+                            </label>
                             <span class="font-black text-xs text-slate-900 font-mono tracking-tight bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">
                                 ${order.order_number || '#' + order.id}
                             </span>

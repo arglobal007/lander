@@ -68,9 +68,10 @@ AffiliatePartnerService::ensureSchema($pdo);
             <button onclick="AffiliatesManager.setFilter('active')" data-filter="active" class="filter-tab-btn px-3 py-1.5 rounded-xl font-bold bg-white text-slate-600 hover:text-slate-900 border border-slate-200 transition">✓ সক্রিয়</button>
             <button onclick="AffiliatesManager.setFilter('paused')" data-filter="paused" class="filter-tab-btn px-3 py-1.5 rounded-xl font-bold bg-white text-slate-600 hover:text-slate-900 border border-slate-200 transition">⏳ পজড</button>
         </div>
-        <div class="relative w-full md:w-72">
+        <div class="relative w-full md:w-72" role="search">
+            <label for="affiliateSearchInput" class="sr-only">নাম, ফোন বা কোড দিয়ে খুঁজুন</label>
             <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-xs"></i>
-            <input type="text" id="affiliateSearchInput" placeholder="নাম, ফোন বা কোড দিয়ে খুঁজুন..." class="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-purple-500 font-medium">
+            <input type="text" id="affiliateSearchInput" name="affiliate_search" autocomplete="off" aria-label="নাম, ফোন বা কোড দিয়ে খুঁজুন" placeholder="নাম, ফোন বা কোড দিয়ে খুঁজুন..." class="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-purple-500 font-medium">
         </div>
     </div>
 

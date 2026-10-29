@@ -107,7 +107,7 @@ class CourierHelper {
         }
         curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
 
-        if ($method === 'POST' && isset($args['body'])) {
+        if (in_array($method, ['POST', 'PUT', 'PATCH'], true) && isset($args['body'])) {
             curl_setopt($ch, CURLOPT_POSTFIELDS, $args['body']);
         }
 

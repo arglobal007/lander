@@ -74,6 +74,15 @@ final class OrderApiCourierPusher
                     FastTransientCache::forgetTenant($tenantId);
                 }
             } catch (Throwable $e) {}
+            try {
+                require_once dirname(__DIR__, 4) . '/includes/services/sync_webhook_dispatcher.php';
+                SyncWebhookDispatcher::triggerOrder($pdo, 'order.courier_dispatched', $orderId, [
+                    'courier' => 'steadfast',
+                    'consignment_id' => $cid,
+                    'tracking_code' => $tcode,
+                    'status' => 'courier'
+                ]);
+            } catch (Throwable $e) {}
         }
 
         $respond([
@@ -153,6 +162,15 @@ final class OrderApiCourierPusher
                     require_once $cacheFile;
                     FastTransientCache::forgetTenant($tenantId);
                 }
+            } catch (Throwable $e) {}
+            try {
+                require_once dirname(__DIR__, 4) . '/includes/services/sync_webhook_dispatcher.php';
+                SyncWebhookDispatcher::triggerOrder($pdo, 'order.courier_dispatched', $orderId, [
+                    'courier' => 'pathao',
+                    'consignment_id' => $cid,
+                    'tracking_code' => $cid,
+                    'status' => 'courier'
+                ]);
             } catch (Throwable $e) {}
         }
 

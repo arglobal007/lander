@@ -62,6 +62,7 @@ declare(strict_types=1);
                             </td>
                             <td class="px-4 py-3 text-center">
                                 <form method="POST" class="inline">
+                                    <?= baby_katha_csrf_field() ?>
                                     <input type="hidden" name="action" value="toggle_status">
                                     <input type="hidden" name="product_id" value="<?= (int)$p['id'] ?>">
                                     <input type="hidden" name="status" value="<?= htmlspecialchars((string)$p['status']) ?>">
@@ -75,6 +76,7 @@ declare(strict_types=1);
                                     <a href="../product.php?id=<?= (int)$p['id'] ?>" target="_blank" class="p-1.5 text-gray-500 hover:text-blue-600 rounded transition" title="সাইটে দেখুন"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
                                     <a href="website_product_edit.php?id=<?= (int)$p['id'] ?>" class="p-1.5 text-gray-500 hover:text-orange-600 rounded transition" title="এডিট করুন"><i class="fa-solid fa-pen-to-square"></i></a>
                                     <form method="POST" onsubmit="return confirm('আপনি কি নিশ্চিত যে এই প্রোডাক্টটি ট্র্যাশে সরাতে চান?');" class="inline">
+                                        <?= baby_katha_csrf_field() ?>
                                         <input type="hidden" name="action" value="delete">
                                         <input type="hidden" name="product_id" value="<?= (int)$p['id'] ?>">
                                         <button type="submit" class="p-1.5 text-gray-400 hover:text-red-600 rounded transition" title="মুছে ফেলুন"><i class="fa-solid fa-trash-can"></i></button>

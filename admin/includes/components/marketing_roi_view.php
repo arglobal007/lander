@@ -31,18 +31,22 @@ declare(strict_types=1);
 
             <!-- Date Range -->
             <div class="flex items-center gap-1.5 text-xs bg-slate-50 p-1.5 rounded-xl border border-slate-200">
-                <input type="date" id="roi-date-from" value="<?php echo date('Y-m-01'); ?>" onchange="MarketingRoi.reload()" class="rounded-lg border border-slate-300 p-1 font-bold text-slate-700 text-xs">
+                <label for="roi-date-from" class="sr-only">শুরুর তারিখ</label>
+                <input type="date" id="roi-date-from" name="roi_date_from" aria-label="শুরুর তারিখ" value="<?php echo date('Y-m-01'); ?>" onchange="MarketingRoi.reload()" class="rounded-lg border border-slate-300 p-1 font-bold text-slate-700 text-xs">
                 <span class="text-slate-400 font-bold">হতে</span>
-                <input type="date" id="roi-date-to" value="<?php echo date('Y-m-d'); ?>" onchange="MarketingRoi.reload()" class="rounded-lg border border-slate-300 p-1 font-bold text-slate-700 text-xs">
+                <label for="roi-date-to" class="sr-only">শেষ তারিখ</label>
+                <input type="date" id="roi-date-to" name="roi_date_to" aria-label="শেষ তারিখ" value="<?php echo date('Y-m-d'); ?>" onchange="MarketingRoi.reload()" class="rounded-lg border border-slate-300 p-1 font-bold text-slate-700 text-xs">
             </div>
 
             <!-- Employee Filter Dropdown -->
-            <select id="roi-filter-employee" onchange="MarketingRoi.reload()" class="text-xs font-bold text-slate-700 bg-slate-50 border border-slate-200 rounded-xl p-2">
+            <label for="roi-filter-employee" class="sr-only">কর্মী ফিল্টার</label>
+            <select id="roi-filter-employee" name="roi_filter_employee" aria-label="কর্মী ফিল্টার" onchange="MarketingRoi.reload()" class="text-xs font-bold text-slate-700 bg-slate-50 border border-slate-200 rounded-xl p-2">
                 <option value="">👤 সকল কর্মী</option>
             </select>
 
             <!-- Channel Filter Dropdown -->
-            <select id="roi-filter-channel" onchange="MarketingRoi.reload()" class="text-xs font-bold text-slate-700 bg-slate-50 border border-slate-200 rounded-xl p-2">
+            <label for="roi-filter-channel" class="sr-only">চ্যানেল ফিল্টার</label>
+            <select id="roi-filter-channel" name="roi_filter_channel" aria-label="চ্যানেল ফিল্টার" onchange="MarketingRoi.reload()" class="text-xs font-bold text-slate-700 bg-slate-50 border border-slate-200 rounded-xl p-2">
                 <option value="">🎯 সকল চ্যানেল</option>
                 <option value="landing_page">🌐 ওয়েবসাইট ল্যান্ডিং পেজ</option>
                 <option value="facebook_page">📱 ফেসবুক পেজ</option>

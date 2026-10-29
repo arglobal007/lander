@@ -37,7 +37,7 @@ require_once __DIR__ . '/includes/header.php';
             <a href="courier_merchant.php" class="px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs font-semibold text-gray-700 hover:bg-gray-50 transition shadow-sm flex items-center gap-1.5">
                 <i class="fa-solid fa-store"></i> মার্চেন্ট প্যানেল
             </a>
-            <a href="currire.php" class="px-3 py-2 bg-orange-600 rounded-lg text-xs font-semibold text-white hover:bg-orange-700 transition shadow-sm flex items-center gap-1.5">
+            <a href="settings.php?tab=integrations" class="px-3 py-2 bg-orange-600 rounded-lg text-xs font-semibold text-white hover:bg-orange-700 transition shadow-sm flex items-center gap-1.5" title="কুরিয়ার ইন্টিগ্রেশন সেটিংস">
                 <i class="fa-solid fa-sliders"></i> সেটিংস
             </a>
         </div>
@@ -52,6 +52,7 @@ require_once __DIR__ . '/includes/header.php';
 <script src="../assets/js/modules/courier_location_matcher.js?v=<?php echo time(); ?>"></script>
 <script src="../assets/js/courier_location_cascader.js?v=<?php echo time(); ?>"></script>
 <script src="../assets/js/modules/courier_ai_radar_badges.js?v=<?php echo time(); ?>"></script>
+<script src="../assets/js/modules/courier_fb_combobox.js?v=<?php echo time(); ?>"></script>
 <script src="../assets/js/courier_ai_parser.js?v=<?php echo time(); ?>"></script>
 <script src="../assets/js/courier_entry.js?v=<?php echo time(); ?>"></script>
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

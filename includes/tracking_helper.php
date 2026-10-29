@@ -74,7 +74,7 @@ function render_tracking_codes(PDO $pdo, string $page_filename, string $position
             $pixelId = htmlspecialchars($config['meta']['data']['pixel_id']);
             $testCode = !empty($config['meta']['data']['test_event_code']) ? trim((string)$config['meta']['data']['test_event_code']) : '';
             $initExtra = $testCode !== '' ? ', { test_event_code: "' . htmlspecialchars($testCode, ENT_QUOTES, 'UTF-8') . '" }' : '';
-            echo "<!-- Meta Pixel Code -->
+            echo "<meta property=\"og:price:currency\" content=\"BDT\">\n<meta property=\"product:price:currency\" content=\"BDT\">\n<!-- Meta Pixel Code -->
 <script>
 !function(f,b,e,v,n,t,s)
 {if(f.fbq)return;n=f.fbq=function(){n.callMethod?

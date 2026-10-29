@@ -37,21 +37,22 @@ $convertProducts = $products ?? [];
             <!-- Customer Name & Phone -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1">গ্রাহকের নাম:</label>
-                    <input type="text" id="convName" required class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bold text-slate-800">
+                    <label for="convName" class="block font-bold text-slate-700 mb-1">গ্রাহকের নাম:</label>
+                    <input type="text" id="convName" name="conv_name" autocomplete="name" aria-label="গ্রাহকের নাম" required class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bold text-slate-800">
                 </div>
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1">মোবাইল নম্বর (১১ ডিজিট):</label>
-                    <input type="tel" id="convPhone" required class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono font-bold text-slate-800">
+                    <label for="convPhone" class="block font-bold text-slate-700 mb-1">মোবাইল নম্বর (১১ ডিজিট):</label>
+                    <input type="tel" id="convPhone" name="conv_phone" autocomplete="tel" aria-label="মোবাইল নম্বর" required class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono font-bold text-slate-800">
                 </div>
             </div>
 
             <!-- Product Selection -->
             <div>
-                <label class="block font-bold text-slate-700 mb-1">অর্ডারকৃত পণ্য:</label>
+                <label for="convProductName" class="block font-bold text-slate-700 mb-1">অর্ডারকৃত পণ্য:</label>
                 <div class="flex gap-2">
-                    <input type="text" id="convProductName" required class="flex-1 p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bold text-slate-800" placeholder="পণ্যের নাম">
-                    <select id="convProductPicker" onchange="CrmPipeline.onSelectProduct(this)" class="w-28 p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bold bg-slate-50 text-[11px]">
+                    <input type="text" id="convProductName" name="conv_product_name" aria-label="অর্ডারকৃত পণ্য" required class="flex-1 p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bold text-slate-800" placeholder="পণ্যের নাম">
+                    <label for="convProductPicker" class="sr-only">ক্যাটালগ থেকে পণ্য সিলেক্ট করুন</label>
+                    <select id="convProductPicker" name="conv_product_picker" aria-label="ক্যাটালগ থেকে পণ্য সিলেক্ট করুন" onchange="CrmPipeline.onSelectProduct(this)" class="w-28 p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bold bg-slate-50 text-[11px]">
                         <option value="">ক্যাটালগ...</option>
                         <?php foreach ($convertProducts as $cp): ?>
                             <option value="<?= htmlspecialchars($cp['name']) ?>" data-id="<?= $cp['id'] ?>" data-price="<?= $cp['price'] ?>">
@@ -65,18 +66,18 @@ $convertProducts = $products ?? [];
             <!-- Price & Quantity -->
             <div class="grid grid-cols-2 gap-2.5">
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1">একক মূল্য (৳):</label>
-                    <input type="number" id="convUnitPrice" required oninput="CrmPipeline.recalcConvertTotal()" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bold text-slate-800">
+                    <label for="convUnitPrice" class="block font-bold text-slate-700 mb-1">একক মূল্য (৳):</label>
+                    <input type="number" id="convUnitPrice" name="conv_unit_price" aria-label="একক মূল্য" required oninput="CrmPipeline.recalcConvertTotal()" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bold text-slate-800">
                 </div>
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1">পরিমাণ (Quantity):</label>
-                    <input type="number" id="convQuantity" min="1" value="1" required oninput="CrmPipeline.recalcConvertTotal()" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bold text-slate-800">
+                    <label for="convQuantity" class="block font-bold text-slate-700 mb-1">পরিমাণ (Quantity):</label>
+                    <input type="number" id="convQuantity" name="conv_quantity" aria-label="পরিমাণ" min="1" value="1" required oninput="CrmPipeline.recalcConvertTotal()" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bold text-slate-800">
                 </div>
             </div>
 
             <!-- Shipping Area Selector -->
             <div>
-                <label class="block font-bold text-slate-700 mb-1">ডেলিভারি চার্জ:</label>
+                <span class="block font-bold text-slate-700 mb-1">ডেলিভারি চার্জ:</span>
                 <div class="grid grid-cols-3 gap-2">
                     <label class="cursor-pointer border border-slate-200 rounded-xl p-2 text-center hover:bg-slate-50 flex flex-col items-center justify-center transition has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-50/50 has-[:checked]:text-emerald-800">
                         <input type="radio" name="convDeliveryZone" value="70" checked onchange="CrmPipeline.recalcConvertTotal()" class="sr-only">
@@ -98,19 +99,19 @@ $convertProducts = $products ?? [];
 
             <!-- Delivery Address (Required) -->
             <div>
-                <label class="block font-bold text-slate-700 mb-1">পূর্ণাঙ্গ ডেলিভারি ঠিকানা (জেলা, থানা, এলাকা):</label>
-                <textarea id="convAddress" required rows="2" placeholder="যেমন: বাড়ি ১২, রোড ৫, মিরপুর ১০, ঢাকা" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium"></textarea>
+                <label for="convAddress" class="block font-bold text-slate-700 mb-1">পূর্ণাঙ্গ ডেলিভারি ঠিকানা (জেলা, থানা, এলাকা):</label>
+                <textarea id="convAddress" name="conv_address" autocomplete="street-address" aria-label="পূর্ণাঙ্গ ডেলিভারি ঠিকানা" required rows="2" placeholder="যেমন: বাড়ি ১২, রোড ৫, মিরপুর ১০, ঢাকা" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium"></textarea>
             </div>
 
             <!-- Special Discount & Note -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1">স্পেশাল ডিসকাউন্ট (৳):</label>
-                    <input type="number" id="convDiscount" value="0" min="0" oninput="CrmPipeline.recalcConvertTotal()" class="w-full p-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bold">
+                    <label for="convDiscount" class="block font-bold text-slate-700 mb-1">স্পেশাল ডিসকাউন্ট (৳):</label>
+                    <input type="number" id="convDiscount" name="conv_discount" aria-label="স্পেশাল ডিসকাউন্ট" value="0" min="0" oninput="CrmPipeline.recalcConvertTotal()" class="w-full p-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bold">
                 </div>
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1">অর্ডার নোট:</label>
-                    <input type="text" id="convNote" placeholder="কালার, সাইজ বা কোনো নির্দেশনা..." class="w-full p-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <label for="convNote" class="block font-bold text-slate-700 mb-1">অর্ডার নোট:</label>
+                    <input type="text" id="convNote" name="conv_note" autocomplete="off" aria-label="অর্ডার নোট" placeholder="কালার, সাইজ বা কোনো নির্দেশনা..." class="w-full p-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
                 </div>
             </div>
 

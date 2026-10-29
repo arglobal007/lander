@@ -127,13 +127,20 @@ class CourierSyncService
             } catch (Throwable $e) {}
         } elseif (in_array($liveStatus, ['hold', 'failed', 'rescheduled', 'unreachable', 'delivery_failed'], true)) {
             $isRtoRisk = true;
+            if (in_array($oldOrderStatus, ['pending', 'processing', 'confirmed', 'new'], true)) {
+                $newOrderStatus = 'courier';
+            }
             try {
                 $pdo->prepare("UPDATE orders SET delivery_attempt = GREATEST(2, COALESCE(delivery_attempt, 1) + 1), last_attempt_at = NOW() WHERE id = ?")->execute([$orderId]);
                 $pdo->prepare("UPDATE delivery_day_alerts SET alert_status = 'rto_risk' WHERE order_id = ?")->execute([$orderId]);
             } catch (Throwable $e) {}
+        } else {
+            if (in_array($oldOrderStatus, ['pending', 'processing', 'confirmed', 'new'], true)) {
+                $newOrderStatus = 'courier';
+            }
         }
 
-        $upd = $pdo->prepare("UPDATE orders SET courier_status = ?, status = ?, last_synced_at = NOW() WHERE id = ?");
+        $upd = $pdo->prepare("UPDATE orders SET courier_status = ?, status = ?, dispatched_at = COALESCE(dispatched_at, NOW()), last_synced_at = NOW() WHERE id = ?");
         $upd->execute([$liveStatus, $newOrderStatus, $orderId]);
 
         if ($oldCourierStatus !== $liveStatus || $oldOrderStatus !== $newOrderStatus) {
@@ -141,6 +148,10 @@ class CourierSyncService
             try {
                 $pdo->prepare("INSERT INTO order_notes (order_id, admin_id, note, created_at) VALUES (?, 1, ?, NOW())")
                     ->execute([$orderId, "রিয়েল-টাইম কুরিয়ার সিঙ্ক ({$actor}): {$provider} -> " . strtoupper($liveStatus) . " (অর্ডার: {$newOrderStatus})"]);
+            } catch (Throwable $e) {}
+            try {
+                require_once __DIR__ . '/fast_transient_cache.php';
+                FastTransientCache::forgetTenant($orderTenantId);
             } catch (Throwable $e) {}
         }
 

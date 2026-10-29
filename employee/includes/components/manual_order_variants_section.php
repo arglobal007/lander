@@ -13,12 +13,12 @@ declare(strict_types=1);
 <div class="space-y-2 pt-1">
     <div class="grid grid-cols-2 gap-2">
         <div>
-            <label class="block text-[10px] font-semibold text-gray-600 dark:text-gray-400 mb-0.5">সাইজ (১-ট্যাপে নির্বাচন করুন)</label>
-            <input type="text" id="moSize" placeholder="যেমন: L / 2M+1L" class="w-full px-2.5 py-1.5 border border-gray-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-800 dark:text-gray-100 text-xs">
+            <label for="moSize" class="block text-[10px] font-semibold text-gray-600 dark:text-gray-400 mb-0.5">সাইজ (১-ট্যাপে নির্বাচন করুন)</label>
+            <input type="text" id="moSize" name="variant_size" autocomplete="off" placeholder="যেমন: L / 2M+1L" class="w-full px-2.5 py-1.5 border border-gray-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-800 dark:text-gray-100 text-xs">
         </div>
         <div>
-            <label class="block text-[10px] font-semibold text-gray-600 dark:text-gray-400 mb-0.5">কালার (যদি থাকে)</label>
-            <input type="text" id="moColor" placeholder="যেমন: Navy Blue / কালো" class="w-full px-2.5 py-1.5 border border-gray-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-800 dark:text-gray-100 text-xs">
+            <label for="moColor" class="block text-[10px] font-semibold text-gray-600 dark:text-gray-400 mb-0.5">কালার (যদি থাকে)</label>
+            <input type="text" id="moColor" name="variant_color" autocomplete="off" placeholder="যেমন: Navy Blue / কালো" class="w-full px-2.5 py-1.5 border border-gray-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-800 dark:text-gray-100 text-xs">
         </div>
     </div>
     <!-- 1-Tap Quick Diaper & Baby Size Pills -->

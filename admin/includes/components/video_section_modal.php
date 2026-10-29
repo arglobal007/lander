@@ -38,7 +38,7 @@ declare(strict_types=1);
 
             <!-- Aspect Ratio / Format Options -->
             <div>
-                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">ভিডিওর মাপ (Aspect Ratio)</label>
+                <span class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">ভিডিওর মাপ (Aspect Ratio)</span>
                 <div class="grid grid-cols-2 gap-3">
                     <label class="relative flex flex-col items-center justify-center p-3 border-2 rounded-2xl cursor-pointer transition border-rose-500 bg-rose-50/50" id="ratio-portrait-card">
                         <input type="radio" name="video_ratio" value="portrait" class="sr-only" checked>

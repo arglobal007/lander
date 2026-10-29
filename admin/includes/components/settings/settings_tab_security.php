@@ -25,8 +25,8 @@ $isSecurityPanelActive = $activeTab === 'security';
                 <input type="hidden" name="action" value="save_password_policy">
                 <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($settingsCsrfToken, ENT_QUOTES, 'UTF-8'); ?>">
                 <div>
-                    <label class="block text-sm font-medium text-slate-700 mb-1">Minimum Length</label>
-                    <input type="number" name="min_password_length" min="4" value="<?php echo (int)$passwordPolicy['min_length']; ?>" class="<?php echo $formControlClasses; ?>">
+                    <label for="min_password_length" class="block text-sm font-medium text-slate-700 mb-1">Minimum Length</label>
+                    <input type="number" id="min_password_length" name="min_password_length" min="4" value="<?php echo (int)$passwordPolicy['min_length']; ?>" autocomplete="off" aria-label="Minimum Length" class="<?php echo $formControlClasses; ?>">
                 </div>
                 <label class="flex items-start gap-3 cursor-pointer">
                     <input type="checkbox" id="require_special_character" name="require_special_character" class="mt-1 rounded border-slate-300 text-orange-600 focus:ring-orange-500" <?php echo !empty($passwordPolicy['require_special']) ? 'checked' : ''; ?>>

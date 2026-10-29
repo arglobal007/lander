@@ -16,8 +16,8 @@ declare(strict_types=1);
 
     <form id="trackingSearchForm" onsubmit="handleTrackingSearch(event)" class="grid grid-cols-1 md:grid-cols-4 gap-3">
         <div class="md:col-span-1">
-            <label class="block text-xs font-bold text-gray-700 mb-1">কুরিয়ার নির্বাচন</label>
-            <select id="trackProvider" class="w-full text-xs font-semibold border border-gray-300 rounded-lg px-3 py-2.5 bg-white focus:ring-2 focus:ring-orange-500">
+            <label for="trackProvider" class="block text-xs font-bold text-gray-700 mb-1">কুরিয়ার নির্বাচন</label>
+            <select id="trackProvider" name="provider" aria-label="কুরিয়ার নির্বাচন" class="w-full text-xs font-semibold border border-gray-300 rounded-lg px-3 py-2.5 bg-white focus:ring-2 focus:ring-orange-500">
                 <option value="auto">🔍 স্বয়ংক্রিয় শনাক্ত (Auto-Detect)</option>
                 <option value="steadfast">Steadfast Courier</option>
                 <option value="pathao">Pathao Aladdin</option>
@@ -25,9 +25,9 @@ declare(strict_types=1);
         </div>
 
         <div class="md:col-span-2">
-            <label class="block text-xs font-bold text-gray-700 mb-1">CID, Tracking Code, ইনভয়েস অথবা কাস্টমার ফোন নম্বর *</label>
+            <label for="trackQuery" class="block text-xs font-bold text-gray-700 mb-1">CID, Tracking Code, ইনভয়েস অথবা কাস্টমার ফোন নম্বর *</label>
             <div class="relative">
-                <input type="text" id="trackQuery" required placeholder="উদা: 8492048, 1289A0F, MNT-261002-XXXX, বা 017XXXXXXXX" class="w-full text-xs font-mono border border-gray-300 rounded-lg pl-9 pr-3 py-2.5 focus:ring-2 focus:ring-orange-500 focus:outline-none">
+                <input type="text" id="trackQuery" name="track_query" autocomplete="off" aria-label="CID, Tracking Code, ইনভয়েস অথবা কাস্টমার ফোন নম্বর" required placeholder="উদা: 8492048, 1289A0F, MNT-261002-XXXX, বা 017XXXXXXXX" class="w-full text-xs font-mono border border-gray-300 rounded-lg pl-9 pr-3 py-2.5 focus:ring-2 focus:ring-orange-500 focus:outline-none">
                 <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-gray-400 text-xs"></i>
             </div>
         </div>

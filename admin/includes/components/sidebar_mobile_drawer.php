@@ -34,7 +34,8 @@ declare(strict_types=1);
     <div class="p-3 border-b border-slate-100 bg-slate-50/80 shrink-0">
         <div class="relative">
             <i class="fas fa-search absolute left-3 top-2.5 text-slate-400 text-xs"></i>
-            <input type="text" x-model="mobileSearch" placeholder="<?= lander_t('search_menu_short', 'Search menu...', 'মেনু খুঁজুন...') ?>" data-i18n-placeholder="search_menu_short" class="w-full pl-8 pr-7 py-1.5 text-xs bg-white border border-slate-200 rounded-xl placeholder-slate-400 text-slate-900 font-bold focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500">
+            <label for="adminMobileMenuSearchInput" class="sr-only"><?= lander_t('search_menu_short', 'Search menu...', 'মেনু খুঁজুন...') ?></label>
+            <input id="adminMobileMenuSearchInput" name="mobile_menu_search" autocomplete="off" aria-label="<?= lander_t('search_menu_short', 'Search menu...', 'মেনু খুঁজুন...') ?>" type="text" x-model="mobileSearch" placeholder="<?= lander_t('search_menu_short', 'Search menu...', 'মেনু খুঁজুন...') ?>" data-i18n-placeholder="search_menu_short" class="w-full pl-8 pr-7 py-1.5 text-xs bg-white border border-slate-200 rounded-xl placeholder-slate-400 text-slate-900 font-bold focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500">
             <button type="button" x-show="mobileSearch.length > 0" @click="mobileSearch = ''" class="absolute right-2.5 top-2 text-slate-400 text-xs" x-cloak><i class="fas fa-times-circle"></i></button>
         </div>
     </div>

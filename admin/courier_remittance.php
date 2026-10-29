@@ -56,13 +56,14 @@ require_once __DIR__ . '/includes/header.php';
                 <i class="fa-solid fa-list-check text-emerald-600"></i> রেমিট্যান্স স্টেটমেন্ট ও ইনভয়েস তালিকা
             </h3>
             <div class="flex items-center gap-2 text-xs">
-                <select id="filterCourier" onchange="loadRemittances()" class="p-1.5 border border-gray-200 rounded-lg bg-gray-50 text-xs">
+                <label for="filterCourier" class="sr-only">কুরিয়ার নির্বাচন করুন</label>
+                <select id="filterCourier" name="filter_courier" aria-label="কুরিয়ার নির্বাচন করুন" onchange="loadRemittances()" class="p-1.5 border border-gray-200 rounded-lg bg-gray-50 text-xs">
                     <option value="">সকল কুরিয়ার</option>
                     <option value="steadfast">Steadfast</option>
                     <option value="pathao">Pathao</option>
                     <option value="redx">RedX</option>
                 </select>
-                <button onclick="loadRemitData()" class="p-1.5 px-3 bg-gray-100 hover:bg-gray-200 rounded-lg text-gray-700 font-bold"><i class="fa-solid fa-rotate"></i></button>
+                <button onclick="loadRemitData()" class="p-1.5 px-3 bg-gray-100 hover:bg-gray-200 rounded-lg text-gray-700 font-bold" aria-label="ডাটা রিলোড করুন"><i class="fa-solid fa-rotate" aria-hidden="true"></i></button>
             </div>
         </div>
         <div class="overflow-x-auto">

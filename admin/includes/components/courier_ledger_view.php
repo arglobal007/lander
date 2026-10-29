@@ -81,19 +81,22 @@ declare(strict_types=1);
         <div class="flex flex-wrap items-center gap-2">
             <!-- Search -->
             <div class="relative">
-                <input type="text" id="ledgerSearchInput" oninput="filterLedgerTable()" placeholder="সার্চ (নাম, ফোন, অর্ডার #, CID)..." class="text-xs border border-gray-300 rounded-lg pl-8 pr-3 py-1.5 focus:ring-2 focus:ring-orange-500 focus:outline-none w-56">
+                <label for="ledgerSearchInput" class="sr-only">সার্চ</label>
+                <input type="text" id="ledgerSearchInput" name="ledger_search" autocomplete="off" aria-label="সার্চ" oninput="filterLedgerTable()" placeholder="সার্চ (নাম, ফোন, অর্ডার #, CID)..." class="text-xs border border-gray-300 rounded-lg pl-8 pr-3 py-1.5 focus:ring-2 focus:ring-orange-500 focus:outline-none w-56">
                 <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2 text-gray-400 text-xs"></i>
             </div>
 
             <!-- Provider Filter -->
-            <select id="ledgerProviderFilter" onchange="filterLedgerTable()" class="text-xs border border-gray-300 rounded-lg px-2.5 py-1.5 bg-white">
+            <label for="ledgerProviderFilter" class="sr-only">কুরিয়ার ফিল্টার</label>
+            <select id="ledgerProviderFilter" name="ledger_provider" aria-label="কুরিয়ার ফিল্টার" onchange="filterLedgerTable()" class="text-xs border border-gray-300 rounded-lg px-2.5 py-1.5 bg-white">
                 <option value="all">সকল কুরিয়ার</option>
                 <option value="steadfast">Steadfast</option>
                 <option value="pathao">Pathao</option>
             </select>
 
             <!-- Status Filter -->
-            <select id="ledgerStatusFilter" onchange="filterLedgerTable()" class="text-xs border border-gray-300 rounded-lg px-2.5 py-1.5 bg-white">
+            <label for="ledgerStatusFilter" class="sr-only">স্ট্যাটাস ফিল্টার</label>
+            <select id="ledgerStatusFilter" name="ledger_status" aria-label="স্ট্যাটাস ফিল্টার" onchange="filterLedgerTable()" class="text-xs border border-gray-300 rounded-lg px-2.5 py-1.5 bg-white">
                 <option value="all">সকল স্ট্যাটাস</option>
                 <option value="delivered">ডেলিভার্ড / রিলিজড</option>
                 <option value="in_transit">হাবে ট্রানজিটে</option>

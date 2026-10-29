@@ -64,8 +64,12 @@ try {
                 ->execute([$provider, $cid, $cid, $orderId]);
             CourierDispatchService::logAction($pdo, $orderId, $provider, $cid, $cid, 'manual_cid', 'in_transit', $actorName);
             try {
+                require_once __DIR__ . '/../includes/services/sync_webhook_dispatcher.php';
+                SyncWebhookDispatcher::triggerOrder($pdo, 'order.courier_dispatched', $orderId, ['courier' => $provider, 'consignment_id' => $cid, 'status' => 'courier', 'source' => 'manual_cid']);
+            } catch (Throwable $e) {}
+            try {
                 require_once __DIR__ . '/../includes/services/fast_transient_cache.php';
-                FastTransientCache::forgetTenant($tenantId);
+                FastTransientCache::forgetTenant($activeTenantId);
             } catch (Throwable $e) {}
             echo json_encode(['success' => true, 'message' => "Order #{$orderId}-এ Consignment ID ({$cid}) যুক্ত হয়েছে!"]);
             break;
@@ -123,7 +127,8 @@ try {
             $query = trim((string)($payload['cid'] ?? ($payload['query'] ?? '')));
             $provider = strtolower(trim((string)($payload['provider'] ?? 'auto')));
             if ($query === '') throw new RuntimeException('Consignment ID, Tracking Code, Invoice বা Phone দিন।');
-            $stmt = $pdo->prepare("SELECT id, order_number, customer_name, customer_phone, shipping_address, total_amount, courier_provider, consignment_id, courier_tracking_code, courier_status FROM orders WHERE consignment_id = ? OR courier_tracking_code = ? OR order_number = ? OR customer_phone = ? ORDER BY id DESC LIMIT 1");
+            $tClause = ($activeTenantId > 1) ? "tenant_id = " . (int)$activeTenantId : "(tenant_id = 1 OR tenant_id IS NULL OR tenant_id = 0)";
+            $stmt = $pdo->prepare("SELECT id, order_number, customer_name, customer_phone, shipping_address, total_amount, courier_provider, consignment_id, courier_tracking_code, courier_status FROM orders WHERE (consignment_id = ? OR courier_tracking_code = ? OR order_number = ? OR customer_phone = ?) AND {$tClause} ORDER BY id DESC LIMIT 1");
             $stmt->execute([$query, $query, $query, $query]);
             $localOrder = $stmt->fetch(PDO::FETCH_ASSOC);
             $cid = $localOrder['consignment_id'] ?? $query;
@@ -178,7 +183,15 @@ try {
 
             if ($newOrderId > 0 && $items !== '') {
                 try {
-                    $pdo->prepare("INSERT INTO order_items (order_id, product_name, quantity, price, total) VALUES (?, ?, 1, ?, ?)")->execute([$newOrderId, $items, $amount, $amount]);
+                    $tClause = ($activeTenantId > 1) ? "tenant_id = " . (int)$activeTenantId : "(tenant_id = 1 OR tenant_id IS NULL OR tenant_id = 0)";
+                    $pStmt = $pdo->prepare("SELECT id FROM products WHERE LOWER(name) = ? AND {$tClause} LIMIT 1");
+                    $pStmt->execute([mb_strtolower($items, 'UTF-8')]);
+                    $pId = (int)$pStmt->fetchColumn();
+                    if ($pId <= 0) {
+                        $pId = (int)$pdo->query("SELECT id FROM products WHERE {$tClause} ORDER BY id ASC LIMIT 1")->fetchColumn();
+                    }
+                    $pdo->prepare("INSERT INTO order_items (order_id, product_id, product_name, quantity, price_per_unit) VALUES (?, ?, ?, 1, ?)")
+                        ->execute([$newOrderId, $pId > 0 ? $pId : null, $items, $amount]);
                 } catch (Throwable $e) {}
             }
             $pushRes = CourierDispatchService::pushOrderToCourier($pdo, $newOrderId, $prov, ['note' => trim((string)($payload['note'] ?? '')), 'store_id' => $storeId, 'city_id' => (int)($payload['city_id'] ?? 1), 'zone_id' => (int)($payload['zone_id'] ?? 1)], $actorName);

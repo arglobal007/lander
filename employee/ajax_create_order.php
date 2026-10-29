@@ -113,7 +113,7 @@ try {
         'size'                   => $input['size'] ?? '',
         'color'                  => $input['color'] ?? '',
         'note'                   => $input['note'] ?? '',
-        'shipping_charge'        => $input['shipping_charge'] ?? 60,
+        'shipping_charge'        => $input['shipping_charge'] ?? 0,
         'discount_amount'        => $input['discount_amount'] ?? 0,
         'status'                 => $input['status'] ?? 'processing',
         'source_landing_page_id' => $finalLpId,

@@ -48,6 +48,10 @@ declare(strict_types=1);
                 <i class="fa-solid fa-file-import"></i> 📥 পুরাতন পার্সেল সিঙ্ক
             </button>
 
+            <button type="button" onclick="MerchantPanel.openSettingsModal()" id="btnCourierSettings" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 rounded-xl text-xs font-bold shadow-xs transition flex items-center gap-1.5 cursor-pointer">
+                <i class="fa-solid fa-sliders text-slate-600"></i> সেটিংস ও API
+            </button>
+
             <button type="button" onclick="MerchantPanel.testApiConnection()" id="btnTestApi" class="px-3.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-xl text-xs font-bold shadow-xs transition flex items-center gap-1.5 cursor-pointer">
                 <i class="fa-solid fa-plug-circle-check"></i> এপিআই টেস্ট
             </button>

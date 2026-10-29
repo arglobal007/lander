@@ -26,7 +26,11 @@ $payload = json_decode($raw ?: 'null', true);
 if (!is_array($payload)) {
     $payload = $_POST ?: $_GET ?: [];
 }
-$activeTenantId = !empty($payload['tenant_id']) ? (int)$payload['tenant_id'] : (function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1);
+$currentAdmin = baby_katha_current_admin() ?? [];
+$isSuperAdmin = !empty($currentAdmin['is_super_admin']) || ($currentAdmin['role'] ?? '') === 'super_admin';
+$defaultTenant = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : (int)($currentAdmin['tenant_id'] ?? 1);
+$activeTenantId = ($isSuperAdmin && !empty($payload['tenant_id'])) ? (int)$payload['tenant_id'] : $defaultTenant;
+if ($activeTenantId <= 0) $activeTenantId = 1;
 
 $action = trim((string)($payload['action'] ?? ''));
 

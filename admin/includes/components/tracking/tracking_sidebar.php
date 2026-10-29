@@ -44,7 +44,7 @@
 
     <!-- Tracking Plan Selector -->
     <div>
-        <label class="block font-semibold text-slate-700 mb-2">Tracking Plan</label>
+        <span class="block font-semibold text-slate-700 mb-2">Tracking Plan</span>
         <div class="space-y-3" id="level-selector">
             <?php foreach ($levels as $level): ?>
                 <?php

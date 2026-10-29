@@ -47,7 +47,7 @@ require_once __DIR__ . '/includes/header.php';
         <div>
             <div class="flex items-center gap-2 mb-1">
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-orange-50 text-orange-700 border border-orange-200">
-                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Misty Rani Shop
+                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span> <?= htmlspecialchars($projectName) ?>
                 </span>
                 <span class="text-xs text-slate-500 font-medium">| Shield Armor</span>
             </div>
@@ -77,20 +77,20 @@ require_once __DIR__ . '/includes/header.php';
         <h2 class="text-xs sm:text-sm font-bold text-slate-800 mb-3 flex items-center gap-2"><i class="fa-solid fa-user-slash text-rose-600"></i> ম্যানুয়ালি ব্লকলিস্টে যোগ করুন</h2>
         <form id="banForm" onsubmit="handleBan(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
             <div>
-                <label class="block text-[11px] font-bold text-slate-600 mb-1">টাইপ (Type)</label>
-                <select id="banType" class="w-full text-xs font-semibold px-3 py-2 rounded-xl border border-stone-300 bg-stone-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-200">
+                <label for="banType" class="block text-[11px] font-bold text-slate-600 mb-1">টাইপ (Type)</label>
+                <select id="banType" name="ban_type" aria-label="টাইপ (Type)" class="w-full text-xs font-semibold px-3 py-2 rounded-xl border border-stone-300 bg-stone-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-200">
                     <option value="ip">আইপি এড্রেস (IP Address)</option>
                     <option value="phone">ফোন নম্বর (Phone Number)</option>
                     <option value="device">ডিভাইস ফিঙ্গারপ্রিন্ট (Device Token)</option>
                 </select>
             </div>
             <div>
-                <label class="block text-[11px] font-bold text-slate-600 mb-1">মান / ভ্যালু (Value)</label>
-                <input type="text" id="banValue" placeholder="যেমন: 103.14.24.1 বা 017XXXXXXXX" required class="w-full text-xs px-3 py-2 rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-amber-200">
+                <label for="banValue" class="block text-[11px] font-bold text-slate-600 mb-1">মান / ভ্যালু (Value)</label>
+                <input type="text" id="banValue" name="ban_value" autocomplete="off" aria-label="মান / ভ্যালু (Value)" placeholder="যেমন: 103.14.24.1 বা 017XXXXXXXX" required class="w-full text-xs px-3 py-2 rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-amber-200">
             </div>
             <div>
-                <label class="block text-[11px] font-bold text-slate-600 mb-1">ব্লক করার কারণ (Reason)</label>
-                <input type="text" id="banReason" placeholder="যেমন: ১০+ ফেক অর্ডার, শত্রু আক্রমণ" class="w-full text-xs px-3 py-2 rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-amber-200">
+                <label for="banReason" class="block text-[11px] font-bold text-slate-600 mb-1">ব্লক করার কারণ (Reason)</label>
+                <input type="text" id="banReason" name="ban_reason" autocomplete="off" aria-label="ব্লক করার কারণ (Reason)" placeholder="যেমন: ১০+ ফেক অর্ডার, শত্রু আক্রমণ" class="w-full text-xs px-3 py-2 rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-amber-200">
             </div>
             <div class="flex items-end">
                 <button type="submit" id="banSubmitBtn" class="w-full py-2 px-4 rounded-xl bg-gradient-to-r from-rose-600 to-red-700 hover:from-rose-700 hover:to-red-800 text-white font-bold text-xs shadow-sm transition active:scale-95 cursor-pointer"><i class="fa-solid fa-ban mr-1"></i> + ব্যান ও ব্লকলিস্ট</button>
@@ -107,11 +107,12 @@ require_once __DIR__ . '/includes/header.php';
                 <a href="?type=phone" class="px-3 py-1.5 rounded-lg font-bold <?= $filterType === 'phone' ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100' ?>">📱 ফোন (<?= $bannedPhones ?>)</a>
                 <a href="?type=device" class="px-3 py-1.5 rounded-lg font-bold <?= $filterType === 'device' ? 'bg-purple-600 text-white' : 'bg-purple-50 text-purple-700 hover:bg-purple-100' ?>">💻 ডিভাইস (<?= $bannedDevices ?>)</a>
             </div>
-            <form method="GET" class="w-full sm:w-64">
+            <form method="GET" class="w-full sm:w-64" role="search">
                 <input type="hidden" name="type" value="<?= htmlspecialchars($filterType) ?>">
                 <div class="relative">
+                    <label for="fraudSearchQ" class="sr-only">আইপি বা নম্বর খুঁজুন</label>
                     <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-stone-400 text-xs"></i>
-                    <input type="text" name="q" value="<?= htmlspecialchars($searchQ) ?>" placeholder="আইপি বা নম্বর খুঁজুন..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-amber-200">
+                    <input type="text" id="fraudSearchQ" name="q" value="<?= htmlspecialchars($searchQ) ?>" placeholder="আইপি বা নম্বর খুঁজুন..." autocomplete="off" aria-label="আইপি বা নম্বর খুঁজুন" class="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-amber-200">
                 </div>
             </form>
         </div>

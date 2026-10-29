@@ -111,20 +111,20 @@ $products = InboxCheckoutService::searchProducts($pdo, $tenantId, '', 10);
         </div>
         <form onsubmit="event.preventDefault(); CommentsHub.submitSimulation();" class="space-y-3 text-xs">
             <div>
-                <label class="block font-bold text-slate-700 mb-1">গ্রাহকের নাম:</label>
-                <input type="text" id="simCommenterName" required value="নুসরাত জাহান" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                <label for="simCommenterName" class="block font-bold text-slate-700 mb-1">গ্রাহকের নাম:</label>
+                <input type="text" id="simCommenterName" name="sim_commenter_name" autocomplete="name" aria-label="গ্রাহকের নাম" required value="নুসরাত জাহান" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500">
             </div>
             <div>
-                <label class="block font-bold text-slate-700 mb-1">টার্গেট প্রোডাক্ট:</label>
-                <select id="simProductId" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500 font-bold">
+                <label for="simProductId" class="block font-bold text-slate-700 mb-1">টার্গেট প্রোডাক্ট:</label>
+                <select id="simProductId" name="sim_product_id" aria-label="টার্গেট প্রোডাক্ট" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500 font-bold">
                     <?php foreach ($products as $p): ?>
                         <option value="<?= $p['id'] ?>"><?= htmlspecialchars($p['name']) ?> (৳<?= $p['price'] ?>)</option>
                     <?php endforeach; ?>
                 </select>
             </div>
             <div>
-                <label class="block font-bold text-slate-700 mb-1">গ্রাহকের কমেন্ট:</label>
-                <textarea id="simCommentText" required rows="2" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500">আপু এটার প্রাইস কত? ঢাকার বাইরে হোম ডেলিভারি হবে?</textarea>
+                <label for="simCommentText" class="block font-bold text-slate-700 mb-1">গ্রাহকের কমেন্ট:</label>
+                <textarea id="simCommentText" name="sim_comment_text" autocomplete="off" aria-label="গ্রাহকের কমেন্ট" required rows="2" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500">আপু এটার প্রাইস কত? ঢাকার বাইরে হোম ডেলিভারি হবে?</textarea>
             </div>
             <button type="submit" id="btnSubmitSimComment" class="w-full py-3 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-slate-950 font-black rounded-2xl shadow-md transition active:scale-98 flex items-center justify-center gap-2">
                 <i class="fa-solid fa-paper-plane"></i> <span>কমেন্ট পোস্ট ও অটোমেশন রান করুন</span>

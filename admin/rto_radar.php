@@ -96,9 +96,10 @@ require_once __DIR__ . '/includes/header.php';
                     🟢 ক্লিয়ারড / সেইফ
                 </button>
             </div>
-            <div class="relative min-w-[240px]">
+            <div class="relative min-w-[240px]" role="search">
+                <label for="rtoRadarSearch" class="sr-only">নাম, ফোন বা অর্ডার নং দিয়ে খুঁজুন</label>
                 <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                <input type="text" x-model="searchQuery" @input.debounce.300ms="fetchOrders()" placeholder="নাম, ফোন বা অর্ডার নং..." class="w-full pl-9 pr-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-orange-500 outline-none">
+                <input type="text" id="rtoRadarSearch" name="rto_search" autocomplete="off" aria-label="নাম, ফোন বা অর্ডার নং দিয়ে খুঁজুন" x-model="searchQuery" @input.debounce.300ms="fetchOrders()" placeholder="নাম, ফোন বা অর্ডার নং..." class="w-full pl-9 pr-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-orange-500 outline-none">
             </div>
         </div>
 

@@ -28,6 +28,12 @@ CourierDispatchService::ensureSchema($pdo);
 InventoryService::ensureSchema($pdo);
 
 $actorName = 'Warehouse Staff';
+$activeTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
+if (!empty($_SESSION['employee_data']['tenant_id'])) {
+    $activeTenantId = (int)$_SESSION['employee_data']['tenant_id'];
+}
+if ($activeTenantId <= 0) $activeTenantId = 1;
+
 if (!empty($_SESSION['employee_data']['name'])) {
     $actorName = trim((string)$_SESSION['employee_data']['name']);
 } elseif (!empty($currentAdmin['name'])) {
@@ -46,12 +52,12 @@ $query = trim((string)($payload['query'] ?? ''));
 try {
     switch ($action) {
         case 'stats':
-            $stats = ScannerDispatchService::getStats($pdo);
+            $stats = ScannerDispatchService::getStats($pdo, $activeTenantId);
             echo json_encode(['success' => true, 'stats' => $stats]);
             break;
 
         case 'scan_pack':
-            $ord = ScannerDispatchService::findOrder($pdo, $query);
+            $ord = ScannerDispatchService::findOrder($pdo, $query, $activeTenantId);
             if (!$ord) {
                 echo json_encode(['success' => false, 'message' => "অর্ডার পাওয়া যায়নি ('{$query}')! সঠিক বারকোড/QR বা নম্বর দিন।"]);
                 exit;
@@ -62,7 +68,7 @@ try {
             break;
 
         case 'scan_inspect':
-            $ord = ScannerDispatchService::findOrder($pdo, $query);
+            $ord = ScannerDispatchService::findOrder($pdo, $query, $activeTenantId);
             if (!$ord) {
                 echo json_encode(['success' => false, 'message' => "অর্ডার পাওয়া যায়নি ('{$query}')! সঠিক বারকোড/QR বা নম্বর দিন।"]);
                 exit;
@@ -76,7 +82,7 @@ try {
             break;
 
         case 'unseal_pack':
-            $ord = ScannerDispatchService::findOrder($pdo, $query);
+            $ord = ScannerDispatchService::findOrder($pdo, $query, $activeTenantId);
             if (!$ord) {
                 echo json_encode(['success' => false, 'message' => "অর্ডার পাওয়া যায়নি ('{$query}')!"]);
                 exit;
@@ -86,7 +92,7 @@ try {
             break;
 
         case 'scan_return':
-            $ord = ScannerDispatchService::findOrder($pdo, $query);
+            $ord = ScannerDispatchService::findOrder($pdo, $query, $activeTenantId);
             if (!$ord) {
                 echo json_encode(['success' => false, 'message' => "রিটার্ন পার্সেলটি সিস্টেমে পাওয়া যায়নি ('{$query}')!"]);
                 exit;

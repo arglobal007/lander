@@ -79,12 +79,12 @@ $settings = WhatsappCloudService::getSettings($pdo, $tenantId);
         <form onsubmit="event.preventDefault(); WhatsappHub.submitTestMessage();" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
             <div class="space-y-3">
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1">প্রাপকের মোবাইল নম্বর (BD Format):</label>
-                    <input type="tel" id="testPhone" required value="01711223344" placeholder="017xxxxxxxx" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bold font-mono">
+                    <label for="testPhone" class="block font-bold text-slate-700 mb-1">প্রাপকের মোবাইল নম্বর (BD Format):</label>
+                    <input type="tel" id="testPhone" name="test_phone" autocomplete="tel" aria-label="প্রাপকের মোবাইল নম্বর" required value="01711223344" placeholder="017xxxxxxxx" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bold font-mono">
                 </div>
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1">মেসেজ ফরম্যাট:</label>
-                    <select id="testMessageType" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bold">
+                    <label for="testMessageType" class="block font-bold text-slate-700 mb-1">মেসেজ ফরম্যাট:</label>
+                    <select id="testMessageType" name="test_message_type" aria-label="মেসেজ ফরম্যাট" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bold">
                         <option value="text">সাধারণ টেক্সট বার্তা (Text)</option>
                         <option value="interactive">ইন্টারেক্টিভ কুইক-রিপ্লাই বাটন (3 Buttons)</option>
                     </select>
@@ -92,8 +92,8 @@ $settings = WhatsappCloudService::getSettings($pdo, $tenantId);
             </div>
             <div class="space-y-3 flex flex-col justify-between">
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1">বার্তার টেক্সট:</label>
-                    <textarea id="testMessageText" required rows="3" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium">আসসালামু আলাইকুম! Khajurabazar Store থেকে আপনার অর্ডারটি সফলভাবে গ্রহণ করা হয়েছে। ডেলিভারির সময় রাইডার আপনাকে কল করবে। ধন্যবাদ!</textarea>
+                    <label for="testMessageText" class="block font-bold text-slate-700 mb-1">বার্তার টেক্সট:</label>
+                    <textarea id="testMessageText" name="test_message_text" autocomplete="off" aria-label="বার্তার টেক্সট" required rows="3" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium">আসসালামু আলাইকুম! Khajurabazar Store থেকে আপনার অর্ডারটি সফলভাবে গ্রহণ করা হয়েছে। ডেলিভারির সময় রাইডার আপনাকে কল করবে। ধন্যবাদ!</textarea>
                 </div>
                 <button type="submit" id="btnSendTestWa" class="w-full py-3 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-slate-950 font-black rounded-2xl shadow-lg transition active:scale-98 flex items-center justify-center gap-2">
                     <i class="fa-solid fa-paper-plane"></i> <span>টেস্ট মেসেজ পাঠান</span>
@@ -146,16 +146,16 @@ $settings = WhatsappCloudService::getSettings($pdo, $tenantId);
         </div>
         <form onsubmit="event.preventDefault(); WhatsappHub.submitSettings();" class="space-y-3 text-xs">
             <div>
-                <label class="block font-bold text-slate-700 mb-1">Phone Number ID:</label>
-                <input type="text" id="settingPhoneId" required value="<?= htmlspecialchars((string)($settings['phone_number_id'] ?? '')) ?>" placeholder="যেমন: 100098234123456" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono font-bold">
+                <label for="settingPhoneId" class="block font-bold text-slate-700 mb-1">Phone Number ID:</label>
+                <input type="text" id="settingPhoneId" name="setting_phone_id" autocomplete="off" aria-label="Phone Number ID" required value="<?= htmlspecialchars((string)($settings['phone_number_id'] ?? '')) ?>" placeholder="যেমন: 100098234123456" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono font-bold">
             </div>
             <div>
-                <label class="block font-bold text-slate-700 mb-1">Permanent Access Token (System User):</label>
-                <input type="password" id="settingAccessToken" value="<?= htmlspecialchars((string)($settings['access_token'] ?? '')) ?>" placeholder="EAA..." class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono">
+                <label for="settingAccessToken" class="block font-bold text-slate-700 mb-1">Permanent Access Token (System User):</label>
+                <input type="password" id="settingAccessToken" name="setting_access_token" autocomplete="new-password" aria-label="Permanent Access Token" value="<?= htmlspecialchars((string)($settings['access_token'] ?? '')) ?>" placeholder="EAA..." class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono">
             </div>
             <div>
-                <label class="block font-bold text-slate-700 mb-1">Display Phone Number:</label>
-                <input type="text" id="settingDisplayPhone" value="<?= htmlspecialchars((string)($settings['display_phone_number'] ?? '+880 1700-000000')) ?>" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bold">
+                <label for="settingDisplayPhone" class="block font-bold text-slate-700 mb-1">Display Phone Number:</label>
+                <input type="text" id="settingDisplayPhone" name="setting_display_phone" autocomplete="tel" aria-label="Display Phone Number" value="<?= htmlspecialchars((string)($settings['display_phone_number'] ?? '+880 1700-000000')) ?>" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bold">
             </div>
             <button type="submit" class="w-full py-3 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-slate-950 font-black rounded-2xl shadow-md transition active:scale-98 flex items-center justify-center gap-2">
                 <i class="fa-solid fa-check"></i> <span>ক্রেডেনশিয়াল সংরক্ষণ করুন</span>

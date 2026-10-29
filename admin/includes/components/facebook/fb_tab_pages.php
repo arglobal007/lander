@@ -40,12 +40,13 @@
             আপনার ফেসবুক ইউজার এক্সেস টোকেন দিন। সিস্টেম স্বয়ংক্রিয়ভাবে আপনার অ্যাকাউন্টের আওতাধীন সকল পেজ লোড করে আনবে।
         </p>
 
-        <div class="flex flex-col sm:flex-row gap-3">
-            <input type="password" id="fb-user-token-input" placeholder="User Access Token পেস্ট করুন (EAA...)" class="flex-1 text-sm bg-gray-50 border border-gray-300 rounded-lg px-3.5 py-2 focus:ring-2 focus:ring-blue-500 font-mono">
-            <button type="button" onclick="window.fetchMetaPages()" id="btn-fetch-pages" class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg shadow-sm transition flex items-center justify-center gap-2">
+        <form onsubmit="event.preventDefault(); window.fetchMetaPages();" class="flex flex-col sm:flex-row gap-3">
+            <label for="fb-user-token-input" class="sr-only">User Access Token</label>
+            <input type="password" id="fb-user-token-input" name="fb_user_token" autocomplete="off" placeholder="User Access Token পেস্ট করুন (EAA...)" class="flex-1 text-sm bg-gray-50 border border-gray-300 rounded-lg px-3.5 py-2 focus:ring-2 focus:ring-blue-500 font-mono">
+            <button type="submit" id="btn-fetch-pages" class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg shadow-sm transition flex items-center justify-center gap-2">
                 <i class="fa-solid fa-cloud-arrow-down"></i> পেজ খুঁজুন
             </button>
-        </div>
+        </form>
 
         <!-- Discovered Pages Container -->
         <div id="discovered-pages-box" class="hidden mt-4 pt-4 border-t border-gray-100 space-y-3">
@@ -64,7 +65,7 @@
             <div class="flex items-center gap-3">
                 <div class="relative">
                     <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-gray-400 text-xs"></i>
-                    <input type="text" oninput="window.filterPageRows(this.value)" placeholder="পেজের নাম বা ID খুঁজুন..." class="pl-8 pr-3 py-1.5 text-xs bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 w-48 sm:w-60">
+                    <input type="text" id="fb-page-filter-input" name="page_filter" oninput="window.filterPageRows(this.value)" autocomplete="off" aria-label="পেজের নাম বা ID খুঁজুন" placeholder="পেজের নাম বা ID খুঁজুন..." class="pl-8 pr-3 py-1.5 text-xs bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 w-48 sm:w-60">
                 </div>
                 <button type="button" onclick="document.getElementById('manual-page-modal').classList.remove('hidden')" class="text-xs text-blue-600 hover:text-blue-800 font-semibold flex items-center gap-1">
                     <i class="fa-solid fa-plus-circle"></i> ম্যানুয়াল পেজ
@@ -161,16 +162,16 @@
         </div>
         <form onsubmit="window.saveManualPage(event)" class="space-y-3 text-xs">
             <div>
-                <label class="block font-semibold mb-1">ফেসবুক পেজ ID</label>
-                <input type="text" name="fb_page_id" required class="w-full border rounded-lg p-2 font-mono" placeholder="যেমন: 1048291049281">
+                <label for="manual_fb_page_id" class="block font-semibold mb-1">ফেসবুক পেজ ID</label>
+                <input type="text" id="manual_fb_page_id" name="fb_page_id" required class="w-full border rounded-lg p-2 font-mono" placeholder="যেমন: 1048291049281">
             </div>
             <div>
-                <label class="block font-semibold mb-1">পেজের নাম</label>
-                <input type="text" name="name" required class="w-full border rounded-lg p-2" placeholder="যেমন: আমার শপ">
+                <label for="manual_fb_page_name" class="block font-semibold mb-1">পেজের নাম</label>
+                <input type="text" id="manual_fb_page_name" name="name" autocomplete="off" required class="w-full border rounded-lg p-2" placeholder="যেমন: আমার শপ">
             </div>
             <div>
-                <label class="block font-semibold mb-1">Page Access Token</label>
-                <textarea name="access_token" rows="3" required class="w-full border rounded-lg p-2 font-mono" placeholder="EAAB..."></textarea>
+                <label for="manual_page_access_token" class="block font-semibold mb-1">Page Access Token</label>
+                <textarea id="manual_page_access_token" name="access_token" rows="3" required class="w-full border rounded-lg p-2 font-mono" placeholder="EAAB..."></textarea>
             </div>
             <div class="flex justify-end gap-2 pt-2">
                 <button type="button" onclick="document.getElementById('manual-page-modal').classList.add('hidden')" class="px-4 py-2 border rounded-lg">বাতিল</button>

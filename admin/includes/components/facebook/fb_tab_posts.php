@@ -20,8 +20,8 @@
 
         <form onsubmit="window.submitPost(event)" class="space-y-4 text-xs">
             <div>
-                <label class="block font-semibold text-gray-700 mb-1">কোন পেজে পোস্ট করবেন?</label>
-                <select name="page_id" required class="w-full border border-gray-300 rounded-lg p-2 bg-gray-50 font-medium">
+                <label for="post-page-id" class="block font-semibold text-gray-700 mb-1">কোন পেজে পোস্ট করবেন?</label>
+                <select id="post-page-id" name="page_id" required class="w-full border border-gray-300 rounded-lg p-2 bg-gray-50 font-medium">
                     <?php foreach ($pages as $p): ?>
                         <option value="<?= (int)$p['id'] ?>" <?= ($activePageId === (int)$p['id']) ? 'selected' : '' ?>>
                             <?= htmlspecialchars($p['name']) ?>
@@ -31,13 +31,13 @@
             </div>
 
             <div>
-                <label class="block font-semibold text-gray-700 mb-1">পোস্টের বিবরণ ও ক্যাপশন</label>
+                <label for="post-caption-input" class="block font-semibold text-gray-700 mb-1">পোস্টের বিবরণ ও ক্যাপশন</label>
                 <textarea id="post-caption-input" name="message" rows="5" required placeholder="আপনার অফার, পণ্যের সুবিধা ও অর্ডারের নিয়ম লিখুন..." class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-blue-500"></textarea>
             </div>
 
             <div>
-                <label class="block font-semibold text-gray-700 mb-1">ছবির লিঙ্ক (ঐচ্ছিক)</label>
-                <input type="url" name="media_url" placeholder="https://khajurabazar.store/storage/uploads/..." class="w-full border border-gray-300 rounded-lg p-2 font-mono">
+                <label for="post-media-url" class="block font-semibold text-gray-700 mb-1">ছবির লিঙ্ক (ঐচ্ছিক)</label>
+                <input type="url" id="post-media-url" name="media_url" placeholder="https://khajurabazar.store/storage/uploads/..." class="w-full border border-gray-300 rounded-lg p-2 font-mono">
             </div>
 
             <div class="p-3 bg-gray-50 rounded-xl border border-gray-200 space-y-2">
@@ -46,7 +46,7 @@
                     ভবিষ্যতের জন্য শিডিউল করুন (Auto-Schedule)
                 </label>
                 <div id="schedule-time-box" class="hidden pt-1">
-                    <input type="datetime-local" name="scheduled_at" class="w-full border border-gray-300 rounded-lg p-2 bg-white font-medium">
+                    <input type="datetime-local" id="post-scheduled-at" name="scheduled_at" aria-label="শিডিউল সময়" class="w-full border border-gray-300 rounded-lg p-2 bg-white font-medium">
                 </div>
             </div>
 
@@ -117,16 +117,16 @@
 
         <form onsubmit="window.generateAiCopy(event)" class="space-y-3 text-xs">
             <div>
-                <label class="block font-semibold mb-1">পণ্যের নাম</label>
-                <input type="text" id="ai-prod-name" required placeholder="যেমন: প্রিমিয়াম কাশ্মীরি শাল" class="w-full border rounded-lg p-2">
+                <label for="ai-prod-name" class="block font-semibold mb-1">পণ্যের নাম</label>
+                <input type="text" id="ai-prod-name" name="product_name" autocomplete="off" required placeholder="যেমন: প্রিমিয়াম কাশ্মীরি শাল" class="w-full border rounded-lg p-2">
             </div>
             <div>
-                <label class="block font-semibold mb-1">মূল্য (৳)</label>
-                <input type="number" id="ai-prod-price" required placeholder="যেমন: ৯৯০" class="w-full border rounded-lg p-2 font-mono">
+                <label for="ai-prod-price" class="block font-semibold mb-1">মূল্য (৳)</label>
+                <input type="number" id="ai-prod-price" name="product_price" required placeholder="যেমন: ৯৯০" class="w-full border rounded-lg p-2 font-mono">
             </div>
             <div>
-                <label class="block font-semibold mb-1">অফার বা প্রধান সুবিধা</label>
-                <input type="text" id="ai-prod-offer" placeholder="যেমন: ৫০% ছাড়, ফ্রি ডেলিভারি" class="w-full border rounded-lg p-2">
+                <label for="ai-prod-offer" class="block font-semibold mb-1">অফার বা প্রধান সুবিধা</label>
+                <input type="text" id="ai-prod-offer" name="product_offer" autocomplete="off" placeholder="যেমন: ৫০% ছাড়, ফ্রি ডেলিভারি" class="w-full border rounded-lg p-2">
             </div>
             <div class="flex justify-end gap-2 pt-2">
                 <button type="button" onclick="document.getElementById('ai-copy-modal').classList.add('hidden')" class="px-4 py-2 border rounded-lg">বাতিল</button>

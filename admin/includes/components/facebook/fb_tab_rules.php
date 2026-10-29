@@ -14,14 +14,14 @@
 
         <form onsubmit="window.saveRule(event)" class="space-y-3.5 text-xs">
             <div>
-                <label class="block font-semibold text-gray-700 mb-1">ট্রিগার কিওয়ার্ড (Keyword) <span class="text-red-500">*</span></label>
-                <input type="text" name="keyword" required placeholder="যেমন: দাম কত, price, অর্ডার করব" class="w-full border border-gray-300 rounded-lg p-2 font-medium focus:ring-2 focus:ring-blue-500">
+                <label for="rule-keyword" class="block font-semibold text-gray-700 mb-1">ট্রিগার কিওয়ার্ড (Keyword) <span class="text-red-500">*</span></label>
+                <input type="text" id="rule-keyword" name="keyword" autocomplete="off" required placeholder="যেমন: দাম কত, price, অর্ডার করব" class="w-full border border-gray-300 rounded-lg p-2 font-medium focus:ring-2 focus:ring-blue-500">
                 <p class="text-[10px] text-gray-400 mt-0.5">গ্রাহক এই শব্দ কমেন্ট করলে রুলটি কার্যকর হবে।</p>
             </div>
 
             <div>
-                <label class="block font-semibold text-gray-700 mb-1">স্বয়ংক্রিয় কমেন্ট রিপ্লাই (Auto-Reply)</label>
-                <textarea name="reply_text" rows="3" placeholder="প্রিয় গ্রাহক, পণ্যটির মূল্য মাত্র ৯৯০ টাকা। বিস্তারিত আপনার ইনবক্সে পাঠানো হয়েছে।" class="w-full border border-gray-300 rounded-lg p-2"></textarea>
+                <label for="rule-reply-text" class="block font-semibold text-gray-700 mb-1">স্বয়ংক্রিয় কমেন্ট রিপ্লাই (Auto-Reply)</label>
+                <textarea id="rule-reply-text" name="reply_text" rows="3" placeholder="প্রিয় গ্রাহক, পণ্যটির মূল্য মাত্র ৯৯০ টাকা। বিস্তারিত আপনার ইনবক্সে পাঠানো হয়েছে।" class="w-full border border-gray-300 rounded-lg p-2"></textarea>
             </div>
 
             <div class="p-3 bg-gray-50 rounded-lg border border-gray-200 space-y-2">

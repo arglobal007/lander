@@ -43,13 +43,13 @@ require_once __DIR__ . '/includes/header.php';
 
 <main class="flex-1 p-3 sm:p-5 lg:p-6 overflow-y-auto">
     <?php if (!$orderData): ?>
-        <div class="max-w-md mx-auto my-12 bg-white rounded-2xl border border-gray-200 p-8 text-center space-y-4 shadow-xs">
-            <div class="w-14 h-14 rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center mx-auto text-2xl">
+        <div class="max-w-md mx-auto my-12 bg-white dark:bg-slate-900 rounded-2xl border border-gray-200 dark:border-slate-800 p-8 text-center space-y-4 shadow-xs">
+            <div class="w-14 h-14 rounded-2xl bg-rose-50 dark:bg-rose-950/40 text-rose-500 dark:text-rose-400 flex items-center justify-center mx-auto text-2xl">
                 <i class="fa-solid fa-triangle-exclamation"></i>
             </div>
             <div>
-                <h2 class="text-base font-extrabold text-gray-900">অর্ডার খুঁজে পাওয়া যায়নি বা অ্যাক্সেস নেই</h2>
-                <p class="text-xs text-gray-500 mt-1">অনুরোধকৃত অর্ডারটি ডাটাবেজে নেই অথবা আপনার এটি দেখার অনুমতি নেই।</p>
+                <h2 class="text-base font-extrabold text-gray-900 dark:text-slate-100">অর্ডার খুঁজে পাওয়া যায়নি বা অ্যাক্সেস নেই</h2>
+                <p class="text-xs text-gray-500 dark:text-slate-400 mt-1">অনুরোধকৃত অর্ডারটি ডাটাবেজে নেই অথবা আপনার এটি দেখার অনুমতি নেই।</p>
             </div>
             <a href="dashboard.php" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold transition shadow-xs">
                 <i class="fa-solid fa-arrow-left"></i>

@@ -125,41 +125,52 @@ class TrustScoreService
             require_once $courierDir . '/CourierHelper.php';
         }
 
-        // Steadfast lookup
-        if (file_exists($courierDir . '/Steadfast.php')) {
-            require_once $courierDir . '/Steadfast.php';
-            try {
-                $sf = SteadfastCourier::get_customer_history($phone);
-                if (empty($sf['error'])) {
-                    $del = (int)($sf['success'] ?? 0);
-                    $can = (int)($sf['cancel'] ?? 0);
-                    $cDel += $del; $cCan += $can; $cTot += (int)($sf['total'] ?? ($del + $can));
-                    $breakdown['steadfast'] = ['delivered' => $del, 'cancelled' => $can, 'total' => (int)($sf['total'] ?? ($del + $can))];
-                }
-            } catch (Throwable $e) {}
+        $effectiveTenantId = ($tenantId !== null && $tenantId > 0) ? $tenantId : 1;
+        if (class_exists('CourierHelper')) {
+            CourierHelper::set_tenant_override($effectiveTenantId);
         }
 
-        // Pathao Aladdin lookup
         $ptProfile = ['name' => '', 'address' => ''];
-        if (file_exists($courierDir . '/Pathao.php')) {
-            require_once $courierDir . '/Pathao.php';
-            try {
-                $pt = PathaoCourier::get_customer_history($phone);
-                if (empty($pt['error'])) {
-                    $del = (int)($pt['success'] ?? 0);
-                    $can = (int)($pt['cancel'] ?? 0);
-                    $cDel += $del; $cCan += $can; $cTot += (int)($pt['total'] ?? ($del + $can));
-                    $breakdown['pathao'] = ['delivered' => $del, 'cancelled' => $can, 'total' => (int)($pt['total'] ?? ($del + $can)), 'rating' => (string)($pt['rating'] ?? '')];
-                    if (!empty($pt['address_book']) && is_array($pt['address_book'])) {
-                        $latestAddr = end($pt['address_book']) ?: $pt['address_book'][0];
-                        $ptProfile['name'] = trim((string)($latestAddr['customer_name'] ?? ''));
-                        $rawPtAddr = trim((string)($latestAddr['customer_address'] ?? ''));
-                        $cityZone = implode(', ', array_filter([trim((string)($latestAddr['customer_zone_name'] ?? '')), trim((string)($latestAddr['customer_city_name'] ?? ''))]));
-                        $ptProfile['address'] = $rawPtAddr !== '' ? $rawPtAddr : $cityZone;
+        try {
+            // Steadfast lookup
+            if (file_exists($courierDir . '/Steadfast.php')) {
+                require_once $courierDir . '/Steadfast.php';
+                try {
+                    $sf = SteadfastCourier::get_customer_history($phone);
+                    if (empty($sf['error'])) {
+                        $del = (int)($sf['success'] ?? 0);
+                        $can = (int)($sf['cancel'] ?? 0);
+                        $cDel += $del; $cCan += $can; $cTot += (int)($sf['total'] ?? ($del + $can));
+                        $breakdown['steadfast'] = ['delivered' => $del, 'cancelled' => $can, 'total' => (int)($sf['total'] ?? ($del + $can))];
                     }
-                    $breakdown['aladdin_v2'] = true;
-                }
-            } catch (Throwable $e) {}
+                } catch (Throwable $e) {}
+            }
+
+            // Pathao Aladdin lookup
+            if (file_exists($courierDir . '/Pathao.php')) {
+                require_once $courierDir . '/Pathao.php';
+                try {
+                    $pt = PathaoCourier::get_customer_history($phone);
+                    if (empty($pt['error'])) {
+                        $del = (int)($pt['success'] ?? 0);
+                        $can = (int)($pt['cancel'] ?? 0);
+                        $cDel += $del; $cCan += $can; $cTot += (int)($pt['total'] ?? ($del + $can));
+                        $breakdown['pathao'] = ['delivered' => $del, 'cancelled' => $can, 'total' => (int)($pt['total'] ?? ($del + $can)), 'rating' => (string)($pt['rating'] ?? '')];
+                        if (!empty($pt['address_book']) && is_array($pt['address_book'])) {
+                            $latestAddr = end($pt['address_book']) ?: $pt['address_book'][0];
+                            $ptProfile['name'] = trim((string)($latestAddr['customer_name'] ?? ''));
+                            $rawPtAddr = trim((string)($latestAddr['customer_address'] ?? ''));
+                            $cityZone = implode(', ', array_filter([trim((string)($latestAddr['customer_zone_name'] ?? '')), trim((string)($latestAddr['customer_city_name'] ?? ''))]));
+                            $ptProfile['address'] = $rawPtAddr !== '' ? $rawPtAddr : $cityZone;
+                        }
+                        $breakdown['aladdin_v2'] = true;
+                    }
+                } catch (Throwable $e) {}
+            }
+        } finally {
+            if (class_exists('CourierHelper')) {
+                CourierHelper::set_tenant_override(null);
+            }
         }
 
         $courierStats = ['total' => $cTot, 'delivered' => $cDel, 'cancelled' => $cCan];

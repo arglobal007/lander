@@ -24,25 +24,37 @@ $csrfToken = $_SESSION['employee_csrf_token'];
     <link rel="stylesheet" href="/assets/css/tailwind.prod.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <?php require_once __DIR__ . '/../includes/components/pwa_meta.php'; ?>
+    <script>
+        (function() {
+            const savedTheme = localStorage.getItem('kb_emp_theme');
+            if (savedTheme === 'dark') {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+                if (!savedTheme) localStorage.setItem('kb_emp_theme', 'light');
+            }
+        })();
+    </script>
+    <script src="assets/js/employee_theme.js?v=<?= BABY_KATHA_APP_VER ?>"></script>
 </head>
-<body class="bg-gray-50/70 min-h-screen font-sans text-gray-800 antialiased pb-20 lg:pb-0">
+<body class="bg-gray-50/70 dark:bg-slate-950 min-h-screen font-sans text-gray-800 dark:text-slate-100 antialiased pb-20 lg:pb-0">
     <?php require __DIR__ . '/includes/components/sidebar.php'; ?>
 
     <!-- Main Workspace -->
     <div class="flex-1 lg:ml-64 flex flex-col min-w-0">
         <?php require __DIR__ . '/includes/components/impersonation_bar.php'; ?>
         <!-- Top Navigation -->
-        <header class="bg-white border-b border-gray-200/80 px-4 py-3.5 flex items-center justify-between sticky top-0 z-30 shadow-2xs">
+        <header class="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-gray-200/80 dark:border-slate-800/80 px-4 py-3.5 flex items-center justify-between sticky top-0 z-30 shadow-2xs transition-colors">
             <div class="flex items-center gap-3">
-                <button type="button" onclick="toggleEmpSidebar(true)" class="lg:hidden text-gray-700 hover:text-orange-600 p-2 rounded-xl hover:bg-gray-100 transition">
+                <button type="button" onclick="toggleEmpSidebar(true)" class="lg:hidden text-gray-700 dark:text-gray-300 hover:text-orange-600 p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-slate-800 transition">
                     <i class="fas fa-bars text-lg"></i>
                 </button>
                 <div class="flex items-center gap-2">
-                    <span class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center text-sm font-black">
-                        <i class="fas fa-radar"></i>
+                    <span class="w-8 h-8 rounded-lg bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-sm font-black">
+                        <i class="fas fa-satellite-dish"></i>
                     </span>
                     <div>
-                        <h1 class="text-sm sm:text-base font-extrabold text-gray-900 leading-tight">কাস্টমার ট্রাস্ট রাডার</h1>
+                        <h1 class="text-sm sm:text-base font-extrabold text-gray-900 dark:text-white leading-tight">কাস্টমার ট্রাস্ট রাডার</h1>
                         <p class="text-[11px] text-gray-400">Steadfast ও Pathao ডাটাবেজ থেকে কাস্টমারের অতীত ডেলিভারি রেট যাচাই</p>
                     </div>
                 </div>
@@ -51,8 +63,8 @@ $csrfToken = $_SESSION['employee_csrf_token'];
                 <!-- 1-Tap Dual-Language Switcher (EN / BN) -->
                 <?php require __DIR__ . '/../includes/components/lang_switcher.php'; ?>
 
-                <span class="px-2.5 sm:px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-800 border border-indigo-200 flex items-center gap-1.5">
-                    <i class="fas fa-shield-halved text-indigo-600 text-xs"></i> <span class="hidden sm:inline">ফ্রড প্রটেকশন শিল্ড</span>
+                <span class="px-2.5 sm:px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 dark:bg-indigo-950/70 text-indigo-800 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 flex items-center gap-1.5">
+                    <i class="fas fa-shield-halved text-indigo-600 dark:text-indigo-400 text-xs"></i> <span class="hidden sm:inline">ফ্রড প্রটেকশন শিল্ড</span>
                 </span>
             </div>
         </header>
@@ -89,23 +101,23 @@ $csrfToken = $_SESSION['employee_csrf_token'];
             </div>
 
             <!-- Guidance Info -->
-            <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm space-y-3">
-                <h3 class="font-bold text-gray-800 text-xs uppercase tracking-wider flex items-center gap-2">
-                    <i class="fas fa-circle-info text-indigo-600"></i>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-gray-100 dark:border-slate-800 shadow-sm space-y-3">
+                <h3 class="font-bold text-gray-800 dark:text-gray-100 text-xs uppercase tracking-wider flex items-center gap-2">
+                    <i class="fas fa-circle-info text-indigo-600 dark:text-indigo-400"></i>
                     <span>ট্রাস্ট স্কোর পড়ার নির্দেশিকা</span>
                 </h3>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                    <div class="p-3 bg-emerald-50 rounded-xl border border-emerald-200/60">
-                        <span class="font-bold text-emerald-800 flex items-center gap-1.5"><i class="fas fa-circle-check"></i> গ্রিন ব্যাজ (৮০%-১০০%)</span>
-                        <p class="text-[11px] text-gray-600 mt-1">অত্যন্ত বিশ্বস্ত কাস্টমার। নিশ্চিন্তে পণ্য বুকিং দিন।</p>
+                    <div class="p-3 bg-emerald-50 dark:bg-emerald-950/40 rounded-xl border border-emerald-200/60 dark:border-emerald-800">
+                        <span class="font-bold text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5"><i class="fas fa-circle-check"></i> গ্রিন ব্যাজ (৮০%-১০০%)</span>
+                        <p class="text-[11px] text-gray-600 dark:text-slate-300 mt-1">অত্যন্ত বিশ্বস্ত কাস্টমার। নিশ্চিন্তে পণ্য বুকিং দিন।</p>
                     </div>
-                    <div class="p-3 bg-amber-50 rounded-xl border border-amber-200/60">
-                        <span class="font-bold text-amber-800 flex items-center gap-1.5"><i class="fas fa-triangle-exclamation"></i> হলুদ ব্যাজ (৫০%-৭৯%)</span>
-                        <p class="text-[11px] text-gray-600 mt-1">মাঝারি রিস্ক। কল করে ঠিকানা স্পষ্টভাবে কনফার্ম করুন।</p>
+                    <div class="p-3 bg-amber-50 dark:bg-amber-950/40 rounded-xl border border-amber-200/60 dark:border-amber-800">
+                        <span class="font-bold text-amber-800 dark:text-amber-300 flex items-center gap-1.5"><i class="fas fa-triangle-exclamation"></i> হলুদ ব্যাজ (৫০%-৭৯%)</span>
+                        <p class="text-[11px] text-gray-600 dark:text-slate-300 mt-1">মাঝারি রিস্ক। কল করে ঠিকানা স্পষ্টভাবে কনফার্ম করুন।</p>
                     </div>
-                    <div class="p-3 bg-rose-50 rounded-xl border border-rose-200/60">
-                        <span class="font-bold text-rose-800 flex items-center gap-1.5"><i class="fas fa-circle-xmark"></i> লাল ব্যাজ (৫০% এর কম)</span>
-                        <p class="text-[11px] text-gray-600 mt-1">উচ্চ ঝুঁকি। অতীতে একাধিক পার্সেল ফেরত দিয়েছেন। সতর্ক থাকুন।</p>
+                    <div class="p-3 bg-rose-50 dark:bg-rose-950/40 rounded-xl border border-rose-200/60 dark:border-rose-800">
+                        <span class="font-bold text-rose-800 dark:text-rose-300 flex items-center gap-1.5"><i class="fas fa-circle-xmark"></i> লাল ব্যাজ (৫০% এর কম)</span>
+                        <p class="text-[11px] text-gray-600 dark:text-slate-300 mt-1">উচ্চ ঝুঁকি। অতীতে একাধিক পার্সেল ফেরত দিয়েছেন। সতর্ক থাকুন।</p>
                     </div>
                 </div>
             </div>

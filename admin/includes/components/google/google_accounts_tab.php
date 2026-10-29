@@ -84,6 +84,7 @@ declare(strict_types=1);
                             </td>
                             <td class="py-3.5 px-4 text-right">
                                 <form method="POST" action="google_hub.php?action=delete_account" onsubmit="return confirm('এই অ্যাকাউন্টটি মুছে ফেলতে চান?');" class="inline">
+                                    <?= baby_katha_csrf_field() ?>
                                     <input type="hidden" name="account_id" value="<?php echo (int)$acc['id']; ?>">
                                     <button type="submit" class="p-1.5 text-rose-500 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition" title="মুছে ফেলুন">
                                         <i class="fa-solid fa-trash-can"></i>
@@ -107,38 +108,39 @@ declare(strict_types=1);
                 </button>
             </div>
             <form method="POST" action="google_hub.php?action=save_account" class="space-y-3 text-xs">
+                <?= baby_katha_csrf_field() ?>
                 <div>
-                    <label class="block font-bold text-gray-700 mb-1">অ্যাকাউন্টের নাম (যেমন: Diaper Campaign / Backup 1)</label>
-                    <input type="text" name="account_name" required placeholder="Diaper Shop Google Ads" class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-hidden">
+                    <label for="gaAccountName" class="block font-bold text-gray-700 mb-1">অ্যাকাউন্টের নাম (যেমন: Diaper Campaign / Backup 1)</label>
+                    <input type="text" id="gaAccountName" name="account_name" autocomplete="off" aria-label="অ্যাকাউন্টের নাম" required placeholder="Diaper Shop Google Ads" class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-hidden">
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block font-bold text-gray-700 mb-1">গুগল কাস্টমার আইডি (CID)</label>
-                        <input type="text" name="customer_id" required placeholder="123-456-7890" class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-hidden">
+                        <label for="gaCustomerId" class="block font-bold text-gray-700 mb-1">গুগল কাস্টমার আইডি (CID)</label>
+                        <input type="text" id="gaCustomerId" name="customer_id" autocomplete="off" aria-label="গুগল কাস্টমার আইডি (CID)" required placeholder="123-456-7890" class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-hidden">
                     </div>
                     <div>
-                        <label class="block font-bold text-gray-700 mb-1">সংযুক্ত জিমেইল এড্রেস</label>
-                        <input type="email" name="gmail_account" required placeholder="yourgmail@gmail.com" class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-hidden">
-                    </div>
-                </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block font-bold text-gray-700 mb-1">কনভার্সন ট্যাগ আইডি</label>
-                        <input type="text" name="conversion_id" value="AW-18180353805" class="w-full px-3 py-2 border rounded-lg font-mono">
-                    </div>
-                    <div>
-                        <label class="block font-bold text-gray-700 mb-1">কার্ড নিকনেম / বিলিং নোট</label>
-                        <input type="text" name="billing_card_nickname" placeholder="Visa Card **** 4321" class="w-full px-3 py-2 border rounded-lg">
+                        <label for="gaGmailAccount" class="block font-bold text-gray-700 mb-1">সংযুক্ত জিমেইল এড্রেস</label>
+                        <input type="email" id="gaGmailAccount" name="gmail_account" autocomplete="email" aria-label="সংযুক্ত জিমেইল এড্রেস" required placeholder="yourgmail@gmail.com" class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-hidden">
                     </div>
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block font-bold text-gray-700 mb-1">দৈনিক বাজেট গার্ড (টাকা)</label>
-                        <input type="number" name="daily_budget_limit" value="500" class="w-full px-3 py-2 border rounded-lg">
+                        <label for="gaConversionId" class="block font-bold text-gray-700 mb-1">কনভার্সন ট্যাগ আইডি</label>
+                        <input type="text" id="gaConversionId" name="conversion_id" autocomplete="off" aria-label="কনভার্সন ট্যাগ আইডি" value="AW-18180353805" class="w-full px-3 py-2 border rounded-lg font-mono">
                     </div>
                     <div>
-                        <label class="block font-bold text-gray-700 mb-1">অ্যাকাউন্ট স্ট্যাটাস</label>
-                        <select name="status" class="w-full px-3 py-2 border rounded-lg">
+                        <label for="gaBillingCardNickname" class="block font-bold text-gray-700 mb-1">কার্ড নিকনেম / বিলিং নোট</label>
+                        <input type="text" id="gaBillingCardNickname" name="billing_card_nickname" autocomplete="off" aria-label="কার্ড নিকনেম / বিলিং নোট" placeholder="Visa Card **** 4321" class="w-full px-3 py-2 border rounded-lg">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="gaDailyBudgetLimit" class="block font-bold text-gray-700 mb-1">দৈনিক বাজেট গার্ড (টাকা)</label>
+                        <input type="number" id="gaDailyBudgetLimit" name="daily_budget_limit" aria-label="দৈনিক বাজেট গার্ড" value="500" class="w-full px-3 py-2 border rounded-lg">
+                    </div>
+                    <div>
+                        <label for="gaStatus" class="block font-bold text-gray-700 mb-1">অ্যাকাউন্ট স্ট্যাটাস</label>
+                        <select id="gaStatus" name="status" aria-label="অ্যাকাউন্ট স্ট্যাটাস" class="w-full px-3 py-2 border rounded-lg">
                             <option value="active">সক্রিয় (Active)</option>
                             <option value="backup">ব্যাকআপ (Backup)</option>
                             <option value="paused">স্থগিত (Paused)</option>

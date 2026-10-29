@@ -95,8 +95,10 @@ try {
         case 'check_duplicate':
             $phone = OrderParserService::normalizePhone((string)($payload['phone'] ?? ''));
             if (strlen($phone) < 11) { echo json_encode(['success' => true, 'count' => 0, 'duplicates' => []]); break; }
-            $stmt = $pdo->prepare("SELECT id, order_number, customer_name, total_amount, status, created_at FROM orders WHERE customer_phone = ? AND (tenant_id = ? OR tenant_id = 1) ORDER BY id DESC LIMIT 5");
-            $stmt->execute([$phone, $activeTenantId]);
+            $tcSql = ($activeTenantId > 1) ? "tenant_id = ?" : "(tenant_id = 1 OR tenant_id IS NULL OR tenant_id = 0)";
+            $stmt = $pdo->prepare("SELECT id, order_number, customer_name, total_amount, status, created_at FROM orders WHERE customer_phone = ? AND {$tcSql} ORDER BY id DESC LIMIT 5");
+            $params = ($activeTenantId > 1) ? [$phone, $activeTenantId] : [$phone];
+            $stmt->execute($params);
             $duplicates = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
             echo json_encode(['success' => true, 'count' => count($duplicates), 'duplicates' => $duplicates], JSON_UNESCAPED_UNICODE);
             break;
@@ -105,8 +107,10 @@ try {
             $phones = array_values(array_unique(array_filter(array_map(fn($p) => OrderParserService::normalizePhone((string)$p), (array)($payload['phones'] ?? [])), fn($p) => strlen($p) === 11)));
             if (empty($phones)) { echo json_encode(['success' => true, 'duplicates' => (object)[]]); break; }
             $inClause = implode(',', array_fill(0, count($phones), '?'));
-            $stmt = $pdo->prepare("SELECT customer_phone, id, order_number, total_amount, status FROM orders WHERE customer_phone IN ({$inClause}) AND (tenant_id = ? OR tenant_id = 1) ORDER BY id DESC");
-            $stmt->execute(array_merge($phones, [$activeTenantId]));
+            $tcSql = ($activeTenantId > 1) ? "tenant_id = ?" : "(tenant_id = 1 OR tenant_id IS NULL OR tenant_id = 0)";
+            $stmt = $pdo->prepare("SELECT customer_phone, id, order_number, total_amount, status FROM orders WHERE customer_phone IN ({$inClause}) AND {$tcSql} ORDER BY id DESC");
+            $params = ($activeTenantId > 1) ? array_merge($phones, [$activeTenantId]) : $phones;
+            $stmt->execute($params);
             $dupMap = [];
             foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) ?: [] as $r) { $dupMap[$r['customer_phone']][] = $r; }
             echo json_encode(['success' => true, 'duplicates' => (object)$dupMap], JSON_UNESCAPED_UNICODE);

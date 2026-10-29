@@ -34,16 +34,18 @@
         if (!products.length) return null;
         const norm = (text + ' ' + (detectedName || '')).toLowerCase();
 
-        const digitMap = {'২':'2','৩':'3','৪':'4','৫':'5','৬':'6','৭':'7','৮':'8','৯':'9','দুই':'2','তিন':'3','চার':'4','পাঁচ':'5','ছয়':'6'};
-        const pieceMatch = norm.match(/([২৩৪৫৬৭৮৯23456789]|\b(?:দুই|তিন|চার|পাঁচ|ছয়|সাত|আট))\s*(?:টি|টা|পিস|pcs?|pis|piece)/i)
-            || norm.match(/([২৩৪৫৬৭৮৯23456789])\s*(?:ডায়পার|ডায়াপার|কাথা|বালিশ|কম্বো)/i);
+        const digitMap = {'২':'2','৩':'3','৪':'4','৫':'5','৬':'6','৭':'7','৮':'8','৯':'9','দুই':'2','তিন':'3','চার':'4','পাঁচ':'5','ছয়':'6','one':'1','two':'2','three':'3','four':'4','five':'5'};
+        const pieceMatch = norm.match(/([২৩৪৫৬৭৮৯23456789]|\b(?:দুই|তিন|চার|পাঁচ|ছয়|সাত|আট|one|two|three|four|five))\s*(?:টি|টা|পিস|pcs?|pis|piece)/i)
+            || norm.match(/([২৩৪৫৬৭৮৯23456789])\s*(?:ডায়পার|ডায়াপার|ডিপি|\bdp\b|কাথা|কাঁথা|বালিশ|কম্বো)/i)
+            || norm.match(/(?:ডায়পার|ডায়াপার|ডিপি|\bdp\b|কাথা|কাঁথা|বালিশ)\s*([২৩৪৫৬৭৮৯23456789]|\b(?:দুই|তিন|চার|পাঁচ|ছয়|সাত|আট|one|two|three|four|five))\s*(?:টি|টা|পিস|pcs?|pis|piece)?/i);
         const targetQty = pieceMatch ? (digitMap[pieceMatch[1]] || pieceMatch[1]) : null;
 
         const tokens = [
-            ['সরিষা|সরিষার', 40],
+            ['সরিষা|সরিষার|mustard', 40],
             ['বালিশ|বালি|balis|pellow|pillow', 35],
-            ['ডায়াপার|ডায়পার|diaper', 35],
-            ['প্যান্ট|pant', 25],
+            ['head guard|হেড\\s*গার্ড|হেডগার্ড', 45],
+            ['ডায়াপার|ডায়পার|diaper|ডিপি|\\bdp\\b', 40],
+            ['প্যান্ট|pant|pants', 25],
             ['বাটন|button', 25],
             ['স্কার্ট|skirt', 25],
             ['নকশী|নকশি|nakshi', 40],
@@ -51,7 +53,7 @@
             ['কম্বো|combo', 20],
             ['মসলিন|moslin', 35],
             ['মেথি|methi', 40],
-            ['gain master|গেইন মাস্টার', 60],
+            ['gain master|গেইন\\s*মাস্টার|gainmaster', 60],
             ['প্রোটিন|protein', 30],
             ['হেয়ার অয়েল|hair oil|তেল', 40]
         ];
@@ -66,8 +68,8 @@
                 const pQtyMatch = pName.match(/([২৩৪৫৬৭৮৯23456789])\s*(?:টি|টা|পিস|pcs?|pis|piece)/i);
                 if (pQtyMatch) {
                     const pDigit = digitMap[pQtyMatch[1]] || pQtyMatch[1];
-                    if (pDigit === targetQty) score += 60;
-                    else score -= 50;
+                    if (pDigit === targetQty) score += 70;
+                    else score -= 60;
                 }
             }
 
@@ -77,7 +79,7 @@
             }
 
             const pr = Math.round(Number(p.price || 0));
-            if (pr > 0 && norm.includes(String(pr))) score += 45;
+            if (pr > 0 && norm.includes(String(pr))) score += 50;
 
             if (score > maxScore) {
                 maxScore = score;
@@ -88,6 +90,11 @@
     }
 
     function detectAttributes(text) {
+        const parser = getDeterministicParser();
+        if (parser && typeof parser.extractSizeAndColor === 'function') {
+            const sc = parser.extractSizeAndColor(text);
+            if (sc && (sc.size || sc.color)) return sc;
+        }
         const colorMatch = text.match(/(?:কালার|রং|রঙ|color)\s*[:：\-=]?\s*([^\n\r,|;।]+)/i);
         const sizeMatch = text.match(/(?:সাইজ|size)\s*[:：\-=]?\s*([^\n\r,|;।]+)/i);
         return {
@@ -208,9 +215,9 @@
         // 6. Notes, Attributes & Secondary Phone
         const attrs = detectAttributes(rawText);
         const sEl = document.getElementById('adminMoSize');
-        if (sEl) sEl.value = attrs.size || '';
+        if (sEl) sEl.value = p.size || attrs.size || '';
         const cEl = document.getElementById('adminMoColor');
-        if (cEl) cEl.value = attrs.color || '';
+        if (cEl) cEl.value = p.color || attrs.color || '';
 
         const noteEl = document.getElementById('adminMoNote');
         if (noteEl) {

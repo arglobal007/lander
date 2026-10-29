@@ -38,11 +38,13 @@ $siteLogoUrl = $siteLogoPath !== '' ? '/' . ltrim($siteLogoPath, '/') : null;
                                id="site_name"
                                name="site_name"
                                value="<?php echo htmlspecialchars($generalSettings['site_name']); ?>"
+                               autocomplete="off"
+                               aria-label="Site Name"
                                class="<?php echo $formControlClasses; ?>"
                                required>
                     </div>
                     <div class="space-y-3">
-                        <label class="block text-sm font-medium text-slate-700 mb-1">Site Logo</label>
+                        <label class="block text-sm font-medium text-slate-700 mb-1" for="site_logo">Site Logo</label>
                         <div class="flex items-center gap-4">
                             <?php if ($siteLogoUrl): ?>
                                 <div class="h-16 w-16 flex items-center justify-center rounded-2xl border border-slate-200 bg-white p-2 shadow-sm">
@@ -59,6 +61,7 @@ $siteLogoUrl = $siteLogoPath !== '' ? '/' . ltrim($siteLogoPath, '/') : null;
                                name="site_logo"
                                id="site_logo"
                                accept="image/png,image/jpeg,image/svg+xml,image/webp"
+                               aria-label="Site Logo"
                                class="block w-full text-xs text-slate-600 file:mr-4 file:rounded-xl file:border-0 file:bg-orange-50 file:px-4 file:py-2 file:text-xs file:font-bold file:text-orange-600 hover:file:bg-orange-100 cursor-pointer">
                         <p class="text-xs text-slate-500">Upload PNG, SVG, JPG, or WEBP up to 4&nbsp;MB for crisp rendering across the suite.</p>
                     </div>
@@ -78,6 +81,8 @@ $siteLogoUrl = $siteLogoPath !== '' ? '/' . ltrim($siteLogoPath, '/') : null;
                                id="support_phone"
                                name="support_phone"
                                value="<?php echo htmlspecialchars($generalSettings['support_phone']); ?>"
+                               autocomplete="off"
+                               aria-label="Support Phone"
                                class="<?php echo $formControlClasses; ?>"
                                placeholder="+880 1X XXX XXXX">
                     </div>
@@ -87,6 +92,8 @@ $siteLogoUrl = $siteLogoPath !== '' ? '/' . ltrim($siteLogoPath, '/') : null;
                                id="support_whatsapp"
                                name="support_whatsapp"
                                value="<?php echo htmlspecialchars($generalSettings['support_whatsapp']); ?>"
+                               autocomplete="off"
+                               aria-label="Support WhatsApp"
                                class="<?php echo $formControlClasses; ?>"
                                placeholder="+880 1X XXX XXXX">
                     </div>

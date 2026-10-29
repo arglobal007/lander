@@ -60,7 +60,7 @@ declare(strict_types=1);
                 <i class="fas fa-bolt text-[11px] sm:text-xs"></i> 
                 <span>বাল্ক এন্ট্রি</span>
             </a>
-            <button type="button" onclick="openManualOrderModal(false)" class="hidden sm:flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 bg-slate-900 hover:bg-slate-800 active:scale-95 text-white rounded-xl text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer shrink-0" title="ম্যানুয়াল নতুন অর্ডার">
+            <button type="button" onclick="openOrderChoiceModal()" class="flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 active:scale-95 text-white rounded-xl text-xs sm:text-sm font-black shadow-sm transition cursor-pointer shrink-0" title="নতুন অর্ডার">
                 <i class="fas fa-plus text-[11px] sm:text-xs"></i> 
                 <span>নতুন অর্ডার</span>
             </button>

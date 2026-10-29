@@ -18,25 +18,25 @@ declare(strict_types=1);
             <input type="hidden" id="ruleId" value="0">
             <div class="grid grid-cols-2 gap-3">
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1">ক্যাটাগরি:</label>
-                    <select id="ruleCategory" class="w-full p-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white">
+                    <label for="ruleCategory" class="block font-bold text-slate-700 mb-1">ক্যাটাগরি:</label>
+                    <select id="ruleCategory" name="rule_category" aria-label="ক্যাটাগরি" class="w-full p-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white">
                         <option value="rules">⚙️ শপ রুলস</option><option value="shipping">🚚 ডেলিভারি চার্জ</option>
                         <option value="policy">🛡️ পলিসি ও রিটার্ন</option><option value="discount">🎁 অফার ও ডিসকাউন্ট</option>
                         <option value="product_qa">🛍️ পণ্যের তথ্য</option>
                     </select>
                 </div>
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1">টপিক / শিরোনাম:</label>
-                    <input type="text" id="ruleTopic" required placeholder="যেমন: ডেলিভারি চার্জ কত?" class="w-full p-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white">
+                    <label for="ruleTopic" class="block font-bold text-slate-700 mb-1">টপিক / শিরোনাম:</label>
+                    <input type="text" id="ruleTopic" name="rule_topic" autocomplete="off" aria-label="টপিক বা শিরোনাম" required placeholder="যেমন: ডেলিভারি চার্জ কত?" class="w-full p-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white">
                 </div>
             </div>
             <div>
-                <label class="block font-bold text-slate-700 mb-1">ট্রিগার কিওয়ার্ডসমূহ:</label>
-                <input type="text" id="ruleKeywords" placeholder="যেমন: চার্জ, ভাড়া, delivery, কত টাকা" class="w-full p-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white">
+                <label for="ruleKeywords" class="block font-bold text-slate-700 mb-1">ট্রিগার কিওয়ার্ডসমূহ:</label>
+                <input type="text" id="ruleKeywords" name="rule_keywords" autocomplete="off" aria-label="ট্রিগার কিওয়ার্ডসমূহ" placeholder="যেমন: চার্জ, ভাড়া, delivery, কত টাকা" class="w-full p-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white">
             </div>
             <div>
-                <label class="block font-bold text-slate-700 mb-1">এআই-এর নির্দিষ্ট উত্তর বা নির্দেশিকা:</label>
-                <textarea id="ruleContent" rows="4" required placeholder="কাস্টমার এই প্রশ্ন করলে এআই যে নিয়ম বা তথ্য জানাবে..." class="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white"></textarea>
+                <label for="ruleContent" class="block font-bold text-slate-700 mb-1">এআই-এর নির্দিষ্ট উত্তর বা নির্দেশিকা:</label>
+                <textarea id="ruleContent" name="rule_content" aria-label="এআই-এর নির্দিষ্ট উত্তর বা নির্দেশিকা" rows="4" required placeholder="কাস্টমার এই প্রশ্ন করলে এআই যে নিয়ম বা তথ্য জানাবে..." class="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white"></textarea>
             </div>
             <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
                 <button type="button" onclick="AiBrainDesk.closeRuleModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">বাতিল</button>
@@ -61,21 +61,21 @@ declare(strict_types=1);
             </div>
             <div class="grid grid-cols-2 gap-3">
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1">ক্যাটাগরি:</label>
-                    <select id="teachCategory" class="w-full p-2 rounded-xl border border-slate-200 bg-slate-50">
+                    <label for="teachCategory" class="block font-bold text-slate-700 mb-1">ক্যাটাগরি:</label>
+                    <select id="teachCategory" name="teach_category" aria-label="ক্যাটাগরি" class="w-full p-2 rounded-xl border border-slate-200 bg-slate-50">
                         <option value="rules">⚙️ শপ রুলস</option><option value="shipping">🚚 ডেলিভারি চার্জ</option>
                         <option value="policy">🛡️ পলিসি ও রিটার্ন</option><option value="discount">🎁 অফার ও ডিসকাউন্ট</option>
                         <option value="product_qa">🛍️ পণ্যের তথ্য</option>
                     </select>
                 </div>
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1">টপিক শিরোনাম:</label>
-                    <input type="text" id="teachTopic" required placeholder="টপিক" class="w-full p-2 rounded-xl border border-slate-200 bg-slate-50">
+                    <label for="teachTopic" class="block font-bold text-slate-700 mb-1">টপিক শিরোনাম:</label>
+                    <input type="text" id="teachTopic" name="teach_topic" autocomplete="off" aria-label="টপিক শিরোনাম" required placeholder="টপিক" class="w-full p-2 rounded-xl border border-slate-200 bg-slate-50">
                 </div>
             </div>
             <div>
-                <label class="block font-bold text-slate-700 mb-1">সঠিক উত্তর শিখিয়ে দিন:</label>
-                <textarea id="teachAnswer" rows="3" required placeholder="এই প্রশ্নটি ভবিষ্যতে পেলে এআই কী উত্তর দিবে..." class="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white"></textarea>
+                <label for="teachAnswer" class="block font-bold text-slate-700 mb-1">সঠিক উত্তর শিখিয়ে দিন:</label>
+                <textarea id="teachAnswer" name="teach_answer" aria-label="সঠিক উত্তর শিখিয়ে দিন" rows="3" required placeholder="এই প্রশ্নটি ভবিষ্যতে পেলে এআই কী উত্তর দিবে..." class="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white"></textarea>
             </div>
             <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
                 <button type="button" onclick="document.getElementById('modalTeachForm').classList.add('hidden')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">বাতিল</button>

@@ -49,9 +49,11 @@ class B2BWholesaleSchema
             $count = (int)$pdo->query("SELECT COUNT(*) FROM `b2b_wholesale_catalog`")->fetchColumn();
             if ($count === 0) {
                 $seed = $pdo->prepare("INSERT INTO `b2b_wholesale_catalog` (`tenant_id`, `name`, `sku`, `image_url`, `description`, `superadmin_cost`, `wholesale_price`, `suggested_retail_price`, `warehouse_stock`, `moq`, `category`) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
-                $seed->execute(['🎁 Head Guard Newborn Pillow - সরিষার দানা', 'B2B-PLW-690', 'https://khajurabazar.store/uploads/headguard.png', 'শিশুর মাথার শেপ ঠিক রাখার প্রিমিয়াম সরিষা দানা বালিশ।', 280.00, 420.00, 690.00, 1500, 5, 'Baby Care']);
-                $seed->execute(['Doble Side Pellow - ডুয়েল সাইড কমফোর্ট বেবি পিলো', 'B2B-DSP-890', 'https://khajurabazar.store/uploads/doubleside.png', 'উভয় দিকে ব্যবহার উপযোগী সফট কটন বেবি পিলো।', 350.00, 520.00, 890.00, 1200, 5, 'Bedding']);
+                $seed->execute(['🎁 Head Guard Newborn Pillow - সরিষার দানা', 'B2B-PLW-690', 'https://khajurabazar.store/uploads/combo.png', 'শিশুর মাথার শেপ ঠিক রাখার প্রিমিয়াম সরিষা দানা বালিশ।', 280.00, 420.00, 690.00, 1500, 5, 'Baby Care']);
+                $seed->execute(['Doble Side Pellow - ডুয়েল সাইড কমফোর্ট বেবি পিলো', 'B2B-DSP-890', 'https://khajurabazar.store/uploads/combo.png', 'উভয় দিকে ব্যবহার উপযোগী সফট কটন বেবি পিলো।', 350.00, 520.00, 890.00, 1200, 5, 'Bedding']);
                 $seed->execute(['নকশী কাঁথা প্রিমিয়াম কম্বো সেট (1500 COMBO)', 'B2B-KTH-1500', 'https://khajurabazar.store/uploads/combo.png', 'হাতে সেলাই করা ঐতিহ্যবাহী আরামদায়ক নকশী কাঁথা কম্বো।', 650.00, 950.00, 1500.00, 800, 3, 'Traditional']);
+            } else {
+                $pdo->exec("UPDATE `b2b_wholesale_catalog` SET `image_url` = 'https://khajurabazar.store/uploads/combo.png' WHERE `image_url` LIKE '%headguard.png' OR `image_url` LIKE '%doubleside.png'");
             }
         } catch (Throwable $e) {
             error_log('[B2BWholesaleSchema::ensure] ' . $e->getMessage());

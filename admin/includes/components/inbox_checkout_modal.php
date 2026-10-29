@@ -38,7 +38,7 @@ declare(strict_types=1);
 
             <!-- Size / Variant Selector -->
             <div>
-                <label class="block font-bold text-slate-700 mb-1.5">সাইজ / ভ্যারিয়েন্ট:</label>
+                <span class="block font-bold text-slate-700 mb-1.5">সাইজ / ভ্যারিয়েন্ট:</span>
                 <div class="flex flex-wrap gap-2" id="chkSizeContainer">
                     <button type="button" onclick="InboxCheckout.selectSize('M')" class="chk-size-btn px-3.5 py-1.5 rounded-xl border border-slate-200 font-bold bg-white text-slate-700 hover:border-emerald-500">M</button>
                     <button type="button" onclick="InboxCheckout.selectSize('L')" class="chk-size-btn px-3.5 py-1.5 rounded-xl border border-slate-200 font-bold bg-white text-slate-700 hover:border-emerald-500">L</button>
@@ -52,25 +52,25 @@ declare(strict_types=1);
             <!-- Customer Name & Phone -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1">গ্রাহকের নাম:</label>
-                    <input type="text" id="chkCustomerName" name="customer_name" required placeholder="নাম লিখুন" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium">
+                    <label for="chkCustomerName" class="block font-bold text-slate-700 mb-1">গ্রাহকের নাম:</label>
+                    <input type="text" id="chkCustomerName" name="customer_name" required placeholder="নাম লিখুন" autocomplete="name" aria-label="গ্রাহকের নাম" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium">
                 </div>
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1">মোবাইল নম্বর:</label>
-                    <input type="tel" id="chkCustomerPhone" name="customer_phone" required placeholder="01XXXXXXXXX" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bold font-mono">
+                    <label for="chkCustomerPhone" class="block font-bold text-slate-700 mb-1">মোবাইল নম্বর:</label>
+                    <input type="tel" id="chkCustomerPhone" name="customer_phone" required placeholder="01XXXXXXXXX" autocomplete="tel" aria-label="মোবাইল নম্বর" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bold font-mono">
                 </div>
             </div>
 
             <!-- Shipping Address -->
             <div>
-                <label class="block font-bold text-slate-700 mb-1">ডেলিভারি ঠিকানা:</label>
-                <textarea id="chkCustomerAddress" name="shipping_address" required rows="2" placeholder="বাড়ি/রোড নং, থানা, জেলা..." class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                <label for="chkCustomerAddress" class="block font-bold text-slate-700 mb-1">ডেলিভারি ঠিকানা:</label>
+                <textarea id="chkCustomerAddress" name="shipping_address" required rows="2" placeholder="বাড়ি/রোড নং, থানা, জেলা..." autocomplete="street-address" aria-label="ডেলিভারি ঠিকানা" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
             </div>
 
             <!-- Delivery Area & Quantity -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1">ডেলিভারি এলাকা:</label>
+                    <span class="block font-bold text-slate-700 mb-1">ডেলিভারি এলাকা:</span>
                     <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl">
                         <button type="button" id="btnAreaInside" onclick="InboxCheckout.setDeliveryArea('inside', 70)" class="py-1.5 text-center font-bold rounded-lg bg-white text-emerald-700 shadow-xs">ঢাকা (৳৭০)</button>
                         <button type="button" id="btnAreaOutside" onclick="InboxCheckout.setDeliveryArea('outside', 130)" class="py-1.5 text-center font-bold rounded-lg text-slate-600">ঢাকার বাইরে (৳১৩০)</button>
@@ -78,10 +78,10 @@ declare(strict_types=1);
                     <input type="hidden" id="chkDeliveryCharge" name="delivery_charge" value="70">
                 </div>
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1">পরিমাণ (Quantity):</label>
+                    <label for="chkQuantity" class="block font-bold text-slate-700 mb-1">পরিমাণ (Quantity):</label>
                     <div class="flex items-center gap-2">
                         <button type="button" onclick="InboxCheckout.stepQty(-1)" class="w-9 h-9 rounded-xl border border-slate-200 bg-slate-50 font-black text-slate-700 hover:bg-slate-100 text-sm">-</button>
-                        <input type="number" id="chkQuantity" name="quantity" value="1" min="1" max="50" class="w-14 text-center font-black p-2 rounded-xl border border-slate-200 text-sm" readonly>
+                        <input type="number" id="chkQuantity" name="quantity" value="1" min="1" max="50" autocomplete="off" aria-label="পরিমাণ" class="w-14 text-center font-black p-2 rounded-xl border border-slate-200 text-sm" readonly>
                         <button type="button" onclick="InboxCheckout.stepQty(1)" class="w-9 h-9 rounded-xl border border-slate-200 bg-slate-50 font-black text-slate-700 hover:bg-slate-100 text-sm">+</button>
                     </div>
                 </div>
@@ -116,8 +116,9 @@ declare(strict_types=1);
             </h4>
             <button type="button" onclick="document.getElementById('modalProductPicker').classList.add('hidden')" class="w-7 h-7 rounded-full bg-slate-100 text-slate-400 hover:text-slate-700 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
         </div>
-        <div>
-            <input type="text" id="pickerSearchInput" placeholder="প্রোডাক্ট নাম বা কোড খুঁজুন..." oninput="InboxCheckout.searchProducts(this.value)" class="w-full text-xs p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+        <div role="search">
+            <label for="pickerSearchInput" class="sr-only">প্রোডাক্ট নাম বা কোড খুঁজুন</label>
+            <input type="text" id="pickerSearchInput" name="picker_search" placeholder="প্রোডাক্ট নাম বা কোড খুঁজুন..." oninput="InboxCheckout.searchProducts(this.value)" autocomplete="off" aria-label="প্রোডাক্ট নাম বা কোড খুঁজুন" class="w-full text-xs p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
         </div>
         <div id="pickerProductList" class="space-y-2 max-h-72 overflow-y-auto pr-1">
             <!-- Dynamically populated -->

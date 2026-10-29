@@ -88,12 +88,16 @@ foreach ($recentOrders as $ro) {
         </div>
 
         <!-- Inline Quick Search -->
-        <div class="relative min-w-[200px] sm:w-64">
+        <div class="relative min-w-[200px] sm:w-64" role="search">
+            <label for="dash-order-search" class="sr-only">অর্ডার খুঁজুন (#, নাম, ফোন, CID)</label>
             <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2 text-slate-400 text-xs pointer-events-none"></i>
             <input type="text" 
                    id="dash-order-search" 
+                   name="dash_order_search"
                    oninput="searchDashOrders(this.value)" 
                    placeholder="অর্ডার খুঁজুন (#, নাম, ফোন, CID)..." 
+                   autocomplete="off"
+                   aria-label="অর্ডার খুঁজুন (#, নাম, ফোন, CID)"
                    class="w-full pl-8 pr-3 py-1 rounded-lg bg-slate-50 hover:bg-white focus:bg-white text-xs border border-slate-200 focus:border-orange-500 focus:outline-none transition shadow-inner placeholder-slate-400">
         </div>
     </div>

@@ -47,10 +47,20 @@ declare(strict_types=1);
             </div>
         </div>
 
+        <?php require __DIR__ . '/employee_channel_breakdown_card.php'; ?>
+
         <div class="flex flex-col gap-4 lg:flex-row lg:items-end">
             <label class="flex-1 text-sm text-gray-600">
                 <span class="mb-1 block font-medium text-gray-700">Search</span>
                 <input type="search" placeholder="Search by order #, customer, or phone" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm text-gray-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100" data-dashboard-search>
+            </label>
+            <label class="text-sm text-gray-600">
+                <span class="mb-1 block font-medium text-gray-700">Channel</span>
+                <select class="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm text-gray-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100" data-dashboard-channel>
+                    <option value="all">All channels (সকল)</option>
+                    <option value="web">🌐 Website (ল্যান্ডিং পেজ)</option>
+                    <option value="fb">📱 Facebook (ফেসবুক পেজ)</option>
+                </select>
             </label>
             <label class="text-sm text-gray-600">
                 <span class="mb-1 block font-medium text-gray-700">Status</span>
@@ -87,7 +97,7 @@ declare(strict_types=1);
                         <th class="px-4 py-3">Phone</th>
                         <th class="px-4 py-3">Total</th>
                         <th class="px-4 py-3">Status</th>
-                        <th class="px-4 py-3">Landing Page</th>
+                        <th class="px-4 py-3">Channel / Source</th>
                         <th class="px-4 py-3">Created</th>
                     </tr>
                     </thead>
@@ -96,15 +106,29 @@ declare(strict_types=1);
                         <?php
                         $landingTitle = $order['landing_title'] ?? 'Landing Page';
                         $normalizedStatus = $normalizeStatus($order['status'] ?? '');
-                        $searchBlob = strtolower(trim(($order['order_number'] ?? '') . ' ' . ($order['customer_name'] ?? '') . ' ' . ($order['customer_phone'] ?? '')));
+                        $channelType = $order['channel_type'] ?? 'web';
+                        $channelName = $order['channel_name'] ?? $landingTitle;
+                        $searchBlob = strtolower(trim(($order['order_number'] ?? '') . ' ' . ($order['customer_name'] ?? '') . ' ' . ($order['customer_phone'] ?? '') . ' ' . $channelName));
                         ?>
-                        <tr data-dashboard-row data-landing="<?php echo (int)($order['landing_page_id'] ?? 0); ?>" data-status="<?php echo $escape($normalizedStatus); ?>" data-search="<?php echo $escape($searchBlob); ?>" class="text-sm text-gray-700 hover:bg-gray-50">
+                        <tr data-dashboard-row data-landing="<?php echo (int)($order['landing_page_id'] ?? 0); ?>" data-channel="<?php echo $escape($channelType); ?>" data-status="<?php echo $escape($normalizedStatus); ?>" data-search="<?php echo $escape($searchBlob); ?>" class="text-sm text-gray-700 hover:bg-gray-50">
                             <td class="px-4 py-3 font-semibold text-gray-900"><?php echo $escape($order['order_number'] ?? ('#' . (int)$order['id'])); ?></td>
                             <td class="px-4 py-3"><?php echo $escape($order['customer_name'] ?? ''); ?></td>
                             <td class="px-4 py-3 text-gray-500"><?php echo $escape($order['customer_phone'] ?? ''); ?></td>
-                            <td class="px-4 py-3"><?php echo $escape($formatCurrency($order['total_amount'] ?? null)); ?></td>
+                            <td class="px-4 py-3 font-bold text-slate-800"><?php echo $escape($formatCurrency($order['total_amount'] ?? null)); ?></td>
                             <td class="px-4 py-3"><span class="rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold capitalize text-gray-700"><?php echo $escape($statusLabels[$normalizedStatus] ?? ucfirst($normalizedStatus)); ?></span></td>
-                            <td class="px-4 py-3"><?php echo $escape($landingTitle); ?></td>
+                            <td class="px-4 py-3">
+                                <?php if ($channelType === 'fb'): ?>
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                                        <i class="fa-brands fa-facebook text-blue-600 text-xs"></i>
+                                        <span><?php echo $escape($channelName); ?></span>
+                                    </span>
+                                <?php else: ?>
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                        <i class="fa-solid fa-globe text-emerald-600 text-xs"></i>
+                                        <span><?php echo $escape($channelName); ?></span>
+                                    </span>
+                                <?php endif; ?>
+                            </td>
                             <td class="px-4 py-3 text-gray-500"><?php echo $escape($formatDate($order['order_date'] ?? null)); ?></td>
                         </tr>
                     <?php endforeach; ?>
@@ -121,6 +145,7 @@ declare(strict_types=1);
             const root = document.getElementById('<?php echo $dashboardDomId; ?>');
             if (!root) return;
             const searchInput = root.querySelector('[data-dashboard-search]');
+            const channelSelect = root.querySelector('[data-dashboard-channel]');
             const statusSelect = root.querySelector('[data-dashboard-status]');
             const landingSelect = root.querySelector('[data-dashboard-landing]');
             const rows = Array.from(root.querySelectorAll('[data-dashboard-row]'));
@@ -130,11 +155,13 @@ declare(strict_types=1);
 
             const applyFilters = () => {
                 const term = (searchInput?.value ?? '').trim().toLowerCase();
+                const channel = channelSelect?.value ?? 'all';
                 const status = statusSelect?.value ?? 'all';
                 const landing = landingSelect?.value ?? 'all';
                 let visible = 0;
                 rows.forEach((row) => {
                     const match = (term === '' || (row.dataset.search || '').includes(term)) &&
+                                  (channel === 'all' || row.dataset.channel === channel) &&
                                   (status === 'all' || row.dataset.status === status) &&
                                   (landing === 'all' || row.dataset.landing === landing);
                     row.classList.toggle('hidden', !match);
@@ -145,6 +172,7 @@ declare(strict_types=1);
             };
 
             searchInput?.addEventListener('input', applyFilters);
+            channelSelect?.addEventListener('change', applyFilters);
             statusSelect?.addEventListener('change', applyFilters);
             landingSelect?.addEventListener('change', applyFilters);
             applyFilters();

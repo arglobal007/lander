@@ -14,18 +14,18 @@
 
         <form onsubmit="window.saveQuickReply(event)" class="space-y-3.5 text-xs">
             <div>
-                <label class="block font-semibold text-gray-700 mb-1">টাইটেল (লেবেল) <span class="text-red-500">*</span></label>
-                <input type="text" name="title" required placeholder="যেমন: ডেলিভারি চার্জ তথ্য" class="w-full border border-gray-300 rounded-lg p-2 font-medium">
+                <label for="qr-title" class="block font-semibold text-gray-700 mb-1">টাইটেল (লেবেল) <span class="text-red-500">*</span></label>
+                <input type="text" id="qr-title" name="title" autocomplete="off" required placeholder="যেমন: ডেলিভারি চার্জ তথ্য" class="w-full border border-gray-300 rounded-lg p-2 font-medium">
             </div>
 
             <div>
-                <label class="block font-semibold text-gray-700 mb-1">শর্টকাট কী</label>
-                <input type="text" name="shortcut" placeholder="যেমন: /delivery" class="w-full border border-gray-300 rounded-lg p-2 font-mono">
+                <label for="qr-shortcut" class="block font-semibold text-gray-700 mb-1">শর্টকাট কী</label>
+                <input type="text" id="qr-shortcut" name="shortcut" autocomplete="off" placeholder="যেমন: /delivery" class="w-full border border-gray-300 rounded-lg p-2 font-mono">
             </div>
 
             <div>
-                <label class="block font-semibold text-gray-700 mb-1">রেডিমেড মেসেজ টেক্সট <span class="text-red-500">*</span></label>
-                <textarea name="body" rows="4" required placeholder="ঢাকার ভেতরে ডেলিভারি চার্জ ৭০ টাকা এবং ঢাকার বাইরে ১৩০ টাকা। ক্যাশ অন ডেলিভারি সুবিধা রয়েছে।" class="w-full border border-gray-300 rounded-lg p-2"></textarea>
+                <label for="qr-body" class="block font-semibold text-gray-700 mb-1">রেডিমেড মেসেজ টেক্সট <span class="text-red-500">*</span></label>
+                <textarea id="qr-body" name="body" rows="4" required placeholder="ঢাকার ভেতরে ডেলিভারি চার্জ ৭০ টাকা এবং ঢাকার বাইরে ১৩০ টাকা। ক্যাশ অন ডেলিভারি সুবিধা রয়েছে।" class="w-full border border-gray-300 rounded-lg p-2"></textarea>
             </div>
 
             <button type="submit" id="btn-save-qr" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg shadow-sm transition">

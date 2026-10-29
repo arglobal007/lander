@@ -17,8 +17,8 @@
 
         <form id="formBulkImport" onsubmit="AiBrainDesk.submitBulkImport(event)" class="space-y-3 text-xs">
             <div>
-                <label class="block font-bold text-slate-700 mb-1">CSV বা JSON ফাইল সিলেক্ট করুন:</label>
-                <input type="file" id="bulkFile" accept=".json,.csv" class="w-full p-2 border border-slate-200 rounded-xl bg-slate-50 text-xs">
+                <label for="bulkFile" class="block font-bold text-slate-700 mb-1">CSV বা JSON ফাইল সিলেক্ট করুন:</label>
+                <input type="file" id="bulkFile" name="bulk_file" aria-label="CSV বা JSON ফাইল সিলেক্ট করুন" accept=".json,.csv" class="w-full p-2 border border-slate-200 rounded-xl bg-slate-50 text-xs">
             </div>
 
             <div class="relative flex py-1 items-center">
@@ -28,7 +28,8 @@
             </div>
 
             <div>
-                <textarea id="bulkText" rows="4" placeholder='[{"category":"shipping","topic":"...","keywords":"...","content":"..."}]' class="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white font-mono text-[11px]"></textarea>
+                <label for="bulkText" class="sr-only">JSON টেক্সট পেস্ট করুন</label>
+                <textarea id="bulkText" name="bulk_text" aria-label="JSON টেক্সট পেস্ট করুন" rows="4" placeholder='[{"category":"shipping","topic":"...","keywords":"...","content":"..."}]' class="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white font-mono text-[11px]"></textarea>
             </div>
 
             <div id="bulkImportResult" class="hidden p-3 rounded-xl text-xs font-bold"></div>

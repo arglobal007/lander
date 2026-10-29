@@ -19,7 +19,8 @@ declare(strict_types=1);
             <thead class="bg-slate-50 dark:bg-slate-800/80 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                 <tr>
                     <th scope="col" class="px-3.5 py-3 w-10 min-w-[40px] text-center">
-                        <input type="checkbox" id="empSelectAllOrders" onchange="document.querySelectorAll('.order-select').forEach(c => c.checked = this.checked); if(typeof updateBulkBar==='function')updateBulkBar();" class="rounded border-slate-300 text-orange-600 focus:ring-orange-500 cursor-pointer">
+                        <label for="empSelectAllOrders" class="sr-only">সব অর্ডার নির্বাচন করুন</label>
+                        <input type="checkbox" id="empSelectAllOrders" name="select_all_orders" aria-label="সব অর্ডার নির্বাচন করুন" onchange="document.querySelectorAll('.order-select').forEach(c => c.checked = this.checked); if(typeof updateBulkBar==='function')updateBulkBar();" class="rounded border-slate-300 text-orange-600 focus:ring-orange-500 cursor-pointer">
                     </th>
                     <th scope="col" class="px-3.5 py-3 text-left min-w-[115px] whitespace-nowrap">Order</th>
                     <th scope="col" class="px-3.5 py-3 text-left min-w-[140px] whitespace-nowrap">Customer</th>

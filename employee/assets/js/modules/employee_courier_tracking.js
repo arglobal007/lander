@@ -3,7 +3,8 @@
  * FAANG Modular Architecture - Safe Buffer 70-120 Lines
  */
 
-let currentTrackData = null;
+window.currentTrackData = window.currentTrackData || null;
+window.escapeHtml = window.escapeHtml || (s => s ? String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;') : '');
 
 async function openLiveTrackingModal(query, provider) {
     const modal = document.getElementById('courierTrackModal');

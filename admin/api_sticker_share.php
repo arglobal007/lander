@@ -35,7 +35,14 @@ $idsParam = trim((string)($input['ids'] ?? ''));
 $statusParam = trim((string)($input['status'] ?? ''));
 $courierFilter = strtolower(trim((string)($input['provider'] ?? '')));
 
-$where = ["deleted_at IS NULL"];
+$activeTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
+if (!empty($_SESSION['employee_data']['tenant_id'])) {
+    $activeTenantId = (int)$_SESSION['employee_data']['tenant_id'];
+}
+if ($activeTenantId <= 0) $activeTenantId = 1;
+
+$tClause = ($activeTenantId > 1) ? "tenant_id = " . (int)$activeTenantId : "(tenant_id = 1 OR tenant_id IS NULL OR tenant_id = 0)";
+$where = ["deleted_at IS NULL", $tClause];
 $params = [];
 
 if ($idsParam !== '') {
@@ -78,6 +85,7 @@ $baseUrl = $proto . $host . $adminPath;
 
 $queryParams = [
     'token' => $token,
+    'tenant_id' => $activeTenantId,
 ];
 if ($idsParam !== '') {
     $queryParams['ids'] = $idsParam;

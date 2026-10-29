@@ -23,7 +23,15 @@ class BulkOrderService
             if (!baby_katha_table_has_column($pdo, 'bulk_import_logs', 'tenant_id')) {
                 $pdo->exec("ALTER TABLE bulk_import_logs ADD COLUMN tenant_id INT UNSIGNED NOT NULL DEFAULT 1 AFTER id, ADD INDEX idx_tenant (tenant_id)");
             }
-            $pdo->exec("ALTER TABLE orders ADD COLUMN IF NOT EXISTS assigned_employee_id INT NULL DEFAULT NULL, ADD COLUMN IF NOT EXISTS fb_page_id INT NULL DEFAULT NULL, ADD COLUMN IF NOT EXISTS fb_page_name VARCHAR(150) NULL DEFAULT NULL");
+            if (!baby_katha_table_has_column($pdo, 'orders', 'assigned_employee_id')) {
+                $pdo->exec("ALTER TABLE orders ADD COLUMN assigned_employee_id INT NULL DEFAULT NULL");
+            }
+            if (!baby_katha_table_has_column($pdo, 'orders', 'fb_page_id')) {
+                $pdo->exec("ALTER TABLE orders ADD COLUMN fb_page_id VARCHAR(100) NULL DEFAULT NULL AFTER assigned_employee_id");
+            }
+            if (!baby_katha_table_has_column($pdo, 'orders', 'fb_page_name')) {
+                $pdo->exec("ALTER TABLE orders ADD COLUMN fb_page_name VARCHAR(191) NULL DEFAULT NULL AFTER fb_page_id");
+            }
             $pdo->exec("ALTER TABLE orders MODIFY COLUMN status VARCHAR(50) NOT NULL DEFAULT 'processing'");
             $pdo->exec("CREATE TABLE IF NOT EXISTS order_notes (id INT AUTO_INCREMENT PRIMARY KEY, order_id INT, admin_id INT, note TEXT, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)");
         } catch (Throwable) {}

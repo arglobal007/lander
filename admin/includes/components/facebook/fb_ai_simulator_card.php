@@ -22,7 +22,7 @@ declare(strict_types=1);
 
     <div class="space-y-3 flex-1 flex flex-col text-xs">
         <div>
-            <label class="block font-semibold text-gray-700 mb-1">পেজ নির্বাচন:</label>
+            <label for="ai-sim-page-id" class="block font-semibold text-gray-700 mb-1">পেজ নির্বাচন:</label>
             <select id="ai-sim-page-id" class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2 font-medium">
                 <?php foreach ($pages as $p): ?>
                     <option value="<?= (int)$p['id'] ?>" <?= (!empty($activePage['id']) && $activePage['id'] == $p['id']) ? 'selected' : '' ?>><?= htmlspecialchars($p['name']) ?></option>
@@ -31,8 +31,8 @@ declare(strict_types=1);
         </div>
 
         <div>
-            <label class="block font-semibold text-gray-700 mb-1">কাস্টমারের মেসেজ:</label>
-            <input type="text" id="ai-test-query" placeholder="যেমন: ভাইয়া প্রোডাক্ট নিতে চাই, নাম: শাকিব, ফোন: 01712345678, ঠিকানা: মিরপুর ১০, ঢাকা" class="w-full border border-gray-300 rounded-lg p-2">
+            <label for="ai-test-query" class="block font-semibold text-gray-700 mb-1">কাস্টমারের মেসেজ:</label>
+            <input type="text" id="ai-test-query" autocomplete="off" placeholder="যেমন: ভাইয়া প্রোডাক্ট নিতে চাই, নাম: শাকিব, ফোন: 01712345678, ঠিকানা: মিরপুর ১০, ঢাকা" class="w-full border border-gray-300 rounded-lg p-2">
         </div>
 
         <!-- Quick Template Chips -->

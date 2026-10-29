@@ -26,7 +26,11 @@ try {
     switch ($action) {
         case 'get_pulse':
         default:
-            $targetTenant = !empty($payload['tenant_id']) ? (int)$payload['tenant_id'] : (function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1);
+            $currentAdmin = baby_katha_current_admin() ?? [];
+            $isSuperAdmin = !empty($currentAdmin['is_super_admin']) || ($currentAdmin['role'] ?? '') === 'super_admin';
+            $defaultTenant = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : (int)($currentAdmin['tenant_id'] ?? 1);
+            $targetTenant = ($isSuperAdmin && !empty($payload['tenant_id'])) ? (int)$payload['tenant_id'] : $defaultTenant;
+            if ($targetTenant <= 0) $targetTenant = 1;
             $pulse = CeoCockpitService::getExecutivePulse($pdo, $targetTenant);
             echo json_encode(['success' => true, 'pulse' => $pulse], JSON_UNESCAPED_UNICODE);
             break;

@@ -19,7 +19,7 @@ class CourierBatchSweeper
                            delivery_attempt, customer_name, customer_phone, total_amount, order_number, tenant_id
                     FROM orders
                     WHERE consignment_id IS NOT NULL AND consignment_id != ''
-                      AND LOWER(status) IN ('courier', 'shipped', 'assigned_for_delivery', 'processing')
+                      AND LOWER(status) IN ('courier', 'shipped', 'assigned_for_delivery', 'processing', 'pending', 'confirmed', 'new')
                       AND deleted_at IS NULL AND tenant_id = ?
                     ORDER BY (last_synced_at IS NULL) DESC, last_synced_at ASC, id DESC
                     LIMIT " . (int)$limit;
@@ -37,7 +37,7 @@ class CourierBatchSweeper
                        ) as rn
                 FROM orders
                 WHERE consignment_id IS NOT NULL AND consignment_id != ''
-                  AND LOWER(status) IN ('courier', 'shipped', 'assigned_for_delivery', 'processing')
+                  AND LOWER(status) IN ('courier', 'shipped', 'assigned_for_delivery', 'processing', 'pending', 'confirmed', 'new')
                   AND deleted_at IS NULL
             )
             SELECT id, courier_provider, consignment_id, status, courier_status, 

@@ -22,17 +22,17 @@ $modalProducts = $products ?? [];
         </div>
         <form onsubmit="event.preventDefault(); CrmActions.submitAddLead();" class="space-y-3 text-xs">
             <div>
-                <label class="block font-bold text-slate-700 mb-1">গ্রাহকের নাম:</label>
-                <input type="text" id="addLeadName" required placeholder="যেমন: আয়েশা সিদ্দিকা" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500 font-bold">
+                <label for="addLeadName" class="block font-bold text-slate-700 mb-1">গ্রাহকের নাম:</label>
+                <input type="text" id="addLeadName" name="add_lead_name" autocomplete="name" aria-label="গ্রাহকের নাম" required placeholder="যেমন: আয়েশা সিদ্দিকা" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500 font-bold">
             </div>
             <div class="grid grid-cols-2 gap-2">
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1">মোবাইল নম্বর:</label>
-                    <input type="tel" id="addLeadPhone" placeholder="017xxxxxxxx" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500 font-mono">
+                    <label for="addLeadPhone" class="block font-bold text-slate-700 mb-1">মোবাইল নম্বর:</label>
+                    <input type="tel" id="addLeadPhone" name="add_lead_phone" autocomplete="tel" aria-label="মোবাইল নম্বর" placeholder="017xxxxxxxx" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500 font-mono">
                 </div>
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1">চ্যানেল:</label>
-                    <select id="addLeadChannel" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500 font-bold">
+                    <label for="addLeadChannel" class="block font-bold text-slate-700 mb-1">চ্যানেল:</label>
+                    <select id="addLeadChannel" name="add_lead_channel" aria-label="চ্যানেল" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500 font-bold">
                         <option value="messenger">ফেসবুক মেসেঞ্জার</option>
                         <option value="whatsapp">হোয়াটসঅ্যাপ</option>
                         <option value="instagram">ইনস্টাগ্রাম</option>
@@ -42,8 +42,8 @@ $modalProducts = $products ?? [];
                 </div>
             </div>
             <div>
-                <label class="block font-bold text-slate-700 mb-1">টার্গেট পণ্য:</label>
-                <select id="addLeadProduct" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500 font-bold">
+                <label for="addLeadProduct" class="block font-bold text-slate-700 mb-1">টার্গেট পণ্য:</label>
+                <select id="addLeadProduct" name="add_lead_product" aria-label="টার্গেট পণ্য" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500 font-bold">
                     <?php foreach ($modalProducts as $p): ?>
                         <option value="<?= htmlspecialchars($p['name']) ?>" data-price="<?= $p['price'] ?>"><?= htmlspecialchars($p['name']) ?> (৳<?= $p['price'] ?>)</option>
                     <?php endforeach; ?>
@@ -51,12 +51,12 @@ $modalProducts = $products ?? [];
             </div>
             <div class="grid grid-cols-2 gap-2">
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1">সম্ভাব্য ভ্যালু (৳):</label>
-                    <input type="number" id="addLeadValue" value="890" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500 font-bold">
+                    <label for="addLeadValue" class="block font-bold text-slate-700 mb-1">সম্ভাব্য ভ্যালু (৳):</label>
+                    <input type="number" id="addLeadValue" name="add_lead_value" aria-label="সম্ভাব্য ভ্যালু" value="890" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500 font-bold">
                 </div>
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1">পাইপলাইন স্টেজ:</label>
-                    <select id="addLeadStage" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500 font-bold">
+                    <label for="addLeadStage" class="block font-bold text-slate-700 mb-1">পাইপলাইন স্টেজ:</label>
+                    <select id="addLeadStage" name="add_lead_stage" aria-label="পাইপলাইন স্টেজ" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500 font-bold">
                         <option value="new">📥 নতুন লিড</option>
                         <option value="contacted">💬 যোগাযোগ চলছে</option>
                         <option value="hot_followup" selected>🔥 হট ফলো-আপ</option>
@@ -64,8 +64,8 @@ $modalProducts = $products ?? [];
                 </div>
             </div>
             <div>
-                <label class="block font-bold text-slate-700 mb-1">নোট / বিস্তারিত:</label>
-                <textarea id="addLeadNote" rows="2" placeholder="কাস্টমারের পছন্দ, সাইজ বা কোনো বিশেষ চাহিদা..." class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500"></textarea>
+                <label for="addLeadNote" class="block font-bold text-slate-700 mb-1">নোট / বিস্তারিত:</label>
+                <textarea id="addLeadNote" name="add_lead_note" autocomplete="off" aria-label="নোট / বিস্তারিত" rows="2" placeholder="কাস্টমারের পছন্দ, সাইজ বা কোনো বিশেষ চাহিদা..." class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500"></textarea>
             </div>
             <button type="submit" class="w-full py-3 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-black rounded-2xl shadow-md transition active:scale-98 flex items-center justify-center gap-2">
                 <i class="fa-solid fa-plus"></i> <span>পাইপলাইনে যুক্ত করুন</span>
@@ -84,14 +84,14 @@ $modalProducts = $products ?? [];
             <button type="button" onclick="document.getElementById('modalCallback').classList.add('hidden')" class="w-7 h-7 rounded-full bg-slate-100 text-slate-400 hover:text-slate-700 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <form onsubmit="event.preventDefault(); CrmActions.submitCallback();" class="space-y-3 text-xs">
-            <input type="hidden" id="cbLeadId" value="0">
+            <input type="hidden" id="cbLeadId" name="cb_lead_id" value="0">
             <div>
-                <label class="block font-bold text-slate-700 mb-1">তারিখ ও সময়:</label>
-                <input type="datetime-local" id="cbDatetime" required class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500 font-bold">
+                <label for="cbDatetime" class="block font-bold text-slate-700 mb-1">তারিখ ও সময়:</label>
+                <input type="datetime-local" id="cbDatetime" name="cb_datetime" aria-label="তারিখ ও সময়" required class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500 font-bold">
             </div>
             <div>
-                <label class="block font-bold text-slate-700 mb-1">রিমাইন্ডার নোট:</label>
-                <input type="text" id="cbNote" placeholder="যেমন: শুক্রবারে ফ্রি থাকবেন, সাইজ কনফার্ম করবেন..." class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                <label for="cbNote" class="block font-bold text-slate-700 mb-1">রিমাইন্ডার নোট:</label>
+                <input type="text" id="cbNote" name="cb_note" autocomplete="off" aria-label="রিমাইন্ডার নোট" placeholder="যেমন: শুক্রবারে ফ্রি থাকবেন, সাইজ কনফার্ম করবেন..." class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500">
             </div>
             <button type="submit" class="w-full py-2.5 bg-purple-600 hover:bg-purple-700 text-white font-black rounded-2xl shadow transition flex items-center justify-center gap-2">
                 <i class="fa-solid fa-check"></i> <span>শিডিউল সেভ করুন</span>
@@ -111,16 +111,16 @@ $modalProducts = $products ?? [];
         </div>
         <form onsubmit="event.preventDefault(); CrmActions.submitBroadcast();" class="space-y-3 text-xs">
             <div>
-                <label class="block font-bold text-slate-700 mb-1">টার্গেট অডিয়েন্স:</label>
-                <select id="bcTargetStage" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500 font-bold">
+                <label for="bcTargetStage" class="block font-bold text-slate-700 mb-1">টার্গেট অডিয়েন্স:</label>
+                <select id="bcTargetStage" name="bc_target_stage" aria-label="টার্গেট অডিয়েন্স" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500 font-bold">
                     <option value="to_chase">🔥 To Chase বাস্কেট (ড্রপ-অফ লিড)</option>
                     <option value="hot_followup">🔥 হট ফলো-আপ লিডসমূহ</option>
                     <option value="contacted">💬 যোগাযোগ চলছে এমন লিডসমূহ</option>
                 </select>
             </div>
             <div>
-                <label class="block font-bold text-slate-700 mb-1">অফার বার্তা:</label>
-                <textarea id="bcOfferMessage" required rows="3" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500 font-bold">🎉 বিশেষ অফার: আজ রাত ১২টার মধ্যে অর্ডার করলেই ডেলিভারি সম্পূর্ণ ফ্রি! স্টক দ্রুত ফুরিয়ে যাচ্ছে, এখনি কনফার্ম করুন।</textarea>
+                <label for="bcOfferMessage" class="block font-bold text-slate-700 mb-1">অফার বার্তা:</label>
+                <textarea id="bcOfferMessage" name="bc_offer_message" autocomplete="off" aria-label="অফার বার্তা" required rows="3" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500 font-bold">🎉 বিশেষ অফার: আজ রাত ১২টার মধ্যে অর্ডার করলেই ডেলিভারি সম্পূর্ণ ফ্রি! স্টক দ্রুত ফুরিয়ে যাচ্ছে, এখনি কনফার্ম করুন।</textarea>
             </div>
             <button type="submit" id="btnSendBroadcast" class="w-full py-3 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-slate-950 font-black rounded-2xl shadow-lg transition active:scale-98 flex items-center justify-center gap-2">
                 <i class="fa-solid fa-paper-plane"></i> <span>ব্রডকাস্ট পুশ করুন</span>

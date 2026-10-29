@@ -75,9 +75,9 @@ function addManualProductRow() {
     ).join('');
 
     row.innerHTML = `
-        <div class="col-span-6"><select onchange="onManualProductChange(this)" class="mo-prod-select w-full px-2 py-1.5 border border-gray-200 dark:border-slate-700 rounded-lg text-xs font-medium bg-gray-50 dark:bg-slate-850 dark:text-gray-100 focus:bg-white dark:focus:bg-slate-800 focus:outline-none">${optionsHtml || '<option value="0">কোনো পণ্য নেই</option>'}</select></div>
-        <div class="col-span-2"><input type="number" value="1" min="1" oninput="recalcManualOrderTotal()" title="পরিমাণ" class="mo-prod-qty w-full px-2 py-1.5 border border-gray-200 dark:border-slate-700 rounded-lg text-xs text-center font-bold dark:bg-slate-850 dark:text-gray-100"></div>
-        <div class="col-span-3"><input type="number" value="${defaultPrice}" min="0" oninput="recalcManualOrderTotal()" title="একক মূল্য (৳)" class="mo-prod-price w-full px-2 py-1.5 border border-gray-200 dark:border-slate-700 rounded-lg text-xs font-semibold text-right dark:bg-slate-850 dark:text-gray-100"></div>
+        <div class="col-span-6"><select onchange="onManualProductChange(this)" aria-label="পণ্য নির্বাচন করুন" class="mo-prod-select w-full px-2 py-1.5 border border-gray-200 dark:border-slate-700 rounded-lg text-xs font-medium bg-gray-50 dark:bg-slate-850 dark:text-gray-100 focus:bg-white dark:focus:bg-slate-800 focus:outline-none">${optionsHtml || '<option value="0">কোনো পণ্য নেই</option>'}</select></div>
+        <div class="col-span-2"><input type="number" value="1" min="1" aria-label="পরিমাণ" oninput="recalcManualOrderTotal()" title="পরিমাণ" class="mo-prod-qty w-full px-2 py-1.5 border border-gray-200 dark:border-slate-700 rounded-lg text-xs text-center font-bold dark:bg-slate-850 dark:text-gray-100"></div>
+        <div class="col-span-3"><input type="number" value="${defaultPrice}" min="0" aria-label="একক মূল্য" oninput="recalcManualOrderTotal()" title="একক মূল্য (৳)" class="mo-prod-price w-full px-2 py-1.5 border border-gray-200 dark:border-slate-700 rounded-lg text-xs font-semibold text-right dark:bg-slate-850 dark:text-gray-100"></div>
         <div class="col-span-1 text-right"><button type="button" onclick="removeManualProductRow(this)" class="w-6 h-6 rounded-lg text-gray-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-slate-700 inline-flex items-center justify-center transition" title="মুছুন"><i class="fas fa-trash-alt text-[10px]"></i></button></div>`;
     container.appendChild(row);
     recalcManualOrderTotal();
@@ -143,7 +143,7 @@ function submitManualOrder() {
         district: getVal('moDistrict'), thana: getVal('moThana'),
         landing_page_id: Number(getVal('moLandingPage') || 0), fb_page_id: Number(getVal('moFbPage') || 0),
         status: getVal('moStatus') || 'processing', size: getVal('moSize'), color: getVal('moColor'),
-        shipping_charge: Number(getVal('moShippingCharge') || 60), discount_amount: Number(getVal('moDiscount') || 0),
+        shipping_charge: Number(getVal('moShippingCharge') || 0), discount_amount: Number(getVal('moDiscount') || 0),
         note: getVal('moNote'), items
     };
 

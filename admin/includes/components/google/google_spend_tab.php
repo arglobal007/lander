@@ -59,13 +59,14 @@ $recentSpends = GoogleAdsService::getRecentSpendEntries($tenantId, 15);
         </div>
 
         <form method="POST" action="google_hub.php?action=save_google_spend" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+            <?= baby_katha_csrf_field() ?>
             <div>
-                <label class="block font-bold text-slate-700 mb-1">খরচের তারিখ *</label>
-                <input type="date" name="spend_date" value="<?= date('Y-m-d') ?>" required class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono focus:ring-2 focus:ring-amber-500">
+                <label for="g_spend_date" class="block font-bold text-slate-700 mb-1">খরচের তারিখ *</label>
+                <input type="date" id="g_spend_date" aria-label="খরচের তারিখ" name="spend_date" value="<?= date('Y-m-d') ?>" required class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono focus:ring-2 focus:ring-amber-500">
             </div>
             <div>
-                <label class="block font-bold text-slate-700 mb-1">ক্যাম্পেইনের নাম *</label>
-                <select name="campaign_name" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-amber-500">
+                <label for="g_campaign_name" class="block font-bold text-slate-700 mb-1">ক্যাম্পেইনের নাম *</label>
+                <select id="g_campaign_name" aria-label="ক্যাম্পেইনের নাম" name="campaign_name" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-amber-500">
                     <option value="বেবি প্যান্ট ডায়াপার - Search Boost">বেবি প্যান্ট ডায়াপার - Search Boost</option>
                     <option value="সরিষার বালিশ - Google Search">সরিষার বালিশ - Google Search</option>
                     <option value="নকশী কাঁথা কম্বো - Search Campaign">নকশী কাঁথা কম্বো - Search Campaign</option>
@@ -73,12 +74,12 @@ $recentSpends = GoogleAdsService::getRecentSpendEntries($tenantId, 15);
                 </select>
             </div>
             <div>
-                <label class="block font-bold text-slate-700 mb-1">খরচ (USD $) *</label>
-                <input type="number" step="0.01" name="amount_usd" x-model="spendUsd" placeholder="যেমন: 5.00" required class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono font-bold focus:ring-2 focus:ring-amber-500">
+                <label for="g_amount_usd" class="block font-bold text-slate-700 mb-1">খরচ (USD $) *</label>
+                <input type="number" id="g_amount_usd" aria-label="খরচ (USD $)" step="0.01" name="amount_usd" x-model="spendUsd" placeholder="যেমন: 5.00" required class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono font-bold focus:ring-2 focus:ring-amber-500">
             </div>
             <div>
-                <label class="block font-bold text-slate-700 mb-1">সমপরিমাণ BDT (৳)</label>
-                <input type="number" step="0.01" name="amount_bdt" :value="spendBdt" readonly class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono font-black text-amber-700">
+                <label for="g_amount_bdt" class="block font-bold text-slate-700 mb-1">সমপরিমাণ BDT (৳)</label>
+                <input type="number" id="g_amount_bdt" aria-label="সমপরিমাণ BDT (৳)" step="0.01" name="amount_bdt" :value="spendBdt" readonly class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono font-black text-amber-700">
                 <input type="hidden" name="exchange_rate" value="123.00">
             </div>
             <div class="flex items-end">

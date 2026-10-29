@@ -93,16 +93,28 @@ class CourierDispatchService
                     if ($cityId <= 0) $cityId = (int)$geo['city_id'];
                     if ($zoneId <= 0) $zoneId = (int)$geo['zone_id'];
                 }
+                $recipName = trim((string)($order['customer_name'] ?? ''));
+                if ($recipName === '' || preg_match('/^[\s\-_.,;:|]+$/', $recipName)) $recipName = 'Customer';
+                $recipAddress = trim((string)($order['shipping_address'] ?? ''));
+                if (mb_strlen($recipAddress) < 10) {
+                    $extraLoc = trim(($order['thana'] ?? '') . ', ' . ($order['district'] ?? ''));
+                    if ($extraLoc !== '') $recipAddress = trim($recipAddress . ', ' . $extraLoc);
+                    if (mb_strlen($recipAddress) < 10) $recipAddress = 'Address: ' . $recipAddress;
+                }
+                if (mb_strlen($recipAddress) > 240) $recipAddress = mb_substr($recipAddress, 0, 240);
+                $itemDesc = trim((string)($order['item_desc'] ?: 'Product'));
+                if (mb_strlen($itemDesc) > 200) $itemDesc = mb_substr($itemDesc, 0, 195) . '...';
+
                 $payload = [
                     'merchant_order_id' => $invoice,
-                    'recipient_name'    => (string)$order['customer_name'],
+                    'recipient_name'    => $recipName,
                     'recipient_phone'   => $phone,
-                    'recipient_address' => (string)($order['shipping_address'] ?? 'Dhaka'),
+                    'recipient_address' => $recipAddress,
                     'recipient_city'    => $cityId > 0 ? $cityId : 1,
                     'recipient_zone'    => $zoneId > 0 ? $zoneId : 1,
                     'amount_to_collect' => (int)round((float)$order['total_amount']),
                     'item_quantity'     => max(1, (int)($order['total_qty'] ?? 1)),
-                    'item_description'  => (string)($order['item_desc'] ?: 'Product'),
+                    'item_description'  => $itemDesc,
                     'delivery_type'     => 48, 'item_type' => 2,
                 ];
                 if ($tStore > 0) $payload['store_id'] = $tStore;
@@ -129,10 +141,18 @@ class CourierDispatchService
         if ($phone !== '' && strlen($phone) >= 11) {
             try {
                 $cleanP = substr(preg_replace('/\D+/', '', $phone), -11);
-                $syncStmt = $pdo->prepare("UPDATE orders SET status = 'courier', courier_provider = :prov, consignment_id = :cid, courier_tracking_code = :tcode, courier_status = :cstat, courier_fee = :fee, delivery_attempt = 0, dispatched_at = NOW(), notes = CONCAT(COALESCE(notes, ''), '\n[Auto-Reconciled: ', :cid_note, ']') WHERE deleted_at IS NULL AND id != :id AND status IN ('pending', 'new', 'processing', 'confirmed') AND (consignment_id IS NULL OR consignment_id = '') AND RIGHT(REGEXP_REPLACE(customer_phone, '[^0-9]', ''), 11) = :clean_phone");
-                $syncStmt->execute(['prov' => $provider, 'cid' => $cid, 'tcode' => $trackingCode, 'cstat' => $courierStatus, 'fee' => $fee, 'cid_note' => $cid, 'id' => $orderId, 'clean_phone' => $cleanP]);
+                $tCond = ($orderTenantId > 1) ? "tenant_id = :tid" : "(tenant_id = 1 OR tenant_id IS NULL OR tenant_id = 0)";
+                $syncParams = ['prov' => $provider, 'cid' => $cid, 'tcode' => $trackingCode, 'cstat' => $courierStatus, 'fee' => $fee, 'cid_note' => $cid, 'id' => $orderId, 'clean_phone' => $cleanP];
+                if ($orderTenantId > 1) $syncParams['tid'] = $orderTenantId;
+                $syncStmt = $pdo->prepare("UPDATE orders SET status = 'courier', courier_provider = :prov, consignment_id = :cid, courier_tracking_code = :tcode, courier_status = :cstat, courier_fee = :fee, delivery_attempt = 0, dispatched_at = NOW(), notes = CONCAT(COALESCE(notes, ''), '\n[Auto-Reconciled: ', :cid_note, ']') WHERE deleted_at IS NULL AND id != :id AND {$tCond} AND status IN ('pending', 'new', 'processing', 'confirmed') AND created_at >= DATE_SUB(NOW(), INTERVAL 48 HOUR) AND (consignment_id IS NULL OR consignment_id = '') AND RIGHT(REGEXP_REPLACE(customer_phone, '[^0-9]', ''), 11) = :clean_phone");
+                $syncStmt->execute($syncParams);
             } catch (Throwable $e) {}
         }
+
+        try {
+            require_once __DIR__ . '/fast_transient_cache.php';
+            FastTransientCache::forgetTenant($orderTenantId);
+        } catch (Throwable $e) {}
 
         try {
             require_once __DIR__ . '/sync_webhook_dispatcher.php';

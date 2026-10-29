@@ -39,30 +39,30 @@ declare(strict_types=1);
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Customer Name <span class="text-rose-500">*</span></label>
-                        <input type="text" id="adminEditCustomerName" required class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-orange-400 focus:outline-none font-medium">
+                        <label for="adminEditCustomerName" class="block font-semibold text-slate-700 mb-1">Customer Name <span class="text-rose-500">*</span></label>
+                        <input type="text" id="adminEditCustomerName" name="customer_name" autocomplete="name" required class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-orange-400 focus:outline-none font-medium">
                     </div>
                     <div>
-                        <label class="block font-semibold text-slate-700 mb-1">Phone Number <span class="text-rose-500">*</span></label>
-                        <input type="tel" id="adminEditCustomerPhone" required maxlength="14" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white font-mono focus:ring-2 focus:ring-orange-400 focus:outline-none font-bold">
+                        <label for="adminEditCustomerPhone" class="block font-semibold text-slate-700 mb-1">Phone Number <span class="text-rose-500">*</span></label>
+                        <input type="tel" id="adminEditCustomerPhone" name="customer_phone" autocomplete="tel" required maxlength="14" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white font-mono focus:ring-2 focus:ring-orange-400 focus:outline-none font-bold">
                     </div>
                 </div>
                 <div>
-                    <label class="block font-semibold text-slate-700 mb-1">Delivery Address <span class="text-rose-500">*</span></label>
-                    <textarea id="adminEditShippingAddress" rows="2" required class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-orange-400 focus:outline-none font-medium leading-relaxed"></textarea>
+                    <label for="adminEditShippingAddress" class="block font-semibold text-slate-700 mb-1">Delivery Address <span class="text-rose-500">*</span></label>
+                    <textarea id="adminEditShippingAddress" name="shipping_address" autocomplete="street-address" rows="2" required class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-orange-400 focus:outline-none font-medium leading-relaxed"></textarea>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-0.5">
                     <div>
-                        <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Size (if any)</label>
-                        <input type="text" id="adminEditCustomerSize" placeholder="e.g. XL / Free" class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg bg-white">
+                        <label for="adminEditCustomerSize" class="block text-[10px] font-semibold text-slate-600 mb-0.5">Size (if any)</label>
+                        <input type="text" id="adminEditCustomerSize" name="size" autocomplete="off" placeholder="e.g. XL / Free" class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg bg-white">
                     </div>
                     <div>
-                        <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Color (if any)</label>
-                        <input type="text" id="adminEditCustomerColor" placeholder="e.g. Blue / Black" class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg bg-white">
+                        <label for="adminEditCustomerColor" class="block text-[10px] font-semibold text-slate-600 mb-0.5">Color (if any)</label>
+                        <input type="text" id="adminEditCustomerColor" name="color" autocomplete="off" placeholder="e.g. Blue / Black" class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg bg-white">
                     </div>
                     <div>
-                        <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Special Note</label>
-                        <input type="text" id="adminEditCustomerNote" placeholder="e.g. Call before delivery" class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg bg-white">
+                        <label for="adminEditCustomerNote" class="block text-[10px] font-semibold text-slate-600 mb-0.5">Special Note</label>
+                        <input type="text" id="adminEditCustomerNote" name="note" autocomplete="off" placeholder="e.g. Call before delivery" class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg bg-white">
                     </div>
                 </div>
             </div>
@@ -87,10 +87,10 @@ declare(strict_types=1);
             <div class="bg-white rounded-xl p-3.5 border border-slate-200 space-y-3 shadow-2xs">
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
-                        <label class="block font-semibold text-slate-700 mb-1">
+                        <label for="adminEditShippingCharge" class="block font-semibold text-slate-700 mb-1">
                             <i class="fa-solid fa-truck text-indigo-500 mr-1"></i> Delivery Charge (৳)
                         </label>
-                        <input type="number" id="adminEditShippingCharge" value="60" min="0" oninput="recalcAdminEditOrderTotal()" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg font-bold text-slate-800 text-sm focus:ring-2 focus:ring-indigo-400">
+                        <input type="number" id="adminEditShippingCharge" name="shipping_charge" autocomplete="off" value="60" min="0" oninput="recalcAdminEditOrderTotal()" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg font-bold text-slate-800 text-sm focus:ring-2 focus:ring-indigo-400">
                         <div class="flex gap-1 mt-1.5">
                             <button type="button" onclick="setAdminEditDeliveryFee(0)" class="px-2 py-0.5 bg-slate-100 hover:bg-slate-200 rounded text-[10px] font-semibold text-slate-700 cursor-pointer">Free (৳0)</button>
                             <button type="button" onclick="setAdminEditDeliveryFee(60)" class="px-2 py-0.5 bg-indigo-50 hover:bg-indigo-100 rounded text-[10px] font-semibold text-indigo-700 cursor-pointer">Dhaka (৳60)</button>
@@ -99,18 +99,18 @@ declare(strict_types=1);
                     </div>
 
                     <div>
-                        <label class="block font-semibold text-slate-700 mb-1">
+                        <label for="adminEditDiscountAmount" class="block font-semibold text-slate-700 mb-1">
                             <i class="fa-solid fa-gift text-rose-500 mr-1"></i> Discount (৳)
                         </label>
-                        <input type="number" id="adminEditDiscountAmount" value="0" min="0" oninput="recalcAdminEditOrderTotal()" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg font-bold text-rose-600 text-sm focus:ring-2 focus:ring-rose-400">
+                        <input type="number" id="adminEditDiscountAmount" name="discount" autocomplete="off" value="0" min="0" oninput="recalcAdminEditOrderTotal()" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg font-bold text-rose-600 text-sm focus:ring-2 focus:ring-rose-400">
                         <p class="text-[10px] text-slate-400 mt-1.5">Special call confirmation discount</p>
                     </div>
 
                     <div>
-                        <label class="block font-semibold text-slate-700 mb-1">
+                        <label for="adminEditOrderStatus" class="block font-semibold text-slate-700 mb-1">
                             <i class="fa-solid fa-flag text-amber-500 mr-1"></i> Order Status
                         </label>
-                        <select id="adminEditOrderStatus" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg font-bold bg-indigo-50 text-indigo-900 text-xs focus:ring-2 focus:ring-orange-400">
+                        <select id="adminEditOrderStatus" name="status" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg font-bold bg-indigo-50 text-indigo-900 text-xs focus:ring-2 focus:ring-orange-400">
                             <option value="processing" selected>Processing (Confirmed)</option>
                             <option value="on_hold">On Hold</option>
                             <option value="pending">Pending (New)</option>

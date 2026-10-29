@@ -86,7 +86,7 @@ function admin_get_nav_groups(int $pendingOrdersCount = 0): array
                 ['key' => 'nav_fraud_disputes',     'label' => $t('Claims & Disputes', 'কুরিয়ার বিরোধ'),    'icon' => 'fa-solid fa-scale-balanced',     'href' => 'fraud_disputes.php',     'match' => ['fraud_disputes.php'], 'box' => 'bg-rose-50 text-rose-600 border border-rose-200/60'],
                 ['key' => 'nav_courier_remittance', 'label' => $t('Remittance Hub', 'কুরিয়ার রেম্যাটেন্স'), 'icon' => 'fa-solid fa-money-check-dollar', 'href' => 'courier_remittance.php', 'match' => ['courier_remittance.php', 'courier_reconciliation.php'], 'box' => 'bg-emerald-50 text-emerald-600 border border-emerald-200/60'],
                 ['key' => 'nav_courier_ledger',     'label' => $t('Courier Ledger', 'কুরিয়ার লেজার'),      'icon' => 'fa-solid fa-wallet',             'href' => 'courier_ledger.php',     'match' => ['courier_ledger.php'], 'box' => 'bg-amber-50 text-amber-600 border border-amber-200/60'],
-                ['key' => 'nav_courier_settings',   'label' => $t('Courier Settings', 'কুরিয়ার সেটিংস'),   'icon' => 'fa-solid fa-sliders',            'href' => 'currire.php',            'match' => ['currire.php'], 'box' => 'bg-slate-100 text-slate-600 border border-slate-200/60'],
+                ['key' => 'nav_courier_settings',   'label' => $t('Courier Settings', 'কুরিয়ার সেটিংস'),   'icon' => 'fa-solid fa-sliders',            'href' => 'courier_merchant.php?open_settings=1', 'match' => ['courier_merchant.php', 'currire.php'], 'box' => 'bg-slate-100 text-slate-600 border border-slate-200/60'],
             ]
         ],
         'grp_products' => [

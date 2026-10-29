@@ -159,7 +159,8 @@ if ($priCStat === 'delivered' || $priStatusNorm === 'delivered') {
                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>">
                     <input type="hidden" name="action" value="assign_employee">
                     <input type="hidden" name="target_order_id" value="<?= (int)($c['pri_id'] ?? 0) ?>">
-                    <select name="employee_id" class="text-[10px] bg-white border border-slate-200 rounded-lg px-2 py-1 text-slate-700 font-semibold flex-1 focus:outline-none focus:border-orange-500">
+                    <label for="emp-assign-pri-<?= (int)($c['pri_id'] ?? 0) ?>" class="sr-only">কর্মী নির্বাচন করুন</label>
+                    <select id="emp-assign-pri-<?= (int)($c['pri_id'] ?? 0) ?>" name="employee_id" aria-label="কর্মী নির্বাচন করুন" class="text-[10px] bg-white border border-slate-200 rounded-lg px-2 py-1 text-slate-700 font-semibold flex-1 focus:outline-none focus:border-orange-500">
                         <option value="">-- কর্মী নির্বাচন করুন --</option>
                         <?php foreach ($activeEmployees as $emp): ?>
                             <option value="<?= (int)$emp['id'] ?>" <?= (!empty($c['pri_assigned_name']) && $c['pri_assigned_name'] === $emp['name']) ? 'selected' : '' ?>>
@@ -234,7 +235,8 @@ if ($priCStat === 'delivered' || $priStatusNorm === 'delivered') {
                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>">
                     <input type="hidden" name="action" value="assign_employee">
                     <input type="hidden" name="target_order_id" value="<?= (int)($c['dup_id'] ?? 0) ?>">
-                    <select name="employee_id" class="text-[10px] bg-white border border-rose-200 rounded-lg px-2 py-1 text-slate-700 font-semibold flex-1 focus:outline-none focus:border-orange-500">
+                    <label for="emp-assign-dup-<?= (int)($c['dup_id'] ?? 0) ?>" class="sr-only">কর্মী নির্বাচন করুন</label>
+                    <select id="emp-assign-dup-<?= (int)($c['dup_id'] ?? 0) ?>" name="employee_id" aria-label="কর্মী নির্বাচন করুন" class="text-[10px] bg-white border border-rose-200 rounded-lg px-2 py-1 text-slate-700 font-semibold flex-1 focus:outline-none focus:border-orange-500">
                         <option value="">-- কর্মী নির্বাচন করুন --</option>
                         <?php foreach ($activeEmployees as $emp): ?>
                             <option value="<?= (int)$emp['id'] ?>" <?= (!empty($c['dup_assigned_name']) && $c['dup_assigned_name'] === $emp['name']) ? 'selected' : '' ?>>

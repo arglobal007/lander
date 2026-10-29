@@ -62,7 +62,15 @@ const AdminEmployeesDashboard = (() => {
             .then(html => {
                 if (reqId !== activeDashboardRequestId) return;
                 const { content: c, subtitle: s } = getElements();
-                if (c) c.innerHTML = html;
+                if (c) {
+                    c.innerHTML = html;
+                    c.querySelectorAll('script').forEach(oldScript => {
+                        const newScript = document.createElement('script');
+                        Array.from(oldScript.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value));
+                        newScript.textContent = oldScript.textContent;
+                        oldScript.parentNode.replaceChild(newScript, oldScript);
+                    });
+                }
                 if (s) s.textContent = email || 'Latest orders loaded.';
             })
             .catch(() => {

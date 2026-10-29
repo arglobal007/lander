@@ -37,7 +37,7 @@
                     <?php endforeach; ?>
                 </select>
 
-                <select id="fb-emp-picker" name="employee_id" onchange="this.form.submit()" class="text-xs bg-gray-50 border border-gray-300 rounded-lg px-2.5 py-1.5 focus:ring-2 focus:ring-blue-500 font-medium">
+                <select id="fb-emp-picker" name="employee_id" aria-label="কর্মী ফিল্টার" onchange="this.form.submit()" class="text-xs bg-gray-50 border border-gray-300 rounded-lg px-2.5 py-1.5 focus:ring-2 focus:ring-blue-500 font-medium">
                     <option value="">-- সকল কর্মী (All Employees) --</option>
                     <?php foreach ($allEmployees ?? [] as $emp): ?>
                         <option value="<?= (int)$emp['id'] ?>" <?= ($activeEmployeeId === (int)$emp['id']) ? 'selected' : '' ?>>

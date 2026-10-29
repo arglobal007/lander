@@ -64,6 +64,7 @@ declare(strict_types=1);
                     </span>
                     <div class="flex items-center gap-1.5">
                         <form method="POST">
+                            <?= baby_katha_csrf_field() ?>
                             <input type="hidden" name="action" value="toggle">
                             <input type="hidden" name="id" value="<?= (int)($c['id'] ?? 0) ?>">
                             <button type="submit" class="px-2.5 py-1 text-xs font-bold rounded-lg transition <?= !empty($c['is_active']) ? 'text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200' : 'text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200' ?>" title="<?= !empty($c['is_active']) ? 'বন্ধ করুন' : 'চালু করুন' ?>">
@@ -71,6 +72,7 @@ declare(strict_types=1);
                             </button>
                         </form>
                         <form method="POST" onsubmit="return confirm('এই কুপনটি ডিলিট করতে চান?');">
+                            <?= baby_katha_csrf_field() ?>
                             <input type="hidden" name="action" value="delete">
                             <input type="hidden" name="id" value="<?= (int)($c['id'] ?? 0) ?>">
                             <button type="submit" class="px-2.5 py-1 text-xs font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-lg border border-rose-200 transition cursor-pointer">
@@ -135,6 +137,7 @@ declare(strict_types=1);
                     <td class="py-3 px-4 text-right">
                         <div class="flex items-center justify-end gap-1.5">
                             <form method="POST">
+                                <?= baby_katha_csrf_field() ?>
                                 <input type="hidden" name="action" value="toggle">
                                 <input type="hidden" name="id" value="<?= (int)($c['id'] ?? 0) ?>">
                                 <button type="submit" class="p-1.5 text-xs font-semibold rounded-lg <?= !empty($c['is_active']) ? 'text-amber-700 bg-amber-50 hover:bg-amber-100' : 'text-emerald-700 bg-emerald-50 hover:bg-emerald-100' ?>" title="<?= !empty($c['is_active']) ? 'বন্ধ করুন' : 'চালু করুন' ?>">
@@ -142,6 +145,7 @@ declare(strict_types=1);
                             </button>
                             </form>
                             <form method="POST" onsubmit="return confirm('এই কুপনটি ডিলিট করতে চান?');">
+                                <?= baby_katha_csrf_field() ?>
                                 <input type="hidden" name="action" value="delete">
                                 <input type="hidden" name="id" value="<?= (int)($c['id'] ?? 0) ?>">
                                 <button type="submit" class="p-1.5 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-lg">

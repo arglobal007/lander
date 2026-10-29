@@ -41,7 +41,15 @@ class CourierMerchantGateway
             $trackingCode = (string)($orderData['merchant_order_id'] ?? $cid);
 
             if ($existingId) {
-                $pdo->prepare("UPDATE orders SET courier_status = ?, courier_provider = 'pathao' WHERE id = ?")->execute([$liveStatus, $existingId]);
+                $targetStatus = 'courier';
+                if (in_array($liveStatus, ['delivered', 'partial_delivered'], true)) {
+                    $targetStatus = 'delivered';
+                } elseif (in_array($liveStatus, ['cancelled', 'returned', 'return', 'return_received'], true)) {
+                    $targetStatus = ($liveStatus === 'return_received') ? 'return_received' : 'returned';
+                } elseif (in_array($liveStatus, ['assigned_for_delivery', 'out_for_delivery', 'delivering'], true)) {
+                    $targetStatus = 'assigned_for_delivery';
+                }
+                $pdo->prepare("UPDATE orders SET status = ?, courier_status = ?, courier_provider = 'pathao', dispatched_at = COALESCE(dispatched_at, NOW()), last_synced_at = NOW() WHERE id = ?")->execute([$targetStatus, $liveStatus, $existingId]);
                 $orderId = (int)$existingId;
             } else {
                 $ordNum = 'PT-' . $tenantId . '-' . time() . '-' . rand(100, 999);
@@ -51,6 +59,10 @@ class CourierMerchantGateway
             }
 
             CourierDispatchService::logAction($pdo, $orderId, 'pathao', $cid, $trackingCode, 'import_consignment', $liveStatus, $actor);
+            try {
+                require_once __DIR__ . '/fast_transient_cache.php';
+                FastTransientCache::forgetTenant($tenantId);
+            } catch (Throwable $e) {}
             return [
                 'success' => true, 'order_id' => $orderId, 'consignment_id' => $cid,
                 'status' => $liveStatus, 'message' => "কনসাইনমেন্ট {$cid} সফলভাবে মার্চেন্ট প্যানেলে যুক্ত ও সিঙ্ক হয়েছে!",
@@ -138,7 +150,19 @@ class CourierMerchantGateway
             $ins->execute([$tenantId, $orderNum, $name, $phone, $address, $address, $cod, $provider, $cid, $tcode, $deliveryFee]);
             $orderId = (int)$pdo->lastInsertId();
 
+            if ($phone !== '' && strlen($phone) >= 11) {
+                try {
+                    $cleanP = substr($phone, -11);
+                    $syncStmt = $pdo->prepare("UPDATE orders SET status = 'courier', courier_provider = :prov, consignment_id = :cid, courier_tracking_code = :tcode, courier_status = 'in_transit', courier_fee = :fee, delivery_attempt = 0, dispatched_at = NOW(), notes = CONCAT(COALESCE(notes, ''), '\n[Auto-Reconciled: ', :cid_note, ']') WHERE deleted_at IS NULL AND id != :id AND status IN ('pending', 'new', 'processing', 'confirmed') AND (consignment_id IS NULL OR consignment_id = '') AND RIGHT(REGEXP_REPLACE(customer_phone, '[^0-9]', ''), 11) = :clean_phone");
+                    $syncStmt->execute(['prov' => $provider, 'cid' => $cid, 'tcode' => $tcode, 'fee' => $deliveryFee, 'cid_note' => $cid, 'id' => $orderId, 'clean_phone' => $cleanP]);
+                } catch (Throwable $e) {}
+            }
+
             CourierDispatchService::logAction($pdo, $orderId, $provider, $cid, $tcode, 'create_parcel', 'in_transit', $actor);
+            try {
+                require_once __DIR__ . '/fast_transient_cache.php';
+                FastTransientCache::forgetTenant($tenantId);
+            } catch (Throwable $e) {}
 
             return [
                 'success' => true,

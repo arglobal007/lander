@@ -25,7 +25,7 @@ declare(strict_types=1);
                             <form id="fraudCheckForm" class="space-y-4">
                                 <div>
                                     <label for="fraudPhone" class="block text-sm font-medium text-slate-700">Phone Number</label>
-                                    <input type="text" id="fraudPhone" name="phone" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" placeholder="01XXXXXXXXX" required>
+                                    <input type="tel" id="fraudPhone" name="phone" autocomplete="tel" class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" placeholder="01XXXXXXXXX" required>
                                 </div>
                                 <div id="fraudResult" class="hidden rounded-md bg-slate-50 p-4 text-sm">
                                     <!-- Results will be injected here -->

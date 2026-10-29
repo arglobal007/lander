@@ -16,11 +16,14 @@ class BulkOrderImporter
         $dupAction = $batchMeta['duplicate_action'] ?? 'allow';
         $defaultProductId = (int)($batchMeta['default_product_id'] ?? 0);
         $landingPageId = !empty($batchMeta['landing_page_id']) ? (int)$batchMeta['landing_page_id'] : null;
+        $tenantId = max(1, (int)($batchMeta['tenant_id'] ?? $actor['tenant_id'] ?? (function_exists('baby_katha_current_tenant_id') ? baby_katha_current_tenant_id() : 1)));
+        $tCond = BulkOrderService::getTenantClause('', $tenantId);
+
         $fbPageId = !empty($batchMeta['fb_page_id']) ? (int)$batchMeta['fb_page_id'] : null;
         $fbPageName = null;
         if ($fbPageId !== null && $fbPageId > 0) {
             try {
-                $fStmt = $pdo->prepare('SELECT id, name FROM fb_pages WHERE id = ? LIMIT 1');
+                $fStmt = $pdo->prepare("SELECT id, name FROM fb_pages WHERE id = ? AND {$tCond} LIMIT 1");
                 $fStmt->execute([$fbPageId]);
                 $fbRow = $fStmt->fetch(PDO::FETCH_ASSOC);
                 $fbPageName = $fbRow ? (string)($fbRow['name'] ?? '') : null;
@@ -32,8 +35,6 @@ class BulkOrderImporter
         $defaultStatus = !empty($batchMeta['default_status']) ? trim((string)$batchMeta['default_status']) : (!empty($batchMeta['status']) ? trim((string)$batchMeta['status']) : 'processing');
         $courierProvider = strtolower(trim((string)($batchMeta['courier_provider'] ?? 'steadfast')));
         $batchCode = 'BAT-' . date('Ymd-His') . '-' . mt_rand(100, 999);
-        $tenantId = max(1, (int)($batchMeta['tenant_id'] ?? $actor['tenant_id'] ?? (function_exists('baby_katha_current_tenant_id') ? baby_katha_current_tenant_id() : 1)));
-        $tCond = BulkOrderService::getTenantClause('', $tenantId);
 
         $sourceFilename = 'bulk_wizard'; $sourceLabel = 'মেগা বাল্ক পেস্ট';
         if ($landingPageId !== null && $landingPageId > 0) {
@@ -97,6 +98,11 @@ class BulkOrderImporter
                 if ($note !== '') $audit[] = "নোট: {$note}";
                 $noteStmt->execute(['order_id' => $orderId, 'admin_id' => 1, 'note' => implode(' | ', $audit)]);
                 $pdo->commit();
+
+                try {
+                    require_once __DIR__ . '/sync_webhook_dispatcher.php';
+                    SyncWebhookDispatcher::triggerOrder($pdo, 'order.created', (int)$orderId, ['source' => 'bulk_mega_paste', 'batch_code' => $batchCode]);
+                } catch (Throwable) {}
 
                 if ($defaultStatus === 'push_courier') {
                     try { CourierDispatchService::pushOrderToCourier($pdo, $orderId, $courierProvider, ['note' => $note], (string)($actor['name'] ?? 'Admin')); } catch (Throwable) {}

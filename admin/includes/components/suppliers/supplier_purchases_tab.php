@@ -19,18 +19,19 @@ if (!isset($suppliers) || !isset($productsList) || !isset($recentPurchases)) {
             <i class="fa-solid fa-cart-flatbed text-orange-600"></i> নতুন পারচেজ চালান এন্ট্রি (স্টক স্বয়ংক্রিয়ভাবে বৃদ্ধি পাবে)
         </h2>
         <form method="POST" class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            <?= baby_katha_csrf_field() ?>
             <input type="hidden" name="action" value="add_purchase">
             <div class="sm:col-span-2">
-                <label class="block text-[11px] font-semibold text-slate-600 mb-1">সাপ্লায়ার বাছাই করুন</label>
-                <select name="supplier_id" required class="w-full text-xs font-semibold px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none">
+                <label for="poSupplierId" class="block text-[11px] font-semibold text-slate-600 mb-1">সাপ্লায়ার বাছাই করুন</label>
+                <select name="supplier_id" id="poSupplierId" required aria-label="সাপ্লায়ার বাছাই করুন" class="w-full text-xs font-semibold px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none">
                     <?php foreach ($suppliers as $s): ?>
                         <option value="<?= $s['id'] ?>"><?= htmlspecialchars($s['name']) ?> (<?= htmlspecialchars($s['company_name'] ?: $s['phone']) ?>)</option>
                     <?php endforeach; ?>
                 </select>
             </div>
             <div class="sm:col-span-2">
-                <label class="block text-[11px] font-semibold text-slate-600 mb-1">পণ্য (Product)</label>
-                <select name="product_id" id="poProdId" onchange="syncProdName(this)" class="w-full text-xs font-semibold px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none">
+                <label for="poProdId" class="block text-[11px] font-semibold text-slate-600 mb-1">পণ্য (Product)</label>
+                <select name="product_id" id="poProdId" onchange="syncProdName(this)" aria-label="পণ্য বাছাই করুন" class="w-full text-xs font-semibold px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none">
                     <option value="0" data-name="">ম্যানুয়াল নাম লিখুন</option>
                     <?php foreach ($productsList as $p): ?>
                         <option value="<?= $p['id'] ?>" data-name="<?= htmlspecialchars($p['name']) ?>" data-cost="<?= $p['buying_price'] ?>"><?= htmlspecialchars($p['name']) ?> (স্টক: <?= $p['stock'] ?>)</option>
@@ -38,10 +39,10 @@ if (!isset($suppliers) || !isset($productsList) || !isset($recentPurchases)) {
                 </select>
                 <input type="hidden" name="product_name" id="poProdName" value="">
             </div>
-            <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">পরিমাণ</label><input type="number" name="quantity" value="10" min="1" required class="w-full text-xs px-3 py-2 rounded-xl border border-slate-200"></div>
-            <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">দর (৳)</label><input type="number" step="0.01" name="unit_cost" id="poCost" value="100" min="0" required class="w-full text-xs px-3 py-2 rounded-xl border border-slate-200"></div>
-            <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">পেমেন্ট</label><select name="payment_status" class="w-full text-xs font-semibold px-3 py-2 rounded-xl border border-slate-200"><option value="paid">পরিশোধিত</option><option value="due">বাকি</option><option value="partial">আংশিক</option></select></div>
-            <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">তারিখ</label><input type="date" name="purchase_date" value="<?= date('Y-m-d') ?>" class="w-full text-xs px-3 py-2 rounded-xl border border-slate-200"></div>
+            <div><label for="poQuantity" class="block text-[11px] font-semibold text-slate-600 mb-1">পরিমাণ</label><input type="number" id="poQuantity" name="quantity" value="10" min="1" required autocomplete="off" aria-label="পরিমাণ" class="w-full text-xs px-3 py-2 rounded-xl border border-slate-200"></div>
+            <div><label for="poCost" class="block text-[11px] font-semibold text-slate-600 mb-1">দর (৳)</label><input type="number" step="0.01" name="unit_cost" id="poCost" value="100" min="0" required autocomplete="off" aria-label="দর" class="w-full text-xs px-3 py-2 rounded-xl border border-slate-200"></div>
+            <div><label for="poPaymentStatus" class="block text-[11px] font-semibold text-slate-600 mb-1">পেমেন্ট</label><select name="payment_status" id="poPaymentStatus" aria-label="পেমেন্ট স্ট্যাটাস" class="w-full text-xs font-semibold px-3 py-2 rounded-xl border border-slate-200"><option value="paid">পরিশোধিত</option><option value="due">বাকি</option><option value="partial">আংশিক</option></select></div>
+            <div><label for="poPurchaseDate" class="block text-[11px] font-semibold text-slate-600 mb-1">তারিখ</label><input type="date" name="purchase_date" id="poPurchaseDate" value="<?= date('Y-m-d') ?>" autocomplete="off" aria-label="চালানের তারিখ" class="w-full text-xs px-3 py-2 rounded-xl border border-slate-200"></div>
             <div class="sm:col-span-4 flex items-end">
                 <button type="submit" class="w-full py-2 px-4 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs shadow-sm transition">
                     <i class="fa-solid fa-plus-circle mr-1"></i> চালান রেকর্ড ও স্টকে যোগ করুন

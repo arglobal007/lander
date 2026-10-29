@@ -11,6 +11,7 @@ WebsiteProductService::ensureTables($pdo);
 
 // Handle Form Submit (Add/Edit/Delete)
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    baby_katha_require_csrf();
     $action = $_POST['action'] ?? '';
     if ($action === 'save_category') {
         $name = trim((string)($_POST['name'] ?? ''));
@@ -79,35 +80,36 @@ $flashMsg = baby_katha_get_flash('cat_msg', 'success');
                 <i class="fa-solid fa-folder-plus text-orange-600"></i> <?= $editCat ? 'ক্যাটাগরি সম্পাদনা (Edit)' : 'নতুন ক্যাটাগরি তৈরি' ?>
             </h3>
             <form method="POST" class="space-y-4">
+                <?= baby_katha_csrf_field() ?>
                 <input type="hidden" name="action" value="save_category">
                 <input type="hidden" name="id" value="<?= (int)($editCat['id'] ?? 0) ?>">
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">ক্যাটাগরির নাম <span class="text-red-500">*</span></label>
-                    <input type="text" name="name" value="<?= htmlspecialchars($editCat['name'] ?? '') ?>" required placeholder="যেমন: স্বাস্থ্য ও অর্গানিক" class="w-full px-3 py-2 border rounded-xl text-sm focus:ring-2 focus:ring-orange-500">
+                    <label for="cat_name" class="block text-xs font-bold text-gray-700 uppercase mb-1">ক্যাটাগরির নাম <span class="text-red-500">*</span></label>
+                    <input type="text" id="cat_name" name="name" value="<?= htmlspecialchars($editCat['name'] ?? '') ?>" required placeholder="যেমন: স্বাস্থ্য ও অর্গানিক" class="w-full px-3 py-2 border rounded-xl text-sm focus:ring-2 focus:ring-orange-500">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">স্লাগ (URL Slug)</label>
-                    <input type="text" name="slug" value="<?= htmlspecialchars($editCat['slug'] ?? '') ?>" placeholder="health-organic" class="w-full px-3 py-2 border rounded-xl text-sm font-mono">
+                    <label for="cat_slug" class="block text-xs font-bold text-gray-700 uppercase mb-1">স্লাগ (URL Slug)</label>
+                    <input type="text" id="cat_slug" name="slug" value="<?= htmlspecialchars($editCat['slug'] ?? '') ?>" placeholder="health-organic" class="w-full px-3 py-2 border rounded-xl text-sm font-mono">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">FontAwesome আইকন ক্লাস</label>
+                    <label for="cat_icon" class="block text-xs font-bold text-gray-700 uppercase mb-1">FontAwesome আইকন ক্লাস</label>
                     <div class="flex items-center gap-2">
-                        <input type="text" name="icon" value="<?= htmlspecialchars($editCat['icon'] ?? 'fa-solid fa-box') ?>" class="w-full px-3 py-2 border rounded-xl text-sm font-mono">
+                        <input type="text" id="cat_icon" name="icon" value="<?= htmlspecialchars($editCat['icon'] ?? 'fa-solid fa-box') ?>" class="w-full px-3 py-2 border rounded-xl text-sm font-mono">
                         <i class="<?= htmlspecialchars($editCat['icon'] ?? 'fa-solid fa-box') ?> text-xl text-orange-600"></i>
                     </div>
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">ব্যানার / ইমেজ URL</label>
-                    <input type="text" name="image_url" value="<?= htmlspecialchars($editCat['image_url'] ?? '') ?>" placeholder="https://..." class="w-full px-3 py-2 border rounded-xl text-sm">
+                    <label for="cat_image_url" class="block text-xs font-bold text-gray-700 uppercase mb-1">ব্যানার / ইমেজ URL</label>
+                    <input type="text" id="cat_image_url" name="image_url" value="<?= htmlspecialchars($editCat['image_url'] ?? '') ?>" placeholder="https://..." class="w-full px-3 py-2 border rounded-xl text-sm">
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-bold text-gray-700 uppercase mb-1">সর্ট অর্ডার</label>
-                        <input type="number" name="sort_order" value="<?= (int)($editCat['sort_order'] ?? 0) ?>" class="w-full px-3 py-2 border rounded-xl text-sm">
+                        <label for="cat_sort_order" class="block text-xs font-bold text-gray-700 uppercase mb-1">সর্ট অর্ডার</label>
+                        <input type="number" id="cat_sort_order" name="sort_order" value="<?= (int)($editCat['sort_order'] ?? 0) ?>" class="w-full px-3 py-2 border rounded-xl text-sm">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-gray-700 uppercase mb-1">স্ট্যাটাস</label>
-                        <select name="status" class="w-full px-3 py-2 border rounded-xl text-sm bg-white font-medium">
+                        <label for="cat_status" class="block text-xs font-bold text-gray-700 uppercase mb-1">স্ট্যাটাস</label>
+                        <select id="cat_status" name="status" class="w-full px-3 py-2 border rounded-xl text-sm bg-white font-medium">
                             <option value="active" <?= ($editCat['status'] ?? '') !== 'inactive' ? 'selected' : '' ?>>সক্রিয় (Active)</option>
                             <option value="inactive" <?= ($editCat['status'] ?? '') === 'inactive' ? 'selected' : '' ?>>নিষ্ক্রিয় (Inactive)</option>
                         </select>
@@ -162,6 +164,7 @@ $flashMsg = baby_katha_get_flash('cat_msg', 'success');
                                         <div class="flex items-center justify-end gap-2">
                                             <a href="website_categories.php?edit=<?= (int)$c['id'] ?>" class="p-1.5 text-gray-500 hover:text-orange-600 rounded transition"><i class="fa-solid fa-pen-to-square"></i></a>
                                             <form method="POST" onsubmit="return confirm('এই ক্যাটাগরি মুছে ফেলতে চান?');" class="inline">
+                                                <?= baby_katha_csrf_field() ?>
                                                 <input type="hidden" name="action" value="delete">
                                                 <input type="hidden" name="id" value="<?= (int)$c['id'] ?>">
                                                 <button type="submit" class="p-1.5 text-gray-400 hover:text-red-600 rounded transition"><i class="fa-solid fa-trash-can"></i></button>

@@ -28,7 +28,8 @@ $isPushed = employee_is_courier_pushed($order);
 <tr class="group hover:bg-slate-50/70 dark:hover:bg-slate-800/50 transition-colors" data-order-id="<?= $oid ?>">
     <!-- 1. Checkbox Selection -->
     <td class="px-3.5 py-2.5 align-middle text-center w-10 min-w-[40px]">
-        <input type="checkbox" class="order-select rounded border-slate-300 text-orange-600 focus:ring-orange-500 cursor-pointer" value="<?= $oid ?>">
+        <label for="empOrderSelect_<?= $oid ?>" class="sr-only">অর্ডার #<?= $oid ?> নির্বাচন</label>
+        <input type="checkbox" id="empOrderSelect_<?= $oid ?>" name="selected_orders[]" class="order-select rounded border-slate-300 text-orange-600 focus:ring-orange-500 cursor-pointer" value="<?= $oid ?>" aria-label="অর্ডার #<?= $oid ?> নির্বাচন করুন">
     </td>
 
     <!-- 2. Order Number & Date -->
@@ -161,7 +162,11 @@ $isPushed = employee_is_courier_pushed($order);
         <?php if ($isPushed): ?>
             <?= employee_courier_stage_badge($order) ?>
         <?php else: ?>
-        <select onchange="handleStatusChange(<?= $oid ?>, this.value, this)" 
+        <label for="empStatusSelect_<?= $oid ?>" class="sr-only">অর্ডার #<?= $orderNumber ?> স্ট্যাটাস</label>
+        <select id="empStatusSelect_<?= $oid ?>"
+                name="order_status"
+                aria-label="অর্ডার #<?= $orderNumber ?> স্ট্যাটাস"
+                onchange="handleStatusChange(<?= $oid ?>, this.value, this)" 
                 data-prev-status="<?= htmlspecialchars($normStatus) ?>"
                 data-order-number="<?= $orderNumber ?>"
                 class="px-2.5 py-1 text-xs font-bold rounded-full border cursor-pointer focus:outline-none focus:ring-2 focus:ring-orange-300 <?= employee_status_badge((string)$order['status']) ?>">
@@ -180,15 +185,15 @@ $isPushed = employee_is_courier_pushed($order);
             <button type="button" onclick="copyRowOrder(this, event)" data-copy="<?= htmlspecialchars($copyText, ENT_QUOTES, 'UTF-8') ?>" class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-indigo-300 dark:border-indigo-700 bg-indigo-50 dark:bg-indigo-950/80 hover:bg-indigo-100 text-indigo-700 dark:text-indigo-300 transition shadow-2xs cursor-pointer active:scale-95" title="১-ক্লিক সম্পূর্ণ কপি">
                 <i class="fa-solid fa-copy text-xs"></i>
             </button>
-            <button type="button" onclick="openEditOrderModal(<?= $oid ?>)" class="inline-flex items-center gap-1 rounded-lg border border-amber-300 bg-amber-50/80 hover:bg-amber-100 text-amber-800 px-2.5 py-1 text-xs font-bold transition shadow-2xs cursor-pointer" title="অর্ডার এডিট">
-                <i class="fa-solid fa-pen-to-square text-amber-600 text-xs"></i> <span>Edit</span>
+            <button type="button" onclick="openEditOrderModal(<?= $oid ?>)" class="inline-flex items-center gap-1 rounded-lg border border-amber-300 dark:border-amber-800 bg-amber-50/80 dark:bg-amber-950/70 hover:bg-amber-100 dark:hover:bg-amber-900/80 text-amber-800 dark:text-amber-300 px-2.5 py-1 text-xs font-bold transition shadow-2xs cursor-pointer" title="অর্ডার এডিট">
+                <i class="fa-solid fa-pen-to-square text-amber-600 dark:text-amber-400 text-xs"></i> <span>Edit</span>
             </button>
-            <button type="button" onclick="viewOrder(<?= $oid ?>)" class="inline-flex items-center justify-center w-7 h-7 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-indigo-600 transition shadow-2xs cursor-pointer" title="বিস্তারিত দেখুন">
+            <button type="button" onclick="viewOrder(<?= $oid ?>)" class="inline-flex items-center justify-center w-7 h-7 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition shadow-2xs cursor-pointer" title="বিস্তারিত দেখুন">
                 <i class="fa-solid fa-eye text-xs"></i>
             </button>
             <?php if ($isPushed): ?>
-            <a href="courier.php?search=<?= urlencode((string)$order['order_number']) ?>" class="inline-flex items-center gap-1 rounded-lg border border-sky-300 bg-sky-50 hover:bg-sky-100 text-sky-800 px-2.5 py-1 text-xs font-bold transition shadow-2xs" title="কুরিয়ার ট্র্যাক">
-                <i class="fa-solid fa-location-dot text-sky-600 text-xs"></i> <span>Track</span>
+            <a href="courier.php?search=<?= urlencode((string)$order['order_number']) ?>" class="inline-flex items-center gap-1 rounded-lg border border-sky-300 dark:border-sky-800 bg-sky-50 dark:bg-sky-950/70 hover:bg-sky-100 dark:hover:bg-sky-900/80 text-sky-800 dark:text-sky-300 px-2.5 py-1 text-xs font-bold transition shadow-2xs" title="কুরিয়ার ট্র্যাক">
+                <i class="fa-solid fa-location-dot text-sky-600 dark:text-sky-400 text-xs"></i> <span>Track</span>
             </a>
             <?php endif; ?>
         </div>

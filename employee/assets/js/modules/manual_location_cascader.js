@@ -247,14 +247,14 @@ async function parseAndFillManualOrder() {
         }
 
         if (p.amount > 0) {
-            const shipVal = Number(document.getElementById('moShippingCharge')?.value || (isDhaka ? 60 : 120));
+            const shipVal = 0;
             if (rows.length === 1 && !matchedProd) {
                 const pr = rows[0].querySelector('.mo-prod-price');
-                if (pr && p.amount > shipVal) pr.value = p.amount - shipVal;
+                if (pr) pr.value = p.amount;
             } else {
                 const subtotal = Math.max(0, Number(matchedProd?.price || 0) * (p.quantity || 1));
-                if (subtotal > 0 && p.amount < (subtotal + shipVal)) {
-                    const diff = (subtotal + shipVal) - p.amount;
+                if (subtotal > 0 && p.amount < subtotal) {
+                    const diff = subtotal - p.amount;
                     const discInput = document.getElementById('moDiscount');
                     if (discInput && diff > 0) discInput.value = diff;
                 }

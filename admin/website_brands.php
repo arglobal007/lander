@@ -11,6 +11,7 @@ WebsiteProductService::ensureTables($pdo);
 
 // Handle Save/Delete
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    baby_katha_require_csrf();
     $action = $_POST['action'] ?? '';
     if ($action === 'save_brand') {
         $name = trim((string)($_POST['name'] ?? ''));
@@ -73,27 +74,28 @@ $flashMsg = baby_katha_get_flash('brand_msg', 'success');
                 <i class="fa-solid fa-certificate text-orange-600"></i> <?= $editBrand ? 'ব্র্যান্ড সম্পাদনা' : 'নতুন ব্র্যান্ড যোগ করুন' ?>
             </h3>
             <form method="POST" class="space-y-4">
+                <?= baby_katha_csrf_field() ?>
                 <input type="hidden" name="action" value="save_brand">
                 <input type="hidden" name="id" value="<?= (int)($editBrand['id'] ?? 0) ?>">
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">ব্র্যান্ডের নাম <span class="text-red-500">*</span></label>
-                    <input type="text" name="name" value="<?= htmlspecialchars($editBrand['name'] ?? '') ?>" required placeholder="যেমন: খাঁটি বাজার, বেবি কেয়ার" class="w-full px-3 py-2 border rounded-xl text-sm focus:ring-2 focus:ring-orange-500">
+                    <label for="brand_name" class="block text-xs font-bold text-gray-700 uppercase mb-1">ব্র্যান্ডের নাম <span class="text-red-500">*</span></label>
+                    <input type="text" id="brand_name" name="name" value="<?= htmlspecialchars($editBrand['name'] ?? '') ?>" required placeholder="যেমন: খাঁটি বাজার, বেবি কেয়ার" class="w-full px-3 py-2 border rounded-xl text-sm focus:ring-2 focus:ring-orange-500">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">স্লাগ (URL Slug)</label>
-                    <input type="text" name="slug" value="<?= htmlspecialchars($editBrand['slug'] ?? '') ?>" placeholder="khajurabazar" class="w-full px-3 py-2 border rounded-xl text-sm font-mono">
+                    <label for="brand_slug" class="block text-xs font-bold text-gray-700 uppercase mb-1">স্লাগ (URL Slug)</label>
+                    <input type="text" id="brand_slug" name="slug" value="<?= htmlspecialchars($editBrand['slug'] ?? '') ?>" placeholder="khajurabazar" class="w-full px-3 py-2 border rounded-xl text-sm font-mono">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">লোগো URL</label>
-                    <input type="text" name="logo_url" value="<?= htmlspecialchars($editBrand['logo_url'] ?? '') ?>" placeholder="https://..." class="w-full px-3 py-2 border rounded-xl text-sm">
+                    <label for="brand_logo_url" class="block text-xs font-bold text-gray-700 uppercase mb-1">লোগো URL</label>
+                    <input type="text" id="brand_logo_url" name="logo_url" value="<?= htmlspecialchars($editBrand['logo_url'] ?? '') ?>" placeholder="https://..." class="w-full px-3 py-2 border rounded-xl text-sm">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">বিবরণ (ঐচ্ছিক)</label>
-                    <textarea name="description" rows="2" class="w-full px-3 py-2 border rounded-xl text-sm"><?= htmlspecialchars($editBrand['description'] ?? '') ?></textarea>
+                    <label for="brand_description" class="block text-xs font-bold text-gray-700 uppercase mb-1">বিবরণ (ঐচ্ছিক)</label>
+                    <textarea id="brand_description" name="description" rows="2" class="w-full px-3 py-2 border rounded-xl text-sm"><?= htmlspecialchars($editBrand['description'] ?? '') ?></textarea>
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">স্ট্যাটাস</label>
-                    <select name="status" class="w-full px-3 py-2 border rounded-xl text-sm bg-white font-medium">
+                    <label for="brand_status" class="block text-xs font-bold text-gray-700 uppercase mb-1">স্ট্যাটাস</label>
+                    <select id="brand_status" name="status" class="w-full px-3 py-2 border rounded-xl text-sm bg-white font-medium">
                         <option value="active" <?= ($editBrand['status'] ?? '') !== 'inactive' ? 'selected' : '' ?>>সক্রিয়</option>
                         <option value="inactive" <?= ($editBrand['status'] ?? '') === 'inactive' ? 'selected' : '' ?>>নিষ্ক্রিয়</option>
                     </select>
@@ -153,6 +155,7 @@ $flashMsg = baby_katha_get_flash('brand_msg', 'success');
                                         <div class="flex items-center justify-end gap-2">
                                             <a href="website_brands.php?edit=<?= (int)$b['id'] ?>" class="p-1.5 text-gray-500 hover:text-orange-600 rounded transition"><i class="fa-solid fa-pen-to-square"></i></a>
                                             <form method="POST" onsubmit="return confirm('এই ব্র্যান্ড মুছে ফেলতে চান?');" class="inline">
+                                                <?= baby_katha_csrf_field() ?>
                                                 <input type="hidden" name="action" value="delete">
                                                 <input type="hidden" name="id" value="<?= (int)$b['id'] ?>">
                                                 <button type="submit" class="p-1.5 text-gray-400 hover:text-red-600 rounded transition"><i class="fa-solid fa-trash-can"></i></button>

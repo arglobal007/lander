@@ -48,8 +48,8 @@ declare(strict_types=1);
                 </div>
                 <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
                     <div>
-                        <label class="text-[10px] font-bold text-slate-500 block mb-1">স্টেজ</label>
-                        <select id="bFilterStage" onchange="CrmBroadcast.refreshAudienceCount()" class="w-full p-2 rounded-xl border border-slate-200 bg-white font-bold text-slate-800 text-xs">
+                        <label for="bFilterStage" class="text-[10px] font-bold text-slate-500 block mb-1">স্টেজ</label>
+                        <select id="bFilterStage" name="b_filter_stage" aria-label="স্টেজ ফিল্টার" onchange="CrmBroadcast.refreshAudienceCount()" class="w-full p-2 rounded-xl border border-slate-200 bg-white font-bold text-slate-800 text-xs">
                             <option value="all">সকল স্টেজ</option>
                             <option value="new">নতুন লিড</option>
                             <option value="contacted" selected>যোগাযোগ চলছে</option>
@@ -58,8 +58,8 @@ declare(strict_types=1);
                         </select>
                     </div>
                     <div>
-                        <label class="text-[10px] font-bold text-slate-500 block mb-1">চ্যানেল</label>
-                        <select id="bFilterChannel" onchange="CrmBroadcast.refreshAudienceCount()" class="w-full p-2 rounded-xl border border-slate-200 bg-white font-bold text-slate-800 text-xs">
+                        <label for="bFilterChannel" class="text-[10px] font-bold text-slate-500 block mb-1">চ্যানেল</label>
+                        <select id="bFilterChannel" name="b_filter_channel" aria-label="চ্যানেল ফিল্টার" onchange="CrmBroadcast.refreshAudienceCount()" class="w-full p-2 rounded-xl border border-slate-200 bg-white font-bold text-slate-800 text-xs">
                             <option value="all">সকল চ্যানেল</option>
                             <option value="messenger">Messenger</option>
                             <option value="whatsapp">WhatsApp</option>
@@ -67,8 +67,8 @@ declare(strict_types=1);
                         </select>
                     </div>
                     <div class="col-span-2 sm:col-span-1">
-                        <label class="text-[10px] font-bold text-slate-500 block mb-1">সর্বনিম্ন ডিল ভ্যালু (৳)</label>
-                        <input type="number" id="bFilterMinValue" oninput="CrmBroadcast.refreshAudienceCount()" placeholder="0" class="w-full p-2 rounded-xl border border-slate-200 bg-white font-bold text-slate-800 text-xs" />
+                        <label for="bFilterMinValue" class="text-[10px] font-bold text-slate-500 block mb-1">সর্বনিম্ন ডিল ভ্যালু (৳)</label>
+                        <input type="number" id="bFilterMinValue" name="b_filter_min_value" aria-label="সর্বনিম্ন ডিল ভ্যালু" oninput="CrmBroadcast.refreshAudienceCount()" placeholder="0" class="w-full p-2 rounded-xl border border-slate-200 bg-white font-bold text-slate-800 text-xs" />
                     </div>
                 </div>
                 <div class="flex items-center gap-2 pt-1">
@@ -90,7 +90,8 @@ declare(strict_types=1);
                     <button type="button" onclick="CrmBroadcast.insertTag('{{deal_value}}')" class="px-2 py-1 bg-purple-50 hover:bg-purple-100 text-purple-800 font-bold rounded-lg border border-purple-200 text-[10px] transition active:scale-95">+ {{দাম}}</button>
                     <button type="button" onclick="CrmBroadcast.insertTag('{{shop_name}}')" class="px-2 py-1 bg-purple-50 hover:bg-purple-100 text-purple-800 font-bold rounded-lg border border-purple-200 text-[10px] transition active:scale-95">+ {{শপ}}</button>
                 </div>
-                <textarea id="bMessageTemplate" rows="3" oninput="CrmBroadcast.updateLivePreview()" class="w-full p-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-purple-500 focus:outline-none text-xs leading-relaxed" placeholder="মেসেজ টেমপ্লেট লিখুন...">আসসালামু আলাইকুম {{customer_name}}, {{shop_name}} থেকে আপনার পছন্দের {{product}}-এর জন্য আজকেই পাচ্ছেন বিশেষ ছাড়! মাত্র {{deal_value}}-এ অর্ডার কনফার্ম করতে এখনই রিপ্লাই দিন।</textarea>
+                <label for="bMessageTemplate" class="sr-only">মেসেজ টেমপ্লেট</label>
+                <textarea id="bMessageTemplate" name="b_message_template" aria-label="মেসেজ টেমপ্লেট" rows="3" oninput="CrmBroadcast.updateLivePreview()" class="w-full p-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-purple-500 focus:outline-none text-xs leading-relaxed" placeholder="মেসেজ টেমপ্লেট লিখুন...">আসসালামু আলাইকুম {{customer_name}}, {{shop_name}} থেকে আপনার পছন্দের {{product}}-এর জন্য আজকেই পাচ্ছেন বিশেষ ছাড়! মাত্র {{deal_value}}-এ অর্ডার কনফার্ম করতে এখনই রিপ্লাই দিন।</textarea>
             </div>
 
             <!-- Step 3: WhatsApp Bubble Live Preview -->

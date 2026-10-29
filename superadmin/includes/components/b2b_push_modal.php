@@ -20,12 +20,12 @@ declare(strict_types=1);
                 <input type="hidden" name="action" value="push_single">
                 <input type="hidden" name="b2b_id" :value="selectedProduct ? selectedProduct.id : ''">
                 <div>
-                    <label class="block font-bold text-slate-300 mb-1">প্রোডাক্টের নাম</label>
+                    <span class="block font-bold text-slate-300 mb-1">প্রোডাক্টের নাম</span>
                     <p class="font-bold text-amber-400 text-xs truncate" x-text="selectedProduct ? selectedProduct.name : ''"></p>
                 </div>
                 <div>
-                    <label class="block font-bold text-slate-300 mb-1">মার্চেন্ট স্টোর নির্বাচন করুন</label>
-                    <select name="tenant_id" required class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white">
+                    <label for="push_tenant_id" class="block font-bold text-slate-300 mb-1">মার্চেন্ট স্টোর নির্বাচন করুন</label>
+                    <select id="push_tenant_id" name="tenant_id" required class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white">
                         <?php foreach ($tenants as $t): ?>
                         <option value="<?= (int)$t['id'] ?>"><?= htmlspecialchars($t['name']) ?> (Store #<?= (int)$t['id'] ?>)</option>
                         <?php endforeach; ?>

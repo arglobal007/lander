@@ -11,6 +11,13 @@ require_once __DIR__ . '/includes/header.php';
 
 $pdo = baby_katha_db();
 $activeTenantId = function_exists('baby_katha_current_tenant_id') ? baby_katha_current_tenant_id() : 1;
+
+// CSRF Initialization
+if (empty($_SESSION['tracking_profile_csrf'])) {
+    $_SESSION['tracking_profile_csrf'] = bin2hex(random_bytes(32));
+}
+$csrfToken = (string)$_SESSION['tracking_profile_csrf'];
+
 $storeName = 'Misty Rani Shop';
 if (function_exists('baby_katha_general_settings')) {
     $gs = baby_katha_general_settings($activeTenantId);
@@ -83,9 +90,10 @@ foreach ($profiles as $p) {
 
     <!-- 2. Search & Summary Bar -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-xs">
-        <div class="relative flex-1 max-w-md">
-            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-2.5 text-slate-400 text-xs"></i>
-            <input type="text" id="profileSearchInput" oninput="filterProfiles(this.value)" placeholder="প্রোফাইলের নাম দিয়ে খুঁজুন..." class="w-full pl-9 pr-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition">
+        <div class="relative flex-1 max-w-md" role="search">
+            <label for="profileSearchInput" class="sr-only">প্রোফাইলের নাম দিয়ে খুঁজুন</label>
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-2.5 text-slate-400 text-xs" aria-hidden="true"></i>
+            <input type="text" id="profileSearchInput" name="profile_search" oninput="filterProfiles(this.value)" placeholder="প্রোফাইলের নাম দিয়ে খুঁজুন..." autocomplete="off" aria-label="প্রোফাইলের নাম দিয়ে খুঁজুন" class="w-full pl-9 pr-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition">
         </div>
         <div class="text-xs text-slate-500 font-bold flex items-center gap-2">
             <span>মোট প্রোফাইল:</span>
@@ -103,6 +111,7 @@ foreach ($profiles as $p) {
 
 <script>
 window.trackingProfilesData = <?= json_encode($jsProfiles, JSON_UNESCAPED_SLASHES) ?>;
+window.trackingProfilesCsrf = <?= json_encode($csrfToken) ?>;
 </script>
 <script src="assets/js/admin_tracking_profiles.js?v=<?= filemtime(__DIR__ . '/assets/js/admin_tracking_profiles.js') ?: time() ?>"></script>
 

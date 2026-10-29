@@ -116,7 +116,7 @@ function employee_get_sidebar_nav_sections(string $currentScript, string $curren
                 [
                     'label' => 'কাস্টমার ট্রাস্ট রাডার',
                     'i18n'  => 'trust_radar',
-                    'icon'  => 'fas fa-radar',
+                    'icon'  => 'fas fa-satellite-dish',
                     'href'  => 'trust_radar.php',
                     'active'=> ($currentScript === 'trust_radar.php'),
                     'color' => 'text-indigo-600',
@@ -151,7 +151,7 @@ function employee_get_sidebar_nav_sections(string $currentScript, string $curren
                     'label' => 'ফোনে অ্যাপ ইনস্টল',
                     'i18n'  => 'app_install',
                     'icon'  => 'fas fa-mobile-screen-button',
-                    'href'  => 'javascript:window.triggerKbAppInstall()',
+                    'href'  => 'javascript:(typeof window.triggerKbAppInstall===\'function\'?window.triggerKbAppInstall():alert(\'আপনার ব্রাউজারের থ্রি-ডট মেনু থেকে Install App বা Add to Home Screen নির্বাচন করুন।\'))',
                     'active'=> false,
                     'color' => 'text-rose-600 font-bold',
                 ],

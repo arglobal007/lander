@@ -10,14 +10,14 @@ declare(strict_types=1);
  */
 $tab = $currentTab ?? 'all';
 ?>
-<div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden mb-6">
+<div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-800 overflow-hidden mb-6">
     <!-- Toolbar: Status Tabs + Search -->
     <?php require __DIR__ . '/courier_table_toolbar.php'; ?>
 
     <!-- Desktop Table View (hidden lg:block) -->
     <div class="hidden lg:block overflow-x-auto">
         <table class="w-full text-left text-xs">
-            <thead class="bg-gray-50/80 border-b border-gray-200/80 text-gray-600 font-semibold uppercase tracking-wider text-[11px]">
+            <thead class="bg-gray-50/80 dark:bg-slate-800/80 border-b border-gray-200/80 dark:border-slate-700/80 text-gray-600 dark:text-slate-300 font-semibold uppercase tracking-wider text-[11px]">
                 <tr>
                     <th class="px-4 py-3">Order</th>
                     <th class="px-4 py-3">Customer</th>
@@ -28,10 +28,10 @@ $tab = $currentTab ?? 'all';
                     <th class="px-4 py-3 text-right">Actions</th>
                 </tr>
             </thead>
-            <tbody id="courierTableBody" class="divide-y divide-gray-100">
+            <tbody id="courierTableBody" class="divide-y divide-gray-100 dark:divide-slate-800">
                 <?php if (empty($parcels)): ?>
                 <tr>
-                    <td colspan="7" class="px-4 py-12 text-center text-gray-400">
+                    <td colspan="7" class="px-4 py-12 text-center text-gray-400 dark:text-slate-500">
                         <i class="fas fa-inbox text-3xl mb-2 block opacity-40"></i>
                         <span data-i18n="no_parcels_found">এই ক্যাটাগরিতে কোনো পার্সেল পাওয়া যায়নি</span>
                     </td>

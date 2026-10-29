@@ -22,7 +22,7 @@ WarehouseInventoryService::ensureSchema($pdo);
         <div>
             <div class="flex items-center gap-2 mb-1">
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Misty Rani Shop
+                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span> <?= htmlspecialchars($projectName) ?>
                 </span>
                 <span class="text-xs text-amber-200/60 font-medium">| Warehouse Stock Radar</span>
             </div>
@@ -70,9 +70,10 @@ WarehouseInventoryService::ensureSchema($pdo);
             <button onclick="WarehouseRadarManager.setTier('warning')" data-tier="warning" class="filter-tab-btn px-3 py-1.5 rounded-lg font-bold bg-stone-100 text-slate-700 hover:bg-stone-200 transition">⚠️ সীমিত (< ৭ দিন)</button>
             <button onclick="WarehouseRadarManager.setTier('healthy')" data-tier="healthy" class="filter-tab-btn px-3 py-1.5 rounded-lg font-bold bg-stone-100 text-slate-700 hover:bg-stone-200 transition">✓ পর্যাপ্ত স্টক</button>
         </div>
-        <div class="relative w-full md:w-72">
-            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-stone-400 text-xs"></i>
-            <input type="text" id="radarSearchInput" placeholder="প্রোডাক্ট বা SKU খুঁজুন..." class="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-stone-300 bg-stone-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-200 focus:border-amber-500 font-medium">
+        <div class="relative w-full md:w-72" role="search">
+            <label for="radarSearchInput" class="sr-only">প্রোডাক্ট বা SKU খুঁজুন</label>
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-stone-400 text-xs" aria-hidden="true"></i>
+            <input type="text" id="radarSearchInput" name="radar_search" autocomplete="off" aria-label="প্রোডাক্ট বা SKU খুঁজুন" placeholder="প্রোডাক্ট বা SKU খুঁজুন..." class="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-stone-300 bg-stone-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-200 focus:border-amber-500 font-medium">
         </div>
     </div>
 

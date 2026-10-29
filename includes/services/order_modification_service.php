@@ -156,6 +156,15 @@ class OrderModificationService
                 }
             }
 
+            try {
+                require_once __DIR__ . '/sync_webhook_dispatcher.php';
+                SyncWebhookDispatcher::triggerOrder($pdo, 'order.updated', (int)$orderId, [
+                    'source' => 'order_edit',
+                    'updated_by' => $employeeName,
+                    'status' => $newStatus
+                ]);
+            } catch (Throwable $_) {}
+
             $cleanCopy = self::buildCourierCopy($name, $phone, $address, $cleanItems, $totalAmount, $note, $size, $color);
             $msgCopy = self::buildMessengerCopy($existingOrder, $cleanItems, $shippingCharge, $discountAmount, $totalAmount, $note);
             return [

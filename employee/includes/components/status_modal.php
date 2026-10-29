@@ -26,8 +26,8 @@ require_once __DIR__ . '/../helpers/status_reasons_helper.php';
 
         <!-- Custom Note Input -->
         <div id="customReasonWrapper" class="pt-1">
-            <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">অতিরিক্ত নোট / বিস্তারিত (ঐচ্ছিক):</label>
-            <input type="text" id="statusCustomNote" placeholder="কোনো নির্দিষ্ট নোট থাকলে লিখুন..." class="w-full px-3 py-2 border border-gray-200 dark:border-slate-700 rounded-xl text-xs bg-gray-50 dark:bg-slate-800 text-gray-800 dark:text-gray-200 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-orange-400">
+            <label for="statusCustomNote" class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">অতিরিক্ত নোট / বিস্তারিত (ঐচ্ছিক):</label>
+            <input type="text" id="statusCustomNote" name="custom_note" autocomplete="off" placeholder="কোনো নির্দিষ্ট নোট থাকলে লিখুন..." class="w-full px-3 py-2 border border-gray-200 dark:border-slate-700 rounded-xl text-xs bg-gray-50 dark:bg-slate-800 text-gray-800 dark:text-gray-200 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-orange-400">
         </div>
 
         <!-- Action Buttons -->

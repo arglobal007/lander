@@ -70,10 +70,11 @@ GamifiedFunnelService::ensureSchema($pdo);
             </span>
             <span id="leadsBadgeCount" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-teal-100 text-teal-800">0 লিড</span>
         </div>
-        <div class="flex items-center gap-2 w-full md:w-auto">
+        <div class="flex items-center gap-2 w-full md:w-auto" role="search">
             <div class="relative flex-1 md:w-72">
+                <label for="searchLeadsInput" class="sr-only">নাম, ফোন বা কুপন খুঁজুন</label>
                 <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
-                <input type="text" id="searchLeadsInput" placeholder="নাম, ফোন বা কুপন খুঁজুন..." oninput="PushCampaignsManager.onSearch(this.value)" class="w-full pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-teal-500">
+                <input type="text" id="searchLeadsInput" name="search_leads" autocomplete="off" aria-label="নাম, ফোন বা কুপন খুঁজুন" placeholder="নাম, ফোন বা কুপন খুঁজুন..." oninput="PushCampaignsManager.onSearch(this.value)" class="w-full pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-teal-500">
             </div>
             <button onclick="PushCampaignsManager.refreshAll()" class="p-2 text-slate-500 hover:text-teal-600 hover:bg-slate-50 rounded-xl transition" title="রিফ্রেশ"><i class="fa-solid fa-arrows-rotate text-xs"></i></button>
         </div>
@@ -112,20 +113,20 @@ GamifiedFunnelService::ensureSchema($pdo);
         </div>
         <form id="formBroadcast" onsubmit="PushCampaignsManager.submitBroadcast(event)" class="space-y-3 text-xs">
             <div>
-                <label class="block font-bold text-slate-700 mb-1">ক্যাম্পেইন শিরোনাম (Title) *</label>
-                <input type="text" name="title" required placeholder="🔥 আজকের বিশেষ ফ্ল্যাশ সেল শুরু!" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500 font-bold">
+                <label for="pushTitle" class="block font-bold text-slate-700 mb-1">ক্যাম্পেইন শিরোনাম (Title) *</label>
+                <input type="text" id="pushTitle" name="title" autocomplete="off" aria-label="ক্যাম্পেইন শিরোনাম" required placeholder="🔥 আজকের বিশেষ ফ্ল্যাশ সেল শুরু!" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500 font-bold">
             </div>
             <div>
-                <label class="block font-bold text-slate-700 mb-1">বার্তা (Message Body) *</label>
-                <textarea name="body" rows="3" required placeholder="খাজুর গুড় ও প্রিমিয়াম প্রডাক্টে অতিরিক্ত ১৫% ছাড় উপভোগ করুন..." class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+                <label for="pushBody" class="block font-bold text-slate-700 mb-1">বার্তা (Message Body) *</label>
+                <textarea id="pushBody" name="body" autocomplete="off" aria-label="বার্তা" rows="3" required placeholder="খাজুর গুড় ও প্রিমিয়াম প্রডাক্টে অতিরিক্ত ১৫% ছাড় উপভোগ করুন..." class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea>
             </div>
             <div>
-                <label class="block font-bold text-slate-700 mb-1">টার্গেট ল্যান্ডিং পেজ URL *</label>
-                <input type="url" name="target_url" value="https://khajurabazar.store/" required class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500 font-mono">
+                <label for="pushTargetUrl" class="block font-bold text-slate-700 mb-1">টার্গেট ল্যান্ডিং পেজ URL *</label>
+                <input type="url" id="pushTargetUrl" name="target_url" autocomplete="url" aria-label="টার্গেট ল্যান্ডিং পেজ URL" value="https://khajurabazar.store/" required class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500 font-mono">
             </div>
             <div>
-                <label class="block font-bold text-slate-700 mb-1">আইকন বা ইমেজ URL</label>
-                <input type="url" name="icon_url" value="https://khajurabazar.store/favicon.svg" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500 font-mono">
+                <label for="pushIconUrl" class="block font-bold text-slate-700 mb-1">আইকন বা ইমেজ URL</label>
+                <input type="url" id="pushIconUrl" name="icon_url" autocomplete="url" aria-label="আইকন বা ইমেজ URL" value="https://khajurabazar.store/favicon.svg" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500 font-mono">
             </div>
             <button type="submit" id="btnSubmitBroadcast" class="w-full py-3 bg-teal-600 hover:bg-teal-700 text-white font-black rounded-2xl shadow-md transition active:scale-98 flex items-center justify-center gap-2">
                 <i class="fa-solid fa-paper-plane"></i> <span>অবিলম্বে ব্রডকাস্ট করুন</span>

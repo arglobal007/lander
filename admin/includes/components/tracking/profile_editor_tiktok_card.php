@@ -33,13 +33,13 @@ declare(strict_types=1);
 
     <div class="pt-4 space-y-4 <?= $tiktokEnabled ? '' : 'hidden' ?>" id="body-tiktok">
         <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">TikTok Pixel ID</label>
+            <label for="tiktok_pixel_id" class="block text-xs font-bold text-slate-700 mb-1">TikTok Pixel ID</label>
             <input type="text" id="tiktok_pixel_id" value="<?= htmlspecialchars((string)($tiktokData['pixel_id'] ?? '')) ?>" placeholder="e.g. CXXXXXXXXXXXXXXX" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-800/20 focus:border-slate-800 transition">
         </div>
         <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">TikTok Access Token</label>
+            <label for="tiktok_access_token" class="block text-xs font-bold text-slate-700 mb-1">TikTok Access Token</label>
             <div class="relative">
-                <input type="password" id="tiktok_access_token" value="<?= htmlspecialchars((string)($tiktokData['access_token'] ?? '')) ?>" placeholder="Enter Access Token" class="w-full pl-3.5 pr-10 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-800/20 focus:border-slate-800 transition">
+                <input type="password" id="tiktok_access_token" autocomplete="new-password" value="<?= htmlspecialchars((string)($tiktokData['access_token'] ?? '')) ?>" placeholder="Enter Access Token" class="w-full pl-3.5 pr-10 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-800/20 focus:border-slate-800 transition">
                 <button type="button" onclick="window.toggleSecretVisibility('tiktok_access_token', this)" class="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 text-xs">
                     <i class="fa-solid fa-eye"></i>
                 </button>

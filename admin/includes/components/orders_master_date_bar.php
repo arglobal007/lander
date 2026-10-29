@@ -74,12 +74,12 @@ $activeBadge = $rangeBadges[$currentRange] ?? $rangeBadges['today'];
             <!-- Custom Date Range Sub-Bar -->
             <div id="empCustomDateBar" class="<?= ($currentRange === 'custom') ? 'flex' : 'hidden' ?> items-center gap-1.5 flex-wrap">
                 <div class="flex items-center gap-1 bg-white px-2.5 py-1 rounded-xl border border-slate-200 shadow-2xs">
-                    <span class="text-[10px] font-bold text-slate-400">শুরু:</span>
-                    <input type="date" id="empBreakdownStart" value="<?= htmlspecialchars($currentStartDate) ?>" class="text-xs font-semibold text-slate-700 bg-transparent border-0 focus:outline-none cursor-pointer">
+                    <label for="empBreakdownStart" class="text-[10px] font-bold text-slate-400">শুরু:</label>
+                    <input type="date" id="empBreakdownStart" name="emp_start" aria-label="শুরুর তারিখ" value="<?= htmlspecialchars($currentStartDate) ?>" class="text-xs font-semibold text-slate-700 bg-transparent border-0 focus:outline-none cursor-pointer">
                 </div>
                 <div class="flex items-center gap-1 bg-white px-2.5 py-1 rounded-xl border border-slate-200 shadow-2xs">
-                    <span class="text-[10px] font-bold text-slate-400">শেষ:</span>
-                    <input type="date" id="empBreakdownEnd" value="<?= htmlspecialchars($currentEndDate) ?>" class="text-xs font-semibold text-slate-700 bg-transparent border-0 focus:outline-none cursor-pointer">
+                    <label for="empBreakdownEnd" class="text-[10px] font-bold text-slate-400">শেষ:</label>
+                    <input type="date" id="empBreakdownEnd" name="emp_end" aria-label="শেষের তারিখ" value="<?= htmlspecialchars($currentEndDate) ?>" class="text-xs font-semibold text-slate-700 bg-transparent border-0 focus:outline-none cursor-pointer">
                 </div>
                 <button type="button" id="btnApplyEmpCustomDate" onclick="applyEmpCustomDate()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-2xs active:scale-95 transition cursor-pointer">
                     <i class="fa-solid fa-filter text-[10px]"></i>

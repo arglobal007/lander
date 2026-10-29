@@ -17,7 +17,7 @@ declare(strict_types=1);
         </div>
     </div>
     <div class="flex items-center gap-2 w-full sm:w-auto justify-end shrink-0">
-        <button type="button" onclick="openManualOrderModal(false)" class="flex-1 sm:flex-none px-3.5 py-2 bg-white text-orange-700 hover:bg-orange-50 active:scale-95 rounded-xl font-extrabold text-xs shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer">
+        <button type="button" onclick="if(typeof openOrderChoiceModal==='function'){openOrderChoiceModal();}else{openManualOrderModal(false);}" class="flex-1 sm:flex-none px-3.5 py-2 bg-white text-orange-700 hover:bg-orange-50 active:scale-95 rounded-xl font-extrabold text-xs shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer">
             <i class="fas fa-plus text-xs text-orange-600"></i> <span>নতুন অর্ডার এন্ট্রি</span>
         </button>
         <a href="bulk_orders.php?tab=bulk" class="flex-1 sm:flex-none px-3.5 py-2 bg-slate-900 hover:bg-slate-800 active:scale-95 text-white rounded-xl font-extrabold text-xs shadow-sm transition flex items-center justify-center gap-1.5">

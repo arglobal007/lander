@@ -94,7 +94,7 @@ class PathaoIngestService
 
             if ($existing) {
                 $orderId = (int)$existing['id'];
-                $upd = $pdo->prepare("UPDATE orders SET status = ?, courier_status = ?, last_synced_at = NOW() WHERE id = ?");
+                $upd = $pdo->prepare("UPDATE orders SET status = ?, courier_status = ?, dispatched_at = COALESCE(dispatched_at, NOW()), last_synced_at = NOW() WHERE id = ?");
                 $upd->execute([$dbStatus, $rawStatus, $orderId]);
                 $actionType = 'sync';
             } else {
@@ -112,6 +112,10 @@ class PathaoIngestService
             }
 
             CourierDispatchService::logAction($pdo, $orderId, 'pathao', $cid, $trackingCode, $actionType, $rawStatus, 'Pathao Ingest Engine');
+            try {
+                require_once __DIR__ . '/fast_transient_cache.php';
+                FastTransientCache::forgetTenant($tenantId);
+            } catch (Throwable $e) {}
 
             return [
                 'success'        => true,

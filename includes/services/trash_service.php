@@ -10,6 +10,7 @@ declare(strict_types=1);
  * Strict line limit: < 200 lines (Global Rule 3 compliant)
  */
 require_once __DIR__ . '/trash_purge_service.php';
+require_once __DIR__ . '/db_schema_inspector.php';
 
 class TrashService
 {

@@ -82,21 +82,21 @@ declare(strict_types=1);
         </div>
         <div class="space-y-3 text-xs">
             <div>
-                <label class="block font-bold text-slate-700 mb-1">Consignment ID / ট্র্যাকিং নম্বর</label>
-                <input type="text" id="disp-cid" placeholder="e.g. SF-123456" class="w-full rounded-xl border border-slate-300 p-2 font-mono">
+                <label for="disp-cid" class="block font-bold text-slate-700 mb-1">Consignment ID / ট্র্যাকিং নম্বর</label>
+                <input type="text" id="disp-cid" aria-label="Consignment ID / ট্র্যাকিং নম্বর" placeholder="e.g. SF-123456" class="w-full rounded-xl border border-slate-300 p-2 font-mono">
             </div>
             <div class="grid grid-cols-2 gap-2">
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1">কুরিয়ার</label>
-                    <select id="disp-provider" class="w-full rounded-xl border border-slate-300 p-2 font-bold">
+                    <label for="disp-provider" class="block font-bold text-slate-700 mb-1">কুরিয়ার</label>
+                    <select id="disp-provider" aria-label="কুরিয়ার" class="w-full rounded-xl border border-slate-300 p-2 font-bold">
                         <option value="steadfast">Steadfast</option>
                         <option value="pathao">Pathao</option>
                         <option value="redx">RedX</option>
                     </select>
                 </div>
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1">অভিযোগের ধরন</label>
-                    <select id="disp-kind" class="w-full rounded-xl border border-slate-300 p-2 font-bold">
+                    <label for="disp-kind" class="block font-bold text-slate-700 mb-1">অভিযোগের ধরন</label>
+                    <select id="disp-kind" aria-label="অভিযোগের ধরন" class="w-full rounded-xl border border-slate-300 p-2 font-bold">
                         <option value="lost">পার্সেল হারিয়ে গেছে (Lost)</option>
                         <option value="fake_delivery">ভুয়া ডেলিভারি মার্ক (Fake Delivery)</option>
                         <option value="cod_mismatch">COD টাকা কম দিয়েছে</option>
@@ -105,12 +105,12 @@ declare(strict_types=1);
                 </div>
             </div>
             <div>
-                <label class="block font-bold text-slate-700 mb-1">দাবিকৃত টাকার পরিমাণ (৳)</label>
-                <input type="number" id="disp-amount" placeholder="0.00" class="w-full rounded-xl border border-slate-300 p-2 font-black">
+                <label for="disp-amount" class="block font-bold text-slate-700 mb-1">দাবিকৃত টাকার পরিমাণ (৳)</label>
+                <input type="number" id="disp-amount" aria-label="দাবিকৃত টাকার পরিমাণ (৳)" placeholder="0.00" class="w-full rounded-xl border border-slate-300 p-2 font-black">
             </div>
             <div>
-                <label class="block font-bold text-slate-700 mb-1">অভিযোগের বিস্তারিত নোট</label>
-                <textarea id="disp-note" rows="3" placeholder="ঘটনা সংক্ষেপে লিখুন..." class="w-full rounded-xl border border-slate-300 p-2"></textarea>
+                <label for="disp-note" class="block font-bold text-slate-700 mb-1">অভিযোগের বিস্তারিত নোট</label>
+                <textarea id="disp-note" aria-label="অভিযোগের বিস্তারিত নোট" rows="3" placeholder="ঘটনা সংক্ষেপে লিখুন..." class="w-full rounded-xl border border-slate-300 p-2"></textarea>
             </div>
         </div>
         <div class="flex justify-end gap-2 pt-2">

@@ -42,9 +42,13 @@ declare(strict_types=1);
             <!-- Search Staff Input -->
             <div class="relative">
                 <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+                <label for="assignStaffSearch" class="sr-only">কর্মী খুঁজুন</label>
                 <input 
                     type="text" 
                     id="assignStaffSearch" 
+                    name="assign_staff_search"
+                    aria-label="কর্মী খুঁজুন"
+                    autocomplete="off"
                     placeholder="কর্মী খুঁজুন (নাম টাইপ করুন)..." 
                     class="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition"
                     oninput="window.OrdersHub.AssignmentManager?.filterStaffList(this.value)"
@@ -52,7 +56,7 @@ declare(strict_types=1);
             </div>
 
             <!-- Direct Store (Unassign All) Option -->
-            <label class="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 hover:border-slate-300 hover:bg-slate-50/80 transition cursor-pointer select-none">
+            <label for="radioDirectStore" class="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 hover:border-slate-300 hover:bg-slate-50/80 transition cursor-pointer select-none">
                 <div class="flex items-center gap-2.5">
                     <div class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center text-xs font-bold shrink-0">
                         <i class="fa-solid fa-store text-slate-500 text-[11px]"></i>
@@ -62,7 +66,7 @@ declare(strict_types=1);
                         <div class="text-[10px] text-slate-400">কোনো নির্দিষ্ট কর্মী বরাদ্দ থাকবে না</div>
                     </div>
                 </div>
-                <input type="radio" name="assignMode" id="radioDirectStore" value="unassign" class="text-indigo-600 focus:ring-indigo-500 cursor-pointer" onchange="window.OrdersHub.AssignmentManager?.handleUnassignSelect(this.checked)">
+                <input type="radio" name="assignMode" id="radioDirectStore" aria-label="Direct Store (আন-অ্যাসাইনড)" value="unassign" class="text-indigo-600 focus:ring-indigo-500 cursor-pointer" onchange="window.OrdersHub.AssignmentManager?.handleUnassignSelect(this.checked)">
             </label>
 
             <!-- Employee Multi-Select List -->

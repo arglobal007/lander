@@ -6,7 +6,7 @@ declare(strict_types=1);
  * Strictly < 95 lines (FAANG Modular Controller Pattern - Global Rule 3).
  * Multi-Tenant Isolated per active store session.
  * 
- * @version 2.0.0 (SemVer 2.0.0)
+ * @version 2.1.0 (SemVer 2.0.0)
  */
 
 require_once __DIR__ . '/../system/bootstrap.php';
@@ -30,6 +30,7 @@ try {
 
             echo json_encode([
                 'ok' => true,
+                'success' => true,
                 'has_token' => $hasToken,
                 'masked_token' => $masked,
                 'inspection' => $inspection,
@@ -40,17 +41,18 @@ try {
         case 'test_token':
             $token = trim((string)($_POST['token'] ?? ''));
             if (empty($token)) {
-                echo json_encode(['ok' => false, 'error' => 'টোকেন প্রদান করুন।']);
+                echo json_encode(['ok' => false, 'success' => false, 'error' => 'টোকেন প্রদান করুন।']);
                 break;
             }
             $res = MetaTokenService::inspectToken($token);
+            $res['success'] = !empty($res['ok']);
             echo json_encode($res, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
             break;
 
         case 'save_token':
             $token = trim((string)($_POST['token'] ?? ''));
             if (empty($token)) {
-                echo json_encode(['ok' => false, 'error' => 'টোকেন খালি হতে পারে না।']);
+                echo json_encode(['ok' => false, 'success' => false, 'error' => 'টোকেন খালি হতে পারে না।']);
                 break;
             }
 
@@ -59,6 +61,7 @@ try {
             if (!$inspection['ok']) {
                 echo json_encode([
                     'ok' => false,
+                    'success' => false,
                     'error' => 'টোকেনটি অবৈধ বা মেটার সার্ভার এটি প্রত্যাখ্যান করেছে: ' . ($inspection['error'] ?? '')
                 ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
                 break;
@@ -66,12 +69,13 @@ try {
 
             $saved = MetaTokenService::saveToken($pdo, $token, $activeTenantId);
             if (!$saved) {
-                echo json_encode(['ok' => false, 'error' => 'ডাটাবেজে টোকেন সংরক্ষণ ব্যর্থ হয়েছে।']);
+                echo json_encode(['ok' => false, 'success' => false, 'error' => 'ডাটাবেজে টোকেন সংরক্ষণ ব্যর্থ হয়েছে।']);
                 break;
             }
 
             echo json_encode([
                 'ok' => true,
+                'success' => true,
                 'message' => 'মেটা অ্যাক্সেস টোকেন সফলভাবে সংরক্ষিত ও কার্যকর হয়েছে!',
                 'inspection' => $inspection,
                 'tenant_id' => $activeTenantId
@@ -79,10 +83,10 @@ try {
             break;
 
         default:
-            echo json_encode(['ok' => false, 'error' => 'অজ্ঞাত অ্যাকশন (' . htmlspecialchars($action) . ')']);
+            echo json_encode(['ok' => false, 'success' => false, 'error' => 'অজ্ঞাত অ্যাকশন (' . htmlspecialchars($action) . ')']);
             break;
     }
 } catch (Throwable $e) {
     http_response_code(500);
-    echo json_encode(['ok' => false, 'error' => 'সার্ভার এরর: ' . $e->getMessage()]);
+    echo json_encode(['ok' => false, 'success' => false, 'error' => 'সার্ভার এরর: ' . $e->getMessage()]);
 }

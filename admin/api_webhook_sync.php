@@ -27,8 +27,8 @@ try {
     switch ($action) {
         case 'status':
             $siteUrl = defined('BASE_URL') ? rtrim(BASE_URL, '/') : 'https://khajurabazar.store';
-            $webhookUrl = $siteUrl . '/api/fb_webhook.php';
-            $verifyToken = !empty($_ENV['FB_WEBHOOK_VERIFY_TOKEN']) ? $_ENV['FB_WEBHOOK_VERIFY_TOKEN'] : 'khajurabazar_meta_secret_2026';
+            $webhookUrl = $siteUrl . '/webhook_facebook.php';
+            $verifyToken = !empty($_ENV['META_WEBHOOK_VERIFY_TOKEN']) ? $_ENV['META_WEBHOOK_VERIFY_TOKEN'] : (defined('META_WEBHOOK_VERIFY_TOKEN') ? META_WEBHOOK_VERIFY_TOKEN : 'khajurabazar_meta_webhook_2026');
 
             $pagesStmt = $pdo->prepare("SELECT id, name, fb_page_id, is_active FROM fb_pages WHERE tenant_id = ? ORDER BY id ASC");
             $pagesStmt->execute([$tenantId]);

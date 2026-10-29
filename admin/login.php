@@ -14,7 +14,10 @@ $email = '';
 $error = null;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $email = baby_katha_array_string($_POST, 'email');
+    if (!baby_katha_verify_csrf()) {
+        $error = 'নিরাপত্তা টোকেন অকার্যকর বা মেয়াদোত্তীর্ণ। অনুগ্রহ করে পেজ রিফ্রেশ করে পুনরায় লগইন করুন।';
+    } else {
+        $email = baby_katha_array_string($_POST, 'email');
     $password = baby_katha_array_string($_POST, 'password', '', false);
 
     if (empty($email) || empty($password)) {
@@ -112,6 +115,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 }
+}
 ?>
 <!DOCTYPE html>
 <html lang="bn">
@@ -144,6 +148,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </div>
             <?php endif; ?>
             <form method="post" class="space-y-6">
+                <?= baby_katha_csrf_field() ?>
                 <div>
                     <label for="email" class="block text-sm font-medium text-gray-700 mb-1">ইমেইল বা মোবাইল নম্বর</label>
                     <input type="text" id="email" name="email" inputmode="text" autocomplete="username" value="<?= htmlspecialchars($email, ENT_QUOTES, 'UTF-8'); ?>" required class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition" placeholder="ইমেইল অথবা মোবাইল নম্বর">
@@ -151,7 +156,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <div>
                     <label for="password" class="block text-sm font-medium text-gray-700 mb-1">পাসওয়ার্ড</label>
                     <div class="relative">
-                        <input type="password" id="password" name="password" required class="w-full rounded-lg border border-gray-300 pl-4 pr-11 py-2 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition" placeholder="••••••••">
+                        <input type="password" id="password" name="password" autocomplete="current-password" required class="w-full rounded-lg border border-gray-300 pl-4 pr-11 py-2 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition" placeholder="••••••••">
                         <button type="button" onclick="togglePasswordVisibility('password', this)" tabindex="-1" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-indigo-600 focus:outline-none p-1 transition cursor-pointer" title="পাসওয়ার্ড দেখুন বা লুকান" aria-label="Toggle password visibility">
                             <i class="fa-solid fa-eye text-sm"></i>
                         </button>

@@ -70,9 +70,10 @@ AbandonedCartService::ensureSchema($pdo);
             <button onclick="AbandonedCartsManager.setFilter('contacted')" data-filter="contacted" class="filter-tab-btn px-3 py-1.5 rounded-xl font-bold bg-white text-slate-600 hover:text-slate-900 border border-slate-200 transition">💬 যোগাযোগকৃত</button>
             <button onclick="AbandonedCartsManager.setFilter('recovered')" data-filter="recovered" class="filter-tab-btn px-3 py-1.5 rounded-xl font-bold bg-white text-slate-600 hover:text-slate-900 border border-slate-200 transition">✓ রিকভার্ড</button>
         </div>
-        <div class="relative w-full md:w-72">
+        <div class="relative w-full md:w-72" role="search">
+            <label for="cartSearchInput" class="sr-only">নাম, ফোন বা পণ্য দিয়ে খুঁজুন</label>
             <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-xs"></i>
-            <input type="text" id="cartSearchInput" placeholder="নাম, ফোন বা পণ্য দিয়ে খুঁজুন..." class="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 font-medium">
+            <input type="text" id="cartSearchInput" name="cart_search" autocomplete="off" aria-label="নাম, ফোন বা পণ্য দিয়ে খুঁজুন" placeholder="নাম, ফোন বা পণ্য দিয়ে খুঁজুন..." class="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 font-medium">
         </div>
     </div>
 
@@ -117,8 +118,8 @@ AbandonedCartService::ensureSchema($pdo);
             <div class="text-slate-500">প্রাপক: <strong id="pitchModalCustomer" class="text-slate-900"></strong></div>
         </div>
         <div>
-            <label class="block font-bold text-slate-700 text-xs mb-1">মেসেজ কন্টেন্ট:</label>
-            <textarea id="pitchModalText" rows="6" class="w-full p-3 rounded-2xl border border-slate-200 bg-slate-50 text-xs font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+            <label for="pitchModalText" class="block font-bold text-slate-700 text-xs mb-1">মেসেজ কন্টেন্ট:</label>
+            <textarea id="pitchModalText" name="pitch_modal_text" autocomplete="off" aria-label="মেসেজ কন্টেন্ট" rows="6" class="w-full p-3 rounded-2xl border border-slate-200 bg-slate-50 text-xs font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
         </div>
         <div class="flex items-center gap-2 pt-2">
             <button type="button" onclick="AbandonedCartsManager.copyPitchText()" class="flex-1 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition flex items-center justify-center gap-1.5">

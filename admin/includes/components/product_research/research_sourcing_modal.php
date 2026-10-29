@@ -93,8 +93,10 @@ declare(strict_types=1);
             </div>
             
             <div class="space-y-1.5">
-                <input type="text" id="sourcing_wholesaler_phone" placeholder="পাইকারের WhatsApp নম্বর (যেমন: 017xxxxxxxx, অপশনাল)" class="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-slate-800 text-[11px] focus:outline-none focus:ring-1 focus:ring-emerald-500 font-mono">
-                <textarea id="sourcing_wa_script_preview" rows="3" class="w-full p-2 bg-white border border-slate-200 rounded-lg text-slate-700 text-[11px] font-sans leading-relaxed resize-none focus:outline-none focus:ring-1 focus:ring-emerald-500"></textarea>
+                <label for="sourcing_wholesaler_phone" class="sr-only">পাইকারের WhatsApp নম্বর</label>
+                <input type="text" id="sourcing_wholesaler_phone" name="wholesaler_phone" autocomplete="tel" aria-label="পাইকারের WhatsApp নম্বর" placeholder="পাইকারের WhatsApp নম্বর (যেমন: 017xxxxxxxx, অপশনাল)" class="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-slate-800 text-[11px] focus:outline-none focus:ring-1 focus:ring-emerald-500 font-mono">
+                <label for="sourcing_wa_script_preview" class="sr-only">হোয়াটসঅ্যাপ দরদাম স্ক্রিপ্ট প্রিভিউ</label>
+                <textarea id="sourcing_wa_script_preview" name="wa_script_preview" aria-label="হোয়াটসঅ্যাপ দরদাম স্ক্রিপ্ট প্রিভিউ" rows="3" class="w-full p-2 bg-white border border-slate-200 rounded-lg text-slate-700 text-[11px] font-sans leading-relaxed resize-none focus:outline-none focus:ring-1 focus:ring-emerald-500"></textarea>
             </div>
 
             <div class="flex items-center gap-2">

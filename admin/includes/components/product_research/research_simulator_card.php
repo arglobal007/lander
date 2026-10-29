@@ -36,7 +36,8 @@ declare(strict_types=1);
             <i class="fa-solid fa-database text-indigo-500"></i>
             <span><?= lander_t('shop_rto_benchmark', 'Category Historical RTO:', 'শপের অতীত কুরিয়ার ডাটা:') ?></span>
         </div>
-        <select id="sim_category_selector" onchange="window.LanderResearch.applyCategoryPreset(this.value)" class="px-2 py-1 bg-white border border-slate-200 rounded-lg font-bold text-slate-800 text-[11px] focus:outline-none focus:ring-1 focus:ring-indigo-500">
+        <label for="sim_category_selector" class="sr-only"><?= lander_t('shop_rto_benchmark', 'Category Historical RTO:', 'শপের অতীত কুরিয়ার ডাটা:') ?></label>
+        <select id="sim_category_selector" name="category_preset" aria-label="<?= lander_t('shop_rto_benchmark', 'Category Historical RTO:', 'শপের অতীত কুরিয়ার ডাটা:') ?>" onchange="window.LanderResearch.applyCategoryPreset(this.value)" class="px-2 py-1 bg-white border border-slate-200 rounded-lg font-bold text-slate-800 text-[11px] focus:outline-none focus:ring-1 focus:ring-indigo-500">
             <?php foreach ($categoryBenchmarks as $catKey => $catData): ?>
                 <option value="<?= htmlspecialchars($catKey) ?>" data-rate="<?= (int)$catData['rate'] ?>" data-pkg="<?= (int)$catData['pkg'] ?>" data-cpa="<?= (int)$catData['avg_cpa'] ?>">
                     <?= htmlspecialchars($catData['label']) ?> (<?= (int)$catData['rate'] ?>%)
@@ -50,52 +51,52 @@ declare(strict_types=1);
         <!-- Buying Price -->
         <div>
             <div class="flex justify-between items-center mb-1">
-                <label class="font-bold text-slate-700"><?= lander_t('lbl_buy', 'Wholesale/Buying Cost', 'পাইকারি ক্রয়মূল্য') ?></label>
+                <label for="sim_buy_price" class="font-bold text-slate-700"><?= lander_t('lbl_buy', 'Wholesale/Buying Cost', 'পাইকারি ক্রয়মূল্য') ?></label>
                 <div class="flex items-center gap-1">
                     <span class="text-slate-400 font-mono">৳</span>
-                    <input type="number" id="sim_buy_price" value="250" oninput="window.LanderResearch.syncSlider('sim_buy_price', 'sim_buy_slider')" class="w-20 px-2 py-0.5 text-right font-black font-mono text-slate-800 bg-slate-50 border border-slate-200 rounded-lg">
+                    <input type="number" id="sim_buy_price" name="sim_buy_price" autocomplete="off" aria-label="<?= lander_t('lbl_buy', 'Wholesale/Buying Cost', 'পাইকারি ক্রয়মূল্য') ?>" value="250" oninput="window.LanderResearch.syncSlider('sim_buy_price', 'sim_buy_slider')" class="w-20 px-2 py-0.5 text-right font-black font-mono text-slate-800 bg-slate-50 border border-slate-200 rounded-lg">
                 </div>
             </div>
-            <input type="range" id="sim_buy_slider" min="50" max="3000" step="10" value="250" oninput="window.LanderResearch.syncInput('sim_buy_slider', 'sim_buy_price')" class="w-full accent-indigo-600 cursor-pointer">
+            <input type="range" id="sim_buy_slider" name="sim_buy_slider" aria-label="পাইকারি ক্রয়মূল্য রেঞ্জ স্লাইডার" min="50" max="3000" step="10" value="250" oninput="window.LanderResearch.syncInput('sim_buy_slider', 'sim_buy_price')" class="w-full accent-indigo-600 cursor-pointer">
         </div>
 
         <!-- Selling Price -->
         <div>
             <div class="flex justify-between items-center mb-1">
-                <label class="font-bold text-slate-700"><?= lander_t('lbl_sell', 'Target Selling Price', 'টার্গেট বিক্রয়মূল্য') ?></label>
+                <label for="sim_sell_price" class="font-bold text-slate-700"><?= lander_t('lbl_sell', 'Target Selling Price', 'টার্গেট বিক্রয়মূল্য') ?></label>
                 <div class="flex items-center gap-1">
                     <span class="text-slate-400 font-mono">৳</span>
-                    <input type="number" id="sim_sell_price" value="650" oninput="window.LanderResearch.syncSlider('sim_sell_price', 'sim_sell_slider')" class="w-20 px-2 py-0.5 text-right font-black font-mono text-slate-800 bg-slate-50 border border-slate-200 rounded-lg">
+                    <input type="number" id="sim_sell_price" name="sim_sell_price" autocomplete="off" aria-label="<?= lander_t('lbl_sell', 'Target Selling Price', 'টার্গেট বিক্রয়মূল্য') ?>" value="650" oninput="window.LanderResearch.syncSlider('sim_sell_price', 'sim_sell_slider')" class="w-20 px-2 py-0.5 text-right font-black font-mono text-slate-800 bg-slate-50 border border-slate-200 rounded-lg">
                 </div>
             </div>
-            <input type="range" id="sim_sell_slider" min="150" max="5000" step="20" value="650" oninput="window.LanderResearch.syncInput('sim_sell_slider', 'sim_sell_price')" class="w-full accent-emerald-600 cursor-pointer">
+            <input type="range" id="sim_sell_slider" name="sim_sell_slider" aria-label="টার্গেট বিক্রয়মূল্য রেঞ্জ স্লাইডার" min="150" max="5000" step="20" value="650" oninput="window.LanderResearch.syncInput('sim_sell_slider', 'sim_sell_price')" class="w-full accent-emerald-600 cursor-pointer">
         </div>
 
         <!-- Ad Cost (CPA) & Delivery Rate Grid -->
         <div class="grid grid-cols-2 gap-3">
             <div>
                 <div class="flex justify-between items-center mb-1">
-                    <label class="font-bold text-slate-700 text-[11px]"><?= lander_t('lbl_cpa', 'Target CPA', 'অ্যাড খরচ') ?></label>
-                    <input type="number" id="sim_cpa" value="120" oninput="window.LanderResearch.calculateMargin()" class="w-16 px-1.5 py-0.5 text-right font-black font-mono text-slate-800 bg-slate-50 border border-slate-200 rounded-lg">
+                    <label for="sim_cpa" class="font-bold text-slate-700 text-[11px]"><?= lander_t('lbl_cpa', 'Target CPA', 'অ্যাড খরচ') ?></label>
+                    <input type="number" id="sim_cpa" name="sim_cpa" autocomplete="off" aria-label="<?= lander_t('lbl_cpa', 'Target CPA', 'অ্যাড খরচ') ?>" value="120" oninput="window.LanderResearch.calculateMargin()" class="w-16 px-1.5 py-0.5 text-right font-black font-mono text-slate-800 bg-slate-50 border border-slate-200 rounded-lg">
                 </div>
-                <input type="range" id="sim_cpa_slider" min="30" max="600" step="10" value="120" oninput="window.LanderResearch.syncInput('sim_cpa_slider', 'sim_cpa')" class="w-full accent-orange-500 cursor-pointer">
+                <input type="range" id="sim_cpa_slider" name="sim_cpa_slider" aria-label="টার্গেট CPA রেঞ্জ স্লাইডার" min="30" max="600" step="10" value="120" oninput="window.LanderResearch.syncInput('sim_cpa_slider', 'sim_cpa')" class="w-full accent-orange-500 cursor-pointer">
             </div>
             <div>
                 <div class="flex justify-between items-center mb-1">
-                    <label class="font-bold text-slate-700 text-[11px]"><?= lander_t('lbl_del_rate', 'Delivery Rate', 'ডেলিভারি %') ?></label>
-                    <input type="number" id="sim_del_rate" value="85" oninput="window.LanderResearch.calculateMargin()" class="w-14 px-1.5 py-0.5 text-right font-black font-mono text-slate-800 bg-slate-50 border border-slate-200 rounded-lg">
+                    <label for="sim_del_rate" class="font-bold text-slate-700 text-[11px]"><?= lander_t('lbl_del_rate', 'Delivery Rate', 'ডেলিভারি %') ?></label>
+                    <input type="number" id="sim_del_rate" name="sim_del_rate" autocomplete="off" aria-label="<?= lander_t('lbl_del_rate', 'Delivery Rate', 'ডেলিভারি %') ?>" value="85" oninput="window.LanderResearch.calculateMargin()" class="w-14 px-1.5 py-0.5 text-right font-black font-mono text-slate-800 bg-slate-50 border border-slate-200 rounded-lg">
                 </div>
-                <input type="range" id="sim_del_slider" min="40" max="98" step="1" value="85" oninput="window.LanderResearch.syncInput('sim_del_slider', 'sim_del_rate')" class="w-full accent-blue-600 cursor-pointer">
+                <input type="range" id="sim_del_slider" name="sim_del_slider" aria-label="ডেলিভারি হার রেঞ্জ স্লাইডার" min="40" max="98" step="1" value="85" oninput="window.LanderResearch.syncInput('sim_del_slider', 'sim_del_rate')" class="w-full accent-blue-600 cursor-pointer">
             </div>
         </div>
 
         <!-- Packaging -->
         <div>
             <div class="flex justify-between items-center mb-1">
-                <label class="font-bold text-slate-700"><?= lander_t('lbl_pkg', 'Packaging & Handling', 'প্যাকেজিং খরচ') ?></label>
+                <label for="sim_pkg_cost" class="font-bold text-slate-700"><?= lander_t('lbl_pkg', 'Packaging & Handling', 'প্যাকেজিং খরচ') ?></label>
                 <div class="flex items-center gap-1">
                     <span class="text-slate-400 font-mono">৳</span>
-                    <input type="number" id="sim_pkg_cost" value="30" oninput="window.LanderResearch.calculateMargin()" class="w-16 px-2 py-0.5 text-right font-black font-mono text-slate-800 bg-slate-50 border border-slate-200 rounded-lg">
+                    <input type="number" id="sim_pkg_cost" name="sim_pkg_cost" autocomplete="off" aria-label="<?= lander_t('lbl_pkg', 'Packaging & Handling', 'প্যাকেজিং খরচ') ?>" value="30" oninput="window.LanderResearch.calculateMargin()" class="w-16 px-2 py-0.5 text-right font-black font-mono text-slate-800 bg-slate-50 border border-slate-200 rounded-lg">
                 </div>
             </div>
         </div>

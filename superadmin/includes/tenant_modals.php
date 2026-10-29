@@ -22,39 +22,39 @@ declare(strict_types=1);
             <input type="hidden" name="csrf_token" value="<?= superadmin_csrf_token() ?>">
             <input type="hidden" name="action" value="create_tenant">
             <div>
-                <label class="block text-[11px] font-semibold text-slate-400 mb-1">বিজনেস / স্টোরের নাম (Store Name) *</label>
-                <input type="text" name="name" required placeholder="যেমন: SK Kids Mart বা আয়ান শপ" class="w-full text-xs px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                <label for="new_tenant_name" class="block text-[11px] font-semibold text-slate-400 mb-1">বিজনেস / স্টোরের নাম (Store Name) *</label>
+                <input type="text" id="new_tenant_name" name="name" required placeholder="যেমন: SK Kids Mart বা আয়ান শপ" class="w-full text-xs px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
             </div>
             <div class="grid grid-cols-2 gap-3">
                 <div>
-                    <label class="block text-[11px] font-semibold text-slate-400 mb-1">সাবডোমেইন (Subdomain) *</label>
-                    <input type="text" name="subdomain" required placeholder="যেমন: skkidsmart" class="w-full text-xs px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    <label for="new_tenant_subdomain" class="block text-[11px] font-semibold text-slate-400 mb-1">সাবডোমেইন (Subdomain) *</label>
+                    <input type="text" id="new_tenant_subdomain" name="subdomain" required placeholder="যেমন: skkidsmart" class="w-full text-xs px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
                     <p class="text-[10px] text-slate-500 mt-0.5">.khajurabazar.store যুক্ত হবে</p>
                 </div>
                 <div>
-                    <label class="block text-[11px] font-semibold text-slate-400 mb-1">কাস্টম ডোমেইন (ঐচ্ছিক)</label>
-                    <input type="text" name="custom_domain" placeholder="যেমন: skkidsmart.com" class="w-full text-xs px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    <label for="new_tenant_custom_domain" class="block text-[11px] font-semibold text-slate-400 mb-1">কাস্টম ডোমেইন (ঐচ্ছিক)</label>
+                    <input type="text" id="new_tenant_custom_domain" name="custom_domain" placeholder="যেমন: skkidsmart.com" class="w-full text-xs px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
                     <p class="text-[10px] text-slate-500 mt-0.5">মালিকের নিজস্ব ডোমেইন</p>
                 </div>
             </div>
             <div class="grid grid-cols-2 gap-3">
                 <div>
-                    <label class="block text-[11px] font-semibold text-slate-400 mb-1">বিজনেস ওনার / অ্যাডমিনের নাম *</label>
-                    <input type="text" name="admin_name" required placeholder="যেমন: সুখদেব পাল" class="w-full text-xs px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    <label for="new_tenant_admin_name" class="block text-[11px] font-semibold text-slate-400 mb-1">বিজনেস ওনার / অ্যাডমিনের নাম *</label>
+                    <input type="text" id="new_tenant_admin_name" name="admin_name" required placeholder="যেমন: সুখদেব পাল" class="w-full text-xs px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
                 </div>
                 <div>
-                    <label class="block text-[11px] font-semibold text-slate-400 mb-1">মোবাইল নম্বর</label>
-                    <input type="text" name="phone" placeholder="017XXXXXXXX" class="w-full text-xs px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    <label for="new_tenant_phone" class="block text-[11px] font-semibold text-slate-400 mb-1">মোবাইল নম্বর</label>
+                    <input type="text" id="new_tenant_phone" name="phone" placeholder="017XXXXXXXX" class="w-full text-xs px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
                 </div>
             </div>
             <div class="grid grid-cols-2 gap-3">
                 <div>
-                    <label class="block text-[11px] font-semibold text-slate-400 mb-1">অ্যাডমিন ইমেইল *</label>
-                    <input type="email" name="admin_email" required placeholder="owner@gmail.com" class="w-full text-xs px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    <label for="new_tenant_admin_email" class="block text-[11px] font-semibold text-slate-400 mb-1">অ্যাডমিন ইমেইল *</label>
+                    <input type="email" id="new_tenant_admin_email" name="admin_email" required placeholder="owner@gmail.com" class="w-full text-xs px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
                 </div>
                 <div>
-                    <label class="block text-[11px] font-semibold text-slate-400 mb-1">অ্যাডমিন পাসওয়ার্ড *</label>
-                    <input type="text" name="admin_password" required placeholder="লগইন পাসওয়ার্ড লিখুন" value="pass<?= rand(100000, 999999) ?>" class="w-full text-xs px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-amber-300 font-mono focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    <label for="new_tenant_admin_password" class="block text-[11px] font-semibold text-slate-400 mb-1">অ্যাডমিন পাসওয়ার্ড *</label>
+                    <input type="text" id="new_tenant_admin_password" name="admin_password" required placeholder="লগইন পাসওয়ার্ড লিখুন" value="pass<?= rand(100000, 999999) ?>" class="w-full text-xs px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-amber-300 font-mono focus:outline-none focus:ring-2 focus:ring-amber-500">
                 </div>
             </div>
             <div class="flex items-center gap-2 pt-2">
@@ -79,49 +79,49 @@ declare(strict_types=1);
             <input type="hidden" name="action" value="update_tenant">
             <input type="hidden" name="tenant_id" id="edit_tenant_id" value="">
             <div>
-                <label class="block text-[11px] font-semibold text-slate-400 mb-1">স্টোরের নাম (Store Name) *</label>
+                <label for="edit_name" class="block text-[11px] font-semibold text-slate-400 mb-1">স্টোরের নাম (Store Name) *</label>
                 <input type="text" name="name" id="edit_name" required class="w-full text-xs px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
             </div>
             <div class="grid grid-cols-2 gap-3">
                 <div>
-                    <label class="block text-[11px] font-semibold text-slate-400 mb-1">সাবডোমেইন *</label>
+                    <label for="edit_subdomain" class="block text-[11px] font-semibold text-slate-400 mb-1">সাবডোমেইন *</label>
                     <input type="text" name="subdomain" id="edit_subdomain" required class="w-full text-xs px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
                 </div>
                 <div>
-                    <label class="block text-[11px] font-semibold text-slate-400 mb-1">কাস্টম ডোমেইন</label>
+                    <label for="edit_custom_domain" class="block text-[11px] font-semibold text-slate-400 mb-1">কাস্টম ডোমেইন</label>
                     <input type="text" name="custom_domain" id="edit_custom_domain" class="w-full text-xs px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
                 </div>
             </div>
             <div class="grid grid-cols-2 gap-3">
                 <div>
-                    <label class="block text-[11px] font-semibold text-slate-400 mb-1">ওনার / অ্যাডমিনের নাম *</label>
+                    <label for="edit_admin_name" class="block text-[11px] font-semibold text-slate-400 mb-1">ওনার / অ্যাডমিনের নাম *</label>
                     <input type="text" name="admin_name" id="edit_admin_name" required class="w-full text-xs px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none">
                 </div>
                 <div>
-                    <label class="block text-[11px] font-semibold text-slate-400 mb-1">মোবাইল নম্বর</label>
+                    <label for="edit_phone" class="block text-[11px] font-semibold text-slate-400 mb-1">মোবাইল নম্বর</label>
                     <input type="text" name="phone" id="edit_phone" class="w-full text-xs px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none">
                 </div>
             </div>
             <div class="grid grid-cols-2 gap-3">
                 <div>
-                    <label class="block text-[11px] font-semibold text-slate-400 mb-1">অ্যাডমিন ইমেইল *</label>
+                    <label for="edit_admin_email" class="block text-[11px] font-semibold text-slate-400 mb-1">অ্যাডমিন ইমেইল *</label>
                     <input type="email" name="admin_email" id="edit_admin_email" required class="w-full text-xs px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none">
                 </div>
                 <div>
-                    <label class="block text-[11px] font-semibold text-slate-400 mb-1">নতুন পাসওয়ার্ড (ঐচ্ছিক)</label>
+                    <label for="edit_admin_password" class="block text-[11px] font-semibold text-slate-400 mb-1">নতুন পাসওয়ার্ড (ঐচ্ছিক)</label>
                     <input type="text" name="admin_password" id="edit_admin_password" placeholder="খালি রাখলে আগেরটি থাকবে" class="w-full text-xs px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-amber-300 font-mono focus:outline-none">
                 </div>
             </div>
             <div class="grid grid-cols-2 gap-3">
                 <div>
-                    <label class="block text-[11px] font-semibold text-slate-400 mb-1">স্ট্যাটাস (Status)</label>
+                    <label for="edit_status" class="block text-[11px] font-semibold text-slate-400 mb-1">স্ট্যাটাস (Status)</label>
                     <select name="status" id="edit_status" class="w-full text-xs px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none">
                         <option value="active">Active (সক্রিয়)</option>
                         <option value="suspended">Suspended (স্থগিত)</option>
                     </select>
                 </div>
                 <div>
-                    <label class="block text-[11px] font-semibold text-slate-400 mb-1">সাবস্ক্রিপশন প্ল্যান</label>
+                    <label for="edit_plan" class="block text-[11px] font-semibold text-slate-400 mb-1">সাবস্ক্রিপশন প্ল্যান</label>
                     <select name="plan" id="edit_plan" class="w-full text-xs px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none">
                         <option value="pro">Pro</option>
                         <option value="enterprise">Enterprise</option>

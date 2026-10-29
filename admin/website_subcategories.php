@@ -11,6 +11,7 @@ WebsiteProductService::ensureTables($pdo);
 
 // Handle Save/Delete
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    baby_katha_require_csrf();
     $action = $_POST['action'] ?? '';
     if ($action === 'save_subcategory') {
         $name = trim((string)($_POST['name'] ?? ''));
@@ -81,11 +82,12 @@ $flashMsg = baby_katha_get_flash('subcat_msg', 'success');
                 <i class="fa-solid fa-diagram-project text-orange-600"></i> <?= $editSub ? 'সাব-ক্যাটাগরি সম্পাদনা' : 'নতুন সাব-ক্যাটাগরি' ?>
             </h3>
             <form method="POST" class="space-y-4">
+                <?= baby_katha_csrf_field() ?>
                 <input type="hidden" name="action" value="save_subcategory">
                 <input type="hidden" name="id" value="<?= (int)($editSub['id'] ?? 0) ?>">
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">মূল ক্যাটাগরি <span class="text-red-500">*</span></label>
-                    <select name="category_id" required class="w-full px-3 py-2 border rounded-xl text-sm bg-white focus:ring-2 focus:ring-orange-500">
+                    <label for="subcat_category_id" class="block text-xs font-bold text-gray-700 uppercase mb-1">মূল ক্যাটাগরি <span class="text-red-500">*</span></label>
+                    <select id="subcat_category_id" name="category_id" required class="w-full px-3 py-2 border rounded-xl text-sm bg-white focus:ring-2 focus:ring-orange-500">
                         <option value="">-- ক্যাটাগরি বেছে নিন --</option>
                         <?php foreach ($categories as $c): ?>
                             <option value="<?= (int)$c['id'] ?>" <?= ((int)($editSub['category_id'] ?? 0) === (int)$c['id']) ? 'selected' : '' ?>><?= htmlspecialchars($c['name']) ?></option>
@@ -93,21 +95,21 @@ $flashMsg = baby_katha_get_flash('subcat_msg', 'success');
                     </select>
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">সাব-ক্যাটাগরির নাম <span class="text-red-500">*</span></label>
-                    <input type="text" name="name" value="<?= htmlspecialchars($editSub['name'] ?? '') ?>" required placeholder="যেমন: খাঁটি মধু, নকশিকাঁথা" class="w-full px-3 py-2 border rounded-xl text-sm focus:ring-2 focus:ring-orange-500">
+                    <label for="subcat_name" class="block text-xs font-bold text-gray-700 uppercase mb-1">সাব-ক্যাটাগরির নাম <span class="text-red-500">*</span></label>
+                    <input type="text" id="subcat_name" name="name" value="<?= htmlspecialchars($editSub['name'] ?? '') ?>" required placeholder="যেমন: খাঁটি মধু, নকশিকাঁথা" class="w-full px-3 py-2 border rounded-xl text-sm focus:ring-2 focus:ring-orange-500">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">স্লাগ (URL Slug)</label>
-                    <input type="text" name="slug" value="<?= htmlspecialchars($editSub['slug'] ?? '') ?>" placeholder="pure-honey" class="w-full px-3 py-2 border rounded-xl text-sm font-mono">
+                    <label for="subcat_slug" class="block text-xs font-bold text-gray-700 uppercase mb-1">স্লাগ (URL Slug)</label>
+                    <input type="text" id="subcat_slug" name="slug" value="<?= htmlspecialchars($editSub['slug'] ?? '') ?>" placeholder="pure-honey" class="w-full px-3 py-2 border rounded-xl text-sm font-mono">
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-bold text-gray-700 uppercase mb-1">সর্ট অর্ডার</label>
-                        <input type="number" name="sort_order" value="<?= (int)($editSub['sort_order'] ?? 0) ?>" class="w-full px-3 py-2 border rounded-xl text-sm">
+                        <label for="subcat_sort_order" class="block text-xs font-bold text-gray-700 uppercase mb-1">সর্ট অর্ডার</label>
+                        <input type="number" id="subcat_sort_order" name="sort_order" value="<?= (int)($editSub['sort_order'] ?? 0) ?>" class="w-full px-3 py-2 border rounded-xl text-sm">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-gray-700 uppercase mb-1">স্ট্যাটাস</label>
-                        <select name="status" class="w-full px-3 py-2 border rounded-xl text-sm bg-white font-medium">
+                        <label for="subcat_status" class="block text-xs font-bold text-gray-700 uppercase mb-1">স্ট্যাটাস</label>
+                        <select id="subcat_status" name="status" class="w-full px-3 py-2 border rounded-xl text-sm bg-white font-medium">
                             <option value="active" <?= ($editSub['status'] ?? '') !== 'inactive' ? 'selected' : '' ?>>সক্রিয়</option>
                             <option value="inactive" <?= ($editSub['status'] ?? '') === 'inactive' ? 'selected' : '' ?>>নিষ্ক্রিয়</option>
                         </select>
@@ -157,6 +159,7 @@ $flashMsg = baby_katha_get_flash('subcat_msg', 'success');
                                         <div class="flex items-center justify-end gap-2">
                                             <a href="website_subcategories.php?edit=<?= (int)$sc['id'] ?>" class="p-1.5 text-gray-500 hover:text-orange-600 rounded transition"><i class="fa-solid fa-pen-to-square"></i></a>
                                             <form method="POST" onsubmit="return confirm('এই সাব-ক্যাটাগরি মুছে ফেলতে চান?');" class="inline">
+                                                <?= baby_katha_csrf_field() ?>
                                                 <input type="hidden" name="action" value="delete">
                                                 <input type="hidden" name="id" value="<?= (int)$sc['id'] ?>">
                                                 <button type="submit" class="p-1.5 text-gray-400 hover:text-red-600 rounded transition"><i class="fa-solid fa-trash-can"></i></button>

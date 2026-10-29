@@ -70,9 +70,10 @@ ReviewService::ensureSchema($pdo);
             <button onclick="ReviewsManager.setFilter('5')" data-filter="5" class="filter-tab-btn px-3 py-1.5 rounded-xl font-bold bg-white text-slate-600 hover:text-slate-900 border border-slate-200 transition">⭐ ৫-স্টার</button>
             <button onclick="ReviewsManager.setFilter('low')" data-filter="low" class="filter-tab-btn px-3 py-1.5 rounded-xl font-bold bg-white text-slate-600 hover:text-slate-900 border border-slate-200 transition">⚠️ লো রেটিং</button>
         </div>
-        <div class="relative w-full md:w-72">
+        <div class="relative w-full md:w-72" role="search">
+            <label for="reviewSearchInput" class="sr-only">নাম, ফোন বা অর্ডার খুঁজুন</label>
             <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-xs"></i>
-            <input type="text" id="reviewSearchInput" placeholder="নাম, ফোন বা অর্ডার খুঁজুন..." class="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 font-medium">
+            <input type="text" id="reviewSearchInput" name="review_search" placeholder="নাম, ফোন বা অর্ডার খুঁজুন..." autocomplete="off" aria-label="নাম, ফোন বা অর্ডার খুঁজুন" class="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 font-medium">
         </div>
     </div>
 
@@ -93,20 +94,20 @@ ReviewService::ensureSchema($pdo);
         </div>
         <form onsubmit="event.preventDefault(); submitInviteForm();" class="space-y-3 text-xs">
             <div>
-                <label class="block font-bold text-slate-700 mb-1">অর্ডার নম্বর (#):</label>
-                <input type="text" id="invOrderNumber" required placeholder="AR-12345" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500 font-mono font-bold">
+                <label for="invOrderNumber" class="block font-bold text-slate-700 mb-1">অর্ডার নম্বর (#):</label>
+                <input type="text" id="invOrderNumber" name="order_number" required placeholder="AR-12345" autocomplete="off" aria-label="অর্ডার নম্বর" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500 font-mono font-bold">
             </div>
             <div>
-                <label class="block font-bold text-slate-700 mb-1">কাস্টমারের নাম:</label>
-                <input type="text" id="invCustomerName" required placeholder="গ্রাহকের নাম" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500 font-bold">
+                <label for="invCustomerName" class="block font-bold text-slate-700 mb-1">কাস্টমারের নাম:</label>
+                <input type="text" id="invCustomerName" name="customer_name" required placeholder="গ্রাহকের নাম" autocomplete="name" aria-label="কাস্টমারের নাম" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500 font-bold">
             </div>
             <div>
-                <label class="block font-bold text-slate-700 mb-1">মোবাইল নম্বর (BD Format):</label>
-                <input type="tel" id="invCustomerPhone" required placeholder="017xxxxxxxx" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500 font-mono font-bold">
+                <label for="invCustomerPhone" class="block font-bold text-slate-700 mb-1">মোবাইল নম্বর (BD Format):</label>
+                <input type="tel" id="invCustomerPhone" name="customer_phone" required placeholder="017xxxxxxxx" autocomplete="tel" aria-label="মোবাইল নম্বর" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500 font-mono font-bold">
             </div>
             <div>
-                <label class="block font-bold text-slate-700 mb-1">পণ্যের নাম:</label>
-                <input type="text" id="invProductName" value="প্রিমিয়াম পণ্য" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                <label for="invProductName" class="block font-bold text-slate-700 mb-1">পণ্যের নাম:</label>
+                <input type="text" id="invProductName" name="product_name" value="প্রিমিয়াম পণ্য" autocomplete="off" aria-label="পণ্যের নাম" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500">
             </div>
             <button type="submit" id="btnGenInvite" class="w-full py-3 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-slate-950 font-black rounded-2xl shadow-md transition active:scale-98 flex items-center justify-center gap-2">
                 <i class="fa-solid fa-link"></i> <span>ইনভাইট লিংক তৈরি ও WhatsApp এ পাঠান</span>

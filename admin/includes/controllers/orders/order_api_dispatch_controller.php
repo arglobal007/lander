@@ -98,17 +98,26 @@ final class OrderApiDispatchController
         ]);
     }
 
-    public static function handleGetCourierTracking(PDO $pdo, array $payload, callable $respond): void
+    public static function handleGetCourierTracking(PDO $pdo, array $scope, array $payload, callable $respond): void
     {
         $orderId = (int)($payload['order_id'] ?? 0);
         if ($orderId <= 0) {
             throw new RuntimeException('Invalid order ID.');
         }
-        $stmt = $pdo->prepare("SELECT id, order_number, customer_name, customer_phone, status, courier_provider, consignment_id, courier_tracking_code, courier_status, dispatched_at FROM orders WHERE id = ? LIMIT 1");
-        $stmt->execute([$orderId]);
+        $tenantClause = "";
+        $params = [$orderId];
+        $scopeTenant = (int)($scope['tenant_id'] ?? 0);
+        if ($scopeTenant > 1) {
+            $tenantClause = " AND tenant_id = ?";
+            $params[] = $scopeTenant;
+        } elseif ($scopeTenant === 1) {
+            $tenantClause = " AND (tenant_id = 1 OR tenant_id IS NULL OR tenant_id = 0)";
+        }
+        $stmt = $pdo->prepare("SELECT id, order_number, customer_name, customer_phone, status, courier_provider, consignment_id, courier_tracking_code, courier_status, dispatched_at FROM orders WHERE id = ?{$tenantClause} LIMIT 1");
+        $stmt->execute($params);
         $ord = $stmt->fetch(PDO::FETCH_ASSOC);
         if (!$ord) {
-            throw new RuntimeException('Order not found.');
+            throw new RuntimeException('Order not found or unauthorized.');
         }
         require_once dirname(__DIR__, 4) . '/includes/services/courier_dispatch_service.php';
         $history = CourierDispatchService::getTrackingHistory($pdo, $orderId);

@@ -9,7 +9,7 @@ declare(strict_types=1);
 <div class="space-y-3.5 text-xs">
     <!-- Preset Goal Buttons -->
     <div>
-        <label class="font-bold text-slate-700 block mb-1.5"><?= lander_t('plan_lbl_goal', 'Monthly Net Profit Goal', 'মাসিক নিট লাভের লক্ষ্য') ?></label>
+        <label for="plan_monthly_profit" class="font-bold text-slate-700 block mb-1.5"><?= lander_t('plan_lbl_goal', 'Monthly Net Profit Goal', 'মাসিক নিট লাভের লক্ষ্য') ?></label>
         <div class="grid grid-cols-4 gap-1.5 mb-2">
             <button type="button" onclick="window.LanderReversePlanner.setGoal(25000)" class="py-1 px-1.5 rounded-lg bg-slate-100 hover:bg-orange-50 hover:text-orange-700 font-bold text-[11px] text-slate-600 border border-slate-200 transition cursor-pointer text-center">৳২৫ হাজার</button>
             <button type="button" onclick="window.LanderReversePlanner.setGoal(50000)" class="py-1 px-1.5 rounded-lg bg-slate-100 hover:bg-orange-50 hover:text-orange-700 font-bold text-[11px] text-slate-600 border border-slate-200 transition cursor-pointer text-center">৳৫০ হাজার</button>
@@ -18,7 +18,7 @@ declare(strict_types=1);
         </div>
         <div class="relative">
             <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 font-bold">৳</span>
-            <input type="number" id="plan_monthly_profit" value="100000" step="5000" oninput="window.LanderReversePlanner.calculate()" class="w-full pl-8 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-black font-mono text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500">
+            <input type="number" id="plan_monthly_profit" name="plan_monthly_profit" autocomplete="off" aria-label="<?= lander_t('plan_lbl_goal', 'Monthly Net Profit Goal', 'মাসিক নিট লাভের লক্ষ্য') ?>" value="100000" step="5000" oninput="window.LanderReversePlanner.calculate()" class="w-full pl-8 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-black font-mono text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500">
         </div>
     </div>
 

@@ -26,7 +26,8 @@ declare(strict_types=1);
                 </div>
             </div>
 
-            <textarea id="smartInputText" rows="3" class="w-full text-xs font-mono bg-white border border-orange-200 rounded-xl p-3 focus:ring-2 focus:ring-orange-500 focus:outline-none shadow-2xs placeholder-slate-400" placeholder="কাস্টমারের মেসেজ পেস্ট করুন...&#10;উদা: নাম: আবির হোসেন, ফোন: 01711223344, ঠিকানা: হোল্ডিং ১২, মিরপুর ১০, ঢাকা, সিওডি: ১২০০ টাকা"></textarea>
+            <label for="smartInputText" class="sr-only">কাস্টমারের মেসেজ পেস্ট করুন</label>
+            <textarea id="smartInputText" name="smart_input_text" aria-label="কাস্টমারের মেসেজ পেস্ট করুন" rows="3" class="w-full text-xs font-mono bg-white border border-orange-200 rounded-xl p-3 focus:ring-2 focus:ring-orange-500 focus:outline-none shadow-2xs placeholder-slate-400" placeholder="কাস্টমারের মেসেজ পেস্ট করুন...&#10;উদা: নাম: আবির হোসেন, ফোন: 01711223344, ঠিকানা: হোল্ডিং ১২, মিরপুর ১০, ঢাকা, সিওডি: ১২০০ টাকা"></textarea>
 
             <!-- Real-time AI Extraction Status Radar -->
             <div id="aiStatusRadar" class="flex flex-wrap items-center gap-2 pt-1 text-[11px]">

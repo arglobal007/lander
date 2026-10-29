@@ -6,12 +6,13 @@
 ?>
 <!-- Search & Bulk Action Toolbar -->
 <div class="mb-6 flex flex-col gap-4 rounded-2xl bg-white p-4 shadow-sm border border-slate-200/80 lg:flex-row lg:items-center lg:justify-between">
-    <form id="media-search" method="get" class="flex w-full flex-col gap-2.5 sm:flex-row sm:items-center lg:w-auto">
+    <form id="media-search" method="get" class="flex w-full flex-col gap-2.5 sm:flex-row sm:items-center lg:w-auto" role="search">
         <input type="hidden" name="integration" value="<?= $integrationMode ? 'true' : 'false'; ?>">
-        <label class="relative block w-full sm:w-72">
+        <div class="relative block w-full sm:w-72">
+            <label for="mediaSearchInput" class="sr-only">ফাইলের নাম দিয়ে খুঁজুন</label>
             <span class="absolute inset-y-0 left-3 flex items-center text-slate-400"><i class="fa-solid fa-magnifying-glass"></i></span>
-            <input type="text" name="q" value="<?= htmlspecialchars($searchQuery); ?>" placeholder="ফাইলের নাম দিয়ে খুঁজুন..." class="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2 pl-9 pr-3 text-sm text-slate-700 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-100" autocomplete="off">
-        </label>
+            <input type="text" id="mediaSearchInput" name="q" value="<?= htmlspecialchars($searchQuery); ?>" placeholder="ফাইলের নাম দিয়ে খুঁজুন..." aria-label="ফাইলের নাম দিয়ে খুঁজুন" class="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2 pl-9 pr-3 text-sm text-slate-700 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-100" autocomplete="off">
+        </div>
         <div class="flex gap-2">
             <button type="submit" class="inline-flex items-center justify-center rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-slate-800">খুঁজুন</button>
             <?php if ($searchQuery !== ''): ?>

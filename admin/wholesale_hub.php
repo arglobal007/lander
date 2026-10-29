@@ -119,7 +119,7 @@ require_once __DIR__ . '/includes/header.php';
             <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden flex flex-col hover:border-slate-300 transition">
                 <div class="h-48 bg-slate-100 relative overflow-hidden flex items-center justify-center">
                     <?php if (!empty($p['image_url'])): ?>
-                        <img src="<?= htmlspecialchars($p['image_url']) ?>" alt="<?= htmlspecialchars($p['name']) ?>" class="w-full h-full object-cover">
+                        <img src="<?= htmlspecialchars($p['image_url']) ?>" alt="<?= htmlspecialchars($p['name']) ?>" onerror="this.onerror=null;this.src='/assets/img/kb_brand_mark.svg';" class="w-full h-full object-cover">
                     <?php else: ?>
                         <i class="fa-solid fa-box text-slate-300 text-5xl"></i>
                     <?php endif; ?>

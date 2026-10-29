@@ -72,9 +72,10 @@ require_once __DIR__ . '/includes/header.php';
                 <button type="button" onclick="AiBrainDesk.filterCategory('discount')" data-cat="discount" class="cat-pill px-3 py-1.5 rounded-lg font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0">🎁 অফার ও ডিসকাউন্ট</button>
                 <button type="button" onclick="AiBrainDesk.filterCategory('rules')" data-cat="rules" class="cat-pill px-3 py-1.5 rounded-lg font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0">⚙️ শপ রুলস</button>
             </div>
-            <div class="relative w-full md:w-72">
-                <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
-                <input type="text" id="knowledgeSearch" placeholder="নিয়ম বা কিওয়ার্ড খুঁজুন..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <div class="relative w-full md:w-72" role="search">
+                <label for="knowledgeSearch" class="sr-only">নিয়ম বা কিওয়ার্ড খুঁজুন</label>
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs" aria-hidden="true"></i>
+                <input type="text" id="knowledgeSearch" name="knowledge_search" autocomplete="off" aria-label="নিয়ম বা কিওয়ার্ড খুঁজুন" placeholder="নিয়ম বা কিওয়ার্ড খুঁজুন..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
             </div>
         </div>
         <div id="rulesListContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -102,9 +103,9 @@ require_once __DIR__ . '/includes/header.php';
                 <p class="text-xs text-slate-500 mt-1">যেকোনো প্রশ্ন লিখে পরীক্ষা করুন এআই কোন নলেজ রুল কাজে লাগিয়ে কীভাবে উত্তর তৈরি করছে।</p>
             </div>
             <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1.5">গ্রাহকের টেস্ট প্রশ্ন:</label>
+                <label for="sandboxQuestionInput" class="block text-xs font-bold text-slate-700 mb-1.5">গ্রাহকের টেস্ট প্রশ্ন:</label>
                 <div class="flex gap-2">
-                    <input type="text" id="sandboxQuestionInput" placeholder="যেমন: ঢাকার বাইরে ডেলিভারি কতদিন লাগবে? বা পার্সেল খুলে দেখতে পারব?" class="flex-1 px-4 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <input type="text" id="sandboxQuestionInput" name="sandbox_question" autocomplete="off" aria-label="গ্রাহকের টেস্ট প্রশ্ন" placeholder="যেমন: ঢাকার বাইরে ডেলিভারি কতদিন লাগবে? বা পার্সেল খুলে দেখতে পারব?" class="flex-1 px-4 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
                     <button type="button" onclick="AiBrainDesk.runSandboxTest()" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-xs"><i class="fa-solid fa-play"></i> <span>টেস্ট করুন</span></button>
                 </div>
             </div>

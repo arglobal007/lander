@@ -61,7 +61,7 @@ declare(strict_types=1);
 
                     <!-- Interactive Star Rating -->
                     <div class="text-center space-y-2">
-                        <label class="block text-xs font-bold text-slate-700">আপনার সামগ্রিক অভিজ্ঞতা কেমন ছিল?</label>
+                        <span class="block text-xs font-bold text-slate-700">আপনার সামগ্রিক অভিজ্ঞতা কেমন ছিল?</span>
                         <div class="flex justify-center items-center gap-2 text-3xl py-1 text-slate-300 cursor-pointer" id="starContainer">
                             <i class="fa-solid fa-star star-active transition transform hover:scale-110" data-star="1"></i>
                             <i class="fa-solid fa-star star-active transition transform hover:scale-110" data-star="2"></i>
@@ -74,8 +74,8 @@ declare(strict_types=1);
 
                     <!-- Review Textarea -->
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">পণ্যটি সম্পর্কে আপনার মতামত:</label>
-                        <textarea name="review_text" rows="3" required placeholder="পণ্যের মান, কাপড়ের ফিনিশিং বা ডেলিভারি কেমন ছিল..." class="w-full p-3 text-xs rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-500 font-medium"></textarea>
+                        <label for="review_text_input" class="block text-xs font-bold text-slate-700 mb-1">পণ্যটি সম্পর্কে আপনার মতামত:</label>
+                        <textarea id="review_text_input" aria-label="পণ্যটি সম্পর্কে আপনার মতামত" name="review_text" rows="3" required placeholder="পণ্যের মান, কাপড়ের ফিনিশিং বা ডেলিভারি কেমন ছিল..." class="w-full p-3 text-xs rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-500 font-medium"></textarea>
                     </div>
 
                     <button type="submit" class="w-full py-3.5 bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 text-white font-bold rounded-2xl text-xs shadow-lg shadow-orange-500/20 transition active:scale-98 flex items-center justify-center gap-2">

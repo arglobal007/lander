@@ -32,7 +32,7 @@ if (!function_exists('lander_product_image_url')) {
 
         static $projectRootNormalized = null;
         if ($projectRootNormalized === null) {
-            $projectRoot = realpath(__DIR__ . '/../..') ?: (__DIR__ . '/../..');
+            $projectRoot = realpath(__DIR__ . '/../../..') ?: (__DIR__ . '/../../..');
             $projectRootNormalized = strtolower(str_replace('\\', '/', rtrim($projectRoot, '/')));
         }
 
@@ -45,11 +45,20 @@ if (!function_exists('lander_product_image_url')) {
         $pos = strpos($candidateLower, $uploadsPrefixLower);
         if ($pos !== false) {
             $normalizedClean = substr($normalizedClean, $pos);
+        } elseif (preg_match('#^(storage/|uploads/|assets/)#i', ltrim($normalizedClean, '/'))) {
+            $normalizedClean = ltrim($normalizedClean, '/');
         } elseif ($normalizedClean !== '') {
-            if (strpos($normalizedClean, '/') === false) {
-                $normalizedClean = $uploadsPrefix . $normalizedClean;
+            $trimmedCandidate = ltrim($normalizedClean, '/');
+            if (strpos($trimmedCandidate, '/') === false) {
+                $prodFile = realpath(__DIR__ . '/../../../storage/uploads/products/' . $trimmedCandidate);
+                $mediaFile = realpath(__DIR__ . '/../../../storage/uploads/media/' . $trimmedCandidate);
+                if (!$prodFile && $mediaFile) {
+                    $normalizedClean = 'storage/uploads/media/' . $trimmedCandidate;
+                } else {
+                    $normalizedClean = $uploadsPrefix . $trimmedCandidate;
+                }
             } else {
-                $normalizedClean = $uploadsPrefix . ltrim($normalizedClean, '/');
+                $normalizedClean = $uploadsPrefix . $trimmedCandidate;
             }
         }
 

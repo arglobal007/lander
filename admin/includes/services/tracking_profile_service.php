@@ -135,4 +135,42 @@ class TrackingProfileService
             return ['success' => false, 'message' => 'ডাটাবেজ সমস্যা: ' . $e->getMessage()];
         }
     }
+
+    /**
+     * Delete tracking profile with strict multi-tenant and landing page safety checks.
+     */
+    public static function deleteProfile(PDO $pdo, int $id, int $tenantId): array
+    {
+        if ($id <= 0) {
+            return ['success' => false, 'message' => 'অকার্যকর প্রোফাইল আইডি।'];
+        }
+
+        $existing = self::getProfile($pdo, $id, $tenantId);
+        if (!$existing) {
+            return ['success' => false, 'message' => 'প্রোফাইলটি খুঁজে পাওয়া যায়নি বা আপনার এটি ডিলিট করার অনুমতি নেই।'];
+        }
+
+        try {
+            // Check if profile is assigned to any landing page in current tenant
+            $tClause = ($tenantId === 1) ? "(tenant_id = 1 OR tenant_id IS NULL OR tenant_id = 0)" : "tenant_id = " . (int)$tenantId;
+            $chk = $pdo->prepare("SELECT COUNT(*) FROM landing_pages WHERE tracking_profile_id = ? AND {$tClause}");
+            $chk->execute([$id]);
+            $count = (int)$chk->fetchColumn();
+
+            if ($count > 0) {
+                return [
+                    'success' => false,
+                    'message' => "প্রোফাইলটি বর্তমানে {$count}টি সক্রিয় ল্যান্ডিং পেজে যুক্ত আছে। আগে ল্যান্ডিং পেজ থেকে এটি আন-অ্যাসাইন করুন।"
+                ];
+            }
+
+            $stmt = $pdo->prepare("DELETE FROM tracking_profiles WHERE id = ?");
+            $stmt->execute([$id]);
+
+            return ['success' => true, 'message' => 'ট্র্যাকিং প্রোফাইল সফলভাবে মুছে ফেলা হয়েছে।'];
+        } catch (PDOException $e) {
+            error_log('TrackingProfileService::deleteProfile PDO error: ' . $e->getMessage());
+            return ['success' => false, 'message' => 'ডাটাবেজ ত্রুটি: ' . $e->getMessage()];
+        }
+    }
 }

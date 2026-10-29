@@ -152,20 +152,35 @@ if (!function_exists('baby_katha_current_employee')) {
     function baby_katha_current_employee(): ?array
     {
         $payload = $_SESSION['employee_data'] ?? null;
-        if (!is_array($payload) || empty($payload['id'])) {
-            return null;
+        if (is_array($payload) && !empty($payload['id'])) {
+            return [
+                'id' => (int)$payload['id'],
+                'name' => (string)($payload['name'] ?? ''),
+                'email' => (string)($payload['email'] ?? ''),
+                'phone' => (string)($payload['phone'] ?? ''),
+                'tenant_id' => (int)($payload['tenant_id'] ?? 1),
+                'role_id' => (int)($payload['role_id'] ?? 1),
+                'role_name' => (string)($payload['role_name'] ?? 'Order Manager'),
+                'role_key' => (string)($payload['role_key'] ?? 'order_manager'),
+            ];
         }
 
-        return [
-            'id' => (int)$payload['id'],
-            'name' => (string)($payload['name'] ?? ''),
-            'email' => (string)($payload['email'] ?? ''),
-            'phone' => (string)($payload['phone'] ?? ''),
-            'tenant_id' => (int)($payload['tenant_id'] ?? 1),
-            'role_id' => (int)($payload['role_id'] ?? 1),
-            'role_name' => (string)($payload['role_name'] ?? 'Order Manager'),
-            'role_key' => (string)($payload['role_key'] ?? 'order_manager'),
-        ];
+        $admin = baby_katha_current_admin();
+        if ($admin !== null) {
+            return [
+                'id' => (int)($admin['id'] ?? 1),
+                'name' => (string)($admin['name'] ?? 'Administrator'),
+                'email' => (string)($admin['email'] ?? 'admin@system.local'),
+                'phone' => '',
+                'tenant_id' => (int)($admin['tenant_id'] ?? 1),
+                'role_id' => 99,
+                'role' => 'admin',
+                'role_name' => 'Administrator',
+                'role_key' => 'admin',
+            ];
+        }
+
+        return null;
     }
 }
 

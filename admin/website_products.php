@@ -11,6 +11,7 @@ WebsiteProductService::ensureTables($pdo);
 
 // Handle actions (delete / toggle status)
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    baby_katha_require_csrf();
     $action = $_POST['action'] ?? '';
     if ($action === 'seed_demo') {
         if (file_exists(__DIR__ . '/../includes/services/website_demo_seeder.php')) {
@@ -64,6 +65,7 @@ $flashMsg = baby_katha_get_flash('website_prod', 'success');
         </div>
         <div class="flex items-center gap-3">
             <form method="POST" class="inline" onsubmit="return confirm('বিভিন্ন ক্যাটাগরিতে নতুন ডেমো প্রোডাক্ট ও ভেরিয়েন্ট যোগ করতে চান?');">
+                <?= baby_katha_csrf_field() ?>
                 <input type="hidden" name="action" value="seed_demo">
                 <button type="submit" class="px-3.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-sm font-semibold rounded-lg border border-emerald-200 shadow-xs transition flex items-center gap-1.5" title="বিভিন্ন ক্যাটাগরিতে ডেমো প্রোডাক্ট ও ভেরিয়েন্ট তৈরি করুন">
                     <i class="fa-solid fa-wand-magic-sparkles text-emerald-600"></i> + ডেমো প্রোডাক্ট তৈরি
@@ -106,21 +108,28 @@ $flashMsg = baby_katha_get_flash('website_prod', 'success');
 
     <!-- Filters Bar -->
     <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-200">
-        <form method="GET" class="flex flex-wrap items-center gap-3">
+        <form method="GET" class="flex flex-wrap items-center gap-3" role="search">
             <div class="flex-1 min-w-[200px]">
-                <input type="text" name="q" value="<?= htmlspecialchars($filters['search']) ?>" placeholder="নাম বা SKU দিয়ে খুঁজুন..." class="w-full px-3 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-orange-500">
+                <label for="filter_q" class="sr-only">নাম বা SKU দিয়ে খুঁজুন</label>
+                <input type="text" id="filter_q" name="q" value="<?= htmlspecialchars($filters['search']) ?>" placeholder="নাম বা SKU দিয়ে খুঁজুন..." class="w-full px-3 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-orange-500" autocomplete="off" aria-label="নাম বা SKU দিয়ে খুঁজুন">
             </div>
-            <select name="cat" class="px-3 py-2 border rounded-lg text-sm bg-white focus:ring-2 focus:ring-orange-500">
-                <option value="0">সকল ক্যাটাগরি</option>
-                <?php foreach ($categories as $c): ?>
-                    <option value="<?= (int)$c['id'] ?>" <?= $filters['category_id'] === (int)$c['id'] ? 'selected' : '' ?>><?= htmlspecialchars($c['name']) ?></option>
-                <?php endforeach; ?>
-            </select>
-            <select name="status" class="px-3 py-2 border rounded-lg text-sm bg-white focus:ring-2 focus:ring-orange-500">
-                <option value="">সকল স্ট্যাটাস</option>
-                <option value="Published" <?= $filters['status'] === 'Published' ? 'selected' : '' ?>>Published</option>
-                <option value="Draft" <?= $filters['status'] === 'Draft' ? 'selected' : '' ?>>Draft</option>
-            </select>
+            <div>
+                <label for="filter_cat" class="sr-only">ক্যাটাগরি ফিল্টার</label>
+                <select id="filter_cat" name="cat" aria-label="ক্যাটাগরি নির্বাচন করুন" class="px-3 py-2 border rounded-lg text-sm bg-white focus:ring-2 focus:ring-orange-500">
+                    <option value="0">সকল ক্যাটাগরি</option>
+                    <?php foreach ($categories as $c): ?>
+                        <option value="<?= (int)$c['id'] ?>" <?= $filters['category_id'] === (int)$c['id'] ? 'selected' : '' ?>><?= htmlspecialchars($c['name']) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <div>
+                <label for="filter_status" class="sr-only">স্ট্যাটাস ফিল্টার</label>
+                <select id="filter_status" name="status" aria-label="স্ট্যাটাস নির্বাচন করুন" class="px-3 py-2 border rounded-lg text-sm bg-white focus:ring-2 focus:ring-orange-500">
+                    <option value="">সকল স্ট্যাটাস</option>
+                    <option value="Published" <?= $filters['status'] === 'Published' ? 'selected' : '' ?>>Published</option>
+                    <option value="Draft" <?= $filters['status'] === 'Draft' ? 'selected' : '' ?>>Draft</option>
+                </select>
+            </div>
             <button type="submit" class="px-4 py-2 bg-gray-800 hover:bg-gray-900 text-white rounded-lg text-sm font-semibold transition">ফিল্টার</button>
             <?php if ($filters['search'] || $filters['category_id'] || $filters['status']): ?>
                 <a href="website_products.php" class="text-xs text-gray-500 hover:text-red-600 underline">রিসেট</a>

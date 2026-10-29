@@ -22,7 +22,7 @@
         window._lastMoCheckedPhone = phone;
 
         banner.classList.remove('hidden');
-        banner.innerHTML = `<div class="rounded-xl border border-orange-200 bg-orange-50/70 p-2.5 text-xs text-orange-800 flex items-center gap-2"><i class="fas fa-spinner fa-spin"></i> <span>সারা বাংলাদেশের কুরিয়ার রেকর্ড ও পূর্বের তথ্য খোঁজা হচ্ছে...</span></div>`;
+        banner.innerHTML = `<div class="rounded-xl border border-orange-200 dark:border-orange-800 bg-orange-50/70 dark:bg-orange-950/40 p-2.5 text-xs text-orange-800 dark:text-orange-300 flex items-center gap-2"><i class="fas fa-spinner fa-spin"></i> <span>সারা বাংলাদেশের কুরিয়ার রেকর্ড ও পূর্বের তথ্য খোঁজা হচ্ছে...</span></div>`;
 
         const csrf = document.querySelector('meta[name="csrf-token"]')?.content || (window.csrfToken || '');
         const doCheck = (token, isRetry = false) => {
@@ -46,17 +46,23 @@
                 const nameEl = document.getElementById('moCustomerName'), addrEl = document.getElementById('moAddress');
                 if (prof.name && nameEl && !nameEl.value.trim()) { nameEl.value = prof.name; autoFilled = true; }
                 if (prof.address && addrEl && !addrEl.value.trim()) { addrEl.value = prof.address; autoFilled = true; }
-                const styles = { vip: 'bg-emerald-50 border-emerald-300 text-emerald-900', trusted: 'bg-blue-50 border-blue-300 text-blue-900', warning: 'bg-amber-50 border-amber-300 text-amber-900', danger: 'bg-rose-50 border-rose-300 text-rose-900', new: 'bg-slate-50 border-slate-300 text-slate-800' };
+                const styles = {
+                    vip: 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200',
+                    trusted: 'bg-blue-50 dark:bg-blue-950/40 border-blue-300 dark:border-blue-800 text-blue-900 dark:text-blue-200',
+                    warning: 'bg-amber-50 dark:bg-amber-950/40 border-amber-300 dark:border-amber-800 text-amber-900 dark:text-amber-200',
+                    danger: 'bg-rose-50 dark:bg-rose-950/40 border-rose-300 dark:border-rose-800 text-rose-900 dark:text-rose-200',
+                    new: 'bg-slate-50 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200'
+                };
                 const badgeStyle = styles[tr.badge] || styles.new;
                 const titleBadge = tot > 0 ? `${(tr.badge || 'VIP').toUpperCase()} • ${tr.rate} (${del}/${tot})` : (tr.badge === 'new' ? 'NEW CUSTOMER' : `${(tr.badge || '').toUpperCase()} (${tr.rate})`);
                 banner.innerHTML = `
                     <div class="rounded-xl border p-3 ${badgeStyle} space-y-1.5 shadow-2xs">
                         <div class="flex items-center justify-between">
                             <span class="font-extrabold text-xs flex items-center gap-1.5"><i class="fas fa-shield-halved"></i> কুরিয়ার ট্রাস্ট রাডার: ${titleBadge}</span>
-                            ${tot > 0 ? `<span class="text-[11px] font-bold bg-white px-2 py-0.5 rounded-full border">মোট: ${tot} | সফল: ${del} | বাতিল: ${can}</span>` : `<span class="text-[11px] font-semibold bg-white px-2 py-0.5 rounded-full border">ক্লিন রেকর্ড</span>`}
+                            ${tot > 0 ? `<span class="text-[11px] font-bold bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 px-2 py-0.5 rounded-full border border-slate-200 dark:border-slate-700">মোট: ${tot} | সফল: ${del} | বাতিল: ${can}</span>` : `<span class="text-[11px] font-semibold bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 px-2 py-0.5 rounded-full border border-slate-200 dark:border-slate-700">ক্লিন রেকর্ড</span>`}
                         </div>
                         ${tr.guide ? `<p class="text-[11px] leading-snug opacity-90">${tr.guide}</p>` : ''}
-                        ${autoFilled ? `<div class="text-[11px] font-bold text-emerald-700 bg-white/90 px-2 py-1 rounded-lg border border-emerald-200 flex items-center gap-1"><i class="fas fa-magic"></i> পূর্বের রেকর্ড থেকে নাম ও ঠিকানা অটো-ফিল হয়েছে!</div>` : ''}
+                        ${autoFilled ? `<div class="text-[11px] font-bold text-emerald-700 dark:text-emerald-300 bg-white/90 dark:bg-slate-800/90 px-2 py-1 rounded-lg border border-emerald-200 dark:border-emerald-800 flex items-center gap-1"><i class="fas fa-magic"></i> পূর্বের রেকর্ড থেকে নাম ও ঠিকানা অটো-ফিল হয়েছে!</div>` : ''}
                     </div>`;
             }).catch(err => {
                 console.error('[manual_order_phone_radar Error]', err);

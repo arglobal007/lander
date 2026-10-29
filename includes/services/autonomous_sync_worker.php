@@ -44,6 +44,7 @@ final class AutonomousSyncWorker
 
         $runner = static function () use ($pdo): void {
             try {
+                self::reconcileDanglingBookedOrders($pdo);
                 require_once __DIR__ . '/courier_sync_service.php';
                 CourierSyncService::syncActiveParcels($pdo, 25);
                 self::forceIngestPathaoParcels($pdo);
@@ -68,6 +69,40 @@ final class AutonomousSyncWorker
         }
 
         return true;
+    }
+
+    /**
+     * Auto-reconciles any orders that have a consignment ID attached but are stuck
+     * in pending, processing, or confirmed status.
+     */
+    public static function reconcileDanglingBookedOrders(PDO $pdo): int
+    {
+        try {
+            $sql = "UPDATE orders SET 
+                status = CASE 
+                    WHEN LOWER(COALESCE(courier_status, '')) IN ('delivered', 'partial_delivered') THEN 'delivered'
+                    WHEN LOWER(COALESCE(courier_status, '')) IN ('cancelled', 'returned', 'return', 'return_in_transit', 'return_received') THEN 'returned'
+                    WHEN LOWER(COALESCE(courier_status, '')) IN ('assigned_for_delivery', 'out_for_delivery', 'delivering') THEN 'assigned_for_delivery'
+                    ELSE 'courier'
+                END,
+                dispatched_at = COALESCE(dispatched_at, NOW())
+            WHERE consignment_id IS NOT NULL AND consignment_id != ''
+              AND status IN ('pending', 'processing', 'confirmed', 'new')
+              AND deleted_at IS NULL";
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute();
+            $affected = $stmt->rowCount();
+            if ($affected > 0) {
+                $storageDir = defined('LANDER_ROOT_PATH') ? LANDER_ROOT_PATH . '/storage' : dirname(__DIR__, 2) . '/storage';
+                $cacheDir = $storageDir . '/cache';
+                if (is_dir($cacheDir)) {
+                    foreach (glob($cacheDir . '/dashboard_counts_*.json') ?: [] as $f) { @unlink($f); }
+                }
+            }
+            return $affected;
+        } catch (Throwable $e) {
+            return 0;
+        }
     }
 
     /**
@@ -119,22 +154,9 @@ final class AutonomousSyncWorker
             }
         }
 
-        $findStmt = $pdo->prepare("SELECT id, tenant_id, order_number, consignment_id, courier_status FROM orders WHERE consignment_id = ? OR order_number = ? LIMIT 1");
-        $updateStmt = $pdo->prepare("UPDATE orders SET courier_status = ?, courier_provider = 'pathao', consignment_id = COALESCE(NULLIF(consignment_id, ''), ?), courier_tracking_code = COALESCE(NULLIF(courier_tracking_code, ''), ?) WHERE id = ?");
-        $checkNumStmt = $pdo->prepare("SELECT id FROM orders WHERE order_number = ? LIMIT 1");
-        $insertStmt = $pdo->prepare(
-            "INSERT INTO orders (
-                tenant_id, order_number, customer_name, customer_phone,
-                shipping_address, billing_address, total_amount, status,
-                courier_provider, consignment_id, courier_tracking_code,
-                courier_status, courier_fee, dispatched_at, order_date
-            ) VALUES (
-                ?, ?, ?, ?,
-                ?, ?, ?, 'courier',
-                'pathao', ?, ?,
-                ?, 60.00, ?, ?
-            )"
-        );
+        $findStmt = $pdo->prepare("SELECT id, tenant_id, order_number, consignment_id, status, courier_status, customer_phone FROM orders WHERE consignment_id = ? OR (order_number = ? AND order_number != '') LIMIT 1");
+        $findPhoneStmt = $pdo->prepare("SELECT id, tenant_id, order_number, consignment_id, status, courier_status FROM orders WHERE (tenant_id = ? OR tenant_id = 1) AND status IN ('pending', 'processing', 'confirmed', 'new') AND (consignment_id IS NULL OR consignment_id = '') AND RIGHT(REGEXP_REPLACE(customer_phone, '[^0-9]', ''), 11) = ? ORDER BY id DESC LIMIT 1");
+        $updateStmt = $pdo->prepare("UPDATE orders SET status = ?, courier_status = ?, courier_provider = 'pathao', consignment_id = COALESCE(NULLIF(consignment_id, ''), ?), courier_tracking_code = COALESCE(NULLIF(courier_tracking_code, ''), ?), dispatched_at = COALESCE(dispatched_at, NOW()), last_synced_at = NOW() WHERE id = ?");
 
         $processedCount = 0;
         $syncedTenants = [];
@@ -156,10 +178,31 @@ final class AutonomousSyncWorker
                     $findStmt->execute([$cid, $targetOrdNum ?: $cid]);
                     $existing = $findStmt->fetch(PDO::FETCH_ASSOC);
 
+                    if (!$existing && !empty($item['customer_phone'])) {
+                        $cleanP = substr(preg_replace('/\D+/', '', (string)$item['customer_phone']), -11);
+                        if (strlen($cleanP) === 11) {
+                            $findPhoneStmt->execute([$tId, $cleanP]);
+                            $existing = $findPhoneStmt->fetch(PDO::FETCH_ASSOC);
+                        }
+                    }
+
                     if ($existing) {
                         $currStatus = strtolower(trim((string)($existing['courier_status'] ?? '')));
-                        if ($currStatus !== $status || empty($existing['consignment_id'])) {
-                            $updateStmt->execute([$status, $cid, $cid, (int)$existing['id']]);
+                        $currOrderStatus = strtolower(trim((string)($existing['status'] ?? 'pending')));
+                        $newOrderStatus = $currOrderStatus;
+
+                        if (in_array($status, ['delivered', 'partial_delivered'], true)) {
+                            $newOrderStatus = 'delivered';
+                        } elseif (in_array($status, ['cancelled', 'returned', 'return', 'return_in_transit', 'return_received'], true)) {
+                            $newOrderStatus = ($status === 'return_received') ? 'return_received' : 'returned';
+                        } elseif (in_array($status, ['assigned_for_delivery', 'out_for_delivery', 'delivering'], true)) {
+                            $newOrderStatus = 'assigned_for_delivery';
+                        } elseif (in_array($currOrderStatus, ['pending', 'processing', 'confirmed', 'new'], true)) {
+                            $newOrderStatus = 'courier';
+                        }
+
+                        if ($currStatus !== $status || $currOrderStatus !== $newOrderStatus || empty($existing['consignment_id'])) {
+                            $updateStmt->execute([$newOrderStatus, $status, $cid, $cid, (int)$existing['id']]);
                         }
                     }
                     // Strict Multi-Tenant Clean Protection: Never auto-insert external unlinked courier parcels
@@ -167,6 +210,10 @@ final class AutonomousSyncWorker
                     $processedCount++;
                 }
                 $syncedTenants[] = $tId;
+                try {
+                    require_once $root . '/includes/services/fast_transient_cache.php';
+                    FastTransientCache::forgetTenant($tId);
+                } catch (Throwable $e) {}
             } catch (Throwable $e) {
                 error_log("[AutonomousSyncWorker] Tenant {$tId} sweep error: " . $e->getMessage());
             }

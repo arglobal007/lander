@@ -64,23 +64,27 @@ declare(strict_types=1);
         </div>
 
         <?php if (!empty($sizeSectionShouldRender)): ?>
+        <?php
+        $resolvedSizeOptions = !empty($initialProductSizeOptions) 
+            ? $initialProductSizeOptions 
+            : (!empty($productSizeOptionsMap) ? (reset($productSizeOptionsMap) ?: []) : []);
+        $firstOptLabel = !empty($resolvedSizeOptions[0]['label']) ? $resolvedSizeOptions[0]['label'] : '';
+        $isSizeVariant = (bool)preg_match('/(কেজি|kg|সাইজ|size|\bS\b|\bM\b|\bL\b|\bXL\b)/iu', $firstOptLabel);
+        $variantIcon = $isSizeVariant ? 'fa-ruler-combined' : 'fa-palette';
+        $variantHeading = $isSizeVariant ? 'সাইজ নির্বাচন করুন:' : 'কালার নির্বাচন করুন:';
+        ?>
         <!-- Color / Size Variant Selector (Directly Above Submit Button) -->
         <div id="summary-size-options-card" class="mt-3 p-3 bg-gradient-to-r from-orange-50/80 to-amber-50/80 border-2 border-orange-200 rounded-xl"<?php echo $sizeCardInitialAttribute; ?>>
             <div class="flex items-center justify-between mb-2">
                 <span class="text-xs font-bold text-gray-800 flex items-center gap-1.5">
-                    <i class="fa-solid fa-palette text-orange-500 text-sm"></i>
-                    <span>কালার নির্বাচন করুন:</span>
+                    <i class="fa-solid <?php echo $variantIcon; ?> text-orange-500 text-sm"></i>
+                    <span id="summary-variant-title"><?php echo $variantHeading; ?></span>
                     <span class="text-red-500 font-bold">*</span>
                 </span>
                 <span class="text-[11px] font-semibold text-orange-600 bg-orange-100 px-2 py-0.5 rounded-full">পছন্দমতো সিলেক্ট করুন</span>
             </div>
             <div id="summary-size-options-list" class="flex flex-wrap gap-2">
-                <?php 
-                $resolvedSizeOptions = !empty($initialProductSizeOptions) 
-                    ? $initialProductSizeOptions 
-                    : (!empty($productSizeOptionsMap) ? (reset($productSizeOptionsMap) ?: []) : []);
-                if (!empty($resolvedSizeOptions)): 
-                ?>
+                <?php if (!empty($resolvedSizeOptions)): ?>
                     <?php foreach ($resolvedSizeOptions as $sIdx => $sOpt): 
                         $sLabel = trim((string)($sOpt['label'] ?? ''));
                         $sValue = trim((string)($sOpt['value'] ?? '')) ?: $sLabel;

@@ -16,6 +16,7 @@ require_once __DIR__ . '/helpers/env_loader_helper.php';
 require_once __DIR__ . '/services/schema_migration_service.php';
 require_once __DIR__ . '/services/landing_repository_service.php';
 require_once __DIR__ . '/services/portal_auth_service.php';
+require_once __DIR__ . '/helpers/csrf_guard_helper.php';
 require_once __DIR__ . '/services/ai_gateway_service.php';
 require_once __DIR__ . '/services/security_vault_service.php';
 require_once __DIR__ . '/helpers/product_order_helper.php';

@@ -1,39 +1,40 @@
 <?php
 declare(strict_types=1);
 
+/**
+ * Ajax Delete Tracking Profile Handler
+ * FAANG Modular Architecture - khajurabazar.store
+ * Strictly < 60 lines (FAANG Modular Rule 3)
+ */
+
 require_once __DIR__ . '/../system/bootstrap.php';
+require_once __DIR__ . '/includes/services/tracking_profile_service.php';
 
 baby_katha_require_admin();
 
-$pdo = baby_katha_db();
-
-header('Content-Type: application/json');
+header('Content-Type: application/json; charset=utf-8');
 
 $input = json_decode(file_get_contents('php://input'), true);
 
-if (!$input || !isset($input['id'])) {
-    echo json_encode(['success' => false, 'message' => 'Invalid input']);
+if (!is_array($input) || empty($input['id'])) {
+    echo json_encode(['success' => false, 'message' => 'অনুরোধের তথ্য সঠিক নয়।']);
     exit;
 }
 
+// CSRF Validation Guard
+$receivedCsrf = (string)($input['csrf_token'] ?? $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '');
+$validCsrf = (string)($_SESSION['tracking_profile_csrf'] ?? $_SESSION['landing_pages_csrf'] ?? '');
+
+if ($validCsrf === '' || !hash_equals($validCsrf, $receivedCsrf)) {
+    http_response_code(403);
+    echo json_encode(['success' => false, 'message' => 'নিরাপত্তা টোকেন (CSRF) মেলেনি বা মেয়াদোত্তীর্ণ হয়েছে। দয়া করে পেজটি রিফ্রেশ করুন।']);
+    exit;
+}
+
+$pdo = baby_katha_db();
+$activeTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
 $id = (int)$input['id'];
 
-try {
-    // Check if profile is assigned to any landing page
-    $stmt = $pdo->prepare("SELECT COUNT(*) FROM landing_pages WHERE tracking_profile_id = ?");
-    $stmt->execute([$id]);
-    $count = $stmt->fetchColumn();
+$result = TrackingProfileService::deleteProfile($pdo, $id, $activeTenantId);
 
-    if ($count > 0) {
-        echo json_encode(['success' => false, 'message' => 'Cannot delete profile because it is assigned to ' . $count . ' landing page(s). Please unassign it first.']);
-        exit;
-    }
-
-    // Delete profile
-    $stmt = $pdo->prepare("DELETE FROM tracking_profiles WHERE id = ?");
-    $stmt->execute([$id]);
-
-    echo json_encode(['success' => true]);
-} catch (PDOException $e) {
-    echo json_encode(['success' => false, 'message' => 'Database error: ' . $e->getMessage()]);
-}
+echo json_encode($result, JSON_UNESCAPED_UNICODE);

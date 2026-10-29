@@ -55,7 +55,8 @@ $statusFilters = [
         <div class="flex items-center gap-2 min-w-0 flex-1 lg:max-w-md">
             <div class="relative flex-1 min-w-0">
                 <i class="fas fa-layer-group absolute left-3 top-3 text-orange-500 text-xs pointer-events-none"></i>
-                <select name="landing_page" onchange="document.getElementById('filterForm').submit()" class="w-full pl-8 pr-8 py-2 bg-gray-50 dark:bg-slate-800 hover:bg-white dark:hover:bg-slate-700 focus:bg-white dark:focus:bg-slate-800 border border-gray-200 dark:border-slate-700 focus:border-orange-500 rounded-xl text-xs font-bold text-gray-800 dark:text-slate-100 shadow-2xs focus:outline-none focus:ring-1 focus:ring-orange-500 cursor-pointer transition truncate">
+                <label for="empLandingPageFilter" class="sr-only">ল্যান্ডিং পেজ ফিল্টার</label>
+                <select id="empLandingPageFilter" name="landing_page" aria-label="ল্যান্ডিং পেজ ফিল্টার" onchange="document.getElementById('filterForm').submit()" class="w-full pl-8 pr-8 py-2 bg-gray-50 dark:bg-slate-800 hover:bg-white dark:hover:bg-slate-700 focus:bg-white dark:focus:bg-slate-800 border border-gray-200 dark:border-slate-700 focus:border-orange-500 rounded-xl text-xs font-bold text-gray-800 dark:text-slate-100 shadow-2xs focus:outline-none focus:ring-1 focus:ring-orange-500 cursor-pointer transition truncate">
                     <option value="0" <?= $landingPageFilter === 0 ? 'selected' : '' ?>>
                         🌐 সকল ল্যান্ডিং পেজ (মোট <?= count($landingPages) ?>টি পেজ)
                     </option>
@@ -79,9 +80,11 @@ $statusFilters = [
         <div class="flex flex-wrap sm:flex-nowrap items-center gap-1.5 w-full lg:w-auto">
             <span class="text-xs font-semibold text-gray-500 dark:text-slate-400 whitespace-nowrap"><i class="far fa-calendar-alt text-gray-400 dark:text-slate-500 mr-1"></i>তারিখ:</span>
             <div class="flex items-center gap-1 flex-1 min-w-0">
-                <input type="date" name="start_date" value="<?= htmlspecialchars($startDate) ?>" class="w-full min-w-0 px-2 py-1.5 sm:py-2 border border-gray-200 dark:border-slate-700 rounded-xl text-xs bg-gray-50 dark:bg-slate-800 focus:bg-white dark:focus:bg-slate-700 text-gray-700 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-orange-500">
+                <label for="empStartDate" class="sr-only">শুরুর তারিখ</label>
+                <input type="date" id="empStartDate" name="start_date" aria-label="শুরুর তারিখ" value="<?= htmlspecialchars($startDate) ?>" class="w-full min-w-0 px-2 py-1.5 sm:py-2 border border-gray-200 dark:border-slate-700 rounded-xl text-xs bg-gray-50 dark:bg-slate-800 focus:bg-white dark:focus:bg-slate-700 text-gray-700 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-orange-500">
                 <span class="text-gray-400 dark:text-slate-500 text-xs shrink-0">-</span>
-                <input type="date" name="end_date" value="<?= htmlspecialchars($endDate) ?>" class="w-full min-w-0 px-2 py-1.5 sm:py-2 border border-gray-200 dark:border-slate-700 rounded-xl text-xs bg-gray-50 dark:bg-slate-800 focus:bg-white dark:focus:bg-slate-700 text-gray-700 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-orange-500">
+                <label for="empEndDate" class="sr-only">শেষের তারিখ</label>
+                <input type="date" id="empEndDate" name="end_date" aria-label="শেষের তারিখ" value="<?= htmlspecialchars($endDate) ?>" class="w-full min-w-0 px-2 py-1.5 sm:py-2 border border-gray-200 dark:border-slate-700 rounded-xl text-xs bg-gray-50 dark:bg-slate-800 focus:bg-white dark:focus:bg-slate-700 text-gray-700 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-orange-500">
             </div>
         </div>
 
@@ -89,7 +92,8 @@ $statusFilters = [
         <div class="flex items-center gap-2 flex-1 lg:max-w-xs">
             <div class="relative flex-1">
                 <i class="fas fa-search absolute left-3 top-3 text-gray-400 dark:text-slate-500 text-xs pointer-events-none"></i>
-                <input type="text" name="search" value="<?= htmlspecialchars($searchQuery) ?>" 
+                <label for="empOrderSearch" class="sr-only">অর্ডার খুঁজুন</label>
+                <input type="text" id="empOrderSearch" name="search" aria-label="অর্ডার সার্চ" autocomplete="off" value="<?= htmlspecialchars($searchQuery) ?>" 
                        placeholder="নাম, ফোন বা অর্ডার #..." 
                        data-i18n-placeholder="search_placeholder"
                        class="w-full pl-8 pr-3 py-2 border border-gray-200 dark:border-slate-700 rounded-xl text-xs bg-gray-50 dark:bg-slate-800 focus:bg-white dark:focus:bg-slate-700 text-gray-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-orange-500 transition">

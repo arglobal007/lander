@@ -45,7 +45,7 @@ $metaEnabled = !empty($cfg['meta']['enabled']); $googleEnabled = !empty($cfg['go
                 <label for="profile_name" class="block text-xs font-black text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
                     <i class="fa-solid fa-tag text-orange-600"></i> প্রোফাইলের নাম (Profile Name) <span class="text-rose-500">*</span>
                 </label>
-                <input type="text" id="profile_name" value="<?= htmlspecialchars((string)($profileData['name'] ?? '')) ?>" placeholder="e.g. Diaper Main Meta CAPI Campaign" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition">
+                <input type="text" id="profile_name" name="profile_name" autocomplete="off" aria-label="প্রোফাইলের নাম" value="<?= htmlspecialchars((string)($profileData['name'] ?? '')) ?>" placeholder="e.g. Diaper Main Meta CAPI Campaign" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition">
                 <p class="text-[11px] text-slate-400">এই নামটি ল্যান্ডিং পেজ সেটিংসের ড্রপডাউনে প্রদর্শিত হবে।</p>
             </div>
 
@@ -60,26 +60,26 @@ $metaEnabled = !empty($cfg['meta']['enabled']); $googleEnabled = !empty($cfg['go
                         </div>
                     </div>
                     <label class="relative inline-flex items-center cursor-pointer">
-                        <input type="checkbox" id="toggle-meta" onchange="window.togglePlatform('meta')" class="sr-only peer" <?= $metaEnabled ? 'checked' : '' ?>>
+                        <input type="checkbox" id="toggle-meta" name="toggle_meta" aria-label="Meta CAPI সক্রিয় অথবা নিষ্ক্রিয় করুন" onchange="window.togglePlatform('meta')" class="sr-only peer" <?= $metaEnabled ? 'checked' : '' ?>>
                         <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
                     </label>
                 </div>
 
                 <div class="pt-4 space-y-4 <?= $metaEnabled ? '' : 'hidden' ?>" id="body-meta">
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1 flex items-center gap-1.5"><span>Pixel ID</span> <span class="text-rose-500 text-[10px]">*</span></label>
-                        <input type="text" id="meta_pixel_id" value="<?= htmlspecialchars((string)($metaData['pixel_id'] ?? '')) ?>" placeholder="e.g. 1994527531123015" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
+                        <label for="meta_pixel_id" class="block text-xs font-bold text-slate-700 mb-1 flex items-center gap-1.5"><span>Pixel ID</span> <span class="text-rose-500 text-[10px]">*</span></label>
+                        <input type="text" id="meta_pixel_id" name="meta_pixel_id" autocomplete="off" aria-label="Meta Pixel ID" value="<?= htmlspecialchars((string)($metaData['pixel_id'] ?? '')) ?>" placeholder="e.g. 1994527531123015" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1 flex items-center justify-between"><span>Conversions API Access Token</span><span class="text-[10px] text-blue-600 font-normal">Events Manager > Settings</span></label>
+                        <label for="meta_capi_token" class="block text-xs font-bold text-slate-700 mb-1 flex items-center justify-between"><span>Conversions API Access Token</span><span class="text-[10px] text-blue-600 font-normal">Events Manager > Settings</span></label>
                         <div class="relative">
-                            <input type="password" id="meta_capi_token" value="<?= htmlspecialchars((string)($metaData['capi_token'] ?? '')) ?>" placeholder="EAARTuuEigig..." class="w-full pl-3.5 pr-10 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
-                            <button type="button" onclick="window.toggleSecretVisibility('meta_capi_token', this)" class="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 text-xs"><i class="fa-solid fa-eye"></i></button>
+                            <input type="password" id="meta_capi_token" name="meta_capi_token" aria-label="Conversions API Access Token" autocomplete="new-password" value="<?= htmlspecialchars((string)($metaData['capi_token'] ?? '')) ?>" placeholder="EAARTuuEigig..." class="w-full pl-3.5 pr-10 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
+                            <button type="button" onclick="window.toggleSecretVisibility('meta_capi_token', this)" class="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 text-xs" aria-label="টোকেন প্রদর্শন বা গোপন করুন"><i class="fa-solid fa-eye" aria-hidden="true"></i></button>
                         </div>
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1 flex items-center justify-between"><span>Test Event Code <span class="text-slate-400 font-normal">(ঐচ্ছিক / Optional)</span></span><span class="text-[10px] text-slate-400 font-normal">Events Manager > Test Events</span></label>
-                        <input type="text" id="meta_test_event_code" value="<?= htmlspecialchars((string)($metaData['test_event_code'] ?? '')) ?>" placeholder="e.g. TEST12345" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
+                        <label for="meta_test_event_code" class="block text-xs font-bold text-slate-700 mb-1 flex items-center justify-between"><span>Test Event Code <span class="text-slate-400 font-normal">(ঐচ্ছিক / Optional)</span></span><span class="text-[10px] text-slate-400 font-normal">Events Manager > Test Events</span></label>
+                        <input type="text" id="meta_test_event_code" name="meta_test_event_code" autocomplete="off" aria-label="Meta Test Event Code" value="<?= htmlspecialchars((string)($metaData['test_event_code'] ?? '')) ?>" placeholder="e.g. TEST12345" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
                         <p class="text-[10px] text-slate-400 mt-1">লাইভ ক্যাম্পেইন চালুর সময় এটি ফাঁকা রাখুন; কেবল টেস্ট করার সময় কোডটি দিন।</p>
                     </div>
                 </div>
@@ -96,27 +96,27 @@ $metaEnabled = !empty($cfg['meta']['enabled']); $googleEnabled = !empty($cfg['go
                         </div>
                     </div>
                     <label class="relative inline-flex items-center cursor-pointer">
-                        <input type="checkbox" id="toggle-google" onchange="window.togglePlatform('google')" class="sr-only peer" <?= $googleEnabled ? 'checked' : '' ?>>
+                        <input type="checkbox" id="toggle-google" name="toggle_google" aria-label="Google Credential সক্রিয় অথবা নিষ্ক্রিয় করুন" onchange="window.togglePlatform('google')" class="sr-only peer" <?= $googleEnabled ? 'checked' : '' ?>>
                         <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
                     </label>
                 </div>
 
                 <div class="pt-4 grid grid-cols-1 sm:grid-cols-2 gap-4 <?= $googleEnabled ? '' : 'hidden' ?>" id="body-google">
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">GTM Container ID</label>
-                        <input type="text" id="google_gtm_id" value="<?= htmlspecialchars((string)($googleData['gtm_id'] ?? '')) ?>" placeholder="GTM-XXXXXX" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition">
+                        <label for="google_gtm_id" class="block text-xs font-bold text-slate-700 mb-1">GTM Container ID</label>
+                        <input type="text" id="google_gtm_id" name="google_gtm_id" autocomplete="off" aria-label="GTM Container ID" value="<?= htmlspecialchars((string)($googleData['gtm_id'] ?? '')) ?>" placeholder="GTM-XXXXXX" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">GA4 Measurement ID</label>
-                        <input type="text" id="google_ga4_id" value="<?= htmlspecialchars((string)($googleData['ga4_id'] ?? '')) ?>" placeholder="G-XXXXXXXXXX" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition">
+                        <label for="google_ga4_id" class="block text-xs font-bold text-slate-700 mb-1">GA4 Measurement ID</label>
+                        <input type="text" id="google_ga4_id" name="google_ga4_id" autocomplete="off" aria-label="GA4 Measurement ID" value="<?= htmlspecialchars((string)($googleData['ga4_id'] ?? '')) ?>" placeholder="G-XXXXXXXXXX" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Ads Conversion ID</label>
-                        <input type="text" id="google_conv_id" value="<?= htmlspecialchars((string)($googleData['conversion_id'] ?? '')) ?>" placeholder="AW-XXXXXXXXX" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition">
+                        <label for="google_conv_id" class="block text-xs font-bold text-slate-700 mb-1">Ads Conversion ID</label>
+                        <input type="text" id="google_conv_id" name="google_conv_id" autocomplete="off" aria-label="Ads Conversion ID" value="<?= htmlspecialchars((string)($googleData['conversion_id'] ?? '')) ?>" placeholder="AW-XXXXXXXXX" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Ads Conversion Label</label>
-                        <input type="text" id="google_conv_label" value="<?= htmlspecialchars((string)($googleData['conversion_label'] ?? '')) ?>" placeholder="e.g. AbCdEfGh..." class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition">
+                        <label for="google_conv_label" class="block text-xs font-bold text-slate-700 mb-1">Ads Conversion Label</label>
+                        <input type="text" id="google_conv_label" name="google_conv_label" autocomplete="off" aria-label="Ads Conversion Label" value="<?= htmlspecialchars((string)($googleData['conversion_label'] ?? '')) ?>" placeholder="e.g. AbCdEfGh..." class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition">
                     </div>
                 </div>
             </div>
@@ -132,21 +132,21 @@ $metaEnabled = !empty($cfg['meta']['enabled']); $googleEnabled = !empty($cfg['go
                         </div>
                     </div>
                     <label class="relative inline-flex items-center cursor-pointer">
-                        <input type="checkbox" id="toggle-tiktok" onchange="window.togglePlatform('tiktok')" class="sr-only peer" <?= $tiktokEnabled ? 'checked' : '' ?>>
+                        <input type="checkbox" id="toggle-tiktok" name="toggle_tiktok" aria-label="TikTok Credential সক্রিয় অথবা নিষ্ক্রিয় করুন" onchange="window.togglePlatform('tiktok')" class="sr-only peer" <?= $tiktokEnabled ? 'checked' : '' ?>>
                         <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-slate-900"></div>
                     </label>
                 </div>
 
                 <div class="pt-4 space-y-4 <?= $tiktokEnabled ? '' : 'hidden' ?>" id="body-tiktok">
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">TikTok Pixel ID</label>
-                        <input type="text" id="tiktok_pixel_id" value="<?= htmlspecialchars((string)($tiktokData['pixel_id'] ?? '')) ?>" placeholder="e.g. CXXXXXXXXXXXXXXX" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-800/20 focus:border-slate-800 transition">
+                        <label for="tiktok_pixel_id" class="block text-xs font-bold text-slate-700 mb-1">TikTok Pixel ID</label>
+                        <input type="text" id="tiktok_pixel_id" name="tiktok_pixel_id" autocomplete="off" aria-label="TikTok Pixel ID" value="<?= htmlspecialchars((string)($tiktokData['pixel_id'] ?? '')) ?>" placeholder="e.g. CXXXXXXXXXXXXXXX" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-800/20 focus:border-slate-800 transition">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">TikTok Access Token</label>
+                        <label for="tiktok_access_token" class="block text-xs font-bold text-slate-700 mb-1">TikTok Access Token</label>
                         <div class="relative">
-                            <input type="password" id="tiktok_access_token" value="<?= htmlspecialchars((string)($tiktokData['access_token'] ?? '')) ?>" placeholder="Enter Access Token" class="w-full pl-3.5 pr-10 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-800/20 focus:border-slate-800 transition">
-                            <button type="button" onclick="window.toggleSecretVisibility('tiktok_access_token', this)" class="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 text-xs"><i class="fa-solid fa-eye"></i></button>
+                            <input type="password" id="tiktok_access_token" name="tiktok_access_token" aria-label="TikTok Access Token" autocomplete="new-password" value="<?= htmlspecialchars((string)($tiktokData['access_token'] ?? '')) ?>" placeholder="Enter Access Token" class="w-full pl-3.5 pr-10 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-800/20 focus:border-slate-800 transition">
+                            <button type="button" onclick="window.toggleSecretVisibility('tiktok_access_token', this)" class="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 text-xs" aria-label="টোকেন প্রদর্শন বা গোপন করুন"><i class="fa-solid fa-eye" aria-hidden="true"></i></button>
                         </div>
                     </div>
                 </div>
@@ -178,7 +178,8 @@ $metaEnabled = !empty($cfg['meta']['enabled']); $googleEnabled = !empty($cfg['go
                     <h3 class="text-xs font-black text-slate-700 uppercase tracking-wider flex items-center gap-1.5"><i class="fa-solid fa-code text-indigo-600"></i> লাইভ JSON স্ট্রাকচার</h3>
                     <span class="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">Live Preview</span>
                 </div>
-                <textarea id="json_preview" readonly rows="8" class="w-full p-3 bg-slate-900 border border-slate-800 text-emerald-400 font-mono text-[11px] rounded-xl focus:outline-none resize-none leading-relaxed select-all"></textarea>
+                <label for="json_preview" class="sr-only">লাইভ JSON স্ট্রাকচার প্রিভিউ</label>
+                <textarea id="json_preview" name="json_preview" aria-label="লাইভ JSON স্ট্রাকচার প্রিভিউ" readonly rows="8" class="w-full p-3 bg-slate-900 border border-slate-800 text-emerald-400 font-mono text-[11px] rounded-xl focus:outline-none resize-none leading-relaxed select-all"></textarea>
                 <div class="flex items-center gap-2">
                     <button type="button" onclick="window.copyJsonPreview()" class="flex-1 py-2 bg-slate-100 hover:bg-slate-200 rounded-xl text-xs font-bold text-slate-700 transition flex items-center justify-center gap-1.5 cursor-pointer">
                         <i class="fa-regular fa-copy"></i> কপি JSON

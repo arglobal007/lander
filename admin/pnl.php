@@ -22,6 +22,7 @@ if ($activeTenantId <= 0) $activeTenantId = 1;
 
 // Handle Ad Spend Submission
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'add_spend') {
+    baby_katha_require_csrf();
     $spendDate = trim((string)($_POST['spend_date'] ?? date('Y-m-d')));
     $amountBdt = (float)($_POST['amount_bdt'] ?? 0);
     $amountUsd = (float)($_POST['amount_usd'] ?? 0);
@@ -72,7 +73,7 @@ require_once __DIR__ . '/includes/header.php';
     <div>
       <div class="flex items-center gap-2 mb-1">
         <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-orange-50 text-orange-700 border border-orange-200">
-          <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Misty Rani Shop
+          <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span> <?= htmlspecialchars($projectName) ?>
         </span>
         <span class="text-xs text-slate-500 font-medium">| Financial Intelligence (Cohort Realized)</span>
       </div>
@@ -89,8 +90,9 @@ require_once __DIR__ . '/includes/header.php';
 
       <!-- Employee Selector -->
       <div class="flex items-center gap-1 bg-orange-50/60 border border-orange-200 px-2 py-1 rounded-xl text-xs font-bold text-slate-700">
+        <label for="pnlEmpFilter" class="sr-only">কর্মী বাছাই করুন</label>
         <i class="fa-solid fa-user-tie text-orange-500 text-[11px]"></i>
-        <select name="employee_id" onchange="this.form.submit()" class="bg-transparent border-none text-xs font-bold text-slate-800 focus:ring-0 cursor-pointer outline-hidden">
+        <select id="pnlEmpFilter" name="employee_id" aria-label="কর্মী বাছাই করুন" onchange="this.form.submit()" class="bg-transparent border-none text-xs font-bold text-slate-800 focus:ring-0 cursor-pointer outline-hidden">
           <option value="0">সকল কর্মী (All Staff)</option>
           <?php foreach ($filterOptions['employees'] as $emp): ?>
             <option value="<?= (int)$emp['id'] ?>" <?= $employeeId === (int)$emp['id'] ? 'selected' : '' ?>>
@@ -102,8 +104,9 @@ require_once __DIR__ . '/includes/header.php';
 
       <!-- Channel / Asset Drilldown Selector -->
       <div class="flex items-center gap-1 bg-orange-50/60 border border-orange-200 px-2 py-1 rounded-xl text-xs font-bold text-slate-700">
+        <label for="pnlChannelFilter" class="sr-only">চ্যানেল ফিল্টার</label>
         <i class="fa-solid fa-layer-group text-amber-500 text-[11px]"></i>
-        <select name="channel" onchange="this.form.submit()" class="bg-transparent border-none text-xs font-bold text-slate-800 focus:ring-0 cursor-pointer outline-hidden">
+        <select id="pnlChannelFilter" name="channel" aria-label="চ্যানেল ফিল্টার" onchange="this.form.submit()" class="bg-transparent border-none text-xs font-bold text-slate-800 focus:ring-0 cursor-pointer outline-hidden">
           <option value="all">সব পেজ ও চ্যানেল (All)</option>
           <optgroup label="📄 ল্যান্ডিং পেজসমূহ">
             <?php foreach ($filterOptions['landing_pages'] as $lp): ?>

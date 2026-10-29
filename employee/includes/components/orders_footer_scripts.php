@@ -32,7 +32,13 @@ declare(strict_types=1);
     document.addEventListener('DOMContentLoaded', () => {
         const sp = new URLSearchParams(window.location.search);
         if (sp.has('new_order') || sp.get('action') === 'new' || window.location.hash === '#new-order') {
-            setTimeout(() => { if (typeof openManualOrderModal === 'function') openManualOrderModal(false); }, 300);
+            setTimeout(() => {
+                if (typeof openOrderChoiceModal === 'function') {
+                    openOrderChoiceModal();
+                } else if (typeof openManualOrderModal === 'function') {
+                    openManualOrderModal(false);
+                }
+            }, 300);
         }
     });
 </script>

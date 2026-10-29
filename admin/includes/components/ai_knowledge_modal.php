@@ -44,8 +44,8 @@
             <input type="hidden" id="kbFormId" value="">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1">ক্যাটাগরি</label>
-                    <select id="kbFormCategory" class="w-full p-2 bg-white rounded-xl border border-purple-200 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                    <label for="kbFormCategory" class="block font-bold text-slate-700 mb-1">ক্যাটাগরি</label>
+                    <select id="kbFormCategory" name="kb_category" aria-label="ক্যাটাগরি" class="w-full p-2 bg-white rounded-xl border border-purple-200 focus:outline-none focus:ring-2 focus:ring-purple-500">
                         <option value="shipping">ডেলিভারি চার্জ ও সময় (Shipping)</option>
                         <option value="returns">রিটার্ন ও এক্সচেঞ্জ (Returns)</option>
                         <option value="payment">পেমেন্ট ও সিওডি (Payment)</option>
@@ -54,17 +54,17 @@
                     </select>
                 </div>
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1">কীওয়ার্ড (কমা দিয়ে লিখুন)</label>
-                    <input type="text" id="kbFormKeywords" placeholder="ডেলিভারি, চার্জ, কতদিন" class="w-full p-2 bg-white rounded-xl border border-purple-200 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                    <label for="kbFormKeywords" class="block font-bold text-slate-700 mb-1">কীওয়ার্ড (কমা দিয়ে লিখুন)</label>
+                    <input type="text" id="kbFormKeywords" name="kb_keywords" placeholder="ডেলিভারি, চার্জ, কতদিন" autocomplete="off" aria-label="কীওয়ার্ড" class="w-full p-2 bg-white rounded-xl border border-purple-200 focus:outline-none focus:ring-2 focus:ring-purple-500">
                 </div>
             </div>
             <div>
-                <label class="block font-bold text-slate-700 mb-1">কাস্টমারের সম্ভাব্য প্রশ্ন</label>
-                <input type="text" id="kbFormQuestion" required placeholder="যেমন: ডেলিভারি চার্জ কত?" class="w-full p-2 bg-white rounded-xl border border-purple-200 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                <label for="kbFormQuestion" class="block font-bold text-slate-700 mb-1">কাস্টমারের সম্ভাব্য প্রশ্ন</label>
+                <input type="text" id="kbFormQuestion" name="kb_question" required placeholder="যেমন: ডেলিভারি চার্জ কত?" autocomplete="off" aria-label="কাস্টমারের সম্ভাব্য প্রশ্ন" class="w-full p-2 bg-white rounded-xl border border-purple-200 focus:outline-none focus:ring-2 focus:ring-purple-500">
             </div>
             <div>
-                <label class="block font-bold text-slate-700 mb-1">এআই এর স্ট্যান্ডার্ড উত্তর</label>
-                <textarea id="kbFormAnswer" rows="2" required placeholder="যেমন: ঢাকার ভিতরে ৭০ টাকা, ঢাকার বাইরে ১৩০ টাকা।" class="w-full p-2 bg-white rounded-xl border border-purple-200 focus:outline-none focus:ring-2 focus:ring-purple-500"></textarea>
+                <label for="kbFormAnswer" class="block font-bold text-slate-700 mb-1">এআই এর স্ট্যান্ডার্ড উত্তর</label>
+                <textarea id="kbFormAnswer" name="kb_answer" rows="2" required placeholder="যেমন: ঢাকার ভিতরে ৭০ টাকা, ঢাকার বাইরে ১৩০ টাকা।" autocomplete="off" aria-label="এআই এর স্ট্যান্ডার্ড উত্তর" class="w-full p-2 bg-white rounded-xl border border-purple-200 focus:outline-none focus:ring-2 focus:ring-purple-500"></textarea>
             </div>
             <div class="flex items-center justify-end gap-2 pt-1">
                 <button type="button" onclick="InboxCopilot.toggleAddForm(false)" class="px-3 py-1.5 bg-white border border-slate-200 text-slate-600 rounded-xl font-bold">বাতিল</button>

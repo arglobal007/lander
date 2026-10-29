@@ -15,7 +15,7 @@ $adminFbPages = ManualOrderService::getFbPages($pdo, $moTenantId);
 $adminEmployees = !empty($scope['is_admin']) ? lander_orders_collect_employees($pdo, $moTenantId) : [];
 ?>
 <!-- Admin Manual Order Modal -->
-<div id="adminManualOrderModal" class="fixed inset-0 z-50 flex items-center justify-center p-3 bg-slate-900/60 backdrop-blur-xs hidden">
+<div id="adminManualOrderModal" class="fixed inset-0 z-[80] flex items-center justify-center p-3 bg-slate-900/60 backdrop-blur-xs hidden">
     <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-gray-100 overflow-hidden max-h-[92vh] flex flex-col">
         <!-- Header -->
         <div class="px-5 py-3.5 bg-gradient-to-r from-orange-500 to-amber-600 text-white flex items-center justify-between shrink-0">
@@ -41,12 +41,12 @@ $adminEmployees = !empty($scope['is_admin']) ? lander_orders_collect_employees($
             <!-- Customer Phone & Name -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                    <label class="block font-bold text-gray-700 mb-1">Phone Number (11 digits) <span class="text-rose-500">*</span></label>
-                    <input type="tel" id="adminMoPhone" oninput="onAdminMoPhoneInput(this.value)" placeholder="01XXXXXXXXX (Auto-checks trust)" maxlength="14" class="w-full px-3 py-2 border border-gray-300 rounded-xl font-mono focus:outline-none focus:ring-2 focus:ring-orange-400">
+                    <label for="adminMoPhone" class="block font-bold text-gray-700 mb-1">Phone Number (11 digits) <span class="text-rose-500">*</span></label>
+                    <input type="tel" id="adminMoPhone" name="phone" autocomplete="tel" oninput="onAdminMoPhoneInput(this.value)" placeholder="01XXXXXXXXX (Auto-checks trust)" maxlength="14" class="w-full px-3 py-2 border border-gray-300 rounded-xl font-mono focus:outline-none focus:ring-2 focus:ring-orange-400">
                 </div>
                 <div>
-                    <label class="block font-bold text-gray-700 mb-1">Customer Name <span class="text-rose-500">*</span></label>
-                    <input type="text" id="adminMoName" placeholder="e.g. Rahim Ahmed" class="w-full px-3 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-400">
+                    <label for="adminMoName" class="block font-bold text-gray-700 mb-1">Customer Name <span class="text-rose-500">*</span></label>
+                    <input type="text" id="adminMoName" name="name" autocomplete="name" placeholder="e.g. Rahim Ahmed" class="w-full px-3 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-400">
                 </div>
             </div>
 
@@ -55,15 +55,15 @@ $adminEmployees = !empty($scope['is_admin']) ? lander_orders_collect_employees($
 
             <!-- Address -->
             <div>
-                <label class="block font-bold text-gray-700 mb-1">Full Delivery Address <span class="text-rose-500">*</span></label>
-                <textarea id="adminMoAddress" rows="2" placeholder="House/Road, Village/Area, Thana, District..." class="w-full px-3 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-400"></textarea>
+                <label for="adminMoAddress" class="block font-bold text-gray-700 mb-1">Full Delivery Address <span class="text-rose-500">*</span></label>
+                <textarea id="adminMoAddress" name="address" autocomplete="street-address" rows="2" placeholder="House/Road, Village/Area, Thana, District..." class="w-full px-3 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-400"></textarea>
             </div>
 
             <!-- Landing Page, Facebook Page, Employee & Status -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
                 <div>
-                    <label class="block font-bold text-gray-700 mb-1">Landing Page</label>
-                    <select id="adminMoLandingPage" class="w-full px-2.5 py-2 border border-gray-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-orange-400">
+                    <label for="adminMoLandingPage" class="block font-bold text-gray-700 mb-1">Landing Page</label>
+                    <select id="adminMoLandingPage" name="landing_page_id" class="w-full px-2.5 py-2 border border-gray-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-orange-400">
                         <option value="0">Direct Store</option>
                         <?php foreach ($adminLandingPages as $lp): ?>
                         <option value="<?= (int)$lp['id'] ?>"><?= htmlspecialchars($lp['title'] ?? 'Landing Page') ?></option>
@@ -71,8 +71,8 @@ $adminEmployees = !empty($scope['is_admin']) ? lander_orders_collect_employees($
                     </select>
                 </div>
                 <div>
-                    <label class="block font-bold text-gray-700 mb-1"><i class="fa-brands fa-facebook text-blue-600 mr-1"></i>FB Page</label>
-                    <select id="adminMoFbPage" class="w-full px-2.5 py-2 border border-gray-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-orange-400">
+                    <label for="adminMoFbPage" class="block font-bold text-gray-700 mb-1"><i class="fa-brands fa-facebook text-blue-600 mr-1"></i>FB Page</label>
+                    <select id="adminMoFbPage" name="fb_page_id" class="w-full px-2.5 py-2 border border-gray-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-orange-400">
                         <option value="0">None / Direct</option>
                         <?php foreach ($adminFbPages as $fbp): ?>
                         <option value="<?= (int)$fbp['id'] ?>"><?= htmlspecialchars($fbp['name'] ?? 'FB Page') ?></option>
@@ -80,8 +80,8 @@ $adminEmployees = !empty($scope['is_admin']) ? lander_orders_collect_employees($
                     </select>
                 </div>
                 <div>
-                    <label class="block font-bold text-gray-700 mb-1">Assigned Employee</label>
-                    <select id="adminMoEmployee" class="w-full px-2.5 py-2 border border-gray-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-orange-400">
+                    <label for="adminMoEmployee" class="block font-bold text-gray-700 mb-1">Assigned Employee</label>
+                    <select id="adminMoEmployee" name="assigned_employee_id" class="w-full px-2.5 py-2 border border-gray-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-orange-400">
                         <option value="0">None (Admin)</option>
                         <?php foreach ($adminEmployees as $emp): ?>
                         <option value="<?= (int)$emp['id'] ?>"><?= htmlspecialchars($emp['name'] ?? 'Staff') ?></option>
@@ -89,8 +89,8 @@ $adminEmployees = !empty($scope['is_admin']) ? lander_orders_collect_employees($
                     </select>
                 </div>
                 <div>
-                    <label class="block font-bold text-gray-700 mb-1">Order Status</label>
-                    <select id="adminMoStatus" class="w-full px-2.5 py-2 border border-gray-300 rounded-xl bg-indigo-50 text-indigo-900 font-bold focus:outline-none focus:ring-2 focus:ring-orange-400">
+                    <label for="adminMoStatus" class="block font-bold text-gray-700 mb-1">Order Status</label>
+                    <select id="adminMoStatus" name="status" class="w-full px-2.5 py-2 border border-gray-300 rounded-xl bg-indigo-50 text-indigo-900 font-bold focus:outline-none focus:ring-2 focus:ring-orange-400">
                         <option value="processing" selected>Processing</option>
                         <option value="pending">Pending</option>
                         <option value="on_hold">On Hold</option>
@@ -101,9 +101,9 @@ $adminEmployees = !empty($scope['is_admin']) ? lander_orders_collect_employees($
             <!-- Product Items Section -->
             <div class="bg-amber-50/50 border border-amber-200/80 rounded-xl p-3 space-y-2.5">
                 <div class="flex items-center justify-between">
-                    <label class="font-bold text-gray-800 flex items-center gap-1.5">
+                    <span class="font-bold text-gray-800 flex items-center gap-1.5">
                         <i class="fa-solid fa-box-open text-orange-500"></i> Products & Quantity <span class="text-rose-500">*</span>
-                    </label>
+                    </span>
                     <button type="button" onclick="addAdminMoProductRow()" class="text-[11px] font-bold text-orange-600 hover:text-orange-700 bg-white px-2.5 py-1 rounded-lg border border-orange-200 shadow-2xs transition cursor-pointer">
                         <i class="fa-solid fa-plus mr-0.5"></i> Add Product
                     </button>
@@ -112,12 +112,12 @@ $adminEmployees = !empty($scope['is_admin']) ? lander_orders_collect_employees($
 
                 <div class="grid grid-cols-2 gap-2 pt-1">
                     <div>
-                        <label class="block text-[10px] font-semibold text-gray-600 mb-0.5">Size (if any)</label>
-                        <input type="text" id="adminMoSize" placeholder="e.g. XL / Free" class="w-full px-2.5 py-1.5 border border-gray-200 rounded-lg bg-white text-xs">
+                        <label for="adminMoSize" class="block text-[10px] font-semibold text-gray-600 mb-0.5">Size (if any)</label>
+                        <input type="text" id="adminMoSize" name="size" autocomplete="off" placeholder="e.g. XL / Free" class="w-full px-2.5 py-1.5 border border-gray-200 rounded-lg bg-white text-xs">
                     </div>
                     <div>
-                        <label class="block text-[10px] font-semibold text-gray-600 mb-0.5">Color (if any)</label>
-                        <input type="text" id="adminMoColor" placeholder="e.g. Navy Blue" class="w-full px-2.5 py-1.5 border border-gray-200 rounded-lg bg-white text-xs">
+                        <label for="adminMoColor" class="block text-[10px] font-semibold text-gray-600 mb-0.5">Color (if any)</label>
+                        <input type="text" id="adminMoColor" name="color" autocomplete="off" placeholder="e.g. Navy Blue" class="w-full px-2.5 py-1.5 border border-gray-200 rounded-lg bg-white text-xs">
                     </div>
                 </div>
             </div>
@@ -126,13 +126,13 @@ $adminEmployees = !empty($scope['is_admin']) ? lander_orders_collect_employees($
             <div class="bg-gray-50 border border-gray-200 rounded-xl p-3 space-y-2.5">
                 <input type="hidden" id="adminMoShipping" value="0">
                 <div>
-                    <label class="block font-bold text-gray-700 mb-1">Discount (৳) (Optional)</label>
-                    <input type="number" id="adminMoDiscount" value="0" min="0" oninput="recalcAdminMoTotal()" placeholder="0" class="w-full px-3 py-1.5 border border-gray-300 rounded-xl font-bold text-rose-600">
+                    <label for="adminMoDiscount" class="block font-bold text-gray-700 mb-1">Discount (৳) (Optional)</label>
+                    <input type="number" id="adminMoDiscount" name="discount" autocomplete="off" value="0" min="0" oninput="recalcAdminMoTotal()" placeholder="0" class="w-full px-3 py-1.5 border border-gray-300 rounded-xl font-bold text-rose-600">
                 </div>
 
                 <div>
-                    <label class="block font-bold text-gray-700 mb-1">Order / Customer Note</label>
-                    <input type="text" id="adminMoNote" placeholder="e.g. Afternoon delivery" class="w-full px-3 py-1.5 border border-gray-300 rounded-xl">
+                    <label for="adminMoNote" class="block font-bold text-gray-700 mb-1">Order / Customer Note</label>
+                    <input type="text" id="adminMoNote" name="note" autocomplete="off" placeholder="e.g. Afternoon delivery" class="w-full px-3 py-1.5 border border-gray-300 rounded-xl">
                 </div>
 
                 <!-- Live Summary -->

@@ -151,9 +151,10 @@ require_once __DIR__ . '/includes/header.php';
             <a href="employees.php?status=active" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition <?= $statusFilter === 'active' ? 'bg-amber-500 text-slate-950 font-bold' : 'text-slate-400 hover:text-white' ?>">সক্রিয় স্টাফ</a>
             <a href="employees.php?status=inactive" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition <?= $statusFilter === 'inactive' ? 'bg-amber-500 text-slate-950 font-bold' : 'text-slate-400 hover:text-white' ?>">নিষ্ক্রিয় স্টাফ</a>
         </div>
-        <form method="GET" class="relative w-full sm:w-72">
+        <form method="GET" class="relative w-full sm:w-72" role="search">
+            <label for="empSearchInput" class="sr-only">নাম বা ইমেইল খুঁজুন</label>
             <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
-            <input type="text" name="q" value="<?= htmlspecialchars($search) ?>" placeholder="নাম বা ইমেইল খুঁজুন..." class="w-full pl-9 pr-4 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-white text-xs focus:outline-none focus:ring-1 focus:ring-amber-500">
+            <input type="text" id="empSearchInput" name="q" value="<?= htmlspecialchars($search) ?>" placeholder="নাম বা ইমেইল খুঁজুন..." autocomplete="off" aria-label="নাম বা ইমেইল খুঁজুন" class="w-full pl-9 pr-4 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-white text-xs focus:outline-none focus:ring-1 focus:ring-amber-500">
         </form>
     </div>
 

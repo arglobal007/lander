@@ -58,6 +58,7 @@
                 const row = clone.querySelector('tr'), checkbox = clone.querySelector('.order-select'), statusButton = clone.querySelector('[data-status]');
                 row.dataset.orderId = order.id; row.dataset.orderLabel = order.order_number || `Order #${order.id}`;
                 checkbox.value = order.id; checkbox.checked = state.selected.has(String(order.id));
+                if (checkbox) checkbox.setAttribute('aria-label', `অর্ডার #${order.id} নির্বাচন করুন`);
 
                 const fieldMap = [
                     ['order_number', order.order_number || `Order #${order.id}`], ['order_date', order.order_date || '—'],

@@ -88,10 +88,17 @@ function closeModal() {
 async function confirmDelete() {
     if (!profileToDeleteId) return;
     try {
+        const csrf = window.trackingProfilesCsrf || '';
         const res = await fetch('ajax_delete_profile.php', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ id: profileToDeleteId })
+            headers: { 
+                'Content-Type': 'application/json',
+                'X-CSRF-Token': csrf 
+            },
+            body: JSON.stringify({ 
+                id: profileToDeleteId,
+                csrf_token: csrf 
+            })
         });
         const d = await res.json();
         if (d.success) {

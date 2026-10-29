@@ -11,11 +11,17 @@ baby_katha_require_admin();
 
 $pdo = baby_katha_db();
 $currentAdmin = baby_katha_current_admin() ?? [];
-$isSuperAdmin = ($currentAdmin['role'] ?? '') === 'super_admin';
-$isMasterAdmin = (int)($currentAdmin['tenant_id'] ?? 1) === 1 && ($currentAdmin['role'] ?? '') !== 'admin';
+$adminEmail = strtolower(trim((string)($currentAdmin['email'] ?? '')));
+$adminRole = strtolower(trim((string)($currentAdmin['role'] ?? '')));
+$currentTenantId = (int)($currentAdmin['tenant_id'] ?? (function_exists('baby_katha_current_tenant_id') ? baby_katha_current_tenant_id() : 1));
 
-// Strict Multi-Tenant RBAC: Only SuperAdmin or Master Store Admin can switch stores!
-if (!$isSuperAdmin && (int)($currentAdmin['tenant_id'] ?? 1) > 1) {
+$isSuperAdmin = ($adminRole === 'super_admin') 
+    || in_array($adminEmail, ['aminurverifyfbid@gmail.com', 'rahadverifyfbid@gmail.com', 'admin@buybestbd.com'], true);
+$isAllowedOwnerStore = in_array($currentTenantId, [1, 2], true); // KhajuraBazar & Misty Rani Shop
+
+// Strict White-Label RBAC: Only SuperAdmin or Misty Rani / Master Store Owner can switch stores!
+if (!$isSuperAdmin && !$isAllowedOwnerStore) {
+    http_response_code(403);
     header('Location: index.php');
     exit;
 }

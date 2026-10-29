@@ -9,7 +9,7 @@ function openManualOrderModal() {
     document.getElementById('adminMoPhone').value = '';
     document.getElementById('adminMoName').value = '';
     document.getElementById('adminMoAddress').value = '';
-    document.getElementById('adminMoShipping').value = '60';
+    document.getElementById('adminMoShipping').value = '0';
     document.getElementById('adminMoDiscount').value = '0';
     document.getElementById('adminMoNote').value = '';
     const sEl = document.getElementById('adminMoSize'); if (sEl) sEl.value = '';
@@ -39,12 +39,12 @@ function addAdminMoProductRow() {
     
     let opts = products.map(p => `<option value="${p.id}" data-price="${p.price}" data-name="${p.name}">${p.name} (৳${p.price})</option>`).join('');
     row.innerHTML = `
-        <select class="admin-mo-sel min-w-0 flex-1 truncate border border-gray-300 rounded-lg p-1 text-xs" onchange="this.parentElement.querySelector('.admin-mo-pr').value = this.options[this.selectedIndex].getAttribute('data-price') || 0; recalcAdminMoTotal();">
+        <select name="manual_product_id[]" class="admin-mo-sel min-w-0 flex-1 truncate border border-gray-300 rounded-lg p-1 text-xs" aria-label="পণ্য নির্বাচন করুন" onchange="this.parentElement.querySelector('.admin-mo-pr').value = this.options[this.selectedIndex].getAttribute('data-price') || 0; recalcAdminMoTotal();">
             ${opts}
         </select>
-        <input type="number" class="admin-mo-qty w-11 shrink-0 border border-gray-300 rounded-lg p-1 text-center font-bold text-xs" min="1" value="1" oninput="recalcAdminMoTotal()">
-        <input type="number" class="admin-mo-pr w-16 shrink-0 border border-gray-300 rounded-lg p-1 text-right font-bold text-xs" min="0" value="${products[0]?.price || 0}" oninput="recalcAdminMoTotal()">
-        <button type="button" onclick="this.closest('.admin-mo-row').remove(); recalcAdminMoTotal();" class="text-rose-500 p-1 shrink-0 cursor-pointer"><i class="fa-solid fa-trash text-xs"></i></button>
+        <input type="number" name="manual_product_qty[]" class="admin-mo-qty w-11 shrink-0 border border-gray-300 rounded-lg p-1 text-center font-bold text-xs" min="1" value="1" aria-label="পরিমাণ" oninput="recalcAdminMoTotal()">
+        <input type="number" name="manual_product_price[]" class="admin-mo-pr w-16 shrink-0 border border-gray-300 rounded-lg p-1 text-right font-bold text-xs" min="0" value="${products[0]?.price || 0}" aria-label="মূল্য" oninput="recalcAdminMoTotal()">
+        <button type="button" onclick="this.closest('.admin-mo-row').remove(); recalcAdminMoTotal();" class="text-rose-500 p-1 shrink-0 cursor-pointer" title="মুছুন"><i class="fa-solid fa-trash text-xs"></i></button>
     `;
     container.appendChild(row);
 }
@@ -155,12 +155,18 @@ function submitAdminManualOrder() {
     });
 }
 
-// Auto-open manual order modal if URL query specifies new_order=1 or hash #new-order
+// Auto-open order entry modal if URL query specifies new_order=1 or hash #new-order
 document.addEventListener('DOMContentLoaded', function() {
     try {
         const urlParams = new URLSearchParams(window.location.search);
         if (urlParams.get('new_order') === '1' || window.location.hash === '#new-order') {
-            setTimeout(openManualOrderModal, 350);
+            setTimeout(function() {
+                if (typeof window.openOrderChoiceModal === 'function') {
+                    window.openOrderChoiceModal();
+                } else if (typeof openManualOrderModal === 'function') {
+                    openManualOrderModal();
+                }
+            }, 350);
         }
     } catch (e) {
         // silent fail

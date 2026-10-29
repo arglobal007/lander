@@ -78,11 +78,12 @@ require_once __DIR__ . '/includes/header.php';
             <a href="?status=active" class="px-3 py-1.5 rounded-xl font-bold <?= $statusFilter === 'active' ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-400 hover:text-white' ?>">সক্রিয় স্টোর</a>
             <a href="?status=suspended" class="px-3 py-1.5 rounded-xl font-bold <?= $statusFilter === 'suspended' ? 'bg-rose-500 text-white' : 'bg-slate-800 text-slate-400 hover:text-white' ?>">স্থগিত (Suspended)</a>
         </div>
-        <form method="GET" class="w-full sm:w-64">
+        <form method="GET" class="w-full sm:w-64" role="search">
             <input type="hidden" name="status" value="<?= htmlspecialchars($statusFilter) ?>">
             <div class="relative">
+                <label for="tenantSearchInput" class="sr-only">স্টোর বা ডোমেইন খুঁজুন</label>
                 <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-500 text-xs"></i>
-                <input type="text" name="q" value="<?= htmlspecialchars($search) ?>" placeholder="স্টোর বা ডোমেইন খুঁজুন..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                <input type="text" id="tenantSearchInput" name="q" value="<?= htmlspecialchars($search) ?>" placeholder="স্টোর বা ডোমেইন খুঁজুন..." autocomplete="off" aria-label="স্টোর বা ডোমেইন খুঁজুন" class="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
             </div>
         </form>
     </div>

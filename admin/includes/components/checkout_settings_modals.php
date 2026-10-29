@@ -25,10 +25,10 @@ declare(strict_types=1);
             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8'); ?>">
 
             <div class="grid gap-4 md:grid-cols-2">
-                <div><label class="block text-xs font-bold text-slate-700 uppercase mb-1">প্রোফাইলের নাম <span class="text-rose-500">*</span></label><input type="text" name="profile_name" id="profileNameField" required placeholder="যেমন: ২ পিস ডায়াপার কম্বো অফার" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-200"></div>
-                <div><label class="block text-xs font-bold text-slate-700 uppercase mb-1">স্লাগ (ঐচ্ছিক)</label><input type="text" name="slug" id="slugField" placeholder="যেমন: 2-pcs-combo-offer" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-200 font-mono"></div>
-                <div><label class="block text-xs font-bold text-slate-700 uppercase mb-1">ঢাকার ভেতরে ডেলিভারি চার্জ (৳) <span class="text-rose-500">*</span></label><input type="number" step="0.01" min="0" name="delivery_charge_inside" id="chargeInsideField" value="60" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-200 font-bold"></div>
-                <div><label class="block text-xs font-bold text-slate-700 uppercase mb-1">ঢাকার বাইরে ডেলিভারি চার্জ (৳) <span class="text-rose-500">*</span></label><input type="number" step="0.01" min="0" name="delivery_charge_outside" id="chargeOutsideField" value="120" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-200 font-bold"></div>
+                <div><label for="profileNameField" class="block text-xs font-bold text-slate-700 uppercase mb-1">প্রোফাইলের নাম <span class="text-rose-500">*</span></label><input type="text" name="profile_name" id="profileNameField" autocomplete="off" aria-label="প্রোফাইলের নাম" required placeholder="যেমন: ২ পিস ডায়াপার কম্বো অফার" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-200"></div>
+                <div><label for="slugField" class="block text-xs font-bold text-slate-700 uppercase mb-1">স্লাগ (ঐচ্ছিক)</label><input type="text" name="slug" id="slugField" autocomplete="off" aria-label="স্লাগ" placeholder="যেমন: 2-pcs-combo-offer" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-200 font-mono"></div>
+                <div><label for="chargeInsideField" class="block text-xs font-bold text-slate-700 uppercase mb-1">ঢাকার ভেতরে ডেলিভারি চার্জ (৳) <span class="text-rose-500">*</span></label><input type="number" step="0.01" min="0" name="delivery_charge_inside" id="chargeInsideField" autocomplete="off" aria-label="ঢাকার ভেতরে ডেলিভারি চার্জ" value="60" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-200 font-bold"></div>
+                <div><label for="chargeOutsideField" class="block text-xs font-bold text-slate-700 uppercase mb-1">ঢাকার বাইরে ডেলিভারি চার্জ (৳) <span class="text-rose-500">*</span></label><input type="number" step="0.01" min="0" name="delivery_charge_outside" id="chargeOutsideField" autocomplete="off" aria-label="ঢাকার বাইরে ডেলিভারি চার্জ" value="120" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-200 font-bold"></div>
             </div>
 
             <div class="rounded-xl border border-emerald-200 bg-emerald-50/80 p-3 flex items-start gap-3">
@@ -38,12 +38,12 @@ declare(strict_types=1);
 
             <!-- Product Multi-Select Container -->
             <div>
-                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">
+                <label for="productsSelect" class="block text-xs font-bold text-slate-700 uppercase mb-1">
                     অফারের অন্তর্ভুক্ত প্রোডাক্টসমূহ <span class="text-rose-500">*</span>
                     <span class="text-[11px] font-normal text-slate-400 lowercase">(ড্রপডাউনে ক্লিক করে বা নাম লিখে সার্চ করুন)</span>
                 </label>
                 <div class="relative">
-                    <select name="products[]" id="productsSelect" multiple required class="w-full">
+                    <select name="products[]" id="productsSelect" aria-label="অফারের অন্তর্ভুক্ত প্রোডাক্টসমূহ" multiple required class="w-full">
                         <?php foreach ($products as $product): ?>
                             <?php 
                                 $isShopProd = ((int)($product['tenant_id'] ?? 1) === (int)$activeTenantId);

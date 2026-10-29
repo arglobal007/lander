@@ -28,7 +28,11 @@ if (!$isAdmin && !$isEmp) {
 }
 
 $pdo = baby_katha_db();
-$tenantId = !empty($_REQUEST['tenant_id']) ? (int)$_REQUEST['tenant_id'] : (function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1);
+$isSuperAdmin = $isAdmin && (!empty($admin['is_super_admin']) || ($admin['role'] ?? '') === 'super_admin');
+$defaultTenant = $isAdmin ? (function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : (int)($admin['tenant_id'] ?? 1)) : (int)($emp['tenant_id'] ?? 1);
+$tenantId = ($isSuperAdmin && !empty($_REQUEST['tenant_id'])) ? (int)$_REQUEST['tenant_id'] : $defaultTenant;
+if ($tenantId <= 0) $tenantId = 1;
+
 $action = $_GET['action'] ?? ($_POST['action'] ?? '');
 $currentEmpId = $isEmp ? (int)($emp['id'] ?? 0) : 0;
 $staffName = $isAdmin ? 'Admin' : trim((string)($emp['name'] ?? 'Staff'));

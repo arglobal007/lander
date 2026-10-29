@@ -26,8 +26,8 @@ declare(strict_types=1);
                         </span>
                     </div>
                     <div class="text-xs text-red-100 mt-1 flex flex-wrap items-center gap-2">
-                        <span>পিকআপ স্টোর:</span>
-                        <select id="ptStoreSelect" onchange="MerchantPanel.onStoreChange(this.value)" class="bg-white/15 text-white font-bold text-xs py-1 px-2.5 rounded-lg border border-white/25 focus:outline-hidden focus:bg-white focus:text-gray-900 transition cursor-pointer">
+                        <label for="ptStoreSelect">পিকআপ স্টোর:</label>
+                        <select id="ptStoreSelect" name="pickup_store" aria-label="পিকআপ স্টোর" onchange="MerchantPanel.onStoreChange(this.value)" class="bg-white/15 text-white font-bold text-xs py-1 px-2.5 rounded-lg border border-white/25 focus:outline-hidden focus:bg-white focus:text-gray-900 transition cursor-pointer">
                             <option value="" class="text-gray-900">স্টোর লোড হচ্ছে...</option>
                         </select>
                         <span class="text-red-300">•</span>
@@ -103,11 +103,13 @@ declare(strict_types=1);
         <!-- Pathao Filter & Search Toolbar -->
         <div class="p-3.5 bg-gray-50/70 border-b border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-3">
             <div class="flex items-center gap-2 w-full sm:w-auto">
-                <div class="relative w-full sm:w-72">
-                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-gray-400 text-xs"></i>
-                    <input type="text" id="ptSearchInput" oninput="MerchantPanel.filterPathaoTable()" placeholder="কনসাইনমেন্ট আইডি / ফোন নম্বর / নাম..." class="w-full pl-8 pr-3 py-1.5 text-xs bg-white border border-gray-200 rounded-xl focus:outline-hidden focus:border-[#EA0029] focus:ring-1 focus:ring-red-200 transition">
+                <div class="relative w-full sm:w-72" role="search">
+                    <label for="ptSearchInput" class="sr-only">কনসাইনমেন্ট আইডি, ফোন নম্বর বা নাম খুঁজুন</label>
+                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-gray-400 text-xs" aria-hidden="true"></i>
+                    <input type="text" id="ptSearchInput" name="pathao_search" autocomplete="off" aria-label="কনসাইনমেন্ট আইডি, ফোন নম্বর বা নাম খুঁজুন" oninput="MerchantPanel.filterPathaoTable()" placeholder="কনসাইনমেন্ট আইডি / ফোন নম্বর / নাম..." class="w-full pl-8 pr-3 py-1.5 text-xs bg-white border border-gray-200 rounded-xl focus:outline-hidden focus:border-[#EA0029] focus:ring-1 focus:ring-red-200 transition">
                 </div>
-                <select id="ptDateFilter" onchange="MerchantPanel.onDateFilterChange(this.value)" class="text-xs font-bold py-1.5 px-2.5 rounded-xl border border-gray-200 bg-white text-gray-700 focus:outline-hidden focus:border-[#EA0029] cursor-pointer shrink-0">
+                <label for="ptDateFilter" class="sr-only">তারিখ ফিল্টার</label>
+                <select id="ptDateFilter" name="pathao_date_filter" aria-label="তারিখ ফিল্টার" onchange="MerchantPanel.onDateFilterChange(this.value)" class="text-xs font-bold py-1.5 px-2.5 rounded-xl border border-gray-200 bg-white text-gray-700 focus:outline-hidden focus:border-[#EA0029] cursor-pointer shrink-0">
                     <option value="all">সব সময়</option>
                     <option value="today">আজকের মাল</option>
                     <option value="yesterday">গতকালকের</option>

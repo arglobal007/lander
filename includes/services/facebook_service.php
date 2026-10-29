@@ -54,9 +54,43 @@ class FacebookService {
 
     public static function savePage(array $data, int $tenantId): int {
         $db = self::db();
-        $stmt = $db->prepare("INSERT INTO fb_pages (tenant_id, fb_page_id, name, category, picture_url, access_token, is_active, webhook_subscribed, is_manual, last_synced_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NOW()) ON DUPLICATE KEY UPDATE name = VALUES(name), category = VALUES(category), picture_url = VALUES(picture_url), access_token = VALUES(access_token), is_active = VALUES(is_active), last_synced_at = NOW()");
+        $tid = self::resolveTenantId($tenantId);
+        $name = trim((string)($data['name'] ?? 'Untitled Page'));
+        $fbPageId = trim((string)($data['fb_page_id'] ?? ''));
+
+        // Auto-match & merge: If a demo page with the same name already exists for this tenant
+        if ($name !== '' && $fbPageId !== '') {
+            $demoStmt = $db->prepare("SELECT id, fb_page_id FROM fb_pages WHERE tenant_id = ? AND is_manual = 1 AND LOWER(TRIM(name)) = LOWER(TRIM(?)) LIMIT 1");
+            $demoStmt->execute([$tid, $name]);
+            $existingDemo = $demoStmt->fetch(PDO::FETCH_ASSOC);
+
+            if ($existingDemo) {
+                $demoId = (int)$existingDemo['id'];
+                $oldDemoFbPageId = (string)($existingDemo['fb_page_id'] ?? '');
+
+                $upStmt = $db->prepare("UPDATE fb_pages SET fb_page_id = ?, category = ?, picture_url = ?, access_token = ?, is_active = ?, is_manual = 0, token_status = 'active', last_synced_at = NOW() WHERE id = ?");
+                $upStmt->execute([
+                    $fbPageId,
+                    $data['category'] ?? 'Retail',
+                    $data['picture_url'] ?? null,
+                    $data['access_token'] ?? '',
+                    isset($data['is_active']) ? (int)$data['is_active'] : 1,
+                    $demoId
+                ]);
+
+                // Synchronize past orders attributed to demo page
+                try {
+                    $orderUp = $db->prepare("UPDATE orders SET fb_page_id = ?, fb_page_name = ? WHERE (fb_page_id = ? OR fb_page_id = ?) AND " . self::getTenantClause('', $tid));
+                    $orderUp->execute([$fbPageId, $name, (string)$demoId, $oldDemoFbPageId]);
+                } catch (Throwable) {}
+
+                return $demoId;
+            }
+        }
+
+        $stmt = $db->prepare("INSERT INTO fb_pages (tenant_id, fb_page_id, name, category, picture_url, access_token, is_active, webhook_subscribed, is_manual, last_synced_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NOW()) ON DUPLICATE KEY UPDATE name = VALUES(name), category = VALUES(category), picture_url = VALUES(picture_url), access_token = VALUES(access_token), is_active = VALUES(is_active), is_manual = 0, last_synced_at = NOW()");
         $stmt->execute([
-            self::resolveTenantId($tenantId), $data['fb_page_id'] ?? '', $data['name'] ?? 'Untitled Page',
+            $tid, $fbPageId, $name,
             $data['category'] ?? 'Retail', $data['picture_url'] ?? null, $data['access_token'] ?? '',
             isset($data['is_active']) ? (int)$data['is_active'] : 1,
             isset($data['webhook_subscribed']) ? (int)$data['webhook_subscribed'] : 1,

@@ -18,6 +18,7 @@ $activeTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_ka
 
 // Handle POST actions
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    baby_katha_require_csrf();
     $action = $_POST['action'] ?? '';
     if ($action === 'add_supplier') {
         $name = trim((string)($_POST['name'] ?? ''));
@@ -119,6 +120,7 @@ require_once __DIR__ . '/includes/header.php';
                         <p class="text-xs text-orange-600 font-semibold mt-0.5"><?= htmlspecialchars($s['company_name'] ?: 'ব্যক্তিগত ভেন্ডর') ?></p>
                     </div>
                     <form method="POST" onsubmit="return confirm('সাপ্লায়ার ডিলিট করতে চান?')">
+                        <?= baby_katha_csrf_field() ?>
                         <input type="hidden" name="action" value="delete_supplier"><input type="hidden" name="supplier_id" value="<?= $s['id'] ?>">
                         <button type="submit" class="text-slate-400 hover:text-rose-500 text-xs p-1" title="ডিলিট"><i class="fa-solid fa-trash"></i></button>
                     </form>

@@ -46,7 +46,8 @@ class ManualOrderService
     public static function getFbPages(PDO $pdo, ?int $tenantId = null, ?int $employeeId = null): array
     {
         $tid = self::resolveTenantId($tenantId);
-        $clause = "(p.tenant_id = " . (int)$tid . " OR p.tenant_id = 1 OR p.tenant_id = 0 OR p.tenant_id IS NULL)";
+        // Strict multi-tenant isolation: Never leak other tenants' or master pages into sub-tenants
+        $clause = ($tid > 1) ? "p.tenant_id = " . (int)$tid : "(p.tenant_id = 1 OR p.tenant_id = 0 OR p.tenant_id IS NULL)";
         try {
             $assignedIds = [];
             if ($employeeId !== null && $employeeId > 0) {
@@ -54,7 +55,7 @@ class ManualOrderService
                 $st->execute([$employeeId]);
                 $assignedIds = array_map('intval', $st->fetchAll(PDO::FETCH_COLUMN) ?: []);
             }
-            $stmt = $pdo->query("SELECT id, name, fb_page_id FROM fb_pages p WHERE {$clause} AND p.is_active = 1 ORDER BY name ASC");
+            $stmt = $pdo->query("SELECT id, name, fb_page_id, is_manual FROM fb_pages p WHERE {$clause} AND p.is_active = 1 ORDER BY name ASC");
             $pages = $stmt ? ($stmt->fetchAll(PDO::FETCH_ASSOC) ?: []) : [];
             if (!empty($assignedIds)) {
                 $assigned = []; $others = [];
@@ -66,6 +67,44 @@ class ManualOrderService
             }
             return $pages;
         } catch (Throwable) { return []; }
+    }
+
+    public static function createDemoPage(PDO $pdo, string $name, ?int $tenantId = null): array
+    {
+        $cleanName = trim($name);
+        if ($cleanName === '' || mb_strlen($cleanName) < 2) {
+            return ['success' => false, 'message' => 'পেজের নাম অন্তত ২ অক্ষরের হতে হবে।'];
+        }
+        $tid = self::resolveTenantId($tenantId);
+        $clause = ($tid > 1) ? "tenant_id = " . (int)$tid : "(tenant_id = 1 OR tenant_id = 0 OR tenant_id IS NULL)";
+
+        try {
+            $chk = $pdo->prepare("SELECT id, name, fb_page_id, is_manual FROM fb_pages WHERE LOWER(name) = LOWER(?) AND {$clause} LIMIT 1");
+            $chk->execute([$cleanName]);
+            $existing = $chk->fetch(PDO::FETCH_ASSOC);
+            if ($existing) {
+                return [
+                    'success' => true,
+                    'is_existing' => true,
+                    'message' => 'এই নামের পেজটি ইতিমধ্যেই বিদ্যমান রয়েছে।',
+                    'page' => ['id' => (int)$existing['id'], 'name' => (string)$existing['name'], 'fb_page_id' => (string)$existing['fb_page_id'], 'is_manual' => 1]
+                ];
+            }
+
+            $demoPageId = 'demo_' . time() . '_' . mt_rand(100, 999);
+            $stmt = $pdo->prepare("INSERT INTO fb_pages (tenant_id, fb_page_id, name, is_manual, token_status, is_active, created_at) VALUES (?, ?, ?, 1, 'demo', 1, NOW())");
+            $stmt->execute([$tid, $demoPageId, $cleanName]);
+            $newId = (int)$pdo->lastInsertId();
+
+            return [
+                'success' => true,
+                'is_existing' => false,
+                'message' => 'ডেমো ফেসবুক পেজ সফলভাবে তৈরি হয়েছে!',
+                'page' => ['id' => $newId, 'name' => $cleanName, 'fb_page_id' => $demoPageId, 'is_manual' => 1]
+            ];
+        } catch (Throwable $e) {
+            return ['success' => false, 'message' => 'ডেমো পেজ তৈরিতে সমস্যা হয়েছে: ' . $e->getMessage()];
+        }
     }
 
     public static function createOrder(PDO $pdo, array $data): array
@@ -88,7 +127,7 @@ class ManualOrderService
         $statusMap = ['new' => 'pending', 'pending' => 'pending', 'confirmed' => 'processing', 'processing' => 'processing', 'on_hold' => 'on_hold', 'hold' => 'on_hold'];
         $dbStatus = $statusMap[$rawStatus] ?? 'processing';
 
-        $shippingCharge = max(0.0, (float)($data['shipping_charge'] ?? 60.0));
+        $shippingCharge = max(0.0, (float)($data['shipping_charge'] ?? 0.0));
         $discountAmount = max(0.0, (float)($data['discount_amount'] ?? 0.0));
         $tenantId = self::resolveTenantId(!empty($data['tenant_id']) ? (int)$data['tenant_id'] : null);
         $tc = self::getTenantClause('', $tenantId);
@@ -109,8 +148,9 @@ class ManualOrderService
         $fbPageName = null;
         if ($fbPageId !== null && $fbPageId > 0) {
             try {
-                $chkFb = $pdo->prepare("SELECT id, name FROM fb_pages WHERE id = ? AND (tenant_id = ? OR tenant_id = 1 OR tenant_id = 0 OR tenant_id IS NULL) LIMIT 1");
-                $chkFb->execute([$fbPageId, $tenantId]);
+                $fbClause = ($tenantId > 1) ? "tenant_id = " . (int)$tenantId : "(tenant_id = 1 OR tenant_id = 0 OR tenant_id IS NULL)";
+                $chkFb = $pdo->prepare("SELECT id, name FROM fb_pages WHERE id = ? AND {$fbClause} LIMIT 1");
+                $chkFb->execute([$fbPageId]);
                 $fbRow = $chkFb->fetch(PDO::FETCH_ASSOC);
                 if ($fbRow) {
                     $fbPageName = (string)($fbRow['name'] ?? '');

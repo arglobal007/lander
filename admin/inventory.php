@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../system/bootstrap.php';
 require_once __DIR__ . '/../includes/services/inventory_service.php';
+require_once __DIR__ . '/includes/services/product_service.php';
 
 baby_katha_require_admin();
 
@@ -20,6 +21,7 @@ $activeTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_ka
 
 // Handle Stock Adjustments
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    baby_katha_require_csrf();
     $action = $_POST['action'] ?? '';
     $productId = (int)($_POST['product_id'] ?? 0);
 
@@ -83,11 +85,12 @@ require_once __DIR__ . '/includes/header.php';
             <a href="?tier=ok" class="px-3 py-1.5 rounded-xl font-bold <?= $tierFilter === 'ok' ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100' ?>">✅ পর্যাপ্ত স্টক</a>
         </div>
 
-        <form method="GET" class="w-full sm:w-64">
+        <form method="GET" class="w-full sm:w-64" role="search">
             <input type="hidden" name="tier" value="<?= htmlspecialchars($tierFilter) ?>">
             <div class="relative">
+                <label for="inventorySearchInput" class="sr-only">পণ্যের নাম বা SKU খুঁজুন</label>
                 <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
-                <input type="text" name="q" value="<?= htmlspecialchars($search) ?>" placeholder="পণ্যের নাম বা SKU..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                <input type="text" id="inventorySearchInput" name="q" value="<?= htmlspecialchars($search) ?>" placeholder="পণ্যের নাম বা SKU..." autocomplete="off" aria-label="পণ্যের নাম বা SKU খুঁজুন" class="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500">
             </div>
         </form>
     </div>
@@ -113,8 +116,14 @@ require_once __DIR__ . '/includes/header.php';
                             <tr class="hover:bg-slate-50/80 transition">
                                 <td class="py-3 px-4">
                                     <div class="flex items-center gap-3">
-                                        <?php if ($p['image']): ?>
-                                            <img src="../<?= htmlspecialchars($p['image']) ?>" class="w-9 h-9 object-cover rounded-lg border border-slate-200" alt="">
+                                        <?php 
+                                            $imgUrl = lander_product_image_url($p['image'] ?? null); 
+                                        ?>
+                                        <?php if ($imgUrl): ?>
+                                            <img src="<?= htmlspecialchars($imgUrl, ENT_QUOTES, 'UTF-8') ?>" 
+                                                 class="w-9 h-9 object-cover rounded-lg border border-slate-200" 
+                                                 alt="<?= htmlspecialchars($p['name'], ENT_QUOTES, 'UTF-8') ?>"
+                                                 onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 80 80\' fill=\'%23f1f5f9\'%3E%3Crect width=\'80\' height=\'80\' fill=\'%23f1f5f9\'/%3E%3Ctext x=\'50%25\' y=\'52%25\' dominant-baseline=\'middle\' text-anchor=\'middle\' fill=\'%2394a3b8\' font-size=\'11\' font-weight=\'bold\' font-family=\'sans-serif\'%3EProduct%3C/text%3E%3C/svg%3E';">
                                         <?php else: ?>
                                             <div class="w-9 h-9 bg-slate-100 rounded-lg flex items-center justify-center text-slate-400"><i class="fa-solid fa-box text-xs"></i></div>
                                         <?php endif; ?>
@@ -147,12 +156,14 @@ require_once __DIR__ . '/includes/header.php';
                                 <td class="py-3 px-4 text-right">
                                     <div class="flex items-center justify-end gap-1.5">
                                         <form method="POST" class="inline">
+                                            <?= baby_katha_csrf_field() ?>
                                             <input type="hidden" name="action" value="quick_add">
                                             <input type="hidden" name="product_id" value="<?= $p['id'] ?>">
                                             <input type="hidden" name="delta" value="10">
                                             <button type="submit" class="px-2 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-[11px] font-bold hover:bg-indigo-100 transition">+১০</button>
                                         </form>
                                         <form method="POST" class="inline">
+                                            <?= baby_katha_csrf_field() ?>
                                             <input type="hidden" name="action" value="quick_add">
                                             <input type="hidden" name="product_id" value="<?= $p['id'] ?>">
                                             <input type="hidden" name="delta" value="50">

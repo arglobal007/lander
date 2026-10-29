@@ -27,37 +27,37 @@ $storeProducts = FacebookCommerceService::getOrderProducts($tenantId);
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                    <label class="block font-semibold text-gray-700 mb-1">কাস্টমার নাম <span class="text-red-500">*</span></label>
-                    <input type="text" id="order-name" name="name" required class="w-full border border-gray-300 rounded-lg p-2 focus:ring-2 focus:ring-emerald-500" placeholder="যেমন: মো: রফিক">
+                    <label for="order-name" class="block font-semibold text-gray-700 mb-1">কাস্টমার নাম <span class="text-red-500">*</span></label>
+                    <input type="text" id="order-name" name="name" autocomplete="name" aria-label="কাস্টমার নাম" required class="w-full border border-gray-300 rounded-lg p-2 focus:ring-2 focus:ring-emerald-500" placeholder="যেমন: মো: রফিক">
                 </div>
                 <div>
-                    <label class="block font-semibold text-gray-700 mb-1">১১-ডিজিট মোবাইল <span class="text-red-500">*</span></label>
-                    <input type="tel" id="order-phone" name="phone" required class="w-full border border-gray-300 rounded-lg p-2 font-mono focus:ring-2 focus:ring-emerald-500" placeholder="017XXXXXXXX">
+                    <label for="order-phone" class="block font-semibold text-gray-700 mb-1">১১-ডিজিট মোবাইল <span class="text-red-500">*</span></label>
+                    <input type="tel" id="order-phone" name="phone" autocomplete="tel" aria-label="মোবাইল নম্বর" required class="w-full border border-gray-300 rounded-lg p-2 font-mono focus:ring-2 focus:ring-emerald-500" placeholder="017XXXXXXXX">
                 </div>
             </div>
 
             <div>
-                <label class="block font-semibold text-gray-700 mb-1">সম্পূর্ণ ডেলিভারি ঠিকানা <span class="text-red-500">*</span></label>
-                <textarea id="order-address" name="address" rows="2" required class="w-full border border-gray-300 rounded-lg p-2 focus:ring-2 focus:ring-emerald-500" placeholder="বাসা/রোড, এলাকা, থানা ও জেলা..."></textarea>
+                <label for="order-address" class="block font-semibold text-gray-700 mb-1">সম্পূর্ণ ডেলিভারি ঠিকানা <span class="text-red-500">*</span></label>
+                <textarea id="order-address" name="address" autocomplete="street-address" aria-label="সম্পূর্ণ ডেলিভারি ঠিকানা" rows="2" required class="w-full border border-gray-300 rounded-lg p-2 focus:ring-2 focus:ring-emerald-500" placeholder="বাসা/রোড, এলাকা, থানা ও জেলা..."></textarea>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                    <label class="block font-semibold text-gray-700 mb-1">ডেলিভারি এরিয়া</label>
+                    <label for="order-city" class="block font-semibold text-gray-700 mb-1">ডেলিভারি এরিয়া</label>
                     <select id="order-city" name="city" onchange="window.recalcOrderShipping()" class="w-full border border-gray-300 rounded-lg p-2 font-medium">
                         <option value="ঢাকা">ঢাকার ভেতরে (৳৭০)</option>
                         <option value="ঢাকার বাইরে">ঢাকার বাইরে (৳১৩০)</option>
                     </select>
                 </div>
                 <div>
-                    <label class="block font-semibold text-gray-700 mb-1">ডেলিভারি চার্জ (৳)</label>
+                    <label for="order-shipping" class="block font-semibold text-gray-700 mb-1">ডেলিভারি চার্জ (৳)</label>
                     <input type="number" id="order-shipping" name="shipping" value="70" onchange="window.recalcOrderTotal()" class="w-full border border-gray-300 rounded-lg p-2 font-bold text-gray-900">
                 </div>
             </div>
 
             <!-- Product Selection -->
             <div class="p-3 bg-gray-50 rounded-xl border border-gray-200 space-y-3">
-                <label class="block font-semibold text-gray-800">পণ্য নির্বাচন করুন</label>
+                <label for="order-product-id" class="block font-semibold text-gray-800">পণ্য নির্বাচন করুন</label>
                 <div>
                     <select id="order-product-id" name="product_id" onchange="window.onOrderProductChange(this)" class="w-full border border-gray-300 rounded-lg p-2 bg-white font-medium">
                         <option value="">-- ক্যাটালগ থেকে পণ্য বাছুন --</option>
@@ -71,11 +71,11 @@ $storeProducts = FacebookCommerceService::getOrderProducts($tenantId);
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-[10px] text-gray-500 mb-0.5">ইউনিট মূল্য (৳)</label>
+                        <label for="order-price" class="block text-[10px] text-gray-500 mb-0.5">ইউনিট মূল্য (৳)</label>
                         <input type="number" id="order-price" name="price" value="0" onchange="window.recalcOrderTotal()" class="w-full border border-gray-300 rounded-lg p-1.5 font-bold">
                     </div>
                     <div>
-                        <label class="block text-[10px] text-gray-500 mb-0.5">পরিমাণ (Qty)</label>
+                        <label for="order-qty" class="block text-[10px] text-gray-500 mb-0.5">পরিমাণ (Qty)</label>
                         <input type="number" id="order-qty" name="quantity" value="1" min="1" onchange="window.recalcOrderTotal()" class="w-full border border-gray-300 rounded-lg p-1.5 font-bold">
                     </div>
                 </div>

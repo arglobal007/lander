@@ -17,6 +17,7 @@
  */
 ?>
 <form method="POST" id="editor-form" action="edit_landing_page.php?mode=<?= htmlspecialchars($mode) ?>" data-page-mode="<?= htmlspecialchars($mode) ?>">
+    <?= baby_katha_csrf_field() ?>
     <input type="hidden" name="editor_mode" id="editor-mode-input" value="code">
     <input type="hidden" name="page_structure_json" id="page-structure-json" value="<?= htmlspecialchars($pageStructureJson ?? '') ?>">
 
@@ -64,7 +65,7 @@
         </div>
 
         <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">Editing Mode</label>
+            <span class="block text-sm font-medium text-gray-700 mb-2">Editing Mode</span>
             <div class="inline-flex rounded-lg overflow-hidden border border-indigo-200">
                 <button type="button" data-editor-mode="code" class="mode-toggle-btn px-4 py-2 text-sm font-semibold text-gray-600 focus:outline-none">Code Mode</button>
                 <button type="button" data-editor-mode="visual" class="mode-toggle-btn px-4 py-2 text-sm font-semibold text-gray-600 border-l border-indigo-200 focus:outline-none">Visual Mode (Phone Frame)</button>
@@ -73,7 +74,7 @@
         </div>
 
         <div id="code-editor-wrapper" class="space-y-3">
-            <label for="code-editor" class="block text-sm font-medium text-gray-700">Page Code (PHP & HTML)</label>
+            <label for="content" class="block text-sm font-medium text-gray-700">Page Code (PHP & HTML)</label>
             <div id="code-editor" class="border rounded-md hidden" style="height:500px;width:100%;"></div>
             <textarea name="content" id="content" spellcheck="false" class="w-full rounded-md border-gray-300 shadow-sm focus:ring-indigo-500 focus:border-indigo-500 font-mono text-sm p-3" style="min-height:500px;"><?= htmlspecialchars($fileContent) ?></textarea>
             <p id="editor-fallback" class="hidden text-xs text-amber-700 mt-2">Advanced editor failed to load. Using basic textarea instead.</p>

@@ -101,6 +101,7 @@ class SteadfastCourier
 
     public static function get_status_by_cid($consignment_id): array { return self::fetch_status('status_by_cid/' . urlencode((string)$consignment_id)); }
     public static function get_status_by_trackingcode($tracking_code): array { return self::fetch_status('status_by_trackingcode/' . urlencode((string)$tracking_code)); }
+    public static function get_status_by_tracking_code($tracking_code): array { return self::get_status_by_trackingcode($tracking_code); }
     public static function get_status_by_invoice($invoice): array { return self::fetch_status('status_by_invoice/' . urlencode((string)$invoice)); }
 
     private static function fetch_status(string $endpoint): array

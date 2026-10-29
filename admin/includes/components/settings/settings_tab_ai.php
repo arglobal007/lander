@@ -17,7 +17,7 @@ $isAiPanelActive = $activeTab === 'ai';
     <form id="ai-engine-form" method="post" class="space-y-8">
         <input type="hidden" name="action" value="save_ai_engine">
         <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($settingsCsrfToken, ENT_QUOTES, 'UTF-8'); ?>">
-        <textarea name="custom_models_payload" id="custom-models-payload" class="hidden" aria-hidden="true"></textarea>
+        <textarea name="custom_models_payload" id="custom-models-payload" class="hidden" aria-hidden="true" aria-label="Custom Models Payload"></textarea>
 
         <div class="settings-card space-y-4">
             <div>
@@ -45,11 +45,11 @@ $isAiPanelActive = $activeTab === 'ai';
                 </header>
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1" for="openai_api_key">API Key</label>
-                    <input type="password" id="openai_api_key" name="openai_api_key" value="<?php echo htmlspecialchars($aiSettings['openai_api_key']); ?>" placeholder="sk-********************************" class="<?php echo $formControlClasses; ?>">
+                    <input type="password" id="openai_api_key" name="openai_api_key" autocomplete="new-password" value="<?php echo htmlspecialchars($aiSettings['openai_api_key']); ?>" placeholder="sk-********************************" class="<?php echo $formControlClasses; ?>">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1" for="openai_default_model">Default Model</label>
-                    <input type="text" id="openai_default_model" name="openai_default_model" value="<?php echo htmlspecialchars($aiSettings['openai_default_model']); ?>" placeholder="gpt-4o-mini" class="<?php echo $formControlClasses; ?>">
+                    <input type="text" id="openai_default_model" name="openai_default_model" autocomplete="off" aria-label="OpenAI Default Model" value="<?php echo htmlspecialchars($aiSettings['openai_default_model']); ?>" placeholder="gpt-4o-mini" class="<?php echo $formControlClasses; ?>">
                 </div>
             </div>
             <div class="settings-card space-y-4">
@@ -62,11 +62,11 @@ $isAiPanelActive = $activeTab === 'ai';
                 </header>
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1" for="gemini_api_key">API Key</label>
-                    <input type="password" id="gemini_api_key" name="gemini_api_key" value="<?php echo htmlspecialchars($aiSettings['gemini_api_key']); ?>" placeholder="AIza************************************" class="<?php echo $formControlClasses; ?>">
+                    <input type="password" id="gemini_api_key" name="gemini_api_key" autocomplete="new-password" value="<?php echo htmlspecialchars($aiSettings['gemini_api_key']); ?>" placeholder="AIza************************************" class="<?php echo $formControlClasses; ?>">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1" for="gemini_default_model">Default Model</label>
-                    <input type="text" id="gemini_default_model" name="gemini_default_model" value="<?php echo htmlspecialchars($aiSettings['gemini_default_model']); ?>" placeholder="gemini-pro" class="<?php echo $formControlClasses; ?>">
+                    <input type="text" id="gemini_default_model" name="gemini_default_model" autocomplete="off" aria-label="Gemini Default Model" value="<?php echo htmlspecialchars($aiSettings['gemini_default_model']); ?>" placeholder="gemini-pro" class="<?php echo $formControlClasses; ?>">
                 </div>
             </div>
         </div>
@@ -103,16 +103,16 @@ $isAiPanelActive = $activeTab === 'ai';
         <div class="custom-model-row border border-slate-200 rounded-2xl p-4 bg-slate-50 shadow-inner space-y-4">
             <div class="flex flex-col gap-4 md:flex-row">
                 <div class="md:w-1/3">
-                    <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1">Model Name</label>
-                    <input type="text" data-field="name" class="<?php echo $formControlClasses; ?>" placeholder="Claude 3">
+                    <span class="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1">Model Name</span>
+                    <input type="text" data-field="name" aria-label="Model Name" class="<?php echo $formControlClasses; ?>" placeholder="Claude 3">
                 </div>
                 <div class="md:flex-1">
-                    <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1">Endpoint</label>
-                    <input type="text" data-field="endpoint" class="<?php echo $formControlClasses; ?>" placeholder="https://api.example.com/v1/chat/completions">
+                    <span class="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1">Endpoint</span>
+                    <input type="text" data-field="endpoint" aria-label="Endpoint" class="<?php echo $formControlClasses; ?>" placeholder="https://api.example.com/v1/chat/completions">
                 </div>
                 <div class="md:flex-1">
-                    <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1">API Key</label>
-                    <input type="text" data-field="api_key" class="<?php echo $formControlClasses; ?>" placeholder="Optional">
+                    <span class="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1">API Key</span>
+                    <input type="text" data-field="api_key" aria-label="API Key" class="<?php echo $formControlClasses; ?>" placeholder="Optional">
                 </div>
             </div>
             <div class="flex justify-end">

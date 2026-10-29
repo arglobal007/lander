@@ -25,6 +25,7 @@ declare(strict_types=1);
         </div>
 
         <form id="productForm" method="POST" enctype="multipart/form-data" class="mt-6 space-y-4">
+            <?= baby_katha_csrf_field() ?>
             <input type="hidden" name="action" id="productAction" value="create_product">
             <input type="hidden" name="product_id" id="productId" value="">
             <input type="hidden" name="existing_image" id="existingImage" value="">
@@ -35,6 +36,7 @@ declare(strict_types=1);
                     <input id="productName"
                            name="name"
                            type="text"
+                           autocomplete="off"
                            required
                            class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200">
                 </div>
@@ -43,6 +45,7 @@ declare(strict_types=1);
                     <input id="productSku"
                            name="sku"
                            type="text"
+                           autocomplete="off"
                            required
                            class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200">
                 </div>
@@ -53,6 +56,7 @@ declare(strict_types=1);
                     <label for="productCategory" class="text-sm font-medium text-gray-700">Category</label>
                     <select id="productCategory"
                             name="category_id"
+                            autocomplete="off"
                             class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200">
                         <option value="">Unassigned</option>
                         <?php foreach ($categories as $category): ?>
@@ -69,6 +73,7 @@ declare(strict_types=1);
                     <label for="productStatus" class="text-sm font-medium text-gray-700">Status</label>
                     <select id="productStatus"
                             name="status"
+                            autocomplete="off"
                             required
                             class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200">
                         <?php foreach ($productStatuses as $statusKey => $statusLabel): ?>
@@ -85,6 +90,7 @@ declare(strict_types=1);
                 <textarea id="productDescription"
                           name="description"
                           rows="4"
+                          autocomplete="off"
                           class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"></textarea>
             </div>
 
@@ -93,6 +99,7 @@ declare(strict_types=1);
                 <textarea id="productSizes"
                           name="size_options_raw"
                           rows="4"
+                          autocomplete="off"
                           placeholder="0-3 Months | s&#10;3-15 Months | m&#10;15-36 Months | l"
                           class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"></textarea>
                 <p class="mt-1 text-xs text-gray-500">
@@ -108,6 +115,7 @@ declare(strict_types=1);
                            type="number"
                            step="0.01"
                            min="0"
+                           autocomplete="off"
                            required
                            class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200">
                 </div>
@@ -117,6 +125,7 @@ declare(strict_types=1);
                            name="stock_quantity"
                            type="number"
                            min="0"
+                           autocomplete="off"
                            required
                            class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200">
                 </div>
@@ -135,7 +144,7 @@ declare(strict_types=1);
                 <div id="productImagePreviewWrapper" class="hidden">
                     <span class="text-sm font-medium text-gray-700">Preview</span>
                     <div class="mt-2 h-32 w-full overflow-hidden rounded-lg border border-gray-200 bg-gray-50">
-                        <img id="productImagePreview" src="" alt="Product preview" class="h-full w-full rounded-lg object-cover">
+                        <img id="productImagePreview" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E" alt="Product preview" class="h-full w-full rounded-lg object-cover">
                     </div>
                 </div>
             </div>
@@ -175,6 +184,7 @@ declare(strict_types=1);
             Are you sure you want to delete <span id="deleteProductName" class="font-semibold"></span>?
         </div>
         <form id="deleteProductForm" method="POST" class="mt-6 space-y-4">
+            <?= baby_katha_csrf_field() ?>
             <input type="hidden" name="action" value="delete_product">
             <input type="hidden" name="product_id" id="deleteProductId" value="">
             <div class="flex items-center justify-end gap-3">

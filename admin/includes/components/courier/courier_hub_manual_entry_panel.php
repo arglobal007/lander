@@ -23,40 +23,40 @@ declare(strict_types=1);
     <form id="hub-manual-form" onsubmit="CourierHub.submitManualEntry(event)" class="space-y-4 text-xs">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-                <label class="block font-bold text-slate-700 mb-1">গ্রাহকের নাম <span class="text-rose-500">*</span></label>
-                <input type="text" id="man-name" required placeholder="যেমন: মো: করিম" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 font-medium focus:border-orange-500 focus:outline-hidden">
+                <label for="man-name" class="block font-bold text-slate-700 mb-1">গ্রাহকের নাম <span class="text-rose-500">*</span></label>
+                <input type="text" id="man-name" name="customer_name" autocomplete="name" aria-label="গ্রাহকের নাম" required placeholder="যেমন: মো: করিম" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 font-medium focus:border-orange-500 focus:outline-hidden">
             </div>
             <div>
-                <label class="block font-bold text-slate-700 mb-1">মোবাইল নম্বর <span class="text-rose-500">*</span></label>
-                <input type="tel" id="man-phone" required placeholder="01XXXXXXXXX" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 font-medium focus:border-orange-500 focus:outline-hidden">
+                <label for="man-phone" class="block font-bold text-slate-700 mb-1">মোবাইল নম্বর <span class="text-rose-500">*</span></label>
+                <input type="tel" id="man-phone" name="customer_phone" autocomplete="tel" aria-label="মোবাইল নম্বর" required placeholder="01XXXXXXXXX" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 font-medium focus:border-orange-500 focus:outline-hidden">
             </div>
         </div>
 
         <div>
-            <label class="block font-bold text-slate-700 mb-1">সম্পূর্ণ ডেলিভারি ঠিকানা <span class="text-rose-500">*</span></label>
-            <textarea id="man-address" required rows="2" placeholder="বাড়ি/রোড, গ্রাম/এলাকা, থানা, জেলা" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 font-medium focus:border-orange-500 focus:outline-hidden"></textarea>
+            <label for="man-address" class="block font-bold text-slate-700 mb-1">সম্পূর্ণ ডেলিভারি ঠিকানা <span class="text-rose-500">*</span></label>
+            <textarea id="man-address" name="shipping_address" autocomplete="street-address" aria-label="সম্পূর্ণ ডেলিভারি ঠিকানা" required rows="2" placeholder="বাড়ি/রোড, গ্রাম/এলাকা, থানা, জেলা" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 font-medium focus:border-orange-500 focus:outline-hidden"></textarea>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-                <label class="block font-bold text-slate-700 mb-1">COD কালেকশন টাকা (৳) <span class="text-rose-500">*</span></label>
-                <input type="number" id="man-cod" required min="0" step="1" placeholder="যেমন: 1250" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 font-bold text-slate-900 focus:border-orange-500 focus:outline-hidden">
+                <label for="man-cod" class="block font-bold text-slate-700 mb-1">COD কালেকশন টাকা (৳) <span class="text-rose-500">*</span></label>
+                <input type="number" id="man-cod" name="cod_amount" autocomplete="off" aria-label="COD কালেকশন টাকা" required min="0" step="1" placeholder="যেমন: 1250" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 font-bold text-slate-900 focus:border-orange-500 focus:outline-hidden">
             </div>
             <div>
-                <label class="block font-bold text-slate-700 mb-1">পণ্যের বিবরণ</label>
-                <input type="text" id="man-items" placeholder="যেমন: প্রিমিয়াম বেবি কাঁথা x ২" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 font-medium focus:border-orange-500 focus:outline-hidden">
+                <label for="man-items" class="block font-bold text-slate-700 mb-1">পণ্যের বিবরণ</label>
+                <input type="text" id="man-items" name="item_description" autocomplete="off" aria-label="পণ্যের বিবরণ" placeholder="যেমন: প্রিমিয়াম বেবি কাঁথা x ২" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 font-medium focus:border-orange-500 focus:outline-hidden">
             </div>
             <div>
-                <label class="block font-bold text-slate-700 mb-1">ডেলিভারি নোট</label>
-                <input type="text" id="man-note" placeholder="যেমন: দেখে টাকা দিবে" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 font-medium focus:border-orange-500 focus:outline-hidden">
+                <label for="man-note" class="block font-bold text-slate-700 mb-1">ডেলিভারি নোট</label>
+                <input type="text" id="man-note" name="delivery_note" autocomplete="off" aria-label="ডেলিভারি নোট" placeholder="যেমন: দেখে টাকা দিবে" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 font-medium focus:border-orange-500 focus:outline-hidden">
             </div>
         </div>
 
         <div>
-            <label class="block font-bold text-slate-700 mb-2">কুরিয়ার নির্বাচন করুন (Pinned Providers)</label>
+            <span class="block font-bold text-slate-700 mb-2">কুরিয়ার নির্বাচন করুন (Pinned Providers)</span>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <label class="flex items-center gap-3 p-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-50/50 cursor-pointer transition">
-                    <input type="radio" name="manual_provider" value="steadfast" checked class="w-4 h-4 text-emerald-600">
+                <label for="man-prov-sf" class="flex items-center gap-3 p-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-50/50 cursor-pointer transition">
+                    <input type="radio" id="man-prov-sf" name="manual_provider" value="steadfast" checked aria-label="Steadfast Courier" class="w-4 h-4 text-emerald-600">
                     <div>
                         <div class="font-bold text-slate-900 flex items-center gap-2">
                             <span>Steadfast Courier</span>
@@ -65,8 +65,8 @@ declare(strict_types=1);
                         <p class="text-[11px] text-slate-500 mt-0.5">অটোমেটিক বুকিং, ইনস্ট্যান্ট Consignment ID তৈরি</p>
                     </div>
                 </label>
-                <label class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 cursor-pointer transition">
-                    <input type="radio" name="manual_provider" value="pathao" class="w-4 h-4 text-rose-600">
+                <label for="man-prov-pt" class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 cursor-pointer transition">
+                    <input type="radio" id="man-prov-pt" name="manual_provider" value="pathao" aria-label="Pathao Aladdin" class="w-4 h-4 text-rose-600">
                     <div>
                         <div class="font-bold text-slate-900 flex items-center gap-2">
                             <span>Pathao Aladdin</span>

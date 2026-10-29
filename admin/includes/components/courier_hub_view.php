@@ -124,21 +124,24 @@ if (function_exists('baby_katha_general_settings')) {
             <!-- Branch & Search Filters -->
             <div class="flex flex-wrap items-center gap-2">
                 <?php if (!empty($hubBranches)): ?>
-                <select id="hub-branch-filter" onchange="CourierHub.reload()" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-slate-700 focus:outline-none focus:border-orange-500">
+                <label for="hub-branch-filter" class="sr-only">ব্রাঞ্চ ফিল্টার</label>
+                <select id="hub-branch-filter" name="branch_filter" aria-label="ব্রাঞ্চ ফিল্টার" onchange="CourierHub.reload()" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-slate-700 focus:outline-none focus:border-orange-500">
                     <option value="">সকল ব্রাঞ্চ (All)</option>
                     <?php foreach ($hubBranches as $b): ?>
                         <option value="<?= (int)$b['id'] ?>"><?= htmlspecialchars($b['branch_name'] ?? ('Branch #' . $b['id'])) ?></option>
                     <?php endforeach; ?>
                 </select>
                 <?php endif; ?>
-                <select id="hub-provider-filter" onchange="CourierHub.reload()" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-slate-700 focus:outline-none focus:border-orange-500">
+                <label for="hub-provider-filter" class="sr-only">কুরিয়ার ফিল্টার</label>
+                <select id="hub-provider-filter" name="provider_filter" aria-label="কুরিয়ার ফিল্টার" onchange="CourierHub.reload()" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-slate-700 focus:outline-none focus:border-orange-500">
                     <option value="all">সব কুরিয়ার</option>
                     <option value="steadfast">Steadfast</option>
                     <option value="pathao">Pathao</option>
                     <option value="unassigned">এখনো বুকিং হয়নি</option>
                 </select>
                 <div class="relative">
-                    <input type="text" id="hub-search-input" oninput="CourierHub.debouncedReload()" placeholder="নাম, ফোন বা অর্ডার # খুঁজুন..." class="w-48 sm:w-56 pl-8 pr-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-orange-500">
+                    <label for="hub-search-input" class="sr-only">অর্ডার খুঁজুন</label>
+                    <input type="text" id="hub-search-input" name="hub_search" autocomplete="off" aria-label="নাম, ফোন বা অর্ডার # খুঁজুন" oninput="CourierHub.debouncedReload()" placeholder="নাম, ফোন বা অর্ডার # খুঁজুন..." class="w-48 sm:w-56 pl-8 pr-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-orange-500">
                     <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2.5 text-slate-400 text-xs"></i>
                 </div>
             </div>
@@ -168,8 +171,8 @@ if (function_exists('baby_katha_general_settings')) {
         <!-- 4. Action Bar (1-Click Push & Print) -->
         <div id="hub-actions-bar" class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
             <div class="flex items-center gap-3">
-                <label class="inline-flex items-center gap-2 text-xs font-extrabold text-slate-800 cursor-pointer select-none">
-                    <input type="checkbox" id="hub-select-all" onchange="CourierHub.toggleAll(this.checked)" class="w-4 h-4 rounded text-orange-600 focus:ring-orange-500">
+                <label for="hub-select-all" class="inline-flex items-center gap-2 text-xs font-extrabold text-slate-800 cursor-pointer select-none">
+                    <input type="checkbox" id="hub-select-all" name="hub_select_all" aria-label="সব অর্ডার নির্বাচন করুন" onchange="CourierHub.toggleAll(this.checked)" class="w-4 h-4 rounded text-orange-600 focus:ring-orange-500">
                     <span>সব সিলেক্ট (<span id="hub-selected-count" class="text-orange-600 font-black">0</span> টি • মোট COD: ৳<span id="hub-selected-cod" class="text-emerald-700 font-black">0</span>)</span>
                 </label>
             </div>

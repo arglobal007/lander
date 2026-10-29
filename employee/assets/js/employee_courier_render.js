@@ -58,7 +58,8 @@ function renderCourierTable(parcels) {
             <td class="px-4 py-3 align-top whitespace-nowrap">
                 <div class="space-y-1.5">
                     <div>${getAttemptPillHtml(attempt)}</div>
-                    <select onchange="updateParcelAttempt(${oid}, this.value, this)" class="px-2 py-1 text-[11px] font-bold rounded-lg border border-gray-200 bg-white cursor-pointer">
+                    <label for="parcel_attempt_${oid}" class="sr-only">ডেলিভারি অ্যাটেমপ্ট #${oid}</label>
+                    <select id="parcel_attempt_${oid}" name="parcel_attempt_${oid}" aria-label="ডেলিভারি অ্যাটেমপ্ট" onchange="updateParcelAttempt(${oid}, this.value, this)" class="px-2 py-1 text-[11px] font-bold rounded-lg border border-gray-200 bg-white cursor-pointer">
                         <option value="0" ${attempt === 0 ? 'selected' : ''}>🚚 ইন-ট্রানজিট</option>
                         <option value="1" ${attempt === 1 ? 'selected' : ''}>🎯 ১ম অ্যাটেমপ্ট</option>
                         <option value="2" ${attempt === 2 ? 'selected' : ''}>⚠️ ২য় অ্যাটেমপ্ট</option>
@@ -68,12 +69,14 @@ function renderCourierTable(parcels) {
             </td>
             <td class="px-4 py-3 align-top">
                 <div class="space-y-1">
-                    <input type="tel" value="${escapeHtml(riderPhone)}" onchange="saveRiderPhone(${oid}, this.value)" placeholder="রাইডারের ফোন..." data-i18n-placeholder="rider_phone_ph" class="w-28 px-2 py-1 bg-gray-50 border border-gray-200 rounded-lg text-xs font-mono">
+                    <label for="rider_phone_${oid}" class="sr-only">রাইডারের ফোন #${oid}</label>
+                    <input type="tel" id="rider_phone_${oid}" name="rider_phone_${oid}" autocomplete="tel" aria-label="Rider phone" value="${escapeHtml(riderPhone)}" onchange="saveRiderPhone(${oid}, this.value)" placeholder="রাইডারের ফোন..." data-i18n-placeholder="rider_phone_ph" class="w-28 px-2 py-1 bg-gray-50 border border-gray-200 rounded-lg text-xs font-mono">
                     ${riderPhone ? `<div class="flex items-center gap-1"><a href="tel:${escapeHtml(riderPhone)}" class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-bold"><i class="fas fa-phone-alt mr-0.5"></i><span data-i18n="call">কল</span></a><button type="button" onclick="window.open('https://wa.me/${escapeHtml(waRider)}?text=${encodeURIComponent('আসসালামু আলাইকুম রাইডার ভাই, পার্সেল #' + p.order_number + ' নিয়ে কথা ছিল।')}', '_blank')" class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[10px] font-bold"><i class="fab fa-whatsapp mr-0.5"></i><span data-i18n="chat">চ্যাট</span></button></div>` : ''}
                 </div>
             </td>
             <td class="px-4 py-3 align-top">
-                <input type="text" value="${escapeHtml(p.notes || '')}" onchange="saveParcelNote(${oid}, this.value)" placeholder="নোট লিখুন..." data-i18n-placeholder="note_ph" class="w-full min-w-[130px] px-2 py-1 bg-gray-50 hover:bg-white focus:bg-white border border-gray-200 rounded-lg text-xs">
+                <label for="parcel_note_${oid}" class="sr-only">অভ্যন্তরীণ নোট #${oid}</label>
+                <input type="text" id="parcel_note_${oid}" name="parcel_note_${oid}" autocomplete="off" aria-label="Parcel note" value="${escapeHtml(p.notes || '')}" onchange="saveParcelNote(${oid}, this.value)" placeholder="নোট লিখুন..." data-i18n-placeholder="note_ph" class="w-full min-w-[130px] px-2 py-1 bg-gray-50 hover:bg-white focus:bg-white border border-gray-200 rounded-lg text-xs">
             </td>
             <td class="px-4 py-3 align-top text-right whitespace-nowrap">
                 <div class="flex items-center justify-end gap-1.5">
@@ -157,12 +160,14 @@ function renderCourierMobileCards(parcels) {
             </div>
             <div class="p-2 rounded-xl border border-indigo-100 bg-indigo-50/30 flex items-center gap-1.5">
                 <div class="relative flex-1">
+                    <label for="mob_rider_phone_${oid}" class="sr-only">রাইডারের মোবাইল নং #${oid}</label>
                     <i class="fas fa-motorcycle absolute left-2.5 top-2.5 text-indigo-500 text-[10px]"></i>
-                    <input type="tel" value="${escapeHtml(riderPhone)}" onchange="saveRiderPhone(${oid}, this.value)" placeholder="রাইডারের মোবাইল নং..." data-i18n-placeholder="rider_phone_ph" class="w-full pl-7 pr-2 py-1.5 bg-white border border-indigo-200 rounded-lg text-xs font-mono">
+                    <input type="tel" id="mob_rider_phone_${oid}" name="mob_rider_phone_${oid}" autocomplete="tel" aria-label="Rider phone" value="${escapeHtml(riderPhone)}" onchange="saveRiderPhone(${oid}, this.value)" placeholder="রাইডারের মোবাইল নং..." data-i18n-placeholder="rider_phone_ph" class="w-full pl-7 pr-2 py-1.5 bg-white border border-indigo-200 rounded-lg text-xs font-mono">
                 </div>
                 ${riderPhone ? `<a href="tel:${escapeHtml(riderPhone)}" class="h-8 w-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs shadow-2xs"><i class="fas fa-phone-alt text-[10px]"></i></a>` : ''}
             </div>
-            <input type="text" value="${escapeHtml(p.notes || '')}" onchange="saveParcelNote(${oid}, this.value)" placeholder="নোট লিখুন..." data-i18n-placeholder="note_mobile_ph" class="w-full px-2.5 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-xs">
+            <label for="mob_parcel_note_${oid}" class="sr-only">অভ্যন্তরীণ নোট #${oid}</label>
+            <input type="text" id="mob_parcel_note_${oid}" name="mob_parcel_note_${oid}" autocomplete="off" aria-label="Parcel note" value="${escapeHtml(p.notes || '')}" onchange="saveParcelNote(${oid}, this.value)" placeholder="নোট লিখুন..." data-i18n-placeholder="note_mobile_ph" class="w-full px-2.5 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-xs">
             ${cid ? `
             <div class="grid grid-cols-3 gap-1.5 pt-1 border-t border-gray-100">
                 <button type="button" onclick="openDeliveryMsgModalByOrder(${oid})" class="h-9 rounded-xl bg-emerald-600 text-white font-bold text-xs flex items-center justify-center gap-1 shadow-2xs"><i class="fas fa-paper-plane text-[10px]"></i> <span data-i18n="msg_hub">মেসেজ</span></button>

@@ -123,7 +123,7 @@ if (!function_exists('thank_you_process_order_tracking')) {
             }
         }
 
-        $metaBrowserPayload = ['value' => round($total, 2), 'currency' => $currencyCode, 'contents' => $contents];
+        $metaBrowserPayload = ['value' => round($total, 2), 'currency' => $currencyCode, 'content_type' => 'product', 'contents' => $contents];
         $dataLayerPayload = [
             'event' => $defaultDataLayerEvent, 'eventId' => $eventId, 'currency' => $currencyCode,
             'ecommerce' => [

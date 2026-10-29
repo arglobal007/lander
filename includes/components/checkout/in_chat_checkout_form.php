@@ -28,33 +28,33 @@ declare(strict_types=1);
             <!-- Customer Info -->
             <div class="space-y-2.5">
                 <div>
-                    <label class="block text-[11px] font-bold text-slate-600 mb-1">আপনার নাম *</label>
-                    <input type="text" name="customer_name" value="<?= htmlspecialchars($initName) ?>" required placeholder="যেমন: মোঃ সাকিব হাসান" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-2xs">
+                    <label for="chat_customer_name" class="block text-[11px] font-bold text-slate-600 mb-1">আপনার নাম *</label>
+                    <input type="text" id="chat_customer_name" aria-label="আপনার নাম" autocomplete="name" name="customer_name" value="<?= htmlspecialchars($initName) ?>" required placeholder="যেমন: মোঃ সাকিব হাসান" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-2xs">
                 </div>
                 <div>
-                    <label class="block text-[11px] font-bold text-slate-600 mb-1">মোবাইল নম্বর *</label>
-                    <input type="tel" name="customer_phone" value="<?= htmlspecialchars($initPhone) ?>" required placeholder="যেমন: 017XXXXXXXX" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-2xs">
+                    <label for="chat_customer_phone" class="block text-[11px] font-bold text-slate-600 mb-1">মোবাইল নম্বর *</label>
+                    <input type="tel" id="chat_customer_phone" aria-label="মোবাইল নম্বর" autocomplete="tel" name="customer_phone" value="<?= htmlspecialchars($initPhone) ?>" required placeholder="যেমন: 017XXXXXXXX" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-2xs">
                 </div>
                 <div>
-                    <label class="block text-[11px] font-bold text-slate-600 mb-1">ডেলিভারির সম্পূর্ণ ঠিকানা *</label>
-                    <textarea name="customer_address" required rows="2" placeholder="রোড, বাড়ি, এলাকা ও থানা..." class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-2xs"><?= htmlspecialchars($initAddr) ?></textarea>
+                    <label for="chat_customer_address" class="block text-[11px] font-bold text-slate-600 mb-1">ডেলিভারির সম্পূর্ণ ঠিকানা *</label>
+                    <textarea id="chat_customer_address" aria-label="ডেলিভারির সম্পূর্ণ ঠিকানা" autocomplete="street-address" name="customer_address" required rows="2" placeholder="রোড, বাড়ি, এলাকা ও থানা..." class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-2xs"><?= htmlspecialchars($initAddr) ?></textarea>
                 </div>
             </div>
 
             <!-- Delivery Zone Selection -->
             <div>
-                <label class="block text-[11px] font-bold text-slate-600 mb-1.5">ডেলিভারি এরিয়া</label>
+                <span class="block text-[11px] font-bold text-slate-600 mb-1.5">ডেলিভারি এরিয়া</span>
                 <div class="grid grid-cols-2 gap-2 text-xs">
                     <label class="p-2.5 rounded-xl border border-slate-200 flex items-center justify-between cursor-pointer has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/50">
                         <div class="flex items-center gap-2">
-                            <input type="radio" name="shipping_charge" value="70" checked onchange="calcTotal()" class="text-emerald-600 focus:ring-emerald-500">
+                            <input type="radio" name="shipping_charge" aria-label="ঢাকার ভেতরে" value="70" checked onchange="calcTotal()" class="text-emerald-600 focus:ring-emerald-500">
                             <span class="font-bold text-[11px]">ঢাকার ভেতরে</span>
                         </div>
                         <span class="font-black text-[11px] text-slate-700">৳৭০</span>
                     </label>
                     <label class="p-2.5 rounded-xl border border-slate-200 flex items-center justify-between cursor-pointer has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/50">
                         <div class="flex items-center gap-2">
-                            <input type="radio" name="shipping_charge" value="130" onchange="calcTotal()" class="text-emerald-600 focus:ring-emerald-500">
+                            <input type="radio" name="shipping_charge" aria-label="ঢাকার বাইরে" value="130" onchange="calcTotal()" class="text-emerald-600 focus:ring-emerald-500">
                             <span class="font-bold text-[11px]">ঢাকার বাইরে</span>
                         </div>
                         <span class="font-black text-[11px] text-slate-700">৳১৩০</span>

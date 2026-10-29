@@ -76,7 +76,7 @@ window._wizardProducts = <?php echo json_encode($products, JSON_UNESCAPED_UNICOD
             </div>
 
             <!-- Auto-Separating Continuous Textarea -->
-            <textarea id="megaPasteInput" rows="12" placeholder="এখানে কাস্টমারের মেসেজগুলো একটার পর একটা পেস্ট (Ctrl+V) করতে থাকুন...&#10;&#10;প্রতিবার পেস্ট করার সাথে সাথে সিস্টেম স্বয়ংক্রিয়ভাবে নিচে ড্যাশ দাগ ও স্পেস বসিয়ে দেবে।" class="w-full min-h-[38vh] rounded-2xl border-2 border-slate-300 bg-slate-50/70 p-4 text-xs sm:text-sm font-mono text-slate-800 leading-relaxed focus:border-orange-500 focus:bg-white focus:outline-none"></textarea>
+            <textarea id="megaPasteInput" aria-label="মেগা বাল্ক ক্লিপবোর্ড পেস্ট টেক্সট" rows="12" placeholder="এখানে কাস্টমারের মেসেজগুলো একটার পর একটা পেস্ট (Ctrl+V) করতে থাকুন...&#10;&#10;প্রতিবার পেস্ট করার সাথে সাথে সিস্টেম স্বয়ংক্রিয়ভাবে নিচে ড্যাশ দাগ ও স্পেস বসিয়ে দেবে।" class="w-full min-h-[38vh] rounded-2xl border-2 border-slate-300 bg-slate-50/70 p-4 text-xs sm:text-sm font-mono text-slate-800 leading-relaxed focus:border-orange-500 focus:bg-white focus:outline-none"></textarea>
 
             <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
                 <span class="text-xs font-semibold text-slate-500" id="megaDraftHint"><i class="fa-solid fa-sparkles text-emerald-600 mr-1"></i> পেস্ট করা মাত্রই অটো-সেপারেটর যুক্ত হবে। প্রতিটি নতুন ব্যাচের জন্য ফ্রেশ খালি বক্স।</span>
@@ -109,7 +109,7 @@ window._wizardProducts = <?php echo json_encode($products, JSON_UNESCAPED_UNICOD
                     <span class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5"><i class="fa-solid fa-paste text-orange-600"></i> একক কাস্টমারের মেসেজ</span>
                     <button type="button" onclick="fillSampleSingle()" class="text-[11px] font-bold text-orange-600 hover:underline">ডেমো মেসেজ</button>
                 </div>
-                <textarea id="singlePasteInput" rows="7" placeholder="নাম, ফোন, ঠিকানা ও টাকার পরিমাণ পেস্ট করুন..." class="w-full rounded-xl border border-slate-300 bg-slate-50 p-3 text-xs focus:border-orange-500 focus:bg-white focus:outline-none"></textarea>
+                <textarea id="singlePasteInput" aria-label="একক কাস্টমারের মেসেজ পেস্ট" rows="7" placeholder="নাম, ফোন, ঠিকানা ও টাকার পরিমাণ পেস্ট করুন..." class="w-full rounded-xl border border-slate-300 bg-slate-50 p-3 text-xs focus:border-orange-500 focus:bg-white focus:outline-none"></textarea>
             </div>
             <div class="flex items-center gap-2 pt-1">
                 <button type="button" onclick="parseSingleQuick()" class="flex-1 py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center justify-center gap-2 transition"><i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i> অটো-ফিল করুন</button>
@@ -124,23 +124,23 @@ window._wizardProducts = <?php echo json_encode($products, JSON_UNESCAPED_UNICOD
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1">গ্রাহকের নাম *</label>
-                    <input type="text" id="s_name" class="w-full rounded-xl border border-slate-300 px-3 py-2 focus:border-orange-500 focus:outline-none" placeholder="গ্রাহকের নাম" />
+                    <label for="s_name" class="block font-bold text-slate-700 mb-1">গ্রাহকের নাম *</label>
+                    <input type="text" id="s_name" autocomplete="name" aria-label="গ্রাহকের নাম" class="w-full rounded-xl border border-slate-300 px-3 py-2 focus:border-orange-500 focus:outline-none" placeholder="গ্রাহকের নাম" />
                 </div>
                 <div>
                     <div class="flex items-center justify-between mb-1">
-                        <label class="block font-bold text-slate-700">মোবাইল নম্বর *</label>
+                        <label for="s_phone" class="block font-bold text-slate-700">মোবাইল নম্বর *</label>
                         <span id="s_phoneTrustBadge" class="hidden text-[10px] font-bold px-1.5 py-0.5 rounded transition"></span>
                     </div>
-                    <input type="tel" inputmode="tel" id="s_phone" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono font-bold focus:border-orange-500 focus:outline-none" placeholder="01XXXXXXXXX" />
+                    <input type="tel" inputmode="tel" id="s_phone" autocomplete="tel" aria-label="মোবাইল নম্বর" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono font-bold focus:border-orange-500 focus:outline-none" placeholder="01XXXXXXXXX" />
                 </div>
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1">বিকল্প মোবাইল (ঐচ্ছিক)</label>
-                    <input type="text" id="s_secondary_phone" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono text-slate-700 focus:border-orange-500 focus:outline-none" placeholder="২য় বা অল্টারনেট ফোন" />
+                    <label for="s_secondary_phone" class="block font-bold text-slate-700 mb-1">বিকল্প মোবাইল (ঐচ্ছিক)</label>
+                    <input type="text" id="s_secondary_phone" autocomplete="tel" aria-label="বিকল্প মোবাইল" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono text-slate-700 focus:border-orange-500 focus:outline-none" placeholder="২য় বা অল্টারনেট ফোন" />
                 </div>
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1">প্রোডাক্ট *</label>
-                    <select id="s_product" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-semibold text-slate-800 bg-white focus:border-orange-500 focus:outline-none">
+                    <label for="s_product" class="block font-bold text-slate-700 mb-1">প্রোডাক্ট *</label>
+                    <select id="s_product" aria-label="প্রোডাক্ট নির্বাচন" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-semibold text-slate-800 bg-white focus:border-orange-500 focus:outline-none">
                         <option value="0">-- প্রোডাক্ট বাছাই করুন --</option>
                         <?php foreach ($products as $prod): ?>
                             <option value="<?= (int)$prod['id'] ?>" data-price="<?= (float)$prod['price'] ?>"><?= htmlspecialchars((string)$prod['name']) ?> (৳<?= number_format((float)$prod['price']) ?>)</option>
@@ -148,34 +148,34 @@ window._wizardProducts = <?php echo json_encode($products, JSON_UNESCAPED_UNICOD
                     </select>
                 </div>
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1 flex items-center justify-between"><span>জেলা (District) *</span><span id="s_distBadge" class="text-[10px] text-orange-600 font-bold bg-orange-100 px-1 rounded">অটো-শনাক্ত</span></label>
-                    <select id="s_district" onchange="onWizardDistrictChange()" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-semibold text-slate-800 bg-white focus:border-orange-500 focus:outline-none">
+                    <label for="s_district" class="block font-bold text-slate-700 mb-1 flex items-center justify-between"><span>জেলা (District) *</span><span id="s_distBadge" class="text-[10px] text-orange-600 font-bold bg-orange-100 px-1 rounded">অটো-শনাক্ত</span></label>
+                    <select id="s_district" aria-label="জেলা নির্বাচন" onchange="onWizardDistrictChange()" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-semibold text-slate-800 bg-white focus:border-orange-500 focus:outline-none">
                         <option value="">-- জেলা নির্বাচন করুন --</option>
                         <?php foreach ($wizardDistricts as $wDist): ?><option value="<?= htmlspecialchars($wDist) ?>"><?= htmlspecialchars($wDist) ?></option><?php endforeach; ?>
                     </select>
                 </div>
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1 flex items-center justify-between"><span>থানা / উপজেলা *</span><span id="s_thanaBadge" class="text-[10px] text-indigo-600 font-bold bg-indigo-100 px-1 rounded">অটো-শনাক্ত</span></label>
-                    <select id="s_thana" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-semibold text-slate-800 bg-white focus:border-orange-500 focus:outline-none"><option value="">-- থানা নির্বাচন করুন --</option></select>
+                    <label for="s_thana" class="block font-bold text-slate-700 mb-1 flex items-center justify-between"><span>থানা / উপজেলা *</span><span id="s_thanaBadge" class="text-[10px] text-indigo-600 font-bold bg-indigo-100 px-1 rounded">অটো-শনাক্ত</span></label>
+                    <select id="s_thana" aria-label="থানা নির্বাচন" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-semibold text-slate-800 bg-white focus:border-orange-500 focus:outline-none"><option value="">-- থানা নির্বাচন করুন --</option></select>
                 </div>
                 <div class="sm:col-span-2">
-                    <label class="block font-bold text-slate-700 mb-1">ফুল ঠিকানা *</label>
-                    <input type="text" id="s_address" class="w-full rounded-xl border border-slate-300 px-3 py-2 focus:border-orange-500 focus:outline-none" placeholder="রোড, বাড়ি, গ্রাম, পোস্ট অফিস..." />
+                    <label for="s_address" class="block font-bold text-slate-700 mb-1">ফুল ঠিকানা *</label>
+                    <input type="text" id="s_address" autocomplete="street-address" aria-label="ফুল ঠিকানা" class="w-full rounded-xl border border-slate-300 px-3 py-2 focus:border-orange-500 focus:outline-none" placeholder="রোড, বাড়ি, গ্রাম, পোস্ট অফিস..." />
                 </div>
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1">পরিমাণ</label>
-                    <input type="number" inputmode="numeric" id="s_qty" value="1" min="1" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold focus:border-orange-500 focus:outline-none" />
+                    <label for="s_qty" class="block font-bold text-slate-700 mb-1">পরিমাণ</label>
+                    <input type="number" inputmode="numeric" id="s_qty" aria-label="পরিমাণ" value="1" min="1" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold focus:border-orange-500 focus:outline-none" />
                 </div>
                 <div>
-                    <label class="block font-bold text-slate-700 mb-1 flex items-center justify-between">
+                    <label for="s_amount" class="block font-bold text-slate-700 mb-1 flex items-center justify-between">
                         <span>সিওডি বিল (৳) *</span>
                         <span class="text-[10px] text-emerald-600 font-semibold">(ডেলিভারি চার্জ অন্তর্ভুক্ত)</span>
                     </label>
-                    <input type="number" inputmode="numeric" id="s_amount" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-extrabold text-orange-600 focus:border-orange-500 focus:outline-none" placeholder="৳" />
+                    <input type="number" inputmode="numeric" id="s_amount" aria-label="সিওডি বিল" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-extrabold text-orange-600 focus:border-orange-500 focus:outline-none" placeholder="৳" />
                 </div>
                 <div class="sm:col-span-2">
-                    <label class="block font-bold text-slate-700 mb-1">নোট / কালার / সাইজ</label>
-                    <input type="text" id="s_note" class="w-full rounded-xl border border-slate-300 px-3 py-2 focus:border-orange-500 focus:outline-none" placeholder="কালার, সাইজ বা কাস্টমারের বিশেষ নির্দেশনা..." />
+                    <label for="s_note" class="block font-bold text-slate-700 mb-1">নোট / কালার / সাইজ</label>
+                    <input type="text" id="s_note" aria-label="নোট কালার বা সাইজ" class="w-full rounded-xl border border-slate-300 px-3 py-2 focus:border-orange-500 focus:outline-none" placeholder="কালার, সাইজ বা কাস্টমারের বিশেষ নির্দেশনা..." />
                 </div>
             </div>
             <button type="button" onclick="submitSingleOrder()" id="singleSubmitBtn" class="w-full py-3 px-5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-md transition active:scale-95"><i class="fa-solid fa-check-circle"></i> ১-ক্লিকে অর্ডার তৈরি করুন</button>
@@ -203,4 +203,5 @@ window._wizardProducts = <?php echo json_encode($products, JSON_UNESCAPED_UNICOD
             </table>
         </div>
     </div>
+    <?php require __DIR__ . '/demo_fb_page_modal.php'; ?>
 </div>

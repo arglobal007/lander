@@ -88,6 +88,16 @@ if (!class_exists('OrderIntelligenceService')) {
                     }
                 }
             } catch (Throwable $e) {}
+
+            try {
+                $syncPath = LANDER_ROOT_PATH . '/includes/services/sync_webhook_dispatcher.php';
+                if (file_exists($syncPath)) {
+                    require_once $syncPath;
+                    if (class_exists('SyncWebhookDispatcher')) {
+                        SyncWebhookDispatcher::triggerOrder($pdo, 'order.created', $orderId, ['source' => 'storefront_checkout']);
+                    }
+                }
+            } catch (Throwable $e) {}
         }
 
         /**

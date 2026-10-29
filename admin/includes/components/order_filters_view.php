@@ -13,9 +13,13 @@
             <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs sm:text-sm">
                 <i class="fa-solid fa-magnifying-glass"></i>
             </span>
+            <label for="ordersSearchFilter" class="sr-only">অর্ডার খুঁজুন</label>
             <input
                 type="search"
+                id="ordersSearchFilter"
                 name="search"
+                aria-label="অর্ডার খুঁজুন"
+                autocomplete="off"
                 class="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2 pl-9 pr-3 text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:border-orange-500 focus:bg-white focus:ring-2 focus:ring-orange-100 transition shadow-inner"
                 placeholder="অর্ডার খুঁজুন (#আইডি, কাস্টমার, ফোন নম্বর)..."
             >

@@ -8,11 +8,14 @@ $exportProductOptions = [];
 $exportLandingOptions = [];
 try {
     if (isset($pdo) && $pdo instanceof PDO) {
-        $prodStmt = $pdo->query("SELECT id, name FROM products WHERE deleted_at IS NULL ORDER BY name ASC");
+        $curTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
+        $tClause = ($curTenantId === 1) ? "(tenant_id = 1 OR tenant_id IS NULL OR tenant_id = 0)" : "tenant_id = " . $curTenantId;
+
+        $prodStmt = $pdo->query("SELECT id, name FROM products WHERE deleted_at IS NULL AND {$tClause} ORDER BY name ASC");
         if ($prodStmt) {
             $exportProductOptions = $prodStmt->fetchAll(PDO::FETCH_ASSOC);
         }
-        $lpStmt = $pdo->query("SELECT id, COALESCE(NULLIF(title, ''), filename) AS title FROM landing_pages ORDER BY title ASC");
+        $lpStmt = $pdo->query("SELECT id, COALESCE(NULLIF(title, ''), filename) AS title FROM landing_pages WHERE {$tClause} ORDER BY title ASC");
         if ($lpStmt) {
             $exportLandingOptions = $lpStmt->fetchAll(PDO::FETCH_ASSOC);
         }
@@ -46,7 +49,7 @@ try {
                     <div class="mt-4 space-y-4">
                         <!-- Mode Selector -->
                         <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Export Scope</label>
+                            <span class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Export Scope</span>
                             <div class="grid grid-cols-2 gap-3">
                                 <label class="border border-slate-200 rounded-xl p-3 flex items-start gap-2.5 cursor-pointer hover:border-emerald-500 transition has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/30">
                                     <input type="radio" name="mode" value="filtered" checked class="mt-0.5 text-emerald-600 focus:ring-emerald-500">
@@ -67,7 +70,7 @@ try {
 
                         <!-- Product Filter -->
                         <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Product (যেকোনো নির্দিষ্ট প্রোডাক্ট)</label>
+                            <label for="exportProductSelect" class="block text-xs font-semibold text-slate-600 mb-1">Product (যেকোনো নির্দিষ্ট প্রোডাক্ট)</label>
                             <select name="product_id" id="exportProductSelect" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500">
                                 <option value="0">All Products (সকল পণ্য)</option>
                                 <?php foreach ($exportProductOptions as $prod): ?>
@@ -79,11 +82,11 @@ try {
                         <!-- Date Range Filters -->
                         <div class="grid grid-cols-2 gap-3" id="exportDateRangeGroup">
                             <div>
-                                <label class="block text-xs font-semibold text-slate-600 mb-1">Start Date</label>
+                                <label for="exportStartDate" class="block text-xs font-semibold text-slate-600 mb-1">Start Date</label>
                                 <input type="date" name="start_date" id="exportStartDate" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500">
                             </div>
                             <div>
-                                <label class="block text-xs font-semibold text-slate-600 mb-1">End Date</label>
+                                <label for="exportEndDate" class="block text-xs font-semibold text-slate-600 mb-1">End Date</label>
                                 <input type="date" name="end_date" id="exportEndDate" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500">
                             </div>
                         </div>
@@ -91,7 +94,7 @@ try {
                         <!-- Status & Landing Page Filters -->
                         <div class="grid grid-cols-2 gap-3">
                             <div>
-                                <label class="block text-xs font-semibold text-slate-600 mb-1">Order Status</label>
+                                <label for="exportStatusSelect" class="block text-xs font-semibold text-slate-600 mb-1">Order Status</label>
                                 <select name="status" id="exportStatusSelect" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500">
                                     <option value="all">All statuses</option>
                                     <option value="pending">Pending</option>
@@ -103,7 +106,7 @@ try {
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-xs font-semibold text-slate-600 mb-1">Landing Page</label>
+                                <label for="exportLandingSelect" class="block text-xs font-semibold text-slate-600 mb-1">Landing Page</label>
                                 <select name="landing_page" id="exportLandingSelect" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500">
                                     <option value="0">All landing pages</option>
                                     <?php foreach ($exportLandingOptions as $lp): ?>

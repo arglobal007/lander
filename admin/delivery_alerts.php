@@ -22,7 +22,7 @@ DeliveryAlertService::ensureSchema($pdo);
         <div>
             <div class="flex items-center gap-2 mb-1">
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Misty Rani Shop
+                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span> <?= htmlspecialchars($projectName) ?>
                 </span>
                 <span class="text-xs text-amber-200/60 font-medium">| Delivery-Day Radar</span>
             </div>
@@ -71,10 +71,11 @@ DeliveryAlertService::ensureSchema($pdo);
             <button onclick="DeliveryAlertsManager.setStatus('confirmed')" data-status="confirmed" class="alert-tab-btn px-3 py-1.5 rounded-lg font-bold bg-stone-100 text-slate-700 hover:bg-stone-200 transition">✅ নিশ্চিতকৃত</button>
             <button onclick="DeliveryAlertsManager.setStatus('rto_risk')" data-status="rto_risk" class="alert-tab-btn px-3 py-1.5 rounded-lg font-bold bg-stone-100 text-slate-700 hover:bg-stone-200 transition">🚨 উচ্চ ঝুঁকি</button>
         </div>
-        <div class="flex items-center gap-2 w-full md:w-auto">
+        <div class="flex items-center gap-2 w-full md:w-auto" role="search">
             <div class="relative flex-1 md:w-72">
+                <label for="searchAlertsInput" class="sr-only">অর্ডার, নাম, ফোন বা ট্র্যাকিং দিয়ে খুঁজুন</label>
                 <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-stone-400 text-xs"></i>
-                <input type="text" id="searchAlertsInput" placeholder="অর্ডার, নাম, ফোন বা ট্র্যাকিং..." oninput="DeliveryAlertsManager.onSearch(this.value)" class="w-full pl-8 pr-3 py-1.5 bg-stone-50 border border-stone-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-amber-200 focus:border-amber-500">
+                <input type="text" id="searchAlertsInput" name="search_alerts" autocomplete="off" aria-label="অর্ডার, নাম, ফোন বা ট্র্যাকিং দিয়ে খুঁজুন" placeholder="অর্ডার, নাম, ফোন বা ট্র্যাকিং..." oninput="DeliveryAlertsManager.onSearch(this.value)" class="w-full pl-8 pr-3 py-1.5 bg-stone-50 border border-stone-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-amber-200 focus:border-amber-500">
             </div>
             <span id="alertsCountBadge" class="px-2.5 py-1 rounded-full text-[10px] font-black bg-amber-100 text-amber-800 whitespace-nowrap">0 টি চালান</span>
         </div>

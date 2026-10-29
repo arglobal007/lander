@@ -21,6 +21,7 @@ function baby_katha_handle_product_actions(
         return;
     }
 
+    baby_katha_require_csrf();
     $action = baby_katha_array_string($_POST, 'action');
 
     if ($action === 'create_product' || $action === 'update_product') {

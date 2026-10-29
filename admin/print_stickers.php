@@ -52,6 +52,13 @@ if ($activeTenantId <= 0) { $activeTenantId = 1; }
 $where = ["o.deleted_at IS NULL"];
 $params = [];
 
+if ($activeTenantId > 1) { 
+    $where[] = "o.tenant_id = ?"; 
+    $params[] = $activeTenantId; 
+} else {
+    $where[] = "(o.tenant_id = 1 OR o.tenant_id IS NULL OR o.tenant_id = 0)";
+}
+
 if ($idsParam !== '') {
     $ids = array_values(array_filter(array_map('intval', explode(',', $idsParam))));
     if (!empty($ids)) {
@@ -60,12 +67,6 @@ if ($idsParam !== '') {
         $params = array_merge($params, $ids);
     }
 } else {
-    if ($activeTenantId > 1) { 
-        $where[] = "o.tenant_id = ?"; 
-        $params[] = $activeTenantId; 
-    } else {
-        $where[] = "(o.tenant_id = 1 OR o.tenant_id IS NULL OR o.tenant_id = 0)";
-    }
     if ($statusParam !== '') {
         $where[] = "LOWER(o.status) = ?";
         $params[] = strtolower($statusParam);
