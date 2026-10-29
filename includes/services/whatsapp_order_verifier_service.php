@@ -199,7 +199,10 @@ class WhatsAppOrderVerifierService
         $stmt->execute(['%' . $phoneSuffix, $cleanPhone]);
         $order = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        if (!$order) return null;
+        if (!$order) {
+            require_once __DIR__ . '/abandoned_cart_drip_service.php';
+            return AbandonedCartDripService::handleInboundRecoveryReply($pdo, $tenantId, $phone, $rawText, $replyId);
+        }
 
         $orderId = (int)$order['id'];
         $currStatus = strtolower((string)$order['status']);

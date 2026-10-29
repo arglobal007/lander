@@ -32,6 +32,8 @@ class AbandonedCartSchema
                 `recovery_status` ENUM('abandoned', 'contacted', 'recovered', 'dismissed') NOT NULL DEFAULT 'abandoned',
                 `recovery_token` VARCHAR(64) NOT NULL UNIQUE,
                 `contacted_at` DATETIME NULL,
+                `last_drip_at` DATETIME NULL,
+                `recovery_attempts` INT UNSIGNED NOT NULL DEFAULT 0,
                 `recovered_at` DATETIME NULL,
                 `order_id` INT UNSIGNED NULL,
                 `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -42,9 +44,15 @@ class AbandonedCartSchema
                 INDEX `idx_token` (`recovery_token`)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
 
-            $cols = $pdo->query("SHOW COLUMNS FROM `abandoned_checkouts` LIKE 'tenant_id'")->fetchAll();
-            if (empty($cols)) {
+            $colNames = array_column($pdo->query("SHOW COLUMNS FROM `abandoned_checkouts`")->fetchAll(PDO::FETCH_ASSOC), 'Field');
+            if (!in_array('tenant_id', $colNames, true)) {
                 $pdo->exec("ALTER TABLE `abandoned_checkouts` ADD COLUMN `tenant_id` INT NOT NULL DEFAULT 1 AFTER `id`, ADD INDEX `idx_tenant_id` (`tenant_id`)");
+            }
+            if (!in_array('last_drip_at', $colNames, true)) {
+                $pdo->exec("ALTER TABLE `abandoned_checkouts` ADD COLUMN `last_drip_at` DATETIME NULL AFTER `contacted_at`");
+            }
+            if (!in_array('recovery_attempts', $colNames, true)) {
+                $pdo->exec("ALTER TABLE `abandoned_checkouts` ADD COLUMN `recovery_attempts` INT UNSIGNED NOT NULL DEFAULT 0 AFTER `last_drip_at`");
             }
         } catch (Throwable $e) {
             error_log('[AbandonedCartSchema::ensureSchema] ' . $e->getMessage());

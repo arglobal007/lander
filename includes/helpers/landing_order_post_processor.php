@@ -11,14 +11,11 @@ class LandingOrderPostProcessor
 {
     /**
      * Trigger asynchronous background services and dispatch webhooks.
+     * Note: Browser and Server CAPI tracking are claimed on thank_you.php to ensure
+     * client pixel (Meta, TikTok, GA4) firing integrity without race condition blocks.
      */
     public static function triggerPostOrderServices(PDO $pdo, int $orderId, float $total): void
     {
-        try {
-            require_once __DIR__ . '/../services/capi_recovery_service.php';
-            CapiRecoveryService::syncOrder($pdo, $orderId);
-        } catch (Throwable $capiEx) {}
-
         try {
             $affCode = trim((string)($_POST['referral_code'] ?? ($_COOKIE['_kb_affiliate'] ?? '')));
             if ($affCode !== '' && file_exists(__DIR__ . '/../services/affiliate_partner_service.php')) {

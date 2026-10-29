@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * Thank You Server-Side Tracking Dispatch Helper
  * Dispatches Meta CAPI and TikTok Server Events for confirmed orders.
- * Strictly modular (< 90 lines, FAANG Modular Rule 3).
+ * Strictly modular (< 130 lines, FAANG Modular Rule 3).
  */
 
 if (!function_exists('thank_you_dispatch_server_events')) {
@@ -51,8 +51,6 @@ if (!function_exists('thank_you_dispatch_server_events')) {
 
             $capiPayload = [
                 'event_name' => $defaultMetaEventName, 'event_id' => $eventId, 'event_time' => time(),
-                'pixel_id' => function_exists('baby_katha_meta_pixel_id') ? baby_katha_meta_pixel_id() : '',
-                'access_token' => function_exists('baby_katha_meta_capi_token') ? baby_katha_meta_capi_token() : '',
                 'source_url' => (defined('BASE_URL') ? rtrim(BASE_URL, '/') : '') . '/thank_you.php',
                 'custom_data' => ['currency' => $currencyCode, 'value' => round($total, 2), 'shipping' => round($shippingCharge, 2), 'tax' => 0.0, 'contents' => $contents],
                 'user_data' => array_filter([
@@ -61,14 +59,82 @@ if (!function_exists('thank_you_dispatch_server_events')) {
                     'client_user_agent' => $_SERVER['HTTP_USER_AGENT'] ?? null, 'client_ip_address' => $clientIp !== '' ? $clientIp : null,
                 ]),
                 'page_filename' => basename((string)($orderData['source_filename'] ?? '')),
-                'test_event_code' => function_exists('baby_katha_tracking_config') ? (baby_katha_tracking_config()['test_event_code'] ?? null) : null,
             ];
 
+            // Resolve all Multi-Profile CAPI Targets
+            $capiTargets = [];
+            $sourceLpId = (int)($orderData['source_landing_page_id'] ?? 0);
+            $sourceFilename = trim((string)($orderData['source_filename'] ?? ''));
+            $orderTenantId = (int)($orderData['tenant_id'] ?? 1);
+
             try {
-                baby_katha_dispatch_tracking_server_event(array_filter($capiPayload));
-            } catch (Throwable $e) {
-                if (function_exists('baby_katha_tracking_log')) {
-                    baby_katha_tracking_log('purchase.capi.error', ['event_id' => $eventId, 'message' => $e->getMessage()]);
+                $pdo = function_exists('baby_katha_db') ? baby_katha_db() : null;
+                if ($pdo) {
+                    $rawPids = '';
+                    if ($sourceLpId > 0) {
+                        $lpStmt = $pdo->prepare("SELECT tracking_profile_id, tracking_profile_ids FROM landing_pages WHERE id = ? LIMIT 1");
+                        $lpStmt->execute([$sourceLpId]);
+                        $lpRow = $lpStmt->fetch(PDO::FETCH_ASSOC);
+                        if ($lpRow) {
+                            $rawPids = !empty($lpRow['tracking_profile_ids']) ? (string)$lpRow['tracking_profile_ids'] : (string)($lpRow['tracking_profile_id'] ?? '');
+                        }
+                    } elseif ($sourceFilename !== '') {
+                        $lpStmt = $pdo->prepare("SELECT tracking_profile_id, tracking_profile_ids FROM landing_pages WHERE filename = ? ORDER BY (tenant_id = ?) DESC LIMIT 1");
+                        $lpStmt->execute([$sourceFilename, $orderTenantId]);
+                        $lpRow = $lpStmt->fetch(PDO::FETCH_ASSOC);
+                        if ($lpRow) {
+                            $rawPids = !empty($lpRow['tracking_profile_ids']) ? (string)$lpRow['tracking_profile_ids'] : (string)($lpRow['tracking_profile_id'] ?? '');
+                        }
+                    }
+
+                    if ($rawPids !== '') {
+                        $pids = array_values(array_unique(array_filter(array_map('intval', explode(',', $rawPids)))));
+                        foreach ($pids as $pid) {
+                            $profStmt = $pdo->prepare("SELECT platform_config FROM tracking_profiles WHERE id = ? LIMIT 1");
+                            $profStmt->execute([$pid]);
+                            $cfgJson = $profStmt->fetchColumn();
+                            if ($cfgJson) {
+                                $cfg = json_decode((string)$cfgJson, true);
+                                if (!empty($cfg['meta']['enabled']) && !empty($cfg['meta']['data']['pixel_id']) && !empty($cfg['meta']['data']['capi_token'])) {
+                                    $pxId = trim((string)$cfg['meta']['data']['pixel_id']);
+                                    $capiTargets[$pxId] = [
+                                        'pixel_id' => $pxId,
+                                        'access_token' => trim((string)$cfg['meta']['data']['capi_token']),
+                                        'test_event_code' => !empty($cfg['meta']['data']['test_event_code']) ? trim((string)$cfg['meta']['data']['test_event_code']) : null,
+                                    ];
+                                }
+                            }
+                        }
+                    }
+                }
+            } catch (Throwable $e) {}
+
+            // Fallback to single default CAPI target if none resolved
+            if (empty($capiTargets)) {
+                $defPixel = function_exists('baby_katha_meta_pixel_id') ? baby_katha_meta_pixel_id() : '';
+                $defToken = function_exists('baby_katha_meta_capi_token') ? baby_katha_meta_capi_token() : '';
+                if ($defPixel !== '' && $defToken !== '') {
+                    $capiTargets[$defPixel] = [
+                        'pixel_id' => $defPixel,
+                        'access_token' => $defToken,
+                        'test_event_code' => function_exists('baby_katha_tracking_config') ? (baby_katha_tracking_config()['test_event_code'] ?? null) : null,
+                    ];
+                }
+            }
+
+            foreach ($capiTargets as $target) {
+                $payload = $capiPayload;
+                $payload['pixel_id'] = $target['pixel_id'];
+                $payload['access_token'] = $target['access_token'];
+                if (!empty($target['test_event_code'])) {
+                    $payload['test_event_code'] = $target['test_event_code'];
+                }
+                try {
+                    baby_katha_dispatch_tracking_server_event(array_filter($payload));
+                } catch (Throwable $e) {
+                    if (function_exists('baby_katha_tracking_log')) {
+                        baby_katha_tracking_log('purchase.capi.error', ['event_id' => $eventId, 'pixel_id' => $target['pixel_id'], 'message' => $e->getMessage()]);
+                    }
                 }
             }
         }

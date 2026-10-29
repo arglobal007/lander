@@ -51,13 +51,13 @@ $i18nAssetVer = (string)(filemtime(dirname(__DIR__, 2) . '/assets/js/i18n.js') ?
 <body class="bg-[var(--background-color)] font-sans text-[var(--text-color)] py-8 md:py-14">
     <?php baby_katha_render_tracking_body_assets(); ?>
     <?php if ($shouldRenderPixelEvent): ?>
-        <script>(function(){ fbq('track', '<?php echo $metaEventName; ?>', <?php echo json_encode($metaBrowserPayload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>, {eventID: <?php echo json_encode($eventId, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>}); })();</script>
+        <script>(function(){ if (typeof fbq === 'function') { fbq('track', '<?php echo $metaEventName; ?>', <?php echo json_encode($metaBrowserPayload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>, {eventID: <?php echo json_encode($eventId, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>}); } })();</script>
     <?php endif; ?>
     <?php if ($browserPurchasePayload !== null): ?>
         <script>window.addEventListener('DOMContentLoaded', function(){ if (window.metaTracking?.pushPurchase) window.metaTracking.pushPurchase(<?php echo json_encode($browserPurchasePayload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>); });</script>
     <?php endif; ?>
     <?php if ($isFirstTime): ?>
-        <script>(function(){ if (window.ttq?.track) window.ttq.track('CompletePayment', { content_type: 'product', value: <?php echo round($total, 2); ?>, currency: '<?php echo htmlspecialchars((string)$currencyCode); ?>' }, { event_id: <?php echo json_encode($eventId, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?> }); })();</script>
+        <script>(function(){ if (window.ttq && typeof window.ttq.track === 'function') { window.ttq.track('CompletePayment', { content_type: 'product', value: <?php echo round($total, 2); ?>, currency: '<?php echo htmlspecialchars((string)$currencyCode); ?>' }, { event_id: <?php echo json_encode($eventId, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?> }); } })();</script>
     <?php endif; ?>
 
     <main class="max-w-3xl mx-auto px-4">

@@ -97,7 +97,16 @@ $inlineThemeDefaults = [
 $theme_colors = $GLOBALS['baby_katha_checkout_theme_colors'] ?? (function_exists('baby_katha_detect_landing_theme_colors') ? baby_katha_detect_landing_theme_colors($_SERVER['SCRIPT_FILENAME'] ?? null) : $inlineThemeDefaults);
 $themeCssDeclarations = ThankYouThemeHelper::buildThemeCss($inlineThemeDefaults, is_array($theme_colors) ? $theme_colors : null);
 
-// --- Tracking Overrides & Execution ---
+// --- Tenant Alignment & Tracking Overrides ---
+$orderTenantId = (int)($order['tenant_id'] ?? ($orderData['tenant_id'] ?? (function_exists('baby_katha_current_tenant_id') ? baby_katha_current_tenant_id() : 1)));
+if ($orderTenantId > 1 && file_exists(__DIR__ . '/includes/services/tenant_resolver_service.php')) {
+    require_once __DIR__ . '/includes/services/tenant_resolver_service.php';
+    if (class_exists('TenantService') && class_exists('TenantResolverService')) {
+        $tObj = TenantService::getTenantById($pdo, $orderTenantId);
+        if ($tObj) TenantResolverService::setOverride($tObj);
+    }
+}
+
 $orderConfirmation = $_SESSION['order_confirmation_data'] ?? null;
 if ($orderConfirmation !== null) {
     unset($_SESSION['order_confirmation_data']);
@@ -107,7 +116,7 @@ $trackingOverrides = $orderConfirmation['tracking_overrides'] ?? [];
 if (empty($trackingOverrides)) {
     $srcFilename = basename((string)($orderConfirmation['source_filename'] ?? $orderData['source_filename'] ?? ''));
     if ($srcFilename !== '' && function_exists('baby_katha_resolve_overrides_for_page')) {
-        $trackingOverrides = baby_katha_resolve_overrides_for_page($srcFilename);
+        $trackingOverrides = baby_katha_resolve_overrides_for_page($srcFilename, $orderTenantId);
     }
 }
 

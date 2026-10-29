@@ -51,7 +51,7 @@ if (!is_file($landingPath) || !is_readable($landingPath)) {
 $activeHostTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
 try {
     $pdo = baby_katha_db();
-    $pageTenantStmt = $pdo->prepare('SELECT tenant_id FROM landing_pages WHERE filename = ? ORDER BY (tenant_id = ?) DESC LIMIT 1');
+    $pageTenantStmt = $pdo->prepare('SELECT tenant_id FROM landing_pages WHERE filename = ? ORDER BY (tenant_id = ?) DESC, (tenant_id > 1) DESC LIMIT 1');
     $pageTenantStmt->execute([$safeFilename, $activeHostTenantId]);
     $pageTenantId = $pageTenantStmt->fetchColumn();
 
@@ -59,6 +59,15 @@ try {
         $pageTenantId = (int)$pageTenantId;
         $isSuperAdmin = !empty($_SESSION['admin_user']) && (($_SESSION['admin_user']['role'] ?? '') === 'super_admin' || ($_SESSION['admin_user']['email'] ?? '') === 'aminurverifyfbid@gmail.com');
         $hasPreviewKey = !empty($_GET['preview']) || !empty($_GET['token']);
+
+        // Auto-align tenant context for merchant store pages visited on master host
+        if ($pageTenantId > 1 && $activeHostTenantId === 1 && file_exists(LANDER_ROOT_PATH . '/includes/services/tenant_resolver_service.php')) {
+            require_once LANDER_ROOT_PATH . '/includes/services/tenant_resolver_service.php';
+            if (class_exists('TenantService') && class_exists('TenantResolverService')) {
+                $tObj = TenantService::getTenantById($pdo, $pageTenantId);
+                if ($tObj) TenantResolverService::setOverride($tObj);
+            }
+        }
 
         // Only enforce strict cross-store isolation between separate custom child domains (activeHostTenantId > 1)
         // The master platform host (activeHostTenantId === 1) is authorized to run/host all campaign landing pages

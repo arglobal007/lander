@@ -31,6 +31,12 @@ if (!function_exists('baby_katha_ensure_landing_pages_table')) {
           page_structure JSON NULL,
           created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
+        try {
+            if (function_exists('baby_katha_table_has_column') && !baby_katha_table_has_column($pdo, 'landing_pages', 'tracking_profile_ids')) {
+                $pdo->exec("ALTER TABLE landing_pages ADD COLUMN tracking_profile_ids VARCHAR(255) NULL DEFAULT NULL AFTER tracking_profile_id");
+            }
+        } catch (\Throwable $e) {}
     }
 }
 

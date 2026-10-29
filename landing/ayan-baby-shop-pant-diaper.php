@@ -16,6 +16,15 @@ $pdo = baby_katha_db();
 $current_page_filename = basename(__FILE__);
 $assetBase = rtrim(BASE_URL, '/');
 
+// Enforce Tenant 6 (Ayan Shop) context
+if (class_exists('TenantResolverService') || file_exists(__DIR__ . '/../includes/services/tenant_resolver_service.php')) {
+    require_once __DIR__ . '/../includes/services/tenant_resolver_service.php';
+    $t6 = TenantService::getTenantById($pdo, 6);
+    if ($t6) {
+        TenantResolverService::setOverride($t6);
+    }
+}
+
 $config_stmt = $pdo->prepare("SELECT checkout_profile_id FROM landing_page_configs WHERE page_filename = ?");
 $config_stmt->execute([$current_page_filename]);
 $profile_id = $config_stmt->fetchColumn();
@@ -76,26 +85,18 @@ if (empty($checkoutProfile) || empty($checkoutProfile['products'])) {
     $checkoutProfile['products'] = $prod_stmt->fetchAll(PDO::FETCH_ASSOC);
 }
 
-// Resilient self-healing for TikTok tracking profile & landing pages
+// Resilient self-healing for Ayan Shop official tracking profile (Profile 73)
 try {
-    $tpStmt = $pdo->prepare("SELECT id FROM tracking_profiles WHERE tenant_id = 6 AND platform_config LIKE '%DBB865RC77UF47DK10IG%' LIMIT 1");
-    $tpStmt->execute();
-    $tkProfileId = (int)$tpStmt->fetchColumn();
-    if (!$tkProfileId) {
-        $insTp = $pdo->prepare("INSERT INTO tracking_profiles (tenant_id, profile_name, platform_config, is_active) VALUES (6, 'Ayan Shop TikTok Official Pixel', ?, 1)");
-        $insTp->execute([json_encode(['tiktok' => ['enabled' => true, 'data' => ['pixel_id' => 'DBB865RC77UF47DK10IG']]])]);
-        $tkProfileId = (int)$pdo->lastInsertId();
-    }
     foreach (['ayan-baby-shop-pant-diaper.php', 'ayan-pant-diaper.php'] as $lpFile) {
         $lpStmt = $pdo->prepare("SELECT id, tracking_profile_id FROM landing_pages WHERE filename = ? AND tenant_id = 6 LIMIT 1");
         $lpStmt->execute([$lpFile]);
         $lpRow = $lpStmt->fetch(PDO::FETCH_ASSOC);
         if (!$lpRow) {
-            $insLp = $pdo->prepare("INSERT INTO landing_pages (tenant_id, filename, title, tracking_profile_id, disable_tracking) VALUES (6, ?, 'আয়ান শপ প্যান্ট ডায়াপার', ?, 0)");
-            $insLp->execute([$lpFile, $tkProfileId]);
-        } elseif (empty($lpRow['tracking_profile_id'])) {
-            $updLp = $pdo->prepare("UPDATE landing_pages SET tracking_profile_id = ?, disable_tracking = 0 WHERE id = ?");
-            $updLp->execute([$tkProfileId, $lpRow['id']]);
+            $insLp = $pdo->prepare("INSERT INTO landing_pages (tenant_id, filename, title, tracking_profile_id, disable_tracking) VALUES (6, ?, 'আয়ান শপ প্যান্ট ডায়াপার', 73, 0)");
+            $insLp->execute([$lpFile]);
+        } elseif (empty($lpRow['tracking_profile_id']) || (int)$lpRow['tracking_profile_id'] !== 73) {
+            $updLp = $pdo->prepare("UPDATE landing_pages SET tracking_profile_id = 73, disable_tracking = 0 WHERE id = ?");
+            $updLp->execute([$lpRow['id']]);
         }
         $lpcStmt = $pdo->prepare("SELECT id FROM landing_page_configs WHERE page_filename = ? LIMIT 1");
         $lpcStmt->execute([$lpFile]);
@@ -141,13 +142,15 @@ $diaperStoreName = 'আয়ান শপ';
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3.708.0" /><link rel="alternate icon" href="/favicon.ico?v=3.708.0" /><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png?v=3.708.0" /><script src="/assets/js/brand_icon_engine.js?v=3.708.0" defer></script>
   <!-- TikTok Pixel Base & ViewContent for Ayan Shop (Pixel ID: DBB865RC77UF47DK10IG) -->
   <script>
-  !function (w, d, t) {
-    w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie"],ttq.setAndDefer=function(t,e){t.align=0,ttq.chars=0,ttq.methods.forEach(function(o){t[o]=function(){var i=Array.prototype.slice.call(arguments);return (t.queue=t.queue||[]).push([o].concat(i)),t}})},ttq.instance=function(t){var e=ttq._i[t]||[];return e.queue=[],ttq.setAndDefer(e,function(t){var o=Array.prototype.slice.call(arguments);(t.queue=t.queue||[]).push(o)}),ttq._i[t]=e,e},ttq.load=function(e,n){var i="https://analytics.tiktok.com/i18n/pixel/events.js";ttq._i=ttq._i||{},ttq._i[e]=[],ttq._i[e]._u=i,ttq._t=ttq._t||{},ttq._t[e]=+new Date,ttq._o=ttq._o||{},ttq._o[e]=n||{};var o=document.createElement("script");o.type="text/javascript",o.async=!0,o.src=i+"?sdkid="+e+"&lib="+t;var a=document.getElementsByTagName("script")[0];a.parentNode.insertBefore(o,a)};
-    ttq.setAndDefer(ttq, ttq.methods);
-    ttq.load('DBB865RC77UF47DK10IG');
-    ttq.page();
-    ttq.track('ViewContent', { content_id: 'AYAN-DIAPER-3PCS', content_name: 'আয়ান শপ প্রিমিয়াম বেবি প্যান্ট ডায়াপার', content_type: 'product', currency: 'BDT', value: 499 });
-  }(window, document, 'ttq');
+  if (!window.TiktokAnalyticsObject) {
+    !function (w, d, t) {
+      w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie"],ttq.setAndDefer=function(t,e){t.align=0,ttq.chars=0,ttq.methods.forEach(function(o){t[o]=function(){var i=Array.prototype.slice.call(arguments);return (t.queue=t.queue||[]).push([o].concat(i)),t}})},ttq.instance=function(t){var e=ttq._i[t]||[];return e.queue=[],ttq.setAndDefer(e,function(t){var o=Array.prototype.slice.call(arguments);(t.queue=t.queue||[]).push(o)}),ttq._i[t]=e,e},ttq.load=function(e,n){var i="https://analytics.tiktok.com/i18n/pixel/events.js";ttq._i=ttq._i||{},ttq._i[e]=[],ttq._i[e]._u=i,ttq._t=ttq._t||{},ttq._t[e]=+new Date,ttq._o=ttq._o||{},ttq._o[e]=n||{};var o=document.createElement("script");o.type="text/javascript",o.async=!0,o.src=i+"?sdkid="+e+"&lib="+t;var a=document.getElementsByTagName("script")[0];a.parentNode.insertBefore(o,a)};
+      ttq.setAndDefer(ttq, ttq.methods);
+      ttq.load('DBB865RC77UF47DK10IG');
+      ttq.page();
+      ttq.track('ViewContent', { content_id: 'AYAN-DIAPER-3PCS', content_name: 'আয়ান শপ প্রিমিয়াম বেবি প্যান্ট ডায়াপার', content_type: 'product', currency: 'BDT', value: 499 });
+    }(window, document, 'ttq');
+  }
   </script>
   <?php render_tracking_codes($pdo, $current_page_filename, 'head'); ?>
   <link rel="preconnect" href="https://fonts.googleapis.com">

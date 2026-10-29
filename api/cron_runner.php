@@ -108,6 +108,20 @@ try {
     $results['abandoned_carts'] = ['status' => 'error', 'message' => $e->getMessage()];
 }
 
+// 4.5. Task 3B: Autonomous Abandoned Cart WhatsApp Drip Engine
+try {
+    require_once __DIR__ . '/../includes/services/abandoned_cart_drip_service.php';
+    $dripStats = AbandonedCartDripService::runDripSweep($pdo, 15);
+    $results['abandoned_cart_drip'] = [
+        'status' => 'success',
+        'scanned' => $dripStats['scanned'] ?? 0,
+        'dispatched' => $dripStats['dispatched'] ?? 0,
+        'already_ordered' => $dripStats['already_ordered'] ?? 0,
+    ];
+} catch (Throwable $e) {
+    $results['abandoned_cart_drip'] = ['status' => 'error', 'message' => $e->getMessage()];
+}
+
 // 5. Task 4: AI CEO Executive Cockpit Pulse Computation & Cache
 try {
     $pulse = CeoCockpitService::getExecutivePulse($pdo);

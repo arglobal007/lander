@@ -27,7 +27,7 @@ if (str_starts_with($trimmedUri, 'landing/')) {
     $rawSlug = (string)($_GET['slug'] ?? $_GET['page'] ?? $trimmedUri);
 }
 
-$rawSlug = trim($rawSlug, "/ \t\n\r\0\x0B");
+$rawSlug = urldecode(trim($rawSlug, "/ \t\n\r\0\x0B"));
 
 if ($rawSlug === '' || $rawSlug === 'index' || $rawSlug === 'index.php') {
     header('Location: /', true, 301);
@@ -52,10 +52,13 @@ $landingDir = LANDER_ROOT_PATH . '/landing';
 
 // 2. Resolver Engine
 function baby_katha_resolve_landing_file(string $slug, string $landingDir): ?string {
+    $slug = urldecode(trim($slug));
+    $cleanSlug = preg_replace('/\.php$/i', '', $slug);
+
     // Phase A: Direct match with .php
-    $directPath = $landingDir . '/' . $slug . '.php';
+    $directPath = $landingDir . '/' . $cleanSlug . '.php';
     if (is_file($directPath)) {
-        return $slug . '.php';
+        return $cleanSlug . '.php';
     }
 
     // Phase B: Direct match if slug already had filename
@@ -73,8 +76,9 @@ function baby_katha_resolve_landing_file(string $slug, string $landingDir): ?str
         return null;
     }
 
-    $targetLower = strtolower($slug);
-    $targetNormalized = strtolower(str_replace([' ', '_', '-'], '', $slug));
+    $targetLower = strtolower($cleanSlug);
+    $targetNormalized = strtolower(str_replace([' ', '_', '-'], '', $cleanSlug));
+    $targetHyphenated = strtolower(str_replace([' ', '_'], '-', $cleanSlug));
 
     $candidateFile = null;
 
@@ -91,9 +95,8 @@ function baby_katha_resolve_landing_file(string $slug, string $landingDir): ?str
             return $file;
         }
 
-        // Hyphen to space match (e.g. 'sukdeb-update-colour-690' -> 'sukdeb update colour 690')
+        // Hyphen to space match (e.g. 'sukdeb-update-colour-690' -> 'sukdeb update colour 690.php')
         $baseHyphenated = strtolower(str_replace([' ', '_'], '-', $base));
-        $targetHyphenated = strtolower(str_replace([' ', '_'], '-', $slug));
         if ($baseHyphenated === $targetHyphenated) {
             return $file;
         }
@@ -113,7 +116,7 @@ function baby_katha_resolve_landing_file(string $slug, string $landingDir): ?str
     try {
         $pdo = baby_katha_db();
         $stmt = $pdo->prepare("SELECT filename FROM landing_pages WHERE slug = ? OR page_filename = ? OR title = ? LIMIT 1");
-        $stmt->execute([$slug, $slug . '.php', $slug]);
+        $stmt->execute([$cleanSlug, $cleanSlug . '.php', $cleanSlug]);
         $dbFile = $stmt->fetchColumn();
         if ($dbFile && is_file($landingDir . '/' . $dbFile)) {
             return (string)$dbFile;
@@ -130,7 +133,7 @@ if ($matchedFilename !== null) {
     $activeHostTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
     try {
         $pdo = baby_katha_db();
-        $stmtLp = $pdo->prepare("SELECT tenant_id FROM landing_pages WHERE filename = ? ORDER BY (tenant_id = ?) DESC LIMIT 1");
+        $stmtLp = $pdo->prepare("SELECT tenant_id FROM landing_pages WHERE filename = ? ORDER BY (tenant_id = ?) DESC, (tenant_id > 1) DESC LIMIT 1");
         $stmtLp->execute([$matchedFilename, $activeHostTenantId]);
         $pageTenantId = $stmtLp->fetchColumn();
 
@@ -138,6 +141,15 @@ if ($matchedFilename !== null) {
             $pageTenantId = (int)$pageTenantId;
             $isSuperAdmin = !empty($_SESSION['admin_user']) && (($_SESSION['admin_user']['role'] ?? '') === 'super_admin' || ($_SESSION['admin_user']['email'] ?? '') === 'aminurverifyfbid@gmail.com');
             $hasPreviewKey = !empty($_GET['preview']) || !empty($_GET['token']);
+
+            // Auto-align tenant context for merchant store pages visited on master host
+            if ($pageTenantId > 1 && $activeHostTenantId === 1 && file_exists(LANDER_ROOT_PATH . '/includes/services/tenant_resolver_service.php')) {
+                require_once LANDER_ROOT_PATH . '/includes/services/tenant_resolver_service.php';
+                if (class_exists('TenantService') && class_exists('TenantResolverService')) {
+                    $tObj = TenantService::getTenantById($pdo, $pageTenantId);
+                    if ($tObj) TenantResolverService::setOverride($tObj);
+                }
+            }
 
             // Only enforce strict cross-store isolation between separate custom child domains (activeHostTenantId > 1)
             // The master platform host (activeHostTenantId === 1) is authorized to run/host all campaign landing pages
