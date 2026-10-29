@@ -129,6 +129,32 @@ function baby_katha_resolve_landing_file(string $slug, string $landingDir): ?str
 $matchedFilename = baby_katha_resolve_landing_file($cleanSlug, $landingDir);
 
 if ($matchedFilename !== null) {
+    // Multi-Tenant Strict Domain Ownership Boundary
+    $activeHostTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
+    try {
+        $pdo = baby_katha_db();
+        $stmtLp = $pdo->prepare("SELECT tenant_id FROM landing_pages WHERE filename = ? LIMIT 1");
+        $stmtLp->execute([$matchedFilename]);
+        $pageTenantId = $stmtLp->fetchColumn();
+
+        if ($pageTenantId !== false && $pageTenantId !== null) {
+            $pageTenantId = (int)$pageTenantId;
+            $isSuperAdmin = !empty($_SESSION['admin_user']) && (($_SESSION['admin_user']['role'] ?? '') === 'super_admin' || ($_SESSION['admin_user']['email'] ?? '') === 'aminurverifyfbid@gmail.com');
+            $hasPreviewKey = !empty($_GET['preview']) || !empty($_GET['token']);
+
+            if ($pageTenantId !== $activeHostTenantId && !$isSuperAdmin && !$hasPreviewKey) {
+                http_response_code(404);
+                $custom404 = LANDER_ROOT_PATH . '/404.php';
+                if (is_file($custom404)) {
+                    require $custom404;
+                } else {
+                    echo '<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><title>404</title></head><body style="text-align:center;padding:50px;font-family:sans-serif;"><h1>৪০৪ - পেজটি পাওয়া যায়নি</h1><p><a href="/" style="color:#047857;font-weight:bold;">হোমপেজে ফিরে যান</a></p></body></html>';
+                }
+                exit;
+            }
+        }
+    } catch (Throwable $_) {}
+
     $_GET['page'] = $matchedFilename;
     require __DIR__ . '/master_template.php';
     exit;

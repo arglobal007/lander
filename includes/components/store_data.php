@@ -37,7 +37,7 @@ if (!function_exists('kintecay_products')) {
         if ($tenantId > 1) {
             try {
                 $pdo = baby_katha_db();
-                $stmt = $pdo->prepare("SELECT * FROM `products` WHERE `tenant_id` = ? AND `deleted_at` IS NULL AND `status` = 'Published' ORDER BY (`stock_quantity` > 0) DESC, `id` DESC");
+                $stmt = $pdo->prepare("SELECT * FROM `products` WHERE `tenant_id` = ? AND `deleted_at` IS NULL AND `status` = 'Published' AND (`is_landing_only` = 0 OR `is_landing_only` IS NULL) ORDER BY (`stock_quantity` > 0) DESC, `id` DESC");
                 $stmt->execute([$tenantId]);
                 $dbItems = $stmt->fetchAll(PDO::FETCH_ASSOC);
 

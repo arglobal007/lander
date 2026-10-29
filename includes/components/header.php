@@ -70,7 +70,7 @@ $isCustomStore = !empty($storeInfo['is_custom']);
     <?php $headerCats = function_exists('kintecay_categories') ? kintecay_categories() : []; ?>
     <div class="border-t border-neutral-200/70 bg-neutral-50/60">
       <nav class="mx-auto flex max-w-7xl items-center gap-6 overflow-x-auto px-6 py-2 text-[13px] font-medium text-neutral-700 no-scrollbar xl:text-[14px]">
-        <a href="#flash-sale" data-i18n="offers" class="inline-flex shrink-0 items-center whitespace-nowrap pb-0.5 font-bold transition-colors" style="color: <?= htmlspecialchars($curThemeColor) ?>;"><?= lander_t('offers', 'Offers', 'অফার') ?></a>
+        <a href="offers.php" data-i18n="offers" class="inline-flex shrink-0 items-center whitespace-nowrap pb-0.5 font-bold transition-colors" style="color: <?= htmlspecialchars($curThemeColor) ?>;">🔥 <?= lander_t('offers', 'Offers', 'ল্যান্ডিং অফার') ?></a>
         <?php foreach (array_slice($headerCats, 1, 6) as $hCat): ?>
           <a href="shop.php?cat=<?= htmlspecialchars($hCat['id']) ?>" data-i18n-cat="<?= htmlspecialchars($hCat['name']) ?>" class="inline-flex shrink-0 items-center whitespace-nowrap pb-0.5 transition-colors hover:text-neutral-900"><?= htmlspecialchars(lander_translate_category($hCat['name'])) ?></a>
         <?php endforeach; ?>
@@ -127,7 +127,7 @@ $isCustomStore = !empty($storeInfo['is_custom']);
     <!-- Mobile Category Strip -->
     <div class="border-t border-neutral-100 bg-neutral-50/90 px-4 py-1.5 overflow-x-auto no-scrollbar">
       <div class="flex items-center gap-4 text-xs font-semibold text-neutral-700 whitespace-nowrap">
-        <a href="#flash-sale" data-i18n="offers" class="font-bold" style="color: <?= htmlspecialchars($curThemeColor) ?>;"><?= lander_t('offers', 'Offers', 'অফার') ?></a>
+        <a href="offers.php" data-i18n="offers" class="font-bold" style="color: <?= htmlspecialchars($curThemeColor) ?>;">🔥 <?= lander_t('offers', 'Offers', 'ল্যান্ডিং অফার') ?></a>
         <?php foreach (array_slice($headerCats, 1, 5) as $mCat): ?>
           <a href="shop.php?cat=<?= htmlspecialchars($mCat['id']) ?>" data-i18n-cat="<?= htmlspecialchars($mCat['name']) ?>" class="hover:text-neutral-900 transition-colors"><?= htmlspecialchars(lander_translate_category($mCat['name'])) ?></a>
         <?php endforeach; ?>

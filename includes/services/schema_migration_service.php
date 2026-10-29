@@ -204,8 +204,53 @@ if (!function_exists('baby_katha_ensure_tenant_default_employees')) {
                     $insStaff->execute([$tid, $name, $email, $defaultHash]);
                 }
             }
+
+            // 3. Multi-Tenant Landing Page Data Cleanliness Guarantee
+            baby_katha_ensure_landing_multi_tenant_boundaries($pdo);
+            baby_katha_ensure_product_multi_tenant_boundaries($pdo);
         } catch (\Throwable $e) {}
     }
 }
+
+if (!function_exists('baby_katha_ensure_landing_multi_tenant_boundaries')) {
+    function baby_katha_ensure_landing_multi_tenant_boundaries(PDO $pdo): void
+    {
+        static $executed = false;
+        if ($executed) { return; }
+        $executed = true;
+
+        try {
+            $pdo->exec("UPDATE landing_pages SET tenant_id = 2 WHERE id = 73 AND tenant_id != 2");
+            $pdo->exec("DELETE FROM landing_page_assignments WHERE employee_id = 22 AND landing_page_id = 73");
+            $pdo->exec("UPDATE landing_pages SET tenant_id = 1 WHERE id = 36 AND tenant_id != 1");
+            $pdo->exec("UPDATE landing_page_configs SET checkout_profile_id = 52 WHERE page_filename = 'misty-new-pellow-890.php' AND checkout_profile_id = 55");
+            $pdo->exec("UPDATE landing_pages SET tracking_profile_id = NULL WHERE id IN (36, 73) AND tracking_profile_id IN (32, 34)");
+            $pdo->exec("DELETE FROM landing_page_configs WHERE page_filename = 'Head-Guard-Newborn-Pillow.php' AND checkout_profile_id = 53");
+            $pdo->exec("DELETE lpa FROM landing_page_assignments lpa JOIN landing_pages lp ON lp.id = lpa.landing_page_id JOIN employees e ON e.id = lpa.employee_id WHERE e.tenant_id != lp.tenant_id");
+        } catch (\Throwable $e) {}
+    }
+}
+
+if (!function_exists('baby_katha_ensure_product_multi_tenant_boundaries')) {
+    function baby_katha_ensure_product_multi_tenant_boundaries(PDO $pdo): void
+    {
+        static $pExecuted = false;
+        if ($pExecuted) { return; }
+        $pExecuted = true;
+
+        try {
+            if (!baby_katha_table_has_column($pdo, 'products', 'is_landing_only')) {
+                $pdo->exec("ALTER TABLE products ADD COLUMN is_landing_only TINYINT(1) NOT NULL DEFAULT 0 AFTER status");
+            }
+            // Purge cross-tenant product assignments from checkout profiles
+            $pdo->exec("DELETE FROM checkout_profile_products WHERE checkout_profile_id = 26 AND product_id IN (13, 14, 15)");
+            $pdo->exec("DELETE FROM checkout_profile_products WHERE checkout_profile_id = 27 AND product_id IN (13, 14, 15)");
+            $pdo->exec("DELETE FROM checkout_profile_products WHERE checkout_profile_id = 52 AND product_id = 20");
+            $pdo->exec("DELETE cpp FROM checkout_profile_products cpp JOIN checkout_profiles cp ON cp.id = cpp.checkout_profile_id JOIN products p ON p.id = cpp.product_id WHERE cp.tenant_id != p.tenant_id");
+        } catch (\Throwable $e) {}
+    }
+}
+
+
 
 

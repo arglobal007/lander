@@ -27,7 +27,17 @@ require_once __DIR__ . '/includes/services/order_service.php';
 $store = kintecay_store_info();
 $productTheme = $store['theme_color'] ?? '#E11D48';
 $productId = isset($_GET['id']) ? (int)$_GET['id'] : 1;
-$product = kintecay_get_product_by_id($productId) ?? kintecay_fallback_products()[0];
+$product = kintecay_get_product_by_id($productId);
+if (!$product) {
+    $tenantProds = kintecay_products();
+    if (!empty($tenantProds)) {
+        $product = $tenantProds[0];
+    } else {
+        http_response_code(404);
+        echo '<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><title>404 - পণ্যটি পাওয়া যায়নি</title></head><body style="text-align:center;padding:50px;font-family:sans-serif;"><h1>৪০৪ - পণ্যটি পাওয়া যায়নি</h1><p><a href="/shop.php" style="color:#047857;font-weight:bold;">শপে ফিরে যান</a></p></body></html>';
+        exit;
+    }
+}
 $isOutOfStock = !empty($product['is_out_of_stock']) || ((int)($product['stock_quantity'] ?? 0) <= 0);
 $relatedProducts = array_slice(array_filter(kintecay_products(), static fn($p) => $p['id'] !== $product['id']), 0, 4);
 

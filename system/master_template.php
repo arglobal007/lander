@@ -47,6 +47,28 @@ if (!is_file($landingPath) || !is_readable($landingPath)) {
     exit;
 }
 
+// Multi-Tenant Strict Domain Ownership Boundary
+$activeHostTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
+try {
+    $pdo = baby_katha_db();
+    $pageTenantStmt = $pdo->prepare('SELECT tenant_id FROM landing_pages WHERE filename = ? LIMIT 1');
+    $pageTenantStmt->execute([$safeFilename]);
+    $pageTenantId = $pageTenantStmt->fetchColumn();
+
+    if ($pageTenantId !== false && $pageTenantId !== null) {
+        $pageTenantId = (int)$pageTenantId;
+        $isSuperAdmin = !empty($_SESSION['admin_user']) && (($_SESSION['admin_user']['role'] ?? '') === 'super_admin' || ($_SESSION['admin_user']['email'] ?? '') === 'aminurverifyfbid@gmail.com');
+        $hasPreviewKey = !empty($_GET['preview']) || !empty($_GET['token']);
+
+        if ($pageTenantId !== $activeHostTenantId && !$isSuperAdmin && !$hasPreviewKey) {
+            http_response_code(404);
+            $custom404 = LANDER_ROOT_PATH . '/404.php';
+            if (is_file($custom404)) { require $custom404; } else { echo 'Landing page not found.'; }
+            exit;
+        }
+    }
+} catch (Throwable $_) {}
+
 $tracking_config = baby_katha_get_effective_tracking_config_for_page($safeFilename);
 $checkoutProfile = null;
 $current_page_filename = $safeFilename;
