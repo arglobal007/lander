@@ -2,8 +2,8 @@
 declare(strict_types=1);
 ?>
 <!-- Order Details Modal -->
-<div id="orderModal" class="fixed inset-0 bg-slate-900/60 dark:bg-slate-950/80 backdrop-blur-sm hidden z-50 flex items-center justify-center p-3 sm:p-4">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-gray-100 dark:border-slate-800 flex flex-col">
+<div id="orderModal" class="fixed inset-0 bg-slate-950/75 dark:bg-slate-950/85 backdrop-blur-sm hidden items-center justify-center p-2.5 sm:p-4 overscroll-contain" style="position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important; width: 100vw !important; height: 100dvh !important; height: 100vh !important; z-index: 100005 !important; align-items: center !important; justify-content: center !important; overflow-x: hidden !important; overflow-y: auto !important; touch-action: pan-y;">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl max-w-xl w-full overflow-y-auto shadow-2xl border border-slate-200/90 dark:border-slate-800 flex flex-col mx-auto my-auto" style="width: min(94vw, 560px) !important; max-width: 94vw !important; margin: auto !important; max-height: calc(100dvh - 1.5rem) !important; max-height: calc(100vh - 1.5rem) !important; transform: none !important; left: auto !important; right: auto !important;">
         <div class="sticky top-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur px-5 py-4 border-b border-gray-100 dark:border-slate-800 flex justify-between items-center z-10">
             <div class="flex items-center gap-2">
                 <span class="w-8 h-8 rounded-lg bg-orange-100 dark:bg-orange-950 text-orange-600 dark:text-orange-400 flex items-center justify-center font-bold text-sm">

@@ -3,8 +3,8 @@ declare(strict_types=1);
 require_once __DIR__ . '/../helpers/status_reasons_helper.php';
 ?>
 <!-- Status Reason Modal (Hold / Cancel Reason Picker) -->
-<div id="statusReasonModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs hidden">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-gray-100 dark:border-slate-800 max-w-md w-full p-5 shadow-2xl space-y-4">
+<div id="statusReasonModal" class="fixed inset-0 flex items-center justify-center p-3 sm:p-4 bg-slate-950/75 dark:bg-slate-950/85 backdrop-blur-sm hidden overscroll-contain" style="position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important; width: 100vw !important; height: 100dvh !important; height: 100vh !important; z-index: 100005 !important; align-items: center !important; justify-content: center !important; overflow-x: hidden !important; overflow-y: auto !important; touch-action: pan-y;">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl border border-slate-200/90 dark:border-slate-800 max-w-md w-full p-4 sm:p-5 shadow-2xl space-y-3.5 sm:space-y-4 mx-auto my-auto" style="width: min(94vw, 480px) !important; max-width: 94vw !important; margin: auto !important; max-height: calc(100dvh - 1.5rem) !important; max-height: calc(100vh - 1.5rem) !important; transform: none !important; left: auto !important; right: auto !important; overflow-y: auto;">
         <div class="flex items-center justify-between border-b border-gray-100 dark:border-slate-800 pb-3">
             <div>
                 <h3 id="statusModalTitle" class="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2">

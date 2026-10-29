@@ -168,16 +168,17 @@ function switchOrderViewMode(mode) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    const isMobileViewport = window.innerWidth < 768;
-    const explicitMode = localStorage.getItem('kb_emp_order_view_mode');
+    const isMobileViewport = window.innerWidth < 1024;
+    let targetMode = localStorage.getItem('kb_emp_order_view_mode');
     
-    // Mobile Chrome "Desktop site" sets viewport to ~980px.
-    // In desktop mode (>= 980px), prefer 'table'. In normal phone frame (< 768px), default to 'cards' unless user chose otherwise.
-    let targetMode = explicitMode;
-    if (!targetMode) {
-        targetMode = isMobileViewport ? 'cards' : 'table';
-    } else if (window.innerWidth >= 980 && explicitMode === 'cards') {
-        targetMode = 'table';
+    // On smartphone & tablet screens (< 1024px), default strictly to native high-clarity Cards view ('cards')
+    if (isMobileViewport) {
+        if (!targetMode || targetMode === 'table') {
+            targetMode = 'cards';
+            localStorage.setItem('kb_emp_order_view_mode', 'cards');
+        }
+    } else {
+        targetMode = targetMode || 'table';
     }
     
     switchOrderViewMode(targetMode);

@@ -9,14 +9,16 @@ declare(strict_types=1);
 ?>
 <!-- Employee Order Entry Mode Selection Modal -->
 <div id="orderEntryChoiceModal" 
-     class="fixed inset-0 z-[75] flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 dark:bg-slate-950/80 backdrop-blur-xs hidden transition-opacity duration-200" 
+     class="fixed inset-0 flex items-center justify-center p-2.5 sm:p-4 bg-slate-950/75 dark:bg-slate-950/85 backdrop-blur-sm hidden transition-opacity duration-200 overscroll-contain" 
+     style="position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important; width: 100vw !important; height: 100dvh !important; height: 100vh !important; z-index: 100005 !important; align-items: center !important; justify-content: center !important; overflow-x: hidden !important; overflow-y: auto !important; touch-action: pan-y;"
      role="dialog" 
      aria-modal="true" 
      aria-labelledby="empOrderEntryChoiceTitle" 
      onclick="if(event.target === this) closeOrderChoiceModal()">
     
-    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full shadow-2xl border border-slate-100 dark:border-slate-800 overflow-hidden transform transition-all duration-200 scale-95 opacity-0 flex flex-col" 
-         id="empOrderEntryChoiceCard">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full shadow-2xl border border-slate-200/90 dark:border-slate-800 overflow-hidden transform transition-all duration-200 scale-95 opacity-0 flex flex-col mx-auto my-auto" 
+         id="empOrderEntryChoiceCard"
+         style="width: min(94vw, 480px) !important; max-width: 94vw !important; margin: auto !important; max-height: calc(100dvh - 1.5rem) !important; max-height: calc(100vh - 1.5rem) !important; transform: none !important; left: auto !important; right: auto !important;">
         
         <!-- Header -->
         <div class="px-5 py-4 bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 text-white flex items-center justify-between shrink-0 shadow-xs">

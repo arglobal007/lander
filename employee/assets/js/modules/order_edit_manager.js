@@ -92,6 +92,17 @@ function openEditOrderModal(orderId) {
     if (!modal) return;
     if (submitBtn) { submitBtn.disabled = true; submitBtn.classList.add('opacity-50', 'pointer-events-none'); }
 
+    // Teleport Guard: Guarantee root body mounting against container/table scroll clipping
+    if (modal.parentElement !== document.body) {
+        document.body.appendChild(modal);
+    }
+    if (window.visualViewport && window.visualViewport.pageLeft > 0) {
+        window.scrollTo(0, window.scrollY);
+    }
+    modal.scrollLeft = 0;
+    modal.scrollTop = 0;
+    document.body.classList.add('overflow-hidden');
+
     document.getElementById('editOrderId').value = orderId;
     document.getElementById('modalEditOrderSubtitle').textContent = 'সার্ভার থেকে আইটেম সিঙ্ক হচ্ছে...';
     ['editCustomerName', 'editCustomerPhone', 'editShippingAddress', 'editCustomerSize', 'editCustomerColor', 'editCustomerNote'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
@@ -104,6 +115,8 @@ function openEditOrderModal(orderId) {
     modal.classList.remove('hidden');
     modal.classList.add('flex');
     modal.style.display = 'flex';
+    const form = document.getElementById('orderEditForm');
+    if (form) form.scrollTop = 0;
 
     // 3. Autonomous Fetch with Auto-Heal & Retry
     fetchOrderDetailsWithAutoHeal(orderId).then(d => {
@@ -168,6 +181,7 @@ function closeEditModal() {
         modal.classList.add('hidden');
         modal.style.display = 'none';
     }
+    document.body.classList.remove('overflow-hidden');
     const submitBtn = document.getElementById('editSubmitBtn');
     if (submitBtn) { submitBtn.disabled = false; submitBtn.classList.remove('opacity-50', 'pointer-events-none'); }
     window._currentEditingOrder = null;

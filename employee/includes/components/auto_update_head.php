@@ -31,5 +31,10 @@ window.checkAppFreshness = function(force) {
         window.checkKbAppFreshness(force);
     }
 };
+document.addEventListener('DOMContentLoaded', function() {
+    if (typeof window.checkKbAppFreshness === 'function') {
+        window.checkKbAppFreshness(true);
+    }
+});
 </script>
 

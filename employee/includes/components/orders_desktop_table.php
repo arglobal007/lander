@@ -29,7 +29,7 @@ declare(strict_types=1);
                     <th scope="col" class="px-3.5 py-3 text-left min-w-[125px] whitespace-nowrap">Assigned To</th>
                     <th scope="col" class="px-3.5 py-3 text-left min-w-[105px] whitespace-nowrap">Trust</th>
                     <th scope="col" class="px-3.5 py-3 text-left min-w-[110px] whitespace-nowrap">Status</th>
-                    <th scope="col" class="sticky right-0 z-10 px-4 py-3 text-right min-w-[140px] whitespace-nowrap bg-slate-50 dark:bg-slate-800 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)]">Actions</th>
+                    <th scope="col" class="px-4 py-3 text-right min-w-[140px] whitespace-nowrap bg-slate-50 dark:bg-slate-800 md:sticky md:right-0 md:z-10 md:shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)]">Actions</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 dark:divide-slate-800 bg-white dark:bg-slate-900">

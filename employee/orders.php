@@ -145,15 +145,17 @@ $currentPage = $orderResult['current_page'];
             </div>
             <?php require __DIR__ . '/includes/components/filter_bar.php'; ?>
             <?php require __DIR__ . '/includes/components/orders_table.php'; ?>
-            <?php require __DIR__ . '/includes/components/order_modal.php'; ?>
-            <?php require __DIR__ . '/includes/components/status_modal.php'; ?>
-            <?php require __DIR__ . '/includes/components/whatsapp_modal.php'; ?>
-            <?php require __DIR__ . '/includes/components/order_entry_choice_modal.php'; ?>
-            <?php require __DIR__ . '/includes/components/manual_order_modal.php'; ?>
-            <?php require __DIR__ . '/includes/components/order_edit_modal.php'; ?>
-            <?php require __DIR__ . '/includes/components/assigned_pages_modal.php'; ?>
         </main>
     </div>
+
+    <!-- Teleport-Safe Root Modals (Mounted at body root to prevent mobile overflow/scroll clipping) -->
+    <?php require __DIR__ . '/includes/components/order_modal.php'; ?>
+    <?php require __DIR__ . '/includes/components/status_modal.php'; ?>
+    <?php require __DIR__ . '/includes/components/whatsapp_modal.php'; ?>
+    <?php require __DIR__ . '/includes/components/order_entry_choice_modal.php'; ?>
+    <?php require __DIR__ . '/includes/components/manual_order_modal.php'; ?>
+    <?php require __DIR__ . '/includes/components/order_edit_modal.php'; ?>
+    <?php require __DIR__ . '/includes/components/assigned_pages_modal.php'; ?>
 
     <?php require __DIR__ . '/includes/components/mobile_nav.php'; ?>
 

@@ -4,8 +4,8 @@ declare(strict_types=1);
 /** @var int $landingPageFilter */
 ?>
 <!-- Assigned Landing Pages List Modal -->
-<div id="assignedPagesModal" class="fixed inset-0 bg-slate-900/60 dark:bg-slate-950/80 backdrop-blur-xs hidden z-50 flex items-center justify-center p-3 sm:p-4">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-hidden shadow-2xl border border-gray-100 dark:border-slate-800 flex flex-col">
+<div id="assignedPagesModal" class="fixed inset-0 bg-slate-950/75 dark:bg-slate-950/85 backdrop-blur-sm hidden flex items-center justify-center p-2.5 sm:p-4 overscroll-contain" style="z-index: 100005 !important; touch-action: pan-y;">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl border border-slate-200/90 dark:border-slate-800 flex flex-col mx-auto my-auto" style="max-height: calc(100dvh - 1.5rem); max-height: calc(100vh - 1.5rem);">
         <!-- Modal Header -->
         <div class="bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 text-white px-5 py-4 flex justify-between items-center shrink-0">
             <div class="flex items-center gap-2.5">
