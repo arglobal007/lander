@@ -16,28 +16,33 @@ function preHydrateFromDOM(orderId) {
         if (ordMatch) {
             document.getElementById('modalEditOrderTitle').textContent = `অর্ডার #${ordMatch[1]} এডিট`;
         }
+        // 1. Instant 0ms extraction from 1-Click Copy payload (Table & Card safe)
+        const copyBtn = card.querySelector('button[data-copy]');
+        const copyVal = copyBtn?.getAttribute('data-copy') || '';
+        if (copyVal) {
+            const lines = copyVal.split('\n').map(l => l.trim()).filter(Boolean);
+            if (lines.length >= 2) {
+                const nEl = document.getElementById('editCustomerName');
+                if (nEl && !nEl.value && lines[0]) nEl.value = lines[0];
+                const pEl = document.getElementById('editCustomerPhone');
+                const mPhone = lines[1].match(/(01[3-9]\d{8})/);
+                if (pEl && !pEl.value && mPhone) pEl.value = mPhone[1];
+                const aEl = document.getElementById('editShippingAddress');
+                if (aEl && !aEl.value && lines[2] && !lines[2].startsWith('COD:') && !lines[2].includes('×')) {
+                    aEl.value = lines[2];
+                }
+            }
+        }
+        // 2. Fallbacks for direct DOM nodes
         const phoneMatch = text.match(/(01[3-9]\d{8})/);
         if (phoneMatch) {
             const pEl = document.getElementById('editCustomerPhone');
             if (pEl && !pEl.value) pEl.value = phoneMatch[1];
         }
-        const userIcon = card.querySelector('.fa-user, .fa-user-circle');
-        if (userIcon) {
-            const nameEl = userIcon.closest('div')?.parentElement?.querySelector('p, span');
-            if (nameEl && nameEl.textContent) {
-                const cleanName = nameEl.textContent.trim();
-                const nEl = document.getElementById('editCustomerName');
-                if (nEl && !nEl.value) nEl.value = cleanName;
-            }
-        }
-        const mapIcon = card.querySelector('.fa-map-marker-alt');
-        if (mapIcon) {
-            const addrEl = mapIcon.parentElement?.querySelector('span');
-            if (addrEl && addrEl.textContent) {
-                const cleanAddr = addrEl.textContent.trim();
-                const aEl = document.getElementById('editShippingAddress');
-                if (aEl && !aEl.value) aEl.value = cleanAddr;
-            }
+        const nameEl = card.querySelector('.font-semibold, .font-bold');
+        if (nameEl && nameEl.textContent) {
+            const nEl = document.getElementById('editCustomerName');
+            if (nEl && !nEl.value) nEl.value = nameEl.textContent.trim();
         }
     } catch (_) {}
 }
@@ -174,26 +179,16 @@ function openEditOrderModal(orderId) {
             fitEditModalViewport();
         } else {
             showToast(d?.message || 'অর্ডার ডেটা লোড করা সম্ভব হয়নি', 'error');
-            // If pre-hydrated info exists, keep form open for editing; otherwise close
-            if (!document.getElementById('editCustomerPhone')?.value) {
-                closeEditModal();
-            } else {
-                document.getElementById('modalEditOrderSubtitle').textContent = 'অফলাইন মোড (কার্ড ডাটা সক্রিয়)';
-            }
+            document.getElementById('modalEditOrderSubtitle').textContent = 'ম্যানুয়াল মোড (অফলাইন)';
+            const rc = document.getElementById('editProductRows');
+            if (rc && rc.innerHTML.includes('লোড হচ্ছে')) { rc.innerHTML = ''; addEditProductRow(null); }
         }
     }).catch(() => {
         if (submitBtn) { submitBtn.disabled = false; submitBtn.classList.remove('opacity-50', 'pointer-events-none'); }
         showToast('নেটওয়ার্ক ড্রপ! অফলাইন তথ্যের ভিত্তিতে এডিট চালু আছে।', 'error');
-        if (!document.getElementById('editCustomerPhone')?.value) {
-            closeEditModal();
-        } else {
-            document.getElementById('modalEditOrderSubtitle').textContent = 'অফলাইন মোড (লোকাল ডাটা সক্রিয়)';
-            const rowsContainer = document.getElementById('editProductRows');
-            if (rowsContainer && rowsContainer.innerHTML.includes('লোড হচ্ছে')) {
-                rowsContainer.innerHTML = '';
-                addEditProductRow(null);
-            }
-        }
+        document.getElementById('modalEditOrderSubtitle').textContent = 'ম্যানুয়াল মোড (অফলাইন)';
+        const rc = document.getElementById('editProductRows');
+        if (rc && rc.innerHTML.includes('লোড হচ্ছে')) { rc.innerHTML = ''; addEditProductRow(null); }
     });
 }
 

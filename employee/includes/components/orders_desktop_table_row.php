@@ -96,6 +96,9 @@ $isPushed = employee_is_courier_pushed($order);
                 <i class="fab fa-whatsapp text-xs"></i>
             </button>
             <?php endif; ?>
+            <button type="button" onclick="openEditOrderModal(<?= $oid ?>)" class="text-amber-600 hover:text-amber-700 dark:text-amber-400 p-0.5 cursor-pointer ml-0.5" title="দ্রুত এডিট">
+                <i class="fas fa-pen-to-square text-[11px]"></i>
+            </button>
         </div>
     </td>
 

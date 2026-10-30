@@ -77,6 +77,66 @@ $orderProducts = $orderResult['order_products'];
 $totalOrders = $orderResult['total'];
 $totalPages = $orderResult['pages'];
 $currentPage = $orderResult['current_page'];
+
+// Instant Turbo SPA Endpoint: Returns lightweight JSON payload for 0ms in-memory DOM swapping
+$isAjax = !empty($_GET['ajax']) || (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest');
+if ($isAjax) {
+    header('Content-Type: application/json; charset=utf-8');
+
+    ob_start();
+    require __DIR__ . '/includes/components/orders_overview_cards.php';
+    $overviewCardsHtml = ob_get_clean();
+
+    ob_start();
+    ?>
+    <div class="md:hidden mb-3">
+        <button type="button" 
+                onclick="const s = document.getElementById('empMobileTarget'); s.classList.toggle('hidden'); this.querySelector('.kpi-chev').classList.toggle('rotate-180');" 
+                class="w-full py-2.5 px-3.5 bg-white dark:bg-slate-900 border border-gray-200/90 dark:border-slate-800 rounded-2xl shadow-xs flex items-center justify-between text-xs font-black text-gray-800 dark:text-gray-100 active:scale-[0.99] transition cursor-pointer">
+            <span class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-orange-100 dark:bg-orange-950 text-orange-600 dark:text-orange-400 flex items-center justify-center text-xs">
+                    <i class="fas fa-chart-line"></i>
+                </span>
+                <span>আজকের টার্গেট ও গতি মিটার</span>
+                <span class="text-[10px] bg-amber-100 dark:bg-amber-950 text-amber-900 dark:text-amber-300 px-2 py-0.5 rounded-full font-bold">
+                    <?= (int)($stats['pending'] ?? 0) ?> কল বাকি
+                </span>
+            </span>
+            <i class="fas fa-chevron-down kpi-chev transition-transform duration-200 text-gray-400"></i>
+        </button>
+    </div>
+    <div id="empMobileTarget" class="hidden md:block transition-all space-y-4 mb-4">
+        <?php require __DIR__ . '/includes/components/daily_target_widget.php'; ?>
+    </div>
+    <?php
+    $targetWidgetHtml = ob_get_clean();
+
+    ob_start();
+    require __DIR__ . '/includes/components/filter_bar.php';
+    $filterBarHtml = ob_get_clean();
+
+    ob_start();
+    require __DIR__ . '/includes/components/orders_table.php';
+    $tableHtml = ob_get_clean();
+
+    echo json_encode([
+        'success' => true,
+        'html' => [
+            'overview_cards' => $overviewCardsHtml,
+            'target_widget' => $targetWidgetHtml,
+            'filter_bar' => $filterBarHtml,
+            'table' => $tableHtml
+        ],
+        'stats' => $stats,
+        'current_status' => $currentStatus,
+        'is_today' => $isToday,
+        'page' => $currentPage,
+        'total_pages' => $totalPages,
+        'total_orders' => $totalOrders,
+        'landing_page' => $landingPageFilter
+    ], JSON_UNESCAPED_UNICODE);
+    exit;
+}
 ?>
 <!DOCTYPE html>
 <html lang="bn">
@@ -120,31 +180,43 @@ $currentPage = $orderResult['current_page'];
 
         <!-- Main Workspace (Instant Mobile Access to Orders & Desktop Widescreen Layout) -->
         <main class="w-full min-w-0 px-3 sm:px-6 md:px-8 py-3 sm:py-6 pb-28 lg:pb-8">
-            <!-- VIP 6-Pillar Overview Cards (Always Beautifully Visible on Top in Desktop & Mobile) -->
-            <?php require __DIR__ . '/includes/components/orders_overview_cards.php'; ?>
+            <div id="turboWorkspaceRoot" class="space-y-4">
+                <!-- VIP 6-Pillar Overview Cards (Always Beautifully Visible on Top in Desktop & Mobile) -->
+                <div id="turboOverviewCards">
+                    <?php require __DIR__ . '/includes/components/orders_overview_cards.php'; ?>
+                </div>
 
-            <!-- Mobile Target & Velocity Meter Toggle -->
-            <div class="md:hidden mb-3">
-                <button type="button" 
-                        onclick="const s = document.getElementById('empMobileTarget'); s.classList.toggle('hidden'); this.querySelector('.kpi-chev').classList.toggle('rotate-180');" 
-                        class="w-full py-2.5 px-3.5 bg-white dark:bg-slate-900 border border-gray-200/90 dark:border-slate-800 rounded-2xl shadow-xs flex items-center justify-between text-xs font-black text-gray-800 dark:text-gray-100 active:scale-[0.99] transition cursor-pointer">
-                    <span class="flex items-center gap-2">
-                        <span class="w-6 h-6 rounded-lg bg-orange-100 dark:bg-orange-950 text-orange-600 dark:text-orange-400 flex items-center justify-center text-xs">
-                            <i class="fas fa-chart-line"></i>
-                        </span>
-                        <span>আজকের টার্গেট ও গতি মিটার</span>
-                        <span class="text-[10px] bg-amber-100 dark:bg-amber-950 text-amber-900 dark:text-amber-300 px-2 py-0.5 rounded-full font-bold">
-                            <?= (int)($stats['pending'] ?? 0) ?> কল বাকি
-                        </span>
-                    </span>
-                    <i class="fas fa-chevron-down kpi-chev transition-transform duration-200 text-gray-400"></i>
-                </button>
+                <!-- Mobile Target & Velocity Meter Toggle -->
+                <div id="turboTargetWidget">
+                    <div class="md:hidden mb-3">
+                        <button type="button" 
+                                onclick="const s = document.getElementById('empMobileTarget'); s.classList.toggle('hidden'); this.querySelector('.kpi-chev').classList.toggle('rotate-180');" 
+                                class="w-full py-2.5 px-3.5 bg-white dark:bg-slate-900 border border-gray-200/90 dark:border-slate-800 rounded-2xl shadow-xs flex items-center justify-between text-xs font-black text-gray-800 dark:text-gray-100 active:scale-[0.99] transition cursor-pointer">
+                            <span class="flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-lg bg-orange-100 dark:bg-orange-950 text-orange-600 dark:text-orange-400 flex items-center justify-center text-xs">
+                                    <i class="fas fa-chart-line"></i>
+                                </span>
+                                <span>আজকের টার্গেট ও গতি মিটার</span>
+                                <span class="text-[10px] bg-amber-100 dark:bg-amber-950 text-amber-900 dark:text-amber-300 px-2 py-0.5 rounded-full font-bold">
+                                    <?= (int)($stats['pending'] ?? 0) ?> কল বাকি
+                                </span>
+                            </span>
+                            <i class="fas fa-chevron-down kpi-chev transition-transform duration-200 text-gray-400"></i>
+                        </button>
+                    </div>
+                    <div id="empMobileTarget" class="hidden md:block transition-all space-y-4 mb-4">
+                        <?php require __DIR__ . '/includes/components/daily_target_widget.php'; ?>
+                    </div>
+                </div>
+
+                <div id="turboFilterBar">
+                    <?php require __DIR__ . '/includes/components/filter_bar.php'; ?>
+                </div>
+
+                <div id="turboTable">
+                    <?php require __DIR__ . '/includes/components/orders_table.php'; ?>
+                </div>
             </div>
-            <div id="empMobileTarget" class="hidden md:block transition-all space-y-4 mb-4">
-                <?php require __DIR__ . '/includes/components/daily_target_widget.php'; ?>
-            </div>
-            <?php require __DIR__ . '/includes/components/filter_bar.php'; ?>
-            <?php require __DIR__ . '/includes/components/orders_table.php'; ?>
         </main>
     </div>
 
