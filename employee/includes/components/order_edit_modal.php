@@ -106,9 +106,9 @@ declare(strict_types=1);
                             <i class="fas fa-flag text-amber-500 mr-1"></i> স্ট্যাটাস
                         </label>
                         <select id="editOrderStatus" name="status" class="w-full px-2.5 py-1 sm:py-1.5 border border-slate-300 dark:border-slate-700 rounded-lg font-bold bg-indigo-50 dark:bg-slate-900 text-indigo-900 dark:text-indigo-200 text-xs focus:ring-2 focus:ring-orange-400">
-                            <option value="processing" selected>কনফার্ম (Processing)</option>
+                            <option value="new">নিউ অর্ডার (Pending / New)</option>
+                            <option value="processing">কনফার্ম (Processing)</option>
                             <option value="on_hold">অন হোল্ড (On Hold)</option>
-                            <option value="new">নিউ অর্ডার (Pending)</option>
                             <option value="canceled">ক্যানসেল (Canceled)</option>
                         </select>
                     </div>

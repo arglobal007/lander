@@ -44,6 +44,12 @@ function preHydrateFromDOM(orderId) {
             const nEl = document.getElementById('editCustomerName');
             if (nEl && !nEl.value) nEl.value = nameEl.textContent.trim();
         }
+        // 3. Pre-hydrate exact status from row/card without forcing processing
+        const stSel = card.querySelector('select[name="order_status"], select[name="mobile_order_status"]'), stEl = document.getElementById('editOrderStatus');
+        if (stSel && stEl) {
+            const mappedSt = (stSel.value || '').toLowerCase() === 'pending' ? 'new' : (stSel.value || '').toLowerCase();
+            if (['new', 'processing', 'on_hold', 'canceled'].includes(mappedSt)) stEl.value = mappedSt;
+        }
     } catch (_) {}
 }
 
@@ -168,8 +174,9 @@ function openEditOrderModal(orderId) {
             setVal('editShippingCharge', shipFee); setVal('editDiscountAmount', Number(o.discount || 0));
             const statusEl = document.getElementById('editOrderStatus');
             if (statusEl) {
-                const normSt = (o.status || '').toLowerCase();
-                statusEl.value = (normSt === 'new' || normSt === 'pending') ? 'processing' : (normSt || 'processing');
+                const rawSt = (o.status || '').toLowerCase();
+                const normSt = (rawSt === 'pending') ? 'new' : rawSt;
+                statusEl.value = ['new', 'processing', 'on_hold', 'canceled'].includes(normSt) ? normSt : (normSt || 'new');
             }
 
             const rowsContainer = document.getElementById('editProductRows');
@@ -232,7 +239,7 @@ function saveEditOrder() {
         order_id: orderId, customer_name: name, customer_phone: phone, shipping_address: address,
         size: getVal('editCustomerSize'), color: getVal('editCustomerColor'), note: getVal('editCustomerNote'),
         shipping_charge: Number(getVal('editShippingCharge') || 0), discount_amount: Number(getVal('editDiscountAmount') || 0),
-        status: getVal('editOrderStatus') || 'processing', items
+        status: getVal('editOrderStatus') || (window._currentEditingOrder?.status || 'new'), items
     };
 
     const submitBtn = document.getElementById('editSubmitBtn'), origHtml = submitBtn ? submitBtn.innerHTML : '';
