@@ -10,7 +10,7 @@ declare(strict_types=1);
  */
 ?>
 <!-- Modal: Add New Global Ban -->
-<div x-show="addModalOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+<div x-show="addModalOpen" x-cloak class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
     <div @click.away="addModalOpen = false" class="bg-slate-900 border border-slate-800 rounded-2xl p-6 max-w-md w-full shadow-2xl space-y-4">
         <div class="flex justify-between items-center border-b border-slate-800 pb-3">
             <h3 class="text-sm font-black text-white flex items-center gap-2"><i class="fa-solid fa-ban text-rose-500"></i> নতুন গ্লোবাল ব্যান যুক্ত করুন</h3>

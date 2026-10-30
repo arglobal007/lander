@@ -11,7 +11,7 @@ declare(strict_types=1);
 ?>
 
 <!-- Modal: Hostinger Automation & SSL Radar -->
-<div id="modalHostingerAction" class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 hidden">
+<div id="modalHostingerAction" class="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 p-4 hidden">
     <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
         <div class="flex justify-between items-center pb-2 border-b border-slate-800">
             <h3 class="text-sm font-bold text-white flex items-center gap-2">

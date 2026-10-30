@@ -87,7 +87,7 @@ declare(strict_types=1);
 </div>
 
 <!-- Modal: Delete Employee Confirmation -->
-<div id="modalDeleteEmp" class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 hidden">
+<div id="modalDeleteEmp" class="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 p-4 hidden">
     <div class="bg-slate-900 border border-rose-500/40 rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
         <div class="flex justify-between items-center pb-2 border-b border-slate-800">
             <h3 class="text-sm font-bold text-rose-400 flex items-center gap-2">

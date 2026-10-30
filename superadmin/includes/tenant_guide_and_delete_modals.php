@@ -13,7 +13,7 @@ $serverIp = (!empty($_SERVER['SERVER_ADDR']) && !in_array($_SERVER['SERVER_ADDR'
 ?>
 
 <!-- Modal: DNS Guide -->
-<div id="modalDnsGuide" class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 hidden">
+<div id="modalDnsGuide" class="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 p-4 hidden">
     <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 text-xs">
         <div class="flex justify-between items-center pb-2 border-b border-slate-800">
             <h3 class="text-sm font-bold text-white flex items-center gap-2">
@@ -44,7 +44,7 @@ $serverIp = (!empty($_SERVER['SERVER_ADDR']) && !in_array($_SERVER['SERVER_ADDR'
 </div>
 
 <!-- Modal: Delete Store Confirmation -->
-<div id="modalDeleteTenant" class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 hidden">
+<div id="modalDeleteTenant" class="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 p-4 hidden">
     <div class="bg-slate-900 border border-rose-500/40 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
         <div class="flex justify-between items-center pb-2 border-b border-slate-800">
             <h3 class="text-sm font-bold text-rose-400 flex items-center gap-2">
