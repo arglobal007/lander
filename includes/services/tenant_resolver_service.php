@@ -75,6 +75,14 @@ class TenantResolverService
                 self::$currentTenant = $tenant;
                 return $tenant;
             }
+            // Domain aliases (e.g. mistyrani.store -> Misty Rani Shop #2)
+            if (in_array($host, ['mistyrani.store', 'www.mistyrani.store'], true)) {
+                $tenant = TenantService::getTenantById($pdo, 2);
+                if ($tenant) {
+                    self::$currentTenant = $tenant;
+                    return $tenant;
+                }
+            }
         }
 
         // 3. Subdomain match (e.g. mayamoni.khajurabazar.store)
