@@ -82,6 +82,10 @@ require_once __DIR__ . '/includes/header.php';
     data-status-map="<?php echo htmlspecialchars(json_encode($options['statuses'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), ENT_QUOTES, 'UTF-8'); ?>"
     data-api="orders_api.php"
 >
+    <!-- FAANG-Standard In-DOM JSON Data Island to prevent entity corruption -->
+    <script id="orderHubBootstrapData" type="application/json">
+        <?php echo $bootstrapJson; ?>
+    </script>
     <!-- Page Header (Fashion-Grade Minimalist Command Bar) -->
     <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-5 gap-3.5">
         <div>

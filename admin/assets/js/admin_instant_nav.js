@@ -200,11 +200,17 @@
         // 5. Execute Inline / Injected Scripts
         const scripts = currentMain.querySelectorAll('script');
         scripts.forEach(oldScript => {
+            const type = (oldScript.getAttribute('type') || '').toLowerCase();
+            if (type && type !== 'text/javascript' && type !== 'application/javascript') {
+                return; // Skip JSON data islands and templates
+            }
             const newScript = document.createElement('script');
             Array.from(oldScript.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value));
             newScript.textContent = oldScript.textContent;
             document.body.appendChild(newScript);
-            newScript.remove();
+            if (!oldScript.src) {
+                newScript.remove();
+            }
         });
 
         // 6. Re-initialize Alpine.js if present

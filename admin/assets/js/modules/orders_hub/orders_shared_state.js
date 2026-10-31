@@ -19,8 +19,27 @@
             const hub = document.getElementById('orderHub');
             if (!hub) return false;
 
-            const bootstrap = JSON.parse(hub.dataset.bootstrap || '{}');
-            const statusMap = JSON.parse(hub.dataset.statusMap || '{}');
+            let bootstrap = {};
+            try {
+                const scriptIsland = document.getElementById('orderHubBootstrapData');
+                const rawBootstrap = scriptIsland?.textContent ? scriptIsland.textContent.trim() : (hub.dataset.bootstrap || '{}');
+                bootstrap = JSON.parse(rawBootstrap);
+            } catch (err) {
+                try {
+                    bootstrap = JSON.parse(hub.dataset.bootstrap || '{}');
+                } catch (fallbackErr) {
+                    console.error('[OrdersHub] Bootstrap parse fatal error:', fallbackErr);
+                    bootstrap = {};
+                }
+            }
+
+            let statusMap = {};
+            try {
+                statusMap = JSON.parse(hub.dataset.statusMap || '{}');
+            } catch (err) {
+                console.warn('[OrdersHub] Status map parse error:', err);
+            }
+
             const apiEndpoint = hub.dataset.api || 'orders_api.php';
 
             window.OrdersHub.apiEndpoint = apiEndpoint;

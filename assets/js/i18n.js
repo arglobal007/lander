@@ -47,7 +47,7 @@
         'install_app_btn':['Install App','অ্যাপ ইনস্টল করুন'], 'install_app_sub':['Fast Ordering · Offline Access · Instant Updates','দ্রুত অর্ডার · অফলাইন ব্রাউজিং · ইনস্ট্যান্ট নোটিফিকেশন'],
         'install_app_title':['Install our App','আমাদের App ইনস্টল করুন'], 'invoice_footer_note':['Thank you for shopping with us! Please check product before payment.','আমাদের সাথে কেনাকাটা করার জন্য ধন্যবাদ! পণ্য দেখে মূল্য পরিশোধ করুন।'],
         'item_plural':['items','টি পণ্য'], 'item_singular':['item','টি পণ্য'], 'kpi_all_sub':['All Orders','সব অর্ডার'], 'kpi_canceled_sub':['Cancelled Today','আজকের বাতিল'],
-        'kpi_delivered_sub':['Delivered','সফল ডেলিভারি'], 'kpi_hold_sub':['Not answered / Later','কল ধরে নাই / পরে'], 'kpi_pending_sub':['Call Pending','কল করা বাকি'],
+        'kpi_delivered_sub':['Delivered','সফল ডেলিভারি'], 'kpi_hold_sub':['Not answered / Later','কল ধরে নাই / পরে'], 'kpi_pending_sub':['Untouched / New','কল করা বাকি / নিউ'],
         'kpi_processing_sub':['Confirmed / Packing','কনফার্ম / প্যাকিং'], 'kpi_returned_sub':['Courier Returned','কুরিয়ার রিটার্ন'], 'kpi_shipped_sub':['In Courier','কুরিয়ারে পাঠানো'],
         'kpi_today_sub':['Today\'s Orders','আজকের অর্ডার'], 'lang_bn':['Bangla','বাংলা'], 'lang_en':['English','English'], 'legal_policies':['Legal Policies','আইনি নীতিমালা'],
         'live_track':['Live Track','লাইভ ট্র্যাকিং'], 'logout':['Logout','লগআউট'], 'mega_paste':['Mega Paste (Bulk)','মেগা পেস্ট (বাল্ক)'], 'msg_hub':['Message Hub','মেসেজ হাব'],

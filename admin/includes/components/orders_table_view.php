@@ -64,11 +64,15 @@ declare(strict_types=1);
                 </tr>
             </thead>
             <tbody id="ordersTableBody" class="divide-y divide-slate-100 bg-white">
-                <tr>
-                    <td colspan="9" class="px-4 py-12 text-center text-slate-400">
-                        Loading orders...
-                    </td>
-                </tr>
+                <?php if (!empty($ordersResult['orders'])): ?>
+                    <?php require __DIR__ . '/orders/orders_ssr_table_rows.php'; ?>
+                <?php else: ?>
+                    <tr>
+                        <td colspan="9" class="px-4 py-12 text-center text-slate-400">
+                            <?= lander_t('no_orders_found', 'No orders match your filters.', 'কোনো অর্ডার পাওয়া যায়নি।') ?>
+                        </td>
+                    </tr>
+                <?php endif; ?>
             </tbody>
         </table>
     </div>

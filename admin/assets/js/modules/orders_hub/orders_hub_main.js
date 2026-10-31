@@ -49,8 +49,8 @@
         const highlightKpiCard = (status, isToday = false) => {
             document.querySelectorAll('.kpi-card').forEach(el => el.classList.remove('ring-2', 'ring-indigo-500', 'shadow-md', 'scale-[1.02]'));
             const st = (status === 'pending') ? 'new' : status;
-            const sel = isToday ? '.kpi-card[data-kpi-target="today"], .kpi-card[onclick*="true"]'
-                : (st === 'all' ? '.kpi-card[data-kpi-target="all"], .kpi-card[onclick*="\'all\'"]' : `.kpi-card[data-kpi-target="${st}"], .kpi-card[data-kpi-target="${status}"], .kpi-card[onclick*="'${st}'"], .kpi-card[onclick*="'${status}'"]`);
+            const sel = isToday ? '.kpi-card[data-kpi-target="today"]'
+                : (st === 'all' ? '.kpi-card[data-kpi-target="all"]' : `.kpi-card[data-kpi-target="${st}"], .kpi-card[data-kpi-target="${status}"]`);
             document.querySelector(sel)?.classList.add('ring-2', 'ring-indigo-500', 'shadow-md', 'scale-[1.02]');
         };
 
@@ -177,13 +177,17 @@
             }
         });
 
-        const liveSyncInterval = setInterval(() => {
+        if (window.__ordersHubSyncInterval) {
+            clearInterval(window.__ordersHubSyncInterval);
+        }
+        window.__ordersHubSyncInterval = setInterval(() => {
             if (!document.hidden && !isUserInteracting()) refreshOrders({ silent: true }).catch(() => {});
         }, 30000);
-        window.addEventListener('beforeunload', () => clearInterval(liveSyncInterval));
+        window.addEventListener('beforeunload', () => clearInterval(window.__ordersHubSyncInterval));
 
         let syncBusDebounceTimer = null;
-        if (window.OrderSyncBus) {
+        if (window.OrderSyncBus && !window.__ordersHubBusSubscribed) {
+            window.__ordersHubBusSubscribed = true;
             window.OrderSyncBus.subscribe((evt) => {
                 if (evt?.payload?.source === 'orders_hub') return;
                 clearTimeout(syncBusDebounceTimer);
@@ -194,5 +198,20 @@
         }
     }
 
-    document.addEventListener('DOMContentLoaded', initOrdersHub);
+    function bootOrdersHub() {
+        if (!document.getElementById('orderHub')) return;
+        try {
+            initOrdersHub();
+        } catch (err) {
+            console.error('[OrdersHub Boot Error]:', err);
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bootOrdersHub);
+    } else {
+        bootOrdersHub();
+    }
+
+    document.addEventListener('turbo:load', bootOrdersHub);
 })(window);
