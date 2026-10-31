@@ -11,6 +11,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../system/bootstrap.php';
 require_once __DIR__ . '/../includes/services/courier_dispatch_service.php';
 require_once __DIR__ . '/../includes/services/courier_merchant_service.php';
+require_once __DIR__ . '/../includes/services/courier_merchant_snapshot_service.php';
 require_once __DIR__ . '/../includes/services/pathao_ingest_service.php';
 
 baby_katha_require_admin();
@@ -42,6 +43,9 @@ try {
             $fromDate = !empty($payload['from_date']) ? (string)$payload['from_date'] : null;
             $toDate = !empty($payload['to_date']) ? (string)$payload['to_date'] : null;
             $data = CourierMerchantService::getDashboardData($pdo, $tenantId, $storeId, $page, $fromDate, $toDate);
+            if (!empty($data['success'])) {
+                CourierMerchantSnapshotService::saveSnapshot($pdo, $tenantId, $data);
+            }
             echo json_encode($data);
             break;
 

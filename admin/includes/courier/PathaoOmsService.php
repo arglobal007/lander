@@ -2,14 +2,8 @@
 declare(strict_types=1);
 
 /**
- * Pathao OMS Live Merchant Portal Service
- * Direct authenticated handshake with Pathao Merchant OMS Engine.
- * Fetches authentic live transit stats, today's sorted batches, and live active consignments.
- * Strictly < 190 lines (FAANG Modular Rule 3 compliant).
- * 
- * @version 1.0.0
+ * Pathao OMS Live Merchant Portal Service (< 200 lines).
  */
-
 require_once __DIR__ . '/CourierHelper.php';
 
 class PathaoOmsService
@@ -30,6 +24,7 @@ class PathaoOmsService
             }
         }
 
+        $prevOverride = CourierHelper::get_tenant_override();
         CourierHelper::set_tenant_override($tenantId);
         try {
             $settings = CourierHelper::get_courier_settings('pathao');
@@ -47,6 +42,7 @@ class PathaoOmsService
                 ],
                 'body'    => json_encode(['username' => $username, 'password' => $password]),
                 'timeout' => self::TIMEOUT,
+                'connect_timeout' => 8,
             ]);
 
             $body = json_decode((string)($res['body'] ?? ''), true);
@@ -62,7 +58,7 @@ class PathaoOmsService
             }
             return null;
         } finally {
-            CourierHelper::set_tenant_override(null);
+            CourierHelper::set_tenant_override($prevOverride);
         }
     }
 
@@ -81,14 +77,14 @@ class PathaoOmsService
             'User-Agent'    => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
         ];
 
-        $res = CourierHelper::remote_get($url, ['headers' => $headers, 'timeout' => self::TIMEOUT]);
+        $res = CourierHelper::remote_get($url, ['headers' => $headers, 'timeout' => self::TIMEOUT, 'connect_timeout' => 8]);
         $code = (int)($res['response']['code'] ?? 0);
 
         if ($code === 400 || $code === 401) {
             $token = self::get_web_token($tenantId, true);
             if (!$token) return null;
             $headers['Authorization'] = 'Bearer ' . $token;
-            $res = CourierHelper::remote_get($url, ['headers' => $headers, 'timeout' => self::TIMEOUT]);
+            $res = CourierHelper::remote_get($url, ['headers' => $headers, 'timeout' => self::TIMEOUT, 'connect_timeout' => 8]);
         }
 
         $data = json_decode((string)($res['body'] ?? ''), true);
@@ -136,9 +132,10 @@ class PathaoOmsService
 
         $storeId = ($storeIdOverride !== null && trim($storeIdOverride) !== '') ? trim($storeIdOverride) : '';
         if ($storeId === '') {
+            $prev = CourierHelper::get_tenant_override();
             CourierHelper::set_tenant_override($tenantId);
             $storeId = trim((string)(CourierHelper::get_courier_settings('pathao')['store_id'] ?? ''));
-            CourierHelper::set_tenant_override(null);
+            CourierHelper::set_tenant_override($prev);
         }
 
         $url = self::BASE_URL . "/orders/all?archive=0&page={$page}&limit={$limit}";
@@ -152,13 +149,13 @@ class PathaoOmsService
             'User-Agent'    => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
         ];
 
-        $res = CourierHelper::remote_get($url, ['headers' => $headers, 'timeout' => self::TIMEOUT]);
+        $res = CourierHelper::remote_get($url, ['headers' => $headers, 'timeout' => self::TIMEOUT, 'connect_timeout' => 8]);
         $code = (int)($res['response']['code'] ?? 0);
         if ($code === 400 || $code === 401) {
             $token = self::get_web_token($tenantId, true);
             if (!$token) return [];
             $headers['Authorization'] = 'Bearer ' . $token;
-            $res = CourierHelper::remote_get($url, ['headers' => $headers, 'timeout' => self::TIMEOUT]);
+            $res = CourierHelper::remote_get($url, ['headers' => $headers, 'timeout' => self::TIMEOUT, 'connect_timeout' => 8]);
         }
 
         $data = json_decode((string)($res['body'] ?? ''), true);
@@ -172,8 +169,7 @@ class PathaoOmsService
             $cid = trim((string)($o['order_consignment_id'] ?? ''));
             if ($cid === '') continue;
 
-            $rawName = trim((string)($o['recipient_name'] ?? ''));
-            $cleanName = preg_replace('/^Name:\s*/i', '', $rawName);
+            $cleanName = preg_replace('/^Name:\s*/i', '', trim((string)($o['recipient_name'] ?? '')));
             $consignments[] = [
                 'id'                    => $cid,
                 'order_number'          => !empty($o['merchant_order_id']) ? (string)$o['merchant_order_id'] : $cid,

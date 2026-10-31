@@ -3,10 +3,24 @@ declare(strict_types=1);
 
 /**
  * Component: Steadfast Courier Official Merchant Column Clone
+ * Zero-latency SSR hydration directly from database snapshot.
  * Extracted from courier_merchant_view.php respecting Rule 3.
  *
- * @version 1.0.0
+ * @version 2.0.0
  */
+
+$sfStats = $sfSnapshot['stats'] ?? [];
+$sfPayments = $sfSnapshot['payments'] ?? [];
+$sfLiveBalance = (float)($sfSnapshot['live_balance'] ?? 0);
+$sfTotalPaidOut = (float)($sfSnapshot['total_paid_out'] ?? 0);
+$sfLifetime = (float)($sfStats['delivered_cod'] ?? 0);
+if ($sfLifetime <= 0 && $sfTotalPaidOut > 0) $sfLifetime = $sfTotalPaidOut;
+
+$sfHoldingCod = (float)($sfStats['holding_cod'] ?? 0);
+$sfHoldingPct = (float)($sfStats['holding_percent'] ?? 0);
+$sfSuccessRate = (float)($sfStats['success_rate'] ?? 0);
+$sfTotalOrders = (int)($sfStats['total_orders'] ?? 0);
+$sfConsignments = $sfStats['consignments'] ?? [];
 ?>
 <!-- SIDE 1: STEADFAST COURIER OFFICIAL CLONE -->
 <div class="space-y-4" id="colSteadfast">
@@ -20,28 +34,28 @@ declare(strict_types=1);
                     <div class="text-sm font-black flex items-center gap-2">
                         Steadfast Merchant Portal <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/30 text-emerald-300 font-bold">LIVE API</span>
                     </div>
-                    <div class="text-[11px] text-emerald-200">মোট ব্যাংক পেআউট: <span class="font-bold text-white" id="sfTotalPaidOutDisplay">৳0</span></div>
+                    <div class="text-[11px] text-emerald-200">মোট ব্যাংক পেআউট: <span class="font-bold text-white" id="sfTotalPaidOutDisplay">৳<?= number_format($sfTotalPaidOut) ?></span></div>
                 </div>
             </div>
             <div class="text-right">
                 <div class="text-[10px] uppercase tracking-wider text-emerald-300 font-bold">ওয়ালেট ব্যালেন্স</div>
-                <div class="text-xl font-black text-white" id="sfLiveBalanceDisplay">৳0.00</div>
+                <div class="text-xl font-black text-white" id="sfLiveBalanceDisplay">৳<?= number_format($sfLiveBalance, 2) ?></div>
             </div>
         </div>
 
         <div class="p-4 grid grid-cols-2 sm:grid-cols-4 gap-2.5 bg-emerald-50/30 border-b border-gray-100">
-            <div class="bg-white p-3 rounded-xl border border-emerald-100 shadow-sm"><div class="text-[11px] font-bold text-gray-500">লাইফটাইম ইনকাম</div><div class="text-base font-black text-emerald-700 mt-0.5" id="sfLifetimeIncome">৳0.00</div></div>
-            <div class="bg-white p-3 rounded-xl border border-emerald-100 shadow-sm"><div class="text-[11px] font-bold text-gray-500">হোল্ডিং টাকা</div><div class="text-base font-black text-amber-600 mt-0.5" id="sfHoldingCod">৳0.00</div></div>
-            <div class="bg-white p-3 rounded-xl border border-emerald-100 shadow-sm"><div class="text-[11px] font-bold text-gray-500">হোল্ডিং হার</div><div class="text-base font-black text-purple-700 mt-0.5" id="sfHoldingPercent">0%</div></div>
-            <div class="bg-white p-3 rounded-xl border border-emerald-100 shadow-sm"><div class="text-[11px] font-bold text-gray-500">সাকসেস রেট</div><div class="text-base font-black text-blue-700 mt-0.5" id="sfSuccessRate">0%</div></div>
+            <div class="bg-white p-3 rounded-xl border border-emerald-100 shadow-sm"><div class="text-[11px] font-bold text-gray-500">লাইফটাইম ইনকাম</div><div class="text-base font-black text-emerald-700 mt-0.5" id="sfLifetimeIncome">৳<?= number_format($sfLifetime) ?></div></div>
+            <div class="bg-white p-3 rounded-xl border border-emerald-100 shadow-sm"><div class="text-[11px] font-bold text-gray-500">হোল্ডিং টাকা</div><div class="text-base font-black text-amber-600 mt-0.5" id="sfHoldingCod">৳<?= number_format($sfHoldingCod) ?></div></div>
+            <div class="bg-white p-3 rounded-xl border border-emerald-100 shadow-sm"><div class="text-[11px] font-bold text-gray-500">হোল্ডিং হার</div><div class="text-base font-black text-purple-700 mt-0.5" id="sfHoldingPercent"><?= number_format($sfHoldingPct, 1) ?>%</div></div>
+            <div class="bg-white p-3 rounded-xl border border-emerald-100 shadow-sm"><div class="text-[11px] font-bold text-gray-500">সাকসেস রেট</div><div class="text-base font-black text-blue-700 mt-0.5" id="sfSuccessRate"><?= number_format($sfSuccessRate, 1) ?>%</div></div>
         </div>
 
         <div class="p-3 border-b border-gray-100 flex items-center gap-2 bg-gray-50/50">
             <button type="button" onclick="MerchantPanel.switchSfSubTab('consignments')" id="sfSubTabBtnParcels" class="px-3 py-1 rounded-lg text-xs font-bold bg-white text-emerald-800 shadow-xs border border-emerald-200">
-                📦 পার্সেল হিস্ট্রি (<span id="sfTotalRows">0</span>)
+                📦 পার্সেল হিস্ট্রি (<span id="sfTotalRows"><?= $sfTotalOrders ?></span>)
             </button>
             <button type="button" onclick="MerchantPanel.switchSfSubTab('payments')" id="sfSubTabBtnPayments" class="px-3 py-1 rounded-lg text-xs font-bold text-gray-600 hover:text-gray-900">
-                🏦 ব্যাংক পেআউট লেনদেন (<span id="sfPaymentRows">0</span>)
+                🏦 ব্যাংক পেআউট লেনদেন (<span id="sfPaymentRows"><?= count($sfPayments) ?></span>)
             </button>
         </div>
 
@@ -52,7 +66,21 @@ declare(strict_types=1);
                         <tr><th class="p-2.5">অর্ডার / গ্রাহক</th><th class="p-2.5">CID</th><th class="p-2.5 text-right">COD</th><th class="p-2.5 text-center">স্ট্যাটাস</th></tr>
                     </thead>
                     <tbody id="sfConsignmentsBody" class="divide-y divide-gray-100 bg-white">
-                        <tr><td colspan="4" class="p-4 text-center text-gray-400">লোড হচ্ছে...</td></tr>
+                        <?php if (empty($sfConsignments)): ?>
+                            <tr><td colspan="4" class="p-4 text-center text-gray-400 font-bold">কোনো পার্সেল নেই।</td></tr>
+                        <?php else: ?>
+                            <?php foreach (array_slice($sfConsignments, 0, 50) as $r): ?>
+                                <tr class="text-xs hover:bg-gray-50">
+                                    <td class="p-2.5 font-bold">
+                                        <?= htmlspecialchars((string)($r['order_number'] ?? '')) ?>
+                                        <div class="text-[10px] text-gray-500"><?= htmlspecialchars((string)($r['customer_name'] ?? '')) ?></div>
+                                    </td>
+                                    <td class="p-2.5 font-mono"><?= htmlspecialchars((string)($r['consignment_id'] ?? '')) ?></td>
+                                    <td class="p-2.5 text-right font-mono font-bold">৳<?= number_format((float)($r['total_amount'] ?? 0)) ?></td>
+                                    <td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded text-[10px] bg-emerald-100 text-emerald-800 font-bold"><?= htmlspecialchars((string)($r['status'] ?? 'Delivered')) ?></span></td>
+                                </tr>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
                     </tbody>
                 </table>
             </div>
@@ -65,7 +93,18 @@ declare(strict_types=1);
                         <tr><th class="p-2.5">পেমেন্ট আইডি</th><th class="p-2.5 text-right">নেট পেইড</th><th class="p-2.5 text-center">মাধ্যম</th><th class="p-2.5 text-right">তারিখ</th></tr>
                     </thead>
                     <tbody id="sfPaymentsBody" class="divide-y divide-gray-100 bg-white">
-                        <tr><td colspan="4" class="p-4 text-center text-gray-400">লোড হচ্ছে...</td></tr>
+                        <?php if (empty($sfPayments)): ?>
+                            <tr><td colspan="4" class="p-4 text-center text-gray-400">কোনো ব্যাংক লেনদেন নেই।</td></tr>
+                        <?php else: ?>
+                            <?php foreach ($sfPayments as $pmt): ?>
+                                <tr class="text-xs hover:bg-gray-50">
+                                    <td class="p-2.5 font-bold font-mono text-emerald-800"><?= htmlspecialchars((string)($pmt['payment_id'] ?? '')) ?></td>
+                                    <td class="p-2.5 text-right font-mono font-bold text-gray-900">৳<?= number_format((float)($pmt['total'] ?? $pmt['amount'] ?? 0)) ?></td>
+                                    <td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded text-[10px] bg-emerald-100 text-emerald-800 font-bold"><?= htmlspecialchars((string)($pmt['status_label'] ?? 'paid')) ?> (<?= htmlspecialchars((string)($pmt['method'] ?? 'Bank')) ?>)</span></td>
+                                    <td class="p-2.5 text-right text-gray-500 font-mono text-[11px]"><?= htmlspecialchars(substr((string)($pmt['paid_at'] ?? $pmt['created_at'] ?? ''), 0, 10)) ?></td>
+                                </tr>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
                     </tbody>
                 </table>
             </div>

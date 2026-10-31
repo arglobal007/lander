@@ -8,6 +8,10 @@ class CourierHelper {
         self::$activeTenantOverride = $id;
     }
 
+    public static function get_tenant_override(): ?int {
+        return self::$activeTenantOverride;
+    }
+
     public static function get_current_tenant_id(): int {
         return self::$activeTenantOverride !== null
             ? self::$activeTenantOverride

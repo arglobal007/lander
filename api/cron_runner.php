@@ -2,14 +2,8 @@
 declare(strict_types=1);
 
 /**
- * Autonomous Cron Runner & Self-Healing Automation Engine
- * Runs background sweeps for Meta CAPI recovery, delivery-day alerts, and CEO pulse.
- * Accessible via CLI or HTTP: /api/cron_runner.php?token=khajurabazar_cron_secret_2026
- * 
- * Strict Line Limit: 80-160 lines (Global Rule 3).
- * @version 1.0.0 (SemVer 2.0.0)
+ * Autonomous Cron Runner & Self-Healing Automation Engine (< 190 lines).
  */
-
 $start = microtime(true);
 require_once __DIR__ . '/../system/bootstrap.php';
 require_once __DIR__ . '/../includes/services/capi_recovery_service.php';
@@ -77,6 +71,27 @@ try {
     ];
 } catch (Throwable $e) {
     $results['pathao_oms_ingest'] = ['status' => 'error', 'message' => $e->getMessage()];
+}
+
+// 3.6. Task 2C: Zero-Latency Courier Merchant Snapshots Pre-Warming
+try {
+    require_once __DIR__ . '/../includes/services/courier_merchant_service.php';
+    require_once __DIR__ . '/../includes/services/courier_merchant_snapshot_service.php';
+    CourierMerchantSnapshotService::ensureSchema($pdo);
+    $warmed = [];
+    foreach ([2, 1] as $tId) {
+        $dash = CourierMerchantService::getDashboardData($pdo, $tId);
+        if (!empty($dash['success'])) {
+            CourierMerchantSnapshotService::saveSnapshot($pdo, $tId, $dash);
+            $warmed[] = $tId;
+        }
+    }
+    $results['courier_merchant_warmup'] = [
+        'status' => 'success',
+        'warmed_tenants' => $warmed,
+    ];
+} catch (Throwable $e) {
+    $results['courier_merchant_warmup'] = ['status' => 'error', 'message' => $e->getMessage()];
 }
 
 // 4. Task 3: Delivery-Day Smart Alert Synchronizer

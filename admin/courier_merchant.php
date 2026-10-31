@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../system/bootstrap.php';
 require_once __DIR__ . '/../includes/services/courier_dispatch_service.php';
+require_once __DIR__ . '/../includes/services/courier_merchant_snapshot_service.php';
 require_once __DIR__ . '/includes/courier/CourierHelper.php';
 
 baby_katha_require_admin();
@@ -32,6 +33,11 @@ try {
     CourierHelper::set_tenant_override(null);
 }
 
+// 0ms Instant Server-Side Hydration directly from pre-warmed database snapshot
+$initialSnapshot = CourierMerchantSnapshotService::getSnapshot($pdo, $tenantId);
+$ptSnapshot = $initialSnapshot['pathao'] ?? [];
+$sfSnapshot = $initialSnapshot['steadfast'] ?? [];
+
 require_once __DIR__ . '/includes/header.php';
 ?>
 
@@ -46,6 +52,7 @@ require_once __DIR__ . '/includes/header.php';
         hasPathao: <?php echo json_encode($hasPt); ?>,
         hasSteadfast: <?php echo json_encode($hasSf); ?>
     };
+    window.INITIAL_MERCHANT_DATA = <?php echo json_encode($initialSnapshot, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
 </script>
 <script src="../assets/js/courier_merchant_modals.js?v=<?php echo time(); ?>"></script>
 <script src="../assets/js/courier_merchant.js?v=<?php echo time(); ?>"></script>

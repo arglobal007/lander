@@ -23,7 +23,7 @@ const MerchantPanel = (() => {
         return await res.json();
     }
 
-    async function loadDashboards(customStoreId = null, page = null) {
+    async function loadDashboards(customStoreId = null, page = null, isBackground = false) {
         if (customStoreId) currentStoreId = customStoreId;
         if (page !== null) currentPage = page;
         try {
@@ -44,7 +44,7 @@ const MerchantPanel = (() => {
                 from_date = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-01`; to_date = fmtD(now);
             }
 
-            const d = await api('get_dashboards', { page: currentPage, from_date, to_date });
+            const d = await api('get_dashboards', { page: currentPage, from_date, to_date, is_background: isBackground });
             if (!d.success) throw new Error(d.message || 'ড্যাশবোর্ড ডেটা লোড ব্যর্থ');
             if (d.steadfast && document.getElementById('sfConsignmentsBody')) renderSteadfast(d.steadfast);
             if (d.pathao && document.getElementById('ptConsignmentsBody')) renderPathao(d.pathao);
@@ -52,7 +52,7 @@ const MerchantPanel = (() => {
             const prevBtn = document.getElementById('btnPrevPage');
             if (prevBtn) prevBtn.disabled = (currentPage <= 1);
         } catch (e) {
-            console.error('Merchant load failed', e);
+            if (!isBackground) console.error('Merchant load failed', e);
         }
     }
 
@@ -248,7 +248,14 @@ const MerchantPanel = (() => {
             || window.COURIER_CONFIG?.defaultPortal 
             || 'pathao';
         selectPortal(saved);
-        loadDashboards();
+
+        if (window.INITIAL_MERCHANT_DATA) {
+            const d = window.INITIAL_MERCHANT_DATA;
+            if (d.steadfast && document.getElementById('sfConsignmentsBody')) renderSteadfast(d.steadfast);
+            if (d.pathao && document.getElementById('ptConsignmentsBody')) renderPathao(d.pathao);
+        }
+
+        loadDashboards(null, null, true);
     }
 
     return {
