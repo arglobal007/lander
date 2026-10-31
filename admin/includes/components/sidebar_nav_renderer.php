@@ -38,6 +38,20 @@ if (!function_exists('render_sidebar_nav_group')) {
                 <?php foreach ($links as $link): ?>
                     <?php 
                         $isActive = in_array($currentScript, $link['match'] ?? [], true);
+                        if ($isActive && !empty($link['href']) && str_contains($link['href'], '?')) {
+                            $parsedHref = parse_url($link['href']);
+                            if (!empty($parsedHref['query'])) {
+                                parse_str($parsedHref['query'], $lq);
+                                foreach ($lq as $qk => $qv) {
+                                    if (!isset($_GET[$qk]) || (string)$_GET[$qk] !== (string)$qv) {
+                                        $isActive = false;
+                                        break;
+                                    }
+                                }
+                            }
+                        } elseif ($isActive && !empty($_GET['portal']) && in_array($currentScript, ['courier_merchant.php'], true) && !str_contains((string)($link['href'] ?? ''), 'portal=')) {
+                            $isActive = false;
+                        }
                         $actCls = 'sidebar-active-item bg-gradient-to-r from-orange-500 via-orange-600 to-amber-500 text-white font-bold shadow-md shadow-orange-500/25 border-l-4 border-amber-300 ring-1 ring-orange-400/40';
                         $inactCls = 'border-l-4 border-transparent text-slate-900 hover:text-orange-600 hover:bg-orange-50/70 hover:shadow-2xs';
                         $linkKey = (string)($link['key'] ?? '');
