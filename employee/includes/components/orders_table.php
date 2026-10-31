@@ -94,6 +94,7 @@ $buildCopyItems = static function(array $itemBadges, array $fallbackItems = []):
                 $q['status'] = $currentStatus;
             }
             $q['page'] = $p;
+            unset($q['ajax'], $q['_v']);
             return '?' . http_build_query($q);
         };
         $rangeStart = max(1, $currentPage - 2);

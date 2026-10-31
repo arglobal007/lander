@@ -32,7 +32,7 @@ $statusFilters = [
             $cnt = isset($meta['key']) ? (int)($stats[$meta['key']] ?? ($meta['key'] === 'new' ? ($stats['pending'] ?? 0) : 0)) : null;
             $q = $_GET;
             $q['status'] = $val;
-            unset($q['today']);
+            unset($q['today'], $q['ajax'], $q['_v']);
             $q['page'] = 1;
         ?>
         <a href="?<?= http_build_query($q) ?>" 
@@ -120,7 +120,7 @@ $statusFilters = [
         </div>
         <?php 
             $clearLp = $_GET;
-            unset($clearLp['landing_page']);
+            unset($clearLp['landing_page'], $clearLp['ajax'], $clearLp['_v']);
             $clearLp['page'] = 1;
         ?>
         <a href="?<?= http_build_query($clearLp) ?>" 

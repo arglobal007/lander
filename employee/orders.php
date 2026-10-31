@@ -84,7 +84,20 @@ if ($totalOrders === 0 && $searchQuery !== '') {
 }
 
 // Instant Turbo SPA Endpoint: Returns lightweight JSON payload for 0ms in-memory DOM swapping
-$isAjax = !empty($_GET['ajax']) || (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest');
+// Strict Anti-Leak: Never return JSON if browser is directly requesting full HTML document
+$acceptHeader = strtolower((string)($_SERVER['HTTP_ACCEPT'] ?? ''));
+$isDirectBrowserDoc = str_contains($acceptHeader, 'text/html');
+
+$isAjax = false;
+if (!$isDirectBrowserDoc) {
+    $hasAjaxHeader = (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest')
+        || str_contains($acceptHeader, 'application/json');
+    $isAjax = !empty($_GET['ajax']) && $hasAjaxHeader;
+}
+
+// Clean internal transport parameters from global GET so downstream components never leak them into URLs
+unset($_GET['ajax'], $_GET['_v']);
+
 if ($isAjax) {
     header('Content-Type: application/json; charset=utf-8');
 

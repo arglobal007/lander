@@ -13,7 +13,11 @@ require_once __DIR__ . '/../helpers/employee_courier_guard.php';
 $filterStatus = strtolower(trim((string)($_GET['status'] ?? 'all')));
 $searchVal = trim((string)($_GET['search'] ?? ''));
 
-$buildTabUrl = static fn(string $st): string => '?' . http_build_query(array_merge($_GET, ['status' => $st]));
+$buildTabUrl = static function(string $st): string {
+    $params = array_merge($_GET, ['status' => $st]);
+    unset($params['ajax'], $params['_v']);
+    return '?' . http_build_query($params);
+};
 
 $buildCopyItems = static function(array $itemBadges, array $fallbackItems = []): array {
     if (empty($itemBadges)) return $fallbackItems;

@@ -181,7 +181,7 @@ $isPushed = employee_is_courier_pushed($order);
                 data-prev-status="<?= htmlspecialchars($normStatus) ?>"
                 data-order-number="<?= $orderNumber ?>"
                 class="px-2.5 py-1 text-xs font-bold rounded-full border cursor-pointer focus:outline-none focus:ring-2 focus:ring-orange-300 <?= employee_status_badge((string)$order['status']) ?>">
-            <option value="new" <?= in_array($normStatus, ['new', 'pending'], true) ? 'selected' : '' ?>>Pending ▾</option>
+            <option value="new" <?= in_array($normStatus, ['new', 'pending'], true) ? 'selected' : '' ?>>New Order ▾</option>
             <option value="processing" <?= $normStatus === 'processing' ? 'selected' : '' ?>>Processing ▾</option>
             <option value="on_hold" <?= $normStatus === 'on_hold' ? 'selected' : '' ?>>On Hold ▾</option>
             <option value="canceled" <?= $normStatus === 'canceled' ? 'selected' : '' ?>>Canceled ▾</option>

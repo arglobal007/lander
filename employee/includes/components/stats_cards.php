@@ -13,6 +13,7 @@ $buildUrl = static function(string $st, bool $today = false): string {
         unset($q['today']);
     }
     $q['page'] = 1;
+    unset($q['ajax'], $q['_v']);
     return '?' . http_build_query($q);
 };
 

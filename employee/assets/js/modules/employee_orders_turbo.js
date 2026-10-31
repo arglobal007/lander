@@ -49,12 +49,29 @@
         }, 150);
     }
 
+    function sanitizeCleanUrl(url) {
+        if (!url) return '';
+        try {
+            const u = new URL(url, window.location.href);
+            u.searchParams.delete('ajax');
+            u.searchParams.delete('_v');
+            return u.pathname + (u.search ? u.search : '') + (u.hash || '');
+        } catch (_) {
+            return String(url)
+                .replace(/([?&])ajax=[^&]*(&|$)/, '$1')
+                .replace(/([?&])_v=[^&]*(&|$)/, '$1')
+                .replace(/[?&]$/, '');
+        }
+    }
+
     function getCacheKey(url) {
         try {
             const u = new URL(url, window.location.href);
+            u.searchParams.delete('ajax');
+            u.searchParams.delete('_v');
             return u.search || '?';
         } catch (_) {
-            return url;
+            return sanitizeCleanUrl(url);
         }
     }
 
@@ -79,29 +96,31 @@
             tableRoot.innerHTML = payload.html.table;
         }
 
-        if (pushHistory && targetUrl) {
+        const cleanUrl = sanitizeCleanUrl(targetUrl);
+        if (pushHistory && cleanUrl) {
             try {
-                window.history.pushState({ turbo: true, url: targetUrl }, '', targetUrl);
+                window.history.pushState({ turbo: true, url: cleanUrl }, '', cleanUrl);
             } catch (_) {}
         }
 
         // Re-bind native events and triggers
         rebindDynamicComponents();
-        window.dispatchEvent(new CustomEvent('turbo:swapped', { detail: { url: targetUrl, payload } }));
+        window.dispatchEvent(new CustomEvent('turbo:swapped', { detail: { url: cleanUrl, payload } }));
         return true;
     }
 
     async function navigateTo(targetUrl, pushHistory = true) {
         if (isNavigating) return;
-        const cacheKey = getCacheKey(targetUrl);
+        const cleanUrl = sanitizeCleanUrl(targetUrl);
+        const cacheKey = getCacheKey(cleanUrl);
 
         // 1. In-Memory 0ms Instant Swap (If previously visited)
         if (turboCache.has(cacheKey)) {
             const cached = turboCache.get(cacheKey);
-            applyPayload(cached, targetUrl, pushHistory);
+            applyPayload(cached, cleanUrl, pushHistory);
 
             // Silent Background Revalidation (Stale-While-Revalidate)
-            silentRevalidate(targetUrl, cacheKey);
+            silentRevalidate(cleanUrl, cacheKey);
             return;
         }
 
@@ -110,7 +129,7 @@
         startProgress();
 
         try {
-            const ajaxUrl = targetUrl + (targetUrl.includes('?') ? '&' : '?') + 'ajax=1';
+            const ajaxUrl = cleanUrl + (cleanUrl.includes('?') ? '&' : '?') + 'ajax=1';
             const res = await fetch(ajaxUrl, {
                 headers: {
                     'X-Requested-With': 'XMLHttpRequest',
@@ -123,13 +142,13 @@
 
             if (data && data.success) {
                 turboCache.set(cacheKey, data);
-                applyPayload(data, targetUrl, pushHistory);
+                applyPayload(data, cleanUrl, pushHistory);
             } else {
-                window.location.href = targetUrl;
+                window.location.href = cleanUrl;
             }
         } catch (err) {
             console.warn('[Turbo Engine] Fetch fallback:', err);
-            window.location.href = targetUrl;
+            window.location.href = cleanUrl;
         } finally {
             isNavigating = false;
             finishProgress();
@@ -211,6 +230,14 @@
         if (window.OrderSyncBus && typeof window.OrderSyncBus.subscribe === 'function') {
             window.OrderSyncBus.subscribe('order_status_changed', () => turboCache.clear());
         }
+
+        // Immediately cleanse address bar of stray ?ajax=1 if employee refreshed directly from an old URL
+        try {
+            if (window.location.search && (window.location.search.includes('ajax=') || window.location.search.includes('_v='))) {
+                const cleanInitUrl = sanitizeCleanUrl(window.location.href);
+                window.history.replaceState({ turbo: true, url: cleanInitUrl }, '', cleanInitUrl);
+            }
+        } catch (_) {}
 
         // Cache initial page state
         try {
