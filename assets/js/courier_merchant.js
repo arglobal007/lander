@@ -109,12 +109,12 @@ const MerchantPanel = (() => {
 
         renderPathaoTableRows(filtered);
         setTxt('ptResultCountBadge', `${filtered.length} টি`);
-        if (filtered.length === 0 && (digits.length >= 3 || search.length >= 3)) {
+        if (activeFilter === 'yesterday') {
+            clearTimeout(searchDebounceTimer);
+            searchDebounceTimer = setTimeout(() => searchServerParcels('yesterday'), 50);
+        } else if (filtered.length === 0 && (digits.length >= 3 || search.length >= 3)) {
             clearTimeout(searchDebounceTimer);
             searchDebounceTimer = setTimeout(() => searchServerParcels(search), 400);
-        } else if (filtered.length === 0 && activeFilter === 'yesterday') {
-            clearTimeout(searchDebounceTimer);
-            searchDebounceTimer = setTimeout(() => searchServerParcels('yesterday'), 200);
         }
     }
 
@@ -132,13 +132,16 @@ const MerchantPanel = (() => {
     }
 
     function selectSlideFilter(filterKey) {
-        activeFilter = filterKey;
+        const normKey = (filterKey === 'on_hold') ? 'pending' : ((filterKey === 'returned') ? 'return' : filterKey);
+        activeFilter = normKey;
         ['all', 'today', 'yesterday', 'pending', 'in_transit', 'delivered', 'return'].forEach(k => {
             const btn = document.getElementById('slideFilter_' + k);
-            if (btn) btn.className = (k === filterKey) ? 'p-2.5 sm:p-3 rounded-xl border-2 border-[#EA0029] bg-rose-50/70 text-left transition shadow-xs cursor-pointer group scale-102' : 'p-2.5 sm:p-3 rounded-xl border border-gray-200 bg-white hover:border-gray-300 text-left transition hover:shadow-xs cursor-pointer group';
+            if (btn) btn.className = (k === normKey) ? 'p-2.5 sm:p-3 rounded-xl border-2 border-[#EA0029] bg-rose-50/70 text-left transition shadow-xs cursor-pointer group scale-102' : 'p-2.5 sm:p-3 rounded-xl border border-gray-200 bg-white hover:border-gray-300 text-left transition hover:shadow-xs cursor-pointer group';
         });
+        const tabMap = { all: 'ptFilterAll', today: 'ptFilterToday', yesterday: 'ptFilterYesterday', in_transit: 'ptFilterTransit', pending: 'ptFilterHold', delivered: 'ptFilterDelivered', return: 'ptFilterReturned' };
+        Object.entries(tabMap).forEach(([k, id]) => { const btn = document.getElementById(id); if (btn) btn.className = (k === normKey) ? 'px-3 py-1.5 rounded-xl font-bold bg-[#EA0029] text-white shadow-xs transition cursor-pointer shrink-0' : 'px-3 py-1.5 rounded-xl font-bold bg-white text-gray-600 border border-gray-200 hover:bg-gray-50 transition cursor-pointer shrink-0'; });
         const labels = { all: 'সকল পার্সেল তালিকা', today: '⚡ আজকের শর্টিং ও নতুন অর্ডার', yesterday: '📅 গতকালকের এন্ট্রি ও অর্ডার', pending: '⏳ পিকআপ বাকি / অন হোল্ড পার্সেল', in_transit: '🚚 কুরিয়ারে চলমান পার্সেল', delivered: '✅ সফল ডেলিভারি পার্সেল', return: '↩️ রিটার্ন পার্সেল' };
-        setTxt('ptTableFilterLabel', labels[filterKey] || 'পার্সেল তালিকা');
+        setTxt('ptTableFilterLabel', labels[normKey] || 'পার্সেল তালিকা');
         filterPathaoTable();
     }
 
