@@ -39,7 +39,15 @@ class SteadfastCourier
         $delivered = (int)($api_response['total_delivered'] ?? 0);
         $cancelled = (int)($api_response['total_cancelled'] ?? 0);
         $total = (int)($api_response['total_parcels'] ?? 0);
-        $response['success'] = $delivered; $response['cancel'] = $cancelled; $response['total'] = $total;
+        if ($total === 0 && ($delivered > 0 || $cancelled > 0)) {
+            $total = $delivered + $cancelled;
+        }
+        $response['success'] = $delivered; 
+        $response['cancel'] = $cancelled; 
+        $response['total'] = $total;
+        if (isset($api_response['delivery_ratio'])) {
+            $response['delivery_ratio'] = (float)$api_response['delivery_ratio'];
+        }
         return $response;
     }
 
@@ -157,12 +165,26 @@ class SteadfastCourier
         $response = CourierHelper::remote_get($url, $options);
         if (isset($response['error'])) return ['error' => 'Request failed: ' . $response['error']];
 
-        $data = json_decode((string)($response['body'] ?? ''), true);
-        if (!is_array($data) || !isset($data['total_parcels'])) {
-            $msg = (is_array($data) && !empty($data['message'])) ? (string)$data['message'] : 'Invalid response or missing data';
+        $raw = (string)($response['body'] ?? '');
+        $data = json_decode($raw, true);
+        if (!is_array($data)) {
+            return ['error' => 'Invalid JSON response from Steadfast API: ' . substr($raw, 0, 100)];
+        }
+
+        if (isset($data['error'])) {
+            $err = (string)$data['error'];
+            if (stripos($err, 'Rate limit exceeded') !== false) {
+                $err = 'আজকের ফ্রড চেক সার্চ লিমিট শেষ হয়েছে (' . ($data['current'] ?? '110') . '/' . ($data['limit'] ?? '110') . ')। Steadfast কোটা স্বয়ংক্রিয়ভাবে রিসেট হবে।';
+            }
+            return ['error' => $err];
+        }
+
+        $norm = array_change_key_case($data, CASE_LOWER);
+        if (!isset($norm['total_parcels']) && !isset($norm['total_delivered']) && !isset($norm['delivery_ratio'])) {
+            $msg = !empty($norm['message']) ? (string)$norm['message'] : ('Missing parcels field. Raw: ' . substr($raw, 0, 120));
             return ['error' => $msg];
         }
-        return $data;
+        return $norm;
     }
 
     public static function calculate_success_rate($total, $delivered): string
