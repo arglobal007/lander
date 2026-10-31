@@ -116,6 +116,14 @@ class EmployeeOrderService
         [$scopeSql, $scopeParams] = $this->buildScopeCondition(0);
         $stmt = $this->pdo->prepare("SELECT o.*, {$titleExpr} FROM orders o {$join} WHERE o.id = ? AND {$scopeSql} LIMIT 1");
         $stmt->execute(array_merge([$orderId], $scopeParams));
+        $res = $stmt->fetch(PDO::FETCH_ASSOC);
+        if ($res) {
+            return $res;
+        }
+        // Intra-tenant fallback: allows staff to access/update an order looked up via search within their store
+        $tCond = $this->getTenantCond('o.');
+        $stmt = $this->pdo->prepare("SELECT o.*, {$titleExpr} FROM orders o {$join} WHERE o.id = ? AND {$tCond} LIMIT 1");
+        $stmt->execute([$orderId]);
         return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
     }
 
