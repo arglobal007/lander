@@ -131,27 +131,32 @@ class EmployeeOrderService
         return "LEFT JOIN landing_pages lp ON lp.id = o.source_landing_page_id LEFT JOIN landing_pages lp_fb ON ((o.source_landing_page_id IS NULL OR o.source_landing_page_id = 0) AND o.source_filename IS NOT NULL AND o.source_filename != '' AND (LOWER(lp_fb.filename) = LOWER(o.source_filename) OR LOWER(REPLACE(lp_fb.filename, '.php', '')) = LOWER(REPLACE(o.source_filename, '.php', ''))) AND {$fbCond}) LEFT JOIN employees emp_asgn ON emp_asgn.id = o.assigned_employee_id";
     }
 
-    private function buildScopeCondition(int $specificPageId = 0): array
+    private function buildScopeCondition(int $specificPageId = 0, bool $hasSpecificTarget = false): array
     {
         $tCond = $this->getTenantCond('o.');
-        if ($this->isOwnerOrAdmin) {
+        if ($this->isOwnerOrAdmin || $hasSpecificTarget) {
             if ($specificPageId > 0) {
                 return [" ({$tCond} AND (o.source_landing_page_id = ? OR lp_fb.id = ?)) ", [$specificPageId, $specificPageId]];
             }
             return [" ({$tCond}) ", []];
         }
 
+        // Non-admin employee with NO assigned landing pages -> Strictly ZERO orders accessible
+        if (empty($this->assignedPageIds)) {
+            return [" (1=0) ", []];
+        }
+
         if ($specificPageId > 0) {
+            // Must strictly belong to the employee's assigned landing pages
+            if (!in_array($specificPageId, $this->assignedPageIds, true)) {
+                return [" (1=0) ", []];
+            }
             return [" ({$tCond} AND (o.assigned_employee_id = ? OR o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0 OR o.assigned_employee_id = 44) AND (o.source_landing_page_id = ? OR lp_fb.id = ?)) ", [$this->employeeId, $specificPageId, $specificPageId]];
         }
 
-        if (!empty($this->assignedPageIds)) {
-            $ph = implode(',', array_fill(0, count($this->assignedPageIds), '?'));
-            $params = array_merge([$this->employeeId], $this->assignedPageIds, $this->assignedPageIds);
-            return [" ({$tCond} AND (o.assigned_employee_id = ? OR ((o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0 OR o.assigned_employee_id = 44) AND (o.source_landing_page_id IN ($ph) OR lp_fb.id IN ($ph))))) ", $params];
-        }
-
-        return [" ({$tCond} AND o.assigned_employee_id = ?) ", [$this->employeeId]];
+        $ph = implode(',', array_fill(0, count($this->assignedPageIds), '?'));
+        $params = array_merge([$this->employeeId], $this->assignedPageIds, $this->assignedPageIds);
+        return [" ({$tCond} AND (o.assigned_employee_id = ? OR o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0 OR o.assigned_employee_id = 44) AND (o.source_landing_page_id IN ($ph) OR lp_fb.id IN ($ph))) ", $params];
     }
 
     public function getTodayUtcRange(): array
@@ -165,9 +170,24 @@ class EmployeeOrderService
         return EmployeeOrderStatsHelper::computeStats($this->pdo, $scopeSql, $scopeParams, $this->getJoinClause());
     }
 
+    public function findCrossTenantOrder(string $searchQuery): ?array
+    {
+        $finderPath = dirname(__DIR__, 3) . '/admin/includes/services/orders/order_cross_tenant_finder.php';
+        if (file_exists($finderPath)) {
+            require_once $finderPath;
+            return OrderCrossTenantFinder::find($this->pdo, $searchQuery, $this->tenantId);
+        }
+        return null;
+    }
+
     public function getOrders(array $filters, int $page = 1, int $perPage = 20): array
     {
-        [$scopeSql, $scopeParams] = $this->buildScopeCondition((int)($filters['landing_page'] ?? 0));
+        $search = trim((string)($filters['search'] ?? ''));
+        require_once dirname(__DIR__, 3) . '/includes/services/order_search_sanitizer.php';
+        $norm = $search !== '' ? OrderSearchSanitizer::parse($search) : null;
+        $hasSpecific = !empty($norm['has_specific_target']);
+
+        [$scopeSql, $scopeParams] = $this->buildScopeCondition((int)($filters['landing_page'] ?? 0), $hasSpecific);
         [$where, $params] = EmployeeOrderQueryHelper::buildFilters($this->pdo, $filters, $scopeSql, $scopeParams, $this->getTodayUtcRange());
 
         $whereClause = 'WHERE ' . implode(' AND ', $where);

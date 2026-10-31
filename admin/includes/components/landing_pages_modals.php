@@ -139,5 +139,110 @@ declare(strict_types=1);
     </div>
 </div>
 
+<!-- Multi-Pixel Tracking Profile Assignment Modal -->
+<div id="assignTrackingModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex justify-center items-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden flex flex-col max-h-[90vh] animate-in fade-in zoom-in duration-200">
+        <!-- Modal Header -->
+        <div class="px-5 py-4 bg-gradient-to-r from-blue-700 via-indigo-700 to-blue-800 text-white flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-base">
+                    <i class="fa-solid fa-bullseye"></i>
+                </div>
+                <div>
+                    <h3 class="text-sm font-bold">পিক্সেল ও ট্র্যাকিং প্রোফাইল অ্যাসাইন</h3>
+                    <p class="text-[11px] text-blue-100">এক বা একাধিক পিক্সেল নির্বাচন করুন (মাল্টি-পিক্সেল ফায়ার)</p>
+                </div>
+            </div>
+            <button type="button" id="closeAssignTrackingModal" class="text-white/80 hover:text-white text-base p-1 transition cursor-pointer">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <!-- Modal Body -->
+        <div class="p-5 flex-1 overflow-y-auto space-y-3.5">
+            <input type="hidden" id="assignTrackingFilename" value="">
+            
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center justify-between">
+                <div class="truncate mr-2">
+                    <span class="text-[11px] text-slate-500 font-medium block">টার্গেট ল্যান্ডিং পেজ:</span>
+                    <span id="assignTrackingTargetTitle" class="text-xs font-bold text-slate-800 font-mono truncate block"></span>
+                </div>
+                <span class="text-[11px] px-2.5 py-1 bg-blue-100 text-blue-800 rounded-full font-semibold whitespace-nowrap" id="assignTrackingSelectedCount">০টি নির্বাচিত</span>
+            </div>
+
+            <!-- Search & Quick Selection -->
+            <div class="flex items-center justify-between gap-2">
+                <div class="relative flex-1" role="search">
+                    <label for="trackingSearchInput" class="sr-only">পিক্সেল বা প্রোফাইল খুঁজুন</label>
+                    <i class="fa-solid fa-search absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+                    <input type="text" id="trackingSearchInput" name="tracking_search" placeholder="প্রোফাইল বা পিক্সেল খুঁজুন..." autocomplete="off" aria-label="পিক্সেল বা প্রোফাইল খুঁজুন" class="w-full pl-7 pr-2.5 py-1.5 text-xs border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                </div>
+                <div class="flex items-center gap-1">
+                    <button type="button" id="btnSelectAllTracking" class="text-[11px] px-2 py-1.5 font-medium text-blue-600 hover:bg-blue-50 rounded-lg transition border border-blue-200 cursor-pointer">সবগুলো</button>
+                    <button type="button" id="btnDeselectAllTracking" class="text-[11px] px-2 py-1.5 font-medium text-slate-600 hover:bg-slate-100 rounded-lg transition border border-slate-200 cursor-pointer">ক্লিয়ার</button>
+                </div>
+            </div>
+
+            <!-- Tracking Profiles Checkbox List -->
+            <div class="border border-slate-200 rounded-xl divide-y divide-slate-100 max-h-56 overflow-y-auto" id="trackingCheckboxList">
+                <?php if (empty($trackingProfiles)): ?>
+                    <div class="p-5 text-center text-xs text-gray-500">
+                        <i class="fa-solid fa-bullseye text-xl text-gray-300 mb-1.5 block"></i>
+                        কোনো সক্রিয় ট্র্যাকিং প্রোফাইল পাওয়া যায়নি।
+                    </div>
+                <?php else: ?>
+                    <?php foreach ($trackingProfiles as $tp):
+                        $cfg = json_decode((string)($tp['platform_config'] ?? '{}'), true) ?: [];
+                        $hasMeta = !empty($cfg['meta']['enabled']);
+                        $hasTiktok = !empty($cfg['tiktok']['enabled']);
+                        $hasGoogle = !empty($cfg['google']['enabled']);
+                        $pixelId = (string)($cfg['meta']['data']['pixel_id'] ?? '');
+                    ?>
+                        <label class="tracking-checkbox-item flex items-center justify-between p-2.5 hover:bg-slate-50 cursor-pointer transition select-none" data-tp-name="<?= htmlspecialchars(strtolower($tp['profile_name'])) ?>" data-tp-pixel="<?= htmlspecialchars(strtolower($pixelId)) ?>">
+                            <div class="flex items-center gap-2.5 truncate mr-2">
+                                <input type="checkbox" value="<?= (int)$tp['id'] ?>" class="tracking-profile-checkbox w-4 h-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500">
+                                <div class="truncate">
+                                    <div class="text-xs font-semibold text-gray-800 truncate"><?= htmlspecialchars($tp['profile_name']) ?></div>
+                                    <div class="flex items-center gap-1 mt-0.5">
+                                        <?php if ($hasMeta): ?>
+                                            <span class="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded text-[9px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                                                <i class="fa-brands fa-facebook text-[8px]"></i> Meta <?= $pixelId ? '(' . htmlspecialchars(substr($pixelId, -4)) . ')' : '' ?>
+                                            </span>
+                                        <?php endif; ?>
+                                        <?php if ($hasTiktok): ?>
+                                            <span class="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded text-[9px] font-bold bg-slate-100 text-slate-800 border border-slate-200">
+                                                <i class="fa-brands fa-tiktok text-[8px]"></i> TikTok
+                                            </span>
+                                        <?php endif; ?>
+                                        <?php if ($hasGoogle): ?>
+                                            <span class="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded text-[9px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                                                <i class="fa-brands fa-google text-[8px]"></i> Google
+                                            </span>
+                                        <?php endif; ?>
+                                    </div>
+                                </div>
+                            </div>
+                            <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-mono whitespace-nowrap">#<?= (int)$tp['id'] ?></span>
+                        </label>
+                    <?php endforeach; ?>
+                <?php endif; ?>
+            </div>
+            
+            <p class="text-[10px] text-gray-500 italic">
+                <i class="fa-solid fa-circle-info text-blue-500 mr-1"></i> একাধিক পিক্সেল নির্বাচন করলে পেজ ভিউ, চেকআউট এবং পারচেজ ইভেন্ট একসাথে সবগুলো পিক্সেলে এবং সার্ভার CAPI-তে ফায়ার হবে।
+            </p>
+        </div>
+
+        <!-- Modal Footer -->
+        <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end gap-2.5">
+            <button type="button" id="cancelAssignTracking" class="px-3.5 py-1.5 bg-white border border-slate-300 text-slate-700 rounded-lg text-xs font-semibold hover:bg-slate-100 transition cursor-pointer">বাতিল</button>
+            <button type="button" id="saveAssignTracking" class="px-4 py-1.5 bg-blue-600 text-white rounded-lg text-xs font-semibold hover:bg-blue-700 transition flex items-center gap-1.5 shadow-sm cursor-pointer">
+                <i class="fa-solid fa-check"></i>
+                <span>সংরক্ষণ করুন</span>
+            </button>
+        </div>
+    </div>
+</div>
+
 <!-- Universal Phone Frame Preview Modal Component -->
 <?php require_once __DIR__ . '/phone_preview_modal.php'; ?>

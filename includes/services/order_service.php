@@ -131,7 +131,7 @@ if (!function_exists('kintecay_create_order')) {
                     'tenant_id' => $currTenant, 'order_number' => $orderNumber, 'customer_name' => $name, 'customer_phone' => $phone,
                     'ip' => $clientIp, 'device' => $deviceFp, 'shipping_address' => $fullAddress, 'billing_address' => $address,
                     'total_amount' => number_format($total, 2, '.', ''), 'coupon_code' => $appliedCouponCode,
-                    'discount_amount' => number_format($discountAmount, 2, '.', ''), 'status' => 'Pending', 'source_filename' => $source,
+                    'discount_amount' => number_format($discountAmount, 2, '.', ''), 'status' => 'new', 'source_filename' => $source,
                     'access_token' => $accessToken, 'assigned_employee_id' => $assignedEmployeeId,
                     'c_total' => (int)($trust['total'] ?? 0), 'c_del' => (int)($trust['delivered'] ?? 0),
                     'c_can' => (int)($trust['cancelled'] ?? 0), 'c_rate' => (string)($trust['rate'] ?? '0%'),

@@ -25,21 +25,35 @@ class EmployeeAdminService
     }
 
     /**
-     * Replace all landing page assignments for an employee.
+     * Replace all landing page assignments for an employee and instantly sync orders.
      */
-    public static function syncLandingPages(PDO $pdo, int $employeeId, array $landingPageIds): void
+    public static function syncLandingPages(PDO $pdo, int $employeeId, array $landingPageIds, int $tenantId = 2): void
     {
-        $pdo->prepare('DELETE FROM landing_page_assignments WHERE employee_id = :emp_id')->execute(['emp_id' => $employeeId]);
-        if (empty($landingPageIds)) return;
+        // 1. Capture previously assigned landing pages before deletion
+        $prevStmt = $pdo->prepare('SELECT landing_page_id FROM landing_page_assignments WHERE employee_id = :emp_id');
+        $prevStmt->execute(['emp_id' => $employeeId]);
+        $prevLpIds = array_map('intval', $prevStmt->fetchAll(PDO::FETCH_COLUMN) ?: []);
 
-        $ins = $pdo->prepare('INSERT INTO landing_page_assignments (employee_id, landing_page_id) VALUES (:emp_id, :lp_id)');
-        foreach ($landingPageIds as $lpId) {
-            $ins->execute(['emp_id' => $employeeId, 'lp_id' => $lpId]);
+        // 2. Wipe and re-insert new assignments
+        $pdo->prepare('DELETE FROM landing_page_assignments WHERE employee_id = :emp_id')->execute(['emp_id' => $employeeId]);
+        if (!empty($landingPageIds)) {
+            $ins = $pdo->prepare('INSERT INTO landing_page_assignments (employee_id, landing_page_id) VALUES (:emp_id, :lp_id)');
+            foreach ($landingPageIds as $lpId) {
+                $ins->execute(['emp_id' => $employeeId, 'lp_id' => $lpId]);
+            }
         }
 
-        // Autonomous Order Ownership Sync: Instantly sync all unfulfilled/admin orders to the assigned staff
+        // 3. Autonomous Order Ownership Sync
         require_once dirname(__DIR__, 3) . '/includes/services/landing_order_sync_service.php';
-        LandingOrderSyncService::syncOrdersForLandingPages($pdo, $landingPageIds);
+
+        // Pages affected: Union of previous and newly assigned pages
+        $allAffectedLpIds = array_values(array_unique(array_merge($prevLpIds, $landingPageIds)));
+        if (!empty($allAffectedLpIds)) {
+            LandingOrderSyncService::syncOrdersForLandingPages($pdo, $allAffectedLpIds, $tenantId);
+        }
+
+        // 4. Specifically clean up any remaining orphaned open orders of this employee
+        LandingOrderSyncService::syncOrphanedEmployeeOrders($pdo, $employeeId, $tenantId);
     }
 
     /**
@@ -136,7 +150,7 @@ class EmployeeAdminService
             $ins = $pdo->prepare('INSERT INTO employees (tenant_id, name, email, password_hash, role_id) VALUES (:tid, :name, :email, :pwd, :rid)');
             $ins->execute(['tid' => $tenantId, 'name' => $payload['name'], 'email' => $payload['email'], 'pwd' => $payload['password_hash'], 'rid' => $payload['role_id']]);
             $empId = (int)$pdo->lastInsertId();
-            self::syncLandingPages($pdo, $empId, $payload['landing_page_ids']);
+            self::syncLandingPages($pdo, $empId, $payload['landing_page_ids'], $tenantId);
             $pdo->commit();
         } catch (Throwable $e) {
             if ($pdo->inTransaction()) $pdo->rollBack();
@@ -163,7 +177,7 @@ class EmployeeAdminService
                 $upd->execute(['name' => $payload['name'], 'email' => $payload['email'], 'rid' => $payload['role_id'], 'id' => $empId, 'tid' => $tenantId]);
             }
 
-            self::syncLandingPages($pdo, $empId, $payload['landing_page_ids']);
+            self::syncLandingPages($pdo, $empId, $payload['landing_page_ids'], $tenantId);
             $pdo->commit();
         } catch (Throwable $e) {
             if ($pdo->inTransaction()) $pdo->rollBack();
@@ -178,6 +192,9 @@ class EmployeeAdminService
     {
         $pdo->beginTransaction();
         try {
+            require_once dirname(__DIR__, 3) . '/includes/services/landing_order_sync_service.php';
+            LandingOrderSyncService::syncOrphanedEmployeeOrders($pdo, $empId, $tenantId);
+
             $pdo->prepare('DELETE FROM landing_page_assignments WHERE employee_id = :id')->execute(['id' => $empId]);
             $pdo->prepare('DELETE FROM employees WHERE id = :id AND tenant_id = :tid')->execute(['id' => $empId, 'tid' => $tenantId]);
             $pdo->commit();

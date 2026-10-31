@@ -15,7 +15,8 @@
             let n = (statusKey || '').toLowerCase();
             if (n === 'hold') n = 'on_hold';
             if (n === 'confirmed') n = 'processing';
-            return statusMap[n] || statusMap['pending'] || { label: n, badge: 'bg-slate-100 text-slate-600 border border-slate-200' };
+            if (n === 'pending') n = 'new';
+            return statusMap[n] || statusMap['new'] || statusMap['pending'] || { label: n, badge: 'bg-slate-100 text-slate-600 border border-slate-200' };
         },
 
         getCourierLifecycle(order) {

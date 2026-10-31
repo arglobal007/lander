@@ -2,8 +2,8 @@
 declare(strict_types=1);
 ?>
 <!-- Order Edit & Call Confirmation Modal -->
-<div id="orderEditModal" class="fixed inset-0 z-[100005] bg-slate-950/75 dark:bg-slate-950/85 backdrop-blur-sm hidden items-center justify-center p-2 sm:p-4 overscroll-contain" onclick="if (event.target === this) closeEditModal();" style="display: none;">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl max-w-xl w-full shadow-2xl border border-slate-200/90 dark:border-slate-800 flex flex-col mx-auto max-h-[92vh] max-h-[92dvh] overflow-hidden my-auto" style="width: min(96vw, 560px);">
+<div id="orderEditModal" class="fixed inset-0 z-[100005] bg-slate-950/75 dark:bg-slate-950/85 backdrop-blur-sm hidden items-center justify-center p-2 sm:p-4 overscroll-contain" onclick="if (event.target === this) closeEditModal();" style="position: fixed !important; top: 0; left: 0; right: 0; bottom: 0; width: 100vw; height: 100dvh; z-index: 100005 !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)) 10px !important; box-sizing: border-box !important; overflow: hidden !important; touch-action: pan-y; background-color: rgba(15, 23, 42, 0.82) !important; display: none;">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl max-w-xl w-full shadow-2xl border border-slate-200/90 dark:border-slate-800 flex flex-col mx-auto overflow-hidden" style="width: min(calc(100% - 16px), 560px) !important; max-width: min(calc(100% - 16px), 560px) !important; height: auto !important; max-height: calc(100% - 16px) !important; margin: auto !important; transform: none !important; left: auto !important; right: auto !important; display: flex !important; flex-direction: column !important; overflow: hidden !important; box-sizing: border-box !important;">
         <!-- Modal Header -->
         <div class="bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-white px-4 sm:px-5 py-2.5 sm:py-3.5 flex justify-between items-center shrink-0 z-10">
             <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
@@ -106,7 +106,7 @@ declare(strict_types=1);
                             <i class="fas fa-flag text-amber-500 mr-1"></i> স্ট্যাটাস
                         </label>
                         <select id="editOrderStatus" name="status" class="w-full px-2.5 py-1 sm:py-1.5 border border-slate-300 dark:border-slate-700 rounded-lg font-bold bg-indigo-50 dark:bg-slate-900 text-indigo-900 dark:text-indigo-200 text-xs focus:ring-2 focus:ring-orange-400">
-                            <option value="new">নিউ অর্ডার (Pending / New)</option>
+                            <option value="new">নিউ অর্ডার (New Order)</option>
                             <option value="processing">কনফার্ম (Processing)</option>
                             <option value="on_hold">অন হোল্ড (On Hold)</option>
                             <option value="canceled">ক্যানসেল (Canceled)</option>

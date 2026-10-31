@@ -74,7 +74,7 @@ declare(strict_types=1);
                 <?= number_format((int)($metrics['pending_orders'] ?? 0)) ?>
             </h3>
             <p class="text-[10px] sm:text-[11px] text-gray-500 dark:text-gray-400 mt-0.5 font-semibold truncate">
-                <span>কল বাকি</span>
+                <span>হাত দেওয়া হয়নি / নিউ</span>
             </p>
         </div>
     </a>

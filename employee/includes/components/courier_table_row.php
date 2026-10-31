@@ -29,13 +29,20 @@ declare(strict_types=1);
 
     <!-- 2. Customer -->
     <td class="px-4 py-3 align-top">
+        <?php $rowAddrMeta = employee_parse_order_meta((string)$p['shipping_address']); ?>
         <p class="font-bold text-gray-900 dark:text-slate-100"><?= htmlspecialchars((string)$p['customer_name']) ?></p>
         <div class="flex items-center gap-1.5 mt-0.5">
             <span class="font-mono text-xs text-gray-600 dark:text-slate-300 select-all"><?= htmlspecialchars($phone) ?></span>
             <a href="tel:<?= htmlspecialchars($phone) ?>" class="text-emerald-600 dark:text-emerald-400 hover:text-emerald-700" title="সরাসরি কল"><i class="fas fa-phone-alt text-[10px]"></i></a>
             <button type="button" onclick="sendTrackingWhatsApp('<?= htmlspecialchars($waPhone) ?>', '<?= htmlspecialchars((string)$p['customer_name']) ?>', '<?= htmlspecialchars((string)$p['order_number']) ?>', '<?= htmlspecialchars($cid) ?>', '<?= htmlspecialchars($trackUrl) ?>')" class="text-[#25D366] hover:opacity-80" title="WhatsApp বার্তা"><i class="fab fa-whatsapp text-xs"></i></button>
         </div>
-        <p class="text-[11px] text-gray-500 dark:text-slate-400 mt-0.5 max-w-[180px] truncate" title="<?= htmlspecialchars((string)$p['shipping_address']) ?>"><?= htmlspecialchars((string)$p['shipping_address']) ?></p>
+        <?php if (!empty($rowAddrMeta['district'])): ?>
+        <span class="inline-flex items-center gap-1 px-1.5 py-0.2 rounded text-[10px] font-black bg-rose-50 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 mt-1">
+            <i class="fas fa-location-dot text-[8px] text-rose-500"></i>
+            <?= htmlspecialchars($rowAddrMeta['district']) ?><?= (!empty($rowAddrMeta['thana']) && $rowAddrMeta['thana'] !== 'সদর') ? ' › ' . htmlspecialchars($rowAddrMeta['thana']) : '' ?>
+        </span>
+        <?php endif; ?>
+        <p class="text-[11px] text-gray-600 dark:text-slate-300 mt-0.5 max-w-[200px] truncate" title="<?= htmlspecialchars($rowAddrMeta['clean_address'] ?: (string)$p['shipping_address']) ?>"><?= htmlspecialchars($rowAddrMeta['clean_address'] ?: (string)$p['shipping_address']) ?></p>
     </td>
 
     <!-- 3. Items & COD -->

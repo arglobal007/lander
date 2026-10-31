@@ -12,7 +12,7 @@ if (!function_exists('bd_districts_map')) {
     {
         return [
             'ঢাকা' => ['dhaka', 'ঢাকা', 'সাভার', 'কেরানীগঞ্জ', 'দোহার', 'নবাবগঞ্জ', 'ধামরাই', 'মিরপুর', 'উত্তরা', 'ধানমন্ডি', 'গুলশান', 'বনানী', 'মোহাম্মদপুর', 'যাত্রাবাড়ী', 'বাড্ডা', 'খিলগাঁও', 'রামপুরা', 'তেজগাঁও', 'পল্টন', 'মতিঝিল', 'লালবাগ', 'কামরাঙ্গীরচর', 'শ্যামপুর', 'ডেমরা', 'তুরাগ', 'খিলক্ষেত', 'ক্যান্টনমেন্ট', 'শাহবাগ', 'নিউমার্কেট', 'হাজারীবাগ', 'কলাবাগান', 'সবুজবাগ', 'গেন্ডারিয়া', 'ওয়ারী', 'চকবাজার', 'বংশাল', 'কদমতলী', 'ভাষানটেক', 'দারুসসালাম', 'রূপনগর', 'পল্লবী', 'কাফরুল', 'আদাবর', 'শেরবাংলা নগর', 'ভাটারা', 'হাতিরঝিল', 'savar', 'keraniganj', 'dohar', 'dhamrai', 'mirpur', 'uttara', 'gulshan', 'banani', 'dhanmondi'],
-            'গাজীপুর' => ['gazipur', 'গাজীপুর', 'গাজিপুর', 'জয়দেবপুর', 'টঙ্গী', 'কালিয়াকৈর', 'শ্রীপুর', 'কাপাসিয়া', 'কালীগঞ্জ', 'বাসন', 'কোনাবাড়ী', 'গাছা', 'পুবাইল', 'বোর্ড বাজার', 'চৌরাস্তা', 'tongi', 'kaliakair', 'sreepur', 'kapasia', 'joydebpur'],
+            'গাজীপুর' => ['gazipur', 'গাজীপুর', 'গাজিপুর', 'gazepur', 'gajipur', 'জয়দেবপুর', 'টঙ্গী', 'কালিয়াকৈর', 'শ্রীপুর', 'sreepur', 'serepur', 'sripur', 'কাপাসিয়া', 'কালীগঞ্জ', 'বাসন', 'কোনাবাড়ী', 'গাছা', 'পুবাইল', 'বোর্ড বাজার', 'চৌরাস্তা', 'tongi', 'kaliakair', 'kapasia', 'joydebpur'],
             'নারায়ণগঞ্জ' => ['narayanganj', 'নারায়ণগঞ্জ', 'নারায়নগঞ্জ', 'সিদ্ধিরগঞ্জ', 'ফতুল্লা', 'রূপগঞ্জ', 'সোনারগাঁও', 'আড়াইহাজার', 'বন্দর', 'কাঁচপুর', 'চাষাড়া', 'মদনপুর', 'সাইনবোর্ড', 'siddhirganj', 'fatullah', 'rupganj', 'sonargaon', 'araihazar', 'bandar'],
             'টাঙ্গাইল' => ['tangail', 'টাঙ্গাইল', 'মির্জাপুর', 'কালিহাতী', 'ঘাটাইল', 'মধুপুর', 'ধনবাড়ী', 'সখিপুর', 'বাসাইল', 'দেলদুয়ার', 'নাগরপুর', 'ভুঞাপুর', 'ভূঞাপুর', 'গোপালপুর', 'mirzapur', 'madhupur', 'ghatail', 'sakhipur'],
             'কিশোরগঞ্জ' => ['kishoreganj', 'কিশোরগঞ্জ', 'ভৈরব', 'বাজিতপুর', 'কুলিয়ারচর', 'পাকুন্দিয়া', 'কটিয়াদী', 'হোসেনপুর', 'করিমগঞ্জ', 'তাড়াইল', 'ইটনা', 'মিঠামইন', 'অষ্টগ্রাম', 'নিকলী', 'bhairab', 'bajitpur', 'kuliarchar'],
@@ -53,7 +53,7 @@ if (!function_exists('bd_districts_map')) {
             'ঝিনাইদহ' => ['jhenaidah', 'ঝিনাইদহ', 'ঝিনাইদা', 'কালীগঞ্জ', 'কোটচাঁদপুর', 'মহেশপুর', 'শৈলকুপা', 'হরিণাকুণ্ডু', 'kaliganj', 'kotchandpur', 'maheshpur', 'shailkupa', 'harinakundu'],
             'চুয়াডাঙ্গা' => ['chuadanga', 'চুয়াডাঙ্গা', 'চুয়াডাঙ্গা', 'আলমডাঙ্গা', 'দামুড়হুদা', 'জীবননগর', 'alamdanga', 'damurhuda', 'jibannagar'],
             'মেহেরপুর' => ['meherpur', 'মেহেরপুর', 'গাংনী', 'মুজিবনগর', 'gangni', 'mujibnagar'],
-            'মাগুরা' => ['magura', 'মাগুরা', 'শ্রীপুর', 'মহম্মদপুর', 'শালিখা', 'sreepur', 'mohammadpur', 'shalikha'],
+            'মাগুরা' => ['magura', 'মাগুরা', 'শ্রীপুর', 'মোহাম্মদপুর', 'মহম্মদপুর', 'শালিখা', 'mohammadpur', 'sreepur', 'shalikha'],
             'নড়াইল' => ['narail', 'নড়াইল', 'নড়াইল', 'লোহাগড়া', 'লোহাগড়া', 'কালিয়া', 'lohagara', 'kalia'],
             'সাতক্ষীরা' => ['satkhira', 'সাতক্ষীরা', 'কলারোয়া', 'তালা', 'আশাশুনি', 'দেবহাটা', 'কালীগঞ্জ', 'শ্যামনগর', 'kalaroa', 'tala', 'assasuni', 'debhatta', 'kaliganj', 'shyamnagar'],
             'বাগেরহাট' => ['bagerhat', 'বাগেরহাট', 'ফকিরহাট', 'মোল্লাহাট', 'চিতলমারী', 'কচুয়া', 'মোড়েলগঞ্জ', 'শরণখোলা', 'মোংলা', 'মংলা', 'রামপাল', 'fakirhat', 'mollahat', 'chitalmari', 'kachua', 'mongla', 'rampal'],
@@ -152,6 +152,7 @@ if (!function_exists('resolve_bd_location')) {
             $enNorm = $norm((string)$kws[0]);
 
             $distAliases = [$dNorm => true, str_replace(' ', '', $dNorm) => true, $enNorm => true, str_replace(' ', '', $enNorm) => true];
+            if ($dist === 'গাজীপুর') { foreach (['gazepur', 'gajipur', 'গাজিপুর'] as $a) $distAliases[$norm($a)] = true; }
             if ($dist === 'চট্টগ্রাম') { foreach (['চিটাগাং', 'চিটাগং', 'ctg'] as $a) $distAliases[$norm($a)] = true; }
             if ($dist === 'কুমিল্লা') { foreach (['comilla', 'কুমিল্রা'] as $a) $distAliases[$norm($a)] = true; }
             if ($dist === 'বগুড়া') { foreach (['bogra', 'বগুড়া'] as $a) $distAliases[$norm($a)] = true; }
@@ -183,7 +184,11 @@ if (!function_exists('resolve_bd_location')) {
             }
         }
 
-        if ($bestThana === '' || $bestThana === $bestDist) {
+        if (in_array(strtolower($bestThana), ['serepur', 'sreepur', 'sripur'], true)) {
+            $bestThana = 'শ্রীপুর';
+        } elseif (in_array(strtolower($bestThana), ['mohammadpur', 'mahammadpur'], true)) {
+            $bestThana = 'মোহাম্মদপুর';
+        } elseif ($bestThana === '' || $bestThana === $bestDist || in_array(strtolower($bestThana), ['gazipur', 'gazepur'], true)) {
             $bestThana = 'সদর';
         }
 

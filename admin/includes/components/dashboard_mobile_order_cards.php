@@ -45,7 +45,7 @@ if (!isset($recentOrders) || !is_array($recentOrders) || empty($recentOrders)) {
             if (in_array($oStat, ['cancelled', 'canceled', 'hold'], true) || in_array($cStat, ['returned', 'return_received', 'lost', 'cancelled'], true)) $fGroups[] = 'issues';
 
             $badgeClass = match($oStat) {
-                'pending' => 'bg-amber-50 text-amber-700 border-amber-200',
+                'new', 'pending' => 'bg-amber-50 text-amber-700 border-amber-200',
                 'processing' => 'bg-indigo-50 text-indigo-700 border-indigo-200',
                 'shipped', 'courier' => 'bg-blue-50 text-blue-700 border-blue-200',
                 'delivered' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
@@ -55,7 +55,7 @@ if (!isset($recentOrders) || !is_array($recentOrders) || empty($recentOrders)) {
             };
 
             $statusLabel = match($oStat) {
-                'pending' => 'পেন্ডিং', 'processing' => 'প্রসেসিং', 'shipped', 'courier' => 'শিপড',
+                'new', 'pending' => 'নিউ অর্ডার', 'processing' => 'প্রসেসিং', 'shipped', 'courier' => 'শিপড',
                 'delivered' => 'ডেলিভার্ড', 'cancelled', 'canceled' => 'বাতিল', 'hold' => 'হোল্ড', default => strtoupper($oStat)
             };
 
@@ -67,7 +67,7 @@ if (!isset($recentOrders) || !is_array($recentOrders) || empty($recentOrders)) {
             $cStatLabel = match($cStat) {
                 'in_transit', 'transit' => 'পথে আছে (In Transit)', 'delivered' => 'ডেলিভার্ড (Delivered)',
                 'cancelled', 'canceled' => 'বাতিল (Canceled)', 'returned', 'return_received' => 'রিটার্ন (Returned)',
-                'in_review', 'pending' => 'পিকআপ পেন্ডিং', default => $cStat ? ucfirst($cStat) : 'প্রসেসিং'
+                'in_review', 'pending' => 'পিকআপ রিকোয়েস্ট', default => $cStat ? ucfirst($cStat) : 'প্রসেসিং'
             };
 
             $searchStr = strtolower($orderCode . ' ' . $customerName . ' ' . $cleanPhone . ' ' . $district . ' ' . $cid . ' ' . (string)($order['employee_name'] ?? ''));

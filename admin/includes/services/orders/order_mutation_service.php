@@ -112,7 +112,7 @@ if (!function_exists('lander_orders_fetch_detail')) {
                 'raw_total_amount' => (float)($order['total_amount'] ?? 0),
                 'discount_amount' => (float)($order['discount_amount'] ?? 0),
                 'consignment_id' => $order['consignment_id'] ?? '',
-                'status' => strtolower((string)$order['status']) ?: 'pending',
+                'status' => strtolower((string)$order['status']) ?: 'new',
                 'order_date' => lander_orders_format_date($order['order_date']),
                 'landing_title' => $order['source_filename'] ?? 'Landing Page',
                 'trust' => $trust,

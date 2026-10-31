@@ -92,7 +92,7 @@ $adminEmployees = !empty($scope['is_admin']) ? lander_orders_collect_employees($
                     <label for="adminMoStatus" class="block font-bold text-gray-700 mb-1">Order Status</label>
                     <select id="adminMoStatus" name="status" class="w-full px-2.5 py-2 border border-gray-300 rounded-xl bg-indigo-50 text-indigo-900 font-bold focus:outline-none focus:ring-2 focus:ring-orange-400">
                         <option value="processing" selected>Processing</option>
-                        <option value="pending">Pending</option>
+                        <option value="new">নিউ অর্ডার (New Order)</option>
                         <option value="on_hold">On Hold</option>
                     </select>
                 </div>

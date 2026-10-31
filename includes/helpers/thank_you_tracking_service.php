@@ -68,37 +68,65 @@ if (!function_exists('thank_you_process_order_tracking')) {
         $currencyCode = function_exists('baby_katha_tracking_currency') ? baby_katha_tracking_currency() : 'BDT';
 
         $orderTenantId = (int)($orderData['tenant_id'] ?? 1);
-        if (empty($trackingOverrides)) {
-            $sourceLpId = (int)($orderData['source_landing_page_id'] ?? 0);
-            if ($sourceLpId > 0) {
-                try {
-                    $stmt = $pdo->prepare("SELECT tracking_profile_id FROM landing_pages WHERE id = ? LIMIT 1");
-                    $stmt->execute([$sourceLpId]);
-                    $lpProfileId = (int)$stmt->fetchColumn();
-                    if ($lpProfileId > 0 && function_exists('baby_katha_get_tracking_overrides_by_profile_id')) {
-                        $trackingOverrides = baby_katha_get_tracking_overrides_by_profile_id($lpProfileId);
-                    }
-                } catch (Throwable $e) {}
+        $allMetaPixels = [];
+        $rawPids = '';
+        $sourceLpId = (int)($orderData['source_landing_page_id'] ?? 0);
+        $sourceFilename = trim((string)($orderData['source_filename'] ?? ''));
+
+        if ($sourceLpId > 0) {
+            try {
+                $stmt = $pdo->prepare("SELECT tracking_profile_id, tracking_profile_ids FROM landing_pages WHERE id = ? LIMIT 1");
+                $stmt->execute([$sourceLpId]);
+                $lpRow = $stmt->fetch(PDO::FETCH_ASSOC);
+                if ($lpRow) {
+                    $rawPids = !empty($lpRow['tracking_profile_ids']) ? (string)$lpRow['tracking_profile_ids'] : (string)($lpRow['tracking_profile_id'] ?? '');
+                }
+            } catch (Throwable $e) {}
+        } elseif ($sourceFilename !== '') {
+            try {
+                $stmt = $pdo->prepare("SELECT tracking_profile_id, tracking_profile_ids FROM landing_pages WHERE filename = ? AND tenant_id = ? LIMIT 1");
+                $stmt->execute([$sourceFilename, $orderTenantId]);
+                $lpRow = $stmt->fetch(PDO::FETCH_ASSOC);
+                if (!$lpRow) {
+                    $stmt = $pdo->prepare("SELECT tracking_profile_id, tracking_profile_ids FROM landing_pages WHERE filename = ? LIMIT 1");
+                    $stmt->execute([$sourceFilename]);
+                    $lpRow = $stmt->fetch(PDO::FETCH_ASSOC);
+                }
+                if ($lpRow) {
+                    $rawPids = !empty($lpRow['tracking_profile_ids']) ? (string)$lpRow['tracking_profile_ids'] : (string)($lpRow['tracking_profile_id'] ?? '');
+                }
+            } catch (Throwable $e) {}
+        }
+
+        if ($rawPids !== '') {
+            $pids = array_values(array_unique(array_filter(array_map('intval', explode(',', $rawPids)))));
+            if (!empty($pids)) {
+                $firstPid = $pids[0];
+                if (empty($trackingOverrides) && function_exists('baby_katha_get_tracking_overrides_by_profile_id')) {
+                    $trackingOverrides = baby_katha_get_tracking_overrides_by_profile_id($firstPid);
+                }
+                foreach ($pids as $pid) {
+                    try {
+                        $profStmt = $pdo->prepare("SELECT platform_config FROM tracking_profiles WHERE id = ? LIMIT 1");
+                        $profStmt->execute([$pid]);
+                        $cfgJson = $profStmt->fetchColumn();
+                        if ($cfgJson) {
+                            $cfg = json_decode((string)$cfgJson, true);
+                            if (!empty($cfg['meta']['enabled']) && !empty($cfg['meta']['data']['pixel_id'])) {
+                                $pxId = trim((string)$cfg['meta']['data']['pixel_id']);
+                                if ($pxId !== '' && !isset($allMetaPixels[$pxId])) {
+                                    $allMetaPixels[$pxId] = [
+                                        'id' => $pxId,
+                                        'test_code' => !empty($cfg['meta']['data']['test_event_code']) ? trim((string)$cfg['meta']['data']['test_event_code']) : ''
+                                    ];
+                                }
+                            }
+                        }
+                    } catch (Throwable $e) {}
+                }
             }
         }
-        if (empty($trackingOverrides)) {
-            $sourceFilename = trim((string)($orderData['source_filename'] ?? ''));
-            if ($sourceFilename !== '') {
-                try {
-                    $stmt = $pdo->prepare("SELECT tracking_profile_id FROM landing_pages WHERE filename = ? AND tenant_id = ? AND tracking_profile_id IS NOT NULL LIMIT 1");
-                    $stmt->execute([$sourceFilename, $orderTenantId]);
-                    $lpProfileId = (int)$stmt->fetchColumn();
-                    if (!$lpProfileId) {
-                        $stmt = $pdo->prepare("SELECT tracking_profile_id FROM landing_pages WHERE filename = ? AND tracking_profile_id IS NOT NULL LIMIT 1");
-                        $stmt->execute([$sourceFilename]);
-                        $lpProfileId = (int)$stmt->fetchColumn();
-                    }
-                    if ($lpProfileId > 0 && function_exists('baby_katha_get_tracking_overrides_by_profile_id')) {
-                        $trackingOverrides = baby_katha_get_tracking_overrides_by_profile_id($lpProfileId);
-                    }
-                } catch (Throwable $e) {}
-            }
-        }
+
         if (empty($trackingOverrides) && $orderTenantId > 1) {
             try {
                 $stmt = $pdo->prepare("SELECT id FROM tracking_profiles WHERE tenant_id = ? ORDER BY id DESC LIMIT 1");
@@ -172,6 +200,7 @@ if (!function_exists('thank_you_process_order_tracking')) {
             'meta_browser_payload' => $metaBrowserPayload, 'browser_purchase_payload' => $browserPurchasePayload,
             'meta_event_name' => $defaultMetaEventName, 'event_id' => $eventId,
             'total' => $total, 'currency_code' => $currencyCode,
+            'all_meta_pixels' => array_values($allMetaPixels),
         ];
     }
 }

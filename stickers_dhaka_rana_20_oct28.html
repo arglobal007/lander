@@ -1,0 +1,1775 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Misty Rani Shop - ঢাকা ১৫৪টি পার্সেল মাস্টার স্টিকার শিট (২৪ অক্টোবর ২০২৬)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Bengali:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.5/JsBarcode.all.min.js"></script>
+  <style>
+    :root {
+      --font-body: 'Noto Sans Bengali', 'Inter', -apple-system, sans-serif;
+      --font-num: 'Inter', monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-body);
+      background: #0f172a;
+      color: #1e293b;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+    .num-font, .font-mono { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+
+    /* Top Floating Toolbar (No Print) */
+    .top-toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: #1e293b;
+      color: #ffffff;
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+      border-bottom: 2px solid #3b82f6;
+    }
+    .toolbar-info { display: flex; align-items: center; gap: 12px; }
+    .brand-pill {
+      background: #ec4899;
+      color: white;
+      font-weight: 900;
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .toolbar-title { font-size: 14px; font-weight: 800; }
+    .toolbar-sub { font-size: 11px; color: #94a3b8; }
+    .toolbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn-print {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: white;
+      border: none;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 7px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 2px 8px rgba(37,99,235,0.4);
+      transition: all 0.2s;
+    }
+    .btn-print:hover { background: linear-gradient(135deg, #1d4ed8, #1e40af); transform: translateY(-1px); }
+    .search-input {
+      background: #334155;
+      color: #ffffff;
+      border: 1px solid #475569;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-family: inherit;
+      outline: none;
+      width: 220px;
+    }
+    .search-input::placeholder { color: #94a3b8; }
+    .page-nav { display: flex; gap: 4px; overflow-x: auto; max-width: 450px; padding: 2px 0; }
+    .page-btn {
+      background: #334155;
+      color: #e2e8f0;
+      border: 1px solid #475569;
+      border-radius: 4px;
+      padding: 3px 8px;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .page-btn:hover { background: #3b82f6; color: white; }
+
+    /* Page Container */
+    .sheet-wrapper { padding: 20px 0 60px 0; display: flex; flex-direction: column; align-items: center; gap: 24px; }
+    .sheet-label {
+      color: #94a3b8;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      width: 202mm;
+    }
+
+    /* A4 Sheet Dimensions */
+    .sheet {
+      width: 202mm;
+      min-height: 289mm;
+      height: 289mm;
+      background: #ffffff;
+      padding: 3mm 2.5mm;
+      box-sizing: border-box;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.5);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* 15-up Grid (3 columns x 5 rows) */
+    .stickers-grid.grid-15 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(5, 52.5mm);
+      gap: 4.5mm 4.5mm;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Sticker Card */
+    .sticker-card {
+      box-sizing: border-box;
+      background: #ffffff;
+      border: 1.5px solid #0f172a;
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      height: 52.5mm;
+      padding: 1.8mm 2.2mm 1.4mm 2.2mm;
+      position: relative;
+    }
+
+    /* Top Row */
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 3px;
+      border-bottom: 1px solid #cbd5e1;
+      line-height: 1;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .brand-group { display: flex; align-items: center; gap: 4px; flex-shrink: 0; min-width: 0; }
+    .serial-badge {
+      font-size: 7.5px !important;
+      padding: 1.5px 3.5px !important;
+      line-height: 1 !important;
+      background: #0f172a;
+      color: #ffffff;
+      border-radius: 3px;
+      letter-spacing: 0.02em;
+    }
+    .brand-col { display: flex; flex-direction: column; justify-content: center; line-height: 1 !important; }
+    .brand-text {
+      font-size: 6.8px !important;
+      font-weight: 900 !important;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      color: #0f172a;
+    }
+    .phone-pill {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      background: #ecfdf5;
+      border: 1.2px solid #059669;
+      border-radius: 4px;
+      padding: 1.5px 4.5px !important;
+      flex-shrink: 0;
+    }
+    .phone-icon { width: 9px; height: 9px; color: #047857; flex-shrink: 0; }
+    .phone-text {
+      font-size: 10.5px !important;
+      font-weight: 900 !important;
+      font-family: var(--font-num) !important;
+      color: #064e3b;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    /* Customer Zone */
+    .customer-zone {
+      padding: 2px 0;
+      line-height: 1.15;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5px;
+    }
+    .cust-name {
+      font-size: 11px;
+      font-weight: 900;
+      color: #020617;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      min-width: 0;
+    }
+    .icon-user { width: 9.5px; height: 9.5px; color: #4338ca; flex-shrink: 0; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .order-tag {
+      font-size: 7.5px;
+      font-family: var(--font-num);
+      color: #64748b;
+      font-weight: 700;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+    .cust-addr {
+      font-size: 8px;
+      color: #475569;
+      font-weight: 600;
+      line-height: 1.15;
+      display: flex;
+      align-items: flex-start;
+      gap: 3px;
+    }
+    .icon-pin { width: 8.5px; height: 8.5px; color: #e11d48; flex-shrink: 0; margin-top: 1px; }
+    .addr-text {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      line-height: 1.15;
+    }
+
+    /* Warehouse Packaging Zone */
+    .pack-zone {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 3px 4px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .product-title {
+      font-size: 10.5px;
+      font-weight: 900;
+      color: #020617;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      line-height: 1.1;
+    }
+    .icon-box { width: 9.5px; height: 9.5px; color: #b45309; flex-shrink: 0; }
+    .prod-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .size-cod-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding-top: 1.5px;
+      border-top: 1px dashed #e2e8f0;
+    }
+    .size-col { display: flex; align-items: center; gap: 3px; }
+    .size-badge {
+      font-size: 7.2px !important;
+      font-weight: 900 !important;
+      font-family: var(--font-num) !important;
+      padding: 1px 4.5px !important;
+      line-height: 1.1 !important;
+      background: #0f172a;
+      color: #ffffff;
+      border-radius: 3px;
+      letter-spacing: 0.02em;
+    }
+    .emp-tag {
+      font-size: 6.5px;
+      color: #64748b;
+      font-weight: 700;
+      background: #e2e8f0;
+      padding: 1px 3px;
+      border-radius: 2px;
+    }
+    .cod-amount {
+      font-family: var(--font-num);
+      font-weight: 900;
+      font-size: 12px;
+      color: #dc2626;
+      flex-shrink: 0;
+    }
+    .note-box {
+      background: #fef3c7;
+      color: #78350f;
+      border: 1px solid #f59e0b;
+      border-radius: 3px;
+      padding: 1px 3px;
+      font-size: 7px;
+      font-weight: 700;
+      line-height: 1.15;
+      display: flex;
+      align-items: flex-start;
+      gap: 2.5px;
+      word-break: break-word;
+    }
+    .icon-tag { width: 7px; height: 7px; color: #b45309; flex-shrink: 0; margin-top: 1px; }
+
+    /* Scanner Desk */
+    .scanner-row {
+      padding-top: 2px;
+      border-top: 1px solid #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .barcode-col { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+    .barcode-svg { width: 100%; max-height: 22px; display: block; }
+    .qr-col { flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+    .qr-canvas {
+      width: 32px !important;
+      height: 32px !important;
+      display: block;
+      border: 1px solid #94a3b8;
+      border-radius: 3px;
+      background: #ffffff;
+    }
+
+    /* Print Styles */
+    @media print {
+      body { background: white !important; padding: 0 !important; }
+      .no-print, .top-toolbar, .sheet-label { display: none !important; }
+      .sheet-wrapper { padding: 0 !important; gap: 0 !important; }
+      .sheet {
+        width: 202mm !important;
+        height: 289mm !important;
+        min-height: 289mm !important;
+        margin: 0 auto !important;
+        padding: 3mm 2.5mm !important;
+        box-shadow: none !important;
+        page-break-after: always !important;
+        break-after: page !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .sheet:last-child {
+        page-break-after: avoid !important;
+        break-after: avoid !important;
+      }
+      .sticker-card {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+    @page {
+      size: A4 portrait;
+      margin: 4mm;
+    }
+  </style>
+</head><body>
+
+  <div class="no-print" style="position: sticky; top: 0; z-index: 1000; background: #0f172a; color: white; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);">
+    <div style="display: flex; align-items: center; gap: 16px;">
+      <span style="font-weight: 800; font-size: 16px; color: #10b981;">MISTY BABY SHOP</span>
+      <span style="font-size: 14px; color: #94a3b8;">Rana Hamid — Dhaka Hub (20 Stickers | 28 Oct 2026)</span>
+    </div>
+    <div style="display: flex; gap: 12px;">
+      <button onclick="window.print()" style="background: #10b981; color: white; border: none; padding: 8px 18px; border-radius: 8px; font-weight: 700; cursor: pointer;">🖨️ Print All Stickers</button>
+    </div>
+  </div>
+<div class="sheet" id="sheet-1">
+<div class="grid-container">
+
+    <div class="sticker-card" data-serial="001" data-cid="DM281026YZ2HTT" data-phone="01979620343" data-size="M" data-emp="Rana Hamid (Dhaka Hub)">
+      <div class="card-header">
+        <div class="brand-group">
+          <span class="serial-badge font-mono font-bold">#001</span>
+          <div class="brand-col">
+            <span class="brand-text">MISTY</span>
+            <span class="brand-text">BABY SHOP</span>
+          </div>
+        </div>
+        <div class="phone-pill">
+          <svg class="phone-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+          </svg>
+          <span class="phone-text">019-7962-0343</span>
+        </div>
+      </div>
+
+      <div class="customer-zone">
+        <div class="cust-name">
+          <svg class="icon-user" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+          <span class="truncate">A. Mannan</span>
+          <span class="order-tag">AR-1006328</span>
+        </div>
+        <div class="cust-addr">
+          <svg class="icon-pin" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          <span class="addr-text">Bonar Para, Saghata, Gaibandha, Saghata, Gaibandha</span>
+        </div>
+      </div>
+
+      <div class="pack-zone">
+        <div class="product-title">
+          <svg class="icon-box" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 7l-8-4-8 4v10l8 4 8-4V7zm-8-2.23L17.54 8 12 10.77 6.46 8 12 4.77zM6 9.58l5 2.5v7.34l-5-2.5V9.58zm7 9.84v-7.34l5-2.5v7.34l-5 2.5z"/>
+          </svg>
+          <span class="prod-text">Misty Pant Diaper (3 Pcs)</span>
+        </div>
+        <div class="size-cod-row">
+          <div class="size-col">
+            <span class="size-badge">SIZE: M</span>
+            <span class="emp-tag">Rana Hamid (Dhaka Hub)</span>
+          </div>
+          <div class="cod-amount">৳ 499</div>
+        </div>
+        
+      </div>
+
+      <div class="courier-zone">
+        <div class="courier-left">
+          <div class="courier-title">
+            <span class="provider">PATHAO</span>
+            <span class="hub-tag">DHAKA HUB</span>
+          </div>
+          <div class="cid-code font-mono">DM281026YZ2HTT</div>
+          <div class="barcode-container">
+            <svg class="barcode-svg" id="bc-001"></svg>
+          </div>
+        </div>
+        <div class="qr-box">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https%3A%2F%2Fhermes.pathao.com%2Ftracking%3Fconsignment_id%3DDM281026YZ2HTT" class="qr-img" alt="QR"/>
+          <span class="qr-label">SCAN</span>
+        </div>
+      </div>
+    </div>
+  
+    <div class="sticker-card" data-serial="002" data-cid="DM281026L97HJQ" data-phone="01300050224" data-size="L" data-emp="Rana Hamid (Dhaka Hub)">
+      <div class="card-header">
+        <div class="brand-group">
+          <span class="serial-badge font-mono font-bold">#002</span>
+          <div class="brand-col">
+            <span class="brand-text">MISTY</span>
+            <span class="brand-text">BABY SHOP</span>
+          </div>
+        </div>
+        <div class="phone-pill">
+          <svg class="phone-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+          </svg>
+          <span class="phone-text">013-0005-0224</span>
+        </div>
+      </div>
+
+      <div class="customer-zone">
+        <div class="cust-name">
+          <svg class="icon-user" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+          <span class="truncate">Adar</span>
+          <span class="order-tag">AR-1006329</span>
+        </div>
+        <div class="cust-addr">
+          <svg class="icon-pin" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          <span class="addr-text">Tarashail, Chauddagram, Comilla, Chauddagram, Cumilla</span>
+        </div>
+      </div>
+
+      <div class="pack-zone">
+        <div class="product-title">
+          <svg class="icon-box" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 7l-8-4-8 4v10l8 4 8-4V7zm-8-2.23L17.54 8 12 10.77 6.46 8 12 4.77zM6 9.58l5 2.5v7.34l-5-2.5V9.58zm7 9.84v-7.34l5-2.5v7.34l-5 2.5z"/>
+          </svg>
+          <span class="prod-text">Misty Pant Diaper (3 Pcs)</span>
+        </div>
+        <div class="size-cod-row">
+          <div class="size-col">
+            <span class="size-badge">SIZE: L</span>
+            <span class="emp-tag">Rana Hamid (Dhaka Hub)</span>
+          </div>
+          <div class="cod-amount">৳ 499</div>
+        </div>
+        
+      </div>
+
+      <div class="courier-zone">
+        <div class="courier-left">
+          <div class="courier-title">
+            <span class="provider">PATHAO</span>
+            <span class="hub-tag">DHAKA HUB</span>
+          </div>
+          <div class="cid-code font-mono">DM281026L97HJQ</div>
+          <div class="barcode-container">
+            <svg class="barcode-svg" id="bc-002"></svg>
+          </div>
+        </div>
+        <div class="qr-box">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https%3A%2F%2Fhermes.pathao.com%2Ftracking%3Fconsignment_id%3DDM281026L97HJQ" class="qr-img" alt="QR"/>
+          <span class="qr-label">SCAN</span>
+        </div>
+      </div>
+    </div>
+  
+    <div class="sticker-card" data-serial="003" data-cid="DM281026UELL4M" data-phone="01907705105" data-size="L" data-emp="Rana Hamid (Dhaka Hub)">
+      <div class="card-header">
+        <div class="brand-group">
+          <span class="serial-badge font-mono font-bold">#003</span>
+          <div class="brand-col">
+            <span class="brand-text">MISTY</span>
+            <span class="brand-text">BABY SHOP</span>
+          </div>
+        </div>
+        <div class="phone-pill">
+          <svg class="phone-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+          </svg>
+          <span class="phone-text">019-0770-5105</span>
+        </div>
+      </div>
+
+      <div class="customer-zone">
+        <div class="cust-name">
+          <svg class="icon-user" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+          <span class="truncate">Shuaib Alam</span>
+          <span class="order-tag">AR-1006330</span>
+        </div>
+        <div class="cust-addr">
+          <svg class="icon-pin" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          <span class="addr-text">Uttar Mazhair, Palash, Bishwambharpur, Sunamganj, Bishwamvarpur, Sunamganj</span>
+        </div>
+      </div>
+
+      <div class="pack-zone">
+        <div class="product-title">
+          <svg class="icon-box" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 7l-8-4-8 4v10l8 4 8-4V7zm-8-2.23L17.54 8 12 10.77 6.46 8 12 4.77zM6 9.58l5 2.5v7.34l-5-2.5V9.58zm7 9.84v-7.34l5-2.5v7.34l-5 2.5z"/>
+          </svg>
+          <span class="prod-text">Misty Pant Diaper (3 Pcs)</span>
+        </div>
+        <div class="size-cod-row">
+          <div class="size-col">
+            <span class="size-badge">SIZE: L</span>
+            <span class="emp-tag">Rana Hamid (Dhaka Hub)</span>
+          </div>
+          <div class="cod-amount">৳ 499</div>
+        </div>
+        
+      </div>
+
+      <div class="courier-zone">
+        <div class="courier-left">
+          <div class="courier-title">
+            <span class="provider">PATHAO</span>
+            <span class="hub-tag">DHAKA HUB</span>
+          </div>
+          <div class="cid-code font-mono">DM281026UELL4M</div>
+          <div class="barcode-container">
+            <svg class="barcode-svg" id="bc-003"></svg>
+          </div>
+        </div>
+        <div class="qr-box">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https%3A%2F%2Fhermes.pathao.com%2Ftracking%3Fconsignment_id%3DDM281026UELL4M" class="qr-img" alt="QR"/>
+          <span class="qr-label">SCAN</span>
+        </div>
+      </div>
+    </div>
+  
+    <div class="sticker-card" data-serial="004" data-cid="DM2810263ZWW2N" data-phone="01852636165" data-size="M" data-emp="Rana Hamid (Dhaka Hub)">
+      <div class="card-header">
+        <div class="brand-group">
+          <span class="serial-badge font-mono font-bold">#004</span>
+          <div class="brand-col">
+            <span class="brand-text">MISTY</span>
+            <span class="brand-text">BABY SHOP</span>
+          </div>
+        </div>
+        <div class="phone-pill">
+          <svg class="phone-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+          </svg>
+          <span class="phone-text">018-5263-6165</span>
+        </div>
+      </div>
+
+      <div class="customer-zone">
+        <div class="cust-name">
+          <svg class="icon-user" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+          <span class="truncate">Jannati</span>
+          <span class="order-tag">AR-1006331</span>
+        </div>
+        <div class="cust-addr">
+          <svg class="icon-pin" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          <span class="addr-text">Dhepa Majhai, Majhai, Pangsha, Rajbari, Pangsha, Rajbari</span>
+        </div>
+      </div>
+
+      <div class="pack-zone">
+        <div class="product-title">
+          <svg class="icon-box" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 7l-8-4-8 4v10l8 4 8-4V7zm-8-2.23L17.54 8 12 10.77 6.46 8 12 4.77zM6 9.58l5 2.5v7.34l-5-2.5V9.58zm7 9.84v-7.34l5-2.5v7.34l-5 2.5z"/>
+          </svg>
+          <span class="prod-text">Misty Pant Diaper (3 Pcs)</span>
+        </div>
+        <div class="size-cod-row">
+          <div class="size-col">
+            <span class="size-badge">SIZE: M</span>
+            <span class="emp-tag">Rana Hamid (Dhaka Hub)</span>
+          </div>
+          <div class="cod-amount">৳ 499</div>
+        </div>
+        
+      </div>
+
+      <div class="courier-zone">
+        <div class="courier-left">
+          <div class="courier-title">
+            <span class="provider">PATHAO</span>
+            <span class="hub-tag">DHAKA HUB</span>
+          </div>
+          <div class="cid-code font-mono">DM2810263ZWW2N</div>
+          <div class="barcode-container">
+            <svg class="barcode-svg" id="bc-004"></svg>
+          </div>
+        </div>
+        <div class="qr-box">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https%3A%2F%2Fhermes.pathao.com%2Ftracking%3Fconsignment_id%3DDM2810263ZWW2N" class="qr-img" alt="QR"/>
+          <span class="qr-label">SCAN</span>
+        </div>
+      </div>
+    </div>
+  
+    <div class="sticker-card" data-serial="005" data-cid="DM281026BHFMTB" data-phone="01722877114" data-size="M" data-emp="Rana Hamid (Dhaka Hub)">
+      <div class="card-header">
+        <div class="brand-group">
+          <span class="serial-badge font-mono font-bold">#005</span>
+          <div class="brand-col">
+            <span class="brand-text">MISTY</span>
+            <span class="brand-text">BABY SHOP</span>
+          </div>
+        </div>
+        <div class="phone-pill">
+          <svg class="phone-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+          </svg>
+          <span class="phone-text">017-2287-7114</span>
+        </div>
+      </div>
+
+      <div class="customer-zone">
+        <div class="cust-name">
+          <svg class="icon-user" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+          <span class="truncate">Sahin Ahmed</span>
+          <span class="order-tag">AR-1006332</span>
+        </div>
+        <div class="cust-addr">
+          <svg class="icon-pin" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          <span class="addr-text">Balaganj Bazar, Balaganj, Sylhet, Balaganj, Sylhet</span>
+        </div>
+      </div>
+
+      <div class="pack-zone">
+        <div class="product-title">
+          <svg class="icon-box" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 7l-8-4-8 4v10l8 4 8-4V7zm-8-2.23L17.54 8 12 10.77 6.46 8 12 4.77zM6 9.58l5 2.5v7.34l-5-2.5V9.58zm7 9.84v-7.34l5-2.5v7.34l-5 2.5z"/>
+          </svg>
+          <span class="prod-text">Misty Pant Diaper (3 Pcs)</span>
+        </div>
+        <div class="size-cod-row">
+          <div class="size-col">
+            <span class="size-badge">SIZE: M</span>
+            <span class="emp-tag">Rana Hamid (Dhaka Hub)</span>
+          </div>
+          <div class="cod-amount">৳ 499</div>
+        </div>
+        
+      </div>
+
+      <div class="courier-zone">
+        <div class="courier-left">
+          <div class="courier-title">
+            <span class="provider">PATHAO</span>
+            <span class="hub-tag">DHAKA HUB</span>
+          </div>
+          <div class="cid-code font-mono">DM281026BHFMTB</div>
+          <div class="barcode-container">
+            <svg class="barcode-svg" id="bc-005"></svg>
+          </div>
+        </div>
+        <div class="qr-box">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https%3A%2F%2Fhermes.pathao.com%2Ftracking%3Fconsignment_id%3DDM281026BHFMTB" class="qr-img" alt="QR"/>
+          <span class="qr-label">SCAN</span>
+        </div>
+      </div>
+    </div>
+  
+    <div class="sticker-card" data-serial="006" data-cid="DM2810269SJQXW" data-phone="01721667328" data-size="L" data-emp="Rana Hamid (Dhaka Hub)">
+      <div class="card-header">
+        <div class="brand-group">
+          <span class="serial-badge font-mono font-bold">#006</span>
+          <div class="brand-col">
+            <span class="brand-text">MISTY</span>
+            <span class="brand-text">BABY SHOP</span>
+          </div>
+        </div>
+        <div class="phone-pill">
+          <svg class="phone-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+          </svg>
+          <span class="phone-text">017-2166-7328</span>
+        </div>
+      </div>
+
+      <div class="customer-zone">
+        <div class="cust-name">
+          <svg class="icon-user" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+          <span class="truncate">Babul</span>
+          <span class="order-tag">AR-1006333</span>
+        </div>
+        <div class="cust-addr">
+          <svg class="icon-pin" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          <span class="addr-text">Sapmara, Ghagtia, Raipura, Narsingdi, Raipura South, Narsingdi</span>
+        </div>
+      </div>
+
+      <div class="pack-zone">
+        <div class="product-title">
+          <svg class="icon-box" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 7l-8-4-8 4v10l8 4 8-4V7zm-8-2.23L17.54 8 12 10.77 6.46 8 12 4.77zM6 9.58l5 2.5v7.34l-5-2.5V9.58zm7 9.84v-7.34l5-2.5v7.34l-5 2.5z"/>
+          </svg>
+          <span class="prod-text">Misty Pant Diaper (3 Pcs)</span>
+        </div>
+        <div class="size-cod-row">
+          <div class="size-col">
+            <span class="size-badge">SIZE: L</span>
+            <span class="emp-tag">Rana Hamid (Dhaka Hub)</span>
+          </div>
+          <div class="cod-amount">৳ 499</div>
+        </div>
+        
+      </div>
+
+      <div class="courier-zone">
+        <div class="courier-left">
+          <div class="courier-title">
+            <span class="provider">PATHAO</span>
+            <span class="hub-tag">DHAKA HUB</span>
+          </div>
+          <div class="cid-code font-mono">DM2810269SJQXW</div>
+          <div class="barcode-container">
+            <svg class="barcode-svg" id="bc-006"></svg>
+          </div>
+        </div>
+        <div class="qr-box">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https%3A%2F%2Fhermes.pathao.com%2Ftracking%3Fconsignment_id%3DDM2810269SJQXW" class="qr-img" alt="QR"/>
+          <span class="qr-label">SCAN</span>
+        </div>
+      </div>
+    </div>
+  
+    <div class="sticker-card" data-serial="007" data-cid="DM281026BAR6ZB" data-phone="01301931363" data-size="S" data-emp="Rana Hamid (Dhaka Hub)">
+      <div class="card-header">
+        <div class="brand-group">
+          <span class="serial-badge font-mono font-bold">#007</span>
+          <div class="brand-col">
+            <span class="brand-text">MISTY</span>
+            <span class="brand-text">BABY SHOP</span>
+          </div>
+        </div>
+        <div class="phone-pill">
+          <svg class="phone-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+          </svg>
+          <span class="phone-text">013-0193-1363</span>
+        </div>
+      </div>
+
+      <div class="customer-zone">
+        <div class="cust-name">
+          <svg class="icon-user" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+          <span class="truncate">Firoz Talukder</span>
+          <span class="order-tag">AR-1006334</span>
+        </div>
+        <div class="cust-addr">
+          <svg class="icon-pin" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          <span class="addr-text">Chitolmary Bazar, Bismillah Medical Hall, Chitolmary, Bagerhat, Chitalmari, Bagerhat</span>
+        </div>
+      </div>
+
+      <div class="pack-zone">
+        <div class="product-title">
+          <svg class="icon-box" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 7l-8-4-8 4v10l8 4 8-4V7zm-8-2.23L17.54 8 12 10.77 6.46 8 12 4.77zM6 9.58l5 2.5v7.34l-5-2.5V9.58zm7 9.84v-7.34l5-2.5v7.34l-5 2.5z"/>
+          </svg>
+          <span class="prod-text">Misty Pant Diaper (3 Pcs)</span>
+        </div>
+        <div class="size-cod-row">
+          <div class="size-col">
+            <span class="size-badge">SIZE: S</span>
+            <span class="emp-tag">Rana Hamid (Dhaka Hub)</span>
+          </div>
+          <div class="cod-amount">৳ 499</div>
+        </div>
+        
+      </div>
+
+      <div class="courier-zone">
+        <div class="courier-left">
+          <div class="courier-title">
+            <span class="provider">PATHAO</span>
+            <span class="hub-tag">DHAKA HUB</span>
+          </div>
+          <div class="cid-code font-mono">DM281026BAR6ZB</div>
+          <div class="barcode-container">
+            <svg class="barcode-svg" id="bc-007"></svg>
+          </div>
+        </div>
+        <div class="qr-box">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https%3A%2F%2Fhermes.pathao.com%2Ftracking%3Fconsignment_id%3DDM281026BAR6ZB" class="qr-img" alt="QR"/>
+          <span class="qr-label">SCAN</span>
+        </div>
+      </div>
+    </div>
+  
+    <div class="sticker-card" data-serial="008" data-cid="DM2810266MZ7U8" data-phone="01403016418" data-size="L" data-emp="Rana Hamid (Dhaka Hub)">
+      <div class="card-header">
+        <div class="brand-group">
+          <span class="serial-badge font-mono font-bold">#008</span>
+          <div class="brand-col">
+            <span class="brand-text">MISTY</span>
+            <span class="brand-text">BABY SHOP</span>
+          </div>
+        </div>
+        <div class="phone-pill">
+          <svg class="phone-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+          </svg>
+          <span class="phone-text">014-0301-6418</span>
+        </div>
+      </div>
+
+      <div class="customer-zone">
+        <div class="cust-name">
+          <svg class="icon-user" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+          <span class="truncate">Shefa Soltana</span>
+          <span class="order-tag">AR-1006335</span>
+        </div>
+        <div class="cust-addr">
+          <svg class="icon-pin" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          <span class="addr-text">Chhnua Matabbar Para, Bashkhali, Chattogram, Bashkhali, Chittagong</span>
+        </div>
+      </div>
+
+      <div class="pack-zone">
+        <div class="product-title">
+          <svg class="icon-box" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 7l-8-4-8 4v10l8 4 8-4V7zm-8-2.23L17.54 8 12 10.77 6.46 8 12 4.77zM6 9.58l5 2.5v7.34l-5-2.5V9.58zm7 9.84v-7.34l5-2.5v7.34l-5 2.5z"/>
+          </svg>
+          <span class="prod-text">Misty Button Diaper (3 Pcs)</span>
+        </div>
+        <div class="size-cod-row">
+          <div class="size-col">
+            <span class="size-badge">SIZE: L</span>
+            <span class="emp-tag">Rana Hamid (Dhaka Hub)</span>
+          </div>
+          <div class="cod-amount">৳ 650</div>
+        </div>
+        <div style="font-size: 10px; color: #dc2626; font-weight: 700; margin-top: 2px;">📌 ৩ পিস বাটন ডায়াপার</div>
+      </div>
+
+      <div class="courier-zone">
+        <div class="courier-left">
+          <div class="courier-title">
+            <span class="provider">PATHAO</span>
+            <span class="hub-tag">DHAKA HUB</span>
+          </div>
+          <div class="cid-code font-mono">DM2810266MZ7U8</div>
+          <div class="barcode-container">
+            <svg class="barcode-svg" id="bc-008"></svg>
+          </div>
+        </div>
+        <div class="qr-box">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https%3A%2F%2Fhermes.pathao.com%2Ftracking%3Fconsignment_id%3DDM2810266MZ7U8" class="qr-img" alt="QR"/>
+          <span class="qr-label">SCAN</span>
+        </div>
+      </div>
+    </div>
+  
+    <div class="sticker-card" data-serial="009" data-cid="DM281026B44LKA" data-phone="01645902742" data-size="M" data-emp="Rana Hamid (Dhaka Hub)">
+      <div class="card-header">
+        <div class="brand-group">
+          <span class="serial-badge font-mono font-bold">#009</span>
+          <div class="brand-col">
+            <span class="brand-text">MISTY</span>
+            <span class="brand-text">BABY SHOP</span>
+          </div>
+        </div>
+        <div class="phone-pill">
+          <svg class="phone-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+          </svg>
+          <span class="phone-text">016-4590-2742</span>
+        </div>
+      </div>
+
+      <div class="customer-zone">
+        <div class="cust-name">
+          <svg class="icon-user" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+          <span class="truncate">Sirajul Islam</span>
+          <span class="order-tag">AR-1006336</span>
+        </div>
+        <div class="cust-addr">
+          <svg class="icon-pin" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          <span class="addr-text">Khabuliya, Mahomudpur, Melandaha, Jamalpur, Melandaha, Jamalpur</span>
+        </div>
+      </div>
+
+      <div class="pack-zone">
+        <div class="product-title">
+          <svg class="icon-box" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 7l-8-4-8 4v10l8 4 8-4V7zm-8-2.23L17.54 8 12 10.77 6.46 8 12 4.77zM6 9.58l5 2.5v7.34l-5-2.5V9.58zm7 9.84v-7.34l5-2.5v7.34l-5 2.5z"/>
+          </svg>
+          <span class="prod-text">Misty Pant Diaper (3 Pcs)</span>
+        </div>
+        <div class="size-cod-row">
+          <div class="size-col">
+            <span class="size-badge">SIZE: M</span>
+            <span class="emp-tag">Rana Hamid (Dhaka Hub)</span>
+          </div>
+          <div class="cod-amount">৳ 499</div>
+        </div>
+        
+      </div>
+
+      <div class="courier-zone">
+        <div class="courier-left">
+          <div class="courier-title">
+            <span class="provider">PATHAO</span>
+            <span class="hub-tag">DHAKA HUB</span>
+          </div>
+          <div class="cid-code font-mono">DM281026B44LKA</div>
+          <div class="barcode-container">
+            <svg class="barcode-svg" id="bc-009"></svg>
+          </div>
+        </div>
+        <div class="qr-box">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https%3A%2F%2Fhermes.pathao.com%2Ftracking%3Fconsignment_id%3DDM281026B44LKA" class="qr-img" alt="QR"/>
+          <span class="qr-label">SCAN</span>
+        </div>
+      </div>
+    </div>
+  
+    <div class="sticker-card" data-serial="010" data-cid="DM281026R5VMRA" data-phone="01897263813" data-size="L" data-emp="Rana Hamid (Dhaka Hub)">
+      <div class="card-header">
+        <div class="brand-group">
+          <span class="serial-badge font-mono font-bold">#010</span>
+          <div class="brand-col">
+            <span class="brand-text">MISTY</span>
+            <span class="brand-text">BABY SHOP</span>
+          </div>
+        </div>
+        <div class="phone-pill">
+          <svg class="phone-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+          </svg>
+          <span class="phone-text">018-9726-3813</span>
+        </div>
+      </div>
+
+      <div class="customer-zone">
+        <div class="cust-name">
+          <svg class="icon-user" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+          <span class="truncate">Jubayer</span>
+          <span class="order-tag">AR-1006337</span>
+        </div>
+        <div class="cust-addr">
+          <svg class="icon-pin" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          <span class="addr-text">Thankhali Bazar, Ukhiya, Cox&#039;s Bazar, Ukhia, Cox&#039;s Bazar</span>
+        </div>
+      </div>
+
+      <div class="pack-zone">
+        <div class="product-title">
+          <svg class="icon-box" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 7l-8-4-8 4v10l8 4 8-4V7zm-8-2.23L17.54 8 12 10.77 6.46 8 12 4.77zM6 9.58l5 2.5v7.34l-5-2.5V9.58zm7 9.84v-7.34l5-2.5v7.34l-5 2.5z"/>
+          </svg>
+          <span class="prod-text">Misty Pant Diaper (3 Pcs)</span>
+        </div>
+        <div class="size-cod-row">
+          <div class="size-col">
+            <span class="size-badge">SIZE: L</span>
+            <span class="emp-tag">Rana Hamid (Dhaka Hub)</span>
+          </div>
+          <div class="cod-amount">৳ 499</div>
+        </div>
+        
+      </div>
+
+      <div class="courier-zone">
+        <div class="courier-left">
+          <div class="courier-title">
+            <span class="provider">PATHAO</span>
+            <span class="hub-tag">DHAKA HUB</span>
+          </div>
+          <div class="cid-code font-mono">DM281026R5VMRA</div>
+          <div class="barcode-container">
+            <svg class="barcode-svg" id="bc-010"></svg>
+          </div>
+        </div>
+        <div class="qr-box">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https%3A%2F%2Fhermes.pathao.com%2Ftracking%3Fconsignment_id%3DDM281026R5VMRA" class="qr-img" alt="QR"/>
+          <span class="qr-label">SCAN</span>
+        </div>
+      </div>
+    </div>
+  
+    <div class="sticker-card" data-serial="011" data-cid="DM281026BLBRDU" data-phone="01723845607" data-size="M" data-emp="Rana Hamid (Dhaka Hub)">
+      <div class="card-header">
+        <div class="brand-group">
+          <span class="serial-badge font-mono font-bold">#011</span>
+          <div class="brand-col">
+            <span class="brand-text">MISTY</span>
+            <span class="brand-text">BABY SHOP</span>
+          </div>
+        </div>
+        <div class="phone-pill">
+          <svg class="phone-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+          </svg>
+          <span class="phone-text">017-2384-5607</span>
+        </div>
+      </div>
+
+      <div class="customer-zone">
+        <div class="cust-name">
+          <svg class="icon-user" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+          <span class="truncate">Shamima sultana</span>
+          <span class="order-tag">AR-1006338</span>
+        </div>
+        <div class="cust-addr">
+          <svg class="icon-pin" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          <span class="addr-text">Chithulia, Goshainbari, Dhunat, Bogura, Dhunat, Bogra</span>
+        </div>
+      </div>
+
+      <div class="pack-zone">
+        <div class="product-title">
+          <svg class="icon-box" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 7l-8-4-8 4v10l8 4 8-4V7zm-8-2.23L17.54 8 12 10.77 6.46 8 12 4.77zM6 9.58l5 2.5v7.34l-5-2.5V9.58zm7 9.84v-7.34l5-2.5v7.34l-5 2.5z"/>
+          </svg>
+          <span class="prod-text">Misty Pant Diaper (3 Pcs)</span>
+        </div>
+        <div class="size-cod-row">
+          <div class="size-col">
+            <span class="size-badge">SIZE: M</span>
+            <span class="emp-tag">Rana Hamid (Dhaka Hub)</span>
+          </div>
+          <div class="cod-amount">৳ 499</div>
+        </div>
+        
+      </div>
+
+      <div class="courier-zone">
+        <div class="courier-left">
+          <div class="courier-title">
+            <span class="provider">PATHAO</span>
+            <span class="hub-tag">DHAKA HUB</span>
+          </div>
+          <div class="cid-code font-mono">DM281026BLBRDU</div>
+          <div class="barcode-container">
+            <svg class="barcode-svg" id="bc-011"></svg>
+          </div>
+        </div>
+        <div class="qr-box">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https%3A%2F%2Fhermes.pathao.com%2Ftracking%3Fconsignment_id%3DDM281026BLBRDU" class="qr-img" alt="QR"/>
+          <span class="qr-label">SCAN</span>
+        </div>
+      </div>
+    </div>
+  
+    <div class="sticker-card" data-serial="012" data-cid="DM28102672ZRB4" data-phone="01850891095" data-size="M" data-emp="Rana Hamid (Dhaka Hub)">
+      <div class="card-header">
+        <div class="brand-group">
+          <span class="serial-badge font-mono font-bold">#012</span>
+          <div class="brand-col">
+            <span class="brand-text">MISTY</span>
+            <span class="brand-text">BABY SHOP</span>
+          </div>
+        </div>
+        <div class="phone-pill">
+          <svg class="phone-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+          </svg>
+          <span class="phone-text">018-5089-1095</span>
+        </div>
+      </div>
+
+      <div class="customer-zone">
+        <div class="cust-name">
+          <svg class="icon-user" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+          <span class="truncate">Fahim</span>
+          <span class="order-tag">AR-1006339</span>
+        </div>
+        <div class="cust-addr">
+          <svg class="icon-pin" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          <span class="addr-text">Aquya moral para parimari School, Mymensingh, Mymensingh Sadar, Mymensingh</span>
+        </div>
+      </div>
+
+      <div class="pack-zone">
+        <div class="product-title">
+          <svg class="icon-box" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 7l-8-4-8 4v10l8 4 8-4V7zm-8-2.23L17.54 8 12 10.77 6.46 8 12 4.77zM6 9.58l5 2.5v7.34l-5-2.5V9.58zm7 9.84v-7.34l5-2.5v7.34l-5 2.5z"/>
+          </svg>
+          <span class="prod-text">Misty Pant Diaper (3 Pcs)</span>
+        </div>
+        <div class="size-cod-row">
+          <div class="size-col">
+            <span class="size-badge">SIZE: M</span>
+            <span class="emp-tag">Rana Hamid (Dhaka Hub)</span>
+          </div>
+          <div class="cod-amount">৳ 499</div>
+        </div>
+        
+      </div>
+
+      <div class="courier-zone">
+        <div class="courier-left">
+          <div class="courier-title">
+            <span class="provider">PATHAO</span>
+            <span class="hub-tag">DHAKA HUB</span>
+          </div>
+          <div class="cid-code font-mono">DM28102672ZRB4</div>
+          <div class="barcode-container">
+            <svg class="barcode-svg" id="bc-012"></svg>
+          </div>
+        </div>
+        <div class="qr-box">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https%3A%2F%2Fhermes.pathao.com%2Ftracking%3Fconsignment_id%3DDM28102672ZRB4" class="qr-img" alt="QR"/>
+          <span class="qr-label">SCAN</span>
+        </div>
+      </div>
+    </div>
+  
+    <div class="sticker-card" data-serial="013" data-cid="DM281026ZKJ85V" data-phone="01409273062" data-size="L" data-emp="Rana Hamid (Dhaka Hub)">
+      <div class="card-header">
+        <div class="brand-group">
+          <span class="serial-badge font-mono font-bold">#013</span>
+          <div class="brand-col">
+            <span class="brand-text">MISTY</span>
+            <span class="brand-text">BABY SHOP</span>
+          </div>
+        </div>
+        <div class="phone-pill">
+          <svg class="phone-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+          </svg>
+          <span class="phone-text">014-0927-3062</span>
+        </div>
+      </div>
+
+      <div class="customer-zone">
+        <div class="cust-name">
+          <svg class="icon-user" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+          <span class="truncate">Fatema Khanam</span>
+          <span class="order-tag">AR-1006340</span>
+        </div>
+        <div class="cust-addr">
+          <svg class="icon-pin" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          <span class="addr-text">Chandra Dighalia, Gopalganj, Gopalganj Sadar, Gopalgonj</span>
+        </div>
+      </div>
+
+      <div class="pack-zone">
+        <div class="product-title">
+          <svg class="icon-box" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 7l-8-4-8 4v10l8 4 8-4V7zm-8-2.23L17.54 8 12 10.77 6.46 8 12 4.77zM6 9.58l5 2.5v7.34l-5-2.5V9.58zm7 9.84v-7.34l5-2.5v7.34l-5 2.5z"/>
+          </svg>
+          <span class="prod-text">Misty Pant Diaper (6 Pcs)</span>
+        </div>
+        <div class="size-cod-row">
+          <div class="size-col">
+            <span class="size-badge">SIZE: L</span>
+            <span class="emp-tag">Rana Hamid (Dhaka Hub)</span>
+          </div>
+          <div class="cod-amount">৳ 899</div>
+        </div>
+        
+      </div>
+
+      <div class="courier-zone">
+        <div class="courier-left">
+          <div class="courier-title">
+            <span class="provider">PATHAO</span>
+            <span class="hub-tag">DHAKA HUB</span>
+          </div>
+          <div class="cid-code font-mono">DM281026ZKJ85V</div>
+          <div class="barcode-container">
+            <svg class="barcode-svg" id="bc-013"></svg>
+          </div>
+        </div>
+        <div class="qr-box">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https%3A%2F%2Fhermes.pathao.com%2Ftracking%3Fconsignment_id%3DDM281026ZKJ85V" class="qr-img" alt="QR"/>
+          <span class="qr-label">SCAN</span>
+        </div>
+      </div>
+    </div>
+  
+    <div class="sticker-card" data-serial="014" data-cid="DM281026P9DY4D" data-phone="01831617318" data-size="M" data-emp="Rana Hamid (Dhaka Hub)">
+      <div class="card-header">
+        <div class="brand-group">
+          <span class="serial-badge font-mono font-bold">#014</span>
+          <div class="brand-col">
+            <span class="brand-text">MISTY</span>
+            <span class="brand-text">BABY SHOP</span>
+          </div>
+        </div>
+        <div class="phone-pill">
+          <svg class="phone-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+          </svg>
+          <span class="phone-text">018-3161-7318</span>
+        </div>
+      </div>
+
+      <div class="customer-zone">
+        <div class="cust-name">
+          <svg class="icon-user" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+          <span class="truncate">Nazneen Akhter</span>
+          <span class="order-tag">AR-1006341</span>
+        </div>
+        <div class="cust-addr">
+          <svg class="icon-pin" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          <span class="addr-text">Lakshmipur Madhyapara, Kuliarchar, Kishoreganj, Kuliarchar, Kishoreganj</span>
+        </div>
+      </div>
+
+      <div class="pack-zone">
+        <div class="product-title">
+          <svg class="icon-box" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 7l-8-4-8 4v10l8 4 8-4V7zm-8-2.23L17.54 8 12 10.77 6.46 8 12 4.77zM6 9.58l5 2.5v7.34l-5-2.5V9.58zm7 9.84v-7.34l5-2.5v7.34l-5 2.5z"/>
+          </svg>
+          <span class="prod-text">Misty Pant Diaper (4 Pcs)</span>
+        </div>
+        <div class="size-cod-row">
+          <div class="size-col">
+            <span class="size-badge">SIZE: M</span>
+            <span class="emp-tag">Rana Hamid (Dhaka Hub)</span>
+          </div>
+          <div class="cod-amount">৳ 650</div>
+        </div>
+        
+      </div>
+
+      <div class="courier-zone">
+        <div class="courier-left">
+          <div class="courier-title">
+            <span class="provider">PATHAO</span>
+            <span class="hub-tag">DHAKA HUB</span>
+          </div>
+          <div class="cid-code font-mono">DM281026P9DY4D</div>
+          <div class="barcode-container">
+            <svg class="barcode-svg" id="bc-014"></svg>
+          </div>
+        </div>
+        <div class="qr-box">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https%3A%2F%2Fhermes.pathao.com%2Ftracking%3Fconsignment_id%3DDM281026P9DY4D" class="qr-img" alt="QR"/>
+          <span class="qr-label">SCAN</span>
+        </div>
+      </div>
+    </div>
+  
+    <div class="sticker-card" data-serial="015" data-cid="DM2810266X9QXV" data-phone="01329986850" data-size="M" data-emp="Rana Hamid (Dhaka Hub)">
+      <div class="card-header">
+        <div class="brand-group">
+          <span class="serial-badge font-mono font-bold">#015</span>
+          <div class="brand-col">
+            <span class="brand-text">MISTY</span>
+            <span class="brand-text">BABY SHOP</span>
+          </div>
+        </div>
+        <div class="phone-pill">
+          <svg class="phone-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+          </svg>
+          <span class="phone-text">013-2998-6850</span>
+        </div>
+      </div>
+
+      <div class="customer-zone">
+        <div class="cust-name">
+          <svg class="icon-user" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+          <span class="truncate">Shipan Mia</span>
+          <span class="order-tag">AR-1006342</span>
+        </div>
+        <div class="cust-addr">
+          <svg class="icon-pin" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          <span class="addr-text">Keunda, Chunarughat, Habiganj, Chunarughat, Habiganj</span>
+        </div>
+      </div>
+
+      <div class="pack-zone">
+        <div class="product-title">
+          <svg class="icon-box" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 7l-8-4-8 4v10l8 4 8-4V7zm-8-2.23L17.54 8 12 10.77 6.46 8 12 4.77zM6 9.58l5 2.5v7.34l-5-2.5V9.58zm7 9.84v-7.34l5-2.5v7.34l-5 2.5z"/>
+          </svg>
+          <span class="prod-text">Misty Pant Diaper (3 Pcs)</span>
+        </div>
+        <div class="size-cod-row">
+          <div class="size-col">
+            <span class="size-badge">SIZE: M</span>
+            <span class="emp-tag">Rana Hamid (Dhaka Hub)</span>
+          </div>
+          <div class="cod-amount">৳ 499</div>
+        </div>
+        
+      </div>
+
+      <div class="courier-zone">
+        <div class="courier-left">
+          <div class="courier-title">
+            <span class="provider">PATHAO</span>
+            <span class="hub-tag">DHAKA HUB</span>
+          </div>
+          <div class="cid-code font-mono">DM2810266X9QXV</div>
+          <div class="barcode-container">
+            <svg class="barcode-svg" id="bc-015"></svg>
+          </div>
+        </div>
+        <div class="qr-box">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https%3A%2F%2Fhermes.pathao.com%2Ftracking%3Fconsignment_id%3DDM2810266X9QXV" class="qr-img" alt="QR"/>
+          <span class="qr-label">SCAN</span>
+        </div>
+      </div>
+    </div>
+  
+</div>
+</div>
+<div class="sheet" id="sheet-2">
+<div class="grid-container">
+
+    <div class="sticker-card" data-serial="016" data-cid="DM281026HT9XBT" data-phone="01821377613" data-size="XL" data-emp="Rana Hamid (Dhaka Hub)">
+      <div class="card-header">
+        <div class="brand-group">
+          <span class="serial-badge font-mono font-bold">#016</span>
+          <div class="brand-col">
+            <span class="brand-text">MISTY</span>
+            <span class="brand-text">BABY SHOP</span>
+          </div>
+        </div>
+        <div class="phone-pill">
+          <svg class="phone-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+          </svg>
+          <span class="phone-text">018-2137-7613</span>
+        </div>
+      </div>
+
+      <div class="customer-zone">
+        <div class="cust-name">
+          <svg class="icon-user" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+          <span class="truncate">Sampa</span>
+          <span class="order-tag">AR-1006343</span>
+        </div>
+        <div class="cust-addr">
+          <svg class="icon-pin" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          <span class="addr-text">Fasiyatala, Enayetnagar, Kalkini, Madaripur, Kalkini Thana, Madaripur</span>
+        </div>
+      </div>
+
+      <div class="pack-zone">
+        <div class="product-title">
+          <svg class="icon-box" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 7l-8-4-8 4v10l8 4 8-4V7zm-8-2.23L17.54 8 12 10.77 6.46 8 12 4.77zM6 9.58l5 2.5v7.34l-5-2.5V9.58zm7 9.84v-7.34l5-2.5v7.34l-5 2.5z"/>
+          </svg>
+          <span class="prod-text">Misty Pant Diaper (3 Pcs)</span>
+        </div>
+        <div class="size-cod-row">
+          <div class="size-col">
+            <span class="size-badge">SIZE: XL</span>
+            <span class="emp-tag">Rana Hamid (Dhaka Hub)</span>
+          </div>
+          <div class="cod-amount">৳ 499</div>
+        </div>
+        
+      </div>
+
+      <div class="courier-zone">
+        <div class="courier-left">
+          <div class="courier-title">
+            <span class="provider">PATHAO</span>
+            <span class="hub-tag">DHAKA HUB</span>
+          </div>
+          <div class="cid-code font-mono">DM281026HT9XBT</div>
+          <div class="barcode-container">
+            <svg class="barcode-svg" id="bc-016"></svg>
+          </div>
+        </div>
+        <div class="qr-box">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https%3A%2F%2Fhermes.pathao.com%2Ftracking%3Fconsignment_id%3DDM281026HT9XBT" class="qr-img" alt="QR"/>
+          <span class="qr-label">SCAN</span>
+        </div>
+      </div>
+    </div>
+  
+    <div class="sticker-card" data-serial="017" data-cid="DM2810264H6R7H" data-phone="01748761616" data-size="3 L, 3 M" data-emp="Rana Hamid (Dhaka Hub)">
+      <div class="card-header">
+        <div class="brand-group">
+          <span class="serial-badge font-mono font-bold">#017</span>
+          <div class="brand-col">
+            <span class="brand-text">MISTY</span>
+            <span class="brand-text">BABY SHOP</span>
+          </div>
+        </div>
+        <div class="phone-pill">
+          <svg class="phone-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+          </svg>
+          <span class="phone-text">017-4876-1616</span>
+        </div>
+      </div>
+
+      <div class="customer-zone">
+        <div class="cust-name">
+          <svg class="icon-user" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+          <span class="truncate">Rabeya Islam</span>
+          <span class="order-tag">AR-1006344</span>
+        </div>
+        <div class="cust-addr">
+          <svg class="icon-pin" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          <span class="addr-text">Enayetpur, Sirajganj, Belkuchi, Sirajganj</span>
+        </div>
+      </div>
+
+      <div class="pack-zone">
+        <div class="product-title">
+          <svg class="icon-box" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 7l-8-4-8 4v10l8 4 8-4V7zm-8-2.23L17.54 8 12 10.77 6.46 8 12 4.77zM6 9.58l5 2.5v7.34l-5-2.5V9.58zm7 9.84v-7.34l5-2.5v7.34l-5 2.5z"/>
+          </svg>
+          <span class="prod-text">Misty Pant Diaper (6 Pcs)</span>
+        </div>
+        <div class="size-cod-row">
+          <div class="size-col">
+            <span class="size-badge">SIZE: 3 L, 3 M</span>
+            <span class="emp-tag">Rana Hamid (Dhaka Hub)</span>
+          </div>
+          <div class="cod-amount">৳ 899</div>
+        </div>
+        <div style="font-size: 10px; color: #dc2626; font-weight: 700; margin-top: 2px;">📌 3 Pcs L + 3 Pcs M</div>
+      </div>
+
+      <div class="courier-zone">
+        <div class="courier-left">
+          <div class="courier-title">
+            <span class="provider">PATHAO</span>
+            <span class="hub-tag">DHAKA HUB</span>
+          </div>
+          <div class="cid-code font-mono">DM2810264H6R7H</div>
+          <div class="barcode-container">
+            <svg class="barcode-svg" id="bc-017"></svg>
+          </div>
+        </div>
+        <div class="qr-box">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https%3A%2F%2Fhermes.pathao.com%2Ftracking%3Fconsignment_id%3DDM2810264H6R7H" class="qr-img" alt="QR"/>
+          <span class="qr-label">SCAN</span>
+        </div>
+      </div>
+    </div>
+  
+    <div class="sticker-card" data-serial="018" data-cid="DM2810266ERXNA" data-phone="01346312180" data-size="S" data-emp="Rana Hamid (Dhaka Hub)">
+      <div class="card-header">
+        <div class="brand-group">
+          <span class="serial-badge font-mono font-bold">#018</span>
+          <div class="brand-col">
+            <span class="brand-text">MISTY</span>
+            <span class="brand-text">BABY SHOP</span>
+          </div>
+        </div>
+        <div class="phone-pill">
+          <svg class="phone-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+          </svg>
+          <span class="phone-text">013-4631-2180</span>
+        </div>
+      </div>
+
+      <div class="customer-zone">
+        <div class="cust-name">
+          <svg class="icon-user" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+          <span class="truncate">Barek</span>
+          <span class="order-tag">AR-1006345</span>
+        </div>
+        <div class="cust-addr">
+          <svg class="icon-pin" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          <span class="addr-text">Jannati More, East Side of Andharijhar Bazar, Bhurungamari, Kurigram, Bhurungamari, Kurigram</span>
+        </div>
+      </div>
+
+      <div class="pack-zone">
+        <div class="product-title">
+          <svg class="icon-box" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 7l-8-4-8 4v10l8 4 8-4V7zm-8-2.23L17.54 8 12 10.77 6.46 8 12 4.77zM6 9.58l5 2.5v7.34l-5-2.5V9.58zm7 9.84v-7.34l5-2.5v7.34l-5 2.5z"/>
+          </svg>
+          <span class="prod-text">Misty Pant Diaper (4 Pcs)</span>
+        </div>
+        <div class="size-cod-row">
+          <div class="size-col">
+            <span class="size-badge">SIZE: S</span>
+            <span class="emp-tag">Rana Hamid (Dhaka Hub)</span>
+          </div>
+          <div class="cod-amount">৳ 600</div>
+        </div>
+        <div style="font-size: 10px; color: #dc2626; font-weight: 700; margin-top: 2px;">📌 Alt: 01318851825</div>
+      </div>
+
+      <div class="courier-zone">
+        <div class="courier-left">
+          <div class="courier-title">
+            <span class="provider">PATHAO</span>
+            <span class="hub-tag">DHAKA HUB</span>
+          </div>
+          <div class="cid-code font-mono">DM2810266ERXNA</div>
+          <div class="barcode-container">
+            <svg class="barcode-svg" id="bc-018"></svg>
+          </div>
+        </div>
+        <div class="qr-box">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https%3A%2F%2Fhermes.pathao.com%2Ftracking%3Fconsignment_id%3DDM2810266ERXNA" class="qr-img" alt="QR"/>
+          <span class="qr-label">SCAN</span>
+        </div>
+      </div>
+    </div>
+  
+    <div class="sticker-card" data-serial="019" data-cid="DM281026BBT343" data-phone="01758837656" data-size="M" data-emp="Rana Hamid (Dhaka Hub)">
+      <div class="card-header">
+        <div class="brand-group">
+          <span class="serial-badge font-mono font-bold">#019</span>
+          <div class="brand-col">
+            <span class="brand-text">MISTY</span>
+            <span class="brand-text">BABY SHOP</span>
+          </div>
+        </div>
+        <div class="phone-pill">
+          <svg class="phone-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+          </svg>
+          <span class="phone-text">017-5883-7656</span>
+        </div>
+      </div>
+
+      <div class="customer-zone">
+        <div class="cust-name">
+          <svg class="icon-user" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+          <span class="truncate">Reza</span>
+          <span class="order-tag">AR-1006346</span>
+        </div>
+        <div class="cust-addr">
+          <svg class="icon-pin" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          <span class="addr-text">Chakkanu, Haripur, Shibganj, Bogra, Shibganj, Bogra</span>
+        </div>
+      </div>
+
+      <div class="pack-zone">
+        <div class="product-title">
+          <svg class="icon-box" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 7l-8-4-8 4v10l8 4 8-4V7zm-8-2.23L17.54 8 12 10.77 6.46 8 12 4.77zM6 9.58l5 2.5v7.34l-5-2.5V9.58zm7 9.84v-7.34l5-2.5v7.34l-5 2.5z"/>
+          </svg>
+          <span class="prod-text">Misty Pant Diaper (3 Pcs)</span>
+        </div>
+        <div class="size-cod-row">
+          <div class="size-col">
+            <span class="size-badge">SIZE: M</span>
+            <span class="emp-tag">Rana Hamid (Dhaka Hub)</span>
+          </div>
+          <div class="cod-amount">৳ 499</div>
+        </div>
+        
+      </div>
+
+      <div class="courier-zone">
+        <div class="courier-left">
+          <div class="courier-title">
+            <span class="provider">PATHAO</span>
+            <span class="hub-tag">DHAKA HUB</span>
+          </div>
+          <div class="cid-code font-mono">DM281026BBT343</div>
+          <div class="barcode-container">
+            <svg class="barcode-svg" id="bc-019"></svg>
+          </div>
+        </div>
+        <div class="qr-box">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https%3A%2F%2Fhermes.pathao.com%2Ftracking%3Fconsignment_id%3DDM281026BBT343" class="qr-img" alt="QR"/>
+          <span class="qr-label">SCAN</span>
+        </div>
+      </div>
+    </div>
+  
+    <div class="sticker-card" data-serial="020" data-cid="DM281026BVJ3B6" data-phone="01714704568" data-size="M" data-emp="Rana Hamid (Dhaka Hub)">
+      <div class="card-header">
+        <div class="brand-group">
+          <span class="serial-badge font-mono font-bold">#020</span>
+          <div class="brand-col">
+            <span class="brand-text">MISTY</span>
+            <span class="brand-text">BABY SHOP</span>
+          </div>
+        </div>
+        <div class="phone-pill">
+          <svg class="phone-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+          </svg>
+          <span class="phone-text">017-1470-4568</span>
+        </div>
+      </div>
+
+      <div class="customer-zone">
+        <div class="cust-name">
+          <svg class="icon-user" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+          <span class="truncate">Antar</span>
+          <span class="order-tag">AR-1006347</span>
+        </div>
+        <div class="cust-addr">
+          <svg class="icon-pin" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          <span class="addr-text">Adarvita, Madarganj, Jamalpur, Madarganj, Jamalpur</span>
+        </div>
+      </div>
+
+      <div class="pack-zone">
+        <div class="product-title">
+          <svg class="icon-box" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 7l-8-4-8 4v10l8 4 8-4V7zm-8-2.23L17.54 8 12 10.77 6.46 8 12 4.77zM6 9.58l5 2.5v7.34l-5-2.5V9.58zm7 9.84v-7.34l5-2.5v7.34l-5 2.5z"/>
+          </svg>
+          <span class="prod-text">Misty Pant Diaper (6 Pcs)</span>
+        </div>
+        <div class="size-cod-row">
+          <div class="size-col">
+            <span class="size-badge">SIZE: M</span>
+            <span class="emp-tag">Rana Hamid (Dhaka Hub)</span>
+          </div>
+          <div class="cod-amount">৳ 900</div>
+        </div>
+        
+      </div>
+
+      <div class="courier-zone">
+        <div class="courier-left">
+          <div class="courier-title">
+            <span class="provider">PATHAO</span>
+            <span class="hub-tag">DHAKA HUB</span>
+          </div>
+          <div class="cid-code font-mono">DM281026BVJ3B6</div>
+          <div class="barcode-container">
+            <svg class="barcode-svg" id="bc-020"></svg>
+          </div>
+        </div>
+        <div class="qr-box">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https%3A%2F%2Fhermes.pathao.com%2Ftracking%3Fconsignment_id%3DDM281026BVJ3B6" class="qr-img" alt="QR"/>
+          <span class="qr-label">SCAN</span>
+        </div>
+      </div>
+    </div>
+  
+</div>
+</div>
+
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      const cards = [{"serial":"001","orderId":1006328,"orderNumber":"AR-1006328","cid":"DM281026YZ2HTT","name":"A. Mannan","phone":"019-7962-0343","rawPhone":"01979620343","address":"Bonar Para, Saghata, Gaibandha, Saghata, Gaibandha","product":"Misty Pant Diaper (3 Pcs)","size":"M","emp":"Rana Hamid (Dhaka Hub)","cod":499,"notes":""},{"serial":"002","orderId":1006329,"orderNumber":"AR-1006329","cid":"DM281026L97HJQ","name":"Adar","phone":"013-0005-0224","rawPhone":"01300050224","address":"Tarashail, Chauddagram, Comilla, Chauddagram, Cumilla","product":"Misty Pant Diaper (3 Pcs)","size":"L","emp":"Rana Hamid (Dhaka Hub)","cod":499,"notes":""},{"serial":"003","orderId":1006330,"orderNumber":"AR-1006330","cid":"DM281026UELL4M","name":"Shuaib Alam","phone":"019-0770-5105","rawPhone":"01907705105","address":"Uttar Mazhair, Palash, Bishwambharpur, Sunamganj, Bishwamvarpur, Sunamganj","product":"Misty Pant Diaper (3 Pcs)","size":"L","emp":"Rana Hamid (Dhaka Hub)","cod":499,"notes":""},{"serial":"004","orderId":1006331,"orderNumber":"AR-1006331","cid":"DM2810263ZWW2N","name":"Jannati","phone":"018-5263-6165","rawPhone":"01852636165","address":"Dhepa Majhai, Majhai, Pangsha, Rajbari, Pangsha, Rajbari","product":"Misty Pant Diaper (3 Pcs)","size":"M","emp":"Rana Hamid (Dhaka Hub)","cod":499,"notes":""},{"serial":"005","orderId":1006332,"orderNumber":"AR-1006332","cid":"DM281026BHFMTB","name":"Sahin Ahmed","phone":"017-2287-7114","rawPhone":"01722877114","address":"Balaganj Bazar, Balaganj, Sylhet, Balaganj, Sylhet","product":"Misty Pant Diaper (3 Pcs)","size":"M","emp":"Rana Hamid (Dhaka Hub)","cod":499,"notes":""},{"serial":"006","orderId":1006333,"orderNumber":"AR-1006333","cid":"DM2810269SJQXW","name":"Babul","phone":"017-2166-7328","rawPhone":"01721667328","address":"Sapmara, Ghagtia, Raipura, Narsingdi, Raipura South, Narsingdi","product":"Misty Pant Diaper (3 Pcs)","size":"L","emp":"Rana Hamid (Dhaka Hub)","cod":499,"notes":""},{"serial":"007","orderId":1006334,"orderNumber":"AR-1006334","cid":"DM281026BAR6ZB","name":"Firoz Talukder","phone":"013-0193-1363","rawPhone":"01301931363","address":"Chitolmary Bazar, Bismillah Medical Hall, Chitolmary, Bagerhat, Chitalmari, Bagerhat","product":"Misty Pant Diaper (3 Pcs)","size":"S","emp":"Rana Hamid (Dhaka Hub)","cod":499,"notes":""},{"serial":"008","orderId":1006335,"orderNumber":"AR-1006335","cid":"DM2810266MZ7U8","name":"Shefa Soltana","phone":"014-0301-6418","rawPhone":"01403016418","address":"Chhnua Matabbar Para, Bashkhali, Chattogram, Bashkhali, Chittagong","product":"Misty Button Diaper (3 Pcs)","size":"L","emp":"Rana Hamid (Dhaka Hub)","cod":650,"notes":"৩ পিস বাটন ডায়াপার"},{"serial":"009","orderId":1006336,"orderNumber":"AR-1006336","cid":"DM281026B44LKA","name":"Sirajul Islam","phone":"016-4590-2742","rawPhone":"01645902742","address":"Khabuliya, Mahomudpur, Melandaha, Jamalpur, Melandaha, Jamalpur","product":"Misty Pant Diaper (3 Pcs)","size":"M","emp":"Rana Hamid (Dhaka Hub)","cod":499,"notes":""},{"serial":"010","orderId":1006337,"orderNumber":"AR-1006337","cid":"DM281026R5VMRA","name":"Jubayer","phone":"018-9726-3813","rawPhone":"01897263813","address":"Thankhali Bazar, Ukhiya, Cox's Bazar, Ukhia, Cox's Bazar","product":"Misty Pant Diaper (3 Pcs)","size":"L","emp":"Rana Hamid (Dhaka Hub)","cod":499,"notes":""},{"serial":"011","orderId":1006338,"orderNumber":"AR-1006338","cid":"DM281026BLBRDU","name":"Shamima sultana","phone":"017-2384-5607","rawPhone":"01723845607","address":"Chithulia, Goshainbari, Dhunat, Bogura, Dhunat, Bogra","product":"Misty Pant Diaper (3 Pcs)","size":"M","emp":"Rana Hamid (Dhaka Hub)","cod":499,"notes":""},{"serial":"012","orderId":1006339,"orderNumber":"AR-1006339","cid":"DM28102672ZRB4","name":"Fahim","phone":"018-5089-1095","rawPhone":"01850891095","address":"Aquya moral para parimari School, Mymensingh, Mymensingh Sadar, Mymensingh","product":"Misty Pant Diaper (3 Pcs)","size":"M","emp":"Rana Hamid (Dhaka Hub)","cod":499,"notes":""},{"serial":"013","orderId":1006340,"orderNumber":"AR-1006340","cid":"DM281026ZKJ85V","name":"Fatema Khanam","phone":"014-0927-3062","rawPhone":"01409273062","address":"Chandra Dighalia, Gopalganj, Gopalganj Sadar, Gopalgonj","product":"Misty Pant Diaper (6 Pcs)","size":"L","emp":"Rana Hamid (Dhaka Hub)","cod":899,"notes":""},{"serial":"014","orderId":1006341,"orderNumber":"AR-1006341","cid":"DM281026P9DY4D","name":"Nazneen Akhter","phone":"018-3161-7318","rawPhone":"01831617318","address":"Lakshmipur Madhyapara, Kuliarchar, Kishoreganj, Kuliarchar, Kishoreganj","product":"Misty Pant Diaper (4 Pcs)","size":"M","emp":"Rana Hamid (Dhaka Hub)","cod":650,"notes":""},{"serial":"015","orderId":1006342,"orderNumber":"AR-1006342","cid":"DM2810266X9QXV","name":"Shipan Mia","phone":"013-2998-6850","rawPhone":"01329986850","address":"Keunda, Chunarughat, Habiganj, Chunarughat, Habiganj","product":"Misty Pant Diaper (3 Pcs)","size":"M","emp":"Rana Hamid (Dhaka Hub)","cod":499,"notes":""},{"serial":"016","orderId":1006343,"orderNumber":"AR-1006343","cid":"DM281026HT9XBT","name":"Sampa","phone":"018-2137-7613","rawPhone":"01821377613","address":"Fasiyatala, Enayetnagar, Kalkini, Madaripur, Kalkini Thana, Madaripur","product":"Misty Pant Diaper (3 Pcs)","size":"XL","emp":"Rana Hamid (Dhaka Hub)","cod":499,"notes":""},{"serial":"017","orderId":1006344,"orderNumber":"AR-1006344","cid":"DM2810264H6R7H","name":"Rabeya Islam","phone":"017-4876-1616","rawPhone":"01748761616","address":"Enayetpur, Sirajganj, Belkuchi, Sirajganj","product":"Misty Pant Diaper (6 Pcs)","size":"3 L, 3 M","emp":"Rana Hamid (Dhaka Hub)","cod":899,"notes":"3 Pcs L + 3 Pcs M"},{"serial":"018","orderId":1006345,"orderNumber":"AR-1006345","cid":"DM2810266ERXNA","name":"Barek","phone":"013-4631-2180","rawPhone":"01346312180","address":"Jannati More, East Side of Andharijhar Bazar, Bhurungamari, Kurigram, Bhurungamari, Kurigram","product":"Misty Pant Diaper (4 Pcs)","size":"S","emp":"Rana Hamid (Dhaka Hub)","cod":600,"notes":"Alt: 01318851825"},{"serial":"019","orderId":1006346,"orderNumber":"AR-1006346","cid":"DM281026BBT343","name":"Reza","phone":"017-5883-7656","rawPhone":"01758837656","address":"Chakkanu, Haripur, Shibganj, Bogra, Shibganj, Bogra","product":"Misty Pant Diaper (3 Pcs)","size":"M","emp":"Rana Hamid (Dhaka Hub)","cod":499,"notes":""},{"serial":"020","orderId":1006347,"orderNumber":"AR-1006347","cid":"DM281026BVJ3B6","name":"Antar","phone":"017-1470-4568","rawPhone":"01714704568","address":"Adarvita, Madarganj, Jamalpur, Madarganj, Jamalpur","product":"Misty Pant Diaper (6 Pcs)","size":"M","emp":"Rana Hamid (Dhaka Hub)","cod":900,"notes":""}];
+      cards.forEach(c => {
+        try {
+          JsBarcode('#bc-' + c.serial, c.cid, {
+            format: 'CODE128',
+            width: 1.6,
+            height: 48,
+            displayValue: false,
+            margin: 0
+          });
+        } catch(e) {
+          console.error('JsBarcode Error:', e);
+        }
+      });
+    });
+  </script>
+</body>
+</html>

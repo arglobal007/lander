@@ -92,9 +92,17 @@ $landingTitle = htmlspecialchars($rawLpTitle !== '' ? $rawLpTitle : 'Assigned Pa
                     </button>
                     <?php endif; ?>
                 </div>
+                <?php if (!empty($meta['district'])): ?>
+                <div class="mt-1.5 flex items-center gap-1">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-black bg-rose-50 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 shadow-2xs">
+                        <i class="fas fa-location-dot text-[9px] text-rose-500"></i>
+                        <?= htmlspecialchars($meta['district']) ?><?= (!empty($meta['thana']) && $meta['thana'] !== 'সদর') ? ' › ' . htmlspecialchars($meta['thana']) : '' ?>
+                    </span>
+                </div>
+                <?php endif; ?>
                 <?php if (!empty($meta['clean_address'])): ?>
-                <p class="text-[11px] text-gray-600 dark:text-slate-300 mt-1 leading-snug flex items-start gap-1">
-                    <i class="fas fa-map-marker-alt text-rose-500 mt-0.5 shrink-0 text-[10px]"></i>
+                <p class="text-xs text-slate-800 dark:text-slate-200 font-medium mt-1 leading-relaxed flex items-start gap-1">
+                    <i class="fas fa-map-marker-alt text-rose-500 mt-1 shrink-0 text-[10px]"></i>
                     <span class="break-words"><?= htmlspecialchars($meta['clean_address']) ?></span>
                 </p>
                 <?php endif; ?>

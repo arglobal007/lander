@@ -48,8 +48,9 @@
 
         const highlightKpiCard = (status, isToday = false) => {
             document.querySelectorAll('.kpi-card').forEach(el => el.classList.remove('ring-2', 'ring-indigo-500', 'shadow-md', 'scale-[1.02]'));
+            const st = (status === 'pending') ? 'new' : status;
             const sel = isToday ? '.kpi-card[data-kpi-target="today"], .kpi-card[onclick*="true"]'
-                : (status === 'all' ? '.kpi-card[data-kpi-target="all"], .kpi-card[onclick*="\'all\'"]' : `.kpi-card[data-kpi-target="${status}"], .kpi-card[onclick*="'${status}'"]`);
+                : (st === 'all' ? '.kpi-card[data-kpi-target="all"], .kpi-card[onclick*="\'all\'"]' : `.kpi-card[data-kpi-target="${st}"], .kpi-card[data-kpi-target="${status}"], .kpi-card[onclick*="'${st}'"], .kpi-card[onclick*="'${status}'"]`);
             document.querySelector(sel)?.classList.add('ring-2', 'ring-indigo-500', 'shadow-md', 'scale-[1.02]');
         };
 

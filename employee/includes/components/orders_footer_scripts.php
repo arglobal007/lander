@@ -28,6 +28,7 @@ declare(strict_types=1);
 <script src="assets/js/employee_dashboard.js?v=<?= BABY_KATHA_APP_VER ?>"></script>
 <script src="assets/js/modules/employee_bulk_dispatch.js?v=<?= BABY_KATHA_APP_VER ?>"></script>
 <script src="assets/js/modules/employee_instant_nav.js?v=<?= BABY_KATHA_APP_VER ?>"></script>
+<script src="assets/js/modules/employee_orders_turbo.js?v=<?= BABY_KATHA_APP_VER ?>"></script>
 <script>
     document.addEventListener('DOMContentLoaded', () => {
         const sp = new URLSearchParams(window.location.search);

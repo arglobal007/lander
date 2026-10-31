@@ -28,13 +28,13 @@
             if (['pending', 'in_review', 'pickup_requested', 'order_placed', 'created', 'assigned_for_pickup', ''].includes(cs)) {
                 return {
                     stage: 'pickup_requested',
-                    label: 'Pickup Requested (পিকআপ পেন্ডিং)',
+                    label: 'Pickup Requested (পিকআপ রিকোয়েস্ট)',
                     badge: 'bg-amber-100 text-amber-900 border border-amber-300',
                     icon: 'fa-box-archive',
                     brand,
                     is_pickup_pending: true,
                     can_cancel_pickup: true,
-                    title: `🔒 ${brand} (#${order?.consignment_id || ''}) - পিকআপ পেন্ডিং (রাইডার এখনও নেয়নি, বাতিলযোগ্য) - ক্লিক করে ট্র্যাকিং বা বাতিল করুন`
+                    title: `🔒 ${brand} (#${order?.consignment_id || ''}) - পিকআপ রিকোয়েস্ট (রাইডার এখনও নেয়নি, বাতিলযোগ্য) - ক্লিক করে ট্র্যাকিং বা বাতিল করুন`
                 };
             }
 

@@ -57,7 +57,14 @@ class InboxService
 
         $stmt = $pdo->prepare($sql . " ORDER BY c.last_message_at DESC LIMIT 100");
         $stmt->execute($params);
-        return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        if (empty($rows) && $status === 'open' && $channel === 'all' && $search === '') {
+            require_once __DIR__ . '/inbox_seed_service.php';
+            InboxSeedService::seedStarterConversations($pdo, $tenantId);
+            $stmt->execute($params);
+            $rows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        }
+        return $rows;
     }
 
     public static function getMessages(PDO $pdo, int $tenantId, int $conversationId): array

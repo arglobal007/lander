@@ -26,7 +26,7 @@ if (!function_exists('lander_orders_parse_filters')) {
         
         // Mapping aliases to DB keys
         $aliases = [
-            'new' => 'pending',
+            'pending' => 'new',
             'cancelled' => 'canceled',
             'cancel' => 'canceled',
             'return' => 'returned',

@@ -1868,5 +1868,211 @@
             "zone_id": 129,
             "zone_name": "Kushtia Sadar"
         }
+    ],
+    "5": [
+        {
+            "zone_id": 2019,
+            "zone_name": "Adarsha Sadar"
+        },
+        {
+            "zone_id": 2139,
+            "zone_name": "Bagmaranorth"
+        },
+        {
+            "zone_id": 2140,
+            "zone_name": "Bagmara South"
+        },
+        {
+            "zone_id": 2258,
+            "zone_name": "Bakoi"
+        },
+        {
+            "zone_id": 2931,
+            "zone_name": "Barashalghar"
+        },
+        {
+            "zone_id": 534,
+            "zone_name": "Barura"
+        },
+        {
+            "zone_id": 738,
+            "zone_name": "Batakandi"
+        },
+        {
+            "zone_id": 2236,
+            "zone_name": "Belghar south"
+        },
+        {
+            "zone_id": 2218,
+            "zone_name": "Belghar Uttor"
+        },
+        {
+            "zone_id": 2261,
+            "zone_name": "Bhuloin North"
+        },
+        {
+            "zone_id": 91,
+            "zone_name": "B.Para"
+        },
+        {
+            "zone_id": 92,
+            "zone_name": "B. Para - Burichang"
+        },
+        {
+            "zone_id": 98,
+            "zone_name": "Chandina"
+        },
+        {
+            "zone_id": 2134,
+            "zone_name": "chandina bazar"
+        },
+        {
+            "zone_id": 97,
+            "zone_name": "Chauddagram"
+        },
+        {
+            "zone_id": 1497,
+            "zone_name": "Chayfullakandi"
+        },
+        {
+            "zone_id": 732,
+            "zone_name": "Comilla Companigonj"
+        },
+        {
+            "zone_id": 741,
+            "zone_name": "Cumilla Cantonment"
+        },
+        {
+            "zone_id": 93,
+            "zone_name": "Cumilla Sadar"
+        },
+        {
+            "zone_id": 734,
+            "zone_name": "Cumilla Sadar Dakkhin"
+        },
+        {
+            "zone_id": 545,
+            "zone_name": "Daudkandi"
+        },
+        {
+            "zone_id": 1528,
+            "zone_name": "Delivery Cumilla City A"
+        },
+        {
+            "zone_id": 1529,
+            "zone_name": "Delivery Cumilla City B"
+        },
+        {
+            "zone_id": 99,
+            "zone_name": "Devidwar"
+        },
+        {
+            "zone_id": 736,
+            "zone_name": "Eliotgonj"
+        },
+        {
+            "zone_id": 1496,
+            "zone_name": "Farry Ghat"
+        },
+        {
+            "zone_id": 737,
+            "zone_name": "Gouripur"
+        },
+        {
+            "zone_id": 96,
+            "zone_name": "Homna"
+        },
+        {
+            "zone_id": 2020,
+            "zone_name": "Kangshanagar"
+        },
+        {
+            "zone_id": 731,
+            "zone_name": "Kotbari"
+        },
+        {
+            "zone_id": 2135,
+            "zone_name": "Kutumpur"
+        },
+        {
+            "zone_id": 94,
+            "zone_name": "Laksam"
+        },
+        {
+            "zone_id": 735,
+            "zone_name": "Lalmai"
+        },
+        {
+            "zone_id": 2132,
+            "zone_name": "Madaiya Bazar"
+        },
+        {
+            "zone_id": 740,
+            "zone_name": "Meghna"
+        },
+        {
+            "zone_id": 552,
+            "zone_name": "Mia-Bazar"
+        },
+        {
+            "zone_id": 733,
+            "zone_name": "Monohorgonj"
+        },
+        {
+            "zone_id": 2034,
+            "zone_name": "Moynamoti"
+        },
+        {
+            "zone_id": 103,
+            "zone_name": "Muddafarganj"
+        },
+        {
+            "zone_id": 553,
+            "zone_name": "Muradnagar"
+        },
+        {
+            "zone_id": 95,
+            "zone_name": "Nangolkot"
+        },
+        {
+            "zone_id": 2021,
+            "zone_name": "Nimshar"
+        },
+        {
+            "zone_id": 2259,
+            "zone_name": "Perul North"
+        },
+        {
+            "zone_id": 2260,
+            "zone_name": "Perul South"
+        },
+        {
+            "zone_id": 2755,
+            "zone_name": "rajameher"
+        },
+        {
+            "zone_id": 2933,
+            "zone_name": "Rasulpur"
+        },
+        {
+            "zone_id": 1494,
+            "zone_name": "Ruposhdi"
+        },
+        {
+            "zone_id": 1495,
+            "zone_name": "Sonarampur"
+        },
+        {
+            "zone_id": 2455,
+            "zone_name": "Sultanpur Union"
+        },
+        {
+            "zone_id": 739,
+            "zone_name": "Titash"
+        },
+        {
+            "zone_id": 2930,
+            "zone_name": "Yousufpur"
+        }
     ]
 }

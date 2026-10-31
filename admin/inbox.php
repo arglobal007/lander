@@ -11,6 +11,16 @@ $tenantId = function_exists('baby_katha_current_tenant_id') ? baby_katha_current
 InboxService::ensureSchema($pdo);
 AiKnowledgeService::ensureSchema($pdo);
 
+// FAANG Instant Hydration: Preload conversations up-front so tabs open in 0ms
+$preloadedConversations = InboxService::getConversations($pdo, $tenantId, ['status' => 'open', 'channel' => 'all']);
+$initialActiveConv = !empty($preloadedConversations) ? $preloadedConversations[0] : null;
+$preloadedMessages = [];
+$preloadedDossier = [];
+if ($initialActiveConv) {
+    $preloadedMessages = InboxService::getMessages($pdo, $tenantId, (int)$initialActiveConv['id']);
+    $preloadedDossier = InboxService::getCustomerDossier($pdo, $tenantId, $initialActiveConv['customer_phone'] ?? null, (int)$initialActiveConv['id']);
+}
+
 $pageTitle = 'Omni Inbox (সব ইনবক্স এক জায়গায়) | Admin';
 require_once __DIR__ . '/includes/header.php';
 ?>
@@ -134,6 +144,15 @@ require_once __DIR__ . '/includes/header.php';
 <?php require_once __DIR__ . '/includes/components/inbox_checkout_modal.php'; ?>
 <?php require_once __DIR__ . '/includes/components/ai_knowledge_modal.php'; ?>
 <?php require_once __DIR__ . '/includes/components/whatsapp_settings_modal.php'; ?>
+
+<script>
+window.PRELOADED_INBOX_DATA = <?= json_encode([
+    'conversations' => $preloadedConversations,
+    'active_conv_id' => $initialActiveConv ? (int)$initialActiveConv['id'] : null,
+    'messages' => $preloadedMessages,
+    'dossier' => $preloadedDossier,
+], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) ?>;
+</script>
 
 <script src="../assets/js/modules/inbox_special_card.js?v=<?= filemtime(__DIR__ . '/../assets/js/modules/inbox_special_card.js') ?: time() ?>"></script>
 <script src="../assets/js/inbox_ui.js?v=<?= filemtime(__DIR__ . '/../assets/js/inbox_ui.js') ?: time() ?>"></script>

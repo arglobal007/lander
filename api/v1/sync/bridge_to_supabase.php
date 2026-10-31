@@ -55,17 +55,30 @@ if ($orderId <= 0) {
     exit;
 }
 
+// 1.1 Tenant Scoping: Target ONLY Misty Rani Shop (tenant_id = 2)
+$orderTenantId = (int)($order['tenant_id'] ?? 1);
+if ($orderTenantId !== 2) {
+    echo json_encode([
+        'success' => true,
+        'skipped' => true,
+        'message' => "Order #{$orderId} belongs to tenant {$orderTenantId}. Only Misty Rani Shop (tenant 2) is mirrored."
+    ]);
+    exit;
+}
+
 // 2. Map Status to Supabase delivery_status
 $statusMap = [
     'pending' => 'pending',
     'confirmed' => 'confirmed',
-    'processing' => 'confirmed',
-    'in transit' => 'confirmed',
-    'dispatched' => 'confirmed',
-    'courier' => 'confirmed',
-    'delivered' => 'confirmed',
-    'cancelled' => 'on_hold',
+    'processing' => 'processing',
+    'in transit' => 'in_transit',
+    'dispatched' => 'shipped',
+    'courier' => 'shipped',
+    'delivered' => 'delivered',
+    'cancelled' => 'cancelled',
+    'canceled' => 'cancelled',
     'on_hold' => 'on_hold',
+    'returned' => 'returned',
 ];
 $rawStatus = strtolower(trim((string)($order['status'] ?? 'pending')));
 $deliveryStatus = $statusMap[$rawStatus] ?? 'pending';
@@ -74,6 +87,18 @@ $deliveryStatus = $statusMap[$rawStatus] ?? 'pending';
 $customer = $order['customer'] ?? [];
 $financials = $order['financials'] ?? [];
 $courier = $order['courier'] ?? [];
+
+$empUserMap = [
+    19 => 'c01e4ca3-197e-450b-a188-5212f81d2524', // Rana Hamid
+    20 => '88bb2e98-cf34-4a30-aec0-c3f00c3c2e9e', // Abdul alim
+    21 => '78228dfb-1e8d-4bd6-9627-88dacd40756a', // ABU HURAYRA
+    28 => 'afe82c11-968c-48e0-b19f-dc8773ed4d18', // Limon mitro
+    32 => '96b7c2aa-bd9b-4de1-bbc1-20a86ec705fe', // HM Maruf Hossain
+    44 => '746d3fff-d882-4778-8a64-95eadc12e894', // Misty Rani Admin
+    53 => 'da500a5d-6d01-4507-86a0-f9a3ea1d82ee', // Biprojit Mitro
+    69 => '3c24efb6-8643-49e0-a5e7-f38da1c3d15f', // Raihan Rana
+    70 => '684921c1-1d45-43da-b44c-f175879f9dde', // Rimon Mitra
+];
 
 $orderRecord = [
     'business_id' => $TARGET_BUSINESS_ID,
@@ -89,6 +114,11 @@ $orderRecord = [
     'courier_consignment_id' => (string)($courier['consignment_id'] ?? ''),
     'order_source' => 'website',
 ];
+
+$assignedEmpId = (int)($order['assigned_employee_id'] ?? 0);
+if ($assignedEmpId > 0 && isset($empUserMap[$assignedEmpId])) {
+    $orderRecord['employee_id'] = $empUserMap[$assignedEmpId];
+}
 
 if (!empty($order['order_date'])) {
     $orderRecord['order_date'] = date('c', strtotime((string)$order['order_date']));

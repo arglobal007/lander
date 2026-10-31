@@ -73,6 +73,12 @@ if (!function_exists('lander_assign_employees_to_landing')) {
                 return ['success' => false, 'message' => 'এই ল্যান্ডিং পেজটি এই স্টোরের তালিকায় নেই।'];
             }
 
+            // Capture previously assigned employees before wipe
+            $phLp = implode(',', array_fill(0, count($landingPageIds), '?'));
+            $prevEmpStmt = $pdo->prepare("SELECT DISTINCT employee_id FROM landing_page_assignments WHERE landing_page_id IN ($phLp)");
+            $prevEmpStmt->execute($landingPageIds);
+            $prevEmpIds = array_map('intval', $prevEmpStmt->fetchAll(PDO::FETCH_COLUMN) ?: []);
+
             foreach ($landingPageIds as $lpId) {
                 $del = $pdo->prepare('DELETE FROM landing_page_assignments WHERE landing_page_id = ?');
                 $del->execute([$lpId]);
@@ -86,10 +92,14 @@ if (!function_exists('lander_assign_employees_to_landing')) {
             }
             $landingPageId = (int)$landingPageIds[0];
 
-            // Autonomous Order Ownership Sync: Instantly sync all unfulfilled/admin orders to the assigned staff
-            if (!empty($cleanedIds)) {
-                require_once dirname(__DIR__, 3) . '/includes/services/landing_order_sync_service.php';
-                LandingOrderSyncService::syncOrdersForLandingPages($pdo, $landingPageIds, $tenantId);
+            // Autonomous Order Ownership Sync: Instantly sync all unfulfilled/admin orders to the assigned staff (or fallback to admin if cleanedIds is empty)
+            require_once dirname(__DIR__, 3) . '/includes/services/landing_order_sync_service.php';
+            LandingOrderSyncService::syncOrdersForLandingPages($pdo, $landingPageIds, $tenantId);
+
+            // Clean up any open orders for employees who were removed from this landing page
+            $removedEmpIds = array_diff($prevEmpIds, $cleanedIds);
+            foreach ($removedEmpIds as $remEmpId) {
+                LandingOrderSyncService::syncOrphanedEmployeeOrders($pdo, (int)$remEmpId, $tenantId);
             }
 
             $assigned = [];

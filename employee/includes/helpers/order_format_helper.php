@@ -84,13 +84,33 @@ if (!function_exists('employee_parse_order_meta')) {
 
         $cleanAddr = implode(', ', $cleanAddressLines) ?: $rawAddress;
         $cleanAddr = preg_replace('/^(?:ঠিকানা|এড্রেস|সম্পূর্ণ ঠিকানা|ডেলিভারি ঠিকানা|Address)\s*[-:：ঃ=]?\s*/iu', '', $cleanAddr);
+        $cleanAddr = preg_replace('/\b(?:ফ্রি\s*ডেলিভারি|ঢাকার\s*মধ্যে(?:\s*ডেলিভারি)?|ঢাকার\s*বাইরে(?:\s*ডেলিভারি)?|ডেলিভারি\s*চার্জ|ডেলিভারি\s*অপশন|কুরিয়ার\s*চার্জ|সারা\s*বাংলাদেশ|ক্যাশ\s*অন\s*ডেলিভারি|ফ্রি\s*শিপিং)[^\r\n,;]*/iu', '', $cleanAddr);
+        $cleanAddr = preg_replace('/\b(?:ডেলিভারি\s*চার্জ|চার্জ|ফি)\s*[:：ঃ=-]?\s*৳?\s*[০-৯0-9]+/iu', '', $cleanAddr);
+        $cleanAddr = preg_replace('/\(.*?(?:ফ্রি|ডেলিভারি|বাংলাদেশ|চার্জ).*?\)/iu', '', $cleanAddr);
+        $cleanAddr = preg_replace('/([a-zA-Z\x{0980}-\x{09FF}0-9])\.+([a-zA-Z\x{0980}-\x{09FF}0-9])/u', '$1, $2', $cleanAddr);
+        $cleanAddr = preg_replace('/\s*,\s*,+/', ', ', $cleanAddr);
+        $cleanAddr = trim(preg_replace('/\s+/', ' ', $cleanAddr), " ,.;:-\t\n\r");
+
+        $dist = '';
+        $thana = '';
+        $helperPath = dirname(__DIR__, 3) . '/includes/helpers/bd_locations_helper.php';
+        if (file_exists($helperPath)) {
+            require_once $helperPath;
+            if (function_exists('resolve_bd_location')) {
+                $loc = resolve_bd_location($cleanAddr);
+                $dist = (string)($loc['district'] ?? '');
+                $thana = (string)($loc['thana'] ?? '');
+            }
+        }
 
         return [
-            'clean_address'  => trim($cleanAddr, " ,\t\n\r"),
+            'clean_address'  => $cleanAddr,
             'size'           => $size,
             'color'          => $color,
             'note'           => $extractedNote,
-            'delivery_label' => $deliveryLabel
+            'delivery_label' => $deliveryLabel,
+            'district'       => $dist,
+            'thana'          => $thana,
         ];
     }
 }

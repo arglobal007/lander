@@ -61,7 +61,7 @@ class EmployeeOrderQueryHelper
             'agent_handover' => "o.wa_verification_status = 'agent_handover'",
             'wa_handover' => "o.wa_verification_status = 'agent_handover'",
         ];
-        if ($status !== 'all' && $status !== 'today_new') {
+        if (!$hasSpecific && $status !== 'all' && $status !== 'today_new') {
             if (isset($stMap[$status])) {
                 $where[] = $stMap[$status];
             } else {

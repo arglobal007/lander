@@ -4,6 +4,16 @@
  * Strictly < 200 lines (FAANG Modular Rule).
  */
 
+function formatCourierAddress(raw) {
+    if (!raw) return '';
+    let s = String(raw).replace(/(?:^|[\s,;.(])(?:ফ্রি\s*ডেলিভারি|ঢাকার\s*মধ্যে(?:\s*ডেলিভারি)?|ঢাকার\s*বাইরে(?:\s*ডেলিভারি)?|ডেলিভারি\s*চার্জ|ডেলিভারি\s*অপশন|কুরিয়ার\s*চার্জ|সারা\s*বাংলাদেশ|ক্যাশ\s*অন\s*ডেলিভারি|ফ্রি\s*শিপিং)[^\r\n,;]*/gi, '');
+    s = s.replace(/(?:^|[\s,;.(])(?:ডেলিভারি\s*চার্জ|চার্জ|ফি)\s*[:：ঃ=-]?\s*৳?\s*[০-৯0-9]+/gi, '');
+    s = s.replace(/\(.*?(?:ফ্রি|ডেলিভারি|বাংলাদেশ|চার্জ).*?\)/gi, '');
+    s = s.replace(/([a-zA-Z\u0980-\u09FF0-9])\.+([a-zA-Z\u0980-\u09FF0-9])/g, '$1, $2');
+    s = s.replace(/\s*,\s*,+/g, ', ').replace(/\s+/g, ' ').trim().replace(/^[,;.\s]+|[,;.\s]+$/g, '');
+    return s || raw;
+}
+
 function getAttemptPillHtml(att) {
     if (att <= 0) return `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-cyan-100 text-cyan-800 border border-cyan-200" data-i18n="in_transit">🚚 ইন-ট্রানজিট</span>`;
     if (att === 1) return `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-blue-100 text-blue-800 border border-blue-200" data-i18n="attempt_1">🎯 ১ম অ্যাটেমপ্ট</span>`;
@@ -48,7 +58,8 @@ function renderCourierTable(parcels) {
                     <a href="tel:${escapeHtml(phone)}" class="text-emerald-600 hover:text-emerald-700"><i class="fas fa-phone-alt text-[10px]"></i></a>
                     <button type="button" onclick="sendTrackingWhatsApp('${escapeJs(waPhone)}', '${escapeJs(p.customer_name)}', '${escapeJs(p.order_number)}', '${escapeJs(cid)}', '${escapeJs(trackUrl)}')" class="text-[#25D366] hover:opacity-80"><i class="fab fa-whatsapp text-xs"></i></button>
                 </div>
-                <p class="text-[11px] text-gray-500 mt-0.5 max-w-[180px] truncate">${escapeHtml(p.shipping_address)}</p>
+                ${p.district ? `<div class="mt-0.5"><span class="inline-flex items-center gap-1 px-1.5 py-0.2 rounded text-[10px] font-black bg-rose-50 text-rose-700 border border-rose-200"><i class="fas fa-location-dot text-[8px] text-rose-500"></i>${escapeHtml(p.district)}${p.thana && p.thana !== 'সদর' ? ' › ' + escapeHtml(p.thana) : ''}</span></div>` : ''}
+                <p class="text-[11px] text-gray-600 mt-0.5 max-w-[200px] truncate" title="${escapeHtml(p.clean_address || formatCourierAddress(p.shipping_address))}">${escapeHtml(p.clean_address || formatCourierAddress(p.shipping_address))}</p>
             </td>
             <td class="px-4 py-3 align-top">
                 <p class="font-medium text-gray-800 line-clamp-2 max-w-[170px]">${escapeHtml(p.items_summary || 'Product')}</p>
@@ -95,6 +106,57 @@ function renderCourierTable(parcels) {
     if (window.kbI18n) window.kbI18n.apply();
 }
 
+function renderCourierCrossTenantBanner(ct) {
+    let el = document.getElementById('courierCrossTenantBanner');
+    if (!ct) {
+        if (el) el.remove();
+        return;
+    }
+    const cont = document.getElementById('courierMobileCardContainer')?.parentElement;
+    if (!cont) return;
+
+    if (!el) {
+        el = document.createElement('div');
+        el.id = 'courierCrossTenantBanner';
+        cont.prepend(el);
+    }
+    el.innerHTML = `
+    <div class="mb-4 bg-gradient-to-r from-amber-500 via-orange-600 to-amber-600 text-white rounded-2xl p-4 sm:p-5 shadow-lg border border-amber-300">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div class="flex items-start gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center text-lg shrink-0">
+                    <i class="fas fa-store text-amber-100"></i>
+                </div>
+                <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="px-2 py-0.5 rounded-md text-[11px] font-black bg-white text-orange-700 shadow-2xs">অন্য স্টোরে পাওয়া গেছে</span>
+                        <h2 class="text-sm sm:text-base font-extrabold">অর্ডার #${escapeHtml(ct.order_number)} টি <u>${escapeHtml(ct.tenant_name)}</u> স্টোরে রয়েছে</h2>
+                    </div>
+                    <div class="mt-2 flex flex-wrap items-center gap-2 text-xs text-amber-50">
+                        <span><i class="fas fa-user text-[11px] opacity-80"></i> ${escapeHtml(ct.customer_name)}</span>
+                        <span>•</span>
+                        <span class="font-mono font-bold bg-black/20 px-1.5 py-0.5 rounded select-all">${escapeHtml(ct.customer_phone)}</span>
+                        <span>•</span>
+                        <span class="font-bold bg-black/20 px-2 py-0.5 rounded">৳${Number(ct.total_amount).toLocaleString()}</span>
+                        <span>•</span>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-black uppercase bg-emerald-400 text-emerald-950">${escapeHtml(ct.status)}</span>
+                        <span>•</span>
+                        <span>👤 স্টাফ: <b>${escapeHtml(ct.assigned_employee_name || 'টিম')}</b></span>
+                    </div>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <a href="${escapeHtml(ct.track_url)}" target="_blank" class="h-9 px-3.5 rounded-xl bg-white text-orange-700 hover:bg-orange-50 font-black text-xs flex items-center gap-1.5 shadow-md transition">
+                    <i class="fas fa-location-dot text-rose-600"></i><span>ট্র্যাক</span>
+                </a>
+                <a href="${escapeHtml(ct.wa_url)}" target="_blank" class="h-9 px-3.5 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-black text-xs flex items-center gap-1.5 shadow-md transition">
+                    <i class="fab fa-whatsapp"></i><span>চ্যাট</span>
+                </a>
+            </div>
+        </div>
+    </div>`;
+}
+
 function renderCourierMobileCards(parcels) {
     const cont = document.getElementById('courierMobileCardContainer');
     if (!cont) return;
@@ -133,7 +195,16 @@ function renderCourierMobileCards(parcels) {
                 <div class="min-w-0 flex-1">
                     <p class="font-bold text-gray-900 text-xs truncate">${escapeHtml(p.customer_name)}</p>
                     <p class="text-xs font-mono font-semibold text-slate-700 mt-0.5 select-all">${escapeHtml(phone)}</p>
-                    <p class="text-[11px] text-gray-500 mt-1 line-clamp-2"><i class="fas fa-map-marker-alt text-rose-500 mr-0.5"></i>${escapeHtml(p.shipping_address)}</p>
+                    ${p.district ? `
+                    <div class="mt-1 flex items-center gap-1">
+                        <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-black bg-rose-50 text-rose-700 border border-rose-200 shadow-2xs">
+                            <i class="fas fa-location-dot text-[9px] text-rose-500"></i>
+                            ${escapeHtml(p.district)}${p.thana && p.thana !== 'সদর' ? ' › ' + escapeHtml(p.thana) : ''}
+                        </span>
+                    </div>` : ''}
+                    <p class="text-xs text-slate-800 font-medium mt-1 leading-snug break-words">
+                        <i class="fas fa-map-marker-alt text-rose-500 text-[10px] mr-0.5"></i>${escapeHtml(p.clean_address || formatCourierAddress(p.shipping_address))}
+                    </p>
                 </div>
                 <div class="flex flex-col gap-1.5 shrink-0">
                     <a href="tel:${escapeHtml(phone)}" class="h-8 px-2.5 rounded-lg bg-emerald-600 text-white font-bold text-[11px] flex items-center justify-center gap-1 shadow-2xs"><i class="fas fa-phone-alt text-[10px]"></i> <span data-i18n="call">কল</span></a>

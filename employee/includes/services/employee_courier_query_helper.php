@@ -90,18 +90,20 @@ final class EmployeeCourierQueryHelper
             'returned' => "LOWER(o.status) IN ('returned','canceled','cancelled')",
         ];
 
-        if (isset($matchTab[$tab])) {
+        require_once dirname(__DIR__, 3) . '/includes/services/order_search_sanitizer.php';
+        $norm = $search !== '' ? OrderSearchSanitizer::parse($search) : null;
+        $hasSpecific = !empty($norm['has_specific_target']);
+
+        if (!$hasSpecific && isset($matchTab[$tab])) {
             $where[] = $matchTab[$tab];
-        } elseif ($tab === 'delivery_day') {
+        } elseif (!$hasSpecific && $tab === 'delivery_day') {
             [$sToday, $eToday] = $todayBounds;
             $where[] = "{$activePushed} AND ((o.assigned_for_delivery_at >= '{$sToday}' AND o.assigned_for_delivery_at <= '{$eToday}') OR (o.last_attempt_at >= '{$sToday}' AND o.last_attempt_at <= '{$eToday}') OR LOWER(o.courier_status) IN ('delivering','out_for_delivery','assigned_for_delivery'))";
-        } elseif ($tab !== 'all') {
+        } elseif (!$hasSpecific && $tab !== 'all') {
             $where[] = "((o.consignment_id IS NOT NULL AND o.consignment_id != '') OR LOWER(o.status) IN ('courier','shipped','delivered','returned','canceled','cancelled'))";
         }
 
-        if ($search !== '') {
-            require_once dirname(__DIR__, 3) . '/includes/services/order_search_sanitizer.php';
-            $norm = OrderSearchSanitizer::parse($search);
+        if ($search !== '' && $norm !== null) {
             $q = '%' . $norm['clean'] . '%';
             $searchClauses = ['o.order_number LIKE ?', 'o.customer_name LIKE ?', 'o.consignment_id LIKE ?', 'o.courier_tracking_code LIKE ?'];
             $params = array_merge($params, [$q, $q, $q, $q]);
@@ -126,11 +128,23 @@ final class EmployeeCourierQueryHelper
             $stmt->execute($params);
             $rows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
             $itemMap = EmployeeCourierAttemptHelper::loadOrderProducts($pdo, array_column($rows, 'id'));
+            $helperPath = dirname(__DIR__, 2) . '/includes/helpers/order_format_helper.php';
+            if (file_exists($helperPath)) require_once $helperPath;
             foreach ($rows as &$r) {
                 $r['items_summary'] = implode(', ', array_values(array_unique($itemMap[$r['id']] ?? ['Product'])));
                 $rawLp = trim((string)($r['landing_page_title'] ?? ''));
                 if ($rawLp === '' || str_ends_with(strtolower($rawLp), '.php') || str_contains($rawLp, '-') || str_contains($rawLp, '_')) {
                     $r['landing_page_title'] = ucwords(str_replace(['-', '_'], ' ', preg_replace('/.php$/i', '', $rawLp)));
+                }
+                if (function_exists('employee_parse_order_meta')) {
+                    $m = employee_parse_order_meta((string)($r['shipping_address'] ?? ''));
+                    $r['clean_address'] = $m['clean_address'] ?: (string)($r['shipping_address'] ?? '');
+                    $r['district'] = $m['district'] ?? '';
+                    $r['thana'] = $m['thana'] ?? '';
+                } else {
+                    $r['clean_address'] = (string)($r['shipping_address'] ?? '');
+                    $r['district'] = '';
+                    $r['thana'] = '';
                 }
             }
             unset($r);

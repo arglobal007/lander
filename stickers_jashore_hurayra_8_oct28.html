@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Misty Rani Shop - ঢাকা ১৫৪টি পার্সেল মাস্টার স্টিকার শিট (২৪ অক্টোবর ২০২৬)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Bengali:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.5/JsBarcode.all.min.js"></script>
+  <style>
+    :root {
+      --font-body: 'Noto Sans Bengali', 'Inter', -apple-system, sans-serif;
+      --font-num: 'Inter', monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-body);
+      background: #0f172a;
+      color: #1e293b;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+    .num-font, .font-mono { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+
+    /* Top Floating Toolbar (No Print) */
+    .top-toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: #1e293b;
+      color: #ffffff;
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+      border-bottom: 2px solid #3b82f6;
+    }
+    .toolbar-info { display: flex; align-items: center; gap: 12px; }
+    .brand-pill {
+      background: #ec4899;
+      color: white;
+      font-weight: 900;
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .toolbar-title { font-size: 14px; font-weight: 800; }
+    .toolbar-sub { font-size: 11px; color: #94a3b8; }
+    .toolbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn-print {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: white;
+      border: none;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 7px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 2px 8px rgba(37,99,235,0.4);
+      transition: all 0.2s;
+    }
+    .btn-print:hover { background: linear-gradient(135deg, #1d4ed8, #1e40af); transform: translateY(-1px); }
+    .search-input {
+      background: #334155;
+      color: #ffffff;
+      border: 1px solid #475569;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-family: inherit;
+      outline: none;
+      width: 220px;
+    }
+    .search-input::placeholder { color: #94a3b8; }
+    .page-nav { display: flex; gap: 4px; overflow-x: auto; max-width: 450px; padding: 2px 0; }
+    .page-btn {
+      background: #334155;
+      color: #e2e8f0;
+      border: 1px solid #475569;
+      border-radius: 4px;
+      padding: 3px 8px;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .page-btn:hover { background: #3b82f6; color: white; }
+
+    /* Page Container */
+    .sheet-wrapper { padding: 20px 0 60px 0; display: flex; flex-direction: column; align-items: center; gap: 24px; }
+    .sheet-label {
+      color: #94a3b8;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      width: 202mm;
+    }
+
+    /* A4 Sheet Dimensions */
+    .sheet {
+      width: 202mm;
+      min-height: 289mm;
+      height: 289mm;
+      background: #ffffff;
+      padding: 3mm 2.5mm;
+      box-sizing: border-box;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.5);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* 15-up Grid (3 columns x 5 rows) */
+    .stickers-grid.grid-15 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(5, 52.5mm);
+      gap: 4.5mm 4.5mm;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Sticker Card */
+    .sticker-card {
+      box-sizing: border-box;
+      background: #ffffff;
+      border: 1.5px solid #0f172a;
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      height: 52.5mm;
+      padding: 1.8mm 2.2mm 1.4mm 2.2mm;
+      position: relative;
+    }
+
+    /* Top Row */
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 3px;
+      border-bottom: 1px solid #cbd5e1;
+      line-height: 1;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .brand-group { display: flex; align-items: center; gap: 4px; flex-shrink: 0; min-width: 0; }
+    .serial-badge {
+      font-size: 7.5px !important;
+      padding: 1.5px 3.5px !important;
+      line-height: 1 !important;
+      background: #0f172a;
+      color: #ffffff;
+      border-radius: 3px;
+      letter-spacing: 0.02em;
+    }
+    .brand-col { display: flex; flex-direction: column; justify-content: center; line-height: 1 !important; }
+    .brand-text {
+      font-size: 6.8px !important;
+      font-weight: 900 !important;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      color: #0f172a;
+    }
+    .phone-pill {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      background: #ecfdf5;
+      border: 1.2px solid #059669;
+      border-radius: 4px;
+      padding: 1.5px 4.5px !important;
+      flex-shrink: 0;
+    }
+    .phone-icon { width: 9px; height: 9px; color: #047857; flex-shrink: 0; }
+    .phone-text {
+      font-size: 10.5px !important;
+      font-weight: 900 !important;
+      font-family: var(--font-num) !important;
+      color: #064e3b;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    /* Customer Zone */
+    .customer-zone {
+      padding: 2px 0;
+      line-height: 1.15;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5px;
+    }
+    .cust-name {
+      font-size: 11px;
+      font-weight: 900;
+      color: #020617;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      min-width: 0;
+    }
+    .icon-user { width: 9.5px; height: 9.5px; color: #4338ca; flex-shrink: 0; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .order-tag {
+      font-size: 7.5px;
+      font-family: var(--font-num);
+      color: #64748b;
+      font-weight: 700;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+    .cust-addr {
+      font-size: 8px;
+      color: #475569;
+      font-weight: 600;
+      line-height: 1.15;
+      display: flex;
+      align-items: flex-start;
+      gap: 3px;
+    }
+    .icon-pin { width: 8.5px; height: 8.5px; color: #e11d48; flex-shrink: 0; margin-top: 1px; }
+    .addr-text {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      line-height: 1.15;
+    }
+
+    /* Warehouse Packaging Zone */
+    .pack-zone {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 3px 4px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .product-title {
+      font-size: 10.5px;
+      font-weight: 900;
+      color: #020617;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      line-height: 1.1;
+    }
+    .icon-box { width: 9.5px; height: 9.5px; color: #b45309; flex-shrink: 0; }
+    .prod-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .size-cod-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding-top: 1.5px;
+      border-top: 1px dashed #e2e8f0;
+    }
+    .size-col { display: flex; align-items: center; gap: 3px; }
+    .size-badge {
+      font-size: 7.2px !important;
+      font-weight: 900 !important;
+      font-family: var(--font-num) !important;
+      padding: 1px 4.5px !important;
+      line-height: 1.1 !important;
+      background: #0f172a;
+      color: #ffffff;
+      border-radius: 3px;
+      letter-spacing: 0.02em;
+    }
+    .emp-tag {
+      font-size: 6.5px;
+      color: #64748b;
+      font-weight: 700;
+      background: #e2e8f0;
+      padding: 1px 3px;
+      border-radius: 2px;
+    }
+    .cod-amount {
+      font-family: var(--font-num);
+      font-weight: 900;
+      font-size: 12px;
+      color: #dc2626;
+      flex-shrink: 0;
+    }
+    .note-box {
+      background: #fef3c7;
+      color: #78350f;
+      border: 1px solid #f59e0b;
+      border-radius: 3px;
+      padding: 1px 3px;
+      font-size: 7px;
+      font-weight: 700;
+      line-height: 1.15;
+      display: flex;
+      align-items: flex-start;
+      gap: 2.5px;
+      word-break: break-word;
+    }
+    .icon-tag { width: 7px; height: 7px; color: #b45309; flex-shrink: 0; margin-top: 1px; }
+
+    /* Scanner Desk */
+    .scanner-row {
+      padding-top: 2px;
+      border-top: 1px solid #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .barcode-col { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+    .barcode-svg { width: 100%; max-height: 22px; display: block; }
+    .qr-col { flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+    .qr-canvas {
+      width: 32px !important;
+      height: 32px !important;
+      display: block;
+      border: 1px solid #94a3b8;
+      border-radius: 3px;
+      background: #ffffff;
+    }
+
+    /* Print Styles */
+    @media print {
+      body { background: white !important; padding: 0 !important; }
+      .no-print, .top-toolbar, .sheet-label { display: none !important; }
+      .sheet-wrapper { padding: 0 !important; gap: 0 !important; }
+      .sheet {
+        width: 202mm !important;
+        height: 289mm !important;
+        min-height: 289mm !important;
+        margin: 0 auto !important;
+        padding: 3mm 2.5mm !important;
+        box-shadow: none !important;
+        page-break-after: always !important;
+        break-after: page !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .sheet:last-child {
+        page-break-after: avoid !important;
+        break-after: avoid !important;
+      }
+      .sticker-card {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+    @page {
+      size: A4 portrait;
+      margin: 4mm;
+    }
+  </style>
+</head><body>
+
+  <div class="no-print" style="position: sticky; top: 0; z-index: 1000; background: #0f172a; color: white; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);">
+    <div style="display: flex; align-items: center; gap: 16px;">
+      <span style="font-weight: 800; font-size: 16px; color: #3b82f6;">MISTY RANI SHOP</span>
+      <span style="font-size: 14px; color: #94a3b8;">Abu Hurayra — Jashore Store Hub (8 Mustard Pillow Stickers | 28 Oct 2026)</span>
+    </div>
+    <div style="display: flex; gap: 12px;">
+      <button onclick="window.print()" style="background: #2563eb; color: white; border: none; padding: 8px 18px; border-radius: 8px; font-weight: 700; cursor: pointer;">🖨️ Print All Stickers</button>
+    </div>
+  </div>
+<div class="sheet" id="sheet-1">
+<div class="grid-container">
+
+    <div class="sticker-card" data-serial="001" data-cid="DM2810269ZRK2E" data-phone="01812798441" data-color="সাদা বাদে" data-emp="Abu Hurayra (Jashore Hub)">
+      <div class="card-header">
+        <div class="brand-group">
+          <span class="serial-badge font-mono font-bold">#001</span>
+          <div class="brand-col">
+            <span class="brand-text">MISTY</span>
+            <span class="brand-text">RANI SHOP</span>
+          </div>
+        </div>
+        <div class="phone-pill">
+          <svg class="phone-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+          </svg>
+          <span class="phone-text">018-1279-8441</span>
+        </div>
+      </div>
+
+      <div class="customer-zone">
+        <div class="cust-name">
+          <svg class="icon-user" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+          <span class="truncate">Abul Badsha</span>
+          <span class="order-tag">AR-1006349</span>
+        </div>
+        <div class="cust-addr">
+          <svg class="icon-pin" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          <span class="addr-text">Mamar Bazar, Gowainghat, Sylhet, Gowainghat, Sylhet</span>
+        </div>
+      </div>
+
+      <div class="pack-zone">
+        <div class="product-title">
+          <svg class="icon-box" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 7l-8-4-8 4v10l8 4 8-4V7zm-8-2.23L17.54 8 12 10.77 6.46 8 12 4.77zM6 9.58l5 2.5v7.34l-5-2.5V9.58zm7 9.84v-7.34l5-2.5v7.34l-5 2.5z"/>
+          </svg>
+          <span class="prod-text">Misty সরিষা বালিশ (Balis-1)</span>
+        </div>
+        <div class="size-cod-row">
+          <div class="size-col">
+            <span class="size-badge">কালার: সাদা বাদে</span>
+            <span class="emp-tag">Abu Hurayra (Jashore Hub)</span>
+          </div>
+          <div class="cod-amount">৳ 800</div>
+        </div>
+        <div style="font-size: 10px; color: #dc2626; font-weight: 700; margin-top: 2px;">📌 সাদা বাদে।</div>
+      </div>
+
+      <div class="courier-zone">
+        <div class="courier-left">
+          <div class="courier-title">
+            <span class="provider">PATHAO</span>
+            <span class="hub-tag" style="background: #2563eb; color: white;">JASHORE HUB</span>
+          </div>
+          <div class="cid-code font-mono">DM2810269ZRK2E</div>
+          <div class="barcode-container">
+            <svg class="barcode-svg" id="bc-001"></svg>
+          </div>
+        </div>
+        <div class="qr-box">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https%3A%2F%2Fhermes.pathao.com%2Ftracking%3Fconsignment_id%3DDM2810269ZRK2E" class="qr-img" alt="QR"/>
+          <span class="qr-label">SCAN</span>
+        </div>
+      </div>
+    </div>
+  
+    <div class="sticker-card" data-serial="002" data-cid="DM2810264NN3S9" data-phone="01303693622" data-color="Standard" data-emp="Abu Hurayra (Jashore Hub)">
+      <div class="card-header">
+        <div class="brand-group">
+          <span class="serial-badge font-mono font-bold">#002</span>
+          <div class="brand-col">
+            <span class="brand-text">MISTY</span>
+            <span class="brand-text">RANI SHOP</span>
+          </div>
+        </div>
+        <div class="phone-pill">
+          <svg class="phone-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+          </svg>
+          <span class="phone-text">013-0369-3622</span>
+        </div>
+      </div>
+
+      <div class="customer-zone">
+        <div class="cust-name">
+          <svg class="icon-user" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+          <span class="truncate">Akhi</span>
+          <span class="order-tag">AR-1006350</span>
+        </div>
+        <div class="cust-addr">
+          <svg class="icon-pin" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          <span class="addr-text">শেখহাটি খাঁ পাড়া জামে মসজিদ, যশোর সদর, যশোর, Jessore Sadar, Jashore</span>
+        </div>
+      </div>
+
+      <div class="pack-zone">
+        <div class="product-title">
+          <svg class="icon-box" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 7l-8-4-8 4v10l8 4 8-4V7zm-8-2.23L17.54 8 12 10.77 6.46 8 12 4.77zM6 9.58l5 2.5v7.34l-5-2.5V9.58zm7 9.84v-7.34l5-2.5v7.34l-5 2.5z"/>
+          </svg>
+          <span class="prod-text">Misty সরিষা বালিশ (Balis-2)</span>
+        </div>
+        <div class="size-cod-row">
+          <div class="size-col">
+            <span class="size-badge">কালার: Standard</span>
+            <span class="emp-tag">Abu Hurayra (Jashore Hub)</span>
+          </div>
+          <div class="cod-amount">৳ 1,200</div>
+        </div>
+        <div style="font-size: 10px; color: #dc2626; font-weight: 700; margin-top: 2px;">📌 2 Pcs Balis</div>
+      </div>
+
+      <div class="courier-zone">
+        <div class="courier-left">
+          <div class="courier-title">
+            <span class="provider">PATHAO</span>
+            <span class="hub-tag" style="background: #2563eb; color: white;">JASHORE HUB</span>
+          </div>
+          <div class="cid-code font-mono">DM2810264NN3S9</div>
+          <div class="barcode-container">
+            <svg class="barcode-svg" id="bc-002"></svg>
+          </div>
+        </div>
+        <div class="qr-box">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https%3A%2F%2Fhermes.pathao.com%2Ftracking%3Fconsignment_id%3DDM2810264NN3S9" class="qr-img" alt="QR"/>
+          <span class="qr-label">SCAN</span>
+        </div>
+      </div>
+    </div>
+  
+    <div class="sticker-card" data-serial="003" data-cid="DM2810262GBQX6" data-phone="01350367264" data-color="Standard" data-emp="Abu Hurayra (Jashore Hub)">
+      <div class="card-header">
+        <div class="brand-group">
+          <span class="serial-badge font-mono font-bold">#003</span>
+          <div class="brand-col">
+            <span class="brand-text">MISTY</span>
+            <span class="brand-text">RANI SHOP</span>
+          </div>
+        </div>
+        <div class="phone-pill">
+          <svg class="phone-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+          </svg>
+          <span class="phone-text">013-5036-7264</span>
+        </div>
+      </div>
+
+      <div class="customer-zone">
+        <div class="cust-name">
+          <svg class="icon-user" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+          <span class="truncate">সেলিনা</span>
+          <span class="order-tag">AR-1006351</span>
+        </div>
+        <div class="cust-addr">
+          <svg class="icon-pin" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          <span class="addr-text">কুতুব আল�� বাজার, উকিয়া, কক্সবাজার, Ukhia, Cox&#039;s Bazar</span>
+        </div>
+      </div>
+
+      <div class="pack-zone">
+        <div class="product-title">
+          <svg class="icon-box" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 7l-8-4-8 4v10l8 4 8-4V7zm-8-2.23L17.54 8 12 10.77 6.46 8 12 4.77zM6 9.58l5 2.5v7.34l-5-2.5V9.58zm7 9.84v-7.34l5-2.5v7.34l-5 2.5z"/>
+          </svg>
+          <span class="prod-text">Misty সরিষা বালিশ (Balis-1)</span>
+        </div>
+        <div class="size-cod-row">
+          <div class="size-col">
+            <span class="size-badge">কালার: Standard</span>
+            <span class="emp-tag">Abu Hurayra (Jashore Hub)</span>
+          </div>
+          <div class="cod-amount">৳ 800</div>
+        </div>
+        
+      </div>
+
+      <div class="courier-zone">
+        <div class="courier-left">
+          <div class="courier-title">
+            <span class="provider">PATHAO</span>
+            <span class="hub-tag" style="background: #2563eb; color: white;">JASHORE HUB</span>
+          </div>
+          <div class="cid-code font-mono">DM2810262GBQX6</div>
+          <div class="barcode-container">
+            <svg class="barcode-svg" id="bc-003"></svg>
+          </div>
+        </div>
+        <div class="qr-box">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https%3A%2F%2Fhermes.pathao.com%2Ftracking%3Fconsignment_id%3DDM2810262GBQX6" class="qr-img" alt="QR"/>
+          <span class="qr-label">SCAN</span>
+        </div>
+      </div>
+    </div>
+  
+    <div class="sticker-card" data-serial="004" data-cid="DM281026SSVVK4" data-phone="01627488187" data-color="Standard" data-emp="Abu Hurayra (Jashore Hub)">
+      <div class="card-header">
+        <div class="brand-group">
+          <span class="serial-badge font-mono font-bold">#004</span>
+          <div class="brand-col">
+            <span class="brand-text">MISTY</span>
+            <span class="brand-text">RANI SHOP</span>
+          </div>
+        </div>
+        <div class="phone-pill">
+          <svg class="phone-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+          </svg>
+          <span class="phone-text">016-2748-8187</span>
+        </div>
+      </div>
+
+      <div class="customer-zone">
+        <div class="cust-name">
+          <svg class="icon-user" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+          <span class="truncate">Mofijul Islam</span>
+          <span class="order-tag">AR-1006352</span>
+        </div>
+        <div class="cust-addr">
+          <svg class="icon-pin" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          <span class="addr-text">Bagmara bajar, Gram. Amua, Lalmai, Comilla, Lalmai, Cumilla</span>
+        </div>
+      </div>
+
+      <div class="pack-zone">
+        <div class="product-title">
+          <svg class="icon-box" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 7l-8-4-8 4v10l8 4 8-4V7zm-8-2.23L17.54 8 12 10.77 6.46 8 12 4.77zM6 9.58l5 2.5v7.34l-5-2.5V9.58zm7 9.84v-7.34l5-2.5v7.34l-5 2.5z"/>
+          </svg>
+          <span class="prod-text">Misty সরিষা বালিশ (Balis-1)</span>
+        </div>
+        <div class="size-cod-row">
+          <div class="size-col">
+            <span class="size-badge">কালার: Standard</span>
+            <span class="emp-tag">Abu Hurayra (Jashore Hub)</span>
+          </div>
+          <div class="cod-amount">৳ 800</div>
+        </div>
+        
+      </div>
+
+      <div class="courier-zone">
+        <div class="courier-left">
+          <div class="courier-title">
+            <span class="provider">PATHAO</span>
+            <span class="hub-tag" style="background: #2563eb; color: white;">JASHORE HUB</span>
+          </div>
+          <div class="cid-code font-mono">DM281026SSVVK4</div>
+          <div class="barcode-container">
+            <svg class="barcode-svg" id="bc-004"></svg>
+          </div>
+        </div>
+        <div class="qr-box">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https%3A%2F%2Fhermes.pathao.com%2Ftracking%3Fconsignment_id%3DDM281026SSVVK4" class="qr-img" alt="QR"/>
+          <span class="qr-label">SCAN</span>
+        </div>
+      </div>
+    </div>
+  
+    <div class="sticker-card" data-serial="005" data-cid="DM281026W5HSXW" data-phone="01714527763" data-color="Standard" data-emp="Abu Hurayra (Jashore Hub)">
+      <div class="card-header">
+        <div class="brand-group">
+          <span class="serial-badge font-mono font-bold">#005</span>
+          <div class="brand-col">
+            <span class="brand-text">MISTY</span>
+            <span class="brand-text">RANI SHOP</span>
+          </div>
+        </div>
+        <div class="phone-pill">
+          <svg class="phone-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+          </svg>
+          <span class="phone-text">017-1452-7763</span>
+        </div>
+      </div>
+
+      <div class="customer-zone">
+        <div class="cust-name">
+          <svg class="icon-user" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+          <span class="truncate">আহমদ আল কবির</span>
+          <span class="order-tag">AR-1006353</span>
+        </div>
+        <div class="cust-addr">
+          <svg class="icon-pin" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          <span class="addr-text">কুড়ার বাজার, গ্রাম: আংগুরা, বিয়ানীবাজার, সিলেট, Beanibazar, Sylhet</span>
+        </div>
+      </div>
+
+      <div class="pack-zone">
+        <div class="product-title">
+          <svg class="icon-box" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 7l-8-4-8 4v10l8 4 8-4V7zm-8-2.23L17.54 8 12 10.77 6.46 8 12 4.77zM6 9.58l5 2.5v7.34l-5-2.5V9.58zm7 9.84v-7.34l5-2.5v7.34l-5 2.5z"/>
+          </svg>
+          <span class="prod-text">Misty সরিষা বালিশ (Balis-1)</span>
+        </div>
+        <div class="size-cod-row">
+          <div class="size-col">
+            <span class="size-badge">কালার: Standard</span>
+            <span class="emp-tag">Abu Hurayra (Jashore Hub)</span>
+          </div>
+          <div class="cod-amount">৳ 800</div>
+        </div>
+        
+      </div>
+
+      <div class="courier-zone">
+        <div class="courier-left">
+          <div class="courier-title">
+            <span class="provider">PATHAO</span>
+            <span class="hub-tag" style="background: #2563eb; color: white;">JASHORE HUB</span>
+          </div>
+          <div class="cid-code font-mono">DM281026W5HSXW</div>
+          <div class="barcode-container">
+            <svg class="barcode-svg" id="bc-005"></svg>
+          </div>
+        </div>
+        <div class="qr-box">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https%3A%2F%2Fhermes.pathao.com%2Ftracking%3Fconsignment_id%3DDM281026W5HSXW" class="qr-img" alt="QR"/>
+          <span class="qr-label">SCAN</span>
+        </div>
+      </div>
+    </div>
+  
+    <div class="sticker-card" data-serial="006" data-cid="DM28102627TCM9" data-phone="01756044575" data-color="Standard" data-emp="Abu Hurayra (Jashore Hub)">
+      <div class="card-header">
+        <div class="brand-group">
+          <span class="serial-badge font-mono font-bold">#006</span>
+          <div class="brand-col">
+            <span class="brand-text">MISTY</span>
+            <span class="brand-text">RANI SHOP</span>
+          </div>
+        </div>
+        <div class="phone-pill">
+          <svg class="phone-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+          </svg>
+          <span class="phone-text">017-5604-4575</span>
+        </div>
+      </div>
+
+      <div class="customer-zone">
+        <div class="cust-name">
+          <svg class="icon-user" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+          <span class="truncate">ফারহানা</span>
+          <span class="order-tag">AR-1006354</span>
+        </div>
+        <div class="cust-addr">
+          <svg class="icon-pin" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          <span class="addr-text">খলিফা পাড়া, সাতকানিয়া, চট্টগ্রাম, Satkaniya, Chittagong</span>
+        </div>
+      </div>
+
+      <div class="pack-zone">
+        <div class="product-title">
+          <svg class="icon-box" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 7l-8-4-8 4v10l8 4 8-4V7zm-8-2.23L17.54 8 12 10.77 6.46 8 12 4.77zM6 9.58l5 2.5v7.34l-5-2.5V9.58zm7 9.84v-7.34l5-2.5v7.34l-5 2.5z"/>
+          </svg>
+          <span class="prod-text">Misty সরিষা বালিশ (Balis-1)</span>
+        </div>
+        <div class="size-cod-row">
+          <div class="size-col">
+            <span class="size-badge">কালার: Standard</span>
+            <span class="emp-tag">Abu Hurayra (Jashore Hub)</span>
+          </div>
+          <div class="cod-amount">৳ 800</div>
+        </div>
+        
+      </div>
+
+      <div class="courier-zone">
+        <div class="courier-left">
+          <div class="courier-title">
+            <span class="provider">PATHAO</span>
+            <span class="hub-tag" style="background: #2563eb; color: white;">JASHORE HUB</span>
+          </div>
+          <div class="cid-code font-mono">DM28102627TCM9</div>
+          <div class="barcode-container">
+            <svg class="barcode-svg" id="bc-006"></svg>
+          </div>
+        </div>
+        <div class="qr-box">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https%3A%2F%2Fhermes.pathao.com%2Ftracking%3Fconsignment_id%3DDM28102627TCM9" class="qr-img" alt="QR"/>
+          <span class="qr-label">SCAN</span>
+        </div>
+      </div>
+    </div>
+  
+    <div class="sticker-card" data-serial="007" data-cid="DM281026MHHH5M" data-phone="01830285465" data-color="Standard" data-emp="Abu Hurayra (Jashore Hub)">
+      <div class="card-header">
+        <div class="brand-group">
+          <span class="serial-badge font-mono font-bold">#007</span>
+          <div class="brand-col">
+            <span class="brand-text">MISTY</span>
+            <span class="brand-text">RANI SHOP</span>
+          </div>
+        </div>
+        <div class="phone-pill">
+          <svg class="phone-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+          </svg>
+          <span class="phone-text">018-3028-5465</span>
+        </div>
+      </div>
+
+      <div class="customer-zone">
+        <div class="cust-name">
+          <svg class="icon-user" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+          <span class="truncate">স্যার</span>
+          <span class="order-tag">AR-1006355</span>
+        </div>
+        <div class="cust-addr">
+          <svg class="icon-pin" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          <span class="addr-text">কুশাডাঙ্গা বটতলা, বোয়ালমারী, ফরিদপুর, Boalmari, Faridpur</span>
+        </div>
+      </div>
+
+      <div class="pack-zone">
+        <div class="product-title">
+          <svg class="icon-box" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 7l-8-4-8 4v10l8 4 8-4V7zm-8-2.23L17.54 8 12 10.77 6.46 8 12 4.77zM6 9.58l5 2.5v7.34l-5-2.5V9.58zm7 9.84v-7.34l5-2.5v7.34l-5 2.5z"/>
+          </svg>
+          <span class="prod-text">Misty সরিষা বালিশ (Balis-1)</span>
+        </div>
+        <div class="size-cod-row">
+          <div class="size-col">
+            <span class="size-badge">কালার: Standard</span>
+            <span class="emp-tag">Abu Hurayra (Jashore Hub)</span>
+          </div>
+          <div class="cod-amount">৳ 650</div>
+        </div>
+        
+      </div>
+
+      <div class="courier-zone">
+        <div class="courier-left">
+          <div class="courier-title">
+            <span class="provider">PATHAO</span>
+            <span class="hub-tag" style="background: #2563eb; color: white;">JASHORE HUB</span>
+          </div>
+          <div class="cid-code font-mono">DM281026MHHH5M</div>
+          <div class="barcode-container">
+            <svg class="barcode-svg" id="bc-007"></svg>
+          </div>
+        </div>
+        <div class="qr-box">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https%3A%2F%2Fhermes.pathao.com%2Ftracking%3Fconsignment_id%3DDM281026MHHH5M" class="qr-img" alt="QR"/>
+          <span class="qr-label">SCAN</span>
+        </div>
+      </div>
+    </div>
+  
+    <div class="sticker-card" data-serial="008" data-cid="DM281026EU6MGZ" data-phone="01869103884" data-color="Coffee" data-emp="Abu Hurayra (Jashore Hub)">
+      <div class="card-header">
+        <div class="brand-group">
+          <span class="serial-badge font-mono font-bold">#008</span>
+          <div class="brand-col">
+            <span class="brand-text">MISTY</span>
+            <span class="brand-text">RANI SHOP</span>
+          </div>
+        </div>
+        <div class="phone-pill">
+          <svg class="phone-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+          </svg>
+          <span class="phone-text">018-6910-3884</span>
+        </div>
+      </div>
+
+      <div class="customer-zone">
+        <div class="cust-name">
+          <svg class="icon-user" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+          <span class="truncate">পলি আক্তার</span>
+          <span class="order-tag">AR-1006356</span>
+        </div>
+        <div class="cust-addr">
+          <svg class="icon-pin" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          <span class="addr-text">মোল্লার হাট বাজার, গ্রাম: দক্ষিণ কেরোয়া, রায়পুর, লক্ষ্মীপুর, Raipur, Lakshmipur</span>
+        </div>
+      </div>
+
+      <div class="pack-zone">
+        <div class="product-title">
+          <svg class="icon-box" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 7l-8-4-8 4v10l8 4 8-4V7zm-8-2.23L17.54 8 12 10.77 6.46 8 12 4.77zM6 9.58l5 2.5v7.34l-5-2.5V9.58zm7 9.84v-7.34l5-2.5v7.34l-5 2.5z"/>
+          </svg>
+          <span class="prod-text">Misty সরিষা বালিশ (Balis-1)</span>
+        </div>
+        <div class="size-cod-row">
+          <div class="size-col">
+            <span class="size-badge">কালার: Coffee</span>
+            <span class="emp-tag">Abu Hurayra (Jashore Hub)</span>
+          </div>
+          <div class="cod-amount">৳ 800</div>
+        </div>
+        <div style="font-size: 10px; color: #dc2626; font-weight: 700; margin-top: 2px;">📌 কালার: Coffee</div>
+      </div>
+
+      <div class="courier-zone">
+        <div class="courier-left">
+          <div class="courier-title">
+            <span class="provider">PATHAO</span>
+            <span class="hub-tag" style="background: #2563eb; color: white;">JASHORE HUB</span>
+          </div>
+          <div class="cid-code font-mono">DM281026EU6MGZ</div>
+          <div class="barcode-container">
+            <svg class="barcode-svg" id="bc-008"></svg>
+          </div>
+        </div>
+        <div class="qr-box">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https%3A%2F%2Fhermes.pathao.com%2Ftracking%3Fconsignment_id%3DDM281026EU6MGZ" class="qr-img" alt="QR"/>
+          <span class="qr-label">SCAN</span>
+        </div>
+      </div>
+    </div>
+  
+</div>
+</div>
+
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      const cards = [{"serial":"001","orderId":1006349,"orderNumber":"AR-1006349","cid":"DM2810269ZRK2E","name":"Abul Badsha","phone":"018-1279-8441","rawPhone":"01812798441","address":"Mamar Bazar, Gowainghat, Sylhet, Gowainghat, Sylhet","product":"Misty সরিষা বালিশ (Balis-1)","color":"সাদা বাদে","qty":1,"emp":"Abu Hurayra (Jashore Hub)","cod":800,"notes":"সাদা বাদে।"},{"serial":"002","orderId":1006350,"orderNumber":"AR-1006350","cid":"DM2810264NN3S9","name":"Akhi","phone":"013-0369-3622","rawPhone":"01303693622","address":"শেখহাটি খাঁ পাড়া জামে মসজিদ, যশোর সদর, যশোর, Jessore Sadar, Jashore","product":"Misty সরিষা বালিশ (Balis-2)","color":"Standard","qty":2,"emp":"Abu Hurayra (Jashore Hub)","cod":1200,"notes":"2 Pcs Balis"},{"serial":"003","orderId":1006351,"orderNumber":"AR-1006351","cid":"DM2810262GBQX6","name":"সেলিনা","phone":"013-5036-7264","rawPhone":"01350367264","address":"কুতুব আল�� বাজার, উকিয়া, কক্সবাজার, Ukhia, Cox's Bazar","product":"Misty সরিষা বালিশ (Balis-1)","color":"Standard","qty":1,"emp":"Abu Hurayra (Jashore Hub)","cod":800,"notes":""},{"serial":"004","orderId":1006352,"orderNumber":"AR-1006352","cid":"DM281026SSVVK4","name":"Mofijul Islam","phone":"016-2748-8187","rawPhone":"01627488187","address":"Bagmara bajar, Gram. Amua, Lalmai, Comilla, Lalmai, Cumilla","product":"Misty সরিষা বালিশ (Balis-1)","color":"Standard","qty":1,"emp":"Abu Hurayra (Jashore Hub)","cod":800,"notes":""},{"serial":"005","orderId":1006353,"orderNumber":"AR-1006353","cid":"DM281026W5HSXW","name":"আহমদ আল কবির","phone":"017-1452-7763","rawPhone":"01714527763","address":"কুড়ার বাজার, গ্রাম: আংগুরা, বিয়ানীবাজার, সিলেট, Beanibazar, Sylhet","product":"Misty সরিষা বালিশ (Balis-1)","color":"Standard","qty":1,"emp":"Abu Hurayra (Jashore Hub)","cod":800,"notes":""},{"serial":"006","orderId":1006354,"orderNumber":"AR-1006354","cid":"DM28102627TCM9","name":"ফারহানা","phone":"017-5604-4575","rawPhone":"01756044575","address":"খলিফা পাড়া, সাতকানিয়া, চট্টগ্রাম, Satkaniya, Chittagong","product":"Misty সরিষা বালিশ (Balis-1)","color":"Standard","qty":1,"emp":"Abu Hurayra (Jashore Hub)","cod":800,"notes":""},{"serial":"007","orderId":1006355,"orderNumber":"AR-1006355","cid":"DM281026MHHH5M","name":"স্যার","phone":"018-3028-5465","rawPhone":"01830285465","address":"কুশাডাঙ্গা বটতলা, বোয়ালমারী, ফরিদপুর, Boalmari, Faridpur","product":"Misty সরিষা বালিশ (Balis-1)","color":"Standard","qty":1,"emp":"Abu Hurayra (Jashore Hub)","cod":650,"notes":""},{"serial":"008","orderId":1006356,"orderNumber":"AR-1006356","cid":"DM281026EU6MGZ","name":"পলি আক্তার","phone":"018-6910-3884","rawPhone":"01869103884","address":"মোল্লার হাট বাজার, গ্রাম: দক্ষিণ কেরোয়া, রায়পুর, লক্ষ্মীপুর, Raipur, Lakshmipur","product":"Misty সরিষা বালিশ (Balis-1)","color":"Coffee","qty":1,"emp":"Abu Hurayra (Jashore Hub)","cod":800,"notes":"কালার: Coffee"}];
+      cards.forEach(c => {
+        try {
+          JsBarcode('#bc-' + c.serial, c.cid, {
+            format: 'CODE128',
+            width: 1.6,
+            height: 48,
+            displayValue: false,
+            margin: 0
+          });
+        } catch(e) {
+          console.error('JsBarcode Error:', e);
+        }
+      });
+    });
+  </script>
+</body>
+</html>

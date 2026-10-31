@@ -89,7 +89,7 @@ $nextOrder = $metrics['next_urgent_order'] ?? null;
         <!-- 1. Pending Calls -->
         <a href="?status=new" class="flex items-center justify-between p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-900/50 hover:border-amber-400 transition group">
             <div>
-                <p class="text-[10px] font-bold text-amber-800 dark:text-amber-300 uppercase tracking-wider">কল করা বাকি (Pending)</p>
+                <p class="text-[10px] font-bold text-amber-800 dark:text-amber-300 uppercase tracking-wider">নিউ অর্ডার (New Orders)</p>
                 <p id="dt-pending-count" class="text-lg font-black text-amber-700 dark:text-amber-400 mt-0.5"><?= (int)$metrics['today_pending'] ?></p>
             </div>
             <div class="w-8 h-8 rounded-lg bg-amber-200/80 dark:bg-amber-900/60 text-amber-800 dark:text-amber-300 flex items-center justify-center text-xs group-hover:scale-110 transition">
@@ -138,7 +138,7 @@ $nextOrder = $metrics['next_urgent_order'] ?? null;
                 </div>
             <?php else: ?>
                 <div class="text-[11px] text-gray-500 dark:text-gray-400 italic py-1">
-                    কোনো পেন্ডিং অর্ডার নেই!
+                    কোনো নিউ অর্ডার নেই!
                 </div>
             <?php endif; ?>
         </div>

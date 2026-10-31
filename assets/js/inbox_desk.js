@@ -15,7 +15,35 @@ const InboxDesk = {
 
     init() {
         this.bindEvents();
-        this.loadConversations();
+        if (window.PRELOADED_INBOX_DATA && Array.isArray(window.PRELOADED_INBOX_DATA.conversations) && window.PRELOADED_INBOX_DATA.conversations.length > 0) {
+            const list = window.PRELOADED_INBOX_DATA.conversations;
+            const container = document.getElementById('inboxListContainer');
+            const countBadge = document.getElementById('inboxCountBadge');
+            if (countBadge) countBadge.innerText = list.length;
+            this.activeConvId = window.PRELOADED_INBOX_DATA.active_conv_id || list[0].id;
+            if (container) container.innerHTML = InboxUI.renderConversations(list, this.activeConvId);
+
+            if (window.PRELOADED_INBOX_DATA.dossier && window.PRELOADED_INBOX_DATA.messages) {
+                this.activeDossier = window.PRELOADED_INBOX_DATA.dossier || {};
+                const stream = document.getElementById('inboxMessageStream');
+                const header = document.getElementById('inboxActiveHeader');
+                const dossierContainer = document.getElementById('inboxDossierContainer');
+
+                if (header) header.innerHTML = InboxUI.renderHeader(window.PRELOADED_INBOX_DATA.dossier?.conversation || {});
+                if (stream) {
+                    stream.innerHTML = InboxUI.renderMessages(window.PRELOADED_INBOX_DATA.messages || []);
+                    stream.scrollTop = stream.scrollHeight;
+                }
+                if (dossierContainer) dossierContainer.innerHTML = InboxUI.renderDossier(window.PRELOADED_INBOX_DATA.dossier || {});
+                if (typeof window.InboxCopilot?.onConversationLoaded === 'function') {
+                    window.InboxCopilot.onConversationLoaded(this.activeConvId, window.PRELOADED_INBOX_DATA.dossier?.conversation || {}, window.PRELOADED_INBOX_DATA.messages || []);
+                }
+            } else {
+                this.selectConversation(this.activeConvId);
+            }
+        } else {
+            this.loadConversations();
+        }
         this.startPolling();
     },
 

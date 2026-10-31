@@ -134,7 +134,8 @@ try {
     
     // Status labels
     $statusLabels = [
-        'pending' => 'Pending',
+        'new' => 'নিউ অর্ডার (New Order)',
+        'pending' => 'নিউ অর্ডার (New Order)',
         'processing' => 'Processing',
         'courier' => 'Courier',
         'delivered' => 'Delivered',

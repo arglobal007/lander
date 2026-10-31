@@ -110,7 +110,7 @@ const PerformanceWidget = (() => {
                         <span class="text-[10px] font-black text-emerald-800 dark:text-emerald-300 uppercase tracking-wider">⚡ পরবর্তী জরুরি কল</span>
                     </div>
                     <div class="text-[11px] text-gray-500 dark:text-gray-400 italic py-1 mt-1">
-                        কোনো পেন্ডিং অর্ডার নেই!
+                        কোনো নিউ অর্ডার নেই!
                     </div>
                 `;
             }

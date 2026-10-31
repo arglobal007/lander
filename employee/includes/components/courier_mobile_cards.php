@@ -53,12 +53,21 @@ require_once __DIR__ . '/../helpers/order_format_helper.php';
             </div>
 
             <!-- 2. Customer Info & 1-Tap Direct Call/WhatsApp -->
-            <div class="bg-slate-50/80 dark:bg-slate-850 rounded-xl p-2.5 border border-slate-100 dark:border-slate-800 flex items-start justify-between gap-2">
+            <?php $addrMeta = employee_parse_order_meta((string)$p['shipping_address']); ?>
+            <div class="bg-slate-50/80 dark:bg-slate-800/80 rounded-xl p-2.5 border border-slate-100 dark:border-slate-800 flex items-start justify-between gap-2">
                 <div class="min-w-0 flex-1">
                     <p class="font-bold text-gray-900 dark:text-slate-100 text-xs truncate"><?= htmlspecialchars((string)$p['customer_name']) ?></p>
                     <p class="text-xs font-mono font-semibold text-slate-700 dark:text-slate-300 mt-0.5 select-all"><?= htmlspecialchars($cleanPhone) ?></p>
-                    <p class="text-[11px] text-gray-500 dark:text-slate-400 mt-1 line-clamp-2 leading-tight">
-                        <i class="fas fa-map-marker-alt text-rose-500 text-[10px] mr-0.5"></i><?= htmlspecialchars((string)$p['shipping_address']) ?>
+                    <?php if (!empty($addrMeta['district'])): ?>
+                    <div class="mt-1 flex items-center gap-1">
+                        <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-black bg-rose-50 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 shadow-2xs">
+                            <i class="fas fa-location-dot text-[9px] text-rose-500"></i>
+                            <?= htmlspecialchars($addrMeta['district']) ?><?= (!empty($addrMeta['thana']) && $addrMeta['thana'] !== 'সদর') ? ' › ' . htmlspecialchars($addrMeta['thana']) : '' ?>
+                        </span>
+                    </div>
+                    <?php endif; ?>
+                    <p class="text-xs text-slate-800 dark:text-slate-200 font-medium mt-1 leading-snug break-words">
+                        <i class="fas fa-map-marker-alt text-rose-500 text-[10px] mr-0.5"></i><?= htmlspecialchars($addrMeta['clean_address'] ?: (string)$p['shipping_address']) ?>
                     </p>
                 </div>
                 <div class="flex flex-col gap-1.5 shrink-0">

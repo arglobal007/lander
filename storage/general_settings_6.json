@@ -1,6 +1,15 @@
 {
     "site_name": "Ayan Shop",
     "site_logo": "",
+    "business_owner": "আশরাফুল ইসলাম (আশরাফুল ভাই)",
+    "owner_title": "বিজনেস ওনার",
+    "exclusive_ad_account": {
+        "name": "Ashraful Bhai ✅ Personal",
+        "account_id": "586969378551646",
+        "currency": "USD",
+        "status": "ACTIVE",
+        "is_sole_account": true
+    },
     "support_phone": "01763181123",
     "support_whatsapp": "01763181123",
     "default_currency": "BDT",
@@ -10,5 +19,5 @@
         "require_special": true
     },
     "updated_by": "আশরাফুল ইসলাম",
-    "updated_at": "2026-10-10T02:00:00+06:00"
+    "updated_at": "2026-10-22T02:43:00+06:00"
 }

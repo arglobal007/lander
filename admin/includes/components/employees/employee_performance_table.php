@@ -72,7 +72,7 @@ declare(strict_types=1);
                             <span class="text-sm font-black text-emerald-600"><?= number_format($conf) ?> <span class="text-[11px] font-normal text-slate-500">টি</span></span>
                         </div>
                         <div>
-                            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">মোট পেন্ডিং</span>
+                            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">মোট নিউ অর্ডার</span>
                             <span class="text-sm font-black text-rose-600"><?= number_format((int)$pRow['total_pending']) ?> <span class="text-[11px] font-normal text-slate-500">টি</span></span>
                         </div>
                     </div>
@@ -106,7 +106,7 @@ declare(strict_types=1);
                 <th scope="col" class="px-6 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-slate-600">Assigned Pages</th>
                 <th scope="col" class="px-6 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-slate-600">Today's Orders</th>
                 <th scope="col" class="px-6 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-slate-600">Confirmed Today</th>
-                <th scope="col" class="px-6 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-slate-600">Total Pending</th>
+                <th scope="col" class="px-6 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-slate-600">Total New Orders</th>
                 <th scope="col" class="px-6 py-3.5 text-right text-xs font-bold uppercase tracking-wider text-slate-600">Actions</th>
             </tr>
             </thead>

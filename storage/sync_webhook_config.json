@@ -1,14 +1,14 @@
 {
   "enabled": true,
-  "webhook_url": "",
-  "secret_token": "kb_live_sync_6eb750167aa406290e8534c2e00214e6",
+  "webhook_url": "https://mistyranishop.com/api/public/hooks/external-order",
+  "secret_token": "ARGLOBAL_CENTRAL_KEY_2026",
   "subscribed_events": [
     "order.created",
     "order.updated",
     "order.status_updated",
     "order.courier_dispatched"
   ],
-  "timeout_ms": 2000,
+  "timeout_ms": 3000,
   "retry_on_failure": false,
   "last_dispatched_at": null,
   "last_status_code": null,

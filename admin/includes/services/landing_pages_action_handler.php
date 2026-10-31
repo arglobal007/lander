@@ -34,21 +34,55 @@ function baby_katha_handle_landing_pages_actions(
         if ($activeTenantId > 1 && !lander_can_manage_page($pdo, $filename, $activeTenantId)) {
             $json(false, 'এই ল্যান্ডিং পেজে ট্র্যাকিং প্রোফাইল পরিবর্তনের অনুমতি নেই।');
         }
-        $profileId = !empty($_POST['profile_id']) ? (int)$_POST['profile_id'] : null;
-        if ($profileId !== null && $profileId > 0 && $activeTenantId > 1) {
-            $valTp = $pdo->prepare("SELECT id FROM tracking_profiles WHERE id = ? AND tenant_id = ?");
-            $valTp->execute([$profileId, $activeTenantId]);
-            if (!$valTp->fetchColumn()) {
-                $json(false, 'অননুমোদিত ট্র্যাকিং প্রোফাইল। অন্য দোকানের প্রোফাইল ব্যবহার করা যাবে না।');
-            }
+
+        $rawIds = $_POST['profile_ids'] ?? $_POST['profile_id'] ?? null;
+        $profileIds = [];
+        if (is_array($rawIds)) {
+            $profileIds = array_values(array_unique(array_filter(array_map('intval', $rawIds))));
+        } elseif (is_string($rawIds) && trim($rawIds) !== '') {
+            $profileIds = array_values(array_unique(array_filter(array_map('intval', explode(',', $rawIds)))));
+        } elseif (!empty($_POST['profile_id'])) {
+            $profileIds = [(int)$_POST['profile_id']];
         }
+
+        if (!empty($profileIds) && $activeTenantId > 1) {
+            $placeholders = implode(',', array_fill(0, count($profileIds), '?'));
+            $valTp = $pdo->prepare("SELECT id FROM tracking_profiles WHERE id IN ($placeholders) AND tenant_id = ?");
+            $valTp->execute(array_merge($profileIds, [$activeTenantId]));
+            $profileIds = array_map('intval', $valTp->fetchAll(PDO::FETCH_COLUMN) ?: []);
+        }
+
+        $primaryId = !empty($profileIds) ? $profileIds[0] : null;
+        $csvIds = !empty($profileIds) ? implode(',', $profileIds) : null;
 
         try {
             $existsId = $findPageId($pdo, $filename, $activeTenantId);
             if ($existsId) {
-                $stmt = $pdo->prepare("UPDATE landing_pages SET tracking_profile_id = ? WHERE id = ? AND tenant_id = ?");
-                $stmt->execute([$profileId, $existsId, $activeTenantId]);
-                $json(true, 'Tracking Profile updated!');
+                $stmt = $pdo->prepare("UPDATE landing_pages SET tracking_profile_id = ?, tracking_profile_ids = ? WHERE id = ? AND tenant_id = ?");
+                $stmt->execute([$primaryId, $csvIds, $existsId, $activeTenantId]);
+
+                $updatedProfiles = [];
+                if (!empty($profileIds)) {
+                    $ph = implode(',', array_fill(0, count($profileIds), '?'));
+                    $st = $pdo->prepare("SELECT id, profile_name, platform_config FROM tracking_profiles WHERE id IN ($ph)");
+                    $st->execute($profileIds);
+                    $rows = $st->fetchAll(PDO::FETCH_ASSOC) ?: [];
+                    foreach ($rows as $r) {
+                        $cfg = json_decode((string)($r['platform_config'] ?? '{}'), true) ?: [];
+                        $updatedProfiles[] = [
+                            'id' => (int)$r['id'],
+                            'name' => (string)$r['profile_name'],
+                            'meta' => !empty($cfg['meta']['enabled']),
+                            'tiktok' => !empty($cfg['tiktok']['enabled']),
+                            'google' => !empty($cfg['google']['enabled']),
+                        ];
+                    }
+                }
+
+                $json(true, 'ট্র্যাকিং প্রোফাইল সফলভাবে আপডেট হয়েছে!', [
+                    'profile_ids' => $profileIds,
+                    'profiles' => $updatedProfiles
+                ]);
             } else {
                 $json(false, 'ল্যান্ডিং পেজটি এই স্টোরের তালিকায় নেই।');
             }

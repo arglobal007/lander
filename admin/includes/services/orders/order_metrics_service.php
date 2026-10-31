@@ -49,7 +49,7 @@ if (!function_exists('lander_orders_fetch_metrics')) {
 SELECT
     COUNT(DISTINCT o.id) AS all_orders,
     {$todaysNewExpr} AS todays_new,
-    COUNT(DISTINCT CASE WHEN LOWER(o.status) = 'pending' THEN o.id END) AS pending,
+    COUNT(DISTINCT CASE WHEN LOWER(o.status) IN ('pending', 'new') THEN o.id END) AS pending,
     COUNT(DISTINCT CASE WHEN LOWER(o.status) = 'processing' THEN o.id END) AS processing,
     COUNT(DISTINCT CASE WHEN LOWER(o.status) IN ('on_hold', 'hold') THEN o.id END) AS on_hold,
     COUNT(DISTINCT CASE WHEN LOWER(o.status) IN ('courier', 'shipped', 'assigned_for_delivery', 'in_transit') THEN o.id END) AS shipped,
@@ -73,6 +73,7 @@ SQL;
         return [
             'all_orders' => (int)($row['all_orders'] ?? 0),
             'todays_new' => (int)($row['todays_new'] ?? 0),
+            'new' => (int)($row['pending'] ?? 0),
             'pending' => (int)($row['pending'] ?? 0),
             'processing' => (int)($row['processing'] ?? 0),
             'on_hold' => (int)($row['on_hold'] ?? 0),

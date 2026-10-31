@@ -10,14 +10,11 @@
 
 html, body {
     -webkit-text-size-adjust: 100%;
-    overscroll-behavior: none !important;
-    overscroll-behavior-y: none !important;
 }
 
 body {
-    touch-action: manipulation;
     -webkit-overflow-scrolling: touch;
-    overflow-x: hidden !important;
+    overflow-x: hidden;
 }
 
 /* Native App Protocol: Guard Interactive Controls from Accidental Selection */

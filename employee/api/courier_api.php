@@ -67,11 +67,16 @@ try {
 
             $summary = $service->getSummary();
             $parcels = $service->listParcels($tab, $search, $limit);
+            $crossTenant = null;
+            if (empty($parcels) && $search !== '') {
+                $crossTenant = $service->findCrossTenantOrder($search);
+            }
 
             echo json_encode([
-                'success' => true,
-                'summary' => $summary,
-                'parcels' => $parcels,
+                'success'      => true,
+                'summary'      => $summary,
+                'parcels'      => $parcels,
+                'cross_tenant' => $crossTenant,
             ]);
             break;
 

@@ -71,6 +71,9 @@ async function reloadCourierList() {
             window.parcelsCacheMap = {};
             (d.parcels || []).forEach(p => { window.parcelsCacheMap[p.id] = p; });
             updateCourierKpis(d.summary);
+            if (typeof renderCourierCrossTenantBanner === 'function') {
+                renderCourierCrossTenantBanner(d.cross_tenant);
+            }
             renderCourierTable(d.parcels);
             renderCourierMobileCards(d.parcels);
         } else {

@@ -48,10 +48,10 @@ declare(strict_types=1);
     </div>
 
     <!-- 1. Today's New -->
-    <div data-kpi-target="today" onclick="filterOrdersByKpi('pending', true, this)" class="kpi-card kpi-blue bg-white p-3 rounded-xl shadow-xs group" title="<?= lander_t('kpi_today_title', 'Click to view today\'s orders', 'আজকের অর্ডার দেখতে ক্লিক করুন') ?>">
+    <div data-kpi-target="today" onclick="filterOrdersByKpi('new', true, this)" class="kpi-card kpi-blue bg-white p-3 rounded-xl shadow-xs group" title="<?= lander_t('kpi_today_title', 'Click to view today\'s orders', 'আজকের অর্ডার দেখতে ক্লিক করুন') ?>">
         <div class="flex justify-between items-start">
             <div>
-                <p class="text-[10px] font-bold text-blue-500 uppercase tracking-wider group-hover:text-blue-700 transition">Today's New</p>
+                <p class="text-[10px] font-bold text-blue-500 uppercase tracking-wider group-hover:text-blue-700 transition">TODAY'S NEW</p>
                 <h2 data-kpi="todays_new" class="text-xl font-bold text-blue-700 mt-1"><?php echo number_format((float)$liveKpis['todays_new']); ?></h2>
             </div>
             <div class="icon-box w-7 h-7 rounded-lg flex items-center justify-center text-xs">
@@ -61,18 +61,18 @@ declare(strict_types=1);
         <p class="text-[10px] text-blue-400 mt-2" data-i18n="kpi_today_sub"><?= lander_t('kpi_today_sub', "Today's orders", 'আজকের অর্ডার') ?></p>
     </div>
 
-    <!-- 2. Pending -->
-    <div data-kpi-target="pending" onclick="filterOrdersByKpi('pending', false, this)" class="kpi-card kpi-orange bg-white p-3 rounded-xl shadow-xs group" title="<?= lander_t('kpi_pending_title', 'Click to view pending orders', 'পেন্ডিং / নিউ অর্ডার দেখতে ক্লিক করুন') ?>">
+    <!-- 2. New Orders (Untouched) -->
+    <div data-kpi-target="new" onclick="filterOrdersByKpi('new', false, this)" class="kpi-card kpi-orange bg-white p-3 rounded-xl shadow-xs group" title="<?= lander_t('kpi_pending_title', 'Click to view new orders', 'নিউ অর্ডার / হাত দেওয়া হয়নি এমন অর্ডার দেখতে ক্লিক করুন') ?>">
         <div class="flex justify-between items-start">
             <div>
-                <p class="text-[10px] font-bold text-orange-500 uppercase tracking-wider group-hover:text-orange-700 transition">Pending</p>
+                <p class="text-[10px] font-bold text-orange-500 uppercase tracking-wider group-hover:text-orange-700 transition">NEW ORDERS</p>
                 <h2 data-kpi="pending" class="text-xl font-bold text-orange-600 mt-1"><?php echo number_format((float)$liveKpis['pending']); ?></h2>
             </div>
             <div class="icon-box w-7 h-7 rounded-lg flex items-center justify-center text-xs">
                 <i class="fas fa-clock"></i>
             </div>
         </div>
-        <p class="text-[10px] text-orange-400 mt-2" data-i18n="kpi_pending_sub"><?= lander_t('kpi_pending_sub', 'Call pending', 'কল করা বাকি') ?></p>
+        <p class="text-[10px] text-orange-400 mt-2" data-i18n="kpi_pending_sub"><?= lander_t('kpi_pending_sub', 'Untouched / New', 'কল করা বাকি / নিউ') ?></p>
     </div>
 
     <!-- 3. Confirmed / Processing -->

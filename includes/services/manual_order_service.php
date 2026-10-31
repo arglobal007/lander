@@ -124,7 +124,7 @@ class ManualOrderService
         }
 
         $rawStatus = strtolower(trim((string)($data['status'] ?? 'processing')));
-        $statusMap = ['new' => 'pending', 'pending' => 'pending', 'confirmed' => 'processing', 'processing' => 'processing', 'on_hold' => 'on_hold', 'hold' => 'on_hold'];
+        $statusMap = ['new' => 'new', 'pending' => 'new', 'confirmed' => 'processing', 'processing' => 'processing', 'on_hold' => 'on_hold', 'hold' => 'on_hold'];
         $dbStatus = $statusMap[$rawStatus] ?? 'processing';
 
         $shippingCharge = max(0.0, (float)($data['shipping_charge'] ?? 0.0));

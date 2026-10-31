@@ -88,19 +88,19 @@ class EmployeeCourierService
         return "LEFT JOIN landing_pages lp ON lp.id = o.source_landing_page_id LEFT JOIN landing_pages lp_fb ON ((o.source_landing_page_id IS NULL OR o.source_landing_page_id = 0) AND o.source_filename IS NOT NULL AND o.source_filename != '' AND (LOWER(lp_fb.filename) = LOWER(o.source_filename) OR LOWER(REPLACE(lp_fb.filename, '.php', '')) = LOWER(REPLACE(o.source_filename, '.php', ''))) AND {$fbCond})";
     }
 
-    private function buildScopeSql(): array
+    private function buildScopeSql(bool $hasSpecificTarget = false): array
     {
         $tCond = $this->getTenantCond('o.');
-        if ($this->isOwnerOrAdmin) {
+        if ($this->isOwnerOrAdmin || $hasSpecificTarget) {
             return ["({$tCond})", []];
         }
-        $asgnClause = "(o.assigned_employee_id = ? OR EXISTS (SELECT 1 FROM order_assignments oa WHERE oa.order_id = o.id AND oa.employee_id = ?))";
-        if (!empty($this->assignedPageIds)) {
-            $ph = implode(',', array_fill(0, count($this->assignedPageIds), '?'));
-            $params = array_merge([$this->employeeId, $this->employeeId], $this->assignedPageIds, $this->assignedPageIds);
-            return ["({$tCond} AND ({$asgnClause} OR o.source_landing_page_id IN ($ph) OR lp_fb.id IN ($ph)))", $params];
+        if (empty($this->assignedPageIds)) {
+            return ["(1=0)", []];
         }
-        return ["({$tCond} AND {$asgnClause})", [$this->employeeId, $this->employeeId]];
+        $asgnClause = "(o.assigned_employee_id = ? OR EXISTS (SELECT 1 FROM order_assignments oa WHERE oa.order_id = o.id AND oa.employee_id = ?))";
+        $ph = implode(',', array_fill(0, count($this->assignedPageIds), '?'));
+        $params = array_merge([$this->employeeId, $this->employeeId], $this->assignedPageIds, $this->assignedPageIds);
+        return ["({$tCond} AND {$asgnClause} AND (o.source_landing_page_id IN ($ph) OR lp_fb.id IN ($ph)))", $params];
     }
 
     private function canAccessOrder(int $orderId): bool
@@ -125,9 +125,23 @@ class EmployeeCourierService
         return EmployeeCourierQueryHelper::getSummary($this->pdo, $scopeSql, $scopeParams, $this->getJoinClause(), $this->getTodayDateBounds());
     }
 
+    public function findCrossTenantOrder(string $searchQuery): ?array
+    {
+        $finderPath = dirname(__DIR__, 3) . '/admin/includes/services/orders/order_cross_tenant_finder.php';
+        if (file_exists($finderPath)) {
+            require_once $finderPath;
+            return OrderCrossTenantFinder::find($this->pdo, $searchQuery, $this->tenantId);
+        }
+        return null;
+    }
+
     public function listParcels(string $tab = 'all', string $search = '', int $limit = 100): array
     {
-        [$scopeSql, $scopeParams] = $this->buildScopeSql();
+        require_once dirname(__DIR__, 3) . '/includes/services/order_search_sanitizer.php';
+        $norm = $search !== '' ? OrderSearchSanitizer::parse($search) : null;
+        $hasSpecific = !empty($norm['has_specific_target']);
+
+        [$scopeSql, $scopeParams] = $this->buildScopeSql($hasSpecific);
         return EmployeeCourierQueryHelper::listParcels($this->pdo, $scopeSql, $scopeParams, $this->getJoinClause(), $this->getTodayDateBounds(), $tab, $search, $limit);
     }
 

@@ -21,8 +21,8 @@ if (!function_exists('lander_orders_status_options')) {
                 'badge'  => 'bg-slate-100 text-slate-600 border border-slate-200',
                 'manual' => false,
             ],
-            'pending' => [
-                'label'  => $isBn ? 'Pending (নিউ)' : 'Pending',
+            'new' => [
+                'label'  => $isBn ? 'নিউ অর্ডার (New Order)' : 'New Order',
                 'badge'  => 'bg-amber-100 text-amber-800 border border-amber-300',
                 'manual' => true,
             ],
@@ -92,7 +92,7 @@ if (!function_exists('lander_orders_courier_lifecycle_meta')) {
         if (in_array($cs, ['pending', 'in_review', 'pickup_requested', 'order_placed', 'created', 'assigned_for_pickup', ''], true)) {
             return [
                 'stage'             => 'pickup_requested',
-                'label'             => $isBn ? 'Pickup Requested (পিকআপ পেন্ডিং)' : 'Pickup Requested',
+                'label'             => $isBn ? 'Pickup Requested (পিকআপ রিকোয়েস্ট)' : 'Pickup Requested',
                 'badge'             => 'bg-amber-100 text-amber-900 border border-amber-300',
                 'icon'              => 'fa-box-archive',
                 'brand'             => $brand,

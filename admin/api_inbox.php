@@ -132,33 +132,8 @@ try {
 
         case 'seed_demo':
             // Demo seeding for initial testing
-            InboxService::ensureSchema($pdo);
-            $tCond = InboxService::getTenantClause('', $tenantId);
-            $cnt = (int)$pdo->query("SELECT COUNT(*) FROM `inbox_conversations` WHERE {$tCond}")->fetchColumn();
-            if ($cnt === 0) {
-                // 1. Messenger Conversation
-                $c1 = $pdo->prepare("INSERT INTO `inbox_conversations` (`tenant_id`, `channel`, `external_sender_id`, `customer_name`, `customer_phone`, `status`, `last_message_text`, `team_note`) VALUES (?, 'messenger', 'fb_101', 'সাকিব রহমান', '01817562340', 'open', 'অর্ডার #1007 নেওয়া হয়েছে স্যার — মোট ৳২,৩২০', 'VIP — নিয়মিত কাস্টমার। কল করলে সন্ধ্যা ৬টার পর।')");
-                $c1->execute([$tenantId]);
-                $id1 = (int)$pdo->lastInsertId();
-
-                InboxService::sendMessage($pdo, $tenantId, $id1, 'customer', 'ভাই, এটা কি স্টকে আছে? দাম কত?', ['type' => 'text']);
-                InboxService::sendMessage($pdo, $tenantId, $id1, 'ai', 'জি স্যার, নেভি পাঞ্জাবিটি স্টকে আছে! দাম ৳২,২৫০। কোন সাইজটা দেব — M, L নাকি XL?', ['type' => 'card', 'product_name' => 'Navy Panjabi', 'price' => 2250, 'code' => 'PJ2101']);
-                InboxService::sendMessage($pdo, $tenantId, $id1, 'customer', 'L সাইজ দিন ভাই, ঠিকানা আগেরটাই।', ['type' => 'text']);
-                InboxService::sendMessage($pdo, $tenantId, $id1, 'ai', 'অর্ডার #1007 নেওয়া হয়েছে স্যার — মোট ৳২,৩২০।', ['type' => 'receipt', 'order_id' => 1007, 'total' => 2320]);
-
-                // 2. WhatsApp Conversation
-                $c2 = $pdo->prepare("INSERT INTO `inbox_conversations` (`tenant_id`, `channel`, `external_sender_id`, `customer_name`, `customer_phone`, `status`, `last_message_text`) VALUES (?, 'whatsapp', 'wa_202', 'তানভীর আহমেদ', '01819204517', 'open', 'জি ভাইয়া, ইন্ডিগো ডেনিম জ্যাকেট L সাইজটা রাখা হয়েছে।')");
-                $c2->execute([$tenantId]);
-                $id2 = (int)$pdo->lastInsertId();
-                InboxService::sendMessage($pdo, $tenantId, $id2, 'customer', 'bhai, denim jacket ta L size e hobe?', ['type' => 'text']);
-                InboxService::sendMessage($pdo, $tenantId, $id2, 'ai', 'জি ভাইয়া, ইন্ডিগো ডেনিম জ্যাকেট L সাইজ স্টকে আছে! দাম ৳২,৯৫০। সাথে কোনো শার্ট বা পোলো দেখবেন?', ['type' => 'text']);
-
-                // 3. Instagram Conversation
-                $c3 = $pdo->prepare("INSERT INTO `inbox_conversations` (`tenant_id`, `channel`, `external_sender_id`, `customer_name`, `customer_phone`, `status`, `last_message_text`) VALUES (?, 'instagram', 'ig_303', 'সাদিয়া ইসলাম', '01911673820', 'open', 'আপু দুটো নিলে একটু কম রাখা যাবে?')");
-                $c3->execute([$tenantId]);
-                $id3 = (int)$pdo->lastInsertId();
-                InboxService::sendMessage($pdo, $tenantId, $id3, 'customer', 'আপু দুটো নিলে একটু কম রাখা যাবে?', ['type' => 'text']);
-            }
+            require_once __DIR__ . '/../includes/services/inbox_seed_service.php';
+            InboxSeedService::seedStarterConversations($pdo, $tenantId);
             echo json_encode(['success' => true, 'message' => 'Demo conversations seeded']);
             break;
 

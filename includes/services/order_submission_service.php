@@ -85,7 +85,7 @@ if (!class_exists('OrderSubmissionService')) {
             $pdo->beginTransaction();
 
             $orderNumber = baby_katha_generate_order_number();
-            $status = 'Pending';
+            $status = 'new';
 
             $orderInsert = $pdo->prepare(
                 'INSERT INTO orders (

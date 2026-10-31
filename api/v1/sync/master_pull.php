@@ -38,18 +38,22 @@ $entity = trim((string)($_GET['entity'] ?? 'orders'));
 $limit = min(200, max(1, (int)($_GET['limit'] ?? 50)));
 $since = trim((string)($_GET['since'] ?? ''));
 $afterId = max(0, (int)($_GET['after_id'] ?? 0));
-$tenantId = isset($_GET['tenant_id']) && is_numeric($_GET['tenant_id']) ? (int)$_GET['tenant_id'] : null;
+// Default to Tenant 2 (Misty Rani Shop) unless explicitly specified
+$tenantId = isset($_GET['tenant_id']) && is_numeric($_GET['tenant_id']) ? (int)$_GET['tenant_id'] : 2;
 
 // Summary KPI Pulse
 if ($entity === 'summary') {
-    $lastOrderStmt = $pdo->query("SELECT id, order_date, status FROM orders ORDER BY id DESC LIMIT 1");
-    $lastOrder = $lastOrderStmt->fetch(PDO::FETCH_ASSOC);
-    $totalOrders = (int)$pdo->query("SELECT COUNT(*) FROM orders")->fetchColumn();
-    $totalProducts = (int)$pdo->query("SELECT COUNT(*) FROM products WHERE deleted_at IS NULL")->fetchColumn();
+    $whereSummary = $tenantId !== null ? " WHERE tenant_id = " . (int)$tenantId : "";
+    $lastOrderStmt = $pdo->query("SELECT id, order_date, status FROM orders {$whereSummary} ORDER BY id DESC LIMIT 1");
+    $lastOrder = $lastOrderStmt ? $lastOrderStmt->fetch(PDO::FETCH_ASSOC) : null;
+    $totalOrders = (int)$pdo->query("SELECT COUNT(*) FROM orders {$whereSummary}")->fetchColumn();
+    $prodWhere = " WHERE deleted_at IS NULL" . ($tenantId !== null ? " AND tenant_id = " . (int)$tenantId : "");
+    $totalProducts = (int)$pdo->query("SELECT COUNT(*) FROM products {$prodWhere}")->fetchColumn();
 
     echo json_encode([
         'success' => true,
-        'system' => 'KhajuraBazar / MistyRani Live Platform',
+        'system' => 'Misty Rani Shop Live Platform',
+        'tenant_id' => $tenantId,
         'server_time' => date('c'),
         'total_orders' => $totalOrders,
         'total_products' => $totalProducts,
@@ -76,8 +80,35 @@ if ($entity === 'products') {
     echo json_encode([
         'success' => true,
         'entity' => 'products',
+        'tenant_id' => $tenantId,
         'count' => count($products),
         'products' => $products,
+    ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+// Employee Staff Sync
+if ($entity === 'employees') {
+    $eSql = "SELECT * FROM employees WHERE is_active = 1";
+    $eParams = [];
+    if ($tenantId !== null) {
+        $eSql .= " AND tenant_id = ?";
+        $eParams[] = $tenantId;
+    }
+    $eStmt = $pdo->prepare($eSql);
+    $eStmt->execute($eParams);
+    $rawEmployees = $eStmt->fetchAll(PDO::FETCH_ASSOC);
+    $employees = array_map(function($e) {
+        unset($e['password_hash'], $e['password'], $e['remember_token']);
+        return $e;
+    }, $rawEmployees);
+
+    echo json_encode([
+        'success' => true,
+        'entity' => 'employees',
+        'tenant_id' => $tenantId,
+        'count' => count($employees),
+        'employees' => $employees,
     ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     exit;
 }
@@ -102,8 +133,9 @@ if ($tenantId !== null) {
     $params[] = $tenantId;
 }
 
+$direction = isset($_GET['order']) && strtolower((string)$_GET['order']) === 'desc' ? 'DESC' : 'ASC';
 $whereClause = implode(' AND ', $where);
-$sql = "SELECT id FROM orders WHERE {$whereClause} ORDER BY id ASC LIMIT {$limit}";
+$sql = "SELECT id FROM orders WHERE {$whereClause} ORDER BY id {$direction} LIMIT {$limit}";
 $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
 $orderIds = $stmt->fetchAll(PDO::FETCH_COLUMN);

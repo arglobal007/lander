@@ -40,7 +40,7 @@ if (!function_exists('lander_get_tracking_profiles')) {
     function lander_get_tracking_profiles(PDO $pdo, int $activeTenantId): array
     {
         try {
-            $stmt = $pdo->prepare('SELECT id, profile_name FROM tracking_profiles WHERE tenant_id = ? ORDER BY profile_name ASC');
+            $stmt = $pdo->prepare('SELECT id, profile_name, platform_config FROM tracking_profiles WHERE tenant_id = ? ORDER BY profile_name ASC');
             $stmt->execute([$activeTenantId]);
             return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
         } catch (Throwable $e) { return []; }
@@ -52,11 +52,11 @@ if (!function_exists('lander_get_tracking_assignments')) {
     {
         try {
             if ($activeTenantId > 1) {
-                $stmt = $pdo->prepare('SELECT filename, tracking_profile_id, disable_tracking FROM landing_pages WHERE tenant_id = ?');
+                $stmt = $pdo->prepare('SELECT filename, tracking_profile_id, tracking_profile_ids, disable_tracking FROM landing_pages WHERE tenant_id = ?');
                 $stmt->execute([$activeTenantId]);
                 return $stmt->fetchAll(PDO::FETCH_UNIQUE | PDO::FETCH_ASSOC) ?: [];
             }
-            return $pdo->query('SELECT filename, tracking_profile_id, disable_tracking FROM landing_pages WHERE tenant_id = 1 OR tenant_id IS NULL OR tenant_id = 0 ORDER BY id DESC')->fetchAll(PDO::FETCH_UNIQUE | PDO::FETCH_ASSOC) ?: [];
+            return $pdo->query('SELECT filename, tracking_profile_id, tracking_profile_ids, disable_tracking FROM landing_pages WHERE tenant_id = 1 OR tenant_id IS NULL OR tenant_id = 0 ORDER BY id DESC')->fetchAll(PDO::FETCH_UNIQUE | PDO::FETCH_ASSOC) ?: [];
         } catch (Throwable $e) { return []; }
     }
 }

@@ -78,6 +78,11 @@ $totalOrders = $orderResult['total'];
 $totalPages = $orderResult['pages'];
 $currentPage = $orderResult['current_page'];
 
+$crossTenantOrder = null;
+if ($totalOrders === 0 && $searchQuery !== '') {
+    $crossTenantOrder = $orderService->findCrossTenantOrder($searchQuery);
+}
+
 // Instant Turbo SPA Endpoint: Returns lightweight JSON payload for 0ms in-memory DOM swapping
 $isAjax = !empty($_GET['ajax']) || (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest');
 if ($isAjax) {
@@ -99,7 +104,7 @@ if ($isAjax) {
                 </span>
                 <span>আজকের টার্গেট ও গতি মিটার</span>
                 <span class="text-[10px] bg-amber-100 dark:bg-amber-950 text-amber-900 dark:text-amber-300 px-2 py-0.5 rounded-full font-bold">
-                    <?= (int)($stats['pending'] ?? 0) ?> কল বাকি
+                    <?= (int)($stats['pending'] ?? 0) ?> নিউ অর্ডার
                 </span>
             </span>
             <i class="fas fa-chevron-down kpi-chev transition-transform duration-200 text-gray-400"></i>
@@ -198,7 +203,7 @@ if ($isAjax) {
                                 </span>
                                 <span>আজকের টার্গেট ও গতি মিটার</span>
                                 <span class="text-[10px] bg-amber-100 dark:bg-amber-950 text-amber-900 dark:text-amber-300 px-2 py-0.5 rounded-full font-bold">
-                                    <?= (int)($stats['pending'] ?? 0) ?> কল বাকি
+                                    <?= (int)($stats['pending'] ?? 0) ?> নিউ অর্ডার
                                 </span>
                             </span>
                             <i class="fas fa-chevron-down kpi-chev transition-transform duration-200 text-gray-400"></i>

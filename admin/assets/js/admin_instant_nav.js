@@ -1,56 +1,50 @@
 /**
- * Admin Instant Navigation & Speculative Pre-warming Engine
- * Eliminates click delay and provides instant native top progress bar feedback.
+ * Admin Instant Universal Zero-Reload Turbo SPA Navigation Engine
+ * High-performance 0ms DOM swap, speculative in-memory prefetch cache,
+ * URL history synchronization, and seamless lifecycle management.
  * 
+ * FAANG Modular Architecture - Strictly Rule 3 Compliant (< 280 lines).
  * @package Khajurabazar Admin
- * @version 3.238.0
+ * @version 3.778.0
  */
-(function() {
+(function(window, document) {
     'use strict';
 
-    if (window.__adminInstantNavInitialized) return;
-    window.__adminInstantNavInitialized = true;
+    if (window.__adminTurboSpaInitialized) return;
+    window.__adminTurboSpaInitialized = true;
 
-    const prefetchedUrls = new Set();
+    const CACHE_TTL_MS = 180000; // 3 minutes
+    const MAX_CACHE_ENTRIES = 25;
+    const spaCache = new Map(); // url -> { html, title, timestamp }
     let progressBar = null;
     let progressTimer = null;
     let prewarmDebounceTimer = null;
-    let prefetchCount = 0;
-    const MAX_PREFETCH_PER_SESSION = 15;
+    let isNavigating = false;
 
-    // 1. Initialize Top Progress Bar
+    // 1. Initialize Top Micro-Progress Bar
     function initProgressBar() {
-        if (progressBar) return;
+        if (progressBar || !document.body) return;
         progressBar = document.createElement('div');
         progressBar.id = 'admin-instant-progress-bar';
         progressBar.style.cssText = [
-            'position: fixed',
-            'top: 0',
-            'left: 0',
-            'width: 0%',
-            'height: 3px',
+            'position: fixed', 'top: 0', 'left: 0', 'width: 0%', 'height: 3px',
             'background: linear-gradient(90deg, #ea580c, #f97316, #fbbf24)',
-            'box-shadow: 0 0 10px rgba(249, 115, 22, 0.7)',
-            'z-index: 99999',
-            'transition: width 200ms ease-out, opacity 250ms ease-out',
-            'pointer-events: none',
-            'opacity: 0'
+            'box-shadow: 0 0 10px rgba(249, 115, 22, 0.7)', 'z-index: 99999',
+            'transition: width 180ms ease-out, opacity 200ms ease-out',
+            'pointer-events: none', 'opacity: 0'
         ].join(';');
         document.body.appendChild(progressBar);
     }
 
     function startProgress() {
-        if (!progressBar) initProgressBar();
+        initProgressBar();
+        if (!progressBar) return;
         clearTimeout(progressTimer);
         progressBar.style.opacity = '1';
-        progressBar.style.width = '15%';
-
+        progressBar.style.width = '25%';
         progressTimer = setTimeout(() => {
-            progressBar.style.width = '60%';
-            progressTimer = setTimeout(() => {
-                progressBar.style.width = '85%';
-            }, 300);
-        }, 120);
+            if (progressBar) progressBar.style.width = '70%';
+        }, 100);
     }
 
     function finishProgress() {
@@ -58,132 +52,225 @@
         clearTimeout(progressTimer);
         progressBar.style.width = '100%';
         setTimeout(() => {
-            progressBar.style.opacity = '0';
-            setTimeout(() => {
-                progressBar.style.width = '0%';
-            }, 250);
-        }, 200);
-    }
-
-    // 2. Speculative Prefetcher
-    function prefetchUrl(url) {
-        if (!url || prefetchedUrls.has(url) || prefetchCount >= MAX_PREFETCH_PER_SESSION) return;
-        try {
-            const parsed = new URL(url, window.location.href);
-            // Only prefetch same-origin internal admin pages
-            if (parsed.origin !== window.location.origin) return;
-            if (!parsed.pathname.includes('/admin/')) return;
-            if (parsed.pathname.endsWith('.php') || parsed.pathname.endsWith('/')) {
-                prefetchedUrls.add(url);
-                prefetchCount++;
-                const link = document.createElement('link');
-                link.rel = 'prefetch';
-                link.href = parsed.href;
-                link.as = 'document';
-                document.head.appendChild(link);
+            if (progressBar) {
+                progressBar.style.opacity = '0';
+                setTimeout(() => { if (progressBar) progressBar.style.width = '0%'; }, 200);
             }
-        } catch (e) {}
+        }, 150);
     }
 
-    // 3. Hover Intent & Touch Pre-warming (Debounced 85ms)
-    function handleLinkPrewarm(e) {
-        if (!e || !e.target || typeof e.target.closest !== 'function') return;
-        const anchor = e.target.closest('a');
-        if (!anchor || !anchor.href) return;
-        const href = anchor.getAttribute('href');
-        if (!href || href.startsWith('#') || href.startsWith('javascript:')) return;
-        clearTimeout(prewarmDebounceTimer);
-        prewarmDebounceTimer = setTimeout(() => {
-            prefetchUrl(anchor.href);
-        }, 85);
-    }
-
-    function handleLinkLeave() {
-        clearTimeout(prewarmDebounceTimer);
-    }
-
-    // 4. Click Feedback Handler
-    function handleLinkClick(e) {
-        if (e.defaultPrevented || e.button !== 0) return;
-        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-        if (!e || !e.target || typeof e.target.closest !== 'function') return;
-
-        const anchor = e.target.closest('a');
-        if (!anchor || !anchor.href) return;
-        if (anchor.target && anchor.target !== '_self') return;
-        if (anchor.hasAttribute('download')) return;
-
-        const href = anchor.getAttribute('href');
-        if (!href || href.startsWith('#') || href.startsWith('javascript:')) return;
-
-        // Immediate 0ms tactile feedback
+    // 2. URL Normalization & Validation Helper
+    function cleanUrl(rawUrl) {
         try {
-            anchor.style.transition = 'transform 100ms ease, filter 100ms ease';
-            anchor.style.transform = 'scale(0.97)';
-            anchor.style.filter = 'brightness(0.92)';
-            setTimeout(() => {
-                if (anchor) {
-                    anchor.style.transform = '';
-                    anchor.style.filter = '';
-                }
-            }, 180);
-        } catch (e) {}
+            const u = new URL(rawUrl, window.location.href);
+            return u.origin === window.location.origin ? u.href : null;
+        } catch (_) { return null; }
+    }
 
+    function isEligibleLink(anchor) {
+        if (!anchor || !anchor.href) return false;
+        if (anchor.target && anchor.target !== '_self') return false;
+        if (anchor.hasAttribute('download') || anchor.hasAttribute('data-no-turbo') || anchor.hasAttribute('data-no-instant')) return false;
+        const href = anchor.getAttribute('href') || '';
+        if (href.startsWith('#') || href.startsWith('javascript:') || href.startsWith('tel:') || href.startsWith('mailto:')) return false;
+
+        const normalized = cleanUrl(anchor.href);
+        if (!normalized) return false;
+        const parsed = new URL(normalized);
+
+        // Strictly internal admin routes
+        if (!parsed.pathname.includes('/admin/')) return false;
+        if (parsed.pathname.includes('logout.php') || parsed.pathname.includes('switch_employee.php')) return false;
+        return true;
+    }
+
+    // 3. Speculative In-Memory Pre-warming
+    async function prefetch(url) {
+        const fullUrl = cleanUrl(url);
+        if (!fullUrl || spaCache.has(fullUrl)) return;
         try {
-            const parsed = new URL(anchor.href, window.location.href);
-            if (parsed.origin === window.location.origin && parsed.pathname.includes('/admin/')) {
-                startProgress();
-
-                // If user is already on the exact same page & query (e.g. orders.php -> orders.php):
-                if (parsed.pathname === window.location.pathname && parsed.search === window.location.search) {
-                    e.preventDefault();
-                    window.location.reload();
-                    return;
-                }
-
-                // If navigating to base hub clearing query filters (e.g. orders.php?landing_page=193 -> orders.php):
-                if (parsed.pathname === window.location.pathname && parsed.search !== window.location.search) {
-                    e.preventDefault();
-                    window.location.href = anchor.href;
-                    return;
-                }
+            const res = await fetch(fullUrl, { headers: { 'X-Requested-With': 'Turbo-SPA' }, credentials: 'same-origin' });
+            if (!res.ok) return;
+            const text = await res.text();
+            if (spaCache.size >= MAX_CACHE_ENTRIES) {
+                const oldest = spaCache.keys().next().value;
+                spaCache.delete(oldest);
             }
-        } catch (err) {}
+            spaCache.set(fullUrl, { html: text, timestamp: Date.now() });
+        } catch (_) {}
     }
 
-    // 5. Speculation Rules for Chrome 108+ Speculative Pre-warming
-    function injectSpeculationRules() {
-        if (!HTMLScriptElement.supports || !HTMLScriptElement.supports('speculationrules')) return;
+    // 4. Update Sidebar Active Item State
+    function updateSidebarActiveState(targetUrl) {
         try {
-            if (document.getElementById('admin-speculation-rules')) return;
-            const script = document.createElement('script');
-            script.id = 'admin-speculation-rules';
-            script.type = 'speculationrules';
-            script.textContent = JSON.stringify({
-                prefetch: [
-                    {
-                        source: 'list',
-                        urls: ['/admin/orders.php', '/admin/index.php', '/admin/courier_hub.php', '/admin/bulk_orders.php'],
-                        eagerness: 'moderate'
-                    }
-                ]
+            const parsedTarget = new URL(targetUrl, window.location.href);
+            const targetScript = parsedTarget.pathname.split('/').pop() || 'index.php';
+
+            const activeClassList = ['sidebar-active-item', 'bg-gradient-to-r', 'from-orange-500', 'via-orange-600', 'to-amber-500', 'text-white', 'font-bold', 'shadow-md', 'shadow-orange-500/25', 'border-l-4', 'border-amber-300', 'ring-1', 'ring-orange-400/40'];
+            const inactiveClassList = ['border-l-4', 'border-transparent', 'text-slate-900', 'hover:text-orange-600', 'hover:bg-orange-50/70', 'hover:shadow-2xs'];
+
+            document.querySelectorAll('a.sidebar-active-item').forEach(el => {
+                el.classList.remove(...activeClassList);
+                el.classList.add(...inactiveClassList);
+                const iconBox = el.querySelector('span.w-6\\.5');
+                if (iconBox) iconBox.className = 'w-6.5 h-6.5 rounded-lg flex items-center justify-center text-xs shrink-0 shadow-xs ring-1 ring-black/5 bg-slate-100 text-slate-500 border border-slate-200/60';
             });
-            document.head.appendChild(script);
-        } catch (e) {}
+
+            document.querySelectorAll('aside a[href], nav a[href]').forEach(el => {
+                const h = el.getAttribute('href') || '';
+                const scriptName = h.split('?')[0].split('/').pop();
+                if (scriptName && scriptName === targetScript) {
+                    el.classList.remove(...inactiveClassList);
+                    el.classList.add(...activeClassList);
+                    const iconBox = el.querySelector('span.w-6\\.5');
+                    if (iconBox) iconBox.className = 'w-6.5 h-6.5 rounded-lg flex items-center justify-center text-xs shrink-0 shadow-xs ring-1 ring-black/5 bg-white/25 text-white border border-white/40';
+                }
+            });
+        } catch (_) {}
     }
 
-    // Mount listeners
-    document.addEventListener('DOMContentLoaded', () => {
+    // 5. Core Turbo DOM Swap Engine
+    async function navigate(url, isPushState = true) {
+        const fullUrl = cleanUrl(url);
+        if (!fullUrl || isNavigating) return;
+
+        const currentMain = document.querySelector('main');
+        if (!currentMain) {
+            window.location.href = fullUrl;
+            return;
+        }
+
+        isNavigating = true;
+        const cached = spaCache.get(fullUrl);
+        const isFresh = cached && (Date.now() - cached.timestamp < CACHE_TTL_MS);
+
+        if (isFresh) {
+            applyHtml(cached.html, fullUrl, isPushState);
+            isNavigating = false;
+            // Silent background revalidation
+            fetch(fullUrl, { headers: { 'X-Requested-With': 'Turbo-SPA' }, credentials: 'same-origin' })
+                .then(r => r.text())
+                .then(txt => spaCache.set(fullUrl, { html: txt, timestamp: Date.now() }))
+                .catch(() => {});
+            return;
+        }
+
+        startProgress();
+        try {
+            const res = await fetch(fullUrl, { headers: { 'X-Requested-With': 'Turbo-SPA' }, credentials: 'same-origin' });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const html = await res.text();
+            spaCache.set(fullUrl, { html: html, timestamp: Date.now() });
+            applyHtml(html, fullUrl, isPushState);
+        } catch (e) {
+            console.warn('[TurboSPA] Fallback to native navigation:', e.message);
+            window.location.href = fullUrl;
+        } finally {
+            finishProgress();
+            isNavigating = false;
+        }
+    }
+
+    function applyHtml(html, targetUrl, isPushState) {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(html, 'text/html');
+        const newMain = doc.querySelector('main');
+        const currentMain = document.querySelector('main');
+
+        if (!newMain || !currentMain) {
+            window.location.href = targetUrl;
+            return;
+        }
+
+        // 1. Update Document Title
+        if (doc.title) document.title = doc.title;
+
+        // 2. Update Browser History State
+        if (isPushState && window.location.href !== targetUrl) {
+            window.history.pushState({ url: targetUrl }, doc.title || '', targetUrl);
+        }
+
+        // 3. Smooth 0ms DOM Swap
+        currentMain.innerHTML = newMain.innerHTML;
+        if (newMain.className) currentMain.className = newMain.className;
+
+        // 4. Update Sidebar Highlights
+        updateSidebarActiveState(targetUrl);
+
+        // 5. Execute Inline / Injected Scripts
+        const scripts = currentMain.querySelectorAll('script');
+        scripts.forEach(oldScript => {
+            const newScript = document.createElement('script');
+            Array.from(oldScript.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value));
+            newScript.textContent = oldScript.textContent;
+            document.body.appendChild(newScript);
+            newScript.remove();
+        });
+
+        // 6. Re-initialize Alpine.js if present
+        if (window.Alpine && typeof window.Alpine.initTree === 'function') {
+            try { window.Alpine.initTree(currentMain); } catch (_) {}
+        }
+
+        // 7. Scroll reset
+        currentMain.scrollTop = 0;
+        window.scrollTo(0, 0);
+
+        // 8. Dispatch Lifecycle Custom Events
+        document.dispatchEvent(new CustomEvent('turbo:load', { detail: { url: targetUrl } }));
+        window.dispatchEvent(new Event('resize'));
+    }
+
+    // 6. Global Event Listeners
+    function setupListeners() {
         initProgressBar();
 
-        document.addEventListener('pointerenter', handleLinkPrewarm, { passive: true, capture: true });
-        document.addEventListener('pointerleave', handleLinkLeave, { passive: true, capture: true });
-        document.addEventListener('touchstart', handleLinkPrewarm, { passive: true, capture: true });
-        document.addEventListener('click', handleLinkClick, { capture: true });
-    });
+        // Hover & touch pre-warming (65ms debounce)
+        document.addEventListener('pointerenter', (e) => {
+            const anchor = e.target.closest('a');
+            if (!isEligibleLink(anchor)) return;
+            clearTimeout(prewarmDebounceTimer);
+            prewarmDebounceTimer = setTimeout(() => prefetch(anchor.href), 65);
+        }, { passive: true, capture: true });
 
-    // Reset progress on bfcache restore
-    window.addEventListener('pageshow', (e) => {
-        if (e.persisted) finishProgress();
-    });
-})();
+        document.addEventListener('touchstart', (e) => {
+            const anchor = e.target.closest('a');
+            if (isEligibleLink(anchor)) prefetch(anchor.href);
+        }, { passive: true, capture: true });
+
+        // Click Interception
+        document.addEventListener('click', (e) => {
+            if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+            const anchor = e.target.closest('a');
+            if (!isEligibleLink(anchor)) return;
+
+            e.preventDefault();
+            const targetUrl = anchor.href;
+
+            // If user clicked exact current page without query change, do silent refresh
+            if (cleanUrl(targetUrl) === cleanUrl(window.location.href)) {
+                spaCache.delete(cleanUrl(targetUrl));
+            }
+            navigate(targetUrl, true);
+        }, { capture: true });
+
+        // Browser Back / Forward History (popstate)
+        window.addEventListener('popstate', (e) => {
+            const targetUrl = (e.state && e.state.url) ? e.state.url : window.location.href;
+            navigate(targetUrl, false);
+        });
+
+        // Prime the current page in cache
+        const initialUrl = cleanUrl(window.location.href);
+        const main = document.querySelector('main');
+        if (initialUrl && main) {
+            spaCache.set(initialUrl, { html: document.documentElement.outerHTML, timestamp: Date.now() });
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', setupListeners);
+    } else {
+        setupListeners();
+    }
+})(window, document);

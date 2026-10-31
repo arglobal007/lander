@@ -59,8 +59,13 @@ final class OrderExportService
                     }
                 }
                 if (!empty($getParams['status']) && $getParams['status'] !== 'all') {
-                    $clauses[] = 'LOWER(o.status) = :status';
-                    $params['status'] = strtolower(trim((string)$getParams['status']));
+                    $stParam = strtolower(trim((string)$getParams['status']));
+                    if (in_array($stParam, ['new', 'pending'], true)) {
+                        $clauses[] = "LOWER(o.status) IN ('new', 'pending')";
+                    } else {
+                        $clauses[] = 'LOWER(o.status) = :status';
+                        $params['status'] = $stParam;
+                    }
                 }
                 if (!empty($getParams['landing_page']) && (int)$getParams['landing_page'] > 0) {
                     $clauses[] = 'COALESCE(lp.id, lp_fallback.id) = :landing_page';

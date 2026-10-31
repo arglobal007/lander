@@ -35,6 +35,8 @@ $buildCopyItems = static function(array $itemBadges, array $fallbackItems = []):
 };
 ?>
 <div>
+    <?php require __DIR__ . '/orders_cross_tenant_banner.php'; ?>
+
     <!-- Mobile View Switcher (Smartphones < 1024px) -->
     <div class="block lg:hidden mb-3.5 bg-white dark:bg-slate-900 p-2.5 rounded-2xl border border-gray-200/80 dark:border-slate-800 shadow-2xs">
         <div class="flex items-center justify-between gap-2">

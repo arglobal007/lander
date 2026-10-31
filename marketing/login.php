@@ -125,20 +125,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken); ?>">
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-300 mb-1.5">ইমেইল ঠিকানা</label>
+                    <label for="marketing_email" class="block text-xs font-bold text-slate-300 mb-1.5">ইমেইল ঠিকানা</label>
                     <div class="relative">
                         <i class="fa-solid fa-envelope absolute left-3.5 top-3.5 text-slate-500 text-xs"></i>
-                        <input type="email" name="email" required value="<?php echo htmlspecialchars($emailInput); ?>"
+                        <input type="email" id="marketing_email" name="email" autocomplete="username email" required value="<?php echo htmlspecialchars($emailInput); ?>"
                                placeholder="admin@khajurabazar.store"
                                class="w-full pl-9 pr-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white placeholder-slate-600 text-xs font-semibold focus:outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500 transition">
                     </div>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-300 mb-1.5">পাসওয়ার্ড</label>
+                    <label for="password" class="block text-xs font-bold text-slate-300 mb-1.5">পাসওয়ার্ড</label>
                     <div class="relative">
                         <i class="fa-solid fa-lock absolute left-3.5 top-3.5 text-slate-500 text-xs"></i>
-                        <input type="password" id="password" name="password" required
+                        <input type="password" id="password" name="password" autocomplete="current-password" required
                                placeholder="••••••••"
                                class="w-full pl-9 pr-11 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white placeholder-slate-600 text-xs font-semibold focus:outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500 transition">
                         <button type="button" onclick="togglePasswordVisibility('password', this)" tabindex="-1" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-orange-400 focus:outline-none p-1 transition cursor-pointer" title="পাসওয়ার্ড দেখুন বা লুকান" aria-label="Toggle password visibility">

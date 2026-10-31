@@ -102,6 +102,12 @@ if ($consignmentId !== '') {
     $params[] = $consignmentId;
 }
 
+$assignedEmpId = isset($rec['assigned_employee_id']) ? (int)$rec['assigned_employee_id'] : 0;
+if ($assignedEmpId > 0) {
+    $fields[] = "`assigned_employee_id` = ?";
+    $params[] = $assignedEmpId;
+}
+
 if ($notes !== '') {
     $fields[] = "`notes` = CONCAT(COALESCE(`notes`, ''), '\n[Sync Note]: ', ?)";
     $params[] = $notes;

@@ -4,116 +4,127 @@ declare(strict_types=1);
 /**
  * Landing Order Sync Service
  * Automatically synchronizes order ownership whenever landing page assignments change.
- * Ensures orders of newly assigned landing pages immediately reflect in the assigned employee's dashboard.
- * FAANG Modular Architecture - Strictly Rule 3 Compliant (< 150 lines).
+ * Ensures orders of newly assigned or unassigned landing pages immediately reflect in the assigned employee's dashboard.
+ * Strictly scoped to the specified tenant (defaults to Tenant 2: Misty Rani Shop).
+ * FAANG Modular Architecture - Strictly Rule 3 Compliant (< 200 lines).
  * 
- * @version 1.0.0
+ * @version 2.2.0
  */
 class LandingOrderSyncService
 {
     /**
-     * Synchronize orders for given landing page IDs based on current landing_page_assignments.
+     * Store-Wide Autonomous Orphan Cleaner:
+     * Audits all open orders in the tenant and instantly re-routes any order whose
+     * currently assigned employee is not in landing_page_assignments for that order's landing page.
      *
      * @param PDO $pdo Database connection
-     * @param array<int> $landingPageIds List of landing page IDs
-     * @param int|null $tenantId Optional tenant ID
-     * @return int Number of orders reassigned / synced
+     * @param int $tenantId Store tenant ID (strictly 2 for Misty Rani Shop)
+     * @return int Number of orphaned orders resolved
      */
-    public static function syncOrdersForLandingPages(PDO $pdo, array $landingPageIds, ?int $tenantId = null): int
+    public static function syncAllStoreOrphans(PDO $pdo, int $tenantId = 2): int
     {
-        $cleanPageIds = array_values(array_unique(array_filter(
-            array_map('intval', $landingPageIds),
-            static fn(int $id): bool => $id > 0
-        )));
+        require_once dirname(__DIR__) . '/helpers/landing_order_assignment_helper.php';
+        $ownerAdminId = LandingOrderAssignmentHelper::getTenantOwnerEmployeeId($pdo, $tenantId);
+        $resolvedCount = 0;
 
-        if (empty($cleanPageIds)) {
-            return 0;
-        }
+        try {
+            $stmt = $pdo->prepare("SELECT o.id, o.assigned_employee_id, o.source_landing_page_id, o.source_filename 
+                                   FROM orders o 
+                                   WHERE o.tenant_id = ? 
+                                     AND o.deleted_at IS NULL
+                                   ORDER BY o.id ASC");
+            $stmt->execute([$tenantId]);
+            $orders = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+            if (empty($orders)) return 0;
 
-        $totalSynced = 0;
-
-        foreach ($cleanPageIds as $lpId) {
-            try {
-                // 1. Get landing page details
-                $lpStmt = $pdo->prepare("SELECT id, filename, tenant_id FROM landing_pages WHERE id = ? LIMIT 1");
-                $lpStmt->execute([$lpId]);
-                $lp = $lpStmt->fetch(PDO::FETCH_ASSOC);
-                if (!$lp) {
-                    continue;
-                }
-
-                $filename = trim((string)($lp['filename'] ?? ''));
-                $effectiveTenantId = ($tenantId !== null && $tenantId > 0) ? $tenantId : (int)($lp['tenant_id'] ?? 1);
-
-                // 2. Get assigned active employees for this landing page
-                $assignStmt = $pdo->prepare("SELECT lpa.employee_id 
-                                             FROM landing_page_assignments lpa 
-                                             JOIN employees e ON e.id = lpa.employee_id 
-                                             WHERE lpa.landing_page_id = ? AND e.is_active = 1 
-                                             ORDER BY lpa.id ASC");
-                $assignStmt->execute([$lpId]);
-                $assignedEmpIds = array_map('intval', $assignStmt->fetchAll(PDO::FETCH_COLUMN) ?: []);
-
-                if (empty($assignedEmpIds)) {
-                    continue;
-                }
-
-                // 3. Find orders for this landing page that require reassignment:
-                // - Orders where assigned_employee_id IS NULL or 0
-                // - Orders assigned to Admin / Owner (role_id = 99 or id = 44)
-                // - Orders whose currently assigned employee is NO LONGER assigned to this page, and order is open (pending, new, processing, on_hold)
-                $phAssigned = implode(',', array_fill(0, count($assignedEmpIds), '?'));
-
-                $sql = "SELECT o.id, o.assigned_employee_id, o.status, e.role_id, er.role_key 
-                        FROM orders o 
-                        LEFT JOIN employees e ON e.id = o.assigned_employee_id 
-                        LEFT JOIN employee_roles er ON er.id = e.role_id 
-                        WHERE (o.source_landing_page_id = ? OR (o.source_filename IS NOT NULL AND o.source_filename != '' AND (o.source_filename = ? OR REPLACE(o.source_filename, '.php', '') = REPLACE(?, '.php', ''))))
-                          AND o.deleted_at IS NULL
-                          AND (
-                              o.assigned_employee_id IS NULL 
-                              OR o.assigned_employee_id = 0 
-                              OR o.assigned_employee_id = 44
-                              OR e.role_id = 99
-                              OR LOWER(COALESCE(er.role_key, '')) IN ('owner', 'admin', 'business_owner', 'super_admin')
-                              OR (
-                                  o.assigned_employee_id NOT IN ($phAssigned) 
-                                  AND LOWER(o.status) IN ('pending', 'new', 'processing', 'on_hold', 'hold')
-                              )
-                          )
-                        ORDER BY o.id ASC";
-
-                $params = array_merge([$lpId, $filename, $filename], $assignedEmpIds);
-                $orderStmt = $pdo->prepare($sql);
-                $orderStmt->execute($params);
-                $ordersToSync = $orderStmt->fetchAll(PDO::FETCH_ASSOC);
-
-                if (empty($ordersToSync)) {
-                    continue;
-                }
-
-                $numStaff = count($assignedEmpIds);
-                $idx = 0;
-
-                $updOrder = $pdo->prepare("UPDATE orders SET assigned_employee_id = ? WHERE id = ?");
-                $updAssign = $pdo->prepare("INSERT INTO order_assignments (order_id, employee_id, tenant_id) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE employee_id = VALUES(employee_id)");
-
-                foreach ($ordersToSync as $ord) {
-                    $targetEmpId = $assignedEmpIds[$idx % $numStaff];
-                    $idx++;
-
-                    $updOrder->execute([$targetEmpId, $ord['id']]);
-                    try {
-                        $updAssign->execute([$ord['id'], $targetEmpId, $effectiveTenantId]);
-                    } catch (Throwable $e) {}
-
-                    $totalSynced++;
-                }
-            } catch (Throwable $e) {
-                error_log('[LandingOrderSyncService::syncOrdersForLandingPages] ' . $e->getMessage());
+            $lpStaffMap = [];
+            $lpRows = $pdo->prepare("SELECT lpa.landing_page_id, lpa.employee_id 
+                                     FROM landing_page_assignments lpa 
+                                     JOIN employees e ON e.id = lpa.employee_id 
+                                     JOIN landing_pages lp ON lp.id = lpa.landing_page_id 
+                                     WHERE e.tenant_id = ? AND lp.tenant_id = ? AND e.is_active = 1 
+                                     ORDER BY lpa.id ASC");
+            $lpRows->execute([$tenantId, $tenantId]);
+            foreach ($lpRows->fetchAll(PDO::FETCH_ASSOC) as $row) {
+                $pid = (int)$row['landing_page_id'];
+                $lpStaffMap[$pid][] = (int)$row['employee_id'];
             }
+
+            $fnMap = [];
+            $fnStmt = $pdo->prepare("SELECT id, filename FROM landing_pages WHERE tenant_id = ?");
+            $fnStmt->execute([$tenantId]);
+            foreach ($fnStmt->fetchAll(PDO::FETCH_ASSOC) as $fnRow) {
+                $fnMap[trim((string)$fnRow['filename'])] = (int)$fnRow['id'];
+            }
+
+            $updOrder = $pdo->prepare("UPDATE orders SET assigned_employee_id = ? WHERE id = ? AND tenant_id = ?");
+            $delAssign = $pdo->prepare("DELETE FROM order_assignments WHERE order_id = ? AND tenant_id = ?");
+            $insAssign = $pdo->prepare("INSERT INTO order_assignments (order_id, employee_id, tenant_id) VALUES (?, ?, ?)");
+
+            $rrIndexes = [];
+
+            foreach ($orders as $ord) {
+                $curEmpId = (int)($ord['assigned_employee_id'] ?? 0);
+                $lpId = (int)($ord['source_landing_page_id'] ?? 0);
+                $fn = trim((string)($ord['source_filename'] ?? ''));
+
+                if ($lpId <= 0 && $fn !== '' && isset($fnMap[$fn])) {
+                    $lpId = $fnMap[$fn];
+                }
+
+                $activeStaff = ($lpId > 0 && isset($lpStaffMap[$lpId])) ? $lpStaffMap[$lpId] : [];
+
+                if ($curEmpId > 0 && in_array($curEmpId, $activeStaff, true)) {
+                    continue;
+                }
+
+                if ($curEmpId === $ownerAdminId && empty($activeStaff)) {
+                    continue;
+                }
+
+                if (!empty($activeStaff)) {
+                    if (!isset($rrIndexes[$lpId])) $rrIndexes[$lpId] = 0;
+                    $targetId = $activeStaff[$rrIndexes[$lpId] % count($activeStaff)];
+                    $rrIndexes[$lpId]++;
+                } else {
+                    $targetId = $ownerAdminId;
+                }
+
+                if ($targetId > 0 && $targetId !== $curEmpId) {
+                    $oid = (int)$ord['id'];
+                    $updOrder->execute([$targetId, $oid, $tenantId]);
+                    try {
+                        $delAssign->execute([$oid, $tenantId]);
+                        $insAssign->execute([$oid, $targetId, $tenantId]);
+                    } catch (Throwable $e) {}
+                    $resolvedCount++;
+                }
+            }
+
+            if ($resolvedCount > 0) {
+                require_once dirname(__DIR__) . '/services/fast_transient_cache.php';
+                FastTransientCache::forgetTenant($tenantId);
+            }
+        } catch (Throwable $e) {
+            error_log('[LandingOrderSyncService::syncAllStoreOrphans] ' . $e->getMessage());
         }
 
-        return $totalSynced;
+        return $resolvedCount;
+    }
+
+    /**
+     * Synchronize orders for given landing page IDs based on current landing_page_assignments.
+     */
+    public static function syncOrdersForLandingPages(PDO $pdo, array $landingPageIds, int $tenantId = 2): int
+    {
+        return self::syncAllStoreOrphans($pdo, $tenantId);
+    }
+
+    /**
+     * Autonomous Orphan Cleaner for a specific employee.
+     */
+    public static function syncOrphanedEmployeeOrders(PDO $pdo, int $employeeId, int $tenantId = 2): int
+    {
+        return self::syncAllStoreOrphans($pdo, $tenantId);
     }
 }

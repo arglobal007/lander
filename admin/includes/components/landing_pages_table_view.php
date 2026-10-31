@@ -11,48 +11,24 @@ declare(strict_types=1);
 ?>
 
 <div class="space-y-5 max-w-7xl mx-auto pb-12">
-    <!-- 1. Luxury Header Banner (Dark-Orange & Slate Theme) -->
-    <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 via-orange-950 to-slate-900 border border-orange-500/30 p-5 sm:p-6 text-white shadow-xl">
-        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div class="flex items-center gap-3.5">
-                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-orange-500 to-amber-500 text-white flex items-center justify-center font-black text-xl shadow-lg shadow-orange-500/30 shrink-0">
-                    <i class="fa-solid fa-layer-group"></i>
-                </div>
-                <div>
-                    <div class="flex items-center gap-2">
-                        <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white">ল্যান্ডিং পেজ ও সেলস ফানেল ডেস্ক</h1>
-                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-orange-500/20 text-orange-300 border border-orange-500/40 uppercase tracking-wider"><?= htmlspecialchars($lpStoreName ?? 'Misty Rani Shop') ?></span>
-                    </div>
-                    <p class="text-xs text-orange-200/80 mt-0.5 font-medium">টিকটক ও মেটা অ্যাডস ফানেল, ট্র্যাকিং পিক্সেল এবং কর্মী সেলস এসাইনমেন্ট</p>
-                </div>
-            </div>
-            <div class="flex flex-wrap items-center gap-2.5">
-                <a href="media.php"
-                   class="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-800/80 hover:bg-slate-700 px-3.5 py-2 text-xs font-bold text-slate-200 shadow-sm transition active:scale-95">
-                    <i class="fa-solid fa-photo-film text-orange-400"></i>
-                    <span>মিডিয়া লাইব্রেরি</span>
-                </a>
-                <a href="edit_landing_page.php?mode=create"
-                   class="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 px-4 py-2 text-xs font-bold text-white shadow-md transition active:scale-95">
-                    <i class="fa-solid fa-plus text-xs"></i>
-                    <span>নতুন ফানেল তৈরি</span>
-                </a>
-            </div>
-        </div>
-    </div>
+    <?php require __DIR__ . '/landing_pages_header_banner.php'; ?>
 
     <?php if (empty($landingPages)): ?>
         <div class="rounded-2xl bg-white border border-slate-200 p-12 text-center text-sm text-slate-500 shadow-xs">
             <i class="fa-solid fa-file-circle-plus text-3xl text-slate-300 mb-2 block"></i>
             কোনো ল্যান্ডিং পেজ পাওয়া যায়নি। নতুন পেজ তৈরি করতে "নতুন ফানেল তৈরি" বাটনে ক্লিক করুন।
         </div>
-    <?php else: ?>
+    <?php else: 
+        $trackingProfilesById = array_column($trackingProfiles, null, 'id');
+    ?>
         <!-- 2. Dual-View: Mobile Landing Page Cards Container (block md:hidden) -->
         <div class="block md:hidden space-y-3">
             <?php foreach ($landingPages as $file):
                 $trackingData = $trackingAssignments[$file] ?? [];
-                $trackingProfileId = $trackingData['tracking_profile_id'] ?? '';
                 $trackingDisabled = !empty($trackingData['disable_tracking']);
+                $rawPids = !empty($trackingData['tracking_profile_ids']) ? (string)$trackingData['tracking_profile_ids'] : (string)($trackingData['tracking_profile_id'] ?? '');
+                $assignedProfileIds = array_values(array_unique(array_filter(array_map('intval', explode(',', $rawPids)))));
+                $assignedProfileList = array_values(array_filter(array_map(static fn($pid) => $trackingProfilesById[$pid] ?? null, $assignedProfileIds)));
                 $assignedStaffList = $employeeAssignments[$file] ?? [];
                 $assignedStaffIds = array_column($assignedStaffList, 'id');
                 $safeFileKey = preg_replace('/[^a-zA-Z0-9_-]/', '_', $file);
@@ -79,7 +55,7 @@ declare(strict_types=1);
                                 <i class="fa-solid fa-user-tie text-orange-500"></i> নিয়োজিত কর্মী:
                             </span>
                             <button type="button"
-                                    class="assign-staff-btn inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-bold rounded-lg bg-orange-100/70 text-orange-800 hover:bg-orange-200 transition"
+                                    class="assign-staff-btn inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-bold rounded-lg bg-orange-100/70 text-orange-800 hover:bg-orange-200 transition cursor-pointer"
                                     data-filename="<?= htmlspecialchars($file) ?>"
                                     data-assigned-ids="<?= htmlspecialchars(json_encode($assignedStaffIds)) ?>">
                                 <i class="fa-solid fa-users text-[10px]"></i>
@@ -100,7 +76,7 @@ declare(strict_types=1);
                         </div>
                     </div>
 
-                    <!-- Config Selectors: Checkout & Tracking -->
+                    <!-- Config Selectors: Checkout & Multi-Pixel Tracking -->
                     <div class="grid grid-cols-2 gap-2 text-xs">
                         <div>
                             <label for="m_co_<?= $safeFileKey ?>" class="block text-[10px] font-bold text-slate-500 mb-0.5">চেকআউট প্রোফাইল</label>
@@ -116,17 +92,32 @@ declare(strict_types=1);
                             </select>
                         </div>
                         <div>
-                            <label for="m_tr_<?= $safeFileKey ?>" class="block text-[10px] font-bold text-slate-500 mb-0.5">পিক্সেল ট্র্যাকিং</label>
-                            <select id="m_tr_<?= $safeFileKey ?>" data-filename="<?= htmlspecialchars($file) ?>"
-                                    aria-label="<?= htmlspecialchars($file) ?> ট্র্যাকিং প্রোফাইল"
-                                    class="tracking-assign-select border border-slate-300 rounded-xl px-2 py-1.5 w-full text-[11px] font-semibold bg-white focus:ring-1 focus:ring-orange-500">
-                                <option value="">-- Profile --</option>
-                                <?php foreach ($trackingProfiles as $tp): ?>
-                                    <option value="<?= $tp['id'] ?>" <?= ($trackingProfileId == $tp['id']) ? 'selected' : '' ?>>
-                                        <?= htmlspecialchars($tp['profile_name']) ?>
-                                    </option>
-                                <?php endforeach; ?>
-                            </select>
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="block text-[10px] font-bold text-slate-500">পিক্সেল ট্র্যাকিং</span>
+                                <button type="button"
+                                        class="assign-tracking-btn inline-flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-bold rounded-lg bg-blue-50 text-blue-800 hover:bg-blue-100 border border-blue-200 transition cursor-pointer"
+                                        data-filename="<?= htmlspecialchars($file) ?>"
+                                        data-assigned-ids="<?= htmlspecialchars(json_encode($assignedProfileIds)) ?>">
+                                    <i class="fa-solid fa-bullseye text-[9px] text-blue-600"></i>
+                                    <span class="btn-tracking-label"><?= !empty($assignedProfileList) ? 'পিক্সেল (' . count($assignedProfileList) . ')' : '+ পিক্সেল' ?></span>
+                                </button>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-1 tracking-badges-box" data-file-key="<?= $safeFileKey ?>">
+                                <?php if (!empty($assignedProfileList)): ?>
+                                    <?php foreach ($assignedProfileList as $tp): 
+                                        $cfg = json_decode((string)($tp['platform_config'] ?? '{}'), true) ?: [];
+                                    ?>
+                                        <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-blue-800 border border-blue-200" title="<?= htmlspecialchars($tp['profile_name']) ?>">
+                                            <?php if (!empty($cfg['meta']['enabled'])): ?><i class="fa-brands fa-facebook text-[8px] text-blue-600"></i><?php endif; ?>
+                                            <?php if (!empty($cfg['tiktok']['enabled'])): ?><i class="fa-brands fa-tiktok text-[8px] text-slate-800"></i><?php endif; ?>
+                                            <?php if (!empty($cfg['google']['enabled'])): ?><i class="fa-brands fa-google text-[8px] text-amber-600"></i><?php endif; ?>
+                                            <span class="truncate max-w-[100px]"><?= htmlspecialchars($tp['profile_name']) ?></span>
+                                        </span>
+                                    <?php endforeach; ?>
+                                <?php else: ?>
+                                    <span class="text-[10px] text-slate-400 italic no-tracking-label">কোনো পিক্সেল নেই</span>
+                                <?php endif; ?>
+                            </div>
                         </div>
                     </div>
 
@@ -180,8 +171,10 @@ declare(strict_types=1);
                     <tbody class="divide-y divide-slate-100 bg-white">
                         <?php $i = 1; foreach ($landingPages as $file): 
                             $trackingData = $trackingAssignments[$file] ?? [];
-                            $trackingProfileId = $trackingData['tracking_profile_id'] ?? '';
                             $trackingDisabled = !empty($trackingData['disable_tracking']);
+                            $rawPids = !empty($trackingData['tracking_profile_ids']) ? (string)$trackingData['tracking_profile_ids'] : (string)($trackingData['tracking_profile_id'] ?? '');
+                            $assignedProfileIds = array_values(array_unique(array_filter(array_map('intval', explode(',', $rawPids)))));
+                            $assignedProfileList = array_values(array_filter(array_map(static fn($pid) => $trackingProfilesById[$pid] ?? null, $assignedProfileIds)));
                             $assignedStaffList = $employeeAssignments[$file] ?? [];
                             $assignedStaffIds = array_column($assignedStaffList, 'id');
                             $safeFileKey = preg_replace('/[^a-zA-Z0-9_-]/', '_', $file);
@@ -201,17 +194,30 @@ declare(strict_types=1);
                                         <?php endforeach; ?>
                                     </select>
                                 </td>
-                                <td class="px-4 py-3.5">
-                                    <select id="d_tr_<?= $safeFileKey ?>" data-filename="<?= htmlspecialchars($file) ?>"
-                                            aria-label="<?= htmlspecialchars($file) ?> ট্র্যাকিং প্রোফাইল"
-                                            class="tracking-assign-select border border-slate-300 rounded-lg px-2 py-1 w-full text-xs font-semibold focus:ring-1 focus:ring-orange-500">
-                                        <option value="">-- Profile --</option>
-                                        <?php foreach ($trackingProfiles as $tp): ?>
-                                            <option value="<?= $tp['id'] ?>" <?= ($trackingProfileId == $tp['id']) ? 'selected' : '' ?>>
-                                                <?= htmlspecialchars($tp['profile_name']) ?>
-                                            </option>
-                                        <?php endforeach; ?>
-                                    </select>
+                                <td class="px-4 py-3.5" id="tracking-col-<?= $safeFileKey ?>">
+                                    <div class="flex flex-wrap items-center gap-1 mb-1 tracking-badges-box" data-file-key="<?= $safeFileKey ?>">
+                                        <?php if (!empty($assignedProfileList)): ?>
+                                            <?php foreach ($assignedProfileList as $tp): 
+                                                $cfg = json_decode((string)($tp['platform_config'] ?? '{}'), true) ?: [];
+                                            ?>
+                                                <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-blue-800 border border-blue-200" title="<?= htmlspecialchars($tp['profile_name']) ?>">
+                                                    <?php if (!empty($cfg['meta']['enabled'])): ?><i class="fa-brands fa-facebook text-[8px] text-blue-600"></i><?php endif; ?>
+                                                    <?php if (!empty($cfg['tiktok']['enabled'])): ?><i class="fa-brands fa-tiktok text-[8px] text-slate-800"></i><?php endif; ?>
+                                                    <?php if (!empty($cfg['google']['enabled'])): ?><i class="fa-brands fa-google text-[8px] text-amber-600"></i><?php endif; ?>
+                                                    <span class="truncate max-w-[120px]"><?= htmlspecialchars($tp['profile_name']) ?></span>
+                                                </span>
+                                            <?php endforeach; ?>
+                                        <?php else: ?>
+                                            <span class="text-[11px] text-slate-400 italic no-tracking-label">কোনো পিক্সেল নেই</span>
+                                        <?php endif; ?>
+                                    </div>
+                                    <button type="button"
+                                            class="assign-tracking-btn inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold rounded-lg bg-blue-50 text-blue-800 hover:bg-blue-100 border border-blue-200 transition cursor-pointer"
+                                            data-filename="<?= htmlspecialchars($file) ?>"
+                                            data-assigned-ids="<?= htmlspecialchars(json_encode($assignedProfileIds)) ?>">
+                                        <i class="fa-solid fa-bullseye text-[9px] text-blue-600"></i>
+                                        <span class="btn-tracking-label"><?= !empty($assignedProfileList) ? 'পিক্সেল (' . count($assignedProfileList) . ')' : '+ পিক্সেল' ?></span>
+                                    </button>
                                 </td>
                                 <td class="px-4 py-3.5" id="staff-col-<?= $safeFileKey ?>">
                                     <div class="flex flex-wrap items-center gap-1.5 mb-1 staff-badges-box" data-file-key="<?= $safeFileKey ?>">

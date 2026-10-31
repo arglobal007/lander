@@ -48,8 +48,9 @@ class OrderHubBootstrapHelper
             if ($hasRange) {
                 $kpiSql = "SELECT 
                     COUNT(DISTINCT id) as all_orders,
-                    COUNT(DISTINCT CASE WHEN LOWER(status) IN ('pending', 'new') THEN id END) as todays_new,
-                    COUNT(DISTINCT CASE WHEN LOWER(status) = 'pending' THEN id END) as pending,
+                    COUNT(DISTINCT id) as todays_new,
+                    COUNT(DISTINCT CASE WHEN LOWER(status) IN ('pending', 'new') THEN id END) as pending,
+                    COUNT(DISTINCT CASE WHEN LOWER(status) IN ('pending', 'new') THEN id END) as new,
                     COUNT(DISTINCT CASE WHEN LOWER(status) = 'processing' THEN id END) as processing,
                     COUNT(DISTINCT CASE WHEN LOWER(status) IN ('on_hold', 'hold') THEN id END) as on_hold,
                     COUNT(DISTINCT CASE WHEN LOWER(status) IN ('courier', 'shipped', 'assigned_for_delivery', 'in_transit') THEN id END) as shipped,
@@ -61,8 +62,9 @@ class OrderHubBootstrapHelper
             } else {
                 $kpiSql = "SELECT 
                     COUNT(DISTINCT id) as all_orders,
-                    COUNT(DISTINCT CASE WHEN LOWER(status) IN ('pending', 'new') AND order_date >= {$qTodayStart} AND order_date <= {$qTodayEnd} THEN id END) as todays_new,
-                    COUNT(DISTINCT CASE WHEN LOWER(status) = 'pending' THEN id END) as pending,
+                    COUNT(DISTINCT CASE WHEN order_date >= {$qTodayStart} AND order_date <= {$qTodayEnd} THEN id END) as todays_new,
+                    COUNT(DISTINCT CASE WHEN LOWER(status) IN ('pending', 'new') THEN id END) as pending,
+                    COUNT(DISTINCT CASE WHEN LOWER(status) IN ('pending', 'new') THEN id END) as new,
                     COUNT(DISTINCT CASE WHEN LOWER(status) = 'processing' THEN id END) as processing,
                     COUNT(DISTINCT CASE WHEN LOWER(status) IN ('on_hold', 'hold') THEN id END) as on_hold,
                     COUNT(DISTINCT CASE WHEN LOWER(status) IN ('courier', 'shipped', 'assigned_for_delivery', 'in_transit') THEN id END) as shipped,
@@ -82,7 +84,7 @@ class OrderHubBootstrapHelper
             $row = $kpiStmt->fetch(PDO::FETCH_ASSOC);
 
             $defaultKpis = [
-                'all_orders' => 0, 'todays_new' => 0, 'pending' => 0, 'processing' => 0,
+                'all_orders' => 0, 'todays_new' => 0, 'new' => 0, 'pending' => 0, 'processing' => 0,
                 'on_hold' => 0, 'shipped' => 0, 'delivered' => 0, 'cancelled_today' => 0, 'returned' => 0,
             ];
             return array_merge($defaultKpis, is_array($row) ? array_map(fn($v) => $v ?? 0, $row) : []);

@@ -111,10 +111,10 @@ declare(strict_types=1);
                             <i class="fa-solid fa-flag text-amber-500 mr-1"></i> Order Status
                         </label>
                         <select id="adminEditOrderStatus" name="status" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg font-bold bg-indigo-50 text-indigo-900 text-xs focus:ring-2 focus:ring-orange-400">
-                            <option value="processing" selected>Processing (Confirmed)</option>
-                            <option value="on_hold">On Hold</option>
-                            <option value="pending">Pending (New)</option>
-                            <option value="canceled">Cancelled</option>
+                            <option value="new">নিউ অর্ডার (New Order)</option>
+                            <option value="processing" selected>কনফার্ম (Confirmed)</option>
+                            <option value="on_hold">অন হোল্ড (On Hold)</option>
+                            <option value="canceled">বাতিল (Cancelled)</option>
                         </select>
                     </div>
                 </div>

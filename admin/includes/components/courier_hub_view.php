@@ -156,8 +156,8 @@ if (function_exists('baby_katha_general_settings')) {
                 <button type="button" onclick="CourierHub.setDateFilter('today')" data-date="today" class="hub-date-pill px-3 py-1.5 rounded-xl text-xs font-bold transition bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 flex items-center gap-1.5">
                     <i class="fa-solid fa-calendar-day text-orange-500"></i> আজকের কনফার্ম অর্ডার
                 </button>
-                <button type="button" onclick="CourierHub.setStatusFilter('pending')" data-status="pending" class="hub-status-pill px-3 py-1.5 rounded-xl text-xs font-bold transition bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 flex items-center gap-1.5">
-                    <i class="fa-solid fa-clock text-amber-500"></i> পেন্ডিং অর্ডার (কনফার্ম বাকি)
+                <button type="button" onclick="CourierHub.setStatusFilter('new')" data-status="new" class="hub-status-pill px-3 py-1.5 rounded-xl text-xs font-bold transition bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 flex items-center gap-1.5">
+                    <i class="fa-solid fa-clock text-amber-500"></i> নিউ অর্ডার (কনফার্ম বাকি)
                 </button>
                 <button type="button" onclick="CourierHub.setStatusFilter('all')" data-status="all" class="hub-status-pill px-3 py-1.5 rounded-xl text-xs font-bold transition bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 flex items-center gap-1.5">
                     <i class="fa-solid fa-list-check text-slate-500"></i> সকল অর্ডার

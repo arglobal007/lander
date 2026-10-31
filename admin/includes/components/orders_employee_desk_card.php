@@ -71,8 +71,8 @@ $endParam = "'" . addslashes($currentEndDate) . "'";
                     <th scope="col" class="px-3 py-2.5 text-center"><span id="thHoldLabel">কল হোল্ড (On Hold)</span></th>
                     <th scope="col" class="px-3 py-2.5 text-center"><span id="thCancLabel"><?= ($currentRange === 'today') ? 'বাতিল (আজ)' : (($currentRange === 'yesterday') ? 'বাতিল (গতকাল)' : 'বাতিল') ?></span></th>
                     <th scope="col" class="px-3 py-2.5 text-center">
-                        <button type="button" onclick="filterByEmployeeAndStatus(0, 'pending', false, '', '')" class="group inline-flex items-center gap-1 hover:text-amber-600 transition cursor-pointer" title="পুরো টিমের সকল পেন্ডিং অর্ডার ফিল্টার করুন">
-                            <span>পেন্ডিং বাকি</span>
+                        <button type="button" onclick="filterByEmployeeAndStatus(0, 'new', false, '', '')" class="group inline-flex items-center gap-1 hover:text-amber-600 transition cursor-pointer" title="পুরো টিমের সকল নিউ অর্ডার ফিল্টার করুন">
+                            <span>নিউ অর্ডার বাকি</span>
                             <i class="fa-solid fa-filter text-[9px] text-amber-500 opacity-70 group-hover:opacity-100"></i>
                         </button>
                     </th>
@@ -122,7 +122,7 @@ $endParam = "'" . addslashes($currentEndDate) . "'";
                                 </button>
                             </td>
                             <td class="px-3 py-2.5 text-center">
-                                <button type="button" onclick="filterByEmployeeAndStatus(<?= $eId ?>, 'pending', false, '', '')" class="inline-flex items-center gap-1 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200/80 px-2.5 py-0.5 rounded-full font-bold shadow-2xs transition active:scale-95 cursor-pointer" title="এই কর্মীর পেন্ডিং অর্ডার দেখতে ক্লিক করুন">
+                                <button type="button" onclick="filterByEmployeeAndStatus(<?= $eId ?>, 'new', false, '', '')" class="inline-flex items-center gap-1 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200/80 px-2.5 py-0.5 rounded-full font-bold shadow-2xs transition active:scale-95 cursor-pointer" title="এই কর্মীর নিউ অর্ডার দেখতে ক্লিক করুন">
                                     <i class="fa-solid fa-clock text-[9px] text-amber-600"></i>
                                     <span><?= number_format($pending) ?></span>
                                 </button>
@@ -163,7 +163,7 @@ $endParam = "'" . addslashes($currentEndDate) . "'";
                             <?= number_format((int)($unassignedData['period_canceled'] ?? $unassignedData['today_canceled'] ?? 0)) ?>
                         </td>
                         <td class="px-3 py-2.5 text-center font-bold text-amber-700">
-                            <button type="button" onclick="filterByEmployeeAndStatus(-1, 'pending', false, '', '')" class="inline-flex items-center gap-1 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200/80 px-2.5 py-0.5 rounded-full font-bold shadow-2xs transition active:scale-95 cursor-pointer" title="আন-অ্যাসাইনড পেন্ডিং অর্ডার দেখতে ক্লিক করুন">
+                            <button type="button" onclick="filterByEmployeeAndStatus(-1, 'new', false, '', '')" class="inline-flex items-center gap-1 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200/80 px-2.5 py-0.5 rounded-full font-bold shadow-2xs transition active:scale-95 cursor-pointer" title="আন-অ্যাসাইনড নিউ অর্ডার দেখতে ক্লিক করুন">
                                 <i class="fa-solid fa-clock text-[9px] text-amber-600"></i>
                                 <span><?= number_format((int)($unassignedData['total_pending'] ?? 0)) ?></span>
                             </button>
@@ -214,7 +214,7 @@ $endParam = "'" . addslashes($currentEndDate) . "'";
                         </button>
                     </td>
                     <td class="px-3 py-3 text-center">
-                        <button type="button" onclick="filterByEmployeeAndStatus(0, 'pending', false, '', '')" class="inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-600 text-white border border-amber-600 px-3 py-1 rounded-full font-black shadow-xs transition active:scale-95 cursor-pointer ring-2 ring-amber-300 animate-pulse" title="পুরো টিমের সকল পেন্ডিং অর্ডার দেখতে ক্লিক করুন">
+                        <button type="button" onclick="filterByEmployeeAndStatus(0, 'new', false, '', '')" class="inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-600 text-white border border-amber-600 px-3 py-1 rounded-full font-black shadow-xs transition active:scale-95 cursor-pointer ring-2 ring-amber-300 animate-pulse" title="পুরো টিমের সকল নিউ অর্ডার দেখতে ক্লিক করুন">
                             <i class="fa-solid fa-clock text-[10px]"></i>
                             <span id="empDeskTotalPending"><?= number_format($totPending) ?></span>
                         </button>

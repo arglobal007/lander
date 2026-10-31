@@ -1,0 +1,1911 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Misty Rani Shop - ঢাকা ১৫৪টি পার্সেল মাস্টার স্টিকার শিট (২৪ অক্টোবর ২০২৬)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Bengali:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.5/JsBarcode.all.min.js"></script>
+  <style>
+    :root {
+      --font-body: 'Noto Sans Bengali', 'Inter', -apple-system, sans-serif;
+      --font-num: 'Inter', monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-body);
+      background: #0f172a;
+      color: #1e293b;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+    .num-font, .font-mono { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+
+    /* Top Floating Toolbar (No Print) */
+    .top-toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: #1e293b;
+      color: #ffffff;
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+      border-bottom: 2px solid #3b82f6;
+    }
+    .toolbar-info { display: flex; align-items: center; gap: 12px; }
+    .brand-pill {
+      background: #ec4899;
+      color: white;
+      font-weight: 900;
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .toolbar-title { font-size: 14px; font-weight: 800; }
+    .toolbar-sub { font-size: 11px; color: #94a3b8; }
+    .toolbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn-print {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: white;
+      border: none;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 7px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 2px 8px rgba(37,99,235,0.4);
+      transition: all 0.2s;
+    }
+    .btn-print:hover { background: linear-gradient(135deg, #1d4ed8, #1e40af); transform: translateY(-1px); }
+    .search-input {
+      background: #334155;
+      color: #ffffff;
+      border: 1px solid #475569;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-family: inherit;
+      outline: none;
+      width: 220px;
+    }
+    .search-input::placeholder { color: #94a3b8; }
+    .page-nav { display: flex; gap: 4px; overflow-x: auto; max-width: 450px; padding: 2px 0; }
+    .page-btn {
+      background: #334155;
+      color: #e2e8f0;
+      border: 1px solid #475569;
+      border-radius: 4px;
+      padding: 3px 8px;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .page-btn:hover { background: #3b82f6; color: white; }
+
+    /* Page Container */
+    .sheet-wrapper { padding: 20px 0 60px 0; display: flex; flex-direction: column; align-items: center; gap: 24px; }
+    .sheet-label {
+      color: #94a3b8;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      width: 202mm;
+    }
+
+    /* A4 Sheet Dimensions */
+    .sheet {
+      width: 202mm;
+      min-height: 289mm;
+      height: 289mm;
+      background: #ffffff;
+      padding: 3mm 2.5mm;
+      box-sizing: border-box;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.5);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* 15-up Grid (3 columns x 5 rows) */
+    .stickers-grid.grid-15 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(5, 52.5mm);
+      gap: 4.5mm 4.5mm;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Sticker Card */
+    .sticker-card {
+      box-sizing: border-box;
+      background: #ffffff;
+      border: 1.5px solid #0f172a;
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      height: 52.5mm;
+      padding: 1.8mm 2.2mm 1.4mm 2.2mm;
+      position: relative;
+    }
+
+    /* Top Row */
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 3px;
+      border-bottom: 1px solid #cbd5e1;
+      line-height: 1;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .brand-group { display: flex; align-items: center; gap: 4px; flex-shrink: 0; min-width: 0; }
+    .serial-badge {
+      font-size: 7.5px !important;
+      padding: 1.5px 3.5px !important;
+      line-height: 1 !important;
+      background: #0f172a;
+      color: #ffffff;
+      border-radius: 3px;
+      letter-spacing: 0.02em;
+    }
+    .brand-col { display: flex; flex-direction: column; justify-content: center; line-height: 1 !important; }
+    .brand-text {
+      font-size: 6.8px !important;
+      font-weight: 900 !important;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      color: #0f172a;
+    }
+    .phone-pill {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      background: #ecfdf5;
+      border: 1.2px solid #059669;
+      border-radius: 4px;
+      padding: 1.5px 4.5px !important;
+      flex-shrink: 0;
+    }
+    .phone-icon { width: 9px; height: 9px; color: #047857; flex-shrink: 0; }
+    .phone-text {
+      font-size: 10.5px !important;
+      font-weight: 900 !important;
+      font-family: var(--font-num) !important;
+      color: #064e3b;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    /* Customer Zone */
+    .customer-zone {
+      padding: 2px 0;
+      line-height: 1.15;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5px;
+    }
+    .cust-name {
+      font-size: 11px;
+      font-weight: 900;
+      color: #020617;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      min-width: 0;
+    }
+    .icon-user { width: 9.5px; height: 9.5px; color: #4338ca; flex-shrink: 0; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .order-tag {
+      font-size: 7.5px;
+      font-family: var(--font-num);
+      color: #64748b;
+      font-weight: 700;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+    .cust-addr {
+      font-size: 8px;
+      color: #475569;
+      font-weight: 600;
+      line-height: 1.15;
+      display: flex;
+      align-items: flex-start;
+      gap: 3px;
+    }
+    .icon-pin { width: 8.5px; height: 8.5px; color: #e11d48; flex-shrink: 0; margin-top: 1px; }
+    .addr-text {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      line-height: 1.15;
+    }
+
+    /* Warehouse Packaging Zone */
+    .pack-zone {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 3px 4px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .product-title {
+      font-size: 10.5px;
+      font-weight: 900;
+      color: #020617;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      line-height: 1.1;
+    }
+    .icon-box { width: 9.5px; height: 9.5px; color: #b45309; flex-shrink: 0; }
+    .prod-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .size-cod-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding-top: 1.5px;
+      border-top: 1px dashed #e2e8f0;
+    }
+    .size-col { display: flex; align-items: center; gap: 3px; }
+    .size-badge {
+      font-size: 7.2px !important;
+      font-weight: 900 !important;
+      font-family: var(--font-num) !important;
+      padding: 1px 4.5px !important;
+      line-height: 1.1 !important;
+      background: #0f172a;
+      color: #ffffff;
+      border-radius: 3px;
+      letter-spacing: 0.02em;
+    }
+    .emp-tag {
+      font-size: 6.5px;
+      color: #64748b;
+      font-weight: 700;
+      background: #e2e8f0;
+      padding: 1px 3px;
+      border-radius: 2px;
+    }
+    .cod-amount {
+      font-family: var(--font-num);
+      font-weight: 900;
+      font-size: 12px;
+      color: #dc2626;
+      flex-shrink: 0;
+    }
+    .note-box {
+      background: #fef3c7;
+      color: #78350f;
+      border: 1px solid #f59e0b;
+      border-radius: 3px;
+      padding: 1px 3px;
+      font-size: 7px;
+      font-weight: 700;
+      line-height: 1.15;
+      display: flex;
+      align-items: flex-start;
+      gap: 2.5px;
+      word-break: break-word;
+    }
+    .icon-tag { width: 7px; height: 7px; color: #b45309; flex-shrink: 0; margin-top: 1px; }
+
+    /* Scanner Desk */
+    .scanner-row {
+      padding-top: 2px;
+      border-top: 1px solid #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .barcode-col { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+    .barcode-svg { width: 100%; max-height: 22px; display: block; }
+    .qr-col { flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+    .qr-canvas {
+      width: 32px !important;
+      height: 32px !important;
+      display: block;
+      border: 1px solid #94a3b8;
+      border-radius: 3px;
+      background: #ffffff;
+    }
+
+    /* Print Styles */
+    @media print {
+      body { background: white !important; padding: 0 !important; }
+      .no-print, .top-toolbar, .sheet-label { display: none !important; }
+      .sheet-wrapper { padding: 0 !important; gap: 0 !important; }
+      .sheet {
+        width: 202mm !important;
+        height: 289mm !important;
+        min-height: 289mm !important;
+        margin: 0 auto !important;
+        padding: 3mm 2.5mm !important;
+        box-shadow: none !important;
+        page-break-after: always !important;
+        break-after: page !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .sheet:last-child {
+        page-break-after: avoid !important;
+        break-after: avoid !important;
+      }
+      .sticker-card {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+    @page {
+      size: A4 portrait;
+      margin: 4mm;
+    }
+  </style>
+</head><body>
+
+  <div class="no-print" style="position: sticky; top: 0; z-index: 1000; background: #0f172a; color: white; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);">
+    <div style="display: flex; align-items: center; gap: 16px;">
+      <span style="font-weight: 800; font-size: 16px; color: #10b981;">MA BABY SHOP</span>
+      <span style="font-size: 14px; color: #94a3b8;">HM Maruf Hassan — Dhaka Hub (22 Stickers | 28 Oct 2026)</span>
+    </div>
+    <div style="display: flex; gap: 12px;">
+      <button onclick="window.print()" style="background: #10b981; color: white; border: none; padding: 8px 18px; border-radius: 8px; font-weight: 700; cursor: pointer;">🖨️ Print All Stickers</button>
+    </div>
+  </div>
+<div class="sheet" id="sheet-1">
+<div class="grid-container">
+
+    <div class="sticker-card" data-serial="001" data-cid="DM281026JJ87KE" data-phone="01607176990" data-size="L" data-emp="HM Maruf Hassan (Dhaka Hub)">
+      <div class="card-header">
+        <div class="brand-group">
+          <span class="serial-badge font-mono font-bold">#001</span>
+          <div class="brand-col">
+            <span class="brand-text">MA BABY SHOP</span>
+            <span class="brand-text">PREMIUM</span>
+          </div>
+        </div>
+        <div class="phone-pill">
+          <svg class="phone-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+          </svg>
+          <span class="phone-text">016-0717-6990</span>
+        </div>
+      </div>
+
+      <div class="customer-zone">
+        <div class="cust-name">
+          <svg class="icon-user" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+          <span class="truncate">মো: শাখাওয়াত হোসেন</span>
+          <span class="order-tag">AR-1006030</span>
+        </div>
+        <div class="cust-addr">
+          <svg class="icon-pin" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          <span class="addr-text">পূর্��� আড্ডা পাথরীয়া বাড়ি, আড্ডা বাজার, বরুড়া, কুমিল্লা, Barura, Cumilla</span>
+        </div>
+      </div>
+
+      <div class="pack-zone">
+        <div class="product-title">
+          <svg class="icon-box" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 7l-8-4-8 4v10l8 4 8-4V7zm-8-2.23L17.54 8 12 10.77 6.46 8 12 4.77zM6 9.58l5 2.5v7.34l-5-2.5V9.58zm7 9.84v-7.34l5-2.5v7.34l-5 2.5z"/>
+          </svg>
+          <span class="prod-text">MA Premium Pant Diaper (3 Pcs)</span>
+        </div>
+        <div class="size-cod-row">
+          <div class="size-col">
+            <span class="size-badge">SIZE: L</span>
+            <span class="emp-tag">HM Maruf Hassan (Dhaka Hub)</span>
+          </div>
+          <div class="cod-amount">৳ 500</div>
+        </div>
+        
+      </div>
+
+      <div class="courier-zone">
+        <div class="courier-left">
+          <div class="courier-title">
+            <span class="provider">PATHAO</span>
+            <span class="hub-tag">DHAKA HUB</span>
+          </div>
+          <div class="cid-code font-mono">DM281026JJ87KE</div>
+          <div class="barcode-container">
+            <svg class="barcode-svg" id="bc-001"></svg>
+          </div>
+        </div>
+        <div class="qr-box">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https%3A%2F%2Fhermes.pathao.com%2Ftracking%3Fconsignment_id%3DDM281026JJ87KE" class="qr-img" alt="QR"/>
+          <span class="qr-label">SCAN</span>
+        </div>
+      </div>
+    </div>
+  
+    <div class="sticker-card" data-serial="002" data-cid="DM2810267C6WSP" data-phone="01611160795" data-size="L" data-emp="HM Maruf Hassan (Dhaka Hub)">
+      <div class="card-header">
+        <div class="brand-group">
+          <span class="serial-badge font-mono font-bold">#002</span>
+          <div class="brand-col">
+            <span class="brand-text">MA BABY SHOP</span>
+            <span class="brand-text">PREMIUM</span>
+          </div>
+        </div>
+        <div class="phone-pill">
+          <svg class="phone-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+          </svg>
+          <span class="phone-text">016-1116-0795</span>
+        </div>
+      </div>
+
+      <div class="customer-zone">
+        <div class="cust-name">
+          <svg class="icon-user" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+          <span class="truncate">Noman</span>
+          <span class="order-tag">AR-1006024</span>
+        </div>
+        <div class="cust-addr">
+          <svg class="icon-pin" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          <span class="addr-text">Challisha, Netrakona Sadar, Netrakona, Netrokona Sadar, Netrokona</span>
+        </div>
+      </div>
+
+      <div class="pack-zone">
+        <div class="product-title">
+          <svg class="icon-box" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 7l-8-4-8 4v10l8 4 8-4V7zm-8-2.23L17.54 8 12 10.77 6.46 8 12 4.77zM6 9.58l5 2.5v7.34l-5-2.5V9.58zm7 9.84v-7.34l5-2.5v7.34l-5 2.5z"/>
+          </svg>
+          <span class="prod-text">MA Premium Pant Diaper (4 Pcs)</span>
+        </div>
+        <div class="size-cod-row">
+          <div class="size-col">
+            <span class="size-badge">SIZE: L</span>
+            <span class="emp-tag">HM Maruf Hassan (Dhaka Hub)</span>
+          </div>
+          <div class="cod-amount">৳ 650</div>
+        </div>
+        
+      </div>
+
+      <div class="courier-zone">
+        <div class="courier-left">
+          <div class="courier-title">
+            <span class="provider">PATHAO</span>
+            <span class="hub-tag">DHAKA HUB</span>
+          </div>
+          <div class="cid-code font-mono">DM2810267C6WSP</div>
+          <div class="barcode-container">
+            <svg class="barcode-svg" id="bc-002"></svg>
+          </div>
+        </div>
+        <div class="qr-box">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https%3A%2F%2Fhermes.pathao.com%2Ftracking%3Fconsignment_id%3DDM2810267C6WSP" class="qr-img" alt="QR"/>
+          <span class="qr-label">SCAN</span>
+        </div>
+      </div>
+    </div>
+  
+    <div class="sticker-card" data-serial="003" data-cid="DM281026UWFYZR" data-phone="01845365400" data-size="M" data-emp="HM Maruf Hassan (Dhaka Hub)">
+      <div class="card-header">
+        <div class="brand-group">
+          <span class="serial-badge font-mono font-bold">#003</span>
+          <div class="brand-col">
+            <span class="brand-text">MA BABY SHOP</span>
+            <span class="brand-text">PREMIUM</span>
+          </div>
+        </div>
+        <div class="phone-pill">
+          <svg class="phone-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+          </svg>
+          <span class="phone-text">018-4536-5400</span>
+        </div>
+      </div>
+
+      <div class="customer-zone">
+        <div class="cust-name">
+          <svg class="icon-user" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+          <span class="truncate">Imran</span>
+          <span class="order-tag">AR-1006023</span>
+        </div>
+        <div class="cust-addr">
+          <svg class="icon-pin" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          <span class="addr-text">Kistonagor Mohela Madrasa, Sirajdikhan, Munshiganj, Sirajdikhan, Munshiganj</span>
+        </div>
+      </div>
+
+      <div class="pack-zone">
+        <div class="product-title">
+          <svg class="icon-box" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 7l-8-4-8 4v10l8 4 8-4V7zm-8-2.23L17.54 8 12 10.77 6.46 8 12 4.77zM6 9.58l5 2.5v7.34l-5-2.5V9.58zm7 9.84v-7.34l5-2.5v7.34l-5 2.5z"/>
+          </svg>
+          <span class="prod-text">MA Premium Pant Diaper (4 Pcs)</span>
+        </div>
+        <div class="size-cod-row">
+          <div class="size-col">
+            <span class="size-badge">SIZE: M</span>
+            <span class="emp-tag">HM Maruf Hassan (Dhaka Hub)</span>
+          </div>
+          <div class="cod-amount">৳ 650</div>
+        </div>
+        
+      </div>
+
+      <div class="courier-zone">
+        <div class="courier-left">
+          <div class="courier-title">
+            <span class="provider">PATHAO</span>
+            <span class="hub-tag">DHAKA HUB</span>
+          </div>
+          <div class="cid-code font-mono">DM281026UWFYZR</div>
+          <div class="barcode-container">
+            <svg class="barcode-svg" id="bc-003"></svg>
+          </div>
+        </div>
+        <div class="qr-box">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https%3A%2F%2Fhermes.pathao.com%2Ftracking%3Fconsignment_id%3DDM281026UWFYZR" class="qr-img" alt="QR"/>
+          <span class="qr-label">SCAN</span>
+        </div>
+      </div>
+    </div>
+  
+    <div class="sticker-card" data-serial="004" data-cid="DM281026933CQG" data-phone="01722113434" data-size="XL" data-emp="HM Maruf Hassan (Dhaka Hub)">
+      <div class="card-header">
+        <div class="brand-group">
+          <span class="serial-badge font-mono font-bold">#004</span>
+          <div class="brand-col">
+            <span class="brand-text">MA BABY SHOP</span>
+            <span class="brand-text">PREMIUM</span>
+          </div>
+        </div>
+        <div class="phone-pill">
+          <svg class="phone-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+          </svg>
+          <span class="phone-text">017-2211-3434</span>
+        </div>
+      </div>
+
+      <div class="customer-zone">
+        <div class="cust-name">
+          <svg class="icon-user" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+          <span class="truncate">Rahim</span>
+          <span class="order-tag">AR-1005804</span>
+        </div>
+        <div class="cust-addr">
+          <svg class="icon-pin" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          <span class="addr-text">Mejortila Islampur, Sylhet, Mejortila, Sylhet</span>
+        </div>
+      </div>
+
+      <div class="pack-zone">
+        <div class="product-title">
+          <svg class="icon-box" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 7l-8-4-8 4v10l8 4 8-4V7zm-8-2.23L17.54 8 12 10.77 6.46 8 12 4.77zM6 9.58l5 2.5v7.34l-5-2.5V9.58zm7 9.84v-7.34l5-2.5v7.34l-5 2.5z"/>
+          </svg>
+          <span class="prod-text">MA Premium Pant Diaper (3 Pcs)</span>
+        </div>
+        <div class="size-cod-row">
+          <div class="size-col">
+            <span class="size-badge">SIZE: XL</span>
+            <span class="emp-tag">HM Maruf Hassan (Dhaka Hub)</span>
+          </div>
+          <div class="cod-amount">৳ 500</div>
+        </div>
+        <div style="font-size: 10px; color: #dc2626; font-weight: 700; margin-top: 2px;">📌 দুপুরের পর দিবেন</div>
+      </div>
+
+      <div class="courier-zone">
+        <div class="courier-left">
+          <div class="courier-title">
+            <span class="provider">PATHAO</span>
+            <span class="hub-tag">DHAKA HUB</span>
+          </div>
+          <div class="cid-code font-mono">DM281026933CQG</div>
+          <div class="barcode-container">
+            <svg class="barcode-svg" id="bc-004"></svg>
+          </div>
+        </div>
+        <div class="qr-box">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https%3A%2F%2Fhermes.pathao.com%2Ftracking%3Fconsignment_id%3DDM281026933CQG" class="qr-img" alt="QR"/>
+          <span class="qr-label">SCAN</span>
+        </div>
+      </div>
+    </div>
+  
+    <div class="sticker-card" data-serial="005" data-cid="DM281026Z99M9Y" data-phone="01978259420" data-size="M" data-emp="HM Maruf Hassan (Dhaka Hub)">
+      <div class="card-header">
+        <div class="brand-group">
+          <span class="serial-badge font-mono font-bold">#005</span>
+          <div class="brand-col">
+            <span class="brand-text">MA BABY SHOP</span>
+            <span class="brand-text">PREMIUM</span>
+          </div>
+        </div>
+        <div class="phone-pill">
+          <svg class="phone-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+          </svg>
+          <span class="phone-text">019-7825-9420</span>
+        </div>
+      </div>
+
+      <div class="customer-zone">
+        <div class="cust-name">
+          <svg class="icon-user" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+          <span class="truncate">আজিমুল হোসেন</span>
+          <span class="order-tag">AR-1006324</span>
+        </div>
+        <div class="cust-addr">
+          <svg class="icon-pin" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          <span class="addr-text">গজামরিলডাঙ্গা বট তলা মসজিদ, কালিয়া, নড়াইল, Kalia, Narail</span>
+        </div>
+      </div>
+
+      <div class="pack-zone">
+        <div class="product-title">
+          <svg class="icon-box" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 7l-8-4-8 4v10l8 4 8-4V7zm-8-2.23L17.54 8 12 10.77 6.46 8 12 4.77zM6 9.58l5 2.5v7.34l-5-2.5V9.58zm7 9.84v-7.34l5-2.5v7.34l-5 2.5z"/>
+          </svg>
+          <span class="prod-text">MA Premium Pant Diaper (4 Pcs)</span>
+        </div>
+        <div class="size-cod-row">
+          <div class="size-col">
+            <span class="size-badge">SIZE: M</span>
+            <span class="emp-tag">HM Maruf Hassan (Dhaka Hub)</span>
+          </div>
+          <div class="cod-amount">৳ 600</div>
+        </div>
+        
+      </div>
+
+      <div class="courier-zone">
+        <div class="courier-left">
+          <div class="courier-title">
+            <span class="provider">PATHAO</span>
+            <span class="hub-tag">DHAKA HUB</span>
+          </div>
+          <div class="cid-code font-mono">DM281026Z99M9Y</div>
+          <div class="barcode-container">
+            <svg class="barcode-svg" id="bc-005"></svg>
+          </div>
+        </div>
+        <div class="qr-box">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https%3A%2F%2Fhermes.pathao.com%2Ftracking%3Fconsignment_id%3DDM281026Z99M9Y" class="qr-img" alt="QR"/>
+          <span class="qr-label">SCAN</span>
+        </div>
+      </div>
+    </div>
+  
+    <div class="sticker-card" data-serial="006" data-cid="DM281026AGF82A" data-phone="01815932715" data-size="XL" data-emp="HM Maruf Hassan (Dhaka Hub)">
+      <div class="card-header">
+        <div class="brand-group">
+          <span class="serial-badge font-mono font-bold">#006</span>
+          <div class="brand-col">
+            <span class="brand-text">MA BABY SHOP</span>
+            <span class="brand-text">PREMIUM</span>
+          </div>
+        </div>
+        <div class="phone-pill">
+          <svg class="phone-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+          </svg>
+          <span class="phone-text">018-1593-2715</span>
+        </div>
+      </div>
+
+      <div class="customer-zone">
+        <div class="cust-name">
+          <svg class="icon-user" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+          <span class="truncate">রুনা</span>
+          <span class="order-tag">AR-1006325</span>
+        </div>
+        <div class="cust-addr">
+          <svg class="icon-pin" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          <span class="addr-text">কুল্লা, মাইজহাটী বাজার, গৌরীপুর, ময়মনসিংহ, Gauripur, Mymensingh</span>
+        </div>
+      </div>
+
+      <div class="pack-zone">
+        <div class="product-title">
+          <svg class="icon-box" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 7l-8-4-8 4v10l8 4 8-4V7zm-8-2.23L17.54 8 12 10.77 6.46 8 12 4.77zM6 9.58l5 2.5v7.34l-5-2.5V9.58zm7 9.84v-7.34l5-2.5v7.34l-5 2.5z"/>
+          </svg>
+          <span class="prod-text">MA Premium Pant Diaper (5 Pcs)</span>
+        </div>
+        <div class="size-cod-row">
+          <div class="size-col">
+            <span class="size-badge">SIZE: XL</span>
+            <span class="emp-tag">HM Maruf Hassan (Dhaka Hub)</span>
+          </div>
+          <div class="cod-amount">৳ 800</div>
+        </div>
+        
+      </div>
+
+      <div class="courier-zone">
+        <div class="courier-left">
+          <div class="courier-title">
+            <span class="provider">PATHAO</span>
+            <span class="hub-tag">DHAKA HUB</span>
+          </div>
+          <div class="cid-code font-mono">DM281026AGF82A</div>
+          <div class="barcode-container">
+            <svg class="barcode-svg" id="bc-006"></svg>
+          </div>
+        </div>
+        <div class="qr-box">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https%3A%2F%2Fhermes.pathao.com%2Ftracking%3Fconsignment_id%3DDM281026AGF82A" class="qr-img" alt="QR"/>
+          <span class="qr-label">SCAN</span>
+        </div>
+      </div>
+    </div>
+  
+    <div class="sticker-card" data-serial="007" data-cid="DM281026A2MRH8" data-phone="01790414430" data-size="M" data-emp="HM Maruf Hassan (Dhaka Hub)">
+      <div class="card-header">
+        <div class="brand-group">
+          <span class="serial-badge font-mono font-bold">#007</span>
+          <div class="brand-col">
+            <span class="brand-text">MA BABY SHOP</span>
+            <span class="brand-text">PREMIUM</span>
+          </div>
+        </div>
+        <div class="phone-pill">
+          <svg class="phone-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+          </svg>
+          <span class="phone-text">017-9041-4430</span>
+        </div>
+      </div>
+
+      <div class="customer-zone">
+        <div class="cust-name">
+          <svg class="icon-user" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+          <span class="truncate">Md Anik islam</span>
+          <span class="order-tag">AR-1006066</span>
+        </div>
+        <div class="cust-addr">
+          <svg class="icon-pin" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          <span class="addr-text">Sabgram, Bogura Sadar, Bogura, Bogra Sadar, Bogra</span>
+        </div>
+      </div>
+
+      <div class="pack-zone">
+        <div class="product-title">
+          <svg class="icon-box" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 7l-8-4-8 4v10l8 4 8-4V7zm-8-2.23L17.54 8 12 10.77 6.46 8 12 4.77zM6 9.58l5 2.5v7.34l-5-2.5V9.58zm7 9.84v-7.34l5-2.5v7.34l-5 2.5z"/>
+          </svg>
+          <span class="prod-text">MA Premium Pant Diaper (3 Pcs)</span>
+        </div>
+        <div class="size-cod-row">
+          <div class="size-col">
+            <span class="size-badge">SIZE: M</span>
+            <span class="emp-tag">HM Maruf Hassan (Dhaka Hub)</span>
+          </div>
+          <div class="cod-amount">৳ 500</div>
+        </div>
+        
+      </div>
+
+      <div class="courier-zone">
+        <div class="courier-left">
+          <div class="courier-title">
+            <span class="provider">PATHAO</span>
+            <span class="hub-tag">DHAKA HUB</span>
+          </div>
+          <div class="cid-code font-mono">DM281026A2MRH8</div>
+          <div class="barcode-container">
+            <svg class="barcode-svg" id="bc-007"></svg>
+          </div>
+        </div>
+        <div class="qr-box">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https%3A%2F%2Fhermes.pathao.com%2Ftracking%3Fconsignment_id%3DDM281026A2MRH8" class="qr-img" alt="QR"/>
+          <span class="qr-label">SCAN</span>
+        </div>
+      </div>
+    </div>
+  
+    <div class="sticker-card" data-serial="008" data-cid="DM281026RZY7L7" data-phone="01932588621" data-size="L" data-emp="HM Maruf Hassan (Dhaka Hub)">
+      <div class="card-header">
+        <div class="brand-group">
+          <span class="serial-badge font-mono font-bold">#008</span>
+          <div class="brand-col">
+            <span class="brand-text">MA BABY SHOP</span>
+            <span class="brand-text">PREMIUM</span>
+          </div>
+        </div>
+        <div class="phone-pill">
+          <svg class="phone-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+          </svg>
+          <span class="phone-text">019-3258-8621</span>
+        </div>
+      </div>
+
+      <div class="customer-zone">
+        <div class="cust-name">
+          <svg class="icon-user" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+          <span class="truncate">আঃ ওয়াদুদ</span>
+          <span class="order-tag">AR-1006050</span>
+        </div>
+        <div class="cust-addr">
+          <svg class="icon-pin" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          <span class="addr-text">৪০/১০ ডি আই টি প্লট, গেন্ডারিয়া, ঢাকা, Gandaria, Dhaka</span>
+        </div>
+      </div>
+
+      <div class="pack-zone">
+        <div class="product-title">
+          <svg class="icon-box" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 7l-8-4-8 4v10l8 4 8-4V7zm-8-2.23L17.54 8 12 10.77 6.46 8 12 4.77zM6 9.58l5 2.5v7.34l-5-2.5V9.58zm7 9.84v-7.34l5-2.5v7.34l-5 2.5z"/>
+          </svg>
+          <span class="prod-text">MA Premium Pant Diaper (4 Pcs)</span>
+        </div>
+        <div class="size-cod-row">
+          <div class="size-col">
+            <span class="size-badge">SIZE: L</span>
+            <span class="emp-tag">HM Maruf Hassan (Dhaka Hub)</span>
+          </div>
+          <div class="cod-amount">৳ 650</div>
+        </div>
+        
+      </div>
+
+      <div class="courier-zone">
+        <div class="courier-left">
+          <div class="courier-title">
+            <span class="provider">PATHAO</span>
+            <span class="hub-tag">DHAKA HUB</span>
+          </div>
+          <div class="cid-code font-mono">DM281026RZY7L7</div>
+          <div class="barcode-container">
+            <svg class="barcode-svg" id="bc-008"></svg>
+          </div>
+        </div>
+        <div class="qr-box">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https%3A%2F%2Fhermes.pathao.com%2Ftracking%3Fconsignment_id%3DDM281026RZY7L7" class="qr-img" alt="QR"/>
+          <span class="qr-label">SCAN</span>
+        </div>
+      </div>
+    </div>
+  
+    <div class="sticker-card" data-serial="009" data-cid="DM281026CVBFZF" data-phone="01721218819" data-size="L" data-emp="HM Maruf Hassan (Dhaka Hub)">
+      <div class="card-header">
+        <div class="brand-group">
+          <span class="serial-badge font-mono font-bold">#009</span>
+          <div class="brand-col">
+            <span class="brand-text">MA BABY SHOP</span>
+            <span class="brand-text">PREMIUM</span>
+          </div>
+        </div>
+        <div class="phone-pill">
+          <svg class="phone-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+          </svg>
+          <span class="phone-text">017-2121-8819</span>
+        </div>
+      </div>
+
+      <div class="customer-zone">
+        <div class="cust-name">
+          <svg class="icon-user" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+          <span class="truncate">Apel Khandoker</span>
+          <span class="order-tag">AR-1006156</span>
+        </div>
+        <div class="cust-addr">
+          <svg class="icon-pin" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          <span class="addr-text">Kholahati, Shanerhat, Pirganj, Rangpur, Pirganj Thana, Rangpur</span>
+        </div>
+      </div>
+
+      <div class="pack-zone">
+        <div class="product-title">
+          <svg class="icon-box" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 7l-8-4-8 4v10l8 4 8-4V7zm-8-2.23L17.54 8 12 10.77 6.46 8 12 4.77zM6 9.58l5 2.5v7.34l-5-2.5V9.58zm7 9.84v-7.34l5-2.5v7.34l-5 2.5z"/>
+          </svg>
+          <span class="prod-text">MA Premium Pant Diaper (3 Pcs)</span>
+        </div>
+        <div class="size-cod-row">
+          <div class="size-col">
+            <span class="size-badge">SIZE: L</span>
+            <span class="emp-tag">HM Maruf Hassan (Dhaka Hub)</span>
+          </div>
+          <div class="cod-amount">৳ 500</div>
+        </div>
+        
+      </div>
+
+      <div class="courier-zone">
+        <div class="courier-left">
+          <div class="courier-title">
+            <span class="provider">PATHAO</span>
+            <span class="hub-tag">DHAKA HUB</span>
+          </div>
+          <div class="cid-code font-mono">DM281026CVBFZF</div>
+          <div class="barcode-container">
+            <svg class="barcode-svg" id="bc-009"></svg>
+          </div>
+        </div>
+        <div class="qr-box">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https%3A%2F%2Fhermes.pathao.com%2Ftracking%3Fconsignment_id%3DDM281026CVBFZF" class="qr-img" alt="QR"/>
+          <span class="qr-label">SCAN</span>
+        </div>
+      </div>
+    </div>
+  
+    <div class="sticker-card" data-serial="010" data-cid="DM281026PQQ2HG" data-phone="01744670595" data-size="M" data-emp="HM Maruf Hassan (Dhaka Hub)">
+      <div class="card-header">
+        <div class="brand-group">
+          <span class="serial-badge font-mono font-bold">#010</span>
+          <div class="brand-col">
+            <span class="brand-text">MA BABY SHOP</span>
+            <span class="brand-text">PREMIUM</span>
+          </div>
+        </div>
+        <div class="phone-pill">
+          <svg class="phone-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+          </svg>
+          <span class="phone-text">017-4467-0595</span>
+        </div>
+      </div>
+
+      <div class="customer-zone">
+        <div class="cust-name">
+          <svg class="icon-user" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+          <span class="truncate">শফিকুল ইসলাম সবুজ</span>
+          <span class="order-tag">AR-1006148</span>
+        </div>
+        <div class="cust-addr">
+          <svg class="icon-pin" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          <span class="addr-text">মির্জাপুর, ব্রাহ্মণবাজার, কুলাউড়া, মৌলভীবাজার, Kulaura, Moulvibazar</span>
+        </div>
+      </div>
+
+      <div class="pack-zone">
+        <div class="product-title">
+          <svg class="icon-box" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 7l-8-4-8 4v10l8 4 8-4V7zm-8-2.23L17.54 8 12 10.77 6.46 8 12 4.77zM6 9.58l5 2.5v7.34l-5-2.5V9.58zm7 9.84v-7.34l5-2.5v7.34l-5 2.5z"/>
+          </svg>
+          <span class="prod-text">MA Premium Pant Diaper (3 Pcs)</span>
+        </div>
+        <div class="size-cod-row">
+          <div class="size-col">
+            <span class="size-badge">SIZE: M</span>
+            <span class="emp-tag">HM Maruf Hassan (Dhaka Hub)</span>
+          </div>
+          <div class="cod-amount">৳ 500</div>
+        </div>
+        
+      </div>
+
+      <div class="courier-zone">
+        <div class="courier-left">
+          <div class="courier-title">
+            <span class="provider">PATHAO</span>
+            <span class="hub-tag">DHAKA HUB</span>
+          </div>
+          <div class="cid-code font-mono">DM281026PQQ2HG</div>
+          <div class="barcode-container">
+            <svg class="barcode-svg" id="bc-010"></svg>
+          </div>
+        </div>
+        <div class="qr-box">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https%3A%2F%2Fhermes.pathao.com%2Ftracking%3Fconsignment_id%3DDM281026PQQ2HG" class="qr-img" alt="QR"/>
+          <span class="qr-label">SCAN</span>
+        </div>
+      </div>
+    </div>
+  
+    <div class="sticker-card" data-serial="011" data-cid="DM281026PZWURD" data-phone="01782372241" data-size="M" data-emp="HM Maruf Hassan (Dhaka Hub)">
+      <div class="card-header">
+        <div class="brand-group">
+          <span class="serial-badge font-mono font-bold">#011</span>
+          <div class="brand-col">
+            <span class="brand-text">MA BABY SHOP</span>
+            <span class="brand-text">PREMIUM</span>
+          </div>
+        </div>
+        <div class="phone-pill">
+          <svg class="phone-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+          </svg>
+          <span class="phone-text">017-8237-2241</span>
+        </div>
+      </div>
+
+      <div class="customer-zone">
+        <div class="cust-name">
+          <svg class="icon-user" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+          <span class="truncate">রোজা মনি</span>
+          <span class="order-tag">AR-1006122</span>
+        </div>
+        <div class="cust-addr">
+          <svg class="icon-pin" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          <span class="addr-text">সাধুর বাজার, পারুলিয়া, পলাশ, নরসিংদী, Palash, Narsingdi</span>
+        </div>
+      </div>
+
+      <div class="pack-zone">
+        <div class="product-title">
+          <svg class="icon-box" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 7l-8-4-8 4v10l8 4 8-4V7zm-8-2.23L17.54 8 12 10.77 6.46 8 12 4.77zM6 9.58l5 2.5v7.34l-5-2.5V9.58zm7 9.84v-7.34l5-2.5v7.34l-5 2.5z"/>
+          </svg>
+          <span class="prod-text">MA Premium Pant Diaper (3 Pcs)</span>
+        </div>
+        <div class="size-cod-row">
+          <div class="size-col">
+            <span class="size-badge">SIZE: M</span>
+            <span class="emp-tag">HM Maruf Hassan (Dhaka Hub)</span>
+          </div>
+          <div class="cod-amount">৳ 500</div>
+        </div>
+        
+      </div>
+
+      <div class="courier-zone">
+        <div class="courier-left">
+          <div class="courier-title">
+            <span class="provider">PATHAO</span>
+            <span class="hub-tag">DHAKA HUB</span>
+          </div>
+          <div class="cid-code font-mono">DM281026PZWURD</div>
+          <div class="barcode-container">
+            <svg class="barcode-svg" id="bc-011"></svg>
+          </div>
+        </div>
+        <div class="qr-box">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https%3A%2F%2Fhermes.pathao.com%2Ftracking%3Fconsignment_id%3DDM281026PZWURD" class="qr-img" alt="QR"/>
+          <span class="qr-label">SCAN</span>
+        </div>
+      </div>
+    </div>
+  
+    <div class="sticker-card" data-serial="012" data-cid="DM2810265XLWFM" data-phone="01407999108" data-size="L" data-emp="HM Maruf Hassan (Dhaka Hub)">
+      <div class="card-header">
+        <div class="brand-group">
+          <span class="serial-badge font-mono font-bold">#012</span>
+          <div class="brand-col">
+            <span class="brand-text">MA BABY SHOP</span>
+            <span class="brand-text">PREMIUM</span>
+          </div>
+        </div>
+        <div class="phone-pill">
+          <svg class="phone-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+          </svg>
+          <span class="phone-text">014-0799-9108</span>
+        </div>
+      </div>
+
+      <div class="customer-zone">
+        <div class="cust-name">
+          <svg class="icon-user" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+          <span class="truncate">সরোয়ার উদ্দিন</span>
+          <span class="order-tag">AR-1006141</span>
+        </div>
+        <div class="cust-addr">
+          <svg class="icon-pin" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          <span class="addr-text">বাতাসি মার্কেট, হাতিমারা, কাশিমপুর, গাজীপুর, Kashimpur, Gazipur</span>
+        </div>
+      </div>
+
+      <div class="pack-zone">
+        <div class="product-title">
+          <svg class="icon-box" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 7l-8-4-8 4v10l8 4 8-4V7zm-8-2.23L17.54 8 12 10.77 6.46 8 12 4.77zM6 9.58l5 2.5v7.34l-5-2.5V9.58zm7 9.84v-7.34l5-2.5v7.34l-5 2.5z"/>
+          </svg>
+          <span class="prod-text">MA Premium Pant Diaper (3 Pcs)</span>
+        </div>
+        <div class="size-cod-row">
+          <div class="size-col">
+            <span class="size-badge">SIZE: L</span>
+            <span class="emp-tag">HM Maruf Hassan (Dhaka Hub)</span>
+          </div>
+          <div class="cod-amount">৳ 500</div>
+        </div>
+        
+      </div>
+
+      <div class="courier-zone">
+        <div class="courier-left">
+          <div class="courier-title">
+            <span class="provider">PATHAO</span>
+            <span class="hub-tag">DHAKA HUB</span>
+          </div>
+          <div class="cid-code font-mono">DM2810265XLWFM</div>
+          <div class="barcode-container">
+            <svg class="barcode-svg" id="bc-012"></svg>
+          </div>
+        </div>
+        <div class="qr-box">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https%3A%2F%2Fhermes.pathao.com%2Ftracking%3Fconsignment_id%3DDM2810265XLWFM" class="qr-img" alt="QR"/>
+          <span class="qr-label">SCAN</span>
+        </div>
+      </div>
+    </div>
+  
+    <div class="sticker-card" data-serial="013" data-cid="DM281026DGJBJC" data-phone="01821419280" data-size="XL" data-emp="HM Maruf Hassan (Dhaka Hub)">
+      <div class="card-header">
+        <div class="brand-group">
+          <span class="serial-badge font-mono font-bold">#013</span>
+          <div class="brand-col">
+            <span class="brand-text">MA BABY SHOP</span>
+            <span class="brand-text">PREMIUM</span>
+          </div>
+        </div>
+        <div class="phone-pill">
+          <svg class="phone-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+          </svg>
+          <span class="phone-text">018-2141-9280</span>
+        </div>
+      </div>
+
+      <div class="customer-zone">
+        <div class="cust-name">
+          <svg class="icon-user" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+          <span class="truncate">md shahid</span>
+          <span class="order-tag">AR-1006209</span>
+        </div>
+        <div class="cust-addr">
+          <svg class="icon-pin" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          <span class="addr-text">মেসার্স ইলিয়াস ট্রেডিং, মকবুল সওদাগর রোড, চাকতাই, বাকলিয়া, চট্টগ্রাম, Bakoliya thana, Chittagong</span>
+        </div>
+      </div>
+
+      <div class="pack-zone">
+        <div class="product-title">
+          <svg class="icon-box" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 7l-8-4-8 4v10l8 4 8-4V7zm-8-2.23L17.54 8 12 10.77 6.46 8 12 4.77zM6 9.58l5 2.5v7.34l-5-2.5V9.58zm7 9.84v-7.34l5-2.5v7.34l-5 2.5z"/>
+          </svg>
+          <span class="prod-text">MA Premium Pant Diaper (3 Pcs)</span>
+        </div>
+        <div class="size-cod-row">
+          <div class="size-col">
+            <span class="size-badge">SIZE: XL</span>
+            <span class="emp-tag">HM Maruf Hassan (Dhaka Hub)</span>
+          </div>
+          <div class="cod-amount">৳ 500</div>
+        </div>
+        
+      </div>
+
+      <div class="courier-zone">
+        <div class="courier-left">
+          <div class="courier-title">
+            <span class="provider">PATHAO</span>
+            <span class="hub-tag">DHAKA HUB</span>
+          </div>
+          <div class="cid-code font-mono">DM281026DGJBJC</div>
+          <div class="barcode-container">
+            <svg class="barcode-svg" id="bc-013"></svg>
+          </div>
+        </div>
+        <div class="qr-box">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https%3A%2F%2Fhermes.pathao.com%2Ftracking%3Fconsignment_id%3DDM281026DGJBJC" class="qr-img" alt="QR"/>
+          <span class="qr-label">SCAN</span>
+        </div>
+      </div>
+    </div>
+  
+    <div class="sticker-card" data-serial="014" data-cid="DM281026TZ6VCU" data-phone="01628845415" data-size="L" data-emp="HM Maruf Hassan (Dhaka Hub)">
+      <div class="card-header">
+        <div class="brand-group">
+          <span class="serial-badge font-mono font-bold">#014</span>
+          <div class="brand-col">
+            <span class="brand-text">MA BABY SHOP</span>
+            <span class="brand-text">PREMIUM</span>
+          </div>
+        </div>
+        <div class="phone-pill">
+          <svg class="phone-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+          </svg>
+          <span class="phone-text">016-2884-5415</span>
+        </div>
+      </div>
+
+      <div class="customer-zone">
+        <div class="cust-name">
+          <svg class="icon-user" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+          <span class="truncate">Joynal</span>
+          <span class="order-tag">AR-1006061</span>
+        </div>
+        <div class="cust-addr">
+          <svg class="icon-pin" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          <span class="addr-text">বালুখালী পান বাজার, উখিয়া, কক্সবাজার, Ukhia, Cox&#039;s Bazar</span>
+        </div>
+      </div>
+
+      <div class="pack-zone">
+        <div class="product-title">
+          <svg class="icon-box" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 7l-8-4-8 4v10l8 4 8-4V7zm-8-2.23L17.54 8 12 10.77 6.46 8 12 4.77zM6 9.58l5 2.5v7.34l-5-2.5V9.58zm7 9.84v-7.34l5-2.5v7.34l-5 2.5z"/>
+          </svg>
+          <span class="prod-text">MA Premium Pant Diaper (6 Pcs)</span>
+        </div>
+        <div class="size-cod-row">
+          <div class="size-col">
+            <span class="size-badge">SIZE: L</span>
+            <span class="emp-tag">HM Maruf Hassan (Dhaka Hub)</span>
+          </div>
+          <div class="cod-amount">৳ 900</div>
+        </div>
+        
+      </div>
+
+      <div class="courier-zone">
+        <div class="courier-left">
+          <div class="courier-title">
+            <span class="provider">PATHAO</span>
+            <span class="hub-tag">DHAKA HUB</span>
+          </div>
+          <div class="cid-code font-mono">DM281026TZ6VCU</div>
+          <div class="barcode-container">
+            <svg class="barcode-svg" id="bc-014"></svg>
+          </div>
+        </div>
+        <div class="qr-box">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https%3A%2F%2Fhermes.pathao.com%2Ftracking%3Fconsignment_id%3DDM281026TZ6VCU" class="qr-img" alt="QR"/>
+          <span class="qr-label">SCAN</span>
+        </div>
+      </div>
+    </div>
+  
+    <div class="sticker-card" data-serial="015" data-cid="DM2810269EGZCR" data-phone="01933743280" data-size="L" data-emp="HM Maruf Hassan (Dhaka Hub)">
+      <div class="card-header">
+        <div class="brand-group">
+          <span class="serial-badge font-mono font-bold">#015</span>
+          <div class="brand-col">
+            <span class="brand-text">MA BABY SHOP</span>
+            <span class="brand-text">PREMIUM</span>
+          </div>
+        </div>
+        <div class="phone-pill">
+          <svg class="phone-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+          </svg>
+          <span class="phone-text">019-3374-3280</span>
+        </div>
+      </div>
+
+      <div class="customer-zone">
+        <div class="cust-name">
+          <svg class="icon-user" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+          <span class="truncate">Anis</span>
+          <span class="order-tag">AR-1006203</span>
+        </div>
+        <div class="cust-addr">
+          <svg class="icon-pin" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          <span class="addr-text">ফিরোজা ক্লিনিক, খরমপট্টি, কিশোরগঞ্জ সদর, কিশোরগঞ্জ, Kishoreganj Sadar, Kishoreganj</span>
+        </div>
+      </div>
+
+      <div class="pack-zone">
+        <div class="product-title">
+          <svg class="icon-box" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 7l-8-4-8 4v10l8 4 8-4V7zm-8-2.23L17.54 8 12 10.77 6.46 8 12 4.77zM6 9.58l5 2.5v7.34l-5-2.5V9.58zm7 9.84v-7.34l5-2.5v7.34l-5 2.5z"/>
+          </svg>
+          <span class="prod-text">MA Premium Pant Diaper (3 Pcs)</span>
+        </div>
+        <div class="size-cod-row">
+          <div class="size-col">
+            <span class="size-badge">SIZE: L</span>
+            <span class="emp-tag">HM Maruf Hassan (Dhaka Hub)</span>
+          </div>
+          <div class="cod-amount">৳ 500</div>
+        </div>
+        
+      </div>
+
+      <div class="courier-zone">
+        <div class="courier-left">
+          <div class="courier-title">
+            <span class="provider">PATHAO</span>
+            <span class="hub-tag">DHAKA HUB</span>
+          </div>
+          <div class="cid-code font-mono">DM2810269EGZCR</div>
+          <div class="barcode-container">
+            <svg class="barcode-svg" id="bc-015"></svg>
+          </div>
+        </div>
+        <div class="qr-box">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https%3A%2F%2Fhermes.pathao.com%2Ftracking%3Fconsignment_id%3DDM2810269EGZCR" class="qr-img" alt="QR"/>
+          <span class="qr-label">SCAN</span>
+        </div>
+      </div>
+    </div>
+  
+</div>
+</div>
+<div class="sheet" id="sheet-2">
+<div class="grid-container">
+
+    <div class="sticker-card" data-serial="016" data-cid="DM2810263JWTU3" data-phone="01748912017" data-size="L" data-emp="HM Maruf Hassan (Dhaka Hub)">
+      <div class="card-header">
+        <div class="brand-group">
+          <span class="serial-badge font-mono font-bold">#016</span>
+          <div class="brand-col">
+            <span class="brand-text">MA BABY SHOP</span>
+            <span class="brand-text">PREMIUM</span>
+          </div>
+        </div>
+        <div class="phone-pill">
+          <svg class="phone-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+          </svg>
+          <span class="phone-text">017-4891-2017</span>
+        </div>
+      </div>
+
+      <div class="customer-zone">
+        <div class="cust-name">
+          <svg class="icon-user" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+          <span class="truncate">Hasina Akter</span>
+          <span class="order-tag">AR-1006147</span>
+        </div>
+        <div class="cust-addr">
+          <svg class="icon-pin" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          <span class="addr-text">Dorivelanogor, Bancharampur, Brahmanbaria, Bancharampur, B. Baria</span>
+        </div>
+      </div>
+
+      <div class="pack-zone">
+        <div class="product-title">
+          <svg class="icon-box" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 7l-8-4-8 4v10l8 4 8-4V7zm-8-2.23L17.54 8 12 10.77 6.46 8 12 4.77zM6 9.58l5 2.5v7.34l-5-2.5V9.58zm7 9.84v-7.34l5-2.5v7.34l-5 2.5z"/>
+          </svg>
+          <span class="prod-text">MA Premium Pant Diaper (3 Pcs)</span>
+        </div>
+        <div class="size-cod-row">
+          <div class="size-col">
+            <span class="size-badge">SIZE: L</span>
+            <span class="emp-tag">HM Maruf Hassan (Dhaka Hub)</span>
+          </div>
+          <div class="cod-amount">৳ 500</div>
+        </div>
+        
+      </div>
+
+      <div class="courier-zone">
+        <div class="courier-left">
+          <div class="courier-title">
+            <span class="provider">PATHAO</span>
+            <span class="hub-tag">DHAKA HUB</span>
+          </div>
+          <div class="cid-code font-mono">DM2810263JWTU3</div>
+          <div class="barcode-container">
+            <svg class="barcode-svg" id="bc-016"></svg>
+          </div>
+        </div>
+        <div class="qr-box">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https%3A%2F%2Fhermes.pathao.com%2Ftracking%3Fconsignment_id%3DDM2810263JWTU3" class="qr-img" alt="QR"/>
+          <span class="qr-label">SCAN</span>
+        </div>
+      </div>
+    </div>
+  
+    <div class="sticker-card" data-serial="017" data-cid="DM2810263WB5YN" data-phone="01744527020" data-size="2 L, 1 XL" data-emp="HM Maruf Hassan (Dhaka Hub)">
+      <div class="card-header">
+        <div class="brand-group">
+          <span class="serial-badge font-mono font-bold">#017</span>
+          <div class="brand-col">
+            <span class="brand-text">MA BABY SHOP</span>
+            <span class="brand-text">PREMIUM</span>
+          </div>
+        </div>
+        <div class="phone-pill">
+          <svg class="phone-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+          </svg>
+          <span class="phone-text">017-4452-7020</span>
+        </div>
+      </div>
+
+      <div class="customer-zone">
+        <div class="cust-name">
+          <svg class="icon-user" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+          <span class="truncate">তানজিদ আহমেদ</span>
+          <span class="order-tag">AR-1006326</span>
+        </div>
+        <div class="cust-addr">
+          <svg class="icon-pin" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          <span class="addr-text">জোতরাঘব, বাঘা, রাজশাহী, Bagha, Rajshahi</span>
+        </div>
+      </div>
+
+      <div class="pack-zone">
+        <div class="product-title">
+          <svg class="icon-box" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 7l-8-4-8 4v10l8 4 8-4V7zm-8-2.23L17.54 8 12 10.77 6.46 8 12 4.77zM6 9.58l5 2.5v7.34l-5-2.5V9.58zm7 9.84v-7.34l5-2.5v7.34l-5 2.5z"/>
+          </svg>
+          <span class="prod-text">MA Premium Pant Diaper (3 Pcs)</span>
+        </div>
+        <div class="size-cod-row">
+          <div class="size-col">
+            <span class="size-badge">SIZE: 2 L, 1 XL</span>
+            <span class="emp-tag">HM Maruf Hassan (Dhaka Hub)</span>
+          </div>
+          <div class="cod-amount">৳ 500</div>
+        </div>
+        <div style="font-size: 10px; color: #dc2626; font-weight: 700; margin-top: 2px;">📌 2 Pcs L + 1 Pc XL</div>
+      </div>
+
+      <div class="courier-zone">
+        <div class="courier-left">
+          <div class="courier-title">
+            <span class="provider">PATHAO</span>
+            <span class="hub-tag">DHAKA HUB</span>
+          </div>
+          <div class="cid-code font-mono">DM2810263WB5YN</div>
+          <div class="barcode-container">
+            <svg class="barcode-svg" id="bc-017"></svg>
+          </div>
+        </div>
+        <div class="qr-box">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https%3A%2F%2Fhermes.pathao.com%2Ftracking%3Fconsignment_id%3DDM2810263WB5YN" class="qr-img" alt="QR"/>
+          <span class="qr-label">SCAN</span>
+        </div>
+      </div>
+    </div>
+  
+    <div class="sticker-card" data-serial="018" data-cid="DM281026KARVAA" data-phone="01833042115" data-size="4 L, 2 XL" data-emp="HM Maruf Hassan (Dhaka Hub)">
+      <div class="card-header">
+        <div class="brand-group">
+          <span class="serial-badge font-mono font-bold">#018</span>
+          <div class="brand-col">
+            <span class="brand-text">MA BABY SHOP</span>
+            <span class="brand-text">PREMIUM</span>
+          </div>
+        </div>
+        <div class="phone-pill">
+          <svg class="phone-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+          </svg>
+          <span class="phone-text">018-3304-2115</span>
+        </div>
+      </div>
+
+      <div class="customer-zone">
+        <div class="cust-name">
+          <svg class="icon-user" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+          <span class="truncate">রাইসা জান্নাত রাহি</span>
+          <span class="order-tag">AR-1006327</span>
+        </div>
+        <div class="cust-addr">
+          <svg class="icon-pin" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          <span class="addr-text">পূর্ব চাম্বল, খলিফা পাড়া, বাঁশখালী, চট্টগ্রাম, Bashkhali, Chittagong</span>
+        </div>
+      </div>
+
+      <div class="pack-zone">
+        <div class="product-title">
+          <svg class="icon-box" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 7l-8-4-8 4v10l8 4 8-4V7zm-8-2.23L17.54 8 12 10.77 6.46 8 12 4.77zM6 9.58l5 2.5v7.34l-5-2.5V9.58zm7 9.84v-7.34l5-2.5v7.34l-5 2.5z"/>
+          </svg>
+          <span class="prod-text">MA Premium Pant Diaper (6 Pcs)</span>
+        </div>
+        <div class="size-cod-row">
+          <div class="size-col">
+            <span class="size-badge">SIZE: 4 L, 2 XL</span>
+            <span class="emp-tag">HM Maruf Hassan (Dhaka Hub)</span>
+          </div>
+          <div class="cod-amount">৳ 900</div>
+        </div>
+        <div style="font-size: 10px; color: #dc2626; font-weight: 700; margin-top: 2px;">📌 4 Pcs L + 2 Pcs XL</div>
+      </div>
+
+      <div class="courier-zone">
+        <div class="courier-left">
+          <div class="courier-title">
+            <span class="provider">PATHAO</span>
+            <span class="hub-tag">DHAKA HUB</span>
+          </div>
+          <div class="cid-code font-mono">DM281026KARVAA</div>
+          <div class="barcode-container">
+            <svg class="barcode-svg" id="bc-018"></svg>
+          </div>
+        </div>
+        <div class="qr-box">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https%3A%2F%2Fhermes.pathao.com%2Ftracking%3Fconsignment_id%3DDM281026KARVAA" class="qr-img" alt="QR"/>
+          <span class="qr-label">SCAN</span>
+        </div>
+      </div>
+    </div>
+  
+    <div class="sticker-card" data-serial="019" data-cid="DM281026T5BRKW" data-phone="01753747518" data-size="M" data-emp="HM Maruf Hassan (Dhaka Hub)">
+      <div class="card-header">
+        <div class="brand-group">
+          <span class="serial-badge font-mono font-bold">#019</span>
+          <div class="brand-col">
+            <span class="brand-text">MA BABY SHOP</span>
+            <span class="brand-text">PREMIUM</span>
+          </div>
+        </div>
+        <div class="phone-pill">
+          <svg class="phone-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+          </svg>
+          <span class="phone-text">017-5374-7518</span>
+        </div>
+      </div>
+
+      <div class="customer-zone">
+        <div class="cust-name">
+          <svg class="icon-user" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+          <span class="truncate">শরিফ মিজি</span>
+          <span class="order-tag">AR-1006222</span>
+        </div>
+        <div class="cust-addr">
+          <svg class="icon-pin" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          <span class="addr-text">চেঙ্গা চড় ছাদেকিয়া হাফিজিয়া মাদ্রাসার সামনে, শাহারাস্তী, চাঁদপুর, Shahrasti, Chandpur</span>
+        </div>
+      </div>
+
+      <div class="pack-zone">
+        <div class="product-title">
+          <svg class="icon-box" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 7l-8-4-8 4v10l8 4 8-4V7zm-8-2.23L17.54 8 12 10.77 6.46 8 12 4.77zM6 9.58l5 2.5v7.34l-5-2.5V9.58zm7 9.84v-7.34l5-2.5v7.34l-5 2.5z"/>
+          </svg>
+          <span class="prod-text">MA Premium Pant Diaper (3 Pcs)</span>
+        </div>
+        <div class="size-cod-row">
+          <div class="size-col">
+            <span class="size-badge">SIZE: M</span>
+            <span class="emp-tag">HM Maruf Hassan (Dhaka Hub)</span>
+          </div>
+          <div class="cod-amount">৳ 500</div>
+        </div>
+        <div style="font-size: 10px; color: #dc2626; font-weight: 700; margin-top: 2px;">📌 Alt Phone: 01624886255</div>
+      </div>
+
+      <div class="courier-zone">
+        <div class="courier-left">
+          <div class="courier-title">
+            <span class="provider">PATHAO</span>
+            <span class="hub-tag">DHAKA HUB</span>
+          </div>
+          <div class="cid-code font-mono">DM281026T5BRKW</div>
+          <div class="barcode-container">
+            <svg class="barcode-svg" id="bc-019"></svg>
+          </div>
+        </div>
+        <div class="qr-box">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https%3A%2F%2Fhermes.pathao.com%2Ftracking%3Fconsignment_id%3DDM281026T5BRKW" class="qr-img" alt="QR"/>
+          <span class="qr-label">SCAN</span>
+        </div>
+      </div>
+    </div>
+  
+    <div class="sticker-card" data-serial="020" data-cid="DM281026M22RPL" data-phone="01890725059" data-size="L" data-emp="HM Maruf Hassan (Dhaka Hub)">
+      <div class="card-header">
+        <div class="brand-group">
+          <span class="serial-badge font-mono font-bold">#020</span>
+          <div class="brand-col">
+            <span class="brand-text">MA BABY SHOP</span>
+            <span class="brand-text">PREMIUM</span>
+          </div>
+        </div>
+        <div class="phone-pill">
+          <svg class="phone-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+          </svg>
+          <span class="phone-text">018-9072-5059</span>
+        </div>
+      </div>
+
+      <div class="customer-zone">
+        <div class="cust-name">
+          <svg class="icon-user" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+          <span class="truncate">nurul Islam</span>
+          <span class="order-tag">AR-1006238</span>
+        </div>
+        <div class="cust-addr">
+          <svg class="icon-pin" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          <span class="addr-text">কলা বারি বাজার, জুরি, মৌলভীবাজার, Juri, Moulvibazar</span>
+        </div>
+      </div>
+
+      <div class="pack-zone">
+        <div class="product-title">
+          <svg class="icon-box" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 7l-8-4-8 4v10l8 4 8-4V7zm-8-2.23L17.54 8 12 10.77 6.46 8 12 4.77zM6 9.58l5 2.5v7.34l-5-2.5V9.58zm7 9.84v-7.34l5-2.5v7.34l-5 2.5z"/>
+          </svg>
+          <span class="prod-text">MA Premium Pant Diaper (3 Pcs)</span>
+        </div>
+        <div class="size-cod-row">
+          <div class="size-col">
+            <span class="size-badge">SIZE: L</span>
+            <span class="emp-tag">HM Maruf Hassan (Dhaka Hub)</span>
+          </div>
+          <div class="cod-amount">৳ 500</div>
+        </div>
+        
+      </div>
+
+      <div class="courier-zone">
+        <div class="courier-left">
+          <div class="courier-title">
+            <span class="provider">PATHAO</span>
+            <span class="hub-tag">DHAKA HUB</span>
+          </div>
+          <div class="cid-code font-mono">DM281026M22RPL</div>
+          <div class="barcode-container">
+            <svg class="barcode-svg" id="bc-020"></svg>
+          </div>
+        </div>
+        <div class="qr-box">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https%3A%2F%2Fhermes.pathao.com%2Ftracking%3Fconsignment_id%3DDM281026M22RPL" class="qr-img" alt="QR"/>
+          <span class="qr-label">SCAN</span>
+        </div>
+      </div>
+    </div>
+  
+    <div class="sticker-card" data-serial="021" data-cid="DM281026HKNBW7" data-phone="01710710036" data-size="L" data-emp="HM Maruf Hassan (Dhaka Hub)">
+      <div class="card-header">
+        <div class="brand-group">
+          <span class="serial-badge font-mono font-bold">#021</span>
+          <div class="brand-col">
+            <span class="brand-text">MA BABY SHOP</span>
+            <span class="brand-text">PREMIUM</span>
+          </div>
+        </div>
+        <div class="phone-pill">
+          <svg class="phone-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+          </svg>
+          <span class="phone-text">017-1071-0036</span>
+        </div>
+      </div>
+
+      <div class="customer-zone">
+        <div class="cust-name">
+          <svg class="icon-user" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+          <span class="truncate">মো: নুরআলম</span>
+          <span class="order-tag">AR-1006278</span>
+        </div>
+        <div class="cust-addr">
+          <svg class="icon-pin" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          <span class="addr-text">দোয়ারা বাজার, সুনামগঞ্জ, Dowarabazar, Sunamganj</span>
+        </div>
+      </div>
+
+      <div class="pack-zone">
+        <div class="product-title">
+          <svg class="icon-box" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 7l-8-4-8 4v10l8 4 8-4V7zm-8-2.23L17.54 8 12 10.77 6.46 8 12 4.77zM6 9.58l5 2.5v7.34l-5-2.5V9.58zm7 9.84v-7.34l5-2.5v7.34l-5 2.5z"/>
+          </svg>
+          <span class="prod-text">MA Premium Pant Diaper (4 Pcs)</span>
+        </div>
+        <div class="size-cod-row">
+          <div class="size-col">
+            <span class="size-badge">SIZE: L</span>
+            <span class="emp-tag">HM Maruf Hassan (Dhaka Hub)</span>
+          </div>
+          <div class="cod-amount">৳ 650</div>
+        </div>
+        
+      </div>
+
+      <div class="courier-zone">
+        <div class="courier-left">
+          <div class="courier-title">
+            <span class="provider">PATHAO</span>
+            <span class="hub-tag">DHAKA HUB</span>
+          </div>
+          <div class="cid-code font-mono">DM281026HKNBW7</div>
+          <div class="barcode-container">
+            <svg class="barcode-svg" id="bc-021"></svg>
+          </div>
+        </div>
+        <div class="qr-box">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https%3A%2F%2Fhermes.pathao.com%2Ftracking%3Fconsignment_id%3DDM281026HKNBW7" class="qr-img" alt="QR"/>
+          <span class="qr-label">SCAN</span>
+        </div>
+      </div>
+    </div>
+  
+    <div class="sticker-card" data-serial="022" data-cid="DM281026ZBFNXL" data-phone="01798950400" data-size="M" data-emp="HM Maruf Hassan (Dhaka Hub)">
+      <div class="card-header">
+        <div class="brand-group">
+          <span class="serial-badge font-mono font-bold">#022</span>
+          <div class="brand-col">
+            <span class="brand-text">MA BABY SHOP</span>
+            <span class="brand-text">PREMIUM</span>
+          </div>
+        </div>
+        <div class="phone-pill">
+          <svg class="phone-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+          </svg>
+          <span class="phone-text">017-9895-0400</span>
+        </div>
+      </div>
+
+      <div class="customer-zone">
+        <div class="cust-name">
+          <svg class="icon-user" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+          <span class="truncate">Zayed Ali</span>
+          <span class="order-tag">AR-1006250</span>
+        </div>
+        <div class="cust-addr">
+          <svg class="icon-pin" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+          <span class="addr-text">রায়পাড়া, কোর্ট, রাজশাহী, Rajpara, Rajshahi</span>
+        </div>
+      </div>
+
+      <div class="pack-zone">
+        <div class="product-title">
+          <svg class="icon-box" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 7l-8-4-8 4v10l8 4 8-4V7zm-8-2.23L17.54 8 12 10.77 6.46 8 12 4.77zM6 9.58l5 2.5v7.34l-5-2.5V9.58zm7 9.84v-7.34l5-2.5v7.34l-5 2.5z"/>
+          </svg>
+          <span class="prod-text">MA Button Diaper (3 Pcs)</span>
+        </div>
+        <div class="size-cod-row">
+          <div class="size-col">
+            <span class="size-badge">SIZE: M</span>
+            <span class="emp-tag">HM Maruf Hassan (Dhaka Hub)</span>
+          </div>
+          <div class="cod-amount">৳ 650</div>
+        </div>
+        <div style="font-size: 10px; color: #dc2626; font-weight: 700; margin-top: 2px;">📌 ৩ পিস বাটন ডায়াপার</div>
+      </div>
+
+      <div class="courier-zone">
+        <div class="courier-left">
+          <div class="courier-title">
+            <span class="provider">PATHAO</span>
+            <span class="hub-tag">DHAKA HUB</span>
+          </div>
+          <div class="cid-code font-mono">DM281026ZBFNXL</div>
+          <div class="barcode-container">
+            <svg class="barcode-svg" id="bc-022"></svg>
+          </div>
+        </div>
+        <div class="qr-box">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https%3A%2F%2Fhermes.pathao.com%2Ftracking%3Fconsignment_id%3DDM281026ZBFNXL" class="qr-img" alt="QR"/>
+          <span class="qr-label">SCAN</span>
+        </div>
+      </div>
+    </div>
+  
+</div>
+</div>
+
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      const cards = [{"serial":"001","orderId":1006030,"orderNumber":"AR-1006030","cid":"DM281026JJ87KE","name":"মো: শাখাওয়াত হোসেন","phone":"016-0717-6990","rawPhone":"01607176990","address":"পূর্��� আড্ডা পাথরীয়া বাড়ি, আড্ডা বাজার, বরুড়া, কুমিল্লা, Barura, Cumilla","product":"MA Premium Pant Diaper (3 Pcs)","size":"L","emp":"HM Maruf Hassan (Dhaka Hub)","cod":500,"notes":""},{"serial":"002","orderId":1006024,"orderNumber":"AR-1006024","cid":"DM2810267C6WSP","name":"Noman","phone":"016-1116-0795","rawPhone":"01611160795","address":"Challisha, Netrakona Sadar, Netrakona, Netrokona Sadar, Netrokona","product":"MA Premium Pant Diaper (4 Pcs)","size":"L","emp":"HM Maruf Hassan (Dhaka Hub)","cod":650,"notes":""},{"serial":"003","orderId":1006023,"orderNumber":"AR-1006023","cid":"DM281026UWFYZR","name":"Imran","phone":"018-4536-5400","rawPhone":"01845365400","address":"Kistonagor Mohela Madrasa, Sirajdikhan, Munshiganj, Sirajdikhan, Munshiganj","product":"MA Premium Pant Diaper (4 Pcs)","size":"M","emp":"HM Maruf Hassan (Dhaka Hub)","cod":650,"notes":""},{"serial":"004","orderId":1005804,"orderNumber":"AR-1005804","cid":"DM281026933CQG","name":"Rahim","phone":"017-2211-3434","rawPhone":"01722113434","address":"Mejortila Islampur, Sylhet, Mejortila, Sylhet","product":"MA Premium Pant Diaper (3 Pcs)","size":"XL","emp":"HM Maruf Hassan (Dhaka Hub)","cod":500,"notes":"দুপুরের পর দিবেন"},{"serial":"005","orderId":1006324,"orderNumber":"AR-1006324","cid":"DM281026Z99M9Y","name":"আজিমুল হোসেন","phone":"019-7825-9420","rawPhone":"01978259420","address":"গজামরিলডাঙ্গা বট তলা মসজিদ, কালিয়া, নড়াইল, Kalia, Narail","product":"MA Premium Pant Diaper (4 Pcs)","size":"M","emp":"HM Maruf Hassan (Dhaka Hub)","cod":600,"notes":""},{"serial":"006","orderId":1006325,"orderNumber":"AR-1006325","cid":"DM281026AGF82A","name":"রুনা","phone":"018-1593-2715","rawPhone":"01815932715","address":"কুল্লা, মাইজহাটী বাজার, গৌরীপুর, ময়মনসিংহ, Gauripur, Mymensingh","product":"MA Premium Pant Diaper (5 Pcs)","size":"XL","emp":"HM Maruf Hassan (Dhaka Hub)","cod":800,"notes":""},{"serial":"007","orderId":1006066,"orderNumber":"AR-1006066","cid":"DM281026A2MRH8","name":"Md Anik islam","phone":"017-9041-4430","rawPhone":"01790414430","address":"Sabgram, Bogura Sadar, Bogura, Bogra Sadar, Bogra","product":"MA Premium Pant Diaper (3 Pcs)","size":"M","emp":"HM Maruf Hassan (Dhaka Hub)","cod":500,"notes":""},{"serial":"008","orderId":1006050,"orderNumber":"AR-1006050","cid":"DM281026RZY7L7","name":"আঃ ওয়াদুদ","phone":"019-3258-8621","rawPhone":"01932588621","address":"৪০/১০ ডি আই টি প্লট, গেন্ডারিয়া, ঢাকা, Gandaria, Dhaka","product":"MA Premium Pant Diaper (4 Pcs)","size":"L","emp":"HM Maruf Hassan (Dhaka Hub)","cod":650,"notes":""},{"serial":"009","orderId":1006156,"orderNumber":"AR-1006156","cid":"DM281026CVBFZF","name":"Apel Khandoker","phone":"017-2121-8819","rawPhone":"01721218819","address":"Kholahati, Shanerhat, Pirganj, Rangpur, Pirganj Thana, Rangpur","product":"MA Premium Pant Diaper (3 Pcs)","size":"L","emp":"HM Maruf Hassan (Dhaka Hub)","cod":500,"notes":""},{"serial":"010","orderId":1006148,"orderNumber":"AR-1006148","cid":"DM281026PQQ2HG","name":"শফিকুল ইসলাম সবুজ","phone":"017-4467-0595","rawPhone":"01744670595","address":"মির্জাপুর, ব্রাহ্মণবাজার, কুলাউড়া, মৌলভীবাজার, Kulaura, Moulvibazar","product":"MA Premium Pant Diaper (3 Pcs)","size":"M","emp":"HM Maruf Hassan (Dhaka Hub)","cod":500,"notes":""},{"serial":"011","orderId":1006122,"orderNumber":"AR-1006122","cid":"DM281026PZWURD","name":"রোজা মনি","phone":"017-8237-2241","rawPhone":"01782372241","address":"সাধুর বাজার, পারুলিয়া, পলাশ, নরসিংদী, Palash, Narsingdi","product":"MA Premium Pant Diaper (3 Pcs)","size":"M","emp":"HM Maruf Hassan (Dhaka Hub)","cod":500,"notes":""},{"serial":"012","orderId":1006141,"orderNumber":"AR-1006141","cid":"DM2810265XLWFM","name":"সরোয়ার উদ্দিন","phone":"014-0799-9108","rawPhone":"01407999108","address":"বাতাসি মার্কেট, হাতিমারা, কাশিমপুর, গাজীপুর, Kashimpur, Gazipur","product":"MA Premium Pant Diaper (3 Pcs)","size":"L","emp":"HM Maruf Hassan (Dhaka Hub)","cod":500,"notes":""},{"serial":"013","orderId":1006209,"orderNumber":"AR-1006209","cid":"DM281026DGJBJC","name":"md shahid","phone":"018-2141-9280","rawPhone":"01821419280","address":"মেসার্স ইলিয়াস ট্রেডিং, মকবুল সওদাগর রোড, চাকতাই, বাকলিয়া, চট্টগ্রাম, Bakoliya thana, Chittagong","product":"MA Premium Pant Diaper (3 Pcs)","size":"XL","emp":"HM Maruf Hassan (Dhaka Hub)","cod":500,"notes":""},{"serial":"014","orderId":1006061,"orderNumber":"AR-1006061","cid":"DM281026TZ6VCU","name":"Joynal","phone":"016-2884-5415","rawPhone":"01628845415","address":"বালুখালী পান বাজার, উখিয়া, কক্সবাজার, Ukhia, Cox's Bazar","product":"MA Premium Pant Diaper (6 Pcs)","size":"L","emp":"HM Maruf Hassan (Dhaka Hub)","cod":900,"notes":""},{"serial":"015","orderId":1006203,"orderNumber":"AR-1006203","cid":"DM2810269EGZCR","name":"Anis","phone":"019-3374-3280","rawPhone":"01933743280","address":"ফিরোজা ক্লিনিক, খরমপট্টি, কিশোরগঞ্জ সদর, কিশোরগঞ্জ, Kishoreganj Sadar, Kishoreganj","product":"MA Premium Pant Diaper (3 Pcs)","size":"L","emp":"HM Maruf Hassan (Dhaka Hub)","cod":500,"notes":""},{"serial":"016","orderId":1006147,"orderNumber":"AR-1006147","cid":"DM2810263JWTU3","name":"Hasina Akter","phone":"017-4891-2017","rawPhone":"01748912017","address":"Dorivelanogor, Bancharampur, Brahmanbaria, Bancharampur, B. Baria","product":"MA Premium Pant Diaper (3 Pcs)","size":"L","emp":"HM Maruf Hassan (Dhaka Hub)","cod":500,"notes":""},{"serial":"017","orderId":1006326,"orderNumber":"AR-1006326","cid":"DM2810263WB5YN","name":"তানজিদ আহমেদ","phone":"017-4452-7020","rawPhone":"01744527020","address":"জোতরাঘব, বাঘা, রাজশাহী, Bagha, Rajshahi","product":"MA Premium Pant Diaper (3 Pcs)","size":"2 L, 1 XL","emp":"HM Maruf Hassan (Dhaka Hub)","cod":500,"notes":"2 Pcs L + 1 Pc XL"},{"serial":"018","orderId":1006327,"orderNumber":"AR-1006327","cid":"DM281026KARVAA","name":"রাইসা জান্নাত রাহি","phone":"018-3304-2115","rawPhone":"01833042115","address":"পূর্ব চাম্বল, খলিফা পাড়া, বাঁশখালী, চট্টগ্রাম, Bashkhali, Chittagong","product":"MA Premium Pant Diaper (6 Pcs)","size":"4 L, 2 XL","emp":"HM Maruf Hassan (Dhaka Hub)","cod":900,"notes":"4 Pcs L + 2 Pcs XL"},{"serial":"019","orderId":1006222,"orderNumber":"AR-1006222","cid":"DM281026T5BRKW","name":"শরিফ মিজি","phone":"017-5374-7518","rawPhone":"01753747518","address":"চেঙ্গা চড় ছাদেকিয়া হাফিজিয়া মাদ্রাসার সামনে, শাহারাস্তী, চাঁদপুর, Shahrasti, Chandpur","product":"MA Premium Pant Diaper (3 Pcs)","size":"M","emp":"HM Maruf Hassan (Dhaka Hub)","cod":500,"notes":"Alt Phone: 01624886255"},{"serial":"020","orderId":1006238,"orderNumber":"AR-1006238","cid":"DM281026M22RPL","name":"nurul Islam","phone":"018-9072-5059","rawPhone":"01890725059","address":"কলা বারি বাজার, জুরি, মৌলভীবাজার, Juri, Moulvibazar","product":"MA Premium Pant Diaper (3 Pcs)","size":"L","emp":"HM Maruf Hassan (Dhaka Hub)","cod":500,"notes":""},{"serial":"021","orderId":1006278,"orderNumber":"AR-1006278","cid":"DM281026HKNBW7","name":"মো: নুরআলম","phone":"017-1071-0036","rawPhone":"01710710036","address":"দোয়ারা বাজার, সুনামগঞ্জ, Dowarabazar, Sunamganj","product":"MA Premium Pant Diaper (4 Pcs)","size":"L","emp":"HM Maruf Hassan (Dhaka Hub)","cod":650,"notes":""},{"serial":"022","orderId":1006250,"orderNumber":"AR-1006250","cid":"DM281026ZBFNXL","name":"Zayed Ali","phone":"017-9895-0400","rawPhone":"01798950400","address":"রায়পাড়া, কোর্ট, রাজশাহী, Rajpara, Rajshahi","product":"MA Button Diaper (3 Pcs)","size":"M","emp":"HM Maruf Hassan (Dhaka Hub)","cod":650,"notes":"৩ পিস বাটন ডায়াপার"}];
+      cards.forEach(c => {
+        try {
+          JsBarcode('#bc-' + c.serial, c.cid, {
+            format: 'CODE128',
+            width: 1.6,
+            height: 48,
+            displayValue: false,
+            margin: 0
+          });
+        } catch(e) {
+          console.error('JsBarcode Error:', e);
+        }
+      });
+    });
+  </script>
+</body>
+</html>

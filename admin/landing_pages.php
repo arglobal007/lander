@@ -65,6 +65,8 @@ require_once __DIR__ . '/includes/components/landing_pages_modals.php';
 <script src="<?php echo rtrim(BASE_URL, '/'); ?>/admin/assets/js/admin_landing_pages.js?v=<?php echo file_exists(__DIR__ . '/assets/js/admin_landing_pages.js') ? filemtime(__DIR__ . '/assets/js/admin_landing_pages.js') : time(); ?>"></script>
 <script src="<?php echo rtrim(BASE_URL, '/'); ?>/admin/assets/js/modules/admin_landing_pages_staff_sync.js?v=<?php echo file_exists(__DIR__ . '/assets/js/modules/admin_landing_pages_staff_sync.js') ? filemtime(__DIR__ . '/assets/js/modules/admin_landing_pages_staff_sync.js') : time(); ?>"></script>
 <script src="<?php echo rtrim(BASE_URL, '/'); ?>/admin/assets/js/modules/admin_landing_pages_staff.js?v=<?php echo file_exists(__DIR__ . '/assets/js/modules/admin_landing_pages_staff.js') ? filemtime(__DIR__ . '/assets/js/modules/admin_landing_pages_staff.js') : time(); ?>"></script>
+<script src="<?php echo rtrim(BASE_URL, '/'); ?>/admin/assets/js/modules/admin_landing_pages_tracking_sync.js?v=<?php echo file_exists(__DIR__ . '/assets/js/modules/admin_landing_pages_tracking_sync.js') ? filemtime(__DIR__ . '/assets/js/modules/admin_landing_pages_tracking_sync.js') : time(); ?>"></script>
+<script src="<?php echo rtrim(BASE_URL, '/'); ?>/admin/assets/js/modules/admin_landing_pages_tracking.js?v=<?php echo file_exists(__DIR__ . '/assets/js/modules/admin_landing_pages_tracking.js') ? filemtime(__DIR__ . '/assets/js/modules/admin_landing_pages_tracking.js') : time(); ?>"></script>
 
 <?php
 require_once __DIR__ . '/includes/footer.php';

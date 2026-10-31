@@ -117,10 +117,10 @@ class OrderModificationService
         $summaryList = implode(', ', $summaryParts);
         $totalAmount = max(0.0, $subtotal + $shippingCharge - $discountAmount);
 
-        $currentOrderSt = strtolower(trim((string)($existingOrder['status'] ?? 'pending')));
+        $currentOrderSt = strtolower(trim((string)($existingOrder['status'] ?? 'new')));
         $rawStatus = strtolower(trim((string)($data['status'] ?? '')));
-        $validStatuses = ['processing' => 'processing', 'confirmed' => 'processing', 'pending' => 'pending', 'new' => 'pending', 'on_hold' => 'on_hold', 'canceled' => 'canceled'];
-        $newStatus = ($rawStatus !== '' && isset($validStatuses[$rawStatus])) ? $validStatuses[$rawStatus] : ($validStatuses[$currentOrderSt] ?? 'pending');
+        $validStatuses = ['processing' => 'processing', 'confirmed' => 'processing', 'pending' => 'new', 'new' => 'new', 'on_hold' => 'on_hold', 'canceled' => 'canceled'];
+        $newStatus = ($rawStatus !== '' && isset($validStatuses[$rawStatus])) ? $validStatuses[$rawStatus] : ($validStatuses[$currentOrderSt] ?? 'new');
 
         $fullAddress = $address;
         if ($size !== '') $fullAddress .= "\nসাইজ: " . $size;

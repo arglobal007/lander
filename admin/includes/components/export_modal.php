@@ -97,7 +97,7 @@ try {
                                 <label for="exportStatusSelect" class="block text-xs font-semibold text-slate-600 mb-1">Order Status</label>
                                 <select name="status" id="exportStatusSelect" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500">
                                     <option value="all">All statuses</option>
-                                    <option value="pending">Pending</option>
+                                    <option value="new">নিউ অর্ডার (New Order)</option>
                                     <option value="processing">Processing</option>
                                     <option value="courier">Courier</option>
                                     <option value="delivered">Delivered</option>

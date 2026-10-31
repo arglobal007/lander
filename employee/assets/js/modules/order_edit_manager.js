@@ -13,38 +13,22 @@ function preHydrateFromDOM(orderId) {
     try {
         const text = card.innerText || '';
         const ordMatch = text.match(/#(AR-\d+|ORD-\d+|[A-Z0-9-]+)/i);
-        if (ordMatch) {
-            document.getElementById('modalEditOrderTitle').textContent = `অর্ডার #${ordMatch[1]} এডিট`;
-        }
-        // 1. Instant 0ms extraction from 1-Click Copy payload (Table & Card safe)
-        const copyBtn = card.querySelector('button[data-copy]');
-        const copyVal = copyBtn?.getAttribute('data-copy') || '';
+        if (ordMatch) document.getElementById('modalEditOrderTitle').textContent = `অর্ডার #${ordMatch[1]} এডিট`;
+        const copyVal = card.querySelector('button[data-copy]')?.getAttribute('data-copy') || '';
         if (copyVal) {
             const lines = copyVal.split('\n').map(l => l.trim()).filter(Boolean);
             if (lines.length >= 2) {
-                const nEl = document.getElementById('editCustomerName');
+                const nEl = document.getElementById('editCustomerName'), pEl = document.getElementById('editCustomerPhone'), aEl = document.getElementById('editShippingAddress');
                 if (nEl && !nEl.value && lines[0]) nEl.value = lines[0];
-                const pEl = document.getElementById('editCustomerPhone');
                 const mPhone = lines[1].match(/(01[3-9]\d{8})/);
                 if (pEl && !pEl.value && mPhone) pEl.value = mPhone[1];
-                const aEl = document.getElementById('editShippingAddress');
-                if (aEl && !aEl.value && lines[2] && !lines[2].startsWith('COD:') && !lines[2].includes('×')) {
-                    aEl.value = lines[2];
-                }
+                if (aEl && !aEl.value && lines[2] && !lines[2].startsWith('COD:') && !lines[2].includes('×')) aEl.value = lines[2];
             }
         }
-        // 2. Fallbacks for direct DOM nodes
-        const phoneMatch = text.match(/(01[3-9]\d{8})/);
-        if (phoneMatch) {
-            const pEl = document.getElementById('editCustomerPhone');
-            if (pEl && !pEl.value) pEl.value = phoneMatch[1];
-        }
-        const nameEl = card.querySelector('.font-semibold, .font-bold');
-        if (nameEl && nameEl.textContent) {
-            const nEl = document.getElementById('editCustomerName');
-            if (nEl && !nEl.value) nEl.value = nameEl.textContent.trim();
-        }
-        // 3. Pre-hydrate exact status from row/card without forcing processing
+        const phoneMatch = text.match(/(01[3-9]\d{8})/), pEl = document.getElementById('editCustomerPhone');
+        if (phoneMatch && pEl && !pEl.value) pEl.value = phoneMatch[1];
+        const nameEl = card.querySelector('.font-semibold, .font-bold'), nEl = document.getElementById('editCustomerName');
+        if (nameEl?.textContent && nEl && !nEl.value) nEl.value = nameEl.textContent.trim();
         const stSel = card.querySelector('select[name="order_status"], select[name="mobile_order_status"]'), stEl = document.getElementById('editOrderStatus');
         if (stSel && stEl) {
             const mappedSt = (stSel.value || '').toLowerCase() === 'pending' ? 'new' : (stSel.value || '').toLowerCase();
@@ -98,6 +82,25 @@ async function fetchOrderDetailsWithAutoHeal(orderId, retryCount = 1) {
     }
 }
 
+function syncEditModalViewport() {
+    const modal = document.getElementById('orderEditModal');
+    if (!modal || modal.classList.contains('hidden') || modal.style.display === 'none') return;
+    if (window.visualViewport) {
+        const vv = window.visualViewport;
+        modal.style.setProperty('top', Math.max(0, Math.round(vv.offsetTop)) + 'px', 'important');
+        modal.style.setProperty('left', Math.max(0, Math.round(vv.offsetLeft)) + 'px', 'important');
+        modal.style.setProperty('width', Math.round(vv.width) + 'px', 'important');
+        modal.style.setProperty('height', Math.round(vv.height) + 'px', 'important');
+        modal.style.setProperty('bottom', 'auto', 'important');
+        modal.style.setProperty('right', 'auto', 'important');
+    } else {
+        modal.style.setProperty('top', '0px', 'important');
+        modal.style.setProperty('left', '0px', 'important');
+        modal.style.setProperty('width', '100vw', 'important');
+        modal.style.setProperty('height', '100dvh', 'important');
+    }
+}
+
 function openEditOrderModal(orderId) {
     const modal = document.getElementById('orderEditModal'), submitBtn = document.getElementById('editSubmitBtn');
     if (!modal) return;
@@ -119,10 +122,15 @@ function openEditOrderModal(orderId) {
     // 1. Instant Optimistic Pre-hydration from Card DOM (0ms)
     preHydrateFromDOM(orderId);
 
-    // 2. Open Modal cleanly centered with flex
+    // 2. Open Modal cleanly centered with flex & visual viewport sync
     modal.classList.remove('hidden');
     modal.classList.add('flex');
     modal.style.display = 'flex';
+    syncEditModalViewport();
+    if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', syncEditModalViewport);
+        window.visualViewport.addEventListener('scroll', syncEditModalViewport);
+    }
     if (form) form.scrollTop = 0;
 
     // 3. Autonomous Fetch with Auto-Heal & Retry
@@ -178,6 +186,10 @@ function closeEditModal() {
         modal.classList.remove('flex');
         modal.classList.add('hidden');
         modal.style.display = 'none';
+    }
+    if (window.visualViewport) {
+        window.visualViewport.removeEventListener('resize', syncEditModalViewport);
+        window.visualViewport.removeEventListener('scroll', syncEditModalViewport);
     }
     document.body.classList.remove('overflow-hidden');
     const submitBtn = document.getElementById('editSubmitBtn');
@@ -248,8 +260,7 @@ function saveEditOrder() {
                 console.error('[order_edit_manager] Update rejected:', d);
                 showToast(d.message || 'আপডেট ব্যর্থ হয়েছে', 'error');
             }
-        })
-        .catch((err) => {
+        }).catch(err => {
             console.error('[order_edit_manager Network Error]', err);
             if (submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = origHtml; }
             showToast(err.message || 'সার্ভার যোগাযোগে ত্রুটি!', 'error');
@@ -257,10 +268,7 @@ function saveEditOrder() {
 }
 
 function copyEditOrderInfo(btn = null) {
-    if (window.OrderEditCopier?.copyEditOrderInfo) {
-        return window.OrderEditCopier.copyEditOrderInfo(btn);
-    }
-    return '';
+    return window.OrderEditCopier?.copyEditOrderInfo ? window.OrderEditCopier.copyEditOrderInfo(btn) : '';
 }
 
 Object.assign(window, {
@@ -268,3 +276,8 @@ Object.assign(window, {
     onEditProductSelectChange, setEditDeliveryFee, recalcEditOrderTotal, saveEditOrder,
     copyEditOrderInfo, stepEditQty
 });
+
+if (typeof document !== 'undefined') {
+    document.addEventListener('DOMContentLoaded', () => document.body?.classList.remove('overflow-hidden'));
+    window.addEventListener('pageshow', () => document.body?.classList.remove('overflow-hidden'));
+}

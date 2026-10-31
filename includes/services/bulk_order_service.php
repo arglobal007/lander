@@ -32,7 +32,7 @@ class BulkOrderService
             if (!baby_katha_table_has_column($pdo, 'orders', 'fb_page_name')) {
                 $pdo->exec("ALTER TABLE orders ADD COLUMN fb_page_name VARCHAR(191) NULL DEFAULT NULL AFTER fb_page_id");
             }
-            $pdo->exec("ALTER TABLE orders MODIFY COLUMN status VARCHAR(50) NOT NULL DEFAULT 'processing'");
+            $pdo->exec("ALTER TABLE orders MODIFY COLUMN status VARCHAR(50) NOT NULL DEFAULT 'new'");
             $pdo->exec("CREATE TABLE IF NOT EXISTS order_notes (id INT AUTO_INCREMENT PRIMARY KEY, order_id INT, admin_id INT, note TEXT, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)");
         } catch (Throwable) {}
     }

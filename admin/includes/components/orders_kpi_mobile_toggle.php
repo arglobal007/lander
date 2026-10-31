@@ -20,7 +20,7 @@ declare(strict_types=1);
                 <?= number_format((float)$liveKpis['all_orders']) ?> মোট
             </span>
             <span class="text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-black shrink-0">
-                <?= number_format((float)$liveKpis['pending']) ?> পেন্ডিং
+                <?= number_format((float)($liveKpis['new'] ?? $liveKpis['pending'])) ?> নিউ অর্ডার
             </span>
             <span class="text-[10px] bg-orange-100 text-orange-800 px-2 py-0.5 rounded-full font-black shrink-0">
                 <?= number_format((float)($liveKpis['on_hold'] ?? 0)) ?> হোল্ড

@@ -65,8 +65,8 @@ if ($orderId <= 0) {
 
 // Strict Employee Status Mapping - ONLY 4 statuses permitted
 $statusMap = [
-    'new'        => 'pending',
-    'pending'    => 'pending',
+    'new'        => 'new',
+    'pending'    => 'new',
     'confirmed'  => 'processing',
     'processing' => 'processing',
     'on_hold'    => 'on_hold',

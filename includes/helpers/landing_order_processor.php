@@ -138,7 +138,7 @@ class LandingOrderProcessor
                                 'tenant_id' => $tenantId, 'order_number' => $orderNumber, 'customer_name' => $oldInput['full_name'],
                                 'customer_phone' => $phoneDigits, 'ip_address' => $clientIp, 'device_fingerprint' => $deviceFp,
                                 'shipping_address' => $fullShippingAddress, 'billing_address' => $oldInput['address'],
-                                'total_amount' => number_format($total, 2, '.', ''), 'status' => 'Pending',
+                                'total_amount' => number_format($total, 2, '.', ''), 'status' => 'new',
                                 'source_filename' => $oldInput['source_filename'] ?: null, 'source_landing_page_id' => $sourceLandingPageId,
                                 'assigned_employee_id' => $assignedEmployeeId, 'access_token' => $accessToken,
                             ]);

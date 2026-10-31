@@ -41,7 +41,7 @@ class AdminDashboardService
         } catch (Throwable $e) { $landingCount = 0; }
 
         // 2. High-Level Lifetime Aggregates
-        $stmtTot = $pdo->prepare("SELECT COUNT(*) as orders, COALESCE(SUM(total_amount), 0) as rev, SUM(CASE WHEN LOWER(status) = 'pending' THEN 1 ELSE 0 END) as pending, SUM(CASE WHEN LOWER(status) = 'delivered' THEN 1 ELSE 0 END) as delivered, SUM(CASE WHEN LOWER(status) IN ('cancelled', 'canceled') THEN 1 ELSE 0 END) as canceled FROM orders WHERE tenant_id = ? AND deleted_at IS NULL");
+        $stmtTot = $pdo->prepare("SELECT COUNT(*) as orders, COALESCE(SUM(total_amount), 0) as rev, SUM(CASE WHEN LOWER(status) IN ('pending', 'new') THEN 1 ELSE 0 END) as pending, SUM(CASE WHEN LOWER(status) = 'delivered' THEN 1 ELSE 0 END) as delivered, SUM(CASE WHEN LOWER(status) IN ('cancelled', 'canceled') THEN 1 ELSE 0 END) as canceled FROM orders WHERE tenant_id = ? AND deleted_at IS NULL");
         $stmtTot->execute([$tenantId]);
         $tot = $stmtTot->fetch(PDO::FETCH_ASSOC) ?: [];
 
@@ -60,7 +60,7 @@ class AdminDashboardService
         $weekStart  = (clone $dhaka)->modify('-6 days')->setTime(0, 0, 0)->format('Y-m-d H:i:s');
 
         $fetchWindow = function(string $start, string $end) use ($pdo, $tenantId): array {
-            $stmt = $pdo->prepare("SELECT COUNT(*) as orders, COALESCE(SUM(total_amount), 0) as rev, SUM(CASE WHEN LOWER(status) = 'pending' THEN 1 ELSE 0 END) as pending, SUM(CASE WHEN LOWER(status) = 'delivered' THEN 1 ELSE 0 END) as delivered, SUM(CASE WHEN LOWER(status) IN ('cancelled', 'canceled') THEN 1 ELSE 0 END) as canceled FROM orders WHERE tenant_id = ? AND deleted_at IS NULL AND order_date >= ? AND order_date <= ?");
+            $stmt = $pdo->prepare("SELECT COUNT(*) as orders, COALESCE(SUM(total_amount), 0) as rev, SUM(CASE WHEN LOWER(status) IN ('pending', 'new') THEN 1 ELSE 0 END) as pending, SUM(CASE WHEN LOWER(status) = 'delivered' THEN 1 ELSE 0 END) as delivered, SUM(CASE WHEN LOWER(status) IN ('cancelled', 'canceled') THEN 1 ELSE 0 END) as canceled FROM orders WHERE tenant_id = ? AND deleted_at IS NULL AND order_date >= ? AND order_date <= ?");
             $stmt->execute([$tenantId, $start, $end]);
             return $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
         };
@@ -152,7 +152,7 @@ class AdminDashboardService
         $cardMetrics = [
             'revenue' => ['label' => 'মোট রেভিনিউ (Revenue)', 'total' => self::formatBdt($totalRevenue), 'today' => $todayRevenue, 'yesterday' => $yesterdayRevenue, 'icon' => 'fa-sack-dollar', 'color' => 'emerald'],
             'orders' => ['label' => 'মোট অর্ডার (Orders)', 'total' => number_format($totalOrders), 'today' => $todayOrders, 'yesterday' => $yesterdayOrders, 'icon' => 'fa-cart-shopping', 'color' => 'indigo'],
-            'pending' => ['label' => 'পেন্ডিং অর্ডার (Pending)', 'total' => number_format($pendingOrders), 'today' => $pendingToday, 'yesterday' => $pendingYesterday, 'icon' => 'fa-hourglass-half', 'color' => 'amber'],
+            'pending' => ['label' => 'নিউ অর্ডার (New Order)', 'total' => number_format($pendingOrders), 'today' => $pendingToday, 'yesterday' => $pendingYesterday, 'icon' => 'fa-hourglass-half', 'color' => 'amber'],
             'delivered' => ['label' => 'ডেলিভার্ড অর্ডার (Delivered)', 'total' => number_format($deliveredOrders), 'today' => $deliveredToday, 'yesterday' => $deliveredYesterday, 'icon' => 'fa-truck-fast', 'color' => 'blue'],
             'canceled' => ['label' => 'বাতিল অর্ডার (Canceled)', 'total' => number_format($canceledOrders), 'today' => $canceledToday, 'yesterday' => $canceledYesterday, 'icon' => 'fa-ban', 'color' => 'rose'],
             'landing_pages' => ['label' => 'ল্যান্ডিং পেজ (Funnels)', 'total' => number_format($landingCount), 'today' => $landingCount, 'yesterday' => $landingCount, 'icon' => 'fa-file-lines', 'color' => 'orange'],
