@@ -148,10 +148,15 @@
         const masterBar = document.getElementById('masterDateFilterBar');
         if (masterBar) { masterBar.dataset.range = range; masterBar.dataset.start = startDate; masterBar.dataset.end = endDate; }
 
+        const badge = document.getElementById('masterDateBadge');
         const badgeText = document.getElementById('masterDateBadgeText');
         if (badgeText) {
             const labels = { today: `আজকের লাইভ ডাটা (${startDate})`, yesterday: `গতকালের পূর্ণাঙ্গ রিপোর্ট (${startDate})`, '7days': `বিগত ৭ দিনের ডাটা (${startDate} – ${endDate})` };
             badgeText.textContent = labels[range] || `কাস্টম সময়কাল (${startDate} – ${endDate})`;
+        }
+        if (badge) {
+            const colors = { today: 'bg-emerald-50 text-emerald-700 border-emerald-200', yesterday: 'bg-amber-50 text-amber-700 border-amber-200', '7days': 'bg-indigo-50 text-indigo-700 border-indigo-200' };
+            badge.className = `inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${colors[range] || 'bg-purple-50 text-purple-700 border-purple-200'}`;
         }
 
         // Synchronize OrdersHub shared state & refresh top KPI cards + master orders list
@@ -287,10 +292,6 @@
     }
 
     Object.assign(window, { switchEmpBreakdownRange, toggleEmpCustomDate, applyEmpCustomDate, fetchEmpBreakdown });
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initBreakdownState);
-    } else {
-        initBreakdownState();
-    }
+    document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', initBreakdownState) : initBreakdownState();
     document.addEventListener('turbo:load', initBreakdownState);
 })(window, document);

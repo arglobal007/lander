@@ -47,33 +47,37 @@ class DuplicateOrderService
     /**
      * Batch check duplicate count for an array of phone numbers within an hour window.
      * Single query execution to prevent N+1 overhead in order tables.
+     * Excludes deleted/trashed/cancelled orders so remaining single orders return to normal.
      */
     public static function getDuplicateCountMap(PDO $pdo, array $phones, int $hoursWindow = 48, ?int $tenantId = null): array
     {
-        $cleanPhones = [];
+        $cleanTails = [];
         foreach ($phones as $p) {
-            $clean = baby_katha_clean_phone_for_dupe((string)$p);
-            if ($clean !== '') {
-                $cleanPhones[] = $clean;
+            $digits = preg_replace('/\D+/', '', (string)$p);
+            $tail = strlen($digits) >= 10 ? substr($digits, -10) : $digits;
+            if ($tail !== '') {
+                $cleanTails[] = $tail;
             }
         }
-        $cleanPhones = array_values(array_unique($cleanPhones));
+        $cleanTails = array_values(array_unique($cleanTails));
 
-        if (empty($cleanPhones)) {
+        if (empty($cleanTails)) {
             return [];
         }
 
         $tid = self::resolveTenantId($tenantId);
         $tCond = self::getTenantClause('', $tid);
-        $placeholders = implode(',', array_fill(0, count($cleanPhones), '?'));
-        $sql = "SELECT customer_phone, COUNT(*) as cnt
+        $placeholders = implode(',', array_fill(0, count($cleanTails), '?'));
+        $sql = "SELECT RIGHT(TRIM(customer_phone), 10) as p10, COUNT(*) as cnt
                 FROM orders
                 WHERE {$tCond}
-                  AND customer_phone IN ({$placeholders})
+                  AND RIGHT(TRIM(customer_phone), 10) IN ({$placeholders})
+                  AND (deleted_at IS NULL OR deleted_at = '')
+                  AND LOWER(status) NOT IN ('trash', 'cancelled', 'canceled')
                   AND order_date >= (NOW() - INTERVAL ? HOUR)
-                GROUP BY customer_phone";
+                GROUP BY RIGHT(TRIM(customer_phone), 10)";
 
-        $params = array_merge($cleanPhones, [$hoursWindow]);
+        $params = array_merge($cleanTails, [$hoursWindow]);
         try {
             $stmt = $pdo->prepare($sql);
             $stmt->execute($params);
@@ -81,8 +85,13 @@ class DuplicateOrderService
 
             $map = [];
             foreach ($rows as $r) {
-                $phoneKey = baby_katha_clean_phone_for_dupe($r['customer_phone'] ?? '');
-                $map[$phoneKey] = (int)($r['cnt'] ?? 0);
+                $p10 = (string)($r['p10'] ?? '');
+                $cnt = (int)($r['cnt'] ?? 0);
+                if ($p10 !== '') {
+                    $map[$p10] = $cnt;
+                    $map['0' . $p10] = $cnt;
+                    $map['880' . $p10] = $cnt;
+                }
             }
             return $map;
         } catch (Throwable $e) {
@@ -93,11 +102,13 @@ class DuplicateOrderService
 
     /**
      * Returns full duplicate order details for a specific phone number within a tenant.
+     * Excludes deleted/trashed/cancelled orders.
      */
     public static function findDuplicatesForPhone(PDO $pdo, string $phone, ?int $excludeOrderId = null, int $hoursWindow = 48, ?int $tenantId = null): array
     {
-        $clean = baby_katha_clean_phone_for_dupe($phone);
-        if ($clean === '') {
+        $digits = preg_replace('/\D+/', '', $phone);
+        $tail = strlen($digits) >= 10 ? substr($digits, -10) : $digits;
+        if ($tail === '') {
             return [];
         }
 
@@ -106,13 +117,14 @@ class DuplicateOrderService
         $sql = "SELECT id, order_number, customer_name, customer_phone, total_amount, status, order_date
                 FROM orders
                 WHERE {$tCond}
-                  AND (customer_phone = :phone1 OR customer_phone = :phone2)
+                  AND (deleted_at IS NULL OR deleted_at = '')
+                  AND LOWER(status) NOT IN ('trash', 'cancelled', 'canceled')
+                  AND RIGHT(TRIM(customer_phone), 10) = :p10
                   AND order_date >= (NOW() - INTERVAL :hours HOUR)";
 
         $params = [
-            'phone1' => $clean,
-            'phone2' => '88' . $clean,
-            'hours'  => $hoursWindow,
+            'p10'   => $tail,
+            'hours' => $hoursWindow,
         ];
 
         if ($excludeOrderId !== null && $excludeOrderId > 0) {

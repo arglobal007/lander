@@ -113,8 +113,13 @@ if (!function_exists('baby_katha_table_has_column')) {
 // Autonomous 24/7/365 Auto-Healing Background Sync Worker (0ms visitor perception via shutdown hook)
 if (!defined('LANDER_AUTONOMOUS_WORKER_LOADED')) {
     define('LANDER_AUTONOMOUS_WORKER_LOADED', true);
-    require_once $rootPath . '/includes/services/autonomous_sync_worker.php';
-    AutonomousSyncWorker::sweepIfNeeded(baby_katha_db());
+    $isAjaxOrApi = (function_exists('baby_katha_request_is_ajax') && baby_katha_request_is_ajax())
+        || (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest')
+        || preg_match('#/(?:ajax_|api_|api/|worker_)#i', (string)($_SERVER['REQUEST_URI'] ?? $_SERVER['SCRIPT_NAME'] ?? ''));
+    if (!$isAjaxOrApi) {
+        require_once $rootPath . '/includes/services/autonomous_sync_worker.php';
+        AutonomousSyncWorker::sweepIfNeeded(baby_katha_db());
+    }
 }
 
 define('LANDER_BOOTSTRAP_LOADED', true);
