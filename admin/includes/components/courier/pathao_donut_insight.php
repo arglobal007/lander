@@ -32,6 +32,8 @@ $ptPaidReturnPct = $ptTotalOrders > 0 ? round(($ptPaidReturnCount / $ptTotalOrde
 $ptPaidReturnCod = (float)round($ptPaidReturnCount * 70);
 
 $ptSortedToday = (int)($ptStats['sorted_today'] ?? 194);
+$ptYesterdayCount = (int)($ptStats['yesterday_stats']['count'] ?? 0);
+$ptYesterdayCod = (float)($ptStats['yesterday_stats']['cod'] ?? 0);
 
 // Donut Circumference C = 2 * PI * 65 ≈ 408.4
 $c = 408.4;
@@ -74,7 +76,7 @@ $paidRetOff = -($delLen + $actLen + $holdLen + $retLen);
     </div>
 
     <!-- OPERATIONAL SLIDES (1-Click Interactive Filter Deck) -->
-    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 pt-1">
+    <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 pt-1">
         <!-- Slide 1: মোট পার্সেল -->
         <button type="button" onclick="MerchantPanel.selectSlideFilter('all')" id="slideFilter_all" class="p-2.5 sm:p-3 rounded-xl border-2 border-[#EA0029] bg-rose-50/50 text-left transition hover:shadow-xs cursor-pointer group">
             <div class="text-[11px] font-bold text-gray-500 group-hover:text-red-700">📦 মোট পার্সেল</div>
@@ -92,28 +94,35 @@ $paidRetOff = -($delLen + $actLen + $holdLen + $retLen);
             <div class="text-[10px] text-emerald-600 font-bold mt-0.5">রিয়েল-টাইম পাঠাও</div>
         </button>
 
-        <!-- Slide 3: পিকআপ বাকি / পেন্ডিং -->
+        <!-- Slide 3: গতকালের এন্ট্রি -->
+        <button type="button" onclick="MerchantPanel.selectSlideFilter('yesterday')" id="slideFilter_yesterday" class="p-2.5 sm:p-3 rounded-xl border border-gray-200 bg-white hover:border-indigo-400 text-left transition hover:shadow-xs cursor-pointer group">
+            <div class="text-[11px] font-bold text-indigo-600">📅 গতকালকের এন্ট্রি</div>
+            <div class="text-base font-black text-gray-900 mt-0.5" id="slideYesterdayCount"><?= number_format($ptYesterdayCount) ?></div>
+            <div class="text-[10px] text-indigo-600 font-mono font-bold mt-0.5" id="slideYesterdayCod">৳<?= number_format($ptYesterdayCod) ?></div>
+        </button>
+
+        <!-- Slide 4: পিকআপ বাকি / পেন্ডিং -->
         <button type="button" onclick="MerchantPanel.selectSlideFilter('pending')" id="slideFilter_pending" class="p-2.5 sm:p-3 rounded-xl border border-gray-200 bg-white hover:border-orange-400 text-left transition hover:shadow-xs cursor-pointer group">
             <div class="text-[11px] font-bold text-orange-600">⏳ পিকআপ বাকি</div>
             <div class="text-base font-black text-gray-900 mt-0.5" id="slidePendingCount"><?= number_format($ptHoldCount) ?></div>
             <div class="text-[10px] text-gray-500 font-mono mt-0.5" id="slidePendingCod">৳<?= number_format($ptHoldCod) ?></div>
         </button>
 
-        <!-- Slide 4: কুরিয়ারে চলমান -->
+        <!-- Slide 5: কুরিয়ারে চলমান -->
         <button type="button" onclick="MerchantPanel.selectSlideFilter('in_transit')" id="slideFilter_in_transit" class="p-2.5 sm:p-3 rounded-xl border border-gray-200 bg-white hover:border-teal-500 text-left transition hover:shadow-xs cursor-pointer group">
             <div class="text-[11px] font-bold text-teal-600">🚚 কুরিয়ারে চলমান</div>
             <div class="text-base font-black text-gray-900 mt-0.5" id="slideTransitCount"><?= number_format($ptActiveCount) ?></div>
             <div class="text-[10px] text-gray-500 font-mono mt-0.5" id="slideTransitCod">৳<?= number_format($ptActiveCod) ?></div>
         </button>
 
-        <!-- Slide 5: সফল ডেলিভারি -->
+        <!-- Slide 6: সফল ডেলিভারি -->
         <button type="button" onclick="MerchantPanel.selectSlideFilter('delivered')" id="slideFilter_delivered" class="p-2.5 sm:p-3 rounded-xl border border-gray-200 bg-white hover:border-emerald-500 text-left transition hover:shadow-xs cursor-pointer group">
             <div class="text-[11px] font-bold text-emerald-600">✅ সফল ডেলিভারি</div>
             <div class="text-base font-black text-emerald-800 mt-0.5" id="slideDeliveredCount"><?= number_format($ptDelCount) ?></div>
             <div class="text-[10px] text-emerald-700 font-mono mt-0.5"><?= $ptDelPct ?>% সাকসেস</div>
         </button>
 
-        <!-- Slide 6: রিটার্ন পার্সেল -->
+        <!-- Slide 7: রিটার্ন পার্সেল -->
         <button type="button" onclick="MerchantPanel.selectSlideFilter('return')" id="slideFilter_return" class="p-2.5 sm:p-3 rounded-xl border border-gray-200 bg-white hover:border-rose-400 text-left transition hover:shadow-xs cursor-pointer group">
             <div class="text-[11px] font-bold text-rose-600">↩️ মোট রিটার্ন</div>
             <div class="text-base font-black text-rose-700 mt-0.5" id="slideReturnCount"><?= number_format($ptReturnCount) ?></div>

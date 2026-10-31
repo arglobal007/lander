@@ -37,8 +37,14 @@ try {
 }
 
 // 0ms Instant Server-Side Hydration directly from pre-warmed database snapshot
+require_once __DIR__ . '/../includes/services/courier_search_helper.php';
 $initialSnapshot = CourierMerchantSnapshotService::getSnapshot($pdo, $tenantId);
+$yesterdayStats = CourierSearchHelper::getYesterdayStats($pdo, $tenantId, 'pathao');
 $ptSnapshot = $initialSnapshot['pathao'] ?? [];
+if (!isset($ptSnapshot['stats'])) $ptSnapshot['stats'] = [];
+$ptSnapshot['stats']['yesterday_stats'] = $yesterdayStats;
+$initialSnapshot['pathao'] = $ptSnapshot;
+$initialSnapshot['yesterday_stats'] = $yesterdayStats;
 $sfSnapshot = $initialSnapshot['steadfast'] ?? [];
 
 require_once __DIR__ . '/includes/header.php';

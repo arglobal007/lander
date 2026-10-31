@@ -25,6 +25,15 @@ class CourierSearchHelper
             $params[] = "%{$digits}";
         }
 
+        // Condition 2: Yesterday or Date match
+        if (strtolower($rawQ) === 'yesterday') {
+            $conditions[] = "(DATE(dispatched_at) = DATE_SUB(CURDATE(), INTERVAL 1 DAY) OR DATE(order_date) = DATE_SUB(CURDATE(), INTERVAL 1 DAY))";
+        } elseif (preg_match('/^\d{4}-\d{2}-\d{2}$/', $rawQ)) {
+            $conditions[] = "(DATE(dispatched_at) = ? OR DATE(order_date) = ?)";
+            $params[] = $rawQ;
+            $params[] = $rawQ;
+        }
+
         // Condition 2: Consignment ID match
         $conditions[] = "consignment_id LIKE ?";
         $params[] = "%{$rawQ}%";

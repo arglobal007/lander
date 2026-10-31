@@ -60,9 +60,9 @@ const MerchantPanel = (() => {
 
         [['ptStoreIdDisplay', '#' + activeStoreId], ['ptStoreAddressDisplay', pt.store_address ? `${pt.store_address} (Hub #${pt.hub_id || 67})` : 'Jashore Hub #67'],
          ['ptDonutTotalCount', fmt(tot)], ['ptDonutTotalCod', '৳' + fmt(delCod)], ['slideTotalOrders', fmt(tot)], ['slideTotalCod', '৳' + fmt(delCod)],
-         ['slideSortedToday', fmt(sortedToday)], ['slidePendingCount', fmt(hld)], ['slidePendingCod', '৳' + fmt(hldCod)],
-         ['slideTransitCount', fmt(act)], ['slideTransitCod', '৳' + fmt(actCod)], ['slideDeliveredCount', fmt(del)], ['slideReturnCount', fmt(ret)],
-         ['ptDelCount', fmt(del)], ['ptDelPct', (tot > 0 ? ((del / tot) * 100).toFixed(2) : 0) + '%'], ['ptDelCod', '৳' + fmt(delCod)],
+         ['slideSortedToday', fmt(sortedToday)], ['slideYesterdayCount', fmt(s.yesterday_stats?.count || 0)], ['slideYesterdayCod', '৳' + fmt(s.yesterday_stats?.cod || 0)],
+         ['slidePendingCount', fmt(hld)], ['slidePendingCod', '৳' + fmt(hldCod)], ['slideTransitCount', fmt(act)], ['slideTransitCod', '৳' + fmt(actCod)],
+         ['slideDeliveredCount', fmt(del)], ['slideReturnCount', fmt(ret)], ['ptDelCount', fmt(del)], ['ptDelPct', (tot > 0 ? ((del / tot) * 100).toFixed(2) : 0) + '%'], ['ptDelCod', '৳' + fmt(delCod)],
          ['ptActiveCount', fmt(act)], ['ptActivePct', (tot > 0 ? ((act / tot) * 100).toFixed(2) : 0) + '%'], ['ptActiveCod', '৳' + fmt(actCod)],
          ['ptHoldCount', fmt(hld)], ['ptHoldPct', (tot > 0 ? ((hld / tot) * 100).toFixed(2) : 0) + '%'], ['ptHoldCod', '৳' + fmt(hldCod)],
          ['ptReturnCount', fmt(ret)], ['ptReturnPct', (tot > 0 ? ((ret / tot) * 100).toFixed(2) : 0) + '%'], ['ptReturnCod', '৳' + fmt(retCod)],
@@ -85,6 +85,8 @@ const MerchantPanel = (() => {
         const clearBtn = document.getElementById('ptSearchClearBtn');
         if (clearBtn) clearBtn.classList.toggle('hidden', !search);
         const digits = search.replace(/\D/g, ''), todayStr = new Date().toISOString().slice(0, 10);
+        const yDate = new Date(); yDate.setDate(yDate.getDate() - 1);
+        const yStr = `${yDate.getFullYear()}-${String(yDate.getMonth() + 1).padStart(2, '0')}-${String(yDate.getDate()).padStart(2, '0')}`;
 
         const filtered = rawPathaoList.filter(r => {
             if (search) {
@@ -97,10 +99,11 @@ const MerchantPanel = (() => {
             const st = (r.courier_status || r.status || '').toLowerCase();
             const orderDate = (r.dispatched_at || r.order_date || '').slice(0, 10);
             if (activeFilter === 'today') return orderDate === todayStr || ['pickup_requested', 'pickup on hold', 'in_transit'].includes(st);
-            if (activeFilter === 'pending' || activeFilter === 'on_hold') return st.includes('hold') || st.includes('pending') || st.includes('pickup');
-            if (activeFilter === 'in_transit') return ['courier', 'in_transit', 'shipped', 'out_for_delivery', 'assigned_for_delivery'].includes(st);
-            if (activeFilter === 'delivered') return st === 'delivered';
-            if (activeFilter === 'return' || activeFilter === 'returned') return st.includes('return') || st === 'cancelled';
+            if (activeFilter === 'yesterday') return orderDate === yStr;
+            if (activeFilter === 'pending' || activeFilter === 'on_hold') return st.includes('hold') || st.includes('pending') || (st.includes('pickup') && !st.includes('delivered'));
+            if (activeFilter === 'in_transit') return (st.includes('transit') || st.includes('reattempt') || st.includes('shipped') || st.includes('delivery') || st === 'courier') && !st.includes('delivered');
+            if (activeFilter === 'delivered') return st.includes('deliver') && !st.includes('out_for_delivery') && !st.includes('assigned');
+            if (activeFilter === 'return' || activeFilter === 'returned') return st.includes('return') || st.includes('cancel');
             return true;
         });
 
@@ -109,6 +112,9 @@ const MerchantPanel = (() => {
         if (filtered.length === 0 && (digits.length >= 3 || search.length >= 3)) {
             clearTimeout(searchDebounceTimer);
             searchDebounceTimer = setTimeout(() => searchServerParcels(search), 400);
+        } else if (filtered.length === 0 && activeFilter === 'yesterday') {
+            clearTimeout(searchDebounceTimer);
+            searchDebounceTimer = setTimeout(() => searchServerParcels('yesterday'), 200);
         }
     }
 
@@ -116,7 +122,7 @@ const MerchantPanel = (() => {
         const ind = document.getElementById('ptDeepSearchIndicator');
         if (ind) ind.classList.remove('hidden');
         try {
-            const d = await api('search_parcels', { query, provider: 'pathao' });
+            const d = await api('search_parcels', { query, provider: 'all' });
             if (d.success && Array.isArray(d.parcels) && d.parcels.length > 0) {
                 renderPathaoTableRows(d.parcels);
                 setTxt('ptResultCountBadge', `${d.parcels.length} টি (ডাটাবেজ থেকে)`);
@@ -127,11 +133,11 @@ const MerchantPanel = (() => {
 
     function selectSlideFilter(filterKey) {
         activeFilter = filterKey;
-        ['all', 'today', 'pending', 'in_transit', 'delivered', 'return'].forEach(k => {
+        ['all', 'today', 'yesterday', 'pending', 'in_transit', 'delivered', 'return'].forEach(k => {
             const btn = document.getElementById('slideFilter_' + k);
             if (btn) btn.className = (k === filterKey) ? 'p-2.5 sm:p-3 rounded-xl border-2 border-[#EA0029] bg-rose-50/70 text-left transition shadow-xs cursor-pointer group scale-102' : 'p-2.5 sm:p-3 rounded-xl border border-gray-200 bg-white hover:border-gray-300 text-left transition hover:shadow-xs cursor-pointer group';
         });
-        const labels = { all: 'সকল পার্সেল তালিকা', today: '⚡ আজকের শর্টিং ও নতুন অর্ডার', pending: '⏳ পিকআপ বাকি / অন হোল্ড পার্সেল', in_transit: '🚚 কুরিয়ারে চলমান পার্সেল', delivered: '✅ সফল ডেলিভারি পার্সেল', return: '↩️ রিটার্ন পার্সেল' };
+        const labels = { all: 'সকল পার্সেল তালিকা', today: '⚡ আজকের শর্টিং ও নতুন অর্ডার', yesterday: '📅 গতকালকের এন্ট্রি ও অর্ডার', pending: '⏳ পিকআপ বাকি / অন হোল্ড পার্সেল', in_transit: '🚚 কুরিয়ারে চলমান পার্সেল', delivered: '✅ সফল ডেলিভারি পার্সেল', return: '↩️ রিটার্ন পার্সেল' };
         setTxt('ptTableFilterLabel', labels[filterKey] || 'পার্সেল তালিকা');
         filterPathaoTable();
     }
@@ -264,11 +270,14 @@ const MerchantPanel = (() => {
 
     function init() {
         initAutoSyncTicker();
+        if (window.INITIAL_MERCHANT_DATA?.pathao?.stats?.consignments) rawPathaoList = window.INITIAL_MERCHANT_DATA.pathao.stats.consignments;
+        if (window.INITIAL_MERCHANT_DATA?.steadfast?.stats?.consignments) rawSteadfastList = window.INITIAL_MERCHANT_DATA.steadfast.stats.consignments;
         loadDashboards(null, null, true);
     }
 
     return {
         init, filterPathaoTable, filterSteadfastTable, checkSteadfastFraud, setStatusFilter, switchSfSubTab, copyCid, selectSlideFilter, triggerInstantSync, searchServerParcels,
+        clearPathaoSearch: () => { const inp = document.getElementById('ptSearchInput'); if (inp) inp.value = ''; filterPathaoTable(); },
         onStoreChange: (sid) => loadDashboards(sid),
         openImportModal: () => MerchantModals.openImportModal(), closeImportModal: () => MerchantModals.closeImportModal(), submitImport: () => MerchantModals.submitImport(api, loadDashboards),
         openCreateParcelModal: () => MerchantModals.openCreateParcelModal(cachedStores, currentStoreId), closeCreateParcelModal: () => MerchantModals.closeCreateParcelModal(), submitCreateParcel: () => MerchantModals.submitCreateParcel(api, loadDashboards),
