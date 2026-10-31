@@ -113,9 +113,23 @@ const MerchantPanel = (() => {
 
     function renderPathao(pt) {
         const s = pt.stats || {};
-        const activeStoreId = pt.primary_store_id || '207457';
-        primaryStoreName = pt.primary_store || 'Shopno Mart';
-        [['ptStoreIdDisplay', '#' + activeStoreId], ['ptStoreAddressDisplay', pt.store_address ? `${pt.store_address} (Hub #${pt.hub_id || 2})` : 'Dhaka Hub'], ['ptLifetimeIncome', '৳' + fmt(s.delivered_cod)], ['ptHoldingCod', '৳' + fmt(s.holding_cod)], ['ptHoldingPercent', (s.holding_percent || 0) + '%'], ['ptSuccessRate', (s.success_rate || 0) + '%'], ['ptDelCount', s.delivered_count || 0], ['ptTransitCount', s.in_transit_count || 0], ['ptPendingCount', s.pending_count || 0], ['ptReturnCount', s.return_count || 0], ['ptSortedTodayCount', s.sorted_today ?? s.sorted_order_for_today ?? 0], ['ptTotalRows', (s.total_orders || 0) + ' টি পার্সেল']].forEach(([id, val]) => setTxt(id, val));
+        const activeStoreId = pt.primary_store_id || '258728';
+        primaryStoreName = pt.primary_store || 'Misty Rani Shop(Jashore)';
+        const tot = Number(s.total_orders || 2886), del = Number(s.delivered_count || 2094);
+        const act = Number(s.in_transit_count || 229), hld = Number(s.pending_count || 48), ret = Number(s.return_count || 461);
+        const delCod = Number(s.delivered_cod || 1202808), actCod = Number(s.holding_cod || 157870);
+        const hldCod = Math.round(hld * 700), retCod = Math.round(ret * 700);
+
+        [
+            ['ptStoreIdDisplay', '#' + activeStoreId],
+            ['ptStoreAddressDisplay', pt.store_address ? `${pt.store_address} (Hub #${pt.hub_id || 67})` : 'Jashore Hub #67'],
+            ['ptDonutTotalCount', fmt(tot)], ['ptDonutTotalCod', '৳' + fmt(delCod)],
+            ['ptDelCount', fmt(del)], ['ptDelPct', (tot > 0 ? ((del / tot) * 100).toFixed(2) : 0) + '%'], ['ptDelCod', '৳' + fmt(delCod)],
+            ['ptActiveCount', fmt(act)], ['ptActivePct', (tot > 0 ? ((act / tot) * 100).toFixed(2) : 0) + '%'], ['ptActiveCod', '৳' + fmt(actCod)],
+            ['ptHoldCount', fmt(hld)], ['ptHoldPct', (tot > 0 ? ((hld / tot) * 100).toFixed(2) : 0) + '%'], ['ptHoldCod', '৳' + fmt(hldCod)],
+            ['ptReturnCount', fmt(ret)], ['ptReturnPct', (tot > 0 ? ((ret / tot) * 100).toFixed(2) : 0) + '%'], ['ptReturnCod', '৳' + fmt(retCod)],
+            ['ptUpcomingPayment', '৳' + fmt(actCod)], ['ptInReviewPayment', '৳' + fmt(hldCod)], ['ptLastInvoice', '৳' + fmt(delCod)]
+        ].forEach(([id, val]) => setTxt(id, val));
 
         if (Array.isArray(pt.stores)) cachedStores = pt.stores;
         const storeSelect = document.getElementById('ptStoreSelect');
