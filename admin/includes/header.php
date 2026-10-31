@@ -43,7 +43,7 @@ try {
     $pdo = baby_katha_db();
     require_once __DIR__ . '/../../includes/services/fast_transient_cache.php';
     $pendingOrdersBadgeCount = (int)FastTransientCache::remember("pending_badge_t{$activeTenantId}", 15, function() use ($pdo, $activeTenantId) {
-        $badgeStmt = $pdo->prepare("SELECT COUNT(*) FROM orders WHERE LOWER(status) = 'pending' AND tenant_id = ? AND deleted_at IS NULL AND (is_duplicate = 0 OR is_duplicate IS NULL)");
+        $badgeStmt = $pdo->prepare("SELECT COUNT(*) FROM orders WHERE LOWER(status) IN ('pending', 'new') AND tenant_id = ? AND deleted_at IS NULL AND (is_duplicate = 0 OR is_duplicate IS NULL)");
         $badgeStmt->execute([$activeTenantId]);
         return (int)$badgeStmt->fetchColumn();
     });

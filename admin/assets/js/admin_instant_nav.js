@@ -26,13 +26,7 @@
         if (progressBar || !document.body) return;
         progressBar = document.createElement('div');
         progressBar.id = 'admin-instant-progress-bar';
-        progressBar.style.cssText = [
-            'position: fixed', 'top: 0', 'left: 0', 'width: 0%', 'height: 3px',
-            'background: linear-gradient(90deg, #ea580c, #f97316, #fbbf24)',
-            'box-shadow: 0 0 10px rgba(249, 115, 22, 0.7)', 'z-index: 99999',
-            'transition: width 180ms ease-out, opacity 200ms ease-out',
-            'pointer-events: none', 'opacity: 0'
-        ].join(';');
+        progressBar.style.cssText = 'position:fixed;top:0;left:0;width:0%;height:3px;background:linear-gradient(90deg,#ea580c,#f97316,#fbbf24);box-shadow:0 0 10px rgba(249,115,22,0.7);z-index:99999;transition:width 180ms ease-out,opacity 200ms ease-out;pointer-events:none;opacity:0;';
         document.body.appendChild(progressBar);
     }
 
@@ -100,32 +94,50 @@
         } catch (_) {}
     }
 
-    // 4. Update Sidebar Active Item State
+    // 4. Update Sidebar Active Item State with exact query parameter discrimination
     function updateSidebarActiveState(targetUrl) {
         try {
             const parsedTarget = new URL(targetUrl, window.location.href);
             const targetScript = parsedTarget.pathname.split('/').pop() || 'index.php';
+            const activeClasses = ['sidebar-active-item', 'bg-gradient-to-r', 'from-orange-500', 'via-orange-600', 'to-amber-500', 'text-white', 'font-bold', 'shadow-md', 'shadow-orange-500/25', 'border-l-4', 'border-amber-300', 'ring-1', 'ring-orange-400/40'];
+            const inactiveClasses = ['border-l-4', 'border-transparent', 'text-slate-900', 'hover:text-orange-600', 'hover:bg-orange-50/70', 'hover:shadow-2xs'];
 
-            const activeClassList = ['sidebar-active-item', 'bg-gradient-to-r', 'from-orange-500', 'via-orange-600', 'to-amber-500', 'text-white', 'font-bold', 'shadow-md', 'shadow-orange-500/25', 'border-l-4', 'border-amber-300', 'ring-1', 'ring-orange-400/40'];
-            const inactiveClassList = ['border-l-4', 'border-transparent', 'text-slate-900', 'hover:text-orange-600', 'hover:bg-orange-50/70', 'hover:shadow-2xs'];
-
+            // 1. Reset all active states in sidebar
             document.querySelectorAll('a.sidebar-active-item').forEach(el => {
-                el.classList.remove(...activeClassList);
-                el.classList.add(...inactiveClassList);
+                el.classList.remove(...activeClasses);
+                el.classList.add(...inactiveClasses);
                 const iconBox = el.querySelector('span.w-6\\.5');
                 if (iconBox) iconBox.className = 'w-6.5 h-6.5 rounded-lg flex items-center justify-center text-xs shrink-0 shadow-xs ring-1 ring-black/5 bg-slate-100 text-slate-500 border border-slate-200/60';
             });
 
-            document.querySelectorAll('aside a[href], nav a[href]').forEach(el => {
-                const h = el.getAttribute('href') || '';
-                const scriptName = h.split('?')[0].split('/').pop();
-                if (scriptName && scriptName === targetScript) {
-                    el.classList.remove(...inactiveClassList);
-                    el.classList.add(...activeClassList);
-                    const iconBox = el.querySelector('span.w-6\\.5');
-                    if (iconBox) iconBox.className = 'w-6.5 h-6.5 rounded-lg flex items-center justify-center text-xs shrink-0 shadow-xs ring-1 ring-black/5 bg-white/25 text-white border border-white/40';
-                }
+            // 2. Identify candidate links matching current target script
+            const candidates = Array.from(document.querySelectorAll('aside a[href], nav a[href]')).filter(el => {
+                try {
+                    return (new URL(el.getAttribute('href') || '', window.location.href)).pathname.split('/').pop() === targetScript;
+                } catch (_) { return false; }
             });
+            if (!candidates.length) return;
+
+            // 3. Find single best matching link (exact query param precision)
+            let bestMatch = null;
+            for (const el of candidates) {
+                const linkUrl = new URL(el.getAttribute('href'), window.location.href);
+                let queryMatches = true, hasQuery = false;
+                for (const [key, val] of linkUrl.searchParams.entries()) {
+                    hasQuery = true;
+                    if (parsedTarget.searchParams.get(key) !== val) { queryMatches = false; break; }
+                }
+                if (hasQuery && queryMatches) { bestMatch = el; break; }
+            }
+            if (!bestMatch) {
+                bestMatch = candidates.find(el => (new URL(el.getAttribute('href'), window.location.href)).searchParams.size === 0) || candidates[0];
+            }
+            if (bestMatch) {
+                bestMatch.classList.remove(...inactiveClasses);
+                bestMatch.classList.add(...activeClasses);
+                const iconBox = bestMatch.querySelector('span.w-6\\.5');
+                if (iconBox) iconBox.className = 'w-6.5 h-6.5 rounded-lg flex items-center justify-center text-xs shrink-0 shadow-xs ring-1 ring-black/5 bg-white/25 text-white border border-white/40';
+            }
         } catch (_) {}
     }
 
@@ -233,22 +245,22 @@
 
         // Hover & touch pre-warming (65ms debounce)
         document.addEventListener('pointerenter', (e) => {
-            const anchor = e.target.closest('a');
-            if (!isEligibleLink(anchor)) return;
+            const anchor = e.target?.closest?.('a');
+            if (!anchor || !isEligibleLink(anchor)) return;
             clearTimeout(prewarmDebounceTimer);
             prewarmDebounceTimer = setTimeout(() => prefetch(anchor.href), 65);
         }, { passive: true, capture: true });
 
         document.addEventListener('touchstart', (e) => {
-            const anchor = e.target.closest('a');
-            if (isEligibleLink(anchor)) prefetch(anchor.href);
+            const anchor = e.target?.closest?.('a');
+            if (anchor && isEligibleLink(anchor)) prefetch(anchor.href);
         }, { passive: true, capture: true });
 
         // Click Interception
         document.addEventListener('click', (e) => {
             if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-            const anchor = e.target.closest('a');
-            if (!isEligibleLink(anchor)) return;
+            const anchor = e.target?.closest?.('a');
+            if (!anchor || !isEligibleLink(anchor)) return;
 
             e.preventDefault();
             const targetUrl = anchor.href;

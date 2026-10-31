@@ -13,6 +13,14 @@ class OrderHubBootstrapHelper
         $dhakaTz = new DateTimeZone('Asia/Dhaka');
         $utcTz = new DateTimeZone('UTC');
 
+        $todayDhaka = (new DateTime('now', $dhakaTz))->format('Y-m-d');
+        $dtTodayStart = new DateTime($todayDhaka . ' 00:00:00', $dhakaTz);
+        $dtTodayStart->setTimezone($utcTz);
+        $qTodayStart = $pdo->quote($dtTodayStart->format('Y-m-d H:i:s'));
+        $dtTodayEnd = new DateTime($todayDhaka . ' 23:59:59', $dhakaTz);
+        $dtTodayEnd->setTimezone($utcTz);
+        $qTodayEnd = $pdo->quote($dtTodayEnd->format('Y-m-d H:i:s'));
+
         $hasRange = !empty($startDate);
         if ($hasRange) {
             $dtStart = new DateTime($startDate . ' 00:00:00', $dhakaTz);
@@ -27,14 +35,6 @@ class OrderHubBootstrapHelper
             $dateClause = "AND (order_date >= {$qStart} AND order_date <= {$qEnd})";
             $cacheKey = "kpi_summary_t{$activeTenantId}_" . md5($qStart . $qEnd);
         } else {
-            $todayDhaka = (new DateTime('now', $dhakaTz))->format('Y-m-d');
-            $dtStart = new DateTime($todayDhaka . ' 00:00:00', $dhakaTz);
-            $dtStart->setTimezone($utcTz);
-            $qTodayStart = $pdo->quote($dtStart->format('Y-m-d H:i:s'));
-            $dtEnd = new DateTime($todayDhaka . ' 23:59:59', $dhakaTz);
-            $dtEnd->setTimezone($utcTz);
-            $qTodayEnd = $pdo->quote($dtEnd->format('Y-m-d H:i:s'));
-
             $dateClause = "";
             $cacheKey = "kpi_summary_t{$activeTenantId}";
         }
