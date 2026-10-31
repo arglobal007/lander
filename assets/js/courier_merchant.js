@@ -228,52 +228,22 @@ const MerchantPanel = (() => {
     }
 
     function selectPortal(mode) {
-        const colPt = document.getElementById('colPathao'), colSf = document.getElementById('colSteadfast'), grid = document.getElementById('dualMerchantGrid');
-        const tabPt = document.getElementById('tabPortalPathao'), tabSf = document.getElementById('tabPortalSteadfast'), tabBoth = document.getElementById('tabPortalBoth');
-        if (!colPt || !colSf || !grid) return;
-        const bTab = 'flex-1 lg:flex-initial flex items-center justify-center gap-2.5 px-4 sm:px-6 py-2.5 rounded-xl font-black text-xs transition duration-200 cursor-pointer ';
-
-        const applyTab = (tab, active, actCls, inactCls, actSpan, inactSpan) => {
-            if (!tab) return;
-            tab.className = bTab + (active ? actCls : inactCls);
-            const s = tab.querySelectorAll('span');
-            if (s[0]) s[0].className = 'w-6 h-6 rounded-lg flex items-center justify-center text-sm ' + (active ? actSpan : inactSpan);
-            if (s[2]) s[2].className = 'text-[10px] px-2 py-0.5 rounded-full font-bold ' + (active ? actSpan : inactSpan);
-        };
-
-        if (mode === 'steadfast') {
-            colPt.classList.add('hidden'); colSf.classList.remove('hidden'); grid.className = 'w-full';
-            applyTab(tabPt, false, '', 'text-gray-700 hover:text-gray-900', '', 'bg-red-50 text-red-700');
-            applyTab(tabSf, true, 'bg-gradient-to-r from-emerald-700 to-teal-800 text-white shadow-xs', '', 'bg-white/20', '');
-            if (tabBoth) tabBoth.className = 'hidden xl:flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl font-bold text-xs text-gray-500 hover:text-gray-900 transition cursor-pointer';
-        } else if (mode === 'both') {
-            colPt.classList.remove('hidden'); colSf.classList.remove('hidden'); grid.className = 'grid grid-cols-1 xl:grid-cols-2 gap-6 w-full';
-            applyTab(tabPt, false, '', 'text-gray-700 hover:text-gray-900', '', 'bg-red-50 text-red-700');
-            applyTab(tabSf, false, '', 'text-gray-700 hover:text-gray-900', '', 'bg-emerald-50 text-emerald-800');
-            if (tabBoth) tabBoth.className = 'hidden xl:flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl font-bold text-xs bg-gray-900 text-white shadow-xs transition cursor-pointer';
-        } else {
-            mode = 'pathao';
-            colSf.classList.add('hidden'); colPt.classList.remove('hidden'); grid.className = 'w-full';
-            applyTab(tabPt, true, 'bg-[#EA0029] text-white shadow-xs', '', 'bg-white/20', '');
-            applyTab(tabSf, false, '', 'text-gray-700 hover:text-gray-900', '', 'bg-emerald-50 text-emerald-800');
-            if (tabBoth) tabBoth.className = 'hidden xl:flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl font-bold text-xs text-gray-500 hover:text-gray-900 transition cursor-pointer';
+        const colPt = document.getElementById('colPathao'), colSf = document.getElementById('colSteadfast');
+        if (colPt && colSf) {
+            if (mode === 'steadfast') { colPt.classList.add('hidden'); colSf.classList.remove('hidden'); }
+            else if (mode === 'pathao') { colSf.classList.add('hidden'); colPt.classList.remove('hidden'); }
+            else { colPt.classList.remove('hidden'); colSf.classList.remove('hidden'); }
+        } else if (mode && !window.location.search.includes('portal=' + mode)) {
+            window.location.href = 'courier_merchant.php?portal=' + encodeURIComponent(mode);
         }
-        try { localStorage.setItem('kb_merchant_portal', mode); } catch (e) {}
     }
 
     function init() {
-        const urlPortal = new URLSearchParams(window.location.search).get('portal');
-        const saved = (urlPortal && ['pathao', 'steadfast', 'both'].includes(urlPortal))
-            ? urlPortal
-            : ((typeof localStorage !== 'undefined' && localStorage.getItem('kb_merchant_portal')) || window.COURIER_CONFIG?.defaultPortal || 'pathao');
-        selectPortal(saved);
-
         if (window.INITIAL_MERCHANT_DATA) {
             const d = window.INITIAL_MERCHANT_DATA;
             if (d.steadfast && document.getElementById('sfConsignmentsBody')) renderSteadfast(d.steadfast);
             if (d.pathao && document.getElementById('ptConsignmentsBody')) renderPathao(d.pathao);
         }
-
         loadDashboards(null, null, true);
     }
 
