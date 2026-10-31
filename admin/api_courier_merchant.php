@@ -13,6 +13,7 @@ require_once __DIR__ . '/../includes/services/courier_dispatch_service.php';
 require_once __DIR__ . '/../includes/services/courier_merchant_service.php';
 require_once __DIR__ . '/../includes/services/courier_merchant_snapshot_service.php';
 require_once __DIR__ . '/../includes/services/pathao_ingest_service.php';
+require_once __DIR__ . '/../includes/services/courier_search_helper.php';
 
 baby_katha_require_admin();
 
@@ -43,10 +44,20 @@ try {
             $fromDate = !empty($payload['from_date']) ? (string)$payload['from_date'] : null;
             $toDate = !empty($payload['to_date']) ? (string)$payload['to_date'] : null;
             $data = CourierMerchantService::getDashboardData($pdo, $tenantId, $storeId, $page, $fromDate, $toDate);
+            if (!empty($data['pathao']['stats'])) {
+                $data['pathao']['stats']['yesterday_stats'] = CourierSearchHelper::getYesterdayStats($pdo, $tenantId, 'pathao');
+            }
             if (!empty($data['success'])) {
                 CourierMerchantSnapshotService::saveSnapshot($pdo, $tenantId, $data);
             }
             echo json_encode($data);
+            break;
+
+        case 'search_parcels':
+            $q = trim((string)($payload['query'] ?? ''));
+            $provider = strtolower(trim((string)($payload['provider'] ?? 'pathao')));
+            $results = CourierSearchHelper::searchParcels($pdo, $tenantId, $q, $provider);
+            echo json_encode(['success' => true, 'query' => $q, 'count' => count($results), 'parcels' => $results]);
             break;
 
         case 'import_consignment':

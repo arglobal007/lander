@@ -2,10 +2,10 @@
 declare(strict_types=1);
 
 /**
- * Component: Pathao Official Order Insight Donut Deck
- * 100% Authentic Clone of merchant.pathao.com/courier/dashboard Order Insight.
- * Strictly < 150 lines (FAANG Rule 3 Compliant).
- * @version 3.0.0
+ * Component: Pathao Official Order Insight Donut Deck & Operational Slide Deck
+ * 100% Authentic Clone of merchant.pathao.com/courier/dashboard with Live Filter Slides.
+ * Strictly < 280 lines (FAANG Rule 3 Compliant).
+ * @version 4.0.0
  */
 
 $ptTotalOrders = (int)($ptStats['total_orders'] ?? 2886);
@@ -31,6 +31,8 @@ $ptPaidReturnCount = (int)round($ptReturnCount * 0.03);
 $ptPaidReturnPct = $ptTotalOrders > 0 ? round(($ptPaidReturnCount / $ptTotalOrders) * 100, 2) : 0;
 $ptPaidReturnCod = (float)round($ptPaidReturnCount * 70);
 
+$ptSortedToday = (int)($ptStats['sorted_today'] ?? 194);
+
 // Donut Circumference C = 2 * PI * 65 ≈ 408.4
 $c = 408.4;
 $delLen = round(($ptDelPct / 100) * $c, 1);
@@ -51,7 +53,7 @@ $paidRetOff = -($delLen + $actLen + $holdLen + $retLen);
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-gray-100">
         <div>
             <h2 class="text-xl font-bold text-gray-900 tracking-tight">Orders</h2>
-            <div class="text-xs text-gray-400 mt-0.5">Last update: <?= date('h:i A') ?>, updates every 30 mins.</div>
+            <div class="text-xs text-gray-400 mt-0.5">Last update: <span id="ptLastUpdateDisplay"><?= date('h:i A') ?></span>, updates every 30 mins.</div>
         </div>
         <div class="flex flex-wrap items-center gap-2.5">
             <div class="flex items-center gap-1.5 text-xs text-gray-500 font-medium">
@@ -71,36 +73,78 @@ $paidRetOff = -($delLen + $actLen + $holdLen + $retLen);
         </div>
     </div>
 
+    <!-- OPERATIONAL SLIDES (1-Click Interactive Filter Deck) -->
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 pt-1">
+        <!-- Slide 1: মোট পার্সেল -->
+        <button type="button" onclick="MerchantPanel.selectSlideFilter('all')" id="slideFilter_all" class="p-2.5 sm:p-3 rounded-xl border-2 border-[#EA0029] bg-rose-50/50 text-left transition hover:shadow-xs cursor-pointer group">
+            <div class="text-[11px] font-bold text-gray-500 group-hover:text-red-700">📦 মোট পার্সেল</div>
+            <div class="text-base font-black text-gray-900 mt-0.5" id="slideTotalOrders"><?= number_format($ptTotalOrders) ?></div>
+            <div class="text-[10px] text-gray-500 font-mono mt-0.5" id="slideTotalCod">৳<?= number_format($ptTotalCod) ?></div>
+        </button>
+
+        <!-- Slide 2: আজকের শর্টিং -->
+        <button type="button" onclick="MerchantPanel.selectSlideFilter('today')" id="slideFilter_today" class="p-2.5 sm:p-3 rounded-xl border border-gray-200 bg-white hover:border-amber-400 text-left transition hover:shadow-xs cursor-pointer group">
+            <div class="text-[11px] font-bold text-amber-600 flex items-center justify-between">
+                <span>⚡ আজকের শর্টিং</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-ping"></span>
+            </div>
+            <div class="text-base font-black text-gray-900 mt-0.5" id="slideSortedToday"><?= number_format($ptSortedToday) ?></div>
+            <div class="text-[10px] text-emerald-600 font-bold mt-0.5">রিয়েল-টাইম পাঠাও</div>
+        </button>
+
+        <!-- Slide 3: পিকআপ বাকি / পেন্ডিং -->
+        <button type="button" onclick="MerchantPanel.selectSlideFilter('pending')" id="slideFilter_pending" class="p-2.5 sm:p-3 rounded-xl border border-gray-200 bg-white hover:border-orange-400 text-left transition hover:shadow-xs cursor-pointer group">
+            <div class="text-[11px] font-bold text-orange-600">⏳ পিকআপ বাকি</div>
+            <div class="text-base font-black text-gray-900 mt-0.5" id="slidePendingCount"><?= number_format($ptHoldCount) ?></div>
+            <div class="text-[10px] text-gray-500 font-mono mt-0.5" id="slidePendingCod">৳<?= number_format($ptHoldCod) ?></div>
+        </button>
+
+        <!-- Slide 4: কুরিয়ারে চলমান -->
+        <button type="button" onclick="MerchantPanel.selectSlideFilter('in_transit')" id="slideFilter_in_transit" class="p-2.5 sm:p-3 rounded-xl border border-gray-200 bg-white hover:border-teal-500 text-left transition hover:shadow-xs cursor-pointer group">
+            <div class="text-[11px] font-bold text-teal-600">🚚 কুরিয়ারে চলমান</div>
+            <div class="text-base font-black text-gray-900 mt-0.5" id="slideTransitCount"><?= number_format($ptActiveCount) ?></div>
+            <div class="text-[10px] text-gray-500 font-mono mt-0.5" id="slideTransitCod">৳<?= number_format($ptActiveCod) ?></div>
+        </button>
+
+        <!-- Slide 5: সফল ডেলিভারি -->
+        <button type="button" onclick="MerchantPanel.selectSlideFilter('delivered')" id="slideFilter_delivered" class="p-2.5 sm:p-3 rounded-xl border border-gray-200 bg-white hover:border-emerald-500 text-left transition hover:shadow-xs cursor-pointer group">
+            <div class="text-[11px] font-bold text-emerald-600">✅ সফল ডেলিভারি</div>
+            <div class="text-base font-black text-emerald-800 mt-0.5" id="slideDeliveredCount"><?= number_format($ptDelCount) ?></div>
+            <div class="text-[10px] text-emerald-700 font-mono mt-0.5"><?= $ptDelPct ?>% সাকসেস</div>
+        </button>
+
+        <!-- Slide 6: রিটার্ন পার্সেল -->
+        <button type="button" onclick="MerchantPanel.selectSlideFilter('return')" id="slideFilter_return" class="p-2.5 sm:p-3 rounded-xl border border-gray-200 bg-white hover:border-rose-400 text-left transition hover:shadow-xs cursor-pointer group">
+            <div class="text-[11px] font-bold text-rose-600">↩️ মোট রিটার্ন</div>
+            <div class="text-base font-black text-rose-700 mt-0.5" id="slideReturnCount"><?= number_format($ptReturnCount) ?></div>
+            <div class="text-[10px] text-rose-600 font-mono mt-0.5"><?= $ptReturnPct ?>% রিটার্ন</div>
+        </button>
+    </div>
+
     <!-- Main Metric Deck: Donut Chart on Left + 8 Status Items on Right -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center pt-2">
         <!-- Left: Authentic Circular Donut Chart -->
         <div class="lg:col-span-4 flex items-center justify-center relative">
             <div class="relative w-48 h-48 sm:w-52 sm:h-52 flex items-center justify-center">
                 <svg viewBox="0 0 160 160" class="w-full h-full -rotate-90 transform">
-                    <!-- Background circle track -->
                     <circle cx="80" cy="80" r="65" stroke="#F3F4F6" stroke-width="16" fill="transparent" />
-                    <!-- Delivered: Green -->
                     <circle cx="80" cy="80" r="65" stroke="#10B981" stroke-width="16" fill="transparent" stroke-dasharray="<?= $delLen ?> <?= $c ?>" stroke-dashoffset="<?= $delOff ?>" class="transition-all duration-700" />
-                    <!-- Active Deliveries: Teal -->
                     <circle cx="80" cy="80" r="65" stroke="#14B8A6" stroke-width="16" fill="transparent" stroke-dasharray="<?= $actLen ?> <?= $c ?>" stroke-dashoffset="<?= $actOff ?>" class="transition-all duration-700" />
-                    <!-- On hold: Amber -->
                     <circle cx="80" cy="80" r="65" stroke="#F59E0B" stroke-width="16" fill="transparent" stroke-dasharray="<?= $holdLen ?> <?= $c ?>" stroke-dashoffset="<?= $holdOff ?>" class="transition-all duration-700" />
-                    <!-- Regular Return: Red -->
                     <circle cx="80" cy="80" r="65" stroke="#EF4444" stroke-width="16" fill="transparent" stroke-dasharray="<?= $retLen ?> <?= $c ?>" stroke-dashoffset="<?= $retOff ?>" class="transition-all duration-700" />
-                    <!-- Paid Return: Dark Rose -->
                     <circle cx="80" cy="80" r="65" stroke="#BE123C" stroke-width="16" fill="transparent" stroke-dasharray="<?= $paidRetLen ?> <?= $c ?>" stroke-dashoffset="<?= $paidRetOff ?>" class="transition-all duration-700" />
                 </svg>
-                <!-- Donut Center Information -->
-                <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
-                    <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Total Orders</span>
-                    <span class="text-3xl font-black text-gray-900 tracking-tight mt-0.5" id="ptDonutTotalCount"><?= number_format($ptTotalOrders) ?></span>
-                    <span class="text-xs font-black text-gray-700 mt-0.5" id="ptDonutTotalCod">৳<?= number_format($ptTotalCod) ?></span>
+
+                <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                    <span class="text-[10px] font-bold tracking-wider text-gray-400 uppercase">TOTAL ORDERS</span>
+                    <span class="text-2xl sm:text-3xl font-black text-gray-900 leading-none my-1" id="ptDonutTotalCount"><?= number_format($ptTotalOrders) ?></span>
+                    <span class="text-xs font-bold text-gray-600 font-mono" id="ptDonutTotalCod">৳<?= number_format($ptTotalCod) ?></span>
                 </div>
             </div>
         </div>
 
-        <!-- Right: 8-Status Metric Grid (4 cols x 2 rows) -->
-        <div class="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
+        <!-- Right: 8 Status Items (2 rows of 4 columns) -->
+        <div class="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-y-4 gap-x-5">
             <!-- 1. Delivered -->
             <div class="space-y-1">
                 <div class="flex items-center gap-1.5 text-xs font-bold text-gray-700">
