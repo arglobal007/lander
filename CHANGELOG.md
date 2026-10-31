@@ -4,7 +4,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
-## [3.519.0] - 2026-10-20 - Pure Sanitized 1-Click Order Clipboard Copy Architecture (Phase 249)
+## [3.804.0] - 2026-10-31 - Master Date Range Zero-Latency Sync & Duplicate Order Exemption Engine (Phase 528)
+
+### Orders Hub Date Filtering & Duplicate Lifecycle Resilience
+- **Master Date Range Instant Zero-Latency Synchronization (`employee_breakdown_filter.js` - 296 lines)**:
+  - Computed Asia/Dhaka dates client-side for `today`, `yesterday`, and `7days` ranges with instant synchronous UI update.
+  - Eliminated UI freezing on `🔄 হালনাগাদ হচ্ছে...` by decoupling top-level OrdersHub table refresh and URL state synchronization from employee breakdown API responses.
+  - Enforced 12-second `AbortController` timeout on `fetchEmpBreakdown` and added reliable `.finally()` cleanup so loading indicators are never stuck indefinitely.
+- **Asynchronous API Non-Blocking Decoupling (`orders_api.php` - 174 lines)**:
+  - Removed `AutonomousSyncWorker::sweepIfNeeded($pdo)` from synchronous AJAX handler to eliminate background courier polling bottlenecks on live dashboard queries.
+  - Added `fastcgi_finish_request()` to `$respond` callback for immediate HTTP socket closure, allowing browser requests to complete instantaneously.
+- **Duplicate Badge Lifecycle Resolution (`order_query_repository.php`, `duplicate_order_service.php`)**:
+  - Confirmed and verified that soft-deleted (`deleted_at IS NOT NULL`) and cancelled companion orders are fully excluded from `DuplicateOrderService::getDuplicateCountMap`.
+  - When companion duplicate orders are removed or trashed, remaining single orders automatically transition to standard non-duplicate status with 0 latency.
+
 
 ### Sanitized 1-Click Order Copy & Zero-Noise Courier Preparation
 - **Customer Name Prefix Stripping (`order_format_helper.php`, `employee_clean_customer_name`)**:

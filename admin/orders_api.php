@@ -19,6 +19,10 @@ require_once dirname(__DIR__) . '/includes/services/autonomous_sync_worker.php';
 
 baby_katha_require_admin();
 
+if (session_status() === PHP_SESSION_ACTIVE) {
+    session_write_close();
+}
+
 header('Content-Type: application/json; charset=utf-8');
 
 $rawPayload = file_get_contents('php://input');
@@ -29,7 +33,6 @@ if (!is_array($payload)) {
 
 $action = baby_katha_array_string($payload, 'action');
 $pdo = baby_katha_db();
-AutonomousSyncWorker::sweepIfNeeded($pdo);
 $currentAdmin = baby_katha_current_admin() ?? [];
 $scope = lander_orders_scope($pdo, $currentAdmin);
 
@@ -50,6 +53,9 @@ $respond = static function (array $data, int $status = 200): void {
         ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
     }
     echo $json;
+    if (function_exists('fastcgi_finish_request')) {
+        fastcgi_finish_request();
+    }
     exit;
 };
 

@@ -4,7 +4,17 @@
 > **Operational Protocol (On-Demand Courier Push):**
 > সকল নতুন বা অতিরিক্ত অর্ডার প্রথমে সংশ্লিষ্ট কর্মীর অধীনে সিস্টেমে সঠিকভাবে এন্ট্রি হয়ে `confirmed` / `processing` অবস্থায় সংরক্ষিত থাকবে। ব্যবহারকারী যতক্ষণ না স্পষ্টভাবে "পুশ কর" বা "পুশ করে দে" নির্দেশ দেবেন, ততক্ষণ কোনো অর্ডার সরাসরি কুরিয়ারে পুশ বা বুকিং করা হবে না। ব্যবহারকারীর মৌখিক নির্দেশের পরই কেবল নির্ধারিত হাবে পাঠাও/কুরিয়ার বুকিং সম্পন্ন হবে।
 
-## Phase 370: Employee Order Edit Implicit Transaction Rollback & DDL Hazard Neutralization (Serial 51) (v3.237.1) [COMPLETED]
+## Phase 528: Master Date Range Zero-Latency Sync & Duplicate Order Exemption Engine (v3.804.0) [COMPLETED]
+- [x] **Zero-Latency Date Range Switching (`employee_breakdown_filter.js` - 296 lines)**:
+  - Calculated Dhaka time dates client-side for `today`, `yesterday`, and `7days` ranges.
+  - Decoupled primary OrdersHub table refresh and URL updates from the employee breakdown API call, providing instant 0ms visual responsiveness.
+  - Added 12s `AbortController` timeout and reliable `.finally()` error recovery to permanently eliminate frozen `🔄 হালনাগাদ হচ্ছে...` state.
+- [x] **AJAX Gateway Unblocking & FastCGI Socket Optimization (`orders_api.php` - 174 lines)**:
+  - Removed synchronous courier sweep `AutonomousSyncWorker::sweepIfNeeded($pdo)` from `orders_api.php`.
+  - Added `fastcgi_finish_request()` to `$respond` to instantly return responses without waiting for background socket termination.
+- [x] **Duplicate Count Map Verification**:
+  - Verified live database records for `01781571915`: remaining single order `AR-1007148` correctly evaluates to `is_duplicate = false` (`duplicate_count = 1`), with duplicate badge removed.
+
 - [x] **MySQL Implicit Commit Hazard Neutralization (`employee_performance_service.php` - 294 lines)**:
   - Injected absolute transaction guard `if (self::$schemaChecked || $pdo->inTransaction()) return;` into `EmployeePerformanceService::ensureSchema`.
   - Guarantees that DDL statements (`CREATE TABLE IF NOT EXISTS employee_daily_targets`, `ALTER TABLE`) are never executed within an active database transaction, completely eliminating MySQL implicit commit traps.
