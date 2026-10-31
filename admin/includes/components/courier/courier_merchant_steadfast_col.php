@@ -50,13 +50,33 @@ $sfConsignments = $sfStats['consignments'] ?? [];
             <div class="bg-white p-3 rounded-xl border border-emerald-100 shadow-sm"><div class="text-[11px] font-bold text-gray-500">সাকসেস রেট</div><div class="text-base font-black text-blue-700 mt-0.5" id="sfSuccessRate"><?= number_format($sfSuccessRate, 1) ?>%</div></div>
         </div>
 
-        <div class="p-3 border-b border-gray-100 flex items-center gap-2 bg-gray-50/50">
-            <button type="button" onclick="MerchantPanel.switchSfSubTab('consignments')" id="sfSubTabBtnParcels" class="px-3 py-1 rounded-lg text-xs font-bold bg-white text-emerald-800 shadow-xs border border-emerald-200">
-                📦 পার্সেল হিস্ট্রি (<span id="sfTotalRows"><?= $sfTotalOrders ?></span>)
-            </button>
-            <button type="button" onclick="MerchantPanel.switchSfSubTab('payments')" id="sfSubTabBtnPayments" class="px-3 py-1 rounded-lg text-xs font-bold text-gray-600 hover:text-gray-900">
-                🏦 ব্যাংক পেআউট লেনদেন (<span id="sfPaymentRows"><?= count($sfPayments) ?></span>)
-            </button>
+        <div class="p-3 border-b border-gray-100 flex flex-wrap items-center justify-between gap-2 bg-gray-50/50">
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="MerchantPanel.switchSfSubTab('consignments')" id="sfSubTabBtnParcels" class="px-3 py-1 rounded-lg text-xs font-bold bg-white text-emerald-800 shadow-xs border border-emerald-200">
+                    📦 পার্সেল হিস্ট্রি (<span id="sfTotalRows"><?= $sfTotalOrders ?></span>)
+                </button>
+                <button type="button" onclick="MerchantPanel.switchSfSubTab('payments')" id="sfSubTabBtnPayments" class="px-3 py-1 rounded-lg text-xs font-bold text-gray-600 hover:text-gray-900">
+                    🏦 ব্যাংক পেআউট লেনদেন (<span id="sfPaymentRows"><?= count($sfPayments) ?></span>)
+                </button>
+            </div>
+            <!-- Steadfast Live Fraud Checker -->
+            <div class="flex items-center gap-2">
+                <label for="sfFraudPhone" class="sr-only">কাস্টমার ফ্রড চেক</label>
+                <input type="tel" id="sfFraudPhone" name="sf_fraud_phone" autocomplete="tel" placeholder="017XXXXXXXX" maxlength="11" class="w-36 px-2.5 py-1 text-xs bg-white border border-emerald-300 rounded-lg font-mono focus:outline-hidden focus:ring-1 focus:ring-emerald-500">
+                <button type="button" onclick="MerchantPanel.checkSteadfastFraud()" class="px-2.5 py-1 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-xs font-bold shadow-2xs">
+                    <i class="fa-solid fa-shield-halved mr-1"></i> ফ্রড চেক
+                </button>
+                <div id="sfFraudResult" class="text-xs"></div>
+            </div>
+        </div>
+
+        <!-- Steadfast Search Bar -->
+        <div class="p-2.5 bg-white border-b border-gray-100 flex items-center justify-between gap-3 px-4">
+            <div class="relative w-full sm:w-64">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-2 text-gray-400 text-xs"></i>
+                <input type="text" id="sfSearchInput" oninput="MerchantPanel.filterSteadfastTable()" placeholder="CID / অর্ডার / গ্রাহক খুঁজুন..." class="w-full pl-8 pr-3 py-1 text-xs bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:outline-hidden focus:border-emerald-600">
+            </div>
+            <div class="text-[11px] text-gray-500 font-bold hidden sm:block">Steadfast Official Packzy API</div>
         </div>
 
         <div class="p-3" id="sfPanelConsignments">

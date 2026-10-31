@@ -11,15 +11,10 @@ const MerchantPanel = (() => {
     const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
 
-    let rawPathaoList = [], activeFilter = 'all', currentStoreId = null, cachedStores = [], currentPage = 1, currentDateRange = 'all', primaryStoreName = 'Shopno Mart';
+    let rawPathaoList = [], rawSteadfastList = [], activeFilter = 'all', currentStoreId = null, cachedStores = [], currentPage = 1, currentDateRange = 'all', primaryStoreName = 'Shopno Mart';
 
     async function api(action, payload = {}) {
-        const tenantId = window.COURIER_CONFIG?.tenantId || undefined;
-        const res = await fetch('api_courier_merchant.php', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action, tenant_id: tenantId, store_id: currentStoreId, ...payload })
-        });
+        const res = await fetch('api_courier_merchant.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, tenant_id: window.COURIER_CONFIG?.tenantId, store_id: currentStoreId, ...payload }) });
         return await res.json();
     }
 
@@ -32,17 +27,10 @@ const MerchantPanel = (() => {
             const pad = (n) => String(n).padStart(2, '0');
             const fmtD = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
-            if (currentDateRange === 'today') {
-                from_date = fmtD(now); to_date = fmtD(now);
-            } else if (currentDateRange === 'yesterday') {
-                const y = new Date(); y.setDate(y.getDate() - 1);
-                from_date = fmtD(y); to_date = fmtD(y);
-            } else if (currentDateRange === 'last7') {
-                const d7 = new Date(); d7.setDate(d7.getDate() - 7);
-                from_date = fmtD(d7); to_date = fmtD(now);
-            } else if (currentDateRange === 'this_month') {
-                from_date = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-01`; to_date = fmtD(now);
-            }
+            if (currentDateRange === 'today') { from_date = fmtD(now); to_date = fmtD(now); }
+            else if (currentDateRange === 'yesterday') { const y = new Date(); y.setDate(y.getDate() - 1); from_date = fmtD(y); to_date = fmtD(y); }
+            else if (currentDateRange === 'last7') { const d7 = new Date(); d7.setDate(d7.getDate() - 7); from_date = fmtD(d7); to_date = fmtD(now); }
+            else if (currentDateRange === 'this_month') { from_date = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-01`; to_date = fmtD(now); }
 
             const d = await api('get_dashboards', { page: currentPage, from_date, to_date, is_background: isBackground });
             if (!d.success) throw new Error(d.message || 'ড্যাশবোর্ড ডেটা লোড ব্যর্থ');
@@ -59,14 +47,44 @@ const MerchantPanel = (() => {
     function renderSteadfast(sf) {
         const s = sf.stats || {};
         const pList = sf.payments || [];
+        rawSteadfastList = s.consignments || [];
         const lifetime = (Number(s.delivered_cod || 0) > 0) ? Number(s.delivered_cod) : Number(sf.total_paid_out || 0);
         const successRate = (s.total_orders > 0) ? (s.success_rate || 0) : (pList.length ? '100' : '0');
         [['sfLiveBalanceDisplay', '৳' + Number(sf.live_balance || 0).toFixed(2)], ['sfTotalPaidOutDisplay', '৳' + fmt(sf.total_paid_out || 0)], ['sfLifetimeIncome', '৳' + fmt(lifetime)], ['sfHoldingCod', '৳' + fmt(s.holding_cod || 0)], ['sfHoldingPercent', (s.holding_percent || 0) + '%'], ['sfSuccessRate', successRate + '%'], ['sfTotalRows', s.total_orders || 0], ['sfPaymentRows', pList.length]].forEach(([id, val]) => setTxt(id, val));
-        renderSimpleTable('sfConsignmentsBody', s.consignments || []);
+        renderSimpleTable('sfConsignmentsBody', rawSteadfastList);
         renderSfPayments(pList);
-        if ((!s.total_orders || s.total_orders === 0) && pList.length > 0) {
-            switchSfSubTab('payments');
-        }
+        if ((!s.total_orders || s.total_orders === 0) && pList.length > 0) switchSfSubTab('payments');
+    }
+
+    function filterSteadfastTable() {
+        const q = (document.getElementById('sfSearchInput')?.value || '').toLowerCase().trim();
+        const filtered = rawSteadfastList.filter(r => {
+            if (!q) return true;
+            return (r.order_number || '').toLowerCase().includes(q) ||
+                (r.consignment_id || '').toLowerCase().includes(q) ||
+                (r.customer_name || '').toLowerCase().includes(q) ||
+                (r.status || '').toLowerCase().includes(q);
+        });
+        renderSimpleTable('sfConsignmentsBody', filtered);
+    }
+
+    async function checkSteadfastFraud() {
+        const inp = document.getElementById('sfFraudPhone'), resDiv = document.getElementById('sfFraudResult');
+        if (!inp || !resDiv) return;
+        const phone = inp.value.replace(/\D/g, '');
+        if (phone.length < 11) { resDiv.innerHTML = '<span class="text-rose-600 font-bold">১১ ডিজিট দিন</span>'; return; }
+        resDiv.innerHTML = '<span class="text-gray-500 font-bold"><i class="fa-solid fa-spinner fa-spin"></i> যাচাই...</span>';
+        try {
+            const d = await api('check_fraud', { phone });
+            if (!d.success) throw new Error(d.message || 'ব্যর্থ');
+            const r = d.data || {};
+            if (r.error) { resDiv.innerHTML = `<span class="text-rose-600 font-bold">${esc(r.error_message || 'ভুল')}</span>`; return; }
+            const tot = Number(r.total || 0), succ = Number(r.success || 0), cnl = Number(r.cancel || 0);
+            if (tot === 0) { resDiv.innerHTML = '<span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-bold">নতুন ক্রেতা</span>'; return; }
+            const rate = Math.round((succ / tot) * 100);
+            const bCls = rate >= 80 ? 'bg-emerald-100 text-emerald-800' : (rate >= 50 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800');
+            resDiv.innerHTML = `<span class="px-2 py-0.5 rounded ${bCls} font-bold font-mono">সাকসেস: ${rate}% (${succ}/${tot}, ক্যানসেল: ${cnl})</span>`;
+        } catch (e) { resDiv.innerHTML = `<span class="text-rose-600 font-bold">${esc(e.message)}</span>`; }
     }
 
     function renderSfPayments(list) {
@@ -244,9 +262,10 @@ const MerchantPanel = (() => {
     }
 
     function init() {
-        const saved = (typeof localStorage !== 'undefined' && localStorage.getItem('kb_merchant_portal')) 
-            || window.COURIER_CONFIG?.defaultPortal 
-            || 'pathao';
+        const urlPortal = new URLSearchParams(window.location.search).get('portal');
+        const saved = (urlPortal && ['pathao', 'steadfast', 'both'].includes(urlPortal))
+            ? urlPortal
+            : ((typeof localStorage !== 'undefined' && localStorage.getItem('kb_merchant_portal')) || window.COURIER_CONFIG?.defaultPortal || 'pathao');
         selectPortal(saved);
 
         if (window.INITIAL_MERCHANT_DATA) {
@@ -259,27 +278,18 @@ const MerchantPanel = (() => {
     }
 
     return {
-        init, selectPortal, filterPathaoTable, setStatusFilter, switchSfSubTab, copyCid,
+        init, selectPortal, filterPathaoTable, filterSteadfastTable, checkSteadfastFraud, setStatusFilter, switchSfSubTab, copyCid,
         onStoreChange: (sid) => loadDashboards(sid),
-        openImportModal: () => MerchantModals.openImportModal(),
-        closeImportModal: () => MerchantModals.closeImportModal(),
-        submitImport: () => MerchantModals.submitImport(api, loadDashboards),
-        openCreateParcelModal: () => MerchantModals.openCreateParcelModal(cachedStores, currentStoreId),
-        closeCreateParcelModal: () => MerchantModals.closeCreateParcelModal(),
-        submitCreateParcel: () => MerchantModals.submitCreateParcel(api, loadDashboards),
-        openTrackModal: (cid) => MerchantModals.openTrackModal(cid, api),
-        closeTrackModal: () => MerchantModals.closeTrackModal(),
+        openImportModal: () => MerchantModals.openImportModal(), closeImportModal: () => MerchantModals.closeImportModal(), submitImport: () => MerchantModals.submitImport(api, loadDashboards),
+        openCreateParcelModal: () => MerchantModals.openCreateParcelModal(cachedStores, currentStoreId), closeCreateParcelModal: () => MerchantModals.closeCreateParcelModal(), submitCreateParcel: () => MerchantModals.submitCreateParcel(api, loadDashboards),
+        openTrackModal: (cid) => MerchantModals.openTrackModal(cid, api), closeTrackModal: () => MerchantModals.closeTrackModal(),
         onDateFilterChange: (rng) => { currentDateRange = rng; loadDashboards(currentStoreId, 1); },
-        prevPage: () => { if (currentPage > 1) loadDashboards(currentStoreId, currentPage - 1); },
-        nextPage: () => { loadDashboards(currentStoreId, currentPage + 1); },
-        openPrintModal: (cid) => {
-            const p = rawPathaoList.find(x => (x.consignment_id === cid || x.id === cid));
-            if (p) MerchantModals.openPrintModal(p, primaryStoreName);
-        },
-        closePrintModal: () => MerchantModals.closePrintModal(),
-        triggerPrint: () => MerchantModals.triggerPrint(),
-        syncAll: () => MerchantModals.syncAll(api, loadDashboards),
-        testApiConnection: () => MerchantModals.testApiConnection(api, loadDashboards)
+        prevPage: () => { if (currentPage > 1) loadDashboards(currentStoreId, currentPage - 1); }, nextPage: () => { loadDashboards(currentStoreId, currentPage + 1); },
+        openPrintModal: (cid) => { const p = rawPathaoList.find(x => (x.consignment_id === cid || x.id === cid)); if (p) MerchantModals.openPrintModal(p, primaryStoreName); },
+        closePrintModal: () => MerchantModals.closePrintModal(), triggerPrint: () => MerchantModals.triggerPrint(),
+        openSettingsModal: () => MerchantModals.openSettingsModal(), closeSettingsModal: () => MerchantModals.closeSettingsModal(),
+        switchSettingsTab: (t) => MerchantModals.switchSettingsTab(t), submitCourierSettings: () => MerchantModals.submitCourierSettings(api, loadDashboards),
+        syncAll: () => MerchantModals.syncAll(api, loadDashboards), testApiConnection: () => MerchantModals.testApiConnection(api, loadDashboards)
     };
 })();
 

@@ -64,6 +64,21 @@ try {
             echo json_encode($res);
             break;
 
+        case 'check_fraud':
+            $phone = trim((string)($payload['phone'] ?? ''));
+            $prevT = CourierHelper::get_tenant_override();
+            CourierHelper::set_tenant_override($tenantId);
+            try {
+                require_once __DIR__ . '/includes/courier/Steadfast.php';
+                $res = SteadfastCourier::get_customer_history($phone);
+                echo json_encode(['success' => true, 'data' => $res]);
+            } catch (Throwable $e) {
+                echo json_encode(['success' => false, 'message' => $e->getMessage()]);
+            } finally {
+                CourierHelper::set_tenant_override($prevT);
+            }
+            break;
+
         case 'test_connection':
             CourierHelper::set_tenant_override($tenantId);
             $results = [];

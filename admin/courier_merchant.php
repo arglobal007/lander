@@ -26,7 +26,10 @@ try {
     $courierSettings = CourierHelper::get_settings();
     $hasSf = !empty($courierSettings['couriers']['steadfast']['enabled']) || !empty($courierSettings['couriers']['steadfast']['api_key']);
     $hasPt = !empty($courierSettings['couriers']['pathao']['enabled']) || !empty($courierSettings['couriers']['pathao']['username']);
-    $defaultPortal = ($hasPt && !$hasSf) ? 'pathao' : (($hasSf && !$hasPt) ? 'steadfast' : 'pathao');
+    $reqPortal = !empty($_GET['portal']) ? strtolower(trim((string)$_GET['portal'])) : '';
+    $defaultPortal = in_array($reqPortal, ['pathao', 'steadfast', 'both'], true) 
+        ? $reqPortal 
+        : (($hasPt && !$hasSf) ? 'pathao' : (($hasSf && !$hasPt) ? 'steadfast' : 'pathao'));
     $sfEnabled = true;
     $ptEnabled = true;
 } finally {
