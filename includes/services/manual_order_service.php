@@ -43,6 +43,17 @@ class ManualOrderService
         return !empty($list) ? $list : [['id' => 1, 'name' => 'সাধারণ পণ্য (Standard Item)', 'price' => 500.0]];
     }
 
+    public static function getBranches(PDO $pdo, ?int $tenantId = null): array
+    {
+        $tid = self::resolveTenantId($tenantId);
+        try {
+            require_once __DIR__ . '/branch_service.php';
+            return BranchService::getAllBranches($pdo, $tid);
+        } catch (Throwable) {
+            return [];
+        }
+    }
+
     public static function getFbPages(PDO $pdo, ?int $tenantId = null, ?int $employeeId = null): array
     {
         $tid = self::resolveTenantId($tenantId);
@@ -162,6 +173,28 @@ class ManualOrderService
         $createdBy = trim((string)($data['created_by'] ?? 'Staff'));
         $assignedEmployeeId = !empty($data['assigned_employee_id']) ? (int)$data['assigned_employee_id'] : null;
 
+        $branchId = !empty($data['branch_id']) ? (int)$data['branch_id'] : null;
+        $branchCode = null;
+        if ($branchId !== null && $branchId > 0) {
+            try {
+                $bStmt = $pdo->prepare("SELECT id, branch_code FROM business_branches WHERE id = ? AND {$tc} LIMIT 1");
+                $bStmt->execute([$branchId]);
+                $bRow = $bStmt->fetch(PDO::FETCH_ASSOC);
+                if ($bRow) $branchCode = (string)($bRow['branch_code'] ?? '');
+                else $branchId = null;
+            } catch (Throwable) { $branchId = null; }
+        }
+        if ($branchId === null) {
+            try {
+                require_once __DIR__ . '/branch_service.php';
+                $defB = BranchService::getDefaultBranch($pdo, $tenantId);
+                if ($defB) {
+                    $branchId = (int)$defB['id'];
+                    $branchCode = (string)($defB['branch_code'] ?? '');
+                }
+            } catch (Throwable) {}
+        }
+
         require_once __DIR__ . '/manual_order_item_helper.php';
         $itemProc = ManualOrderItemHelper::processItems($pdo, $items, $tc);
         $subtotal = $itemProc['subtotal'];
@@ -184,9 +217,10 @@ class ManualOrderService
         try {
             $pdo->beginTransaction();
 
-            $sql = "INSERT INTO orders (tenant_id, order_number, customer_name, customer_phone, shipping_address, billing_address, total_amount, discount_amount, status, source_filename, source_landing_page_id, fb_page_id, fb_page_name, assigned_employee_id, courier_total, courier_delivered, courier_cancelled, courier_rate, trust_badge, trust_guide, trust_checked_at, order_date) VALUES (:tenant_id, :order_number, :customer_name, :customer_phone, :shipping_address, :billing_address, :total_amount, :discount_amount, :status, :source_filename, :source_landing_page_id, :fb_page_id, :fb_page_name, :assigned_employee_id, :courier_total, :courier_delivered, :courier_cancelled, :courier_rate, :trust_badge, :trust_guide, NOW(), NOW())";
+            $sql = "INSERT INTO orders (tenant_id, branch_id, branch_code, order_number, customer_name, customer_phone, shipping_address, billing_address, total_amount, discount_amount, status, source_filename, source_landing_page_id, fb_page_id, fb_page_name, assigned_employee_id, courier_total, courier_delivered, courier_cancelled, courier_rate, trust_badge, trust_guide, trust_checked_at, order_date) VALUES (:tenant_id, :branch_id, :branch_code, :order_number, :customer_name, :customer_phone, :shipping_address, :billing_address, :total_amount, :discount_amount, :status, :source_filename, :source_landing_page_id, :fb_page_id, :fb_page_name, :assigned_employee_id, :courier_total, :courier_delivered, :courier_cancelled, :courier_rate, :trust_badge, :trust_guide, NOW(), NOW())";
             $pdo->prepare($sql)->execute([
-                'tenant_id' => $tenantId, 'order_number' => $orderNumber, 'customer_name' => $name, 'customer_phone' => $phone,
+                'tenant_id' => $tenantId, 'branch_id' => $branchId, 'branch_code' => $branchCode,
+                'order_number' => $orderNumber, 'customer_name' => $name, 'customer_phone' => $phone,
                 'shipping_address' => $fullAddress, 'billing_address' => $fullAddress, 'total_amount' => number_format($totalAmount, 2, '.', ''),
                 'discount_amount' => number_format($discountAmount, 2, '.', ''), 'status' => $dbStatus, 'source_filename' => $sourceFilename,
                 'source_landing_page_id' => $landingPageId, 'fb_page_id' => $fbPageId, 'fb_page_name' => $fbPageName,
@@ -210,14 +244,33 @@ class ManualOrderService
                 SyncWebhookDispatcher::triggerOrder($pdo, 'order.created', (int)$orderId, ['source' => 'manual_entry', 'created_by' => $createdBy]);
             } catch (Throwable) {}
 
+            $pushCourier = !empty($data['push_courier']);
+            $courierResult = null;
+            if ($pushCourier) {
+                try {
+                    require_once __DIR__ . '/courier_dispatch_service.php';
+                    $prov = !empty($data['courier_provider']) ? strtolower(trim((string)$data['courier_provider'])) : ($tenantId === 2 ? 'pathao' : 'steadfast');
+                    $courierResult = CourierDispatchService::pushOrderToCourier($pdo, $orderId, $prov, ['note' => $note], $createdBy);
+                    if (!empty($courierResult['success'])) $dbStatus = 'courier';
+                } catch (Throwable $eC) {
+                    $courierResult = ['success' => false, 'message' => $eC->getMessage()];
+                }
+            }
+
             require_once __DIR__ . '/order_modification_service.php';
             $fakeOrder = ['order_number' => $orderNumber, 'customer_name' => $name, 'customer_phone' => $phone, 'shipping_address' => $fullAddress];
             $copyText = OrderModificationService::buildMessengerCopy($fakeOrder, $cleanItems, $shippingCharge, $discountAmount, $totalAmount, $note);
 
+            $msg = "অর্ডার সফলভাবে তৈরি হয়েছে! (অর্ডার নং: #{$orderNumber})";
+            if ($pushCourier && !empty($courierResult['success'])) {
+                $msg .= " এবং সরাসরি কুরিয়ারে বুক করা হয়েছে!";
+            }
+
             return [
-                'success' => true, 'message' => "অর্ডার সফলভাবে তৈরি হয়েছে! (অর্ডার নং: #{$orderNumber})",
+                'success' => true, 'message' => $msg,
                 'order_id' => $orderId, 'order_number' => $orderNumber, 'total_amount' => $totalAmount,
-                'status' => $dbStatus, 'copy_text' => $copyText,
+                'status' => $dbStatus, 'branch_id' => $branchId, 'branch_code' => $branchCode,
+                'courier_result' => $courierResult, 'copy_text' => $copyText,
             ];
         } catch (Throwable $e) {
             if ($pdo->inTransaction()) $pdo->rollBack();

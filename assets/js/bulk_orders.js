@@ -27,6 +27,7 @@ function getBatchConfig() {
     return {
         portal_mode: document.getElementById('bulkWizardRoot')?.dataset.mode || '',
         assigned_employee_id: parseInt(document.getElementById('batchEmployee')?.value || '0', 10),
+        branch_id: parseInt(document.getElementById('batchBranch')?.value || '0', 10),
         default_product_id: parseInt(document.getElementById('batchDefaultProduct')?.value || '0', 10),
         default_status: s, status: s, courier_provider: document.getElementById('batchCourierProvider')?.value || 'steadfast',
         duplicate_action: document.getElementById('batchDupAction')?.value || 'allow', landing_page_id: document.getElementById('batchLandingPage')?.value || '',

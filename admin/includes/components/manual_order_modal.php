@@ -13,6 +13,7 @@ $adminManualProducts = ManualOrderService::getProducts($pdo, $moTenantId);
 $adminLandingPages = lander_orders_collect_landing_pages($pdo, $moTenantId);
 $adminFbPages = ManualOrderService::getFbPages($pdo, $moTenantId);
 $adminEmployees = !empty($scope['is_admin']) ? lander_orders_collect_employees($pdo, $moTenantId) : [];
+$adminBranches = ManualOrderService::getBranches($pdo, $moTenantId);
 ?>
 <!-- Admin Manual Order Modal -->
 <div id="adminManualOrderModal" class="fixed inset-0 z-[80] flex items-center justify-center p-3 bg-slate-900/60 backdrop-blur-xs hidden">
@@ -59,8 +60,18 @@ $adminEmployees = !empty($scope['is_admin']) ? lander_orders_collect_employees($
                 <textarea id="adminMoAddress" name="address" autocomplete="street-address" rows="2" placeholder="House/Road, Village/Area, Thana, District..." class="w-full px-3 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-400"></textarea>
             </div>
 
-            <!-- Landing Page, Facebook Page, Employee & Status -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            <!-- Branch, Landing Page, Facebook Page, Employee & Status -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+                <div>
+                    <label for="adminMoBranch" class="block font-bold text-gray-700 mb-1"><i class="fa-solid fa-warehouse text-amber-600 mr-1"></i>শাখা / ওয়্যারহাউস</label>
+                    <select id="adminMoBranch" name="branch_id" class="w-full px-2.5 py-2 border border-gray-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-orange-400">
+                        <?php if (empty($adminBranches)): ?>
+                        <option value="0">প্রধান শাখা (Main)</option>
+                        <?php else: foreach ($adminBranches as $b): ?>
+                        <option value="<?= (int)$b['id'] ?>" <?= (!empty($b['is_default']) || ($moTenantId === 2 && str_contains(strtolower((string)$b['branch_code']), 'dhaka'))) ? 'selected' : '' ?>><?= htmlspecialchars($b['branch_name']) ?></option>
+                        <?php endforeach; endif; ?>
+                    </select>
+                </div>
                 <div>
                     <label for="adminMoLandingPage" class="block font-bold text-gray-700 mb-1">Landing Page</label>
                     <select id="adminMoLandingPage" name="landing_page_id" class="w-full px-2.5 py-2 border border-gray-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-orange-400">
@@ -110,9 +121,32 @@ $adminEmployees = !empty($scope['is_admin']) ? lander_orders_collect_employees($
                 </div>
                 <div id="adminMoProductRows" class="space-y-2"></div>
 
+                <!-- Diaper Quick-Pack Presets -->
+                <div class="pt-1.5 pb-1 border-t border-amber-200/60" id="adminMoDiaperPresets">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-[11px] font-bold text-amber-800"><i class="fa-solid fa-bolt text-amber-500 mr-1"></i>ডায়াপার প্যাক প্রিসেট:</span>
+                        <span class="text-[10px] text-amber-600 font-medium">১-ক্লিকে প্রাইস ও কোয়ান্টিটি সেট</span>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 mb-1">
+                        <button type="button" onclick="applyAdminDiaperPack(3, 500)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-amber-100 border border-amber-300 text-amber-900 font-extrabold text-[11px] transition shadow-2xs">৩ পিস (৳৫০০)</button>
+                        <button type="button" onclick="applyAdminDiaperPack(4, 650)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-amber-100 border border-amber-300 text-amber-900 font-extrabold text-[11px] transition shadow-2xs">৪ পিস (৳৬৫০)</button>
+                        <button type="button" onclick="applyAdminDiaperPack(5, 800)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-amber-100 border border-amber-300 text-amber-900 font-extrabold text-[11px] transition shadow-2xs">৫ পিস (৳৮০০)</button>
+                        <button type="button" onclick="applyAdminDiaperPack(6, 900)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-amber-100 border border-amber-300 text-amber-900 font-extrabold text-[11px] transition shadow-2xs">৬ পিস (৳৯০০)</button>
+                    </div>
+                </div>
+
                 <div class="grid grid-cols-2 gap-2 pt-1">
                     <div>
-                        <label for="adminMoSize" class="block text-[10px] font-semibold text-gray-600 mb-0.5">Size (if any)</label>
+                        <div class="flex items-center justify-between mb-0.5">
+                            <label for="adminMoSize" class="block text-[10px] font-semibold text-gray-600">Size (if any)</label>
+                            <div class="flex gap-1 text-[10px]">
+                                <button type="button" onclick="document.getElementById('adminMoSize').value='S'" class="px-1.5 py-0.2 bg-white border border-gray-200 hover:bg-orange-100 rounded text-gray-700 font-bold">S</button>
+                                <button type="button" onclick="document.getElementById('adminMoSize').value='M'" class="px-1.5 py-0.2 bg-white border border-gray-200 hover:bg-orange-100 rounded text-gray-700 font-bold">M</button>
+                                <button type="button" onclick="document.getElementById('adminMoSize').value='L'" class="px-1.5 py-0.2 bg-white border border-gray-200 hover:bg-orange-100 rounded text-gray-700 font-bold">L</button>
+                                <button type="button" onclick="document.getElementById('adminMoSize').value='XL'" class="px-1.5 py-0.2 bg-white border border-gray-200 hover:bg-orange-100 rounded text-gray-700 font-bold">XL</button>
+                                <button type="button" onclick="document.getElementById('adminMoSize').value='XXL'" class="px-1.5 py-0.2 bg-white border border-gray-200 hover:bg-orange-100 rounded text-gray-700 font-bold">XXL</button>
+                            </div>
+                        </div>
                         <input type="text" id="adminMoSize" name="size" autocomplete="off" placeholder="e.g. XL / Free" class="w-full px-2.5 py-1.5 border border-gray-200 rounded-lg bg-white text-xs">
                     </div>
                     <div>
@@ -133,6 +167,18 @@ $adminEmployees = !empty($scope['is_admin']) ? lander_orders_collect_employees($
                 <div>
                     <label for="adminMoNote" class="block font-bold text-gray-700 mb-1">Order / Customer Note</label>
                     <input type="text" id="adminMoNote" name="note" autocomplete="off" placeholder="e.g. Afternoon delivery" class="w-full px-3 py-1.5 border border-gray-300 rounded-xl">
+                </div>
+
+                <!-- Instant Courier Push Toggle -->
+                <div class="p-2.5 bg-blue-50/70 border border-blue-200/80 rounded-xl flex items-center justify-between gap-2">
+                    <label class="flex items-center gap-2 cursor-pointer text-xs font-bold text-blue-950">
+                        <input type="checkbox" id="adminMoPushCourier" class="w-4 h-4 rounded text-orange-600 focus:ring-orange-500">
+                        <span><i class="fa-solid fa-truck-fast text-blue-600 mr-1"></i> সেভ করে কুরিয়ারে বুক করুন (Instant Push)</span>
+                    </label>
+                    <select id="adminMoCourierProvider" class="px-2 py-1 text-[11px] font-bold rounded-lg border border-blue-300 bg-white text-blue-900 focus:outline-none">
+                        <option value="pathao" <?= ($moTenantId === 2) ? 'selected' : '' ?>>Pathao Aladdin</option>
+                        <option value="steadfast" <?= ($moTenantId !== 2) ? 'selected' : '' ?>>Steadfast Courier</option>
+                    </select>
                 </div>
 
                 <!-- Live Summary -->

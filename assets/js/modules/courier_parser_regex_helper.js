@@ -52,9 +52,10 @@
         if (explicitQty) return parseInt(explicitQty[1], 10);
         const mult = en.match(/(?:^|\s)(?:x|×)\s*(\d{1,2})(?:\s|[.,;।\-=]|$)/i);
         if (mult) return parseInt(mult[1], 10);
+        const m = en.match(/(?:^|\D)(\d{1,3})\s*(?:pcs?|pis|pieces?|পিস|পিচ|টি|টা|প্যাকেট|জোড়া|জোড়া|বক্স|সেট|packs?|boxes|sets?|pairs?)(?:\s|[.,;।\-=]|$)/i);
+        if (m) return parseInt(m[1], 10);
         if (/(?:diaper|pant|ডায়াপার|ডায়পার|ডায়াপার|dp|ডিপি)/i.test(en)) return 1;
-        const m = en.match(/(?:^|\D)(\d{1,3})\s*(?:টি|টা|প্যাকেট|জোড়া|জোড়া|বক্স|সেট|packs?|boxes|sets?|pairs?)(?:\s|[.,;।\-=]|$)/i);
-        return m ? parseInt(m[1], 10) : null;
+        return null;
     }
 
     const LOC_WORDS = 'district|jela|city|police\\s*station|thana|tana|upazila|union|village|market|area|post\\s*office|address|ঠিকানা|জেলা|থানা|উপজেলা|গ্রাম|বাজার|এলাকা';

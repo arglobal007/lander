@@ -14,6 +14,7 @@ require_once __DIR__ . '/../../../includes/helpers/bd_locations_helper.php';
 $empTenantId = (int)($employee['tenant_id'] ?? 1);
 $manualProducts = ManualOrderService::getProducts($pdo, $empTenantId);
 $empFbPages = ManualOrderService::getFbPages($pdo, $empTenantId, (int)($employee['id'] ?? 0));
+$empBranches = ManualOrderService::getBranches($pdo, $empTenantId);
 $allDistrictsThanas = function_exists('get_bd_districts_thanas') ? get_bd_districts_thanas() : (function_exists('bd_get_district_thanas') ? bd_get_district_thanas() : []);
 $allDistricts = !empty($allDistrictsThanas) ? array_keys($allDistrictsThanas) : [];
 ?>
@@ -110,8 +111,18 @@ $allDistricts = !empty($allDistrictsThanas) ? array_keys($allDistrictsThanas) : 
                 </div>
             </div>
 
-            <!-- Assigned Page, Facebook Page & Status -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <!-- Branch, Assigned Page, Facebook Page & Status -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div>
+                    <label for="moBranch" class="block font-bold text-gray-700 dark:text-gray-300 mb-1"><i class="fa-solid fa-warehouse text-amber-600 mr-1"></i>শাখা / ওয়্যারহাউস</label>
+                    <select id="moBranch" name="branch_id" class="w-full px-3 py-2 border border-gray-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-orange-400">
+                        <?php if (empty($empBranches)): ?>
+                        <option value="0">প্রধান শাখা (Main)</option>
+                        <?php else: foreach ($empBranches as $b): ?>
+                        <option value="<?= (int)$b['id'] ?>" <?= (!empty($b['is_default']) || ($empTenantId === 2 && str_contains(strtolower((string)$b['branch_code']), 'dhaka'))) ? 'selected' : '' ?>><?= htmlspecialchars($b['branch_name']) ?></option>
+                        <?php endforeach; endif; ?>
+                    </select>
+                </div>
                 <div>
                     <label for="moLandingPage" class="block font-bold text-gray-700 dark:text-gray-300 mb-1">ল্যান্ডিং পেজ / সোর্স</label>
                     <select id="moLandingPage" name="landing_page_id" class="w-full px-3 py-2 border border-gray-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-orange-400">
@@ -169,6 +180,18 @@ $allDistricts = !empty($allDistrictsThanas) ? array_keys($allDistrictsThanas) : 
             <div>
                 <label for="moNote" class="block font-bold text-gray-700 dark:text-gray-300 mb-1">বিশেষ নোট / নির্দেশনা (ঐচ্ছিক)</label>
                 <input type="text" id="moNote" name="note" autocomplete="off" placeholder="গ্রাহকের কোনো বিশেষ অনুরোধ থাকলে লিখুন..." class="w-full px-3 py-2 border border-gray-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-orange-400">
+            </div>
+
+            <!-- Instant Courier Push Toggle -->
+            <div class="p-2.5 bg-blue-50/80 dark:bg-slate-800/80 border border-blue-200/90 dark:border-slate-700 rounded-xl flex items-center justify-between gap-2">
+                <label class="flex items-center gap-2 cursor-pointer text-xs font-bold text-blue-950 dark:text-blue-200">
+                    <input type="checkbox" id="moPushCourier" class="w-4 h-4 rounded text-orange-600 focus:ring-orange-500">
+                    <span><i class="fas fa-truck-fast text-blue-600 dark:text-blue-400 mr-1"></i> সেভ করার সাথে সাথে কুরিয়ারে বুক করুন (Instant Push)</span>
+                </label>
+                <select id="moCourierProvider" class="px-2 py-1 text-[11px] font-bold rounded-lg border border-blue-300 dark:border-slate-600 bg-white dark:bg-slate-750 text-blue-900 dark:text-blue-100 focus:outline-none">
+                    <option value="pathao" <?= ($empTenantId === 2) ? 'selected' : '' ?>>Pathao Aladdin</option>
+                    <option value="steadfast" <?= ($empTenantId !== 2) ? 'selected' : '' ?>>Steadfast</option>
+                </select>
             </div>
         </div>
 

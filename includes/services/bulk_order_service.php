@@ -60,7 +60,7 @@ class BulkOrderService
     public static function getOptions(PDO $pdo, ?int $employeeId = null, ?int $tenantId = null): array
     {
         self::ensureSchema($pdo);
-        $products = []; $landingPages = []; $employees = []; $fbPages = [];
+        $products = []; $landingPages = []; $employees = []; $fbPages = []; $branches = [];
         $activeTenantId = self::resolveActiveTenant($pdo, $employeeId, $tenantId);
         $tCond = self::getTenantClause('', $activeTenantId);
 
@@ -85,9 +85,12 @@ class BulkOrderService
 
             require_once __DIR__ . '/manual_order_service.php';
             $fbPages = ManualOrderService::getFbPages($pdo, $activeTenantId, $employeeId);
+
+            require_once __DIR__ . '/branch_service.php';
+            $branches = BranchService::getAllBranches($pdo, $activeTenantId);
         } catch (Throwable) {}
 
-        return ['products' => $products, 'landing_pages' => $landingPages, 'employees' => $employees, 'fb_pages' => $fbPages];
+        return ['products' => $products, 'landing_pages' => $landingPages, 'employees' => $employees, 'fb_pages' => $fbPages, 'branches' => $branches, 'active_tenant_id' => $activeTenantId];
     }
 
     public static function parseAndEnrich(PDO $pdo, string $rawText, ?int $defaultProductId = null, ?int $employeeId = null, ?int $tenantId = null): array

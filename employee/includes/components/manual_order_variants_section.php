@@ -35,4 +35,12 @@ declare(strict_types=1);
         <button type="button" onclick="selectMoVariant('3M+6L', this)" class="mo-size-pill diaper-pill px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 text-amber-900 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800 font-bold transition shadow-2xs">3M+6L</button>
         <button type="button" onclick="selectMoVariant('2L+1XL', this)" class="mo-size-pill diaper-pill px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 text-amber-900 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800 font-bold transition shadow-2xs">2L+1XL</button>
     </div>
+    <!-- 1-Tap Quick Diaper Pack Presets -->
+    <div class="flex items-center gap-1.5 flex-wrap pt-1 text-[11px] border-t border-amber-200/60 dark:border-slate-700/80">
+        <span class="text-amber-800 dark:text-amber-400 font-extrabold shrink-0"><i class="fas fa-bolt text-amber-500 mr-1"></i>ডায়াপার প্যাক:</span>
+        <button type="button" onclick="applyEmployeeDiaperPack(3, 500)" class="px-2.5 py-1 rounded-lg bg-amber-100/70 dark:bg-amber-950/50 hover:bg-amber-200 text-amber-950 dark:text-amber-200 border border-amber-300 dark:border-amber-800 font-black transition shadow-2xs">৩ পিস (৳৫০০)</button>
+        <button type="button" onclick="applyEmployeeDiaperPack(4, 650)" class="px-2.5 py-1 rounded-lg bg-amber-100/70 dark:bg-amber-950/50 hover:bg-amber-200 text-amber-950 dark:text-amber-200 border border-amber-300 dark:border-amber-800 font-black transition shadow-2xs">৪ পিস (৳৬৫০)</button>
+        <button type="button" onclick="applyEmployeeDiaperPack(5, 800)" class="px-2.5 py-1 rounded-lg bg-amber-100/70 dark:bg-amber-950/50 hover:bg-amber-200 text-amber-950 dark:text-amber-200 border border-amber-300 dark:border-amber-800 font-black transition shadow-2xs">৫ পিস (৳৮০০)</button>
+        <button type="button" onclick="applyEmployeeDiaperPack(6, 900)" class="px-2.5 py-1 rounded-lg bg-amber-100/70 dark:bg-amber-950/50 hover:bg-amber-200 text-amber-950 dark:text-amber-200 border border-amber-300 dark:border-amber-800 font-black transition shadow-2xs">৬ পিস (৳৯০০)</button>
+    </div>
 </div>

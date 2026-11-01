@@ -11,6 +11,8 @@ $products = $wizardOptions['products'] ?? [];
 $landingPages = $wizardOptions['landing_pages'] ?? [];
 $employees = $wizardOptions['employees'] ?? [];
 $fbPages = $wizardOptions['fb_pages'] ?? [];
+$branches = $wizardOptions['branches'] ?? [];
+$activeTenantId = (int)($wizardOptions['active_tenant_id'] ?? (function_exists('baby_katha_current_tenant_id') ? baby_katha_current_tenant_id() : 1));
 require_once dirname(__DIR__) . '/helpers/bd_locations_helper.php';
 $wizardDistrictsMap = function_exists('bd_get_district_thanas') ? bd_get_district_thanas() : [];
 $wizardDistricts = array_keys($wizardDistrictsMap);

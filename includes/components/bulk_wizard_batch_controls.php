@@ -9,7 +9,7 @@ declare(strict_types=1);
 ?>
 <!-- 2. Global Batch Controls Bar -->
 <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
-    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-7 gap-3">
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-3">
         <div>
             <label for="batchEmployee" class="block text-[11px] font-bold text-slate-600 uppercase mb-1"><i class="fa-solid fa-user-tie text-indigo-600 mr-1"></i> এমপ্লয়ি</label>
             <select id="batchEmployee" aria-label="এমপ্লয়ি নির্বাচন" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-2.5 py-2 text-xs font-semibold text-slate-800 focus:border-orange-500 focus:bg-white focus:outline-none">
@@ -63,6 +63,16 @@ declare(strict_types=1);
             </div>
         </div>
         <div>
+            <label for="batchBranch" class="block text-[11px] font-bold text-slate-600 uppercase mb-1"><i class="fa-solid fa-warehouse text-amber-600 mr-1"></i> শাখা / ওয়্যারহাউস</label>
+            <select id="batchBranch" aria-label="শাখা নির্বাচন" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-2.5 py-2 text-xs font-semibold text-slate-800 focus:border-orange-500 focus:bg-white focus:outline-none">
+                <?php if (empty($branches)): ?>
+                <option value="0">প্রধান শাখা (Main)</option>
+                <?php else: foreach ($branches as $br): ?>
+                <option value="<?= (int)$br['id'] ?>" <?= (!empty($br['is_default']) || ((int)($activeTenantId ?? 1) === 2 && str_contains(strtolower((string)$br['branch_code']), 'dhaka'))) ? 'selected' : '' ?>><?= htmlspecialchars((string)$br['branch_name']) ?></option>
+                <?php endforeach; endif; ?>
+            </select>
+        </div>
+        <div>
             <label for="batchDefaultProduct" class="block text-[11px] font-bold text-slate-600 uppercase mb-1"><i class="fa-solid fa-box-open text-orange-500 mr-1"></i> প্রোডাক্ট *</label>
             <select id="batchDefaultProduct" aria-label="ডিফল্ট প্রোডাক্ট" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-2.5 py-2 text-xs font-semibold text-slate-800 focus:border-orange-500 focus:bg-white focus:outline-none">
                 <option value="0" data-price="0">-- অটো-শনাক্ত --</option>
@@ -81,8 +91,8 @@ declare(strict_types=1);
         <div>
             <label for="batchCourierProvider" class="block text-[11px] font-bold text-slate-600 uppercase mb-1"><i class="fa-solid fa-truck-fast text-blue-600 mr-1"></i> কুরিয়ার</label>
             <select id="batchCourierProvider" aria-label="কুরিয়ার পার্টনার" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-2.5 py-2 text-xs font-semibold text-slate-800 focus:border-orange-500 focus:bg-white focus:outline-none">
-                <option value="steadfast">Steadfast Courier</option>
-                <option value="pathao">Pathao Aladdin</option>
+                <option value="steadfast" <?= ((int)($activeTenantId ?? 1) !== 2) ? 'selected' : '' ?>>Steadfast Courier</option>
+                <option value="pathao" <?= ((int)($activeTenantId ?? 1) === 2) ? 'selected' : '' ?>>Pathao Aladdin</option>
             </select>
         </div>
         <div>

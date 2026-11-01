@@ -37,6 +37,7 @@
     const NOTE_HINT_RE = new RegExp('(বিকাশ|নগদ|রকেট|অগ্রিম|পেমেন্ট|পেইড|পরিশোধ|bkash|nagad|advance|paid|কালার|রঙ|রং|সাইজ|অফিস\\s*টাইম|ডেলিভারি|delivery|কল\\s*(?:করে|করলে)?\\s*দিবেন|ফোন\\s*(?:করে|করলে)?\\s*দিবেন|দেখে\\s*(?:শুনে)?\\s*টাকা|সাবধানে|বক্স\\s*খোলা|' + BOUNDARY_PRE + '(?:' + COLOR_LIST + ')' + BOUNDARY_POST + '|\\b(?:size\\s*[:=-]?\\s*)?(?:free\\s*size|small|medium|large|extra\\s*large|xs|s|m|l|xl|xxl|xxxl|\\d{1,2}\\s*(?:inch|ইঞ্চি|মাস|বছর|months|years))\\b)', 'i');
     const NOTE_LINE_RE = /^\s*(?:note|নোট|মন্তব্য|n\.?\s*b\.?)\s*[:：\-–—.]/i;
     const PROD_LABEL_RE = /^\s*(?:product|পণ্য|আইটেম|item|মালামাল|মাল|প্রোডাক্ট)\s*[:：\-=]\s*/i;
+    const WA_HEADER_RE = /^\[\d{1,2}[\/\-\.]\d{1,2}(?:[\/\-\.]\d{2,4})?,?\s*\d{1,2}:\d{2}(?::\d{2})?(?:\s*[AaPp][Mm])?\]\s*(?:[^:\n]+:\s*)?/i;
     const INLINE_LABEL_WORDS = `name|নাম|mobile|phone|ফোন|backup|বিকল্প|address|ঠিকানা|amount|টাকা|cod|দাম|মূল্য|product|পণ্য|প্রোডাক্ট|আইটেম|item|${LOC_WORDS}`;
     const INLINE_LABEL_SPLIT_RE = new RegExp(`(?:^|[\\s,;।])((?:${INLINE_LABEL_WORDS})\\s*(?:\\([^)]*\\))?\\s*[:：\\-=])`, 'gi');
 
@@ -88,8 +89,9 @@
             const currentHasPhone = currentLines.length > 0 && extractPhones(currentLines.join('\n')).length > 0;
             const isNumberedOrder = /^(?:order|অর্ডার|পার্সেল|parcel|\d+[\.\)\-:]|[১-৯]+[\.\)\-:])/i.test(line);
             const isExplicitName = /^(?:name|নাম|গ্রাহক|কাস্টমার)\s*[:：\-=]/i.test(line);
+            const isWhatsAppHeader = WA_HEADER_RE.test(line);
 
-            if (currentLines.length > 0 && ((linePhones.length > 0 && currentHasPhone) || isNumberedOrder || (isExplicitName && currentHasPhone))) {
+            if (currentLines.length > 0 && ((linePhones.length > 0 && currentHasPhone) || isNumberedOrder || (isExplicitName && currentHasPhone) || (isWhatsAppHeader && currentHasPhone))) {
                 blocks.push(currentLines.join('\n'));
                 currentLines = [line];
             } else {
@@ -103,8 +105,17 @@
     }
 
     const ADDR_HINTS = /(রোড|বাড়ি|হোল্ডিং|ফ্ল্যাট|বাজার|পাড়া|গ্রাম|থানা|উপজেলা|জেলা|ঢাকা|চট্টগ্রাম|খুলনা|বরিশাল|রাজশাহী|রংপুর|সিলেট|ময়মনসিংহ|road|house|holding|flat|bazar|thana|district|dhaka|ctg)/i;
-    const PRODUCT_LINE_RE = /(\b(?:pcs?|pis|piece|pieces|pack|packet|packs|set|combo|box|bottle|jar|kg|gm|gram|ml|ltr|size|pant|pants|diaper|daiper|diper|daipar|dayaper|dp|napkin|oil|cream|soap|shampoo|lotion|powder|tshirt|shirt|panjabi|saree|kurti|honey|pillow|balis|methi|gain|iqra|book|blanket|bed|sheet|bedsheet)\b|পিস|পিসিস|টা|টি|সাইজ|সেট|কম্বো|তেল|ক্রিম|সাবান|প্যান্ট|ডায়াপার|ডায়াপার|ডায়পার|ডিপি|বালিশ|মধু|শাড়ি|পাঞ্জাবি|মেথি|গেইন|ইকরা|বই|কম্বল|বেডশিট|চাদর|বেড|মশারি|প্রোডাক্ট|পণ্য|আইটেম)/i;
-    const looksLikeAddress = line => !NOTE_LINE_RE.test(line) && (ADDR_HINTS.test(line) || (line.match(/,/g) || []).length >= 2 || (line.length >= 25 && !extractPhones(line).length && extractAmount(line) === null));
+    const EN_PROD_RE = '\\b(?:pcs?|pis|piece|pieces|pack|packet|packs|set|combo|box|bottle|jar|kg|gm|gram|ml|ltr|size|pant|pants|diaper|daiper|diper|daipar|dayaper|dp|napkin|oil|cream|soap|shampoo|lotion|powder|tshirt|shirt|panjabi|saree|kurti|honey|pillow|balis|methi|gain|iqra|book|blanket|bed|sheet|bedsheet)\\b';
+    const BN_PROD_WORDS = 'পিস|পিসিস|সাইজ|সেট|কম্বো|তেল|ক্রিম|সাবান|প্যান্ট|ডায়াপার|ডায়াপার|ডায়পার|ডিপি|বালিশ|মধু|শাড়ি|পাঞ্জাবি|মেথি|গেইন|ইকরা|বই|কম্বল|বেডশিট|চাদর|বেড|মশারি|প্রোডাক্ট|পণ্য|আইটেম';
+    const BN_CLASSIFIERS = '(?:[০-৯0-9]+\\s*)?(?:টা|টি)';
+    const PRODUCT_LINE_RE = new RegExp(`${EN_PROD_RE}|${BOUNDARY_PRE}(?:${BN_PROD_WORDS}|${BN_CLASSIFIERS})${BOUNDARY_POST}`, 'i');
+    const looksLikeAddress = line => {
+        if (NOTE_LINE_RE.test(line)) return false;
+        if (ADDR_HINTS.test(line)) return true;
+        const geoEngine = (root && root.BDGeoIntelligence) || (typeof require === 'function' ? require('./bd_geo_intelligence.js') : null);
+        if (geoEngine && typeof geoEngine.resolveLocation === 'function' && geoEngine.resolveLocation(line).matched) return true;
+        return (line.match(/,/g) || []).length >= 2 || (line.length >= 25 && !extractPhones(line).length && extractAmount(line) === null);
+    };
     const looksLikeName = line => !COLOR_WORDS_RE.test(line.trim()) && !extractPhones(line).length && extractAmount(line) === null && extractBareAmount(line) === null && !looksLikeAddress(line) && line.length <= 60 && line.trim().split(/\s+/).length <= 6 && /[A-Za-zঀ-৿]/.test(line);
 
     const KNOWN_COLORS_RE = new RegExp(BOUNDARY_PRE + '(' + COLOR_LIST + ')' + BOUNDARY_POST, 'i');
@@ -112,7 +123,7 @@
 
     function extractSizeAndColor(text) {
         let size = '', color = '';
-        const t = text || '';
+        const t = (text || '').replace(new RegExp(WA_HEADER_RE.source, 'gmi'), '');
         const bnSizeMap = {'এম':'M','এল':'L','এক্সএল':'XL','এক্সেল':'XL','ডাবল এক্সেল':'XXL','এক্সএক্সএল':'XXL','স্মল':'S','এস':'S'};
         const sl = t.match(/(?:সাইজ|size)\s*[:：=\-]?\s*([^\n\r,|;।]+)/i);
         if (sl && sl[1].trim()) {
@@ -142,7 +153,7 @@
 
     function parseSingleParcel(rawBlock, idx) {
         const exploded = explodeInlineLabels(rawBlock.trim());
-        const lines = exploded.split('\n').map(l => l.trim()).filter(Boolean);
+        const lines = exploded.split('\n').map(l => l.replace(WA_HEADER_RE, '').trim()).filter(Boolean);
         const phones = extractPhones(exploded);
         const primaryPhone = phones[0] || '', secondaryPhone = phones[1] || '';
         let amount = 0, quantity = 1, customerName = '', product = '';
@@ -185,7 +196,7 @@
             }
             const lineAmt = extractAmount(l);
             if (lineAmt !== null) {
-                let p = bnToEnDigits(l).replace(MONEY_RE, '').replace(/(?:৳|tk\.?|taka|টাকা|\/-|\bcod\b|মূল্য|দাম|price|amount|total)\s*[:：\-=]?\s*/gi, '').trim();
+                let p = bnToEnDigits(l).replace(MONEY_RE, '').replace(/(?:৳|tk\.?|taka|টাকা|\/-|\bcod\b|মূল্য|দাম|বিল|bill|টোটাল|price|amount|total)\s*[:：\-=]?\s*/gi, '').trim();
                 if (lineAmt) p = p.replace(new RegExp('(?:^|[\\s:=,-])' + lineAmt + '(?:[\\s:=,-]|$)', 'g'), ' ').trim();
                 p = p.replace(/[-:,=]+/g, ' ').replace(/\s{2,}/g, ' ').trim();
                 if (p.length >= 2) {

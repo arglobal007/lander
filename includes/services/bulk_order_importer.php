@@ -33,8 +33,31 @@ class BulkOrderImporter
         $employeeId = !empty($batchMeta['assigned_employee_id']) ? (int)$batchMeta['assigned_employee_id'] : (($actor['type'] ?? '') === 'employee' ? (int)($actor['id'] ?? 0) : null);
         if ($employeeId === 0) $employeeId = null;
         $defaultStatus = !empty($batchMeta['default_status']) ? trim((string)$batchMeta['default_status']) : (!empty($batchMeta['status']) ? trim((string)$batchMeta['status']) : 'processing');
-        $courierProvider = strtolower(trim((string)($batchMeta['courier_provider'] ?? 'steadfast')));
+        $defaultCourier = ($tenantId === 2) ? 'pathao' : 'steadfast';
+        $courierProvider = !empty($batchMeta['courier_provider']) ? strtolower(trim((string)$batchMeta['courier_provider'])) : $defaultCourier;
         $batchCode = 'BAT-' . date('Ymd-His') . '-' . mt_rand(100, 999);
+
+        $branchId = !empty($batchMeta['branch_id']) ? (int)$batchMeta['branch_id'] : null;
+        $branchCode = null;
+        if ($branchId !== null && $branchId > 0) {
+            try {
+                $bStmt = $pdo->prepare("SELECT id, branch_code FROM business_branches WHERE id = ? AND {$tCond} LIMIT 1");
+                $bStmt->execute([$branchId]);
+                $bRow = $bStmt->fetch(PDO::FETCH_ASSOC);
+                if ($bRow) $branchCode = (string)($bRow['branch_code'] ?? '');
+                else $branchId = null;
+            } catch (Throwable) { $branchId = null; }
+        }
+        if ($branchId === null) {
+            try {
+                require_once __DIR__ . '/branch_service.php';
+                $defB = BranchService::getDefaultBranch($pdo, $tenantId);
+                if ($defB) {
+                    $branchId = (int)$defB['id'];
+                    $branchCode = (string)($defB['branch_code'] ?? '');
+                }
+            } catch (Throwable) {}
+        }
 
         $sourceFilename = 'bulk_wizard'; $sourceLabel = 'মেগা বাল্ক পেস্ট';
         if ($landingPageId !== null && $landingPageId > 0) {
@@ -49,7 +72,7 @@ class BulkOrderImporter
             $sourceFilename = 'FB: ' . $fbPageName; $sourceLabel = 'FB: ' . $fbPageName;
         }
 
-        $orderStmt = $pdo->prepare("INSERT INTO orders (tenant_id, order_number, customer_name, customer_phone, shipping_address, billing_address, total_amount, status, source_landing_page_id, source_filename, access_token, assigned_employee_id, fb_page_id, fb_page_name, courier_provider) VALUES (:tenant_id, :order_number, :customer_name, :customer_phone, :shipping_address, :billing_address, :total_amount, :status, :lp_id, :source_filename, :access_token, :emp_id, :fb_page_id, :fb_page_name, :courier_provider)");
+        $orderStmt = $pdo->prepare("INSERT INTO orders (tenant_id, branch_id, branch_code, order_number, customer_name, customer_phone, shipping_address, billing_address, total_amount, status, source_landing_page_id, source_filename, access_token, assigned_employee_id, fb_page_id, fb_page_name, courier_provider) VALUES (:tenant_id, :branch_id, :branch_code, :order_number, :customer_name, :customer_phone, :shipping_address, :billing_address, :total_amount, :status, :lp_id, :source_filename, :access_token, :emp_id, :fb_page_id, :fb_page_name, :courier_provider)");
         $itemStmt = $pdo->prepare("INSERT INTO order_items (order_id, product_id, quantity, price_per_unit) VALUES (:order_id, :product_id, :quantity, :price_per_unit)");
         $noteStmt = $pdo->prepare("INSERT INTO order_notes (order_id, admin_id, note, created_at) VALUES (:order_id, :admin_id, :note, NOW())");
         $createdCount = 0; $skippedCount = 0; $failedCount = 0; $createdOrders = [];
@@ -78,7 +101,8 @@ class BulkOrderImporter
                 $pdo->beginTransaction();
                 $tempNum = 'AR-' . time() . '-' . mt_rand(100, 999);
                 $orderStmt->execute([
-                    'tenant_id' => $tenantId, 'order_number' => $tempNum, 'customer_name' => $name !== '' ? $name : 'সম্মানিত গ্রাহক',
+                    'tenant_id' => $tenantId, 'branch_id' => $branchId, 'branch_code' => $branchCode,
+                    'order_number' => $tempNum, 'customer_name' => $name !== '' ? $name : 'সম্মানিত গ্রাহক',
                     'customer_phone' => $phone, 'shipping_address' => $fullAddress, 'billing_address' => $address,
                     'total_amount' => number_format($amount, 2, '.', ''), 'status' => ($defaultStatus === 'push_courier') ? 'processing' : $defaultStatus,
                     'lp_id' => $landingPageId, 'source_filename' => $sourceFilename, 'access_token' => bin2hex(random_bytes(24)),

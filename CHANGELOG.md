@@ -4,6 +4,56 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
+## [3.810.0] - 2026-11-01 - Complete Single & Mega Bulk Order Entry Architecture Modernization (Phases 1-4)
+
+### Core Multi-Branch & Courier Routing Architecture (Phase 1)
+- **Database Schema Alignment (`orders.branch_id`, `orders.branch_code`)**:
+  - Enhanced `ManualOrderService::createOrder()` and `BulkOrderImporter::importBatch()` to automatically persist `branch_id` and `branch_code`.
+  - Added dynamic fallback to the tenant's default active branch via `BranchService::getDefaultBranch()`.
+  - Enforced tenant courier provider awareness (Misty Rani Shop defaults to `pathao`, KhajuraBazar defaults to `steadfast`).
+- **UI Branch & Store Selectors**:
+  - Added "শাখা / ওয়্যারহাউস" selector to Single Order Entry Modals in both Admin (`manual_order_modal.php`) and Employee Workspace (`manual_order_modal.php`), auto-selected to Dhaka for Misty Rani Shop (`tenant_id = 2`).
+  - Added Branch Selector dropdown into the Mega Bulk Wizard batch controls bar (`bulk_wizard_batch_controls.php`), passing `branch_id` via `getBatchConfig()` in `bulk_orders.js`.
+
+### Client-Side Zero-Latency Parser Intelligence (Phase 2)
+- **Eliminated Hardcoded Diaper Quantity Bug (`courier_parser_regex_helper.js`)**:
+  - Removed premature `return 1` for diapers and expanded quantity regex to detect units: `pcs`, `pis`, `pieces`, `পিস`, `পিচ`, `টি`, `টা`, `প্যাকেট`, `boxes`.
+  - Input lines such as `3 Pcs Pant Diaper` or `4 Pcs Pant Diaper` now accurately parse to quantities 3 and 4 instead of 1.
+- **WhatsApp Timestamp & Header Stripping Engine (`courier_bulk_deterministic_parser.js`)**:
+  - Added `WA_HEADER_RE` regex to strip raw WhatsApp headers like `[11/1, 17:41] Misty Rani Shop: Rana` to cleanly extract customer name `"Rana"`.
+  - Pre-cleans text in `extractSizeAndColor` to eliminate false shoe-size detection from WhatsApp timestamps (e.g., minute `41` from `17:41` colliding with size 41).
+  - Enhanced `splitParcelBlocks` to treat WhatsApp headers as explicit parcel boundaries.
+
+### Fast 1-Tap Diaper Pack & Size Presets (Phase 3)
+- Added 1-click diaper pack buttons to Admin and Employee Single Entry modals:
+  - `৩ পিস (৳৫০০)`, `৪ পিস (৳৬৫০)`, `৫ পিস (৳৮০০)`, `৬ পিস (৳৯০০)` with automatic unit price and total recalculation.
+  - Quick size selector buttons: `S`, `M`, `L`, `XL`, `XXL`.
+
+### Instant Courier Push on Save (Phase 4)
+- Added `[✓] সেভ করার সাথে সাথে কুরিয়ারে বুক করুন (Instant Push)` toggle with courier provider selection in both Admin and Employee Single Entry forms.
+- Dispatches immediately via `CourierDispatchService::pushOrderToCourier()` and transitions status to `courier` upon save.
+
+
+
+## [3.808.0] - 2026-10-31 - Abu Hurayra 6 Head Pillow Orders Entry & Jashore Store Pathao Dispatch
+
+### Order Operations & Logistics Automation (Abu Hurayra Batch)
+- **Batch Order Ingestion & Assignee Locking**:
+  - Employee: `ABU HURAYRA` (ID: 21) | Tenant: 2 (`Misty Rani Shop`) | Landing Page: `misty-baby-head-pellow-690.php` (ID: 161).
+  - Hub: `Misty Rani Shop(Jashore)` (`store_id = 258728`).
+  - Total COD Value: ৳4,650.00 across 6 parcels.
+- **100% Pathao Delivery Booking (6/6 Parcels Dispatched)**:
+  - **#AR-1007446 (Mohima - 01607709596)**: Kachua, Chandpur (City: 8, Zone: 566) | Balis-1 | ৳800.00 | Consignment: `DM311026Y7SNYZ` | Fee: ৳120
+  - **#AR-1006913 (সাহাব উদ্দিন - 01949101493)**: Golapganj, Sylhet (City: 3, Zone: 615) | Balis-1 (Pink, Note: T) | ৳750.00 | Consignment: `DM311026JGEEQ4` | Fee: ৳120
+  - **#AR-1006849 (Samsul - 01715491374)**: Kaliganj, Gazipur (City: 22, Zone: 715) | Balis-1 (Pink, Note: T) | ৳750.00 | Consignment: `DM311026KWFKTJ` | Fee: ৳110
+  - **#AR-1007044 (Parvez Kamal - 01618672167)**: Vatiary / Sitakundu, Chittagong (City: 2, Zone: 1026) | Balis-1 (Pink) | ৳800.00 | Consignment: `DM31102699ECSV` | Fee: ৳120
+  - **#AR-1007102 (মোঃ ফরিদুল ইসলাম ফরিদ - 01788449267)**: Birganj, Dinajpur (City: 35, Zone: 811) | Balis-1 (Pink) | ৳800.00 | Consignment: `DM311026S3WNZD` | Fee: ৳120
+  - **#AR-1007179 (md.Anowar - 01728504332)**: Dhamrai, Dhaka (City: 1, Zone: 1744) | Balis-1 (White) | ৳750.00 | Consignment: `DM311026JASUYQ` | Fee: ৳110
+- **Database & Dispatch Audit**:
+  - All 6 orders transitioned to `status = 'courier'`, `courier_status = 'waiting for pickup'`.
+  - Dispatches logged in `courier_dispatch_logs` under actor `Abu Hurayra (Balis Push - Jashore Hub)`.
+
+
 ## [3.804.0] - 2026-10-31 - Master Date Range Zero-Latency Sync & Duplicate Order Exemption Engine (Phase 528)
 
 ### Orders Hub Date Filtering & Duplicate Lifecycle Resilience

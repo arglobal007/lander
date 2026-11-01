@@ -92,6 +92,17 @@ function onAdminMoPhoneInput(phone) {
     }
 }
 
+function applyAdminDiaperPack(pcs, price) {
+    const targetRow = document.querySelector('#adminMoProductRows .admin-mo-row');
+    if (targetRow) {
+        const qtyEl = targetRow.querySelector('.admin-mo-qty');
+        const prEl = targetRow.querySelector('.admin-mo-pr');
+        if (qtyEl) qtyEl.value = pcs;
+        if (prEl) prEl.value = (price / pcs).toFixed(2);
+        recalcAdminMoTotal();
+    }
+}
+
 function submitAdminManualOrder() {
     let phone = document.getElementById('adminMoPhone')?.value?.trim().replace(/\D+/g, '') || '';
     if (phone.length === 13 && phone.startsWith('880')) {
@@ -125,6 +136,9 @@ function submitAdminManualOrder() {
         source_landing_page_id: Number(document.getElementById('adminMoLandingPage')?.value || 0),
         fb_page_id: Number(document.getElementById('adminMoFbPage')?.value || 0),
         assigned_employee_id: Number(document.getElementById('adminMoEmployee')?.value || 0),
+        branch_id: Number(document.getElementById('adminMoBranch')?.value || 0),
+        push_courier: Boolean(document.getElementById('adminMoPushCourier')?.checked),
+        courier_provider: document.getElementById('adminMoCourierProvider')?.value || 'pathao',
         status: document.getElementById('adminMoStatus')?.value || 'processing',
         shipping_charge: Number(document.getElementById('adminMoShipping')?.value || 0),
         discount_amount: Number(document.getElementById('adminMoDiscount')?.value || 0),

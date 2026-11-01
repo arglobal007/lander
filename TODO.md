@@ -4,6 +4,23 @@
 > **Operational Protocol (On-Demand Courier Push):**
 > সকল নতুন বা অতিরিক্ত অর্ডার প্রথমে সংশ্লিষ্ট কর্মীর অধীনে সিস্টেমে সঠিকভাবে এন্ট্রি হয়ে `confirmed` / `processing` অবস্থায় সংরক্ষিত থাকবে। ব্যবহারকারী যতক্ষণ না স্পষ্টভাবে "পুশ কর" বা "পুশ করে দে" নির্দেশ দেবেন, ততক্ষণ কোনো অর্ডার সরাসরি কুরিয়ারে পুশ বা বুকিং করা হবে না। ব্যবহারকারীর মৌখিক নির্দেশের পরই কেবল নির্ধারিত হাবে পাঠাও/কুরিয়ার বুকিং সম্পন্ন হবে।
 
+## Phase 535: Complete Single & Mega Bulk Order Entry Architecture Modernization (v3.810.0) [COMPLETED]
+- [x] **Branch & Courier Database Schema Routing (`manual_order_service.php`, `bulk_order_importer.php`)**:
+  - Saved `branch_id` and `branch_code` into `orders` table across all manual and bulk entries.
+  - Automatically resolved default active branch via `BranchService::getDefaultBranch()` if not specified.
+  - Aligned default courier provider per shop (Pathao for Tenant 2, Steadfast for Tenant 1).
+- [x] **Zero-Latency Parser Intelligence (`courier_parser_regex_helper.js`, `courier_bulk_deterministic_parser.js`)**:
+  - Eliminated hardcoded `return 1` for diapers; accurately detects `3 Pcs`, `4 Pcs`, `6 Pcs`.
+  - Added WhatsApp timestamp & header stripper (`WA_HEADER_RE`) for customer names.
+  - Fixed false-positive shoe size collision (`17:41` minute detected as size 41) in `extractSizeAndColor`.
+- [x] **UI Branch Selectors & 1-Tap Diaper Pack Presets**:
+  - Added "শাখা / ওয়্যারহাউস" dropdown to Admin & Employee Single Entry and Bulk Entry controls.
+  - Added 1-click diaper pack buttons (`3 Pcs ৳500`, `4 Pcs ৳650`, `5 Pcs ৳800`, `6 Pcs ৳900`) and quick size buttons (`S`, `M`, `L`, `XL`, `XXL`).
+- [x] **Instant Courier Dispatch on Save**:
+  - Added optional 1-click `[✓] সেভ করেই কুরিয়ারে বুক করুন (Instant Push)` toggle.
+
+
+
 ## Phase 528: Master Date Range Zero-Latency Sync & Duplicate Order Exemption Engine (v3.804.0) [COMPLETED]
 - [x] **Zero-Latency Date Range Switching (`employee_breakdown_filter.js` - 296 lines)**:
   - Calculated Dhaka time dates client-side for `today`, `yesterday`, and `7days` ranges.

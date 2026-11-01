@@ -123,6 +123,17 @@ function recalcManualOrderTotal() {
     return total;
 }
 
+function applyEmployeeDiaperPack(pcs, price) {
+    const targetRow = document.querySelector('#moProductRows .mo-item-row');
+    if (targetRow) {
+        const qtyEl = targetRow.querySelector('.mo-prod-qty');
+        const prEl = targetRow.querySelector('.mo-prod-price');
+        if (qtyEl) qtyEl.value = pcs;
+        if (prEl) prEl.value = (price / pcs).toFixed(2);
+        recalcManualOrderTotal();
+    }
+}
+
 function submitManualOrder() {
     const name = document.getElementById('moCustomerName')?.value?.trim() || '';
     let phone = (document.getElementById('moCustomerPhone')?.value?.trim() || '').replace(/\D+/g, '');
@@ -149,6 +160,9 @@ function submitManualOrder() {
         csrf_token: csrf, customer_name: name, customer_phone: phone, shipping_address: address,
         district: getVal('moDistrict'), thana: getVal('moThana'),
         landing_page_id: Number(getVal('moLandingPage') || 0), fb_page_id: Number(getVal('moFbPage') || 0),
+        branch_id: Number(getVal('moBranch') || 0),
+        push_courier: Boolean(document.getElementById('moPushCourier')?.checked),
+        courier_provider: getVal('moCourierProvider') || 'pathao',
         status: getVal('moStatus') || 'processing', size: getVal('moSize'), color: getVal('moColor'),
         shipping_charge: Number(getVal('moShippingCharge') || 0), discount_amount: Number(getVal('moDiscount') || 0),
         note: getVal('moNote'), items
