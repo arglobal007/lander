@@ -162,9 +162,16 @@
 
                 // Thana Options
                 let thanaOpts = '<option value="">-- থানা --</option>';
+                let thanaSelected = false;
                 currentThanas.forEach(t => {
-                    thanaOpts += `<option value="${escapeHtml(t)}" ${(r.thana === t || (!r.thana && t === 'সদর')) ? 'selected' : ''}>${escapeHtml(t)}</option>`;
+                    const isSel = (r.thana === t || (r.thana && (t.includes(r.thana) || r.thana.includes(t))));
+                    if (isSel) thanaSelected = true;
+                    thanaOpts += `<option value="${escapeHtml(t)}" ${isSel ? 'selected' : ''}>${escapeHtml(t)}</option>`;
                 });
+                if (!thanaSelected && r.district) {
+                    thanaOpts = thanaOpts.replace(`value="সদর"`, `value="সদর" selected`);
+                    r.thana = 'সদর';
+                }
 
                 html += `
                 <tr class="transition ${rowBg}" id="row_tr_${i}">

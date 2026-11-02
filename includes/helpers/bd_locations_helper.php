@@ -83,10 +83,11 @@ if (!function_exists('resolve_bd_location')) {
     function resolve_bd_location(string $rawText): array
     {
         $norm = static function(string $s): string {
+            $t = preg_replace('/bajar\b/iu', 'bazar', preg_replace('/gonj\b/iu', 'ganj', mb_strtolower($s, 'UTF-8')));
             $r = str_replace(
                 ['ঁ', 'য়', 'য়', 'ড়', 'ড়', 'ঢ়', 'ঢ়', 'ী', 'ূ', 'ণ', 'ষ', 'শ', 'িয়'],
                 ['',  'য', 'য', 'র', 'র', 'র', 'র', 'ি', 'ু', 'ন', 'স', 'স', 'িয'],
-                mb_strtolower($s, 'UTF-8')
+                (string)$t
             );
             return trim(preg_replace('/[\s\-_.,;:|\/\\\\]+/u', ' ', $r));
         };

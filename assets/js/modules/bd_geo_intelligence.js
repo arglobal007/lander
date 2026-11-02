@@ -87,7 +87,8 @@
     const ALL_DISTRICTS = Object.keys(GEO_MAP);
 
     const norm = function (s) {
-        return (s || '').toLowerCase().replace(/[ঁ]/g, '').replace(/য়/g, 'য').replace(/য়/g, 'য')
+        const t = (s || '').toLowerCase().replace(/gonj\b/g, 'ganj').replace(/bajar\b/g, 'bazar');
+        return t.replace(/[ঁ]/g, '').replace(/য়/g, 'য').replace(/য়/g, 'য')
             .replace(/ড়/g, 'র').replace(/ড়/g, 'র').replace(/ঢ়/g, 'র').replace(/ঢ়/g, 'র')
             .replace(/ী/g, 'ি').replace(/ূ/g, 'ু').replace(/ণ/g, 'ন').replace(/ষ/g, 'স').replace(/শ/g, 'স')
             .replace(/[-_.,;:|/\\]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -142,7 +143,7 @@
         'tongi':'টঙ্গী','kaliakair':'কালিয়াকৈর','sreepur':'শ্রীপুর','kapasia':'কাপাসিয়া','joydebpur':'জয়দেবপুর',
         'siddhirganj':'সিদ্ধিরগঞ্জ','fatullah':'ফতুল্লা','rupganj':'রূপগঞ্জ','sonargaon':'সোনারগাঁও','araihazar':'আড়াইহাজার',
         'chilmari':'চিলমারী','rajibpur':'রাজিবপুর','rowmari':'রৌমারী','roumari':'রৌমারী','ulipur':'উলিপুর',
-        'chatkhil':'চাটখিল','begumganj':'বেগমগঞ্জ','senbagh':'সেনবাগ','choumuhani':'চৌমুহনী','chowmuhani':'চৌমুহনী','kaptai':'কাপ্তাই','sadar':'সদর',
+        'chatkhil':'চাটখিল','begumganj':'বেগমগঞ্জ','senbagh':'সেনবাগ','choumuhani':'চৌমুহনী','chowmuhani':'চৌমুহনী','kaptai':'কাপ্তাই','sadar':'সদর','kachua':'কচুয়া','naria':'নড়িয়া',
         'hathazari':'হাটহাজারী','sitakunda':'সীতাকুণ্ড','patiya':'পটিয়া','boalkhali':'বোয়ালখালী',
         'chakaria':'চকরিয়া','teknaf':'টেকনাফ','ukhiya':'উখিয়া','ramu':'রামু','maheshkhali':'মহেশখালী','pekua':'পেকুয়া','kutubdia':'কুতুবদিয়া',
         'sreemangal':'শ্রীমঙ্গল','kulaura':'কুলাউড়া','kamalganj':'কমলগঞ্জ','barlekha':'বড়লেখা','juri':'জুড়ী','rajnagar':'রাজনগর',

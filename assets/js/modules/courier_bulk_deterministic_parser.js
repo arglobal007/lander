@@ -250,9 +250,13 @@
         let district = '', thana = '', district_en = '', thana_en = '';
         const geoEngine = (root && root.BDGeoIntelligence) || (typeof require === 'function' ? require('./bd_geo_intelligence.js') : null);
         if (geoEngine && typeof geoEngine.resolveLocation === 'function') {
-            const g = geoEngine.resolveLocation(address || exploded);
-            district = g.district || ''; thana = g.thana || '';
-            district_en = g.district_en || ''; thana_en = g.thana_en || '';
+            let g = geoEngine.resolveLocation(address);
+            if (!g.district && exploded) {
+                const fallbackG = geoEngine.resolveLocation(exploded);
+                if (fallbackG.district) g = fallbackG;
+            }
+            district = g.district || ''; thana = g.thana || 'সদর';
+            district_en = g.district_en || ''; thana_en = g.thana_en || 'Sadar';
         }
 
         let health = 'ready';
