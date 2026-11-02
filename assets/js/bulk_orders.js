@@ -8,9 +8,7 @@ const DRAFT_STORAGE_KEY = 'mr_bulk_mega_paste_v2', SEPARATOR = "\n\n------------
 let parsedBatchRows = [], currentFilterMode = 'all', currentProdFilter = 0;
 const getWizardApi = () => document.getElementById('bulkWizardRoot')?.dataset.api || 'api_bulk_orders.php';
 const toggleImportHistory = () => document.getElementById('historyDrawer')?.classList.toggle('hidden');
-
-const showWizardToast = (msg, type = 'success') => (window.BulkOrdersSubmitter?.showWizardToast || alert)(msg, type);
-const playSuccessChime = () => window.BulkOrdersSubmitter?.playSuccessChime?.();
+const showWizardToast = (msg, type = 'success') => (window.BulkOrdersSubmitter?.showWizardToast || alert)(msg, type), playSuccessChime = () => window.BulkOrdersSubmitter?.playSuccessChime?.();
 
 function switchEntryTab(tab) {
     const isSingle = (tab === 'single'), bS = document.getElementById('tabBtn_single'), bB = document.getElementById('tabBtn_bulk');
@@ -54,18 +52,14 @@ function autoSeparateMegaPaste() {
 }
 
 const BANGLISH_PROD_MAP = {
-    'balis': ['বালিশ', 'pillow', 'pellow', 'হেড গার্ড'], 'balish': ['বালিশ', 'pillow', 'pellow', 'হেড গার্ড'],
-    'pillow': ['বালিশ', 'pillow', 'pellow', 'হেড গার্ড'], 'pellow': ['বালিশ', 'pillow', 'pellow', 'হেড গার্ড'],
-    'diaper': ['ডায়াপার', 'ডায়াপার', 'ডায়পার', 'diaper', 'daiper', 'প্যান্ট', 'dp'], 'daiper': ['ডায়াপার', 'ডায়াপার', 'ডায়পার', 'dp'],
-    'diper': ['ডায়াপার', 'ডায়াপার', 'ডায়পার', 'dp'], 'dayaper': ['ডায়াপার', 'ডায়াপার', 'ডায়পার', 'dp'],
-    'dp': ['ডায়াপার', 'ডায়াপার', 'ডায়পার', 'প্যান্ট', 'diaper'], 'ডিপি': ['ডায়াপার', 'ডায়াপার', 'ডায়পার', 'প্যান্ট', 'diaper'],
-    'ডায়পার': ['diaper', 'ডায়াপার', 'ডায়াপার', 'প্যান্ট', 'dp'], 'pant': ['প্যান্ট', 'pant'],
-    'katha': ['কাথা', 'কাঁথা', 'nakshi'], 'oil': ['তেল', 'oil'], 'honey': ['মধু', 'honey'],
-    'methi': ['মেথি', 'methi'], 'gain': ['গেইন', 'gain master'], 'master': ['গেইন মাস্টার'],
-    'iqra': ['ইকরা', 'iqra'], 'book': ['বই', 'book', 'ইকরা'], 'blanket': ['কম্বল', 'blanket'],
-    'sheet': ['চাদর', 'bedsheet', 'বেডশিট', 'স্লিপিং', 'বেড'], 'bedsheet': ['চাদর', 'bedsheet', 'বেডশিট', 'স্লিপিং', 'বেড'],
-    'বেডশিট': ['চাদর', 'bedsheet', 'বেডশিট', 'স্লিপিং', 'বেড', 'মশারি'], 'বেড': ['বেড', 'bed', 'স্লিপিং', 'মশারি', 'চাদর'],
-    'bed': ['বেড', 'bed', 'স্লিপিং', 'মশারি', 'চাদর']
+    'balis': ['বালিশ', 'pillow', 'pellow', 'হেড গার্ড'], 'balish': ['বালিশ', 'pillow'], 'pillow': ['বালিশ', 'pillow'],
+    'diaper': ['ডায়াপার', 'ডায়াপার', 'ডায়পার', 'diaper', 'daiper', 'প্যান্ট', 'dp'], 'daiper': ['ডায়াপার', 'প্যান্ট', 'dp'],
+    'diper': ['ডায়াপার', 'dp'], 'dayaper': ['ডায়াপার', 'dp'], 'dp': ['ডায়াপার', 'প্যান্ট'], 'ডিপি': ['ডায়াপার', 'প্যান্ট'],
+    'ডায়পার': ['diaper', 'ডায়াপার', 'প্যান্ট', 'dp'], 'pant': ['প্যান্ট', 'pant'], 'katha': ['কাথা', 'কাঁথা', 'nakshi'],
+    'oil': ['তেল', 'oil'], 'honey': ['মধু', 'honey'], 'methi': ['মেথি', 'methi'], 'gain': ['গেইন', 'gain master'],
+    'master': ['গেইন মাস্টার'], 'iqra': ['ইকরা', 'iqra'], 'book': ['বই', 'book', 'ইকরা'], 'blanket': ['কম্বল', 'blanket'],
+    'sheet': ['চাদর', 'bedsheet', 'বেডশিট', 'স্লিপিং', 'বেড'], 'bedsheet': ['চাদর', 'bedsheet', 'বেডশিট'],
+    'বেডশিট': ['চাদর', 'bedsheet', 'মশারি'], 'বেড': ['বেড', 'bed', 'স্লিপিং', 'মশারি', 'চাদর'], 'bed': ['বেড', 'bed', 'স্লিপিং']
 };
 const EN_TO_BN_NUM = {'1':'১','2':'২','3':'৩','4':'৪','5':'৫','6':'৬'};
 
@@ -164,17 +158,16 @@ function parseMegaBatch() {
                 if (m) { pId = m.id; pName = m.name; }
             }
             if (!pId && r.amount > 0) {
-                const priceMatch = prods.filter(p => Math.abs((parseFloat(p.price) || 0) - r.amount) < 1);
-                if (priceMatch.length === 1) { pId = priceMatch[0].id; pName = priceMatch[0].name; }
+                const pm = prods.filter(p => Math.abs((parseFloat(p.price) || 0) - r.amount) < 1);
+                if (pm.length === 1) { pId = pm[0].id; pName = pm[0].name; }
             }
             if (!pId && cfg.default_product_id) { pId = cfg.default_product_id; pName = defProd?.name || ''; }
-            if (!pId && prods.length === 1) { pId = prods[0].id; pName = prods[0].name; }
+            else if (!pId && prods.length === 1) { pId = prods[0].id; pName = prods[0].name; }
             const unitPrice = pId ? (parseFloat(prods.find(p => p.id == pId)?.price) || 0) : defPrice;
             const finalAmt = (r.amount && r.amount > 0) ? r.amount : (unitPrice > 0 ? unitPrice * (r.quantity || 1) : 0);
             let noteFormatted = r.note || '';
             if (r.size && !noteFormatted.includes(r.size)) noteFormatted = `[সাইজ: ${r.size}] ` + noteFormatted;
             if (r.color && !noteFormatted.includes(r.color)) noteFormatted = `[কালার: ${r.color}] ` + noteFormatted;
-
             return {
                 id: idx + 1, customer_name: r.customer_name || 'গ্রাহক', customer_phone: r.customer_phone || '', secondary_phone: r.secondary_phone || '',
                 shipping_address: r.shipping_address || '', district: r.district || '', thana: r.thana || 'সদর', quantity: r.quantity || 1,
@@ -239,16 +232,12 @@ function onRowDistrictSelect(idx, dist) {
 }
 
 function renderParsedCards() {
-    const container = document.getElementById('parsedCardsContainer');
-    if (container && window.BulkGridRender?.render) {
-        window.BulkGridRender.render(container, parsedBatchRows, currentFilterMode, updateRowField, removeParsedRow, onRowDistrictSelect, onRowProductSelect, currentProdFilter);
-    }
+    const c = document.getElementById('parsedCardsContainer');
+    if (c && window.BulkGridRender?.render) window.BulkGridRender.render(c, parsedBatchRows, currentFilterMode, updateRowField, removeParsedRow, onRowDistrictSelect, onRowProductSelect, currentProdFilter);
 }
 
 function submitMegaBatch() {
-    if (window.BulkOrdersSubmitter?.submitMegaBatch) {
-        window.BulkOrdersSubmitter.submitMegaBatch(parsedBatchRows, getBatchConfig, getWizardApi, clearMegaPaste);
-    }
+    if (window.BulkOrdersSubmitter?.submitMegaBatch) window.BulkOrdersSubmitter.submitMegaBatch(parsedBatchRows, getBatchConfig, getWizardApi, clearMegaPaste);
 }
 
 function fillSampleMega() {
@@ -285,15 +274,25 @@ document.addEventListener('DOMContentLoaded', () => {
     try { localStorage.removeItem(DRAFT_STORAGE_KEY); } catch (_) {}
     megaEl.value = '';
     updateMegaLiveCounter();
+    const formatAndSeparateMega = () => {
+        if (!megaEl || !megaEl.value.trim()) return;
+        const sp = window.BulkOrderSplitter, orders = sp?.splitOrders ? sp.splitOrders(megaEl.value) : [];
+        if (orders.length > 1) {
+            const f = sp.formatWithSeparators(orders);
+            if (f !== megaEl.value) { const top = megaEl.scrollTop; megaEl.value = f; megaEl.scrollTop = top; }
+        }
+        updateMegaLiveCounter();
+    };
     megaEl.addEventListener('paste', e => {
         const pasted = (e.clipboardData || window.clipboardData)?.getData('text'), cur = megaEl.value.trim();
-        if (pasted && cur.length > 0) {
-            e.preventDefault(); const start = megaEl.selectionStart, end = megaEl.selectionEnd;
+        if (pasted) {
+            e.preventDefault();
             const f = window.BulkOrderSplitter?.formatWithSeparators ? window.BulkOrderSplitter.formatWithSeparators(pasted) : pasted.trim();
-            megaEl.setRangeText(start >= cur.length ? (SEPARATOR + f) : f, start, end, 'end');
-            updateMegaLiveCounter();
-        }
+            megaEl.value = cur.length > 0 ? (cur + SEPARATOR + f) : f;
+            updateMegaLiveCounter(); megaEl.scrollTop = megaEl.scrollHeight;
+        } else { setTimeout(formatAndSeparateMega, 50); }
     });
-    megaEl.addEventListener('input', () => { updateMegaLiveCounter(); });
+    let sepT = null;
+    megaEl.addEventListener('input', () => { updateMegaLiveCounter(); clearTimeout(sepT); sepT = setTimeout(formatAndSeparateMega, 300); });
     megaEl.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); parseMegaBatch(); } });
 });
