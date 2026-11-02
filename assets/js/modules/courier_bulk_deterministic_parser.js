@@ -222,20 +222,18 @@
                 if (!product) product = l; else noteParts.push(l);
                 continue;
             }
-            if (NOTE_LINE_RE.test(l) || NOTE_HINT_RE.test(l)) { noteParts.push(l); continue; }
+            if (NOTE_LINE_RE.test(l)) { noteParts.push(l); continue; }
             if (/^\s*(?:address|ঠিকানা|এড্রেস|addr|station|village|market)\s*[:：\-=]/i.test(l) || looksLikeAddress(l)) {
-                if (!customerName) {
-                    const sp = splitNameAndAddress(l);
-                    if (sp) { customerName = sp.name; if (sp.address) addressParts.push(stripLocationLabel(sp.address)); continue; }
-                }
-                addressParts.push(stripLocationLabel(l));
-                continue;
+                if (!customerName) { const sp = splitNameAndAddress(l); if (sp) { customerName = sp.name; if (sp.address) addressParts.push(stripLocationLabel(sp.address)); continue; } }
+                addressParts.push(stripLocationLabel(l)); continue;
             }
-            if (!customerName && looksLikeName(l)) {
+            const isNameTitle = new RegExp('^(?:md|mr|mrs|ms|dr|এমডি|মোঃ|মো:|মো|মোহাম্মদ|মুহাম্মদ)' + BOUNDARY_POST, 'i').test(l.trim());
+            if (!customerName && (isNameTitle || looksLikeName(l))) {
                 let cand = l.replace(/^\s*mname\b[:：\-]?\s*/i, '').trim();
                 if (/^M[A-Z][a-z]+/.test(cand)) cand = cand.slice(1);
                 customerName = cand; continue;
             }
+            if (NOTE_HINT_RE.test(l)) { noteParts.push(l); continue; }
             addressParts.push(stripLocationLabel(l));
         }
 
