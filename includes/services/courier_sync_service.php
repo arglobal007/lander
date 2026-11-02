@@ -151,6 +151,19 @@ class CourierSyncService
         $upd = $pdo->prepare("UPDATE orders SET courier_status = ?, status = ?, dispatched_at = COALESCE(dispatched_at, NOW()), last_synced_at = NOW() WHERE id = ?");
         $upd->execute([$liveStatus, $newOrderStatus, $orderId]);
 
+        // Auto-sync Assigned Rider Details (FAANG Automated Logistics Parity)
+        $riderInfo = ['rider_name' => '', 'rider_phone' => ''];
+        try {
+            require_once __DIR__ . '/../helpers/courier_rider_sync_helper.php';
+            $rSync = CourierRiderSyncHelper::syncOrderRider($pdo, $orderId, $ord, $orderTenantId);
+            if (!empty($rSync['rider_phone']) || !empty($rSync['rider_name'])) {
+                $riderInfo['rider_name'] = (string)($rSync['rider_name'] ?? '');
+                $riderInfo['rider_phone'] = (string)($rSync['rider_phone'] ?? '');
+            }
+        } catch (Throwable $e) {
+            error_log('[CourierSyncService::riderSync] ' . $e->getMessage());
+        }
+
         if ($oldCourierStatus !== $liveStatus || $oldOrderStatus !== $newOrderStatus) {
             CourierDispatchHelper::logAction($pdo, $orderId, $provider, $cid, $cid, 'sync', $liveStatus, $actor);
             try {
@@ -168,6 +181,8 @@ class CourierSyncService
             'order_id'           => $orderId,
             'courier_status'     => $liveStatus,
             'order_status'       => $newOrderStatus,
+            'rider_name'         => $riderInfo['rider_name'],
+            'rider_phone'        => $riderInfo['rider_phone'],
             'is_rto_risk'        => $isRtoRisk,
             'is_out_for_delivery'=> $isOutForDelivery,
         ];

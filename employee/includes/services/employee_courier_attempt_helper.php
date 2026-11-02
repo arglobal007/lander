@@ -13,7 +13,13 @@ class EmployeeCourierAttemptHelper
     {
         if (!$canAccess) return ['success' => false, 'message' => 'অননুমোদিত অ্যাক্সেস — এই অর্ডারটি আপনার আওতাধীন নয়।'];
         $att = max(0, min(5, $attempt));
-        $pdo->prepare("UPDATE orders SET delivery_attempt = :att, last_attempt_at = NOW(), assigned_for_delivery_at = CASE WHEN :att > 0 THEN COALESCE(assigned_for_delivery_at, NOW()) ELSE assigned_for_delivery_at END WHERE id = :id")->execute(['att' => $att, 'id' => $orderId]);
+        if ($att > 0) {
+            $pdo->prepare("UPDATE orders SET delivery_attempt = ?, last_attempt_at = NOW(), assigned_for_delivery_at = COALESCE(assigned_for_delivery_at, NOW()) WHERE id = ?")
+                ->execute([$att, $orderId]);
+        } else {
+            $pdo->prepare("UPDATE orders SET delivery_attempt = 0, last_attempt_at = NOW() WHERE id = ?")
+                ->execute([$orderId]);
+        }
         $msg = $att === 0 ? "অর্ডারটি ইন-ট্রানজিট (নো কল)-এ সেট করা হয়েছে।" : "অর্ডারটির ডেলিভারি স্টেজ {$att}-এ সেট করা হয়েছে।";
         return ['success' => true, 'message' => $msg, 'attempt' => $att];
     }
@@ -22,16 +28,21 @@ class EmployeeCourierAttemptHelper
     {
         if (!$canAccess) return ['success' => false, 'message' => 'অননুমোদিত অ্যাক্সেস — এই অর্ডারটি আপনার আওতাধীন নয়।'];
         $cleanPhone = preg_replace('/[^0-9+]/', '', $phone);
-        $pdo->prepare("UPDATE orders SET rider_phone = :phone, rider_name = :name, 
-            delivery_attempt = CASE 
-                WHEN (delivery_attempt IS NULL OR delivery_attempt = 0 OR assigned_for_delivery_at IS NULL) AND :phone != '' THEN 1 
-                WHEN :phone != '' AND DATE(NOW()) > DATE(COALESCE(last_attempt_at, assigned_for_delivery_at)) THEN LEAST(3, delivery_attempt + 1)
-                ELSE delivery_attempt 
-            END, 
-            assigned_for_delivery_at = CASE WHEN :phone != '' THEN COALESCE(assigned_for_delivery_at, NOW()) ELSE assigned_for_delivery_at END,
-            last_attempt_at = CASE WHEN :phone != '' THEN NOW() ELSE last_attempt_at END 
-            WHERE id = :id")
-            ->execute(['phone' => $cleanPhone, 'name' => trim($name), 'id' => $orderId]);
+        if ($cleanPhone !== '') {
+            $pdo->prepare("UPDATE orders SET rider_phone = ?, rider_name = ?, 
+                delivery_attempt = CASE 
+                    WHEN delivery_attempt IS NULL OR delivery_attempt = 0 OR assigned_for_delivery_at IS NULL THEN 1 
+                    WHEN DATE(NOW()) > DATE(COALESCE(last_attempt_at, assigned_for_delivery_at)) THEN LEAST(3, delivery_attempt + 1)
+                    ELSE delivery_attempt 
+                END, 
+                assigned_for_delivery_at = COALESCE(assigned_for_delivery_at, NOW()),
+                last_attempt_at = NOW() 
+                WHERE id = ?")
+                ->execute([$cleanPhone, trim($name), $orderId]);
+        } else {
+            $pdo->prepare("UPDATE orders SET rider_phone = '', rider_name = ? WHERE id = ?")
+                ->execute([trim($name), $orderId]);
+        }
         return ['success' => true, 'message' => 'রাইডারের যোগাযোগের তথ্য সফলভাবে সংরক্ষণ করা হয়েছে।'];
     }
 
