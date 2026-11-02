@@ -91,6 +91,7 @@
         return t.replace(/[ঁ]/g, '').replace(/য়/g, 'য').replace(/য়/g, 'য')
             .replace(/ড়/g, 'র').replace(/ড়/g, 'র').replace(/ঢ়/g, 'র').replace(/ঢ়/g, 'র')
             .replace(/ী/g, 'ি').replace(/ূ/g, 'ু').replace(/ণ/g, 'ন').replace(/ষ/g, 'স').replace(/শ/g, 'স')
+            .replace(/['’`´]/g, '')
             .replace(/[-_.,;:|/\\]/g, ' ').replace(/\s+/g, ' ').trim();
     };
 
@@ -104,7 +105,7 @@
         if (dist === 'বগুড়া') ['bogra', 'বগুড়া'].forEach(a => aliases.add(norm(a)));
         if (dist === 'যশোর') ['jessore', 'যসোর'].forEach(a => aliases.add(norm(a)));
         if (dist === 'ব্রাহ্মণবাড়িয়া') ['বি-বাড়িয়া', 'বিবাড়িয়া', 'ব্রাহ্মনবাড়িয়া', 'b baria', 'b-baria'].forEach(a => aliases.add(norm(a)));
-        if (dist === 'কক্সবাজার') ['কক্স বাজার', 'coxs bazar', 'cox bazar'].forEach(a => aliases.add(norm(a)));
+        if (dist === 'কক্সবাজার') ['কক্স বাজার', 'coxs bazar', 'cox bazar', "cox's bazar"].forEach(a => aliases.add(norm(a)));
         if (dist === 'মৌলভীবাজার') ['মৌলভী বাজার'].forEach(a => aliases.add(norm(a)));
         if (dist === 'চাঁপাইনবাবগঞ্জ') ['chapai nawabganj', 'chapai nababganj', 'chapai'].forEach(a => aliases.add(norm(a)));
         DISTRICT_ALIASES[dist] = aliases;
@@ -206,14 +207,14 @@
                 return { district: '', thana: 'সদর', district_en: '', thana_en: 'Sadar', delivery_zone: 'inside', matched: false };
             }
             const clean = norm(rawText);
-            const distMatch = rawText.match(/(?:^|[\r\n,;|/\s])(?:জেলা|district|jela)\s*[:：=-]\s*([^\r\n,;|/]+)/i);
-            const thanaMatch = rawText.match(/(?:^|[\r\n,;|/\s])(?:থানা|উপজেলা|thana|tana|upazila|ps)\s*[:：=-]\s*([^\r\n,;|/]+)/i);
+            const distMatch = rawText.match(/(?:^|[\r\n,;|/\s])(?:জেলা|district|jela)(?:\s*[:：=-]|\s+)\s*([^\r\n,;|/]+)/i);
+            const thanaMatch = rawText.match(/(?:^|[\r\n,;|/\s])(?:থানা|উপজেলা|thana|tana|upazila|ps)(?:\s*[:：=-]|\s+)\s*([^\r\n,;|/]+)/i);
             let explicitDist = '', explicitThana = '';
 
             if (distMatch) {
                 const rawVal = norm(distMatch[1]);
                 for (const [dist, aliases] of Object.entries(DISTRICT_ALIASES)) {
-                    for (const a of aliases) { if (rawVal.includes(a)) { explicitDist = dist; break; } }
+                    for (const a of aliases) { if (rawVal.includes(a) || a.includes(rawVal)) { explicitDist = dist; break; } }
                     if (explicitDist) break;
                 }
             }
@@ -225,7 +226,7 @@
                 if (explicitThana) {
                     const normET = norm(explicitThana);
                     for (let i = 1; i < list.length; i++) {
-                        if (normET.includes(norm(list[i]))) { foundThana = list[i]; break; }
+                        if (normET.includes(norm(list[i])) || norm(list[i]).includes(normET)) { foundThana = list[i]; break; }
                     }
                     if (!foundThana) foundThana = explicitThana;
                 } else {

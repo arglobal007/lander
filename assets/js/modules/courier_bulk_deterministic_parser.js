@@ -40,7 +40,7 @@
     const PROD_LABEL_RE = /^\s*(?:product|পণ্য|আইটেম|item|মালামাল|মাল|প্রোডাক্ট)\s*[:：\-=]\s*/i;
     const WA_HEADER_RE = /^\[\d{1,2}[\/\-\.]\d{1,2}(?:[\/\-\.]\d{2,4})?,?\s*\d{1,2}:\d{2}(?::\d{2})?(?:\s*[AaPp][Mm])?\]\s*(?:[^:\n]+:\s*)?/i;
     const INLINE_LABEL_WORDS = `name|নাম|mobile|phone|ফোন|backup|বিকল্প|address|ঠিকানা|amount|টাকা|cod|দাম|মূল্য|product|পণ্য|প্রোডাক্ট|আইটেম|item|${LOC_WORDS}`;
-    const INLINE_LABEL_SPLIT_RE = new RegExp(`(?:^|[\\s,;।|])((?:${INLINE_LABEL_WORDS})\\s*(?:\\([^)]*\\))?\\s*[:：\\-=]|(?:name|নাম|mname)\\s+(?=[A-Za-z\\u0980-\\u09FF]))`, 'gi');
+    const INLINE_LABEL_SPLIT_RE = new RegExp(`(?:^|[\\s,;।|])((?:${INLINE_LABEL_WORDS})\\s*(?:\\([^)]*\\))?\\s*(?:[:：\\-=]|\\s+(?=[A-Za-z\\u0980-\\u09FF]))|(?:name|নাম|mname)\\s+(?=[A-Za-z\\u0980-\\u09FF]))`, 'gi');
 
     function explodeInlineLabels(text) {
         let t = (text || '').split('\n').map(l => {
@@ -118,6 +118,7 @@
         const t = (line || '').trim();
         if (!t || t.length > 60 || isProductLine(t) || NOTE_LINE_RE.test(t) || NOTE_HINT_RE.test(t)) return false;
         if (COLOR_WORDS_RE.test(t) || extractPhones(t).length > 0 || extractAmount(t) !== null || extractBareAmount(t) !== null) return false;
+        if (/^(?:station|village|market|address|গ্রাম|বাজার|ঠিকানা)\b/i.test(t)) return false;
         if (looksLikeAddress(t)) return false;
         return t.split(/\s+/).length <= 6 && /[A-Za-zঀ-৿]/.test(t);
     };
