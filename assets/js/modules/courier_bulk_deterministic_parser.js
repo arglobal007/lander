@@ -34,12 +34,12 @@
     const BOUNDARY_POST = '(?=[^a-zA-Z0-9\\u0980-\\u09FF]|$)';
     const COLOR_LIST = 'coffee|pink|chocolate|black|white|blue|green|red|yellow|golden|orange|navy|maroon|ash|grey|purple|violet|rose|skin|cream|স্কাই\\s*ব্লু|নেভি\\s*ব্লু|চকলেট|পিঙ্ক|পিংক|কালো|সাদা|নীল|লাল|হলুদ|মেরুন|গোলাপী|গোলাপি|আকাশি|আকাশী|ব্লু|পেস্ট|অ্যাশ|খয়েরি|খয়েরী|সবুজ|বেগুনি';
     const COLOR_WORDS_RE = new RegExp('^(?:' + COLOR_LIST + ')$', 'i');
-    const NOTE_HINT_RE = new RegExp('(বিকাশ|নগদ|রকেট|অগ্রিম|পেমেন্ট|পেইড|পরিশোধ|bkash|nagad|advance|paid|কালার|রঙ|রং|সাইজ|অফিস\\s*টাইম|ডেলিভারি|delivery|কল\\s*(?:করে|করলে)?\\s*দিবেন|ফোন\\s*(?:করে|করলে)?\\s*দিবেন|দেখে\\s*(?:শুনে)?\\s*টাকা|সাবধানে|বক্স\\s*খোলা|' + BOUNDARY_PRE + '(?:' + COLOR_LIST + ')' + BOUNDARY_POST + '|\\b(?:size\\s*[:=-]?\\s*)?(?:free\\s*size|small|medium|large|extra\\s*large|xs|s|m|l|xl|xxl|xxxl|\\d{1,2}\\s*(?:inch|ইঞ্চি|মাস|বছর|months|years))\\b)', 'i');
+    const NOTE_HINT_RE = new RegExp('(বিকাশ|নগদ|রকেট|অগ্রিম|পেমেন্ট|পেইড|পরিশোধ|bkash|nagad|advance|paid|কালার|রঙ|রং|সাইজ|অফিস\\s*টাইম|ডেলিভারি|delivery|কল\\s*(?:করে|করলে)?\\s*দিবেন|ফোন\\s*(?:করে|করলে)?\\s*দিবেন|দেখে\\s*(?:শুনে)?\\s*টাকা|সাবধানে|বক্স\\s*খোলা|' + BOUNDARY_PRE + '(?:' + COLOR_LIST + ')' + BOUNDARY_POST + '|\\b(?:size\\s*[:=-]?\\s*)?(?:free\\s*size|small|medium|large|extra\\s*large|xs|(?<![\'’])s|(?<![\'’])m|(?<![\'’])l|xl|xxl|xxxl|\\d{1,2}\\s*(?:inch|ইঞ্চি|মাস|বছর|months|years))\\b)', 'i');
     const NOTE_LINE_RE = /^\s*(?:note|নোট|মন্তব্য|n\.?\s*b\.?)\s*[:：\-–—.]/i;
     const PROD_LABEL_RE = /^\s*(?:product|পণ্য|আইটেম|item|মালামাল|মাল|প্রোডাক্ট)\s*[:：\-=]\s*/i;
     const WA_HEADER_RE = /^\[\d{1,2}[\/\-\.]\d{1,2}(?:[\/\-\.]\d{2,4})?,?\s*\d{1,2}:\d{2}(?::\d{2})?(?:\s*[AaPp][Mm])?\]\s*(?:[^:\n]+:\s*)?/i;
     const INLINE_LABEL_WORDS = `name|নাম|mobile|phone|ফোন|backup|বিকল্প|address|ঠিকানা|amount|টাকা|cod|দাম|মূল্য|product|পণ্য|প্রোডাক্ট|আইটেম|item|${LOC_WORDS}`;
-    const INLINE_LABEL_SPLIT_RE = new RegExp(`(?:^|[\\s,;।])((?:${INLINE_LABEL_WORDS})\\s*(?:\\([^)]*\\))?\\s*[:：\\-=])`, 'gi');
+    const INLINE_LABEL_SPLIT_RE = new RegExp(`(?:^|[\\s,;।|])((?:${INLINE_LABEL_WORDS})\\s*(?:\\([^)]*\\))?\\s*[:：\\-=]|(?:name|নাম|mname)\\s+(?=[A-Za-z\\u0980-\\u09FF]))`, 'gi');
 
     function explodeInlineLabels(text) {
         let t = (text || '').split('\n').map(l => {
@@ -53,10 +53,10 @@
             const cuts = [];
             let m;
             while ((m = INLINE_LABEL_SPLIT_RE.exec(line)) !== null) cuts.push(m.index + m[0].length - m[1].length);
-            if (cuts.length < 2) return line;
+            if (cuts.length === 0 || (cuts.length === 1 && cuts[0] === 0)) return line;
             const parts = [], starts = cuts[0] === 0 ? cuts : [0, ...cuts];
             for (let i = 0; i < starts.length; i++) {
-                const seg = line.slice(starts[i], starts[i + 1] || line.length).trim().replace(/[,;।\s]+$/, '');
+                const seg = line.slice(starts[i], starts[i + 1] || line.length).trim().replace(/^[,;।\s]+|[,;।\s]+$/g, '');
                 if (seg) parts.push(seg);
             }
             return parts.join('\n');
@@ -69,6 +69,12 @@
         const sepRegex = /\n\s*(?:-{3,}|—{3,}|={3,}|\*{3,})\s*\n/g;
         if (sepRegex.test(cleaned)) {
             return cleaned.split(sepRegex).map(s => s.trim()).filter(s => s.length > 3);
+        }
+
+        const splitter = (root && root.BulkOrderSplitter) || (typeof require === 'function' ? (function() { try { return require('./bulk_order_splitter.js'); } catch(e) { return null; } })() : null);
+        if (splitter && typeof splitter.splitOrders === 'function') {
+            const split = splitter.splitOrders(cleaned);
+            if (split && split.length > 1) return split;
         }
 
         const lines = cleaned.split('\n');
@@ -88,7 +94,7 @@
             const linePhones = extractPhones(line);
             const currentHasPhone = currentLines.length > 0 && extractPhones(currentLines.join('\n')).length > 0;
             const isNumberedOrder = /^(?:order|অর্ডার|পার্সেল|parcel|\d+[\.\)\-:]|[১-৯]+[\.\)\-:])/i.test(line);
-            const isExplicitName = /^(?:name|নাম|গ্রাহক|কাস্টমার)\s*[:：\-=]/i.test(line);
+            const isExplicitName = /^(?:MName\b|name|নাম|গ্রাহক|কাস্টমার)\s*[:：\-=]?/i.test(line);
             const isWhatsAppHeader = WA_HEADER_RE.test(line);
 
             if (currentLines.length > 0 && ((linePhones.length > 0 && currentHasPhone) || isNumberedOrder || (isExplicitName && currentHasPhone) || (isWhatsAppHeader && currentHasPhone))) {
@@ -104,8 +110,8 @@
         return blocks;
     }
 
-    const ADDR_HINTS = /(রোড|বাড়ি|হোল্ডিং|ফ্ল্যাট|বাজার|পাড়া|গ্রাম|থানা|উপজেলা|জেলা|ঢাকা|চট্টগ্রাম|খুলনা|বরিশাল|রাজশাহী|রংপুর|সিলেট|ময়মনসিংহ|road|house|holding|flat|bazar|thana|district|dhaka|ctg)/i;
-    const EN_PROD_RE = '\\b(?:pcs?|pis|piece|pieces|pack|packet|packs|set|combo|box|bottle|jar|kg|gm|gram|ml|ltr|size|pant|pants|diaper|daiper|diper|daipar|dayaper|dp|napkin|oil|cream|soap|shampoo|lotion|powder|tshirt|shirt|panjabi|saree|kurti|honey|pillow|balis|methi|gain|iqra|book|blanket|bed|sheet|bedsheet)\\b';
+    const ADDR_HINTS = /(রোড|বাড়ি|হোল্ডিং|ফ্ল্যাট|বাজার|পাড়া|গ্রাম|থানা|উপজেলা|জেলা|ডাকঘর|মহল্লা|সেক্টর|ব্লক|লেন|নগর|ঢাকা|চট্টগ্রাম|খুলনা|বরিশাল|রাজশাহী|রংপুর|সিলেট|ময়মনসিংহ|road|house|holding|flat|bazar|thana|district|dhaka|ctg|village|vill|gram|post|union|sector|sec|block|lane|dist|jela|police\s*station|ps|area)/i;
+    const EN_PROD_RE = '(?:\\b(?:pcs?|pis|piece|pieces|pack|packet|packs|set|combo|box|bottle|jar|size|pant|pants|diaper|daiper|diper|daipar|dayaper|dp|napkin|oil|cream|soap|shampoo|lotion|powder|tshirt|shirt|panjabi|saree|kurti|honey|pillow|balis|methi|gain|iqra|book|blanket|bed|sheet|bedsheet)\\b|\\b\\d+\\s*(?:kg|gm|gram|ml|ltr)\\b)';
     const BN_PROD_WORDS = 'পিস|পিসিস|সাইজ|সেট|কম্বো|তেল|ক্রিম|সাবান|প্যান্ট|ডায়াপার|ডায়াপার|ডায়পার|ডিপি|বালিশ|মধু|শাড়ি|পাঞ্জাবি|মেথি|গেইন|ইকরা|বই|কম্বল|বেডশিট|চাদর|বেড|মশারি|প্রোডাক্ট|পণ্য|আইটেম';
     const BN_CLASSIFIERS = '(?:[০-৯0-9]+\\s*)?(?:টা|টি)';
     const PRODUCT_LINE_RE = new RegExp(`${EN_PROD_RE}|${BOUNDARY_PRE}(?:${BN_PROD_WORDS}|${BN_CLASSIFIERS})${BOUNDARY_POST}`, 'i');
@@ -116,10 +122,17 @@
         if (geoEngine && typeof geoEngine.resolveLocation === 'function' && geoEngine.resolveLocation(line).matched) return true;
         return (line.match(/,/g) || []).length >= 2 || (line.length >= 25 && !extractPhones(line).length && extractAmount(line) === null);
     };
-    const looksLikeName = line => !COLOR_WORDS_RE.test(line.trim()) && !extractPhones(line).length && extractAmount(line) === null && extractBareAmount(line) === null && !looksLikeAddress(line) && line.length <= 60 && line.trim().split(/\s+/).length <= 6 && /[A-Za-zঀ-৿]/.test(line);
+    const isProductLine = line => PROD_LABEL_RE.test(line) || PRODUCT_LINE_RE.test(line);
+    const looksLikeName = line => {
+        const t = (line || '').trim();
+        if (!t || t.length > 60 || isProductLine(t) || NOTE_LINE_RE.test(t) || NOTE_HINT_RE.test(t)) return false;
+        if (COLOR_WORDS_RE.test(t) || extractPhones(t).length > 0 || extractAmount(t) !== null || extractBareAmount(t) !== null) return false;
+        if (looksLikeAddress(t)) return false;
+        return t.split(/\s+/).length <= 6 && /[A-Za-zঀ-৿]/.test(t);
+    };
 
     const KNOWN_COLORS_RE = new RegExp(BOUNDARY_PRE + '(' + COLOR_LIST + ')' + BOUNDARY_POST, 'i');
-    const KNOWN_SIZE_RE = new RegExp(BOUNDARY_PRE + '(free\\s*size|extra\\s*large|small|medium|large|xxxl|xxl|xl|xs|[sml]|ডাবল\\s*এক্সেল|এক্সএক্সএল|এক্সএল|এক্সেল|স্মল|লার্জ|মিডিয়াম|এম|এল|এস|[০-৯0-9]{1,2}\\s*[-–]\\s*[০-৯0-9]{1,2}\\s*(?:মাস|month|months|m)|[০-৯0-9]{1,2}\\s*(?:inch|ইঞ্চি|মাস|বছর|months|years)|[234]\\d|[২৩৪][০-৯])' + BOUNDARY_POST, 'i');
+    const KNOWN_SIZE_RE = new RegExp(BOUNDARY_PRE + '(free\\s*size|extra\\s*large|small|medium|large|xxxl|xxl|xl|xs|(?<![\'’])[sml]|ডাবল\\s*এক্সেল|এক্সএক্সএল|এক্সএল|এক্সেল|স্মল|লার্জ|মিডিয়াম|এম|এল|এস|[০-৯0-9]{1,2}\\s*[-–]\\s*[০-৯0-9]{1,2}\\s*(?:মাস|month|months|m)|[০-৯0-9]{1,2}\\s*(?:inch|ইঞ্চি|মাস|বছর|months|years)|[234]\\d|[২৩৪][০-৯])' + BOUNDARY_POST, 'i');
 
     function extractSizeAndColor(text) {
         let size = '', color = '';
@@ -167,8 +180,10 @@
             for (const l of lines) { const a = extractBareAmount(l); if (a !== null) { amount = a; break; } }
         }
         for (const l of lines) {
-            if (/^\s*(?:name|নাম|গ্রাহক|কাস্টমার|customer)\s*[:：\-=]\s*/i.test(l) && !extractPhones(l).length) {
-                customerName = l.replace(/^\s*(?:name|নাম|গ্রাহক|কাস্টমার|customer)\s*[:：\-=]\s*/i, '').trim(); break;
+            if (/^\s*(?:name|নাম|গ্রাহক|কাস্টমার|customer|mname)\s*[:：\-=]?\s*/i.test(l) && !extractPhones(l).length) {
+                let cn = l.replace(/^\s*(?:name|নাম|গ্রাহক|কাস্টমার|customer|mname)\s*[:：\-=]?\s*/i, '').trim();
+                if (/^M[A-Z][a-z]+/.test(cn)) cn = cn.slice(1);
+                customerName = cn; break;
             }
         }
         for (const l of lines) {
@@ -212,13 +227,20 @@
                 if (!product) product = p; else noteParts.push(l);
                 continue;
             }
+            if (PRODUCT_LINE_RE.test(l)) {
+                if (!product) product = l; else noteParts.push(l);
+                continue;
+            }
             if (NOTE_LINE_RE.test(l) || NOTE_HINT_RE.test(l)) { noteParts.push(l); continue; }
-            if (/^\s*(?:address|ঠিকানা|এড্রেস|addr)\s*[:：\-=]/i.test(l) || looksLikeAddress(l)) {
+            if (/^\s*(?:address|ঠিকানা|এড্রেস|addr|station|village|market)\s*[:：\-=]/i.test(l) || looksLikeAddress(l)) {
                 addressParts.push(stripLocationLabel(l));
                 continue;
             }
-            if (!customerName && looksLikeName(l)) { customerName = l; continue; }
-            if (PRODUCT_LINE_RE.test(l)) { if (!product) product = l; else noteParts.push(l); continue; }
+            if (!customerName && looksLikeName(l)) {
+                let cand = l.replace(/^\s*mname\b[:：\-]?\s*/i, '').trim();
+                if (/^M[A-Z][a-z]+/.test(cand)) cand = cand.slice(1);
+                customerName = cand; continue;
+            }
             addressParts.push(stripLocationLabel(l));
         }
 

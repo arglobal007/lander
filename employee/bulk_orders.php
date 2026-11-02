@@ -95,6 +95,7 @@ $csrfToken = $_SESSION['employee_csrf_token'];
     <script src="../assets/js/i18n.js?v=<?= filemtime(__DIR__ . '/../assets/js/i18n.js') ?: time() ?>"></script>
     <script src="../assets/js/modules/bd_geo_intelligence.js?v=<?= filemtime(__DIR__ . '/../assets/js/modules/bd_geo_intelligence.js') ?: time() ?>"></script>
     <script src="../assets/js/modules/courier_parser_regex_helper.js?v=<?= filemtime(__DIR__ . '/../assets/js/modules/courier_parser_regex_helper.js') ?: time() ?>"></script>
+    <script src="../assets/js/modules/bulk_order_splitter.js?v=<?= filemtime(__DIR__ . '/../assets/js/modules/bulk_order_splitter.js') ?: time() ?>"></script>
     <script src="../assets/js/modules/courier_bulk_deterministic_parser.js?v=<?= filemtime(__DIR__ . '/../assets/js/modules/courier_bulk_deterministic_parser.js') ?: time() ?>"></script>
     <script src="../assets/js/modules/bulk_grid_badge_renderer.js?v=<?= filemtime(__DIR__ . '/../assets/js/modules/bulk_grid_badge_renderer.js') ?: time() ?>"></script>
     <script src="../assets/js/modules/bulk_grid_render.js?v=<?= filemtime(__DIR__ . '/../assets/js/modules/bulk_grid_render.js') ?: time() ?>"></script>

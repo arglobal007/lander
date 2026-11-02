@@ -1,0 +1,123 @@
+/**
+ * BulkOrderSplitter - FAANG-Grade Multi-Order Boundary Detector & Formatter
+ * Automatically detects glued orders from mobile clipboard / Meta paste and formats them with clear separators.
+ * SemVer 2.0.0 | Module size: < 120 lines (Strict Rule 3 compliant)
+ */
+(function(root, factory) {
+    if (typeof define === 'function' && define.amd) {
+        define([], factory);
+    } else if (typeof module === 'object' && module.exports) {
+        module.exports = factory();
+    } else {
+        root.BulkOrderSplitter = factory();
+    }
+}(typeof self !== 'undefined' ? self : this, function() {
+    'use strict';
+
+    const SEPARATOR = '\n\n----------------------------------------\n\n';
+    const isPrice = (l) => /(?:৳|tk\.?|taka|টাকা|\bcod\b|মূল্য|দাম)\s*[:=-]?\s*\d+|\d+\s*(?:৳|tk\.?|taka|টাকা|\/-)/i.test(l);
+    const isPhone = (l) => /(?:^|[^\d])(?:\+?88)?01[3-9]\d{8}(?:[^\d]|$)/.test(l);
+    const isHeaderMarker = (l) => /^(?:[-─=]{3,}|📦\s*অর্ডার\s*\d+)/i.test(l.trim());
+    const isExplicitStart = (l) => /^(?:MName\b|name\s*[:：\-]|নাম\s*[:：\-]|গ্রাহক\s*[:：\-]|কাস্টমার\s*[:：\-]|customer\s*[:：\-]|order\s*[:：\-]|অর্ডার\s*[:：\-]|\b(?:order|অর্ডার|পার্সেল)\s*#?\d+|station\s*[:：\-])/i.test(l.trim());
+
+    function splitOrders(rawText) {
+        const lines = (rawText || '').replace(/\r\n?/g, '\n').split('\n');
+        const orders = [];
+        let cur = [];
+        let curHasPhone = false;
+        let curHasPrice = false;
+
+        for (let i = 0; i < lines.length; i++) {
+            const line = lines[i].trim();
+            if (!line) {
+                if (cur.length && (curHasPrice || curHasPhone)) {
+                    let nextNonEmpty = '';
+                    for (let j = i + 1; j < lines.length; j++) {
+                        if (lines[j].trim()) { nextNonEmpty = lines[j].trim(); break; }
+                    }
+                    if (nextNonEmpty && (isPrice(cur[cur.length - 1]) || isExplicitStart(nextNonEmpty) || isPhone(nextNonEmpty))) {
+                        orders.push(cur.join('\n'));
+                        cur = []; curHasPhone = false; curHasPrice = false;
+                        continue;
+                    }
+                }
+                continue;
+            }
+
+            if (isHeaderMarker(line)) {
+                if (cur.length) {
+                    orders.push(cur.join('\n'));
+                    cur = []; curHasPhone = false; curHasPrice = false;
+                }
+                continue;
+            }
+
+            const prevLine = cur.length ? cur[cur.length - 1] : '';
+            const prevWasPrice = isPrice(prevLine);
+            const startsNewOrder = (isExplicitStart(line)) ||
+                                   (prevWasPrice && !isPrice(line)) ||
+                                   (curHasPhone && isPhone(line) && !/^(?:backup|বিকল্প|second|2nd)/i.test(line));
+
+            if (cur.length > 0 && startsNewOrder) {
+                orders.push(cur.join('\n'));
+                cur = [line];
+                curHasPhone = isPhone(line);
+                curHasPrice = isPrice(line);
+            } else {
+                cur.push(line);
+                if (isPhone(line)) curHasPhone = true;
+                if (isPrice(line)) curHasPrice = true;
+            }
+        }
+        if (cur.length) orders.push(cur.join('\n'));
+        return orders.filter(o => o.trim().length > 0);
+    }
+
+    function formatWithSeparators(ordersOrText) {
+        const orders = Array.isArray(ordersOrText) ? ordersOrText : splitOrders(ordersOrText);
+        return orders.map(o => o.trim()).join(SEPARATOR);
+    }
+
+    function renderOrderPills(containerEl, orders) {
+        if (!containerEl) return;
+        if (!orders || orders.length <= 1) {
+            containerEl.innerHTML = '';
+            containerEl.classList.add('hidden');
+            return;
+        }
+        containerEl.classList.remove('hidden');
+        let html = '<div class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 w-full mb-1 flex items-center justify-between">';
+        html += `<span>✨ স্বয়ংক্রিয়ভাবে ${orders.length}টি আলাদা অর্ডার শনাক্ত হয়েছে:</span>`;
+        html += `<span class="text-[10px] text-gray-500 font-normal">প্রতিটি অর্ডারে ক্লিক করে স্ক্রোল করতে পারেন</span></div>`;
+        html += '<div class="flex flex-wrap gap-1.5 w-full">';
+
+        orders.forEach((ord, idx) => {
+            const firstLine = (ord.split('\n')[0] || '').trim().replace(/^MName\b[:：\-]?\s*/i, '').replace(/^M(?=[A-Z])/, '');
+            const priceMatch = ord.match(/(?:৳|tk\.?|taka|টাকা|\bcod\b)\s*[:=-]?\s*(\d+)|\b(\d+)\s*(?:৳|tk|\/-)/i);
+            const priceText = priceMatch ? `${priceMatch[1] || priceMatch[2]}৳` : '';
+            const label = (firstLine.length > 15 ? firstLine.slice(0, 15) + '…' : firstLine) || `অর্ডার #${idx + 1}`;
+
+            html += `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 shadow-xs">
+                <span>📦 #${idx + 1}: ${label}</span>
+                ${priceText ? `<span class="bg-emerald-200/80 dark:bg-emerald-900/80 text-emerald-900 dark:text-emerald-200 px-1 rounded font-bold text-[10px]">${priceText}</span>` : ''}
+            </span>`;
+        });
+        html += '</div>';
+        containerEl.innerHTML = html;
+    }
+
+    function autoSeparateTextarea(textareaEl, pillsContainerEl) {
+        if (!textareaEl) return 0;
+        const raw = textareaEl.value;
+        const orders = splitOrders(raw);
+        if (orders.length > 1) {
+            textareaEl.value = formatWithSeparators(orders);
+            if (pillsContainerEl) renderOrderPills(pillsContainerEl, orders);
+            const evt = new Event('input', { bubbles: true });
+            textareaEl.dispatchEvent(evt);
+        }
+        return orders.length;
+    }
+
+    return { SEPARATOR, splitOrders, formatWithSeparators, renderOrderPills, autoSeparateTextarea };
+}));

@@ -16,8 +16,7 @@ function switchEntryTab(tab) {
     const isSingle = (tab === 'single'), bS = document.getElementById('tabBtn_single'), bB = document.getElementById('tabBtn_bulk');
     document.getElementById('panel_single')?.classList.toggle('hidden', !isSingle);
     document.getElementById('panel_bulk')?.classList.toggle('hidden', isSingle);
-    const act = 'px-3.5 py-2 rounded-lg text-xs font-extrabold transition flex items-center gap-1.5 bg-white text-rose-600 shadow-xs';
-    const inact = 'px-3.5 py-2 rounded-lg text-xs font-extrabold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
+    const act = 'px-3.5 py-2 rounded-lg text-xs font-extrabold transition flex items-center gap-1.5 bg-white text-rose-600 shadow-xs', inact = 'px-3.5 py-2 rounded-lg text-xs font-extrabold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
     if (bS) bS.className = isSingle ? act : inact;
     if (bB) bB.className = !isSingle ? act : inact;
 }
@@ -36,12 +35,22 @@ function getBatchConfig() {
 }
 
 function updateMegaLiveCounter() {
-    const val = (document.getElementById('megaPasteInput')?.value || '').trim(), badge = document.getElementById('megaLiveCounterBadge');
+    const el = document.getElementById('megaPasteInput'), badge = document.getElementById('megaLiveCounterBadge'), pEl = document.getElementById('megaOrderPillsPreview');
+    const val = (el?.value || '').trim();
     if (!badge) return;
-    if (!val) { badge.classList.add('hidden'); return; }
-    const blocks = val.split(/[-─=]{5,}|\n\s*\n\s*\n/g).map(s => s.trim()).filter(s => s.length > 5);
-    badge.textContent = `⚡ ${Math.max(1, blocks.length)}টি অর্ডার লোড করা হয়েছে`;
+    if (!val) { badge.classList.add('hidden'); if (pEl) { pEl.innerHTML = ''; pEl.classList.add('hidden'); } return; }
+    const sp = window.BulkOrderSplitter, orders = sp?.splitOrders ? sp.splitOrders(val) : val.split(/[-─=]{5,}|\n\s*\n\s*\n/g).map(s => s.trim()).filter(s => s.length > 5);
+    badge.textContent = `⚡ ${Math.max(1, orders.length)}টি অর্ডার লোড করা হয়েছে`;
     badge.classList.remove('hidden');
+    if (pEl && sp?.renderOrderPills) sp.renderOrderPills(pEl, orders);
+}
+
+function autoSeparateMegaPaste() {
+    const el = document.getElementById('megaPasteInput'), pEl = document.getElementById('megaOrderPillsPreview');
+    if (!el || !el.value.trim()) return showWizardToast('আলাদা করার জন্য কোনো টেক্সট নেই', 'error');
+    const count = window.BulkOrderSplitter?.autoSeparateTextarea ? window.BulkOrderSplitter.autoSeparateTextarea(el, pEl) : 0;
+    if (count > 1) { showWizardToast(`✨ ${count}টি অর্ডার সফলভাবে আলাদা করা হয়েছে!`); updateMegaLiveCounter(); }
+    else showWizardToast('১টি অর্ডার বা ইতিমধ্যে আলাদা করা রয়েছে');
 }
 
 const BANGLISH_PROD_MAP = {
@@ -100,11 +109,10 @@ if (typeof window !== 'undefined') {
 }
 
 function appendToMegaPaste(textToAppend) {
-    const el = document.getElementById('megaPasteInput');
-    if (!el || !textToAppend.trim()) return;
-    el.value = el.value.trim() ? el.value.trim() + SEPARATOR + textToAppend.trim() : textToAppend.trim();
-    updateMegaLiveCounter();
-    el.scrollTop = el.scrollHeight;
+    const el = document.getElementById('megaPasteInput'); if (!el || !textToAppend.trim()) return;
+    const f = window.BulkOrderSplitter?.formatWithSeparators ? window.BulkOrderSplitter.formatWithSeparators(textToAppend) : textToAppend.trim();
+    el.value = el.value.trim() ? el.value.trim() + SEPARATOR + f : f;
+    updateMegaLiveCounter(); el.scrollTop = el.scrollHeight;
 }
 
 async function pasteFromClipboardAuto() {
@@ -116,8 +124,7 @@ async function pasteFromClipboardAuto() {
 }
 
 function clearMegaPaste() {
-    const el = document.getElementById('megaPasteInput');
-    if (el) el.value = '';
+    const el = document.getElementById('megaPasteInput'); if (el) el.value = '';
     parsedBatchRows = []; currentProdFilter = 0;
     try { localStorage.removeItem(DRAFT_STORAGE_KEY); } catch (_) {}
     document.getElementById('megaPreviewSection')?.classList.add('hidden');
@@ -279,10 +286,11 @@ document.addEventListener('DOMContentLoaded', () => {
     megaEl.value = '';
     updateMegaLiveCounter();
     megaEl.addEventListener('paste', e => {
-        const pasted = (e.clipboardData || window.clipboardData).getData('text'), cur = megaEl.value.trim();
+        const pasted = (e.clipboardData || window.clipboardData)?.getData('text'), cur = megaEl.value.trim();
         if (pasted && cur.length > 0) {
             e.preventDefault(); const start = megaEl.selectionStart, end = megaEl.selectionEnd;
-            megaEl.setRangeText(start === cur.length ? (SEPARATOR + pasted.trim()) : pasted, start, end, 'end');
+            const f = window.BulkOrderSplitter?.formatWithSeparators ? window.BulkOrderSplitter.formatWithSeparators(pasted) : pasted.trim();
+            megaEl.setRangeText(start >= cur.length ? (SEPARATOR + f) : f, start, end, 'end');
             updateMegaLiveCounter();
         }
     });

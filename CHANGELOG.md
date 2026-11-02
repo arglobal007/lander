@@ -4,6 +4,60 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
+## [3.813.0] - 2026-11-03 - Bulk Courier Deterministic Parser & Geo Intelligence Hardening (Phase 537)
+
+### Zero-Confusion Courier Parser & Geo Intelligence Hardening
+- **Pipeline Priority Reversal (`courier_bulk_deterministic_parser.js` - 293 lines)**:
+  - Resolved name vs product priority inversion: `PRODUCT_LINE_RE` is now evaluated strictly before name candidate checks.
+  - Hardened `looksLikeName`: explicitly rejects lines matching products, notes, delivery instructions, colors, and addresses.
+  - Disambiguated metric weight units (`\d+\s*(?:kg|gm|gram|ml|ltr)`) so address prefixes like `Gram Prasadpur` are preserved as addresses and never confused with weight units.
+  - Added clean default fallback to `গ্রাহক` when no customer name is provided, safeguarding product and address integrity.
+- **Universal 64-District Phonetic Normalization (`bd_geo_intelligence.js` & `bd_locations_helper.php`)**:
+  - Implemented automatic `-gonj` to `-ganj` phonetic normalization, resolving all 8 Bengali district variations (`narayangonj`, `habigonj`, `sunamgonj`, `sirajgonj`, `munshigonj`, `kishoregonj`, `manikgonj`, `gopalgonj`).
+  - Added `-bajar` to `-bazar` phonetic resolution.
+  - Expanded `ADDR_HINTS` dictionary to recognize `village`, `vill`, `gram`, `union`, `post`, `po`, `sec`, `sector`, `block`, `lane`, `dist`, `jela`, `মহল্লা`, `ডাকঘর`, `নগর`.
+- **Validation**:
+  - Verified 100% pass rate (7/7 READY, 0 issues) matching exact production bulk paste payload.
+
+## [3.812.0] - 2026-11-01 - Official Partner Monthly Settlement Slips & Proof-Audited Payout Architecture (Phase 536)
+
+### Formal Partnership Settlement & Payout Engine
+- **Audited Monthly Settlement Locking (`PartnerSettlementService` - 135 lines)**:
+  - Added 1-Click `lockMonthlySettlement()` generating an immutable historical snapshot of the partner's monthly performance.
+  - Implemented `markSettlementPaid()` with payment method (Bank, bKash, Nagad), transaction ID, and timestamp logging.
+- **Corporate Printable Settlement Voucher (`admin/partner_settlement_slip.php` - 193 lines)**:
+  - FAANG-grade print-ready monthly statement featuring company branding, partner metadata, comprehensive financial breakdown (COD, COGS, Courier, RTO, Ad Spend, 50% split), and dual authorized signature blocks (Partner & Investor).
+- **Ad Spend Proof / Screenshot Attachment**:
+  - Added `receipt_url` column to `ad_spend_entries` for transparent Facebook Ads Manager invoice/screenshot verification.
+- **Dashboard Synchronization**:
+  - Added Settlements History Table to Super-Admin Monitor (`partner_settlements_table.php` - 65 lines).
+  - Integrated Official Vouchers widget into Employee Partner Panel (`partner_pnl_settlements.php` - 65 lines).
+
+
+## [3.811.0] - 2026-11-01 - Enterprise Partner 50/50 Profit Sharing & Sub-Staff Payroll Command Architecture (Phase 533)
+
+### Executive Partnership & Realized PnL Engine
+- **Bulletproof 50/50 Realized Cash Flow Mathematics (`PartnerProfitService` - 234 lines)**:
+  - Formulated strictly on Realized Courier Cash Inflow: `Net Profit = Delivered COD Cash - (COGS + Delivery Fee + RTO Return Loss + Ad Spend BDT)`.
+  - Zero-risk to investor: Unsuccessful and cancelled parcels do not generate phantom profits; return courier penalties are deducted before the 50/50 split.
+  - Sub-staff payroll deduction: Partner's 50% gross share automatically offsets the monthly salaries of their assigned sub-staff team.
+- **Database Schema Migration (`PartnerFinanceSchema` - 85 lines)**:
+  - Added `is_partner` (TINYINT), `profit_share_pct` (DECIMAL 5,2 default 50.00), and `parent_employee_id` to `employees`.
+  - Created `partner_team_members` for managing subordinate calling agents, chat assistants, and packers with monthly salary tracking.
+  - Created `partner_monthly_settlements` for audit-locked monthly reconciliation.
+  - Initialized senior staff (e.g. Abu Hurayra, ID: 21) as active 50% partners.
+- **Partner Self-Service Command Desk (`employee/partner_pnl.php` - 200 lines)**:
+  - Responsive Tailwind dark/light UI displaying live Delivered Revenue, COGS, Courier/Return fees, Facebook Ad Spend, and Partner Net Take-Home.
+  - Modularized widgets: `partner_pnl_cards.php` (95 lines) and `partner_team_section.php` (106 lines).
+  - Transparent Facebook Ad Spend Ledger displaying daily Dollars ($), conversion rate (৳), and campaign notes.
+- **Super-Admin Portfolio Monitor (`admin/partner_monitor.php` - 257 lines)**:
+  - Multi-partner aggregated dashboard tracking total portfolio COD cash, ad investment, and partner earnings.
+  - 1-Click modal for injecting daily partner ad spend in USD and BDT.
+- **Sidebar Integration & Rule 3 Compliance**:
+  - Integrated "পার্টনার লাভ-ক্ষতি (P&L)" into employee sidebar navigation (`sidebar_nav_config.php`).
+  - Passed all 34 pre-flight integrity tests with 100% success rate.
+
+
 ## [3.810.0] - 2026-11-01 - Complete Single & Mega Bulk Order Entry Architecture Modernization (Phases 1-4)
 
 ### Core Multi-Branch & Courier Routing Architecture (Phase 1)

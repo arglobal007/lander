@@ -72,6 +72,7 @@ window._wizardProducts = <?php echo json_encode($products, JSON_UNESCAPED_UNICOD
                 </div>
                 <div class="flex items-center gap-2">
                     <button type="button" onclick="pasteFromClipboardAuto()" class="px-3 py-1.5 rounded-lg bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition"><i class="fa-regular fa-clipboard"></i> ১-ক্লিক ক্লিপবোর্ড পেস্ট</button>
+                    <button type="button" onclick="autoSeparateMegaPaste()" id="btnAutoSeparate" title="একসাথে লেগে থাকা সব অর্ডার আলাদা করুন" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition active:scale-95"><i class="fa-solid fa-wand-magic-sparkles"></i> স্বয়ংক্রিয় আলাদা করুন</button>
                     <button type="button" onclick="fillSampleMega()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">৩টি ডেমো বসান</button>
                     <button type="button" onclick="clearMegaPaste()" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-600 font-bold text-xs transition">মুছুন</button>
                 </div>
@@ -79,6 +80,7 @@ window._wizardProducts = <?php echo json_encode($products, JSON_UNESCAPED_UNICOD
 
             <!-- Auto-Separating Continuous Textarea -->
             <textarea id="megaPasteInput" aria-label="মেগা বাল্ক ক্লিপবোর্ড পেস্ট টেক্সট" rows="12" placeholder="এখানে কাস্টমারের মেসেজগুলো একটার পর একটা পেস্ট (Ctrl+V) করতে থাকুন...&#10;&#10;প্রতিবার পেস্ট করার সাথে সাথে সিস্টেম স্বয়ংক্রিয়ভাবে নিচে ড্যাশ দাগ ও স্পেস বসিয়ে দেবে।" class="w-full min-h-[38vh] rounded-2xl border-2 border-slate-300 bg-slate-50/70 p-4 text-xs sm:text-sm font-mono text-slate-800 leading-relaxed focus:border-orange-500 focus:bg-white focus:outline-none"></textarea>
+            <div id="megaOrderPillsPreview" class="hidden flex flex-wrap gap-1.5 p-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800"></div>
 
             <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
                 <span class="text-xs font-semibold text-slate-500" id="megaDraftHint"><i class="fa-solid fa-sparkles text-emerald-600 mr-1"></i> পেস্ট করা মাত্রই অটো-সেপারেটর যুক্ত হবে। প্রতিটি নতুন ব্যাচের জন্য ফ্রেশ খালি বক্স।</span>
