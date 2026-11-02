@@ -115,13 +115,18 @@ try {
                 ->execute([$consignmentId, $consignmentId, (int)$order['id']]);
         }
 
+        // Determine delivery attempt update (Calendar Day-Aware)
         $attemptSql = "";
         if (in_array($normStatus, ['assigned_for_delivery', 'out_for_delivery'], true)) {
-            $attemptSql = ", delivery_attempt = CASE WHEN (delivery_attempt IS NULL OR delivery_attempt = 0) THEN 1 ELSE delivery_attempt END, assigned_for_delivery_at = COALESCE(assigned_for_delivery_at, NOW()), last_attempt_at = NOW()";
+            $attemptSql = ", assigned_for_delivery_at = COALESCE(assigned_for_delivery_at, NOW()), delivery_attempt = CASE 
+                WHEN delivery_attempt IS NULL OR delivery_attempt = 0 OR assigned_for_delivery_at IS NULL THEN 1 
+                WHEN DATE(NOW()) > DATE(COALESCE(last_attempt_at, assigned_for_delivery_at)) THEN LEAST(3, delivery_attempt + 1) 
+                ELSE delivery_attempt 
+            END, last_attempt_at = NOW()";
         } elseif (in_array($normStatus, ['hold', 'failed', 'rescheduled', 'unreachable'], true)) {
-            $attemptSql = ", delivery_attempt = GREATEST(2, COALESCE(delivery_attempt, 1) + 1), last_attempt_at = NOW()";
+            $attemptSql = ", last_attempt_at = NOW()";
         } elseif (in_array($normStatus, ['order_returned', 'returned', 'return_received', 'cancelled'], true)) {
-            $attemptSql = ", delivery_attempt = GREATEST(3, COALESCE(delivery_attempt, 2) + 1), last_attempt_at = NOW()";
+            $attemptSql = ", last_attempt_at = NOW()";
         }
 
         $riderSql = "";
@@ -139,7 +144,7 @@ try {
         if ($newStatus === 'return_received') {
             require_once __DIR__ . '/../../includes/services/return_verification_service.php';
             ReturnVerificationService::intakeReturn($pdo, (int)$order['id'], 'Pathao Webhook');
-            $pdo->prepare("UPDATE orders SET delivery_attempt = GREATEST(3, COALESCE(delivery_attempt, 2) + 1), last_attempt_at = NOW(), last_synced_at = NOW() WHERE id = ?")->execute([$order['id']]);
+            $pdo->prepare("UPDATE orders SET last_attempt_at = NOW(), last_synced_at = NOW() WHERE id = ?")->execute([$order['id']]);
         } else {
             $updateStmt = $pdo->prepare("UPDATE orders SET status = ?, courier_status = ?{$attemptSql}{$riderSql}, last_synced_at = NOW() WHERE id = ?");
             $updateStmt->execute($updateParams);

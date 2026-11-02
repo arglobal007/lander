@@ -110,7 +110,15 @@ class CourierSyncService
             $newOrderStatus = 'assigned_for_delivery';
             $isOutForDelivery = true;
             try {
-                $pdo->prepare("UPDATE orders SET assigned_for_delivery_at = COALESCE(assigned_for_delivery_at, NOW()), delivery_attempt = CASE WHEN (delivery_attempt IS NULL OR delivery_attempt = 0) THEN 1 ELSE delivery_attempt END, last_attempt_at = NOW() WHERE id = ?")->execute([$orderId]);
+                $pdo->prepare("UPDATE orders SET 
+                    assigned_for_delivery_at = COALESCE(assigned_for_delivery_at, NOW()), 
+                    delivery_attempt = CASE 
+                        WHEN delivery_attempt IS NULL OR delivery_attempt = 0 OR assigned_for_delivery_at IS NULL THEN 1 
+                        WHEN DATE(NOW()) > DATE(COALESCE(last_attempt_at, assigned_for_delivery_at)) THEN LEAST(3, delivery_attempt + 1) 
+                        ELSE delivery_attempt 
+                    END, 
+                    last_attempt_at = NOW() 
+                    WHERE id = ?")->execute([$orderId]);
                 $insAlert = $pdo->prepare("INSERT IGNORE INTO delivery_day_alerts 
                     (tenant_id, order_id, order_number, customer_name, customer_phone, consignment_id, courier_name, cod_amount, alert_status)
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending')");
@@ -131,7 +139,7 @@ class CourierSyncService
                 $newOrderStatus = 'courier';
             }
             try {
-                $pdo->prepare("UPDATE orders SET delivery_attempt = GREATEST(2, COALESCE(delivery_attempt, 1) + 1), last_attempt_at = NOW() WHERE id = ?")->execute([$orderId]);
+                $pdo->prepare("UPDATE orders SET last_attempt_at = NOW() WHERE id = ?")->execute([$orderId]);
                 $pdo->prepare("UPDATE delivery_day_alerts SET alert_status = 'rto_risk' WHERE order_id = ?")->execute([$orderId]);
             } catch (Throwable $e) {}
         } else {

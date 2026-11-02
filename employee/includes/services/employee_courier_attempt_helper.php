@@ -22,9 +22,37 @@ class EmployeeCourierAttemptHelper
     {
         if (!$canAccess) return ['success' => false, 'message' => 'অননুমোদিত অ্যাক্সেস — এই অর্ডারটি আপনার আওতাধীন নয়।'];
         $cleanPhone = preg_replace('/[^0-9+]/', '', $phone);
-        $pdo->prepare("UPDATE orders SET rider_phone = :phone, rider_name = :name, delivery_attempt = CASE WHEN (delivery_attempt IS NULL OR delivery_attempt = 0) AND :phone != '' THEN 1 ELSE delivery_attempt END, assigned_for_delivery_at = CASE WHEN :phone != '' THEN COALESCE(assigned_for_delivery_at, NOW()) ELSE assigned_for_delivery_at END WHERE id = :id")
+        $pdo->prepare("UPDATE orders SET rider_phone = :phone, rider_name = :name, 
+            delivery_attempt = CASE 
+                WHEN (delivery_attempt IS NULL OR delivery_attempt = 0 OR assigned_for_delivery_at IS NULL) AND :phone != '' THEN 1 
+                WHEN :phone != '' AND DATE(NOW()) > DATE(COALESCE(last_attempt_at, assigned_for_delivery_at)) THEN LEAST(3, delivery_attempt + 1)
+                ELSE delivery_attempt 
+            END, 
+            assigned_for_delivery_at = CASE WHEN :phone != '' THEN COALESCE(assigned_for_delivery_at, NOW()) ELSE assigned_for_delivery_at END,
+            last_attempt_at = CASE WHEN :phone != '' THEN NOW() ELSE last_attempt_at END 
+            WHERE id = :id")
             ->execute(['phone' => $cleanPhone, 'name' => trim($name), 'id' => $orderId]);
         return ['success' => true, 'message' => 'রাইডারের যোগাযোগের তথ্য সফলভাবে সংরক্ষণ করা হয়েছে।'];
+    }
+
+    public static function resolveAssignmentAttempt(int $currentAttempt, ?string $lastAttemptAt, ?string $assignedAt): int
+    {
+        if ($currentAttempt <= 0 || empty($assignedAt)) {
+            return 1;
+        }
+
+        $refDateStr = $lastAttemptAt ?: $assignedAt;
+        try {
+            $tz = new DateTimeZone('Asia/Dhaka');
+            $refDt = new DateTime($refDateStr, $tz);
+            $nowDt = new DateTime('now', $tz);
+
+            if ($nowDt->format('Y-m-d') > $refDt->format('Y-m-d')) {
+                return min(3, $currentAttempt + 1);
+            }
+        } catch (Throwable $e) {}
+
+        return max(1, $currentAttempt);
     }
 
     public static function saveNote(PDO $pdo, bool $canAccess, int $orderId, string $note): array
