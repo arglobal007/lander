@@ -77,6 +77,34 @@
         return addr.replace(new RegExp(`(?:\\+?88)?0?${phone}`, 'g'), '').replace(/^[,\s]+|[,\s]+$/g, '');
     }
 
+    const GEO_HINTS = /(রোড|বাড়ি|হোল্ডিং|ফ্ল্যাট|বাজার|পাড়া|গ্রাম|থানা|উপজেলা|জেলা|ডাকঘর|মহল্লা|সেক্টর|ব্লক|লেন|নগর|ঢাকা|চট্টগ্রাম|খুলনা|বরিশাল|রাজশাহী|রংপুর|সিলেট|ময়মনসিংহ|road|house|holding|flat|bazar|thana|district|village|vill|gram|post|union|sector|sec|block|lane|area)/i;
+
+    function splitNameAndAddress(line) {
+        if (!line || typeof line !== 'string') return null;
+        let clean = line.replace(/^\s*(?:address|ঠিকানা|এড্রেস|addr)\s*[:：\-=]\s*/i, '').trim();
+        const honorificMatch = clean.match(/^((?:md\.?|mohammad|mohammed|mst\.?|dr\.?|engr\.?|বাবু|শ্রী|মোঃ|মো\.|মোছাঃ)\s+[A-Za-z\u0980-\u09FF\s.'’-]{2,30})[,\s|;।]+(.+)$/i);
+        if (honorificMatch) {
+            const potentialName = honorificMatch[1].trim();
+            const rest = honorificMatch[2].trim();
+            if (GEO_HINTS.test(rest) || rest.length >= 4) {
+                return { name: potentialName, address: rest };
+            }
+        }
+        const parts = clean.split(/[,|;।]+/);
+        if (parts.length >= 2) {
+            let first = parts[0].trim().replace(/^\s*mname\b[:：\-]?\s*/i, '').trim();
+            if (/^M[A-Z][a-z]+/.test(first)) first = first.slice(1);
+            const rest = parts.slice(1).join(', ').trim();
+            const words = first.split(/\s+/);
+            if (words.length >= 1 && words.length <= 4 && !/\d/.test(first) && !GEO_HINTS.test(first) && first.length <= 35 && /[A-Za-z\u0980-\u09FF]/.test(first)) {
+                if (GEO_HINTS.test(rest) || rest.length >= 5) {
+                    return { name: first, address: rest };
+                }
+            }
+        }
+        return null;
+    }
+
     return {
         LOC_WORDS,
         MONEY_RE,
@@ -87,6 +115,7 @@
         extractBareAmount,
         extractQuantity,
         stripLocationLabel,
-        stripPhoneFromAddress
+        stripPhoneFromAddress,
+        splitNameAndAddress
     };
 }));

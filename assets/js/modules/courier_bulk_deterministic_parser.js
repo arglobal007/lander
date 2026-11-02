@@ -27,6 +27,7 @@
     const extractQuantity = Helper.extractQuantity || (() => null);
     const stripLocationLabel = Helper.stripLocationLabel || (val => (val || '').trim());
     const stripPhoneFromAddress = Helper.stripPhoneFromAddress || ((addr, phone) => (!addr || !phone) ? addr : addr.replace(new RegExp(`(?:\\+?88)?0?${phone}`, 'g'), '').replace(/^[,\s]+|[,\s]+$/g, ''));
+    const splitNameAndAddress = Helper.splitNameAndAddress || (() => null);
     const LOC_WORDS = (Helper && Helper.LOC_WORDS) ? Helper.LOC_WORDS : 'district|jela|city|police\\s*station|thana|tana|upazila|union|village|market|area|post\\s*office|address|ঠিকানা|জেলা|থানা|উপজেলা|গ্রাম|বাজার|এলাকা';
     const MONEY_RE = (Helper && Helper.MONEY_RE) ? Helper.MONEY_RE : /(?:৳|tk\.?|taka|টাকা|\bcod\b|মূল্য|দাম|price|amount|total)\s*[:=-]?\s*(\d{2,7})|(\d{2,7})\s*(?:৳|tk\.?|taka|টাকা|\/-|\/(?!\d))/i;
 
@@ -67,9 +68,7 @@
         const cleaned = (input || '').replace(/\r\n?/g, '\n').trim();
         if (!cleaned) return [];
         const sepRegex = /\n\s*(?:-{3,}|—{3,}|={3,}|\*{3,})\s*\n/g;
-        if (sepRegex.test(cleaned)) {
-            return cleaned.split(sepRegex).map(s => s.trim()).filter(s => s.length > 3);
-        }
+        if (sepRegex.test(cleaned)) return cleaned.split(sepRegex).map(s => s.trim()).filter(s => s.length > 3);
 
         const splitter = (root && root.BulkOrderSplitter) || (typeof require === 'function' ? (function() { try { return require('./bulk_order_splitter.js'); } catch(e) { return null; } })() : null);
         if (splitter && typeof splitter.splitOrders === 'function') {
@@ -84,10 +83,7 @@
         for (let i = 0; i < lines.length; i++) {
             const line = lines[i].trim();
             if (!line) {
-                if (currentLines.length > 0) {
-                    blocks.push(currentLines.join('\n'));
-                    currentLines = [];
-                }
+                if (currentLines.length > 0) { blocks.push(currentLines.join('\n')); currentLines = []; }
                 continue;
             }
 
@@ -98,15 +94,10 @@
             const isWhatsAppHeader = WA_HEADER_RE.test(line);
 
             if (currentLines.length > 0 && ((linePhones.length > 0 && currentHasPhone) || isNumberedOrder || (isExplicitName && currentHasPhone) || (isWhatsAppHeader && currentHasPhone))) {
-                blocks.push(currentLines.join('\n'));
-                currentLines = [line];
-            } else {
-                currentLines.push(line);
-            }
+                blocks.push(currentLines.join('\n')); currentLines = [line];
+            } else { currentLines.push(line); }
         }
-        if (currentLines.length > 0) {
-            blocks.push(currentLines.join('\n'));
-        }
+        if (currentLines.length > 0) blocks.push(currentLines.join('\n'));
         return blocks;
     }
 
@@ -167,8 +158,7 @@
     function parseSingleParcel(rawBlock, idx) {
         const exploded = explodeInlineLabels(rawBlock.trim());
         const lines = exploded.split('\n').map(l => l.replace(WA_HEADER_RE, '').trim()).filter(Boolean);
-        const phones = extractPhones(exploded);
-        const primaryPhone = phones[0] || '', secondaryPhone = phones[1] || '';
+        const phones = extractPhones(exploded), primaryPhone = phones[0] || '', secondaryPhone = phones[1] || '';
         let amount = 0, quantity = 1, customerName = '', product = '';
         const addressParts = [], noteParts = [];
 
@@ -176,14 +166,15 @@
             const a = extractAmount(l); if (a !== null) amount = a;
             const q = extractQuantity(l); if (q !== null) quantity = q;
         }
-        if (amount === 0) {
-            for (const l of lines) { const a = extractBareAmount(l); if (a !== null) { amount = a; break; } }
-        }
+        if (amount === 0) { for (const l of lines) { const a = extractBareAmount(l); if (a !== null) { amount = a; break; } } }
         for (const l of lines) {
             if (/^\s*(?:name|নাম|গ্রাহক|কাস্টমার|customer|mname)\s*[:：\-=]?\s*/i.test(l) && !extractPhones(l).length) {
                 let cn = l.replace(/^\s*(?:name|নাম|গ্রাহক|কাস্টমার|customer|mname)\s*[:：\-=]?\s*/i, '').trim();
                 if (/^M[A-Z][a-z]+/.test(cn)) cn = cn.slice(1);
-                customerName = cn; break;
+                const sp = splitNameAndAddress(cn);
+                if (sp) { customerName = sp.name; if (sp.address) addressParts.push(stripLocationLabel(sp.address)); }
+                else { customerName = cn; }
+                break;
             }
         }
         for (const l of lines) {
@@ -233,6 +224,10 @@
             }
             if (NOTE_LINE_RE.test(l) || NOTE_HINT_RE.test(l)) { noteParts.push(l); continue; }
             if (/^\s*(?:address|ঠিকানা|এড্রেস|addr|station|village|market)\s*[:：\-=]/i.test(l) || looksLikeAddress(l)) {
+                if (!customerName) {
+                    const sp = splitNameAndAddress(l);
+                    if (sp) { customerName = sp.name; if (sp.address) addressParts.push(stripLocationLabel(sp.address)); continue; }
+                }
                 addressParts.push(stripLocationLabel(l));
                 continue;
             }
@@ -246,6 +241,13 @@
 
         let address = addressParts.filter((v, i, a) => v && a.indexOf(v) === i).join(', ');
         phones.forEach(p => { address = stripPhoneFromAddress(address, p); });
+        if (!customerName || customerName === 'গ্রাহক') {
+            const sp = splitNameAndAddress(address);
+            if (sp) { customerName = sp.name; address = sp.address; }
+        }
+        if (customerName && address.startsWith(customerName)) {
+            address = address.slice(customerName.length).replace(/^[,\s;।|:-]+/, '').trim();
+        }
 
         let district = '', thana = '', district_en = '', thana_en = '';
         const geoEngine = (root && root.BDGeoIntelligence) || (typeof require === 'function' ? require('./bd_geo_intelligence.js') : null);
