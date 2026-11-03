@@ -16,7 +16,7 @@
 
     const SEPARATOR = '\n\n------------------------------\n\n';
     const toEn = (s) => (s || '').replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d));
-    const isPrice = (l) => /(?:৳|tk\.?|taka|টাকা|\bcod\b|মূল্য|দাম)\s*[:=-]?\s*\d+|\d+\s*(?:৳|tk\.?|taka|টাকা|\/-)/i.test(toEn(l));
+    const isPrice = (l) => /(?:৳|tk\.?|taka|টাকা|ট(?![া-ৌ])|\bcod\b|মূল্য|দাম)\s*[:=-]?\s*\d+|\d+\s*(?:৳|tk\.?|taka|টাকা|ট(?![া-ৌ])|\/-)/i.test(toEn(l));
     const isPhone = (l) => /(?:^|[^\d])(?:\+?88)?01[3-9]\d{8}(?:[^\d]|$)/.test(toEn(l));
     const isHeaderMarker = (l) => /^(?:[-─=]{3,}|📦\s*অর্ডার\s*\d+)/i.test(l.trim());
     const isExplicitStart = (l) => /^(?:MName\b|name\s*[:：\-]|নাম\s*[:：\-]|গ্রাহক\s*[:：\-]|কাস্টমার\s*[:：\-]|customer\s*[:：\-]|order\s*[:：\-]|অর্ডার\s*[:：\-]|\b(?:order|অর্ডার|পার্সেল)\s*#?\d+|(?:md|mr|mrs|ms|dr|এমডি|মোঃ|মো:|মো|মোহাম্মদ|মুহাম্মদ)(?=[^a-zA-Z0-9\u0980-\u09FF]|$))/i.test(l.trim());
@@ -33,10 +33,12 @@
 
     function normalizeGluedOrderSeparators(text) {
         if (!text) return '';
-        const pfx = /((?:৳|tk\.?|taka|টাকা|\bcod\b|মূল্য|দাম)\s*[:=-]?\s*[০-৯0-9]+|[০-৯0-9]+\s*(?:৳|tk\.?|taka|টাকা|\/-))\s*((?:md\b|mr\b|mrs\b|ms\b|dr\b|এমডি|মোঃ|মো:|মো\b|মোহাম্মদ|মুহাম্মদ|নাম\s*[:：\-]|গ্রাহক\s*[:：\-]|কাস্টমার\s*[:：\-]|name\s*[:：\-]|customer\s*[:：\-])[^\n]*)/gi;
+        const pfx = /((?:৳|tk\.?|taka|টাকা|ট(?![া-ৌ])|\bcod\b|মূল্য|দাম)\s*[:=-]?\s*[০-৯0-9]+|[০-৯0-9]+\s*(?:৳|tk\.?|taka|টাকা|ট(?![া-ৌ])|\/-))\s*((?:md\b|mr\b|mrs\b|ms\b|dr\b|এমডি|মোঃ|মো:|মো\b|মোহাম্মদ|মুহাম্মদ|নাম\s*[:：\-]|গ্রাহক\s*[:：\-]|কাস্টমার\s*[:：\-]|name\s*[:：\-]|customer\s*[:：\-])[^\n]*)/gi;
         let s = text.replace(pfx, '$1\n$2');
-        const gen = /((?:৳|tk\.?|taka|টাকা|\bcod\b|মূল্য|দাম)\s*[:=-]?\s*[০-৯0-9]+|[০-৯0-9]+\s*(?:৳|tk\.?|taka|টাকা|\/-))\s*([\u0980-\u09FFa-zA-Z]{2,}[^\n]*)(?=\n\s*(?:[-─=]{3,}\s*\n\s*)?(?:\+?88)?01[3-9]\d{8})/gi;
+        const gen = /((?:৳|tk\.?|taka|টাকা|ট(?![া-ৌ])|\bcod\b|মূল্য|দাম)\s*[:=-]?\s*[০-৯0-9]+|[০-৯0-9]+\s*(?:৳|tk\.?|taka|টাকা|ট(?![া-ৌ])|\/-))\s*([\u0980-\u09FFa-zA-Z]{2,}[^\n]*)(?=\n\s*(?:[-─=]{3,}\s*\n\s*)?(?:\+?88)?01[3-9]\d{8})/gi;
         s = s.replace(gen, '$1\n$2');
+        const pricePhone = /((?:৳|tk\.?|taka|টাকা|ট(?![া-ৌ])|\bcod\b|মূল্য|দাম)\s*[:=-]?\s*[০-৯0-9]+|[০-৯0-9]+\s*(?:৳|tk\.?|taka|টাকা|ট(?![া-ৌ])|\/-))\s*(\+?8801[3-9]\d{8}|01[3-9]\d{8})/gi;
+        s = s.replace(pricePhone, '$1\n$2');
         const addr = /([^\n]{10,}?)\s*((?:md\b|mr\b|mrs\b|ms\b|dr\b|এমডি|মোঃ|মো:|মো\b|মোহাম্মদ|মুহাম্মদ|নাম\s*[:：\-]|গ্রাহক\s*[:：\-]|কাস্টমার\s*[:：\-]|name\s*[:：\-]|customer\s*[:：\-])[^\n]*)(?=\n\s*(?:[-─=]{3,}\s*\n\s*)?(?:\+?88)?01[3-9]\d{8})/gi;
         s = s.replace(addr, '$1\n$2');
         const sz = /(\b(?:S|M|L|XL|XXL|XXXL|3L|6XL)\b)\s*([\u0980-\u09FFa-zA-Z]{2,}[^\n]*)(?=\n\s*(?:[-─=]{3,}\s*\n\s*)?(?:\+?88)?01[3-9]\d{8})/gi;
@@ -139,7 +141,7 @@
 
         orders.forEach((ord, idx) => {
             const firstLine = (ord.split('\n')[0] || '').trim().replace(/^MName\b[:：\-]?\s*/i, '').replace(/^M(?=[A-Z])/, '');
-            const priceMatch = ord.match(/(?:৳|tk\.?|taka|টাকা|\bcod\b)\s*[:=-]?\s*(\d+)|\b(\d+)\s*(?:৳|tk|\/-)/i);
+            const priceMatch = ord.match(/(?:৳|tk\.?|taka|টাকা|ট(?![া-ৌ])|\bcod\b)\s*[:=-]?\s*(\d+)|\b(\d+)\s*(?:৳|tk|\/-|ট(?![া-ৌ]))/i);
             const priceText = priceMatch ? `${priceMatch[1] || priceMatch[2]}৳` : '';
             const label = (firstLine.length > 15 ? firstLine.slice(0, 15) + '…' : firstLine) || `অর্ডার #${idx + 1}`;
 

@@ -29,7 +29,7 @@
     const stripPhoneFromAddress = Helper.stripPhoneFromAddress || ((addr, phone) => (!addr || !phone) ? addr : addr.replace(new RegExp(`(?:\\+?88)?0?${phone}`, 'g'), '').replace(/^[,\s]+|[,\s]+$/g, ''));
     const splitNameAndAddress = Helper.splitNameAndAddress || (() => null);
     const LOC_WORDS = (Helper && Helper.LOC_WORDS) ? Helper.LOC_WORDS : 'district|jela|city|police\\s*station|thana|tana|upazila|union|village|market|area|post\\s*office|address|ঠিকানা|জেলা|থানা|উপজেলা|গ্রাম|বাজার|এলাকা';
-    const MONEY_RE = (Helper && Helper.MONEY_RE) ? Helper.MONEY_RE : /(?:৳|tk\.?|taka|টাকা|\bcod\b|মূল্য|দাম|price|amount|total)\s*[:=-]?\s*(\d{2,7})|(\d{2,7})\s*(?:৳|tk\.?|taka|টাকা|\/-|\/(?!\d))/i;
+    const MONEY_RE = (Helper && Helper.MONEY_RE) ? Helper.MONEY_RE : /(?:৳|tk\.?|taka|টাকা|ট(?![া-ৌ])|\bcod\b|মূল্য|দাম|price|amount|total)\s*[:=-]?\s*(\d{2,7})|(\d{2,7})\s*(?:৳|tk\.?|taka|টাকা|ট(?![া-ৌ])|\/-|\/(?!\d))/i;
 
     const BOUNDARY_PRE = '(?:^|[^a-zA-Z0-9\\u0980-\\u09FF])';
     const BOUNDARY_POST = '(?=[^a-zA-Z0-9\\u0980-\\u09FF]|$)';
@@ -65,16 +65,16 @@
     }
 
     function splitParcelBlocks(input) {
-        const cleaned = (input || '').replace(/\r\n?/g, '\n').trim();
-        if (!cleaned) return [];
-        const sepRegex = /\n\s*(?:-{3,}|—{3,}|={3,}|\*{3,})\s*\n/g;
-        if (sepRegex.test(cleaned)) return cleaned.split(sepRegex).map(s => s.trim()).filter(s => s.length > 3);
-
+        const raw = (input || '').replace(/\r\n?/g, '\n').trim();
+        if (!raw) return [];
         const splitter = (root && root.BulkOrderSplitter) || (typeof require === 'function' ? (function() { try { return require('./bulk_order_splitter.js'); } catch(e) { return null; } })() : null);
+        const cleaned = (splitter && typeof splitter.normalizeGluedOrderSeparators === 'function') ? splitter.normalizeGluedOrderSeparators(raw) : raw;
         if (splitter && typeof splitter.splitOrders === 'function') {
             const split = splitter.splitOrders(cleaned);
-            if (split && split.length > 1) return split;
+            if (split && split.length >= 1) return split;
         }
+        const sepRegex = /\n\s*(?:-{3,}|—{3,}|={3,}|\*{3,})\s*\n/g;
+        if (sepRegex.test(cleaned)) return cleaned.split(sepRegex).map(s => s.trim()).filter(s => s.length > 3);
 
         const lines = cleaned.split('\n');
         const blocks = [];
@@ -118,7 +118,7 @@
         const t = (line || '').trim();
         if (!t || t.length > 60 || isProductLine(t) || NOTE_LINE_RE.test(t) || NOTE_HINT_RE.test(t)) return false;
         if (COLOR_WORDS_RE.test(t) || extractPhones(t).length > 0 || extractAmount(t) !== null || extractBareAmount(t) !== null) return false;
-        if (/^(?:station|village|market|address|গ্রাম|বাজার|ঠিকানা)\b/i.test(t)) return false;
+        if (/^(?:station|village|market|address|district|jela|zila|jo|thana|upazila|গ্রাম|বাজার|ঠিকানা|জেলা|থানা|উপজেলা)\b/i.test(t)) return false;
         if (looksLikeAddress(t)) return false;
         return t.split(/\s+/).length <= 6 && /[A-Za-zঀ-৿]/.test(t);
     };
@@ -203,7 +203,7 @@
             }
             const lineAmt = extractAmount(l);
             if (lineAmt !== null) {
-                let p = bnToEnDigits(l).replace(MONEY_RE, '').replace(/(?:৳|tk\.?|taka|টাকা|\/-|\bcod\b|মূল্য|দাম|বিল|bill|টোটাল|price|amount|total)\s*[:：\-=]?\s*/gi, '').trim();
+                let p = bnToEnDigits(l).replace(MONEY_RE, '').replace(/(?:৳|tk\.?|taka|টাকা|ট(?![া-ৌ])|\/-|\bcod\b|মূল্য|দাম|বিল|bill|টোটাল|price|amount|total)\s*[:：\-=]?\s*/gi, '').trim();
                 if (lineAmt) p = p.replace(new RegExp('(?:^|[\\s:=,-])' + lineAmt + '(?:[\\s:=,-]|$)', 'g'), ' ').trim();
                 p = p.replace(/[-:,=]+/g, ' ').replace(/\s{2,}/g, ' ').trim();
                 if (p.length >= 2) {

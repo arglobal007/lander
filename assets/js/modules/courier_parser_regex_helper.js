@@ -6,10 +6,10 @@
  */
 
 (function (root, factory) {
-    if (typeof define === 'function' && define.amd) define([], factory);
-    else if (typeof module === 'object' && module.exports) module.exports = factory();
-    else root.CourierParserRegexHelper = factory();
-}(typeof self !== 'undefined' ? self : this, function () {
+    if (typeof define === 'function' && define.amd) define([], () => factory(root));
+    else if (typeof module === 'object' && module.exports) module.exports = factory(typeof global !== 'undefined' ? global : root);
+    else root.CourierParserRegexHelper = factory(root);
+}(typeof self !== 'undefined' ? self : this, function (root) {
     'use strict';
 
     const BN_DIGITS = {'০':'0','১':'1','২':'2','৩':'3','৪':'4','৫':'5','৬':'6','৭':'7','৮':'8','৯':'9'};
@@ -33,7 +33,7 @@
         return found;
     }
 
-    const MONEY_RE = /(?:৳|tk\.?|taka|টাকা|\bcod\b|মূল্য|দাম|price|amount|total|অ্যামাউন্ট|বিল|মোট|টোটাল)\s*[:=-]?\s*(\d{2,7})|(\d{2,7})\s*(?:৳|tk\.?|taka|টাকা|\/-|\/(?!\d))/i;
+    const MONEY_RE = /(?:৳|tk\.?|taka|টাকা|ট(?![া-ৌ])|\bcod\b|মূল্য|দাম|price|amount|total|অ্যামাউন্ট|বিল|মোট|টোটাল)\s*[:=-]?\s*(\d{2,7})|(\d{2,7})\s*(?:৳|tk\.?|taka|টাকা|ট(?![া-ৌ])|\/-|\/(?!\d))/i;
     function extractAmount(line) {
         const en = bnToEnDigits(line).replace(/[,،]/g, '').replace(/0?1[3-9]\d{8}/g, '');
         const m = en.match(MONEY_RE);
@@ -82,7 +82,7 @@
         return addr.replace(new RegExp(`(?:\\+?88)?0?${phone}`, 'g'), '').replace(/^[,\s]+|[,\s]+$/g, '');
     }
 
-    const GEO_HINTS = /(রোড|বাড়ি|হোল্ডিং|ফ্ল্যাট|বাজার|পাড়া|গ্রাম|থানা|উপজেলা|জেলা|ডাকঘর|মহল্লা|সেক্টর|ব্লক|লেন|নগর|ঢাকা|চট্টগ্রাম|খুলনা|বরিশাল|রাজশাহী|রংপুর|সিলেট|ময়মনসিংহ|road|house|holding|flat|bazar|thana|district|village|vill|gram|post|union|sector|sec|block|lane|area|station|market|ps|po)/i;
+    const GEO_HINTS = /(রোড|বাড়ি|হোল্ডিং|ফ্ল্যাট|বাজার|পাড়া|গ্রাম|থানা|উপজেলা|জেলা|ডাকঘর|মহল্লা|সেক্টর|ব্লক|লেন|নগর|ঢাকা|চট্টগ্রাম|খুলনা|বরিশাল|রাজশাহী|রংপুর|সিলেট|ময়মনসিংহ|শরীয়তপুর|road|house|holding|flat|bazar|thana|district|village|vill|gram|post|union|sector|sec|block|lane|area|station|market|ps|po|\bjo\b|\bzila\b|\bjela\b)/i;
 
     function splitNameAndAddress(line) {
         if (!line || typeof line !== 'string') return null;
@@ -101,7 +101,8 @@
             if (/^M[A-Z][a-z]+/.test(first)) first = first.slice(1);
             const rest = parts.slice(1).join(', ').trim();
             const words = first.split(/\s+/);
-            const isGeo = (typeof root !== 'undefined' && root.BDGeoIntelligence?.resolveLocation && root.BDGeoIntelligence.resolveLocation(first).matched)
+            const geoResolver = (typeof root !== 'undefined' && root?.BDGeoIntelligence) || (typeof window !== 'undefined' && window.BDGeoIntelligence);
+            const isGeo = (geoResolver?.resolveLocation && geoResolver.resolveLocation(first).matched)
                 || (typeof require === 'function' ? (function() { try { return require('./bd_geo_intelligence.js').resolveLocation(first).matched; } catch(e) { return false; } })() : false);
             if (words.length >= 1 && words.length <= 4 && !/\d/.test(first) && !GEO_HINTS.test(first) && !isGeo && first.length <= 35 && /[A-Za-z\u0980-\u09FF]/.test(first)) {
                 if (GEO_HINTS.test(rest) || rest.length >= 5) {
