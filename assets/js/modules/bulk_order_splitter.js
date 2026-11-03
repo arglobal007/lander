@@ -77,8 +77,10 @@
             if (isHeaderMarker(line)) {
                 if (cur.length) {
                     const block = cur.join('\n');
-                    if (isValidOrderChunk(block)) orders.push(block);
-                    cur = []; curHasPhone = false; curHasPrice = false;
+                    if (isValidOrderChunk(block)) {
+                        orders.push(block);
+                        cur = []; curHasPhone = false; curHasPrice = false;
+                    }
                 }
                 continue;
             }
@@ -86,20 +88,12 @@
             const prevLine = cur.length ? cur[cur.length - 1] : '';
             const prevWasPrice = isPrice(prevLine);
 
-            let nextNonEmpty = '';
-            for (let j = i + 1; j < lines.length; j++) {
-                if (lines[j].trim()) { nextNonEmpty = lines[j].trim(); break; }
-            }
-
-            const isNextBoundary = !nextNonEmpty || isHeaderMarker(nextNonEmpty) || isPhone(nextNonEmpty) || isExplicitStart(nextNonEmpty) || isAddressStart(nextNonEmpty);
-            const isTrailingName = (prevWasPrice && isNameLine(line) && !isPhone(line) && isNextBoundary);
-
-            const startsNewOrder = !isTrailingName && (
-                (isExplicitStart(line) && cur.length > 0) ||
+            const startsNewOrder = cur.length > 0 && (
+                (prevWasPrice && !isPrice(line)) ||
+                (isExplicitStart(line) && (curHasPhone || curHasPrice || cur.length >= 2)) ||
                 (curHasPrice && isPhone(line) && !/^(?:backup|বিকল্প|second|2nd)/i.test(line)) ||
                 (curHasPrice && isAddressStart(line)) ||
-                (curHasPhone && isPhone(line) && !/^(?:backup|বিকল্প|second|2nd)/i.test(line)) ||
-                (prevWasPrice && !isPrice(line))
+                (curHasPhone && isPhone(line) && !/^(?:backup|বিকল্প|second|2nd)/i.test(line))
             );
 
             if (cur.length > 0 && startsNewOrder) {
