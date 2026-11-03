@@ -14,15 +14,40 @@
 }(typeof self !== 'undefined' ? self : this, function() {
     'use strict';
 
-    const SEPARATOR = '\n\n----------------------------------------\n\n';
+    const SEPARATOR = '\n\n------------------------------\n\n';
     const toEn = (s) => (s || '').replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d));
     const isPrice = (l) => /(?:৳|tk\.?|taka|টাকা|\bcod\b|মূল্য|দাম)\s*[:=-]?\s*\d+|\d+\s*(?:৳|tk\.?|taka|টাকা|\/-)/i.test(toEn(l));
     const isPhone = (l) => /(?:^|[^\d])(?:\+?88)?01[3-9]\d{8}(?:[^\d]|$)/.test(toEn(l));
     const isHeaderMarker = (l) => /^(?:[-─=]{3,}|📦\s*অর্ডার\s*\d+)/i.test(l.trim());
     const isExplicitStart = (l) => /^(?:MName\b|name\s*[:：\-]|নাম\s*[:：\-]|গ্রাহক\s*[:：\-]|কাস্টমার\s*[:：\-]|customer\s*[:：\-]|order\s*[:：\-]|অর্ডার\s*[:：\-]|\b(?:order|অর্ডার|পার্সেল)\s*#?\d+|(?:md|mr|mrs|ms|dr|এমডি|মোঃ|মো:|মো|মোহাম্মদ|মুহাম্মদ)(?=[^a-zA-Z0-9\u0980-\u09FF]|$))/i.test(l.trim());
 
+    function isValidOrderChunk(chunk) {
+        if (!chunk) return false;
+        const s = chunk.trim();
+        if (s.length < 5) return false;
+        if (isPhone(s) || isPrice(s)) return true;
+        return s.length >= 25 && /[\u0980-\u09FFa-zA-Z]{3,}/.test(s);
+    }
+
+    function normalizeGluedOrderSeparators(text) {
+        if (!text) return '';
+        const pfx = /((?:৳|tk\.?|taka|টাকা|\bcod\b|মূল্য|দাম)\s*[:=-]?\s*[০-৯0-9]+|[০-৯0-9]+\s*(?:৳|tk\.?|taka|টাকা|\/-))\s*((?:md\b|mr\b|mrs\b|ms\b|dr\b|এমডি|মোঃ|মো:|মো\b|মোহাম্মদ|মুহাম্মদ|নাম\s*[:：\-]|গ্রাহক\s*[:：\-]|কাস্টমার\s*[:：\-]|name\s*[:：\-]|customer\s*[:：\-])[^\n]*)/gi;
+        let s = text.replace(pfx, '$1\n$2');
+        const gen = /((?:৳|tk\.?|taka|টাকা|\bcod\b|মূল্য|দাম)\s*[:=-]?\s*[০-৯0-9]+|[০-৯0-9]+\s*(?:৳|tk\.?|taka|টাকা|\/-))\s*([\u0980-\u09FFa-zA-Z]{2,}[^\n]*)(?=\n\s*(?:[-─=]{3,}\s*\n\s*)?(?:\+?88)?01[3-9]\d{8})/gi;
+        s = s.replace(gen, '$1\n$2');
+        const addr = /([^\n]{10,}?)\s*((?:md\b|mr\b|mrs\b|ms\b|dr\b|এমডি|মোঃ|মো:|মো\b|মোহাম্মদ|মুহাম্মদ|নাম\s*[:：\-]|গ্রাহক\s*[:：\-]|কাস্টমার\s*[:：\-]|name\s*[:：\-]|customer\s*[:：\-])[^\n]*)(?=\n\s*(?:[-─=]{3,}\s*\n\s*)?(?:\+?88)?01[3-9]\d{8})/gi;
+        s = s.replace(addr, '$1\n$2');
+        const sz = /(\b(?:S|M|L|XL|XXL|XXXL|3L|6XL)\b)\s*([\u0980-\u09FFa-zA-Z]{2,}[^\n]*)(?=\n\s*(?:[-─=]{3,}\s*\n\s*)?(?:\+?88)?01[3-9]\d{8})/gi;
+        s = s.replace(sz, '$1\n$2');
+        const ph = /((?:\+?88)?01[3-9]\d{8})\s*([\u0980-\u09FFa-zA-Z]{2,}[^\n]*)(?=\n)/gi;
+        s = s.replace(ph, '$1\n$2');
+        const mis = /((?:৳|tk\.?|taka|টাকা|\bcod\b|মূল্য|দাম)\s*[:=-]?\s*[০-৯0-9]+|[০-৯0-9]+\s*(?:৳|tk\.?|taka|টাকা|\/-))\s*\n+([^\n]+)\s*\n+([-─=]{5,})\s*\n+((?:\+?88)?01[3-9]\d{8})/gi;
+        return s.replace(mis, '$1\n\n$3\n\n$2\n$4');
+    }
+
     function splitOrders(rawText) {
-        const lines = (rawText || '').replace(/\r\n?/g, '\n').split('\n');
+        const text = normalizeGluedOrderSeparators(rawText || '');
+        const lines = text.replace(/\r\n?/g, '\n').split('\n');
         const orders = [];
         let cur = [];
         let curHasPhone = false;
@@ -37,7 +62,8 @@
                         if (lines[j].trim()) { nextNonEmpty = lines[j].trim(); break; }
                     }
                     if (nextNonEmpty && (isPrice(cur[cur.length - 1]) || isExplicitStart(nextNonEmpty) || isPhone(nextNonEmpty))) {
-                        orders.push(cur.join('\n'));
+                        const block = cur.join('\n');
+                        if (isValidOrderChunk(block)) orders.push(block);
                         cur = []; curHasPhone = false; curHasPrice = false;
                         continue;
                     }
@@ -47,7 +73,8 @@
 
             if (isHeaderMarker(line)) {
                 if (cur.length) {
-                    orders.push(cur.join('\n'));
+                    const block = cur.join('\n');
+                    if (isValidOrderChunk(block)) orders.push(block);
                     cur = []; curHasPhone = false; curHasPrice = false;
                 }
                 continue;
@@ -60,7 +87,8 @@
                                    (curHasPhone && isPhone(line) && !/^(?:backup|বিকল্প|second|2nd)/i.test(line));
 
             if (cur.length > 0 && startsNewOrder) {
-                orders.push(cur.join('\n'));
+                const block = cur.join('\n');
+                if (isValidOrderChunk(block)) orders.push(block);
                 cur = [line];
                 curHasPhone = isPhone(line);
                 curHasPrice = isPrice(line);
@@ -70,8 +98,11 @@
                 if (isPrice(line)) curHasPrice = true;
             }
         }
-        if (cur.length) orders.push(cur.join('\n'));
-        return orders.filter(o => o.trim().length > 0);
+        if (cur.length) {
+            const block = cur.join('\n');
+            if (isValidOrderChunk(block)) orders.push(block);
+        }
+        return orders.filter(isValidOrderChunk);
     }
 
     function formatWithSeparators(ordersOrText) {
@@ -111,8 +142,8 @@
         if (!textareaEl) return 0;
         const raw = textareaEl.value;
         const orders = splitOrders(raw);
-        if (orders.length > 1) {
-            textareaEl.value = formatWithSeparators(orders);
+        if (orders.length > 0) {
+            textareaEl.value = formatWithSeparators(orders) + SEPARATOR;
             if (pillsContainerEl) renderOrderPills(pillsContainerEl, orders);
             const evt = new Event('input', { bubbles: true });
             textareaEl.dispatchEvent(evt);
@@ -120,5 +151,5 @@
         return orders.length;
     }
 
-    return { SEPARATOR, splitOrders, formatWithSeparators, renderOrderPills, autoSeparateTextarea };
+    return { SEPARATOR, splitOrders, formatWithSeparators, renderOrderPills, autoSeparateTextarea, normalizeGluedOrderSeparators };
 }));

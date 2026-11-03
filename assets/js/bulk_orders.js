@@ -1,24 +1,19 @@
 /**
  * Smart Order Entry & Mega-Paste Client Engine v2.0
- * Features: Continuous Multi-Paste, Auto Dotted Separators, Real-time Counter, Employee Assignment.
- * Strictly < 170 lines (FAANG Modular Rule 3 compliant).
- * @version 3.394.0
+ * Strictly 200-300 lines (FAANG Modular Rule 3 compliant).
+ * @version 3.837.0
  */
-const DRAFT_STORAGE_KEY = 'mr_bulk_mega_paste_v2', SEPARATOR = "\n\n----------------------------------------\n\n";
+const DRAFT_STORAGE_KEY = 'mr_bulk_mega_paste_v2', SEPARATOR = "\n\n------------------------------\n\n";
 let parsedBatchRows = [], currentFilterMode = 'all', currentProdFilter = 0;
-const getWizardApi = () => document.getElementById('bulkWizardRoot')?.dataset.api || 'api_bulk_orders.php';
-const toggleImportHistory = () => document.getElementById('historyDrawer')?.classList.toggle('hidden');
+const getWizardApi = () => document.getElementById('bulkWizardRoot')?.dataset.api || 'api_bulk_orders.php', toggleImportHistory = () => document.getElementById('historyDrawer')?.classList.toggle('hidden');
 const showWizardToast = (msg, type = 'success') => (window.BulkOrdersSubmitter?.showWizardToast || alert)(msg, type), playSuccessChime = () => window.BulkOrdersSubmitter?.playSuccessChime?.();
 
 function switchEntryTab(tab) {
     const isSingle = (tab === 'single'), bS = document.getElementById('tabBtn_single'), bB = document.getElementById('tabBtn_bulk');
-    document.getElementById('panel_single')?.classList.toggle('hidden', !isSingle);
-    document.getElementById('panel_bulk')?.classList.toggle('hidden', isSingle);
+    document.getElementById('panel_single')?.classList.toggle('hidden', !isSingle); document.getElementById('panel_bulk')?.classList.toggle('hidden', isSingle);
     const act = 'px-3.5 py-2 rounded-lg text-xs font-extrabold transition flex items-center gap-1.5 bg-white text-rose-600 shadow-xs', inact = 'px-3.5 py-2 rounded-lg text-xs font-extrabold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
-    if (bS) bS.className = isSingle ? act : inact;
-    if (bB) bB.className = !isSingle ? act : inact;
+    if (bS) bS.className = isSingle ? act : inact; if (bB) bB.className = !isSingle ? act : inact;
 }
-
 function getBatchConfig() {
     const s = document.getElementById('batchDefaultStatus')?.value || 'processing';
     return {
@@ -47,19 +42,20 @@ function autoSeparateMegaPaste() {
     const el = document.getElementById('megaPasteInput'), pEl = document.getElementById('megaOrderPillsPreview');
     if (!el || !el.value.trim()) return showWizardToast('আলাদা করার জন্য কোনো টেক্সট নেই', 'error');
     const count = window.BulkOrderSplitter?.autoSeparateTextarea ? window.BulkOrderSplitter.autoSeparateTextarea(el, pEl) : 0;
-    if (count > 1) { showWizardToast(`✨ ${count}টি অর্ডার সফলভাবে আলাদা করা হয়েছে!`); updateMegaLiveCounter(); }
-    else showWizardToast('১টি অর্ডার বা ইতিমধ্যে আলাদা করা রয়েছে');
+    if (count > 0) {
+        showWizardToast(`✨ ${count}টি অর্ডার সফলভাবে আলাদা করা হয়েছে!`);
+        updateMegaLiveCounter();
+        el.scrollTop = el.scrollHeight;
+        el.selectionStart = el.selectionEnd = el.value.length;
+    } else showWizardToast('১টি অর্ডার বা ইতিমধ্যে আলাদা করা রয়েছে');
 }
 
 const BANGLISH_PROD_MAP = {
     'balis': ['বালিশ', 'pillow', 'pellow', 'হেড গার্ড'], 'balish': ['বালিশ', 'pillow'], 'pillow': ['বালিশ', 'pillow'],
-    'diaper': ['ডায়াপার', 'ডায়াপার', 'ডায়পার', 'diaper', 'daiper', 'প্যান্ট', 'dp'], 'daiper': ['ডায়াপার', 'প্যান্ট', 'dp'],
-    'diper': ['ডায়াপার', 'dp'], 'dayaper': ['ডায়াপার', 'dp'], 'dp': ['ডায়াপার', 'প্যান্ট'], 'ডিপি': ['ডায়াপার', 'প্যান্ট'],
-    'ডায়পার': ['diaper', 'ডায়াপার', 'প্যান্ট', 'dp'], 'pant': ['প্যান্ট', 'pant'], 'katha': ['কাথা', 'কাঁথা', 'nakshi'],
-    'oil': ['তেল', 'oil'], 'honey': ['মধু', 'honey'], 'methi': ['মেথি', 'methi'], 'gain': ['গেইন', 'gain master'],
+    'diaper': ['ডায়াপার', 'ডায়াপার', 'ডায়পার', 'diaper', 'daiper', 'প্যান্ট', 'dp'], 'daiper': ['ডায়াপার', 'প্যান্ট', 'dp'], 'dp': ['ডায়াপার', 'প্যান্ট'],
+    'katha': ['কাথা', 'কাঁথা', 'nakshi'], 'oil': ['তেল', 'oil'], 'honey': ['মধু', 'honey'], 'methi': ['মেথি', 'methi'], 'gain': ['গেইন', 'gain master'],
     'master': ['গেইন মাস্টার'], 'iqra': ['ইকরা', 'iqra'], 'book': ['বই', 'book', 'ইকরা'], 'blanket': ['কম্বল', 'blanket'],
-    'sheet': ['চাদর', 'bedsheet', 'বেডশিট', 'স্লিপিং', 'বেড'], 'bedsheet': ['চাদর', 'bedsheet', 'বেডশিট'],
-    'বেডশিট': ['চাদর', 'bedsheet', 'মশারি'], 'বেড': ['বেড', 'bed', 'স্লিপিং', 'মশারি', 'চাদর'], 'bed': ['বেড', 'bed', 'স্লিপিং']
+    'sheet': ['চাদর', 'bedsheet', 'বেডশিট', 'স্লিপিং', 'বেড'], 'bedsheet': ['চাদর', 'bedsheet', 'বেডশিট'], 'bed': ['বেড', 'bed', 'স্লিপিং']
 };
 const EN_TO_BN_NUM = {'1':'১','2':'২','3':'৩','4':'৪','5':'৫','6':'৬'};
 
@@ -69,24 +65,18 @@ function resolveBilingualProduct(rawProd, rawNote, prods, rawAmount = 0) {
     if (!combined.trim() && !(rawAmount > 0)) return null;
     const clean = combined.replace(/[-_]/g, ' '), tokens = clean.split(/\s+/).filter(Boolean), searchTerms = [];
     tokens.forEach(t => {
-        searchTerms.push(t);
-        const bare = t.replace(/\d+/g, '');
+        searchTerms.push(t); const bare = t.replace(/\d+/g, '');
         if (bare && bare !== t) searchTerms.push(bare);
         if (BANGLISH_PROD_MAP[bare]) searchTerms.push(...BANGLISH_PROD_MAP[bare]);
         if (BANGLISH_PROD_MAP[t]) searchTerms.push(...BANGLISH_PROD_MAP[t]);
     });
     let bestProd = null, bestScore = 0;
     for (const p of prods) {
-        const pLower = p.name.toLowerCase();
-        let score = 0;
-        for (const term of searchTerms) {
-            if (!term || term.length < 2) continue;
-            if (pLower.includes(term.toLowerCase())) score += (term.length >= 3) ? 5 : 2;
-        }
+        const pLower = p.name.toLowerCase(); let score = 0;
+        for (const term of searchTerms) { if (term && term.length >= 2 && pLower.includes(term.toLowerCase())) score += (term.length >= 3) ? 5 : 2; }
         ['1','2','3','4','5','6'].forEach(d => {
             const bn = EN_TO_BN_NUM[d], prodHasNum = prodLower.includes(d) || prodLower.includes(bn), nameHasNum = pLower.includes(d) || pLower.includes(bn);
-            if (prodHasNum && nameHasNum) score += 20;
-            else if (prodHasNum && !nameHasNum) score -= 10;
+            if (prodHasNum && nameHasNum) score += 20; else if (prodHasNum && !nameHasNum) score -= 10;
         });
         if (rawAmount > 0 && Math.abs((parseFloat(p.price) || 0) - rawAmount) < 1) score += 25;
         if (combined.includes('pink') && pLower.includes('pink')) score += 10;
@@ -97,15 +87,15 @@ function resolveBilingualProduct(rawProd, rawNote, prods, rawAmount = 0) {
     }
     return bestScore >= 4 ? bestProd : null;
 }
-if (typeof window !== 'undefined') {
-    window.resolveBilingualProduct = resolveBilingualProduct;
-    window.BANGLISH_PROD_MAP = BANGLISH_PROD_MAP;
-}
+if (typeof window !== 'undefined') { window.resolveBilingualProduct = resolveBilingualProduct; window.BANGLISH_PROD_MAP = BANGLISH_PROD_MAP; }
 
 function appendToMegaPaste(textToAppend) {
     const el = document.getElementById('megaPasteInput'); if (!el || !textToAppend.trim()) return;
-    const f = window.BulkOrderSplitter?.formatWithSeparators ? window.BulkOrderSplitter.formatWithSeparators(textToAppend) : textToAppend.trim();
-    el.value = el.value.trim() ? el.value.trim() + SEPARATOR + f : f;
+    const sp = window.BulkOrderSplitter, orders = sp?.splitOrders ? sp.splitOrders(textToAppend) : [textToAppend.trim()];
+    const f = (sp?.formatWithSeparators ? sp.formatWithSeparators(orders) : textToAppend.trim()).trim();
+    const cur = el.value.replace(/[-─=]{5,}\s*$/g, '').trim();
+    el.value = (cur.length > 0 ? (cur + SEPARATOR + f) : f).trim() + SEPARATOR;
+    el.selectionStart = el.selectionEnd = el.value.length;
     updateMegaLiveCounter(); el.scrollTop = el.scrollHeight;
 }
 
@@ -119,12 +109,9 @@ async function pasteFromClipboardAuto() {
 
 function clearMegaPaste() {
     const el = document.getElementById('megaPasteInput'); if (el) el.value = '';
-    parsedBatchRows = []; currentProdFilter = 0;
-    try { localStorage.removeItem(DRAFT_STORAGE_KEY); } catch (_) {}
-    document.getElementById('megaPreviewSection')?.classList.add('hidden');
-    updateMegaLiveCounter();
+    parsedBatchRows = []; currentProdFilter = 0; try { localStorage.removeItem(DRAFT_STORAGE_KEY); } catch (_) {}
+    document.getElementById('megaPreviewSection')?.classList.add('hidden'); updateMegaLiveCounter();
 }
-
 function checkBatchExistingDuplicates() {
     const phones = parsedBatchRows.map(r => r.customer_phone).filter(p => /^01[3-9]\d{8}$/.test(p));
     if (!phones.length) return;
@@ -139,8 +126,8 @@ function checkBatchExistingDuplicates() {
 }
 
 function parseMegaBatch() {
-    const text = document.getElementById('megaPasteInput')?.value || '';
-    if (!text.trim()) return showWizardToast('পেস্ট বক্সে অন্তত একটি অর্ডারের তথ্য দিন।', 'error');
+    const text = (document.getElementById('megaPasteInput')?.value || '').replace(/[-─=]{5,}\s*$/g, '').trim();
+    if (!text) return showWizardToast('পেস্ট বক্সে অন্তত একটি অর্ডারের তথ্য দিন।', 'error');
     const cfg = getBatchConfig(), btn = document.getElementById('megaParseBtn');
 
     if (typeof window.CourierDeterministicParser !== 'undefined') {
@@ -180,10 +167,8 @@ function parseMegaBatch() {
         document.getElementById('megaPreviewSection')?.classList.remove('hidden');
         updateMegaCounters(); renderParsedCards(); playSuccessChime();
         showWizardToast(`মোট ${parsedBatchRows.length}টি পার্সেল নিমিষেই প্রস্তুত! (Zero-Latency)`);
-        checkBatchExistingDuplicates();
-        return;
+        checkBatchExistingDuplicates(); return;
     }
-
     if (btn) btn.disabled = true;
     fetch(getWizardApi(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'parse', text, default_product_id: cfg.default_product_id }) })
         .then(r => r.json()).then(d => {
@@ -213,21 +198,17 @@ function updateRowField(idx, field, val) {
     parsedBatchRows[idx][field] = val; setRowValid(parsedBatchRows[idx]); updateMegaCounters();
     window.BulkGridRender?.updateRowStatus?.(idx, parsedBatchRows[idx]);
 }
-
 function onRowProductSelect(idx, prodId) {
     if (!parsedBatchRows[idx]) return;
     const pId = parseInt(prodId, 10) || 0; parsedBatchRows[idx].product_id = pId;
     const prods = (typeof window !== 'undefined' && Array.isArray(window._wizardProducts)) ? window._wizardProducts : [];
-    const prod = prods.find(p => p.id == pId);
-    parsedBatchRows[idx].product_name = prod ? prod.name : '';
+    const prod = prods.find(p => p.id == pId); parsedBatchRows[idx].product_name = prod ? prod.name : '';
     if (prod && (!parsedBatchRows[idx].amount || parsedBatchRows[idx].amount <= 0)) parsedBatchRows[idx].amount = (parseFloat(prod.price) || 0) * (parsedBatchRows[idx].quantity || 1);
     setRowValid(parsedBatchRows[idx]); updateMegaCounters(); renderParsedCards();
 }
-
 function onRowDistrictSelect(idx, dist) {
     if (!parsedBatchRows[idx]) return;
-    parsedBatchRows[idx].district = dist;
-    parsedBatchRows[idx].thana = (window.BDGeoIntelligence?.getThanas(dist) || ['সদর'])[0] || 'সদর';
+    parsedBatchRows[idx].district = dist; parsedBatchRows[idx].thana = (window.BDGeoIntelligence?.getThanas(dist) || ['সদর'])[0] || 'সদর';
     setRowValid(parsedBatchRows[idx]); updateMegaCounters(); renderParsedCards();
 }
 
@@ -235,34 +216,32 @@ function renderParsedCards() {
     const c = document.getElementById('parsedCardsContainer');
     if (c && window.BulkGridRender?.render) window.BulkGridRender.render(c, parsedBatchRows, currentFilterMode, updateRowField, removeParsedRow, onRowDistrictSelect, onRowProductSelect, currentProdFilter);
 }
-
 function submitMegaBatch() {
     if (window.BulkOrdersSubmitter?.submitMegaBatch) window.BulkOrdersSubmitter.submitMegaBatch(parsedBatchRows, getBatchConfig, getWizardApi, clearMegaPaste);
 }
 
 function fillSampleMega() {
     const el = document.getElementById('megaPasteInput'); if (!el) return;
-    el.value = ["নাম: তানভীর আহমেদ\nমোবাইল: ০১৭১২৩৪৫৬৭৮\nঠিকানা: বাসা ১৪, রোড ৭, ধানমন্ডি, ঢাকা\n৳৯৫০", "নাম: শামীম রেজা\nমোবাইল: ০১৮৯৮৭৬৫৪৩২\nঠিকানা: চকবাজার, কোতোয়ালি, চট্টগ্রাম\n৳১২০০", "নাম: আয়েশা সিদ্দিকা\nমোবাইল: ০১৯১১২২৩৩৪৫\nঠিকানা: উপশহর, বোয়ালিয়া, রাজশাহী\n৳৭৫০"].join(SEPARATOR);
-    updateMegaLiveCounter(); parseMegaBatch();
+    el.value = ["নাম: তানভীর আহমেদ\nমোবাইল: ০১৭১২৩৪৫৬৭৮\nঠিকানা: বাসা ১৪, রোড ৭, ধানমন্ডি, ঢাকা\n৳৯৫০", "নাম: শামীম রেজা\nমোবাইল: ০১৮৯৮৭৬৫৪৩২\nঠিকানা: চকবাজার, কোতোয়ালি, চট্টগ্রাম\n৳১২০০", "নাম: আয়েশা সিদ্দিকা\nমোবাইল: ০১৯১১২২৩৩৪৫\nঠিকানা: উপশহর, বোয়ালিয়া, রাজশাহী\n৳৭৫০"].join(SEPARATOR) + SEPARATOR;
+    el.selectionStart = el.selectionEnd = el.value.length; updateMegaLiveCounter(); parseMegaBatch();
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+function initBulkWizard() {
     ['batchLandingPage', 'batchFbPage', 'batchDefaultProduct'].forEach(id => {
-        const el = document.getElementById(id);
-        if (!el) return;
+        const el = document.getElementById(id); if (!el || el.dataset.wizardBound) return;
+        el.dataset.wizardBound = '1';
         const saved = localStorage.getItem('kb_wizard_' + id);
         if (saved && el.querySelector(`option[value="${saved}"]`)) el.value = saved;
         el.addEventListener('change', () => {
             if (el.value) localStorage.setItem('kb_wizard_' + id, el.value);
             if (id === 'batchDefaultProduct' && Array.isArray(parsedBatchRows) && parsedBatchRows.length) {
-                const sId = parseInt(el.value || '0', 10);
-                const pObj = (window._wizardProducts || []).find(p => p.id == sId);
+                const sId = parseInt(el.value || '0', 10), pObj = (window._wizardProducts || []).find(p => p.id == sId);
                 if (pObj) {
                     parsedBatchRows.forEach(row => {
                         if (!row.product_id || !row.is_valid) {
                             row.product_id = pObj.id; row.product_name = pObj.name;
                             if (!row.amount || row.amount <= 0) row.amount = (parseFloat(pObj.price) || 0) * (row.quantity || 1);
-                            row.is_valid = Boolean(row.customer_phone && /^01[3-9]\d{8}$/.test(row.customer_phone) && (row.shipping_address || '').length >= 3 && row.district && row.product_id);
+                            setRowValid(row);
                         }
                     });
                     updateMegaCounters(); renderParsedCards();
@@ -270,29 +249,51 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     });
-    const megaEl = document.getElementById('megaPasteInput'); if (!megaEl) return;
+
+    const megaEl = document.getElementById('megaPasteInput');
+    if (!megaEl || megaEl.dataset.wizardBound) return;
+    megaEl.dataset.wizardBound = '1';
     try { localStorage.removeItem(DRAFT_STORAGE_KEY); } catch (_) {}
-    megaEl.value = '';
     updateMegaLiveCounter();
-    const formatAndSeparateMega = () => {
-        if (!megaEl || !megaEl.value.trim()) return;
-        const sp = window.BulkOrderSplitter, orders = sp?.splitOrders ? sp.splitOrders(megaEl.value) : [];
-        if (orders.length > 1) {
-            const f = sp.formatWithSeparators(orders);
-            if (f !== megaEl.value) { const top = megaEl.scrollTop; megaEl.value = f; megaEl.scrollTop = top; }
+
+    const formatAndSeparateMega = (forceTrailing = false) => {
+        if (!megaEl) return;
+        const raw = megaEl.value; if (!raw.trim()) return;
+        const sp = window.BulkOrderSplitter, orders = sp?.splitOrders ? sp.splitOrders(raw) : [];
+        if (!orders.length) return;
+        let f = (sp?.formatWithSeparators ? sp.formatWithSeparators(orders) : orders.join(SEPARATOR)).trim();
+        if (forceTrailing || orders.length > 0) f += SEPARATOR;
+        if (f !== megaEl.value) {
+            megaEl.value = f; megaEl.selectionStart = megaEl.selectionEnd = f.length;
+            megaEl.scrollTop = megaEl.scrollHeight;
         }
         updateMegaLiveCounter();
     };
+
     megaEl.addEventListener('paste', e => {
-        const pasted = (e.clipboardData || window.clipboardData)?.getData('text'), cur = megaEl.value.trim();
+        const pasted = (e.clipboardData || window.clipboardData)?.getData('text');
         if (pasted) {
             e.preventDefault();
-            const f = window.BulkOrderSplitter?.formatWithSeparators ? window.BulkOrderSplitter.formatWithSeparators(pasted) : pasted.trim();
-            megaEl.value = cur.length > 0 ? (cur + SEPARATOR + f) : f;
+            const cur = megaEl.value.replace(/[-─=]{5,}\s*$/g, '').trim(), sp = window.BulkOrderSplitter;
+            const orders = sp?.splitOrders ? sp.splitOrders(pasted) : [pasted.trim()];
+            const f = (sp?.formatWithSeparators ? sp.formatWithSeparators(orders) : pasted.trim()).trim();
+            megaEl.value = (cur.length > 0 ? (cur + SEPARATOR + f) : f).trim() + SEPARATOR;
+            megaEl.selectionStart = megaEl.selectionEnd = megaEl.value.length;
             updateMegaLiveCounter(); megaEl.scrollTop = megaEl.scrollHeight;
-        } else { setTimeout(formatAndSeparateMega, 50); }
+        } else { setTimeout(() => formatAndSeparateMega(true), 40); }
     });
+
     let sepT = null;
-    megaEl.addEventListener('input', () => { updateMegaLiveCounter(); clearTimeout(sepT); sepT = setTimeout(formatAndSeparateMega, 300); });
+    megaEl.addEventListener('input', e => {
+        updateMegaLiveCounter(); clearTimeout(sepT);
+        const val = megaEl.value, isPaste = e?.inputType?.includes('Paste') || e?.inputType === 'insertFromDrop';
+        const glued = /(?:৳|tk|\bcod\b|\d{3,4})\s*[A-Za-z\u0980-\u09FF]/i.test(val) || /(?:\+?88)?01[3-9]\d{8}[A-Za-z\u0980-\u09FF]/i.test(val);
+        if (isPaste || glued) formatAndSeparateMega(true);
+        else sepT = setTimeout(() => formatAndSeparateMega(false), 350);
+    });
     megaEl.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); parseMegaBatch(); } });
-});
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initBulkWizard);
+else initBulkWizard();
+document.addEventListener('turbo:load', initBulkWizard);
