@@ -20,6 +20,8 @@
     const isPhone = (l) => /(?:^|[^\d])(?:\+?88)?01[3-9]\d{8}(?:[^\d]|$)/.test(toEn(l));
     const isHeaderMarker = (l) => /^(?:[-─=]{3,}|📦\s*অর্ডার\s*\d+)/i.test(l.trim());
     const isExplicitStart = (l) => /^(?:MName\b|name\s*[:：\-]|নাম\s*[:：\-]|গ্রাহক\s*[:：\-]|কাস্টমার\s*[:：\-]|customer\s*[:：\-]|order\s*[:：\-]|অর্ডার\s*[:：\-]|\b(?:order|অর্ডার|পার্সেল)\s*#?\d+|(?:md|mr|mrs|ms|dr|এমডি|মোঃ|মো:|মো|মোহাম্মদ|মুহাম্মদ)(?=[^a-zA-Z0-9\u0980-\u09FF]|$))/i.test(l.trim());
+    const isNameLine = (l) => /^(?:MName\b|name\s*[:：\-]|নাম\s*[:：\-]|গ্রাহক\s*[:：\-]|কাস্টমার\s*[:：\-])/i.test(l.trim()) || /^M[A-Z][a-z]+/i.test(l.trim());
+    const isAddressStart = (l) => /^(?:station|village|market|address|district|jela|thana|upazila|গ্রাম|বাজার|ঠিকানা|জেলা|থানা|উপজেলা)\b/i.test(l.trim());
 
     function isValidOrderChunk(chunk) {
         if (!chunk) return false;
@@ -41,8 +43,7 @@
         s = s.replace(sz, '$1\n$2');
         const ph = /((?:\+?88)?01[3-9]\d{8})\s*([\u0980-\u09FFa-zA-Z]{2,}[^\n]*)(?=\n)/gi;
         s = s.replace(ph, '$1\n$2');
-        const mis = /((?:৳|tk\.?|taka|টাকা|\bcod\b|মূল্য|দাম)\s*[:=-]?\s*[০-৯0-9]+|[০-৯0-9]+\s*(?:৳|tk\.?|taka|টাকা|\/-))\s*\n+([^\n]+)\s*\n+([-─=]{5,})\s*\n+((?:\+?88)?01[3-9]\d{8})/gi;
-        return s.replace(mis, '$1\n\n$3\n\n$2\n$4');
+        return s;
     }
 
     function splitOrders(rawText) {
@@ -82,9 +83,22 @@
 
             const prevLine = cur.length ? cur[cur.length - 1] : '';
             const prevWasPrice = isPrice(prevLine);
-            const startsNewOrder = (isExplicitStart(line)) ||
-                                   (prevWasPrice && !isPrice(line)) ||
-                                   (curHasPhone && isPhone(line) && !/^(?:backup|বিকল্প|second|2nd)/i.test(line));
+
+            let nextNonEmpty = '';
+            for (let j = i + 1; j < lines.length; j++) {
+                if (lines[j].trim()) { nextNonEmpty = lines[j].trim(); break; }
+            }
+
+            const isNextBoundary = !nextNonEmpty || isHeaderMarker(nextNonEmpty) || isPhone(nextNonEmpty) || isExplicitStart(nextNonEmpty) || isAddressStart(nextNonEmpty);
+            const isTrailingName = (prevWasPrice && isNameLine(line) && !isPhone(line) && isNextBoundary);
+
+            const startsNewOrder = !isTrailingName && (
+                (isExplicitStart(line) && cur.length > 0) ||
+                (curHasPrice && isPhone(line) && !/^(?:backup|বিকল্প|second|2nd)/i.test(line)) ||
+                (curHasPrice && isAddressStart(line)) ||
+                (curHasPhone && isPhone(line) && !/^(?:backup|বিকল্প|second|2nd)/i.test(line)) ||
+                (prevWasPrice && !isPrice(line))
+            );
 
             if (cur.length > 0 && startsNewOrder) {
                 const block = cur.join('\n');

@@ -120,6 +120,11 @@ $ptConsignments = $ptStats['consignments'] ?? [];
                                     <button type="button" onclick="MerchantPanel.openPrintModal('<?= htmlspecialchars($cid) ?>')" class="px-2 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-[#EA0029] text-[11px] font-bold transition flex items-center gap-1 cursor-pointer" title="স্টিকার প্রিন্ট">
                                         <i class="fa-solid fa-print text-[10px]"></i> স্টিকার
                                     </button>
+                                    <?php if (str_contains($st, 'hold') || str_contains($st, 'pending') || str_contains($st, 'created')): ?>
+                                    <button type="button" onclick="MerchantPanel.cancelConsignment('<?= htmlspecialchars($cid) ?>', '<?= htmlspecialchars((string)($r['order_number'] ?? '')) ?>')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold transition flex items-center gap-1 cursor-pointer" title="পিকআপ বাতিল">
+                                        <i class="fa-solid fa-ban text-[10px]"></i> বাতিল
+                                    </button>
+                                    <?php endif; ?>
                                 </div>
                             </td>
                         </tr>
@@ -127,6 +132,21 @@ $ptConsignments = $ptStats['consignments'] ?? [];
                     <?php endif; ?>
                 </tbody>
             </table>
+        </div>
+
+        <!-- Dynamic Delivery Pagination Controls -->
+        <div class="mt-3 pt-2.5 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500">
+            <div>
+                পৃষ্ঠা: <span id="ptCurrentPageDisplay" class="font-bold font-mono text-gray-900"><?= (int)($ptSnapshot['current_page'] ?? 1) ?></span>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <button type="button" onclick="MerchantPanel.prevPage()" class="px-3 py-1 bg-white hover:bg-gray-100 border border-gray-200 rounded-lg text-xs font-bold text-gray-700 shadow-2xs transition cursor-pointer flex items-center gap-1">
+                    <i class="fa-solid fa-chevron-left text-[10px]"></i> পূর্ববর্তী
+                </button>
+                <button type="button" onclick="MerchantPanel.nextPage()" class="px-3 py-1 bg-white hover:bg-gray-100 border border-gray-200 rounded-lg text-xs font-bold text-gray-700 shadow-2xs transition cursor-pointer flex items-center gap-1">
+                    পরবর্তী <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                </button>
+            </div>
         </div>
     </div>
 </div>

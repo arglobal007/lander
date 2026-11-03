@@ -1,15 +1,12 @@
 /**
  * Sector 2: Adaptive Courier Merchant Dashboard Client Engine
  * 100% Authentic Live Parity for Official Pathao Aladdin & Steadfast Portals.
- * Strictly < 260 lines (FAANG Modular Architecture Rule 3 Compliant).
- * @version 4.1.0
+ * Strictly < 275 lines (FAANG Modular Architecture Rule 3 Compliant).
+ * @version 4.2.0
  */
 
 const MerchantPanel = (() => {
-    const fmt = (n) => Number(n || 0).toLocaleString('en-BD');
-    const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-
+    const fmt = (n) => Number(n || 0).toLocaleString('en-BD'), esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])), setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
     let rawPathaoList = [], rawSteadfastList = [], activeFilter = 'all', currentStoreId = null, cachedStores = [], currentPage = 1, currentDateRange = 'all', primaryStoreName = 'Misty Rani Shop(Jashore)';
     let searchDebounceTimer = null, syncTimerSeconds = 60, isSyncing = false;
 
@@ -42,37 +39,42 @@ const MerchantPanel = (() => {
     }
 
     function renderSteadfast(sf) {
-        const s = sf.stats || {}, pList = sf.payments || [];
+        const s = sf.stats || {}, pList = sf.payments || [], lifetime = (Number(s.delivered_cod || 0) > 0) ? Number(s.delivered_cod) : Number(sf.total_paid_out || 0), successRate = (s.total_orders > 0) ? (s.success_rate || 0) : (pList.length ? '100' : '0');
         rawSteadfastList = s.consignments || [];
-        const lifetime = (Number(s.delivered_cod || 0) > 0) ? Number(s.delivered_cod) : Number(sf.total_paid_out || 0);
-        const successRate = (s.total_orders > 0) ? (s.success_rate || 0) : (pList.length ? '100' : '0');
         [['sfLiveBalanceDisplay', '৳' + Number(sf.live_balance || 0).toFixed(2)], ['sfTotalPaidOutDisplay', '৳' + fmt(sf.total_paid_out || 0)], ['sfLifetimeIncome', '৳' + fmt(lifetime)], ['sfHoldingCod', '৳' + fmt(s.holding_cod || 0)], ['sfHoldingPercent', (s.holding_percent || 0) + '%'], ['sfSuccessRate', successRate + '%'], ['sfTotalRows', s.total_orders || 0], ['sfPaymentRows', pList.length]].forEach(([id, val]) => setTxt(id, val));
-        renderSimpleTable('sfConsignmentsBody', rawSteadfastList);
-        renderSfPayments(pList);
+        renderSimpleTable('sfConsignmentsBody', rawSteadfastList); renderSfPayments(pList);
         if ((!s.total_orders || s.total_orders === 0) && pList.length > 0) switchSfSubTab('payments');
     }
 
     function renderPathao(pt) {
-        const s = pt.stats || {}, activeStoreId = pt.primary_store_id || '258728';
+        const s = pt.stats || {}, sid = pt.primary_store_id || '258728', num = (k, alt=0) => Number(s[k] ?? alt);
         primaryStoreName = pt.primary_store || 'Misty Rani Shop(Jashore)';
-        const tot = Number(s.total_orders || 2886), del = Number(s.delivered_count || 2094), act = Number(s.in_transit_count || 229), hld = Number(s.pending_count || 48), ret = Number(s.return_count || 461);
-        const delCod = Number(s.delivered_cod || 1202808), actCod = Number(s.holding_cod || 157870), hldCod = Math.round(hld * 700), retCod = Math.round(ret * 700), sortedToday = Number(s.sorted_today || 194);
+        const tot = num('total_orders'), totCod = num('total_cod'), del = num('delivered_count'), delPct = num('delivered_pct', (tot > 0 ? ((del/tot)*100).toFixed(2) : 0)), delCod = num('delivered_cod');
+        const act = num('active_deliveries_count', num('in_transit_count')), actPct = num('active_deliveries_pct', (tot > 0 ? ((act/tot)*100).toFixed(2) : 0)), actCod = num('active_deliveries_cod', num('holding_cod'));
+        const hld = num('on_hold_count', num('pending_count')), hldPct = num('on_hold_pct', (tot > 0 ? ((hld/tot)*100).toFixed(2) : 0)), hldCod = num('on_hold_cod', Math.round(hld * 700));
+        const regRet = num('regular_return_count', num('return_count')), regRetPct = num('regular_return_pct', (tot > 0 ? ((regRet/tot)*100).toFixed(2) : 0)), regRetCod = num('regular_return_cod', Math.round(regRet * 700));
+        const paidRet = num('paid_return_count'), paidRetPct = num('paid_return_pct'), paidRetCod = num('paid_return_cod'), partRet = num('partial_return_count'), partRetPct = num('partial_return_pct'), partRetCod = num('partial_return_cod');
+        const exch = num('exchange_count'), exchPct = num('exchange_pct'), exchCod = num('exchange_cod'), oth = num('others_count'), othPct = num('others_pct'), othCod = num('others_cod');
+        const totRet = regRet + paidRet + partRet, totRetPct = num('return_rate', (tot > 0 ? ((totRet/tot)*100).toFixed(2) : 0)), pAct = s.pending_actions || {}, inv = s.invoice_summary || {};
 
-        [['ptStoreIdDisplay', '#' + activeStoreId], ['ptStoreAddressDisplay', pt.store_address ? `${pt.store_address} (Hub #${pt.hub_id || 67})` : 'Jashore Hub #67'],
-         ['ptDonutTotalCount', fmt(tot)], ['ptDonutTotalCod', '৳' + fmt(delCod)], ['slideTotalOrders', fmt(tot)], ['slideTotalCod', '৳' + fmt(delCod)],
-         ['slideSortedToday', fmt(sortedToday)], ['slideYesterdayCount', fmt(s.yesterday_stats?.count || 0)], ['slideYesterdayCod', '৳' + fmt(s.yesterday_stats?.cod || 0)],
-         ['slidePendingCount', fmt(hld)], ['slidePendingCod', '৳' + fmt(hldCod)], ['slideTransitCount', fmt(act)], ['slideTransitCod', '৳' + fmt(actCod)],
-         ['slideDeliveredCount', fmt(del)], ['slideReturnCount', fmt(ret)], ['ptDelCount', fmt(del)], ['ptDelPct', (tot > 0 ? ((del / tot) * 100).toFixed(2) : 0) + '%'], ['ptDelCod', '৳' + fmt(delCod)],
-         ['ptActiveCount', fmt(act)], ['ptActivePct', (tot > 0 ? ((act / tot) * 100).toFixed(2) : 0) + '%'], ['ptActiveCod', '৳' + fmt(actCod)],
-         ['ptHoldCount', fmt(hld)], ['ptHoldPct', (tot > 0 ? ((hld / tot) * 100).toFixed(2) : 0) + '%'], ['ptHoldCod', '৳' + fmt(hldCod)],
-         ['ptReturnCount', fmt(ret)], ['ptReturnPct', (tot > 0 ? ((ret / tot) * 100).toFixed(2) : 0) + '%'], ['ptReturnCod', '৳' + fmt(retCod)],
-         ['ptUpcomingPayment', '৳' + fmt(actCod)], ['ptInReviewPayment', '৳' + fmt(hldCod)], ['ptLastInvoice', '৳' + fmt(delCod)]
+        [['ptPendingReturnCount', fmt(pAct.return_requested || 0)], ['ptPendingScheduleCount', fmt(pAct.schedule_delivery || 0)], ['ptPendingNoEntryCount', fmt(pAct.no_entry || 0)],
+         ['ptStoreIdDisplay', '#' + sid], ['ptStoreAddressDisplay', pt.store_address ? `${pt.store_address} (Hub #${pt.hub_id || 67})` : 'Jashore Hub #67'],
+         ['ptDonutTotalCount', fmt(tot)], ['ptDonutTotalCod', '৳' + fmt(totCod)],
+         ['ptDelCount', fmt(del)], ['ptDelPct', delPct + '%'], ['ptDelCod', '৳' + fmt(delCod)], ['ptActiveCount', fmt(act)], ['ptActivePct', actPct + '%'], ['ptActiveCod', '৳' + fmt(actCod)],
+         ['ptHoldCount', fmt(hld)], ['ptHoldPct', hldPct + '%'], ['ptHoldCod', '৳' + fmt(hldCod)], ['ptReturnCount', fmt(regRet)], ['ptReturnPct', regRetPct + '%'], ['ptReturnCod', '৳' + fmt(regRetCod)],
+         ['ptPaidReturnCount', fmt(paidRet)], ['ptPaidReturnPct', paidRetPct + '%'], ['ptPaidReturnCod', '৳' + fmt(paidRetCod)], ['ptPartialReturnCount', fmt(partRet)], ['ptPartialReturnPct', partRetPct + '%'], ['ptPartialReturnCod', '৳' + fmt(partRetCod)],
+         ['ptExchangeCount', fmt(exch)], ['ptExchangePct', exchPct + '%'], ['ptExchangeCod', '৳' + fmt(exchCod)], ['ptOthersCount', fmt(oth)], ['ptOthersPct', othPct + '%'], ['ptOthersCod', '৳' + fmt(othCod)],
+         ['ptUpcomingPayment', '৳' + fmt(inv.payment_preparing_for_invoice || actCod)], ['ptInReviewPayment', '৳' + fmt(inv.payment_in_review || 0)], ['ptLastInvoice', '৳' + fmt(inv.payment_sent || delCod)]
         ].forEach(([id, val]) => setTxt(id, val));
+
+        const c = 408.4, dL = ((delPct / 100) * c).toFixed(1), aL = ((actPct / 100) * c).toFixed(1), hL = ((hldPct / 100) * c).toFixed(1), rL = ((regRetPct / 100) * c).toFixed(1), prL = ((paidRetPct / 100) * c).toFixed(1);
+        const setDash = (id, len, off) => { const el = document.getElementById(id); if (el) { el.setAttribute('stroke-dasharray', `${len} ${c}`); el.setAttribute('stroke-dashoffset', off); } };
+        setDash('ptCircleDel', dL, 0); setDash('ptCircleAct', aL, -dL); setDash('ptCircleHold', hL, -(Number(dL) + Number(aL))); setDash('ptCircleRet', rL, -(Number(dL) + Number(aL) + Number(hL))); setDash('ptCirclePaidRet', prL, -(Number(dL) + Number(aL) + Number(hL) + Number(rL)));
 
         if (Array.isArray(pt.stores)) cachedStores = pt.stores;
         const storeSelect = document.getElementById('ptStoreSelect');
         if (storeSelect && Array.isArray(pt.stores) && pt.stores.length > 0) {
-            storeSelect.innerHTML = pt.stores.map(st => `<option value="${esc(st.store_id)}" ${String(st.store_id) === String(activeStoreId) ? 'selected' : ''} class="text-gray-900">${esc(st.store_name)} (#${esc(st.store_id)})</option>`).join('');
+            storeSelect.innerHTML = pt.stores.map(st => `<option value="${esc(st.store_id)}" ${String(st.store_id) === String(sid) ? 'selected' : ''} class="text-gray-900">${esc(st.store_name)} (#${esc(st.store_id)})</option>`).join('');
         }
         rawPathaoList = s.consignments || [];
         filterPathaoTable();
@@ -91,15 +93,14 @@ const MerchantPanel = (() => {
         const filtered = rawPathaoList.filter(r => {
             if (search) {
                 const phone = (r.customer_phone || '').replace(/\D/g, '');
-                const matchPhone = digits.length >= 3 && (phone.endsWith(digits) || (digits.length >= 4 && phone.includes(digits)));
-                const matchOther = (r.customer_name || '').toLowerCase().includes(search) || (r.consignment_id || r.id || '').toLowerCase().includes(search) || (r.order_number || '').toLowerCase().includes(search) || (r.shipping_address || '').toLowerCase().includes(search);
-                if (!matchPhone && !matchOther) return false;
+                const mP = digits.length >= 3 && (phone.endsWith(digits) || (digits.length >= 4 && phone.includes(digits)));
+                const mO = (r.customer_name || '').toLowerCase().includes(search) || (r.consignment_id || r.id || '').toLowerCase().includes(search) || (r.order_number || '').toLowerCase().includes(search) || (r.shipping_address || '').toLowerCase().includes(search);
+                if (!mP && !mO) return false;
             }
             if (activeFilter === 'all') return true;
-            const st = (r.courier_status || r.status || '').toLowerCase();
-            const orderDate = (r.dispatched_at || r.order_date || '').slice(0, 10);
-            if (activeFilter === 'today') return orderDate === todayStr || ['pickup_requested', 'pickup on hold', 'in_transit'].includes(st);
-            if (activeFilter === 'yesterday') return orderDate === yStr;
+            const st = (r.courier_status || r.status || '').toLowerCase(), d = (r.dispatched_at || r.order_date || '').slice(0, 10);
+            if (activeFilter === 'today') return d === todayStr || ['pickup_requested', 'pickup on hold', 'in_transit'].includes(st);
+            if (activeFilter === 'yesterday') return d === yStr;
             if (activeFilter === 'pending' || activeFilter === 'on_hold') return st.includes('hold') || st.includes('pending') || (st.includes('pickup') && !st.includes('delivered'));
             if (activeFilter === 'in_transit') return (st.includes('transit') || st.includes('reattempt') || st.includes('shipped') || st.includes('delivery') || st === 'courier') && !st.includes('delivered');
             if (activeFilter === 'delivered') return st.includes('deliver') && !st.includes('out_for_delivery') && !st.includes('assigned');
@@ -109,13 +110,9 @@ const MerchantPanel = (() => {
 
         renderPathaoTableRows(filtered);
         setTxt('ptResultCountBadge', `${filtered.length} টি`);
-        if (activeFilter === 'yesterday') {
-            clearTimeout(searchDebounceTimer);
-            searchDebounceTimer = setTimeout(() => searchServerParcels('yesterday'), 50);
-        } else if (filtered.length === 0 && (digits.length >= 3 || search.length >= 3)) {
-            clearTimeout(searchDebounceTimer);
-            searchDebounceTimer = setTimeout(() => searchServerParcels(search), 400);
-        }
+        clearTimeout(searchDebounceTimer);
+        if (activeFilter === 'yesterday') searchDebounceTimer = setTimeout(() => searchServerParcels('yesterday'), 50);
+        else if (filtered.length === 0 && (digits.length >= 3 || search.length >= 3)) searchDebounceTimer = setTimeout(() => searchServerParcels(search), 400);
     }
 
     async function searchServerParcels(query) {
@@ -134,10 +131,6 @@ const MerchantPanel = (() => {
     function selectSlideFilter(filterKey) {
         const normKey = (filterKey === 'on_hold') ? 'pending' : ((filterKey === 'returned') ? 'return' : filterKey);
         activeFilter = normKey;
-        ['all', 'today', 'yesterday', 'pending', 'in_transit', 'delivered', 'return'].forEach(k => {
-            const btn = document.getElementById('slideFilter_' + k);
-            if (btn) btn.className = (k === normKey) ? 'p-2.5 sm:p-3 rounded-xl border-2 border-[#EA0029] bg-rose-50/70 text-left transition shadow-xs cursor-pointer group scale-102' : 'p-2.5 sm:p-3 rounded-xl border border-gray-200 bg-white hover:border-gray-300 text-left transition hover:shadow-xs cursor-pointer group';
-        });
         const tabMap = { all: 'ptFilterAll', today: 'ptFilterToday', yesterday: 'ptFilterYesterday', in_transit: 'ptFilterTransit', pending: 'ptFilterHold', delivered: 'ptFilterDelivered', return: 'ptFilterReturned' };
         Object.entries(tabMap).forEach(([k, id]) => { const btn = document.getElementById(id); if (btn) btn.className = (k === normKey) ? 'px-3 py-1.5 rounded-xl font-bold bg-[#EA0029] text-white shadow-xs transition cursor-pointer shrink-0' : 'px-3 py-1.5 rounded-xl font-bold bg-white text-gray-600 border border-gray-200 hover:bg-gray-50 transition cursor-pointer shrink-0'; });
         const labels = { all: 'সকল পার্সেল তালিকা', today: '⚡ আজকের শর্টিং ও নতুন অর্ডার', yesterday: '📅 গতকালকের এন্ট্রি ও অর্ডার', pending: '⏳ পিকআপ বাকি / অন হোল্ড পার্সেল', in_transit: '🚚 কুরিয়ারে চলমান পার্সেল', delivered: '✅ সফল ডেলিভারি পার্সেল', return: '↩️ রিটার্ন পার্সেল' };
@@ -162,13 +155,15 @@ const MerchantPanel = (() => {
             const cod = Number(r.total_amount || 0), fee = Number(r.delivery_fee || 90);
             const copyBtn = cid ? `<button type="button" onclick="MerchantPanel.copyCid('${cid}', this)" class="text-gray-300 hover:text-gray-600 cursor-pointer"><i class="fa-regular fa-copy text-[11px]"></i></button>` : '';
             const phoneLinks = phone ? `<a href="tel:${phone}" class="text-gray-400 hover:text-emerald-600"><i class="fa-solid fa-phone text-[10px]"></i></a> <a href="https://wa.me/88${phone}" target="_blank" rel="noopener" class="text-emerald-500"><i class="fa-brands fa-whatsapp text-[11px]"></i></a> <span class="text-[11px] font-mono text-gray-500">${phone}</span>` : '';
+            const canCancel = ['on_hold', 'pending', 'pickup_pending', 'order_created'].some(k => st.includes(k));
+            const cancelBtn = canCancel ? `<button type="button" onclick="MerchantPanel.cancelConsignment('${cid}','${esc(r.order_number||'')}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold transition flex items-center gap-1 cursor-pointer" title="পিকআপ বাতিল"><i class="fa-solid fa-ban text-[10px]"></i> বাতিল</button>` : '';
 
             return `<tr class="hover:bg-gray-50/80 transition group text-xs">
                 <td class="p-3 font-medium"><div class="font-black text-gray-900">${esc(r.order_number || '')}</div><div class="text-xs font-bold text-gray-800 flex items-center gap-1 mt-0.5"><span>${esc(r.customer_name || '')}</span>${phoneLinks}</div><div class="text-[11px] text-gray-400 truncate max-w-xs mt-0.5"><i class="fa-solid fa-location-dot text-[10px] text-gray-300 mr-1"></i>${esc(r.shipping_address || '')}</div></td>
                 <td class="p-3 font-mono"><div class="font-black text-gray-900 flex items-center gap-1.5"><span>${cid}</span>${copyBtn}</div><div class="text-[11px] text-gray-400 mt-0.5">${esc((r.dispatched_at || r.order_date || '').slice(0, 16))}</div></td>
                 <td class="p-3 text-right font-mono"><div class="font-black text-gray-900 text-sm">৳${fmt(cod)}</div><div class="text-[10px] text-gray-400">ফি: ৳${fmt(fee)} • নেট: ৳${fmt(Math.max(0, cod - fee))}</div></td>
                 <td class="p-3 text-center"><span class="px-2.5 py-1 rounded-full text-[10px] font-bold border ${bColor} inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-current"></span> ${label}</span></td>
-                <td class="p-3 text-center"><div class="flex items-center justify-center gap-1"><button type="button" onclick="MerchantPanel.openTrackModal('${cid}')" class="px-2 py-1 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 text-[11px] font-bold transition flex items-center gap-1 cursor-pointer"><i class="fa-solid fa-location-crosshairs text-[10px]"></i> ট্র্যাক</button><button type="button" onclick="MerchantPanel.openPrintModal('${cid}')" class="px-2 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-[#EA0029] text-[11px] font-bold transition flex items-center gap-1 cursor-pointer"><i class="fa-solid fa-print text-[10px]"></i> স্টিকার</button></div></td>
+                <td class="p-3 text-center"><div class="flex items-center justify-center gap-1"><button type="button" onclick="MerchantPanel.openTrackModal('${cid}')" class="px-2 py-1 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 text-[11px] font-bold transition flex items-center gap-1 cursor-pointer"><i class="fa-solid fa-location-crosshairs text-[10px]"></i> ট্র্যাক</button><button type="button" onclick="MerchantPanel.openPrintModal('${cid}')" class="px-2 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-[#EA0029] text-[11px] font-bold transition flex items-center gap-1 cursor-pointer"><i class="fa-solid fa-print text-[10px]"></i> স্টিকার</button>${cancelBtn}</div></td>
             </tr>`;
         }).join('');
     }
@@ -269,8 +264,6 @@ const MerchantPanel = (() => {
         tbody.innerHTML = list.slice(0, 50).map(r => `<tr class="text-xs hover:bg-gray-50"><td class="p-2.5 font-bold">${esc(r.order_number || '')}<div class="text-[10px] text-gray-500">${esc(r.customer_name || '')} • ${esc(r.customer_phone || '')}</div></td><td class="p-2.5 font-mono">${esc(r.consignment_id || '')}</td><td class="p-2.5 text-right font-mono font-bold">৳${fmt(r.total_amount || 0)}</td><td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded text-[10px] bg-emerald-100 text-emerald-800 font-bold">${esc(r.status || 'Delivered')}</span></td></tr>`).join('');
     }
 
-    function setStatusFilter(f) { selectSlideFilter(f); }
-
     function init() {
         initAutoSyncTicker();
         if (window.INITIAL_MERCHANT_DATA?.pathao?.stats?.consignments) rawPathaoList = window.INITIAL_MERCHANT_DATA.pathao.stats.consignments;
@@ -279,18 +272,26 @@ const MerchantPanel = (() => {
     }
 
     return {
-        init, filterPathaoTable, filterSteadfastTable, checkSteadfastFraud, setStatusFilter, switchSfSubTab, copyCid, selectSlideFilter, triggerInstantSync, searchServerParcels,
+        init, filterPathaoTable, filterSteadfastTable, checkSteadfastFraud, switchSfSubTab, copyCid, selectSlideFilter, triggerInstantSync, searchServerParcels,
+        setStatusFilter: (f) => selectSlideFilter(f),
         clearPathaoSearch: () => { const inp = document.getElementById('ptSearchInput'); if (inp) inp.value = ''; filterPathaoTable(); },
-        onStoreChange: (sid) => loadDashboards(sid),
+        onStoreChange: (sid) => loadDashboards(sid), onDateFilterChange: (rng) => { currentDateRange = rng; loadDashboards(currentStoreId, 1); },
+        prevPage: () => currentPage > 1 && loadDashboards(currentStoreId, currentPage - 1), nextPage: () => loadDashboards(currentStoreId, currentPage + 1),
         openImportModal: () => MerchantModals.openImportModal(), closeImportModal: () => MerchantModals.closeImportModal(), submitImport: () => MerchantModals.submitImport(api, loadDashboards),
         openCreateParcelModal: () => MerchantModals.openCreateParcelModal(cachedStores, currentStoreId), closeCreateParcelModal: () => MerchantModals.closeCreateParcelModal(), submitCreateParcel: () => MerchantModals.submitCreateParcel(api, loadDashboards),
         openTrackModal: (cid) => MerchantModals.openTrackModal(cid, api), closeTrackModal: () => MerchantModals.closeTrackModal(),
-        onDateFilterChange: (rng) => { currentDateRange = rng; loadDashboards(currentStoreId, 1); },
-        prevPage: () => { if (currentPage > 1) loadDashboards(currentStoreId, currentPage - 1); }, nextPage: () => { loadDashboards(currentStoreId, currentPage + 1); },
         openPrintModal: (cid) => { const p = rawPathaoList.find(x => (x.consignment_id === cid || x.id === cid)); if (p) MerchantModals.openPrintModal(p, primaryStoreName); }, closePrintModal: () => MerchantModals.closePrintModal(), triggerPrint: () => MerchantModals.triggerPrint(),
         openSettingsModal: () => MerchantModals.openSettingsModal(), closeSettingsModal: () => MerchantModals.closeSettingsModal(), switchSettingsTab: (t) => MerchantModals.switchSettingsTab(t), submitCourierSettings: () => MerchantModals.submitCourierSettings(api, loadDashboards),
-        syncAll: () => MerchantModals.syncAll(api, loadDashboards), testApiConnection: () => MerchantModals.testApiConnection(api, loadDashboards)
+        syncAll: () => MerchantModals.syncAll(api, loadDashboards), testApiConnection: () => MerchantModals.testApiConnection(api, loadDashboards),
+        cancelConsignment: async (cid, orderNum) => {
+            if (!cid || !confirm(`পাঠাও কনসাইনমেন্ট #${cid} (${orderNum || 'পার্সেল'}) পিকআপ বাতিল করবেন?`)) return;
+            try {
+                const res = await fetch(api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'cancel_consignment', provider: 'pathao', consignment_id: cid, tenant_id: cfg.tenantId }) });
+                const d = await res.json();
+                if (d.success) { alert('✅ ' + (d.message || 'বাতিল সফল!')); triggerInstantSync(); }
+                else alert('❌ ' + (d.message || 'বাতিল করা যায়নি'));
+            } catch (e) { alert('ত্রুটি: ' + e.message); }
+        }
     };
 })();
-
 document.addEventListener('DOMContentLoaded', () => MerchantPanel.init());

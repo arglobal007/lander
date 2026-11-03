@@ -145,6 +145,34 @@ try {
             echo json_encode($res);
             break;
 
+        case 'cancel_consignment':
+            $cid = trim((string)($payload['consignment_id'] ?? ''));
+            $provider = strtolower(trim((string)($payload['provider'] ?? 'pathao')));
+            if ($cid === '') {
+                throw new RuntimeException('কনসাইনমেন্ট আইডি আবশ্যক।');
+            }
+            if ($provider === 'pathao') {
+                require_once __DIR__ . '/includes/courier/Pathao.php';
+                require_once __DIR__ . '/includes/courier/CourierHelper.php';
+                CourierHelper::set_tenant_override($tenantId);
+                try {
+                    $cancelRes = PathaoCourier::cancel_order($cid);
+                } finally {
+                    CourierHelper::set_tenant_override(null);
+                }
+                if (isset($cancelRes['type']) && $cancelRes['type'] === 'error') {
+                    throw new RuntimeException('পাঠাও এপিআই ত্রুটি: ' . ($cancelRes['message'] ?? 'বাতিল করা যায়নি'));
+                }
+            }
+            $upd = $pdo->prepare("UPDATE orders SET courier_status = 'pickup_cancelled', consignment_id = NULL, last_synced_at = NOW() WHERE consignment_id = ? AND (tenant_id = ? OR ? = 1)");
+            $upd->execute([$cid, $tenantId, $tenantId]);
+            echo json_encode([
+                'success' => true,
+                'message' => "পাঠাও কনসাইনমেন্ট #{$cid} সফলভাবে বাতিল করা হয়েছে!",
+                'consignment_id' => $cid
+            ]);
+            break;
+
         case 'sync_all_active':
             $sql = "SELECT id FROM orders WHERE consignment_id IS NOT NULL AND consignment_id != '' AND (courier_status IS NULL OR courier_status NOT IN ('delivered', 'cancelled', 'returned'))";
             $params = [];
