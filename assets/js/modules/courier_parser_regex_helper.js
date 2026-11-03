@@ -33,7 +33,7 @@
         return found;
     }
 
-    const MONEY_RE = /(?:৳|tk\.?|taka|টাকা|ট(?![া-ৌ])|\bcod\b|মূল্য|দাম|price|amount|total|অ্যামাউন্ট|বিল|মোট|টোটাল)\s*[:=-]?\s*(\d{2,7})|(\d{2,7})\s*(?:৳|tk\.?|taka|টাকা|ট(?![া-ৌ])|\/-|\/(?!\d))/i;
+    const MONEY_RE = /(?:৳|tk\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\bcod\b|মূল্য|দাম|price|amount|total|অ্যামাউন্ট|বিল|মোট|টোটাল)\s*[:=-]?\s*(\d{2,7})|(\d{2,7})\s*(?:৳|tk\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\/-|\/(?!\d))/i;
     function extractAmount(line) {
         const en = bnToEnDigits(line).replace(/[,،]/g, '').replace(/0?1[3-9]\d{8}/g, '');
         const m = en.match(MONEY_RE);

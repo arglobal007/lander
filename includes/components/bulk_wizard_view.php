@@ -71,6 +71,8 @@ window._wizardProducts = <?php echo json_encode($products, JSON_UNESCAPED_UNICOD
                     <p class="text-[11px] text-slate-500 mt-0.5">যেকোনো মেসেজ পেস্ট করলেই নিচে স্বয়ংক্রিয়ভাবে দাগ (----------------------------------------) পড়ে যাবে। আপনি শুধু পেস্ট করতেই থাকুন।</p>
                 </div>
                 <div class="flex items-center gap-2">
+                    <input type="file" id="megaOrderFileInput" accept=".txt,.csv" class="hidden" onchange="handleMegaFileUpload(this)">
+                    <button type="button" onclick="document.getElementById('megaOrderFileInput').click()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition active:scale-95" title="টেক্সট বা সিএসভি ফাইল থেকে ২০০-৩০০ অর্ডার আপলোড করুন"><i class="fa-solid fa-file-arrow-up"></i> ফাইল আপলোড (.txt / .csv)</button>
                     <button type="button" onclick="pasteFromClipboardAuto()" class="px-3 py-1.5 rounded-lg bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition"><i class="fa-regular fa-clipboard"></i> ১-ক্লিক ক্লিপবোর্ড পেস্ট</button>
                     <button type="button" onclick="autoSeparateMegaPaste()" id="btnAutoSeparate" title="একসাথে লেগে থাকা সব অর্ডার আলাদা করুন" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition active:scale-95"><i class="fa-solid fa-wand-magic-sparkles"></i> স্বয়ংক্রিয় আলাদা করুন</button>
                     <button type="button" onclick="fillSampleMega()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">৩টি ডেমো বসান</button>

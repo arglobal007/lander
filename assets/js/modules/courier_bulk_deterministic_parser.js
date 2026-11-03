@@ -29,7 +29,7 @@
     const stripPhoneFromAddress = Helper.stripPhoneFromAddress || ((addr, phone) => (!addr || !phone) ? addr : addr.replace(new RegExp(`(?:\\+?88)?0?${phone}`, 'g'), '').replace(/^[,\s]+|[,\s]+$/g, ''));
     const splitNameAndAddress = Helper.splitNameAndAddress || (() => null);
     const LOC_WORDS = (Helper && Helper.LOC_WORDS) ? Helper.LOC_WORDS : 'district|jela|city|police\\s*station|thana|tana|upazila|union|village|market|area|post\\s*office|address|ঠিকানা|জেলা|থানা|উপজেলা|গ্রাম|বাজার|এলাকা';
-    const MONEY_RE = (Helper && Helper.MONEY_RE) ? Helper.MONEY_RE : /(?:৳|tk\.?|taka|টাকা|ট(?![া-ৌ])|\bcod\b|মূল্য|দাম|price|amount|total)\s*[:=-]?\s*(\d{2,7})|(\d{2,7})\s*(?:৳|tk\.?|taka|টাকা|ট(?![া-ৌ])|\/-|\/(?!\d))/i;
+    const MONEY_RE = (Helper && Helper.MONEY_RE) ? Helper.MONEY_RE : /(?:৳|tk\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\bcod\b|মূল্য|দাম|price|amount|total)\s*[:=-]?\s*(\d{2,7})|(\d{2,7})\s*(?:৳|tk\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\/-|\/(?!\d))/i;
 
     const BOUNDARY_PRE = '(?:^|[^a-zA-Z0-9\\u0980-\\u09FF])';
     const BOUNDARY_POST = '(?=[^a-zA-Z0-9\\u0980-\\u09FF]|$)';
@@ -124,12 +124,12 @@
     };
 
     const KNOWN_COLORS_RE = new RegExp(BOUNDARY_PRE + '(' + COLOR_LIST + ')' + BOUNDARY_POST, 'i');
-    const KNOWN_SIZE_RE = new RegExp(BOUNDARY_PRE + '(free\\s*size|extra\\s*large|small|medium|large|xxxl|xxl|xl|xs|(?<![\'’])[sml]|ডাবল\\s*এক্সেল|এক্সএক্সএল|এক্সএল|এক্সেল|স্মল|লার্জ|মিডিয়াম|এম|এল|এস|[০-৯0-9]{1,2}\\s*[-–]\\s*[০-৯0-9]{1,2}\\s*(?:মাস|month|months|m)|[০-৯0-9]{1,2}\\s*(?:inch|ইঞ্চি|মাস|বছর|months|years)|[234]\\d|[২৩৪][০-৯])' + BOUNDARY_POST, 'i');
+    const KNOWN_SIZE_RE = new RegExp(BOUNDARY_PRE + '(free\\s*size|extra\\s*large|small|medium|large|xxxl|xxl|xl|xs|3l\\+3xl|3l|6xl|(?<![\'’])[sml]|ডাবল\\s*এক্সেল|এক্সএক্সএল|এক্সএল|এক্সেল|স্মল|লার্জ|মিডিয়াম|এম|এল|এস|[০-৯0-9]{1,2}\\s*[-–]\\s*[০-৯0-9]{1,2}\\s*(?:মাস|month|months|m)|[০-৯0-9]{1,2}\\s*(?:inch|ইঞ্চি|মাস|বছর|months|years)|[234]\\d|[২৩৪][০-৯])' + BOUNDARY_POST, 'i');
 
     function extractSizeAndColor(text) {
         let size = '', color = '';
         const t = (text || '').replace(new RegExp(WA_HEADER_RE.source, 'gmi'), '');
-        const bnSizeMap = {'এম':'M','এল':'L','এক্সএল':'XL','এক্সেল':'XL','ডাবল এক্সেল':'XXL','এক্সএক্সএল':'XXL','স্মল':'S','এস':'S'};
+        const bnSizeMap = {'৩এল':'3L','৬এক্সএল':'6XL','এম':'M','এল':'L','এক্সএল':'XL','এক্সেল':'XL','ডাবল এক্সেল':'XXL','এক্সএক্সএল':'XXL','স্মল':'S','এস':'S'};
         const sl = t.match(/(?:সাইজ|size)\s*[:：=\-]?\s*([^\n\r,|;।]+)/i);
         if (sl && sl[1].trim()) {
             let rawSize = sl[1].trim().split(/(?:কালার|রং|রঙ|color)\s*[:：=\-]?/i)[0].trim();
@@ -169,8 +169,9 @@
         }
         if (amount === 0) { for (const l of lines) { const a = extractBareAmount(l); if (a !== null) { amount = a; break; } } }
         for (const l of lines) {
-            if (/^\s*(?:name|নাম|গ্রাহক|কাস্টমার|customer|mname)\s*[:：\-=]?\s*/i.test(l) && !extractPhones(l).length) {
-                let cn = l.replace(/^\s*(?:name|নাম|গ্রাহক|কাস্টমার|customer|mname)\s*[:：\-=]?\s*/i, '').trim();
+            if (/^\s*(?:name|নাম|nam\b|গ্রাহক|কাস্টমার|customer|mname)\s*[:：\-=\.]?\s*/i.test(l) && !extractPhones(l).length) {
+                let cn = l.replace(/^\s*(?:name|নাম|nam\b|গ্রাহক|কাস্টমার|customer|mname)\s*[:：\-=\.]?\s*/i, '').trim();
+                cn = cn.replace(/^[\s.:\-=]+/, '').replace(/[\s.:\-=]+$/, '').trim();
                 if (/^M[A-Z][a-z]+/.test(cn)) cn = cn.slice(1);
                 const sp = splitNameAndAddress(cn);
                 if (sp) { customerName = sp.name; if (sp.address) addressParts.push(stripLocationLabel(sp.address)); }
@@ -241,27 +242,26 @@
         let address = addressParts.filter((v, i, a) => v && a.indexOf(v) === i).join(', ');
         phones.forEach(p => { address = stripPhoneFromAddress(address, p); });
         if (!customerName || customerName === 'গ্রাহক') {
-            const sp = splitNameAndAddress(address);
-            if (sp) { customerName = sp.name; address = sp.address; }
+            if (lines.length > 0 && looksLikeName(lines[0])) {
+                let cand = lines[0].replace(/^[\s.:\-=]+/, '').replace(/[\s.:\-=]+$/, '').trim();
+                if (/^M[A-Z][a-z]+/.test(cand)) cand = cand.slice(1);
+                customerName = cand;
+            } else {
+                const sp = splitNameAndAddress(address);
+                if (sp) { customerName = sp.name; address = sp.address; }
+            }
         }
-        if (customerName && address.startsWith(customerName)) {
-            address = address.slice(customerName.length).replace(/^[,\s;।|:-]+/, '').trim();
-        }
+        if (customerName && address.startsWith(customerName)) address = address.slice(customerName.length).replace(/^[,\s;।|:-]+/, '').trim();
 
         let district = '', thana = '', district_en = '', thana_en = '';
         const geoEngine = (root && root.BDGeoIntelligence) || (typeof require === 'function' ? require('./bd_geo_intelligence.js') : null);
         if (geoEngine && typeof geoEngine.resolveLocation === 'function') {
             let g = geoEngine.resolveLocation(address);
-            if (!g.district && exploded) {
-                const fallbackG = geoEngine.resolveLocation(exploded);
-                if (fallbackG.district) g = fallbackG;
-            }
-            district = g.district || ''; thana = g.thana || 'সদর';
-            district_en = g.district_en || ''; thana_en = g.thana_en || 'Sadar';
+            if (!g.district && exploded) { const fallbackG = geoEngine.resolveLocation(exploded); if (fallbackG.district) g = fallbackG; }
+            district = g.district || ''; thana = g.thana || 'সদর'; district_en = g.district_en || ''; thana_en = g.thana_en || 'Sadar';
         }
 
-        let health = 'ready';
-        const issues = [];
+        let health = 'ready'; const issues = [];
         if (!primaryPhone) { health = 'problem'; issues.push('ফোন নম্বর পাওয়া যায়নি'); }
         if (!address || address.length < 5) { health = 'problem'; issues.push('ঠিকানা অসম্পূর্ণ'); }
         if (amount <= 0) { if (health !== 'problem') health = 'warning'; issues.push('COD টাকার পরিমাণ ০'); }

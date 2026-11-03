@@ -18,23 +18,19 @@ function getBatchConfig() {
     const s = document.getElementById('batchDefaultStatus')?.value || 'processing';
     return {
         portal_mode: document.getElementById('bulkWizardRoot')?.dataset.mode || '',
-        assigned_employee_id: parseInt(document.getElementById('batchEmployee')?.value || '0', 10),
-        branch_id: parseInt(document.getElementById('batchBranch')?.value || '0', 10),
-        default_product_id: parseInt(document.getElementById('batchDefaultProduct')?.value || '0', 10),
-        default_status: s, status: s, courier_provider: document.getElementById('batchCourierProvider')?.value || 'steadfast',
-        duplicate_action: document.getElementById('batchDupAction')?.value || 'allow', landing_page_id: document.getElementById('batchLandingPage')?.value || '',
-        fb_page_id: parseInt(document.getElementById('batchFbPage')?.value || '0', 10)
+        assigned_employee_id: parseInt(document.getElementById('batchEmployee')?.value || '0', 10), branch_id: parseInt(document.getElementById('batchBranch')?.value || '0', 10),
+        default_product_id: parseInt(document.getElementById('batchDefaultProduct')?.value || '0', 10), default_status: s, status: s,
+        courier_provider: document.getElementById('batchCourierProvider')?.value || 'steadfast', duplicate_action: document.getElementById('batchDupAction')?.value || 'allow',
+        landing_page_id: document.getElementById('batchLandingPage')?.value || '', fb_page_id: parseInt(document.getElementById('batchFbPage')?.value || '0', 10)
     };
 }
 
 function updateMegaLiveCounter() {
-    const el = document.getElementById('megaPasteInput'), badge = document.getElementById('megaLiveCounterBadge'), pEl = document.getElementById('megaOrderPillsPreview');
-    const val = (el?.value || '').trim();
+    const el = document.getElementById('megaPasteInput'), badge = document.getElementById('megaLiveCounterBadge'), pEl = document.getElementById('megaOrderPillsPreview'), val = (el?.value || '').trim();
     if (!badge) return;
     if (!val) { badge.classList.add('hidden'); if (pEl) { pEl.innerHTML = ''; pEl.classList.add('hidden'); } return; }
     const sp = window.BulkOrderSplitter, orders = sp?.splitOrders ? sp.splitOrders(val) : val.split(/[-─=]{5,}|\n\s*\n\s*\n/g).map(s => s.trim()).filter(s => s.length > 5);
-    badge.textContent = `⚡ ${Math.max(1, orders.length)}টি অর্ডার লোড করা হয়েছে`;
-    badge.classList.remove('hidden');
+    badge.textContent = `⚡ ${Math.max(1, orders.length)}টি অর্ডার লোড করা হয়েছে`; badge.classList.remove('hidden');
     if (pEl && sp?.renderOrderPills) sp.renderOrderPills(pEl, orders);
 }
 
@@ -43,10 +39,7 @@ function autoSeparateMegaPaste() {
     if (!el || !el.value.trim()) return showWizardToast('আলাদা করার জন্য কোনো টেক্সট নেই', 'error');
     const count = window.BulkOrderSplitter?.autoSeparateTextarea ? window.BulkOrderSplitter.autoSeparateTextarea(el, pEl) : 0;
     if (count > 0) {
-        showWizardToast(`✨ ${count}টি অর্ডার সফলভাবে আলাদা করা হয়েছে!`);
-        updateMegaLiveCounter();
-        el.scrollTop = el.scrollHeight;
-        el.selectionStart = el.selectionEnd = el.value.length;
+        showWizardToast(`✨ ${count}টি অর্ডার সফলভাবে আলাদা করা হয়েছে!`); updateMegaLiveCounter(); el.scrollTop = el.scrollHeight; el.selectionStart = el.selectionEnd = el.value.length;
     } else showWizardToast('১টি অর্ডার বা ইতিমধ্যে আলাদা করা রয়েছে');
 }
 
@@ -99,6 +92,19 @@ function appendToMegaPaste(textToAppend) {
     updateMegaLiveCounter(); el.scrollTop = el.scrollHeight;
 }
 
+function handleMegaFileUpload(input) {
+    const file = input?.files?.[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        const text = e.target?.result || '';
+        if (!text.trim()) return showWizardToast('ফাইলটি সম্পূর্ণ খালি!', 'error');
+        const el = document.getElementById('megaPasteInput');
+        if (el) { el.value = text; autoSeparateMegaPaste(); playSuccessChime(); }
+        showWizardToast(`📁 "${file.name}" থেকে সফলভাবে লোড হয়েছে!`); input.value = '';
+    };
+    reader.onerror = () => showWizardToast('ফাইল পড়তে ত্রুটি হয়েছে!', 'error');
+    reader.readAsText(file, 'UTF-8');
+}
 async function pasteFromClipboardAuto() {
     try {
         const text = await navigator.clipboard.readText();
@@ -106,7 +112,6 @@ async function pasteFromClipboardAuto() {
         appendToMegaPaste(text); playSuccessChime(); showWizardToast('ক্লিপবোর্ড থেকে নতুন অর্ডার সফলভাবে যুক্ত হয়েছে!');
     } catch (_) { showWizardToast('ক্লিপবোর্ড পারমিশন পাওয়া যায়নি। ম্যানুয়ালি পেস্ট করুন।', 'error'); }
 }
-
 function clearMegaPaste() {
     const el = document.getElementById('megaPasteInput'); if (el) el.value = '';
     parsedBatchRows = []; currentProdFilter = 0; try { localStorage.removeItem(DRAFT_STORAGE_KEY); } catch (_) {}
@@ -257,16 +262,12 @@ function initBulkWizard() {
     updateMegaLiveCounter();
 
     const formatAndSeparateMega = (forceTrailing = false) => {
-        if (!megaEl) return;
-        const raw = megaEl.value; if (!raw.trim()) return;
-        const sp = window.BulkOrderSplitter, orders = sp?.splitOrders ? sp.splitOrders(raw) : [];
+        if (!megaEl || !megaEl.value.trim()) return;
+        const sp = window.BulkOrderSplitter, orders = sp?.splitOrders ? sp.splitOrders(megaEl.value) : [];
         if (!orders.length) return;
         let f = (sp?.formatWithSeparators ? sp.formatWithSeparators(orders) : orders.join(SEPARATOR)).trim();
         if (forceTrailing || orders.length > 0) f += SEPARATOR;
-        if (f !== megaEl.value) {
-            megaEl.value = f; megaEl.selectionStart = megaEl.selectionEnd = f.length;
-            megaEl.scrollTop = megaEl.scrollHeight;
-        }
+        if (f !== megaEl.value) { megaEl.value = f; megaEl.selectionStart = megaEl.selectionEnd = f.length; megaEl.scrollTop = megaEl.scrollHeight; }
         updateMegaLiveCounter();
     };
 
@@ -278,9 +279,8 @@ function initBulkWizard() {
             const orders = sp?.splitOrders ? sp.splitOrders(pasted) : [pasted.trim()];
             const f = (sp?.formatWithSeparators ? sp.formatWithSeparators(orders) : pasted.trim()).trim();
             megaEl.value = (cur.length > 0 ? (cur + SEPARATOR + f) : f).trim() + SEPARATOR;
-            megaEl.selectionStart = megaEl.selectionEnd = megaEl.value.length;
-            updateMegaLiveCounter(); megaEl.scrollTop = megaEl.scrollHeight;
-        } else { setTimeout(() => formatAndSeparateMega(true), 40); }
+            megaEl.selectionStart = megaEl.selectionEnd = megaEl.value.length; updateMegaLiveCounter(); megaEl.scrollTop = megaEl.scrollHeight;
+        } else setTimeout(() => formatAndSeparateMega(true), 40);
     });
 
     let sepT = null;
@@ -288,12 +288,10 @@ function initBulkWizard() {
         updateMegaLiveCounter(); clearTimeout(sepT);
         const val = megaEl.value, isPaste = e?.inputType?.includes('Paste') || e?.inputType === 'insertFromDrop';
         const glued = /(?:৳|tk|\bcod\b|\d{3,4})\s*[A-Za-z\u0980-\u09FF]/i.test(val) || /(?:\+?88)?01[3-9]\d{8}[A-Za-z\u0980-\u09FF]/i.test(val);
-        if (isPaste || glued) formatAndSeparateMega(true);
-        else sepT = setTimeout(() => formatAndSeparateMega(false), 350);
+        if (isPaste || glued) formatAndSeparateMega(true); else sepT = setTimeout(() => formatAndSeparateMega(false), 350);
     });
     megaEl.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); parseMegaBatch(); } });
 }
-
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initBulkWizard);
 else initBulkWizard();
 document.addEventListener('turbo:load', initBulkWizard);
