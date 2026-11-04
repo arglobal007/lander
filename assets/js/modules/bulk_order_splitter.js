@@ -36,8 +36,12 @@
 
     function normalizeGluedOrderSeparators(text) {
         if (!text) return '';
-        const pfx = /((?:৳|tk\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\bcod\b|মূল্য|দাম)\s*[:=-]?\s*[০-৯0-9]+|[০-৯0-9]+\s*(?:৳|tk\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\/-))\s*((?:md\b|mr\b|mrs\b|ms\b|dr\b|এমডি|মোঃ|মো:|মো\b|মোহাম্মদ|মুহাম্মদ|নাম\s*[:：\-]|গ্রাহক\s*[:：\-]|কাস্টমার\s*[:：\-]|name\s*[:：\-]|customer\s*[:：\-])[^\n]*)/gi;
-        let s = text.replace(pfx, '$1\n$2');
+        const nameTitle = '(?:md\\b|mr\\b|mrs\\b|ms\\b|dr\\b|এমডি|মোং|মোঃ|মো:|মো\\b|মোহাম্মদ|মুহাম্মদ|নাম\\s*[:：\\-]|গ্রাহক\\s*[:：\\-]|কাস্টমার\\s*[:：\\-]|name\\s*[:：\\-]|customer\\s*[:：\\-])';
+        const pricePfx = '(?:(?:cod\\s*[:=-]?\\s*)?(?:৳|tk\\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\\bcod\\b|মূল্য|দাম)\\s*[:=-]?\\s*[০-৯0-9]+|[০-৯0-9]+\\s*(?:৳|tk\\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\\/-))';
+        const gluedAcrossSep = new RegExp('(' + pricePfx + ')[^\\S\\r\\n]*([\\u0980-\\u09FFa-zA-Z][^\\n]*?)[^\\S\\r\\n]*\\n\\s*([-─=]{3,})\\s*\\n\\s*((?:\\+?88)?01[3-9]\\d{8})', 'gi');
+        let s = text.replace(gluedAcrossSep, '$1\n\n$3\n\n$2\n$4');
+        const pfx = /((?:৳|tk\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\bcod\b|মূল্য|দাম)\s*[:=-]?\s*[০-৯0-9]+|[০-৯0-9]+\s*(?:৳|tk\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\/-))\s*((?:md\b|mr\b|mrs\b|ms\b|dr\b|এমডি|মোং|মোঃ|মো:|মো\b|মোহাম্মদ|মুহাম্মদ|নাম\s*[:：\-]|গ্রাহক\s*[:：\-]|কাস্টমার\s*[:：\-]|name\s*[:：\-]|customer\s*[:：\-])[^\n]*)/gi;
+        s = s.replace(pfx, '$1\n$2');
         const gen = /((?:৳|tk\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\bcod\b|মূল্য|দাম)\s*[:=-]?\s*[০-৯0-9]+|[০-৯0-9]+\s*(?:৳|tk\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\/-))\s*([\u0980-\u09FFa-zA-Z]{2,}[^\n]*)(?=\n\s*(?:[-─=]{3,}\s*\n\s*)?(?:\+?88)?01[3-9]\d{8})/gi;
         s = s.replace(gen, '$1\n$2');
         const pricePhone = /((?:৳|tk\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\bcod\b|মূল্য|দাম)\s*[:=-]?\s*[০-৯0-9]+|[০-৯0-9]+\s*(?:৳|tk\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\/-))\s*(\+?8801[3-9]\d{8}|01[3-9]\d{8})/gi;
@@ -103,12 +107,13 @@
             // Lookahead for next line having phone
             let nextHasPhone = false;
             for (let j = i + 1; j < Math.min(i + 3, lines.length); j++) {
-                if (isPhone(lines[j])) { nextHasPhone = true; break; }
+                if (isHeaderMarker(lines[j])) break;
+if (isPhone(lines[j])) { nextHasPhone = true; break; }
             }
 
             const startsNewOrder = cur.length > 0 && (
                 (!isSizeToken(line) && !isNoteToken(line) && (
-                    (prevWasPrice && !isPrice(line)) ||
+                    
                     (isExplicitStart(line) && (curHasPhone || curHasPrice || cur.length >= 2)) ||
                     (curHasPrice && isPhone(line) && !/^(?:backup|বিকল্প|second|2nd)/i.test(line)) ||
                     (curHasPrice && isAddressStart(line)) ||
@@ -132,6 +137,9 @@
         if (cur.length) {
             const block = cur.join('\n');
             if (isValidOrderChunk(block)) orders.push(block);
+            else if (orders.length > 0 && (isSizeToken(block) || isNoteToken(block))) {
+                orders[orders.length - 1] += '\n' + block;
+            }
         }
         return orders.filter(isValidOrderChunk);
     }

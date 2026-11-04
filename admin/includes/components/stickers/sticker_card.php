@@ -32,7 +32,7 @@ if (mb_strlen($cleanAddress) > 85) {
 $address = htmlspecialchars($cleanAddress);
 
 // Extract items summary, size, qty & note
-$fullDesc = trim(((string)($ord['items_summary'] ?? '')) . ' ' . ((string)($ord['last_note'] ?? '')));
+$fullDesc = trim(((string)($ord['items_summary'] ?? '')) . ' ' . ((string)($ord['last_note'] ?? '')) . ' ' . ((string)($ord['shipping_address'] ?? '')));
 
 // 1. Customer Note & Color Instructions
 $custNote = '';

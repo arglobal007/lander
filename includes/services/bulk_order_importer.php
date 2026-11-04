@@ -72,7 +72,7 @@ class BulkOrderImporter
             $sourceFilename = 'FB: ' . $fbPageName; $sourceLabel = 'FB: ' . $fbPageName;
         }
 
-        $orderStmt = $pdo->prepare("INSERT INTO orders (tenant_id, branch_id, branch_code, order_number, customer_name, customer_phone, shipping_address, billing_address, total_amount, status, source_landing_page_id, source_filename, access_token, assigned_employee_id, fb_page_id, fb_page_name, courier_provider) VALUES (:tenant_id, :branch_id, :branch_code, :order_number, :customer_name, :customer_phone, :shipping_address, :billing_address, :total_amount, :status, :lp_id, :source_filename, :access_token, :emp_id, :fb_page_id, :fb_page_name, :courier_provider)");
+        $orderStmt = $pdo->prepare("INSERT INTO orders (tenant_id, branch_id, branch_code, order_number, customer_name, customer_phone, shipping_address, billing_address, total_amount, status, source_landing_page_id, source_filename, access_token, assigned_employee_id, fb_page_id, fb_page_name, courier_provider, notes) VALUES (:tenant_id, :branch_id, :branch_code, :order_number, :customer_name, :customer_phone, :shipping_address, :billing_address, :total_amount, :status, :lp_id, :source_filename, :access_token, :emp_id, :fb_page_id, :fb_page_name, :courier_provider, :notes)");
         $itemStmt = $pdo->prepare("INSERT INTO order_items (order_id, product_id, quantity, price_per_unit) VALUES (:order_id, :product_id, :quantity, :price_per_unit)");
         $noteStmt = $pdo->prepare("INSERT INTO order_notes (order_id, admin_id, note, created_at) VALUES (:order_id, :admin_id, :note, NOW())");
         $createdCount = 0; $skippedCount = 0; $failedCount = 0; $createdOrders = [];
@@ -82,6 +82,7 @@ class BulkOrderImporter
             $district = trim((string)($r['district'] ?? '')); $thana = trim((string)($r['thana'] ?? '')); $name = trim((string)($r['customer_name'] ?? ''));
             $amount = (float)($r['amount'] ?? 0.0); $qty = max(1, (int)($r['quantity'] ?? 1)); $productId = (int)($r['product_id'] ?? $defaultProductId);
             $note = trim((string)($r['note'] ?? '')); $color = trim((string)($r['color'] ?? '')); $size = trim((string)($r['size'] ?? ''));
+            $variant = trim((string)($r['variant'] ?? ''));
 
             if ($phone === '' || mb_strlen($address) < 2) { $failedCount++; continue; }
             if ($dupAction === 'skip') {
@@ -93,9 +94,14 @@ class BulkOrderImporter
             $fullAddress = $address;
             $locParts = array_filter([$thana, $district]);
             if (!empty($locParts) && !str_contains($fullAddress, $district)) $fullAddress .= ", " . implode(', ', $locParts);
-            if ($size !== '') $fullAddress .= "
-সাইজ: " . $size;
-            if ($color !== '') $fullAddress .= " (কালার: " . $color . ")";
+            if ($variant !== '') {
+                $fullAddress .= "\n" . (str_contains(mb_strtolower($variant), 'সাইজ') || str_contains(mb_strtolower($variant), 'কালার') ? $variant : 'সাইজ: ' . $variant);
+            } elseif ($size !== '') {
+                $fullAddress .= "\nসাইজ: " . $size;
+                if ($color !== '') $fullAddress .= " (কালার: " . $color . ")";
+            } elseif ($color !== '') {
+                $fullAddress .= "\nকালার: " . $color;
+            }
 
             try {
                 $pdo->beginTransaction();
@@ -107,6 +113,7 @@ class BulkOrderImporter
                     'total_amount' => number_format($amount, 2, '.', ''), 'status' => ($defaultStatus === 'push_courier') ? 'processing' : $defaultStatus,
                     'lp_id' => $landingPageId, 'source_filename' => $sourceFilename, 'access_token' => bin2hex(random_bytes(24)),
                     'emp_id' => $employeeId, 'fb_page_id' => $fbPageId, 'fb_page_name' => $fbPageName, 'courier_provider' => $courierProvider,
+                    'notes' => ($note !== '' ? $note : null),
                 ]);
                 $orderId = (int)$pdo->lastInsertId();
                 $orderNumber = 'AR-' . $orderId;
@@ -119,6 +126,7 @@ class BulkOrderImporter
                 $audit = ["স্মার্ট বাল্ক ইমপোর্ট ({$batchCode})", "এন্ট্রিকারী: " . ($actor['name'] ?? 'Admin')];
                 if ($employeeId) $audit[] = "অ্যাসাইনড এমপ্লয়ী আইডি: #{$employeeId}";
                 if ($fbPageName) $audit[] = "ফেসবুক পেজ: {$fbPageName}";
+                if ($variant !== '') $audit[] = "ভ্যারিয়েন্ট: {$variant}";
                 if ($note !== '') $audit[] = "নোট: {$note}";
                 $noteStmt->execute(['order_id' => $orderId, 'admin_id' => 1, 'note' => implode(' | ', $audit)]);
                 $pdo->commit();
@@ -129,7 +137,9 @@ class BulkOrderImporter
                 } catch (Throwable) {}
 
                 if ($defaultStatus === 'push_courier') {
-                    try { CourierDispatchService::pushOrderToCourier($pdo, $orderId, $courierProvider, ['note' => $note], (string)($actor['name'] ?? 'Admin')); } catch (Throwable) {}
+                    $courierNote = $note;
+                    if ($variant !== '') $courierNote = ($courierNote !== '' ? ($courierNote . ' | ') : '') . $variant;
+                    try { CourierDispatchService::pushOrderToCourier($pdo, $orderId, $courierProvider, ['note' => $courierNote], (string)($actor['name'] ?? 'Admin')); } catch (Throwable) {}
                 }
                 $createdCount++;
                 $createdOrders[] = ['id' => $orderId, 'order_number' => $orderNumber, 'customer_name' => $name, 'customer_phone' => $phone, 'amount' => $amount];

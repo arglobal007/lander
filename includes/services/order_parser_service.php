@@ -159,7 +159,7 @@ class OrderParserService
             'district' => $loc['district'], 'thana' => $loc['thana'], 'delivery_zone' => $loc['delivery_zone'],
             'quantity' => $qty, 'amount' => $amount ?? 0, 'product_id' => $finalProdId,
             'product_name' => $finalProdName, 'employee_name' => $empName, 'color' => $color,
-            'size' => $size, 'note' => implode(' | ', array_filter($notes)), 'confidence' => min(100, $score),
+            'size' => $size, 'variant' => implode(', ', array_filter([$color, $size])), 'note' => implode(' | ', array_filter($notes)), 'confidence' => min(100, $score),
             'is_valid' => ($primaryPhone !== '' && mb_strlen($address, 'UTF-8') >= 3 && $loc['district'] !== ''),
             'issues' => $issues, 'raw_text' => $blockText,
         ];

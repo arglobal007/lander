@@ -50,12 +50,15 @@
                 globalBadgeRenderer.updateRowStatus(idx, r);
             }
         },
-        render: function (container, rows, filterMode, onUpdate, onRemove, onDistrictChange, onProductChange, activeProdFilter) {
+        render: function (container, rows, filterMode, onUpdate, onRemove, onDistrictChange, onProductChange, activeProdFilter, searchQuery) {
             if (!container) return;
 
             const geoEngine = Geo || (typeof window !== 'undefined' ? window.BDGeoIntelligence : null);
             const allDistricts = geoEngine && typeof geoEngine.getDistricts === 'function' ? geoEngine.getDistricts() : [];
             const allProducts = (typeof window !== 'undefined' && Array.isArray(window._wizardProducts)) ? window._wizardProducts : [];
+            const bActions = (typeof window !== 'undefined' && window.BulkBatchActions) ? window.BulkBatchActions : null;
+            const variantCounts = bActions?.getVariantBreakdown ? bActions.getVariantBreakdown(rows) : {};
+            const vKeys = Object.keys(variantCounts);
 
             // Compute Product Breakdown Radar Counts
             const prodCounts = {};
@@ -69,7 +72,17 @@
             });
 
             // Filtering
+            const q = (searchQuery || '').toLowerCase().trim();
             const filtered = rows.map((r, i) => ({ r, i })).filter(({ r }) => {
+                if (q) {
+                    const match = (r.customer_name && r.customer_name.toLowerCase().includes(q)) ||
+                                  (r.customer_phone && r.customer_phone.includes(q)) ||
+                                  (r.shipping_address && r.shipping_address.toLowerCase().includes(q)) ||
+                                  (r.district && r.district.toLowerCase().includes(q)) ||
+                                  (r.variant && r.variant.toLowerCase().includes(q)) ||
+                                  (r.note && r.note.toLowerCase().includes(q));
+                    if (!match) return false;
+                }
                 const isPhValid = Boolean(r.customer_phone && /^01[3-9]\d{8}$/.test(r.customer_phone));
                 const isAddrValid = Boolean(r.shipping_address && r.shipping_address.length >= 3);
                 const isReady = isPhValid && isAddrValid && Boolean(r.district) && Boolean(r.product_id);
@@ -83,15 +96,16 @@
                 return true;
             });
 
-            // 1. Radar Summary Bar
+            // 1. Radar Summary Bar & Actions
             let summaryHtml = `
-            <div class="flex flex-wrap items-center gap-1.5 p-2.5 bg-slate-100/70 rounded-xl border border-slate-200 text-xs mb-3">
-                <span class="font-extrabold text-slate-600 mr-1 text-[11px] uppercase flex items-center gap-1">
-                    <i class="fa-solid fa-boxes-stacked text-orange-500"></i> প্রোডাক্ট সামারি:
-                </span>
-                <button type="button" onclick="filterByProduct(0)" class="px-2.5 py-1 rounded-lg font-extrabold text-[11px] transition ${!activeProdFilter ? 'bg-slate-900 text-white shadow-2xs' : 'bg-white text-slate-700 hover:bg-slate-50 border border-slate-200'}">
-                    সব পণ্য (${rows.length})
-                </button>`;
+            <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 bg-slate-100/70 rounded-xl border border-slate-200 text-xs mb-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="font-extrabold text-slate-600 mr-1 text-[11px] uppercase flex items-center gap-1">
+                        <i class="fa-solid fa-boxes-stacked text-orange-500"></i> প্রোডাক্ট:
+                    </span>
+                    <button type="button" onclick="filterByProduct(0)" class="px-2.5 py-1 rounded-lg font-extrabold text-[11px] transition ${!activeProdFilter ? 'bg-slate-900 text-white shadow-2xs' : 'bg-white text-slate-700 hover:bg-slate-50 border border-slate-200'}">
+                        সব পণ্য (${rows.length})
+                    </button>`;
 
             Object.entries(prodCounts).forEach(([pId, count]) => {
                 const prod = allProducts.find(p => p.id == pId);
@@ -110,21 +124,42 @@
                     <i class="fa-solid fa-triangle-exclamation"></i> প্রোডাক্ট বাকি (${unassignedProdCount})
                 </button>`;
             }
-            summaryHtml += `</div>`;
+            summaryHtml += `</div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                    ${unassignedProdCount > 0 ? `<button type="button" onclick="bulkAssignDefaultProduct()" class="px-2.5 py-1 rounded-lg font-bold text-[11px] bg-amber-600 hover:bg-amber-700 text-white flex items-center gap-1 shadow-2xs transition"><i class="fa-solid fa-wand-magic-sparkles"></i> বাকি পণ্যে ডিফল্ট সেট (${unassignedProdCount})</button>` : ''}
+                    <button type="button" onclick="exportBatchToCSV()" class="px-2.5 py-1 rounded-lg font-bold text-[11px] bg-slate-800 hover:bg-slate-900 text-white flex items-center gap-1 shadow-2xs transition"><i class="fa-solid fa-file-excel text-emerald-400"></i> এক্সেলে ডাউনলোড</button>
+                </div>
+            </div>`;
+
+            if (vKeys.length > 0) {
+                summaryHtml += `
+                <div class="flex flex-wrap items-center gap-1.5 p-2 bg-amber-50/70 rounded-xl border border-amber-200 text-xs mb-3">
+                    <span class="font-extrabold text-amber-900 mr-1 text-[11px] uppercase flex items-center gap-1">
+                        <i class="fa-solid fa-tags text-orange-500"></i> ওয়্যারহাউজ প্যাকিং স্টক সামারি:
+                    </span>`;
+                vKeys.forEach(v => {
+                    summaryHtml += `<span class="px-2 py-0.5 rounded-lg font-bold text-[11px] bg-white text-slate-800 border border-amber-200 shadow-2xs">${escapeHtml(v)}: <strong class="text-orange-600 font-black">${variantCounts[v]}টি</strong></span>`;
+                });
+                summaryHtml += `</div>`;
+            }
 
             if (!filtered.length) {
                 container.innerHTML = summaryHtml + '<div class="p-8 text-center text-xs font-semibold text-slate-400 bg-slate-50/50 rounded-2xl"><i class="fa-solid fa-inbox text-2xl mb-2 text-slate-300 block"></i>এই ফিল্টারে কোনো অর্ডার নেই।</div>';
                 return;
             }
 
-            // 2. High-Density Table with Mobile Guidance
+            // 2. High-Density Table with Live Search & Mobile Guidance
             let html = summaryHtml + `
-            <div class="sm:hidden flex items-center justify-between px-3 py-1.5 text-[11px] text-slate-600 font-bold bg-slate-100/80 rounded-xl mb-2 border border-slate-200">
-                <span><i class="fa-solid fa-mobile-screen text-orange-600 mr-1"></i> মোবাইল ভিউ</span>
-                <span><i class="fa-solid fa-arrows-left-right text-slate-400 mr-1"></i> ডানে স্ক্রল করে সব কলাম দেখুন ও এডিট করুন</span>
+            <div class="flex flex-wrap items-center justify-between gap-2 px-1 mb-2">
+                <div class="relative flex-1 min-w-[200px] max-w-sm">
+                    <input type="text" id="megaTableLiveSearch" value="${escapeHtml(searchQuery || '')}" oninput="onMegaLiveSearch(this.value)" placeholder="🔍 নাম, ফোন, জেলা, সাইজ বা নোট খুঁজুন..." class="w-full text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-300 focus:border-orange-500 focus:outline-none bg-white shadow-2xs" />
+                </div>
+                <div class="sm:hidden text-[11px] text-slate-500 font-bold">
+                    <i class="fa-solid fa-arrows-left-right text-slate-400 mr-1"></i> ডানে স্ক্রল করে সব কলাম দেখুন
+                </div>
             </div>
             <div class="overflow-x-auto rounded-2xl border border-slate-200 shadow-xs bg-white">
-                <table class="w-full text-left border-collapse text-xs min-w-[950px]">
+                <table class="w-full text-left border-collapse text-xs min-w-[1050px]">
                     <thead class="bg-slate-100/90 text-slate-700 font-black uppercase text-[11px] sticky top-0 z-10 border-b border-slate-200">
                         <tr>
                             <th class="py-2.5 px-2 text-center w-10">#</th>
@@ -136,7 +171,8 @@
                             <th class="py-2.5 px-2 min-w-[180px]">ঠিকানা *</th>
                             <th class="py-2.5 px-2 w-14 text-center">পরিমাণ</th>
                             <th class="py-2.5 px-2 w-24">বিল (৳) *</th>
-                            <th class="py-2.5 px-2 min-w-[110px]">নোট / কালার</th>
+                            <th class="py-2.5 px-2 min-w-[95px]">কালার / সাইজ</th>
+                            <th class="py-2.5 px-2 min-w-[115px]">স্পেশাল নোট</th>
                             <th class="py-2.5 px-2 text-center w-10">অ্যাকশন</th>
                         </tr>
                     </thead>
@@ -208,7 +244,10 @@
                         <input type="number" min="0" step="1" value="${r.amount || 0}" oninput="updateRowField(${i}, 'amount', parseFloat(this.value) || 0)" class="w-full text-xs font-mono font-black text-rose-600 px-2 py-1.5 rounded-lg border border-slate-200 focus:border-orange-500 focus:outline-none bg-white" placeholder="৳" />
                     </td>
                     <td class="py-2 px-2">
-                        <input type="text" value="${escapeHtml(r.note || '')}" oninput="updateRowField(${i}, 'note', this.value)" class="w-full text-[11px] px-2 py-1.5 rounded-lg border border-slate-200 focus:border-orange-500 focus:outline-none bg-white" placeholder="নোট / কালার" />
+                        <input type="text" value="${escapeHtml(r.variant || '')}" oninput="updateRowField(${i}, 'variant', this.value)" class="w-full text-[11px] font-semibold text-slate-800 px-2 py-1.5 rounded-lg border border-slate-200 focus:border-orange-500 focus:outline-none bg-white shadow-2xs" placeholder="কালার / সাইজ" />
+                    </td>
+                    <td class="py-2 px-2">
+                        <input type="text" value="${escapeHtml(r.note || '')}" oninput="updateRowField(${i}, 'note', this.value)" class="w-full text-[11px] text-slate-700 px-2 py-1.5 rounded-lg border border-slate-200 focus:border-orange-500 focus:outline-none bg-white shadow-2xs" placeholder="স্পেশাল নোট" />
                     </td>
                     <td class="py-2 px-2 text-center">
                         <button type="button" onclick="removeParsedRow(${i})" class="text-rose-500 hover:text-rose-700 hover:bg-rose-50 p-1.5 rounded-lg transition" title="অর্ডার মুছুন">

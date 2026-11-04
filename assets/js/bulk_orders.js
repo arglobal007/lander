@@ -4,7 +4,7 @@
  * @version 3.837.0
  */
 const DRAFT_STORAGE_KEY = 'mr_bulk_mega_paste_v2', SEPARATOR = "\n\n------------------------------\n\n";
-let parsedBatchRows = [], currentFilterMode = 'all', currentProdFilter = 0;
+let parsedBatchRows = [], currentFilterMode = 'all', currentProdFilter = 0, currentMegaSearch = '';
 const getWizardApi = () => document.getElementById('bulkWizardRoot')?.dataset.api || 'api_bulk_orders.php', toggleImportHistory = () => document.getElementById('historyDrawer')?.classList.toggle('hidden');
 const showWizardToast = (msg, type = 'success') => (window.BulkOrdersSubmitter?.showWizardToast || alert)(msg, type), playSuccessChime = () => window.BulkOrdersSubmitter?.playSuccessChime?.();
 
@@ -72,10 +72,7 @@ function resolveBilingualProduct(rawProd, rawNote, prods, rawAmount = 0) {
             if (prodHasNum && nameHasNum) score += 20; else if (prodHasNum && !nameHasNum) score -= 10;
         });
         if (rawAmount > 0 && Math.abs((parseFloat(p.price) || 0) - rawAmount) < 1) score += 25;
-        if (combined.includes('pink') && pLower.includes('pink')) score += 10;
-        if ((combined.includes('coffee') || combined.includes('chocolate')) && (pLower.includes('chocolate') || pLower.includes('চকলেট'))) score += 10;
-        if (combined.includes('black') && (pLower.includes('black') || pLower.includes('ব্ল্যাক'))) score += 10;
-        if (combined.includes('white') && (pLower.includes('white') || pLower.includes('হোয়াইট'))) score += 10;
+        [['pink','pink'],['coffee','chocolate'],['chocolate','চকলেট'],['black','ব্ল্যাক'],['white','হোয়াইট']].forEach(([k,m]) => { if (combined.includes(k) && pLower.includes(m)) score += 10; });
         if (score > bestScore) { bestScore = score; bestProd = p; }
     }
     return bestScore >= 4 ? bestProd : null;
@@ -123,9 +120,8 @@ function checkBatchExistingDuplicates() {
     fetch(getWizardApi(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'check_duplicates', phones }) })
         .then(r => r.json()).then(d => {
             if (d?.success && d.duplicates) {
-                let found = false;
-                parsedBatchRows.forEach(r => { if (r.customer_phone && d.duplicates[r.customer_phone]) { r.existing_dup = d.duplicates[r.customer_phone]; found = true; } });
-                if (found) { updateMegaCounters(); renderParsedCards(); }
+                let f = false; parsedBatchRows.forEach(r => { if (r.customer_phone && d.duplicates[r.customer_phone]) { r.existing_dup = d.duplicates[r.customer_phone]; f = true; } });
+                if (f) { updateMegaCounters(); renderParsedCards(); }
             }
         }).catch(() => {});
 }
@@ -142,28 +138,21 @@ function parseMegaBatch() {
         parsed.rows.forEach(r => { if (r.customer_phone) phoneFreq[r.customer_phone] = (phoneFreq[r.customer_phone] || 0) + 1; });
 
         parsedBatchRows = parsed.rows.map((r, idx) => {
-            let pId = 0, pName = '';
-            const matched = resolveBilingualProduct(r.product_name, r.note, prods, r.amount);
-            if (matched) { pId = matched.id; pName = matched.name; }
-            else if (r.product_name) {
-                const m = prods.find(p => p.name.toLowerCase().includes(r.product_name.toLowerCase()) || r.product_name.toLowerCase().includes(p.name.toLowerCase()));
-                if (m) { pId = m.id; pName = m.name; }
-            }
-            if (!pId && r.amount > 0) {
-                const pm = prods.filter(p => Math.abs((parseFloat(p.price) || 0) - r.amount) < 1);
-                if (pm.length === 1) { pId = pm[0].id; pName = pm[0].name; }
-            }
-            if (!pId && cfg.default_product_id) { pId = cfg.default_product_id; pName = defProd?.name || ''; }
-            else if (!pId && prods.length === 1) { pId = prods[0].id; pName = prods[0].name; }
+            let pId = 0, pName = '', m = resolveBilingualProduct(r.product_name, r.note, prods, r.amount);
+            if (m) { pId = m.id; pName = m.name; }
+            else if (r.product_name && (m = prods.find(p => p.name.toLowerCase().includes(r.product_name.toLowerCase()) || r.product_name.toLowerCase().includes(p.name.toLowerCase())))) { pId = m.id; pName = m.name; }
+            else if (!pId && r.amount > 0 && (m = prods.filter(p => Math.abs((parseFloat(p.price) || 0) - r.amount) < 1)).length === 1) { pId = m[0].id; pName = m[0].name; }
+            else if (cfg.default_product_id) { pId = cfg.default_product_id; pName = defProd?.name || ''; }
+            else if (prods.length === 1) { pId = prods[0].id; pName = prods[0].name; }
             const unitPrice = pId ? (parseFloat(prods.find(p => p.id == pId)?.price) || 0) : defPrice;
             const finalAmt = (r.amount && r.amount > 0) ? r.amount : (unitPrice > 0 ? unitPrice * (r.quantity || 1) : 0);
-            let noteFormatted = r.note || '';
-            if (r.size && !noteFormatted.includes(r.size)) noteFormatted = `[সাইজ: ${r.size}] ` + noteFormatted;
-            if (r.color && !noteFormatted.includes(r.color)) noteFormatted = `[কালার: ${r.color}] ` + noteFormatted;
+            const vParts = [r.color?.replace(/^(?:কালার|color|রং|রঙ)\s*[:：\-]?\s*/i, '').trim(), r.size?.replace(/^(?:সাইজ|size)\s*[:：\-]?\s*/i, '').trim()].filter(Boolean);
+            const vInitial = r.variant || vParts.join(', ') || '';
+            const cleanNote = (r.note || '').replace(/\[(?:সাইজ|কালার|variant)[^\]]*\]/gi, '').trim();
             return {
                 id: idx + 1, customer_name: r.customer_name || 'গ্রাহক', customer_phone: r.customer_phone || '', secondary_phone: r.secondary_phone || '',
                 shipping_address: r.shipping_address || '', district: r.district || '', thana: r.thana || 'সদর', quantity: r.quantity || 1,
-                amount: finalAmt, product_id: pId, product_name: pName, size: r.size || '', color: r.color || '', note: noteFormatted.trim(),
+                amount: finalAmt, product_id: pId, product_name: pName, variant: vInitial, size: r.size || '', color: r.color || '', note: cleanNote,
                 in_batch_dup: (phoneFreq[r.customer_phone] || 0) > 1, existing_dup: null, issues: r.issues || [], raw_text: r.raw_text || '',
                 is_valid: Boolean(r.customer_phone && /^01[3-9]\d{8}$/.test(r.customer_phone) && (r.shipping_address || '').length >= 3 && r.district && pId)
             };
@@ -177,12 +166,10 @@ function parseMegaBatch() {
     if (btn) btn.disabled = true;
     fetch(getWizardApi(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'parse', text, default_product_id: cfg.default_product_id }) })
         .then(r => r.json()).then(d => {
-            if (btn) btn.disabled = false;
-            if (!d.success) return showWizardToast(d.message || 'পার্স করা যায়নি', 'error');
+            if (btn) btn.disabled = false; if (!d.success) return showWizardToast(d.message || 'পার্স করা যায়নি', 'error');
             parsedBatchRows = d.rows || []; currentFilterMode = 'all'; currentProdFilter = 0;
             document.getElementById('megaPreviewSection')?.classList.remove('hidden');
-            updateMegaCounters(); renderParsedCards(); playSuccessChime();
-            showWizardToast(`মোট ${parsedBatchRows.length}টি পার্সেল স্বয়ংক্রিয়ভাবে প্রস্তুত!`);
+            updateMegaCounters(); renderParsedCards(); playSuccessChime(); showWizardToast(`মোট ${parsedBatchRows.length}টি পার্সেল স্বয়ংক্রিয়ভাবে প্রস্তুত!`);
         }).catch(() => { if (btn) btn.disabled = false; });
 }
 
@@ -217,9 +204,29 @@ function onRowDistrictSelect(idx, dist) {
     setRowValid(parsedBatchRows[idx]); updateMegaCounters(); renderParsedCards();
 }
 
+const onMegaLiveSearch = q => { currentMegaSearch = q || ''; renderParsedCards(); };
+function bulkAssignDefaultProduct() {
+    const cfg = getBatchConfig(), prods = (typeof window !== 'undefined' && Array.isArray(window._wizardProducts)) ? window._wizardProducts : [];
+    const n = window.BulkBatchActions?.applyDefaultProductToUnassigned?.(parsedBatchRows, cfg.default_product_id, prods, (_, r) => setRowValid(r)) || 0;
+    if (n > 0) { updateMegaCounters(); renderParsedCards(); playSuccessChime(); showWizardToast(`✨ ${n}টি অর্ডারে ডিফল্ট পণ্য সেট হয়েছে!`); }
+    else showWizardToast('কোনো বাকি পণ্য নেই বা ডিফল্ট পণ্য সিলেক্ট করা নেই', 'error');
+}
+function bulkRemoveBatchDuplicates() {
+    const n = window.BulkBatchActions?.purgeBatchDuplicates?.(parsedBatchRows) || 0;
+    if (n > 0) { updateMegaCounters(); renderParsedCards(); playSuccessChime(); showWizardToast(`🗑️ ${n}টি ডুপ্লিকেট বাদ দেওয়া হয়েছে!`); }
+    else showWizardToast('কোনো ডুপ্লিকেট অর্ডার নেই');
+}
+function exportBatchToCSV() {
+    const ok = window.BulkBatchActions?.exportToCSV?.(parsedBatchRows, 'bulk_batch_' + Date.now());
+    if (ok) showWizardToast('📊 এক্সেল CSV ডাউনলোড হয়েছে!'); else showWizardToast('ডাউনলোড করার কোনো অর্ডার নেই', 'error');
+}
 function renderParsedCards() {
     const c = document.getElementById('parsedCardsContainer');
-    if (c && window.BulkGridRender?.render) window.BulkGridRender.render(c, parsedBatchRows, currentFilterMode, updateRowField, removeParsedRow, onRowDistrictSelect, onRowProductSelect, currentProdFilter);
+    if (c && window.BulkGridRender?.render) window.BulkGridRender.render(c, parsedBatchRows, currentFilterMode, updateRowField, removeParsedRow, onRowDistrictSelect, onRowProductSelect, currentProdFilter, currentMegaSearch);
+}
+if (typeof window !== 'undefined') {
+    window.onMegaLiveSearch = onMegaLiveSearch; window.bulkAssignDefaultProduct = bulkAssignDefaultProduct;
+    window.bulkRemoveBatchDuplicates = bulkRemoveBatchDuplicates; window.exportBatchToCSV = exportBatchToCSV;
 }
 function submitMegaBatch() {
     if (window.BulkOrdersSubmitter?.submitMegaBatch) window.BulkOrdersSubmitter.submitMegaBatch(parsedBatchRows, getBatchConfig, getWizardApi, clearMegaPaste);
@@ -242,13 +249,7 @@ function initBulkWizard() {
             if (id === 'batchDefaultProduct' && Array.isArray(parsedBatchRows) && parsedBatchRows.length) {
                 const sId = parseInt(el.value || '0', 10), pObj = (window._wizardProducts || []).find(p => p.id == sId);
                 if (pObj) {
-                    parsedBatchRows.forEach(row => {
-                        if (!row.product_id || !row.is_valid) {
-                            row.product_id = pObj.id; row.product_name = pObj.name;
-                            if (!row.amount || row.amount <= 0) row.amount = (parseFloat(pObj.price) || 0) * (row.quantity || 1);
-                            setRowValid(row);
-                        }
-                    });
+                    parsedBatchRows.forEach(row => { if (!row.product_id || !row.is_valid) { row.product_id = pObj.id; row.product_name = pObj.name; if (!row.amount || row.amount <= 0) row.amount = (parseFloat(pObj.price) || 0) * (row.quantity || 1); setRowValid(row); } });
                     updateMegaCounters(); renderParsedCards();
                 }
             }
