@@ -28,7 +28,7 @@ class DuplicateOrderHistoryService
         $tWhere = ($tenantId !== null && $tenantId > 0) ? " AND " . DuplicateOrderService::getTenantClause('o', $tenantId) : "";
 
         $sql = "SELECT o.id, o.order_number, o.order_date, o.customer_name, o.customer_phone,
-                       o.shipping_address, o.total_amount, o.status, o.tenant_id,
+                       o.shipping_address, o.total_amount, o.status, o.tenant_id, o.deleted_at,
                        o.source_filename, o.source_landing_page_id, o.assigned_employee_id,
                        o.courier_provider, o.consignment_id, o.courier_tracking_code,
                        o.courier_status, o.dispatched_at,
@@ -109,7 +109,8 @@ class DuplicateOrderHistoryService
             }
             $productSummary = !empty($itemSummaries) ? implode(', ', $itemSummaries) : 'সরিষা বালিশ / প্রোডাক্ট';
             $status = strtolower((string)($r['status'] ?? 'pending'));
-            if (in_array($status, ['pending', 'processing', 'on_hold', 'courier', 'shipped'], true)) {
+            $isDel = ($status === 'trash') || !empty($r['deleted_at']);
+            if (!$isDel && in_array($status, ['new', 'pending', 'processing', 'on_hold', 'courier', 'shipped'], true)) {
                 $hasActive++;
             }
 
@@ -146,7 +147,7 @@ class DuplicateOrderHistoryService
                 'courier_status'         => (string)($r['courier_status'] ?? ''),
                 'dispatched_at'          => (string)($r['dispatched_at'] ?? ''),
                 'is_courier_booked'      => $hasConsignment,
-                'is_deleted'             => ($status === 'trash'),
+                'is_deleted'             => $isDel,
                 'is_current'             => $isCurrent,
                 'product_summary'        => $productSummary,
                 'items'                  => $items,

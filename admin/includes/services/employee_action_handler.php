@@ -27,7 +27,7 @@ class EmployeeActionHandler
                 exit;
             }
 
-            $stmt = $pdo->prepare('SELECT e.id, e.name, e.email, COALESCE(er.role_key, \'\') AS role FROM employees AS e LEFT JOIN employee_roles AS er ON er.id = e.role_id WHERE e.id = :id AND e.tenant_id = :tid LIMIT 1');
+            $stmt = $pdo->prepare('SELECT e.id, e.name, e.email, e.phone, e.avatar, e.is_partner, e.profit_share_pct, e.pathao_store_id, e.branch_id, COALESCE(er.role_key, \'\') AS role FROM employees AS e LEFT JOIN employee_roles AS er ON er.id = e.role_id WHERE e.id = :id AND e.tenant_id = :tid LIMIT 1');
             $stmt->execute(['id' => $empId, 'tid' => $currTid]);
             $employee = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -86,9 +86,26 @@ class EmployeeActionHandler
             }
 
             $lpIds = EmployeeAdminService::collectValidLandingPageIds($pdo, $_POST['landing_pages'] ?? [], $currTid);
+            $phone = baby_katha_array_string($_POST, 'phone', '');
+            $isPartner = !empty($_POST['is_partner']) ? 1 : 0;
+            $sharePct = !empty($_POST['profit_share_pct']) && is_numeric($_POST['profit_share_pct']) ? (float)$_POST['profit_share_pct'] : 50.00;
+            $dealNotes = baby_katha_array_string($_POST, 'deal_notes', '');
+            $pathaoStoreId = !empty($_POST['pathao_store_id']) && is_numeric($_POST['pathao_store_id']) ? (int)$_POST['pathao_store_id'] : null;
+
             return [
                 'errors' => $errors,
-                'payload' => ['name' => $name, 'email' => $email, 'role_id' => $roleId, 'password_hash' => $pwdHash, 'landing_page_ids' => $lpIds]
+                'payload' => [
+                    'name' => $name,
+                    'email' => $email,
+                    'phone' => $phone,
+                    'role_id' => $roleId,
+                    'password_hash' => $pwdHash,
+                    'landing_page_ids' => $lpIds,
+                    'is_partner' => $isPartner,
+                    'profit_share_pct' => $sharePct,
+                    'deal_notes' => $dealNotes,
+                    'pathao_store_id' => $pathaoStoreId
+                ]
             ];
         };
 

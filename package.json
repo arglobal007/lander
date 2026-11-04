@@ -1,0 +1,25 @@
+{
+  "name": "khajurabazar.store",
+  "version": "3.857.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "deploy": "node deploy.js",
+    "deploy:init": "node deploy.js --init",
+    "deploy:dry": "node deploy.js --dry-run",
+    "bot": "node whatsapp_bot/src/index.js",
+    "bot:test": "node whatsapp_bot/tests/parser_test.js",
+    "test": "node tests/run_all.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "basic-ftp": "^6.2.1",
+    "dotenv": "^18.0.4"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.5"
+  }
+}

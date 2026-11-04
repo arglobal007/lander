@@ -20,6 +20,13 @@ async function openLiveTrackingModal(query, provider) {
         if (d.success && d.order) {
             currentTrackData = d;
             renderTrackModalContent(d);
+            // If rider phone returned and row exists, reflect in row
+            if (d.order.id && d.order.rider_phone) {
+                const deskInp = document.getElementById(`rider_phone_${d.order.id}`);
+                if (deskInp && !deskInp.value) deskInp.value = d.order.rider_phone;
+                const mobInp = document.getElementById(`mob_rider_phone_${d.order.id}`);
+                if (mobInp && !mobInp.value) mobInp.value = d.order.rider_phone;
+            }
         } else {
             body.innerHTML = `<div class="text-center py-6 text-rose-500"><i class="fas fa-exclamation-triangle text-2xl mb-2 block"></i>${escapeHtml(d.message || 'তথ্য পাওয়া যায়নি')}</div>`;
         }
@@ -47,6 +54,19 @@ function renderTrackModalContent(data) {
             <p class="font-bold text-gray-700 text-xs mb-1"><i class="fas fa-location-arrow text-blue-500 mr-1"></i> বর্তমান অবস্থান ও হাব:</p>
             <p class="text-gray-900 font-semibold text-xs">${escapeHtml(l.hub || 'ডেলিভারি নেটওয়ার্কে প্রসেসিং হচ্ছে')}</p>
         </div>
+        ${(o.rider_phone || o.rider_name) ? `
+        <div class="bg-indigo-50/80 p-3 rounded-xl border border-indigo-200/60 mt-2 flex items-center justify-between">
+            <div>
+                <p class="text-[11px] text-indigo-700 font-bold"><i class="fas fa-motorcycle mr-1 text-indigo-500"></i> ডেলিভারি রাইডার</p>
+                <p class="text-xs font-black text-gray-900 mt-0.5">${escapeHtml(o.rider_name || 'অ্যাসাইনড রাইডার')}</p>
+                ${o.rider_phone ? `<p class="text-[11px] text-indigo-600 font-mono font-bold">${escapeHtml(o.rider_phone)}</p>` : ''}
+            </div>
+            ${o.rider_phone ? `
+            <div class="flex items-center gap-1.5">
+                <a href="tel:${escapeHtml(o.rider_phone)}" class="px-2.5 py-1 bg-indigo-600 text-white text-xs font-bold rounded-lg shadow-2xs hover:bg-indigo-700"><i class="fas fa-phone-alt mr-1"></i>কল</a>
+                <a href="https://wa.me/88${escapeHtml(String(o.rider_phone).replace(/\D+/g, ''))}?text=${encodeURIComponent('আসসালামু আলাইকুম রাইডার ভাই, পার্সেল #' + (o.order_number || '') + ' নিয়ে কথা ছিল।')}" target="_blank" class="px-2.5 py-1 bg-emerald-600 text-white text-xs font-bold rounded-lg shadow-2xs hover:bg-emerald-700"><i class="fab fa-whatsapp mr-1"></i>চ্যাট</a>
+            </div>` : ''}
+        </div>` : ''}
         <div class="border border-dashed border-gray-200 rounded-xl p-3 mt-2">
             <p class="text-[11px] text-gray-500 mb-1">কাস্টমার ট্র্যাকিং লিংক:</p>
             <input type="text" readonly value="${escapeHtml(data.public_url || '')}" class="w-full px-2.5 py-1.5 bg-gray-50 border rounded-lg text-xs font-mono text-gray-700 select-all">

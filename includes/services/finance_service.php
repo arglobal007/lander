@@ -105,10 +105,10 @@ class FinanceService
         $deliveredRev = (float)($raw['delivered_revenue'] ?? 0.0);
         $pendingRev = (float)($raw['pending_revenue'] ?? 0.0);
 
-        // COGS strictly for delivered orders (sold items)
+        // COGS strictly for delivered orders (sold items with bundle-aware fail-safe)
         $cogs = 0.0;
         try {
-            $cogsSql = "SELECT SUM(oi.quantity * CASE WHEN p.buying_price > 0 THEN p.buying_price ELSE (oi.price_per_unit * 0.50) END) as total_cogs FROM order_items oi JOIN orders o ON o.id = oi.order_id LEFT JOIN products p ON p.id = oi.product_id WHERE LOWER(o.status) IN ('delivered', 'complete', 'completed') AND {$ordF['where']}";
+            $cogsSql = "SELECT SUM(CASE WHEN p.buying_price > 0 THEN (CASE WHEN (oi.quantity * p.buying_price) > (o.total_amount * 0.75) THEN p.buying_price ELSE (oi.quantity * p.buying_price) END) ELSE (oi.price_per_unit * 0.50) END) as total_cogs FROM order_items oi JOIN orders o ON o.id = oi.order_id LEFT JOIN products p ON p.id = oi.product_id WHERE LOWER(o.status) IN ('delivered', 'complete', 'completed') AND {$ordF['where']}";
             $cogsStmt = $pdo->prepare($cogsSql);
             $cogsStmt->execute($ordF['params']);
             $cogs = (float)($cogsStmt->fetchColumn() ?: ($deliveredRev * 0.50));

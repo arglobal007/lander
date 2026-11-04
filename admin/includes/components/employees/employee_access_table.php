@@ -37,17 +37,36 @@ declare(strict_types=1);
                 <div class="rounded-xl border border-stone-200 bg-white p-3.5 shadow-xs space-y-3">
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2.5 min-w-0">
-                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-800 text-amber-400 font-black text-sm shadow-xs">
-                                <?= htmlspecialchars($initial, ENT_QUOTES, 'UTF-8') ?>
-                            </span>
+                            <?php if (!empty($employee['avatar'])): ?>
+                                <img src="<?= htmlspecialchars($employee['avatar'], ENT_QUOTES, 'UTF-8') ?>" alt="" class="h-9 w-9 shrink-0 rounded-full object-cover border border-amber-200 shadow-xs" />
+                            <?php else: ?>
+                                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-800 text-amber-400 font-black text-sm shadow-xs">
+                                    <?= htmlspecialchars($initial, ENT_QUOTES, 'UTF-8') ?>
+                                </span>
+                            <?php endif; ?>
                             <div class="min-w-0">
                                 <div class="font-bold text-slate-900 text-sm truncate"><?= htmlspecialchars($employee['name'], ENT_QUOTES, 'UTF-8') ?></div>
                                 <div class="text-[11px] text-slate-400 font-mono truncate"><?= htmlspecialchars($employee['email'], ENT_QUOTES, 'UTF-8') ?></div>
+                                <?php if (!empty($employee['phone'])): ?>
+                                    <div class="text-[10px] text-slate-400 font-mono truncate"><?= htmlspecialchars($employee['phone'], ENT_QUOTES, 'UTF-8') ?></div>
+                                <?php endif; ?>
                             </div>
                         </div>
-                        <span class="shrink-0 inline-flex items-center rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-extrabold text-amber-800 border border-amber-200">
-                            <?= htmlspecialchars(lander_format_role_label($employee['role'], $employeeRoleOptions), ENT_QUOTES, 'UTF-8') ?>
-                        </span>
+                        <div class="flex flex-col items-end gap-1">
+                            <span class="shrink-0 inline-flex items-center rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-extrabold text-amber-800 border border-amber-200">
+                                <?= htmlspecialchars(lander_format_role_label($employee['role'], $employeeRoleOptions), ENT_QUOTES, 'UTF-8') ?>
+                            </span>
+                            <?php if (!empty($employee['is_partner'])): ?>
+                                <span class="shrink-0 inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-black text-emerald-800 border border-emerald-200">
+                                    <i class="fa-solid fa-handshake text-emerald-600"></i> ⭐ <?= (float)$employee['profit_share_pct'] ?>% পার্টনার
+                                </span>
+                            <?php endif; ?>
+                            <?php if (!empty($employee['pathao_store_id'])): ?>
+                                <span class="shrink-0 inline-flex items-center gap-1 rounded-md bg-indigo-50 px-1.5 py-0.2 text-[10px] font-bold text-indigo-700 border border-indigo-200">
+                                    <i class="fa-solid fa-truck-fast text-[9px]"></i> Store #<?= (int)$employee['pathao_store_id'] ?>
+                                </span>
+                            <?php endif; ?>
+                        </div>
                     </div>
 
                     <!-- Assigned Landing Pages Chips -->
@@ -120,16 +139,42 @@ declare(strict_types=1);
                     ?>
                     <tr class="hover:bg-amber-50/30 transition">
                         <td class="px-6 py-4 text-sm text-slate-900">
-                            <div class="font-bold text-slate-900"><?= htmlspecialchars($employee['name'], ENT_QUOTES, 'UTF-8') ?></div>
-                            <div class="text-xs text-slate-400">Created <?= htmlspecialchars(lander_format_datetime($employee['created_at']), ENT_QUOTES, 'UTF-8') ?></div>
+                            <div class="flex items-center gap-3">
+                                <?php if (!empty($employee['avatar'])): ?>
+                                    <img src="<?= htmlspecialchars($employee['avatar'], ENT_QUOTES, 'UTF-8') ?>" alt="" class="h-9 w-9 shrink-0 rounded-full object-cover border border-amber-200 shadow-xs" />
+                                <?php else: ?>
+                                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-800 text-amber-400 font-black text-xs shadow-xs">
+                                        <?= htmlspecialchars(mb_strtoupper(mb_substr((string)$employee['name'], 0, 1, 'UTF-8'), 'UTF-8'), ENT_QUOTES, 'UTF-8') ?>
+                                    </span>
+                                <?php endif; ?>
+                                <div>
+                                    <div class="font-bold text-slate-900"><?= htmlspecialchars($employee['name'], ENT_QUOTES, 'UTF-8') ?></div>
+                                    <div class="text-xs text-slate-400">Created <?= htmlspecialchars(lander_format_datetime($employee['created_at']), ENT_QUOTES, 'UTF-8') ?></div>
+                                </div>
+                            </div>
                         </td>
                         <td class="px-6 py-4 text-sm">
                             <div class="text-slate-700 font-mono text-xs"><?= htmlspecialchars($employee['email'], ENT_QUOTES, 'UTF-8') ?></div>
+                            <?php if (!empty($employee['phone'])): ?>
+                                <div class="text-slate-500 font-mono text-[11px] mt-0.5"><i class="fa-solid fa-phone text-[9px] mr-1 text-slate-400"></i><?= htmlspecialchars($employee['phone'], ENT_QUOTES, 'UTF-8') ?></div>
+                            <?php endif; ?>
                         </td>
                         <td class="px-6 py-4 text-sm">
-                            <span class="inline-flex items-center rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800 border border-amber-200">
-                                <?= htmlspecialchars(lander_format_role_label($employee['role'], $employeeRoleOptions), ENT_QUOTES, 'UTF-8') ?>
-                            </span>
+                            <div class="flex flex-col items-start gap-1">
+                                <span class="inline-flex items-center rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800 border border-amber-200">
+                                    <?= htmlspecialchars(lander_format_role_label($employee['role'], $employeeRoleOptions), ENT_QUOTES, 'UTF-8') ?>
+                                </span>
+                                <?php if (!empty($employee['is_partner'])): ?>
+                                    <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-black text-emerald-800 border border-emerald-200">
+                                        <i class="fa-solid fa-handshake text-emerald-600"></i> ⭐ <?= (float)$employee['profit_share_pct'] ?>% পার্টনার
+                                    </span>
+                                <?php endif; ?>
+                                <?php if (!empty($employee['pathao_store_id'])): ?>
+                                    <span class="inline-flex items-center gap-1 rounded-md bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-indigo-700 border border-indigo-200">
+                                        <i class="fa-solid fa-truck-fast text-[9px]"></i> Store #<?= (int)$employee['pathao_store_id'] ?>
+                                    </span>
+                                <?php endif; ?>
+                            </div>
                         </td>
                         <td class="px-6 py-4 text-sm">
                             <?php if (empty($landingBadges)): ?>

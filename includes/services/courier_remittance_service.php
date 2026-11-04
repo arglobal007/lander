@@ -169,4 +169,79 @@ class CourierRemittanceService
     {
         return CourierRemittanceClaimHelper::generateDiscrepancyClaimNote($remit, $tenantId);
     }
+
+    /**
+     * Resolves branch & partner breakdown of a specific courier bank remittance payout.
+     */
+    public static function getRemittanceBranchBreakdown(PDO $pdo, int $remittanceId, int $tenantId = 1): array
+    {
+        self::ensureSchema($pdo);
+        $tWhere = ($tenantId === 1) ? "(o.tenant_id = 1 OR o.tenant_id IS NULL OR o.tenant_id = 0)" : "o.tenant_id = ?";
+        $sql = "SELECT 
+                    COALESCE(b.id, 0) as branch_id,
+                    COALESCE(b.branch_name, 'সেন্ট্রাল হেডকোয়ার্টার (Central HQ)') as branch_name,
+                    COALESCE(b.district_name, 'ঢাকা সদর') as district_name,
+                    p.id as partner_id,
+                    COALESCE(p.name, 'মালিকপক্ষ') as partner_name,
+                    COUNT(o.id) as orders_count,
+                    COALESCE(SUM(o.total_amount), 0.0) as gross_cod_amount,
+                    COALESCE(SUM(CASE WHEN LOWER(o.status) IN ('delivered', 'complete', 'completed') THEN o.total_amount ELSE 0 END), 0.0) as delivered_cod_amount
+                FROM `orders` o
+                LEFT JOIN `business_branches` b ON b.id = o.branch_id
+                LEFT JOIN `employees` p ON p.id = b.partner_employee_id
+                WHERE o.remittance_id = ? AND {$tWhere}
+                GROUP BY b.id, b.branch_name, b.district_name, p.id, p.name
+                ORDER BY gross_cod_amount DESC";
+        $params = [$remittanceId];
+        if ($tenantId !== 1) $params[] = $tenantId;
+        try {
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute($params);
+            return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        } catch (Throwable $e) {
+            return [];
+        }
+    }
+
+    /**
+     * Retrieves bank-verified cash and pending disbursement COD for a franchise partner.
+     */
+    public static function getPartnerRemittedCashSummary(PDO $pdo, int $partnerEmployeeId, ?int $branchId = null, ?string $startDate = null, ?string $endDate = null): array
+    {
+        self::ensureSchema($pdo);
+        $branchSql = ($branchId !== null && $branchId > 0) ? " OR o.branch_id = " . (int)$branchId : "";
+        $scope = "(o.assigned_employee_id = ? OR o.assigned_employee_id IN (SELECT e_sub.id FROM employees e_sub WHERE e_sub.parent_employee_id = ?){$branchSql})";
+        
+        $dateSql = "";
+        $params = [$partnerEmployeeId, $partnerEmployeeId];
+        if (!empty($startDate) && !empty($endDate)) {
+            $dateSql = " AND o.order_date BETWEEN ? AND ?";
+            $params[] = $startDate . ' 00:00:00';
+            $params[] = $endDate . ' 23:59:59';
+        }
+
+        $sql = "SELECT 
+                    COUNT(CASE WHEN o.remittance_id IS NOT NULL AND o.remittance_id > 0 THEN 1 END) as remitted_orders_count,
+                    COALESCE(SUM(CASE WHEN o.remittance_id IS NOT NULL AND o.remittance_id > 0 THEN o.total_amount ELSE 0 END), 0.0) as total_bank_remitted_cod,
+                    COUNT(CASE WHEN (o.remittance_id IS NULL OR o.remittance_id = 0) AND LOWER(o.status) IN ('delivered', 'complete', 'completed') THEN 1 END) as unremitted_delivered_count,
+                    COALESCE(SUM(CASE WHEN (o.remittance_id IS NULL OR o.remittance_id = 0) AND LOWER(o.status) IN ('delivered', 'complete', 'completed') THEN o.total_amount ELSE 0 END), 0.0) as unremitted_delivered_cod,
+                    MAX(o.remitted_at) as last_remittance_at
+                FROM `orders` o
+                WHERE {$scope} AND o.deleted_at IS NULL {$dateSql}";
+        try {
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute($params);
+            return $stmt->fetch(PDO::FETCH_ASSOC) ?: [
+                'remitted_orders_count' => 0, 'total_bank_remitted_cod' => 0.0,
+                'unremitted_delivered_count' => 0, 'unremitted_delivered_cod' => 0.0,
+                'last_remittance_at' => null
+            ];
+        } catch (Throwable $e) {
+            return [
+                'remitted_orders_count' => 0, 'total_bank_remitted_cod' => 0.0,
+                'unremitted_delivered_count' => 0, 'unremitted_delivered_cod' => 0.0,
+                'last_remittance_at' => null
+            ];
+        }
+    }
 }

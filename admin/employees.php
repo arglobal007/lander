@@ -12,10 +12,12 @@ declare(strict_types=1);
 require_once __DIR__ . '/../system/bootstrap.php';
 require_once __DIR__ . '/includes/services/employee_admin_service.php';
 require_once __DIR__ . '/includes/services/employee_action_handler.php';
+require_once __DIR__ . '/../includes/services/branch_service.php';
 
 baby_katha_require_admin();
 $pdo = baby_katha_db();
 $currTid = function_exists('baby_katha_current_tenant_id') ? baby_katha_current_tenant_id() : 1;
+$availableBranches = BranchService::getAllBranches($pdo, $currTid);
 
 $employeeRoleOptions = [
     'order_manager' => 'Order Manager',

@@ -153,8 +153,8 @@ $statusGuide = $ord['status_guide'] ?? [
                             <i class="fa-solid fa-file-invoice"></i> <span>ক্যাশ মেমো</span>
                         </a>
                     <?php endif; ?>
-                    <a href="https://wa.me/8801836291136?text=<?= urlencode('আসসালামু আলাইকুম, আমি আমার অর্ডার #' . $ord['order_number'] . ' সম্পর্কে জানতে চাই।') ?>" target="_blank" rel="noopener" class="flex-1 md:flex-none px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition flex items-center justify-center gap-1.5 shadow-2xs">
-                        <i class="fa-brands fa-whatsapp text-sm"></i> <span>হোয়াটসঅ্যাপ সাপোর্ট</span>
+                    <a href="tel:01836291136" class="flex-1 md:flex-none px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 transition flex items-center justify-center gap-1.5 border border-slate-300 shadow-2xs">
+                        <i class="fa-solid fa-phone text-rose-600 text-xs"></i> <span>হেল্পলাইন</span>
                     </a>
                 </div>
             </div>

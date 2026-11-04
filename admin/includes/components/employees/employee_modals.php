@@ -90,6 +90,52 @@ declare(strict_types=1);
                     </div>
                 </div>
 
+                <!-- Franchise Partner Toggle & Deal Settings -->
+                <div class="rounded-2xl border border-amber-200 bg-amber-50/40 p-3 sm:p-3.5 space-y-2.5">
+                    <label class="flex items-center justify-between cursor-pointer select-none">
+                        <div class="flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-lg bg-amber-500 text-white flex items-center justify-center text-xs">
+                                <i class="fa-solid fa-handshake"></i>
+                            </span>
+                            <div>
+                                <span class="text-xs font-black text-slate-800">ফ্র্যাঞ্চাইজি পার্টনার (Managing Partner)</span>
+                                <p class="text-[10px] text-slate-500">পার্টনার তার নির্ধারিত পেজের ৫০%/৭০% প্রফিট ও নিজস্ব টিম পরিচালনা করবে</p>
+                            </div>
+                        </div>
+                        <input type="checkbox" id="employeeIsPartner" name="is_partner" value="1" onchange="document.getElementById('partnerDealFields').classList.toggle('hidden', !this.checked)" class="h-4 w-4 rounded border-amber-400 text-amber-600 focus:ring-amber-500 cursor-pointer">
+                    </label>
+
+                    <div id="partnerDealFields" class="hidden pt-2 border-t border-amber-200/80 grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-700 mb-1">প্রফিট শেয়ার (%)</label>
+                            <div class="relative">
+                                <input type="number" step="0.1" min="1" max="100" id="employeeProfitShare" name="profit_share_pct" value="50.0" class="w-full rounded-xl border border-stone-300 px-3 py-1.5 text-xs font-mono font-bold focus:border-amber-500 bg-white">
+                                <span class="absolute right-2.5 top-1.5 text-xs font-bold text-slate-400">%</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-700 mb-1">চুক্তির নোট (ঐচ্ছিক)</label>
+                            <input type="text" id="employeeDealNotes" name="deal_notes" placeholder="উদা: ৫০% পার্টনার চুক্তি" class="w-full rounded-xl border border-stone-300 px-3 py-1.5 text-xs focus:border-amber-500 bg-white">
+                        </div>
+                        <div class="col-span-2">
+                            <label class="block text-[11px] font-bold text-slate-700 mb-1">
+                                <i class="fa-solid fa-truck-fast text-amber-600 mr-1"></i> নির্ধারিত কুরিয়ার পিকআপ স্টোর (Pathao Store)
+                            </label>
+                            <select id="employeePathaoStore" name="pathao_store_id" class="w-full rounded-xl border border-stone-300 px-3 py-1.5 text-xs font-bold focus:border-amber-500 bg-white">
+                                <option value="">-- সেন্ট্রাল / অটো রিজলভ --</option>
+                                <?php if (!empty($availableBranches)): ?>
+                                    <?php foreach ($availableBranches as $br): ?>
+                                        <option value="<?= (int)($br['pathao_store_id'] ?? 0) ?>" data-branch-id="<?= (int)$br['id'] ?>">
+                                            <?= htmlspecialchars($br['branch_name']) ?> (Store #<?= (int)($br['pathao_store_id'] ?? 0) ?>)
+                                        </option>
+                                    <?php endforeach; ?>
+                                <?php endif; ?>
+                            </select>
+                            <p class="text-[10px] text-slate-400 mt-0.5">এই পার্টনারের পার্সেল স্বয়ংক্রিয়ভাবে পাঠাও-এর এই স্টোরে বুক হবে এবং কুরিয়ারের কল পার্টনারের কাছে যাবে।</p>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="space-y-2.5 pt-1">
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-stone-100 pb-2">
                         <div>

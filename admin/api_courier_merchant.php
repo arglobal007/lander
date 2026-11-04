@@ -141,7 +141,8 @@ try {
 
         case 'track_consignment':
             $cid = trim((string)($payload['consignment_id'] ?? ''));
-            $res = CourierMerchantService::trackConsignment($cid, $tenantId);
+            $prov = !empty($payload['provider']) ? strtolower(trim((string)$payload['provider'])) : null;
+            $res = CourierMerchantService::trackConsignment($cid, $tenantId, $prov);
             echo json_encode($res);
             break;
 

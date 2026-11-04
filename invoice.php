@@ -89,10 +89,6 @@ if ($orderTenantId === 5) {
         $supportPhone = $employeePhone;
     }
 }
-
-$rawSupportDigits = preg_replace('/\D+/', '', $supportPhone);
-$waPhone = str_starts_with($rawSupportDigits, '0') ? ('88' . $rawSupportDigits) : (!str_starts_with($rawSupportDigits, '88') ? ('880' . $rawSupportDigits) : $rawSupportDigits);
-$waInvoiceUrl = 'https://wa.me/' . $waPhone . '?text=' . rawurlencode('আসসালামু আলাইকুম, ক্যাশ মেমো ' . $orderNumber . ' সম্পর্কিত তথ্যের জন্য যোগাযোগ করছি।');
 ?>
 <!DOCTYPE html>
 <html lang="bn">
@@ -127,8 +123,7 @@ $waInvoiceUrl = 'https://wa.me/' . $waPhone . '?text=' . rawurlencode('আসস
             <span class="text-xs sm:text-sm font-bold text-slate-800">ক্যাশ মেমো #<?= $orderNumber ?></span>
         </div>
         <div class="flex items-center gap-2">
-            <a href="track.php?order=<?= urlencode((string)$orderNumber) ?>" class="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold shadow-sm transition flex items-center gap-1.5"><i class="fa-solid fa-truck-fast"></i> লাইভ ট্র্যাক</a>
-            <a href="<?= htmlspecialchars($waInvoiceUrl) ?>" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-sm transition flex items-center gap-1.5"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
+            <a href="#trackingSection" class="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold shadow-sm transition flex items-center gap-1.5"><i class="fa-solid fa-truck-fast"></i> লাইভ ট্র্যাকিং</a>
             <button onclick="toggleThermal()" id="thermalBtn" type="button" aria-label="Toggle POS 80mm Thermal Receipt View" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition"><i class="fa-solid fa-receipt mr-1"></i> POS 80mm</button>
             <button onclick="window.print()" type="button" aria-label="Print Invoice or Save PDF" class="px-4 py-1.5 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-xs font-bold shadow-sm transition flex items-center gap-1.5 cursor-pointer"><i class="fa-solid fa-print"></i> প্রিন্ট</button>
         </div>
@@ -209,7 +204,7 @@ $waInvoiceUrl = 'https://wa.me/' . $waPhone . '?text=' . rawurlencode('আসস
         <div class="border-t border-slate-200 pt-4 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
             <div>
                 <p class="font-semibold text-slate-700">⚠️ গ্রাহক নির্দেশিকা:</p>
-                <p>ডেলিভারিম্যানের উপস্থিতিতে পার্সেল চেক করে গ্রহণ করুন। প্রয়োজনে: <a href="tel:<?= preg_replace('/\D+/', '', $supportPhone) ?>" class="text-rose-600 font-bold"><?= $supportPhone ?></a> অথবা <a href="<?= htmlspecialchars($waInvoiceUrl) ?>" target="_blank" rel="noopener noreferrer" class="text-emerald-600 font-bold hover:underline"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a></p>
+                <p>ডেলিভারিম্যানের উপস্থিতিতে পার্সেল চেক করে গ্রহণ করুন। প্রয়োজনে হটলাইন: <a href="tel:<?= preg_replace('/\D+/', '', $supportPhone) ?>" class="text-rose-600 font-bold"><?= $supportPhone ?></a></p>
             </div>
             <div class="text-right">
                 <span class="inline-block px-2.5 py-1 bg-emerald-50 text-emerald-700 font-bold border border-emerald-200 rounded text-[11px]">
@@ -218,6 +213,9 @@ $waInvoiceUrl = 'https://wa.me/' . $waPhone . '?text=' . rawurlencode('আসস
             </div>
         </div>
     </div>
+
+    <!-- Customer Self-Service Delivery Tracker & FAQ (Screen Only) -->
+    <?php require_once __DIR__ . '/includes/components/invoice/invoice_self_service_card.php'; ?>
 
     <script>
         function toggleThermal() {

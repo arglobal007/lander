@@ -18,29 +18,36 @@ class EmployeeCourierTracker
         return [$start, $end];
     }
 
-    public static function resolveLiveCourierStatus(string $provider, string $cid): array
+    public static function resolveLiveCourierStatus(string $provider, string $cid, int $tenantId = 1): array
     {
         $liveData = ['status' => 'pending', 'hub' => 'প্রসেসিং সেন্টার', 'message' => 'কুরিয়ার সিস্টেমে প্রক্রিয়াধীন'];
         if ($cid === '') {
             return $liveData;
         }
 
-        if ($provider === 'steadfast') {
-            $sf = SteadfastCourier::get_status_by_cid($cid);
-            if (empty($sf['delivery_status']) || $sf['delivery_status'] === 'error') {
-                $sf = SteadfastCourier::get_status_by_trackingcode($cid);
+        try {
+            CourierHelper::set_tenant_override($tenantId);
+            if ($provider === 'steadfast') {
+                $sf = SteadfastCourier::get_status_by_cid($cid);
+                if (empty($sf['delivery_status']) || $sf['delivery_status'] === 'error') {
+                    $sf = SteadfastCourier::get_status_by_trackingcode($cid);
+                }
+                if (!empty($sf['delivery_status'])) {
+                    $liveData['status'] = (string)$sf['delivery_status'];
+                    $liveData['raw'] = $sf;
+                }
+            } elseif ($provider === 'pathao') {
+                $pt = PathaoCourier::get_order_status($cid);
+                if (!empty($pt['data']['order_status'])) {
+                    $liveData['status'] = (string)$pt['data']['order_status'];
+                    $liveData['hub'] = (string)($pt['data']['order_status_slug'] ?? '');
+                    $liveData['raw'] = $pt['data'];
+                }
             }
-            if (!empty($sf['delivery_status'])) {
-                $liveData['status'] = (string)$sf['delivery_status'];
-                $liveData['raw'] = $sf;
-            }
-        } elseif ($provider === 'pathao') {
-            $pt = PathaoCourier::get_order_status($cid);
-            if (!empty($pt['data']['order_status'])) {
-                $liveData['status'] = (string)$pt['data']['order_status'];
-                $liveData['hub'] = (string)($pt['data']['order_status_slug'] ?? '');
-                $liveData['raw'] = $pt['data'];
-            }
+        } catch (Throwable $e) {
+            error_log('[EmployeeCourierTracker::resolveLiveCourierStatus] ' . $e->getMessage());
+        } finally {
+            CourierHelper::set_tenant_override(null);
         }
 
         return $liveData;
@@ -58,7 +65,24 @@ class EmployeeCourierTracker
 
         $provider = strtolower(trim((string)($ord['courier_provider'] ?? 'steadfast')));
         $cid = (string)($ord['consignment_id'] ?: $ord['courier_tracking_code']);
-        $liveData = self::resolveLiveCourierStatus($provider, $cid);
+        $tenantId = !empty($ord['tenant_id']) ? (int)$ord['tenant_id'] : 1;
+        $liveData = self::resolveLiveCourierStatus($provider, $cid, $tenantId);
+
+        $riderPhone = (string)($ord['rider_phone'] ?? '');
+        $riderName = (string)($ord['rider_name'] ?? '');
+
+        try {
+            require_once __DIR__ . '/../../../includes/helpers/courier_rider_sync_helper.php';
+            $rSync = CourierRiderSyncHelper::syncOrderRider($pdo, (int)$ord['id'], $ord, $tenantId);
+            if (!empty($rSync['rider_phone'])) {
+                $riderPhone = (string)$rSync['rider_phone'];
+            }
+            if (!empty($rSync['rider_name'])) {
+                $riderName = (string)$rSync['rider_name'];
+            }
+        } catch (Throwable $e) {
+            error_log('[EmployeeCourierTracker::trackOrder::riderSync] ' . $e->getMessage());
+        }
 
         return [
             'success' => true,
@@ -67,7 +91,7 @@ class EmployeeCourierTracker
                 'customer_phone' => (string)$ord['customer_phone'], 'total_amount' => (float)$ord['total_amount'], 'courier_provider' => $provider,
                 'consignment_id' => $cid, 'courier_tracking_code' => (string)($ord['courier_tracking_code'] ?? ''),
                 'courier_status' => (string)($ord['courier_status'] ?? $liveData['status']), 'delivery_attempt' => (int)($ord['delivery_attempt'] ?? 1),
-                'rider_phone' => (string)($ord['rider_phone'] ?? ''), 'notes' => (string)($ord['notes'] ?? ''),
+                'rider_name' => $riderName, 'rider_phone' => $riderPhone, 'notes' => (string)($ord['notes'] ?? ''),
             ],
             'live' => $liveData,
             'public_url' => 'https://khajurabazar.store/track.php?q=' . urlencode((string)($ord['order_number'] ?: $ord['customer_phone'])),

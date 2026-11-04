@@ -211,5 +211,36 @@ async function executeBulkDispatch(readyRows, pushToCourier) {
 }
 
 function loadSampleBulk() {
-    $('bulkRawInput').value = `মোঃ নাঈম ইসলাম, 01711223344, বাড়ি #১২, রোড #৫, ধানমন্ডি, ঢাকা, ৭৫০ টাকা\nজান্নাতুল ফেরদৌস, 01822334455, নিউ মার্কেট এলাকা, খুলনা সদর, ৮২০ টাকা | কল করে ডেলিভারি\nসাকিব আল হাসান, 01933445566, স্টেশন রোড, যশোর, ৬০০ টাকা, দেখে টাকা দিবে`;
+    $('bulkRawInput').value = `মোঃ নাঈম ইসলাম, 01711223344, বাড়ি #১২, রোড #৫, ধানমন্ডি, ঢাকা, ৭৫০ টাকা\n\n------------------------------\n\nজান্নাতুল ফেরদৌস, 01822334455, নিউ মার্কেট এলাকা, খুলনা সদর, ৮২০ টাকা | কল করে ডেলিভারি\n\n------------------------------\n\nসাকিব আল হাসান, 01933445566, স্টেশন রোড, যশোর, ৬০০ টাকা, দেখে টাকা দিবে`;
+}
+
+function initBulkRawInputAutoSeparator() {
+    const el = document.getElementById('bulkRawInput');
+    if (!el || el._autoSepBound) return;
+    el._autoSepBound = true;
+    const SEP = '\n\n------------------------------\n\n';
+    const formatText = t => (window.BulkOrderSplitter?.formatWithSeparators ? window.BulkOrderSplitter.formatWithSeparators(t) : t);
+
+    el.addEventListener('paste', function(e) {
+        const pasted = (e.clipboardData || window.clipboardData)?.getData('text');
+        if (pasted) {
+            e.preventDefault();
+            const cur = el.value.trim();
+            const formatted = formatText(pasted);
+            el.value = (cur.length > 0) ? (cur + SEP + formatted + '\n') : (formatted + '\n');
+            el.dispatchEvent(new Event('input', { bubbles: true }));
+        } else {
+            setTimeout(() => {
+                if (el.value.trim()) {
+                    el.value = formatText(el.value.trim()) + '\n';
+                }
+            }, 50);
+        }
+    });
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initBulkRawInputAutoSeparator);
+} else {
+    initBulkRawInputAutoSeparator();
 }

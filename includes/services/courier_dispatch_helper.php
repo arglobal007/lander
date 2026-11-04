@@ -18,7 +18,7 @@ class CourierDispatchHelper
         }
         self::$schemaChecked = true;
 
-        $flagFile = dirname(__DIR__, 2) . '/storage/cache/courier_schema_v3.flag';
+        $flagFile = dirname(__DIR__, 2) . '/storage/cache/courier_schema_v4.flag';
         if (file_exists($flagFile)) {
             return;
         }
@@ -60,6 +60,7 @@ class CourierDispatchHelper
                 $pdo->exec("ALTER TABLE orders MODIFY COLUMN status VARCHAR(32) NOT NULL DEFAULT 'pending'");
                 $pdo->exec("ALTER TABLE orders MODIFY COLUMN delivery_attempt INT UNSIGNED NOT NULL DEFAULT 0");
                 $pdo->exec("UPDATE orders SET delivery_attempt = 0 WHERE status IN ('courier', 'shipped', 'processing') AND (rider_phone IS NULL OR rider_phone = '') AND assigned_for_delivery_at IS NULL AND (courier_status IS NULL OR LOWER(courier_status) NOT IN ('out_for_delivery', 'delivering', 'assigned_for_delivery'))");
+                $pdo->exec("CREATE INDEX idx_orders_courier_attempt ON orders (delivery_attempt, courier_status, tenant_id)");
             } catch (Throwable $e) {}
 
             $pdo->exec("CREATE TABLE IF NOT EXISTS courier_dispatch_logs (
@@ -133,6 +134,32 @@ class CourierDispatchHelper
                 $val = $bStmt->fetchColumn();
                 if ($val) return (int)$val;
             } catch (Throwable $e) {}
+        }
+        // Automatic Partner Hub Routing: route strictly to partner's assigned Pathao store
+        if (!empty($order['assigned_employee_id'])) {
+            try {
+                $eStmt = $pdo->prepare("SELECT COALESCE(e.pathao_store_id, pe.pathao_store_id, b.pathao_store_id, pb.pathao_store_id) as store_id 
+                                        FROM employees e 
+                                        LEFT JOIN employees pe ON pe.id = e.parent_employee_id
+                                        LEFT JOIN business_branches b ON b.id = e.branch_id 
+                                        LEFT JOIN business_branches pb ON pb.id = pe.branch_id 
+                                        WHERE e.id = ? LIMIT 1");
+                $eStmt->execute([(int)$order['assigned_employee_id']]);
+                $val = $eStmt->fetchColumn();
+                if ($val) return (int)$val;
+            } catch (Throwable) {}
+        }
+        if (!empty($order['source_landing_page_id'])) {
+            try {
+                $lpStmt = $pdo->prepare("SELECT COALESCE(e.pathao_store_id, b.pathao_store_id) as store_id 
+                                         FROM landing_page_assignments lpa 
+                                         JOIN employees e ON e.id = lpa.employee_id 
+                                         LEFT JOIN business_branches b ON b.id = e.branch_id 
+                                         WHERE lpa.landing_page_id = ? LIMIT 1");
+                $lpStmt->execute([(int)$order['source_landing_page_id']]);
+                $val = $lpStmt->fetchColumn();
+                if ($val) return (int)$val;
+            } catch (Throwable) {}
         }
         return 0;
     }

@@ -10,7 +10,7 @@ declare(strict_types=1);
  * @version 3.453.0
  */
 ?>
-<div id="orderAssignModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 transition-opacity duration-200" aria-modal="true" role="dialog">
+<div id="orderAssignModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs items-center justify-center p-3 sm:p-4 transition-opacity duration-200" aria-modal="true" role="dialog">
     <div class="relative w-full max-w-md rounded-2xl bg-white shadow-2xl border border-slate-100 overflow-hidden flex flex-col max-h-[90vh] animate-in fade-in zoom-in-95 duration-150">
         <!-- Header -->
         <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-indigo-50/70 via-white to-slate-50">

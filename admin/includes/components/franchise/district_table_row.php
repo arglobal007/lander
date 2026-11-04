@@ -1,0 +1,101 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Single District Branch Table Row Component for Owner Panopticon
+ * Strictly < 120 lines (Rule 3 Compliant).
+ */
+
+$d = $d ?? [];
+$isFrozen = !empty($d['is_frozen']);
+$hasPartner = !empty($d['partner_id']);
+$risk = (string)($d['risk_level'] ?? 'normal');
+$delRate = (float)($d['delivery_rate_pct'] ?? 0.0);
+$retRate = (float)($d['return_rate_pct'] ?? 0.0);
+?>
+<tr class="hover:bg-slate-50/70 transition <?= $isFrozen ? 'bg-rose-50/40 opacity-75' : '' ?>">
+    <td class="py-3 px-3.5">
+        <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full <?= $isFrozen ? 'bg-rose-500' : ($hasPartner ? 'bg-emerald-500' : 'bg-slate-300') ?>" title="<?= $isFrozen ? 'স্থগিত/ফ্রিজ' : ($hasPartner ? 'সক্রিয় পার্টনার' : 'খালি') ?>"></span>
+            <div>
+                <span class="font-extrabold text-slate-900 block"><?= htmlspecialchars((string)$d['district_name']) ?></span>
+                <span class="text-[10px] text-slate-400 font-bold"><?= htmlspecialchars((string)$d['division']) ?> বিভাগ</span>
+            </div>
+        </div>
+    </td>
+
+    <td class="py-3 px-3.5">
+        <?php if ($hasPartner): ?>
+            <span class="font-bold text-slate-800 block text-xs"><?= htmlspecialchars((string)$d['partner_name']) ?></span>
+            <span class="text-[10px] text-slate-500 font-mono"><?= htmlspecialchars((string)($d['partner_phone'] ?: $d['partner_email'])) ?></span>
+        <?php else: ?>
+            <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-slate-100 text-slate-500 italic">অ্যাসাইন বাকি</span>
+        <?php endif; ?>
+    </td>
+
+    <td class="py-3 px-3.5 font-mono text-xs">
+        <?php if (!empty($d['pathao_store_id'])): ?>
+            <span class="px-2 py-0.5 rounded-lg text-[10px] font-black bg-amber-50 text-amber-800 border border-amber-200">
+                Store #<?= (int)$d['pathao_store_id'] ?>
+            </span>
+        <?php else: ?>
+            <span class="text-slate-400 text-[11px]">-</span>
+        <?php endif; ?>
+    </td>
+
+    <td class="py-3 px-3.5 font-mono text-center">
+        <span class="px-2 py-0.5 rounded-full text-xs font-bold <?= (int)$d['active_sub_staff_count'] > 0 ? 'bg-indigo-50 text-indigo-700' : 'text-slate-400' ?>">
+            <?= (int)$d['active_sub_staff_count'] ?> জন
+        </span>
+    </td>
+
+    <td class="py-3 px-3.5 font-mono text-xs">
+        <span class="text-emerald-700 font-bold"><?= (int)$d['delivered_orders'] ?> ডেলিভারি</span>
+        <span class="text-slate-300 mx-1">/</span>
+        <span class="text-rose-600"><?= (int)$d['returned_orders'] ?> রিটার্ন</span>
+    </td>
+
+    <td class="py-3 px-3.5">
+        <?php if ($delRate >= 80.0): ?>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800">⭐ <?= $delRate ?>%</span>
+        <?php elseif ($delRate >= 65.0): ?>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800"><?= $delRate ?>%</span>
+        <?php elseif ($delRate > 0): ?>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-100 text-rose-800 animate-pulse">⚠️ <?= $delRate ?>%</span>
+        <?php else: ?>
+            <span class="text-[10px] text-slate-400 font-mono">0.0%</span>
+        <?php endif; ?>
+    </td>
+
+    <td class="py-3 px-3.5 font-mono font-bold text-slate-900 text-xs">
+        ৳<?= number_format((float)$d['delivered_revenue']) ?>
+    </td>
+
+    <td class="py-3 px-3.5 font-mono text-xs">
+        <span class="text-rose-600 font-semibold">৳<?= number_format((float)$d['total_logged_expenses']) ?></span>
+    </td>
+
+    <td class="py-3 px-3.5 text-right">
+        <div class="flex items-center justify-end gap-1.5">
+            <?php if ($hasPartner): ?>
+                <a href="switch_employee.php?id=<?= (int)$d['partner_id'] ?>" target="_blank" class="p-1.5 px-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-lg text-xs font-bold transition flex items-center gap-1" title="গড-মোড: পার্টনারের প্যানেল লাইভ দেখুন">
+                    <i class="fa-solid fa-eye text-[11px]"></i> দেখুন
+                </a>
+            <?php endif; ?>
+
+            <button type="button" onclick="openAssignModal(<?= (int)$d['branch_id'] ?>, '<?= htmlspecialchars(addslashes((string)$d['district_name'])) ?>', <?= (int)($d['partner_id'] ?? 0) ?>, <?= (int)($d['pathao_store_id'] ?? 0) ?>, <?= (float)($d['profit_share_pct'] ?? 50) ?>)" class="p-1.5 px-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-bold transition flex items-center gap-1" title="পার্টনার বা স্টোর কনফিগার">
+                <i class="fa-solid fa-gear text-[11px]"></i>
+            </button>
+
+            <form method="POST" onsubmit="return confirm('<?= $isFrozen ? "আপনি কি এই ব্রাঞ্চ আনফ্রিজ করতে চান?" : "সতর্কতা: এই ব্রাঞ্চ ফ্রিজ করলে পার্টনার ও সকল স্টাফের লগইন তাৎক্ষণিক বন্ধ হয়ে যাবে। নিশ্চিত?" ?>');" class="inline">
+                <?= function_exists('baby_katha_csrf_field') ? baby_katha_csrf_field() : '' ?>
+                <input type="hidden" name="action" value="toggle_freeze">
+                <input type="hidden" name="branch_id" value="<?= (int)$d['branch_id'] ?>">
+                <input type="hidden" name="freeze_state" value="<?= $isFrozen ? '0' : '1' ?>">
+                <button type="submit" class="p-1.5 px-2 rounded-lg text-xs font-bold transition <?= $isFrozen ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-rose-50 hover:bg-rose-100 text-rose-700' ?>" title="<?= $isFrozen ? 'আনফ্রিজ করুন' : 'ইমার্জেন্সি ফ্রিজ' ?>">
+                    <i class="fa-solid <?= $isFrozen ? 'fa-lock-open' : 'fa-snowflake' ?>"></i>
+                </button>
+            </form>
+        </div>
+    </td>
+</tr>

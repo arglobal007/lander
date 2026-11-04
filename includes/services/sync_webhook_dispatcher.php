@@ -68,6 +68,14 @@ class SyncWebhookDispatcher
             return false;
         }
 
+        // Strict Tenant Scoping: Only dispatch to Misty Rani endpoint if tenant_id === 2 (Misty Rani Shop)
+        if (str_contains($config['webhook_url'], 'mistyranishop.com')) {
+            $orderTenantId = (int)($payload['tenant_id'] ?? $payload['order']['tenant_id'] ?? 1);
+            if ($orderTenantId !== 2) {
+                return false;
+            }
+        }
+
         $res = self::dispatch($event, $payload, $config);
         return !empty($res['success']);
     }

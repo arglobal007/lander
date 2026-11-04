@@ -60,7 +60,7 @@ class EmployeeProfileService
         }
     }
 
-    public function updateProfile(int $employeeId, array $data, ?array $file = null): array
+    public function updateProfile(int $employeeId, array $data, ?array $file = null, ?string $base64Avatar = null): array
     {
         if ($employeeId <= 0) return ['success' => false, 'message' => 'অননুমোদিত এমপ্লয়ি সেশন।'];
         $name = trim((string)($data['name'] ?? ''));
@@ -76,8 +76,24 @@ class EmployeeProfileService
             if ((int)$chk->fetchColumn() > 0) return ['success' => false, 'message' => 'এই জিমেইলটি ইতোমধ্যে অন্য একজন ব্যবহার করছেন।'];
 
             $avatarPath = null;
-            if ($file && !empty($file['tmp_name']) && is_uploaded_file($file['tmp_name'])) {
-                $uploadRes = $this->handleAvatarUpload($employeeId, $file);
+            if ($file && !empty($file['name'])) {
+                if (!empty($file['error']) && $file['error'] !== UPLOAD_ERR_OK && $file['error'] !== UPLOAD_ERR_NO_FILE) {
+                    $errMap = [
+                        UPLOAD_ERR_INI_SIZE => 'ছবির সাইজ সার্ভার সীমা অতিক্রম করেছে।',
+                        UPLOAD_ERR_FORM_SIZE => 'ছবির সাইজ ফর্মের সীমা অতিক্রম করেছে।',
+                        UPLOAD_ERR_PARTIAL => 'ছবি আংশিক আপলোড হয়েছে। আবার চেষ্টা করুন।',
+                    ];
+                    return ['success' => false, 'message' => $errMap[$file['error']] ?? 'ছবি আপলোডে সমস্যা হয়েছে (কোড: ' . $file['error'] . ')'];
+                }
+                if (!empty($file['tmp_name']) && (is_uploaded_file($file['tmp_name']) || file_exists($file['tmp_name']))) {
+                    $uploadRes = $this->handleAvatarUpload($employeeId, $file);
+                    if (!$uploadRes['success']) return $uploadRes;
+                    $avatarPath = $uploadRes['path'];
+                }
+            }
+
+            if ($avatarPath === null && !empty($base64Avatar) && preg_match('#^data:image/(jpeg|png|webp|gif);base64,#i', $base64Avatar, $m)) {
+                $uploadRes = $this->handleBase64AvatarUpload($employeeId, $base64Avatar, strtolower($m[1]));
                 if (!$uploadRes['success']) return $uploadRes;
                 $avatarPath = $uploadRes['path'];
             }
@@ -97,16 +113,39 @@ class EmployeeProfileService
                 if ($avatarPath !== null) $_SESSION['employee_data']['avatar'] = $avatarPath;
             }
 
-            return ['success' => true, 'message' => 'প্রোফাইল তথ্য সফলভাবে আপডেট করা হয়েছে।'];
+            return ['success' => true, 'message' => 'প্রোফাইল তথ্য সফলভাবে আপডেট করা হয়েছে।', 'avatar' => $avatarPath];
         } catch (Throwable $e) {
             error_log('[EmployeeProfileService::updateProfile] ' . $e->getMessage());
             return ['success' => false, 'message' => 'প্রোফাইল আপডেটে ত্রুটি: ' . $e->getMessage()];
         }
     }
 
+    private function handleBase64AvatarUpload(int $employeeId, string $base64, string $ext): array
+    {
+        $comma = strpos($base64, ',');
+        $rawData = ($comma !== false) ? base64_decode(substr($base64, $comma + 1)) : base64_decode($base64);
+        if ($rawData === false || strlen($rawData) < 10) {
+            return ['success' => false, 'message' => 'ছবির ডেটা ক্ষতিগ্রস্ত বা সঠিক নয়।'];
+        }
+        if (strlen($rawData) > 5 * 1024 * 1024) {
+            return ['success' => false, 'message' => 'ছবির সাইজ সর্বোচ্চ ৫ মেগাবাইট হতে পারবে।'];
+        }
+        $targetDir = defined('LANDER_ROOT_PATH') ? (LANDER_ROOT_PATH . '/storage/uploads/avatars') : (dirname(__DIR__, 4) . '/public_html/storage/uploads/avatars');
+        if (!is_dir($targetDir)) @mkdir($targetDir, 0755, true);
+
+        $filename = 'emp_' . $employeeId . '_' . time() . '_' . bin2hex(random_bytes(4)) . '.' . ($ext === 'jpeg' ? 'jpg' : $ext);
+        $destPath = $targetDir . '/' . $filename;
+        if (@file_put_contents($destPath, $rawData) === false) {
+            return ['success' => false, 'message' => 'ছবি সার্ভারে সংরক্ষণ করতে ব্যর্থ হয়েছে।'];
+        }
+
+        $this->cleanupOldAvatar($employeeId, $destPath);
+        return ['success' => true, 'path' => '/storage/uploads/avatars/' . $filename];
+    }
+
     private function handleAvatarUpload(int $employeeId, array $file): array
     {
-        if (($file['size'] ?? 0) > (2 * 1024 * 1024)) return ['success' => false, 'message' => 'ছবির সাইজ সর্বোচ্চ ২ মেগাবাইট (2MB) হতে পারবে।'];
+        if (($file['size'] ?? 0) > (10 * 1024 * 1024)) return ['success' => false, 'message' => 'ছবির সাইজ সর্বোচ্চ ১০ মেগাবাইট (10MB) হতে পারবে।'];
 
         $finfo = finfo_open(FILEINFO_MIME_TYPE);
         $mime = finfo_file($finfo, $file['tmp_name']) ?: '';
@@ -116,24 +155,34 @@ class EmployeeProfileService
         if (!isset($allowedMimes[$mime])) return ['success' => false, 'message' => 'শুধুমাত্র JPG, PNG, WEBP বা GIF ছবি আপলোড করা যাবে।'];
 
         $ext = $allowedMimes[$mime];
-        $targetDir = LANDER_ROOT_PATH . '/storage/uploads/avatars';
+        $targetDir = defined('LANDER_ROOT_PATH') ? (LANDER_ROOT_PATH . '/storage/uploads/avatars') : (dirname(__DIR__, 4) . '/public_html/storage/uploads/avatars');
         if (!is_dir($targetDir)) @mkdir($targetDir, 0755, true);
 
         $filename = 'emp_' . $employeeId . '_' . time() . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
         $destPath = $targetDir . '/' . $filename;
-        if (!move_uploaded_file($file['tmp_name'], $destPath)) return ['success' => false, 'message' => 'ছবি সার্ভারে সংরক্ষণ করতে ব্যর্থ হয়েছে।'];
+        if (!is_uploaded_file($file['tmp_name']) || !@move_uploaded_file($file['tmp_name'], $destPath)) {
+            if (!@rename($file['tmp_name'], $destPath) && !@copy($file['tmp_name'], $destPath)) {
+                return ['success' => false, 'message' => 'ছবি সার্ভারে সংরক্ষণ করতে ব্যর্থ হয়েছে।'];
+            }
+            @unlink($file['tmp_name']);
+        }
 
+        $this->cleanupOldAvatar($employeeId, $destPath);
+        return ['success' => true, 'path' => '/storage/uploads/avatars/' . $filename];
+    }
+
+    private function cleanupOldAvatar(int $employeeId, string $newDestPath): void
+    {
         try {
             $prev = $this->pdo->prepare("SELECT avatar FROM employees WHERE id = :id");
             $prev->execute(['id' => $employeeId]);
             $oldAvatar = (string)$prev->fetchColumn();
             if ($oldAvatar !== '' && !preg_match('#^(https?:)?//#i', $oldAvatar)) {
-                $oldFile = LANDER_ROOT_PATH . '/' . ltrim($oldAvatar, '/');
-                if (is_file($oldFile) && realpath($oldFile) !== realpath($destPath)) @unlink($oldFile);
+                $root = defined('LANDER_ROOT_PATH') ? LANDER_ROOT_PATH : dirname(__DIR__, 4) . '/public_html';
+                $oldFile = $root . '/' . ltrim($oldAvatar, '/');
+                if (is_file($oldFile) && realpath($oldFile) !== realpath($newDestPath)) @unlink($oldFile);
             }
         } catch (Throwable $e) {}
-
-        return ['success' => true, 'path' => 'storage/uploads/avatars/' . $filename];
     }
 
     public function changePassword(int $employeeId, string $currentPassword, string $newPassword, string $confirmPassword): array

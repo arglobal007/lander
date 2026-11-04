@@ -2,7 +2,7 @@
  * Admin Employee Dashboard Drawer Module
  * FAANG Modular Architecture - Safe Buffer 70-120 Lines
  */
-const AdminEmployeesDashboard = (() => {
+window.AdminEmployeesDashboard = window.AdminEmployeesDashboard || (() => {
     const $ = id => document.getElementById(id);
     let activeDashboardRequestId = 0;
     const defaultDashboardSubtitle = 'Select an employee to load their dashboard.';
@@ -95,4 +95,3 @@ const AdminEmployeesDashboard = (() => {
 
     return { init, open, close, reset };
 })();
-window.AdminEmployeesDashboard = AdminEmployeesDashboard;

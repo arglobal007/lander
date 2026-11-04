@@ -56,16 +56,16 @@ if (!function_exists('employee_courier_stage_badge')) {
         if ($st === 'out_for_delivery' || !empty($order['assigned_for_delivery_at']) || $attempt >= 1) {
             if ($attempt <= 1) {
                 return '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-black bg-blue-100 text-blue-800 border border-blue-300 shadow-2xs">
-                            <i class="fas fa-bullseye text-blue-600"></i> <span data-i18n="attempt_1">১ম অ্যাটেমপ্ট</span>
+                            <i class="fas fa-bullseye text-blue-600"></i> <span data-i18n="attempt_1">১ম ডেলিভারি চেষ্টা</span>
                         </span>';
             }
             if ($attempt === 2) {
                 return '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-black bg-amber-100 text-amber-900 border border-amber-300 shadow-2xs">
-                            <i class="fas fa-triangle-exclamation text-amber-600"></i> <span data-i18n="attempt_2">২য় অ্যাটেমপ্ট</span>
+                            <i class="fas fa-triangle-exclamation text-amber-600"></i> <span data-i18n="attempt_2">২য় ডেলিভারি চেষ্টা</span>
                         </span>' . $urgentBadge;
             }
             return '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-black bg-rose-100 text-rose-900 border border-rose-400 shadow-2xs animate-pulse">
-                        <i class="fas fa-bell text-rose-600"></i> <span data-i18n="attempt_3">৩য়+ অ্যাটেমপ্ট</span>
+                        <i class="fas fa-bell text-rose-600"></i> <span data-i18n="attempt_3">৩য়+ ডেলিভারি চেষ্টা</span>
                     </span>' . $urgentBadge;
         }
 
@@ -82,12 +82,12 @@ if (!function_exists('employee_courier_attempt_pill')) {
             return '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-100 text-cyan-800 border border-cyan-200" data-i18n="in_transit"><i class="fas fa-truck-fast mr-1 text-[9px]"></i>ইন-ট্রানজিট</span>';
         }
         if ($attempt === 1) {
-            return '<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-blue-100 text-blue-800 border border-blue-200" data-i18n="attempt_1"><i class="fas fa-bullseye mr-1 text-[9px]"></i>১ম অ্যাটেমপ্ট</span>';
+            return '<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-blue-100 text-blue-800 border border-blue-200" data-i18n="attempt_1"><i class="fas fa-bullseye mr-1 text-[9px]"></i>১ম ডেলিভারি চেষ্টা</span>';
         }
         if ($attempt === 2) {
-            return '<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-900 border border-amber-300" data-i18n="attempt_2"><i class="fas fa-triangle-exclamation mr-1 text-[9px]"></i>২য় অ্যাটেমপ্ট</span>';
+            return '<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-900 border border-amber-300" data-i18n="attempt_2"><i class="fas fa-triangle-exclamation mr-1 text-[9px]"></i>২য় ডেলিভারি চেষ্টা</span>';
         }
-        return '<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-100 text-rose-900 border border-rose-400 animate-pulse" data-i18n="attempt_3"><i class="fas fa-bell mr-1 text-[9px]"></i>৩য়+ অ্যাটেমপ্ট</span>';
+        return '<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-100 text-rose-900 border border-rose-400 animate-pulse" data-i18n="attempt_3"><i class="fas fa-bell mr-1 text-[9px]"></i>৩য়+ ডেলিভারি চেষ্টা</span>';
     }
 }
 

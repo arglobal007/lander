@@ -1,0 +1,60 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * National Sub-Staff Surveillance Roster Component
+ * Strictly < 60 lines (Rule 3 Compliant).
+ */
+
+$subStaffList = $subStaffList ?? [];
+?>
+<div class="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-5 sm:p-6">
+    <h3 class="text-base font-black text-slate-900 mb-4 flex items-center gap-2">
+        <i class="fa-solid fa-users-viewfinder text-indigo-600"></i> সারা বাংলাদেশের সকল সাব-স্টাফ রোস্টার (National Staff Ledger)
+    </h3>
+    <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs">
+            <thead>
+                <tr class="border-b border-slate-200 text-slate-400 uppercase text-[10px] tracking-wider">
+                    <th class="py-2.5 px-3">স্টাফের নাম</th>
+                    <th class="py-2.5 px-3">পদবী</th>
+                    <th class="py-2.5 px-3">জেলা ও ব্রাঞ্চ</th>
+                    <th class="py-2.5 px-3">তত্ত্বাবধায়ক পার্টনার</th>
+                    <th class="py-2.5 px-3 font-mono">বেসিক বেতন</th>
+                    <th class="py-2.5 px-3 font-mono">MB ভাতা</th>
+                    <th class="py-2.5 px-3">স্ট্যাটাস</th>
+                    <th class="py-2.5 px-3 text-right">পদক্ষেপ</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                <?php foreach ($subStaffList as $st): ?>
+                    <tr class="hover:bg-slate-50 transition">
+                        <td class="py-3 px-3">
+                            <span class="font-bold text-slate-900 block"><?= htmlspecialchars((string)$st['staff_name']) ?></span>
+                            <span class="text-[10px] text-slate-500 font-mono"><?= htmlspecialchars((string)$st['staff_email']) ?></span>
+                        </td>
+                        <td class="py-3 px-3 font-semibold"><?= htmlspecialchars((string)$st['role_key']) ?></td>
+                        <td class="py-3 px-3 font-bold text-indigo-700"><?= htmlspecialchars((string)$st['district_name']) ?> জেলা</td>
+                        <td class="py-3 px-3 font-medium text-slate-700"><?= htmlspecialchars((string)$st['partner_name']) ?></td>
+                        <td class="py-3 px-3 font-mono font-bold text-slate-900">৳<?= number_format((float)$st['monthly_salary']) ?></td>
+                        <td class="py-3 px-3 font-mono font-bold text-amber-600">৳<?= number_format((float)$st['mb_allowance']) ?></td>
+                        <td class="py-3 px-3">
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold <?= !empty($st['is_active']) ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800' ?>">
+                                <?= !empty($st['is_active']) ? 'সক্রিয়' : 'স্থগিত' ?>
+                            </span>
+                        </td>
+                        <td class="py-3 px-3 text-right">
+                            <form method="POST" class="inline" onsubmit="return confirm('আপনি কি নিশ্চিত <?= htmlspecialchars(addslashes((string)$st['staff_name'])) ?>-এর পাসওয়ার্ড রিসেট করতে চান?');">
+                                <input type="hidden" name="action" value="reset_staff_password">
+                                <input type="hidden" name="staff_id" value="<?= (int)$st['staff_id'] ?>">
+                                <button type="submit" class="px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-lg text-[11px] font-bold transition inline-flex items-center gap-1 shadow-2xs">
+                                    <i class="fa-solid fa-key text-[10px]"></i> রিসেট
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+</div>

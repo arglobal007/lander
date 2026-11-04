@@ -69,6 +69,8 @@ class SyncPayloadBuilder
                     ],
                     'items' => $items,
                     'assigned_employee' => $employee,
+                    'assigned_employee_id' => (int)($order['assigned_employee_id'] ?? ($employee['id'] ?? 0)),
+                    'source_landing_page_id' => (int)($order['source_landing_page_id'] ?? 0),
                     'source_filename' => (string)($order['source_filename'] ?? ''),
                     'notes' => (string)($order['notes'] ?? ''),
                     'order_date' => $order['order_date'] ?? $order['created_at'] ?? null,

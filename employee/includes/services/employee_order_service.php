@@ -159,12 +159,12 @@ class EmployeeOrderService
             if (!in_array($specificPageId, $this->assignedPageIds, true)) {
                 return [" (1=0) ", []];
             }
-            return [" ({$tCond} AND (o.assigned_employee_id = ? OR o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0 OR o.assigned_employee_id = 44) AND (o.source_landing_page_id = ? OR lp_fb.id = ?)) ", [$this->employeeId, $specificPageId, $specificPageId]];
+            return [" ({$tCond} AND (o.source_landing_page_id = ? OR lp_fb.id = ?)) ", [$specificPageId, $specificPageId]];
         }
 
         $ph = implode(',', array_fill(0, count($this->assignedPageIds), '?'));
-        $params = array_merge([$this->employeeId], $this->assignedPageIds, $this->assignedPageIds);
-        return [" ({$tCond} AND (o.assigned_employee_id = ? OR o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0 OR o.assigned_employee_id = 44) AND (o.source_landing_page_id IN ($ph) OR lp_fb.id IN ($ph))) ", $params];
+        $params = array_merge($this->assignedPageIds, $this->assignedPageIds, [$this->employeeId]);
+        return [" ({$tCond} AND (o.source_landing_page_id IN ($ph) OR lp_fb.id IN ($ph) OR (o.source_landing_page_id IS NULL AND (o.source_filename IS NULL OR o.source_filename = '') AND o.assigned_employee_id = ?))) ", $params];
     }
 
     public function getTodayUtcRange(): array

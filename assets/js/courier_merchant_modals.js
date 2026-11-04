@@ -40,16 +40,19 @@ const MerchantModals = (() => {
         }
     }
 
-    async function openTrackModal(cid, apiFn) {
-        const modal = document.getElementById('modalTrackPathao');
-        const content = document.getElementById('trackModalContent');
+    async function openTrackModal(cid, apiFn, provider = 'pathao') {
+        const modal = document.getElementById('modalTrackPathao'), content = document.getElementById('trackModalContent');
         if (!modal || !content) return;
         modal.classList.remove('hidden');
         content.innerHTML = '<div class="p-6 text-center text-gray-400"><i class="fa-solid fa-spinner fa-spin mr-1"></i> লাইভ ট্র্যাকিং লোড হচ্ছে...</div>';
         try {
-            const d = await apiFn('track_consignment', { consignment_id: cid });
-            const stagesHtml = (d.timeline || []).map(st => `<div class="relative flex items-start gap-3"><span class="absolute -left-6 top-1 w-5 h-5 rounded-full flex items-center justify-center text-[10px] ${st.status === 'completed' ? 'bg-[#EA0029] text-white' : 'bg-gray-200 text-gray-500'}"><i class="fa-solid ${st.status === 'completed' ? 'fa-check' : 'fa-circle'}"></i></span><div><div class="text-xs font-bold text-gray-900">${esc(st.title)}</div><div class="text-[10px] text-gray-400">${esc(st.time)}</div></div></div>`).join('');
-            content.innerHTML = `<div class="space-y-4"><div class="p-3 bg-red-50 rounded-xl border border-red-100 flex items-center justify-between text-xs"><div><span class="text-gray-500">কনসাইনমেন্ট ID:</span> <b class="font-mono text-gray-900">${esc(cid)}</b></div><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#EA0029] text-white">পাঠাও লাইভ</span></div><div class="relative pl-6 space-y-4 before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-gray-200">${stagesHtml}</div></div>`;
+            const d = await apiFn('track_consignment', { consignment_id: cid, provider });
+            const isSf = (d.provider === 'steadfast' || provider === 'steadfast');
+            const provBadge = isSf ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-700 text-white">স্টেডফাস্ট লাইভ</span>' : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#EA0029] text-white">পাঠাও লাইভ</span>';
+            const bgBox = isSf ? 'bg-emerald-50 border-emerald-100' : 'bg-red-50 border-red-100';
+            const dotActive = isSf ? 'bg-emerald-600 text-white' : 'bg-[#EA0029] text-white';
+            const stagesHtml = (d.timeline || []).map(st => `<div class="relative flex items-start gap-3"><span class="absolute -left-6 top-1 w-5 h-5 rounded-full flex items-center justify-center text-[10px] ${st.status === 'completed' ? 'bg-emerald-600 text-white' : (st.status === 'active' ? dotActive : 'bg-gray-200 text-gray-500')}"><i class="fa-solid ${st.status === 'completed' ? 'fa-check' : 'fa-circle'}"></i></span><div><div class="text-xs font-bold text-gray-900">${esc(st.title)}</div><div class="text-[10px] text-gray-400">${esc(st.time)}</div></div></div>`).join('');
+            content.innerHTML = `<div class="space-y-4"><div class="p-3 ${bgBox} rounded-xl border flex items-center justify-between text-xs"><div><span class="text-gray-500">কনসাইনমেন্ট ID:</span> <b class="font-mono text-gray-900">${esc(cid)}</b></div>${provBadge}</div><div class="relative pl-6 space-y-4 before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-gray-200">${stagesHtml}</div></div>`;
         } catch (e) {
             content.innerHTML = '<div class="p-4 text-center text-rose-500 text-xs">ট্র্যাকিং লোড ব্যর্থ: ' + esc(e.message) + '</div>';
         }

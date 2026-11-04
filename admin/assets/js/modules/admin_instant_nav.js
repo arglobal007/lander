@@ -43,7 +43,7 @@
     function initInstantNav() {
         // Debounced 85ms Hover-Intent Listener (Eliminates accidental hover barrage)
         document.addEventListener('mouseover', (e) => {
-            const anchor = e.target.closest('a[href]');
+            const anchor = e.target?.closest?.('a[href]');
             if (!anchor || !anchor.href || anchor.target) return;
             clearTimeout(hoverTimer);
             hoverTimer = setTimeout(() => {
@@ -52,7 +52,7 @@
         }, { passive: true });
 
         document.addEventListener('mouseout', (e) => {
-            const anchor = e.target.closest('a[href]');
+            const anchor = e.target?.closest?.('a[href]');
             if (anchor) {
                 clearTimeout(hoverTimer);
             }
@@ -60,7 +60,7 @@
 
         // Touchstart listener for instant pre-touch warming on mobile
         document.addEventListener('touchstart', (e) => {
-            const anchor = e.target.closest('a[href]');
+            const anchor = e.target?.closest?.('a[href]');
             if (anchor && anchor.href && !anchor.target) {
                 prefetchUrl(anchor.href);
             }

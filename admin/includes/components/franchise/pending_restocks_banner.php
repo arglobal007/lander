@@ -66,6 +66,7 @@ if (empty($pendingRestocks)) return;
                         </td>
                         <td class="py-2.5 px-3 text-right">
                             <form method="POST" onsubmit="return confirm('আপনি কি নিশ্চিত এই <?= htmlspecialchars((string)$req['product_name']) ?> পণ্যের <?= (int)$req['requested_qty'] ?> টি স্টক <?= htmlspecialchars((string)$req['district_name']) ?> ব্রাঞ্চে বরাদ্দ দিতে চান?');">
+                                <?= baby_katha_csrf_field() ?>
                                 <input type="hidden" name="action" value="approve_restock">
                                 <input type="hidden" name="request_id" value="<?= (int)$req['id'] ?>">
                                 <button type="submit" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition shadow-xs inline-flex items-center gap-1.5">

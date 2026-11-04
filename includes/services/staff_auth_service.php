@@ -91,7 +91,7 @@ class StaffAuthService
     {
         $clean = strtolower(trim($email));
 
-        $stmt = $pdo->prepare('SELECT e.id, e.name, e.email, e.password_hash, e.role_id, e.tenant_id, e.is_active, er.role_name, er.role_key FROM employees e LEFT JOIN employee_roles er ON er.id = e.role_id WHERE LOWER(e.email) = :email LIMIT 1');
+        $stmt = $pdo->prepare('SELECT e.id, e.name, e.email, e.phone, e.avatar, e.password_hash, e.role_id, e.tenant_id, e.is_active, er.role_name, er.role_key FROM employees e LEFT JOIN employee_roles er ON er.id = e.role_id WHERE LOWER(e.email) = :email LIMIT 1');
         $stmt->execute(['email' => $clean]);
         $employee = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -128,6 +128,8 @@ class StaffAuthService
                 'id'           => (int)$employee['id'],
                 'name'         => (string)$employee['name'],
                 'email'        => (string)$employee['email'],
+                'phone'        => (string)($employee['phone'] ?? ''),
+                'avatar'       => (string)($employee['avatar'] ?? ''),
                 'role_id'      => (int)($employee['role_id'] ?? 1),
                 'role_name'    => (string)($employee['role_name'] ?? 'Order Manager'),
                 'role_key'     => (string)($employee['role_key'] ?? 'order_manager'),

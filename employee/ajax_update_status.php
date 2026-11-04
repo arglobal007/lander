@@ -110,10 +110,10 @@ try {
     
     $prevStatus = strtolower(trim((string)($order['status'] ?? 'pending')));
 
-    // Update order status & claim order if unassigned (0ms wait, instant DML)
+    // Update order status & claim order by the active employee who handled it
     $updateSql = "UPDATE orders 
                   SET status = ?, 
-                      assigned_employee_id = CASE WHEN assigned_employee_id IS NULL OR assigned_employee_id = 0 THEN ? ELSE assigned_employee_id END 
+                      assigned_employee_id = ? 
                   WHERE id = ?";
     $updateStmt = $pdo->prepare($updateSql);
     $updateStmt->execute([$dbStatus, $employeeId, $orderId]);

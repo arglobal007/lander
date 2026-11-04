@@ -83,21 +83,38 @@ $sfConsignments = $sfStats['consignments'] ?? [];
             <div class="overflow-x-auto max-h-80 border border-gray-100 rounded-xl">
                 <table class="w-full text-left text-xs">
                     <thead class="bg-gray-50 text-gray-600 font-bold sticky top-0">
-                        <tr><th class="p-2.5">অর্ডার / গ্রাহক</th><th class="p-2.5">CID</th><th class="p-2.5 text-right">COD</th><th class="p-2.5 text-center">স্ট্যাটাস</th></tr>
+                        <tr><th class="p-2.5">অর্ডার / গ্রাহক</th><th class="p-2.5">CID</th><th class="p-2.5 text-right">COD</th><th class="p-2.5 text-center">স্ট্যাটাস</th><th class="p-2.5 text-center">অ্যাকশন</th></tr>
                     </thead>
                     <tbody id="sfConsignmentsBody" class="divide-y divide-gray-100 bg-white">
                         <?php if (empty($sfConsignments)): ?>
-                            <tr><td colspan="4" class="p-4 text-center text-gray-400 font-bold">কোনো পার্সেল নেই।</td></tr>
+                            <tr><td colspan="5" class="p-4 text-center text-gray-400 font-bold">কোনো পার্সেল নেই।</td></tr>
                         <?php else: ?>
-                            <?php foreach (array_slice($sfConsignments, 0, 50) as $r): ?>
+                            <?php foreach (array_slice($sfConsignments, 0, 50) as $r): 
+                                $cid = (string)($r['consignment_id'] ?? '');
+                                $phone = (string)($r['customer_phone'] ?? '');
+                            ?>
                                 <tr class="text-xs hover:bg-gray-50">
                                     <td class="p-2.5 font-bold">
                                         <?= htmlspecialchars((string)($r['order_number'] ?? '')) ?>
-                                        <div class="text-[10px] text-gray-500"><?= htmlspecialchars((string)($r['customer_name'] ?? '')) ?></div>
+                                        <div class="text-[10px] text-gray-500 flex items-center gap-1">
+                                            <span><?= htmlspecialchars((string)($r['customer_name'] ?? '')) ?></span>
+                                            <?php if ($phone !== ''): ?>
+                                            <a href="tel:<?= htmlspecialchars($phone) ?>" class="text-gray-400 hover:text-emerald-600"><i class="fa-solid fa-phone text-[9px]"></i></a>
+                                            <a href="https://wa.me/88<?= htmlspecialchars($phone) ?>" target="_blank" rel="noopener" class="text-emerald-500"><i class="fa-brands fa-whatsapp text-[10px]"></i></a>
+                                            <?php endif; ?>
+                                        </div>
                                     </td>
-                                    <td class="p-2.5 font-mono"><?= htmlspecialchars((string)($r['consignment_id'] ?? '')) ?></td>
+                                    <td class="p-2.5 font-mono">
+                                        <div class="flex items-center gap-1">
+                                            <span><?= htmlspecialchars($cid) ?></span>
+                                            <?php if ($cid !== ''): ?>
+                                            <button type="button" onclick="MerchantPanel.copyCid('<?= htmlspecialchars($cid) ?>', this)" class="text-gray-300 hover:text-gray-600 cursor-pointer" title="কপি"><i class="fa-regular fa-copy text-[11px]"></i></button>
+                                            <?php endif; ?>
+                                        </div>
+                                    </td>
                                     <td class="p-2.5 text-right font-mono font-bold">৳<?= number_format((float)($r['total_amount'] ?? 0)) ?></td>
                                     <td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded text-[10px] bg-emerald-100 text-emerald-800 font-bold"><?= htmlspecialchars((string)($r['status'] ?? 'Delivered')) ?></span></td>
+                                    <td class="p-2.5 text-center"><button type="button" onclick="MerchantPanel.openTrackModal('<?= htmlspecialchars($cid) ?>', 'steadfast')" class="px-2 py-1 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 text-[10px] font-bold cursor-pointer" title="লাইভ ট্র্যাকিং"><i class="fa-solid fa-location-crosshairs text-[9px]"></i> ট্র্যাক</button></td>
                                 </tr>
                             <?php endforeach; ?>
                         <?php endif; ?>

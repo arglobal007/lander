@@ -113,7 +113,7 @@ class FinanceAnalyticsHelper
 
         $cogsMap = [];
         try {
-            $cogsSql = "SELECT DATE(o.order_date) as day, SUM(oi.quantity * CASE WHEN p.buying_price > 0 THEN p.buying_price ELSE (oi.price_per_unit * 0.50) END) as del_cogs FROM order_items oi JOIN orders o ON o.id = oi.order_id LEFT JOIN products p ON p.id = oi.product_id WHERE LOWER(o.status) IN ('delivered', 'complete', 'completed') AND {$ordF['where']} {$dateCond} GROUP BY DATE(o.order_date)";
+            $cogsSql = "SELECT DATE(o.order_date) as day, SUM(CASE WHEN p.buying_price > 0 THEN (CASE WHEN (oi.quantity * p.buying_price) > (o.total_amount * 0.75) THEN p.buying_price ELSE (oi.quantity * p.buying_price) END) ELSE (oi.price_per_unit * 0.50) END) as del_cogs FROM order_items oi JOIN orders o ON o.id = oi.order_id LEFT JOIN products p ON p.id = oi.product_id WHERE LOWER(o.status) IN ('delivered', 'complete', 'completed') AND {$ordF['where']} {$dateCond} GROUP BY DATE(o.order_date)";
             $cogsStmt = $pdo->prepare($cogsSql);
             foreach ($ordF['params'] as $k => $v) $cogsStmt->bindValue(":{$k}", $v);
             if (!$from && !$to) $cogsStmt->bindValue(':days', $limitDays, PDO::PARAM_INT);

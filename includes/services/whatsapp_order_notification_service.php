@@ -60,7 +60,6 @@ class WhatsAppOrderNotificationService
                      . "📍 *ঠিকানা:* {$shortAddress}\n\n"
                      . "🚚 *লাইভ ট্র্যাকিং:* {$trackingUrl}\n"
                      . $invoiceSection
-                     . "💬 *হোয়াটসঅ্যাপ সাপোর্ট:* {$supportWhatsApp}\n"
                      . "📞 *হটলাইন:* {$supportPhone}\n\n"
                      . "ধন্যবাদ KhajuraBazar Shop-এর সাথে থাকার জন্য! ❤️";
 

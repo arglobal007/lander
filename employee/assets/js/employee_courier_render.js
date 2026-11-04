@@ -16,10 +16,10 @@ function formatCourierAddress(raw) {
 
 function getAttemptPillHtml(att) {
     if (att <= 0) return `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-cyan-100 text-cyan-800 border border-cyan-200" data-i18n="in_transit">🚚 ইন-ট্রানজিট</span>`;
-    if (att === 1) return `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-blue-100 text-blue-800 border border-blue-200" data-i18n="attempt_1">🎯 ১ম অ্যাটেমপ্ট</span>`;
+    if (att === 1) return `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-blue-100 text-blue-800 border border-blue-200" data-i18n="attempt_1">🎯 ১ম ডেলিভারি চেষ্টা</span>`;
     const urgent = `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-red-600 text-white animate-pulse shadow-xs ml-1" title="রিটার্ন ঝুঁকি এড়াতে দ্রুত ফলোআপ দিন"><i class="fas fa-phone-volume text-[9px]"></i> Urgent</span>`;
-    if (att === 2) return `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-900 border border-amber-300" data-i18n="attempt_2">২য় অ্যাটেমপ্ট</span>${urgent}`;
-    return `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-100 text-rose-900 border border-rose-400 animate-pulse" data-i18n="attempt_3">৩য়+ অ্যাটেমপ্ট</span>${urgent}`;
+    if (att === 2) return `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-900 border border-amber-300" data-i18n="attempt_2">২য় ডেলিভারি চেষ্টা</span>${urgent}`;
+    return `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-100 text-rose-900 border border-rose-400 animate-pulse" data-i18n="attempt_3">৩য়+ ডেলিভারি চেষ্টা</span>${urgent}`;
 }
 
 function renderCourierTable(parcels) {

@@ -39,6 +39,10 @@ try {
             $logsStmt = $pdo->prepare("SELECT l.*, o.order_number, o.customer_name, o.customer_phone, o.total_amount FROM courier_dispatch_logs l JOIN orders o ON o.id = l.order_id WHERE o.tenant_id = ? ORDER BY l.id DESC LIMIT 60");
             $logsStmt->execute([$activeTenantId]);
             echo json_encode(['success' => true, 'summary' => $summary, 'parcels' => $parcels, 'logs' => $logsStmt ? $logsStmt->fetchAll(PDO::FETCH_ASSOC) : []]);
+            if (($payload['tab'] ?? '') === 'dispatch_queue' && ($payload['status_filter'] ?? '') === 'confirmed') {
+                require_once __DIR__ . '/../includes/services/courier_hub_snapshot_service.php';
+                CourierHubSnapshotService::saveSnapshot($pdo, $activeTenantId, $summary, $parcels);
+            }
             break;
 
         case 'push_bulk':
@@ -52,6 +56,10 @@ try {
                 $results[] = $res + ['order_id' => $oid];
             }
             echo json_encode(['success' => true, 'ok' => $ok, 'failed' => $failed, 'results' => $results, 'message' => sprintf('বুকিং সম্পন্ন: %d টি সফল, %d টি ব্যর্থ।', $ok, $failed)]);
+            try {
+                require_once __DIR__ . '/../includes/services/courier_hub_snapshot_service.php';
+                CourierHubSnapshotService::prewarm($pdo, $activeTenantId);
+            } catch (Throwable $e) {}
             break;
 
         case 'attach_cid':
@@ -71,6 +79,10 @@ try {
                 require_once __DIR__ . '/../includes/services/fast_transient_cache.php';
                 FastTransientCache::forgetTenant($activeTenantId);
             } catch (Throwable $e) {}
+            try {
+                require_once __DIR__ . '/../includes/services/courier_hub_snapshot_service.php';
+                CourierHubSnapshotService::prewarm($pdo, $activeTenantId);
+            } catch (Throwable $e) {}
             echo json_encode(['success' => true, 'message' => "Order #{$orderId}-এ Consignment ID ({$cid}) যুক্ত হয়েছে!"]);
             break;
 
@@ -83,6 +95,10 @@ try {
                 if (!empty($r['success'])) { $synced++; } else { $failed++; }
             }
             echo json_encode(['success' => true, 'synced' => $synced, 'failed' => $failed, 'message' => sprintf('%d টি পার্সেলের লাইভ স্ট্যাটাস আপডেট হয়েছে (%d টি অপরিবর্তিত)।', $synced, $failed)]);
+            try {
+                require_once __DIR__ . '/../includes/services/courier_hub_snapshot_service.php';
+                CourierHubSnapshotService::prewarm($pdo, $activeTenantId);
+            } catch (Throwable $e) {}
             break;
 
         case 'mark_printed':

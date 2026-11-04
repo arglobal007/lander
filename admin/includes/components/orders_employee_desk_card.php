@@ -42,7 +42,7 @@ $endParam = "'" . addslashes($currentEndDate) . "'";
             </div>
         </div>
         <div class="flex items-center gap-2 ml-auto sm:ml-0">
-            <div id="empBreakdownLoader" class="hidden text-xs font-bold text-indigo-600 flex items-center gap-1.5 animate-pulse">
+            <div id="empBreakdownLoader" class="hidden text-xs font-bold text-indigo-600 items-center gap-1.5 animate-pulse">
                 <i class="fa-solid fa-circle-notch fa-spin text-sm"></i>
                 <span class="hidden sm:inline">হালনাগাদ হচ্ছে...</span>
             </div>

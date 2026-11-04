@@ -74,8 +74,13 @@ class LandingOrderSyncService
 
                 $activeStaff = ($lpId > 0 && isset($lpStaffMap[$lpId])) ? $lpStaffMap[$lpId] : [];
 
+                $st = strtolower((string)($ord['status'] ?? ''));
+                $isOpen = in_array($st, ['new', 'pending', 'on_hold'], true);
+
                 if ($curEmpId > 0 && in_array($curEmpId, $activeStaff, true)) {
-                    continue;
+                    if (!$isOpen || count($activeStaff) <= 1) {
+                        continue;
+                    }
                 }
 
                 if ($curEmpId === $ownerAdminId && empty($activeStaff)) {

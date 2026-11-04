@@ -65,11 +65,18 @@ class ReturnSaverRadarService
 
     /**
      * Fetch at-risk parcels with human-readable diagnostic tags.
+     * Supports optional partner employee & branch filtering.
      */
-    public static function getHighRiskOrders(PDO $pdo, int $tenantId = 1, int $limit = 50): array
+    public static function getHighRiskOrders(PDO $pdo, int $tenantId = 1, int $limit = 50, ?int $partnerEmployeeId = null, ?int $branchId = null): array
     {
         $tCond = ($tenantId === 1) ? '(o.tenant_id = 1 OR o.tenant_id IS NULL OR o.tenant_id = 0)' : 'o.tenant_id = :tid';
         $storeName = self::getStoreName($pdo, $tenantId);
+
+        $partnerFilter = '';
+        if ($partnerEmployeeId !== null && $partnerEmployeeId > 0) {
+            $branchSql = ($branchId !== null && $branchId > 0) ? " OR o.branch_id = " . (int)$branchId : "";
+            $partnerFilter = " AND (o.assigned_employee_id = :pId OR o.assigned_employee_id IN (SELECT e_sub.id FROM employees e_sub WHERE e_sub.parent_employee_id = :pId2){$branchSql})";
+        }
 
         $sql = "SELECT o.id, o.order_number, o.customer_name, o.customer_phone, o.total_amount,
                        o.status, o.courier_status, o.courier_provider, o.consignment_id,
@@ -79,6 +86,7 @@ class ReturnSaverRadarService
                 FROM `orders` o
                 LEFT JOIN `employees` e ON e.id = o.assigned_employee_id
                 WHERE {$tCond}
+                  {$partnerFilter}
                   AND (o.deleted_at IS NULL)
                   AND (COALESCE(o.is_duplicate, 0) = 0)
                   AND LOWER(o.status) NOT IN ('delivered', 'returned', 'return_received', 'cancelled', 'canceled')
@@ -93,6 +101,10 @@ class ReturnSaverRadarService
         try {
             $stmt = $pdo->prepare($sql);
             if ($tenantId !== 1) $stmt->bindValue(':tid', $tenantId, PDO::PARAM_INT);
+            if ($partnerEmployeeId !== null && $partnerEmployeeId > 0) {
+                $stmt->bindValue(':pId', $partnerEmployeeId, PDO::PARAM_INT);
+                $stmt->bindValue(':pId2', $partnerEmployeeId, PDO::PARAM_INT);
+            }
             $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
             $stmt->execute();
             $rows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
@@ -127,10 +139,17 @@ class ReturnSaverRadarService
 
     /**
      * Compute KPI summary of at-risk parcels and potential financial loss.
+     * Supports optional partner employee & branch filtering.
      */
-    public static function getHighRiskSummary(PDO $pdo, int $tenantId = 1): array
+    public static function getHighRiskSummary(PDO $pdo, int $tenantId = 1, ?int $partnerEmployeeId = null, ?int $branchId = null): array
     {
         $tCond = ($tenantId === 1) ? '(o.tenant_id = 1 OR o.tenant_id IS NULL OR o.tenant_id = 0)' : 'o.tenant_id = :tid';
+
+        $partnerFilter = '';
+        if ($partnerEmployeeId !== null && $partnerEmployeeId > 0) {
+            $branchSql = ($branchId !== null && $branchId > 0) ? " OR o.branch_id = " . (int)$branchId : "";
+            $partnerFilter = " AND (o.assigned_employee_id = :pId OR o.assigned_employee_id IN (SELECT e_sub.id FROM employees e_sub WHERE e_sub.parent_employee_id = :pId2){$branchSql})";
+        }
 
         $sql = "SELECT 
                     COUNT(o.id) AS total_risk,
@@ -139,6 +158,7 @@ class ReturnSaverRadarService
                     SUM(o.total_amount) AS total_cod_at_risk
                 FROM `orders` o
                 WHERE {$tCond}
+                  {$partnerFilter}
                   AND (o.deleted_at IS NULL)
                   AND (COALESCE(o.is_duplicate, 0) = 0)
                   AND LOWER(o.status) NOT IN ('delivered', 'returned', 'return_received', 'cancelled', 'canceled')
@@ -151,6 +171,10 @@ class ReturnSaverRadarService
         try {
             $stmt = $pdo->prepare($sql);
             if ($tenantId !== 1) $stmt->bindValue(':tid', $tenantId, PDO::PARAM_INT);
+            if ($partnerEmployeeId !== null && $partnerEmployeeId > 0) {
+                $stmt->bindValue(':pId', $partnerEmployeeId, PDO::PARAM_INT);
+                $stmt->bindValue(':pId2', $partnerEmployeeId, PDO::PARAM_INT);
+            }
             $stmt->execute();
             $res = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
 

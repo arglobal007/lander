@@ -13,6 +13,15 @@ if (function_exists('baby_katha_general_settings')) {
     $hubGs = baby_katha_general_settings((int)($hubTenantId ?? 1));
     if (!empty($hubGs['site_name'])) $hubStoreName = (string)$hubGs['site_name'];
 }
+$hubSummary = !empty($initialSummary) && is_array($initialSummary) ? $initialSummary : [];
+$hubReadyCount = number_format((int)($hubSummary['ready_count'] ?? 0));
+$hubReadyCod = number_format((float)($hubSummary['ready_cod'] ?? 0));
+$hubTransitCount = number_format((int)($hubSummary['transit_count'] ?? 0));
+$hubTransitCod = number_format((float)($hubSummary['transit_cod'] ?? 0));
+$hubDeliveredCount = number_format((int)($hubSummary['delivered_count'] ?? 0));
+$hubDeliveredCod = number_format((float)($hubSummary['delivered_cod'] ?? 0));
+$hubReturnedCount = number_format((int)($hubSummary['returned_count'] ?? 0));
+$hubReturnedCod = number_format((float)($hubSummary['returned_cod'] ?? 0));
 ?>
 <div class="space-y-5">
     <!-- 1. Header (Luxury Fashion & Dispatch Hub) -->
@@ -55,9 +64,9 @@ if (function_exists('baby_katha_general_settings')) {
                 <span>📦 প্যাকিং ও কুরিয়ার বাকি</span>
                 <i class="fa-solid fa-box-open text-amber-600 text-sm"></i>
             </div>
-            <div class="text-2xl font-black text-amber-950 mt-1" id="kpi-ready-count">0</div>
+            <div class="text-2xl font-black text-amber-950 mt-1" id="kpi-ready-count"><?= $hubReadyCount ?></div>
             <div class="text-[11px] font-semibold text-amber-700/80 mt-1 flex items-center justify-between">
-                <span>মোট COD: ৳<span id="kpi-ready-cod">0</span></span>
+                <span>মোট COD: ৳<span id="kpi-ready-cod"><?= $hubReadyCod ?></span></span>
                 <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-200/60 font-bold">প্রস্তুত</span>
             </div>
         </div>
@@ -68,9 +77,9 @@ if (function_exists('baby_katha_general_settings')) {
                 <span>🚚 কুরিয়ারে পথে</span>
                 <i class="fa-solid fa-truck-fast text-blue-600 text-sm"></i>
             </div>
-            <div class="text-2xl font-black text-blue-950 mt-1" id="kpi-transit-count">0</div>
+            <div class="text-2xl font-black text-blue-950 mt-1" id="kpi-transit-count"><?= $hubTransitCount ?></div>
             <div class="text-[11px] font-semibold text-blue-700/80 mt-1 flex items-center justify-between">
-                <span>চলমান COD: ৳<span id="kpi-transit-cod">0</span></span>
+                <span>চলমান COD: ৳<span id="kpi-transit-cod"><?= $hubTransitCod ?></span></span>
                 <span class="text-[10px] px-1.5 py-0.5 rounded bg-blue-200/60 font-bold">চলমান</span>
             </div>
         </div>
@@ -81,9 +90,9 @@ if (function_exists('baby_katha_general_settings')) {
                 <span>💰 টাকা আদায় সম্পন্ন</span>
                 <i class="fa-solid fa-circle-check text-emerald-600 text-sm"></i>
             </div>
-            <div class="text-2xl font-black text-emerald-950 mt-1" id="kpi-delivered-count">0</div>
+            <div class="text-2xl font-black text-emerald-950 mt-1" id="kpi-delivered-count"><?= $hubDeliveredCount ?></div>
             <div class="text-[11px] font-semibold text-emerald-700/80 mt-1 flex items-center justify-between">
-                <span>আদায়: ৳<span id="kpi-delivered-cod">0</span></span>
+                <span>আদায়: ৳<span id="kpi-delivered-cod"><?= $hubDeliveredCod ?></span></span>
                 <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-200/60 font-bold">সফল</span>
             </div>
         </div>
@@ -94,9 +103,9 @@ if (function_exists('baby_katha_general_settings')) {
                 <span>↩️ রিটার্ন পার্সেল</span>
                 <i class="fa-solid fa-rotate-left text-rose-600 text-sm"></i>
             </div>
-            <div class="text-2xl font-black text-rose-950 mt-1" id="kpi-returned-count">0</div>
+            <div class="text-2xl font-black text-rose-950 mt-1" id="kpi-returned-count"><?= $hubReturnedCount ?></div>
             <div class="text-[11px] font-semibold text-rose-700/80 mt-1 flex items-center justify-between">
-                <span>রিটার্ন COD: ৳<span id="kpi-returned-cod">0</span></span>
+                <span>রিটার্ন COD: ৳<span id="kpi-returned-cod"><?= $hubReturnedCod ?></span></span>
                 <span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-200/60 font-bold">ফেরত</span>
             </div>
         </div>
@@ -238,7 +247,7 @@ if (function_exists('baby_katha_general_settings')) {
                     </tr>
                 </thead>
                 <tbody id="hub-parcels-tbody" class="divide-y divide-slate-100 bg-white">
-                    <tr><td colspan="8" class="p-8 text-center text-slate-400">লোড হচ্ছে...</td></tr>
+                    <?php require __DIR__ . '/courier/courier_hub_table_rows.php'; ?>
                 </tbody>
             </table>
         </div>

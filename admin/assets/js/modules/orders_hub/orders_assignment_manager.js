@@ -93,10 +93,14 @@
 
             this.renderStaffList(activeAssignedIds);
             this.modalEl.classList.remove('hidden');
+            this.modalEl.classList.add('flex');
         },
 
         closeModal() {
-            if (this.modalEl) this.modalEl.classList.add('hidden');
+            if (this.modalEl) {
+                this.modalEl.classList.add('hidden');
+                this.modalEl.classList.remove('flex');
+            }
             this.targetOrderIds = [];
         },
 

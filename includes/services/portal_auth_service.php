@@ -158,10 +158,15 @@ if (!function_exists('baby_katha_current_employee')) {
                 'name' => (string)($payload['name'] ?? ''),
                 'email' => (string)($payload['email'] ?? ''),
                 'phone' => (string)($payload['phone'] ?? ''),
+                'avatar' => (string)($payload['avatar'] ?? ''),
                 'tenant_id' => (int)($payload['tenant_id'] ?? 1),
                 'role_id' => (int)($payload['role_id'] ?? 1),
                 'role_name' => (string)($payload['role_name'] ?? 'Order Manager'),
                 'role_key' => (string)($payload['role_key'] ?? 'order_manager'),
+                'is_partner' => (int)($payload['is_partner'] ?? 0),
+                'profit_share_pct' => (float)($payload['profit_share_pct'] ?? 50.0),
+                'pathao_store_id' => (int)($payload['pathao_store_id'] ?? 0),
+                'branch_id' => (int)($payload['branch_id'] ?? 0),
             ];
         }
 
@@ -172,6 +177,7 @@ if (!function_exists('baby_katha_current_employee')) {
                 'name' => (string)($admin['name'] ?? 'Administrator'),
                 'email' => (string)($admin['email'] ?? 'admin@system.local'),
                 'phone' => '',
+                'avatar' => (string)($admin['avatar'] ?? ''),
                 'tenant_id' => (int)($admin['tenant_id'] ?? 1),
                 'role_id' => 99,
                 'role' => 'admin',

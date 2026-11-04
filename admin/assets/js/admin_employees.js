@@ -1,27 +1,13 @@
 /**
  * Staff & Roles Client-Side Controller (FAANG-Grade Modular JS)
  * Orchestrates modal states, interactive landing page chips, live search, and employee dashboard drawer.
- * Strictly < 240 lines (Global Modular Rule 3).
- * @version 3.0.0
+ * Strictly 200-300 lines (Global Modular Rule 3).
+ * @version 3.526.0
  */
-document.addEventListener('DOMContentLoaded', () => {
+(() => {
     const $ = id => document.getElementById(id);
-    const employeeModal = $('employeeModal'), employeeForm = $('employeeForm');
-    const employeeModalTitle = $('employeeModalTitle'), employeeActionField = $('employeeActionField');
-    const employeeIdField = $('employeeIdField'), passwordFieldGroup = $('passwordFieldGroup');
-    const passwordInput = $('employeePassword'), passwordHelpText = $('passwordHelpText');
-    const togglePasswordVisibility = $('togglePasswordVisibility'), togglePasswordIcon = $('togglePasswordIcon');
-    const togglePasswordText = $('togglePasswordText'), addEmployeeBtn = $('addEmployeeBtn');
-    const deleteModal = $('deleteModal'), deleteEmployeeName = $('deleteEmployeeName');
-    const deleteEmployeeIdField = $('deleteEmployeeIdField'), deleteEmployeeForm = $('deleteEmployeeForm');
-
-
     const lpCheckboxes = () => document.querySelectorAll('.lp-checkbox');
     const lpItemCards = () => document.querySelectorAll('.lp-item-card');
-    const lpSelectedBadge = $('lpSelectedBadge'), lpSearchInput = $('lpSearchInput');
-    const lpSelectAllBtn = $('lpSelectAllBtn'), lpDeselectAllBtn = $('lpDeselectAllBtn');
-    const lpFooterSelectedCount = $('lpFooterSelectedCount');
-    const employeeSubmitBtnText = $('employeeSubmitBtnText');
 
     const updateLpUI = () => {
         let count = 0;
@@ -36,39 +22,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 pill.className = `lp-status-pill text-[10px] font-extrabold px-1.5 py-0.5 rounded ${isChecked ? 'bg-amber-100 text-amber-800' : 'text-slate-400 group-hover:text-amber-700'} transition`;
             }
         });
-        if (lpSelectedBadge) {
-            lpSelectedBadge.textContent = `${count} / ${allCards.length} টি পেজ সিলেক্টেড`;
-            lpSelectedBadge.className = `inline-flex items-center px-2 py-0.5 rounded-full text-xs font-extrabold ${count > 0 ? 'bg-amber-100 text-amber-800' : 'bg-stone-100 text-slate-500'}`;
+        const badge = $('lpSelectedBadge'), footerCount = $('lpFooterSelectedCount');
+        if (badge) {
+            badge.textContent = `${count} / ${allCards.length} টি পেজ সিলেক্টেড`;
+            badge.className = `inline-flex items-center px-2 py-0.5 rounded-full text-xs font-extrabold ${count > 0 ? 'bg-amber-100 text-amber-800' : 'bg-stone-100 text-slate-500'}`;
         }
-        if (lpFooterSelectedCount) {
-            lpFooterSelectedCount.innerHTML = count > 0 
+        if (footerCount) {
+            footerCount.innerHTML = count > 0 
                 ? `<span class="inline-flex items-center gap-1 text-amber-700 font-extrabold"><i class="fa-solid fa-circle-check text-xs text-amber-600"></i> ${count}টি পেজ নির্বাচিত</span>` 
                 : '<span class="text-slate-400 font-medium">কোনো পেজ সিলেক্ট করা হয়নি</span>';
         }
     };
-
-    if (lpSearchInput) {
-        lpSearchInput.addEventListener('input', (e) => {
-            const q = e.target.value.toLowerCase().trim();
-            lpItemCards().forEach(card => { card.style.display = (q === '' || (card.dataset.title || '').includes(q)) ? 'flex' : 'none'; });
-        });
-    }
-
-    if (lpSelectAllBtn) {
-        lpSelectAllBtn.addEventListener('click', () => {
-            lpItemCards().forEach(card => { if (card.style.display !== 'none') { const cb = card.querySelector('.lp-checkbox'); if (cb) cb.checked = true; } });
-            updateLpUI();
-        });
-    }
-
-    if (lpDeselectAllBtn) {
-        lpDeselectAllBtn.addEventListener('click', () => {
-            lpCheckboxes().forEach(cb => { cb.checked = false; });
-            updateLpUI();
-        });
-    }
-
-    document.addEventListener('change', e => { if (e.target?.classList.contains('lp-checkbox')) updateLpUI(); });
 
     const toggleModal = (modal, open) => {
         if (!modal) return;
@@ -79,99 +43,169 @@ document.addEventListener('DOMContentLoaded', () => {
     const closeModal = m => toggleModal(m, false), openModal = m => toggleModal(m, true);
 
     const resetEmployeeForm = () => {
-        employeeForm?.reset();
-        if (lpSearchInput) lpSearchInput.value = '';
+        $('employeeForm')?.reset();
+        $('partnerDealFields')?.classList.add('hidden');
+        if ($('employeeIsPartner')) $('employeeIsPartner').checked = false;
+        if ($('employeeProfitShare')) $('employeeProfitShare').value = '50.0';
+        if ($('employeePathaoStore')) $('employeePathaoStore').value = '';
+        if ($('lpSearchInput')) $('lpSearchInput').value = '';
         lpCheckboxes().forEach(cb => { cb.checked = false; });
         lpItemCards().forEach(card => { card.style.display = 'flex'; });
         updateLpUI();
     };
 
-
-
     const resetPasswordVisibility = () => {
-        if (passwordInput) passwordInput.type = 'password';
-        if (togglePasswordIcon) togglePasswordIcon.className = 'fa-regular fa-eye';
-        if (togglePasswordText) togglePasswordText.textContent = 'Show';
+        const pw = $('employeePassword'), icon = $('togglePasswordIcon'), txt = $('togglePasswordText');
+        if (pw) pw.type = 'password';
+        if (icon) icon.className = 'fa-regular fa-eye';
+        if (txt) txt.textContent = 'Show';
     };
 
-    if (togglePasswordVisibility && passwordInput) {
-        togglePasswordVisibility.addEventListener('click', () => {
-            const isPw = passwordInput.type === 'password';
-            passwordInput.type = isPw ? 'text' : 'password';
-            if (togglePasswordIcon) togglePasswordIcon.className = isPw ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye';
-            if (togglePasswordText) togglePasswordText.textContent = isPw ? 'Hide' : 'Show';
-        });
-    }
-
     const setEmployeeModal = (isEdit, btn = null) => {
+        const modal = $('employeeModal');
+        if (!modal) return;
         resetEmployeeForm(); resetPasswordVisibility();
-        if (employeeModalTitle) employeeModalTitle.textContent = isEdit ? 'Edit Employee' : 'Add New Employee';
-        if (employeeActionField) employeeActionField.value = isEdit ? 'update_employee' : 'create_employee';
-        if (employeeSubmitBtnText) employeeSubmitBtnText.textContent = isEdit ? 'আপডেট ও কনফার্ম' : 'কনফার্ম ও সংরক্ষণ';
-        if (passwordFieldGroup) passwordFieldGroup.classList.remove('hidden');
-        if (passwordInput) {
-            passwordInput.required = !isEdit; passwordInput.disabled = false; passwordInput.value = '';
-            passwordInput.placeholder = isEdit ? 'নতুন পাসওয়ার্ড দিন (অথবা ফাঁকা রাখুন)' : 'Min 6 characters';
+
+        if ($('employeeModalTitle')) $('employeeModalTitle').textContent = isEdit ? 'Edit Employee' : 'Add New Employee';
+        if ($('employeeActionField')) $('employeeActionField').value = isEdit ? 'update_employee' : 'create_employee';
+        if ($('employeeSubmitBtnText')) $('employeeSubmitBtnText').textContent = isEdit ? 'আপডেট ও কনফার্ম' : 'কনফার্ম ও সংরক্ষণ';
+        $('passwordFieldGroup')?.classList.remove('hidden');
+
+        const pw = $('employeePassword'), pwHelp = $('passwordHelpText');
+        if (pw) {
+            pw.required = !isEdit; pw.disabled = false; pw.value = '';
+            pw.placeholder = isEdit ? 'নতুন পাসওয়ার্ড দিন (অথবা ফাঁকা রাখুন)' : 'Min 6 characters';
         }
-        if (passwordHelpText) passwordHelpText.textContent = isEdit ? 'পাসওয়ার্ড পরিবর্তন করতে চাইলে এখানে নতুন পাসওয়ার্ড লিখুন, অন্যথায় ফাঁকা রাখুন।' : 'নতুন কর্মীর জন্য লগইন পাসওয়ার্ড দিন (কমপক্ষে ৬ অক্ষর)।';
+        if (pwHelp) pwHelp.textContent = isEdit ? 'পাসওয়ার্ড পরিবর্তন করতে চাইলে এখানে নতুন পাসওয়ার্ড লিখুন, অন্যথায় ফাঁকা রাখুন।' : 'নতুন কর্মীর জন্য লগইন পাসওয়ার্ড দিন (কমপক্ষে ৬ অক্ষর)।';
 
         if (isEdit && btn) {
-            if (employeeIdField) employeeIdField.value = btn.dataset.id || '';
+            const empId = btn.dataset.id || '';
+            if ($('employeeIdField')) $('employeeIdField').value = empId;
             ['Name', 'Email', 'Role'].forEach(f => {
-                const input = $('employee' + f); if (input) input.value = btn.dataset[f.toLowerCase()] || '';
+                const input = $('employee' + f);
+                if (input && btn.dataset[f.toLowerCase()]) input.value = btn.dataset[f.toLowerCase()];
             });
-            openModal(employeeModal);
+            openModal(modal);
+
             const formData = new FormData();
             formData.append('action', 'fetch_employee');
-            formData.append('employee_id', btn.dataset.id || '');
+            formData.append('employee_id', empId);
             fetch('employees.php', { method: 'POST', headers: { 'X-Requested-With': 'XMLHttpRequest' }, body: formData })
                 .then(res => res.json())
                 .then(payload => {
                     if (!payload.success) return;
+                    if (payload.employee) {
+                        if (payload.employee.name && $('employeeName')) $('employeeName').value = payload.employee.name;
+                        if (payload.employee.email && $('employeeEmail')) $('employeeEmail').value = payload.employee.email;
+                        if (payload.employee.role && $('employeeRole')) $('employeeRole').value = payload.employee.role;
+                        const isP = parseInt(payload.employee.is_partner, 10) === 1;
+                        if ($('employeeIsPartner')) $('employeeIsPartner').checked = isP;
+                        $('partnerDealFields')?.classList.toggle('hidden', !isP);
+                        if ($('employeeProfitShare')) $('employeeProfitShare').value = parseFloat(payload.employee.profit_share_pct || 50.0);
+                        if ($('employeePathaoStore')) $('employeePathaoStore').value = payload.employee.pathao_store_id || '';
+                    }
                     const activeIds = (payload.landing_page_ids || []).map(id => parseInt(id, 10));
                     lpCheckboxes().forEach(cb => { cb.checked = activeIds.includes(parseInt(cb.value, 10)); });
-                    if (lpSearchInput) lpSearchInput.value = '';
+                    if ($('lpSearchInput')) $('lpSearchInput').value = '';
                     lpItemCards().forEach(card => { card.style.display = 'flex'; });
                     updateLpUI();
                 })
                 .catch(err => console.error('Unable to fetch assignments', err));
         } else {
-            if (employeeIdField) employeeIdField.value = '';
-            openModal(employeeModal); $('employeeName')?.focus();
+            if ($('employeeIdField')) $('employeeIdField').value = '';
+            openModal(modal);
+            $('employeeName')?.focus();
         }
     };
 
     const openDeleteModal = (button) => {
-        if (deleteEmployeeIdField) deleteEmployeeIdField.value = button.dataset.id || '';
-        if (deleteEmployeeName) deleteEmployeeName.textContent = button.dataset.name || 'this employee';
-        openModal(deleteModal);
+        if ($('deleteEmployeeIdField')) $('deleteEmployeeIdField').value = button.dataset.id || '';
+        if ($('deleteEmployeeName')) $('deleteEmployeeName').textContent = button.dataset.name || 'this employee';
+        openModal($('deleteModal'));
     };
 
-    if (window.AdminEmployeesDashboard) AdminEmployeesDashboard.init();
+    // Event Delegation (Guarantees 100% click capture even after Turbo SPA page swaps)
+    document.addEventListener('click', (e) => {
+        const editBtn = e.target.closest('.edit-employee-btn');
+        if (editBtn) { e.preventDefault(); setEmployeeModal(true, editBtn); return; }
 
-    document.querySelectorAll('.modal-close').forEach(btn => btn.addEventListener('click', () => closeModal(employeeModal)));
-    document.querySelectorAll('.delete-modal-close').forEach(btn => btn.addEventListener('click', () => closeModal(deleteModal)));
+        const addBtn = e.target.closest('#addEmployeeBtn');
+        if (addBtn) { e.preventDefault(); setEmployeeModal(false); return; }
 
-    if (addEmployeeBtn) addEmployeeBtn.addEventListener('click', () => setEmployeeModal(false));
-    document.querySelectorAll('.edit-employee-btn').forEach(btn => btn.addEventListener('click', () => setEmployeeModal(true, btn)));
-    document.querySelectorAll('.delete-employee-btn').forEach(btn => btn.addEventListener('click', () => openDeleteModal(btn)));
+        const delBtn = e.target.closest('.delete-employee-btn');
+        if (delBtn) { e.preventDefault(); openDeleteModal(delBtn); return; }
 
-    [employeeModal, deleteModal].forEach(m => {
-        m?.addEventListener('click', e => { 
-            if (e.target === m || e.target.classList.contains('modal-close-overlay')) closeModal(m); 
+        const modalClose = e.target.closest('.modal-close');
+        if (modalClose) { e.preventDefault(); closeModal($('employeeModal')); return; }
+
+        const delModalClose = e.target.closest('.delete-modal-close');
+        if (delModalClose) { e.preventDefault(); closeModal($('deleteModal')); return; }
+
+        const togglePw = e.target.closest('#togglePasswordVisibility');
+        if (togglePw) {
+            e.preventDefault();
+            const pw = $('employeePassword');
+            if (pw) {
+                const isPw = pw.type === 'password';
+                pw.type = isPw ? 'text' : 'password';
+                if ($('togglePasswordIcon')) $('togglePasswordIcon').className = isPw ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye';
+                if ($('togglePasswordText')) $('togglePasswordText').textContent = isPw ? 'Hide' : 'Show';
+            }
+            return;
+        }
+
+        const selectAll = e.target.closest('#lpSelectAllBtn');
+        if (selectAll) {
+            e.preventDefault();
+            lpItemCards().forEach(card => { if (card.style.display !== 'none') { const cb = card.querySelector('.lp-checkbox'); if (cb) cb.checked = true; } });
+            updateLpUI();
+            return;
+        }
+
+        const deselectAll = e.target.closest('#lpDeselectAllBtn');
+        if (deselectAll) {
+            e.preventDefault();
+            lpCheckboxes().forEach(cb => { cb.checked = false; });
+            updateLpUI();
+            return;
+        }
+
+        ['employeeModal', 'deleteModal'].forEach(id => {
+            const m = $(id);
+            if (m && (e.target === m || e.target.classList.contains('modal-close-overlay'))) closeModal(m);
         });
     });
 
-    document.addEventListener('keydown', e => {
-        if (e.key === 'Escape') {
-            closeModal(employeeModal);
-            closeModal(deleteModal);
-            if (window.AdminEmployeesDashboard) AdminEmployeesDashboard.close();
+    document.addEventListener('input', (e) => {
+        if (e.target && e.target.id === 'lpSearchInput') {
+            const q = e.target.value.toLowerCase().trim();
+            lpItemCards().forEach(card => { card.style.display = (q === '' || (card.dataset.title || '').includes(q)) ? 'flex' : 'none'; });
         }
     });
 
-    deleteEmployeeForm?.addEventListener('submit', () => {
-        const btn = deleteEmployeeForm.querySelector('button[type="submit"]');
-        if (btn) btn.disabled = true;
+    document.addEventListener('change', (e) => {
+        if (e.target?.classList.contains('lp-checkbox')) updateLpUI();
     });
-});
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            closeModal($('employeeModal'));
+            closeModal($('deleteModal'));
+            if (window.AdminEmployeesDashboard) window.AdminEmployeesDashboard.close();
+        }
+    });
+
+    function initModule() {
+        if (window.AdminEmployeesDashboard && typeof window.AdminEmployeesDashboard.init === 'function') {
+            window.AdminEmployeesDashboard.init();
+        }
+        updateLpUI();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initModule);
+    } else {
+        initModule();
+    }
+    document.addEventListener('turbo:load', initModule);
+})();

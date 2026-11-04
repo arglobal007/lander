@@ -21,8 +21,9 @@ declare(strict_types=1);
             </a>
             <div class="min-w-0">
                 <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-                    <h1 class="font-extrabold text-gray-900 dark:text-white text-xs sm:text-base leading-tight tracking-tight whitespace-nowrap">
-                        অল অর্ডার ফুলফিলমেন্ট
+                    <h1 class="font-extrabold text-gray-900 dark:text-white text-xs sm:text-base leading-tight tracking-tight truncate" title="অল অর্ডার ফুলফিলমেন্ট">
+                        <span class="hidden sm:inline">অল অর্ডার ফুলফিলমেন্ট</span>
+                        <span class="sm:hidden">অল অর্ডার</span>
                     </h1>
                     <?php if (!empty($orderService) && $orderService->isOwnerOrAdmin()): ?>
                         <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-black bg-purple-100 dark:bg-purple-950/80 text-purple-900 dark:text-purple-300 border border-purple-300 dark:border-purple-800/80 shadow-2xs shrink-0" title="স্টোর ওনার মোড: স্টোরের সকল অর্ডার দৃশ্যমান">
@@ -49,7 +50,7 @@ declare(strict_types=1);
                 <i class="fas fa-moon text-indigo-600 text-xs sm:text-sm"></i>
                 <i class="fas fa-sun text-amber-400 text-xs sm:text-sm"></i>
             </button>
-            <button type="button" onclick="window.BiometricAuthManager?.registerDeviceBiometrics(this)" id="biometricRegisterBtn" class="w-8 h-8 sm:h-9 sm:px-3 flex items-center justify-center gap-1.5 border border-indigo-200 dark:border-indigo-800/60 bg-white/80 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-slate-700 active:scale-95 text-indigo-600 dark:text-indigo-400 rounded-xl text-xs font-bold transition shadow-2xs cursor-pointer" title="ফিঙ্গারপ্রিন্ট আনলক সক্রিয় করুন">
+            <button type="button" onclick="window.BiometricAuthManager?.registerDeviceBiometrics(this)" id="biometricRegisterBtn" class="hidden sm:flex w-8 h-8 sm:h-9 sm:px-3 items-center justify-center gap-1.5 border border-indigo-200 dark:border-indigo-800/60 bg-white/80 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-slate-700 active:scale-95 text-indigo-600 dark:text-indigo-400 rounded-xl text-xs font-bold transition shadow-2xs cursor-pointer" title="ফিঙ্গারপ্রিন্ট আনলক সক্রিয় করুন">
                 <i class="fas fa-fingerprint text-xs sm:text-sm"></i>
             </button>
             <button type="button" onclick="forcePurgeAndReload(this)" class="hidden sm:flex w-8 h-8 sm:w-9 sm:h-9 items-center justify-center border border-gray-200 dark:border-slate-700 bg-white/80 dark:bg-slate-800 hover:bg-gray-100 dark:hover:bg-slate-700 active:scale-95 text-gray-600 dark:text-gray-300 rounded-xl text-xs transition shadow-2xs cursor-pointer" title="রিফ্রেশ">
@@ -60,9 +61,12 @@ declare(strict_types=1);
                 <i class="fas fa-bolt text-[11px] sm:text-xs"></i> 
                 <span>বাল্ক এন্ট্রি</span>
             </a>
-            <button type="button" onclick="openOrderChoiceModal()" class="flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 active:scale-95 text-white rounded-xl text-xs sm:text-sm font-black shadow-sm transition cursor-pointer shrink-0" title="নতুন অর্ডার">
+            <button type="button" onclick="openOrderChoiceModal()" class="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 active:scale-95 text-white rounded-xl text-xs sm:text-sm font-black shadow-sm transition cursor-pointer shrink-0" title="নতুন অর্ডার">
                 <i class="fas fa-plus text-[11px] sm:text-xs"></i> 
-                <span>নতুন অর্ডার</span>
+                <span>
+                    <span class="hidden sm:inline">নতুন অর্ডার</span>
+                    <span class="sm:hidden">নতুন</span>
+                </span>
             </button>
         </div>
     </div>

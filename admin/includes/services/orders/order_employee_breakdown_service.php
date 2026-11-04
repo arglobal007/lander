@@ -39,42 +39,27 @@ final class OrderEmployeeBreakdownService
 
         switch ($range) {
             case 'yesterday':
-                $yesterdayDhaka = (new DateTime('yesterday', $dhakaTz))->format('Y-m-d');
-                $startDateStr = $yesterdayDhaka;
-                $endDateStr = $yesterdayDhaka;
+                $startDateStr = $endDateStr = (new DateTime('yesterday', $dhakaTz))->format('Y-m-d');
                 $rangeLabel = 'গতকালের';
-                $subLabel = "গতকালের রিপোর্ট ({$yesterdayDhaka})";
+                $subLabel = "গতকালের রিপোর্ট ({$startDateStr})";
                 break;
-
             case '7days':
-                $sevenDaysAgo = (new DateTime('-6 days', $dhakaTz))->format('Y-m-d');
-                $startDateStr = $sevenDaysAgo;
+                $startDateStr = (new DateTime('-6 days', $dhakaTz))->format('Y-m-d');
                 $endDateStr = $todayDhaka;
                 $rangeLabel = 'বিগত ৭ দিনের';
-                $subLabel = "বিগত ৭ দিনের রিপোর্ট ({$sevenDaysAgo} - {$todayDhaka})";
+                $subLabel = "বিগত ৭ দিনের রিপোর্ট ({$startDateStr} - {$endDateStr})";
                 break;
-
             case 'custom':
-                if (!empty($customStart) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $customStart)) {
-                    $startDateStr = $customStart;
-                }
-                if (!empty($customEnd) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $customEnd)) {
-                    $endDateStr = $customEnd;
-                } else {
-                    $endDateStr = $startDateStr;
-                }
-                if ($startDateStr > $endDateStr) {
-                    [$startDateStr, $endDateStr] = [$endDateStr, $startDateStr];
-                }
+                $startDateStr = (!empty($customStart) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $customStart)) ? $customStart : $todayDhaka;
+                $endDateStr = (!empty($customEnd) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $customEnd)) ? $customEnd : $startDateStr;
+                if ($startDateStr > $endDateStr) [$startDateStr, $endDateStr] = [$endDateStr, $startDateStr];
                 $rangeLabel = ($startDateStr === $endDateStr) ? "তারিখ {$startDateStr}" : "{$startDateStr} - {$endDateStr}";
                 $subLabel = "কাস্টম তারিখ রিপোর্ট ({$rangeLabel})";
                 break;
-
             case 'today':
             default:
                 $range = 'today';
-                $startDateStr = $todayDhaka;
-                $endDateStr = $todayDhaka;
+                $startDateStr = $endDateStr = $todayDhaka;
                 $rangeLabel = 'আজকের';
                 $subLabel = "আজকের লাইভ রিপোর্ট ({$todayDhaka})";
                 break;
@@ -135,6 +120,21 @@ final class OrderEmployeeBreakdownService
                     LEFT JOIN orders o ON (
                         (
                             o.assigned_employee_id = e.id 
+                            OR (
+                                LOWER(o.status) IN ('pending', 'new', 'on_hold', 'hold')
+                                AND EXISTS (
+                                    SELECT 1 FROM landing_page_assignments lpa_active 
+                                    WHERE lpa_active.employee_id = e.id 
+                                      AND (
+                                          lpa_active.landing_page_id = o.source_landing_page_id
+                                          OR EXISTS (
+                                              SELECT 1 FROM landing_pages lp_sub 
+                                              WHERE lp_sub.id = lpa_active.landing_page_id 
+                                                AND (LOWER(lp_sub.filename) = LOWER(o.source_filename) OR LOWER(REPLACE(lp_sub.filename, '.php', '')) = LOWER(REPLACE(o.source_filename, '.php', '')))
+                                          )
+                                      )
+                                )
+                            )
                             OR (
                                 (o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0)
                                 AND EXISTS (

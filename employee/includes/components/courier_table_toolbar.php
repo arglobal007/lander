@@ -35,17 +35,17 @@ $tabInactiveClass = 'bg-gray-100 hover:bg-gray-200 text-gray-700 dark:bg-slate-8
         </button>
         <button type="button" onclick="switchCourierTab('attempt_1')" id="tabBtn_attempt_1" class="courier-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shrink-0 <?= $tab === 'attempt_1' ? 'bg-blue-600 text-white shadow-xs' : $tabInactiveClass ?>">
             <i class="fas fa-bullseye text-[11px]"></i>
-            <span data-i18n="attempt_1">১ম অ্যাটেমপ্ট</span>
+            <span data-i18n="attempt_1">১ম ডেলিভারি চেষ্টা</span>
             <span class="px-1.5 py-0.2 rounded-full text-[10px] <?= $tab === 'attempt_1' ? 'bg-white/20 text-white' : 'bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300' ?>" id="badge_attempt_1_cnt"><?= (int)($summary['attempt_1_count'] ?? 0) ?></span>
         </button>
         <button type="button" onclick="switchCourierTab('attempt_2')" id="tabBtn_attempt_2" class="courier-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shrink-0 <?= $tab === 'attempt_2' ? 'bg-amber-600 text-white shadow-xs' : $tabInactiveClass ?>">
             <i class="fas fa-triangle-exclamation text-[11px]"></i>
-            <span data-i18n="attempt_2">২য় অ্যাটেমপ্ট</span>
+            <span data-i18n="attempt_2">২য় ডেলিভারি চেষ্টা</span>
             <span class="px-1.5 py-0.2 rounded-full text-[10px] <?= $tab === 'attempt_2' ? 'bg-white/20 text-white' : 'bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-300' ?>" id="badge_attempt_2_cnt"><?= (int)($summary['attempt_2_count'] ?? 0) ?></span>
         </button>
         <button type="button" onclick="switchCourierTab('attempt_3')" id="tabBtn_attempt_3" class="courier-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shrink-0 <?= $tab === 'attempt_3' ? 'bg-rose-600 text-white shadow-xs' : $tabInactiveClass ?>">
             <i class="fas fa-bell text-[11px]"></i>
-            <span data-i18n="attempt_3">৩য়+ অ্যাটেমপ্ট</span>
+            <span data-i18n="attempt_3">৩য়+ ডেলিভারি চেষ্টা</span>
             <span class="px-1.5 py-0.2 rounded-full text-[10px] <?= $tab === 'attempt_3' ? 'bg-white/20 text-white' : 'bg-rose-100 text-rose-900 dark:bg-rose-950 dark:text-rose-300' ?>" id="badge_attempt_3_cnt"><?= (int)($summary['attempt_3_count'] ?? 0) ?></span>
         </button>
         <button type="button" onclick="switchCourierTab('delivered')" id="tabBtn_delivered" class="courier-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shrink-0 <?= $tab === 'delivered' ? 'bg-emerald-600 text-white shadow-xs' : $tabInactiveClass ?>">

@@ -46,13 +46,18 @@ class CourierMerchantService
                 }
 
                 $activeSid = (string)($matchedStore['store_id'] ?? $cfgStoreId);
-                $liveStats = PathaoOmsService::get_live_stats($tenantId);
-                $liveConsignments = PathaoOmsService::get_active_deliveries($tenantId, 50, $activeSid, $page, $fromDate, $toDate);
+                $liveStats = PathaoOmsService::get_live_stats($tenantId, $activeSid, $fromDate, $toDate);
+                $deliveriesRes = PathaoOmsService::get_active_deliveries($tenantId, 50, $activeSid, $page, $fromDate, $toDate, true);
+                $liveConsignments = $deliveriesRes['consignments'] ?? [];
+                $ptTotalPages = (int)($deliveriesRes['last_page'] ?? 1);
+                $ptTotalRecords = (int)($deliveriesRes['total'] ?? count($liveConsignments));
 
                 if ($liveStats !== null && !empty($liveStats['total_orders'])) {
                     $ptConnected = true;
                     $localStats = self::calculateProviderStats($pdo, 'pathao', $tenantId);
                     $liveStats['consignments'] = !empty($liveConsignments) ? $liveConsignments : ($localStats['consignments'] ?? []);
+                    $liveStats['total_pages'] = $ptTotalPages;
+                    $liveStats['total_records'] = $ptTotalRecords;
                     $finalPtStats = $liveStats;
                 } else {
                     $finalPtStats = self::calculateProviderStats($pdo, 'pathao', $tenantId);
@@ -66,6 +71,8 @@ class CourierMerchantService
                     'store_address'    => $matchedStore['store_address'] ?? 'Dhaka, Bangladesh',
                     'hub_id'           => (int)($matchedStore['hub_id'] ?? 2),
                     'current_page'     => $page,
+                    'total_pages'      => $ptTotalPages,
+                    'total_records'    => $ptTotalRecords,
                     'stats'            => $finalPtStats,
                 ];
             }
@@ -172,8 +179,8 @@ class CourierMerchantService
         return CourierMerchantGateway::createParcel($pdo, $tenantId, $payload, $actor);
     }
 
-    public static function trackConsignment(string $cid, int $tenantId = 1): array
+    public static function trackConsignment(string $cid, int $tenantId = 1, ?string $provider = null): array
     {
-        return CourierMerchantGateway::trackConsignment($cid, $tenantId);
+        return CourierMerchantGateway::trackConsignment($cid, $tenantId, $provider);
     }
 }

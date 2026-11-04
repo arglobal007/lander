@@ -17,11 +17,17 @@ $performSwitch = static function (array $employee, array $adminUser) use ($activ
         baby_katha_start_session();
     }
     $_SESSION['employee_data'] = [
-        'id'        => (int)$employee['id'],
-        'name'      => (string)$employee['name'],
-        'email'     => (string)$employee['email'],
-        'role_id'   => (int)($employee['role_id'] ?? 0),
-        'tenant_id' => (int)($employee['tenant_id'] ?? $activeTenantId),
+        'id'               => (int)$employee['id'],
+        'name'             => (string)$employee['name'],
+        'email'            => (string)$employee['email'],
+        'phone'            => (string)($employee['phone'] ?? ''),
+        'avatar'           => (string)($employee['avatar'] ?? ''),
+        'role_id'          => (int)($employee['role_id'] ?? 0),
+        'tenant_id'        => (int)($employee['tenant_id'] ?? $activeTenantId),
+        'is_partner'       => (int)($employee['is_partner'] ?? 0),
+        'profit_share_pct' => (float)($employee['profit_share_pct'] ?? 50.0),
+        'pathao_store_id'  => (int)($employee['pathao_store_id'] ?? 0),
+        'branch_id'        => (int)($employee['branch_id'] ?? 0),
     ];
     if (empty($_SESSION['employee_csrf_token'])) {
         $_SESSION['employee_csrf_token'] = bin2hex(random_bytes(32));
@@ -39,7 +45,7 @@ $performSwitch = static function (array $employee, array $adminUser) use ($activ
 
 // Case 1: Specific employee requested
 if ($targetId > 0) {
-    $stmt = $pdo->prepare('SELECT id, name, email, role_id, tenant_id, is_active FROM employees WHERE id = :id AND tenant_id = :tenant_id LIMIT 1');
+    $stmt = $pdo->prepare('SELECT id, name, email, phone, avatar, role_id, tenant_id, is_active, is_partner, profit_share_pct, pathao_store_id, branch_id FROM employees WHERE id = :id AND tenant_id = :tenant_id LIMIT 1');
     $stmt->execute(['id' => $targetId, 'tenant_id' => $activeTenantId]);
     $employee = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -54,14 +60,14 @@ if ($targetId > 0) {
 
 // Case 2: No specific ID provided — fetch all active employees
 $query = "
-    SELECT e.id, e.name, e.email, e.role_id, e.tenant_id,
+    SELECT e.id, e.name, e.email, e.phone, e.avatar, e.role_id, e.tenant_id,
            COALESCE(er.role_name, er.role_key, 'Order Manager') AS role_title,
            COUNT(lpa.landing_page_id) AS assigned_count
     FROM employees e
     LEFT JOIN employee_roles er ON er.id = e.role_id
     LEFT JOIN landing_page_assignments lpa ON lpa.employee_id = e.id
     WHERE e.is_active = 1 AND e.tenant_id = :tenant_id
-    GROUP BY e.id, e.name, e.email, e.role_id, e.tenant_id, er.role_name, er.role_key
+    GROUP BY e.id, e.name, e.email, e.phone, e.avatar, e.role_id, e.tenant_id, er.role_name, er.role_key
     ORDER BY e.id ASC
 ";
 $stmt = $pdo->prepare($query);

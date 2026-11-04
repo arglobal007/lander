@@ -32,10 +32,10 @@ function process_employee_login(string $csrfToken, string $sessionKey): array
         $pdo = baby_katha_db();
         $activeHostTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
         if ($activeHostTenantId > 1) {
-            $stmt = $pdo->prepare('SELECT id, name, email, password_hash, role_id, tenant_id, is_active FROM employees WHERE email = :email AND tenant_id = :host_tid LIMIT 1');
+            $stmt = $pdo->prepare('SELECT id, name, email, phone, password_hash, role_id, role_key, tenant_id, is_active, is_partner, profit_share_pct, pathao_store_id, branch_id, parent_employee_id, monthly_salary, mb_allowance FROM employees WHERE email = :email AND tenant_id = :host_tid LIMIT 1');
             $stmt->execute(['email' => $submittedEmail, 'host_tid' => $activeHostTenantId]);
         } else {
-            $stmt = $pdo->prepare('SELECT id, name, email, password_hash, role_id, tenant_id, is_active FROM employees WHERE email = :email ORDER BY (tenant_id = 1) DESC, id ASC LIMIT 1');
+            $stmt = $pdo->prepare('SELECT id, name, email, phone, password_hash, role_id, role_key, tenant_id, is_active, is_partner, profit_share_pct, pathao_store_id, branch_id, parent_employee_id, monthly_salary, mb_allowance FROM employees WHERE email = :email ORDER BY (tenant_id = 1) DESC, id ASC LIMIT 1');
             $stmt->execute(['email' => $submittedEmail]);
         }
         $employee = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -55,11 +55,21 @@ function process_employee_login(string $csrfToken, string $sessionKey): array
 
         session_regenerate_id(true);
         $_SESSION[$sessionKey] = [
-            'id'        => (int)$employee['id'],
-            'name'      => (string)$employee['name'],
-            'email'     => (string)$employee['email'],
-            'role_id'   => (int)$employee['role_id'],
-            'tenant_id' => (int)($employee['tenant_id'] ?? 1),
+            'id'                 => (int)$employee['id'],
+            'name'               => (string)$employee['name'],
+            'email'              => (string)$employee['email'],
+            'phone'              => (string)($employee['phone'] ?? ''),
+            'role_id'            => (int)$employee['role_id'],
+            'role_key'           => (string)($employee['role_key'] ?? 'tele_sales'),
+            'role_name'          => (string)($employee['role_key'] ?? 'Order Manager'),
+            'tenant_id'          => (int)($employee['tenant_id'] ?? 1),
+            'is_partner'         => (int)($employee['is_partner'] ?? 0),
+            'profit_share_pct'   => (float)($employee['profit_share_pct'] ?? 50.0),
+            'pathao_store_id'    => (int)($employee['pathao_store_id'] ?? 0),
+            'branch_id'          => (int)($employee['branch_id'] ?? 0),
+            'parent_employee_id' => !empty($employee['parent_employee_id']) ? (int)$employee['parent_employee_id'] : null,
+            'monthly_salary'     => (float)($employee['monthly_salary'] ?? 0.0),
+            'mb_allowance'       => (float)($employee['mb_allowance'] ?? 0.0),
         ];
         $_SESSION['active_tenant_id'] = (int)($employee['tenant_id'] ?? 1);
 

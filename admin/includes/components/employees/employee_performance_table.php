@@ -42,9 +42,13 @@ declare(strict_types=1);
                 <div class="rounded-xl border border-stone-200 bg-white p-3.5 shadow-xs space-y-3">
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2.5 min-w-0">
-                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-amber-500 to-orange-600 text-white font-black text-sm shadow-xs">
-                                <?= htmlspecialchars($initial, ENT_QUOTES, 'UTF-8') ?>
-                            </span>
+                            <?php if (!empty($pRow['employee_avatar'])): ?>
+                                <img src="<?= htmlspecialchars($pRow['employee_avatar'], ENT_QUOTES, 'UTF-8') ?>" alt="" class="h-9 w-9 shrink-0 rounded-full object-cover border border-amber-200 shadow-xs" />
+                            <?php else: ?>
+                                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-amber-500 to-orange-600 text-white font-black text-sm shadow-xs">
+                                    <?= htmlspecialchars($initial, ENT_QUOTES, 'UTF-8') ?>
+                                </span>
+                            <?php endif; ?>
                             <div class="min-w-0">
                                 <div class="font-bold text-slate-900 text-sm truncate"><?= htmlspecialchars($pRow['employee_name'], ENT_QUOTES, 'UTF-8') ?></div>
                                 <div class="text-[11px] text-slate-400 font-mono truncate"><?= htmlspecialchars($pRow['employee_email'], ENT_QUOTES, 'UTF-8') ?></div>
@@ -87,7 +91,7 @@ declare(strict_types=1);
                             <i class="fa-solid fa-chart-pie text-[11px] text-amber-600"></i>
                             <span>ড্যাশবোর্ড</span>
                         </button>
-                        <button type="button" class="edit-employee-btn inline-flex items-center justify-center gap-1 rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-1.5 text-xs font-bold text-slate-700 transition hover:bg-stone-100 active:scale-95 cursor-pointer flex-1 text-center" data-id="<?= (int)$pRow['employee_id'] ?>" data-name="<?= htmlspecialchars($pRow['employee_name'], ENT_QUOTES, 'UTF-8') ?>" data-email="<?= htmlspecialchars($pRow['employee_email'], ENT_QUOTES, 'UTF-8') ?>" data-role="">
+                        <button type="button" class="edit-employee-btn inline-flex items-center justify-center gap-1 rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-1.5 text-xs font-bold text-slate-700 transition hover:bg-stone-100 active:scale-95 cursor-pointer flex-1 text-center" data-id="<?= (int)$pRow['employee_id'] ?>" data-name="<?= htmlspecialchars($pRow['employee_name'], ENT_QUOTES, 'UTF-8') ?>" data-email="<?= htmlspecialchars($pRow['employee_email'], ENT_QUOTES, 'UTF-8') ?>" data-role="<?= htmlspecialchars($pRow['employee_role'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
                             <i class="fa-solid fa-pen-to-square text-[11px] text-stone-500"></i>
                             <span>এডিট</span>
                         </button>
@@ -121,8 +125,19 @@ declare(strict_types=1);
                 <?php foreach ($employees_performance as $pRow): ?>
                     <tr class="hover:bg-amber-50/30 transition">
                         <td class="px-6 py-4 text-sm text-slate-900">
-                            <div class="font-bold text-slate-900"><?= htmlspecialchars($pRow['employee_name'], ENT_QUOTES, 'UTF-8') ?></div>
-                            <div class="text-xs text-slate-400 font-mono"><?= htmlspecialchars($pRow['employee_email'], ENT_QUOTES, 'UTF-8') ?></div>
+                            <div class="flex items-center gap-3">
+                                <?php if (!empty($pRow['employee_avatar'])): ?>
+                                    <img src="<?= htmlspecialchars($pRow['employee_avatar'], ENT_QUOTES, 'UTF-8') ?>" alt="" class="h-9 w-9 shrink-0 rounded-full object-cover border border-amber-200 shadow-xs" />
+                                <?php else: ?>
+                                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-amber-500 to-orange-600 text-white font-black text-xs shadow-xs">
+                                        <?= htmlspecialchars(mb_strtoupper(mb_substr((string)$pRow['employee_name'], 0, 1, 'UTF-8'), 'UTF-8'), ENT_QUOTES, 'UTF-8') ?>
+                                    </span>
+                                <?php endif; ?>
+                                <div>
+                                    <div class="font-bold text-slate-900"><?= htmlspecialchars($pRow['employee_name'], ENT_QUOTES, 'UTF-8') ?></div>
+                                    <div class="text-xs text-slate-400 font-mono"><?= htmlspecialchars($pRow['employee_email'], ENT_QUOTES, 'UTF-8') ?></div>
+                                </div>
+                            </div>
                         </td>
                         <td class="px-6 py-4 text-sm font-semibold text-slate-700">
                             <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-extrabold bg-stone-100 text-stone-700">
@@ -148,7 +163,7 @@ declare(strict_types=1);
                                     <i class="fa-solid fa-chart-pie text-[11px] text-amber-600"></i>
                                     <span>ড্যাশবোর্ড</span>
                                 </button>
-                                <button type="button" class="edit-employee-btn inline-flex items-center gap-1 rounded-lg border border-stone-200 bg-stone-50 px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:bg-stone-100 cursor-pointer" data-id="<?= (int)$pRow['employee_id'] ?>" data-name="<?= htmlspecialchars($pRow['employee_name'], ENT_QUOTES, 'UTF-8') ?>" data-email="<?= htmlspecialchars($pRow['employee_email'], ENT_QUOTES, 'UTF-8') ?>" data-role="">
+                                <button type="button" class="edit-employee-btn inline-flex items-center gap-1 rounded-lg border border-stone-200 bg-stone-50 px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:bg-stone-100 cursor-pointer" data-id="<?= (int)$pRow['employee_id'] ?>" data-name="<?= htmlspecialchars($pRow['employee_name'], ENT_QUOTES, 'UTF-8') ?>" data-email="<?= htmlspecialchars($pRow['employee_email'], ENT_QUOTES, 'UTF-8') ?>" data-role="<?= htmlspecialchars($pRow['employee_role'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
                                     <i class="fa-solid fa-pen-to-square text-[11px] text-stone-500"></i>
                                     <span>এডিট</span>
                                 </button>

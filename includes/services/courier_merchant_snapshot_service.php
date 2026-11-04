@@ -29,23 +29,45 @@ final class CourierMerchantSnapshotService
         }
     }
 
-    public static function getSnapshot(PDO $pdo, int $tenantId): array
+    public static function getSnapshot(PDO $pdo, int $tenantId, bool $forceFresh = false, int $maxAgeSeconds = 60): array
     {
         self::ensureSchema($pdo);
-        try {
-            $stmt = $pdo->prepare("SELECT payload, updated_at FROM courier_merchant_snapshots WHERE tenant_id = ? LIMIT 1");
-            $stmt->execute([$tenantId]);
-            $row = $stmt->fetch(PDO::FETCH_ASSOC);
-            if (!empty($row['payload'])) {
-                $decoded = json_decode((string)$row['payload'], true);
-                if (is_array($decoded) && (!empty($decoded['pathao']) || !empty($decoded['steadfast']))) {
-                    $decoded['cached_at'] = $row['updated_at'];
-                    $decoded['is_cached'] = true;
-                    return $decoded;
+        if (!$forceFresh) {
+            try {
+                $stmt = $pdo->prepare("SELECT payload, updated_at FROM courier_merchant_snapshots WHERE tenant_id = ? LIMIT 1");
+                $stmt->execute([$tenantId]);
+                $row = $stmt->fetch(PDO::FETCH_ASSOC);
+                if (!empty($row['payload']) && !empty($row['updated_at'])) {
+                    $age = time() - strtotime((string)$row['updated_at']);
+                    if ($age < $maxAgeSeconds) {
+                        $decoded = json_decode((string)$row['payload'], true);
+                        if (is_array($decoded) && (!empty($decoded['pathao']) || !empty($decoded['steadfast']))) {
+                            // Ensure snapshot contains authentic live OMS data
+                            $hasLiveSource = ($decoded['pathao']['stats']['live_source'] ?? '') === 'pathao_oms_live';
+                            if ($hasLiveSource || !empty($decoded['steadfast']['connected'])) {
+                                $decoded['cached_at'] = $row['updated_at'];
+                                $decoded['is_cached'] = true;
+                                return $decoded;
+                            }
+                        }
+                    }
                 }
+            } catch (Throwable $e) {
+                error_log('[CourierMerchantSnapshotService::getSnapshot DB] ' . $e->getMessage());
+            }
+        }
+
+        // Live refresh from provider
+        try {
+            require_once __DIR__ . '/courier_merchant_service.php';
+            $fresh = CourierMerchantService::getDashboardData($pdo, $tenantId);
+            if (!empty($fresh['success'])) {
+                self::saveSnapshot($pdo, $tenantId, $fresh);
+                $fresh['is_cached'] = false;
+                return $fresh;
             }
         } catch (Throwable $e) {
-            error_log('[CourierMerchantSnapshotService::getSnapshot DB] ' . $e->getMessage());
+            error_log('[CourierMerchantSnapshotService::getSnapshot Fresh] ' . $e->getMessage());
         }
 
         // File-based backup cache

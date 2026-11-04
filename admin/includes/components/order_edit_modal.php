@@ -7,7 +7,7 @@ declare(strict_types=1);
  */
 ?>
 <!-- Admin Order Edit Modal -->
-<div id="adminOrderEditModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden z-50 flex items-center justify-center p-3 sm:p-4">
+<div id="adminOrderEditModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden z-50 items-center justify-center p-3 sm:p-4">
     <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[92vh] overflow-hidden shadow-2xl border border-gray-100 flex flex-col">
         <!-- Modal Header -->
         <div class="sticky top-0 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-white px-5 py-3.5 flex justify-between items-center z-10 shrink-0">

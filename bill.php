@@ -91,15 +91,7 @@ if ($orderTenant && !empty($orderTenant['name'])) {
 }
 
 $rawSiteDigits = preg_replace('/\D+/', '', $sitePhone ?: '01836291136');
-if (str_starts_with($rawSiteDigits, '0')) {
-    $waPhone = '88' . $rawSiteDigits;
-} elseif (!str_starts_with($rawSiteDigits, '88')) {
-    $waPhone = '880' . $rawSiteDigits;
-} else {
-    $waPhone = $rawSiteDigits;
-}
-$waBillText = rawurlencode('আসসালামু আলাইকুম, ডিজিটাল রসিদ #' . $order['order_number'] . ' সম্পর্কিত তথ্যের জন্য যোগাযোগ করছি।');
-$waBillUrl = 'https://wa.me/' . $waPhone . '?text=' . $waBillText;
+$callHref = 'tel:' . $rawSiteDigits;
 ?>
 <!DOCTYPE html>
 <html lang="bn">
@@ -173,8 +165,11 @@ $waBillUrl = 'https://wa.me/' . $waPhone . '?text=' . $waBillText;
       <button onclick="window.print()" class="w-full py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition flex items-center justify-center gap-2">
         <i class="fa-solid fa-print"></i> রসিদ প্রিন্ট / সেভ করুন
       </button>
-      <a href="<?= htmlspecialchars($waBillUrl) ?>" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition flex items-center justify-center gap-2">
-        <i class="fa-brands fa-whatsapp"></i> সহায়তার জন্য হোয়াটসঅ্যাপে যোগাযোগ
+      <a href="<?= htmlspecialchars($callHref) ?>" class="w-full py-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 transition flex items-center justify-center gap-2">
+        <i class="fa-solid fa-phone"></i> কাস্টমার কেয়ারে কল করুন: <?= htmlspecialchars($sitePhone ?: '01836291136') ?>
+      </a>
+      <a href="track.php?phone=<?= urlencode((string)$order['customer_phone']) ?>" class="w-full py-2.5 rounded-xl border border-slate-300 text-slate-800 text-xs font-bold hover:bg-slate-100 transition flex items-center justify-center gap-2">
+        <i class="fa-solid fa-truck-fast text-rose-600"></i> পার্সেল লাইভ ট্র্যাক করুন
       </a>
       <a href="index.php" class="w-full py-2.5 rounded-xl border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-50 transition flex items-center justify-center gap-2">
         <i class="fa-solid fa-store"></i> কেনাকাটা চালিয়ে যান

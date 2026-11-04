@@ -1,0 +1,92 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Enterprise Franchise Branch & Sub-Staff Database Schema Helper
+ * Establishes FAANG-grade multi-branch hierarchy, staff payroll & courier mapping.
+ * Strictly < 160 lines (Rule 3 Compliant).
+ *
+ * @version 1.0.0 (SemVer 2.0.0)
+ */
+class FranchiseBranchSchema
+{
+    private static bool $ensured = false;
+
+    public static function ensure(PDO $pdo): void
+    {
+        if (self::$ensured) {
+            return;
+        }
+        self::$ensured = true;
+
+        try {
+            // 1. Employees table extensions: phone, role_key, salary, mb allowance, parent partner
+            $empCols = $pdo->query("SHOW COLUMNS FROM `employees`")->fetchAll(PDO::FETCH_COLUMN) ?: [];
+            
+            if (!in_array('phone', $empCols, true)) {
+                $pdo->exec("ALTER TABLE `employees` ADD COLUMN `phone` VARCHAR(32) NULL AFTER `email`");
+            }
+            if (!in_array('role_key', $empCols, true)) {
+                $pdo->exec("ALTER TABLE `employees` ADD COLUMN `role_key` VARCHAR(32) NOT NULL DEFAULT 'order_manager' AFTER `role_id`");
+            }
+            if (!in_array('monthly_salary', $empCols, true)) {
+                $pdo->exec("ALTER TABLE `employees` ADD COLUMN `monthly_salary` DECIMAL(10,2) NOT NULL DEFAULT 0.00 AFTER `profit_share_pct`");
+            }
+            if (!in_array('mb_allowance', $empCols, true)) {
+                $pdo->exec("ALTER TABLE `employees` ADD COLUMN `mb_allowance` DECIMAL(10,2) NOT NULL DEFAULT 0.00 AFTER `monthly_salary`");
+            }
+            if (!in_array('parent_employee_id', $empCols, true)) {
+                $pdo->exec("ALTER TABLE `employees` ADD COLUMN `parent_employee_id` INT UNSIGNED NULL AFTER `mb_allowance`, ADD INDEX `idx_emp_parent` (`parent_employee_id`)");
+            }
+            if (!in_array('branch_id', $empCols, true)) {
+                $pdo->exec("ALTER TABLE `employees` ADD COLUMN `branch_id` INT NULL AFTER `parent_employee_id`, ADD INDEX `idx_emp_branch` (`branch_id`)");
+            }
+            if (!in_array('pathao_store_id', $empCols, true)) {
+                $pdo->exec("ALTER TABLE `employees` ADD COLUMN `pathao_store_id` INT NULL DEFAULT NULL AFTER `branch_id`, ADD INDEX `idx_emp_pathao_store` (`pathao_store_id`)");
+            }
+
+            // 2. Business branches table extensions: partner_employee_id, profit_share_pct
+            $branchCols = $pdo->query("SHOW COLUMNS FROM `business_branches`")->fetchAll(PDO::FETCH_COLUMN) ?: [];
+            if (!in_array('partner_employee_id', $branchCols, true)) {
+                $pdo->exec("ALTER TABLE `business_branches` ADD COLUMN `partner_employee_id` INT UNSIGNED NULL AFTER `branch_name`, ADD INDEX `idx_branch_partner` (`partner_employee_id`)");
+            }
+            if (!in_array('profit_share_pct', $branchCols, true)) {
+                $pdo->exec("ALTER TABLE `business_branches` ADD COLUMN `profit_share_pct` DECIMAL(5,2) NOT NULL DEFAULT 50.00 AFTER `partner_employee_id`");
+            }
+
+            // 3. Branch expenses table (Logs staff salary payouts, MB bills, snacks, transport)
+            $pdo->exec("CREATE TABLE IF NOT EXISTS `branch_expenses` (
+                `id` INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+                `tenant_id` INT UNSIGNED NOT NULL DEFAULT 1,
+                `branch_id` INT NULL,
+                `partner_employee_id` INT UNSIGNED NOT NULL,
+                `recipient_employee_id` INT UNSIGNED NULL,
+                `category` VARCHAR(50) NOT NULL DEFAULT 'misc',
+                `amount` DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+                `expense_date` DATE NOT NULL,
+                `payment_method` VARCHAR(32) NOT NULL DEFAULT 'cash',
+                `notes` VARCHAR(255) NULL,
+                `receipt_url` VARCHAR(255) NULL,
+                `created_by` VARCHAR(100) NOT NULL DEFAULT 'Partner',
+                `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                INDEX `idx_be_partner_date` (`partner_employee_id`, `expense_date`),
+                INDEX `idx_be_branch` (`branch_id`),
+                INDEX `idx_be_category` (`category`),
+                INDEX `idx_be_recipient` (`recipient_employee_id`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
+            // 4. Ensure orders table has courier_store_id
+            $orderCols = $pdo->query("SHOW COLUMNS FROM `orders`")->fetchAll(PDO::FETCH_COLUMN) ?: [];
+            if (!in_array('courier_store_id', $orderCols, true)) {
+                $pdo->exec("ALTER TABLE `orders` ADD COLUMN `courier_store_id` INT NULL DEFAULT NULL AFTER `branch_id`, ADD INDEX `idx_orders_courier_store` (`courier_store_id`)");
+            }
+
+            // 5. Seed mapping: ensure Partner #21 is linked to Jashore branch
+            $pdo->exec("UPDATE `business_branches` SET `partner_employee_id` = 21, `profit_share_pct` = 50.00 WHERE `id` = 1 AND (`partner_employee_id` IS NULL OR `partner_employee_id` = 0)");
+            $pdo->exec("UPDATE `employees` SET `branch_id` = 1, `pathao_store_id` = 258728, `role_key` = 'partner_admin' WHERE `id` = 21");
+
+        } catch (Throwable $e) {
+            error_log('[FranchiseBranchSchema::ensure] ' . $e->getMessage());
+        }
+    }
+}

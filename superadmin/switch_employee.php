@@ -28,7 +28,7 @@ if ($employeeId <= 0) {
     exit;
 }
 
-$stmt = $pdo->prepare('SELECT e.id, e.name, e.email, e.role_id, e.tenant_id, e.is_active, er.role_name, er.role_key FROM employees e LEFT JOIN employee_roles er ON er.id = e.role_id WHERE e.id = ? LIMIT 1');
+$stmt = $pdo->prepare('SELECT e.id, e.name, e.email, e.phone, e.avatar, e.role_id, e.tenant_id, e.is_active, er.role_name, er.role_key FROM employees e LEFT JOIN employee_roles er ON er.id = e.role_id WHERE e.id = ? LIMIT 1');
 $stmt->execute([$employeeId]);
 $employee = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -45,6 +45,8 @@ $_SESSION['employee_data'] = [
     'id'        => (int)$employee['id'],
     'name'      => (string)$employee['name'],
     'email'     => (string)$employee['email'],
+    'phone'     => (string)($employee['phone'] ?? ''),
+    'avatar'    => (string)($employee['avatar'] ?? ''),
     'role_id'   => (int)($employee['role_id'] ?? 1),
     'role_name' => (string)($employee['role_name'] ?? 'Order Manager'),
     'role_key'  => (string)($employee['role_key'] ?? 'order_manager'),

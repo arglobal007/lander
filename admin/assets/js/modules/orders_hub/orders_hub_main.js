@@ -49,8 +49,11 @@
         const highlightKpiCard = (status, isToday = false) => {
             document.querySelectorAll('.kpi-card').forEach(el => el.classList.remove('ring-2', 'ring-indigo-500', 'shadow-md', 'scale-[1.02]'));
             const st = (status === 'pending') ? 'new' : status;
-            const sel = isToday ? '.kpi-card[data-kpi-target="today"]'
-                : (st === 'all' ? '.kpi-card[data-kpi-target="all"]' : `.kpi-card[data-kpi-target="${st}"], .kpi-card[data-kpi-target="${status}"]`);
+            let sel;
+            if (st === 'new' && isToday) sel = '.kpi-card[data-kpi-target="today"]';
+            else if (st === 'new') sel = '.kpi-card[data-kpi-target="new"]';
+            else if (st === 'all') sel = '.kpi-card[data-kpi-target="all"]';
+            else sel = `.kpi-card[data-kpi-target="${st}"], .kpi-card[data-kpi-target="${status}"]`;
             document.querySelector(sel)?.classList.add('ring-2', 'ring-indigo-500', 'shadow-md', 'scale-[1.02]');
         };
 
@@ -105,7 +108,16 @@
 
         window.OrdersHub.refreshOrders = refreshOrders;
         window.refreshOrders = refreshOrders;
-        window.filterOrdersByKpi = (status, isToday = false) => window.filterByEmployeeAndStatus(0, status, isToday);
+        window.filterOrdersByKpi = (status, isToday = false) => {
+            const masterBar = document.getElementById('masterDateFilterBar');
+            let sDate = masterBar?.getAttribute('data-start') || '';
+            let eDate = masterBar?.getAttribute('data-end') || '';
+            if (isToday) {
+                sDate = getDhakaTodayStr();
+                eDate = getDhakaTodayStr();
+            }
+            window.filterByEmployeeAndStatus(0, status, isToday, sDate, eDate);
+        };
 
         window.filterByEmployeeAndStatus = (empId = 0, status = 'all', isToday = false, startDate = '', endDate = '') => {
             if (status === 'shipped' || status === 'in_transit') status = 'courier';
@@ -122,7 +134,7 @@
             if (el.endInput) el.endInput.value = endVal;
             if (el.searchInput) el.searchInput.value = '';
             Object.assign(state.filters, { employee: Number(empId || 0), status, start_date: startVal, end_date: endVal, page: 1, search: '' });
-            syncFilterInputs(); syncUrlParams(); highlightKpiCard(status, Boolean(startVal && startVal === endVal));
+            syncFilterInputs(); syncUrlParams(); highlightKpiCard(status, Boolean(isToday && status === 'new'));
             refreshOrders({ trigger: el.applyFiltersButton });
             document.getElementById('ordersFilters')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         };
@@ -162,7 +174,7 @@
         ['CourierModal', 'DrawerManager', 'ActionsManager', 'ModalManager', 'AssignmentManager'].forEach(m => window.OrdersHub[m]?.init());
 
         syncFilterInputs();
-        highlightKpiCard(state.filters.status || 'all', Boolean(state.filters.start_date && state.filters.start_date === state.filters.end_date));
+        highlightKpiCard(state.filters.status || 'all', Boolean(state.filters.status === 'new' && state.filters.start_date === getDhakaTodayStr() && state.filters.end_date === getDhakaTodayStr()));
         window.OrdersHub.TableRenderer.renderOrders();
         window.OrdersHub.TableRenderer.updateKpis();
         window.OrdersHub.TableRenderer.updatePagination();

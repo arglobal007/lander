@@ -115,9 +115,24 @@ $orderRecord = [
     'order_source' => 'website',
 ];
 
-$assignedEmpId = (int)($order['assigned_employee_id'] ?? 0);
+$lpMap = [
+    162 => '65cc69dc-2840-4b10-bd16-fe1de4d8478e', // Misty Pant Diaper
+    186 => '65cc69dc-2840-4b10-bd16-fe1de4d8478e',
+    189 => '65cc69dc-2840-4b10-bd16-fe1de4d8478e',
+    159 => 'e8238502-6679-4044-9c3e-3d33e6a84411', // TikTok Bost Pant Dp
+    400 => 'e8238502-6679-4044-9c3e-3d33e6a84411',
+];
+
+$assignedEmpId = (int)($order['assigned_employee_id'] ?? $order['assigned_employee']['id'] ?? 0);
 if ($assignedEmpId > 0 && isset($empUserMap[$assignedEmpId])) {
     $orderRecord['employee_id'] = $empUserMap[$assignedEmpId];
+}
+
+$rawLp = (int)($order['source_landing_page_id'] ?? $order['landing_page_id'] ?? 0);
+if ($rawLp > 0 && isset($lpMap[$rawLp])) {
+    $orderRecord['landing_page_id'] = $lpMap[$rawLp];
+} elseif (isset($orderRecord['employee_id']) && in_array($orderRecord['employee_id'], ['da500a5d-6d01-4507-86a0-f9a3ea1d82ee', '96b7c2aa-bd9b-4de1-bbc1-20a86ec705fe'])) {
+    $orderRecord['landing_page_id'] = '65cc69dc-2840-4b10-bd16-fe1de4d8478e';
 }
 
 if (!empty($order['order_date'])) {

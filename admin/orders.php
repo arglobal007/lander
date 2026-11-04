@@ -43,6 +43,19 @@ $empRange = (string)($_GET['range'] ?? ($_GET['emp_range'] ?? 'today'));
 $empStart = !empty($_GET['start_date']) ? (string)$_GET['start_date'] : (!empty($_GET['emp_start']) ? (string)$_GET['emp_start'] : null);
 $empEnd = !empty($_GET['end_date']) ? (string)$_GET['end_date'] : (!empty($_GET['emp_end']) ? (string)$_GET['emp_end'] : null);
 
+$dhakaTz = new DateTimeZone('Asia/Dhaka');
+if ($empRange === 'yesterday' && empty($empStart)) {
+    $empStart = (new DateTime('yesterday', $dhakaTz))->format('Y-m-d');
+    $empEnd = $empStart;
+    $_GET['start_date'] = $empStart;
+    $_GET['end_date'] = $empEnd;
+} elseif ($empRange === '7days' && empty($empStart)) {
+    $empEnd = (new DateTime('now', $dhakaTz))->format('Y-m-d');
+    $empStart = (new DateTime('-6 days', $dhakaTz))->format('Y-m-d');
+    $_GET['start_date'] = $empStart;
+    $_GET['end_date'] = $empEnd;
+}
+
 $liveKpis = OrderHubBootstrapHelper::getLiveKpis($pdo, $activeTenantId, $empStart, $empEnd);
 $employeeBreakdown = OrderEmployeeBreakdownService::getEmployeeBreakdown($pdo, $activeTenantId, $empRange, $empStart, $empEnd);
 

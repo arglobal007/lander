@@ -15,6 +15,7 @@ function openAdminEditOrderModal(orderId) {
     $('adminEditOrderSubtitle').textContent = 'Loading order data...';
     $('adminEditProductRows').innerHTML = '<div class="text-center py-4 text-slate-400"><i class="fa-solid fa-spinner fa-spin mr-1"></i> Loading items...</div>';
     modal.classList.remove('hidden');
+    modal.classList.add('flex');
 
     const csrf = document.querySelector('meta[name="csrf-token"]')?.content || (window._adminCsrfToken || '');
     fetch('orders_api.php', {
@@ -71,7 +72,11 @@ function openAdminEditOrderModal(orderId) {
 }
 
 function closeAdminEditModal() {
-    $('adminOrderEditModal')?.classList.add('hidden');
+    const modal = $('adminOrderEditModal');
+    if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }
     window._currentAdminEditingOrder = null;
 }
 

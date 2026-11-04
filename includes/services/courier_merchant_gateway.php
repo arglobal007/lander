@@ -178,11 +178,30 @@ class CourierMerchantGateway
         }
     }
 
-    public static function trackConsignment(string $cid, int $tenantId = 1): array
+    public static function trackConsignment(string $cid, int $tenantId = 1, ?string $provider = null): array
     {
         $cid = trim($cid);
         CourierHelper::set_tenant_override($tenantId);
         try {
+            $isSteadfast = ($provider === 'steadfast') || (empty($provider) && (is_numeric($cid) && strlen($cid) <= 12));
+            if ($isSteadfast) {
+                require_once __DIR__ . '/../../admin/includes/courier/Steadfast.php';
+                $res = SteadfastCourier::get_status_by_cid($cid);
+                if (empty($res['status']) || (int)$res['status'] !== 200) {
+                    $res = SteadfastCourier::get_status_by_tracking_code($cid);
+                }
+                $st = strtolower((string)($res['delivery_status'] ?? $res['status'] ?? 'in_transit'));
+                $isDel = str_contains($st, 'deliver');
+                $stages = [
+                    ['title' => 'অর্ডার গৃহীত (Steadfast Packzy)', 'status' => 'completed', 'time' => $res['created_at'] ?? 'সফলভাবে তৈরি'],
+                    ['title' => 'রাইডার পিকআপ ও সর্টিং', 'status' => 'completed', 'time' => 'হাব সর্টিং সম্পন্ন'],
+                    ['title' => 'গন্তব্য হাবে ট্রানজিট', 'status' => in_array($st, ['delivered', 'in_transit']) ? 'completed' : 'active', 'time' => 'চলমান'],
+                    ['title' => 'ডেলিভারির জন্য বের হয়েছে', 'status' => $isDel ? 'completed' : 'pending', 'time' => 'লাস্ট মাইল রাইডার'],
+                    ['title' => 'সফল ডেলিভারি ও COD', 'status' => $isDel ? 'completed' : 'pending', 'time' => $isDel ? 'ডেলিভার্ড' : 'অপেক্ষমাণ'],
+                ];
+                return ['success' => true, 'provider' => 'steadfast', 'consignment_id' => $cid, 'data' => $res, 'timeline' => $stages];
+            }
+
             $res = PathaoCourier::get_order_status($cid);
             $data = $res['data'] ?? [];
             $isDelivered = ($data['order_status'] ?? '') === 'Delivered';
@@ -195,7 +214,7 @@ class CourierMerchantGateway
                 ['title' => 'সফল ডেলিভারি ও COD', 'status' => $isDelivered ? 'completed' : 'pending', 'time' => $isDelivered ? 'ডেলিভার্ড' : 'অপেক্ষমাণ'],
             ];
 
-            return ['success' => true, 'consignment_id' => $cid, 'data' => $data, 'timeline' => $stages];
+            return ['success' => true, 'provider' => 'pathao', 'consignment_id' => $cid, 'data' => $data, 'timeline' => $stages];
         } finally {
             CourierHelper::set_tenant_override(null);
         }

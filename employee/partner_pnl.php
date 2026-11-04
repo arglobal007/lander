@@ -88,6 +88,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($mid > 0 && PartnerProfitService::deleteTeamMember($pdo, $employeeId, $mid)) {
             $flash = 'কর্মচারী টিম থেকে অপসারিত হয়েছে।';
         }
+    } elseif ($action === 'reset_staff_password') {
+        $stId = (int)($_POST['staff_id'] ?? 0);
+        $res = BranchStaffService::resetStaffPassword($pdo, $employeeId, $stId, null, false);
+        $flash = $res['message'] ?? 'পাসওয়ার্ড রিসেট হয়েছে!';
+        if (!empty($res['whatsapp_link'])) $_SESSION['staff_password_wa'] = $res;
     }
 }
 
@@ -155,6 +160,21 @@ $pageTitle = 'পার্টনার লাভ-ক্ষতি ড্যাশ
                 <div class="mb-4 bg-emerald-500 text-white rounded-2xl p-3 px-4 text-xs font-bold shadow-xs flex items-center justify-between">
                     <span><i class="fa-solid fa-circle-check mr-2"></i><?= htmlspecialchars($flash) ?></span>
                     <button type="button" onclick="this.parentElement.remove()" class="text-white/80 hover:text-white">&times;</button>
+                </div>
+            <?php endif; ?>
+
+            <?php if (!empty($_SESSION['staff_password_wa'])): $swa = $_SESSION['staff_password_wa']; unset($_SESSION['staff_password_wa']); ?>
+                <div class="mb-4 bg-gradient-to-r from-emerald-600 to-teal-700 text-white rounded-2xl p-4 shadow-lg flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <div>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-white/20 uppercase tracking-wider">🔑 নতুন পাসওয়ার্ড জেনারেট হয়েছে!</span>
+                        <h4 class="text-sm font-black mt-1"><?= htmlspecialchars($swa['staff_name']) ?> (ফোন: <?= htmlspecialchars($swa['staff_phone']) ?>)</h4>
+                        <p class="text-xs text-emerald-100 font-mono mt-0.5">নতুন পাসওয়ার্ড: <?= htmlspecialchars($swa['password']) ?></p>
+                    </div>
+                    <?php if (!empty($swa['whatsapp_link'])): ?>
+                        <a href="<?= htmlspecialchars($swa['whatsapp_link']) ?>" target="_blank" class="px-4 py-2 rounded-xl bg-white text-emerald-800 font-black text-xs shadow hover:bg-emerald-50 transition flex items-center gap-1.5 shrink-0">
+                            <i class="fa-brands fa-whatsapp text-base text-emerald-600"></i> হোয়াটসঅ্যাপে নতুন পাসওয়ার্ড পাঠান
+                        </a>
+                    <?php endif; ?>
                 </div>
             <?php endif; ?>
 

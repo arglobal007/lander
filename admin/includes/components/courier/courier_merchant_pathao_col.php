@@ -62,6 +62,7 @@ $hubId = (int)($ptSnapshot['hub_id'] ?? 67);
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <!-- Left Column: Order Insight Donut + COD Earnings + Deliveries List (8 cols) -->
         <div class="lg:col-span-8 space-y-6">
+            <?php include __DIR__ . '/pathao_pending_actions.php'; ?>
             <?php include __DIR__ . '/pathao_donut_insight.php'; ?>
             <?php include __DIR__ . '/pathao_cod_earnings.php'; ?>
             <?php include __DIR__ . '/pathao_deliveries_table.php'; ?>

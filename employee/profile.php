@@ -43,7 +43,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($action === 'update_profile') {
             $data = ['name' => trim((string)($_POST['name'] ?? '')), 'email' => trim((string)($_POST['email'] ?? '')), 'phone' => trim((string)($_POST['phone'] ?? ''))];
             $avatarFile = !empty($_FILES['avatar']['name']) ? $_FILES['avatar'] : null;
-            $res = $profileService->updateProfile($employeeId, $data, $avatarFile);
+            $avatarBase64 = !empty($_POST['avatar_base64']) ? trim((string)$_POST['avatar_base64']) : null;
+            $res = $profileService->updateProfile($employeeId, $data, $avatarFile, $avatarBase64);
             $res['success'] ? ($successMsg = $res['message']) : ($errorMsg = $res['message']);
         } elseif ($action === 'change_password') {
             $res = $profileService->changePassword($employeeId, (string)($_POST['current_password'] ?? ''), (string)($_POST['new_password'] ?? ''), (string)($_POST['confirm_password'] ?? ''));
@@ -136,6 +137,7 @@ $empInitials = mb_substr($profile['name'] ?? 'E', 0, 2, 'UTF-8');
                     <form method="POST" enctype="multipart/form-data" class="space-y-3.5 text-xs">
                         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>">
                         <input type="hidden" name="action" value="update_profile">
+                        <input type="hidden" id="avatarBase64Input" name="avatar_base64" value="">
 
                         <div>
                             <label for="avatarInput" class="block font-bold text-gray-700 dark:text-gray-300 mb-1.5">প্রোফাইল পিকচার (Avatar):</label>
@@ -182,12 +184,45 @@ $empInitials = mb_substr($profile['name'] ?? 'E', 0, 2, 'UTF-8');
     <script>
     function previewAvatar(input) {
         if (input.files && input.files[0]) {
+            const file = input.files[0];
             const reader = new FileReader();
             reader.onload = e => {
-                const p = document.getElementById('avatarPreviewImg'), h = document.getElementById('profileHeaderAvatar');
-                if (p) p.src = e.target.result; if (h) h.src = e.target.result;
+                const img = new Image();
+                img.onload = () => {
+                    const size = 400;
+                    const canvas = document.createElement('canvas');
+                    canvas.width = size; canvas.height = size;
+                    const ctx = canvas.getContext('2d');
+                    let sw, sh, sx, sy;
+                    if (img.width > img.height) {
+                        sh = img.height; sw = img.height;
+                        sx = (img.width - img.height) / 2; sy = 0;
+                    } else {
+                        sw = img.width; sh = img.width;
+                        sx = 0; sy = (img.height - img.width) / 2;
+                    }
+                    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, size, size);
+                    const compressed = canvas.toDataURL('image/jpeg', 0.88);
+                    const b64Input = document.getElementById('avatarBase64Input');
+                    if (b64Input) b64Input.value = compressed;
+
+                    const p = document.getElementById('avatarPreviewImg');
+                    if (p) p.src = compressed;
+
+                    let h = document.getElementById('profileHeaderAvatar');
+                    const fallback = document.getElementById('profileHeaderAvatarFallback');
+                    if (!h && fallback && fallback.parentNode) {
+                        h = document.createElement('img');
+                        h.id = 'profileHeaderAvatar';
+                        h.className = 'w-full h-full object-cover';
+                        h.alt = 'Avatar';
+                        fallback.parentNode.replaceChild(h, fallback);
+                    }
+                    if (h) h.src = compressed;
+                };
+                img.src = e.target.result;
             };
-            reader.readAsDataURL(input.files[0]);
+            reader.readAsDataURL(file);
         }
     }
     </script>

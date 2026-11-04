@@ -90,6 +90,12 @@ try {
             echo json_encode(['success' => true, 'claim_note' => $note, 'remittance' => $row], JSON_UNESCAPED_UNICODE);
             break;
 
+        case 'branch_breakdown':
+            $remitId = (int)($_GET['remittance_id'] ?? $_POST['remittance_id'] ?? 0);
+            $breakdown = CourierRemittanceService::getRemittanceBranchBreakdown($pdo, $remitId, $tenantId);
+            echo json_encode(['success' => true, 'breakdown' => $breakdown], JSON_UNESCAPED_UNICODE);
+            break;
+
         default:
             http_response_code(400);
             echo json_encode(['success' => false, 'error' => 'অকার্যকর অ্যাকশন'], JSON_UNESCAPED_UNICODE);

@@ -47,6 +47,7 @@ $tab = $currentTab ?? 'all';
                     $waPhone = str_starts_with($cleanPhone, '88') ? $cleanPhone : ('88' . $cleanPhone);
                     $trackUrl = 'https://khajurabazar.store/track.php?q=' . urlencode((string)($p['order_number'] ?: $phone));
                     $riderPhone = trim((string)($p['rider_phone'] ?? ''));
+                    $riderName = trim((string)($p['rider_name'] ?? ''));
                     $cleanRiderPhone = preg_replace('/\D+/', '', $riderPhone);
                     $waRiderPhone = str_starts_with($cleanRiderPhone, '88') ? $cleanRiderPhone : ('88' . $cleanRiderPhone);
                 ?>

@@ -26,6 +26,7 @@ require_once __DIR__ . '/../helpers/order_format_helper.php';
             $waPhone = str_starts_with($cleanPhone, '88') ? $cleanPhone : ('88' . $cleanPhone);
             $trackUrl = 'https://khajurabazar.store/track.php?q=' . urlencode((string)($p['order_number'] ?: $cleanPhone));
             $riderPhone = trim((string)($p['rider_phone'] ?? ''));
+            $riderName = trim((string)($p['rider_name'] ?? ''));
             $cleanRiderPhone = employee_clean_phone($riderPhone);
             $waRiderPhone = str_starts_with($cleanRiderPhone, '88') ? $cleanRiderPhone : ('88' . $cleanRiderPhone);
 
@@ -125,6 +126,12 @@ require_once __DIR__ . '/../helpers/order_format_helper.php';
 
             <!-- 5. Rider Communication Box -->
             <div class="p-2 rounded-xl border border-indigo-100 dark:border-slate-800 bg-indigo-50/30 dark:bg-slate-800/40">
+                <?php if (!empty($riderName)): ?>
+                <div class="flex items-center gap-1.5 mb-1.5 text-[11px] font-bold text-indigo-700 dark:text-indigo-300">
+                    <i class="fas fa-motorcycle text-indigo-500 text-xs"></i>
+                    <span><?= htmlspecialchars($riderName) ?></span>
+                </div>
+                <?php endif; ?>
                 <div class="flex items-center gap-1.5">
                     <div class="relative flex-1">
                         <label for="mob_rider_phone_<?= $oid ?>" class="sr-only">রাইডারের মোবাইল নং #<?= $oid ?></label>

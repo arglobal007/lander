@@ -46,6 +46,13 @@
             if (!normalized.length) return 0;
 
             const idSet = new Set(normalized), beforeCount = state.orders.length;
+            const deletedOrders = state.orders.filter((order) => idSet.has(Number(order.id)));
+            const deletedPhones = new Set();
+            deletedOrders.forEach((o) => {
+                const digits = String(o.customer_phone || '').replace(/\D+/g, '');
+                if (digits.length >= 10) deletedPhones.add(digits.slice(-10));
+            });
+
             state.orders.forEach((order) => {
                 if (idSet.has(Number(order.id))) {
                     const st = (order.status || '').toLowerCase();
@@ -57,6 +64,30 @@
 
             state.orders = state.orders.filter((order) => !idSet.has(Number(order.id)));
             normalized.forEach((id) => state.selected.delete(String(id)));
+
+            // Zero-latency update: clear duplicate badge on remaining order if companion orders were deleted
+            if (deletedPhones.size > 0) {
+                const remainingCounts = {};
+                state.orders.forEach((o) => {
+                    const d = String(o.customer_phone || '').replace(/\D+/g, '');
+                    const p10 = d.length >= 10 ? d.slice(-10) : d;
+                    if (deletedPhones.has(p10)) remainingCounts[p10] = (remainingCounts[p10] || 0) + 1;
+                });
+                state.orders.forEach((o) => {
+                    const d = String(o.customer_phone || '').replace(/\D+/g, '');
+                    const p10 = d.length >= 10 ? d.slice(-10) : d;
+                    if (deletedPhones.has(p10)) {
+                        const rem = remainingCounts[p10] || 0;
+                        if (rem <= 1) {
+                            o.is_duplicate = false;
+                            o.duplicate_count = rem;
+                        } else {
+                            o.duplicate_count = rem;
+                        }
+                    }
+                });
+            }
+
             window.OrdersHub.TableRenderer.renderOrders();
             this.updateBulkButtons();
 

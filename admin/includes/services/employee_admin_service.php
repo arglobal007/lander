@@ -90,7 +90,7 @@ class EmployeeAdminService
      */
     public static function getEmployeesList(PDO $pdo, int $tenantId): array
     {
-        $sql = "SELECT e.id, e.name, e.email, e.created_at, COALESCE(er.role_key, '') AS role,
+        $sql = "SELECT e.id, e.name, e.email, e.phone, e.avatar, e.is_partner, e.profit_share_pct, e.pathao_store_id, e.branch_id, e.created_at, COALESCE(er.role_key, '') AS role,
                        COALESCE(lp_summary.landing_page_titles, '') AS landing_page_titles
                 FROM employees AS e
                 LEFT JOIN employee_roles AS er ON er.id = e.role_id
@@ -110,11 +110,19 @@ class EmployeeAdminService
             foreach ($rows as $r) {
                 $rawTitles = (string)($r['landing_page_titles'] ?? '');
                 $titles = $rawTitles !== '' ? array_values(array_filter(array_map('trim', explode('||', $rawTitles)))) : [];
+                $rawAvatar = (string)($r['avatar'] ?? '');
+                $avatarUrl = ($rawAvatar !== '') ? (preg_match('#^(https?:)?//#i', $rawAvatar) ? $rawAvatar : '/' . ltrim($rawAvatar, '/')) : '';
                 $result[] = [
                     'id' => (int)$r['id'],
                     'name' => $r['name'],
                     'email' => $r['email'],
+                    'phone' => (string)($r['phone'] ?? ''),
+                    'avatar' => $avatarUrl,
                     'role' => $r['role'],
+                    'is_partner' => (int)($r['is_partner'] ?? 0),
+                    'profit_share_pct' => (float)($r['profit_share_pct'] ?? 50.00),
+                    'pathao_store_id' => (int)($r['pathao_store_id'] ?? 0),
+                    'branch_id' => (int)($r['branch_id'] ?? 0),
                     'created_at' => $r['created_at'],
                     'landing_pages' => array_map(static fn($t) => ['title' => $t], $titles),
                 ];
@@ -147,10 +155,27 @@ class EmployeeAdminService
             $chk->execute(['email' => $payload['email'], 'tid' => $tenantId]);
             if ((int)$chk->fetchColumn() > 0) throw new RuntimeException('Another employee in this store already uses that email address.');
 
-            $ins = $pdo->prepare('INSERT INTO employees (tenant_id, name, email, password_hash, role_id) VALUES (:tid, :name, :email, :pwd, :rid)');
-            $ins->execute(['tid' => $tenantId, 'name' => $payload['name'], 'email' => $payload['email'], 'pwd' => $payload['password_hash'], 'rid' => $payload['role_id']]);
+            $isP = !empty($payload['is_partner']) ? 1 : 0;
+            $share = !empty($payload['profit_share_pct']) ? (float)$payload['profit_share_pct'] : 50.00;
+            $pStore = !empty($payload['pathao_store_id']) ? (int)$payload['pathao_store_id'] : null;
+            $brId = null;
+            if ($pStore) {
+                $brStmt = $pdo->prepare("SELECT id FROM business_branches WHERE pathao_store_id = ? LIMIT 1");
+                $brStmt->execute([$pStore]);
+                $brId = $brStmt->fetchColumn() ?: null;
+            }
+
+            $phone = !empty($payload['phone']) ? trim((string)$payload['phone']) : null;
+            $ins = $pdo->prepare('INSERT INTO employees (tenant_id, name, email, phone, password_hash, role_id, is_partner, profit_share_pct, pathao_store_id, branch_id) VALUES (:tid, :name, :email, :phone, :pwd, :rid, :is_p, :share, :pstore, :brid)');
+            $ins->execute(['tid' => $tenantId, 'name' => $payload['name'], 'email' => $payload['email'], 'phone' => $phone, 'pwd' => $payload['password_hash'], 'rid' => $payload['role_id'], 'is_p' => $isP, 'share' => $share, 'pstore' => $pStore, 'brid' => $brId]);
             $empId = (int)$pdo->lastInsertId();
             self::syncLandingPages($pdo, $empId, $payload['landing_page_ids'], $tenantId);
+
+            if ($isP === 1) {
+                require_once dirname(__DIR__, 3) . '/includes/services/partner_deal_service.php';
+                PartnerDealService::recordNewDeal($pdo, $empId, $share, date('Y-m-d'), $payload['deal_notes'] ?? 'Initial Franchise Deal', 'Admin', $tenantId);
+            }
+
             $pdo->commit();
         } catch (Throwable $e) {
             if ($pdo->inTransaction()) $pdo->rollBack();
@@ -169,15 +194,45 @@ class EmployeeAdminService
             $chk->execute(['email' => $payload['email'], 'id' => $empId, 'tid' => $tenantId]);
             if ((int)$chk->fetchColumn() > 0) throw new RuntimeException('Another employee in this store already uses that email address.');
 
+            $isP = !empty($payload['is_partner']) ? 1 : 0;
+            $share = !empty($payload['profit_share_pct']) ? (float)$payload['profit_share_pct'] : 50.00;
+            $pStore = !empty($payload['pathao_store_id']) ? (int)$payload['pathao_store_id'] : null;
+            $brId = null;
+            if ($pStore) {
+                $brStmt = $pdo->prepare("SELECT id FROM business_branches WHERE pathao_store_id = ? LIMIT 1");
+                $brStmt->execute([$pStore]);
+                $brId = $brStmt->fetchColumn() ?: null;
+            }
+
+            $hasPhone = array_key_exists('phone', $payload);
+            $phone = $hasPhone ? trim((string)$payload['phone']) : null;
+
             if (!empty($payload['password_hash'])) {
-                $upd = $pdo->prepare('UPDATE employees SET name = :name, email = :email, role_id = :rid, password_hash = :pwd WHERE id = :id AND tenant_id = :tid');
-                $upd->execute(['name' => $payload['name'], 'email' => $payload['email'], 'rid' => $payload['role_id'], 'pwd' => $payload['password_hash'], 'id' => $empId, 'tid' => $tenantId]);
+                $sql = $hasPhone
+                    ? 'UPDATE employees SET name = :name, email = :email, phone = :phone, role_id = :rid, password_hash = :pwd, is_partner = :is_p, profit_share_pct = :share, pathao_store_id = :pstore, branch_id = :brid WHERE id = :id AND tenant_id = :tid'
+                    : 'UPDATE employees SET name = :name, email = :email, role_id = :rid, password_hash = :pwd, is_partner = :is_p, profit_share_pct = :share, pathao_store_id = :pstore, branch_id = :brid WHERE id = :id AND tenant_id = :tid';
+                $params = ['name' => $payload['name'], 'email' => $payload['email'], 'rid' => $payload['role_id'], 'pwd' => $payload['password_hash'], 'is_p' => $isP, 'share' => $share, 'pstore' => $pStore, 'brid' => $brId, 'id' => $empId, 'tid' => $tenantId];
+                if ($hasPhone) $params['phone'] = $phone;
+                $pdo->prepare($sql)->execute($params);
             } else {
-                $upd = $pdo->prepare('UPDATE employees SET name = :name, email = :email, role_id = :rid WHERE id = :id AND tenant_id = :tid');
-                $upd->execute(['name' => $payload['name'], 'email' => $payload['email'], 'rid' => $payload['role_id'], 'id' => $empId, 'tid' => $tenantId]);
+                $sql = $hasPhone
+                    ? 'UPDATE employees SET name = :name, email = :email, phone = :phone, role_id = :rid, is_partner = :is_p, profit_share_pct = :share, pathao_store_id = :pstore, branch_id = :brid WHERE id = :id AND tenant_id = :tid'
+                    : 'UPDATE employees SET name = :name, email = :email, role_id = :rid, is_partner = :is_p, profit_share_pct = :share, pathao_store_id = :pstore, branch_id = :brid WHERE id = :id AND tenant_id = :tid';
+                $params = ['name' => $payload['name'], 'email' => $payload['email'], 'rid' => $payload['role_id'], 'is_p' => $isP, 'share' => $share, 'pstore' => $pStore, 'brid' => $brId, 'id' => $empId, 'tid' => $tenantId];
+                if ($hasPhone) $params['phone'] = $phone;
+                $pdo->prepare($sql)->execute($params);
             }
 
             self::syncLandingPages($pdo, $empId, $payload['landing_page_ids'], $tenantId);
+
+            if ($isP === 1) {
+                require_once dirname(__DIR__, 3) . '/includes/services/partner_deal_service.php';
+                $currDealPct = PartnerDealService::getActiveProfitSharePct($pdo, $empId, date('Y-m-d'));
+                if (abs($currDealPct - $share) > 0.01) {
+                    PartnerDealService::recordNewDeal($pdo, $empId, $share, date('Y-m-d'), $payload['deal_notes'] ?? 'Updated Franchise Deal', 'Admin', $tenantId);
+                }
+            }
+
             $pdo->commit();
         } catch (Throwable $e) {
             if ($pdo->inTransaction()) $pdo->rollBack();

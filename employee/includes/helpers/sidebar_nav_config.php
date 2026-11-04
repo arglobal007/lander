@@ -14,72 +14,77 @@ declare(strict_types=1);
  */
 function employee_get_sidebar_nav_sections(string $currentScript, string $currentQuery, string $currentTab, ?array $csSummary): array
 {
-    return [
-        'sec_dashboard' => [
-            'title' => 'ড্যাশবোর্ড ও ওভারভিউ',
-            'items' => [
-                [
-                    'label' => 'ড্যাশবোর্ড',
-                    'i18n'  => 'dashboard',
-                    'icon'  => 'fas fa-house',
-                    'href'  => 'dashboard.php',
-                    'active'=> ($currentScript === 'dashboard.php'),
-                    'color' => 'text-orange-600',
-                ],
-            ]
+    $emp = baby_katha_current_employee() ?? [];
+    $isPartner = !empty($emp['is_partner']) || (($emp['role_key'] ?? '') === 'owner') || ((int)($emp['role_id'] ?? 0) === 99) || !empty($_SESSION['admin_impersonating']);
+
+    $orderItems = [
+        [
+            'label' => 'অল অর্ডার',
+            'i18n'  => 'all_orders',
+            'icon'  => 'fas fa-boxes-stacked',
+            'href'  => 'orders.php',
+            'active'=> ($currentScript === 'orders.php' && !str_contains($currentQuery, 'tab=bulk')),
+            'color' => 'text-indigo-600',
         ],
+    ];
+
+    if ($isPartner) {
+        $orderItems[] = [
+            'label' => 'পার্টনার লাভ-ক্ষতি (P&L)',
+            'i18n'  => 'partner_pnl',
+            'icon'  => 'fas fa-handshake',
+            'href'  => 'partner_pnl.php',
+            'active'=> ($currentScript === 'partner_pnl.php'),
+            'color' => 'text-amber-600',
+        ];
+    }
+
+    $orderItems[] = [
+        'label' => 'মাই কুরিয়ার হাব',
+        'i18n'  => 'my_courier',
+        'icon'  => 'fas fa-truck-fast',
+        'href'  => 'courier.php',
+        'active'=> ($currentScript === 'courier.php'),
+        'color' => 'text-blue-600',
+        'submenu' => [
+            ['label' => 'সকল পার্সেল ও অর্ডার', 'i18n' => 'all_parcels', 'icon' => 'fas fa-boxes-stacked', 'href' => 'courier.php?tab=all', 'active' => ($currentScript === 'courier.php' && ($currentTab === 'all' || $currentTab === '')), 'color' => 'text-slate-700', 'badge' => (int)($csSummary['all_count'] ?? 0), 'badge_class' => 'px-1.5 py-0.2 rounded-full text-[9px] font-black bg-slate-900 text-white'],
+            ['label' => 'বুকিং বাকি (নতুন)', 'i18n' => 'ready_booking', 'icon' => 'fas fa-boxes-packing', 'href' => 'courier.php?tab=ready', 'active' => ($currentScript === 'courier.php' && $currentTab === 'ready'), 'color' => 'text-purple-600', 'badge' => (int)($csSummary['ready_count'] ?? 0), 'badge_class' => 'px-1.5 py-0.2 rounded-full text-[9px] font-black bg-purple-100 text-purple-900'],
+            ['label' => 'ইন-ট্রানজিট (পথে আছে)', 'i18n' => 'in_transit', 'icon' => 'fas fa-truck-moving', 'href' => 'courier.php?tab=transit', 'active' => ($currentScript === 'courier.php' && $currentTab === 'transit'), 'color' => 'text-cyan-600', 'badge' => (int)($csSummary['transit_count'] ?? 0), 'badge_class' => 'px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-cyan-100 text-cyan-800'],
+            ['label' => '১ম ডেলিভারি চেষ্টা', 'i18n' => 'attempt_1', 'icon' => 'fas fa-bullseye', 'href' => 'courier.php?tab=attempt_1', 'active' => ($currentScript === 'courier.php' && $currentTab === 'attempt_1'), 'color' => 'text-blue-500', 'badge' => (int)($csSummary['attempt_1_count'] ?? 0), 'badge_class' => 'px-1.5 py-0.2 rounded-full text-[9px] font-black bg-blue-100 text-blue-800'],
+            ['label' => '২য় ডেলিভারি চেষ্টা (আর্জেন্ট)', 'i18n' => 'attempt_2', 'icon' => 'fas fa-triangle-exclamation', 'href' => 'courier.php?tab=attempt_2', 'active' => ($currentScript === 'courier.php' && $currentTab === 'attempt_2'), 'color' => 'text-amber-500', 'badge' => (int)($csSummary['attempt_2_count'] ?? 0), 'badge_class' => 'px-1.5 py-0.2 rounded-full text-[9px] font-black bg-amber-100 text-amber-900'],
+            ['label' => '৩য়+ ডেলিভারি চেষ্টা (রিটার্ন রিস্ক)', 'i18n' => 'attempt_3', 'icon' => 'fas fa-bell', 'href' => 'courier.php?tab=attempt_3', 'active' => ($currentScript === 'courier.php' && $currentTab === 'attempt_3'), 'color' => 'text-rose-500', 'badge' => (int)($csSummary['attempt_3_count'] ?? 0), 'badge_class' => 'px-1.5 py-0.2 rounded-full text-[9px] font-black bg-rose-500 text-white animate-pulse'],
+        ]
+    ];
+
+    $orderItems[] = [
+        'label' => 'ডেইলি ডেস্ক',
+        'i18n'  => 'daily_desk',
+        'icon'  => 'fas fa-clipboard-check',
+        'href'  => 'daily_desk.php',
+        'active'=> ($currentScript === 'daily_desk.php'),
+        'color' => 'text-emerald-600',
+    ];
+    $orderItems[] = [
+        'label' => 'ফলোআপ ডেস্ক',
+        'i18n'  => 'followup_desk',
+        'icon'  => 'fas fa-phone-volume',
+        'href'  => 'followups.php',
+        'active'=> ($currentScript === 'followups.php'),
+        'color' => 'text-purple-600',
+    ];
+    $orderItems[] = [
+        'label' => 'মেগা পেস্ট (বাল্ক)',
+        'i18n'  => 'mega_paste',
+        'icon'  => 'fas fa-bolt',
+        'href'  => 'bulk_orders.php?tab=bulk',
+        'active'=> ($currentScript === 'bulk_orders.php'),
+        'color' => 'text-rose-600',
+    ];
+
+    return [
         'sec_orders' => [
-            'title' => 'অর্ডার ও ফুলফিলমেন্ট',
-            'items' => [
-                [
-                    'label' => 'অল অর্ডার',
-                    'i18n'  => 'all_orders',
-                    'icon'  => 'fas fa-boxes-stacked',
-                    'href'  => 'orders.php',
-                    'active'=> ($currentScript === 'orders.php' && !str_contains($currentQuery, 'tab=bulk')),
-                    'color' => 'text-indigo-600',
-                ],
-                [
-                    'label' => 'মাই কুরিয়ার হাব',
-                    'i18n'  => 'my_courier',
-                    'icon'  => 'fas fa-truck-fast',
-                    'href'  => 'courier.php',
-                    'active'=> ($currentScript === 'courier.php'),
-                    'color' => 'text-blue-600',
-                    'submenu' => [
-                        ['label' => 'সকল পার্সেল ও অর্ডার', 'i18n' => 'all_parcels', 'icon' => 'fas fa-boxes-stacked', 'href' => 'courier.php?tab=all', 'active' => ($currentScript === 'courier.php' && ($currentTab === 'all' || $currentTab === '')), 'color' => 'text-slate-700', 'badge' => (int)($csSummary['all_count'] ?? 0), 'badge_class' => 'px-1.5 py-0.2 rounded-full text-[9px] font-black bg-slate-900 text-white'],
-                        ['label' => 'বুকিং বাকি (নতুন)', 'i18n' => 'ready_booking', 'icon' => 'fas fa-boxes-packing', 'href' => 'courier.php?tab=ready', 'active' => ($currentScript === 'courier.php' && $currentTab === 'ready'), 'color' => 'text-purple-600', 'badge' => (int)($csSummary['ready_count'] ?? 0), 'badge_class' => 'px-1.5 py-0.2 rounded-full text-[9px] font-black bg-purple-100 text-purple-900'],
-                        ['label' => 'ইন-ট্রানজিট (পথে আছে)', 'i18n' => 'in_transit', 'icon' => 'fas fa-truck-moving', 'href' => 'courier.php?tab=transit', 'active' => ($currentScript === 'courier.php' && $currentTab === 'transit'), 'color' => 'text-cyan-600', 'badge' => (int)($csSummary['transit_count'] ?? 0), 'badge_class' => 'px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-cyan-100 text-cyan-800'],
-                        ['label' => '১ম অ্যাটেমপ্ট', 'i18n' => 'attempt_1', 'icon' => 'fas fa-bullseye', 'href' => 'courier.php?tab=attempt_1', 'active' => ($currentScript === 'courier.php' && $currentTab === 'attempt_1'), 'color' => 'text-blue-500', 'badge' => (int)($csSummary['attempt_1_count'] ?? 0), 'badge_class' => 'px-1.5 py-0.2 rounded-full text-[9px] font-black bg-blue-100 text-blue-800'],
-                        ['label' => '২য় অ্যাটেমপ্ট (আর্জেন্ট)', 'i18n' => 'attempt_2', 'icon' => 'fas fa-triangle-exclamation', 'href' => 'courier.php?tab=attempt_2', 'active' => ($currentScript === 'courier.php' && $currentTab === 'attempt_2'), 'color' => 'text-amber-500', 'badge' => (int)($csSummary['attempt_2_count'] ?? 0), 'badge_class' => 'px-1.5 py-0.2 rounded-full text-[9px] font-black bg-amber-100 text-amber-900'],
-                        ['label' => '৩য়+ অ্যাটেমপ্ট (রিটার্ন রিস্ক)', 'i18n' => 'attempt_3', 'icon' => 'fas fa-bell', 'href' => 'courier.php?tab=attempt_3', 'active' => ($currentScript === 'courier.php' && $currentTab === 'attempt_3'), 'color' => 'text-rose-500', 'badge' => (int)($csSummary['attempt_3_count'] ?? 0), 'badge_class' => 'px-1.5 py-0.2 rounded-full text-[9px] font-black bg-rose-500 text-white animate-pulse'],
-                    ]
-                ],
-                [
-                    'label' => 'ডেইলি ডেস্ক',
-                    'i18n'  => 'daily_desk',
-                    'icon'  => 'fas fa-clipboard-check',
-                    'href'  => 'daily_desk.php',
-                    'active'=> ($currentScript === 'daily_desk.php'),
-                    'color' => 'text-emerald-600',
-                ],
-                [
-                    'label' => 'ফলোআপ ডেস্ক',
-                    'i18n'  => 'followup_desk',
-                    'icon'  => 'fas fa-phone-volume',
-                    'href'  => 'followups.php',
-                    'active'=> ($currentScript === 'followups.php'),
-                    'color' => 'text-purple-600',
-                ],
-                [
-                    'label' => 'মেগা পেস্ট (বাল্ক)',
-                    'i18n'  => 'mega_paste',
-                    'icon'  => 'fas fa-bolt',
-                    'href'  => 'bulk_orders.php?tab=bulk',
-                    'active'=> ($currentScript === 'bulk_orders.php'),
-                    'color' => 'text-rose-600',
-                ],
-            ]
+            'title' => 'অর্ডার ও কুরিয়ার ম্যানেজমেন্ট',
+            'items' => $orderItems,
         ],
         'sec_support' => [
             'title' => 'অমনিচ্যানেল সাপোর্ট',

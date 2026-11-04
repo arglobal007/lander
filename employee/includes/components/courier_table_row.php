@@ -64,9 +64,9 @@ declare(strict_types=1);
             <label for="parcel_attempt_<?= $oid ?>" class="sr-only">ডেলিভারি অ্যাটেমপ্ট #<?= $oid ?></label>
             <select id="parcel_attempt_<?= $oid ?>" name="parcel_attempt_<?= $oid ?>" aria-label="ডেলিভারি অ্যাটেমপ্ট" onchange="updateParcelAttempt(<?= $oid ?>, this.value, this)" class="px-2 py-1 text-[11px] font-bold rounded-lg border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-gray-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-orange-400 cursor-pointer">
                 <option value="0" <?= $attempt === 0 ? 'selected' : '' ?>>🚚 ইন-ট্রানজিট</option>
-                <option value="1" <?= $attempt === 1 ? 'selected' : '' ?>>🎯 ১ম অ্যাটেমপ্ট</option>
-                <option value="2" <?= $attempt === 2 ? 'selected' : '' ?>>⚠️ ২য় অ্যাটেমপ্ট</option>
-                <option value="3" <?= $attempt >= 3 ? 'selected' : '' ?>>🚨 ৩য়+ অ্যাটেমপ্ট</option>
+                <option value="1" <?= $attempt === 1 ? 'selected' : '' ?>>🎯 ১ম ডেলিভারি চেষ্টা</option>
+                <option value="2" <?= $attempt === 2 ? 'selected' : '' ?>>⚠️ ২য় ডেলিভারি চেষ্টা</option>
+                <option value="3" <?= $attempt >= 3 ? 'selected' : '' ?>>🚨 ৩য়+ ডেলিভারি চেষ্টা</option>
             </select>
         </div>
     </td>
@@ -74,6 +74,12 @@ declare(strict_types=1);
     <!-- 5. Rider Contact -->
     <td class="px-4 py-3 align-top">
         <div class="space-y-1">
+            <?php if (!empty($riderName)): ?>
+            <div class="flex items-center gap-1 text-[10px] font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-50/90 dark:bg-indigo-950/60 px-1.5 py-0.5 rounded border border-indigo-200/60 dark:border-indigo-800/60 max-w-[125px] truncate" title="রাইডার: <?= htmlspecialchars($riderName) ?>">
+                <i class="fas fa-motorcycle text-indigo-500 text-[9px] shrink-0"></i>
+                <span class="truncate"><?= htmlspecialchars($riderName) ?></span>
+            </div>
+            <?php endif; ?>
             <label for="rider_phone_<?= $oid ?>" class="sr-only">রাইডারের ফোন #<?= $oid ?></label>
             <input type="tel" id="rider_phone_<?= $oid ?>" name="rider_phone_<?= $oid ?>" autocomplete="tel" aria-label="Rider phone" value="<?= htmlspecialchars($riderPhone) ?>" onchange="saveRiderPhone(<?= $oid ?>, this.value)" placeholder="রাইডারের ফোন..." data-i18n-placeholder="rider_phone_ph" class="w-28 px-2 py-1 bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-lg text-xs font-mono dark:text-slate-200 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-1 focus:ring-indigo-400">
             <?php if ($riderPhone !== ''): ?>
