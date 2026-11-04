@@ -45,6 +45,7 @@ $subStaffList = $subStaffList ?? [];
                         </td>
                         <td class="py-3 px-3 text-right">
                             <form method="POST" class="inline" onsubmit="return confirm('আপনি কি নিশ্চিত <?= htmlspecialchars(addslashes((string)$st['staff_name'])) ?>-এর পাসওয়ার্ড রিসেট করতে চান?');">
+                                <?= function_exists('baby_katha_csrf_field') ? baby_katha_csrf_field() : '' ?>
                                 <input type="hidden" name="action" value="reset_staff_password">
                                 <input type="hidden" name="staff_id" value="<?= (int)$st['staff_id'] ?>">
                                 <button type="submit" class="px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-lg text-[11px] font-bold transition inline-flex items-center gap-1 shadow-2xs">
