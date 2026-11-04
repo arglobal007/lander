@@ -21,9 +21,15 @@ $flash = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     baby_katha_require_csrf();
     $action = (string)($_POST['action'] ?? '');
+    $pId = (int)($_POST['partner_id'] ?? 0);
+    $pTenantId = 1;
+    if ($pId > 0) {
+        $tStmt = $pdo->prepare("SELECT tenant_id FROM employees WHERE id = ?");
+        $tStmt->execute([$pId]);
+        $pTenantId = (int)($tStmt->fetchColumn() ?: 1);
+    }
 
     if ($action === 'add_ad_spend') {
-        $pId = (int)($_POST['partner_id'] ?? 0);
         $spendDate = trim((string)($_POST['spend_date'] ?? date('Y-m-d')));
         $usd = (float)($_POST['amount_usd'] ?? 0.0);
         $rate = (float)($_POST['exchange_rate'] ?? 124.0);
@@ -35,15 +41,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($bdt <= 0.0 && $usd > 0.0) $bdt = round($usd * $rate, 2);
 
         if ($pId > 0 && $bdt > 0.0) {
-            $st = $pdo->prepare("INSERT INTO ad_spend_entries (tenant_id, spend_date, campaign_name, platform, amount, amount_usd, exchange_rate, employee_id, notes, receipt_url, created_by) VALUES (2, ?, ?, 'facebook', ?, ?, ?, ?, ?, ?, 'SuperAdmin')");
-            $st->execute([$spendDate, $camp, $bdt, $usd, $rate, $pId, $notes, $receipt]);
+            $st = $pdo->prepare("INSERT INTO ad_spend_entries (tenant_id, spend_date, campaign_name, platform, amount, amount_usd, exchange_rate, employee_id, notes, receipt_url, created_by) VALUES (?, ?, ?, 'facebook', ?, ?, ?, ?, ?, ?, 'SuperAdmin')");
+            $st->execute([$pTenantId, $spendDate, $camp, $bdt, $usd, $rate, $pId, $notes, $receipt]);
             $flash = "পার্টনারের জন্য \${$usd} (৳{$bdt}) বিজ্ঞাপন খরচ সফলভাবে যুক্ত হয়েছে!";
         }
     } elseif ($action === 'lock_settlement') {
-        $pId = (int)($_POST['partner_id'] ?? 0);
         $m = trim((string)($_POST['settlement_month'] ?? date('Y-m')));
         if ($pId > 0 && $m !== '') {
-            $res = PartnerSettlementService::lockMonthlySettlement($pdo, $pId, $m, 2, 'SuperAdmin');
+            $res = PartnerSettlementService::lockMonthlySettlement($pdo, $pId, $m, $pTenantId, 'SuperAdmin');
             $flash = $res['message'] ?? 'সেটেলমেন্ট স্টেটমেন্ট লক হয়েছে!';
         }
     } elseif ($action === 'mark_paid') {
@@ -57,12 +62,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     } elseif ($action === 'update_deal') {
         require_once __DIR__ . '/../includes/services/partner_deal_service.php';
-        $pId = (int)($_POST['partner_id'] ?? 0);
         $pct = (float)($_POST['profit_share_pct'] ?? 50.0);
         $eff = trim((string)($_POST['effective_from'] ?? date('Y-m-d')));
         $notes = trim((string)($_POST['notes'] ?? ''));
         if ($pId > 0 && $pct > 0) {
-            $res = PartnerDealService::recordNewDeal($pdo, $pId, $pct, $eff, $notes, 'SuperAdmin', 2);
+            $res = PartnerDealService::recordNewDeal($pdo, $pId, $pct, $eff, $notes, 'SuperAdmin', $pTenantId);
             $flash = $res['message'] ?? 'চুক্তি সফলভাবে আপডেট হয়েছে!';
         }
     }
