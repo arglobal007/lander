@@ -149,6 +149,20 @@ class BranchInventoryService
         }
     }
 
+    public static function restoreBranchSaleStock(PDO $pdo, int $branchId, int $productId, int $qty): array
+    {
+        self::ensureSchema($pdo);
+        if ($qty <= 0) return ['success' => false, 'message' => 'কোয়ান্টিটি ধনাত্মক হতে হবে।'];
+
+        try {
+            $upd = $pdo->prepare("UPDATE `branch_stock_allocations` SET sold_qty = GREATEST(0, sold_qty - ?) WHERE branch_id = ? AND product_id = ?");
+            $upd->execute([$qty, $branchId, $productId]);
+            return ['success' => true, 'message' => "✓ {$qty} পিস স্টক সফলভাবে ব্রাঞ্চ কোটায় ফেরত এসেছে।"];
+        } catch (Throwable $e) {
+            return ['success' => false, 'message' => 'স্টক ফেরত ত্রুটি: ' . $e->getMessage()];
+        }
+    }
+
     public static function requestStockTransfer(PDO $pdo, int $partnerEmployeeId, int $branchId, int $productId, int $qty, ?string $notes = null, int $tenantId = 1): array
     {
         self::ensureSchema($pdo);

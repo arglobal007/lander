@@ -58,6 +58,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $res = BranchInventoryService::approveStockTransfer($pdo, $rId, 1);
             $flash = $res['message'] ?? 'রিস্টক আবেদন অনুমোদিত হয়েছে!';
         }
+    } elseif ($action === 'quick_allocate_stock') {
+        require_once __DIR__ . '/../includes/services/branch_inventory_radar_service.php';
+        $res = BranchInventoryRadarService::quickAllocateStock($pdo, (int)($_POST['branch_id'] ?? 0), (int)($_POST['product_id'] ?? 0), (int)($_POST['quantity'] ?? 0), trim((string)($_POST['notes'] ?? '')), $tenantId);
+        $flash = $res['message'] ?? 'স্টক বরাদ্দ সম্পন্ন হয়েছে!';
+        if (!empty($res['whatsapp_link'])) $_SESSION['quick_quota_wa'] = $res;
     }
 }
 
@@ -78,7 +83,10 @@ $subStaffList = BranchSurveillanceService::getAllSubStaffMasterList($pdo, $tenan
 $expenseAudit = BranchSurveillanceService::getExpenseAuditRadar($pdo, substr($startDate, 0, 7), $tenantId);
 $allStaff = $pdo->query("SELECT id, name, email, phone FROM `employees` WHERE is_active = 1 ORDER BY name ASC")->fetchAll(PDO::FETCH_ASSOC) ?: [];
 require_once __DIR__ . '/../includes/services/branch_inventory_service.php';
+require_once __DIR__ . '/../includes/services/branch_inventory_radar_service.php';
 $pendingRestocks = BranchInventoryService::getPendingTransferRequests($pdo, $tenantId);
+$inventoryHealth = BranchInventoryRadarService::getNationalInventoryHealth($pdo, $tenantId);
+$activeProducts = $pdo->query("SELECT id, name, stock_quantity FROM products WHERE deleted_at IS NULL AND (status = 'Published' OR status IS NULL) ORDER BY name ASC LIMIT 60")->fetchAll(PDO::FETCH_ASSOC) ?: [];
 
 // Summary Counters
 $totalDistricts = count($panopticon);
@@ -138,6 +146,19 @@ require_once __DIR__ . '/includes/header.php';
         </div>
     <?php endif; ?>
 
+    <?php if (!empty($_SESSION['quick_quota_wa'])): $qwa = $_SESSION['quick_quota_wa']; unset($_SESSION['quick_quota_wa']); ?>
+        <div class="bg-gradient-to-r from-indigo-700 via-indigo-600 to-purple-700 text-white rounded-3xl p-4 sm:p-5 shadow-lg flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div>
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-white/20 uppercase tracking-wider">📦 নতুন স্টক কোটা বরাদ্দ হয়েছে!</span>
+                <h3 class="text-base font-black mt-1"><?= htmlspecialchars($qwa['partner_name']) ?> (<?= htmlspecialchars($qwa['district_name']) ?> ব্রাঞ্চ)</h3>
+                <p class="text-xs text-indigo-100 font-mono mt-0.5"><?= htmlspecialchars($qwa['product_name']) ?>: +<?= (int)$qwa['allocated_qty'] ?> পিস যুক্ত হয়েছে</p>
+            </div>
+            <a href="<?= htmlspecialchars($qwa['whatsapp_link']) ?>" target="_blank" class="px-4 py-2 rounded-xl bg-white text-indigo-900 font-black text-xs shadow hover:bg-indigo-50 transition flex items-center gap-1.5 shrink-0">
+                <i class="fa-brands fa-whatsapp text-base text-emerald-600"></i> পার্টনারকে হোয়াটসঅ্যাপে জানান
+            </a>
+        </div>
+    <?php endif; ?>
+
     <!-- Pending Restock Requests Panel -->
     <?php require __DIR__ . '/includes/components/franchise/pending_restocks_banner.php'; ?>
 
@@ -166,15 +187,18 @@ require_once __DIR__ . '/includes/header.php';
     </div>
 
     <!-- Navigation Tabs -->
-    <div class="flex items-center gap-2 border-b border-slate-200 pb-3">
+    <div class="flex items-center gap-2 border-b border-slate-200 pb-3 overflow-x-auto">
         <a href="?tab=grid&range=<?= $range ?>" class="px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 <?= $activeTab === 'grid' ? 'bg-indigo-600 text-white shadow-xs' : 'bg-white text-slate-600 hover:bg-slate-100' ?>">
             <i class="fa-solid fa-map"></i> ৬৪ জেলা কমান্ড গ্রিড
         </a>
+        <a href="?tab=inventory&range=<?= $range ?>" class="px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 <?= $activeTab === 'inventory' ? 'bg-indigo-600 text-white shadow-xs' : 'bg-white text-slate-600 hover:bg-slate-100' ?>">
+            <i class="fa-solid fa-boxes-stacked"></i> ইনভেন্টরি ও স্টক রাডার (<?= (int)($inventoryHealth['critical_branches'] ?? 0) ?>)
+        </a>
         <a href="?tab=staff&range=<?= $range ?>" class="px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 <?= $activeTab === 'staff' ? 'bg-indigo-600 text-white shadow-xs' : 'bg-white text-slate-600 hover:bg-slate-100' ?>">
-            <i class="fa-solid fa-users"></i> সকল সাব-স্টাফ অডিট (<?= count($subStaffList) ?>)
+            <i class="fa-solid fa-users"></i> সাব-স্টাফ অডিট (<?= count($subStaffList) ?>)
         </a>
         <a href="?tab=audit&range=<?= $range ?>" class="px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 <?= $activeTab === 'audit' ? 'bg-indigo-600 text-white shadow-xs' : 'bg-white text-slate-600 hover:bg-slate-100' ?>">
-            <i class="fa-solid fa-shield-halved"></i> ব্যয় অডিট ও ফ্রড অ্যালার্ট (<?= count($expenseAudit) ?>)
+            <i class="fa-solid fa-shield-halved"></i> ব্যয় অডিট (<?= count($expenseAudit) ?>)
         </a>
     </div>
 
@@ -222,58 +246,24 @@ require_once __DIR__ . '/includes/header.php';
             </div>
         </div>
 
+    <?php elseif ($activeTab === 'inventory'): ?>
+        <!-- National Branch Inventory Radar -->
+        <?php require __DIR__ . '/includes/components/franchise/national_inventory_radar.php'; ?>
+
     <?php elseif ($activeTab === 'staff'): ?>
         <!-- National Sub-Staff Surveillance Table -->
         <?php require __DIR__ . '/includes/components/franchise/national_sub_staff_table.php'; ?>
 
     <?php elseif ($activeTab === 'audit'): ?>
         <!-- Suspicious Expense Audit Desk -->
-        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-5 sm:p-6">
-            <h3 class="text-base font-black text-slate-900 mb-4 flex items-center gap-2">
-                <i class="fa-solid fa-receipt text-rose-600"></i> ব্যয় অডিট ও ফ্রড অ্যালার্ট ডেস্ক (Expense Anti-Fraud Radar)
-            </h3>
-            <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs">
-                    <thead>
-                        <tr class="border-b border-slate-200 text-slate-400 uppercase text-[10px] tracking-wider">
-                            <th class="py-2.5 px-3">তারিখ</th>
-                            <th class="py-2.5 px-3">জেলা ও পার্টনার</th>
-                            <th class="py-2.5 px-3">ক্যাটাগরি</th>
-                            <th class="py-2.5 px-3 font-mono">পরিমাণ</th>
-                            <th class="py-2.5 px-3">বিবরণ / নোট</th>
-                            <th class="py-2.5 px-3">অডিট স্ট্যাটাস</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100">
-                        <?php foreach ($expenseAudit as $ex): ?>
-                            <tr class="hover:bg-slate-50 transition <?= !empty($ex['is_suspicious']) ? 'bg-rose-50/50' : '' ?>">
-                                <td class="py-3 px-3 font-mono font-bold text-slate-800"><?= htmlspecialchars((string)$ex['expense_date']) ?></td>
-                                <td class="py-3 px-3">
-                                    <span class="font-bold text-slate-900 block"><?= htmlspecialchars((string)$ex['district_name']) ?></span>
-                                    <span class="text-[10px] text-slate-500"><?= htmlspecialchars((string)$ex['partner_name']) ?></span>
-                                </td>
-                                <td class="py-3 px-3 font-semibold uppercase text-[10px]"><?= htmlspecialchars((string)$ex['category']) ?></td>
-                                <td class="py-3 px-3 font-mono font-black text-slate-900">৳<?= number_format((float)$ex['amount']) ?></td>
-                                <td class="py-3 px-3 text-slate-600"><?= htmlspecialchars((string)($ex['notes'] ?: '-')) ?></td>
-                                <td class="py-3 px-3">
-                                    <?php if (!empty($ex['is_suspicious'])): ?>
-                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-100 text-rose-800 animate-pulse">
-                                            ⚠️ <?= htmlspecialchars((string)$ex['suspicious_reason']) ?>
-                                        </span>
-                                    <?php else: ?>
-                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">স্বাভাবিক</span>
-                                    <?php endif; ?>
-                                </td>
-                            </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
-            </div>
-        </div>
+        <?php require __DIR__ . '/includes/components/franchise/expense_audit_table.php'; ?>
     <?php endif; ?>
 </div>
 
 <!-- District Assignment Modal -->
 <?php require __DIR__ . '/includes/components/franchise/district_assign_modal.php'; ?>
+
+<!-- District Quick Quota Allocation Modal -->
+<?php require __DIR__ . '/includes/components/franchise/district_quick_quota_modal.php'; ?>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>
