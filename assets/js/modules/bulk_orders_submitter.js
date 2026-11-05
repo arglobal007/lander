@@ -30,10 +30,13 @@
         const defProd = getBatchConfig().default_product_id;
         const validRows = (parsedBatchRows || []).map(r => ({ ...r, product_id: r.product_id || defProd })).filter(r => r.customer_phone && (r.shipping_address || '').length >= 2);
         if (!validRows.length) return showWizardToast('কোনো বৈধ অর্ডার নেই!', 'error');
-        const btn = document.getElementById('megaSubmitBtn'); if (btn) btn.disabled = true;
+        const btn = document.getElementById('megaSubmitBtn'), btnSave = document.getElementById('megaSaveOrdersBtn');
+        if (btn) btn.disabled = true;
+        if (btnSave) btnSave.disabled = true;
         fetch(getWizardApi(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'import', rows: validRows, batch: getBatchConfig() }) })
             .then(r => r.json()).then(d => {
                 if (btn) btn.disabled = false;
+                if (btnSave) btnSave.disabled = false;
                 if (d.success) {
                     playSuccessChime();
                     const orderIds = (d.orders || []).map(o => o.id).filter(Boolean);
@@ -42,7 +45,10 @@
                     showWizardToast(`🎉 ${d.created}টি অর্ডার নিশ্চিত হয়েছে!${printLink}`);
                     if (typeof clearMegaPaste === 'function') clearMegaPaste();
                 } else { showWizardToast(d.message || 'বাল্ক ইমপোর্ট ব্যর্থ হয়েছে।', 'error'); }
-            }).catch(() => { if (btn) btn.disabled = false; });
+            }).catch(() => {
+                if (btn) btn.disabled = false;
+                if (btnSave) btnSave.disabled = false;
+            });
     }
 
     window.BulkOrdersSubmitter = {

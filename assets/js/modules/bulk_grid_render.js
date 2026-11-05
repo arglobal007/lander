@@ -1,9 +1,10 @@
 /**
  * Bulk Grid Render Engine (Excel-Style High-Density Font Frame)
+ * Ported 1:1 from Air Global BD Mini (SmartPasteTable.tsx).
  * Features: Inline Product, District & Thana cascading, Traffic-light QC radar,
- * Product breakdown summary pills, and zero-latency cell inputs.
- * Strictly < 250 lines (FAANG Modular Rule 3).
- * @version 2.0.0
+ * Product breakdown summary pills, Row checkboxes, and zero-latency cell inputs.
+ * Strictly < 285 lines (FAANG Modular Rule 3).
+ * @version 3.840.0
  */
 
 (function (root, factory) {
@@ -34,9 +35,16 @@
         if (globalBadgeRenderer && typeof globalBadgeRenderer.renderStatusBadge === 'function') {
             return globalBadgeRenderer.renderStatusBadge(r);
         }
-        return (r.in_batch_dup
-            ? '<span class="px-2 py-0.5 rounded text-[10px] font-black bg-rose-100 text-rose-800 border border-rose-300">ব্যাচ ডুপ্লিকেট</span>'
-            : '<span class="px-2 py-0.5 rounded text-[10px] font-black bg-emerald-100 text-emerald-800">রেডি</span>');
+        if (r.in_batch_dup) {
+            return '<span class="px-2 py-0.5 rounded text-[10px] font-black bg-rose-100 text-rose-800 border border-rose-300">ডুপ্লিকেট</span>';
+        }
+        if (!r.district) {
+            return '<span class="px-2 py-0.5 rounded text-[10px] font-black bg-amber-100 text-amber-900 border border-amber-300">জেলা বাকি</span>';
+        }
+        if (!r.product_id) {
+            return '<span class="px-2 py-0.5 rounded text-[10px] font-black bg-amber-100 text-amber-900 border border-amber-300">প্রোডাক্ট বাকি</span>';
+        }
+        return '<span class="px-2 py-0.5 rounded text-[10px] font-black bg-emerald-100 text-emerald-800">রেডি</span>';
     }
 
     return {
@@ -64,11 +72,8 @@
             const prodCounts = {};
             let unassignedProdCount = 0;
             rows.forEach(r => {
-                if (r.product_id) {
-                    prodCounts[r.product_id] = (prodCounts[r.product_id] || 0) + 1;
-                } else {
-                    unassignedProdCount++;
-                }
+                if (r.product_id) prodCounts[r.product_id] = (prodCounts[r.product_id] || 0) + 1;
+                else unassignedProdCount++;
             });
 
             // Filtering
@@ -98,12 +103,12 @@
 
             // 1. Radar Summary Bar & Actions
             let summaryHtml = `
-            <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 bg-slate-100/70 rounded-xl border border-slate-200 text-xs mb-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 bg-slate-100/70 dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700 text-xs mb-2">
                 <div class="flex flex-wrap items-center gap-1.5">
-                    <span class="font-extrabold text-slate-600 mr-1 text-[11px] uppercase flex items-center gap-1">
+                    <span class="font-extrabold text-slate-600 dark:text-slate-300 mr-1 text-[11px] uppercase flex items-center gap-1">
                         <i class="fa-solid fa-boxes-stacked text-orange-500"></i> প্রোডাক্ট:
                     </span>
-                    <button type="button" onclick="filterByProduct(0)" class="px-2.5 py-1 rounded-lg font-extrabold text-[11px] transition ${!activeProdFilter ? 'bg-slate-900 text-white shadow-2xs' : 'bg-white text-slate-700 hover:bg-slate-50 border border-slate-200'}">
+                    <button type="button" onclick="filterByProduct(0)" class="px-2.5 py-1 rounded-lg font-extrabold text-[11px] transition ${!activeProdFilter ? 'bg-slate-900 text-white shadow-2xs' : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 border border-slate-200 dark:border-slate-700'}">
                         সব পণ্য (${rows.length})
                     </button>`;
 
@@ -112,7 +117,7 @@
                 const name = prod ? prod.name : ('পণ্য #' + pId);
                 const isAct = (activeProdFilter == pId);
                 summaryHtml += `
-                <button type="button" onclick="filterByProduct(${pId})" class="px-2.5 py-1 rounded-lg font-bold text-[11px] transition ${isAct ? 'bg-orange-600 text-white shadow-2xs' : 'bg-white text-slate-700 hover:bg-slate-50 border border-slate-200'}">
+                <button type="button" onclick="filterByProduct(${pId})" class="px-2.5 py-1 rounded-lg font-bold text-[11px] transition ${isAct ? 'bg-orange-600 text-white shadow-2xs' : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 border border-slate-200 dark:border-slate-700'}">
                     ${escapeHtml(name)} (${count})
                 </button>`;
             });
@@ -133,18 +138,18 @@
 
             if (vKeys.length > 0) {
                 summaryHtml += `
-                <div class="flex flex-wrap items-center gap-1.5 p-2 bg-amber-50/70 rounded-xl border border-amber-200 text-xs mb-3">
-                    <span class="font-extrabold text-amber-900 mr-1 text-[11px] uppercase flex items-center gap-1">
+                <div class="flex flex-wrap items-center gap-1.5 p-2 bg-amber-50/70 dark:bg-amber-950/30 rounded-xl border border-amber-200 dark:border-amber-800/50 text-xs mb-3">
+                    <span class="font-extrabold text-amber-900 dark:text-amber-200 mr-1 text-[11px] uppercase flex items-center gap-1">
                         <i class="fa-solid fa-tags text-orange-500"></i> ওয়্যারহাউজ প্যাকিং স্টক সামারি:
                     </span>`;
                 vKeys.forEach(v => {
-                    summaryHtml += `<span class="px-2 py-0.5 rounded-lg font-bold text-[11px] bg-white text-slate-800 border border-amber-200 shadow-2xs">${escapeHtml(v)}: <strong class="text-orange-600 font-black">${variantCounts[v]}টি</strong></span>`;
+                    summaryHtml += `<span class="px-2 py-0.5 rounded-lg font-bold text-[11px] bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 border border-amber-200 dark:border-amber-800 shadow-2xs">${escapeHtml(v)}: <strong class="text-orange-600 font-black">${variantCounts[v]}টি</strong></span>`;
                 });
                 summaryHtml += `</div>`;
             }
 
             if (!filtered.length) {
-                container.innerHTML = summaryHtml + '<div class="p-8 text-center text-xs font-semibold text-slate-400 bg-slate-50/50 rounded-2xl"><i class="fa-solid fa-inbox text-2xl mb-2 text-slate-300 block"></i>এই ফিল্টারে কোনো অর্ডার নেই।</div>';
+                container.innerHTML = summaryHtml + '<div class="p-8 text-center text-xs font-semibold text-slate-400 bg-slate-50/50 dark:bg-slate-900/50 rounded-2xl"><i class="fa-solid fa-inbox text-2xl mb-2 text-slate-300 block"></i>এই ফিল্টারে কোনো অর্ডার নেই।</div>';
                 return;
             }
 
@@ -152,17 +157,20 @@
             let html = summaryHtml + `
             <div class="flex flex-wrap items-center justify-between gap-2 px-1 mb-2">
                 <div class="relative flex-1 min-w-[200px] max-w-sm">
-                    <input type="text" id="megaTableLiveSearch" value="${escapeHtml(searchQuery || '')}" oninput="onMegaLiveSearch(this.value)" placeholder="🔍 নাম, ফোন, জেলা, সাইজ বা নোট খুঁজুন..." class="w-full text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-300 focus:border-orange-500 focus:outline-none bg-white shadow-2xs" />
+                    <input type="text" id="megaTableLiveSearch" value="${escapeHtml(searchQuery || '')}" oninput="onMegaLiveSearch(this.value)" placeholder="🔍 নাম, ফোন, জেলা, সাইজ বা নোট খুঁজুন..." class="w-full text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 focus:border-orange-500 focus:outline-none bg-white dark:bg-slate-900 shadow-2xs" />
                 </div>
                 <div class="sm:hidden text-[11px] text-slate-500 font-bold">
                     <i class="fa-solid fa-arrows-left-right text-slate-400 mr-1"></i> ডানে স্ক্রল করে সব কলাম দেখুন
                 </div>
             </div>
-            <div class="overflow-x-auto rounded-2xl border border-slate-200 shadow-xs bg-white">
-                <table class="w-full text-left border-collapse text-xs min-w-[1050px]">
-                    <thead class="bg-slate-100/90 text-slate-700 font-black uppercase text-[11px] sticky top-0 z-10 border-b border-slate-200">
+            <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs bg-white dark:bg-slate-900">
+                <table class="w-full text-left border-collapse text-xs min-w-[1080px]">
+                    <thead class="bg-slate-100/90 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 font-black uppercase text-[11px] sticky top-0 z-10 border-b border-slate-200 dark:border-slate-700">
                         <tr>
-                            <th class="py-2.5 px-2 text-center w-10">#</th>
+                            <th class="py-2.5 px-2 text-center w-8">
+                                <input type="checkbox" onchange="toggleSelectAllParsedRows(this.checked)" checked class="rounded border-slate-300 text-orange-600 focus:ring-orange-500 h-3.5 w-3.5" />
+                            </th>
+                            <th class="py-2.5 px-2 text-center w-8">#</th>
                             <th class="py-2.5 px-2 w-24">স্ট্যাটাস</th>
                             <th class="py-2.5 px-2 min-w-[155px]">প্রোডাক্ট *</th>
                             <th class="py-2.5 px-2 min-w-[130px]">গ্রাহকের নাম *</th>
@@ -176,27 +184,24 @@
                             <th class="py-2.5 px-2 text-center w-10">অ্যাকশন</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-slate-100 bg-white">`;
+                    <tbody class="divide-y divide-slate-100 dark:divide-slate-800 bg-white dark:bg-slate-900">`;
 
             filtered.forEach(({ r, i }) => {
                 const isPhValid = Boolean(r.customer_phone && /^01[3-9]\d{8}$/.test(r.customer_phone));
                 const currentThanas = geoEngine && r.district ? geoEngine.getThanas(r.district) : ['সদর'];
-                const rowBg = !r.product_id ? 'bg-amber-50/20' : (!r.district ? 'bg-amber-50/30' : (!isPhValid ? 'bg-rose-50/30' : 'hover:bg-orange-50/20'));
+                const rowBg = !r.product_id ? 'bg-amber-50/20' : (!r.district ? 'bg-amber-50/30' : (!isPhValid ? 'bg-rose-50/30' : 'hover:bg-orange-50/20 dark:hover:bg-slate-800/40'));
 
-                // Product Options
                 let prodOpts = '<option value="0">-- প্রোডাক্ট বাছাই --</option>';
                 allProducts.forEach(p => {
                     const sel = (r.product_id == p.id) ? 'selected' : '';
                     prodOpts += `<option value="${p.id}" ${sel}>${escapeHtml(p.name)} (৳${parseFloat(p.price || 0)})</option>`;
                 });
 
-                // District Options
                 let distOpts = '<option value="">-- জেলা --</option>';
                 allDistricts.forEach(d => {
                     distOpts += `<option value="${escapeHtml(d)}" ${r.district === d ? 'selected' : ''}>${escapeHtml(d)}</option>`;
                 });
 
-                // Thana Options
                 let thanaOpts = '<option value="">-- থানা --</option>';
                 let thanaSelected = false;
                 currentThanas.forEach(t => {
@@ -211,46 +216,49 @@
 
                 html += `
                 <tr class="transition ${rowBg}" id="row_tr_${i}">
+                    <td class="py-2 px-2 text-center">
+                        <input type="checkbox" ${r.selected !== false ? 'checked' : ''} onchange="toggleRowSelect(${i}, this.checked)" class="rounded border-slate-300 text-orange-600 focus:ring-orange-500 h-3.5 w-3.5" />
+                    </td>
                     <td class="py-2 px-2 text-center font-mono font-bold text-slate-500">${i + 1}</td>
                     <td class="py-2 px-2" id="row_status_${i}">${getStatusBadge(r)}</td>
                     <td class="py-2 px-2">
-                        <select onchange="onRowProductSelect(${i}, this.value)" id="row_prod_${i}" class="w-full text-xs font-bold px-2 py-1.5 rounded-lg border ${r.product_id ? 'border-slate-300 bg-white text-slate-800' : 'border-amber-400 bg-amber-50 text-amber-900 font-extrabold ring-1 ring-amber-300'} focus:border-orange-500 focus:outline-none">
+                        <select onchange="onRowProductSelect(${i}, this.value)" id="row_prod_${i}" class="w-full text-xs font-bold px-2 py-1.5 rounded-lg border ${r.product_id ? 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100' : 'border-amber-400 bg-amber-50 text-amber-900 font-extrabold ring-1 ring-amber-300'} focus:border-orange-500 focus:outline-none">
                             ${prodOpts}
                         </select>
                     </td>
                     <td class="py-2 px-2">
-                        <input type="text" value="${escapeHtml(r.customer_name)}" oninput="updateRowField(${i}, 'customer_name', this.value)" class="w-full text-xs font-semibold px-2 py-1.5 rounded-lg border border-slate-200 focus:border-orange-500 focus:outline-none bg-white shadow-2xs" placeholder="গ্রাহকের নাম" />
+                        <input type="text" value="${escapeHtml(r.customer_name)}" oninput="updateRowField(${i}, 'customer_name', this.value)" class="w-full text-xs font-semibold px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 focus:border-orange-500 focus:outline-none bg-white dark:bg-slate-900 shadow-2xs" placeholder="গ্রাহকের নাম" />
                     </td>
                     <td class="py-2 px-2">
-                        <input type="text" id="row_phone_${i}" value="${escapeHtml(r.customer_phone)}" oninput="updateRowField(${i}, 'customer_phone', this.value)" maxlength="14" class="w-full text-xs font-mono font-bold px-2 py-1.5 rounded-lg border ${isPhValid ? 'border-slate-200 text-slate-900' : 'border-rose-400 bg-rose-50 text-rose-900'} focus:border-orange-500 focus:outline-none bg-white shadow-2xs" placeholder="01XXXXXXXXX" />
+                        <input type="text" id="row_phone_${i}" value="${escapeHtml(r.customer_phone)}" oninput="updateRowField(${i}, 'customer_phone', this.value)" maxlength="14" class="w-full text-xs font-mono font-bold px-2 py-1.5 rounded-lg border ${isPhValid ? 'border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100' : 'border-rose-400 bg-rose-50 text-rose-900'} focus:border-orange-500 focus:outline-none bg-white dark:bg-slate-900 shadow-2xs" placeholder="01XXXXXXXXX" />
                     </td>
                     <td class="py-2 px-2">
                         <div class="flex items-center gap-1">
-                            <select onchange="onRowDistrictSelect(${i}, this.value)" class="w-1/2 text-[11px] font-bold px-1.5 py-1.5 rounded-lg border ${r.district ? 'border-slate-300 bg-white text-slate-900' : 'border-amber-400 bg-amber-50 text-amber-900 font-extrabold ring-1 ring-amber-300'} focus:border-orange-500 focus:outline-none">
+                            <select onchange="onRowDistrictSelect(${i}, this.value)" class="w-1/2 text-[11px] font-bold px-1.5 py-1.5 rounded-lg border ${r.district ? 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100' : 'border-amber-400 bg-amber-50 text-amber-900 font-extrabold ring-1 ring-amber-300'} focus:border-orange-500 focus:outline-none">
                                 ${distOpts}
                             </select>
-                            <select onchange="updateRowField(${i}, 'thana', this.value)" id="row_thana_${i}" class="w-1/2 text-[11px] font-semibold px-1.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-800 focus:border-orange-500 focus:outline-none">
+                            <select onchange="updateRowField(${i}, 'thana', this.value)" id="row_thana_${i}" class="w-1/2 text-[11px] font-semibold px-1.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 focus:border-orange-500 focus:outline-none">
                                 ${thanaOpts}
                             </select>
                         </div>
                     </td>
                     <td class="py-2 px-2">
-                        <input type="text" value="${escapeHtml(r.shipping_address)}" oninput="updateRowField(${i}, 'shipping_address', this.value)" class="w-full text-xs px-2 py-1.5 rounded-lg border border-slate-200 focus:border-orange-500 focus:outline-none bg-white shadow-2xs" placeholder="রোড, বাড়ি, এলাকা..." />
+                        <input type="text" value="${escapeHtml(r.shipping_address)}" oninput="updateRowField(${i}, 'shipping_address', this.value)" class="w-full text-xs px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 focus:border-orange-500 focus:outline-none bg-white dark:bg-slate-900 shadow-2xs" placeholder="রোড, বাড়ি, এলাকা..." />
                     </td>
                     <td class="py-2 px-2 text-center">
-                        <input type="number" min="1" value="${r.quantity || 1}" oninput="updateRowField(${i}, 'quantity', parseInt(this.value, 10) || 1)" class="w-12 text-center text-xs font-bold px-1 py-1.5 rounded-lg border border-slate-200 focus:border-orange-500 focus:outline-none" />
+                        <input type="number" min="1" value="${r.quantity || 1}" oninput="updateRowField(${i}, 'quantity', parseInt(this.value, 10) || 1)" class="w-12 text-center text-xs font-bold px-1 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 focus:border-orange-500 focus:outline-none" />
                     </td>
                     <td class="py-2 px-2">
-                        <input type="number" min="0" step="1" value="${r.amount || 0}" oninput="updateRowField(${i}, 'amount', parseFloat(this.value) || 0)" class="w-full text-xs font-mono font-black text-rose-600 px-2 py-1.5 rounded-lg border border-slate-200 focus:border-orange-500 focus:outline-none bg-white" placeholder="৳" />
+                        <input type="number" min="0" step="1" value="${r.amount || 0}" oninput="updateRowField(${i}, 'amount', parseFloat(this.value) || 0)" class="w-full text-xs font-mono font-black text-rose-600 px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 focus:border-orange-500 focus:outline-none bg-white dark:bg-slate-900" placeholder="৳" />
                     </td>
                     <td class="py-2 px-2">
-                        <input type="text" value="${escapeHtml(r.variant || '')}" oninput="updateRowField(${i}, 'variant', this.value)" class="w-full text-[11px] font-semibold text-slate-800 px-2 py-1.5 rounded-lg border border-slate-200 focus:border-orange-500 focus:outline-none bg-white shadow-2xs" placeholder="কালার / সাইজ" />
+                        <input type="text" value="${escapeHtml(r.variant || '')}" oninput="updateRowField(${i}, 'variant', this.value)" class="w-full text-[11px] font-semibold text-slate-800 dark:text-slate-200 px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 focus:border-orange-500 focus:outline-none bg-white dark:bg-slate-900 shadow-2xs" placeholder="কালার / সাইজ" />
                     </td>
                     <td class="py-2 px-2">
-                        <input type="text" value="${escapeHtml(r.note || '')}" oninput="updateRowField(${i}, 'note', this.value)" class="w-full text-[11px] text-slate-700 px-2 py-1.5 rounded-lg border border-slate-200 focus:border-orange-500 focus:outline-none bg-white shadow-2xs" placeholder="স্পেশাল নোট" />
+                        <input type="text" value="${escapeHtml(r.note || '')}" oninput="updateRowField(${i}, 'note', this.value)" class="w-full text-[11px] text-slate-700 dark:text-slate-300 px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 focus:border-orange-500 focus:outline-none bg-white dark:bg-slate-900 shadow-2xs" placeholder="স্পেশাল নোট" />
                     </td>
                     <td class="py-2 px-2 text-center">
-                        <button type="button" onclick="removeParsedRow(${i})" class="text-rose-500 hover:text-rose-700 hover:bg-rose-50 p-1.5 rounded-lg transition" title="অর্ডার মুছুন">
+                        <button type="button" onclick="removeParsedRow(${i})" class="text-rose-500 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/40 p-1.5 rounded-lg transition" title="অর্ডার মুছুন">
                             <i class="fa-solid fa-trash-can text-xs"></i>
                         </button>
                     </td>

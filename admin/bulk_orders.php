@@ -46,6 +46,7 @@ window._adminCsrfToken = '<?= htmlspecialchars(lander_orders_csrf_token(), ENT_Q
 <script src="../assets/js/modules/bulk_grid_badge_renderer.js?v=<?= filemtime(__DIR__ . '/../assets/js/modules/bulk_grid_badge_renderer.js') ?: time() ?>"></script>
 <script src="../assets/js/modules/bulk_batch_actions.js?v=<?= filemtime(__DIR__ . '/../assets/js/modules/bulk_batch_actions.js') ?: time() ?>"></script>
 <script src="../assets/js/modules/bulk_grid_render.js?v=<?= filemtime(__DIR__ . '/../assets/js/modules/bulk_grid_render.js') ?: time() ?>"></script>
+<script src="../assets/js/modules/bulk_batch_products.js?v=<?= filemtime(__DIR__ . '/../assets/js/modules/bulk_batch_products.js') ?: time() ?>"></script>
 <script src="../assets/js/modules/bulk_orders_submitter.js?v=<?= filemtime(__DIR__ . '/../assets/js/modules/bulk_orders_submitter.js') ?: time() ?>"></script>
 <script src="../assets/js/bulk_orders.js?v=<?= filemtime(__DIR__ . '/../assets/js/bulk_orders.js') ?: time() ?>"></script>
 <script src="../assets/js/modules/single_quick_entry_result.js?v=<?= filemtime(__DIR__ . '/../assets/js/modules/single_quick_entry_result.js') ?: time() ?>"></script>

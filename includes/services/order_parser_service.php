@@ -55,18 +55,18 @@ class OrderParserService
         $primaryPhone = $phones[0] ?? '';
         $altPhones = array_slice($phones, 1);
 
-        $text = preg_replace('/(?<!^)(?<!\n)(?:\s+)(?=(?:name|customer|নাম|mobile|phone|ফোন|মোবাইল|district|জেলা|thana|upazila|থানা|উপজেলা|village|গ্রাম|area|এলাকা|market|বাজার|road|রোড|address|ঠিকানা|size|সাইজ|color|কালার|qty|quantity|পরিমাণ|tk|টাকা|cod)\s*[:：=-])/iu', "\n", str_replace(["\r\n", "\r"], "\n", $blockText));
+        $text = preg_replace('/(?<!^)(?<!\n)[\s,;|\/]+(?=(?:mname|name|customer|নাম|mobile|phone|ফোন|মোবাইল|district|জেলা|thana|upazila|থানা|উপজেলা|village|গ্রাম|area|এলাকা|market|বাজার|road|রোড|address|ঠিকানা|size|সাইজ|color|কালার|qty|quantity|পরিমাণ|tk|টাকা|cod)(?:\s*[:：=-]|\s+(?=[A-Za-z\x{0980}-\x{09FF}0-9])))/iu', "\n", str_replace(["\r\n", "\r"], "\n", $blockText));
         $lines = array_values(array_filter(array_map('trim', explode("\n", (string)$text))));
 
-        $name = ''; $addressParts = []; $notes = []; $color = ''; $size = ''; $productText = '';
+        $explicitName = ''; $fallbackName = ''; $addressParts = []; $notes = []; $color = ''; $size = ''; $productText = '';
 
         foreach ($lines as $line) {
             $cleanLine = trim(ltrim($line, "*•-–—# \t"));
             if ($cleanLine === '') continue;
 
-            if (preg_match('/^(?:নাম|name|customer\s*name|customer|গ্রাহক|কাস্টমার|ক্রেতা|প্রাপক)\s*[:：=\s-]\s*(.+)$/iu', $cleanLine, $m)) {
+            if (preg_match('/^(?:নাম|name|mname|customer\s*name|customer|গ্রাহক|কাস্টমার|ক্রেতা|প্রাপক)\s*[:：=\s-]\s*(.+)$/iu', $cleanLine, $m)) {
                 $v = preg_replace('/(?:মোবাইল|ফোন|phone|mobile)\s*[:=-].*$/iu', '', $m[1]) ?? $m[1];
-                if ($name === '' && trim($v) !== '') $name = OrderNLPTokenizerService::sanitizeName($v);
+                if ($explicitName === '' && trim($v) !== '') $explicitName = OrderNLPTokenizerService::sanitizeName($v);
                 continue;
             }
             if (preg_match('/^(?:ঠিকানা|address|addr|এড্রেস|ডেলিভারি\s*ঠিকানা)\s*[:：=\s-]\s*(.+)$/iu', $cleanLine, $m)) {
@@ -83,12 +83,18 @@ class OrderParserService
             if (preg_match('/^(?:পণ্য|প্রোডাক্ট|product|item)\s*[:：=\s-]\s*(.+)$/iu', $cleanLine, $m)) { $productText = trim($m[1]); continue; }
             if (preg_match('/^(?:মোবাইল|ফোন|phone|mobile|নাম্বার|নম্বর|contact)\s*[:：=\s-]/iu', $cleanLine)) continue;
 
-            if ($name === '' && OrderNLPTokenizerService::isNameCandidate($cleanLine)) {
-                $name = OrderNLPTokenizerService::sanitizeName($cleanLine);
-            } elseif (!self::isTailLine($cleanLine)) {
+            if ($fallbackName === '' && OrderNLPTokenizerService::isNameCandidate($cleanLine)) {
+                $fallbackName = OrderNLPTokenizerService::sanitizeName($cleanLine);
+            } elseif (!self::isTailLine($cleanLine) && !preg_match('/0?1[3-9]\d{8}/', OrderNLPTokenizerService::toEnDigits($cleanLine))) {
                 $cleanAddr = OrderNLPTokenizerService::cleanAddressLine($cleanLine);
-                if ($cleanAddr !== '' && $cleanAddr !== $name) $addressParts[] = $cleanAddr;
+                if ($cleanAddr !== '') $addressParts[] = $cleanAddr;
             }
+        }
+
+        $name = $explicitName !== '' ? $explicitName : $fallbackName;
+        // Clean up address parts to prevent customer name from leaking into address
+        if ($name !== '' && $name !== 'সম্মানিত গ্রাহক') {
+            $addressParts = array_filter($addressParts, static fn($p) => mb_stripos($p, $name) === false);
         }
 
         $address = implode(', ', array_unique(array_filter($addressParts)));

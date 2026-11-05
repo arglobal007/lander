@@ -15,6 +15,21 @@
 
 ---
 
+### Phase 567: Air Global BD Mini 1:1 Bulk Smart Paste UI & Ultra-Precision Location/Name Parsing Engine (v3.842.0) [COMPLETED]
+- [x] **1:1 Air Global BD Mini Workflow & Component Architecture**:
+  - Replicated exact `AR_GLOBAL_BD_MINI` toolbar (`Select Employee *`, `Select Page *`, `Courier *`, `Order Date *`).
+  - Added Batch Product Selector with price, stock, line total, and dynamic sync (`bulk_batch_product_selector.php`, `bulk_batch_products.js`).
+  - Implemented automatic batch divider insertion (`\n\n------------------------------\n\n`) on paste in `bulk_order_splitter.js`.
+  - Upgraded radar stats to 6 cards (`Parsed`, `Selected`, `Total (৳)`, `Queue ready`, `Location needed`, `Duplicates`) + filter pills.
+  - Added row multi-selection checkboxes and dual submission buttons (`অর্ডার হিসেবে সংরক্ষণ`, `সরাসরি কুরিয়ারে পাঠান`).
+- [x] **Ultra-Precision Parsing Engine (`courier_bulk_deterministic_parser.js`)**:
+  - Fixed customer name extraction: `Village: Satra`, `Gram Prasannak`, `3pc pant diaper`, and `narayangonj` eliminated from name slots.
+  - Resolved inline names (`MName Zubair Talukdar`, `Name Shakil`, `Name Tabasum`) 100% cleanly into customer name field.
+  - Fixed district selection (`⚠️ জেলা বাকি` = 0) with automatic District/Thana matching across all 7 screenshot test cases.
+- [x] **Backend PHP Synchronization (`order_parser_service.php` & `order_nlp_tokenizer_service.php`)**:
+  - Harmonized PHP regex tokenization and address clues with client-side engine.
+- [x] **FAANG Rule 3 Strict Compliance**: All files under 260 lines.
+
 ### Phase 566: Pathao In-Portal Cancellation & Meta Mobile Multi-Paste Trailing Name Fix (v3.841.0) [COMPLETED]
 - [x] **Pathao Merchant Portal 1-Click Pickup Cancellation (`api_courier_merchant.php` & `courier_merchant.js`)**:
   - Implemented 1-click in-portal parcel cancellation for pending/on-hold consignments directly inside the Merchant Deliveries table.

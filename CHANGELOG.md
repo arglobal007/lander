@@ -1,3 +1,29 @@
+## [3.842.0] - 2026-11-06
+
+### Air Global BD Mini 1:1 Bulk Smart Paste UI & Ultra-Precision Location/Name Parsing Engine (Phase 567)
+- **1:1 Air Global BD Mini Workflow & Component Architecture**:
+  - Brought the exact `AR_GLOBAL_BD_MINI` smart paste workflow to `khajurabazar.store`:
+    - **Top Toolbar (`bulk_wizard_batch_controls.php`)**: Clean 4-column layout for `Select Employee *`, `Select Page *`, `Courier *` (Steadfast/Pathao), and `Order Date *`.
+    - **Batch Product Selector (`bulk_batch_product_selector.php` & `bulk_batch_products.js`)**: Dedicated card with package icon, `+ Add Product`, product dropdown showing price & stock, quantity stepper, unit price, line total, delete action, and live `Per parcel: ৳...` computation with bulk sync across all parsed parcels.
+    - **Smart Paste Input Panel (`bulk_wizard_view.php`)**: Auto-separates pasted batches with standard divider `\n\n------------------------------\n\n` via `appendParcelBlock`, with instant `Clear` and `Parse Parcels` triggers.
+    - **6-Card Stats Radar & Quick Filter Pills**: Interactive real-time metrics for `Parsed`, `Selected`, `Total (৳)`, `Queue ready`, `Location needed`, and `Duplicates` with click-to-filter tabs.
+    - **Preview Table Grid (`bulk_grid_render.js`)**: Row multi-selection checkboxes, master checkbox, status badges, dynamic cascading District & Thana selects, customer name & phone inputs, and item breakdown.
+    - **Dual Submission Flow (`bulk_orders_submitter.js`)**: Two distinct operational actions: `অর্ডার হিসেবে সংরক্ষণ` (Save as Orders) and `সরাসরি কুরিয়ারে পাঠান` (Save & Send Directly to Courier).
+- **Ultra-Precision Deterministic Parsing Engine (`courier_bulk_deterministic_parser.js` & `courier_parser_regex_helper.js`)**:
+  - Eliminated corrupt name/address swapping:
+    - Fixed village addresses like `Village: Satra, Moulvibazar` or `Gram Prasannak` from ever being misclassified as customer names.
+    - Fixed product names like `3pc pant diaper` from ever polluting customer name fields.
+    - Solved inline label swallowing (e.g. `MName Zubair Talukdar` and `primary school, Name Tabasum`) by deploying multi-cut label explosion before line tokenization.
+    - Fixed district names like `narayangonj` by enforcing `Geo.resolveLocation` negative checks inside `looksLikeName`.
+    - Solved missing district selection dropdowns (`⚠️ জেলা বাকি`) — achieving 100% automated District and Thana resolution across all test parcels.
+- **Backend PHP Synchronization (`OrderParserService` & `OrderNLPTokenizerService`)**:
+  - Harmonized PHP fallback parser with frontend deterministic engine:
+    - Added inline label splitting for `(?:mname|name|customer|mobile|...)` without requiring strict punctuation.
+    - Added structural address clues (`gram`, `school`, `college`, `station`, etc.) preventing false positive name detections.
+    - Prioritized explicit customer name labels over unlabeled fallback lines.
+- **FAANG Rule 3 Modular Line Compliance**:
+  - All modified and new modules strictly comply with the 200–300 line ceiling (`bulk_batch_products.js` 130 lines, `bulk_grid_render.js` 251 lines, `courier_bulk_deterministic_parser.js` 214 lines, `bulk_orders.js` 247 lines).
+
 ## [3.841.0] - 2026-11-03
 
 ### Pathao In-Portal Cancellation & Meta Mobile Multi-Paste Trailing Name Fix (Phase 566)

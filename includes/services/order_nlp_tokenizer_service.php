@@ -55,7 +55,7 @@ if (!class_exists('OrderNLPTokenizerService')) {
         {
             $lower = mb_strtolower($line, 'UTF-8');
             // Explicit address prefixes or structural keywords
-            if (preg_match('/(?:ঠিকানা|address|addr|এড্রেস|গ্রাম|village|মহল্লা|এলাকা|area|বাজার|bazar|মার্কেট|market|রোড|road|rd|বাসা|বাড়ি|house|holding|হোল্ডিং|ফ্ল্যাট|flat|ফ্লোর|floor|সেক্টর|sector|ব্লক|block|লেন|lane|থানা|upazila|উপজেলা|জেলা|district|পোস্ট|ডাকঘর|ইউনিয়ন|city|নগর|পাড়া)/iu', $lower)) {
+            if (preg_match('/(?:ঠিকানা|address|addr|এড্রেস|গ্রাম|gram|village|মহল্লা|এলাকা|area|বাজার|bazar|মার্কেট|market|রোড|road|rd|বাসা|বাড়ি|house|holding|হোল্ডিং|ফ্ল্যাট|flat|ফ্লোর|floor|সেক্টর|sector|ব্লক|block|লেন|lane|থানা|upazila|উপজেলা|জেলা|district|পোস্ট|ডাকঘর|ইউনিয়ন|city|নগর|পাড়া|school|স্কুল|college|কলেজ|station|স্টেশন|mosque|মসজিদ|madrasa|মাদ্রাসা)/iu', $lower)) {
                 return true;
             }
 
@@ -108,14 +108,17 @@ if (!class_exists('OrderNLPTokenizerService')) {
             }
 
             // Explicit name label match: "নাম মোঃ করিম", "Name: Shakil", "গ্রাহক রফিক"
-            if (preg_match('/^(?:নাম|name|customer|গ্রাহক|কাস্টমার|ক্রেতা|প্রাপক)\s*[:：=\s-]\s*(.+)$/iu', $t, $m)) {
+            if (preg_match('/^(?:নাম|name|mname|customer|গ্রাহক|কাস্টমার|ক্রেতা|প্রাপক)\s*[:：=\s-]\s*(.+)$/iu', $t, $m)) {
                 $candidate = trim($m[1]);
                 return mb_strlen($candidate, 'UTF-8') >= 2 && !self::containsAddressClues($candidate);
             }
 
-            // Unlabeled candidate word count (2 to 5 words max)
+            // Unlabeled candidate word count (1 to 5 words max)
             $words = preg_split('/\s+/u', $t, -1, PREG_SPLIT_NO_EMPTY) ?: [];
             $wordCount = count($words);
+            if ($wordCount === 1) {
+                return preg_match('/^[A-Za-z\x{0980}-\x{09FF}]{3,25}$/u', $t) === 1;
+            }
             return ($wordCount >= 2 && $wordCount <= 5);
         }
 
@@ -124,7 +127,7 @@ if (!class_exists('OrderNLPTokenizerService')) {
          */
         public static function sanitizeName(string $raw): string
         {
-            $clean = preg_replace('/^(?:নাম|name|customer|customer\s*name|গ্রাহক|কাস্টমার|ক্রেতা|প্রাপক)\s*[:：=\s-]+/iu', '', trim($raw)) ?? $raw;
+            $clean = preg_replace('/^(?:নাম|name|mname|customer|customer\s*name|গ্রাহক|কাস্টমার|ক্রেতা|প্রাপক)\s*[:：=\s-]+/iu', '', trim($raw)) ?? $raw;
             $clean = preg_replace('/^(?:মোঃ|মো\.|md\.?|mohammad|mohammed|mst\.?|মোছাঃ)\s*/iu', 'মোঃ ', $clean) ?? $clean;
             return trim((string)preg_replace('/^[\s*•–—#\-]+|[\s*•–—#\-]+$/u', '', $clean));
         }

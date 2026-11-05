@@ -87,27 +87,18 @@
     function splitNameAndAddress(line) {
         if (!line || typeof line !== 'string') return null;
         let clean = line.replace(/^\s*(?:address|ঠিকানা|এড্রেস|addr|station|village|market)\s*[:：\-=]\s*/i, '').trim();
+        // 1. Explicit name prefix: "Name: Shakil, Chandpur"
+        const namePfx = clean.match(/^(?:name|নাম|nam\b|mname|customer|গ্রাহক|কাস্টমার)\s*[:：\-=]\s*([A-Za-z\u0980-\u09FF\s.'’-]{2,30})[,\s|;।]+(.+)$/i);
+        if (namePfx) {
+            return { name: namePfx[1].trim(), address: namePfx[2].trim() };
+        }
+        // 2. Explicit Honorific Match (Md, Mohammad, বাবু, etc.)
         const honorificMatch = clean.match(/^((?:md\.?|mohammad|mohammed|mst\.?|dr\.?|engr\.?|বাবু|শ্রী|মোঃ|মো\.|মোছাঃ)\s+[A-Za-z\u0980-\u09FF\s.'’-]{2,30})[,\s|;।]+(.+)$/i);
         if (honorificMatch) {
             const potentialName = honorificMatch[1].trim();
             const rest = honorificMatch[2].trim();
             if (GEO_HINTS.test(rest) || rest.length >= 4) {
                 return { name: potentialName, address: rest };
-            }
-        }
-        const parts = clean.split(/[,|;।]+/);
-        if (parts.length >= 2) {
-            let first = parts[0].trim().replace(/^\s*mname\b[:：\-]?\s*/i, '').trim();
-            if (/^M[A-Z][a-z]+/.test(first)) first = first.slice(1);
-            const rest = parts.slice(1).join(', ').trim();
-            const words = first.split(/\s+/);
-            const geoResolver = (typeof root !== 'undefined' && root?.BDGeoIntelligence) || (typeof window !== 'undefined' && window.BDGeoIntelligence);
-            const isGeo = (geoResolver?.resolveLocation && geoResolver.resolveLocation(first).matched)
-                || (typeof require === 'function' ? (function() { try { return require('./bd_geo_intelligence.js').resolveLocation(first).matched; } catch(e) { return false; } })() : false);
-            if (words.length >= 1 && words.length <= 4 && !/\d/.test(first) && !GEO_HINTS.test(first) && !isGeo && first.length <= 35 && /[A-Za-z\u0980-\u09FF]/.test(first)) {
-                if (GEO_HINTS.test(rest) || rest.length >= 5) {
-                    return { name: first, address: rest };
-                }
             }
         }
         return null;
