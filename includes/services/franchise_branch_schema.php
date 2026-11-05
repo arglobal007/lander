@@ -85,6 +85,12 @@ class FranchiseBranchSchema
             $pdo->exec("UPDATE `business_branches` SET `partner_employee_id` = 21, `profit_share_pct` = 50.00 WHERE `id` = 1 AND (`partner_employee_id` IS NULL OR `partner_employee_id` = 0)");
             $pdo->exec("UPDATE `employees` SET `branch_id` = 1, `pathao_store_id` = 258728, `role_key` = 'partner_admin' WHERE `id` = 21");
 
+            // 6. Purge phantom dummy branches (Keep strictly real branches with Pathao Store or assigned Partner)
+            $pdo->exec("DELETE FROM `business_branches` 
+                        WHERE (pathao_store_id IS NULL OR pathao_store_id = 0) 
+                          AND (partner_employee_id IS NULL OR partner_employee_id = 0)");
+            $pdo->exec("UPDATE `business_branches` SET `district_name` = 'ঢাকা', `division` = 'ঢাকা' WHERE `branch_code` IN ('store_499113', 'store_243848', 'dhaka') AND (`district_name` IS NULL OR `district_name` = '')");
+
         } catch (Throwable $e) {
             error_log('[FranchiseBranchSchema::ensure] ' . $e->getMessage());
         }

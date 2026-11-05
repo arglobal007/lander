@@ -142,7 +142,6 @@ class DistrictFranchiseService
     public static function get64DistrictsPanopticon(PDO $pdo, ?string $startDate = null, ?string $endDate = null, int $tenantId = 1): array
     {
         self::ensureSchema($pdo);
-        self::seed64Districts($pdo, $tenantId);
 
         $startDate = $startDate ?: date('Y-m-01');
         $endDate   = $endDate ?: date('Y-m-d');
@@ -171,7 +170,7 @@ class DistrictFranchiseService
             (SELECT COALESCE(SUM(be.amount), 0.0) FROM branch_expenses be WHERE be.partner_employee_id = p.id AND be.expense_date BETWEEN ? AND ?) as total_logged_expenses
         FROM `business_branches` b
         LEFT JOIN `employees` p ON p.id = b.partner_employee_id
-        WHERE b.tenant_id = ?
+        WHERE b.tenant_id = ? AND b.is_active = 1
         ORDER BY delivered_revenue DESC, total_orders DESC, b.id ASC";
 
         $stmt = $pdo->prepare($sql);

@@ -42,6 +42,9 @@
     const BN_CLASSIFIERS = '(?:[০-৯0-9]+\\s*)?(?:টা|টি)';
     const BOUNDARY_PRE = '(?:^|[^a-zA-Z0-9\\u0980-\\u09FF])';
     const BOUNDARY_POST = '(?=[^a-zA-Z0-9\\u0980-\\u09FF]|$)';
+    const COLOR_LIST = 'coffee|pink|chocolate|black|white|blue|green|red|yellow|golden|orange|navy|maroon|ash|grey|purple|violet|rose|skin|cream|স্কাই\\s*ব্লু|নেভি\\s*ব্লু|চকলেট|পিঙ্ক|পিংক|কালো|সাদা|নীল|লাল|হলুদ|মেরুন|গোলাপী|গোলাপি|আকাশি|আকাশী|ব্লু|পেস্ট|অ্যাশ|খয়েরি|খয়েরী|সবুজ|বেগুনি';
+    const KNOWN_COLORS_RE = new RegExp(BOUNDARY_PRE + '(' + COLOR_LIST + ')' + BOUNDARY_POST, 'i');
+    const KNOWN_SIZE_RE = new RegExp(BOUNDARY_PRE + '(free\\s*size|extra\\s*large|small|medium|large|xxxl|xxl|xl|xs|3l\\+3xl|3l|6xl|(?<![\'’])[sml]|ডাবল\\s*এক্সেল|এক্সএক্সএল|এক্সএল|এক্সেল|স্মল|লার্জ|মিডিয়াম|এম|এল|এস|[০-৯0-9]{1,2}\\s*[-–]\\s*[০-৯0-9]{1,2}\\s*(?:মাস|month|months|m)|[০-৯0-9]{1,2}\\s*(?:inch|ইঞ্চি|মাস|বছর|months|years)|[234]\\d|[২৩৪][০-৯])' + BOUNDARY_POST, 'i');
     const PRODUCT_LINE_RE = new RegExp(`${EN_PROD_RE}|${BOUNDARY_PRE}(?:${BN_PROD_WORDS}|${BN_CLASSIFIERS})${BOUNDARY_POST}`, 'i');
 
     const ADDRESS_HINTS_EN = /\b(road|rd|street|st|lane|block|sector|po|p\.o\.|thana|district|upazila|union|village|vill|gram|ward|house|holding|flat|floor|building|academy|college|school|market|dhaka|chittagong|chattogram|sylhet|khulna|barisal|barishal|rajshahi|rangpur|mymensingh|cumilla|comilla|noakhali|gazipur|narayanganj|narayangonj|bazar|bajar|para)\b/i;
@@ -99,6 +102,33 @@
             blocks.push(...parts);
         }
         return blocks;
+    }
+
+    function extractSizeAndColor(text) {
+        let size = '', color = '';
+        const t = (text || '');
+        const bnSizeMap = {'৩এল':'3L','৬এক্সএল':'6XL','এম':'M','এল':'L','এক্সএল':'XL','এক্সেল':'XL','ডাবল এক্সেল':'XXL','এক্সএক্সএল':'XXL','স্মল':'S','এস':'S'};
+        const sl = t.match(/(?:সাইজ|size)\s*[:：=\-]?\s*([^\n\r,|;।]+)/i);
+        if (sl && sl[1].trim()) {
+            let rawSize = sl[1].trim().split(/(?:কালার|রং|রঙ|color)\s*[:：=\-]?/i)[0].trim();
+            size = bnSizeMap[rawSize] || (/^[০-৯]+$/.test(rawSize) ? bnToEnDigits(rawSize) : rawSize);
+        } else {
+            const sk = t.match(KNOWN_SIZE_RE);
+            if (sk) { const rSz = bnToEnDigits((sk[1] || sk[0]).trim()); size = bnSizeMap[rSz] || rSz; }
+        }
+        const cl = t.match(/(?:কালার|রং|রঙ|color)\s*[:：=\-]?\s*([^\n\r,|;।]+)/i);
+        const clSuffix = t.match(new RegExp('(' + COLOR_LIST + ')\\s*(?:কালার|রং|রঙ|color)', 'i'));
+        if (cl && cl[1].trim()) {
+            const rawCol = cl[1].trim().split(/(?:সাইজ|size)\s*[:：=\-]?/i)[0].trim();
+            const ckInLabel = rawCol.match(KNOWN_COLORS_RE);
+            color = ckInLabel ? (ckInLabel[1] || ckInLabel[0]).trim() : (rawCol.length < 20 ? rawCol : '');
+        } else if (clSuffix) {
+            color = clSuffix[1].trim();
+        } else {
+            const ck = t.match(KNOWN_COLORS_RE);
+            if (ck) color = (ck[1] || ck[0]).trim();
+        }
+        return { size, color };
     }
 
     function parseSingleParcel(rawBlock, idx) {
@@ -194,6 +224,7 @@
         if (!district) { health = 'problem'; issues.push('জেলা শনাক্ত করা যায়নি'); }
         if (amount <= 0) { if (health !== 'problem') health = 'warning'; issues.push('COD টাকার পরিমাণ ০'); }
 
+        const { size, color } = extractSizeAndColor(exploded);
         return {
             id: (idx !== undefined ? idx + 1 : 1),
             customer_name: customerName,
@@ -207,9 +238,9 @@
             amount: amount,
             quantity: quantity,
             product_name: product,
-            variant: '',
-            size: '',
-            color: '',
+            variant: [color, size].filter(Boolean).join(', '),
+            size: size,
+            color: color,
             note: noteParts.join(' | '),
             health: health,
             issues: issues,
@@ -232,5 +263,5 @@
         return { total: rows.length, stats: { total: rows.length, ready, warnings, problems }, rows };
     }
 
-    return { bnToEnDigits, normalizeBDPhone, extractPhones, stripPhoneFromAddress, parseSingleParcel, parseSingle: parseSingleParcel, parseBulk };
+    return { bnToEnDigits, normalizeBDPhone, extractPhones, stripPhoneFromAddress, extractSizeAndColor, parseSingleParcel, parseSingle: parseSingleParcel, parseBulk };
 }));

@@ -118,9 +118,14 @@ declare(strict_types=1);
                             <input type="text" id="employeeDealNotes" name="deal_notes" placeholder="উদা: ৫০% পার্টনার চুক্তি" class="w-full rounded-xl border border-stone-300 px-3 py-1.5 text-xs focus:border-amber-500 bg-white">
                         </div>
                         <div class="col-span-2">
-                            <label class="block text-[11px] font-bold text-slate-700 mb-1">
-                                <i class="fa-solid fa-truck-fast text-amber-600 mr-1"></i> নির্ধারিত কুরিয়ার পিকআপ স্টোর (Pathao Store)
-                            </label>
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="block text-[11px] font-bold text-slate-700">
+                                    <i class="fa-solid fa-truck-fast text-amber-600 mr-1"></i> নির্ধারিত কুরিয়ার পিকআপ স্টোর (Pathao Store)
+                                </label>
+                                <a href="district_franchise_hub.php" target="_blank" class="text-[10px] font-bold text-indigo-600 hover:text-indigo-800 transition flex items-center gap-1">
+                                    <i class="fa-solid fa-plus-circle"></i> ব্রাঞ্চ হাব / নতুন ব্রাঞ্চ
+                                </a>
+                            </div>
                             <select id="employeePathaoStore" name="pathao_store_id" class="w-full rounded-xl border border-stone-300 px-3 py-1.5 text-xs font-bold focus:border-amber-500 bg-white">
                                 <option value="">-- সেন্ট্রাল / অটো রিজলভ --</option>
                                 <?php if (!empty($availableBranches)): ?>

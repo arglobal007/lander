@@ -165,6 +165,77 @@ class BranchService
         return ['success' => true, 'synced_count' => $synced, 'message' => "✓ Pathao থেকে {$synced}টি ব্রাঞ্চ সফলভাবে সিঙ্ক করা হয়েছে!"];
     }
 
+    public static function getPathaoStoresList(?PDO $pdo = null, int $tenantId = 1): array
+    {
+        $stores = [];
+        try {
+            $res = PathaoCourier::get_stores();
+            $stores = $res['data']['data'] ?? ($res['data'] ?? []);
+        } catch (Throwable) {}
+
+        if (empty($stores) || !is_array($stores)) {
+            $pdo = $pdo ?? baby_katha_db();
+            self::ensureSchema($pdo);
+            $st = $pdo->prepare("SELECT pathao_store_id as store_id, branch_name as store_name, address as store_address, city_id, zone_id, hub_id FROM business_branches WHERE tenant_id = ? AND pathao_store_id > 0 GROUP BY pathao_store_id ORDER BY id ASC");
+            $st->execute([$tenantId]);
+            $stores = $st->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        }
+        return $stores;
+    }
+
+    public static function createBranch(PDO $pdo, array $data, int $tenantId = 1): array
+    {
+        self::ensureSchema($pdo);
+        $name     = trim((string)($data['branch_name'] ?? ''));
+        $district = trim((string)($data['district_name'] ?? 'ঢাকা'));
+        $division = trim((string)($data['division'] ?? 'ঢাকা'));
+        $storeId  = !empty($data['pathao_store_id']) ? (int)$data['pathao_store_id'] : null;
+        $partnerId= !empty($data['partner_employee_id']) ? (int)$data['partner_employee_id'] : null;
+        $sharePct = !empty($data['profit_share_pct']) ? max(1.0, min(100.0, (float)$data['profit_share_pct'])) : 50.0;
+        $addr     = trim((string)($data['address'] ?? ''));
+
+        if ($name === '') {
+            return ['success' => false, 'message' => 'ব্রাঞ্চের নাম দেওয়া আবশ্যক।'];
+        }
+
+        $code = 'branch_' . substr(md5($name . microtime()), 0, 8);
+        $cityId = 1; $zoneId = 1; $hubId = 2;
+
+        if ($storeId) {
+            $code = 'store_' . $storeId;
+            $allStores = self::getPathaoStoresList($pdo, $tenantId);
+            foreach ($allStores as $s) {
+                if ((int)($s['store_id'] ?? 0) === $storeId) {
+                    $cityId = (int)($s['city_id'] ?? 1);
+                    $zoneId = (int)($s['zone_id'] ?? 1);
+                    $hubId  = (int)($s['hub_id'] ?? 2);
+                    if ($addr === '') $addr = trim((string)($s['store_address'] ?? ''));
+                    break;
+                }
+            }
+        }
+
+        try {
+            $stmt = $pdo->prepare("INSERT INTO `business_branches` 
+                (tenant_id, branch_code, branch_name, district_name, division, pathao_store_id, partner_employee_id, profit_share_pct, address, steadfast_address, city_id, zone_id, hub_id, is_active)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)");
+            $stmt->execute([$tenantId, $code, $name, $district, $division, $storeId, $partnerId, $sharePct, $addr, $addr, $cityId, $zoneId, $hubId]);
+            $newBranchId = (int)$pdo->lastInsertId();
+
+            if ($partnerId && $partnerId > 0) {
+                $upd = $pdo->prepare("UPDATE `employees` SET `branch_id` = ?, `pathao_store_id` = ?, `is_partner` = 1, `profit_share_pct` = ? WHERE `id` = ?");
+                $upd->execute([$newBranchId, $storeId, $sharePct, $partnerId]);
+
+                require_once __DIR__ . '/partner_deal_service.php';
+                PartnerDealService::recordNewDeal($pdo, $partnerId, $sharePct, date('Y-m-d'), "Initial deal for {$name}", 'SuperAdmin', $tenantId);
+            }
+
+            return ['success' => true, 'id' => $newBranchId, 'message' => "✓ নতুন ব্রাঞ্চ '{$name}' সফলভাবে তৈরি হয়েছে!"];
+        } catch (Throwable $e) {
+            return ['success' => false, 'message' => 'ব্রাঞ্চ তৈরি ত্রুটি: ' . $e->getMessage()];
+        }
+    }
+
     public static function assignOrderBranch(PDO $pdo, int $orderId, int $branchId): bool
     {
         $branch = self::getBranchById($pdo, $branchId);

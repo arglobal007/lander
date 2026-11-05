@@ -19,57 +19,8 @@ $pdo = baby_katha_db();
 DistrictFranchiseService::ensureSchema($pdo);
 $tenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
 
-$flash = '';
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $action = (string)($_POST['action'] ?? '');
-    if ($action === 'assign_partner') {
-        $bId = (int)($_POST['branch_id'] ?? 0);
-        $pId = (int)($_POST['partner_id'] ?? 0);
-        $pct = (float)($_POST['profit_share_pct'] ?? 50.0);
-        $stId= !empty($_POST['pathao_store_id']) ? (int)$_POST['pathao_store_id'] : null;
-        if ($bId > 0 && $pId > 0) {
-            $res = DistrictFranchiseService::assignDistrictPartner($pdo, $bId, $pId, $pct, $stId);
-            $flash = $res['message'] ?? 'পার্টনার অ্যাসাইন সফল হয়েছে!';
-        }
-    } elseif ($action === 'toggle_freeze') {
-        $bId = (int)($_POST['branch_id'] ?? 0);
-        $freeze = !empty($_POST['freeze_state']) && (int)$_POST['freeze_state'] === 1;
-        if ($bId > 0) {
-            $res = DistrictFranchiseService::toggleDistrictFreeze($pdo, $bId, $freeze);
-            $flash = $res['message'] ?? 'ব্রাঞ্চ স্ট্যাটাস পরিবর্তন হয়েছে!';
-        }
-    } elseif ($action === 'reassign_orders') {
-        $fromId = (int)($_POST['from_branch_id'] ?? 0);
-        if ($fromId > 0) {
-            $res = BranchSurveillanceService::reassignOrdersToHQ($pdo, $fromId, 1);
-            $flash = $res['message'] ?? 'অর্ডার রি-রুট সফল হয়েছে!';
-        }
-    } elseif ($action === 'fast_onboard') {
-        $bId = (int)($_POST['branch_id'] ?? 0);
-        if ($bId > 0) {
-            $res = DistrictFranchiseService::onboardNewPartner($pdo, $bId, $_POST, $tenantId);
-            $flash = $res['message'] ?? 'পার্টনার অনবোর্ড সফল হয়েছে!';
-            if (!empty($res['whatsapp_link'])) $_SESSION['partner_onboard_result'] = $res;
-        }
-    } elseif ($action === 'approve_restock') {
-        require_once __DIR__ . '/../includes/services/branch_inventory_service.php';
-        $rId = (int)($_POST['request_id'] ?? 0);
-        if ($rId > 0) {
-            $res = BranchInventoryService::approveStockTransfer($pdo, $rId, 1);
-            $flash = $res['message'] ?? 'রিস্টক আবেদন অনুমোদিত হয়েছে!';
-        }
-    } elseif ($action === 'quick_allocate_stock') {
-        require_once __DIR__ . '/../includes/services/branch_inventory_radar_service.php';
-        $res = BranchInventoryRadarService::quickAllocateStock($pdo, (int)($_POST['branch_id'] ?? 0), (int)($_POST['product_id'] ?? 0), (int)($_POST['quantity'] ?? 0), trim((string)($_POST['notes'] ?? '')), $tenantId);
-        $flash = $res['message'] ?? 'স্টক বরাদ্দ সম্পন্ন হয়েছে!';
-        if (!empty($res['whatsapp_link'])) $_SESSION['quick_quota_wa'] = $res;
-    } elseif ($action === 'reset_staff_password') {
-        require_once __DIR__ . '/../includes/services/branch_staff_service.php';
-        $res = BranchStaffService::resetStaffPassword($pdo, 1, (int)($_POST['staff_id'] ?? 0), null, true);
-        $flash = $res['message'] ?? 'পাসওয়ার্ড রিসেট হয়েছে!';
-        if (!empty($res['whatsapp_link'])) $_SESSION['staff_password_wa'] = $res;
-    }
-}
+require_once __DIR__ . '/includes/services/franchise_action_handler.php';
+$flash = FranchiseActionHandler::handle($pdo, $tenantId);
 
 // Date Range Handling
 $range = (string)($_GET['range'] ?? 'this_month');
@@ -125,9 +76,19 @@ require_once __DIR__ . '/includes/header.php';
             </h1>
             <p class="text-xs text-slate-500 mt-0.5">কোন জেলায় কোন পার্টনার কী করছে, কুরিয়ার পারফরম্যান্স ও ব্যয়ের রিয়েল-টাইম তদারকি</p>
         </div>
-        <div class="flex items-center gap-2">
-            <a href="partner_monitor.php" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">৫০/৫০ পার্টনার পোর্টফোলিও</a>
-            <a href="orders.php" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition shadow-xs">সেন্ট্রাল অল অর্ডার</a>
+        <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="openCreateBranchModal()" class="px-4 py-2 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white rounded-xl text-xs font-black transition shadow-xs flex items-center gap-1.5 cursor-pointer">
+                <i class="fa-solid fa-plus-circle"></i> নতুন ব্রাঞ্চ খুলুন
+            </button>
+            <form method="POST" class="inline">
+                <?= baby_katha_csrf_field() ?>
+                <input type="hidden" name="action" value="sync_pathao_stores">
+                <button type="submit" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer" title="পাঠাও থেকে স্টোর রিফ্রেশ করুন">
+                    <i class="fa-solid fa-arrows-rotate text-red-600"></i> পাঠাও স্টোর সিঙ্ক
+                </button>
+            </form>
+            <a href="partner_monitor.php" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">৫০/৫০ পার্টনার পোর্টফোলিও</a>
+            <a href="orders.php" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition shadow-xs">সেন্ট্রাল অল অর্ডার</a>
         </div>
     </div>
 
@@ -185,9 +146,9 @@ require_once __DIR__ . '/includes/header.php';
     <!-- High Level National KPI Strip -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-xs">
-            <span class="text-xs font-bold text-slate-400 block mb-1">মোট জাতীয় জেলা কাভারেজ</span>
-            <span class="text-2xl font-black text-slate-900 font-mono"><?= $assignedCount ?> / <?= $totalDistricts ?></span>
-            <p class="text-[11px] text-indigo-600 font-bold mt-1"><?= round(($assignedCount / max(1, $totalDistricts)) * 100) ?>% জেলা সক্রিয় পার্টনারযুক্ত</p>
+            <span class="text-xs font-bold text-slate-400 block mb-1">মোট সচল জেলা ব্রাঞ্চ</span>
+            <span class="text-2xl font-black text-slate-900 font-mono"><?= count($panopticon) ?>টি ব্রাঞ্চ</span>
+            <p class="text-[11px] text-indigo-600 font-bold mt-1"><?= $assignedCount ?>টিতে পার্টনার সক্রিয়</p>
         </div>
         <div class="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-xs">
             <span class="text-xs font-bold text-slate-400 block mb-1">৬৪ জেলা মোট ক্যাশ কালেকশন</span>
@@ -285,5 +246,8 @@ require_once __DIR__ . '/includes/header.php';
 
 <!-- District Quick Quota Allocation Modal -->
 <?php require __DIR__ . '/includes/components/franchise/district_quick_quota_modal.php'; ?>
+
+<!-- Manual Branch Creation Modal -->
+<?php require __DIR__ . '/includes/components/franchise/create_branch_modal.php'; ?>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>
