@@ -74,7 +74,8 @@
 
     function splitOrders(rawText) {
         if (!rawText) return [];
-        const cleaned = (rawText || '').replace(/\r\n?/g, '\n').trim();
+        const norm = normalizeGluedOrderSeparators(rawText);
+        const cleaned = (norm || '').replace(/\r\n?/g, '\n').trim();
         if (!cleaned) return [];
 
         // 1. WhatsApp Timestamp Header First-Class Split

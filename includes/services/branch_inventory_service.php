@@ -230,7 +230,7 @@ class BranchInventoryService
                     pr.name as product_name, pr.sku, pr.stock_quantity as central_stock
                 FROM `branch_stock_transfer_requests` r
                 JOIN `business_branches` b ON b.id = r.branch_id
-                JOIN `employees` p ON p.id = r.partner_employee_id
+                LEFT JOIN `employees` p ON p.id = r.partner_employee_id
                 JOIN `products` pr ON pr.id = r.product_id
                 WHERE {$tCond} AND r.status = 'pending'
                 ORDER BY r.id DESC LIMIT 50";

@@ -35,7 +35,7 @@
 
     const MONEY_RE = (Helper && Helper.MONEY_RE) ? Helper.MONEY_RE : /(?:৳|tk\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\bcod\b|মূল্য|দাম|price|amount|total)\s*[:=-]?\s*(\d{2,7})|(\d{2,7})\s*(?:৳|tk\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\/-|\/(?!\d))/i;
     const NOTE_LINE_RE = /^\s*(?:note|notes|নোট|মন্তব্য|n\.?\s*b\.?)\s*[:：\-–—.]/i;
-    const NOTE_HINT_RE = /(বিকাশ|নগদ|রকেট|অগ্রিম|পেমেন্ট|পেইড|পরিশোধ|bkash|nagad|rocket|advance|paid|payment|কালার|রঙ|রং|সাইজ|পছন্দ|কাছাকাছি|দিতে পার|না থাকলে|অফিস\s*(?:টাইম|সময়)|office\s*(?:time|hour)|ডেলিভারি|delivery|কল\s*(?:কর|দিবেন)|call\s*(?:before|first)|ফোন\s*(?:কর|দিবেন)|সাবধানে)/i;
+    const NOTE_HINT_RE = /(বিকাশ|নগদ|রকেট|অগ্রিম|পেমেন্ট|পেইড|পরিশোধ|bkash|nagad|rocket|advance|paid|payment|কালার|রঙ|রং(?!পুর)|সাইজ|পছন্দ|কাছাকাছি|দিতে পার|না থাকলে|অফিস\s*(?:টাইম|সময়)|office\s*(?:time|hour)|ডেলিভারি|delivery|কল\s*(?:কর|দিবেন)|call\s*(?:before|first)|ফোন\s*(?:কর|দিবেন)|সাবধানে)/i;
 
     const EN_PROD_RE = '(?:\\b(?:pcs?|pis|piece|pieces|pack|packet|packs|set|combo|box|bottle|jar|size|pant|pants|diaper|daiper|diper|daipar|dayaper|dp|napkin|oil|cream|soap|shampoo|serum|lotion|powder|tshirt|shirt|panjabi|saree|kurti|honey|pillow|balis|methi|gain|iqra|book|blanket|bed|sheet|bedsheet)\\b|\\b\\d+\\s*(?:kg|gm|gram|ml|ltr)\\b)';
     const BN_PROD_WORDS = 'পিস|পিসিস|সাইজ|সেট|কম্বো|তেল|ক্রিম|সাবান|প্যান্ট|ডায়াপার|ডায়াপার|ডায়পার|ডিপি|বালিশ|মধু|শাড়ি|পাঞ্জাবি|মেথি|গেইন|ইকরা|বই|কম্বল|বেডশিট|চাদর|বেড|মশারি|প্রোডাক্ট|পণ্য|আইটেম';
@@ -116,8 +116,8 @@
             const sk = t.match(KNOWN_SIZE_RE);
             if (sk) { const rSz = bnToEnDigits((sk[1] || sk[0]).trim()); size = bnSizeMap[rSz] || rSz; }
         }
-        const cl = t.match(/(?:কালার|রং|রঙ|color)\s*[:：=\-]?\s*([^\n\r,|;।]+)/i);
-        const clSuffix = t.match(new RegExp('(' + COLOR_LIST + ')\\s*(?:কালার|রং|রঙ|color)', 'i'));
+        const cl = t.match(/(?:কালার|রং(?!পুর)|রঙ|color)\s*[:：=\-]?\s*([^\n\r,|;।]+)/i);
+        const clSuffix = t.match(new RegExp('(' + COLOR_LIST + ')\\s*(?:কালার|রং(?!পুর)|রঙ|color)', 'i'));
         if (cl && cl[1].trim()) {
             const rawCol = cl[1].trim().split(/(?:সাইজ|size)\s*[:：=\-]?/i)[0].trim();
             const ckInLabel = rawCol.match(KNOWN_COLORS_RE);
@@ -155,13 +155,21 @@
 
         // 2. Pass 2: Explicit Name Labels
         const NAME_LABEL_RE = /^\s*(?:name|নাম|nam\b|mname|customer|গ্রাহক|কাস্টমার)\s*[:：\-=]?\s*/i;
-        for (const l of lines) {
-            if (!NAME_LABEL_RE.test(l)) continue;
-            if (extractPhones(l).length > 0) continue;
-            const nm = l.replace(NAME_LABEL_RE, '').trim().replace(/^[:：\-=]+|[,;।\s]+$/g, '');
-            if (nm && nm.length <= 60 && !looksLikeAddress(nm) && !PRODUCT_LINE_RE.test(nm)) {
-                customerName = nm;
-                break;
+        if (lines.length > 1 && extractPhones(lines[1]).length > 0 && extractPhones(lines[0]).length === 0) {
+            const cand = lines[0].replace(NAME_LABEL_RE, '').trim();
+            if (cand && looksLikeName(cand) && !looksLikeAddress(cand) && !PRODUCT_LINE_RE.test(cand)) {
+                customerName = cand;
+            }
+        }
+        if (!customerName) {
+            for (const l of lines) {
+                if (!NAME_LABEL_RE.test(l)) continue;
+                if (extractPhones(l).length > 0) continue;
+                const nm = l.replace(NAME_LABEL_RE, '').trim().replace(/^[:：\-=]+|[,;।\s]+$/g, '');
+                if (nm && nm.length <= 60 && !looksLikeAddress(nm) && !PRODUCT_LINE_RE.test(nm)) {
+                    customerName = nm;
+                    break;
+                }
             }
         }
 
@@ -250,7 +258,9 @@
     }
 
     function parseBulk(rawText) {
-        const blocks = splitParcelBlocks(rawText);
+        const splitter = (root && root.BulkOrderSplitter) || (typeof require === 'function' ? (function() { try { return require('./bulk_order_splitter.js'); } catch(e) { return null; } })() : null);
+        const textToParse = (splitter && typeof splitter.normalizeGluedOrderSeparators === 'function') ? splitter.normalizeGluedOrderSeparators(rawText) : rawText;
+        const blocks = splitParcelBlocks(textToParse);
         let ready = 0, warnings = 0, problems = 0;
         const rows = [];
         for (let i = 0; i < blocks.length; i++) {

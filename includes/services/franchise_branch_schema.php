@@ -81,7 +81,21 @@ class FranchiseBranchSchema
                 $pdo->exec("ALTER TABLE `orders` ADD COLUMN `courier_store_id` INT NULL DEFAULT NULL AFTER `branch_id`, ADD INDEX `idx_orders_courier_store` (`courier_store_id`)");
             }
 
-            // 5. Purge phantom dummy branches (Keep strictly real branches with Pathao Store or assigned Partner)
+            // 5. Anchor authentic Pathao Merchant stores
+            $pdo->exec("INSERT INTO `business_branches` (`id`, `tenant_id`, `branch_code`, `branch_name`, `district_name`, `division`, `pathao_store_id`, `is_active`)
+                        VALUES 
+                        (1, 1, 'jashore', 'Misty Rani Shop(Jashore)', 'যশোর', 'খুলনা', 258728, 1),
+                        (2, 1, 'dhaka', 'MISTY RANI SHOP(DHAKA)', 'ঢাকা', 'ঢাকা', 245334, 1),
+                        (65, 1, 'store_499113', 'Kintecay Shop (RANA)', 'ঢাকা', 'ঢাকা', 499113, 1),
+                        (66, 1, 'store_243848', 'Kintecay Shop (LIMON)', 'ঢাকা', 'ঢাকা', 243848, 1)
+                        ON DUPLICATE KEY UPDATE 
+                        `pathao_store_id` = VALUES(`pathao_store_id`),
+                        `branch_name` = VALUES(`branch_name`),
+                        `district_name` = VALUES(`district_name`),
+                        `division` = VALUES(`division`),
+                        `is_active` = 1");
+
+            // 6. Purge phantom dummy branches (Keep strictly real branches with Pathao Store or assigned Partner)
             $pdo->exec("DELETE FROM `business_branches` 
                         WHERE (pathao_store_id IS NULL OR pathao_store_id = 0) 
                           AND (partner_employee_id IS NULL OR partner_employee_id = 0)");
