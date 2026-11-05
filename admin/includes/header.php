@@ -76,7 +76,7 @@ $tenantStores = $canSwitchStores ? [
 ] : [];
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="h-full md:h-screen md:overflow-hidden">
 <head>
     <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($projectName) ?> | Admin Panel</title>
@@ -108,7 +108,7 @@ $tenantStores = $canSwitchStores ? [
     <script src="../assets/js/i18n.js?v=<?= (string)(filemtime(__DIR__ . '/../../assets/js/i18n.js') ?: time()) ?>"></script>
     <script src="/admin/assets/js/admin_instant_nav.js?v=<?= (string)(file_exists(__DIR__ . '/../assets/js/admin_instant_nav.js') ? filemtime(__DIR__ . '/../assets/js/admin_instant_nav.js') : time()) ?>"></script>
 </head>
-<body class="bg-gray-100" x-data="{ sidebarOpen: false, profileOpen: false }">
+<body class="bg-gray-100 h-full md:h-screen md:overflow-hidden" x-data="{ sidebarOpen: false, profileOpen: false }">
 
     <!-- Top Navigation Bar (Orange Theme) -->
     <nav class="bg-orange-600 text-white shadow-lg fixed w-full z-30 h-16 flex items-center justify-between px-2.5 sm:px-4 md:px-6">
@@ -210,9 +210,9 @@ $tenantStores = $canSwitchStores ? [
         </div>
     </nav>
 
-    <div class="flex pt-16 min-h-screen md:h-screen md:overflow-hidden">
+    <div class="flex relative pt-16 min-h-screen md:h-screen md:overflow-hidden">
         <?php require_once __DIR__ . '/components/sidebar.php'; ?>
-        <main class="flex-1 min-w-0 overflow-x-hidden md:overflow-y-auto bg-gray-100 p-2.5 sm:p-4 md:p-8 pb-28 md:pb-8">
+        <main class="flex-1 min-w-0 relative overflow-x-hidden md:overflow-y-auto bg-gray-100 p-2.5 sm:p-4 md:p-8 pb-28 md:pb-8">
             <?php require_once __DIR__ . '/components/billing_guard.php'; ?>
             <?php if ($currentAdminScript === 'index.php'): ?>
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-2 border-b border-slate-200">
