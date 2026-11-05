@@ -148,13 +148,16 @@ function parseMegaBatch() {
 
             const unitPrice = pId ? (parseFloat(prods.find(p => p.id == pId)?.price) || 0) : defPrice;
             const finalAmt = (batchTotal > 0 && (!r.amount || r.amount <= 0)) ? batchTotal : ((r.amount && r.amount > 0) ? r.amount : (unitPrice > 0 ? unitPrice * (r.quantity || 1) : 0));
+            const rowIssues = (r.issues || []).filter(iss => !iss.includes('টাকার পরিমাণ ০') && !iss.includes('প্রোডাক্ট'));
+            if (finalAmt <= 0) rowIssues.push('টাকার পরিমাণ ০');
+            if (!pId) rowIssues.push('প্রোডাক্ট নির্বাচন করা হয়নি');
             return {
                 id: idx + 1, selected: true, customer_name: r.customer_name || 'গ্রাহক',
                 customer_phone: r.customer_phone || '', secondary_phone: r.secondary_phone || '',
                 shipping_address: r.shipping_address || '', district: r.district || '', thana: r.thana || 'সদর',
                 quantity: r.quantity || 1, amount: finalAmt, product_id: pId, product_name: pName,
                 variant: r.variant || '', size: r.size || '', color: r.color || '', note: r.note || '',
-                in_batch_dup: (phoneFreq[r.customer_phone] || 0) > 1, existing_dup: null, issues: r.issues || [], raw_text: r.raw_text || '',
+                in_batch_dup: (phoneFreq[r.customer_phone] || 0) > 1, existing_dup: null, issues: rowIssues, raw_text: r.raw_text || '',
                 is_valid: Boolean(r.customer_phone && /^01[3-9]\d{8}$/.test(r.customer_phone) && (r.shipping_address || '').length >= 3 && r.district && pId)
             };
         });
