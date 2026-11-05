@@ -204,9 +204,11 @@
 
                 let thanaOpts = '<option value="">-- থানা --</option>';
                 let thanaSelected = false;
+                const normThana = (r.thana || '').normalize('NFC');
                 currentThanas.forEach(t => {
-                    const isSel = (r.thana === t || (r.thana && (t.includes(r.thana) || r.thana.includes(t))));
-                    if (isSel) thanaSelected = true;
+                    const normT = (t || '').normalize('NFC');
+                    const isSel = (normThana === normT || (normThana && (normT.includes(normThana) || normThana.includes(normT))));
+                    if (isSel) { thanaSelected = true; r.thana = t; }
                     thanaOpts += `<option value="${escapeHtml(t)}" ${isSel ? 'selected' : ''}>${escapeHtml(t)}</option>`;
                 });
                 if (!thanaSelected && r.district) {
