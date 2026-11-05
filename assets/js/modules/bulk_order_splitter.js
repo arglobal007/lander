@@ -43,11 +43,18 @@
     }
 
     function appendParcelBlock(existing, incoming) {
-        const cleanExisting = (existing || '').trimEnd();
+        let cleanExisting = (existing || '').trim();
+        cleanExisting = cleanExisting.replace(/(?:\r?\n\s*[-─=]{5,}\s*)+$/g, '').trim();
         const cleanIncoming = (incoming || '').trim();
-        if (!cleanExisting) return cleanIncoming;
         if (!cleanIncoming) return cleanExisting;
-        return cleanExisting + SEPARATOR + cleanIncoming;
+
+        const incomingOrders = splitOrders(cleanIncoming);
+        const formattedIncoming = incomingOrders.length > 1
+            ? formatWithSeparators(incomingOrders)
+            : cleanIncoming;
+
+        if (!cleanExisting) return formattedIncoming + SEPARATOR;
+        return cleanExisting + SEPARATOR + formattedIncoming + SEPARATOR;
     }
 
     function normalizeGluedOrderSeparators(text) {

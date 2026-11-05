@@ -268,8 +268,14 @@ function initBulkWizard() {
     });
     megaEl.addEventListener('input', e => {
         const sp = window.BulkOrderSplitter;
-        if (e.inputType === 'insertFromPaste' && sp?.normalizeParcelTextareaChange) {
-            // Mobile insertFromPaste normalization
+        if (e.inputType === 'insertFromPaste' && sp?.splitOrders && sp?.formatWithSeparators) {
+            const raw = megaEl.value;
+            if (!raw.includes('------------------------------') && !raw.includes('──────────')) {
+                const orders = sp.splitOrders(raw);
+                if (orders.length > 1) {
+                    megaEl.value = sp.formatWithSeparators(orders) + SEPARATOR;
+                }
+            }
         }
         updateMegaLiveCounter();
         try { localStorage.setItem(DRAFT_STORAGE_KEY, megaEl.value); } catch (_) {}
