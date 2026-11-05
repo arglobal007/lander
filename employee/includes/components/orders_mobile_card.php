@@ -19,7 +19,8 @@ $statusBadge = employee_status_badge((string)$order['status']);
 $normStatus = employee_normalize_status((string)$order['status']);
 $orderNumber = htmlspecialchars((string)$order['order_number']);
 $orderDate = employee_format_order_date($order['order_date'] ?? null);
-$rawLpTitle = trim((string)($order['landing_page_title'] ?? ''));
+$isRecall = !empty($order['is_recall']) || (($order['order_source_type'] ?? '') === 'recall');
+$rawLpTitle = $isRecall ? '📞 ফ্রি রিকল অর্ডার' : trim((string)($order['landing_page_title'] ?? ''));
 $landingTitle = htmlspecialchars($rawLpTitle !== '' ? $rawLpTitle : 'Assigned Page');
 ?>
 <div class="bg-white dark:bg-slate-900 rounded-2xl border border-gray-200/90 dark:border-slate-800 <?= $accentBorder ?> border-l-[5px] shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden" data-order-id="<?= $oid ?>">

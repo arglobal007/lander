@@ -141,6 +141,8 @@ if (!function_exists('lander_orders_build_where_clause')) {
         if (!empty($filters['fb_page']) && $filters['fb_page'] > 0) {
             $clauses[] = 'o.fb_page_id = :filter_fb_page_id';
             $params['filter_fb_page_id'] = (int)$filters['fb_page'];
+        } elseif ((isset($filters['fb_page']) && (int)$filters['fb_page'] === -1) || !empty($filters['is_recall'])) {
+            $clauses[] = '(o.is_recall = 1 OR o.order_source_type = \'recall\' OR o.source_filename LIKE \'%রিকল%\')';
         }
 
         if (!empty($filters['product_id']) && $filters['product_id'] > 0) {

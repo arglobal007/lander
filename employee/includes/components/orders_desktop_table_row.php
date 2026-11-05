@@ -21,7 +21,8 @@ $rawPhone = (string)$order['customer_phone'];
 $phone = employee_clean_phone($rawPhone);
 $normStatus = employee_normalize_status((string)$order['status']);
 $orderNumber = htmlspecialchars((string)$order['order_number']);
-$lpTitle = trim((string)($order['landing_page_title'] ?? ''));
+$isRecall = !empty($order['is_recall']) || (($order['order_source_type'] ?? '') === 'recall');
+$lpTitle = $isRecall ? '📞 ফ্রি রিকল অর্ডার' : trim((string)($order['landing_page_title'] ?? ''));
 if ($lpTitle === '') $lpTitle = 'Direct Storefront';
 $isPushed = employee_is_courier_pushed($order);
 ?>

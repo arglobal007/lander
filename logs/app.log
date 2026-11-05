@@ -19232,3 +19232,31 @@ Stack trace:
 [04-Nov-2026 23:10:58 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
 [04-Nov-2026 23:10:58 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
 [04-Nov-2026 23:11:01 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1793812261 (ID: 5050).
+[06-Nov-2026 00:31:32 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[06-Nov-2026 00:31:32 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[06-Nov-2026 00:31:32 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[06-Nov-2026 00:31:35 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1793903495 (ID: 5057).
+[06-Nov-2026 01:32:08 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S02]: Base table or view not found: 1146 Table 'lander.partner_deals' doesn't exist in D:\khajurabazar.store\scratch\check_hurayra.php:13
+Stack trace:
+#0 D:\khajurabazar.store\scratch\check_hurayra.php(13): PDO->query('SELECT * FROM p...')
+#1 {main}
+  thrown in D:\khajurabazar.store\scratch\check_hurayra.php on line 13
+[06-Nov-2026 01:33:27 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'domain' in 'field list' in Command line code:1
+Stack trace:
+#0 Command line code(1): PDO->query('SELECT id, name...')
+#1 {main}
+  thrown in Command line code on line 1
+[06-Nov-2026 01:58:28 Asia/Dhaka] PHP Fatal error:  Uncaught AssertionError: Abu Hurayra must stay ordinary employee (is_partner = 0) in D:\khajurabazar.store\tests\partner_franchise_substaff_and_product_whitelist_test.php:33
+Stack trace:
+#0 D:\khajurabazar.store\tests\partner_franchise_substaff_and_product_whitelist_test.php(33): assert(false, 'Abu Hurayra mus...')
+#1 {main}
+  thrown in D:\khajurabazar.store\tests\partner_franchise_substaff_and_product_whitelist_test.php on line 33
+[06-Nov-2026 01:59:03 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S02]: Base table or view not found: 1146 Table 'lander.partner_deals' doesn't exist in D:\khajurabazar.store\scratch\check_hurayra.php:13
+Stack trace:
+#0 D:\khajurabazar.store\scratch\check_hurayra.php(13): PDO->query('SELECT * FROM p...')
+#1 {main}
+  thrown in D:\khajurabazar.store\scratch\check_hurayra.php on line 13
+[06-Nov-2026 02:03:50 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[06-Nov-2026 02:03:50 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[06-Nov-2026 02:03:50 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[06-Nov-2026 02:03:53 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1793909033 (ID: 5061).

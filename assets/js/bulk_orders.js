@@ -22,17 +22,21 @@ function switchEntryTab(tab) {
 }
 
 function getBatchConfig() {
-    const s = document.getElementById('batchDefaultStatus')?.value || 'processing';
+    const s = document.getElementById('batchDefaultStatus')?.value || 'processing', ch = document.getElementById('batchOrderChannel')?.value || 'page';
+    const bEl = document.getElementById('batchBranch'), bOpt = bEl?.options[bEl.selectedIndex], sId = parseInt(bOpt?.getAttribute('data-store-id') || '0', 10);
     return {
         portal_mode: document.getElementById('bulkWizardRoot')?.dataset.mode || '',
         assigned_employee_id: parseInt(document.getElementById('batchEmployee')?.value || '0', 10),
-        branch_id: parseInt(document.getElementById('batchBranch')?.value || '0', 10),
+        branch_id: parseInt(bEl?.value || '0', 10),
+        courier_store_id: sId,
         default_product_id: parseInt(document.getElementById('batchDefaultProduct')?.value || '0', 10),
         default_status: s, status: s,
         courier_provider: document.getElementById('batchCourierProvider')?.value || 'steadfast',
         duplicate_action: document.getElementById('batchDupAction')?.value || 'allow',
         landing_page_id: document.getElementById('batchLandingPage')?.value || '',
         fb_page_id: parseInt(document.getElementById('batchFbPage')?.value || '0', 10),
+        order_channel: ch,
+        is_recall: (ch === 'recall') ? 1 : 0,
         order_date: document.getElementById('batchOrderDate')?.value || ''
     };
 }
@@ -57,9 +61,8 @@ function autoSeparateMegaPaste() {
 
 const BANGLISH_PROD_MAP = {
     'balis': ['বালিশ', 'pillow'], 'diaper': ['ডায়াপার', 'ডায়াপার', 'ডায়পার', 'diaper', 'daiper', 'প্যান্ট', 'dp'],
-    'katha': ['কাথা', 'কাঁথা'], 'oil': ['তেল', 'oil'], 'honey': ['মধু', 'honey'], 'methi': ['মেথি', 'methi'],
-    'gain': ['গেইন', 'gain master'], 'iqra': ['ইকরা', 'iqra'], 'book': ['বই', 'book'], 'blanket': ['কম্বল', 'blanket'],
-    'sheet': ['চাদর', 'bedsheet', 'বেডশিট'], 'pant': ['প্যান্ট', 'diaper', 'ডায়াপার']
+    'katha': ['কাথা', 'কাঁথা'], 'oil': ['তেল', 'oil'], 'honey': ['মধু', 'honey'], 'methi': ['মেথি', 'methi'], 'gain': ['গেইন', 'gain master'],
+    'iqra': ['ইকরা', 'iqra'], 'book': ['বই', 'book'], 'blanket': ['কম্বল', 'blanket'], 'sheet': ['চাদর', 'bedsheet', 'বেডশিট'], 'pant': ['প্যান্ট', 'diaper']
 };
 
 function resolveBilingualProduct(rawProd, rawNote, prods, rawAmount = 0) {
@@ -275,9 +278,7 @@ function initBulkWizard() {
             const raw = megaEl.value;
             if (!raw.includes('------------------------------') && !raw.includes('──────────')) {
                 const orders = sp.splitOrders(raw);
-                if (orders.length > 1) {
-                    megaEl.value = sp.formatWithSeparators(orders) + SEPARATOR;
-                }
+                if (orders.length > 1) megaEl.value = sp.formatWithSeparators(orders) + SEPARATOR;
             }
         }
         updateMegaLiveCounter();
@@ -290,7 +291,7 @@ if (typeof window !== 'undefined') {
     window.onMegaLiveSearch = onMegaLiveSearch; window.bulkAssignDefaultProduct = bulkAssignDefaultProduct;
     window.exportBatchToCSV = exportBatchToCSV; window.toggleSelectAllParsedRows = toggleSelectAllParsedRows;
     window.toggleRowSelect = toggleRowSelect; window.submitMegaBatch = submitMegaBatch;
-    window.addBatchProductRow = () => window.BulkBatchProducts?.addRow?.();
+    window.addBatchProductRow = () => window.BulkBatchProducts?.openProductPicker?.(0);
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initBulkWizard);
 else initBulkWizard();

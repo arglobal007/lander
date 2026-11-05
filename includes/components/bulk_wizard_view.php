@@ -90,6 +90,7 @@ window._wizardProducts = <?php echo json_encode($products, JSON_UNESCAPED_UNICOD
             <!-- Auto-Separating Textarea -->
             <textarea id="megaPasteInput" aria-label="Paste customer messages" rows="10" placeholder="একসাথে অনেক parcel paste করুন। প্রতিটা parcel এর মাঝে blank line অথবা --- দিন। (বারবার পেস্ট করলে auto আলাদা হবে)" class="w-full min-h-[30vh] rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 p-3.5 text-xs font-mono text-slate-800 dark:text-slate-100 leading-relaxed focus:border-orange-500 focus:outline-none"></textarea>
             <div id="megaOrderPillsPreview" class="hidden flex flex-wrap gap-1.5 p-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800"></div>
+            <button type="button" id="btnAutoSeparate" onclick="BulkOrderSplitter.autoSeparateTextarea(document.getElementById('megaPasteInput'), document.getElementById('megaOrderPillsPreview'))" class="hidden" aria-hidden="true"></button>
 
             <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
                 <p class="text-xs text-slate-500 dark:text-slate-400">Parser regex দিয়ে কাজ করে — location auto-detect + duplicate check করে দেখাবে।</p>

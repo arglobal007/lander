@@ -17,7 +17,9 @@
 
     const SEPARATOR = '\n\n------------------------------\n\n';
     const WA_SPLIT_RE = /\n?(?:\[\d{1,2}[\/\-\.]\d{1,2}(?:[\/\-\.]\d{2,4})?,?\s*\d{1,2}:\d{2}(?::\d{2})?(?:\s*[AaPp][Mm])?\]\s*[^:\n]+:\s*)/i;
-    const isPhone = s => /(?:^|[^\d])(?:\+?88)?01[3-9]\d{8}(?:[^\d]|$)/.test(s || '');
+    const isPhone = s => /(?:^|[^\d])(?:\+?88)?01[3-9]\d{8}(?:[^\d]|$)|(?:^|[^\d])(?:\+?৮৮)?০১[৩-৯][০-৯]{8}(?:[^\d]|$)/.test(s || '');
+    const isPrice = s => /(?:(?:cod\s*[:=-]?\s*)?(?:৳|tk\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\bcod\b|মূল্য|দাম)\s*[:=-]?\s*[০-৯0-9]+|[০-৯0-9]+\s*(?:৳|tk\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\/-))/i.test(s || '');
+    const isName = s => /^[A-Za-z\u0980-\u09FF\s.'-]{2,40}$/.test((s || '').trim()) && !isPrice(s);
 
     function isValidOrderChunk(chunk) {
         if (!chunk) return false;
@@ -94,23 +96,34 @@
                 let cur = [];
                 let sawPhone = false;
                 let sawBody = false;
+                let sawPrice = false;
 
                 for (let i = 0; i < lines.length; i++) {
                     const line = lines[i];
                     const lineHasPhone = isPhone(line);
-                    // If we already saw a phone and subsequent body line, and a new phone arrives
-                    if (sawPhone && sawBody && lineHasPhone) {
+                    // If we already saw a phone/price and subsequent body line, and a new phone arrives
+                    if (((sawPhone && sawBody) || (sawPrice && cur.length >= 2)) && lineHasPhone) {
+                        let pendingLine = null;
+                        if (cur.length > 1) {
+                            const last = cur[cur.length - 1].trim();
+                            const prev = cur[cur.length - 2].trim();
+                            if (isName(last) && isPrice(prev)) {
+                                pendingLine = cur.pop();
+                            }
+                        }
                         if (cur.length > 0) {
                             const b = cur.join('\n').trim();
                             if (isValidOrderChunk(b)) blocks.push(b);
-                            cur = [];
+                            cur = pendingLine ? [pendingLine] : [];
                             sawPhone = false;
                             sawBody = false;
+                            sawPrice = false;
                         }
                     }
                     cur.push(line);
                     if (lineHasPhone) sawPhone = true;
                     else if (sawPhone && line.trim()) sawBody = true;
+                    if (isPrice(line)) sawPrice = true;
                 }
                 if (cur.length > 0) {
                     const b = cur.join('\n').trim();

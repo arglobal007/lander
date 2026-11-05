@@ -203,6 +203,7 @@
 
         let address = addressParts.filter((v, i, a) => v && a.indexOf(v) === i).join(', ');
         phones.forEach(p => { address = stripPhoneFromAddress(address, p); });
+        customerName = customerName ? customerName.replace(/^\s*(?:name|নাম|nam\b|mname|customer|গ্রাহক|কাস্টমার)\s*[:：\-=]?\s*/i, '').replace(/^M(?=[A-Z][a-z])/, '').trim() : '';
         if (!customerName) customerName = 'গ্রাহক';
 
         let district = '', thana = '', district_en = '', thana_en = '';

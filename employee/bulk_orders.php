@@ -11,10 +11,17 @@ declare(strict_types=1);
 require_once __DIR__ . '/../system/bootstrap.php';
 require_once __DIR__ . '/../includes/services/bulk_order_service.php';
 
+if (!headers_sent()) {
+    header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0, post-check=0, pre-check=0');
+    header('Pragma: no-cache');
+    header('Expires: Thu, 01 Jan 1970 00:00:00 GMT');
+}
+
 baby_katha_require_employee();
 $employee = baby_katha_current_employee();
 $employeeId = (int)$employee['id'];
 $employeeName = (string)($employee['name'] ?? 'Employee');
+$appVer = htmlspecialchars((string)BABY_KATHA_APP_VER);
 
 $pdo = baby_katha_db();
 BulkOrderService::ensureSchema($pdo);
@@ -92,25 +99,25 @@ $csrfToken = $_SESSION['employee_csrf_token'];
         <?php require __DIR__ . '/../includes/components/bulk_wizard_view.php'; ?>
     </main>
 
-    <script src="../assets/js/i18n.js?v=<?= filemtime(__DIR__ . '/../assets/js/i18n.js') ?: time() ?>"></script>
-    <script src="../assets/js/modules/bd_geo_intelligence.js?v=<?= filemtime(__DIR__ . '/../assets/js/modules/bd_geo_intelligence.js') ?: time() ?>"></script>
-    <script src="../assets/js/modules/courier_parser_regex_helper.js?v=<?= filemtime(__DIR__ . '/../assets/js/modules/courier_parser_regex_helper.js') ?: time() ?>"></script>
-    <script src="../assets/js/modules/bulk_order_splitter.js?v=<?= filemtime(__DIR__ . '/../assets/js/modules/bulk_order_splitter.js') ?: time() ?>"></script>
-    <script src="../assets/js/modules/courier_bulk_deterministic_parser.js?v=<?= filemtime(__DIR__ . '/../assets/js/modules/courier_bulk_deterministic_parser.js') ?: time() ?>"></script>
-    <script src="../assets/js/modules/bulk_grid_badge_renderer.js?v=<?= filemtime(__DIR__ . '/../assets/js/modules/bulk_grid_badge_renderer.js') ?: time() ?>"></script>
-    <script src="../assets/js/modules/bulk_batch_actions.js?v=<?= filemtime(__DIR__ . '/../assets/js/modules/bulk_batch_actions.js') ?: time() ?>"></script>
-    <script src="../assets/js/modules/bulk_grid_render.js?v=<?= filemtime(__DIR__ . '/../assets/js/modules/bulk_grid_render.js') ?: time() ?>"></script>
-    <script src="../assets/js/modules/bulk_batch_products.js?v=<?= filemtime(__DIR__ . '/../assets/js/modules/bulk_batch_products.js') ?: time() ?>"></script>
-    <script src="../assets/js/modules/bulk_orders_submitter.js?v=<?= filemtime(__DIR__ . '/../assets/js/modules/bulk_orders_submitter.js') ?: time() ?>"></script>
-    <script src="../assets/js/bulk_orders.js?v=<?= filemtime(__DIR__ . '/../assets/js/bulk_orders.js') ?: time() ?>"></script>
-    <script src="../assets/js/modules/single_quick_entry_result.js?v=<?= filemtime(__DIR__ . '/../assets/js/modules/single_quick_entry_result.js') ?: time() ?>"></script>
-    <script src="../assets/js/modules/single_quick_entry.js?v=<?= filemtime(__DIR__ . '/../assets/js/modules/single_quick_entry.js') ?: time() ?>"></script>
-    <script src="../assets/js/modules/fb_page_live_filter.js?v=<?= filemtime(__DIR__ . '/../assets/js/modules/fb_page_live_filter.js') ?: time() ?>"></script>
-    <script src="../assets/js/modules/fb_demo_page_modal.js?v=<?= filemtime(__DIR__ . '/../assets/js/modules/fb_demo_page_modal.js') ?: time() ?>"></script>
+    <script src="../assets/js/i18n.js?v=<?= $appVer ?>"></script>
+    <script src="../assets/js/modules/bd_geo_intelligence.js?v=<?= $appVer ?>"></script>
+    <script src="../assets/js/modules/courier_parser_regex_helper.js?v=<?= $appVer ?>"></script>
+    <script src="../assets/js/modules/bulk_order_splitter.js?v=<?= $appVer ?>"></script>
+    <script src="../assets/js/modules/courier_bulk_deterministic_parser.js?v=<?= $appVer ?>"></script>
+    <script src="../assets/js/modules/bulk_grid_badge_renderer.js?v=<?= $appVer ?>"></script>
+    <script src="../assets/js/modules/bulk_batch_actions.js?v=<?= $appVer ?>"></script>
+    <script src="../assets/js/modules/bulk_grid_render.js?v=<?= $appVer ?>"></script>
+    <script src="../assets/js/modules/bulk_batch_products.js?v=<?= $appVer ?>"></script>
+    <script src="../assets/js/modules/bulk_orders_submitter.js?v=<?= $appVer ?>"></script>
+    <script src="../assets/js/bulk_orders.js?v=<?= $appVer ?>"></script>
+    <script src="../assets/js/modules/single_quick_entry_result.js?v=<?= $appVer ?>"></script>
+    <script src="../assets/js/modules/single_quick_entry.js?v=<?= $appVer ?>"></script>
+    <script src="../assets/js/modules/fb_page_live_filter.js?v=<?= $appVer ?>"></script>
+    <script src="../assets/js/modules/fb_demo_page_modal.js?v=<?= $appVer ?>"></script>
     <?php if (isset($_GET['tab']) && $_GET['tab'] === 'bulk'): ?>
     <script>document.addEventListener('DOMContentLoaded', () => switchEntryTab('bulk'));</script>
     <?php endif; ?>
-    <script src="assets/js/employee_theme.js?v=<?= filemtime(__DIR__ . '/assets/js/employee_theme.js') ?: time() ?>"></script>
-    <script src="assets/js/modules/employee_instant_nav.js?v=<?= filemtime(__DIR__ . '/assets/js/modules/employee_instant_nav.js') ?: time() ?>"></script>
+    <script src="assets/js/employee_theme.js?v=<?= $appVer ?>"></script>
+    <script src="assets/js/modules/employee_instant_nav.js?v=<?= $appVer ?>"></script>
 </body>
 </html>
