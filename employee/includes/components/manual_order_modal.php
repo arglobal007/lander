@@ -12,9 +12,10 @@ declare(strict_types=1);
 require_once __DIR__ . '/../../../includes/services/manual_order_service.php';
 require_once __DIR__ . '/../../../includes/helpers/bd_locations_helper.php';
 $empTenantId = (int)($employee['tenant_id'] ?? 1);
-$manualProducts = ManualOrderService::getProducts($pdo, $empTenantId);
-$empFbPages = ManualOrderService::getFbPages($pdo, $empTenantId, (int)($employee['id'] ?? 0));
-$empBranches = ManualOrderService::getBranches($pdo, $empTenantId);
+$empId = (int)($employee['id'] ?? 0);
+$manualProducts = ManualOrderService::getProducts($pdo, $empTenantId, $empId);
+$empFbPages = ManualOrderService::getFbPages($pdo, $empTenantId, $empId);
+$empBranches = ManualOrderService::getBranches($pdo, $empTenantId, $empId);
 $allDistrictsThanas = function_exists('get_bd_districts_thanas') ? get_bd_districts_thanas() : (function_exists('bd_get_district_thanas') ? bd_get_district_thanas() : []);
 $allDistricts = !empty($allDistrictsThanas) ? array_keys($allDistrictsThanas) : [];
 ?>
@@ -114,12 +115,15 @@ $allDistricts = !empty($allDistrictsThanas) ? array_keys($allDistrictsThanas) : 
             <!-- Branch, Assigned Page, Facebook Page & Status -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 <div>
-                    <label for="moBranch" class="block font-bold text-gray-700 dark:text-gray-300 mb-1"><i class="fa-solid fa-warehouse text-amber-600 mr-1"></i>শাখা / ওয়্যারহাউস</label>
+                    <label for="moBranch" class="block font-bold text-gray-700 dark:text-gray-300 mb-1">
+                        <i class="fa-solid fa-warehouse text-amber-600 mr-1"></i>শাখা / ওয়্যারহাউস
+                        <?php if (count($empBranches) === 1): ?><span class="text-[10px] text-emerald-600 font-extrabold"><i class="fa-solid fa-lock text-[9px]"></i> লকড</span><?php endif; ?>
+                    </label>
                     <select id="moBranch" name="branch_id" class="w-full px-3 py-2 border border-gray-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-orange-400">
                         <?php if (empty($empBranches)): ?>
                         <option value="0">প্রধান শাখা (Main)</option>
                         <?php else: foreach ($empBranches as $b): ?>
-                        <option value="<?= (int)$b['id'] ?>" <?= (!empty($b['is_default']) || ($empTenantId === 2 && str_contains(strtolower((string)$b['branch_code']), 'dhaka'))) ? 'selected' : '' ?>><?= htmlspecialchars($b['branch_name']) ?></option>
+                        <option value="<?= (int)$b['id'] ?>" <?= count($empBranches) === 1 ? 'selected' : ((!empty($b['is_default']) || ($empTenantId === 2 && str_contains(strtolower((string)$b['branch_code']), 'dhaka'))) ? 'selected' : '') ?>><?= htmlspecialchars($b['branch_name']) ?></option>
                         <?php endforeach; endif; ?>
                     </select>
                 </div>

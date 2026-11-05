@@ -138,6 +138,26 @@ declare(strict_types=1);
                             </select>
                             <p class="text-[10px] text-slate-400 mt-0.5">এই পার্টনারের পার্সেল স্বয়ংক্রিয়ভাবে পাঠাও-এর এই স্টোরে বুক হবে এবং কুরিয়ারের কল পার্টনারের কাছে যাবে।</p>
                         </div>
+                        <div class="col-span-2 pt-2 border-t border-amber-200/80">
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="block text-[11px] font-bold text-slate-700">
+                                    <i class="fa-solid fa-boxes-stacked text-amber-600 mr-1"></i> অনুমোদিত প্রোডাক্টসমূহ (Whitelisted Products)
+                                </label>
+                                <span class="text-[9px] text-slate-400">খালি রাখলে সব প্রোডাক্ট অনুমোদিত</span>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-28 overflow-y-auto p-1.5 bg-white rounded-xl border border-stone-200">
+                                <?php if (!empty($availableProducts)): ?>
+                                    <?php foreach ($availableProducts as $prod): ?>
+                                        <label class="flex items-center gap-1.5 p-1 rounded-lg border border-stone-100 hover:border-amber-300 hover:bg-amber-50/40 cursor-pointer text-xs select-none">
+                                            <input type="checkbox" name="partner_products[]" value="<?= (int)$prod['id'] ?>" class="partner-prod-cb h-3.5 w-3.5 rounded border-amber-400 text-amber-600 focus:ring-amber-500">
+                                            <span class="font-bold text-slate-800 text-[11px] truncate"><?= htmlspecialchars($prod['name']) ?></span>
+                                        </label>
+                                    <?php endforeach; ?>
+                                <?php else: ?>
+                                    <p class="text-[10px] text-slate-400 italic col-span-2">কোনো প্রোডাক্ট পাওয়া যায়নি</p>
+                                <?php endif; ?>
+                            </div>
+                        </div>
                     </div>
                 </div>
 

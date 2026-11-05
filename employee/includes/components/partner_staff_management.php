@@ -150,6 +150,20 @@ $csrfToken = $csrfToken ?? '';
                 </div>
             </div>
 
+            <?php if (!empty($partnerPages)): ?>
+            <div>
+                <label class="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">অ্যাসাইন করা ল্যান্ডিং পেজ (ঐচ্ছিক)</label>
+                <div class="grid grid-cols-2 gap-1.5 max-h-24 overflow-y-auto p-1.5 rounded-xl border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-800">
+                    <?php foreach ($partnerPages as $lp): ?>
+                        <label class="flex items-center gap-1.5 text-[11px] p-1 rounded hover:bg-indigo-50 dark:hover:bg-slate-700 cursor-pointer text-gray-700 dark:text-gray-300 select-none">
+                            <input type="checkbox" name="landing_page_ids[]" value="<?= (int)$lp['id'] ?>" class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
+                            <span class="truncate"><?= htmlspecialchars($lp['title'] ?: $lp['filename']) ?></span>
+                        </label>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+            <?php endif; ?>
+
             <div class="flex items-center justify-end gap-2 pt-2 border-t border-gray-100 dark:border-slate-800">
                 <button type="button" onclick="document.getElementById('addStaffModal').classList.add('hidden')" class="px-4 py-2 rounded-xl text-xs font-bold text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-slate-800">বাতিল</button>
                 <button type="submit" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-xs">অ্যাকাউন্ট তৈরি করুন</button>

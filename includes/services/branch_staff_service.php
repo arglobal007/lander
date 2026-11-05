@@ -88,6 +88,14 @@ class BranchStaffService
             ]);
             $newId = (int)$pdo->lastInsertId();
 
+            if (!empty($data['landing_page_ids']) && is_array($data['landing_page_ids'])) {
+                $insLp = $pdo->prepare("INSERT IGNORE INTO landing_page_assignments (employee_id, landing_page_id) VALUES (?, ?)");
+                foreach ($data['landing_page_ids'] as $lpId) {
+                    $lpId = (int)$lpId;
+                    if ($lpId > 0) $insLp->execute([$newId, $lpId]);
+                }
+            }
+
             return [
                 'success' => true,
                 'id'      => $newId,

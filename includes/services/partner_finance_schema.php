@@ -94,8 +94,17 @@ class PartnerFinanceSchema
                 $pdo->exec("ALTER TABLE `partner_monthly_settlements` ADD COLUMN `payment_method` VARCHAR(50) NULL AFTER `paid_amount`, ADD COLUMN `transaction_ref` VARCHAR(100) NULL AFTER `payment_method`, ADD COLUMN `paid_by` VARCHAR(100) NULL AFTER `transaction_ref`");
             }
 
-            // 5. Ensure senior staff (e.g. Abu Hurayra, ID: 21) are flagged as partners by default with Jashore store
-            $pdo->exec("UPDATE `employees` SET `is_partner` = 1, `profit_share_pct` = 50.00, `branch_id` = 5, `pathao_store_id` = 258728 WHERE `id` = 21 AND (`is_partner` = 0 OR `pathao_store_id` IS NULL)");
+            // 5. Partner product whitelisting table (Selective product catalog assignment)
+            $pdo->exec("CREATE TABLE IF NOT EXISTS `partner_product_assignments` (
+                `id` INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+                `tenant_id` INT UNSIGNED NOT NULL DEFAULT 1,
+                `partner_employee_id` INT UNSIGNED NOT NULL,
+                `product_id` INT UNSIGNED NOT NULL,
+                `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                UNIQUE KEY `uniq_ppa_partner_prod` (`partner_employee_id`, `product_id`),
+                INDEX `idx_ppa_partner` (`partner_employee_id`),
+                INDEX `idx_ppa_prod` (`product_id`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
 
             // 6. Partner profit deals (Historical time-stamped % agreement records)
             $pdo->exec("CREATE TABLE IF NOT EXISTS `partner_profit_deals` (

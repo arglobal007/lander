@@ -40,7 +40,11 @@ class EmployeeActionHandler
             $assignStmt->execute(['emp_id' => $empId, 'tid' => $currTid]);
             $landingIds = array_map('intval', $assignStmt->fetchAll(PDO::FETCH_COLUMN));
 
-            echo json_encode(['success' => true, 'employee' => $employee, 'landing_page_ids' => $landingIds]);
+            $prodStmt = $pdo->prepare('SELECT product_id FROM partner_product_assignments WHERE partner_employee_id = :emp_id AND tenant_id = :tid');
+            $prodStmt->execute(['emp_id' => $empId, 'tid' => $currTid]);
+            $whitelistedProdIds = array_map('intval', $prodStmt->fetchAll(PDO::FETCH_COLUMN));
+
+            echo json_encode(['success' => true, 'employee' => $employee, 'landing_page_ids' => $landingIds, 'whitelisted_product_ids' => $whitelistedProdIds]);
             exit;
         }
 
@@ -86,6 +90,8 @@ class EmployeeActionHandler
             }
 
             $lpIds = EmployeeAdminService::collectValidLandingPageIds($pdo, $_POST['landing_pages'] ?? [], $currTid);
+            $rawProds = $_POST['partner_products'] ?? [];
+            $whitelistedProdIds = is_array($rawProds) ? array_values(array_filter(array_map('intval', $rawProds), static fn($v) => $v > 0)) : [];
             $phone = baby_katha_array_string($_POST, 'phone', '');
             $isPartner = !empty($_POST['is_partner']) ? 1 : 0;
             $sharePct = !empty($_POST['profit_share_pct']) && is_numeric($_POST['profit_share_pct']) ? (float)$_POST['profit_share_pct'] : 50.00;
@@ -99,12 +105,14 @@ class EmployeeActionHandler
                     'email' => $email,
                     'phone' => $phone,
                     'role_id' => $roleId,
+                    'role_key' => $role,
                     'password_hash' => $pwdHash,
                     'landing_page_ids' => $lpIds,
                     'is_partner' => $isPartner,
                     'profit_share_pct' => $sharePct,
                     'deal_notes' => $dealNotes,
-                    'pathao_store_id' => $pathaoStoreId
+                    'pathao_store_id' => $pathaoStoreId,
+                    'whitelisted_product_ids' => $whitelistedProdIds
                 ]
             ];
         };

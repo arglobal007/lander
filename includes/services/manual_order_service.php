@@ -28,12 +28,23 @@ class ManualOrderService
         return ($tenantId === 1) ? "({$col} = 1 OR {$col} IS NULL OR {$col} = 0)" : "{$col} = " . (int)$tenantId;
     }
 
-    public static function getProducts(PDO $pdo, ?int $tenantId = null): array
+    public static function getProducts(PDO $pdo, ?int $tenantId = null, ?int $employeeId = null): array
     {
         $tid = self::resolveTenantId($tenantId);
         $tCond = self::getTenantClause('', $tid);
+        $wIds = [];
+        if ($employeeId !== null && $employeeId > 0) {
+            try {
+                $e = $pdo->query("SELECT id, is_partner, parent_employee_id FROM employees WHERE id = " . (int)$employeeId)->fetch(PDO::FETCH_ASSOC);
+                $pId = ($e && !empty($e['is_partner'])) ? (int)$e['id'] : (!empty($e['parent_employee_id']) ? (int)$e['parent_employee_id'] : 0);
+                if ($pId > 0) {
+                    $wIds = array_map('intval', $pdo->query("SELECT product_id FROM partner_product_assignments WHERE partner_employee_id = {$pId}")->fetchAll(PDO::FETCH_COLUMN) ?: []);
+                }
+            } catch (Throwable) {}
+        }
+        $pCond = !empty($wIds) ? " AND id IN (" . implode(',', $wIds) . ")" : "";
         $rows = [];
-        foreach (["SELECT id, name, price FROM products WHERE {$tCond} AND deleted_at IS NULL ORDER BY name ASC", "SELECT id, name, price FROM products WHERE {$tCond} ORDER BY name ASC", "SELECT id, name, price FROM products WHERE {$tCond} ORDER BY id ASC LIMIT 30"] as $q) {
+        foreach (["SELECT id, name, price FROM products WHERE {$tCond} {$pCond} AND deleted_at IS NULL ORDER BY name ASC", "SELECT id, name, price FROM products WHERE {$tCond} {$pCond} ORDER BY name ASC"] as $q) {
             try {
                 $rows = $pdo->query($q)?->fetchAll(PDO::FETCH_ASSOC) ?: [];
                 if (!empty($rows)) break;
@@ -43,12 +54,27 @@ class ManualOrderService
         return !empty($list) ? $list : [['id' => 1, 'name' => 'সাধারণ পণ্য (Standard Item)', 'price' => 500.0]];
     }
 
-    public static function getBranches(PDO $pdo, ?int $tenantId = null): array
+    public static function getBranches(PDO $pdo, ?int $tenantId = null, ?int $employeeId = null): array
     {
         $tid = self::resolveTenantId($tenantId);
         try {
             require_once __DIR__ . '/branch_service.php';
-            return BranchService::getAllBranches($pdo, $tid);
+            $all = BranchService::getAllBranches($pdo, $tid);
+            if ($employeeId !== null && $employeeId > 0) {
+                $e = $pdo->query("SELECT pathao_store_id, branch_id, parent_employee_id FROM employees WHERE id = " . (int)$employeeId)->fetch(PDO::FETCH_ASSOC);
+                $stId = (int)($e['pathao_store_id'] ?? 0);
+                $bId = (int)($e['branch_id'] ?? 0);
+                if (!$stId && !empty($e['parent_employee_id'])) {
+                    $pe = $pdo->query("SELECT pathao_store_id, branch_id FROM employees WHERE id = " . (int)$e['parent_employee_id'])->fetch(PDO::FETCH_ASSOC);
+                    $stId = (int)($pe['pathao_store_id'] ?? 0);
+                    $bId = (int)($pe['branch_id'] ?? 0);
+                }
+                if ($stId > 0 || $bId > 0) {
+                    $f = array_values(array_filter($all, fn($b) => ((int)($b['pathao_store_id'] ?? 0) === $stId) || ((int)($b['id'] ?? 0) === $bId)));
+                    if (!empty($f)) return $f;
+                }
+            }
+            return $all;
         } catch (Throwable) {
             return [];
         }
@@ -252,25 +278,18 @@ class ManualOrderService
                     $prov = !empty($data['courier_provider']) ? strtolower(trim((string)$data['courier_provider'])) : ($tenantId === 2 ? 'pathao' : 'steadfast');
                     $courierResult = CourierDispatchService::pushOrderToCourier($pdo, $orderId, $prov, ['note' => $note], $createdBy);
                     if (!empty($courierResult['success'])) $dbStatus = 'courier';
-                } catch (Throwable $eC) {
-                    $courierResult = ['success' => false, 'message' => $eC->getMessage()];
-                }
+                } catch (Throwable $eC) { $courierResult = ['success' => false, 'message' => $eC->getMessage()]; }
             }
 
             require_once __DIR__ . '/order_modification_service.php';
             $fakeOrder = ['order_number' => $orderNumber, 'customer_name' => $name, 'customer_phone' => $phone, 'shipping_address' => $fullAddress];
             $copyText = OrderModificationService::buildMessengerCopy($fakeOrder, $cleanItems, $shippingCharge, $discountAmount, $totalAmount, $note);
 
-            $msg = "অর্ডার সফলভাবে তৈরি হয়েছে! (অর্ডার নং: #{$orderNumber})";
-            if ($pushCourier && !empty($courierResult['success'])) {
-                $msg .= " এবং সরাসরি কুরিয়ারে বুক করা হয়েছে!";
-            }
-
+            $msg = "অর্ডার সফলভাবে তৈরি হয়েছে! (অর্ডার নং: #{$orderNumber})" . ($pushCourier && !empty($courierResult['success']) ? " এবং সরাসরি কুরিয়ারে বুক করা হয়েছে!" : "");
             return [
-                'success' => true, 'message' => $msg,
-                'order_id' => $orderId, 'order_number' => $orderNumber, 'total_amount' => $totalAmount,
-                'status' => $dbStatus, 'branch_id' => $branchId, 'branch_code' => $branchCode,
-                'courier_result' => $courierResult, 'copy_text' => $copyText,
+                'success' => true, 'message' => $msg, 'order_id' => $orderId, 'order_number' => $orderNumber,
+                'total_amount' => $totalAmount, 'status' => $dbStatus, 'branch_id' => $branchId,
+                'branch_code' => $branchCode, 'courier_result' => $courierResult, 'copy_text' => $copyText,
             ];
         } catch (Throwable $e) {
             if ($pdo->inTransaction()) $pdo->rollBack();

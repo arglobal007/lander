@@ -125,6 +125,8 @@ $adLedger = PartnerProfitService::getAdSpendLedger($pdo, $employeeId, $startDate
 $settlements = PartnerSettlementService::getSettlements($pdo, $employeeId, 10);
 $partnerStoreId = (int)($storeInfo['pathao_store_id'] ?? 0);
 $bankCashSummary = CourierRemittanceService::getPartnerRemittedCashSummary($pdo, $employeeId, (int)($storeInfo['branch_id'] ?? 0), $startDate, $endDate);
+$partnerPages = $pdo->query("SELECT lp.id, lp.title, lp.filename FROM landing_pages lp JOIN landing_page_assignments lpa ON lpa.landing_page_id = lp.id WHERE lpa.employee_id = {$employeeId}")->fetchAll(PDO::FETCH_ASSOC) ?: [];
+if (empty($partnerPages)) $partnerPages = $pdo->query("SELECT id, title, filename FROM landing_pages WHERE tenant_id = " . (int)($employee['tenant_id'] ?? 1) . " LIMIT 20")->fetchAll(PDO::FETCH_ASSOC) ?: [];
 
 $pageTitle = 'পার্টনার লাভ-ক্ষতি ড্যাশবোর্ড (P&L) | ' . $employeeName;
 ?>
@@ -209,6 +211,9 @@ $pageTitle = 'পার্টনার লাভ-ক্ষতি ড্যাশ
 
             <!-- Partner Branch Inventory Quota & Restock Desk -->
             <?php require __DIR__ . '/includes/components/partner_inventory_quota.php'; ?>
+
+            <!-- Partner Product Wholesale & Margin Catalog -->
+            <?php require __DIR__ . '/includes/components/partner_product_catalog.php'; ?>
 
             <!-- Branch Sub-Staff & Employee Accounts Management -->
             <?php require __DIR__ . '/includes/components/partner_staff_management.php'; ?>

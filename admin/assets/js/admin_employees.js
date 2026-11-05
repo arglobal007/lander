@@ -48,6 +48,7 @@
         if ($('employeeIsPartner')) $('employeeIsPartner').checked = false;
         if ($('employeeProfitShare')) $('employeeProfitShare').value = '50.0';
         if ($('employeePathaoStore')) $('employeePathaoStore').value = '';
+        document.querySelectorAll('.partner-prod-cb').forEach(cb => { cb.checked = false; });
         if ($('lpSearchInput')) $('lpSearchInput').value = '';
         lpCheckboxes().forEach(cb => { cb.checked = false; });
         lpItemCards().forEach(card => { card.style.display = 'flex'; });
@@ -106,6 +107,8 @@
                     }
                     const activeIds = (payload.landing_page_ids || []).map(id => parseInt(id, 10));
                     lpCheckboxes().forEach(cb => { cb.checked = activeIds.includes(parseInt(cb.value, 10)); });
+                    const ppaIds = (payload.whitelisted_product_ids || []).map(id => parseInt(id, 10));
+                    document.querySelectorAll('.partner-prod-cb').forEach(cb => { cb.checked = ppaIds.includes(parseInt(cb.value, 10)); });
                     if ($('lpSearchInput')) $('lpSearchInput').value = '';
                     lpItemCards().forEach(card => { card.style.display = 'flex'; });
                     updateLpUI();

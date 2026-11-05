@@ -145,6 +145,35 @@ class EmployeeAdminService
 
 
     /**
+     * Fetch active product list for tenant.
+     */
+    public static function getProductsList(PDO $pdo, int $tenantId): array
+    {
+        try {
+            $stmt = $pdo->prepare("SELECT id, name, price, regular_price FROM products WHERE (tenant_id = :tid OR tenant_id = 1) AND status = 'active' ORDER BY name ASC");
+            $stmt->execute(['tid' => $tenantId]);
+            return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        } catch (Throwable) {
+            return [];
+        }
+    }
+
+    /**
+     * Sync whitelisted products for a franchise partner.
+     */
+    public static function syncPartnerProducts(PDO $pdo, int $partnerEmployeeId, array $productIds, int $tenantId): void
+    {
+        $pdo->prepare('DELETE FROM partner_product_assignments WHERE partner_employee_id = ? AND tenant_id = ?')->execute([$partnerEmployeeId, $tenantId]);
+        if (!empty($productIds)) {
+            $ins = $pdo->prepare('INSERT IGNORE INTO partner_product_assignments (tenant_id, partner_employee_id, product_id) VALUES (?, ?, ?)');
+            foreach ($productIds as $pId) {
+                $pId = (int)$pId;
+                if ($pId > 0) $ins->execute([$tenantId, $partnerEmployeeId, $pId]);
+            }
+        }
+    }
+
+    /**
      * Create a new employee with transactions.
      */
     public static function createEmployee(PDO $pdo, int $tenantId, array $payload): void
@@ -156,22 +185,27 @@ class EmployeeAdminService
             if ((int)$chk->fetchColumn() > 0) throw new RuntimeException('Another employee in this store already uses that email address.');
 
             $isP = !empty($payload['is_partner']) ? 1 : 0;
-            $share = !empty($payload['profit_share_pct']) ? (float)$payload['profit_share_pct'] : 50.00;
-            $pStore = !empty($payload['pathao_store_id']) ? (int)$payload['pathao_store_id'] : null;
+            $share = $isP ? (!empty($payload['profit_share_pct']) ? (float)$payload['profit_share_pct'] : 50.00) : 0.00;
+            $pStore = $isP ? (!empty($payload['pathao_store_id']) ? (int)$payload['pathao_store_id'] : null) : null;
             $brId = null;
-            if ($pStore) {
+            if ($isP && $pStore) {
                 $brStmt = $pdo->prepare("SELECT id FROM business_branches WHERE pathao_store_id = ? LIMIT 1");
                 $brStmt->execute([$pStore]);
                 $brId = $brStmt->fetchColumn() ?: null;
             }
 
+            $rKey = $isP ? 'partner_admin' : ($payload['role_key'] ?? 'order_manager');
             $phone = !empty($payload['phone']) ? trim((string)$payload['phone']) : null;
-            $ins = $pdo->prepare('INSERT INTO employees (tenant_id, name, email, phone, password_hash, role_id, is_partner, profit_share_pct, pathao_store_id, branch_id) VALUES (:tid, :name, :email, :phone, :pwd, :rid, :is_p, :share, :pstore, :brid)');
-            $ins->execute(['tid' => $tenantId, 'name' => $payload['name'], 'email' => $payload['email'], 'phone' => $phone, 'pwd' => $payload['password_hash'], 'rid' => $payload['role_id'], 'is_p' => $isP, 'share' => $share, 'pstore' => $pStore, 'brid' => $brId]);
+            $ins = $pdo->prepare('INSERT INTO employees (tenant_id, name, email, phone, password_hash, role_id, role_key, is_partner, profit_share_pct, pathao_store_id, branch_id) VALUES (:tid, :name, :email, :phone, :pwd, :rid, :rkey, :is_p, :share, :pstore, :brid)');
+            $ins->execute(['tid' => $tenantId, 'name' => $payload['name'], 'email' => $payload['email'], 'phone' => $phone, 'pwd' => $payload['password_hash'], 'rid' => $payload['role_id'], 'rkey' => $rKey, 'is_p' => $isP, 'share' => $share, 'pstore' => $pStore, 'brid' => $brId]);
             $empId = (int)$pdo->lastInsertId();
             self::syncLandingPages($pdo, $empId, $payload['landing_page_ids'], $tenantId);
 
             if ($isP === 1) {
+                if ($brId) {
+                    $pdo->prepare("UPDATE business_branches SET partner_employee_id = ?, profit_share_pct = ? WHERE id = ? AND tenant_id = ?")->execute([$empId, $share, $brId, $tenantId]);
+                }
+                self::syncPartnerProducts($pdo, $empId, $payload['whitelisted_product_ids'] ?? [], $tenantId);
                 require_once dirname(__DIR__, 3) . '/includes/services/partner_deal_service.php';
                 PartnerDealService::recordNewDeal($pdo, $empId, $share, date('Y-m-d'), $payload['deal_notes'] ?? 'Initial Franchise Deal', 'Admin', $tenantId);
             }
@@ -195,42 +229,46 @@ class EmployeeAdminService
             if ((int)$chk->fetchColumn() > 0) throw new RuntimeException('Another employee in this store already uses that email address.');
 
             $isP = !empty($payload['is_partner']) ? 1 : 0;
-            $share = !empty($payload['profit_share_pct']) ? (float)$payload['profit_share_pct'] : 50.00;
-            $pStore = !empty($payload['pathao_store_id']) ? (int)$payload['pathao_store_id'] : null;
+            $share = $isP ? (!empty($payload['profit_share_pct']) ? (float)$payload['profit_share_pct'] : 50.00) : 0.00;
+            $pStore = $isP ? (!empty($payload['pathao_store_id']) ? (int)$payload['pathao_store_id'] : null) : null;
             $brId = null;
-            if ($pStore) {
+            if ($isP && $pStore) {
                 $brStmt = $pdo->prepare("SELECT id FROM business_branches WHERE pathao_store_id = ? LIMIT 1");
                 $brStmt->execute([$pStore]);
                 $brId = $brStmt->fetchColumn() ?: null;
             }
 
+            $rKey = $isP ? 'partner_admin' : ($payload['role_key'] ?? 'order_manager');
             $hasPhone = array_key_exists('phone', $payload);
             $phone = $hasPhone ? trim((string)$payload['phone']) : null;
 
+            $params = ['name' => $payload['name'], 'email' => $payload['email'], 'rid' => $payload['role_id'], 'rkey' => $rKey, 'is_p' => $isP, 'share' => $share, 'pstore' => $pStore, 'brid' => $brId, 'id' => $empId, 'tid' => $tenantId];
+            $pwdSql = '';
             if (!empty($payload['password_hash'])) {
-                $sql = $hasPhone
-                    ? 'UPDATE employees SET name = :name, email = :email, phone = :phone, role_id = :rid, password_hash = :pwd, is_partner = :is_p, profit_share_pct = :share, pathao_store_id = :pstore, branch_id = :brid WHERE id = :id AND tenant_id = :tid'
-                    : 'UPDATE employees SET name = :name, email = :email, role_id = :rid, password_hash = :pwd, is_partner = :is_p, profit_share_pct = :share, pathao_store_id = :pstore, branch_id = :brid WHERE id = :id AND tenant_id = :tid';
-                $params = ['name' => $payload['name'], 'email' => $payload['email'], 'rid' => $payload['role_id'], 'pwd' => $payload['password_hash'], 'is_p' => $isP, 'share' => $share, 'pstore' => $pStore, 'brid' => $brId, 'id' => $empId, 'tid' => $tenantId];
-                if ($hasPhone) $params['phone'] = $phone;
-                $pdo->prepare($sql)->execute($params);
-            } else {
-                $sql = $hasPhone
-                    ? 'UPDATE employees SET name = :name, email = :email, phone = :phone, role_id = :rid, is_partner = :is_p, profit_share_pct = :share, pathao_store_id = :pstore, branch_id = :brid WHERE id = :id AND tenant_id = :tid'
-                    : 'UPDATE employees SET name = :name, email = :email, role_id = :rid, is_partner = :is_p, profit_share_pct = :share, pathao_store_id = :pstore, branch_id = :brid WHERE id = :id AND tenant_id = :tid';
-                $params = ['name' => $payload['name'], 'email' => $payload['email'], 'rid' => $payload['role_id'], 'is_p' => $isP, 'share' => $share, 'pstore' => $pStore, 'brid' => $brId, 'id' => $empId, 'tid' => $tenantId];
-                if ($hasPhone) $params['phone'] = $phone;
-                $pdo->prepare($sql)->execute($params);
+                $pwdSql = ', password_hash = :pwd';
+                $params['pwd'] = $payload['password_hash'];
             }
+            $phoneSql = $hasPhone ? ', phone = :phone' : '';
+            if ($hasPhone) $params['phone'] = $phone;
+
+            $sql = "UPDATE employees SET name = :name, email = :email, role_id = :rid, role_key = :rkey, is_partner = :is_p, profit_share_pct = :share, pathao_store_id = :pstore, branch_id = :brid {$pwdSql} {$phoneSql} WHERE id = :id AND tenant_id = :tid";
+            $pdo->prepare($sql)->execute($params);
 
             self::syncLandingPages($pdo, $empId, $payload['landing_page_ids'], $tenantId);
 
             if ($isP === 1) {
+                if ($brId) {
+                    $pdo->prepare("UPDATE business_branches SET partner_employee_id = ?, profit_share_pct = ? WHERE id = ? AND tenant_id = ?")->execute([$empId, $share, $brId, $tenantId]);
+                }
+                self::syncPartnerProducts($pdo, $empId, $payload['whitelisted_product_ids'] ?? [], $tenantId);
                 require_once dirname(__DIR__, 3) . '/includes/services/partner_deal_service.php';
                 $currDealPct = PartnerDealService::getActiveProfitSharePct($pdo, $empId, date('Y-m-d'));
                 if (abs($currDealPct - $share) > 0.01) {
                     PartnerDealService::recordNewDeal($pdo, $empId, $share, date('Y-m-d'), $payload['deal_notes'] ?? 'Updated Franchise Deal', 'Admin', $tenantId);
                 }
+            } else {
+                $pdo->prepare("UPDATE business_branches SET partner_employee_id = NULL WHERE partner_employee_id = ? AND tenant_id = ?")->execute([$empId, $tenantId]);
+                $pdo->prepare("DELETE FROM partner_product_assignments WHERE partner_employee_id = ? AND tenant_id = ?")->execute([$empId, $tenantId]);
             }
 
             $pdo->commit();

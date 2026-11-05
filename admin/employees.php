@@ -36,6 +36,7 @@ EmployeeActionHandler::handle($pdo, $currTid, $employeesCsrfToken, $employeeRole
 
 // Data Hydration
 $landingPages = EmployeeAdminService::getLandingPages($pdo, $currTid);
+$availableProducts = EmployeeAdminService::getProductsList($pdo, $currTid);
 $employees = EmployeeAdminService::getEmployeesList($pdo, $currTid);
 $employees_performance = EmployeeAdminService::getEmployeesPerformance($pdo, $currTid);
 

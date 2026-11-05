@@ -81,11 +81,7 @@ class FranchiseBranchSchema
                 $pdo->exec("ALTER TABLE `orders` ADD COLUMN `courier_store_id` INT NULL DEFAULT NULL AFTER `branch_id`, ADD INDEX `idx_orders_courier_store` (`courier_store_id`)");
             }
 
-            // 5. Seed mapping: ensure Partner #21 is linked to Jashore branch
-            $pdo->exec("UPDATE `business_branches` SET `partner_employee_id` = 21, `profit_share_pct` = 50.00 WHERE `id` = 1 AND (`partner_employee_id` IS NULL OR `partner_employee_id` = 0)");
-            $pdo->exec("UPDATE `employees` SET `branch_id` = 1, `pathao_store_id` = 258728, `role_key` = 'partner_admin' WHERE `id` = 21");
-
-            // 6. Purge phantom dummy branches (Keep strictly real branches with Pathao Store or assigned Partner)
+            // 5. Purge phantom dummy branches (Keep strictly real branches with Pathao Store or assigned Partner)
             $pdo->exec("DELETE FROM `business_branches` 
                         WHERE (pathao_store_id IS NULL OR pathao_store_id = 0) 
                           AND (partner_employee_id IS NULL OR partner_employee_id = 0)");
