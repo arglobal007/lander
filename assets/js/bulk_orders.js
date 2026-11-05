@@ -109,6 +109,7 @@ async function pasteFromClipboardAuto() {
 function clearMegaPaste() {
     const el = document.getElementById('megaPasteInput'); if (el) el.value = '';
     parsedBatchRows = []; currentProdFilter = 0;
+    try { localStorage.removeItem(DRAFT_STORAGE_KEY); } catch (_) {}
     document.getElementById('megaPreviewSection')?.classList.add('hidden'); updateMegaLiveCounter();
 }
 function checkBatchExistingDuplicates() {
@@ -223,8 +224,10 @@ function submitMegaBatch(mode = 'orders') {
     const selectedRows = parsedBatchRows.filter(r => r.selected !== false);
     if (!selectedRows.length) return showWizardToast('কোনো পার্সেল সিলেক্ট করা নেই!', 'error');
     const cfg = getBatchConfig();
+    const batchProds = window.BulkBatchProducts?.getRows ? window.BulkBatchProducts.getRows() : [];
+    cfg.batch_products = batchProds;
     if (mode === 'queue' || document.getElementById('batchAutoCourierToggle')?.checked) {
-        cfg.status = 'Courier'; cfg.default_status = 'Courier';
+        cfg.status = 'push_courier'; cfg.default_status = 'push_courier';
     } else {
         cfg.status = cfg.default_status || 'processing';
     }
@@ -244,6 +247,13 @@ function initBulkWizard() {
     const megaEl = document.getElementById('megaPasteInput');
     if (!megaEl || megaEl.dataset.wizardBound) return;
     megaEl.dataset.wizardBound = '1';
+
+    try {
+        const savedDraft = localStorage.getItem(DRAFT_STORAGE_KEY);
+        if (savedDraft && !megaEl.value.trim()) {
+            megaEl.value = savedDraft;
+        }
+    } catch (_) {}
     updateMegaLiveCounter();
 
     megaEl.addEventListener('paste', e => {
@@ -253,9 +263,17 @@ function initBulkWizard() {
             const sp = window.BulkOrderSplitter;
             megaEl.value = sp?.appendParcelBlock ? sp.appendParcelBlock(megaEl.value, pasted) : (megaEl.value + SEPARATOR + pasted);
             updateMegaLiveCounter(); megaEl.scrollTop = megaEl.scrollHeight;
+            try { localStorage.setItem(DRAFT_STORAGE_KEY, megaEl.value); } catch (_) {}
         }
     });
-    megaEl.addEventListener('input', updateMegaLiveCounter);
+    megaEl.addEventListener('input', e => {
+        const sp = window.BulkOrderSplitter;
+        if (e.inputType === 'insertFromPaste' && sp?.normalizeParcelTextareaChange) {
+            // Mobile insertFromPaste normalization
+        }
+        updateMegaLiveCounter();
+        try { localStorage.setItem(DRAFT_STORAGE_KEY, megaEl.value); } catch (_) {}
+    });
     megaEl.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); parseMegaBatch(); } });
 }
 

@@ -119,7 +119,17 @@ class BulkOrderImporter
                 $orderNumber = 'AR-' . $orderId;
                 $pdo->prepare('UPDATE orders SET order_number = :num WHERE id = :id')->execute(['num' => $orderNumber, 'id' => $orderId]);
 
-                if ($productId > 0) {
+                $batchProducts = !empty($batchMeta['batch_products']) && is_array($batchMeta['batch_products']) ? $batchMeta['batch_products'] : [];
+                if (!empty($batchProducts)) {
+                    foreach ($batchProducts as $bp) {
+                        $bpPid = (int)($bp['product_id'] ?? 0);
+                        $bpQty = max(1, (int)($bp['quantity'] ?? 1));
+                        $bpPrice = (float)($bp['unit_price'] ?? 0.0);
+                        if ($bpPid > 0) {
+                            $itemStmt->execute(['order_id' => $orderId, 'product_id' => $bpPid, 'quantity' => $bpQty, 'price_per_unit' => number_format($bpPrice, 2, '.', '')]);
+                        }
+                    }
+                } elseif ($productId > 0) {
                     $itemStmt->execute(['order_id' => $orderId, 'product_id' => $productId, 'quantity' => $qty, 'price_per_unit' => number_format($qty > 0 ? ($amount / $qty) : $amount, 2, '.', '')]);
                 }
 
@@ -136,7 +146,7 @@ class BulkOrderImporter
                     SyncWebhookDispatcher::triggerOrder($pdo, 'order.created', (int)$orderId, ['source' => 'bulk_mega_paste', 'batch_code' => $batchCode]);
                 } catch (Throwable) {}
 
-                if ($defaultStatus === 'push_courier') {
+                if ($defaultStatus === 'push_courier' || strtolower($defaultStatus) === 'courier') {
                     $courierNote = $note;
                     if ($variant !== '') $courierNote = ($courierNote !== '' ? ($courierNote . ' | ') : '') . $variant;
                     try { CourierDispatchService::pushOrderToCourier($pdo, $orderId, $courierProvider, ['note' => $courierNote], (string)($actor['name'] ?? 'Admin')); } catch (Throwable) {}

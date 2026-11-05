@@ -1,3 +1,17 @@
+## [3.843.0] - 2026-11-06
+
+### Air Global BD Mini Full Synchronization Polish & Multi-Item Courier Dispatch (Phase 568)
+- **Multi-Product Batch Order Items Insertion (`bulk_order_importer.php`)**:
+  - Implemented multi-item persistence where all products defined in `BatchProductSelector` are seamlessly saved into the `order_items` database table upon bulk submission.
+- **Direct Courier Instant Dispatch Integration (`bulk_orders.js` & `bulk_order_importer.php`)**:
+  - Harmonized status payload for `submitMegaBatch('queue')` to trigger `CourierDispatchService::pushOrderToCourier` immediately for instant Steadfast/Pathao consignment bookings.
+- **LocalStorage Draft State Auto-Persistence (`bulk_orders.js`)**:
+  - Ported 1:1 `useDraftState` from Air Global BD Mini. User pasted parcels are automatically preserved in `localStorage`, eliminating accidental data loss during tab-switches or browser reloads.
+- **Mobile `insertFromPaste` Normalization (`bulk_order_splitter.js`)**:
+  - Added `normalizeParcelTextareaChange` extracting freshly inserted text chunks and appending standard `---` separators even when mobile keyboards swallow raw paste events.
+- **FAANG Rule 3 Compliance**:
+  - All touched files remain strictly between 56 and 264 lines.
+
 ## [3.842.0] - 2026-11-06
 
 ### Air Global BD Mini 1:1 Bulk Smart Paste UI & Ultra-Precision Location/Name Parsing Engine (Phase 567)

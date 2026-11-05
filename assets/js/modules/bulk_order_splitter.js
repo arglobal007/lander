@@ -27,6 +27,21 @@
         return s.length >= 20 && /[\u0980-\u09FFa-zA-Z]{3,}/.test(s);
     }
 
+    function extractInsertedText(previous, next) {
+        let start = 0;
+        while (start < previous.length && start < next.length && previous[start] === next[start]) start += 1;
+        let previousEnd = previous.length - 1, nextEnd = next.length - 1;
+        while (previousEnd >= start && nextEnd >= start && previous[previousEnd] === next[nextEnd]) { previousEnd -= 1; nextEnd -= 1; }
+        return next.slice(start, nextEnd + 1);
+    }
+
+    function normalizeParcelTextareaChange(previous, next, inputType) {
+        if (inputType !== 'insertFromPaste' || !previous.trim()) return next;
+        const inserted = extractInsertedText(previous, next);
+        if (!inserted.trim()) return next;
+        return appendParcelBlock(previous, inserted);
+    }
+
     function appendParcelBlock(existing, incoming) {
         const cleanExisting = (existing || '').trimEnd();
         const cleanIncoming = (incoming || '').trim();
@@ -146,5 +161,5 @@
         return orders.length;
     }
 
-    return { SEPARATOR, appendParcelBlock, splitOrders, formatWithSeparators, renderOrderPills, autoSeparateTextarea, normalizeGluedOrderSeparators };
+    return { SEPARATOR, appendParcelBlock, normalizeParcelTextareaChange, splitOrders, formatWithSeparators, renderOrderPills, autoSeparateTextarea, normalizeGluedOrderSeparators };
 }));
