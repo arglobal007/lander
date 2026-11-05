@@ -86,6 +86,13 @@
                 const input = $('employee' + f);
                 if (input && btn.dataset[f.toLowerCase()]) input.value = btn.dataset[f.toLowerCase()];
             });
+            if (btn.dataset.isPartner !== undefined) {
+                const isP = parseInt(btn.dataset.isPartner, 10) === 1;
+                if ($('employeeIsPartner')) $('employeeIsPartner').checked = isP;
+                $('partnerDealFields')?.classList.toggle('hidden', !isP);
+                if ($('employeeProfitShare') && btn.dataset.profitShare) $('employeeProfitShare').value = parseFloat(btn.dataset.profitShare);
+                if ($('employeePathaoStore') && btn.dataset.pathaoStore) $('employeePathaoStore').value = btn.dataset.pathaoStore;
+            }
             openModal(modal);
 
             const formData = new FormData();

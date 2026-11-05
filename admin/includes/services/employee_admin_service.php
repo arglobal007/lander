@@ -29,31 +29,24 @@ class EmployeeAdminService
      */
     public static function syncLandingPages(PDO $pdo, int $employeeId, array $landingPageIds, int $tenantId = 2): void
     {
-        // 1. Capture previously assigned landing pages before deletion
         $prevStmt = $pdo->prepare('SELECT landing_page_id FROM landing_page_assignments WHERE employee_id = :emp_id');
         $prevStmt->execute(['emp_id' => $employeeId]);
         $prevLpIds = array_map('intval', $prevStmt->fetchAll(PDO::FETCH_COLUMN) ?: []);
+        $normPrev = $prevLpIds; sort($normPrev);
+        $normNew = array_map('intval', $landingPageIds); sort($normNew);
+        if ($normPrev === $normNew) return;
 
-        // 2. Wipe and re-insert new assignments
         $pdo->prepare('DELETE FROM landing_page_assignments WHERE employee_id = :emp_id')->execute(['emp_id' => $employeeId]);
         if (!empty($landingPageIds)) {
             $ins = $pdo->prepare('INSERT INTO landing_page_assignments (employee_id, landing_page_id) VALUES (:emp_id, :lp_id)');
-            foreach ($landingPageIds as $lpId) {
-                $ins->execute(['emp_id' => $employeeId, 'lp_id' => $lpId]);
-            }
+            foreach ($landingPageIds as $lpId) { $ins->execute(['emp_id' => $employeeId, 'lp_id' => (int)$lpId]); }
         }
 
-        // 3. Autonomous Order Ownership Sync
         require_once dirname(__DIR__, 3) . '/includes/services/landing_order_sync_service.php';
-
-        // Pages affected: Union of previous and newly assigned pages
         $allAffectedLpIds = array_values(array_unique(array_merge($prevLpIds, $landingPageIds)));
         if (!empty($allAffectedLpIds)) {
             LandingOrderSyncService::syncOrdersForLandingPages($pdo, $allAffectedLpIds, $tenantId);
         }
-
-        // 4. Specifically clean up any remaining orphaned open orders of this employee
-        LandingOrderSyncService::syncOrphanedEmployeeOrders($pdo, $employeeId, $tenantId);
     }
 
     /**
@@ -258,7 +251,7 @@ class EmployeeAdminService
 
             if ($isP === 1) {
                 if ($brId) {
-                    $pdo->prepare("UPDATE business_branches SET partner_employee_id = ?, profit_share_pct = ? WHERE id = ? AND tenant_id = ?")->execute([$empId, $share, $brId, $tenantId]);
+                    $pdo->prepare("UPDATE business_branches SET partner_employee_id = ?, profit_share_pct = ? WHERE id = ?")->execute([$empId, $share, $brId]);
                 }
                 self::syncPartnerProducts($pdo, $empId, $payload['whitelisted_product_ids'] ?? [], $tenantId);
                 require_once dirname(__DIR__, 3) . '/includes/services/partner_deal_service.php';
@@ -267,8 +260,10 @@ class EmployeeAdminService
                     PartnerDealService::recordNewDeal($pdo, $empId, $share, date('Y-m-d'), $payload['deal_notes'] ?? 'Updated Franchise Deal', 'Admin', $tenantId);
                 }
             } else {
-                $pdo->prepare("UPDATE business_branches SET partner_employee_id = NULL WHERE partner_employee_id = ? AND tenant_id = ?")->execute([$empId, $tenantId]);
-                $pdo->prepare("DELETE FROM partner_product_assignments WHERE partner_employee_id = ? AND tenant_id = ?")->execute([$empId, $tenantId]);
+                $pdo->prepare("UPDATE business_branches SET partner_employee_id = NULL WHERE partner_employee_id = ?")->execute([$empId]);
+                try {
+                    $pdo->prepare("DELETE FROM partner_product_assignments WHERE partner_employee_id = ?")->execute([$empId]);
+                } catch (Throwable $e) {}
             }
 
             $pdo->commit();

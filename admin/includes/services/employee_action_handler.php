@@ -40,9 +40,12 @@ class EmployeeActionHandler
             $assignStmt->execute(['emp_id' => $empId, 'tid' => $currTid]);
             $landingIds = array_map('intval', $assignStmt->fetchAll(PDO::FETCH_COLUMN));
 
-            $prodStmt = $pdo->prepare('SELECT product_id FROM partner_product_assignments WHERE partner_employee_id = :emp_id AND tenant_id = :tid');
-            $prodStmt->execute(['emp_id' => $empId, 'tid' => $currTid]);
-            $whitelistedProdIds = array_map('intval', $prodStmt->fetchAll(PDO::FETCH_COLUMN));
+            $whitelistedProdIds = [];
+            try {
+                $prodStmt = $pdo->prepare('SELECT product_id FROM partner_product_assignments WHERE partner_employee_id = :emp_id');
+                $prodStmt->execute(['emp_id' => $empId]);
+                $whitelistedProdIds = array_map('intval', $prodStmt->fetchAll(PDO::FETCH_COLUMN) ?: []);
+            } catch (Throwable $e) {}
 
             echo json_encode(['success' => true, 'employee' => $employee, 'landing_page_ids' => $landingIds, 'whitelisted_product_ids' => $whitelistedProdIds]);
             exit;
@@ -94,9 +97,10 @@ class EmployeeActionHandler
             $whitelistedProdIds = is_array($rawProds) ? array_values(array_filter(array_map('intval', $rawProds), static fn($v) => $v > 0)) : [];
             $phone = baby_katha_array_string($_POST, 'phone', '');
             $isPartner = !empty($_POST['is_partner']) ? 1 : 0;
-            $sharePct = !empty($_POST['profit_share_pct']) && is_numeric($_POST['profit_share_pct']) ? (float)$_POST['profit_share_pct'] : 50.00;
-            $dealNotes = baby_katha_array_string($_POST, 'deal_notes', '');
-            $pathaoStoreId = !empty($_POST['pathao_store_id']) && is_numeric($_POST['pathao_store_id']) ? (int)$_POST['pathao_store_id'] : null;
+            $sharePct = $isPartner && !empty($_POST['profit_share_pct']) && is_numeric($_POST['profit_share_pct']) ? (float)$_POST['profit_share_pct'] : 0.00;
+            $dealNotes = $isPartner ? baby_katha_array_string($_POST, 'deal_notes', '') : '';
+            $pathaoStoreId = $isPartner && !empty($_POST['pathao_store_id']) && is_numeric($_POST['pathao_store_id']) ? (int)$_POST['pathao_store_id'] : null;
+            $whitelistedProdIds = $isPartner ? (is_array($rawProds) ? array_values(array_filter(array_map('intval', $rawProds), static fn($v) => $v > 0)) : []) : [];
 
             return [
                 'errors' => $errors,
