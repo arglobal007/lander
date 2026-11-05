@@ -262,28 +262,9 @@ function initBulkWizard() {
     } catch (_) {}
     updateMegaLiveCounter();
 
-    megaEl.addEventListener('paste', e => {
-        const pasted = (e.clipboardData || window.clipboardData)?.getData('text');
-        if (pasted) {
-            e.preventDefault();
-            const sp = window.BulkOrderSplitter;
-            megaEl.value = sp?.appendParcelBlock ? sp.appendParcelBlock(megaEl.value, pasted) : (megaEl.value + SEPARATOR + pasted);
-            updateMegaLiveCounter(); megaEl.scrollTop = megaEl.scrollHeight;
-            try { localStorage.setItem(DRAFT_STORAGE_KEY, megaEl.value); } catch (_) {}
-        }
-    });
-    megaEl.addEventListener('input', e => {
-        const sp = window.BulkOrderSplitter;
-        if (e.inputType === 'insertFromPaste' && sp?.splitOrders && sp?.formatWithSeparators) {
-            const raw = megaEl.value;
-            if (!raw.includes('------------------------------') && !raw.includes('──────────')) {
-                const orders = sp.splitOrders(raw);
-                if (orders.length > 1) megaEl.value = sp.formatWithSeparators(orders) + SEPARATOR;
-            }
-        }
-        updateMegaLiveCounter();
-        try { localStorage.setItem(DRAFT_STORAGE_KEY, megaEl.value); } catch (_) {}
-    });
+    if (window.BulkOrderSplitter?.attachAutoSeparateListeners) {
+        window.BulkOrderSplitter.attachAutoSeparateListeners(megaEl, updateMegaLiveCounter, DRAFT_STORAGE_KEY);
+    }
     megaEl.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); parseMegaBatch(); } });
 }
 

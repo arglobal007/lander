@@ -19260,3 +19260,69 @@ Stack trace:
 [06-Nov-2026 02:03:50 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
 [06-Nov-2026 02:03:50 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
 [06-Nov-2026 02:03:53 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1793909033 (ID: 5061).
+[06-Nov-2026 02:14:29 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[06-Nov-2026 02:14:29 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[06-Nov-2026 02:14:29 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[06-Nov-2026 02:14:31 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1793909671 (ID: 5066).
+[06-Nov-2026 02:16:45 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[06-Nov-2026 02:16:45 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[06-Nov-2026 02:16:45 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[06-Nov-2026 02:16:48 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1793909808 (ID: 5072).
+[06-Nov-2026 02:17:00 Asia/Dhaka] PHP Fatal error:  Uncaught AssertionError: Created request must be found in pending list in D:\khajurabazar.store\tests\branch_inventory_collision_guard_test.php:92
+Stack trace:
+#0 D:\khajurabazar.store\tests\branch_inventory_collision_guard_test.php(92): assert(false, 'Created request...')
+#1 {main}
+  thrown in D:\khajurabazar.store\tests\branch_inventory_collision_guard_test.php on line 92
+[06-Nov-2026 02:18:15 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[06-Nov-2026 02:18:15 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[06-Nov-2026 02:18:15 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[06-Nov-2026 02:18:17 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1793909897 (ID: 5078).
+[06-Nov-2026 02:18:33 Asia/Dhaka] PHP Fatal error:  Uncaught AssertionError: Abu Hurayra must stay ordinary employee (is_partner = 0) in D:\khajurabazar.store\tests\partner_franchise_substaff_and_product_whitelist_test.php:33
+Stack trace:
+#0 D:\khajurabazar.store\tests\partner_franchise_substaff_and_product_whitelist_test.php(33): assert(false, 'Abu Hurayra mus...')
+#1 {main}
+  thrown in D:\khajurabazar.store\tests\partner_franchise_substaff_and_product_whitelist_test.php on line 33
+[06-Nov-2026 02:21:45 Asia/Dhaka] PHP Fatal error:  Uncaught AssertionError: Partner should have an assigned branch in D:\khajurabazar.store\tests\franchise_branch_engine_test.php:25
+Stack trace:
+#0 D:\khajurabazar.store\tests\franchise_branch_engine_test.php(25): assert(false, 'Partner should ...')
+#1 {main}
+  thrown in D:\khajurabazar.store\tests\franchise_branch_engine_test.php on line 25
+[06-Nov-2026 02:22:34 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[06-Nov-2026 02:22:34 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[06-Nov-2026 02:22:34 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[06-Nov-2026 02:22:37 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1793910157 (ID: 5085).
+[06-Nov-2026 02:24:57 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[06-Nov-2026 02:24:57 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[06-Nov-2026 02:24:57 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[06-Nov-2026 02:25:00 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1793910300 (ID: 5091).
+[06-Nov-2026 02:25:24 Asia/Dhaka] PHP Fatal error:  Uncaught AssertionError: Partner must be bound to Jashore branch #1 in D:\khajurabazar.store\tests\partner_franchise_substaff_and_product_whitelist_test.php:73
+Stack trace:
+#0 D:\khajurabazar.store\tests\partner_franchise_substaff_and_product_whitelist_test.php(73): assert(false, 'Partner must be...')
+#1 {main}
+  thrown in D:\khajurabazar.store\tests\partner_franchise_substaff_and_product_whitelist_test.php on line 73
+[06-Nov-2026 02:26:16 Asia/Dhaka] PHP Fatal error:  Uncaught AssertionError: Partner must be bound to Jashore branch #1 in D:\khajurabazar.store\tests\partner_franchise_substaff_and_product_whitelist_test.php:73
+Stack trace:
+#0 D:\khajurabazar.store\tests\partner_franchise_substaff_and_product_whitelist_test.php(73): assert(false, 'Partner must be...')
+#1 {main}
+  thrown in D:\khajurabazar.store\tests\partner_franchise_substaff_and_product_whitelist_test.php on line 73
+[06-Nov-2026 02:26:34 Asia/Dhaka] PHP Fatal error:  Uncaught AssertionError: Partner must be bound to Jashore branch #1 in D:\khajurabazar.store\tests\partner_franchise_substaff_and_product_whitelist_test.php:76
+Stack trace:
+#0 D:\khajurabazar.store\tests\partner_franchise_substaff_and_product_whitelist_test.php(76): assert(false, 'Partner must be...')
+#1 {main}
+  thrown in D:\khajurabazar.store\tests\partner_franchise_substaff_and_product_whitelist_test.php on line 76
+[06-Nov-2026 02:28:02 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[06-Nov-2026 02:28:02 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[06-Nov-2026 02:28:02 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[06-Nov-2026 02:28:05 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1793910485 (ID: 5098).
+[06-Nov-2026 02:29:38 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[06-Nov-2026 02:29:38 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[06-Nov-2026 02:29:38 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[06-Nov-2026 02:29:41 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1793910581 (ID: 5105).
+[06-Nov-2026 02:30:17 Asia/Dhaka] PHP Fatal error:  Uncaught Error: Class "Flight" not found in Command line code:1
+Stack trace:
+#0 {main}
+  thrown in Command line code on line 1
+[06-Nov-2026 02:30:26 Asia/Dhaka] PHP Fatal error:  Uncaught Error: Class "Database" not found in Command line code:1
+Stack trace:
+#0 {main}
+  thrown in Command line code on line 1

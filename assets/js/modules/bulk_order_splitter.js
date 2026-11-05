@@ -17,9 +17,18 @@
 
     const SEPARATOR = '\n\n------------------------------\n\n';
     const WA_SPLIT_RE = /\n?(?:\[\d{1,2}[\/\-\.]\d{1,2}(?:[\/\-\.]\d{2,4})?,?\s*\d{1,2}:\d{2}(?::\d{2})?(?:\s*[AaPp][Mm])?\]\s*[^:\n]+:\s*)/i;
+    const NAME_TITLE_RE = /^(?:md\b|mr\b|mrs\b|ms\b|dr\b|এমডি|মোং|মোঃ|মো:|মো\b|মোহাম্মদ|মুহাম্মদ|নাম\s*[:：\-]|গ্রাহক\s*[:：\-]|কাস্টমার\s*[:：\-]|name\s*[:：\-]|customer\s*[:：\-])/i;
     const isPhone = s => /(?:^|[^\d])(?:\+?88)?01[3-9]\d{8}(?:[^\d]|$)|(?:^|[^\d])(?:\+?৮৮)?০১[৩-৯][০-৯]{8}(?:[^\d]|$)/.test(s || '');
     const isPrice = s => /(?:(?:cod\s*[:=-]?\s*)?(?:৳|tk\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\bcod\b|মূল্য|দাম)\s*[:=-]?\s*[০-৯0-9]+|[০-৯0-9]+\s*(?:৳|tk\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\/-))/i.test(s || '');
     const isName = s => /^[A-Za-z\u0980-\u09FF\s.'-]{2,40}$/.test((s || '').trim()) && !isPrice(s);
+
+    function shouldPopAsNewOrderStart(line) {
+        if (!line) return false;
+        const s = line.trim();
+        if (NAME_TITLE_RE.test(s)) return true;
+        if (isName(s) && !/(?:bazar|thana|district|জেলা|থানা|রোড|গ্রাম|বাসা|বাড়ি|পোস্ট|সদর)/i.test(s)) return true;
+        return false;
+    }
 
     function isValidOrderChunk(chunk) {
         if (!chunk) return false;
@@ -102,23 +111,28 @@
                 for (let i = 0; i < lines.length; i++) {
                     const line = lines[i];
                     const lineHasPhone = isPhone(line);
-                    // If we already saw a phone/price and subsequent body line, and a new phone arrives
-                    if (((sawPhone && sawBody) || (sawPrice && cur.length >= 2)) && lineHasPhone) {
+                    const lineIsNameHeader = NAME_TITLE_RE.test(line.trim());
+                    const isNewOrderBoundary = ((sawPhone && sawBody) || (sawPhone && cur.length >= 2) || (sawPrice && cur.length >= 2)) && (lineHasPhone || lineIsNameHeader);
+
+                    if (isNewOrderBoundary) {
                         let pendingLine = null;
-                        if (cur.length > 1) {
+                        if (lineHasPhone && cur.length > 1) {
                             const last = cur[cur.length - 1].trim();
-                            const prev = cur[cur.length - 2].trim();
-                            if (isName(last) && isPrice(prev)) {
+                            if (shouldPopAsNewOrderStart(last)) {
                                 pendingLine = cur.pop();
                             }
+                        } else if (lineIsNameHeader) {
+                            pendingLine = line;
                         }
+
                         if (cur.length > 0) {
                             const b = cur.join('\n').trim();
                             if (isValidOrderChunk(b)) blocks.push(b);
-                            cur = pendingLine ? [pendingLine] : [];
-                            sawPhone = false;
+                            cur = pendingLine ? [pendingLine] : (lineIsNameHeader ? [] : [line]);
+                            sawPhone = cur.some(l => isPhone(l));
                             sawBody = false;
                             sawPrice = false;
+                            if (lineIsNameHeader) continue;
                         }
                     }
                     cur.push(line);
@@ -182,5 +196,60 @@
         return orders.length;
     }
 
-    return { SEPARATOR, appendParcelBlock, normalizeParcelTextareaChange, splitOrders, formatWithSeparators, renderOrderPills, autoSeparateTextarea, normalizeGluedOrderSeparators };
+    function attachAutoSeparateListeners(el, onUpdate, draftKey) {
+        if (!el) return;
+        let lastVal = el.value || '';
+
+        const sync = () => {
+            lastVal = el.value;
+            if (typeof onUpdate === 'function') onUpdate();
+            if (draftKey) {
+                try { localStorage.setItem(draftKey, el.value); } catch (_) {}
+            }
+        };
+
+        el.addEventListener('paste', e => {
+            const pasted = (e.clipboardData || window.clipboardData)?.getData('text');
+            if (pasted && pasted.trim()) {
+                e.preventDefault();
+                el.value = appendParcelBlock(el.value, pasted);
+                el.scrollTop = el.scrollHeight;
+                sync();
+            }
+        });
+
+        el.addEventListener('beforeinput', e => {
+            const isPasteType = e.inputType === 'insertFromPaste' || e.inputType === 'insertFromDrop';
+            const incoming = e.dataTransfer?.getData('text/plain') || e.data;
+            if (isPasteType && incoming && incoming.trim()) {
+                e.preventDefault();
+                el.value = appendParcelBlock(el.value, incoming);
+                el.scrollTop = el.scrollHeight;
+                sync();
+            }
+        });
+
+        el.addEventListener('input', e => {
+            const currentVal = el.value;
+            const diff = currentVal.length - lastVal.length;
+            const isPaste = (e.inputType && e.inputType.toLowerCase().includes('paste')) || diff > 6;
+
+            if (isPaste) {
+                const orders = splitOrders(currentVal);
+                if (orders.length > 1) {
+                    const formatted = formatWithSeparators(orders) + SEPARATOR;
+                    if (formatted !== currentVal) {
+                        el.value = formatted;
+                        el.scrollTop = el.scrollHeight;
+                    }
+                } else if (orders.length === 1 && !currentVal.trim().endsWith('------------------------------')) {
+                    el.value = currentVal.trim() + SEPARATOR;
+                    el.scrollTop = el.scrollHeight;
+                }
+            }
+            sync();
+        });
+    }
+
+    return { SEPARATOR, appendParcelBlock, normalizeParcelTextareaChange, splitOrders, formatWithSeparators, renderOrderPills, autoSeparateTextarea, normalizeGluedOrderSeparators, attachAutoSeparateListeners };
 }));
