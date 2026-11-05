@@ -32,6 +32,15 @@ class BulkOrderService
             if (!baby_katha_table_has_column($pdo, 'orders', 'fb_page_name')) {
                 $pdo->exec("ALTER TABLE orders ADD COLUMN fb_page_name VARCHAR(191) NULL DEFAULT NULL AFTER fb_page_id");
             }
+            if (!baby_katha_table_has_column($pdo, 'orders', 'is_recall')) {
+                $pdo->exec("ALTER TABLE orders ADD COLUMN is_recall TINYINT(1) NOT NULL DEFAULT 0 AFTER fb_page_name, ADD INDEX idx_orders_recall (is_recall)");
+            }
+            if (!baby_katha_table_has_column($pdo, 'orders', 'order_source_type')) {
+                $pdo->exec("ALTER TABLE orders ADD COLUMN order_source_type VARCHAR(32) NOT NULL DEFAULT 'regular' AFTER is_recall, ADD INDEX idx_orders_source_type (order_source_type)");
+            }
+            if (!baby_katha_table_has_column($pdo, 'orders', 'courier_store_id')) {
+                $pdo->exec("ALTER TABLE orders ADD COLUMN courier_store_id INT NULL DEFAULT NULL AFTER courier_provider, ADD INDEX idx_orders_courier_store (courier_store_id)");
+            }
             $pdo->exec("ALTER TABLE orders MODIFY COLUMN status VARCHAR(50) NOT NULL DEFAULT 'new'");
             $pdo->exec("CREATE TABLE IF NOT EXISTS order_notes (id INT AUTO_INCREMENT PRIMARY KEY, order_id INT, admin_id INT, note TEXT, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)");
         } catch (Throwable) {}
@@ -65,7 +74,14 @@ class BulkOrderService
         $tCond = self::getTenantClause('', $activeTenantId);
 
         try {
-            $stmt = $pdo->query("SELECT id, name, price FROM products WHERE {$tCond} AND deleted_at IS NULL ORDER BY name ASC LIMIT 200");
+            $hasImg = baby_katha_table_has_column($pdo, 'products', 'image_url');
+            $hasStock = baby_katha_table_has_column($pdo, 'products', 'stock_quantity');
+            $hasSku = baby_katha_table_has_column($pdo, 'products', 'sku');
+            $imgCol = $hasImg ? "COALESCE(image_url, '') AS image_url" : "'' AS image_url";
+            $stockCol = $hasStock ? "COALESCE(stock_quantity, 0) AS stock" : "0 AS stock";
+            $skuCol = $hasSku ? "COALESCE(sku, '') AS sku" : "'' AS sku";
+
+            $stmt = $pdo->query("SELECT id, name, price, {$imgCol}, {$stockCol}, {$skuCol} FROM products WHERE {$tCond} AND deleted_at IS NULL ORDER BY name ASC LIMIT 250");
             $products = $stmt ? ($stmt->fetchAll(PDO::FETCH_ASSOC) ?: []) : [];
 
             if ($employeeId !== null && $employeeId > 0) {

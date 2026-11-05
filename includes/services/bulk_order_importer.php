@@ -37,15 +37,23 @@ class BulkOrderImporter
         $courierProvider = !empty($batchMeta['courier_provider']) ? strtolower(trim((string)$batchMeta['courier_provider'])) : $defaultCourier;
         $batchCode = 'BAT-' . date('Ymd-His') . '-' . mt_rand(100, 999);
 
+        $orderChannel = !empty($batchMeta['order_channel']) ? trim((string)$batchMeta['order_channel']) : 'page';
+        $isRecall = ($orderChannel === 'recall' || !empty($batchMeta['is_recall']));
+        $orderSourceType = $isRecall ? 'recall' : 'regular';
+
         $branchId = !empty($batchMeta['branch_id']) ? (int)$batchMeta['branch_id'] : null;
         $branchCode = null;
         if ($branchId !== null && $branchId > 0) {
             try {
-                $bStmt = $pdo->prepare("SELECT id, branch_code FROM business_branches WHERE id = ? AND {$tCond} LIMIT 1");
+                $bStmt = $pdo->prepare("SELECT id, branch_code, pathao_store_id FROM business_branches WHERE id = ? AND {$tCond} LIMIT 1");
                 $bStmt->execute([$branchId]);
                 $bRow = $bStmt->fetch(PDO::FETCH_ASSOC);
-                if ($bRow) $branchCode = (string)($bRow['branch_code'] ?? '');
-                else $branchId = null;
+                if ($bRow) {
+                    $branchCode = (string)($bRow['branch_code'] ?? '');
+                    if (empty($batchMeta['courier_store_id']) && !empty($bRow['pathao_store_id'])) {
+                        $batchMeta['courier_store_id'] = (int)$bRow['pathao_store_id'];
+                    }
+                } else { $branchId = null; }
             } catch (Throwable) { $branchId = null; }
         }
         if ($branchId === null) {
@@ -55,12 +63,19 @@ class BulkOrderImporter
                 if ($defB) {
                     $branchId = (int)$defB['id'];
                     $branchCode = (string)($defB['branch_code'] ?? '');
+                    if (empty($batchMeta['courier_store_id']) && !empty($defB['pathao_store_id'])) {
+                        $batchMeta['courier_store_id'] = (int)$defB['pathao_store_id'];
+                    }
                 }
             } catch (Throwable) {}
         }
+        $courierStoreId = !empty($batchMeta['courier_store_id']) ? (int)$batchMeta['courier_store_id'] : null;
 
         $sourceFilename = 'bulk_wizard'; $sourceLabel = 'মেগা বাল্ক পেস্ট';
-        if ($landingPageId !== null && $landingPageId > 0) {
+        if ($isRecall) {
+            $sourceFilename = 'ফ্রি রিকল অর্ডার';
+            $sourceLabel = 'ফ্রি রিকল অর্ডার (৳০ খরচ)';
+        } elseif ($landingPageId !== null && $landingPageId > 0) {
             try {
                 $lpStmt = $pdo->prepare('SELECT id, filename, title FROM landing_pages WHERE id = ? LIMIT 1');
                 $lpStmt->execute([$landingPageId]);
@@ -72,7 +87,7 @@ class BulkOrderImporter
             $sourceFilename = 'FB: ' . $fbPageName; $sourceLabel = 'FB: ' . $fbPageName;
         }
 
-        $orderStmt = $pdo->prepare("INSERT INTO orders (tenant_id, branch_id, branch_code, order_number, customer_name, customer_phone, shipping_address, billing_address, total_amount, status, source_landing_page_id, source_filename, access_token, assigned_employee_id, fb_page_id, fb_page_name, courier_provider, notes) VALUES (:tenant_id, :branch_id, :branch_code, :order_number, :customer_name, :customer_phone, :shipping_address, :billing_address, :total_amount, :status, :lp_id, :source_filename, :access_token, :emp_id, :fb_page_id, :fb_page_name, :courier_provider, :notes)");
+        $orderStmt = $pdo->prepare("INSERT INTO orders (tenant_id, branch_id, branch_code, order_number, customer_name, customer_phone, shipping_address, billing_address, total_amount, status, source_landing_page_id, source_filename, access_token, assigned_employee_id, fb_page_id, fb_page_name, courier_provider, courier_store_id, is_recall, order_source_type, notes) VALUES (:tenant_id, :branch_id, :branch_code, :order_number, :customer_name, :customer_phone, :shipping_address, :billing_address, :total_amount, :status, :lp_id, :source_filename, :access_token, :emp_id, :fb_page_id, :fb_page_name, :courier_provider, :courier_store_id, :is_recall, :order_source_type, :notes)");
         $itemStmt = $pdo->prepare("INSERT INTO order_items (order_id, product_id, quantity, price_per_unit) VALUES (:order_id, :product_id, :quantity, :price_per_unit)");
         $noteStmt = $pdo->prepare("INSERT INTO order_notes (order_id, admin_id, note, created_at) VALUES (:order_id, :admin_id, :note, NOW())");
         $createdCount = 0; $skippedCount = 0; $failedCount = 0; $createdOrders = [];
@@ -113,6 +128,7 @@ class BulkOrderImporter
                     'total_amount' => number_format($amount, 2, '.', ''), 'status' => ($defaultStatus === 'push_courier') ? 'processing' : $defaultStatus,
                     'lp_id' => $landingPageId, 'source_filename' => $sourceFilename, 'access_token' => bin2hex(random_bytes(24)),
                     'emp_id' => $employeeId, 'fb_page_id' => $fbPageId, 'fb_page_name' => $fbPageName, 'courier_provider' => $courierProvider,
+                    'courier_store_id' => $courierStoreId, 'is_recall' => $isRecall ? 1 : 0, 'order_source_type' => $orderSourceType,
                     'notes' => ($note !== '' ? $note : null),
                 ]);
                 $orderId = (int)$pdo->lastInsertId();
@@ -134,8 +150,9 @@ class BulkOrderImporter
                 }
 
                 $audit = ["স্মার্ট বাল্ক ইমপোর্ট ({$batchCode})", "এন্ট্রিকারী: " . ($actor['name'] ?? 'Admin')];
+                if ($isRecall) $audit[] = "চ্যানেল: 📞 ফ্রি রিকল অর্ডার (৳০ বিজ্ঞাপন খরচ)";
+                elseif ($fbPageName) $audit[] = "ফেসবুক পেজ: {$fbPageName}";
                 if ($employeeId) $audit[] = "অ্যাসাইনড এমপ্লয়ী আইডি: #{$employeeId}";
-                if ($fbPageName) $audit[] = "ফেসবুক পেজ: {$fbPageName}";
                 if ($variant !== '') $audit[] = "ভ্যারিয়েন্ট: {$variant}";
                 if ($note !== '') $audit[] = "নোট: {$note}";
                 $noteStmt->execute(['order_id' => $orderId, 'admin_id' => 1, 'note' => implode(' | ', $audit)]);
@@ -149,7 +166,9 @@ class BulkOrderImporter
                 if ($defaultStatus === 'push_courier' || strtolower($defaultStatus) === 'courier') {
                     $courierNote = $note;
                     if ($variant !== '') $courierNote = ($courierNote !== '' ? ($courierNote . ' | ') : '') . $variant;
-                    try { CourierDispatchService::pushOrderToCourier($pdo, $orderId, $courierProvider, ['note' => $courierNote], (string)($actor['name'] ?? 'Admin')); } catch (Throwable) {}
+                    $dispatchExtra = ['note' => $courierNote];
+                    if ($courierStoreId > 0) $dispatchExtra['store_id'] = $courierStoreId;
+                    try { CourierDispatchService::pushOrderToCourier($pdo, $orderId, $courierProvider, $dispatchExtra, (string)($actor['name'] ?? 'Admin')); } catch (Throwable) {}
                 }
                 $createdCount++;
                 $createdOrders[] = ['id' => $orderId, 'order_number' => $orderNumber, 'customer_name' => $name, 'customer_phone' => $phone, 'amount' => $amount];

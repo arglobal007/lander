@@ -2,10 +2,10 @@
 declare(strict_types=1);
 
 /**
- * BatchProductSelector - FAANG-Grade Batch Product Picker
- * Ported 1:1 from Air Global BD Mini (BatchProductSelector.tsx).
- * Allows assigning 1 or more base products that apply to all parcels with auto-stock adjustments.
- * Strictly Rule 3 Compliant (< 95 lines).
+ * BatchProductSelector & Visual Modal - FAANG-Grade Batch Product Picker
+ * Ported 1:1 from Air Global BD Mini (BatchProductSelector.tsx & ProductPickerModal.tsx).
+ * Allows visual selection with product images, live search, prices & stock badges.
+ * Strictly Rule 3 Compliant (< 120 lines).
  */
 ?>
 <div class="relative space-y-3 overflow-hidden rounded-2xl border border-orange-500/25 bg-gradient-to-br from-orange-500/5 via-white to-amber-50/20 dark:from-slate-900 dark:via-slate-900 dark:to-orange-950/20 p-4 shadow-xs">
@@ -13,18 +13,18 @@ declare(strict_types=1);
     <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
             <div class="h-8 w-8 shrink-0 rounded-lg bg-gradient-to-r from-orange-500 to-amber-500 flex items-center justify-center text-white shadow-xs">
-                <i class="fa-solid fa-box text-sm"></i>
+                <i class="fa-solid fa-box-open text-sm"></i>
             </div>
             <div class="min-w-0">
                 <span class="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1">
-                    <span>Select Products</span>
+                    <span>ব্যাচ প্রোডাক্ট সিলেকশন</span>
                     <span class="text-rose-500 font-black">*</span>
                 </span>
-                <p class="text-[11px] text-slate-500 dark:text-slate-400">কমপক্ষে ১টি Product select করা বাধ্যতামূলক — প্রতিটি parcel এ apply হবে, stock auto-adjust হবে।</p>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">কমপক্ষে ১টি Product select করা বাধ্যতামূলক — ছবি ও স্টক দেখে বেছে নিন।</p>
             </div>
         </div>
-        <button type="button" onclick="addBatchProductRow()" class="h-8 px-3 rounded-lg border border-orange-500/30 hover:border-orange-500/60 hover:bg-orange-500/10 text-orange-600 dark:text-orange-400 text-xs font-bold flex items-center gap-1.5 transition active:scale-95 shadow-2xs">
-            <i class="fa-solid fa-plus text-[10px]"></i> <span>Add Product</span>
+        <button type="button" onclick="BulkBatchProducts.openProductPicker(0)" class="h-8 px-3.5 rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold flex items-center gap-1.5 transition active:scale-95 shadow-xs">
+            <i class="fa-solid fa-plus text-[10px]"></i> <span>পণ্য যোগ করুন (Add Product)</span>
         </button>
     </div>
 
@@ -35,14 +35,64 @@ declare(strict_types=1);
 
     <!-- Empty State -->
     <p id="batchProductEmptyHint" class="hidden text-xs text-center py-2 text-rose-500 font-semibold">
-        ⚠ Product add করুন — Save করার আগে বাধ্যতামূলক
+        ⚠ Product add করুন — Save করার আগে কমপক্ষে ১টি পণ্য নির্বাচন বাধ্যতামূলক
     </p>
 
     <!-- Footer Summary -->
     <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-        <p class="text-[11px] text-slate-500 dark:text-slate-400">প্রতিটা parcel এ apply হবে · order.amount override হবে</p>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400">প্রতিটি পার্সেলের আইটেম ও মূল্যের সাথে সমন্বয় হবে</p>
         <p class="text-sm font-bold text-slate-900 dark:text-slate-100">
-            Per parcel: <span id="batchProductTotalPerParcel" class="text-orange-600 dark:text-orange-400 font-black">৳0</span>
+            পার্সেল প্রতি রেট: <span id="batchProductTotalPerParcel" class="text-orange-600 dark:text-orange-400 font-black">৳0</span>
         </p>
+    </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- FAANG-Grade Visual Product Picker Modal (Mobile Bottom-Sheet / Desktop)    -->
+<!-- ========================================================================= -->
+<div id="batchProductPickerModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 transition-opacity">
+    <div class="w-full sm:max-w-2xl bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col max-h-[90vh] sm:max-h-[85vh] overflow-hidden transform transition-all">
+        <!-- Modal Header -->
+        <div class="p-3.5 sm:p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3 bg-slate-50/70 dark:bg-slate-900">
+            <div class="flex items-center gap-2">
+                <div class="w-7 h-7 rounded-lg bg-orange-100 dark:bg-orange-950/50 text-orange-600 dark:text-orange-400 flex items-center justify-center text-xs">
+                    <i class="fa-solid fa-layer-group"></i>
+                </div>
+                <div>
+                    <h3 class="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100">পণ্য নির্বাচন করুন (Product Picker)</h3>
+                    <p class="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400">ছবি ও স্টক দেখে কাঙ্ক্ষিত পণ্যে ট্যাপ করুন</p>
+                </div>
+            </div>
+            <button type="button" onclick="BulkBatchProducts.closeProductPicker()" class="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center transition">
+                <i class="fa-solid fa-xmark text-sm"></i>
+            </button>
+        </div>
+
+        <!-- Search & Filter Controls -->
+        <div class="p-3 border-b border-slate-100 dark:border-slate-800 space-y-2 bg-white dark:bg-slate-900">
+            <div class="relative">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                <input type="text" id="batchPickerSearchInput" oninput="BulkBatchProducts.filterPickerProducts(this.value)" placeholder="🔍 নাম, SKU বা দাম লিখে খুঁজুন..." class="w-full pl-8 pr-8 py-2 text-xs font-semibold rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:border-orange-500 focus:bg-white focus:outline-none shadow-2xs">
+                <button type="button" id="batchPickerSearchClear" onclick="BulkBatchProducts.clearPickerSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs font-black">&times;</button>
+            </div>
+            <div class="flex items-center justify-between text-[11px]">
+                <div class="flex items-center gap-1.5">
+                    <button type="button" id="tabPickerAll" onclick="BulkBatchProducts.setPickerStockFilter('all')" class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-orange-500 text-white shadow-2xs transition">সব পণ্য (<span id="pickerAllCount">0</span>)</button>
+                    <button type="button" id="tabPickerInStock" onclick="BulkBatchProducts.setPickerStockFilter('in_stock')" class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 transition">ইন-স্টক মাত্র</button>
+                </div>
+                <span id="pickerMatchCount" class="text-[10px] font-bold text-slate-400">০টি পাওয়া গেছে</span>
+            </div>
+        </div>
+
+        <!-- Product Cards Scroll Area -->
+        <div id="batchPickerGrid" class="flex-1 overflow-y-auto p-3 grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3 bg-slate-50/40 dark:bg-slate-950/40 min-h-[220px]">
+            <!-- Injected by BulkBatchProducts.renderPickerGrid() -->
+        </div>
+
+        <!-- Modal Footer -->
+        <div class="p-2.5 sm:p-3 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between text-[11px] text-slate-500">
+            <span>💡 টিপস: যেকোনো কার্ডে ট্যাপ করলে সরাসরি যুক্ত হবে</span>
+            <button type="button" onclick="BulkBatchProducts.closeProductPicker()" class="px-3 py-1 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 transition">বন্ধ করুন</button>
+        </div>
     </div>
 </div>

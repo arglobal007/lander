@@ -4,13 +4,13 @@ declare(strict_types=1);
 /**
  * Shared Mega-Paste Bulk Wizard - Global Batch Controls Bar Component
  * Ported 1:1 from Air Global BD Mini (ParcelEntryToolbar.tsx).
- * Handles Employee, Facebook Page, Courier, Order Date, and Secondary Presets.
- * Strictly adheres to Rule 3 (< 130 lines).
+ * Handles Employee, Order Channel (Page / Free Recall), Courier, Store/Branch, Date.
+ * Strictly adheres to Rule 3 (< 145 lines).
  */
 ?>
-<!-- 2. Primary Toolbar (Air Global BD Mini: ParcelEntryToolbar) -->
+<!-- 2. Primary Toolbar (5-Column Air Global BD Mini + Multi-Store Hub Standard) -->
 <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs space-y-3">
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
         <!-- 1. Select Employee -->
         <div>
             <label for="batchEmployee" class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
@@ -24,19 +24,19 @@ declare(strict_types=1);
             </select>
         </div>
 
-        <!-- 2. Select Page (Facebook / Sales Channel) -->
+        <!-- 2. Select Page & Order Channel (Regular Page vs Free Recall Order) -->
         <div class="relative" id="fbPageComboboxContainer">
             <div class="flex items-center justify-between mb-1">
-                <label for="fbPageSearchInput" class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase">
-                    <i class="fa-brands fa-facebook text-blue-600 mr-1"></i> Select Page <span class="text-rose-500">*</span>
+                <label for="fbPageSearchInput" class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase truncate">
+                    <i class="fa-solid fa-bullhorn text-blue-600 mr-1"></i> Channel / Page <span class="text-rose-500">*</span>
                 </label>
-                <div class="flex items-center gap-1.5">
-                    <span id="fbPageSearchCount" class="text-[10px] text-slate-500 font-bold bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded"><?= count($fbPages) ?>টি</span>
-                    <button type="button" id="btnOpenDemoPageModal" onclick="window.openDemoPageModal?.()" class="text-[10px] font-bold text-blue-600 hover:text-blue-800 bg-blue-50 dark:bg-blue-950/40 px-1.5 py-0.5 rounded border border-blue-200 dark:border-blue-800 transition" title="নতুন ডেমো পেজ যোগ করুন">
-                        <i class="fa-solid fa-plus text-[9px]"></i> ডেমো
-                    </button>
+                <div class="flex items-center gap-1">
+                    <button type="button" id="btnChannelPage" onclick="window.setOrderChannel('page')" class="px-1.5 py-0.5 rounded text-[10px] font-black bg-blue-600 text-white shadow-2xs transition" title="ফেসবুক পেজ অ্যাড ক্যাম্পেইন">পেজ</button>
+                    <button type="button" id="btnChannelRecall" onclick="window.setOrderChannel('recall')" class="px-1.5 py-0.5 rounded text-[10px] font-black bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-emerald-100 hover:text-emerald-700 transition" title="মার্কেটিং খরচবিহীন রিকল বা ফ্রি কল অর্ডার">📞 ফ্রি রিকল</button>
+                    <button type="button" id="btnOpenDemoPageModal" onclick="window.openDemoPageModal?.()" class="text-[10px] font-bold text-blue-600 hover:text-blue-800 bg-blue-50 dark:bg-blue-950/40 px-1 py-0.5 rounded border border-blue-200 dark:border-blue-800 transition" title="নতুন ডেমো পেজ">+</button>
                 </div>
             </div>
+            <input type="hidden" id="batchOrderChannel" value="page">
             <div class="relative">
                 <input type="text" id="fbPageSearchInput" aria-label="ফেসবুক পেজ খুঁজুন" placeholder="🔍 পেজ খুঁজুন বা বেছে নিন..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 pr-7 text-xs font-semibold text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none cursor-pointer transition shadow-xs" autocomplete="off" spellcheck="false">
                 <div class="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
@@ -46,6 +46,7 @@ declare(strict_types=1);
             </div>
             <select id="batchFbPage" aria-label="ফেসবুক পেজ" class="hidden">
                 <option value="0">-- ডিফল্ট / নেই --</option>
+                <option value="-1" data-is-recall="1">📞 ফ্রি রিকল অর্ডার (Free Recall - ৳০ খরচ)</option>
                 <?php foreach ($fbPages as $fbp): ?><option value="<?= (int)$fbp['id'] ?>"><?= (!empty($fbp['is_assigned']) ? '⭐ ' : '') . htmlspecialchars((string)$fbp['name']) ?></option><?php endforeach; ?>
             </select>
             <div id="fbPageDropdownMenu" class="hidden absolute left-0 w-full sm:w-[320px] top-full mt-1.5 z-50 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden flex flex-col">
@@ -62,13 +63,31 @@ declare(strict_types=1);
             <label for="batchCourierProvider" class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
                 <i class="fa-solid fa-truck-fast text-blue-600 mr-1"></i> Courier <span class="text-rose-500">*</span>
             </label>
-            <select id="batchCourierProvider" aria-label="কুরিয়ার পার্টনার" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 focus:border-orange-500 focus:bg-white focus:outline-none">
+            <select id="batchCourierProvider" onchange="window.handleCourierChange?.(this.value)" aria-label="কুরিয়ার পার্টনার" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 focus:border-orange-500 focus:bg-white focus:outline-none">
                 <option value="steadfast" <?= ((int)($activeTenantId ?? 1) !== 2) ? 'selected' : '' ?>>Steadfast Courier</option>
-                <option value="pathao" <?= ((int)($activeTenantId ?? 1) === 2) ? 'selected' : '' ?>>Pathao Aladdin</option>
+                <option value="pathao" <?= ((int)($activeTenantId ?? 1) === 2) ? 'selected' : '' ?>>Pathao Courier</option>
             </select>
         </div>
 
-        <!-- 4. Order Date -->
+        <!-- 4. Branch & Courier Store (Multi-Store Hub) -->
+        <div>
+            <label for="batchBranch" class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
+                <i class="fa-solid fa-store text-emerald-600 mr-1"></i> Branch / Store <span class="text-rose-500">*</span>
+            </label>
+            <select id="batchBranch" aria-label="শাখা ও কুরিয়ার স্টোর" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 focus:border-orange-500 focus:bg-white focus:outline-none">
+                <?php if (empty($branches)): ?>
+                    <option value="0" data-store-id="0">প্রধান শাখা (Main Hub)</option>
+                <?php else: foreach ($branches as $br): 
+                    $storeTag = !empty($br['pathao_store_id']) ? " [Store: #{$br['pathao_store_id']}]" : '';
+                ?>
+                    <option value="<?= (int)$br['id'] ?>" data-store-id="<?= (int)($br['pathao_store_id'] ?? 0) ?>" <?= (!empty($br['is_default'])) ? 'selected' : '' ?>>
+                        <?= htmlspecialchars((string)$br['branch_name']) . $storeTag ?>
+                    </option>
+                <?php endforeach; endif; ?>
+            </select>
+        </div>
+
+        <!-- 5. Order Date -->
         <div>
             <label for="batchOrderDate" class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
                 <i class="fa-solid fa-calendar-day text-orange-500 mr-1"></i> Order Date <span class="text-rose-500">*</span>
@@ -80,19 +99,10 @@ declare(strict_types=1);
     <!-- Secondary Settings (Subtle & Collapsible) -->
     <details class="group pt-1">
         <summary class="cursor-pointer text-[11px] font-bold text-slate-500 dark:text-slate-400 hover:text-orange-600 flex items-center gap-1.5 select-none">
-            <i class="fa-solid fa-sliders text-xs"></i> <span>অন্যান্য সেটিংস (শাখা, স্ট্যাটাস, ল্যান্ডিং পেজ, ডুপ্লিকেট পলিসি)</span>
+            <i class="fa-solid fa-sliders text-xs"></i> <span>অন্যান্য সেটিংস (স্ট্যাটাস, ল্যান্ডিং পেজ, ডুপ্লিকেট পলিসি)</span>
             <i class="fa-solid fa-chevron-down text-[9px] transition-transform group-open:rotate-180"></i>
         </summary>
-        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 pt-3 mt-2 border-t border-slate-100 dark:border-slate-800">
-            <div>
-                <label for="batchBranch" class="block text-[11px] font-bold text-slate-600 dark:text-slate-400 uppercase mb-1">শাখা / ওয়্যারহাউস</label>
-                <select id="batchBranch" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-100">
-                    <?php if (empty($branches)): ?><option value="0">প্রধান শাখা (Main)</option>
-                    <?php else: foreach ($branches as $br): ?>
-                    <option value="<?= (int)$br['id'] ?>" <?= (!empty($br['is_default'])) ? 'selected' : '' ?>><?= htmlspecialchars((string)$br['branch_name']) ?></option>
-                    <?php endforeach; endif; ?>
-                </select>
-            </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 mt-2 border-t border-slate-100 dark:border-slate-800">
             <div>
                 <label for="batchLandingPage" class="block text-[11px] font-bold text-slate-600 dark:text-slate-400 uppercase mb-1">ল্যান্ডিং পেজ</label>
                 <select id="batchLandingPage" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-100">
