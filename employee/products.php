@@ -222,7 +222,7 @@ $totalProducts = count($products);
     </div>
 
     <?php require __DIR__ . '/includes/components/mobile_nav.php'; ?>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="/assets/vendor/sweetalert2/sweetalert2.all.min.js?v=11.17.2"></script>
     <script src="/assets/js/modules/universal_clipboard_engine.js?v=<?= file_exists(__DIR__ . '/../assets/js/modules/universal_clipboard_engine.js') ? filemtime(__DIR__ . '/../assets/js/modules/universal_clipboard_engine.js') : time() ?>"></script>
     <script src="/assets/js/i18n.js?v=<?= filemtime(__DIR__ . '/../assets/js/i18n.js') ?: time() ?>"></script>
 

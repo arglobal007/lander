@@ -56,14 +56,15 @@ $isStaffPortal = (str_contains($reqScript, 'staff.php') || str_contains($reqUri,
   }
 </style>
 
+<!-- Mobile PWA Native-Feel & UX Assistant (Scroll-To-Top & Offline Radar) -->
+<script src="/assets/js/mobile_native_ux.js?v=<?= htmlspecialchars((string)$appBuildVer) ?>" defer></script>
+
+<?php if ($isStaffPortal): ?>
 <!-- Universal App Lifecycle & Auto-Updater Engine -->
 <script src="/assets/js/app_lifecycle.js?v=<?= htmlspecialchars((string)$appBuildVer) ?>" defer></script>
 
 <!-- VIP Realtime Sound & Push Notification Engine -->
 <script src="/assets/js/vip_sound_notifications.js?v=<?= htmlspecialchars((string)$appBuildVer) ?>" defer></script>
-
-<!-- Mobile PWA Native-Feel & UX Assistant (Scroll-To-Top & Offline Radar) -->
-<script src="/assets/js/mobile_native_ux.js?v=<?= htmlspecialchars((string)$appBuildVer) ?>" defer></script>
 <script src="/assets/js/modules/mobile_modal_backstack.js?v=<?= htmlspecialchars((string)$appBuildVer) ?>" defer></script>
 
 <!-- OS-Level Background Push Notification Manager (W3C WebPush + VAPID) -->
@@ -85,12 +86,12 @@ $isStaffPortal = (str_contains($reqScript, 'staff.php') || str_contains($reqUri,
 <!-- FAANG-Grade Crystal Micro-Audio Synthesizer Engine (W3C Web Audio API) -->
 <script src="/assets/js/crystal_audio_synthesizer.js?v=<?= htmlspecialchars((string)$appBuildVer) ?>" defer></script>
 
-
 <!-- FAANG-Grade Fluid Touch Ripple Micro-Interactions (Triple-Sensory Feedback) -->
 <link rel="stylesheet" href="/assets/css/touch_ripple.css?v=<?= htmlspecialchars((string)$appBuildVer) ?>" />
 <script src="/assets/js/touch_ripple_engine.js?v=<?= htmlspecialchars((string)$appBuildVer) ?>" defer></script>
 
 <!-- PWA Installation Engine -->
 <script src="/assets/js/pwa-install.js?v=<?= htmlspecialchars((string)$appBuildVer) ?>" defer></script>
+<?php endif; ?>
 
 
