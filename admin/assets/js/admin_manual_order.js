@@ -10,6 +10,8 @@ function openManualOrderModal() {
         document.body.appendChild(modal);
     }
     document.body.setAttribute('data-modal-open', 'true');
+    const bNav = document.getElementById('vipMobileBottomNav') || document.querySelector('nav.fixed.bottom-0');
+    if (bNav) bNav.style.setProperty('display', 'none', 'important');
     document.getElementById('adminMoPhone').value = '';
     document.getElementById('adminMoName').value = '';
     document.getElementById('adminMoAddress').value = '';
@@ -33,6 +35,8 @@ function openManualOrderModal() {
 function closeAdminManualOrderModal() {
     document.getElementById('adminManualOrderModal')?.classList.add('hidden');
     document.body.removeAttribute('data-modal-open');
+    const bNav = document.getElementById('vipMobileBottomNav') || document.querySelector('nav.fixed.bottom-0');
+    if (bNav) bNav.style.removeProperty('display');
 }
 
 function addAdminMoProductRow() {
