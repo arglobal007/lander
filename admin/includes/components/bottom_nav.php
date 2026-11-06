@@ -25,7 +25,7 @@ if (!empty($activeTenant)) {
 <!-- VIP Native Mobile Bottom Bar -->
 <div class="md:hidden">
     <!-- Fixed Native Bottom Navigation Bar -->
-    <nav class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/90 shadow-2xl h-16 flex items-center justify-around px-2 pb-[max(env(safe-area-inset-bottom),0.25rem)] select-none">
+    <nav id="vipMobileBottomNav" class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/90 shadow-2xl h-16 flex items-center justify-around px-2 pb-[max(env(safe-area-inset-bottom),0.25rem)] select-none transition-all duration-150 [[data-modal-open=true]_&]:hidden [[data-modal-open=true]_&]:pointer-events-none">
         
         <!-- Tab 1: Dashboard -->
         <a href="index.php" class="flex flex-col items-center justify-center flex-1 py-1 transition-colors <?= in_array($currScript, ['index.php', 'dashboard.php'], true) ? 'text-orange-600 font-black' : 'text-slate-500 hover:text-slate-800' ?>">

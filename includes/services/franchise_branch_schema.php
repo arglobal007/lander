@@ -82,28 +82,30 @@ class FranchiseBranchSchema
             }
 
             // 5. Anchor authentic Pathao Merchant stores for both Master (1) & Misty Rani Shop (2)
-            $pdo->exec("INSERT INTO `business_branches` (`id`, `tenant_id`, `branch_code`, `branch_name`, `district_name`, `division`, `pathao_store_id`, `is_active`)
+            $pdo->exec("INSERT INTO `business_branches` (`id`, `tenant_id`, `branch_code`, `branch_name`, `city_id`, `zone_id`, `hub_id`, `pathao_store_id`, `address`, `steadfast_address`, `is_active`)
                         VALUES 
-                        (1, 1, 'jashore', 'Misty Rani Shop(Jashore)', 'যশোর', 'খুলনা', 258728, 1),
-                        (2, 1, 'dhaka', 'MISTY RANI SHOP(DHAKA)', 'ঢাকা', 'ঢাকা', 245334, 1),
-                        (65, 1, 'store_499113', 'Kintecay Shop (RANA)', 'ঢাকা', 'ঢাকা', 499113, 1),
-                        (66, 1, 'store_243848', 'Kintecay Shop (LIMON)', 'ঢাকা', 'ঢাকা', 243848, 1),
-                        (75, 2, 'jashore', 'Misty Rani Shop(Jashore)', 'যশোর', 'খুলনা', 258728, 1),
-                        (76, 2, 'dhaka', 'MISTY RANI SHOP(DHAKA)', 'ঢাকা', 'ঢাকা', 245334, 1),
-                        (74, 2, 'store_499113', 'Kintecay Shop (RANA)', 'ঢাকা', 'ঢাকা', 499113, 1),
-                        (77, 2, 'store_243848', 'Kintecay Shop (LIMON)', 'ঢাকা', 'ঢাকা', 243848, 1)
+                        (1, 1, 'jashore', 'Misty Rani Shop(Jashore)', 19, 600, 67, 258728, 'বাঘারপাড়া, যশোর', 'Jashore, Bagherpara, Khajura Bazar theke 4 km vitore Bondobila Bazar', 1),
+                        (2, 1, 'dhaka', 'MISTY RANI SHOP(DHAKA)', 1, 12, 2, 245334, 'উত্তরখান, কুড়িপাড়া, ঢাকা', 'Dhaka, Uttarkhan, Kuripara', 1),
+                        (65, 1, 'store_499113', 'Kintecay Shop (RANA)', 1, 14, 2, 499113, 'উত্তরখান, আটিপাড়া, ঢাকা', 'DHAKA,UTTORKHAN,ATIPARA', 1),
+                        (66, 1, 'store_243848', 'Kintecay Shop (LIMON)', 19, 115, 67, 243848, 'উত্তরখান, আটিপাড়া, ঢাকা', 'dhaka uttorkhan atipara', 1),
+                        (75, 2, 'jashore', 'Misty Rani Shop(Jashore)', 19, 600, 67, 258728, 'বাঘারপাড়া, যশোর', 'Jashore, Bagherpara, Khajura Bazar theke 4 km vitore Bondobila Bazar', 1),
+                        (76, 2, 'dhaka', 'MISTY RANI SHOP(DHAKA)', 1, 12, 2, 245334, 'উত্তরখান, কুড়িপাড়া, ঢাকা', 'Dhaka, Uttarkhan, Kuripara', 1),
+                        (74, 2, 'store_499113', 'Kintecay Shop (RANA)', 1, 14, 2, 499113, 'উত্তরখান, আটিপাড়া, ঢাকা', 'DHAKA,UTTORKHAN,ATIPARA', 1),
+                        (77, 2, 'store_243848', 'Kintecay Shop (LIMON)', 19, 115, 67, 243848, 'উত্তরখান, আটিপাড়া, ঢাকা', 'dhaka uttorkhan atipara', 1)
                         ON DUPLICATE KEY UPDATE 
                         `pathao_store_id` = VALUES(`pathao_store_id`),
                         `branch_name` = VALUES(`branch_name`),
-                        `district_name` = VALUES(`district_name`),
-                        `division` = VALUES(`division`),
+                        `city_id` = VALUES(`city_id`),
+                        `zone_id` = VALUES(`zone_id`),
+                        `hub_id` = VALUES(`hub_id`),
+                        `address` = VALUES(`address`),
+                        `steadfast_address` = VALUES(`steadfast_address`),
                         `is_active` = 1");
 
             // 6. Purge phantom dummy branches (Keep strictly real branches with Pathao Store or assigned Partner)
             $pdo->exec("DELETE FROM `business_branches` 
                         WHERE (pathao_store_id IS NULL OR pathao_store_id = 0) 
                           AND (partner_employee_id IS NULL OR partner_employee_id = 0)");
-            $pdo->exec("UPDATE `business_branches` SET `district_name` = 'ঢাকা', `division` = 'ঢাকা' WHERE `branch_code` IN ('store_499113', 'store_243848', 'dhaka') AND (`district_name` IS NULL OR `district_name` = '')");
 
         } catch (Throwable $e) {
             error_log('[FranchiseBranchSchema::ensure] ' . $e->getMessage());

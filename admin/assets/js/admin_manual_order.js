@@ -6,6 +6,10 @@
 function openManualOrderModal() {
     const modal = document.getElementById('adminManualOrderModal');
     if (!modal) return;
+    if (modal.parentElement !== document.body) {
+        document.body.appendChild(modal);
+    }
+    document.body.setAttribute('data-modal-open', 'true');
     document.getElementById('adminMoPhone').value = '';
     document.getElementById('adminMoName').value = '';
     document.getElementById('adminMoAddress').value = '';
@@ -28,6 +32,7 @@ function openManualOrderModal() {
 
 function closeAdminManualOrderModal() {
     document.getElementById('adminManualOrderModal')?.classList.add('hidden');
+    document.body.removeAttribute('data-modal-open');
 }
 
 function addAdminMoProductRow() {

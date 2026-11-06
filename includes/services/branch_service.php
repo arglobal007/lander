@@ -52,6 +52,12 @@ class BranchService
             }
         } catch (Throwable $e) {}
 
+        // Ensure franchise branch schema & all 4 authentic stores
+        try {
+            require_once __DIR__ . '/franchise_branch_schema.php';
+            FranchiseBranchSchema::ensure($pdo);
+        } catch (Throwable) {}
+
         // Seed default branches if empty
         $stmt = $pdo->query("SELECT COUNT(*) FROM `business_branches` WHERE tenant_id = 1");
         if ((int)$stmt->fetchColumn() === 0) {
@@ -59,19 +65,10 @@ class BranchService
                 (tenant_id, branch_code, branch_name, pathao_store_id, steadfast_address, address, city_id, zone_id, hub_id, is_default, is_active)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)");
             
-            // Jashore Branch
-            $ins->execute([
-                1, 'jashore', 'যশোর ব্রাঞ্চ (Misty Rani Jashore)', 258728,
-                'Jashore, Bagherpara, Khajura Bazar theke 4 km vitore Bondobila Bazar',
-                'বাঘারপাড়া, যশোর', 19, 600, 67, 1
-            ]);
-            
-            // Dhaka Branch
-            $ins->execute([
-                1, 'dhaka', 'ঢাকা ব্রাঞ্চ (Misty Rani Dhaka)', 245334,
-                'Dhaka, Uttarkhan, Kuripara',
-                'উত্তরখান, কুড়িপাড়া, ঢাকা', 1, 12, 2, 0
-            ]);
+            $ins->execute([1, 'jashore', 'Misty Rani Shop(Jashore)', 258728, 'Jashore, Bagherpara, Khajura Bazar theke 4 km vitore Bondobila Bazar', 'বাঘারপাড়া, যশোর', 19, 600, 67, 1]);
+            $ins->execute([1, 'dhaka', 'MISTY RANI SHOP(DHAKA)', 245334, 'Dhaka, Uttarkhan, Kuripara', 'উত্তরখান, কুড়িপাড়া, ঢাকা', 1, 12, 2, 0]);
+            $ins->execute([1, 'store_499113', 'Kintecay Shop (RANA)', 499113, 'DHAKA,UTTORKHAN,ATIPARA', 'উত্তরখান, আটিপাড়া, ঢাকা', 1, 14, 2, 0]);
+            $ins->execute([1, 'store_243848', 'Kintecay Shop (LIMON)', 243848, 'dhaka uttorkhan atipara', 'উত্তরখান, আটিপাড়া, ঢাকা', 19, 115, 67, 0]);
         }
     }
 
@@ -95,7 +92,8 @@ class BranchService
                 GROUP BY COALESCE(NULLIF(pathao_store_id, 0), id) 
                 ORDER BY is_default DESC, id ASC");
             $stmt->execute([$tenantId]);
-            return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+            $list = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+            if (!empty($list)) return $list;
         }
 
         $stmt = $pdo->prepare("SELECT * FROM `business_branches` WHERE tenant_id = ? AND is_active = 1 ORDER BY is_default DESC, id ASC");
@@ -136,6 +134,9 @@ class BranchService
     public static function syncPathaoStores(PDO $pdo, int $tenantId = 1): array
     {
         self::ensureSchema($pdo);
+        if (class_exists('CourierHelper')) {
+            CourierHelper::set_tenant_override($tenantId);
+        }
         $res = PathaoCourier::get_stores();
         $stores = $res['data']['data'] ?? ($res['data'] ?? []);
         if (empty($stores) || !is_array($stores)) {

@@ -197,9 +197,17 @@
             updateBadge('badgeMoAiCod', false, 'COD');
         }
 
-        // 6. Notes, Attributes & Secondary Phone
+        // 6. Notes, Attributes & Secondary Phone (Strict Size vs Note Isolation)
+        const Helper = (typeof root.CourierParserRegexHelper !== 'undefined') ? root.CourierParserRegexHelper : (typeof window !== 'undefined' ? window.CourierParserRegexHelper : null);
         const attrs = detectAttributes(rawText);
-        const finalSize = p.size || attrs.size || '';
+        let finalSize = p.size || attrs.size || '';
+        if (Helper && typeof Helper.extractMultiSize === 'function') {
+            const multiInNote = Helper.extractMultiSize(p.note || '');
+            const multiInRaw = Helper.extractMultiSize(rawText || '');
+            if (multiInNote) finalSize = multiInNote;
+            else if (multiInRaw && (!finalSize || multiInRaw.length > finalSize.length)) finalSize = multiInRaw;
+        }
+
         const sEl = document.getElementById('adminMoSize');
         if (sEl) sEl.value = finalSize;
         const cEl = document.getElementById('adminMoColor');
@@ -212,7 +220,11 @@
             if (p.note) {
                 const noteClean = p.note.split(/\s*\|\s*/).filter(part => {
                     if (!part) return false;
-                    if (finalSize && (part.includes(finalSize) || finalSize.includes(part))) return false;
+                    const pClean = part.trim();
+                    if (finalSize && (pClean.includes(finalSize) || finalSize.includes(pClean))) return false;
+                    if (Helper && typeof Helper.extractMultiSize === 'function' && Helper.extractMultiSize(pClean)) return false;
+                    if (/^\s*(?:size|সাইজ)\s*[:：=\-]/i.test(pClean)) return false;
+                    if (/^(?:free\s*size|extra\s*large|small|medium|large|xxxl|xxl|xl|xs|3l\+3xl|3l|6xl|[sml]|ডাবল|এক্স|এল|এম|এস)$/i.test(pClean)) return false;
                     return true;
                 }).join(' | ');
                 if (noteClean) notes.push(noteClean);
@@ -252,10 +264,7 @@
             const text = await navigator.clipboard.readText();
             if (!text || !text.trim()) return;
             const input = document.getElementById('adminMoAiInput');
-            if (input) {
-                input.value = text;
-                root.triggerAdminMoAiParse();
-            }
+            if (input) { input.value = text; root.triggerAdminMoAiParse(); }
         } catch (e) {
             alert('ক্লিপবোর্ড থেকে সরাসরি পেস্ট করা যায়নি। দয়া করে বক্সে পেস্ট (Ctrl+V) করুন।');
         }
@@ -264,9 +273,7 @@
     root.clearAdminMoAiBox = function () {
         const input = document.getElementById('adminMoAiInput');
         if (input) input.value = '';
-        ['badgeMoAiName', 'badgeMoAiPhone', 'badgeMoAiLocation', 'badgeMoAiProduct', 'badgeMoAiCod'].forEach(id => {
-            updateBadge(id, false, id.replace('badgeMoAi', ''));
-        });
+        ['badgeMoAiName', 'badgeMoAiPhone', 'badgeMoAiLocation', 'badgeMoAiProduct', 'badgeMoAiCod'].forEach(id => updateBadge(id, false, id.replace('badgeMoAi', '')));
         document.getElementById('badgeMoAiZone')?.classList.add('hidden');
         const sEl = document.getElementById('adminMoSize'); if (sEl) sEl.value = '';
         const cEl = document.getElementById('adminMoColor'); if (cEl) cEl.value = '';
@@ -274,17 +281,12 @@
 
     document.addEventListener('DOMContentLoaded', function () {
         const input = document.getElementById('adminMoAiInput');
-        if (input) {
-            input.addEventListener('input', function () {
-                clearTimeout(parseDebounceTimer);
-                parseDebounceTimer = setTimeout(function () {
-                    if (input.value.trim().length >= 10) root.triggerAdminMoAiParse();
-                }, 120);
-            });
-            input.addEventListener('paste', function () {
-                setTimeout(root.triggerAdminMoAiParse, 60);
-            });
-        }
+        if (!input) return;
+        input.addEventListener('input', () => {
+            clearTimeout(parseDebounceTimer);
+            parseDebounceTimer = setTimeout(() => { if (input.value.trim().length >= 10) root.triggerAdminMoAiParse(); }, 120);
+        });
+        input.addEventListener('paste', () => setTimeout(root.triggerAdminMoAiParse, 60));
     });
 
 }(typeof window !== 'undefined' ? window : this));

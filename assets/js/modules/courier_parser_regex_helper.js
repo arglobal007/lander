@@ -78,8 +78,12 @@
     }
 
     function stripPhoneFromAddress(addr, phone) {
-        if (!addr || !phone) return addr;
-        return addr.replace(new RegExp(`(?:\\+?88)?0?${phone}`, 'g'), '').replace(/^[,\s]+|[,\s]+$/g, '');
+        if (!addr || !phone) return addr || '';
+        const digitsOnly = s => bnToEnDigits(s).replace(/\D/g, '');
+        return addr.split(/[\n,;/|]+/).filter(seg => {
+            const d = digitsOnly(seg);
+            return !(d === phone || (d.includes(phone) && d.length <= 14));
+        }).join(', ').replace(/\s{2,}/g, ' ').replace(/^[,\s]+|[,\s]+$/g, '').trim();
     }
 
     const GEO_HINTS = /(রোড|বাড়ি|হোল্ডিং|ফ্ল্যাট|বাজার|পাড়া|গ্রাম|থানা|উপজেলা|জেলা|ডাকঘর|মহল্লা|সেক্টর|ব্লক|লেন|নগর|ঢাকা|চট্টগ্রাম|খুলনা|বরিশাল|রাজশাহী|রংপুর|সিলেট|ময়মনসিংহ|শরীয়তপুর|road|house|holding|flat|bazar|thana|district|village|vill|gram|post|union|sector|sec|block|lane|area|station|market|ps|po|\bjo\b|\bzila\b|\bjela\b)/i;

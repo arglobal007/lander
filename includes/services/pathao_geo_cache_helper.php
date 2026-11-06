@@ -37,6 +37,14 @@ class PathaoGeoCacheHelper
 
         $tTranslit = $translit($cleanThana);
 
+        // 0. Hardcoded Critical Hub Overrides from 100% Zero-Defect Automation Spec
+        if (preg_match('/(?:mathbaria|মঠবাড়িয়া|মঠবাড়ীয়া)/iu', $fullAddress)) {
+            foreach ($zones as $z) { if ((int)$z['zone_id'] === 907 || stripos($z['zone_name'], 'mathbaria') !== false) return $z; }
+        }
+        if (preg_match('/(?:মিরপুর|mirpur)/iu', $fullAddress)) {
+            foreach ($zones as $z) { if ((int)$z['zone_id'] === 14 || stripos($z['zone_name'], 'mirpur') !== false) return $z; }
+        }
+
         // 1. Direct Thana Match against zone_name
         if ($cleanThana !== '' && $cleanThana !== 'সদর' && $cleanThana !== 'sadar') {
             foreach ($zones as $z) {

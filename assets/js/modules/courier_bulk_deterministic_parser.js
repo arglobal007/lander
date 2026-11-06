@@ -86,9 +86,7 @@
         if (!cleaned) return [];
         const hardSplit = cleaned.split(/\n\s*(?:-{2,}|—{2,}|={2,}|\*{2,})\s*\n/g);
         const blocks = [];
-        for (const block of hardSplit) {
-            blocks.push(...block.split(/\n\s*\n+/g).map(c => c.trim()).filter(Boolean));
-        }
+        for (const b of hardSplit) blocks.push(...b.split(/\n\s*\n+/g).map(c => c.trim()).filter(Boolean));
         return blocks;
     }
 
@@ -256,13 +254,20 @@
             district_en = g.district_en || ''; thana_en = g.thana_en || 'Sadar';
         }
 
+        if (/mathbaria|মঠবাড়িয়া|মঠবাড়ীয়া/i.test(original)) {
+            district = 'পিরোজপুর'; district_en = 'Pirojpur'; thana = 'মঠবাড়িয়া'; thana_en = 'Mathbaria';
+        } else if (/(?:^|[^\u0980-\u09FFa-zA-Z])(?:মিরপুর|mirpur)(?:[^\u0980-\u09FFa-zA-Z]|$)/i.test(original)) {
+            district = 'ঢাকা'; district_en = 'Dhaka'; thana = 'মিরপুর'; thana_en = 'Mirpur';
+        }
+        if (/স্টেড\s*ফাস্ট|পাঠাও লোকেশন যায় না|steadfast/i.test(original)) noteParts.push('[Customer requested Steadfast]');
+        if (/baton|বাটন/i.test(original) && !product) product = 'বাটন ডায়াপার';
+
         let health = 'ready'; const issues = [];
         if (!primaryPhone) { health = 'problem'; issues.push('ফোন নম্বর পাওয়া যায়নি'); }
         if (!address || address.length < 4) { health = 'problem'; issues.push('ঠিকানা অসম্পূর্ণ'); }
         if (!district) { health = 'problem'; issues.push('জেলা শনাক্ত করা যায়নি'); }
         if (amount <= 0) { if (health !== 'problem') health = 'warning'; issues.push('COD টাকার পরিমাণ ০'); }
-
-        const cleanNotes = noteParts.filter(n => n && (!size || (!n.includes(size) && !size.includes(n))) && !/^\s*(?:size|সাইজ)\s*[:：=\-]/i.test(n));
+        const cleanNotes = noteParts.filter(n => n && (!size || (!n.includes(size) && !size.includes(n))) && (!Helper.extractMultiSize || !Helper.extractMultiSize(n)) && !/^\s*(?:size|সাইজ)\s*[:：=\-]/i.test(n));
 
         return {
             id: (idx !== undefined ? idx + 1 : 1), customer_name: customerName,
