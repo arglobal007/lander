@@ -53,7 +53,9 @@ $respond = static function (array $data, int $status = 200): void {
         ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
     }
     echo $json;
-    if (function_exists('fastcgi_finish_request')) {
+    if (function_exists('litespeed_finish_request')) {
+        litespeed_finish_request();
+    } elseif (function_exists('fastcgi_finish_request')) {
         fastcgi_finish_request();
     }
     exit;

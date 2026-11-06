@@ -202,6 +202,13 @@
             window.__ordersHubBusSubscribed = true;
             window.OrderSyncBus.subscribe((evt) => {
                 if (evt?.payload?.source === 'orders_hub') return;
+                if ((evt?.type === 'order_created' || evt?.type === 'order.created') && evt?.payload?.order) {
+                    const curStatus = (state.filters.status || 'all').toLowerCase();
+                    if (curStatus === 'all' || curStatus === 'new') {
+                        window.OrdersHub.TableRenderer?.prependOrder?.(evt.payload.order);
+                        return;
+                    }
+                }
                 clearTimeout(syncBusDebounceTimer);
                 syncBusDebounceTimer = setTimeout(() => {
                     if (!document.hidden && !isUserInteracting()) refreshOrders({ silent: true }).catch(() => {});

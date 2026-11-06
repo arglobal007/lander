@@ -166,6 +166,11 @@ function submitAdminManualOrder() {
         if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-circle-check"></i> Save Order'; }
         if (d.success) {
             closeAdminManualOrderModal();
+            try {
+                if (window.OrderSyncBus) {
+                    window.OrderSyncBus.broadcast('order_created', { orderId: d.order_id || d.id, order: d.order || null });
+                }
+            } catch (e) {}
             if (typeof window.refreshOrders === 'function') {
                 window.refreshOrders({ silent: true });
             }

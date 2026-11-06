@@ -40,13 +40,22 @@ class LandingOrderPostProcessor
             }
         } catch (Throwable $e) {}
 
-        try {
-            $waVerifierPath = __DIR__ . '/../services/whatsapp_order_verifier_service.php';
-            if (file_exists($waVerifierPath)) {
-                require_once $waVerifierPath;
-                WhatsAppOrderVerifierService::dispatchOrderConfirmation($pdo, $orderId);
-            }
-        } catch (Throwable $waEx) {}
+        // Fast non-blocking deferred WhatsApp dispatch via post-redirect shutdown hook
+        register_shutdown_function(static function() use ($orderId): void {
+            try {
+                if (function_exists('litespeed_finish_request')) {
+                    @litespeed_finish_request();
+                } elseif (function_exists('fastcgi_finish_request')) {
+                    @fastcgi_finish_request();
+                }
+                $waVerifierPath = __DIR__ . '/../services/whatsapp_order_verifier_service.php';
+                if (file_exists($waVerifierPath)) {
+                    require_once $waVerifierPath;
+                    $bgPdo = baby_katha_db();
+                    WhatsAppOrderVerifierService::dispatchOrderConfirmation($bgPdo, $orderId);
+                }
+            } catch (Throwable $e) {}
+        });
 
         try {
             $asgnStmt = $pdo->prepare('SELECT assigned_employee_id, tenant_id FROM orders WHERE id = ? LIMIT 1');
@@ -68,7 +77,7 @@ class LandingOrderPostProcessor
     }
 
     /**
-     * Build thank-you session payload and redirect customer.
+     * Build thank-you session payload and redirect customer immediately (< 50ms).
      */
     public static function completeThankYouRedirect(array $payload, string $accessToken): void
     {
@@ -78,7 +87,17 @@ class LandingOrderPostProcessor
         $typ = defined('THANK_YOU_PAGE') && trim((string)THANK_YOU_PAGE) !== '' ? trim((string)THANK_YOU_PAGE) : 'thank_you.php';
         if (!preg_match('#^https?://#i', $typ)) $typ = '/' . ltrim($typ, '/');
         $sep = (strpos($typ, '?') !== false) ? '&' : '?';
-        lander_redirect($typ . $sep . 'token=' . urlencode($accessToken));
+
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_write_close();
+        }
+
+        header('Location: ' . $typ . $sep . 'token=' . urlencode($accessToken));
+        if (function_exists('litespeed_finish_request')) {
+            @litespeed_finish_request();
+        } elseif (function_exists('fastcgi_finish_request')) {
+            @fastcgi_finish_request();
+        }
         exit;
     }
 }

@@ -29,6 +29,159 @@
                 : { className: 'trust-badge inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold border bg-slate-100 text-slate-800 border-slate-300', html: badge, title: '' };
         },
 
+        buildOrderRow(order, isNew = false) {
+            const { state, elements } = window.OrdersHub;
+            const clone = elements.rowTemplate.content.cloneNode(true);
+            const row = clone.querySelector('tr'), checkbox = clone.querySelector('.order-select'), statusButton = clone.querySelector('[data-status]');
+            row.dataset.orderId = order.id; row.dataset.orderLabel = order.order_number || `Order #${order.id}`;
+            checkbox.value = order.id; checkbox.checked = state.selected.has(String(order.id));
+            if (checkbox) checkbox.setAttribute('aria-label', `অর্ডার #${order.id} নির্বাচন করুন`);
+
+            if (isNew) {
+                row.classList.add('bg-emerald-50/90', 'transition-colors', 'duration-1000');
+                setTimeout(() => row.classList.remove('bg-emerald-50/90'), 4000);
+            }
+
+            const fieldMap = [
+                ['order_number', order.order_number || `Order #${order.id}`], ['order_date', order.order_date || '—'],
+                ['customer_name', order.customer_name || 'Unknown'], ['customer_phone', order.customer_phone || '—'],
+                ['product_summary', order.product_summary || 'No items recorded'], ['total_amount', order.total_amount || '৳ 0.00'],
+                ['landing_title', (order.landing_title && order.landing_title !== 'Landing Page') ? order.landing_title : 'Storefront Order']
+            ];
+            fieldMap.forEach(([k, val]) => { const el = clone.querySelector(`[data-field="${k}"]`); if (el) el.textContent = val; });
+
+            const copyPhoneBtn = clone.querySelector('[data-action="copy_phone"]'), rawPh = String(order.customer_phone || '').replace(/\D+/g, '');
+            if (copyPhoneBtn && rawPh) { copyPhoneBtn.classList.remove('hidden'); copyPhoneBtn.onclick = (e) => { e.stopPropagation(); window.copyToClipboard(rawPh, copyPhoneBtn, e); }; }
+            const copyProdBtn = clone.querySelector('[data-action="copy_product"]'), pSum = (order.product_summary || '').trim();
+            if (copyProdBtn && pSum && pSum !== 'No items recorded') { copyProdBtn.classList.remove('hidden'); copyProdBtn.onclick = (e) => { e.stopPropagation(); window.copyToClipboard(pSum, copyProdBtn, e); }; }
+
+            clone.querySelectorAll('[data-action="copy_order"]').forEach(btn => {
+                btn.onclick = (e) => {
+                    e.stopPropagation();
+                    window.copyToClipboard(order.copy_text || `${order.customer_name || ''}\n${order.customer_phone || ''}\n${order.clean_address || order.shipping_address || ''}\n${order.product_summary || ''}\nCOD: ${order.total_amount || ''}`, btn, e);
+                };
+            });
+
+            const assignBtn = clone.querySelector('.btn-assign-order');
+            if (assignBtn) {
+                assignBtn.dataset.orderId = order.id;
+                assignBtn.onclick = (e) => { e.stopPropagation(); window.OrdersHub.AssignmentManager?.openModal(order.id); };
+            }
+            const empField = clone.querySelector('[data-field="assigned_employees"]');
+            if (empField) {
+                const isDirect = !order.assigned_employees || order.assigned_employees.trim() === 'Direct Store';
+                empField.innerHTML = isDirect
+                    ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/80 hover:bg-indigo-100 transition cursor-pointer" title="ক্লিক করে সরাসরি কর্মী অ্যাসাইন করুন"><i class="fa-solid fa-user-plus text-[10px]"></i> অ্যাসাইন</span>'
+                    : `<span class="font-extrabold text-slate-800 hover:text-indigo-600 transition cursor-pointer" title="কর্মী পরিবর্তন করতে ক্লিক করুন">${order.assigned_employees}</span>`;
+                empField.onclick = (e) => { e.stopPropagation(); window.OrdersHub.AssignmentManager?.openModal(order.id); };
+            }
+
+            const isCourierLocked = Boolean(order.consignment_id && ['courier', 'shipped', 'assigned_for_delivery', 'delivered', 'returned', 'return_received'].includes((order.status || '').toLowerCase()));
+            const statusMeta = this.getStatusMeta(order.status);
+
+            if (isCourierLocked) {
+                const lifecycle = this.getCourierLifecycle(order);
+                statusButton.className = `status-pill inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold shadow-2xs border ${lifecycle.badge} hover:opacity-85 transition cursor-pointer`;
+                statusButton.innerHTML = `<i class="fa-solid fa-lock text-[9px] opacity-60"></i> <i class="fa-solid ${lifecycle.icon} text-[10px]"></i> <span>${lifecycle.label}</span>`;
+                statusButton.title = lifecycle.title || `🔒 কুরিয়ার লকড (${lifecycle.brand} #${order.consignment_id || ''}) - ক্লিক করে লাইভ ট্র্যাকিং ও সিঙ্ক দেখুন`;
+                statusButton.dataset.courierLocked = 'true';
+                statusButton.dataset.isPickupPending = lifecycle.is_pickup_pending ? 'true' : 'false';
+            } else {
+                statusButton.className = `status-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold shadow-2xs border ${statusMeta.badge || 'bg-amber-100 text-amber-800 border-amber-300'} hover:opacity-85 transition cursor-pointer`;
+                statusButton.innerHTML = `<span>${statusMeta.label || order.status}</span> <i class="fa-solid fa-chevron-down text-[9px] opacity-60"></i>`;
+                statusButton.title = 'ম্যানুয়াল স্ট্যাটাস পরিবর্তন করতে ক্লিক করুন';
+                statusButton.dataset.courierLocked = 'false';
+            }
+            statusButton.dataset.orderId = order.id;
+
+            ['edit', 'view', 'delete'].forEach(act => { const b = clone.querySelector(`[data-action="${act}"]`); if (b) b.dataset.orderId = order.id; });
+            const invoiceBtn = clone.querySelector('[data-action="invoice"]');
+            if (invoiceBtn) invoiceBtn.href = `invoice.php?id=${order.id}`;
+
+            const dupeBadge = clone.querySelector('[data-duplicate-badge]');
+            if (dupeBadge) {
+                if (order.is_duplicate) {
+                    dupeBadge.className = 'inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 shadow-sm cursor-pointer transition active:scale-95';
+                    dupeBadge.innerHTML = `<i class="fa-solid fa-clone mr-1 text-amber-600"></i>ডুপ্লিকেট (${order.duplicate_count})`;
+                    dupeBadge.title = `এই নম্বরে মোট ${order.duplicate_count}টি অর্ডার রেকর্ড রয়েছে! ক্লিক করে সকল অর্ডার দেখুন।`;
+                    dupeBadge.onclick = (e) => { e.stopPropagation(); window.openDuplicateHistoryModal?.(order.customer_phone, order.id); };
+                } else {
+                    dupeBadge.remove();
+                }
+            }
+
+            const waBadge = clone.querySelector('[data-wa-badge]');
+            if (waBadge) {
+                const ws = order.wa_verification_status;
+                const waMap = {
+                    confirmed: { cls: 'bg-emerald-100 text-emerald-900 border-emerald-300', icon: 'fa-brands fa-whatsapp text-emerald-600', txt: 'WA কনফার্ম্ড', tip: `অর্ডার কনফার্ম্ড (${order.wa_verified_at || ''})` },
+                    agent_handover: { cls: 'bg-purple-100 text-purple-900 border-purple-300 animate-pulse', icon: 'fa-solid fa-headset text-purple-600', txt: 'এজেন্ট হ্যান্ডওভার', tip: 'গ্রাহক কথা বলতে চেয়েছেন' },
+                    address_correction_requested: { cls: 'bg-sky-100 text-sky-900 border-sky-300', icon: 'fa-solid fa-location-dot text-sky-600', txt: 'ঠিকানা সংশোধন', tip: 'ঠিকানা পরিবর্তনের আবেদন' },
+                    pending_reply: { cls: 'bg-amber-50 text-amber-800 border-amber-200', icon: 'fa-brands fa-whatsapp text-amber-500', txt: 'WA পেন্ডিং', tip: '' },
+                    cancelled_by_customer: { cls: 'bg-rose-100 text-rose-900 border-rose-300', icon: 'fa-solid fa-xmark text-rose-600', txt: 'WA বাতিল', tip: '' }
+                };
+                if (ws && waMap[ws]) {
+                    const m = waMap[ws];
+                    waBadge.className = `inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold border shadow-2xs ${m.cls}`;
+                    waBadge.innerHTML = `<i class="${m.icon} mr-1"></i>${m.txt}`;
+                    if (m.tip) waBadge.title = m.tip;
+                } else { waBadge.remove(); }
+            }
+
+            const waLink = clone.querySelector('[data-wa-link]'), rawPh = String(order.customer_phone || '').trim();
+            const waPhone = window.OrdersHub.formatWaPhone ? window.OrdersHub.formatWaPhone(rawPh) : '';
+            if (waLink && waPhone) {
+                waLink.href = `https://wa.me/${waPhone}?text=${encodeURIComponent(window.OrdersHub.buildOrderWaTemplate ? window.OrdersHub.buildOrderWaTemplate(order) : '')}`;
+                waLink.classList.remove('hidden');
+            } else { waLink?.remove(); }
+
+            const returnRiskBadge = clone.querySelector('[data-return-risk-badge]');
+            const emergencyWaLink = clone.querySelector('[data-emergency-wa-link]');
+            const cStatus = (order.courier_status || '').toLowerCase(), attempt = parseInt(order.delivery_attempt, 10) || 0;
+            const isRisk = (attempt >= 2 || ['hold', 'failed', 'rescheduled', 'unreachable'].includes(cStatus) || order.status === 'rto_risk') && !['delivered', 'returned', 'return_received', 'cancelled', 'canceled'].includes((order.status || '').toLowerCase());
+
+            if (returnRiskBadge && isRisk) {
+                const isCrit = attempt >= 3 || ['failed', 'cancelled'].includes(cStatus);
+                returnRiskBadge.className = `inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-black border shadow-2xs ${isCrit ? 'bg-rose-100 text-rose-950 border-rose-300 animate-pulse' : 'bg-amber-100 text-amber-950 border-amber-300'}`;
+                returnRiskBadge.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1 ${isCrit ? 'text-rose-600' : 'text-amber-600'}"></i>${attempt >= 3 ? '৩য়+ অ্যাটেমপ্ট' : (attempt === 2 ? '২য় অ্যাটেমপ্ট' : 'রিটার্ন ঝুঁকি')}`;
+                returnRiskBadge.title = `ডেলিভারি ঝুঁকি: ${cStatus || 'অ্যাটেমপ্ট ফেইল্ড'}`;
+            } else { returnRiskBadge?.remove(); }
+
+            if (emergencyWaLink && isRisk) {
+                const cln = rawPh.replace(/[^\d]/g, '');
+                emergencyWaLink.href = `https://wa.me/${cln.startsWith('01') ? ('88' + cln) : cln}?text=${encodeURIComponent(`🚨 জরুরি নোটিশ: অর্ডার #${order.order_number || order.id}\nকুরিয়ার রাইডার ডেলিভারির জন্য যোগাযোগ করতে পারছে না। আজ রিসিভ করতে পারবেন? অন্যথায় রিটার্ন চলে যাবে!`)}`;
+                emergencyWaLink.classList.remove('hidden');
+            } else { emergencyWaLink?.remove(); }
+
+            const steadfastBtn = clone.querySelector('[data-action="push_steadfast"]'), pathaoBtn = clone.querySelector('[data-action="push_pathao"]');
+            if (order.consignment_id) {
+                steadfastBtn?.remove(); pathaoBtn?.remove();
+                const actionsContainer = clone.querySelector('.flex.justify-end'), trackBtn = document.createElement('button');
+                trackBtn.type = 'button';
+                trackBtn.className = 'inline-flex items-center rounded-full border border-sky-200 bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-700 hover:bg-sky-100 transition shadow-2xs';
+                trackBtn.innerHTML = '<i class="fa-solid fa-location-dot mr-1 text-sky-600"></i> Track';
+                trackBtn.title = 'কুরিয়ার লাইভ ট্র্যাকিং ও সিঙ্ক দেখুন';
+                trackBtn.addEventListener('click', () => window.openCourierTrackingModal?.(order.id));
+                actionsContainer?.insertBefore(trackBtn, clone.querySelector('[data-action="delete"]'));
+            } else {
+                if (steadfastBtn && !state.enabledCouriers.has('steadfast')) steadfastBtn.remove();
+                if (pathaoBtn && !state.enabledCouriers.has('pathao')) pathaoBtn.remove();
+            }
+
+            const trustBadgeEl = clone.querySelector('[data-trust-badge]');
+            if (trustBadgeEl) {
+                const isVerified = Boolean(order.is_trust_verified || (order.courier_total && parseInt(order.courier_total, 10) > 0) || (order.trust_badge && !['new', 'unknown'].includes(order.trust_badge)));
+                const meta = this.formatTrustBadge(order.trust_badge || 'new', order.courier_rate, order.courier_total, order.courier_delivered, order.courier_cancelled, order.trust_guide);
+                trustBadgeEl.className = `${meta.className} cursor-pointer hover:opacity-80 transition select-none`;
+                trustBadgeEl.innerHTML = meta.html;
+                trustBadgeEl.title = `${meta.title} (ক্লিক করে রি-ভেরিফাই করুন)`;
+                trustBadgeEl.dataset.loaded = isVerified ? 'true' : 'false';
+                trustBadgeEl.onclick = (e) => { e.stopPropagation(); this.recheckSingleTrust(order.id, order.customer_phone, trustBadgeEl); };
+            }
+
+            return clone;
+        },
+
         renderOrders() {
             const { state, elements } = window.OrdersHub;
             if (!elements?.tableBody || !elements?.rowTemplate) return;
@@ -60,171 +213,39 @@
             }
 
             state.orders.forEach((order) => {
-                const clone = elements.rowTemplate.content.cloneNode(true);
-                const row = clone.querySelector('tr'), checkbox = clone.querySelector('.order-select'), statusButton = clone.querySelector('[data-status]');
-                row.dataset.orderId = order.id; row.dataset.orderLabel = order.order_number || `Order #${order.id}`;
-                checkbox.value = order.id; checkbox.checked = state.selected.has(String(order.id));
-                if (checkbox) checkbox.setAttribute('aria-label', `অর্ডার #${order.id} নির্বাচন করুন`);
-
-                const fieldMap = [
-                    ['order_number', order.order_number || `Order #${order.id}`], ['order_date', order.order_date || '—'],
-                    ['customer_name', order.customer_name || 'Unknown'], ['customer_phone', order.customer_phone || '—'],
-                    ['product_summary', order.product_summary || 'No items recorded'], ['total_amount', order.total_amount || '৳ 0.00'],
-                    ['landing_title', (order.landing_title && order.landing_title !== 'Landing Page') ? order.landing_title : 'Storefront Order']
-                ];
-                fieldMap.forEach(([k, val]) => { const el = clone.querySelector(`[data-field="${k}"]`); if (el) el.textContent = val; });
-
-                const copyPhoneBtn = clone.querySelector('[data-action="copy_phone"]'), rawPh = String(order.customer_phone || '').replace(/\D+/g, '');
-                if (copyPhoneBtn && rawPh) { copyPhoneBtn.classList.remove('hidden'); copyPhoneBtn.onclick = (e) => { e.stopPropagation(); window.copyToClipboard(rawPh, copyPhoneBtn, e); }; }
-                const copyProdBtn = clone.querySelector('[data-action="copy_product"]'), pSum = (order.product_summary || '').trim();
-                if (copyProdBtn && pSum && pSum !== 'No items recorded') { copyProdBtn.classList.remove('hidden'); copyProdBtn.onclick = (e) => { e.stopPropagation(); window.copyToClipboard(pSum, copyProdBtn, e); }; }
-
-                clone.querySelectorAll('[data-action="copy_order"]').forEach(btn => {
-                    btn.onclick = (e) => {
-                        e.stopPropagation();
-                        window.copyToClipboard(order.copy_text || `${order.customer_name || ''}\n${order.customer_phone || ''}\n${order.clean_address || order.shipping_address || ''}\n${order.product_summary || ''}\nCOD: ${order.total_amount || ''}`, btn, e);
-                    };
-                });
-
-                const assignBtn = clone.querySelector('.btn-assign-order');
-                if (assignBtn) {
-                    assignBtn.dataset.orderId = order.id;
-                    assignBtn.onclick = (e) => { e.stopPropagation(); window.OrdersHub.AssignmentManager?.openModal(order.id); };
-                }
-                const empField = clone.querySelector('[data-field="assigned_employees"]');
-                if (empField) {
-                    const isDirect = !order.assigned_employees || order.assigned_employees.trim() === 'Direct Store';
-                    empField.innerHTML = isDirect
-                        ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/80 hover:bg-indigo-100 transition cursor-pointer" title="ক্লিক করে সরাসরি কর্মী অ্যাসাইন করুন"><i class="fa-solid fa-user-plus text-[10px]"></i> অ্যাসাইন</span>'
-                        : `<span class="font-extrabold text-slate-800 hover:text-indigo-600 transition cursor-pointer" title="কর্মী পরিবর্তন করতে ক্লিক করুন">${order.assigned_employees}</span>`;
-                    empField.onclick = (e) => { e.stopPropagation(); window.OrdersHub.AssignmentManager?.openModal(order.id); };
-                }
-
-                const isCourierLocked = Boolean(order.consignment_id && ['courier', 'shipped', 'assigned_for_delivery', 'delivered', 'returned', 'return_received'].includes((order.status || '').toLowerCase()));
-                const statusMeta = this.getStatusMeta(order.status);
-
-                if (isCourierLocked) {
-                    const lifecycle = this.getCourierLifecycle(order);
-                    statusButton.className = `status-pill inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold shadow-2xs border ${lifecycle.badge} hover:opacity-85 transition cursor-pointer`;
-                    statusButton.innerHTML = `<i class="fa-solid fa-lock text-[9px] opacity-60"></i> <i class="fa-solid ${lifecycle.icon} text-[10px]"></i> <span>${lifecycle.label}</span>`;
-                    statusButton.title = lifecycle.title || `🔒 কুরিয়ার লকড (${lifecycle.brand} #${order.consignment_id || ''}) - ক্লিক করে লাইভ ট্র্যাকিং ও সিঙ্ক দেখুন`;
-                    statusButton.dataset.courierLocked = 'true';
-                    statusButton.dataset.isPickupPending = lifecycle.is_pickup_pending ? 'true' : 'false';
-                } else {
-                    statusButton.className = `status-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold shadow-2xs border ${statusMeta.badge || 'bg-amber-100 text-amber-800 border-amber-300'} hover:opacity-85 transition cursor-pointer`;
-                    statusButton.innerHTML = `<span>${statusMeta.label || order.status}</span> <i class="fa-solid fa-chevron-down text-[9px] opacity-60"></i>`;
-                    statusButton.title = 'ম্যানুয়াল স্ট্যাটাস পরিবর্তন করতে ক্লিক করুন';
-                    statusButton.dataset.courierLocked = 'false';
-                }
-                statusButton.dataset.orderId = order.id;
-
-                ['edit', 'view', 'delete'].forEach(act => { const b = clone.querySelector(`[data-action="${act}"]`); if (b) b.dataset.orderId = order.id; });
-                const invoiceBtn = clone.querySelector('[data-action="invoice"]');
-                if (invoiceBtn) invoiceBtn.href = `invoice.php?id=${order.id}`;
-
-                const dupeBadge = clone.querySelector('[data-duplicate-badge]');
-                if (dupeBadge) {
-                    if (order.is_duplicate) {
-                        dupeBadge.className = 'inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 shadow-sm cursor-pointer transition active:scale-95';
-                        dupeBadge.innerHTML = `<i class="fa-solid fa-clone mr-1 text-amber-600"></i>ডুপ্লিকেট (${order.duplicate_count})`;
-                        dupeBadge.title = `এই নম্বরে মোট ${order.duplicate_count}টি অর্ডার রেকর্ড রয়েছে! ক্লিক করে সকল অর্ডার দেখুন।`;
-                        dupeBadge.onclick = (e) => { e.stopPropagation(); window.openDuplicateHistoryModal?.(order.customer_phone, order.id); };
-                    } else {
-                        dupeBadge.remove();
-                    }
-                }
-
-                const waBadge = clone.querySelector('[data-wa-badge]');
-                if (waBadge) {
-                    const ws = order.wa_verification_status;
-                    if (ws === 'confirmed') {
-                        waBadge.className = 'inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-900 border border-emerald-300 shadow-2xs';
-                        waBadge.innerHTML = '<i class="fa-brands fa-whatsapp mr-1 text-emerald-600"></i>WA কনফার্ম্ড';
-                        waBadge.title = `গ্রাহক হোয়াটসঅ্যাপে অর্ডারটি কনফার্ম করেছেন (${order.wa_verified_at || ''})`;
-                    } else if (ws === 'agent_handover') {
-                        waBadge.className = 'inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-purple-100 text-purple-900 border border-purple-300 shadow-2xs animate-pulse';
-                        waBadge.innerHTML = '<i class="fa-solid fa-headset mr-1 text-purple-600"></i>এজেন্ট হ্যান্ডওভার';
-                        waBadge.title = 'গ্রাহক হোয়াটসঅ্যাপে মানুষের সাথে কথা বলতে চেয়েছেন (এজেন্ট সহায়তা আবশ্যক)';
-                    } else if (ws === 'address_correction_requested') {
-                        waBadge.className = 'inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-sky-100 text-sky-900 border border-sky-300 shadow-2xs';
-                        waBadge.innerHTML = '<i class="fa-solid fa-location-dot mr-1 text-sky-600"></i>ঠিকানা সংশোধন';
-                        waBadge.title = 'গ্রাহক ঠিকানা পরিবর্তনের আবেদন করেছেন';
-                    } else if (ws === 'pending_reply') {
-                        waBadge.className = 'inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-50 text-amber-800 border border-amber-200';
-                        waBadge.innerHTML = '<i class="fa-brands fa-whatsapp mr-1 text-amber-500"></i>WA পেন্ডিং';
-                    } else if (ws === 'cancelled_by_customer') {
-                        waBadge.className = 'inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-900 border border-rose-300';
-                        waBadge.innerHTML = '<i class="fa-solid fa-xmark mr-1 text-rose-600"></i>WA বাতিল';
-                    } else { waBadge.remove(); }
-                }
-
-                const waLink = clone.querySelector('[data-wa-link]');
-                if (waLink) {
-                    const rawPh = String(order.customer_phone || '').trim();
-                    const waPhone = window.OrdersHub.formatWaPhone ? window.OrdersHub.formatWaPhone(rawPh) : '';
-                    if (waPhone) {
-                        const waMsg = window.OrdersHub.buildOrderWaTemplate ? window.OrdersHub.buildOrderWaTemplate(order) : '';
-                        waLink.href = `https://wa.me/${waPhone}?text=${encodeURIComponent(waMsg)}`;
-                        waLink.classList.remove('hidden');
-                    } else {
-                        waLink.remove();
-                    }
-                }
-
-                const returnRiskBadge = clone.querySelector('[data-return-risk-badge]');
-                const emergencyWaLink = clone.querySelector('[data-emergency-wa-link]');
-                const cStatus = (order.courier_status || '').toLowerCase();
-                const attempt = parseInt(order.delivery_attempt, 10) || 0;
-                const isRisk = (attempt >= 2 || ['hold', 'failed', 'rescheduled', 'unreachable'].includes(cStatus) || order.status === 'rto_risk') && !['delivered', 'returned', 'return_received', 'cancelled', 'canceled'].includes((order.status || '').toLowerCase());
-
-                if (returnRiskBadge) {
-                    if (isRisk) {
-                        const isCritical = attempt >= 3 || ['failed', 'cancelled'].includes(cStatus);
-                        returnRiskBadge.className = `inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-black ${isCritical ? 'bg-rose-100 text-rose-950 border-rose-300 animate-pulse' : 'bg-amber-100 text-amber-950 border-amber-300'} border shadow-2xs`;
-                        returnRiskBadge.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1 ${isCritical ? 'text-rose-600' : 'text-amber-600'}"></i>${attempt >= 3 ? '৩য়+ অ্যাটেমপ্ট' : (attempt === 2 ? '২য় অ্যাটেমপ্ট' : 'রিটার্ন ঝুঁকি')}`;
-                        returnRiskBadge.title = `ডেলিভারি ঝুঁকি: ${cStatus || 'অ্যাটেমপ্ট ফেইল্ড'}। দ্রুত কাস্টমারের সাথে যোগাযোগ করুন।`;
-                    } else {
-                        returnRiskBadge.remove();
-                    }
-                }
-
-                if (emergencyWaLink) {
-                    if (isRisk) {
-                        const cleanPhone = (order.customer_phone || '').replace(/[^\d]/g, '');
-                        const targetPhone = cleanPhone.startsWith('01') ? ('88' + cleanPhone) : cleanPhone;
-                        emergencyWaLink.href = `https://wa.me/${targetPhone}?text=${encodeURIComponent(`🚨 জরুরি নোটিশ: আপনার অর্ডার #${order.order_number || order.id}\n\nআসসালামু আলাইকুম ${order.customer_name || 'গ্রাহক'}!\nকুরিয়ার রাইডার আপনার পার্সেলটি নিয়ে ডেলিভারির জন্য যোগাযোগ করতে পারছে না বা ডেলিভারি স্থগিত রয়েছে।\n\nআপনি কি আজ পার্সেলটি রিসিভ করতে পারবেন? দয়া করে এখনই জানান, অন্যথায় পার্সেলটি আজই রিটার্ন চলে যাবে!`)}`;
-                        emergencyWaLink.classList.remove('hidden');
-                    } else { emergencyWaLink.remove(); }
-                }
-
-                const steadfastBtn = clone.querySelector('[data-action="push_steadfast"]'), pathaoBtn = clone.querySelector('[data-action="push_pathao"]');
-                if (order.consignment_id) {
-                    steadfastBtn?.remove(); pathaoBtn?.remove();
-                    const actionsContainer = clone.querySelector('.flex.justify-end'), trackBtn = document.createElement('button');
-                    trackBtn.type = 'button';
-                    trackBtn.className = 'inline-flex items-center rounded-full border border-sky-200 bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-700 hover:bg-sky-100 transition shadow-2xs';
-                    trackBtn.innerHTML = '<i class="fa-solid fa-location-dot mr-1 text-sky-600"></i> Track';
-                    trackBtn.title = 'কুরিয়ার লাইভ ট্র্যাকিং ও সিঙ্ক দেখুন';
-                    trackBtn.addEventListener('click', () => window.openCourierTrackingModal?.(order.id));
-                    actionsContainer?.insertBefore(trackBtn, clone.querySelector('[data-action="delete"]'));
-                } else {
-                    if (steadfastBtn && !state.enabledCouriers.has('steadfast')) steadfastBtn.remove();
-                    if (pathaoBtn && !state.enabledCouriers.has('pathao')) pathaoBtn.remove();
-                }
-
-                const trustBadgeEl = clone.querySelector('[data-trust-badge]');
-                if (trustBadgeEl) {
-                    const isVerified = Boolean(order.is_trust_verified || (order.courier_total && parseInt(order.courier_total, 10) > 0) || (order.trust_badge && !['new', 'unknown'].includes(order.trust_badge)));
-                    const meta = this.formatTrustBadge(order.trust_badge || 'new', order.courier_rate, order.courier_total, order.courier_delivered, order.courier_cancelled, order.trust_guide);
-                    trustBadgeEl.className = `${meta.className} cursor-pointer hover:opacity-80 transition select-none`;
-                    trustBadgeEl.innerHTML = meta.html;
-                    trustBadgeEl.title = `${meta.title} (ক্লিক করে রি-ভেরিফাই করুন)`;
-                    trustBadgeEl.dataset.loaded = isVerified ? 'true' : 'false';
-                    trustBadgeEl.onclick = (e) => { e.stopPropagation(); this.recheckSingleTrust(order.id, order.customer_phone, trustBadgeEl); };
-                }
-
-                elements.tableBody.appendChild(clone);
+                elements.tableBody.appendChild(this.buildOrderRow(order));
             });
+
+            window.OrdersHub.MobileCardRenderer?.renderCards?.();
+            const triggerBatch = () => this.fetchTrustScores();
+            if ('requestIdleCallback' in window) window.requestIdleCallback(triggerBatch, { timeout: 2000 });
+            else setTimeout(triggerBatch, 1000);
+        },
+
+        prependOrder(order) {
+            const { state, elements } = window.OrdersHub;
+            if (!order || !order.id || !elements?.tableBody) return;
+            const idStr = String(order.id);
+            if (state.orders.some(o => String(o.id) === idStr)) return;
+
+            const emptyRow = elements.tableBody.querySelector('td[colspan="9"]');
+            if (emptyRow) elements.tableBody.innerHTML = '';
+
+            state.orders.unshift(order);
+            elements.tableBody.prepend(this.buildOrderRow(order, true));
+
+            const st = (order.status || 'new').toLowerCase();
+            if (st in state.kpis) state.kpis[st] = (Number(state.kpis[st]) || 0) + 1;
+            state.kpis.all = (Number(state.kpis.all) || 0) + 1;
+            this.updateKpis();
+
+            state.pagination.total = (Number(state.pagination.total) || 0) + 1;
+            state.pagination.to = Math.max(state.pagination.to || 0, state.orders.length);
+            this.updatePagination();
+
+            window.OrdersHub.MobileCardRenderer?.renderCards?.();
+            try { if (window.playVipChime) window.playVipChime(); } catch (e) {}
+        },
 
             window.OrdersHub.MobileCardRenderer?.renderCards?.();
             const triggerBatch = () => this.fetchTrustScores();
