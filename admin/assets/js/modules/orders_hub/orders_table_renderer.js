@@ -128,7 +128,7 @@
                 } else { waBadge.remove(); }
             }
 
-            const waLink = clone.querySelector('[data-wa-link]'), rawPh = String(order.customer_phone || '').trim();
+            const waLink = clone.querySelector('[data-wa-link]');
             const waPhone = window.OrdersHub.formatWaPhone ? window.OrdersHub.formatWaPhone(rawPh) : '';
             if (waLink && waPhone) {
                 waLink.href = `https://wa.me/${waPhone}?text=${encodeURIComponent(window.OrdersHub.buildOrderWaTemplate ? window.OrdersHub.buildOrderWaTemplate(order) : '')}`;
@@ -245,12 +245,6 @@
 
             window.OrdersHub.MobileCardRenderer?.renderCards?.();
             try { if (window.playVipChime) window.playVipChime(); } catch (e) {}
-        },
-
-            window.OrdersHub.MobileCardRenderer?.renderCards?.();
-            const triggerBatch = () => this.fetchTrustScores();
-            if ('requestIdleCallback' in window) window.requestIdleCallback(triggerBatch, { timeout: 2000 });
-            else setTimeout(triggerBatch, 1000);
         },
 
         async fetchTrustScores() {

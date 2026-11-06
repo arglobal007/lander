@@ -90,6 +90,9 @@
 
     function splitNameAndAddress(line, geoEngine) {
         if (!line || typeof line !== 'string') return null;
+        if (/^\s*(?:address|addres|ঠিকানা|এড্রেস|addr)\s*[:：\-=]/i.test(line)) {
+            return { name: '', address: line.replace(/^\s*(?:address|addres|ঠিকানা|এড্রেস|addr)\s*[:：\-=]\s*/i, '').trim() };
+        }
         let clean = line.replace(/^\s*(?:address|ঠিকানা|এড্রেস|addr|station|village|market)\s*[:：\-=]\s*/i, '').trim();
         const namePfx = clean.match(/^(?:name|নাম|nam\b|mname|customer|গ্রাহক|কাস্টমার)\s*[:：\-=]\s*([A-Za-z\u0980-\u09FF\s.'’-]{2,30})[,\s|;।]+(.+)$/i);
         if (namePfx) return { name: namePfx[1].trim(), address: namePfx[2].trim() };
