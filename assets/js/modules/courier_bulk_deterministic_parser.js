@@ -204,7 +204,7 @@
                 if (!product) product = l; else noteParts.push(l);
                 continue;
             }
-            if (size && (l.includes(size) || size.includes(l))) continue;
+            if (size && !looksLikeAddress(l) && new RegExp('^\\s*(?:size|সাইজ)?\\s*[:：=\\-]?\\s*' + size.replace(/[-\\/\\^$*+?.()|[\\]{}]/g, '\\$&') + '\\s*(?:size|সাইজ)?\\s*$', 'i').test(l)) continue;
             if (Helper.extractMultiSize && Helper.extractMultiSize(l)) continue;
             if (/^\s*(?:size|সাইজ)\s*[:：=\-]/i.test(l)) continue;
             if (NOTE_LINE_RE.test(l) || NOTE_HINT_RE.test(l)) { noteParts.push(l); continue; }
