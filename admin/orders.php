@@ -35,29 +35,9 @@ if ($activeTenantId > 1 && !empty($_GET['repair_demo'])) {
 require_once __DIR__ . '/includes/services/orders/order_hub_bootstrap_helper.php';
 OrderHubBootstrapHelper::ensurePerformanceIndexes($pdo);
 
-require_once __DIR__ . '/../includes/services/autonomous_sync_worker.php';
-AutonomousSyncWorker::sweepIfNeeded($pdo);
-
-require_once __DIR__ . '/includes/services/orders/order_employee_breakdown_service.php';
-$empRange = (string)($_GET['range'] ?? ($_GET['emp_range'] ?? 'today'));
-$empStart = !empty($_GET['start_date']) ? (string)$_GET['start_date'] : (!empty($_GET['emp_start']) ? (string)$_GET['emp_start'] : null);
-$empEnd = !empty($_GET['end_date']) ? (string)$_GET['end_date'] : (!empty($_GET['emp_end']) ? (string)$_GET['emp_end'] : null);
-
-$dhakaTz = new DateTimeZone('Asia/Dhaka');
-if ($empRange === 'yesterday' && empty($empStart)) {
-    $empStart = (new DateTime('yesterday', $dhakaTz))->format('Y-m-d');
-    $empEnd = $empStart;
-    $_GET['start_date'] = $empStart;
-    $_GET['end_date'] = $empEnd;
-} elseif ($empRange === '7days' && empty($empStart)) {
-    $empEnd = (new DateTime('now', $dhakaTz))->format('Y-m-d');
-    $empStart = (new DateTime('-6 days', $dhakaTz))->format('Y-m-d');
-    $_GET['start_date'] = $empStart;
-    $_GET['end_date'] = $empEnd;
-}
-
+$empStart = !empty($_GET['start_date']) ? (string)$_GET['start_date'] : null;
+$empEnd = !empty($_GET['end_date']) ? (string)$_GET['end_date'] : null;
 $liveKpis = OrderHubBootstrapHelper::getLiveKpis($pdo, $activeTenantId, $empStart, $empEnd);
-$employeeBreakdown = OrderEmployeeBreakdownService::getEmployeeBreakdown($pdo, $activeTenantId, $empRange, $empStart, $empEnd);
 
 // --- 2. Filters, Orders, & Options Parsing ---
 $filters = lander_orders_parse_filters($_GET ?? [], $scope);

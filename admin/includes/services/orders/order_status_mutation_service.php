@@ -54,6 +54,11 @@ if (!function_exists('lander_orders_update_status')) {
                 require_once $cacheFile;
                 FastTransientCache::forgetTenant($tenantId ?: 1);
             }
+            $matEnginePath = dirname(__DIR__, 4) . '/includes/services/order_materialized_state_engine.php';
+            if (file_exists($matEnginePath)) {
+                require_once $matEnginePath;
+                OrderMaterializedStateEngine::rebuildMaterializedState($pdo, $tenantId ?: 1);
+            }
         } catch (Throwable $e) {}
 
         try {
@@ -106,6 +111,11 @@ if (!function_exists('lander_orders_update_full_order')) {
             if (file_exists($cacheFile)) {
                 require_once $cacheFile;
                 FastTransientCache::forgetTenant($tenantId ?: 1);
+            }
+            $matEnginePath = dirname(__DIR__, 4) . '/includes/services/order_materialized_state_engine.php';
+            if (file_exists($matEnginePath)) {
+                require_once $matEnginePath;
+                OrderMaterializedStateEngine::rebuildMaterializedState($pdo, $tenantId ?: 1);
             }
         } catch (Throwable $e) {}
         return ['success' => true];

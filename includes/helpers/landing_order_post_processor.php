@@ -58,6 +58,11 @@ class LandingOrderPostProcessor
                     $oaStmt = $pdo->prepare('INSERT INTO order_assignments (order_id, employee_id, tenant_id) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE tenant_id = VALUES(tenant_id)');
                     $oaStmt->execute([$orderId, $empId, $tId]);
                 }
+                $matEnginePath = __DIR__ . '/../services/order_materialized_state_engine.php';
+                if (file_exists($matEnginePath)) {
+                    require_once $matEnginePath;
+                    OrderMaterializedStateEngine::onOrderCreated($tId, 'new');
+                }
             }
         } catch (Throwable $oaEx) {}
     }

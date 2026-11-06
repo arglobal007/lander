@@ -10,85 +10,8 @@ class OrderHubBootstrapHelper
 {
     public static function getLiveKpis(PDO $pdo, int $activeTenantId, ?string $startDate = null, ?string $endDate = null): array
     {
-        $dhakaTz = new DateTimeZone('Asia/Dhaka');
-        $utcTz = new DateTimeZone('UTC');
-
-        $todayDhaka = (new DateTime('now', $dhakaTz))->format('Y-m-d');
-        $dtTodayStart = new DateTime($todayDhaka . ' 00:00:00', $dhakaTz);
-        $dtTodayStart->setTimezone($utcTz);
-        $qTodayStart = $pdo->quote($dtTodayStart->format('Y-m-d H:i:s'));
-        $dtTodayEnd = new DateTime($todayDhaka . ' 23:59:59', $dhakaTz);
-        $dtTodayEnd->setTimezone($utcTz);
-        $qTodayEnd = $pdo->quote($dtTodayEnd->format('Y-m-d H:i:s'));
-
-        $hasRange = !empty($startDate);
-        if ($hasRange) {
-            $dtStart = new DateTime($startDate . ' 00:00:00', $dhakaTz);
-            $dtStart->setTimezone($utcTz);
-            $qStart = $pdo->quote($dtStart->format('Y-m-d H:i:s'));
-
-            $endStr = !empty($endDate) ? $endDate : $startDate;
-            $dtEnd = new DateTime($endStr . ' 23:59:59', $dhakaTz);
-            $dtEnd->setTimezone($utcTz);
-            $qEnd = $pdo->quote($dtEnd->format('Y-m-d H:i:s'));
-
-            $dateClause = "AND (order_date >= {$qStart} AND order_date <= {$qEnd})";
-            $cacheKey = "kpi_summary_t{$activeTenantId}_" . md5($qStart . $qEnd);
-        } else {
-            $dateClause = "";
-            $cacheKey = "kpi_summary_t{$activeTenantId}";
-        }
-
-        $tenantKpiWhere = ($activeTenantId === 1)
-            ? "(tenant_id = 1 OR tenant_id IS NULL OR tenant_id = 0)"
-            : "tenant_id = :tenant_id";
-
-        require_once __DIR__ . '/../../../../includes/services/fast_transient_cache.php';
-        return FastTransientCache::remember($cacheKey, 20, function() use ($pdo, $tenantKpiWhere, $hasRange, $dateClause, $qTodayStart, $qTodayEnd, $activeTenantId) {
-            if ($hasRange) {
-                $kpiSql = "SELECT 
-                    COUNT(DISTINCT id) as all_orders,
-                    COUNT(DISTINCT id) as todays_new,
-                    COUNT(DISTINCT CASE WHEN LOWER(status) IN ('pending', 'new') THEN id END) as pending,
-                    COUNT(DISTINCT CASE WHEN LOWER(status) IN ('pending', 'new') THEN id END) as new,
-                    COUNT(DISTINCT CASE WHEN LOWER(status) = 'processing' THEN id END) as processing,
-                    COUNT(DISTINCT CASE WHEN LOWER(status) IN ('on_hold', 'hold') THEN id END) as on_hold,
-                    COUNT(DISTINCT CASE WHEN LOWER(status) IN ('courier', 'shipped', 'assigned_for_delivery', 'in_transit') THEN id END) as shipped,
-                    COUNT(DISTINCT CASE WHEN LOWER(status) IN ('delivered', 'delivery') THEN id END) as delivered,
-                    COUNT(DISTINCT CASE WHEN LOWER(status) = 'canceled' THEN id END) as cancelled_today,
-                    COUNT(DISTINCT CASE WHEN LOWER(status) = 'returned' THEN id END) as returned
-                FROM orders
-                WHERE {$tenantKpiWhere} {$dateClause} AND (deleted_at IS NULL) AND (is_duplicate = 0 OR is_duplicate IS NULL)";
-            } else {
-                $kpiSql = "SELECT 
-                    COUNT(DISTINCT id) as all_orders,
-                    COUNT(DISTINCT CASE WHEN order_date >= {$qTodayStart} AND order_date <= {$qTodayEnd} THEN id END) as todays_new,
-                    COUNT(DISTINCT CASE WHEN LOWER(status) IN ('pending', 'new') THEN id END) as pending,
-                    COUNT(DISTINCT CASE WHEN LOWER(status) IN ('pending', 'new') THEN id END) as new,
-                    COUNT(DISTINCT CASE WHEN LOWER(status) = 'processing' THEN id END) as processing,
-                    COUNT(DISTINCT CASE WHEN LOWER(status) IN ('on_hold', 'hold') THEN id END) as on_hold,
-                    COUNT(DISTINCT CASE WHEN LOWER(status) IN ('courier', 'shipped', 'assigned_for_delivery', 'in_transit') THEN id END) as shipped,
-                    COUNT(DISTINCT CASE WHEN LOWER(status) IN ('delivered', 'delivery') THEN id END) as delivered,
-                    COUNT(DISTINCT CASE WHEN LOWER(status) = 'canceled' AND order_date >= {$qTodayStart} AND order_date <= {$qTodayEnd} THEN id END) as cancelled_today,
-                    COUNT(DISTINCT CASE WHEN LOWER(status) = 'returned' THEN id END) as returned
-                FROM orders
-                WHERE {$tenantKpiWhere} AND (deleted_at IS NULL) AND (is_duplicate = 0 OR is_duplicate IS NULL)";
-            }
-
-            $kpiStmt = $pdo->prepare($kpiSql);
-            if ($activeTenantId === 1) {
-                $kpiStmt->execute();
-            } else {
-                $kpiStmt->execute(['tenant_id' => $activeTenantId]);
-            }
-            $row = $kpiStmt->fetch(PDO::FETCH_ASSOC);
-
-            $defaultKpis = [
-                'all_orders' => 0, 'todays_new' => 0, 'new' => 0, 'pending' => 0, 'processing' => 0,
-                'on_hold' => 0, 'shipped' => 0, 'delivered' => 0, 'cancelled_today' => 0, 'returned' => 0,
-            ];
-            return array_merge($defaultKpis, is_array($row) ? array_map(fn($v) => $v ?? 0, $row) : []);
-        });
+        require_once dirname(__DIR__, 4) . '/includes/services/order_materialized_state_engine.php';
+        return OrderMaterializedStateEngine::getInstantKpis($pdo, $activeTenantId, $startDate, $endDate);
     }
 
     public static function getCachedDropdowns(PDO $pdo, array $scope, int $activeTenantId): array

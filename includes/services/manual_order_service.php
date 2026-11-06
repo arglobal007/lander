@@ -259,8 +259,7 @@ class ManualOrderService
             ManualOrderItemHelper::insertItemsAndDeductStock($pdo, $orderId, $cleanItems, $tc);
 
             try {
-                $noteMsg = "[ম্যানুয়াল অর্ডার তৈরি] এন্ট্রি করেছেন: {$createdBy} | চ্যানেল: {$sourceFilename} | পণ্য: " . implode(', ', $summaryParts);
-                $pdo->prepare("INSERT INTO order_notes (order_id, note) VALUES (?, ?)")->execute([$orderId, $noteMsg]);
+                $pdo->prepare("INSERT INTO order_notes (order_id, note) VALUES (?, ?)")->execute([$orderId, "[ম্যানুয়াল অর্ডার তৈরি] এন্ট্রি করেছেন: {$createdBy} | চ্যানেল: {$sourceFilename} | পণ্য: " . implode(', ', $summaryParts)]);
             } catch (Throwable) {}
 
             $pdo->commit();
@@ -268,10 +267,11 @@ class ManualOrderService
             try {
                 require_once __DIR__ . '/sync_webhook_dispatcher.php';
                 SyncWebhookDispatcher::triggerOrder($pdo, 'order.created', (int)$orderId, ['source' => 'manual_entry', 'created_by' => $createdBy]);
+                require_once __DIR__ . '/order_materialized_state_engine.php';
+                OrderMaterializedStateEngine::onOrderCreated((int)$tenantId, (string)$dbStatus);
             } catch (Throwable) {}
 
-            $pushCourier = !empty($data['push_courier']);
-            $courierResult = null;
+            $pushCourier = !empty($data['push_courier']); $courierResult = null;
             if ($pushCourier) {
                 try {
                     require_once __DIR__ . '/courier_dispatch_service.php';
