@@ -35,21 +35,40 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && partner_verify_csrf()) {
         $desc    = trim((string)($_POST['item_description'] ?? 'Baby Product'));
         
         if (strlen($name) >= 2 && strlen($phone) >= 10 && strlen($address) >= 5) {
+            $prods = ManualOrderService::getProducts($pdo, $tenantId, $partnerId);
+            $pId = !empty($prods[0]['id']) ? (int)$prods[0]['id'] : 1;
+            $pName = !empty($desc) ? $desc : (!empty($prods[0]['name']) ? (string)$prods[0]['name'] : 'Standard Item');
+
             $payload = [
-                'customer_name'    => $name,
-                'customer_phone'   => $phone,
-                'shipping_address' => $address,
-                'total_amount'     => $amount,
-                'item_description' => $desc,
-                'send_courier'     => 1,
-                'branch_id'        => $branchId,
-                'courier_store_id' => $storeId,
+                'customer_name'        => $name,
+                'customer_phone'       => $phone,
+                'shipping_address'     => $address,
+                'items'                => [
+                    [
+                        'product_id' => $pId,
+                        'name'       => $pName,
+                        'quantity'   => 1,
+                        'price'      => $amount,
+                    ]
+                ],
+                'push_courier'         => true,
+                'courier_provider'     => 'pathao',
+                'branch_id'            => $branchId,
+                'courier_store_id'     => $storeId,
+                'assigned_employee_id' => $partnerId,
+                'tenant_id'            => $tenantId,
+                'created_by'           => (string)($partner['name'] ?? 'Partner Admin'),
+                'source_filename'      => 'Partner Courier Desk',
+                'note'                 => $desc,
             ];
-            $res = ManualOrderService::createManualOrder($pdo, $partnerId, $payload);
+            $res = ManualOrderService::createOrder($pdo, $payload);
             if (!empty($res['success'])) {
-                $flash = 'অর্ডার তৈরি ও কুরিয়ারে সফলভাবে এন্ট্রি হয়েছে! অর্ডার #' . ($res['order_number'] ?? '');
+                $flash = (string)($res['message'] ?? 'অর্ডার তৈরি ও কুরিয়ারে সফলভাবে এন্ট্রি হয়েছে!');
+                if (!empty($res['courier_result']) && empty($res['courier_result']['success'])) {
+                    $flash .= ' (কুরিয়ার নোট: ' . ($res['courier_result']['message'] ?? 'পিকআপ পেন্ডিং') . ')';
+                }
             } else {
-                $flash = 'ত্রুটি: ' . ($res['error'] ?? 'অর্ডার তৈরি করা যায়নি');
+                $flash = 'ত্রুটি: ' . ($res['message'] ?? 'অর্ডার তৈরি করা যায়নি');
                 $flashType = 'error';
             }
         } else {

@@ -27,16 +27,14 @@ function getBatchConfig() {
     return {
         portal_mode: document.getElementById('bulkWizardRoot')?.dataset.mode || '',
         assigned_employee_id: parseInt(document.getElementById('batchEmployee')?.value || '0', 10),
-        branch_id: parseInt(bEl?.value || '0', 10),
-        courier_store_id: sId,
+        branch_id: parseInt(bEl?.value || '0', 10), courier_store_id: sId,
         default_product_id: parseInt(document.getElementById('batchDefaultProduct')?.value || '0', 10),
         default_status: s, status: s,
         courier_provider: document.getElementById('batchCourierProvider')?.value || 'steadfast',
         duplicate_action: document.getElementById('batchDupAction')?.value || 'allow',
         landing_page_id: document.getElementById('batchLandingPage')?.value || '',
         fb_page_id: parseInt(document.getElementById('batchFbPage')?.value || '0', 10),
-        order_channel: ch,
-        is_recall: (ch === 'recall') ? 1 : 0,
+        order_channel: ch, is_recall: (ch === 'recall') ? 1 : 0,
         order_date: document.getElementById('batchOrderDate')?.value || ''
     };
 }
@@ -54,11 +52,9 @@ function autoSeparateMegaPaste() {
     const el = document.getElementById('megaPasteInput'), pEl = document.getElementById('megaOrderPillsPreview');
     if (!el || !el.value.trim()) return showWizardToast('আলাদা করার জন্য কোনো টেক্সট নেই', 'error');
     const count = window.BulkOrderSplitter?.autoSeparateTextarea ? window.BulkOrderSplitter.autoSeparateTextarea(el, pEl) : 0;
-    if (count > 0) {
-        showWizardToast(`✨ ${count}টি অর্ডার সফলভাবে আলাদা করা হয়েছে!`); updateMegaLiveCounter(); el.scrollTop = el.scrollHeight;
-    } else showWizardToast('১টি অর্ডার বা ইতিমধ্যে আলাদা করা রয়েছে');
+    if (count > 0) { showWizardToast(`✨ ${count}টি অর্ডার সফলভাবে আলাদা করা হয়েছে!`); updateMegaLiveCounter(); el.scrollTop = el.scrollHeight; }
+    else showWizardToast('১টি অর্ডার বা ইতিমধ্যে আলাদা করা রয়েছে');
 }
-
 
 function resolveBilingualProduct(rawProd, rawNote, prods, rawAmount = 0, rawQty = 1) {
     if (!prods || !prods.length) return null;
@@ -107,9 +103,7 @@ function appendToMegaPaste(textToAppend) {
 }
 
 function handleMegaFileUpload(input) {
-    if (window.BulkFileIngestion && typeof window.BulkFileIngestion.handleFileUpload === 'function') {
-        return window.BulkFileIngestion.handleFileUpload(input);
-    }
+    if (window.BulkFileIngestion?.handleFileUpload) return window.BulkFileIngestion.handleFileUpload(input);
     const file = input?.files?.[0]; if (!file) return;
     const reader = new FileReader();
     reader.onload = (e) => {
@@ -130,8 +124,7 @@ async function pasteFromClipboardAuto() {
 }
 function clearMegaPaste() {
     const el = document.getElementById('megaPasteInput'); if (el) el.value = '';
-    parsedBatchRows = []; currentProdFilter = 0;
-    try { localStorage.removeItem(DRAFT_STORAGE_KEY); } catch (_) {}
+    parsedBatchRows = []; currentProdFilter = 0; try { localStorage.removeItem(DRAFT_STORAGE_KEY); } catch (_) {}
     document.getElementById('megaPreviewSection')?.classList.add('hidden'); updateMegaLiveCounter();
 }
 function checkBatchExistingDuplicates() {
@@ -160,7 +153,7 @@ function parseMegaBatch() {
         const defPrice = primaryBatchProd ? primaryBatchProd.unit_price : (defProd ? (parseFloat(defProd.price) || 0) : 0), phoneFreq = {};
         parsed.rows.forEach(r => { if (r.customer_phone) phoneFreq[r.customer_phone] = (phoneFreq[r.customer_phone] || 0) + 1; });
 
-        parsedBatchRows = parsed.rows.map((r, idx) => {
+        const buildRow = (r, idx) => {
             let pId = 0, pName = '', m = resolveBilingualProduct(r.product_name, r.note, prods, r.amount, r.quantity);
             if (m) { pId = m.id; pName = m.name; }
             else if (r.product_name && (m = prods.find(p => p.name.toLowerCase().includes(r.product_name.toLowerCase()) || r.product_name.toLowerCase().includes(p.name.toLowerCase())))) { pId = m.id; pName = m.name; }
@@ -181,12 +174,33 @@ function parseMegaBatch() {
                 in_batch_dup: (phoneFreq[r.customer_phone] || 0) > 1, existing_dup: null, issues: rowIssues, raw_text: r.raw_text || '',
                 is_valid: Boolean(r.customer_phone && /^01[3-9]\d{8}$/.test(r.customer_phone) && (r.shipping_address || '').length >= 3 && r.district && pId)
             };
-        });
-        currentFilterMode = 'all'; currentProdFilter = 0;
-        document.getElementById('megaPreviewSection')?.classList.remove('hidden');
-        updateMegaCounters(); renderParsedCards(); playSuccessChime();
-        showWizardToast(`মোট ${parsedBatchRows.length}টি পার্সেল নিমিষেই প্রস্তুত! (Air Global BD Engine)`);
-        checkBatchExistingDuplicates(); return;
+        };
+
+        const finishBatch = () => {
+            currentFilterMode = 'all'; currentProdFilter = 0;
+            document.getElementById('megaPreviewSection')?.classList.remove('hidden');
+            updateMegaCounters(); renderParsedCards(); playSuccessChime();
+            showWizardToast(`মোট ${parsedBatchRows.length}টি পার্সেল যাচাই-বাছাই করে প্রস্তুত করা হয়েছে!`);
+            checkBatchExistingDuplicates();
+        };
+
+        const totalRows = parsed.rows.length;
+        if (totalRows > 25) {
+            let cur = 0; parsedBatchRows = [];
+            const step = Math.max(10, Math.ceil(totalRows / 8)), btn = document.getElementById('megaParseBtn'), origTxt = btn ? btn.innerHTML : '';
+            const tick = () => {
+                const end = Math.min(cur + step, totalRows);
+                for (let i = cur; i < end; i++) parsedBatchRows.push(buildRow(parsed.rows[i], i));
+                cur = end; if (btn) btn.innerHTML = `⏳ যাচাই চলছে (${cur}/${totalRows})...`;
+                if (cur < totalRows) setTimeout(tick, 30);
+                else { if (btn) btn.innerHTML = origTxt; finishBatch(); }
+            };
+            tick();
+        } else {
+            parsedBatchRows = parsed.rows.map(buildRow);
+            finishBatch();
+        }
+        return;
     }
 }
 
@@ -201,8 +215,7 @@ function updateMegaCounters() {
     const safeSet = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
     safeSet('cnt_total', total); safeSet('cnt_selected', selected); safeSet('cnt_amount', '৳' + totalAmount.toLocaleString());
     safeSet('cnt_ready', ready); safeSet('cnt_issues', issues); safeSet('cnt_dup', dup);
-    safeSet('pill_cnt_total', total); safeSet('pill_cnt_ready', ready); safeSet('pill_cnt_issues', issues); safeSet('pill_cnt_dup', dup);
-    safeSet('selectedCountDisplay', `${selected}টি পার্সেল`);
+    safeSet('pill_cnt_total', total); safeSet('pill_cnt_ready', ready); safeSet('pill_cnt_issues', issues); safeSet('pill_cnt_dup', dup); safeSet('selectedCountDisplay', `${selected}টি পার্সেল`);
 }
 
 const setRowValid = r => { r.is_valid = Boolean(/^01[3-9]\d{8}$/.test(r.customer_phone || '') && (r.shipping_address || '').length >= 3 && r.district && r.product_id); };
@@ -247,17 +260,12 @@ function renderParsedCards() {
 function submitMegaBatch(mode = 'orders') {
     const selectedRows = parsedBatchRows.filter(r => r.selected !== false);
     if (!selectedRows.length) return showWizardToast('কোনো পার্সেল সিলেক্ট করা নেই!', 'error');
-    const cfg = getBatchConfig();
-    const batchProds = window.BulkBatchProducts?.getRows ? window.BulkBatchProducts.getRows() : [];
+    const cfg = getBatchConfig(), batchProds = window.BulkBatchProducts?.getRows ? window.BulkBatchProducts.getRows() : [];
     cfg.batch_products = batchProds;
     if (mode === 'queue' || document.getElementById('batchAutoCourierToggle')?.checked) {
         cfg.status = 'push_courier'; cfg.default_status = 'push_courier';
-    } else {
-        cfg.status = cfg.default_status || 'processing';
-    }
-    if (window.BulkOrdersSubmitter?.submitMegaBatch) {
-        window.BulkOrdersSubmitter.submitMegaBatch(selectedRows, () => cfg, getWizardApi, clearMegaPaste);
-    }
+    } else { cfg.status = cfg.default_status || 'processing'; }
+    if (window.BulkOrdersSubmitter?.submitMegaBatch) window.BulkOrdersSubmitter.submitMegaBatch(selectedRows, () => cfg, getWizardApi, clearMegaPaste);
 }
 
 function fillSampleMega() {
@@ -271,18 +279,12 @@ function initBulkWizard() {
     const megaEl = document.getElementById('megaPasteInput');
     if (!megaEl || megaEl.dataset.wizardBound) return;
     megaEl.dataset.wizardBound = '1';
-
     try {
         const savedDraft = localStorage.getItem(DRAFT_STORAGE_KEY);
-        if (savedDraft && !megaEl.value.trim()) {
-            megaEl.value = savedDraft;
-        }
+        if (savedDraft && !megaEl.value.trim()) megaEl.value = savedDraft;
     } catch (_) {}
     updateMegaLiveCounter();
-
-    if (window.BulkOrderSplitter?.attachAutoSeparateListeners) {
-        window.BulkOrderSplitter.attachAutoSeparateListeners(megaEl, updateMegaLiveCounter, DRAFT_STORAGE_KEY);
-    }
+    if (window.BulkOrderSplitter?.attachAutoSeparateListeners) window.BulkOrderSplitter.attachAutoSeparateListeners(megaEl, updateMegaLiveCounter, DRAFT_STORAGE_KEY);
     megaEl.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); parseMegaBatch(); } });
 }
 

@@ -51,7 +51,7 @@ declare(strict_types=1);
             <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($employeesCsrfToken, ENT_QUOTES, 'UTF-8'); ?>">
             
             <!-- Scrollable Content Body -->
-            <div class="flex-1 min-h-0 overflow-y-auto px-4 py-4 sm:px-6 sm:py-5 space-y-4" style="-webkit-overflow-scrolling: touch;">
+            <div class="flex-1 overflow-y-auto overscroll-contain min-h-0 px-4 py-4 sm:px-6 sm:py-5 space-y-4" style="-webkit-overflow-scrolling: touch;">
                 <div class="grid gap-3 sm:grid-cols-2">
                     <div>
                         <label for="employeeName" class="text-xs font-bold text-slate-700">নাম (Full Name)</label>
