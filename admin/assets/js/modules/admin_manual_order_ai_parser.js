@@ -37,7 +37,7 @@
 
         const tokens = [
             ['সরিষা|সরিষার|mustard', 40], ['বালিশ|বালি|balis|pellow|pillow', 35], ['head guard|হেড\\s*গার্ড|হেডগার্ড', 45],
-            ['ডায়াপার|ডায়পার|diaper|ডিপি|\\bdp\\b', 40], ['প্যান্ট|pant|pants', 25], ['বাটন|button', 25],
+            ['ডায়াপার|ডায়পার|diaper|ডিপি|\\bdp\\b', 40], ['প্যান্ট|pant|pants', 25], ['বাটন|বটম|বাটম|বোতাম|button|baton|batton|bottom|botom|botton', 25],
             ['স্কার্ট|skirt', 25], ['নকশী|নকশি|nakshi', 40], ['কাথা|কাঁথা|katha', 30], ['কম্বো|combo', 20],
             ['মসলিন|moslin', 35], ['মেথি|methi', 40], ['gain master|গেইন\\s*মাস্টার|gainmaster', 60],
             ['প্রোটিন|protein', 30], ['হেয়ার অয়েল|hair oil|তেল', 40]

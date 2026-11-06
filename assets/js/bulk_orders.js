@@ -65,11 +65,13 @@ function resolveBilingualProduct(rawProd, rawNote, prods, rawAmount = 0, rawQty 
     const prodLower = (rawProd || '').toLowerCase().trim(), combined = (prodLower + ' ' + (rawNote || '')).toLowerCase().trim();
     if (!combined) return null;
     let bestProd = null, bestScore = 0;
-    const isBaton = /বাটন|button|baton|batton/i.test(combined), isPant = /প্যান্ট|pant|dp/i.test(combined) && !isBaton;
+    const isBaton = /বাটন|বটম|বাটম|বোতাম|button|baton|batton|botton|botom|bottom/i.test(combined);
+    const isPant = /প্যান্ট|pant|pants|dp/i.test(combined) && !isBaton;
     const isDiaper = /ডায়াপার|ডায়াপার|ডায়পার|diaper|daiper|dp/i.test(combined);
-    const pieceMatch = combined.match(/([১-৬1-6])\s*(?:পিস|pis|pcs|টি|টা)/i);
+    const pieceMatch = combined.match(/([১-৬1-6])\s*(?:পিস|pis|pcs|pic|pics|pc|টি|টা)/i);
     const pc = pieceMatch ? pieceMatch[1] : (rawQty > 1 ? String(rawQty) : null);
     const enPc = pc ? ({'১':'1','২':'2','৩':'3','৪':'4','৫':'5','৬':'6'}[pc] || pc) : null;
+    const bnPc = enPc ? ({'1':'১','2':'২','3':'৩','4':'৪','5':'৫','6':'৬'}[enPc] || enPc) : null;
 
     for (const p of prods) {
         const pLower = p.name.toLowerCase();
@@ -78,16 +80,15 @@ function resolveBilingualProduct(rawProd, rawNote, prods, rawAmount = 0, rawQty 
             if (pLower.includes(prodLower) || (prodLower.length > 3 && prodLower.includes(pLower))) { score += 25; hasKw = true; }
             prodLower.split(/[\s,;।()/-]+/).forEach(t => { if (t.length >= 2 && pLower.includes(t)) { score += 8; hasKw = true; } });
         }
-        if (isBaton && /বাটন/i.test(pLower)) { score += 30; hasKw = true; }
-        if (isBaton && /প্যান্ট/i.test(pLower)) score -= 30;
-        if (isPant && /প্যান্ট/i.test(pLower)) { score += 30; hasKw = true; }
-        if (isPant && /বাটন/i.test(pLower)) score -= 30;
+        if (isBaton) { if (/বাটন|বটম/i.test(pLower)) { score += 30; hasKw = true; } if (/প্যান্ট/i.test(pLower)) score -= 30; }
+        if (isPant) { if (/প্যান্ট/i.test(pLower)) { score += 30; hasKw = true; } if (/বাটন/i.test(pLower)) score -= 30; }
         if (isDiaper && /ডায়াপার|ডায়াপার/i.test(pLower)) { score += 20; hasKw = true; }
-        if (enPc && (pLower.includes(enPc + ' পিস') || pLower.includes(pc + ' পিস'))) { score += 30; hasKw = true; }
+        if (enPc && (pLower.includes(enPc + ' পিস') || pLower.includes(bnPc + ' পিস') || pLower.includes(enPc + ' pcs') || pLower.includes(enPc + ' pis'))) { score += 30; hasKw = true; }
         if (rawAmount > 0) {
             const diff = Math.abs((parseFloat(p.price) || 0) - rawAmount);
-            if (diff < 2) score += hasKw ? 25 : 10;
-            else if (diff < 50) score += hasKw ? 10 : 5;
+            if (diff < 2) score += hasKw ? 30 : 15;
+            else if (diff < 50) score += hasKw ? 20 : 10;
+            else if (diff <= 150) score += hasKw ? 12 : 5;
         }
         if (/কম্বল|blanket|ব্ল্যাংকেট/i.test(combined) && /কম্বল|blanket|ব্ল্যাংকেট/i.test(pLower)) { score += 35; hasKw = true; }
         if (/বালিশ|pillow|balis/i.test(combined) && /বালিশ|pillow/i.test(pLower)) { score += 35; hasKw = true; }

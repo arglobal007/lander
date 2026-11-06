@@ -52,14 +52,14 @@
         if (explicitQty) return parseInt(explicitQty[1], 10);
         const mult = en.match(/(?:^|\s)(?:x|×)\s*(\d{1,2})(?:\s|[.,;।\-=]|$)/i);
         if (mult) return parseInt(mult[1], 10);
-        if (/(?:\d{1,2}\s*(?:pcs?|pis|pieces?|পিস|পিচ|টি|টা)\s*(?:pant|diaper|ডায়াপার|ডায়াপার|dp|ডিপি|baby|কাথা|কাঁথা|বালিশ|pillow|combos?|কম্বো|set|packs?|প্যাক))/i.test(en)) {
+        if (/(?:\d{1,2}\s*(?:pcs?|pis|pieces?|পিস|পিচ|টি|টা)\s*(?:pant|diaper|ডায়াপার|ডায়াপার|dp|ডিপি|button|baton|batton|bottom|botom|botton|বাটন|বটম|বাটম|বোতাম|baby|কাথা|কাঁথা|বালিশ|pillow|combos?|কম্বো|set|packs?|প্যাক))/i.test(en)) {
             const secondQty = en.match(/(?:pack|packet|প্যাকেট|সেট|set|বক্স|boxes)\s*[:：\-=]?\s*(\d{1,2})|(\d{1,2})\s*(?:pack|packet|প্যাকেট|সেট|set|বক্স|boxes)/i);
             if (secondQty) return parseInt(secondQty[1] || secondQty[2], 10);
             return 1;
         }
         const m = en.match(/(?:^|\D)(\d{1,3})\s*(?:pcs?|pis|pieces?|পিস|পিচ|টি|টা|প্যাকেট|জোড়া|জোড়া|বক্স|সেট|packs?|boxes|sets?|pairs?)(?:\s|[.,;।\-=]|$)/i);
         if (m) return parseInt(m[1], 10);
-        if (/(?:diaper|pant|ডায়াপার|ডায়াপার|dp|ডিপি)/i.test(en)) return 1;
+        if (/(?:diaper|pant|ডায়াপার|ডায়াপার|dp|ডিপি|button|baton|batton|bottom|botom|botton|বাটন|বটম)/i.test(en)) return 1;
         return null;
     }
 

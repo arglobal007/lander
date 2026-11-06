@@ -79,7 +79,7 @@
         'ঠাকুরগাঁও': ['thakurgaon', 'takurgaw', 'takurgaon', 'thakurgaw', 'ঠাকুরগাঁও', 'ঠাকুরগা', 'পীরগঞ্জ', 'রাণীশংকৈল', 'বালিয়াডাঙ্গী', 'হরিপুর', 'pirganj', 'ranisankail', 'baliadangi', 'haripur'],
         'পঞ্চগড়': ['panchagarh', 'পঞ্চগড়', 'পঞ্চগড়', 'তেঁতুলিয়া', 'বোদা', 'দেবীগঞ্জ', 'আটোয়ারী', 'tetulia', 'boda', 'debiganj', 'atwari'],
         'ময়মনসিংহ': ['mymensingh', 'mymenshingh', 'mymensing', 'ময়মনসিংহ', 'ময়মনসিংহ', 'ত্রিশাল', 'ভালুকা', 'গফরগাঁও', 'মুক্তাগাছা', 'ফুলবাড়িয়া', 'ঈশ্বরগঞ্জ', 'গৌরীপুর', 'নান্দাইল', 'হালুয়াঘাট', 'ধোবাউড়া', 'ফুলপুর', 'তারাকান্দা', 'trishal', 'bhaluka', 'gafargaon', 'muktagachha', 'fulbaria', 'ishwarganj', 'gouripur', 'nandail', 'haluaghat', 'tarakanda'],
-        'জামালপুর': ['jamalpur', 'জামালপুর', 'সরিষাবাড়ী', 'মেলান্দহ', 'ইসলামপুর', 'দেওয়ানগঞ্জ', 'মাদারগঞ্জ', 'বকশীগঞ্জ', 'sarishabari', 'melandaha', 'islampur', 'dewanganj', 'madarganj', 'bakshiganj'],
+        'জামালপুর': ['jamalpur', 'জামালপুর', 'সরিষাবাড়ী', 'মেলান্দহ', 'ইসলামপুর', 'দেওয়ানগঞ্জ', 'মাদারগঞ্জ', 'বকশীগঞ্জ', 'sarishabari', 'melandaha', 'melandah', 'islampur', 'dewanganj', 'madarganj', 'bakshiganj'],
         'শেরপুর': ['sherpur', 'শেরপুর', 'নকলা', 'নালিতাবাড়ী', 'শ্রীবরদী', 'ঝিনাইগাতী', 'nakla', 'nalitabari', 'sribardi', 'jhinaigati'],
         'নেত্রকোনা': ['netrokona', 'নেত্রকোনা', 'নেত্রকোণা', 'কেন্দুয়া', 'মদন', 'খালিয়াজুরী', 'মোহনগঞ্জ', 'বারহাট্টা', 'আটপাড়া', 'পূর্বধলা', 'দুর্গাপুর', 'কলমাকান্দা', 'kendua', 'madan', 'khaliajuri', 'mohanganj', 'barhatta', 'durgapur', 'kalmakanda']
     };
@@ -162,7 +162,7 @@
         'chhatak':'ছাতক','jagannathpur':'জগন্নাথপুর','dirai':'দিরাই','tahirpur':'তাহিরপুর',
         'saidpur':'সৈয়দপুর','domar':'ডোমার','dimla':'ডিমলা','jaldhaka':'জলঢাকা',
         'hili':'হিলি','hakimpur':'হাকিমপুর','birganj':'বীরগঞ্জ','parbatipur':'পার্বতীপুর','phulbari':'ফুলবাড়ী','birampur':'বিরামপুর',
-        'sarishabari':'সরিষাবাড়ী','melandaha':'মেলান্দহ','islampur':'ইসলামপুর','dewanganj':'দেওয়ানগঞ্জ','madarganj':'মাদারগঞ্জ','bakshiganj':'বকশীগঞ্জ',
+        'sarishabari':'সরিষাবাড়ী','melandaha':'মেলান্দহ','melandah':'মেলান্দহ','islampur':'ইসলামপুর','dewanganj':'দেওয়ানগঞ্জ','madarganj':'মাদারগঞ্জ','bakshiganj':'বকশীগঞ্জ',
         'bhaluka':'ভালুকা','trishal':'ত্রিশাল','gafargaon':'গফরগাঁও','muktagachha':'মুক্তাগাছা','fulbaria':'ফুলবাড়িয়া','ishwarganj':'ঈশ্বরগঞ্জ'
     };
 
