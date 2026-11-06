@@ -76,10 +76,13 @@ class FinanceService
 
     public static function calculateSummary(PDO $pdo, ?string $startDate = null, ?string $endDate = null, ?int $tenantId = null, int $employeeId = 0, string $channelKey = ''): array
     {
-        self::ensureSchema($pdo);
         $tid = self::resolveTenantId($tenantId);
+        $cacheKey = "pnl_sum_t{$tid}_" . md5("{$startDate}_{$endDate}_{$employeeId}_{$channelKey}");
+        require_once __DIR__ . '/fast_transient_cache.php';
+        return FastTransientCache::remember($cacheKey, 30, function() use ($pdo, $startDate, $endDate, $tid, $employeeId, $channelKey) {
+            self::ensureSchema($pdo);
 
-        $ordF = FinanceAnalyticsHelper::buildOrderFilter($pdo, 'o', $tid, $employeeId, $channelKey, $startDate, $endDate);
+            $ordF = FinanceAnalyticsHelper::buildOrderFilter($pdo, 'o', $tid, $employeeId, $channelKey, $startDate, $endDate);
 
         $sql = "SELECT 
             COUNT(*) as total_orders,
@@ -165,6 +168,7 @@ class FinanceService
             'net_margin_pct'       => $netMarginPct,
             'roas'                 => $roas,
         ];
+        });
     }
 
     public static function getDailyBreakdown(PDO $pdo, int $limitDays = 14, ?int $tenantId = null, int $employeeId = 0, string $channelKey = '', ?string $startDate = null, ?string $endDate = null): array
@@ -178,6 +182,11 @@ class FinanceService
     {
         self::ensureSchema($pdo);
         $tid = self::resolveTenantId($tenantId);
-        return FinanceAnalyticsHelper::recordAdSpend($pdo, $tid, $date, $amountBdt, $amountUsd, $platform, $notes, $empId, $lpId);
+        $res = FinanceAnalyticsHelper::recordAdSpend($pdo, $tid, $date, $amountBdt, $amountUsd, $platform, $notes, $empId, $lpId);
+        if ($res) {
+            require_once __DIR__ . '/fast_transient_cache.php';
+            FastTransientCache::forgetTenant($tid);
+        }
+        return $res;
     }
 }

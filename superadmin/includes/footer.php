@@ -7,8 +7,8 @@
         <span id="toastText">ক্লিপবোর্ডে কপি করা হয়েছে!</span>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="/assets/js/modules/universal_clipboard_engine.js?v=<?= file_exists(__DIR__ . '/../../assets/js/modules/universal_clipboard_engine.js') ? filemtime(__DIR__ . '/../../assets/js/modules/universal_clipboard_engine.js') : time() ?>"></script>
+    <script src="/assets/vendor/sweetalert2/sweetalert2.all.min.js?v=<?= htmlspecialchars($saAppVer ?? '3.873.0') ?>"></script>
+    <script src="/assets/js/modules/universal_clipboard_engine.js?v=<?= htmlspecialchars($saAppVer ?? '3.873.0') ?>"></script>
     <script>
     if (typeof window.showToast !== 'function') {
         window.showToast = function(msg, isSuccess = true) {

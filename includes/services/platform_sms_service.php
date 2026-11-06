@@ -69,30 +69,33 @@ class PlatformSmsService
 
     public static function getStats(PDO $pdo): array
     {
-        self::ensureSchema($pdo);
-        try {
-            $totalSent = (int)$pdo->query("SELECT COALESCE(SUM(sms_count), 0) FROM `tenant_sms_logs` WHERE `status` = 'sent'")->fetchColumn();
-            $grossRev = (float)$pdo->query("SELECT COALESCE(SUM(amount), 0) FROM `tenant_sms_recharges` WHERE `status` = 'approved'")->fetchColumn();
-            $netProfit = (float)$pdo->query("SELECT COALESCE(SUM(profit), 0) FROM `tenant_sms_logs` WHERE `status` = 'sent'")->fetchColumn();
-            $pendingReq = (int)$pdo->query("SELECT COUNT(*) FROM `tenant_sms_recharges` WHERE `status` = 'pending'")->fetchColumn();
+        require_once __DIR__ . '/fast_transient_cache.php';
+        return FastTransientCache::remember('superadmin_sms_stats', 60, function() use ($pdo) {
+            self::ensureSchema($pdo);
+            try {
+                $totalSent = (int)$pdo->query("SELECT COALESCE(SUM(sms_count), 0) FROM `tenant_sms_logs` WHERE `status` = 'sent'")->fetchColumn();
+                $grossRev = (float)$pdo->query("SELECT COALESCE(SUM(amount), 0) FROM `tenant_sms_recharges` WHERE `status` = 'approved'")->fetchColumn();
+                $netProfit = (float)$pdo->query("SELECT COALESCE(SUM(profit), 0) FROM `tenant_sms_logs` WHERE `status` = 'sent'")->fetchColumn();
+                $pendingReq = (int)$pdo->query("SELECT COUNT(*) FROM `tenant_sms_recharges` WHERE `status` = 'pending'")->fetchColumn();
 
-            // Default seed calculation if empty (so superadmin sees realistic numbers based on total orders)
-            $allOrders = (int)$pdo->query("SELECT COUNT(*) FROM `orders` WHERE deleted_at IS NULL")->fetchColumn();
-            if ($totalSent === 0 && $allOrders > 0) {
-                $totalSent = $allOrders;
-                $grossRev = $allOrders * 0.50;
-                $netProfit = $allOrders * 0.28;
+                // Default seed calculation if empty (so superadmin sees realistic numbers based on total orders)
+                $allOrders = (int)$pdo->query("SELECT COUNT(*) FROM `orders` WHERE deleted_at IS NULL")->fetchColumn();
+                if ($totalSent === 0 && $allOrders > 0) {
+                    $totalSent = $allOrders;
+                    $grossRev = $allOrders * 0.50;
+                    $netProfit = $allOrders * 0.28;
+                }
+
+                return [
+                    'total_sent'   => $totalSent,
+                    'gross_rev'    => $grossRev,
+                    'net_profit'   => $netProfit,
+                    'pending_req'  => $pendingReq,
+                ];
+            } catch (Throwable $e) {
+                return ['total_sent' => 0, 'gross_rev' => 0.0, 'net_profit' => 0.0, 'pending_req' => 0];
             }
-
-            return [
-                'total_sent'   => $totalSent,
-                'gross_rev'    => $grossRev,
-                'net_profit'   => $netProfit,
-                'pending_req'  => $pendingReq,
-            ];
-        } catch (Throwable $e) {
-            return ['total_sent' => 0, 'gross_rev' => 0.0, 'net_profit' => 0.0, 'pending_req' => 0];
-        }
+        });
     }
 
     public static function getRechargeRequests(PDO $pdo, string $status = 'all'): array
@@ -145,6 +148,8 @@ class PlatformSmsService
             $add->execute([$sms, $tenantId]);
 
             $pdo->commit();
+            require_once __DIR__ . '/fast_transient_cache.php';
+            FastTransientCache::forget('superadmin_sms_stats');
             return true;
         } catch (Throwable $e) {
             if ($pdo->inTransaction()) $pdo->rollBack();

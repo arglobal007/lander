@@ -51,37 +51,40 @@ class InventoryService
 
     public static function getKpis(PDO $pdo, ?int $tenantId = null): array
     {
-        self::ensureSchema($pdo);
         $t = self::resolveTenantId($tenantId);
-        $tcP = self::getTenantClause('', $t);
+        require_once __DIR__ . '/fast_transient_cache.php';
+        return FastTransientCache::remember("inventory_kpis_t{$t}", 60, function() use ($pdo, $t) {
+            self::ensureSchema($pdo);
+            $tcP = self::getTenantClause('', $t);
 
-        $sql = "SELECT 
-            COUNT(*) as total_skus,
-            SUM(CASE WHEN COALESCE(stock_quantity, 0) <= 0 THEN 1 ELSE 0 END) as out_of_stock,
-            SUM(CASE WHEN COALESCE(stock_quantity, 0) > 0 AND COALESCE(stock_quantity, 0) <= COALESCE(stock_alert_threshold, 5) THEN 1 ELSE 0 END) as low_stock,
-            SUM(GREATEST(0, COALESCE(stock_quantity, 0))) as total_pieces,
-            SUM(GREATEST(0, COALESCE(stock_quantity, 0)) * CASE WHEN buying_price > 0 THEN buying_price ELSE (price * 0.5) END) as cost_valuation,
-            SUM(GREATEST(0, COALESCE(stock_quantity, 0)) * price) as retail_valuation
-        FROM products WHERE deleted_at IS NULL AND {$tcP}";
+            $sql = "SELECT 
+                COUNT(*) as total_skus,
+                SUM(CASE WHEN COALESCE(stock_quantity, 0) <= 0 THEN 1 ELSE 0 END) as out_of_stock,
+                SUM(CASE WHEN COALESCE(stock_quantity, 0) > 0 AND COALESCE(stock_quantity, 0) <= COALESCE(stock_alert_threshold, 5) THEN 1 ELSE 0 END) as low_stock,
+                SUM(GREATEST(0, COALESCE(stock_quantity, 0))) as total_pieces,
+                SUM(GREATEST(0, COALESCE(stock_quantity, 0)) * CASE WHEN buying_price > 0 THEN buying_price ELSE (price * 0.5) END) as cost_valuation,
+                SUM(GREATEST(0, COALESCE(stock_quantity, 0)) * price) as retail_valuation
+            FROM products WHERE deleted_at IS NULL AND {$tcP}";
 
-        try {
-            $row = $pdo->query($sql)->fetch(PDO::FETCH_ASSOC) ?: [];
-            $cost = (float)($row['cost_valuation'] ?? 0.0);
-            $retail = (float)($row['retail_valuation'] ?? 0.0);
+            try {
+                $row = $pdo->query($sql)->fetch(PDO::FETCH_ASSOC) ?: [];
+                $cost = (float)($row['cost_valuation'] ?? 0.0);
+                $retail = (float)($row['retail_valuation'] ?? 0.0);
 
-            return [
-                'total_skus' => (int)($row['total_skus'] ?? 0),
-                'out_of_stock' => (int)($row['out_of_stock'] ?? 0),
-                'low_stock' => (int)($row['low_stock'] ?? 0),
-                'total_pieces' => (int)($row['total_pieces'] ?? 0),
-                'cost_valuation' => $cost,
-                'retail_valuation' => $retail,
-                'potential_profit' => max(0.0, $retail - $cost),
-            ];
-        } catch (Throwable $e) {
-            error_log('[InventoryService] getKpis error: ' . $e->getMessage());
-            return [];
-        }
+                return [
+                    'total_skus' => (int)($row['total_skus'] ?? 0),
+                    'out_of_stock' => (int)($row['out_of_stock'] ?? 0),
+                    'low_stock' => (int)($row['low_stock'] ?? 0),
+                    'total_pieces' => (int)($row['total_pieces'] ?? 0),
+                    'cost_valuation' => $cost,
+                    'retail_valuation' => $retail,
+                    'potential_profit' => max(0.0, $retail - $cost),
+                ];
+            } catch (Throwable $e) {
+                error_log('[InventoryService] getKpis error: ' . $e->getMessage());
+                return [];
+            }
+        });
     }
 
     public static function getList(PDO $pdo, string $tierFilter = 'all', string $search = '', ?int $tenantId = null): array
@@ -167,22 +170,34 @@ class InventoryService
 
     public static function quickAddStock(PDO $pdo, int $productId, int $delta, ?int $tenantId = null): bool
     {
-        $tcP = self::getTenantClause('', self::resolveTenantId($tenantId));
+        $tid = self::resolveTenantId($tenantId);
+        $tcP = self::getTenantClause('', $tid);
         $stockCol = (function_exists('baby_katha_table_has_column') && baby_katha_table_has_column($pdo, 'products', 'stock')) ? 'stock' : 'stock_quantity';
         $stmt = $pdo->prepare("UPDATE products SET {$stockCol} = GREATEST(0, {$stockCol} + :delta) WHERE id = :id AND {$tcP}");
-        return $stmt->execute(['delta' => $delta, 'id' => $productId]);
+        $ok = $stmt->execute(['delta' => $delta, 'id' => $productId]);
+        if ($ok) {
+            require_once __DIR__ . '/fast_transient_cache.php';
+            FastTransientCache::forget("inventory_kpis_t{$tid}");
+        }
+        return $ok;
     }
 
     public static function updateStockAndCost(PDO $pdo, int $productId, int $stock, float $buyingPrice, int $threshold, ?int $tenantId = null): bool
     {
-        $tcP = self::getTenantClause('', self::resolveTenantId($tenantId));
+        $tid = self::resolveTenantId($tenantId);
+        $tcP = self::getTenantClause('', $tid);
         $stockCol = (function_exists('baby_katha_table_has_column') && baby_katha_table_has_column($pdo, 'products', 'stock')) ? 'stock' : 'stock_quantity';
         $stmt = $pdo->prepare("UPDATE products SET {$stockCol} = :stock, buying_price = :bp, stock_alert_threshold = :th WHERE id = :id AND {$tcP}");
-        return $stmt->execute([
+        $ok = $stmt->execute([
             'stock' => max(0, $stock),
             'bp' => max(0.0, $buyingPrice),
             'th' => max(1, $threshold),
             'id' => $productId,
         ]);
+        if ($ok) {
+            require_once __DIR__ . '/fast_transient_cache.php';
+            FastTransientCache::forget("inventory_kpis_t{$tid}");
+        }
+        return $ok;
     }
 }

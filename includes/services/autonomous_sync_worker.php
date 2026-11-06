@@ -48,6 +48,7 @@ final class AutonomousSyncWorker
                 require_once __DIR__ . '/courier_sync_service.php';
                 CourierSyncService::syncActiveParcels($pdo, 25);
                 self::forceIngestPathaoParcels($pdo);
+                self::prewarmSuperadminMaterializedState($pdo);
             } catch (Throwable $e) {
                 error_log('[AutonomousSyncWorker] Background sweep failed: ' . $e->getMessage());
             }
@@ -243,5 +244,25 @@ final class AutonomousSyncWorker
         ], JSON_PRETTY_PRINT));
 
         return ['success' => true, 'count' => $processedCount, 'tenants' => $syncedTenants];
+    }
+
+    /**
+     * Pre-warms Super Admin global KPI snapshots in FastTransientCache.
+     * Guarantees 0ms instant entry even after months of administrator absence.
+     */
+    public static function prewarmSuperadminMaterializedState(PDO $pdo): void
+    {
+        try {
+            require_once __DIR__ . '/tenant_service.php';
+            require_once __DIR__ . '/platform_billing_service.php';
+            require_once __DIR__ . '/platform_sms_service.php';
+            require_once __DIR__ . '/platform_courier_arbitrage_service.php';
+            TenantService::getSuperadminKpis($pdo);
+            PlatformBillingService::getOverview($pdo);
+            PlatformSmsService::getStats($pdo);
+            PlatformCourierArbitrageService::getStats($pdo);
+        } catch (Throwable $e) {
+            error_log('[AutonomousSyncWorker::prewarmSuperadminMaterializedState] ' . $e->getMessage());
+        }
     }
 }

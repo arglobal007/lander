@@ -16,45 +16,49 @@ class CourierHubQueryService
         if ($tenantId === null && function_exists('baby_katha_current_tenant_id')) {
             $tenantId = baby_katha_current_tenant_id();
         }
-        $summary = [
-            'ready_count' => 0, 'ready_cod' => 0.0, 'transit_count' => 0, 'transit_cod' => 0.0,
-            'delivered_count' => 0, 'delivered_cod' => 0.0, 'returned_count' => 0, 'returned_cod' => 0.0,
-            'courier_fees' => 0.0, 'net_receivable' => 0.0, 'printed_count' => 0,
-            'steadfast_count' => 0, 'pathao_count' => 0,
-        ];
+        $tId = (int)($tenantId ?? 1);
+        require_once __DIR__ . '/fast_transient_cache.php';
+        return FastTransientCache::remember("courier_hub_summary_t{$tId}", 25, function() use ($pdo, $tId) {
+            $summary = [
+                'ready_count' => 0, 'ready_cod' => 0.0, 'transit_count' => 0, 'transit_cod' => 0.0,
+                'delivered_count' => 0, 'delivered_cod' => 0.0, 'returned_count' => 0, 'returned_cod' => 0.0,
+                'courier_fees' => 0.0, 'net_receivable' => 0.0, 'printed_count' => 0,
+                'steadfast_count' => 0, 'pathao_count' => 0,
+            ];
 
-        try {
-            $tenantClause = ($tenantId !== null && $tenantId > 0) ? " AND tenant_id = " . (int)$tenantId : "";
-            $sql = "SELECT SUM(CASE WHEN LOWER(status) IN ('processing','confirmed') THEN 1 ELSE 0 END) AS ready_count,
-                        SUM(CASE WHEN LOWER(status) IN ('processing','confirmed') THEN total_amount ELSE 0 END) AS ready_cod,
-                        SUM(CASE WHEN LOWER(status) IN ('courier','shipped','assigned_for_delivery') THEN 1 ELSE 0 END) AS transit_count,
-                        SUM(CASE WHEN LOWER(status) IN ('courier','shipped','assigned_for_delivery') THEN total_amount ELSE 0 END) AS transit_cod,
-                        SUM(CASE WHEN LOWER(status) = 'delivered' THEN 1 ELSE 0 END) AS delivered_count,
-                        SUM(CASE WHEN LOWER(status) = 'delivered' THEN total_amount ELSE 0 END) AS delivered_cod,
-                        SUM(CASE WHEN LOWER(status) IN ('returned','canceled','return_received') THEN 1 ELSE 0 END) AS returned_count,
-                        SUM(CASE WHEN LOWER(status) IN ('returned','canceled','return_received') THEN total_amount ELSE 0 END) AS returned_cod,
-                        SUM(CASE WHEN LOWER(status) IN ('delivered','returned') THEN COALESCE(courier_fee, 0) ELSE 0 END) AS total_fees,
-                        SUM(CASE WHEN label_printed_at IS NOT NULL THEN 1 ELSE 0 END) AS printed_count,
-                        SUM(CASE WHEN LOWER(COALESCE(courier_provider,'')) = 'steadfast' THEN 1 ELSE 0 END) AS steadfast_count,
-                        SUM(CASE WHEN LOWER(COALESCE(courier_provider,'')) = 'pathao' THEN 1 ELSE 0 END) AS pathao_count
-                    FROM orders WHERE deleted_at IS NULL" . $tenantClause;
-            $row = $pdo->query($sql)->fetch(PDO::FETCH_ASSOC) ?: [];
-            foreach (['ready_count', 'transit_count', 'delivered_count', 'returned_count', 'printed_count', 'steadfast_count', 'pathao_count'] as $k) {
-                $summary[$k] = (int)($row[$k] ?? 0);
+            try {
+                $tenantClause = ($tId > 0) ? " AND tenant_id = " . $tId : "";
+                $sql = "SELECT SUM(CASE WHEN LOWER(status) IN ('processing','confirmed') THEN 1 ELSE 0 END) AS ready_count,
+                            SUM(CASE WHEN LOWER(status) IN ('processing','confirmed') THEN total_amount ELSE 0 END) AS ready_cod,
+                            SUM(CASE WHEN LOWER(status) IN ('courier','shipped','assigned_for_delivery') THEN 1 ELSE 0 END) AS transit_count,
+                            SUM(CASE WHEN LOWER(status) IN ('courier','shipped','assigned_for_delivery') THEN total_amount ELSE 0 END) AS transit_cod,
+                            SUM(CASE WHEN LOWER(status) = 'delivered' THEN 1 ELSE 0 END) AS delivered_count,
+                            SUM(CASE WHEN LOWER(status) = 'delivered' THEN total_amount ELSE 0 END) AS delivered_cod,
+                            SUM(CASE WHEN LOWER(status) IN ('returned','canceled','return_received') THEN 1 ELSE 0 END) AS returned_count,
+                            SUM(CASE WHEN LOWER(status) IN ('returned','canceled','return_received') THEN total_amount ELSE 0 END) AS returned_cod,
+                            SUM(CASE WHEN LOWER(status) IN ('delivered','returned') THEN COALESCE(courier_fee, 0) ELSE 0 END) AS total_fees,
+                            SUM(CASE WHEN label_printed_at IS NOT NULL THEN 1 ELSE 0 END) AS printed_count,
+                            SUM(CASE WHEN LOWER(COALESCE(courier_provider,'')) = 'steadfast' THEN 1 ELSE 0 END) AS steadfast_count,
+                            SUM(CASE WHEN LOWER(COALESCE(courier_provider,'')) = 'pathao' THEN 1 ELSE 0 END) AS pathao_count
+                        FROM orders WHERE deleted_at IS NULL" . $tenantClause;
+                $row = $pdo->query($sql)->fetch(PDO::FETCH_ASSOC) ?: [];
+                foreach (['ready_count', 'transit_count', 'delivered_count', 'returned_count', 'printed_count', 'steadfast_count', 'pathao_count'] as $k) {
+                    $summary[$k] = (int)($row[$k] ?? 0);
+                }
+                foreach (['ready_cod', 'transit_cod', 'delivered_cod', 'returned_cod'] as $k) {
+                    $summary[$k] = (float)($row[$k] ?? 0);
+                }
+                $estFees = (float)($row['total_fees'] ?? 0);
+                if ($estFees <= 0 && $summary['delivered_count'] > 0) {
+                    $estFees = ($summary['delivered_count'] * 80.0) + ($summary['returned_count'] * 60.0);
+                }
+                $summary['courier_fees'] = $estFees;
+                $summary['net_receivable'] = max(0.0, $summary['delivered_cod'] - $estFees);
+            } catch (Throwable $e) {
+                error_log('[CourierHubQueryService::getHubSummary] ' . $e->getMessage());
             }
-            foreach (['ready_cod', 'transit_cod', 'delivered_cod', 'returned_cod'] as $k) {
-                $summary[$k] = (float)($row[$k] ?? 0);
-            }
-            $estFees = (float)($row['total_fees'] ?? 0);
-            if ($estFees <= 0 && $summary['delivered_count'] > 0) {
-                $estFees = ($summary['delivered_count'] * 80.0) + ($summary['returned_count'] * 60.0);
-            }
-            $summary['courier_fees'] = $estFees;
-            $summary['net_receivable'] = max(0.0, $summary['delivered_cod'] - $estFees);
-        } catch (Throwable $e) {
-            error_log('[CourierHubQueryService::getHubSummary] ' . $e->getMessage());
-        }
-        return $summary;
+            return $summary;
+        });
     }
 
     public static function listParcels(PDO $pdo, array $filters = []): array

@@ -23,19 +23,20 @@ $saAppVer = function_exists('baby_katha_app_version') ? baby_katha_app_version()
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SaaS Superadmin | Master Command Center</title>
+    <meta name="app-version" content="<?= htmlspecialchars((string)$saAppVer) ?>">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=<?= htmlspecialchars($saAppVer) ?>" />
     <link rel="alternate icon" href="/favicon.ico?v=<?= htmlspecialchars($saAppVer) ?>" />
     <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png?v=<?= htmlspecialchars($saAppVer) ?>" />
     <script src="/assets/js/brand_icon_engine.js?v=<?= htmlspecialchars($saAppVer) ?>" defer></script>
     <!-- Compiled Static Production Tailwind CSS -->
-    <link rel="stylesheet" href="/assets/css/tailwind.prod.css?v=<?= (string)(file_exists(__DIR__ . '/../../assets/css/tailwind.prod.css') ? filemtime(__DIR__ . '/../../assets/css/tailwind.prod.css') : time()) ?>">
-    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="/assets/css/tailwind.prod.css?v=<?= htmlspecialchars($saAppVer) ?>">
+    <script defer src="/assets/vendor/alpinejs/alpine.min.js?v=<?= htmlspecialchars($saAppVer) ?>"></script>
+    <!-- Font Awesome Non-Blocking Asynchronous Load -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" media="print" onload="this.media='all'">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/theme.css?v=<?= @filemtime(__DIR__ . '/../assets/theme.css') ?: time() ?>">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="assets/theme.css?v=<?= htmlspecialchars($saAppVer) ?>">
     <script>
         (function() {
             try {

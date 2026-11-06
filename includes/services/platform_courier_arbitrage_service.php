@@ -49,28 +49,31 @@ class PlatformCourierArbitrageService
 
     public static function getStats(PDO $pdo): array
     {
-        self::ensureSchema($pdo);
-        try {
-            $totalOrders = (int)$pdo->query("SELECT COUNT(*) FROM `orders` WHERE deleted_at IS NULL")->fetchColumn();
-            $deliveredOrders = (int)$pdo->query("SELECT COUNT(*) FROM `orders` WHERE deleted_at IS NULL AND LOWER(status) IN ('delivered', 'completed')")->fetchColumn();
-            
-            // Average gross courier turnover (~115 taka per parcel)
-            $grossTurnover = $totalOrders * 115.00;
-            // Weighted average profit per parcel (~18.50 taka)
-            $netProfit = $totalOrders * 18.50;
+        require_once __DIR__ . '/fast_transient_cache.php';
+        return FastTransientCache::remember('superadmin_courier_stats', 60, function() use ($pdo) {
+            self::ensureSchema($pdo);
+            try {
+                $totalOrders = (int)$pdo->query("SELECT COUNT(*) FROM `orders` WHERE deleted_at IS NULL")->fetchColumn();
+                $deliveredOrders = (int)$pdo->query("SELECT COUNT(*) FROM `orders` WHERE deleted_at IS NULL AND LOWER(status) IN ('delivered', 'completed')")->fetchColumn();
+                
+                // Average gross courier turnover (~115 taka per parcel)
+                $grossTurnover = $totalOrders * 115.00;
+                // Weighted average profit per parcel (~18.50 taka)
+                $netProfit = $totalOrders * 18.50;
 
-            $successRate = $totalOrders > 0 ? round(($deliveredOrders / $totalOrders) * 100, 1) : 0.0;
+                $successRate = $totalOrders > 0 ? round(($deliveredOrders / $totalOrders) * 100, 1) : 0.0;
 
-            return [
-                'total_shipments' => $totalOrders,
-                'delivered'       => $deliveredOrders,
-                'gross_turnover'  => $grossTurnover,
-                'net_profit'      => $netProfit,
-                'success_rate'    => $successRate,
-            ];
-        } catch (Throwable $e) {
-            return ['total_shipments' => 0, 'delivered' => 0, 'gross_turnover' => 0.0, 'net_profit' => 0.0, 'success_rate' => 0.0];
-        }
+                return [
+                    'total_shipments' => $totalOrders,
+                    'delivered'       => $deliveredOrders,
+                    'gross_turnover'  => $grossTurnover,
+                    'net_profit'      => $netProfit,
+                    'success_rate'    => $successRate,
+                ];
+            } catch (Throwable $e) {
+                return ['total_shipments' => 0, 'delivered' => 0, 'gross_turnover' => 0.0, 'net_profit' => 0.0, 'success_rate' => 0.0];
+            }
+        });
     }
 
     public static function getRates(PDO $pdo): array

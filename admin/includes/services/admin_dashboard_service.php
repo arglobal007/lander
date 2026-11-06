@@ -27,6 +27,14 @@ class AdminDashboardService
 
     public static function getDashboardData(PDO $pdo, int $tenantId): array
     {
+        require_once __DIR__ . '/../../../includes/services/fast_transient_cache.php';
+        return FastTransientCache::remember("admin_dashboard_data_t{$tenantId}", 25, function() use ($pdo, $tenantId) {
+            return self::computeDashboardData($pdo, $tenantId);
+        });
+    }
+
+    private static function computeDashboardData(PDO $pdo, int $tenantId): array
+    {
         // 1. Landing Pages Count
         $landingCount = 0;
         try {

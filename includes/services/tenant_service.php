@@ -21,6 +21,18 @@ class TenantService
 
     public static function getTenants(PDO $pdo, string $search = '', string $status = ''): array
     {
+        if ($search === '' && ($status === '' || $status === 'all')) {
+            require_once __DIR__ . '/fast_transient_cache.php';
+            return FastTransientCache::remember('superadmin_tenants_overview', 60, function() use ($pdo) {
+                self::ensureSchema($pdo);
+                $sql = "SELECT t.*, 
+                        (SELECT COUNT(*) FROM `orders` o WHERE o.tenant_id = t.id AND o.deleted_at IS NULL) as total_orders,
+                        (SELECT COALESCE(SUM(total_amount), 0) FROM `orders` o WHERE o.tenant_id = t.id AND o.deleted_at IS NULL) as total_revenue
+                        FROM `tenants` t ORDER BY t.id ASC";
+                return $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
+            });
+        }
+
         self::ensureSchema($pdo);
         $sql = "SELECT t.*, 
                 (SELECT COUNT(*) FROM `orders` o WHERE o.tenant_id = t.id AND o.deleted_at IS NULL) as total_orders,
@@ -78,6 +90,9 @@ class TenantService
         $stmt->execute([$name, $name, $sub, $custDom, $plan, $adminName, $adminEmail, $hash, $phone]);
         $newId = (int)$pdo->lastInsertId();
         TenantProvisioningService::provisionTenantResources($pdo, $newId, $data);
+        require_once __DIR__ . '/fast_transient_cache.php';
+        FastTransientCache::forget('superadmin_global_kpis');
+        FastTransientCache::forget('superadmin_tenants_overview');
         return $newId;
     }
 
@@ -85,7 +100,13 @@ class TenantService
     {
         self::ensureSchema($pdo);
         $status = in_array($status, ['active', 'suspended', 'trial', 'expired'], true) ? $status : 'active';
-        return $pdo->prepare("UPDATE `tenants` SET `status` = ? WHERE `id` = ?")->execute([$status, $id]);
+        $res = $pdo->prepare("UPDATE `tenants` SET `status` = ? WHERE `id` = ?")->execute([$status, $id]);
+        if ($res) {
+            require_once __DIR__ . '/fast_transient_cache.php';
+            FastTransientCache::forget('superadmin_global_kpis');
+            FastTransientCache::forget('superadmin_tenants_overview');
+        }
+        return $res;
     }
 
     public static function updateTenant(PDO $pdo, int $id, array $data): bool
@@ -110,8 +131,14 @@ class TenantService
         if ($newPass !== '') $params[] = password_hash($newPass, PASSWORD_DEFAULT);
         $params[] = $id;
 
-        return $pdo->prepare("UPDATE `tenants` SET `name` = ?, `subdomain` = ?, `custom_domain` = ?, `admin_name` = ?, `admin_email` = ?, `phone` = ?, `plan` = ? {$statusSql} {$passwordSql} WHERE `id` = ?")
+        $updated = $pdo->prepare("UPDATE `tenants` SET `name` = ?, `subdomain` = ?, `custom_domain` = ?, `admin_name` = ?, `admin_email` = ?, `phone` = ?, `plan` = ? {$statusSql} {$passwordSql} WHERE `id` = ?")
             ->execute($params);
+        if ($updated) {
+            require_once __DIR__ . '/fast_transient_cache.php';
+            FastTransientCache::forget('superadmin_global_kpis');
+            FastTransientCache::forget('superadmin_tenants_overview');
+        }
+        return $updated;
     }
 
     public static function deleteTenant(PDO $pdo, int $id): bool
@@ -140,6 +167,9 @@ class TenantService
 
             $pdo->prepare("DELETE FROM `tenants` WHERE `id` = ?")->execute([$id]);
             $pdo->commit();
+            require_once __DIR__ . '/fast_transient_cache.php';
+            FastTransientCache::forget('superadmin_global_kpis');
+            FastTransientCache::forget('superadmin_tenants_overview');
             return true;
         } catch (Throwable $e) {
             if ($pdo->inTransaction()) $pdo->rollBack();
@@ -149,13 +179,16 @@ class TenantService
 
     public static function getSuperadminKpis(PDO $pdo): array
     {
-        self::ensureSchema($pdo);
-        return [
-            'total_tenants'   => (int)$pdo->query("SELECT COUNT(*) FROM `tenants`")->fetchColumn(),
-            'active_tenants'  => (int)$pdo->query("SELECT COUNT(*) FROM `tenants` WHERE `status` = 'active'")->fetchColumn(),
-            'custom_domains'  => (int)$pdo->query("SELECT COUNT(*) FROM `tenants` WHERE `custom_domain` IS NOT NULL AND `custom_domain` != ''")->fetchColumn(),
-            'total_orders'    => (int)$pdo->query("SELECT COUNT(*) FROM `orders` WHERE deleted_at IS NULL")->fetchColumn(),
-            'total_revenue'   => (float)$pdo->query("SELECT COALESCE(SUM(total_amount), 0) FROM `orders` WHERE deleted_at IS NULL")->fetchColumn(),
-        ];
+        require_once __DIR__ . '/fast_transient_cache.php';
+        return FastTransientCache::remember('superadmin_global_kpis', 60, function() use ($pdo) {
+            self::ensureSchema($pdo);
+            return [
+                'total_tenants'   => (int)$pdo->query("SELECT COUNT(*) FROM `tenants`")->fetchColumn(),
+                'active_tenants'  => (int)$pdo->query("SELECT COUNT(*) FROM `tenants` WHERE `status` = 'active'")->fetchColumn(),
+                'custom_domains'  => (int)$pdo->query("SELECT COUNT(*) FROM `tenants` WHERE `custom_domain` IS NOT NULL AND `custom_domain` != ''")->fetchColumn(),
+                'total_orders'    => (int)$pdo->query("SELECT COUNT(*) FROM `orders` WHERE deleted_at IS NULL")->fetchColumn(),
+                'total_revenue'   => (float)$pdo->query("SELECT COALESCE(SUM(total_amount), 0) FROM `orders` WHERE deleted_at IS NULL")->fetchColumn(),
+            ];
+        });
     }
 }

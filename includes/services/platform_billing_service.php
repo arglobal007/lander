@@ -51,17 +51,20 @@ class PlatformBillingService
 
     public static function getOverview(PDO $pdo): array
     {
-        self::ensureSchema($pdo);
-        try {
-            $mrr = (float)$pdo->query("SELECT COALESCE(SUM(monthly_fee), 0) FROM `tenants` WHERE `status` = 'active'")->fetchColumn();
-            $totalTenants = (int)$pdo->query("SELECT COUNT(*) FROM `tenants` WHERE `id` > 1")->fetchColumn();
-            $paidCount = (int)$pdo->query("SELECT COUNT(*) FROM `tenants` WHERE `id` > 1 AND `billing_status` = 'paid'")->fetchColumn();
-            $dueCount = (int)$pdo->query("SELECT COUNT(*) FROM `tenants` WHERE `id` > 1 AND `billing_status` IN ('due', 'overdue')")->fetchColumn();
-            $suspendedCount = (int)$pdo->query("SELECT COUNT(*) FROM `tenants` WHERE `id` > 1 AND (`billing_status` = 'suspended' OR `status` = 'suspended')")->fetchColumn();
-            return ['mrr' => $mrr, 'total_merchants' => $totalTenants, 'paid_merchants' => $paidCount, 'due_merchants' => $dueCount, 'suspended' => $suspendedCount];
-        } catch (Throwable $e) {
-            return ['mrr' => 0.0, 'total_merchants' => 0, 'paid_merchants' => 0, 'due_merchants' => 0, 'suspended' => 0];
-        }
+        require_once __DIR__ . '/fast_transient_cache.php';
+        return FastTransientCache::remember('superadmin_billing_overview', 60, function() use ($pdo) {
+            self::ensureSchema($pdo);
+            try {
+                $mrr = (float)$pdo->query("SELECT COALESCE(SUM(monthly_fee), 0) FROM `tenants` WHERE `status` = 'active'")->fetchColumn();
+                $totalTenants = (int)$pdo->query("SELECT COUNT(*) FROM `tenants` WHERE `id` > 1")->fetchColumn();
+                $paidCount = (int)$pdo->query("SELECT COUNT(*) FROM `tenants` WHERE `id` > 1 AND `billing_status` = 'paid'")->fetchColumn();
+                $dueCount = (int)$pdo->query("SELECT COUNT(*) FROM `tenants` WHERE `id` > 1 AND `billing_status` IN ('due', 'overdue')")->fetchColumn();
+                $suspendedCount = (int)$pdo->query("SELECT COUNT(*) FROM `tenants` WHERE `id` > 1 AND (`billing_status` = 'suspended' OR `status` = 'suspended')")->fetchColumn();
+                return ['mrr' => $mrr, 'total_merchants' => $totalTenants, 'paid_merchants' => $paidCount, 'due_merchants' => $dueCount, 'suspended' => $suspendedCount];
+            } catch (Throwable $e) {
+                return ['mrr' => 0.0, 'total_merchants' => 0, 'paid_merchants' => 0, 'due_merchants' => 0, 'suspended' => 0];
+            }
+        });
     }
 
     public static function getTenantsBilling(PDO $pdo, string $filter = 'all'): array
@@ -108,6 +111,8 @@ class PlatformBillingService
 
             $pdo->prepare($upSql)->execute($params);
             $pdo->commit();
+            require_once __DIR__ . '/fast_transient_cache.php';
+            FastTransientCache::forget('superadmin_billing_overview');
             return true;
         } catch (Throwable $e) {
             if ($pdo->inTransaction()) $pdo->rollBack();
@@ -124,7 +129,12 @@ class PlatformBillingService
         try {
             $tenantStatus = ($status === 'suspended') ? 'suspended' : 'active';
             $stmt = $pdo->prepare("UPDATE `tenants` SET `monthly_fee` = ?, `billing_due_date` = ?, `billing_status` = ?, `status` = ? WHERE `id` = ?");
-            return $stmt->execute([$fee, $dueDate ?: null, $status, $tenantStatus, $tenantId]);
+            $ok = $stmt->execute([$fee, $dueDate ?: null, $status, $tenantStatus, $tenantId]);
+            if ($ok) {
+                require_once __DIR__ . '/fast_transient_cache.php';
+                FastTransientCache::forget('superadmin_billing_overview');
+            }
+            return $ok;
         } catch (Throwable $e) {
             error_log('[PlatformBillingService::updateSettings] ' . $e->getMessage());
             return false;
