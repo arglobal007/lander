@@ -35,7 +35,7 @@
         const s = chunk.trim();
         if (s.length < 5) return false;
         if (isPhone(s)) return true;
-        return s.length >= 20 && /[\u0980-\u09FFa-zA-Z]{3,}/.test(s);
+        return isPrice(s) && s.length >= 20 && /[\u0980-\u09FFa-zA-Z]{3,}/.test(s);
     }
 
     function extractInsertedText(previous, next) {
@@ -125,8 +125,9 @@
                 const line = lines[i];
                 const lineHasPhone = isPhone(line);
                 const lineIsNameHeader = NAME_TITLE_RE.test(line.trim());
-                const isNewOrderBoundary = (sawPrice && (lineHasPhone || lineIsNameHeader)) ||
-                    (sawPhone && bodyLineCount >= 2 && lineIsNameHeader);
+                const nextLineHasPhone = (i + 1 < lines.length && isPhone(lines[i + 1]));
+                const isNewOrderBoundary = (sawPrice && (lineHasPhone || shouldPopAsNewOrderStart(line) || nextLineHasPhone)) ||
+                    (sawPhone && bodyLineCount >= 2 && (lineIsNameHeader || nextLineHasPhone));
 
                 if (isNewOrderBoundary && cur.length > 0) {
                     const b = cur.join('\n').trim();

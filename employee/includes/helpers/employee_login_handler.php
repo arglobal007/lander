@@ -74,7 +74,11 @@ function process_employee_login(string $csrfToken, string $sessionKey): array
         $_SESSION['active_tenant_id'] = (int)($employee['tenant_id'] ?? 1);
 
         unset($_SESSION['employee_login_csrf']);
-        lander_redirect('employee/dashboard.php');
+        if (!empty($employee['is_partner']) && (int)$employee['is_partner'] === 1) {
+            lander_redirect('partner/dashboard.php');
+        } else {
+            lander_redirect('employee/dashboard.php');
+        }
     } catch (Throwable $exception) {
         if (defined('APP_LOG_DEBUG') && APP_LOG_DEBUG) {
             error_log('[employee/login.php] ' . $exception->getMessage());

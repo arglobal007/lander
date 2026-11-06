@@ -25,6 +25,11 @@ if ($employeeId <= 0) {
     exit;
 }
 
+if (!empty($employee['is_partner']) && (int)$employee['is_partner'] === 1 && empty($_SESSION['admin_impersonating'])) {
+    header('Location: ../partner/dashboard.php');
+    exit;
+}
+
 if (empty($_SESSION['employee_csrf_token'])) {
     $_SESSION['employee_csrf_token'] = bin2hex(random_bytes(32));
 }
