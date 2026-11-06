@@ -106,7 +106,12 @@ class AbandonedCartService
                 SET `recovery_status` = 'recovered', `recovered_at` = NOW(), `order_id` = ? 
                 WHERE `customer_phone` LIKE ? AND `recovery_status` IN ('abandoned', 'contacted') AND {$tCond}";
         $stmt = $pdo->prepare($sql);
-        return $stmt->execute([$orderId, "%{$cleanPhone}%"]);
+        $ok = $stmt->execute([$orderId, "%{$cleanPhone}%"]);
+        if ($ok) {
+            require_once __DIR__ . '/fast_transient_cache.php';
+            FastTransientCache::forget("abandoned_metrics_t{$targetTenantId}");
+        }
+        return $ok;
     }
 
     public static function getAbandonedCarts(PDO $pdo, string $status = 'all', string $search = '', int $limit = 50, ?int $activeTenantId = null): array
@@ -141,18 +146,29 @@ class AbandonedCartService
         $tid = self::resolveTenantId($activeTenantId); $tCond = self::getTenantClause('', $tid);
         $contactedSql = ($newStatus === 'contacted') ? ", `contacted_at` = NOW()" : ""; $recoveredSql = ($newStatus === 'recovered') ? ", `recovered_at` = NOW()" : "";
         $stmt = $pdo->prepare("UPDATE `abandoned_checkouts` SET `recovery_status` = ? {$contactedSql} {$recoveredSql} WHERE `id` = ? AND {$tCond}");
-        $stmt->execute([$newStatus, $id]); return $stmt->rowCount() > 0;
+        $stmt->execute([$newStatus, $id]);
+        $ok = $stmt->rowCount() > 0;
+        if ($ok) {
+            require_once __DIR__ . '/fast_transient_cache.php';
+            FastTransientCache::forget("abandoned_metrics_t{$tid}");
+        }
+        return $ok;
     }
 
     public static function getMetrics(PDO $pdo, ?int $activeTenantId = null): array {
-        self::ensureSchema($pdo); $tid = self::resolveTenantId($activeTenantId); $tCond = self::getTenantClause('', $tid);
-        $totalAbandoned = (int)$pdo->query("SELECT COUNT(*) FROM `abandoned_checkouts` WHERE `recovery_status` = 'abandoned' AND {$tCond}")->fetchColumn();
-        $recoverableVal = (float)$pdo->query("SELECT COALESCE(SUM(cart_total), 0) FROM `abandoned_checkouts` WHERE `recovery_status` = 'abandoned' AND {$tCond}")->fetchColumn();
-        $totalRecovered = (int)$pdo->query("SELECT COUNT(*) FROM `abandoned_checkouts` WHERE `recovery_status` = 'recovered' AND {$tCond}")->fetchColumn();
-        $recoveredVal   = (float)$pdo->query("SELECT COALESCE(SUM(cart_total), 0) FROM `abandoned_checkouts` WHERE `recovery_status` = 'recovered' AND {$tCond}")->fetchColumn();
-        $totalAll       = (int)$pdo->query("SELECT COUNT(*) FROM `abandoned_checkouts` WHERE {$tCond}")->fetchColumn();
-        $conversionRate = $totalAll > 0 ? round(($totalRecovered / $totalAll) * 100, 1) : 0.0;
-        return ['total_abandoned' => $totalAbandoned, 'recoverable_value' => $recoverableVal, 'total_recovered' => $totalRecovered, 'recovered_value' => $recoveredVal, 'recovery_rate' => $conversionRate, 'tenant_id' => $tid];
+        $tid = self::resolveTenantId($activeTenantId);
+        require_once __DIR__ . '/fast_transient_cache.php';
+        return FastTransientCache::remember("abandoned_metrics_t{$tid}", 30, function() use ($pdo, $tid) {
+            self::ensureSchema($pdo);
+            $tCond = self::getTenantClause('', $tid);
+            $totalAbandoned = (int)$pdo->query("SELECT COUNT(*) FROM `abandoned_checkouts` WHERE `recovery_status` = 'abandoned' AND {$tCond}")->fetchColumn();
+            $recoverableVal = (float)$pdo->query("SELECT COALESCE(SUM(cart_total), 0) FROM `abandoned_checkouts` WHERE `recovery_status` = 'abandoned' AND {$tCond}")->fetchColumn();
+            $totalRecovered = (int)$pdo->query("SELECT COUNT(*) FROM `abandoned_checkouts` WHERE `recovery_status` = 'recovered' AND {$tCond}")->fetchColumn();
+            $recoveredVal   = (float)$pdo->query("SELECT COALESCE(SUM(cart_total), 0) FROM `abandoned_checkouts` WHERE `recovery_status` = 'recovered' AND {$tCond}")->fetchColumn();
+            $totalAll       = (int)$pdo->query("SELECT COUNT(*) FROM `abandoned_checkouts` WHERE {$tCond}")->fetchColumn();
+            $conversionRate = $totalAll > 0 ? round(($totalRecovered / $totalAll) * 100, 1) : 0.0;
+            return ['total_abandoned' => $totalAbandoned, 'recoverable_value' => $recoverableVal, 'total_recovered' => $totalRecovered, 'recovered_value' => $recoveredVal, 'recovery_rate' => $conversionRate, 'tenant_id' => $tid];
+        });
     }
 
     public static function buildRecoveryPitch(array $cart): string

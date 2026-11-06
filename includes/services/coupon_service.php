@@ -34,50 +34,54 @@ class CouponService
 
     public static function getCoupons(PDO $pdo, string $filter = 'all', ?int $activeTenantId = null): array
     {
-        self::ensureSchema($pdo);
         $tenantId = self::resolveTenantId($activeTenantId);
-        $tcCoupon = self::getTenantClause('c', $tenantId);
-        $tcOrder = self::getTenantClause('o', $tenantId);
+        $cacheKey = "coupons_t{$tenantId}_" . $filter;
+        require_once __DIR__ . '/fast_transient_cache.php';
+        return FastTransientCache::remember($cacheKey, 60, function() use ($pdo, $filter, $tenantId) {
+            self::ensureSchema($pdo);
+            $tcCoupon = self::getTenantClause('c', $tenantId);
+            $tcOrder = self::getTenantClause('o', $tenantId);
 
-        $sql = "SELECT c.*, 
-                    COALESCE(SUM(o.discount_amount), 0) AS total_discount_given
-                FROM `coupons` c
-                LEFT JOIN `orders` o ON UPPER(o.coupon_code) = c.code AND {$tcOrder}
-                WHERE c.deleted_at IS NULL AND {$tcCoupon}
-                GROUP BY c.id
-                ORDER BY c.created_at DESC";
+            $sql = "SELECT c.*, 
+                        COALESCE(SUM(o.discount_amount), 0) AS total_discount_given
+                    FROM `coupons` c
+                    LEFT JOIN `orders` o ON UPPER(o.coupon_code) = c.code AND {$tcOrder}
+                    WHERE c.deleted_at IS NULL AND {$tcCoupon}
+                    GROUP BY c.id
+                    ORDER BY c.created_at DESC";
 
-        try {
-            $stmt = $pdo->query($sql);
-            $rows = $stmt ? $stmt->fetchAll(PDO::FETCH_ASSOC) : [];
-        } catch (Throwable $e) {
-            error_log('[CouponService::getCoupons] ' . $e->getMessage());
-            return [];
-        }
+            try {
+                $stmt = $pdo->query($sql);
+                $rows = $stmt ? $stmt->fetchAll(PDO::FETCH_ASSOC) : [];
+            } catch (Throwable $e) {
+                error_log('[CouponService::getCoupons] ' . $e->getMessage());
+                return [];
+            }
 
-        $now = time();
-        $list = [];
-        foreach ($rows as $r) {
-            $isExpired = !empty($r['expires_at']) && strtotime($r['expires_at']) < $now;
-            $isUsedUp = !empty($r['usage_limit']) && (int)$r['used_count'] >= (int)$r['usage_limit'];
-            $isActive = (bool)$r['is_active'];
+            $now = time();
+            $list = [];
+            foreach ($rows as $r) {
+                $isExpired = !empty($r['expires_at']) && strtotime($r['expires_at']) < $now;
+                $isUsedUp = !empty($r['usage_limit']) && (int)$r['used_count'] >= (int)$r['usage_limit'];
+                $isActive = (bool)$r['is_active'];
 
-            $statusKey = match (true) {
-                !$isActive => 'disabled',
-                $isExpired => 'expired',
-                $isUsedUp  => 'used_up',
-                default    => 'active',
-            };
+                $statusKey = match (true) {
+                    !$isActive => 'disabled',
+                    $isExpired => 'expired',
+                    $isUsedUp  => 'used_up',
+                    default    => 'active',
+                };
 
-            if ($filter !== 'all' && $statusKey !== $filter) continue;
+                if ($filter !== 'all' && $statusKey !== $filter) continue;
 
-            $r['status_key'] = $statusKey;
-            $r['is_expired'] = $isExpired;
-            $r['is_used_up'] = $isUsedUp;
-            $list[] = $r;
-        }
+                $r['status_key'] = $statusKey;
+                $r['is_expired'] = $isExpired;
+                $r['is_used_up'] = $isUsedUp;
+                $list[] = $r;
+            }
 
-        return $list;
+            return $list;
+        });
     }
 
     public static function createCoupon(PDO $pdo, array $data, ?int $activeTenantId = null): bool
@@ -105,7 +109,12 @@ class CouponService
         $stmt = $pdo->prepare("INSERT INTO `coupons` 
             (`tenant_id`, `code`, `discount_type`, `discount_value`, `min_order_amount`, `max_discount`, `usage_limit`, `expires_at`)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
-        return $stmt->execute([$tenantId, $code, $type, $val, $minOrder, $maxDiscount, $usageLimit, $expiresAt]);
+        $ok = $stmt->execute([$tenantId, $code, $type, $val, $minOrder, $maxDiscount, $usageLimit, $expiresAt]);
+        if ($ok) {
+            require_once __DIR__ . '/fast_transient_cache.php';
+            FastTransientCache::forgetTenant($tenantId);
+        }
+        return $ok;
     }
 
     public static function toggleActive(PDO $pdo, int $id, ?int $activeTenantId = null): bool
@@ -115,7 +124,12 @@ class CouponService
         $tcCoupon = self::getTenantClause('', $tenantId);
         $stmt = $pdo->prepare("UPDATE `coupons` SET `is_active` = IF(`is_active` = 1, 0, 1) WHERE `id` = ? AND {$tcCoupon}");
         $stmt->execute([$id]);
-        return $stmt->rowCount() > 0;
+        $ok = $stmt->rowCount() > 0;
+        if ($ok) {
+            require_once __DIR__ . '/fast_transient_cache.php';
+            FastTransientCache::forgetTenant($tenantId);
+        }
+        return $ok;
     }
 
     public static function deleteCoupon(PDO $pdo, int $id, ?int $activeTenantId = null): bool
@@ -125,7 +139,12 @@ class CouponService
         $tcCoupon = self::getTenantClause('', $tenantId);
         $stmt = $pdo->prepare("UPDATE `coupons` SET `deleted_at` = NOW() WHERE `id` = ? AND {$tcCoupon}");
         $stmt->execute([$id]);
-        return $stmt->rowCount() > 0;
+        $ok = $stmt->rowCount() > 0;
+        if ($ok) {
+            require_once __DIR__ . '/fast_transient_cache.php';
+            FastTransientCache::forgetTenant($tenantId);
+        }
+        return $ok;
     }
 
     public static function applyCoupon(PDO $pdo, string $code, float $subtotal, ?int $activeTenantId = null): array

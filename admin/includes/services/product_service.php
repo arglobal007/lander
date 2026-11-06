@@ -102,25 +102,28 @@ if (!function_exists('lander_get_product_status_badges')) {
 if (!function_exists('lander_get_admin_products')) {
     function lander_get_admin_products(PDO $pdo, int $tenantId): array
     {
-        $stmt = $pdo->prepare(
-            'SELECT p.id,
-                    p.name,
-                    p.sku,
-                    p.description,
-                    p.price,
-                    p.stock_quantity,
-                    p.status,
-                    p.image_url,
-                    p.size_options,
-                    p.category_id,
-                    c.name AS category_name
-             FROM products p
-             LEFT JOIN categories c ON c.id = p.category_id
-             WHERE p.deleted_at IS NULL AND p.tenant_id = :tenant_id
-             ORDER BY p.created_at DESC'
-        );
-        $stmt->execute(['tenant_id' => $tenantId]);
-        return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        require_once dirname(__DIR__, 2) . '/../includes/services/fast_transient_cache.php';
+        return FastTransientCache::remember("admin_products_t{$tenantId}", 60, function() use ($pdo, $tenantId) {
+            $stmt = $pdo->prepare(
+                'SELECT p.id,
+                        p.name,
+                        p.sku,
+                        p.description,
+                        p.price,
+                        p.stock_quantity,
+                        p.status,
+                        p.image_url,
+                        p.size_options,
+                        p.category_id,
+                        c.name AS category_name
+                 FROM products p
+                 LEFT JOIN categories c ON c.id = p.category_id
+                 WHERE p.deleted_at IS NULL AND p.tenant_id = :tenant_id
+                 ORDER BY p.created_at DESC'
+            );
+            $stmt->execute(['tenant_id' => $tenantId]);
+            return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        });
     }
 }
 

@@ -27,23 +27,26 @@ class CustomerService
         $rawSeg = trim((string)($filters['segment'] ?? 'all'));
         $segmentFilter = ($rawSeg === '') ? 'all' : $rawSeg;
         $search = trim((string)($filters['search'] ?? ''));
-
         $tenantId = (int)($filters['tenant_id'] ?? (function_exists('baby_katha_current_tenant_id') ? baby_katha_current_tenant_id() : 1));
-        $delSql = '';
-        try {
-            require_once dirname(__DIR__) . '/services/trash_service.php';
-            if (class_exists('TrashService') && TrashService::hasDeletedAtColumn($pdo)) {
-                $delSql = ' AND o.deleted_at IS NULL';
-            }
-        } catch (Throwable $e) {}
 
-        if ($tenantId === 1) {
-            $tenantSql = ' AND (o.tenant_id = 1 OR o.tenant_id IS NULL OR o.tenant_id = 0)';
-            $execParams = [];
-        } else {
-            $tenantSql = ' AND o.tenant_id = :tenant_id';
-            $execParams = ['tenant_id' => $tenantId];
-        }
+        $cacheKey = "cust_rfm_t{$tenantId}_" . md5("{$segmentFilter}_{$search}");
+        require_once __DIR__ . '/fast_transient_cache.php';
+        return FastTransientCache::remember($cacheKey, 60, function() use ($pdo, $filters, $segmentFilter, $search, $tenantId) {
+            $delSql = '';
+            try {
+                require_once dirname(__DIR__) . '/services/trash_service.php';
+                if (class_exists('TrashService') && TrashService::hasDeletedAtColumn($pdo)) {
+                    $delSql = ' AND o.deleted_at IS NULL';
+                }
+            } catch (Throwable $e) {}
+
+            if ($tenantId === 1) {
+                $tenantSql = ' AND (o.tenant_id = 1 OR o.tenant_id IS NULL OR o.tenant_id = 0)';
+                $execParams = [];
+            } else {
+                $tenantSql = ' AND o.tenant_id = :tenant_id';
+                $execParams = ['tenant_id' => $tenantId];
+            }
 
         $sql = "SELECT 
                     o.customer_phone,
@@ -157,6 +160,7 @@ class CustomerService
                 'segments' => $segmentCounts,
             ]
         ];
+        });
     }
 
     public static function getCustomerOrders(PDO $pdo, string $phone, ?int $tenantId = null): array

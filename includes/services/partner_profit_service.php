@@ -29,14 +29,17 @@ class PartnerProfitService
 
     public static function calculatePartnerPnL(PDO $pdo, int $employeeId, ?string $startDate = null, ?string $endDate = null, ?int $tenantId = null): array
     {
-        self::ensureSchema($pdo);
-        require_once __DIR__ . '/partner_deal_service.php';
-
-        $partner = self::getPartner($pdo, $employeeId);
         $startDate = $startDate ?: date('Y-m-01');
         $endDate = $endDate ?: date('Y-m-d');
-        $startDt = $startDate . ' 00:00:00';
-        $endDt = $endDate . ' 23:59:59';
+        $cacheKey = "partner_pnl_p{$employeeId}_" . md5("{$startDate}_{$endDate}_{$tenantId}");
+        require_once __DIR__ . '/fast_transient_cache.php';
+        return FastTransientCache::remember($cacheKey, 30, function() use ($pdo, $employeeId, $startDate, $endDate, $tenantId) {
+            self::ensureSchema($pdo);
+            require_once __DIR__ . '/partner_deal_service.php';
+
+            $partner = self::getPartner($pdo, $employeeId);
+            $startDt = $startDate . ' 00:00:00';
+            $endDt = $endDate . ' 23:59:59';
 
         // Time-stamped deal resolution: guarantees retrospective historical immutability
         $sharePct = PartnerDealService::getActiveProfitSharePct($pdo, $employeeId, $endDate);
@@ -205,6 +208,7 @@ class PartnerProfitService
             'assigned_landing_pages'  => PartnerDealService::getAssignedLandingPages($pdo, $employeeId),
             'deal_history'            => PartnerDealService::getDealHistory($pdo, $employeeId),
         ];
+        });
     }
 
     public static function getTeamMembers(PDO $pdo, int $partnerId): array

@@ -151,6 +151,9 @@ function baby_katha_handle_product_actions(
             }
 
             $pdo->commit();
+            require_once __DIR__ . '/../../../../includes/services/fast_transient_cache.php';
+            FastTransientCache::forget("admin_products_t{$currentTenantId}");
+            FastTransientCache::forget("inventory_kpis_t{$currentTenantId}");
             baby_katha_set_flash('products', $message, 'success');
         } catch (Throwable $e) {
             if ($pdo->inTransaction()) {

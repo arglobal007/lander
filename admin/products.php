@@ -73,7 +73,8 @@ require_once __DIR__ . '/includes/components/product_modals.php';
         baseUrl: <?php echo json_encode(rtrim(BASE_URL, '/')); ?>
     };
 </script>
-<script src="<?php echo rtrim(BASE_URL, '/'); ?>/admin/assets/js/admin_products.js?v=<?php echo file_exists(__DIR__ . '/assets/js/admin_products.js') ? filemtime(__DIR__ . '/assets/js/admin_products.js') : time(); ?>"></script>
+<?php $appVer = defined('BABY_KATHA_APP_VER') ? BABY_KATHA_APP_VER : (string)time(); ?>
+<script src="<?php echo rtrim(BASE_URL, '/'); ?>/admin/assets/js/admin_products.js?v=<?= htmlspecialchars($appVer) ?>"></script>
 
 <?php
 require_once __DIR__ . '/includes/footer.php';

@@ -47,54 +47,58 @@ class MarketingRoiService
 
     public static function getRoiSummary(PDO $pdo, string $from, string $to, ?int $empId = null, ?string $channelType = null, ?int $tenantId = null): array
     {
-        self::ensureSchema($pdo);
         $tid = self::resolveTenantId($tenantId);
-        $summary = [
-            'total_spend' => 0.0, 'total_spend_usd' => 0.0, 'gross_revenue' => 0.0, 'delivered_rev' => 0.0,
-            'total_orders' => 0, 'delivered_orders' => 0, 'roas' => 0.0, 'cpa' => 0.0, 'aov' => 0.0, 'unique_buyers' => 0
-        ];
-        try {
-            $w = self::getTenantClause('', $tid) . " AND spend_date BETWEEN :f AND :to";
-            $p = [':f' => $from, ':to' => $to];
-            if ($empId !== null && $empId > 0) { $w .= " AND employee_id = :emp"; $p[':emp'] = $empId; }
-            if (!empty($channelType)) { $w .= " AND channel_type = :ct"; $p[':ct'] = $channelType; }
+        $cacheKey = "mkt_roi_t{$tid}_" . md5("{$from}_{$to}_{$empId}_{$channelType}");
+        require_once __DIR__ . '/fast_transient_cache.php';
+        return FastTransientCache::remember($cacheKey, 30, function() use ($pdo, $from, $to, $empId, $channelType, $tid) {
+            self::ensureSchema($pdo);
+            $summary = [
+                'total_spend' => 0.0, 'total_spend_usd' => 0.0, 'gross_revenue' => 0.0, 'delivered_rev' => 0.0,
+                'total_orders' => 0, 'delivered_orders' => 0, 'roas' => 0.0, 'cpa' => 0.0, 'aov' => 0.0, 'unique_buyers' => 0
+            ];
+            try {
+                $w = self::getTenantClause('', $tid) . " AND spend_date BETWEEN :f AND :to";
+                $p = [':f' => $from, ':to' => $to];
+                if ($empId !== null && $empId > 0) { $w .= " AND employee_id = :emp"; $p[':emp'] = $empId; }
+                if (!empty($channelType)) { $w .= " AND channel_type = :ct"; $p[':ct'] = $channelType; }
 
-            $sp = $pdo->prepare("SELECT SUM(amount) as bdt, SUM(amount_usd) as usd FROM ad_spend_entries WHERE {$w}");
-            $sp->execute($p);
-            $spRow = $sp->fetch(PDO::FETCH_ASSOC) ?: [];
-            $summary['total_spend'] = (float)($spRow['bdt'] ?? 0.0);
-            $summary['total_spend_usd'] = (float)($spRow['usd'] ?? 0.0);
+                $sp = $pdo->prepare("SELECT SUM(amount) as bdt, SUM(amount_usd) as usd FROM ad_spend_entries WHERE {$w}");
+                $sp->execute($p);
+                $spRow = $sp->fetch(PDO::FETCH_ASSOC) ?: [];
+                $summary['total_spend'] = (float)($spRow['bdt'] ?? 0.0);
+                $summary['total_spend_usd'] = (float)($spRow['usd'] ?? 0.0);
 
-            $ow = self::getTenantClause('o', $tid) . " AND DATE(o.order_date) BETWEEN :f AND :to";
-            $op = [':f' => $from, ':to' => $to];
-            if ($empId !== null && $empId > 0) { $ow .= " AND o.assigned_employee_id = :emp"; $op[':emp'] = $empId; }
+                $ow = self::getTenantClause('o', $tid) . " AND DATE(o.order_date) BETWEEN :f AND :to";
+                $op = [':f' => $from, ':to' => $to];
+                if ($empId !== null && $empId > 0) { $ow .= " AND o.assigned_employee_id = :emp"; $op[':emp'] = $empId; }
 
-            $ord = $pdo->prepare("SELECT COUNT(*) AS total_orders, SUM(o.total_amount) AS gross_revenue,
-                                         SUM(CASE WHEN LOWER(o.status) IN ('delivered', 'complete', 'completed') THEN 1 ELSE 0 END) AS delivered_orders,
-                                         SUM(CASE WHEN LOWER(o.status) IN ('delivered', 'complete', 'completed') THEN o.total_amount ELSE 0 END) AS delivered_rev,
-                                         COUNT(DISTINCT o.customer_phone) AS unique_buyers
-                                  FROM orders o WHERE {$ow}");
-            $ord->execute($op);
-            $oRow = $ord->fetch(PDO::FETCH_ASSOC) ?: [];
+                $ord = $pdo->prepare("SELECT COUNT(*) AS total_orders, SUM(o.total_amount) AS gross_revenue,
+                                             SUM(CASE WHEN LOWER(o.status) IN ('delivered', 'complete', 'completed') THEN 1 ELSE 0 END) AS delivered_orders,
+                                             SUM(CASE WHEN LOWER(o.status) IN ('delivered', 'complete', 'completed') THEN o.total_amount ELSE 0 END) AS delivered_rev,
+                                             COUNT(DISTINCT o.customer_phone) AS unique_buyers
+                                      FROM orders o WHERE {$ow}");
+                $ord->execute($op);
+                $oRow = $ord->fetch(PDO::FETCH_ASSOC) ?: [];
 
-            $summary['total_orders'] = (int)($oRow['total_orders'] ?? 0);
-            $summary['gross_revenue'] = (float)($oRow['gross_revenue'] ?? 0.0);
-            $summary['delivered_orders'] = (int)($oRow['delivered_orders'] ?? 0);
-            $summary['delivered_rev'] = (float)($oRow['delivered_rev'] ?? 0.0);
-            $summary['unique_buyers'] = (int)($oRow['unique_buyers'] ?? 0);
+                $summary['total_orders'] = (int)($oRow['total_orders'] ?? 0);
+                $summary['gross_revenue'] = (float)($oRow['gross_revenue'] ?? 0.0);
+                $summary['delivered_orders'] = (int)($oRow['delivered_orders'] ?? 0);
+                $summary['delivered_rev'] = (float)($oRow['delivered_rev'] ?? 0.0);
+                $summary['unique_buyers'] = (int)($oRow['unique_buyers'] ?? 0);
 
-            if ($summary['total_spend'] > 0) {
-                $summary['roas'] = round($summary['gross_revenue'] / $summary['total_spend'], 2);
-                $cpaDiv = $summary['delivered_orders'] > 0 ? $summary['delivered_orders'] : max(1, $summary['total_orders']);
-                $summary['cpa'] = round($summary['total_spend'] / $cpaDiv, 2);
+                if ($summary['total_spend'] > 0) {
+                    $summary['roas'] = round($summary['gross_revenue'] / $summary['total_spend'], 2);
+                    $cpaDiv = $summary['delivered_orders'] > 0 ? $summary['delivered_orders'] : max(1, $summary['total_orders']);
+                    $summary['cpa'] = round($summary['total_spend'] / $cpaDiv, 2);
+                }
+                if ($summary['total_orders'] > 0) {
+                    $summary['aov'] = round($summary['gross_revenue'] / $summary['total_orders'], 2);
+                }
+            } catch (Throwable $e) {
+                error_log('[MarketingRoiService::getRoiSummary] ' . $e->getMessage());
             }
-            if ($summary['total_orders'] > 0) {
-                $summary['aov'] = round($summary['gross_revenue'] / $summary['total_orders'], 2);
-            }
-        } catch (Throwable $e) {
-            error_log('[MarketingRoiService::getRoiSummary] ' . $e->getMessage());
-        }
-        return $summary;
+            return $summary;
+        });
     }
 
     public static function getDailyBreakdown(PDO $pdo, string $from, string $to, ?int $empId = null, ?int $tenantId = null): array
@@ -138,13 +142,23 @@ class MarketingRoiService
     public static function logSpend(PDO $pdo, array $data, string $actorName, ?int $tenantId = null): array
     {
         require_once __DIR__ . '/marketing_roi_recorder.php';
-        return MarketingRoiRecorder::logSpend($pdo, $data, $actorName, $tenantId);
+        $res = MarketingRoiRecorder::logSpend($pdo, $data, $actorName, $tenantId);
+        if (!empty($res['success'])) {
+            require_once __DIR__ . '/fast_transient_cache.php';
+            FastTransientCache::forgetTenant($tenantId ?? 1);
+        }
+        return $res;
     }
 
     public static function deleteSpend(PDO $pdo, int $id, ?string $batchId = null, ?int $tenantId = null): array
     {
         require_once __DIR__ . '/marketing_roi_recorder.php';
-        return MarketingRoiRecorder::deleteSpend($pdo, $id, $batchId, $tenantId);
+        $res = MarketingRoiRecorder::deleteSpend($pdo, $id, $batchId, $tenantId);
+        if (!empty($res['success'])) {
+            require_once __DIR__ . '/fast_transient_cache.php';
+            FastTransientCache::forgetTenant($tenantId ?? 1);
+        }
+        return $res;
     }
 }
 
