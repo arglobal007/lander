@@ -63,7 +63,8 @@ require_once __DIR__ . '/includes/header.php';
     };
     window.INITIAL_MERCHANT_DATA = <?php echo json_encode($initialSnapshot, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
 </script>
-<script src="../assets/js/courier_merchant_modals.js?v=<?php echo time(); ?>"></script>
-<script src="../assets/js/courier_merchant.js?v=<?php echo time(); ?>"></script>
+<?php $appVer = defined('BABY_KATHA_APP_VER') ? BABY_KATHA_APP_VER : (string)time(); ?>
+<script src="../assets/js/courier_merchant_modals.js?v=<?= $appVer ?>"></script>
+<script src="../assets/js/courier_merchant.js?v=<?= $appVer ?>"></script>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

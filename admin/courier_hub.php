@@ -37,10 +37,11 @@ require_once __DIR__ . '/includes/header.php';
         'tenant_id' => $activeTenantId,
     ], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
 </script>
-<script src="../assets/js/modules/courier_hub_diagnostics.js?v=<?php echo time(); ?>"></script>
-<script src="../assets/js/courier_hub_helpers.js?v=<?php echo time(); ?>"></script>
-<script src="../assets/js/modules/courier_hub_renderer.js?v=<?php echo time(); ?>"></script>
-<script src="../assets/js/modules/courier_hub_breakdown.js?v=<?php echo time(); ?>"></script>
-<script src="../assets/js/courier_hub.js?v=<?php echo time(); ?>"></script>
+<?php $appVer = defined('BABY_KATHA_APP_VER') ? BABY_KATHA_APP_VER : (string)time(); ?>
+<script src="../assets/js/modules/courier_hub_diagnostics.js?v=<?= $appVer ?>"></script>
+<script src="../assets/js/courier_hub_helpers.js?v=<?= $appVer ?>"></script>
+<script src="../assets/js/modules/courier_hub_renderer.js?v=<?= $appVer ?>"></script>
+<script src="../assets/js/modules/courier_hub_breakdown.js?v=<?= $appVer ?>"></script>
+<script src="../assets/js/courier_hub.js?v=<?= $appVer ?>"></script>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

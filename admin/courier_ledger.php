@@ -46,5 +46,6 @@ require_once __DIR__ . '/includes/header.php';
     <?php require_once __DIR__ . '/includes/components/courier_ledger_view.php'; ?>
 </div>
 
-<script src="../assets/js/courier_ledger.js?v=<?php echo time(); ?>"></script>
+<?php $appVer = defined('BABY_KATHA_APP_VER') ? BABY_KATHA_APP_VER : (string)time(); ?>
+<script src="../assets/js/courier_ledger.js?v=<?= $appVer ?>"></script>
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

@@ -113,8 +113,9 @@ require_once __DIR__ . '/includes/header.php';
     <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/DCciUFLI7U7717LAkrhNPtu4EtDCiBz+3AeykMKYPP7r+AMg0pg8/uv4AyDSmDz+6/gDIMKYPP7r+AMg0p" type="audio/wav">
 </audio>
 
-<script src="../assets/js/facebook_hub.js?v=<?= time() ?>"></script>
-<script src="../assets/js/facebook_hub_ai.js?v=<?= time() ?>"></script>
-<script src="../assets/js/meta_token_manager.js?v=<?= time() ?>"></script>
+<?php $appVer = defined('BABY_KATHA_APP_VER') ? BABY_KATHA_APP_VER : (string)time(); ?>
+<script src="../assets/js/facebook_hub.js?v=<?= $appVer ?>"></script>
+<script src="../assets/js/facebook_hub_ai.js?v=<?= $appVer ?>"></script>
+<script src="../assets/js/meta_token_manager.js?v=<?= $appVer ?>"></script>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

@@ -46,15 +46,16 @@ require_once __DIR__ . '/includes/header.php';
     <?php require_once __DIR__ . '/includes/components/courier_entry_view.php'; ?>
 </div>
 
-<script src="../assets/js/modules/bd_geo_intelligence.js?v=<?php echo time(); ?>"></script>
-<script src="../assets/js/modules/courier_parser_regex_helper.js?v=<?php echo time(); ?>"></script>
-<script src="../assets/js/modules/courier_bulk_deterministic_parser.js?v=<?php echo time(); ?>"></script>
-<script src="../assets/js/modules/bulk_order_splitter.js?v=<?php echo time(); ?>"></script>
-<script src="../assets/js/modules/courier_fix_wizard.js?v=<?php echo time(); ?>"></script>
-<script src="../assets/js/modules/courier_location_matcher.js?v=<?php echo time(); ?>"></script>
-<script src="../assets/js/courier_location_cascader.js?v=<?php echo time(); ?>"></script>
-<script src="../assets/js/modules/courier_ai_radar_badges.js?v=<?php echo time(); ?>"></script>
-<script src="../assets/js/modules/courier_fb_combobox.js?v=<?php echo time(); ?>"></script>
-<script src="../assets/js/courier_ai_parser.js?v=<?php echo time(); ?>"></script>
-<script src="../assets/js/courier_entry.js?v=<?php echo time(); ?>"></script>
+<?php $appVer = defined('BABY_KATHA_APP_VER') ? BABY_KATHA_APP_VER : (string)time(); ?>
+<script src="../assets/js/modules/bd_geo_intelligence.js?v=<?= $appVer ?>"></script>
+<script src="../assets/js/modules/courier_parser_regex_helper.js?v=<?= $appVer ?>"></script>
+<script src="../assets/js/modules/courier_bulk_deterministic_parser.js?v=<?= $appVer ?>"></script>
+<script src="../assets/js/modules/bulk_order_splitter.js?v=<?= $appVer ?>"></script>
+<script src="../assets/js/modules/courier_fix_wizard.js?v=<?= $appVer ?>"></script>
+<script src="../assets/js/modules/courier_location_matcher.js?v=<?= $appVer ?>"></script>
+<script src="../assets/js/courier_location_cascader.js?v=<?= $appVer ?>"></script>
+<script src="../assets/js/modules/courier_ai_radar_badges.js?v=<?= $appVer ?>"></script>
+<script src="../assets/js/modules/courier_fb_combobox.js?v=<?= $appVer ?>"></script>
+<script src="../assets/js/courier_ai_parser.js?v=<?= $appVer ?>"></script>
+<script src="../assets/js/courier_entry.js?v=<?= $appVer ?>"></script>
 <?php require_once __DIR__ . '/includes/footer.php'; ?>
