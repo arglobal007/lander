@@ -228,7 +228,12 @@
         window.addEventListener('order:created', () => turboCache.clear());
 
         if (window.OrderSyncBus && typeof window.OrderSyncBus.subscribe === 'function') {
-            window.OrderSyncBus.subscribe('order_status_changed', () => turboCache.clear());
+            window.OrderSyncBus.subscribe((evt) => {
+                turboCache.clear();
+                if ((evt?.type === 'order_created' || evt?.type === 'order.created' || evt?.type === 'order_status_changed') && !document.hidden) {
+                    navigateTo(window.location.href, false);
+                }
+            });
         }
 
         // Immediately cleanse address bar of stray ?ajax=1 if employee refreshed directly from an old URL
