@@ -33,7 +33,7 @@
     const NOTE_HINT_RE = /(বিকাশ|নগদ|রকেট|অগ্রিম|পেমেন্ট|পেইড|পরিশোধ|bkash|nagad|rocket|advance|paid|payment|কালার|রঙ|রং(?!পুর)|সাইজ|পছন্দ|কাছাকাছি|দিতে পার|না থাকলে|অফিস\s*(?:টাইম|সময়)|office\s*(?:time|hour)|ডেলিভারি|delivery|কল\s*(?:কর|দিবেন)|call\s*(?:before|first)|ফোন\s*(?:কর|দিবেন)|সাবধানে)/i;
 
     const EN_PROD_RE = '(?:\\b(?:pcs?|pis|piece|pieces|pack|packet|packs|set|combo|box|bottle|jar|size|pant|pants|diaper|daiper|diper|daipar|dayaper|dp|napkin|oil|cream|soap|shampoo|serum|lotion|powder|tshirt|shirt|panjabi|saree|kurti|honey|pillow|balis|methi|gain|iqra|book|blanket|bed|sheet|bedsheet)\\b|\\b\\d+\\s*(?:kg|gm|gram|ml|ltr)\\b)';
-    const BN_PROD_WORDS = 'পিস|পিসিস|সাইজ|সেট|কম্বো|তেল|ক্রিম|সাবান|প্যান্ট|ডায়াপার|ডায়াপার|ডায়পার|ডিপি|বালিশ|মধু|শাড়ি|পাঞ্জাবি|মেথি|গেইন|ইকরা|বই|কম্বল|বেডশিট|চাদর|বেড|মশারি|প্রোডাক্ট|পণ্য|আইটেম';
+    const BN_PROD_WORDS = 'পিস|পিসিস|সেট|কম্বো|তেল|ক্রিম|সাবান|প্যান্ট|ডায়াপার|ডায়াপার|ডায়পার|ডিপি|বালিশ|মধু|শাড়ি|পাঞ্জাবি|মেথি|গেইন|ইকরা|বই|কম্বল|ব্ল্যাংকেট|ব্লাঙ্কেট|কাথা|কাঁথা|বেডশিট|চাদর|বেড|মশারি|প্রোডাক্ট|পণ্য|আইটেম';
     const BN_CLASSIFIERS = '(?:[০-৯0-9]+\\s*)?(?:টা|টি)';
     const BOUNDARY_PRE = '(?:^|[^a-zA-Z0-9\\u0980-\\u09FF])';
     const BOUNDARY_POST = '(?=[^a-zA-Z0-9\\u0980-\\u09FF]|$)';
@@ -47,10 +47,8 @@
 
     function looksLikeAddress(line) {
         if (!line) return false;
-        if (ADDRESS_HINTS_EN.test(line) || ADDRESS_HINTS_BN.test(line)) return true;
-        if (Geo && Geo.resolveLocation && Geo.resolveLocation(line).matched) return true;
-        if ((line.match(/,/g) || []).length >= 2) return true;
-        return line.length >= 25 && !/@/.test(line) && extractPhones(line).length === 0 && extractAmount(line) === null;
+        if (ADDRESS_HINTS_EN.test(line) || ADDRESS_HINTS_BN.test(line) || (Geo?.resolveLocation?.(line)?.matched)) return true;
+        return ((line.match(/,/g) || []).length >= 2) || (line.length >= 25 && !/@/.test(line) && extractPhones(line).length === 0 && extractAmount(line) === null);
     }
 
     function looksLikeName(line) {
@@ -202,14 +200,14 @@
             }
 
             if (extractAmount(l) !== null || extractBareAmount(l) !== null) continue;
+            if (PRODUCT_LINE_RE.test(l) && !/^\s*(?:size|সাইজ)\s*[:：=\-]/i.test(l)) {
+                if (!product) product = l; else noteParts.push(l);
+                continue;
+            }
             if (size && (l.includes(size) || size.includes(l))) continue;
             if (Helper.extractMultiSize && Helper.extractMultiSize(l)) continue;
             if (/^\s*(?:size|সাইজ)\s*[:：=\-]/i.test(l)) continue;
             if (NOTE_LINE_RE.test(l) || NOTE_HINT_RE.test(l)) { noteParts.push(l); continue; }
-            if (PRODUCT_LINE_RE.test(l)) {
-                if (!product) product = l; else noteParts.push(l);
-                continue;
-            }
             if (looksLikeAddress(l)) {
                 addressParts.push(stripLocationLabel(l));
                 continue;

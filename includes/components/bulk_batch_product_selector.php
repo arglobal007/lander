@@ -16,11 +16,11 @@ declare(strict_types=1);
                 <i class="fa-solid fa-box-open text-sm"></i>
             </div>
             <div class="min-w-0">
-                <span class="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1">
+                <span class="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
                     <span>ব্যাচ প্রোডাক্ট সিলেকশন</span>
-                    <span class="text-rose-500 font-black">*</span>
+                    <span class="text-[10px] px-2 py-0.5 rounded-full font-extrabold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">অটো-ডিটেক্ট মোড সক্রিয়</span>
                 </span>
-                <p class="text-[11px] text-slate-500 dark:text-slate-400">কমপক্ষে ১টি Product select করা বাধ্যতামূলক — ছবি ও স্টক দেখে বেছে নিন।</p>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">অপশনাল: খালি রাখলে WhatsApp মেসেজ থেকে স্বয়ংক্রিয়ভাবে প্রোডাক্ট কাউন্ট হবে। চাইলে ফিক্সড পণ্য যোগ করতে পারেন।</p>
             </div>
         </div>
         <button type="button" onclick="BulkBatchProducts.openProductPicker(0)" class="h-8 px-3.5 rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold flex items-center gap-1.5 transition active:scale-95 shadow-xs">
@@ -33,10 +33,14 @@ declare(strict_types=1);
         <!-- Injected dynamically by JS -->
     </div>
 
-    <!-- Empty State -->
-    <p id="batchProductEmptyHint" class="hidden text-xs text-center py-2 text-rose-500 font-semibold">
-        ⚠ Product add করুন — Save করার আগে কমপক্ষে ১টি পণ্য নির্বাচন বাধ্যতামূলক
-    </p>
+    <!-- Empty State / Auto-Detect Guidance -->
+    <div id="batchProductEmptyHint" class="p-3 rounded-xl bg-orange-50/70 dark:bg-slate-800/60 border border-orange-200 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-200 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+            <i class="fa-solid fa-wand-magic-sparkles text-amber-500 text-sm shrink-0"></i>
+            <span><strong>স্মার্ট অটো-ডিটেক্ট মোড:</strong> ৫০০ অর্ডার একবারে পেস্ট করুন—মেসেজের নাম, সাইজ ও দাম অনুযায়ী প্রতিটি পণ্যের অর্ডার স্বয়ংক্রিয়ভাবে কাউন্ট হবে।</span>
+        </div>
+        <button type="button" onclick="BulkBatchProducts.openProductPicker(0)" class="text-[11px] font-bold text-orange-600 dark:text-orange-400 hover:underline shrink-0">+ ফিক্সড পণ্য বাছুন</button>
+    </div>
 
     <!-- Footer Summary -->
     <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">

@@ -65,7 +65,7 @@
     function syncWithBatchConfig() {
         const total = getTotal();
         const totEl = document.getElementById('batchProductTotalPerParcel');
-        if (totEl) totEl.textContent = `৳${total.toLocaleString()}`;
+        if (totEl) totEl.textContent = rows.length > 0 ? `৳${total.toLocaleString()}` : 'অটো-ডিটেক্ট মোড (Auto)';
         const emptyEl = document.getElementById('batchProductEmptyHint');
         if (emptyEl) emptyEl.classList.toggle('hidden', rows.length > 0);
 
@@ -268,10 +268,8 @@
     }
 
     function init() {
-        const inv = getInventory();
-        if (rows.length === 0 && inv.length > 0) {
-            addRow(inv[0].id);
-        }
+        render();
+        syncWithBatchConfig();
     }
 
     return {

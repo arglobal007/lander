@@ -59,27 +59,42 @@ function autoSeparateMegaPaste() {
     } else showWizardToast('১টি অর্ডার বা ইতিমধ্যে আলাদা করা রয়েছে');
 }
 
-const BANGLISH_PROD_MAP = {
-    'balis': ['বালিশ', 'pillow'], 'diaper': ['ডায়াপার', 'ডায়াপার', 'ডায়পার', 'diaper', 'daiper', 'প্যান্ট', 'dp'],
-    'katha': ['কাথা', 'কাঁথা'], 'oil': ['তেল', 'oil'], 'honey': ['মধু', 'honey'], 'methi': ['মেথি', 'methi'], 'gain': ['গেইন', 'gain master'],
-    'iqra': ['ইকরা', 'iqra'], 'book': ['বই', 'book'], 'blanket': ['কম্বল', 'blanket'], 'sheet': ['চাদর', 'bedsheet', 'বেডশিট'], 'pant': ['প্যান্ট', 'diaper']
-};
 
-function resolveBilingualProduct(rawProd, rawNote, prods, rawAmount = 0) {
+function resolveBilingualProduct(rawProd, rawNote, prods, rawAmount = 0, rawQty = 1) {
     if (!prods || !prods.length) return null;
-    const prodLower = (rawProd || '').toLowerCase(), combined = (prodLower + ' ' + (rawNote || '')).toLowerCase();
-    if (!combined.trim() && !(rawAmount > 0)) return null;
+    const prodLower = (rawProd || '').toLowerCase().trim(), combined = (prodLower + ' ' + (rawNote || '')).toLowerCase().trim();
+    if (!combined) return null;
     let bestProd = null, bestScore = 0;
+    const isBaton = /বাটন|button|baton/i.test(combined), isPant = /প্যান্ট|pant|dp/i.test(combined) && !isBaton;
+    const isDiaper = /ডায়াপার|ডায়াপার|ডায়পার|diaper|daiper|dp/i.test(combined);
+    const pieceMatch = combined.match(/([১-৬1-6])\s*(?:পিস|pis|pcs|টি|টা)/i);
+    const pc = pieceMatch ? pieceMatch[1] : (rawQty > 1 ? String(rawQty) : null);
+    const enPc = pc ? ({'১':'1','২':'2','৩':'3','৪':'4','৫':'5','৬':'6'}[pc] || pc) : null;
+
     for (const p of prods) {
-        const pLower = p.name.toLowerCase(); let score = 0;
-        if (pLower.includes(prodLower) || (prodLower.length > 3 && prodLower.includes(pLower))) score += 15;
-        if (rawAmount > 0 && Math.abs((parseFloat(p.price) || 0) - rawAmount) < 1) score += 20;
-        Object.entries(BANGLISH_PROD_MAP).forEach(([k, words]) => {
-            if (combined.includes(k) && words.some(w => pLower.includes(w))) score += 10;
-        });
-        if (score > bestScore) { bestScore = score; bestProd = p; }
+        const pLower = p.name.toLowerCase();
+        let score = 0, hasKw = false;
+        if (prodLower.length >= 2 && !/^(?:কোনো|নাই|অর্ডার|পার্সেল|কাস্টমার)$/.test(prodLower)) {
+            if (pLower.includes(prodLower) || (prodLower.length > 3 && prodLower.includes(pLower))) { score += 25; hasKw = true; }
+            prodLower.split(/[\s,;।()/-]+/).forEach(t => { if (t.length >= 2 && pLower.includes(t)) { score += 8; hasKw = true; } });
+        }
+        if (isBaton && /বাটন/i.test(pLower)) { score += 30; hasKw = true; }
+        if (isBaton && /প্যান্ট/i.test(pLower)) score -= 30;
+        if (isPant && /প্যান্ট/i.test(pLower)) { score += 30; hasKw = true; }
+        if (isPant && /বাটন/i.test(pLower)) score -= 30;
+        if (isDiaper && /ডায়াপার|ডায়াপার/i.test(pLower)) { score += 20; hasKw = true; }
+        if (enPc && (pLower.includes(enPc + ' পিস') || pLower.includes(pc + ' পিস'))) { score += 30; hasKw = true; }
+        if (rawAmount > 0) {
+            const diff = Math.abs((parseFloat(p.price) || 0) - rawAmount);
+            if (diff < 2) score += hasKw ? 25 : 10;
+            else if (diff < 50) score += hasKw ? 10 : 5;
+        }
+        if (/কম্বল|blanket|ব্ল্যাংকেট/i.test(combined) && /কম্বল|blanket|ব্ল্যাংকেট/i.test(pLower)) { score += 35; hasKw = true; }
+        if (/বালিশ|pillow|balis/i.test(combined) && /বালিশ|pillow/i.test(pLower)) { score += 35; hasKw = true; }
+        if (/চাদর|bedsheet/i.test(combined) && /চাদর|bedsheet/i.test(pLower)) { score += 35; hasKw = true; }
+        if (score > bestScore && hasKw) { bestScore = score; bestProd = p; }
     }
-    return bestScore >= 5 ? bestProd : null;
+    return bestScore >= 20 ? bestProd : null;
 }
 if (typeof window !== 'undefined') { window.resolveBilingualProduct = resolveBilingualProduct; }
 
@@ -142,12 +157,11 @@ function parseMegaBatch() {
         parsed.rows.forEach(r => { if (r.customer_phone) phoneFreq[r.customer_phone] = (phoneFreq[r.customer_phone] || 0) + 1; });
 
         parsedBatchRows = parsed.rows.map((r, idx) => {
-            let pId = 0, pName = '', m = resolveBilingualProduct(r.product_name, r.note, prods, r.amount);
+            let pId = 0, pName = '', m = resolveBilingualProduct(r.product_name, r.note, prods, r.amount, r.quantity);
             if (m) { pId = m.id; pName = m.name; }
             else if (r.product_name && (m = prods.find(p => p.name.toLowerCase().includes(r.product_name.toLowerCase()) || r.product_name.toLowerCase().includes(p.name.toLowerCase())))) { pId = m.id; pName = m.name; }
             else if (primaryBatchProd && primaryBatchProd.product_id) { pId = primaryBatchProd.product_id; pName = defProd?.name || ''; }
             else if (cfg.default_product_id) { pId = cfg.default_product_id; pName = defProd?.name || ''; }
-            else if (prods.length === 1) { pId = prods[0].id; pName = prods[0].name; }
 
             const unitPrice = pId ? (parseFloat(prods.find(p => p.id == pId)?.price) || 0) : defPrice;
             const finalAmt = (batchTotal > 0 && (!r.amount || r.amount <= 0)) ? batchTotal : ((r.amount && r.amount > 0) ? r.amount : (unitPrice > 0 ? unitPrice * (r.quantity || 1) : 0));
