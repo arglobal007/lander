@@ -92,9 +92,9 @@ $tenantStores = $canSwitchStores ? [
     <?php require_once __DIR__ . '/../../includes/components/pwa_meta.php'; ?>
     <link rel="stylesheet" href="/assets/css/tailwind.prod.css?v=<?= (string)(file_exists(__DIR__ . '/../../assets/css/tailwind.prod.css') ? filemtime(__DIR__ . '/../../assets/css/tailwind.prod.css') : time()) ?>">
     <script defer src="/assets/vendor/alpinejs/alpine.min.js?v=3.14.8"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" media="print" onload="this.media='all'" />
     <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     <link rel="stylesheet" href="/assets/css/vip_theme.css?v=<?= (string)(file_exists(__DIR__ . '/../../assets/css/vip_theme.css') ? filemtime(__DIR__ . '/../../assets/css/vip_theme.css') : time()) ?>">
     <link rel="stylesheet" href="/assets/css/vip_premium_polish.css?v=<?= (string)(file_exists(__DIR__ . '/../../assets/css/vip_premium_polish.css') ? filemtime(__DIR__ . '/../../assets/css/vip_premium_polish.css') : time()) ?>">
     <script src="/assets/js/vip_theme_engine.js?v=<?= (string)(file_exists(__DIR__ . '/../../assets/js/vip_theme_engine.js') ? filemtime(__DIR__ . '/../../assets/js/vip_theme_engine.js') : time()) ?>"></script>

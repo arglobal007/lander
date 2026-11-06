@@ -30,8 +30,6 @@ if (session_status() === PHP_SESSION_ACTIVE) {
 }
 
 $pdo = baby_katha_db();
-require_once __DIR__ . '/../includes/services/autonomous_sync_worker.php';
-AutonomousSyncWorker::sweepIfNeeded($pdo);
 require_once __DIR__ . '/includes/services/employee_order_service.php';
 $orderService = new EmployeeOrderService($pdo, $employeeId);
 
@@ -67,10 +65,11 @@ $stats = $orderService->getStats($landingPageFilter);
 $orderResult = $orderService->getOrders($filters, $currentPage, $perPage);
 
 require_once __DIR__ . '/../includes/services/employee_performance_service.php';
+require_once __DIR__ . '/../includes/services/fast_transient_cache.php';
 $assignedPageIds = array_column($landingPages, 'id');
 $empTenantId = $orderService->getTenantId();
-$perfMetrics = EmployeePerformanceService::getMyDailyMetrics($pdo, $employeeId, $assignedPageIds, $empTenantId);
-$leaderboard = EmployeePerformanceService::getLeaderboard($pdo, 5, $empTenantId);
+$perfMetrics = FastTransientCache::remember("emp_perf_{$employeeId}_{$empTenantId}", 45, fn() => EmployeePerformanceService::getMyDailyMetrics($pdo, $employeeId, $assignedPageIds, $empTenantId));
+$leaderboard = FastTransientCache::remember("emp_lb_{$empTenantId}", 45, fn() => EmployeePerformanceService::getLeaderboard($pdo, 5, $empTenantId));
 
 $orders = $orderResult['orders'];
 $orderProducts = $orderResult['order_products'];
