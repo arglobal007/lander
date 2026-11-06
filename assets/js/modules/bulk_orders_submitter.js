@@ -39,11 +39,11 @@
                 if (btnSave) btnSave.disabled = false;
                 if (d.success) {
                     playSuccessChime();
+                    showBulkSuccessModal(d);
                     const orderIds = (d.orders || []).map(o => o.id).filter(Boolean);
                     const printBase = (document.getElementById('bulkWizardRoot')?.dataset.mode === 'employee') ? '../admin/print_stickers.php' : 'print_stickers.php';
                     const printLink = orderIds.length ? ` <a href="${printBase}?ids=${orderIds.join(',')}&mark=1" target="_blank" class="underline ml-2 font-black text-amber-200">🖨️ ১২-পিস স্টিকার প্রিন্ট দিন</a>` : '';
                     showWizardToast(`🎉 ${d.created}টি অর্ডার নিশ্চিত হয়েছে!${printLink}`);
-                    if (typeof clearMegaPaste === 'function') clearMegaPaste();
                 } else { showWizardToast(d.message || 'বাল্ক ইমপোর্ট ব্যর্থ হয়েছে।', 'error'); }
             }).catch(() => {
                 if (btn) btn.disabled = false;
@@ -51,11 +51,48 @@
             });
     }
 
+    function showBulkSuccessModal(data) {
+        const modal = document.getElementById('bulkDispatchSuccessModal');
+        if (!modal) return;
+        const orderIds = (data.orders || []).map(o => o.id).filter(Boolean);
+        const totalCod = (data.orders || []).reduce((sum, o) => sum + (parseFloat(o.amount) || 0), 0);
+        const isEmp = (document.getElementById('bulkWizardRoot')?.dataset.mode === 'employee');
+        const printBase = isEmp ? '../admin/print_stickers.php' : 'print_stickers.php';
+        const manifestBase = isEmp ? '../admin/print_manifest.php' : 'print_manifest.php';
+        const ordersUrl = isEmp ? '../employee/orders.php' : 'orders.php';
+
+        const bEl = document.getElementById('successBatchCode');
+        if (bEl) bEl.textContent = data.batch_code || ('BAT-' + Date.now());
+        const cEl = document.getElementById('successCreatedCount');
+        if (cEl) cEl.textContent = (data.created || orderIds.length) + 'টি';
+        const aEl = document.getElementById('successTotalAmount');
+        if (aEl) aEl.textContent = '৳' + totalCod.toLocaleString();
+
+        const idsQuery = orderIds.join(',');
+        const stickerBtn = document.getElementById('successPrintStickerBtn');
+        if (stickerBtn) stickerBtn.href = `${printBase}?ids=${idsQuery}&layout=12&mark=1`;
+
+        const manifestBtn = document.getElementById('successPrintManifestBtn');
+        if (manifestBtn) manifestBtn.href = `${manifestBase}?ids=${idsQuery}`;
+
+        const ordersBtn = document.getElementById('successViewOrdersBtn');
+        if (ordersBtn) ordersBtn.href = ordersUrl;
+
+        modal.classList.remove('hidden');
+    }
+
+    function closeBulkSuccessModal() {
+        document.getElementById('bulkDispatchSuccessModal')?.classList.add('hidden');
+    }
+
     window.BulkOrdersSubmitter = {
         showWizardToast,
         playSuccessChime,
-        submitMegaBatch
+        submitMegaBatch,
+        showBulkSuccessModal,
+        closeBulkSuccessModal
     };
     window.showWizardToast = showWizardToast;
     window.playSuccessChime = playSuccessChime;
+    window.closeBulkSuccessModal = closeBulkSuccessModal;
 })(window);

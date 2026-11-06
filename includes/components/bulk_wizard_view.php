@@ -209,4 +209,5 @@ window._wizardProducts = <?php echo json_encode($products, JSON_UNESCAPED_UNICOD
             </div>
         </div>
     </div>
+    <?php require __DIR__ . '/bulk_dispatch_success_modal.php'; ?>
 </div>
