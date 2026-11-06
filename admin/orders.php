@@ -39,6 +39,13 @@ $empStart = !empty($_GET['start_date']) ? (string)$_GET['start_date'] : null;
 $empEnd = !empty($_GET['end_date']) ? (string)$_GET['end_date'] : null;
 $liveKpis = OrderHubBootstrapHelper::getLiveKpis($pdo, $activeTenantId, $empStart, $empEnd);
 
+$employeeBreakdown = null;
+if (!empty($scope['is_admin'])) {
+    require_once __DIR__ . '/includes/services/orders/order_employee_breakdown_service.php';
+    $empRange = !empty($_GET['range']) ? (string)$_GET['range'] : (!empty($empStart) ? 'custom' : 'today');
+    $employeeBreakdown = OrderEmployeeBreakdownService::getEmployeeBreakdown($pdo, $activeTenantId, $empRange, $empStart, $empEnd);
+}
+
 // --- 2. Filters, Orders, & Options Parsing ---
 $filters = lander_orders_parse_filters($_GET ?? [], $scope);
 $ordersResult = lander_orders_fetch_orders($pdo, $filters, $scope);

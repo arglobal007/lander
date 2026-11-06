@@ -15,12 +15,15 @@
     function initBreakdownState() {
         const root = document.getElementById('masterDateFilterBar') || document.getElementById('empBreakdownRoot');
         if (!root) return;
-
         currentRange = root.getAttribute('data-range') || 'today';
         currentStartDate = root.getAttribute('data-start') || '';
         currentEndDate = root.getAttribute('data-end') || '';
-
         updatePillUI(currentRange);
+        const tb = document.getElementById('empBreakdownTableBody');
+        if (tb && (!tb.children.length || tb.textContent.includes('কোনো সক্রিয় এমপ্লয়ি'))) {
+            const { start, end } = resolveRangeDates(currentRange, currentStartDate, currentEndDate);
+            fetchEmpBreakdown(currentRange, start, end);
+        }
     }
 
     function updatePillUI(range) {
@@ -38,10 +41,9 @@
     function toggleEmpCustomDate() {
         const customBar = document.getElementById('empCustomDateBar');
         if (!customBar) return;
-        const isHidden = customBar.classList.contains('hidden');
-        customBar.classList.toggle('hidden', !isHidden);
-        customBar.classList.toggle('flex', isHidden);
-        if (isHidden) {
+        const isHidden = customBar.classList.toggle('hidden');
+        customBar.classList.toggle('flex', !isHidden);
+        if (!isHidden) {
             updatePillUI('custom');
             document.getElementById('empBreakdownStart')?.focus();
         }
