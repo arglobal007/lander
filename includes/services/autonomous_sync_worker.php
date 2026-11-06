@@ -56,14 +56,29 @@ final class AutonomousSyncWorker
         if (php_sapi_name() === 'cli') {
             $runner();
         } else {
-            register_shutdown_function(static function () use ($runner): void {
-                // Ensure session file lock is immediately released so user is never frozen
+            register_shutdown_function(static function () use ($runner, $pdo): void {
                 if (session_status() === PHP_SESSION_ACTIVE) {
                     session_write_close();
                 }
-                if (function_exists('fastcgi_finish_request')) {
-                    fastcgi_finish_request();
+                while (ob_get_level() > 0) {
+                    @ob_end_flush();
                 }
+                @flush();
+
+                $detached = false;
+                if (function_exists('litespeed_finish_request')) {
+                    litespeed_finish_request();
+                    $detached = true;
+                } elseif (function_exists('fastcgi_finish_request')) {
+                    fastcgi_finish_request();
+                    $detached = true;
+                }
+
+                if (!$detached) {
+                    try { self::reconcileDanglingBookedOrders($pdo); } catch (Throwable) {}
+                    return;
+                }
+
                 $runner();
             });
         }

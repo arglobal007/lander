@@ -110,7 +110,8 @@ if (!function_exists('baby_katha_table_has_column')) {
 if (!defined('LANDER_AUTONOMOUS_WORKER_LOADED')) {
     define('LANDER_AUTONOMOUS_WORKER_LOADED', true);
     $isAjaxOrApi = (function_exists('baby_katha_request_is_ajax') && baby_katha_request_is_ajax()) || (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest') || preg_match('#/(?:ajax_|api_|api/|worker_)#i', (string)($_SERVER['REQUEST_URI'] ?? $_SERVER['SCRIPT_NAME'] ?? ''));
-    if (!$isAjaxOrApi) {
+    $isStaffOrCli = (php_sapi_name() === 'cli') || preg_match('#/(?:admin|employee|superadmin|staff)#i', (string)($_SERVER['REQUEST_URI'] ?? $_SERVER['SCRIPT_NAME'] ?? ''));
+    if (!$isAjaxOrApi && $isStaffOrCli) {
         require_once $rootPath . '/includes/services/autonomous_sync_worker.php';
         AutonomousSyncWorker::sweepIfNeeded(baby_katha_db());
     }
