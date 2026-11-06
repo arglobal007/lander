@@ -60,7 +60,7 @@
     }
 
     function explodeInlineLabels(text) {
-        const re = /(?:^|[\s,;।|])((?:my\s*name\s*is|name|নাম|nam\b|mname|customer|phone(?:\s*number)?|phon|mobile(?:\s*number)?|মোবাইল(?:\s*নম্বর)?|number|নম্বর|contact|address|addres\b|ঠিকানা|district|জেলা|jela|zila|jila|police\s*station|thana|থানা|tana|upazila|উপজেলা|village|gram\b|গ্রাম|market)\s*[:：\-=,]*\s*(?=[A-Za-z0-9\u0980-\u09FF]))/gi;
+        const re = /(?:^|[\s,;।|])((?:my\s*name\s*is|name|নাম|nam\b|mname|customer|phone(?:\s*number)?|phon|mobile(?:\s*number)?|মোবাইল(?:\s*নম্বর)?|number|নম্বর|contact|address|addres\b|ঠিকানা|district|জেলা|jela|zilla|zila|jila|police\s*station|thana|থানা|tana|upazila|উপজেলা|village|gram\b|গ্রাম|market)\s*[:：\-=,]*\s*(?=[A-Za-z0-9\u0980-\u09FF]))/gi;
         return (text || '').split('\n').map(line => {
             re.lastIndex = 0; const cuts = []; let m;
             while ((m = re.exec(line)) !== null) { const pos = m.index + m[0].length - m[1].length; if (pos > 0) cuts.push(pos); }

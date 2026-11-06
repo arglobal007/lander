@@ -63,9 +63,9 @@
         return null;
     }
 
-    const LOC_WORDS = 'district|jela|city|police\\s*station|thana|tana|upazila|union|village|market|area|post\\s*office|address|ঠিকানা|জেলা|থানা|উপজেলা|গ্রাম|বাজার|এলাকা';
+    const LOC_WORDS = 'district|jela|zilla|zila|jila|city|police\\s*station|thana|tana|upazila|union|village|market|area|post\\s*office|address|ঠিকানা|জেলা|থানা|উপজেলা|গ্রাম|বাজার|এলাকা';
     const LOC_LABEL_COLON_RE = new RegExp(`^\\s*(?:${LOC_WORDS})\\s*(?:\\([^)]*\\))?\\s*[:：\\-=]\\s*`, 'i');
-    const LOC_LABEL_BARE_RE = new RegExp(`^\\s*(?:district|jela|police\\s*station|thana|upazila|village|address|ঠিকানা|জেলা|থানা|উপজেলা|গ্রাম)\\s+(?![:：\\-=])`, 'i');
+    const LOC_LABEL_BARE_RE = new RegExp(`^\\s*(?:district|jela|zilla|zila|jila|police\\s*station|thana|upazila|village|address|ঠিকানা|জেলা|থানা|উপজেলা|গ্রাম)\\s+(?![:：\\-=])`, 'i');
 
     function stripLocationLabel(val) {
         let out = (val || '');

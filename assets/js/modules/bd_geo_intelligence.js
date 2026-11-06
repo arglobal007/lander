@@ -58,7 +58,7 @@
         'যশোর': ['jashore', 'jessore', 'যশোর', 'যসোর', 'ঝিকরগাছা', 'শার্শা', 'বেনাপোল', 'চৌগাছা', 'অভয়নগর', 'নওয়াপাড়া', 'মণিরামপুর', 'কেশবপুর', 'বাঘারপাড়া', 'benapole', 'jhikargachha', 'sharsha', 'chaugachha', 'abhaynagar', 'manirampur', 'keshabpur'],
         'কুষ্টিয়া': ['kushtia', 'কুষ্টিয়া', 'কুষ্টিয়া', 'কুমারখালী', 'খোকসা', 'মিরপুর', 'ভেড়ামারা', 'দৌলতপুর', 'kumarkhali', 'khoksa', 'mirpur', 'bheramara', 'daulatpur'],
         'ঝিনাইদহ': ['jhenaidah', 'ঝিনাইদহ', 'ঝিনাইদা', 'কালীগঞ্জ', 'কোটচাঁদপুর', 'মহেশপুর', 'শৈলকুপা', 'হরিণাকুণ্ডু', 'kaliganj', 'kotchandpur', 'maheshpur', 'shailkupa', 'harinakundu'],
-        'চুয়াডাঙ্গা': ['chuadanga', 'চুয়াডাঙ্গা', 'চুয়াডাঙ্গা', 'আলমডাঙ্গা', 'দামুড়হুদা', 'জীবননগর', 'alamdanga', 'damurhuda', 'jibannagar'],
+        'চুয়াডাঙ্গা': ['chuadanga', 'chuadaga', 'cuadanga', 'cuadaga', 'chuyadanga', 'choyadanga', 'চুয়াডাঙ্গা', 'চুয়াডাঙ্গা', 'চুয়াডাংগা', 'আলমডাঙ্গা', 'আলমডাংগা', 'দামুড়হুদা', 'জীবননগর', 'alamdanga', 'alomdanga', 'alomdaga', 'alamdaga', 'damurhuda', 'jibannagar'],
         'মেহেরপুর': ['meherpur', 'মেহেরপুর', 'গাংনী', 'মুজিবনগর', 'gangni', 'mujibnagar'],
         'মাগুরা': ['magura', 'মাগুরা', 'শ্রীপুর', 'মহম্মদপুর', 'শালিখা', 'sreepur', 'mohammadpur', 'shalikha'],
         'নড়াইল': ['narail', 'নড়াইল', 'নড়াইল', 'লোহাগড়া', 'লোহাগড়া', 'কালিয়া', 'lohagara', 'kalia'],
@@ -108,6 +108,7 @@
         if (dist === 'কক্সবাজার') ['কক্স বাজার', 'coxs bazar', 'cox bazar', "cox's bazar"].forEach(a => aliases.add(norm(a)));
         if (dist === 'মৌলভীবাজার') ['মৌলভী বাজার'].forEach(a => aliases.add(norm(a)));
         if (dist === 'চাঁপাইনবাবগঞ্জ') ['chapai nawabganj', 'chapai nababganj', 'chapai'].forEach(a => aliases.add(norm(a)));
+        if (dist === 'চুয়াডাঙ্গা') ['chuadaga', 'cuadanga', 'cuadaga', 'chuyadanga', 'choyadanga'].forEach(a => aliases.add(norm(a)));
         DISTRICT_ALIASES[dist] = aliases;
 
         for (let i = 1; i < list.length; i++) {
@@ -151,7 +152,7 @@
         'boalia':'বোয়ালিয়া','motihar':'মতিহার','rajpara':'রাজপাড়া','paba':'পবা','godagari':'গোদাগাড়ী','tanore':'তানোর','bagmara':'বাগমারা',
         'sonadanga':'সোনাডাঙ্গা','khalishpur':'খালিশপুর','daulatpur':'দৌলতপুর','rupsha':'রূপসা','dumuria':'ডুমুরিয়া','paikgachha':'পাইকগাছা','koyra':'কয়রা',
         'benapole':'বেনাপোল','jhikargachha':'ঝিকরগাছা','sharsha':'শার্শা','chaugachha':'চৌগাছা','abhaynagar':'অভয়নগর','manirampur':'মণিরামপুর','keshabpur':'কেশবপুর',
-        'sherpur':'শেরপুর','shajahanpur':'শাজাহানপুর','shibganj':'শিবগঞ্জ','sonatala':'সোনাতলা','gabtali':'গাবতলী','dhunat':'ধুনট','adamdighi':'আদমদীঘি','dupchanchia':'দুপচাঁচিয়া',
+        'sherpur':'শেরপুর','shajahanpur':'শাজাহানপুর','shibganj':'শিবগঞ্জ','sonatala':'সোনাতলা','gabtali':'গাবতলী','dhunat':'ধুনট','adamdighi':'আদমদীঘি','dupchanchia':'দুপচাঁচিয়া','alomdanga':'আলমডাঙ্গা','alomdaga':'আলমডাঙ্গা','alamdaga':'আলমডাঙ্গা','alamdanga':'আলমডাঙ্গা','damurhuda':'দামুড়হুদা','jibannagar':'জীবননগর',
         'ishwardi':'ঈশ্বরদী','santhia':'সাঁথিয়া','bera':'বেড়া','sujanagar':'সুজানগর','chatmohar':'চাটমোহর','bhangura':'ভাঙ্গুড়া',
         'kumarkhali':'কুমারখালী','khoksa':'খোকসা','bheramara':'ভেড়ামারা','mirpur':'মিরপুর',
         'nageshwari':'নাগেশ্বরী','ulipur':'উলিপুর','bhurungamari':'ভূরুঙ্গামারী','rajarhat':'রাজারহাট','chilmari':'চিলমারী','roumari':'রৌমারী',
@@ -207,7 +208,7 @@
                 return { district: '', thana: 'সদর', district_en: '', thana_en: 'Sadar', delivery_zone: 'inside', matched: false };
             }
             const clean = norm(rawText);
-            const distMatch = rawText.match(/(?:^|[\r\n,;|/\s])(?:জেলা|district|jela)(?:\s*[:：=-]|\s+)\s*([^\r\n,;|/]+)/i);
+            const distMatch = rawText.match(/(?:^|[\r\n,;|/\s])(?:জেলা|district|jela|zilla|zila|jila)(?:\s*[:：=-]|\s+)\s*([^\r\n,;|/]+)/i);
             const thanaMatch = rawText.match(/(?:^|[\r\n,;|/\s])(?:থানা|উপজেলা|thana|tana|upazila|ps)(?:\s*[:：=-]|\s+)\s*([^\r\n,;|/]+)/i);
             let explicitDist = '', explicitThana = '';
 
