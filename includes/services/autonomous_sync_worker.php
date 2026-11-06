@@ -228,6 +228,8 @@ final class AutonomousSyncWorker
                 try {
                     require_once $root . '/includes/services/fast_transient_cache.php';
                     FastTransientCache::forgetTenant($tId);
+                    require_once $root . '/includes/services/order_materialized_state_engine.php';
+                    OrderMaterializedStateEngine::rebuildMaterializedState($pdo, $tId);
                 } catch (Throwable $e) {}
             } catch (Throwable $e) {
                 error_log("[AutonomousSyncWorker] Tenant {$tId} sweep error: " . $e->getMessage());

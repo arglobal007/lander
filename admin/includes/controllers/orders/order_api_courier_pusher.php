@@ -81,6 +81,8 @@ final class OrderApiCourierPusher
                     require_once $cacheFile;
                     FastTransientCache::forgetTenant($tenantId);
                 }
+                require_once dirname(__DIR__, 4) . '/includes/services/order_materialized_state_engine.php';
+                OrderMaterializedStateEngine::rebuildMaterializedState($pdo, (int)$tenantId);
             } catch (Throwable $e) {}
             try {
                 require_once dirname(__DIR__, 4) . '/includes/services/sync_webhook_dispatcher.php';
@@ -178,6 +180,8 @@ final class OrderApiCourierPusher
                     require_once $cacheFile;
                     FastTransientCache::forgetTenant($tenantId);
                 }
+                require_once dirname(__DIR__, 4) . '/includes/services/order_materialized_state_engine.php';
+                OrderMaterializedStateEngine::rebuildMaterializedState($pdo, (int)$tenantId);
             } catch (Throwable $e) {}
             try {
                 require_once dirname(__DIR__, 4) . '/includes/services/sync_webhook_dispatcher.php';

@@ -81,7 +81,7 @@ if ($notificationType === 'delivery_status') {
 
             // 1. Multi-key order resolution (consignment_id -> invoice -> order_id -> customer_phone)
             $order = null;
-            $stmt = $pdo->prepare("SELECT id, order_number, status, delivery_attempt, consignment_id, courier_provider, customer_phone FROM orders WHERE consignment_id = ? LIMIT 1");
+            $stmt = $pdo->prepare("SELECT id, tenant_id, order_number, status, delivery_attempt, consignment_id, courier_provider, customer_phone FROM orders WHERE consignment_id = ? LIMIT 1");
             $stmt->execute([(string)$consignmentId]);
             $order = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -91,10 +91,10 @@ if ($notificationType === 'delivery_status') {
 
                 // Match order_number or numeric id
                 if ($numOnly !== '' && (int)$numOnly > 0) {
-                    $stmt = $pdo->prepare("SELECT id, order_number, status, delivery_attempt, consignment_id, courier_provider, customer_phone FROM orders WHERE order_number = ? OR id = ? LIMIT 1");
+                    $stmt = $pdo->prepare("SELECT id, tenant_id, order_number, status, delivery_attempt, consignment_id, courier_provider, customer_phone FROM orders WHERE order_number = ? OR id = ? LIMIT 1");
                     $stmt->execute([$rawInv, (int)$numOnly]);
                 } else {
-                    $stmt = $pdo->prepare("SELECT id, order_number, status, delivery_attempt, consignment_id, courier_provider, customer_phone FROM orders WHERE order_number = ? LIMIT 1");
+                    $stmt = $pdo->prepare("SELECT id, tenant_id, order_number, status, delivery_attempt, consignment_id, courier_provider, customer_phone FROM orders WHERE order_number = ? LIMIT 1");
                     $stmt->execute([$rawInv]);
                 }
                 $order = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -102,7 +102,7 @@ if ($notificationType === 'delivery_status') {
                 // Fallback: If invoice contains customer phone number (external manual booking)
                 if (!$order && strlen($numOnly) >= 10) {
                     $cleanPhone = substr($numOnly, -11);
-                    $stmt = $pdo->prepare("SELECT id, order_number, status, delivery_attempt, consignment_id, courier_provider, customer_phone FROM orders WHERE RIGHT(REGEXP_REPLACE(customer_phone, '[^0-9]', ''), 11) = ? AND (consignment_id IS NULL OR consignment_id = '' OR consignment_id = ?) ORDER BY id DESC LIMIT 1");
+                    $stmt = $pdo->prepare("SELECT id, tenant_id, order_number, status, delivery_attempt, consignment_id, courier_provider, customer_phone FROM orders WHERE RIGHT(REGEXP_REPLACE(customer_phone, '[^0-9]', ''), 11) = ? AND (consignment_id IS NULL OR consignment_id = '' OR consignment_id = ?) ORDER BY id DESC LIMIT 1");
                     $stmt->execute([$cleanPhone, (string)$consignmentId]);
                     $order = $stmt->fetch(PDO::FETCH_ASSOC);
                 }
@@ -142,6 +142,12 @@ if ($notificationType === 'delivery_status') {
                 
                 // Log to courier dispatch logs
                 CourierDispatchService::logAction($pdo, (int)$order['id'], 'steadfast', (string)$consignmentId, (string)$consignmentId, 'webhook', $status, 'Steadfast Webhook');
+
+                try {
+                    $tId = !empty($order['tenant_id']) ? (int)$order['tenant_id'] : 1;
+                    require_once __DIR__ . '/../../includes/services/order_materialized_state_engine.php';
+                    OrderMaterializedStateEngine::rebuildMaterializedState($pdo, $tId);
+                } catch (Throwable $e) {}
 
                 $affServicePath = __DIR__ . '/../../includes/services/affiliate_partner_service.php';
                 if (file_exists($affServicePath)) {

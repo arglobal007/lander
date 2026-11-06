@@ -98,6 +98,9 @@ final class OrderApiCourierCanceller
                 'source' => 'courier_cancel_pickup',
                 'actor' => $actor
             ]);
+            $tenantId = !empty($rawOrder['tenant_id']) ? (int)$rawOrder['tenant_id'] : (function_exists('baby_katha_current_tenant_id') ? baby_katha_current_tenant_id() : 1);
+            require_once dirname(__DIR__, 4) . '/includes/services/order_materialized_state_engine.php';
+            OrderMaterializedStateEngine::rebuildMaterializedState($pdo, (int)$tenantId);
         } catch (Throwable $e) {}
 
         $respond([
