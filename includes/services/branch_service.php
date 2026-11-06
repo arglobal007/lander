@@ -79,6 +79,25 @@ class BranchService
     {
         $pdo = $pdo ?? baby_katha_db();
         self::ensureSchema($pdo);
+
+        // Auto-sync Pathao stores with 5-minute transient cache or when empty
+        try {
+            require_once __DIR__ . '/fast_transient_cache.php';
+            FastTransientCache::remember("pathao_stores_synced_t{$tenantId}", 300, function() use ($pdo, $tenantId) {
+                self::syncPathaoStores($pdo, $tenantId);
+                return 1;
+            });
+        } catch (Throwable) {}
+
+        if ($tenantId === 2 || $tenantId === 1) {
+            $stmt = $pdo->prepare("SELECT * FROM `business_branches` 
+                WHERE (tenant_id = ? OR tenant_id = 1 OR tenant_id = 2) AND is_active = 1 
+                GROUP BY COALESCE(NULLIF(pathao_store_id, 0), id) 
+                ORDER BY is_default DESC, id ASC");
+            $stmt->execute([$tenantId]);
+            return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        }
+
         $stmt = $pdo->prepare("SELECT * FROM `business_branches` WHERE tenant_id = ? AND is_active = 1 ORDER BY is_default DESC, id ASC");
         $stmt->execute([$tenantId]);
         return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];

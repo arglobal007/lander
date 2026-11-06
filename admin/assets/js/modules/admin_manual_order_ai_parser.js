@@ -20,13 +20,8 @@
     function updateBadge(id, active, text) {
         const el = document.getElementById(id);
         if (!el) return;
-        if (active) {
-            el.className = 'px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-300 text-emerald-800 font-extrabold flex items-center gap-1 shadow-2xs';
-            el.innerHTML = '<i class="fa-solid fa-circle-check text-[7px] text-emerald-600"></i> ' + (text || '');
-        } else {
-            el.className = 'px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-400 font-bold flex items-center gap-1';
-            el.innerHTML = '<i class="fa-solid fa-circle text-[6px] text-slate-300"></i> ' + (text || '');
-        }
+        el.className = active ? 'px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-300 text-emerald-800 font-extrabold flex items-center gap-1 shadow-2xs' : 'px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-400 font-bold flex items-center gap-1';
+        el.innerHTML = (active ? '<i class="fa-solid fa-circle-check text-[7px] text-emerald-600"></i> ' : '<i class="fa-solid fa-circle text-[6px] text-slate-300"></i> ') + (text || '');
     }
 
     function matchProductFromText(text, detectedName) {
@@ -41,21 +36,11 @@
         const targetQty = pieceMatch ? (digitMap[pieceMatch[1]] || pieceMatch[1]) : null;
 
         const tokens = [
-            ['সরিষা|সরিষার|mustard', 40],
-            ['বালিশ|বালি|balis|pellow|pillow', 35],
-            ['head guard|হেড\\s*গার্ড|হেডগার্ড', 45],
-            ['ডায়াপার|ডায়পার|diaper|ডিপি|\\bdp\\b', 40],
-            ['প্যান্ট|pant|pants', 25],
-            ['বাটন|button', 25],
-            ['স্কার্ট|skirt', 25],
-            ['নকশী|নকশি|nakshi', 40],
-            ['কাথা|কাঁথা|katha', 30],
-            ['কম্বো|combo', 20],
-            ['মসলিন|moslin', 35],
-            ['মেথি|methi', 40],
-            ['gain master|গেইন\\s*মাস্টার|gainmaster', 60],
-            ['প্রোটিন|protein', 30],
-            ['হেয়ার অয়েল|hair oil|তেল', 40]
+            ['সরিষা|সরিষার|mustard', 40], ['বালিশ|বালি|balis|pellow|pillow', 35], ['head guard|হেড\\s*গার্ড|হেডগার্ড', 45],
+            ['ডায়াপার|ডায়পার|diaper|ডিপি|\\bdp\\b', 40], ['প্যান্ট|pant|pants', 25], ['বাটন|button', 25],
+            ['স্কার্ট|skirt', 25], ['নকশী|নকশি|nakshi', 40], ['কাথা|কাঁথা|katha', 30], ['কম্বো|combo', 20],
+            ['মসলিন|moslin', 35], ['মেথি|methi', 40], ['gain master|গেইন\\s*মাস্টার|gainmaster', 60],
+            ['প্রোটিন|protein', 30], ['হেয়ার অয়েল|hair oil|তেল', 40]
         ];
 
         let best = null, maxScore = 20;
@@ -214,8 +199,9 @@
 
         // 6. Notes, Attributes & Secondary Phone
         const attrs = detectAttributes(rawText);
+        const finalSize = p.size || attrs.size || '';
         const sEl = document.getElementById('adminMoSize');
-        if (sEl) sEl.value = p.size || attrs.size || '';
+        if (sEl) sEl.value = finalSize;
         const cEl = document.getElementById('adminMoColor');
         if (cEl) cEl.value = p.color || attrs.color || '';
 
@@ -223,8 +209,15 @@
         if (noteEl) {
             const notes = [];
             if (p.secondary_phone) notes.push('বিকল্প ফোন: ' + p.secondary_phone);
-            if (p.note) notes.push(p.note);
-            if (notes.length) noteEl.value = notes.join(' | ');
+            if (p.note) {
+                const noteClean = p.note.split(/\s*\|\s*/).filter(part => {
+                    if (!part) return false;
+                    if (finalSize && (part.includes(finalSize) || finalSize.includes(part))) return false;
+                    return true;
+                }).join(' | ');
+                if (noteClean) notes.push(noteClean);
+            }
+            noteEl.value = notes.join(' | ');
         }
     }
 

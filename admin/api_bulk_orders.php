@@ -173,6 +173,19 @@ try {
         exit;
     }
 
+    if ($action === 'sync_stores') {
+        require_once __DIR__ . '/../includes/services/branch_service.php';
+        $tId = (int)($actor['tenant_id'] ?? 1);
+        $syncRes = BranchService::syncPathaoStores($pdo, $tId);
+        $branches = BranchService::getAllBranches($pdo, $tId);
+        echo json_encode([
+            'success' => true,
+            'message' => $syncRes['message'] ?? 'স্টোর সফলভাবে সিঙ্ক হয়েছে।',
+            'branches' => $branches
+        ], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
     echo json_encode(['success' => false, 'message' => 'অবৈধ অ্যাকশন।'], JSON_UNESCAPED_UNICODE);
 } catch (Throwable $e) {
     http_response_code(500);

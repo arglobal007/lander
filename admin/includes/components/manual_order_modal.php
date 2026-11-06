@@ -16,8 +16,8 @@ $adminEmployees = !empty($scope['is_admin']) ? lander_orders_collect_employees($
 $adminBranches = ManualOrderService::getBranches($pdo, $moTenantId);
 ?>
 <!-- Admin Manual Order Modal -->
-<div id="adminManualOrderModal" class="fixed inset-0 z-[80] flex items-center justify-center p-3 bg-slate-900/60 backdrop-blur-xs hidden">
-    <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-gray-100 overflow-hidden max-h-[92vh] flex flex-col">
+<div id="adminManualOrderModal" class="fixed inset-0 z-[80] flex items-center justify-center p-2.5 sm:p-4 pb-6 sm:pb-4 bg-slate-900/75 backdrop-blur-xs hidden overscroll-contain" style="z-index: 100005 !important;">
+    <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-gray-100 overflow-hidden flex flex-col" style="max-height: calc(100dvh - 36px) !important; max-height: calc(100vh - 36px) !important; height: auto !important;">
         <!-- Header -->
         <div class="px-5 py-3.5 bg-gradient-to-r from-orange-500 to-amber-600 text-white flex items-center justify-between shrink-0">
             <div class="flex items-center gap-2.5">
@@ -176,7 +176,7 @@ $adminBranches = ManualOrderService::getBranches($pdo, $moTenantId);
                         <span><i class="fa-solid fa-truck-fast text-blue-600 mr-1"></i> সেভ করে কুরিয়ারে বুক করুন (Instant Push)</span>
                     </label>
                     <select id="adminMoCourierProvider" class="px-2 py-1 text-[11px] font-bold rounded-lg border border-blue-300 bg-white text-blue-900 focus:outline-none">
-                        <option value="pathao" <?= ($moTenantId === 2) ? 'selected' : '' ?>>Pathao Aladdin</option>
+                        <option value="pathao" <?= ($moTenantId === 2) ? 'selected' : '' ?>>Pathao Courier</option>
                         <option value="steadfast" <?= ($moTenantId !== 2) ? 'selected' : '' ?>>Steadfast Courier</option>
                     </select>
                 </div>

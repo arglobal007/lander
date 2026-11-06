@@ -83,9 +83,10 @@ class EmployeeAdminService
      */
     public static function getEmployeesList(PDO $pdo, int $tenantId): array
     {
-        $sql = "SELECT e.id, e.name, e.email, e.phone, e.avatar, e.is_partner, e.profit_share_pct, e.pathao_store_id, e.branch_id, e.created_at, COALESCE(er.role_key, '') AS role,
+        $sql = "SELECT e.id, e.name, e.email, e.phone, e.avatar, e.is_partner, e.profit_share_pct, e.pathao_store_id, e.branch_id, e.parent_employee_id, parent.name AS parent_partner_name, e.created_at, COALESCE(er.role_key, '') AS role,
                        COALESCE(lp_summary.landing_page_titles, '') AS landing_page_titles
                 FROM employees AS e
+                LEFT JOIN employees AS parent ON parent.id = e.parent_employee_id
                 LEFT JOIN employee_roles AS er ON er.id = e.role_id
                 LEFT JOIN (
                     SELECT lpa.employee_id, GROUP_CONCAT(DISTINCT COALESCE(NULLIF(lp.title, ''), lp.filename) ORDER BY COALESCE(NULLIF(lp.title, ''), lp.filename) SEPARATOR '||') AS landing_page_titles
@@ -116,6 +117,8 @@ class EmployeeAdminService
                     'profit_share_pct' => (float)($r['profit_share_pct'] ?? 50.00),
                     'pathao_store_id' => (int)($r['pathao_store_id'] ?? 0),
                     'branch_id' => (int)($r['branch_id'] ?? 0),
+                    'parent_employee_id' => (int)($r['parent_employee_id'] ?? 0),
+                    'parent_partner_name' => (string)($r['parent_partner_name'] ?? ''),
                     'created_at' => $r['created_at'],
                     'landing_pages' => array_map(static fn($t) => ['title' => $t], $titles),
                 ];
@@ -189,8 +192,9 @@ class EmployeeAdminService
 
             $rKey = $isP ? 'partner_admin' : ($payload['role_key'] ?? 'order_manager');
             $phone = !empty($payload['phone']) ? trim((string)$payload['phone']) : null;
-            $ins = $pdo->prepare('INSERT INTO employees (tenant_id, name, email, phone, password_hash, role_id, role_key, is_partner, profit_share_pct, pathao_store_id, branch_id) VALUES (:tid, :name, :email, :phone, :pwd, :rid, :rkey, :is_p, :share, :pstore, :brid)');
-            $ins->execute(['tid' => $tenantId, 'name' => $payload['name'], 'email' => $payload['email'], 'phone' => $phone, 'pwd' => $payload['password_hash'], 'rid' => $payload['role_id'], 'rkey' => $rKey, 'is_p' => $isP, 'share' => $share, 'pstore' => $pStore, 'brid' => $brId]);
+            $parentId = !empty($payload['parent_employee_id']) ? (int)$payload['parent_employee_id'] : null;
+            $ins = $pdo->prepare('INSERT INTO employees (tenant_id, name, email, phone, password_hash, role_id, role_key, is_partner, profit_share_pct, pathao_store_id, branch_id, parent_employee_id) VALUES (:tid, :name, :email, :phone, :pwd, :rid, :rkey, :is_p, :share, :pstore, :brid, :parent_id)');
+            $ins->execute(['tid' => $tenantId, 'name' => $payload['name'], 'email' => $payload['email'], 'phone' => $phone, 'pwd' => $payload['password_hash'], 'rid' => $payload['role_id'], 'rkey' => $rKey, 'is_p' => $isP, 'share' => $share, 'pstore' => $pStore, 'brid' => $brId, 'parent_id' => $parentId]);
             $empId = (int)$pdo->lastInsertId();
             self::syncLandingPages($pdo, $empId, $payload['landing_page_ids'], $tenantId);
 
@@ -234,8 +238,9 @@ class EmployeeAdminService
             $rKey = $isP ? 'partner_admin' : ($payload['role_key'] ?? 'order_manager');
             $hasPhone = array_key_exists('phone', $payload);
             $phone = $hasPhone ? trim((string)$payload['phone']) : null;
+            $parentId = !empty($payload['parent_employee_id']) ? (int)$payload['parent_employee_id'] : null;
 
-            $params = ['name' => $payload['name'], 'email' => $payload['email'], 'rid' => $payload['role_id'], 'rkey' => $rKey, 'is_p' => $isP, 'share' => $share, 'pstore' => $pStore, 'brid' => $brId, 'id' => $empId, 'tid' => $tenantId];
+            $params = ['name' => $payload['name'], 'email' => $payload['email'], 'rid' => $payload['role_id'], 'rkey' => $rKey, 'is_p' => $isP, 'share' => $share, 'pstore' => $pStore, 'brid' => $brId, 'parent_id' => $parentId, 'id' => $empId, 'tid' => $tenantId];
             $pwdSql = '';
             if (!empty($payload['password_hash'])) {
                 $pwdSql = ', password_hash = :pwd';
@@ -244,7 +249,7 @@ class EmployeeAdminService
             $phoneSql = $hasPhone ? ', phone = :phone' : '';
             if ($hasPhone) $params['phone'] = $phone;
 
-            $sql = "UPDATE employees SET name = :name, email = :email, role_id = :rid, role_key = :rkey, is_partner = :is_p, profit_share_pct = :share, pathao_store_id = :pstore, branch_id = :brid {$pwdSql} {$phoneSql} WHERE id = :id AND tenant_id = :tid";
+            $sql = "UPDATE employees SET name = :name, email = :email, role_id = :rid, role_key = :rkey, is_partner = :is_p, profit_share_pct = :share, pathao_store_id = :pstore, branch_id = :brid, parent_employee_id = :parent_id {$pwdSql} {$phoneSql} WHERE id = :id AND tenant_id = :tid";
             $pdo->prepare($sql)->execute($params);
 
             self::syncLandingPages($pdo, $empId, $payload['landing_page_ids'], $tenantId);
@@ -261,9 +266,7 @@ class EmployeeAdminService
                 }
             } else {
                 $pdo->prepare("UPDATE business_branches SET partner_employee_id = NULL WHERE partner_employee_id = ?")->execute([$empId]);
-                try {
-                    $pdo->prepare("DELETE FROM partner_product_assignments WHERE partner_employee_id = ?")->execute([$empId]);
-                } catch (Throwable $e) {}
+                try { $pdo->prepare("DELETE FROM partner_product_assignments WHERE partner_employee_id = ?")->execute([$empId]); } catch (Throwable $e) {}
             }
 
             $pdo->commit();

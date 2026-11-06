@@ -27,7 +27,7 @@ class EmployeeActionHandler
                 exit;
             }
 
-            $stmt = $pdo->prepare('SELECT e.id, e.name, e.email, e.phone, e.avatar, e.is_partner, e.profit_share_pct, e.pathao_store_id, e.branch_id, COALESCE(er.role_key, \'\') AS role FROM employees AS e LEFT JOIN employee_roles AS er ON er.id = e.role_id WHERE e.id = :id AND e.tenant_id = :tid LIMIT 1');
+            $stmt = $pdo->prepare('SELECT e.id, e.name, e.email, e.phone, e.avatar, e.is_partner, e.profit_share_pct, e.pathao_store_id, e.branch_id, e.parent_employee_id, COALESCE(er.role_key, \'\') AS role FROM employees AS e LEFT JOIN employee_roles AS er ON er.id = e.role_id WHERE e.id = :id AND e.tenant_id = :tid LIMIT 1');
             $stmt->execute(['id' => $empId, 'tid' => $currTid]);
             $employee = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -101,6 +101,7 @@ class EmployeeActionHandler
             $dealNotes = $isPartner ? baby_katha_array_string($_POST, 'deal_notes', '') : '';
             $pathaoStoreId = $isPartner && !empty($_POST['pathao_store_id']) && is_numeric($_POST['pathao_store_id']) ? (int)$_POST['pathao_store_id'] : null;
             $whitelistedProdIds = $isPartner ? (is_array($rawProds) ? array_values(array_filter(array_map('intval', $rawProds), static fn($v) => $v > 0)) : []) : [];
+            $parentEmpId = !empty($_POST['parent_employee_id']) && is_numeric($_POST['parent_employee_id']) ? (int)$_POST['parent_employee_id'] : null;
 
             return [
                 'errors' => $errors,
@@ -116,6 +117,7 @@ class EmployeeActionHandler
                     'profit_share_pct' => $sharePct,
                     'deal_notes' => $dealNotes,
                     'pathao_store_id' => $pathaoStoreId,
+                    'parent_employee_id' => $parentEmpId,
                     'whitelisted_product_ids' => $whitelistedProdIds
                 ]
             ];

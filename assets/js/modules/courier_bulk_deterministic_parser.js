@@ -20,12 +20,7 @@
         : (typeof require === 'function' ? require('./bd_geo_intelligence.js') : null);
 
     const bnToEnDigits = Helper.bnToEnDigits || (str => (str || '').replace(/[০-৯]/g, d => ({'০':'0','১':'1','২':'2','৩':'3','৪':'4','৫':'5','৬':'6','৭':'7','৮':'8','৯':'9'}[d] || d)));
-    const normalizeBDPhone = Helper.normalizeBDPhone || (raw => {
-        let d = bnToEnDigits(raw).replace(/\D/g, '');
-        if (d.startsWith('8801') && d.length === 13) d = d.slice(2);
-        if (d.length === 10 && d.startsWith('1')) d = '0' + d;
-        return (/^01[3-9]\d{8}$/.test(d)) ? d : '';
-    });
+    const normalizeBDPhone = Helper.normalizeBDPhone || (raw => { let d = bnToEnDigits(raw).replace(/\D/g, ''); if (d.startsWith('8801') && d.length === 13) d = d.slice(2); if (d.length === 10 && d.startsWith('1')) d = '0' + d; return (/^01[3-9]\d{8}$/.test(d)) ? d : ''; });
     const extractPhones = Helper.extractPhones || (text => [normalizeBDPhone(text)].filter(Boolean));
     const extractAmount = Helper.extractAmount || (() => null);
     const extractBareAmount = Helper.extractBareAmount || (() => null);
@@ -61,6 +56,7 @@
     function looksLikeName(line) {
         const t = (line || '').trim();
         if (!t || extractPhones(t).length > 0 || extractAmount(t) !== null || extractBareAmount(t) !== null) return false;
+        if (/^(?:free\s*size|extra\s*large|small|medium|large|xxxl|xxl|xl|xs|3l\+3xl|3l|6xl|[sml]|ডাবল\s*এক্সেল|এক্সএক্সএল|এক্সএল|এক্সেল|স্মল|লার্জ|মিডিয়াম|এম|এল|এস)$/i.test(t)) return false;
         if (PRODUCT_LINE_RE.test(t) || NOTE_LINE_RE.test(t) || NOTE_HINT_RE.test(t)) return false;
         if (looksLikeAddress(t)) return false;
         if (Geo && Geo.resolveLocation && Geo.resolveLocation(t).matched) return false;
@@ -71,13 +67,8 @@
     function explodeInlineLabels(text) {
         const re = /(?:^|[\s,;।|])((?:name|নাম|mname|address|ঠিকানা|district|জেলা|thana|থানা|upazila|উপজেলা|village|গ্রাম|road|রোড)\s*[:：\-=]?\s*(?=[A-Za-z\u0980-\u09FF]))/gi;
         return (text || '').split('\n').map(line => {
-            re.lastIndex = 0;
-            const cuts = [];
-            let m;
-            while ((m = re.exec(line)) !== null) {
-                const cutPos = m.index + m[0].length - m[1].length;
-                if (cutPos > 0) cuts.push(cutPos);
-            }
+            re.lastIndex = 0; const cuts = []; let m;
+            while ((m = re.exec(line)) !== null) { const pos = m.index + m[0].length - m[1].length; if (pos > 0) cuts.push(pos); }
             if (cuts.length === 0) return line;
             const parts = [], starts = [0, ...cuts];
             for (let i = 0; i < starts.length; i++) {
@@ -90,16 +81,13 @@
 
     function splitParcelBlocks(input) {
         const splitter = (root && root.BulkOrderSplitter) || (typeof require === 'function' ? (function() { try { return require('./bulk_order_splitter.js'); } catch(e) { return null; } })() : null);
-        if (splitter && typeof splitter.splitOrders === 'function') {
-            return splitter.splitOrders(input);
-        }
+        if (splitter && typeof splitter.splitOrders === 'function') return splitter.splitOrders(input);
         const cleaned = (input || '').replace(/\r\n?/g, '\n').trim();
         if (!cleaned) return [];
         const hardSplit = cleaned.split(/\n\s*(?:-{2,}|—{2,}|={2,}|\*{2,})\s*\n/g);
         const blocks = [];
         for (const block of hardSplit) {
-            const parts = block.split(/\n\s*\n+/g).map(c => c.trim()).filter(Boolean);
-            blocks.push(...parts);
+            blocks.push(...block.split(/\n\s*\n+/g).map(c => c.trim()).filter(Boolean));
         }
         return blocks;
     }
@@ -108,13 +96,18 @@
         let size = '', color = '';
         const t = (text || '');
         const bnSizeMap = {'৩এল':'3L','৬এক্সএল':'6XL','এম':'M','এল':'L','এক্সএল':'XL','এক্সেল':'XL','ডাবল এক্সেল':'XXL','এক্সএক্সএল':'XXL','স্মল':'S','এস':'S'};
-        const sl = t.match(/(?:সাইজ|size)\s*[:：=\-]?\s*([^\n\r,|;।]+)/i);
-        if (sl && sl[1].trim()) {
-            let rawSize = sl[1].trim().split(/(?:কালার|রং|রঙ|color)\s*[:：=\-]?/i)[0].trim();
-            size = bnSizeMap[rawSize] || (/^[০-৯]+$/.test(rawSize) ? bnToEnDigits(rawSize) : rawSize);
+        const multi = Helper.extractMultiSize ? Helper.extractMultiSize(t) : null;
+        if (multi) {
+            size = multi;
         } else {
-            const sk = t.match(KNOWN_SIZE_RE);
-            if (sk) { const rSz = bnToEnDigits((sk[1] || sk[0]).trim()); size = bnSizeMap[rSz] || rSz; }
+            const sl = t.match(/(?:সাইজ|size)\s*[:：=\-]?\s*([^\n\r;।]+)/i);
+            if (sl && sl[1].trim()) {
+                let rawSize = sl[1].trim().split(/(?:কালার|রং(?!পুর)|রঙ|color)\s*[:：=\-]?/i)[0].trim();
+                size = bnSizeMap[rawSize] || (/^[০-৯]+$/.test(rawSize) ? bnToEnDigits(rawSize) : rawSize);
+            } else {
+                const sk = t.match(KNOWN_SIZE_RE);
+                if (sk) { const rSz = bnToEnDigits((sk[1] || sk[0]).trim()); size = bnSizeMap[rSz] || rSz; }
+            }
         }
         const cl = t.match(/(?:কালার|রং(?!পুর)|রঙ|color)\s*[:：=\-]?\s*([^\n\r,|;।]+)/i);
         const clSuffix = t.match(new RegExp('(' + COLOR_LIST + ')\\s*(?:কালার|রং(?!পুর)|রঙ|color)', 'i'));
@@ -174,8 +167,26 @@
         }
 
         // 3. Pass 3: Classify Remaining Lines
+        let { size, color } = extractSizeAndColor(exploded);
+        if (size && Helper.sumMultiSizeQty) {
+            const multiQty = Helper.sumMultiSizeQty(size);
+            if (multiQty && multiQty > 1) quantity = multiQty;
+        }
+
         for (const l of lines) {
             if (customerName && l.includes(customerName)) continue;
+            if (Helper.splitNameAndAddress) {
+                const comp = Helper.splitNameAndAddress(l, Geo);
+                if (comp) {
+                    if (!customerName && comp.name) {
+                        const cn = Helper.cleanCustomerNameAndExtractSize ? Helper.cleanCustomerNameAndExtractSize(comp.name, size) : { name: comp.name, size };
+                        customerName = cn.name;
+                        if (!size && cn.size) size = cn.size;
+                    }
+                    if (comp.address) addressParts.push(stripLocationLabel(comp.address));
+                    continue;
+                }
+            }
             const lPhones = extractPhones(l);
             if (lPhones.length > 0) {
                 const stripped = l.replace(/(?:\+?880|0{1,2}880)?[ \-.]?0?1[3-9](?:[ \-.()]?\d){8}/g, ' ').replace(/[-:,=]+/g, ' ').trim();
@@ -193,6 +204,9 @@
             }
 
             if (extractAmount(l) !== null || extractBareAmount(l) !== null) continue;
+            if (size && (l.includes(size) || size.includes(l))) continue;
+            if (Helper.extractMultiSize && Helper.extractMultiSize(l)) continue;
+            if (/^\s*(?:size|সাইজ)\s*[:：=\-]/i.test(l)) continue;
             if (NOTE_LINE_RE.test(l) || NOTE_HINT_RE.test(l)) { noteParts.push(l); continue; }
             if (PRODUCT_LINE_RE.test(l)) {
                 if (!product) product = l; else noteParts.push(l);
@@ -211,7 +225,24 @@
 
         let address = addressParts.filter((v, i, a) => v && a.indexOf(v) === i).join(', ');
         phones.forEach(p => { address = stripPhoneFromAddress(address, p); });
-        customerName = customerName ? customerName.replace(/^\s*(?:name|নাম|nam\b|mname|customer|গ্রাহক|কাস্টমার)\s*[:：\-=]?\s*/i, '').replace(/^M(?=[A-Z][a-z])/, '').trim() : '';
+        if (Helper.cleanCustomerNameAndExtractSize) {
+            const cr = Helper.cleanCustomerNameAndExtractSize(customerName, size);
+            customerName = cr.name;
+            if (!size && cr.size) size = cr.size;
+        } else {
+            customerName = customerName ? customerName.replace(/^\s*(?:name|নাম|nam\b|mname|customer|গ্রাহক|কাস্টমার)\s*[:：\-=]?\s*/i, '').replace(/^M(?=[A-Z][a-z])/, '').trim() : '';
+        }
+        if (Geo && Geo.resolveLocation && customerName) {
+            const gLoc = Geo.resolveLocation(customerName);
+            if (gLoc && gLoc.matched && gLoc.district) {
+                if (customerName.length <= (gLoc.district.length + 5)) {
+                    addressParts.push(customerName); customerName = '';
+                } else {
+                    const sn = customerName.replace(new RegExp('(?:^|[\\s,;।|])(' + gLoc.district + '|' + (gLoc.district_en || '') + '|' + (gLoc.thana || '') + ')(?=[\\s,;।|]|$)', 'gi'), ' ').trim();
+                    if (sn.length >= 2) { addressParts.push(customerName); customerName = sn; }
+                }
+            }
+        }
         if (!customerName) customerName = 'গ্রাহক';
 
         let district = '', thana = '', district_en = '', thana_en = '';
@@ -221,10 +252,8 @@
                 const fallbackG = Geo.resolveLocation(exploded);
                 if (fallbackG.district) g = fallbackG;
             }
-            district = g.district || '';
-            thana = g.thana || 'সদর';
-            district_en = g.district_en || '';
-            thana_en = g.thana_en || 'Sadar';
+            district = g.district || ''; thana = g.thana || 'সদর';
+            district_en = g.district_en || ''; thana_en = g.thana_en || 'Sadar';
         }
 
         let health = 'ready'; const issues = [];
@@ -233,27 +262,14 @@
         if (!district) { health = 'problem'; issues.push('জেলা শনাক্ত করা যায়নি'); }
         if (amount <= 0) { if (health !== 'problem') health = 'warning'; issues.push('COD টাকার পরিমাণ ০'); }
 
-        const { size, color } = extractSizeAndColor(exploded);
+        const cleanNotes = noteParts.filter(n => n && (!size || (!n.includes(size) && !size.includes(n))) && !/^\s*(?:size|সাইজ)\s*[:：=\-]/i.test(n));
+
         return {
-            id: (idx !== undefined ? idx + 1 : 1),
-            customer_name: customerName,
-            customer_phone: primaryPhone,
-            secondary_phone: secondaryPhone,
-            shipping_address: address,
-            district: district,
-            thana: thana,
-            district_en: district_en,
-            thana_en: thana_en,
-            amount: amount,
-            quantity: quantity,
-            product_name: product,
-            variant: [color, size].filter(Boolean).join(', '),
-            size: size,
-            color: color,
-            note: noteParts.join(' | '),
-            health: health,
-            issues: issues,
-            raw_text: rawBlock
+            id: (idx !== undefined ? idx + 1 : 1), customer_name: customerName,
+            customer_phone: primaryPhone, secondary_phone: secondaryPhone, shipping_address: address,
+            district, thana, district_en, thana_en, amount, quantity,
+            product_name: product, variant: [color, size].filter(Boolean).join(', '),
+            size, color, note: cleanNotes.join(' | '), health, issues, raw_text: rawBlock
         };
     }
 

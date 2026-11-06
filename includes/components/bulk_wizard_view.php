@@ -186,7 +186,7 @@ window._wizardProducts = <?php echo json_encode($products, JSON_UNESCAPED_UNICOD
     </div>
 
     <!-- Single Quick Entry Workspace -->
-    <div id="panel_single" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-4">
+    <div id="panel_single" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-4 pb-28 sm:pb-8">
         <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs flex flex-col justify-between space-y-3">
             <div>
                 <div class="flex items-center justify-between mb-2">

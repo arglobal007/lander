@@ -90,6 +90,23 @@ declare(strict_types=1);
                     </div>
                 </div>
 
+                <!-- Parent Partner Team Hierarchy Selector -->
+                <div>
+                    <label for="employeeParentPartner" class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                        <i class="fa-solid fa-users text-purple-600"></i> মূল পার্টনার / টিম (Parent Partner Team)
+                    </label>
+                    <select id="employeeParentPartner" name="parent_employee_id" class="mt-1 w-full rounded-xl border border-stone-300 px-3.5 py-2 text-xs font-bold focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-200 bg-white">
+                        <option value="">-- কোনো পার্টনারের অধীনে নয় (সরাসরি ওনার) --</option>
+                        <?php if (!empty($employees)): ?>
+                            <?php foreach ($employees as $ep): ?>
+                                <?php if (!empty($ep['is_partner'])): ?>
+                                    <option value="<?= (int)$ep['id'] ?>"><?= htmlspecialchars($ep['name'], ENT_QUOTES, 'UTF-8') ?> (<?= (float)$ep['profit_share_pct'] ?>% পার্টনার)</option>
+                                <?php endif; ?>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+                    </select>
+                </div>
+
                 <!-- Franchise Partner Toggle & Deal Settings -->
                 <div class="rounded-2xl border border-amber-200 bg-amber-50/40 p-3 sm:p-3.5 space-y-2.5">
                     <label class="flex items-center justify-between cursor-pointer select-none">
@@ -130,6 +147,7 @@ declare(strict_types=1);
                                 <option value="">-- সেন্ট্রাল / অটো রিজলভ --</option>
                                 <?php if (!empty($availableBranches)): ?>
                                     <?php foreach ($availableBranches as $br): ?>
+                                        <?php $stId = (int)($br['pathao_store_id'] ?? 0); if ($stId <= 0) continue; ?>
                                         <option value="<?= (int)($br['pathao_store_id'] ?? 0) ?>" data-branch-id="<?= (int)$br['id'] ?>">
                                             <?= htmlspecialchars($br['branch_name']) ?> (Store #<?= (int)($br['pathao_store_id'] ?? 0) ?>)
                                         </option>

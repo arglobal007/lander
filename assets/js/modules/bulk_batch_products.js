@@ -263,6 +263,10 @@
         return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
+    function getPrimaryProduct() {
+        return rows[0] || null;
+    }
+
     function init() {
         const inv = getInventory();
         if (rows.length === 0 && inv.length > 0) {
@@ -277,6 +281,7 @@
         updateRow,
         getRows,
         getTotal,
+        getPrimaryProduct,
         render,
         openProductPicker,
         closeProductPicker,

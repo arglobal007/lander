@@ -132,7 +132,7 @@ function parseMegaBatch() {
     if (!text) return showWizardToast('পেস্ট বক্সে অন্তত একটি অর্ডারের তথ্য দিন।', 'error');
     const cfg = getBatchConfig();
     const batchTotal = window.BulkBatchProducts?.getTotal ? window.BulkBatchProducts.getTotal() : 0;
-    const primaryBatchProd = window.BulkBatchProducts?.getPrimaryProduct ? window.BulkBatchProducts.getPrimaryProduct() : null;
+    const primaryBatchProd = window.BulkBatchProducts?.getPrimaryProduct ? window.BulkBatchProducts.getPrimaryProduct() : (window.BulkBatchProducts?.getRows ? window.BulkBatchProducts.getRows()[0] : null);
 
     if (typeof window.CourierDeterministicParser !== 'undefined') {
         const parsed = window.CourierDeterministicParser.parseBulk(text);

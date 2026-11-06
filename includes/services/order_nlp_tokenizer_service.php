@@ -128,6 +128,8 @@ if (!class_exists('OrderNLPTokenizerService')) {
         public static function sanitizeName(string $raw): string
         {
             $clean = preg_replace('/^(?:নাম|name|mname|customer|customer\s*name|গ্রাহক|কাস্টমার|ক্রেতা|প্রাপক)\s*[:：=\s-]+/iu', '', trim($raw)) ?? $raw;
+            $clean = preg_replace('/^(?:(?:free\s*size|xxxl|xxl|xl|xs|[sml]|৩এল|৬এক্সএল|এম|এল|এস|ডাবল\s*এক্সেল)\s*[-:–—\/() ]*)+(?=[\x{0980}-\x{09FF}A-Za-z])/iu', '', $clean) ?? $clean;
+            $clean = preg_replace('/(?:[-:–—\/() ]+(?:free\s*size|xxxl|xxl|xl|xs|[sml]|৩এল|৬এক্সএল|এম|এল|এস|ডাবল\s*এক্সেল)[()]*)+$/iu', '', $clean) ?? $clean;
             $clean = preg_replace('/^(?:মোঃ|মো\.|md\.?|mohammad|mohammed|mst\.?|মোছাঃ)\s*/iu', 'মোঃ ', $clean) ?? $clean;
             return trim((string)preg_replace('/^[\s*•–—#\-]+|[\s*•–—#\-]+$/u', '', $clean));
         }

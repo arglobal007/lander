@@ -81,13 +81,17 @@ class FranchiseBranchSchema
                 $pdo->exec("ALTER TABLE `orders` ADD COLUMN `courier_store_id` INT NULL DEFAULT NULL AFTER `branch_id`, ADD INDEX `idx_orders_courier_store` (`courier_store_id`)");
             }
 
-            // 5. Anchor authentic Pathao Merchant stores
+            // 5. Anchor authentic Pathao Merchant stores for both Master (1) & Misty Rani Shop (2)
             $pdo->exec("INSERT INTO `business_branches` (`id`, `tenant_id`, `branch_code`, `branch_name`, `district_name`, `division`, `pathao_store_id`, `is_active`)
                         VALUES 
                         (1, 1, 'jashore', 'Misty Rani Shop(Jashore)', 'যশোর', 'খুলনা', 258728, 1),
                         (2, 1, 'dhaka', 'MISTY RANI SHOP(DHAKA)', 'ঢাকা', 'ঢাকা', 245334, 1),
                         (65, 1, 'store_499113', 'Kintecay Shop (RANA)', 'ঢাকা', 'ঢাকা', 499113, 1),
-                        (66, 1, 'store_243848', 'Kintecay Shop (LIMON)', 'ঢাকা', 'ঢাকা', 243848, 1)
+                        (66, 1, 'store_243848', 'Kintecay Shop (LIMON)', 'ঢাকা', 'ঢাকা', 243848, 1),
+                        (75, 2, 'jashore', 'Misty Rani Shop(Jashore)', 'যশোর', 'খুলনা', 258728, 1),
+                        (76, 2, 'dhaka', 'MISTY RANI SHOP(DHAKA)', 'ঢাকা', 'ঢাকা', 245334, 1),
+                        (74, 2, 'store_499113', 'Kintecay Shop (RANA)', 'ঢাকা', 'ঢাকা', 499113, 1),
+                        (77, 2, 'store_243848', 'Kintecay Shop (LIMON)', 'ঢাকা', 'ঢাকা', 243848, 1)
                         ON DUPLICATE KEY UPDATE 
                         `pathao_store_id` = VALUES(`pathao_store_id`),
                         `branch_name` = VALUES(`branch_name`),

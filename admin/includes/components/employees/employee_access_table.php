@@ -66,6 +66,11 @@ declare(strict_types=1);
                                     <i class="fa-solid fa-truck-fast text-[9px]"></i> Store #<?= (int)$employee['pathao_store_id'] ?>
                                 </span>
                             <?php endif; ?>
+                            <?php if (!empty($employee['parent_partner_name'])): ?>
+                                <span class="shrink-0 inline-flex items-center gap-1 rounded-md bg-purple-50 px-1.5 py-0.2 text-[10px] font-bold text-purple-700 border border-purple-200">
+                                    <i class="fa-solid fa-users text-[9px]"></i> টিম: <?= htmlspecialchars($employee['parent_partner_name'], ENT_QUOTES, 'UTF-8') ?>
+                                </span>
+                            <?php endif; ?>
                         </div>
                     </div>
 
@@ -97,7 +102,7 @@ declare(strict_types=1);
                             <i class="fa-solid fa-bolt text-[11px]"></i>
                             <span>সুইচ</span>
                         </a>
-                        <button type="button" class="edit-employee-btn inline-flex items-center justify-center gap-1 rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-1.5 text-xs font-bold text-slate-700 transition hover:bg-stone-100 active:scale-95 cursor-pointer flex-1 text-center" data-id="<?= (int)$employee['id'] ?>" data-name="<?= htmlspecialchars($employee['name'], ENT_QUOTES, 'UTF-8') ?>" data-email="<?= htmlspecialchars($employee['email'], ENT_QUOTES, 'UTF-8') ?>" data-role="<?= htmlspecialchars($employee['role'], ENT_QUOTES, 'UTF-8') ?>" data-is-partner="<?= (int)($employee['is_partner'] ?? 0) ?>" data-profit-share="<?= (float)($employee['profit_share_pct'] ?? 50.0) ?>" data-pathao-store="<?= (int)($employee['pathao_store_id'] ?? 0) ?>">
+                        <button type="button" class="edit-employee-btn inline-flex items-center justify-center gap-1 rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-1.5 text-xs font-bold text-slate-700 transition hover:bg-stone-100 active:scale-95 cursor-pointer flex-1 text-center" data-id="<?= (int)$employee['id'] ?>" data-name="<?= htmlspecialchars($employee['name'], ENT_QUOTES, 'UTF-8') ?>" data-email="<?= htmlspecialchars($employee['email'], ENT_QUOTES, 'UTF-8') ?>" data-role="<?= htmlspecialchars($employee['role'], ENT_QUOTES, 'UTF-8') ?>" data-is-partner="<?= (int)($employee['is_partner'] ?? 0) ?>" data-profit-share="<?= (float)($employee['profit_share_pct'] ?? 50.0) ?>" data-pathao-store="<?= (int)($employee['pathao_store_id'] ?? 0) ?>" data-parent-partner-id="<?= (int)($employee['parent_employee_id'] ?? 0) ?>">
                             <i class="fa-solid fa-pen-to-square text-[11px] text-stone-500"></i>
                             <span>এডিট</span>
                         </button>
@@ -174,6 +179,11 @@ declare(strict_types=1);
                                         <i class="fa-solid fa-truck-fast text-[9px]"></i> Store #<?= (int)$employee['pathao_store_id'] ?>
                                     </span>
                                 <?php endif; ?>
+                                <?php if (!empty($employee['parent_partner_name'])): ?>
+                                    <span class="inline-flex items-center gap-1 rounded-md bg-purple-50 px-2 py-0.5 text-[10px] font-bold text-purple-700 border border-purple-200">
+                                        <i class="fa-solid fa-users text-[9px]"></i> টিম: <?= htmlspecialchars($employee['parent_partner_name'], ENT_QUOTES, 'UTF-8') ?>
+                                    </span>
+                                <?php endif; ?>
                             </div>
                         </td>
                         <td class="px-6 py-4 text-sm">
@@ -200,7 +210,7 @@ declare(strict_types=1);
                                     <i class="fa-solid fa-bolt text-[11px]"></i>
                                     <span>সুইচ</span>
                                 </a>
-                                <button type="button" class="edit-employee-btn inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold rounded-lg border border-stone-200 bg-stone-50 hover:bg-stone-100 text-slate-700 transition cursor-pointer" data-id="<?= (int)$employee['id'] ?>" data-name="<?= htmlspecialchars($employee['name'], ENT_QUOTES, 'UTF-8') ?>" data-email="<?= htmlspecialchars($employee['email'], ENT_QUOTES, 'UTF-8') ?>" data-role="<?= htmlspecialchars($employee['role'], ENT_QUOTES, 'UTF-8') ?>" data-is-partner="<?= (int)($employee['is_partner'] ?? 0) ?>" data-profit-share="<?= (float)($employee['profit_share_pct'] ?? 50.0) ?>" data-pathao-store="<?= (int)($employee['pathao_store_id'] ?? 0) ?>">
+                                <button type="button" class="edit-employee-btn inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold rounded-lg border border-stone-200 bg-stone-50 hover:bg-stone-100 text-slate-700 transition cursor-pointer" data-id="<?= (int)$employee['id'] ?>" data-name="<?= htmlspecialchars($employee['name'], ENT_QUOTES, 'UTF-8') ?>" data-email="<?= htmlspecialchars($employee['email'], ENT_QUOTES, 'UTF-8') ?>" data-role="<?= htmlspecialchars($employee['role'], ENT_QUOTES, 'UTF-8') ?>" data-is-partner="<?= (int)($employee['is_partner'] ?? 0) ?>" data-profit-share="<?= (float)($employee['profit_share_pct'] ?? 50.0) ?>" data-pathao-store="<?= (int)($employee['pathao_store_id'] ?? 0) ?>" data-parent-partner-id="<?= (int)($employee['parent_employee_id'] ?? 0) ?>">
                                     <i class="fa-solid fa-pen-to-square text-[11px] text-stone-500"></i>
                                     <span>এডিট</span>
                                 </button>

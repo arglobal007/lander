@@ -84,22 +84,75 @@
 
     const GEO_HINTS = /(রোড|বাড়ি|হোল্ডিং|ফ্ল্যাট|বাজার|পাড়া|গ্রাম|থানা|উপজেলা|জেলা|ডাকঘর|মহল্লা|সেক্টর|ব্লক|লেন|নগর|ঢাকা|চট্টগ্রাম|খুলনা|বরিশাল|রাজশাহী|রংপুর|সিলেট|ময়মনসিংহ|শরীয়তপুর|road|house|holding|flat|bazar|thana|district|village|vill|gram|post|union|sector|sec|block|lane|area|station|market|ps|po|\bjo\b|\bzila\b|\bjela\b)/i;
 
-    function splitNameAndAddress(line) {
+    function splitNameAndAddress(line, geoEngine) {
         if (!line || typeof line !== 'string') return null;
         let clean = line.replace(/^\s*(?:address|ঠিকানা|এড্রেস|addr|station|village|market)\s*[:：\-=]\s*/i, '').trim();
-        // 1. Explicit name prefix: "Name: Shakil, Chandpur"
         const namePfx = clean.match(/^(?:name|নাম|nam\b|mname|customer|গ্রাহক|কাস্টমার)\s*[:：\-=]\s*([A-Za-z\u0980-\u09FF\s.'’-]{2,30})[,\s|;।]+(.+)$/i);
-        if (namePfx) {
-            return { name: namePfx[1].trim(), address: namePfx[2].trim() };
-        }
-        // 2. Explicit Honorific Match (Md, Mohammad, বাবু, etc.)
+        if (namePfx) return { name: namePfx[1].trim(), address: namePfx[2].trim() };
         const honorificMatch = clean.match(/^((?:md\.?|mohammad|mohammed|mst\.?|dr\.?|engr\.?|বাবু|শ্রী|মোঃ|মো\.|মোছাঃ)\s+[A-Za-z\u0980-\u09FF\s.'’-]{2,30})[,\s|;।]+(.+)$/i);
-        if (honorificMatch) {
-            const potentialName = honorificMatch[1].trim();
-            const rest = honorificMatch[2].trim();
-            if (GEO_HINTS.test(rest) || rest.length >= 4) {
-                return { name: potentialName, address: rest };
+        if (honorificMatch && (GEO_HINTS.test(honorificMatch[2]) || honorificMatch[2].length >= 4)) {
+            return { name: honorificMatch[1].trim(), address: honorificMatch[2].trim() };
+        }
+        const cuts = clean.split(/[,\/|।]+/);
+        if (cuts.length >= 2) {
+            const p1 = cuts[0].trim(), p2 = cuts.slice(1).join(', ').trim();
+            if (p1.length >= 2 && p1.length <= 40 && !GEO_HINTS.test(p1)) {
+                if (geoEngine && typeof geoEngine.resolveLocation === 'function') {
+                    const g = geoEngine.resolveLocation(p2);
+                    if (g && g.matched && g.district) return { name: p1, address: p2 };
+                } else if (GEO_HINTS.test(p2)) {
+                    return { name: p1, address: p2 };
+                }
             }
+        }
+        return null;
+    }
+
+    const KNOWN_SIZE_WORDS = 'free\\s*size|extra\\s*large|small|medium|large|xxxl|xxl|xl|xs|3l\\+3xl|3l|6xl|ডাবল\\s*এক্সেল|এক্সএক্সএল|এক্সএল|এক্সেল|স্মল|লার্জ|মিডিয়াম|(?:এম|এল|এস)(?![\\u0980-\\u09FF])';
+    const SINGLE_ENG = '[sml]';
+    const LEAD_SIZE_RE = new RegExp('^(?:(?:(?:' + KNOWN_SIZE_WORDS + ')|(?:' + SINGLE_ENG + '(?=[\\u0980-\\u09FF]|[-:–—/() ])))[-:–—/() ]*)+', 'i');
+    const TRAIL_SIZE_RE = new RegExp('(?:[-:–—/() ]+(?:' + KNOWN_SIZE_WORDS + '|' + SINGLE_ENG + ')[()]*)+$', 'i');
+
+    function cleanCustomerNameAndExtractSize(rawName, existingSize = '') {
+        if (!rawName) return { name: '', size: existingSize };
+        let nm = rawName.replace(/^\s*(?:name|নাম|nam\b|mname|customer|গ্রাহক|কাস্টমার)\s*[:：\-=]?\s*/i, '').trim();
+        let detectedSize = existingSize;
+        const lm = nm.match(LEAD_SIZE_RE);
+        if (lm) {
+            if (!detectedSize) detectedSize = lm[0].replace(/[-:–—/() ]+/g, '').trim();
+            nm = nm.slice(lm[0].length).trim();
+        }
+        const tm = nm.match(TRAIL_SIZE_RE);
+        if (tm) {
+            if (!detectedSize) detectedSize = tm[0].replace(/[-:–—/() ]+/g, '').trim();
+            nm = nm.replace(TRAIL_SIZE_RE, '').trim();
+        }
+        nm = nm.replace(/^M(?=[A-Z][a-z])/, '').trim();
+        return { name: nm, size: detectedSize };
+    }
+
+    const SIZE_UNIT = '(?:XXXL|XXL|3XL|2XL|XL|XS|\\b[SML]\\b|3L|6XL|ডাবল\\s*এক্সেল|এক্সএক্সএল|এক্সএল|এক্সেল|স্মল|লার্জ|মিডিয়াম|(?:(?<=[^\\u0980-\\u09FF]|^)(?:এস|এম|এল)(?=[^\\u0980-\\u09FF]|$)))';
+    const QTY_UNIT = '(?:[০-৯0-9]+\\s*(?:টি|টা|পিস|pcs?|pis|pc|piece)?|[২৩৪৫৬৭৮৯]\\s*(?:টি|টা|পিস|pcs?|pis|pc)?)';
+    const COMBO_PAIR = '(?:' + QTY_UNIT + '\\s*[-: ]?\\s*' + SIZE_UNIT + '|' + SIZE_UNIT + '\\s*[-: ]?\\s*' + QTY_UNIT + '|' + SIZE_UNIT + ')';
+    const MULTI_SIZE_RE = new RegExp('(?:' + COMBO_PAIR + '\\s*(?:[,|/&+—–-]|\\band\\b|\\s+)\\s*)+' + COMBO_PAIR, 'i');
+
+    function extractMultiSize(text) {
+        if (!text) return null;
+        const m = text.match(MULTI_SIZE_RE);
+        return m ? m[0].trim() : null;
+    }
+
+    function sumMultiSizeQty(sizeStr) {
+        if (!sizeStr) return null;
+        const digits = [];
+        const en = bnToEnDigits(sizeStr);
+        const re = /(?:^|\D)(\d{1,2})\s*(?:টি|টা|পিস|pcs?|pis|pc|piece)?\s*[-: ]?\s*(?:XXXL|XXL|3XL|2XL|XL|XS|\b[SML]\b|3L|6XL|ডাবল|এক্স|এল|এম|এস)/gi;
+        let m;
+        while ((m = re.exec(en)) !== null) {
+            digits.push(parseInt(m[1], 10));
+        }
+        if (digits.length >= 2) {
+            return digits.reduce((a, b) => a + b, 0);
         }
         return null;
     }
@@ -107,14 +160,18 @@
     return {
         LOC_WORDS,
         MONEY_RE,
+        MULTI_SIZE_RE,
         bnToEnDigits,
         normalizeBDPhone,
         extractPhones,
         extractAmount,
         extractBareAmount,
         extractQuantity,
+        extractMultiSize,
+        sumMultiSizeQty,
         stripLocationLabel,
         stripPhoneFromAddress,
-        splitNameAndAddress
+        splitNameAndAddress,
+        cleanCustomerNameAndExtractSize
     };
 }));

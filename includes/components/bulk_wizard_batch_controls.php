@@ -71,9 +71,14 @@ declare(strict_types=1);
 
         <!-- 4. Branch & Courier Store (Multi-Store Hub) -->
         <div>
-            <label for="batchBranch" class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
-                <i class="fa-solid fa-store text-emerald-600 mr-1"></i> Branch / Store <span class="text-rose-500">*</span>
-            </label>
+            <div class="flex items-center justify-between mb-1">
+                <label for="batchBranch" class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase truncate">
+                    <i class="fa-solid fa-store text-emerald-600 mr-1"></i> Branch / Store <span class="text-rose-500">*</span>
+                </label>
+                <button type="button" onclick="window.syncPathaoStores?.()" id="btnSyncPathaoStores" class="text-[10px] font-bold text-emerald-600 hover:text-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 py-0.5 rounded border border-emerald-200 dark:border-emerald-800 transition flex items-center gap-1 cursor-pointer" title="পাঠাও মার্চেন্ট থেকে সব স্টোর সিঙ্ক করুন">
+                    <i class="fa-solid fa-rotate text-[9px]"></i> <span>সিঙ্ক</span>
+                </button>
+            </div>
             <select id="batchBranch" aria-label="শাখা ও কুরিয়ার স্টোর" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 focus:border-orange-500 focus:bg-white focus:outline-none">
                 <?php if (empty($branches)): ?>
                     <option value="0" data-store-id="0">প্রধান শাখা (Main Hub)</option>
@@ -129,3 +134,31 @@ declare(strict_types=1);
         </div>
     </details>
 </div>
+<script>
+window.syncPathaoStores = function() {
+    const btn = document.getElementById('btnSyncPathaoStores'), sel = document.getElementById('batchBranch');
+    if (!sel) return;
+    if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-[9px]"></i> সিঙ্ক...'; }
+    const api = (typeof getWizardApi === 'function') ? getWizardApi() : 'api_bulk_orders.php';
+    fetch(api, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'sync_stores' })
+    }).then(r => r.json()).then(d => {
+        if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-rotate text-[9px]"></i> <span>সিঙ্ক</span>'; }
+        if (d.success && Array.isArray(d.branches)) {
+            const curVal = sel.value; sel.innerHTML = '';
+            d.branches.forEach(b => {
+                const opt = document.createElement('option');
+                opt.value = b.id; opt.dataset.storeId = b.pathao_store_id || 0;
+                opt.textContent = b.branch_name + (b.pathao_store_id ? ` [Store: #${b.pathao_store_id}]` : '');
+                if (String(b.id) === String(curVal) || (!curVal && b.is_default)) opt.selected = true;
+                sel.appendChild(opt);
+            });
+            if (typeof showWizardToast === 'function') showWizardToast(d.message || 'স্টোর তালিকা সিঙ্ক হয়েছে!');
+        } else {
+            alert(d.message || 'সিঙ্ক ব্যর্থ হয়েছে।');
+        }
+    }).catch(() => { if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-rotate text-[9px]"></i> <span>সিঙ্ক</span>'; } });
+};
+</script>
