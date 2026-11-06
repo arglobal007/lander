@@ -42,7 +42,7 @@ declare(strict_types=1);
     </div>
 
     <!-- Scrollable Checkbox Card List -->
-    <div id="fbPageCheckboxContainer" class="max-h-56 overflow-y-auto overscroll-contain space-y-1.5 pr-1 border border-stone-200 rounded-xl p-2 bg-stone-50/50">
+    <div id="fbPageCheckboxContainer" class="max-h-48 sm:max-h-52 overflow-y-auto space-y-1.5 pr-1 border border-stone-200 rounded-xl p-2 bg-stone-50/50">
         <?php if (empty($availableFbPages)): ?>
             <div class="text-center py-6 text-xs text-stone-500 font-medium">কোনো ফেসবুক পেজ কানেক্টেড নেই।</div>
         <?php else: ?>

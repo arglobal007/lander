@@ -30,9 +30,9 @@ declare(strict_types=1);
 </div>
 
 <!-- Add / Edit Employee Modal -->
-<div id="employeeModal" class="fixed inset-0 z-[60] hidden items-end sm:items-center justify-center p-0 sm:p-4">
+<div id="employeeModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-2 sm:p-4 overflow-hidden">
     <div class="absolute inset-0 bg-slate-900/70 backdrop-blur-xs modal-close-overlay"></div>
-    <div class="relative w-full max-w-2xl h-[92dvh] sm:h-auto sm:max-h-[90vh] flex flex-col rounded-t-3xl sm:rounded-2xl bg-white shadow-2xl border border-stone-100 overflow-hidden">
+    <div class="relative w-full max-w-2xl flex flex-col rounded-2xl sm:rounded-3xl bg-white shadow-2xl border border-stone-200 overflow-hidden" style="height: min(92vh, 850px); max-height: min(92vh, 850px);">
         <!-- Sticky Modal Header -->
         <div class="flex items-start justify-between border-b border-stone-100 px-4 py-3.5 sm:px-6 sm:py-4 bg-stone-50/80 shrink-0">
             <div>
@@ -51,7 +51,7 @@ declare(strict_types=1);
             <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($employeesCsrfToken, ENT_QUOTES, 'UTF-8'); ?>">
             
             <!-- Scrollable Content Body -->
-            <div class="flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 sm:py-5 space-y-4">
+            <div class="flex-1 min-h-0 overflow-y-auto px-4 py-4 sm:px-6 sm:py-5 space-y-4" style="-webkit-overflow-scrolling: touch;">
                 <div class="grid gap-3 sm:grid-cols-2">
                     <div>
                         <label for="employeeName" class="text-xs font-bold text-slate-700">নাম (Full Name)</label>
@@ -210,7 +210,7 @@ declare(strict_types=1);
                     </div>
 
                     <!-- Scrollable Checkbox Card List -->
-                    <div id="lpCheckboxContainer" class="max-h-56 overflow-y-auto overscroll-contain space-y-1.5 pr-1 border border-stone-200 rounded-xl p-2 bg-stone-50/50">
+                    <div id="lpCheckboxContainer" class="max-h-48 sm:max-h-52 overflow-y-auto space-y-1.5 pr-1 border border-stone-200 rounded-xl p-2 bg-stone-50/50">
                         <?php if (empty($landingPages)): ?>
                             <div class="text-center py-6 text-xs text-rose-500 font-medium">কোনো ল্যান্ডিং পেজ পাওয়া যায়নি। আগে ল্যান্ডিং পেজ তৈরি করুন।</div>
                         <?php else: ?>

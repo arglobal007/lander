@@ -95,6 +95,8 @@
         const modal = $('employeeModal');
         if (!modal) return;
         resetEmployeeForm(); resetPasswordVisibility();
+        const scBody = $('employeeForm')?.querySelector('.overflow-y-auto');
+        if (scBody) scBody.scrollTop = 0;
 
         if ($('employeeModalTitle')) $('employeeModalTitle').textContent = isEdit ? 'Edit Employee' : 'Add New Employee';
         if ($('employeeActionField')) $('employeeActionField').value = isEdit ? 'update_employee' : 'create_employee';
