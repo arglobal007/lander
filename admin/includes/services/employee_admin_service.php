@@ -1,7 +1,6 @@
 <?php
 declare(strict_types=1);
-
-/**
+    /**
  * Staff & Roles Service Layer (Admin)
  * Governs employee CRUD, landing page assignments, role resolution, and KPI aggregation.
  * Strictly < 240 lines (FAANG Modular Rule 3).
@@ -23,7 +22,6 @@ class EmployeeAdminService
         $stmt->execute(array_merge($ids, [$tenantId]));
         return array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN));
     }
-
     /**
      * Replace all landing page assignments for an employee and instantly sync orders.
      */
@@ -48,7 +46,6 @@ class EmployeeAdminService
             LandingOrderSyncService::syncOrdersForLandingPages($pdo, $allAffectedLpIds, $tenantId);
         }
     }
-
     /**
      * Resolve role key to employee_roles ID.
      */
@@ -63,7 +60,6 @@ class EmployeeAdminService
         $val = $sel->fetchColumn();
         return $val !== false ? (int)$val : null;
     }
-
     /**
      * Fetch all landing pages for tenant.
      */
@@ -77,7 +73,6 @@ class EmployeeAdminService
             return [];
         }
     }
-
     /**
      * Fetch list of employees with assigned landing page badges.
      */
@@ -128,7 +123,6 @@ class EmployeeAdminService
             return [];
         }
     }
-
     /**
      * Aggregate daily KPI performance for each employee.
      * Strictly synchronized with Asia/Dhaka UTC+6 boundaries and multi-tenant isolation.
@@ -138,8 +132,6 @@ class EmployeeAdminService
         require_once __DIR__ . '/employee_admin_performance_helper.php';
         return EmployeeAdminPerformanceHelper::getPerformance($pdo, $tenantId);
     }
-
-
     /**
      * Fetch active product list for tenant.
      */
@@ -153,7 +145,6 @@ class EmployeeAdminService
             return [];
         }
     }
-
     /**
      * Sync whitelisted products for a franchise partner.
      */
@@ -168,11 +159,10 @@ class EmployeeAdminService
             }
         }
     }
-
     /**
      * Create a new employee with transactions.
      */
-    public static function createEmployee(PDO $pdo, int $tenantId, array $payload): void
+    public static function createEmployee(PDO $pdo, int $tenantId, array $payload): int
     {
         $pdo->beginTransaction();
         try {
@@ -207,13 +197,12 @@ class EmployeeAdminService
                 PartnerDealService::recordNewDeal($pdo, $empId, $share, date('Y-m-d'), $payload['deal_notes'] ?? 'Initial Franchise Deal', 'Admin', $tenantId);
             }
 
-            $pdo->commit();
+            $pdo->commit(); return $empId;
         } catch (Throwable $e) {
             if ($pdo->inTransaction()) $pdo->rollBack();
             throw $e;
         }
     }
-
     /**
      * Update existing employee details and assignments.
      */
@@ -275,7 +264,6 @@ class EmployeeAdminService
             throw $e;
         }
     }
-
     /**
      * Delete employee and assignments.
      */
@@ -287,6 +275,7 @@ class EmployeeAdminService
             LandingOrderSyncService::syncOrphanedEmployeeOrders($pdo, $empId, $tenantId);
 
             $pdo->prepare('DELETE FROM landing_page_assignments WHERE employee_id = :id')->execute(['id' => $empId]);
+            $pdo->prepare('DELETE FROM fb_page_assignments WHERE employee_id = :id')->execute(['id' => $empId]);
             $pdo->prepare('DELETE FROM employees WHERE id = :id AND tenant_id = :tid')->execute(['id' => $empId, 'tid' => $tenantId]);
             $pdo->commit();
         } catch (Throwable $e) {

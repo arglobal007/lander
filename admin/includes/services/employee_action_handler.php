@@ -47,7 +47,9 @@ class EmployeeActionHandler
                 $whitelistedProdIds = array_map('intval', $prodStmt->fetchAll(PDO::FETCH_COLUMN) ?: []);
             } catch (Throwable $e) {}
 
-            echo json_encode(['success' => true, 'employee' => $employee, 'landing_page_ids' => $landingIds, 'whitelisted_product_ids' => $whitelistedProdIds]);
+            require_once dirname(__DIR__, 3) . '/includes/services/employee_page_assignment_service.php';
+            $fbPageIds = EmployeePageAssignmentService::getAssignedFbPageIds($pdo, $empId);
+            echo json_encode(['success' => true, 'employee' => $employee, 'landing_page_ids' => $landingIds, 'fb_page_ids' => $fbPageIds, 'whitelisted_product_ids' => $whitelistedProdIds]);
             exit;
         }
 
@@ -93,6 +95,8 @@ class EmployeeActionHandler
             }
 
             $lpIds = EmployeeAdminService::collectValidLandingPageIds($pdo, $_POST['landing_pages'] ?? [], $currTid);
+            $rawFb = $_POST['fb_pages'] ?? [];
+            $fbPageIds = is_array($rawFb) ? array_values(array_filter(array_map('intval', $rawFb), static fn($v) => $v > 0)) : [];
             $rawProds = $_POST['partner_products'] ?? [];
             $whitelistedProdIds = is_array($rawProds) ? array_values(array_filter(array_map('intval', $rawProds), static fn($v) => $v > 0)) : [];
             $phone = baby_katha_array_string($_POST, 'phone', '');
@@ -113,6 +117,7 @@ class EmployeeActionHandler
                     'role_key' => $role,
                     'password_hash' => $pwdHash,
                     'landing_page_ids' => $lpIds,
+                    'fb_page_ids' => $fbPageIds,
                     'is_partner' => $isPartner,
                     'profit_share_pct' => $sharePct,
                     'deal_notes' => $dealNotes,
@@ -129,7 +134,9 @@ class EmployeeActionHandler
                 baby_katha_set_flash('error', implode(' ', $res['errors']));
             } else {
                 try {
-                    EmployeeAdminService::createEmployee($pdo, $currTid, $res['payload']);
+                    $newEmpId = EmployeeAdminService::createEmployee($pdo, $currTid, $res['payload']);
+                    require_once dirname(__DIR__, 3) . '/includes/services/employee_page_assignment_service.php';
+                    EmployeePageAssignmentService::syncFbPages($pdo, $newEmpId, $res['payload']['fb_page_ids'] ?? [], $currTid);
                     baby_katha_set_flash('success', 'Employee added successfully.');
                 } catch (Throwable $e) {
                     baby_katha_set_flash('error', 'Unable to create employee: ' . $e->getMessage());
@@ -147,6 +154,8 @@ class EmployeeActionHandler
             else {
                 try {
                     EmployeeAdminService::updateEmployee($pdo, $currTid, $empId, $res['payload']);
+                    require_once dirname(__DIR__, 3) . '/includes/services/employee_page_assignment_service.php';
+                    EmployeePageAssignmentService::syncFbPages($pdo, $empId, $res['payload']['fb_page_ids'] ?? [], $currTid);
                     baby_katha_set_flash('success', 'Employee updated successfully.');
                 } catch (Throwable $e) {
                     baby_katha_set_flash('error', 'Unable to update employee: ' . $e->getMessage());

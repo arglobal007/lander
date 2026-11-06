@@ -34,6 +34,30 @@
         }
     };
 
+    const fbCheckboxes = () => document.querySelectorAll('.fb-page-checkbox');
+    const fbItemCards = () => document.querySelectorAll('.fb-page-item-card');
+    const updateFbUI = () => {
+        let count = 0;
+        const allCards = fbItemCards();
+        allCards.forEach(card => {
+            const cb = card.querySelector('.fb-page-checkbox');
+            const isChecked = cb && cb.checked;
+            if (isChecked) count++;
+            card.classList.toggle('border-blue-500', !!isChecked);
+            card.classList.toggle('bg-blue-50/60', !!isChecked);
+            const pill = card.querySelector('.fb-page-status-pill');
+            if (pill) {
+                pill.textContent = isChecked ? '✓ সিলেক্টেড' : 'অ্যাসাইন';
+                pill.className = `fb-page-status-pill text-[10px] font-extrabold px-1.5 py-0.5 rounded ${isChecked ? 'bg-blue-100 text-blue-800' : 'text-slate-400 group-hover:text-blue-700'} transition`;
+            }
+        });
+        const badge = $('fbPageSelectedBadge');
+        if (badge) {
+            badge.textContent = `${count} / ${allCards.length} টি পেজ সিলেক্টেড`;
+            badge.className = `inline-flex items-center px-2 py-0.5 rounded-full text-xs font-extrabold ${count > 0 ? 'bg-blue-100 text-blue-800' : 'bg-stone-100 text-slate-500'}`;
+        }
+    };
+
     const toggleModal = (modal, open) => {
         if (!modal) return;
         modal.classList.toggle('hidden', !open);
@@ -54,6 +78,10 @@
         lpCheckboxes().forEach(cb => { cb.checked = false; });
         lpItemCards().forEach(card => { card.style.display = 'flex'; });
         updateLpUI();
+        if ($('fbPageSearchInput')) $('fbPageSearchInput').value = '';
+        fbCheckboxes().forEach(cb => { cb.checked = false; });
+        fbItemCards().forEach(card => { card.style.display = 'flex'; });
+        updateFbUI();
     };
 
     const resetPasswordVisibility = () => {
@@ -122,6 +150,11 @@
                     if ($('lpSearchInput')) $('lpSearchInput').value = '';
                     lpItemCards().forEach(card => { card.style.display = 'flex'; });
                     updateLpUI();
+                    const activeFbIds = (payload.fb_page_ids || []).map(id => parseInt(id, 10));
+                    fbCheckboxes().forEach(cb => { cb.checked = activeFbIds.includes(parseInt(cb.value, 10)); });
+                    if ($('fbPageSearchInput')) $('fbPageSearchInput').value = '';
+                    fbItemCards().forEach(card => { card.style.display = 'flex'; });
+                    updateFbUI();
                 })
                 .catch(err => console.error('Unable to fetch assignments', err));
         } else {
@@ -167,6 +200,22 @@
             return;
         }
 
+        const fbSelectAll = e.target.closest('#fbPageSelectAllBtn');
+        if (fbSelectAll) {
+            e.preventDefault();
+            fbItemCards().forEach(card => { if (card.style.display !== 'none') { const cb = card.querySelector('.fb-page-checkbox'); if (cb) cb.checked = true; } });
+            updateFbUI();
+            return;
+        }
+
+        const fbDeselectAll = e.target.closest('#fbPageDeselectAllBtn');
+        if (fbDeselectAll) {
+            e.preventDefault();
+            fbCheckboxes().forEach(cb => { cb.checked = false; });
+            updateFbUI();
+            return;
+        }
+
         const selectAll = e.target.closest('#lpSelectAllBtn');
         if (selectAll) {
             e.preventDefault();
@@ -190,6 +239,10 @@
     });
 
     document.addEventListener('input', (e) => {
+        if (e.target && e.target.id === 'fbPageSearchInput') {
+            const q = e.target.value.toLowerCase().trim();
+            fbItemCards().forEach(card => { card.style.display = (q === '' || (card.dataset.title || '').includes(q)) ? 'flex' : 'none'; });
+        }
         if (e.target && e.target.id === 'lpSearchInput') {
             const q = e.target.value.toLowerCase().trim();
             lpItemCards().forEach(card => { card.style.display = (q === '' || (card.dataset.title || '').includes(q)) ? 'flex' : 'none'; });
@@ -198,6 +251,7 @@
 
     document.addEventListener('change', (e) => {
         if (e.target?.classList.contains('lp-checkbox')) updateLpUI();
+        if (e.target?.classList.contains('fb-page-checkbox')) updateFbUI();
     });
 
     document.addEventListener('keydown', (e) => {
@@ -213,6 +267,7 @@
             window.AdminEmployeesDashboard.init();
         }
         updateLpUI();
+        updateFbUI();
     }
 
     if (document.readyState === 'loading') {

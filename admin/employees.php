@@ -12,6 +12,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../system/bootstrap.php';
 require_once __DIR__ . '/includes/services/employee_admin_service.php';
 require_once __DIR__ . '/includes/services/employee_action_handler.php';
+require_once __DIR__ . '/../includes/services/employee_page_assignment_service.php';
 require_once __DIR__ . '/../includes/services/branch_service.php';
 require_once __DIR__ . '/../includes/services/partner_finance_schema.php';
 
@@ -38,6 +39,7 @@ EmployeeActionHandler::handle($pdo, $currTid, $employeesCsrfToken, $employeeRole
 
 // Data Hydration
 $landingPages = EmployeeAdminService::getLandingPages($pdo, $currTid);
+$availableFbPages = EmployeePageAssignmentService::getAvailableFbPages($pdo, $currTid);
 $availableProducts = EmployeeAdminService::getProductsList($pdo, $currTid);
 $employees = EmployeeAdminService::getEmployeesList($pdo, $currTid);
 $employees_performance = EmployeeAdminService::getEmployeesPerformance($pdo, $currTid);

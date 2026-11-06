@@ -229,6 +229,8 @@ declare(strict_types=1);
                         <?php endif; ?>
                     </div>
                 </div>
+                <!-- Component: Facebook Pages Checklist -->
+                <?php require_once __DIR__ . '/employee_fb_modal_section.php'; ?>
             </div>
 
             <!-- Permanent Sticky Action Footer (Always 100% visible on Mobile & Desktop) -->
