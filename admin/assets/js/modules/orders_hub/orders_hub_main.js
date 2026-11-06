@@ -202,10 +202,11 @@
             window.__ordersHubBusSubscribed = true;
             window.OrderSyncBus.subscribe((evt) => {
                 if (evt?.payload?.source === 'orders_hub') return;
-                if ((evt?.type === 'order_created' || evt?.type === 'order.created') && evt?.payload?.order) {
+                const newOrder = evt?.payload?.order || (evt?.payload?.id ? evt.payload : null);
+                if ((evt?.type === 'order_created' || evt?.type === 'order.created') && newOrder) {
                     const curStatus = (state.filters.status || 'all').toLowerCase();
-                    if (curStatus === 'all' || curStatus === 'new') {
-                        window.OrdersHub.TableRenderer?.prependOrder?.(evt.payload.order);
+                    if (curStatus === 'all' || curStatus === 'new' || curStatus === 'pending') {
+                        window.OrdersHub.TableRenderer?.prependOrder?.(newOrder);
                         return;
                     }
                 }
