@@ -1,7 +1,7 @@
 /**
  * BulkFileIngestion - Universal Multi-Format File Ingestion Engine
- * Supports Excel (.xlsx, .xls), PDF (.pdf), Word (.docx), CSV (.csv, .tsv), and Text (.txt).
- * Dynamically lazy-loads SheetJS, PDF.js, and JSZip as needed.
+ * Supports Excel (.xlsx, .xls, .xlsm), PDF (.pdf), Word (.docx), CSV (.csv, .tsv), and all text files.
+ * Features binary magic-byte detection and direct drag-and-drop onto the textarea.
  * Strictly Rule 3 Compliant (< 300 lines).
  */
 (function (root, factory) {
@@ -142,13 +142,24 @@
 
     async function extractFromFile(file) {
         const name = (file?.name || '').toLowerCase();
-        if (name.endsWith('.xlsx') || name.endsWith('.xls')) return await extractFromExcel(file);
-        if (name.endsWith('.pdf')) return await extractFromPdf(file);
-        if (name.endsWith('.docx')) return await extractFromDocx(file);
-        if (name.endsWith('.csv') || name.endsWith('.tsv')) {
+        if (/\.(xlsx|xls|xlsm|xlsb|xltx)$/i.test(name)) return await extractFromExcel(file);
+        if (/\.pdf$/i.test(name)) return await extractFromPdf(file);
+        if (/\.(docx|doc)$/i.test(name)) return await extractFromDocx(file);
+        if (/\.(csv|tsv)$/i.test(name)) {
             const text = await file.text();
             return parseCsvToParcels(text);
         }
+
+        // Magic byte sniff for header detection
+        const buf = await file.slice(0, 16).arrayBuffer();
+        const bytes = new Uint8Array(buf);
+        const headerStr = String.fromCharCode.apply(null, Array.from(bytes.slice(0, 5)));
+
+        if (headerStr.startsWith('%PDF-')) return await extractFromPdf(file);
+        if (bytes[0] === 0x50 && bytes[1] === 0x4B) { // ZIP header (XLSX or DOCX)
+            try { return await extractFromExcel(file); } catch (_) { return await extractFromDocx(file); }
+        }
+
         return await file.text();
     }
 
@@ -167,7 +178,7 @@
             const extractedText = await extractFromFile(file);
             if (!extractedText || !extractedText.trim()) {
                 notify('ফাইল থেকে কোনো পড়ার মতো টেক্সট পাওয়া যায়নি!', 'error');
-                input.value = '';
+                if (input.value) input.value = '';
                 return;
             }
 
@@ -194,8 +205,39 @@
             console.error('[BulkFileIngestion] Error:', err);
             notify(`ফাইলটি লোড করতে সমস্যা হয়েছে: ${err.message || 'অজানা ত্রুটি'}`, 'error');
         } finally {
-            input.value = '';
+            if (input.value) input.value = '';
         }
+    }
+
+    function initDragAndDrop(ta) {
+        if (!ta) return;
+        ['dragenter', 'dragover'].forEach(evt => {
+            ta.addEventListener(evt, e => {
+                if (e.dataTransfer && e.dataTransfer.types && Array.from(e.dataTransfer.types).includes('Files')) {
+                    e.preventDefault();
+                    ta.classList.add('ring-2', 'ring-orange-500', 'bg-orange-50/20');
+                }
+            });
+        });
+        ['dragleave', 'dragend'].forEach(evt => {
+            ta.addEventListener(evt, () => {
+                ta.classList.remove('ring-2', 'ring-orange-500', 'bg-orange-50/20');
+            });
+        });
+        ta.addEventListener('drop', e => {
+            if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                e.preventDefault();
+                ta.classList.remove('ring-2', 'ring-orange-500', 'bg-orange-50/20');
+                handleFileUpload({ files: e.dataTransfer.files });
+            }
+        });
+    }
+
+    if (typeof document !== 'undefined') {
+        document.addEventListener('DOMContentLoaded', () => {
+            const ta = document.getElementById('megaPasteInput') || document.querySelector('textarea');
+            if (ta) initDragAndDrop(ta);
+        });
     }
 
     return {
@@ -206,6 +248,7 @@
         extractFromExcel,
         extractFromPdf,
         extractFromDocx,
-        handleFileUpload
+        handleFileUpload,
+        initDragAndDrop
     };
 }));

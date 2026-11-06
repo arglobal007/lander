@@ -79,7 +79,7 @@ window._wizardProducts = <?php echo json_encode($products, JSON_UNESCAPED_UNICOD
                     </div>
                 </div>
                 <div class="flex items-center gap-1.5">
-                    <input type="file" id="megaOrderFileInput" accept=".txt,.csv,.tsv,.xlsx,.xls,.pdf,.docx,.doc" class="hidden" onchange="handleMegaFileUpload(this)">
+                    <input type="file" id="megaOrderFileInput" accept="*/*" class="hidden" onchange="handleMegaFileUpload(this)">
                     <button type="button" onclick="document.getElementById('megaOrderFileInput').click()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs flex items-center gap-1 transition" title="যেকোনো ফাইল আপলোড (Excel, PDF, CSV, Word, Text)"><i class="fa-solid fa-file-arrow-up"></i> ফাইল</button>
                     <button type="button" onclick="pasteFromClipboardAuto()" class="px-3 py-1.5 rounded-lg bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs flex items-center gap-1 shadow-xs transition"><i class="fa-solid fa-paste"></i> পেস্ট করুন</button>
                     <button type="button" onclick="fillSampleMega()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-xs transition">ডেমো</button>
