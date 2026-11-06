@@ -49,6 +49,7 @@ window._adminCsrfToken = '<?= htmlspecialchars(lander_orders_csrf_token(), ENT_Q
 <script src="../assets/js/modules/bulk_grid_render.js?v=<?= $appVer ?>"></script>
 <script src="../assets/js/modules/bulk_batch_products.js?v=<?= $appVer ?>"></script>
 <script src="../assets/js/modules/bulk_orders_submitter.js?v=<?= $appVer ?>"></script>
+<script src="../assets/js/modules/bulk_file_ingestion.js?v=<?= $appVer ?>"></script>
 <script src="../assets/js/bulk_orders.js?v=<?= $appVer ?>"></script>
 <script src="../assets/js/modules/single_quick_entry_result.js?v=<?= $appVer ?>"></script>
 <script src="../assets/js/modules/single_quick_entry.js?v=<?= $appVer ?>"></script>

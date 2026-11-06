@@ -65,7 +65,7 @@ function resolveBilingualProduct(rawProd, rawNote, prods, rawAmount = 0, rawQty 
     const prodLower = (rawProd || '').toLowerCase().trim(), combined = (prodLower + ' ' + (rawNote || '')).toLowerCase().trim();
     if (!combined) return null;
     let bestProd = null, bestScore = 0;
-    const isBaton = /বাটন|button|baton/i.test(combined), isPant = /প্যান্ট|pant|dp/i.test(combined) && !isBaton;
+    const isBaton = /বাটন|button|baton|batton/i.test(combined), isPant = /প্যান্ট|pant|dp/i.test(combined) && !isBaton;
     const isDiaper = /ডায়াপার|ডায়াপার|ডায়পার|diaper|daiper|dp/i.test(combined);
     const pieceMatch = combined.match(/([১-৬1-6])\s*(?:পিস|pis|pcs|টি|টা)/i);
     const pc = pieceMatch ? pieceMatch[1] : (rawQty > 1 ? String(rawQty) : null);
@@ -106,6 +106,9 @@ function appendToMegaPaste(textToAppend) {
 }
 
 function handleMegaFileUpload(input) {
+    if (window.BulkFileIngestion && typeof window.BulkFileIngestion.handleFileUpload === 'function') {
+        return window.BulkFileIngestion.handleFileUpload(input);
+    }
     const file = input?.files?.[0]; if (!file) return;
     const reader = new FileReader();
     reader.onload = (e) => {

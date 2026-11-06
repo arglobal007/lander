@@ -94,59 +94,58 @@
         }
 
         // 2. Hard Divider Line Split (---, ===, ***, ———)
-        const hardSplit = cleaned.split(/\n\s*(?:-{2,}|—{2,}|={2,}|\*{2,})\s*\n/g);
-        const blocks = [];
-
-        for (const hBlock of hardSplit) {
-            // 3. Double & Single Blank-Line Split (Air Global BD Mini pattern)
-            const rawChunks = hBlock.split(/\n\s*\n+/g).map(c => c.trim()).filter(Boolean);
-            for (const chunk of rawChunks) {
-                // Check if chunk contains multiple orders glued without blank line
-                const lines = chunk.split('\n');
-                let cur = [];
-                let sawPhone = false;
-                let sawBody = false;
-                let sawPrice = false;
-
-                for (let i = 0; i < lines.length; i++) {
-                    const line = lines[i];
-                    const lineHasPhone = isPhone(line);
-                    const lineIsNameHeader = NAME_TITLE_RE.test(line.trim());
-                    const isNewOrderBoundary = ((sawPhone && sawBody) || (sawPhone && cur.length >= 2) || (sawPrice && cur.length >= 2)) && (lineHasPhone || lineIsNameHeader);
-
-                    if (isNewOrderBoundary) {
-                        let pendingLine = null;
-                        if (lineHasPhone && cur.length > 1) {
-                            const last = cur[cur.length - 1].trim();
-                            if (shouldPopAsNewOrderStart(last)) {
-                                pendingLine = cur.pop();
-                            }
-                        } else if (lineIsNameHeader) {
-                            pendingLine = line;
-                        }
-
-                        if (cur.length > 0) {
-                            const b = cur.join('\n').trim();
-                            if (isValidOrderChunk(b)) blocks.push(b);
-                            cur = pendingLine ? [pendingLine] : (lineIsNameHeader ? [] : [line]);
-                            sawPhone = cur.some(l => isPhone(l));
-                            sawBody = false;
-                            sawPrice = false;
-                            if (lineIsNameHeader) continue;
-                        }
-                    }
-                    cur.push(line);
-                    if (lineHasPhone) sawPhone = true;
-                    else if (sawPhone && line.trim()) sawBody = true;
-                    if (isPrice(line)) sawPrice = true;
-                }
-                if (cur.length > 0) {
-                    const b = cur.join('\n').trim();
-                    if (isValidOrderChunk(b)) blocks.push(b);
+        const hardSplit = cleaned.split(/\n\s*(?:-{2,}|—{2,}|={2,}|\*{2,})\s*\n/g).map(b => b.trim()).filter(Boolean);
+        if (hardSplit.length > 1) {
+            const blocks = [];
+            for (const hBlock of hardSplit) {
+                const phones = (hBlock.match(/(?:\+?88)?01[3-9]\d{8}/g) || []);
+                const prices = (hBlock.match(/(?:৳|tk\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\bcod\b)\s*[:=-]?\s*\d+|\b\d+\s*(?:৳|tk|bdt|\/-)/gi) || []);
+                if (phones.length <= 1 || prices.length <= 1) {
+                    if (isValidOrderChunk(hBlock)) blocks.push(hBlock);
+                } else {
+                    const subChunks = hBlock.split(/\n\s*\n+/g).map(c => c.trim()).filter(isValidOrderChunk);
+                    if (subChunks.length > 1) blocks.push(...subChunks);
+                    else if (isValidOrderChunk(hBlock)) blocks.push(hBlock);
                 }
             }
+            if (blocks.length > 0) return blocks;
         }
 
+        // 3. Fallback: Double Blank-Line or glued orders
+        const rawChunks = cleaned.split(/\n\s*\n+/g).map(c => c.trim()).filter(Boolean);
+        const blocks = [];
+        for (const chunk of rawChunks) {
+            const lines = chunk.split('\n');
+            let cur = [];
+            let sawPhone = false;
+            let sawPrice = false;
+            let bodyLineCount = 0;
+
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i];
+                const lineHasPhone = isPhone(line);
+                const lineIsNameHeader = NAME_TITLE_RE.test(line.trim());
+                const isNewOrderBoundary = (sawPrice && (lineHasPhone || lineIsNameHeader)) ||
+                    (sawPhone && bodyLineCount >= 2 && lineIsNameHeader);
+
+                if (isNewOrderBoundary && cur.length > 0) {
+                    const b = cur.join('\n').trim();
+                    if (isValidOrderChunk(b)) blocks.push(b);
+                    cur = [];
+                    sawPhone = false;
+                    sawPrice = false;
+                    bodyLineCount = 0;
+                }
+                cur.push(line);
+                if (lineHasPhone) sawPhone = true;
+                else if (sawPhone && line.trim()) bodyLineCount++;
+                if (isPrice(line)) sawPrice = true;
+            }
+            if (cur.length > 0) {
+                const b = cur.join('\n').trim();
+                if (isValidOrderChunk(b)) blocks.push(b);
+            }
+        }
         return blocks.filter(isValidOrderChunk);
     }
 
@@ -169,10 +168,19 @@
         html += '<div class="flex flex-wrap gap-1.5 w-full">';
 
         orders.forEach((ord, idx) => {
-            const firstLine = (ord.split('\n')[0] || '').trim().replace(/^MName\b[:：\-]?\s*/i, '').replace(/^M(?=[A-Z])/, '');
+            const lines = ord.split('\n').map(l => l.trim()).filter(Boolean);
+            let label = '';
+            for (const l of lines) {
+                if (/^(?:exchange|call\s*(?:ar\s*)?order|replace|এক্সচেঞ্জ|রিপ্লেস)\b/i.test(l)) continue;
+                if (isPhone(l) || isPrice(l)) continue;
+                label = l.replace(/^MName\b[:：\-]?\s*/i, '').replace(/^M(?=[A-Z])/, '').replace(/^[:：\-=,/|]+|[:：\-=,/|]+$/g, '');
+                if (label) break;
+            }
+            if (!label) label = `অর্ডার #${idx + 1}`;
+            if (label.length > 15) label = label.slice(0, 15) + '…';
+
             const priceMatch = ord.match(/(?:৳|tk\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\bcod\b)\s*[:=-]?\s*(\d+)|\b(\d+)\s*(?:৳|tk|bdt|\/-|ট(?![া-ৌ]))/i);
             const priceText = priceMatch ? `${priceMatch[1] || priceMatch[2]}৳` : '';
-            const label = (firstLine.length > 15 ? firstLine.slice(0, 15) + '…' : firstLine) || `অর্ডার #${idx + 1}`;
 
             html += `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 shadow-xs">
                 <span>📦 #${idx + 1}: ${label}</span>
