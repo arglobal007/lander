@@ -47,22 +47,14 @@ function onManualDistrictChange(selectedThana = '') {
 async function setManualDistrictAndThana(district, thana) {
     const distEl = document.getElementById('moDistrict');
     if (!distEl || !district) return;
-
     const targetDist = district.trim().toLowerCase();
-    let found = false;
-
     for (let i = 0; i < distEl.options.length; i++) {
         const val = distEl.options[i].value.trim().toLowerCase();
-        if (!val) continue;
-        if (val === targetDist || val.includes(targetDist) || targetDist.includes(val)) {
+        if (val && (val === targetDist || val.includes(targetDist) || targetDist.includes(val))) {
             distEl.selectedIndex = i;
-            found = true;
+            onManualDistrictChange(thana || '');
             break;
         }
-    }
-
-    if (found) {
-        onManualDistrictChange(thana || '');
     }
 }
 
@@ -213,9 +205,18 @@ async function parseAndFillManualOrder() {
         const shipEl = document.getElementById('moShippingCharge');
         if (shipEl) shipEl.value = '0';
 
+        const Helper = (typeof window !== 'undefined' ? window.CourierParserRegexHelper : null);
         const attrs = detectEmpAttributes(text);
+        let finalEmpSize = p.size || attrs.size || '';
+        if (Helper && typeof Helper.extractMultiSize === 'function') {
+            const multiInNote = Helper.extractMultiSize(p.note || '');
+            const multiInRaw = Helper.extractMultiSize(text || '');
+            if (multiInNote) finalEmpSize = multiInNote;
+            else if (multiInRaw && (!finalEmpSize || multiInRaw.length > finalEmpSize.length)) finalEmpSize = multiInRaw;
+        }
+
         const sizeEl = document.getElementById('moSize');
-        if (sizeEl) sizeEl.value = attrs.size || p.size || '';
+        if (sizeEl) sizeEl.value = finalEmpSize;
         const colorEl = document.getElementById('moColor');
         if (colorEl) colorEl.value = attrs.color || p.color || '';
 
@@ -223,8 +224,19 @@ async function parseAndFillManualOrder() {
         if (noteEl) {
             const notes = [];
             if (p.secondary_phone) notes.push('বিকল্প ফোন: ' + p.secondary_phone);
-            if (p.note) notes.push(p.note);
-            if (notes.length) noteEl.value = notes.join(' | ');
+            if (p.note) {
+                const noteClean = p.note.split(/\s*\|\s*/).filter(part => {
+                    if (!part) return false;
+                    const pClean = part.trim();
+                    if (finalEmpSize && (pClean.includes(finalEmpSize) || finalEmpSize.includes(pClean))) return false;
+                    if (Helper && typeof Helper.extractMultiSize === 'function' && Helper.extractMultiSize(pClean)) return false;
+                    if (/^\s*(?:size|সাইজ)\s*[:：=\-]/i.test(pClean)) return false;
+                    if (/^(?:free\s*size|extra\s*large|small|medium|large|xxxl|xxl|xl|xs|3l\+3xl|3l|6xl|[sml]|ডাবল|এক্স|এল|এম|এস)$/i.test(pClean)) return false;
+                    return true;
+                }).join(' | ');
+                if (noteClean) notes.push(noteClean);
+            }
+            noteEl.value = notes.join(' | ');
         }
 
         // Product matching
@@ -262,11 +274,8 @@ async function parseAndFillManualOrder() {
             if (typeof recalcManualOrderTotal === 'function') recalcManualOrderTotal();
         }
 
-        if (typeof showToast === 'function') {
-            showToast('⚡ AI পার্সেল তথ্য সফলভাবে অটো-ফিল হয়েছে!', 'success');
-        }
+        if (typeof showToast === 'function') showToast('⚡ AI পার্সেল তথ্য সফলভাবে অটো-ফিল হয়েছে!', 'success');
     } catch (err) {
-        console.error('Smart parse error:', err);
         if (typeof showToast === 'function') showToast('AI পার্সিং ব্যর্থ হয়েছে: ' + err.message, 'error');
     } finally {
         if (btn) { btn.disabled = false; btn.innerHTML = origHtml; }
@@ -285,6 +294,5 @@ async function pasteMoAiFromClipboard() {
 }
 
 function clearMoAiPasteBox() {
-    const el = document.getElementById('moAiPaste');
-    if (el) el.value = '';
+    const el = document.getElementById('moAiPaste'); if (el) el.value = '';
 }
