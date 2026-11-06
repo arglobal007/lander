@@ -80,7 +80,7 @@ class OrderHubBootstrapHelper
 
     public static function ensurePerformanceIndexes(PDO $pdo): void
     {
-        $flagFile = __DIR__ . '/../../../../storage/cache/order_perf_indexes_v2.flag';
+        $flagFile = __DIR__ . '/../../../../storage/cache/order_perf_indexes_v3.flag';
         if (file_exists($flagFile)) {
             return;
         }
@@ -92,6 +92,8 @@ class OrderHubBootstrapHelper
                 'idx_orders_tracking' => 'ALTER TABLE orders ADD INDEX idx_orders_tracking (courier_tracking_code)',
                 'idx_orders_tenant_duplicate' => 'ALTER TABLE orders ADD INDEX idx_orders_tenant_duplicate (tenant_id, is_duplicate)',
                 'idx_orders_tenant_rto' => 'ALTER TABLE orders ADD INDEX idx_orders_tenant_rto (tenant_id, rto_hold_status)',
+                'idx_orders_tenant_status_del' => 'ALTER TABLE orders ADD INDEX idx_orders_tenant_status_del (tenant_id, deleted_at, status)',
+                'idx_orders_tenant_phone' => 'ALTER TABLE orders ADD INDEX idx_orders_tenant_phone (tenant_id, customer_phone)',
             ];
             foreach ($indexes as $idxName => $sql) {
                 if (function_exists('baby_katha_table_has_index') && !baby_katha_table_has_index($pdo, 'orders', $idxName)) {
