@@ -184,7 +184,7 @@ class EmployeeAdminService
 
             $rKey = $isP ? 'partner_admin' : ($payload['role_key'] ?? 'order_manager');
             $phone = !empty($payload['phone']) ? trim((string)$payload['phone']) : null;
-            $parentId = !empty($payload['parent_employee_id']) ? (int)$payload['parent_employee_id'] : null;
+            $parentId = ($isP === 1) ? null : (!empty($payload['parent_employee_id']) ? (int)$payload['parent_employee_id'] : null);
             $ins = $pdo->prepare('INSERT INTO employees (tenant_id, name, email, phone, password_hash, role_id, role_key, is_partner, profit_share_pct, pathao_store_id, branch_id, parent_employee_id) VALUES (:tid, :name, :email, :phone, :pwd, :rid, :rkey, :is_p, :share, :pstore, :brid, :parent_id)');
             $ins->execute(['tid' => $tenantId, 'name' => $payload['name'], 'email' => $payload['email'], 'phone' => $phone, 'pwd' => $payload['password_hash'], 'rid' => $payload['role_id'], 'rkey' => $rKey, 'is_p' => $isP, 'share' => $share, 'pstore' => $pStore, 'brid' => $brId, 'parent_id' => $parentId]);
             $empId = (int)$pdo->lastInsertId();
@@ -229,7 +229,7 @@ class EmployeeAdminService
             $rKey = $isP ? 'partner_admin' : ($payload['role_key'] ?? 'order_manager');
             $hasPhone = array_key_exists('phone', $payload);
             $phone = $hasPhone ? trim((string)$payload['phone']) : null;
-            $parentId = !empty($payload['parent_employee_id']) ? (int)$payload['parent_employee_id'] : null;
+            $parentId = ($isP === 1) ? null : (!empty($payload['parent_employee_id']) ? (int)$payload['parent_employee_id'] : null);
 
             $params = ['name' => $payload['name'], 'email' => $payload['email'], 'rid' => $payload['role_id'], 'rkey' => $rKey, 'is_p' => $isP, 'share' => $share, 'pstore' => $pStore, 'brid' => $brId, 'parent_id' => $parentId, 'id' => $empId, 'tid' => $tenantId];
             $pwdSql = '';

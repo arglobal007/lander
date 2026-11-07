@@ -34,19 +34,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && partner_verify_csrf()) {
 // Scoped Sub-staff & Allowed Facebook Pages Resolution
 $subStaff = BranchStaffService::getStaffMembers($pdo, $partnerId);
 $staffIds = array_column($subStaff, 'id');
-$staffInSql = !empty($staffIds) ? implode(',', array_map('intval', $staffIds)) : '0';
-$branchCond = $branchId > 0 ? "o.branch_id = {$branchId} OR " : "";
+$teamInSql = "({$partnerId}" . (!empty($staffIds) ? (',' . implode(',', array_map('intval', $staffIds))) : '') . ")";
+$storeId = (int)($partner['pathao_store_id'] ?? 0);
 
 $partnerFbs = EmployeePageAssignmentService::getPartnerAllowedFbPages($pdo, $partnerId, (int)($partner['tenant_id'] ?? 1));
 $fbIds = array_column($partnerFbs, 'id');
-$fbCond = !empty($fbIds) ? "o.fb_page_id IN (" . implode(',', array_map('intval', $fbIds)) . ") OR " : "";
+
+$scopeParts = ["o.assigned_employee_id IN {$teamInSql}"];
+if ($branchId > 0) {
+    $scopeParts[] = "(o.branch_id = {$branchId} AND (o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0 OR o.assigned_employee_id IN {$teamInSql}))";
+}
+if ($storeId > 0) {
+    $scopeParts[] = "(o.courier_store_id = '{$storeId}' AND (o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0 OR o.assigned_employee_id IN {$teamInSql}))";
+}
+if (!empty($fbIds)) {
+    $fbInSql = implode(',', array_map('intval', $fbIds));
+    $scopeParts[] = "(o.fb_page_id IN ({$fbInSql}) AND (o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0 OR o.assigned_employee_id IN {$teamInSql}))";
+}
+$scopeSql = "(" . implode(' OR ', $scopeParts) . ")";
 
 // Filter & Search Params
 $statusFilter = trim((string)($_GET['status'] ?? 'all'));
 $search = trim((string)($_GET['q'] ?? ''));
 
-$whereClauses = ["({$branchCond} {$fbCond} o.assigned_employee_id = :pid OR o.assigned_employee_id IN ({$staffInSql}))", "o.deleted_at IS NULL"];
-$params = ['pid' => $partnerId];
+$whereClauses = [$scopeSql, "o.deleted_at IS NULL"];
+$params = [];
 
 if ($statusFilter !== 'all' && $statusFilter !== '') {
     $whereClauses[] = "LOWER(o.status) = :st";

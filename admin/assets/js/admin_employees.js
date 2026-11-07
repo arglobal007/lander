@@ -69,6 +69,7 @@
     const resetEmployeeForm = () => {
         $('employeeForm')?.reset();
         $('partnerDealFields')?.classList.add('hidden');
+        $('parentPartnerGroup')?.classList.remove('hidden');
         if ($('employeeIsPartner')) $('employeeIsPartner').checked = false;
         if ($('employeeProfitShare')) $('employeeProfitShare').value = '50.0';
         if ($('employeePathaoStore')) $('employeePathaoStore').value = '';
@@ -121,9 +122,10 @@
                 const isP = parseInt(btn.dataset.isPartner, 10) === 1;
                 if ($('employeeIsPartner')) $('employeeIsPartner').checked = isP;
                 $('partnerDealFields')?.classList.toggle('hidden', !isP);
+                $('parentPartnerGroup')?.classList.toggle('hidden', isP);
                 if ($('employeeProfitShare') && btn.dataset.profitShare) $('employeeProfitShare').value = parseFloat(btn.dataset.profitShare);
                 if ($('employeePathaoStore') && btn.dataset.pathaoStore) $('employeePathaoStore').value = btn.dataset.pathaoStore;
-                if ($('employeeParentPartner') && btn.dataset.parentPartnerId) $('employeeParentPartner').value = btn.dataset.parentPartnerId;
+                if ($('employeeParentPartner')) $('employeeParentPartner').value = isP ? '' : (btn.dataset.parentPartnerId || '');
             }
             openModal(modal);
 
@@ -141,9 +143,10 @@
                         const isP = parseInt(payload.employee.is_partner, 10) === 1;
                         if ($('employeeIsPartner')) $('employeeIsPartner').checked = isP;
                         $('partnerDealFields')?.classList.toggle('hidden', !isP);
+                        $('parentPartnerGroup')?.classList.toggle('hidden', isP);
                         if ($('employeeProfitShare')) $('employeeProfitShare').value = parseFloat(payload.employee.profit_share_pct || 50.0);
                         if ($('employeePathaoStore')) $('employeePathaoStore').value = payload.employee.pathao_store_id || '';
-                        if ($('employeeParentPartner')) $('employeeParentPartner').value = payload.employee.parent_employee_id || '';
+                        if ($('employeeParentPartner')) $('employeeParentPartner').value = isP ? '' : (payload.employee.parent_employee_id || '');
                     }
                     const activeIds = (payload.landing_page_ids || []).map(id => parseInt(id, 10));
                     lpCheckboxes().forEach(cb => { cb.checked = activeIds.includes(parseInt(cb.value, 10)); });
@@ -254,6 +257,12 @@
     document.addEventListener('change', (e) => {
         if (e.target?.classList.contains('lp-checkbox')) updateLpUI();
         if (e.target?.classList.contains('fb-page-checkbox')) updateFbUI();
+        if (e.target?.id === 'employeeIsPartner') {
+            const isP = e.target.checked;
+            $('partnerDealFields')?.classList.toggle('hidden', !isP);
+            $('parentPartnerGroup')?.classList.toggle('hidden', isP);
+            if (isP && $('employeeParentPartner')) $('employeeParentPartner').value = '';
+        }
     });
 
     document.addEventListener('keydown', (e) => {

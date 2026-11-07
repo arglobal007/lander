@@ -108,9 +108,10 @@ class FranchiseBranchSchema
                           AND (partner_employee_id IS NULL OR partner_employee_id = 0)");
 
             // 7. Ensure Partner & Sub-Staff Hierarchy & Dedicated Courier Store Binding
-            $pdo->exec("UPDATE `employees` SET `is_partner` = 1, `role_key` = 'partner_admin', `branch_id` = 71, `pathao_store_id` = 499113 WHERE `id` = 19");
+            $pdo->exec("UPDATE `employees` SET `parent_employee_id` = NULL WHERE `is_partner` = 1");
+            $pdo->exec("UPDATE `employees` SET `is_partner` = 1, `role_key` = 'partner_admin', `branch_id` = 71, `pathao_store_id` = 499113, `parent_employee_id` = NULL WHERE `id` = 19");
             $pdo->exec("UPDATE `employees` SET `parent_employee_id` = 19, `branch_id` = 71, `pathao_store_id` = 499113 WHERE `id` = 20");
-            $pdo->exec("UPDATE `employees` SET `is_partner` = 1, `role_key` = 'partner_admin', `branch_id` = 72, `pathao_store_id` = 243848 WHERE `id` = 28");
+            $pdo->exec("UPDATE `employees` SET `is_partner` = 1, `role_key` = 'partner_admin', `branch_id` = 72, `pathao_store_id` = 243848, `parent_employee_id` = NULL WHERE `id` = 28");
             $pdo->exec("UPDATE `employees` SET `parent_employee_id` = 28, `branch_id` = 72, `pathao_store_id` = 243848 WHERE `id` = 53");
             $pdo->exec("CREATE TABLE IF NOT EXISTS `fb_page_assignments` (
                 `id` INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,

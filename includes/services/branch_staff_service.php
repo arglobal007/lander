@@ -38,9 +38,11 @@ class BranchStaffService
         $stmt = $pdo->prepare("SELECT id, tenant_id, name, email, phone, role_id, role_key, is_active, 
                                       monthly_salary, mb_allowance, parent_employee_id, branch_id, pathao_store_id, created_at
                                FROM `employees` 
-                               WHERE `parent_employee_id` = ? OR (`branch_id` = ? AND id != ?) 
+                               WHERE id != ? 
+                                 AND (is_partner = 0 OR is_partner IS NULL)
+                                 AND (`parent_employee_id` = ? OR (`branch_id` = ? AND ? > 0)) 
                                ORDER BY is_active DESC, id ASC");
-        $stmt->execute([$partnerEmployeeId, $branchId, $partnerEmployeeId]);
+        $stmt->execute([$partnerEmployeeId, $partnerEmployeeId, $branchId, $branchId]);
         return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
     }
 

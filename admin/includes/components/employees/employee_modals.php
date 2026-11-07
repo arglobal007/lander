@@ -91,7 +91,7 @@ declare(strict_types=1);
                 </div>
 
                 <!-- Parent Partner Team Hierarchy Selector -->
-                <div>
+                <div id="parentPartnerGroup">
                     <label for="employeeParentPartner" class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
                         <i class="fa-solid fa-users text-purple-600"></i> মূল পার্টনার / টিম (Parent Partner Team)
                     </label>

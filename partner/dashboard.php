@@ -34,29 +34,36 @@ $subStaff = BranchStaffService::getStaffMembers($pdo, $partnerId);
 $staffIds = array_column($subStaff, 'id');
 
 // 3. Fetch Recent Branch Orders
-$staffInSql = !empty($staffIds) ? implode(',', array_map('intval', $staffIds)) : '0';
-$branchCond = $branchId > 0 ? "o.branch_id = {$branchId} OR " : "";
+$teamInSql = "({$partnerId}" . (!empty($staffIds) ? (',' . implode(',', array_map('intval', $staffIds))) : '') . ")";
+$storeId = (int)($partner['pathao_store_id'] ?? 0);
 $partnerFbs = EmployeePageAssignmentService::getPartnerAllowedFbPages($pdo, $partnerId, $tenantId);
 $fbIds = array_column($partnerFbs, 'id');
-$fbCond = !empty($fbIds) ? "o.fb_page_id IN (" . implode(',', array_map('intval', $fbIds)) . ") OR " : "";
+
+$scopeParts = ["o.assigned_employee_id IN {$teamInSql}"];
+if ($branchId > 0) {
+    $scopeParts[] = "(o.branch_id = {$branchId} AND (o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0 OR o.assigned_employee_id IN {$teamInSql}))";
+}
+if ($storeId > 0) {
+    $scopeParts[] = "(o.courier_store_id = '{$storeId}' AND (o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0 OR o.assigned_employee_id IN {$teamInSql}))";
+}
+if (!empty($fbIds)) {
+    $fbInSql = implode(',', array_map('intval', $fbIds));
+    $scopeParts[] = "(o.fb_page_id IN ({$fbInSql}) AND (o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0 OR o.assigned_employee_id IN {$teamInSql}))";
+}
+$scopeSql = "(" . implode(' OR ', $scopeParts) . ")";
 
 $recentSql = "SELECT o.id, o.order_number, o.customer_name, o.customer_phone, o.total_amount, o.status, o.order_date, e.name AS staff_name
               FROM orders o
               LEFT JOIN employees e ON e.id = o.assigned_employee_id
-              WHERE ({$branchCond} {$fbCond} o.assigned_employee_id = :pid OR o.assigned_employee_id IN ({$staffInSql}))
-                AND o.deleted_at IS NULL
+              WHERE {$scopeSql} AND o.deleted_at IS NULL
               ORDER BY o.id DESC LIMIT 8";
-$recentStmt = $pdo->prepare($recentSql);
-$recentStmt->execute(['pid' => $partnerId]);
-$recentOrders = $recentStmt->fetchAll(PDO::FETCH_ASSOC);
+$recentStmt = $pdo->query($recentSql);
+$recentOrders = $recentStmt ? ($recentStmt->fetchAll(PDO::FETCH_ASSOC) ?: []) : [];
 
 // 4. Today's Specific Count
-$todaySql = "SELECT COUNT(*) FROM orders o 
-             WHERE ({$branchCond} {$fbCond} o.assigned_employee_id = :pid OR o.assigned_employee_id IN ({$staffInSql}))
-               AND DATE(o.order_date) = CURDATE() AND o.deleted_at IS NULL";
-$todayStmt = $pdo->prepare($todaySql);
-$todayStmt->execute(['pid' => $partnerId]);
-$todayOrderCount = (int)$todayStmt->fetchColumn();
+$todaySql = "SELECT COUNT(*) FROM orders o WHERE {$scopeSql} AND DATE(o.order_date) = CURDATE() AND o.deleted_at IS NULL";
+$todayStmt = $pdo->query($todaySql);
+$todayOrderCount = $todayStmt ? (int)$todayStmt->fetchColumn() : 0;
 
 $pageTitle = 'ড্যাশবোর্ড | ' . ($partner['branch_name'] ?? 'পার্টনার কনসোল');
 require __DIR__ . '/includes/partner_header.php';
