@@ -126,11 +126,9 @@ function img_url($name) {
                   <?php
                   $variants = [
                       ['img' => 'media_20260928_021138_c7602308.jpeg', 'val' => 'Sky Blue', 'label' => 'স্কাই ব্লু'],
-                      ['img' => 'media_20260928_021145_6c1c5bc1.jpeg', 'val' => 'Pink', 'label' => 'পিংক'],
                       ['img' => 'media_20260928_021241_cb5ee637.jpeg', 'val' => 'Sky Blue', 'label' => 'স্কাই ব্লু'],
                       ['img' => 'media_20260928_021151_8e956725.jpeg', 'val' => 'White', 'label' => 'সাদা / ক্রিম'],
                       ['img' => 'media_20260928_021201_3e1e0197.jpeg', 'val' => 'White', 'label' => 'সাদা / ক্রিম'],
-                      ['img' => 'media_20260928_021157_8d909c1c.jpeg', 'val' => 'Pink', 'label' => 'পিংক']
                   ];
                   foreach ($variants as $var):
                   ?>

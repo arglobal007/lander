@@ -46,9 +46,9 @@ if (!function_exists('baby_katha_current_admin')) {
         if (!empty($_SESSION['user_id']) && !empty($_SESSION['is_admin'])) {
             return [
                 'id'              => $_SESSION['user_id'],
-                'name'            => $_SESSION['user_name'],
-                'email'           => $_SESSION['user_email'],
-                'role'            => $_SESSION['user_role'],
+                'name'            => $_SESSION['user_name'] ?? 'Admin',
+                'email'           => $_SESSION['user_email'] ?? '',
+                'role'            => $_SESSION['user_role'] ?? 'super_admin',
                 'tenant_id'       => (int)($_SESSION['user_tenant_id'] ?? ($_SESSION['active_tenant_id'] ?? 1)),
                 'is_partner'      => !empty($_SESSION['is_partner']),
                 'is_employee'     => !empty($_SESSION['is_employee']),

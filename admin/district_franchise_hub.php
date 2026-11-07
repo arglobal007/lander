@@ -15,6 +15,8 @@ require_once __DIR__ . '/../includes/services/branch_surveillance_service.php';
 require_once __DIR__ . '/../includes/services/branch_service.php';
 
 baby_katha_require_admin();
+require_once __DIR__ . '/includes/services/admin_role_guard_service.php';
+baby_katha_require_owner();
 
 $pdo = baby_katha_db();
 DistrictFranchiseService::ensureSchema($pdo);

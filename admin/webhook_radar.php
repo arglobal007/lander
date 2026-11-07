@@ -9,6 +9,8 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../system/bootstrap.php';
 baby_katha_require_admin();
+require_once __DIR__ . '/includes/services/admin_role_guard_service.php';
+baby_katha_require_owner();
 
 require_once __DIR__ . '/../includes/services/webhook_service.php';
 

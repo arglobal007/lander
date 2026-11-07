@@ -47,6 +47,12 @@ $availableFbPages = EmployeePageAssignmentService::getAvailableFbPages($pdo, $cu
 $availableProducts = EmployeeAdminService::getProductsList($pdo, $currTid);
 $employees = EmployeeAdminService::getEmployeesList($pdo, $currTid, $partnerScopeId);
 $employees_performance = EmployeeAdminService::getEmployeesPerformance($pdo, $currTid);
+if ($isPartnerUser && $partnerScopeId > 0) {
+    require_once __DIR__ . '/../includes/services/branch_staff_service.php';
+    $subStaff = BranchStaffService::getStaffMembers($pdo, $partnerScopeId);
+    $allowedIds = array_merge([$partnerScopeId], array_map(static fn($s) => (int)$s['id'], $subStaff));
+    $employees_performance = array_values(array_filter($employees_performance, static fn($p) => in_array((int)$p['employee_id'], $allowedIds, true)));
+}
 
 $rawSuccess = baby_katha_get_flash('success');
 $successMessage = is_array($rawSuccess) ? implode(' ', array_filter($rawSuccess, 'is_string')) : (string)($rawSuccess ?? '');

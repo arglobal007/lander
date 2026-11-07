@@ -13,6 +13,8 @@ require_once __DIR__ . '/../includes/services/tenant_service.php';
 
 baby_katha_require_admin();
 baby_katha_start_session();
+require_once __DIR__ . '/includes/services/admin_role_guard_service.php';
+baby_katha_require_owner();
 
 $pdo = baby_katha_db();
 PlatformBillingService::ensureSchema($pdo);

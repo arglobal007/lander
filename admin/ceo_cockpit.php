@@ -9,6 +9,10 @@ declare(strict_types=1);
  * @version 2.0.0 (SemVer 2.0.0)
  */
 
+require_once __DIR__ . '/../system/bootstrap.php';
+require_once __DIR__ . '/includes/services/admin_role_guard_service.php';
+baby_katha_require_owner();
+
 require_once __DIR__ . '/includes/header.php';
 require_once __DIR__ . '/../includes/services/ceo_cockpit_service.php';
 ?>

@@ -60,7 +60,10 @@ if ($range === 'today') {
     $endDate = !empty($_GET['end_date']) ? $_GET['end_date'] : date('Y-m-d');
 }
 
+$currentAdmin = baby_katha_current_admin() ?? [];
 $filterOptions = FinanceService::getFilterOptions($pdo, $activeTenantId, $employeeId);
+require_once __DIR__ . '/includes/services/partner_pnl_helper.php';
+$isPartnerPnl = PartnerPnlHelper::applyScope($pdo, $currentAdmin, $employeeId, $filterOptions);
 $summary = FinanceService::calculateSummary($pdo, $startDate, $endDate, $activeTenantId, $employeeId, $channelKey);
 $dailyRecords = FinanceService::getDailyBreakdown($pdo, 14, $activeTenantId, $employeeId, $channelKey, $startDate, $endDate);
 
@@ -93,7 +96,9 @@ require_once __DIR__ . '/includes/header.php';
         <label for="pnlEmpFilter" class="sr-only">কর্মী বাছাই করুন</label>
         <i class="fa-solid fa-user-tie text-orange-500 text-[11px]"></i>
         <select id="pnlEmpFilter" name="employee_id" aria-label="কর্মী বাছাই করুন" onchange="this.form.submit()" class="bg-transparent border-none text-xs font-bold text-slate-800 focus:ring-0 cursor-pointer outline-hidden">
+          <?php if (empty($isPartnerPnl)): ?>
           <option value="0">সকল কর্মী (All Staff)</option>
+          <?php endif; ?>
           <?php foreach ($filterOptions['employees'] as $emp): ?>
             <option value="<?= (int)$emp['id'] ?>" <?= $employeeId === (int)$emp['id'] ? 'selected' : '' ?>>
               <?= htmlspecialchars($emp['name']) ?>

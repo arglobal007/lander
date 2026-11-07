@@ -7,6 +7,10 @@ declare(strict_types=1);
  * Strictly < 200 lines (FAANG Modular Rule 3).
  */
 
+require_once __DIR__ . '/../system/bootstrap.php';
+require_once __DIR__ . '/includes/services/admin_role_guard_service.php';
+baby_katha_require_owner();
+
 require_once __DIR__ . '/includes/header.php';
 
 $pdo = baby_katha_db();

@@ -1,0 +1,12 @@
+[
+    {
+        "timestamp": "2026-11-07 04:18:14",
+        "event": "order.created",
+        "url": "https://mistyranishop.com/api/public/hooks/external-order",
+        "http_code": 200,
+        "latency_ms": 1783.74,
+        "success": true,
+        "error": null,
+        "response": "{\"ok\":true,\"order_id\":\"ord_ext_1794003493337\",\"order_number\":\"AR-4679\"}"
+    }
+]

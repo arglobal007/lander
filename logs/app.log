@@ -19567,3 +19567,63 @@ Stack trace:
 #1 D:\khajurabazar.store\scratch\test_assign_products_rana.php(69): EmployeeAdminService::updateEmployee(Object(PDO), 2, 19, Array)
 #2 {main}
   thrown in D:\khajurabazar.store\public_html\admin\includes\services\employee_admin_service.php on line 263
+[07-Nov-2026 16:09:13 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[HY093]: Invalid parameter number in D:\khajurabazar.store\public_html\includes\services\branch_staff_service.php:45
+Stack trace:
+#0 D:\khajurabazar.store\public_html\includes\services\branch_staff_service.php(45): PDOStatement->execute(Array)
+#1 D:\khajurabazar.store\scratch\test_partner_dashboard_clean.php(22): BranchStaffService::getStaffMembers(Object(PDO), 19)
+#2 {main}
+  thrown in D:\khajurabazar.store\public_html\includes\services\branch_staff_service.php on line 45
+[07-Nov-2026 17:11:04 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[07-Nov-2026 17:11:04 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[07-Nov-2026 17:11:04 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[07-Nov-2026 17:11:07 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1794049867 (ID: 5237).
+[07-Nov-2026 17:13:55 Asia/Dhaka] PHP Warning:  Undefined array key "tracking_profile_id" in C:\Users\just_\.gemini\antigravity\brain\3fd1fcb3-bc71-4bd2-9688-295b252fd5e5\scratch\test_db.php on line 22
+[07-Nov-2026 17:13:55 Asia/Dhaka] PHP Warning:  Undefined array key "tracking_profile_id" in C:\Users\just_\.gemini\antigravity\brain\3fd1fcb3-bc71-4bd2-9688-295b252fd5e5\scratch\test_db.php on line 22
+[07-Nov-2026 17:13:55 Asia/Dhaka] PHP Warning:  Undefined array key "tracking_profile_id" in C:\Users\just_\.gemini\antigravity\brain\3fd1fcb3-bc71-4bd2-9688-295b252fd5e5\scratch\test_db.php on line 22
+[07-Nov-2026 17:13:55 Asia/Dhaka] PHP Warning:  Undefined array key "tracking_profile_id" in C:\Users\just_\.gemini\antigravity\brain\3fd1fcb3-bc71-4bd2-9688-295b252fd5e5\scratch\test_db.php on line 22
+[07-Nov-2026 17:13:55 Asia/Dhaka] PHP Warning:  Undefined array key "tracking_profile_id" in C:\Users\just_\.gemini\antigravity\brain\3fd1fcb3-bc71-4bd2-9688-295b252fd5e5\scratch\test_db.php on line 22
+[07-Nov-2026 17:13:55 Asia/Dhaka] PHP Warning:  Undefined array key "tracking_profile_id" in C:\Users\just_\.gemini\antigravity\brain\3fd1fcb3-bc71-4bd2-9688-295b252fd5e5\scratch\test_db.php on line 22
+[07-Nov-2026 17:13:55 Asia/Dhaka] PHP Warning:  Undefined array key "tracking_profile_id" in C:\Users\just_\.gemini\antigravity\brain\3fd1fcb3-bc71-4bd2-9688-295b252fd5e5\scratch\test_db.php on line 22
+[07-Nov-2026 17:13:55 Asia/Dhaka] PHP Warning:  Undefined array key "tracking_profile_id" in C:\Users\just_\.gemini\antigravity\brain\3fd1fcb3-bc71-4bd2-9688-295b252fd5e5\scratch\test_db.php on line 22
+[07-Nov-2026 17:13:55 Asia/Dhaka] PHP Warning:  Undefined array key "tracking_profile_id" in C:\Users\just_\.gemini\antigravity\brain\3fd1fcb3-bc71-4bd2-9688-295b252fd5e5\scratch\test_db.php on line 22
+[07-Nov-2026 17:13:55 Asia/Dhaka] PHP Warning:  Undefined array key "tracking_profile_id" in C:\Users\just_\.gemini\antigravity\brain\3fd1fcb3-bc71-4bd2-9688-295b252fd5e5\scratch\test_db.php on line 22
+[07-Nov-2026 17:13:55 Asia/Dhaka] PHP Warning:  Undefined array key "tracking_profile_id" in C:\Users\just_\.gemini\antigravity\brain\3fd1fcb3-bc71-4bd2-9688-295b252fd5e5\scratch\test_db.php on line 22
+[07-Nov-2026 17:13:55 Asia/Dhaka] PHP Warning:  Undefined array key "tracking_profile_id" in C:\Users\just_\.gemini\antigravity\brain\3fd1fcb3-bc71-4bd2-9688-295b252fd5e5\scratch\test_db.php on line 22
+[07-Nov-2026 17:51:05 Asia/Dhaka] PHP Warning:  session_regenerate_id(): Session ID cannot be regenerated after headers have already been sent in D:\khajurabazar.store\public_html\includes\services\portal_auth_service.php on line 12
+[07-Nov-2026 18:09:19 Asia/Dhaka] Error in baby_katha_render_landing_checkout: Call to undefined function baby_katha_products_ensure_size_options_column()
+[07-Nov-2026 18:09:39 Asia/Dhaka] Error in baby_katha_render_landing_checkout: Call to undefined function baby_katha_products_ensure_size_options_column()
+[07-Nov-2026 18:15:34 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'created_at' in 'field list' in D:\khajurabazar.store\tests\courier_hub_idempotency_and_manifest_test.php:52
+Stack trace:
+#0 D:\khajurabazar.store\tests\courier_hub_idempotency_and_manifest_test.php(52): PDO->exec('INSERT INTO ord...')
+#1 {main}
+  thrown in D:\khajurabazar.store\tests\courier_hub_idempotency_and_manifest_test.php on line 52
+[07-Nov-2026 18:15:45 Asia/Dhaka] PHP Fatal error:  Uncaught Error: Call to undefined method CourierDispatchService::pushOrder() in D:\khajurabazar.store\tests\courier_hub_idempotency_and_manifest_test.php:56
+Stack trace:
+#0 {main}
+  thrown in D:\khajurabazar.store\tests\courier_hub_idempotency_and_manifest_test.php on line 56
+[07-Nov-2026 18:16:17 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicate entry '' for key 'order_number' in D:\khajurabazar.store\tests\courier_hub_idempotency_and_manifest_test.php:52
+Stack trace:
+#0 D:\khajurabazar.store\tests\courier_hub_idempotency_and_manifest_test.php(52): PDO->exec('INSERT INTO ord...')
+#1 {main}
+  thrown in D:\khajurabazar.store\tests\courier_hub_idempotency_and_manifest_test.php on line 52
+[07-Nov-2026 18:28:23 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'username' in 'field list' in D:\khajurabazar.store\scratch\inspect_hub_orders.php:6
+Stack trace:
+#0 D:\khajurabazar.store\scratch\inspect_hub_orders.php(6): PDO->query('SELECT id, name...')
+#1 {main}
+  thrown in D:\khajurabazar.store\scratch\inspect_hub_orders.php on line 6
+[07-Nov-2026 18:28:35 Asia/Dhaka] [CapiRecoveryService] Order #5242 (Tenant #1): Pixel ID or Access Token missing.
+[07-Nov-2026 18:28:42 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'o.created_at' in 'field list' in D:\khajurabazar.store\scratch\inspect_hub_orders.php:23
+Stack trace:
+#0 D:\khajurabazar.store\scratch\inspect_hub_orders.php(23): PDO->query('SELECT o.id, o....')
+#1 {main}
+  thrown in D:\khajurabazar.store\scratch\inspect_hub_orders.php on line 23
+[07-Nov-2026 19:10:08 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'recipient_name' in 'field list' in C:\Users\just_\.gemini\antigravity\brain\599af87a-5180-497b-9c3f-2307f283e78d\scratch\check_db_ar.php:4
+Stack trace:
+#0 C:\Users\just_\.gemini\antigravity\brain\599af87a-5180-497b-9c3f-2307f283e78d\scratch\check_db_ar.php(4): PDO->query('SELECT id, orde...')
+#1 {main}
+  thrown in C:\Users\just_\.gemini\antigravity\brain\599af87a-5180-497b-9c3f-2307f283e78d\scratch\check_db_ar.php on line 4
+[07-Nov-2026 19:11:04 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'regular_price' in 'field list' in C:\Users\just_\.gemini\antigravity\brain\599af87a-5180-497b-9c3f-2307f283e78d\scratch\check_prods.php:4
+Stack trace:
+#0 C:\Users\just_\.gemini\antigravity\brain\599af87a-5180-497b-9c3f-2307f283e78d\scratch\check_prods.php(4): PDO->query('SELECT id, name...')
+#1 {main}
+  thrown in C:\Users\just_\.gemini\antigravity\brain\599af87a-5180-497b-9c3f-2307f283e78d\scratch\check_prods.php on line 4
