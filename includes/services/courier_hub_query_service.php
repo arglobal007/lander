@@ -24,6 +24,7 @@ class CourierHubQueryService
                 'delivered_count' => 0, 'delivered_cod' => 0.0, 'returned_count' => 0, 'returned_cod' => 0.0,
                 'courier_fees' => 0.0, 'net_receivable' => 0.0, 'printed_count' => 0,
                 'steadfast_count' => 0, 'pathao_count' => 0,
+                'fresh_count' => 0, 'backlog_count' => 0, 'dhaka_count' => 0, 'outside_dhaka_count' => 0,
             ];
 
             try {
@@ -39,12 +40,16 @@ class CourierHubQueryService
                             SUM(CASE WHEN LOWER(status) IN ('delivered','returned') THEN COALESCE(courier_fee, 0) ELSE 0 END) AS total_fees,
                             SUM(CASE WHEN label_printed_at IS NOT NULL THEN 1 ELSE 0 END) AS printed_count,
                             SUM(CASE WHEN LOWER(COALESCE(courier_provider,'')) = 'steadfast' THEN 1 ELSE 0 END) AS steadfast_count,
-                            SUM(CASE WHEN LOWER(COALESCE(courier_provider,'')) = 'pathao' THEN 1 ELSE 0 END) AS pathao_count
+                            SUM(CASE WHEN LOWER(COALESCE(courier_provider,'')) = 'pathao' THEN 1 ELSE 0 END) AS pathao_count,
+                            SUM(CASE WHEN LOWER(status) IN ('processing','confirmed') AND order_date >= DATE_SUB(NOW(), INTERVAL 72 HOUR) THEN 1 ELSE 0 END) AS fresh_count,
+                            SUM(CASE WHEN LOWER(status) IN ('processing','confirmed') AND order_date < DATE_SUB(NOW(), INTERVAL 72 HOUR) THEN 1 ELSE 0 END) AS backlog_count,
+                            SUM(CASE WHEN LOWER(status) IN ('processing','confirmed') AND (shipping_address LIKE '%ঢাকা%' OR shipping_address LIKE '%dhaka%') THEN 1 ELSE 0 END) AS dhaka_count
                         FROM orders WHERE deleted_at IS NULL" . $tenantClause;
                 $row = $pdo->query($sql)->fetch(PDO::FETCH_ASSOC) ?: [];
-                foreach (['ready_count', 'transit_count', 'delivered_count', 'returned_count', 'printed_count', 'steadfast_count', 'pathao_count'] as $k) {
+                foreach (['ready_count', 'transit_count', 'delivered_count', 'returned_count', 'printed_count', 'steadfast_count', 'pathao_count', 'fresh_count', 'backlog_count', 'dhaka_count'] as $k) {
                     $summary[$k] = (int)($row[$k] ?? 0);
                 }
+                $summary['outside_dhaka_count'] = max(0, $summary['ready_count'] - $summary['dhaka_count']);
                 foreach (['ready_cod', 'transit_cod', 'delivered_cod', 'returned_cod'] as $k) {
                     $summary[$k] = (float)($row[$k] ?? 0);
                 }
@@ -66,7 +71,7 @@ class CourierHubQueryService
         $tab = trim((string)($filters['tab'] ?? 'dispatch_queue'));
         $provider = strtolower(trim((string)($filters['provider'] ?? 'all')));
         $search = trim((string)($filters['search'] ?? ''));
-        $limit = min(500, max(20, (int)($filters['limit'] ?? 150)));
+        $limit = min(2000, max(20, (int)($filters['limit'] ?? 150)));
         $tenantId = $filters['tenant_id'] ?? (function_exists('baby_katha_current_tenant_id') ? baby_katha_current_tenant_id() : null);
 
         $where = ["o.deleted_at IS NULL"];
@@ -91,6 +96,24 @@ class CourierHubQueryService
             'returned'       => "LOWER(o.status) IN ('returned', 'canceled', 'return_received')"
         ];
         $where[] = $tabMap[$tab] ?? "LOWER(o.status) IN ('processing', 'confirmed', 'pending', 'courier', 'shipped', 'delivered', 'returned')";
+
+        $cohort = strtolower(trim((string)($filters['cohort'] ?? ($tab === 'dispatch_queue' ? 'fresh_48h' : 'all'))));
+        if ($cohort === 'fresh_48h') {
+            $where[] = "o.order_date >= DATE_SUB(NOW(), INTERVAL 72 HOUR)";
+        } elseif ($cohort === 'today') {
+            $where[] = "DATE(o.order_date) = CURDATE()";
+        } elseif ($cohort === 'yesterday') {
+            $where[] = "DATE(o.order_date) = DATE_SUB(CURDATE(), INTERVAL 1 DAY)";
+        } elseif ($cohort === 'backlog') {
+            $where[] = "o.order_date < DATE_SUB(NOW(), INTERVAL 72 HOUR)";
+        }
+
+        $geoZone = strtolower(trim((string)($filters['geo_zone'] ?? 'all')));
+        if ($geoZone === 'dhaka') {
+            $where[] = "(o.shipping_address LIKE '%ঢাকা%' OR o.shipping_address LIKE '%dhaka%')";
+        } elseif ($geoZone === 'outside_dhaka') {
+            $where[] = "(o.shipping_address NOT LIKE '%ঢাকা%' AND o.shipping_address NOT LIKE '%dhaka%')";
+        }
 
         if ($dateFilter === 'today') {
             $where[] = "DATE(o.order_date) = CURDATE()";
@@ -118,6 +141,11 @@ class CourierHubQueryService
 
         $whereSql = implode(' AND ', $where);
         $sql = "SELECT o.id, o.order_number, o.customer_name, o.customer_phone, o.shipping_address, o.notes,
+                       o.total_amount, o.status, o.order_date, o.courier_provider, o.consignment_id,
+                       o.courier_tracking_code, o.courier_status, o.courier_fee, o.dispatched_at,
+                       o.label_printed_at, o.courier_rate, o.trust_badge, o.branch_id,
+                       CASE WHEN (o.shipping_address LIKE '%ঢাকা%' OR o.shipping_address LIKE '%dhaka%') THEN 'dhaka' ELSE 'outside_dhaka' END AS geo_zone,
+                       CASE WHEN o.order_date >= DATE_SUB(NOW(), INTERVAL 72 HOUR) THEN 'fresh' ELSE 'backlog' END AS cohort_tag,
                        o.total_amount, o.status, o.order_date, o.courier_provider, o.consignment_id,
                        o.courier_tracking_code, o.courier_status, o.courier_fee, o.dispatched_at,
                        o.label_printed_at, o.courier_rate, o.trust_badge, o.branch_id,

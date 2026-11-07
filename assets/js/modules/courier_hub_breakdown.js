@@ -106,13 +106,13 @@ const CourierHubBreakdown = (() => {
                     <i class="fa-solid ${isAct ? 'fa-check' : 'fa-filter'}"></i> ${isAct ? 'ফিল্টারড' : 'দেখুন'}
                 </button>
                 ${item.unbooked > 0 ? `
-                <button type="button" onclick="CourierHubBreakdown.pushGroup('${type}', '${esc(item.name)}', 'steadfast')" class="py-1.5 px-2.5 rounded-xl text-[10px] font-black bg-emerald-600 hover:bg-emerald-700 text-white transition flex items-center gap-1 shadow-2xs active:scale-95" title="এই ${type === 'employee' ? 'এমপ্লয়ির' : 'সোর্সের'} ${item.unbooked}টি পার্সেল Steadfast-এ বুকিং দিন">
-                    <i class="fa-solid fa-truck-fast"></i> বুক (${item.unbooked})
+                <button type="button" onclick="CourierHubBreakdown.pushAutoRouteGroup('${type}', '${esc(item.name)}')" class="py-1.5 px-2 rounded-xl text-[10px] font-black bg-emerald-600 hover:bg-emerald-700 text-white transition flex items-center gap-1 shadow-2xs active:scale-95" title="${esc(item.name)}-এর ${item.unbooked}টি পার্সেল অটো-রাউট করুন (ঢাকা->পাঠাও, বাইরে->স্টিডফাস্ট)">
+                    <i class="fa-solid fa-bolt-lightning text-amber-300"></i> অটো বুক (${item.unbooked})
                 </button>` : ''}
-                <button type="button" onclick="CourierHubBreakdown.printGroup('${type}', '${esc(item.name)}')" class="py-1.5 px-2 rounded-xl text-[10px] font-black bg-indigo-600 hover:bg-indigo-700 text-white transition flex items-center gap-1 shadow-2xs active:scale-95" title="এই ${type === 'employee' ? 'এমপ্লয়ির' : 'সোর্সের'} সব পার্সেল ১২-পিস স্টিকার প্রিন্ট করুন">
+                <button type="button" onclick="CourierHubBreakdown.printGroup('${type}', '${esc(item.name)}')" class="py-1.5 px-2 rounded-xl text-[10px] font-black bg-indigo-600 hover:bg-indigo-700 text-white transition flex items-center gap-1 shadow-2xs active:scale-95" title="স্টিকার">
                     <i class="fa-solid fa-print"></i> প্রিন্ট
                 </button>
-                <button type="button" onclick="CourierHubBreakdown.manifestGroup('${type}', '${esc(item.name)}')" class="py-1.5 px-2 rounded-xl text-[10px] font-black bg-teal-600 hover:bg-teal-700 text-white transition flex items-center gap-1 shadow-2xs active:scale-95" title="এই ${type === 'employee' ? 'এমপ্লয়ির' : 'সোর্সের'} পার্সেলগুলোর ওয়্যারহাউজ চালান ও হ্যান্ডওভার শিট ওপেন করুন">
+                <button type="button" onclick="CourierHubBreakdown.manifestGroup('${type}', '${esc(item.name)}')" class="py-1.5 px-2 rounded-xl text-[10px] font-black bg-teal-600 hover:bg-teal-700 text-white transition flex items-center gap-1 shadow-2xs active:scale-95" title="চালান">
                     <i class="fa-solid fa-file-invoice"></i> চালান
                 </button>
             </div>
@@ -257,6 +257,13 @@ const CourierHubBreakdown = (() => {
         }
     }
 
+    function pushAutoRouteGroup(type, name) {
+        const groupParcels = parcelsCache.filter(p => matchGroup(p, type, name));
+        const unbookedIds = groupParcels.filter(p => !p.consignment_id && (!p.courier_provider || p.courier_provider === '')).map(p => Number(p.id));
+        if (!unbookedIds.length) return alert(`${name}-এর বুকিং বাকি কোনো পার্সেল নেই!`);
+        window.CourierHub?.pushSmartAutoRoute(unbookedIds, name);
+    }
+
     function printGroup(type, name, layout = '12') {
         const groupParcels = parcelsCache.filter(p => matchGroup(p, type, name));
         if (!groupParcels.length) return alert(`${name}-এর কোনো পার্সেল পাওয়া যায়নি!`);
@@ -277,6 +284,7 @@ const CourierHubBreakdown = (() => {
         clearFilter,
         filterParcels,
         pushGroup,
+        pushAutoRouteGroup,
         printGroup,
         manifestGroup,
         getActiveFilter: () => activeFilter,

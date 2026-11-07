@@ -6,13 +6,13 @@
  * @version 3.816.0
  */
 const CourierHub = (() => {
-    let activeTab = 'dispatch_queue', parcels = [], logs = [], selectedIds = new Set(), debounceTimer = null, statusFilter = 'confirmed', dateFilter = '';
+    let activeTab = 'dispatch_queue', parcels = [], logs = [], selectedIds = new Set(), debounceTimer = null, statusFilter = 'confirmed', dateFilter = '', cohortFilter = 'fresh_48h', limitCount = 150;
     const cache = new Map();
     const fmt = (n) => Number(n || 0).toLocaleString('en-IN');
     const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-    function getCacheKey(tab, status, date, prov, branch, search) {
-        return `${tab}|${status}|${date}|${prov}|${branch}|${search}`;
+    function getCacheKey(tab, status, date, prov, branch, search, cohort, limit) {
+        return `${tab}|${status}|${date}|${prov}|${branch}|${search}|${cohort}|${limit}`;
     }
 
     async function reload(force = false) {
@@ -20,7 +20,7 @@ const CourierHub = (() => {
         const branchId = document.getElementById('hub-branch-filter')?.value || '';
         const search = document.getElementById('hub-search-input')?.value || '';
         const tbody = document.getElementById('hub-parcels-tbody');
-        const key = getCacheKey(activeTab, statusFilter, dateFilter, provider, branchId, search);
+        const key = getCacheKey(activeTab, statusFilter, dateFilter, provider, branchId, search, cohortFilter, limitCount);
 
         // 1. Instant Cache Hit (0ms zero-wait hydration)
         if (!force && cache.has(key)) {
@@ -50,7 +50,7 @@ const CourierHub = (() => {
             const res = await fetch('api_courier_hub.php', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ action: 'list', tab: activeTab, provider, branch_id: branchId, search, status_filter: statusFilter, date_filter: dateFilter })
+                body: JSON.stringify({ action: 'list', tab: activeTab, provider, branch_id: branchId, search, status_filter: statusFilter, date_filter: dateFilter, cohort: cohortFilter, limit: limitCount })
             });
             const data = await res.json();
             if (!data.success) throw new Error(data.message || 'Failed to load');
@@ -87,18 +87,10 @@ const CourierHub = (() => {
             b.className = match ? 'hub-tab-btn px-4 py-2 rounded-xl text-xs font-black transition bg-orange-600 text-white shadow-sm flex items-center gap-1.5' : 'hub-tab-btn px-4 py-2 rounded-xl text-xs font-bold transition bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1.5';
         });
 
-        const panels = ['hub-parcels-panel', 'hub-actions-bar', 'hub-manual-panel', 'hub-tracking-panel', 'hub-tester-panel', 'hub-ledger-panel'];
-        panels.forEach((id) => document.getElementById(id)?.classList.add('hidden'));
-
-        if (tab === 'manual_entry') document.getElementById('hub-manual-panel')?.classList.remove('hidden');
-        else if (tab === 'tracking') document.getElementById('hub-tracking-panel')?.classList.remove('hidden');
-        else if (tab === 'api_tester') document.getElementById('hub-tester-panel')?.classList.remove('hidden');
-        else if (tab === 'ledger') document.getElementById('hub-ledger-panel')?.classList.remove('hidden');
-        else {
-            document.getElementById('hub-parcels-panel')?.classList.remove('hidden');
-            document.getElementById('hub-actions-bar')?.classList.remove('hidden');
-            reload();
-        }
+        const panelMap = { manual_entry: 'hub-manual-panel', tracking: 'hub-tracking-panel', api_tester: 'hub-tester-panel', ledger: 'hub-ledger-panel' };
+        ['hub-parcels-panel', 'hub-actions-bar', 'hub-manual-panel', 'hub-tracking-panel', 'hub-tester-panel', 'hub-ledger-panel'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
+        if (panelMap[tab]) { document.getElementById(panelMap[tab])?.classList.remove('hidden'); }
+        else { document.getElementById('hub-parcels-panel')?.classList.remove('hidden'); document.getElementById('hub-actions-bar')?.classList.remove('hidden'); reload(); }
     }
 
     function filterByProvider(prov) {
@@ -109,6 +101,11 @@ const CourierHub = (() => {
 
     function renderSummary(s) {
         if (window.CourierHubRenderer) CourierHubRenderer.renderSummary(s);
+        const map = { 'ready': s.ready_count, 'fresh': s.fresh_count, 'backlog': s.backlog_count, 'dhaka': s.dhaka_count, 'outside': s.outside_dhaka_count };
+        Object.entries(map).forEach(([k, v]) => {
+            const el = document.getElementById(`hub-telemetry-${k}`);
+            if (el && v !== undefined) el.textContent = fmt(v);
+        });
     }
 
     function renderTable() {
@@ -137,8 +134,7 @@ const CourierHub = (() => {
     function setStatusFilter(s) {
         statusFilter = s;
         document.querySelectorAll('.hub-status-pill').forEach(b => {
-            const match = b.getAttribute('data-status') === s;
-            b.className = match
+            b.className = (b.getAttribute('data-status') === s)
                 ? 'hub-status-pill px-3 py-1.5 rounded-xl text-xs font-black transition bg-emerald-600 text-white shadow-xs flex items-center gap-1.5'
                 : 'hub-status-pill px-3 py-1.5 rounded-xl text-xs font-bold transition bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 flex items-center gap-1.5';
         });
@@ -148,8 +144,7 @@ const CourierHub = (() => {
     function setDateFilter(d) {
         dateFilter = (dateFilter === d ? '' : d);
         document.querySelectorAll('.hub-date-pill').forEach(b => {
-            const match = (dateFilter === b.getAttribute('data-date'));
-            b.className = match
+            b.className = (dateFilter === b.getAttribute('data-date'))
                 ? 'hub-date-pill px-3 py-1.5 rounded-xl text-xs font-black transition bg-orange-600 text-white shadow-xs flex items-center gap-1.5'
                 : 'hub-date-pill px-3 py-1.5 rounded-xl text-xs font-bold transition bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 flex items-center gap-1.5';
         });
@@ -159,9 +154,7 @@ const CourierHub = (() => {
     async function pushSingle(id, prov) { selectedIds.clear(); selectedIds.add(Number(id)); await pushSelected(prov); }
     async function pushSpecificOrders(ids, prov, extra = {}) {
         if (!ids || !ids.length) return alert('বুকিং করার মতো কোনো পার্সেল পাওয়া যায়নি!');
-        selectedIds.clear();
-        ids.forEach(id => selectedIds.add(Number(id)));
-        updateSelectionSummary();
+        selectedIds.clear(); ids.forEach(id => selectedIds.add(Number(id))); updateSelectionSummary();
         return await pushSelected(prov, extra);
     }
     async function pushSelected(provider, extra = {}) {
@@ -171,10 +164,8 @@ const CourierHub = (() => {
         try {
             const res = await fetch('api_courier_hub.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'push_bulk', order_ids: ids, provider, extra }) });
             const data = await res.json();
-            alert(data.message || 'বুকিং সম্পন্ন');
-            cache.clear();
-            window.OrderSyncBus?.broadcast('courier_pushed', { ids, provider });
-            await reload(true);
+            alert(data.message || 'বুকিং সম্পন্ন'); cache.clear();
+            window.OrderSyncBus?.broadcast('courier_pushed', { ids, provider }); await reload(true);
         } catch (e) { alert('Error: ' + e.message); } finally { banner?.classList.add('hidden'); }
     }
 
@@ -183,13 +174,7 @@ const CourierHub = (() => {
         if (!cid) return alert('Consignment ID লিখুন।');
         const res = await fetch('api_courier_hub.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'attach_cid', order_id: orderId, consignment_id: cid, provider: 'steadfast' }) });
         const data = await res.json();
-        if (data.success) {
-            cache.clear();
-            window.OrderSyncBus?.broadcast('courier_pushed', { orderId, cid });
-            reload(true);
-        } else {
-            alert(data.message || 'ব্যর্থ হয়েছে');
-        }
+        if (data.success) { cache.clear(); window.OrderSyncBus?.broadcast('courier_pushed', { orderId, cid }); reload(true); } else { alert(data.message || 'ব্যর্থ হয়েছে'); }
     }
 
     async function syncSelectedStatus() {
@@ -197,10 +182,8 @@ const CourierHub = (() => {
         if (!ids.length) return alert('সিঙ্ক করার জন্য কোনো পার্সেল নেই।');
         const res = await fetch('api_courier_hub.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'sync_bulk', order_ids: ids }) });
         const data = await res.json();
-        alert(data.message || 'সিঙ্ক সম্পন্ন');
-        cache.clear();
-        window.OrderSyncBus?.broadcast('courier_synced', { ids });
-        reload(true);
+        alert(data.message || 'সিঙ্ক সম্পন্ন'); cache.clear();
+        window.OrderSyncBus?.broadcast('courier_synced', { ids }); reload(true);
     }
 
     function confirmPathaoPush() {
@@ -210,12 +193,61 @@ const CourierHub = (() => {
         pushSelected('pathao', { city_id: cityId, zone_id: zoneId });
     }
 
+    async function pushSmartAutoRoute(customIds = null, groupLabel = '') {
+        let list = [];
+        if (Array.isArray(customIds) && customIds.length > 0) {
+            const idSet = new Set(customIds.map(Number));
+            list = parcels.filter(p => idSet.has(Number(p.id)));
+        } else if (selectedIds.size > 0) {
+            list = parcels.filter(p => selectedIds.has(Number(p.id)));
+        } else {
+            const dl = window.CourierHubBreakdown ? window.CourierHubBreakdown.filterParcels(parcels) : parcels;
+            list = dl.filter(p => !p.consignment_id && (!p.courier_provider || p.courier_provider === ''));
+        }
+
+        const unbooked = list.filter(p => !p.consignment_id && (!p.courier_provider || p.courier_provider === ''));
+        if (!unbooked.length) return alert('অটো-রাউটের জন্য বুকিং বাকি কোনো প্রস্তুত পার্সেল নেই!');
+
+        const dhakaIds = [], outsideIds = [];
+        unbooked.forEach(p => {
+            const id = Number(p.id), addr = (p.shipping_address || '').toLowerCase();
+            const isDhaka = (p.geo_zone === 'dhaka') || addr.includes('ঢাকা') || addr.includes('dhaka');
+            isDhaka ? dhakaIds.push(id) : outsideIds.push(id);
+        });
+
+        const lbl = groupLabel ? `"${groupLabel}"-এর ` : '';
+        if (!confirm(`⚡ [স্মার্ট অটো-রাউট বুকিং]\n\n${lbl}মোট ${unbooked.length}টি পার্সেল অটো-স্প্লিট বুকিং হবে:\n• ঢাকা সিটি (${dhakaIds.length}টি) ➔ পাঠাও (Pathao)\n• ঢাকার বাইরে (${outsideIds.length}টি) ➔ স্টিডফাস্ট (Steadfast)\n\nএখনই বুকিং শুরু করতে চান?`)) return;
+
+        const banner = document.getElementById('hub-progress-banner'), progressText = document.getElementById('hub-progress-text');
+        banner?.classList.remove('hidden');
+        let ok = 0, failed = 0;
+
+        const postPush = async (ids, prov, msg) => {
+            if (!ids.length) return;
+            if (progressText) progressText.innerHTML = msg;
+            const res = await fetch('api_courier_hub.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'push_bulk', order_ids: ids, provider: prov }) });
+            const d = await res.json();
+            ok += (d.ok || 0); failed += (d.failed || 0);
+        };
+
+        try {
+            await postPush(dhakaIds, 'pathao', `<i class="fa-solid fa-motorcycle mr-1.5"></i> ঢাকা (${dhakaIds.length}টি) Pathao-তে বুকিং হচ্ছে...`);
+            await postPush(outsideIds, 'steadfast', `<i class="fa-solid fa-truck-fast mr-1.5"></i> ঢাকার বাইরে (${outsideIds.length}টি) Steadfast-এ বুকিং হচ্ছে...`);
+            alert(`🎉 অটো-রাউট সম্পন্ন!\n• সফল: ${ok}টি\n• ব্যর্থ: ${failed}টি`);
+            cache.clear(); await reload(true);
+        } catch (err) { alert('অটো-রাউটে ত্রুটি: ' + err.message); } finally { banner?.classList.add('hidden'); }
+    }
+
+    const getEffectiveList = () => {
+        const dl = window.CourierHubBreakdown ? window.CourierHubBreakdown.filterParcels(parcels) : parcels;
+        return selectedIds.size ? dl.filter((p) => selectedIds.has(Number(p.id))) : dl;
+    };
+
     document.addEventListener('DOMContentLoaded', () => {
-        // 0ms Instant SSR Hydration: read initial data if injected by server
         const initData = window.__INITIAL_COURIER_DATA__;
         if (initData && Array.isArray(initData.parcels)) {
             parcels = initData.parcels;
-            const initKey = getCacheKey('dispatch_queue', 'confirmed', '', 'all', '', '');
+            const initKey = getCacheKey('dispatch_queue', 'confirmed', '', 'all', '', '', 'fresh_48h', 150);
             cache.set(initKey, { parcels, logs: [], summary: initData.summary || {} });
             renderSummary(initData.summary || {});
             window.CourierHubBreakdown?.render('hub-breakdown-container', parcels, () => {
@@ -239,33 +271,17 @@ const CourierHub = (() => {
 
     return {
         reload: (f) => reload(f), debouncedReload, switchTab, filterByProvider, toggleRow, toggleAll,
-        pushSingle, pushSelected, pushSpecificOrders, attachCid, syncSelectedStatus, setStatusFilter, setDateFilter,
+        pushSingle, pushSelected, pushSpecificOrders, pushSmartAutoRoute, attachCid, syncSelectedStatus,
+        setStatusFilter, setDateFilter, setLimit: (l) => { limitCount = Number(l) || 150; reload(true); },
+        setCohortFilter: (c) => { cohortFilter = c; reload(true); },
         printLabels: (layout = '15') => {
-            const displayList = window.CourierHubBreakdown ? window.CourierHubBreakdown.filterParcels(parcels) : parcels;
-            const list = selectedIds.size ? displayList.filter((p) => selectedIds.has(Number(p.id))) : displayList;
-            CourierHubHelpers.printLabels(list, layout);
+            CourierHubHelpers.printLabels(getEffectiveList(), layout);
             setTimeout(() => reload(true), 1000);
         },
-        exportPackingCsv: () => {
-            const displayList = window.CourierHubBreakdown ? window.CourierHubBreakdown.filterParcels(parcels) : parcels;
-            const list = selectedIds.size ? displayList.filter((p) => selectedIds.has(Number(p.id))) : displayList;
-            CourierHubHelpers.exportPackingCsv(list);
-        },
-        printPackingDocument: () => {
-            const displayList = window.CourierHubBreakdown ? window.CourierHubBreakdown.filterParcels(parcels) : parcels;
-            const list = selectedIds.size ? displayList.filter((p) => selectedIds.has(Number(p.id))) : displayList;
-            CourierHubHelpers.openPackingDocument(list);
-        },
-        shareStickerLink: () => {
-            const displayList = window.CourierHubBreakdown ? window.CourierHubBreakdown.filterParcels(parcels) : parcels;
-            const list = selectedIds.size ? displayList.filter((p) => selectedIds.has(Number(p.id))) : displayList;
-            CourierHubHelpers.shareStickerLink(list);
-        },
-        copyPackingSheet: () => {
-            const displayList = window.CourierHubBreakdown ? window.CourierHubBreakdown.filterParcels(parcels) : parcels;
-            const list = selectedIds.size ? displayList.filter((p) => selectedIds.has(Number(p.id))) : displayList;
-            CourierHubHelpers.copyPackingSheet(list);
-        },
+        exportPackingCsv: () => CourierHubHelpers.exportPackingCsv(getEffectiveList()),
+        printPackingDocument: () => CourierHubHelpers.openPackingDocument(getEffectiveList()),
+        shareStickerLink: () => CourierHubHelpers.shareStickerLink(getEffectiveList()),
+        copyPackingSheet: () => CourierHubHelpers.copyPackingSheet(getEffectiveList()),
         runApiTest: (p) => CourierHubHelpers.runApiTest(p),
         trackSingleParcel: (e) => CourierHubHelpers.trackSingleParcel(e),
         submitManualEntry: (e) => CourierHubHelpers.submitManualEntry(e, () => { switchTab('in_transit'); reload(true); }),

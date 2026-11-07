@@ -174,6 +174,39 @@ $hubReturnedCod = number_format((float)($hubSummary['returned_cod'] ?? 0));
             </div>
         </div>
 
+        <!-- Intelligent Queue Telemetry & Auto-Routing Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white p-3 rounded-xl border border-indigo-900/60 shadow-xs text-xs">
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-orange-600 font-black text-white text-[11px]">
+                    <i class="fa-solid fa-satellite-dish animate-pulse"></i> কিউ
+                </span>
+                <span class="font-extrabold text-slate-200">
+                    মোট প্রস্তুত: <strong id="hub-telemetry-ready" class="text-amber-400 font-black"><?= $hubReadyCount ?></strong>টি
+                </span>
+                <span class="text-slate-600">|</span>
+                <span class="text-emerald-300 font-bold">
+                    ⚡ তাজা ব্যাচ: <strong id="hub-telemetry-fresh" class="text-emerald-400 font-black"><?= $hubSummary['fresh_count'] ?? 0 ?></strong>টি
+                </span>
+                <span class="text-slate-600">|</span>
+                <span class="text-slate-400 font-bold">
+                    ⏳ ব্যাকলগ: <strong id="hub-telemetry-backlog" class="text-slate-300 font-black"><?= $hubSummary['backlog_count'] ?? 0 ?></strong>টি
+                </span>
+                <span class="text-slate-600">|</span>
+                <span class="text-cyan-300 font-bold">
+                    📍 ঢাকা: <strong id="hub-telemetry-dhaka" class="text-cyan-400 font-black"><?= $hubSummary['dhaka_count'] ?? 0 ?></strong> | বাইরে: <strong id="hub-telemetry-outside" class="text-cyan-400 font-black"><?= $hubSummary['outside_dhaka_count'] ?? 0 ?></strong>
+                </span>
+            </div>
+            <div class="flex items-center gap-2">
+                <label for="hub-limit-select" class="sr-only">ব্যাচ সাইজ</label>
+                <select id="hub-limit-select" aria-label="ব্যাচ সাইজ" onchange="CourierHub.setLimit(this.value)" class="rounded-lg bg-slate-800 border border-slate-700 text-slate-200 text-[11px] font-bold px-2 py-1 focus:outline-none">
+                    <option value="150" selected>১৫০টি (তাজা ব্যাচ)</option>
+                    <option value="300">৩০০টি লোড</option>
+                    <option value="500">৫০০টি লোড</option>
+                    <option value="1000">১০০০টি (সকল)</option>
+                </select>
+            </div>
+        </div>
+
         <!-- Intelligent Multi-Dimension Breakdown Radar -->
         <div id="hub-breakdown-container"></div>
 
@@ -187,6 +220,9 @@ $hubReturnedCod = number_format((float)($hubSummary['returned_cod'] ?? 0));
             </div>
             <div class="flex flex-wrap items-center gap-2">
                 <!-- Clean Action Buttons -->
+                <button type="button" onclick="CourierHub.pushSmartAutoRoute()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white text-xs font-black shadow-sm transition active:scale-95" title="ঢাকা পার্সেল Pathao এবং ঢাকার বাইরেরগুলো Steadfast-এ অটো বুকিং দিন">
+                    <i class="fa-solid fa-bolt-lightning text-amber-300"></i> অটো-রাউট বুকিং
+                </button>
                 <button type="button" onclick="CourierHub.pushSelected('steadfast')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow-sm transition active:scale-95" title="সিলেক্ট করা পার্সেল Steadfast কুরিয়ারে বুকিং দিন">
                     <i class="fa-solid fa-truck-fast"></i> Steadfast বুকিং
                 </button>
