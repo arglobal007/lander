@@ -69,7 +69,11 @@ class PartnerDealService
         $effectiveDt = strlen($effectiveFrom) === 10 ? $effectiveFrom . ' 00:00:00' : $effectiveFrom;
         $notes = $notes ? trim($notes) : 'Updated profit sharing agreement';
 
-        $pdo->beginTransaction();
+        $ownTx = false;
+        if (!$pdo->inTransaction()) {
+            $pdo->beginTransaction();
+            $ownTx = true;
+        }
         try {
             // 1. Close any currently active open-ended deal prior to the new effective date
             $closeStmt = $pdo->prepare("UPDATE partner_profit_deals 
@@ -92,7 +96,9 @@ class PartnerDealService
                                       WHERE id = ?");
             $empStmt->execute([$newSharePct, $employeeId]);
 
-            $pdo->commit();
+            if ($ownTx && $pdo->inTransaction()) {
+                $pdo->commit();
+            }
             return [
                 'success' => true,
                 'deal_id' => $dealId,
@@ -101,7 +107,7 @@ class PartnerDealService
                 'message' => "পার্টনার চুক্তি সফলভাবে আপডেট হয়েছে! {$newSharePct}% প্রফিট শেয়ার কার্যকর হয়েছে।"
             ];
         } catch (Throwable $e) {
-            if ($pdo->inTransaction()) {
+            if ($ownTx && $pdo->inTransaction()) {
                 $pdo->rollBack();
             }
             return ['success' => false, 'message' => 'চুক্তি আপডেট ব্যর্থ হয়েছে: ' . $e->getMessage()];

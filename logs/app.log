@@ -19556,3 +19556,14 @@ Stack trace:
 [07-Nov-2026 14:46:19 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\scratch\render_pages_test.php:9) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
 [07-Nov-2026 14:46:19 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\scratch\render_pages_test.php:9) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
 [07-Nov-2026 14:46:19 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\scratch\render_pages_test.php:9) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[07-Nov-2026 14:55:26 Asia/Dhaka] PHP Fatal error:  Uncaught AssertionError: Rana Hamid must strictly see products [13, 14] in D:\khajurabazar.store\scratch\test_assign_products_rana.php:39
+Stack trace:
+#0 D:\khajurabazar.store\scratch\test_assign_products_rana.php(39): assert(false, 'Rana Hamid must...')
+#1 {main}
+  thrown in D:\khajurabazar.store\scratch\test_assign_products_rana.php on line 39
+[07-Nov-2026 14:56:04 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: There is no active transaction in D:\khajurabazar.store\public_html\admin\includes\services\employee_admin_service.php:263
+Stack trace:
+#0 D:\khajurabazar.store\public_html\admin\includes\services\employee_admin_service.php(263): PDO->commit()
+#1 D:\khajurabazar.store\scratch\test_assign_products_rana.php(69): EmployeeAdminService::updateEmployee(Object(PDO), 2, 19, Array)
+#2 {main}
+  thrown in D:\khajurabazar.store\public_html\admin\includes\services\employee_admin_service.php on line 263

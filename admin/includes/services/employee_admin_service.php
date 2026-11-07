@@ -138,8 +138,10 @@ class EmployeeAdminService
     public static function getProductsList(PDO $pdo, int $tenantId): array
     {
         try {
-            $stmt = $pdo->prepare("SELECT id, name, price, regular_price FROM products WHERE (tenant_id = :tid OR tenant_id = 1) AND status = 'active' ORDER BY name ASC");
-            $stmt->execute(['tid' => $tenantId]);
+            $clause = ($tenantId > 1) ? "(tenant_id = :tid OR tenant_id = 1 OR tenant_id IS NULL)" : "(tenant_id = 1 OR tenant_id IS NULL OR tenant_id = 0)";
+            $stmt = $pdo->prepare("SELECT id, name, price FROM products WHERE {$clause} AND status != 'Archived' AND deleted_at IS NULL ORDER BY name ASC");
+            $params = ($tenantId > 1) ? ['tid' => $tenantId] : [];
+            $stmt->execute($params);
             return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
         } catch (Throwable) {
             return [];
@@ -150,7 +152,7 @@ class EmployeeAdminService
      */
     public static function syncPartnerProducts(PDO $pdo, int $partnerEmployeeId, array $productIds, int $tenantId): void
     {
-        $pdo->prepare('DELETE FROM partner_product_assignments WHERE partner_employee_id = ? AND tenant_id = ?')->execute([$partnerEmployeeId, $tenantId]);
+        $pdo->prepare('DELETE FROM partner_product_assignments WHERE partner_employee_id = ?')->execute([$partnerEmployeeId]);
         if (!empty($productIds)) {
             $ins = $pdo->prepare('INSERT IGNORE INTO partner_product_assignments (tenant_id, partner_employee_id, product_id) VALUES (?, ?, ?)');
             foreach ($productIds as $pId) {
@@ -197,7 +199,7 @@ class EmployeeAdminService
                 PartnerDealService::recordNewDeal($pdo, $empId, $share, date('Y-m-d'), $payload['deal_notes'] ?? 'Initial Franchise Deal', 'Admin', $tenantId);
             }
 
-            $pdo->commit(); return $empId;
+            if ($pdo->inTransaction()) $pdo->commit(); return $empId;
         } catch (Throwable $e) {
             if ($pdo->inTransaction()) $pdo->rollBack();
             throw $e;
@@ -258,7 +260,7 @@ class EmployeeAdminService
                 try { $pdo->prepare("DELETE FROM partner_product_assignments WHERE partner_employee_id = ?")->execute([$empId]); } catch (Throwable $e) {}
             }
 
-            $pdo->commit();
+            if ($pdo->inTransaction()) $pdo->commit();
         } catch (Throwable $e) {
             if ($pdo->inTransaction()) $pdo->rollBack();
             throw $e;
@@ -277,7 +279,7 @@ class EmployeeAdminService
             $pdo->prepare('DELETE FROM landing_page_assignments WHERE employee_id = :id')->execute(['id' => $empId]);
             $pdo->prepare('DELETE FROM fb_page_assignments WHERE employee_id = :id')->execute(['id' => $empId]);
             $pdo->prepare('DELETE FROM employees WHERE id = :id AND tenant_id = :tid')->execute(['id' => $empId, 'tid' => $tenantId]);
-            $pdo->commit();
+            if ($pdo->inTransaction()) $pdo->commit();
         } catch (Throwable $e) {
             if ($pdo->inTransaction()) $pdo->rollBack();
             throw $e;
