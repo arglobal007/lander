@@ -26,6 +26,7 @@ declare(strict_types=1);
                     <p class="text-xs text-orange-200/80 mt-0.5 font-medium">ইনভেন্টরি, সাইজ/ভ্যারিয়েন্ট, মূল্য এবং ল্যান্ডিং পেজের স্টক ম্যানেজমেন্ট</p>
                 </div>
             </div>
+            <?php if (!empty($isProductOwner)): ?>
             <div>
                 <button id="addProductBtn"
                         type="button"
@@ -34,6 +35,7 @@ declare(strict_types=1);
                     <span>নতুন প্রোডাক্ট যুক্ত করুন</span>
                 </button>
             </div>
+            <?php endif; ?>
         </div>
     </div>
 
@@ -132,6 +134,7 @@ declare(strict_types=1);
                                     title="প্রোডাক্টের বিবরণ কপি">
                                 <i class="fa-regular fa-copy text-xs text-emerald-600"></i> <span>কপি</span>
                             </button>
+                            <?php if (!empty($isProductOwner)): ?>
                             <button type="button"
                                     class="edit-product-btn px-2.5 py-1.5 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-800 text-xs font-bold border border-orange-200 transition active:scale-95 cursor-pointer"
                                     data-id="<?php echo (int)$product['id']; ?>"
@@ -152,6 +155,7 @@ declare(strict_types=1);
                                     data-name="<?php echo htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8'); ?>">
                                 <i class="fa-solid fa-trash text-rose-600"></i>
                             </button>
+                            <?php endif; ?>
                         </div>
                     </div>
                 </div>
@@ -238,6 +242,7 @@ declare(strict_types=1);
                                         title="প্রোডাক্টের বিবরণ কপি">
                                         <i class="fa-regular fa-copy text-xs text-emerald-600"></i> <span>কপি</span>
                                     </button>
+                                    <?php if (!empty($isProductOwner)): ?>
                                     <button
                                         type="button"
                                         class="edit-product-btn px-2.5 py-1 rounded-lg bg-orange-50 hover:bg-orange-100 text-orange-800 text-xs font-bold border border-orange-200 transition active:scale-95 cursor-pointer"
@@ -260,6 +265,7 @@ declare(strict_types=1);
                                         data-name="<?php echo htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8'); ?>">
                                         <i class="fa-solid fa-trash text-rose-600"></i>
                                     </button>
+                                    <?php endif; ?>
                                 </div>
                             </td>
                         </tr>

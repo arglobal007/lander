@@ -79,10 +79,12 @@ class AdminDashboardService
             $extraRecentWhere = " AND o.assigned_employee_id = {$employeeId}";
         }
 
-        // 1. Landing Pages Count
+        // 1. Landing Pages Count (Scoped for Partners)
         $landingCount = 0;
         try {
-            if ($tenantId > 1) {
+            if ($isPartner) {
+                $landingCount = !empty($fbIds) ? count($fbIds) : 0;
+            } elseif ($tenantId > 1) {
                 $stmtLp = $pdo->prepare("SELECT COUNT(*) FROM landing_pages WHERE tenant_id = ?");
                 $stmtLp->execute([$tenantId]);
                 $landingCount = (int)$stmtLp->fetchColumn();

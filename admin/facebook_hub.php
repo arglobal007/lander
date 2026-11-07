@@ -28,8 +28,23 @@ if ($activeEmployeeId) {
     $empFilterPageIds = !empty($empAssigned) ? array_column($empAssigned, 'id') : [-1];
 }
 
+$currentAdmin = baby_katha_current_admin() ?? [];
+$isPartnerUser = !empty($currentAdmin['is_partner']) || (($currentAdmin['role'] ?? '') === 'partner_admin');
+$partnerScopeId = $isPartnerUser ? (int)($currentAdmin['employee_id'] ?? $currentAdmin['id']) : 0;
+
 // Collect Hub Data
 $pages = FacebookService::getPages($tenantId);
+
+if ($isPartnerUser && $partnerScopeId > 0) {
+    require_once __DIR__ . '/../includes/services/employee_page_assignment_service.php';
+    $partnerAllowedPages = EmployeePageAssignmentService::getPartnerAllowedFbPages($db, $partnerScopeId, $tenantId);
+    $partnerPageIds = array_map(static fn($p) => (int)$p['id'], $partnerAllowedPages);
+    $pages = array_values(array_filter($pages, static fn($p) => in_array((int)$p['id'], $partnerPageIds, true)));
+    $empFilterPageIds = !empty($partnerPageIds) ? $partnerPageIds : [-1];
+    if ($activePageId && !in_array($activePageId, $partnerPageIds, true)) {
+        $activePageId = !empty($partnerPageIds) ? $partnerPageIds[0] : null;
+    }
+}
 $kpis = FacebookService::getKpis($tenantId, $activePageId);
 $conversations = FacebookService::getConversations($tenantId, $activePageId, '', $empFilterPageIds);
 $posts = FacebookService::getPosts($tenantId, $activePageId);

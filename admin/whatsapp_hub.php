@@ -10,9 +10,11 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/includes/header.php';
 require_once __DIR__ . '/../includes/services/whatsapp_cloud_service.php';
+require_once __DIR__ . '/includes/services/admin_role_guard_service.php';
 
 $pdo = baby_katha_db();
 $tenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
+$isOwnerUser = baby_katha_is_owner();
 
 WhatsappCloudService::ensureSchema($pdo);
 $settings = WhatsappCloudService::getSettings($pdo, $tenantId);
@@ -35,9 +37,11 @@ $settings = WhatsappCloudService::getSettings($pdo, $tenantId);
             <p class="text-xs text-slate-300 mt-1">সরাসরি গ্রাহকের হোয়াটসঅ্যাপে অর্ডার কনফার্মেশন ➔ ইন্টারেক্টিভ বাটন ➔ ২৪/৭ জিরো-ব্লকিং মেসেজিং।</p>
         </div>
         <div class="flex items-center gap-3">
+            <?php if ($isOwnerUser): ?>
             <button type="button" onclick="WhatsappHub.openSettingsModal()" class="px-4 py-2.5 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-slate-950 font-black rounded-2xl text-xs shadow-lg transition active:scale-95 flex items-center gap-2">
                 <i class="fa-solid fa-gear"></i> <span>API ক্রেডেনশিয়াল</span>
             </button>
+            <?php endif; ?>
             <a href="inbox.php" class="px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white rounded-2xl text-xs font-bold transition flex items-center gap-1.5">
                 <i class="fa-solid fa-inbox"></i> <span>ইনবক্সে যান</span>
             </a>
@@ -135,6 +139,7 @@ $settings = WhatsappCloudService::getSettings($pdo, $tenantId);
     </div>
 </div>
 
+<?php if ($isOwnerUser): ?>
 <!-- Modal: WhatsApp Credentials Settings -->
 <div id="modalWaSettings" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
@@ -163,6 +168,7 @@ $settings = WhatsappCloudService::getSettings($pdo, $tenantId);
         </form>
     </div>
 </div>
+<?php endif; ?>
 
 <script src="../assets/js/whatsapp_hub.js?v=<?= filemtime(__DIR__ . '/../assets/js/whatsapp_hub.js') ?: time() ?>"></script>
 

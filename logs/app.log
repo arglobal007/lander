@@ -19627,3 +19627,23 @@ Stack trace:
 #0 C:\Users\just_\.gemini\antigravity\brain\599af87a-5180-497b-9c3f-2307f283e78d\scratch\check_prods.php(4): PDO->query('SELECT id, name...')
 #1 {main}
   thrown in C:\Users\just_\.gemini\antigravity\brain\599af87a-5180-497b-9c3f-2307f283e78d\scratch\check_prods.php on line 4
+[07-Nov-2026 19:35:05 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'created_at' in 'field list' in C:\Users\just_\.gemini\antigravity\brain\599af87a-5180-497b-9c3f-2307f283e78d\scratch\sync_nov07_orders_to_db.php:14
+Stack trace:
+#0 C:\Users\just_\.gemini\antigravity\brain\599af87a-5180-497b-9c3f-2307f283e78d\scratch\sync_nov07_orders_to_db.php(14): PDO->prepare('INSERT INTO ord...')
+#1 {main}
+  thrown in C:\Users\just_\.gemini\antigravity\brain\599af87a-5180-497b-9c3f-2307f283e78d\scratch\sync_nov07_orders_to_db.php on line 14
+[07-Nov-2026 19:37:23 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'recipient_name' in 'field list' in C:\Users\just_\.gemini\antigravity\brain\599af87a-5180-497b-9c3f-2307f283e78d\scratch\verify_status.php:7
+Stack trace:
+#0 C:\Users\just_\.gemini\antigravity\brain\599af87a-5180-497b-9c3f-2307f283e78d\scratch\verify_status.php(7): PDO->query('SELECT id, orde...')
+#1 {main}
+  thrown in C:\Users\just_\.gemini\antigravity\brain\599af87a-5180-497b-9c3f-2307f283e78d\scratch\verify_status.php on line 7
+[07-Nov-2026 19:38:39 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'role' in 'field list' in C:\Users\just_\.gemini\antigravity\brain\599af87a-5180-497b-9c3f-2307f283e78d\scratch\check_employees_table.php:4
+Stack trace:
+#0 C:\Users\just_\.gemini\antigravity\brain\599af87a-5180-497b-9c3f-2307f283e78d\scratch\check_employees_table.php(4): PDO->query('SELECT id, name...')
+#1 {main}
+  thrown in C:\Users\just_\.gemini\antigravity\brain\599af87a-5180-497b-9c3f-2307f283e78d\scratch\check_employees_table.php on line 4
+[07-Nov-2026 19:39:55 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'username' in 'field list' in C:\Users\just_\.gemini\antigravity\brain\599af87a-5180-497b-9c3f-2307f283e78d\scratch\check_admin_users.php:4
+Stack trace:
+#0 C:\Users\just_\.gemini\antigravity\brain\599af87a-5180-497b-9c3f-2307f283e78d\scratch\check_admin_users.php(4): PDO->query('SELECT id, user...')
+#1 {main}
+  thrown in C:\Users\just_\.gemini\antigravity\brain\599af87a-5180-497b-9c3f-2307f283e78d\scratch\check_admin_users.php on line 4

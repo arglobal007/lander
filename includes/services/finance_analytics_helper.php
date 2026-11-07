@@ -21,8 +21,10 @@ class FinanceAnalyticsHelper
         if ($to) { $w .= " AND DATE({$px}order_date) <= :to"; $params['to'] = $to; }
 
         if ($empId > 0) {
-            $w .= " AND ({$px}assigned_employee_id = :empid OR EXISTS (SELECT 1 FROM order_assignments oa WHERE oa.employee_id = :empid AND oa.order_id = {$px}id) OR EXISTS (SELECT 1 FROM landing_page_assignments lpa WHERE lpa.employee_id = :empid AND lpa.landing_page_id = {$px}source_landing_page_id))";
-            $params['empid'] = $empId;
+            $w .= " AND ({$px}assigned_employee_id = :empid_1 OR EXISTS (SELECT 1 FROM order_assignments oa WHERE oa.employee_id = :empid_2 AND oa.order_id = {$px}id) OR EXISTS (SELECT 1 FROM landing_page_assignments lpa WHERE lpa.employee_id = :empid_3 AND lpa.landing_page_id = {$px}source_landing_page_id))";
+            $params['empid_1'] = $empId;
+            $params['empid_2'] = $empId;
+            $params['empid_3'] = $empId;
         }
 
         if (!empty($chKey) && $chKey !== 'all') {
@@ -60,9 +62,10 @@ class FinanceAnalyticsHelper
                 $name = trim((string)$st->fetchColumn());
             } catch (Throwable) {}
             if ($name !== '') {
-                $w .= " AND ({$px}employee_id = :ad_empid OR {$px}campaign_name LIKE :ad_empname OR {$px}notes LIKE :ad_empname)";
+                $w .= " AND ({$px}employee_id = :ad_empid OR {$px}campaign_name LIKE :ad_empname_1 OR {$px}notes LIKE :ad_empname_2)";
                 $params['ad_empid'] = $empId;
-                $params['ad_empname'] = "%{$name}%";
+                $params['ad_empname_1'] = "%{$name}%";
+                $params['ad_empname_2'] = "%{$name}%";
             } else {
                 $w .= " AND {$px}employee_id = :ad_empid";
                 $params['ad_empid'] = $empId;

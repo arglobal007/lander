@@ -14,6 +14,14 @@ require_once __DIR__ . '/includes/courier/CourierHelper.php';
 
 baby_katha_require_admin();
 
+require_once __DIR__ . '/includes/services/admin_role_guard_service.php';
+$isMerchantOwner = baby_katha_is_owner();
+if (!empty($_GET['open_settings']) && !$isMerchantOwner) {
+    baby_katha_set_flash('error', 'এই সেটিংসটিতে শুধুমাত্র স্টোর ওনারের অ্যাক্সেস রয়েছে।');
+    header('Location: courier_merchant.php');
+    exit;
+}
+
 $pdo = baby_katha_db();
 CourierDispatchService::ensureSchema($pdo);
 

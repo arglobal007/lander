@@ -97,6 +97,14 @@ final class OrderApiMutationHandler
         $orderId = (int)($payload['order_id'] ?? 0);
         if ($orderId <= 0) throw new RuntimeException('Invalid order ID.');
 
+        $scope = lander_orders_scope($pdo, $currentAdmin);
+        if (!empty($scope['is_partner']) || !empty($scope['restricted'])) {
+            require_once dirname(__DIR__, 2) . '/services/orders/order_mutation_service.php';
+            if (!lander_orders_order_is_accessible($scope, $orderId)) {
+                throw new RuntimeException('You do not have permission to edit this order.');
+            }
+        }
+
         require_once dirname(__DIR__, 4) . '/includes/services/order_modification_service.php';
         $adminName = trim((string)($currentAdmin['name'] ?? $currentAdmin['admin_name'] ?? 'Admin'));
         $res = OrderModificationService::updateOrder($pdo, $orderId, $payload, 0, $adminName, true);

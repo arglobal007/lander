@@ -70,13 +70,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $activeTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
+$currentAdmin = baby_katha_current_admin() ?? [];
+$isPartnerUser = !empty($currentAdmin['is_partner']) || (($currentAdmin['role'] ?? '') === 'partner_admin');
+$partnerScopeId = $isPartnerUser ? (int)($currentAdmin['employee_id'] ?? $currentAdmin['id']) : 0;
+$partnerBranchId = $isPartnerUser ? (int)($currentAdmin['branch_id'] ?? 0) : 0;
+$allowedStaffIds = [];
+
+if ($isPartnerUser && $partnerScopeId > 0) {
+    require_once __DIR__ . '/../includes/services/branch_staff_service.php';
+    $subStaff = BranchStaffService::getStaffMembers($pdo, $partnerScopeId);
+    $allowedStaffIds = array_merge([$partnerScopeId], array_map(static fn($s) => (int)$s['id'], $subStaff));
+}
+
 $clusters = DuplicateService::get_duplicate_clusters($pdo, $activeTenantId);
+
+if ($isPartnerUser && !empty($allowedStaffIds)) {
+    $clusters = array_values(array_filter($clusters, static function($c) use ($allowedStaffIds, $partnerBranchId) {
+        $dupEmp = (int)($c['dup_assigned_employee_id'] ?? 0);
+        $priEmp = (int)($c['pri_assigned_employee_id'] ?? 0);
+        $dupBranch = (int)($c['dup_branch_id'] ?? 0);
+        return in_array($dupEmp, $allowedStaffIds, true) || in_array($priEmp, $allowedStaffIds, true) || ($partnerBranchId > 0 && $dupBranch === $partnerBranchId);
+    }));
+}
+
 $totalDups = count($clusters);
 $estSavedLoss = $totalDups * 130; // ৳130 avg return loss
 
 $empStmt = $pdo->prepare("SELECT id, name FROM employees WHERE (tenant_id = :tid OR tenant_id = 1) AND is_active = 1 ORDER BY name ASC");
 $empStmt->execute([':tid' => $activeTenantId]);
 $activeEmployees = $empStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+
+if ($isPartnerUser && !empty($allowedStaffIds)) {
+    $activeEmployees = array_values(array_filter($activeEmployees, static fn($e) => in_array((int)$e['id'], $allowedStaffIds, true)));
+}
 
 require_once __DIR__ . '/includes/header.php';
 ?>

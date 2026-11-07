@@ -36,9 +36,12 @@ if (!empty($_GET['exit']) && !empty($_SESSION['admin_impersonator'])) {
 }
 
 $pdo = baby_katha_db();
-$admin = baby_katha_current_admin();
+$admin = baby_katha_current_admin() ?? [];
 $activeTenantId = function_exists('baby_katha_current_tenant_id') ? baby_katha_current_tenant_id() : 1;
 $targetId = isset($_GET['id']) ? (int)$_GET['id'] : 0;
+
+$isPartnerUser = !empty($admin['is_partner']) || (($admin['role'] ?? '') === 'partner_admin');
+$partnerScopeId = $isPartnerUser ? (int)($admin['employee_id'] ?? $admin['id']) : 0;
 
 // Helper function to switch session and redirect
 $performSwitch = static function (array $employee, array $adminUser) use ($activeTenantId): void {
@@ -121,6 +124,17 @@ $performSwitch = static function (array $employee, array $adminUser) use ($activ
 
 // Case 1: Specific employee requested
 if ($targetId > 0) {
+    if ($isPartnerUser && $partnerScopeId > 0) {
+        require_once dirname(__DIR__) . '/includes/services/branch_staff_service.php';
+        $subStaff = BranchStaffService::getStaffMembers($pdo, $partnerScopeId);
+        $allowedStaffIds = array_map(static fn($s) => (int)$s['id'], $subStaff);
+        if (!in_array($targetId, $allowedStaffIds, true)) {
+            baby_katha_set_flash('error', 'অননুমোদিত অ্যাক্সেস! আপনি শুধুমাত্র আপনার নিজস্ব সাব-স্টাফে সুইচ করতে পারেন।');
+            header('Location: index.php');
+            exit;
+        }
+    }
+
     $isOwnerOrSuper = in_array(strtolower((string)($admin['role'] ?? '')), ['super_admin', 'owner', 'admin'], true) || (int)($admin['tenant_id'] ?? 1) === 1;
     if ($isOwnerOrSuper) {
         $stmt = $pdo->prepare('SELECT e.id, e.name, e.email, e.phone, e.avatar, e.role_id, e.tenant_id, e.is_active, e.is_partner, e.profit_share_pct, e.pathao_store_id, e.branch_id, er.role_key, er.role_name FROM employees e LEFT JOIN employee_roles er ON er.id = e.role_id WHERE e.id = :id LIMIT 1');
@@ -140,7 +154,15 @@ if ($targetId > 0) {
     }
 }
 
-// Case 2: No specific ID provided — fetch all active employees
+// Case 2: No specific ID provided — fetch active employees scoped by partner
+$whereEmp = "WHERE e.is_active = 1 AND e.tenant_id = :tenant_id";
+$empParams = ['tenant_id' => $activeTenantId];
+if ($isPartnerUser && $partnerScopeId > 0) {
+    $whereEmp .= " AND e.parent_employee_id = :partner_id AND e.id != :self_id";
+    $empParams['partner_id'] = $partnerScopeId;
+    $empParams['self_id'] = $partnerScopeId;
+}
+
 $query = "
     SELECT e.id, e.name, e.email, e.phone, e.avatar, e.role_id, e.tenant_id,
            COALESCE(er.role_name, er.role_key, 'Order Manager') AS role_title,
@@ -148,17 +170,18 @@ $query = "
     FROM employees e
     LEFT JOIN employee_roles er ON er.id = e.role_id
     LEFT JOIN landing_page_assignments lpa ON lpa.employee_id = e.id
-    WHERE e.is_active = 1 AND e.tenant_id = :tenant_id
+    {$whereEmp}
     GROUP BY e.id, e.name, e.email, e.phone, e.avatar, e.role_id, e.tenant_id, er.role_name, er.role_key
     ORDER BY e.id ASC
 ";
 $stmt = $pdo->prepare($query);
-$stmt->execute(['tenant_id' => $activeTenantId]);
+$stmt->execute($empParams);
 $activeEmployees = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 if (empty($activeEmployees)) {
-    baby_katha_set_flash('error', 'কোনো সক্রিয় এমপ্লয়ি অ্যাকাউন্ট পাওয়া যায়নি। প্রথমে এমপ্লয়ি যোগ করুন।');
-    header('Location: employees.php');
+    $msg = $isPartnerUser ? 'আপনার ব্রাঞ্চে কোনো সক্রিয় সাব-স্টাফ নেই।' : 'কোনো সক্রিয় এমপ্লয়ি অ্যাকাউন্ট পাওয়া যায়নি। প্রথমে এমপ্লয়ি যোগ করুন।';
+    baby_katha_set_flash('error', $msg);
+    header('Location: index.php');
     exit;
 }
 

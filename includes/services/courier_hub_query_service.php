@@ -11,14 +11,18 @@ declare(strict_types=1);
 
 class CourierHubQueryService
 {
-    public static function getHubSummary(PDO $pdo, ?int $tenantId = null): array
+    public static function getHubSummary(PDO $pdo, ?int $tenantId = null, ?array $scope = null): array
     {
         if ($tenantId === null && function_exists('baby_katha_current_tenant_id')) {
             $tenantId = baby_katha_current_tenant_id();
         }
         $tId = (int)($tenantId ?? 1);
+        $isPartner = !empty($scope['is_partner']);
+        $partnerId = (int)($scope['partner_id'] ?? 0);
+        $cacheKey = $isPartner ? "courier_hub_summary_t{$tId}_p{$partnerId}" : "courier_hub_summary_t{$tId}";
+
         require_once __DIR__ . '/fast_transient_cache.php';
-        return FastTransientCache::remember("courier_hub_summary_t{$tId}", 25, function() use ($pdo, $tId) {
+        return FastTransientCache::remember($cacheKey, 25, function() use ($pdo, $tId, $isPartner, $scope) {
             $summary = [
                 'ready_count' => 0, 'ready_cod' => 0.0, 'transit_count' => 0, 'transit_cod' => 0.0,
                 'delivered_count' => 0, 'delivered_cod' => 0.0, 'returned_count' => 0, 'returned_cod' => 0.0,
@@ -29,6 +33,21 @@ class CourierHubQueryService
 
             try {
                 $tenantClause = ($tId > 0) ? " AND tenant_id = " . $tId : "";
+                $partnerClause = "";
+                if ($isPartner) {
+                    $teamIds = !empty($scope['team_ids']) ? implode(',', array_map('intval', $scope['team_ids'])) : '0';
+                    $branchId = (int)($scope['branch_id'] ?? 0);
+                    $storeId = (int)($scope['store_id'] ?? 0);
+                    $pClauses = ["assigned_employee_id IN ({$teamIds})"];
+                    if ($branchId > 0) {
+                        $pClauses[] = "(branch_id = {$branchId} AND (assigned_employee_id IS NULL OR assigned_employee_id = 0 OR assigned_employee_id IN ({$teamIds})))";
+                    }
+                    if ($storeId > 0) {
+                        $pClauses[] = "(courier_store_id = '{$storeId}' AND (assigned_employee_id IS NULL OR assigned_employee_id = 0 OR assigned_employee_id IN ({$teamIds})))";
+                    }
+                    $partnerClause = " AND (" . implode(' OR ', $pClauses) . ")";
+                }
+
                 $sql = "SELECT SUM(CASE WHEN LOWER(status) IN ('processing','confirmed') THEN 1 ELSE 0 END) AS ready_count,
                             SUM(CASE WHEN LOWER(status) IN ('processing','confirmed') THEN total_amount ELSE 0 END) AS ready_cod,
                             SUM(CASE WHEN LOWER(status) IN ('courier','shipped','assigned_for_delivery') THEN 1 ELSE 0 END) AS transit_count,
@@ -45,7 +64,7 @@ class CourierHubQueryService
                             SUM(CASE WHEN LOWER(status) IN ('processing','confirmed') AND order_date >= DATE_SUB(NOW(), INTERVAL 72 HOUR) THEN 1 ELSE 0 END) AS fresh_count,
                             SUM(CASE WHEN LOWER(status) IN ('processing','confirmed') AND order_date < DATE_SUB(NOW(), INTERVAL 72 HOUR) THEN 1 ELSE 0 END) AS backlog_count,
                             SUM(CASE WHEN LOWER(status) IN ('processing','confirmed') AND (shipping_address LIKE '%ঢাকা%' OR shipping_address LIKE '%dhaka%') THEN 1 ELSE 0 END) AS dhaka_count
-                        FROM orders WHERE deleted_at IS NULL" . $tenantClause;
+                        FROM orders WHERE deleted_at IS NULL" . $tenantClause . $partnerClause;
                 $row = $pdo->query($sql)->fetch(PDO::FETCH_ASSOC) ?: [];
                 foreach (['ready_count', 'transit_count', 'delivered_count', 'returned_count', 'printed_count', 'steadfast_count', 'pathao_count', 'new_count', 'fresh_count', 'backlog_count', 'dhaka_count'] as $k) {
                     $summary[$k] = (int)($row[$k] ?? 0);

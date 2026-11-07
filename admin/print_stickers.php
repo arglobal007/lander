@@ -17,16 +17,8 @@ $statusParam = trim((string)($_GET['status'] ?? ''));
 $dateParam = trim((string)($_GET['date'] ?? ''));
 $unprintedOnly = !empty($_GET['unprinted']) && $_GET['unprinted'] === '1';
 $limit = min(500, max(1, (int)($_GET['limit'] ?? 240)));
-$layout = trim((string)($_GET['layout'] ?? '15'));
-if (!in_array($layout, ['12', '15', '16', 'table'], true)) {
-    $layout = '15';
-}
-$perPage = match($layout) {
-    '15' => 15,
-    '16' => 16,
-    'table' => 20,
-    default => 12
-};
+$layout = in_array(trim((string)($_GET['layout'] ?? '15')), ['12', '15', '16', 'table'], true) ? trim((string)($_GET['layout'] ?? '15')) : '15';
+$perPage = match($layout) { '15' => 15, '16' => 16, 'table' => 20, default => 12 };
 
 $isAuth = false;
 if ($token !== '') {
@@ -51,12 +43,19 @@ if ($activeTenantId <= 0) { $activeTenantId = 1; }
 
 $where = ["o.deleted_at IS NULL"];
 $params = [];
+$where[] = ($activeTenantId > 1) ? "o.tenant_id = ?" : "(o.tenant_id = 1 OR o.tenant_id IS NULL OR o.tenant_id = 0)";
+if ($activeTenantId > 1) { $params[] = $activeTenantId; }
 
-if ($activeTenantId > 1) { 
-    $where[] = "o.tenant_id = ?"; 
-    $params[] = $activeTenantId; 
-} else {
-    $where[] = "(o.tenant_id = 1 OR o.tenant_id IS NULL OR o.tenant_id = 0)";
+$currentAdmin = (function_exists('baby_katha_current_admin') ? baby_katha_current_admin() : null) ?? [];
+$isPartnerUser = !empty($currentAdmin['is_partner']) || (($currentAdmin['role'] ?? '') === 'partner_admin');
+if ($isPartnerUser) {
+    $partnerId = (int)($currentAdmin['employee_id'] ?? $currentAdmin['id']);
+    $partnerBranchId = (int)($currentAdmin['branch_id'] ?? 0);
+    require_once __DIR__ . '/../includes/services/branch_staff_service.php';
+    $subStaff = BranchStaffService::getStaffMembers($pdo, $partnerId);
+    $partnerStaffIds = array_merge([$partnerId], array_map(static fn($s) => (int)$s['id'], $subStaff));
+    $inStaff = implode(',', $partnerStaffIds);
+    $where[] = "(o.assigned_employee_id IN ({$inStaff})" . ($partnerBranchId > 0 ? " OR o.branch_id = {$partnerBranchId}" : "") . ")";
 }
 
 if ($idsParam !== '') {

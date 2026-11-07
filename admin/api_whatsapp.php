@@ -49,6 +49,10 @@ try {
             break;
 
         case 'save_settings':
+            require_once __DIR__ . '/includes/services/admin_role_guard_service.php';
+            if (!baby_katha_is_owner()) {
+                throw new RuntimeException('অননুমোদিত অ্যাক্সেস! শুধুমাত্র স্টোর ওনার হোয়াটসঅ্যাপ এপিআই পরিবর্তন করতে পারেন।');
+            }
             $phoneId = trim((string)($_POST['phone_number_id'] ?? ''));
             $wabaId = trim((string)($_POST['waba_id'] ?? ''));
             $token = trim((string)($_POST['access_token'] ?? ''));

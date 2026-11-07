@@ -31,8 +31,20 @@ if (!function_exists('lander_orders_fetch_single')) {
 }
 
 if (!function_exists('lander_orders_order_is_accessible')) {
-    function lander_orders_order_is_accessible(array $scope, ?int $landingPageId): bool
+    function lander_orders_order_is_accessible(array $scope, ?int $landingPageId, ?array $order = null): bool
     {
+        if (!empty($scope['is_partner'])) {
+            if ($order === null) return true;
+            $teamIds = $scope['team_ids'] ?? [];
+            $branchId = (int)($scope['branch_id'] ?? 0);
+            $storeId = (int)($scope['store_id'] ?? 0);
+            $ordEmp = (int)($order['assigned_employee_id'] ?? 0);
+            $ordBranch = (int)($order['branch_id'] ?? 0);
+            $ordStore = (int)($order['courier_store_id'] ?? 0);
+            return in_array($ordEmp, $teamIds, true) 
+                || ($branchId > 0 && $ordBranch === $branchId)
+                || ($storeId > 0 && $ordStore === $storeId);
+        }
         if (empty($scope['restricted'])) return true;
         return $landingPageId !== null && in_array((int)$landingPageId, $scope['landing_page_ids'] ?? [], true);
     }
@@ -43,7 +55,7 @@ if (!function_exists('lander_orders_fetch_detail')) {
     {
         $order = lander_orders_fetch_single($pdo, $orderId);
         if ($order === null) throw new RuntimeException('Order not found.');
-        if (!lander_orders_order_is_accessible($scope, $order['landing_page_id'] ?? null)) throw new RuntimeException('Access denied.');
+        if (!lander_orders_order_is_accessible($scope, (int)($order['source_landing_page_id'] ?? ($order['landing_page_id'] ?? 0)), $order)) throw new RuntimeException('Access denied.');
 
         $itemsStmt = $pdo->prepare('SELECT * FROM order_items WHERE order_id = :order_id');
         $itemsStmt->execute(['order_id' => $orderId]);

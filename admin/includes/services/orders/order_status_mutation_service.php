@@ -35,6 +35,16 @@ if (!function_exists('lander_orders_update_status')) {
             $tenantSql = ($tenantId === 1) ? " AND (tenant_id = 1 OR tenant_id IS NULL OR tenant_id = 0)" : " AND tenant_id = ?";
             if ($tenantId > 1) $params[] = $tenantId;
         }
+
+        if (!empty($scope['is_partner'])) {
+            $teamIds = $scope['team_ids'] ?? [];
+            $branchId = (int)($scope['branch_id'] ?? 0);
+            $storeId = (int)($scope['store_id'] ?? 0);
+            $inTeam = !empty($teamIds) ? implode(',', array_map('intval', $teamIds)) : '0';
+            $partnerCond = "(assigned_employee_id IN ($inTeam)" . ($branchId > 0 ? " OR branch_id = $branchId" : "") . ($storeId > 0 ? " OR courier_store_id = $storeId" : "") . ")";
+            $tenantSql .= " AND {$partnerCond}";
+        }
+
         $stmt = $pdo->prepare("UPDATE orders SET status = ? WHERE id IN ($ph) {$tenantSql}");
         $stmt->execute($params);
 

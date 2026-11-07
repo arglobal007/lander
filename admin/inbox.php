@@ -12,7 +12,17 @@ InboxService::ensureSchema($pdo);
 AiKnowledgeService::ensureSchema($pdo);
 
 // FAANG Instant Hydration: Preload conversations up-front so tabs open in 0ms
-$preloadedConversations = InboxService::getConversations($pdo, $tenantId, ['status' => 'open', 'channel' => 'all']);
+$currentAdmin = baby_katha_current_admin() ?? [];
+$isPartnerUser = !empty($currentAdmin['is_partner']) || (($currentAdmin['role'] ?? '') === 'partner_admin');
+$inboxFilters = ['status' => 'open', 'channel' => 'all'];
+if ($isPartnerUser) {
+    $partnerId = (int)($currentAdmin['employee_id'] ?? $currentAdmin['id']);
+    require_once dirname(__DIR__) . '/includes/services/branch_staff_service.php';
+    $subStaff = BranchStaffService::getStaffMembers($pdo, $partnerId);
+    $teamIds = array_merge([$partnerId], array_map(static fn($s) => (int)$s['id'], $subStaff));
+    $inboxFilters['assigned_employee_ids'] = $teamIds;
+}
+$preloadedConversations = InboxService::getConversations($pdo, $tenantId, $inboxFilters);
 $initialActiveConv = !empty($preloadedConversations) ? $preloadedConversations[0] : null;
 $preloadedMessages = [];
 $preloadedDossier = [];
@@ -41,9 +51,11 @@ require_once __DIR__ . '/includes/header.php';
             </h1>
         </div>
         <div class="flex items-center gap-2">
+            <?php if (empty($isPartnerUser) && empty($currentAdmin['is_employee'])): ?>
             <button type="button" onclick="InboxWhatsApp.openModal()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-xs" title="মেটা হোয়াটসঅ্যাপ ক্লাউড এপিআই কনফিগারেশন ও টেস্ট">
                 <i class="fa-brands fa-whatsapp text-white text-sm"></i> <span>WhatsApp কানেক্ট</span>
             </button>
+            <?php endif; ?>
             <button type="button" id="btnLiveSync" onclick="InboxDesk.triggerLiveSync()" class="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-xs" title="ফেসবুক ও সোশ্যাল চ্যানেল থেকে সরাসরি নতুন মেসেজ সিঙ্ক করুন">
                 <i class="fa-solid fa-rotate text-emerald-400"></i> <span>লাইভ সিঙ্ক</span>
             </button>

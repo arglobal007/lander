@@ -25,6 +25,20 @@ $actorName = trim((string)($adminUser['name'] ?? 'Admin'));
 $activeTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
 $parseIds = fn() => array_values(array_filter(array_map('intval', (array)($payload['order_ids'] ?? []))));
 
+$isPartner = !empty($adminUser['is_partner']) || (($adminUser['role'] ?? '') === 'partner_admin');
+$partnerScope = null;
+$teamIds = [];
+$pBranchId = 0;
+$pStoreId = 0;
+if ($isPartner) {
+    require_once __DIR__ . '/includes/services/orders/order_filter_helper.php';
+    require_once __DIR__ . '/includes/services/orders/order_mutation_service.php';
+    $partnerScope = lander_orders_scope($pdo, $adminUser);
+    $teamIds = $partnerScope['team_ids'] ?? [];
+    $pBranchId = (int)($partnerScope['branch_id'] ?? 0);
+    $pStoreId = (int)($partnerScope['store_id'] ?? 0);
+}
+
 // Non-blocking session release: external courier calls won't lock user's other browser tabs
 if (session_status() === PHP_SESSION_ACTIVE) {
     session_write_close();
@@ -34,12 +48,22 @@ try {
     switch ($action) {
         case 'list':
             $payload['tenant_id'] = $activeTenantId;
-            $summary = CourierDispatchService::getHubSummary($pdo, $activeTenantId);
-            $parcels = CourierDispatchService::listParcels($pdo, $payload);
-            $logsStmt = $pdo->prepare("SELECT l.*, o.order_number, o.customer_name, o.customer_phone, o.total_amount FROM courier_dispatch_logs l JOIN orders o ON o.id = l.order_id WHERE o.tenant_id = ? ORDER BY l.id DESC LIMIT 60");
+            if ($isPartner) {
+                $payload['employee_ids'] = $teamIds;
+                if ($pBranchId > 0 && empty($payload['branch_id'])) $payload['branch_id'] = $pBranchId;
+                if ($pStoreId > 0 && empty($payload['courier_store_id'])) $payload['courier_store_id'] = $pStoreId;
+                $summary = CourierDispatchService::getHubSummary($pdo, $activeTenantId, $partnerScope);
+                $parcels = CourierDispatchService::listParcels($pdo, $payload);
+                $teamIn = !empty($teamIds) ? implode(',', array_map('intval', $teamIds)) : '0';
+                $logsStmt = $pdo->prepare("SELECT l.*, o.order_number, o.customer_name, o.customer_phone, o.total_amount FROM courier_dispatch_logs l JOIN orders o ON o.id = l.order_id WHERE o.tenant_id = ? AND (o.assigned_employee_id IN ({$teamIn}) OR o.branch_id = {$pBranchId}) ORDER BY l.id DESC LIMIT 60");
+            } else {
+                $summary = CourierDispatchService::getHubSummary($pdo, $activeTenantId);
+                $parcels = CourierDispatchService::listParcels($pdo, $payload);
+                $logsStmt = $pdo->prepare("SELECT l.*, o.order_number, o.customer_name, o.customer_phone, o.total_amount FROM courier_dispatch_logs l JOIN orders o ON o.id = l.order_id WHERE o.tenant_id = ? ORDER BY l.id DESC LIMIT 60");
+            }
             $logsStmt->execute([$activeTenantId]);
             echo json_encode(['success' => true, 'summary' => $summary, 'parcels' => $parcels, 'logs' => $logsStmt ? $logsStmt->fetchAll(PDO::FETCH_ASSOC) : []]);
-            if (($payload['tab'] ?? '') === 'dispatch_queue' && ($payload['status_filter'] ?? '') === 'confirmed') {
+            if (($payload['tab'] ?? '') === 'dispatch_queue' && ($payload['status_filter'] ?? '') === 'confirmed' && !$isPartner) {
                 require_once __DIR__ . '/../includes/services/courier_hub_snapshot_service.php';
                 CourierHubSnapshotService::saveSnapshot($pdo, $activeTenantId, $summary, $parcels);
             }
@@ -49,6 +73,13 @@ try {
             $orderIds = $parseIds();
             $provider = strtolower(trim((string)($payload['provider'] ?? 'steadfast')));
             if (empty($orderIds)) throw new RuntimeException('অন্তত একটি পার্সেল সিলেক্ট করুন।');
+            if ($isPartner) {
+                foreach ($orderIds as $chkId) {
+                    if (!lander_orders_order_is_accessible($partnerScope, $chkId)) {
+                        throw new RuntimeException("অর্ডার #{$chkId} অ্যাক্সেস করার অনুমতি আপনার নেই।");
+                    }
+                }
+            }
             $ok = 0; $failed = 0; $results = [];
             foreach ($orderIds as $oid) {
                 $res = CourierDispatchService::pushOrderToCourier($pdo, $oid, $provider, (array)($payload['extra'] ?? []), $actorName);
@@ -67,6 +98,9 @@ try {
             $cid = trim((string)($payload['consignment_id'] ?? ''));
             $provider = strtolower(trim((string)($payload['provider'] ?? 'steadfast')));
             if ($orderId <= 0 || $cid === '') throw new RuntimeException('সঠিক অর্ডার এবং Consignment ID দিন।');
+            if ($isPartner && !lander_orders_order_is_accessible($partnerScope, $orderId)) {
+                throw new RuntimeException("অর্ডার #{$orderId} অ্যাক্সেস করার অনুমতি আপনার নেই।");
+            }
             CourierDispatchService::ensureSchema($pdo);
             $pdo->prepare("UPDATE orders SET status = 'courier', courier_provider = ?, consignment_id = ?, courier_tracking_code = ?, courier_status = 'in_transit', dispatched_at = COALESCE(dispatched_at, NOW()) WHERE id = ?")
                 ->execute([$provider, $cid, $cid, $orderId]);
@@ -89,6 +123,13 @@ try {
         case 'sync_bulk':
             $orderIds = $parseIds();
             if (empty($orderIds)) throw new RuntimeException('সিঙ্ক করার জন্য পার্সেল সিলেক্ট করুন।');
+            if ($isPartner) {
+                foreach ($orderIds as $chkId) {
+                    if (!lander_orders_order_is_accessible($partnerScope, $chkId)) {
+                        throw new RuntimeException("অর্ডার #{$chkId} অ্যাক্সেস করার অনুমতি আপনার নেই।");
+                    }
+                }
+            }
             $synced = 0; $failed = 0;
             foreach ($orderIds as $oid) {
                 $r = CourierDispatchService::syncParcelStatus($pdo, $oid, $actorName);
@@ -103,6 +144,13 @@ try {
 
         case 'mark_printed':
             $orderIds = $parseIds();
+            if ($isPartner) {
+                foreach ($orderIds as $chkId) {
+                    if (!lander_orders_order_is_accessible($partnerScope, $chkId)) {
+                        throw new RuntimeException("অর্ডার #{$chkId} অ্যাক্সেস করার অনুমতি আপনার নেই।");
+                    }
+                }
+            }
             if (!empty($orderIds)) {
                 CourierDispatchService::ensureSchema($pdo);
                 $ph = implode(',', array_fill(0, count($orderIds), '?'));
@@ -144,6 +192,10 @@ try {
             $provider = strtolower(trim((string)($payload['provider'] ?? 'auto')));
             if ($query === '') throw new RuntimeException('Consignment ID, Tracking Code, Invoice বা Phone দিন।');
             $tClause = ($activeTenantId > 1) ? "tenant_id = " . (int)$activeTenantId : "(tenant_id = 1 OR tenant_id IS NULL OR tenant_id = 0)";
+            if ($isPartner) {
+                $teamIn = !empty($teamIds) ? implode(',', array_map('intval', $teamIds)) : '0';
+                $tClause .= " AND (assigned_employee_id IN ({$teamIn})" . ($pBranchId > 0 ? " OR branch_id = {$pBranchId}" : "") . ($pStoreId > 0 ? " OR courier_store_id = '{$pStoreId}'" : "") . ")";
+            }
             $stmt = $pdo->prepare("SELECT id, order_number, customer_name, customer_phone, shipping_address, total_amount, courier_provider, consignment_id, courier_tracking_code, courier_status FROM orders WHERE (consignment_id = ? OR courier_tracking_code = ? OR order_number = ? OR customer_phone = ?) AND {$tClause} ORDER BY id DESC LIMIT 1");
             $stmt->execute([$query, $query, $query, $query]);
             $localOrder = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -178,6 +230,10 @@ try {
             if ($phone === '' || $name === '' || $address === '' || $amount <= 0) {
                 throw new RuntimeException('নাম, ফোন, ঠিকানা ও টাকার পরিমাণ সঠিকভাবে পূরণ করুন।');
             }
+            if ($isPartner) {
+                $branchId = $pBranchId;
+                if ($storeId <= 0 && $pStoreId > 0) $storeId = $pStoreId;
+            }
             if ($branchId > 0) {
                 $bInfo = BranchService::getBranchById($pdo, $branchId);
                 if ($bInfo) {
@@ -187,7 +243,11 @@ try {
             }
             $targetEmpId = (int)($payload['assigned_employee_id'] ?? $payload['employee_id'] ?? 0);
             $empName = trim((string)($payload['employee_name'] ?? ''));
-            if ($targetEmpId <= 0 && $empName !== '') {
+            if ($isPartner) {
+                if ($targetEmpId <= 0 || !in_array($targetEmpId, $teamIds, true)) {
+                    $targetEmpId = (int)($partnerScope['partner_id'] ?? 0);
+                }
+            } elseif ($targetEmpId <= 0 && $empName !== '') {
                 $eStmt = $pdo->prepare("SELECT id FROM employees WHERE LOWER(name) LIKE ? AND (tenant_id = ? OR tenant_id = 1) LIMIT 1");
                 $eStmt->execute(['%' . mb_strtolower($empName, 'UTF-8') . '%', $activeTenantId]);
                 $targetEmpId = (int)$eStmt->fetchColumn();

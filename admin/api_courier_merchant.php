@@ -39,7 +39,9 @@ try {
 
     switch ($action) {
         case 'get_dashboards':
-            $storeId = !empty($payload['store_id']) ? (string)$payload['store_id'] : null;
+            $isPartner = !empty($adminUser['is_partner']) || (($adminUser['role'] ?? '') === 'partner_admin');
+            $partnerStoreId = $isPartner ? (int)($adminUser['pathao_store_id'] ?? 0) : 0;
+            $storeId = ($partnerStoreId > 0) ? (string)$partnerStoreId : (!empty($payload['store_id']) ? (string)$payload['store_id'] : null);
             $page = max(1, (int)($payload['page'] ?? 1));
             $fromDate = !empty($payload['from_date']) ? (string)$payload['from_date'] : null;
             $toDate = !empty($payload['to_date']) ? (string)$payload['to_date'] : null;

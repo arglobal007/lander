@@ -49,6 +49,10 @@ class InboxService
         if ($channel !== 'all') { $sql .= " AND c.channel = ?"; $params[] = $channel; }
         if ($assigned === 'unassigned') { $sql .= " AND c.assigned_employee_id IS NULL"; }
         elseif (is_numeric($assigned) && (int)$assigned > 0) { $sql .= " AND c.assigned_employee_id = ?"; $params[] = (int)$assigned; }
+        elseif (!empty($filters['assigned_employee_ids']) && is_array($filters['assigned_employee_ids'])) {
+            $eIn = implode(',', array_map('intval', $filters['assigned_employee_ids']));
+            $sql .= " AND c.assigned_employee_id IN ({$eIn})";
+        }
         if ($search !== '') {
             $sql .= " AND (c.customer_name LIKE ? OR c.customer_phone LIKE ? OR c.last_message_text LIKE ? OR EXISTS (SELECT 1 FROM `inbox_messages` m2 WHERE m2.conversation_id = c.id AND m2.message_text LIKE ?))";
             $like = "%{$search}%";

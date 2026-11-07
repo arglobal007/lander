@@ -9,6 +9,8 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../system/bootstrap.php';
 baby_katha_require_admin();
+require_once __DIR__ . '/includes/services/admin_role_guard_service.php';
+$isCourierOwner = baby_katha_is_owner();
 
 $pageTitle = 'পার্সেল এন্ট্রি ও বুকিং ডেস্ক | Courier Input System';
 require_once __DIR__ . '/includes/header.php';
@@ -37,9 +39,11 @@ require_once __DIR__ . '/includes/header.php';
             <a href="courier_merchant.php" class="px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs font-semibold text-gray-700 hover:bg-gray-50 transition shadow-sm flex items-center gap-1.5">
                 <i class="fa-solid fa-store"></i> মার্চেন্ট প্যানেল
             </a>
+            <?php if (!empty($isCourierOwner)): ?>
             <a href="settings.php?tab=integrations" class="px-3 py-2 bg-orange-600 rounded-lg text-xs font-semibold text-white hover:bg-orange-700 transition shadow-sm flex items-center gap-1.5" title="কুরিয়ার ইন্টিগ্রেশন সেটিংস">
                 <i class="fa-solid fa-sliders"></i> সেটিংস
             </a>
+            <?php endif; ?>
         </div>
     </div>
 

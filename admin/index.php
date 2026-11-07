@@ -29,7 +29,13 @@ $dashboardData = AdminDashboardService::getDashboardData($pdo, $activeTenantId, 
 $cardMetrics = $dashboardData['cardMetrics'];
 $overviewMetrics = $dashboardData['overviewMetrics'];
 $recentOrders = $dashboardData['recentOrders'];
-$hubSummary = CourierDispatchService::getHubSummary($pdo, $activeTenantId);
+
+$partnerScope = null;
+if ($isPartnerUser) {
+    require_once __DIR__ . '/includes/services/orders/order_filter_helper.php';
+    $partnerScope = lander_orders_scope($pdo, $adminUser);
+}
+$hubSummary = CourierDispatchService::getHubSummary($pdo, $activeTenantId, $partnerScope);
 
 $authMessage = $_SESSION['auth_message'] ?? '';
 if ($authMessage !== '') {

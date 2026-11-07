@@ -13,6 +13,14 @@ final class FacebookApiPageHandler
 {
     public static function handle(string $action, int $tenantId): bool
     {
+        $ownerActions = ['fetch_meta_pages', 'connect_page', 'toggle_page', 'assign_page', 'remove_assignment', 'batch_import_pages'];
+        if (in_array($action, $ownerActions, true)) {
+            require_once dirname(__DIR__, 2) . '/services/admin_role_guard_service.php';
+            if (!baby_katha_is_owner()) {
+                throw new Exception('অননুমোদিত অ্যাক্সেস! শুধুমাত্র স্টোর ওনার ফেসবুক পেজ যুক্ত বা পরিচালনা করতে পারেন।');
+            }
+        }
+
         switch ($action) {
             case 'fetch_meta_pages':
                 $token = trim($_POST['user_token'] ?? '');

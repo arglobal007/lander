@@ -20,10 +20,10 @@ class CourierDispatchService
     public static function logAction(PDO $pdo, int $orderId, string $provider, string $cid, string $tcode, string $action, string $status, string $actor): void { CourierDispatchHelper::logAction($pdo, $orderId, $provider, $cid, $tcode, $action, $status, $actor); }
     public static function getTrackingHistory(PDO $pdo, int $orderId): array { return CourierDispatchHelper::getTrackingHistory($pdo, $orderId); }
 
-    public static function getHubSummary(PDO $pdo, ?int $tenantId = null): array
+    public static function getHubSummary(PDO $pdo, ?int $tenantId = null, ?array $scope = null): array
     {
         self::ensureSchema($pdo);
-        return CourierHubQueryService::getHubSummary($pdo, $tenantId);
+        return CourierHubQueryService::getHubSummary($pdo, $tenantId, $scope);
     }
 
     public static function listParcels(PDO $pdo, array $filters = []): array

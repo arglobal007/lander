@@ -24,6 +24,14 @@ function baby_katha_handle_product_actions(
     baby_katha_require_csrf();
     $action = baby_katha_array_string($_POST, 'action');
 
+    // Strict FAANG Security Guard: Only store owner can modify or delete products
+    require_once __DIR__ . '/admin_role_guard_service.php';
+    if (!baby_katha_is_owner()) {
+        baby_katha_set_flash('products', 'error', 'অননুমোদিত অ্যাক্সেস! শুধুমাত্র স্টোর ওনার প্রোডাক্ট যোগ, পরিবর্তন বা মুছে ফেলতে পারেন।');
+        header('Location: products.php');
+        exit;
+    }
+
     if ($action === 'create_product' || $action === 'update_product') {
         $productIdRaw = $_POST['product_id'] ?? null;
         $productId = $action === 'update_product' && is_numeric($productIdRaw) ? (int)$productIdRaw : null;

@@ -19,6 +19,8 @@ baby_katha_products_ensure_size_options_column($pdo);
 // Require Modular Services
 require_once __DIR__ . '/includes/services/product_service.php';
 require_once __DIR__ . '/includes/services/product_action_handler.php';
+require_once __DIR__ . '/includes/services/admin_role_guard_service.php';
+$isProductOwner = baby_katha_is_owner();
 
 // Storage Configuration
 $uploadDirectory = __DIR__ . '/../storage/uploads/products/';

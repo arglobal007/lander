@@ -42,11 +42,31 @@ $pendingOrdersBadgeCount = 0;
 try {
     $pdo = baby_katha_db();
     require_once __DIR__ . '/../../includes/services/fast_transient_cache.php';
-    $pendingOrdersBadgeCount = (int)FastTransientCache::remember("pending_badge_t{$activeTenantId}", 15, function() use ($pdo, $activeTenantId) {
-        $badgeStmt = $pdo->prepare("SELECT COUNT(*) FROM orders WHERE LOWER(status) IN ('pending', 'new') AND tenant_id = ? AND deleted_at IS NULL AND (is_duplicate = 0 OR is_duplicate IS NULL)");
-        $badgeStmt->execute([$activeTenantId]);
-        return (int)$badgeStmt->fetchColumn();
-    });
+    $isPartnerAdmin = !empty($adminUser['is_partner']) || (($adminUser['role'] ?? '') === 'partner_admin');
+    if ($isPartnerAdmin) {
+        $partnerId = (int)($adminUser['employee_id'] ?? ($adminUser['id'] ?? 0));
+        require_once dirname(__DIR__, 2) . '/includes/services/branch_staff_service.php';
+        $subStaff = BranchStaffService::getStaffMembers($pdo, $partnerId);
+        $teamIds = array_merge([$partnerId], array_map(static fn($s) => (int)$s['id'], $subStaff));
+        $teamIn = implode(',', $teamIds);
+        $pBranchId = (int)($adminUser['branch_id'] ?? 0);
+        $pendingOrdersBadgeCount = (int)FastTransientCache::remember("pending_badge_t{$activeTenantId}_p{$partnerId}", 15, function() use ($pdo, $activeTenantId, $teamIn, $pBranchId) {
+            $w = "LOWER(status) IN ('pending', 'new') AND tenant_id = ? AND deleted_at IS NULL AND (is_duplicate = 0 OR is_duplicate IS NULL) AND (assigned_employee_id IN ({$teamIn})";
+            if ($pBranchId > 0) {
+                $w .= " OR (branch_id = {$pBranchId} AND (assigned_employee_id IS NULL OR assigned_employee_id = 0 OR assigned_employee_id IN ({$teamIn})))";
+            }
+            $w .= ")";
+            $badgeStmt = $pdo->prepare("SELECT COUNT(*) FROM orders WHERE {$w}");
+            $badgeStmt->execute([$activeTenantId]);
+            return (int)$badgeStmt->fetchColumn();
+        });
+    } else {
+        $pendingOrdersBadgeCount = (int)FastTransientCache::remember("pending_badge_t{$activeTenantId}", 15, function() use ($pdo, $activeTenantId) {
+            $badgeStmt = $pdo->prepare("SELECT COUNT(*) FROM orders WHERE LOWER(status) IN ('pending', 'new') AND tenant_id = ? AND deleted_at IS NULL AND (is_duplicate = 0 OR is_duplicate IS NULL)");
+            $badgeStmt->execute([$activeTenantId]);
+            return (int)$badgeStmt->fetchColumn();
+        });
+    }
 } catch (Throwable $e) { $pendingOrdersBadgeCount = 0; }
 
 $currentAdminScript = basename($_SERVER['PHP_SELF'] ?? '');
