@@ -125,6 +125,10 @@
         'dhanbari': { dist: 'টাঙ্গাইল', thana: 'ধনবাড়ী' },
 
         // Habiganj
+        'nabiganj': { dist: 'হবিগঞ্জ', thana: 'নবীগঞ্জ' },
+        'nobigonj': { dist: 'হবিগঞ্জ', thana: 'নবীগঞ্জ' },
+        'madhabpur': { dist: 'হবিগঞ্জ', thana: 'মাধবপুর' },
+        'bahubal': { dist: 'হবিগঞ্জ', thana: 'বাহুবল' },
         'chunarughat': { dist: 'হবিগঞ্জ', thana: 'চুনারুঘাট' },
         'shayestaganj': { dist: 'হবিগঞ্জ', thana: 'শায়েস্তাগঞ্জ' },
         'baniachong': { dist: 'হবিগঞ্জ', thana: 'বানিয়াচং' },

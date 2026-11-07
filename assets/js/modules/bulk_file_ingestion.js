@@ -22,6 +22,14 @@
         jszip: 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'
     };
 
+    const notify = (msg, type = 'success') => {
+        if (typeof window !== 'undefined' && typeof window.showWizardToast === 'function') {
+            window.showWizardToast(msg, type);
+        } else {
+            console.log(`[FileIngestion] ${type}: ${msg}`);
+        }
+    };
+
     function loadScript(url) {
         return new Promise((resolve, reject) => {
             if (document.querySelector(`script[src="${url}"]`)) return resolve();
@@ -169,11 +177,6 @@
     async function handleFileUpload(input) {
         const file = input?.files?.[0];
         if (!file) return;
-
-        const notify = (msg, type = 'success') => {
-            if (typeof window.showWizardToast === 'function') window.showWizardToast(msg, type);
-            else console.log(`[FileIngestion] ${type}: ${msg}`);
-        };
 
         notify(`⏳ "${file.name}" ফাইল প্রসেস করা হচ্ছে...`, 'info');
 
