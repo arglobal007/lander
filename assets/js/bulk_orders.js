@@ -29,13 +29,11 @@ function getBatchConfig() {
         assigned_employee_id: parseInt(document.getElementById('batchEmployee')?.value || '0', 10),
         branch_id: parseInt(bEl?.value || '0', 10), courier_store_id: sId,
         default_product_id: parseInt(document.getElementById('batchDefaultProduct')?.value || '0', 10),
-        default_status: s, status: s,
-        courier_provider: document.getElementById('batchCourierProvider')?.value || 'steadfast',
+        default_status: s, status: s, courier_provider: document.getElementById('batchCourierProvider')?.value || 'steadfast',
         duplicate_action: document.getElementById('batchDupAction')?.value || 'allow',
         landing_page_id: document.getElementById('batchLandingPage')?.value || '',
         fb_page_id: parseInt(document.getElementById('batchFbPage')?.value || '0', 10),
-        order_channel: ch, is_recall: (ch === 'recall') ? 1 : 0,
-        order_date: document.getElementById('batchOrderDate')?.value || ''
+        order_channel: ch, is_recall: (ch === 'recall') ? 1 : 0, order_date: document.getElementById('batchOrderDate')?.value || ''
     };
 }
 
@@ -205,25 +203,25 @@ function parseMegaBatch() {
 }
 
 function updateMegaCounters() {
-    const total = parsedBatchRows.length;
-    const selected = parsedBatchRows.filter(r => r.selected !== false).length;
+    const total = parsedBatchRows.length, selected = parsedBatchRows.filter(r => r.selected !== false).length;
     const ready = parsedBatchRows.filter(r => r.is_valid && !r.in_batch_dup && !r.existing_dup && r.product_id).length;
-    const issues = parsedBatchRows.filter(r => !r.is_valid).length;
-    const dup = parsedBatchRows.filter(r => r.in_batch_dup || r.existing_dup).length;
+    const issues = parsedBatchRows.filter(r => !r.is_valid).length, dup = parsedBatchRows.filter(r => r.in_batch_dup || r.existing_dup).length;
     const totalAmount = parsedBatchRows.filter(r => r.selected !== false).reduce((sum, r) => sum + (parseFloat(r.amount) || 0), 0);
-
     const safeSet = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-    safeSet('cnt_total', total); safeSet('cnt_selected', selected); safeSet('cnt_amount', '৳' + totalAmount.toLocaleString());
-    safeSet('cnt_ready', ready); safeSet('cnt_issues', issues); safeSet('cnt_dup', dup);
-    safeSet('pill_cnt_total', total); safeSet('pill_cnt_ready', ready); safeSet('pill_cnt_issues', issues); safeSet('pill_cnt_dup', dup); safeSet('selectedCountDisplay', `${selected}টি পার্সেল`);
+    ['cnt_total', 'pill_cnt_total'].forEach(id => safeSet(id, total));
+    safeSet('cnt_selected', selected); safeSet('selectedCountDisplay', `${selected}টি পার্সেল`);
+    safeSet('cnt_amount', '৳' + totalAmount.toLocaleString());
+    ['cnt_ready', 'pill_cnt_ready'].forEach(id => safeSet(id, ready));
+    ['cnt_issues', 'pill_cnt_issues'].forEach(id => safeSet(id, issues));
+    ['cnt_dup', 'pill_cnt_dup'].forEach(id => safeSet(id, dup));
 }
 
 const setRowValid = r => { r.is_valid = Boolean(/^01[3-9]\d{8}$/.test(r.customer_phone || '') && (r.shipping_address || '').length >= 3 && r.district && r.product_id); };
 const filterParsedRows = m => { currentFilterMode = m; renderParsedCards(); };
 const filterByProduct = p => { currentProdFilter = p; renderParsedCards(); };
 const removeParsedRow = idx => { parsedBatchRows.splice(idx, 1); updateMegaCounters(); renderParsedCards(); };
-function toggleSelectAllParsedRows(checked) { parsedBatchRows.forEach(r => { r.selected = checked; }); updateMegaCounters(); renderParsedCards(); }
-function toggleRowSelect(idx, checked) { if (parsedBatchRows[idx]) { parsedBatchRows[idx].selected = checked; updateMegaCounters(); } }
+const toggleSelectAllParsedRows = checked => { parsedBatchRows.forEach(r => { r.selected = checked; }); updateMegaCounters(); renderParsedCards(); };
+const toggleRowSelect = (idx, checked) => { if (parsedBatchRows[idx]) { parsedBatchRows[idx].selected = checked; updateMegaCounters(); } };
 
 function updateRowField(idx, field, val) {
     if (!parsedBatchRows[idx]) return;
@@ -279,10 +277,7 @@ function initBulkWizard() {
     const megaEl = document.getElementById('megaPasteInput');
     if (!megaEl || megaEl.dataset.wizardBound) return;
     megaEl.dataset.wizardBound = '1';
-    try {
-        const savedDraft = localStorage.getItem(DRAFT_STORAGE_KEY);
-        if (savedDraft && !megaEl.value.trim()) megaEl.value = savedDraft;
-    } catch (_) {}
+    try { const s = localStorage.getItem(DRAFT_STORAGE_KEY); if (s && !megaEl.value.trim()) megaEl.value = s; } catch (_) {}
     updateMegaLiveCounter();
     if (window.BulkOrderSplitter?.attachAutoSeparateListeners) window.BulkOrderSplitter.attachAutoSeparateListeners(megaEl, updateMegaLiveCounter, DRAFT_STORAGE_KEY);
     megaEl.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); parseMegaBatch(); } });

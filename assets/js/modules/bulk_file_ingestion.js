@@ -115,6 +115,9 @@
         const pageTexts = [];
 
         for (let i = 1; i <= pdf.numPages; i++) {
+            if (i === 1 || i % 10 === 0 || i === pdf.numPages) {
+                notify(`📄 পিডিএফ বিশ্লেষণ চলছে: পৃষ্ঠা ${i}/${pdf.numPages}...`, 'info');
+            }
             const page = await pdf.getPage(i);
             const content = await page.getTextContent();
             let lastY = null, pageStr = '';

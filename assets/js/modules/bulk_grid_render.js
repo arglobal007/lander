@@ -198,8 +198,11 @@
                 });
 
                 let distOpts = '<option value="">-- জেলা --</option>';
+                const normDist = (r.district || '').normalize('NFC').trim();
                 allDistricts.forEach(d => {
-                    distOpts += `<option value="${escapeHtml(d)}" ${r.district === d ? 'selected' : ''}>${escapeHtml(d)}</option>`;
+                    const normD = (d || '').normalize('NFC').trim();
+                    const isSel = (normDist === normD || (normDist && (normD.includes(normDist) || normDist.includes(normD))));
+                    distOpts += `<option value="${escapeHtml(d)}" ${isSel ? 'selected' : ''}>${escapeHtml(d)}</option>`;
                 });
 
                 let thanaOpts = '<option value="">-- থানা --</option>';

@@ -164,6 +164,47 @@
         return null;
     }
 
+    const TRAIL_PROD_RE = /(?:[,;।|]+|\s+)(?:([০-৯0-9]+\s*(?:pcs?|pis|pic|pics|pc|পিস)\s*(?:dgl|diaper|ডায়াপার|ডায়াপার|baton|বাটন|pant|প্যান্ট|dg)?|[০-৯0-9]+\s*(?:dgl|dg|diaper|ডায়াপার|ডায়াপার|baton|বাটন|pant|প্যান্ট)|(?:dgl|diaper|ডায়াপার|ডায়াপার|baton|বাটন|pant|প্যান্ট))\s*)$/i;
+
+    function cleanAddressAndExtractProduct(rawAddr) {
+        if (!rawAddr) return { address: '', extractedProduct: '' };
+        let addr = rawAddr.replace(/^[\s,;:।|*~_#=-]+/, '').trim();
+        let extractedProduct = '';
+        const m = addr.match(TRAIL_PROD_RE);
+        if (m) {
+            extractedProduct = (m[1] || m[0]).replace(/^[,;।|\s]+|[,;।|\s]+$/g, '').trim();
+            addr = addr.slice(0, m.index).replace(/[,;।|\s]+$/, '').trim();
+        }
+        const abbrev = addr.match(/(?:[;:]\s*(?:di|dp|pant|baton|bottom))\s*$/i);
+        if (abbrev) {
+            if (!extractedProduct) extractedProduct = abbrev[0].replace(/^[;:\s]+/, '');
+            addr = addr.slice(0, abbrev.index).trim();
+        }
+        addr = addr.replace(/^[\s,;:।|*~_#=-]+|[\s,;:।|*~_#=-]+$/g, '').trim();
+        return { address: addr, extractedProduct };
+    }
+
+    function extractProductFromAmountLine(line, productRegex, moneyRegex) {
+        if (!line || !productRegex || !productRegex.test(line)) return null;
+        const re = moneyRegex || MONEY_RE;
+        const p = line.replace(re, '').replace(/^[,\s:：\-=|*~]+|[,\s:：\-=|*~]+$/g, '').trim();
+        return p && p.length >= 2 ? p : null;
+    }
+
+    function cleanStickerAddressLine(line) {
+        if (!line) return '';
+        const stripped = stripLocationLabel(line);
+        return stripped.replace(/^[📍👤\s,;:।|*~_#=-]+|[📍👤\s,;:।|*~_#=-]+$/g, '').trim();
+    }
+
+    function cleanPackagingNoteFromSize(sizeStr) {
+        if (!sizeStr) return { size: '', note: '' };
+        let size = sizeStr, note = '';
+        const m = size.match(/\[([^\]]*)\]/);
+        if (m) { note = m[0]; size = size.replace(/\[[^\]]*\]/g, '').trim(); }
+        return { size, note };
+    }
+
     return {
         LOC_WORDS,
         MONEY_RE,
@@ -179,6 +220,10 @@
         stripLocationLabel,
         stripPhoneFromAddress,
         splitNameAndAddress,
-        cleanCustomerNameAndExtractSize
+        cleanCustomerNameAndExtractSize,
+        cleanAddressAndExtractProduct,
+        extractProductFromAmountLine,
+        cleanStickerAddressLine,
+        cleanPackagingNoteFromSize
     };
 }));

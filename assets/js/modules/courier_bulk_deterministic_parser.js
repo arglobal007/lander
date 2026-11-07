@@ -78,27 +78,19 @@
         const splitter = (root && root.BulkOrderSplitter) || (typeof require === 'function' ? (function() { try { return require('./bulk_order_splitter.js'); } catch(e) { return null; } })() : null);
         if (splitter && typeof splitter.splitOrders === 'function') return splitter.splitOrders(input);
         const cleaned = (input || '').replace(/\r\n?/g, '\n').trim();
-        if (!cleaned) return [];
-        const hardSplit = cleaned.split(/\n\s*(?:-{2,}|—{2,}|={2,}|\*{2,})\s*\n/g);
-        const blocks = [];
-        for (const b of hardSplit) blocks.push(...b.split(/\n\s*\n+/g).map(c => c.trim()).filter(Boolean));
-        return blocks;
+        return cleaned ? cleaned.split(/\n\s*(?:-{2,}|—{2,}|={2,}|\*{2,})\s*\n/g).flatMap(b => b.split(/\n\s*\n+/g).map(c => c.trim()).filter(Boolean)) : [];
     }
 
     function extractSizeAndColor(text) {
         let size = '', color = '';
-        const t = (text || '');
-        const bnSizeMap = {'৩এল':'3L','৬এক্সএল':'6XL','এম':'M','এল':'L','এক্সএল':'XL','এক্সেল':'XL','ডাবল এক্সেল':'XXL','এক্সএক্সএল':'XXL','স্মল':'S','এস':'S'};
+        const t = (text || ''), bnSizeMap = {'৩এল':'3L','৬এক্সএল':'6XL','এম':'M','এল':'L','এক্সএল':'XL','এক্সেল':'XL','ডাবল এক্সেল':'XXL','এক্সএক্সএল':'XXL','স্মল':'S','এস':'S'};
         const multi = Helper.extractMultiSize ? Helper.extractMultiSize(t) : null;
         if (multi) {
             size = multi;
         } else {
             const slPrefix = t.match(/([A-Za-z0-9\u0980-\u09FF]+)[ \t]+(?:সাইজ|size)\b/i), sl = t.match(/(?:সাইজ|size)[ \t]*[:：=\-]?[ \t]*([^\n\r;।]+)/i);
-            if (sl && sl[1].trim()) {
-                let rawSize = sl[1].trim().split(/(?:কালার|রং(?!পুর)|রঙ|color)\s*[:：=\-]?/i)[0].trim().replace(/^[-:：=\s,/|]+|[-:：=\s,/|]+$/g, '');
-                size = bnSizeMap[rawSize] || (/^[০-৯]+$/.test(rawSize) ? bnToEnDigits(rawSize) : rawSize);
-            } else if (slPrefix && slPrefix[1].trim() && !looksLikeAddress(slPrefix[1].trim())) {
-                let rawSize = slPrefix[1].trim().replace(/^[-:：=\s,/|]+|[-:：=\s,/|]+$/g, '');
+            if (sl && sl[1].trim() || (slPrefix && slPrefix[1].trim() && !looksLikeAddress(slPrefix[1].trim()))) {
+                let rawSize = (sl ? sl[1].trim().split(/(?:কালার|রং(?!পুর)|রঙ|color)\s*[:：=\-]?/i)[0] : slPrefix[1]).trim().replace(/^[-:：=\s,/|]+|[-:：=\s,/|]+$/g, '');
                 size = bnSizeMap[rawSize] || (/^[০-৯]+$/.test(rawSize) ? bnToEnDigits(rawSize) : rawSize);
             } else {
                 const sk = t.match(KNOWN_SIZE_RE);
@@ -133,19 +125,13 @@
 
         // 1. Pass 1: Amounts & Quantities
         for (const l of lines) { const a = extractAmount(l); if (a !== null) amount = a; const q = extractQuantity(l); if (q !== null) quantity = q; }
-        if (amount === 0) {
-            for (const l of lines) {
-                const a = extractBareAmount(l); if (a !== null) { amount = a; break; }
-            }
-        }
+        if (amount === 0) { for (const l of lines) { const a = extractBareAmount(l); if (a !== null) { amount = a; break; } } }
 
         // 2. Pass 2: Explicit Name Labels
-        const NAME_LABEL_RE = /^\s*(?:my\s*name\s*is|name|নাম|nam\b|mname|customer|গ্রাহক|কাস্টমার)\s*[:：\-=,]?\s*/i;
+        const NAME_LABEL_RE = /^\s*(?:👤|my\s*name\s*is|name|নাম|nam\b|mname|customer|গ্রাহক|কাস্টমার)\s*[:：\-=,]?\s*/i;
         if (lines.length > 1 && extractPhones(lines[1]).length > 0 && extractPhones(lines[0]).length === 0) {
             const cand = lines[0].replace(NAME_LABEL_RE, '').trim();
-            if (cand && looksLikeName(cand) && !looksLikeAddress(cand) && !PRODUCT_LINE_RE.test(cand)) {
-                customerName = cand;
-            }
+            if (cand && looksLikeName(cand) && !looksLikeAddress(cand) && !PRODUCT_LINE_RE.test(cand) && !/^#\d+\b/i.test(lines[0])) customerName = cand;
         }
         if (!customerName) {
             for (const l of lines) {
@@ -161,10 +147,16 @@
 
         // 3. Pass 3: Classify Remaining Lines
         let { size, color } = extractSizeAndColor(exploded);
+        if (size && Helper.cleanPackagingNoteFromSize) {
+            const cp = Helper.cleanPackagingNoteFromSize(size);
+            size = cp.size; if (cp.note) noteParts.push(cp.note);
+        }
         if (size && Helper.sumMultiSizeQty) {
             const multiQty = Helper.sumMultiSizeQty(size);
             if (multiQty && multiQty > 1) quantity = multiQty;
         }
+
+        const cleanAddr = l => Helper.cleanStickerAddressLine ? Helper.cleanStickerAddressLine(l) : stripLocationLabel(l);
 
         for (const l of lines) {
             if (customerName && l.includes(customerName)) continue;
@@ -176,7 +168,7 @@
                         customerName = cn.name;
                         if (!size && cn.size) size = cn.size;
                     }
-                    if (comp.address) addressParts.push(stripLocationLabel(comp.address));
+                    if (comp.address) addressParts.push(cleanAddr(comp.address));
                     continue;
                 }
             }
@@ -186,18 +178,27 @@
                 if (stripped.length >= 2) {
                     if (NAME_LABEL_RE.test(stripped)) {
                         const nm = stripped.replace(NAME_LABEL_RE, '').trim();
-                        if (!customerName && nm && nm.length <= 60) customerName = nm;
+                        if (!customerName && nm && nm.length <= 60 && !/^#\d+\b/i.test(nm)) customerName = nm;
                     } else if (looksLikeAddress(stripped)) {
-                        addressParts.push(stripLocationLabel(stripped));
-                    } else if (!customerName && looksLikeName(stripped)) {
+                        addressParts.push(cleanAddr(stripped));
+                    } else if (!customerName && looksLikeName(stripped) && !/^#\d+\b/i.test(stripped)) {
                         customerName = stripped;
                     }
                 }
                 continue;
             }
 
-            if (extractAmount(l) !== null || extractBareAmount(l) !== null) continue;
-            if (PRODUCT_LINE_RE.test(l) && !/^\s*(?:size|সাইজ)\s*[:：=\-]/i.test(l)) {
+            const hasAmt = (extractAmount(l) !== null || extractBareAmount(l) !== null);
+            if (hasAmt) {
+                if (Helper.extractProductFromAmountLine) {
+                    const ep = Helper.extractProductFromAmountLine(l, PRODUCT_LINE_RE, MONEY_RE);
+                    if (ep && !looksLikeAddress(l) && !/^\s*(?:size|সাইজ)\s*[:：=\-]/i.test(l)) {
+                        if (!product) product = ep; else noteParts.push(ep);
+                    }
+                }
+                continue;
+            }
+            if (PRODUCT_LINE_RE.test(l) && !looksLikeAddress(l) && !/^\s*(?:size|সাইজ)\s*[:：=\-]/i.test(l)) {
                 if (!product) product = l; else noteParts.push(l);
                 continue;
             }
@@ -205,19 +206,21 @@
             if (Helper.extractMultiSize && Helper.extractMultiSize(l)) continue;
             if (/^\s*(?:size|সাইজ)\s*[:：=\-]/i.test(l)) continue;
             if (NOTE_LINE_RE.test(l) || NOTE_HINT_RE.test(l) || /^[A-Za-z0-9](?:[\s,]+[A-Za-z0-9])+$/i.test(l) || (new RegExp('(?:' + COLOR_LIST + ')', 'i').test(l) && !looksLikeAddress(l))) { noteParts.push(l); continue; }
-            if (looksLikeAddress(l)) {
-                addressParts.push(stripLocationLabel(l));
-                continue;
-            }
-            if (!customerName && looksLikeName(l)) {
+            if (looksLikeAddress(l)) { addressParts.push(cleanAddr(l)); continue; }
+            if (!customerName && looksLikeName(l) && !/^#\d+\b/i.test(l)) {
                 customerName = l.replace(NAME_LABEL_RE, '').trim();
                 continue;
             }
-            addressParts.push(stripLocationLabel(l));
+            addressParts.push(cleanAddr(l));
         }
 
         let address = addressParts.filter((v, i, a) => v && a.indexOf(v) === i).join(', ');
         phones.forEach(p => { address = stripPhoneFromAddress(address, p); });
+        if (Helper.cleanAddressAndExtractProduct) {
+            const ca = Helper.cleanAddressAndExtractProduct(address);
+            address = ca.address;
+            if (!product && ca.extractedProduct) product = ca.extractedProduct;
+        }
         if (Helper.cleanCustomerNameAndExtractSize) {
             const cr = Helper.cleanCustomerNameAndExtractSize(customerName, size);
             customerName = (cr.name || '').replace(/^[\s:：\-=,/|]+|[\s:：\-=,/|]+$/g, '');
