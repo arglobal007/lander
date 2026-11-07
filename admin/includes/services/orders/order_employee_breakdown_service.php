@@ -78,6 +78,8 @@ final class OrderEmployeeBreakdownService
             if (!empty($allowedStaffIds)) {
                 $empInSql = implode(',', array_map('intval', $allowedStaffIds));
                 $tenantEmpClause = "e.id IN ({$empInSql}) AND " . $tenantEmpClause;
+            } else {
+                $tenantEmpClause .= " AND (e.parent_employee_id IS NULL OR e.parent_employee_id = 0)";
             }
 
             $dtStart = new DateTime($startDateStr . ' 00:00:00', $dhakaTz);
