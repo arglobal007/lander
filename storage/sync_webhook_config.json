@@ -1,17 +1,17 @@
 {
-  "enabled": true,
-  "webhook_url": "https://mistyranishop.com/api/public/hooks/external-order",
-  "secret_token": "ARGLOBAL_CENTRAL_KEY_2026",
-  "subscribed_events": [
-    "order.created",
-    "order.updated",
-    "order.status_updated",
-    "order.courier_dispatched"
-  ],
-  "timeout_ms": 3000,
-  "retry_on_failure": false,
-  "last_dispatched_at": null,
-  "last_status_code": null,
-  "last_latency_ms": null,
-  "last_error": null
+    "enabled": true,
+    "webhook_url": "https://mistyranishop.com/api/public/hooks/external-order",
+    "secret_token": "ARGLOBAL_CENTRAL_KEY_2026",
+    "subscribed_events": [
+        "order.created",
+        "order.updated",
+        "order.status_updated",
+        "order.courier_dispatched"
+    ],
+    "timeout_ms": 3000,
+    "last_dispatched_at": "2026-11-07 04:18:14",
+    "last_status_code": 200,
+    "last_latency_ms": 1783.74,
+    "last_error": null,
+    "retry_on_failure": false
 }

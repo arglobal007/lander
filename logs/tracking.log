@@ -23746,3 +23746,4 @@
 {"timestamp":"2026-09-28T18:59:30+00:00","message":"purchase.capi.error","context":{"event_id":"ORD-260929-05B91A","message":"Tracking endpoint responded with an error: Pixel ID or access token missing."}}
 {"timestamp":"2026-09-28T19:29:41+00:00","message":"purchase.capi.error","context":{"event_id":"ORD-260929-049ABC","message":"Tracking endpoint responded with an error: Pixel ID or access token missing."}}
 {"timestamp":"2026-09-28T19:40:03+00:00","message":"purchase.capi.error","context":{"event_id":"ORD-260929-C70CFE","message":"Tracking endpoint responded with an error: Pixel ID or access token missing."}}
+{"timestamp":"2026-11-07T08:43:38+00:00","message":"capi.dispatch.success","context":{"level":"Robust","pixel_id":"1336408268459374","event_id":"TEST-RH-1794040320","status":200,"response":{"events_received":1,"messages":[],"fbtrace_id":"AKL8XMx71WpkB7X317-2e5Z"}}}

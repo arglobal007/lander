@@ -31,9 +31,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && partner_verify_csrf()) {
     }
 }
 
-// Fetch Tenant Products
-$stmt = $pdo->prepare("SELECT id, name, price, cost_price, image_url, sku, is_active FROM products WHERE tenant_id = :tid AND is_active = 1 ORDER BY id DESC LIMIT 50");
-$stmt->execute(['tid' => $tenantId]);
+// Fetch Whitelisted or Tenant Products
+$wIds = array_map('intval', $pdo->query("SELECT product_id FROM partner_product_assignments WHERE partner_employee_id = {$partnerId}")->fetchAll(PDO::FETCH_COLUMN) ?: []);
+$wClause = !empty($wIds) ? " AND id IN (" . implode(',', $wIds) . ")" : "";
+$tc = ($tenantId > 1) ? "(tenant_id = :tid OR tenant_id = 1 OR tenant_id IS NULL)" : "(tenant_id = 1 OR tenant_id IS NULL)";
+$stmt = $pdo->prepare("SELECT id, name, price, buying_price, image_url, sku FROM products WHERE {$tc} {$wClause} AND deleted_at IS NULL ORDER BY id DESC LIMIT 50");
+$params = ($tenantId > 1) ? ['tid' => $tenantId] : [];
+$stmt->execute($params);
 $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 $pageTitle = 'প্রোডাক্ট ক্যাটালগ ও স্টক | ' . ($partner['branch_name'] ?? 'পার্টনার কনসোল');
@@ -69,7 +73,7 @@ require __DIR__ . '/includes/partner_nav.php';
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
         <?php foreach ($products as $p): 
             $sellingPrice = (float)($p['price'] ?? 0);
-            $costPrice = (float)($p['cost_price'] ?? ($sellingPrice * 0.5));
+            $costPrice = (float)($p['buying_price'] ?? ($sellingPrice * 0.5));
             $estMargin = max(0, $sellingPrice - $costPrice);
         ?>
         <div class="executive-card rounded-2xl overflow-hidden flex flex-col justify-between group">

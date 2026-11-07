@@ -4,7 +4,7 @@
  * Architecture: FAANG-Grade Network-First Dynamic + Autonomous Cache Purge
  */
 
-const CACHE_NAME = 'kb-desk-pwa-v1794040892';
+const CACHE_NAME = 'kb-desk-pwa-v1794041189';
 const OFFLINE_URL = '/offline.html';
 
 const PRECACHE_ASSETS = [
