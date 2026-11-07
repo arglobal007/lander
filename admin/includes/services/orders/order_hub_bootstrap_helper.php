@@ -8,10 +8,83 @@ declare(strict_types=1);
 
 class OrderHubBootstrapHelper
 {
-    public static function getLiveKpis(PDO $pdo, int $activeTenantId, ?string $startDate = null, ?string $endDate = null): array
+    public static function getLiveKpis(PDO $pdo, int $activeTenantId, ?string $startDate = null, ?string $endDate = null, ?array $scope = null): array
     {
-        require_once dirname(__DIR__, 4) . '/includes/services/order_materialized_state_engine.php';
-        return OrderMaterializedStateEngine::getInstantKpis($pdo, $activeTenantId, $startDate, $endDate);
+        $isPartner = !empty($scope['is_partner']);
+        $isRestricted = !empty($scope['restricted']);
+
+        if (!$isPartner && !$isRestricted) {
+            require_once dirname(__DIR__, 4) . '/includes/services/order_materialized_state_engine.php';
+            return OrderMaterializedStateEngine::getInstantKpis($pdo, $activeTenantId, $startDate, $endDate);
+        }
+
+        $dhakaTz = new DateTimeZone('Asia/Dhaka');
+        $utcTz = new DateTimeZone('UTC');
+        $nowDhaka = new DateTime('now', $dhakaTz);
+        $todayDhaka = $nowDhaka->format('Y-m-d');
+
+        $dtTodayStart = new DateTime(($startDate ?: $todayDhaka) . ' 00:00:00', $dhakaTz);
+        $dtTodayStart->setTimezone($utcTz);
+        $qTodayStart = $pdo->quote($dtTodayStart->format('Y-m-d H:i:s'));
+
+        $dtTodayEnd = new DateTime(($endDate ?: $todayDhaka) . ' 23:59:59', $dhakaTz);
+        $dtTodayEnd->setTimezone($utcTz);
+        $qTodayEnd = $pdo->quote($dtTodayEnd->format('Y-m-d H:i:s'));
+
+        $scopeWhere = "";
+        if ($isPartner) {
+            $teamIds = $scope['team_ids'] ?? [];
+            $branchId = (int)($scope['branch_id'] ?? 0);
+            $storeId = (int)($scope['store_id'] ?? 0);
+            $fbIds = $scope['fb_page_ids'] ?? [];
+
+            $teamInSql = !empty($teamIds) ? implode(',', array_map('intval', $teamIds)) : '0';
+            $pClauses = ["assigned_employee_id IN ({$teamInSql})"];
+            if ($branchId > 0) {
+                $pClauses[] = "(branch_id = {$branchId} AND (assigned_employee_id IS NULL OR assigned_employee_id = 0 OR assigned_employee_id IN ({$teamInSql})))";
+            }
+            if ($storeId > 0) {
+                $pClauses[] = "(courier_store_id = '{$storeId}' AND (assigned_employee_id IS NULL OR assigned_employee_id = 0 OR assigned_employee_id IN ({$teamInSql})))";
+            }
+            if (!empty($fbIds)) {
+                $fbInSql = implode(',', array_map('intval', $fbIds));
+                $pClauses[] = "(fb_page_id IN ({$fbInSql}) AND (assigned_employee_id IS NULL OR assigned_employee_id = 0 OR assigned_employee_id IN ({$teamInSql})))";
+            }
+            $scopeWhere = " AND (" . implode(' OR ', $pClauses) . ")";
+        } elseif ($isRestricted) {
+            $empId = (int)($scope['employee_id'] ?? 0);
+            $scopeWhere = " AND assigned_employee_id = {$empId}";
+        }
+
+        $tenantWhere = ($activeTenantId === 1)
+            ? "(tenant_id = 1 OR tenant_id IS NULL OR tenant_id = 0)"
+            : "tenant_id = " . (int)$activeTenantId;
+
+        $sql = "SELECT 
+            COUNT(DISTINCT id) as all_orders,
+            COUNT(DISTINCT CASE WHEN order_date >= {$qTodayStart} AND order_date <= {$qTodayEnd} THEN id END) as todays_new,
+            COUNT(DISTINCT CASE WHEN LOWER(status) IN ('pending', 'new') THEN id END) as pending,
+            COUNT(DISTINCT CASE WHEN LOWER(status) IN ('pending', 'new') THEN id END) as new,
+            COUNT(DISTINCT CASE WHEN LOWER(status) = 'processing' THEN id END) as processing,
+            COUNT(DISTINCT CASE WHEN LOWER(status) IN ('on_hold', 'hold') THEN id END) as on_hold,
+            COUNT(DISTINCT CASE WHEN LOWER(status) IN ('courier', 'shipped', 'assigned_for_delivery', 'in_transit') THEN id END) as shipped,
+            COUNT(DISTINCT CASE WHEN LOWER(status) IN ('delivered', 'delivery') THEN id END) as delivered,
+            COUNT(DISTINCT CASE WHEN LOWER(status) IN ('canceled', 'cancelled') AND order_date >= {$qTodayStart} AND order_date <= {$qTodayEnd} THEN id END) as cancelled_today,
+            COUNT(DISTINCT CASE WHEN LOWER(status) IN ('returned', 'return', 'return_received') THEN id END) as returned
+        FROM orders
+        WHERE {$tenantWhere} AND (deleted_at IS NULL) AND (is_duplicate = 0 OR is_duplicate IS NULL) {$scopeWhere}";
+
+        try {
+            $row = $pdo->query($sql)->fetch(PDO::FETCH_ASSOC) ?: [];
+        } catch (\Throwable $e) {
+            $row = [];
+        }
+
+        $defaultKpis = [
+            'all_orders' => 0, 'todays_new' => 0, 'new' => 0, 'pending' => 0, 'processing' => 0,
+            'on_hold' => 0, 'shipped' => 0, 'delivered' => 0, 'cancelled_today' => 0, 'returned' => 0,
+        ];
+        return array_merge($defaultKpis, is_array($row) ? array_map(fn($v) => (int)($v ?? 0), $row) : []);
     }
 
     public static function getCachedDropdowns(PDO $pdo, array $scope, int $activeTenantId): array
@@ -19,9 +92,13 @@ class OrderHubBootstrapHelper
         require_once __DIR__ . '/../../../../includes/services/fast_transient_cache.php';
         require_once __DIR__ . '/../../../../includes/services/manual_order_service.php';
 
-        return FastTransientCache::remember("orders_dropdowns_t{$activeTenantId}", 60, function() use ($pdo, $scope, $activeTenantId) {
+        $isP = !empty($scope['is_partner']);
+        $pId = (int)($scope['partner_id'] ?? 0);
+        $cacheKey = $isP ? "orders_dropdowns_t{$activeTenantId}_p{$pId}" : "orders_dropdowns_t{$activeTenantId}";
+
+        return FastTransientCache::remember($cacheKey, 60, function() use ($pdo, $scope, $activeTenantId) {
             return [
-                'employees' => !empty($scope['is_admin']) ? lander_orders_collect_employees($pdo, $activeTenantId) : [],
+                'employees' => !empty($scope['is_admin']) ? lander_orders_collect_employees($pdo, $activeTenantId, $scope) : [],
                 'landing_pages' => lander_orders_collect_landing_pages($pdo, $activeTenantId),
                 'fb_pages' => ManualOrderService::getFbPages($pdo, $activeTenantId),
                 'products' => lander_orders_collect_products($pdo, $activeTenantId),

@@ -24,7 +24,8 @@ final class OrderEmployeeBreakdownService
         int $tenantId,
         string $range = 'today',
         ?string $customStart = null,
-        ?string $customEnd = null
+        ?string $customEnd = null,
+        ?array $allowedStaffIds = null
     ): array {
         $dhakaTz = new DateTimeZone('Asia/Dhaka');
         $utcTz = new DateTimeZone('UTC');
@@ -37,40 +38,31 @@ final class OrderEmployeeBreakdownService
         $rangeLabel = 'আজকের';
         $subLabel = "আজকের লাইভ রিপোর্ট ({$todayDhaka})";
 
-        switch ($range) {
-            case 'yesterday':
-                $startDateStr = $endDateStr = (new DateTime('yesterday', $dhakaTz))->format('Y-m-d');
-                $rangeLabel = 'গতকালের';
-                $subLabel = "গতকালের রিপোর্ট ({$startDateStr})";
-                break;
-            case '7days':
-                $startDateStr = (new DateTime('-6 days', $dhakaTz))->format('Y-m-d');
-                $endDateStr = $todayDhaka;
-                $rangeLabel = 'বিগত ৭ দিনের';
-                $subLabel = "বিগত ৭ দিনের রিপোর্ট ({$startDateStr} - {$endDateStr})";
-                break;
-            case 'custom':
-                $startDateStr = (!empty($customStart) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $customStart)) ? $customStart : $todayDhaka;
-                $endDateStr = (!empty($customEnd) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $customEnd)) ? $customEnd : $startDateStr;
-                if ($startDateStr > $endDateStr) [$startDateStr, $endDateStr] = [$endDateStr, $startDateStr];
-                $rangeLabel = ($startDateStr === $endDateStr) ? "তারিখ {$startDateStr}" : "{$startDateStr} - {$endDateStr}";
-                $subLabel = "কাস্টম তারিখ রিপোর্ট ({$rangeLabel})";
-                break;
-            case 'today':
-            default:
-                $range = 'today';
-                $startDateStr = $endDateStr = $todayDhaka;
-                $rangeLabel = 'আজকের';
-                $subLabel = "আজকের লাইভ রিপোর্ট ({$todayDhaka})";
-                break;
+        if ($range === 'yesterday') {
+            $startDateStr = $endDateStr = (new DateTime('yesterday', $dhakaTz))->format('Y-m-d');
+            $rangeLabel = 'গতকালের'; $subLabel = "গতকালের রিপোর্ট ({$startDateStr})";
+        } elseif ($range === '7days') {
+            $startDateStr = (new DateTime('-6 days', $dhakaTz))->format('Y-m-d');
+            $endDateStr = $todayDhaka;
+            $rangeLabel = 'বিগত ৭ দিনের'; $subLabel = "বিগত ৭ দিনের রিপোর্ট ({$startDateStr} - {$endDateStr})";
+        } elseif ($range === 'custom') {
+            $startDateStr = (!empty($customStart) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $customStart)) ? $customStart : $todayDhaka;
+            $endDateStr = (!empty($customEnd) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $customEnd)) ? $customEnd : $startDateStr;
+            if ($startDateStr > $endDateStr) [$startDateStr, $endDateStr] = [$endDateStr, $startDateStr];
+            $rangeLabel = ($startDateStr === $endDateStr) ? "তারিখ {$startDateStr}" : "{$startDateStr} - {$endDateStr}";
+            $subLabel = "কাস্টম তারিখ রিপোর্ট ({$rangeLabel})";
+        } else {
+            $range = 'today'; $startDateStr = $endDateStr = $todayDhaka;
+            $rangeLabel = 'আজকের'; $subLabel = "আজকের লাইভ রিপোর্ট ({$todayDhaka})";
         }
 
         require_once dirname(__DIR__, 4) . '/includes/services/fast_transient_cache.php';
         require_once dirname(__DIR__, 4) . '/includes/helpers/landing_order_assignment_helper.php';
-        $cacheKey = "emp_bd_t{$tenantId}_{$range}_{$startDateStr}_{$endDateStr}";
+        $empKey = !empty($allowedStaffIds) ? '_p_' . implode('-', array_map('intval', $allowedStaffIds)) : '';
+        $cacheKey = "emp_bd_t{$tenantId}_{$range}_{$startDateStr}_{$endDateStr}{$empKey}";
         $ttl = ($range === 'today') ? 15 : 45;
 
-        return FastTransientCache::remember($cacheKey, $ttl, function() use ($pdo, $tenantId, $range, $startDateStr, $endDateStr, $rangeLabel, $subLabel, $dhakaTz, $utcTz) {
+        return FastTransientCache::remember($cacheKey, $ttl, function() use ($pdo, $tenantId, $range, $startDateStr, $endDateStr, $rangeLabel, $subLabel, $dhakaTz, $utcTz, $allowedStaffIds) {
             $ownerAdminId = class_exists('LandingOrderAssignmentHelper')
                 ? LandingOrderAssignmentHelper::getTenantOwnerEmployeeId($pdo, $tenantId)
                 : ($tenantId === 2 ? 44 : 1);
@@ -82,6 +74,11 @@ final class OrderEmployeeBreakdownService
             $tenantEmpClause = ($tenantId === 1)
                 ? "(e.tenant_id = 1 OR e.tenant_id IS NULL OR e.tenant_id = 0)"
                 : "e.tenant_id = :t_emp";
+
+            if (!empty($allowedStaffIds)) {
+                $empInSql = implode(',', array_map('intval', $allowedStaffIds));
+                $tenantEmpClause = "e.id IN ({$empInSql}) AND " . $tenantEmpClause;
+            }
 
             $dtStart = new DateTime($startDateStr . ' 00:00:00', $dhakaTz);
             $dtStart->setTimezone($utcTz);
@@ -238,12 +235,22 @@ final class OrderEmployeeBreakdownService
             $unassigned['today_canceled'] = (int)($unassigned['period_canceled'] ?? 0);
             $unassigned['total_pending'] = (int)($unassigned['total_pending'] ?? 0);
 
-            $hasUnassigned = (
-                ((int)($unassigned['period_assigned'] ?? 0)) > 0 ||
-                ((int)($unassigned['period_on_hold'] ?? 0)) > 0 ||
-                ((int)($unassigned['total_pending'] ?? 0)) > 0
-            );
+            if (!empty($allowedStaffIds)) {
+                $unassigned = [
+                    'employee_id' => 0, 'employee_name' => 'আন-অ্যাসাইনড অর্ডার', 'employee_email' => 'সিস্টেমে জমা হওয়া নতুন অর্ডার',
+                    'period_assigned' => 0, 'today_assigned' => 0, 'period_confirmed' => 0, 'today_confirmed' => 0,
+                    'period_on_hold' => 0, 'today_on_hold' => 0, 'period_canceled' => 0, 'today_canceled' => 0, 'total_pending' => 0,
+                ];
+                $hasUnassigned = false;
+            } else {
+                $hasUnassigned = (
+                    ((int)($unassigned['period_assigned'] ?? 0)) > 0 ||
+                    ((int)($unassigned['period_on_hold'] ?? 0)) > 0 ||
+                    ((int)($unassigned['total_pending'] ?? 0)) > 0
+                );
+            }
 
+            $staffFilter = !empty($allowedStaffIds) ? " AND o.assigned_employee_id IN (" . implode(',', array_map('intval', $allowedStaffIds)) . ")" : "";
             $totSql = "SELECT 
                 COUNT(DISTINCT CASE WHEN o.order_date >= {$qStart} AND o.order_date <= {$qEnd} THEN o.id END) AS period_assigned,
                 COUNT(DISTINCT CASE WHEN LOWER(o.status) IN ('processing', 'confirmed', 'courier', 'shipped', 'delivered') AND o.order_date >= {$qStart} AND o.order_date <= {$qEnd} THEN o.id END) AS period_confirmed,
@@ -251,16 +258,13 @@ final class OrderEmployeeBreakdownService
                 COUNT(DISTINCT CASE WHEN LOWER(o.status) IN ('canceled', 'cancelled') AND o.order_date >= {$qStart} AND o.order_date <= {$qEnd} THEN o.id END) AS period_canceled,
                 COUNT(DISTINCT CASE WHEN LOWER(o.status) IN ('pending', 'new') THEN o.id END) AS total_pending
             FROM orders o
-            WHERE {$tenantOrdersClause} AND (o.deleted_at IS NULL) AND (o.is_duplicate = 0 OR o.is_duplicate IS NULL) AND (o.order_date >= {$qStart} OR LOWER(o.status) IN ('pending', 'new', 'on_hold', 'hold'))";
+            WHERE {$tenantOrdersClause} {$staffFilter} AND (o.deleted_at IS NULL) AND (o.is_duplicate = 0 OR o.is_duplicate IS NULL) AND (o.order_date >= {$qStart} OR LOWER(o.status) IN ('pending', 'new', 'on_hold', 'hold'))";
             $totStmt = $pdo->prepare($totSql);
             if ($tenantId === 1) { $totStmt->execute(); } else { $totStmt->execute(['t_orders' => $tenantId]); }
             $dbTotals = $totStmt->fetch(PDO::FETCH_ASSOC) ?: [];
 
-            $pAssigned = (int)($dbTotals['period_assigned'] ?? 0);
-            $pConfirmed = (int)($dbTotals['period_confirmed'] ?? 0);
-            $pOnHold = (int)($dbTotals['period_on_hold'] ?? 0);
-            $pCanceled = (int)($dbTotals['period_canceled'] ?? 0);
-            $pPending = (int)($dbTotals['total_pending'] ?? 0);
+            $pAssigned = (int)($dbTotals['period_assigned'] ?? 0); $pConfirmed = (int)($dbTotals['period_confirmed'] ?? 0);
+            $pOnHold = (int)($dbTotals['period_on_hold'] ?? 0); $pCanceled = (int)($dbTotals['period_canceled'] ?? 0); $pPending = (int)($dbTotals['total_pending'] ?? 0);
 
             $totals = [
                 'period_assigned' => $pAssigned, 'today_assigned' => $pAssigned,

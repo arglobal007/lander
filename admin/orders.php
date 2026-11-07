@@ -37,13 +37,14 @@ OrderHubBootstrapHelper::ensurePerformanceIndexes($pdo);
 
 $empStart = !empty($_GET['start_date']) ? (string)$_GET['start_date'] : null;
 $empEnd = !empty($_GET['end_date']) ? (string)$_GET['end_date'] : null;
-$liveKpis = OrderHubBootstrapHelper::getLiveKpis($pdo, $activeTenantId, $empStart, $empEnd);
+$liveKpis = OrderHubBootstrapHelper::getLiveKpis($pdo, $activeTenantId, $empStart, $empEnd, $scope);
 
 $employeeBreakdown = null;
 if (!empty($scope['is_admin'])) {
     require_once __DIR__ . '/includes/services/orders/order_employee_breakdown_service.php';
     $empRange = !empty($_GET['range']) ? (string)$_GET['range'] : (!empty($empStart) ? 'custom' : 'today');
-    $employeeBreakdown = OrderEmployeeBreakdownService::getEmployeeBreakdown($pdo, $activeTenantId, $empRange, $empStart, $empEnd);
+    $allowedStaffIds = !empty($scope['is_partner']) ? ($scope['team_ids'] ?? []) : null;
+    $employeeBreakdown = OrderEmployeeBreakdownService::getEmployeeBreakdown($pdo, $activeTenantId, $empRange, $empStart, $empEnd, $allowedStaffIds);
 }
 
 // --- 2. Filters, Orders, & Options Parsing ---

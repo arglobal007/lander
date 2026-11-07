@@ -7,7 +7,10 @@ declare(strict_types=1);
  */
 require_once dirname(__DIR__, 3) . '/includes/services/return_saver_radar_service.php';
 $activeTid = $activeTenantId ?? (function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1);
-$riskSummary = ReturnSaverRadarService::getHighRiskSummary($pdo, $activeTid);
+$isPartner = !empty($scope['is_partner']);
+$pId = $isPartner ? (int)($scope['partner_id'] ?? 0) : null;
+$bId = $isPartner ? (int)($scope['branch_id'] ?? 0) : null;
+$riskSummary = ReturnSaverRadarService::getHighRiskSummary($pdo, $activeTid, $pId, $bId);
 if (($riskSummary['total_risk'] ?? 0) > 0): 
 ?>
 <div id="return-saver-radar-banner" class="mb-4 bg-gradient-to-r from-rose-500/10 via-red-500/10 to-amber-500/10 border border-rose-300 rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">

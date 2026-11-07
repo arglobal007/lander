@@ -12,7 +12,7 @@ $moTenantId = isset($activeTenantId) ? (int)$activeTenantId : (function_exists('
 $adminManualProducts = ManualOrderService::getProducts($pdo, $moTenantId);
 $adminLandingPages = lander_orders_collect_landing_pages($pdo, $moTenantId);
 $adminFbPages = ManualOrderService::getFbPages($pdo, $moTenantId);
-$adminEmployees = !empty($scope['is_admin']) ? lander_orders_collect_employees($pdo, $moTenantId) : [];
+$adminEmployees = !empty($scope['is_admin']) ? lander_orders_collect_employees($pdo, $moTenantId, $scope) : [];
 $adminBranches = ManualOrderService::getBranches($pdo, $moTenantId);
 ?>
 <!-- Admin Manual Order Modal -->

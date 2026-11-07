@@ -12,6 +12,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../system/bootstrap.php';
 require_once __DIR__ . '/../includes/services/district_franchise_service.php';
 require_once __DIR__ . '/../includes/services/branch_surveillance_service.php';
+require_once __DIR__ . '/../includes/services/branch_service.php';
 
 baby_katha_require_admin();
 
