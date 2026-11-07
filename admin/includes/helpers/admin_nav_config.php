@@ -43,7 +43,7 @@ function admin_get_nav_groups(int $pendingOrdersCount = 0): array
         $systemItems[] = ['key' => 'nav_superadmin_hub', 'label' => $t('Super-Admin Hub', 'সুপার-অ্যাডমিন হাব'), 'icon' => 'fa-solid fa-crown', 'href' => '../superadmin/', 'match' => [], 'target' => '_blank', 'box' => 'bg-amber-50 text-amber-600 border border-amber-200/60'];
     }
 
-    return [
+    $groups = [
         'grp_dashboard' => [
             'key' => 'grp_dashboard', 'label' => $t('Dashboard & Overview', 'ড্যাশবোর্ড ও ওভারভিউ'),
             'links' => [
@@ -132,4 +132,47 @@ function admin_get_nav_groups(int $pendingOrdersCount = 0): array
             'links' => $systemItems
         ]
     ];
+
+    $role = strtolower((string)($adminUser['role'] ?? 'admin'));
+    $isPartner = !empty($adminUser['is_partner']) || $role === 'partner_admin';
+    $isEmployee = !empty($adminUser['is_employee']);
+    $isOwnerOrSuper = in_array($role, ['super_admin', 'owner', 'admin'], true) && !$isPartner && !$isEmployee;
+
+    if (!$isOwnerOrSuper) {
+        if ($isPartner) {
+            $allowedKeys = [
+                'nav_dashboard', 'nav_orders', 'nav_bulk_orders', 'nav_duplicates',
+                'nav_inbox', 'nav_facebook', 'nav_whatsapp',
+                'nav_courier_hub', 'nav_courier_entry', 'nav_courier_pathao', 'nav_courier_steadfast',
+                'nav_print_stickers', 'nav_courier_tracking', 'nav_products', 'nav_pnl', 'nav_employees'
+            ];
+        } elseif (in_array($role, ['manager', 'sub_manager'], true)) {
+            $allowedKeys = [
+                'nav_dashboard', 'nav_orders', 'nav_bulk_orders', 'nav_duplicates', 'nav_abandoned_carts',
+                'nav_inbox', 'nav_facebook', 'nav_whatsapp', 'nav_comments', 'nav_crm_pipeline',
+                'nav_courier_hub', 'nav_courier_entry', 'nav_courier_pathao', 'nav_courier_steadfast',
+                'nav_print_stickers', 'nav_scanner_desk', 'nav_courier_tracking', 'nav_fraud_disputes',
+                'nav_products', 'nav_customers', 'nav_coupons', 'nav_pnl', 'nav_warehouse_radar',
+                'nav_employees', 'nav_voice_orders'
+            ];
+        } else {
+            $allowedKeys = [
+                'nav_dashboard', 'nav_orders', 'nav_bulk_orders', 'nav_duplicates',
+                'nav_inbox', 'nav_courier_entry', 'nav_print_stickers', 'nav_courier_tracking'
+            ];
+        }
+
+        foreach ($groups as $gKey => $gData) {
+            $filteredLinks = array_values(array_filter($gData['links'], static function($lnk) use ($allowedKeys) {
+                return in_array($lnk['key'] ?? '', $allowedKeys, true);
+            }));
+            if (empty($filteredLinks)) {
+                unset($groups[$gKey]);
+            } else {
+                $groups[$gKey]['links'] = $filteredLinks;
+            }
+        }
+    }
+
+    return $groups;
 }

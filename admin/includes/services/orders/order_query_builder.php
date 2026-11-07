@@ -176,6 +176,25 @@ if (!function_exists('lander_orders_build_where_clause')) {
             )';
         }
 
+        if (!empty($scope['is_partner'])) {
+            $teamIds = !empty($scope['team_ids']) ? implode(',', array_map('intval', $scope['team_ids'])) : '0';
+            $pBranchId = (int)($scope['branch_id'] ?? 0);
+            $pStoreId = (int)($scope['store_id'] ?? 0);
+            $pFbIds = !empty($scope['fb_page_ids']) ? implode(',', array_map('intval', $scope['fb_page_ids'])) : '';
+
+            $pClauses = ["o.assigned_employee_id IN ({$teamIds})"];
+            if ($pBranchId > 0) {
+                $pClauses[] = "(o.branch_id = {$pBranchId} AND (o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0 OR o.assigned_employee_id IN ({$teamIds})))";
+            }
+            if ($pStoreId > 0) {
+                $pClauses[] = "(o.courier_store_id = '{$pStoreId}' AND (o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0 OR o.assigned_employee_id IN ({$teamIds})))";
+            }
+            if ($pFbIds !== '') {
+                $pClauses[] = "(o.fb_page_id IN ({$pFbIds}) AND (o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0 OR o.assigned_employee_id IN ({$teamIds})))";
+            }
+            $clauses[] = '(' . implode(' OR ', $pClauses) . ')';
+        }
+
         if (!empty($scope['restricted'])) {
             $empId = (int)($scope['employee_id'] ?? 0);
             $assignedLandingPages = $scope['landing_page_ids'] ?? [];

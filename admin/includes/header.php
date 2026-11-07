@@ -65,7 +65,7 @@ $isMasterSuperAdmin = ($adminRole === 'super_admin')
 
 // Strict White-Label: Only Super Admin OR Misty Rani Shop (Tenant 2) has Super Power to switch stores.
 // Any other store (Ayan Shop 6, JS Kids Mart 3, Maya Moni 5, etc.) NEVER sees the store switcher.
-$canSwitchStores = ($isMasterSuperAdmin || (int)$activeTenantId === 2) && empty($_SESSION['admin_impersonating']);
+$canSwitchStores = ($isMasterSuperAdmin || (int)$activeTenantId === 2) && empty($_SESSION['admin_impersonating']) && empty($adminUser['is_partner']) && empty($adminUser['is_employee']);
 
 $tenantStores = $canSwitchStores ? [
     2 => '🌸 Misty Rani Shop',
@@ -201,7 +201,9 @@ $tenantStores = $canSwitchStores ? [
                         <p class="text-sm font-black text-gray-900 truncate"><?= htmlspecialchars($adminName) ?></p>
                         <p class="text-xs text-gray-500 truncate"><?= htmlspecialchars($adminUser['email'] ?? '') ?></p>
                     </div>
+                    <?php if (empty($adminUser['is_partner']) && empty($adminUser['is_employee'])): ?>
                     <a href="settings.php" class="block px-4 py-2 text-xs font-bold text-slate-700 hover:bg-orange-50 hover:text-orange-600 transition"><i class="fas fa-cog mr-2 text-gray-400"></i> <span data-i18n="settings">Settings</span></a>
+                    <?php endif; ?>
                     <div class="border-t my-1 border-slate-100"></div>
                     <a href="logout.php" class="block px-4 py-2 text-xs font-bold text-red-600 hover:bg-red-50 transition"><i class="fas fa-sign-out-alt mr-2"></i> <span data-i18n="logout">Logout</span></a>
                 </div>

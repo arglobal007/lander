@@ -15,8 +15,9 @@ if (!function_exists('lander_orders_scope')) {
     function lander_orders_scope(PDO $pdo, array $adminUser): array
     {
         $role = strtolower((string)($adminUser['role'] ?? ''));
-        $limitedRoles = ['order_manager', 'ops_manager', 'ops_agent', 'fulfillment_agent'];
-        $restricted = in_array($role, $limitedRoles, true);
+        $isPartner = !empty($adminUser['is_partner']) || $role === 'partner_admin';
+        $limitedRoles = ['order_manager', 'ops_manager', 'ops_agent', 'fulfillment_agent', 'tele_sales'];
+        $restricted = in_array($role, $limitedRoles, true) && !$isPartner;
 
         $scope = [
             'restricted' => $restricted,
@@ -25,7 +26,32 @@ if (!function_exists('lander_orders_scope')) {
             'landing_page_ids' => [],
             'warning' => null,
             'is_admin' => !$restricted,
+            'is_partner' => $isPartner,
         ];
+
+        if ($isPartner) {
+            $partnerId = (int)($adminUser['employee_id'] ?? $adminUser['id']);
+            require_once dirname(__DIR__, 4) . '/includes/services/branch_staff_service.php';
+            require_once dirname(__DIR__, 4) . '/includes/services/employee_page_assignment_service.php';
+            
+            $subStaff = BranchStaffService::getStaffMembers($pdo, $partnerId);
+            $staffIds = array_column($subStaff, 'id');
+            $teamIds = array_merge([$partnerId], array_map('intval', $staffIds));
+
+            $branchId = (int)($adminUser['branch_id'] ?? 0);
+            $storeId = (int)($adminUser['pathao_store_id'] ?? 0);
+            $tenantId = (int)($adminUser['tenant_id'] ?? 1);
+            $allowedFbs = EmployeePageAssignmentService::getPartnerAllowedFbPages($pdo, $partnerId, $tenantId);
+            $fbIds = array_column($allowedFbs, 'id');
+
+            $scope['is_admin'] = true;
+            $scope['partner_id'] = $partnerId;
+            $scope['team_ids'] = $teamIds;
+            $scope['branch_id'] = $branchId;
+            $scope['store_id'] = $storeId;
+            $scope['fb_page_ids'] = $fbIds;
+            return $scope;
+        }
 
         if (!$restricted) {
             return $scope;
@@ -63,8 +89,13 @@ if (!function_exists('lander_orders_scope')) {
 }
 
 if (!function_exists('lander_orders_collect_employees')) {
-    function lander_orders_collect_employees(PDO $pdo, ?int $tenantId = null): array
+    function lander_orders_collect_employees(PDO $pdo, ?int $tenantId = null, ?array $scope = null): array
     {
+        if (!empty($scope['is_partner']) && !empty($scope['team_ids'])) {
+            $inSql = implode(',', array_map('intval', $scope['team_ids']));
+            $stmt = $pdo->query("SELECT id, name FROM employees WHERE id IN ({$inSql}) AND is_active = 1 ORDER BY (is_partner = 1) DESC, name ASC");
+            return array_map(static fn($r) => ['id' => (int)$r['id'], 'name' => $r['name'] ?? 'Staff'], $stmt ? ($stmt->fetchAll(PDO::FETCH_ASSOC) ?: []) : []);
+        }
         $tid = ($tenantId !== null && $tenantId > 0) ? $tenantId : (function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1);
         $stmt = $pdo->prepare('SELECT id, name FROM employees WHERE is_active = 1 AND tenant_id = :tenant_id ORDER BY name ASC');
         $stmt->execute(['tenant_id' => $tid]);

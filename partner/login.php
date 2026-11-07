@@ -9,17 +9,8 @@ declare(strict_types=1);
  */
 
 require_once __DIR__ . '/../system/bootstrap.php';
-$pdo = baby_katha_db();
-
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-
-// Redirect if already logged in as partner
-if (!empty($_SESSION['partner_data']['id'])) {
-    header('Location: dashboard.php');
-    exit;
-}
+header('Location: ../admin/login.php');
+exit;
 
 $error = '';
 if (empty($_SESSION['partner_login_csrf'])) {

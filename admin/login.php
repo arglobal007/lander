@@ -98,6 +98,51 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
 
+        // 4. Employees & Franchise Partners Check
+        if (!$authenticated && !$error) {
+            $cleanPhone = preg_replace('/[^\d]/', '', $cleanInput);
+            if (str_starts_with($cleanPhone, '880') && strlen($cleanPhone) === 13) $cleanPhone = substr($cleanPhone, 2);
+
+            $empSql = 'SELECT * FROM employees WHERE (email = :email_in OR (phone = :phone_in AND phone != "") OR (phone = :clean_phone AND phone != "")) AND is_active = 1 ORDER BY (tenant_id = :host_id) DESC, id ASC LIMIT 1';
+            $empStmt = $pdo->prepare($empSql);
+            $empStmt->execute([
+                'email_in' => $cleanInput,
+                'phone_in' => $cleanInput,
+                'clean_phone' => $cleanPhone !== '' ? $cleanPhone : $cleanInput,
+                'host_id' => $activeHostTenantId
+            ]);
+            $empUser = $empStmt->fetch(PDO::FETCH_ASSOC);
+
+            if ($empUser) {
+                $passMatches = false;
+                foreach (array_unique([$password, trim($password)]) as $cand) {
+                    if (password_verify($cand, (string)$empUser['password_hash'])) {
+                        $passMatches = true;
+                        break;
+                    }
+                }
+
+                if ($passMatches) {
+                    $authenticated = true;
+                    $isP = !empty($empUser['is_partner']) || (($empUser['role_key'] ?? '') === 'partner_admin');
+                    $roleKey = $isP ? 'partner_admin' : (!empty($empUser['role_key']) ? (string)$empUser['role_key'] : 'employee');
+                    $admin = [
+                        'id'              => (int)$empUser['id'],
+                        'name'            => trim((string)$empUser['name']),
+                        'email'           => (string)$empUser['email'],
+                        'role'            => $roleKey,
+                        'tenant_id'       => (int)($empUser['tenant_id'] ?? $activeHostTenantId),
+                        'is_employee'     => true,
+                        'is_partner'      => $isP,
+                        'employee_id'     => (int)$empUser['id'],
+                        'branch_id'       => (int)($empUser['branch_id'] ?? 0),
+                        'pathao_store_id' => (int)($empUser['pathao_store_id'] ?? 0),
+                        'parent_id'       => (int)($empUser['parent_employee_id'] ?? 0),
+                    ];
+                }
+            }
+        }
+
         if (!$authenticated || !$admin) {
             if ($error === null) $error = 'ইমেইল বা পাসওয়ার্ড সঠিক নয়।';
         } else {

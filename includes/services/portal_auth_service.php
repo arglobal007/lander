@@ -17,6 +17,11 @@ if (!function_exists('baby_katha_login_admin')) {
         $_SESSION['user_tenant_id'] = (int)($admin['tenant_id'] ?? ($_SESSION['active_tenant_id'] ?? 1));
         $_SESSION['active_tenant_id'] = (int)($admin['tenant_id'] ?? ($_SESSION['active_tenant_id'] ?? 1));
         $_SESSION['is_admin'] = true;
+        $_SESSION['is_partner'] = !empty($admin['is_partner']);
+        $_SESSION['is_employee'] = !empty($admin['is_employee']);
+        $_SESSION['employee_id'] = (int)($admin['employee_id'] ?? ($admin['id'] ?? 0));
+        $_SESSION['branch_id'] = (int)($admin['branch_id'] ?? 0);
+        $_SESSION['pathao_store_id'] = (int)($admin['pathao_store_id'] ?? 0);
     }
 }
 
@@ -24,13 +29,10 @@ if (!function_exists('baby_katha_logout_admin')) {
     function baby_katha_logout_admin(): void
     {
         unset(
-            $_SESSION['user_id'],
-            $_SESSION['user_name'],
-            $_SESSION['user_email'],
-            $_SESSION['user_role'],
-            $_SESSION['user_tenant_id'],
-            $_SESSION['is_admin'],
-            $_SESSION['active_tenant_id']
+            $_SESSION['user_id'], $_SESSION['user_name'], $_SESSION['user_email'], $_SESSION['user_role'],
+            $_SESSION['user_tenant_id'], $_SESSION['is_admin'], $_SESSION['active_tenant_id'],
+            $_SESSION['is_partner'], $_SESSION['is_employee'], $_SESSION['employee_id'],
+            $_SESSION['branch_id'], $_SESSION['pathao_store_id']
         );
         if (defined('ADMIN_SESSION_KEY') && isset($_SESSION[ADMIN_SESSION_KEY])) {
             unset($_SESSION[ADMIN_SESSION_KEY]);
@@ -43,17 +45,24 @@ if (!function_exists('baby_katha_current_admin')) {
     {
         if (!empty($_SESSION['user_id']) && !empty($_SESSION['is_admin'])) {
             return [
-                'id' => $_SESSION['user_id'],
-                'name' => $_SESSION['user_name'],
-                'email' => $_SESSION['user_email'],
-                'role' => $_SESSION['user_role'],
-                'tenant_id' => (int)($_SESSION['user_tenant_id'] ?? ($_SESSION['active_tenant_id'] ?? 1)),
+                'id'              => $_SESSION['user_id'],
+                'name'            => $_SESSION['user_name'],
+                'email'           => $_SESSION['user_email'],
+                'role'            => $_SESSION['user_role'],
+                'tenant_id'       => (int)($_SESSION['user_tenant_id'] ?? ($_SESSION['active_tenant_id'] ?? 1)),
+                'is_partner'      => !empty($_SESSION['is_partner']),
+                'is_employee'     => !empty($_SESSION['is_employee']),
+                'employee_id'     => (int)($_SESSION['employee_id'] ?? 0),
+                'branch_id'       => (int)($_SESSION['branch_id'] ?? 0),
+                'pathao_store_id' => (int)($_SESSION['pathao_store_id'] ?? 0),
             ];
         }
         if (defined('ADMIN_SESSION_KEY') && !empty($_SESSION[ADMIN_SESSION_KEY])) {
             $legacy = $_SESSION[ADMIN_SESSION_KEY];
             if (is_array($legacy)) {
                 $legacy['tenant_id'] = (int)($legacy['tenant_id'] ?? ($_SESSION['user_tenant_id'] ?? ($_SESSION['active_tenant_id'] ?? 1)));
+                $legacy['is_partner'] = !empty($legacy['is_partner']);
+                $legacy['is_employee'] = !empty($legacy['is_employee']);
                 return $legacy;
             }
         }
@@ -254,18 +263,11 @@ if (!function_exists('baby_katha_require_employee_ajax')) {
     {
         if (!headers_sent()) {
             header('Content-Type: application/json; charset=UTF-8');
-            header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0, post-check=0, pre-check=0');
-            header('Pragma: no-cache');
-            header('Expires: Thu, 01 Jan 1970 00:00:00 GMT');
+            header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
         }
         $employee = baby_katha_current_employee();
         $admin = baby_katha_current_admin();
-        $isAdmin = !empty($_SESSION['admin_logged_in']) 
-            || !empty($_SESSION['admin_user']) 
-            || !empty($_SESSION['is_admin']) 
-            || !empty($_SESSION['admin_impersonating'])
-            || (($employee['role'] ?? '') === 'admin')
-            || ($admin !== null);
+        $isAdmin = !empty($_SESSION['admin_logged_in']) || !empty($_SESSION['is_admin']) || ($admin !== null);
 
         if ($employee === null) {
             if ($isAdmin) {
@@ -280,10 +282,7 @@ if (!function_exists('baby_katha_require_employee_ajax')) {
                 ];
             }
             if (function_exists('baby_katha_json_response')) {
-                baby_katha_json_response(
-                    ['success' => false, 'auth_expired' => true, 'message' => 'লগইন মেয়াদোত্তীর্ণ। পুনরায় লগইন করুন।'],
-                    401
-                );
+                baby_katha_json_response(['success' => false, 'auth_expired' => true, 'message' => 'লগইন মেয়াদোত্তীর্ণ। পুনরায় লগইন করুন।'], 401);
             } else {
                 http_response_code(401);
                 echo json_encode(['success' => false, 'auth_expired' => true, 'message' => 'লগইন মেয়াদোত্তীর্ণ। পুনরায় লগইন করুন।'], JSON_UNESCAPED_UNICODE);

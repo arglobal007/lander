@@ -37,11 +37,15 @@ $employeesCsrfToken = $_SESSION['admin_employees_csrf'];
 // Handle AJAX & POST Mutations
 EmployeeActionHandler::handle($pdo, $currTid, $employeesCsrfToken, $employeeRoleOptions);
 
+$currentAdmin = baby_katha_current_admin() ?? [];
+$isPartnerUser = !empty($currentAdmin['is_partner']) || (($currentAdmin['role'] ?? '') === 'partner_admin');
+$partnerScopeId = $isPartnerUser ? (int)($currentAdmin['employee_id'] ?? $currentAdmin['id']) : null;
+
 // Data Hydration
 $landingPages = EmployeeAdminService::getLandingPages($pdo, $currTid);
 $availableFbPages = EmployeePageAssignmentService::getAvailableFbPages($pdo, $currTid);
 $availableProducts = EmployeeAdminService::getProductsList($pdo, $currTid);
-$employees = EmployeeAdminService::getEmployeesList($pdo, $currTid);
+$employees = EmployeeAdminService::getEmployeesList($pdo, $currTid, $partnerScopeId);
 $employees_performance = EmployeeAdminService::getEmployeesPerformance($pdo, $currTid);
 
 $rawSuccess = baby_katha_get_flash('success');

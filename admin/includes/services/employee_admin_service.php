@@ -76,8 +76,15 @@ class EmployeeAdminService
     /**
      * Fetch list of employees with assigned landing page badges.
      */
-    public static function getEmployeesList(PDO $pdo, int $tenantId): array
+    public static function getEmployeesList(PDO $pdo, int $tenantId, ?int $partnerId = null): array
     {
+        $whereSql = "WHERE e.tenant_id = :tid";
+        $params = ['tid' => $tenantId];
+        if ($partnerId !== null && $partnerId > 0) {
+            $whereSql .= " AND e.parent_employee_id = :pid AND e.id != :pid_self AND (e.is_partner = 0 OR e.is_partner IS NULL)";
+            $params['pid'] = $partnerId;
+            $params['pid_self'] = $partnerId;
+        }
         $sql = "SELECT e.id, e.name, e.email, e.phone, e.avatar, e.is_partner, e.profit_share_pct, e.pathao_store_id, e.branch_id, e.parent_employee_id, parent.name AS parent_partner_name, e.created_at, COALESCE(er.role_key, '') AS role,
                        COALESCE(lp_summary.landing_page_titles, '') AS landing_page_titles
                 FROM employees AS e
@@ -89,10 +96,10 @@ class EmployeeAdminService
                     INNER JOIN landing_pages AS lp ON lp.id = lpa.landing_page_id
                     GROUP BY lpa.employee_id
                 ) AS lp_summary ON lp_summary.employee_id = e.id
-                WHERE e.tenant_id = :tid ORDER BY e.created_at DESC";
+                {$whereSql} ORDER BY e.created_at DESC";
         try {
             $stmt = $pdo->prepare($sql);
-            $stmt->execute(['tid' => $tenantId]);
+            $stmt->execute($params);
             $rows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
 
             $result = [];

@@ -10,13 +10,8 @@ declare(strict_types=1);
  */
 
 date_default_timezone_set('Asia/Dhaka');
-require_once __DIR__ . '/includes/partner_auth.php';
-require_once __DIR__ . '/../includes/services/partner_profit_service.php';
-require_once __DIR__ . '/../includes/services/branch_staff_service.php';
-require_once __DIR__ . '/../includes/services/branch_courier_service.php';
-require_once __DIR__ . '/../includes/services/employee_page_assignment_service.php';
-
-$partner = partner_require_auth();
+header('Location: ../admin/index.php');
+exit;
 $partnerId = (int)$partner['id'];
 $branchId = (int)$partner['branch_id'];
 $tenantId = (int)$partner['tenant_id'];
