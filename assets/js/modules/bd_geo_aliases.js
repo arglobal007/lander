@@ -113,6 +113,10 @@
         'godagari': { dist: 'রাজশাহী', thana: 'গোদাগাড়ী' },
 
         // Shariatpur & Madaripur
+        'naria': { dist: 'শরীয়তপুর', thana: 'নড়িয়া' },
+        'jajira': { dist: 'শরীয়তপুর', thana: 'জাজিরা' },
+        'damudya': { dist: 'শরীয়তপুর', thana: 'ডামুড্যা' },
+        'gosairhat': { dist: 'শরীয়তপুর', thana: 'গোসাইরহাট' },
         'vedorgonj': { dist: 'শরীয়তপুর', thana: 'ভেদরগঞ্জ' },
         'bhedarganj': { dist: 'শরীয়তপুর', thana: 'ভেদরগঞ্জ' },
 

@@ -36,7 +36,7 @@
         const s = line.trim();
         if (ORDER_NUM_RE.test(s)) return true;
         if (NAME_TITLE_RE.test(s)) return true;
-        if (isName(s) && !/(?:bazar|thana|district|জেলা|থানা|রোড|গ্রাম|বাসা|বাড়ি|পোস্ট|সদর)/i.test(s)) return true;
+        if (isName(s) && !/(?:bazar|thana|district|জেলা|থানা|রোড|গ্রাম|বাসা|বাড়ি|পোস্ট|সদর|আর্জেন্ট|urgent|জরুরি|জরুরী|ডেলিভারি|delivery|বিকেল|সকাল|কল|call|নোট|note|exchange|চেক|check)/i.test(s)) return true;
         return false;
     }
 

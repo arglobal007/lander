@@ -167,8 +167,12 @@
     };
 
     function translit(s) {
+        if (!s) return '';
+        for (const [en, bn] of Object.entries(EN_TO_BN_COMMON_THANA)) { if (bn === s) return en.charAt(0).toUpperCase() + en.slice(1); }
+        const prep = s.replace(/ড[\u09BC]/g, 'ড়').replace(/ঢ[\u09BC]/g, 'ঢ়').replace(/য[\u09BC]/g, 'য়');
         const m = {'অ':'o','আ':'a','ই':'i','ঈ':'i','উ':'u','ঊ':'u','এ':'e','ঐ':'oi','ও':'o','ঔ':'ou','ক':'k','খ':'kh','গ':'g','ঘ':'gh','ঙ':'ng','চ':'ch','ছ':'chh','জ':'j','ঝ':'jh','ট':'t','ঠ':'th','ড':'d','ঢ':'dh','ণ':'n','ত':'t','থ':'th','দ':'d','ধ':'dh','ন':'n','প':'p','ফ':'f','ব':'b','ভ':'bh','ম':'m','য':'j','র':'r','ল':'l','শ':'sh','ষ':'sh','স':'s','হ':'h','ড়':'r','ঢ়':'rh','য়':'y','ৎ':'t','ং':'ng','া':'a','ি':'i','ী':'i','ু':'u','ূ':'u','ে':'e','ৈ':'oi','ো':'o','ৌ':'au','্':''};
-        return (s || '').replace(/[\u0980-\u09FF]/g, c => m[c] || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+        const raw = prep.replace(/[\u0980-\u09FF]/g, c => m[c] || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+        return raw.charAt(0).toUpperCase() + raw.slice(1);
     }
 
     function toCanonicalBnThana(thana, dist) {

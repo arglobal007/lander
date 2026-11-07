@@ -1,155 +1,225 @@
 /**
- * Courier Hub Multi-Dimension Breakdown & Segment Radar
- * Provides live instant filtering by Employee, Source/Channel, Product, and Branch/Store.
- * Strictly Rule 3 Compliant (< 250 lines).
+ * Courier Hub Multi-Dimension Breakdown & Segment Radar v2.0
+ * Provides live instant filtering & 1-click group dispatch (Push & Print)
+ * by Employee, Landing Page / Channel, and Branch/Store.
+ * Strictly Rule 3 Compliant (< 300 lines).
  * 
  * @package Khajurabazar
- * @version 1.0.0
+ * @version 2.0.0
  */
 
 const CourierHubBreakdown = (() => {
     'use strict';
 
     let activeFilter = { type: null, value: null };
+    let activeView = 'employee';
+    let parcelsCache = [];
+
     const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     }[c]));
     const fmt = (n) => Number(n || 0).toLocaleString('en-IN');
 
+    function matchGroup(p, type, name) {
+        if (type === 'employee') return (p.assigned_employee_name || 'আনঅ্যাসাইনড').trim() === name;
+        if (type === 'channel') return (p.channel_title || 'ডাইরেক্ট স্টোর').trim() === name;
+        if (type === 'branch') return (p.branch_name || 'পাই স্টোর').trim() === name;
+        if (type === 'product') return (p.items_summary || '').toLowerCase().includes(name.toLowerCase());
+        return false;
+    }
+
     function computeMetrics(parcels) {
         const empMap = {}, chanMap = {}, prodMap = {}, branchMap = {};
 
         parcels.forEach((p) => {
-            // 1. Employee
-            const emp = (p.assigned_employee_name || 'আনঅ্যাসাইনড').trim();
-            if (!empMap[emp]) empMap[emp] = { name: emp, count: 0, cod: 0 };
-            empMap[emp].count++;
-            empMap[emp].cod += Number(p.total_amount || 0);
+            const isBooked = Boolean(p.consignment_id || (p.courier_provider && p.courier_provider !== ''));
+            const isPrinted = Boolean(p.label_printed_at);
+            const amt = Number(p.total_amount || 0);
+            const id = Number(p.id);
 
-            // 2. Channel
-            const chan = (p.channel_title || 'ডাইরেক্ট স্টোর').trim();
-            if (!chanMap[chan]) chanMap[chan] = { name: chan, count: 0, cod: 0 };
-            chanMap[chan].count++;
-            chanMap[chan].cod += Number(p.total_amount || 0);
+            const record = (map, key, defaultName) => {
+                const k = (key || defaultName).trim();
+                if (!map[k]) map[k] = { name: k, count: 0, cod: 0, unbooked: 0, unprinted: 0, ids: [], unbookedIds: [] };
+                map[k].count++;
+                map[k].cod += amt;
+                map[k].ids.push(id);
+                if (!isBooked) { map[k].unbooked++; map[k].unbookedIds.push(id); }
+                if (!isPrinted) { map[k].unprinted++; }
+            };
 
-            // 3. Products
-            const summary = p.items_summary || '';
-            const items = summary.split(',').map(s => s.trim()).filter(Boolean);
-            if (items.length) {
-                items.forEach((it) => {
-                    const cleanProd = it.replace(/\s*x\d+$/i, '').trim();
-                    if (!prodMap[cleanProd]) prodMap[cleanProd] = { name: cleanProd, count: 0 };
-                    prodMap[cleanProd].count++;
-                });
-            } else {
-                if (!prodMap['অন্যান্য পণ্য']) prodMap['অন্যান্য পণ্য'] = { name: 'অন্যান্য পণ্য', count: 0 };
-                prodMap['অন্যান্য পণ্য'].count++;
-            }
+            record(empMap, p.assigned_employee_name, 'আনঅ্যাসাইনড');
+            record(chanMap, p.channel_title, 'ডাইরেক্ট স্টোর');
+            record(branchMap, p.branch_name, 'পাই স্টোর');
 
-            // 4. Branch / Store
-            const br = (p.branch_name || 'পাই স্টোর').trim();
-            if (!branchMap[br]) branchMap[br] = { name: br, count: 0, cod: 0 };
-            branchMap[br].count++;
-            branchMap[br].cod += Number(p.total_amount || 0);
+            const items = (p.items_summary || '').split(',').map(s => s.trim()).filter(Boolean);
+            (items.length ? items : ['অন্যান্য পণ্য']).forEach(it => {
+                const clean = it.replace(/\s*x\d+$/i, '').trim();
+                if (!prodMap[clean]) prodMap[clean] = { name: clean, count: 0 };
+                prodMap[clean].count++;
+            });
         });
 
+        const sortDesc = (map) => Object.values(map).sort((a, b) => b.count - a.count);
         return {
-            employees: Object.values(empMap).sort((a, b) => b.count - a.count),
-            channels: Object.values(chanMap).sort((a, b) => b.count - a.count),
-            products: Object.values(prodMap).sort((a, b) => b.count - a.count),
-            branches: Object.values(branchMap).sort((a, b) => b.count - a.count)
+            employees: sortDesc(empMap),
+            channels: sortDesc(chanMap),
+            branches: sortDesc(branchMap),
+            products: sortDesc(prodMap)
         };
     }
 
+    function renderCard(item, type) {
+        const isAct = (activeFilter.type === type && activeFilter.value === item.name);
+        const icon = type === 'employee' ? 'fa-user-tie text-indigo-600' : (type === 'channel' ? 'fa-bullhorn text-emerald-600' : 'fa-warehouse text-amber-600');
+        const iconBg = type === 'employee' ? 'bg-indigo-50 border-indigo-200' : (type === 'channel' ? 'bg-emerald-50 border-emerald-200' : 'bg-amber-50 border-amber-200');
+
+        return `
+        <div class="rounded-2xl border ${isAct ? 'border-orange-500 bg-orange-50/40 shadow-md ring-2 ring-orange-400' : 'border-slate-200 bg-white hover:border-slate-300 hover:shadow-xs'} p-3.5 transition flex flex-col justify-between space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5 cursor-pointer min-w-0" onclick="CourierHubBreakdown.applyFilter('${type}', '${esc(item.name)}')">
+                    <div class="w-9 h-9 rounded-xl ${iconBg} border flex items-center justify-center font-bold text-sm shrink-0">
+                        <i class="fa-solid ${icon}"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h4 class="font-black text-slate-800 text-xs truncate hover:text-orange-600 transition" title="${esc(item.name)}">${esc(item.name)}</h4>
+                        <span class="text-[10px] font-bold text-slate-500">মোট COD: ৳${fmt(item.cod)}</span>
+                    </div>
+                </div>
+                <span class="px-2.5 py-1 rounded-xl text-[11px] font-black ${isAct ? 'bg-orange-600 text-white' : 'bg-slate-900 text-white shadow-2xs'} shrink-0">
+                    ${item.count}টি
+                </span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-1.5 text-[10px] font-bold">
+                <div class="px-2 py-1 rounded-lg ${item.unbooked > 0 ? 'bg-amber-50 text-amber-900 border border-amber-200' : 'bg-slate-50 text-slate-400'} flex items-center justify-between">
+                    <span>🚚 বুকিং বাকি:</span>
+                    <span class="font-black ${item.unbooked > 0 ? 'text-amber-700 font-extrabold' : ''}">${item.unbooked}</span>
+                </div>
+                <div class="px-2 py-1 rounded-lg ${item.unprinted > 0 ? 'bg-blue-50 text-blue-900 border border-blue-200' : 'bg-slate-50 text-slate-400'} flex items-center justify-between">
+                    <span>🖨️ প্রিন্ট বাকি:</span>
+                    <span class="font-black ${item.unprinted > 0 ? 'text-blue-700 font-extrabold' : ''}">${item.unprinted}</span>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 pt-2 border-t border-slate-100">
+                <button type="button" onclick="CourierHubBreakdown.applyFilter('${type}', '${esc(item.name)}')" class="flex-1 py-1.5 px-2 rounded-xl text-[10px] font-black transition flex items-center justify-center gap-1 ${isAct ? 'bg-orange-600 text-white shadow-xs' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'}">
+                    <i class="fa-solid ${isAct ? 'fa-check' : 'fa-filter'}"></i> ${isAct ? 'ফিল্টারড' : 'দেখুন'}
+                </button>
+                ${item.unbooked > 0 ? `
+                <button type="button" onclick="CourierHubBreakdown.pushGroup('${type}', '${esc(item.name)}', 'steadfast')" class="py-1.5 px-2.5 rounded-xl text-[10px] font-black bg-emerald-600 hover:bg-emerald-700 text-white transition flex items-center gap-1 shadow-2xs active:scale-95" title="এই ${type === 'employee' ? 'এমপ্লয়ির' : 'সোর্সের'} ${item.unbooked}টি পার্সেল Steadfast-এ বুকিং দিন">
+                    <i class="fa-solid fa-truck-fast"></i> বুক (${item.unbooked})
+                </button>` : ''}
+                <button type="button" onclick="CourierHubBreakdown.printGroup('${type}', '${esc(item.name)}')" class="py-1.5 px-2.5 rounded-xl text-[10px] font-black bg-indigo-600 hover:bg-indigo-700 text-white transition flex items-center gap-1 shadow-2xs active:scale-95" title="এই ${type === 'employee' ? 'এমপ্লয়ির' : 'সোর্সের'} সব পার্সেল ১২-পিস স্টিকার প্রিন্ট করুন">
+                    <i class="fa-solid fa-print"></i> প্রিন্ট
+                </button>
+            </div>
+        </div>`;
+    }
+
+    function renderCompact(m, total) {
+        return `
+        <div class="space-y-2 pt-1">
+            <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="font-extrabold text-indigo-900 text-[11px] min-w-[90px]"><i class="fa-solid fa-user-tie text-indigo-600"></i> এমপ্লয়ি:</span>
+                <button type="button" onclick="CourierHubBreakdown.clearFilter()" class="px-2 py-0.5 rounded-lg text-[11px] font-bold ${!activeFilter.type ? 'bg-indigo-700 text-white' : 'bg-white text-slate-700 border border-slate-200'}">সকল (${total})</button>
+                ${m.employees.map(e => `<button type="button" onclick="CourierHubBreakdown.applyFilter('employee', '${esc(e.name)}')" class="px-2 py-0.5 rounded-lg text-[11px] font-bold ${activeFilter.type === 'employee' && activeFilter.value === e.name ? 'bg-indigo-600 text-white' : 'bg-white text-slate-700 border border-slate-200'}">${esc(e.name)}: <span class="font-extrabold">${e.count}</span></button>`).join('')}
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="font-extrabold text-emerald-900 text-[11px] min-w-[90px]"><i class="fa-solid fa-bullhorn text-emerald-600"></i> চ্যানেল:</span>
+                ${m.channels.map(c => `<button type="button" onclick="CourierHubBreakdown.applyFilter('channel', '${esc(c.name)}')" class="px-2 py-0.5 rounded-lg text-[11px] font-bold ${activeFilter.type === 'channel' && activeFilter.value === c.name ? 'bg-emerald-600 text-white' : 'bg-white text-slate-700 border border-slate-200'}">${esc(c.name)}: <span class="font-extrabold">${c.count}</span></button>`).join('')}
+            </div>
+        </div>`;
+    }
+
     function render(containerId, parcels, onFilterChange) {
+        parcelsCache = parcels || [];
         const container = document.getElementById(containerId);
         if (!container) return;
+        if (!parcelsCache.length) { container.innerHTML = ''; return; }
 
-        if (!parcels || !parcels.length) {
-            container.innerHTML = '';
-            return;
-        }
-
-        const m = computeMetrics(parcels);
+        const m = computeMetrics(parcelsCache);
         const isFiltered = Boolean(activeFilter.type && activeFilter.value);
+        window._onHubBreakdownFilter = onFilterChange;
+
+        let activeItems = [];
+        let activeType = activeView;
+        if (activeView === 'employee') activeItems = m.employees;
+        else if (activeView === 'channel') activeItems = m.channels;
+        else if (activeView === 'branch') activeItems = m.branches;
 
         let html = `
-        <div class="bg-slate-50/90 border border-slate-200 rounded-xl p-3.5 space-y-2.5 text-xs">
-            <div class="flex items-center justify-between pb-1.5 border-b border-slate-200/60">
+        <div class="bg-gradient-to-b from-slate-50 to-orange-50/20 border border-slate-200 rounded-2xl p-4 space-y-3 text-xs shadow-xs">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 pb-2.5 border-b border-slate-200/80">
                 <div class="flex items-center gap-2">
-                    <span class="font-black text-slate-800 uppercase tracking-tight flex items-center gap-1.5">
-                        <i class="fa-solid fa-chart-pie text-orange-600"></i> মাল্টি-ডাইমেনশন অর্ডার ব্রেকডাউন ও ফিল্টার
-                    </span>
-                    <span class="text-[11px] font-bold text-slate-500">(ক্লিক করলেই মুহূর্তেই ফিল্টার হবে)</span>
+                    <div class="w-8 h-8 rounded-xl bg-orange-600 text-white flex items-center justify-center font-bold text-xs shadow-xs shrink-0">
+                        <i class="fa-solid fa-layer-group"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-black text-slate-800 uppercase tracking-tight text-xs flex items-center gap-1.5">
+                            ডিসপ্যাচ ওরিজিন ও পার্সেল কন্ট্রোল ড্যাশবোর্ড
+                        </h3>
+                        <p class="text-[10px] font-bold text-slate-500">কার কয়টা পার্সেল এসেছে, কতটি বুকিং/প্রিন্ট বাকি এবং ১-ক্লিক গ্রুপ অ্যাকশন</p>
+                    </div>
                 </div>
-                ${isFiltered ? `
-                <button type="button" onclick="CourierHubBreakdown.clearFilter()" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 font-extrabold text-[11px] border border-rose-200 transition flex items-center gap-1">
+
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" onclick="CourierHubBreakdown.switchView('employee')" class="px-2.5 py-1 rounded-xl text-[11px] font-black transition flex items-center gap-1 ${activeView === 'employee' ? 'bg-indigo-600 text-white shadow-2xs' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'}">
+                        <i class="fa-solid fa-user-tie"></i> এমপ্লয়ি (${m.employees.length})
+                    </button>
+                    <button type="button" onclick="CourierHubBreakdown.switchView('channel')" class="px-2.5 py-1 rounded-xl text-[11px] font-black transition flex items-center gap-1 ${activeView === 'channel' ? 'bg-emerald-600 text-white shadow-2xs' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'}">
+                        <i class="fa-solid fa-bullhorn"></i> ল্যান্ডিং পেজ (${m.channels.length})
+                    </button>
+                    <button type="button" onclick="CourierHubBreakdown.switchView('branch')" class="px-2.5 py-1 rounded-xl text-[11px] font-black transition flex items-center gap-1 ${activeView === 'branch' ? 'bg-amber-600 text-white shadow-2xs' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'}">
+                        <i class="fa-solid fa-warehouse"></i> ওয়্যারহাউজ (${m.branches.length})
+                    </button>
+                    <button type="button" onclick="CourierHubBreakdown.switchView('compact')" class="px-2.5 py-1 rounded-xl text-[11px] font-black transition flex items-center gap-1 ${activeView === 'compact' ? 'bg-slate-800 text-white shadow-2xs' : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'}">
+                        <i class="fa-solid fa-tags"></i> কমপ্যাক্ট
+                    </button>
+                </div>
+            </div>`;
+
+        if (isFiltered) {
+            html += `
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-orange-100/70 border border-orange-300 text-xs font-bold text-orange-950">
+                <span class="flex items-center gap-1.5">
+                    <i class="fa-solid fa-filter text-orange-600"></i>
+                    ফিল্টারড: <strong>${esc(activeFilter.value)}</strong>-এর অর্ডার প্রদর্শিত হচ্ছে
+                </span>
+                <button type="button" onclick="CourierHubBreakdown.clearFilter()" class="px-2.5 py-1 rounded-lg bg-white text-rose-700 hover:bg-rose-50 font-black text-[11px] border border-rose-200 shadow-2xs transition flex items-center gap-1">
                     <i class="fa-solid fa-xmark"></i> ফিল্টার মুছুন (সব দেখুন)
-                </button>` : ''}
-            </div>
-
-            <!-- Row 1: Employees -->
-            <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="font-extrabold text-indigo-900 text-[11px] min-w-[95px] flex items-center gap-1">
-                    <i class="fa-solid fa-user-tie text-indigo-600"></i> এমপ্লয়ি হিসাব:
-                </span>
-                <button type="button" onclick="CourierHubBreakdown.clearFilter()" class="px-2 py-0.5 rounded-lg text-[11px] font-bold transition ${!activeFilter.type ? 'bg-indigo-700 text-white shadow-2xs' : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'}">
-                    সকল (${parcels.length})
                 </button>
-                ${m.employees.map(e => {
-                    const isAct = (activeFilter.type === 'employee' && activeFilter.value === e.name);
-                    return `
-                    <button type="button" onclick="CourierHubBreakdown.applyFilter('employee', '${esc(e.name)}')" class="px-2 py-0.5 rounded-lg text-[11px] font-bold transition ${isAct ? 'bg-indigo-600 text-white shadow-2xs ring-2 ring-indigo-400' : 'bg-white text-slate-700 border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/50'}">
-                        ${esc(e.name)}: <span class="font-extrabold ${isAct ? 'text-white' : 'text-indigo-700'}">${e.count}</span>
-                    </button>`;
-                }).join('')}
-            </div>
+            </div>`;
+        }
 
-            <!-- Row 2: Channels / Sources -->
-            <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="font-extrabold text-emerald-900 text-[11px] min-w-[95px] flex items-center gap-1">
-                    <i class="fa-solid fa-bullhorn text-emerald-600"></i> সোর্স / চ্যানেল:
-                </span>
-                ${m.channels.map(c => {
-                    const isAct = (activeFilter.type === 'channel' && activeFilter.value === c.name);
-                    return `
-                    <button type="button" onclick="CourierHubBreakdown.applyFilter('channel', '${esc(c.name)}')" class="px-2 py-0.5 rounded-lg text-[11px] font-bold transition ${isAct ? 'bg-emerald-600 text-white shadow-2xs ring-2 ring-emerald-400' : 'bg-white text-slate-700 border border-slate-200 hover:border-emerald-300 hover:bg-emerald-50/50'}">
-                        ${esc(c.name)}: <span class="font-extrabold ${isAct ? 'text-white' : 'text-emerald-700'}">${c.count}</span>
-                    </button>`;
-                }).join('')}
-            </div>
+        if (activeView === 'compact') {
+            html += renderCompact(m, parcelsCache.length);
+        } else {
+            html += `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+                ${activeItems.map(it => renderCard(it, activeType)).join('')}
+            </div>`;
+        }
 
-            <!-- Row 3: Branches / Stores -->
-            <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="font-extrabold text-amber-900 text-[11px] min-w-[95px] flex items-center gap-1">
-                    <i class="fa-solid fa-warehouse text-amber-600"></i> ওয়্যারহাউস/স্টোর:
-                </span>
-                ${m.branches.map(b => {
-                    const isAct = (activeFilter.type === 'branch' && activeFilter.value === b.name);
-                    return `
-                    <button type="button" onclick="CourierHubBreakdown.applyFilter('branch', '${esc(b.name)}')" class="px-2 py-0.5 rounded-lg text-[11px] font-bold transition ${isAct ? 'bg-amber-600 text-white shadow-2xs ring-2 ring-amber-400' : 'bg-white text-slate-700 border border-slate-200 hover:border-amber-300 hover:bg-amber-50/50'}">
-                        ${esc(b.name)}: <span class="font-extrabold ${isAct ? 'text-white' : 'text-amber-700'}">${b.count}</span>
-                    </button>`;
-                }).join('')}
-            </div>
-
-            <!-- Row 4: Products Top Radar -->
-            <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="font-extrabold text-orange-900 text-[11px] min-w-[95px] flex items-center gap-1">
-                    <i class="fa-solid fa-boxes-stacked text-orange-600"></i> প্রোডাক্ট প্রকার:
-                </span>
-                ${m.products.slice(0, 7).map(pr => {
-                    const isAct = (activeFilter.type === 'product' && activeFilter.value === pr.name);
-                    return `
-                    <button type="button" onclick="CourierHubBreakdown.applyFilter('product', '${esc(pr.name)}')" class="px-2 py-0.5 rounded-lg text-[11px] font-bold transition ${isAct ? 'bg-orange-600 text-white shadow-2xs ring-2 ring-orange-400' : 'bg-white text-slate-700 border border-slate-200 hover:border-orange-300 hover:bg-orange-50/50'}">
-                        ${esc(pr.name)}: <span class="font-extrabold ${isAct ? 'text-white' : 'text-orange-700'}">${pr.count}</span>
-                    </button>`;
-                }).join('')}
-            </div>
+        html += `
+        <div class="flex items-center gap-1.5 flex-wrap pt-2 border-t border-slate-200/70">
+            <span class="font-extrabold text-orange-900 text-[11px] flex items-center gap-1 mr-1">
+                <i class="fa-solid fa-boxes-stacked text-orange-600"></i> প্রোডাক্ট প্রকার:
+            </span>
+            ${m.products.slice(0, 6).map(pr => {
+                const isAct = (activeFilter.type === 'product' && activeFilter.value === pr.name);
+                return `
+                <button type="button" onclick="CourierHubBreakdown.applyFilter('product', '${esc(pr.name)}')" class="px-2 py-0.5 rounded-lg text-[11px] font-bold transition ${isAct ? 'bg-orange-600 text-white shadow-2xs' : 'bg-white text-slate-700 border border-slate-200 hover:border-orange-300'}">
+                    ${esc(pr.name)}: <span class="font-extrabold ${isAct ? 'text-white' : 'text-orange-700'}">${pr.count}</span>
+                </button>`;
+            }).join('')}
+        </div>
         </div>`;
 
         container.innerHTML = html;
-        window._onHubBreakdownFilter = onFilterChange;
+    }
+
+    function switchView(view) {
+        activeView = view;
+        render('hub-breakdown-container', parcelsCache, window._onHubBreakdownFilter);
     }
 
     function applyFilter(type, value) {
@@ -172,30 +242,34 @@ const CourierHubBreakdown = (() => {
 
     function filterParcels(parcels) {
         if (!activeFilter.type || !activeFilter.value) return parcels;
+        return parcels.filter((p) => matchGroup(p, activeFilter.type, activeFilter.value));
+    }
 
-        return parcels.filter((p) => {
-            if (activeFilter.type === 'employee') {
-                return (p.assigned_employee_name || 'আনঅ্যাসাইনড').trim() === activeFilter.value;
-            }
-            if (activeFilter.type === 'channel') {
-                return (p.channel_title || 'ডাইরেক্ট স্টোর').trim() === activeFilter.value;
-            }
-            if (activeFilter.type === 'branch') {
-                return (p.branch_name || 'পাই স্টোর').trim() === activeFilter.value;
-            }
-            if (activeFilter.type === 'product') {
-                return (p.items_summary || '').toLowerCase().includes(activeFilter.value.toLowerCase());
-            }
-            return true;
-        });
+    function pushGroup(type, name, provider = 'steadfast') {
+        const groupParcels = parcelsCache.filter(p => matchGroup(p, type, name));
+        const unbookedIds = groupParcels.filter(p => !p.consignment_id && (!p.courier_provider || p.courier_provider === '')).map(p => Number(p.id));
+        if (!unbookedIds.length) return alert(`${name}-এর বুকিং বাকি কোনো পার্সেল নেই!`);
+        if (confirm(`আপনি কি "${name}"-এর ${unbookedIds.length}টি প্রস্তুত পার্সেল ${provider === 'pathao' ? 'Pathao' : 'Steadfast'} কুরিয়ারে বুকিং দিতে চান?`)) {
+            window.CourierHub?.pushSpecificOrders(unbookedIds, provider);
+        }
+    }
+
+    function printGroup(type, name, layout = '12') {
+        const groupParcels = parcelsCache.filter(p => matchGroup(p, type, name));
+        if (!groupParcels.length) return alert(`${name}-এর কোনো পার্সেল পাওয়া যায়নি!`);
+        window.CourierHubHelpers?.printLabels(groupParcels, layout);
     }
 
     return {
         render,
+        switchView,
         applyFilter,
         clearFilter,
         filterParcels,
-        getActiveFilter: () => activeFilter
+        pushGroup,
+        printGroup,
+        getActiveFilter: () => activeFilter,
+        getActiveView: () => activeView
     };
 })();
 

@@ -94,8 +94,8 @@
                 if (sk) { const rSz = bnToEnDigits((sk[1] || sk[0]).trim()); size = bnSizeMap[rSz] || rSz; }
             }
         }
-        const cl = t.match(/(?:কালার|রং(?!পুর)|রঙ|color)\s*[:：=\-]?\s*([^\n\r,|;।]+)/i);
-        const clSuffix = t.match(new RegExp('(' + COLOR_LIST + ')\\s*(?:কালার|রং(?!পুর)|রঙ|color)', 'i'));
+        const cl = t.match(/(?:কালার|রং(?!পুর)|রঙ|color)[^\S\r\n]*[:：=\-]?[^\S\r\n]*([^\n\r,|;।]+)/i);
+        const clSuffix = t.match(new RegExp('(' + COLOR_LIST + ')[^\\S\\r\\n]*(?:কালার|রং(?!পুর)|রঙ|color)', 'i'));
         if (cl && cl[1].trim()) {
             const rawCol = cl[1].trim().split(/(?:সাইজ|size)\s*[:：=\-]?/i)[0].trim();
             const ckInLabel = rawCol.match(KNOWN_COLORS_RE);
@@ -268,7 +268,7 @@
         if (!address || address.length < 4) { health = 'problem'; issues.push('ঠিকানা অসম্পূর্ণ'); }
         if (!district) { health = 'problem'; issues.push('জেলা শনাক্ত করা যায়নি'); }
         if (amount <= 0) { if (health !== 'problem') health = 'warning'; issues.push('COD টাকার পরিমাণ ০'); }
-        const cleanNotes = noteParts.filter(n => n && (!size || !new RegExp('^\\s*(?:size|সাইজ)?\\s*[:：=\\-]?\\s*' + size.replace(/[-\\/\\^$*+?.()|\\[\\]{}]/g, '\\$&') + '\\s*(?:size|সাইজ)?\\s*$', 'i').test(n)) && (!Helper.extractMultiSize || !Helper.extractMultiSize(n)) && !/^\s*(?:size|সাইজ)\s*[:：=\-]/i.test(n));
+        const cleanNotes = noteParts.filter(n => n && (!size || !new RegExp('^\\s*(?:size|সাইজ)?\\s*[:：=\\-]?\\s*' + size.replace(/[-\\/\\^$*+?.()|\\[\\]{}]/g, '\\$&') + '\\s*(?:size|সাইজ)?\\s*$', 'i').test(n)) && (!Helper.extractMultiSize || !Helper.extractMultiSize(n)) && !/^\s*(?:size|সাইজ|কালার|color|রং|রঙ)\s*[:：=\-]/i.test(n) && !new RegExp('^(?:' + COLOR_LIST + ')(?:\\s*(?:কালার|color|রং|রঙ))?$', 'i').test(n.trim()));
 
         return {
             id: (idx !== undefined ? idx + 1 : 1), customer_name: customerName,

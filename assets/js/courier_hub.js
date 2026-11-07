@@ -157,6 +157,13 @@ const CourierHub = (() => {
     }
 
     async function pushSingle(id, prov) { selectedIds.clear(); selectedIds.add(Number(id)); await pushSelected(prov); }
+    async function pushSpecificOrders(ids, prov, extra = {}) {
+        if (!ids || !ids.length) return alert('বুকিং করার মতো কোনো পার্সেল পাওয়া যায়নি!');
+        selectedIds.clear();
+        ids.forEach(id => selectedIds.add(Number(id)));
+        updateSelectionSummary();
+        return await pushSelected(prov, extra);
+    }
     async function pushSelected(provider, extra = {}) {
         const ids = Array.from(selectedIds);
         if (!ids.length) return alert('অনুগ্রহ করে অন্তত একটি পার্সেল মার্ক করুন!');
@@ -232,7 +239,7 @@ const CourierHub = (() => {
 
     return {
         reload: (f) => reload(f), debouncedReload, switchTab, filterByProvider, toggleRow, toggleAll,
-        pushSingle, pushSelected, attachCid, syncSelectedStatus, setStatusFilter, setDateFilter,
+        pushSingle, pushSelected, pushSpecificOrders, attachCid, syncSelectedStatus, setStatusFilter, setDateFilter,
         printLabels: (layout = '15') => {
             const displayList = window.CourierHubBreakdown ? window.CourierHubBreakdown.filterParcels(parcels) : parcels;
             const list = selectedIds.size ? displayList.filter((p) => selectedIds.has(Number(p.id))) : displayList;
