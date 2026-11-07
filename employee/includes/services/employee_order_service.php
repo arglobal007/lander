@@ -20,6 +20,8 @@ class EmployeeOrderService
     private bool $isOwnerOrAdmin = false;
     private array $assignedPages = [];
     private array $assignedPageIds = [];
+    private array $assignedFbPageIds = [];
+    private int $branchId = 0;
 
     public function __construct(PDO $pdo, int $employeeId)
     {
@@ -82,7 +84,7 @@ class EmployeeOrderService
 
     private function loadAssignedPages(): void
     {
-        $this->assignedPages = []; $this->assignedPageIds = [];
+        $this->assignedPages = []; $this->assignedPageIds = []; $this->assignedFbPageIds = [];
         try {
             $tCond = ($this->tenantId === 1) ? '(lp.tenant_id = 1 OR lp.tenant_id IS NULL OR lp.tenant_id = 0)' : 'lp.tenant_id = ' . $this->tenantId;
             if ($this->isOwnerOrAdmin) {
@@ -91,6 +93,12 @@ class EmployeeOrderService
             } else {
                 $stmt = $this->pdo->prepare("SELECT lp.id, COALESCE(NULLIF(lp.title, ''), lp.filename) AS title, lp.filename FROM landing_page_assignments lpa INNER JOIN landing_pages lp ON lp.id = lpa.landing_page_id WHERE lpa.employee_id = :emp_id AND {$tCond} ORDER BY title ASC");
                 $stmt->execute(['emp_id' => $this->employeeId]);
+                $stmtFb = $this->pdo->prepare("SELECT page_id FROM fb_page_assignments WHERE employee_id = ?");
+                $stmtFb->execute([$this->employeeId]);
+                $this->assignedFbPageIds = array_map('intval', $stmtFb->fetchAll(PDO::FETCH_COLUMN) ?: []);
+                $stmtB = $this->pdo->prepare("SELECT branch_id FROM employees WHERE id = ?");
+                $stmtB->execute([$this->employeeId]);
+                $this->branchId = (int)($stmtB->fetchColumn() ?: 0);
             }
             foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) ?: [] as $r) {
                 $id = (int)$r['id']; $this->assignedPageIds[] = $id;
@@ -116,14 +124,6 @@ class EmployeeOrderService
         [$scopeSql, $scopeParams] = $this->buildScopeCondition(0);
         $stmt = $this->pdo->prepare("SELECT o.*, {$titleExpr} FROM orders o {$join} WHERE o.id = ? AND {$scopeSql} LIMIT 1");
         $stmt->execute(array_merge([$orderId], $scopeParams));
-        $res = $stmt->fetch(PDO::FETCH_ASSOC);
-        if ($res) {
-            return $res;
-        }
-        // Intra-tenant fallback: allows staff to access/update an order looked up via search within their store
-        $tCond = $this->getTenantCond('o.');
-        $stmt = $this->pdo->prepare("SELECT o.*, {$titleExpr} FROM orders o {$join} WHERE o.id = ? AND {$tCond} LIMIT 1");
-        $stmt->execute([$orderId]);
         return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
     }
 
@@ -149,22 +149,39 @@ class EmployeeOrderService
             return [" ({$tCond}) ", []];
         }
 
-        // Non-admin employee with NO assigned landing pages -> Strictly ZERO orders accessible
-        if (empty($this->assignedPageIds)) {
-            return [" (1=0) ", []];
-        }
-
         if ($specificPageId > 0) {
-            // Must strictly belong to the employee's assigned landing pages
             if (!in_array($specificPageId, $this->assignedPageIds, true)) {
                 return [" (1=0) ", []];
             }
             return [" ({$tCond} AND (o.source_landing_page_id = ? OR lp_fb.id = ?)) ", [$specificPageId, $specificPageId]];
         }
 
-        $ph = implode(',', array_fill(0, count($this->assignedPageIds), '?'));
-        $params = array_merge($this->assignedPageIds, $this->assignedPageIds, [$this->employeeId]);
-        return [" ({$tCond} AND (o.source_landing_page_id IN ($ph) OR lp_fb.id IN ($ph) OR (o.source_landing_page_id IS NULL AND (o.source_filename IS NULL OR o.source_filename = '') AND o.assigned_employee_id = ?))) ", $params];
+        $orClauses = [];
+        $params = [];
+
+        if (!empty($this->assignedPageIds)) {
+            $ph = implode(',', array_fill(0, count($this->assignedPageIds), '?'));
+            $orClauses[] = "(o.source_landing_page_id IN ($ph) OR lp_fb.id IN ($ph))";
+            $params = array_merge($params, $this->assignedPageIds, $this->assignedPageIds);
+        }
+
+        if (!empty($this->assignedFbPageIds)) {
+            $phFb = implode(',', array_fill(0, count($this->assignedFbPageIds), '?'));
+            $orClauses[] = "o.fb_page_id IN ($phFb)";
+            $params = array_merge($params, $this->assignedFbPageIds);
+        }
+
+        if ($this->branchId > 0) {
+            $orClauses[] = "o.branch_id = ?";
+            $params[] = $this->branchId;
+        }
+
+        $orClauses[] = "(o.assigned_employee_id = ? OR EXISTS (SELECT 1 FROM order_assignments oa WHERE oa.order_id = o.id AND oa.employee_id = ?))";
+        $params[] = $this->employeeId;
+        $params[] = $this->employeeId;
+
+        $scopeSql = "(" . implode(" OR ", $orClauses) . ")";
+        return [" ({$tCond} AND {$scopeSql}) ", $params];
     }
 
     public function getTodayUtcRange(): array

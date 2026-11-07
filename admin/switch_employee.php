@@ -16,6 +16,7 @@ $performSwitch = static function (array $employee, array $adminUser) use ($activ
     if (session_status() !== PHP_SESSION_ACTIVE) {
         baby_katha_start_session();
     }
+    $isPartner = !empty($employee['is_partner']) || (($employee['role_key'] ?? '') === 'partner_admin');
     $_SESSION['employee_data'] = [
         'id'               => (int)$employee['id'],
         'name'             => (string)$employee['name'],
@@ -23,12 +24,32 @@ $performSwitch = static function (array $employee, array $adminUser) use ($activ
         'phone'            => (string)($employee['phone'] ?? ''),
         'avatar'           => (string)($employee['avatar'] ?? ''),
         'role_id'          => (int)($employee['role_id'] ?? 0),
+        'role_key'         => (string)($employee['role_key'] ?? ($isPartner ? 'partner_admin' : 'order_manager')),
+        'role_name'        => (string)($employee['role_name'] ?? ($isPartner ? 'Partner Admin' : 'Order Manager')),
         'tenant_id'        => (int)($employee['tenant_id'] ?? $activeTenantId),
-        'is_partner'       => (int)($employee['is_partner'] ?? 0),
+        'is_partner'       => $isPartner ? 1 : 0,
         'profit_share_pct' => (float)($employee['profit_share_pct'] ?? 50.0),
         'pathao_store_id'  => (int)($employee['pathao_store_id'] ?? 0),
         'branch_id'        => (int)($employee['branch_id'] ?? 0),
     ];
+    if ($isPartner) {
+        $_SESSION['partner_data'] = [
+            'id'               => (int)$employee['id'],
+            'name'             => (string)$employee['name'],
+            'email'            => (string)$employee['email'],
+            'phone'            => (string)($employee['phone'] ?? ''),
+            'avatar'           => (string)($employee['avatar'] ?? ''),
+            'role_key'         => (string)($employee['role_key'] ?? 'partner_admin'),
+            'is_partner'       => 1,
+            'profit_share_pct' => (float)($employee['profit_share_pct'] ?? 50.0),
+            'pathao_store_id'  => (int)($employee['pathao_store_id'] ?? 0),
+            'branch_id'        => (int)($employee['branch_id'] ?? 0),
+            'tenant_id'        => (int)($employee['tenant_id'] ?? $activeTenantId),
+        ];
+    } else {
+        unset($_SESSION['partner_data']);
+    }
+    $_SESSION['active_tenant_id'] = (int)($employee['tenant_id'] ?? $activeTenantId);
     if (empty($_SESSION['employee_csrf_token'])) {
         $_SESSION['employee_csrf_token'] = bin2hex(random_bytes(32));
     }
@@ -39,14 +60,21 @@ $performSwitch = static function (array $employee, array $adminUser) use ($activ
         'email' => $adminUser['email'] ?? '',
         'time'  => time(),
     ];
-    header('Location: ../employee/dashboard.php');
+    $redirectUrl = $isPartner ? '../partner/dashboard.php' : '../employee/dashboard.php';
+    header("Location: {$redirectUrl}");
     exit;
 };
 
 // Case 1: Specific employee requested
 if ($targetId > 0) {
-    $stmt = $pdo->prepare('SELECT id, name, email, phone, avatar, role_id, tenant_id, is_active, is_partner, profit_share_pct, pathao_store_id, branch_id FROM employees WHERE id = :id AND tenant_id = :tenant_id LIMIT 1');
-    $stmt->execute(['id' => $targetId, 'tenant_id' => $activeTenantId]);
+    $isOwnerOrSuper = in_array(strtolower((string)($admin['role'] ?? '')), ['super_admin', 'owner', 'admin'], true) || (int)($admin['tenant_id'] ?? 1) === 1;
+    if ($isOwnerOrSuper) {
+        $stmt = $pdo->prepare('SELECT e.id, e.name, e.email, e.phone, e.avatar, e.role_id, e.tenant_id, e.is_active, e.is_partner, e.profit_share_pct, e.pathao_store_id, e.branch_id, er.role_key, er.role_name FROM employees e LEFT JOIN employee_roles er ON er.id = e.role_id WHERE e.id = :id LIMIT 1');
+        $stmt->execute(['id' => $targetId]);
+    } else {
+        $stmt = $pdo->prepare('SELECT e.id, e.name, e.email, e.phone, e.avatar, e.role_id, e.tenant_id, e.is_active, e.is_partner, e.profit_share_pct, e.pathao_store_id, e.branch_id, er.role_key, er.role_name FROM employees e LEFT JOIN employee_roles er ON er.id = e.role_id WHERE e.id = :id AND e.tenant_id = :tenant_id LIMIT 1');
+        $stmt->execute(['id' => $targetId, 'tenant_id' => $activeTenantId]);
+    }
     $employee = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if ($employee) {

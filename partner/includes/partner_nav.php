@@ -70,6 +70,15 @@ $navLinks = [
                     <span class="text-xs text-slate-400">সহ-মালিক ও ব্রাঞ্চ ডিরেক্টর</span>
                 </div>
 
+                <?php if (!empty($_SESSION['admin_impersonating']) || !empty($_SESSION['superadmin_impersonating'])): ?>
+                <a href="switch_back.php" 
+                   title="অ্যাডমিন প্যানেলে ফিরে যান"
+                   class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-600 text-slate-950 shadow-md transition-all active:scale-95">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span class="hidden sm:inline">অ্যাডমিন ব্যাক</span>
+                </a>
+                <?php endif; ?>
+
                 <a href="logout.php" 
                    title="লগআউট"
                    class="w-9 h-9 rounded-lg flex items-center justify-center text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/20 transition-all">

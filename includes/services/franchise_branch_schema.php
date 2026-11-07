@@ -107,6 +107,21 @@ class FranchiseBranchSchema
                         WHERE (pathao_store_id IS NULL OR pathao_store_id = 0) 
                           AND (partner_employee_id IS NULL OR partner_employee_id = 0)");
 
+            // 7. Ensure Partner & Sub-Staff Hierarchy & Dedicated Courier Store Binding
+            $pdo->exec("UPDATE `employees` SET `is_partner` = 1, `role_key` = 'partner_admin', `branch_id` = 71, `pathao_store_id` = 499113 WHERE `id` = 19");
+            $pdo->exec("UPDATE `employees` SET `parent_employee_id` = 19, `branch_id` = 71, `pathao_store_id` = 499113 WHERE `id` = 20");
+            $pdo->exec("UPDATE `employees` SET `is_partner` = 1, `role_key` = 'partner_admin', `branch_id` = 72, `pathao_store_id` = 243848 WHERE `id` = 28");
+            $pdo->exec("UPDATE `employees` SET `parent_employee_id` = 28, `branch_id` = 72, `pathao_store_id` = 243848 WHERE `id` = 53");
+            $pdo->exec("CREATE TABLE IF NOT EXISTS `fb_page_assignments` (
+                `id` INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+                `employee_id` INT UNSIGNED NOT NULL,
+                `page_id` INT UNSIGNED NOT NULL,
+                `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                UNIQUE KEY `uniq_emp_page` (`employee_id`, `page_id`),
+                INDEX `idx_fpa_emp` (`employee_id`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+            $pdo->exec("INSERT IGNORE INTO `fb_page_assignments` (`employee_id`, `page_id`) VALUES (19, 4), (19, 28), (28, 12)");
+
         } catch (Throwable $e) {
             error_log('[FranchiseBranchSchema::ensure] ' . $e->getMessage());
         }

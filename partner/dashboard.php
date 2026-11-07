@@ -14,6 +14,7 @@ require_once __DIR__ . '/includes/partner_auth.php';
 require_once __DIR__ . '/../includes/services/partner_profit_service.php';
 require_once __DIR__ . '/../includes/services/branch_staff_service.php';
 require_once __DIR__ . '/../includes/services/branch_courier_service.php';
+require_once __DIR__ . '/../includes/services/employee_page_assignment_service.php';
 
 $partner = partner_require_auth();
 $partnerId = (int)$partner['id'];
@@ -35,10 +36,14 @@ $staffIds = array_column($subStaff, 'id');
 // 3. Fetch Recent Branch Orders
 $staffInSql = !empty($staffIds) ? implode(',', array_map('intval', $staffIds)) : '0';
 $branchCond = $branchId > 0 ? "o.branch_id = {$branchId} OR " : "";
+$partnerFbs = EmployeePageAssignmentService::getPartnerAllowedFbPages($pdo, $partnerId, $tenantId);
+$fbIds = array_column($partnerFbs, 'id');
+$fbCond = !empty($fbIds) ? "o.fb_page_id IN (" . implode(',', array_map('intval', $fbIds)) . ") OR " : "";
+
 $recentSql = "SELECT o.id, o.order_number, o.customer_name, o.customer_phone, o.total_amount, o.status, o.order_date, e.name AS staff_name
               FROM orders o
               LEFT JOIN employees e ON e.id = o.assigned_employee_id
-              WHERE ({$branchCond} o.assigned_employee_id = :pid OR o.assigned_employee_id IN ({$staffInSql}))
+              WHERE ({$branchCond} {$fbCond} o.assigned_employee_id = :pid OR o.assigned_employee_id IN ({$staffInSql}))
                 AND o.deleted_at IS NULL
               ORDER BY o.id DESC LIMIT 8";
 $recentStmt = $pdo->prepare($recentSql);
@@ -47,7 +52,7 @@ $recentOrders = $recentStmt->fetchAll(PDO::FETCH_ASSOC);
 
 // 4. Today's Specific Count
 $todaySql = "SELECT COUNT(*) FROM orders o 
-             WHERE ({$branchCond} o.assigned_employee_id = :pid OR o.assigned_employee_id IN ({$staffInSql}))
+             WHERE ({$branchCond} {$fbCond} o.assigned_employee_id = :pid OR o.assigned_employee_id IN ({$staffInSql}))
                AND DATE(o.order_date) = CURDATE() AND o.deleted_at IS NULL";
 $todayStmt = $pdo->prepare($todaySql);
 $todayStmt->execute(['pid' => $partnerId]);

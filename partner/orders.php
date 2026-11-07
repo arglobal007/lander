@@ -12,6 +12,7 @@ declare(strict_types=1);
 date_default_timezone_set('Asia/Dhaka');
 require_once __DIR__ . '/includes/partner_auth.php';
 require_once __DIR__ . '/../includes/services/branch_staff_service.php';
+require_once __DIR__ . '/../includes/services/employee_page_assignment_service.php';
 
 $partner = partner_require_auth();
 $partnerId = (int)$partner['id'];
@@ -30,17 +31,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && partner_verify_csrf()) {
     }
 }
 
-// Scoped Sub-staff Resolution
+// Scoped Sub-staff & Allowed Facebook Pages Resolution
 $subStaff = BranchStaffService::getStaffMembers($pdo, $partnerId);
 $staffIds = array_column($subStaff, 'id');
 $staffInSql = !empty($staffIds) ? implode(',', array_map('intval', $staffIds)) : '0';
 $branchCond = $branchId > 0 ? "o.branch_id = {$branchId} OR " : "";
 
+$partnerFbs = EmployeePageAssignmentService::getPartnerAllowedFbPages($pdo, $partnerId, (int)($partner['tenant_id'] ?? 1));
+$fbIds = array_column($partnerFbs, 'id');
+$fbCond = !empty($fbIds) ? "o.fb_page_id IN (" . implode(',', array_map('intval', $fbIds)) . ") OR " : "";
+
 // Filter & Search Params
 $statusFilter = trim((string)($_GET['status'] ?? 'all'));
 $search = trim((string)($_GET['q'] ?? ''));
 
-$whereClauses = ["({$branchCond} o.assigned_employee_id = :pid OR o.assigned_employee_id IN ({$staffInSql}))", "o.deleted_at IS NULL"];
+$whereClauses = ["({$branchCond} {$fbCond} o.assigned_employee_id = :pid OR o.assigned_employee_id IN ({$staffInSql}))", "o.deleted_at IS NULL"];
 $params = ['pid' => $partnerId];
 
 if ($statusFilter !== 'all' && $statusFilter !== '') {

@@ -15,6 +15,8 @@ class EmployeeDashboardService
     private int $tenantId = 1;
     private bool $isOwnerOrAdmin = false;
     private array $assignedPageIds = [];
+    private array $assignedFbPageIds = [];
+    private int $branchId = 0;
 
     public function __construct(PDO $pdo, int $employeeId)
     {
@@ -67,7 +69,13 @@ class EmployeeDashboardService
             $stmt = $this->pdo->prepare("SELECT lpa.landing_page_id FROM landing_page_assignments lpa INNER JOIN landing_pages lp ON lp.id = lpa.landing_page_id WHERE lpa.employee_id = :emp_id AND {$tCond}");
             $stmt->execute(['emp_id' => $this->employeeId]);
             $this->assignedPageIds = array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN) ?: []);
-        } catch (Throwable $e) { $this->assignedPageIds = []; }
+            $stmtFb = $this->pdo->prepare("SELECT page_id FROM fb_page_assignments WHERE employee_id = ?");
+            $stmtFb->execute([$this->employeeId]);
+            $this->assignedFbPageIds = array_map('intval', $stmtFb->fetchAll(PDO::FETCH_COLUMN) ?: []);
+            $stmtB = $this->pdo->prepare("SELECT branch_id FROM employees WHERE id = ?");
+            $stmtB->execute([$this->employeeId]);
+            $this->branchId = (int)($stmtB->fetchColumn() ?: 0);
+        } catch (Throwable $e) { $this->assignedPageIds = []; $this->assignedFbPageIds = []; $this->branchId = 0; }
     }
 
     private function getTenantCond(string $prefix = 'o.'): string
@@ -87,13 +95,32 @@ class EmployeeDashboardService
         if ($this->isOwnerOrAdmin) {
             return ["({$tCond})", []];
         }
-        $asgnClause = "(o.assigned_employee_id = ? OR EXISTS (SELECT 1 FROM order_assignments oa WHERE oa.order_id = o.id AND oa.employee_id = ?))";
-        if (empty($this->assignedPageIds)) {
-            return ["({$tCond} AND {$asgnClause})", [$this->employeeId, $this->employeeId]];
+        $orClauses = [];
+        $params = [];
+
+        if (!empty($this->assignedPageIds)) {
+            $ph = implode(',', array_fill(0, count($this->assignedPageIds), '?'));
+            $orClauses[] = "(o.source_landing_page_id IN ($ph) OR lp_fb.id IN ($ph))";
+            $params = array_merge($params, $this->assignedPageIds, $this->assignedPageIds);
         }
-        $ph = implode(',', array_fill(0, count($this->assignedPageIds), '?'));
-        $params = array_merge($this->assignedPageIds, $this->assignedPageIds, [$this->employeeId, $this->employeeId]);
-        return ["({$tCond} AND (o.source_landing_page_id IN ($ph) OR lp_fb.id IN ($ph) OR (o.source_landing_page_id IS NULL AND (o.source_filename IS NULL OR o.source_filename = '') AND {$asgnClause})))", $params];
+
+        if (!empty($this->assignedFbPageIds)) {
+            $phFb = implode(',', array_fill(0, count($this->assignedFbPageIds), '?'));
+            $orClauses[] = "o.fb_page_id IN ($phFb)";
+            $params = array_merge($params, $this->assignedFbPageIds);
+        }
+
+        if ($this->branchId > 0) {
+            $orClauses[] = "o.branch_id = ?";
+            $params[] = $this->branchId;
+        }
+
+        $orClauses[] = "(o.assigned_employee_id = ? OR EXISTS (SELECT 1 FROM order_assignments oa WHERE oa.order_id = o.id AND oa.employee_id = ?))";
+        $params[] = $this->employeeId;
+        $params[] = $this->employeeId;
+
+        $scopeSql = "(" . implode(" OR ", $orClauses) . ")";
+        return ["({$tCond} AND {$scopeSql})", $params];
     }
 
     public function getExecutiveMetrics(): array

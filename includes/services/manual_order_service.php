@@ -15,11 +15,8 @@ class ManualOrderService
     public static function resolveTenantId(?int $tenantId = null): int
     {
         if ($tenantId !== null && $tenantId > 0) return $tenantId;
-        if (function_exists('baby_katha_current_tenant_id')) {
-            $t = (int)baby_katha_current_tenant_id();
-            if ($t > 0) return $t;
-        }
-        return 1;
+        $t = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 0;
+        return $t > 0 ? $t : 1;
     }
 
     public static function getTenantClause(string $prefix, int $tenantId): string
@@ -83,26 +80,31 @@ class ManualOrderService
     public static function getFbPages(PDO $pdo, ?int $tenantId = null, ?int $employeeId = null): array
     {
         $tid = self::resolveTenantId($tenantId);
-        // Strict multi-tenant isolation: Never leak other tenants' or master pages into sub-tenants
-        $clause = ($tid > 1) ? "p.tenant_id = " . (int)$tid : "(p.tenant_id = 1 OR p.tenant_id = 0 OR p.tenant_id IS NULL)";
         try {
-            $assignedIds = [];
+            $assignedIds = []; $isRestricted = false;
             if ($employeeId !== null && $employeeId > 0) {
+                try {
+                    $empRow = $pdo->query("SELECT id, is_partner, parent_employee_id, role_key, role_id FROM employees WHERE id = " . (int)$employeeId)->fetch(PDO::FETCH_ASSOC);
+                    $rk = strtolower(trim((string)($empRow['role_key'] ?? '')));
+                    $rid = (int)($empRow['role_id'] ?? 0);
+                    $isRestricted = ($rid !== 99 && !in_array($rk, ['owner', 'business_owner', 'super_admin', 'admin'], true));
+                } catch (Throwable) {}
                 $st = $pdo->prepare("SELECT page_id FROM fb_page_assignments WHERE employee_id = ?");
                 $st->execute([$employeeId]);
                 $assignedIds = array_map('intval', $st->fetchAll(PDO::FETCH_COLUMN) ?: []);
             }
-            $stmt = $pdo->query("SELECT id, name, fb_page_id, is_manual FROM fb_pages p WHERE {$clause} AND p.is_active = 1 ORDER BY name ASC");
-            $pages = $stmt ? ($stmt->fetchAll(PDO::FETCH_ASSOC) ?: []) : [];
+            if ($isRestricted && empty($assignedIds)) return [];
             if (!empty($assignedIds)) {
-                $assigned = []; $others = [];
-                foreach ($pages as $p) {
-                    if (in_array((int)$p['id'], $assignedIds, true)) { $p['is_assigned'] = true; $assigned[] = $p; }
-                    else { $p['is_assigned'] = false; $others[] = $p; }
-                }
-                return array_merge($assigned, $others);
+                $inSql = implode(',', $assignedIds);
+                $rows = $pdo->query("SELECT id, name, fb_page_id, is_manual FROM fb_pages WHERE id IN ({$inSql}) AND is_active = 1 ORDER BY name ASC")?->fetchAll(PDO::FETCH_ASSOC) ?: [];
+                $assigned = array_map(fn($p) => array_merge($p, ['is_assigned' => true]), $rows);
+                if ($isRestricted) return $assigned;
+                $others = $pdo->query("SELECT id, name, fb_page_id, is_manual FROM fb_pages WHERE id NOT IN ({$inSql}) AND is_active = 1 ORDER BY name ASC")?->fetchAll(PDO::FETCH_ASSOC) ?: [];
+                return array_merge($assigned, array_map(fn($p) => array_merge($p, ['is_assigned' => false]), $others));
             }
-            return $pages;
+            $clause = ($tid > 1) ? "(tenant_id = " . (int)$tid . " OR tenant_id = 1 OR tenant_id IS NULL)" : "(tenant_id = 1 OR tenant_id = 0 OR tenant_id IS NULL)";
+            $stmt = $pdo->query("SELECT id, name, fb_page_id, is_manual FROM fb_pages WHERE {$clause} AND is_active = 1 ORDER BY name ASC");
+            return $stmt ? ($stmt->fetchAll(PDO::FETCH_ASSOC) ?: []) : [];
         } catch (Throwable) { return []; }
     }
 
@@ -120,12 +122,7 @@ class ManualOrderService
             $chk->execute([$cleanName]);
             $existing = $chk->fetch(PDO::FETCH_ASSOC);
             if ($existing) {
-                return [
-                    'success' => true,
-                    'is_existing' => true,
-                    'message' => 'এই নামের পেজটি ইতিমধ্যেই বিদ্যমান রয়েছে।',
-                    'page' => ['id' => (int)$existing['id'], 'name' => (string)$existing['name'], 'fb_page_id' => (string)$existing['fb_page_id'], 'is_manual' => 1]
-                ];
+                return ['success' => true, 'is_existing' => true, 'message' => 'এই নামের পেজটি ইতিমধ্যেই বিদ্যমান রয়েছে।', 'page' => ['id' => (int)$existing['id'], 'name' => (string)$existing['name'], 'fb_page_id' => (string)$existing['fb_page_id'], 'is_manual' => 1]];
             }
 
             $demoPageId = 'demo_' . time() . '_' . mt_rand(100, 999);
@@ -133,12 +130,7 @@ class ManualOrderService
             $stmt->execute([$tid, $demoPageId, $cleanName]);
             $newId = (int)$pdo->lastInsertId();
 
-            return [
-                'success' => true,
-                'is_existing' => false,
-                'message' => 'ডেমো ফেসবুক পেজ সফলভাবে তৈরি হয়েছে!',
-                'page' => ['id' => $newId, 'name' => $cleanName, 'fb_page_id' => $demoPageId, 'is_manual' => 1]
-            ];
+            return ['success' => true, 'is_existing' => false, 'message' => 'ডেমো ফেসবুক পেজ সফলভাবে তৈরি হয়েছে!', 'page' => ['id' => $newId, 'name' => $cleanName, 'fb_page_id' => $demoPageId, 'is_manual' => 1]];
         } catch (Throwable $e) {
             return ['success' => false, 'message' => 'ডেমো পেজ তৈরিতে সমস্যা হয়েছে: ' . $e->getMessage()];
         }
