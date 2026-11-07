@@ -6,6 +6,35 @@ require_once __DIR__ . '/../system/bootstrap.php';
 // Strict FAANG Security Guard: Only authenticated Admins can impersonate
 baby_katha_require_admin();
 
+// Case 0: Exit impersonation and restore original Super Admin session
+if (!empty($_GET['exit']) && !empty($_SESSION['admin_impersonator'])) {
+    $imp = $_SESSION['admin_impersonator'];
+    $_SESSION['user_id'] = (int)($imp['id'] ?? 1);
+    $_SESSION['user_name'] = (string)($imp['name'] ?? 'Admin');
+    $_SESSION['user_email'] = (string)($imp['email'] ?? '');
+    $_SESSION['user_role'] = (string)($imp['role'] ?? 'super_admin');
+    $_SESSION['user_tenant_id'] = (int)($imp['tenant_id'] ?? 1);
+    $_SESSION['active_tenant_id'] = (int)($imp['tenant_id'] ?? 1);
+    $_SESSION['is_admin'] = true;
+    $_SESSION['is_partner'] = false;
+    $_SESSION['is_employee'] = false;
+    unset($_SESSION['employee_id'], $_SESSION['branch_id'], $_SESSION['pathao_store_id'], $_SESSION['employee_data'], $_SESSION['partner_data'], $_SESSION['admin_impersonating'], $_SESSION['admin_impersonator']);
+    if (defined('ADMIN_SESSION_KEY')) {
+        $_SESSION[ADMIN_SESSION_KEY] = [
+            'id' => (int)($imp['id'] ?? 1),
+            'name' => (string)($imp['name'] ?? 'Admin'),
+            'email' => (string)($imp['email'] ?? ''),
+            'role' => (string)($imp['role'] ?? 'super_admin'),
+            'tenant_id' => (int)($imp['tenant_id'] ?? 1),
+            'is_partner' => false,
+            'is_employee' => false,
+        ];
+    }
+    baby_katha_set_flash('success', 'পুনরায় মাস্টার অ্যাডমিন অ্যাকাউন্টে সফলভাবে ফেরত এসেছেন।');
+    header('Location: index.php');
+    exit;
+}
+
 $pdo = baby_katha_db();
 $admin = baby_katha_current_admin();
 $activeTenantId = function_exists('baby_katha_current_tenant_id') ? baby_katha_current_tenant_id() : 1;
@@ -17,6 +46,49 @@ $performSwitch = static function (array $employee, array $adminUser) use ($activ
         baby_katha_start_session();
     }
     $isPartner = !empty($employee['is_partner']) || (($employee['role_key'] ?? '') === 'partner_admin');
+
+    if (empty($_SESSION['admin_impersonating'])) {
+        $_SESSION['admin_impersonator'] = [
+            'id'        => (int)($adminUser['id'] ?? 1),
+            'name'      => (string)($adminUser['name'] ?? 'Super Admin'),
+            'email'     => (string)($adminUser['email'] ?? ''),
+            'role'      => (string)($adminUser['role'] ?? 'super_admin'),
+            'tenant_id' => (int)($adminUser['tenant_id'] ?? $activeTenantId),
+            'time'      => time(),
+        ];
+    }
+    $_SESSION['admin_impersonating'] = true;
+
+    // ACTIVE SESSION SWAP: Update current admin session to target employee/partner
+    $_SESSION['user_id'] = (int)$employee['id'];
+    $_SESSION['user_name'] = (string)$employee['name'];
+    $_SESSION['user_email'] = (string)$employee['email'];
+    $_SESSION['user_role'] = $isPartner ? 'partner_admin' : (string)($employee['role_key'] ?? 'employee');
+    $_SESSION['is_admin'] = true;
+    $_SESSION['is_partner'] = $isPartner ? 1 : 0;
+    $_SESSION['is_employee'] = 1;
+    $_SESSION['employee_id'] = (int)$employee['id'];
+    $_SESSION['branch_id'] = (int)($employee['branch_id'] ?? 0);
+    $_SESSION['pathao_store_id'] = (int)($employee['pathao_store_id'] ?? 0);
+    $_SESSION['user_tenant_id'] = (int)($employee['tenant_id'] ?? $activeTenantId);
+    $_SESSION['active_tenant_id'] = (int)($employee['tenant_id'] ?? $activeTenantId);
+
+    // Sync legacy ADMIN_SESSION_KEY
+    if (defined('ADMIN_SESSION_KEY')) {
+        $_SESSION[ADMIN_SESSION_KEY] = [
+            'id'              => (int)$employee['id'],
+            'name'            => (string)$employee['name'],
+            'email'           => (string)$employee['email'],
+            'role'            => $isPartner ? 'partner_admin' : (string)($employee['role_key'] ?? 'employee'),
+            'tenant_id'       => (int)($employee['tenant_id'] ?? $activeTenantId),
+            'is_partner'      => $isPartner,
+            'is_employee'     => true,
+            'employee_id'     => (int)$employee['id'],
+            'branch_id'       => (int)($employee['branch_id'] ?? 0),
+            'pathao_store_id' => (int)($employee['pathao_store_id'] ?? 0),
+        ];
+    }
+
     $_SESSION['employee_data'] = [
         'id'               => (int)$employee['id'],
         'name'             => (string)$employee['name'],
@@ -33,35 +105,17 @@ $performSwitch = static function (array $employee, array $adminUser) use ($activ
         'branch_id'        => (int)($employee['branch_id'] ?? 0),
     ];
     if ($isPartner) {
-        $_SESSION['partner_data'] = [
-            'id'               => (int)$employee['id'],
-            'name'             => (string)$employee['name'],
-            'email'            => (string)$employee['email'],
-            'phone'            => (string)($employee['phone'] ?? ''),
-            'avatar'           => (string)($employee['avatar'] ?? ''),
-            'role_key'         => (string)($employee['role_key'] ?? 'partner_admin'),
-            'is_partner'       => 1,
-            'profit_share_pct' => (float)($employee['profit_share_pct'] ?? 50.0),
-            'pathao_store_id'  => (int)($employee['pathao_store_id'] ?? 0),
-            'branch_id'        => (int)($employee['branch_id'] ?? 0),
-            'tenant_id'        => (int)($employee['tenant_id'] ?? $activeTenantId),
-        ];
+        $_SESSION['partner_data'] = $_SESSION['employee_data'];
     } else {
         unset($_SESSION['partner_data']);
     }
-    $_SESSION['active_tenant_id'] = (int)($employee['tenant_id'] ?? $activeTenantId);
+
     if (empty($_SESSION['employee_csrf_token'])) {
         $_SESSION['employee_csrf_token'] = bin2hex(random_bytes(32));
     }
-    $_SESSION['admin_impersonating'] = true;
-    $_SESSION['admin_impersonator'] = [
-        'id'    => $adminUser['id'] ?? 0,
-        'name'  => $adminUser['name'] ?? 'Super Admin',
-        'email' => $adminUser['email'] ?? '',
-        'time'  => time(),
-    ];
-    $redirectUrl = $isPartner ? '../partner/dashboard.php' : '../employee/dashboard.php';
-    header("Location: {$redirectUrl}");
+
+    // Unified Admin Panel redirection
+    header('Location: index.php');
     exit;
 };
 

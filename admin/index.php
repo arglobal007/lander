@@ -20,9 +20,12 @@ require_once __DIR__ . '/../includes/services/autonomous_sync_worker.php';
 $pdo = baby_katha_db();
 AutonomousSyncWorker::sweepIfNeeded($pdo);
 $activeTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
+$adminUser = baby_katha_current_admin() ?? [];
+$adminName = trim((string)($adminUser['name'] ?? 'Admin'));
+$isPartnerUser = !empty($adminUser['is_partner']) || (($adminUser['role'] ?? '') === 'partner_admin');
 
-// Fetch aggregated dashboard metrics via service layers
-$dashboardData = AdminDashboardService::getDashboardData($pdo, $activeTenantId);
+// Fetch aggregated dashboard metrics via service layers (Partner Scoped)
+$dashboardData = AdminDashboardService::getDashboardData($pdo, $activeTenantId, $adminUser);
 $cardMetrics = $dashboardData['cardMetrics'];
 $overviewMetrics = $dashboardData['overviewMetrics'];
 $recentOrders = $dashboardData['recentOrders'];
@@ -32,9 +35,6 @@ $authMessage = $_SESSION['auth_message'] ?? '';
 if ($authMessage !== '') {
     unset($_SESSION['auth_message']);
 }
-
-$adminUser = baby_katha_current_admin() ?? [];
-$adminName = trim((string)($adminUser['name'] ?? 'Admin'));
 
 require_once __DIR__ . '/includes/header.php';
 ?>
@@ -48,11 +48,36 @@ require_once __DIR__ . '/includes/header.php';
         </div>
     <?php endif; ?>
 
-    <!-- Sub-Tenant Merchant Quickstart Launchpad -->
-    <?php require_once __DIR__ . '/includes/components/merchant_quickstart.php'; ?>
+    <?php if ($isPartnerUser): ?>
+        <!-- Partner Executive Command Deck -->
+        <div class="rounded-2xl p-5 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white shadow-lg border border-indigo-800/40 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div>
+                <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 mb-2">
+                    <i class="fa-solid fa-handshake"></i> ফ্র্যাঞ্চাইজি পার্টনার কমান্ড সেন্টার
+                </div>
+                <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white">
+                    স্বাগতম, <?= htmlspecialchars($adminName) ?>!
+                </h1>
+                <p class="text-xs sm:text-sm text-indigo-200/80 mt-1">
+                    আপনার নির্ধারিত ব্রাঞ্চ, ল্যান্ডিং পেজ ও সেলস টিমের লাইভ অর্ডার এবং পারফরম্যান্স রিয়েল-টাইমে ট্র্যাক করুন।
+                </p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <a href="orders.php" class="px-4 py-2 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold text-xs rounded-xl shadow-md transition active:scale-95 flex items-center gap-1.5">
+                    <i class="fa-solid fa-boxes-stacked"></i> আমার অর্ডারসমূহ
+                </a>
+                <a href="employees.php" class="px-4 py-2 bg-white/10 hover:bg-white/20 text-white font-bold text-xs rounded-xl border border-white/20 transition active:scale-95 flex items-center gap-1.5">
+                    <i class="fa-solid fa-users"></i> আমার টিম
+                </a>
+            </div>
+        </div>
+    <?php else: ?>
+        <!-- Sub-Tenant Merchant Quickstart Launchpad -->
+        <?php require_once __DIR__ . '/includes/components/merchant_quickstart.php'; ?>
 
-    <!-- AI Morning Executive Briefing Card (Phase 189) -->
-    <?php require_once __DIR__ . '/includes/components/dashboard_executive_briefing_card.php'; ?>
+        <!-- AI Morning Executive Briefing Card (Phase 189) -->
+        <?php require_once __DIR__ . '/includes/components/dashboard_executive_briefing_card.php'; ?>
+    <?php endif; ?>
 
     <!-- Executive Quick Action Launchpad -->
     <?php require_once __DIR__ . '/includes/components/dashboard_quick_actions.php'; ?>

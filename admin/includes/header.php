@@ -215,6 +215,26 @@ $tenantStores = $canSwitchStores ? [
         <?php require_once __DIR__ . '/components/sidebar.php'; ?>
         <main class="flex-1 min-w-0 relative overflow-x-hidden md:overflow-y-auto bg-gray-100 p-2.5 sm:p-4 md:p-8 pb-28 md:pb-8">
             <?php require_once __DIR__ . '/components/billing_guard.php'; ?>
+            <?php if (!empty($_SESSION['admin_impersonating'])): ?>
+            <div class="mb-4 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-white p-3 sm:px-4 sm:py-3 shadow-lg flex items-center justify-between gap-3 text-xs">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-user-shield text-base text-white"></i>
+                    </span>
+                    <div>
+                        <div class="font-extrabold tracking-tight text-white flex items-center gap-1.5">
+                            <span>ভিউয়িং মোড: <strong><?= htmlspecialchars($adminName) ?></strong></span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/20 text-white"><?= !empty($adminUser['is_partner']) ? 'ফ্র্যাঞ্চাইজি পার্টনার' : 'এমপ্লয়ি' ?></span>
+                        </div>
+                        <p class="text-[11px] text-amber-100 hidden sm:block">আপনি মাস্টার অ্যাডমিন হিসেবে এই ইউজারের ইন্টারফেস ও পারমিশন প্রিভিউ করছেন।</p>
+                    </div>
+                </div>
+                <a href="switch_employee.php?exit=1" class="px-3.5 py-2 bg-white text-orange-700 hover:bg-orange-50 hover:text-orange-800 rounded-xl text-xs font-black shadow-md transition active:scale-95 flex items-center gap-1.5 shrink-0">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                    <span>মাস্টার অ্যাডমিনে ফিরুন</span>
+                </a>
+            </div>
+            <?php endif; ?>
             <?php if ($currentAdminScript === 'index.php'): ?>
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-2 border-b border-slate-200">
                 <div>

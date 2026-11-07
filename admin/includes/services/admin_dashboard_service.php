@@ -25,16 +25,60 @@ class AdminDashboardService
         return [0, 'neutral'];
     }
 
-    public static function getDashboardData(PDO $pdo, int $tenantId): array
+    public static function getDashboardData(PDO $pdo, int $tenantId, ?array $adminUser = null): array
     {
+        if ($adminUser === null && function_exists('baby_katha_current_admin')) {
+            $adminUser = baby_katha_current_admin() ?? [];
+        }
+        $userId = (int)($adminUser['id'] ?? 0);
+        $role = (string)($adminUser['role'] ?? '');
         require_once __DIR__ . '/../../../includes/services/fast_transient_cache.php';
-        return FastTransientCache::remember("admin_dashboard_data_t{$tenantId}", 25, function() use ($pdo, $tenantId) {
-            return self::computeDashboardData($pdo, $tenantId);
+        return FastTransientCache::remember("admin_dash_t{$tenantId}_u{$userId}_{$role}", 10, function() use ($pdo, $tenantId, $adminUser) {
+            return self::computeDashboardData($pdo, $tenantId, $adminUser);
         });
     }
 
-    private static function computeDashboardData(PDO $pdo, int $tenantId): array
+    private static function computeDashboardData(PDO $pdo, int $tenantId, ?array $adminUser = null): array
     {
+        $isPartner = !empty($adminUser['is_partner']) || (($adminUser['role'] ?? '') === 'partner_admin');
+        $extraWhere = "";
+        $extraRecentWhere = "";
+        if ($isPartner) {
+            $partnerId = (int)($adminUser['employee_id'] ?? ($adminUser['id'] ?? 0));
+            require_once dirname(__DIR__, 3) . '/includes/services/branch_staff_service.php';
+            require_once dirname(__DIR__, 3) . '/includes/services/employee_page_assignment_service.php';
+            $subStaff = BranchStaffService::getStaffMembers($pdo, $partnerId);
+            $staffIds = array_column($subStaff, 'id');
+            $teamIds = array_merge([$partnerId], array_map('intval', $staffIds));
+            $teamInSql = implode(',', $teamIds);
+
+            $branchId = (int)($adminUser['branch_id'] ?? 0);
+            $storeId = (int)($adminUser['pathao_store_id'] ?? 0);
+            $allowedFbs = EmployeePageAssignmentService::getPartnerAllowedFbPages($pdo, $partnerId, $tenantId);
+            $fbIds = array_column($allowedFbs, 'id');
+            $fbInSql = !empty($fbIds) ? implode(',', array_map('intval', $fbIds)) : '';
+
+            $pClauses = ["assigned_employee_id IN ({$teamInSql})"];
+            $pRecentClauses = ["o.assigned_employee_id IN ({$teamInSql})"];
+            if ($branchId > 0) {
+                $pClauses[] = "(branch_id = {$branchId} AND (assigned_employee_id IS NULL OR assigned_employee_id = 0 OR assigned_employee_id IN ({$teamInSql})))";
+                $pRecentClauses[] = "(o.branch_id = {$branchId} AND (o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0 OR o.assigned_employee_id IN ({$teamInSql})))";
+            }
+            if ($storeId > 0) {
+                $pClauses[] = "(courier_store_id = '{$storeId}' AND (assigned_employee_id IS NULL OR assigned_employee_id = 0 OR assigned_employee_id IN ({$teamInSql})))";
+                $pRecentClauses[] = "(o.courier_store_id = '{$storeId}' AND (o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0 OR o.assigned_employee_id IN ({$teamInSql})))";
+            }
+            if ($fbInSql !== '') {
+                $pClauses[] = "(fb_page_id IN ({$fbInSql}) AND (assigned_employee_id IS NULL OR assigned_employee_id = 0 OR assigned_employee_id IN ({$teamInSql})))";
+                $pRecentClauses[] = "(o.fb_page_id IN ({$fbInSql}) AND (o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0 OR o.assigned_employee_id IN ({$teamInSql})))";
+            }
+            $extraWhere = " AND (" . implode(' OR ', $pClauses) . ")";
+            $extraRecentWhere = " AND (" . implode(' OR ', $pRecentClauses) . ")";
+        } elseif (!empty($adminUser['is_employee']) && $employeeId > 0 && empty($adminUser['is_owner']) && ($adminUser['role'] ?? '') !== 'super_admin') {
+            $extraWhere = " AND assigned_employee_id = {$employeeId}";
+            $extraRecentWhere = " AND o.assigned_employee_id = {$employeeId}";
+        }
+
         // 1. Landing Pages Count
         $landingCount = 0;
         try {
@@ -49,7 +93,7 @@ class AdminDashboardService
         } catch (Throwable $e) { $landingCount = 0; }
 
         // 2. High-Level Lifetime Aggregates
-        $stmtTot = $pdo->prepare("SELECT COUNT(*) as orders, COALESCE(SUM(total_amount), 0) as rev, SUM(CASE WHEN LOWER(status) IN ('pending', 'new') THEN 1 ELSE 0 END) as pending, SUM(CASE WHEN LOWER(status) = 'delivered' THEN 1 ELSE 0 END) as delivered, SUM(CASE WHEN LOWER(status) IN ('cancelled', 'canceled') THEN 1 ELSE 0 END) as canceled FROM orders WHERE tenant_id = ? AND deleted_at IS NULL");
+        $stmtTot = $pdo->prepare("SELECT COUNT(*) as orders, COALESCE(SUM(total_amount), 0) as rev, SUM(CASE WHEN LOWER(status) IN ('pending', 'new') THEN 1 ELSE 0 END) as pending, SUM(CASE WHEN LOWER(status) = 'delivered' THEN 1 ELSE 0 END) as delivered, SUM(CASE WHEN LOWER(status) IN ('cancelled', 'canceled') THEN 1 ELSE 0 END) as canceled FROM orders WHERE tenant_id = ? AND deleted_at IS NULL {$extraWhere}");
         $stmtTot->execute([$tenantId]);
         $tot = $stmtTot->fetch(PDO::FETCH_ASSOC) ?: [];
 
@@ -67,8 +111,8 @@ class AdminDashboardService
         $yestEnd    = (clone $dhaka)->modify('-1 day')->setTime(23, 59, 59)->format('Y-m-d H:i:s');
         $weekStart  = (clone $dhaka)->modify('-6 days')->setTime(0, 0, 0)->format('Y-m-d H:i:s');
 
-        $fetchWindow = function(string $start, string $end) use ($pdo, $tenantId): array {
-            $stmt = $pdo->prepare("SELECT COUNT(*) as orders, COALESCE(SUM(total_amount), 0) as rev, SUM(CASE WHEN LOWER(status) IN ('pending', 'new') THEN 1 ELSE 0 END) as pending, SUM(CASE WHEN LOWER(status) = 'delivered' THEN 1 ELSE 0 END) as delivered, SUM(CASE WHEN LOWER(status) IN ('cancelled', 'canceled') THEN 1 ELSE 0 END) as canceled FROM orders WHERE tenant_id = ? AND deleted_at IS NULL AND order_date >= ? AND order_date <= ?");
+        $fetchWindow = function(string $start, string $end) use ($pdo, $tenantId, $extraWhere): array {
+            $stmt = $pdo->prepare("SELECT COUNT(*) as orders, COALESCE(SUM(total_amount), 0) as rev, SUM(CASE WHEN LOWER(status) IN ('pending', 'new') THEN 1 ELSE 0 END) as pending, SUM(CASE WHEN LOWER(status) = 'delivered' THEN 1 ELSE 0 END) as delivered, SUM(CASE WHEN LOWER(status) IN ('cancelled', 'canceled') THEN 1 ELSE 0 END) as canceled FROM orders WHERE tenant_id = ? AND deleted_at IS NULL AND order_date >= ? AND order_date <= ? {$extraWhere}");
             $stmt->execute([$tenantId, $start, $end]);
             return $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
         };
@@ -89,13 +133,13 @@ class AdminDashboardService
         $canceledYesterday = (int)($yd['canceled'] ?? 0);
 
         // 4. 7-Day Performance & Customer Counts
-        $stmtWk = $pdo->prepare("SELECT COUNT(*) as orders, COALESCE(SUM(total_amount), 0) as rev FROM orders WHERE tenant_id = ? AND deleted_at IS NULL AND order_date >= ?");
+        $stmtWk = $pdo->prepare("SELECT COUNT(*) as orders, COALESCE(SUM(total_amount), 0) as rev FROM orders WHERE tenant_id = ? AND deleted_at IS NULL AND order_date >= ? {$extraWhere}");
         $stmtWk->execute([$tenantId, $weekStart]);
         $wk = $stmtWk->fetch(PDO::FETCH_ASSOC) ?: [];
         $weekRevenue = (float)($wk['rev'] ?? 0);
         $weekOrders = (int)($wk['orders'] ?? 0);
 
-        $stmtCust = $pdo->prepare("SELECT COUNT(DISTINCT customer_phone) FROM orders WHERE tenant_id = ? AND deleted_at IS NULL AND customer_phone IS NOT NULL AND customer_phone <> ''");
+        $stmtCust = $pdo->prepare("SELECT COUNT(DISTINCT customer_phone) FROM orders WHERE tenant_id = ? AND deleted_at IS NULL AND customer_phone IS NOT NULL AND customer_phone <> '' {$extraWhere}");
         $stmtCust->execute([$tenantId]);
         $uniqueCustomers = (int)$stmtCust->fetchColumn();
         $averageOrderValue = $totalOrders > 0 ? $totalRevenue / $totalOrders : 0.0;
@@ -119,7 +163,7 @@ class AdminDashboardService
                 ) AS items_summary
             FROM orders o
             LEFT JOIN employees e ON e.id = o.assigned_employee_id
-            WHERE o.tenant_id = ? AND o.deleted_at IS NULL
+            WHERE o.tenant_id = ? AND o.deleted_at IS NULL {$extraRecentWhere}
             ORDER BY o.order_date DESC, o.id DESC
             LIMIT 25
         ");
