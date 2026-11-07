@@ -210,13 +210,5 @@ class EmployeeActionHandler
             baby_katha_redirect('admin/employees.php');
             exit;
         }
-                    baby_katha_set_flash('success', 'Employee deleted successfully.');
-                } catch (Throwable $e) {
-                    baby_katha_set_flash('error', 'Unable to delete employee: ' . $e->getMessage());
-                }
-            }
-            baby_katha_redirect('admin/employees.php');
-            exit;
-        }
     }
 }
