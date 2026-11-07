@@ -15,6 +15,20 @@
 
 ---
 
+### Phase 616: Franchise Partner Sub-Staff Delegation & Auto-Branch Binding Architecture (v3.845.0) [COMPLETED]
+- [x] **Auto-Branch & Parent Binding (employee_action_handler.php & employee_admin_service.php)**:
+  - Implemented automatic lock to partner ID, branch_id, and pathao_store_id when a partner adds a sub-staff.
+- [x] **Partner UI Modal Optimization (employee_modals.php & dmin_employees.js)**:
+  - Auto-locked team badge for partner view, hidden partner-creation options for non-owners.
+- [x] **Security Guards & IDOR Prevention (employee_action_handler.php)**:
+  - Enforced cross-branch tampering protection on staff edit and delete.
+- [x] **Facebook Page Delegation Scoping (employees.php)**:
+  - Allowed partners to delegate only their assigned FB pages to sub-staff.
+- [x] **Live Sub-Staff Fix**:
+  - Repaired RONI HAMID (ID 74) under Rana Hamid (parent 19, branch 71, store 499113).
+- [x] **FAANG Modular Rule 3 Compliance**:
+  - All files strictly <= 300 lines.
+
 ### Phase 615: Multi-Tenant Workspace Branding & Franchise Branch Identity Architecture (v3.844.0) [COMPLETED]
 - [x] **Database Migration & Branch Name Update (usiness_branches)**:
   - Live production updated Branch #71 to কোঠুরাকান্দি ব্রাঞ্চ.

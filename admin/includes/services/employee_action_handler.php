@@ -18,6 +18,11 @@ class EmployeeActionHandler
         }
 
         $action = baby_katha_array_string($_POST, 'action');
+        $currentAdmin = baby_katha_current_admin() ?? [];
+        $isPartnerAdmin = !empty($currentAdmin['is_partner']) || (($currentAdmin['role'] ?? '') === 'partner_admin');
+        $partnerScopeId = $isPartnerAdmin ? (int)($currentAdmin['employee_id'] ?? $currentAdmin['id']) : null;
+        $partnerBranchId = $isPartnerAdmin ? (int)($currentAdmin['branch_id'] ?? 0) : null;
+        $partnerPathaoStoreId = $isPartnerAdmin ? (int)($currentAdmin['pathao_store_id'] ?? 0) : null;
 
         if ($action === 'fetch_employee') {
             header('Content-Type: application/json');
@@ -34,6 +39,13 @@ class EmployeeActionHandler
             if (!$employee) {
                 echo json_encode(['success' => false, 'message' => 'Employee not found.']);
                 exit;
+            }
+
+            if ($isPartnerAdmin && $partnerScopeId > 0) {
+                if ((int)($employee['parent_employee_id'] ?? 0) !== $partnerScopeId && (int)$employee['id'] !== $partnerScopeId) {
+                    echo json_encode(['success' => false, 'message' => 'Unauthorized access to employee details.']);
+                    exit;
+                }
             }
 
             $assignStmt = $pdo->prepare('SELECT lpa.landing_page_id FROM landing_page_assignments lpa JOIN landing_pages lp ON lp.id = lpa.landing_page_id WHERE lpa.employee_id = :emp_id AND lp.tenant_id = :tid');
@@ -100,12 +112,12 @@ class EmployeeActionHandler
             $rawProds = $_POST['partner_products'] ?? [];
             $whitelistedProdIds = is_array($rawProds) ? array_values(array_filter(array_map('intval', $rawProds), static fn($v) => $v > 0)) : [];
             $phone = baby_katha_array_string($_POST, 'phone', '');
-            $isPartner = !empty($_POST['is_partner']) ? 1 : 0;
+            $isPartner = (!empty($_POST['is_partner']) && !$isPartnerAdmin) ? 1 : 0;
             $sharePct = $isPartner && !empty($_POST['profit_share_pct']) && is_numeric($_POST['profit_share_pct']) ? (float)$_POST['profit_share_pct'] : 0.00;
             $dealNotes = $isPartner ? baby_katha_array_string($_POST, 'deal_notes', '') : '';
-            $pathaoStoreId = $isPartner && !empty($_POST['pathao_store_id']) && is_numeric($_POST['pathao_store_id']) ? (int)$_POST['pathao_store_id'] : null;
+            $pathaoStoreId = $isPartnerAdmin ? $partnerPathaoStoreId : ($isPartner && !empty($_POST['pathao_store_id']) && is_numeric($_POST['pathao_store_id']) ? (int)$_POST['pathao_store_id'] : null);
             $whitelistedProdIds = $isPartner ? (is_array($rawProds) ? array_values(array_filter(array_map('intval', $rawProds), static fn($v) => $v > 0)) : []) : [];
-            $parentEmpId = !empty($_POST['parent_employee_id']) && is_numeric($_POST['parent_employee_id']) ? (int)$_POST['parent_employee_id'] : null;
+            $parentEmpId = ($isPartnerAdmin && $partnerScopeId > 0) ? $partnerScopeId : (!empty($_POST['parent_employee_id']) && is_numeric($_POST['parent_employee_id']) ? (int)$_POST['parent_employee_id'] : null);
 
             return [
                 'errors' => $errors,
@@ -122,6 +134,7 @@ class EmployeeActionHandler
                     'profit_share_pct' => $sharePct,
                     'deal_notes' => $dealNotes,
                     'pathao_store_id' => $pathaoStoreId,
+                    'branch_id' => $partnerBranchId,
                     'parent_employee_id' => $parentEmpId,
                     'whitelisted_product_ids' => $whitelistedProdIds
                 ]
@@ -148,9 +161,19 @@ class EmployeeActionHandler
 
         if ($action === 'update_employee') {
             $empId = is_numeric($_POST['employee_id'] ?? 0) ? (int)$_POST['employee_id'] : 0;
+            if ($empId <= 0) { baby_katha_set_flash('error', 'Invalid employee selected.'); baby_katha_redirect('admin/employees.php'); exit; }
+            if ($isPartnerAdmin && $partnerScopeId > 0) {
+                $checkStmt = $pdo->prepare('SELECT id, parent_employee_id FROM employees WHERE id = :id AND tenant_id = :tid LIMIT 1');
+                $checkStmt->execute(['id' => $empId, 'tid' => $currTid]);
+                $empRow = $checkStmt->fetch(PDO::FETCH_ASSOC);
+                if (!$empRow || (int)($empRow['parent_employee_id'] ?? 0) !== $partnerScopeId) {
+                    baby_katha_set_flash('error', 'আপনার নিজস্ব টিমের বাইরের কর্মী পরিবর্তন করার অনুমতি নেই।');
+                    baby_katha_redirect('admin/employees.php');
+                    exit;
+                }
+            }
             $res = $validatePayload(false);
-            if ($empId <= 0) baby_katha_set_flash('error', 'Invalid employee selected.');
-            elseif (!empty($res['errors'])) baby_katha_set_flash('error', implode(' ', $res['errors']));
+            if (!empty($res['errors'])) baby_katha_set_flash('error', implode(' ', $res['errors']));
             else {
                 try {
                     EmployeeAdminService::updateEmployee($pdo, $currTid, $empId, $res['payload']);
@@ -167,10 +190,26 @@ class EmployeeActionHandler
 
         if ($action === 'delete_employee') {
             $empId = is_numeric($_POST['employee_id'] ?? 0) ? (int)$_POST['employee_id'] : 0;
-            if ($empId <= 0) baby_katha_set_flash('error', 'Unable to determine employee to delete.');
-            else {
-                try {
-                    EmployeeAdminService::deleteEmployee($pdo, $currTid, $empId);
+            if ($empId <= 0) { baby_katha_set_flash('error', 'Unable to determine employee to delete.'); baby_katha_redirect('admin/employees.php'); exit; }
+            if ($isPartnerAdmin && $partnerScopeId > 0) {
+                $checkStmt = $pdo->prepare('SELECT id, parent_employee_id FROM employees WHERE id = :id AND tenant_id = :tid LIMIT 1');
+                $checkStmt->execute(['id' => $empId, 'tid' => $currTid]);
+                $empRow = $checkStmt->fetch(PDO::FETCH_ASSOC);
+                if (!$empRow || (int)($empRow['parent_employee_id'] ?? 0) !== $partnerScopeId) {
+                    baby_katha_set_flash('error', 'আপনার নিজস্ব টিমের বাইরের কর্মী ডিলিট করার অনুমতি নেই।');
+                    baby_katha_redirect('admin/employees.php');
+                    exit;
+                }
+            }
+            try {
+                EmployeeAdminService::deleteEmployee($pdo, $currTid, $empId);
+                baby_katha_set_flash('success', 'Employee deleted successfully.');
+            } catch (Throwable $e) {
+                baby_katha_set_flash('error', 'Unable to delete employee: ' . $e->getMessage());
+            }
+            baby_katha_redirect('admin/employees.php');
+            exit;
+        }
                     baby_katha_set_flash('success', 'Employee deleted successfully.');
                 } catch (Throwable $e) {
                     baby_katha_set_flash('error', 'Unable to delete employee: ' . $e->getMessage());

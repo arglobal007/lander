@@ -52,6 +52,10 @@ if ($isPartnerUser && $partnerScopeId > 0) {
     $subStaff = BranchStaffService::getStaffMembers($pdo, $partnerScopeId);
     $allowedIds = array_merge([$partnerScopeId], array_map(static fn($s) => (int)$s['id'], $subStaff));
     $employees_performance = array_values(array_filter($employees_performance, static fn($p) => in_array((int)$p['employee_id'], $allowedIds, true)));
+    $partnerFbPageIds = EmployeePageAssignmentService::getAssignedFbPageIds($pdo, $partnerScopeId);
+    if (!empty($partnerFbPageIds)) {
+        $availableFbPages = array_values(array_filter($availableFbPages, static fn($p) => in_array((int)$p['id'], $partnerFbPageIds, true)));
+    }
 }
 
 $rawSuccess = baby_katha_get_flash('success');

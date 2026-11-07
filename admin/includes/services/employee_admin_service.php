@@ -7,10 +7,7 @@ declare(strict_types=1);
  */
 class EmployeeAdminService
 {
-    /**
-     * Normalize landing page IDs to valid tenant IDs.
-     * @return int[]
-     */
+    // Normalize landing page IDs to valid tenant IDs
     public static function collectValidLandingPageIds(PDO $pdo, $rawIds, int $tenantId = 1): array
     {
         if (!is_array($rawIds)) return [];
@@ -22,9 +19,7 @@ class EmployeeAdminService
         $stmt->execute(array_merge($ids, [$tenantId]));
         return array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN));
     }
-    /**
-     * Replace all landing page assignments for an employee and instantly sync orders.
-     */
+    // Replace all landing page assignments for an employee and instantly sync orders
     public static function syncLandingPages(PDO $pdo, int $employeeId, array $landingPageIds, int $tenantId = 2): void
     {
         $prevStmt = $pdo->prepare('SELECT landing_page_id FROM landing_page_assignments WHERE employee_id = :emp_id');
@@ -46,9 +41,7 @@ class EmployeeAdminService
             LandingOrderSyncService::syncOrdersForLandingPages($pdo, $allAffectedLpIds, $tenantId);
         }
     }
-    /**
-     * Resolve role key to employee_roles ID.
-     */
+    // Resolve role key to employee_roles ID
     public static function resolveRoleId(PDO $pdo, string $roleKey, string $roleLabel): ?int
     {
         $key = trim($roleKey);
@@ -60,9 +53,7 @@ class EmployeeAdminService
         $val = $sel->fetchColumn();
         return $val !== false ? (int)$val : null;
     }
-    /**
-     * Fetch all landing pages for tenant.
-     */
+    // Fetch all landing pages for tenant
     public static function getLandingPages(PDO $pdo, int $tenantId): array
     {
         try {
@@ -73,9 +64,7 @@ class EmployeeAdminService
             return [];
         }
     }
-    /**
-     * Fetch list of employees with assigned landing page badges.
-     */
+    // Fetch list of employees with assigned landing page badges
     public static function getEmployeesList(PDO $pdo, int $tenantId, ?int $partnerId = null): array
     {
         $whereSql = "WHERE e.tenant_id = :tid";
@@ -130,18 +119,13 @@ class EmployeeAdminService
             return [];
         }
     }
-    /**
-     * Aggregate daily KPI performance for each employee.
-     * Strictly synchronized with Asia/Dhaka UTC+6 boundaries and multi-tenant isolation.
-     */
+    // Aggregate daily KPI performance for each employee
     public static function getEmployeesPerformance(PDO $pdo, int $tenantId): array
     {
         require_once __DIR__ . '/employee_admin_performance_helper.php';
         return EmployeeAdminPerformanceHelper::getPerformance($pdo, $tenantId);
     }
-    /**
-     * Fetch active product list for tenant.
-     */
+    // Fetch active product list for tenant
     public static function getProductsList(PDO $pdo, int $tenantId): array
     {
         try {
@@ -154,9 +138,7 @@ class EmployeeAdminService
             return [];
         }
     }
-    /**
-     * Sync whitelisted products for a franchise partner.
-     */
+    // Sync whitelisted products for a franchise partner
     public static function syncPartnerProducts(PDO $pdo, int $partnerEmployeeId, array $productIds, int $tenantId): void
     {
         $pdo->prepare('DELETE FROM partner_product_assignments WHERE partner_employee_id = ?')->execute([$partnerEmployeeId]);
@@ -168,9 +150,24 @@ class EmployeeAdminService
             }
         }
     }
-    /**
-     * Create a new employee with transactions.
-     */
+    private static function resolveBranchAndStore(PDO $pdo, int $isP, ?int $pStore, ?int $brId, ?int $parentId): array
+    {
+        if ($isP === 1 && $pStore && !$brId) {
+            $brStmt = $pdo->prepare("SELECT id FROM business_branches WHERE pathao_store_id = ? LIMIT 1");
+            $brStmt->execute([$pStore]);
+            $brId = ($id = $brStmt->fetchColumn()) ? (int)$id : null;
+        } elseif (!$brId && $parentId > 0) {
+            $pStmt = $pdo->prepare("SELECT branch_id, pathao_store_id FROM employees WHERE id = ? LIMIT 1");
+            $pStmt->execute([$parentId]);
+            if ($pRow = $pStmt->fetch(PDO::FETCH_ASSOC)) {
+                $brId = !empty($pRow['branch_id']) ? (int)$pRow['branch_id'] : null;
+                if (!$pStore && !empty($pRow['pathao_store_id'])) $pStore = (int)$pRow['pathao_store_id'];
+            }
+        }
+        return [$brId, $pStore];
+    }
+
+    // Create a new employee with transactions
     public static function createEmployee(PDO $pdo, int $tenantId, array $payload): int
     {
         $pdo->beginTransaction();
@@ -181,17 +178,13 @@ class EmployeeAdminService
 
             $isP = !empty($payload['is_partner']) ? 1 : 0;
             $share = $isP ? (!empty($payload['profit_share_pct']) ? (float)$payload['profit_share_pct'] : 50.00) : 0.00;
-            $pStore = $isP ? (!empty($payload['pathao_store_id']) ? (int)$payload['pathao_store_id'] : null) : null;
-            $brId = null;
-            if ($isP && $pStore) {
-                $brStmt = $pdo->prepare("SELECT id FROM business_branches WHERE pathao_store_id = ? LIMIT 1");
-                $brStmt->execute([$pStore]);
-                $brId = $brStmt->fetchColumn() ?: null;
-            }
+            $parentId = ($isP === 1) ? null : (!empty($payload['parent_employee_id']) ? (int)$payload['parent_employee_id'] : null);
+            $rawStore = !empty($payload['pathao_store_id']) ? (int)$payload['pathao_store_id'] : null;
+            $rawBranch = !empty($payload['branch_id']) ? (int)$payload['branch_id'] : null;
+            [$brId, $pStore] = self::resolveBranchAndStore($pdo, $isP, $rawStore, $rawBranch, $parentId);
 
             $rKey = $isP ? 'partner_admin' : ($payload['role_key'] ?? 'order_manager');
             $phone = !empty($payload['phone']) ? trim((string)$payload['phone']) : null;
-            $parentId = ($isP === 1) ? null : (!empty($payload['parent_employee_id']) ? (int)$payload['parent_employee_id'] : null);
             $ins = $pdo->prepare('INSERT INTO employees (tenant_id, name, email, phone, password_hash, role_id, role_key, is_partner, profit_share_pct, pathao_store_id, branch_id, parent_employee_id) VALUES (:tid, :name, :email, :phone, :pwd, :rid, :rkey, :is_p, :share, :pstore, :brid, :parent_id)');
             $ins->execute(['tid' => $tenantId, 'name' => $payload['name'], 'email' => $payload['email'], 'phone' => $phone, 'pwd' => $payload['password_hash'], 'rid' => $payload['role_id'], 'rkey' => $rKey, 'is_p' => $isP, 'share' => $share, 'pstore' => $pStore, 'brid' => $brId, 'parent_id' => $parentId]);
             $empId = (int)$pdo->lastInsertId();
@@ -212,9 +205,8 @@ class EmployeeAdminService
             throw $e;
         }
     }
-    /**
-     * Update existing employee details and assignments.
-     */
+
+    // Update existing employee details and assignments
     public static function updateEmployee(PDO $pdo, int $tenantId, int $empId, array $payload): void
     {
         $pdo->beginTransaction();
@@ -225,18 +217,14 @@ class EmployeeAdminService
 
             $isP = !empty($payload['is_partner']) ? 1 : 0;
             $share = $isP ? (!empty($payload['profit_share_pct']) ? (float)$payload['profit_share_pct'] : 50.00) : 0.00;
-            $pStore = $isP ? (!empty($payload['pathao_store_id']) ? (int)$payload['pathao_store_id'] : null) : null;
-            $brId = null;
-            if ($isP && $pStore) {
-                $brStmt = $pdo->prepare("SELECT id FROM business_branches WHERE pathao_store_id = ? LIMIT 1");
-                $brStmt->execute([$pStore]);
-                $brId = $brStmt->fetchColumn() ?: null;
-            }
+            $parentId = ($isP === 1) ? null : (!empty($payload['parent_employee_id']) ? (int)$payload['parent_employee_id'] : null);
+            $rawStore = !empty($payload['pathao_store_id']) ? (int)$payload['pathao_store_id'] : null;
+            $rawBranch = !empty($payload['branch_id']) ? (int)$payload['branch_id'] : null;
+            [$brId, $pStore] = self::resolveBranchAndStore($pdo, $isP, $rawStore, $rawBranch, $parentId);
 
             $rKey = $isP ? 'partner_admin' : ($payload['role_key'] ?? 'order_manager');
             $hasPhone = array_key_exists('phone', $payload);
             $phone = $hasPhone ? trim((string)$payload['phone']) : null;
-            $parentId = ($isP === 1) ? null : (!empty($payload['parent_employee_id']) ? (int)$payload['parent_employee_id'] : null);
 
             $params = ['name' => $payload['name'], 'email' => $payload['email'], 'rid' => $payload['role_id'], 'rkey' => $rKey, 'is_p' => $isP, 'share' => $share, 'pstore' => $pStore, 'brid' => $brId, 'parent_id' => $parentId, 'id' => $empId, 'tid' => $tenantId];
             $pwdSql = '';

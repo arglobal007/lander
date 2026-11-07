@@ -1,3 +1,21 @@
+## [3.845.0] - 2026-11-07
+
+### Franchise Partner Sub-Staff Delegation & Auto-Branch Binding Architecture (Phase 616)
+- **Auto-Branch & Parent Partner Binding (employee_action_handler.php & employee_admin_service.php)**:
+  - Implemented automated team hierarchy locking: When a Franchise Partner creates a sub-staff member, the employee is automatically and immutably bound to the partner's ID (parent_employee_id), branch (ranch_id = 71), and courier pickup store (pathao_store_id = 499113).
+- **Partner Modal Optimization (employee_modals.php & dmin_employees.js)**:
+  - Replaced the redundant parent dropdown with an auto-locked team badge: কোঠুরাকান্দি ব্রাঞ্চ (রানা হামিদ).
+  - Hidden franchise partner creation toggles for non-owners, restricting partners to hiring operational branch staff.
+  - Hardened JavaScript modal reset and population logic against accidental parent ID resets.
+- **Controller-Level IDOR Security Guards (employee_action_handler.php)**:
+  - Enforced strict authorization checks preventing partners from modifying or deleting employees outside their own branch team.
+- **Scoped Facebook Page Delegation (employees.php)**:
+  - Filtered available Facebook Pages to only those assigned to the active partner, enabling safe delegation to branch sub-staff.
+- **Fixed Live Sub-Staff Binding**:
+  - Linked recently created RONI HAMID (ID 74) directly to Rana Hamid (parent 19, branch 71, store 499113), making him instantly visible in the partner's staff table.
+- **FAANG Modular Rule 3 Compliance**:
+  - All modified files remain strictly <= 300 lines (employees.php: 146, employee_action_handler.php: 222, employee_admin_service.php: 283, employee_modals.php: 299, admin_employees.js: 290).
+
 ## [3.844.0] - 2026-11-07
 
 ### Multi-Tenant Workspace Branding & Franchise Branch Identity Architecture (Phase 615)

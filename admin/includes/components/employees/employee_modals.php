@@ -91,22 +91,37 @@ declare(strict_types=1);
                 </div>
 
                 <!-- Parent Partner Team Hierarchy Selector -->
+                <?php if (!empty($isPartnerUser)): ?>
+                <div class="rounded-xl border border-indigo-200 bg-indigo-50/70 p-3 flex items-center justify-between shadow-2xs">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs shadow-xs">
+                            <i class="fa-solid fa-store"></i>
+                        </span>
+                        <div>
+                            <span class="text-xs font-black text-indigo-950">টিম ও ব্রাঞ্চ অ্যাসাইনমেন্ট</span>
+                            <p class="text-[11px] font-bold text-indigo-700">কোঠুরাকান্দি ব্রাঞ্চ (<?= htmlspecialchars($currentAdmin['name'] ?? 'পার্টনার') ?>)</p>
+                        </div>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-200 text-indigo-900 border border-indigo-300">টিম মেম্বার</span>
+                </div>
+                <input type="hidden" name="parent_employee_id" id="employeeParentPartner" value="<?= (int)$partnerScopeId ?>">
+                <?php else: ?>
                 <div id="parentPartnerGroup">
                     <label for="employeeParentPartner" class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
                         <i class="fa-solid fa-users text-purple-600"></i> মূল পার্টনার / টিম (Parent Partner Team)
                     </label>
                     <select id="employeeParentPartner" name="parent_employee_id" class="mt-1 w-full rounded-xl border border-stone-300 px-3.5 py-2 text-xs font-bold focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-200 bg-white">
                         <option value="">-- কোনো পার্টনারের অধীনে নয় (সরাসরি ওনার) --</option>
-                        <?php if (!empty($employees)): ?>
-                            <?php foreach ($employees as $ep): ?>
-                                <?php if (!empty($ep['is_partner'])): ?>
-                                    <option value="<?= (int)$ep['id'] ?>"><?= htmlspecialchars($ep['name'], ENT_QUOTES, 'UTF-8') ?> (<?= (float)$ep['profit_share_pct'] ?>% পার্টনার)</option>
-                                <?php endif; ?>
-                            <?php endforeach; ?>
-                        <?php endif; ?>
+                        <?php
+                        $allPartners = $pdo->query("SELECT id, name, profit_share_pct FROM employees WHERE is_partner = 1 AND tenant_id = " . (int)$currTid)->fetchAll(PDO::FETCH_ASSOC) ?: [];
+                        foreach ($allPartners as $ep): ?>
+                            <option value="<?= (int)$ep['id'] ?>"><?= htmlspecialchars($ep['name'], ENT_QUOTES, 'UTF-8') ?> (<?= (float)$ep['profit_share_pct'] ?>% পার্টনার)</option>
+                        <?php endforeach; ?>
                     </select>
                 </div>
+                <?php endif; ?>
 
+                <?php if (empty($isPartnerUser)): ?>
                 <!-- Franchise Partner Toggle & Deal Settings -->
                 <div class="rounded-2xl border border-amber-200 bg-amber-50/40 p-3 sm:p-3.5 space-y-2.5">
                     <label class="flex items-center justify-between cursor-pointer select-none">

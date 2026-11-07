@@ -73,7 +73,7 @@
         if ($('employeeIsPartner')) $('employeeIsPartner').checked = false;
         if ($('employeeProfitShare')) $('employeeProfitShare').value = '50.0';
         if ($('employeePathaoStore')) $('employeePathaoStore').value = '';
-        if ($('employeeParentPartner')) $('employeeParentPartner').value = '';
+        if ($('employeeParentPartner') && $('employeeParentPartner').tagName === 'SELECT') $('employeeParentPartner').value = '';
         document.querySelectorAll('.partner-prod-cb').forEach(cb => { cb.checked = false; });
         if ($('lpSearchInput')) $('lpSearchInput').value = '';
         lpCheckboxes().forEach(cb => { cb.checked = false; });
@@ -125,7 +125,7 @@
                 $('parentPartnerGroup')?.classList.toggle('hidden', isP);
                 if ($('employeeProfitShare') && btn.dataset.profitShare) $('employeeProfitShare').value = parseFloat(btn.dataset.profitShare);
                 if ($('employeePathaoStore') && btn.dataset.pathaoStore) $('employeePathaoStore').value = btn.dataset.pathaoStore;
-                if ($('employeeParentPartner')) $('employeeParentPartner').value = isP ? '' : (btn.dataset.parentPartnerId || '');
+                if ($('employeeParentPartner') && $('employeeParentPartner').tagName === 'SELECT') $('employeeParentPartner').value = isP ? '' : (btn.dataset.parentPartnerId || '');
             }
             openModal(modal);
 
@@ -146,7 +146,7 @@
                         $('parentPartnerGroup')?.classList.toggle('hidden', isP);
                         if ($('employeeProfitShare')) $('employeeProfitShare').value = parseFloat(payload.employee.profit_share_pct || 50.0);
                         if ($('employeePathaoStore')) $('employeePathaoStore').value = payload.employee.pathao_store_id || '';
-                        if ($('employeeParentPartner')) $('employeeParentPartner').value = isP ? '' : (payload.employee.parent_employee_id || '');
+                        if ($('employeeParentPartner') && $('employeeParentPartner').tagName === 'SELECT') $('employeeParentPartner').value = isP ? '' : (payload.employee.parent_employee_id || '');
                     }
                     const activeIds = (payload.landing_page_ids || []).map(id => parseInt(id, 10));
                     lpCheckboxes().forEach(cb => { cb.checked = activeIds.includes(parseInt(cb.value, 10)); });
