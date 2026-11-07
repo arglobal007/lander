@@ -43,11 +43,16 @@ const CourierHubRenderer = (() => {
             const isConf = (p.status || '').toLowerCase() === 'processing' || (p.status || '').toLowerCase() === 'confirmed';
             const statusBadge = isConf ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-extrabold text-[10px]">কনফার্ম (রেডি)</span>' : '<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-bold text-[10px]">পেন্ডিং (কনফার্ম বাকি)</span>';
 
+            const rawNote = String(p.notes || '').trim();
+            const cleanNote = rawNote.replace(/\[(?:Auto-Reconciled|WhatsApp).*?\]/gi, '').trim();
+            const isUrgent = /(?:urgent|জরুরি|আর্জেন্ট|আজকেই|তাড়াতাড়ি)/i.test(cleanNote);
+            const noteBadge = cleanNote ? `<div class="text-[10px] ${isUrgent ? 'text-rose-900 bg-rose-50 border-rose-300' : 'text-amber-900 bg-amber-50 border-amber-200'} px-2 py-0.5 rounded-md border mt-1 max-w-xs truncate" title="${esc(cleanNote)}">${isUrgent ? '<span class="font-black text-rose-700 mr-1"><i class="fa-solid fa-bell animate-bounce text-[9px]"></i> আর্জেন্ট:</span>' : '<i class="fa-regular fa-note-sticky text-amber-600 mr-1 text-[9px]"></i>'}${esc(cleanNote)}</div>` : '';
+
             return `<tr class="hover:bg-orange-50/40 transition">
                 <td class="p-3 text-center"><label for="hub-order-select-${id}" class="sr-only">অর্ডার #${esc(p.order_number || id)} নির্বাচন</label><input type="checkbox" id="hub-order-select-${id}" name="hub_orders[]" value="${id}" data-id="${id}" aria-label="অর্ডার #${esc(p.order_number || id)} নির্বাচন" ${selectedIds && selectedIds.has(id)?'checked':''} onchange="CourierHub.toggleRow(${id}, this.checked)" class="w-4 h-4 rounded text-orange-600"></td>
                 <td class="p-3"><div class="font-extrabold text-slate-900 flex items-center flex-wrap">#${esc(p.order_number || p.id)}${branchBadge}${empBadge}${chanBadge}</div><div class="text-[11px] text-slate-400">${esc(p.order_date || '')}</div></td>
                 <td class="p-3"><div class="font-bold text-slate-800">${esc(p.customer_name)}</div><div class="font-mono text-indigo-700 font-semibold">${esc(p.customer_phone)}</div><div class="text-[11px] text-slate-500 max-w-xs truncate">${esc(p.shipping_address)}</div></td>
-                <td class="p-3"><div class="font-semibold text-slate-800 max-w-xs">${esc(p.items_summary || 'পণ্য')}</div><div class="text-[10px] text-slate-500 font-bold mt-0.5">মোট পিস: ${Number(p.total_pieces || 1)}</div></td>
+                <td class="p-3"><div class="font-semibold text-slate-800 max-w-xs">${esc(p.items_summary || 'পণ্য')}</div><div class="text-[10px] text-slate-500 font-bold mt-0.5">মোট পিস: ${Number(p.total_pieces || 1)}</div>${noteBadge}</td>
                 <td class="p-3 font-black text-slate-900 text-sm">৳${fmt(p.total_amount)}</td>
                 <td class="p-3">${provBadge}${cidHtml}</td>
                 <td class="p-3 space-y-1"><div>${statusBadge}</div><div>${printed}</div></td>

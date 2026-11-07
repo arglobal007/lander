@@ -117,7 +117,7 @@ class CourierHubQueryService
         }
 
         $whereSql = implode(' AND ', $where);
-        $sql = "SELECT o.id, o.order_number, o.customer_name, o.customer_phone, o.shipping_address,
+        $sql = "SELECT o.id, o.order_number, o.customer_name, o.customer_phone, o.shipping_address, o.notes,
                        o.total_amount, o.status, o.order_date, o.courier_provider, o.consignment_id,
                        o.courier_tracking_code, o.courier_status, o.courier_fee, o.dispatched_at,
                        o.label_printed_at, o.courier_rate, o.trust_badge, o.branch_id,

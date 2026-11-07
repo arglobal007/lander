@@ -109,8 +109,11 @@ const CourierHubBreakdown = (() => {
                 <button type="button" onclick="CourierHubBreakdown.pushGroup('${type}', '${esc(item.name)}', 'steadfast')" class="py-1.5 px-2.5 rounded-xl text-[10px] font-black bg-emerald-600 hover:bg-emerald-700 text-white transition flex items-center gap-1 shadow-2xs active:scale-95" title="এই ${type === 'employee' ? 'এমপ্লয়ির' : 'সোর্সের'} ${item.unbooked}টি পার্সেল Steadfast-এ বুকিং দিন">
                     <i class="fa-solid fa-truck-fast"></i> বুক (${item.unbooked})
                 </button>` : ''}
-                <button type="button" onclick="CourierHubBreakdown.printGroup('${type}', '${esc(item.name)}')" class="py-1.5 px-2.5 rounded-xl text-[10px] font-black bg-indigo-600 hover:bg-indigo-700 text-white transition flex items-center gap-1 shadow-2xs active:scale-95" title="এই ${type === 'employee' ? 'এমপ্লয়ির' : 'সোর্সের'} সব পার্সেল ১২-পিস স্টিকার প্রিন্ট করুন">
+                <button type="button" onclick="CourierHubBreakdown.printGroup('${type}', '${esc(item.name)}')" class="py-1.5 px-2 rounded-xl text-[10px] font-black bg-indigo-600 hover:bg-indigo-700 text-white transition flex items-center gap-1 shadow-2xs active:scale-95" title="এই ${type === 'employee' ? 'এমপ্লয়ির' : 'সোর্সের'} সব পার্সেল ১২-পিস স্টিকার প্রিন্ট করুন">
                     <i class="fa-solid fa-print"></i> প্রিন্ট
+                </button>
+                <button type="button" onclick="CourierHubBreakdown.manifestGroup('${type}', '${esc(item.name)}')" class="py-1.5 px-2 rounded-xl text-[10px] font-black bg-teal-600 hover:bg-teal-700 text-white transition flex items-center gap-1 shadow-2xs active:scale-95" title="এই ${type === 'employee' ? 'এমপ্লয়ির' : 'সোর্সের'} পার্সেলগুলোর ওয়্যারহাউজ চালান ও হ্যান্ডওভার শিট ওপেন করুন">
+                    <i class="fa-solid fa-file-invoice"></i> চালান
                 </button>
             </div>
         </div>`;
@@ -260,6 +263,13 @@ const CourierHubBreakdown = (() => {
         window.CourierHubHelpers?.printLabels(groupParcels, layout);
     }
 
+    function manifestGroup(type, name) {
+        const groupParcels = parcelsCache.filter(p => matchGroup(p, type, name));
+        if (!groupParcels.length) return alert(`${name}-এর কোনো পার্সেল পাওয়া যায়নি!`);
+        const ids = groupParcels.map(p => Number(p.id)).filter(Boolean).join(',');
+        window.open(`print_manifest.php?ids=${ids}`, '_blank');
+    }
+
     return {
         render,
         switchView,
@@ -268,6 +278,7 @@ const CourierHubBreakdown = (() => {
         filterParcels,
         pushGroup,
         printGroup,
+        manifestGroup,
         getActiveFilter: () => activeFilter,
         getActiveView: () => activeView
     };

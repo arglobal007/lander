@@ -45,6 +45,18 @@ class CourierDispatchService
 
         if (!$order) return ['success' => false, 'message' => "Order #{$orderId} not found."];
 
+        if (!empty($order['consignment_id'])) {
+            return [
+                'success' => true,
+                'already_booked' => true,
+                'order_id' => $orderId,
+                'provider' => $order['courier_provider'] ?: $provider,
+                'consignment_id' => (string)$order['consignment_id'],
+                'tracking_code' => (string)($order['courier_tracking_code'] ?? ''),
+                'message' => "অর্ডার #{$orderId} ইতিমধ্যে কুরিয়ারে বুক করা আছে (CID: {$order['consignment_id']})।"
+            ];
+        }
+
         $orderTenantId = !empty($order['tenant_id']) ? (int)$order['tenant_id'] : 1;
         $activeTenant = function_exists('baby_katha_current_tenant_id') ? baby_katha_current_tenant_id() : 1;
         if ($activeTenant > 1 && $orderTenantId !== $activeTenant) {
