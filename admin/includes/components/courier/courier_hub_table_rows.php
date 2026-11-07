@@ -60,12 +60,26 @@ if (empty($hubRows)): ?>
         </td>
         <td class="p-3">
             <div class="font-bold text-slate-800"><?= $custName ?></div>
-            <div class="font-mono text-indigo-700 font-semibold"><?= $custPhone ?></div>
-            <div class="text-[11px] text-slate-500 max-w-xs truncate"><?= $address ?></div>
+            <div class="font-mono text-indigo-700 font-semibold flex items-center gap-1.5">
+                <a href="tel:<?= $custPhone ?>" class="hover:underline"><?= $custPhone ?></a>
+                <a href="https://wa.me/88<?= preg_replace('/^0/', '', preg_replace('/[^0-9]/', '', $custPhone)) ?>" target="_blank" class="text-emerald-600 hover:text-emerald-700 text-xs" title="হোয়াটসঅ্যাপ চ্যাট"><i class="fa-brands fa-whatsapp"></i></a>
+            </div>
+            <div class="text-[11px] text-slate-500 max-w-xs truncate" title="<?= $address ?>"><?= $address ?></div>
         </td>
         <td class="p-3">
             <div class="font-semibold text-slate-800 max-w-xs"><?= $items ?></div>
             <div class="text-[10px] text-slate-500 font-bold mt-0.5">মোট পিস: <?= $pieces ?></div>
+            <?php
+            $rawNote = trim((string)($p['notes'] ?? ''));
+            $cleanNote = trim(preg_replace('/\[(?:Auto-Reconciled|WhatsApp).*?\]/i', '', $rawNote));
+            $isUrgent = (bool)preg_match('/(?:urgent|জরুরি|আর্জেন্ট|আজকেই|তাড়াতাড়ি)/ui', $cleanNote);
+            if ($cleanNote !== ''):
+            ?>
+            <div class="text-[10px] <?= $isUrgent ? 'text-rose-900 bg-rose-50 border-rose-300' : 'text-amber-900 bg-amber-50 border-amber-200' ?> px-2 py-0.5 rounded-md border mt-1 max-w-xs truncate" title="<?= htmlspecialchars($cleanNote) ?>">
+                <?php if ($isUrgent): ?><span class="font-black text-rose-700 mr-1"><i class="fa-solid fa-bell animate-bounce text-[9px]"></i> আর্জেন্ট:</span><?php else: ?><i class="fa-regular fa-note-sticky text-amber-600 mr-1 text-[9px]"></i><?php endif; ?>
+                <?= htmlspecialchars($cleanNote) ?>
+            </div>
+            <?php endif; ?>
         </td>
         <td class="p-3 font-black text-slate-900 text-sm">৳<?= $amount ?></td>
         <td class="p-3">
@@ -104,10 +118,14 @@ if (empty($hubRows)): ?>
         </td>
         <td class="p-3 text-right space-x-1.5 whitespace-nowrap">
             <?php if ($cid !== ''): ?>
+                <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 font-black text-xs" title="কনসাইনমেন্ট আইডি: <?= htmlspecialchars($cid) ?>">
+                    <i class="fa-solid fa-check-double text-emerald-600"></i> বুকড
+                </span>
                 <button type="button" onclick="CourierHub.sendDispatchMsg(<?= $id ?>)" class="px-2 py-1.5 rounded-lg bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold text-xs shadow-sm transition active:scale-95" title="কাস্টমারকে WhatsApp ট্র্যাকিং মেসেজ পাঠান"><i class="fa-brands fa-whatsapp text-sm"></i></button>
+            <?php else: ?>
+                <button type="button" onclick="CourierHub.pushSingle(<?= $id ?>, 'steadfast')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-sm transition active:scale-95" title="Steadfast কুরিয়ারে বুকিং দিন">Steadfast</button>
+                <button type="button" onclick="CourierHub.pushSingle(<?= $id ?>, 'pathao')" class="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-black text-xs shadow-sm transition active:scale-95" title="Pathao কুরিয়ারে বুকিং দিন">Pathao</button>
             <?php endif; ?>
-            <button type="button" onclick="CourierHub.pushSingle(<?= $id ?>, 'steadfast')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-sm transition active:scale-95" title="Steadfast কুরিয়ারে বুকিং দিন">Steadfast</button>
-            <button type="button" onclick="CourierHub.pushSingle(<?= $id ?>, 'pathao')" class="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-black text-xs shadow-sm transition active:scale-95" title="Pathao কুরিয়ারে বুকিং দিন">Pathao</button>
             <a href="invoice.php?id=<?= $id ?>" target="_blank" class="inline-block px-2 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs" title="ইনভয়েস প্রিন্ট"><i class="fa-solid fa-file-invoice"></i></a>
         </td>
     </tr>

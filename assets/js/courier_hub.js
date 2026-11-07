@@ -6,13 +6,13 @@
  * @version 3.816.0
  */
 const CourierHub = (() => {
-    let activeTab = 'dispatch_queue', parcels = [], logs = [], selectedIds = new Set(), debounceTimer = null, statusFilter = 'confirmed', dateFilter = '', cohortFilter = 'fresh_48h', limitCount = 150;
+    let activeTab = 'dispatch_queue', parcels = [], logs = [], selectedIds = new Set(), debounceTimer = null, statusFilter = 'confirmed', dateFilter = '', cohortFilter = 'fresh_48h', geoZoneFilter = 'all', limitCount = 150;
     const cache = new Map();
     const fmt = (n) => Number(n || 0).toLocaleString('en-IN');
     const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-    function getCacheKey(tab, status, date, prov, branch, search, cohort, limit) {
-        return `${tab}|${status}|${date}|${prov}|${branch}|${search}|${cohort}|${limit}`;
+    function getCacheKey(tab, status, date, prov, branch, search, cohort, geo, limit) {
+        return `${tab}|${status}|${date}|${prov}|${branch}|${search}|${cohort}|${geo}|${limit}`;
     }
 
     async function reload(force = false) {
@@ -20,7 +20,7 @@ const CourierHub = (() => {
         const branchId = document.getElementById('hub-branch-filter')?.value || '';
         const search = document.getElementById('hub-search-input')?.value || '';
         const tbody = document.getElementById('hub-parcels-tbody');
-        const key = getCacheKey(activeTab, statusFilter, dateFilter, provider, branchId, search, cohortFilter, limitCount);
+        const key = getCacheKey(activeTab, statusFilter, dateFilter, provider, branchId, search, cohortFilter, geoZoneFilter, limitCount);
 
         // 1. Instant Cache Hit (0ms zero-wait hydration)
         if (!force && cache.has(key)) {
@@ -50,7 +50,7 @@ const CourierHub = (() => {
             const res = await fetch('api_courier_hub.php', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ action: 'list', tab: activeTab, provider, branch_id: branchId, search, status_filter: statusFilter, date_filter: dateFilter, cohort: cohortFilter, limit: limitCount })
+                body: JSON.stringify({ action: 'list', tab: activeTab, provider, branch_id: branchId, search, status_filter: statusFilter, date_filter: dateFilter, cohort: cohortFilter, geo_zone: geoZoneFilter, limit: limitCount })
             });
             const data = await res.json();
             if (!data.success) throw new Error(data.message || 'Failed to load');
@@ -90,7 +90,12 @@ const CourierHub = (() => {
         const panelMap = { manual_entry: 'hub-manual-panel', tracking: 'hub-tracking-panel', api_tester: 'hub-tester-panel', ledger: 'hub-ledger-panel' };
         ['hub-parcels-panel', 'hub-actions-bar', 'hub-manual-panel', 'hub-tracking-panel', 'hub-tester-panel', 'hub-ledger-panel'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
         if (panelMap[tab]) { document.getElementById(panelMap[tab])?.classList.remove('hidden'); }
-        else { document.getElementById('hub-parcels-panel')?.classList.remove('hidden'); document.getElementById('hub-actions-bar')?.classList.remove('hidden'); reload(); }
+        else {
+            document.getElementById('hub-parcels-panel')?.classList.remove('hidden');
+            document.getElementById('hub-actions-bar')?.classList.remove('hidden');
+            document.querySelectorAll('.hub-booking-action').forEach(el => el.classList.toggle('hidden', tab !== 'dispatch_queue'));
+            reload();
+        }
     }
 
     function filterByProvider(prov) {
@@ -102,10 +107,8 @@ const CourierHub = (() => {
     function renderSummary(s) {
         if (window.CourierHubRenderer) CourierHubRenderer.renderSummary(s);
         const map = { 'ready': s.ready_count, 'fresh': s.fresh_count, 'backlog': s.backlog_count, 'dhaka': s.dhaka_count, 'outside': s.outside_dhaka_count };
-        Object.entries(map).forEach(([k, v]) => {
-            const el = document.getElementById(`hub-telemetry-${k}`);
-            if (el && v !== undefined) el.textContent = fmt(v);
-        });
+        Object.entries(map).forEach(([k, v]) => { const el = document.getElementById(`hub-telemetry-${k}`); if (el && v !== undefined) el.textContent = fmt(v); });
+        const elNew = document.getElementById('hub-pill-new-count'); if (elNew && s.new_count !== undefined) elNew.textContent = fmt(s.new_count);
     }
 
     function renderTable() {
@@ -247,7 +250,7 @@ const CourierHub = (() => {
         const initData = window.__INITIAL_COURIER_DATA__;
         if (initData && Array.isArray(initData.parcels)) {
             parcels = initData.parcels;
-            const initKey = getCacheKey('dispatch_queue', 'confirmed', '', 'all', '', '', 'fresh_48h', 150);
+            const initKey = getCacheKey('dispatch_queue', 'confirmed', '', 'all', '', '', 'fresh_48h', 'all', 150);
             cache.set(initKey, { parcels, logs: [], summary: initData.summary || {} });
             renderSummary(initData.summary || {});
             window.CourierHubBreakdown?.render('hub-breakdown-container', parcels, () => {
@@ -259,13 +262,9 @@ const CourierHub = (() => {
             reload();
         }
 
-        if (window.OrderSyncBus) {
-            window.OrderSyncBus.subscribe(() => { cache.clear(); debouncedReload(); });
-        }
+        if (window.OrderSyncBus) window.OrderSyncBus.subscribe(() => { cache.clear(); debouncedReload(); });
         document.addEventListener('click', (e) => {
-            if (!e.target.closest('#hub-print-dropdown')) {
-                document.getElementById('hub-print-menu')?.classList.add('hidden');
-            }
+            if (!e.target.closest('#hub-print-dropdown')) document.getElementById('hub-print-menu')?.classList.add('hidden');
         });
     });
 
@@ -274,6 +273,7 @@ const CourierHub = (() => {
         pushSingle, pushSelected, pushSpecificOrders, pushSmartAutoRoute, attachCid, syncSelectedStatus,
         setStatusFilter, setDateFilter, setLimit: (l) => { limitCount = Number(l) || 150; reload(true); },
         setCohortFilter: (c) => { cohortFilter = c; reload(true); },
+        setGeoZoneFilter: (g) => { geoZoneFilter = g; reload(true); },
         printLabels: (layout = '15') => {
             CourierHubHelpers.printLabels(getEffectiveList(), layout);
             setTimeout(() => reload(true), 1000);

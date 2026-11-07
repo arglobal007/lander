@@ -23,7 +23,7 @@ class CourierHubQueryService
                 'ready_count' => 0, 'ready_cod' => 0.0, 'transit_count' => 0, 'transit_cod' => 0.0,
                 'delivered_count' => 0, 'delivered_cod' => 0.0, 'returned_count' => 0, 'returned_cod' => 0.0,
                 'courier_fees' => 0.0, 'net_receivable' => 0.0, 'printed_count' => 0,
-                'steadfast_count' => 0, 'pathao_count' => 0,
+                'steadfast_count' => 0, 'pathao_count' => 0, 'new_count' => 0,
                 'fresh_count' => 0, 'backlog_count' => 0, 'dhaka_count' => 0, 'outside_dhaka_count' => 0,
             ];
 
@@ -35,18 +35,19 @@ class CourierHubQueryService
                             SUM(CASE WHEN LOWER(status) IN ('courier','shipped','assigned_for_delivery') THEN total_amount ELSE 0 END) AS transit_cod,
                             SUM(CASE WHEN LOWER(status) = 'delivered' THEN 1 ELSE 0 END) AS delivered_count,
                             SUM(CASE WHEN LOWER(status) = 'delivered' THEN total_amount ELSE 0 END) AS delivered_cod,
-                            SUM(CASE WHEN LOWER(status) IN ('returned','canceled','return_received') THEN 1 ELSE 0 END) AS returned_count,
-                            SUM(CASE WHEN LOWER(status) IN ('returned','canceled','return_received') THEN total_amount ELSE 0 END) AS returned_cod,
+                            SUM(CASE WHEN LOWER(status) IN ('returned','canceled','cancelled','return_received') THEN 1 ELSE 0 END) AS returned_count,
+                            SUM(CASE WHEN LOWER(status) IN ('returned','canceled','cancelled','return_received') THEN total_amount ELSE 0 END) AS returned_cod,
                             SUM(CASE WHEN LOWER(status) IN ('delivered','returned') THEN COALESCE(courier_fee, 0) ELSE 0 END) AS total_fees,
                             SUM(CASE WHEN label_printed_at IS NOT NULL THEN 1 ELSE 0 END) AS printed_count,
                             SUM(CASE WHEN LOWER(COALESCE(courier_provider,'')) = 'steadfast' THEN 1 ELSE 0 END) AS steadfast_count,
                             SUM(CASE WHEN LOWER(COALESCE(courier_provider,'')) = 'pathao' THEN 1 ELSE 0 END) AS pathao_count,
+                            SUM(CASE WHEN LOWER(status) IN ('new','pending') THEN 1 ELSE 0 END) AS new_count,
                             SUM(CASE WHEN LOWER(status) IN ('processing','confirmed') AND order_date >= DATE_SUB(NOW(), INTERVAL 72 HOUR) THEN 1 ELSE 0 END) AS fresh_count,
                             SUM(CASE WHEN LOWER(status) IN ('processing','confirmed') AND order_date < DATE_SUB(NOW(), INTERVAL 72 HOUR) THEN 1 ELSE 0 END) AS backlog_count,
                             SUM(CASE WHEN LOWER(status) IN ('processing','confirmed') AND (shipping_address LIKE '%ঢাকা%' OR shipping_address LIKE '%dhaka%') THEN 1 ELSE 0 END) AS dhaka_count
                         FROM orders WHERE deleted_at IS NULL" . $tenantClause;
                 $row = $pdo->query($sql)->fetch(PDO::FETCH_ASSOC) ?: [];
-                foreach (['ready_count', 'transit_count', 'delivered_count', 'returned_count', 'printed_count', 'steadfast_count', 'pathao_count', 'fresh_count', 'backlog_count', 'dhaka_count'] as $k) {
+                foreach (['ready_count', 'transit_count', 'delivered_count', 'returned_count', 'printed_count', 'steadfast_count', 'pathao_count', 'new_count', 'fresh_count', 'backlog_count', 'dhaka_count'] as $k) {
                     $summary[$k] = (int)($row[$k] ?? 0);
                 }
                 $summary['outside_dhaka_count'] = max(0, $summary['ready_count'] - $summary['dhaka_count']);
@@ -88,12 +89,14 @@ class CourierHubQueryService
         $tabMap = [
             'dispatch_queue' => ($statusFilter === 'confirmed' || $statusFilter === 'processing')
                 ? "LOWER(o.status) IN ('processing', 'confirmed')"
-                : ($statusFilter === 'pending'
-                    ? "LOWER(o.status) = 'pending'"
-                    : "LOWER(o.status) IN ('processing', 'confirmed', 'pending')"),
+                : ($statusFilter === 'pending' || $statusFilter === 'new'
+                    ? "LOWER(o.status) IN ('pending', 'new')"
+                    : ($statusFilter === 'all'
+                        ? "LOWER(o.status) IN ('processing', 'confirmed', 'pending', 'new')"
+                        : "LOWER(o.status) IN ('processing', 'confirmed')")),
             'in_transit'     => "LOWER(o.status) IN ('courier', 'shipped', 'assigned_for_delivery')",
             'delivered'      => "LOWER(o.status) = 'delivered'",
-            'returned'       => "LOWER(o.status) IN ('returned', 'canceled', 'return_received')"
+            'returned'       => "LOWER(o.status) IN ('returned', 'canceled', 'cancelled', 'return_received')"
         ];
         $where[] = $tabMap[$tab] ?? "LOWER(o.status) IN ('processing', 'confirmed', 'pending', 'courier', 'shipped', 'delivered', 'returned')";
 

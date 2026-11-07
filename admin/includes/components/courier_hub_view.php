@@ -166,7 +166,7 @@ $hubReturnedCod = number_format((float)($hubSummary['returned_cod'] ?? 0));
                     <i class="fa-solid fa-calendar-day text-orange-500"></i> আজকের কনফার্ম অর্ডার
                 </button>
                 <button type="button" onclick="CourierHub.setStatusFilter('new')" data-status="new" class="hub-status-pill px-3 py-1.5 rounded-xl text-xs font-bold transition bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 flex items-center gap-1.5">
-                    <i class="fa-solid fa-clock text-amber-500"></i> নিউ অর্ডার (কনফার্ম বাকি)
+                    <i class="fa-solid fa-clock text-amber-500"></i> নিউ অর্ডার (কনফার্ম বাকি) <span id="hub-pill-new-count" class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-black text-[10px]"><?= $hubSummary['new_count'] ?? 0 ?></span>
                 </button>
                 <button type="button" onclick="CourierHub.setStatusFilter('all')" data-status="all" class="hub-status-pill px-3 py-1.5 rounded-xl text-xs font-bold transition bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 flex items-center gap-1.5">
                     <i class="fa-solid fa-list-check text-slate-500"></i> সকল অর্ডার
@@ -180,20 +180,24 @@ $hubReturnedCod = number_format((float)($hubSummary['returned_cod'] ?? 0));
                 <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-orange-600 font-black text-white text-[11px]">
                     <i class="fa-solid fa-satellite-dish animate-pulse"></i> কিউ
                 </span>
-                <span class="font-extrabold text-slate-200">
+                <span onclick="CourierHub.setCohortFilter('all'); CourierHub.setGeoZoneFilter('all')" class="font-extrabold text-slate-200 cursor-pointer hover:text-amber-400 transition" title="সব প্রস্তুত অর্ডার দেখুন">
                     মোট প্রস্তুত: <strong id="hub-telemetry-ready" class="text-amber-400 font-black"><?= $hubReadyCount ?></strong>টি
                 </span>
                 <span class="text-slate-600">|</span>
-                <span class="text-emerald-300 font-bold">
+                <span onclick="CourierHub.setCohortFilter('fresh_48h')" class="text-emerald-300 font-bold cursor-pointer hover:underline" title="ক্লিক করে তাজা ব্যাচ (৭২ ঘণ্টার অর্ডার) ফিল্টার করুন">
                     ⚡ তাজা ব্যাচ: <strong id="hub-telemetry-fresh" class="text-emerald-400 font-black"><?= $hubSummary['fresh_count'] ?? 0 ?></strong>টি
                 </span>
                 <span class="text-slate-600">|</span>
-                <span class="text-slate-400 font-bold">
+                <span onclick="CourierHub.setCohortFilter('backlog')" class="text-slate-400 font-bold cursor-pointer hover:underline" title="ক্লিক করে পুরোনো ব্যাকলগ ফিল্টার করুন">
                     ⏳ ব্যাকলগ: <strong id="hub-telemetry-backlog" class="text-slate-300 font-black"><?= $hubSummary['backlog_count'] ?? 0 ?></strong>টি
                 </span>
                 <span class="text-slate-600">|</span>
-                <span class="text-cyan-300 font-bold">
-                    📍 ঢাকা: <strong id="hub-telemetry-dhaka" class="text-cyan-400 font-black"><?= $hubSummary['dhaka_count'] ?? 0 ?></strong> | বাইরে: <strong id="hub-telemetry-outside" class="text-cyan-400 font-black"><?= $hubSummary['outside_dhaka_count'] ?? 0 ?></strong>
+                <span onclick="CourierHub.setGeoZoneFilter('dhaka')" class="text-cyan-300 font-bold cursor-pointer hover:underline" title="ক্লিক করে ঢাকা সিটির অর্ডার ফিল্টার করুন">
+                    📍 ঢাকা: <strong id="hub-telemetry-dhaka" class="text-cyan-400 font-black"><?= $hubSummary['dhaka_count'] ?? 0 ?></strong>
+                </span>
+                <span class="text-slate-600">|</span>
+                <span onclick="CourierHub.setGeoZoneFilter('outside_dhaka')" class="text-cyan-300 font-bold cursor-pointer hover:underline" title="ক্লিক করে ঢাকার বাইরের অর্ডার ফিল্টার করুন">
+                    বাইরে: <strong id="hub-telemetry-outside" class="text-cyan-400 font-black"><?= $hubSummary['outside_dhaka_count'] ?? 0 ?></strong>
                 </span>
             </div>
             <div class="flex items-center gap-2">
@@ -220,13 +224,13 @@ $hubReturnedCod = number_format((float)($hubSummary['returned_cod'] ?? 0));
             </div>
             <div class="flex flex-wrap items-center gap-2">
                 <!-- Clean Action Buttons -->
-                <button type="button" onclick="CourierHub.pushSmartAutoRoute()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white text-xs font-black shadow-sm transition active:scale-95" title="ঢাকা পার্সেল Pathao এবং ঢাকার বাইরেরগুলো Steadfast-এ অটো বুকিং দিন">
+                <button type="button" onclick="CourierHub.pushSmartAutoRoute()" class="hub-booking-action inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white text-xs font-black shadow-sm transition active:scale-95" title="ঢাকা পার্সেল Pathao এবং ঢাকার বাইরেরগুলো Steadfast-এ অটো বুকিং দিন">
                     <i class="fa-solid fa-bolt-lightning text-amber-300"></i> অটো-রাউট বুকিং
                 </button>
-                <button type="button" onclick="CourierHub.pushSelected('steadfast')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow-sm transition active:scale-95" title="সিলেক্ট করা পার্সেল Steadfast কুরিয়ারে বুকিং দিন">
+                <button type="button" onclick="CourierHub.pushSelected('steadfast')" class="hub-booking-action inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow-sm transition active:scale-95" title="সিলেক্ট করা পার্সেল Steadfast কুরিয়ারে বুকিং দিন">
                     <i class="fa-solid fa-truck-fast"></i> Steadfast বুকিং
                 </button>
-                <button type="button" onclick="CourierHub.openPathaoModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black shadow-sm transition active:scale-95" title="সিলেক্ট করা পার্সেল Pathao কুরিয়ারে বুকিং দিন">
+                <button type="button" onclick="CourierHub.openPathaoModal()" class="hub-booking-action inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black shadow-sm transition active:scale-95" title="সিলেক্ট করা পার্সেল Pathao কুরিয়ারে বুকিং দিন">
                     <i class="fa-solid fa-motorcycle"></i> Pathao বুকিং
                 </button>
                 <button type="button" onclick="CourierHub.exportPackingCsv()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm transition active:scale-95" title="প্যাকারের জন্য এক্সেল/সিএসভি ফাইল ডাউনলোড করুন (প্রিন্ট ছাড়া)">
