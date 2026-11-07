@@ -42,24 +42,28 @@ final class CourierHubSnapshotService
             $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
             if (!empty($row['summary_payload'])) {
-                $summary = json_decode((string)$row['summary_payload'], true);
-                $parcels = json_decode((string)($row['parcels_payload'] ?? '[]'), true);
-                if (is_array($summary) && is_array($parcels)) {
-                    return [
-                        'summary'    => $summary,
-                        'parcels'    => $parcels,
-                        'updated_at' => $row['updated_at'],
-                        'is_cached'  => true,
-                    ];
+                $updTs = strtotime((string)($row['updated_at'] ?? ''));
+                // 120s TTL: Auto-expire and rebuild fresh if snapshot is older than 2 minutes
+                if ($updTs > 0 && (time() - $updTs) < 120) {
+                    $summary = json_decode((string)$row['summary_payload'], true);
+                    $parcels = json_decode((string)($row['parcels_payload'] ?? '[]'), true);
+                    if (is_array($summary) && is_array($parcels)) {
+                        return [
+                            'summary'    => $summary,
+                            'parcels'    => $parcels,
+                            'updated_at' => $row['updated_at'],
+                            'is_cached'  => true,
+                        ];
+                    }
                 }
             }
         } catch (Throwable $e) {
             error_log('[CourierHubSnapshotService::getSnapshot DB] ' . $e->getMessage());
         }
 
-        // File-based transient backup
+        // File-based transient backup (with 120s TTL)
         $cacheFile = dirname(__DIR__, 2) . '/storage/cache/courier_hub_snapshot_' . $tenantId . '.json';
-        if (file_exists($cacheFile)) {
+        if (file_exists($cacheFile) && (time() - filemtime($cacheFile)) < 120) {
             $fileData = json_decode((string)@file_get_contents($cacheFile), true);
             if (is_array($fileData) && isset($fileData['summary'], $fileData['parcels'])) {
                 $fileData['is_cached'] = true;
