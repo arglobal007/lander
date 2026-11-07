@@ -1,3 +1,20 @@
+## [3.844.0] - 2026-11-07
+
+### Multi-Tenant Workspace Branding & Franchise Branch Identity Architecture (Phase 615)
+- **Database Branch Identity Synchronization (usiness_branches)**:
+  - Formally updated Branch #71 to কোঠুরাকান্দি ব্রাঞ্চ on live production database for Partner Rana Hamid (#19) and Pathao Store #499113.
+- **Enterprise Workspace Context Helper (workspace_context_helper.php)**:
+  - Implemented modular, lightweight helper detecting user tier (Partner, Master Admin, Employee), branch name, partner store name, and courier store binding.
+- **Top Sidebar Identity Card (sidebar_context_card.php)**:
+  - Rendered elite brand card at the very top of Desktop Sidebar (sidebar.php) and Mobile Drawer (sidebar_mobile_drawer.php).
+  - Partner view clearly displays: ফ্র্যাঞ্চাইজি পার্টনার, কোঠুরাকান্দি ব্রাঞ্চ, স্টোর নাম, and Pathao Store ID badge.
+- **Top Navbar Header Integration (header.php)**:
+  - Placed active branch badge pill next to the main store logo and enriched viewing mode banner with branch context.
+- **Persistent Branch Name Preservation (ranch_service.php & ranchise_branch_schema.php)**:
+  - Protected Bengali branch names from being clobbered during automated Pathao sync cycles.
+- **FAANG Modular Rule 3 Compliance**:
+  - All modified files remain strictly <= 300 lines (header.php: 288, sidebar.php: 103, sidebar_mobile_drawer.php: 65, sidebar_context_card.php: 60, workspace_context_helper.php: 80).
+
 ## [3.843.0] - 2026-11-06
 
 ### Air Global BD Mini Full Synchronization Polish & Multi-Item Courier Dispatch (Phase 568)

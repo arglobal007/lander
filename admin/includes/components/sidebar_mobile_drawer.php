@@ -30,6 +30,9 @@ declare(strict_types=1);
         <button type="button" @click="sidebarOpen = false" class="text-white/80 hover:text-white p-1 rounded-lg hover:bg-white/10 transition cursor-pointer"><i class="fas fa-times text-base"></i></button>
     </div>
 
+    <!-- Workspace & Branch Context Card -->
+    <?php require_once __DIR__ . '/sidebar_context_card.php'; ?>
+
     <!-- Mobile Live Search -->
     <div class="p-3 border-b border-slate-100 bg-slate-50/80 shrink-0">
         <div class="relative">

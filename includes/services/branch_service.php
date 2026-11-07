@@ -170,7 +170,7 @@ class BranchService
 
             if ($existingId) {
                 $upd = $pdo->prepare("UPDATE `business_branches` 
-                    SET branch_name = ?, pathao_store_id = ?, address = ?, city_id = ?, zone_id = ?, hub_id = ?, steadfast_address = ?
+                    SET branch_name = IF(branch_name LIKE '%ব্রাঞ্চ%' OR partner_employee_id IS NOT NULL, branch_name, ?), pathao_store_id = ?, address = ?, city_id = ?, zone_id = ?, hub_id = ?, steadfast_address = ?
                     WHERE id = ?");
                 $upd->execute([$storeName, $storeId, $storeAddr, $cityId, $zoneId, $hubId, $storeAddr, (int)$existingId]);
             } else {

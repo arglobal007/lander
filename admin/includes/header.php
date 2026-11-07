@@ -75,6 +75,9 @@ $avatarUrl = trim((string)($adminUser['avatar_url'] ?? ''));
 $avatarUrl = ($avatarUrl !== '' && !preg_match('#^(https?:)?//#i', $avatarUrl)) ? rtrim(BASE_URL, '/') . '/' . ltrim($avatarUrl, '/') : ($avatarUrl ?: rtrim(BASE_URL, '/') . '/admin/assets/img/default-avatar.png');
 $hasAvatar = !empty($adminUser['avatar_url']); $adminInitials = lander_admin_initials($adminName);
 
+require_once __DIR__ . '/helpers/workspace_context_helper.php';
+$wsContext = baby_katha_get_workspace_context($adminUser, $pdo ?? null);
+
 require_once __DIR__ . '/helpers/admin_nav_config.php';
 $navGroups = admin_get_nav_groups($pendingOrdersBadgeCount);
 
@@ -163,10 +166,21 @@ $tenantStores = $canSwitchStores ? [
                     </div>
                 </div>
                 <?php else: ?>
-                <div class="min-w-0 flex-1 max-w-fit flex items-center">
-                    <span class="truncate block min-w-0 max-w-[140px] xs:max-w-[180px] sm:max-w-[260px] md:max-w-none text-xs sm:text-base md:text-xl font-black tracking-tight select-none">
+                <div class="min-w-0 flex-1 max-w-fit flex items-center gap-2">
+                    <span class="truncate block min-w-0 max-w-[130px] xs:max-w-[160px] sm:max-w-[220px] md:max-w-none text-xs sm:text-base md:text-xl font-black tracking-tight select-none">
                         <?= htmlspecialchars($projectName) ?>
                     </span>
+                    <?php if (!empty($wsContext['is_partner'])): ?>
+                    <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-indigo-950/70 border border-indigo-300/40 text-indigo-100 text-[11px] font-black tracking-wide shadow-xs">
+                        <i class="fa-solid fa-store text-indigo-300 text-[10px]"></i>
+                        <span><?= htmlspecialchars($wsContext['primary_name']) ?></span>
+                    </span>
+                    <?php elseif (!empty($wsContext['is_employee'])): ?>
+                    <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-sky-950/70 border border-sky-300/40 text-sky-100 text-[11px] font-black tracking-wide shadow-xs">
+                        <i class="fa-solid fa-briefcase text-sky-300 text-[10px]"></i>
+                        <span><?= htmlspecialchars($wsContext['primary_name']) ?></span>
+                    </span>
+                    <?php endif; ?>
                 </div>
                 <?php endif; ?>
             </div>
@@ -245,6 +259,11 @@ $tenantStores = $canSwitchStores ? [
                         <div class="font-extrabold tracking-tight text-white flex items-center gap-1.5">
                             <span>ভিউয়িং মোড: <strong><?= htmlspecialchars($adminName) ?></strong></span>
                             <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/20 text-white"><?= !empty($adminUser['is_partner']) ? 'ফ্র্যাঞ্চাইজি পার্টনার' : 'এমপ্লয়ি' ?></span>
+                            <?php if (!empty($wsContext['primary_name']) && ($wsContext['tier'] ?? '') !== 'owner'): ?>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-black/25 text-amber-100 border border-white/20">
+                                <?= htmlspecialchars($wsContext['primary_name']) ?>
+                            </span>
+                            <?php endif; ?>
                         </div>
                         <p class="text-[11px] text-amber-100 hidden sm:block">আপনি মাস্টার অ্যাডমিন হিসেবে এই ইউজারের ইন্টারফেস ও পারমিশন প্রিভিউ করছেন।</p>
                     </div>

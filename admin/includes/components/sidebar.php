@@ -47,6 +47,9 @@ require_once __DIR__ . '/sidebar_nav_renderer.php';
        @keydown.window="if($event.key === '/' && !['INPUT', 'TEXTAREA'].includes($event.target.tagName)) { $event.preventDefault(); $refs.menuInput.focus(); }" 
        class="bg-white border-r border-slate-200/90 w-[272px] flex-shrink-0 hidden md:flex flex-col h-full select-none shadow-xs">
     
+    <!-- Workspace & Branch Context Card -->
+    <?php require_once __DIR__ . '/sidebar_context_card.php'; ?>
+
     <!-- Instant Live Menu Search Bar with Hotkey & Expand/Collapse Toggle -->
     <div class="p-3 border-b border-slate-100 bg-slate-50/70 shrink-0">
         <div class="relative flex items-center">

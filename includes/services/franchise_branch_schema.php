@@ -86,11 +86,11 @@ class FranchiseBranchSchema
                         VALUES 
                         (1, 1, 'jashore', 'Misty Rani Shop(Jashore)', 19, 600, 67, 258728, 'বাঘারপাড়া, যশোর', 'Jashore, Bagherpara, Khajura Bazar theke 4 km vitore Bondobila Bazar', 1),
                         (2, 1, 'dhaka', 'MISTY RANI SHOP(DHAKA)', 1, 12, 2, 245334, 'উত্তরখান, কুড়িপাড়া, ঢাকা', 'Dhaka, Uttarkhan, Kuripara', 1),
-                        (65, 1, 'store_499113', 'Kintecay Shop (RANA)', 1, 14, 2, 499113, 'উত্তরখান, আটিপাড়া, ঢাকা', 'DHAKA,UTTORKHAN,ATIPARA', 1),
+                        (65, 1, 'store_499113', 'কোঠুরাকান্দি ব্রাঞ্চ', 1, 14, 2, 499113, 'উত্তরখান, আটিপাড়া, ঢাকা', 'DHAKA,UTTORKHAN,ATIPARA', 1),
                         (66, 1, 'store_243848', 'Kintecay Shop (LIMON)', 19, 115, 67, 243848, 'উত্তরখান, আটিপাড়া, ঢাকা', 'dhaka uttorkhan atipara', 1),
                         (75, 2, 'jashore', 'Misty Rani Shop(Jashore)', 19, 600, 67, 258728, 'বাঘারপাড়া, যশোর', 'Jashore, Bagherpara, Khajura Bazar theke 4 km vitore Bondobila Bazar', 1),
                         (76, 2, 'dhaka', 'MISTY RANI SHOP(DHAKA)', 1, 12, 2, 245334, 'উত্তরখান, কুড়িপাড়া, ঢাকা', 'Dhaka, Uttarkhan, Kuripara', 1),
-                        (74, 2, 'store_499113', 'Kintecay Shop (RANA)', 1, 14, 2, 499113, 'উত্তরখান, আটিপাড়া, ঢাকা', 'DHAKA,UTTORKHAN,ATIPARA', 1),
+                        (74, 2, 'store_499113', 'কোঠুরাকান্দি ব্রাঞ্চ', 1, 14, 2, 499113, 'উত্তরখান, আটিপাড়া, ঢাকা', 'DHAKA,UTTORKHAN,ATIPARA', 1),
                         (77, 2, 'store_243848', 'Kintecay Shop (LIMON)', 19, 115, 67, 243848, 'উত্তরখান, আটিপাড়া, ঢাকা', 'dhaka uttorkhan atipara', 1)
                         ON DUPLICATE KEY UPDATE 
                         `pathao_store_id` = VALUES(`pathao_store_id`),
