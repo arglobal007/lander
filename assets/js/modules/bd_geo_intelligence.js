@@ -7,13 +7,13 @@
 
 (function (root, factory) {
     if (typeof define === 'function' && define.amd) {
-        define([], factory);
+        define([], () => factory(root));
     } else if (typeof module === 'object' && module.exports) {
-        module.exports = factory();
+        module.exports = factory(typeof global !== 'undefined' ? global : root);
     } else {
-        root.BDGeoIntelligence = factory();
+        root.BDGeoIntelligence = factory(root);
     }
-}(typeof self !== 'undefined' ? self : this, function () {
+}(typeof self !== 'undefined' ? self : this, function (root) {
     'use strict';
 
     // 64 Districts with all 495 Upazilas/Thanas, key metro areas & phonetic aliases
@@ -208,6 +208,14 @@
                 return { district: '', thana: 'সদর', district_en: '', thana_en: 'Sadar', delivery_zone: 'inside', matched: false };
             }
             const clean = norm(rawText);
+            const Aliases = (typeof root !== 'undefined' && root.BDGeoAliases) ? root.BDGeoAliases : (typeof require === 'function' ? (function() { try { return require('./bd_geo_aliases.js'); } catch(e) { return null; } })() : null);
+            if (Aliases?.matchPhoneticAlias) {
+                const am = Aliases.matchPhoneticAlias(clean);
+                if (am?.dist) {
+                    const mTh = toCanonicalBnThana(am.thana || 'সদর', am.dist) || 'সদর';
+                    return { district: am.dist, thana: mTh, district_en: DIST_TO_EN[am.dist] || am.dist, thana_en: (mTh === 'সদর') ? 'Sadar' : translit(mTh), delivery_zone: (am.dist === 'ঢাকা') ? 'inside' : 'outside', matched: true };
+                }
+            }
             const distMatch = rawText.match(/(?:^|[\r\n,;|/\s])(?:জেলা|district|jela|zilla|zila|jila)(?:\s*[:：=-]|\s+)\s*([^\r\n,;|/]+)/i);
             const thanaMatch = rawText.match(/(?:^|[\r\n,;|/\s])(?:থানা|উপজেলা|thana|tana|upazila|ps)(?:\s*[:：=-]|\s+)\s*([^\r\n,;|/]+)/i);
             let explicitDist = '', explicitThana = '';
@@ -226,9 +234,7 @@
                 let foundThana = '';
                 if (explicitThana) {
                     const normET = norm(explicitThana);
-                    for (let i = 1; i < list.length; i++) {
-                        if (normET.includes(norm(list[i])) || norm(list[i]).includes(normET)) { foundThana = list[i]; break; }
-                    }
+                    for (let i = 1; i < list.length; i++) { if (normET.includes(norm(list[i])) || norm(list[i]).includes(normET)) { foundThana = list[i]; break; } }
                     if (!foundThana) foundThana = explicitThana;
                 } else {
                     for (let i = 1; i < list.length; i++) {
@@ -239,11 +245,9 @@
                 }
                 foundThana = toCanonicalBnThana(foundThana, explicitDist);
                 if (!foundThana || norm(foundThana) === norm(explicitDist)) foundThana = 'সদর';
-                const distEn = DIST_TO_EN[explicitDist] || explicitDist;
-                const thanaEn = (foundThana === 'সদর') ? 'Sadar' : translit(foundThana);
                 return {
                     district: explicitDist, thana: foundThana,
-                    district_en: distEn, thana_en: thanaEn,
+                    district_en: DIST_TO_EN[explicitDist] || explicitDist, thana_en: (foundThana === 'সদর') ? 'Sadar' : translit(foundThana),
                     delivery_zone: (explicitDist === 'ঢাকা') ? 'inside' : 'outside', matched: true
                 };
             }
@@ -255,6 +259,7 @@
                 for (let i = 1; i < list.length; i++) {
                     const kw = list[i], normKw = norm(kw);
                     if (normKw.length < 3 || distAliases.has(normKw)) continue;
+                    if (Aliases && typeof Aliases.isFalsePositiveThana === 'function' && Aliases.isFalsePositiveThana(kw, rawText)) continue;
                     if (clean.includes(normKw)) {
                         score += 25 + normKw.length;
                         if (!matchedThana || normKw.length > norm(matchedThana).length) matchedThana = kw;

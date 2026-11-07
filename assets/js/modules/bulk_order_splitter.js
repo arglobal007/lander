@@ -19,10 +19,15 @@
     const WA_SPLIT_RE = /\n?(?:\[\d{1,2}[\/\-\.]\d{1,2}(?:[\/\-\.]\d{2,4})?,?\s*\d{1,2}:\d{2}(?::\d{2})?(?:\s*[AaPp][Mm])?\]\s*[^:\n]+:\s*)/i;
     const NAME_TITLE_RE = /^(?:md\b|mr\b|mrs\b|ms\b|dr\b|এমডি|মোং|মোঃ|মো:|মো\b|মোহাম্মদ|মুহাম্মদ|নাম\s*[:：\-]|গ্রাহক\s*[:：\-]|কাস্টমার\s*[:：\-]|name\s*[:：\-]|customer\s*[:：\-])/i;
     const ORDER_NUM_RE = /^#\d{1,6}\b/i;
-    const isPhone = s => /(?:^|[^\d])(?:\+?88)?01[3-9]\d{8}(?:[^\d]|$)|(?:^|[^\d])(?:\+?৮৮)?০১[৩-৯][০-৯]{8}(?:[^\d]|$)/.test(s || '');
+    const isPhone = s => {
+        if (!s) return false;
+        if (/(?:^|[^\d])(?:\+?88)?[ \-.]?01[3-9](?:[ \-.]?\d){8}(?:[^\d]|$)/.test(s)) return true;
+        if (/(?:^|[^\d])(?:\+?৮৮)?[ \-.]?০১[৩-৯](?:[ \-.]?[০-৯]){8}(?:[^\d]|$)/.test(s)) return true;
+        return false;
+    };
     const isPrice = s => {
         if (!s || /\[[^\]]*(?:প্যাকটিকা|প্যাকেট|বক্স|packaging)[^\]]*\]/i.test(s)) return false;
-        return /(?:(?:cod\s*[:=-]?\s*)?(?:৳|tk\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\bcod\b|মূল্য|দাম)\s*[:=-]?\s*[০-৯0-9]+|[০-৯0-9]+\s*(?:৳|tk\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\/-))/i.test(s || '');
+        return /(?:(?:cod\s*[:=-]?\s*)?(?:৳|tk\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\bcod\b|মূল্য|দাম|বিল|bill|price|amount|total)\s*[:=-]?\s*[০-৯0-9]+|[০-৯0-9]+\s*(?:৳|tk\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\/-|\/(?!\d)))/i.test(s || '');
     };
     const isName = s => /^[A-Za-z\u0980-\u09FF\s.'-]{2,40}$/.test((s || '').trim()) && !isPrice(s);
 
@@ -40,7 +45,9 @@
         const s = chunk.trim();
         if (s.length < 5) return false;
         if (isPhone(s)) return true;
-        return isPrice(s) && s.length >= 20 && /[\u0980-\u09FFa-zA-Z]{3,}/.test(s);
+        if (isPrice(s) && s.length >= 15 && /[\u0980-\u09FFa-zA-Z]{3,}/.test(s)) return true;
+        if (s.length >= 25 && /(?:pant|diaper|ডায়াপার|button|বাটন|thana|district|zilla|jela|গ্রাম|রোড|থানা|জেলা)/i.test(s)) return true;
+        return false;
     }
 
     function extractInsertedText(previous, next) {

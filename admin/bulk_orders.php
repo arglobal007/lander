@@ -40,6 +40,7 @@ require_once __DIR__ . '/includes/header.php';
 <script>
 window._adminCsrfToken = '<?= htmlspecialchars(lander_orders_csrf_token(), ENT_QUOTES, 'UTF-8') ?>';
 </script>
+<script src="../assets/js/modules/bd_geo_aliases.js?v=<?= $appVer ?>"></script>
 <script src="../assets/js/modules/bd_geo_intelligence.js?v=<?= $appVer ?>"></script>
 <script src="../assets/js/modules/courier_parser_regex_helper.js?v=<?= $appVer ?>"></script>
 <script src="../assets/js/modules/bulk_order_splitter.js?v=<?= $appVer ?>"></script>

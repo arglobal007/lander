@@ -17,11 +17,8 @@
 
     const bnToEnDigits = Helper.bnToEnDigits || (str => (str || '').replace(/[০-৯]/g, d => ({'০':'0','১':'1','২':'2','৩':'3','৪':'4','৫':'5','৬':'6','৭':'7','৮':'8','৯':'9'}[d] || d)));
     const normalizeBDPhone = Helper.normalizeBDPhone || (raw => { let d = bnToEnDigits(raw).replace(/\D/g, ''); if (d.startsWith('8801') && d.length === 13) d = d.slice(2); if (d.length === 10 && d.startsWith('1')) d = '0' + d; return (/^01[3-9]\d{8}$/.test(d)) ? d : ''; });
-    const extractPhones = Helper.extractPhones || (text => [normalizeBDPhone(text)].filter(Boolean));
-    const extractAmount = Helper.extractAmount || (() => null);
-    const extractBareAmount = Helper.extractBareAmount || (() => null);
-    const extractQuantity = Helper.extractQuantity || (() => null);
-    const stripLocationLabel = Helper.stripLocationLabel || (val => (val || '').trim());
+    const extractPhones = Helper.extractPhones || (text => [normalizeBDPhone(text)].filter(Boolean)), extractAmount = Helper.extractAmount || (() => null), extractBareAmount = Helper.extractBareAmount || (() => null);
+    const extractQuantity = Helper.extractQuantity || (() => null), stripLocationLabel = Helper.stripLocationLabel || (val => (val || '').trim());
     const stripPhoneFromAddress = Helper.stripPhoneFromAddress || ((addr, phone) => (!addr || !phone) ? addr : addr.replace(new RegExp(`(?:\\+?88)?0?${phone}`, 'g'), '').replace(/^[,\s]+|[,\s]+$/g, ''));
 
     const MONEY_RE = (Helper && Helper.MONEY_RE) ? Helper.MONEY_RE : /(?:৳|tk\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\bcod\b|মূল্য|দাম|price|amount|total)\s*[:=-]?\s*(\d{2,7})|(\d{2,7})\s*(?:৳|tk\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\/-|\/(?!\d))/i;
@@ -35,7 +32,7 @@
     const BOUNDARY_POST = '(?=[^a-zA-Z0-9\\u0980-\\u09FF]|$)';
     const COLOR_LIST = 'coffee|pink|chocolate|black|white|blue|green|red|yellow|golden|orange|navy|maroon|ash|grey|purple|violet|rose|skin|cream|স্কাই\\s*ব্লু|নেভি\\s*ব্লু|চকলেট|পিঙ্ক|পিংক|কালো|সাদা|নীল|লাল|হলুদ|মেরুন|গোলাপী|গোলাপি|আকাশি|আকাশী|ব্লু|পেস্ট|অ্যাশ|খয়েরি|খয়েরী|সবুজ|বেগুনি';
     const KNOWN_COLORS_RE = new RegExp(BOUNDARY_PRE + '(' + COLOR_LIST + ')' + BOUNDARY_POST, 'i');
-    const KNOWN_SIZE_RE = new RegExp(BOUNDARY_PRE + '(free\\s*size|extra\\s*large|small|medium|large|xxxl|xxl|xl|xs|3l\\+3xl|3l|6xl|(?<![\'’])[sml]|ডাবল\\s*এক্সেল|এক্সএক্সএল|এক্সএল|এক্সেল|স্মল|লার্জ|মিডিয়াম|এম|এল|এস|[০-৯0-9]{1,2}\\s*[-–]\\s*[০-৯0-9]{1,2}\\s*(?:মাস|month|months|m)|[০-৯0-9]{1,2}\\s*(?:inch|ইঞ্চি|মাস|বছর|months|years)|[234]\\d|[২৩৪][০-৯])' + BOUNDARY_POST, 'i');
+    const KNOWN_SIZE_RE = new RegExp(BOUNDARY_PRE + '(free\\s*size|one\\s*size|big\\s*size|extra\\s*large|small|medium|large|xxxl|xxl|xl|xs|3l\\+3xl|3l|6xl|big|(?<![\'’])[sml]|ডাবল\\s*এক্সেল|এক্সএক্সএল|এক্সএল|এক্সেল|স্মল|লার্জ|মিডিয়াম|বিগ\\s*সাইজ|বিগ|এম|এল|এস|[০-৯0-9]{1,2}\\s*[-–]\\s*[০-৯0-9]{1,2}\\s*(?:মাস|month|months|m)|[০-৯0-9]{1,2}\\s*(?:inch|ইঞ্চি|মাস|বছর|months|years)|[234]\\d|[২৩৪][০-৯])' + BOUNDARY_POST, 'i');
     const PRODUCT_LINE_RE = new RegExp(`${EN_PROD_RE}|${BOUNDARY_PRE}(?:${BN_PROD_WORDS}|${BN_CLASSIFIERS})${BOUNDARY_POST}`, 'i');
 
     const ADDRESS_HINTS_EN = /\b(road|rd|street|st|lane|block|sector|po|p\.o\.|thana|district|upazila|union|village|vill|gram|ward|house|holding|flat|floor|building|academy|college|school|market|dhaka|chittagong|chattogram|sylhet|khulna|barisal|barishal|rajshahi|rangpur|mymensingh|cumilla|comilla|noakhali|gazipur|narayanganj|narayangonj|bazar|bajar|para)\b/i;
@@ -83,15 +80,15 @@
 
     function extractSizeAndColor(text) {
         let size = '', color = '';
-        const t = (text || ''), bnSizeMap = {'৩এল':'3L','৬এক্সএল':'6XL','এম':'M','এল':'L','এক্সএল':'XL','এক্সেল':'XL','ডাবল এক্সেল':'XXL','এক্সএক্সএল':'XXL','স্মল':'S','এস':'S'};
+        const t = (text || ''), bnSizeMap = {'৩এল':'3L','৬এক্সএল':'6XL','এম':'M','এল':'L','এক্সএল':'XL','এক্সেল':'XL','ডাবল এক্সেল':'XXL','এক্সএক্সএল':'XXL','স্মল':'S','এস':'S','বিগ':'Big Size','বিগ সাইজ':'Big Size','big':'Big Size','big size':'Big Size','Big size':'Big Size'};
         const multi = Helper.extractMultiSize ? Helper.extractMultiSize(t) : null;
         if (multi) {
             size = multi;
         } else {
             const slPrefix = t.match(/([A-Za-z0-9\u0980-\u09FF]+)[ \t]+(?:সাইজ|size)\b/i), sl = t.match(/(?:সাইজ|size)[ \t]*[:：=\-]?[ \t]*([^\n\r;।]+)/i);
-            if (sl && sl[1].trim() || (slPrefix && slPrefix[1].trim() && !looksLikeAddress(slPrefix[1].trim()))) {
-                let rawSize = (sl ? sl[1].trim().split(/(?:কালার|রং(?!পুর)|রঙ|color)\s*[:：=\-]?/i)[0] : slPrefix[1]).trim().replace(/^[-:：=\s,/|]+|[-:：=\s,/|]+$/g, '');
-                size = bnSizeMap[rawSize] || (/^[০-৯]+$/.test(rawSize) ? bnToEnDigits(rawSize) : rawSize);
+            if ((sl && sl[1] && sl[1].trim()) || (slPrefix && slPrefix[1] && slPrefix[1].trim() && !looksLikeAddress(slPrefix[1].trim()))) {
+                let rawSize = (sl && sl[1] && sl[1].trim() ? sl[1].trim().split(/(?:কালার|রং(?!পুর)|রঙ|color)\s*[:：=\-]?/i)[0] : (slPrefix ? slPrefix[1] : '')).trim().replace(/^[-:：=\s,/|]+|[-:：=\s,/|]+$/g, '');
+                size = bnSizeMap[rawSize] || bnSizeMap[rawSize.toLowerCase()] || (/^[০-৯]+$/.test(rawSize) ? bnToEnDigits(rawSize) : rawSize);
             } else {
                 const sk = t.match(KNOWN_SIZE_RE);
                 if (sk) { const rSz = bnToEnDigits((sk[1] || sk[0]).trim()); size = bnSizeMap[rSz] || rSz; }
@@ -174,16 +171,16 @@
             }
             const lPhones = extractPhones(l);
             if (lPhones.length > 0) {
+                if (!customerName) {
+                    const pnm = l.match(/^([A-Za-z\u0980-\u09FF\s.'-]{2,30})\s+(?:(?:\+?880?|0)1[3-9]\d{8})/i);
+                    if (pnm && looksLikeName(pnm[1])) customerName = pnm[1].trim();
+                }
                 const stripped = l.replace(/(?:\+?880|0{1,2}880)?[ \-.]?0?1[3-9](?:[ \-.()]?\d){8}/g, ' ').replace(/[-:,=]+/g, ' ').trim();
-                if (stripped.length >= 2) {
-                    if (NAME_LABEL_RE.test(stripped)) {
-                        const nm = stripped.replace(NAME_LABEL_RE, '').trim();
-                        if (!customerName && nm && nm.length <= 60 && !/^#\d+\b/i.test(nm)) customerName = nm;
-                    } else if (looksLikeAddress(stripped)) {
-                        addressParts.push(cleanAddr(stripped));
-                    } else if (!customerName && looksLikeName(stripped) && !/^#\d+\b/i.test(stripped)) {
-                        customerName = stripped;
-                    }
+                const afterName = (customerName && stripped.startsWith(customerName)) ? stripped.slice(customerName.length).trim() : stripped;
+                if (afterName.length >= 2) {
+                    if (NAME_LABEL_RE.test(afterName)) { const nm = afterName.replace(NAME_LABEL_RE, '').trim(); if (!customerName && nm && nm.length <= 60 && !/^#\d+\b/i.test(nm)) customerName = nm; }
+                    else if (looksLikeAddress(afterName)) addressParts.push(cleanAddr(afterName));
+                    else if (!customerName && looksLikeName(afterName) && !/^#\d+\b/i.test(afterName)) customerName = afterName;
                 }
                 continue;
             }
@@ -228,12 +225,18 @@
         } else {
             customerName = customerName ? customerName.replace(/^\s*(?:my\s*name\s*is|name|নাম|nam\b|mname|customer|গ্রাহক|কাস্টমার)\s*[:：\-=,]?\s*/i, '').replace(/^M(?=[A-Z][a-z])/, '').replace(/^[\s:：\-=,/|]+|[\s:：\-=,/|]+$/g, '').trim() : '';
         }
+        if (customerName) {
+            const w = customerName.split(/\s+/);
+            if (w.length > 1) {
+                const lastW = w[w.length - 1], gLast = Geo?.resolveLocation ? Geo.resolveLocation(lastW) : null;
+                if (gLast?.matched && gLast.district) { addressParts.unshift(lastW); customerName = w.slice(0, -1).join(' ').trim(); }
+            }
+        }
         if (Geo && Geo.resolveLocation && customerName) {
             const gLoc = Geo.resolveLocation(customerName);
-            if (gLoc && gLoc.matched && gLoc.district) {
-                if (customerName.length <= (gLoc.district.length + 5)) {
-                    addressParts.push(customerName); customerName = '';
-                } else {
+            if (gLoc?.matched && gLoc.district) {
+                if (customerName.length <= (gLoc.district.length + 5)) { addressParts.push(customerName); customerName = ''; }
+                else {
                     const sn = customerName.replace(new RegExp('(?:^|[\\s,;।|])(' + gLoc.district + '|' + (gLoc.district_en || '') + '|' + (gLoc.thana || '') + ')(?=[\\s,;।|]|$)', 'gi'), ' ').trim();
                     if (sn.length >= 2) { addressParts.push(customerName); customerName = sn; }
                 }
@@ -270,9 +273,9 @@
         return {
             id: (idx !== undefined ? idx + 1 : 1), customer_name: customerName,
             customer_phone: primaryPhone, secondary_phone: secondaryPhone, shipping_address: address,
-            district, thana, district_en, thana_en, amount, quantity,
-            product_name: product, variant: [color, size].filter(Boolean).join(', '),
-            size, color, note: cleanNotes.join(' | '), health, issues, raw_text: rawBlock
+            district, thana, district_en, thana_en, amount, quantity, product_name: product,
+            variant: [color, size].filter(Boolean).join(', '), size, color, note: cleanNotes.join(' | '),
+            health, issues, raw_text: rawBlock
         };
     }
 

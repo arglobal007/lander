@@ -33,16 +33,19 @@
         return found;
     }
 
-    const MONEY_RE = /(?:৳|tk\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\bcod\b|মূল্য|দাম|price|amount|total|অ্যামাউন্ট|বিল|মোট|টোটাল)\s*[:=-]?\s*(\d{2,7})|(\d{2,7})\s*(?:৳|tk\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\/-|\/(?!\d))/i;
+    const MONEY_RE = /(?:৳|tk\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\bcod\b|মূল্য|দাম|price|amount|total|bill|বিল|অ্যামাউন্ট|মোট|টোটাল|cost)\s*[:=-]?\s*(\d{2,7})|(\d{2,7})\s*(?:৳|tk\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\/-|\/(?!\d))/i;
     function extractAmount(line) {
         const en = bnToEnDigits(line).replace(/[,،]/g, '').replace(/0?1[3-9]\d{8}/g, '');
         const m = en.match(MONEY_RE);
-        return m ? parseInt(m[1] || m[2] || '0', 10) : null;
+        if (m) return parseInt(m[1] || m[2] || '0', 10);
+        const endAmt = en.match(/(?:pant|diaper|ডায়াপার|button|বাটন|baton|pcs?|pis|pic|pics|pc|পিস)\s+(\d{3,5})\s*$/i);
+        if (endAmt) return parseInt(endAmt[1], 10);
+        return null;
     }
 
     function extractBareAmount(line) {
         const en = bnToEnDigits(line).replace(/[,،]/g, '').trim();
-        const m = en.match(/^[^\dA-Za-zঀ-৿]*(\d{2,7})\s*(?:\/-)?[^\dA-Za-zঀ-৿]*$/);
+        const m = en.match(/^[^\dA-Za-zঀ-৿]*(\d{2,7})\s*(?:\/-|\/)?[^\dA-Za-zঀ-৿]*$/);
         return (m && m[1].length < 10 && parseInt(m[1], 10) <= 999999) ? parseInt(m[1], 10) : null;
     }
 
@@ -80,10 +83,15 @@
     function stripPhoneFromAddress(addr, phone) {
         if (!addr || !phone) return addr || '';
         const digitsOnly = s => bnToEnDigits(s).replace(/\D/g, '');
-        return addr.split(/[\n,;/|]+/).filter(seg => {
+        const segs = addr.split(/[\n,;/|]+/).filter(seg => {
             const d = digitsOnly(seg);
-            return !(d === phone || (d.includes(phone) && d.length <= 14));
-        }).join(', ').replace(/\s{2,}/g, ' ').replace(/^[,\s]+|[,\s]+$/g, '').trim();
+            const textOnly = seg.replace(/(?:\+?88)?0?1[3-9]\d{8}/g, '').replace(/[0-9০-৯\s\-.,:()]+/g, '').trim();
+            if ((d === phone || (d.includes(phone) && d.length <= 14)) && textOnly.length < 3) return false;
+            return true;
+        });
+        const joined = segs.join(', ');
+        return joined.replace(new RegExp('(?:\\+?880|0{1,2}880)?[ \\-.]?0?' + phone.replace(/^0/, '') + '(?:\\b|(?=\\D))', 'g'), ' ')
+            .replace(/\s{2,}/g, ' ').replace(/^[,\s]+|[,\s]+$/g, '').trim();
     }
 
     const GEO_HINTS = /(রোড|বাড়ি|হোল্ডিং|ফ্ল্যাট|বাজার|পাড়া|গ্রাম|থানা|উপজেলা|জেলা|ডাকঘর|মহল্লা|সেক্টর|ব্লক|লেন|নগর|ঢাকা|চট্টগ্রাম|খুলনা|বরিশাল|রাজশাহী|রংপুর|সিলেট|ময়মনসিংহ|শরীয়তপুর|road|house|holding|flat|bazar|thana|district|village|vill|gram|post|union|sector|sec|block|lane|area|station|market|ps|po|\bjo\b|\bzila\b|\bjela\b)/i;
@@ -138,30 +146,29 @@
         return { name: nm, size: detectedSize };
     }
 
-    const SIZE_UNIT = '(?:XXXL|XXL|3XL|2XL|XL|XS|\\b[SML]\\b|3L|6XL|ডাবল\\s*এক্সেল|এক্সএক্সএল|এক্সএল|এক্সেল|স্মল|লার্জ|মিডিয়াম|(?:(?<=[^\\u0980-\\u09FF]|^)(?:এস|এম|এল)(?=[^\\u0980-\\u09FF]|$)))';
-    const QTY_UNIT = '(?:[০-৯0-9]+\\s*(?:টি|টা|পিস|pcs?|pis|pc|piece)?|[২৩৪৫৬৭৮৯]\\s*(?:টি|টা|পিস|pcs?|pis|pc)?)';
-    const COMBO_PAIR = '(?:' + QTY_UNIT + '\\s*[-: ]?\\s*' + SIZE_UNIT + '|' + SIZE_UNIT + '\\s*[-: ]?\\s*' + QTY_UNIT + '|' + SIZE_UNIT + ')';
-    const MULTI_SIZE_RE = new RegExp('(?:' + COMBO_PAIR + '\\s*(?:[,|/&+—–-]|\\band\\b|\\s+)\\s*)+' + COMBO_PAIR, 'i');
+    const MULTI_SIZE_RE = /(?:(?:(?:size|সাইজ)\s*[:=]?\s*)?(?:[SMLsml]|XXXL|XXL|3XL|2XL|XL|XS|3L|6XL|এম|এল|এস|এক্সএল)\s*[-=:'\s]?\s*\d+\s*(?:ta|টা|টি|pcs?|pis|pc)?|\d+\s*(?:ta|টা|টি|pcs?|pis|pc)?\s*[-=:'\s]?\s*(?:[SMLsml]|XXXL|XXL|3XL|2XL|XL|XS|3L|6XL|এম|এল|এস|এক্সএল))(?:\s*[\/+,&|—–\-]\s*(?:(?:(?:size|সাইজ)\s*[:=]?\s*)?(?:[SMLsml]|XXXL|XXL|3XL|2XL|XL|XS|3L|6XL|এম|এল|এস|এক্সএল)\s*[-=:'\s]?\s*\d+\s*(?:ta|টা|টি|pcs?|pis|pc)?|\d+\s*(?:ta|টা|টি|pcs?|pis|pc)?\s*[-=:'\s]?\s*(?:[SMLsml]|XXXL|XXL|3XL|2XL|XL|XS|3L|6XL|এম|এল|এস|এক্সএল)))+/i;
 
     function extractMultiSize(text) {
         if (!text) return null;
         const m = text.match(MULTI_SIZE_RE);
-        return m ? m[0].trim() : null;
+        if (m) return m[0].replace(/^(?:size|সাইজ)\s*[:=]?\s*/i, '').trim();
+        const lines = text.split(/\r?\n/).map(l => l.trim());
+        const sizeLines = lines.filter(l => /^(?:[SMLsml]|XXXL|XXL|3XL|2XL|XL|XS|3L|6XL)\s*[-=:]\s*\d+\s*(?:ta|টা|টি)?$/i.test(l));
+        if (sizeLines.length >= 2) return sizeLines.join(' / ');
+        return null;
     }
 
     function sumMultiSizeQty(sizeStr) {
         if (!sizeStr) return null;
-        const digits = [];
         const en = bnToEnDigits(sizeStr);
-        const re = /(?:^|\D)(\d{1,2})\s*(?:টি|টা|পিস|pcs?|pis|pc|piece)?\s*[-: ]?\s*(?:XXXL|XXL|3XL|2XL|XL|XS|\b[SML]\b|3L|6XL|ডাবল|এক্স|এল|এম|এস)/gi;
+        const digits = [];
+        const re = /(?:([SMLsml]|XXXL|XXL|3XL|2XL|XL|XS|3L|6XL)\s*[-=:']?\s*(\d{1,2})|(\d{1,2})\s*[-=:']?\s*(?:ta|টা|টি)?\s*([SMLsml]|XXXL|XXL|3XL|2XL|XL|XS|3L|6XL))/gi;
         let m;
         while ((m = re.exec(en)) !== null) {
-            digits.push(parseInt(m[1], 10));
+            const qty = parseInt(m[2] || m[3], 10);
+            if (!isNaN(qty)) digits.push(qty);
         }
-        if (digits.length >= 2) {
-            return digits.reduce((a, b) => a + b, 0);
-        }
-        return null;
+        return digits.length >= 2 ? digits.reduce((a, b) => a + b, 0) : null;
     }
 
     const TRAIL_PROD_RE = /(?:[,;।|]+|\s+)(?:([০-৯0-9]+\s*(?:pcs?|pis|pic|pics|pc|পিস)\s*(?:dgl|diaper|ডায়াপার|ডায়াপার|baton|বাটন|pant|প্যান্ট|dg)?|[০-৯0-9]+\s*(?:dgl|dg|diaper|ডায়াপার|ডায়াপার|baton|বাটন|pant|প্যান্ট)|(?:dgl|diaper|ডায়াপার|ডায়াপার|baton|বাটন|pant|প্যান্ট))\s*)$/i;
