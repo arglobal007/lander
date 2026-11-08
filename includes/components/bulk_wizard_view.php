@@ -196,16 +196,79 @@ window._wizardProducts = <?php echo json_encode($products, JSON_UNESCAPED_UNICOD
                 <textarea id="singlePasteInput" aria-label="একক কাস্টমারের মেসেজ পেস্ট" rows="7" placeholder="নাম, ফোন, ঠিকানা ও টাকার পরিমাণ পেস্ট করুন..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 p-3 text-xs focus:border-orange-500 focus:bg-white focus:outline-none"></textarea>
             </div>
             <div class="flex items-center gap-2 pt-1">
-                <button type="button" onclick="parseSingleQuick()" class="flex-1 py-2 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center justify-center gap-2 transition"><i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i> অটো-ফিল করুন</button>
-                <button type="button" onclick="clearSingleForm()" class="py-2 px-3 rounded-xl border border-slate-200 text-slate-600 text-xs font-bold">মুছুন</button>
+                <button type="button" onclick="parseSingleQuick()" class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-black text-xs flex items-center justify-center gap-2 shadow-xs transition active:scale-95"><i class="fa-solid fa-wand-magic-sparkles text-white"></i> অটো-ফিল করুন</button>
+                <button type="button" onclick="clearSingleForm()" class="py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-bold hover:bg-slate-50 transition">মুছুন</button>
             </div>
         </div>
         <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs space-y-3">
-            <h3 class="text-sm font-bold text-slate-900 dark:text-slate-100 border-b pb-2">একক অর্ডার প্রিভিউ</h3>
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
+                <h3 class="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+                    <i class="fa-solid fa-circle-check text-emerald-500"></i> একক অর্ডার প্রিভিউ ও ভ্যালিডেশন
+                </h3>
+                <span id="s_phoneTrustBadge" class="hidden text-[10px] font-bold px-2 py-0.5 rounded"></span>
+            </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-                <div><label class="block font-bold mb-1">গ্রাহকের নাম</label><input type="text" id="s_name" class="w-full rounded-xl border p-2 text-xs" /></div>
-                <div><label class="block font-bold mb-1">মোবাইল নম্বর</label><input type="tel" id="s_phone" class="w-full rounded-xl border p-2 text-xs font-mono font-bold" /></div>
-                <div class="sm:col-span-2"><label class="block font-bold mb-1">ঠিকানা</label><input type="text" id="s_address" class="w-full rounded-xl border p-2 text-xs" /></div>
+                <div>
+                    <label class="block font-bold mb-1 text-slate-700 dark:text-slate-300">গ্রাহকের নাম *</label>
+                    <input type="text" id="s_name" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 p-2 text-xs font-semibold focus:border-orange-500 focus:outline-none bg-white dark:bg-slate-950" placeholder="গ্রাহকের নাম" />
+                </div>
+                <div>
+                    <label class="block font-bold mb-1 text-slate-700 dark:text-slate-300">মোবাইল নম্বর *</label>
+                    <input type="tel" id="s_phone" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 p-2 text-xs font-mono font-bold focus:border-orange-500 focus:outline-none bg-white dark:bg-slate-950" placeholder="01XXXXXXXXX" />
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="block font-bold mb-1 text-slate-700 dark:text-slate-300">ডেলিভারি ঠিকানা *</label>
+                    <input type="text" id="s_address" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 p-2 text-xs focus:border-orange-500 focus:outline-none bg-white dark:bg-slate-950" placeholder="গ্রাম/মহল্লা, রোড, বাড়ি, বাজার..." />
+                </div>
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="font-bold text-slate-700 dark:text-slate-300">জেলা *</label>
+                        <span id="s_distBadge" class="text-[10px] text-orange-600 font-bold bg-orange-100 px-1 rounded">অটো-শনাক্ত</span>
+                    </div>
+                    <select id="s_district" onchange="onWizardDistrictChange()" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 p-2 text-xs font-bold focus:border-orange-500 focus:outline-none bg-white dark:bg-slate-950">
+                        <option value="">-- জেলা নির্বাচন --</option>
+                        <?php foreach ($wizardDistricts as $d): ?>
+                            <option value="<?= htmlspecialchars($d) ?>"><?= htmlspecialchars($d) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="font-bold text-slate-700 dark:text-slate-300">থানা *</label>
+                        <span id="s_thanaBadge" class="text-[10px] text-indigo-600 font-bold bg-indigo-100 px-1 rounded">অটো-শনাক্ত</span>
+                    </div>
+                    <select id="s_thana" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 p-2 text-xs font-semibold focus:border-orange-500 focus:outline-none bg-white dark:bg-slate-950">
+                        <option value="">-- থানা নির্বাচন --</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-bold mb-1 text-slate-700 dark:text-slate-300">প্রোডাক্ট *</label>
+                    <select id="s_product" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 p-2 text-xs font-bold focus:border-orange-500 focus:outline-none bg-white dark:bg-slate-950">
+                        <option value="0">-- প্রোডাক্ট বাছাই --</option>
+                        <?php foreach ($products as $p): ?>
+                            <option value="<?= (int)$p['id'] ?>" data-price="<?= (float)($p['price'] ?? 0) ?>"><?= htmlspecialchars($p['name']) ?> (৳<?= (float)($p['price'] ?? 0) ?>)</option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block font-bold mb-1 text-slate-700 dark:text-slate-300">পরিমাণ</label>
+                        <input type="number" id="s_qty" min="1" value="1" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 p-2 text-xs font-bold text-center focus:border-orange-500 focus:outline-none bg-white dark:bg-slate-950" />
+                    </div>
+                    <div>
+                        <label class="block font-bold mb-1 text-slate-700 dark:text-slate-300">বিল (৳) *</label>
+                        <input type="number" id="s_amount" min="0" step="1" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 p-2 text-xs font-mono font-black text-rose-600 text-center focus:border-orange-500 focus:outline-none bg-white dark:bg-slate-950" placeholder="0" />
+                    </div>
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="block font-bold mb-1 text-slate-700 dark:text-slate-300">কালার / সাইজ / স্পেশাল নোট</label>
+                    <input type="text" id="s_note" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 p-2 text-xs focus:border-orange-500 focus:outline-none bg-white dark:bg-slate-950" placeholder="সাইজ, কালার বা ডেলিভারি নির্দেশনা..." />
+                </div>
+            </div>
+            <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-2">
+                <button type="button" onclick="submitSingleOrder()" id="singleSubmitBtn" class="py-2.5 px-6 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-black text-xs sm:text-sm flex items-center gap-2 shadow-md transition active:scale-95">
+                    <i class="fa-solid fa-truck-fast text-white"></i> <span>অর্ডার কনফার্ম ও কুরিয়ারে পাঠান</span>
+                </button>
             </div>
         </div>
     </div>
