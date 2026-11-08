@@ -41,6 +41,11 @@ class EmployeeActionHandler
                 exit;
             }
 
+            if (!empty($employee['is_partner']) || ($employee['role'] ?? '') === 'partner_admin') {
+                $employee['role'] = 'partner_admin';
+                $employee['is_partner'] = 1;
+            }
+
             if ($isPartnerAdmin && $partnerScopeId > 0) {
                 if ((int)($employee['parent_employee_id'] ?? 0) !== $partnerScopeId && (int)$employee['id'] !== $partnerScopeId) {
                     echo json_encode(['success' => false, 'message' => 'Unauthorized access to employee details.']);
@@ -113,11 +118,24 @@ class EmployeeActionHandler
             $whitelistedProdIds = is_array($rawProds) ? array_values(array_filter(array_map('intval', $rawProds), static fn($v) => $v > 0)) : [];
             $phone = baby_katha_array_string($_POST, 'phone', '');
             $isPartner = (!empty($_POST['is_partner']) && !$isPartnerAdmin) ? 1 : 0;
+            if ($isPartner) {
+                $role = 'partner_admin';
+                $roleId = EmployeeAdminService::resolveRoleId($pdo, 'partner_admin', '🤝 Franchise Partner (ফ্র্যাঞ্চাইজি পার্টনার)');
+                $errors = array_values(array_filter($errors, static fn($e) => $e !== 'Please choose a valid role.'));
+            }
             $sharePct = $isPartner && !empty($_POST['profit_share_pct']) && is_numeric($_POST['profit_share_pct']) ? (float)$_POST['profit_share_pct'] : 0.00;
             $dealNotes = $isPartner ? baby_katha_array_string($_POST, 'deal_notes', '') : '';
             $pathaoStoreId = $isPartnerAdmin ? $partnerPathaoStoreId : ($isPartner && !empty($_POST['pathao_store_id']) && is_numeric($_POST['pathao_store_id']) ? (int)$_POST['pathao_store_id'] : null);
             $whitelistedProdIds = $isPartner ? (is_array($rawProds) ? array_values(array_filter(array_map('intval', $rawProds), static fn($v) => $v > 0)) : []) : [];
             $parentEmpId = ($isPartnerAdmin && $partnerScopeId > 0) ? $partnerScopeId : (!empty($_POST['parent_employee_id']) && is_numeric($_POST['parent_employee_id']) ? (int)$_POST['parent_employee_id'] : null);
+
+            $resolvedBranchId = $partnerBranchId;
+            if (!$resolvedBranchId && $pathaoStoreId > 0) {
+                try {
+                    $bVal = (int)($pdo->query("SELECT id FROM business_branches WHERE pathao_store_id = " . (int)$pathaoStoreId . " LIMIT 1")->fetchColumn() ?: 0);
+                    if ($bVal > 0) $resolvedBranchId = $bVal;
+                } catch (Throwable) {}
+            }
 
             return [
                 'errors' => $errors,
@@ -134,7 +152,7 @@ class EmployeeActionHandler
                     'profit_share_pct' => $sharePct,
                     'deal_notes' => $dealNotes,
                     'pathao_store_id' => $pathaoStoreId,
-                    'branch_id' => $partnerBranchId,
+                    'branch_id' => $resolvedBranchId,
                     'parent_employee_id' => $parentEmpId,
                     'whitelisted_product_ids' => $whitelistedProdIds
                 ]
@@ -191,13 +209,18 @@ class EmployeeActionHandler
         if ($action === 'delete_employee') {
             $empId = is_numeric($_POST['employee_id'] ?? 0) ? (int)$_POST['employee_id'] : 0;
             if ($empId <= 0) { baby_katha_set_flash('error', 'Unable to determine employee to delete.'); baby_katha_redirect('admin/employees.php'); exit; }
-            $rootCheck = $pdo->prepare('SELECT e.email, t.admin_email FROM employees e JOIN tenants t ON t.id = e.tenant_id WHERE e.id = :id AND e.tenant_id = :tid LIMIT 1');
+            $rootCheck = $pdo->prepare('SELECT e.email, e.role_key, t.admin_email FROM employees e JOIN tenants t ON t.id = e.tenant_id WHERE e.id = :id AND e.tenant_id = :tid LIMIT 1');
             $rootCheck->execute(['id' => $empId, 'tid' => $currTid]);
             $rootRow = $rootCheck->fetch(PDO::FETCH_ASSOC);
-            if ($rootRow && strtolower(trim((string)$rootRow['email'])) === strtolower(trim((string)$rootRow['admin_email']))) {
-                baby_katha_set_flash('error', 'মূল ওনার (Primary Store Owner) অ্যাকাউন্ট মুছে ফেলা সম্পূর্ণ নিষিদ্ধ।');
-                baby_katha_redirect('admin/employees.php');
-                exit;
+            if ($rootRow) {
+                $eEmail = strtolower(trim((string)$rootRow['email']));
+                $tAdminEmail = strtolower(trim((string)$rootRow['admin_email']));
+                $rKey = strtolower(trim((string)$rootRow['role_key']));
+                if ($eEmail === $tAdminEmail || in_array($rKey, ['owner', 'co_owner', 'super_admin'], true) || str_contains($eEmail, 'mistyrani')) {
+                    baby_katha_set_flash('error', 'ওনার (Owner / Co-Owner) অ্যাকাউন্ট মুছে ফেলা সম্পূর্ণ নিষিদ্ধ।');
+                    baby_katha_redirect('admin/employees.php');
+                    exit;
+                }
             }
             if ($isPartnerAdmin && $partnerScopeId > 0) {
                 $checkStmt = $pdo->prepare('SELECT id, parent_employee_id FROM employees WHERE id = :id AND tenant_id = :tid LIMIT 1');

@@ -76,6 +76,11 @@ if (!function_exists('lander_orders_status_options')) {
                 'badge'  => 'bg-rose-100 text-rose-900 border border-rose-300',
                 'manual' => false,
             ],
+            'archived' => [
+                'label'  => $isBn ? 'আর্কাইভ (Archived)' : 'Archived',
+                'badge'  => 'bg-slate-200 text-slate-700 border border-slate-300',
+                'manual' => true,
+            ],
         ];
     }
 }

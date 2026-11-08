@@ -268,6 +268,7 @@ const CourierHubBreakdown = (() => {
         const groupParcels = parcelsCache.filter(p => matchGroup(p, type, name));
         if (!groupParcels.length) return alert(`${name}-এর কোনো পার্সেল পাওয়া যায়নি!`);
         window.CourierHubHelpers?.printLabels(groupParcels, layout);
+        setTimeout(() => window.CourierHub?.reload(true), 1500);
     }
 
     function manifestGroup(type, name) {

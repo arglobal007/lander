@@ -53,22 +53,23 @@ declare(strict_types=1);
                             </div>
                         </div>
                         <div class="flex flex-col items-end gap-1">
-                            <?php
-                            $rKeyMob = strtolower((string)($employee['role'] ?? ''));
-                            $rBadgeMobCls = match($rKeyMob) {
-                                'owner', 'co_owner' => 'bg-amber-100 text-amber-950 border-amber-300 font-black shadow-xs ring-1 ring-amber-400/40',
-                                'admin', 'general_manager' => 'bg-indigo-50 text-indigo-900 border-indigo-200 font-extrabold',
-                                'warehouse_manager' => 'bg-cyan-50 text-cyan-900 border-cyan-200 font-bold',
-                                'cashier' => 'bg-emerald-50 text-emerald-900 border-emerald-200 font-bold',
-                                default => 'bg-amber-50 text-amber-800 border-amber-200 font-bold'
-                            };
-                            ?>
-                            <span class="shrink-0 inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] border <?= $rBadgeMobCls ?>">
-                                <?= htmlspecialchars(lander_format_role_label($employee['role'], $employeeRoleOptions), ENT_QUOTES, 'UTF-8') ?>
-                            </span>
                             <?php if (!empty($employee['is_partner'])): ?>
-                                <span class="shrink-0 inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-black text-emerald-800 border border-emerald-200">
-                                    <i class="fa-solid fa-handshake text-emerald-600"></i> ⭐ <?= (float)$employee['profit_share_pct'] ?>% পার্টনার
+                                <span class="shrink-0 inline-flex items-center gap-1 rounded-full bg-emerald-100 text-emerald-950 border border-emerald-300 font-black px-2.5 py-0.5 text-[11px] shadow-2xs">
+                                    <i class="fa-solid fa-handshake-angle text-emerald-700"></i> ফ্র্যাঞ্চাইজি পার্টনার (<?= (float)$employee['profit_share_pct'] ?>%)
+                                </span>
+                            <?php else: ?>
+                                <?php
+                                $rKeyMob = strtolower((string)($employee['role'] ?? ''));
+                                $rBadgeMobCls = match($rKeyMob) {
+                                    'owner', 'co_owner' => 'bg-amber-100 text-amber-950 border-amber-300 font-black shadow-xs ring-1 ring-amber-400/40',
+                                    'admin', 'general_manager' => 'bg-indigo-50 text-indigo-900 border-indigo-200 font-extrabold',
+                                    'warehouse_manager' => 'bg-cyan-50 text-cyan-900 border-cyan-200 font-bold',
+                                    'cashier' => 'bg-emerald-50 text-emerald-900 border-emerald-200 font-bold',
+                                    default => 'bg-amber-50 text-amber-800 border-amber-200 font-bold'
+                                };
+                                ?>
+                                <span class="shrink-0 inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] border <?= $rBadgeMobCls ?>">
+                                    <?= htmlspecialchars(lander_format_role_label($employee['role'], $employeeRoleOptions), ENT_QUOTES, 'UTF-8') ?>
                                 </span>
                             <?php endif; ?>
                             <?php if (!empty($employee['pathao_store_id'])): ?>
@@ -116,10 +117,12 @@ declare(strict_types=1);
                             <i class="fa-solid fa-pen-to-square text-[11px] text-stone-500"></i>
                             <span>এডিট</span>
                         </button>
+                        <?php if (!in_array(strtolower((string)($employee['role'] ?? '')), ['owner', 'co_owner', 'super_admin'], true)): ?>
                         <button type="button" class="delete-employee-btn inline-flex items-center justify-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-bold text-rose-700 transition hover:bg-rose-100 active:scale-95 cursor-pointer flex-1 text-center" data-id="<?= (int)$employee['id'] ?>" data-name="<?= htmlspecialchars($employee['name'], ENT_QUOTES, 'UTF-8') ?>">
                             <i class="fa-solid fa-trash-can text-[11px] text-rose-500"></i>
                             <span>ডিলিট</span>
                         </button>
+                        <?php endif; ?>
                     </div>
                 </div>
             <?php endforeach; ?>
@@ -176,22 +179,23 @@ declare(strict_types=1);
                         </td>
                         <td class="px-6 py-4 text-sm">
                             <div class="flex flex-col items-start gap-1">
-                                <?php
-                                $rKeyL = strtolower((string)($employee['role'] ?? ''));
-                                $rBadgeCls = match($rKeyL) {
-                                    'owner', 'co_owner' => 'bg-amber-100 text-amber-950 border-amber-300 font-black shadow-xs ring-1 ring-amber-400/40',
-                                    'admin', 'general_manager' => 'bg-indigo-50 text-indigo-900 border-indigo-200 font-extrabold',
-                                    'warehouse_manager' => 'bg-cyan-50 text-cyan-900 border-cyan-200 font-bold',
-                                    'cashier' => 'bg-emerald-50 text-emerald-900 border-emerald-200 font-bold',
-                                    default => 'bg-amber-50 text-amber-800 border-amber-200 font-bold'
-                                };
-                                ?>
-                                <span class="inline-flex items-center rounded-full px-3 py-1 text-xs border <?= $rBadgeCls ?>">
-                                    <?= htmlspecialchars(lander_format_role_label($employee['role'], $employeeRoleOptions), ENT_QUOTES, 'UTF-8') ?>
-                                </span>
                                 <?php if (!empty($employee['is_partner'])): ?>
-                                    <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-black text-emerald-800 border border-emerald-200">
-                                        <i class="fa-solid fa-handshake text-emerald-600"></i> ⭐ <?= (float)$employee['profit_share_pct'] ?>% পার্টনার
+                                    <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-100/90 text-emerald-950 border border-emerald-300/80 font-black px-3 py-1 text-xs shadow-2xs">
+                                        <i class="fa-solid fa-handshake-angle text-emerald-700"></i> ফ্র্যাঞ্চাইজি পার্টনার (<?= (float)$employee['profit_share_pct'] ?>%)
+                                    </span>
+                                <?php else: ?>
+                                    <?php
+                                    $rKeyL = strtolower((string)($employee['role'] ?? ''));
+                                    $rBadgeCls = match($rKeyL) {
+                                        'owner', 'co_owner' => 'bg-amber-100 text-amber-950 border-amber-300 font-black shadow-xs ring-1 ring-amber-400/40',
+                                        'admin', 'general_manager' => 'bg-indigo-50 text-indigo-900 border-indigo-200 font-extrabold',
+                                        'warehouse_manager' => 'bg-cyan-50 text-cyan-900 border-cyan-200 font-bold',
+                                        'cashier' => 'bg-emerald-50 text-emerald-900 border-emerald-200 font-bold',
+                                        default => 'bg-amber-50 text-amber-800 border-amber-200 font-bold'
+                                    };
+                                    ?>
+                                    <span class="inline-flex items-center rounded-full px-3 py-1 text-xs border <?= $rBadgeCls ?>">
+                                        <?= htmlspecialchars(lander_format_role_label($employee['role'], $employeeRoleOptions), ENT_QUOTES, 'UTF-8') ?>
                                     </span>
                                 <?php endif; ?>
                                 <?php if (!empty($employee['pathao_store_id'])): ?>
@@ -234,10 +238,12 @@ declare(strict_types=1);
                                     <i class="fa-solid fa-pen-to-square text-[11px] text-stone-500"></i>
                                     <span>এডিট</span>
                                 </button>
+                                <?php if (!in_array(strtolower((string)($employee['role'] ?? '')), ['owner', 'co_owner', 'super_admin'], true)): ?>
                                 <button type="button" class="delete-employee-btn inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 transition cursor-pointer" data-id="<?= (int)$employee['id'] ?>" data-name="<?= htmlspecialchars($employee['name'], ENT_QUOTES, 'UTF-8') ?>">
                                     <i class="fa-solid fa-trash-can text-[11px] text-rose-500"></i>
                                     <span>ডিলিট</span>
                                 </button>
+                                <?php endif; ?>
                             </div>
                         </td>
                     </tr>

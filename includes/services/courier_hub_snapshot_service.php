@@ -115,6 +115,8 @@ final class CourierHubSnapshotService
 
     public static function buildFreshSnapshot(PDO $pdo, int $tenantId): array
     {
+        require_once __DIR__ . '/fast_transient_cache.php';
+        FastTransientCache::forget("courier_hub_summary_t{$tenantId}");
         require_once __DIR__ . '/courier_hub_query_service.php';
         $summary = CourierHubQueryService::getHubSummary($pdo, $tenantId);
         $parcels = CourierHubQueryService::listParcels($pdo, [

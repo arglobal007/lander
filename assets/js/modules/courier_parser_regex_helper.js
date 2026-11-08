@@ -33,7 +33,7 @@
         return found;
     }
 
-    const MONEY_RE = /(?:৳|tk\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\bcod\b|মূল্য|দাম|price|amount|total|bill|বিল|অ্যামাউন্ট|মোট|টোটাল|cost)\s*[:：ঃ=-]?\s*(\d{2,7})|(\d{2,7})\s*(?:৳|tk\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\/-|\/(?!\d))/i;
+    const MONEY_RE = /(?:৳|tk\.?|tik|tka|taka|টাকা|bdt|ট(?![া-ৌ])|\bcod\b|মূল্য|দাম|price|amount|total|bill|বিল|অ্যামাউন্ট|মোট|টোটাল|cost)\s*[:：ঃ=-]?\s*(\d{2,7})|(\d{2,7})\s*(?:৳|tk\.?|tik|tka|taka|টাকা|bdt|ট(?![া-ৌ])|\/-|\/(?!\d))/i;
     function extractAmount(line) {
         const en = bnToEnDigits(line).replace(/[,،]/g, '').replace(/0?1[3-9]\d{8}/g, '');
         const m = en.match(MONEY_RE);
@@ -97,7 +97,7 @@
     const GEO_HINTS = /(রোড|বাড়ি|হোল্ডিং|ফ্ল্যাট|বাজার|পাড়া|গ্রাম|থানা|উপজেলা|জেলা|ডাকঘর|মহল্লা|সেক্টর|ব্লক|লেন|নগর|ঢাকা|চট্টগ্রাম|খুলনা|বরিশাল|রাজশাহী|রংপুর|সিলেট|ময়মনসিংহ|শরীয়তপুর|road|house|holding|flat|bazar|thana|district|village|vill|gram|post|union|sector|sec|block|lane|area|station|market|ps|po|\bjo\b|\bzila\b|\bjela\b)/i;
 
     function splitNameAndAddress(line, geoEngine) {
-        if (!line || typeof line !== 'string') return null;
+        if (!line || typeof line !== 'string' || extractPhones(line).length > 0) return null;
         if (/^\s*(?:address|addres|ঠিকানা|এড্রেস|addr)\s*[:：ঃ\-=]/i.test(line)) {
             return { name: '', address: line.replace(/^\s*(?:address|addres|ঠিকানা|এড্রেস|addr)\s*[:：ঃ\-=]\s*/i, '').trim() };
         }
@@ -108,10 +108,17 @@
         if (honorificMatch && (GEO_HINTS.test(honorificMatch[2]) || honorificMatch[2].length >= 4)) {
             return { name: honorificMatch[1].trim(), address: honorificMatch[2].trim() };
         }
-        const cuts = clean.split(/[,\/|।]+/);
+        const cuts = clean.split(/[,\/|।]+/).map(s => s.trim()).filter(Boolean);
         if (cuts.length >= 2) {
-            const p1 = cuts[0].trim(), p2 = cuts.slice(1).join(', ').trim();
-            if (p1.length >= 2 && p1.length <= 40 && !GEO_HINTS.test(p1)) {
+            const isPhone = s => /^(?:\+?880?|0)?1[3-9]\d{8}$/.test((s || '').replace(/\D/g, ''));
+            if (isPhone(cuts[0])) {
+                const p2Name = cuts[1], p2Addr = cuts.slice(2).join(', ').trim();
+                if (p2Name && p2Name.length >= 2 && p2Name.length <= 40 && !GEO_HINTS.test(p2Name) && !isPhone(p2Name)) {
+                    return { name: p2Name, address: p2Addr };
+                }
+            }
+            const p1 = cuts[0], p2 = cuts.slice(1).join(', ').trim();
+            if (p1.length >= 2 && p1.length <= 40 && !GEO_HINTS.test(p1) && !isPhone(p1)) {
                 if (geoEngine && typeof geoEngine.resolveLocation === 'function') {
                     const g = geoEngine.resolveLocation(p2);
                     if (g && g.matched && g.district) return { name: p1, address: p2 };

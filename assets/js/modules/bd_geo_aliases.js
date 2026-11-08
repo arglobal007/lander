@@ -22,14 +22,14 @@
     // Canonical District Name Mapping for Common Bengali & English Phonetic Variants
     const RAW_DIST_ALIASES = {
         'ঢাকা': ['dhaka', 'dacca', 'sabar', 'hemayetpur', 'savar', 'keranigonj', 'dohar', 'dhamrai'],
-        'চট্টগ্রাম': ['chattogram', 'chottagram', 'chittagong', 'ctg', 'chotogram'],
+        'চট্টগ্রাম': ['chattogram', 'chottagram', 'chittagong', 'ctg', 'chotogram', 'chattagram', 'chatagram', 'chottgram'],
         'কুমিল্লা': ['cumilla', 'comilla', 'kumilla', 'kumillah', 'komilla', 'qumilla'],
-        'ব্রাহ্মণবাড়িয়া': ['brahmanbaria', 'brahman baria', 'brahmin baria', 'b baria', 'b,baria', 'b.baria', 'bbaria', 'বি-বাড়িয়া', 'বিবাড়িয়া', 'বি বাড়িয়া'],
+        'ব্রাহ্মণবাড়িয়া': ['brahmanbaria', 'brahman baria', 'brahmin baria', 'b baria', 'b,baria', 'b.baria', 'bbaria', 'baonbaria', 'bramhonbariya', 'bramhonbaria', 'বি-বাড়িয়া', 'বিবাড়িয়া', 'বি বাড়িয়া'],
         'সিলেট': ['sylhet', 'silet', 'shylet', 'syleth', 'সিলেত'],
         'মৌলভীবাজার': ['moulvibazar', 'moulavibazar', 'moulovibajar', 'mulobibazar', 'molvibazar', 'moulovibazar', 'মৌলভী বাজার'],
         'হবিগঞ্জ': ['habiganj', 'hobigonj', 'hobiganj', 'habigonj', 'হবি গঞ্জ'],
         'সুনামগঞ্জ': ['sunamganj', 'sunamgonj', 'সুনাম গঞ্জ'],
-        'নোয়াখালী': ['noakhali', 'noakhally', 'noyakhali', 'নোয়াখালী'],
+        'নোয়াখালী': ['noakhali', 'noakhally', 'noyakhali', 'noiakhali', 'নোয়াখালী'],
         'কিশোরগঞ্জ': ['kishoreganj', 'kishorgunj', 'kishorganj', 'কিশোর গঞ্জ'],
         'ময়মনসিংহ': ['mymensingh', 'moymonsingho', 'mymensing', 'ময়মন সিংহ'],
         'যশোর': ['jashore', 'jessore', 'জশোর'],
@@ -50,12 +50,13 @@
         'ঝালকাঠি': ['jhalokathi', 'jhalakathi', 'jhalakati', 'ঝালকাটি'],
         'পাবনা': ['pabna', 'পাবনা'],
         'ফরিদপুর': ['faridpur', 'ফরিদপুর'],
-        'গাজীপুর': ['gazipur', 'গাজিপুর'],
+        'গাজীপুর': ['gazipur', 'gajipur', 'gajipura', 'gazipura', 'গাজিপুর'],
         'নারায়ণগঞ্জ': ['narayanganj', 'narayangonj', 'naraongonj', 'নারায়নগঞ্জ'],
         'টাঙ্গাইল': ['tangail', 'টাংগাইল'],
         'নরসিংদী': ['narsingdi', 'narsingdhi', 'নরসিংদি'],
         'রাজবাড়ী': ['rajbari', 'রাজবাড়ি'],
-        'কুড়িগ্রাম': ['kurigram', 'কুড়িগ্রাম']
+        'কুড়িগ্রাম': ['kurigram', 'কুড়িগ্রাম'],
+        'ঠাকুরগাঁও': ['thakurgaon', 'thakurgaun', 'thakurgaw', 'takurgaw', 'takurgaon', 'ঠাকুরগাঁও']
     };
 
     // Landmark & Phonetic Thana Mappings to Specific District & Thana
@@ -106,8 +107,17 @@
         'keshabpur': { dist: 'যশোর', thana: 'কেশবপুর' },
         'morrelganj': { dist: 'বাগেরহাট', thana: 'মোড়েলগঞ্জ' },
         'batiaghata': { dist: 'খুলনা', thana: 'বটিয়াঘাটা' },
+        'tarokhada': { dist: 'খুলনা', thana: 'তেরখাদা' },
+        'terokhada': { dist: 'খুলনা', thana: 'তেরখাদা' },
         'sujanagar': { dist: 'পাবনা', thana: 'সুজানগর' },
         'shaistaganj': { dist: 'হবিগঞ্জ', thana: 'শায়েস্তাগঞ্জ' },
+        'gajipura': { dist: 'গাজীপুর', thana: 'টঙ্গী' },
+        'gazipura': { dist: 'গাজীপুর', thana: 'টঙ্গী' },
+        'baliadagni': { dist: 'ঠাকুরগাঁও', thana: 'বালিয়াডাঙ্গী' },
+        'baliadangi': { dist: 'ঠাকুরগাঁও', thana: 'বালিয়াডাঙ্গী' },
+        'bakhergonj': { dist: 'বরিশাল', thana: 'বাকেরগঞ্জ' },
+        'bissonath': { dist: 'সিলেট', thana: 'বিশ্বনাথ' },
+        'sanbag': { dist: 'নোয়াখালী', thana: 'সেনবাগ' },
 
         // Noakhali
         'choidjobber': { dist: 'নোয়াখালী', thana: 'চরজব্বার' },
@@ -247,9 +257,40 @@
         return false;
     }
 
+    function levenshtein(a, b) {
+        const m = a.length, n = b.length;
+        const dp = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
+        for (let i = 0; i <= m; i++) dp[i][0] = i;
+        for (let j = 0; j <= n; j++) dp[0][j] = j;
+        for (let i = 1; i <= m; i++) {
+            for (let j = 1; j <= n; j++) {
+                dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+            }
+        }
+        return dp[m][n];
+    }
+
+    function matchFuzzyDistrict(query) {
+        if (!query || typeof query !== 'string') return null;
+        const q = norm(query).replace(/ph/g, 'f').replace(/z/g, 'j').replace(/sh/g, 's').replace(/w/g, 'u').replace(/y/g, 'i');
+        if (q.length < 3) return null;
+        let bestDist = null, minScore = 999;
+        for (const [dist, aliases] of Object.entries(RAW_DIST_ALIASES)) {
+            for (const alias of aliases) {
+                const a = norm(alias).replace(/ph/g, 'f').replace(/z/g, 'j').replace(/sh/g, 's').replace(/w/g, 'u').replace(/y/g, 'i');
+                if (q === a || (q.length >= 4 && (q.includes(a) || a.includes(q)))) return { dist, score: 0 };
+                const d = levenshtein(q, a);
+                if (d < minScore) { minScore = d; bestDist = dist; }
+            }
+        }
+        const maxAllowed = q.length >= 7 ? 2 : (q.length >= 4 ? 1 : 0);
+        return (minScore <= maxAllowed && bestDist) ? { dist: bestDist, score: minScore } : null;
+    }
+
     return {
         norm,
         matchPhoneticAlias,
+        matchFuzzyDistrict,
         getAliasesForDistrict,
         isFalsePositiveThana,
         RAW_DIST_ALIASES,

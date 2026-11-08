@@ -49,7 +49,7 @@
         const t = (line || '').trim();
         if (!t || extractPhones(t).length > 0 || extractAmount(t) !== null || extractBareAmount(t) !== null) return false;
         if (/^(?:free\s*size|extra\s*large|small|medium|large|xxxl|xxl|xl|xs|3l\+3xl|3l|6xl|[sml]|ডাবল\s*এক্সেল|এক্সএক্সএল|এক্সএল|এক্সেল|স্মল|লার্জ|মিডিয়াম|এম|এল|এস)$/i.test(t)) return false;
-        if (PRODUCT_LINE_RE.test(t) || NOTE_LINE_RE.test(t) || NOTE_HINT_RE.test(t) || /^(?:call\s*(?:ar\s*)?order|exchange|রিপ্লেস|এক্সচেঞ্জ|ডেলিভারি|রিটার্ন|hold|cancel)\b/i.test(t)) return false;
+        if (PRODUCT_LINE_RE.test(t) || NOTE_LINE_RE.test(t) || NOTE_HINT_RE.test(t) || /^(?:call\s*(?:ar\s*)?order|exchange|রিপ্লেস|এক্সচেঞ্জ|ডেলিভারি|রিটার্ন|hold|cancel|number|elaka|thikana|gram|bazar|market|address)\b/i.test(t)) return false;
         if (looksLikeAddress(t)) return false;
         if (Geo && Geo.resolveLocation && Geo.resolveLocation(t).matched) return false;
         const wordCount = t.split(/\s+/).length;
@@ -59,7 +59,7 @@
     function explodeInlineLabels(text) {
         if (!text) return '';
         const normalized = text.replace(/[,:;\-=]{2,}/g, ': ').replace(/,([^\s0-9])/g, ', $1');
-        const re = /(?:^|[\s,;।|])((?:my\s*name\s*is|name|নাম|nam\b|mname|customer|phone(?:\s*number)?|phon|mobile(?:\s*number)?|মোবাইল(?:\s*নম্বর)?|number|নম্বর|contact|address|addres\b|ঠিকানা|district|জেলা|jela|zilla|zila|jila|police\s*station|thana|থানা|tana|upazila|উপজেলা|village|gram\b|গ্রাম|market)\s*[:：ঃ\-=,]*\s*(?=[A-Za-z0-9\u0980-\u09FF]))/gi;
+        const re = /(?:^|[\s,;।|])((?:my\s*name\s*is|naam\b|name|নাম|nam\b|mname|customer|phone(?:\s*number)?|phon|mobile(?:\s*number)?|মোবাইল(?:\s*নম্বর)?|number|নম্বর|contact|address|addres\b|ঠিকানা|district|জেলা|jela|jala|jilla|zilla|zila|jila|police\s*station|thana|থানা|tana|upazila|উপজেলা|village|gram\b|গ্রাম|market)\s*[:：ঃ\-=,]*\s*(?=[A-Za-z0-9\u0980-\u09FF]))/gi;
         return normalized.split('\n').map(line => {
             re.lastIndex = 0; const cuts = []; let m;
             while ((m = re.exec(line)) !== null) { const pos = m.index + m[0].length - m[1].length; if (pos > 0) cuts.push(pos); }
@@ -127,16 +127,16 @@
         if (amount === 0) { for (const l of lines) { const a = extractBareAmount(l); if (a !== null) { amount = a; break; } } }
 
         // 2. Pass 2: Explicit Name Labels
-        const NAME_LABEL_RE = /^\s*(?:👤|my\s*name\s*is|name|নাম|nam\b|mname|customer|গ্রাহক|কাস্টমার)\s*[:：ঃ\-=,]?\s*/i;
+        const NAME_LABEL_RE = /^\s*(?:👤|my\s*name\s*is|naam\b|name|নাম|nam\b|mname|customer|গ্রাহক|কাস্টমার)\s*[:：ঃ\-=.,]*\s*/i;
         if (lines.length > 1 && extractPhones(lines[1]).length > 0 && extractPhones(lines[0]).length === 0) {
-            const cand = lines[0].replace(NAME_LABEL_RE, '').trim();
+            const cand = lines[0].replace(NAME_LABEL_RE, '').trim().replace(/^[.,:;।:\-=\s]+|[.,:;।:\-=\s]+$/g, '');
             if (cand && looksLikeName(cand) && !looksLikeAddress(cand) && !PRODUCT_LINE_RE.test(cand) && !/^#\d+\b/i.test(lines[0])) customerName = cand;
         }
         if (!customerName) {
             for (const l of lines) {
                 if (!NAME_LABEL_RE.test(l)) continue;
                 if (extractPhones(l).length > 0) continue;
-                const nm = l.replace(NAME_LABEL_RE, '').trim().replace(/^[,;।:\-=\s]+|[,;।:\-=\s]+$/g, '');
+                const nm = l.replace(NAME_LABEL_RE, '').trim().replace(/^[.,:;।:\-=\s]+|[.,:;।:\-=\s]+$/g, '');
                 if (nm && nm.length <= 60 && !looksLikeAddress(nm) && !PRODUCT_LINE_RE.test(nm)) {
                     customerName = nm;
                     break;
@@ -157,8 +157,12 @@
 
         const cleanAddr = l => Helper.cleanStickerAddressLine ? Helper.cleanStickerAddressLine(l) : stripLocationLabel(l);
 
-        for (const l of lines) {
-            if (customerName && l.includes(customerName)) continue;
+        for (let l of lines) {
+            if (customerName && l.includes(customerName)) {
+                const rest = l.replace(customerName, '').trim().replace(/^[.,;।:\-=\s]+|[.,;।:\-=\s]+$/g, '');
+                if (!rest) continue;
+                l = rest;
+            }
             if (Helper.splitNameAndAddress) {
                 const comp = Helper.splitNameAndAddress(l, Geo);
                 if (comp) {
@@ -180,7 +184,8 @@
                     if (pf && looksLikeName(pf[1]) && !looksLikeAddress(pf[1]) && !PRODUCT_LINE_RE.test(pf[1])) customerName = pf[1].trim();
                 }
                 const stripped = l.replace(/(?:\+?880|0{1,2}880)?[ \-.]?0?1[3-9](?:[ \-.()]?\d){8}/g, ' ').replace(/[-:,=]+/g, ' ').trim();
-                const afterName = (customerName && stripped.startsWith(customerName)) ? stripped.slice(customerName.length).trim() : stripped;
+                let afterName = (customerName && stripped.startsWith(customerName)) ? stripped.slice(customerName.length).trim() : stripped;
+                afterName = afterName.replace(/^\s*(?:phone(?:\s*number)?|mobile(?:\s*number)?|mo\b|ph\b|মোবাইল(?:\s*নম্বর)?|ফোন(?:\s*নম্বর)?|number|নম্বর)\s*[:：ঃ\-=.]*\s*/i, '').trim();
                 if (afterName.length >= 2) {
                     if (NAME_LABEL_RE.test(afterName)) { const nm = afterName.replace(NAME_LABEL_RE, '').trim(); if (!customerName && nm && nm.length <= 60 && !/^#\d+\b/i.test(nm)) customerName = nm; }
                     else if (looksLikeAddress(afterName)) addressParts.push(cleanAddr(afterName));

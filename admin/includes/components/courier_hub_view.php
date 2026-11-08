@@ -163,7 +163,7 @@ $hubReturnedCod = number_format((float)($hubSummary['returned_cod'] ?? 0));
                     <i class="fa-solid fa-circle-check"></i> সব কনফার্ম/প্রস্তুত অর্ডার
                 </button>
                 <button type="button" onclick="CourierHub.setDateFilter('today')" data-date="today" class="hub-date-pill px-3 py-1.5 rounded-xl text-xs font-bold transition bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 flex items-center gap-1.5">
-                    <i class="fa-solid fa-calendar-day text-orange-500"></i> আজকের কনফার্ম অর্ডার
+                    <i class="fa-solid fa-calendar-day text-orange-500"></i> আজকের কনফার্ম অর্ডার <span id="hub-pill-today-count" class="px-1.5 py-0.5 rounded-full bg-orange-100 text-orange-800 font-black text-[10px]"><?= $hubSummary['today_count'] ?? 0 ?></span>
                 </button>
                 <button type="button" onclick="CourierHub.setStatusFilter('new')" data-status="new" class="hub-status-pill px-3 py-1.5 rounded-xl text-xs font-bold transition bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 flex items-center gap-1.5">
                     <i class="fa-solid fa-clock text-amber-500"></i> নিউ অর্ডার (কনফার্ম বাকি) <span id="hub-pill-new-count" class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-black text-[10px]"><?= $hubSummary['new_count'] ?? 0 ?></span>
@@ -277,12 +277,8 @@ $hubReturnedCod = number_format((float)($hubSummary['returned_cod'] ?? 0));
                 <thead class="bg-slate-100 text-slate-700 uppercase font-black border-b border-slate-200">
                     <tr>
                         <th class="p-3 w-10 text-center">#</th>
-                        <th class="p-3">অর্ডার ও তারিখ</th>
-                        <th class="p-3">গ্রাহক ও ঠিকানা</th>
-                        <th class="p-3">পণ্য ও সংখ্যা</th>
-                        <th class="p-3">COD টাকা</th>
-                        <th class="p-3">কুরিয়ার ও ট্র্যাকিং</th>
-                        <th class="p-3">স্ট্যাটাস ও স্টিকার</th>
+                        <th class="p-3">অর্ডার ও তারিখ</th><th class="p-3">গ্রাহক ও ঠিকানা</th><th class="p-3">পণ্য ও সংখ্যা</th>
+                        <th class="p-3">COD টাকা</th><th class="p-3">কুরিয়ার ও ট্র্যাকিং</th><th class="p-3">স্ট্যাটাস ও স্টিকার</th>
                         <th class="p-3 text-right">১-ক্লিক বুকিং</th>
                     </tr>
                 </thead>

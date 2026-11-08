@@ -108,17 +108,14 @@ const CourierHub = (() => {
         if (window.CourierHubRenderer) CourierHubRenderer.renderSummary(s);
         const map = { 'ready': s.ready_count, 'fresh': s.fresh_count, 'backlog': s.backlog_count, 'dhaka': s.dhaka_count, 'outside': s.outside_dhaka_count };
         Object.entries(map).forEach(([k, v]) => { const el = document.getElementById(`hub-telemetry-${k}`); if (el && v !== undefined) el.textContent = fmt(v); });
-        const elNew = document.getElementById('hub-pill-new-count'); if (elNew && s.new_count !== undefined) elNew.textContent = fmt(s.new_count);
+        const elNew = document.getElementById('hub-pill-new-count'); if (elNew && s.new_count !== undefined) elNew.textContent = fmt(s.new_count); const elToday = document.getElementById('hub-pill-today-count'); if (elToday && s.today_count !== undefined) elToday.textContent = fmt(s.today_count);
     }
 
     function renderTable() {
-        const displayList = window.CourierHubBreakdown ? window.CourierHubBreakdown.filterParcels(parcels) : parcels;
-        if (window.CourierHubRenderer) CourierHubRenderer.renderTable(displayList, selectedIds);
+        const dl = window.CourierHubBreakdown ? window.CourierHubBreakdown.filterParcels(parcels) : parcels;
+        if (window.CourierHubRenderer) CourierHubRenderer.renderTable(dl, selectedIds);
     }
-
-    function renderLogs() {
-        if (window.CourierHubRenderer) CourierHubRenderer.renderLogs(logs);
-    }
+    function renderLogs() { if (window.CourierHubRenderer) CourierHubRenderer.renderLogs(logs); }
 
     function toggleRow(id, checked) { checked ? selectedIds.add(Number(id)) : selectedIds.delete(Number(id)); updateSelectionSummary(); }
     function toggleAll(checked) {
@@ -135,21 +132,22 @@ const CourierHub = (() => {
     }
 
     function setStatusFilter(s) {
-        statusFilter = s;
+        statusFilter = s; dateFilter = '';
+        document.querySelectorAll('.hub-date-pill').forEach(b => { b.className = 'hub-date-pill px-3 py-1.5 rounded-xl text-xs font-bold transition bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 flex items-center gap-1.5'; });
         document.querySelectorAll('.hub-status-pill').forEach(b => {
-            b.className = (b.getAttribute('data-status') === s)
-                ? 'hub-status-pill px-3 py-1.5 rounded-xl text-xs font-black transition bg-emerald-600 text-white shadow-xs flex items-center gap-1.5'
-                : 'hub-status-pill px-3 py-1.5 rounded-xl text-xs font-bold transition bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 flex items-center gap-1.5';
+            b.className = 'hub-status-pill px-3 py-1.5 rounded-xl text-xs transition flex items-center gap-1.5 ' + ((b.getAttribute('data-status') === s) ? 'font-black bg-emerald-600 text-white shadow-xs' : 'font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-200');
         });
         reload();
     }
 
     function setDateFilter(d) {
         dateFilter = (dateFilter === d ? '' : d);
+        if (dateFilter) statusFilter = 'confirmed';
+        document.querySelectorAll('.hub-status-pill').forEach(b => {
+            b.className = 'hub-status-pill px-3 py-1.5 rounded-xl text-xs transition flex items-center gap-1.5 ' + ((!dateFilter && b.getAttribute('data-status') === statusFilter) ? 'font-black bg-emerald-600 text-white shadow-xs' : 'font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-200');
+        });
         document.querySelectorAll('.hub-date-pill').forEach(b => {
-            b.className = (dateFilter === b.getAttribute('data-date'))
-                ? 'hub-date-pill px-3 py-1.5 rounded-xl text-xs font-black transition bg-orange-600 text-white shadow-xs flex items-center gap-1.5'
-                : 'hub-date-pill px-3 py-1.5 rounded-xl text-xs font-bold transition bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 flex items-center gap-1.5';
+            b.className = 'hub-date-pill px-3 py-1.5 rounded-xl text-xs transition flex items-center gap-1.5 ' + ((dateFilter === b.getAttribute('data-date')) ? 'font-black bg-orange-600 text-white shadow-xs' : 'font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-200');
         });
         reload();
     }
@@ -263,6 +261,7 @@ const CourierHub = (() => {
         }
 
         if (window.OrderSyncBus) window.OrderSyncBus.subscribe(() => { cache.clear(); debouncedReload(); });
+        window.addEventListener('focus', () => { cache.clear(); reload(true); });
         document.addEventListener('click', (e) => {
             if (!e.target.closest('#hub-print-dropdown')) document.getElementById('hub-print-menu')?.classList.add('hidden');
         });

@@ -281,6 +281,13 @@ try {
             echo json_encode(['success' => true, 'stores' => $stores['data']['data'] ?? ($stores['data'] ?? [])]);
             break;
 
+        case 'archive_backlog':
+            require_once __DIR__ . '/../includes/services/courier_backlog_archive_service.php';
+            $cutoff = trim((string)($payload['cutoff_date'] ?? '2026-11-07 00:00:00'));
+            $res = CourierBacklogArchiveService::archiveBacklog($pdo, $activeTenantId, $cutoff, $actorName);
+            echo json_encode($res, JSON_UNESCAPED_UNICODE);
+            break;
+
         default:
             throw new RuntimeException('অকার্যকর অ্যাকশন।');
     }

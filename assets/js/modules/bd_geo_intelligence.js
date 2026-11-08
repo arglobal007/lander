@@ -215,8 +215,8 @@
             const Aliases = (typeof root !== 'undefined' && root.BDGeoAliases) ? root.BDGeoAliases : (typeof require === 'function' ? (function() { try { return require('./bd_geo_aliases.js'); } catch(e) { return null; } })() : null);
 
             // 1. Explicit District Label takes Absolute Priority (No Substring/Neighborhood can override)
-            const distMatch = rawText.match(/(?:^|[\r\n,;|/\s])(?:জেলা|district|jela|zilla|zila|jila)(?:\s*[:：=-]|\s+)\s*([^\r\n,;|/]+)/i);
-            const thanaMatch = rawText.match(/(?:^|[\r\n,;|/\s])(?:থানা|উপজেলা|thana|tana|upazila|ps|police\s*station)(?:\s*[:：=-]|\s+)\s*([^\r\n,;|/]+)/i);
+            const distMatch = rawText.match(/(?:^|[\r\n,;|/\s])(?:জেলা|district|jela|jala|jilla|zilla|zila|jila|distrik)(?:\s*[:：=-]|\s+)\s*([^\r\n,;|/]+)/i);
+            const thanaMatch = rawText.match(/(?:^|[\r\n,;|/\s])(?:থানা|উপজেলা|thana|tana|upazila|ps|police\s*station|polisiestasie)(?:\s*[:：=-]|\s+)\s*([^\r\n,;|/]+)/i);
             let explicitDist = '', explicitThana = '';
 
             if (distMatch) {
@@ -229,6 +229,10 @@
                     for (const [aKey, dist] of Object.entries(Aliases.NORM_DIST_MAP)) {
                         if (rawVal.includes(aKey) || aKey.includes(rawVal)) { explicitDist = dist; break; }
                     }
+                }
+                if (!explicitDist && Aliases?.matchFuzzyDistrict) {
+                    const fz = Aliases.matchFuzzyDistrict(rawVal);
+                    if (fz?.dist) explicitDist = fz.dist;
                 }
             }
             if (thanaMatch) explicitThana = thanaMatch[1].trim();

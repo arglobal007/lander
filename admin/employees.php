@@ -23,6 +23,7 @@ $currTid = function_exists('baby_katha_current_tenant_id') ? baby_katha_current_
 $availableBranches = BranchService::getAllBranches($pdo, $currTid);
 
 $employeeRoleOptions = [
+    'partner_admin'     => '🤝 Franchise Partner (ফ্র্যাঞ্চাইজি পার্টনার)',
     'owner'             => '👑 Co-Owner (ওনার / Full Access)',
     'admin'             => '🏢 General Manager (জেনারেল ম্যানেজার / এডমিন)',
     'warehouse_manager' => '🏬 Warehouse Manager (গোডাউন ইনচার্জ / ইনভেন্টরি)',

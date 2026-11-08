@@ -28,7 +28,7 @@ class CourierHubQueryService
                 'delivered_count' => 0, 'delivered_cod' => 0.0, 'returned_count' => 0, 'returned_cod' => 0.0,
                 'courier_fees' => 0.0, 'net_receivable' => 0.0, 'printed_count' => 0,
                 'steadfast_count' => 0, 'pathao_count' => 0, 'new_count' => 0,
-                'fresh_count' => 0, 'backlog_count' => 0, 'dhaka_count' => 0, 'outside_dhaka_count' => 0,
+                'fresh_count' => 0, 'backlog_count' => 0, 'dhaka_count' => 0, 'outside_dhaka_count' => 0, 'today_count' => 0,
             ];
 
             try {
@@ -63,10 +63,11 @@ class CourierHubQueryService
                             SUM(CASE WHEN LOWER(status) IN ('new','pending') THEN 1 ELSE 0 END) AS new_count,
                             SUM(CASE WHEN LOWER(status) IN ('processing','confirmed') AND order_date >= DATE_SUB(NOW(), INTERVAL 72 HOUR) THEN 1 ELSE 0 END) AS fresh_count,
                             SUM(CASE WHEN LOWER(status) IN ('processing','confirmed') AND order_date < DATE_SUB(NOW(), INTERVAL 72 HOUR) THEN 1 ELSE 0 END) AS backlog_count,
+                            SUM(CASE WHEN LOWER(status) IN ('processing','confirmed') AND DATE(order_date) = CURDATE() THEN 1 ELSE 0 END) AS today_count,
                             SUM(CASE WHEN LOWER(status) IN ('processing','confirmed') AND (shipping_address LIKE '%ঢাকা%' OR shipping_address LIKE '%dhaka%') THEN 1 ELSE 0 END) AS dhaka_count
                         FROM orders WHERE deleted_at IS NULL" . $tenantClause . $partnerClause;
                 $row = $pdo->query($sql)->fetch(PDO::FETCH_ASSOC) ?: [];
-                foreach (['ready_count', 'transit_count', 'delivered_count', 'returned_count', 'printed_count', 'steadfast_count', 'pathao_count', 'new_count', 'fresh_count', 'backlog_count', 'dhaka_count'] as $k) {
+                foreach (['ready_count', 'transit_count', 'delivered_count', 'returned_count', 'printed_count', 'steadfast_count', 'pathao_count', 'new_count', 'fresh_count', 'backlog_count', 'dhaka_count', 'today_count'] as $k) {
                     $summary[$k] = (int)($row[$k] ?? 0);
                 }
                 $summary['outside_dhaka_count'] = max(0, $summary['ready_count'] - $summary['dhaka_count']);
