@@ -190,11 +190,10 @@ if (!function_exists('baby_katha_ensure_tenant_default_employees')) {
                 }
             }
 
-            // 2. Seed default fulfillment staff
+            // 2. Seed default fulfillment staff (System defaults only; tenant operational staff managed via Admin Panel)
             $staff = [
                 [3, 'Sukdeb Paul', 'sukdebkumarpaul482@gmail.com'],
                 [3, 'JS Kidsmart Staff', 'staff@jskidsmart.com'],
-                [2, 'রিমন মিত্র (Rimon Mitra)', 'rimon.mistyrani@gmail.com'],
             ];
             $chkStaff = $pdo->prepare('SELECT id FROM employees WHERE tenant_id = ? AND email = ? LIMIT 1');
             $insStaff = $pdo->prepare('INSERT INTO employees (tenant_id, name, email, password_hash, role_id, is_active, created_at, updated_at) VALUES (?, ?, ?, ?, 1, 1, NOW(), NOW())');

@@ -41,10 +41,12 @@ class AdminDashboardService
     private static function computeDashboardData(PDO $pdo, int $tenantId, ?array $adminUser = null): array
     {
         $isPartner = !empty($adminUser['is_partner']) || (($adminUser['role'] ?? '') === 'partner_admin');
+        $employeeId = (int)($adminUser['employee_id'] ?? ($adminUser['id'] ?? 0));
+        $lpIds = [];
         $extraWhere = "";
         $extraRecentWhere = "";
         if ($isPartner) {
-            $partnerId = (int)($adminUser['employee_id'] ?? ($adminUser['id'] ?? 0));
+            $partnerId = $employeeId;
             require_once dirname(__DIR__, 3) . '/includes/services/branch_staff_service.php';
             require_once dirname(__DIR__, 3) . '/includes/services/employee_page_assignment_service.php';
             $subStaff = BranchStaffService::getStaffMembers($pdo, $partnerId);
@@ -74,16 +76,29 @@ class AdminDashboardService
             }
             $extraWhere = " AND (" . implode(' OR ', $pClauses) . ")";
             $extraRecentWhere = " AND (" . implode(' OR ', $pRecentClauses) . ")";
-        } elseif (!empty($adminUser['is_employee']) && $employeeId > 0 && empty($adminUser['is_owner']) && ($adminUser['role'] ?? '') !== 'super_admin') {
-            $extraWhere = " AND assigned_employee_id = {$employeeId}";
-            $extraRecentWhere = " AND o.assigned_employee_id = {$employeeId}";
+        } elseif (!empty($adminUser['is_employee']) && $employeeId > 0 && empty($adminUser['is_owner']) && !in_array(strtolower((string)($adminUser['role'] ?? '')), ['owner', 'co_owner', 'super_admin', 'admin', 'general_manager'], true)) {
+            $lpStmt = $pdo->prepare('SELECT landing_page_id FROM landing_page_assignments WHERE employee_id = ?');
+            $lpStmt->execute([$employeeId]);
+            $lpIds = array_map('intval', $lpStmt->fetchAll(PDO::FETCH_COLUMN) ?: []);
+
+            $empClauses = ["assigned_employee_id = {$employeeId}"];
+            $empRecentClauses = ["o.assigned_employee_id = {$employeeId}"];
+            if (!empty($lpIds)) {
+                $lpInSql = implode(',', $lpIds);
+                $empClauses[] = "source_landing_page_id IN ({$lpInSql})";
+                $empRecentClauses[] = "o.source_landing_page_id IN ({$lpInSql})";
+            }
+            $extraWhere = " AND (" . implode(' OR ', $empClauses) . ")";
+            $extraRecentWhere = " AND (" . implode(' OR ', $empRecentClauses) . ")";
         }
 
-        // 1. Landing Pages Count (Scoped for Partners)
+        // 1. Landing Pages Count (Scoped for Partners & Sub-staff)
         $landingCount = 0;
         try {
             if ($isPartner) {
                 $landingCount = !empty($fbIds) ? count($fbIds) : 0;
+            } elseif (!empty($adminUser['is_employee']) && $employeeId > 0 && empty($adminUser['is_owner']) && !in_array(strtolower((string)($adminUser['role'] ?? '')), ['owner', 'co_owner', 'super_admin', 'admin', 'general_manager'], true)) {
+                $landingCount = count($lpIds);
             } elseif ($tenantId > 1) {
                 $stmtLp = $pdo->prepare("SELECT COUNT(*) FROM landing_pages WHERE tenant_id = ?");
                 $stmtLp->execute([$tenantId]);

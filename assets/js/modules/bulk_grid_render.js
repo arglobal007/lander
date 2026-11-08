@@ -164,24 +164,24 @@
                 </div>
             </div>
             <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs bg-white dark:bg-slate-900">
-                <table class="w-full text-left border-collapse text-xs min-w-[1080px]">
+                <table class="w-full text-left border-collapse text-xs min-w-[1580px]">
                     <thead class="bg-slate-100/90 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 font-black uppercase text-[11px] sticky top-0 z-10 border-b border-slate-200 dark:border-slate-700">
                         <tr>
-                            <th class="py-2.5 px-2 text-center w-8">
+                            <th class="py-2.5 px-2 text-center w-8 min-w-[36px]">
                                 <input type="checkbox" onchange="toggleSelectAllParsedRows(this.checked)" checked class="rounded border-slate-300 text-orange-600 focus:ring-orange-500 h-3.5 w-3.5" />
                             </th>
-                            <th class="py-2.5 px-2 text-center w-8">#</th>
-                            <th class="py-2.5 px-2 w-24">স্ট্যাটাস</th>
-                            <th class="py-2.5 px-2 min-w-[155px]">প্রোডাক্ট *</th>
-                            <th class="py-2.5 px-2 min-w-[130px]">গ্রাহকের নাম *</th>
-                            <th class="py-2.5 px-2 min-w-[115px]">মোবাইল *</th>
-                            <th class="py-2.5 px-2 min-w-[210px]">জেলা ও থানা *</th>
-                            <th class="py-2.5 px-2 min-w-[180px]">ঠিকানা *</th>
-                            <th class="py-2.5 px-2 w-14 text-center">পরিমাণ</th>
-                            <th class="py-2.5 px-2 w-24">বিল (৳) *</th>
-                            <th class="py-2.5 px-2 min-w-[95px]">কালার / সাইজ</th>
-                            <th class="py-2.5 px-2 min-w-[115px]">স্পেশাল নোট</th>
-                            <th class="py-2.5 px-2 text-center w-10">অ্যাকশন</th>
+                            <th class="py-2.5 px-2 text-center w-8 min-w-[36px]">#</th>
+                            <th class="py-2.5 px-2 min-w-[85px] text-center">স্ট্যাটাস</th>
+                            <th class="py-2.5 px-2 min-w-[185px]">প্রোডাক্ট *</th>
+                            <th class="py-2.5 px-2 min-w-[135px]">গ্রাহকের নাম *</th>
+                            <th class="py-2.5 px-2 min-w-[120px]">মোবাইল *</th>
+                            <th class="py-2.5 px-2 min-w-[215px]">জেলা ও থানা *</th>
+                            <th class="py-2.5 px-2 min-w-[220px]">ঠিকানা *</th>
+                            <th class="py-2.5 px-2 w-16 min-w-[60px] text-center">পরিমাণ</th>
+                            <th class="py-2.5 px-2 min-w-[105px] text-center bg-rose-50/50 dark:bg-rose-950/20 text-rose-700 dark:text-rose-300">বিল (৳) *</th>
+                            <th class="py-2.5 px-2 min-w-[115px]">কালার / সাইজ</th>
+                            <th class="py-2.5 px-2 min-w-[140px]">স্পেশাল নোট</th>
+                            <th class="py-2.5 px-2 text-center w-10 min-w-[44px]">অ্যাকশন</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100 dark:divide-slate-800 bg-white dark:bg-slate-900">`;
@@ -221,23 +221,23 @@
 
                 html += `
                 <tr class="transition ${rowBg}" id="row_tr_${i}">
-                    <td class="py-2 px-2 text-center">
+                    <td class="py-2 px-2 text-center w-8 min-w-[36px]">
                         <input type="checkbox" ${r.selected !== false ? 'checked' : ''} onchange="toggleRowSelect(${i}, this.checked)" class="rounded border-slate-300 text-orange-600 focus:ring-orange-500 h-3.5 w-3.5" />
                     </td>
-                    <td class="py-2 px-2 text-center font-mono font-bold text-slate-500">${i + 1}</td>
-                    <td class="py-2 px-2" id="row_status_${i}">${getStatusBadge(r)}</td>
-                    <td class="py-2 px-2">
+                    <td class="py-2 px-2 text-center font-mono font-bold text-slate-500 w-8 min-w-[36px]">${i + 1}</td>
+                    <td class="py-2 px-2 min-w-[85px] text-center" id="row_status_${i}">${getStatusBadge(r)}</td>
+                    <td class="py-2 px-2 min-w-[185px]">
                         <select onchange="onRowProductSelect(${i}, this.value)" id="row_prod_${i}" class="w-full text-xs font-bold px-2 py-1.5 rounded-lg border ${r.product_id ? 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100' : 'border-amber-400 bg-amber-50 text-amber-900 font-extrabold ring-1 ring-amber-300'} focus:border-orange-500 focus:outline-none">
                             ${prodOpts}
                         </select>
                     </td>
-                    <td class="py-2 px-2">
+                    <td class="py-2 px-2 min-w-[135px]">
                         <input type="text" value="${escapeHtml(r.customer_name)}" oninput="updateRowField(${i}, 'customer_name', this.value)" class="w-full text-xs font-semibold px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 focus:border-orange-500 focus:outline-none bg-white dark:bg-slate-900 shadow-2xs" placeholder="গ্রাহকের নাম" />
                     </td>
-                    <td class="py-2 px-2">
+                    <td class="py-2 px-2 min-w-[120px]">
                         <input type="text" id="row_phone_${i}" value="${escapeHtml(r.customer_phone)}" oninput="updateRowField(${i}, 'customer_phone', this.value)" maxlength="14" class="w-full text-xs font-mono font-bold px-2 py-1.5 rounded-lg border ${isPhValid ? 'border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100' : 'border-rose-400 bg-rose-50 text-rose-900'} focus:border-orange-500 focus:outline-none bg-white dark:bg-slate-900 shadow-2xs" placeholder="01XXXXXXXXX" />
                     </td>
-                    <td class="py-2 px-2">
+                    <td class="py-2 px-2 min-w-[215px]">
                         <div class="flex items-center gap-1">
                             <select onchange="onRowDistrictSelect(${i}, this.value)" class="w-1/2 text-[11px] font-bold px-1.5 py-1.5 rounded-lg border ${r.district ? 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100' : 'border-amber-400 bg-amber-50 text-amber-900 font-extrabold ring-1 ring-amber-300'} focus:border-orange-500 focus:outline-none">
                                 ${distOpts}
@@ -247,22 +247,25 @@
                             </select>
                         </div>
                     </td>
-                    <td class="py-2 px-2">
+                    <td class="py-2 px-2 min-w-[220px]">
                         <input type="text" value="${escapeHtml(r.shipping_address)}" oninput="updateRowField(${i}, 'shipping_address', this.value)" class="w-full text-xs px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 focus:border-orange-500 focus:outline-none bg-white dark:bg-slate-900 shadow-2xs" placeholder="রোড, বাড়ি, এলাকা..." />
                     </td>
-                    <td class="py-2 px-2 text-center">
-                        <input type="number" min="1" value="${r.quantity || 1}" oninput="updateRowField(${i}, 'quantity', parseInt(this.value, 10) || 1)" class="w-12 text-center text-xs font-bold px-1 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 focus:border-orange-500 focus:outline-none" />
+                    <td class="py-2 px-2 text-center w-16 min-w-[60px]">
+                        <input type="number" min="1" value="${r.quantity || 1}" oninput="updateRowField(${i}, 'quantity', parseInt(this.value, 10) || 1)" class="w-full text-center text-xs font-bold px-1 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 focus:border-orange-500 focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" />
                     </td>
-                    <td class="py-2 px-2">
-                        <input type="number" min="0" step="1" value="${r.amount || 0}" oninput="updateRowField(${i}, 'amount', parseFloat(this.value) || 0)" class="w-full text-xs font-mono font-black text-rose-600 px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 focus:border-orange-500 focus:outline-none bg-white dark:bg-slate-900" placeholder="৳" />
+                    <td class="py-2 px-2 min-w-[105px]">
+                        <div class="relative flex items-center">
+                            <span class="absolute left-2 text-xs font-black text-rose-500 pointer-events-none select-none">৳</span>
+                            <input type="number" min="0" step="1" value="${r.amount || 0}" oninput="updateRowField(${i}, 'amount', parseFloat(this.value) || 0)" class="w-full text-xs font-mono font-black text-rose-600 pl-5 pr-1.5 py-1.5 text-center rounded-lg border border-rose-200 dark:border-rose-900/50 focus:border-rose-500 focus:ring-1 focus:ring-rose-500 focus:outline-none bg-rose-50/30 dark:bg-slate-900 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none shadow-2xs" placeholder="0" />
+                        </div>
                     </td>
-                    <td class="py-2 px-2">
+                    <td class="py-2 px-2 min-w-[115px]">
                         <input type="text" value="${escapeHtml(r.variant || '')}" oninput="updateRowField(${i}, 'variant', this.value)" class="w-full text-[11px] font-semibold text-slate-800 dark:text-slate-200 px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 focus:border-orange-500 focus:outline-none bg-white dark:bg-slate-900 shadow-2xs" placeholder="কালার / সাইজ" />
                     </td>
-                    <td class="py-2 px-2">
+                    <td class="py-2 px-2 min-w-[140px]">
                         <input type="text" value="${escapeHtml(r.note || '')}" oninput="updateRowField(${i}, 'note', this.value)" class="w-full text-[11px] text-slate-700 dark:text-slate-300 px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 focus:border-orange-500 focus:outline-none bg-white dark:bg-slate-900 shadow-2xs" placeholder="স্পেশাল নোট" />
                     </td>
-                    <td class="py-2 px-2 text-center">
+                    <td class="py-2 px-2 text-center w-10 min-w-[44px]">
                         <button type="button" onclick="removeParsedRow(${i})" class="text-rose-500 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/40 p-1.5 rounded-lg transition" title="অর্ডার মুছুন">
                             <i class="fa-solid fa-trash-can text-xs"></i>
                         </button>

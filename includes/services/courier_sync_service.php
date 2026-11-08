@@ -59,8 +59,21 @@ class CourierSyncService
             return ['success' => false, 'message' => 'Consignment ID অনুপস্থিত।'];
         }
 
-        $provider = strtolower(trim((string)$ord['courier_provider']));
         $cid = trim((string)$ord['consignment_id']);
+        $provider = strtolower(trim((string)$ord['courier_provider']));
+        if ($provider === '' || $provider === 'null') {
+            if (str_starts_with($cid, 'DM')) {
+                $provider = 'pathao';
+                try {
+                    $pdo->prepare("UPDATE orders SET courier_provider = 'pathao' WHERE id = ?")->execute([$orderId]);
+                } catch (Throwable $e) {}
+            } elseif (preg_match('/^[0-9A-Z]{8,}$/i', $cid)) {
+                $provider = 'steadfast';
+                try {
+                    $pdo->prepare("UPDATE orders SET courier_provider = 'steadfast' WHERE id = ?")->execute([$orderId]);
+                } catch (Throwable $e) {}
+            }
+        }
         $orderTenantId = !empty($ord['tenant_id']) ? (int)$ord['tenant_id'] : 1;
         $liveStatus = '';
 
@@ -68,10 +81,12 @@ class CourierSyncService
             CourierHelper::set_tenant_override($orderTenantId);
             if ($provider === 'steadfast') {
                 $res = SteadfastCourier::get_status_by_cid($cid);
-                $liveStatus = !empty($res['delivery_status']) ? strtolower((string)$res['delivery_status']) : '';
+                $liveStatus = !empty($res['delivery_status']) ? (string)$res['delivery_status'] : '';
             } elseif ($provider === 'pathao') {
                 $res = PathaoCourier::get_order_status($cid);
-                $liveStatus = !empty($res['data']['order_status']) ? strtolower((string)$res['data']['order_status']) : '';
+                $liveStatus = !empty($res['data']['order_status_slug']) 
+                    ? (string)$res['data']['order_status_slug'] 
+                    : (!empty($res['data']['order_status']) ? (string)$res['data']['order_status'] : '');
             }
         } catch (Throwable $e) {
             return ['success' => false, 'message' => "API ত্রুটি: " . $e->getMessage()];
@@ -84,19 +99,20 @@ class CourierSyncService
             return ['success' => false, 'message' => "{$provider} স্ট্যাটাস পাওয়া যায়নি।"];
         }
 
+        $cleanStatus = strtolower(trim(str_replace([' ', '-'], '_', $liveStatus)));
         $oldOrderStatus = strtolower((string)$ord['status']);
         $oldCourierStatus = strtolower((string)$ord['courier_status']);
         $newOrderStatus = $oldOrderStatus;
         $isRtoRisk = false;
         $isOutForDelivery = false;
 
-        if (in_array($liveStatus, ['delivered', 'partial_delivered'], true)) {
+        if (in_array($cleanStatus, ['delivered', 'partial_delivered', 'partial_delivery'], true)) {
             $newOrderStatus = 'delivered';
             try {
                 $pdo->prepare("UPDATE delivery_day_alerts SET alert_status = 'confirmed' WHERE order_id = ?")->execute([$orderId]);
             } catch (Throwable $e) {}
-        } elseif (in_array($liveStatus, ['cancelled', 'returned', 'return', 'return_in_transit', 'return_received'], true)) {
-            $newOrderStatus = in_array($liveStatus, ['return_received'], true) ? 'return_received' : 'returned';
+        } elseif (in_array($cleanStatus, ['cancelled', 'canceled', 'returned', 'return', 'paid_return', 'pickup_cancel', 'pickup_cancelled', 'pickup_failed', 'return_in_transit', 'return_received'], true)) {
+            $newOrderStatus = in_array($cleanStatus, ['return_received'], true) ? 'return_received' : 'returned';
             $isRtoRisk = true;
             try {
                 $pdo->prepare("UPDATE orders SET delivery_attempt = GREATEST(3, COALESCE(delivery_attempt, 2) + 1), last_attempt_at = NOW() WHERE id = ?")->execute([$orderId]);
@@ -106,7 +122,7 @@ class CourierSyncService
                 require_once __DIR__ . '/return_verification_service.php';
                 ReturnVerificationService::intakeReturn($pdo, $orderId, "Courier Sync (" . ucfirst($provider) . ")");
             }
-        } elseif (in_array($liveStatus, ['assigned_for_delivery', 'out_for_delivery', 'delivering'], true)) {
+        } elseif (in_array($cleanStatus, ['assigned_for_delivery', 'out_for_delivery', 'delivering', 'on_the_way'], true)) {
             $newOrderStatus = 'assigned_for_delivery';
             $isOutForDelivery = true;
             try {
@@ -133,7 +149,7 @@ class CourierSyncService
                     (float)$ord['total_amount']
                 ]);
             } catch (Throwable $e) {}
-        } elseif (in_array($liveStatus, ['hold', 'failed', 'rescheduled', 'unreachable', 'delivery_failed'], true)) {
+        } elseif (in_array($cleanStatus, ['hold', 'on_hold', 'failed', 'rescheduled', 'unreachable', 'delivery_failed'], true)) {
             $isRtoRisk = true;
             if (in_array($oldOrderStatus, ['pending', 'processing', 'confirmed', 'new'], true)) {
                 $newOrderStatus = 'courier';
@@ -149,7 +165,7 @@ class CourierSyncService
         }
 
         $upd = $pdo->prepare("UPDATE orders SET courier_status = ?, status = ?, dispatched_at = COALESCE(dispatched_at, NOW()), last_synced_at = NOW() WHERE id = ?");
-        $upd->execute([$liveStatus, $newOrderStatus, $orderId]);
+        $upd->execute([$cleanStatus, $newOrderStatus, $orderId]);
 
         // Auto-sync Assigned Rider Details (FAANG Automated Logistics Parity)
         $riderInfo = ['rider_name' => '', 'rider_phone' => ''];
@@ -164,11 +180,11 @@ class CourierSyncService
             error_log('[CourierSyncService::riderSync] ' . $e->getMessage());
         }
 
-        if ($oldCourierStatus !== $liveStatus || $oldOrderStatus !== $newOrderStatus) {
-            CourierDispatchHelper::logAction($pdo, $orderId, $provider, $cid, $cid, 'sync', $liveStatus, $actor);
+        if ($oldCourierStatus !== $cleanStatus || $oldOrderStatus !== $newOrderStatus) {
+            CourierDispatchHelper::logAction($pdo, $orderId, $provider, $cid, $cid, 'sync', $cleanStatus, $actor);
             try {
                 $pdo->prepare("INSERT INTO order_notes (order_id, admin_id, note, created_at) VALUES (?, 1, ?, NOW())")
-                    ->execute([$orderId, "রিয়েল-টাইম কুরিয়ার সিঙ্ক ({$actor}): {$provider} -> " . strtoupper($liveStatus) . " (অর্ডার: {$newOrderStatus})"]);
+                    ->execute([$orderId, "রিয়েল-টাইম কুরিয়ার সিঙ্ক ({$actor}): {$provider} -> " . strtoupper($cleanStatus) . " (অর্ডার: {$newOrderStatus})"]);
             } catch (Throwable $e) {}
             try {
                 require_once __DIR__ . '/fast_transient_cache.php';
@@ -179,7 +195,7 @@ class CourierSyncService
         return [
             'success'            => true,
             'order_id'           => $orderId,
-            'courier_status'     => $liveStatus,
+            'courier_status'     => $cleanStatus,
             'order_status'       => $newOrderStatus,
             'rider_name'         => $riderInfo['rider_name'],
             'rider_phone'        => $riderInfo['rider_phone'],
