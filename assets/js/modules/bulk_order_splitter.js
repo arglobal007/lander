@@ -110,7 +110,8 @@
             const isOrderNum = ORDER_NUM_RE.test(s);
 
             const isNewOrderBoundary = isOrderNum ||
-                (sawPrice && (lineHasPhone || shouldPopAsNewOrderStart(line))) ||
+                (shouldPopAsNewOrderStart(line) && (sawPrice || sawPhone)) ||
+                (sawPrice && sawPhone && lineHasPhone) ||
                 (sawPhone && bodyLineCount >= 2 && lineIsNameHeader);
 
             if (isNewOrderBoundary && cur.length > 0) {
