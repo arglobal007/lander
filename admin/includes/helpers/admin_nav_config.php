@@ -80,6 +80,7 @@ function admin_get_nav_groups(int $pendingOrdersCount = 0): array
                 ['key' => 'nav_branch_analytics',   'label' => $t('Branch P&L & Anti-Fraud', 'ব্রাঞ্চ P&L ও অ্যান্টি-ফ্রড'), 'icon' => 'fa-solid fa-code-branch', 'href' => 'branch_analytics.php', 'match' => ['branch_analytics.php'], 'box' => 'bg-indigo-50 text-indigo-600 border border-indigo-200/60'],
                 ['key' => 'nav_rto_radar',          'label' => $t('RTO Return Radar', 'RTO রিটার্ন রাডার'), 'icon' => 'fa-solid fa-radar',               'href' => 'rto_radar.php',          'match' => ['rto_radar.php'], 'box' => 'bg-rose-50 text-rose-600 border border-rose-200/60'],
                 ['key' => 'nav_delivery_alerts',    'label' => $t('Delivery Alerts', 'ডেলিভারি অ্যালার্ট'), 'icon' => 'fa-solid fa-bell-concierge',     'href' => 'delivery_alerts.php',    'match' => ['delivery_alerts.php'], 'box' => 'bg-sky-50 text-sky-600 border border-sky-200/60'],
+                ['key' => 'nav_ayan_hub_desk',      'label' => $t('Ayan Dual-Hub Desk', 'আয়ান ডুয়েল-হাব ডেস্ক'), 'icon' => 'fa-solid fa-code-compare',     'href' => 'ayan_hub_desk.php',       'match' => ['ayan_hub_desk.php'], 'box' => 'bg-emerald-50 text-emerald-700 border border-emerald-200/60'],
                 ['key' => 'nav_courier_pathao',     'label' => $t('Pathao Merchant', 'পাঠাও মার্চেন্ট পোর্টাল'), 'icon' => 'fa-solid fa-motorcycle', 'href' => 'courier_merchant.php?portal=pathao', 'match' => ['courier_merchant.php'], 'box' => 'bg-red-50 text-[#EA0029] border border-red-200/60'],
                 ['key' => 'nav_courier_steadfast',  'label' => $t('Steadfast Portal', 'স্টেডফাস্ট পোর্টাল'),    'icon' => 'fa-solid fa-truck-fast', 'href' => 'courier_merchant.php?portal=steadfast', 'match' => ['courier_merchant.php'], 'box' => 'bg-emerald-50 text-emerald-700 border border-emerald-200/60'],
                 ['key' => 'nav_print_stickers',     'label' => $t('Print Stickers', 'স্টিকার শিট প্রিন্ট'), 'icon' => 'fa-solid fa-print',               'href' => 'print_stickers.php',     'match' => ['print_stickers.php'], 'box' => 'bg-indigo-50 text-indigo-600 border border-indigo-200/60'],
@@ -143,14 +144,14 @@ function admin_get_nav_groups(int $pendingOrdersCount = 0): array
             $allowedKeys = [
                 'nav_dashboard', 'nav_orders', 'nav_bulk_orders', 'nav_duplicates',
                 'nav_inbox', 'nav_facebook', 'nav_whatsapp',
-                'nav_courier_hub', 'nav_courier_entry', 'nav_courier_pathao', 'nav_courier_steadfast',
+                'nav_courier_hub', 'nav_ayan_hub_desk', 'nav_courier_entry', 'nav_courier_pathao', 'nav_courier_steadfast',
                 'nav_print_stickers', 'nav_courier_tracking', 'nav_products', 'nav_pnl', 'nav_employees'
             ];
         } elseif (in_array($role, ['manager', 'sub_manager'], true)) {
             $allowedKeys = [
                 'nav_dashboard', 'nav_orders', 'nav_bulk_orders', 'nav_duplicates', 'nav_abandoned_carts',
                 'nav_inbox', 'nav_facebook', 'nav_whatsapp', 'nav_comments', 'nav_crm_pipeline',
-                'nav_courier_hub', 'nav_courier_entry', 'nav_courier_pathao', 'nav_courier_steadfast',
+                'nav_courier_hub', 'nav_ayan_hub_desk', 'nav_courier_entry', 'nav_courier_pathao', 'nav_courier_steadfast',
                 'nav_print_stickers', 'nav_scanner_desk', 'nav_courier_tracking', 'nav_fraud_disputes',
                 'nav_products', 'nav_customers', 'nav_coupons', 'nav_pnl', 'nav_warehouse_radar',
                 'nav_employees', 'nav_voice_orders'
