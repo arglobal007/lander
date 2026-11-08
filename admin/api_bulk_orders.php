@@ -9,6 +9,13 @@ declare(strict_types=1);
 require_once __DIR__ . '/../system/bootstrap.php';
 require_once __DIR__ . '/../includes/services/bulk_order_service.php';
 
+if (function_exists('set_time_limit')) {
+    @set_time_limit(300);
+}
+if (function_exists('ini_set')) {
+    @ini_set('memory_limit', '512M');
+}
+
 header('Content-Type: application/json; charset=utf-8');
 
 $adminUser = function_exists('baby_katha_current_admin') ? baby_katha_current_admin() : null;

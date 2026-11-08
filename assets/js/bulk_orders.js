@@ -52,7 +52,8 @@ function autoSeparateMegaPaste() {
 
 function resolveBilingualProduct(rawProd, rawNote, prods, rawAmount = 0, rawQty = 1) {
     if (!prods || !prods.length) return null;
-    const prodLower = (rawProd || '').toLowerCase().trim(), combined = (prodLower + ' ' + (rawNote || '')).toLowerCase().trim();
+    const cleanProd = (rawProd || '').replace(/^(?:পণ্য|প্রোডাক্ট|product|item|আইটেম)\s*[:：ঃ\-=]?\s*/iu, '').trim();
+    const prodLower = cleanProd.toLowerCase(), combined = (prodLower + ' ' + (rawNote || '')).toLowerCase().trim();
     if (!combined) return null;
     let bestProd = null, bestScore = 0;
     const isBaton = /বাটন|বটম|বাটম|বোতাম|button|baton|batton|botton|botom|bottom/i.test(combined);

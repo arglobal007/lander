@@ -33,7 +33,7 @@
         return found;
     }
 
-    const MONEY_RE = /(?:৳|tk\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\bcod\b|মূল্য|দাম|price|amount|total|bill|বিল|অ্যামাউন্ট|মোট|টোটাল|cost)\s*[:=-]?\s*(\d{2,7})|(\d{2,7})\s*(?:৳|tk\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\/-|\/(?!\d))/i;
+    const MONEY_RE = /(?:৳|tk\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\bcod\b|মূল্য|দাম|price|amount|total|bill|বিল|অ্যামাউন্ট|মোট|টোটাল|cost)\s*[:：ঃ=-]?\s*(\d{2,7})|(\d{2,7})\s*(?:৳|tk\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\/-|\/(?!\d))/i;
     function extractAmount(line) {
         const en = bnToEnDigits(line).replace(/[,،]/g, '').replace(/0?1[3-9]\d{8}/g, '');
         const m = en.match(MONEY_RE);
@@ -51,12 +51,12 @@
 
     function extractQuantity(line) {
         const en = bnToEnDigits(line).toLowerCase();
-        const explicitQty = en.match(/(?:^|\s)(?:qty|quantity|পরিমাণ|অর্ডার|order)\s*[:：\-=]?\s*(\d{1,3})/i);
+        const explicitQty = en.match(/(?:^|\s)(?:qty|quantity|পরিমাণ|অর্ডার|order)\s*[:：ঃ\-=]?\s*(\d{1,3})/i);
         if (explicitQty) return parseInt(explicitQty[1], 10);
         const mult = en.match(/(?:^|\s)(?:x|×)\s*(\d{1,2})(?:\s|[.,;।\-=]|$)/i);
         if (mult) return parseInt(mult[1], 10);
         if (/(?:\d{1,2}\s*(?:pcs?|pis|pieces?|পিস|পিচ|টি|টা)\s*(?:pant|diaper|ডায়াপার|ডায়াপার|dp|ডিপি|button|baton|batton|bottom|botom|botton|বাটন|বটম|বাটম|বোতাম|baby|কাথা|কাঁথা|বালিশ|pillow|combos?|কম্বো|set|packs?|প্যাক))/i.test(en)) {
-            const secondQty = en.match(/(?:pack|packet|প্যাকেট|সেট|set|বক্স|boxes)\s*[:：\-=]?\s*(\d{1,2})|(\d{1,2})\s*(?:pack|packet|প্যাকেট|সেট|set|বক্স|boxes)/i);
+            const secondQty = en.match(/(?:pack|packet|প্যাকেট|সেট|set|বক্স|boxes)\s*[:：ঃ\-=]?\s*(\d{1,2})|(\d{1,2})\s*(?:pack|packet|প্যাকেট|সেট|set|বক্স|boxes)/i);
             if (secondQty) return parseInt(secondQty[1] || secondQty[2], 10);
             return 1;
         }
@@ -66,9 +66,9 @@
         return null;
     }
 
-    const LOC_WORDS = 'district|jela|zilla|zila|jila|city|police\\s*station|thana|tana|upazila|union|village|market|area|post\\s*office|address|ঠিকানা|জেলা|থানা|উপজেলা|গ্রাম|বাজার|এলাকা';
-    const LOC_LABEL_COLON_RE = new RegExp(`^\\s*(?:${LOC_WORDS})\\s*(?:\\([^)]*\\))?\\s*[:：\\-=]\\s*`, 'i');
-    const LOC_LABEL_BARE_RE = new RegExp(`^\\s*(?:district|jela|zilla|zila|jila|police\\s*station|thana|upazila|village|address|ঠিকানা|জেলা|থানা|উপজেলা|গ্রাম)\\s+(?![:：\\-=])`, 'i');
+    const LOC_WORDS = 'district|jela|zilla|zila|jila|city|police\\s*station|thana|tana|upazila|union|village|market|area|post\\s*office|address|ঠিকানা|এড্রেস|জেলা|থানা|উপজেলা|গ্রাম|বাজার|এলাকা';
+    const LOC_LABEL_COLON_RE = new RegExp(`^\\s*(?:${LOC_WORDS})\\s*(?:\\([^)]*\\))?\\s*[:：ঃ\\-=]\\s*`, 'i');
+    const LOC_LABEL_BARE_RE = new RegExp(`^\\s*(?:district|jela|zilla|zila|jila|police\\s*station|thana|upazila|village|address|ঠিকানা|এড্রেস|জেলা|থানা|উপজেলা|গ্রাম)\\s+(?![:：ঃ\\-=])`, 'i');
 
     function stripLocationLabel(val) {
         let out = (val || '');
@@ -98,11 +98,11 @@
 
     function splitNameAndAddress(line, geoEngine) {
         if (!line || typeof line !== 'string') return null;
-        if (/^\s*(?:address|addres|ঠিকানা|এড্রেস|addr)\s*[:：\-=]/i.test(line)) {
-            return { name: '', address: line.replace(/^\s*(?:address|addres|ঠিকানা|এড্রেস|addr)\s*[:：\-=]\s*/i, '').trim() };
+        if (/^\s*(?:address|addres|ঠিকানা|এড্রেস|addr)\s*[:：ঃ\-=]/i.test(line)) {
+            return { name: '', address: line.replace(/^\s*(?:address|addres|ঠিকানা|এড্রেস|addr)\s*[:：ঃ\-=]\s*/i, '').trim() };
         }
-        let clean = line.replace(/^\s*(?:address|ঠিকানা|এড্রেস|addr|station|village|market)\s*[:：\-=]\s*/i, '').trim();
-        const namePfx = clean.match(/^(?:name|নাম|nam\b|mname|customer|গ্রাহক|কাস্টমার)\s*[:：\-=]\s*([A-Za-z\u0980-\u09FF\s.'’-]{2,30})[,\s|;।]+(.+)$/i);
+        let clean = line.replace(/^\s*(?:address|ঠিকানা|এড্রেস|addr|station|village|market)\s*[:：ঃ\-=]\s*/i, '').trim();
+        const namePfx = clean.match(/^(?:name|নাম|nam\b|mname|customer|গ্রাহক|কাস্টমার)\s*[:：ঃ\-=]\s*([A-Za-z\u0980-\u09FF\s.'’-]{2,30})[,\s|;।]+(.+)$/i);
         if (namePfx) return { name: namePfx[1].trim(), address: namePfx[2].trim() };
         const honorificMatch = clean.match(/^((?:md\.?|mohammad|mohammed|mst\.?|dr\.?|engr\.?|বাবু|শ্রী|মোঃ|মো\.|মোছাঃ)\s+[A-Za-z\u0980-\u09FF\s.'’-]{2,30})[,\s|;।]+(.+)$/i);
         if (honorificMatch && (GEO_HINTS.test(honorificMatch[2]) || honorificMatch[2].length >= 4)) {
@@ -130,7 +130,7 @@
 
     function cleanCustomerNameAndExtractSize(rawName, existingSize = '') {
         if (!rawName) return { name: '', size: existingSize };
-        let nm = rawName.replace(/^\s*(?:name|নাম|nam\b|mname|customer|গ্রাহক|কাস্টমার)\s*[:：\-=]?\s*/i, '').trim();
+        let nm = rawName.replace(/^\s*(?:name|নাম|nam\b|mname|customer|গ্রাহক|কাস্টমার)\s*[:：ঃ\-=]?\s*/i, '').trim();
         let detectedSize = existingSize;
         const lm = nm.match(LEAD_SIZE_RE);
         if (lm) {

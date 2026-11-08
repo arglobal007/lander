@@ -12,6 +12,9 @@ class BulkOrderImporter
 {
     public static function importBatch(PDO $pdo, array $rows, array $batchMeta = [], array $actor = []): array
     {
+        if (function_exists('set_time_limit')) {
+            @set_time_limit(300);
+        }
         BulkOrderService::ensureSchema($pdo);
         $dupAction = $batchMeta['duplicate_action'] ?? 'allow';
         $defaultProductId = (int)($batchMeta['default_product_id'] ?? 0);

@@ -193,6 +193,7 @@ declare(strict_types=1);
                         </div>
                     </div>
                 </div>
+                <?php endif; ?>
 
                 <div class="space-y-2.5 pt-1">
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-stone-100 pb-2">

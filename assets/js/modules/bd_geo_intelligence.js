@@ -213,15 +213,10 @@
             }
             const clean = norm(rawText);
             const Aliases = (typeof root !== 'undefined' && root.BDGeoAliases) ? root.BDGeoAliases : (typeof require === 'function' ? (function() { try { return require('./bd_geo_aliases.js'); } catch(e) { return null; } })() : null);
-            if (Aliases?.matchPhoneticAlias) {
-                const am = Aliases.matchPhoneticAlias(clean);
-                if (am?.dist) {
-                    const mTh = toCanonicalBnThana(am.thana || 'সদর', am.dist) || 'সদর';
-                    return { district: am.dist, thana: mTh, district_en: DIST_TO_EN[am.dist] || am.dist, thana_en: (mTh === 'সদর') ? 'Sadar' : translit(mTh), delivery_zone: (am.dist === 'ঢাকা') ? 'inside' : 'outside', matched: true };
-                }
-            }
+
+            // 1. Explicit District Label takes Absolute Priority (No Substring/Neighborhood can override)
             const distMatch = rawText.match(/(?:^|[\r\n,;|/\s])(?:জেলা|district|jela|zilla|zila|jila)(?:\s*[:：=-]|\s+)\s*([^\r\n,;|/]+)/i);
-            const thanaMatch = rawText.match(/(?:^|[\r\n,;|/\s])(?:থানা|উপজেলা|thana|tana|upazila|ps)(?:\s*[:：=-]|\s+)\s*([^\r\n,;|/]+)/i);
+            const thanaMatch = rawText.match(/(?:^|[\r\n,;|/\s])(?:থানা|উপজেলা|thana|tana|upazila|ps|police\s*station)(?:\s*[:：=-]|\s+)\s*([^\r\n,;|/]+)/i);
             let explicitDist = '', explicitThana = '';
 
             if (distMatch) {
@@ -229,6 +224,11 @@
                 for (const [dist, aliases] of Object.entries(DISTRICT_ALIASES)) {
                     for (const a of aliases) { if (rawVal.includes(a) || a.includes(rawVal)) { explicitDist = dist; break; } }
                     if (explicitDist) break;
+                }
+                if (!explicitDist && Aliases?.NORM_DIST_MAP) {
+                    for (const [aKey, dist] of Object.entries(Aliases.NORM_DIST_MAP)) {
+                        if (rawVal.includes(aKey) || aKey.includes(rawVal)) { explicitDist = dist; break; }
+                    }
                 }
             }
             if (thanaMatch) explicitThana = thanaMatch[1].trim();
@@ -243,7 +243,7 @@
                 } else {
                     for (let i = 1; i < list.length; i++) {
                         const kw = list[i];
-                        if (DISTRICT_ALIASES[explicitDist].has(norm(kw))) continue;
+                        if (DISTRICT_ALIASES[explicitDist]?.has(norm(kw))) continue;
                         if (clean.includes(norm(kw))) { foundThana = kw; break; }
                     }
                 }
@@ -254,6 +254,15 @@
                     district_en: DIST_TO_EN[explicitDist] || explicitDist, thana_en: (foundThana === 'সদর') ? 'Sadar' : translit(foundThana),
                     delivery_zone: (explicitDist === 'ঢাকা') ? 'inside' : 'outside', matched: true
                 };
+            }
+
+            // 2. Phonetic Aliases & Thana/Landmark scan (only if no explicit district label)
+            if (Aliases?.matchPhoneticAlias) {
+                const am = Aliases.matchPhoneticAlias(clean);
+                if (am?.dist) {
+                    const mTh = toCanonicalBnThana(am.thana || 'সদর', am.dist) || 'সদর';
+                    return { district: am.dist, thana: mTh, district_en: DIST_TO_EN[am.dist] || am.dist, thana_en: (mTh === 'সদর') ? 'Sadar' : translit(mTh), delivery_zone: (am.dist === 'ঢাকা') ? 'inside' : 'outside', matched: true };
+                }
             }
 
             let bestDist = '', bestScore = -1, bestThana = '';

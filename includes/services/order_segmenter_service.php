@@ -17,7 +17,7 @@ class OrderSegmenterService
         if ($t === '') return true;
         $en = preg_replace('/[,\s]+/', '', OrderNLPTokenizerService::toEnDigits($t)) ?? '';
         if (preg_match('/^(?:৳|tk|taka)?\d{2,7}(?:\/-|৳|tk|taka|ট(?![া-ৌ]))?$/iu', $en)) return true;
-        if (preg_match('/(?:৳|\btk\b|টাকা|ট(?![া-ৌ])|\bcod\b|ক্যাশ\s*অন|ডেলিভারি\s*চার্জ|বিল)/iu', $t)) return true;
+        if (preg_match('/(?:৳|\btk\b|টাকা|ট(?![া-ৌ])|\bcod\b|ক্যাশ\s*অন|ডেলিভারি\s*চার্জ|বিল|মূল্য|দাম|মুল্য|price|amount|cost)/iu', $t)) return true;
         if (preg_match('/^(?:\d{1,4}\s*(?:pis|pc|pcs|টি|টা|পিস|জোড়া|খানা|সেট|কেজি|kg)|mot\s*\d+|মোট\s*\d+)/iu', $t)) return true;
         if (preg_match('/(?:^|\s)(?:qty|quantity|পরিমাণ|সংখ্যা|কালার|color|সাইজ|size)\b/iu', $t)) return true;
         if (preg_match('/(?:^[smlx]+\s*size|^size\s*[smlx]+|\b[smlx]\s*size\b)/iu', $t)) return true;

@@ -55,7 +55,7 @@ class OrderParserService
         $primaryPhone = $phones[0] ?? '';
         $altPhones = array_slice($phones, 1);
 
-        $text = preg_replace('/(?<!^)(?<!\n)[\s,;|\/]+(?=(?:mname|name|customer|নাম|mobile|phone|ফোন|মোবাইল|district|জেলা|thana|upazila|থানা|উপজেলা|village|গ্রাম|area|এলাকা|market|বাজার|road|রোড|address|ঠিকানা|size|সাইজ|color|কালার|qty|quantity|পরিমাণ|tk|টাকা|cod)(?:\s*[:：=-]|\s+(?=[A-Za-z\x{0980}-\x{09FF}0-9])))/iu', "\n", str_replace(["\r\n", "\r"], "\n", $blockText));
+        $text = preg_replace('/(?<!^)(?<!\n)[\s,;|\/]+(?=(?:mname|name|customer|নাম|mobile|phone|ফোন|মোবাইল|district|জেলা|thana|upazila|থানা|উপজেলা|village|গ্রাম|area|এলাকা|market|বাজার|road|রোড|address|ঠিকানা|size|সাইজ|color|কালার|qty|quantity|পরিমাণ|tk|টাকা|cod)(?:\s*[:：ঃ=-]|\s+(?=[A-Za-z\x{0980}-\x{09FF}0-9])))/iu', "\n", str_replace(["\r\n", "\r"], "\n", $blockText));
         $lines = array_values(array_filter(array_map('trim', explode("\n", (string)$text))));
 
         $explicitName = ''; $fallbackName = ''; $addressParts = []; $notes = []; $color = ''; $size = ''; $productText = '';
@@ -64,24 +64,25 @@ class OrderParserService
             $cleanLine = trim(ltrim($line, "*•-–—# \t"));
             if ($cleanLine === '') continue;
 
-            if (preg_match('/^(?:নাম|name|mname|customer\s*name|customer|গ্রাহক|কাস্টমার|ক্রেতা|প্রাপক)\s*[:：=\s-]\s*(.+)$/iu', $cleanLine, $m)) {
-                $v = preg_replace('/(?:মোবাইল|ফোন|phone|mobile)\s*[:=-].*$/iu', '', $m[1]) ?? $m[1];
+            if (preg_match('/^(?:নাম|name|mname|customer\s*name|customer|গ্রাহক|কাস্টমার|ক্রেতা|প্রাপক)\s*[:：ঃ=\s-]\s*(.+)$/iu', $cleanLine, $m)) {
+                $v = preg_replace('/(?:মোবাইল|ফোন|phone|mobile)\s*[:：ঃ=-].*$/iu', '', $m[1]) ?? $m[1];
                 if ($explicitName === '' && trim($v) !== '') $explicitName = OrderNLPTokenizerService::sanitizeName($v);
                 continue;
             }
-            if (preg_match('/^(?:ঠিকানা|address|addr|এড্রেস|ডেলিভারি\s*ঠিকানা)\s*[:：=\s-]\s*(.+)$/iu', $cleanLine, $m)) {
+            if (preg_match('/^(?:ঠিকানা|address|addr|এড্রেস|ডেলিভারি\s*ঠিকানা)\s*[:：ঃ=\s-]\s*(.+)$/iu', $cleanLine, $m)) {
                 $addressParts[] = OrderNLPTokenizerService::cleanAddressLine($m[1]);
                 continue;
             }
-            if (preg_match('/^(?:জেলা|district|থানা|উপজেলা|thana|upazila|গ্রাম|village|এলাকা|area|বাজার|market|রোড|road|বাসা|house|হোল্ডিং)\s*[:：=\s-]\s*(.+)$/iu', $cleanLine, $m)) {
+            if (preg_match('/^(?:জেলা|district|থানা|উপজেলা|thana|upazila|গ্রাম|village|এলাকা|area|বাজার|market|রোড|road|বাসা|house|হোল্ডিং)\s*[:：ঃ=\s-]\s*(.+)$/iu', $cleanLine, $m)) {
                 $addressParts[] = OrderNLPTokenizerService::cleanAddressLine($cleanLine);
                 continue;
             }
-            if (preg_match('/^(?:নোট|note|remarks|মন্তব্য)\s*[:：=\s-]\s*(.+)$/iu', $cleanLine, $m)) { $notes[] = trim($m[1]); continue; }
-            if (preg_match('/^(?:কালার|রঙ|রং|color|colour)\s*[:：=\s-]\s*(.+)$/iu', $cleanLine, $m)) { $color = trim($m[1]); continue; }
-            if (preg_match('/^(?:সাইজ|size)\s*[:：=\s-]\s*(.+)$/iu', $cleanLine, $m)) { $size = trim($m[1]); continue; }
-            if (preg_match('/^(?:পণ্য|প্রোডাক্ট|product|item)\s*[:：=\s-]\s*(.+)$/iu', $cleanLine, $m)) { $productText = trim($m[1]); continue; }
-            if (preg_match('/^(?:মোবাইল|ফোন|phone|mobile|নাম্বার|নম্বর|contact)\s*[:：=\s-]/iu', $cleanLine)) continue;
+            if (preg_match('/^(?:নোট|note|remarks|মন্তব্য)\s*[:：ঃ=\s-]\s*(.+)$/iu', $cleanLine, $m)) { $notes[] = trim($m[1]); continue; }
+            if (preg_match('/^(?:কালার|রঙ|রং|color|colour)\s*[:：ঃ=\s-]\s*(.+)$/iu', $cleanLine, $m)) { $color = trim($m[1]); continue; }
+            if (preg_match('/^(?:সাইজ|size)\s*[:：ঃ=\s-]\s*(.+)$/iu', $cleanLine, $m)) { $size = trim($m[1]); continue; }
+            if (preg_match('/^(?:পণ্য|প্রোডাক্ট|product|item)\s*[:：ঃ=\s-]\s*(.+)$/iu', $cleanLine, $m)) { $productText = trim($m[1]); continue; }
+            if (preg_match('/^(?:মোবাইল|ফোন|phone|mobile|নাম্বার|নম্বর|contact)\s*[:：ঃ=\s-]/iu', $cleanLine)) continue;
+            if (preg_match('/^(?:দাম|মূল্য|মুল্য|price|amount|বিল|টাকা|cod)\s*[:：ঃ=\s-]/iu', $cleanLine)) continue;
 
             if ($fallbackName === '' && OrderNLPTokenizerService::isNameCandidate($cleanLine)) {
                 $fallbackName = OrderNLPTokenizerService::sanitizeName($cleanLine);
@@ -116,26 +117,50 @@ class OrderParserService
             }
         }
         if (!$matchedProduct && !empty($products)) {
+            $isBaton = preg_match('/(?:বাটন|বটম|বাটম|বোতাম|button|baton|bottom)/iu', $searchHay);
+            $isPant = preg_match('/(?:প্যান্ট|pant|pants|dp)/iu', $searchHay) && !$isBaton;
+            $isDiaper = preg_match('/(?:ডায়াপার|ডায়াপার|ডায়পার|diaper|daiper)/iu', $searchHay);
+            $enQty = ($qty > 1) ? (string)$qty : (preg_match('/([1-6১-৬])\s*(?:পিস|pcs|pis|pc|টি|টা)/iu', $searchHay, $qm) ? strtr($qm[1], ['১'=>'1','২'=>'2','৩'=>'3','৪'=>'4','৫'=>'5','৬'=>'6']) : null);
+            $bnQty = $enQty ? strtr($enQty, ['1'=>'১','2'=>'২','3'=>'৩','4'=>'৪','5'=>'৫','6'=>'৬']) : null;
+
             $bestScore = 0; $bestProd = null;
             $noise = ['খাঁটি', 'অরিজিনাল', 'প্যাক', 'পিস', 'এর', 'ও', 'টি', 'টা', 'সেট', 'মডেল', 'সাইজ'];
             foreach ($products as $p) {
                 $pName = mb_strtolower(trim((string)($p['name'] ?? '')), 'UTF-8');
                 $tokens = preg_split('/[\s,\-_|\/]+/u', $pName, -1, PREG_SPLIT_NO_EMPTY) ?: [];
                 $sigTokens = array_filter($tokens, static fn($t) => mb_strlen($t, 'UTF-8') >= 2 && !in_array($t, $noise, true));
-                if (empty($sigTokens)) continue;
-                $matchCount = 0;
+                $score = 0;
                 foreach ($sigTokens as $tok) {
-                    if (mb_strpos($searchHay, $tok) !== false) $matchCount++;
+                    if (mb_strpos($searchHay, $tok) !== false) $score += 8;
                 }
-                if ($matchCount > 0 && $matchCount > $bestScore) {
-                    $bestScore = $matchCount; $bestProd = $p;
+                if ($isBaton) { if (preg_match('/বাটন|বটম/iu', $pName)) $score += 30; if (preg_match('/প্যান্ট/iu', $pName)) $score -= 30; }
+                if ($isPant) { if (preg_match('/প্যান্ট/iu', $pName)) $score += 30; if (preg_match('/বাটন/iu', $pName)) $score -= 30; }
+                if ($isDiaper && preg_match('/ডায়াপার|ডায়াপার/iu', $pName)) $score += 20;
+                if ($enQty && (str_contains($pName, "{$enQty} পিস") || str_contains($pName, "{$bnQty} পিস") || str_contains($pName, "{$enQty} pcs"))) $score += 30;
+                if ($amount !== null && (float)$amount > 0) {
+                    $diff = abs((float)($p['price'] ?? 0) - (float)$amount);
+                    if ($diff < 2) $score += 30; elseif ($diff < 50) $score += 15;
                 }
+                if ($score > $bestScore) { $bestScore = $score; $bestProd = $p; }
             }
-            if ($bestScore >= 1) $matchedProduct = $bestProd;
+            if ($bestScore >= 20) $matchedProduct = $bestProd;
         }
         if (!$matchedProduct && $defaultProductId) {
             foreach ($products as $p) {
                 if ((int)$p['id'] === $defaultProductId) { $matchedProduct = $p; break; }
+            }
+        }
+        if (!$matchedProduct && !empty($products)) {
+            if ($amount !== null && (float)$amount > 0) {
+                foreach ($products as $p) {
+                    if (abs((float)($p['price'] ?? 0) - (float)$amount) < 100) { $matchedProduct = $p; break; }
+                }
+            }
+            if (!$matchedProduct && $qty > 1) {
+                foreach ($products as $p) {
+                    $pName = mb_strtolower(trim((string)($p['name'] ?? '')), 'UTF-8');
+                    if (str_contains($pName, "{$qty} পিস") || str_contains($pName, "{$qty} pcs")) { $matchedProduct = $p; break; }
+                }
             }
         }
         if ($amount === null && $matchedProduct) {

@@ -108,7 +108,7 @@ if (!class_exists('OrderNLPTokenizerService')) {
             }
 
             // Explicit name label match: "নাম মোঃ করিম", "Name: Shakil", "গ্রাহক রফিক"
-            if (preg_match('/^(?:নাম|name|mname|customer|গ্রাহক|কাস্টমার|ক্রেতা|প্রাপক)\s*[:：=\s-]\s*(.+)$/iu', $t, $m)) {
+            if (preg_match('/^(?:নাম|name|mname|customer|গ্রাহক|কাস্টমার|ক্রেতা|প্রাপক)\s*[:：ঃ=\s-]\s*(.+)$/iu', $t, $m)) {
                 $candidate = trim($m[1]);
                 return mb_strlen($candidate, 'UTF-8') >= 2 && !self::containsAddressClues($candidate);
             }
@@ -127,11 +127,11 @@ if (!class_exists('OrderNLPTokenizerService')) {
          */
         public static function sanitizeName(string $raw): string
         {
-            $clean = preg_replace('/^(?:নাম|name|mname|customer|customer\s*name|গ্রাহক|কাস্টমার|ক্রেতা|প্রাপক)\s*[:：=\s-]+/iu', '', trim($raw)) ?? $raw;
+            $clean = preg_replace('/^(?:নাম|name|mname|customer|customer\s*name|গ্রাহক|কাস্টমার|ক্রেতা|প্রাপক)\s*[:：ঃ=\s-]+/iu', '', trim($raw)) ?? $raw;
             $clean = preg_replace('/^(?:(?:free\s*size|xxxl|xxl|xl|xs|[sml]|৩এল|৬এক্সএল|এম|এল|এস|ডাবল\s*এক্সেল)\s*[-:–—\/() ]*)+(?=[\x{0980}-\x{09FF}A-Za-z])/iu', '', $clean) ?? $clean;
             $clean = preg_replace('/(?:[-:–—\/() ]+(?:free\s*size|xxxl|xxl|xl|xs|[sml]|৩এল|৬এক্সএল|এম|এল|এস|ডাবল\s*এক্সেল)[()]*)+$/iu', '', $clean) ?? $clean;
             $clean = preg_replace('/^(?:মোঃ|মো\.|md\.?|mohammad|mohammed|mst\.?|মোছাঃ)\s*/iu', 'মোঃ ', $clean) ?? $clean;
-            return trim((string)preg_replace('/^[\s*•–—#\-]+|[\s*•–—#\-]+$/u', '', $clean));
+            return trim((string)preg_replace('/^[\s*•–—#\-ঃ]+|[\s*•–—#\-ঃ]+$/u', '', $clean));
         }
 
         /**
@@ -147,7 +147,7 @@ if (!class_exists('OrderNLPTokenizerService')) {
 
             $patterns = [
                 '/(\d[\d,]{1,7})\s*(?:tk|taka|৳|টাকা|টাকার)/iu',
-                '/(?:cod|collection|মূল্য|দাম|মুল্য|amount|total|মোট|বিল|কালেকশন|নগদ|price)\s*[:：=-]?\s*(?:৳|tk)?\s*(\d[\d,]{1,7})/iu',
+                '/(?:cod|collection|মূল্য|দাম|মুল্য|amount|total|মোট|বিল|কালেকশন|নগদ|price)\s*[:：ঃ=-]?\s*(?:৳|tk)?\s*(\d[\d,]{1,7})/iu',
                 '/(?:৳|tk\.?)\s*(\d[\d,]{1,7})/iu',
                 '/(\d[\d,]{1,7})\s*\/-/u',
             ];
@@ -179,7 +179,7 @@ if (!class_exists('OrderNLPTokenizerService')) {
         public static function cleanAddressLine(string $line): string
         {
             $clean = trim((string)preg_replace('/^[\s*•–—#\-]+/u', '', $line));
-            $clean = (string)preg_replace('/^(?:ঠিকানা|address|addr|এড্রেস|ডেলিভারি\s*ঠিকানা)\s*[:：=\s-]+/iu', '', $clean);
+            $clean = (string)preg_replace('/^(?:ঠিকানা|address|addr|এড্রেস|ডেলিভারি\s*ঠিকানা)\s*[:：ঃ=\s-]+/iu', '', $clean);
             return trim((string)preg_replace('/^[\s,;:•|*\-]+|[\s,;:•|*\-]+$/u', '', $clean));
         }
     }

@@ -34,7 +34,18 @@
         'ময়মনসিংহ': ['mymensingh', 'moymonsingho', 'mymensing', 'ময়মন সিংহ'],
         'যশোর': ['jashore', 'jessore', 'জশোর'],
         'নওগাঁ': ['naogaon', 'nouga', 'nowgaon', 'নওগা'],
-        'লক্ষ্মীপুর': ['lakshmipur', 'lakshipur', 'laxmipur', 'লক্ষীপুর'],
+        'লক্ষ্মীপুর': ['lakshmipur', 'lakshipur', 'laxmipur', 'lokkhipur', 'lokkhibur', 'loksmipur', 'lokhipur', 'লক্ষীপুর'],
+        'বরিশাল': ['barishal', 'barisal', 'borishal', 'borisal', 'বরিশাল', 'বরিসাল'],
+        'কক্সবাজার': ['coxsbazar', 'coxsbazer', 'coxbazar', 'coxs bazar', 'cox bazar', "cox's bazar", 'কক্সবাজার', 'কক্স বাজার'],
+        'দিনাজপুর': ['dinajpur', 'dinaspur', 'dinaj pur', 'দিনাজপুর'],
+        'বাগেরহাট': ['bagerhat', 'bager hat', 'বাগেরহাট'],
+        'চুয়াডাঙ্গা': ['chuadanga', 'chuadaga', 'cuadanga', 'cuadaga', 'chuyadanga', 'choyadanga', 'চুয়াডাঙ্গা', 'চুয়াডাঙ্গা'],
+        'গাইবান্ধা': ['gaibandha', 'gaibanda', 'গাইবান্ধা'],
+        'মানিকগঞ্জ': ['manikganj', 'manikgonj', 'মানিকগঞ্জ'],
+        'রংপুর': ['rangpur', 'rongpur', 'রংপুর'],
+        'পঞ্চগড়': ['panchagarh', 'পঞ্চগড়'],
+        'ভোলা': ['bhola', 'ভোলা'],
+        'নেত্রকোনা': ['netrokona', 'নেত্রকোনা'],
         'শরীয়তপুর': ['shariatpur', 'shoriyatpur', 'sariatpur', 'শরিয়তপুর'],
         'ঝালকাঠি': ['jhalokathi', 'jhalakathi', 'jhalakati', 'ঝালকাটি'],
         'পাবনা': ['pabna', 'পাবনা'],
@@ -75,11 +86,28 @@
         'debidwar': { dist: 'কুমিল্লা', thana: 'দেবিদ্বার' },
         'boroora': { dist: 'কুমিল্লা', thana: 'বরুড়া' },
         'barura': { dist: 'কুমিল্লা', thana: 'বরুড়া' },
-        'kotuali': { dist: 'কুমিল্লা', thana: 'কোতোয়ালী' },
-        'kotwali': { dist: 'কুমিল্লা', thana: 'কোতোয়ালী' },
         'daudkandi': { dist: 'কুমিল্লা', thana: 'দাউদকান্দি' },
         'muradnagar': { dist: 'কুমিল্লা', thana: 'মুরাদনগর' },
         'nangalkot': { dist: 'কুমিল্লা', thana: 'নাঙ্গলকোট' },
+
+        // Barisal
+        'kaunia': { dist: 'বরিশাল', thana: 'কাউনিয়া' },
+        'rahmatpur': { dist: 'বরিশাল', thana: 'বাবুগঞ্জ' },
+        'rahmotpur': { dist: 'বরিশাল', thana: 'বাবুগঞ্জ' },
+
+        // Panchagarh, Bhola, Netrokona, Gaibandha
+        'boda': { dist: 'পঞ্চগড়', thana: 'বোদা' },
+        'borhanuddin': { dist: 'ভোলা', thana: 'বোরহানউদ্দিন' },
+        'atpara': { dist: 'নেত্রকোনা', thana: 'আটপাড়া' },
+        'fulchhari': { dist: 'গাইবান্ধা', thana: 'ফুলছড়ি' },
+        'harirampur': { dist: 'মানিকগঞ্জ', thana: 'হরিরামপুর' },
+        'sharsha': { dist: 'যশোর', thana: 'শার্শা' },
+        'abhaynagar': { dist: 'যশোর', thana: 'অভয়নগর' },
+        'keshabpur': { dist: 'যশোর', thana: 'কেশবপুর' },
+        'morrelganj': { dist: 'বাগেরহাট', thana: 'মোড়েলগঞ্জ' },
+        'batiaghata': { dist: 'খুলনা', thana: 'বটিয়াঘাটা' },
+        'sujanagar': { dist: 'পাবনা', thana: 'সুজানগর' },
+        'shaistaganj': { dist: 'হবিগঞ্জ', thana: 'শায়েস্তাগঞ্জ' },
 
         // Noakhali
         'choidjobber': { dist: 'নোয়াখালী', thana: 'চরজব্বার' },
@@ -225,6 +253,7 @@
         getAliasesForDistrict,
         isFalsePositiveThana,
         RAW_DIST_ALIASES,
-        RAW_THANA_MAP
+        RAW_THANA_MAP,
+        NORM_DIST_MAP
     };
 }));
