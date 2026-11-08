@@ -67,8 +67,8 @@ class BranchService
             
             $ins->execute([1, 'jashore', 'Misty Rani Shop(Jashore)', 258728, 'Jashore, Bagherpara, Khajura Bazar theke 4 km vitore Bondobila Bazar', 'বাঘারপাড়া, যশোর', 19, 600, 67, 1]);
             $ins->execute([1, 'dhaka', 'MISTY RANI SHOP(DHAKA)', 245334, 'Dhaka, Uttarkhan, Kuripara', 'উত্তরখান, কুড়িপাড়া, ঢাকা', 1, 12, 2, 0]);
-            $ins->execute([1, 'store_499113', 'Kintecay Shop (RANA)', 499113, 'DHAKA,UTTORKHAN,ATIPARA', 'উত্তরখান, আটিপাড়া, ঢাকা', 1, 14, 2, 0]);
-            $ins->execute([1, 'store_243848', 'Kintecay Shop (LIMON)', 243848, 'dhaka uttorkhan atipara', 'উত্তরখান, আটিপাড়া, ঢাকা', 19, 115, 67, 0]);
+            $ins->execute([1, 'store_499113', 'কোঠুরাকান্দি ব্রাঞ্চ', 499113, 'DHAKA,UTTORKHAN,ATIPARA', 'উত্তরখান, আটিপাড়া, ঢাকা', 1, 14, 2, 0]);
+            $ins->execute([1, 'store_243848', 'Shadipur Branch', 243848, 'dhaka uttorkhan atipara', 'উত্তরখান, আটিপাড়া, ঢাকা', 19, 115, 67, 0]);
         }
     }
 
@@ -170,7 +170,7 @@ class BranchService
 
             if ($existingId) {
                 $upd = $pdo->prepare("UPDATE `business_branches` 
-                    SET branch_name = IF(branch_name LIKE '%ব্রাঞ্চ%' OR partner_employee_id IS NOT NULL, branch_name, ?), pathao_store_id = ?, address = ?, city_id = ?, zone_id = ?, hub_id = ?, steadfast_address = ?
+                    SET branch_name = IF(branch_name LIKE '%ব্রাঞ্চ%' OR branch_name LIKE '%Branch%' OR partner_employee_id IS NOT NULL, branch_name, ?), pathao_store_id = ?, address = ?, city_id = ?, zone_id = ?, hub_id = ?, steadfast_address = ?
                     WHERE id = ?");
                 $upd->execute([$storeName, $storeId, $storeAddr, $cityId, $zoneId, $hubId, $storeAddr, (int)$existingId]);
             } else {

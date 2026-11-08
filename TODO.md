@@ -15,6 +15,18 @@
 
 ---
 
+### Phase 618: Franchise Partner Branch Identity Synchronization — Shadipur Branch (v3.847.0) [COMPLETED]
+- [x] **Live Database Branch Renaming (business_branches)**:
+  - Formally updated Partner Limon Mitro's Branch (#72) and Pathao store (#243848) to `Shadipur Branch`.
+- [x] **Pathao Courier Sync Shield & Schema Hardening (branch_service.php & franchise_branch_schema.php)**:
+  - Fortified branch schema and sync protection with `%Branch%` and partner assignment checks.
+- [x] **Enterprise Workspace Branding Alignment (workspace_context_helper.php)**:
+  - Configured workspace context helper to render `Shadipur Branch` for Limon Mitro (#28).
+- [x] **Production SFTP Deployment & Live Verification**:
+  - Deployed to Hostinger production; verified live database and hierarchy.
+
+---
+
 ### Phase 617: Full-System Partner Ecosystem Audit & Autonomous Order-Branch Stamping (v3.846.0) [COMPLETED]
 - [x] **Automatic Order Branch & Courier Store Stamping (order_submission_service.php & manual_order_service.php)**:
   - Resolved assigned employee's branch and courier pickup store on checkout and manual entry; recorded directly in `orders`.

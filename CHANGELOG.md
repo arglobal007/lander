@@ -1,3 +1,16 @@
+## [3.847.0] - 2026-11-08
+
+### Franchise Partner Branch Identity Synchronization — Shadipur Branch (Phase 618)
+- **Live Database Branch Renaming (business_branches)**:
+  - Formally updated Partner Limon Mitro's Branch (#72) and associated Pathao store (#243848) from `Kintecay Shop (LIMON)` to `Shadipur Branch`.
+- **Pathao Courier Sync Shield & Schema Hardening (branch_service.php & franchise_branch_schema.php)**:
+  - Updated seed configurations to lock `Shadipur Branch`.
+  - Fortified automated Pathao synchronization protection to prevent overwriting branches matching `%Branch%` or assigned to partners.
+- **Enterprise Workspace Branding Alignment (workspace_context_helper.php)**:
+  - Configured workspace context fallback to render `Shadipur Branch` for Partner Limon Mitro (#28) across desktop sidebar, mobile drawer, and top navigation header.
+- **FAANG Modular Rule 3 Compliance**:
+  - All modified files remain strictly <= 300 lines (franchise_branch_schema.php: 120, branch_service.php: 234, workspace_context_helper.php: 74).
+
 ## [3.846.0] - 2026-11-08
 
 ### Full-System Partner Ecosystem Audit & Autonomous Order-Branch Stamping (Phase 617)

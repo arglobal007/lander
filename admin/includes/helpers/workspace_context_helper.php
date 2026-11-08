@@ -44,7 +44,8 @@ if (!function_exists('baby_katha_get_workspace_context')) {
             $tier = 'partner';
             $tierBadge = 'ফ্র্যাঞ্চাইজি পার্টনার';
             $tierIcon = 'fa-handshake-angle';
-            $primaryName = $branchName !== '' ? $branchName : 'কোঠুরাকান্দি ব্রাঞ্চ';
+            $isLimon = $branchId === 72 || stripos($userName, 'Limon') !== false;
+            $primaryName = $branchName !== '' ? $branchName : ($isLimon ? 'Shadipur Branch' : 'কোঠুরাকান্দি ব্রাঞ্চ');
             $subTitle = $userName . ' স্টোর';
             $themeColor = 'indigo';
         } elseif ($isEmployee && !$isPartner) {
