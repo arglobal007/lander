@@ -66,10 +66,19 @@
     };
     const closeModal = m => toggleModal(m, false), openModal = m => toggleModal(m, true);
 
+    const applyPartnerUI = (isP) => {
+        const isEdit = $('employeeActionField')?.value === 'update_employee';
+        $('partnerDealFields')?.classList.toggle('hidden', !isP);
+        $('parentPartnerGroup')?.classList.toggle('hidden', isP);
+        $('partnerRoleLockedBadge')?.classList.toggle('hidden', !isP);
+        if ($('employeeRole')) { $('employeeRole').classList.toggle('hidden', isP); if (isP) $('employeeRole').value = 'partner_admin'; }
+        if ($('employeeModalTitle')) $('employeeModalTitle').textContent = isP ? (isEdit ? 'Edit Franchise Partner (ফ্র্যাঞ্চাইজি পার্টনার)' : 'Add Franchise Partner (নতুন পার্টনার)') : (isEdit ? 'Edit Employee' : 'Add New Employee');
+        if ($('employeeModalSubtitle')) $('employeeModalSubtitle').textContent = isP ? 'ফ্র্যাঞ্চাইজি পার্টনার তার ব্রাঞ্চের নিজস্ব টিম, অর্ডার ও কুরিয়ার কমান্ড পরিচালনা করবেন।' : 'এমপ্লয়িরা শুধুমাত্র আপনার নির্ধারিত ল্যান্ডিং পেজের অর্ডারই দেখতে পারবে।';
+    };
+
     const resetEmployeeForm = () => {
         $('employeeForm')?.reset();
-        $('partnerDealFields')?.classList.add('hidden');
-        $('parentPartnerGroup')?.classList.remove('hidden');
+        applyPartnerUI(false);
         if ($('employeeIsPartner')) $('employeeIsPartner').checked = false;
         if ($('employeeProfitShare')) $('employeeProfitShare').value = '50.0';
         if ($('employeePathaoStore')) $('employeePathaoStore').value = '';
@@ -119,10 +128,9 @@
                 if (input && btn.dataset[f.toLowerCase()]) input.value = btn.dataset[f.toLowerCase()];
             });
             if (btn.dataset.isPartner !== undefined) {
-                const isP = parseInt(btn.dataset.isPartner, 10) === 1;
+                const isP = parseInt(btn.dataset.isPartner, 10) === 1 || btn.dataset.role === 'partner_admin';
                 if ($('employeeIsPartner')) $('employeeIsPartner').checked = isP;
-                $('partnerDealFields')?.classList.toggle('hidden', !isP);
-                $('parentPartnerGroup')?.classList.toggle('hidden', isP);
+                applyPartnerUI(isP);
                 if ($('employeeProfitShare') && btn.dataset.profitShare) $('employeeProfitShare').value = parseFloat(btn.dataset.profitShare);
                 if ($('employeePathaoStore') && btn.dataset.pathaoStore) $('employeePathaoStore').value = btn.dataset.pathaoStore;
                 if ($('employeeParentPartner') && $('employeeParentPartner').tagName === 'SELECT') $('employeeParentPartner').value = isP ? '' : (btn.dataset.parentPartnerId || '');
@@ -140,10 +148,9 @@
                         if (payload.employee.name && $('employeeName')) $('employeeName').value = payload.employee.name;
                         if (payload.employee.email && $('employeeEmail')) $('employeeEmail').value = payload.employee.email;
                         if (payload.employee.role && $('employeeRole')) $('employeeRole').value = payload.employee.role;
-                        const isP = parseInt(payload.employee.is_partner, 10) === 1;
+                        const isP = parseInt(payload.employee.is_partner, 10) === 1 || payload.employee.role === 'partner_admin';
                         if ($('employeeIsPartner')) $('employeeIsPartner').checked = isP;
-                        $('partnerDealFields')?.classList.toggle('hidden', !isP);
-                        $('parentPartnerGroup')?.classList.toggle('hidden', isP);
+                        applyPartnerUI(isP);
                         if ($('employeeProfitShare')) $('employeeProfitShare').value = parseFloat(payload.employee.profit_share_pct || 50.0);
                         if ($('employeePathaoStore')) $('employeePathaoStore').value = payload.employee.pathao_store_id || '';
                         if ($('employeeParentPartner') && $('employeeParentPartner').tagName === 'SELECT') $('employeeParentPartner').value = isP ? '' : (payload.employee.parent_employee_id || '');
@@ -259,8 +266,7 @@
         if (e.target?.classList.contains('fb-page-checkbox')) updateFbUI();
         if (e.target?.id === 'employeeIsPartner') {
             const isP = e.target.checked;
-            $('partnerDealFields')?.classList.toggle('hidden', !isP);
-            $('parentPartnerGroup')?.classList.toggle('hidden', isP);
+            applyPartnerUI(isP);
             if (isP && $('employeeParentPartner')) $('employeeParentPartner').value = '';
         }
     });

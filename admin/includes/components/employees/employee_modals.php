@@ -1,13 +1,6 @@
 <?php
 declare(strict_types=1);
-
-/**
- * Employee Management Modals Component
- * Renders Dashboard Drawer, Add/Edit Employee Form, and Delete Confirmation Modal.
- * Strictly < 190 lines (FAANG Modular Rule 3).
- *
- * @version 3.525.0
- */
+// Employee Modals Component
 ?>
 <!-- Employee Live Dashboard Modal -->
 <div id="employeeDashboardModal" class="fixed inset-0 z-[60] hidden items-stretch justify-center p-2 sm:p-4">
@@ -28,7 +21,6 @@ declare(strict_types=1);
         </div>
     </div>
 </div>
-
 <!-- Add / Edit Employee Modal -->
 <div id="employeeModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-2 sm:p-4 overflow-hidden">
     <div class="absolute inset-0 bg-slate-900/70 backdrop-blur-xs modal-close-overlay"></div>
@@ -37,19 +29,17 @@ declare(strict_types=1);
         <div class="flex items-start justify-between border-b border-stone-100 px-4 py-3.5 sm:px-6 sm:py-4 bg-stone-50/80 shrink-0">
             <div>
                 <h2 id="employeeModalTitle" class="text-base sm:text-lg md:text-xl font-bold text-slate-900">Add New Employee</h2>
-                <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">এমপ্লয়িরা শুধুমাত্র আপনার নির্ধারিত ল্যান্ডিং পেজের অর্ডারই দেখতে পারবে।</p>
+                <p id="employeeModalSubtitle" class="text-[11px] sm:text-xs text-slate-500 mt-0.5">এমপ্লয়িরা শুধুমাত্র আপনার নির্ধারিত ল্যান্ডিং পেজের অর্ডারই দেখতে পারবে।</p>
             </div>
             <button type="button" class="modal-close text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-stone-200 transition cursor-pointer">
                 <span class="sr-only">Close</span>
                 <i class="fa-solid fa-xmark text-lg"></i>
             </button>
         </div>
-
         <form id="employeeForm" method="POST" class="flex flex-col flex-1 min-h-0 overflow-hidden">
             <input type="hidden" name="action" id="employeeActionField" value="create_employee">
             <input type="hidden" name="employee_id" id="employeeIdField" value="">
             <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($employeesCsrfToken, ENT_QUOTES, 'UTF-8'); ?>">
-            
             <!-- Scrollable Content Body -->
             <div class="flex-1 overflow-y-auto overscroll-contain min-h-0 px-4 py-4 sm:px-6 sm:py-5 space-y-4" style="-webkit-overflow-scrolling: touch;">
                 <div class="grid gap-3 sm:grid-cols-2">
@@ -62,7 +52,6 @@ declare(strict_types=1);
                         <input id="employeeEmail" name="email" type="email" required class="mt-1 w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
                     </div>
                 </div>
-
                 <div class="grid gap-3 sm:grid-cols-2">
                     <div>
                         <label for="employeeRole" class="text-xs font-bold text-slate-700">রোল (Role)</label>
@@ -74,6 +63,10 @@ declare(strict_types=1);
                                 </option>
                             <?php endforeach; ?>
                         </select>
+                        <div id="partnerRoleLockedBadge" class="hidden mt-1 p-2 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-950 font-black text-xs flex items-center gap-2">
+                            <i class="fa-solid fa-handshake-angle text-emerald-700"></i>
+                            <span>🤝 Franchise Partner (ফ্র্যাঞ্চাইজি পার্টনার • ব্রাঞ্চ ওনার)</span>
+                        </div>
                     </div>
                     <div id="passwordFieldGroup">
                         <div class="flex items-center justify-between">
@@ -89,7 +82,6 @@ declare(strict_types=1);
                         <p id="passwordHelpText" class="mt-1 text-[11px] text-slate-400">নতুন কর্মীর জন্য লগইন পাসওয়ার্ড দিন।</p>
                     </div>
                 </div>
-
                 <!-- Parent Partner Team Hierarchy Selector -->
                 <?php if (!empty($isPartnerUser)): ?>
                 <div class="rounded-xl border border-indigo-200 bg-indigo-50/70 p-3 flex items-center justify-between shadow-2xs">
@@ -120,7 +112,6 @@ declare(strict_types=1);
                     </select>
                 </div>
                 <?php endif; ?>
-
                 <?php if (empty($isPartnerUser)): ?>
                 <!-- Franchise Partner Toggle & Deal Settings -->
                 <div class="rounded-2xl border border-amber-200 bg-amber-50/40 p-3 sm:p-3.5 space-y-2.5">
@@ -136,7 +127,6 @@ declare(strict_types=1);
                         </div>
                         <input type="checkbox" id="employeeIsPartner" name="is_partner" value="1" onchange="document.getElementById('partnerDealFields').classList.toggle('hidden', !this.checked)" class="h-4 w-4 rounded border-amber-400 text-amber-600 focus:ring-amber-500 cursor-pointer">
                     </label>
-
                     <div id="partnerDealFields" class="hidden pt-2 border-t border-amber-200/80 grid grid-cols-2 gap-3">
                         <div>
                             <label class="block text-[11px] font-bold text-slate-700 mb-1">প্রফিট শেয়ার (%)</label>
@@ -194,7 +184,6 @@ declare(strict_types=1);
                     </div>
                 </div>
                 <?php endif; ?>
-
                 <div class="space-y-2.5 pt-1">
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-stone-100 pb-2">
                         <div>
@@ -215,7 +204,6 @@ declare(strict_types=1);
                             </button>
                         </div>
                     </div>
-
                     <!-- Instant Live Search Filter -->
                     <div class="relative">
                         <label for="lpSearchInput" class="sr-only">ল্যান্ডিং পেজ খুঁজুন</label>
@@ -224,7 +212,6 @@ declare(strict_types=1);
                         </span>
                         <input type="text" id="lpSearchInput" placeholder="পেজের নাম বা ফাইল দিয়ে দ্রুত খুঁজুন..." autocomplete="off" aria-label="ল্যান্ডিং পেজ খুঁজুন" class="w-full pl-8.5 pr-3 py-2 text-xs rounded-xl border border-stone-200 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 focus:outline-none transition">
                     </div>
-
                     <!-- Scrollable Checkbox Card List -->
                     <div id="lpCheckboxContainer" class="max-h-48 sm:max-h-52 overflow-y-auto space-y-1.5 pr-1 border border-stone-200 rounded-xl p-2 bg-stone-50/50">
                         <?php if (empty($landingPages)): ?>
@@ -248,7 +235,6 @@ declare(strict_types=1);
                 <!-- Component: Facebook Pages Checklist -->
                 <?php require_once __DIR__ . '/employee_fb_modal_section.php'; ?>
             </div>
-
             <!-- Permanent Sticky Action Footer (Always 100% visible on Mobile & Desktop) -->
             <div class="flex items-center justify-between gap-2.5 px-4 py-3 sm:px-6 sm:py-3.5 border-t border-stone-200 bg-stone-50/95 backdrop-blur-sm shrink-0 shadow-xs">
                 <span id="lpFooterSelectedCount" class="text-xs font-bold text-slate-600 hidden sm:inline-block"></span>
@@ -265,7 +251,6 @@ declare(strict_types=1);
         </form>
     </div>
 </div>
-
 <!-- Delete Employee Confirmation Modal -->
 <div id="deleteModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-3 sm:p-4">
     <div class="absolute inset-0 bg-slate-900/70 backdrop-blur-xs modal-close-overlay"></div>

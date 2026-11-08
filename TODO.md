@@ -15,6 +15,20 @@
 
 ---
 
+### Phase 619: Complete Franchise Partner vs Operational Staff Role Decoupling (v3.848.0) [COMPLETED]
+- [x] **Dedicated Enterprise Partner Role (employee_roles & employees)**:
+  - Created first-class role `partner_admin` (ID 88) and migrated all partners (Rana Hamid, Limon Mitro) away from employee roles.
+- [x] **Dynamic Partner Modal Architecture (employee_modals.php & admin_employees.js)**:
+  - Added reactive UI locking: `Edit Franchise Partner`, subtitle update, and locked emerald badge replacing employee role select.
+- [x] **Access Control Table Role Purification (employee_access_table.php)**:
+  - Removed "Order Manager" from partner rows, displaying exclusively `🤝 ফ্র্যাঞ্চাইজি পার্টনার`.
+- [x] **Backend Mutation Armor (employee_action_handler.php & employees.php)**:
+  - Forced `partner_admin` role assignment and branch ID resolution on save/edit.
+- [x] **Production SFTP Deployment & Live Verification**:
+  - Deployed to Hostinger production; verified live database and hierarchy.
+
+---
+
 ### Phase 618: Franchise Partner Branch Identity Synchronization — Shadipur Branch (v3.847.0) [COMPLETED]
 - [x] **Live Database Branch Renaming (business_branches)**:
   - Formally updated Partner Limon Mitro's Branch (#72) and Pathao store (#243848) to `Shadipur Branch`.

@@ -1,3 +1,19 @@
+## [3.848.0] - 2026-11-08
+
+### Complete Franchise Partner vs Operational Staff Role Decoupling (Phase 619)
+- **Dedicated Enterprise Partner Role (employee_roles & employees)**:
+  - Created first-class role `partner_admin` (`🤝 Franchise Partner (ফ্র্যাঞ্চাইজি পার্টনার)`) in `employee_roles` table (ID 88).
+  - Immuted all franchise partners (Rana Hamid #19, Limon Mitro #28) to `role_key = 'partner_admin'` and `role_id = 88`, completely liberating them from operational employee roles like "Order Manager".
+- **Dynamic Partner Modal Architecture (employee_modals.php & admin_employees.js)**:
+  - Designed reactive partner UI switching: When editing a partner or toggling partner mode, modal title automatically switches to `Edit Franchise Partner (ফ্র্যাঞ্চাইজি পার্টনার)` with subline `ফ্র্যাঞ্চাইজি পার্টনার তার ব্রাঞ্চের নিজস্ব টিম, অর্ডার ও কুরিয়ার কমান্ড পরিচালনা করবেন।`.
+  - Replaced regular employee role select with prestigious locked emerald badge: `🤝 Franchise Partner (ফ্র্যাঞ্চাইজি পার্টনার • ব্রাঞ্চ ওনার)`.
+- **Access Control Table Role Purification (employee_access_table.php)**:
+  - Eliminated conflicting "Order Manager" badges for partners in staff table; partners now exclusively display prestigious `🤝 ফ্র্যাঞ্চাইজি পার্টনার` status.
+- **Backend Mutation Armor (employee_action_handler.php & employees.php)**:
+  - Enforced server-side `partner_admin` role assignment and branch ID resolution whenever a partner is saved or edited.
+- **FAANG Modular Rule 3 Compliance**:
+  - All modified files remain strictly <= 300 lines (employees.php: 129, employee_action_handler.php: 223, employee_access_table.php: 250, employee_modals.php: 285, admin_employees.js: 268).
+
 ## [3.847.0] - 2026-11-08
 
 ### Franchise Partner Branch Identity Synchronization — Shadipur Branch (Phase 618)
