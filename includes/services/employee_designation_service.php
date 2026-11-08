@@ -6,13 +6,13 @@ declare(strict_types=1);
  * Dynamically determines employee role title, branch manager designation, and dashboard scope.
  * FAANG Modular Architecture - Strictly < 100 lines (Rule 3 Compliant).
  *
- * @version 1.0.0 (SemVer 2.0.0)
+ * @version 1.0.1 (SemVer 2.0.0)
  */
 
 class EmployeeDesignationService
 {
     /**
-     * Resolves official designation string (e.g. 'পটুয়াখালী ব্রাঞ্চ ম্যানেজার', 'সাভার ব্রাঞ্চ ম্যানেজার', 'অর্ডার ম্যানেজার')
+     * Resolves official designation string (e.g. 'কোটুরাকান্দি ব্রাঞ্চ ম্যানেজার', 'শাদিপুর ব্রাঞ্চ ম্যানেজার', 'অর্ডার ম্যানেজার')
      *
      * @param array $emp
      * @param PDO|null $pdo
@@ -46,7 +46,9 @@ class EmployeeDesignationService
                 }
             }
 
-            $prefix = ($district !== '') ? $district : ($branch !== '' ? str_replace(' ব্রাঞ্চ', '', $branch) : '');
+            $branchClean = trim(str_ireplace([' ব্রাঞ্চ', ' Branch'], '', $branch));
+            $districtClean = trim(str_ireplace([' ব্রাঞ্চ', ' Branch'], '', $district));
+            $prefix = ($branchClean !== '') ? $branchClean : $districtClean;
             return $prefix !== '' ? ($prefix . ' ব্রাঞ্চ ম্যানেজার') : 'ব্রাঞ্চ ম্যানেজার';
         }
 
