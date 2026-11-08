@@ -203,14 +203,26 @@ class ManualOrderService
             } catch (Throwable) { $branchId = null; }
         }
         if ($branchId === null) {
-            try {
-                require_once __DIR__ . '/branch_service.php';
-                $defB = BranchService::getDefaultBranch($pdo, $tenantId);
-                if ($defB) {
-                    $branchId = (int)$defB['id'];
-                    $branchCode = (string)($defB['branch_code'] ?? '');
-                }
-            } catch (Throwable) {}
+            if ($assignedEmployeeId > 0) {
+                try {
+                    $eRow = $pdo->query("SELECT branch_id, parent_employee_id FROM employees WHERE id = " . (int)$assignedEmployeeId)->fetch(PDO::FETCH_ASSOC);
+                    $bId = (int)($eRow['branch_id'] ?? 0);
+                    if (!$bId && !empty($eRow['parent_employee_id'])) {
+                        $bId = (int)($pdo->query("SELECT branch_id FROM employees WHERE id = " . (int)$eRow['parent_employee_id'])->fetchColumn() ?: 0);
+                    }
+                    if ($bId > 0) {
+                        $branchId = $bId;
+                        $branchCode = (string)($pdo->query("SELECT branch_code FROM business_branches WHERE id = {$branchId} LIMIT 1")->fetchColumn() ?: '');
+                    }
+                } catch (Throwable) {}
+            }
+            if ($branchId === null) {
+                try {
+                    require_once __DIR__ . '/branch_service.php';
+                    $defB = BranchService::getDefaultBranch($pdo, $tenantId);
+                    if ($defB) { $branchId = (int)$defB['id']; $branchCode = (string)($defB['branch_code'] ?? ''); }
+                } catch (Throwable) {}
+            }
         }
 
         require_once __DIR__ . '/manual_order_item_helper.php';
@@ -220,16 +232,13 @@ class ManualOrderService
         $summaryParts = $itemProc['summary_parts'];
 
         if (empty($cleanItems)) return ['success' => false, 'message' => 'বৈধ পণ্য নির্বাচন করুন।'];
-
         $totalAmount = max(0.0, $subtotal + $shippingCharge - $discountAmount);
         $fullAddress = ManualOrderItemHelper::buildFullAddress($address, $thana, $district, $size, $color, $shippingCharge, $note);
-
         $trust = ['total' => 0, 'delivered' => 0, 'cancelled' => 0, 'rate' => 'New', 'badge' => 'new', 'guide' => ''];
         try {
             require_once __DIR__ . '/trust_score_service.php';
             if (class_exists('TrustScoreService')) $trust = TrustScoreService::get_or_fetch($phone);
         } catch (Throwable) {}
-
         $orderNumber = baby_katha_generate_order_number();
 
         try {
@@ -255,7 +264,6 @@ class ManualOrderService
             } catch (Throwable) {}
 
             $pdo->commit();
-
             try {
                 require_once __DIR__ . '/sync_webhook_dispatcher.php';
                 SyncWebhookDispatcher::triggerOrder($pdo, 'order.created', (int)$orderId, ['source' => 'manual_entry', 'created_by' => $createdBy]);
@@ -272,7 +280,6 @@ class ManualOrderService
                     if (!empty($courierResult['success'])) $dbStatus = 'courier';
                 } catch (Throwable $eC) { $courierResult = ['success' => false, 'message' => $eC->getMessage()]; }
             }
-
             require_once __DIR__ . '/order_modification_service.php';
             $fakeOrder = ['order_number' => $orderNumber, 'customer_name' => $name, 'customer_phone' => $phone, 'shipping_address' => $fullAddress];
             $copyText = OrderModificationService::buildMessengerCopy($fakeOrder, $cleanItems, $shippingCharge, $discountAmount, $totalAmount, $note);

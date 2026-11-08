@@ -87,14 +87,33 @@ if (!class_exists('OrderSubmissionService')) {
             $orderNumber = baby_katha_generate_order_number();
             $status = 'new';
 
+            $orderBranchId = null;
+            $orderCourierStoreId = null;
+            if ($assignedEmployeeId > 0) {
+                try {
+                    $empRow = $pdo->query("SELECT branch_id, pathao_store_id, parent_employee_id FROM employees WHERE id = " . (int)$assignedEmployeeId)->fetch(PDO::FETCH_ASSOC);
+                    if ($empRow) {
+                        $orderBranchId = !empty($empRow['branch_id']) ? (int)$empRow['branch_id'] : null;
+                        $orderCourierStoreId = !empty($empRow['pathao_store_id']) ? (int)$empRow['pathao_store_id'] : null;
+                        if (!$orderBranchId && !empty($empRow['parent_employee_id'])) {
+                            $parentRow = $pdo->query("SELECT branch_id, pathao_store_id FROM employees WHERE id = " . (int)$empRow['parent_employee_id'])->fetch(PDO::FETCH_ASSOC);
+                            if ($parentRow) {
+                                $orderBranchId = !empty($parentRow['branch_id']) ? (int)$parentRow['branch_id'] : null;
+                                if (!$orderCourierStoreId) $orderCourierStoreId = !empty($parentRow['pathao_store_id']) ? (int)$parentRow['pathao_store_id'] : null;
+                            }
+                        }
+                    }
+                } catch (Throwable) {}
+            }
+
             $orderInsert = $pdo->prepare(
                 'INSERT INTO orders (
-                    tenant_id, order_number, customer_name, customer_phone, ip_address, device_fingerprint,
+                    tenant_id, branch_id, courier_store_id, order_number, customer_name, customer_phone, ip_address, device_fingerprint,
                     shipping_address, billing_address, total_amount, status, source_filename,
                     source_landing_page_id, assigned_employee_id, courier_total, courier_delivered, courier_cancelled,
                     courier_rate, trust_badge, trust_guide, trust_checked_at
                 ) VALUES (
-                    :tenant_id, :order_number, :customer_name, :customer_phone, :ip, :device,
+                    :tenant_id, :branch_id, :courier_store_id, :order_number, :customer_name, :customer_phone, :ip, :device,
                     :shipping_address, :billing_address, :total_amount, :status, :source_filename,
                     :source_landing_page_id, :assigned_employee_id, :c_tot, :c_del, :c_can, :c_rate, :badge, :guide, NOW()
                 )'
@@ -102,6 +121,8 @@ if (!class_exists('OrderSubmissionService')) {
 
             $orderInsert->execute([
                 'tenant_id' => $orderTenantId,
+                'branch_id' => $orderBranchId,
+                'courier_store_id' => $orderCourierStoreId,
                 'order_number' => $orderNumber,
                 'customer_name' => $input['full_name'],
                 'customer_phone' => $phoneDigits,

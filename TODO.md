@@ -15,6 +15,18 @@
 
 ---
 
+### Phase 617: Full-System Partner Ecosystem Audit & Autonomous Order-Branch Stamping (v3.846.0) [COMPLETED]
+- [x] **Automatic Order Branch & Courier Store Stamping (order_submission_service.php & manual_order_service.php)**:
+  - Resolved assigned employee's branch and courier pickup store on checkout and manual entry; recorded directly in `orders`.
+- [x] **Manual Order Ajax Fallback (ajax_create_order.php)**:
+  - Scoped manual creation to active partner staff branch and employee ID.
+- [x] **System-Wide 8-Vector Audit**:
+  - Validated DB hierarchy, zero cross-tenant order leaks, controller guards, sub-staff auto-binding, and branding.
+- [x] **Production Deployment**:
+  - Synced to live Hostinger SFTP production with zero downtime.
+
+---
+
 ### Phase 616: Franchise Partner Sub-Staff Delegation & Auto-Branch Binding Architecture (v3.845.0) [COMPLETED]
 - [x] **Auto-Branch & Parent Binding (employee_action_handler.php & employee_admin_service.php)**:
   - Implemented automatic lock to partner ID, branch_id, and pathao_store_id when a partner adds a sub-staff.

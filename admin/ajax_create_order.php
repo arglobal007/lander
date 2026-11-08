@@ -38,6 +38,16 @@ try {
         $targetTenantId = $activeTenantId;
     }
 
+    $isPartner = !empty($currentAdmin['is_partner']) || (($currentAdmin['role'] ?? '') === 'partner_admin');
+    $isStaff = !empty($currentAdmin['is_employee']);
+    $userBranchId = !empty($currentAdmin['branch_id']) ? (int)$currentAdmin['branch_id'] : null;
+
+    $assignedEmpId = !empty($input['assigned_employee_id']) ? (int)$input['assigned_employee_id'] : null;
+    if (!$assignedEmpId && ($isPartner || $isStaff)) {
+        $assignedEmpId = (int)($currentAdmin['employee_id'] ?? ($currentAdmin['id'] ?? 0));
+    }
+    $finalBranchId = !empty($input['branch_id']) ? (int)$input['branch_id'] : $userBranchId;
+
     $payload = [
         'customer_name'          => $input['customer_name'] ?? '',
         'customer_phone'         => $input['customer_phone'] ?? '',
@@ -53,8 +63,8 @@ try {
         'source_landing_page_id' => $lpId,
         'fb_page_id'             => !empty($input['fb_page_id']) ? (int)$input['fb_page_id'] : null,
         'source_filename'        => $lpFilename,
-        'assigned_employee_id'   => !empty($input['assigned_employee_id']) ? (int)$input['assigned_employee_id'] : null,
-        'branch_id'              => !empty($input['branch_id']) ? (int)$input['branch_id'] : null,
+        'assigned_employee_id'   => $assignedEmpId,
+        'branch_id'              => $finalBranchId,
         'push_courier'           => !empty($input['push_courier']),
         'courier_provider'       => !empty($input['courier_provider']) ? trim((string)$input['courier_provider']) : null,
         'tenant_id'              => $targetTenantId,

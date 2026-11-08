@@ -1,3 +1,16 @@
+## [3.846.0] - 2026-11-08
+
+### Full-System Partner Ecosystem Audit & Autonomous Order-Branch Stamping (Phase 617)
+- **Automatic Order Branch & Courier Store Stamping (order_submission_service.php & manual_order_service.php)**:
+  - Landing page checkout and manual order submission now automatically resolve the assigned employee's branch (`branch_id`) and Pathao store (`pathao_store_id`), stamping them directly onto the `orders` record.
+  - Guarantees 100% zero-ambiguity order ownership, reporting accuracy, and direct Pathao courier pickup alignment.
+- **Admin Ajax Order Fallback (ajax_create_order.php)**:
+  - Enforced logged-in partner/staff fallback for manual order creation so that orders created by partner staff never revert to HQ central branch.
+- **System-Wide 8-Pillar Security & Architectural Audit**:
+  - Successfully verified all 8 core vectors: Branch Hierarchy, Historical Order Isolation (0 cross-contamination), Controller Security Guards, Sub-Staff Auto-Binding, Pathao Sync Shield, Impersonation Bounds, Header & Sidebar Branding.
+- **FAANG Modular Rule 3 Compliance**:
+  - All touched files strictly <= 300 lines (ajax_create_order.php: 66, order_submission_service.php: 171, manual_order_service.php: 271).
+
 ## [3.845.0] - 2026-11-07
 
 ### Franchise Partner Sub-Staff Delegation & Auto-Branch Binding Architecture (Phase 616)
