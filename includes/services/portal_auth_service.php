@@ -157,11 +157,20 @@ if (!function_exists('baby_katha_require_admin_ajax')) {
     }
 }
 
+require_once __DIR__ . '/employee_designation_service.php';
+
 if (!function_exists('baby_katha_current_employee')) {
     function baby_katha_current_employee(): ?array
     {
         $payload = $_SESSION['employee_data'] ?? null;
         if (is_array($payload) && !empty($payload['id'])) {
+            $designation = (string)($payload['designation'] ?? '');
+            if ($designation === '') {
+                $designation = function_exists('baby_katha_resolve_employee_designation')
+                    ? baby_katha_resolve_employee_designation($payload)
+                    : ((!empty($payload['is_partner']) && (int)$payload['is_partner'] === 1) ? 'ব্রাঞ্চ ম্যানেজার' : 'অর্ডার ম্যানেজার');
+            }
+
             return [
                 'id' => (int)$payload['id'],
                 'name' => (string)($payload['name'] ?? ''),
@@ -170,12 +179,15 @@ if (!function_exists('baby_katha_current_employee')) {
                 'avatar' => (string)($payload['avatar'] ?? ''),
                 'tenant_id' => (int)($payload['tenant_id'] ?? 1),
                 'role_id' => (int)($payload['role_id'] ?? 1),
-                'role_name' => (string)($payload['role_name'] ?? 'Order Manager'),
+                'role_name' => $designation,
                 'role_key' => (string)($payload['role_key'] ?? 'order_manager'),
                 'is_partner' => (int)($payload['is_partner'] ?? 0),
                 'profit_share_pct' => (float)($payload['profit_share_pct'] ?? 50.0),
                 'pathao_store_id' => (int)($payload['pathao_store_id'] ?? 0),
                 'branch_id' => (int)($payload['branch_id'] ?? 0),
+                'branch_name' => (string)($payload['branch_name'] ?? ''),
+                'district_name' => (string)($payload['district_name'] ?? ''),
+                'designation' => $designation,
             ];
         }
 

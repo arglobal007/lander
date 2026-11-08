@@ -12,7 +12,8 @@ require_once __DIR__ . '/../helpers/sidebar_nav_config.php';
 $emp = baby_katha_current_employee() ?? [];
 $empName = trim((string)($emp['name'] ?? 'Employee'));
 $empEmail = trim((string)($emp['email'] ?? ''));
-$empRole = !empty($emp['role_name']) ? (string)$emp['role_name'] : 'Order Manager';
+$empRole = !empty($emp['designation']) ? (string)$emp['designation'] : (!empty($emp['role_name']) ? (string)$emp['role_name'] : 'অর্ডার ম্যানেজার');
+$isBranchManager = (!empty($emp['is_partner']) && (int)$emp['is_partner'] === 1) || (($emp['role_key'] ?? '') === 'partner_admin');
 $isOwnerRole = (($emp['role_key'] ?? '') === 'owner' || (int)($emp['role_id'] ?? 0) === 99 || str_contains(strtolower($empName), 'owner'));
 $activeTenant = function_exists('baby_katha_current_tenant') ? baby_katha_current_tenant() : null;
 $projectName = !empty($activeTenant['name']) ? (string)$activeTenant['name'] : (defined('PROJECT_NAME') ? PROJECT_NAME : 'KhajuraBazar');
@@ -80,7 +81,11 @@ $navSections = employee_get_sidebar_nav_sections($currentScript, $currentQuery, 
                 <a href="profile.php" class="font-bold text-gray-900 dark:text-white text-xs truncate block hover:text-orange-600 dark:hover:text-orange-400 transition" title="<?= htmlspecialchars($empName) ?>">
                     <?= htmlspecialchars($empName) ?>
                 </a>
-                <?php if ($isOwnerRole): ?>
+                <?php if ($isBranchManager): ?>
+                    <span class="inline-flex items-center gap-1 mt-0.5 px-2 py-0.5 rounded-md text-[10px] font-black bg-emerald-100 dark:bg-emerald-950/80 text-emerald-900 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 shadow-2xs">
+                        <i class="fas fa-building text-[9px] text-emerald-600 dark:text-emerald-400"></i> <?= htmlspecialchars($empRole) ?>
+                    </span>
+                <?php elseif ($isOwnerRole): ?>
                     <span class="inline-flex items-center gap-1 mt-0.5 px-2 py-0.5 rounded-md text-[10px] font-black bg-purple-100 dark:bg-purple-950/80 text-purple-900 dark:text-purple-300 border border-purple-200 dark:border-purple-800/60 shadow-2xs">
                         <i class="fas fa-crown text-[9px] text-amber-500"></i> <?= htmlspecialchars($empRole) ?>
                     </span>

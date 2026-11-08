@@ -70,7 +70,11 @@ $pageTitle = isset($pageTitle) && is_string($pageTitle) && trim($pageTitle) !== 
                 </span>
                 <div class="min-w-0">
                     <h1 class="text-xs sm:text-base font-extrabold text-gray-900 dark:text-white leading-tight truncate"><?= htmlspecialchars($pageTitle) ?></h1>
-                    <p class="text-[11px] text-gray-400 hidden sm:block">এমপ্লয়ি অর্ডার ম্যানেজমেন্ট প্যানেল</p>
+                    <?php if (!empty($employeeData['is_partner']) && (int)$employeeData['is_partner'] === 1): ?>
+                        <p class="text-[11px] text-emerald-600 dark:text-emerald-400 font-bold hidden sm:block">🏢 <?= htmlspecialchars($employeeData['role_name'] ?? 'ব্রাঞ্চ ম্যানেজার') ?> কনসোল</p>
+                    <?php else: ?>
+                        <p class="text-[11px] text-gray-400 hidden sm:block">এমপ্লয়ি অর্ডার ম্যানেজমেন্ট প্যানেল</p>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>

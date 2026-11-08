@@ -38,10 +38,13 @@ class EmployeeProfileService
     {
         if ($employeeId <= 0) return null;
         try {
-            $stmt = $this->pdo->prepare("SELECT e.id, e.tenant_id, e.name, e.email, e.phone, e.avatar, e.role_id, e.is_active, e.created_at, COALESCE(er.role_name, er.role_key, 'Order Manager') AS role_title FROM employees e LEFT JOIN employee_roles er ON er.id = e.role_id WHERE e.id = :id LIMIT 1");
+            $stmt = $this->pdo->prepare("SELECT e.id, e.tenant_id, e.name, e.email, e.phone, e.avatar, e.role_id, e.role_key, e.is_partner, e.branch_id, e.is_active, e.created_at, bb.branch_name, bb.district_name, COALESCE(er.role_name, er.role_key, 'Order Manager') AS raw_role_title FROM employees e LEFT JOIN employee_roles er ON er.id = e.role_id LEFT JOIN business_branches bb ON bb.id = e.branch_id WHERE e.id = :id LIMIT 1");
             $stmt->execute(['id' => $employeeId]);
             $emp = $stmt->fetch(PDO::FETCH_ASSOC);
             if (!$emp) return null;
+
+            require_once dirname(__DIR__, 3) . '/includes/services/employee_designation_service.php';
+            $emp['role_title'] = EmployeeDesignationService::resolveDesignation($emp, $this->pdo);
 
             $pageStmt = $this->pdo->prepare("SELECT COUNT(*) FROM landing_page_assignments WHERE employee_id = :id");
             $pageStmt->execute(['id' => $employeeId]);

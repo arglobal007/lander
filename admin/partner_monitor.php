@@ -14,6 +14,11 @@ require_once __DIR__ . '/../includes/services/partner_settlement_service.php';
 
 baby_katha_require_admin();
 require_once __DIR__ . '/includes/services/admin_role_guard_service.php';
+$adminUser = baby_katha_current_admin() ?? [];
+if (!empty($adminUser['is_partner']) || ($adminUser['role'] ?? '') === 'partner_admin') {
+    header('Location: ../employee/partner_pnl.php');
+    exit;
+}
 baby_katha_require_owner();
 
 $pdo = baby_katha_db();
@@ -81,7 +86,7 @@ if ($range === 'today') { $startDate = date('Y-m-d'); $endDate = $startDate; }
 elseif ($range === 'yesterday') { $startDate = date('Y-m-d', strtotime('-1 day')); $endDate = $startDate; }
 elseif ($range === 'last_7_days') { $startDate = date('Y-m-d', strtotime('-7 days')); }
 
-$staffList = $pdo->query("SELECT id, name, email, phone, is_partner, profit_share_pct FROM employees WHERE is_active = 1 AND (is_partner = 1 OR id IN (19, 20, 21, 28, 32, 53)) ORDER BY is_partner DESC, name ASC")->fetchAll(PDO::FETCH_ASSOC);
+$staffList = $pdo->query("SELECT id, name, email, phone, is_partner, profit_share_pct FROM employees WHERE is_active = 1 AND (is_partner = 1 OR id IN (19, 20, 21, 28, 32, 53, 74)) ORDER BY is_partner DESC, name ASC")->fetchAll(PDO::FETCH_ASSOC);
 
 $partnerMetrics = [];
 $totalCash = 0.0; $totalAd = 0.0; $totalNet = 0.0; $totalShare = 0.0;

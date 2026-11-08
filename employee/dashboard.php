@@ -26,7 +26,7 @@ if ($employeeId <= 0) {
 }
 
 if (!empty($employee['is_partner']) && (int)$employee['is_partner'] === 1 && empty($_SESSION['admin_impersonating'])) {
-    header('Location: ../partner/dashboard.php');
+    header('Location: partner_pnl.php');
     exit;
 }
 

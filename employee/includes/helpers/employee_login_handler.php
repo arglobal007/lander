@@ -53,6 +53,28 @@ function process_employee_login(string $csrfToken, string $sessionKey): array
             ]);
         }
 
+        $branchName = '';
+        $branchDistrict = '';
+        if (!empty($employee['branch_id'])) {
+            try {
+                $bStmt = $pdo->prepare("SELECT branch_name, district_name FROM business_branches WHERE id = ? LIMIT 1");
+                $bStmt->execute([(int)$employee['branch_id']]);
+                $bRow = $bStmt->fetch(PDO::FETCH_ASSOC);
+                if ($bRow) {
+                    $branchName = (string)($bRow['branch_name'] ?? '');
+                    $branchDistrict = (string)($bRow['district_name'] ?? '');
+                }
+            } catch (Throwable $_) {}
+        }
+
+        require_once dirname(__DIR__, 3) . '/includes/services/employee_designation_service.php';
+        $isPartner = !empty($employee['is_partner']) && (int)$employee['is_partner'] === 1;
+        $empPayload = array_merge($employee, [
+            'branch_name' => $branchName,
+            'district_name' => $branchDistrict
+        ]);
+        $designation = EmployeeDesignationService::resolveDesignation($empPayload, $pdo);
+
         session_regenerate_id(true);
         $_SESSION[$sessionKey] = [
             'id'                 => (int)$employee['id'],
@@ -60,13 +82,16 @@ function process_employee_login(string $csrfToken, string $sessionKey): array
             'email'              => (string)$employee['email'],
             'phone'              => (string)($employee['phone'] ?? ''),
             'role_id'            => (int)$employee['role_id'],
-            'role_key'           => (string)($employee['role_key'] ?? 'tele_sales'),
-            'role_name'          => (string)($employee['role_key'] ?? 'Order Manager'),
+            'role_key'           => (string)($employee['role_key'] ?? 'order_manager'),
+            'role_name'          => $designation,
             'tenant_id'          => (int)($employee['tenant_id'] ?? 1),
             'is_partner'         => (int)($employee['is_partner'] ?? 0),
             'profit_share_pct'   => (float)($employee['profit_share_pct'] ?? 50.0),
             'pathao_store_id'    => (int)($employee['pathao_store_id'] ?? 0),
             'branch_id'          => (int)($employee['branch_id'] ?? 0),
+            'branch_name'        => $branchName,
+            'district_name'      => $branchDistrict,
+            'designation'        => $designation,
             'parent_employee_id' => !empty($employee['parent_employee_id']) ? (int)$employee['parent_employee_id'] : null,
             'monthly_salary'     => (float)($employee['monthly_salary'] ?? 0.0),
             'mb_allowance'       => (float)($employee['mb_allowance'] ?? 0.0),
@@ -74,8 +99,8 @@ function process_employee_login(string $csrfToken, string $sessionKey): array
         $_SESSION['active_tenant_id'] = (int)($employee['tenant_id'] ?? 1);
 
         unset($_SESSION['employee_login_csrf']);
-        if (!empty($employee['is_partner']) && (int)$employee['is_partner'] === 1) {
-            lander_redirect('partner/dashboard.php');
+        if ($isPartner) {
+            lander_redirect('employee/partner_pnl.php');
         } else {
             lander_redirect('employee/dashboard.php');
         }
