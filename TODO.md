@@ -15,6 +15,18 @@
 
 ---
 
+### Phase 620: Enterprise Owner-Operator / Branch Manager & 50% Profit-Share Incentive Architecture (v3.849.0) [COMPLETED]
+- [x] **Official Designation Upgrade (employee_roles & employees.php)**:
+  - Formally upgraded role title to `🏢 Branch Manager (ব্রাঞ্চ ম্যানেজার • ৫০% শেয়ার)` across DB and options.
+- [x] **Context Branding & Viewing Banner Synchronization (workspace_context_helper.php & header.php)**:
+  - Displayed `ব্রাঞ্চ ম্যানেজার (৫০% শেয়ার)` badge with `ম্যানেজার: [নাম]`.
+- [x] **Staff Table & Edit Modal Alignment (employee_access_table.php, employee_modals.php, admin_employees.js)**:
+  - Formatted badges, modal titles, and sublines to reflect the Owner-Operator Branch Manager model.
+- [x] **Production SFTP Deployment & Live Verification**:
+  - Deployed to Hostinger production; verified live database and hierarchy.
+
+---
+
 ### Phase 619: Complete Franchise Partner vs Operational Staff Role Decoupling (v3.848.0) [COMPLETED]
 - [x] **Dedicated Enterprise Partner Role (employee_roles & employees)**:
   - Created first-class role `partner_admin` (ID 88) and migrated all partners (Rana Hamid, Limon Mitro) away from employee roles.

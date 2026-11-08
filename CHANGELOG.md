@@ -1,3 +1,19 @@
+## [3.849.0] - 2026-11-08
+
+### Enterprise Owner-Operator / Branch Manager & 50% Profit-Share Incentive Architecture (Phase 620)
+- **Official Designation Upgrade (employee_roles & employees.php)**:
+  - Formally upgraded role title from generic "Franchise Partner" to `🏢 Branch Manager (ব্রাঞ্চ ম্যানেজার • ৫০% শেয়ার)` across database and application controllers.
+  - Aligns with the high-incentive Owner-Operator retail model: Rana Hamid as **কোঠুরাকান্দি ব্রাঞ্চ ম্যানেজার** and Limon Mitro as **Shadipur Branch Manager**.
+- **Context Branding & Viewing Banner Synchronization (workspace_context_helper.php & header.php)**:
+  - Sidebar identity card and top navigation header now prominently display `ব্রাঞ্চ ম্যানেজার (৫০% শেয়ার)` badge with briefcase icon and `ম্যানেজার: [নাম]`.
+  - Viewing mode banner displays `ব্রাঞ্চ ম্যানেজার (৫০% শেয়ার)` during impersonation.
+- **Staff Access Control Table & Edit Modal Alignment (employee_access_table.php, employee_modals.php, admin_employees.js)**:
+  - Display badge: `🏢 ব্রাঞ্চ ম্যানেজার (৫০% শেয়ার)`.
+  - Edit modal title: `ব্রাঞ্চ ম্যানেজার কনফিগারেশন (Branch Manager)` with subtext `ব্রাঞ্চ ম্যানেজার তার ব্রাঞ্চ পরিচালনা করবেন এবং ব্রাঞ্চের ৫০% প্রফিট শেয়ার পাবেন।`.
+  - Locked role badge: `🏢 Branch Manager (ব্রাঞ্চ ম্যানেজার • ৫০% শেয়ার)`.
+- **FAANG Modular Rule 3 Compliance**:
+  - All touched files strictly <= 300 lines (employees.php: 129, workspace_context_helper.php: 74, employee_access_table.php: 250, employee_modals.php: 285, admin_employees.js: 268, header.php: 268).
+
 ## [3.848.0] - 2026-11-08
 
 ### Complete Franchise Partner vs Operational Staff Role Decoupling (Phase 619)

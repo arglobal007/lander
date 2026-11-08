@@ -72,8 +72,8 @@
         $('parentPartnerGroup')?.classList.toggle('hidden', isP);
         $('partnerRoleLockedBadge')?.classList.toggle('hidden', !isP);
         if ($('employeeRole')) { $('employeeRole').classList.toggle('hidden', isP); if (isP) $('employeeRole').value = 'partner_admin'; }
-        if ($('employeeModalTitle')) $('employeeModalTitle').textContent = isP ? (isEdit ? 'Edit Franchise Partner (ফ্র্যাঞ্চাইজি পার্টনার)' : 'Add Franchise Partner (নতুন পার্টনার)') : (isEdit ? 'Edit Employee' : 'Add New Employee');
-        if ($('employeeModalSubtitle')) $('employeeModalSubtitle').textContent = isP ? 'ফ্র্যাঞ্চাইজি পার্টনার তার ব্রাঞ্চের নিজস্ব টিম, অর্ডার ও কুরিয়ার কমান্ড পরিচালনা করবেন।' : 'এমপ্লয়িরা শুধুমাত্র আপনার নির্ধারিত ল্যান্ডিং পেজের অর্ডারই দেখতে পারবে।';
+        if ($('employeeModalTitle')) $('employeeModalTitle').textContent = isP ? (isEdit ? 'ব্রাঞ্চ ম্যানেজার কনফিগারেশন (Branch Manager)' : 'Add Branch Manager (নতুন ব্রাঞ্চ ম্যানেজার)') : (isEdit ? 'Edit Employee' : 'Add New Employee');
+        if ($('employeeModalSubtitle')) $('employeeModalSubtitle').textContent = isP ? 'ব্রাঞ্চ ম্যানেজার তার ব্রাঞ্চ পরিচালনা করবেন এবং ব্রাঞ্চের ৫০% প্রফিট শেয়ার পাবেন।' : 'এমপ্লয়িরা শুধুমাত্র আপনার নির্ধারিত ল্যান্ডিং পেজের অর্ডারই দেখতে পারবে।';
     };
 
     const resetEmployeeForm = () => {

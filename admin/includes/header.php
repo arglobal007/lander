@@ -258,7 +258,7 @@ $tenantStores = $canSwitchStores ? [
                     <div>
                         <div class="font-extrabold tracking-tight text-white flex items-center gap-1.5">
                             <span>ভিউয়িং মোড: <strong><?= htmlspecialchars($adminName) ?></strong></span>
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/20 text-white"><?= !empty($adminUser['is_partner']) ? 'ফ্র্যাঞ্চাইজি পার্টনার' : 'এমপ্লয়ি' ?></span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/20 text-white"><?= !empty($adminUser['is_partner']) ? 'ব্রাঞ্চ ম্যানেজার (৫০% শেয়ার)' : 'এমপ্লয়ি' ?></span>
                             <?php if (!empty($wsContext['primary_name']) && ($wsContext['tier'] ?? '') !== 'owner'): ?>
                             <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-black/25 text-amber-100 border border-white/20">
                                 <?= htmlspecialchars($wsContext['primary_name']) ?>

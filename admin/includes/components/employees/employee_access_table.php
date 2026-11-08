@@ -55,7 +55,7 @@ declare(strict_types=1);
                         <div class="flex flex-col items-end gap-1">
                             <?php if (!empty($employee['is_partner'])): ?>
                                 <span class="shrink-0 inline-flex items-center gap-1 rounded-full bg-emerald-100 text-emerald-950 border border-emerald-300 font-black px-2.5 py-0.5 text-[11px] shadow-2xs">
-                                    <i class="fa-solid fa-handshake-angle text-emerald-700"></i> ফ্র্যাঞ্চাইজি পার্টনার (<?= (float)$employee['profit_share_pct'] ?>%)
+                                    <i class="fa-solid fa-briefcase text-emerald-700"></i> ব্রাঞ্চ ম্যানেজার (<?= (float)$employee['profit_share_pct'] ?>% শেয়ার)
                                 </span>
                             <?php else: ?>
                                 <?php
@@ -181,7 +181,7 @@ declare(strict_types=1);
                             <div class="flex flex-col items-start gap-1">
                                 <?php if (!empty($employee['is_partner'])): ?>
                                     <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-100/90 text-emerald-950 border border-emerald-300/80 font-black px-3 py-1 text-xs shadow-2xs">
-                                        <i class="fa-solid fa-handshake-angle text-emerald-700"></i> ফ্র্যাঞ্চাইজি পার্টনার (<?= (float)$employee['profit_share_pct'] ?>%)
+                                        <i class="fa-solid fa-briefcase text-emerald-700"></i> ব্রাঞ্চ ম্যানেজার (<?= (float)$employee['profit_share_pct'] ?>% শেয়ার)
                                     </span>
                                 <?php else: ?>
                                     <?php

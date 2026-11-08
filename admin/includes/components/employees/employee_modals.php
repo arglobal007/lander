@@ -64,8 +64,8 @@ declare(strict_types=1);
                             <?php endforeach; ?>
                         </select>
                         <div id="partnerRoleLockedBadge" class="hidden mt-1 p-2 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-950 font-black text-xs flex items-center gap-2">
-                            <i class="fa-solid fa-handshake-angle text-emerald-700"></i>
-                            <span>🤝 Franchise Partner (ফ্র্যাঞ্চাইজি পার্টনার • ব্রাঞ্চ ওনার)</span>
+                            <i class="fa-solid fa-briefcase text-emerald-700"></i>
+                            <span>🏢 Branch Manager (ব্রাঞ্চ ম্যানেজার • ৫০% শেয়ার)</span>
                         </div>
                     </div>
                     <div id="passwordFieldGroup">
@@ -121,8 +121,8 @@ declare(strict_types=1);
                                 <i class="fa-solid fa-handshake"></i>
                             </span>
                             <div>
-                                <span class="text-xs font-black text-slate-800">ফ্র্যাঞ্চাইজি পার্টনার (Managing Partner)</span>
-                                <p class="text-[10px] text-slate-500">পার্টনার তার নির্ধারিত পেজের ৫০%/৭০% প্রফিট ও নিজস্ব টিম পরিচালনা করবে</p>
+                                <span class="text-xs font-black text-slate-800">ব্রাঞ্চ ম্যানেজার ও শেয়ারহোল্ডার (Branch Manager)</span>
+                                <p class="text-[10px] text-slate-500">ম্যানেজার তার ব্রাঞ্চ পরিচালনা করবেন এবং ব্রাঞ্চের ৫০% প্রফিট শেয়ার পাবেন</p>
                             </div>
                         </div>
                         <input type="checkbox" id="employeeIsPartner" name="is_partner" value="1" onchange="document.getElementById('partnerDealFields').classList.toggle('hidden', !this.checked)" class="h-4 w-4 rounded border-amber-400 text-amber-600 focus:ring-amber-500 cursor-pointer">
