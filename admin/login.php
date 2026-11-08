@@ -126,13 +126,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $authenticated = true;
                     $isP = !empty($empUser['is_partner']) || (($empUser['role_key'] ?? '') === 'partner_admin');
                     $roleKey = $isP ? 'partner_admin' : (!empty($empUser['role_key']) ? (string)$empUser['role_key'] : 'employee');
+                    $isFullAdminOrOwner = in_array(strtolower($roleKey), ['owner', 'co_owner', 'admin', 'general_manager', 'super_admin'], true);
                     $admin = [
                         'id'              => (int)$empUser['id'],
                         'name'            => trim((string)$empUser['name']),
                         'email'           => (string)$empUser['email'],
                         'role'            => $roleKey,
                         'tenant_id'       => (int)($empUser['tenant_id'] ?? $activeHostTenantId),
-                        'is_employee'     => true,
+                        'is_employee'     => !$isFullAdminOrOwner,
                         'is_partner'      => $isP,
                         'employee_id'     => (int)$empUser['id'],
                         'branch_id'       => (int)($empUser['branch_id'] ?? 0),

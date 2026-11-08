@@ -23,10 +23,14 @@ $currTid = function_exists('baby_katha_current_tenant_id') ? baby_katha_current_
 $availableBranches = BranchService::getAllBranches($pdo, $currTid);
 
 $employeeRoleOptions = [
-    'order_manager' => 'Order Manager',
-    'fulfillment_lead' => 'Fulfillment Lead',
-    'customer_support' => 'Customer Support',
-    'viewer' => 'Read-Only Viewer',
+    'owner'             => '👑 Co-Owner (ওনার / Full Access)',
+    'admin'             => '🏢 General Manager (জেনারেল ম্যানেজার / এডমিন)',
+    'warehouse_manager' => '🏬 Warehouse Manager (গোডাউন ইনচার্জ / ইনভেন্টরি)',
+    'cashier'           => '💰 Cashier / Accountant (ক্যাশিয়ার / হিসাবরক্ষক)',
+    'order_manager'     => '📞 Order Manager (অর্ডার কনফার্মেশন টিম)',
+    'fulfillment_lead'  => '🚚 Fulfillment Lead (প্যাকিং ও কুরিয়ার ডিসপ্যাচ)',
+    'customer_support'  => '🎧 Customer Support (কাস্টমার কেয়ার ও হেল্পডেস্ক)',
+    'viewer'            => '👁️ Read-Only Viewer (ভিউয়ার / নিরীক্ষক)',
 ];
 
 if (empty($_SESSION['admin_employees_csrf'])) {

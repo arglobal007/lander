@@ -191,6 +191,14 @@ class EmployeeActionHandler
         if ($action === 'delete_employee') {
             $empId = is_numeric($_POST['employee_id'] ?? 0) ? (int)$_POST['employee_id'] : 0;
             if ($empId <= 0) { baby_katha_set_flash('error', 'Unable to determine employee to delete.'); baby_katha_redirect('admin/employees.php'); exit; }
+            $rootCheck = $pdo->prepare('SELECT e.email, t.admin_email FROM employees e JOIN tenants t ON t.id = e.tenant_id WHERE e.id = :id AND e.tenant_id = :tid LIMIT 1');
+            $rootCheck->execute(['id' => $empId, 'tid' => $currTid]);
+            $rootRow = $rootCheck->fetch(PDO::FETCH_ASSOC);
+            if ($rootRow && strtolower(trim((string)$rootRow['email'])) === strtolower(trim((string)$rootRow['admin_email']))) {
+                baby_katha_set_flash('error', 'মূল ওনার (Primary Store Owner) অ্যাকাউন্ট মুছে ফেলা সম্পূর্ণ নিষিদ্ধ।');
+                baby_katha_redirect('admin/employees.php');
+                exit;
+            }
             if ($isPartnerAdmin && $partnerScopeId > 0) {
                 $checkStmt = $pdo->prepare('SELECT id, parent_employee_id FROM employees WHERE id = :id AND tenant_id = :tid LIMIT 1');
                 $checkStmt->execute(['id' => $empId, 'tid' => $currTid]);
