@@ -50,6 +50,7 @@ class ManualOrderItemHelper
             $qty = max(1, (int)($item['quantity'] ?? 1));
             $price = max(0.0, (float)($item['price'] ?? 0));
             $pName = trim((string)($item['name'] ?? 'Product'));
+            $itemSize = trim((string)($item['size'] ?? ''));
 
             if ($pid <= 0 && $pName === '') {
                 continue;
@@ -67,15 +68,24 @@ class ManualOrderItemHelper
                     }
                 } catch (Throwable) {}
             }
+            if ($pName === '') $pName = 'কাস্টম পণ্য';
+
+            if ($itemSize !== '' && !preg_match('/\b(size|সাইজ)\b/i', $pName)) {
+                $displayName = "{$pName} (Size: {$itemSize})";
+            } else {
+                $displayName = $pName;
+            }
 
             $subtotal += ($price * $qty);
             $cleanItems[] = [
                 'product_id' => $pid,
                 'quantity' => $qty,
                 'price' => $price,
-                'name' => $pName !== '' ? $pName : 'Product',
+                'name' => $displayName,
+                'raw_name' => $pName,
+                'size' => $itemSize,
             ];
-            $summaryParts[] = "{$pName} × {$qty}";
+            $summaryParts[] = "{$qty}x {$displayName}";
         }
 
         return [

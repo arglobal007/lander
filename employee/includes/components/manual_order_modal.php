@@ -161,9 +161,14 @@ $allDistricts = !empty($allDistrictsThanas) ? array_keys($allDistrictsThanas) : 
                     <span class="font-bold text-gray-800 dark:text-gray-200 flex items-center gap-1.5">
                         <i class="fas fa-box-open text-orange-500"></i> পণ্য ও পরিমাণ নির্বাচন <span class="text-rose-500">*</span>
                     </span>
-                    <button type="button" onclick="addManualProductRow()" class="text-[11px] font-bold text-orange-600 dark:text-orange-400 hover:text-orange-700 bg-white dark:bg-slate-800 px-2.5 py-1 rounded-lg border border-orange-200 dark:border-slate-700 shadow-2xs transition">
-                        <i class="fas fa-plus mr-0.5"></i> আরও পণ্য
-                    </button>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="addManualOrderCustomItemRow()" class="text-[11px] font-bold text-white bg-amber-500 hover:bg-amber-600 px-2.5 py-1 rounded-lg shadow-2xs transition cursor-pointer" title="কাস্টম নাম, সাইজ ও মূল্য">
+                            <i class="fa-solid fa-pen-nib mr-0.5"></i> ➕ ম্যানুয়াল আইটেম
+                        </button>
+                        <button type="button" onclick="addManualProductRow()" class="text-[11px] font-bold text-orange-600 dark:text-orange-400 hover:text-orange-700 bg-white dark:bg-slate-800 px-2.5 py-1 rounded-lg border border-orange-200 dark:border-slate-700 shadow-2xs transition">
+                            <i class="fas fa-plus mr-0.5"></i> রেডি পণ্য
+                        </button>
+                    </div>
                 </div>
                 <div id="moProductRows" class="space-y-2">
                     <!-- Dynamic Product Rows Injected via JS -->

@@ -68,9 +68,23 @@ declare(strict_types=1);
                     <span class="font-bold text-amber-950 dark:text-amber-300 flex items-center gap-1.5 text-xs">
                         <i class="fas fa-box-open text-orange-500"></i> পণ্য ও প্রাইস কাস্টমাইজেশন
                     </span>
-                    <button type="button" onclick="addEditProductRow()" class="px-2 sm:px-2.5 py-1 bg-white dark:bg-slate-800 hover:bg-orange-50 dark:hover:bg-slate-700 text-orange-600 dark:text-orange-400 border border-orange-200 dark:border-slate-700 rounded-lg font-bold text-[10px] sm:text-[11px] shadow-2xs flex items-center gap-1 transition">
-                        <i class="fas fa-plus text-[9px]"></i> পণ্য যোগ
-                    </button>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="addEditManualItemRow()" class="px-2.5 py-1 bg-amber-500 hover:bg-amber-600 text-white rounded-lg font-bold text-[10px] sm:text-[11px] shadow-2xs flex items-center gap-1 transition cursor-pointer" title="কাস্টম নাম, সাইজ ও অ্যামাউন্ট লিখে আইটেম যোগ করুন">
+                            <i class="fa-solid fa-pen-nib text-[9px]"></i> ➕ ম্যানুয়াল আইটেম
+                        </button>
+                        <button type="button" onclick="addEditProductRow()" class="px-2 sm:px-2.5 py-1 bg-white dark:bg-slate-800 hover:bg-orange-50 dark:hover:bg-slate-700 text-orange-600 dark:text-orange-400 border border-orange-200 dark:border-slate-700 rounded-lg font-bold text-[10px] sm:text-[11px] shadow-2xs flex items-center gap-1 transition">
+                            <i class="fas fa-plus text-[9px]"></i> রেডি পণ্য
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quick Preset Chips for Custom Items -->
+                <div class="flex items-center gap-1.5 overflow-x-auto pb-1 text-[11px]">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider shrink-0">কুইক চিপস:</span>
+                    <button type="button" onclick="addEditManualItemRow('প্যান্ট ডায়াপার', 'L', 1, 175)" class="px-2 py-0.5 rounded-full bg-orange-100 hover:bg-orange-200 text-orange-800 font-semibold shrink-0 transition cursor-pointer">🩲 প্যান্ট ডায়াপার (L)</button>
+                    <button type="button" onclick="addEditManualItemRow('বাটন ডায়াপার', 'M', 1, 150)" class="px-2 py-0.5 rounded-full bg-teal-100 hover:bg-teal-200 text-teal-800 font-semibold shrink-0 transition cursor-pointer">🔘 বাটন ডায়াপার (M)</button>
+                    <button type="button" onclick="addEditManualItemRow('এক্সট্রা প্যাড', '', 1, 50)" class="px-2 py-0.5 rounded-full bg-purple-100 hover:bg-purple-200 text-purple-800 font-semibold shrink-0 transition cursor-pointer">🧻 এক্সট্রা প্যাড</button>
+                    <button type="button" onclick="addEditManualItemRow('', '', 1, 0)" class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 text-slate-700 dark:text-slate-200 font-semibold shrink-0 transition cursor-pointer">✏️ কাস্টম</button>
                 </div>
 
                 <div id="editProductRows" class="space-y-2">

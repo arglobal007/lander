@@ -39,23 +39,87 @@ function closeAdminManualOrderModal() {
     if (bNav) bNav.style.removeProperty('display');
 }
 
-function addAdminMoProductRow() {
+function addAdminMoProductRow(item = null) {
     const container = document.getElementById('adminMoProductRows');
     if (!container) return;
     const products = window._adminManualProducts || [];
+    const isCustom = Boolean(item && (item.product_id === 0 || item.is_custom));
+    const initialPrice = item ? Number(item.price || 0) : (products[0]?.price || 0);
+    const initialQty = item ? Math.max(1, Number(item.quantity || 1)) : 1;
+    const initialName = item ? String(item.name || '') : '';
+    const initialSize = item ? String(item.size || '') : '';
+
     const row = document.createElement('div');
-    row.className = 'admin-mo-row bg-white p-2 rounded-lg border border-amber-200 flex items-center gap-1.5 min-w-0 overflow-hidden';
+    row.className = 'admin-mo-row bg-white p-2.5 rounded-xl border border-amber-200/90 shadow-2xs space-y-1.5';
     
-    let opts = products.map(p => `<option value="${p.id}" data-price="${p.price}" data-name="${p.name}">${p.name} (৳${p.price})</option>`).join('');
+    let opts = products.map(p => `<option value="${p.id}" data-price="${p.price}" data-name="${p.name}" ${(!isCustom && item && item.product_id === p.id) ? 'selected' : ''}>${p.name} (৳${p.price})</option>`).join('');
+    opts += `<option value="custom" ${isCustom ? 'selected' : ''}>✏️ কাস্টম / ম্যানুয়াল আইটেম</option>`;
+
     row.innerHTML = `
-        <select name="manual_product_id[]" class="admin-mo-sel min-w-0 flex-1 truncate border border-gray-300 rounded-lg p-1 text-xs" aria-label="পণ্য নির্বাচন করুন" onchange="this.parentElement.querySelector('.admin-mo-pr').value = this.options[this.selectedIndex].getAttribute('data-price') || 0; recalcAdminMoTotal();">
-            ${opts}
-        </select>
-        <input type="number" name="manual_product_qty[]" class="admin-mo-qty w-11 shrink-0 border border-gray-300 rounded-lg p-1 text-center font-bold text-xs" min="1" value="1" aria-label="পরিমাণ" oninput="recalcAdminMoTotal()">
-        <input type="number" name="manual_product_price[]" class="admin-mo-pr w-16 shrink-0 border border-gray-300 rounded-lg p-1 text-right font-bold text-xs" min="0" value="${products[0]?.price || 0}" aria-label="মূল্য" oninput="recalcAdminMoTotal()">
-        <button type="button" onclick="this.closest('.admin-mo-row').remove(); recalcAdminMoTotal();" class="text-rose-500 p-1 shrink-0 cursor-pointer" title="মুছুন"><i class="fa-solid fa-trash text-xs"></i></button>
+        <div class="flex items-center gap-1.5">
+            <select name="manual_product_id[]" class="admin-mo-sel min-w-0 flex-1 truncate border border-gray-300 rounded-lg p-1.5 text-xs font-semibold" aria-label="পণ্য নির্বাচন করুন" onchange="onAdminMoProductChange(this)">
+                ${opts}
+            </select>
+            <button type="button" onclick="this.closest('.admin-mo-row').remove(); recalcAdminMoTotal();" class="text-rose-500 hover:text-rose-700 p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 shrink-0 cursor-pointer" title="মুছুন"><i class="fa-solid fa-trash text-xs"></i></button>
+        </div>
+        <div class="admin-mo-custom-wrap ${isCustom ? '' : 'hidden'} space-y-1">
+            <div class="flex items-center gap-1 flex-wrap text-[10px]">
+                <button type="button" onclick="this.closest('.admin-mo-row').querySelector('.admin-mo-custom-name').value='প্যান্ট ডায়াপার'; recalcAdminMoTotal();" class="px-2 py-0.5 rounded-full bg-orange-100 hover:bg-orange-200 text-orange-800 font-semibold cursor-pointer">🩲 প্যান্ট ডায়াপার</button>
+                <button type="button" onclick="this.closest('.admin-mo-row').querySelector('.admin-mo-custom-name').value='বাটন ডায়াপার'; recalcAdminMoTotal();" class="px-2 py-0.5 rounded-full bg-teal-100 hover:bg-teal-200 text-teal-800 font-semibold cursor-pointer">🔘 বাটন ডায়াপার</button>
+                <button type="button" onclick="this.closest('.admin-mo-row').querySelector('.admin-mo-custom-name').value='এক্সট্রা প্যাড'; this.closest('.admin-mo-row').querySelector('.admin-mo-size').value=''; recalcAdminMoTotal();" class="px-2 py-0.5 rounded-full bg-purple-100 hover:bg-purple-200 text-purple-800 font-semibold cursor-pointer">🧻 এক্সট্রা প্যাড</button>
+            </div>
+            <input type="text" class="admin-mo-custom-name w-full px-2 py-1 border border-amber-300 rounded-lg bg-amber-50/40 text-xs font-semibold" placeholder="পণ্যের নাম লিখুন (যেমন: ২ পিস প্যান্ট ডায়াপার / এক্সট্রা প্যাড)" value="${initialName.replace(/"/g, '&quot;')}">
+        </div>
+        <div class="grid grid-cols-12 gap-1.5 items-center pt-0.5">
+            <div class="col-span-4 flex items-center gap-1">
+                <span class="text-[10px] text-slate-500 font-semibold shrink-0">সাইজ:</span>
+                <select class="admin-mo-size w-full px-1.5 py-1 border border-gray-300 rounded-lg text-xs font-bold bg-white text-slate-800" onchange="recalcAdminMoTotal()">
+                    <option value="" ${initialSize === '' ? 'selected' : ''}>None</option>
+                    <option value="S" ${initialSize === 'S' ? 'selected' : ''}>S</option>
+                    <option value="M" ${initialSize === 'M' ? 'selected' : ''}>M</option>
+                    <option value="L" ${initialSize === 'L' ? 'selected' : ''}>L</option>
+                    <option value="XL" ${initialSize === 'XL' ? 'selected' : ''}>XL</option>
+                    <option value="XXL" ${initialSize === 'XXL' ? 'selected' : ''}>XXL</option>
+                    <option value="Free" ${initialSize === 'Free' ? 'selected' : ''}>Free</option>
+                </select>
+            </div>
+            <div class="col-span-3 flex items-center gap-1">
+                <span class="text-[10px] text-slate-500 font-semibold shrink-0">পিস:</span>
+                <input type="number" name="manual_product_qty[]" class="admin-mo-qty w-full px-1.5 py-1 border border-gray-300 rounded-lg font-bold text-center text-xs" min="1" value="${initialQty}" oninput="recalcAdminMoTotal()">
+            </div>
+            <div class="col-span-5 flex items-center gap-1">
+                <span class="text-[10px] text-slate-500 font-semibold shrink-0">রেট: ৳</span>
+                <input type="number" name="manual_product_price[]" class="admin-mo-pr w-full px-2 py-1 border border-gray-300 rounded-lg font-bold text-right text-xs" min="0" value="${initialPrice}" oninput="recalcAdminMoTotal()">
+            </div>
+        </div>
     `;
     container.appendChild(row);
+    recalcAdminMoTotal();
+}
+
+function onAdminMoProductChange(sel) {
+    const row = sel.closest('.admin-mo-row');
+    if (!row) return;
+    const isCustom = sel.value === 'custom';
+    const wrap = row.querySelector('.admin-mo-custom-wrap');
+    if (wrap) wrap.classList.toggle('hidden', !isCustom);
+    if (!isCustom) {
+        row.querySelector('.admin-mo-pr').value = sel.options[sel.selectedIndex]?.getAttribute('data-price') || 0;
+    }
+    recalcAdminMoTotal();
+}
+
+function addAdminMoManualItemRow(name = '', size = '', qty = 1, price = 0) {
+    addAdminMoProductRow({ product_id: 0, is_custom: true, name, size, quantity: qty, price });
+    const container = document.getElementById('adminMoProductRows');
+    const lastRow = container?.lastElementChild;
+    if (lastRow) {
+        const inp = lastRow.querySelector('.admin-mo-custom-name');
+        if (inp) { inp.value = name; inp.focus(); }
+        const sz = lastRow.querySelector('.admin-mo-size');
+        if (sz && size) sz.value = size;
+    }
+    recalcAdminMoTotal();
 }
 
 function setAdminMoShipping(fee) {
@@ -126,11 +190,13 @@ function submitAdminManualOrder() {
     const items = [];
     document.querySelectorAll('#adminMoProductRows .admin-mo-row').forEach(r => {
         const sel = r.querySelector('.admin-mo-sel');
-        const pid = Number(sel?.value || 0);
-        const pName = sel?.options[sel.selectedIndex]?.getAttribute('data-name') || 'Product';
+        const isCustom = sel?.value === 'custom';
+        const pid = isCustom ? 0 : Number(sel?.value || 0);
+        let pName = isCustom ? (r.querySelector('.admin-mo-custom-name')?.value?.trim() || 'Custom Item') : (sel?.options[sel.selectedIndex]?.getAttribute('data-name') || 'Product');
+        const itemSize = r.querySelector('.admin-mo-size')?.value?.trim() || '';
         const qty = Math.max(1, Number(r.querySelector('.admin-mo-qty')?.value || 1));
         const price = Math.max(0, Number(r.querySelector('.admin-mo-pr')?.value || 0));
-        if (pid > 0) items.push({ product_id: pid, name: pName, quantity: qty, price: price });
+        if (pName) items.push({ product_id: pid, name: pName, size: itemSize, quantity: qty, price: price });
     });
     if (items.length === 0) {
         alert('অন্তত ১টি পণ্য নির্বাচন করুন।');
@@ -182,6 +248,11 @@ function submitAdminManualOrder() {
         alert('Server communication error.');
     });
 }
+
+window.addAdminMoProductRow = addAdminMoProductRow;
+window.addAdminMoManualItemRow = addAdminMoManualItemRow;
+window.applyAdminDiaperPack = applyAdminDiaperPack;
+window.submitAdminManualOrder = submitAdminManualOrder;
 
 // Auto-open order entry modal if URL query specifies new_order=1 or hash #new-order
 document.addEventListener('DOMContentLoaded', function() {

@@ -108,7 +108,8 @@ function saveAdminEditOrder() {
         const price = Math.max(0, Number(row.querySelector('.admin-edit-prod-price')?.value || 0));
         const pName = isCustom ? (row.querySelector('.admin-edit-custom-name')?.value?.trim() || 'Custom Item') : (sel?.options[sel.selectedIndex]?.getAttribute('data-name') || 'Product');
         const pid = isCustom ? 0 : Number(sel?.value || 0);
-        if (pName) items.push({ product_id: pid, name: pName, quantity: qty, price: price });
+        const itemSize = row.querySelector('.admin-edit-prod-size')?.value?.trim() || '';
+        if (pName) items.push({ product_id: pid, name: pName, size: itemSize, quantity: qty, price: price });
     });
 
     if (items.length === 0) return alert('Please add at least one product.');

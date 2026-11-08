@@ -100,6 +100,7 @@ class OrderModificationService
             $pid = max(0, (int)($it['product_id'] ?? 0));
             $qty = max(1, (int)($it['quantity'] ?? 1));
             $price = max(0.0, (float)($it['price'] ?? 0.0));
+            $itemSize = trim((string)($it['size'] ?? ''));
 
             if ($pName === '' && $pid > 0) {
                 try {
@@ -110,9 +111,23 @@ class OrderModificationService
             }
             if ($pName === '') $pName = 'কাস্টম পণ্য';
 
+            if ($itemSize !== '' && !preg_match('/\b(size|সাইজ)\b/i', $pName)) {
+                $displayName = "{$pName} (Size: {$itemSize})";
+            } else {
+                $displayName = $pName;
+            }
+
             $subtotal += ($qty * $price);
-            $summaryParts[] = "{$pName} × {$qty}";
-            $cleanItems[] = ['product_id' => $pid, 'name' => $pName, 'quantity' => $qty, 'price' => $price, 'line_total' => ($qty * $price)];
+            $summaryParts[] = "{$qty}x {$displayName}";
+            $cleanItems[] = [
+                'product_id' => $pid,
+                'name' => $displayName,
+                'raw_name' => $pName,
+                'size' => $itemSize,
+                'quantity' => $qty,
+                'price' => $price,
+                'line_total' => ($qty * $price)
+            ];
         }
         $summaryList = implode(', ', $summaryParts);
         $totalAmount = max(0.0, $subtotal + $shippingCharge - $discountAmount);

@@ -1,9 +1,10 @@
 /**
  * Employee Order Edit - Product Items & Live Recalculation Engine
- * Handles dynamic product rows, custom items, touch stepper quantities, and shipping fee calculation.
+ * Handles dynamic product rows, custom manual items, sizes, touch stepper quantities, and shipping fee calculation.
+ * Strictly < 220 lines (Global Rule 3 Modular Architecture).
  * 
  * @package Khajurabazar
- * @version 3.414.0
+ * @version 3.863.0
  */
 
 (function (window) {
@@ -24,19 +25,76 @@
             const products = window.MANUAL_ORDER_PRODUCTS || [];
             const isCustom = !item || item.product_id === 0 || !products.some(p => p.id === item.product_id);
             const initialPrice = item ? Number(item.price || 0) : (products.length > 0 ? Number(products[0].price || 0) : 0);
-            const initialQty = item ? Math.max(1, Number(item.quantity || 1)) : 1, initialName = item ? String(item.name || '') : '';
+            const initialQty = item ? Math.max(1, Number(item.quantity || 1)) : 1;
+            const initialName = item ? String(item.name || '') : '';
+            const initialSize = item ? String(item.size || '') : '';
 
             const row = document.createElement('div');
             row.className = 'edit-item-row bg-white dark:bg-slate-900 p-2 sm:p-2.5 rounded-xl border border-amber-200/90 dark:border-slate-700 shadow-2xs space-y-1 sm:space-y-1.5';
-            const optionsHtml = products.map(p => `<option value="${p.id}" data-price="${p.price}" data-name="${(p.name || '').replace(/"/g, '&quot;')}" ${(!isCustom && item && item.product_id === p.id) ? 'selected' : ''}>${p.name} (৳${Number(p.price).toLocaleString()})</option>`).join('') + `<option value="custom" ${isCustom ? 'selected' : ''}>➕ কাস্টম / ডেমো পণ্য (Custom Item)</option>`;
+            const optionsHtml = products.map(p => `<option value="${p.id}" data-price="${p.price}" data-name="${(p.name || '').replace(/"/g, '&quot;')}" ${(!isCustom && item && item.product_id === p.id) ? 'selected' : ''}>${p.name} (৳${Number(p.price).toLocaleString()})</option>`).join('') + `<option value="custom" ${isCustom ? 'selected' : ''}>✏️ কাস্টম / ম্যানুয়াল আইটেম (Custom Item)</option>`;
 
-            row.innerHTML = `<div class="grid grid-cols-12 gap-1.5 sm:gap-2 items-center">
-                <div class="col-span-12 sm:col-span-6"><select onchange="onEditProductSelectChange(this)" aria-label="পণ্য নির্বাচন করুন" class="edit-prod-select w-full px-2 sm:px-2.5 py-1.5 border border-slate-300 dark:border-slate-700 rounded-lg text-xs font-semibold bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-900 focus:outline-none">${optionsHtml}</select><div class="edit-custom-box mt-1.5 ${isCustom ? '' : 'hidden'}"><input type="text" value="${initialName.replace(/"/g, '&quot;')}" aria-label="কাস্টম পণ্যের নাম" placeholder="কাস্টম পণ্যের নাম লিখুন" class="edit-custom-name w-full px-2.5 py-1 border border-orange-300 dark:border-orange-500 rounded-lg text-xs font-bold text-orange-950 dark:text-orange-200 bg-orange-50/40 dark:bg-slate-800 focus:bg-white dark:focus:bg-slate-900 focus:outline-none"></div></div>
-                <div class="col-span-6 sm:col-span-3 flex items-center border border-slate-300 dark:border-slate-700 rounded-lg bg-slate-50 dark:bg-slate-800 p-0.5"><button type="button" onclick="stepEditQty(this, -1)" class="w-6 h-6 sm:w-7 sm:h-7 bg-white dark:bg-slate-700 hover:bg-rose-50 dark:hover:bg-rose-950/60 text-slate-700 dark:text-slate-200 hover:text-rose-600 rounded flex items-center justify-center font-bold text-sm shadow-2xs active:scale-95 transition" title="১টি কমান">−</button><input type="number" value="${initialQty}" min="1" aria-label="পরিমাণ" oninput="recalcEditOrderTotal()" title="পরিমাণ" class="edit-prod-qty w-10 flex-1 px-1 py-1 text-center font-black text-xs bg-transparent text-slate-900 dark:text-white focus:outline-none"><button type="button" onclick="stepEditQty(this, 1)" class="w-6 h-6 sm:w-7 sm:h-7 bg-white dark:bg-slate-700 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 text-slate-700 dark:text-slate-200 hover:text-emerald-600 rounded flex items-center justify-center font-bold text-sm shadow-2xs active:scale-95 transition" title="১টি বাড়ান">+</button></div>
-                <div class="col-span-4 sm:col-span-2"><input type="number" value="${initialPrice}" min="0" aria-label="একক মূল্য" oninput="recalcEditOrderTotal()" title="একক মূল্য" class="edit-prod-price w-full px-2 py-1.5 border border-slate-300 dark:border-slate-700 rounded-lg text-xs font-bold text-right text-slate-900 dark:text-white bg-white dark:bg-slate-800"></div>
-                <div class="col-span-2 sm:col-span-1 text-right flex items-center justify-end"><button type="button" onclick="removeEditProductRow(this)" class="w-7 h-7 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/60 inline-flex items-center justify-center transition" title="মুছুন"><i class="fas fa-trash-alt text-xs"></i></button></div>
-            </div><div class="flex justify-between items-center text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800 pt-1"><span>সাবটোটাল:</span><strong class="edit-line-total font-mono font-bold text-slate-800 dark:text-slate-200">৳0</strong></div>`;
+            row.innerHTML = `
+                <div class="grid grid-cols-12 gap-1.5 sm:gap-2 items-center">
+                    <div class="col-span-12 sm:col-span-6">
+                        <select onchange="OrderEditItems.onEditProductSelectChange(this)" aria-label="পণ্য নির্বাচন করুন" class="edit-prod-select w-full px-2 sm:px-2.5 py-1.5 border border-slate-300 dark:border-slate-700 rounded-lg text-xs font-semibold bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-900 focus:outline-none">${optionsHtml}</select>
+                        <div class="edit-custom-box mt-1.5 ${isCustom ? '' : 'hidden'} space-y-1">
+                            <div class="flex items-center gap-1 flex-wrap text-[10px]">
+                                <button type="button" onclick="this.closest('.edit-item-row').querySelector('.edit-custom-name').value='প্যান্ট ডায়াপার'; OrderEditItems.recalcEditOrderTotal();" class="px-2 py-0.5 rounded-full bg-orange-100 hover:bg-orange-200 text-orange-800 font-semibold cursor-pointer">🩲 প্যান্ট ডায়াপার</button>
+                                <button type="button" onclick="this.closest('.edit-item-row').querySelector('.edit-custom-name').value='বাটন ডায়াপার'; OrderEditItems.recalcEditOrderTotal();" class="px-2 py-0.5 rounded-full bg-teal-100 hover:bg-teal-200 text-teal-800 font-semibold cursor-pointer">🔘 বাটন ডায়াপার</button>
+                                <button type="button" onclick="this.closest('.edit-item-row').querySelector('.edit-custom-name').value='এক্সট্রা প্যাড'; this.closest('.edit-item-row').querySelector('.edit-prod-size').value=''; OrderEditItems.recalcEditOrderTotal();" class="px-2 py-0.5 rounded-full bg-purple-100 hover:bg-purple-200 text-purple-800 font-semibold cursor-pointer">🧻 এক্সট্রা প্যাড</button>
+                            </div>
+                            <input type="text" value="${initialName.replace(/"/g, '&quot;')}" aria-label="কাস্টম পণ্যের নাম" placeholder="পণ্যের নাম টাইপ করুন (যেমন: ২ পিস প্যান্ট ডায়াপার / এক্সট্রা প্যাড)" class="edit-custom-name w-full px-2.5 py-1 border border-orange-300 dark:border-orange-500 rounded-lg text-xs font-bold text-orange-950 dark:text-orange-200 bg-orange-50/40 dark:bg-slate-800 focus:bg-white dark:focus:bg-slate-900 focus:outline-none">
+                        </div>
+                    </div>
+                    <div class="col-span-4 sm:col-span-2">
+                        <select class="edit-prod-size w-full px-1.5 py-1.5 border border-slate-300 dark:border-slate-700 rounded-lg text-xs font-bold bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100" onchange="OrderEditItems.recalcEditOrderTotal()">
+                            <option value="" ${initialSize === '' ? 'selected' : ''}>None</option>
+                            <option value="S" ${initialSize === 'S' ? 'selected' : ''}>S (স্মল)</option>
+                            <option value="M" ${initialSize === 'M' ? 'selected' : ''}>M (মিডিয়াম)</option>
+                            <option value="L" ${initialSize === 'L' ? 'selected' : ''}>L (লার্জ)</option>
+                            <option value="XL" ${initialSize === 'XL' ? 'selected' : ''}>XL (এক্সেল)</option>
+                            <option value="XXL" ${initialSize === 'XXL' ? 'selected' : ''}>XXL (ডাবল)</option>
+                            <option value="Free" ${initialSize === 'Free' ? 'selected' : ''}>Free</option>
+                        </select>
+                    </div>
+                    <div class="col-span-4 sm:col-span-2 flex items-center border border-slate-300 dark:border-slate-700 rounded-lg bg-slate-50 dark:bg-slate-800 p-0.5">
+                        <button type="button" onclick="stepEditQty(this, -1)" class="w-6 h-6 sm:w-7 sm:h-7 bg-white dark:bg-slate-700 hover:bg-rose-50 dark:hover:bg-rose-950/60 text-slate-700 dark:text-slate-200 hover:text-rose-600 rounded flex items-center justify-center font-bold text-sm shadow-2xs active:scale-95 transition" title="১টি কমান">−</button>
+                        <input type="number" value="${initialQty}" min="1" aria-label="পরিমাণ" oninput="recalcEditOrderTotal()" title="পরিমাণ" class="edit-prod-qty w-8 flex-1 px-1 py-1 text-center font-black text-xs bg-transparent text-slate-900 dark:text-white focus:outline-none">
+                        <button type="button" onclick="stepEditQty(this, 1)" class="w-6 h-6 sm:w-7 sm:h-7 bg-white dark:bg-slate-700 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 text-slate-700 dark:text-slate-200 hover:text-emerald-600 rounded flex items-center justify-center font-bold text-sm shadow-2xs active:scale-95 transition" title="১টি বাড়ান">+</button>
+                    </div>
+                    <div class="col-span-3 sm:col-span-1">
+                        <input type="number" value="${initialPrice}" min="0" aria-label="একক মূল্য" oninput="recalcEditOrderTotal()" title="একক মূল্য" class="edit-prod-price w-full px-1.5 py-1.5 border border-slate-300 dark:border-slate-700 rounded-lg text-xs font-bold text-right text-slate-900 dark:text-white bg-white dark:bg-slate-800">
+                    </div>
+                    <div class="col-span-1 text-right flex items-center justify-end">
+                        <button type="button" onclick="removeEditProductRow(this)" class="w-7 h-7 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/60 inline-flex items-center justify-center transition" title="মুছুন"><i class="fas fa-trash-alt text-xs"></i></button>
+                    </div>
+                </div>
+                <div class="flex justify-between items-center text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800 pt-1">
+                    <span>লাইন সাবটোটাল:</span>
+                    <strong class="edit-line-total font-mono font-bold text-slate-800 dark:text-slate-200">৳0</strong>
+                </div>`;
             container.appendChild(row);
+            this.recalcEditOrderTotal();
+        },
+
+        addEditManualItemRow(name = '', size = '', qty = 1, price = 0) {
+            this.addEditProductRow({
+                product_id: 0,
+                name: name,
+                size: size,
+                quantity: qty,
+                price: price
+            });
+            const container = document.getElementById('editProductRows');
+            if (container) {
+                const lastRow = container.lastElementChild;
+                if (lastRow) {
+                    const inp = lastRow.querySelector('.edit-custom-name');
+                    if (inp) { inp.value = name; inp.focus(); }
+                    const sz = lastRow.querySelector('.edit-prod-size');
+                    if (sz && size) sz.value = size;
+                }
+            }
             this.recalcEditOrderTotal();
         },
 
@@ -97,4 +155,11 @@
     };
 
     window.OrderEditItems = OrderEditItems;
+    window.addEditProductRow = (item = null) => OrderEditItems.addEditProductRow(item);
+    window.addEditManualItemRow = (name = '', size = '', qty = 1, price = 0) => OrderEditItems.addEditManualItemRow(name, size, qty, price);
+    window.stepEditQty = (btn, delta) => OrderEditItems.stepEditQty(btn, delta);
+    window.removeEditProductRow = (btn) => OrderEditItems.removeEditProductRow(btn);
+    window.setEditDeliveryFee = (amount) => OrderEditItems.setEditDeliveryFee(amount);
+    window.recalcEditOrderTotal = () => OrderEditItems.recalcEditOrderTotal();
+    window.onEditProductSelectChange = (sel) => OrderEditItems.onEditProductSelectChange(sel);
 })(window);

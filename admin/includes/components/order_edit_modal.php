@@ -73,9 +73,23 @@ declare(strict_types=1);
                     <span class="font-bold text-amber-950 flex items-center gap-1.5 text-xs">
                         <i class="fa-solid fa-box-open text-orange-500"></i> Products & Pricing
                     </span>
-                    <button type="button" onclick="addAdminEditProductRow()" class="px-2.5 py-1 bg-white hover:bg-orange-50 text-orange-600 border border-orange-200 rounded-lg font-bold text-[11px] shadow-2xs flex items-center gap-1 transition cursor-pointer">
-                        <i class="fa-solid fa-plus text-[9px]"></i> Add Product
-                    </button>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="addAdminEditManualItemRow()" class="px-2.5 py-1 bg-amber-500 hover:bg-amber-600 text-white rounded-lg font-bold text-[11px] shadow-2xs flex items-center gap-1 transition cursor-pointer" title="কাস্টম নাম, সাইজ ও অ্যামাউন্ট লিখে আইটেম যোগ করুন">
+                            <i class="fa-solid fa-pen-nib text-[9px]"></i> ➕ ম্যানুয়াল আইটেম
+                        </button>
+                        <button type="button" onclick="addAdminEditProductRow()" class="px-2.5 py-1 bg-white hover:bg-orange-50 text-orange-600 border border-orange-200 rounded-lg font-bold text-[11px] shadow-2xs flex items-center gap-1 transition cursor-pointer">
+                            <i class="fa-solid fa-plus text-[9px]"></i> রেডি প্রোডাক্ট
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quick Preset Chips for Common Items -->
+                <div class="flex items-center gap-1.5 overflow-x-auto pb-1 text-[11px]">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider shrink-0">কুইক চিপস:</span>
+                    <button type="button" onclick="addAdminEditManualItemRow('প্যান্ট ডায়াপার', 'L', 1, 175)" class="px-2 py-0.5 rounded-full bg-orange-100 hover:bg-orange-200 text-orange-800 font-semibold shrink-0 transition cursor-pointer">🩲 প্যান্ট ডায়াপার (L)</button>
+                    <button type="button" onclick="addAdminEditManualItemRow('বাটন ডায়াপার', 'M', 1, 150)" class="px-2 py-0.5 rounded-full bg-teal-100 hover:bg-teal-200 text-teal-800 font-semibold shrink-0 transition cursor-pointer">🔘 বাটন ডায়াপার (M)</button>
+                    <button type="button" onclick="addAdminEditManualItemRow('এক্সট্রা প্যাড', '', 1, 50)" class="px-2 py-0.5 rounded-full bg-purple-100 hover:bg-purple-200 text-purple-800 font-semibold shrink-0 transition cursor-pointer">🧻 এক্সট্রা প্যাড</button>
+                    <button type="button" onclick="addAdminEditManualItemRow('', '', 1, 0)" class="px-2 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold shrink-0 transition cursor-pointer">✏️ কাস্টম</button>
                 </div>
 
                 <div id="adminEditProductRows" class="space-y-2">

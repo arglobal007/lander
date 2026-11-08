@@ -214,8 +214,9 @@ function saveEditOrder() {
         const sel = row.querySelector('.edit-prod-select'), isCustom = sel?.value === 'custom';
         const qty = Math.max(1, Number(row.querySelector('.edit-prod-qty')?.value || 1)), price = Math.max(0, Number(row.querySelector('.edit-prod-price')?.value || 0));
         const pName = isCustom ? (row.querySelector('.edit-custom-name')?.value?.trim() || 'কাস্টম পণ্য') : (sel?.options[sel.selectedIndex]?.getAttribute('data-name') || 'Product');
+        const size = row.querySelector('.edit-prod-size')?.value?.trim() || '';
         const pid = isCustom ? 0 : Number(sel?.value || 0);
-        if (pName) items.push({ product_id: pid, name: pName, quantity: qty, price });
+        if (pName) items.push({ product_id: pid, name: pName, size, quantity: qty, price });
     });
     if (items.length === 0) return showToast('অন্তত একটি পণ্য যোগ করুন', 'error');
 

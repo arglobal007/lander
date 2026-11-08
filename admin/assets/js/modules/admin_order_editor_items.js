@@ -1,8 +1,9 @@
 /**
  * Admin Order Editor - Items & Total Calculation Helper
- * Handles dynamic product rows, custom items, pricing recalculation, and order info clipboard export.
+ * Handles dynamic product rows, custom manual items, sizes, pricing recalculation, and order info clipboard export.
+ * Strictly < 200 lines (FAANG Modular Rule 3 Compliant).
  * @package Khajurabazar
- * @version 3.414.0
+ * @version 3.863.0
  */
 
 (function (window) {
@@ -19,6 +20,7 @@
         const initialPrice = item ? Number(item.price || 0) : (products.length > 0 ? Number(products[0].price || 0) : 0);
         const initialQty = item ? Math.max(1, Number(item.quantity || 1)) : 1;
         const initialName = item ? String(item.name || item.product_name || '') : '';
+        const initialSize = item ? String(item.size || '') : '';
 
         const row = document.createElement('div');
         row.className = 'admin-edit-item-row bg-white p-2.5 rounded-xl border border-amber-200/90 shadow-2xs space-y-1.5';
@@ -27,19 +29,43 @@
             const isSel = (!isCustom && item && item.product_id === p.id);
             return `<option value="${p.id}" data-price="${p.price}" data-name="${(p.name || '').replace(/"/g, '&quot;')}" ${isSel ? 'selected' : ''}>${p.name} (৳${Number(p.price).toLocaleString()})</option>`;
         }).join('');
-        optionsHtml += `<option value="custom" ${isCustom ? 'selected' : ''}>➕ Custom / Other Product</option>`;
+        optionsHtml += `<option value="custom" ${isCustom ? 'selected' : ''}>✏️ কাস্টম / ম্যানুয়াল আইটেম (Custom Item)</option>`;
 
         row.innerHTML = `
             <div class="flex items-center gap-2">
                 <select class="admin-edit-prod-select flex-1 px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white font-medium text-xs focus:ring-2 focus:ring-orange-400" aria-label="পণ্য নির্বাচন করুন">${optionsHtml}</select>
                 <button type="button" onclick="this.closest('.admin-edit-item-row').remove(); recalcAdminEditOrderTotal();" class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 flex items-center justify-center transition shrink-0 cursor-pointer" title="Remove Item"><i class="fa-solid fa-trash text-xs"></i></button>
             </div>
-            <div class="admin-custom-name-wrap ${isCustom ? '' : 'hidden'}">
-                <input type="text" class="admin-edit-custom-name w-full px-2.5 py-1 border border-amber-300 rounded-lg bg-amber-50/40 text-xs" aria-label="কাস্টম পণ্যের নাম" placeholder="Custom product name" value="${initialName.replace(/"/g, '&quot;')}">
+            <div class="admin-custom-name-wrap ${isCustom ? '' : 'hidden'} space-y-1">
+                <div class="flex items-center gap-1 flex-wrap text-[10px]">
+                    <span class="text-slate-400 font-bold uppercase">কুইক চিপস:</span>
+                    <button type="button" onclick="this.closest('.admin-edit-item-row').querySelector('.admin-edit-custom-name').value='প্যান্ট ডায়াপার'; recalcAdminEditOrderTotal();" class="px-2 py-0.5 rounded-full bg-orange-100 hover:bg-orange-200 text-orange-800 font-semibold cursor-pointer">🩲 প্যান্ট ডায়াপার</button>
+                    <button type="button" onclick="this.closest('.admin-edit-item-row').querySelector('.admin-edit-custom-name').value='বাটন ডায়াপার'; recalcAdminEditOrderTotal();" class="px-2 py-0.5 rounded-full bg-teal-100 hover:bg-teal-200 text-teal-800 font-semibold cursor-pointer">🔘 বাটন ডায়াপার</button>
+                    <button type="button" onclick="this.closest('.admin-edit-item-row').querySelector('.admin-edit-custom-name').value='এক্সট্রা প্যাড'; this.closest('.admin-edit-item-row').querySelector('.admin-edit-prod-size').value=''; recalcAdminEditOrderTotal();" class="px-2 py-0.5 rounded-full bg-purple-100 hover:bg-purple-200 text-purple-800 font-semibold cursor-pointer">🧻 এক্সট্রা প্যাড</button>
+                </div>
+                <input type="text" class="admin-edit-custom-name w-full px-2.5 py-1 border border-amber-300 rounded-lg bg-amber-50/40 text-xs font-semibold" aria-label="কাস্টম পণ্যের নাম" placeholder="পণ্যের নাম টাইপ করুন (যেমন: ২ পিস প্যান্ট ডায়াপার / এক্সট্রা প্যাড)" value="${initialName.replace(/"/g, '&quot;')}">
             </div>
-            <div class="grid grid-cols-2 gap-2 pt-0.5">
-                <div class="flex items-center gap-1.5"><span class="text-[11px] text-slate-500 font-semibold shrink-0">Qty:</span><input type="number" class="admin-edit-prod-qty w-full px-2 py-1 border border-slate-300 rounded-lg font-bold text-center text-xs" aria-label="পণ্যের পরিমাণ" min="1" value="${initialQty}" oninput="recalcAdminEditOrderTotal()"></div>
-                <div class="flex items-center gap-1.5"><span class="text-[11px] text-slate-500 font-semibold shrink-0">Price: ৳</span><input type="number" class="admin-edit-prod-price w-full px-2 py-1 border border-slate-300 rounded-lg font-bold text-right text-xs" aria-label="পণ্যের মূল্য" min="0" value="${initialPrice}" oninput="recalcAdminEditOrderTotal()"></div>
+            <div class="grid grid-cols-12 gap-1.5 pt-0.5 items-center">
+                <div class="col-span-4 flex items-center gap-1">
+                    <span class="text-[10px] text-slate-500 font-semibold shrink-0">সাইজ:</span>
+                    <select class="admin-edit-prod-size w-full px-1.5 py-1 border border-slate-300 rounded-lg text-xs font-bold bg-white text-slate-800" onchange="recalcAdminEditOrderTotal()">
+                        <option value="" ${initialSize === '' ? 'selected' : ''}>None / প্যাড</option>
+                        <option value="S" ${initialSize === 'S' ? 'selected' : ''}>S (স্মল)</option>
+                        <option value="M" ${initialSize === 'M' ? 'selected' : ''}>M (মিডিয়াম)</option>
+                        <option value="L" ${initialSize === 'L' ? 'selected' : ''}>L (লার্জ)</option>
+                        <option value="XL" ${initialSize === 'XL' ? 'selected' : ''}>XL (এক্সেল)</option>
+                        <option value="XXL" ${initialSize === 'XXL' ? 'selected' : ''}>XXL (ডাবল)</option>
+                        <option value="Free" ${initialSize === 'Free' ? 'selected' : ''}>Free</option>
+                    </select>
+                </div>
+                <div class="col-span-3 flex items-center gap-1">
+                    <span class="text-[10px] text-slate-500 font-semibold shrink-0">পিস:</span>
+                    <input type="number" class="admin-edit-prod-qty w-full px-1.5 py-1 border border-slate-300 rounded-lg font-bold text-center text-xs" aria-label="পণ্যের পরিমাণ" min="1" value="${initialQty}" oninput="recalcAdminEditOrderTotal()">
+                </div>
+                <div class="col-span-5 flex items-center gap-1">
+                    <span class="text-[10px] text-slate-500 font-semibold shrink-0">রেট: ৳</span>
+                    <input type="number" class="admin-edit-prod-price w-full px-2 py-1 border border-slate-300 rounded-lg font-bold text-right text-xs" aria-label="পণ্যের মূল্য" min="0" value="${initialPrice}" oninput="recalcAdminEditOrderTotal()">
+                </div>
             </div>`;
 
         const selectEl = row.querySelector('.admin-edit-prod-select'), customWrap = row.querySelector('.admin-custom-name-wrap'), priceEl = row.querySelector('.admin-edit-prod-price');
@@ -53,6 +79,31 @@
             recalcAdminEditOrderTotal();
         });
         container.appendChild(row);
+        recalcAdminEditOrderTotal();
+    }
+
+    function addAdminEditManualItemRow(name = '', size = '', qty = 1, price = 0) {
+        addAdminEditProductRow({
+            product_id: 0,
+            name: name,
+            size: size,
+            quantity: qty,
+            price: price
+        });
+        const container = $('adminEditProductRows');
+        if (container) {
+            const lastRow = container.lastElementChild;
+            if (lastRow) {
+                const nameInput = lastRow.querySelector('.admin-edit-custom-name');
+                if (nameInput) {
+                    nameInput.value = name;
+                    nameInput.focus();
+                }
+                const sizeSelect = lastRow.querySelector('.admin-edit-prod-size');
+                if (sizeSelect && size) sizeSelect.value = size;
+            }
+        }
+        recalcAdminEditOrderTotal();
     }
 
     function setAdminEditDeliveryFee(fee) {
@@ -84,8 +135,6 @@
         const name = $('adminEditCustomerName')?.value?.trim() || '';
         const phone = ($('adminEditCustomerPhone')?.value?.trim() || '').replace(/\D+/g, '');
         const addr = $('adminEditShippingAddress')?.value?.trim() || '';
-        const size = $('adminEditCustomerSize')?.value?.trim() || '';
-        const color = $('adminEditCustomerColor')?.value?.trim() || '';
         const note = $('adminEditCustomerNote')?.value?.trim() || '';
         const { total } = recalcAdminEditOrderTotal();
 
@@ -94,8 +143,8 @@
             const sel = row.querySelector('.admin-edit-prod-select'), qty = Number(row.querySelector('.admin-edit-prod-qty')?.value || 1);
             const isCustom = sel?.value === 'custom';
             let pName = isCustom ? (row.querySelector('.admin-edit-custom-name')?.value?.trim() || 'Item') : (sel?.options[sel.selectedIndex]?.getAttribute('data-name') || 'Product');
-            if (size && !pName.includes(size)) pName += ` [সাইজ: ${size}]`;
-            if (color && !pName.includes(color)) pName += ` [কালার: ${color}]`;
+            const itemSize = row.querySelector('.admin-edit-prod-size')?.value?.trim() || '';
+            if (itemSize && !pName.includes(itemSize)) pName += ` [সাইজ: ${itemSize}]`;
             lines.push(`${pName} × ${qty}`);
         });
         lines.push(`COD: ৳${total.toLocaleString()}`);
@@ -117,12 +166,14 @@
 
     window.AdminOrderEditorItems = {
         addAdminEditProductRow,
+        addAdminEditManualItemRow,
         setAdminEditDeliveryFee,
         recalcAdminEditOrderTotal,
         copyAdminEditOrderInfo
     };
 
     window.addAdminEditProductRow = addAdminEditProductRow;
+    window.addAdminEditManualItemRow = addAdminEditManualItemRow;
     window.setAdminEditDeliveryFee = setAdminEditDeliveryFee;
     window.recalcAdminEditOrderTotal = recalcAdminEditOrderTotal;
     window.copyAdminEditOrderInfo = copyAdminEditOrderInfo;
