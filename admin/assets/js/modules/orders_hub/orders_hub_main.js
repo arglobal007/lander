@@ -109,12 +109,15 @@
         window.OrdersHub.refreshOrders = refreshOrders;
         window.refreshOrders = refreshOrders;
         window.filterOrdersByKpi = (status, isToday = false) => {
-            const masterBar = document.getElementById('masterDateFilterBar');
-            let sDate = masterBar?.getAttribute('data-start') || '';
-            let eDate = masterBar?.getAttribute('data-end') || '';
+            let sDate = '';
+            let eDate = '';
             if (isToday) {
                 sDate = getDhakaTodayStr();
                 eDate = getDhakaTodayStr();
+            } else if (status !== 'all') {
+                const masterBar = document.getElementById('masterDateFilterBar');
+                sDate = masterBar?.getAttribute('data-start') || '';
+                eDate = masterBar?.getAttribute('data-end') || '';
             }
             window.filterByEmployeeAndStatus(0, status, isToday, sDate, eDate);
         };

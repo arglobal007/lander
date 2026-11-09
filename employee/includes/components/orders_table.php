@@ -33,6 +33,10 @@ $buildCopyItems = static function(array $itemBadges, array $fallbackItems = []):
     }
     return $list;
 };
+
+$isMobileClient = (bool)preg_match('/(android|iphone|ipad|mobile)/i', $_SERVER['HTTP_USER_AGENT'] ?? '');
+$savedViewMode = $_COOKIE['kb_emp_order_view_mode'] ?? ($isMobileClient ? 'cards' : 'table');
+$isCardsActive = ($savedViewMode === 'cards');
 ?>
 <div>
     <?php require __DIR__ . '/orders_cross_tenant_banner.php'; ?>
@@ -44,26 +48,30 @@ $buildCopyItems = static function(array $itemBadges, array $fallbackItems = []):
                 <i class="fas fa-sliders text-orange-500"></i> ডিসপ্লে মোড:
             </span>
             <div class="inline-flex p-1 bg-gray-100 dark:bg-slate-800 rounded-xl text-xs font-bold gap-1">
-                <button type="button" onclick="switchOrderViewMode('table')" id="btnViewTable" class="px-2.5 py-1 rounded-lg transition-all flex items-center gap-1.5 text-[11px] bg-white dark:bg-slate-700 text-orange-600 dark:text-orange-400 shadow-2xs">
+                <button type="button" onclick="switchOrderViewMode('table')" id="btnViewTable" class="px-2.5 py-1 rounded-lg transition-all flex items-center gap-1.5 text-[11px] <?= !$isCardsActive ? 'bg-white dark:bg-slate-700 text-orange-600 dark:text-orange-400 shadow-2xs' : 'text-gray-600 dark:text-gray-400 hover:text-gray-900' ?>">
                     <i class="fas fa-table-cells"></i> <span>পিসি টেবিল (স্ক্রল)</span>
                 </button>
-                <button type="button" onclick="switchOrderViewMode('cards')" id="btnViewCards" class="px-2.5 py-1 rounded-lg transition-all flex items-center gap-1.5 text-[11px] text-gray-600 dark:text-gray-400 hover:text-gray-900">
+                <button type="button" onclick="switchOrderViewMode('cards')" id="btnViewCards" class="px-2.5 py-1 rounded-lg transition-all flex items-center gap-1.5 text-[11px] <?= $isCardsActive ? 'bg-white dark:bg-slate-700 text-orange-600 dark:text-orange-400 shadow-2xs' : 'text-gray-600 dark:text-gray-400 hover:text-gray-900' ?>">
                     <i class="fas fa-id-card"></i> <span>কার্ড ভিউ</span>
                 </button>
             </div>
         </div>
         <p class="text-[10px] text-gray-400 dark:text-gray-500 mt-1 pl-1 flex items-center gap-1" id="viewModeHint">
-            <i class="fas fa-arrow-right-arrow-left text-[9px] text-orange-500"></i> ডান পাশে সোয়াইপ করে সম্পূর্ণ প্রোডাক্ট ও কাস্টমার ডিটেইলস দেখুন
+            <?php if ($isCardsActive): ?>
+                <i class="fas fa-layer-group text-[9px] text-orange-500"></i> কার্ড ভিউ সক্রিয় রয়েছে
+            <?php else: ?>
+                <i class="fas fa-arrow-right-arrow-left text-[9px] text-orange-500"></i> ডান পাশে সোয়াইপ করে সম্পূর্ণ প্রোডাক্ট ও কাস্টমার ডিটেইলস দেখুন
+            <?php endif; ?>
         </p>
     </div>
 
     <!-- 1. Universal Table View (PC & Mobile Touch Scroll Table) -->
-    <div id="ordersTableView">
+    <div id="ordersTableView" class="<?= $isCardsActive ? 'hidden' : '' ?>">
         <?php require __DIR__ . '/orders_desktop_table.php'; ?>
     </div>
 
     <!-- 2. Mobile Cards View (Optional Toggle on Smartphones) -->
-    <div id="ordersCardView" class="hidden space-y-4 mb-6">
+    <div id="ordersCardView" class="<?= $isCardsActive ? '' : 'hidden' ?> space-y-4 mb-6">
         <?php if (empty($orders)): ?>
         <div class="bg-white dark:bg-slate-900 rounded-2xl border border-gray-200 dark:border-slate-800 p-10 text-center text-gray-500 text-sm shadow-sm">
             <i class="fas fa-inbox text-4xl text-gray-300 mb-3 block"></i>
@@ -143,13 +151,14 @@ $buildCopyItems = static function(array $itemBadges, array $fallbackItems = []):
 
 <script>
 function switchOrderViewMode(mode) {
+    const target = (mode === 'cards') ? 'cards' : 'table';
     const table = document.getElementById('ordersTableView');
     const cards = document.getElementById('ordersCardView');
     const btnTable = document.getElementById('btnViewTable');
     const btnCards = document.getElementById('btnViewCards');
     const hint = document.getElementById('viewModeHint');
 
-    if (mode === 'cards') {
+    if (target === 'cards') {
         table?.classList.add('hidden');
         cards?.classList.remove('hidden');
         btnCards?.classList.add('bg-white', 'dark:bg-slate-700', 'text-orange-600', 'dark:text-orange-400', 'shadow-2xs');
@@ -157,7 +166,6 @@ function switchOrderViewMode(mode) {
         btnTable?.classList.remove('bg-white', 'dark:bg-slate-700', 'text-orange-600', 'dark:text-orange-400', 'shadow-2xs');
         btnTable?.classList.add('text-gray-600', 'dark:text-gray-400');
         if (hint) hint.innerHTML = '<i class="fas fa-layer-group text-[9px] text-orange-500"></i> কার্ড ভিউ সক্রিয় রয়েছে';
-        localStorage.setItem('kb_emp_order_view_mode', 'cards');
     } else {
         cards?.classList.add('hidden');
         table?.classList.remove('hidden');
@@ -166,9 +174,13 @@ function switchOrderViewMode(mode) {
         btnCards?.classList.remove('bg-white', 'dark:bg-slate-700', 'text-orange-600', 'dark:text-orange-400', 'shadow-2xs');
         btnCards?.classList.add('text-gray-600', 'dark:text-gray-400');
         if (hint) hint.innerHTML = '<i class="fas fa-arrow-right-arrow-left text-[9px] text-orange-500"></i> ডান পাশে সোয়াইপ করে সম্পূর্ণ প্রোডাক্ট ও কাস্টমার ডিটেইলস দেখুন';
-        localStorage.setItem('kb_emp_order_view_mode', 'table');
     }
+    try {
+        localStorage.setItem('kb_emp_order_view_mode', target);
+        document.cookie = 'kb_emp_order_view_mode=' + target + ';path=/;max-age=31536000;SameSite=Lax;';
+    } catch (_) {}
 }
+window.switchOrderViewMode = switchOrderViewMode;
 
 document.addEventListener('DOMContentLoaded', () => {
     const isMobileViewport = window.innerWidth < 1024;
@@ -179,11 +191,18 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!targetMode || targetMode === 'table') {
             targetMode = 'cards';
             localStorage.setItem('kb_emp_order_view_mode', 'cards');
+            document.cookie = 'kb_emp_order_view_mode=cards;path=/;max-age=31536000;SameSite=Lax;';
         }
     } else {
         targetMode = targetMode || 'table';
     }
     
     switchOrderViewMode(targetMode);
+});
+
+window.addEventListener('turbo:swapped', () => {
+    const isMobile = window.innerWidth < 1024;
+    const mode = localStorage.getItem('kb_emp_order_view_mode') || (isMobile ? 'cards' : 'table');
+    switchOrderViewMode(mode);
 });
 </script>

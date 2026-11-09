@@ -36,14 +36,14 @@ $fbIds = array_column($partnerFbs, 'id');
 
 $scopeParts = ["o.assigned_employee_id IN {$teamInSql}"];
 if ($branchId > 0) {
-    $scopeParts[] = "(o.branch_id = {$branchId} AND (o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0 OR o.assigned_employee_id IN {$teamInSql}))";
+    $scopeParts[] = "o.branch_id = {$branchId}";
 }
 if ($storeId > 0) {
-    $scopeParts[] = "(o.courier_store_id = '{$storeId}' AND (o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0 OR o.assigned_employee_id IN {$teamInSql}))";
+    $scopeParts[] = "o.courier_store_id = '{$storeId}'";
 }
 if (!empty($fbIds)) {
     $fbInSql = implode(',', array_map('intval', $fbIds));
-    $scopeParts[] = "(o.fb_page_id IN ({$fbInSql}) AND (o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0 OR o.assigned_employee_id IN {$teamInSql}))";
+    $scopeParts[] = "o.fb_page_id IN ({$fbInSql})";
 }
 $scopeSql = "(" . implode(' OR ', $scopeParts) . ")";
 

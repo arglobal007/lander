@@ -19,14 +19,7 @@ final class OrderEmployeeBreakdownService
         return self::getEmployeeBreakdown($pdo, $tenantId, 'today');
     }
 
-    public static function getEmployeeBreakdown(
-        PDO $pdo,
-        int $tenantId,
-        string $range = 'today',
-        ?string $customStart = null,
-        ?string $customEnd = null,
-        ?array $allowedStaffIds = null
-    ): array {
+    public static function getEmployeeBreakdown(PDO $pdo, int $tenantId, string $range = 'today', ?string $customStart = null, ?string $customEnd = null, ?array $allowedStaffIds = null): array {
         $dhakaTz = new DateTimeZone('Asia/Dhaka');
         $utcTz = new DateTimeZone('UTC');
         $nowDhaka = new DateTime('now', $dhakaTz);
@@ -119,6 +112,8 @@ final class OrderEmployeeBreakdownService
                     LEFT JOIN orders o ON (
                         (
                             o.assigned_employee_id = e.id 
+                            OR (e.branch_id IS NOT NULL AND e.branch_id > 0 AND o.branch_id = e.branch_id)
+                            OR (e.pathao_store_id IS NOT NULL AND e.pathao_store_id > 0 AND o.courier_store_id = e.pathao_store_id)
                             OR (
                                 (o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0)
                                 AND (
@@ -145,6 +140,8 @@ final class OrderEmployeeBreakdownService
                         AND (
                             e.id = {$ownerAdminId}
                             OR o.assigned_employee_id = e.id
+                            OR (e.branch_id IS NOT NULL AND e.branch_id > 0 AND o.branch_id = e.branch_id)
+                            OR (e.pathao_store_id IS NOT NULL AND e.pathao_store_id > 0 AND o.courier_store_id = e.pathao_store_id)
                             OR EXISTS (
                                 SELECT 1 FROM landing_page_assignments lpa 
                                 WHERE lpa.employee_id = e.id 

@@ -40,10 +40,10 @@ class CourierHubQueryService
                     $storeId = (int)($scope['store_id'] ?? 0);
                     $pClauses = ["assigned_employee_id IN ({$teamIds})"];
                     if ($branchId > 0) {
-                        $pClauses[] = "(branch_id = {$branchId} AND (assigned_employee_id IS NULL OR assigned_employee_id = 0 OR assigned_employee_id IN ({$teamIds})))";
+                        $pClauses[] = "branch_id = {$branchId}";
                     }
                     if ($storeId > 0) {
-                        $pClauses[] = "(courier_store_id = '{$storeId}' AND (assigned_employee_id IS NULL OR assigned_employee_id = 0 OR assigned_employee_id IN ({$teamIds})))";
+                        $pClauses[] = "courier_store_id = '{$storeId}'";
                     }
                     $partnerClause = " AND (" . implode(' OR ', $pClauses) . ")";
                 }
@@ -156,22 +156,38 @@ class CourierHubQueryService
             $params['q'] = '%' . $search . '%';
         }
 
-        $branchId = !empty($filters['branch_id']) ? (int)$filters['branch_id'] : 0;
-        if ($branchId > 0) {
-            $where[] = "o.branch_id = :branch_id";
-            $params['branch_id'] = $branchId;
+        if (!empty($filters['partner_scope']) && !empty($filters['partner_scope']['is_partner'])) {
+            $pScope = $filters['partner_scope'];
+            $teamIds = !empty($pScope['team_ids']) ? implode(',', array_map('intval', $pScope['team_ids'])) : '0';
+            $pBranchId = (int)($pScope['branch_id'] ?? 0);
+            $pStoreId = (int)($pScope['store_id'] ?? 0);
+            $pClauses = ["o.assigned_employee_id IN ({$teamIds})"];
+            if ($pBranchId > 0) $pClauses[] = "o.branch_id = {$pBranchId}";
+            if ($pStoreId > 0) $pClauses[] = "o.courier_store_id = '{$pStoreId}'";
+            $where[] = '(' . implode(' OR ', $pClauses) . ')';
+        } else {
+            $branchId = !empty($filters['branch_id']) ? (int)$filters['branch_id'] : 0;
+            $storeId = !empty($filters['courier_store_id']) ? (string)$filters['courier_store_id'] : '';
+            if ($branchId > 0 && $storeId !== '') {
+                $where[] = "(o.branch_id = :branch_id OR o.courier_store_id = :courier_store_id)";
+                $params['branch_id'] = $branchId;
+                $params['courier_store_id'] = $storeId;
+            } elseif ($branchId > 0) {
+                $where[] = "o.branch_id = :branch_id";
+                $params['branch_id'] = $branchId;
+            } elseif ($storeId !== '') {
+                $where[] = "o.courier_store_id = :courier_store_id";
+                $params['courier_store_id'] = $storeId;
+            }
         }
 
         $whereSql = implode(' AND ', $where);
         $sql = "SELECT o.id, o.order_number, o.customer_name, o.customer_phone, o.shipping_address, o.notes,
                        o.total_amount, o.status, o.order_date, o.courier_provider, o.consignment_id,
                        o.courier_tracking_code, o.courier_status, o.courier_fee, o.dispatched_at,
-                       o.label_printed_at, o.courier_rate, o.trust_badge, o.branch_id,
+                       o.label_printed_at, o.courier_rate, o.trust_badge, o.branch_id, o.courier_store_id,
                        CASE WHEN (o.shipping_address LIKE '%ঢাকা%' OR o.shipping_address LIKE '%dhaka%') THEN 'dhaka' ELSE 'outside_dhaka' END AS geo_zone,
                        CASE WHEN o.order_date >= DATE_SUB(NOW(), INTERVAL 72 HOUR) THEN 'fresh' ELSE 'backlog' END AS cohort_tag,
-                       o.total_amount, o.status, o.order_date, o.courier_provider, o.consignment_id,
-                       o.courier_tracking_code, o.courier_status, o.courier_fee, o.dispatched_at,
-                       o.label_printed_at, o.courier_rate, o.trust_badge, o.branch_id,
                        COALESCE(b.branch_name, 'পাই স্টোর') AS branch_name,
                        o.assigned_employee_id,
                        COALESCE(e.name, 'আনঅ্যাসাইনড') AS assigned_employee_name,

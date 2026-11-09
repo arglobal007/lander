@@ -41,14 +41,14 @@ class OrderHubBootstrapHelper
             $teamInSql = !empty($teamIds) ? implode(',', array_map('intval', $teamIds)) : '0';
             $pClauses = ["assigned_employee_id IN ({$teamInSql})"];
             if ($branchId > 0) {
-                $pClauses[] = "(branch_id = {$branchId} AND (assigned_employee_id IS NULL OR assigned_employee_id = 0 OR assigned_employee_id IN ({$teamInSql})))";
+                $pClauses[] = "branch_id = {$branchId}";
             }
             if ($storeId > 0) {
-                $pClauses[] = "(courier_store_id = '{$storeId}' AND (assigned_employee_id IS NULL OR assigned_employee_id = 0 OR assigned_employee_id IN ({$teamInSql})))";
+                $pClauses[] = "courier_store_id = '{$storeId}'";
             }
             if (!empty($fbIds)) {
                 $fbInSql = implode(',', array_map('intval', $fbIds));
-                $pClauses[] = "(fb_page_id IN ({$fbInSql}) AND (assigned_employee_id IS NULL OR assigned_employee_id = 0 OR assigned_employee_id IN ({$teamInSql})))";
+                $pClauses[] = "fb_page_id IN ({$fbInSql})";
             }
             $scopeWhere = " AND (" . implode(' OR ', $pClauses) . ")";
         } elseif ($isRestricted) {

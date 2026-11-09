@@ -154,17 +154,29 @@ if (!function_exists('lander_orders_build_where_clause')) {
         }
 
         if (!empty($scope['is_admin']) && $filters['employee'] > 0) {
-            $clauses[] = '(o.assigned_employee_id = :filter_employee_id_1 OR EXISTS (
-                SELECT 1 FROM order_assignments oa_f WHERE oa_f.order_id = o.id AND oa_f.employee_id = :filter_employee_id_2
-            ) OR EXISTS (
-                SELECT 1
-                FROM landing_page_assignments AS lpa_filter
-                WHERE lpa_filter.landing_page_id = COALESCE(lp.id, lp_fallback.id)
-                  AND lpa_filter.employee_id = :filter_employee_id_3
-            ))';
-            $params['filter_employee_id_1'] = $filters['employee'];
-            $params['filter_employee_id_2'] = $filters['employee'];
-            $params['filter_employee_id_3'] = $filters['employee'];
+            $fEmpId = (int)$filters['employee'];
+            $empBranchId = 0; $empStoreId = 0; $teamEmpIds = [$fEmpId];
+            try {
+                $fe = baby_katha_db()->query("SELECT branch_id, pathao_store_id, is_partner FROM employees WHERE id = {$fEmpId}")->fetch(PDO::FETCH_ASSOC);
+                if ($fe) {
+                    $empBranchId = (int)($fe['branch_id'] ?? 0);
+                    $empStoreId = (int)($fe['pathao_store_id'] ?? 0);
+                    if (!empty($fe['is_partner'])) {
+                        $sub = baby_katha_db()->query("SELECT id FROM employees WHERE parent_employee_id = {$fEmpId} AND is_active = 1")->fetchAll(PDO::FETCH_COLUMN) ?: [];
+                        $teamEmpIds = array_merge($teamEmpIds, array_map('intval', $sub));
+                    }
+                }
+            } catch (Throwable) {}
+
+            $fTeamIn = implode(',', array_unique($teamEmpIds));
+            $empFilterOrs = [
+                "o.assigned_employee_id IN ({$fTeamIn})",
+                "EXISTS (SELECT 1 FROM order_assignments oa_f WHERE oa_f.order_id = o.id AND oa_f.employee_id IN ({$fTeamIn}))",
+                "EXISTS (SELECT 1 FROM landing_page_assignments AS lpa_filter WHERE lpa_filter.landing_page_id = COALESCE(lp.id, lp_fallback.id) AND lpa_filter.employee_id IN ({$fTeamIn}))"
+            ];
+            if ($empBranchId > 0) $empFilterOrs[] = "o.branch_id = {$empBranchId}";
+            if ($empStoreId > 0) $empFilterOrs[] = "o.courier_store_id = '{$empStoreId}'";
+            $clauses[] = '(' . implode(' OR ', $empFilterOrs) . ')';
         } elseif (!empty($scope['is_admin']) && $filters['employee'] === -1) {
             $clauses[] = '(
                 (o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0)

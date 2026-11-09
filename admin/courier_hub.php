@@ -25,28 +25,24 @@ $initialParcels = $hubSnapshot['parcels'] ?? [];
 
 $currentAdmin = baby_katha_current_admin() ?? [];
 $isPartnerCourier = !empty($currentAdmin['is_partner']) || (($currentAdmin['role'] ?? '') === 'partner_admin');
+$partnerScope = null;
 if ($isPartnerCourier) {
-    $partnerId = (int)($currentAdmin['employee_id'] ?? $currentAdmin['id']);
-    $partnerBranchId = (int)($currentAdmin['branch_id'] ?? 0);
-    $partnerStoreId = (int)($currentAdmin['pathao_store_id'] ?? 0);
-    require_once __DIR__ . '/../includes/services/branch_staff_service.php';
-    $subStaff = BranchStaffService::getStaffMembers($pdo, $partnerId);
-    $allowedStaff = array_merge([$partnerId], array_map(static fn($s) => (int)$s['id'], $subStaff));
+    require_once __DIR__ . '/includes/services/orders/order_filter_helper.php';
+    $partnerScope = lander_orders_scope($pdo, $currentAdmin);
+    $initialSummary = CourierDispatchService::getHubSummary($pdo, $activeTenantId, $partnerScope);
+
+    $partnerBranchId = (int)($partnerScope['branch_id'] ?? 0);
+    $partnerStoreId = (int)($partnerScope['store_id'] ?? 0);
+    $allowedStaff = $partnerScope['team_ids'] ?? [];
 
     $initialParcels = array_values(array_filter($initialParcels, static function($p) use ($allowedStaff, $partnerBranchId, $partnerStoreId) {
         $pStaffId = (int)($p['assigned_employee_id'] ?? 0);
         $pBranch = (int)($p['branch_id'] ?? 0);
-        $pStore = (int)($p['pathao_store_id'] ?? 0);
-        return in_array($pStaffId, $allowedStaff, true) || ($partnerBranchId > 0 && $pBranch === $partnerBranchId) || ($partnerStoreId > 0 && $pStore === $partnerStoreId);
+        $pStore = (int)($p['courier_store_id'] ?? ($p['pathao_store_id'] ?? 0));
+        return ($partnerBranchId > 0 && $pBranch === $partnerBranchId)
+            || ($partnerStoreId > 0 && $pStore === $partnerStoreId)
+            || in_array($pStaffId, $allowedStaff, true);
     }));
-
-    $initialSummary = [
-        'total' => count($initialParcels),
-        'pending' => count(array_filter($initialParcels, static fn($p) => in_array(strtolower((string)($p['status'] ?? '')), ['pending', 'new', 'unprocessed'], true))),
-        'dispatched' => count(array_filter($initialParcels, static fn($p) => in_array(strtolower((string)($p['status'] ?? '')), ['dispatched', 'in_transit', 'shipped'], true))),
-        'delivered' => count(array_filter($initialParcels, static fn($p) => strtolower((string)($p['status'] ?? '')) === 'delivered')),
-        'returned' => count(array_filter($initialParcels, static fn($p) => in_array(strtolower((string)($p['status'] ?? '')), ['returned', 'cancelled'], true))),
-    ];
 }
 
 require_once __DIR__ . '/includes/header.php';

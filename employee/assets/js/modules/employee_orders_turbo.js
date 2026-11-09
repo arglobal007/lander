@@ -197,6 +197,14 @@
                 navigateTo('?' + params.toString());
             };
         }
+
+        // INVARIANT HYDRATION: Preserve active display mode (Mobile Cards vs PC Table)
+        try {
+            if (typeof window.switchOrderViewMode === 'function') {
+                const savedMode = localStorage.getItem('kb_emp_order_view_mode') || (window.innerWidth < 1024 ? 'cards' : 'table');
+                window.switchOrderViewMode(savedMode);
+            }
+        } catch (_) {}
     }
 
     function initTurboEngine() {
@@ -230,7 +238,9 @@
         if (window.OrderSyncBus && typeof window.OrderSyncBus.subscribe === 'function') {
             window.OrderSyncBus.subscribe((evt) => {
                 turboCache.clear();
-                if ((evt?.type === 'order_created' || evt?.type === 'order.created' || evt?.type === 'order_status_changed') && !document.hidden) {
+                // INVARIANT LOCK: Never trigger destructive page reloads on order_status_changed.
+                // Status updates are handled optimistically & in-place by status_manager.js.
+                if ((evt?.type === 'order_created' || evt?.type === 'order.created') && !document.hidden) {
                     navigateTo(window.location.href, false);
                 }
             });

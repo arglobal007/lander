@@ -65,7 +65,8 @@ $filterOptions = FinanceService::getFilterOptions($pdo, $activeTenantId, $employ
 require_once __DIR__ . '/includes/services/partner_pnl_helper.php';
 $isPartnerPnl = PartnerPnlHelper::applyScope($pdo, $currentAdmin, $employeeId, $filterOptions);
 $summary = FinanceService::calculateSummary($pdo, $startDate, $endDate, $activeTenantId, $employeeId, $channelKey);
-$dailyRecords = FinanceService::getDailyBreakdown($pdo, 14, $activeTenantId, $employeeId, $channelKey, $startDate, $endDate);
+require_once __DIR__ . '/../includes/services/pnl_cohort_audit_service.php';
+$dailyRecords = PnlCohortAuditService::getDailyCohortAudit($pdo, $activeTenantId, 14, $employeeId, $channelKey, $startDate, $endDate);
 
 require_once __DIR__ . '/includes/header.php';
 ?>
@@ -154,129 +155,8 @@ require_once __DIR__ . '/includes/header.php';
   <!-- Key P&L Summary Cards Component -->
   <?php require __DIR__ . '/includes/components/pnl/pnl_summary_cards.php'; ?>
 
-  <!-- Daily Cohort Breakdown Table & Mobile Cards -->
-  <div class="bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden">
-    <div class="p-4 border-b border-stone-100 flex justify-between items-center bg-stone-50/50">
-      <div class="flex items-center gap-2">
-        <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 text-xs">
-          <i class="fa-solid fa-calendar-days"></i>
-        </span>
-        <div>
-          <h2 class="text-sm font-bold text-slate-800">দৈনিক পারফরম্যান্স ও আসল লাভ-ক্ষতি (কোহর্ট ভিত্তিক)</h2>
-          <p class="text-[10px] text-slate-400">অর্ডারের তারিখ অনুযায়ী কুরিয়ার ডেলিভারি ও রিটার্ন লসের চূড়ান্ত নিষ্পত্তি খতিয়ান।</p>
-        </div>
-      </div>
-      <button onclick="window.print()" class="text-xs font-bold text-slate-600 hover:text-slate-900 border border-stone-200 bg-white px-2.5 py-1 rounded-lg shadow-2xs transition flex items-center gap-1 cursor-pointer">
-        <i class="fa-solid fa-print text-amber-600"></i> প্রিন্ট
-      </button>
-    </div>
-
-    <!-- Mobile Dual-View Daily Cards (block md:hidden) -->
-    <div class="block md:hidden p-4 space-y-3">
-      <?php if (!empty($dailyRecords)): ?>
-        <?php foreach ($dailyRecords as $day): ?>
-          <div class="rounded-xl border border-stone-200 bg-white p-3.5 shadow-xs space-y-2.5">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-1.5 font-bold text-slate-800 text-xs">
-                <i class="fa-regular fa-calendar text-amber-600 text-[11px]"></i>
-                <span><?= htmlspecialchars($day['day']) ?></span>
-              </div>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold <?= $day['is_settled'] ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' ?>">
-                <?= $day['is_settled'] ? '✅ ১০০% নিষ্পত্তি' : '⏳ ' . $day['pending'] . 'টি ইন-ট্রানজিট' ?>
-              </span>
-            </div>
-
-            <div class="grid grid-cols-4 gap-1.5 py-2 px-2 bg-stone-50/70 rounded-lg border border-stone-100 text-center text-xs">
-              <div><span class="text-[9px] text-slate-400 font-bold block uppercase">অর্ডার</span><span class="font-bold text-slate-700"><?= $day['orders_count'] ?></span></div>
-              <div><span class="text-[9px] text-emerald-600 font-bold block uppercase">ডেলিভার্ড</span><span class="font-bold text-emerald-600"><?= $day['delivered'] ?></span></div>
-              <div><span class="text-[9px] text-rose-500 font-bold block uppercase">রিটার্ন</span><span class="font-bold text-rose-500"><?= $day['returned'] ?></span></div>
-              <div><span class="text-[9px] text-amber-600 font-bold block uppercase">অপেক্ষমান</span><span class="font-bold text-amber-600"><?= $day['pending'] ?></span></div>
-            </div>
-
-            <div class="space-y-1 text-xs pt-1 border-t border-stone-100">
-              <div class="flex justify-between text-slate-600">
-                <span>আদায়কৃত বিক্রয়:</span>
-                <span class="font-bold text-slate-900 font-mono">৳ <?= number_format($day['delivered_revenue']) ?></span>
-              </div>
-              <div class="flex justify-between text-slate-500">
-                <span>অ্যাড খরচ:</span>
-                <span class="font-bold text-rose-600 font-mono">৳ <?= number_format($day['ad_spend']) ?></span>
-              </div>
-              <div class="flex justify-between text-slate-800 font-bold pt-1 border-t border-stone-100">
-                <span>আসল নিট লাভ:</span>
-                <span class="font-mono text-sm <?= $day['realized_profit'] >= 0 ? 'text-emerald-600' : 'text-rose-600' ?>">
-                  ৳ <?= number_format($day['realized_profit']) ?>
-                </span>
-              </div>
-            </div>
-          </div>
-        <?php endforeach; ?>
-      <?php else: ?>
-        <div class="py-8 text-center text-xs text-slate-400 bg-stone-50 rounded-xl border border-dashed border-stone-200">কোনো সেলস রেকর্ড পাওয়া যায়নি।</div>
-      <?php endif; ?>
-    </div>
-
-    <!-- Desktop View (hidden md:block) -->
-    <div class="hidden md:block overflow-x-auto">
-      <table class="w-full text-left text-xs">
-        <thead class="bg-stone-50 text-slate-600 font-bold uppercase text-[10px] tracking-wider border-b border-stone-200">
-          <tr>
-            <th class="py-3 px-3">তারিখ</th>
-            <th class="py-3 px-3 text-center">মোট অর্ডার</th>
-            <th class="py-3 px-3 text-center">ডেলিভার্ড ও আদায়</th>
-            <th class="py-3 px-3 text-center">রিটার্ন ও ক্ষতি</th>
-            <th class="py-3 px-3 text-center">ইন-ট্রানজিট</th>
-            <th class="py-3 px-3 text-right">পণ্য কেনা (COGS)</th>
-            <th class="py-3 px-3 text-right">অ্যাড খরচ</th>
-            <th class="py-3 px-3 text-right">আসল নিট লাভ</th>
-            <th class="py-3 px-3 text-center">অবস্থা</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-stone-100">
-          <?php if (!empty($dailyRecords)): ?>
-            <?php foreach ($dailyRecords as $day): ?>
-              <tr class="hover:bg-amber-50/30 transition">
-                <td class="py-3 px-3 font-bold text-slate-800 whitespace-nowrap"><?= htmlspecialchars($day['day']) ?></td>
-                <td class="py-3 px-3 text-center font-bold text-slate-700"><?= $day['orders_count'] ?> টি</td>
-                <td class="py-3 px-3 text-center font-semibold text-emerald-700">
-                  <span class="inline-block px-1.5 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 font-bold"><?= $day['delivered'] ?> টি</span>
-                  <div class="text-[10px] text-slate-500 font-mono mt-0.5">৳ <?= number_format($day['delivered_revenue']) ?></div>
-                </td>
-                <td class="py-3 px-3 text-center font-semibold text-rose-600">
-                  <span class="inline-block px-1.5 py-0.5 rounded-md bg-rose-50 border border-rose-200 font-bold"><?= $day['returned'] ?> টি</span>
-                  <div class="text-[10px] text-rose-500 font-mono mt-0.5">-৳ <?= number_format($day['return_penalty']) ?></div>
-                </td>
-                <td class="py-3 px-3 text-center text-amber-600 font-bold">
-                  <?php if ($day['pending'] > 0): ?>
-                    <span class="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-[10px]">⏳ <?= $day['pending'] ?> টি</span>
-                  <?php else: ?>
-                    <span class="text-slate-300">-</span>
-                  <?php endif; ?>
-                </td>
-                <td class="py-3 px-3 text-right font-mono text-slate-700">৳ <?= number_format($day['cogs']) ?></td>
-                <td class="py-3 px-3 text-right font-mono font-bold <?= $day['ad_spend'] > 0 ? 'text-rose-600' : 'text-slate-400' ?>">
-                  ৳ <?= number_format($day['ad_spend']) ?>
-                  <?php if ($day['ad_spend_usd'] > 0): ?>
-                    <div class="text-[10px] text-slate-400 font-normal">$<?= number_format($day['ad_spend_usd'], 1) ?></div>
-                  <?php endif; ?>
-                </td>
-                <td class="py-3 px-3 text-right font-mono font-extrabold <?= $day['realized_profit'] >= 0 ? 'text-emerald-600' : 'text-rose-600' ?>">
-                  ৳ <?= number_format($day['realized_profit']) ?>
-                </td>
-                <td class="py-3 px-3 text-center whitespace-nowrap">
-                  <span class="px-2 py-0.5 text-[9px] font-extrabold rounded-full <?= $day['is_settled'] ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' ?>">
-                    <?= $day['is_settled'] ? '✅ ১০০% নিষ্পত্তি' : '⏳ চলমান' ?>
-                  </span>
-                </td>
-              </tr>
-            <?php endforeach; ?>
-          <?php else: ?>
-            <tr><td colspan="9" class="py-8 text-center text-slate-400">এই সময়সীমার মধ্যে কোনো সেলস রেকর্ড পাওয়া যায়নি।</td></tr>
-          <?php endif; ?>
-        </tbody>
-      </table>
-    </div>
-  </div>
+  <!-- Daily Cohort Breakdown Table Component -->
+  <?php require __DIR__ . '/includes/components/pnl/pnl_daily_audit_table.php'; ?>
 </div>
 
 <!-- Add Spend Modal Component -->

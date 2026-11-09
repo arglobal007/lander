@@ -17,8 +17,27 @@
 
     const bnToEnDigits = Helper.bnToEnDigits || (str => (str || '').replace(/[০-৯]/g, d => ({'০':'0','১':'1','২':'2','৩':'3','৪':'4','৫':'5','৬':'6','৭':'7','৮':'8','৯':'9'}[d] || d)));
     const normalizeBDPhone = Helper.normalizeBDPhone || (raw => { let d = bnToEnDigits(raw).replace(/\D/g, ''); if (d.startsWith('8801') && d.length === 13) d = d.slice(2); if (d.length === 10 && d.startsWith('1')) d = '0' + d; return (/^01[3-9]\d{8}$/.test(d)) ? d : ''; });
-    const extractPhones = Helper.extractPhones || (text => [normalizeBDPhone(text)].filter(Boolean)), extractAmount = Helper.extractAmount || (() => null), extractBareAmount = Helper.extractBareAmount || (() => null);
-    const extractQuantity = Helper.extractQuantity || (() => null), stripLocationLabel = Helper.stripLocationLabel || (val => (val || '').trim());
+    const extractPhones = Helper.extractPhones || (text => {
+        if (!text || typeof text !== 'string') return [];
+        const en = bnToEnDigits(text), re = /(?:(?:\+?88|0{1,2}88)?[ \-.]?0?)(1[3-9](?:[ \-.()]?\d){8})(?:[^\d]|$)/g;
+        const phones = []; let m;
+        while ((m = re.exec(en)) !== null) { const raw = '0' + m[1].replace(/\D/g, ''); if (raw.length === 11 && !phones.includes(raw)) phones.push(raw); }
+        return phones;
+    });
+    const extractAmount = Helper.extractAmount || (line => {
+        if (!line || typeof line !== 'string') return null;
+        const en = bnToEnDigits(line), m = en.match(/(?:৳|tk\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\bcod\b|\bbill\b|বিল|মূল্য|দাম|price|amount|total)\s*[:=-]?\s*(\d{2,7})|(\d{2,7})\s*(?:৳|tk\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\/-|\/(?!\d))/i);
+        if (m) { const v = parseInt(m[1] || m[2], 10); if (v >= 20 && v <= 500000) return v; }
+        return null;
+    });
+    const extractBareAmount = Helper.extractBareAmount || (line => {
+        if (!line || typeof line !== 'string') return null;
+        const en = bnToEnDigits(line).trim();
+        if (/^\d{2,6}$/.test(en)) { const v = parseInt(en, 10); if (v >= 100 && v <= 50000) return v; }
+        return null;
+    });
+    const extractQuantity = Helper.extractQuantity || (() => null);
+    const stripLocationLabel = Helper.stripLocationLabel || (val => (val || '').replace(/^(?:district|jela|zilla|thana|police\s*station|upazila|address|ঠিকানা|জেলা|থানা|উপজেলা)\s*[:：ঃ\-=.]*\s*/i, '').trim());
     const stripPhoneFromAddress = Helper.stripPhoneFromAddress || ((addr, phone) => (!addr || !phone) ? addr : addr.replace(new RegExp(`(?:\\+?88)?0?${phone}`, 'g'), '').replace(/^[,\s]+|[,\s]+$/g, ''));
 
     const MONEY_RE = (Helper && Helper.MONEY_RE) ? Helper.MONEY_RE : /(?:৳|tk\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\bcod\b|মূল্য|দাম|price|amount|total)\s*[:=-]?\s*(\d{2,7})|(\d{2,7})\s*(?:৳|tk\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\/-|\/(?!\d))/i;

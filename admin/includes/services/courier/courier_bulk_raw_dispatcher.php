@@ -103,9 +103,29 @@ class CourierBulkRawDispatcher
             }
             $invoiceId = trim((string)($row['invoice_id'] ?? $row['invoice'] ?? ''));
 
+            if ($branchId <= 0 && $assignedEmp > 0) {
+                try {
+                    $eRow = $pdo->query("SELECT branch_id, pathao_store_id, parent_employee_id FROM employees WHERE id = " . (int)$assignedEmp)->fetch(PDO::FETCH_ASSOC);
+                    if ($eRow) {
+                        $branchId = !empty($eRow['branch_id']) ? (int)$eRow['branch_id'] : 0;
+                        if ($storeId <= 0 && !empty($eRow['pathao_store_id'])) $storeId = (int)$eRow['pathao_store_id'];
+                        if ($branchId <= 0 && !empty($eRow['parent_employee_id'])) {
+                            $pRow = $pdo->query("SELECT branch_id, pathao_store_id FROM employees WHERE id = " . (int)$eRow['parent_employee_id'])->fetch(PDO::FETCH_ASSOC);
+                            if ($pRow) {
+                                $branchId = !empty($pRow['branch_id']) ? (int)$pRow['branch_id'] : 0;
+                                if ($storeId <= 0 && !empty($pRow['pathao_store_id'])) $storeId = (int)$pRow['pathao_store_id'];
+                            }
+                        }
+                        if ($branchId > 0 && empty($branchCode)) {
+                            $branchCode = (string)($pdo->query("SELECT branch_code FROM business_branches WHERE id = {$branchId} LIMIT 1")->fetchColumn() ?: '');
+                        }
+                    }
+                } catch (Throwable) {}
+            }
+
             $orderNum = 'MNT-' . date('ymd') . '-' . strtoupper(substr(bin2hex(random_bytes(3)), 0, 5));
-            $stmt = $pdo->prepare("INSERT INTO orders (tenant_id, branch_id, branch_code, assigned_employee_id, fb_page_id, fb_page_name, source_filename, order_number, customer_name, customer_phone, shipping_address, billing_address, total_amount, notes, status, order_date) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'processing', NOW())");
-            $stmt->execute([$activeTenantId, $branchId > 0 ? $branchId : null, $branchCode, $assignedEmp, $assignedFbPageId, $fbPageName, $source, $orderNum, $name, $phone, $address, $address, $amount, $fullNote]);
+            $stmt = $pdo->prepare("INSERT INTO orders (tenant_id, branch_id, courier_store_id, branch_code, assigned_employee_id, fb_page_id, fb_page_name, source_filename, order_number, customer_name, customer_phone, shipping_address, billing_address, total_amount, notes, status, order_date) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'processing', NOW())");
+            $stmt->execute([$activeTenantId, $branchId > 0 ? $branchId : null, $storeId > 0 ? $storeId : null, $branchCode, $assignedEmp, $assignedFbPageId, $fbPageName, $source, $orderNum, $name, $phone, $address, $address, $amount, $fullNote]);
             $newOrderId = (int)$pdo->lastInsertId();
 
             if ($newOrderId > 0 && $fullNote !== '') {

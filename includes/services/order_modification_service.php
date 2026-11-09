@@ -146,7 +146,26 @@ class OrderModificationService
         try {
             $pdo->beginTransaction();
 
-            $upSql = "UPDATE orders SET customer_name = :name, customer_phone = :phone, shipping_address = :shipping_address, total_amount = :total_amount, discount_amount = :discount_amount, status = :status, assigned_employee_id = COALESCE(:emp_id, assigned_employee_id) WHERE id = :id AND {$tc}";
+            $bId = null; $stId = null;
+            if ($employeeId > 0) {
+                try {
+                    $eRow = $pdo->query("SELECT branch_id, pathao_store_id, parent_employee_id FROM employees WHERE id = {$employeeId}")->fetch(PDO::FETCH_ASSOC);
+                    if ($eRow) {
+                        $bId = !empty($eRow['branch_id']) ? (int)$eRow['branch_id'] : null;
+                        $stId = !empty($eRow['pathao_store_id']) ? (int)$eRow['pathao_store_id'] : null;
+                        if (!$bId && !empty($eRow['parent_employee_id'])) {
+                            $pRow = $pdo->query("SELECT branch_id, pathao_store_id FROM employees WHERE id = " . (int)$eRow['parent_employee_id'])->fetch(PDO::FETCH_ASSOC);
+                            if ($pRow) {
+                                $bId = !empty($pRow['branch_id']) ? (int)$pRow['branch_id'] : null;
+                                if (!$stId) $stId = !empty($pRow['pathao_store_id']) ? (int)$pRow['pathao_store_id'] : null;
+                            }
+                        }
+                    }
+                } catch (Throwable) {}
+            }
+            $branchClause = ($bId !== null) ? ", branch_id = {$bId}, courier_store_id = COALESCE(" . ($stId ? "'{$stId}'" : "NULL") . ", courier_store_id)" : "";
+
+            $upSql = "UPDATE orders SET customer_name = :name, customer_phone = :phone, shipping_address = :shipping_address, total_amount = :total_amount, discount_amount = :discount_amount, status = :status, assigned_employee_id = COALESCE(:emp_id, assigned_employee_id) {$branchClause} WHERE id = :id AND {$tc}";
             $upStmt = $pdo->prepare($upSql);
             $upStmt->execute([
                 'name' => $name, 'phone' => $phone, 'shipping_address' => $fullAddress,

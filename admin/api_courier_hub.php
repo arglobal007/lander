@@ -26,10 +26,7 @@ $activeTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_ka
 $parseIds = fn() => array_values(array_filter(array_map('intval', (array)($payload['order_ids'] ?? []))));
 
 $isPartner = !empty($adminUser['is_partner']) || (($adminUser['role'] ?? '') === 'partner_admin');
-$partnerScope = null;
-$teamIds = [];
-$pBranchId = 0;
-$pStoreId = 0;
+$partnerScope = null; $teamIds = []; $pBranchId = 0; $pStoreId = 0;
 if ($isPartner) {
     require_once __DIR__ . '/includes/services/orders/order_filter_helper.php';
     require_once __DIR__ . '/includes/services/orders/order_mutation_service.php';
@@ -49,13 +46,15 @@ try {
         case 'list':
             $payload['tenant_id'] = $activeTenantId;
             if ($isPartner) {
+                $payload['partner_scope'] = $partnerScope;
                 $payload['employee_ids'] = $teamIds;
                 if ($pBranchId > 0 && empty($payload['branch_id'])) $payload['branch_id'] = $pBranchId;
                 if ($pStoreId > 0 && empty($payload['courier_store_id'])) $payload['courier_store_id'] = $pStoreId;
                 $summary = CourierDispatchService::getHubSummary($pdo, $activeTenantId, $partnerScope);
                 $parcels = CourierDispatchService::listParcels($pdo, $payload);
                 $teamIn = !empty($teamIds) ? implode(',', array_map('intval', $teamIds)) : '0';
-                $logsStmt = $pdo->prepare("SELECT l.*, o.order_number, o.customer_name, o.customer_phone, o.total_amount FROM courier_dispatch_logs l JOIN orders o ON o.id = l.order_id WHERE o.tenant_id = ? AND (o.assigned_employee_id IN ({$teamIn}) OR o.branch_id = {$pBranchId}) ORDER BY l.id DESC LIMIT 60");
+                $pLogSql = "o.assigned_employee_id IN ({$teamIn})" . ($pBranchId > 0 ? " OR o.branch_id = {$pBranchId}" : "") . ($pStoreId > 0 ? " OR o.courier_store_id = '{$pStoreId}'" : "");
+                $logsStmt = $pdo->prepare("SELECT l.*, o.order_number, o.customer_name, o.customer_phone, o.total_amount FROM courier_dispatch_logs l JOIN orders o ON o.id = l.order_id WHERE o.tenant_id = ? AND ({$pLogSql}) ORDER BY l.id DESC LIMIT 60");
             } else {
                 $summary = CourierDispatchService::getHubSummary($pdo, $activeTenantId);
                 $parcels = CourierDispatchService::listParcels($pdo, $payload);
@@ -283,8 +282,9 @@ try {
 
         case 'archive_backlog':
             require_once __DIR__ . '/../includes/services/courier_backlog_archive_service.php';
-            $cutoff = trim((string)($payload['cutoff_date'] ?? '2026-11-07 00:00:00'));
-            $res = CourierBacklogArchiveService::archiveBacklog($pdo, $activeTenantId, $cutoff, $actorName);
+            $cutoff = trim((string)($payload['cutoff_date'] ?? ''));
+            $scope = trim((string)($payload['scope'] ?? 'ready'));
+            $res = ($scope === 'transit') ? CourierBacklogArchiveService::archiveStaleTransit($pdo, $activeTenantId, $cutoff ?: '2026-11-01 00:00:00', $actorName) : CourierBacklogArchiveService::archiveBacklog($pdo, $activeTenantId, $cutoff ?: '2026-11-07 00:00:00', $actorName);
             echo json_encode($res, JSON_UNESCAPED_UNICODE);
             break;
 

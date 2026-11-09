@@ -1,0 +1,41 @@
+{
+  "updated_at": "2026-11-09T02:15:00+06:00",
+  "branches": {
+    "71": {
+      "branch_id": 71,
+      "branch_name": "Kothurakandi Branch",
+      "branch_code": "store_499113",
+      "pathao_store_id": 499113,
+      "partners": [
+        { "id": 19, "name": "Rana Hamid" },
+        { "id": 74, "name": "Roni Hamid" }
+      ],
+      "ad_account": {
+        "bm_name": "RANA HAMID ✅ DGB BM",
+        "ad_account_id": "act_987786543498073",
+        "raw_id": "987786543498073",
+        "currency": "USD",
+        "status": "ACTIVE",
+        "rule": "All ad spend and dollar calculations for Kothurakandi branch run exclusively from this ad account."
+      }
+    },
+    "72": {
+      "branch_id": 72,
+      "branch_name": "Sadipur Branch",
+      "branch_code": "store_243848",
+      "pathao_store_id": 243848,
+      "partners": [
+        { "id": 28, "name": "Limon mitro" },
+        { "id": 53, "name": "Biprojit Mitro" }
+      ],
+      "ad_account": {
+        "bm_name": "D-14",
+        "ad_account_id": "act_243550710121263",
+        "raw_id": "243550710121263",
+        "currency": "USD",
+        "status": "ACTIVE",
+        "rule": "All ad spend and dollar calculations for Sadipur branch run exclusively from this ad account."
+      }
+    }
+  }
+}

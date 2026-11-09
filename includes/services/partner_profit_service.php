@@ -119,8 +119,9 @@ class PartnerProfitService
         try {
             $adStmt = $pdo->prepare("SELECT SUM(amount) as bdt, SUM(amount_usd) as usd 
                                      FROM ad_spend_entries 
-                                     WHERE employee_id = ? AND spend_date BETWEEN ? AND ?");
-            $adStmt->execute([$employeeId, $startDate, $endDate]);
+                                     WHERE (employee_id = ? OR employee_id IN (SELECT e_sub.id FROM employees e_sub WHERE e_sub.parent_employee_id = ?))
+                                       AND spend_date BETWEEN ? AND ?");
+            $adStmt->execute([$employeeId, $employeeId, $startDate, $endDate]);
             $adRow = $adStmt->fetch(PDO::FETCH_ASSOC) ?: [];
             $adBdt = (float)($adRow['bdt'] ?? 0.0);
             $adUsd = (float)($adRow['usd'] ?? 0.0);

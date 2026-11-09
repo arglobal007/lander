@@ -70,9 +70,33 @@ final class OrderAssignmentService
                 $insStmt->execute([$orderId, $empId, $tenantId, $adminId]);
             }
 
-            // Sync primary assignment to orders table for backwards compatibility
-            $updStmt = $pdo->prepare('UPDATE `orders` SET `assigned_employee_id` = ? WHERE `id` = ?');
-            $updStmt->execute([$primaryEmployeeId, $orderId]);
+            // Sync primary assignment and auto-resolve branch & store
+            $bId = null; $stId = null; $bCode = null;
+            try {
+                $eRow = $pdo->query("SELECT branch_id, pathao_store_id, parent_employee_id FROM employees WHERE id = " . (int)$primaryEmployeeId)->fetch(PDO::FETCH_ASSOC);
+                if ($eRow) {
+                    $bId = !empty($eRow['branch_id']) ? (int)$eRow['branch_id'] : null;
+                    $stId = !empty($eRow['pathao_store_id']) ? (int)$eRow['pathao_store_id'] : null;
+                    if (!$bId && !empty($eRow['parent_employee_id'])) {
+                        $pRow = $pdo->query("SELECT branch_id, pathao_store_id FROM employees WHERE id = " . (int)$eRow['parent_employee_id'])->fetch(PDO::FETCH_ASSOC);
+                        if ($pRow) {
+                            $bId = !empty($pRow['branch_id']) ? (int)$pRow['branch_id'] : null;
+                            if (!$stId) $stId = !empty($pRow['pathao_store_id']) ? (int)$pRow['pathao_store_id'] : null;
+                        }
+                    }
+                    if ($bId > 0) {
+                        $bCode = (string)($pdo->query("SELECT branch_code FROM business_branches WHERE id = {$bId} LIMIT 1")->fetchColumn() ?: '');
+                    }
+                }
+            } catch (Throwable) {}
+
+            if ($bId > 0) {
+                $updStmt = $pdo->prepare('UPDATE `orders` SET `assigned_employee_id` = ?, `branch_id` = ?, `courier_store_id` = COALESCE(?, `courier_store_id`), `branch_code` = COALESCE(?, `branch_code`) WHERE `id` = ?');
+                $updStmt->execute([$primaryEmployeeId, $bId, $stId, $bCode, $orderId]);
+            } else {
+                $updStmt = $pdo->prepare('UPDATE `orders` SET `assigned_employee_id` = ? WHERE `id` = ?');
+                $updStmt->execute([$primaryEmployeeId, $orderId]);
+            }
         } else {
             // Reset to unassigned / Direct Store
             $updStmt = $pdo->prepare('UPDATE `orders` SET `assigned_employee_id` = NULL WHERE `id` = ?');

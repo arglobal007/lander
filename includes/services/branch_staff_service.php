@@ -22,9 +22,11 @@ class BranchStaffService
     {
         self::ensureSchema($pdo);
         $stmt = $pdo->prepare("SELECT * FROM `business_branches` 
-                               WHERE `partner_employee_id` = ? OR id = (SELECT branch_id FROM employees WHERE id = ?) 
-                               ORDER BY (partner_employee_id = ?) DESC LIMIT 1");
-        $stmt->execute([$partnerEmployeeId, $partnerEmployeeId, $partnerEmployeeId]);
+                               WHERE id = (SELECT branch_id FROM employees WHERE id = ?)
+                                  OR `partner_employee_id` = ? 
+                               ORDER BY (id = (SELECT branch_id FROM employees WHERE id = ?)) DESC,
+                                        (partner_employee_id = ?) DESC LIMIT 1");
+        $stmt->execute([$partnerEmployeeId, $partnerEmployeeId, $partnerEmployeeId, $partnerEmployeeId]);
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
         return $row ?: null;
     }

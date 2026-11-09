@@ -29,19 +29,13 @@
         if (!products.length) return null;
         const norm = (text + ' ' + (detectedName || '')).toLowerCase();
 
-        const digitMap = {'২':'2','৩':'3','৪':'4','৫':'5','৬':'6','৭':'7','৮':'8','৯':'9','দুই':'2','তিন':'3','চার':'4','পাঁচ':'5','ছয়':'6','one':'1','two':'2','three':'3','four':'4','five':'5'};
-        const pieceMatch = norm.match(/([২৩৪৫৬৭৮৯23456789]|\b(?:দুই|তিন|চার|পাঁচ|ছয়|সাত|আট|one|two|three|four|five))\s*(?:টি|টা|পিস|pcs?|pis|piece)/i)
-            || norm.match(/([২৩৪৫৬৭৮৯23456789])\s*(?:ডায়পার|ডায়াপার|ডিপি|\bdp\b|কাথা|কাঁথা|বালিশ|কম্বো)/i)
-            || norm.match(/(?:ডায়পার|ডায়াপার|ডিপি|\bdp\b|কাথা|কাঁথা|বালিশ)\s*([২৩৪৫৬৭৮৯23456789]|\b(?:দুই|তিন|চার|পাঁচ|ছয়|সাত|আট|one|two|three|four|five))\s*(?:টি|টা|পিস|pcs?|pis|piece)?/i);
-        const targetQty = pieceMatch ? (digitMap[pieceMatch[1]] || pieceMatch[1]) : null;
-
-        const tokens = [
-            ['সরিষা|সরিষার|mustard', 40], ['বালিশ|বালি|balis|pellow|pillow', 35], ['head guard|হেড\\s*গার্ড|হেডগার্ড', 45],
-            ['ডায়াপার|ডায়পার|diaper|ডিপি|\\bdp\\b', 40], ['প্যান্ট|pant|pants', 25], ['বাটন|বটম|বাটম|বোতাম|button|baton|batton|bottom|botom|botton', 25],
-            ['স্কার্ট|skirt', 25], ['নকশী|নকশি|nakshi', 40], ['কাথা|কাঁথা|katha', 30], ['কম্বো|combo', 20],
-            ['মসলিন|moslin', 35], ['মেথি|methi', 40], ['gain master|গেইন\\s*মাস্টার|gainmaster', 60],
-            ['প্রোটিন|protein', 30], ['হেয়ার অয়েল|hair oil|তেল', 40]
-        ];
+        const digitMap = {'১':'1','২':'2','৩':'3','৪':'4','৫':'5','৬':'6','৭':'7','৮':'8','৯':'9','১০':'10','এক':'1','দুই':'2','তিন':'3','চার':'4','পাঁচ':'5','ছয়':'6','সাত':'7','আট':'8','নয়':'9','দশ':'10','one':'1','two':'2','three':'3','four':'4','five':'5','six':'6','seven':'7','eight':'8','nine':'9','ten':'10','1':'1','2':'2','3':'3','4':'4','5':'5','6':'6','7':'7','8':'8','9':'9','10':'10'};
+        const pieceMatch = norm.match(/([১২৩৪৫৬৭৮৯0-9]|\b(?:এক|দুই|তিন|চার|পাঁচ|ছয়|সাত|আট|one|two|three|four|five|six|seven|eight|nine|ten))\s*[-–—]?\s*(?:টি|টা|পিস|pcs?|pis|piece|pieces)/i)
+            || norm.match(/([১২৩৪৫৬৭৮৯0-9])\s*[-–—]?\s*(?:ডায়পার|ডায়াপার|ডিপি|\bdp\b|কাথা|কাঁথা|বালিশ|কম্বো)/i)
+            || norm.match(/(?:ডায়পার|ডায়াপার|ডিপি|\bdp\b|কাথা|কাঁথা|বালিশ)\s*([১২৩৪৫৬৭৮৯0-9]|\b(?:এক|দুই|তিন|চার|পাঁচ|ছয়|সাত|আট|one|two|three|four|five|six|seven|eight|nine|ten))\s*[-–—]?\s*(?:টি|টা|পিস|pcs?|pis|piece)?/i);
+        const targetQty = pieceMatch ? (digitMap[pieceMatch[1].toLowerCase()] || pieceMatch[1]) : null;
+        const isPant = /pant|pants|প্যান্ট/i.test(norm), isButton = /button|baton|batton|bottom|botom|botton|বাটন|বটম|বাটম|বোতাম/i.test(norm);
+        const tokens = [['সরিষা|mustard', 40], ['বালিশ|pillow', 35], ['head guard|হেড\\s*গার্ড', 45], ['ডায়াপার|ডায়পার|diaper|ডিপি|\\bdp\\b', 40], ['প্যান্ট|pant|pants', 50], ['বাটন|বটম|বাটম|বোতাম|button|baton|batton|bottom', 50], ['স্কার্ট|skirt', 25], ['নকশী|nakshi', 40], ['কাথা|katha', 30], ['কম্বো|combo', 20], ['gain master|গেইন\\s*মাস্টার|gainmaster', 60]];
 
         let best = null, maxScore = 20;
         for (const p of products) {
@@ -50,13 +44,16 @@
             if (norm.includes(pName)) score += 200;
 
             if (targetQty) {
-                const pQtyMatch = pName.match(/([২৩৪৫৬৭৮৯23456789])\s*(?:টি|টা|পিস|pcs?|pis|piece)/i);
+                const pQtyMatch = pName.match(/([১২৩৪৫৬৭৮৯0-9])\s*[-–—]?\s*(?:টি|টা|পিস|pcs?|pis|piece)/i);
                 if (pQtyMatch) {
                     const pDigit = digitMap[pQtyMatch[1]] || pQtyMatch[1];
-                    if (pDigit === targetQty) score += 70;
-                    else score -= 60;
+                    if (pDigit === targetQty) score += 90;
+                    else score -= 80;
                 }
             }
+
+            if (isPant && /বাটন|button|বোতাম/i.test(pName)) score -= 100;
+            if (isButton && /প্যান্ট|pant/i.test(pName)) score -= 100;
 
             for (const [pattern, weight] of tokens) {
                 const re = new RegExp(pattern, 'i');
@@ -66,10 +63,7 @@
             const pr = Math.round(Number(p.price || 0));
             if (pr > 0 && norm.includes(String(pr))) score += 50;
 
-            if (score > maxScore) {
-                maxScore = score;
-                best = p;
-            }
+            if (score > maxScore) { maxScore = score; best = p; }
         }
         return best;
     }
@@ -82,26 +76,29 @@
         }
         const colorMatch = text.match(/(?:কালার|রং|রঙ|color)\s*[:：\-=]?\s*([^\n\r,|;।]+)/i);
         const sizeMatch = text.match(/(?:সাইজ|size)\s*[:：\-=]?\s*([^\n\r,|;।]+)/i);
-        return {
-            color: colorMatch ? colorMatch[1].trim() : '',
-            size: sizeMatch ? sizeMatch[1].trim() : ''
-        };
+        return { color: colorMatch ? colorMatch[1].trim() : '', size: sizeMatch ? sizeMatch[1].trim() : '' };
     }
 
     function extractFullAddress(rawText, fallback) {
-        if (!rawText) return fallback || '';
-        const lbls = '(?:name|নাম|গ্রাহক|কাস্টমার|mobile|phone|ফোন|মোবাইল|নাম্বার|নম্বর|product|প্রোডাক্ট|পণ্য|আইটেম|item|cod|টাকা|দাম|মূল্য|বিল|মোট|টোটাল|price|amount|note|নোট|size|সাইজ|color|কালার)';
-        const re = new RegExp('(?:^|[\\r\\n,;\\s])(?:address|ঠিকানা|এড্রেস|addr)\\s*[:：=-]\\s*([\\s\\S]+?)(?=(?:[\\r\\n,;\\s]+' + lbls + '\\s*[:：=-]|(?:\\+|00)?88?01[3-9]\\d{8}|(?:৳|tk\\.?|taka|টাকা|\\bcod\\b)\\s*[:=-]?\\s*\\d+|$))', 'i');
-        const match = rawText.match(re);
-        if (match && match[1]) {
-            const cleaned = match[1].trim().replace(/^[,\s]+|[,\s]+$/g, '');
-            if (cleaned) return cleaned;
+        let candidate = fallback || '';
+        if (rawText) {
+            const lbls = '(?:name|নাম|গ্রাহক|কাস্টমার|mobile|phone|ফোন|মোবাইল|নাম্বার|নম্বর|product|প্রোডাক্ট|পণ্য|আইটেম|item|cod|টাকা|দাম|মূল্য|বিল|মোট|টোটাল|price|amount|note|নোট|size|সাইজ|color|কালার)';
+            const re = new RegExp('(?:^|[\\r\\n,;\\s])(?:address|ঠিকানা|এড্রেস|addr)\\s*[:：=-]\\s*([\\s\\S]+?)(?=(?:[\\r\\n,;\\s]+' + lbls + '\\s*[:：=-]|(?:\\+|00)?88?01[3-9]\\d{8}|(?:৳|tk\\.?|taka|টাকা|bdt|\\bcod\\b)\\s*[:=-]?\\s*\\d+|$))', 'i');
+            const match = rawText.match(re);
+            if (match && match[1]) {
+                const cleaned = match[1].trim().replace(/^[,\s]+|[,\s]+$/g, '');
+                if (cleaned) candidate = cleaned;
+            } else if (!candidate) {
+                const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+                for (const line of lines) {
+                    if (/^(?:গ্রাম|রোড|বাড়ি|হাউস|থানা|জেলা)\s*[:：=-]/i.test(line)) { candidate = line; break; }
+                }
+            }
         }
-        const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-        for (const line of lines) {
-            if (/^(?:গ্রাম|রোড|বাড়ি|হাউস|থানা|জেলা)\s*[:：=-]/i.test(line)) return line;
-        }
-        return fallback || '';
+        // Purify address from leaked amounts and location prefixes
+        candidate = (candidate || '').replace(/(?:,\s*)?(?:(?:৳|tk\.?|taka|টাকা|bdt)\s*[:=-]?\s*\d{2,7}|\d{2,7}\s*(?:৳|tk\.?|taka|টাকা|bdt|\/-))\s*$/i, '');
+        candidate = candidate.replace(/^(?:district|jela|zilla|thana|police\s*station|upazila|address|ঠিকানা|জেলা|থানা|উপজেলা)\s*[:：ঃ\-=.]*\s*/i, '');
+        return candidate.trim().replace(/^[,\s]+|[,\s]+$/g, '');
     }
 
     function applyParsedOrder(p, rawText) {
@@ -246,13 +243,20 @@
         }
 
         // Fallback basic regex extraction
-        const phMatch = text.match(/(?:(?:\+|00)?88)?(01[3-9]\d{8})/);
-        const amtMatch = text.match(/(?:৳|tk\.?|taka|টাকা|\bcod\b|মূল্য|দাম|price|total)\s*[:=-]?\s*(\d{2,7})|(\d{2,7})\s*(?:৳|tk\.?|taka|টাকা|\/-)/i);
+        const phMatch = text.match(/(?:(?:\+|00)?88)?[ \-.]?(01[3-9]\d{8})/);
+        const amtMatch = text.match(/(?:৳|tk\.?|taka|টাকা|bdt|\bcod\b|মূল্য|দাম|price|total)\s*[:=-]?\s*(\d{2,7})|(\d{2,7})\s*(?:৳|tk\.?|taka|টাকা|bdt|\/-)/i);
+        let detectedCustName = '';
         const nameMatch = text.match(/(?:name|নাম|গ্রাহক|কাস্টমার)\s*[:：\-=]\s*([^\n,]+)/i);
+        if (nameMatch) {
+            detectedCustName = nameMatch[1].trim();
+        } else {
+            const firstLine = text.split(/\r?\n/)[0]?.trim() || '';
+            if (firstLine && firstLine.length <= 40 && !/\d/.test(firstLine)) detectedCustName = firstLine;
+        }
 
         applyParsedOrder({
             customer_phone: phMatch ? phMatch[1] : '',
-            customer_name: nameMatch ? nameMatch[1].trim() : '',
+            customer_name: detectedCustName,
             shipping_address: text.slice(0, 100),
             amount: amtMatch ? Number(amtMatch[1] || amtMatch[2]) : 0,
             quantity: 1
