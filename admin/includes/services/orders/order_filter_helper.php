@@ -109,22 +109,35 @@ if (!function_exists('lander_orders_collect_employees')) {
 }
 
 if (!function_exists('lander_orders_collect_landing_pages')) {
-    function lander_orders_collect_landing_pages(PDO $pdo, ?int $tenantId = null): array
+    function lander_orders_collect_landing_pages(PDO $pdo, ?int $tenantId = null, ?int $employeeId = null): array
     {
         $tid = ($tenantId !== null && $tenantId > 0) ? $tenantId : (function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1);
-        $stmt = $pdo->prepare(
-            "SELECT id, COALESCE(NULLIF(title, ''), filename) AS title
-             FROM landing_pages
-             WHERE tenant_id = :tenant_id
-             ORDER BY title ASC"
-        );
-        $stmt->execute(['tenant_id' => $tid]);
-        return array_map(static function (array $row): array {
-            return [
-                'id' => (int)$row['id'],
-                'title' => $row['title'] ?? 'Landing Page',
-            ];
-        }, $stmt->fetchAll(PDO::FETCH_ASSOC) ?: []);
+        $tCond = ($tid === 1) ? '(lp.tenant_id = 1 OR lp.tenant_id IS NULL OR lp.tenant_id = 0)' : 'lp.tenant_id = ' . (int)$tid;
+
+        if ($employeeId !== null && $employeeId > 0) {
+            try {
+                $e = $pdo->query("SELECT id, role_id, role_key, parent_employee_id FROM employees WHERE id = " . (int)$employeeId)->fetch(PDO::FETCH_ASSOC);
+                $rid = (int)($e['role_id'] ?? 0);
+                $rk = strtolower(trim((string)($e['role_key'] ?? '')));
+                $isRestricted = ($rid !== 99 && !in_array($rk, ['owner', 'business_owner', 'super_admin', 'admin'], true));
+
+                if ($isRestricted) {
+                    $st = $pdo->prepare("SELECT lp.id, COALESCE(NULLIF(lp.title, ''), lp.filename) AS title FROM landing_page_assignments lpa INNER JOIN landing_pages lp ON lp.id = lpa.landing_page_id WHERE lpa.employee_id = ? AND {$tCond} ORDER BY title ASC");
+                    $st->execute([$employeeId]);
+                    $rows = $st->fetchAll(PDO::FETCH_ASSOC) ?: [];
+
+                    if (empty($rows) && !empty($e['parent_employee_id'])) {
+                        $st->execute([(int)$e['parent_employee_id']]);
+                        $rows = $st->fetchAll(PDO::FETCH_ASSOC) ?: [];
+                    }
+                    return array_map(static fn($r) => ['id' => (int)$r['id'], 'title' => $r['title'] ?? 'Landing Page'], $rows);
+                }
+            } catch (Throwable) {}
+        }
+
+        $stmt = $pdo->prepare("SELECT lp.id, COALESCE(NULLIF(lp.title, ''), lp.filename) AS title FROM landing_pages lp WHERE {$tCond} ORDER BY title ASC");
+        $stmt->execute();
+        return array_map(static fn($r) => ['id' => (int)$r['id'], 'title' => $r['title'] ?? 'Landing Page'], $stmt->fetchAll(PDO::FETCH_ASSOC) ?: []);
     }
 }
 

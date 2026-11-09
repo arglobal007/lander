@@ -11,11 +11,15 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../../includes/services/manual_order_service.php';
 require_once __DIR__ . '/../../../includes/helpers/bd_locations_helper.php';
+require_once __DIR__ . '/../../../admin/includes/services/orders/order_filter_helper.php';
 $empTenantId = (int)($employee['tenant_id'] ?? 1);
 $empId = (int)($employee['id'] ?? 0);
 $manualProducts = ManualOrderService::getProducts($pdo, $empTenantId, $empId);
 $empFbPages = ManualOrderService::getFbPages($pdo, $empTenantId, $empId);
 $empBranches = ManualOrderService::getBranches($pdo, $empTenantId, $empId);
+if (!isset($landingPages) || !is_array($landingPages)) {
+    $landingPages = lander_orders_collect_landing_pages($pdo, $empTenantId, $empId);
+}
 $allDistrictsThanas = function_exists('get_bd_districts_thanas') ? get_bd_districts_thanas() : (function_exists('bd_get_district_thanas') ? bd_get_district_thanas() : []);
 $allDistricts = !empty($allDistrictsThanas) ? array_keys($allDistrictsThanas) : [];
 ?>
@@ -128,20 +132,26 @@ $allDistricts = !empty($allDistrictsThanas) ? array_keys($allDistrictsThanas) : 
                     </select>
                 </div>
                 <div>
-                    <label for="moLandingPage" class="block font-bold text-gray-700 dark:text-gray-300 mb-1">ল্যান্ডিং পেজ / সোর্স</label>
+                    <label for="moLandingPage" class="block font-bold text-gray-700 dark:text-gray-300 mb-1">
+                        ল্যান্ডিং পেজ / সোর্স
+                        <span class="text-[10px] text-amber-600 font-semibold">(<?= count($landingPages) ?>টি অনুমোদিত)</span>
+                    </label>
                     <select id="moLandingPage" name="landing_page_id" class="w-full px-3 py-2 border border-gray-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-orange-400">
-                        <option value="0">ডিফল্ট / নেই</option>
+                        <option value="0" <?= empty($landingPages) ? 'selected' : '' ?>>ডিফল্ট / সাধারণ অর্ডার<?= empty($landingPages) ? ' (লকড)' : '' ?></option>
                         <?php foreach ($landingPages as $lp): ?>
                         <option value="<?= (int)$lp['id'] ?>"><?= htmlspecialchars($lp['title'] ?? $lp['filename'] ?? 'Page') ?></option>
                         <?php endforeach; ?>
                     </select>
                 </div>
                 <div>
-                    <label for="moFbPage" class="block font-bold text-gray-700 dark:text-gray-300 mb-1"><i class="fa-brands fa-facebook text-blue-600 mr-1"></i>ফেসবুক পেজ</label>
+                    <label for="moFbPage" class="block font-bold text-gray-700 dark:text-gray-300 mb-1">
+                        <i class="fa-brands fa-facebook text-blue-600 mr-1"></i>ফেসবুক পেজ
+                        <span class="text-[10px] text-blue-600 font-semibold">(<?= count($empFbPages) ?>টি অনুমোদিত)</span>
+                    </label>
                     <select id="moFbPage" name="fb_page_id" class="w-full px-3 py-2 border border-gray-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-orange-400">
                         <option value="0">ডিফল্ট / নেই</option>
                         <?php foreach ($empFbPages as $fbp): ?>
-                        <option value="<?= (int)$fbp['id'] ?>"><?= htmlspecialchars($fbp['name'] ?? 'FB Page') ?></option>
+                        <option value="<?= (int)$fbp['id'] ?>" <?= count($empFbPages) === 1 ? 'selected' : '' ?>><?= htmlspecialchars($fbp['name'] ?? 'FB Page') ?></option>
                         <?php endforeach; ?>
                     </select>
                 </div>

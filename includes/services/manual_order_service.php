@@ -12,15 +12,13 @@ declare(strict_types=1);
 
 class ManualOrderService
 {
-    public static function resolveTenantId(?int $tenantId = null): int
-    {
+    public static function resolveTenantId(?int $tenantId = null): int {
         if ($tenantId !== null && $tenantId > 0) return $tenantId;
         $t = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 0;
         return $t > 0 ? $t : 1;
     }
 
-    public static function getTenantClause(string $prefix, int $tenantId): string
-    {
+    public static function getTenantClause(string $prefix, int $tenantId): string {
         $col = $prefix !== '' ? "{$prefix}.tenant_id" : "tenant_id";
         return ($tenantId === 1) ? "({$col} = 1 OR {$col} IS NULL OR {$col} = 0)" : "{$col} = " . (int)$tenantId;
     }
@@ -92,6 +90,10 @@ class ManualOrderService
                 $st = $pdo->prepare("SELECT page_id FROM fb_page_assignments WHERE employee_id = ?");
                 $st->execute([$employeeId]);
                 $assignedIds = array_map('intval', $st->fetchAll(PDO::FETCH_COLUMN) ?: []);
+                if (empty($assignedIds) && !empty($empRow['parent_employee_id'])) {
+                    $st->execute([(int)$empRow['parent_employee_id']]);
+                    $assignedIds = array_map('intval', $st->fetchAll(PDO::FETCH_COLUMN) ?: []);
+                }
             }
             if ($isRestricted && empty($assignedIds)) return [];
             if (!empty($assignedIds)) {
@@ -108,8 +110,7 @@ class ManualOrderService
         } catch (Throwable) { return []; }
     }
 
-    public static function createDemoPage(PDO $pdo, string $name, ?int $tenantId = null): array
-    {
+    public static function createDemoPage(PDO $pdo, string $name, ?int $tenantId = null): array {
         $cleanName = trim($name);
         if ($cleanName === '' || mb_strlen($cleanName) < 2) {
             return ['success' => false, 'message' => 'পেজের নাম অন্তত ২ অক্ষরের হতে হবে।'];

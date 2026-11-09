@@ -8,12 +8,32 @@ declare(strict_types=1);
  */
 
 require_once __DIR__ . '/../../../includes/services/manual_order_service.php';
+require_once __DIR__ . '/../services/orders/order_filter_helper.php';
+
 $moTenantId = isset($activeTenantId) ? (int)$activeTenantId : (function_exists('baby_katha_current_tenant_id') ? baby_katha_current_tenant_id() : 1);
-$adminManualProducts = ManualOrderService::getProducts($pdo, $moTenantId);
-$adminLandingPages = lander_orders_collect_landing_pages($pdo, $moTenantId);
-$adminFbPages = ManualOrderService::getFbPages($pdo, $moTenantId);
-$adminEmployees = !empty($scope['is_admin']) ? lander_orders_collect_employees($pdo, $moTenantId, $scope) : [];
-$adminBranches = ManualOrderService::getBranches($pdo, $moTenantId);
+
+// Scoped Employee Context (Strict FAANG RBAC Least-Privilege Protection)
+$isImpersonating = !empty($_SESSION['admin_impersonating']) || !empty($_SESSION['employee_id']);
+$scopedEmpId = $isImpersonating ? (int)($_SESSION['employee_id'] ?? 0) : 0;
+$scopedBranchId = $isImpersonating ? (int)($_SESSION['branch_id'] ?? 0) : 0;
+
+$adminManualProducts = ManualOrderService::getProducts($pdo, $moTenantId, $scopedEmpId > 0 ? $scopedEmpId : null);
+$adminLandingPages = lander_orders_collect_landing_pages($pdo, $moTenantId, $scopedEmpId > 0 ? $scopedEmpId : null);
+$adminFbPages = ManualOrderService::getFbPages($pdo, $moTenantId, $scopedEmpId > 0 ? $scopedEmpId : null);
+$adminBranches = ManualOrderService::getBranches($pdo, $moTenantId, $scopedEmpId > 0 ? $scopedEmpId : null);
+
+if ($scopedEmpId > 0) {
+    $subStaff = [];
+    try {
+        $stSub = $pdo->prepare("SELECT id, name FROM employees WHERE parent_employee_id = ? AND is_active = 1 ORDER BY name ASC");
+        $stSub->execute([$scopedEmpId]);
+        $subStaff = $stSub->fetchAll(PDO::FETCH_ASSOC) ?: [];
+    } catch (Throwable) {}
+    $curEmpName = !empty($_SESSION['user_name']) ? (string)$_SESSION['user_name'] : 'Current Staff';
+    $adminEmployees = array_merge([['id' => $scopedEmpId, 'name' => $curEmpName]], $subStaff);
+} else {
+    $adminEmployees = !empty($scope['is_admin']) ? lander_orders_collect_employees($pdo, $moTenantId, $scope) : [];
+}
 ?>
 <!-- Admin Manual Order Modal (FAANG Ergonomic Mobile Sizing) -->
 <style>body[data-modal-open="true"] #vipMobileBottomNav, body[data-modal-open="true"] nav.fixed.bottom-0 { display: none !important; pointer-events: none !important; }</style>
@@ -68,7 +88,10 @@ $adminBranches = ManualOrderService::getBranches($pdo, $moTenantId);
             ?>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
                 <div>
-                    <label for="adminMoBranch" class="block font-bold text-gray-700 mb-1"><i class="fa-solid fa-warehouse text-amber-600 mr-1"></i>শাখা / ওয়্যারহাউস</label>
+                    <label for="adminMoBranch" class="block font-bold text-gray-700 mb-1">
+                        <i class="fa-solid fa-warehouse text-amber-600 mr-1"></i>শাখা / ওয়্যারহাউস
+                        <?php if (count($adminBranches) === 1): ?><span class="text-[10px] text-emerald-600 font-extrabold ml-1"><i class="fa-solid fa-lock text-[9px]"></i> ফিক্সড</span><?php endif; ?>
+                    </label>
                     <select id="adminMoBranch" name="branch_id" class="w-full px-2.5 py-2.5 sm:py-2 border border-gray-300 rounded-xl bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-orange-400">
                         <?php if (empty($adminBranches)): ?>
                         <option value="0">প্রধান শাখা (Main)</option>
@@ -76,35 +99,44 @@ $adminBranches = ManualOrderService::getBranches($pdo, $moTenantId);
                             $bId = (int)$b['id'];
                             $isBranchSelected = ($activeBranchId > 0) ? ($bId === $activeBranchId) : (!empty($b['is_default']) || ($moTenantId === 2 && str_contains(strtolower((string)$b['branch_code']), 'dhaka')));
                         ?>
-                        <option value="<?= $bId ?>" <?= $isBranchSelected ? 'selected' : '' ?>><?= htmlspecialchars($b['branch_name']) ?></option>
+                        <option value="<?= $bId ?>" <?= (count($adminBranches) === 1 || $isBranchSelected) ? 'selected' : '' ?>><?= htmlspecialchars($b['branch_name']) ?></option>
                         <?php endforeach; endif; ?>
                     </select>
                 </div>
                 <div>
-                    <label for="adminMoLandingPage" class="block font-bold text-gray-700 mb-1">Landing Page</label>
+                    <label for="adminMoLandingPage" class="block font-bold text-gray-700 mb-1">
+                        Landing Page
+                        <?php if ($scopedEmpId > 0): ?><span class="text-[10px] text-amber-700 font-semibold ml-1">(<?= count($adminLandingPages) ?>টি)</span><?php endif; ?>
+                    </label>
                     <select id="adminMoLandingPage" name="landing_page_id" class="w-full px-2.5 py-2.5 sm:py-2 border border-gray-300 rounded-xl bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-orange-400">
-                        <option value="0">Direct Store</option>
+                        <option value="0" <?= empty($adminLandingPages) ? 'selected' : '' ?>>Direct Store / সাধারণ অর্ডার<?= empty($adminLandingPages) ? ' (লকড)' : '' ?></option>
                         <?php foreach ($adminLandingPages as $lp): ?>
                         <option value="<?= (int)$lp['id'] ?>"><?= htmlspecialchars($lp['title'] ?? 'Landing Page') ?></option>
                         <?php endforeach; ?>
                     </select>
                 </div>
                 <div>
-                    <label for="adminMoFbPage" class="block font-bold text-gray-700 mb-1"><i class="fa-brands fa-facebook text-blue-600 mr-1"></i>FB Page</label>
+                    <label for="adminMoFbPage" class="block font-bold text-gray-700 mb-1">
+                        <i class="fa-brands fa-facebook text-blue-600 mr-1"></i>FB Page
+                        <?php if ($scopedEmpId > 0): ?><span class="text-[10px] text-blue-700 font-semibold ml-1">(<?= count($adminFbPages) ?>টি)</span><?php endif; ?>
+                    </label>
                     <select id="adminMoFbPage" name="fb_page_id" class="w-full px-2.5 py-2.5 sm:py-2 border border-gray-300 rounded-xl bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-orange-400">
                         <option value="0">None / Direct</option>
                         <?php foreach ($adminFbPages as $fbp): ?>
-                        <option value="<?= (int)$fbp['id'] ?>"><?= htmlspecialchars($fbp['name'] ?? 'FB Page') ?></option>
+                        <option value="<?= (int)$fbp['id'] ?>" <?= count($adminFbPages) === 1 ? 'selected' : '' ?>><?= htmlspecialchars($fbp['name'] ?? 'FB Page') ?></option>
                         <?php endforeach; ?>
                     </select>
                 </div>
                 <div>
-                    <label for="adminMoEmployee" class="block font-bold text-gray-700 mb-1">Assigned Employee</label>
+                    <label for="adminMoEmployee" class="block font-bold text-gray-700 mb-1">
+                        Assigned Employee
+                        <?php if ($scopedEmpId > 0 && count($adminEmployees) === 1): ?><span class="text-[10px] text-emerald-600 font-extrabold ml-1"><i class="fa-solid fa-lock text-[9px]"></i> ফিক্সড</span><?php endif; ?>
+                    </label>
                     <select id="adminMoEmployee" name="assigned_employee_id" class="w-full px-2.5 py-2.5 sm:py-2 border border-gray-300 rounded-xl bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-orange-400">
-                        <option value="0">None (Admin)</option>
+                        <?php if (empty($scopedEmpId)): ?><option value="0">None (Admin)</option><?php endif; ?>
                         <?php foreach ($adminEmployees as $emp): 
                             $eId = (int)$emp['id'];
-                            $isEmpSelected = ($activeEmpId > 0 && $eId === $activeEmpId);
+                            $isEmpSelected = ($activeEmpId > 0 && $eId === $activeEmpId) || count($adminEmployees) === 1;
                         ?>
                         <option value="<?= $eId ?>" <?= $isEmpSelected ? 'selected' : '' ?>><?= htmlspecialchars($emp['name'] ?? 'Staff') ?></option>
                         <?php endforeach; ?>
