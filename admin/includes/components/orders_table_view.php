@@ -41,7 +41,13 @@ declare(strict_types=1);
 
     <!-- Native Mobile Order Cards (< md) -->
     <div id="ordersCardsContainer" class="md:hidden space-y-3.5" aria-live="polite">
-        <div class="p-6 text-center text-xs text-slate-400">অর্ডার লোড হচ্ছে...</div>
+        <?php if (!empty($ordersResult['orders'])): ?>
+            <?php require __DIR__ . '/orders/orders_ssr_mobile_cards.php'; ?>
+        <?php else: ?>
+            <div class="p-8 text-center text-xs font-semibold text-slate-400 bg-slate-50/50 rounded-2xl border border-dashed border-slate-200">
+                <?= lander_t('no_orders_found', 'No orders match your filters.', 'কোনো অর্ডার পাওয়া যায়নি।') ?>
+            </div>
+        <?php endif; ?>
     </div>
 
     <!-- Desktop Data Table (>= md) -->

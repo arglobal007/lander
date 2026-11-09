@@ -184,6 +184,15 @@
 
         renderOrders() {
             const { state, elements } = window.OrdersHub;
+
+            // 1. Render mobile cards safely and immediately
+            try {
+                window.OrdersHub.MobileCardRenderer?.renderCards?.();
+            } catch (err) {
+                console.error('[OrdersHub] Mobile cards render error:', err);
+            }
+
+            // 2. Render desktop table safely
             if (!elements?.tableBody || !elements?.rowTemplate) return;
 
             elements.tableBody.innerHTML = '';
@@ -208,15 +217,17 @@
                 } else {
                     elements.tableBody.innerHTML = '<tr><td colspan="9" class="px-4 py-12 text-center text-slate-400">No orders match your filters.</td></tr>';
                 }
-                window.OrdersHub.MobileCardRenderer?.renderCards?.();
                 return;
             }
 
-            state.orders.forEach((order) => {
-                elements.tableBody.appendChild(this.buildOrderRow(order));
-            });
+            try {
+                state.orders.forEach((order) => {
+                    elements.tableBody.appendChild(this.buildOrderRow(order));
+                });
+            } catch (err) {
+                console.error('[OrdersHub] Table row append error:', err);
+            }
 
-            window.OrdersHub.MobileCardRenderer?.renderCards?.();
             const triggerBatch = () => this.fetchTrustScores();
             if ('requestIdleCallback' in window) window.requestIdleCallback(triggerBatch, { timeout: 2000 });
             else setTimeout(triggerBatch, 1000);

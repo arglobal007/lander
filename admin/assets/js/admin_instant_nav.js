@@ -21,7 +21,7 @@
     let prewarmDebounceTimer = null;
     let isNavigating = false;
 
-    // 1. Initialize Top Micro-Progress Bar
+    // 1. Top Micro-Progress Bar
     function initProgressBar() {
         if (progressBar || !document.body) return;
         progressBar = document.createElement('div');
@@ -29,18 +29,14 @@
         progressBar.style.cssText = 'position:fixed;top:0;left:0;width:0%;height:3px;background:linear-gradient(90deg,#ea580c,#f97316,#fbbf24);box-shadow:0 0 10px rgba(249,115,22,0.7);z-index:99999;transition:width 180ms ease-out,opacity 200ms ease-out;pointer-events:none;opacity:0;';
         document.body.appendChild(progressBar);
     }
-
     function startProgress() {
         initProgressBar();
         if (!progressBar) return;
         clearTimeout(progressTimer);
         progressBar.style.opacity = '1';
         progressBar.style.width = '25%';
-        progressTimer = setTimeout(() => {
-            if (progressBar) progressBar.style.width = '70%';
-        }, 100);
+        progressTimer = setTimeout(() => { if (progressBar) progressBar.style.width = '70%'; }, 100);
     }
-
     function finishProgress() {
         if (!progressBar) return;
         clearTimeout(progressTimer);
@@ -209,41 +205,52 @@
         // 4. Update Sidebar Highlights
         updateSidebarActiveState(targetUrl);
 
-        // 5. Execute Inline / Injected Scripts
-        const scripts = currentMain.querySelectorAll('script');
-        scripts.forEach(oldScript => {
-            const type = (oldScript.getAttribute('type') || '').toLowerCase();
-            if (type && type !== 'text/javascript' && type !== 'application/javascript') {
-                return; // Skip JSON data islands and templates
-            }
-            const newScript = document.createElement('script');
-            Array.from(oldScript.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value));
-            newScript.textContent = oldScript.textContent;
-            document.body.appendChild(newScript);
-            if (!oldScript.src) {
-                newScript.remove();
-            }
+        // 5. Execute Injected Scripts Sequentially & Deterministically
+        const rawScripts = Array.from(currentMain.querySelectorAll('script'));
+        const executableScripts = rawScripts.filter(s => {
+            const type = (s.getAttribute('type') || '').toLowerCase();
+            return !type || type === 'text/javascript' || type === 'application/javascript';
         });
 
-        // 6. Re-initialize Alpine.js if present
-        if (window.Alpine && typeof window.Alpine.initTree === 'function') {
-            try { window.Alpine.initTree(currentMain); } catch (_) {}
-        }
-
-        // 7. Scroll reset
+        // Scroll reset
         currentMain.scrollTop = 0;
         window.scrollTo(0, 0);
 
-        // 8. Dispatch Lifecycle Custom Events
-        document.dispatchEvent(new CustomEvent('turbo:load', { detail: { url: targetUrl } }));
-        window.dispatchEvent(new Event('resize'));
+        const runScriptsInSequence = async () => {
+            for (const oldScript of executableScripts) {
+                await new Promise((resolve) => {
+                    const newScript = document.createElement('script');
+                    Array.from(oldScript.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value));
+                    newScript.async = false;
+                    if (oldScript.src) {
+                        newScript.onload = () => resolve();
+                        newScript.onerror = () => resolve();
+                        document.body.appendChild(newScript);
+                    } else {
+                        newScript.textContent = oldScript.textContent;
+                        document.body.appendChild(newScript);
+                        newScript.remove();
+                        resolve();
+                    }
+                });
+            }
+
+            // 6. Re-initialize Alpine.js if present
+            if (window.Alpine && typeof window.Alpine.initTree === 'function') {
+                try { window.Alpine.initTree(currentMain); } catch (_) {}
+            }
+
+            // 7. Dispatch Lifecycle Custom Events AFTER all scripts have executed
+            document.dispatchEvent(new CustomEvent('turbo:load', { detail: { url: targetUrl } }));
+            window.dispatchEvent(new Event('resize'));
+        };
+
+        runScriptsInSequence().catch(() => {});
     }
 
     // 6. Global Event Listeners
     function setupListeners() {
         initProgressBar();
-
-        // Hover & touch pre-warming (65ms debounce)
         document.addEventListener('pointerenter', (e) => {
             const anchor = e.target?.closest?.('a');
             if (!anchor || !isEligibleLink(anchor)) return;
@@ -256,32 +263,22 @@
             if (anchor && isEligibleLink(anchor)) prefetch(anchor.href);
         }, { passive: true, capture: true });
 
-        // Click Interception
         document.addEventListener('click', (e) => {
             if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
             const anchor = e.target?.closest?.('a');
             if (!anchor || !isEligibleLink(anchor)) return;
-
             e.preventDefault();
             const targetUrl = anchor.href;
-
-            // If user clicked exact current page without query change, do silent refresh
-            if (cleanUrl(targetUrl) === cleanUrl(window.location.href)) {
-                spaCache.delete(cleanUrl(targetUrl));
-            }
+            if (cleanUrl(targetUrl) === cleanUrl(window.location.href)) spaCache.delete(cleanUrl(targetUrl));
             navigate(targetUrl, true);
         }, { capture: true });
 
-        // Browser Back / Forward History (popstate)
         window.addEventListener('popstate', (e) => {
-            const targetUrl = (e.state && e.state.url) ? e.state.url : window.location.href;
-            navigate(targetUrl, false);
+            navigate((e.state && e.state.url) ? e.state.url : window.location.href, false);
         });
 
-        // Prime the current page in cache
         const initialUrl = cleanUrl(window.location.href);
-        const main = document.querySelector('main');
-        if (initialUrl && main) {
+        if (initialUrl && document.querySelector('main')) {
             spaCache.set(initialUrl, { html: document.documentElement.outerHTML, timestamp: Date.now() });
         }
     }

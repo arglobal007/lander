@@ -70,9 +70,11 @@
             }
 
             orders.forEach((order) => {
-                const card = document.createElement('div');
-                card.className = 'bg-white p-3.5 rounded-2xl border border-slate-200/90 shadow-2xs space-y-2.5 transition-all hover:shadow-xs';
-                card.dataset.orderId = order.id;
+                if (!order || !order.id) return;
+                try {
+                    const card = document.createElement('div');
+                    card.className = 'bg-white p-3.5 rounded-2xl border border-slate-200/90 shadow-2xs space-y-2.5 transition-all hover:shadow-xs';
+                    card.dataset.orderId = order.id;
 
                 const isCourierLocked = Boolean(order.consignment_id && ['courier', 'shipped', 'assigned_for_delivery', 'delivered', 'returned', 'return_received'].includes((order.status || '').toLowerCase()));
                 const statusMeta = TableRenderer?.getStatusMeta ? TableRenderer.getStatusMeta(order.status) : { label: order.status, badge: 'bg-amber-50 text-amber-800 border-amber-200' };
@@ -226,7 +228,10 @@
                 }
 
                 container.appendChild(card);
-            });
+            } catch (cardErr) {
+                console.error('[MobileCardRenderer] Order card render error:', order?.id, cardErr);
+            }
+        });
         }
     };
 
