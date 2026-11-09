@@ -15,11 +15,12 @@ declare(strict_types=1);
         <div>
             <label for="batchEmployee" class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
                 <i class="fa-solid fa-user-tie text-indigo-600 mr-1"></i> Select Employee <span class="text-rose-500">*</span>
+                <?php if (count($employees) === 1): ?><span class="text-[10px] text-emerald-600 font-extrabold ml-1"><i class="fa-solid fa-lock text-[9px]"></i> ফিক্সড</span><?php endif; ?>
             </label>
             <select id="batchEmployee" aria-label="এমপ্লয়ি নির্বাচন" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 focus:border-orange-500 focus:bg-white focus:outline-none">
-                <option value="0">-- Select Employee --</option>
+                <?php if (count($employees) > 1): ?><option value="0">-- Select Employee --</option><?php endif; ?>
                 <?php $curEmpId = (int)($currentEmployeeId ?? 0); foreach ($employees as $emp): $eId = (int)$emp['id']; ?>
-                    <option value="<?= $eId ?>" <?= ($curEmpId > 0 && $eId === $curEmpId) ? 'selected' : '' ?>><?= htmlspecialchars((string)$emp['name']) ?></option>
+                    <option value="<?= $eId ?>" <?= (count($employees) === 1 || ($curEmpId > 0 && $eId === $curEmpId)) ? 'selected' : '' ?>><?= htmlspecialchars((string)$emp['name']) ?></option>
                 <?php endforeach; ?>
             </select>
         </div>
@@ -74,10 +75,13 @@ declare(strict_types=1);
             <div class="flex items-center justify-between mb-1">
                 <label for="batchBranch" class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase truncate">
                     <i class="fa-solid fa-store text-emerald-600 mr-1"></i> Branch / Store <span class="text-rose-500">*</span>
+                    <?php if (count($branches) === 1): ?><span class="text-[10px] text-emerald-600 font-extrabold ml-1"><i class="fa-solid fa-lock text-[9px]"></i> ফিক্সড</span><?php endif; ?>
                 </label>
+                <?php if (count($branches) > 1): ?>
                 <button type="button" onclick="window.syncPathaoStores?.()" id="btnSyncPathaoStores" class="text-[10px] font-bold text-emerald-600 hover:text-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 py-0.5 rounded border border-emerald-200 dark:border-emerald-800 transition flex items-center gap-1 cursor-pointer" title="পাঠাও মার্চেন্ট থেকে সব স্টোর সিঙ্ক করুন">
                     <i class="fa-solid fa-rotate text-[9px]"></i> <span>সিঙ্ক</span>
                 </button>
+                <?php endif; ?>
             </div>
             <select id="batchBranch" aria-label="শাখা ও কুরিয়ার স্টোর" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 focus:border-orange-500 focus:bg-white focus:outline-none">
                 <?php if (empty($branches)): ?>
@@ -85,7 +89,7 @@ declare(strict_types=1);
                 <?php else: foreach ($branches as $br): 
                     $storeTag = !empty($br['pathao_store_id']) ? " [Store: #{$br['pathao_store_id']}]" : '';
                 ?>
-                    <option value="<?= (int)$br['id'] ?>" data-store-id="<?= (int)($br['pathao_store_id'] ?? 0) ?>" <?= (!empty($br['is_default'])) ? 'selected' : '' ?>>
+                    <option value="<?= (int)$br['id'] ?>" data-store-id="<?= (int)($br['pathao_store_id'] ?? 0) ?>" <?= (count($branches) === 1 || !empty($br['is_default'])) ? 'selected' : '' ?>>
                         <?= htmlspecialchars((string)$br['branch_name']) . $storeTag ?>
                     </option>
                 <?php endforeach; endif; ?>
@@ -109,10 +113,17 @@ declare(strict_types=1);
         </summary>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 mt-2 border-t border-slate-100 dark:border-slate-800">
             <div>
-                <label for="batchLandingPage" class="block text-[11px] font-bold text-slate-600 dark:text-slate-400 uppercase mb-1">ল্যান্ডিং পেজ</label>
+                <label for="batchLandingPage" class="block text-[11px] font-bold text-slate-600 dark:text-slate-400 uppercase mb-1">
+                    ল্যান্ডিং পেজ
+                    <?php if (count($landingPages) <= 1): ?><span class="text-[10px] text-amber-600 font-extrabold ml-1">(লকড 🔒)</span><?php else: ?><span class="text-[10px] text-amber-600 font-semibold ml-1">(<?= count($landingPages) ?>টি অনুমোদিত)</span><?php endif; ?>
+                </label>
                 <select id="batchLandingPage" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-100">
-                    <option value="">-- কোনো ল্যান্ডিং পেজ নয় --</option>
-                    <?php foreach ($landingPages as $lp): ?><option value="<?= (int)$lp['id'] ?>"><?= htmlspecialchars((string)($lp['title'] ?? $lp['filename'] ?? 'Page')) ?></option><?php endforeach; ?>
+                    <option value="">-- কোনো ল্যান্ডিং পেজ নয় (Direct Store) --</option>
+                    <?php foreach ($landingPages as $lp): 
+                        if ((int)$lp['id'] === 0) continue;
+                    ?>
+                    <option value="<?= (int)$lp['id'] ?>"><?= htmlspecialchars((string)($lp['title'] ?? $lp['filename'] ?? 'Page')) ?></option>
+                    <?php endforeach; ?>
                 </select>
             </div>
             <div>

@@ -85,25 +85,34 @@ class BulkOrderService
             $products = $stmt ? ($stmt->fetchAll(PDO::FETCH_ASSOC) ?: []) : [];
 
             if ($employeeId !== null && $employeeId > 0) {
-                $stmt = $pdo->prepare("SELECT lp.id, COALESCE(NULLIF(lp.title, ''), lp.filename) AS title, lp.filename FROM landing_page_assignments lpa INNER JOIN landing_pages lp ON lp.id = lpa.landing_page_id WHERE lpa.employee_id = :emp_id ORDER BY title ASC");
-                $stmt->execute(['emp_id' => $employeeId]);
-                $landingPages = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+                require_once dirname(__DIR__, 2) . '/admin/includes/services/orders/order_filter_helper.php';
+                $landingPages = lander_orders_collect_landing_pages($pdo, $activeTenantId, $employeeId);
                 if (empty($landingPages)) {
-                    $landingPages = $pdo->query("SELECT id, COALESCE(NULLIF(title, ''), filename) AS title, filename FROM landing_pages WHERE {$tCond} ORDER BY id DESC LIMIT 50")->fetchAll(PDO::FETCH_ASSOC) ?: [];
+                    $landingPages = [['id' => 0, 'title' => 'সরাসরি ম্যানুয়াল অর্ডার (Direct Store)', 'filename' => 'bulk_wizard']];
                 }
             } else {
                 $landingPages = $pdo->query("SELECT id, COALESCE(NULLIF(title, ''), filename) AS title, filename FROM landing_pages WHERE {$tCond} ORDER BY id DESC LIMIT 100")->fetchAll(PDO::FETCH_ASSOC) ?: [];
+                if (empty($landingPages)) $landingPages[] = ['id' => 0, 'title' => 'সরাসরি ম্যানুয়াল অর্ডার', 'filename' => 'bulk_wizard'];
             }
-            if (empty($landingPages)) $landingPages[] = ['id' => 0, 'title' => 'সরাসরি ম্যানুয়াল অর্ডার', 'filename' => 'bulk_wizard'];
 
-            $stmtEmp = $pdo->query("SELECT id, name FROM employees WHERE {$tCond} AND is_active = 1 ORDER BY name ASC");
-            $employees = $stmtEmp ? ($stmtEmp->fetchAll(PDO::FETCH_ASSOC) ?: []) : [];
+            if ($employeeId !== null && $employeeId > 0) {
+                $empRow = $pdo->query("SELECT id, name, is_partner, parent_employee_id FROM employees WHERE id = " . (int)$employeeId)->fetch(PDO::FETCH_ASSOC);
+                $subStaff = [];
+                try {
+                    $stSub = $pdo->prepare("SELECT id, name FROM employees WHERE parent_employee_id = ? AND is_active = 1 ORDER BY name ASC");
+                    $stSub->execute([$employeeId]);
+                    $subStaff = $stSub->fetchAll(PDO::FETCH_ASSOC) ?: [];
+                } catch (Throwable) {}
+                $curName = (string)($empRow['name'] ?? 'Staff');
+                $employees = array_merge([['id' => $employeeId, 'name' => $curName]], $subStaff);
+            } else {
+                $stmtEmp = $pdo->query("SELECT id, name FROM employees WHERE {$tCond} AND is_active = 1 ORDER BY name ASC");
+                $employees = $stmtEmp ? ($stmtEmp->fetchAll(PDO::FETCH_ASSOC) ?: []) : [];
+            }
 
             require_once __DIR__ . '/manual_order_service.php';
             $fbPages = ManualOrderService::getFbPages($pdo, $activeTenantId, $employeeId);
-
-            require_once __DIR__ . '/branch_service.php';
-            $branches = BranchService::getAllBranches($pdo, $activeTenantId);
+            $branches = ManualOrderService::getBranches($pdo, $activeTenantId, $employeeId);
         } catch (Throwable) {}
 
         return ['products' => $products, 'landing_pages' => $landingPages, 'employees' => $employees, 'fb_pages' => $fbPages, 'branches' => $branches, 'active_tenant_id' => $activeTenantId];

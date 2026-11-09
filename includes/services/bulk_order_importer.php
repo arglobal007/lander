@@ -35,6 +35,16 @@ class BulkOrderImporter
         }
         $employeeId = !empty($batchMeta['assigned_employee_id']) ? (int)$batchMeta['assigned_employee_id'] : (($actor['type'] ?? '') === 'employee' ? (int)($actor['id'] ?? 0) : null);
         if ($employeeId === 0) $employeeId = null;
+        if ($fbPageId === null && $employeeId !== null && $employeeId > 0) {
+            try {
+                require_once __DIR__ . '/manual_order_service.php';
+                $empFbs = ManualOrderService::getFbPages($pdo, $tenantId, $employeeId);
+                if (count($empFbs) === 1) {
+                    $fbPageId = (int)$empFbs[0]['id'];
+                    $fbPageName = (string)($empFbs[0]['name'] ?? '');
+                }
+            } catch (Throwable) {}
+        }
         $defaultStatus = !empty($batchMeta['default_status']) ? trim((string)$batchMeta['default_status']) : (!empty($batchMeta['status']) ? trim((string)$batchMeta['status']) : 'processing');
         $defaultCourier = ($tenantId === 2) ? 'pathao' : 'steadfast';
         $courierProvider = !empty($batchMeta['courier_provider']) ? strtolower(trim((string)$batchMeta['courier_provider'])) : $defaultCourier;
@@ -60,17 +70,38 @@ class BulkOrderImporter
             } catch (Throwable) { $branchId = null; }
         }
         if ($branchId === null) {
-            try {
-                require_once __DIR__ . '/branch_service.php';
-                $defB = BranchService::getDefaultBranch($pdo, $tenantId);
-                if ($defB) {
-                    $branchId = (int)$defB['id'];
-                    $branchCode = (string)($defB['branch_code'] ?? '');
-                    if (empty($batchMeta['courier_store_id']) && !empty($defB['pathao_store_id'])) {
-                        $batchMeta['courier_store_id'] = (int)$defB['pathao_store_id'];
+            if ($employeeId !== null && $employeeId > 0) {
+                try {
+                    $eRow = $pdo->query("SELECT branch_id, parent_employee_id FROM employees WHERE id = " . (int)$employeeId)->fetch(PDO::FETCH_ASSOC);
+                    $bId = (int)($eRow['branch_id'] ?? 0);
+                    if (!$bId && !empty($eRow['parent_employee_id'])) {
+                        $bId = (int)($pdo->query("SELECT branch_id FROM employees WHERE id = " . (int)$eRow['parent_employee_id'])->fetchColumn() ?: 0);
                     }
-                }
-            } catch (Throwable) {}
+                    if ($bId > 0) {
+                        $branchId = $bId;
+                        $bRow = $pdo->query("SELECT branch_code, pathao_store_id FROM business_branches WHERE id = {$branchId} LIMIT 1")->fetch(PDO::FETCH_ASSOC);
+                        if ($bRow) {
+                            $branchCode = (string)($bRow['branch_code'] ?? '');
+                            if (empty($batchMeta['courier_store_id']) && !empty($bRow['pathao_store_id'])) {
+                                $batchMeta['courier_store_id'] = (int)$bRow['pathao_store_id'];
+                            }
+                        }
+                    }
+                } catch (Throwable) {}
+            }
+            if ($branchId === null) {
+                try {
+                    require_once __DIR__ . '/branch_service.php';
+                    $defB = BranchService::getDefaultBranch($pdo, $tenantId);
+                    if ($defB) {
+                        $branchId = (int)$defB['id'];
+                        $branchCode = (string)($defB['branch_code'] ?? '');
+                        if (empty($batchMeta['courier_store_id']) && !empty($defB['pathao_store_id'])) {
+                            $batchMeta['courier_store_id'] = (int)$defB['pathao_store_id'];
+                        }
+                    }
+                } catch (Throwable) {}
+            }
         }
         $courierStoreId = !empty($batchMeta['courier_store_id']) ? (int)$batchMeta['courier_store_id'] : null;
 

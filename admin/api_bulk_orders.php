@@ -109,6 +109,22 @@ try {
             } else {
                 $batchConfig['landing_page_id'] = null;
             }
+
+            // Branch scoping enforcement
+            $allowedBranchIds = array_map(static fn($b) => (int)$b['id'], $opts['branches']);
+            $reqBranchId = !empty($batchConfig['branch_id']) ? (int)$batchConfig['branch_id'] : 0;
+            if (!empty($allowedBranchIds)) {
+                if ($reqBranchId === 0 || !in_array($reqBranchId, $allowedBranchIds, true)) {
+                    $batchConfig['branch_id'] = $allowedBranchIds[0];
+                }
+            }
+
+            // FB Page scoping enforcement
+            $allowedFbIds = array_map(static fn($f) => (int)$f['id'], $opts['fb_pages']);
+            $reqFbId = !empty($batchConfig['fb_page_id']) ? (int)$batchConfig['fb_page_id'] : 0;
+            if (!empty($allowedFbIds) && $reqFbId > 0 && !in_array($reqFbId, $allowedFbIds, true)) {
+                $batchConfig['fb_page_id'] = $allowedFbIds[0];
+            }
         }
 
         $importResult = BulkOrderService::importBatch($pdo, $rows, $batchConfig, $actor);

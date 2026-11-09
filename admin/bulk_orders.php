@@ -23,31 +23,14 @@ if (function_exists('baby_katha_general_settings')) {
     if (!empty($gs['site_name'])) $storeName = (string)$gs['site_name'];
 }
 $currentAdmin = baby_katha_current_admin() ?? [];
-$isPartnerUser = !empty($currentAdmin['is_partner']) || (($currentAdmin['role'] ?? '') === 'partner_admin');
-$partnerScopeId = $isPartnerUser ? (int)($currentAdmin['employee_id'] ?? $currentAdmin['id']) : 0;
-$partnerBranchId = $isPartnerUser ? (int)($currentAdmin['branch_id'] ?? 0) : 0;
+$isImpersonating = !empty($_SESSION['admin_impersonating']) || !empty($_SESSION['employee_id']);
+$scopedEmpId = $isImpersonating ? (int)($_SESSION['employee_id'] ?? 0) : 0;
+$scopedBranchId = $isImpersonating ? (int)($_SESSION['branch_id'] ?? 0) : 0;
 
-$wizardOptions = BulkOrderService::getOptions($pdo, $partnerScopeId > 0 ? $partnerScopeId : null, $activeTenantId);
-$importHistory = BulkOrderService::getHistory($pdo, $partnerScopeId > 0 ? $partnerScopeId : null, 20, $activeTenantId);
+$wizardOptions = BulkOrderService::getOptions($pdo, $scopedEmpId > 0 ? $scopedEmpId : null, $activeTenantId);
+$importHistory = BulkOrderService::getHistory($pdo, $scopedEmpId > 0 ? $scopedEmpId : null, 20, $activeTenantId);
+$currentEmployeeId = $scopedEmpId;
 
-if ($isPartnerUser && $partnerScopeId > 0) {
-    require_once __DIR__ . '/../includes/services/branch_staff_service.php';
-    $subStaff = BranchStaffService::getStaffMembers($pdo, $partnerScopeId);
-    $allowedStaffIds = array_merge([$partnerScopeId], array_map(static fn($s) => (int)$s['id'], $subStaff));
-    
-    if (!empty($wizardOptions['employees'])) {
-        $wizardOptions['employees'] = array_values(array_filter($wizardOptions['employees'], static fn($e) => in_array((int)$e['id'], $allowedStaffIds, true)));
-    }
-    if (!empty($wizardOptions['branches']) && $partnerBranchId > 0) {
-        $wizardOptions['branches'] = array_values(array_filter($wizardOptions['branches'], static fn($b) => (int)$b['id'] === $partnerBranchId));
-    }
-    require_once __DIR__ . '/../includes/services/employee_page_assignment_service.php';
-    $allowedFbs = EmployeePageAssignmentService::getPartnerAllowedFbPages($pdo, $partnerScopeId, $activeTenantId);
-    $allowedFbIds = array_map(static fn($f) => (int)$f['id'], $allowedFbs);
-    if (!empty($wizardOptions['fb_pages'])) {
-        $wizardOptions['fb_pages'] = array_values(array_filter($wizardOptions['fb_pages'], static fn($f) => in_array((int)$f['id'], $allowedFbIds, true)));
-    }
-}
 $portalMode    = 'admin';
 $apiEndpoint   = 'api_bulk_orders.php';
 $ordersBackUrl = 'orders.php';
