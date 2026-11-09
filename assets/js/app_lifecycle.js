@@ -66,7 +66,7 @@
       const tag = active.tagName ? active.tagName.toLowerCase() : '';
       if (tag === 'input' || tag === 'textarea' || active.isContentEditable) return true;
     }
-    const modal = document.querySelector('#orderModal:not(.hidden), #quickEditModal:not(.hidden), #orderEditModal:not(.hidden), #manualOrderModal:not(.hidden), #deleteConfirmModal:not(.hidden), #assignModal:not(.hidden), .swal2-container, [data-modal]:not(.hidden), [data-prevent-auto-reload="true"]');
+    const modal = document.querySelector('#adminOrderEditModal:not(.hidden), #orderModal:not(.hidden), #quickEditModal:not(.hidden), #orderEditModal:not(.hidden), #manualOrderModal:not(.hidden), #deleteConfirmModal:not(.hidden), #orderAssignModal:not(.hidden), #assignModal:not(.hidden), #fraudCheckModal:not(.hidden), #exportOrdersModal:not(.hidden), .swal2-container, [data-modal]:not(.hidden), [data-prevent-auto-reload="true"]');
     return Boolean(modal && (modal.offsetParent !== null || modal.classList.contains('swal2-container')));
   }
 
