@@ -1,9 +1,9 @@
 /**
  * KB Desk & Storefront App Lifecycle Engine
- * 1. Pull-To-Refresh Neutralizer (Native App Scroll Geometry)
- * 2. Autonomous Zero-Touch Silent Auto-Updater (FAANG Production Standard)
- * 3. Screen Re-entry Auto-Sync for Staff: 0 Manual Cache Clears Required
- * @version 3.411.0
+ * 1. Hardware Native Touch Geometry & Scroll Physics
+ * 2. Autonomous Zero-Touch Silent Auto-Updater (FAANG Standard)
+ * 3. Immediate Screen Re-entry Sync: 0 Manual Cache Clears Required
+ * @version 3.908.0
  * Line Limit: Strictly < 240 lines (Rule 3 safe buffer)
  */
 
@@ -13,18 +13,18 @@
   if (window.__kb_lifecycle_initialized) return;
   window.__kb_lifecycle_initialized = true;
 
-  // 1. HARDWARE-ACCELERATED NATIVE SCROLL GEOMETRY
+  // 1. Hardware Native Geometry
   try {
     const styleEl = document.createElement('style');
     styleEl.textContent = 'html, body { -webkit-overflow-scrolling: touch; touch-action: manipulation; overscroll-behavior: none !important; overscroll-behavior-y: none !important; }';
     document.head && document.head.appendChild(styleEl);
   } catch (_) {}
 
-  // 2. AUTONOMOUS ZERO-TOUCH AUTO-UPDATER
+  // 2. Autonomous Zero-Touch Auto-Updater
   let isUpdating = false, pendingUpdateVersion = null, lastCheckTime = 0, lastActiveTime = Date.now();
   const isOperationalWorkspace = Boolean(window.location.pathname.match(/\/(?:employee|admin|superadmin)(?:\/|$)/i));
 
-  // Clean URL parameter _v after successful reload to keep browser address clean
+  // Clean URL parameter _v after successful reload to keep address clean
   try {
     if (window.location.search && window.location.search.includes('_v=')) {
       setTimeout(() => {
@@ -41,6 +41,7 @@
       const v = metaVer.getAttribute('content').trim();
       if (v) return v;
     }
+    if (isOperationalWorkspace) return '';
     const stored = sessionStorage.getItem('kb_app_build_version') || localStorage.getItem('kb_app_build_version');
     return stored ? stored.trim() : '';
   }
@@ -56,7 +57,7 @@
   function isUserInteracting() {
     if (typeof window !== 'undefined') {
       if (window.__kb_lock_reload_until && (Date.now() < window.__kb_lock_reload_until)) return true;
-      if (window.__kb_last_copy_time && (Date.now() - window.__kb_last_copy_time < 120000)) return true;
+      if (window.__kb_last_copy_time && (Date.now() - window.__kb_last_copy_time < 20000)) return true;
     }
     if (document.body && document.body.getAttribute('data-prevent-auto-reload') === 'true') return true;
     const active = document.activeElement;
@@ -65,8 +66,8 @@
       const tag = active.tagName ? active.tagName.toLowerCase() : '';
       if (tag === 'input' || tag === 'textarea' || active.isContentEditable) return true;
     }
-    const modal = document.querySelector('#orderModal:not(.hidden), #quickEditModal:not(.hidden), [data-prevent-auto-reload="true"]');
-    return Boolean(modal && modal.offsetParent !== null);
+    const modal = document.querySelector('#orderModal:not(.hidden), #quickEditModal:not(.hidden), #orderEditModal:not(.hidden), #manualOrderModal:not(.hidden), #deleteConfirmModal:not(.hidden), #assignModal:not(.hidden), .swal2-container, [data-modal]:not(.hidden), [data-prevent-auto-reload="true"]');
+    return Boolean(modal && (modal.offsetParent !== null || modal.classList.contains('swal2-container')));
   }
 
   async function purgeAllCaches() {
@@ -91,7 +92,7 @@
       if (document.getElementById('kb-auto-update-banner')) return;
       const banner = document.createElement('div');
       banner.id = 'kb-auto-update-banner';
-      banner.style.cssText = 'position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:999999;background:linear-gradient(135deg,#059669,#047857);color:#ffffff;padding:8px 18px;border-radius:9999px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:12px;font-weight:700;box-shadow:0 10px 25px -5px rgba(5,150,105,0.4);display:flex;align-items:center;gap:8px;pointer-events:none;transition:opacity 0.3s ease';
+      banner.style.cssText = 'position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:999999;background:linear-gradient(135deg,#ea580c,#f97316);color:#ffffff;padding:8px 18px;border-radius:9999px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:12px;font-weight:700;box-shadow:0 10px 25px -5px rgba(234,88,12,0.4);display:flex;align-items:center;gap:8px;pointer-events:none;transition:opacity 0.3s ease';
       banner.innerHTML = '<span>⚡ নতুন ভার্সনে অটো সিঙ্ক হচ্ছে...</span>';
       (document.body || document.documentElement).appendChild(banner);
     } catch (_) {}
@@ -99,6 +100,10 @@
 
   function executeReload(serverVer, forceImmediate = false) {
     if (isUpdating) return;
+    const lastVer = sessionStorage.getItem('kb_last_reload_ver');
+    const lastTime = Number(sessionStorage.getItem('kb_last_reload_ts') || 0);
+    if (lastVer === serverVer && (Date.now() - lastTime) < 15000) return;
+
     if (!forceImmediate && isUserInteracting()) {
       pendingUpdateVersion = serverVer;
       return;
@@ -110,6 +115,8 @@
       try {
         sessionStorage.setItem('kb_app_build_version', serverVer);
         localStorage.setItem('kb_app_build_version', serverVer);
+        sessionStorage.setItem('kb_last_reload_ver', serverVer);
+        sessionStorage.setItem('kb_last_reload_ts', String(Date.now()));
       } catch (_) {}
       setTimeout(() => {
         const nextUrl = new URL(window.location.href);
@@ -130,7 +137,6 @@
     if (isUpdating) return;
     const now = Date.now();
     if (!force && (now - lastCheckTime < 10000)) return;
-    // FAANG Anti-Flood Guard: Never background-poll when tab is hidden unless user forced/resumed
     if (!force && document.hidden) return;
     if (typeof navigator !== 'undefined' && 'onLine' in navigator && !navigator.onLine) return;
     lastCheckTime = now;
@@ -145,6 +151,10 @@
       if (data && data.version) {
         const serverVer = String(data.version).trim();
         if (!clientVer) {
+          if (isOperationalWorkspace) {
+            handleUpdateDetected(serverVer);
+            return;
+          }
           try {
             sessionStorage.setItem('kb_app_build_version', serverVer);
             localStorage.setItem('kb_app_build_version', serverVer);
@@ -161,7 +171,7 @@
   window.checkAppFreshness = window.checkKbAppFreshness;
 
   // 3. Screen Re-entry, Tab Switch & App Resume Triggers
-  window.addEventListener('pageshow', e => {
+  window.addEventListener('pageshow', () => {
     window.checkKbAppFreshness(true);
   });
 
@@ -174,10 +184,9 @@
     } else if (document.visibilityState === 'visible') {
       const elapsedMs = Date.now() - lastActiveTime;
       lastActiveTime = Date.now();
-      // Idle re-entry: force check if asleep > 30 seconds
       if (pendingUpdateVersion && !isUserInteracting()) {
         executeReload(pendingUpdateVersion, true);
-      } else if (elapsedMs > 30000) {
+      } else if (elapsedMs > 1800000 || (isOperationalWorkspace && elapsedMs > 15000)) {
         window.checkKbAppFreshness(true);
       }
     }
@@ -193,8 +202,17 @@
 
   window.addEventListener('online', () => window.checkKbAppFreshness(true));
 
-  setTimeout(() => window.checkKbAppFreshness(false), 2500);
-  // Relaxed visible-only polling: 180 seconds (3 mins) instead of 45s
+  // 4. Instant Wakeup on Workspace Entry
+  if (isOperationalWorkspace) {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => window.checkKbAppFreshness(true));
+    } else {
+      setTimeout(() => window.checkKbAppFreshness(true), 100);
+    }
+  } else {
+    setTimeout(() => window.checkKbAppFreshness(false), 2500);
+  }
+
   setInterval(() => {
     if (!document.hidden) {
       window.checkKbAppFreshness(false);

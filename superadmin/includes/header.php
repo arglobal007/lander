@@ -24,6 +24,10 @@ $saAppVer = function_exists('baby_katha_app_version') ? baby_katha_app_version()
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SaaS Superadmin | Master Command Center</title>
     <meta name="app-version" content="<?= htmlspecialchars((string)$saAppVer) ?>">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <script src="/assets/js/app_lifecycle.js?v=<?= htmlspecialchars((string)$saAppVer) ?>" defer></script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=<?= htmlspecialchars($saAppVer) ?>" />
     <link rel="alternate icon" href="/favicon.ico?v=<?= htmlspecialchars($saAppVer) ?>" />
     <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png?v=<?= htmlspecialchars($saAppVer) ?>" />

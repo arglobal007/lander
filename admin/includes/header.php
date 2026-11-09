@@ -103,11 +103,7 @@ $tenantStores = $canSwitchStores ? [
 <head>
     <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($projectName) ?> | Admin Panel</title>
-    <?php $adminAppVer = function_exists('baby_katha_app_version') ? baby_katha_app_version() : (defined('BABY_KATHA_APP_VER') ? BABY_KATHA_APP_VER : (string)time()); ?>
-    <meta name="app-version" content="<?= htmlspecialchars((string)$adminAppVer) ?>">
-    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <meta http-equiv="Pragma" content="no-cache">
-    <meta http-equiv="Expires" content="0">
+    <?php require_once __DIR__ . '/components/auto_update_head.php'; ?>
     <link rel="icon" type="image/svg+xml" href="../favicon.svg?v=3.708.0" />
     <link rel="alternate icon" href="../favicon.ico?v=3.708.0" />
     <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png?v=3.708.0" />
