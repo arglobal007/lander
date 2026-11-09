@@ -27,17 +27,17 @@ if (!function_exists('lander_orders_status_options')) {
                 'manual' => true,
             ],
             'processing' => [
-                'label'  => $isBn ? 'Processing (কনফার্ম)' : 'Processing',
+                'label'  => $isBn ? 'কনফার্ম (Processing)' : 'Confirmed (Processing)',
                 'badge'  => 'bg-indigo-100 text-indigo-800 border border-indigo-300',
                 'manual' => true,
             ],
             'on_hold' => [
-                'label'  => $isBn ? 'On Hold (অন হোল্ড)' : 'On Hold',
+                'label'  => $isBn ? 'অন হোল্ড (On Hold)' : 'On Hold',
                 'badge'  => 'bg-orange-100 text-orange-800 border border-orange-300',
                 'manual' => true,
             ],
             'canceled' => [
-                'label'  => $isBn ? 'Cancel (বাতিল)' : 'Cancelled',
+                'label'  => $isBn ? 'বাতিল (Cancelled)' : 'Cancelled (বাতিল)',
                 'badge'  => 'bg-rose-100 text-rose-800 border border-rose-300',
                 'manual' => true,
             ],

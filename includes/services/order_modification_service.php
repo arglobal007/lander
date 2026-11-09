@@ -80,7 +80,7 @@ class OrderModificationService
         if (!$isAdmin && $employeeId > 0) {
             require_once __DIR__ . '/../../employee/includes/services/employee_order_service.php';
             $orderService = new EmployeeOrderService($pdo, $employeeId);
-            if (!$orderService->getAccessibleOrder($orderId, false)) {
+            if (!$orderService->getAccessibleOrder($orderId, false, true)) {
                 return ['success' => false, 'message' => 'এই অর্ডারটিতে কর্মীর অনুমোদিত অ্যাক্সেস নেই।'];
             }
         }

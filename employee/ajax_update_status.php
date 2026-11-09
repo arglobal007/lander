@@ -92,7 +92,7 @@ try {
 
     require_once __DIR__ . '/includes/services/employee_order_service.php';
     $orderService = new EmployeeOrderService($pdo, $employeeId);
-    $order = $orderService->getAccessibleOrder($orderId, $isAdmin);
+    $order = $orderService->getAccessibleOrder($orderId, $isAdmin, true);
 
     if (!$order) {
         echo json_encode(['success' => false, 'message' => 'অর্ডার পাওয়া যায়নি অথবা আপনার অ্যাক্সেসের অন্তর্ভুক্ত নয়']);

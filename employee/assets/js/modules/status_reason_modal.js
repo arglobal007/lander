@@ -111,14 +111,5 @@
         }
     });
 
-    ['click', 'touchend'].forEach(evt => {
-        document.getElementById('statusReasonModal')?.addEventListener(evt, (e) => {
-            if (e.target.id === 'statusReasonModal') {
-                e.preventDefault?.();
-                StatusReasonModal.cancel();
-            }
-        });
-    });
-
     window.StatusReasonModal = StatusReasonModal;
 })(window);

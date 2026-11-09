@@ -110,12 +110,12 @@ class EmployeeOrderService
     public function getAssignedPages(): array { return $this->assignedPages; }
     public function getTenantId(): int { return $this->tenantId; }
 
-    public function getAccessibleOrder(int $orderId, bool $isAdmin = false): ?array
+    public function getAccessibleOrder(int $orderId, bool $isAdmin = false, bool $allowTenantFallback = false): ?array
     {
         if ($orderId <= 0) return null;
         $join = $this->getJoinClause();
         $titleExpr = "COALESCE(NULLIF(TRIM(lp.title), ''), NULLIF(TRIM(lp_fb.title), ''), NULLIF(TRIM(lp.filename), ''), NULLIF(TRIM(lp_fb.filename), ''), NULLIF(TRIM(o.source_filename), ''), 'Assigned Page') as landing_page_title";
-        if ($isAdmin) {
+        if ($isAdmin || $this->isOwnerOrAdmin) {
             $tCond = ($this->tenantId === 1) ? '1=1' : $this->getTenantCond('o.');
             $stmt = $this->pdo->prepare("SELECT o.*, {$titleExpr} FROM orders o {$join} WHERE o.id = ? AND {$tCond} LIMIT 1");
             $stmt->execute([$orderId]);
@@ -124,7 +124,17 @@ class EmployeeOrderService
         [$scopeSql, $scopeParams] = $this->buildScopeCondition(0);
         $stmt = $this->pdo->prepare("SELECT o.*, {$titleExpr} FROM orders o {$join} WHERE o.id = ? AND {$scopeSql} LIMIT 1");
         $stmt->execute(array_merge([$orderId], $scopeParams));
-        return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+        $res = $stmt->fetch(PDO::FETCH_ASSOC);
+        if ($res) return $res;
+
+        if ($allowTenantFallback) {
+            $tCond = $this->getTenantCond('o.');
+            $stmt = $this->pdo->prepare("SELECT o.*, {$titleExpr} FROM orders o {$join} WHERE o.id = ? AND {$tCond} LIMIT 1");
+            $stmt->execute([$orderId]);
+            return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+        }
+
+        return null;
     }
 
     private function getTenantCond(string $prefix = 'o.'): string

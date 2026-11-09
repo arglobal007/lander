@@ -120,30 +120,31 @@ final class OrderEmployeeBreakdownService
                         (
                             o.assigned_employee_id = e.id 
                             OR (
-                                LOWER(o.status) IN ('pending', 'new', 'on_hold', 'hold')
-                                AND EXISTS (
-                                    SELECT 1 FROM landing_page_assignments lpa_active 
-                                    WHERE lpa_active.employee_id = e.id 
-                                      AND (
-                                          lpa_active.landing_page_id = o.source_landing_page_id
-                                          OR EXISTS (
-                                              SELECT 1 FROM landing_pages lp_sub 
-                                              WHERE lp_sub.id = lpa_active.landing_page_id 
-                                                AND (LOWER(lp_sub.filename) = LOWER(o.source_filename) OR LOWER(REPLACE(lp_sub.filename, '.php', '')) = LOWER(REPLACE(o.source_filename, '.php', '')))
-                                          )
-                                      )
-                                )
-                            )
-                            OR (
                                 (o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0)
-                                AND EXISTS (
-                                    SELECT 1 FROM order_assignments oa 
-                                    WHERE oa.employee_id = e.id AND oa.order_id = o.id
+                                AND (
+                                    e.id = {$ownerAdminId}
+                                    OR EXISTS (
+                                        SELECT 1 FROM landing_page_assignments lpa_active 
+                                        WHERE lpa_active.employee_id = e.id 
+                                          AND (
+                                              lpa_active.landing_page_id = o.source_landing_page_id
+                                              OR EXISTS (
+                                                  SELECT 1 FROM landing_pages lp_sub 
+                                                  WHERE lp_sub.id = lpa_active.landing_page_id 
+                                                    AND (LOWER(lp_sub.filename) = LOWER(o.source_filename) OR LOWER(REPLACE(lp_sub.filename, '.php', '')) = LOWER(REPLACE(o.source_filename, '.php', '')))
+                                              )
+                                          )
+                                    )
+                                    OR EXISTS (
+                                        SELECT 1 FROM order_assignments oa 
+                                        WHERE oa.employee_id = e.id AND oa.order_id = o.id
+                                    )
                                 )
                             )
                         )
                         AND (
                             e.id = {$ownerAdminId}
+                            OR o.assigned_employee_id = e.id
                             OR EXISTS (
                                 SELECT 1 FROM landing_page_assignments lpa 
                                 WHERE lpa.employee_id = e.id 
