@@ -119,6 +119,13 @@ ErrorDocument 404 /404.php
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
+    # ==============================================================================
+    # 0) FAANG ANTI-THROTTLE & BROADBAND FLOOD SHIELD (LiteSpeed / Apache)
+    # Disables LiteSpeed Per-Client Connection Throttling so residential broadband (CGNAT)
+    # IPs and mobile multi-tab sessions are NEVER blocked or blacklisted with ERR_CONNECTION_TIMED_OUT.
+    # ==============================================================================
+    RewriteRule .* - [E=nothrottle:1]
+
     # 1) Allow critical system endpoints and stop processing.
     RewriteRule ^system/landing_router\.php$ - [L]
     RewriteRule ^system/master_template\.php$ - [L]

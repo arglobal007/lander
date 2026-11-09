@@ -149,9 +149,18 @@
   function startPulse() {
     const path = (window.location.pathname || '').toLowerCase();
     if (path.includes('login') || path.includes('pay_advance')) return;
-    pollOrderPulse();
     if (pulseTimer) clearInterval(pulseTimer);
-    pulseTimer = setInterval(pollOrderPulse, document.hidden ? 25000 : 12000);
+    
+    // FAANG Anti-Flood Guard: If hidden, pulse every 60s; if active, every 20s
+    const interval = document.hidden ? 60000 : 20000;
+    pulseTimer = setInterval(() => {
+      if (typeof navigator !== 'undefined' && 'onLine' in navigator && !navigator.onLine) return;
+      pollOrderPulse();
+    }, interval);
+
+    if (!document.hidden) {
+      pollOrderPulse();
+    }
   }
 
   document.addEventListener('visibilitychange', startPulse);

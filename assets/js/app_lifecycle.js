@@ -129,7 +129,10 @@
   window.checkKbAppFreshness = async function (force = false) {
     if (isUpdating) return;
     const now = Date.now();
-    if (!force && (now - lastCheckTime < 5000)) return;
+    if (!force && (now - lastCheckTime < 10000)) return;
+    // FAANG Anti-Flood Guard: Never background-poll when tab is hidden unless user forced/resumed
+    if (!force && document.hidden) return;
+    if (typeof navigator !== 'undefined' && 'onLine' in navigator && !navigator.onLine) return;
     lastCheckTime = now;
 
     try {
@@ -171,12 +174,11 @@
     } else if (document.visibilityState === 'visible') {
       const elapsedMs = Date.now() - lastActiveTime;
       lastActiveTime = Date.now();
-      // Morning wake-up / long idle re-entry: force check if asleep > 30 minutes
-      const isMorningWakeup = elapsedMs > 30 * 60 * 1000;
+      // Idle re-entry: force check if asleep > 30 seconds
       if (pendingUpdateVersion && !isUserInteracting()) {
         executeReload(pendingUpdateVersion, true);
-      } else {
-        window.checkKbAppFreshness(isMorningWakeup || true);
+      } else if (elapsedMs > 30000) {
+        window.checkKbAppFreshness(true);
       }
     }
   });
@@ -192,5 +194,10 @@
   window.addEventListener('online', () => window.checkKbAppFreshness(true));
 
   setTimeout(() => window.checkKbAppFreshness(false), 2500);
-  setInterval(() => window.checkKbAppFreshness(false), 45000);
+  // Relaxed visible-only polling: 180 seconds (3 mins) instead of 45s
+  setInterval(() => {
+    if (!document.hidden) {
+      window.checkKbAppFreshness(false);
+    }
+  }, 180000);
 })();

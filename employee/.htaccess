@@ -5,3 +5,9 @@
     Header set Pragma "no-cache"
     Header set Expires "Thu, 01 Jan 1970 00:00:00 GMT"
 </IfModule>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # LiteSpeed Per-Client Throttling Bypass for all employee workspace requests
+    RewriteRule .* - [E=nothrottle:1]
+</IfModule>

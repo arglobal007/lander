@@ -85,6 +85,8 @@
   let isChecking = false;
   function checkSilentFreshness() {
     if (isChecking) return;
+    if (document.hidden) return;
+    if (typeof navigator !== 'undefined' && 'onLine' in navigator && !navigator.onLine) return;
     // Guard against interrupting active checkout typing
     const activeEl = document.activeElement;
     if (activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA' || activeEl.isContentEditable)) {
@@ -125,5 +127,8 @@
     }
   });
 
-  setInterval(checkSilentFreshness, 60000);
+  // Relaxed background watcher: 300s (5 mins) visible-only
+  setInterval(function () {
+    if (!document.hidden) checkSilentFreshness();
+  }, 300000);
 })();
