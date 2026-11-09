@@ -134,7 +134,12 @@ function saveAdminEditOrder() {
         if (submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = origHtml; }
         if (d.success) {
             closeAdminEditModal();
-            if (typeof window.refreshOrders === 'function') window.refreshOrders({ silent: true });
+            if (window.OrdersHub?.showToast) window.OrdersHub.showToast('Order saved successfully.', 'success');
+            if (typeof window.OrdersHub?.refreshOrders === 'function') {
+                window.OrdersHub.refreshOrders({ silent: true, force: true });
+            } else if (typeof window.refreshOrders === 'function') {
+                window.refreshOrders({ silent: true, force: true });
+            }
         } else { alert(d.message || 'Update failed.'); }
     })
     .catch(() => {

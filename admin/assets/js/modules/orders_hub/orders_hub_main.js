@@ -69,8 +69,8 @@
             return hasRecentTouch || hasOpenOverlay;
         };
 
-        const refreshOrders = async ({ trigger = null, silent = false } = {}) => {
-            if (silent && isUserInteracting()) return;
+        const refreshOrders = async ({ trigger = null, silent = false, force = false } = {}) => {
+            if (silent && !force && isUserInteracting()) return;
             if (!silent) window.OrdersHub.setOrdersLoading(true);
             window.OrdersHub.setButtonLoading(trigger, true, 'Loading...');
             const syncBadge = document.getElementById('ordersLiveSyncIndicator');

@@ -30,8 +30,9 @@ foreach ($ordersResult['orders'] as $order):
     $statusKey = strtolower((string)($order['status'] ?? 'new'));
     $statusMeta = $statusMap[$statusKey] ?? $statusMap['new'] ?? ['label' => ucfirst($statusKey), 'badge' => 'bg-amber-100 text-amber-800 border-amber-300'];
     $isCourierLocked = !empty($order['consignment_id']) && in_array($statusKey, ['courier', 'shipped', 'assigned_for_delivery', 'delivered', 'returned', 'return_received'], true);
+    $copyText = trim((string)($order['copy_text'] ?? "{$order['customer_name']}\n{$order['customer_phone']}\n" . ($order['clean_address'] ?? $order['shipping_address'] ?? $order['address'] ?? '') . "\n{$order['product_summary']}\nCOD: {$order['total_amount']}"));
 ?>
-    <tr data-order-id="<?= $orderId ?>" data-order-label="<?= $orderNumber ?>" class="hover:bg-slate-50/80 transition-colors">
+    <tr data-order-id="<?= $orderId ?>" data-order-label="<?= $orderNumber ?>" data-copy="<?= htmlspecialchars($copyText, ENT_QUOTES, 'UTF-8') ?>" class="hover:bg-slate-50/80 transition-colors">
         <td class="px-4 py-3 align-top">
             <label class="inline-flex items-center cursor-pointer m-0 p-0">
                 <input type="checkbox" class="order-select rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" value="<?= $orderId ?>" aria-label="অর্ডার #<?= $orderId ?> নির্বাচন করুন">
@@ -41,7 +42,7 @@ foreach ($ordersResult['orders'] as $order):
         <td class="px-4 py-3 align-top">
             <div class="flex items-center gap-1.5">
                 <p class="font-semibold text-slate-900" data-field="order_number"><?= $orderNumber ?></p>
-                <button type="button" class="inline-flex items-center justify-center w-5 h-5 rounded hover:bg-slate-100 text-slate-400 hover:text-indigo-600 transition cursor-pointer" data-action="copy_order" title="১-ক্লিক সম্পূর্ণ অর্ডার কপি">
+                <button type="button" class="inline-flex items-center justify-center w-5 h-5 rounded hover:bg-slate-100 text-slate-400 hover:text-indigo-600 transition cursor-pointer" data-action="copy_order" data-copy="<?= htmlspecialchars($copyText, ENT_QUOTES, 'UTF-8') ?>" onclick="event.stopPropagation(); window.copyToClipboard ? window.copyToClipboard(this.dataset.copy || this.closest('[data-copy]').dataset.copy, this, event) : navigator.clipboard.writeText(this.dataset.copy || this.closest('[data-copy]').dataset.copy);" title="১-ক্লিক সম্পূর্ণ অর্ডার কপি">
                     <i class="fa-regular fa-copy text-xs"></i>
                 </button>
             </div>
@@ -107,7 +108,7 @@ foreach ($ordersResult['orders'] as $order):
         </td>
         <td class="px-4 py-2.5 align-middle text-right">
             <div class="flex items-center justify-end gap-1.5 flex-nowrap">
-                <button type="button" class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-indigo-300 bg-indigo-50/90 hover:bg-indigo-100 text-indigo-700 transition shadow-2xs cursor-pointer active:scale-95" data-action="copy_order" data-order-id="<?= $orderId ?>" title="১-ক্লিক সম্পূর্ণ অর্ডার কপি">
+                <button type="button" class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-indigo-300 bg-indigo-50/90 hover:bg-indigo-100 text-indigo-700 transition shadow-2xs cursor-pointer active:scale-95" data-action="copy_order" data-order-id="<?= $orderId ?>" data-copy="<?= htmlspecialchars($copyText, ENT_QUOTES, 'UTF-8') ?>" onclick="event.stopPropagation(); window.copyToClipboard ? window.copyToClipboard(this.dataset.copy || this.closest('[data-copy]').dataset.copy, this, event) : navigator.clipboard.writeText(this.dataset.copy || this.closest('[data-copy]').dataset.copy);" title="১-ক্লিক সম্পূর্ণ অর্ডার কপি">
                     <i class="fa-solid fa-copy text-xs"></i>
                 </button>
                 <button type="button" class="inline-flex items-center gap-1 rounded-lg border border-amber-300 bg-amber-50/80 hover:bg-amber-100 text-amber-800 px-2.5 py-1 text-xs font-bold transition shadow-2xs cursor-pointer" data-action="edit" data-order-id="<?= $orderId ?>" title="অর্ডার এডিট করুন">

@@ -42,6 +42,18 @@
 
             // Table Body Click Actions
             elements.tableBody?.addEventListener('click', (event) => {
+                const copyBtn = event.target.closest('[data-action="copy_order"]');
+                if (copyBtn) {
+                    const row = copyBtn.closest('tr');
+                    const copyText = copyBtn.dataset.copy || row?.dataset.copy;
+                    if (copyText) return window.copyToClipboard(copyText, copyBtn, event);
+                    const orderId = copyBtn.dataset.orderId || row?.dataset.orderId;
+                    const order = state.orders?.find(o => String(o.id) === String(orderId));
+                    if (order) {
+                        const txt = order.copy_text || `${order.customer_name || ''}\n${order.customer_phone || ''}\n${order.clean_address || order.shipping_address || ''}\n${order.product_summary || ''}\nCOD: ${order.total_amount || ''}`;
+                        return window.copyToClipboard(txt, copyBtn, event);
+                    }
+                }
                 const statusBtn = event.target.closest('[data-status]');
                 if (statusBtn) return window.OrdersHub.ActionsManager.openStatusMenu(statusBtn, false);
                 const sfBtn = event.target.closest('[data-action="push_steadfast"]');
