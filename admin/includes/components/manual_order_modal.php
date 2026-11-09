@@ -17,7 +17,7 @@ $adminBranches = ManualOrderService::getBranches($pdo, $moTenantId);
 ?>
 <!-- Admin Manual Order Modal (FAANG Ergonomic Mobile Sizing) -->
 <style>body[data-modal-open="true"] #vipMobileBottomNav, body[data-modal-open="true"] nav.fixed.bottom-0 { display: none !important; pointer-events: none !important; }</style>
-<div id="adminManualOrderModal" class="fixed inset-0 z-[100005] flex items-center justify-center p-2 sm:p-4 pb-4 sm:pb-4 bg-slate-900/85 backdrop-blur-xs hidden overscroll-contain" style="z-index: 100005 !important;">
+<div id="adminManualOrderModal" class="fixed inset-0 z-[100005] flex items-center justify-center p-2 sm:p-4 pb-4 sm:pb-4 bg-slate-900/85 backdrop-blur-xs hidden overscroll-contain" onclick="if (event.target === this) closeAdminManualOrderModal();" style="z-index: 100005 !important;">
     <div class="bg-white rounded-2xl sm:rounded-3xl max-w-xl w-full shadow-2xl border border-gray-100 overflow-hidden flex flex-col" style="max-height: calc(100dvh - 24px) !important; max-height: calc(100vh - 24px) !important; height: auto !important;">
         <!-- Header -->
         <div class="px-4 sm:px-5 py-3 sm:py-3.5 bg-gradient-to-r from-orange-500 to-amber-600 text-white flex items-center justify-between shrink-0">
@@ -62,14 +62,21 @@ $adminBranches = ManualOrderService::getBranches($pdo, $moTenantId);
             </div>
 
             <!-- Branch, Landing Page, Facebook Page, Employee & Status -->
+            <?php
+            $activeBranchId = (int)($_SESSION['branch_id'] ?? 0);
+            $activeEmpId = (int)($_SESSION['employee_id'] ?? 0);
+            ?>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
                 <div>
                     <label for="adminMoBranch" class="block font-bold text-gray-700 mb-1"><i class="fa-solid fa-warehouse text-amber-600 mr-1"></i>শাখা / ওয়্যারহাউস</label>
                     <select id="adminMoBranch" name="branch_id" class="w-full px-2.5 py-2.5 sm:py-2 border border-gray-300 rounded-xl bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-orange-400">
                         <?php if (empty($adminBranches)): ?>
                         <option value="0">প্রধান শাখা (Main)</option>
-                        <?php else: foreach ($adminBranches as $b): ?>
-                        <option value="<?= (int)$b['id'] ?>" <?= (!empty($b['is_default']) || ($moTenantId === 2 && str_contains(strtolower((string)$b['branch_code']), 'dhaka'))) ? 'selected' : '' ?>><?= htmlspecialchars($b['branch_name']) ?></option>
+                        <?php else: foreach ($adminBranches as $b): 
+                            $bId = (int)$b['id'];
+                            $isBranchSelected = ($activeBranchId > 0) ? ($bId === $activeBranchId) : (!empty($b['is_default']) || ($moTenantId === 2 && str_contains(strtolower((string)$b['branch_code']), 'dhaka')));
+                        ?>
+                        <option value="<?= $bId ?>" <?= $isBranchSelected ? 'selected' : '' ?>><?= htmlspecialchars($b['branch_name']) ?></option>
                         <?php endforeach; endif; ?>
                     </select>
                 </div>
@@ -95,8 +102,11 @@ $adminBranches = ManualOrderService::getBranches($pdo, $moTenantId);
                     <label for="adminMoEmployee" class="block font-bold text-gray-700 mb-1">Assigned Employee</label>
                     <select id="adminMoEmployee" name="assigned_employee_id" class="w-full px-2.5 py-2.5 sm:py-2 border border-gray-300 rounded-xl bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-orange-400">
                         <option value="0">None (Admin)</option>
-                        <?php foreach ($adminEmployees as $emp): ?>
-                        <option value="<?= (int)$emp['id'] ?>"><?= htmlspecialchars($emp['name'] ?? 'Staff') ?></option>
+                        <?php foreach ($adminEmployees as $emp): 
+                            $eId = (int)$emp['id'];
+                            $isEmpSelected = ($activeEmpId > 0 && $eId === $activeEmpId);
+                        ?>
+                        <option value="<?= $eId ?>" <?= $isEmpSelected ? 'selected' : '' ?>><?= htmlspecialchars($emp['name'] ?? 'Staff') ?></option>
                         <?php endforeach; ?>
                     </select>
                 </div>
@@ -146,26 +156,26 @@ $adminBranches = ManualOrderService::getBranches($pdo, $moTenantId);
                         <button type="button" onclick="addAdminMoManualItemRow('এক্সট্রা প্যাড', '', 1, 50)" class="px-2.5 py-1 rounded-lg bg-purple-100 hover:bg-purple-200 text-purple-900 font-bold text-xs transition shadow-2xs">🧻 এক্সট্রা প্যাড</button>
                     </div>
                 </div>
-                </div>
+            </div>
 
-                <div class="grid grid-cols-2 gap-2 pt-1">
-                    <div>
-                        <div class="flex items-center justify-between mb-0.5">
-                            <label for="adminMoSize" class="block text-xs font-semibold text-gray-600">Size (if any)</label>
-                            <div class="flex gap-1 text-xs">
-                                <button type="button" onclick="document.getElementById('adminMoSize').value='S'" class="px-2 py-0.5 bg-white border border-gray-200 hover:bg-orange-100 rounded text-gray-700 font-bold">S</button>
-                                <button type="button" onclick="document.getElementById('adminMoSize').value='M'" class="px-2 py-0.5 bg-white border border-gray-200 hover:bg-orange-100 rounded text-gray-700 font-bold">M</button>
-                                <button type="button" onclick="document.getElementById('adminMoSize').value='L'" class="px-2 py-0.5 bg-white border border-gray-200 hover:bg-orange-100 rounded text-gray-700 font-bold">L</button>
-                                <button type="button" onclick="document.getElementById('adminMoSize').value='XL'" class="px-2 py-0.5 bg-white border border-gray-200 hover:bg-orange-100 rounded text-gray-700 font-bold">XL</button>
-                                <button type="button" onclick="document.getElementById('adminMoSize').value='XXL'" class="px-2 py-0.5 bg-white border border-gray-200 hover:bg-orange-100 rounded text-gray-700 font-bold">XXL</button>
-                            </div>
+            <!-- Size & Color Selection -->
+            <div class="grid grid-cols-2 gap-2 pt-1">
+                <div>
+                    <div class="flex items-center justify-between mb-0.5">
+                        <label for="adminMoSize" class="block text-xs font-semibold text-gray-600">Size (if any)</label>
+                        <div class="flex gap-1 text-xs">
+                            <button type="button" onclick="document.getElementById('adminMoSize').value='S'" class="px-2 py-0.5 bg-white border border-gray-200 hover:bg-orange-100 rounded text-gray-700 font-bold">S</button>
+                            <button type="button" onclick="document.getElementById('adminMoSize').value='M'" class="px-2 py-0.5 bg-white border border-gray-200 hover:bg-orange-100 rounded text-gray-700 font-bold">M</button>
+                            <button type="button" onclick="document.getElementById('adminMoSize').value='L'" class="px-2 py-0.5 bg-white border border-gray-200 hover:bg-orange-100 rounded text-gray-700 font-bold">L</button>
+                            <button type="button" onclick="document.getElementById('adminMoSize').value='XL'" class="px-2 py-0.5 bg-white border border-gray-200 hover:bg-orange-100 rounded text-gray-700 font-bold">XL</button>
+                            <button type="button" onclick="document.getElementById('adminMoSize').value='XXL'" class="px-2 py-0.5 bg-white border border-gray-200 hover:bg-orange-100 rounded text-gray-700 font-bold">XXL</button>
                         </div>
-                        <input type="text" id="adminMoSize" name="size" autocomplete="off" placeholder="e.g. L / XL" class="w-full px-3 py-2 border border-gray-200 rounded-xl bg-white text-sm font-bold">
                     </div>
-                    <div>
-                        <label for="adminMoColor" class="block text-xs font-semibold text-gray-600 mb-0.5">Color (if any)</label>
-                        <input type="text" id="adminMoColor" name="color" autocomplete="off" placeholder="e.g. Navy Blue" class="w-full px-3 py-2 border border-gray-200 rounded-xl bg-white text-sm font-bold">
-                    </div>
+                    <input type="text" id="adminMoSize" name="size" autocomplete="off" placeholder="e.g. L / XL" class="w-full px-3 py-2 border border-gray-200 rounded-xl bg-white text-sm font-bold">
+                </div>
+                <div>
+                    <label for="adminMoColor" class="block text-xs font-semibold text-gray-600 mb-0.5">Color (if any)</label>
+                    <input type="text" id="adminMoColor" name="color" autocomplete="off" placeholder="e.g. Navy Blue" class="w-full px-3 py-2 border border-gray-200 rounded-xl bg-white text-sm font-bold">
                 </div>
             </div>
 

@@ -12,28 +12,37 @@ function openManualOrderModal() {
     document.body.setAttribute('data-modal-open', 'true');
     const bNav = document.getElementById('vipMobileBottomNav') || document.querySelector('nav.fixed.bottom-0');
     if (bNav) bNav.style.setProperty('display', 'none', 'important');
-    document.getElementById('adminMoPhone').value = '';
-    document.getElementById('adminMoName').value = '';
-    document.getElementById('adminMoAddress').value = '';
-    document.getElementById('adminMoShipping').value = '0';
-    document.getElementById('adminMoDiscount').value = '0';
-    document.getElementById('adminMoNote').value = '';
-    const sEl = document.getElementById('adminMoSize'); if (sEl) sEl.value = '';
-    const cEl = document.getElementById('adminMoColor'); if (cEl) cEl.value = '';
-    const lpEl = document.getElementById('adminMoLandingPage'); if (lpEl) lpEl.value = '0';
-    const fbEl = document.getElementById('adminMoFbPage'); if (fbEl) fbEl.value = '0';
-    document.getElementById('adminMoTrustBanner').classList.add('hidden');
+
+    const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
+    setVal('adminMoPhone', '');
+    setVal('adminMoName', '');
+    setVal('adminMoAddress', '');
+    setVal('adminMoShipping', '0');
+    setVal('adminMoDiscount', '0');
+    setVal('adminMoNote', '');
+    setVal('adminMoSize', '');
+    setVal('adminMoColor', '');
+    setVal('adminMoLandingPage', '0');
+    setVal('adminMoFbPage', '0');
+    document.getElementById('adminMoTrustBanner')?.classList.add('hidden');
     if (typeof window.clearAdminMoAiBox === 'function') window.clearAdminMoAiBox();
     
     const rows = document.getElementById('adminMoProductRows');
-    rows.innerHTML = '';
-    addAdminMoProductRow();
-    recalcAdminMoTotal();
+    if (rows) {
+        rows.innerHTML = '';
+        addAdminMoProductRow();
+    }
+    if (typeof recalcAdminMoTotal === 'function') recalcAdminMoTotal();
     modal.classList.remove('hidden');
+    modal.style.display = 'flex';
 }
 
 function closeAdminManualOrderModal() {
-    document.getElementById('adminManualOrderModal')?.classList.add('hidden');
+    const m = document.getElementById('adminManualOrderModal');
+    if (m) {
+        m.classList.add('hidden');
+        m.style.display = 'none';
+    }
     document.body.removeAttribute('data-modal-open');
     const bNav = document.getElementById('vipMobileBottomNav') || document.querySelector('nav.fixed.bottom-0');
     if (bNav) bNav.style.removeProperty('display');
