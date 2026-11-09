@@ -13,9 +13,11 @@
             if (statusBtn) statusBtn.onclick = () => ActionsManager?.openStatusMenu && ActionsManager.openStatusMenu(statusBtn, false);
 
             card.querySelectorAll('[data-action="copy_order"]').forEach(btn => {
+                const text = card.dataset.copy || order.copy_text || `${order.customer_name || ''}\n${order.customer_phone || ''}\n${order.clean_address || order.shipping_address || ''}\n${order.product_summary || ''}\nCOD: ${order.total_amount || ''}`;
+                btn.setAttribute('data-copy', text);
                 btn.onclick = (e) => {
                     e.stopPropagation();
-                    window.copyToClipboard(order.copy_text || `${order.customer_name || ''}\n${order.customer_phone || ''}\n${order.clean_address || order.shipping_address || ''}\n${order.product_summary || ''}\nCOD: ${order.total_amount || ''}`, btn, e);
+                    window.copyToClipboard(text, btn, e);
                 };
             });
 

@@ -6,9 +6,9 @@ declare(strict_types=1);
  * Eliminates blank screens and "অর্ডার লোড হচ্ছে..." on mobile viewports (< md).
  * Matches MobileCardRenderer DOM 1:1 for instantaneous 0ms first-paint.
  *
- * FAANG Modular Architecture - Strictly Rule 3 Compliant (< 180 lines).
+ * FAANG Modular Architecture - Strictly Rule 3 Compliant (< 195 lines).
  * @package Khajurabazar Admin
- * @version 3.864.0
+ * @version 3.903.0
  */
 
 if (!isset($ordersResult) || empty($ordersResult['orders'])) {
@@ -31,6 +31,13 @@ foreach ($ordersResult['orders'] as $order):
     $statusKey = strtolower((string)($order['status'] ?? 'new'));
     $statusMeta = $statusMap[$statusKey] ?? $statusMap['new'] ?? ['label' => ucfirst($statusKey), 'badge' => 'bg-amber-50 text-amber-800 border-amber-200'];
     $isCourierLocked = !empty($order['consignment_id']) && in_array($statusKey, ['courier', 'shipped', 'assigned_for_delivery', 'delivered', 'returned', 'return_received'], true);
+
+    $copyCustomerName = trim((string)($order['customer_name'] ?? ''));
+    $copyCustomerPhone = trim((string)($order['customer_phone'] ?? ''));
+    $copyAddr = trim((string)($order['clean_address'] ?? $order['address'] ?? ''));
+    $copyProd = trim((string)($order['product_summary'] ?? ''));
+    $copyAmt = trim((string)($order['total_amount'] ?? ''));
+    $copyText = trim($copyCustomerName . "\n" . $copyCustomerPhone . "\n" . $copyAddr . "\n" . $copyProd . "\nCOD: " . $copyAmt);
 
     $waPhone = '';
     if (!empty($rawPhone)) {
@@ -56,7 +63,7 @@ foreach ($ordersResult['orders'] as $order):
              "পার্সেলটি পৌঁছালে চেক করে রিসিভ করার অনুরোধ রইল। ধন্যবাদ! 💖";
     $waUrl = !empty($waPhone) ? 'https://wa.me/' . $waPhone . '?text=' . rawurlencode($waMsg) : '#';
 ?>
-    <div class="bg-white p-3.5 rounded-2xl border border-slate-200/90 shadow-2xs space-y-2.5 transition-all hover:shadow-xs" data-order-id="<?= $orderId ?>">
+    <div class="bg-white p-3.5 rounded-2xl border border-slate-200/90 shadow-2xs space-y-2.5 transition-all hover:shadow-xs" data-order-id="<?= $orderId ?>" data-copy="<?= htmlspecialchars($copyText, ENT_QUOTES, 'UTF-8') ?>">
         <!-- 1. Header: Selection, Order ID, 1-Click Copy & Status -->
         <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
             <div class="flex items-center gap-1.5 min-w-0">
@@ -67,7 +74,7 @@ foreach ($ordersResult['orders'] as $order):
                 <span class="font-black text-xs text-slate-900 font-mono tracking-tight bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">
                     <?= $orderNumber ?>
                 </span>
-                <button type="button" data-action="copy_order" class="w-6 h-6 rounded bg-slate-100 hover:bg-orange-50 text-slate-500 hover:text-orange-600 flex items-center justify-center transition active:scale-90 cursor-pointer" title="সম্পূর্ণ অর্ডার কপি">
+                <button type="button" data-action="copy_order" data-copy="<?= htmlspecialchars($copyText, ENT_QUOTES, 'UTF-8') ?>" onclick="event.stopPropagation(); window.copyToClipboard ? window.copyToClipboard(this.dataset.copy || this.closest('[data-copy]').dataset.copy, this, event) : navigator.clipboard.writeText(this.dataset.copy || this.closest('[data-copy]').dataset.copy);" class="w-6 h-6 rounded bg-slate-100 hover:bg-orange-50 text-slate-500 hover:text-orange-600 flex items-center justify-center transition active:scale-90 cursor-pointer" title="সম্পূর্ণ অর্ডার কপি">
                     <i class="fa-regular fa-copy text-[10px]"></i>
                 </button>
                 <span class="text-[10px] text-slate-400 font-medium truncate">
@@ -76,11 +83,11 @@ foreach ($ordersResult['orders'] as $order):
             </div>
             <div class="shrink-0">
                 <?php if ($isCourierLocked): ?>
-                    <button type="button" data-status data-order-id="<?= $orderId ?>" data-courier-locked="true" class="status-pill inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-black shadow-2xs border bg-sky-100 text-sky-800 border-sky-300 hover:opacity-85 transition cursor-pointer" title="কুরিয়ার ট্র্যাকিং দেখুন">
+                    <button type="button" data-status data-order-id="<?= $orderId ?>" data-courier-locked="true" onclick="event.stopPropagation(); typeof window.openCourierTrackingModal === 'function' ? window.openCourierTrackingModal(<?= $orderId ?>) : (window.OrdersHub?.ActionsManager?.openStatusMenu && window.OrdersHub.ActionsManager.openStatusMenu(this, false));" class="status-pill inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-black shadow-2xs border bg-sky-100 text-sky-800 border-sky-300 hover:opacity-85 transition cursor-pointer" title="কুরিয়ার ট্র্যাকিং দেখুন">
                         <i class="fa-solid fa-lock text-[8px] opacity-60"></i> <i class="fa-solid fa-truck-fast text-[9px]"></i> <span><?= htmlspecialchars($statusMeta['label'] ?? ucfirst($statusKey), ENT_QUOTES, 'UTF-8') ?></span>
                     </button>
                 <?php else: ?>
-                    <button type="button" data-status data-order-id="<?= $orderId ?>" data-courier-locked="false" class="status-pill inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-black shadow-2xs border <?= $statusMeta['badge'] ?? 'bg-amber-50 text-amber-800 border-amber-200' ?> hover:opacity-85 transition cursor-pointer" title="স্ট্যাটাস পরিবর্তন করুন">
+                    <button type="button" data-status data-order-id="<?= $orderId ?>" data-courier-locked="false" onclick="event.stopPropagation(); window.OrdersHub?.ActionsManager?.openStatusMenu && window.OrdersHub.ActionsManager.openStatusMenu(this, false);" class="status-pill inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-black shadow-2xs border <?= $statusMeta['badge'] ?? 'bg-amber-50 text-amber-800 border-amber-200' ?> hover:opacity-85 transition cursor-pointer" title="স্ট্যাটাস পরিবর্তন করুন">
                         <span><?= htmlspecialchars($statusMeta['label'] ?? ucfirst($statusKey), ENT_QUOTES, 'UTF-8') ?></span> <i class="fa-solid fa-chevron-down text-[7px] opacity-60"></i>
                     </button>
                 <?php endif; ?>
@@ -93,7 +100,7 @@ foreach ($ordersResult['orders'] as $order):
                 <div class="flex items-center gap-1.5 flex-wrap">
                     <span class="font-extrabold text-slate-900 text-xs truncate"><?= $customerName ?></span>
                     <?php if (!empty($order['is_duplicate'])): ?>
-                        <span class="inline-flex items-center px-1.5 py-0.2 rounded text-[9px] font-black bg-amber-100 text-amber-900 border border-amber-300 shadow-2xs"><i class="fa-solid fa-clone mr-0.5 text-amber-600"></i>ডুপ্লিকেট (<?= (int)$order['duplicate_count'] ?>)</span>
+                        <span class="inline-flex items-center px-1.5 py-0.2 rounded text-[9px] font-black bg-amber-100 text-amber-900 border border-amber-300 shadow-2xs cursor-pointer" onclick="event.stopPropagation(); typeof openDuplicateHistoryModal === 'function' && openDuplicateHistoryModal('<?= $customerPhone ?>', <?= $orderId ?>);"><i class="fa-solid fa-clone mr-0.5 text-amber-600"></i>ডুপ্লিকেট (<?= (int)$order['duplicate_count'] ?>)</span>
                     <?php endif; ?>
                     <?php if (!empty($order['wa_verification_status'])): ?>
                         <?php if ($order['wa_verification_status'] === 'confirmed'): ?>
@@ -108,7 +115,7 @@ foreach ($ordersResult['orders'] as $order):
                 <div class="flex items-center gap-1.5 mt-0.5">
                     <span class="text-xs font-mono font-black text-slate-900 tracking-wider"><?= $customerPhone ?></span>
                     <?php if (!empty($rawPhone)): ?>
-                        <button type="button" onclick="event.stopPropagation(); window.copyToClipboard && window.copyToClipboard('<?= $rawPhone ?>', this, event);" class="text-slate-400 hover:text-orange-600 cursor-pointer text-[10px]" title="ফোন কপি">
+                        <button type="button" onclick="event.stopPropagation(); window.copyToClipboard ? window.copyToClipboard('<?= $rawPhone ?>', this, event) : navigator.clipboard.writeText('<?= $rawPhone ?>');" class="text-slate-400 hover:text-orange-600 cursor-pointer text-[10px]" title="ফোন কপি">
                             <i class="fa-regular fa-copy"></i>
                         </button>
                     <?php endif; ?>
@@ -143,29 +150,29 @@ foreach ($ordersResult['orders'] as $order):
         <!-- 4. Single-Row Unified Action Bar -->
         <div class="flex items-center justify-between gap-1.5 pt-1 border-t border-slate-100">
             <div class="flex items-center gap-1.5 min-w-0 flex-1 overflow-x-auto">
-                <button type="button" data-action="copy_order" class="h-7 px-2.5 rounded-lg border border-indigo-300 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-extrabold flex items-center gap-1 active:scale-95 transition cursor-pointer shrink-0 shadow-2xs" title="১-ক্লিক সম্পূর্ণ কপি">
+                <button type="button" data-action="copy_order" data-copy="<?= htmlspecialchars($copyText, ENT_QUOTES, 'UTF-8') ?>" onclick="event.stopPropagation(); window.copyToClipboard ? window.copyToClipboard(this.dataset.copy || this.closest('[data-copy]').dataset.copy, this, event) : navigator.clipboard.writeText(this.dataset.copy || this.closest('[data-copy]').dataset.copy);" class="h-7 px-2.5 rounded-lg border border-indigo-300 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-extrabold flex items-center gap-1 active:scale-95 transition cursor-pointer shrink-0 shadow-2xs" title="১-ক্লিক সম্পূর্ণ কপি">
                     <i class="fa-solid fa-copy text-[10px]"></i> <span>কপি</span>
                 </button>
                 <?php if (!empty($order['consignment_id'])): ?>
-                    <button type="button" data-action="track" data-order-id="<?= $orderId ?>" class="h-7 px-2 rounded-lg border border-sky-200 bg-sky-50 hover:bg-sky-100 text-sky-700 text-[11px] font-bold flex items-center gap-1 active:scale-95 transition cursor-pointer" title="কুরিয়ার ট্র্যাকিং">
+                    <button type="button" data-action="track" data-order-id="<?= $orderId ?>" onclick="event.stopPropagation(); typeof window.openCourierTrackingModal === 'function' && window.openCourierTrackingModal(<?= $orderId ?>);" class="h-7 px-2 rounded-lg border border-sky-200 bg-sky-50 hover:bg-sky-100 text-sky-700 text-[11px] font-bold flex items-center gap-1 active:scale-95 transition cursor-pointer" title="কুরিয়ার ট্র্যাকিং">
                         <i class="fa-solid fa-location-dot text-sky-600 text-[10px]"></i> <span>Track #<?= htmlspecialchars((string)$order['consignment_id'], ENT_QUOTES, 'UTF-8') ?></span>
                     </button>
                 <?php else: ?>
                     <?php if (in_array('steadfast', $activeCouriers, true)): ?>
-                        <button type="button" data-action="push_steadfast" data-order-id="<?= $orderId ?>" class="h-7 px-2 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-bold flex items-center gap-1 active:scale-95 transition cursor-pointer" title="Push to Steadfast">
+                        <button type="button" data-action="push_steadfast" data-order-id="<?= $orderId ?>" onclick="event.stopPropagation(); window.OrdersHub?.CourierModal?.handlePushAction && window.OrdersHub.CourierModal.handlePushAction(this);" class="h-7 px-2 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-bold flex items-center gap-1 active:scale-95 transition cursor-pointer" title="Push to Steadfast">
                             <i class="fa-solid fa-truck-fast text-[10px]"></i> <span>Steadfast</span>
                         </button>
                     <?php endif; ?>
                     <?php if (in_array('pathao', $activeCouriers, true)): ?>
-                        <button type="button" data-action="push_pathao" data-order-id="<?= $orderId ?>" class="h-7 px-2 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold flex items-center gap-1 active:scale-95 transition cursor-pointer" title="Push to Pathao">
+                        <button type="button" data-action="push_pathao" data-order-id="<?= $orderId ?>" onclick="event.stopPropagation(); window.OrdersHub?.CourierModal?.openPathaoModal && window.OrdersHub.CourierModal.openPathaoModal(this);" class="h-7 px-2 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold flex items-center gap-1 active:scale-95 transition cursor-pointer" title="Push to Pathao">
                             <i class="fa-solid fa-motorcycle text-[10px]"></i> <span>Pathao</span>
                         </button>
                     <?php endif; ?>
                 <?php endif; ?>
-                <button type="button" data-action="edit" data-order-id="<?= $orderId ?>" class="h-7 px-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-bold flex items-center gap-1 active:scale-95 transition cursor-pointer" title="এডিট">
+                <button type="button" data-action="edit" data-order-id="<?= $orderId ?>" onclick="event.stopPropagation(); typeof window.openAdminEditOrderModal === 'function' && window.openAdminEditOrderModal(<?= $orderId ?>);" class="h-7 px-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-bold flex items-center gap-1 active:scale-95 transition cursor-pointer" title="এডিট">
                     <i class="fa-solid fa-pen-to-square text-slate-500 text-[10px]"></i> <span>এডিট</span>
                 </button>
-                <button type="button" data-action="view" data-order-id="<?= $orderId ?>" class="h-7 px-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-bold flex items-center gap-1 active:scale-95 transition cursor-pointer" title="ভিউ">
+                <button type="button" data-action="view" data-order-id="<?= $orderId ?>" onclick="event.stopPropagation(); window.OrdersHub?.DrawerManager?.openDrawerWithOrder && window.OrdersHub.DrawerManager.openDrawerWithOrder(<?= $orderId ?>, this);" class="h-7 px-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-bold flex items-center gap-1 active:scale-95 transition cursor-pointer" title="ভিউ">
                     <i class="fa-solid fa-eye text-slate-500 text-[10px]"></i> <span>ভিউ</span>
                 </button>
             </div>
@@ -173,7 +180,7 @@ foreach ($ordersResult['orders'] as $order):
                 <a href="invoice.php?id=<?= $orderId ?>" target="_blank" class="h-7 px-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-[11px] font-bold flex items-center gap-1 active:scale-95 transition cursor-pointer" title="মেমো">
                     <i class="fa-solid fa-receipt text-[10px]"></i>
                 </a>
-                <button type="button" data-action="delete" data-order-id="<?= $orderId ?>" class="h-7 w-7 rounded-lg hover:bg-rose-50 text-slate-400 hover:text-rose-600 flex items-center justify-center transition active:scale-95 cursor-pointer" title="ডিলিট">
+                <button type="button" data-action="delete" data-order-id="<?= $orderId ?>" onclick="event.stopPropagation(); window.OrdersHub?.ActionsManager?.openConfirmModal && window.OrdersHub.ActionsManager.openConfirmModal({ message: 'Delete <?= $orderNumber ?>? This action cannot be undone.', confirmLabel: 'Delete Order', onConfirm: () => window.OrdersHub.ActionsManager.deleteSingleOrder(<?= $orderId ?>, this) });" class="h-7 w-7 rounded-lg hover:bg-rose-50 text-slate-400 hover:text-rose-600 flex items-center justify-center transition active:scale-95 cursor-pointer" title="ডিলিট">
                     <i class="fa-solid fa-trash text-[10px]"></i>
                 </button>
             </div>

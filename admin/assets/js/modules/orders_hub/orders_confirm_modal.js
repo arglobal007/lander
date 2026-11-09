@@ -50,46 +50,53 @@
                 return;
             }
 
+            // Clean up any preexisting status menus
+            document.querySelectorAll('.status-picker-menu, .status-picker-backdrop').forEach(el => el.remove());
+
+            const backdrop = document.createElement('div');
+            backdrop.className = 'status-picker-backdrop fixed inset-0 z-40 bg-black/20 backdrop-blur-[0.5px] transition-opacity';
+
             const menu = document.createElement('div'), rect = button.getBoundingClientRect();
-            menu.className = 'fixed z-50 w-52 rounded-2xl border border-slate-200 bg-white py-2 shadow-xl text-sm text-slate-700 divide-y divide-slate-100';
+            menu.className = 'status-picker-menu fixed z-50 w-56 rounded-2xl border border-slate-200 bg-white py-2 shadow-2xl text-sm text-slate-700 divide-y divide-slate-100';
+
+            const cleanup = () => {
+                backdrop.remove();
+                menu.remove();
+            };
+            backdrop.onclick = (e) => { e.stopPropagation(); cleanup(); };
 
             const header = document.createElement('div');
-            header.className = 'px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 bg-slate-50';
-            header.textContent = 'ম্যানুয়াল স্ট্যাটাস পরিবর্তন';
+            header.className = 'px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400 bg-slate-50 flex items-center justify-between';
+            header.innerHTML = '<span>ম্যানুয়াল স্ট্যাটাস পরিবর্তন</span><i class="fa-solid fa-xmark text-slate-400 hover:text-slate-600 text-xs cursor-pointer"></i>';
+            header.querySelector('i')?.addEventListener('click', () => cleanup());
             menu.appendChild(header);
 
             const listDiv = document.createElement('div');
-            listDiv.className = 'py-1';
+            listDiv.className = 'py-1 max-h-72 overflow-y-auto';
 
             Object.entries(state?.statusMap || {}).forEach(([key, meta]) => {
                 if (key === 'all' || meta.manual === false) return;
                 const item = document.createElement('button');
                 item.type = 'button';
-                item.className = 'flex items-center justify-between w-full px-4 py-2 text-left hover:bg-slate-50 text-xs font-semibold transition cursor-pointer';
-                item.innerHTML = `<span>${meta.label || key}</span> <span class="w-2 h-2 rounded-full ${meta.badge?.includes('amber') ? 'bg-amber-500' : (meta.badge?.includes('indigo') ? 'bg-indigo-500' : (meta.badge?.includes('orange') ? 'bg-orange-500' : 'bg-rose-500'))}"></span>`;
-                item.addEventListener('click', async () => {
+                item.className = 'flex items-center justify-between w-full px-4 py-2 text-left hover:bg-slate-50 active:bg-orange-50 text-xs font-semibold transition cursor-pointer';
+                item.innerHTML = `<span>${meta.label || key}</span> <span class="w-2.5 h-2.5 rounded-full ${meta.badge?.includes('amber') ? 'bg-amber-500' : (meta.badge?.includes('indigo') ? 'bg-indigo-500' : (meta.badge?.includes('orange') ? 'bg-orange-500' : (meta.badge?.includes('emerald') ? 'bg-emerald-500' : 'bg-rose-500')))}"></span>`;
+                item.onclick = (e) => {
+                    e.stopPropagation();
                     cleanup();
                     onStatusSelect?.(key);
-                });
+                };
                 listDiv.appendChild(item);
             });
             menu.appendChild(listDiv);
 
-            const menuWidth = 208;
-            menu.style.top = `${(rect.bottom + 240 > window.innerHeight) ? Math.max(12, rect.top - 210) : (rect.bottom + 6)}px`;
-            menu.style.left = `${Math.max(12, Math.min(rect.left, window.innerWidth - menuWidth - 12))}px`;
+            const menuWidth = 224;
+            const topPos = (rect.bottom + 260 > window.innerHeight) ? Math.max(12, rect.top - 250) : (rect.bottom + 6);
+            const leftPos = Math.max(12, Math.min(rect.left, window.innerWidth - menuWidth - 12));
+            menu.style.top = `${topPos}px`;
+            menu.style.left = `${leftPos}px`;
 
-            const cleanup = () => {
-                if (document.body.contains(menu)) document.body.removeChild(menu);
-                document.removeEventListener('click', onClickOutside);
-                document.removeEventListener('pointerdown', onClickOutside);
-            };
-            const onClickOutside = e => { if (!menu.contains(e.target)) cleanup(); };
+            document.body.appendChild(backdrop);
             document.body.appendChild(menu);
-            setTimeout(() => {
-                document.addEventListener('click', onClickOutside);
-                document.addEventListener('pointerdown', onClickOutside);
-            }, 0);
         }
     };
 

@@ -75,6 +75,8 @@
                     const card = document.createElement('div');
                     card.className = 'bg-white p-3.5 rounded-2xl border border-slate-200/90 shadow-2xs space-y-2.5 transition-all hover:shadow-xs';
                     card.dataset.orderId = order.id;
+                    const copyText = (order.copy_text || `${order.customer_name || ''}\n${order.customer_phone || ''}\n${order.clean_address || order.shipping_address || order.address || ''}\n${order.product_summary || ''}\nCOD: ${order.total_amount || ''}`).trim();
+                    card.dataset.copy = copyText;
 
                 const isCourierLocked = Boolean(order.consignment_id && ['courier', 'shipped', 'assigned_for_delivery', 'delivered', 'returned', 'return_received'].includes((order.status || '').toLowerCase()));
                 const statusMeta = TableRenderer?.getStatusMeta ? TableRenderer.getStatusMeta(order.status) : { label: order.status, badge: 'bg-amber-50 text-amber-800 border-amber-200' };
