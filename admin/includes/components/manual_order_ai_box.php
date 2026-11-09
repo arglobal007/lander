@@ -19,20 +19,20 @@ declare(strict_types=1);
             </div>
         </div>
         <div class="flex items-center gap-2">
-            <button type="button" onclick="pasteAdminMoFromClipboard()" class="px-3 py-1.5 sm:px-2.5 sm:py-1 rounded-xl bg-white hover:bg-orange-50 text-slate-800 hover:text-orange-700 font-bold border border-slate-200 transition flex items-center gap-1.5 text-xs sm:text-[11px] shadow-xs cursor-pointer active:scale-95" title="ক্লিপবোর্ড থেকে পেস্ট">
-                <i class="fa-regular fa-clipboard text-orange-500"></i> পেস্ট
+            <button type="button" onclick="pasteAdminMoFromClipboard()" class="min-h-[38px] sm:min-h-[32px] px-3.5 py-1.5 sm:px-2.5 sm:py-1 rounded-xl bg-white hover:bg-orange-50 text-slate-800 hover:text-orange-700 font-extrabold border border-slate-200 transition flex items-center gap-1.5 text-xs sm:text-[11px] shadow-xs cursor-pointer active:scale-95" title="ক্লিপবোর্ড থেকে পেস্ট">
+                <i class="fa-regular fa-clipboard text-orange-500 text-sm sm:text-xs"></i> পেস্ট
             </button>
-            <button type="button" onclick="triggerAdminMoAiParse()" class="px-3 py-1.5 sm:px-2.5 sm:py-1 rounded-xl bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 text-white font-extrabold transition flex items-center gap-1.5 text-xs sm:text-[11px] shadow-xs cursor-pointer active:scale-95">
-                <i class="fa-solid fa-bolt"></i> অটো-পার্স
+            <button type="button" onclick="triggerAdminMoAiParse()" class="min-h-[38px] sm:min-h-[32px] px-3.5 py-1.5 sm:px-2.5 sm:py-1 rounded-xl bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 text-white font-extrabold transition flex items-center gap-1.5 text-xs sm:text-[11px] shadow-xs cursor-pointer active:scale-95">
+                <i class="fa-solid fa-bolt text-sm sm:text-xs"></i> অটো-পার্স
             </button>
-            <button type="button" onclick="clearAdminMoAiBox()" class="px-2.5 py-1.5 rounded-xl text-slate-400 hover:text-rose-600 text-xs font-bold cursor-pointer" title="মুছুন">
+            <button type="button" onclick="clearAdminMoAiBox()" class="min-h-[38px] sm:min-h-[32px] px-2.5 py-1.5 rounded-xl text-slate-400 hover:text-rose-600 text-xs font-bold cursor-pointer" title="মুছুন">
                 <i class="fa-solid fa-eraser"></i>
             </button>
         </div>
     </div>
 
     <label for="adminMoAiInput" class="sr-only">কাস্টমারের পুরো মেসেজ পেস্ট করুন</label>
-    <textarea id="adminMoAiInput" rows="3" aria-label="কাস্টমারের পুরো মেসেজ পেস্ট করুন" class="w-full text-sm sm:text-xs font-mono bg-white border border-orange-200 rounded-xl p-3 focus:ring-2 focus:ring-orange-400 focus:outline-none shadow-inner placeholder-slate-400 leading-relaxed" placeholder="কাস্টমারের পুরো মেসেজ (নাম, ফোন, ঠিকানা, প্রোডাক্ট, টাকা) এখানে পেস্ট করুন..."></textarea>
+    <textarea id="adminMoAiInput" rows="3" aria-label="কাস্টমারের পুরো মেসেজ পেস্ট করুন" class="w-full text-base sm:text-xs font-mono bg-white border border-orange-200 rounded-xl p-3 focus:ring-2 focus:ring-orange-400 focus:outline-none shadow-inner placeholder-slate-400 leading-relaxed" placeholder="কাস্টমারের পুরো মেসেজ (নাম, ফোন, ঠিকানা, প্রোডাক্ট, টাকা) এখানে পেস্ট করুন..."></textarea>
 
     <!-- Real-time AI Status Radar Badges (Thumb-friendly & High-contrast) -->
     <div id="adminMoAiRadar" class="flex flex-wrap items-center gap-1.5 sm:gap-2 pt-0.5 text-xs sm:text-[11px]">

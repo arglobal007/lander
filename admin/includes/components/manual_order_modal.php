@@ -84,6 +84,13 @@ if ($scopedEmpId > 0) {
             <!-- Branch, Landing Page, Facebook Page, Employee & Status -->
             <?php
             $activeBranchId = (int)($_SESSION['branch_id'] ?? 0);
+            if ($activeBranchId === 0 && function_exists('baby_katha_current_admin')) {
+                $curAdm = baby_katha_current_admin();
+                $activeBranchId = (int)($curAdm['branch_id'] ?? 0);
+            }
+            if ($activeBranchId === 0 && !empty($_SESSION['employee_data']['branch_id'])) {
+                $activeBranchId = (int)$_SESSION['employee_data']['branch_id'];
+            }
             $activeEmpId = (int)($_SESSION['employee_id'] ?? 0);
             ?>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
@@ -97,7 +104,7 @@ if ($scopedEmpId > 0) {
                         <option value="0">প্রধান শাখা (Main)</option>
                         <?php else: foreach ($adminBranches as $b): 
                             $bId = (int)$b['id'];
-                            $isBranchSelected = ($activeBranchId > 0) ? ($bId === $activeBranchId) : (!empty($b['is_default']) || ($moTenantId === 2 && str_contains(strtolower((string)$b['branch_code']), 'dhaka')));
+                            $isBranchSelected = ($activeBranchId > 0) ? ($bId === $activeBranchId) : !empty($b['is_default']);
                         ?>
                         <option value="<?= $bId ?>" <?= (count($adminBranches) === 1 || $isBranchSelected) ? 'selected' : '' ?>><?= htmlspecialchars($b['branch_name']) ?></option>
                         <?php endforeach; endif; ?>

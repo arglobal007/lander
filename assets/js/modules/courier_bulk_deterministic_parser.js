@@ -213,11 +213,16 @@
 
             const hasAmt = (extractAmount(l) !== null || extractBareAmount(l) !== null);
             if (hasAmt) {
+                if (looksLikeAddress(l)) {
+                    const amtVal = extractAmount(l) || extractBareAmount(l);
+                    if (amtVal && amount === 0) amount = amtVal;
+                    const cleanAddrLine = l.replace(MONEY_RE, '').trim().replace(/^[,\s:：ঃ\-=|]+|[,\s:：ঃ\-=|]+$/g, '');
+                    if (cleanAddrLine) addressParts.push(cleanAddr(cleanAddrLine));
+                    continue;
+                }
                 if (Helper.extractProductFromAmountLine) {
                     const ep = Helper.extractProductFromAmountLine(l, PRODUCT_LINE_RE, MONEY_RE);
-                    if (ep && !looksLikeAddress(l) && !/^\s*(?:size|সাইজ)\s*[:：ঃ=\-]/i.test(l)) {
-                        if (!product) product = ep; else noteParts.push(ep);
-                    }
+                    if (ep && !/^\s*(?:size|সাইজ)\s*[:：ঃ=\-]/i.test(l)) { if (!product) product = ep; else noteParts.push(ep); }
                 }
                 continue;
             }

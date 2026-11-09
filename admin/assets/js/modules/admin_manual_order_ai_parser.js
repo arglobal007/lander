@@ -103,6 +103,14 @@
 
     function applyParsedOrder(p, rawText) {
         if (!p) return;
+        if (!p.customer_phone && rawText) {
+            const fbPh = rawText.match(/(?:(?:\+|00)?88)?[ \-.]?0?(1[3-9]\d{8})\b/);
+            if (fbPh) p.customer_phone = '0' + fbPh[1].replace(/\D/g, '');
+        }
+        if ((!p.amount || p.amount === 0) && rawText) {
+            const fbAmt = rawText.match(/(?:৳|tk\.?|taka|টাকা|bdt|\bcod\b|মূল্য|দাম|price|total)\s*[:=-]?\s*(\d{2,7})|(\d{2,7})\s*(?:৳|tk\.?|taka|টাকা|bdt|\/-)/i);
+            if (fbAmt) p.amount = Number(fbAmt[1] || fbAmt[2]);
+        }
 
         // 1. Phone & Instant Fraud / Trust Trigger
         if (p.customer_phone) {
@@ -245,21 +253,13 @@
         // Fallback basic regex extraction
         const phMatch = text.match(/(?:(?:\+|00)?88)?[ \-.]?(01[3-9]\d{8})/);
         const amtMatch = text.match(/(?:৳|tk\.?|taka|টাকা|bdt|\bcod\b|মূল্য|দাম|price|total)\s*[:=-]?\s*(\d{2,7})|(\d{2,7})\s*(?:৳|tk\.?|taka|টাকা|bdt|\/-)/i);
-        let detectedCustName = '';
         const nameMatch = text.match(/(?:name|নাম|গ্রাহক|কাস্টমার)\s*[:：\-=]\s*([^\n,]+)/i);
-        if (nameMatch) {
-            detectedCustName = nameMatch[1].trim();
-        } else {
-            const firstLine = text.split(/\r?\n/)[0]?.trim() || '';
-            if (firstLine && firstLine.length <= 40 && !/\d/.test(firstLine)) detectedCustName = firstLine;
-        }
+        const firstLine = text.split(/\r?\n/)[0]?.trim() || '';
+        const detectedCustName = nameMatch ? nameMatch[1].trim() : (firstLine.length <= 40 && !/\d/.test(firstLine) ? firstLine : '');
 
         applyParsedOrder({
-            customer_phone: phMatch ? phMatch[1] : '',
-            customer_name: detectedCustName,
-            shipping_address: text.slice(0, 100),
-            amount: amtMatch ? Number(amtMatch[1] || amtMatch[2]) : 0,
-            quantity: 1
+            customer_phone: phMatch ? phMatch[1] : '', customer_name: detectedCustName,
+            shipping_address: text.slice(0, 100), amount: amtMatch ? Number(amtMatch[1] || amtMatch[2]) : 0, quantity: 1
         }, text);
     };
 
