@@ -63,16 +63,16 @@ class AdminDashboardService
             $pClauses = ["assigned_employee_id IN ({$teamInSql})"];
             $pRecentClauses = ["o.assigned_employee_id IN ({$teamInSql})"];
             if ($branchId > 0) {
-                $pClauses[] = "(branch_id = {$branchId} AND (assigned_employee_id IS NULL OR assigned_employee_id = 0 OR assigned_employee_id IN ({$teamInSql})))";
-                $pRecentClauses[] = "(o.branch_id = {$branchId} AND (o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0 OR o.assigned_employee_id IN ({$teamInSql})))";
+                $pClauses[] = "branch_id = {$branchId}";
+                $pRecentClauses[] = "o.branch_id = {$branchId}";
             }
             if ($storeId > 0) {
-                $pClauses[] = "(courier_store_id = '{$storeId}' AND (assigned_employee_id IS NULL OR assigned_employee_id = 0 OR assigned_employee_id IN ({$teamInSql})))";
-                $pRecentClauses[] = "(o.courier_store_id = '{$storeId}' AND (o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0 OR o.assigned_employee_id IN ({$teamInSql})))";
+                $pClauses[] = "courier_store_id = '{$storeId}'";
+                $pRecentClauses[] = "o.courier_store_id = '{$storeId}'";
             }
             if ($fbInSql !== '') {
-                $pClauses[] = "(fb_page_id IN ({$fbInSql}) AND (assigned_employee_id IS NULL OR assigned_employee_id = 0 OR assigned_employee_id IN ({$teamInSql})))";
-                $pRecentClauses[] = "(o.fb_page_id IN ({$fbInSql}) AND (o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0 OR o.assigned_employee_id IN ({$teamInSql})))";
+                $pClauses[] = "fb_page_id IN ({$fbInSql})";
+                $pRecentClauses[] = "o.fb_page_id IN ({$fbInSql})";
             }
             $extraWhere = " AND (" . implode(' OR ', $pClauses) . ")";
             $extraRecentWhere = " AND (" . implode(' OR ', $pRecentClauses) . ")";
@@ -88,6 +88,41 @@ class AdminDashboardService
                 $empClauses[] = "source_landing_page_id IN ({$lpInSql})";
                 $empRecentClauses[] = "o.source_landing_page_id IN ({$lpInSql})";
             }
+
+            // Branch, Courier Store & FB Page Scoping for Branch Staff
+            $bId = (int)($adminUser['branch_id'] ?? 0);
+            $stId = (int)($adminUser['pathao_store_id'] ?? 0);
+            try {
+                $eRow = $pdo->query("SELECT branch_id, pathao_store_id, parent_employee_id FROM employees WHERE id = {$employeeId}")->fetch(PDO::FETCH_ASSOC);
+                if (!$bId && !empty($eRow['branch_id'])) $bId = (int)$eRow['branch_id'];
+                if (!$stId && !empty($eRow['pathao_store_id'])) $stId = (int)$eRow['pathao_store_id'];
+                if (!$bId && !empty($eRow['parent_employee_id'])) {
+                    $peRow = $pdo->query("SELECT branch_id, pathao_store_id FROM employees WHERE id = " . (int)$eRow['parent_employee_id'])->fetch(PDO::FETCH_ASSOC);
+                    if (!$bId && !empty($peRow['branch_id'])) $bId = (int)$peRow['branch_id'];
+                    if (!$stId && !empty($peRow['pathao_store_id'])) $stId = (int)$peRow['pathao_store_id'];
+                }
+            } catch (Throwable) {}
+
+            if ($bId > 0) {
+                $empClauses[] = "branch_id = {$bId}";
+                $empRecentClauses[] = "o.branch_id = {$bId}";
+            }
+            if ($stId > 0) {
+                $empClauses[] = "courier_store_id = '{$stId}'";
+                $empRecentClauses[] = "o.courier_store_id = '{$stId}'";
+            }
+            $empFbIds = [];
+            try {
+                require_once dirname(__DIR__, 3) . '/includes/services/manual_order_service.php';
+                $empFbs = ManualOrderService::getFbPages($pdo, $tenantId, $employeeId);
+                $empFbIds = array_column($empFbs, 'id');
+                if (!empty($empFbIds)) {
+                    $inFb = implode(',', array_map('intval', $empFbIds));
+                    $empClauses[] = "fb_page_id IN ({$inFb})";
+                    $empRecentClauses[] = "o.fb_page_id IN ({$inFb})";
+                }
+            } catch (Throwable) {}
+
             $extraWhere = " AND (" . implode(' OR ', $empClauses) . ")";
             $extraRecentWhere = " AND (" . implode(' OR ', $empRecentClauses) . ")";
         }
@@ -98,7 +133,7 @@ class AdminDashboardService
             if ($isPartner) {
                 $landingCount = !empty($fbIds) ? count($fbIds) : 0;
             } elseif (!empty($adminUser['is_employee']) && $employeeId > 0 && empty($adminUser['is_owner']) && !in_array(strtolower((string)($adminUser['role'] ?? '')), ['owner', 'co_owner', 'super_admin', 'admin', 'general_manager'], true)) {
-                $landingCount = count($lpIds);
+                $landingCount = !empty($lpIds) ? count($lpIds) : (!empty($empFbIds) ? count($empFbIds) : 0);
             } elseif ($tenantId > 1) {
                 $stmtLp = $pdo->prepare("SELECT COUNT(*) FROM landing_pages WHERE tenant_id = ?");
                 $stmtLp->execute([$tenantId]);

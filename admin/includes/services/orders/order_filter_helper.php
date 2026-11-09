@@ -19,6 +19,8 @@ if (!function_exists('lander_orders_scope')) {
         $limitedRoles = ['order_manager', 'ops_manager', 'ops_agent', 'fulfillment_agent', 'tele_sales'];
         $restricted = in_array($role, $limitedRoles, true) && !$isPartner;
 
+        $activeTenantId = !empty($adminUser['tenant_id']) ? (int)$adminUser['tenant_id'] : (function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1);
+
         $scope = [
             'restricted' => $restricted,
             'role' => $role,
@@ -27,6 +29,7 @@ if (!function_exists('lander_orders_scope')) {
             'warning' => null,
             'is_admin' => !$restricted,
             'is_partner' => $isPartner,
+            'tenant_id' => $activeTenantId,
         ];
 
         if ($isPartner) {
@@ -41,6 +44,13 @@ if (!function_exists('lander_orders_scope')) {
             $branchId = (int)($adminUser['branch_id'] ?? 0);
             $storeId = (int)($adminUser['pathao_store_id'] ?? 0);
             $tenantId = (int)($adminUser['tenant_id'] ?? 1);
+            if ($branchId <= 0 || $storeId <= 0) {
+                $pBranch = BranchStaffService::getPartnerBranch($pdo, $partnerId);
+                if ($pBranch) {
+                    if ($branchId <= 0) $branchId = (int)($pBranch['id'] ?? 0);
+                    if ($storeId <= 0) $storeId = (int)($pBranch['pathao_store_id'] ?? 0);
+                }
+            }
             $allowedFbs = EmployeePageAssignmentService::getPartnerAllowedFbPages($pdo, $partnerId, $tenantId);
             $fbIds = array_column($allowedFbs, 'id');
 
@@ -57,16 +67,22 @@ if (!function_exists('lander_orders_scope')) {
             return $scope;
         }
 
-        $email = trim((string)($adminUser['email'] ?? ''));
-        if ($email === '') {
-            $scope['warning'] = 'Admin profile is missing an email address. Please update your account to unlock order access.';
-            return $scope;
+        $activeTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : (int)($adminUser['tenant_id'] ?? 1);
+        $employee = null;
+        if (!empty($adminUser['employee_id'])) {
+            $employee = $pdo->query("SELECT id, branch_id, pathao_store_id, parent_employee_id FROM employees WHERE id = " . (int)$adminUser['employee_id'])->fetch(PDO::FETCH_ASSOC) ?: null;
         }
-
-        $activeTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
-        $employeeStmt = $pdo->prepare('SELECT id FROM employees WHERE email = :email AND tenant_id = :tid LIMIT 1');
-        $employeeStmt->execute(['email' => $email, 'tid' => $activeTenantId]);
-        $employee = $employeeStmt->fetch(PDO::FETCH_ASSOC) ?: null;
+        if (!$employee && !empty($adminUser['id']) && !empty($adminUser['is_employee'])) {
+            $employee = $pdo->query("SELECT id, branch_id, pathao_store_id, parent_employee_id FROM employees WHERE id = " . (int)$adminUser['id'])->fetch(PDO::FETCH_ASSOC) ?: null;
+        }
+        if (!$employee) {
+            $email = trim((string)($adminUser['email'] ?? ''));
+            if ($email !== '') {
+                $employeeStmt = $pdo->prepare('SELECT id, branch_id, pathao_store_id, parent_employee_id FROM employees WHERE email = :email LIMIT 1');
+                $employeeStmt->execute(['email' => $email]);
+                $employee = $employeeStmt->fetch(PDO::FETCH_ASSOC) ?: null;
+            }
+        }
 
         if (!$employee) {
             $scope['warning'] = 'No employee profile linked.';
@@ -74,6 +90,21 @@ if (!function_exists('lander_orders_scope')) {
         }
 
         $scope['employee_id'] = (int)$employee['id'];
+        $bId = (int)($employee['branch_id'] ?? ($adminUser['branch_id'] ?? 0));
+        $stId = (int)($employee['pathao_store_id'] ?? ($adminUser['pathao_store_id'] ?? 0));
+        if (!$bId && !empty($employee['parent_employee_id'])) {
+            $pe = $pdo->query("SELECT branch_id, pathao_store_id FROM employees WHERE id = " . (int)$employee['parent_employee_id'])->fetch(PDO::FETCH_ASSOC);
+            $bId = (int)($pe['branch_id'] ?? 0);
+            $stId = (int)($pe['pathao_store_id'] ?? 0);
+        }
+        $scope['branch_id'] = $bId;
+        $scope['store_id'] = $stId;
+
+        try {
+            require_once dirname(__DIR__, 4) . '/includes/services/manual_order_service.php';
+            $fbs = ManualOrderService::getFbPages($pdo, $activeTenantId, $scope['employee_id']);
+            $scope['fb_page_ids'] = array_column($fbs, 'id');
+        } catch (Throwable) { $scope['fb_page_ids'] = []; }
 
         $landingStmt = $pdo->prepare('SELECT lpa.landing_page_id FROM landing_page_assignments lpa JOIN landing_pages lp ON lp.id = lpa.landing_page_id WHERE lpa.employee_id = :employee_id AND lp.tenant_id = :tid');
         $landingStmt->execute(['employee_id' => $scope['employee_id'], 'tid' => $activeTenantId]);

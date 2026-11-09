@@ -184,13 +184,13 @@ if (!function_exists('lander_orders_build_where_clause')) {
 
             $pClauses = ["o.assigned_employee_id IN ({$teamIds})"];
             if ($pBranchId > 0) {
-                $pClauses[] = "(o.branch_id = {$pBranchId} AND (o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0 OR o.assigned_employee_id IN ({$teamIds})))";
+                $pClauses[] = "o.branch_id = {$pBranchId}";
             }
             if ($pStoreId > 0) {
-                $pClauses[] = "(o.courier_store_id = '{$pStoreId}' AND (o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0 OR o.assigned_employee_id IN ({$teamIds})))";
+                $pClauses[] = "o.courier_store_id = '{$pStoreId}'";
             }
             if ($pFbIds !== '') {
-                $pClauses[] = "(o.fb_page_id IN ({$pFbIds}) AND (o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0 OR o.assigned_employee_id IN ({$teamIds})))";
+                $pClauses[] = "o.fb_page_id IN ({$pFbIds})";
             }
             $clauses[] = '(' . implode(' OR ', $pClauses) . ')';
         }
@@ -198,21 +198,28 @@ if (!function_exists('lander_orders_build_where_clause')) {
         if (!empty($scope['restricted'])) {
             $empId = (int)($scope['employee_id'] ?? 0);
             $assignedLandingPages = $scope['landing_page_ids'] ?? [];
-            if (empty($assignedLandingPages)) {
-                $clauses[] = '(o.assigned_employee_id = :scope_emp_id OR EXISTS (SELECT 1 FROM order_assignments oa_r WHERE oa_r.order_id = o.id AND oa_r.employee_id = :scope_emp_id_2))';
-                $params['scope_emp_id'] = $empId;
-                $params['scope_emp_id_2'] = $empId;
-            } else {
+            $bId = (int)($scope['branch_id'] ?? 0);
+            $stId = (int)($scope['store_id'] ?? 0);
+            $fbIds = !empty($scope['fb_page_ids']) ? implode(',', array_map('intval', $scope['fb_page_ids'])) : '';
+
+            $rClauses = ["o.assigned_employee_id = :scope_emp_id", "EXISTS (SELECT 1 FROM order_assignments oa_r WHERE oa_r.order_id = o.id AND oa_r.employee_id = :scope_emp_id_2)"];
+            if ($bId > 0) $rClauses[] = "o.branch_id = {$bId}";
+            if ($stId > 0) $rClauses[] = "o.courier_store_id = '{$stId}'";
+            if ($fbIds !== '') $rClauses[] = "o.fb_page_id IN ({$fbIds})";
+
+            if (!empty($assignedLandingPages)) {
                 $placeholders = [];
                 foreach ($assignedLandingPages as $index => $landingId) {
                     $key = 'scope_landing_' . $index;
                     $placeholders[] = ':' . $key;
                     $params[$key] = (int)$landingId;
                 }
-                $clauses[] = '(o.assigned_employee_id = :scope_emp_id OR EXISTS (SELECT 1 FROM order_assignments oa_r WHERE oa_r.order_id = o.id AND oa_r.employee_id = :scope_emp_id_2) OR COALESCE(lp.id, lp_fallback.id) IN (' . implode(',', $placeholders) . '))';
-                $params['scope_emp_id'] = $empId;
-                $params['scope_emp_id_2'] = $empId;
+                $rClauses[] = "COALESCE(lp.id, lp_fallback.id) IN (" . implode(',', $placeholders) . ")";
             }
+
+            $clauses[] = '(' . implode(' OR ', $rClauses) . ')';
+            $params['scope_emp_id'] = $empId;
+            $params['scope_emp_id_2'] = $empId;
         }
 
         return $clauses === [] ? '' : 'WHERE ' . implode(' AND ', $clauses);
