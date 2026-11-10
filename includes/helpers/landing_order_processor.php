@@ -104,14 +104,14 @@ class LandingOrderProcessor
                 $tenantId = $assignment['tenant_id'];
                 $assignedEmployeeId = $assignment['assigned_employee_id'];
 
-                // Lifetime Debounce & Idempotency Guard (Anti Double-Tap Shield)
+                // Lifetime Debounce & Idempotency Guard (Anti Double-Tap Shield - 5 mins)
                 require_once __DIR__ . '/../services/order_submission_guard.php';
                 $recentDuplicate = OrderSubmissionGuard::findRecentDuplicate(
                     $pdo,
                     $tenantId,
                     $phoneDigits,
                     (float)$total,
-                    90
+                    300
                 );
                 if ($recentDuplicate !== null) {
                     LandingOrderPostProcessor::completeThankYouRedirect([

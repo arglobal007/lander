@@ -37,7 +37,7 @@ if ($scopedEmpId > 0) {
 ?>
 <!-- Admin Manual Order Modal (FAANG Ergonomic Mobile Sizing) -->
 <style>body[data-modal-open="true"] #vipMobileBottomNav, body[data-modal-open="true"] nav.fixed.bottom-0 { display: none !important; pointer-events: none !important; }</style>
-<div id="adminManualOrderModal" class="fixed inset-0 z-[100005] flex items-center justify-center p-2 sm:p-4 pb-4 sm:pb-4 bg-slate-900/85 backdrop-blur-xs hidden overscroll-contain" onclick="if (event.target === this) closeAdminManualOrderModal();" style="z-index: 100005 !important;">
+<div id="adminManualOrderModal" class="fixed inset-0 z-[80] z-[100005] flex items-center justify-center p-2 sm:p-4 pb-4 sm:pb-4 bg-slate-900/85 backdrop-blur-xs hidden overscroll-contain" onclick="if (event.target === this) closeAdminManualOrderModal();" style="z-index: 100005 !important;">
     <div class="bg-white rounded-2xl sm:rounded-3xl max-w-xl w-full shadow-2xl border border-gray-100 overflow-hidden flex flex-col" style="max-height: calc(100dvh - 24px) !important; max-height: calc(100vh - 24px) !important; height: auto !important;">
         <!-- Header -->
         <div class="px-4 sm:px-5 py-3 sm:py-3.5 bg-gradient-to-r from-orange-500 to-amber-600 text-white flex items-center justify-between shrink-0">

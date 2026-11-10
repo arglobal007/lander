@@ -1,3 +1,91 @@
+## [3.931.0] - 2026-11-11
+
+### Production Operational Diagnostic, Collation Crash Elimination & Multi-Portal Resilience (Phase 668)
+- **Abandoned Cart Collation Crash Elimination (`includes/services/abandoned_cart_service.php`)**:
+  - Eliminated `NULLIF(?, '')` from the SQL update statement that caused 74 fatal crashes (`SQLSTATE[HY000]: General error: 1267 Illegal mix of collations`) due to collation disparity between table storage (`utf8mb4_unicode_ci`) and parameter coercion.
+  - Switched to bulletproof in-memory PHP coalescing before query execution, ensuring 100% database-agnostic safety.
+  - Live verified on production: `api_track_cart.php` returns HTTP 200 with `action: updated` and zero database errors.
+- **Partner Portal Restoration (`partner/pnl.php`, `partner/products.php`)**:
+  - Synchronized and deployed updated partner console files calling modernized service methods (`getSettlements()`, `getBranchInventory()`), permanently curing the HTTP 500 white screens.
+  - Live verified on Hostinger: settlements query and 39-item catalog query render smoothly.
+- **Landing Order Sync Parameter Integrity (`includes/services/landing_order_sync_service.php`)**:
+  - Converted positional placeholders to named PDO parameters (`:target_id`, `:tenant_id`, `:lp_id`, `:fn`) on line 199, eliminating `SQLSTATE[HY093]: Invalid parameter number` during employee landing page unassignments.
+- **Meta Conversions API (CAPI) Error Transparency (`tracking/capi.php`)**:
+  - Fixed dispatch logger to distinguish between HTTP 2xx success and HTTP 400 client/auth errors.
+  - Logged complete Meta error responses (`capi.dispatch.error`) and returned proper HTTP error codes instead of falsely masking failures as `capi.dispatch.success`.
+- **Order Submission Guard & Double-Click Idempotency Shield (`order_submission_guard.php`, `checkout_calculator.js`)**:
+  - Expanded debounce idempotency window from 90s to 300s (5 minutes) across `landing_order_processor.php` and `order_submission_service.php` to prevent duplicate orders when shoppers hit the browser back button.
+  - Added capturing-phase click lock and `pointer-events-none` state to `#submit-order-btn` in `checkout_calculator.js`.
+- **Admin Employee Role Foreign Key Protection (`employee_admin_service.php`, `employee_admin_query_helper.php`)**:
+  - Extracted `EmployeeAdminQueryHelper` (96 lines) to preserve FAANG Rule 3 (< 300 lines limit for both files).
+  - Implemented `ensureSafeRoleId` fallback guard preventing `SQLSTATE[23000]: Integrity constraint violation: 1452` foreign key failures.
+- **Rule 3 & Invariant Compliance**:
+  - All modified files strictly comply with the 200–300 lines limit.
+  - Deployed 17 files cleanly to Hostinger production.
+
+## [3.930.0] - 2026-11-10
+
+### Full Partner Console Admin Theme Overhaul (Amber, Orange & Crisp Light) (Phase 667)
+- **Design & Theme Preservation (Rule 4 Aligned)**:
+  - Eliminated rogue dark cyberpunk palette (`#0b1120`, `#0f172a`, `emerald-950`) across all Partner Console pages (`partner/*`).
+  - Unified the entire Partner experience with KhajuraBazar / Misty Rani Shop's signature light Admin design system:
+    - **Header & Navbar (`partner_header.php`, `partner_nav.php`)**: Vibrant warm Amber/Orange gradient (`bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600`), pure white active nav items, branch & store pill badges, high-contrast user profile badge.
+    - **Background**: Soft airy stone (`bg-stone-50` / `#fafaf9`) with Inter, Noto Sans Bengali, and Hind Siliguri typography.
+    - **Cards & Data Tables**: Pure white cards (`bg-white border border-stone-200 shadow-xs`), stone headers (`bg-stone-50 text-slate-600 font-bold uppercase`), smooth hover highlight (`hover:bg-amber-50/40`).
+    - **Customer Order Detail Modal (`partner_order_modal.php`)**: Clean white floating card, amber icon header, golden items summary banner, crisp white inputs, amber gradient confirm button (`from-amber-500 to-orange-600`).
+    - **Sub-Staff Permissions Modal (`partner_staff_modal.php`)**: Elegant white container, stone delegation containers, amber checkboxes, amber gradient save button.
+    - **Orders Hub (`orders.php`)**: Filter pills with active amber gradient, item summary chips (`bg-amber-50 border-amber-200 text-amber-900`), address edit button.
+    - **P&L Ledger (`pnl.php`)**: Amber gradient banner, active range switcher, 4 high-contrast KPI cards, transparent financial breakdown table, settlement slips downloader.
+    - **Courier Booking Desk (`courier.php`)**: Amber/Orange gradient banner, single booking form, dual-carrier selector (Pathao OMS & Steadfast), amber submit button.
+    - **Team Management (`employees.php`)**: Amber/Orange banner, new employee creation card, staff permission delegator, active member table.
+    - **Branch Products & Inventory (`products.php`)**: Amber banner, live daily stock inward/push/shortage radar integration, product cards, restock transfer request engine.
+    - **Admin Dashboard (`admin/index.php`)**: Transformed partner welcome banner from dark indigo to warm amber/orange gradient matching the global theme.
+  - **Rule 3 Compliance**: Every single file maintained $\le 300$ lines (ranging 19 to 294 lines).
+  - **Live Verification**: Full live visual verification performed via Chrome DevTools on production (`https://mistyrani.store/partner/orders.php`, `pnl.php`, `courier.php`, `employees.php`, `products.php`).
+
+## [3.920.0] - 2026-11-10
+
+### Partner Portal Courier & Order Status Normalization (Phase 657)
+- **Status Mismatch Normalization (`partner/orders.php`)**:
+  - Fixed "ডিসপ্যাচড" filter mismatch: resolved `status = 'shipped'` to canonical `courier` status, encompassing `courier`, `in_transit`, and `assigned_for_delivery` orders (all 78 dispatched orders now display seamlessly).
+  - Added backward-compatible alias for `status=shipped` to auto-map to `courier`.
+  - Added live status pill count badges: `সব অর্ডার`, `নতুন/পেন্ডিং`, `প্রসেসিং`, `কুরিয়ারে ডিসপ্যাচড`, `ডেলিভার্ড`, `রিটার্নড`, `বাতিল`.
+  - Normalized status mutation actions: mapped `shipped` -> `courier`, `cancelled` -> `canceled` with safe whitelist validation.
+  - Upgraded table status badges with Bengali localized text and themed alert chips.
+  - Strictly Rule 3 compliant: 272 lines (< 300 lines).
+
+## [3.919.0] - 2026-11-10
+
+### Enterprise Branch Daily Inventory, Inward, Push & Shortage Radar Panopticon (Phase 656)
+- **Branch Daily Stock Radar Service (`BranchDailyStockRadarService`)**:
+  - Implemented `BranchDailyStockRadarService` with strict FAANG Rule 3 compliance (210 lines).
+  - Built `getDailyRadar`: computes daily inward pieces, pushed pieces, pushed orders, stock shortage pieces, and active sellable pieces.
+  - Built `logInwardStock`: automatically logs stock allocations to `branch_stock_logs`.
+  - Built shortage algorithm: evaluates active pending/processing order demand per SKU against dedicated branch quota or central warehouse stock, pinpointing exact piece shortages.
+- **Universal Branch Daily Stock & Push UI Deck (`partner_daily_stock_radar.php`)**:
+  - Developed responsive 4-card KPI pulse grid: Daily Inward Pieces, Daily Pushed Pieces, Daily Stock Shortage Pieces, and Available Branch Quota.
+  - Integrated 2 detail panels: itemized breakdown of products pushed to courier today, and stock shortage alerts with pending demand vs available stock.
+  - Added date filter allowing partners to review today, yesterday, or any past dispatch day.
+- **Multi-Portal Integration & Hooking**:
+  - Integrated radar into `admin/index.php` for partner admin deck.
+  - Integrated radar into `partner/products.php` for direct catalog and restock tracking.
+  - Hooked `BranchInventoryService::allocateStock` and `BranchInventoryService::approveStockTransfer` to log all inward stock automatically.
+  - Verified pre-flight gates, database queries, and line count boundaries (< 265 lines).
+
+## [3.850.0] - 2026-11-09
+
+### Landing Page Order Visibility & Self-Healing Auto-Sync Engine (Phase 621)
+- **Self-Healing Auto-Sync Engine (`landing_order_sync_service.php`)**:
+  - Restored `o.status` into order query selection, enabling real-time detection of open vs finalized orders.
+  - Fortified automated round-robin rebalancing for unworked (`new`, `pending`, `on_hold`) orders whenever landing page assignments change, while strictly preserving historical attribution on completed/courier orders.
+- **Universal Status Normalization (`pending` ≡ `new`)**:
+  - Harmonized KPI queries in `EmployeeAdminPerformanceHelper` and `ajax_get_employee_view.php` using `LOWER(o.status) IN ('pending', 'new')` and `LOWER(o.status) IN ('confirmed', 'processing', 'courier', 'shipped', 'delivered')`.
+  - Updated `$normalizeStatus` and `$statusLabels` in `ajax_get_employee_view.php` to seamlessly map database `new` status into the client modal filter, preventing zero-order filtering discrepancies.
+- **Robust Zero-Safe Fallback Joins (`order_query_repository.php` & `order_metrics_service.php`)**:
+  - Upgraded `lp_fallback` join conditions to `(o.source_landing_page_id IS NULL OR o.source_landing_page_id = 0)` ensuring orders with numeric `0` source landing page ID match their assigned landing page by filename.
+- **FAANG Modular Rule 3 Compliance**:
+  - All modified files remain strictly <= 300 lines (landing_order_sync_service.php: 141, employee_admin_performance_helper.php: 66, ajax_get_employee_view.php: 106, order_query_repository.php: 245, order_metrics_service.php: 90).
+
 ## [3.849.0] - 2026-11-08
 
 ### Enterprise Owner-Operator / Branch Manager & 50% Profit-Share Incentive Architecture (Phase 620)

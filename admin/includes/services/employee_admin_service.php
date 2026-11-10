@@ -29,6 +29,8 @@ class EmployeeAdminService
         $normNew = array_map('intval', $landingPageIds); sort($normNew);
         if ($normPrev === $normNew) return;
 
+        $removedLpIds = array_values(array_diff($prevLpIds, $landingPageIds));
+
         $pdo->prepare('DELETE FROM landing_page_assignments WHERE employee_id = :emp_id')->execute(['emp_id' => $employeeId]);
         if (!empty($landingPageIds)) {
             $ins = $pdo->prepare('INSERT INTO landing_page_assignments (employee_id, landing_page_id) VALUES (:emp_id, :lp_id)');
@@ -36,6 +38,9 @@ class EmployeeAdminService
         }
 
         require_once dirname(__DIR__, 3) . '/includes/services/landing_order_sync_service.php';
+        if (!empty($removedLpIds)) {
+            LandingOrderSyncService::unassignEmployeeFromLandingPages($pdo, $employeeId, $removedLpIds, $tenantId);
+        }
         $allAffectedLpIds = array_values(array_unique(array_merge($prevLpIds, $landingPageIds)));
         if (!empty($allAffectedLpIds)) {
             LandingOrderSyncService::syncOrdersForLandingPages($pdo, $allAffectedLpIds, $tenantId);
@@ -53,6 +58,21 @@ class EmployeeAdminService
         $val = $sel->fetchColumn();
         return $val !== false ? (int)$val : null;
     }
+    public static function ensureSafeRoleId(PDO $pdo, ?int $roleId, string $roleKey): int
+    {
+        $rid = (int)($roleId ?? 0);
+        if ($rid > 0) {
+            $stmt = $pdo->prepare("SELECT id FROM employee_roles WHERE id = ? LIMIT 1");
+            $stmt->execute([$rid]);
+            if ($stmt->fetchColumn()) return $rid;
+        }
+        if ($roleKey !== '') {
+            $resolved = self::resolveRoleId($pdo, $roleKey, '');
+            if ($resolved) return $resolved;
+        }
+        $fallback = $pdo->query("SELECT id FROM employee_roles WHERE role_key = 'order_manager' LIMIT 1")->fetchColumn();
+        return $fallback ? (int)$fallback : 1;
+    }
     // Fetch all landing pages for tenant
     public static function getLandingPages(PDO $pdo, int $tenantId): array
     {
@@ -67,57 +87,8 @@ class EmployeeAdminService
     // Fetch list of employees with assigned landing page badges
     public static function getEmployeesList(PDO $pdo, int $tenantId, ?int $partnerId = null): array
     {
-        $whereSql = "WHERE e.tenant_id = :tid";
-        $params = ['tid' => $tenantId];
-        if ($partnerId !== null && $partnerId > 0) {
-            $whereSql .= " AND e.parent_employee_id = :pid AND e.id != :pid_self AND (e.is_partner = 0 OR e.is_partner IS NULL)";
-            $params['pid'] = $partnerId;
-            $params['pid_self'] = $partnerId;
-        }
-        $sql = "SELECT e.id, e.name, e.email, e.phone, e.avatar, e.is_partner, e.profit_share_pct, e.pathao_store_id, e.branch_id, e.parent_employee_id, parent.name AS parent_partner_name, e.created_at, COALESCE(er.role_key, '') AS role,
-                       COALESCE(lp_summary.landing_page_titles, '') AS landing_page_titles
-                FROM employees AS e
-                LEFT JOIN employees AS parent ON parent.id = e.parent_employee_id
-                LEFT JOIN employee_roles AS er ON er.id = e.role_id
-                LEFT JOIN (
-                    SELECT lpa.employee_id, GROUP_CONCAT(DISTINCT COALESCE(NULLIF(lp.title, ''), lp.filename) ORDER BY COALESCE(NULLIF(lp.title, ''), lp.filename) SEPARATOR '||') AS landing_page_titles
-                    FROM landing_page_assignments AS lpa
-                    INNER JOIN landing_pages AS lp ON lp.id = lpa.landing_page_id
-                    GROUP BY lpa.employee_id
-                ) AS lp_summary ON lp_summary.employee_id = e.id
-                {$whereSql} ORDER BY e.created_at DESC";
-        try {
-            $stmt = $pdo->prepare($sql);
-            $stmt->execute($params);
-            $rows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
-
-            $result = [];
-            foreach ($rows as $r) {
-                $rawTitles = (string)($r['landing_page_titles'] ?? '');
-                $titles = $rawTitles !== '' ? array_values(array_filter(array_map('trim', explode('||', $rawTitles)))) : [];
-                $rawAvatar = (string)($r['avatar'] ?? '');
-                $avatarUrl = ($rawAvatar !== '') ? (preg_match('#^(https?:)?//#i', $rawAvatar) ? $rawAvatar : '/' . ltrim($rawAvatar, '/')) : '';
-                $result[] = [
-                    'id' => (int)$r['id'],
-                    'name' => $r['name'],
-                    'email' => $r['email'],
-                    'phone' => (string)($r['phone'] ?? ''),
-                    'avatar' => $avatarUrl,
-                    'role' => $r['role'],
-                    'is_partner' => (int)($r['is_partner'] ?? 0),
-                    'profit_share_pct' => (float)($r['profit_share_pct'] ?? 50.00),
-                    'pathao_store_id' => (int)($r['pathao_store_id'] ?? 0),
-                    'branch_id' => (int)($r['branch_id'] ?? 0),
-                    'parent_employee_id' => (int)($r['parent_employee_id'] ?? 0),
-                    'parent_partner_name' => (string)($r['parent_partner_name'] ?? ''),
-                    'created_at' => $r['created_at'],
-                    'landing_pages' => array_map(static fn($t) => ['title' => $t], $titles),
-                ];
-            }
-            return $result;
-        } catch (Throwable $e) {
-            return [];
-        }
+        require_once __DIR__ . '/employee_admin_query_helper.php';
+        return EmployeeAdminQueryHelper::getEmployeesList($pdo, $tenantId, $partnerId);
     }
     // Aggregate daily KPI performance for each employee
     public static function getEmployeesPerformance(PDO $pdo, int $tenantId): array
@@ -128,15 +99,8 @@ class EmployeeAdminService
     // Fetch active product list for tenant
     public static function getProductsList(PDO $pdo, int $tenantId): array
     {
-        try {
-            $clause = ($tenantId > 1) ? "(tenant_id = :tid OR tenant_id = 1 OR tenant_id IS NULL)" : "(tenant_id = 1 OR tenant_id IS NULL OR tenant_id = 0)";
-            $stmt = $pdo->prepare("SELECT id, name, price FROM products WHERE {$clause} AND status != 'Archived' AND deleted_at IS NULL ORDER BY name ASC");
-            $params = ($tenantId > 1) ? ['tid' => $tenantId] : [];
-            $stmt->execute($params);
-            return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
-        } catch (Throwable) {
-            return [];
-        }
+        require_once __DIR__ . '/employee_admin_query_helper.php';
+        return EmployeeAdminQueryHelper::getProductsList($pdo, $tenantId);
     }
     // Sync whitelisted products for a franchise partner
     public static function syncPartnerProducts(PDO $pdo, int $partnerEmployeeId, array $productIds, int $tenantId): void
@@ -184,9 +148,10 @@ class EmployeeAdminService
             [$brId, $pStore] = self::resolveBranchAndStore($pdo, $isP, $rawStore, $rawBranch, $parentId);
 
             $rKey = $isP ? 'partner_admin' : ($payload['role_key'] ?? 'order_manager');
+            $safeRoleId = self::ensureSafeRoleId($pdo, !empty($payload['role_id']) ? (int)$payload['role_id'] : null, $rKey);
             $phone = !empty($payload['phone']) ? trim((string)$payload['phone']) : null;
             $ins = $pdo->prepare('INSERT INTO employees (tenant_id, name, email, phone, password_hash, role_id, role_key, is_partner, profit_share_pct, pathao_store_id, branch_id, parent_employee_id) VALUES (:tid, :name, :email, :phone, :pwd, :rid, :rkey, :is_p, :share, :pstore, :brid, :parent_id)');
-            $ins->execute(['tid' => $tenantId, 'name' => $payload['name'], 'email' => $payload['email'], 'phone' => $phone, 'pwd' => $payload['password_hash'], 'rid' => $payload['role_id'], 'rkey' => $rKey, 'is_p' => $isP, 'share' => $share, 'pstore' => $pStore, 'brid' => $brId, 'parent_id' => $parentId]);
+            $ins->execute(['tid' => $tenantId, 'name' => $payload['name'], 'email' => $payload['email'], 'phone' => $phone, 'pwd' => $payload['password_hash'], 'rid' => $safeRoleId, 'rkey' => $rKey, 'is_p' => $isP, 'share' => $share, 'pstore' => $pStore, 'brid' => $brId, 'parent_id' => $parentId]);
             $empId = (int)$pdo->lastInsertId();
             self::syncLandingPages($pdo, $empId, $payload['landing_page_ids'], $tenantId);
 
@@ -223,10 +188,11 @@ class EmployeeAdminService
             [$brId, $pStore] = self::resolveBranchAndStore($pdo, $isP, $rawStore, $rawBranch, $parentId);
 
             $rKey = $isP ? 'partner_admin' : ($payload['role_key'] ?? 'order_manager');
+            $safeRoleId = self::ensureSafeRoleId($pdo, !empty($payload['role_id']) ? (int)$payload['role_id'] : null, $rKey);
             $hasPhone = array_key_exists('phone', $payload);
             $phone = $hasPhone ? trim((string)$payload['phone']) : null;
 
-            $params = ['name' => $payload['name'], 'email' => $payload['email'], 'rid' => $payload['role_id'], 'rkey' => $rKey, 'is_p' => $isP, 'share' => $share, 'pstore' => $pStore, 'brid' => $brId, 'parent_id' => $parentId, 'id' => $empId, 'tid' => $tenantId];
+            $params = ['name' => $payload['name'], 'email' => $payload['email'], 'rid' => $safeRoleId, 'rkey' => $rKey, 'is_p' => $isP, 'share' => $share, 'pstore' => $pStore, 'brid' => $brId, 'parent_id' => $parentId, 'id' => $empId, 'tid' => $tenantId];
             $pwdSql = '';
             if (!empty($payload['password_hash'])) {
                 $pwdSql = ', password_hash = :pwd';
@@ -270,7 +236,6 @@ class EmployeeAdminService
         try {
             require_once dirname(__DIR__, 3) . '/includes/services/landing_order_sync_service.php';
             LandingOrderSyncService::syncOrphanedEmployeeOrders($pdo, $empId, $tenantId);
-
             $pdo->prepare('DELETE FROM landing_page_assignments WHERE employee_id = :id')->execute(['id' => $empId]);
             $pdo->prepare('DELETE FROM fb_page_assignments WHERE employee_id = :id')->execute(['id' => $empId]);
             $pdo->prepare('DELETE FROM employees WHERE id = :id AND tenant_id = :tid')->execute(['id' => $empId, 'tid' => $tenantId]);

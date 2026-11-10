@@ -140,11 +140,17 @@ if ($errno !== 0) {
     exit;
 }
 
-baby_katha_tracking_log('capi.dispatch.success', [
+$isSuccess = ($status >= 200 && $status < 300);
+baby_katha_tracking_log($isSuccess ? 'capi.dispatch.success' : 'capi.dispatch.error', [
     'level' => 'Robust',
     'pixel_id' => $pixelId,
     'event_id' => $eventId,
     'status' => $status,
+    'response' => $responseBody,
 ]);
 
-echo $responseBody !== false ? $responseBody : json_encode(['status' => 'ok']);
+if (!$isSuccess) {
+    http_response_code($status > 0 ? $status : 502);
+}
+
+echo $responseBody !== false ? $responseBody : json_encode(['status' => $isSuccess ? 'ok' : 'error']);

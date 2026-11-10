@@ -28,7 +28,7 @@ class LandingOrderSyncService
         $resolvedCount = 0;
 
         try {
-            $stmt = $pdo->prepare("SELECT o.id, o.assigned_employee_id, o.source_landing_page_id, o.source_filename 
+            $stmt = $pdo->prepare("SELECT o.id, o.status, o.assigned_employee_id, o.source_landing_page_id, o.source_filename, o.order_source_type 
                                    FROM orders o 
                                    WHERE o.tenant_id = ? 
                                      AND o.deleted_at IS NULL
@@ -73,14 +73,18 @@ class LandingOrderSyncService
                 }
 
                 $activeStaff = ($lpId > 0 && isset($lpStaffMap[$lpId])) ? $lpStaffMap[$lpId] : [];
-
                 $st = strtolower((string)($ord['status'] ?? ''));
-                $isOpen = in_array($st, ['new', 'pending', 'on_hold'], true);
+                $srcType = strtolower((string)($ord['order_source_type'] ?? ''));
 
+                // Invariant: Never steal manual entries or already confirmed/processing orders!
+                if ($srcType === 'manual' || $srcType === 'fb' || $srcType === 'facebook') {
+                    continue;
+                }
+                if ($curEmpId > 0 && !in_array($st, ['new', 'pending'], true)) {
+                    continue;
+                }
                 if ($curEmpId > 0 && in_array($curEmpId, $activeStaff, true)) {
-                    if (!$isOpen || count($activeStaff) <= 1) {
-                        continue;
-                    }
+                    continue;
                 }
 
                 if ($curEmpId === $ownerAdminId && empty($activeStaff)) {
@@ -131,5 +135,81 @@ class LandingOrderSyncService
     public static function syncOrphanedEmployeeOrders(PDO $pdo, int $employeeId, int $tenantId = 2): int
     {
         return self::syncAllStoreOrphans($pdo, $tenantId);
+    }
+
+    /**
+     * Instantly purge assignments and reassign active orders when an employee is unassigned from landing pages.
+     */
+    public static function unassignEmployeeFromLandingPages(PDO $pdo, int $employeeId, array $removedLpIds, int $tenantId = 2): void
+    {
+        if (empty($removedLpIds)) return;
+        require_once dirname(__DIR__) . '/helpers/landing_order_assignment_helper.php';
+        $ownerAdminId = LandingOrderAssignmentHelper::getTenantOwnerEmployeeId($pdo, $tenantId);
+
+        $ph = implode(',', array_fill(0, count($removedLpIds), '?'));
+        
+        // 1. Delete order_assignments for this employee on all orders of these unassigned landing pages
+        $delSql = "DELETE oa FROM order_assignments oa 
+                   INNER JOIN orders o ON o.id = oa.order_id 
+                   LEFT JOIN landing_pages lp ON lp.id = o.source_landing_page_id
+                   LEFT JOIN landing_pages lp_fb ON (
+                       (o.source_landing_page_id IS NULL OR o.source_landing_page_id = 0) 
+                       AND o.source_filename IS NOT NULL AND o.source_filename != '' 
+                       AND lp_fb.filename = o.source_filename AND lp_fb.tenant_id = o.tenant_id
+                   )
+                   WHERE oa.employee_id = ? 
+                     AND o.tenant_id = ? 
+                     AND (o.source_landing_page_id IN ($ph) OR lp.id IN ($ph) OR lp_fb.id IN ($ph))";
+        $pdo->prepare($delSql)->execute(array_merge([$employeeId, $tenantId], $removedLpIds, $removedLpIds, $removedLpIds));
+
+        // 2. Active staff map for these removed landing pages (excluding the unassigned employee)
+        $lpStaffMap = [];
+        $staffStmt = $pdo->prepare("SELECT lpa.landing_page_id, lpa.employee_id 
+                                    FROM landing_page_assignments lpa 
+                                    JOIN employees e ON e.id = lpa.employee_id 
+                                    WHERE lpa.landing_page_id IN ($ph) AND e.is_active = 1 AND e.id != ?
+                                    ORDER BY lpa.id ASC");
+        $staffStmt->execute(array_merge($removedLpIds, [$employeeId]));
+        foreach ($staffStmt->fetchAll(PDO::FETCH_ASSOC) as $sRow) {
+            $lpStaffMap[(int)$sRow['landing_page_id']][] = (int)$sRow['employee_id'];
+        }
+
+        $fnStmt = $pdo->prepare("SELECT id, filename FROM landing_pages WHERE tenant_id = ? AND id IN ($ph)");
+        $fnStmt->execute(array_merge([$tenantId], $removedLpIds));
+        $fnMap = [];
+        foreach ($fnStmt->fetchAll(PDO::FETCH_ASSOC) as $r) {
+            $fnMap[(int)$r['id']] = trim((string)$r['filename']);
+        }
+
+        foreach ($removedLpIds as $lpId) {
+            $activeStaff = $lpStaffMap[$lpId] ?? [];
+            $targetId = !empty($activeStaff) ? $activeStaff[0] : $ownerAdminId;
+            $fn = $fnMap[$lpId] ?? '';
+            $fnClause = ($fn !== '') ? "OR ((o.source_landing_page_id IS NULL OR o.source_landing_page_id = 0) AND o.source_filename = ?)" : "";
+            $paramsUpd = ($fn !== '') ? [$targetId, $employeeId, $tenantId, $lpId, $fn] : [$targetId, $employeeId, $tenantId, $lpId];
+
+            $updSql = "UPDATE orders o 
+                       SET o.assigned_employee_id = ? 
+                       WHERE o.assigned_employee_id = ? 
+                         AND o.tenant_id = ? 
+                         AND (o.source_landing_page_id = ? {$fnClause})";
+            $pdo->prepare($updSql)->execute($paramsUpd);
+
+            if ($targetId > 0 && $targetId !== $employeeId) {
+                $oaFnClause = ($fn !== '') ? " OR ((o.source_landing_page_id IS NULL OR o.source_landing_page_id = 0) AND o.source_filename = :fn)" : "";
+                $ensureOaSql = "INSERT IGNORE INTO order_assignments (order_id, employee_id, tenant_id)
+                                SELECT o.id, o.assigned_employee_id, o.tenant_id FROM orders o 
+                                WHERE o.assigned_employee_id = :target_id AND o.tenant_id = :tenant_id 
+                                  AND (o.source_landing_page_id = :lp_id{$oaFnClause})";
+                $oaParams = [':target_id' => $targetId, ':tenant_id' => $tenantId, ':lp_id' => $lpId];
+                if ($fn !== '') {
+                    $oaParams[':fn'] = $fn;
+                }
+                $pdo->prepare($ensureOaSql)->execute($oaParams);
+            }
+        }
+
+        require_once dirname(__DIR__) . '/services/fast_transient_cache.php';
+        FastTransientCache::forgetTenant($tenantId);
     }
 }

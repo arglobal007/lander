@@ -15,6 +15,74 @@
 
 ---
 
+### Phase 668: Production Operational Diagnostic, Collation Crash Elimination & Multi-Portal Resilience (v3.931.0) [COMPLETED]
+- [x] **Abandoned Cart Collation Crash Elimination (`includes/services/abandoned_cart_service.php`)**:
+  - Eliminated `NULLIF(?, '')` from the SQL update statement that caused 74 fatal crashes (`SQLSTATE[HY000]: General error: 1267 Illegal mix of collations`).
+  - Implemented in-memory PHP coalescing before query execution. Live verified on production (HTTP 200 `action: updated`).
+- [x] **Partner Portal Restoration (`partner/pnl.php`, `partner/products.php`)**:
+  - Synchronized and deployed updated partner console files calling modernized service methods (`getSettlements()`, `getBranchInventory()`).
+  - Live verified on Hostinger: settlements query and 39-item catalog query render smoothly.
+- [x] **Landing Order Sync Parameter Integrity (`includes/services/landing_order_sync_service.php`)**:
+  - Converted positional placeholders to named PDO parameters (`:target_id`, `:tenant_id`, `:lp_id`, `:fn`) on line 199, eliminating `SQLSTATE[HY093]: Invalid parameter number`.
+- [x] **Meta Conversions API (CAPI) Error Transparency (`tracking/capi.php`)**:
+  - Fixed dispatch logger to distinguish between HTTP 2xx success and HTTP 400 client/auth errors.
+- [x] **Order Submission Guard & Double-Click Idempotency Shield (`order_submission_guard.php`, `checkout_calculator.js`)**:
+  - Expanded debounce idempotency window from 90s to 300s (5 minutes) across `landing_order_processor.php` and `order_submission_service.php`.
+  - Added capturing-phase click lock and `pointer-events-none` state to `#submit-order-btn` in `checkout_calculator.js`.
+- [x] **Admin Employee Role Foreign Key Protection (`employee_admin_service.php`, `employee_admin_query_helper.php`)**:
+  - Extracted `EmployeeAdminQueryHelper` (96 lines) to preserve FAANG Rule 3 (< 300 lines limit for both files).
+  - Implemented `ensureSafeRoleId` fallback guard preventing `SQLSTATE[23000]: Integrity constraint violation: 1452` foreign key failures.
+- [x] **Live Deployment & Verification**:
+  - Deployed 17 updated files to Hostinger live server. Verified zero errors in live logs.
+
+### Phase 667: Full Partner Console Admin Theme Overhaul (Amber, Orange & Crisp Light) (v3.930.0) [COMPLETED]
+- [x] **Design & Theme Preservation (Rule 4 Aligned)**:
+  - Eliminated rogue dark cyberpunk palette (`#0b1120`, `#0f172a`, `emerald-950`) across all Partner Console pages (`partner/*`).
+  - Restyled `partner_header.php` and `partner_nav.php` with warm Amber/Orange gradient and pure white cards.
+  - Upgraded `partner_order_modal.php` and `partner_staff_modal.php` to crisp white cards with high-contrast text and amber gradient buttons.
+  - Upgraded `orders.php`, `pnl.php`, `courier.php`, `employees.php`, and `products.php` to clean light theme.
+  - Re-themed partner banner in `admin/index.php`.
+  - Verified 100% Rule 3 compliance ($\le 300$ lines) and deployed to Hostinger production.
+
+### Phase 657: Partner Portal Courier & Order Status Normalization (v3.920.0) [COMPLETED]
+- [x] **Status Mismatch Normalization (`partner/orders.php`)**:
+  - Fixed "ডিসপ্যাচড" filter mismatch: resolved `status = 'shipped'` to canonical `courier` status, encompassing `courier`, `in_transit`, and `assigned_for_delivery` orders (all 78 dispatched orders now display seamlessly).
+  - Added backward-compatible alias for `status=shipped` to auto-map to `courier`.
+  - Added live status pill count badges: `সব অর্ডার`, `নতুন/পেন্ডিং`, `প্রসেসিং`, `কুরিয়ারে ডিসপ্যাচড`, `ডেলিভার্ড`, `রিটার্নড`, `বাতিল`.
+  - Normalized status mutation actions: mapped `shipped` -> `courier`, `cancelled` -> `canceled` with safe whitelist validation.
+  - Upgraded table status badges with Bengali localized text and themed alert chips.
+  - Strictly Rule 3 compliant: 272 lines (< 300 lines).
+
+### Phase 656: Enterprise Branch Daily Inventory, Inward, Push & Shortage Radar Panopticon (v3.919.0) [COMPLETED]
+- [x] **Branch Daily Stock Radar Service (`BranchDailyStockRadarService`)**:
+  - Implemented `BranchDailyStockRadarService` with strict FAANG Rule 3 compliance (210 lines).
+  - Built `getDailyRadar`: computes daily inward pieces, pushed pieces, pushed orders, stock shortage pieces, and active sellable pieces.
+  - Built `logInwardStock`: automatically logs stock allocations to `branch_stock_logs`.
+  - Built shortage algorithm: evaluates active pending/processing order demand per SKU against dedicated branch quota or central warehouse stock, pinpointing exact piece shortages.
+- [x] **Universal Branch Daily Stock & Push UI Deck (`partner_daily_stock_radar.php`)**:
+  - Developed responsive 4-card KPI pulse grid: Daily Inward Pieces, Daily Pushed Pieces, Daily Stock Shortage Pieces, and Available Branch Quota.
+  - Integrated 2 detail panels: itemized breakdown of products pushed to courier today, and stock shortage alerts with pending demand vs available stock.
+  - Added date filter allowing partners to review today, yesterday, or any past dispatch day.
+- [x] **Multi-Portal Integration & Hooking**:
+  - Integrated radar into `admin/index.php` for partner admin deck.
+  - Integrated radar into `partner/products.php` for direct catalog and restock tracking.
+  - Hooked `BranchInventoryService::allocateStock` and `BranchInventoryService::approveStockTransfer` to log all inward stock automatically.
+  - Verified pre-flight gates, database queries, and line count boundaries (< 265 lines).
+
+### Phase 621: Landing Page Order Visibility & Self-Healing Auto-Sync Engine (v3.850.0) [COMPLETED]
+- [x] **Self-Healing Auto-Sync Engine (`landing_order_sync_service.php`)**:
+  - Restored `o.status` into select query so open orders are recognized and auto-balanced.
+  - Implemented historical attribution protection on finalized orders.
+- [x] **Universal Status Synonym & KPI Alignment (`EmployeeAdminPerformanceHelper` & `ajax_get_employee_view.php`)**:
+  - Replaced isolated `pending` queries with unified `LOWER(status) IN ('pending', 'new')`.
+  - Added seamless status normalization and labels in employee view modal to eliminate "No orders match" 0-order filter bug.
+- [x] **Zero-Safe Fallback Joins (`order_query_repository.php` & `order_metrics_service.php`)**:
+  - Fixed fallback join to handle `(o.source_landing_page_id IS NULL OR o.source_landing_page_id = 0)`.
+- [x] **Production Verification & Live Testing**:
+  - Verified on Hostinger live DB: Maruf's KPI shows 46 today, 30 confirmed, 20 pending, and exactly 5 new unworked orders inside desk.
+
+---
+
 ### Phase 620: Enterprise Owner-Operator / Branch Manager & 50% Profit-Share Incentive Architecture (v3.849.0) [COMPLETED]
 - [x] **Official Designation Upgrade (employee_roles & employees.php)**:
   - Formally upgraded role title to `🏢 Branch Manager (ব্রাঞ্চ ম্যানেজার • ৫০% শেয়ার)` across DB and options.

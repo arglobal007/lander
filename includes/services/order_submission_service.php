@@ -65,14 +65,14 @@ if (!class_exists('OrderSubmissionService')) {
             $assignedEmployeeId = $assignment['assigned_employee_id'];
             $finalLandingPageId = !empty($assignment['source_landing_page_id']) ? (int)$assignment['source_landing_page_id'] : $checkoutData['source_landing_page_id'];
 
-            // Lifetime Debounce & Idempotency Guard (Anti Double-Tap Shield)
+            // Lifetime Debounce & Idempotency Guard (Anti Double-Tap Shield - 5 mins)
             require_once __DIR__ . '/order_submission_guard.php';
             $recentDuplicate = OrderSubmissionGuard::findRecentDuplicate(
                 $pdo,
                 $orderTenantId,
                 $phoneDigits,
                 (float)$checkoutData['total'],
-                90
+                300
             );
             if ($recentDuplicate !== null) {
                 return [

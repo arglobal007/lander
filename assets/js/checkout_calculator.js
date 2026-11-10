@@ -183,6 +183,18 @@
         });
 
         let isOrderSubmitting = false;
+        const sBtn = document.getElementById('submit-order-btn') || form.querySelector('button[type="submit"]');
+        const sTxt = document.getElementById('submit-btn-text');
+
+        if (sBtn) {
+            sBtn.addEventListener('click', function(e) {
+                if (isOrderSubmitting) {
+                    e.preventDefault();
+                    e.stopImmediatePropagation();
+                    return false;
+                }
+            }, true);
+        }
 
         form.addEventListener('submit', function(e) {
             if (isOrderSubmitting) {
@@ -238,11 +250,9 @@
             }
 
             isOrderSubmitting = true;
-            const sBtn = document.getElementById('submit-order-btn') || form.querySelector('button[type="submit"]');
-            const sTxt = document.getElementById('submit-btn-text');
             if (sBtn) {
                 sBtn.disabled = true;
-                sBtn.classList.add('opacity-80', 'cursor-not-allowed');
+                sBtn.classList.add('opacity-80', 'cursor-not-allowed', 'pointer-events-none');
                 if (sTxt) sTxt.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i> অর্ডার প্রসেস হচ্ছে...';
             }
         });

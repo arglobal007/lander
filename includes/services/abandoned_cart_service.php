@@ -57,22 +57,27 @@ class AbandonedCartService
         } catch (Throwable $e) {}
 
         // Upsert by session or phone for recent unrecovered cart in THIS tenant
-        $check = $pdo->prepare("SELECT id, recovery_status FROM `abandoned_checkouts` 
+        $check = $pdo->prepare("SELECT id, recovery_status, customer_name, customer_address, product_name, cart_total FROM `abandoned_checkouts` 
                                 WHERE (`session_id` = ? OR `customer_phone` = ?) AND {$tCond} AND `recovery_status` != 'recovered' 
                                 ORDER BY id DESC LIMIT 1");
         $check->execute([$sessionId, $phone]);
         $existing = $check->fetch(PDO::FETCH_ASSOC);
 
         if ($existing) {
+            $finalName = ($name !== '' && $name !== 'গ্রাহক') ? $name : ($existing['customer_name'] ?? $name);
+            $finalAddress = $address !== '' ? $address : ($existing['customer_address'] ?? '');
+            $finalProduct = $product !== '' ? $product : ($existing['product_name'] ?? '');
+            $finalTotal = $total > 0 ? $total : (float)($existing['cart_total'] ?? 0.0);
+
             $up = $pdo->prepare("UPDATE `abandoned_checkouts` SET 
-                `customer_name` = COALESCE(NULLIF(?, ''), `customer_name`),
-                `customer_address` = COALESCE(NULLIF(?, ''), `customer_address`),
-                `product_name` = COALESCE(NULLIF(?, ''), `product_name`),
-                `cart_total` = CASE WHEN ? > 0 THEN ? ELSE `cart_total` END,
+                `customer_name` = ?,
+                `customer_address` = ?,
+                `product_name` = ?,
+                `cart_total` = ?,
                 `source_url` = ?,
                 `updated_at` = NOW()
                 WHERE `id` = ? AND {$tCond}");
-            $up->execute([$name, $address, $product, $total, $total, $source, (int)$existing['id']]);
+            $up->execute([$finalName, $finalAddress, $finalProduct, $finalTotal, $source, (int)$existing['id']]);
             return ['success' => true, 'id' => (int)$existing['id'], 'action' => 'updated'];
         }
 

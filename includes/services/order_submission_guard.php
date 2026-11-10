@@ -17,7 +17,7 @@ final class OrderSubmissionGuard
      * @param int $tenantId
      * @param string $phoneDigits Clean 11-digit mobile number
      * @param float $totalAmount Total order value
-     * @param int $windowSeconds Debounce time window (default 90 seconds)
+     * @param int $windowSeconds Debounce time window (default 300 seconds / 5 mins)
      * @return array{id: int, order_number: string, status: string}|null
      */
     public static function findRecentDuplicate(
@@ -25,7 +25,7 @@ final class OrderSubmissionGuard
         int $tenantId,
         string $phoneDigits,
         float $totalAmount,
-        int $windowSeconds = 90
+        int $windowSeconds = 300
     ): ?array {
         if ($phoneDigits === '' || $totalAmount <= 0) {
             return null;

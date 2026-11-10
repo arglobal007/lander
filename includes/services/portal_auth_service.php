@@ -231,40 +231,25 @@ if (!function_exists('baby_katha_require_employee')) {
         if ($employee === null) {
             if ($isAdmin) {
                 return [
-                    'id' => (int)($admin['id'] ?? 1),
-                    'name' => (string)($admin['name'] ?? 'Administrator'),
-                    'email' => (string)($admin['email'] ?? 'admin@system.local'),
-                    'role_id' => 99,
-                    'role' => 'admin',
-                    'role_name' => 'Administrator',
-                    'tenant_id' => (int)($admin['tenant_id'] ?? 1)
+                    'id' => (int)($admin['id'] ?? 1), 'name' => (string)($admin['name'] ?? 'Administrator'),
+                    'email' => (string)($admin['email'] ?? 'admin@system.local'), 'role_id' => 99,
+                    'role' => 'admin', 'role_name' => 'Administrator', 'tenant_id' => (int)($admin['tenant_id'] ?? 1)
                 ];
             }
             $isAjax = (function_exists('baby_katha_request_is_ajax') && baby_katha_request_is_ajax())
                 || preg_match('#/(?:ajax_|api_|api/)#i', (string)($_SERVER['REQUEST_URI'] ?? $_SERVER['SCRIPT_NAME'] ?? ''));
             if ($isAjax) {
-                if (function_exists('baby_katha_json_response')) {
-                    baby_katha_json_response(
-                        ['success' => false, 'auth_expired' => true, 'message' => 'লগইন মেয়াদোত্তীর্ণ। পুনরায় লগইন করুন।'],
-                        401
-                    );
-                } else {
-                    http_response_code(401);
-                    header('Content-Type: application/json; charset=utf-8');
-                    echo json_encode(['success' => false, 'auth_expired' => true, 'message' => 'লগইন মেয়াদোত্তীর্ণ। পুনরায় লগইন করুন।'], JSON_UNESCAPED_UNICODE);
-                    exit;
-                }
+                http_response_code(401);
+                header('Content-Type: application/json; charset=utf-8');
+                echo json_encode(['success' => false, 'auth_expired' => true, 'message' => 'লগইন মেয়াদোত্তীর্ণ। পুনরায় লগইন করুন।'], JSON_UNESCAPED_UNICODE);
+                exit;
             }
-            if (function_exists('lander_redirect')) {
-                lander_redirect('employee/login.php');
-            }
+            if (function_exists('lander_redirect')) lander_redirect('employee/login.php');
         }
         $activeHostTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
         if ($activeHostTenantId > 1 && (int)($employee['tenant_id'] ?? 1) !== $activeHostTenantId && !$isAdmin) {
             unset($_SESSION['employee_data']);
-            if (function_exists('lander_redirect')) {
-                lander_redirect('employee/login.php');
-            }
+            if (function_exists('lander_redirect')) lander_redirect('employee/login.php');
         }
         return (array)$employee;
     }
@@ -284,22 +269,14 @@ if (!function_exists('baby_katha_require_employee_ajax')) {
         if ($employee === null) {
             if ($isAdmin) {
                 return [
-                    'id' => (int)($admin['id'] ?? 1),
-                    'name' => (string)($admin['name'] ?? 'Administrator'),
-                    'email' => (string)($admin['email'] ?? 'admin@system.local'),
-                    'role_id' => 99,
-                    'role' => 'admin',
-                    'role_name' => 'Administrator',
-                    'tenant_id' => (int)($admin['tenant_id'] ?? 1)
+                    'id' => (int)($admin['id'] ?? 1), 'name' => (string)($admin['name'] ?? 'Administrator'),
+                    'email' => (string)($admin['email'] ?? 'admin@system.local'), 'role_id' => 99,
+                    'role' => 'admin', 'role_name' => 'Administrator', 'tenant_id' => (int)($admin['tenant_id'] ?? 1)
                 ];
             }
-            if (function_exists('baby_katha_json_response')) {
-                baby_katha_json_response(['success' => false, 'auth_expired' => true, 'message' => 'লগইন মেয়াদোত্তীর্ণ। পুনরায় লগইন করুন।'], 401);
-            } else {
-                http_response_code(401);
-                echo json_encode(['success' => false, 'auth_expired' => true, 'message' => 'লগইন মেয়াদোত্তীর্ণ। পুনরায় লগইন করুন।'], JSON_UNESCAPED_UNICODE);
-                exit;
-            }
+            http_response_code(401);
+            echo json_encode(['success' => false, 'auth_expired' => true, 'message' => 'লগইন মেয়াদোত্তীর্ণ। পুনরায় লগইন করুন।'], JSON_UNESCAPED_UNICODE);
+            exit;
         }
         return (array)$employee;
     }
