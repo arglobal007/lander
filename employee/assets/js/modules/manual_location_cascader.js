@@ -239,7 +239,7 @@ async function parseAndFillManualOrder() {
             noteEl.value = notes.join(' | ');
         }
 
-        // Product matching
+        // Product matching & Bundle Intelligence (Strict 1-pack bundle alignment)
         const matchedProd = matchProductForEmpOrder(text, p.product_name);
         const rows = document.querySelectorAll('#moProductRows .mo-item-row');
         if (rows.length > 0) {
@@ -248,31 +248,21 @@ async function parseAndFillManualOrder() {
             const qty = firstRow.querySelector('.mo-prod-qty');
             const pr = firstRow.querySelector('.mo-prod-price');
             if (matchedProd && sel) sel.value = String(matchedProd.id);
-            if (p.amount > 0 && pr) pr.value = String(p.amount);
-            else if (matchedProd && pr) pr.value = String(matchedProd.price);
-            if (qty && p.quantity > 0) qty.value = String(p.quantity);
+            const isBundle = Boolean(
+                (matchedProd && (/([০-৯0-9]+|\b(?:দুই|তিন|চার|পাঁচ|ছয়|সাত|আট))\s*(?:পিস|pis|pcs|টি|টা|piece)/i.test(matchedProd.name || '') || /pack|combo|সেট|কম্বো/i.test(matchedProd.name || ''))) ||
+                /(?:[০-৯0-9]+\s*(?:পিস|pcs|pis|pic)|কম্বো|সেট|প্যাক|ডায়াপার|ডায়াপার|বাটন|প্যান্ট|pant|diaper)/i.test(text || '')
+            );
+            const hasMulti = /(?:[২-৯2-9]\s*(?:প্যাকেট|প্যাক|বক্স|সেট|কার্টন|ডজন|packs?|sets?|boxes?))/i.test(text || '');
+            const finalQty = (isBundle && !hasMulti) ? 1 : Math.max(1, Number(p.quantity || 1));
+            if (qty) qty.value = String(finalQty);
+            const unitPrice = p.amount > 0 ? (p.amount / finalQty) : (matchedProd ? matchedProd.price : 0);
+            if (pr && (unitPrice > 0 || matchedProd)) pr.value = String(unitPrice);
         }
 
-        // Total COD & Discount calculation
-        if (typeof recalcManualOrderTotal === 'function') {
-            recalcManualOrderTotal();
-        }
-
-        if (p.amount > 0) {
-            const shipVal = 0;
-            if (rows.length === 1 && !matchedProd) {
-                const pr = rows[0].querySelector('.mo-prod-price');
-                if (pr) pr.value = p.amount;
-            } else {
-                const subtotal = Math.max(0, Number(matchedProd?.price || 0) * (p.quantity || 1));
-                if (subtotal > 0 && p.amount < subtotal) {
-                    const diff = subtotal - p.amount;
-                    const discInput = document.getElementById('moDiscount');
-                    if (discInput && diff > 0) discInput.value = diff;
-                }
-            }
-            if (typeof recalcManualOrderTotal === 'function') recalcManualOrderTotal();
-        }
+        // Reset discount & calculate clean COD total
+        const discInput = document.getElementById('moDiscount');
+        if (discInput) discInput.value = '0';
+        if (typeof recalcManualOrderTotal === 'function') recalcManualOrderTotal();
 
         if (typeof showToast === 'function') showToast('⚡ AI পার্সেল তথ্য সফলভাবে অটো-ফিল হয়েছে!', 'success');
     } catch (err) {

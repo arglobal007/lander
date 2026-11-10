@@ -176,13 +176,23 @@ function onAdminMoPhoneInput(phone) {
 
 function applyAdminDiaperPack(pcs, price) {
     const targetRow = document.querySelector('#adminMoProductRows .admin-mo-row');
-    if (targetRow) {
-        const qtyEl = targetRow.querySelector('.admin-mo-qty');
-        const prEl = targetRow.querySelector('.admin-mo-pr');
-        if (qtyEl) qtyEl.value = pcs;
-        if (prEl) prEl.value = (price / pcs).toFixed(2);
-        recalcAdminMoTotal();
+    if (!targetRow) return;
+    const sel = targetRow.querySelector('.admin-mo-sel');
+    const bnDigit = { 3: '৩', 4: '৪', 5: '৫', 6: '৬' }[pcs] || String(pcs);
+    if (sel && sel.options) {
+        for (let i = 0; i < sel.options.length; i++) {
+            const txt = sel.options[i].textContent || '';
+            if (txt.includes(bnDigit + ' পিস') || txt.includes(pcs + ' পিস') || txt.includes(pcs + ' pcs')) {
+                sel.selectedIndex = i; break;
+            }
+        }
     }
+    const qtyEl = targetRow.querySelector('.admin-mo-qty'), prEl = targetRow.querySelector('.admin-mo-pr');
+    if (qtyEl) qtyEl.value = '1';
+    if (prEl) prEl.value = String(price);
+    const discEl = document.getElementById('adminMoDiscount');
+    if (discEl) discEl.value = '0';
+    recalcAdminMoTotal();
 }
 
 function submitAdminManualOrder() {

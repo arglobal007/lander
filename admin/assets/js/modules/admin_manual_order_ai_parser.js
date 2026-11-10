@@ -162,45 +162,33 @@
             if (zoneBadge) zoneBadge.classList.add('hidden');
         }
 
-        // 4. Product Matching
+        // 4. Product Matching & Bundle Intelligence (Strict 1-pack bundle alignment)
         const matchedProd = matchProductFromText(rawText, p.product_name);
         const rows = document.querySelectorAll('#adminMoProductRows .admin-mo-row');
-        if (rows.length > 0 && matchedProd) {
+        if (rows.length > 0) {
             const firstRow = rows[0];
             const sel = firstRow.querySelector('.admin-mo-sel');
             const qty = firstRow.querySelector('.admin-mo-qty');
             const pr = firstRow.querySelector('.admin-mo-pr');
-            if (sel) sel.value = String(matchedProd.id);
-            if (pr) pr.value = String(p.amount > 0 ? p.amount : matchedProd.price);
-            if (qty && p.quantity > 0) qty.value = String(p.quantity);
-            updateBadge('badgeMoAiProduct', true, matchedProd.name.slice(0, 16));
-        } else {
-            updateBadge('badgeMoAiProduct', false, 'প্রোডাক্ট');
+            if (matchedProd && sel) sel.value = String(matchedProd.id);
+            const isBundle = Boolean(
+                (matchedProd && (/([০-৯0-9]+|\b(?:দুই|তিন|চার|পাঁচ|ছয়|সাত|আট))\s*(?:পিস|pis|pcs|টি|টা|piece)/i.test(matchedProd.name || '') || /pack|combo|সেট|কম্বো/i.test(matchedProd.name || ''))) ||
+                /(?:[০-৯0-9]+\s*(?:পিস|pcs|pis|pic)|কম্বো|সেট|প্যাক|ডায়াপার|ডায়াপার|বাটন|প্যান্ট|pant|diaper)/i.test(rawText || '')
+            );
+            const hasMulti = /(?:[২-৯2-9]\s*(?:প্যাকেট|প্যাক|বক্স|সেট|কার্টন|ডজন|packs?|sets?|boxes?))/i.test(rawText || '');
+            const finalQty = (isBundle && !hasMulti) ? 1 : Math.max(1, Number(p.quantity || 1));
+            if (qty) qty.value = String(finalQty);
+            const unitPrice = p.amount > 0 ? (p.amount / finalQty) : (matchedProd ? matchedProd.price : 0);
+            if (pr && (unitPrice > 0 || matchedProd)) pr.value = String(unitPrice);
+            if (matchedProd) updateBadge('badgeMoAiProduct', true, matchedProd.name.slice(0, 16));
+            else updateBadge('badgeMoAiProduct', false, 'প্রোডাক্ট');
         }
 
-        // 5. Total COD Calculation & Discount Adjustment
-        if (typeof root.recalcAdminMoTotal === 'function') {
-            root.recalcAdminMoTotal();
-        }
-        if (p.amount > 0) {
-            updateBadge('badgeMoAiCod', true, '৳' + p.amount);
-            const rows = document.querySelectorAll('#adminMoProductRows .admin-mo-row');
-            if (rows.length === 1 && !matchedProd) {
-                const pr = rows[0].querySelector('.admin-mo-pr');
-                if (pr) pr.value = p.amount;
-            } else {
-                const subtotalText = document.getElementById('adminMoSubtotalDisplay')?.textContent || '0';
-                const subtotalNum = Number(subtotalText.replace(/\D/g, '') || 0);
-                if (subtotalNum > 0 && p.amount < subtotalNum) {
-                    const discDiff = subtotalNum - p.amount;
-                    const discInput = document.getElementById('adminMoDiscount');
-                    if (discInput && discDiff > 0) discInput.value = discDiff;
-                }
-            }
-            if (typeof root.recalcAdminMoTotal === 'function') root.recalcAdminMoTotal();
-        } else {
-            updateBadge('badgeMoAiCod', false, 'COD');
-        }
+        // 5. Total COD Calculation & Direct Alignment
+        const discInput = document.getElementById('adminMoDiscount');
+        if (discInput) discInput.value = '0';
+        if (typeof root.recalcAdminMoTotal === 'function') root.recalcAdminMoTotal();
+        updateBadge('badgeMoAiCod', p.amount > 0, p.amount > 0 ? ('৳' + p.amount) : 'COD');
 
         // 6. Notes, Attributes & Secondary Phone (Strict Size vs Note Isolation)
         const Helper = (typeof root.CourierParserRegexHelper !== 'undefined') ? root.CourierParserRegexHelper : (typeof window !== 'undefined' ? window.CourierParserRegexHelper : null);

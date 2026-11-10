@@ -50,7 +50,10 @@
         const phoneEl = document.getElementById('s_phone'); if (phoneEl) phoneEl.value = r.customer_phone || '';
         const secPhoneEl = document.getElementById('s_secondary_phone'); if (secPhoneEl) secPhoneEl.value = r.secondary_phone || '';
         const addrEl = document.getElementById('s_address'); if (addrEl) addrEl.value = r.shipping_address || '';
-        const qtyEl = document.getElementById('s_qty'); if (qtyEl) qtyEl.value = r.quantity || 1;
+        const isRawBundle = /(?:[০-৯0-9]+\s*(?:পিস|pcs|pis|pic)|কম্বো|সেট|প্যাক|ডায়াপার|ডায়াপার|বাটন|প্যান্ট|pant|diaper)/i.test(r.raw_text || '') || /(?:[০-৯0-9]+\s*(?:পিস|pcs|pis)|pant|diaper|ডায়াপার)/i.test(r.product_name || '');
+        const hasMultiPack = /(?:[২-৯2-9]\s*(?:প্যাকেট|প্যাক|বক্স|সেট|কার্টন|ডজন|packs?|sets?|boxes?))/i.test(r.raw_text || '');
+        const initialQty = (isRawBundle && !hasMultiPack) ? 1 : (r.quantity || 1);
+        const qtyEl = document.getElementById('s_qty'); if (qtyEl) qtyEl.value = initialQty;
 
         // Auto-select product if matched or default
         const prodEl = document.getElementById('s_product');
@@ -79,14 +82,19 @@
                 prodEl.value = pId;
                 const opt = prodEl.options[prodEl.selectedIndex];
                 selectedProdPrice = parseFloat(opt?.dataset?.price || '0');
+                const optText = opt ? opt.textContent : '';
+                const isBundle = /(?:[০-৯0-9]+\s*(?:পিস|pcs|pis)|কম্বো|সেট|প্যাক|ডায়াপার|ডায়াপার|বাটন|প্যান্ট)/i.test(optText);
+                const hasMulti = /(?:[২-৯2-9]\s*(?:প্যাকেট|প্যাক|বক্স|সেট|কার্টন|ডজন|packs?|sets?|boxes?))/i.test(r.raw_text || '');
+                if (qtyEl && isBundle && !hasMulti) qtyEl.value = '1';
                 prodEl.dispatchEvent(new Event('change'));
             }
         }
 
         // Amount calculation
         let amt = r.amount || 0;
+        const curQty = parseInt(qtyEl?.value || '1', 10) || 1;
         if (amt <= 0 && selectedProdPrice > 0) {
-            amt = selectedProdPrice * (r.quantity || 1);
+            amt = selectedProdPrice * curQty;
         }
         const amtEl = document.getElementById('s_amount');
         if (amtEl) amtEl.value = amt > 0 ? amt : '';

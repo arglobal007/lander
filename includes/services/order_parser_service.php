@@ -24,6 +24,19 @@ class OrderParserService
         return OrderNLPTokenizerService::extractPhones($text);
     }
 
+    public static function normalizePhone(string $phone): string
+    {
+        $phones = OrderNLPTokenizerService::extractPhones($phone);
+        if (!empty($phones)) {
+            return $phones[0];
+        }
+        $digits = (string)preg_replace('/\D+/', '', OrderNLPTokenizerService::toEnDigits($phone));
+        if (str_starts_with($digits, '8801') && strlen($digits) === 13) {
+            return substr($digits, 2);
+        }
+        return $digits;
+    }
+
     public static function lineHasPhone(string $line): bool
     {
         return count(OrderNLPTokenizerService::extractPhones($line)) > 0;
@@ -184,6 +197,15 @@ class OrderParserService
 
         $finalProdId = $matchedProduct ? (int)$matchedProduct['id'] : ($defaultProductId ?: 0);
         $finalProdName = $matchedProduct ? (string)$matchedProduct['name'] : '';
+
+        $isBundle = (bool)(
+            ($matchedProduct && preg_match('/(?:[০-৯0-9]+|\b(?:দুই|তিন|চার|পাঁচ|ছয়))\s*(?:পিস|pis|pcs|টি|টা|piece)|pack|combo|সেট|কম্বো/iu', (string)($matchedProduct['name'] ?? ''))) ||
+            preg_match('/(?:[০-৯0-9]+\s*(?:পিস|pcs|pis|pic)|কম্বো|সেট|প্যাক|ডায়াপার|ডায়াপার|বাটন|প্যান্ট|pant|diaper)/iu', $blockText)
+        );
+        $hasMulti = (bool)preg_match('/(?:[২-৯2-9]\s*(?:প্যাকেট|প্যাক|বক্স|সেট|কার্টন|ডজন|packs?|sets?|boxes?))/iu', $blockText);
+        if ($isBundle && !$hasMulti) {
+            $qty = 1;
+        }
 
         return [
             'customer_name' => $name, 'customer_phone' => $primaryPhone, 'shipping_address' => $address,
