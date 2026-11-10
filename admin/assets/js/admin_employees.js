@@ -5,9 +5,7 @@
  * @version 3.526.0
  */
 (() => {
-    const $ = id => document.getElementById(id);
-    const lpCheckboxes = () => document.querySelectorAll('.lp-checkbox');
-    const lpItemCards = () => document.querySelectorAll('.lp-item-card');
+    const $ = id => document.getElementById(id), lpCheckboxes = () => document.querySelectorAll('.lp-checkbox'), lpItemCards = () => document.querySelectorAll('.lp-item-card');
 
     const updateLpUI = () => {
         let count = 0;
@@ -34,8 +32,7 @@
         }
     };
 
-    const fbCheckboxes = () => document.querySelectorAll('.fb-page-checkbox');
-    const fbItemCards = () => document.querySelectorAll('.fb-page-item-card');
+    const fbCheckboxes = () => document.querySelectorAll('.fb-page-checkbox'), fbItemCards = () => document.querySelectorAll('.fb-page-item-card');
     const updateFbUI = () => {
         let count = 0;
         const allCards = fbItemCards();
@@ -68,7 +65,11 @@
 
     const applyPartnerUI = (isP) => {
         const isEdit = $('employeeActionField')?.value === 'update_employee';
-        $('partnerDealFields')?.classList.toggle('hidden', !isP);
+        const dealFields = $('partnerDealFields');
+        if (dealFields) {
+            dealFields.classList.toggle('hidden', !isP);
+            dealFields.querySelectorAll('input, select, textarea').forEach(el => { el.disabled = !isP; });
+        }
         $('parentPartnerGroup')?.classList.toggle('hidden', isP);
         $('partnerRoleLockedBadge')?.classList.toggle('hidden', !isP);
         if ($('employeeRole')) { $('employeeRole').classList.toggle('hidden', isP); if (isP) $('employeeRole').value = 'partner_admin'; }
@@ -95,10 +96,9 @@
     };
 
     const resetPasswordVisibility = () => {
-        const pw = $('employeePassword'), icon = $('togglePasswordIcon'), txt = $('togglePasswordText');
-        if (pw) pw.type = 'password';
-        if (icon) icon.className = 'fa-regular fa-eye';
-        if (txt) txt.textContent = 'Show';
+        const pw = $('employeePassword'); if (pw) pw.type = 'password';
+        if ($('togglePasswordIcon')) $('togglePasswordIcon').className = 'fa-regular fa-eye';
+        if ($('togglePasswordText')) $('togglePasswordText').textContent = 'Show';
     };
 
     const setEmployeeModal = (isEdit, btn = null) => {
@@ -131,7 +131,7 @@
                 const isP = parseInt(btn.dataset.isPartner, 10) === 1 || btn.dataset.role === 'partner_admin';
                 if ($('employeeIsPartner')) $('employeeIsPartner').checked = isP;
                 applyPartnerUI(isP);
-                if ($('employeeProfitShare') && btn.dataset.profitShare) $('employeeProfitShare').value = parseFloat(btn.dataset.profitShare);
+                if ($('employeeProfitShare') && btn.dataset.profitShare) { const pVal = parseFloat(btn.dataset.profitShare); $('employeeProfitShare').value = (!isNaN(pVal) && pVal > 0) ? pVal : 50.0; }
                 if ($('employeePathaoStore') && btn.dataset.pathaoStore) $('employeePathaoStore').value = btn.dataset.pathaoStore;
                 if ($('employeeParentPartner') && $('employeeParentPartner').tagName === 'SELECT') $('employeeParentPartner').value = isP ? '' : (btn.dataset.parentPartnerId || '');
             }
@@ -151,7 +151,7 @@
                         const isP = parseInt(payload.employee.is_partner, 10) === 1 || payload.employee.role === 'partner_admin';
                         if ($('employeeIsPartner')) $('employeeIsPartner').checked = isP;
                         applyPartnerUI(isP);
-                        if ($('employeeProfitShare')) $('employeeProfitShare').value = parseFloat(payload.employee.profit_share_pct || 50.0);
+                        if ($('employeeProfitShare')) { const pVal = parseFloat(payload.employee.profit_share_pct); $('employeeProfitShare').value = (!isNaN(pVal) && pVal > 0) ? pVal : 50.0; }
                         if ($('employeePathaoStore')) $('employeePathaoStore').value = payload.employee.pathao_store_id || '';
                         if ($('employeeParentPartner') && $('employeeParentPartner').tagName === 'SELECT') $('employeeParentPartner').value = isP ? '' : (payload.employee.parent_employee_id || '');
                     }
@@ -176,9 +176,9 @@
         }
     };
 
-    const openDeleteModal = (button) => {
-        if ($('deleteEmployeeIdField')) $('deleteEmployeeIdField').value = button.dataset.id || '';
-        if ($('deleteEmployeeName')) $('deleteEmployeeName').textContent = button.dataset.name || 'this employee';
+    const openDeleteModal = (b) => {
+        if ($('deleteEmployeeIdField')) $('deleteEmployeeIdField').value = b.dataset.id || '';
+        if ($('deleteEmployeeName')) $('deleteEmployeeName').textContent = b.dataset.name || 'this employee';
         openModal($('deleteModal'));
     };
 
@@ -275,22 +275,25 @@
         if (e.key === 'Escape') {
             closeModal($('employeeModal'));
             closeModal($('deleteModal'));
-            if (window.AdminEmployeesDashboard) window.AdminEmployeesDashboard.close();
+            if (window.AdminEmployeesDashboard?.close) window.AdminEmployeesDashboard.close();
+        }
+    });
+
+    document.addEventListener('submit', (e) => {
+        if (e.target?.id === 'employeeForm') {
+            if (!$('employeeIsPartner')?.checked) {
+                $('partnerDealFields')?.querySelectorAll('input, select, textarea').forEach(el => { el.disabled = true; });
+            }
+            const sBtn = $('employeeSubmitBtn'), sTxt = $('employeeSubmitBtnText');
+            if (sBtn) { sBtn.style.pointerEvents = 'none'; sBtn.style.opacity = '0.8'; if (sTxt) sTxt.textContent = 'সংরক্ষণ হচ্ছে...'; }
         }
     });
 
     function initModule() {
-        if (window.AdminEmployeesDashboard && typeof window.AdminEmployeesDashboard.init === 'function') {
-            window.AdminEmployeesDashboard.init();
-        }
-        updateLpUI();
-        updateFbUI();
+        if (window.AdminEmployeesDashboard?.init) window.AdminEmployeesDashboard.init();
+        updateLpUI(); updateFbUI();
     }
-
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initModule);
-    } else {
-        initModule();
-    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initModule);
+    else initModule();
     document.addEventListener('turbo:load', initModule);
 })();

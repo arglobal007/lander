@@ -63,10 +63,21 @@ if ($isPartnerUser && $partnerScopeId > 0) {
     }
 }
 
-$rawSuccess = baby_katha_get_flash('success');
-$successMessage = is_array($rawSuccess) ? implode(' ', array_filter($rawSuccess, 'is_string')) : (string)($rawSuccess ?? '');
-$rawError = baby_katha_get_flash('error');
-$errorMessage = is_array($rawError) ? implode(' ', array_filter($rawError, 'is_string')) : (string)($rawError ?? '');
+$formatFlash = static function(mixed $raw): string {
+    if (!$raw) return '';
+    if (is_string($raw)) return $raw;
+    if (is_array($raw)) {
+        $msgs = [];
+        foreach ($raw as $item) {
+            if (is_string($item)) $msgs[] = $item;
+            elseif (is_array($item) && !empty($item['message'])) $msgs[] = (string)$item['message'];
+        }
+        return implode(' ', $msgs);
+    }
+    return '';
+};
+$successMessage = $formatFlash(baby_katha_get_flash('success'));
+$errorMessage = $formatFlash(baby_katha_get_flash('error'));
 
 function lander_format_role_label(string $role, array $options): string {
     return $options[$role] ?? ucwords(str_replace('_', ' ', $role));

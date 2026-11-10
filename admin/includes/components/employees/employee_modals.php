@@ -125,13 +125,13 @@ declare(strict_types=1);
                                 <p class="text-[10px] text-slate-500">ম্যানেজার তার ব্রাঞ্চ পরিচালনা করবেন এবং ব্রাঞ্চের ৫০% প্রফিট শেয়ার পাবেন</p>
                             </div>
                         </div>
-                        <input type="checkbox" id="employeeIsPartner" name="is_partner" value="1" onchange="document.getElementById('partnerDealFields').classList.toggle('hidden', !this.checked)" class="h-4 w-4 rounded border-amber-400 text-amber-600 focus:ring-amber-500 cursor-pointer">
+                        <input type="checkbox" id="employeeIsPartner" name="is_partner" value="1" class="h-4 w-4 rounded border-amber-400 text-amber-600 focus:ring-amber-500 cursor-pointer">
                     </label>
                     <div id="partnerDealFields" class="hidden pt-2 border-t border-amber-200/80 grid grid-cols-2 gap-3">
                         <div>
                             <label class="block text-[11px] font-bold text-slate-700 mb-1">প্রফিট শেয়ার (%)</label>
                             <div class="relative">
-                                <input type="number" step="0.1" min="1" max="100" id="employeeProfitShare" name="profit_share_pct" value="50.0" class="w-full rounded-xl border border-stone-300 px-3 py-1.5 text-xs font-mono font-bold focus:border-amber-500 bg-white">
+                                <input type="number" step="0.1" min="0" max="100" id="employeeProfitShare" name="profit_share_pct" value="50.0" class="w-full rounded-xl border border-stone-300 px-3 py-1.5 text-xs font-mono font-bold focus:border-amber-500 bg-white">
                                 <span class="absolute right-2.5 top-1.5 text-xs font-bold text-slate-400">%</span>
                             </div>
                         </div>
