@@ -201,6 +201,33 @@ body {
 .grid-16 .barcode-svg { max-height: 24px; }
 .grid-16 .qr-corner { width: 34px !important; height: 34px !important; }
 
+/* Layout 24 (3x8 = 24 stickers) - Ultra High-Density Cost-Saver Edition */
+.stickers-grid.grid-24 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(8, 34.5mm);
+    gap: 2mm 3.5mm;
+    width: 100%;
+}
+.grid-24 .sticker-card {
+    height: 34.5mm;
+    padding: 1.2mm 2mm 0.8mm 2mm;
+    border-width: 1.2px;
+    border-radius: 4px;
+}
+.grid-24 .serial-badge { font-size: 6.5px !important; padding: 0.5px 2px !important; }
+.grid-24 .brand-text { font-size: 6px !important; line-height: 1 !important; }
+.grid-24 .phone-pill { padding: 0.5px 2.5px !important; }
+.grid-24 .phone-pill i { font-size: 6.5px !important; }
+.grid-24 .cust-phone { font-size: 9.5px !important; }
+.grid-24 .text-\[11px\] { font-size: 8px !important; }
+.grid-24 .text-\[8px\] { font-size: 6.8px !important; }
+.grid-24 .size-badge { font-size: 6px !important; padding: 0.5px 2px !important; }
+.grid-24 .note-box { font-size: 6.5px !important; padding: 0.5px 2px !important; }
+.grid-24 .barcode-svg { max-height: 18px !important; }
+.grid-24 .qr-corner { width: 26px !important; height: 26px !important; }
+.grid-24 .num-font.text-\[12px\] { font-size: 10px !important; }
+
 /* Manifest Checklist Table Mode */
 .manifest-table { width: 100%; border-collapse: collapse; font-size: 10px; }
 .manifest-table th { background: #f1f5f9; border: 1px solid #cbd5e1; padding: 5px 6px; font-weight: 800; text-transform: uppercase; color: #1e293b; }

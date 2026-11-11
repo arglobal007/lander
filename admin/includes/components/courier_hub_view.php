@@ -14,14 +14,10 @@ if (function_exists('baby_katha_general_settings')) {
     if (!empty($hubGs['site_name'])) $hubStoreName = (string)$hubGs['site_name'];
 }
 $hubSummary = !empty($initialSummary) && is_array($initialSummary) ? $initialSummary : [];
-$hubReadyCount = number_format((int)($hubSummary['ready_count'] ?? 0));
-$hubReadyCod = number_format((float)($hubSummary['ready_cod'] ?? 0));
-$hubTransitCount = number_format((int)($hubSummary['transit_count'] ?? 0));
-$hubTransitCod = number_format((float)($hubSummary['transit_cod'] ?? 0));
-$hubDeliveredCount = number_format((int)($hubSummary['delivered_count'] ?? 0));
-$hubDeliveredCod = number_format((float)($hubSummary['delivered_cod'] ?? 0));
-$hubReturnedCount = number_format((int)($hubSummary['returned_count'] ?? 0));
-$hubReturnedCod = number_format((float)($hubSummary['returned_cod'] ?? 0));
+$hubReadyCount = number_format((int)($hubSummary['ready_count'] ?? 0)); $hubReadyCod = number_format((float)($hubSummary['ready_cod'] ?? 0));
+$hubTransitCount = number_format((int)($hubSummary['transit_count'] ?? 0)); $hubTransitCod = number_format((float)($hubSummary['transit_cod'] ?? 0));
+$hubDeliveredCount = number_format((int)($hubSummary['delivered_count'] ?? 0)); $hubDeliveredCod = number_format((float)($hubSummary['delivered_cod'] ?? 0));
+$hubReturnedCount = number_format((int)($hubSummary['returned_count'] ?? 0)); $hubReturnedCod = number_format((float)($hubSummary['returned_cod'] ?? 0));
 ?>
 <div class="space-y-5">
     <!-- 1. Header (Luxury Fashion & Dispatch Hub) -->
@@ -40,74 +36,35 @@ $hubReturnedCod = number_format((float)($hubSummary['returned_cod'] ?? 0));
                 </div>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-                <button type="button" onclick="CourierHub.printLabels('a4')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white text-xs font-bold shadow-sm transition active:scale-95" title="প্যাকারের জন্য A4 সাইজে ১২-পিস স্টিকার প্রিন্ট">
-                    <i class="fa-solid fa-print"></i> ১২-পিস স্টিকার প্রিন্ট
-                </button>
-                <button type="button" onclick="CourierHub.shareStickerLink()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-emerald-500/40 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 text-xs font-bold transition active:scale-95" title="প্যাকারকে হোয়াটসঅ্যাপে নো-লগইন প্রিন্ট লিংক পাঠান">
-                    <i class="fa-brands fa-whatsapp text-emerald-400 text-sm"></i> প্যাকার লিংক
-                </button>
-                <a href="scanner_desk.php" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-700 bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-xs font-bold transition" title="মোবাইল ক্যামেরা বা বারকোড স্ক্যানার">
-                    <i class="fa-solid fa-barcode text-slate-400"></i> স্ক্যানার
-                </a>
-                <button type="button" onclick="CourierHub.reload()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-700 bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">
-                    <i class="fa-solid fa-rotate text-slate-400"></i> রিফ্রেশ
-                </button>
+                <button type="button" onclick="CourierHub.printLabels('a4')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white text-xs font-bold shadow-sm transition active:scale-95" title="প্যাকারের জন্য A4 সাইজে ১২-পিস স্টিকার প্রিন্ট"><i class="fa-solid fa-print"></i> ১২-পিস স্টিকার প্রিন্ট</button>
+                <button type="button" onclick="CourierHub.shareStickerLink()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-emerald-500/40 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 text-xs font-bold transition active:scale-95" title="প্যাকারকে হোয়াটসঅ্যাপে নো-লগইন প্রিন্ট লিংক পাঠান"><i class="fa-brands fa-whatsapp text-emerald-400 text-sm"></i> প্যাকার লিংক</button>
+                <a href="scanner_desk.php" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-700 bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-xs font-bold transition" title="মোবাইল ক্যামেরা বা বারকোড স্ক্যানার"><i class="fa-solid fa-barcode text-slate-400"></i> স্ক্যানার</a>
+                <button type="button" onclick="CourierHub.reload()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-700 bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-xs font-bold transition"><i class="fa-solid fa-rotate text-slate-400"></i> রিফ্রেশ</button>
             </div>
         </div>
     </div>
 
     <!-- 2. Four Crystal Clear Metric Cards (সহজ ও স্বচ্ছ হিসাব-নিকাশ) -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <!-- Ready Card -->
-        <div onclick="CourierHub.switchTab('dispatch_queue')" class="cursor-pointer p-4 rounded-2xl bg-amber-50/70 border border-amber-200 hover:border-amber-400 hover:shadow-md transition">
-            <div class="flex items-center justify-between text-xs font-bold text-amber-800 mb-1">
-                <span>📦 প্যাকিং ও কুরিয়ার বাকি</span>
-                <i class="fa-solid fa-box-open text-amber-600 text-sm"></i>
-            </div>
+        <div onclick="CourierHub.switchTab('dispatch_queue')" class="cursor-pointer p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200 hover:border-amber-400 hover:shadow-md transition">
+            <div class="flex items-center justify-between text-xs font-bold text-amber-800 mb-0.5"><span>📦 প্যাকিং ও কুরিয়ার বাকি</span><i class="fa-solid fa-box-open text-amber-600 text-sm"></i></div>
             <div class="text-2xl font-black text-amber-950 mt-1" id="kpi-ready-count"><?= $hubReadyCount ?></div>
-            <div class="text-[11px] font-semibold text-amber-700/80 mt-1 flex items-center justify-between">
-                <span>মোট COD: ৳<span id="kpi-ready-cod"><?= $hubReadyCod ?></span></span>
-                <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-200/60 font-bold">প্রস্তুত</span>
-            </div>
+            <div class="text-[11px] font-semibold text-amber-700/80 mt-1 flex items-center justify-between"><span>মোট COD: ৳<span id="kpi-ready-cod"><?= $hubReadyCod ?></span></span><span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-200/60 font-bold">প্রস্তুত</span></div>
         </div>
-
-        <!-- In-Transit Card -->
-        <div onclick="CourierHub.switchTab('in_transit')" class="cursor-pointer p-4 rounded-2xl bg-blue-50/70 border border-blue-200 hover:border-blue-400 hover:shadow-md transition">
-            <div class="flex items-center justify-between text-xs font-bold text-blue-800 mb-1">
-                <span>🚚 কুরিয়ারে পথে</span>
-                <i class="fa-solid fa-truck-fast text-blue-600 text-sm"></i>
-            </div>
+        <div onclick="CourierHub.switchTab('in_transit')" class="cursor-pointer p-3.5 rounded-2xl bg-blue-50/70 border border-blue-200 hover:border-blue-400 hover:shadow-md transition">
+            <div class="flex items-center justify-between text-xs font-bold text-blue-800 mb-0.5"><span>🚚 কুরিয়ারে পথে</span><i class="fa-solid fa-truck-fast text-blue-600 text-sm"></i></div>
             <div class="text-2xl font-black text-blue-950 mt-1" id="kpi-transit-count"><?= $hubTransitCount ?></div>
-            <div class="text-[11px] font-semibold text-blue-700/80 mt-1 flex items-center justify-between">
-                <span>চলমান COD: ৳<span id="kpi-transit-cod"><?= $hubTransitCod ?></span></span>
-                <span class="text-[10px] px-1.5 py-0.5 rounded bg-blue-200/60 font-bold">চলমান</span>
-            </div>
+            <div class="text-[11px] font-semibold text-blue-700/80 mt-1 flex items-center justify-between"><span>চলমান COD: ৳<span id="kpi-transit-cod"><?= $hubTransitCod ?></span></span><span class="text-[10px] px-1.5 py-0.5 rounded bg-blue-200/60 font-bold">চলমান</span></div>
         </div>
-
-        <!-- Delivered Card -->
-        <div onclick="CourierHub.switchTab('delivered')" class="cursor-pointer p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 hover:border-emerald-400 hover:shadow-md transition">
-            <div class="flex items-center justify-between text-xs font-bold text-emerald-800 mb-1">
-                <span>💰 টাকা আদায় সম্পন্ন</span>
-                <i class="fa-solid fa-circle-check text-emerald-600 text-sm"></i>
-            </div>
+        <div onclick="CourierHub.switchTab('delivered')" class="cursor-pointer p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200 hover:border-emerald-400 hover:shadow-md transition">
+            <div class="flex items-center justify-between text-xs font-bold text-emerald-800 mb-0.5"><span>💰 টাকা আদায় সম্পন্ন</span><i class="fa-solid fa-circle-check text-emerald-600 text-sm"></i></div>
             <div class="text-2xl font-black text-emerald-950 mt-1" id="kpi-delivered-count"><?= $hubDeliveredCount ?></div>
-            <div class="text-[11px] font-semibold text-emerald-700/80 mt-1 flex items-center justify-between">
-                <span>আদায়: ৳<span id="kpi-delivered-cod"><?= $hubDeliveredCod ?></span></span>
-                <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-200/60 font-bold">সফল</span>
-            </div>
+            <div class="text-[11px] font-semibold text-emerald-700/80 mt-1 flex items-center justify-between"><span>আদায়: ৳<span id="kpi-delivered-cod"><?= $hubDeliveredCod ?></span></span><span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-200/60 font-bold">সফল</span></div>
         </div>
-
-        <!-- Returned Card -->
-        <div onclick="CourierHub.switchTab('returned')" class="cursor-pointer p-4 rounded-2xl bg-rose-50/70 border border-rose-200 hover:border-rose-400 hover:shadow-md transition">
-            <div class="flex items-center justify-between text-xs font-bold text-rose-800 mb-1">
-                <span>↩️ রিটার্ন পার্সেল</span>
-                <i class="fa-solid fa-rotate-left text-rose-600 text-sm"></i>
-            </div>
+        <div onclick="CourierHub.switchTab('returned')" class="cursor-pointer p-3.5 rounded-2xl bg-rose-50/70 border border-rose-200 hover:border-rose-400 hover:shadow-md transition">
+            <div class="flex items-center justify-between text-xs font-bold text-rose-800 mb-0.5"><span>↩️ রিটার্ন পার্সেল</span><i class="fa-solid fa-rotate-left text-rose-600 text-sm"></i></div>
             <div class="text-2xl font-black text-rose-950 mt-1" id="kpi-returned-count"><?= $hubReturnedCount ?></div>
-            <div class="text-[11px] font-semibold text-rose-700/80 mt-1 flex items-center justify-between">
-                <span>রিটার্ন COD: ৳<span id="kpi-returned-cod"><?= $hubReturnedCod ?></span></span>
-                <span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-200/60 font-bold">ফেরত</span>
-            </div>
+            <div class="text-[11px] font-semibold text-rose-700/80 mt-1 flex items-center justify-between"><span>রিটার্ন COD: ৳<span id="kpi-returned-cod"><?= $hubReturnedCod ?></span></span><span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-200/60 font-bold">ফেরত</span></div>
         </div>
     </div>
 
@@ -130,49 +87,7 @@ $hubReturnedCod = number_format((float)($hubSummary['returned_cod'] ?? 0));
                 </button>
             </div>
 
-            <!-- Branch & Search Filters -->
-            <div class="flex flex-wrap items-center gap-2">
-                <?php if (!empty($hubBranches)): ?>
-                <label for="hub-branch-filter" class="sr-only">ব্রাঞ্চ ফিল্টার</label>
-                <select id="hub-branch-filter" name="branch_filter" aria-label="ব্রাঞ্চ ফিল্টার" onchange="CourierHub.reload()" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-slate-700 focus:outline-none focus:border-orange-500">
-                    <option value="">সকল ব্রাঞ্চ (All)</option>
-                    <?php foreach ($hubBranches as $b): ?>
-                        <option value="<?= (int)$b['id'] ?>"><?= htmlspecialchars($b['branch_name'] ?? ('Branch #' . $b['id'])) ?></option>
-                    <?php endforeach; ?>
-                </select>
-                <?php endif; ?>
-                <label for="hub-provider-filter" class="sr-only">কুরিয়ার ফিল্টার</label>
-                <select id="hub-provider-filter" name="provider_filter" aria-label="কুরিয়ার ফিল্টার" onchange="CourierHub.reload()" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-slate-700 focus:outline-none focus:border-orange-500">
-                    <option value="all">সব কুরিয়ার</option>
-                    <option value="steadfast">Steadfast</option>
-                    <option value="pathao">Pathao</option>
-                    <option value="unassigned">এখনো বুকিং হয়নি</option>
-                </select>
-                <div class="relative">
-                    <label for="hub-search-input" class="sr-only">অর্ডার খুঁজুন</label>
-                    <input type="text" id="hub-search-input" name="hub_search" autocomplete="off" aria-label="নাম, ফোন বা অর্ডার # খুঁজুন" oninput="CourierHub.debouncedReload()" placeholder="নাম, ফোন বা অর্ডার # খুঁজুন..." class="w-48 sm:w-56 pl-8 pr-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-orange-500">
-                    <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2.5 text-slate-400 text-xs"></i>
-                </div>
-            </div>
-        </div>
-
-        <!-- Status & Date Quick Filter Toolbar -->
-        <div class="flex flex-wrap items-center justify-between gap-2.5 pt-1">
-            <div class="flex flex-wrap items-center gap-1.5" id="hub-status-pills">
-                <button type="button" onclick="CourierHub.setStatusFilter('confirmed')" data-status="confirmed" class="hub-status-pill px-3 py-1.5 rounded-xl text-xs font-black transition bg-emerald-600 text-white shadow-xs flex items-center gap-1.5">
-                    <i class="fa-solid fa-circle-check"></i> সব কনফার্ম/প্রস্তুত অর্ডার
-                </button>
-                <button type="button" onclick="CourierHub.setDateFilter('today')" data-date="today" class="hub-date-pill px-3 py-1.5 rounded-xl text-xs font-bold transition bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 flex items-center gap-1.5">
-                    <i class="fa-solid fa-calendar-day text-orange-500"></i> আজকের কনফার্ম অর্ডার <span id="hub-pill-today-count" class="px-1.5 py-0.5 rounded-full bg-orange-100 text-orange-800 font-black text-[10px]"><?= $hubSummary['today_count'] ?? 0 ?></span>
-                </button>
-                <button type="button" onclick="CourierHub.setStatusFilter('new')" data-status="new" class="hub-status-pill px-3 py-1.5 rounded-xl text-xs font-bold transition bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 flex items-center gap-1.5">
-                    <i class="fa-solid fa-clock text-amber-500"></i> নিউ অর্ডার (কনফার্ম বাকি) <span id="hub-pill-new-count" class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-black text-[10px]"><?= $hubSummary['new_count'] ?? 0 ?></span>
-                </button>
-                <button type="button" onclick="CourierHub.setStatusFilter('all')" data-status="all" class="hub-status-pill px-3 py-1.5 rounded-xl text-xs font-bold transition bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 flex items-center gap-1.5">
-                    <i class="fa-solid fa-list-check text-slate-500"></i> সকল অর্ডার
-                </button>
-            </div>
-        </div>
+            <?php require __DIR__ . '/courier/courier_hub_filter_toolbar.php'; ?>
 
         <!-- Intelligent Queue Telemetry & Auto-Routing Bar -->
         <div class="flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white p-3 rounded-xl border border-indigo-900/60 shadow-xs text-xs">
@@ -216,10 +131,13 @@ $hubReturnedCod = number_format((float)($hubSummary['returned_cod'] ?? 0));
 
         <!-- 4. Action Bar (1-Click Push & Print) -->
         <div id="hub-actions-bar" class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
-            <div class="flex items-center gap-3">
-                <label for="hub-select-all" class="inline-flex items-center gap-2 text-xs font-extrabold text-slate-800 cursor-pointer select-none">
-                    <input type="checkbox" id="hub-select-all" name="hub_select_all" aria-label="সব অর্ডার নির্বাচন করুন" onchange="CourierHub.toggleAll(this.checked)" class="w-4 h-4 rounded text-orange-600 focus:ring-orange-500">
-                    <span>সব সিলেক্ট (<span id="hub-selected-count" class="text-orange-600 font-black">0</span> টি • মোট COD: ৳<span id="hub-selected-cod" class="text-emerald-700 font-black">0</span>)</span>
+            <div class="flex items-center gap-3 select-none flex-wrap">
+                <div class="flex items-center gap-2">
+                    <input type="checkbox" id="hub-select-all" name="hub_select_all" aria-label="সব অর্ডার নির্বাচন করুন" onchange="CourierHub.toggleAll(this.checked)" class="w-4 h-4 rounded text-orange-600 focus:ring-orange-500 cursor-pointer">
+                    <label for="hub-select-all" class="text-xs font-extrabold text-slate-800 cursor-pointer inline-flex items-center gap-1">সব সিলেক্ট (<span id="hub-selected-count" class="text-orange-600 font-black">0</span> টি • মোট COD: ৳<span id="hub-selected-cod" class="text-emerald-700 font-black">0</span>)</label>
+                </div>
+                <label class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-indigo-50 border border-indigo-200 text-[11px] font-black text-indigo-900 cursor-pointer hover:bg-indigo-100 transition" title="পূর্বে প্রিন্ট করা স্টিকার বাদ দিয়ে শুধু নতুন অপ্রিন্ট করা পার্সেল দেখুন">
+                    <input type="checkbox" id="hub-unprinted-toggle" onchange="CourierHub.toggleUnprintedFilter(this.checked)" class="w-3.5 h-3.5 rounded text-indigo-600 focus:ring-indigo-500"> <span>🖨️ শুধু অপ্রিন্ট করা</span>
                 </label>
             </div>
             <div class="flex flex-wrap items-center gap-2">
@@ -252,6 +170,10 @@ $hubReturnedCod = number_format((float)($hubSummary['returned_cod'] ?? 0));
                         <a href="javascript:void(0)" onclick="CourierHub.printLabels('16'); document.getElementById('hub-print-menu').classList.add('hidden')" class="px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 flex items-center justify-between">
                             <span>১৬-পিস স্টিকার (৪×৪)</span>
                             <span class="text-[10px] text-slate-400 font-normal">৪ কলাম</span>
+                        </a>
+                        <a href="javascript:void(0)" onclick="CourierHub.printLabels('24'); document.getElementById('hub-print-menu').classList.add('hidden')" class="px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 flex items-center justify-between">
+                            <span>২৪-পিস স্টিকার (৩×৮)</span>
+                            <span class="text-[10px] text-emerald-600 font-bold">সুপার সাশ্রয়ী</span>
                         </a>
                         <div class="border-t border-slate-100 my-1"></div>
                         <a href="javascript:void(0)" onclick="CourierHub.printPackingDocument(); document.getElementById('hub-print-menu').classList.add('hidden')" class="px-3.5 py-2 text-xs font-black text-emerald-700 hover:bg-emerald-50 flex items-center gap-1.5">

@@ -74,7 +74,7 @@ $cleanIds = $idsParam !== '' ? $idsParam : 'status_' . ($statusParam ?: 'process
 $token = hash_hmac('sha256', $cleanIds, 'khajura_sticker_safe_key_2026');
 
 $layoutParam = trim((string)($input['layout'] ?? '15'));
-if (!in_array($layoutParam, ['12', '15', '16', 'table'], true)) {
+if (!in_array($layoutParam, ['12', '15', '16', '24', 'table'], true)) {
     $layoutParam = '15';
 }
 
@@ -101,12 +101,13 @@ if ($layoutParam !== '15') {
 
 $shareUrl = $baseUrl . 'print_stickers.php?' . http_build_query($queryParams);
 $autoPrintUrl = $shareUrl . '&autoprint=1';
-$perPage = match($layoutParam) { '15' => 15, '16' => 16, 'table' => 22, default => 12 };
+$perPage = match($layoutParam) { '15' => 15, '16' => 16, '24' => 24, 'table' => 22, default => 12 };
 $totalSheets = (int)ceil($totalOrders / $perPage);
 
 $layoutName = match($layoutParam) {
     '15' => '১৫-পিস শিট (৩×৫)',
     '16' => '১৬-পিস শিট (৪×৪)',
+    '24' => '২৪-পিস শিট (৩×৮)',
     'table' => 'A4 প্যাকিং ডকুমেন্ট টেবিল',
     default => '১২-পিস শিট (৩×৪)'
 };
