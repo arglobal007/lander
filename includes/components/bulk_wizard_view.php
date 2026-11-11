@@ -166,7 +166,7 @@ window._wizardProducts = <?php echo json_encode($products, JSON_UNESCAPED_UNICOD
             </div>
 
             <!-- Table Container -->
-            <div id="parsedCardsContainer" class="space-y-3"></div>
+            <div id="parsedCardsContainer" class="space-y-3 pb-32" style="padding-bottom: 140px;"></div>
 
             <!-- Bottom Save Action Bar (Air Global BD Mini 1:1) -->
             <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-md flex flex-wrap items-center justify-between gap-3 sticky bottom-4 z-20">
@@ -264,6 +264,14 @@ window._wizardProducts = <?php echo json_encode($products, JSON_UNESCAPED_UNICOD
                     <label class="block font-bold mb-1 text-slate-700 dark:text-slate-300">কালার / সাইজ / স্পেশাল নোট</label>
                     <input type="text" id="s_note" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 p-2 text-xs focus:border-orange-500 focus:outline-none bg-white dark:bg-slate-950" placeholder="সাইজ, কালার বা ডেলিভারি নির্দেশনা..." />
                 </div>
+                <div class="sm:col-span-2 pt-0.5">
+                    <label class="flex items-center gap-2 cursor-pointer select-none bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 p-2 rounded-xl">
+                        <input type="checkbox" id="s_is_exchange" class="rounded border-purple-400 text-purple-600 focus:ring-purple-500 h-4 w-4">
+                        <span class="text-xs font-bold text-purple-900 dark:text-purple-300 flex items-center gap-1.5">
+                            <i class="fa-solid fa-arrows-rotate text-purple-600"></i> এটি এক্সচেঞ্জ পার্সেল (আগের পণ্য ফেরত নিয়ে নতুনটি দিন)
+                        </span>
+                    </label>
+                </div>
             </div>
             <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-2">
                 <button type="button" onclick="submitSingleOrder()" id="singleSubmitBtn" class="py-2.5 px-6 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-black text-xs sm:text-sm flex items-center gap-2 shadow-md transition active:scale-95">
@@ -273,4 +281,5 @@ window._wizardProducts = <?php echo json_encode($products, JSON_UNESCAPED_UNICOD
         </div>
     </div>
     <?php require __DIR__ . '/bulk_dispatch_success_modal.php'; ?>
+    <?php require __DIR__ . '/bulk_wizard_history_drawer.php'; ?>
 </div>

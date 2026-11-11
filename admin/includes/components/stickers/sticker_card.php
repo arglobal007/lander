@@ -133,8 +133,14 @@ $rawBrandName = ((int)($ord['tenant_id'] ?? 1) === 5 || $cardBrand['name'] === '
 $brandWords = explode(' ', trim($rawBrandName), 2);
 $brandLine1 = htmlspecialchars($brandWords[0]);
 $brandLine2 = htmlspecialchars($brandWords[1] ?? '');
+$isExchangeOrder = !empty($ord['is_exchange']) || stripos($fullDesc, 'exchange') !== false || stripos($fullDesc, 'এক্সচেঞ্জ') !== false;
 ?>
 <div class="sticker-card">
+    <?php if ($isExchangeOrder): ?>
+        <div class="bg-purple-100 border border-purple-400 text-purple-950 font-black text-[9px] px-1 py-0.5 rounded text-center uppercase tracking-tight mb-0.5 leading-none">
+            ⚠️ এক্সচেঞ্জ পার্সেল: আগের পণ্য ফেরত নিন!
+        </div>
+    <?php endif; ?>
     <!-- Section 1: Header (Small Serial + Brand | Unclipped Phone Pill) -->
     <div class="flex items-center justify-between pb-1 border-b border-slate-300 leading-none shrink-0 gap-1">
         <div class="flex items-center gap-1 shrink-0 min-w-0">

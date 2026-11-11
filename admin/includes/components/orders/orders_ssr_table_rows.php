@@ -51,6 +51,9 @@ foreach ($ordersResult['orders'] as $order):
         <td class="px-4 py-3 align-top">
             <div class="flex items-center flex-wrap gap-1">
                 <span class="font-medium text-slate-900" data-field="customer_name"><?= $customerName ?></span>
+                <?php if (!empty($order['is_exchange']) || stripos((string)($order['shipping_address'] ?? ''), 'এক্সচেঞ্জ') !== false): ?>
+                    <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-black bg-purple-100 text-purple-900 border border-purple-300 shadow-2xs" title="<?= htmlspecialchars((string)($order['exchange_note'] ?? 'এক্সচেঞ্জ পার্সেল: আগের পণ্য ফেরত নিন')) ?>"><i class="fa-solid fa-arrows-rotate mr-1 text-purple-600"></i>এক্সচেঞ্জ</span>
+                <?php endif; ?>
                 <?php if (!empty($order['is_duplicate'])): ?>
                     <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 shadow-sm cursor-pointer transition active:scale-95" data-duplicate-badge title="এই নম্বরে মোট <?= (int)$order['duplicate_count'] ?>টি অর্ডার রেকর্ড রয়েছে!"><i class="fa-solid fa-clone mr-1 text-amber-600"></i>ডুপ্লিকেট (<?= (int)$order['duplicate_count'] ?>)</span>
                 <?php endif; ?>

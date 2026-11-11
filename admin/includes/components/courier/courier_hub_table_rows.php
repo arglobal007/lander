@@ -37,6 +37,7 @@ if (empty($hubRows)): ?>
         $branchName = !empty($p['branch_name']) ? htmlspecialchars((string)$p['branch_name']) : '';
         $empName = !empty($p['assigned_employee_name']) ? htmlspecialchars((string)$p['assigned_employee_name']) : '';
         $chanTitle = !empty($p['channel_title']) ? htmlspecialchars((string)$p['channel_title']) : '';
+        $isToday = str_starts_with((string)($p['order_date'] ?? ''), date('Y-m-d'));
 ?>
     <tr class="hover:bg-orange-50/40 transition">
         <td class="p-3 text-center">
@@ -46,6 +47,14 @@ if (empty($hubRows)): ?>
         <td class="p-3">
             <div class="font-extrabold text-slate-900 flex items-center flex-wrap">
                 #<?= $orderNum ?>
+                <?php if (!empty($p['is_exchange']) || stripos((string)($p['shipping_address'] ?? ''), 'এক্সচেঞ্জ') !== false): ?>
+                    <span class="inline-block px-1.5 py-0.5 rounded bg-purple-100 text-purple-900 text-[10px] font-black border border-purple-300 ml-1" title="এক্সচেঞ্জ পার্সেল: আগের পণ্য ফেরত নিন"><i class="fa-solid fa-arrows-rotate text-purple-600 mr-0.5"></i>এক্সচেঞ্জ</span>
+                <?php endif; ?>
+                <?php if ($isToday): ?>
+                    <span class="inline-block px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-black border border-emerald-300 ml-1" title="আজকের কনফার্ম অর্ডার"><i class="fa-solid fa-bolt text-emerald-600 mr-0.5"></i>আজকের</span>
+                <?php else: ?>
+                    <span class="inline-block px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 text-[10px] font-bold border border-amber-200 ml-1" title="পূর্বের কনফার্ম কিন্তু এখনো কুরিয়ারে বুক হয়নি"><i class="fa-solid fa-clock-rotate-left text-amber-600 mr-0.5"></i>আগের বাকি</span>
+                <?php endif; ?>
                 <?php if ($branchName !== ''): ?>
                     <span class="inline-block px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 text-[10px] font-bold border border-amber-200 ml-1" title="ওয়্যারহাউস/স্টোর"><?= $branchName ?></span>
                 <?php endif; ?>

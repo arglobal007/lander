@@ -26,6 +26,14 @@ class OrderModificationCopyHelper
             if (!$stmt || !$stmt->fetch(PDO::FETCH_ASSOC)) {
                 $pdo->exec("ALTER TABLE `orders` ADD COLUMN `discount_amount` DECIMAL(10,2) NOT NULL DEFAULT 0.00 AFTER `total_amount`");
             }
+            $stmt = $pdo->query("SHOW COLUMNS FROM `orders` LIKE 'is_exchange'");
+            if (!$stmt || !$stmt->fetch(PDO::FETCH_ASSOC)) {
+                $pdo->exec("ALTER TABLE `orders` ADD COLUMN `is_exchange` TINYINT(1) NOT NULL DEFAULT 0 AFTER `status`, ADD INDEX `idx_orders_is_exchange` (`is_exchange`)");
+            }
+            $stmt = $pdo->query("SHOW COLUMNS FROM `orders` LIKE 'exchange_note'");
+            if (!$stmt || !$stmt->fetch(PDO::FETCH_ASSOC)) {
+                $pdo->exec("ALTER TABLE `orders` ADD COLUMN `exchange_note` VARCHAR(255) NULL DEFAULT NULL AFTER `is_exchange`");
+            }
             $pdo->exec("CREATE TABLE IF NOT EXISTS `order_notes` (`id` INT AUTO_INCREMENT PRIMARY KEY, `order_id` INT, `admin_id` INT NULL, `note` TEXT, `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP)");
         } catch (Throwable $e) {}
     }
@@ -48,11 +56,16 @@ class OrderModificationCopyHelper
         if ($discount > 0) $lines[] = "🎁 ডিসকাউন্ট: -৳" . number_format($discount, 0);
         $lines[] = "💰 সর্বমোট প্রদেয় COD: ৳" . number_format($total, 0);
         if ($note !== '') $lines[] = "📝 নোট: {$note}";
+        if (!empty($order['is_exchange'])) {
+            $exMsg = "🔄 এক্সচেঞ্জ ডেলিভারি: ডেলিভারি নেওয়ার সময় আগের পার্সেলটি রাইডারকে ফেরত দিন";
+            if (!empty($order['exchange_note'])) $exMsg .= " (" . $order['exchange_note'] . ")";
+            $lines[] = $exMsg;
+        }
         return implode("
 ", $lines);
     }
 
-    public static function buildCourierCopy(string $name, string $phone, string $addr, array $items, float $total, string $note = '', string $size = '', string $color = ''): string
+    public static function buildCourierCopy(string $name, string $phone, string $addr, array $items, float $total, string $note = '', string $size = '', string $color = '', bool $isExchange = false, string $exchangeNote = ''): string
     {
         $cleanName = preg_replace('/^(?:নাম|গ্রাহকের নাম|গ্রাহক|কাস্টমার|Name)\s*[-:：ঃ=]?\s*/iu', '', trim($name));
         $cleanPhone = preg_replace('/\D+/', '', $phone);
@@ -71,6 +84,9 @@ class OrderModificationCopyHelper
             $pLines[] = $line;
         }
         $parts = [$cleanName, $cleanPhone, $cleanAddr, implode("\n", $pLines), "COD: ৳" . number_format($total, 0)];
+        if ($isExchange) {
+            $parts[] = "⚠️ [এক্সচেঞ্জ ডেলিভারি]: আগের পার্সেলটি ফেরত নিয়ে এটি কাস্টমারকে দিন" . ($exchangeNote !== '' ? " ({$exchangeNote})" : "");
+        }
         if ($note !== '') {
             $cleanNote = preg_replace('/(?:কর্মী|পেজ|স্টোর|Employee|Store|Landing Page)\s*:\s*[^|]+(?:\|\s*)?/iu', '', $note);
             $cleanNote = trim($cleanNote, " |-\t\n\r");

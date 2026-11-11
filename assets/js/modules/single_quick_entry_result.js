@@ -55,6 +55,9 @@
         const initialQty = (isRawBundle && !hasMultiPack) ? 1 : (r.quantity || 1);
         const qtyEl = document.getElementById('s_qty'); if (qtyEl) qtyEl.value = initialQty;
 
+        const isExDetect = /(?:exchange|এক্সচেঞ্জ|বদলে|চেঞ্জ|পাল্টে|ফেরত)/i.test(r.raw_text || '') || /(?:exchange|এক্সচেঞ্জ)/i.test(r.note || '');
+        const exEl = document.getElementById('s_is_exchange'); if (exEl) exEl.checked = isExDetect;
+
         // Auto-select product if matched or default
         const prodEl = document.getElementById('s_product');
         let selectedProdPrice = 0;

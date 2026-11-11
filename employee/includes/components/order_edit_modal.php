@@ -62,6 +62,28 @@ declare(strict_types=1);
                 </div>
             </div>
 
+            <!-- Exchange Parcel Indicator & Return Notes Card -->
+            <div class="bg-gradient-to-r from-purple-50/90 to-indigo-50/70 dark:from-purple-950/40 dark:to-slate-800 rounded-xl p-2.5 sm:p-3 border border-purple-200/90 dark:border-purple-800 space-y-2">
+                <div class="flex items-center justify-between">
+                    <label class="flex items-center gap-2 cursor-pointer select-none">
+                        <input type="checkbox" id="editIsExchange" onchange="toggleEditExchangeBox(this.checked)" class="rounded border-purple-400 text-purple-600 focus:ring-purple-500 h-4 w-4">
+                        <span class="font-bold text-xs text-purple-950 dark:text-purple-200 flex items-center gap-1.5">
+                            <i class="fa-solid fa-arrows-rotate text-purple-600"></i> এটি এক্সচেঞ্জ পার্সেল (Mark as Exchange Order)
+                        </span>
+                    </label>
+                    <span id="editExchangeBadge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-black bg-purple-600 text-white shadow-2xs">
+                        ⚠️ এক্সচেঞ্জ একটিভ
+                    </span>
+                </div>
+                <div id="editExchangeNoteBox" class="hidden space-y-1 pt-1">
+                    <label for="editExchangeNote" class="block text-[11px] font-semibold text-purple-900 dark:text-purple-300">
+                        🔄 এক্সচেঞ্জ সংক্রান্ত নির্দেশনা (আগের কী ফেরত নেওয়া লাগবে):
+                    </label>
+                    <input type="text" id="editExchangeNote" autocomplete="off" placeholder="যেমন: আগের L সাইজের বদলে XL দিন এবং আগের প্যাকেটটি ফেরত নিন..." class="w-full px-2.5 py-1.5 border border-purple-300 dark:border-purple-700 rounded-lg bg-white dark:bg-slate-900 text-xs text-slate-800 dark:text-white focus:ring-2 focus:ring-purple-400 focus:outline-none">
+                    <p class="text-[10px] text-purple-700 dark:text-purple-400 font-medium">কুরিয়ার স্টিকার ও রাইডার অ্যাপে এই নির্দেশনা বোল্ড টেক্সটে দেখা যাবে।</p>
+                </div>
+            </div>
+
             <!-- Dynamic Product Manager Card -->
             <div class="bg-amber-50/40 dark:bg-slate-800/50 rounded-xl p-2.5 sm:p-3.5 border border-amber-200/80 dark:border-slate-700 space-y-2 sm:space-y-2.5">
                 <div class="flex items-center justify-between border-b border-amber-200/60 dark:border-slate-700/60 pb-1.5">

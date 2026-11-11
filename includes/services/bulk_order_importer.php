@@ -121,7 +121,7 @@ class BulkOrderImporter
             $sourceFilename = 'FB: ' . $fbPageName; $sourceLabel = 'FB: ' . $fbPageName;
         }
 
-        $orderStmt = $pdo->prepare("INSERT INTO orders (tenant_id, branch_id, branch_code, order_number, customer_name, customer_phone, shipping_address, billing_address, total_amount, status, source_landing_page_id, source_filename, access_token, assigned_employee_id, fb_page_id, fb_page_name, courier_provider, courier_store_id, is_recall, order_source_type, notes) VALUES (:tenant_id, :branch_id, :branch_code, :order_number, :customer_name, :customer_phone, :shipping_address, :billing_address, :total_amount, :status, :lp_id, :source_filename, :access_token, :emp_id, :fb_page_id, :fb_page_name, :courier_provider, :courier_store_id, :is_recall, :order_source_type, :notes)");
+        $orderStmt = $pdo->prepare("INSERT INTO orders (tenant_id, branch_id, branch_code, order_number, customer_name, customer_phone, shipping_address, billing_address, total_amount, status, source_landing_page_id, source_filename, access_token, assigned_employee_id, fb_page_id, fb_page_name, courier_provider, courier_store_id, is_recall, is_exchange, exchange_note, order_source_type, notes) VALUES (:tenant_id, :branch_id, :branch_code, :order_number, :customer_name, :customer_phone, :shipping_address, :billing_address, :total_amount, :status, :lp_id, :source_filename, :access_token, :emp_id, :fb_page_id, :fb_page_name, :courier_provider, :courier_store_id, :is_recall, :is_exchange, :exchange_note, :order_source_type, :notes)");
         $itemStmt = $pdo->prepare("INSERT INTO order_items (order_id, product_id, quantity, price_per_unit) VALUES (:order_id, :product_id, :quantity, :price_per_unit)");
         $noteStmt = $pdo->prepare("INSERT INTO order_notes (order_id, admin_id, note, created_at) VALUES (:order_id, :admin_id, :note, NOW())");
         $createdCount = 0; $skippedCount = 0; $failedCount = 0; $createdOrders = [];
@@ -132,6 +132,8 @@ class BulkOrderImporter
             $amount = (float)($r['amount'] ?? 0.0); $qty = max(1, (int)($r['quantity'] ?? 1)); $productId = (int)($r['product_id'] ?? $defaultProductId);
             $note = trim((string)($r['note'] ?? '')); $color = trim((string)($r['color'] ?? '')); $size = trim((string)($r['size'] ?? ''));
             $variant = trim((string)($r['variant'] ?? ''));
+            $isExchange = !empty($r['is_exchange']) ? 1 : 0;
+            $exchangeNote = trim((string)($r['exchange_note'] ?? ''));
 
             if ($phone === '' || mb_strlen($address) < 2) { $failedCount++; continue; }
             if ($dupAction === 'skip') {
@@ -151,6 +153,9 @@ class BulkOrderImporter
             } elseif ($color !== '') {
                 $fullAddress .= "\nকালার: " . $color;
             }
+            if ($isExchange) {
+                $fullAddress .= "\n⚠️ [এক্সচেঞ্জ ডেলিভারি]: আগের পার্সেল ফেরত নিয়ে এটি দিন" . ($exchangeNote !== '' ? " ({$exchangeNote})" : "");
+            }
 
             try {
                 $pdo->beginTransaction();
@@ -162,8 +167,9 @@ class BulkOrderImporter
                     'total_amount' => number_format($amount, 2, '.', ''), 'status' => ($defaultStatus === 'push_courier') ? 'processing' : $defaultStatus,
                     'lp_id' => $landingPageId, 'source_filename' => $sourceFilename, 'access_token' => bin2hex(random_bytes(24)),
                     'emp_id' => $employeeId, 'fb_page_id' => $fbPageId, 'fb_page_name' => $fbPageName, 'courier_provider' => $courierProvider,
-                    'courier_store_id' => $courierStoreId, 'is_recall' => $isRecall ? 1 : 0, 'order_source_type' => $orderSourceType,
-                    'notes' => ($note !== '' ? $note : null),
+                    'courier_store_id' => $courierStoreId, 'is_recall' => $isRecall ? 1 : 0,
+                    'is_exchange' => $isExchange, 'exchange_note' => ($exchangeNote !== '' ? $exchangeNote : null),
+                    'order_source_type' => $orderSourceType, 'notes' => ($note !== '' ? $note : null),
                 ]);
                 $orderId = (int)$pdo->lastInsertId();
                 $orderNumber = 'AR-' . $orderId;

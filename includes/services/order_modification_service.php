@@ -67,6 +67,8 @@ class OrderModificationService
         $note = trim((string)($data['note'] ?? ''));
         $size = trim((string)($data['size'] ?? ''));
         $color = trim((string)($data['color'] ?? ''));
+        $isExchange = !empty($data['is_exchange']) ? 1 : 0;
+        $exchangeNote = trim((string)($data['exchange_note'] ?? ''));
 
         if ($name === '' || strlen($phone) < 11 || $address === '') return ['success' => false, 'message' => 'গ্রাহকের নাম, ১১ ডিজিটের ফোন ও ঠিকানা প্রদান করুন।'];
         if (empty($rawItems)) return ['success' => false, 'message' => 'অন্তত একটি পণ্য অন্তর্ভুক্ত থাকতে হবে।'];
@@ -142,6 +144,7 @@ class OrderModificationService
         if ($color !== '') $fullAddress .= " | কালার: " . $color;
         $fullAddress .= ($shippingCharge <= 0.0) ? "\nফ্রি ডেলিভারি" : ("\nডেলিভারি চার্জ: ৳" . number_format($shippingCharge, 0));
         if ($note !== '') $fullAddress .= "\nগ্রাহকের নোট: " . $note;
+        if ($isExchange) $fullAddress .= "\n⚠️ [এক্সচেঞ্জ ডেলিভারি]: আগের পার্সেলটি ফেরত নিয়ে এটি কাস্টমারকে দিন" . ($exchangeNote !== '' ? " ({$exchangeNote})" : "");
 
         try {
             $pdo->beginTransaction();
@@ -165,12 +168,13 @@ class OrderModificationService
             }
             $branchClause = ($bId !== null) ? ", branch_id = {$bId}, courier_store_id = COALESCE(" . ($stId ? "'{$stId}'" : "NULL") . ", courier_store_id)" : "";
 
-            $upSql = "UPDATE orders SET customer_name = :name, customer_phone = :phone, shipping_address = :shipping_address, total_amount = :total_amount, discount_amount = :discount_amount, status = :status, assigned_employee_id = COALESCE(:emp_id, assigned_employee_id) {$branchClause} WHERE id = :id AND {$tc}";
+            $upSql = "UPDATE orders SET customer_name = :name, customer_phone = :phone, shipping_address = :shipping_address, total_amount = :total_amount, discount_amount = :discount_amount, status = :status, is_exchange = :is_exchange, exchange_note = :exchange_note, assigned_employee_id = COALESCE(:emp_id, assigned_employee_id) {$branchClause} WHERE id = :id AND {$tc}";
             $upStmt = $pdo->prepare($upSql);
             $upStmt->execute([
                 'name' => $name, 'phone' => $phone, 'shipping_address' => $fullAddress,
                 'total_amount' => number_format($totalAmount, 2, '.', ''), 'discount_amount' => number_format($discountAmount, 2, '.', ''),
-                'status' => $newStatus, 'emp_id' => $employeeId > 0 ? $employeeId : null, 'id' => $orderId,
+                'status' => $newStatus, 'is_exchange' => $isExchange, 'exchange_note' => $exchangeNote,
+                'emp_id' => $employeeId > 0 ? $employeeId : null, 'id' => $orderId,
             ]);
 
             if ($newStatus === 'processing' && $employeeId > 0) {
@@ -200,23 +204,27 @@ class OrderModificationService
                 ]);
             } catch (Throwable $_) {}
 
-            $cleanCopy = self::buildCourierCopy($name, $phone, $address, $cleanItems, $totalAmount, $note, $size, $color);
+            $cleanCopy = self::buildCourierCopy($name, $phone, $address, $cleanItems, $totalAmount, $note, $size, $color, (bool)$isExchange, $exchangeNote);
+            $existingOrder['is_exchange'] = $isExchange;
+            $existingOrder['exchange_note'] = $exchangeNote;
             $msgCopy = self::buildMessengerCopy($existingOrder, $cleanItems, $shippingCharge, $discountAmount, $totalAmount, $note);
             return [
                 'success' => true, 'message' => 'অর্ডার সফলভাবে আপডেট ও কনফার্ম হয়েছে!',
                 'order_id' => $orderId, 'order_number' => $existingOrder['order_number'] ?? '',
                 'customer_name' => $name, 'customer_phone' => $phone, 'status' => $newStatus,
+                'is_exchange' => $isExchange, 'exchange_note' => $exchangeNote,
                 'total_amount' => $totalAmount, 'items' => $cleanItems, 'clean_copy_text' => $cleanCopy,
                 'copy_text' => $cleanCopy, 'messenger_copy' => $msgCopy
             ];
         } catch (Throwable $e) {
             if ($pdo->inTransaction()) { try { $pdo->rollBack(); } catch (Throwable $rbEx) {} }
             if (str_contains(strtolower($e->getMessage()), 'no active transaction')) {
-                $cleanCopy = self::buildCourierCopy($name, $phone, $address, $cleanItems, $totalAmount, $note, $size, $color);
+                $cleanCopy = self::buildCourierCopy($name, $phone, $address, $cleanItems, $totalAmount, $note, $size, $color, (bool)$isExchange, $exchangeNote);
                 return [
                     'success' => true, 'message' => 'অর্ডার সফলভাবে আপডেট ও কনফার্ম হয়েছে!',
                     'order_id' => $orderId, 'order_number' => $existingOrder['order_number'] ?? '',
                     'customer_name' => $name, 'customer_phone' => $phone, 'status' => $newStatus,
+                    'is_exchange' => $isExchange, 'exchange_note' => $exchangeNote,
                     'total_amount' => $totalAmount, 'items' => $cleanItems, 'clean_copy_text' => $cleanCopy, 'copy_text' => $cleanCopy
                 ];
             }

@@ -20,10 +20,10 @@ class CourierDispatchService
     public static function logAction(PDO $pdo, int $orderId, string $provider, string $cid, string $tcode, string $action, string $status, string $actor): void { CourierDispatchHelper::logAction($pdo, $orderId, $provider, $cid, $tcode, $action, $status, $actor); }
     public static function getTrackingHistory(PDO $pdo, int $orderId): array { return CourierDispatchHelper::getTrackingHistory($pdo, $orderId); }
 
-    public static function getHubSummary(PDO $pdo, ?int $tenantId = null, ?array $scope = null): array
+    public static function getHubSummary(PDO $pdo, ?int $tenantId = null, ?array $scope = null, array $filters = []): array
     {
         self::ensureSchema($pdo);
-        return CourierHubQueryService::getHubSummary($pdo, $tenantId, $scope);
+        return CourierHubQueryService::getHubSummary($pdo, $tenantId, $scope, $filters);
     }
 
     public static function listParcels(PDO $pdo, array $filters = []): array
@@ -77,6 +77,9 @@ class CourierDispatchService
 
         try {
             CourierHelper::set_tenant_override($orderTenantId);
+            $isEx = !empty($order['is_exchange']) || stripos((string)($order['shipping_address'] ?? ''), 'এক্সচেঞ্জ') !== false || stripos((string)($order['notes'] ?? ''), 'exchange') !== false;
+            $exNotePrefix = $isEx ? '[EXCHANGE: Take previous parcel back] ' : '';
+
             if ($provider === 'steadfast') {
                 $payload = [
                     'invoice'           => $invoice,
@@ -84,8 +87,8 @@ class CourierDispatchService
                     'recipient_phone'   => $phone,
                     'recipient_address' => (string)($order['shipping_address'] ?? 'Dhaka'),
                     'cod_amount'        => (float)$order['total_amount'],
-                    'note'              => (string)($extra['note'] ?? 'Deliver carefully'),
-                    'item_description'  => (string)($order['item_desc'] ?: 'Product'),
+                    'note'              => $exNotePrefix . (string)($extra['note'] ?? 'Deliver carefully'),
+                    'item_description'  => ($isEx ? '[EXCHANGE] ' : '') . (string)($order['item_desc'] ?: 'Product'),
                 ];
                 $res = SteadfastCourier::create_order($payload);
                 if ((isset($res['status']) && $res['status'] === 'error') || empty($res['consignment']['consignment_id'])) {
@@ -126,7 +129,8 @@ class CourierDispatchService
                     'recipient_zone'    => $zoneId > 0 ? $zoneId : 1,
                     'amount_to_collect' => (int)round((float)$order['total_amount']),
                     'item_quantity'     => max(1, (int)($order['total_qty'] ?? 1)),
-                    'item_description'  => $itemDesc,
+                    'item_description'  => ($isEx ? '[EXCHANGE] ' : '') . $itemDesc,
+                    'special_instruction' => $isEx ? 'EXCHANGE: Collect previous parcel back from customer!' : (string)($extra['instruction'] ?? ''),
                     'delivery_type'     => 48, 'item_type' => 2,
                 ];
                 if ($tStore > 0) $payload['store_id'] = $tStore;
@@ -146,9 +150,25 @@ class CourierDispatchService
             CourierHelper::set_tenant_override(null);
         }
 
-        $upd = $pdo->prepare("UPDATE orders SET status = 'courier', courier_provider = :prov, consignment_id = :cid, courier_tracking_code = :tcode, courier_status = :cstat, courier_fee = :fee, delivery_attempt = 0, dispatched_at = NOW() WHERE id = :id");
-        $upd->execute(['prov' => $provider, 'cid' => $cid, 'tcode' => $trackingCode, 'cstat' => $courierStatus, 'fee' => $fee, 'id' => $orderId]);
+        $storeUpdateSql = ($provider === 'pathao' && !empty($tStore) && $tStore > 0) ? ", courier_store_id = :cs_id" : "";
+        $updParams = ['prov' => $provider, 'cid' => $cid, 'tcode' => $trackingCode, 'cstat' => $courierStatus, 'fee' => $fee, 'id' => $orderId];
+        if ($storeUpdateSql !== "") $updParams['cs_id'] = $tStore;
+        $upd = $pdo->prepare("UPDATE orders SET status = 'courier', courier_provider = :prov, consignment_id = :cid, courier_tracking_code = :tcode, courier_status = :cstat, courier_fee = :fee, delivery_attempt = 0, dispatched_at = NOW(){$storeUpdateSql} WHERE id = :id");
+        $upd->execute($updParams);
         self::logAction($pdo, $orderId, $provider, $cid, $trackingCode, 'dispatch', $courierStatus, $actorName);
+
+        // Branch Stock Auto-Deduction on dispatch
+        if (!empty($order['branch_id'])) {
+            try {
+                require_once __DIR__ . '/branch_inventory_service.php';
+                $itStmt = $pdo->prepare("SELECT product_id, quantity FROM order_items WHERE order_id = ?");
+                $itStmt->execute([$orderId]);
+                foreach ($itStmt->fetchAll(PDO::FETCH_ASSOC) ?: [] as $oi) {
+                    $pId = (int)($oi['product_id'] ?? 0); $qty = (int)($oi['quantity'] ?? 0);
+                    if ($pId > 0 && $qty > 0) BranchInventoryService::deductBranchSaleStock($pdo, (int)$order['branch_id'], $pId, $qty);
+                }
+            } catch (Throwable) {}
+        }
 
         if ($phone !== '' && strlen($phone) >= 11) {
             try {

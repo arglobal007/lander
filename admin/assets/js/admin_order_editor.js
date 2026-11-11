@@ -36,6 +36,11 @@ function openAdminEditOrderModal(orderId) {
             $('adminEditCustomerColor').value = o.customer_color || '';
             $('adminEditCustomerNote').value = o.customer_note || '';
 
+            const isEx = Boolean(Number(o.is_exchange || 0));
+            if ($('adminEditIsExchange')) $('adminEditIsExchange').checked = isEx;
+            if ($('adminEditExchangeNote')) $('adminEditExchangeNote').value = o.exchange_note || '';
+            toggleAdminEditExchangeBox(isEx);
+
             let shipFee = 60;
             const dLabel = String(o.delivery_label || '');
             if (dLabel.includes('120') || dLabel.includes('১২০')) shipFee = 120;
@@ -69,6 +74,14 @@ function openAdminEditOrderModal(orderId) {
         }
     })
     .catch(() => { alert('Network error while loading order'); closeAdminEditModal(); });
+}
+
+function toggleAdminEditExchangeBox(checked) {
+    const isChk = (typeof checked === 'boolean') ? checked : Boolean($('adminEditIsExchange')?.checked);
+    const box = $('adminEditExchangeNoteBox');
+    const badge = $('adminEditExchangeBadge');
+    if (box) box.classList.toggle('hidden', !isChk);
+    if (badge) badge.classList.toggle('hidden', !isChk);
 }
 
 function closeAdminEditModal() {
@@ -120,6 +133,8 @@ function saveAdminEditOrder() {
         order_id: orderId, customer_name: name, customer_phone: phone, shipping_address: address,
         size: $('adminEditCustomerSize')?.value?.trim() || '', color: $('adminEditCustomerColor')?.value?.trim() || '',
         note: $('adminEditCustomerNote')?.value?.trim() || '',
+        is_exchange: $('adminEditIsExchange')?.checked ? 1 : 0,
+        exchange_note: $('adminEditExchangeNote')?.value?.trim() || '',
         shipping_charge: Number($('adminEditShippingCharge')?.value || 0),
         discount_amount: Number($('adminEditDiscountAmount')?.value || 0),
         status: $('adminEditOrderStatus')?.value || 'processing', items: items

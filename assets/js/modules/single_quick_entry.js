@@ -76,6 +76,7 @@
         ['singlePasteInput', 's_name', 's_phone', 's_secondary_phone', 's_address', 's_district', 's_thana', 's_amount', 's_note'].forEach(id => {
             const el = document.getElementById(id); if (el) el.value = '';
         });
+        const exEl = document.getElementById('s_is_exchange'); if (exEl) exEl.checked = false;
         const pEl = document.getElementById('s_product'); if (pEl) pEl.selectedIndex = 0;
         const qEl = document.getElementById('s_qty'); if (qEl) qEl.value = '1';
         document.getElementById('singleConfidenceBadge')?.classList.add('hidden');
@@ -126,6 +127,8 @@
             quantity: parseInt(document.getElementById('s_qty')?.value || '1', 10),
             amount: parseFloat(document.getElementById('s_amount')?.value || '0'),
             note: document.getElementById('s_note')?.value.trim() || '',
+            is_exchange: document.getElementById('s_is_exchange')?.checked ? 1 : 0,
+            exchange_note: document.getElementById('s_note')?.value.trim() || '',
             product_id: productId
         };
         if (!row.customer_phone || !row.shipping_address) { toast('মোবাইল ও ঠিকানা আবশ্যক!', 'error'); return; }

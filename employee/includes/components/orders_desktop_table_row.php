@@ -43,6 +43,11 @@ $isPushed = employee_is_courier_pushed($order);
     <td class="px-3.5 py-2.5 align-top whitespace-nowrap min-w-[140px]">
         <div class="flex items-center gap-1 flex-wrap">
             <span class="font-semibold text-slate-900 dark:text-white text-xs"><?= htmlspecialchars((string)$order['customer_name']) ?></span>
+            <?php if (!empty($order['is_exchange']) || stripos((string)($order['shipping_address'] ?? ''), 'এক্সচেঞ্জ') !== false): ?>
+            <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-black bg-purple-100 dark:bg-purple-950 text-purple-900 dark:text-purple-200 border border-purple-300 dark:border-purple-700 shadow-2xs" title="এক্সচেঞ্জ পার্সেল: আগের পণ্য ফেরত নিন">
+                <i class="fas fa-arrows-rotate text-purple-600 text-[10px]"></i> এক্সচেঞ্জ
+            </span>
+            <?php endif; ?>
             <?php 
                 $waStatus = (string)($order['wa_verification_status'] ?? '');
                 if ($waStatus === 'confirmed'): 

@@ -145,6 +145,12 @@ function openEditOrderModal(orderId) {
             const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ''; };
             [['editCustomerName', o.customer_name], ['editCustomerPhone', o.customer_phone], ['editShippingAddress', o.clean_shipping_address || o.shipping_address], ['editCustomerSize', o.customer_size], ['editCustomerColor', ''], ['editCustomerNote', o.customer_note || o.notes]].forEach(([id, val]) => setVal(id, val));
 
+            const isEx = Boolean(Number(o.is_exchange || 0));
+            const exChk = document.getElementById('editIsExchange');
+            if (exChk) exChk.checked = isEx;
+            setVal('editExchangeNote', o.exchange_note || '');
+            toggleEditExchangeBox(isEx);
+
             let shipFee = 60; const dLabel = String(o.delivery_label || '');
             if (/120|১২০/.test(dLabel)) shipFee = 120; else if (/130|১৩০/.test(dLabel)) shipFee = 130; else if (/70|৭০/.test(dLabel)) shipFee = 70; else if (/ফ্রি|৳০|৳0|^0$/.test(dLabel)) shipFee = 0;
             else if (Number(o.shipping_cost || 0) > 0) shipFee = Number(o.shipping_cost);
@@ -224,6 +230,8 @@ function saveEditOrder() {
         csrf_token: window.csrfToken || document.querySelector('meta[name="csrf-token"]')?.content || '',
         order_id: orderId, customer_name: name, customer_phone: phone, shipping_address: address,
         size: getVal('editCustomerSize'), color: getVal('editCustomerColor'), note: getVal('editCustomerNote'),
+        is_exchange: document.getElementById('editIsExchange')?.checked ? 1 : 0,
+        exchange_note: getVal('editExchangeNote')?.trim() || '',
         shipping_charge: Number(getVal('editShippingCharge') || 0), discount_amount: Number(getVal('editDiscountAmount') || 0),
         status: getVal('editOrderStatus') || (window._currentEditingOrder?.status || 'new'), items
     };
@@ -272,10 +280,16 @@ function copyEditOrderInfo(btn = null) {
     return window.OrderEditCopier?.copyEditOrderInfo ? window.OrderEditCopier.copyEditOrderInfo(btn) : '';
 }
 
+function toggleEditExchangeBox(checked) {
+    const isChk = (typeof checked === 'boolean') ? checked : Boolean(document.getElementById('editIsExchange')?.checked);
+    document.getElementById('editExchangeNoteBox')?.classList.toggle('hidden', !isChk);
+    document.getElementById('editExchangeBadge')?.classList.toggle('hidden', !isChk);
+}
+
 Object.assign(window, {
     openEditOrderModal, closeEditModal, addEditProductRow, removeEditProductRow,
     onEditProductSelectChange, setEditDeliveryFee, recalcEditOrderTotal, saveEditOrder,
-    copyEditOrderInfo, stepEditQty
+    copyEditOrderInfo, stepEditQty, toggleEditExchangeBox
 });
 
 if (typeof document !== 'undefined') {
