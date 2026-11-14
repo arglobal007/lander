@@ -117,29 +117,14 @@ $getBrand = function(int $tid) use ($pdo, &$tenantBrands): array {
 $tSettings = function_exists('baby_katha_general_settings') ? baby_katha_general_settings($activeTenantId) : [];
 $shopName = ($activeTenantId === 5) ? 'Shopno Mart' : (!empty($tSettings['site_name']) ? (string)$tSettings['site_name'] : (defined('PROJECT_NAME') && PROJECT_NAME ? PROJECT_NAME : 'Khajura Bazar Express'));
 
-if (!empty($orders) && isset($_GET['mark']) && $_GET['mark'] === '1') {
+if (!empty($orders) && (empty($_GET['nomark']) || $_GET['nomark'] !== '1')) {
     $allIds = array_column($orders, 'id');
     $pdo->prepare("UPDATE orders SET label_printed_at = NOW() WHERE id IN (" . implode(',', array_fill(0, count($allIds), '?')) . ")")->execute($allIds);
 }
 
-$layoutTitle = match($layout) {
-    '15' => '১৫-পিস কাটিং স্টিকার শিট (৩×৫)',
-    '16' => '১৬-পিস কাটিং স্টিকার শিট (৪×৪)',
-    '24' => '২৪-পিস কাটিং স্টিকার শিট (৩×৮)',
-    'table' => 'A4 ডিসপ্যাচ ও প্যাকিং চেকলিস্ট',
-    default => '১২-পিস কাটিং স্টিকার শিট (৩×৪)'
-};
-$layoutSub = match($layout) {
-    '15' => 'প্রতি পেজে ১৫টি স্টিকার (কাগজ সাশ্রয়ী ৩x৫ গ্রিড) ও বারকোড/QR স্ক্যানার।',
-    '16' => 'প্রতি পেজে ১৬টি স্টিকার (৪ কলাম গ্রিড) ও বারকোড/QR স্ক্যানার।',
-    '24' => 'প্রতি পেজে ২৪টি স্টিকার (সুপার সাশ্রয়ী ৩x৮ গ্রিড) ও বারকোড/QR স্ক্যানার।',
-    'table' => 'মাল প্যাকিং চেকলিস্ট, পণ্যের তালিকা ও বারকোড গান স্ক্যানিং উপযোগী টেবিল।',
-    default => 'প্রতি পেজে হুবহু ১২টি স্টিকার (৩x৪ গ্রিড) ও স্পষ্ট ড্যাশ কাটিং গাইডলাইন।'
-};
-$buildLayoutUrl = function(string $l): string {
-    $q = $_GET; $q['layout'] = $l;
-    return 'print_stickers.php?' . http_build_query($q);
-};
+$layoutTitle = match($layout) { '15' => '১৫-পিস কাটিং স্টিকার শিট (৩×৫)', '16' => '১৬-পিস কাটিং স্টিকার শিট (৪×৪)', '24' => '২৪-পিস কাটিং স্টিকার শিট (৩×৮)', 'table' => 'A4 ডিসপ্যাচ ও প্যাকিং চেকলিস্ট', default => '১২-পিস কাটিং স্টিকার শিট (৩×৪)' };
+$layoutSub = match($layout) { '15' => 'প্রতি পেজে ১৫টি স্টিকার (কাগজ সাশ্রয়ী ৩x৫ গ্রিড) ও বারকোড/QR স্ক্যানার।', '16' => 'প্রতি পেজে ১৬টি স্টিকার (৪ কলাম গ্রিড) ও বারকোড/QR স্ক্যানার।', '24' => 'প্রতি পেজে ২৪টি স্টিকার (সুপার সাশ্রয়ী ৩x৮ গ্রিড) ও স্পষ্ট কাটিং গাইডলাইন।', 'table' => 'মাল প্যাকিং চেকলিস্ট, পণ্যের তালিকা ও বারকোড গান স্ক্যানিং উপযোগী টেবিল।', default => 'প্রতি পেজে হুবহু ১২টি স্টিকার (৩x৪ গ্রিড) ও স্পষ্ট ড্যাশ কাটিং গাইডলাইন।' };
+$buildLayoutUrl = static fn(string $l): string => 'print_stickers.php?' . http_build_query(array_merge($_GET, ['layout' => $l]));
 $chunks = array_chunk($orders, $perPage);
 ?>
 <!DOCTYPE html>
@@ -156,6 +141,9 @@ $chunks = array_chunk($orders, $perPage);
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.5/JsBarcode.all.min.js"></script>
     <link rel="stylesheet" href="assets/css/print_stickers.css?v=<?= filemtime(__DIR__ . '/assets/css/print_stickers.css') ?: time() ?>">
+    <?php if ($layout === '24'): ?>
+        <link rel="stylesheet" href="assets/css/print_stickers_24.css?v=<?= filemtime(__DIR__ . '/assets/css/print_stickers_24.css') ?: time() ?>">
+    <?php endif; ?>
 </head>
 <body>
     <div class="no-print bg-slate-900/95 backdrop-blur-md text-white px-5 py-3 shadow-2xl border-b border-slate-700/60 sticky top-0 z-50 flex flex-wrap items-center justify-between gap-3">
@@ -257,6 +245,21 @@ $chunks = array_chunk($orders, $perPage);
                     <?php endforeach; ?>
                 </tbody>
             </table>
+        <?php elseif ($layout === '24'): ?>
+            <div class="stickers-grid grid-24">
+                <?php 
+                $pageCount = count($pageOrders);
+                foreach ($pageOrders as $ordIdx => $ord): 
+                    $cardSerial = '#' . (($pageIndex * $perPage) + $ordIdx + 1);
+                    require __DIR__ . '/includes/components/stickers/sticker_card_24.php';
+                endforeach;
+                if ($pageCount < 24):
+                    for ($padIdx = $pageCount; $padIdx < 24; $padIdx++):
+                        require __DIR__ . '/includes/components/stickers/sticker_placeholder_24.php';
+                    endfor;
+                endif;
+                ?>
+            </div>
         <?php else: ?>
             <div class="stickers-grid grid-<?= htmlspecialchars($layout) ?>">
                 <?php foreach ($pageOrders as $ordIdx => $ord): 

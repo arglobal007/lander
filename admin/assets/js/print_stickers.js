@@ -31,7 +31,7 @@ function renderStickerCodes() {
         if (v && window.JsBarcode) {
             try {
                 JsBarcode(el, v, { format: "CODE128", width: 1.15, height: 18, fontSize: 8.5, textMargin: 1, displayValue: true, fontOptions: "bold", font: "Inter, monospace", margin: 0 });
-                bc.dataset.rendered = "1";
+                el.dataset.rendered = "1";
             } catch (_) {}
         }
     });
