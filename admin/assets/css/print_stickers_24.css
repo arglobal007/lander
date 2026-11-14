@@ -31,6 +31,47 @@
     font-family: 'Segoe UI', 'Noto Sans Bengali', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
 }
 
+/* 24-Up Top Crown: Large Prominent Consignment ID */
+.s24-cid-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #0f172a;
+    color: #ffffff;
+    border-radius: 2px;
+    padding: 0.8px 2.5px;
+    margin-bottom: 1px;
+    line-height: 1;
+}
+.s24-cid-left {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    min-width: 0;
+}
+.s24-cid-provider {
+    font-size: 6.5px;
+    font-weight: 900;
+    background: #f97316;
+    color: #ffffff;
+    padding: 0.5px 2px;
+    border-radius: 1.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+}
+.s24-cid-code {
+    font-size: 9.5px;
+    font-weight: 900;
+    color: #fef08a;
+    letter-spacing: 0.03em;
+    font-family: var(--font-num);
+}
+.s24-cid-right {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
 /* Header: #1 MISTY RANI SHOP 📞 01728881894 */
 .s24-header {
     display: flex;
@@ -136,6 +177,22 @@
     letter-spacing: -0.01em;
 }
 
+/* Note Row */
+.s24-note-row {
+    font-size: 7.2px;
+    font-weight: 700;
+    color: #854d0e;
+    background: #fef9c3;
+    border: 0.5px solid #fef08a;
+    border-radius: 2px;
+    padding: 0.5px 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.1;
+    margin: 0.5px 0;
+}
+
 /* Footer: Size Badge & Price */
 .s24-footer {
     display: flex;
@@ -145,17 +202,35 @@
     padding-top: 1px;
     line-height: 1;
 }
+.s24-footer-badges {
+    display: flex;
+    align-items: center;
+    gap: 2.5px;
+    overflow: hidden;
+}
 .s24-size-badge {
     background: #0f172a;
     color: #ffffff;
     font-weight: 900;
-    font-size: 10px;
-    padding: 1.5px 5.5px;
-    border-radius: 3px;
+    font-size: 9.5px;
+    padding: 1px 4.5px;
+    border-radius: 2.5px;
     font-family: var(--font-num);
-    letter-spacing: 0.03em;
+    letter-spacing: 0.02em;
     white-space: nowrap;
     line-height: 1.1;
+}
+.s24-color-badge {
+    background: #e2e8f0;
+    color: #0f172a;
+    font-weight: 800;
+    font-size: 8px;
+    padding: 1px 3.5px;
+    border-radius: 2px;
+    white-space: nowrap;
+    line-height: 1.1;
+    text-transform: uppercase;
+    border: 0.5px solid #cbd5e1;
 }
 .s24-price-text {
     font-size: 14.5px;

@@ -39,29 +39,42 @@ declare(strict_types=1);
                 </div>
             </div>
 
+            <!-- Live Courier Dispatch Feedback Banner -->
+            <div id="successCourierBannerBox"></div>
+
             <p class="text-xs text-slate-500 dark:text-slate-400 text-center font-medium">
                 অর্ডারগুলো ডাটাবেজে ও কুরিয়ার কিউতে সফলভাবে সংরক্ষিত হয়েছে। এখনই ওয়্যারহাউজের জন্য পার্সেল স্টিকার প্রিন্ট দিন।
             </p>
 
-            <!-- Actions Grid -->
-            <div class="space-y-2.5 pt-2">
-                <a id="successPrintStickerBtn" href="#" target="_blank" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-black text-xs sm:text-sm flex items-center justify-center gap-2.5 shadow-lg shadow-emerald-600/30 transition active:scale-97">
-                    <i class="fa-solid fa-print text-base"></i>
-                    <span>🖨️ ১২-পিস A4 পার্সেল স্টিকার প্রিন্ট করুন</span>
-                </a>
-
-                <div class="grid grid-cols-2 gap-2.5">
-                    <a id="successPrintManifestBtn" href="#" target="_blank" class="py-2.5 px-3 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 font-bold text-xs flex items-center justify-center gap-2 transition active:scale-97">
-                        <i class="fa-solid fa-file-invoice text-indigo-500"></i>
-                        <span>📋 ডিসপ্যাচ শিট</span>
+            <!-- Actions Grid: 16-Up & 24-Up Instant Print -->
+            <div class="space-y-2 pt-2">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <a id="successPrint16Btn" href="#" target="_blank" class="py-3 px-3 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-black text-xs flex items-center justify-center gap-2 shadow-md shadow-orange-500/25 transition active:scale-97">
+                        <i class="fa-solid fa-print"></i>
+                        <span>🖨️ ১৬-পিস স্টিকার (৪×৪)</span>
                     </a>
-                    <a id="successViewOrdersBtn" href="orders.php" class="py-2.5 px-3 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 font-bold text-xs flex items-center justify-center gap-2 transition active:scale-97">
-                        <i class="fa-solid fa-list-check text-blue-500"></i>
-                        <span>📦 অর্ডার লিস্ট দেখুন</span>
+                    <a id="successPrint24Btn" href="#" target="_blank" class="py-3 px-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-black text-xs flex items-center justify-center gap-2 shadow-md shadow-emerald-600/25 transition active:scale-97">
+                        <i class="fa-solid fa-file-lines"></i>
+                        <span>🖨️ ২৪-পিস সাশ্রয়ী (৩×৮)</span>
                     </a>
                 </div>
 
-                <button type="button" onclick="closeBulkSuccessModal(); if (typeof clearMegaPaste === 'function') clearMegaPaste();" class="w-full py-2.5 text-xs font-bold text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 text-center transition">
+                <div class="grid grid-cols-3 gap-2">
+                    <a id="successPrintStickerBtn" href="#" target="_blank" class="py-2 px-2 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 font-bold text-[11px] flex items-center justify-center gap-1.5 transition active:scale-97">
+                        <i class="fa-solid fa-barcode text-slate-500"></i>
+                        <span>১২-পিস</span>
+                    </a>
+                    <a id="successPrintManifestBtn" href="#" target="_blank" class="py-2 px-2 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 font-bold text-[11px] flex items-center justify-center gap-1.5 transition active:scale-97">
+                        <i class="fa-solid fa-file-invoice text-indigo-500"></i>
+                        <span>ডিসপ্যাচ শিট</span>
+                    </a>
+                    <a id="successViewOrdersBtn" href="orders.php" class="py-2 px-2 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 font-bold text-[11px] flex items-center justify-center gap-1.5 transition active:scale-97">
+                        <i class="fa-solid fa-list-check text-blue-500"></i>
+                        <span>অর্ডার লিস্ট</span>
+                    </a>
+                </div>
+
+                <button type="button" onclick="closeBulkSuccessModal(); if (typeof clearMegaPaste === 'function') clearMegaPaste();" class="w-full py-2 text-xs font-bold text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 text-center transition">
                     + পরবর্তী ব্যাচ পেস্ট করুন (Paste Another Batch)
                 </button>
             </div>

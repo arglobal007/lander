@@ -1,8 +1,9 @@
 /**
  * Bulk Orders Submitter & Notification Engine
- * Handles batch API submission, print stickers integration, audio feedback, and toast alerts.
+ * Handles chunked anti-timeout API submission, print stickers, audio feedback, and toast alerts.
+ * Strictly 200-300 lines (FAANG Modular Rule 3 compliant).
  * @package Khajurabazar
- * @version 3.413.0
+ * @version 3.999.0
  */
 
 (function (window) {
@@ -26,33 +27,85 @@
         } catch (_) {}
     }
 
+    let _pendingSubmitContext = null;
+
+    function showPreSubmitModal(validRows, getBatchConfig, getWizardApi, clearMegaPaste) {
+        const modal = document.getElementById('bulkPreSubmitModal');
+        if (!modal) return executeChunkedSubmit(validRows, getBatchConfig, getWizardApi, clearMegaPaste);
+
+        const total = validRows.length;
+        const dups = validRows.filter(r => r.in_batch_dup || r.existing_dup).length;
+        const risks = validRows.filter(r => r.existing_dup?.returned > 0).length;
+        const fresh = Math.max(0, total - dups);
+        const totalAmt = validRows.reduce((sum, r) => sum + (parseFloat(r.amount) || 0), 0);
+
+        const sSet = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+        sSet('pre_modal_total', `${total}টি`);
+        sSet('pre_modal_fresh', `${fresh}টি`);
+        sSet('pre_modal_dup', `${dups}টি`);
+        sSet('pre_modal_risk', `${risks}টি`);
+        sSet('pre_modal_amount', '৳' + totalAmt.toLocaleString());
+
+        const dWrap = document.getElementById('pre_dup_wrapper'), rWrap = document.getElementById('pre_risk_wrapper');
+        if (dWrap) dWrap.classList.toggle('hidden', dups === 0);
+        if (rWrap) rWrap.classList.toggle('hidden', risks === 0);
+
+        _pendingSubmitContext = { validRows, getBatchConfig, getWizardApi, clearMegaPaste };
+        modal.classList.remove('hidden');
+    }
+
+    function closePreSubmitModal() {
+        document.getElementById('bulkPreSubmitModal')?.classList.add('hidden');
+        _pendingSubmitContext = null;
+    }
+
+    function confirmPreSubmit() {
+        if (!_pendingSubmitContext) return;
+        const ctx = _pendingSubmitContext;
+        closePreSubmitModal();
+
+        const skipDups = document.getElementById('pre_opt_skip_duplicates')?.checked !== false;
+        const holdRisks = document.getElementById('pre_opt_hold_risks')?.checked === true;
+
+        let finalRows = ctx.validRows;
+        if (skipDups) {
+            finalRows = finalRows.filter(r => !r.in_batch_dup && !r.existing_dup);
+        }
+        if (holdRisks) {
+            finalRows = finalRows.map(r => (r.existing_dup?.returned > 0 ? { ...r, default_status: 'on_hold', status: 'on_hold' } : r));
+        }
+
+        if (!finalRows.length) return showWizardToast('ডুপ্লিকেট বাদ দেওয়ার পর কোনো পার্সেল অবশিষ্ট নেই!', 'error');
+        executeChunkedSubmit(finalRows, ctx.getBatchConfig, ctx.getWizardApi, ctx.clearMegaPaste);
+    }
+
     async function submitMegaBatch(parsedBatchRows, getBatchConfig, getWizardApi, clearMegaPaste) {
         const defProd = getBatchConfig().default_product_id;
         const validRows = (parsedBatchRows || []).map(r => ({ ...r, product_id: r.product_id || defProd })).filter(r => r.customer_phone && (r.shipping_address || '').length >= 2);
         if (!validRows.length) return showWizardToast('কোনো বৈধ অর্ডার নেই!', 'error');
 
+        if (document.getElementById('bulkPreSubmitModal')) {
+            return showPreSubmitModal(validRows, getBatchConfig, getWizardApi, clearMegaPaste);
+        }
+        return executeChunkedSubmit(validRows, getBatchConfig, getWizardApi, clearMegaPaste);
+    }
+
+    async function executeChunkedSubmit(validRows, getBatchConfig, getWizardApi, clearMegaPaste) {
         const btn = document.getElementById('megaSubmitBtn'), btnSave = document.getElementById('megaSaveOrdersBtn');
         const origSubmitHtml = btn ? btn.innerHTML : '', origSaveHtml = btnSave ? btnSave.innerHTML : '';
         if (btn) btn.disabled = true;
         if (btnSave) btnSave.disabled = true;
 
-        const CHUNK_SIZE = 100;
-        const totalRows = validRows.length;
-        const chunks = [];
-        for (let i = 0; i < totalRows; i += CHUNK_SIZE) {
-            chunks.push(validRows.slice(i, i + CHUNK_SIZE));
-        }
+        const batchCfg = getBatchConfig();
+        const isCourierPush = (batchCfg.default_status === 'push_courier' || batchCfg.status === 'push_courier');
+        const CHUNK_SIZE = isCourierPush ? 25 : 50;
+        const totalRows = validRows.length, chunks = [];
+        for (let i = 0; i < totalRows; i += CHUNK_SIZE) chunks.push(validRows.slice(i, i + CHUNK_SIZE));
 
         const aggregatedResult = {
-            success: true,
-            batch_code: '',
-            total: totalRows,
-            created: 0,
-            skipped: 0,
-            failed: 0,
-            orders: []
+            success: true, batch_code: '', total: totalRows, created: 0, skipped: 0, failed: 0,
+            courier_success: 0, courier_failed: 0, courier_errors: [], orders: []
         };
-
         const restoreButtons = () => {
             if (btn) { btn.disabled = false; btn.innerHTML = origSubmitHtml; }
             if (btnSave) { btnSave.disabled = false; btnSave.innerHTML = origSaveHtml; }
@@ -60,21 +113,18 @@
 
         let processedCount = 0;
         for (let cIdx = 0; cIdx < chunks.length; cIdx++) {
-            const chunk = chunks[cIdx];
-            const endNum = Math.min(processedCount + chunk.length, totalRows);
-            const pct = Math.round((endNum / totalRows) * 100);
-
-            if (chunks.length > 1) {
-                const progressMsg = `⏳ অর্ডার সংরক্ষণ চলছে (${endNum}/${totalRows} • ${pct}%)...`;
-                if (btn) btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>${progressMsg}</span>`;
-                if (btnSave) btnSave.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>${progressMsg}</span>`;
-            }
+            const chunk = chunks[cIdx], endNum = Math.min(processedCount + chunk.length, totalRows), pct = Math.round((endNum / totalRows) * 100);
+            const progressMsg = isCourierPush
+                ? `⏳ কুরিয়ার বুকিং চলছে (${endNum}/${totalRows} • ${pct}%)...`
+                : `⏳ অর্ডার সংরক্ষণ চলছে (${endNum}/${totalRows} • ${pct}%)...`;
+            if (btn) btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>${progressMsg}</span>`;
+            if (btnSave) btnSave.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>${progressMsg}</span>`;
 
             try {
                 const res = await fetch(getWizardApi(), {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ action: 'import', rows: chunk, batch: getBatchConfig() })
+                    body: JSON.stringify({ action: 'import', rows: chunk, batch: batchCfg })
                 });
                 const d = await res.json();
                 if (!d || !d.success) {
@@ -83,20 +133,27 @@
                     if (aggregatedResult.created > 0) {
                         showWizardToast(`⚠️ ${aggregatedResult.created}টি সফল হওয়ার পর সমস্যা হয়েছে: ${errMsg}`, 'error');
                         showBulkSuccessModal(aggregatedResult);
-                    } else {
-                        showWizardToast(errMsg, 'error');
-                    }
+                    } else showWizardToast(errMsg, 'error');
                     return;
                 }
-
-                if (!aggregatedResult.batch_code && d.batch_code) {
-                    aggregatedResult.batch_code = d.batch_code;
-                }
+                if (!aggregatedResult.batch_code && d.batch_code) aggregatedResult.batch_code = d.batch_code;
                 aggregatedResult.created += (d.created || 0);
                 aggregatedResult.skipped += (d.skipped || 0);
                 aggregatedResult.failed += (d.failed || 0);
+                aggregatedResult.courier_success += (d.courier_success || 0);
+                aggregatedResult.courier_failed += (d.courier_failed || 0);
+                if (Array.isArray(d.courier_errors)) aggregatedResult.courier_errors.push(...d.courier_errors);
                 if (Array.isArray(d.orders)) {
                     aggregatedResult.orders.push(...d.orders);
+                    d.orders.forEach(co => {
+                        const targetRow = (window.parsedBatchRows || []).find(r => r.customer_phone === co.customer_phone);
+                        if (targetRow) {
+                            targetRow.consignment_id = co.consignment_id || '';
+                            targetRow.courier_error = co.courier_error || null;
+                            const idx = (window.parsedBatchRows || []).indexOf(targetRow);
+                            if (idx >= 0) window.BulkGridRender?.updateRowStatus?.(idx, targetRow);
+                        }
+                    });
                 }
                 processedCount = endNum;
             } catch (err) {
@@ -105,9 +162,7 @@
                 if (aggregatedResult.created > 0) {
                     showWizardToast(`⚠️ ${aggregatedResult.created}টি সফল হওয়ার পর নেটওয়ার্ক ড্রপ করেছে।`, 'error');
                     showBulkSuccessModal(aggregatedResult);
-                } else {
-                    showWizardToast(netErr, 'error');
-                }
+                } else showWizardToast(netErr, 'error');
                 return;
             }
         }
@@ -118,8 +173,9 @@
 
         const orderIds = aggregatedResult.orders.map(o => o.id).filter(Boolean);
         const printBase = (document.getElementById('bulkWizardRoot')?.dataset?.mode === 'employee') ? '../admin/print_stickers.php' : 'print_stickers.php';
-        const printLink = orderIds.length ? ` <a href="${printBase}?ids=${orderIds.join(',')}&mark=1" target="_blank" class="underline ml-2 font-black text-amber-200">🖨️ ১২-পিস স্টিকার প্রিন্ট দিন</a>` : '';
-        showWizardToast(`🎉 মোট ${aggregatedResult.created}টি অর্ডার নিশ্চিত হয়েছে!${printLink}`);
+        const printLink = orderIds.length ? ` <a href="${printBase}?ids=${orderIds.join(',')}&layout=16&mark=1" target="_blank" class="underline ml-2 font-black text-amber-200">🖨️ ১৬-পিস</a> <a href="${printBase}?ids=${orderIds.join(',')}&layout=24&mark=1" target="_blank" class="underline ml-1 font-black text-emerald-200">২৪-পিস স্টিকার</a>` : '';
+        const courierNote = isCourierPush ? ` (${aggregatedResult.courier_success}টি কুরিয়ারে বুকিং সম্পন্ন)` : '';
+        showWizardToast(`🎉 মোট ${aggregatedResult.created}টি অর্ডার নিশ্চিত হয়েছে!${courierNote}${printLink}`);
     }
 
     function showBulkSuccessModal(data) {
@@ -139,7 +195,18 @@
         const aEl = document.getElementById('successTotalAmount');
         if (aEl) aEl.textContent = '৳' + totalCod.toLocaleString();
 
+        const bannerBox = document.getElementById('successCourierBannerBox');
+        if (bannerBox && window.BulkGridBadgeRenderer?.renderCourierResultBanner) {
+            bannerBox.innerHTML = window.BulkGridBadgeRenderer.renderCourierResultBanner(data);
+        }
+
         const idsQuery = orderIds.join(',');
+        const print16Btn = document.getElementById('successPrint16Btn');
+        if (print16Btn) print16Btn.href = `${printBase}?ids=${idsQuery}&layout=16&mark=1`;
+
+        const print24Btn = document.getElementById('successPrint24Btn');
+        if (print24Btn) print24Btn.href = `${printBase}?ids=${idsQuery}&layout=24&mark=1`;
+
         const stickerBtn = document.getElementById('successPrintStickerBtn');
         if (stickerBtn) stickerBtn.href = `${printBase}?ids=${idsQuery}&layout=12&mark=1`;
 
@@ -160,10 +227,15 @@
         showWizardToast,
         playSuccessChime,
         submitMegaBatch,
+        showPreSubmitModal,
+        closePreSubmitModal,
+        confirmPreSubmit,
         showBulkSuccessModal,
         closeBulkSuccessModal
     };
     window.showWizardToast = showWizardToast;
     window.playSuccessChime = playSuccessChime;
     window.closeBulkSuccessModal = closeBulkSuccessModal;
+    window.closePreSubmitModal = closePreSubmitModal;
+    window.confirmPreSubmit = confirmPreSubmit;
 })(window);
