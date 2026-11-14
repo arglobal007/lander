@@ -176,8 +176,15 @@ final class AutonomousSyncWorker
 
         $processedCount = 0;
         $syncedTenants = [];
+        require_once __DIR__ . '/external_courier_matcher_service.php';
+
         foreach ($tenantsToSync as $tId => $uname) {
             try {
+                // 1. Run deep phone-based reconciliation for unlinked pending orders
+                $recRes = ExternalCourierMatcherService::reconcileTenant($pdo, $tId, 8);
+                $processedCount += (int)($recRes['reconciled_count'] ?? 0);
+
+                // 2. Fetch active deliveries for quick in-transit status updates
                 $deliveries = PathaoOmsService::get_active_deliveries($tId, $limit);
                 if (empty($deliveries)) {
                     continue;

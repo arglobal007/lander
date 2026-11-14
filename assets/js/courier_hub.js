@@ -292,6 +292,7 @@ const CourierHub = (() => {
             const d = await res.json(); alert(d.message || (d.success ? 'হিলিং সম্পন্ন' : 'ব্যর্থ')); cache.clear(); reload(true);
         },
         toggleOnHoldFilter: () => { if (activeTab !== 'in_transit') switchTab('in_transit'); statusFilter = 'on_hold'; reload(); },
+        reconcileCourier: () => CourierHubHelpers.reconcileCourier(() => { cache.clear(); reload(true); }),
         confirmPathaoPush
     };
 })();

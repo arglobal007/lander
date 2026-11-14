@@ -36,6 +36,7 @@ $hubReturnedCount = number_format((int)($hubSummary['returned_count'] ?? 0)); $h
                 </div>
             </div>
             <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="btnCourierReconcile" onclick="CourierHub.reconcileCourier()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-sky-500/40 bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 text-xs font-bold transition active:scale-95 shadow-sm" title="পাঠাও ও অন্যান্য কুরিয়ার থেকে অটো-রিকনসাইল করে পাঠানো পার্সেল সিঙ্ক করুন"><i class="fa-solid fa-arrows-rotate text-sky-400"></i> কুরিয়ার অটো-সিঙ্ক</button>
                 <button type="button" onclick="CourierHub.printLabels('a4')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white text-xs font-bold shadow-sm transition active:scale-95" title="প্যাকারের জন্য A4 সাইজে ১২-পিস স্টিকার প্রিন্ট"><i class="fa-solid fa-print"></i> ১২-পিস স্টিকার প্রিন্ট</button>
                 <button type="button" onclick="CourierHub.shareStickerLink()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-emerald-500/40 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 text-xs font-bold transition active:scale-95" title="প্যাকারকে হোয়াটসঅ্যাপে নো-লগইন প্রিন্ট লিংক পাঠান"><i class="fa-brands fa-whatsapp text-emerald-400 text-sm"></i> প্যাকার লিংক</button>
                 <a href="scanner_desk.php" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-700 bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-xs font-bold transition" title="মোবাইল ক্যামেরা বা বারকোড স্ক্যানার"><i class="fa-solid fa-barcode text-slate-400"></i> স্ক্যানার</a>
@@ -70,9 +71,9 @@ $hubReturnedCount = number_format((int)($hubSummary['returned_count'] ?? 0)); $h
 
     <!-- 3. Navigation Bar (Ultra Clean 3-Tab System + Filter) -->
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-3">
+        <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3 border-b border-slate-100 pb-3">
             <!-- 3 Simple Clean Tabs -->
-            <div class="flex items-center gap-2" id="courier-hub-tabs">
+            <div class="flex items-center gap-2 shrink-0" id="courier-hub-tabs">
                 <button type="button" data-tab="dispatch_queue" onclick="CourierHub.switchTab('dispatch_queue')" class="hub-tab-btn px-4 py-2 rounded-xl text-xs font-black transition bg-orange-600 text-white shadow-sm flex items-center gap-1.5">
                     <i class="fa-solid fa-box-open"></i>
                     <span>১. প্যাকিং ও ডিসপ্যাচ</span>
@@ -88,6 +89,9 @@ $hubReturnedCount = number_format((int)($hubSummary['returned_count'] ?? 0)); $h
             </div>
 
             <?php require __DIR__ . '/courier/courier_hub_filter_toolbar.php'; ?>
+        </div>
+
+        <?php require __DIR__ . '/courier/courier_hub_date_toolbar.php'; ?>
 
         <!-- Intelligent Queue Telemetry & Auto-Routing Bar -->
         <div class="flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white p-3 rounded-xl border border-indigo-900/60 shadow-xs text-xs">

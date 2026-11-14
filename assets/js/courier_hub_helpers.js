@@ -13,12 +13,12 @@ const CourierHubHelpers = (() => {
         if (!list || !list.length) return alert('প্রিন্ট করার জন্য পার্সেল সিলেক্ট করুন!');
         const ids = list.map((p) => p.id).join(',');
         const layoutParam = (layout && layout !== '15') ? ('&layout=' + encodeURIComponent(layout)) : '';
-        fetch('api_sticker_share.php?ids=' + encodeURIComponent(ids) + layoutParam)
+        fetch('api_sticker_share.php?ids=' + encodeURIComponent(ids) + layoutParam + '&mark=1')
             .then(r => r.json())
             .then(data => {
-                window.open(data.share_url || ('print_stickers.php?ids=' + encodeURIComponent(ids) + layoutParam), '_blank');
+                window.open(data.share_url || ('print_stickers.php?ids=' + encodeURIComponent(ids) + layoutParam + '&mark=1'), '_blank');
             }).catch(() => {
-                window.open('print_stickers.php?ids=' + encodeURIComponent(ids) + layoutParam, '_blank');
+                window.open('print_stickers.php?ids=' + encodeURIComponent(ids) + layoutParam + '&mark=1', '_blank');
             });
     }
 
@@ -222,6 +222,41 @@ const CourierHubHelpers = (() => {
         window.open('https://wa.me/' + waPhone + '?text=' + encodeURIComponent(msg), '_blank');
     }
 
-    return { printLabels, openPackingDocument, exportPackingCsv, shareStickerLink, copyPackingSheet, runApiTest, trackSingleParcel, submitManualEntry, openPathaoModal, closePathaoModal, loadPathaoZones, sendCustomerDispatchWhatsApp };
+    async function reconcileCourier(onDone) {
+        const btn = document.getElementById('btnCourierReconcile');
+        const origHtml = btn ? btn.innerHTML : '';
+        if (btn) {
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-sky-400"></i> সিঙ্ক হচ্ছে...';
+        }
+        try {
+            const res = await fetch('api_courier_reconcile.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'reconcile' })
+            });
+            const d = await res.json();
+            if (d.success) {
+                const cnt = Number(d.reconciled_count || 0);
+                if (cnt > 0) {
+                    alert(`🎉 কুরিয়ার সিঙ্ক সফল!\n\nমোট ${cnt}টি পার্সেল সরাসরি কুরিয়ার থেকে শনাক্ত ও রিকনসাইল করা হয়েছে।`);
+                } else {
+                    alert('✅ কুরিয়ার ডাটা আপ-টু-ডেট!\n\nনতুন কোনো আনলিঙ্কড কুরিয়ার পার্সেল পাওয়া যায়নি।');
+                }
+                if (typeof onDone === 'function') onDone();
+            } else {
+                alert('কুরিয়ার সিঙ্কে ত্রুটি: ' + (d.message || d.reason || 'অজানা সমস্যা'));
+            }
+        } catch (err) {
+            alert('নেটওয়ার্ক ত্রুটি: ' + err.message);
+        } finally {
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = origHtml;
+            }
+        }
+    }
+
+    return { printLabels, openPackingDocument, exportPackingCsv, shareStickerLink, copyPackingSheet, runApiTest, trackSingleParcel, submitManualEntry, openPathaoModal, closePathaoModal, loadPathaoZones, sendCustomerDispatchWhatsApp, reconcileCourier };
 })();
 window.CourierHubHelpers = CourierHubHelpers;
