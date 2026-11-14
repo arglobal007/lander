@@ -25,7 +25,7 @@ if ($profile_id) {
     }
 }
 
-function img_url($name) { return '/../storage/uploads/media/' . $name; }
+function img_url($name) { return '/storage/uploads/media/' . $name; }
 
 $images = [
     'media_20260531_035702_8d037e5f.jpg', 'media_20260314_054641_fa72f7ab.jpeg', 'media_20260314_054647_7561ce1e.jpeg', 'media_20260314_054655_a006245b.jpeg', 
