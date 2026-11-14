@@ -25,7 +25,7 @@ if ($profile_id) {
     }
 }
 
-function img_url($name) { return '/../storage/uploads/media/' . $name; }
+function img_url($name) { return '/storage/uploads/media/' . $name; }
 
 $images = [
     'media_20260531_035702_8d037e5f.jpg', 'media_20260314_054641_fa72f7ab.jpeg', 'media_20260314_054647_7561ce1e.jpeg', 'media_20260314_054655_a006245b.jpeg', 
@@ -127,7 +127,7 @@ $images = [
             </div>
             
             <div class="mt-6 flex items-center gap-6 text-sm text-gray-500 font-bold">
-                <div class="flex items-center gap-2"><i class="fa-solid fa-truck text-brand"></i> ডেলিভারি চার্জ প্রযোজ্য</div>
+                <div class="flex items-center gap-2 text-emerald-600"><i class="fa-solid fa-truck-fast text-emerald-600"></i> সারা বাংলাদেশে ফ্রি ডেলিভারি! 🎉</div>
                 <div class="flex items-center gap-2"><i class="fa-solid fa-hand-holding-dollar text-brand"></i> ক্যাশ অন ডেলিভারি</div>
             </div>
         </div>
@@ -143,7 +143,7 @@ $images = [
           <div class="text-center mb-10">
               <h2 class="text-4xl font-extrabold text-accent mb-3 animate-bounce">অর্ডার কনফার্ম করুন</h2>
               <p class="text-gray-600 text-xl font-bold">নিচের ফর্মটি সঠিক তথ্য দিয়ে পূরণ করুন</p>
-              <p class="text-brand-dark font-bold mt-2">ডেলিভারি চার্জ: ঢাকা ৬০৳ | ঢাকার বাইরে ১২০৳</p>
+              <p class="text-emerald-700 font-bold mt-2 bg-emerald-50 py-1.5 px-5 rounded-full inline-block border border-emerald-200 shadow-2xs"><i class="fa-solid fa-truck-fast text-emerald-600 mr-1.5"></i> সারা বাংলাদেশে সম্পূর্ণ ফ্রি হোম ডেলিভারি! 🎉</p>
           </div>
           
           <div class="bg-white p-6 md:p-10 rounded-2xl shadow-lg border border-gray-100">
