@@ -52,6 +52,27 @@ class LandingOrderProcessor
                 }
             }
 
+            // Hydrate checked Order Bumps / Cross-sell Addons
+            $submittedBumps = isset($_POST['order_bumps']) && is_array($_POST['order_bumps'])
+                ? array_values(array_filter(array_map('intval', $_POST['order_bumps'])))
+                : [];
+            $bumpProducts = [];
+            if (!empty($submittedBumps)) {
+                $bumpPlaceholders = implode(',', array_fill(0, count($submittedBumps), '?'));
+                $bStmt = $pdo->prepare("SELECT id, name, price, image_url FROM products WHERE id IN ($bumpPlaceholders) AND deleted_at IS NULL");
+                $bStmt->execute($submittedBumps);
+                $bumpProducts = $bStmt->fetchAll(PDO::FETCH_ASSOC);
+                foreach ($bumpProducts as $bp) {
+                    $bpPrice = (float)$bp['price'];
+                    $orderItems[] = [
+                        'product_id' => (int)$bp['id'], 'quantity' => 1, 'price_per_unit' => $bpPrice,
+                        'name' => $bp['name'], 'image_url' => $bp['image_url'] ?? '', 'selected_size' => '',
+                        'selected_size_label' => '', 'line_total' => $bpPrice,
+                    ];
+                    $subtotal += $bpPrice;
+                }
+            }
+
             if (empty($orderItems)) {
                 $errors['package'] = 'নির্বাচিত প্যাকেজ পাওয়া যায়নি। আবার চেষ্টা করুন।';
             } else {
@@ -78,6 +99,10 @@ class LandingOrderProcessor
                 if ($selectedSizeLabel !== '') {
                     $isColor = (bool)preg_match('/(?:পিংক|Pink|ব্লু|Blue|সাদা|White|কালো|Black|লাল|Red|সবুজ|Green|হলুদ|Yellow|মেরুন|Maroon|কমলা|Orange|বেগুনী|Purple|নেভি|Navy|বিস্কুট|Biscuit|চকলেট|Chocolate|গ্রে|Grey|Gray|কালার|Color)/iu', $selectedSizeLabel);
                     $shippingAddressDetails[] = ($isColor ? 'পছন্দের কালার: ' : 'প্রয়োজনীয় সাইজ: ') . $selectedSizeLabel;
+                }
+                if (!empty($bumpProducts)) {
+                    $bumpNames = array_map(fn($b) => $b['name'] . ' (+৳' . number_format((float)$b['price'], 0) . ')', $bumpProducts);
+                    $shippingAddressDetails[] = 'অ্যাড-অন পণ্য: ' . implode(', ', $bumpNames);
                 }
                 if (!empty($oldInput['note'])) $shippingAddressDetails[] = 'গ্রাহকের নোট: ' . $oldInput['note'];
                 $gclid = trim((string)($_POST['gclid'] ?? ($_GET['gclid'] ?? ($_COOKIE['_gcl_aw'] ?? ($_COOKIE['gclid'] ?? '')))));

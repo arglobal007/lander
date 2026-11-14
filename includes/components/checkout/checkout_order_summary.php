@@ -29,6 +29,7 @@ declare(strict_types=1);
                 </div>
                 <span id="summary-product-price" class="font-extrabold text-gray-800 text-sm sm:text-base shrink-0 ml-2">৳<?php echo number_format($initialSubtotal, 0); ?></span>
             </div>
+            <div id="summary-bump-items" class="space-y-1 text-xs text-orange-700 font-semibold border-b border-gray-100 pb-1.5 hidden"></div>
             <div class="flex justify-between items-center py-1 text-xs sm:text-sm text-gray-600">
                 <span>সাবটোটাল</span>
                 <span id="summary-subtotal" class="font-semibold text-gray-800">৳<?php echo number_format($initialSubtotal, 0); ?></span>

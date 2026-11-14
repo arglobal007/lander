@@ -18,7 +18,7 @@ if ($profile_id) {
     $checkoutProfile = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if ($checkoutProfile) {
-        $prod_stmt = $pdo->prepare("SELECT p.name, p.price, p.image_url FROM products p JOIN checkout_profile_products cpp ON p.id = cpp.product_id WHERE cpp.checkout_profile_id = ? AND p.deleted_at IS NULL");
+        $prod_stmt = $pdo->prepare("SELECT p.id, p.name, p.price, p.image_url FROM products p JOIN checkout_profile_products cpp ON p.id = cpp.product_id WHERE cpp.checkout_profile_id = ? AND p.deleted_at IS NULL");
         $prod_stmt->execute([$checkoutProfile['id']]);
         $checkoutProfile['products'] = $prod_stmt->fetchAll(PDO::FETCH_ASSOC);
     }
@@ -137,7 +137,7 @@ $reviewImages = [
             <div class="absolute top-0 right-0 w-80 h-80 bg-brandLight/40 rounded-full blur-3xl -z-10 transform translate-x-1/3 -translate-y-1/3"></div>
             <div class="text-center mb-8">
                 <div class="bg-brand text-white px-8 py-3 rounded-full text-base md:text-lg font-black inline-flex items-center justify-center gap-3 shadow-lg">
-                    <i class="fa-solid fa-truck-fast text-xl"></i> সারা বাংলাদেশে ফ্রী হোম ডেলিভারি
+                    <i class="fa-solid fa-truck-fast text-xl"></i> ঢাকা সিটি ৮০৳ | সারা বাংলাদেশ ১২০৳ ডেলিভারি চার্জ
                 </div>
             </div>
             <?php if (!empty($checkoutProfile) && !empty($checkoutProfile['products'])): require __DIR__ . '/../includes/sections/checkout_section.php'; else: echo '<div class="text-center p-8 bg-red-50 text-red-600 rounded-2xl font-black border border-red-100 text-xl">সিস্টেম এরর: চেকআউট প্রোফাইল পাওয়া যায়নি।</div>'; endif; ?>

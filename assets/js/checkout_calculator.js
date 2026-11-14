@@ -112,6 +112,33 @@
             const quantityInput = labelEl ? labelEl.querySelector('.qty-input') : null;
             const quantity = quantityInput ? (parseInt(quantityInput.value, 10) || 1) : 1;
             const subtotal = basePrice * quantity;
+            let bumpsTotal = 0;
+            const bumpSummaryContainer = document.getElementById('summary-bump-items');
+            const bumpLines = [];
+
+            form.querySelectorAll('.order-bump-checkbox').forEach(cb => {
+                const card = cb.closest('.order-bump-card');
+                if (cb.checked) {
+                    const bPrice = parseFloat(cb.dataset.price) || 0;
+                    const bName = cb.dataset.name || 'অ্যাড-অন পণ্য';
+                    bumpsTotal += bPrice;
+                    bumpLines.push(`<div class="flex justify-between items-center text-[11px] text-orange-700 font-semibold py-0.5"><span class="truncate pr-1">+ ${escapeHtml(bName)}</span><span class="shrink-0 font-bold">+৳${formatAmount(bPrice)}</span></div>`);
+                    if (card) card.classList.add('border-orange-500', 'bg-orange-50/70', 'ring-1', 'ring-orange-400');
+                } else if (card) {
+                    card.classList.remove('border-orange-500', 'bg-orange-50/70', 'ring-1', 'ring-orange-400');
+                }
+            });
+
+            if (bumpSummaryContainer) {
+                if (bumpLines.length > 0) {
+                    bumpSummaryContainer.innerHTML = bumpLines.join('');
+                    bumpSummaryContainer.classList.remove('hidden');
+                } else {
+                    bumpSummaryContainer.innerHTML = '';
+                    bumpSummaryContainer.classList.add('hidden');
+                }
+            }
+
             let deliveryCharge = 0;
 
             if (!isFreeDelivery) {
@@ -122,7 +149,8 @@
                 shippingOptionInput.value = 'inside';
             }
 
-            const total = subtotal + deliveryCharge, fmtSub = '৳' + formatAmount(subtotal), fmtTot = '৳' + formatAmount(total);
+            const effectiveSubtotal = subtotal + bumpsTotal;
+            const total = effectiveSubtotal + deliveryCharge, fmtSub = '৳' + formatAmount(effectiveSubtotal), fmtTot = '৳' + formatAmount(total);
             if (summaryImg) summaryImg.src = productImage;
             if (summaryProductName) summaryProductName.textContent = productName;
             if (summaryProductQty) summaryProductQty.textContent = '× ' + quantity;
@@ -135,7 +163,7 @@
         }
 
         form.addEventListener('change', function(e) {
-            if (e.target.name === 'package' || e.target.name === 'delivery_area') {
+            if (e.target.name === 'package' || e.target.name === 'delivery_area' || e.target.classList.contains('order-bump-checkbox')) {
                 if (e.target.name === 'package') refreshSizeOptionsForSelectedPackage();
                 updateSummary();
             } else if (e.target.name === 'size_summary') {

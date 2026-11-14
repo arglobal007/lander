@@ -96,6 +96,7 @@ if (!defined('BABY_KATHA_CHECKOUT_ASSETS_EMITTED')): define('BABY_KATHA_CHECKOUT
                 <!-- Left Column: Product Selection & Delivery Inputs -->
                 <div class="lg:col-span-2 flex flex-col gap-3 sm:gap-4">
                     <?php require __DIR__ . '/../components/checkout/checkout_products_selector.php'; ?>
+                    <?php require __DIR__ . '/../components/checkout/checkout_order_bump_section.php'; ?>
                     <?php require __DIR__ . '/../components/checkout/checkout_customer_form.php'; ?>
                 </div>
 
