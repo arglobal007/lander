@@ -79,7 +79,8 @@ try {
     require_once __DIR__ . '/../includes/services/courier_merchant_snapshot_service.php';
     CourierMerchantSnapshotService::ensureSchema($pdo);
     $warmed = [];
-    foreach ([2, 1] as $tId) {
+    $allTenants = [5, 2, 3, 6, 1];
+    foreach ($allTenants as $tId) {
         $dash = CourierMerchantService::getDashboardData($pdo, $tId);
         if (!empty($dash['success'])) {
             CourierMerchantSnapshotService::saveSnapshot($pdo, $tId, $dash);
