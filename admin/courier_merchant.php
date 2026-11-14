@@ -25,9 +25,13 @@ if (!empty($_GET['open_settings']) && !$isMerchantOwner) {
 $pdo = baby_katha_db();
 CourierDispatchService::ensureSchema($pdo);
 
-$tenantId = !empty($_GET['tenant_id']) 
+$curTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
+$currentAdminUser = baby_katha_current_admin() ?? [];
+$isMasterSuperAdmin = ($curTenantId === 1 && strtolower(trim((string)($currentAdminUser['email'] ?? ''))) === 'aminurverifyfbid@gmail.com' && empty($_SESSION['superadmin_impersonating']));
+
+$tenantId = ($isMasterSuperAdmin && !empty($_GET['tenant_id'])) 
     ? (int)$_GET['tenant_id'] 
-    : (!empty($_GET['account_id']) ? (int)$_GET['account_id'] : (function_exists('baby_katha_current_tenant_id') ? baby_katha_current_tenant_id() : 1));
+    : $curTenantId;
 
 CourierHelper::set_tenant_override($tenantId);
 try {

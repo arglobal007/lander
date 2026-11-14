@@ -135,16 +135,20 @@ function admin_get_nav_groups(int $pendingOrdersCount = 0): array
     ];
 
     $role = strtolower((string)($adminUser['role'] ?? 'admin'));
+    $isFullOwner = in_array($role, ['super_admin', 'owner', 'admin', 'general_manager', 'co_owner'], true);
     $isPartner = !empty($adminUser['is_partner']) 
         || $role === 'partner_admin'
         || !empty($_SESSION['is_partner'])
         || !empty($_SESSION['partner_data'])
         || (!empty($_SESSION['user_role']) && $_SESSION['user_role'] === 'partner_admin');
-    $isEmployee = !empty($adminUser['is_employee']) 
+    $isImpersonating = !empty($_SESSION['admin_impersonating']) && !empty($_SESSION['employee_id']);
+    $isEmployee = !$isFullOwner && !$isPartner && (
+        !empty($adminUser['is_employee']) 
         || (!empty($_SESSION['is_employee']) && !empty($_SESSION['employee_id']))
-        || (!empty($_SESSION['admin_impersonating']) && !empty($_SESSION['employee_id']))
-        || in_array($role, ['employee', 'order_manager', 'caller', 'staff'], true);
-    $isOwnerOrSuper = in_array($role, ['super_admin', 'owner', 'admin', 'general_manager', 'co_owner'], true) && !$isPartner && !$isEmployee;
+        || $isImpersonating
+        || in_array($role, ['employee', 'order_manager', 'caller', 'staff'], true)
+    );
+    $isOwnerOrSuper = $isFullOwner && !$isPartner && !$isImpersonating;
 
     if ($isPartner && isset($groups['grp_growth']['links'])) {
         foreach ($groups['grp_growth']['links'] as &$lnk) {

@@ -96,7 +96,10 @@ if ($isPartnerUser && !empty($allowedStaffIds)) {
 $totalDups = count($clusters);
 $estSavedLoss = $totalDups * 130; // ৳130 avg return loss
 
-$empStmt = $pdo->prepare("SELECT id, name FROM employees WHERE (tenant_id = :tid OR tenant_id = 1) AND is_active = 1 ORDER BY name ASC");
+$empSql = ($activeTenantId > 1) 
+    ? "SELECT id, name FROM employees WHERE tenant_id = :tid AND is_active = 1 ORDER BY name ASC" 
+    : "SELECT id, name FROM employees WHERE (tenant_id = 1 OR tenant_id IS NULL OR tenant_id = 0) AND is_active = 1 ORDER BY name ASC";
+$empStmt = $pdo->prepare($empSql);
 $empStmt->execute([':tid' => $activeTenantId]);
 $activeEmployees = $empStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
 

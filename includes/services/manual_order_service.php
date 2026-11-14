@@ -57,12 +57,10 @@ class ManualOrderService
             $all = BranchService::getAllBranches($pdo, $tid);
             if ($employeeId !== null && $employeeId > 0) {
                 $e = $pdo->query("SELECT pathao_store_id, branch_id, parent_employee_id FROM employees WHERE id = " . (int)$employeeId)->fetch(PDO::FETCH_ASSOC);
-                $stId = (int)($e['pathao_store_id'] ?? 0);
-                $bId = (int)($e['branch_id'] ?? 0);
+                $stId = (int)($e['pathao_store_id'] ?? 0); $bId = (int)($e['branch_id'] ?? 0);
                 if (!$stId && !empty($e['parent_employee_id'])) {
                     $pe = $pdo->query("SELECT pathao_store_id, branch_id FROM employees WHERE id = " . (int)$e['parent_employee_id'])->fetch(PDO::FETCH_ASSOC);
-                    $stId = (int)($pe['pathao_store_id'] ?? 0);
-                    $bId = (int)($pe['branch_id'] ?? 0);
+                    $stId = (int)($pe['pathao_store_id'] ?? 0); $bId = (int)($pe['branch_id'] ?? 0);
                 }
                 if ($stId > 0 || $bId > 0) {
                     $f = array_values(array_filter($all, fn($b) => ((int)($b['pathao_store_id'] ?? 0) === $stId) || ((int)($b['id'] ?? 0) === $bId)));
@@ -70,9 +68,7 @@ class ManualOrderService
                 }
             }
             return $all;
-        } catch (Throwable) {
-            return [];
-        }
+        } catch (Throwable) { return []; }
     }
 
     public static function getFbPages(PDO $pdo, ?int $tenantId = null, ?int $employeeId = null): array
@@ -95,17 +91,17 @@ class ManualOrderService
                     $assignedIds = array_map('intval', $st->fetchAll(PDO::FETCH_COLUMN) ?: []);
                 }
             }
+            $tClause = ($tid > 1) ? "tenant_id = " . (int)$tid : "(tenant_id = 1 OR tenant_id = 0 OR tenant_id IS NULL)";
             if ($isRestricted && empty($assignedIds)) return [];
             if (!empty($assignedIds)) {
                 $inSql = implode(',', $assignedIds);
-                $rows = $pdo->query("SELECT id, name, fb_page_id, is_manual FROM fb_pages WHERE id IN ({$inSql}) AND is_active = 1 ORDER BY name ASC")?->fetchAll(PDO::FETCH_ASSOC) ?: [];
+                $rows = $pdo->query("SELECT id, name, fb_page_id, is_manual FROM fb_pages WHERE {$tClause} AND id IN ({$inSql}) AND is_active = 1 ORDER BY name ASC")?->fetchAll(PDO::FETCH_ASSOC) ?: [];
                 $assigned = array_map(fn($p) => array_merge($p, ['is_assigned' => true]), $rows);
                 if ($isRestricted) return $assigned;
-                $others = $pdo->query("SELECT id, name, fb_page_id, is_manual FROM fb_pages WHERE id NOT IN ({$inSql}) AND is_active = 1 ORDER BY name ASC")?->fetchAll(PDO::FETCH_ASSOC) ?: [];
+                $others = $pdo->query("SELECT id, name, fb_page_id, is_manual FROM fb_pages WHERE {$tClause} AND id NOT IN ({$inSql}) AND is_active = 1 ORDER BY name ASC")?->fetchAll(PDO::FETCH_ASSOC) ?: [];
                 return array_merge($assigned, array_map(fn($p) => array_merge($p, ['is_assigned' => false]), $others));
             }
-            $clause = ($tid > 1) ? "(tenant_id = " . (int)$tid . " OR tenant_id = 1 OR tenant_id IS NULL)" : "(tenant_id = 1 OR tenant_id = 0 OR tenant_id IS NULL)";
-            $stmt = $pdo->query("SELECT id, name, fb_page_id, is_manual FROM fb_pages WHERE {$clause} AND is_active = 1 ORDER BY name ASC");
+            $stmt = $pdo->query("SELECT id, name, fb_page_id, is_manual FROM fb_pages WHERE {$tClause} AND is_active = 1 ORDER BY name ASC");
             return $stmt ? ($stmt->fetchAll(PDO::FETCH_ASSOC) ?: []) : [];
         } catch (Throwable) { return []; }
     }
@@ -142,11 +138,8 @@ class ManualOrderService
         $name = trim((string)($data['customer_name'] ?? ''));
         $phone = preg_replace('/\D+/', '', (string)($data['customer_phone'] ?? ''));
         $address = trim((string)($data['shipping_address'] ?? ''));
-        $district = trim((string)($data['district'] ?? ''));
-        $thana = trim((string)($data['thana'] ?? ''));
-        $note = trim((string)($data['note'] ?? ''));
-        $size = trim((string)($data['size'] ?? ''));
-        $color = trim((string)($data['color'] ?? ''));
+        $district = trim((string)($data['district'] ?? '')); $thana = trim((string)($data['thana'] ?? ''));
+        $note = trim((string)($data['note'] ?? '')); $size = trim((string)($data['size'] ?? '')); $color = trim((string)($data['color'] ?? ''));
         $items = is_array($data['items'] ?? null) ? $data['items'] : [];
 
         if ($name === '' || strlen($phone) < 11 || $address === '' || empty($items)) {
@@ -156,7 +149,6 @@ class ManualOrderService
         $rawStatus = strtolower(trim((string)($data['status'] ?? 'processing')));
         $statusMap = ['new' => 'new', 'pending' => 'new', 'confirmed' => 'processing', 'processing' => 'processing', 'on_hold' => 'on_hold', 'hold' => 'on_hold'];
         $dbStatus = $statusMap[$rawStatus] ?? 'processing';
-
         $shippingCharge = max(0.0, (float)($data['shipping_charge'] ?? 0.0));
         $discountAmount = max(0.0, (float)($data['discount_amount'] ?? 0.0));
         $tenantId = self::resolveTenantId(!empty($data['tenant_id']) ? (int)$data['tenant_id'] : null);
@@ -192,83 +184,90 @@ class ManualOrderService
         $createdBy = trim((string)($data['created_by'] ?? 'Staff'));
         $assignedEmployeeId = !empty($data['assigned_employee_id']) ? (int)$data['assigned_employee_id'] : null;
 
-        $branchId = !empty($data['branch_id']) ? (int)$data['branch_id'] : null;
-        $branchCode = null;
+        $branchId = !empty($data['branch_id']) ? (int)$data['branch_id'] : null; $branchCode = null;
         if ($branchId !== null && $branchId > 0) {
             try {
                 $bStmt = $pdo->prepare("SELECT id, branch_code FROM business_branches WHERE id = ? AND {$tc} LIMIT 1");
                 $bStmt->execute([$branchId]);
                 $bRow = $bStmt->fetch(PDO::FETCH_ASSOC);
-                if ($bRow) $branchCode = (string)($bRow['branch_code'] ?? '');
-                else $branchId = null;
+                if ($bRow) $branchCode = (string)($bRow['branch_code'] ?? ''); else $branchId = null;
             } catch (Throwable) { $branchId = null; }
         }
+        if ($branchId === null && $assignedEmployeeId > 0) {
+            try {
+                $eRow = $pdo->query("SELECT branch_id, parent_employee_id FROM employees WHERE id = " . (int)$assignedEmployeeId)->fetch(PDO::FETCH_ASSOC);
+                $bId = (int)($eRow['branch_id'] ?? 0);
+                if (!$bId && !empty($eRow['parent_employee_id'])) {
+                    $bId = (int)($pdo->query("SELECT branch_id FROM employees WHERE id = " . (int)$eRow['parent_employee_id'])->fetchColumn() ?: 0);
+                }
+                if ($bId > 0) {
+                    $branchId = $bId;
+                    $branchCode = (string)($pdo->query("SELECT branch_code FROM business_branches WHERE id = {$branchId} LIMIT 1")->fetchColumn() ?: '');
+                }
+            } catch (Throwable) {}
+        }
         if ($branchId === null) {
-            if ($assignedEmployeeId > 0) {
-                try {
-                    $eRow = $pdo->query("SELECT branch_id, parent_employee_id FROM employees WHERE id = " . (int)$assignedEmployeeId)->fetch(PDO::FETCH_ASSOC);
-                    $bId = (int)($eRow['branch_id'] ?? 0);
-                    if (!$bId && !empty($eRow['parent_employee_id'])) {
-                        $bId = (int)($pdo->query("SELECT branch_id FROM employees WHERE id = " . (int)$eRow['parent_employee_id'])->fetchColumn() ?: 0);
-                    }
-                    if ($bId > 0) {
-                        $branchId = $bId;
-                        $branchCode = (string)($pdo->query("SELECT branch_code FROM business_branches WHERE id = {$branchId} LIMIT 1")->fetchColumn() ?: '');
-                    }
-                } catch (Throwable) {}
-            }
-            if ($branchId === null) {
-                try {
-                    require_once __DIR__ . '/branch_service.php';
-                    $defB = BranchService::getDefaultBranch($pdo, $tenantId);
-                    if ($defB) { $branchId = (int)$defB['id']; $branchCode = (string)($defB['branch_code'] ?? ''); }
-                } catch (Throwable) {}
-            }
+            try {
+                require_once __DIR__ . '/branch_service.php';
+                $defB = BranchService::getDefaultBranch($pdo, $tenantId);
+                if ($defB) { $branchId = (int)$defB['id']; $branchCode = (string)($defB['branch_code'] ?? ''); }
+            } catch (Throwable) {}
+        }
+
+        $courierStoreId = !empty($data['courier_store_id']) ? (int)$data['courier_store_id'] : null;
+        if ($courierStoreId === null && $branchId !== null && $branchId > 0) {
+            try {
+                $csVal = $pdo->query("SELECT pathao_store_id FROM business_branches WHERE id = {$branchId} LIMIT 1")->fetchColumn();
+                if ($csVal) $courierStoreId = (int)$csVal;
+            } catch (Throwable) {}
         }
 
         require_once __DIR__ . '/manual_order_item_helper.php';
+        $isExchange = !empty($data['is_exchange']) ? 1 : 0;
+        $exchangeNote = trim((string)($data['exchange_note'] ?? ''));
+        if (!$isExchange && ManualOrderItemHelper::detectExchange($note, $address)) {
+            $isExchange = 1;
+            if ($exchangeNote === '') $exchangeNote = ($note !== '') ? $note : 'আগের পার্সেল ফেরত নিয়ে এটি দিন';
+        }
         $itemProc = ManualOrderItemHelper::processItems($pdo, $items, $tc);
-        $subtotal = $itemProc['subtotal'];
         $cleanItems = $itemProc['clean_items'];
-        $summaryParts = $itemProc['summary_parts'];
-
         if (empty($cleanItems)) return ['success' => false, 'message' => 'বৈধ পণ্য নির্বাচন করুন।'];
-        $totalAmount = max(0.0, $subtotal + $shippingCharge - $discountAmount);
-        $fullAddress = ManualOrderItemHelper::buildFullAddress($address, $thana, $district, $size, $color, $shippingCharge, $note);
+        $totalAmount = max(0.0, $itemProc['subtotal'] + $shippingCharge - $discountAmount);
+        $fullAddress = ManualOrderItemHelper::buildFullAddress($address, $thana, $district, $size, $color, $shippingCharge, $note, (bool)$isExchange, $exchangeNote);
         $trust = ['total' => 0, 'delivered' => 0, 'cancelled' => 0, 'rate' => 'New', 'badge' => 'new', 'guide' => ''];
-        try {
-            require_once __DIR__ . '/trust_score_service.php';
-            if (class_exists('TrustScoreService')) $trust = TrustScoreService::get_or_fetch($phone);
-        } catch (Throwable) {}
+        try { require_once __DIR__ . '/trust_score_service.php'; if (class_exists('TrustScoreService')) $trust = TrustScoreService::get_or_fetch($phone); } catch (Throwable) {}
         $orderNumber = baby_katha_generate_order_number();
 
         try {
             $pdo->beginTransaction();
-
-            $sql = "INSERT INTO orders (tenant_id, branch_id, branch_code, order_number, customer_name, customer_phone, shipping_address, billing_address, total_amount, discount_amount, status, source_filename, source_landing_page_id, fb_page_id, fb_page_name, assigned_employee_id, courier_total, courier_delivered, courier_cancelled, courier_rate, trust_badge, trust_guide, trust_checked_at, order_date) VALUES (:tenant_id, :branch_id, :branch_code, :order_number, :customer_name, :customer_phone, :shipping_address, :billing_address, :total_amount, :discount_amount, :status, :source_filename, :source_landing_page_id, :fb_page_id, :fb_page_name, :assigned_employee_id, :courier_total, :courier_delivered, :courier_cancelled, :courier_rate, :trust_badge, :trust_guide, NOW(), NOW())";
+            $sql = "INSERT INTO orders (tenant_id, branch_id, branch_code, courier_store_id, order_number, customer_name, customer_phone, shipping_address, billing_address, total_amount, discount_amount, status, source_filename, source_landing_page_id, fb_page_id, fb_page_name, assigned_employee_id, order_source_type, is_exchange, exchange_note, notes, courier_total, courier_delivered, courier_cancelled, courier_rate, trust_badge, trust_guide, trust_checked_at, order_date) VALUES (:tenant_id, :branch_id, :branch_code, :courier_store_id, :order_number, :customer_name, :customer_phone, :shipping_address, :billing_address, :total_amount, :discount_amount, :status, :source_filename, :source_landing_page_id, :fb_page_id, :fb_page_name, :assigned_employee_id, 'manual', :is_exchange, :exchange_note, :notes, :courier_total, :courier_delivered, :courier_cancelled, :courier_rate, :trust_badge, :trust_guide, NOW(), NOW())";
             $pdo->prepare($sql)->execute([
-                'tenant_id' => $tenantId, 'branch_id' => $branchId, 'branch_code' => $branchCode,
+                'tenant_id' => $tenantId, 'branch_id' => $branchId, 'branch_code' => $branchCode, 'courier_store_id' => $courierStoreId,
                 'order_number' => $orderNumber, 'customer_name' => $name, 'customer_phone' => $phone,
                 'shipping_address' => $fullAddress, 'billing_address' => $fullAddress, 'total_amount' => number_format($totalAmount, 2, '.', ''),
                 'discount_amount' => number_format($discountAmount, 2, '.', ''), 'status' => $dbStatus, 'source_filename' => $sourceFilename,
                 'source_landing_page_id' => $landingPageId, 'fb_page_id' => $fbPageId, 'fb_page_name' => $fbPageName,
-                'assigned_employee_id' => $assignedEmployeeId, 'courier_total' => (int)($trust['total'] ?? 0),
+                'assigned_employee_id' => $assignedEmployeeId, 'is_exchange' => $isExchange, 'exchange_note' => ($exchangeNote !== '' ? $exchangeNote : null), 'notes' => ($note !== '' ? $note : null), 'courier_total' => (int)($trust['total'] ?? 0),
                 'courier_delivered' => (int)($trust['delivered'] ?? 0), 'courier_cancelled' => (int)($trust['cancelled'] ?? 0),
                 'courier_rate' => (string)($trust['rate'] ?? 'New'), 'trust_badge' => (string)($trust['badge'] ?? 'new'), 'trust_guide' => (string)($trust['guide'] ?? ''),
             ]);
-
             $orderId = (int)$pdo->lastInsertId();
             ManualOrderItemHelper::insertItemsAndDeductStock($pdo, $orderId, $cleanItems, $tc);
 
+            if ($assignedEmployeeId > 0) {
+                try {
+                    $pdo->prepare("INSERT INTO order_assignments (order_id, employee_id, tenant_id) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE tenant_id = VALUES(tenant_id)")->execute([$orderId, $assignedEmployeeId, $tenantId]);
+                } catch (Throwable) {}
+            }
             try {
-                $pdo->prepare("INSERT INTO order_notes (order_id, note) VALUES (?, ?)")->execute([$orderId, "[ম্যানুয়াল অর্ডার তৈরি] এন্ট্রি করেছেন: {$createdBy} | চ্যানেল: {$sourceFilename} | পণ্য: " . implode(', ', $summaryParts)]);
+                $pdo->prepare("INSERT INTO order_notes (order_id, note) VALUES (?, ?)")->execute([$orderId, "[ম্যানুয়াল অর্ডার তৈরি] এন্ট্রি করেছেন: {$createdBy} | চ্যানেল: {$sourceFilename} | পণ্য: " . implode(', ', $itemProc['summary_parts'])]);
             } catch (Throwable) {}
 
             $pdo->commit();
             try {
                 require_once __DIR__ . '/sync_webhook_dispatcher.php';
-                SyncWebhookDispatcher::triggerOrder($pdo, 'order.created', (int)$orderId, ['source' => 'manual_entry', 'created_by' => $createdBy]);
                 require_once __DIR__ . '/order_materialized_state_engine.php';
+                SyncWebhookDispatcher::triggerOrder($pdo, 'order.created', (int)$orderId, ['source' => 'manual_entry', 'created_by' => $createdBy]);
                 OrderMaterializedStateEngine::onOrderCreated((int)$tenantId, (string)$dbStatus);
             } catch (Throwable) {}
 

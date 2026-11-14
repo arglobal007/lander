@@ -134,6 +134,10 @@ class BulkOrderImporter
             $variant = trim((string)($r['variant'] ?? ''));
             $isExchange = !empty($r['is_exchange']) ? 1 : 0;
             $exchangeNote = trim((string)($r['exchange_note'] ?? ''));
+            if (!$isExchange && preg_match('/(?:exchange|এক্সচেঞ্জ|এক্সেঞ্জ|রিপ্লেস|replace|সাইজ\s*চেঞ্জ|বদল|আগের\s*পার্সেল|ফেরত)/iu', $note . ' ' . $address . ' ' . $variant)) {
+                $isExchange = 1;
+                if ($exchangeNote === '') $exchangeNote = ($note !== '') ? $note : 'আগের পার্সেল ফেরত নিয়ে এটি দিন';
+            }
 
             if ($phone === '' || mb_strlen($address) < 2) { $failedCount++; continue; }
             if ($dupAction === 'skip') {
@@ -157,9 +161,17 @@ class BulkOrderImporter
                 $fullAddress .= "\n⚠️ [এক্সচেঞ্জ ডেলিভারি]: আগের পার্সেল ফেরত নিয়ে এটি দিন" . ($exchangeNote !== '' ? " ({$exchangeNote})" : "");
             }
 
+            $orderPrefix = match ((int)$tenantId) {
+                6 => 'AS-',
+                3 => 'JS-',
+                5 => 'MM-',
+                2 => 'MR-',
+                default => 'AR-',
+            };
+
             try {
                 $pdo->beginTransaction();
-                $tempNum = 'AR-' . time() . '-' . mt_rand(100, 999);
+                $tempNum = $orderPrefix . time() . '-' . mt_rand(100, 999);
                 $orderStmt->execute([
                     'tenant_id' => $tenantId, 'branch_id' => $branchId, 'branch_code' => $branchCode,
                     'order_number' => $tempNum, 'customer_name' => $name !== '' ? $name : 'সম্মানিত গ্রাহক',
@@ -172,10 +184,11 @@ class BulkOrderImporter
                     'order_source_type' => $orderSourceType, 'notes' => ($note !== '' ? $note : null),
                 ]);
                 $orderId = (int)$pdo->lastInsertId();
-                $orderNumber = 'AR-' . $orderId;
+                $orderNumber = $orderPrefix . $orderId;
                 $pdo->prepare('UPDATE orders SET order_number = :num WHERE id = :id')->execute(['num' => $orderNumber, 'id' => $orderId]);
 
                 $batchProducts = !empty($batchMeta['batch_products']) && is_array($batchMeta['batch_products']) ? $batchMeta['batch_products'] : [];
+                $hasItems = false;
                 if (!empty($batchProducts)) {
                     foreach ($batchProducts as $bp) {
                         $bpPid = (int)($bp['product_id'] ?? 0);
@@ -183,10 +196,26 @@ class BulkOrderImporter
                         $bpPrice = (float)($bp['unit_price'] ?? 0.0);
                         if ($bpPid > 0) {
                             $itemStmt->execute(['order_id' => $orderId, 'product_id' => $bpPid, 'quantity' => $bpQty, 'price_per_unit' => number_format($bpPrice, 2, '.', '')]);
+                            $hasItems = true;
                         }
                     }
                 } elseif ($productId > 0) {
                     $itemStmt->execute(['order_id' => $orderId, 'product_id' => $productId, 'quantity' => $qty, 'price_per_unit' => number_format($qty > 0 ? ($amount / $qty) : $amount, 2, '.', '')]);
+                    $hasItems = true;
+                } else {
+                    require_once __DIR__ . '/product_catalog_matching_engine.php';
+                    $match = ProductCatalogMatchingEngine::matchProduct($pdo, $fullAddress . ' ' . $variant . ' ' . $note, $tenantId);
+                    if ($match['matched'] && !empty($match['product_id'])) {
+                        $mPid = (int)$match['product_id'];
+                        $mPrice = (float)($match['product']['price'] ?? $amount);
+                        $itemStmt->execute(['order_id' => $orderId, 'product_id' => $mPid, 'quantity' => $qty, 'price_per_unit' => number_format($qty > 0 ? ($amount / $qty) : $mPrice, 2, '.', '')]);
+                        $hasItems = true;
+                    }
+                }
+
+                if ($hasItems) {
+                    require_once __DIR__ . '/warehouse_godown_deduction_service.php';
+                    WarehouseGodownDeductionService::deductOrderStock($pdo, $orderId, $tenantId, 'BulkImporter');
                 }
 
                 $audit = ["স্মার্ট বাল্ক ইমপোর্ট ({$batchCode})", "এন্ট্রিকারী: " . ($actor['name'] ?? 'Admin')];
