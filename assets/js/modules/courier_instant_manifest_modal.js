@@ -1,9 +1,9 @@
 /**
- * Sector 2: Courier Instant Manifest & Packing Radar Engine (God Mode Standard)
- * Displays real-time Steadfast/Pathao Consignment IDs in true shipping label cards.
- * Provides 1-click 16-Up & 24-Up A4 Sticker sheet links, text copy, and CSV export.
- * Strictly 200-260 lines (Global Rule 3 compliant).
- * @version 2.0.0
+ * Sector 2: Courier Instant Manifest & Packing Radar Engine (Clean Minimal Standard)
+ * Ultra-Clean Paper-Friendly Design: Pure White Surface, Zero Black Header,
+ * Prominent Outline Parcel Code, Customer, Phone, Product, COD & 1-Click Copy.
+ * Strictly < 240 lines (Global Rule 3 compliant).
+ * @version 2.1.0
  */
 
 (function (window) {
@@ -38,7 +38,7 @@
             badgeEl.textContent = _currentProvider.toUpperCase();
             badgeEl.className = _currentProvider === 'steadfast' 
                 ? 'px-2 py-0.5 rounded-full text-[10px] font-black tracking-wider uppercase bg-orange-500 text-white shadow-xs'
-                : 'px-2 py-0.5 rounded-full text-[10px] font-black tracking-wider uppercase bg-red-600 text-white shadow-xs';
+                : 'px-2 py-0.5 rounded-full text-[10px] font-black tracking-wider uppercase bg-emerald-600 text-white shadow-xs';
         }
 
         // 16-Up and 24-Up Sticker Sheet Links
@@ -63,9 +63,8 @@
         const container = document.getElementById('cdm_parcels_list');
         if (!container) return;
 
-        const provName = _currentProvider.toUpperCase();
         container.innerHTML = rows.map((r, idx) => {
-            const cid = escapeHtml(r.consignment_id || r.tracking_code || 'N/A');
+            const cid = escapeHtml(r.consignment_id || r.tracking_code || r.order_number || ('#' + r.order_id));
             const name = escapeHtml(r.customer_name || 'গ্রাহক');
             const phone = escapeHtml(r.customer_phone || '');
             const address = escapeHtml(r.shipping_address || '');
@@ -74,63 +73,44 @@
             const ordNum = escapeHtml(r.order_number || ('#' + r.order_id));
 
             return `
-            <div class="bg-white rounded-2xl border border-slate-300 shadow-sm hover:shadow-md hover:border-orange-400 transition-all overflow-hidden flex flex-col justify-between">
+            <div class="bg-white rounded-xl border border-slate-300 shadow-sm hover:border-slate-800 transition overflow-hidden flex flex-col justify-between">
                 
-                <!-- TOP DEDICATED HEADER: PROMINENT PARCEL ID -->
-                <div class="bg-slate-900 text-white px-3.5 py-2.5 flex items-center justify-between border-b border-slate-800">
-                    <div class="flex items-center gap-2.5 min-w-0">
-                        <span class="w-6 h-6 rounded-md bg-orange-500 text-white font-black text-xs flex items-center justify-center font-mono shrink-0 shadow-xs">#${idx + 1}</span>
-                        <div class="min-w-0">
-                            <span class="text-[9px] uppercase tracking-wider text-slate-400 font-extrabold block leading-none mb-0.5">${provName} PARCEL ID (CID)</span>
-                            <span class="font-mono font-black text-base text-amber-400 tracking-wider block leading-tight select-all truncate">${cid}</span>
-                        </div>
+                <!-- TOP HEADER: CLEAN WHITE WITH OUTLINE CODE ON RIGHT -->
+                <div class="bg-slate-50 px-3.5 py-2 flex items-center justify-between border-b border-slate-200">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="px-2 py-0.5 rounded bg-white border border-slate-300 font-bold text-xs font-mono text-slate-700">#${idx + 1}</span>
+                        <span class="font-extrabold text-xs text-slate-800 uppercase tracking-tight">JS Kids Mart</span>
                     </div>
-                    <button type="button" onclick="window.CourierInstantManifestModal.copySingleCid('${cid}', this)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-orange-600 text-white text-xs font-bold transition flex items-center gap-1.5 shrink-0 border border-slate-700 active:scale-95 cursor-pointer" title="এই পার্সেল আইডি কপি করুন">
-                        <i class="fa-solid fa-copy text-[11px]"></i>
-                        <span>কপি CID</span>
-                    </button>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <span class="font-mono font-black text-sm text-slate-900 bg-white px-2.5 py-0.5 rounded border-1.5 border-slate-900 tracking-wider shadow-2xs">${cid}</span>
+                        <button type="button" onclick="window.CourierInstantManifestModal.copySingleCid('${cid}', this)" class="px-2 py-0.5 rounded bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold transition flex items-center gap-1 border border-slate-300 active:scale-95 cursor-pointer" title="কোড কপি করুন">
+                            <i class="fa-solid fa-copy text-[11px]"></i>
+                            <span>কপি</span>
+                        </button>
+                    </div>
                 </div>
 
                 <!-- CARD BODY: RECIPIENT & DETAILS -->
-                <div class="p-3.5 space-y-2 flex-1">
+                <div class="p-3.5 space-y-1.5 flex-1 text-xs">
                     <!-- Recipient & Phone Row -->
-                    <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
-                        <div class="flex items-center gap-1.5 min-w-0">
-                            <i class="fa-solid fa-circle-user text-indigo-600 text-xs shrink-0"></i>
-                            <span class="font-black text-xs text-slate-900 truncate">${name}</span>
-                        </div>
-                        <div class="flex items-center gap-1.5 shrink-0">
-                            <a href="tel:${phone}" class="font-mono font-bold text-xs text-emerald-800 bg-emerald-50 border border-emerald-300 px-2 py-0.5 rounded-lg flex items-center gap-1 hover:bg-emerald-100 transition">
-                                <i class="fa-solid fa-phone text-[9px] text-emerald-600"></i>
-                                <span>${phone}</span>
-                            </a>
-                            <span class="text-[10px] font-mono text-slate-500 font-bold bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">${ordNum}</span>
-                        </div>
+                    <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-1.5">
+                        <span class="font-black text-xs text-slate-900 truncate">${name}</span>
+                        <a href="tel:${phone}" class="font-mono font-bold text-xs text-emerald-800 bg-emerald-50 border border-emerald-300 px-2 py-0.5 rounded flex items-center gap-1 hover:bg-emerald-100 transition">
+                            <i class="fa-solid fa-phone text-[9px] text-emerald-600"></i>
+                            <span>${phone}</span>
+                        </a>
                     </div>
 
                     <!-- Address Row -->
-                    <div class="text-xs text-slate-600 leading-snug flex items-start gap-1.5">
-                        <i class="fa-solid fa-location-dot text-rose-500 text-[11px] shrink-0 mt-0.5"></i>
-                        <span class="line-clamp-2" title="${address}">${address}</span>
+                    <div class="text-xs text-slate-600 leading-snug line-clamp-2" title="${address}">
+                        ${address}
                     </div>
 
-                    <!-- Product & Variant Row -->
-                    <div class="text-xs text-slate-800 font-semibold flex items-center gap-1.5 bg-amber-50/70 p-2 rounded-xl border border-amber-200/80">
-                        <i class="fa-solid fa-box text-amber-600 text-[11px] shrink-0"></i>
-                        <span class="truncate">${prod}</span>
+                    <!-- Product & Price Row -->
+                    <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-100">
+                        <span class="font-bold text-slate-800 truncate">${prod}</span>
+                        <span class="font-mono font-black text-sm text-rose-600 shrink-0">৳${amount.toLocaleString()}/-</span>
                     </div>
-                </div>
-
-                <!-- CARD FOOTER: COD & STATUS -->
-                <div class="px-3.5 py-2 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
-                    <div class="flex items-center gap-1">
-                        <span class="text-[10px] font-bold text-slate-500 uppercase tracking-tight">ক্যাশ অন ডেলিভারি:</span>
-                        <span class="font-mono font-black text-sm text-emerald-700 bg-emerald-100/60 px-2 py-0.5 rounded-lg border border-emerald-300">৳${amount.toLocaleString()}</span>
-                    </div>
-                    <span class="text-[10px] font-bold text-slate-500 bg-white px-2 py-0.5 rounded-md border border-slate-200 flex items-center gap-1">
-                        <i class="fa-solid fa-circle-check text-emerald-600 text-[9px]"></i>
-                        <span>বুকড</span>
-                    </span>
                 </div>
 
             </div>`;
@@ -140,18 +120,16 @@
     function copyManifestText() {
         if (!_currentResults.length) return;
 
-        const provName = _currentProvider.toUpperCase();
         const textBlocks = _currentResults.map((r, idx) => {
-            const cid = r.consignment_id || r.tracking_code || 'N/A';
+            const cid = r.consignment_id || r.tracking_code || r.order_number || ('#' + r.order_id);
             const prod = (r.product_name || 'প্যাকেজ') + (r.variant ? ` (${r.variant})` : '');
             return [
-                `📦 [${provName}] PARCEL ID: ${cid}`,
-                `SL: #${idx + 1} | অর্ডার: ${r.order_number || ('#' + r.order_id)}`,
+                `#${idx + 1}. [ ${cid} ]`,
                 `গ্রাহক: ${r.customer_name || 'গ্রাহক'}`,
                 `মোবাইল: ${r.customer_phone || ''}`,
                 `ঠিকানা: ${r.shipping_address || ''}`,
                 `পণ্য: ${prod}`,
-                `টাকা (COD): ৳${parseFloat(r.amount || 0).toLocaleString()}`,
+                `টাকা (COD): ৳${parseFloat(r.amount || 0).toLocaleString()}/-`,
                 '----------------------------------------'
             ].join('\n');
         });
@@ -190,17 +168,17 @@
             navigator.clipboard.writeText(cid).then(() => {
                 if (btn) {
                     const origHtml = btn.innerHTML;
-                    btn.innerHTML = '<i class="fa-solid fa-check text-emerald-300"></i> <span>কপি হয়েছে</span>';
-                    setTimeout(() => { btn.innerHTML = origHtml; }, 1400);
+                    btn.innerHTML = '<i class="fa-solid fa-check text-emerald-600"></i> <span>কপি</span>';
+                    setTimeout(() => { btn.innerHTML = origHtml; }, 1200);
                 }
-                if (window.courierToast) window.courierToast(`পার্সেল আইডি ${cid} কপি হয়েছে!`, 'success');
+                if (window.courierToast) window.courierToast(`কোড ${cid} কপি হয়েছে!`, 'success');
             });
         }
     }
 
     function downloadCsv() {
         if (!_currentResults.length) return;
-        const headers = ['ক্রমিক (SL)', 'পার্সেল আইডি (CID)', 'কুরিয়ার', 'অর্ডার নম্বর', 'গ্রাহকের নাম', 'মোবাইল নম্বর', 'ঠিকানা', 'পণ্য বিবরণ', 'টাকা (COD)'];
+        const headers = ['ক্রমিক', 'পার্সেল কোড', 'কুরিয়ার', 'অর্ডার নম্বর', 'গ্রাহকের নাম', 'মোবাইল নম্বর', 'ঠিকানা', 'পণ্য বিবরণ', 'টাকা (COD)'];
         const esc = val => `"${String(val ?? '').replace(/"/g, '""')}"`;
 
         const rows = _currentResults.map((r, idx) => {
@@ -209,7 +187,7 @@
             const prod = (r.product_name || 'প্যাকেজ') + (r.variant ? ` (${r.variant})` : '');
             return [
                 idx + 1,
-                r.consignment_id || r.tracking_code || '',
+                r.consignment_id || r.tracking_code || r.order_number || '',
                 _currentProvider.toUpperCase(),
                 r.order_number || r.order_id,
                 r.customer_name || '',
@@ -224,7 +202,7 @@
         const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = `Steadfast_Packing_List_${new Date().toISOString().slice(0, 10)}_(${_currentResults.length}_parcels).csv`;
+        a.download = `Packing_List_${new Date().toISOString().slice(0, 10)}_(${_currentResults.length}_parcels).csv`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);

@@ -31,44 +31,49 @@
     font-family: 'Segoe UI', 'Noto Sans Bengali', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
 }
 
-/* 24-Up Top Crown: Large Prominent Consignment ID */
-.s24-cid-header {
+/* 24-Up Top Row: Clean White Minimal Design */
+.s24-top-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: #0f172a;
-    color: #ffffff;
-    border-radius: 2px;
-    padding: 0.8px 2.5px;
-    margin-bottom: 1px;
+    border-bottom: 1px solid #0f172a;
+    padding-bottom: 1px;
     line-height: 1;
 }
-.s24-cid-left {
+.s24-brand-wrap {
     display: flex;
     align-items: center;
     gap: 3px;
     min-width: 0;
 }
-.s24-cid-provider {
-    font-size: 6.5px;
+.s24-serial {
+    font-size: 7.5px;
     font-weight: 900;
-    background: #f97316;
-    color: #ffffff;
+    color: #475569;
+    background: #f1f5f9;
     padding: 0.5px 2px;
-    border-radius: 1.5px;
-    text-transform: uppercase;
-    letter-spacing: 0.02em;
+    border-radius: 2px;
+    border: 1px solid #cbd5e1;
 }
-.s24-cid-code {
+.s24-brand {
+    font-size: 7.8px;
+    font-weight: 900;
+    color: #0f172a;
+    text-transform: uppercase;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.s24-code {
     font-size: 9.5px;
     font-weight: 900;
-    color: #fef08a;
-    letter-spacing: 0.03em;
-    font-family: var(--font-num);
-}
-.s24-cid-right {
-    display: flex;
-    align-items: center;
+    color: #0f172a;
+    border: 1px solid #0f172a;
+    padding: 0.5px 3.5px;
+    border-radius: 2px;
+    background: #ffffff;
+    letter-spacing: 0.02em;
     flex-shrink: 0;
 }
 
@@ -191,6 +196,32 @@
     text-overflow: ellipsis;
     line-height: 1.1;
     margin: 0.5px 0;
+}
+
+/* Product & Price Bottom Row */
+.s24-bottom-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 1px;
+    line-height: 1.1;
+    border-top: 1px solid #e2e8f0;
+}
+.s24-product {
+    font-size: 8px;
+    font-weight: 700;
+    color: #0f172a;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.s24-price {
+    font-size: 10.5px;
+    font-weight: 900;
+    color: #b91c1c;
+    font-family: var(--font-num);
+    white-space: nowrap;
 }
 
 /* Footer: Size Badge & Price */

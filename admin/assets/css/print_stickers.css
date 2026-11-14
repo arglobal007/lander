@@ -50,13 +50,13 @@ body {
     .manifest-table tr { break-inside: avoid; page-break-inside: avoid; }
 }
 
-/* Base Sticker Card Styling (Facebook & YouTube International UI Look) */
+/* Base Sticker Card Styling - Ultra-Clean White Paper & Zero Toner Waste */
 .sticker-card {
     box-sizing: border-box;
     position: relative;
     background: #ffffff;
-    border: 1.5px solid #1e293b;
-    border-radius: 6px;
+    border: 1.2px solid #0f172a;
+    border-radius: 4px;
     padding: 1.8mm 2.4mm 1.5mm 2.4mm;
     display: flex;
     flex-direction: column;
@@ -64,106 +64,150 @@ body {
     overflow: hidden;
 }
 
-/* Dedicated High-Visibility Courier CID Header Bar */
-.sticker-cid-banner {
+/* Header Row: Brand & Serial on Left, Clean Parcel Code on Right */
+.sticker-header-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: #0f172a;
-    color: #ffffff;
-    border-radius: 4px;
-    padding: 1.5px 4px;
-    margin-bottom: 2px;
-    line-height: 1.1;
-    shrink: 0;
+    border-bottom: 1.2px solid #0f172a;
+    padding-bottom: 1.5px;
+    margin-bottom: 1px;
 }
-.cid-brand-pill {
-    background: #f97316;
-    color: #ffffff;
-    font-size: 6.5px;
-    font-weight: 900;
-    text-transform: uppercase;
-    padding: 0.5px 3px;
-    border-radius: 2px;
-    letter-spacing: 0.03em;
-}
-.cid-code-val {
-    font-size: 11px;
-    font-weight: 900;
-    color: #fef08a;
-    letter-spacing: 0.04em;
-    font-family: var(--font-num);
-}
-.cid-serial-pill {
-    font-size: 7.5px;
-    font-weight: 800;
-    color: #cbd5e1;
-}
-
-/* Header Elements: Small Serial, Stacked Brand, Unclipped Phone Pill */
-.serial-badge {
-    font-size: 7.5px !important;
-    padding: 1px 3px !important;
-    line-height: 1 !important;
-    background: #0f172a;
-    color: #ffffff;
-    border-radius: 3px;
-}
-.brand-col {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    line-height: 1 !important;
-}
-.brand-text {
-    font-size: 7px !important;
-    font-weight: 900 !important;
-    letter-spacing: -0.02em;
-    text-transform: uppercase;
-    color: #0f172a;
-}
-.phone-pill {
+.header-left {
     display: flex;
     align-items: center;
-    gap: 2.5px;
-    background: #ecfdf5;
-    border: 1.2px solid #059669;
-    border-radius: 4px;
-    padding: 1.5px 3.5px !important;
+    gap: 3px;
+    min-width: 0;
 }
-.cust-phone {
-    font-size: 10.5px !important;
-    font-weight: 900 !important;
-    font-family: var(--font-num) !important;
-    color: #064e3b;
-    letter-spacing: -0.02em;
+.serial-tag {
+    font-size: 8px;
+    font-weight: 900;
+    color: #0f172a;
+    font-family: var(--font-num);
+    background: #f1f5f9;
+    padding: 0.5px 3px;
+    border-radius: 2px;
+    border: 1px solid #cbd5e1;
+    line-height: 1;
+}
+.shop-brand {
+    font-size: 8.5px;
+    font-weight: 900;
+    text-transform: uppercase;
+    color: #0f172a;
+    letter-spacing: -0.01em;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
-.size-badge {
-    font-size: 7px !important;
-    font-weight: 900 !important;
-    font-family: var(--font-num) !important;
-    padding: 1px 4px !important;
-    line-height: 1.1 !important;
-    background: #0f172a;
-    color: #ffffff;
-    border-radius: 3px;
-    letter-spacing: 0.02em;
+.header-right {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
 }
-.note-box {
-    background: #fef3c7;
-    color: #78350f;
-    border: 1px solid #f59e0b;
+.parcel-code-badge {
+    font-size: 11px;
+    font-weight: 900;
+    color: #0f172a;
+    border: 1.5px solid #0f172a;
+    padding: 0.5px 5px;
     border-radius: 3px;
-    padding: 1.5px 3.5px;
-    font-size: 7.5px;
-    font-weight: 700;
-    line-height: 1.18;
-    word-break: break-word;
+    background: #ffffff;
+    letter-spacing: 0.04em;
+    font-family: var(--font-num);
+    line-height: 1.1;
 }
 
+/* Recipient Row: Name & Phone */
+.cust-info-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 1px 0;
+    border-bottom: 1px solid #e2e8f0;
+    line-height: 1.15;
+}
+.cust-name-col {
+    font-size: 10.5px;
+    font-weight: 800;
+    color: #0f172a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.cust-phone-col {
+    font-size: 11.5px;
+    font-weight: 900;
+    color: #047857;
+    font-family: var(--font-num);
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+/* Address Row */
+.addr-row {
+    font-size: 8.5px;
+    font-weight: 600;
+    color: #334155;
+    line-height: 1.25;
+    padding: 1.5px 0;
+    border-bottom: 1px solid #e2e8f0;
+    max-height: 22px;
+    overflow: hidden;
+}
+
+/* Product & COD Price */
+.product-price-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    padding-top: 1.5px;
+    line-height: 1.15;
+}
+.product-col {
+    font-size: 9.5px;
+    font-weight: 700;
+    color: #0f172a;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.size-pill, .color-pill {
+    font-size: 8px;
+    font-weight: 800;
+    color: #475569;
+    margin-left: 2px;
+}
+.note-pill {
+    font-size: 7.5px;
+    font-weight: 700;
+    color: #b45309;
+    margin-left: 3px;
+}
+.price-col {
+    font-size: 12px;
+    font-weight: 900;
+    color: #b91c1c;
+    font-family: var(--font-num);
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+/* Barcode Row */
+.barcode-row {
+    padding-top: 1px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Barcode & Scanner */
 .barcode-svg {
-    max-height: 28px;
+    max-height: 26px;
     width: 100%;
     display: block;
 }
