@@ -135,9 +135,28 @@ function admin_get_nav_groups(int $pendingOrdersCount = 0): array
     ];
 
     $role = strtolower((string)($adminUser['role'] ?? 'admin'));
-    $isPartner = !empty($adminUser['is_partner']) || $role === 'partner_admin';
-    $isEmployee = !empty($adminUser['is_employee']);
-    $isOwnerOrSuper = in_array($role, ['super_admin', 'owner', 'admin'], true) && !$isPartner && !$isEmployee;
+    $isPartner = !empty($adminUser['is_partner']) 
+        || $role === 'partner_admin'
+        || !empty($_SESSION['is_partner'])
+        || !empty($_SESSION['partner_data'])
+        || (!empty($_SESSION['user_role']) && $_SESSION['user_role'] === 'partner_admin');
+    $isEmployee = !empty($adminUser['is_employee']) 
+        || (!empty($_SESSION['is_employee']) && !empty($_SESSION['employee_id']))
+        || (!empty($_SESSION['admin_impersonating']) && !empty($_SESSION['employee_id']))
+        || in_array($role, ['employee', 'order_manager', 'caller', 'staff'], true);
+    $isOwnerOrSuper = in_array($role, ['super_admin', 'owner', 'admin', 'general_manager', 'co_owner'], true) && !$isPartner && !$isEmployee;
+
+    if ($isPartner && isset($groups['grp_growth']['links'])) {
+        foreach ($groups['grp_growth']['links'] as &$lnk) {
+            if (($lnk['key'] ?? '') === 'nav_pnl') {
+                $lnk['href'] = '../partner/pnl.php';
+                $lnk['label'] = $t('Partner 50/50 P&L', '৫০/৫০ পার্টনার P&L');
+                $lnk['match'] = ['pnl.php', 'partner/pnl.php'];
+                break;
+            }
+        }
+        unset($lnk);
+    }
 
     if (!$isOwnerOrSuper) {
         if ($isPartner) {

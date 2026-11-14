@@ -19,7 +19,7 @@ if (!function_exists('baby_katha_login_admin')) {
         $_SESSION['is_admin'] = true;
         $_SESSION['is_partner'] = !empty($admin['is_partner']);
         $_SESSION['is_employee'] = !empty($admin['is_employee']);
-        $_SESSION['employee_id'] = (int)($admin['employee_id'] ?? ($admin['id'] ?? 0));
+        $_SESSION['employee_id'] = !empty($admin['is_employee']) ? (int)($admin['employee_id'] ?? ($admin['id'] ?? 0)) : (int)($admin['employee_id'] ?? 0);
         $_SESSION['branch_id'] = (int)($admin['branch_id'] ?? 0);
         $_SESSION['pathao_store_id'] = (int)($admin['pathao_store_id'] ?? 0);
     }
