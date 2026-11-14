@@ -8,8 +8,8 @@
 .stickers-grid.grid-24 {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    grid-template-rows: repeat(8, 34.5mm);
-    gap: 1.5mm 3.5mm;
+    grid-template-rows: repeat(8, 34.2mm);
+    gap: 2.2mm 2.6mm;
     width: 100%;
     height: 100%;
 }
@@ -17,17 +17,18 @@
 .sticker-card-24 {
     box-sizing: border-box;
     width: 100%;
-    height: 34.5mm;
+    height: 34.2mm;
     background: #ffffff;
-    border: 1.5px solid #0f172a;
-    border-radius: 5px;
-    padding: 1.5mm 2.2mm 1.2mm 2.2mm;
+    border: 1px solid #0f172a;
+    border-radius: 3px;
+    padding: 1.2mm 2.2mm 1.0mm 2.2mm;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     overflow: hidden;
     position: relative;
     line-height: 1.15;
+    font-family: 'Segoe UI', 'Noto Sans Bengali', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
 }
 
 /* Header: #1 MISTY RANI SHOP 📞 01728881894 */
@@ -65,14 +66,14 @@
 .s24-header-phone { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
 .s24-phone-icon { font-size: 8px; }
 .s24-phone-text {
-    font-size: 8.8px;
-    font-weight: 800;
-    color: #16a34a;
+    font-size: 9.8px;
+    font-weight: 900;
+    color: #047857;
     font-family: var(--font-num);
     letter-spacing: -0.02em;
     white-space: nowrap;
 }
-.s24-phone-sm { font-size: 7.2px !important; }
+.s24-phone-sm { font-size: 7.8px !important; }
 
 /* Recipient Row */
 .s24-cust-row { display: flex; align-items: center; gap: 3px; padding-top: 1px; min-width: 0; line-height: 1.1; }
@@ -145,22 +146,25 @@
     line-height: 1;
 }
 .s24-size-badge {
-    background: #000000;
+    background: #0f172a;
     color: #ffffff;
     font-weight: 900;
-    font-size: 8px;
-    padding: 1.5px 5px;
+    font-size: 10px;
+    padding: 1.5px 5.5px;
     border-radius: 3px;
     font-family: var(--font-num);
-    letter-spacing: 0.02em;
+    letter-spacing: 0.03em;
     white-space: nowrap;
+    line-height: 1.1;
 }
 .s24-price-text {
-    font-size: 13px;
+    font-size: 14.5px;
     font-weight: 900;
     color: #dc2626;
     font-family: var(--font-num);
     white-space: nowrap;
+    letter-spacing: -0.02em;
+    line-height: 1;
 }
 
 /* Placeholder Card (Last Sheet Grid Preservation) */
