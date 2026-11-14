@@ -13,9 +13,11 @@ require_once __DIR__ . '/../services/orders/order_filter_helper.php';
 $moTenantId = isset($activeTenantId) ? (int)$activeTenantId : (function_exists('baby_katha_current_tenant_id') ? baby_katha_current_tenant_id() : 1);
 
 // Scoped Employee Context (Strict FAANG RBAC Least-Privilege Protection)
-$isImpersonating = !empty($_SESSION['admin_impersonating']) || !empty($_SESSION['employee_id']);
-$scopedEmpId = $isImpersonating ? (int)($_SESSION['employee_id'] ?? 0) : 0;
-$scopedBranchId = $isImpersonating ? (int)($_SESSION['branch_id'] ?? 0) : 0;
+$currentAdminUser = $adminUser ?? (function_exists('baby_katha_current_admin') ? baby_katha_current_admin() : []);
+$isActualEmployee = !empty($currentAdminUser['is_employee']) || (!empty($_SESSION['is_employee']) && !empty($_SESSION['employee_id']));
+$isImpersonating = !empty($_SESSION['admin_impersonating']) && !empty($_SESSION['employee_id']);
+$scopedEmpId = ($isActualEmployee || $isImpersonating) ? (int)($_SESSION['employee_id'] ?? 0) : 0;
+$scopedBranchId = ($isActualEmployee || $isImpersonating) ? (int)($_SESSION['branch_id'] ?? 0) : 0;
 
 $adminManualProducts = ManualOrderService::getProducts($pdo, $moTenantId, $scopedEmpId > 0 ? $scopedEmpId : null);
 $adminLandingPages = lander_orders_collect_landing_pages($pdo, $moTenantId, $scopedEmpId > 0 ? $scopedEmpId : null);
@@ -91,7 +93,7 @@ if ($scopedEmpId > 0) {
             if ($activeBranchId === 0 && !empty($_SESSION['employee_data']['branch_id'])) {
                 $activeBranchId = (int)$_SESSION['employee_data']['branch_id'];
             }
-            $activeEmpId = (int)($_SESSION['employee_id'] ?? 0);
+            $activeEmpId = $scopedEmpId;
             ?>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
                 <div>

@@ -23,9 +23,10 @@ if (function_exists('baby_katha_general_settings')) {
     if (!empty($gs['site_name'])) $storeName = (string)$gs['site_name'];
 }
 $currentAdmin = baby_katha_current_admin() ?? [];
-$isImpersonating = !empty($_SESSION['admin_impersonating']) || !empty($_SESSION['employee_id']);
-$scopedEmpId = $isImpersonating ? (int)($_SESSION['employee_id'] ?? 0) : 0;
-$scopedBranchId = $isImpersonating ? (int)($_SESSION['branch_id'] ?? 0) : 0;
+$isActualEmployee = !empty($currentAdmin['is_employee']) || (!empty($_SESSION['is_employee']) && !empty($_SESSION['employee_id']));
+$isImpersonating = !empty($_SESSION['admin_impersonating']) && !empty($_SESSION['employee_id']);
+$scopedEmpId = ($isActualEmployee || $isImpersonating) ? (int)($_SESSION['employee_id'] ?? 0) : 0;
+$scopedBranchId = ($isActualEmployee || $isImpersonating) ? (int)($_SESSION['branch_id'] ?? 0) : 0;
 
 $wizardOptions = BulkOrderService::getOptions($pdo, $scopedEmpId > 0 ? $scopedEmpId : null, $activeTenantId);
 $importHistory = BulkOrderService::getHistory($pdo, $scopedEmpId > 0 ? $scopedEmpId : null, 20, $activeTenantId);
