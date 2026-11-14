@@ -209,6 +209,9 @@ async function submitSingleOrder(pushToCourier = true) {
             const successMsg = pushToCourier ? `🎉 অর্ডার #${r.order_number || ''} তৈরি ও ${provider.toUpperCase()}-এ বুকিং সম্পন্ন!` : `💾 অর্ডার #${r.order_number || ''} সিস্টেমে Confirmed সেভ হয়েছে!`;
             if (window.courierToast) window.courierToast(successMsg, 'success');
             else alert(successMsg);
+            if (pushToCourier && d.results && d.results.length) {
+                window.CourierInstantManifestModal?.show(d.results, provider);
+            }
             resetSingleForm();
         } else {
             const failMsg = d.message || 'বুকিং ব্যর্থ হয়েছে।';

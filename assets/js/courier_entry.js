@@ -206,6 +206,9 @@ async function executeBulkDispatch(readyRows, pushToCourier) {
         const d = await res.json();
         pBar.style.width = '100%'; pText.textContent = d.message || 'সম্পন্ন';
         window.courierToast(d.message || (d.success ? 'সফলভাবে সম্পন্ন হয়েছে' : 'ব্যর্থ হয়েছে'), d.success ? 'success' : 'error');
+        if (d.success && d.results && d.results.length) {
+            window.CourierInstantManifestModal?.show(d.results, provider);
+        }
     } catch (e) { window.courierToast('সার্ভার ত্রুটি: ' + e.message, 'error'); }
     finally { if (btn) btn.disabled = false; }
 }

@@ -157,27 +157,21 @@ class CourierDispatchService
         $upd->execute($updParams);
         self::logAction($pdo, $orderId, $provider, $cid, $trackingCode, 'dispatch', $courierStatus, $actorName);
 
-        // Branch Stock Auto-Deduction on dispatch
-        if (!empty($order['branch_id'])) {
-            try {
-                require_once __DIR__ . '/branch_inventory_service.php';
-                $itStmt = $pdo->prepare("SELECT product_id, quantity FROM order_items WHERE order_id = ?");
-                $itStmt->execute([$orderId]);
-                foreach ($itStmt->fetchAll(PDO::FETCH_ASSOC) ?: [] as $oi) {
-                    $pId = (int)($oi['product_id'] ?? 0); $qty = (int)($oi['quantity'] ?? 0);
-                    if ($pId > 0 && $qty > 0) BranchInventoryService::deductBranchSaleStock($pdo, (int)$order['branch_id'], $pId, $qty);
-                }
-            } catch (Throwable) {}
-        }
+        // Godown Stock Auto-Deduction on dispatch (Central + Branch)
+        try {
+            require_once __DIR__ . '/warehouse_godown_deduction_service.php';
+            WarehouseGodownDeductionService::deductOrderStock($pdo, (int)$orderId, $orderTenantId, $actorName);
+        } catch (Throwable $e) {}
 
-        if ($phone !== '' && strlen($phone) >= 11) {
+        // Duplicate Safety Guard: If customer placed an identical duplicate within 6 hours, cancel as duplicate instead of ghost-dispatching
+        if ($phone !== '' && strlen($phone) >= 11 && (float)($order['total_amount'] ?? 0) > 0) {
             try {
                 $cleanP = substr(preg_replace('/\D+/', '', $phone), -11);
                 $tCond = ($orderTenantId > 1) ? "tenant_id = :tid" : "(tenant_id = 1 OR tenant_id IS NULL OR tenant_id = 0)";
-                $syncParams = ['prov' => $provider, 'cid' => $cid, 'tcode' => $trackingCode, 'cstat' => $courierStatus, 'fee' => $fee, 'cid_note' => $cid, 'id' => $orderId, 'clean_phone' => $cleanP];
-                if ($orderTenantId > 1) $syncParams['tid'] = $orderTenantId;
-                $syncStmt = $pdo->prepare("UPDATE orders SET status = 'courier', courier_provider = :prov, consignment_id = :cid, courier_tracking_code = :tcode, courier_status = :cstat, courier_fee = :fee, delivery_attempt = 0, dispatched_at = NOW(), notes = CONCAT(COALESCE(notes, ''), '\n[Auto-Reconciled: ', :cid_note, ']') WHERE deleted_at IS NULL AND id != :id AND {$tCond} AND status IN ('pending', 'new', 'processing', 'confirmed') AND created_at >= DATE_SUB(NOW(), INTERVAL 48 HOUR) AND (consignment_id IS NULL OR consignment_id = '') AND RIGHT(REGEXP_REPLACE(customer_phone, '[^0-9]', ''), 11) = :clean_phone");
-                $syncStmt->execute($syncParams);
+                $dupParams = ['amt' => (float)$order['total_amount'], 'main_id' => $orderId, 'clean_phone' => $cleanP];
+                if ($orderTenantId > 1) $dupParams['tid'] = $orderTenantId;
+                $dupStmt = $pdo->prepare("UPDATE orders SET status = 'canceled', notes = CONCAT(COALESCE(notes, ''), '\n[Auto-Resolved Duplicate of Order #', :main_id, ']') WHERE deleted_at IS NULL AND id != :main_id AND {$tCond} AND status IN ('pending', 'new') AND total_amount = :amt AND order_date >= DATE_SUB(NOW(), INTERVAL 6 HOUR) AND (consignment_id IS NULL OR consignment_id = '') AND RIGHT(REGEXP_REPLACE(customer_phone, '[^0-9]', ''), 11) = :clean_phone");
+                $dupStmt->execute($dupParams);
             } catch (Throwable $e) {}
         }
 
@@ -191,7 +185,20 @@ class CourierDispatchService
             SyncWebhookDispatcher::triggerOrder($pdo, 'order.courier_dispatched', (int)$orderId, ['provider' => $provider, 'consignment_id' => $cid]);
         } catch (Throwable $e) {}
 
-        return ['success' => true, 'order_id' => $orderId, 'provider' => $provider, 'consignment_id' => $cid, 'tracking_code' => $trackingCode, 'courier_status' => $courierStatus];
+        return [
+            'success'          => true,
+            'order_id'         => $orderId,
+            'order_number'     => (string)($order['order_number'] ?: ('#' . $orderId)),
+            'customer_name'    => (string)($order['customer_name'] ?? ''),
+            'customer_phone'   => (string)($order['customer_phone'] ?? ''),
+            'shipping_address' => (string)($order['shipping_address'] ?? ''),
+            'amount'           => (float)($order['total_amount'] ?? 0),
+            'product_name'     => (string)($order['item_desc'] ?? 'Product'),
+            'provider'         => $provider,
+            'consignment_id'   => $cid,
+            'tracking_code'    => $trackingCode,
+            'courier_status'   => $courierStatus
+        ];
     }
 
     public static function syncParcelStatus(PDO $pdo, int $orderId, string $actorName = 'Admin'): array

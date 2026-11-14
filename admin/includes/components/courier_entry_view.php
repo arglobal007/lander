@@ -55,6 +55,10 @@ $defaultProvider = (!empty($entryCourierSettings['active_courier']) && $entryCou
 
 <?php require __DIR__ . '/courier_fix_wizard_modal.php'; ?>
 
+<?php require __DIR__ . '/courier_dispatch_success_modal.php'; ?>
+
+<script src="../assets/js/modules/courier_instant_manifest_modal.js?v=<?= filemtime(dirname(__DIR__, 3) . '/assets/js/modules/courier_instant_manifest_modal.js') ?: time() ?>"></script>
+
 <?php if ($defaultProvider === 'pathao'): ?>
 <script>
 document.addEventListener('DOMContentLoaded', () => {

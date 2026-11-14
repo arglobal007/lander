@@ -1,24 +1,19 @@
 /**
  * Sector 2: Central Courier & Dispatch Hub Client Engine
  * Zero-Latency Pre-Warmed SSR Hydration + Stale-While-Revalidate In-Memory Cache.
- * Strictly < 250 lines (FAANG modular rule).
- * 
- * @version 3.816.0
+ * Strictly < 300 lines (FAANG Rule 3 Compliant).
+ * @version 3.820.0
  */
 const CourierHub = (() => {
-    let activeTab = 'dispatch_queue', parcels = [], logs = [], selectedIds = new Set(), debounceTimer = null, statusFilter = 'confirmed', dateFilter = '', cohortFilter = 'fresh_48h', geoZoneFilter = 'all', limitCount = 150, unprintedOnly = false;
-    const cache = new Map();
-    const fmt = (n) => Number(n || 0).toLocaleString('en-IN');
-    const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-
-    function getCacheKey(tab, status, date, prov, branch, search, cohort, geo, limit) {
-        return `${tab}|${status}|${date}|${prov}|${branch}|${search}|${cohort}|${geo}|${limit}`;
-    }
+    let activeTab = 'dispatch_queue', parcels = [], logs = [], selectedIds = new Set(), debounceTimer = null, statusFilter = 'confirmed', dateFilter = '', startDate = '', endDate = '', rtoRiskFilter = false, cohortFilter = 'all', geoZoneFilter = 'all', limitCount = 150, unprintedOnly = false;
+    const cache = new Map(), fmt = (n) => Number(n || 0).toLocaleString('en-IN'), esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const getCacheKey = (t, st, d, sD, eD, rto, prov, br, q, coh, geo, lim) => `${t}|${st}|${d}|${sD}|${eD}|${rto}|${prov}|${br}|${q}|${coh}|${geo}|${lim}`;
 
     function applyDataset(pList, lList, sObj) {
         parcels = pList || []; logs = lList || []; selectedIds.clear();
         const selAll = document.getElementById('hub-select-all'); if (selAll) selAll.checked = false;
         renderSummary(sObj || {});
+        window.CourierHubQuickFilters?.sync(parcels);
         window.CourierHubBreakdown?.render('hub-breakdown-container', parcels, () => { renderTable(); updateSelectionSummary(); });
         renderTable(); renderLogs(); updateSelectionSummary();
     }
@@ -28,12 +23,11 @@ const CourierHub = (() => {
         const branchId = document.getElementById('hub-branch-filter')?.value || '';
         const search = document.getElementById('hub-search-input')?.value || '';
         const tbody = document.getElementById('hub-parcels-tbody');
-        const key = getCacheKey(activeTab, statusFilter, dateFilter, provider, branchId, search, cohortFilter, geoZoneFilter, limitCount);
+        const key = getCacheKey(activeTab, statusFilter, dateFilter, startDate, endDate, rtoRiskFilter, provider, branchId, search, cohortFilter, geoZoneFilter, limitCount);
 
         if (!force && cache.has(key)) {
             const hit = cache.get(key);
-            applyDataset(hit.parcels, hit.logs, hit.summary);
-            return;
+            return applyDataset(hit.parcels, hit.logs, hit.summary);
         }
 
         if (tbody && (!tbody.children.length || tbody.innerHTML.includes('লোড হচ্ছে...'))) {
@@ -44,7 +38,7 @@ const CourierHub = (() => {
             const res = await fetch('api_courier_hub.php', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ action: 'list', tab: activeTab, provider, branch_id: branchId, search, status_filter: statusFilter, date_filter: dateFilter, cohort: cohortFilter, geo_zone: geoZoneFilter, limit: limitCount })
+                body: JSON.stringify({ action: 'list', tab: activeTab, provider, branch_id: branchId, search, status_filter: statusFilter, date_filter: dateFilter, start_date: startDate, end_date: endDate, rto_risk: rtoRiskFilter, cohort: cohortFilter, geo_zone: geoZoneFilter, limit: limitCount })
             });
             const data = await res.json();
             if (!data.success) throw new Error(data.message || 'Failed to load');
@@ -67,7 +61,6 @@ const CourierHub = (() => {
             const match = b.getAttribute('data-tab') === tab;
             b.className = match ? 'hub-tab-btn px-4 py-2 rounded-xl text-xs font-black transition bg-orange-600 text-white shadow-sm flex items-center gap-1.5' : 'hub-tab-btn px-4 py-2 rounded-xl text-xs font-bold transition bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1.5';
         });
-
         const panelMap = { manual_entry: 'hub-manual-panel', tracking: 'hub-tracking-panel', api_tester: 'hub-tester-panel', ledger: 'hub-ledger-panel' };
         ['hub-parcels-panel', 'hub-actions-bar', 'hub-manual-panel', 'hub-tracking-panel', 'hub-tester-panel', 'hub-ledger-panel'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
         if (panelMap[tab]) { document.getElementById(panelMap[tab])?.classList.remove('hidden'); }
@@ -87,7 +80,7 @@ const CourierHub = (() => {
 
     function getDisplayList() {
         if (!parcels.length && window.__INITIAL_COURIER_DATA__?.parcels?.length) parcels = window.__INITIAL_COURIER_DATA__.parcels;
-        let dl = window.CourierHubBreakdown ? window.CourierHubBreakdown.filterParcels(parcels) : parcels;
+        let dl = window.CourierHubQuickFilters ? window.CourierHubQuickFilters.filter(parcels) : (window.CourierHubBreakdown ? window.CourierHubBreakdown.filterParcels(parcels) : parcels);
         return unprintedOnly ? dl.filter(p => !p.label_printed_at) : dl;
     }
 
@@ -95,15 +88,9 @@ const CourierHub = (() => {
         if (window.CourierHubRenderer) CourierHubRenderer.renderSummary(s);
         const map = { 'ready': s.ready_count, 'fresh': s.fresh_count, 'backlog': s.backlog_count, 'dhaka': s.dhaka_count, 'outside': s.outside_dhaka_count };
         Object.entries(map).forEach(([k, v]) => { const el = document.getElementById(`hub-telemetry-${k}`); if (el && v !== undefined) el.textContent = fmt(v); });
-        const elNew = document.getElementById('hub-pill-new-count'); if (elNew && s.new_count !== undefined) elNew.textContent = fmt(s.new_count);
-        const elToday = document.getElementById('hub-pill-today-count'); if (elToday && s.today_count !== undefined) elToday.textContent = fmt(s.today_count);
-        const elReady = document.getElementById('hub-pill-ready-count'); if (elReady && s.ready_count !== undefined) elReady.textContent = fmt(s.ready_count);
+        [['hub-pill-new-count', s.new_count], ['hub-pill-today-count', s.today_count], ['hub-pill-ready-count', s.ready_count]].forEach(([id, val]) => { const el = document.getElementById(id); if (el && val !== undefined) el.textContent = fmt(val); });
     }
-
-    function renderTable() {
-        const dl = getDisplayList();
-        if (window.CourierHubRenderer) CourierHubRenderer.renderTable(dl, selectedIds);
-    }
+    function renderTable() { const dl = getDisplayList(); if (window.CourierHubRenderer) CourierHubRenderer.renderTable(dl, selectedIds); }
     function renderLogs() { if (window.CourierHubRenderer) CourierHubRenderer.renderLogs(logs); }
 
     function toggleRow(id, checked) { checked ? selectedIds.add(Number(id)) : selectedIds.delete(Number(id)); updateSelectionSummary(); }
@@ -111,19 +98,10 @@ const CourierHub = (() => {
         selectedIds.clear();
         const displayList = getDisplayList();
         if (checked) {
-            if (displayList && displayList.length) {
-                displayList.forEach((p) => selectedIds.add(Number(p.id)));
-            } else {
-                document.querySelectorAll('#hub-parcels-tbody input[type="checkbox"][name="hub_orders[]"]').forEach((cb) => {
-                    const id = Number(cb.getAttribute('data-id') || cb.value);
-                    if (id) selectedIds.add(id);
-                });
-            }
+            if (displayList && displayList.length) displayList.forEach((p) => selectedIds.add(Number(p.id)));
+            else document.querySelectorAll('#hub-parcels-tbody input[type="checkbox"][name="hub_orders[]"]').forEach(cb => { const id = Number(cb.getAttribute('data-id') || cb.value); if (id) selectedIds.add(id); });
         }
-        document.querySelectorAll('#hub-parcels-tbody input[type="checkbox"][name="hub_orders[]"]').forEach((cb) => {
-            const id = Number(cb.getAttribute('data-id') || cb.value);
-            cb.checked = Boolean(checked && selectedIds.has(id));
-        });
+        document.querySelectorAll('#hub-parcels-tbody input[type="checkbox"][name="hub_orders[]"]').forEach(cb => { const id = Number(cb.getAttribute('data-id') || cb.value); cb.checked = Boolean(checked && selectedIds.has(id)); });
         const masterCb = document.getElementById('hub-select-all');
         if (masterCb) masterCb.checked = Boolean(checked);
         updateSelectionSummary();
@@ -137,14 +115,8 @@ const CourierHub = (() => {
         const cntEl = document.getElementById('hub-selected-count'), codEl = document.getElementById('hub-selected-cod');
         if (!parcels.length && window.__INITIAL_COURIER_DATA__?.parcels?.length) parcels = window.__INITIAL_COURIER_DATA__.parcels;
         let totalCod = 0;
-        if (parcels.length) {
-            parcels.forEach((p) => { if (selectedIds.has(Number(p.id))) totalCod += Number(p.total_amount || 0); });
-        } else {
-            document.querySelectorAll('#hub-parcels-tbody tr').forEach((tr) => {
-                const cb = tr.querySelector('input[type="checkbox"][name="hub_orders[]"]');
-                if (cb && cb.checked && tr.children[4]) totalCod += parseFloat(tr.children[4].textContent.replace(/[^0-9.]/g, '')) || 0;
-            });
-        }
+        if (parcels.length) parcels.forEach((p) => { if (selectedIds.has(Number(p.id))) totalCod += Number(p.total_amount || 0); });
+        else document.querySelectorAll('#hub-parcels-tbody tr').forEach((tr) => { const cb = tr.querySelector('input[type="checkbox"][name="hub_orders[]"]'); if (cb && cb.checked && tr.children[4]) totalCod += parseFloat(tr.children[4].textContent.replace(/[^0-9.]/g, '')) || 0; });
         if (cntEl) cntEl.textContent = fmt(selectedIds.size);
         if (codEl) codEl.textContent = fmt(totalCod);
         const masterCb = document.getElementById('hub-select-all');
@@ -152,17 +124,46 @@ const CourierHub = (() => {
         if (masterCb && cbs.length > 0) masterCb.checked = (selectedIds.size > 0 && Array.from(cbs).every(cb => cb.checked));
     }
 
-    function setStatusFilter(s) {
-        statusFilter = s; dateFilter = '';
-        document.querySelectorAll('.hub-date-pill').forEach(b => { b.className = 'hub-date-pill px-3 py-1.5 rounded-xl text-xs font-bold transition bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 flex items-center gap-1.5'; });
-        document.querySelectorAll('.hub-status-pill').forEach(b => { b.className = 'hub-status-pill px-3 py-1.5 rounded-xl text-xs transition flex items-center gap-1.5 ' + ((b.getAttribute('data-status') === s) ? 'font-black bg-emerald-600 text-white shadow-xs' : 'font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'); });
-        reload();
+    function updateFilterUI() {
+        document.querySelectorAll('.hub-status-pill').forEach(b => {
+            const isMatch = (!dateFilter && b.getAttribute('data-status') === statusFilter);
+            b.className = 'hub-status-pill px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl text-xs transition flex items-center gap-1.5 ' + (isMatch ? 'font-black bg-emerald-600 text-white shadow-xs' : 'font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-200');
+        });
+        document.querySelectorAll('.hub-date-pill').forEach(b => {
+            const isMatch = (dateFilter === b.getAttribute('data-date'));
+            b.className = 'hub-date-pill px-2.5 py-1 rounded-lg text-xs transition flex items-center gap-1 ' + (isMatch ? 'font-black bg-orange-600 text-white shadow-xs' : 'font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-200');
+        });
     }
 
+    function setStatusFilter(s) {
+        statusFilter = s; dateFilter = ''; startDate = ''; endDate = '';
+        document.getElementById('hub-custom-date-bar')?.classList.add('hidden');
+        updateFilterUI(); reload();
+    }
     function setDateFilter(d) {
-        dateFilter = (dateFilter === d ? '' : d); if (dateFilter) statusFilter = 'confirmed';
-        document.querySelectorAll('.hub-status-pill').forEach(b => { b.className = 'hub-status-pill px-3 py-1.5 rounded-xl text-xs transition flex items-center gap-1.5 ' + ((!dateFilter && b.getAttribute('data-status') === statusFilter) ? 'font-black bg-emerald-600 text-white shadow-xs' : 'font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'); });
-        document.querySelectorAll('.hub-date-pill').forEach(b => { b.className = 'hub-date-pill px-3 py-1.5 rounded-xl text-xs transition flex items-center gap-1.5 ' + ((dateFilter === b.getAttribute('data-date')) ? 'font-black bg-orange-600 text-white shadow-xs' : 'font-bold bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'); });
+        if (d === 'custom') return toggleCustomDate();
+        dateFilter = (dateFilter === d ? '' : d);
+        if (dateFilter) { statusFilter = 'confirmed'; startDate = ''; endDate = ''; }
+        document.getElementById('hub-custom-date-bar')?.classList.add('hidden');
+        updateFilterUI(); reload();
+    }
+    function toggleCustomDate() {
+        const bar = document.getElementById('hub-custom-date-bar'); if (!bar) return;
+        const willShow = bar.classList.contains('hidden');
+        bar.classList.toggle('hidden', !willShow); bar.classList.toggle('flex', willShow);
+        if (willShow) { document.getElementById('hub-start-date')?.focus(); dateFilter = 'custom'; updateFilterUI(); }
+    }
+    function applyCustomDate() {
+        const s = document.getElementById('hub-start-date')?.value?.trim() || '', e = document.getElementById('hub-end-date')?.value?.trim() || '';
+        if (!s && !e) return alert('অনুগ্রহ করে তারিখ নির্বাচন করুন');
+        startDate = s || e; endDate = e || s; dateFilter = 'custom'; statusFilter = 'confirmed';
+        updateFilterUI(); reload();
+    }
+    function toggleRtoRiskFilter() {
+        rtoRiskFilter = !rtoRiskFilter;
+        if (rtoRiskFilter && activeTab !== 'in_transit') switchTab('in_transit');
+        const btn = document.getElementById('hub-rto-risk-btn');
+        if (btn) btn.className = rtoRiskFilter ? 'px-2.5 py-1 rounded-lg text-xs font-black transition bg-rose-600 text-white shadow-xs flex items-center gap-1 ring-2 ring-rose-400' : 'px-2.5 py-1 rounded-lg text-xs font-black transition bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 shadow-2xs flex items-center gap-1';
         reload();
     }
 
@@ -177,7 +178,7 @@ const CourierHub = (() => {
         if (!ids.length) return alert('অনুগ্রহ করে অন্তত একটি পার্সেল মার্ক করুন!');
         const unconf = ids.filter(id => { const p = parcels.find(item => Number(item.id) === Number(id)); return p && !['processing', 'confirmed'].includes((p.status || '').toLowerCase()); });
         if (unconf.length > 0) {
-            alert(`⚠️ গোডাউন নিরাপত্তা সতর্কতা: সিলেক্ট করা তালিকার ${unconf.length}টি অর্ডার এখনো কনফার্ম হয়নি (নিউ/পেন্ডিং স্ট্যাটাস)।\n\nভুল ডেলিভারি রোধে শুধুমাত্র কনফার্ম অর্ডার বুকিং হবে।`);
+            alert(`⚠️ গোডাউন নিরাপত্তা সতর্কতা: সিলেক্ট করা তালিকার ${unconf.length}টি অর্ডার এখনো কনফার্ম হয়নি। ভুল ডেলিভারি রোধে শুধুমাত্র কনফার্ম অর্ডার বুকিং হবে।`);
             ids = ids.filter(id => !unconf.includes(id)); if (!ids.length) return;
         }
         const banner = document.getElementById('hub-progress-banner'); banner?.classList.remove('hidden');
@@ -186,6 +187,7 @@ const CourierHub = (() => {
             const data = await res.json();
             alert(data.message || 'বুকিং সম্পন্ন'); cache.clear();
             window.OrderSyncBus?.broadcast('courier_pushed', { ids, provider }); await reload(true);
+            if (data.success && data.results?.length) window.CourierInstantManifestModal?.show(data.results, provider);
         } catch (e) { alert('Error: ' + e.message); } finally { banner?.classList.add('hidden'); }
     }
 
@@ -202,15 +204,12 @@ const CourierHub = (() => {
         if (!ids.length) return alert('সিঙ্ক করার জন্য কোনো পার্সেল নেই।');
         const res = await fetch('api_courier_hub.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'sync_bulk', order_ids: ids }) });
         const data = await res.json();
-        alert(data.message || 'সিঙ্ক সম্পন্ন'); cache.clear();
-        window.OrderSyncBus?.broadcast('courier_synced', { ids }); reload(true);
+        alert(data.message || 'সিঙ্ক সম্পন্ন'); cache.clear(); window.OrderSyncBus?.broadcast('courier_synced', { ids }); reload(true);
     }
 
     function confirmPathaoPush() {
-        const cityId = Number(document.getElementById('hub-pathao-city')?.value || 1);
-        const zoneId = Number(document.getElementById('hub-pathao-zone')?.value || 1);
         CourierHubHelpers.closePathaoModal();
-        pushSelected('pathao', { city_id: cityId, zone_id: zoneId });
+        pushSelected('pathao', { city_id: Number(document.getElementById('hub-pathao-city')?.value || 1), zone_id: Number(document.getElementById('hub-pathao-zone')?.value || 1) });
     }
 
     async function pushSmartAutoRoute(customIds = null, groupLabel = '') {
@@ -224,7 +223,6 @@ const CourierHub = (() => {
         });
         const lbl = groupLabel ? `"${groupLabel}"-এর ` : '';
         if (!confirm(`⚡ [স্মার্ট অটো-রাউট বুকিং]\n\n${lbl}মোট ${unbooked.length}টি পার্সেল অটো-স্প্লিট বুকিং হবে:\n• ঢাকা সিটি (${dhakaIds.length}টি) ➔ পাঠাও (Pathao)\n• ঢাকার বাইরে (${outsideIds.length}টি) ➔ স্টিডফাস্ট (Steadfast)\n\nএখনই বুকিং শুরু করতে চান?`)) return;
-
         const banner = document.getElementById('hub-progress-banner'), progressText = document.getElementById('hub-progress-text');
         banner?.classList.remove('hidden');
         let ok = 0, failed = 0;
@@ -252,45 +250,48 @@ const CourierHub = (() => {
         const initData = window.__INITIAL_COURIER_DATA__;
         if (initData && Array.isArray(initData.parcels) && initData.parcels.length) {
             parcels = initData.parcels;
-            const initKey = getCacheKey('dispatch_queue', 'confirmed', '', 'all', '', '', 'fresh_48h', 'all', 150);
+            const initKey = getCacheKey('dispatch_queue', 'confirmed', '', '', '', false, 'all', '', '', 'all', 'all', 150);
             cache.set(initKey, { parcels, logs: [], summary: initData.summary || {} });
             renderSummary(initData.summary || {});
+            window.CourierHubQuickFilters?.sync(parcels);
             window.CourierHubBreakdown?.render('hub-breakdown-container', parcels, () => { renderTable(); updateSelectionSummary(); });
             updateSelectionSummary();
         } else { reload(); }
         if (window.OrderSyncBus) window.OrderSyncBus.subscribe(() => { cache.clear(); debouncedReload(); });
         window.addEventListener('focus', () => { cache.clear(); reload(true); });
-        setInterval(() => {
-            if (selectedIds.size === 0 && !document.querySelector('.hub-booking-action[disabled]')) {
-                cache.clear(); reload(true);
-            }
-        }, 45000);
+        setInterval(() => { if (selectedIds.size === 0 && !document.querySelector('.hub-booking-action[disabled]')) { cache.clear(); reload(true); } }, 45000);
         document.addEventListener('click', (e) => { if (!e.target.closest('#hub-print-dropdown')) document.getElementById('hub-print-menu')?.classList.add('hidden'); });
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 
     return {
         reload: (f) => reload(f), debouncedReload, switchTab, filterByProvider, toggleRow, toggleAll, toggleUnprintedFilter,
+        renderTable, updateSelectionSummary, getDisplayList, getEffectiveList,
         pushSingle, pushSelected, pushSpecificOrders, pushSmartAutoRoute, attachCid, syncSelectedStatus,
-        setStatusFilter, setDateFilter, setLimit: (l) => { limitCount = Number(l) || 150; reload(true); },
+        setStatusFilter, setDateFilter, toggleCustomDate, applyCustomDate, toggleRtoRiskFilter,
+        setLimit: (l) => { limitCount = Number(l) || 150; reload(true); },
         setCohortFilter: (c) => { cohortFilter = c; reload(true); },
         setGeoZoneFilter: (g) => { geoZoneFilter = g; reload(true); },
         printLabels: (layout = '15') => {
             const list = getEffectiveList(); if (!list.length) return alert('প্রিন্ট করার জন্য পার্সেল সিলেক্ট করুন!');
-            CourierHubHelpers.printLabels(list, layout);
-            const idSet = new Set(list.map(p => Number(p.id)));
-            parcels.forEach(p => { if (idSet.has(Number(p.id))) p.label_printed_at = new Date().toISOString(); });
-            renderTable(); setTimeout(() => reload(true), 1200);
+            const ids = list.map(p => Number(p.id)); CourierHubHelpers.printLabels(list, layout);
+            const idSet = new Set(ids); parcels.forEach(p => { if (idSet.has(Number(p.id))) p.label_printed_at = new Date().toISOString(); });
+            fetch('api_courier_hub.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'mark_printed', order_ids: ids }) }).catch(() => {});
+            renderTable(); setTimeout(() => reload(true), 1400);
         },
-        exportPackingCsv: () => CourierHubHelpers.exportPackingCsv(getEffectiveList()),
-        printPackingDocument: () => CourierHubHelpers.openPackingDocument(getEffectiveList()),
-        shareStickerLink: () => CourierHubHelpers.shareStickerLink(getEffectiveList()),
-        copyPackingSheet: () => CourierHubHelpers.copyPackingSheet(getEffectiveList()),
+        exportPackingCsv: () => CourierHubHelpers.exportPackingCsv(getEffectiveList()), printPackingDocument: () => CourierHubHelpers.openPackingDocument(getEffectiveList()),
+        shareStickerLink: () => CourierHubHelpers.shareStickerLink(getEffectiveList()), copyPackingSheet: () => CourierHubHelpers.copyPackingSheet(getEffectiveList()),
         runApiTest: (p) => CourierHubHelpers.runApiTest(p), trackSingleParcel: (e) => CourierHubHelpers.trackSingleParcel(e),
         submitManualEntry: (e) => CourierHubHelpers.submitManualEntry(e, () => { switchTab('in_transit'); reload(true); }),
         openPathaoModal: () => CourierHubHelpers.openPathaoModal(selectedIds, esc), closePathaoModal: () => CourierHubHelpers.closePathaoModal(),
         loadPathaoZones: (c) => CourierHubHelpers.loadPathaoZones(c, esc),
         sendDispatchMsg: (id) => { const p = parcels.find(item => Number(item.id) === Number(id)); if (p) CourierHubHelpers.sendCustomerDispatchWhatsApp(p); },
+        healInvariants: async () => {
+            if (!confirm('কুরিয়ার হাব অটো-হিলিং চালাতে চান?')) return;
+            const res = await fetch('api_courier_hub.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'heal_invariants' }) });
+            const d = await res.json(); alert(d.message || (d.success ? 'হিলিং সম্পন্ন' : 'ব্যর্থ')); cache.clear(); reload(true);
+        },
+        toggleOnHoldFilter: () => { if (activeTab !== 'in_transit') switchTab('in_transit'); statusFilter = 'on_hold'; reload(); },
         confirmPathaoPush
     };
 })();

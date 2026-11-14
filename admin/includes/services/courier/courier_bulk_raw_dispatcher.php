@@ -152,7 +152,14 @@ class CourierBulkRawDispatcher
             $skipPush = !empty($payload['skip_courier_push']);
             if ($skipPush) {
                 $ok++;
-                $results[] = ['order_id' => $newOrderId, 'order_number' => $orderNum, 'customer_name' => $name, 'customer_phone' => $phone, 'success' => true, 'message' => 'সিস্টেমে Confirmed সেভ হয়েছে'];
+                $results[] = [
+                    'order_id' => $newOrderId, 'order_number' => $orderNum,
+                    'customer_name' => $name, 'customer_phone' => $phone,
+                    'shipping_address' => $address, 'amount' => $amount,
+                    'product_name' => $prodName, 'variant' => $variant,
+                    'success' => true, 'consignment_id' => '', 'tracking_code' => '',
+                    'message' => 'সিস্টেমে Confirmed সেভ হয়েছে'
+                ];
             } else {
                 $extra = ['note' => $fullNote, 'store_id' => $storeId, 'city_id' => $cityId, 'zone_id' => $zoneId, 'variant' => $variant];
                 if ($invoiceId !== '') {
@@ -161,10 +168,26 @@ class CourierBulkRawDispatcher
                 $pushRes = CourierDispatchService::pushOrderToCourier($pdo, $newOrderId, $provider, $extra, $actorName);
                 if (!empty($pushRes['success'])) {
                     $ok++;
-                    $results[] = ['order_id' => $newOrderId, 'order_number' => $orderNum, 'customer_name' => $name, 'customer_phone' => $phone, 'success' => true, 'consignment_id' => $pushRes['consignment_id'] ?? '', 'tracking_code' => $pushRes['tracking_code'] ?? '', 'message' => 'সফলভাবে বুকিং সম্পন্ন হয়েছে'];
+                    $results[] = [
+                        'order_id' => $newOrderId, 'order_number' => $orderNum,
+                        'customer_name' => $name, 'customer_phone' => $phone,
+                        'shipping_address' => $address, 'amount' => $amount,
+                        'product_name' => $prodName, 'variant' => $variant,
+                        'success' => true,
+                        'consignment_id' => (string)($pushRes['consignment_id'] ?? ''),
+                        'tracking_code' => (string)($pushRes['tracking_code'] ?? ($pushRes['consignment_id'] ?? '')),
+                        'message' => 'সফলভাবে বুকিং সম্পন্ন হয়েছে'
+                    ];
                 } else {
                     $failed++;
-                    $results[] = ['order_id' => $newOrderId, 'order_number' => $orderNum, 'customer_name' => $name, 'customer_phone' => $phone, 'success' => false, 'message' => $pushRes['message'] ?? 'বুকিং ব্যর্থ'];
+                    $results[] = [
+                        'order_id' => $newOrderId, 'order_number' => $orderNum,
+                        'customer_name' => $name, 'customer_phone' => $phone,
+                        'shipping_address' => $address, 'amount' => $amount,
+                        'product_name' => $prodName, 'variant' => $variant,
+                        'success' => false,
+                        'message' => $pushRes['message'] ?? 'বুকিং ব্যর্থ'
+                    ];
                 }
             }
         }
