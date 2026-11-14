@@ -47,9 +47,9 @@ try {
     $results['capi_recovery'] = ['status' => 'error', 'message' => $e->getMessage()];
 }
 
-// 3. Task 2: Real-time Courier Status & RTO Risk Auto-Sync
+// 3. Task 2: Real-time Courier Status & RTO Risk Auto-Sync (High-Throughput Batch: 80 parcels)
 try {
-    $syncStats = CourierSyncService::syncActiveParcels($pdo, 25);
+    $syncStats = CourierSyncService::syncActiveParcels($pdo, 80);
     $results['courier_sync'] = [
         'status' => 'success',
         'synced_count' => $syncStats['synced_count'] ?? 0,
@@ -177,6 +177,27 @@ try {
     }
 } catch (Throwable $e) {
     $results['daily_backup'] = ['status' => 'error', 'message' => $e->getMessage()];
+}
+
+// 7. Task 6: Autonomous Stale Session Garbage Collection (purge > 24 hours)
+try {
+    $sessionDir = __DIR__ . '/../storage/sessions';
+    $cleanedSessions = 0;
+    if (is_dir($sessionDir)) {
+        $threshold = time() - 86400; // 24 hours
+        $files = glob($sessionDir . '/sess_*');
+        if ($files) {
+            foreach (array_slice($files, 0, 500) as $sFile) {
+                if (filemtime($sFile) < $threshold) {
+                    @unlink($sFile);
+                    $cleanedSessions++;
+                }
+            }
+        }
+    }
+    $results['session_sweep'] = ['status' => 'success', 'cleaned' => $cleanedSessions];
+} catch (Throwable $e) {
+    $results['session_sweep'] = ['status' => 'error', 'message' => $e->getMessage()];
 }
 
 $elapsed = round((microtime(true) - $start) * 1000, 2);
