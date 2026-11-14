@@ -17,8 +17,8 @@ $statusParam = trim((string)($_GET['status'] ?? ''));
 $dateParam = trim((string)($_GET['date'] ?? ''));
 $unprintedOnly = !empty($_GET['unprinted']) && $_GET['unprinted'] === '1';
 $limit = min(500, max(1, (int)($_GET['limit'] ?? 240)));
-$layout = in_array(trim((string)($_GET['layout'] ?? '15')), ['12', '15', '16', '24', 'table'], true) ? trim((string)($_GET['layout'] ?? '15')) : '15';
-$perPage = match($layout) { '15' => 15, '16' => 16, '24' => 24, 'table' => 20, default => 12 };
+$layout = in_array(trim((string)($_GET['layout'] ?? '16')), ['12', '15', '16', '24', 'table'], true) ? trim((string)($_GET['layout'] ?? '16')) : '16';
+$perPage = match($layout) { '12' => 12, '15' => 15, '16' => 16, '24' => 24, 'table' => 20, default => 16 };
 
 $isAuth = false;
 if ($token !== '') {
@@ -160,10 +160,10 @@ $chunks = array_chunk($orders, $perPage);
         </div>
         <div class="flex flex-wrap items-center gap-2">
             <div class="flex items-center gap-1 bg-slate-950/80 p-1 rounded-xl border border-slate-800 shadow-inner">
+                <a href="<?= htmlspecialchars($buildLayoutUrl('16')) ?>" class="px-2.5 py-1 rounded-lg text-xs font-bold transition <?= $layout === '16' ? 'bg-orange-600 text-white shadow-xs' : 'text-slate-300 hover:text-white' ?>">১৬-পিস (ডিফল্ট)</a>
+                <a href="<?= htmlspecialchars($buildLayoutUrl('24')) ?>" class="px-2.5 py-1 rounded-lg text-xs font-bold transition <?= $layout === '24' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-300 hover:text-white' ?>">২৪-পিস (সাশ্রয়ী)</a>
                 <a href="<?= htmlspecialchars($buildLayoutUrl('12')) ?>" class="px-2.5 py-1 rounded-lg text-xs font-bold transition <?= $layout === '12' ? 'bg-orange-600 text-white shadow-xs' : 'text-slate-300 hover:text-white' ?>">১২-পিস</a>
                 <a href="<?= htmlspecialchars($buildLayoutUrl('15')) ?>" class="px-2.5 py-1 rounded-lg text-xs font-bold transition <?= $layout === '15' ? 'bg-orange-600 text-white shadow-xs' : 'text-slate-300 hover:text-white' ?>">১৫-পিস</a>
-                <a href="<?= htmlspecialchars($buildLayoutUrl('16')) ?>" class="px-2.5 py-1 rounded-lg text-xs font-bold transition <?= $layout === '16' ? 'bg-orange-600 text-white shadow-xs' : 'text-slate-300 hover:text-white' ?>">১৬-পিস</a>
-                <a href="<?= htmlspecialchars($buildLayoutUrl('24')) ?>" class="px-2.5 py-1 rounded-lg text-xs font-bold transition <?= $layout === '24' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-300 hover:text-white' ?>">২৪-পিস (সাশ্রয়ী)</a>
                 <a href="<?= htmlspecialchars($buildLayoutUrl('table')) ?>" class="px-2.5 py-1 rounded-lg text-xs font-bold transition <?= $layout === 'table' ? 'bg-teal-600 text-white shadow-xs' : 'text-slate-300 hover:text-white' ?>"><i class="fa-solid fa-table-list mr-1"></i> চেকলিস্ট</a>
             </div>
             <button type="button" onclick="exportCurrentStickersCsv()" class="px-3 py-1.5 rounded-xl bg-teal-700/90 hover:bg-teal-600 text-white text-xs font-bold transition flex items-center gap-1.5 border border-teal-500/40 shadow-xs active:scale-95" title="প্যাকারের জন্য এক্সেল/CSV ফাইল ডাউনলোড করুন (ঐচ্ছিক)">

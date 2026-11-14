@@ -57,11 +57,47 @@ body {
     background: #ffffff;
     border: 1.5px solid #1e293b;
     border-radius: 6px;
-    padding: 2.2mm 2.8mm 1.8mm 2.8mm;
+    padding: 1.8mm 2.4mm 1.5mm 2.4mm;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     overflow: hidden;
+}
+
+/* Dedicated High-Visibility Courier CID Header Bar */
+.sticker-cid-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #0f172a;
+    color: #ffffff;
+    border-radius: 4px;
+    padding: 1.5px 4px;
+    margin-bottom: 2px;
+    line-height: 1.1;
+    shrink: 0;
+}
+.cid-brand-pill {
+    background: #f97316;
+    color: #ffffff;
+    font-size: 6.5px;
+    font-weight: 900;
+    text-transform: uppercase;
+    padding: 0.5px 3px;
+    border-radius: 2px;
+    letter-spacing: 0.03em;
+}
+.cid-code-val {
+    font-size: 11px;
+    font-weight: 900;
+    color: #fef08a;
+    letter-spacing: 0.04em;
+    font-family: var(--font-num);
+}
+.cid-serial-pill {
+    font-size: 7.5px;
+    font-weight: 800;
+    color: #cbd5e1;
 }
 
 /* Header Elements: Small Serial, Stacked Brand, Unclipped Phone Pill */

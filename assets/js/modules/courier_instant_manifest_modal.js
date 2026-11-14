@@ -1,9 +1,9 @@
 /**
- * Sector 2: Courier Instant Manifest & Packing Radar Engine
- * Handles real-time Steadfast/Pathao Consignment ID presentation,
- * 1-click clipboard copy for handwriting, and packing CSV export.
- * Strictly 120-180 lines (FAANG Modular Rule 3 compliant).
- * @version 1.0.0
+ * Sector 2: Courier Instant Manifest & Packing Radar Engine (God Mode Standard)
+ * Displays real-time Steadfast/Pathao Consignment IDs in true shipping label cards.
+ * Provides 1-click 16-Up & 24-Up A4 Sticker sheet links, text copy, and CSV export.
+ * Strictly 200-260 lines (Global Rule 3 compliant).
+ * @version 2.0.0
  */
 
 (function (window) {
@@ -37,13 +37,18 @@
         if (badgeEl) {
             badgeEl.textContent = _currentProvider.toUpperCase();
             badgeEl.className = _currentProvider === 'steadfast' 
-                ? 'px-2 py-0.5 rounded-full text-[10px] font-black tracking-wider uppercase bg-white text-orange-700 shadow-xs'
-                : 'px-2 py-0.5 rounded-full text-[10px] font-black tracking-wider uppercase bg-white text-red-700 shadow-xs';
+                ? 'px-2 py-0.5 rounded-full text-[10px] font-black tracking-wider uppercase bg-orange-500 text-white shadow-xs'
+                : 'px-2 py-0.5 rounded-full text-[10px] font-black tracking-wider uppercase bg-red-600 text-white shadow-xs';
         }
 
-        const printBtn = document.getElementById('cdm_print_stickers_btn');
-        if (printBtn) {
-            printBtn.href = orderIds.length ? `print_stickers.php?ids=${orderIds.join(',')}&layout=12&mark=1` : '#';
+        // 16-Up and 24-Up Sticker Sheet Links
+        const print16Btn = document.getElementById('cdm_print_16_btn');
+        if (print16Btn) {
+            print16Btn.href = orderIds.length ? `print_stickers.php?ids=${orderIds.join(',')}&layout=16&mark=1` : '#';
+        }
+        const print24Btn = document.getElementById('cdm_print_24_btn');
+        if (print24Btn) {
+            print24Btn.href = orderIds.length ? `print_stickers.php?ids=${orderIds.join(',')}&layout=24&mark=1` : '#';
         }
 
         renderList(_currentResults);
@@ -58,8 +63,9 @@
         const container = document.getElementById('cdm_parcels_list');
         if (!container) return;
 
+        const provName = _currentProvider.toUpperCase();
         container.innerHTML = rows.map((r, idx) => {
-            const cid = r.consignment_id || r.tracking_code || 'N/A';
+            const cid = escapeHtml(r.consignment_id || r.tracking_code || 'N/A');
             const name = escapeHtml(r.customer_name || 'গ্রাহক');
             const phone = escapeHtml(r.customer_phone || '');
             const address = escapeHtml(r.shipping_address || '');
@@ -68,32 +74,65 @@
             const ordNum = escapeHtml(r.order_number || ('#' + r.order_id));
 
             return `
-            <div class="p-3 bg-white rounded-2xl border border-slate-200 hover:border-orange-300 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
-                <div class="flex items-start gap-3 min-w-0">
-                    <span class="w-6 h-6 rounded-full bg-slate-100 text-slate-700 text-xs font-black flex items-center justify-center shrink-0 mt-0.5 font-mono">${idx + 1}</span>
-                    <div class="min-w-0 space-y-0.5">
-                        <div class="flex items-center gap-2">
-                            <span class="font-extrabold text-xs text-slate-900">${name}</span>
-                            <span class="text-xs font-mono font-bold text-slate-600 bg-slate-100 px-1.5 py-0.2 rounded">${phone}</span>
-                            <span class="text-[10px] font-mono text-slate-400 font-bold">${ordNum}</span>
+            <div class="bg-white rounded-2xl border border-slate-300 shadow-sm hover:shadow-md hover:border-orange-400 transition-all overflow-hidden flex flex-col justify-between">
+                
+                <!-- TOP DEDICATED HEADER: PROMINENT PARCEL ID -->
+                <div class="bg-slate-900 text-white px-3.5 py-2.5 flex items-center justify-between border-b border-slate-800">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-6 h-6 rounded-md bg-orange-500 text-white font-black text-xs flex items-center justify-center font-mono shrink-0 shadow-xs">#${idx + 1}</span>
+                        <div class="min-w-0">
+                            <span class="text-[9px] uppercase tracking-wider text-slate-400 font-extrabold block leading-none mb-0.5">${provName} PARCEL ID (CID)</span>
+                            <span class="font-mono font-black text-base text-amber-400 tracking-wider block leading-tight select-all truncate">${cid}</span>
                         </div>
-                        <p class="text-xs text-slate-500 truncate max-w-lg" title="${address}"><i class="fa-solid fa-location-dot text-rose-500 text-[10px] mr-1"></i>${address}</p>
-                        <div class="text-[11px] text-slate-700 flex items-center gap-2 pt-0.5">
-                            <span class="font-semibold text-slate-800"><i class="fa-solid fa-box text-amber-600 mr-1 text-[10px]"></i>${prod}</span>
-                            <span class="font-black text-emerald-700 font-mono">৳${amount.toLocaleString()}</span>
+                    </div>
+                    <button type="button" onclick="window.CourierInstantManifestModal.copySingleCid('${cid}', this)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-orange-600 text-white text-xs font-bold transition flex items-center gap-1.5 shrink-0 border border-slate-700 active:scale-95 cursor-pointer" title="এই পার্সেল আইডি কপি করুন">
+                        <i class="fa-solid fa-copy text-[11px]"></i>
+                        <span>কপি CID</span>
+                    </button>
+                </div>
+
+                <!-- CARD BODY: RECIPIENT & DETAILS -->
+                <div class="p-3.5 space-y-2 flex-1">
+                    <!-- Recipient & Phone Row -->
+                    <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <i class="fa-solid fa-circle-user text-indigo-600 text-xs shrink-0"></i>
+                            <span class="font-black text-xs text-slate-900 truncate">${name}</span>
                         </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <a href="tel:${phone}" class="font-mono font-bold text-xs text-emerald-800 bg-emerald-50 border border-emerald-300 px-2 py-0.5 rounded-lg flex items-center gap-1 hover:bg-emerald-100 transition">
+                                <i class="fa-solid fa-phone text-[9px] text-emerald-600"></i>
+                                <span>${phone}</span>
+                            </a>
+                            <span class="text-[10px] font-mono text-slate-500 font-bold bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">${ordNum}</span>
+                        </div>
+                    </div>
+
+                    <!-- Address Row -->
+                    <div class="text-xs text-slate-600 leading-snug flex items-start gap-1.5">
+                        <i class="fa-solid fa-location-dot text-rose-500 text-[11px] shrink-0 mt-0.5"></i>
+                        <span class="line-clamp-2" title="${address}">${address}</span>
+                    </div>
+
+                    <!-- Product & Variant Row -->
+                    <div class="text-xs text-slate-800 font-semibold flex items-center gap-1.5 bg-amber-50/70 p-2 rounded-xl border border-amber-200/80">
+                        <i class="fa-solid fa-box text-amber-600 text-[11px] shrink-0"></i>
+                        <span class="truncate">${prod}</span>
                     </div>
                 </div>
 
-                <div class="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center gap-1.5 shrink-0 bg-orange-50/80 p-2 sm:p-2.5 rounded-xl border border-orange-200">
-                    <span class="text-[9.5px] font-bold text-orange-800 uppercase tracking-wider">${_currentProvider.toUpperCase()} CID</span>
-                    <div class="flex items-center gap-1.5">
-                        <span class="font-mono font-black text-sm text-orange-950 bg-white px-2 py-0.5 rounded-lg border border-orange-300 tracking-wider shadow-2xs">${cid}</span>
-                        <button type="button" onclick="window.CourierInstantManifestModal.copySingleCid('${cid}', this)" class="w-7 h-7 rounded-lg bg-orange-600 hover:bg-orange-700 text-white flex items-center justify-center text-xs transition cursor-pointer active:scale-95" title="এই পার্সেল আইডি কপি করুন">
-                            <i class="fa-solid fa-copy"></i>
-                        </button>
+                <!-- CARD FOOTER: COD & STATUS -->
+                <div class="px-3.5 py-2 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
+                    <div class="flex items-center gap-1">
+                        <span class="text-[10px] font-bold text-slate-500 uppercase tracking-tight">ক্যাশ অন ডেলিভারি:</span>
+                        <span class="font-mono font-black text-sm text-emerald-700 bg-emerald-100/60 px-2 py-0.5 rounded-lg border border-emerald-300">৳${amount.toLocaleString()}</span>
                     </div>
+                    <span class="text-[10px] font-bold text-slate-500 bg-white px-2 py-0.5 rounded-md border border-slate-200 flex items-center gap-1">
+                        <i class="fa-solid fa-circle-check text-emerald-600 text-[9px]"></i>
+                        <span>বুকড</span>
+                    </span>
                 </div>
+
             </div>`;
         }).join('');
     }
@@ -101,18 +140,18 @@
     function copyManifestText() {
         if (!_currentResults.length) return;
 
+        const provName = _currentProvider.toUpperCase();
         const textBlocks = _currentResults.map((r, idx) => {
             const cid = r.consignment_id || r.tracking_code || 'N/A';
             const prod = (r.product_name || 'প্যাকেজ') + (r.variant ? ` (${r.variant})` : '');
             return [
-                `${idx + 1}.`,
-                `অর্ডার: ${r.order_number || ('#' + r.order_id)}`,
+                `📦 [${provName}] PARCEL ID: ${cid}`,
+                `SL: #${idx + 1} | অর্ডার: ${r.order_number || ('#' + r.order_id)}`,
                 `গ্রাহক: ${r.customer_name || 'গ্রাহক'}`,
                 `মোবাইল: ${r.customer_phone || ''}`,
                 `ঠিকানা: ${r.shipping_address || ''}`,
                 `পণ্য: ${prod}`,
                 `টাকা (COD): ৳${parseFloat(r.amount || 0).toLocaleString()}`,
-                `📦 ${_currentProvider.toUpperCase()} পার্সেল আইডি (CID): ${cid}`,
                 '----------------------------------------'
             ].join('\n');
         });
@@ -151,8 +190,8 @@
             navigator.clipboard.writeText(cid).then(() => {
                 if (btn) {
                     const origHtml = btn.innerHTML;
-                    btn.innerHTML = '<i class="fa-solid fa-check text-emerald-300"></i>';
-                    setTimeout(() => { btn.innerHTML = origHtml; }, 1200);
+                    btn.innerHTML = '<i class="fa-solid fa-check text-emerald-300"></i> <span>কপি হয়েছে</span>';
+                    setTimeout(() => { btn.innerHTML = origHtml; }, 1400);
                 }
                 if (window.courierToast) window.courierToast(`পার্সেল আইডি ${cid} কপি হয়েছে!`, 'success');
             });
@@ -161,7 +200,7 @@
 
     function downloadCsv() {
         if (!_currentResults.length) return;
-        const headers = ['ক্রমিক (SL)', 'অর্ডার নম্বর', 'গ্রাহকের নাম', 'মোবাইল নম্বর', 'ঠিকানা', 'পণ্য বিবরণ', 'টাকা (COD)', 'কুরিয়ার', 'পার্সেল আইডি (CID)'];
+        const headers = ['ক্রমিক (SL)', 'পার্সেল আইডি (CID)', 'কুরিয়ার', 'অর্ডার নম্বর', 'গ্রাহকের নাম', 'মোবাইল নম্বর', 'ঠিকানা', 'পণ্য বিবরণ', 'টাকা (COD)'];
         const esc = val => `"${String(val ?? '').replace(/"/g, '""')}"`;
 
         const rows = _currentResults.map((r, idx) => {
@@ -170,14 +209,14 @@
             const prod = (r.product_name || 'প্যাকেজ') + (r.variant ? ` (${r.variant})` : '');
             return [
                 idx + 1,
+                r.consignment_id || r.tracking_code || '',
+                _currentProvider.toUpperCase(),
                 r.order_number || r.order_id,
                 r.customer_name || '',
                 formattedPhone,
                 r.shipping_address || '',
                 prod,
-                Number(r.amount || 0),
-                _currentProvider.toUpperCase(),
-                r.consignment_id || r.tracking_code || ''
+                Number(r.amount || 0)
             ].map(esc).join(',');
         });
 
