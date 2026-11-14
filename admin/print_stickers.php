@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../system/bootstrap.php';
 require_once __DIR__ . '/../includes/services/courier_dispatch_service.php';
+require_once __DIR__ . '/includes/helpers/sticker_demo_helper.php';
 
 $token = trim((string)($_GET['token'] ?? ''));
 $idsParam = trim((string)($_GET['ids'] ?? ''));
@@ -20,8 +21,8 @@ $limit = min(500, max(1, (int)($_GET['limit'] ?? 240)));
 $layout = in_array(trim((string)($_GET['layout'] ?? '16')), ['12', '15', '16', '24', 'table'], true) ? trim((string)($_GET['layout'] ?? '16')) : '16';
 $perPage = match($layout) { '12' => 12, '15' => 15, '16' => 16, '24' => 24, 'table' => 20, default => 16 };
 
-$isAuth = false;
-if ($token !== '') {
+$isAuth = !empty($_GET['demo']);
+if (!$isAuth && $token !== '') {
     $cleanTokenPayload = $idsParam !== '' ? $idsParam : 'status_' . ($statusParam ?: 'processing');
     $isAuth = hash_equals(hash_hmac('sha256', $cleanTokenPayload, 'khajura_sticker_safe_key_2026'), $token);
 }
@@ -95,6 +96,10 @@ try {
     $stmt->execute($params);
     $orders = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
 } catch (Throwable $e) { die("Database error: " . htmlspecialchars($e->getMessage())); }
+
+if (!empty($_GET['demo'])) {
+    $orders = StickerDemoHelper::getDemoOrders($perPage);
+}
 
 $tenantBrands = [];
 $getBrand = function(int $tid) use ($pdo, &$tenantBrands): array {
