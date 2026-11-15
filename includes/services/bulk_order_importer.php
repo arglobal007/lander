@@ -69,39 +69,24 @@ class BulkOrderImporter
                 } else { $branchId = null; }
             } catch (Throwable) { $branchId = null; }
         }
+        if ($branchId === null && $employeeId !== null && $employeeId > 0) {
+            try {
+                $eRow = $pdo->query("SELECT branch_id, parent_employee_id FROM employees WHERE id = " . (int)$employeeId)->fetch(PDO::FETCH_ASSOC);
+                $bId = (int)($eRow['branch_id'] ?? 0) ?: (!empty($eRow['parent_employee_id']) ? (int)($pdo->query("SELECT branch_id FROM employees WHERE id = " . (int)$eRow['parent_employee_id'])->fetchColumn() ?: 0) : 0);
+                if ($bId > 0 && ($bRow = $pdo->query("SELECT branch_code, pathao_store_id FROM business_branches WHERE id = {$bId} LIMIT 1")->fetch(PDO::FETCH_ASSOC))) {
+                    $branchId = $bId; $branchCode = (string)($bRow['branch_code'] ?? '');
+                    if (empty($batchMeta['courier_store_id']) && !empty($bRow['pathao_store_id'])) $batchMeta['courier_store_id'] = (int)$bRow['pathao_store_id'];
+                }
+            } catch (Throwable) {}
+        }
         if ($branchId === null) {
-            if ($employeeId !== null && $employeeId > 0) {
-                try {
-                    $eRow = $pdo->query("SELECT branch_id, parent_employee_id FROM employees WHERE id = " . (int)$employeeId)->fetch(PDO::FETCH_ASSOC);
-                    $bId = (int)($eRow['branch_id'] ?? 0);
-                    if (!$bId && !empty($eRow['parent_employee_id'])) {
-                        $bId = (int)($pdo->query("SELECT branch_id FROM employees WHERE id = " . (int)$eRow['parent_employee_id'])->fetchColumn() ?: 0);
-                    }
-                    if ($bId > 0) {
-                        $branchId = $bId;
-                        $bRow = $pdo->query("SELECT branch_code, pathao_store_id FROM business_branches WHERE id = {$branchId} LIMIT 1")->fetch(PDO::FETCH_ASSOC);
-                        if ($bRow) {
-                            $branchCode = (string)($bRow['branch_code'] ?? '');
-                            if (empty($batchMeta['courier_store_id']) && !empty($bRow['pathao_store_id'])) {
-                                $batchMeta['courier_store_id'] = (int)$bRow['pathao_store_id'];
-                            }
-                        }
-                    }
-                } catch (Throwable) {}
-            }
-            if ($branchId === null) {
-                try {
-                    require_once __DIR__ . '/branch_service.php';
-                    $defB = BranchService::getDefaultBranch($pdo, $tenantId);
-                    if ($defB) {
-                        $branchId = (int)$defB['id'];
-                        $branchCode = (string)($defB['branch_code'] ?? '');
-                        if (empty($batchMeta['courier_store_id']) && !empty($defB['pathao_store_id'])) {
-                            $batchMeta['courier_store_id'] = (int)$defB['pathao_store_id'];
-                        }
-                    }
-                } catch (Throwable) {}
-            }
+            try {
+                require_once __DIR__ . '/branch_service.php';
+                if ($defB = BranchService::getDefaultBranch($pdo, $tenantId)) {
+                    $branchId = (int)$defB['id']; $branchCode = (string)($defB['branch_code'] ?? '');
+                    if (empty($batchMeta['courier_store_id']) && !empty($defB['pathao_store_id'])) $batchMeta['courier_store_id'] = (int)$defB['pathao_store_id'];
+                }
+            } catch (Throwable) {}
         }
         $courierStoreId = !empty($batchMeta['courier_store_id']) ? (int)$batchMeta['courier_store_id'] : null;
 
@@ -121,13 +106,18 @@ class BulkOrderImporter
             $sourceFilename = 'FB: ' . $fbPageName; $sourceLabel = 'FB: ' . $fbPageName;
         }
 
-        $orderStmt = $pdo->prepare("INSERT INTO orders (tenant_id, branch_id, branch_code, order_number, customer_name, customer_phone, shipping_address, billing_address, total_amount, status, source_landing_page_id, source_filename, access_token, assigned_employee_id, fb_page_id, fb_page_name, courier_provider, courier_store_id, is_recall, is_exchange, exchange_note, order_source_type, notes) VALUES (:tenant_id, :branch_id, :branch_code, :order_number, :customer_name, :customer_phone, :shipping_address, :billing_address, :total_amount, :status, :lp_id, :source_filename, :access_token, :emp_id, :fb_page_id, :fb_page_name, :courier_provider, :courier_store_id, :is_recall, :is_exchange, :exchange_note, :order_source_type, :notes)");
+        $batchOrderDate = !empty($batchMeta['order_date']) ? trim((string)$batchMeta['order_date']) : '';
+        $orderStmt = $pdo->prepare("INSERT INTO orders (tenant_id, branch_id, branch_code, order_number, customer_name, customer_phone, shipping_address, billing_address, total_amount, status, source_landing_page_id, source_filename, access_token, assigned_employee_id, fb_page_id, fb_page_name, courier_provider, courier_store_id, is_recall, is_exchange, exchange_note, order_source_type, notes, order_date) VALUES (:tenant_id, :branch_id, :branch_code, :order_number, :customer_name, :customer_phone, :shipping_address, :billing_address, :total_amount, :status, :lp_id, :source_filename, :access_token, :emp_id, :fb_page_id, :fb_page_name, :courier_provider, :courier_store_id, :is_recall, :is_exchange, :exchange_note, :order_source_type, :notes, :order_date)");
         $itemStmt = $pdo->prepare("INSERT INTO order_items (order_id, product_id, quantity, price_per_unit) VALUES (:order_id, :product_id, :quantity, :price_per_unit)");
         $noteStmt = $pdo->prepare("INSERT INTO order_notes (order_id, admin_id, note, created_at) VALUES (:order_id, :admin_id, :note, NOW())");
         $createdCount = 0; $skippedCount = 0; $failedCount = 0; $createdOrders = [];
 
         foreach ($rows as $r) {
-            $phone = trim((string)($r['customer_phone'] ?? '')); $address = trim((string)($r['shipping_address'] ?? ''));
+            $phone = trim((string)($r['customer_phone'] ?? ''));
+            $cleanP = preg_replace('/\D+/', '', $phone);
+            if (strlen($cleanP) === 13 && str_starts_with($cleanP, '880')) $cleanP = substr($cleanP, 2);
+            if (strlen($cleanP) === 11 && str_starts_with($cleanP, '01')) $phone = $cleanP;
+            $address = trim((string)($r['shipping_address'] ?? ''));
             $district = trim((string)($r['district'] ?? '')); $thana = trim((string)($r['thana'] ?? '')); $name = trim((string)($r['customer_name'] ?? ''));
             $amount = (float)($r['amount'] ?? 0.0); $qty = max(1, (int)($r['quantity'] ?? 1)); $productId = (int)($r['product_id'] ?? $defaultProductId);
             $note = trim((string)($r['note'] ?? '')); $color = trim((string)($r['color'] ?? '')); $size = trim((string)($r['size'] ?? ''));
@@ -139,9 +129,20 @@ class BulkOrderImporter
                 if ($exchangeNote === '') $exchangeNote = ($note !== '') ? $note : 'আগের পার্সেল ফেরত নিয়ে এটি দিন';
             }
 
+            $rawRowDate = !empty($r['order_date']) ? trim((string)$r['order_date']) : $batchOrderDate;
+            $finalOrderDate = date('Y-m-d H:i:s');
+            if ($rawRowDate !== '') {
+                if (strlen($rawRowDate) === 10 && preg_match('/^\d{4}-\d{2}-\d{2}$/', $rawRowDate)) {
+                    $finalOrderDate = $rawRowDate . ' ' . date('H:i:s');
+                } else {
+                    $ts = strtotime($rawRowDate);
+                    if ($ts !== false && $ts > 0) $finalOrderDate = date('Y-m-d H:i:s', $ts);
+                }
+            }
+
             if ($phone === '' || mb_strlen($address) < 2) { $failedCount++; continue; }
             if ($dupAction === 'skip') {
-                $chk = $pdo->prepare("SELECT id FROM orders WHERE customer_phone = ? AND {$tCond} LIMIT 1");
+                $chk = $pdo->prepare("SELECT id FROM orders WHERE customer_phone = ? AND {$tCond} AND LOWER(status) NOT IN ('canceled', 'cancelled', 'deleted') LIMIT 1");
                 $chk->execute([$phone]);
                 if ($chk->fetch()) { $skippedCount++; continue; }
             }
@@ -152,14 +153,11 @@ class BulkOrderImporter
             if ($variant !== '') {
                 $fullAddress .= "\n" . (str_contains(mb_strtolower($variant), 'সাইজ') || str_contains(mb_strtolower($variant), 'কালার') ? $variant : 'সাইজ: ' . $variant);
             } elseif ($size !== '') {
-                $fullAddress .= "\nসাইজ: " . $size;
-                if ($color !== '') $fullAddress .= " (কালার: " . $color . ")";
+                $fullAddress .= "\nসাইজ: " . $size . ($color !== '' ? " (কালার: {$color})" : '');
             } elseif ($color !== '') {
                 $fullAddress .= "\nকালার: " . $color;
             }
-            if ($isExchange) {
-                $fullAddress .= "\n⚠️ [এক্সচেঞ্জ ডেলিভারি]: আগের পার্সেল ফেরত নিয়ে এটি দিন" . ($exchangeNote !== '' ? " ({$exchangeNote})" : "");
-            }
+            if ($isExchange) $fullAddress .= "\n⚠️ [এক্সচেঞ্জ ডেলিভারি]: আগের পার্সেল ফেরত নিয়ে এটি দিন" . ($exchangeNote !== '' ? " ({$exchangeNote})" : "");
 
             $orderPrefix = match ((int)$tenantId) {
                 6 => 'AS-',
@@ -182,6 +180,7 @@ class BulkOrderImporter
                     'courier_store_id' => $courierStoreId, 'is_recall' => $isRecall ? 1 : 0,
                     'is_exchange' => $isExchange, 'exchange_note' => ($exchangeNote !== '' ? $exchangeNote : null),
                     'order_source_type' => $orderSourceType, 'notes' => ($note !== '' ? $note : null),
+                    'order_date' => $finalOrderDate,
                 ]);
                 $orderId = (int)$pdo->lastInsertId();
                 $orderNumber = $orderPrefix . $orderId;
@@ -232,18 +231,48 @@ class BulkOrderImporter
                     SyncWebhookDispatcher::triggerOrder($pdo, 'order.created', (int)$orderId, ['source' => 'bulk_mega_paste', 'batch_code' => $batchCode]);
                 } catch (Throwable) {}
 
+                $courierDispatched = false; $courierError = null; $consignmentId = ''; $trackingCode = '';
                 if ($defaultStatus === 'push_courier' || strtolower($defaultStatus) === 'courier') {
                     $courierNote = $note;
                     if ($variant !== '') $courierNote = ($courierNote !== '' ? ($courierNote . ' | ') : '') . $variant;
                     $dispatchExtra = ['note' => $courierNote];
                     if ($courierStoreId > 0) $dispatchExtra['store_id'] = $courierStoreId;
-                    try { CourierDispatchService::pushOrderToCourier($pdo, $orderId, $courierProvider, $dispatchExtra, (string)($actor['name'] ?? 'Admin')); } catch (Throwable) {}
+                    try {
+                        $cpRes = CourierDispatchService::pushOrderToCourier($pdo, $orderId, $courierProvider, $dispatchExtra, (string)($actor['name'] ?? 'Admin'));
+                        if (!empty($cpRes['success'])) {
+                            $courierDispatched = true;
+                            $consignmentId = (string)($cpRes['consignment_id'] ?? '');
+                            $trackingCode = (string)($cpRes['tracking_code'] ?? '');
+                        } else {
+                            $courierError = (string)($cpRes['message'] ?? 'Courier booking failed');
+                        }
+                    } catch (Throwable $e) {
+                        $courierError = $e->getMessage();
+                    }
                 }
                 $createdCount++;
-                $createdOrders[] = ['id' => $orderId, 'order_number' => $orderNumber, 'customer_name' => $name, 'customer_phone' => $phone, 'amount' => $amount];
+                $createdOrders[] = [
+                    'id' => $orderId, 'order_number' => $orderNumber, 'customer_name' => $name, 'customer_phone' => $phone,
+                    'amount' => $amount, 'order_date' => $finalOrderDate, 'courier_dispatched' => $courierDispatched,
+                    'consignment_id' => $consignmentId, 'tracking_code' => $trackingCode, 'courier_error' => $courierError
+                ];
             } catch (Throwable) {
                 if ($pdo->inTransaction()) $pdo->rollBack();
                 $failedCount++;
+            }
+        }
+
+        $courierSuccessCount = 0; $courierFailCount = 0; $courierErrors = [];
+        if ($defaultStatus === 'push_courier' || strtolower($defaultStatus) === 'courier') {
+            foreach ($createdOrders as $co) {
+                if (!empty($co['courier_dispatched'])) {
+                    $courierSuccessCount++;
+                } else {
+                    $courierFailCount++;
+                    if (!empty($co['courier_error'])) {
+                        $courierErrors[] = "{$co['order_number']}: {$co['courier_error']}";
+                    }
+                }
             }
         }
 
@@ -252,6 +281,17 @@ class BulkOrderImporter
             $logStmt->execute([$tenantId, $batchCode, (string)($actor['type'] ?? 'admin'), (int)($actor['id'] ?? 0), (string)($actor['name'] ?? 'Admin'), count($rows), $createdCount, $skippedCount, $failedCount, $landingPageId, $sourceLabel]);
         } catch (Throwable) {}
 
-        return ['success' => true, 'batch_code' => $batchCode, 'total' => count($rows), 'created' => $createdCount, 'skipped' => $skippedCount, 'failed' => $failedCount, 'orders' => $createdOrders];
+        return [
+            'success' => true,
+            'batch_code' => $batchCode,
+            'total' => count($rows),
+            'created' => $createdCount,
+            'skipped' => $skippedCount,
+            'failed' => $failedCount,
+            'courier_success' => $courierSuccessCount,
+            'courier_failed' => $courierFailCount,
+            'courier_errors' => array_slice($courierErrors, 0, 15),
+            'orders' => $createdOrders
+        ];
     }
 }

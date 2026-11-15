@@ -98,10 +98,16 @@ declare(strict_types=1);
 
         <!-- 5. Order Date -->
         <div>
-            <label for="batchOrderDate" class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
-                <i class="fa-solid fa-calendar-day text-orange-500 mr-1"></i> Order Date <span class="text-rose-500">*</span>
-            </label>
-            <input type="date" id="batchOrderDate" value="<?= date('Y-m-d') ?>" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 focus:border-orange-500 focus:bg-white focus:outline-none">
+            <div class="flex items-center justify-between mb-1">
+                <label for="batchOrderDate" class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase truncate">
+                    <i class="fa-solid fa-calendar-day text-orange-500 mr-1"></i> Order Date <span class="text-rose-500">*</span>
+                </label>
+                <div class="flex items-center gap-1">
+                    <button type="button" onclick="window.setBatchDatePreset?.('today')" id="btnDatePreset_today" class="px-1.5 py-0.5 rounded text-[10px] font-black bg-orange-600 text-white shadow-2xs transition cursor-pointer" title="আজকের তারিখ">আজ</button>
+                    <button type="button" onclick="window.setBatchDatePreset?.('yesterday')" id="btnDatePreset_yesterday" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-orange-100 hover:text-orange-700 transition cursor-pointer" title="গতকালের তারিখ">গতকাল</button>
+                </div>
+            </div>
+            <input type="date" id="batchOrderDate" onchange="window.onBatchDateChange?.(this.value)" value="<?= date('Y-m-d') ?>" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 focus:border-orange-500 focus:bg-white focus:outline-none">
         </div>
     </div>
 
@@ -138,8 +144,8 @@ declare(strict_types=1);
             <div>
                 <label for="batchDupAction" class="block text-[11px] font-bold text-slate-600 dark:text-slate-400 uppercase mb-1">ডুপ্লিকেট অ্যাকশন</label>
                 <select id="batchDupAction" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-100">
-                    <option value="allow">সব তৈরি করুন</option>
-                    <option value="skip">ডুপ্লিকেট এড়িয়ে যান</option>
+                    <option value="allow" selected>সব তৈরি করুন (সব পার্সেল এন্ট্রি হবে)</option>
+                    <option value="skip">ডুপ্লিকেট এড়িয়ে যান (Skip)</option>
                 </select>
             </div>
         </div>
