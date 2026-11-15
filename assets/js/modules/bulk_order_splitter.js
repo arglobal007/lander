@@ -17,7 +17,7 @@
 
     const SEPARATOR = '\n\n------------------------------\n\n';
     const WA_SPLIT_RE = /\n?(?:\[\d{1,2}[\/\-\.]\d{1,2}(?:[\/\-\.]\d{2,4})?,?\s*\d{1,2}:\d{2}(?::\d{2})?(?:\s*[AaPp][Mm])?\]\s*[^:\n]+:\s*)/i;
-    const NAME_TITLE_RE = /^(?:md\b|mr\b|mrs\b|ms\b|dr\b|এমডি|মোং|মোঃ|মো:|মো\b|মোহাম্মদ|মুহাম্মদ|নাম\s*[:：\-]|গ্রাহক\s*[:：\-]|কাস্টমার\s*[:：\-]|name\s*[:：\-]|customer\s*[:：\-])/i;
+    const NAME_TITLE_RE = /^(?:md\b|mr\b|mrs\b|ms\b|dr\b|mohamm[ao]d\b|muhamm[ao]d\b|mst\.?\b|mosa\b|মোসা[ঃ:]?|এমডি|মোং|মোঃ|মো:|মো\b|মোহাম্মদ|মুহাম্মদ|নাম\s*[:：\-]|গ্রাহক\s*[:：\-]|কাস্টমার\s*[:：\-]|name\s*[:：\-]|customer\s*[:：\-]|(?:my\s+)?name\s+is\b)/i;
     const ORDER_NUM_RE = /^#\d{1,6}\b/i;
     const isPhone = s => {
         if (!s) return false;
@@ -27,27 +27,21 @@
     };
     const isPrice = s => {
         if (!s || /\[[^\]]*(?:প্যাকটিকা|প্যাকেট|বক্স|packaging)[^\]]*\]/i.test(s)) return false;
-        return /(?:(?:cod\s*[:=-]?\s*)?(?:৳|tk\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\bcod\b|মূল্য|দাম|বিল|bill|price|amount|total)\s*[:=-]?\s*[০-৯0-9]+|[০-৯0-9]+\s*(?:৳|tk\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\/-|\/(?!\d)))/i.test(s || '');
+        return /(?:(?:cod\s*[:=-]?\s*)?(?:৳|tk\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\bcod\b|মূল্য|দাম|বিল|bill|price|amount|total)\s*[:=-]?\s*[০-৯0-9]+|[০-৯0-9]+\s*(?:৳|tk\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\/-|\/(?!\d)))/i.test(s || '') || /^\s*[০-৯0-9]{3,5}\s*$/.test((s || '').trim());
     };
     const isName = s => /^[A-Za-z\u0980-\u09FF\s.'-]{2,40}$/.test((s || '').trim()) && !isPrice(s);
 
     function shouldPopAsNewOrderStart(line) {
         if (!line) return false;
         const s = line.trim();
-        if (ORDER_NUM_RE.test(s)) return true;
-        if (NAME_TITLE_RE.test(s)) return true;
-        if (isName(s) && !/(?:bazar|thana|district|জেলা|থানা|রোড|গ্রাম|বাসা|বাড়ি|পোস্ট|সদর|আর্জেন্ট|urgent|জরুরি|জরুরী|ডেলিভারি|delivery|বিকেল|সকাল|কল|call|নোট|note|exchange|চেক|check)/i.test(s)) return true;
-        return false;
+        return ORDER_NUM_RE.test(s) || NAME_TITLE_RE.test(s);
     }
 
     function isValidOrderChunk(chunk) {
         if (!chunk) return false;
         const s = chunk.trim();
         if (s.length < 5) return false;
-        if (isPhone(s)) return true;
-        if (isPrice(s) && s.length >= 15 && /[\u0980-\u09FFa-zA-Z]{3,}/.test(s)) return true;
-        if (s.length >= 25 && /(?:pant|diaper|ডায়াপার|button|বাটন|thana|district|zilla|jela|গ্রাম|রোড|থানা|জেলা)/i.test(s)) return true;
-        return false;
+        return isPhone(s);
     }
 
     function extractInsertedText(previous, next) {
@@ -82,7 +76,7 @@
 
     function normalizeGluedOrderSeparators(text) {
         if (!text) return '';
-        const nameTitle = '(?:md\\b|mr\\b|mrs\\b|ms\\b|dr\\b|এমডি|মোং|মোঃ|মো:|মো\\b|মোহাম্মদ|মুহাম্মদ|নাম\\s*[:：\\-]|গ্রাহক\\s*[:：\\-]|কাস্টমার\\s*[:：\\-]|name\\s*[:：\\-]|customer\\s*[:：\\-])';
+        const nameTitle = '(?:md\\b|mr\\b|mrs\\b|ms\\b|dr\\b|mohamm[ao]d\\b|muhamm[ao]d\\b|mst\\.?\\b|mosa\\b|মোসা[ঃ:]?|এমডি|মোং|মোঃ|মো:|মো\\b|মোহাম্মদ|মুহাম্মদ|নাম\\s*[:：\\-]|গ্রাহক\\s*[:：\\-]|কাস্টমার\\s*[:：\\-]|name\\s*[:：\\-]|customer\\s*[:：\\-]|(?:my\\s+)?name\\s+is\\b)';
         const pricePfx = '(?:(?:cod\\s*[:=-]?\\s*)?(?:৳|tk\\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\\bcod\\b|মূল্য|দাম)\\s*[:=-]?\\s*[০-৯0-9]+|[০-৯0-9]+\\s*(?:৳|tk\\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\\/-))';
         const gluedAcrossSep = new RegExp('(' + pricePfx + ')[^\\S\\r\\n]*([\\u0980-\\u09FFa-zA-Z][^\\n]*?)[^\\S\\r\\n]*\\n\\s*([-─=]{3,})\\s*\\n\\s*((?:\\+?88)?01[3-9]\\d{8})', 'gi');
         let s = text.replace(gluedAcrossSep, '$1\n\n$3\n\n$2\n$4');
@@ -94,33 +88,50 @@
     }
 
     function splitChunkLines(chunk) {
-        const lines = (chunk || '').split('\n');
-        const blocks = [];
-        let cur = [];
-        let sawPhone = false;
-        let sawPrice = false;
-        let bodyLineCount = 0;
+        const lines = (chunk || '').split('\n'), blocks = [];
+        let cur = [], sawPhone = false, sawPrice = false, bodyLineCount = 0;
 
         for (let i = 0; i < lines.length; i++) {
-            const line = lines[i];
-            const s = line.trim();
-            if (!s) continue;
-            const lineHasPhone = isPhone(line);
-            const lineIsNameHeader = NAME_TITLE_RE.test(s) || ORDER_NUM_RE.test(s);
-            const isOrderNum = ORDER_NUM_RE.test(s);
+            const line = lines[i], s = line.trim();
+            if (!s) {
+                if (cur.length > 0) cur.push(line);
+                continue;
+            }
+            const lineHasPhone = isPhone(line), lineIsNameHeader = NAME_TITLE_RE.test(s) || ORDER_NUM_RE.test(s), isOrderNum = ORDER_NUM_RE.test(s);
+
+            const hasAddressInCur = cur.some(l => /\b(?:road|rd|street|st|lane|block|sector|po|p\.o\.|thana|district|upazila|union|village|vill|gram|ward|house|flat|market|bazar|bajar|para)\b|(?:রোড|গ্রাম|থানা|উপজেলা|জেলা|বাজার|বাসা|মার্কেট|পোস্ট|মিরপুর|ঢাকা)/i.test(l));
+            const isSecondaryPhone = sawPhone && lineHasPhone && !sawPrice && bodyLineCount < 2 && !hasAddressInCur;
+
+            let popPrevLine = false;
+            if (sawPhone && lineHasPhone && !isSecondaryPhone) {
+                const hasNameOnPhoneLine = /^[^\d\n]+(?:\s+|\s*[:：\-=]\s*)(?:\+?88)?01[3-9]\d{8}/i.test(s);
+                if (!hasNameOnPhoneLine) {
+                    let lastNonEmptyIdx = cur.length - 1;
+                    while (lastNonEmptyIdx >= 0 && !cur[lastNonEmptyIdx].trim()) lastNonEmptyIdx--;
+                    if (lastNonEmptyIdx >= 1) {
+                        const prevLine = cur[lastNonEmptyIdx].trim();
+                        const isSizeOrUnit = /^(?:m|l|xl|xxl|s|2xl|button|বাটন|pis|pcs|pc|টা|পিস|combo|[০-৯]|\d+)\b/i.test(prevLine);
+                        if (!isPhone(prevLine) && !isPrice(prevLine) && !isSizeOrUnit && prevLine.split(/\s+/).length <= 4 && !/(?:রোড|গ্রাম|thana|tana|district|zila|jela|জেলা|থানা|উপজেলা|বাজার|bazar|সদর|sector|মিরপুর|ঢাকা|garam|geram|post|gram)/i.test(prevLine)) {
+                            popPrevLine = true;
+                        }
+                    }
+                }
+            }
 
             const isNewOrderBoundary = isOrderNum ||
-                (shouldPopAsNewOrderStart(line) && (sawPrice || sawPhone)) ||
-                (sawPrice && sawPhone && lineHasPhone) ||
-                (sawPhone && bodyLineCount >= 2 && lineIsNameHeader);
+                (sawPhone && lineHasPhone && !isSecondaryPhone) ||
+                (sawPhone && (sawPrice || bodyLineCount >= 2) && lineIsNameHeader);
 
             if (isNewOrderBoundary && cur.length > 0) {
+                let nextFirstLines = [];
+                if (popPrevLine) {
+                    while (cur.length > 0 && !cur[cur.length - 1].trim()) cur.pop();
+                    if (cur.length > 0) nextFirstLines.push(cur.pop());
+                }
                 const b = cur.join('\n').trim();
                 if (isValidOrderChunk(b)) blocks.push(b);
-                cur = [];
-                sawPhone = false;
-                sawPrice = false;
-                bodyLineCount = 0;
+                cur = nextFirstLines;
+                sawPhone = false; sawPrice = false; bodyLineCount = 0;
             }
             cur.push(line);
             if (lineHasPhone) sawPhone = true;
@@ -137,16 +148,24 @@
     function splitOrders(rawText) {
         if (!rawText) return [];
         const norm = normalizeGluedOrderSeparators(rawText);
-        const cleaned = (norm || '').replace(/\r\n?/g, '\n').trim();
+        let cleaned = (norm || '').replace(/\r\n?/g, '\n').trim();
         if (!cleaned) return [];
 
-        // 1. WhatsApp Timestamp Header First-Class Split
+        if (cleaned.includes('\t')) {
+            const rawLines = cleaned.split('\n'), processed = [];
+            for (let i = 0; i < rawLines.length; i++) {
+                const l = rawLines[i];
+                if (l.includes('\t')) processed.push('\n\n' + l.split('\t').map(c => c.trim()).filter(Boolean).join('\n') + '\n\n');
+                else processed.push(l);
+            }
+            cleaned = processed.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+        }
+
         if (WA_SPLIT_RE.test(cleaned)) {
             const waBlocks = cleaned.split(WA_SPLIT_RE).map(b => b.trim()).filter(isValidOrderChunk);
             if (waBlocks.length > 0) return waBlocks;
         }
 
-        // 2. Hard Divider Line Split (---, ===, ***, ———)
         const hardSplit = cleaned.split(/\n\s*(?:-{2,}|—{2,}|={2,}|\*{2,})\s*\n/g).map(b => b.trim()).filter(Boolean);
         if (hardSplit.length > 1) {
             const blocks = [];
@@ -158,14 +177,7 @@
             if (blocks.length > 0) return blocks;
         }
 
-        // 3. Fallback: Double Blank-Line or glued orders
-        const rawChunks = cleaned.split(/\n\s*\n+/g).map(c => c.trim()).filter(Boolean);
-        const blocks = [];
-        for (const chunk of rawChunks) {
-            const sub = splitChunkLines(chunk);
-            if (sub.length > 0) blocks.push(...sub);
-        }
-        return blocks.filter(isValidOrderChunk);
+        return splitChunkLines(cleaned).filter(isValidOrderChunk);
     }
 
     function formatWithSeparators(ordersOrText) {
