@@ -208,13 +208,14 @@ const CourierHub = (() => {
     }
 
     function confirmPathaoPush() {
+        const storeId = Number(document.getElementById('hub-pathao-store')?.value || document.getElementById('hub-global-pathao-store')?.value || 0);
         CourierHubHelpers.closePathaoModal();
-        pushSelected('pathao', { city_id: Number(document.getElementById('hub-pathao-city')?.value || 1), zone_id: Number(document.getElementById('hub-pathao-zone')?.value || 1) });
+        pushSelected('pathao', { store_id: storeId, city_id: Number(document.getElementById('hub-pathao-city')?.value || 1), zone_id: Number(document.getElementById('hub-pathao-zone')?.value || 1) });
     }
 
     async function pushSmartAutoRoute(customIds = null, groupLabel = '') {
         let list = Array.isArray(customIds) && customIds.length ? parcels.filter(p => new Set(customIds.map(Number)).has(Number(p.id))) : (selectedIds.size > 0 ? parcels.filter(p => selectedIds.has(Number(p.id))) : (window.CourierHubBreakdown ? window.CourierHubBreakdown.filterParcels(parcels) : parcels));
-        const unbooked = list.filter(p => !p.consignment_id && (!p.courier_provider || p.courier_provider === ''));
+        const unbooked = list.filter(p => !p.consignment_id || String(p.consignment_id).trim() === '');
         if (!unbooked.length) return alert('অটো-রাউটের জন্য বুকিং বাকি কোনো প্রস্তুত পার্সেল নেই!');
         const dhakaIds = [], outsideIds = [];
         unbooked.forEach(p => {
@@ -226,10 +227,12 @@ const CourierHub = (() => {
         const banner = document.getElementById('hub-progress-banner'), progressText = document.getElementById('hub-progress-text');
         banner?.classList.remove('hidden');
         let ok = 0, failed = 0;
+        const storeId = Number(document.getElementById('hub-global-pathao-store')?.value || document.getElementById('hub-pathao-store')?.value || 0);
         const postPush = async (ids, prov, msg) => {
             if (!ids.length) return;
             if (progressText) progressText.innerHTML = msg;
-            const res = await fetch('api_courier_hub.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'push_bulk', order_ids: ids, provider: prov }) });
+            const extra = (prov === 'pathao' && storeId > 0) ? { store_id: storeId } : {};
+            const res = await fetch('api_courier_hub.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'push_bulk', order_ids: ids, provider: prov, extra }) });
             const d = await res.json();
             ok += (d.ok || 0); failed += (d.failed || 0);
         };
@@ -279,10 +282,8 @@ const CourierHub = (() => {
             fetch('api_courier_hub.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'mark_printed', order_ids: ids }) }).catch(() => {});
             renderTable(); setTimeout(() => reload(true), 1400);
         },
-        exportPackingCsv: () => CourierHubHelpers.exportPackingCsv(getEffectiveList()), printPackingDocument: () => CourierHubHelpers.openPackingDocument(getEffectiveList()),
-        shareStickerLink: () => CourierHubHelpers.shareStickerLink(getEffectiveList()), copyPackingSheet: () => CourierHubHelpers.copyPackingSheet(getEffectiveList()),
-        runApiTest: (p) => CourierHubHelpers.runApiTest(p), trackSingleParcel: (e) => CourierHubHelpers.trackSingleParcel(e),
-        submitManualEntry: (e) => CourierHubHelpers.submitManualEntry(e, () => { switchTab('in_transit'); reload(true); }),
+        exportPackingCsv: () => CourierHubHelpers.exportPackingCsv(getEffectiveList()), printPackingDocument: () => CourierHubHelpers.openPackingDocument(getEffectiveList()), shareStickerLink: () => CourierHubHelpers.shareStickerLink(getEffectiveList()), copyPackingSheet: () => CourierHubHelpers.copyPackingSheet(getEffectiveList()),
+        runApiTest: (p) => CourierHubHelpers.runApiTest(p), trackSingleParcel: (e) => CourierHubHelpers.trackSingleParcel(e), submitManualEntry: (e) => CourierHubHelpers.submitManualEntry(e, () => { switchTab('in_transit'); reload(true); }),
         openPathaoModal: () => CourierHubHelpers.openPathaoModal(selectedIds, esc), closePathaoModal: () => CourierHubHelpers.closePathaoModal(),
         loadPathaoZones: (c) => CourierHubHelpers.loadPathaoZones(c, esc),
         sendDispatchMsg: (id) => { const p = parcels.find(item => Number(item.id) === Number(id)); if (p) CourierHubHelpers.sendCustomerDispatchWhatsApp(p); },

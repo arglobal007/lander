@@ -1,11 +1,11 @@
 /**
- * Courier Hub Multi-Dimension Breakdown & Segment Radar v2.0
+ * Courier Hub Multi-Dimension Breakdown & Segment Radar v2.1
  * Provides live instant filtering & 1-click group dispatch (Push & Print)
  * by Employee, Landing Page / Channel, and Branch/Store.
  * Strictly Rule 3 Compliant (< 300 lines).
  * 
  * @package Khajurabazar
- * @version 2.0.0
+ * @version 2.1.0
  */
 
 const CourierHubBreakdown = (() => {
@@ -21,6 +21,7 @@ const CourierHubBreakdown = (() => {
     const fmt = (n) => Number(n || 0).toLocaleString('en-IN');
 
     function matchGroup(p, type, name) {
+        if (!name) return true;
         if (type === 'employee') return (p.assigned_employee_name || 'আনঅ্যাসাইনড').trim() === name;
         if (type === 'channel') return (p.channel_title || 'ডাইরেক্ট স্টোর').trim() === name;
         if (type === 'branch') return (p.branch_name || 'পাই স্টোর').trim() === name;
@@ -32,7 +33,7 @@ const CourierHubBreakdown = (() => {
         const empMap = {}, chanMap = {}, prodMap = {}, branchMap = {};
 
         parcels.forEach((p) => {
-            const isBooked = Boolean(p.consignment_id || (p.courier_provider && p.courier_provider !== ''));
+            const isBooked = Boolean(p.consignment_id && String(p.consignment_id).trim() !== '');
             const isPrinted = Boolean(p.label_printed_at);
             const amt = Number(p.total_amount || 0);
             const id = Number(p.id);
@@ -106,7 +107,7 @@ const CourierHubBreakdown = (() => {
                     <i class="fa-solid ${isAct ? 'fa-check' : 'fa-filter'}"></i> ${isAct ? 'ফিল্টারড' : 'দেখুন'}
                 </button>
                 ${item.unbooked > 0 ? `
-                <button type="button" onclick="CourierHubBreakdown.pushAutoRouteGroup('${type}', '${esc(item.name)}')" class="py-1.5 px-2 rounded-xl text-[10px] font-black bg-emerald-600 hover:bg-emerald-700 text-white transition flex items-center gap-1 shadow-2xs active:scale-95" title="${esc(item.name)}-এর ${item.unbooked}টি পার্সেল অটো-রাউট করুন (ঢাকা->পাঠাও, বাইরে->স্টিডফাস্ট)">
+                <button type="button" onclick="CourierHubBreakdown.pushAutoRouteGroup('${type}', '${esc(item.name)}')" class="py-1.5 px-2 rounded-xl text-[10px] font-black bg-emerald-600 hover:bg-emerald-700 text-white transition flex items-center gap-1 shadow-2xs active:scale-95" title="${esc(item.name)}-এর ${item.unbooked}টি পার্সেল অটো-রাউট করুন">
                     <i class="fa-solid fa-bolt-lightning text-amber-300"></i> অটো বুক (${item.unbooked})
                 </button>` : ''}
                 <button type="button" onclick="CourierHubBreakdown.printGroup('${type}', '${esc(item.name)}')" class="py-1.5 px-2 rounded-xl text-[10px] font-black bg-indigo-600 hover:bg-indigo-700 text-white transition flex items-center gap-1 shadow-2xs active:scale-95" title="স্টিকার">
@@ -154,13 +155,9 @@ const CourierHubBreakdown = (() => {
         <div class="bg-gradient-to-b from-slate-50 to-orange-50/20 border border-slate-200 rounded-2xl p-4 space-y-3 text-xs shadow-xs">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 pb-2.5 border-b border-slate-200/80">
                 <div class="flex items-center gap-2">
-                    <div class="w-8 h-8 rounded-xl bg-orange-600 text-white flex items-center justify-center font-bold text-xs shadow-xs shrink-0">
-                        <i class="fa-solid fa-layer-group"></i>
-                    </div>
+                    <div class="w-8 h-8 rounded-xl bg-orange-600 text-white flex items-center justify-center font-bold text-xs shadow-xs shrink-0"><i class="fa-solid fa-layer-group"></i></div>
                     <div>
-                        <h3 class="font-black text-slate-800 uppercase tracking-tight text-xs flex items-center gap-1.5">
-                            ডিসপ্যাচ ওরিজিন ও পার্সেল কন্ট্রোল ড্যাশবোর্ড
-                        </h3>
+                        <h3 class="font-black text-slate-800 uppercase tracking-tight text-xs flex items-center gap-1.5">ডিসপ্যাচ ওরিজিন ও পার্সেল কন্ট্রোল ড্যাশবোর্ড</h3>
                         <p class="text-[10px] font-bold text-slate-500">কার কয়টা পার্সেল এসেছে, কতটি বুকিং/প্রিন্ট বাকি এবং ১-ক্লিক গ্রুপ অ্যাকশন</p>
                     </div>
                 </div>
@@ -197,9 +194,7 @@ const CourierHubBreakdown = (() => {
         if (activeView === 'compact') {
             html += renderCompact(m, parcelsCache.length);
         } else {
-            html += `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
-                ${activeItems.map(it => renderCard(it, activeType)).join('')}
-            </div>`;
+            html += `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">${activeItems.map(it => renderCard(it, activeType)).join('')}</div>`;
         }
 
         html += `
@@ -225,32 +220,38 @@ const CourierHubBreakdown = (() => {
         render('hub-breakdown-container', parcelsCache, window._onHubBreakdownFilter);
     }
 
+    function setDirectFilter(type, value) {
+        activeFilter = { type, value };
+        render('hub-breakdown-container', parcelsCache, window._onHubBreakdownFilter);
+    }
+
     function applyFilter(type, value) {
         if (activeFilter.type === type && activeFilter.value === value) {
             clearFilter();
             return;
         }
         activeFilter = { type, value };
-        if (typeof window._onHubBreakdownFilter === 'function') {
-            window._onHubBreakdownFilter(activeFilter);
-        }
+        if (window.CourierHubQuickFilters) window.CourierHubQuickFilters.syncFromBreakdown(type, value);
+        if (typeof window._onHubBreakdownFilter === 'function') window._onHubBreakdownFilter(activeFilter);
+        if (window.CourierHub) window.CourierHub.toggleAll(true);
     }
 
     function clearFilter() {
         activeFilter = { type: null, value: null };
-        if (typeof window._onHubBreakdownFilter === 'function') {
-            window._onHubBreakdownFilter(activeFilter);
-        }
+        if (window.CourierHubQuickFilters) window.CourierHubQuickFilters.resetDropdowns();
+        if (typeof window._onHubBreakdownFilter === 'function') window._onHubBreakdownFilter(activeFilter);
+        if (window.CourierHub) window.CourierHub.toggleAll(false);
     }
 
     function filterParcels(parcels) {
+        if (window.CourierHubQuickFilters) return window.CourierHubQuickFilters.filter(parcels);
         if (!activeFilter.type || !activeFilter.value) return parcels;
         return parcels.filter((p) => matchGroup(p, activeFilter.type, activeFilter.value));
     }
 
     function pushGroup(type, name, provider = 'steadfast') {
         const groupParcels = parcelsCache.filter(p => matchGroup(p, type, name));
-        const unbookedIds = groupParcels.filter(p => !p.consignment_id && (!p.courier_provider || p.courier_provider === '')).map(p => Number(p.id));
+        const unbookedIds = groupParcels.filter(p => !p.consignment_id || String(p.consignment_id).trim() === '').map(p => Number(p.id));
         if (!unbookedIds.length) return alert(`${name}-এর বুকিং বাকি কোনো পার্সেল নেই!`);
         if (confirm(`আপনি কি "${name}"-এর ${unbookedIds.length}টি প্রস্তুত পার্সেল ${provider === 'pathao' ? 'Pathao' : 'Steadfast'} কুরিয়ারে বুকিং দিতে চান?`)) {
             window.CourierHub?.pushSpecificOrders(unbookedIds, provider);
@@ -259,7 +260,7 @@ const CourierHubBreakdown = (() => {
 
     function pushAutoRouteGroup(type, name) {
         const groupParcels = parcelsCache.filter(p => matchGroup(p, type, name));
-        const unbookedIds = groupParcels.filter(p => !p.consignment_id && (!p.courier_provider || p.courier_provider === '')).map(p => Number(p.id));
+        const unbookedIds = groupParcels.filter(p => !p.consignment_id || String(p.consignment_id).trim() === '').map(p => Number(p.id));
         if (!unbookedIds.length) return alert(`${name}-এর বুকিং বাকি কোনো পার্সেল নেই!`);
         window.CourierHub?.pushSmartAutoRoute(unbookedIds, name);
     }
@@ -279,17 +280,9 @@ const CourierHubBreakdown = (() => {
     }
 
     return {
-        render,
-        switchView,
-        applyFilter,
-        clearFilter,
-        filterParcels,
-        pushGroup,
-        pushAutoRouteGroup,
-        printGroup,
-        manifestGroup,
-        getActiveFilter: () => activeFilter,
-        getActiveView: () => activeView
+        render, switchView, applyFilter, clearFilter, setDirectFilter,
+        filterParcels, pushGroup, pushAutoRouteGroup, printGroup, manifestGroup,
+        getActiveFilter: () => activeFilter, getActiveView: () => activeView
     };
 })();
 
