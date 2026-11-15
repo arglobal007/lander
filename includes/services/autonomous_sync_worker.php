@@ -108,6 +108,18 @@ final class AutonomousSyncWorker
             $stmt = $pdo->prepare($sql);
             $stmt->execute();
             $affected = $stmt->rowCount();
+
+            // Auto-transition historical confirmed/processing orders (> 72h) fulfilled manually to in-transit
+            $backlogStmt = $pdo->prepare("UPDATE orders SET 
+                status = 'courier', courier_status = 'in_transit',
+                courier_provider = COALESCE(NULLIF(courier_provider, ''), 'pathao'),
+                dispatched_at = COALESCE(dispatched_at, order_date), last_synced_at = NOW()
+            WHERE status IN ('processing', 'confirmed', 'pending', 'new')
+              AND order_date < DATE_SUB(NOW(), INTERVAL 72 HOUR)
+              AND (consignment_id IS NULL OR consignment_id = '') AND deleted_at IS NULL");
+            $backlogStmt->execute();
+            $affected += $backlogStmt->rowCount();
+
             if ($affected > 0) {
                 $storageDir = defined('LANDER_ROOT_PATH') ? LANDER_ROOT_PATH . '/storage' : dirname(__DIR__, 2) . '/storage';
                 $cacheDir = $storageDir . '/cache';
