@@ -81,7 +81,7 @@ class BulkOrderService
             $stockCol = $hasStock ? "COALESCE(stock_quantity, 0) AS stock" : "0 AS stock";
             $skuCol = $hasSku ? "COALESCE(sku, '') AS sku" : "'' AS sku";
 
-            $stmt = $pdo->query("SELECT id, name, price, {$imgCol}, {$stockCol}, {$skuCol} FROM products WHERE {$tCond} AND deleted_at IS NULL ORDER BY name ASC LIMIT 250");
+            $stmt = $pdo->query("SELECT id, name, price, {$imgCol}, {$stockCol}, {$skuCol} FROM products WHERE {$tCond} AND deleted_at IS NULL AND status = 'Published' ORDER BY name ASC LIMIT 250");
             $products = $stmt ? ($stmt->fetchAll(PDO::FETCH_ASSOC) ?: []) : [];
 
             if ($employeeId !== null && $employeeId > 0) {

@@ -15,31 +15,12 @@
     const Helper = (typeof root !== 'undefined' && root.CourierParserRegexHelper) ? root.CourierParserRegexHelper : (typeof require === 'function' ? require('./courier_parser_regex_helper.js') : {});
     const Geo = (typeof root !== 'undefined' && root.BDGeoIntelligence) ? root.BDGeoIntelligence : (typeof require === 'function' ? require('./bd_geo_intelligence.js') : null);
 
-    const bnToEnDigits = Helper.bnToEnDigits || (str => (str || '').replace(/[০-৯]/g, d => ({'০':'0','১':'1','২':'2','৩':'3','৪':'4','৫':'5','৬':'6','৭':'7','৮':'8','৯':'9'}[d] || d)));
-    const normalizeBDPhone = Helper.normalizeBDPhone || (raw => { let d = bnToEnDigits(raw).replace(/\D/g, ''); if (d.startsWith('8801') && d.length === 13) d = d.slice(2); if (d.length === 10 && d.startsWith('1')) d = '0' + d; return (/^01[3-9]\d{8}$/.test(d)) ? d : ''; });
-    const extractPhones = Helper.extractPhones || (text => {
-        if (!text || typeof text !== 'string') return [];
-        const en = bnToEnDigits(text), re = /(?:(?:\+?88|0{1,2}88)?[ \-.]?0?)(1[3-9](?:[ \-.()]?\d){8})(?:[^\d]|$)/g;
-        const phones = []; let m;
-        while ((m = re.exec(en)) !== null) { const raw = '0' + m[1].replace(/\D/g, ''); if (raw.length === 11 && !phones.includes(raw)) phones.push(raw); }
-        return phones;
-    });
-    const extractAmount = Helper.extractAmount || (line => {
-        if (!line || typeof line !== 'string') return null;
-        const en = bnToEnDigits(line), m = en.match(/(?:৳|tk\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\bcod\b|\bbill\b|বিল|মূল্য|দাম|price|amount|total)\s*[:=-]?\s*(\d{2,7})|(\d{2,7})\s*(?:৳|tk\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\/-|\/(?!\d))/i);
-        if (m) { const v = parseInt(m[1] || m[2], 10); if (v >= 20 && v <= 500000) return v; }
-        return null;
-    });
-    const extractBareAmount = Helper.extractBareAmount || (line => {
-        if (!line || typeof line !== 'string') return null;
-        const en = bnToEnDigits(line).trim();
-        if (/^\d{2,6}$/.test(en)) { const v = parseInt(en, 10); if (v >= 100 && v <= 50000) return v; }
-        return null;
-    });
-    const extractQuantity = Helper.extractQuantity || (() => null);
-    const stripLocationLabel = Helper.stripLocationLabel || (val => (val || '').replace(/^(?:district|jela|zilla|thana|police\s*station|upazila|address|ঠিকানা|জেলা|থানা|উপজেলা)\s*[:：ঃ\-=.]*\s*/i, '').trim());
-    const stripPhoneFromAddress = Helper.stripPhoneFromAddress || ((addr, phone) => (!addr || !phone) ? addr : addr.replace(new RegExp(`(?:\\+?88)?0?${phone}`, 'g'), '').replace(/^[,\s]+|[,\s]+$/g, ''));
+    const bnToEnDigits = Helper.bnToEnDigits || (s => s), normalizeBDPhone = Helper.normalizeBDPhone || (s => s);
+    const extractPhones = Helper.extractPhones || (() => []), extractAmount = Helper.extractAmount || (() => null);
+    const extractBareAmount = Helper.extractBareAmount || (() => null), extractQuantity = Helper.extractQuantity || (() => null);
+    const stripLocationLabel = Helper.stripLocationLabel || (s => s), stripPhoneFromAddress = Helper.stripPhoneFromAddress || ((a) => a);
 
+    const escRe = s => String(s || '').replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&');
     const MONEY_RE = (Helper && Helper.MONEY_RE) ? Helper.MONEY_RE : /(?:৳|tk\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\bcod\b|মূল্য|দাম|price|amount|total)\s*[:=-]?\s*(\d{2,7})|(\d{2,7})\s*(?:৳|tk\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\/-|\/(?!\d))/i;
     const NOTE_LINE_RE = /^\s*(?:note|notes|নোট|মন্তব্য|n\.?\s*b\.?|exchange|এক্সচেঞ্জ|replace|রিপ্লেস|call\s*(?:ar\s*)?order|কল\s*অর্ডার)\b/i;
     const NOTE_HINT_RE = /(বিকাশ|নগদ|রকেট|অগ্রিম|পেমেন্ট|পেইড|পরিশোধ|bkash|nagad|rocket|advance|paid|payment|কালার|রঙ|রং(?!পুর)|সাইজ|পছন্দ|কাছাকাছি|দিতে পার|না থাকলে|অফিস\s*(?:টাইম|সময়)|office\s*(?:time|hour)|ডেলিভারি|delivery|কল\s*(?:কর|দিবেন)|call\s*(?:before|first)|ফোন\s*(?:কর|দিবেন)|সাবধানে|then\s*(?:send|call)|send\s*it|সকালে|বিকেলে|morning|evening|কালকে)/i;
@@ -54,11 +35,13 @@
     const KNOWN_SIZE_RE = new RegExp(BOUNDARY_PRE + '(free\\s*size|one\\s*size|big\\s*size|extra\\s*large|small|medium|large|xxxl|xxl|xl|xs|3l\\+3xl|3l|6xl|big|(?<![\'’])[sml]|ডাবল\\s*এক্সেল|এক্সএক্সএল|এক্সএল|এক্সেল|স্মল|লার্জ|মিডিয়াম|বিগ\\s*সাইজ|বিগ|এম|এল|এস|[০-৯0-9]{1,2}\\s*[-–]\\s*[০-৯0-9]{1,2}\\s*(?:মাস|month|months|m)|[০-৯0-9]{1,2}\\s*(?:inch|ইঞ্চি|মাস|বছর|months|years)|[234]\\d|[২৩৪][০-৯])' + BOUNDARY_POST, 'i');
     const PRODUCT_LINE_RE = new RegExp(`${EN_PROD_RE}|${BOUNDARY_PRE}(?:${BN_PROD_WORDS}|${BN_CLASSIFIERS})${BOUNDARY_POST}`, 'i');
 
-    const ADDRESS_HINTS_EN = /\b(road|rd|street|st|lane|block|sector|po|p\.o\.|thana|district|upazila|union|village|vill|gram|ward|house|holding|flat|floor|building|academy|college|school|market|dhaka|chittagong|chattogram|sylhet|khulna|barisal|barishal|rajshahi|rangpur|mymensingh|cumilla|comilla|noakhali|gazipur|narayanganj|narayangonj|bazar|bajar|para)\b/i;
+    const ADDRESS_HINTS_EN = /\b(police\s*station|station|road|rd|street|st|lane|block|sector|po|p\.o\.|thana|district|upazila|union|village|vill|gram|ward|house|holding|flat|floor|building|academy|college|school|market|dhaka|chittagong|chattogram|sylhet|khulna|barisal|barishal|rajshahi|rangpur|mymensingh|cumilla|comilla|noakhali|gazipur|narayanganj|narayangonj|bazar|bajar|para)\b/i;
     const ADDRESS_HINTS_BN = /(উপজেলা|জেলা|থানা|ইউনিয়ন|গ্রাম|রোড|বাড়ি|হোল্ডিং|ফ্ল্যাট|বাজার|পাড়া|একাডেমি|কলেজ|স্কুল|ভবন|মার্কেট|সড়ক|নগর|ঢাকা|চট্টগ্রাম|সিলেট|খুলনা|বরিশাল|রাজশাহী|রংপুর|ময়মনসিংহ|কুমিল্লা|গাজীপুর|নারায়ণগঞ্জ|কক্সবাজার)/;
 
     function looksLikeAddress(line) {
         if (!line) return false;
+        if (/\b(?:akter|akhter|aktar|begum|khatun|bibi|miah|mia|mosa|most|shakila|parveen)\b/i.test(line) && !ADDRESS_HINTS_EN.test(line) && !ADDRESS_HINTS_BN.test(line)) return false;
+        if (/^[a-zA-Z\u0980-\u09FF\s,.'-]+$/.test(line) && line.split(/\s+/).length <= 4 && !ADDRESS_HINTS_EN.test(line) && !ADDRESS_HINTS_BN.test(line)) return false;
         if (ADDRESS_HINTS_EN.test(line) || ADDRESS_HINTS_BN.test(line) || (Geo?.resolveLocation?.(line)?.matched)) return true;
         if (/^[A-Za-z0-9](?:[\s,]+[A-Za-z0-9])*$/.test(line.trim()) || PRODUCT_LINE_RE.test(line)) return false;
         return ((line.match(/,/g) || []).length >= 2 && line.length >= 15) || (line.length >= 35 && line.split(/\s+/).length >= 5 && !/@/.test(line) && extractPhones(line).length === 0 && extractAmount(line) === null);
@@ -68,9 +51,9 @@
         const t = (line || '').trim();
         if (!t || extractPhones(t).length > 0 || extractAmount(t) !== null || extractBareAmount(t) !== null) return false;
         if (/^(?:free\s*size|extra\s*large|small|medium|large|xxxl|xxl|xl|xs|3l\\+3xl|3l|6xl|[sml]|ডাবল\\s*এক্সেল|এক্সএক্সএল|এক্সএল|এক্সেল|স্মল|লার্জ|মিডিয়াম|এম|এল|এস)$/i.test(t)) return false;
-        if (PRODUCT_LINE_RE.test(t) || NOTE_LINE_RE.test(t) || NOTE_HINT_RE.test(t) || /^(?:call\s*(?:ar\s*)?order|exchange|রিপ্লেস|এক্সচেঞ্জ|ডেলিভারি|রিটার্ন|hold|cancel|number|elaka|thikana|gram|bazar|market|address|phone|mobile|ফোন|মোবাইল)\b/i.test(t)) return false;
+        if (PRODUCT_LINE_RE.test(t) || NOTE_LINE_RE.test(t) || NOTE_HINT_RE.test(t) || /^(?:police\s*station|station\b|ps\b|thana\b|district\b|zilla\b|village\b|call\s*(?:ar\s*)?order|exchange|রিপ্লেস|এক্সচেঞ্জ|ডেলিভারি|রিটার্ন|hold|cancel|number|elaka|thikana|gram|bazar|market|address|phone|mobile|ফোন|মোবাইল)\b/i.test(t)) return false;
         if (looksLikeAddress(t)) return false;
-        if (Geo && Geo.resolveLocation && Geo.resolveLocation(t).matched) return false;
+        if (Geo && Geo.resolveLocation && Geo.resolveLocation(t).matched && !/\b(?:akter|akhter|aktar|begum|khatun|bibi|miah|mia)\b/i.test(t)) return false;
         const wordCount = t.split(/\s+/).length;
         return t.length <= 60 && wordCount <= 6 && /[A-Za-zঀ-৿]/.test(t);
     }
@@ -79,7 +62,8 @@
         if (!text) return '';
         let normalized = text.replace(/[,:;\-=]{2,}/g, ': ').replace(/,([^\s0-9])/g, ', $1');
         normalized = normalized.replace(/(?:^|[\s,;।|])nam([A-Z][a-z]{2,})/g, ' Nam: $1');
-        const re = /(?:^|[\s,;।|])((?:my\s*name\s*is|naam\b|name|নাম|nam\b|mname|customer|phone(?:\s*number)?|phon|mobile(?:\s*number)?|মোবাইল(?:\s*নম্বর)?|number|নম্বর|contact|address|addres\b|ঠিকানা|district|জেলা|jela|jala|jilla|zilla|zila|jila|police\s*station|thana|থানা|tana|upazila|উপজেলা|village|gram\b|গ্রাম|market)\s*[:：ঃ\-=,]*\s*(?=[A-Za-z0-9\u0980-\u09FF]))/gi;
+        normalized = normalized.replace(/([,;।|.]|[a-zA-Z\u0980-\u09FF]\s*)\s*(?=(?:\+?880|0{1,2}880|\+?৮৮০|০{1,2}৮৮০)?0?1[3-9]\d{8}|(?:\+?৮৮০|০{1,2}৮৮০)?০?১[৩-৯][০-৯]{8})/g, '$1\n');
+        const re = /(?:^|[\s,;।|])((?:my\s*name\s*is|naam\b|name|নাম|nam\b|mname|customer|phone(?:\s*number)?|phon|mobile(?:\s*number)?|মোবাইল(?:\s*নম্বর)?|number|নম্বর|contact|address|addres\b|ঠিকানা|district|জেলা|jela|jala|jilla|zilla|zila|jila|police\s*station|thana|থানা|tana|upazila|উপজেলা|elaka\b|এলাকা\b|village|gram\b|গ্রাম|market)\s*[:：ঃ\-=,]*\s*(?=[A-Za-z0-9\u0980-\u09FF]))/gi;
         return normalized.split('\n').map(line => {
             re.lastIndex = 0; const cuts = []; let m;
             while ((m = re.exec(line)) !== null) { const pos = m.index + m[0].length - m[1].length; if (pos > 0) cuts.push(pos); }
@@ -102,7 +86,7 @@
 
     function extractSizeAndColor(text) {
         let size = '', color = '';
-        const t = (text || ''), bnSizeMap = {'৩এল':'3L','৬এক্সএল':'6XL','এম':'M','এল':'L','এক্সএল':'XL','এক্সেল':'XL','ডাবল এক্সেল':'XXL','এক্সএক্সএল':'XXL','স্মল':'S','এস':'S','বিগ':'Big Size','বিগ সাইজ':'Big Size','big':'Big Size','big size':'Big Size','Big size':'Big Size'};
+        const t = (text || ''), bnSizeMap = {'৩এল':'3L','৬এক্সএল':'6XL','এম':'M','এল':'L','এক্সএল':'XL','এক্সেল':'XL','ডাবল এক্সেল':'XXL','এক্সএক্সএল':'XXL','স্মল':'S','এস':'S','বিগ':'Big Size','বিগ সাইজ':'Big Size','big':'Big Size','big size':'Big Size','Big size':'Big Size','m':'M','l':'L','xl':'XL','s':'S','xxl':'XXL','xxxl':'3XL'};
         const multi = Helper.extractMultiSize ? Helper.extractMultiSize(t) : null;
         if (multi) {
             size = multi;
@@ -136,32 +120,37 @@
         const exploded = explodeInlineLabels(original);
         const lines = exploded.split('\n').map(l => l.trim()).filter(Boolean);
         const phones = extractPhones(exploded);
-        const primaryPhone = phones[0] || '', secondaryPhone = phones[1] || '';
+        let primaryPhone = phones[0] || '', secondaryPhone = phones[1] || '';
 
         let amount = 0, quantity = 1, customerName = '', product = '';
         const addressParts = [], noteParts = [];
 
         for (const l of lines) { const a = extractAmount(l); if (a !== null) amount = a; const q = extractQuantity(l); if (q !== null) quantity = q; }
         if (amount === 0) { for (const l of lines) { const a = extractBareAmount(l); if (a !== null) { amount = a; break; } } }
+        if (/(?:[1-9১-৯]\s*(?:pic|pis|pcs?|পিস|টি)\s*(?:pant|diaper|ডায়াপার|প্যান্ট|বাটন))|combo|কম্বো/i.test(original) && !/(?:[২-৯2-9]\s*(?:প্যাকেট|প্যাক|বক্স|সেট|pack|packet|box|bundle))/i.test(original)) quantity = 1;
 
-        const NAME_LABEL_RE = /^\s*(?:👤|my\s*name\s*is|naam\b|name|নাম|nam\b|mname|customer|গ্রাহক|কাস্টমার)\s*[:：ঃ\-=.,]*\s*/i;
+        const cleanAddr = l => Helper.cleanStickerAddressLine ? Helper.cleanStickerAddressLine(l) : stripLocationLabel(l);
+        const NAME_LABEL_RE = /^\s*(?:👤|(?:my\s+)?name\s+is|customer\s*name|naam\b|name\b|নাম\b|nam\b|mname\b|customer\b|গ্রাহক|কাস্টমার)\s*[:：ঃ\-=.,]*\s*/i;
         if (lines.length > 1 && extractPhones(lines[1]).length > 0 && extractPhones(lines[0]).length === 0) {
+            const hasExplicitNameLabel = NAME_LABEL_RE.test(lines[0]);
             const cand = lines[0].replace(NAME_LABEL_RE, '').trim().replace(/^[.,:;।:\-=\s]+|[.,:;।:\-=\s]+$/g, '');
-            if (cand && !looksLikeAddress(cand) && !PRODUCT_LINE_RE.test(cand) && !/^#\d+\b/i.test(lines[0])) customerName = cand;
+            if (cand && (hasExplicitNameLabel || !looksLikeAddress(cand)) && !PRODUCT_LINE_RE.test(cand) && !/^#\d+\b/i.test(lines[0])) {
+                const comp = Helper.splitNameAndAddress ? Helper.splitNameAndAddress(cand, Geo) : null;
+                if (comp && comp.name && comp.address) { customerName = comp.name; addressParts.push(cleanAddr(comp.address)); }
+                else customerName = cand;
+            }
         }
         if (!customerName) {
             for (const l of lines) {
                 if (!NAME_LABEL_RE.test(l) || extractPhones(l).length > 0) continue;
                 const nm = l.replace(NAME_LABEL_RE, '').trim().replace(/^[.,:;।:\-=\s]+|[.,:;।:\-=\s]+$/g, '');
-                if (nm && nm.length <= 60 && !looksLikeAddress(nm) && !PRODUCT_LINE_RE.test(nm)) { customerName = nm; break; }
+                if (nm && nm.length <= 60 && !PRODUCT_LINE_RE.test(nm)) { customerName = nm; break; }
             }
         }
 
         let { size, color } = extractSizeAndColor(exploded);
         if (size && Helper.cleanPackagingNoteFromSize) { const cp = Helper.cleanPackagingNoteFromSize(size); size = cp.size; if (cp.note) noteParts.push(cp.note); }
         if (size && Helper.sumMultiSizeQty) { const mq = Helper.sumMultiSizeQty(size); if (mq && mq > 1) quantity = mq; }
-
-        const cleanAddr = l => Helper.cleanStickerAddressLine ? Helper.cleanStickerAddressLine(l) : stripLocationLabel(l);
 
         for (let l of lines) {
             if (customerName && l.includes(customerName)) {
@@ -230,7 +219,7 @@
                 if (!product) product = l; else noteParts.push(l);
                 continue;
             }
-            if (size && !looksLikeAddress(l) && new RegExp('^\\s*(?:size|সাইজ)?\\s*[:：ঃ=\\-]?\\s*' + size.replace(/[-\\/\\^$*+?.()|[\\]{}]/g, '\\$&') + '\\s*(?:size|সাইজ)?\\s*$', 'i').test(l)) continue;
+            if (size && !looksLikeAddress(l) && new RegExp('^\\s*(?:size|সাইজ)?\\s*[:：ঃ=\\-]?\\s*' + escRe(size) + '\\s*(?:size|সাইজ)?\\s*$', 'i').test(l)) continue;
             if (Helper.extractMultiSize && Helper.extractMultiSize(l)) continue;
             if (/^\s*(?:size|সাইজ)\s*[:：ঃ=\-]/i.test(l)) continue;
             if (NOTE_LINE_RE.test(l) || ((NOTE_HINT_RE.test(l) || /^[A-Za-z0-9](?:[\s,]+[A-Za-z0-9])+$/i.test(l) || new RegExp('(?:' + COLOR_LIST + ')', 'i').test(l)) && !looksLikeAddress(l))) { noteParts.push(l); continue; }
@@ -244,37 +233,49 @@
         if (Helper.cleanAddressAndExtractProduct) { const ca = Helper.cleanAddressAndExtractProduct(address); address = ca.address; if (!product && ca.extractedProduct) product = ca.extractedProduct; }
         if (Helper.cleanCustomerNameAndExtractSize) {
             const cr = Helper.cleanCustomerNameAndExtractSize(customerName, size);
-            customerName = (cr.name || '').replace(/^[\s:：ঃ\-=,/|]+|[\s:：ঃ\-=,/|]+$/g, '');
+            customerName = (cr.name || '').replace(/^[\s:：ঃ\-=,/|()[\]{}]+|[\s:：ঃ\-=,/|()[\]{}]+$/g, '');
             if (!size && cr.size) size = cr.size;
         } else {
-            customerName = customerName ? customerName.replace(/^\s*(?:my\s*name\s*is|name|নাম|nam\b|mname|customer|গ্রাহক|কাস্টমার)\s*[:：ঃ\-=,]?\s*/i, '').replace(/^M(?=[A-Z][a-z])/, '').replace(/^[\s:：ঃ\-=,/|]+|[\s:：ঃ\-=,/|]+$/g, '').trim() : '';
+            customerName = customerName ? customerName.replace(/^\s*(?:my\s*name\s*is|name|নাম|nam\b|mname|customer|গ্রাহক|কাস্টমার)\s*[:：ঃ\-=,]?\s*/i, '').replace(/^M(?=[A-Z][a-z])/, '').replace(/^[\s:：ঃ\-=,/|()[\]{}]+|[\s:：ঃ\-=,/|()[\]{}]+$/g, '').trim() : '';
         }
+        if (customerName) customerName = customerName.replace(/,/g, ' ').replace(/\s+/g, ' ').trim();
         if (!customerName) customerName = 'গ্রাহক';
+        if (Helper.cleanInlineAddressLabels) address = Helper.cleanInlineAddressLabels(address, customerName);
 
-        let district = '', thana = '', district_en = '', thana_en = '';
+        let district = '', thana = '', district_en = '', thana_en = '', thana_unresolved = false;
         if (Geo && typeof Geo.resolveLocation === 'function') {
-            let g = Geo.resolveLocation(address);
-            if (!g.district && exploded) { const fallbackG = Geo.resolveLocation(exploded); if (fallbackG.district) g = fallbackG; }
-            district = g.district || ''; thana = g.thana || 'সদর';
+            let g = Geo.resolveLocation(original);
+            if (!g.district || g.thana === 'সদর') { const gExp = Geo.resolveLocation(exploded); if (gExp.district && (gExp.thana !== 'সদর' || !g.district)) g = gExp; }
+            if (!g.district) { const gAddr = Geo.resolveLocation(address); if (gAddr.district) g = gAddr; }
+            district = g.district || ''; thana = g.thana || 'সদর'; thana_unresolved = Boolean(g.thana_unresolved);
+            if (thana) thana = thana.split(/[:;,।|]|\d{5,}/)[0].trim().replace(/^(?:thana|থানা|upazila|উপজেলা)\s*[:：=-]*/i, '').trim() || 'সদর';
             district_en = g.district_en || ''; thana_en = g.thana_en || 'Sadar';
         }
-
         if (/mathbaria|মঠবাড়িয়া|মঠবাড়ীয়া/i.test(original)) { district = 'পিরোজপুর'; district_en = 'Pirojpur'; thana = 'মঠবাড়িয়া'; thana_en = 'Mathbaria'; }
         else if (/(?:^|[^\u0980-\u09FFa-zA-Z])(?:মিরপুর|mirpur)(?:[^\u0980-\u09FFa-zA-Z]|$)/i.test(original)) { district = 'ঢাকা'; district_en = 'Dhaka'; thana = 'মিরপুর'; thana_en = 'Mirpur'; }
-        if (/button|baton|batton|bottom|botom|botton|বাটন|বটম|বাটম|বোতাম/i.test(original) && !product) product = 'বাটন ডায়াপার';
-
+        if (!district) {
+            if (/ঢাকা|dhaka|মিরপুর|mirpur|উত্তরা|uttara|ধানমন্ডি|dhanmondi|গুলশান|gulshan|বনানী|banani|মোহাম্মদপুর|যাত্রাবাড়ী|বাড্ডা|খিলগাঁও|রামপুরা|তেজগাঁও|পল্টন|মতিঝিল|লালবাগ|কামরাঙ্গীরচর|শ্যামপুর|ডেমরা|তুরাগ|খিলক্ষেত|ক্যান্টনমেন্ট|শাহবাগ|নিউমার্কেট|হাজারীবাগ|কলাবাগান|সবুজবাগ|গেন্ডারিয়া|ওয়ারী|চকবাজার|বংশাল|কদমতলী|ভাষানটেক|দারুসসালাম|রূপনগর|পল্লবী|কাফরুল|আদাবর|ভাটারা|হাতিরঝিল|সাভার|কেরানীগঞ্জ|আশুলিয়া|টঙ্গী|গাজীপুর|নারায়ণগঞ্জ/i.test(original)) { district = 'ঢাকা'; district_en = 'Dhaka'; }
+            else if (address && address.length >= 8) { district = 'ঢাকা'; district_en = 'Dhaka'; thana = thana || 'সদর'; }
+        }
+        if (/(?:button|baton|batton|bottom|botom|botton|বাটন|বটম|বাটম|বোতাম|dgl|dlg|double\s*leakage)/i.test(original) && !product) product = 'বাটন ডায়াপার';
+        if (/(?:dgl|dlg|double\s*leakage)/i.test(original) && !noteParts.some(n => /dgl/i.test(n))) noteParts.push('DGL');
+        let cleanPhone = String(primaryPhone || '').replace(/\D+/g, '').replace(/^880/, '0').replace(/^88/, '');
+        if (cleanPhone.length === 10 && cleanPhone.startsWith('1')) cleanPhone = '0' + cleanPhone;
+        if (/^01[3-9]\d{8}$/.test(cleanPhone)) primaryPhone = cleanPhone;
         let health = 'ready'; const issues = [];
         if (!primaryPhone) { health = 'problem'; issues.push('ফোন নম্বর পাওয়া যায়নি'); }
-        if (!address || address.length < 4) { health = 'problem'; issues.push('ঠিকানা অসম্পূর্ণ'); }
-        if (!district) { health = 'problem'; issues.push('জেলা শনাক্ত করা যায়নি'); }
-        if (amount <= 0) { if (health !== 'problem') health = 'warning'; issues.push('COD টাকার পরিমাণ ০'); }
-        const cleanNotes = noteParts.filter(n => n && (!size || !new RegExp('^\\s*(?:size|সাইজ)?\\s*[:：ঃ=\\-]?\\s*' + size.replace(/[-\\/\\^$*+?.()|\\[\\]{}]/g, '\\$&') + '\\s*(?:size|সাইজ)?\\s*$', 'i').test(n)) && (!Helper.extractMultiSize || !Helper.extractMultiSize(n)) && !/^\s*(?:size|সাইজ|কালার|color|রং|রঙ)\s*[:：ঃ=\-]/i.test(n) && !new RegExp('^(?:' + COLOR_LIST + ')(?:\\s*(?:কালার|color|রং|রঙ))?$', 'i').test(n.trim()));
+        if (!address || address.length < 3) { health = 'problem'; issues.push('ঠিকানা অসম্পূর্ণ'); }
+        if (!district) { health = 'problem'; issues.push('জেলা শনাক্ত করা যায়নি'); } else if (thana_unresolved) { if (health !== 'problem') health = 'warning'; issues.push('থানা নির্বাচন করুন'); }
+        const isEx = /(?:exchange|এক্সচেঞ্জ|এক্সেঞ্জ|রিপ্লেস|replace|সাইজ\s*চেঞ্জ|বদল|আগের\s*পার্সেল|ফেরত)/i.test(rawBlock);
+        if (amount <= 0) { if (isEx) issues.push('⚠️ এক্সচেঞ্জ পার্সেল (০ COD)'); else { if (health !== 'problem') health = 'warning'; issues.push('COD টাকার পরিমাণ ০'); } }
+        const cleanNotes = noteParts.filter(n => n && (!size || !new RegExp('^\\s*(?:size|সাইজ)?\\s*[:：ঃ=\\-]?\\s*' + escRe(size) + '\\s*(?:size|সাইজ)?\\s*$', 'i').test(n)) && (!Helper.extractMultiSize || !Helper.extractMultiSize(n)) && !/^\s*(?:size|সাইজ|কালার|color|রং|রঙ)\s*[:：ঃ=\-]/i.test(n) && !new RegExp('^(?:' + COLOR_LIST + ')(?:\\s*(?:কালার|color|রং|রঙ))?$', 'i').test(n.trim()));
 
         return {
             id: (idx !== undefined ? idx + 1 : 1), customer_name: customerName,
             customer_phone: primaryPhone, secondary_phone: secondaryPhone, shipping_address: address,
-            district, thana, district_en, thana_en, amount, quantity, product_name: product,
+            district, thana, thana_unresolved, district_en, thana_en, amount, quantity, product_name: product,
             variant: [color, size].filter(Boolean).join(', '), size, color, note: cleanNotes.join(' | '),
+            is_exchange: isEx ? 1 : 0, exchange_note: isEx ? (cleanNotes.join(' | ') || 'এক্সচেঞ্জ ডেলিভারি') : '',
             health, issues, raw_text: rawBlock
         };
     }
