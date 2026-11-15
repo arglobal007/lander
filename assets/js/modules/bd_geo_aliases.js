@@ -17,19 +17,20 @@
 
     // Canonical District Name Mapping for Common Bengali & English Phonetic Variants
     const RAW_DIST_ALIASES = {
-        'ঢাকা': ['dhaka', 'dacca', 'sabar', 'hemayetpur', 'savar', 'keranigonj', 'dohar', 'dhamrai'],
-        'চট্টগ্রাম': ['chattogram', 'chottagram', 'chittagong', 'ctg', 'chotogram', 'chattagram', 'chatagram', 'chottgram'],
+        'ঢাকা': ['dhaka', 'dacca', 'sabar', 'hemayetpur', 'savar', 'ashuliya', 'ashulia', 'tongabari', 'keranigonj', 'dohar', 'dhamrai'],
+        'চট্টগ্রাম': ['chattogram', 'chottagram', 'chittagong', 'ctg', 'chotogram', 'chattagram', 'chatagram', 'chottgram', 'chattgram', 'sottogram'],
         'কুমিল্লা': ['cumilla', 'comilla', 'kumilla', 'kumillah', 'komilla', 'qumilla'],
-        'ব্রাহ্মণবাড়িয়া': ['brahmanbaria', 'brahman baria', 'brahmin baria', 'b baria', 'b,baria', 'b.baria', 'bbaria', 'baonbaria', 'bramhonbariya', 'bramhonbaria', 'বি-বাড়িয়া', 'বিবাড়িয়া', 'বি বাড়িয়া'],
+        'ব্রাহ্মণবাড়িয়া': ['brahmanbaria', 'brahman baria', 'brahmin baria', 'b baria', 'b,baria', 'b.baria', 'bbaria', 'baonbaria', 'bramhonbariya', 'bramhonbaria', 'brakshanbaria', 'brammonbaiya', 'vromonbari', 'বি-বাড়িয়া', 'বিবাড়িয়া', 'বি বাড়িয়া'],
         'সিলেট': ['sylhet', 'silet', 'shylet', 'syleth', 'সিলেত'],
         'মৌলভীবাজার': ['moulvibazar', 'moulavibazar', 'moulovibajar', 'mulobibazar', 'molvibazar', 'moulovibazar', 'মৌলভী বাজার'],
         'হবিগঞ্জ': ['habiganj', 'hobigonj', 'hobiganj', 'habigonj', 'হবি গঞ্জ'],
         'সুনামগঞ্জ': ['sunamganj', 'sunamgonj', 'সুনাম গঞ্জ'],
         'নোয়াখালী': ['noakhali', 'noakhally', 'noyakhali', 'noiakhali', 'নোয়াখালী'],
         'কিশোরগঞ্জ': ['kishoreganj', 'kishorgunj', 'kishorganj', 'কিশোর গঞ্জ'],
-        'ময়মনসিংহ': ['mymensingh', 'moymonsingho', 'mymensing', 'ময়মন সিংহ'],
+        'ময়মনসিংহ': ['mymensingh', 'moymonsingho', 'mymensing', 'moimonsingho', 'mymensigh', 'momonsing', 'ময়মন সিংহ'],
         'যশোর': ['jashore', 'jessore', 'জশোর'],
-        'নওগাঁ': ['naogaon', 'nouga', 'nowgaon', 'নওগা'],
+        'বরগুনা': ['borguna', 'barguna', 'বরগুনা'],
+        'নওগাঁ': ['naogaon', 'naoga', 'nouga', 'nowgaon', 'নওগা'],
         'লক্ষ্মীপুর': ['lakshmipur', 'lakshipur', 'laxmipur', 'lokkhipur', 'lokkhibur', 'loksmipur', 'lokhipur', 'লক্ষীপুর'],
         'বরিশাল': ['barishal', 'barisal', 'borishal', 'borisal', 'বরিসাল'],
         'কক্সবাজার': ['coxsbazar', 'coxsbazer', 'coxbazar', 'coxs bazar', 'cox bazar', "cox's bazar", 'কক্স বাজার'],
@@ -61,10 +62,20 @@
     const RAW_THANA_MAP = {
         // Savar / Dhaka Landmarks
         'sabar': { dist: 'ঢাকা', thana: 'সাভার' }, 'savar': { dist: 'ঢাকা', thana: 'সাভার' },
+        'ashulia': { dist: 'ঢাকা', thana: 'সাভার' }, 'ashuliya': { dist: 'ঢাকা', thana: 'সাভার' },
+        'asulia': { dist: 'ঢাকা', thana: 'সাভার' }, 'tongabari': { dist: 'ঢাকা', thana: 'সাভার' },
+        'uttorkhan': { dist: 'ঢাকা', thana: 'উত্তরখান' },
         'hemayetpur': { dist: 'ঢাকা', thana: 'সাভার' }, 'jatrabari': { dist: 'ঢাকা', thana: 'যাত্রাবাড়ী' },
         'bashundhara': { dist: 'ঢাকা', thana: 'ভাটারা' }, 'bongsal': { dist: 'ঢাকা', thana: 'বংশাল' },
         'jinzira': { dist: 'ঢাকা', thana: 'কেরানীগঞ্জ' }, 'jinzirathana': { dist: 'ঢাকা', thana: 'কেরানীগঞ্জ' },
-        'demra': { dist: 'ঢাকা', thana: 'ডেমরা' },
+        'keniganj': { dist: 'ঢাকা', thana: 'কেরানীগঞ্জ' }, 'demra': { dist: 'ঢাকা', thana: 'ডেমরা' },
+
+        // Chattogram Landmarks
+        'bakulia': { dist: 'চট্টগ্রাম', thana: 'বাকলিয়া' },
+        'sadarghat': { dist: 'চট্টগ্রাম', thana: 'কোতোয়ালী' },
+
+        // Naogaon Landmarks
+        'mahadevpur': { dist: 'নওগাঁ', thana: 'মহাদেবপুর' },
 
         // Brahmanbaria
         'nobingor': { dist: 'ব্রাহ্মণবাড়িয়া', thana: 'নবীনগর' }, 'nobinagar': { dist: 'ব্রাহ্মণবাড়িয়া', thana: 'নবীনগর' },
@@ -94,6 +105,7 @@
         'sujanagar': { dist: 'পাবনা', thana: 'সুজানগর' }, 'shaistaganj': { dist: 'হবিগঞ্জ', thana: 'শায়েস্তাগঞ্জ' },
         'gajipura': { dist: 'গাজীপুর', thana: 'টঙ্গী' }, 'gazipura': { dist: 'গাজীপুর', thana: 'টঙ্গী' },
         'kaliyakoir': { dist: 'গাজীপুর', thana: 'কালিয়াকৈর' }, 'kaliakair': { dist: 'গাজীপুর', thana: 'কালিয়াকৈর' },
+        'konabari': { dist: 'গাজীপুর', thana: 'কোনাবাড়ী' }, 'chowrasta': { dist: 'গাজীপুর', thana: 'জয়দেবপুর' },
         'baliadagni': { dist: 'ঠাকুরগাঁও', thana: 'বালিয়াডাঙ্গী' }, 'baliadangi': { dist: 'ঠাকুরগাঁও', thana: 'বালিয়াডাঙ্গী' },
         'bissonath': { dist: 'সিলেট', thana: 'বিশ্বনাথ' }, 'jointapur': { dist: 'সিলেট', thana: 'জৈন্তাপুর' },
 
@@ -104,6 +116,8 @@
         'sanbag': { dist: 'নোয়াখালী', thana: 'সেনবাগ' }, 'hatiya': { dist: 'নোয়াখালী', thana: 'হাতিয়া' },
         'hatia': { dist: 'নোয়াখালী', thana: 'হাতিয়া' },
         'dagonbhuiyan': { dist: 'ফেনী', thana: 'দাগনভূঞা' }, 'dagon bhuiyan': { dist: 'ফেনী', thana: 'দাগনভূঞা' },
+        'daganbhuiyan': { dist: 'ফেনী', thana: 'দাগনভূঞা' }, 'dagan bhuiyan': { dist: 'ফেনী', thana: 'দাগনভূঞা' },
+        'raipura': { dist: 'নরসিংদী', thana: 'রায়পুরা' }, 'madhabdi': { dist: 'নরসিংদী', thana: 'মাধবদী' },
 
         // Jessore, Sylhet & Moulvibazar
         'jhikargacha': { dist: 'যশোর', thana: 'ঝিকরগাছা' }, 'jessoresadar': { dist: 'যশোর', thana: 'সদর' },
@@ -113,6 +127,7 @@
 
         // Kishoreganj, Mymensingh, Naogaon
         'kotiyadi': { dist: 'কিশোরগঞ্জ', thana: 'কটিয়াদী' }, 'kuliarchar': { dist: 'কিশোরগঞ্জ', thana: 'কুলিয়ারচর' },
+        'nikli': { dist: 'কিশোরগঞ্জ', thana: 'নিকলী' }, 'nikri': { dist: 'কিশোরগঞ্জ', thana: 'নিকলী' },
         'phulpur': { dist: 'ময়মনসিংহ', thana: 'ফুলপুর' }, 'pagla': { dist: 'ময়মনসিংহ', thana: 'গফরগাঁও' },
         'bodolgaci': { dist: 'নওগাঁ', thana: 'বদলগাছী' }, 'badalgachi': { dist: 'নওগাঁ', thana: 'বদলগাছী' },
         'godagari': { dist: 'রাজশাহী', thana: 'গোদাগাড়ী' },
@@ -138,10 +153,50 @@
         'naikhongchhari': { dist: 'বান্দরবান', thana: 'নাইক্ষ্যংছড়ি' },
         'hajiganj': { dist: 'চাঁদপুর', thana: 'হাজীগঞ্জ' }, 'hajigonj': { dist: 'চাঁদপুর', thana: 'হাজীগঞ্জ' },
 
-        // Chattogram
+        // Chattogram & Cox's Bazar
         'mirsarai': { dist: 'চট্টগ্রাম', thana: 'মীরসরাই' }, 'jorarganj': { dist: 'চট্টগ্রাম', thana: 'মীরসরাই' },
         'raozan': { dist: 'চট্টগ্রাম', thana: 'রাউজান' }, 'chawkbazar': { dist: 'চট্টগ্রাম', thana: 'চকবাজার' },
-        'chandgaon': { dist: 'চট্টগ্রাম', thana: 'চান্দগাঁও' }, 'bandartila': { dist: 'চট্টগ্রাম', thana: 'বন্দর' }
+        'chandgaon': { dist: 'চট্টগ্রাম', thana: 'চান্দগাঁও' }, 'bandartila': { dist: 'চট্টগ্রাম', thana: 'বন্দর' },
+        'eidgah': { dist: 'কক্সবাজার', thana: 'ঈদগাঁও' }, 'eidgaon': { dist: 'কক্সবাজার', thana: 'ঈদগাঁও' },
+
+        // Universal Transliterations
+        'pakundia': { dist: 'কিশোরগঞ্জ', thana: 'পাকুন্দিয়া' }, 'nesarabad': { dist: 'পিরোজপুর', thana: 'নেছারাবাদ' },
+        'swarupkathi': { dist: 'পিরোজপুর', thana: 'স্বরূপকাঠি' }, 'gangachara': { dist: 'রংপুর', thana: 'গঙ্গাচড়া' },
+        'delduar': { dist: 'টাঙ্গাইল', thana: 'দেলদুয়ার' }, 'kashiani': { dist: 'গোপালগঞ্জ', thana: 'কাশিয়ানী' },
+        'sonagazi': { dist: 'ফেনী', thana: 'সোনাগাজী' }, 'monpura': { dist: 'ভোলা', thana: 'মনপুরা' },
+        'gacha': { dist: 'গাজীপুর', thana: 'গাছা' }, 'pirgonj': { dist: 'রংপুর', thana: 'পীরগঞ্জ' },
+        'morelganj': { dist: 'বাগেরহাট', thana: 'মোড়েলগঞ্জ' }, 'mehendiganj': { dist: 'বরিশাল', thana: 'মেহেন্দিগঞ্জ' },
+        'chattok': { dist: 'সুনামগঞ্জ', thana: 'ছাতক' }, 'kamrangirchar': { dist: 'ঢাকা', thana: 'কামরাঙ্গীরচর' },
+        'bhaluka': { dist: 'ময়মনসিংহ', thana: 'ভালুকা' }, 'bhaloka': { dist: 'ময়মনসিংহ', thana: 'ভালুকা' }, 'gafargaon': { dist: 'ময়মনসিংহ', thana: 'গফরগাঁও' },
+        'birol': { dist: 'দিনাজপুর', thana: 'বিরল' }, 'kulaura': { dist: 'মৌলভীবাজার', thana: 'কুলাউড়া' },
+        'gouripur': { dist: 'ময়মনসিংহ', thana: 'গৌরীপুর' }, 'gauripur': { dist: 'ময়মনসিংহ', thana: 'গৌরীপুর' }, 'tarakanda': { dist: 'ময়মনসিংহ', thana: 'তারাকান্দা' }, 'tarakonda': { dist: 'ময়মনসিংহ', thana: 'তারাকান্দা' },
+        'phulpur': { dist: 'ময়মনসিংহ', thana: 'ফুলপুর' }, 'fulpur': { dist: 'ময়মনসিংহ', thana: 'ফুলপুর' }, 'dhobaura': { dist: 'ময়মনসিংহ', thana: 'ধোবাউড়া' }, 'haluaghat': { dist: 'ময়মনসিংহ', thana: 'হালুয়াঘাট' },
+        'nandail': { dist: 'ময়মনসিংহ', thana: 'নান্দাইল' }, 'ishwarganj': { dist: 'ময়মনসিংহ', thana: 'ঈশ্বরগঞ্জ' }, 'namdal': { dist: 'ময়মনসিংহ', thana: 'ঈশ্বরগঞ্জ' }, 'jhenaigati': { dist: 'শেরপুর', thana: 'ঝিনাইগাতী' },
+        'sriravadi': { dist: 'শেরপুর', thana: 'শ্রীবরদী' }, 'sreebardi': { dist: 'শেরপুর', thana: 'শ্রীবরদী' }, 'melandhah': { dist: 'জামালপুর', thana: 'মেলান্দহ' }, 'melandaha': { dist: 'জামালপুর', thana: 'মেলান্দহ' },
+        'mohanganj': { dist: 'নেত্রকোণা', thana: 'মোহনগঞ্জ' }, 'joydevpur': { dist: 'গাজীপুর', thana: 'জয়দেবপুর' }, 'kashimpur': { dist: 'গাজীপুর', thana: 'কাশিমপুর' }, 'sripur': { dist: 'গাজীপুর', thana: 'শ্রীপুর' },
+        'sreepur': { dist: 'গাজীপুর', thana: 'শ্রীপুর' }, 'kaliganj': { dist: 'গাজীপুর', thana: 'কালীগঞ্জ' }, 'kaligonj': { dist: 'গাজীপুর', thana: 'কালীগঞ্জ' }, 'nagari': { dist: 'গাজীপুর', thana: 'কালীগঞ্জ' },
+        'sabhar': { dist: 'ঢাকা', thana: 'সাভার' }, 'adabor': { dist: 'ঢাকা', thana: 'আদাবর' }, 'khilkhet': { dist: 'ঢাকা', thana: 'খিলক্ষেত' }, 'sabujbagh': { dist: 'ঢাকা', thana: 'সবুজবাগ' },
+        'hazaribagh': { dist: 'ঢাকা', thana: 'হাজারীবাগ' }, 'monohardi': { dist: 'নরসিংদী', thana: 'মনোহরদী' }, 'palang': { dist: 'শরীয়তপুর', thana: 'পালং' }, 'palong': { dist: 'শরীয়তপুর', thana: 'পালং' },
+        'bhanga': { dist: 'ফরিদপুর', thana: 'ভাঙ্গা' }, 'sadarpur': { dist: 'ফরিদপুর', thana: 'সদরপুর' }, 'shivchar': { dist: 'মাদারীপুর', thana: 'শিবচর' }, 'kalkini': { dist: 'মাদারীপুর', thana: 'কালকিনি' },
+        'fotulla': { dist: 'নারায়ণগঞ্জ', thana: 'ফতুল্লা' }, 'fatulla': { dist: 'নারায়ণগঞ্জ', thana: 'ফতুল্লা' }, 'baralekha': { dist: 'মৌলভীবাজার', thana: 'বড়লেখা' }, 'beanibazar': { dist: 'সিলেট', thana: 'বিয়ানীবাজার' },
+        'beani': { dist: 'সিলেট', thana: 'বিয়ানীবাজার' }, 'shahparan': { dist: 'সিলেট', thana: 'শাহপরাণ' }, 'dokkinsurma': { dist: 'সিলেট', thana: 'দক্ষিণ সুরমা' }, 'fenchuganj': { dist: 'সিলেট', thana: 'ফেঞ্চুগঞ্জ' },
+        'fenchugonj': { dist: 'সিলেট', thana: 'ফেঞ্চুগঞ্জ' }, 'madhavpur': { dist: 'হবিগঞ্জ', thana: 'মাধবপুর' }, 'ajmirgonj': { dist: 'হবিগঞ্জ', thana: 'আজমিরীগঞ্জ' }, 'shantiganj': { dist: 'সুনামগঞ্জ', thana: 'শান্তিগঞ্জ' },
+        'shantigonj': { dist: 'সুনামগঞ্জ', thana: 'শান্তিগঞ্জ' }, 'dowarabazar': { dist: 'সুনামগঞ্জ', thana: 'দোয়ারাবাজার' }, 'doyarabazar': { dist: 'সুনামগঞ্জ', thana: 'দোয়ারাবাজার' }, 'doarabazar': { dist: 'সুনামগঞ্জ', thana: 'দোয়ারাবাজার' },
+        'doara': { dist: 'সুনামগঞ্জ', thana: 'দোয়ারাবাজার' }, 'fulgazi': { dist: 'ফেনী', thana: 'ফুলগাজী' }, 'nasirnagar': { dist: 'ব্রাহ্মণবাড়িয়া', thana: 'নাসিরনগর' }, 'kasba': { dist: 'ব্রাহ্মণবাড়িয়া', thana: 'কসবা' },
+        'kosba': { dist: 'ব্রাহ্মণবাড়িয়া', thana: 'কসবা' }, 'burichang': { dist: 'কুমিল্লা', thana: 'বুড়িচং' }, 'monohorganj': { dist: 'কুমিল্লা', thana: 'মনোহরগঞ্জ' }, 'raipur': { dist: 'লক্ষ্মীপুর', thana: 'রায়পুর' },
+        'begumganj': { dist: 'নোয়াখালী', thana: 'বেগমগঞ্জ' }, 'begmagunj': { dist: 'নোয়াখালী', thana: 'বেগমগঞ্জ' }, 'haimchar': { dist: 'চাঁদপুর', thana: 'হাইমচর' }, 'motlob': { dist: 'চাঁদপুর', thana: 'মতলব উত্তর' },
+        'motlobuttar': { dist: 'চাঁদপুর', thana: 'মতলব উত্তর' }, 'faridganj': { dist: 'চাঁদপুর', thana: 'ফরিদগঞ্জ' }, 'faridgonj': { dist: 'চাঁদপুর', thana: 'ফরিদগঞ্জ' }, 'baghaichhari': { dist: 'রাঙ্গামাটি', thana: 'বাঘাইছড়ি' },
+        'chandraghona': { dist: 'রাঙ্গামাটি', thana: 'চন্দ্রঘোনা' }, 'satkaniya': { dist: 'চট্টগ্রাম', thana: 'সাতকানিয়া' }, 'chandogao': { dist: 'চট্টগ্রাম', thana: 'চান্দগাঁও' }, 'dakup': { dist: 'খুলনা', thana: 'দাকোপ' },
+        'dakop': { dist: 'খুলনা', thana: 'দাকোপ' }, 'paikgacha': { dist: 'খুলনা', thana: 'পাইকগাছা' }, 'paikgachha': { dist: 'খুলনা', thana: 'পাইকগাছা' }, 'sundarban': { dist: 'বাগেরহাট', thana: 'মোংলা' },
+        'sundorbon': { dist: 'বাগেরহাট', thana: 'মোংলা' }, 'mathbaria': { dist: 'পিরোজপুর', thana: 'মঠবাড়িয়া' }, 'kathalia': { dist: 'ঝালকাঠি', thana: 'কাঁঠালিয়া' }, 'bakarganj': { dist: 'বরিশাল', thana: 'বাকেরগঞ্জ' },
+        'agailjhara': { dist: 'বরিশাল', thana: 'আগৈলঝাড়া' }, 'dashmina': { dist: 'পটুয়াখালী', thana: 'দশমিনা' }, 'mirzaganj': { dist: 'পটুয়াখালী', thana: 'মির্জাগঞ্জ' }, 'pathorghata': { dist: 'বরগুনা', thana: 'পাথরঘাটা' },
+        'patharghata': { dist: 'বরগুনা', thana: 'পাথরঘাটা' }, 'harinakundu': { dist: 'ঝিনাইদহ', thana: 'হরিণাকুণ্ডু' }, 'harinakunda': { dist: 'ঝিনাইদহ', thana: 'হরিণাকুণ্ডু' }, 'darsana': { dist: 'চুয়াডাঙ্গা', thana: 'দর্শনা' },
+        'monirampur': { dist: 'যশোর', thana: 'মণিরামপুর' }, 'jhikorgachha': { dist: 'যশোর', thana: 'ঝিকরগাছা' }, 'jhikargacha': { dist: 'যশোর', thana: 'ঝিকরগাছা' }, 'muksudpur': { dist: 'গোপালগঞ্জ', thana: 'মুকসুদপুর' },
+        'moksedpur': { dist: 'গোপালগঞ্জ', thana: 'মুকসুদপুর' }, 'mohammadpur': { dist: 'মাগুরা', thana: 'মহম্মদপুর' }, 'gobindaganj': { dist: 'গাইবান্ধা', thana: 'গোবিন্দগঞ্জ' }, 'gobindagonj': { dist: 'গাইবান্ধা', thana: 'গোবিন্দগঞ্জ' },
+        'sadullapur': { dist: 'গাইবান্ধা', thana: 'সাদুল্লাপুর' }, 'sadulapur': { dist: 'গাইবান্ধা', thana: 'সাদুল্লাপুর' }, 'gabtoli': { dist: 'বগুড়া', thana: 'গাবতলী' }, 'sariakandi': { dist: 'বগুড়া', thana: 'সারিয়াকান্দি' },
+        'panchbibi': { dist: 'জয়পুরহাট', thana: 'পাঁচবিবি' }, 'dhamairhat': { dist: 'নওগাঁ', thana: 'ধামইরহাট' }, 'dhammoirhat': { dist: 'নওগাঁ', thana: 'ধামইরহাট' }, 'haripur': { dist: 'ঠাকুরগাঁও', thana: 'হরিপুর' },
+        'ruhia': { dist: 'ঠাকুরগাঁও', thana: 'রুহিয়া' }, 'chirirbandar': { dist: 'দিনাজপুর', thana: 'চিরিরবন্দর' },
+        'kalukhali': { dist: 'রাজবাড়ী', thana: 'কালুখালী' }
     };
 
     // Precompute Normalized Lookups

@@ -45,7 +45,7 @@
         return phones;
     }
 
-    const MONEY_RE = /(?:৳|tk\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\bcod\b|\bbill\b|বিল|মূল্য|দাম|price|amount|total)\s*[:=-]?\s*(\d{2,7})|(\d{2,7})\s*(?:৳|tk\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\/-|\/(?!\d))|(?:(?:pant|shirt|boton|button|প্যান্ট|শার্ট|piece|pic|pcs|টি|জোড়া)\s*(\d{3,5})\s*$)/i;
+    const MONEY_RE = /(?:৳|tk\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\bcod\b|\bbill\b|বিল|মূল্য|দাম|price|amount|total)\s*[:=-]?\s*(\d{2,7})|(\d{2,7})\s*(?:৳|tk\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\/-|\/(?!\d)|&)|(?:(?:pant|shirt|boton|button|প্যান্ট|শার্ট|piece|pic|pcs|টি|জোড়া)\s*(\d{3,5})\s*$)/i;
 
     function extractAmount(line) {
         if (!line || typeof line !== 'string') return null;
@@ -62,7 +62,7 @@
 
     function extractBareAmount(line) {
         if (!line || typeof line !== 'string') return null;
-        const en = bnToEnDigits(line.trim());
+        const en = bnToEnDigits(line.replace(/&/g, '').trim());
         if (/^\d{2,6}$/.test(en)) {
             const val = parseInt(en, 10);
             if (!isNaN(val) && val >= 50 && val <= 500000) return val;
@@ -143,6 +143,11 @@
                 if (isGeo(p2)) return { name: p1, address: p2 };
             }
         }
+        const words = clean.split(/\s+/);
+        if (words.length >= 3 && words[0].length >= 2 && words[0].length <= 25) {
+            const firstWord = words[0], rest = words.slice(1).join(' ');
+            if (!isGeo(firstWord) && isGeo(rest) && !/^\d+$/.test(firstWord)) return { name: firstWord, address: rest };
+        }
         return null;
     }
 
@@ -194,11 +199,39 @@
         return digits.length >= 2 ? digits.reduce((a, b) => a + b, 0) : null;
     }
 
+    const LABEL_PREFIX_RE = /^(?:[#*•\->\s]*)(?:my\s*name\s*is|customer\s*name|naam\b|name\b|nam\b|mname\b|customer\b|গ্রাহক|কাস্টমার|elaka\b|gram\b|village\b|vill\b|thana\b|tana\b|police\s*station|ps\b|upazila\b|bazar\b|bajar\b|market\b|location\b|loketion\b|addres\b|address\b|ঠিকানা|এড্রেস|addr\b|jela\b|jala\b|jilla\b|zilla\b|zila\b|jila\b|district\b|জেলা|থানা|উপজেলা|গ্রাম|বাজার|মার্কেট|লোকেশন)\s*[:：ঃ\-=.,/]*\s*/i;
+
     function cleanStickerAddressLine(line) {
         if (!line || typeof line !== 'string') return '';
-        let s = line.replace(/^\s*(?:address|addres|ঠিকানা|এড্রেস|addr|district|jela|jilla|zilla|zila|জেলা|upazila|উপজেলা|thana|থানা|ps)\s*[:：ঃ\-=.,]*\s*/i, '').trim();
+        let s = line.trim().replace(LABEL_PREFIX_RE, '').trim();
         s = s.replace(/^[#*•\->]+\s*/, '').replace(/[:：ঃ\-]+$/, '').trim();
         return s;
+    }
+
+    function cleanInlineAddressLabels(text, customerName) {
+        if (!text || typeof text !== 'string') return '';
+        let s = text.trim().replace(/^[#*•\->:：ঃ\s]+/, '');
+        s = s.replace(/^(?:[#*•\->:：ঃ\s]*)(?:my\s*name\s*is|customer\s*name|naam\b|name\b|nam\b|mname\b|customer\b|গ্রাহক|কাস্টমার)\s*[:：ঃ\-=.,]*\s*/i, '');
+        if (customerName && customerName !== 'গ্রাহক') {
+            try {
+                const cleanNm = customerName.replace(/^[#*•\->:：ঃ\s()]+|[#*•\->:：ঃ\s()]+$/g, '');
+                if (cleanNm.length >= 2) {
+                    const reName = new RegExp('^(?:' + cleanNm.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&') + ')[,\\s:：ঃ\\-=|/।]*', 'i');
+                    s = s.replace(reName, '');
+                }
+            } catch (_) {}
+        }
+        const ALWAYS_LABELS = '(?:name\\b|naam\\b|nam\\b|elaka\\b|গ্রাম\\b|gram\\b|village\\b|vill\\b|thana\\b|tana\\b|thanat\\b|police\\s*station|ps\\b|upazila\\b|location\\b|loketion\\b|addres\\b|address\\b|ঠিকানা|addr\\b|jela\\b|jala\\b|jilla\\b|zilla\\b|zila\\b|jila\\b|district\\b|জেলা|উপজেলা|এলাকা)';
+        const PUNCT_LABELS = '(?:bazar\\b|bajar\\b|market\\b|বাজার\\b|মার্কেট\\b)';
+        const RE_ALWAYS = new RegExp('(?:^|[\\n,;/|।\\s:：ঃ\\-=*#•]+)(?:\\*|\\b)' + ALWAYS_LABELS + '\\s*[:：ঃ\\-=.,/]*\\s*', 'gi');
+        const RE_PUNCT = new RegExp('(?:^|[\\n,;/|।\\s:：ঃ\\-=*#•]+)(?:\\*|\\b)' + PUNCT_LABELS + '\\s*[:：ঃ\\-=]+[.,/\\s]*', 'gi');
+        let prev;
+        do {
+            prev = s;
+            s = s.replace(RE_ALWAYS, ', ').replace(RE_PUNCT, ', ');
+        } while (s !== prev && (RE_ALWAYS.test(s) || RE_PUNCT.test(s)));
+        s = s.replace(/(?:^|[,\s]+)[:：ঃ\-]+(?=\s*[A-Za-z\u0980-\u09FF])/g, ', ');
+        return s.replace(/^[,\s:：ঃ\-=|/।]+|[,\s:：ঃ\-=|/।]+$/g, '').replace(/,\s*,+/g, ', ').replace(/\s{2,}/g, ' ').trim();
     }
 
     function cleanAddressAndExtractProduct(addr) {
@@ -234,7 +267,7 @@
         bnToEnDigits, normalizeBDPhone, extractPhones, extractAmount, extractBareAmount,
         extractQuantity, stripLocationLabel, stripPhoneFromAddress, splitNameAndAddress,
         cleanCustomerNameAndExtractSize, extractMultiSize, sumMultiSizeQty,
-        cleanStickerAddressLine, cleanAddressAndExtractProduct, cleanPackagingNoteFromSize,
+        cleanStickerAddressLine, cleanInlineAddressLabels, cleanAddressAndExtractProduct, cleanPackagingNoteFromSize,
         extractProductFromAmountLine, MONEY_RE, GEO_HINTS
     };
 }));
