@@ -202,9 +202,16 @@
             const lines = ord.split('\n').map(l => l.trim()).filter(Boolean);
             let label = '';
             for (const l of lines) {
-                if (/^(?:exchange|call\s*(?:ar\s*)?order|replace|এক্সচেঞ্জ|রিপ্লেস)\b/i.test(l)) continue;
-                if (isPhone(l) || isPrice(l)) continue;
-                label = l.replace(/^MName\b[:：\-]?\s*/i, '').replace(/^M(?=[A-Z])/, '').replace(/^[:：\-=,/|]+|[:：\-=,/|]+$/g, '');
+                if (/^(?:exchange|call\s*(?:ar\s*)?order|replace|এক্সচেঞ্জ|রিপ্লেস)\b/i.test(l) || isPrice(l)) continue;
+                if (isPhone(l)) {
+                    const np = l.replace(/(?:\+?88)?01[3-9]\d{8}/g, '').replace(/(?:\+?৮৮)?০১[৩-৯][০-৯]{8}/g, '').replace(/^(?:name|phone|mobile|নাম|ফোন|মোবাইল|number)\s*[:：.\-=]?\s*/gi, '').trim();
+                    if (np.length >= 2 && !isPrice(np) && !/^(?:exchange|call|replace)\b/i.test(np)) {
+                        label = np.replace(/^MName\b[:：.\-]?\s*/i, '').replace(/^M(?=[A-Z])/, '').replace(/^[:：.\-=,/|]+|[:：.\-=,/|]+$/g, '').trim();
+                        if (label) break;
+                    }
+                    continue;
+                }
+                label = l.replace(/^MName\b[:：.\-]?\s*/i, '').replace(/^M(?=[A-Z])/, '').replace(/^[:：.\-=,/|]+|[:：.\-=,/|]+$/g, '');
                 if (label) break;
             }
             if (!label) label = `অর্ডার #${idx + 1}`;
@@ -224,13 +231,11 @@
 
     function autoSeparateTextarea(textareaEl, pillsContainerEl) {
         if (!textareaEl) return 0;
-        const raw = textareaEl.value;
-        const orders = splitOrders(raw);
+        const raw = textareaEl.value, orders = splitOrders(raw);
         if (orders.length > 0) {
             textareaEl.value = formatWithSeparators(orders) + SEPARATOR;
             if (pillsContainerEl) renderOrderPills(pillsContainerEl, orders);
-            const evt = new Event('input', { bubbles: true });
-            textareaEl.dispatchEvent(evt);
+            textareaEl.dispatchEvent(new Event('input', { bubbles: true }));
         }
         return orders.length;
     }
@@ -242,9 +247,7 @@
         const sync = () => {
             lastVal = el.value;
             if (typeof onUpdate === 'function') onUpdate();
-            if (draftKey) {
-                try { localStorage.setItem(draftKey, el.value); } catch (_) {}
-            }
+            if (draftKey) { try { localStorage.setItem(draftKey, el.value); } catch (_) {} }
         };
 
         el.addEventListener('paste', e => {
