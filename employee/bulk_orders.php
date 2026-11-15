@@ -100,6 +100,7 @@ $csrfToken = $_SESSION['employee_csrf_token'];
     </main>
 
     <script src="../assets/js/i18n.js?v=<?= $appVer ?>"></script>
+    <script src="../assets/js/modules/bd_geo_aliases.js?v=<?= $appVer ?>"></script>
     <script src="../assets/js/modules/bd_geo_intelligence.js?v=<?= $appVer ?>"></script>
     <script src="../assets/js/modules/courier_parser_regex_helper.js?v=<?= $appVer ?>"></script>
     <script src="../assets/js/modules/bulk_order_splitter.js?v=<?= $appVer ?>"></script>
@@ -111,6 +112,7 @@ $csrfToken = $_SESSION['employee_csrf_token'];
     <script src="../assets/js/modules/bulk_orders_submitter.js?v=<?= $appVer ?>"></script>
     <script src="../assets/js/modules/bulk_file_ingestion.js?v=<?= $appVer ?>"></script>
     <script src="../assets/js/modules/bulk_product_matcher.js?v=<?= $appVer ?>"></script>
+    <script src="../assets/js/modules/bulk_ai_deep_parser.js?v=<?= $appVer ?>"></script>
     <script src="../assets/js/bulk_orders.js?v=<?= $appVer ?>"></script>
     <script src="../assets/js/modules/single_quick_entry_result.js?v=<?= $appVer ?>"></script>
     <script src="../assets/js/modules/single_quick_entry.js?v=<?= $appVer ?>"></script>

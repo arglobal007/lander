@@ -263,12 +263,33 @@
                 if (d < minScore) { minScore = d; bestDist = dist; }
             }
         }
-        const maxAllowed = q.length >= 7 ? 2 : (q.length >= 4 ? 1 : 0);
-        return (minScore <= maxAllowed && bestDist) ? { dist: bestDist, score: minScore } : null;
+        return ((minScore <= (q.length >= 7 ? 2 : (q.length >= 4 ? 1 : 0))) && bestDist) ? { dist: bestDist, score: minScore } : null;
+    }
+
+    function normStem(s) {
+        return (s || '').normalize('NFC').toLowerCase().replace(/ড[\u09BC]/g, 'ড়').replace(/ঢ[\u09BC]/g, 'ঢ়').replace(/য[\u09BC]/g, 'য়').replace(/[ড়ঢ়]/g, 'র').replace(/[ঁ]/g, '').replace(/য়/g, 'য').replace(/[ীি]/g, 'ি').replace(/[ূু]/g, 'ু').replace(/[ণন]/g, 'ন').replace(/[শষস]/g, 'স').replace(/[ঘগ]/g, 'গ').replace(/[ডদধ]/g, 'দ').replace(/[ােো]/g, '').replace(/[-_.,;:|/\s]/g, '').trim();
+    }
+
+    function matchClosestThana(query, thanasList) {
+        if (!query || !thanasList || thanasList.length === 0) return null;
+        const q = String(query).trim().toLowerCase(), low = q.replace(/[^a-z0-9\u0980-\u09FF]/g, '');
+        if (/^(?:সাত্তার|সাদার|সাদর|সদর|সদোর|sattar|stadar|stader|sador|sodor|sadur|shadar)/i.test(low) || low.endsWith('সাত্তার') || low.endsWith('sattar') || low.endsWith('stadar') || low.endsWith('sadar')) return 'সদর';
+        const nQ = normStem(q);
+        if (nQ.length < 2) return null;
+        let bestTh = null, bestSim = 0;
+        for (const th of thanasList) {
+            if (th === 'সদর') continue;
+            const nT = normStem(th);
+            if (nQ === nT || (nQ.length >= 4 && (nQ.includes(nT) || nT.includes(nQ)))) return th;
+            const maxL = Math.max(nQ.length, nT.length);
+            const sim = 1 - (levenshtein(nQ, nT) / maxL);
+            if (sim > bestSim) { bestSim = sim; bestTh = th; }
+        }
+        return (bestSim >= 0.58 && bestTh) ? bestTh : null;
     }
 
     return {
-        norm, matchPhoneticAlias, matchFuzzyDistrict, getAliasesForDistrict,
+        norm, matchPhoneticAlias, matchFuzzyDistrict, matchClosestThana, getAliasesForDistrict,
         isFalsePositiveThana, RAW_DIST_ALIASES, RAW_THANA_MAP, NORM_DIST_MAP
     };
 }));

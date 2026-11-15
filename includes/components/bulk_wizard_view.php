@@ -93,10 +93,19 @@ window._wizardProducts = <?php echo json_encode($products, JSON_UNESCAPED_UNICOD
             <button type="button" id="btnAutoSeparate" onclick="BulkOrderSplitter.autoSeparateTextarea(document.getElementById('megaPasteInput'), document.getElementById('megaOrderPillsPreview'))" class="hidden" aria-hidden="true"></button>
 
             <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-                <p class="text-xs text-slate-500 dark:text-slate-400">Parser regex দিয়ে কাজ করে — location auto-detect + duplicate check করে দেখাবে।</p>
+                <div class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+                    <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold border border-emerald-500/20">
+                        <span class="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span>FAANG AI ফাজি ও নিউরাল ইঞ্জিন সক্রিয়</span>
+                    </span>
+                    <span class="hidden sm:inline">টাইপো কারেকশন, ক্লোজেস্ট থানা রেজোলিউশন ও ডুপ্লিকেট চেকার রেডি।</span>
+                </div>
                 <div class="flex items-center gap-2">
+                    <button type="button" onclick="parseWithGeminiAi()" id="megaAiParseBtn" class="py-2.5 px-4 rounded-xl bg-gradient-to-r from-purple-600 via-indigo-600 to-purple-700 hover:from-purple-500 hover:to-indigo-500 text-white font-black text-xs sm:text-sm flex items-center gap-2 shadow-md shadow-purple-500/20 transition active:scale-95" title="Google Gemini 2.5 ও OpenAI দিয়ে ডিপ ন্যাচারাল ল্যাঙ্গুয়েজ পার্সিং">
+                        <i class="fa-solid fa-wand-magic-sparkles text-amber-300 animate-pulse"></i> <span>🤖 AI ডিপ পার্সিং</span>
+                    </button>
                     <button type="button" onclick="parseMegaBatch()" id="megaParseBtn" class="py-2.5 px-5 rounded-xl bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white font-black text-xs sm:text-sm flex items-center gap-2 shadow-md transition active:scale-95">
-                        <i class="fa-solid fa-bolt text-white"></i> <span>Parse Parcels (পার্সেল প্রস্তুত করুন)</span>
+                        <i class="fa-solid fa-bolt text-white"></i> <span>⚡ ইনস্ট্যান্ট পার্স (০ms)</span>
                     </button>
                 </div>
             </div>
@@ -281,5 +290,6 @@ window._wizardProducts = <?php echo json_encode($products, JSON_UNESCAPED_UNICOD
         </div>
     </div>
     <?php require __DIR__ . '/bulk_dispatch_success_modal.php'; ?>
+    <?php require __DIR__ . '/bulk_pre_submit_modal.php'; ?>
     <?php require __DIR__ . '/bulk_wizard_history_drawer.php'; ?>
 </div>

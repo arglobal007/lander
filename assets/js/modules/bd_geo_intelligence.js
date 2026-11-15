@@ -172,17 +172,9 @@
 
             if (distMatch) {
                 const rawVal = norm(distMatch[1]);
-                for (const [dist, aliases] of Object.entries(DISTRICT_ALIASES)) {
-                    for (const a of aliases) { if (rawVal.includes(a) || a.includes(rawVal)) { explicitDist = dist; break; } }
-                    if (explicitDist) break;
-                }
-                if (!explicitDist && Aliases?.NORM_DIST_MAP) {
-                    for (const [aKey, dist] of Object.entries(Aliases.NORM_DIST_MAP)) { if (rawVal.includes(aKey) || aKey.includes(rawVal)) { explicitDist = dist; break; } }
-                }
-                if (!explicitDist && Aliases?.matchFuzzyDistrict) {
-                    const fz = Aliases.matchFuzzyDistrict(rawVal);
-                    if (fz?.dist) explicitDist = fz.dist;
-                }
+                for (const [dist, aliases] of Object.entries(DISTRICT_ALIASES)) { for (const a of aliases) { if (rawVal.includes(a) || a.includes(rawVal)) { explicitDist = dist; break; } } if (explicitDist) break; }
+                if (!explicitDist && Aliases?.NORM_DIST_MAP) { for (const [aKey, dist] of Object.entries(Aliases.NORM_DIST_MAP)) { if (rawVal.includes(aKey) || aKey.includes(rawVal)) { explicitDist = dist; break; } } }
+                if (!explicitDist && Aliases?.matchFuzzyDistrict) { const fz = Aliases.matchFuzzyDistrict(rawVal); if (fz?.dist) explicitDist = fz.dist; }
             }
             const precThMatch = rawText.match(/([A-Za-z\u0980-\u09FF]{3,25})\s+(?:police\s*station|thana|থানা|উপজেলা)\b/i);
             if (precThMatch && (Aliases?.RAW_THANA_MAP?.[norm(precThMatch[1])] || /^(?:stadar|sadar|kotwali|kotuali)/i.test(norm(precThMatch[1])))) {
@@ -212,11 +204,15 @@
                         if (!DISTRICT_ALIASES[explicitDist]?.has(norm(kw)) && clean.includes(norm(kw))) { foundThana = kw; break; }
                     }
                     if (!foundThana && Aliases?.RAW_THANA_MAP) { for (const [k, e] of Object.entries(Aliases.RAW_THANA_MAP)) { if (e.dist === explicitDist && clean.includes(norm(k))) { foundThana = e.thana; break; } } }
+                    if (!foundThana && Aliases?.matchClosestThana) {
+                        const ct = Aliases.matchClosestThana(explicitThana || clean, this.getThanas(explicitDist));
+                        if (ct) foundThana = ct;
+                    }
                 }
                 let thanaUnresolved = false;
                 foundThana = toCanonicalBnThana(foundThana || explicitThana, explicitDist);
                 const nET = norm(explicitThana), lowET = nET.replace(/[^a-z0-9\u0980-\u09FF]/g, ''), isDistSame = (nET === norm(explicitDist) || nET === norm(DIST_TO_EN[explicitDist] || ''));
-                const isSadar = /^(?:sadar|সদর|kotwali|kotuali|stadar)/i.test(lowET) || lowET.endsWith('sadar') || lowET.endsWith('সদর') || lowET.includes('oldpolicestation') || lowET.includes('kishorganj') || lowET.includes('kishoreganj');
+                const isSadar = /^(?:sadar|সদর|kotwali|kotuali|stadar|সাত্তার|sattar|সাদার|sador|sodor)/i.test(lowET) || lowET.endsWith('sadar') || lowET.endsWith('সদর') || lowET.endsWith('সাত্তার') || lowET.endsWith('sattar') || lowET.includes('oldpolicestation') || lowET.includes('kishorganj') || lowET.includes('kishoreganj');
                 if (explicitThana && (!foundThana || foundThana === 'সদর') && !isDistSame && !isSadar) thanaUnresolved = true;
                 if (!foundThana || norm(foundThana) === norm(explicitDist)) foundThana = 'সদর';
                 return {
