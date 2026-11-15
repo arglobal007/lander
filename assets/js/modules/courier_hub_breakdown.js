@@ -86,7 +86,7 @@ const CourierHubBreakdown = (() => {
                         <span class="text-[10px] font-bold text-slate-500">মোট COD: ৳${fmt(item.cod)}</span>
                     </div>
                 </div>
-                <span class="px-2.5 py-1 rounded-xl text-[11px] font-black ${isAct ? 'bg-orange-600 text-white' : 'bg-slate-900 text-white shadow-2xs'} shrink-0">
+                <span class="px-2.5 py-1 rounded-xl text-[11px] font-black ${isAct ? 'bg-orange-600 text-white shadow-xs' : 'bg-indigo-600 text-white shadow-2xs'} shrink-0">
                     ${item.count}টি
                 </span>
             </div>
@@ -233,14 +233,12 @@ const CourierHubBreakdown = (() => {
         activeFilter = { type, value };
         if (window.CourierHubQuickFilters) window.CourierHubQuickFilters.syncFromBreakdown(type, value);
         if (typeof window._onHubBreakdownFilter === 'function') window._onHubBreakdownFilter(activeFilter);
-        if (window.CourierHub) window.CourierHub.toggleAll(true);
     }
 
     function clearFilter() {
         activeFilter = { type: null, value: null };
         if (window.CourierHubQuickFilters) window.CourierHubQuickFilters.resetDropdowns();
         if (typeof window._onHubBreakdownFilter === 'function') window._onHubBreakdownFilter(activeFilter);
-        if (window.CourierHub) window.CourierHub.toggleAll(false);
     }
 
     function filterParcels(parcels) {
