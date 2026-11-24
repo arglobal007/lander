@@ -15,7 +15,7 @@ if (!function_exists('baby_katha_initialize_session_storage')) {
     {
         static $sessionStorageInitialized = false;
 
-        if ($sessionStorageInitialized || session_status() !== PHP_SESSION_NONE) {
+        if ($sessionStorageInitialized || session_status() !== PHP_SESSION_NONE || headers_sent()) {
             return;
         }
 
@@ -28,23 +28,19 @@ if (!function_exists('baby_katha_initialize_session_storage')) {
 
         if (is_dir($sessionDirectory) && is_writable($sessionDirectory)) {
             session_save_path($sessionDirectory);
-            // Self-healing lightweight session GC (1% chance, max 120 stale files pruned per tick)
-            if (mt_rand(1, 100) === 1) {
-                $cutoff = time() - 604800; // 7 days retention
-                $sessFiles = @glob($sessionDirectory . '/sess_*');
-                if ($sessFiles) {
-                    $pruned = 0;
-                    foreach ($sessFiles as $sf) {
-                        if ($pruned >= 120) break;
-                        if (@filemtime($sf) < $cutoff) {
-                            @unlink($sf);
-                            $pruned++;
-                        }
+            // FAANG-Grade Zero-Lag Session Janitor (non-blocking streaming tick, max 15ms budget)
+            $janitorPath = __DIR__ . '/services/session_janitor_service.php';
+            if (is_file($janitorPath)) {
+                require_once $janitorPath;
+                if (class_exists('SessionJanitorService')) {
+                    SessionJanitorService::tick($sessionDirectory);
+                    if (mt_rand(1, 100) <= 2) {
+                        SessionJanitorService::rotateLog(__DIR__ . '/../logs/app.log');
                     }
                 }
             }
         }
-        @ini_set('session.gc_maxlifetime', '2592000');
+        @ini_set('session.gc_maxlifetime', '259200');
     }
 }
 
@@ -81,7 +77,7 @@ if (!function_exists('baby_katha_session_cookie_options')) {
     }
 }
 
-if (session_status() === PHP_SESSION_NONE) {
+if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
     baby_katha_initialize_session_storage();
     session_set_cookie_params(baby_katha_session_cookie_options());
     session_start();

@@ -77,7 +77,7 @@ if (!class_exists('OrderValidatorService')) {
             $deviceFp = null;
 
             // Anti-fraud shield evaluation
-            $antiFraudFile = LANDER_ROOT_PATH . '/includes/services/anti_fraud_service.php';
+            $antiFraudFile = __DIR__ . '/anti_fraud_service.php';
             if (file_exists($antiFraudFile) && $phoneDigits !== '') {
                 require_once $antiFraudFile;
                 if (class_exists('AntiFraudService')) {

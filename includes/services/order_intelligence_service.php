@@ -21,81 +21,62 @@ if (!class_exists('OrderIntelligenceService')) {
             $shippingAddress = $input['address'];
 
             try {
-                $fraudHelperPath = LANDER_ROOT_PATH . '/includes/FraudCheckHelper.php';
-                if (file_exists($fraudHelperPath)) {
-                    require_once $fraudHelperPath;
-                    FraudCheckHelper::checkAndSave($phoneDigits, $pdo);
+                require_once __DIR__ . '/trust_score_service.php';
+                if (class_exists('TrustScoreService') && $phoneDigits !== '') {
+                    TrustScoreService::get_or_fetch($phoneDigits, true);
                 }
             } catch (Throwable $e) {}
 
             try {
-                $dupServicePath = LANDER_ROOT_PATH . '/includes/services/duplicate_service.php';
-                if (file_exists($dupServicePath)) {
-                    require_once $dupServicePath;
-                    if (class_exists('DuplicateService')) {
-                        DuplicateService::evaluate_and_tag($pdo, $orderId, $phoneDigits, $customerName, $shippingAddress);
-                    }
+                require_once __DIR__ . '/duplicate_service.php';
+                if (class_exists('DuplicateService')) {
+                    DuplicateService::evaluate_and_tag($pdo, $orderId, $phoneDigits, $customerName, $shippingAddress);
                 }
             } catch (Throwable $e) {}
 
             try {
-                $rtoServicePath = LANDER_ROOT_PATH . '/includes/services/rto_prevention_service.php';
-                if (file_exists($rtoServicePath)) {
-                    require_once $rtoServicePath;
-                    if (class_exists('RtoPreventionService')) {
-                        RtoPreventionService::evaluateOrderRisk($pdo, $orderId, false);
-                    }
+                require_once __DIR__ . '/rto_prevention_service.php';
+                if (class_exists('RtoPreventionService')) {
+                    RtoPreventionService::evaluateOrderRisk($pdo, $orderId, false);
                 }
             } catch (Throwable $e) {}
 
             try {
                 $affCode = trim((string)($post['referral_code'] ?? ($_COOKIE['_kb_affiliate'] ?? '')));
                 if ($affCode !== '') {
-                    $affServicePath = LANDER_ROOT_PATH . '/includes/services/affiliate_partner_service.php';
-                    if (file_exists($affServicePath)) {
-                        require_once $affServicePath;
-                        if (class_exists('AffiliatePartnerService')) {
-                            AffiliatePartnerService::recordOrderAffiliation($pdo, $orderId, $affCode, $total);
-                        }
+                    require_once __DIR__ . '/affiliate_partner_service.php';
+                    if (class_exists('AffiliatePartnerService')) {
+                        AffiliatePartnerService::recordOrderAffiliation($pdo, $orderId, $affCode, $total);
                     }
                 }
             } catch (Throwable $e) {}
 
             try {
-                $abPath = LANDER_ROOT_PATH . '/includes/services/abandoned_cart_service.php';
-                if (file_exists($abPath)) {
-                    require_once $abPath;
-                    if (class_exists('AbandonedCartService')) {
-                        $tStmt = $pdo->prepare('SELECT tenant_id FROM orders WHERE id = ? LIMIT 1');
-                        $tStmt->execute([$orderId]);
-                        $ordTid = (int)$tStmt->fetchColumn() ?: 1;
-                        AbandonedCartService::markAsRecovered($pdo, $phoneDigits, $orderId, $ordTid);
-                    }
+                require_once __DIR__ . '/abandoned_cart_service.php';
+                if (class_exists('AbandonedCartService')) {
+                    $tStmt = $pdo->prepare('SELECT tenant_id FROM orders WHERE id = ? LIMIT 1');
+                    $tStmt->execute([$orderId]);
+                    $ordTid = (int)$tStmt->fetchColumn() ?: 1;
+                    AbandonedCartService::markAsRecovered($pdo, $phoneDigits, $orderId, $ordTid);
                 }
                 $couponUsed = trim((string)($post['coupon_code'] ?? $post['coupon'] ?? ''));
                 $pdo->prepare("UPDATE `spin_wheel_leads` SET `is_redeemed` = 1, `order_id` = ? WHERE (`customer_phone` = ? OR `prize_code` = ?) AND `is_redeemed` = 0 LIMIT 1")->execute([$orderId, $phoneDigits, $couponUsed ?: '___NONE___']);
             } catch (Throwable $e) {}
 
             try {
-                $waServicePath = LANDER_ROOT_PATH . '/includes/services/whatsapp_order_notification_service.php';
-                if (file_exists($waServicePath)) {
-                    require_once $waServicePath;
-                    if (class_exists('WhatsAppOrderNotificationService')) {
-                        $tStmt = $pdo->prepare('SELECT tenant_id FROM orders WHERE id = ? LIMIT 1');
-                        $tStmt->execute([$orderId]);
-                        $ordTid = (int)$tStmt->fetchColumn() ?: 1;
-                        WhatsAppOrderNotificationService::dispatchOrderReceipt($pdo, $orderId, $ordTid);
-                    }
+                require_once __DIR__ . '/whatsapp_order_notification_service.php';
+                if (class_exists('WhatsAppOrderNotificationService')) {
+                    $tStmt = $pdo->prepare('SELECT tenant_id FROM orders WHERE id = ? LIMIT 1');
+                    $tStmt->execute([$orderId]);
+                    $ordTid = (int)$tStmt->fetchColumn() ?: 1;
+                    WhatsAppOrderNotificationService::dispatchOrderReceipt($pdo, $orderId, $ordTid);
                 }
             } catch (Throwable $e) {}
 
             try {
-                $syncPath = LANDER_ROOT_PATH . '/includes/services/sync_webhook_dispatcher.php';
-                if (file_exists($syncPath)) {
-                    require_once $syncPath;
-                    if (class_exists('SyncWebhookDispatcher')) {
-                        SyncWebhookDispatcher::triggerOrder($pdo, 'order.created', $orderId, ['source' => 'storefront_checkout']);
-                    }
+                require_once __DIR__ . '/sync_webhook_dispatcher.php';
+                if (class_exists('SyncWebhookDispatcher')) {
+                    SyncWebhookDispatcher::triggerOrder($pdo, 'order.created', $orderId, ['source' => 'storefront_checkout']);
                 }
             } catch (Throwable $e) {}
         }

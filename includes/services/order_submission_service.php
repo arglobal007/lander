@@ -45,7 +45,7 @@ if (!class_exists('OrderSubmissionService')) {
             } catch (Throwable $e) {}
 
             if (!function_exists('baby_katha_current_tenant_id')) {
-                $resolverPath = LANDER_ROOT_PATH . '/includes/services/tenant_resolver_service.php';
+                $resolverPath = __DIR__ . '/tenant_resolver_service.php';
                 if (file_exists($resolverPath)) require_once $resolverPath;
             }
             $activeHostTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
@@ -166,6 +166,8 @@ if (!class_exists('OrderSubmissionService')) {
                         } catch (Throwable $e) {}
                     }
                 }
+                require_once __DIR__ . '/warehouse_godown_deduction_service.php';
+                WarehouseGodownDeductionService::deductOrderStock($pdo, $orderId, $tenantId, 'OnlineCheckout');
             }
 
             if ($assignedEmployeeId > 0) {
