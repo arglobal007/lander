@@ -29,7 +29,7 @@ function baby_katha_handle_delete_product(PDO $pdo, int $currentTenantId): void
             $deleteStmt->execute(['id' => $productId, 'tenant_id' => $currentTenantId]);
             if ($deleteStmt->rowCount() > 0) {
                 $pdo->commit();
-                require_once __DIR__ . '/../../../../includes/services/fast_transient_cache.php';
+                require_once __DIR__ . '/../../../includes/services/fast_transient_cache.php';
                 FastTransientCache::forget("admin_products_t{$currentTenantId}");
                 FastTransientCache::forget("inventory_kpis_t{$currentTenantId}");
                 baby_katha_set_flash('products', 'Product archived successfully.', 'success');

@@ -9,7 +9,7 @@ declare(strict_types=1);
  * @version 1.0.0 (SemVer 2.0.0)
  */
 
-require_once __DIR__ . '/../../../../includes/services/return_saver_radar_service.php';
+require_once __DIR__ . '/../../../includes/services/return_saver_radar_service.php';
 
 $branchId = (int)($storeInfo['branch_id'] ?? 0);
 $atRiskOrders = ReturnSaverRadarService::getHighRiskOrders($pdo, (int)($employee['tenant_id'] ?? 1), 10, $employeeId, $branchId);

@@ -112,7 +112,7 @@ final class AutonomousSyncWorker
             // Auto-transition historical confirmed/processing orders (> 72h) fulfilled manually to in-transit
             $backlogStmt = $pdo->prepare("UPDATE orders SET 
                 status = 'courier', courier_status = 'in_transit',
-                courier_provider = COALESCE(NULLIF(courier_provider, ''), 'pathao'),
+                courier_provider = CASE WHEN tenant_id = 3 THEN 'steadfast' ELSE COALESCE(NULLIF(courier_provider, ''), 'pathao') END,
                 dispatched_at = COALESCE(dispatched_at, order_date), last_synced_at = NOW()
             WHERE status IN ('processing', 'confirmed', 'pending', 'new')
               AND order_date < DATE_SUB(NOW(), INTERVAL 72 HOUR)

@@ -61,20 +61,20 @@ class CourierSyncService
 
         $cid = trim((string)$ord['consignment_id']);
         $provider = strtolower(trim((string)$ord['courier_provider']));
-        if ($provider === '' || $provider === 'null') {
-            if (str_starts_with($cid, 'DM')) {
-                $provider = 'pathao';
-                try {
-                    $pdo->prepare("UPDATE orders SET courier_provider = 'pathao' WHERE id = ?")->execute([$orderId]);
-                } catch (Throwable $e) {}
-            } elseif (preg_match('/^[0-9A-Z]{8,}$/i', $cid)) {
-                $provider = 'steadfast';
-                try {
-                    $pdo->prepare("UPDATE orders SET courier_provider = 'steadfast' WHERE id = ?")->execute([$orderId]);
-                } catch (Throwable $e) {}
-            }
-        }
         $orderTenantId = !empty($ord['tenant_id']) ? (int)$ord['tenant_id'] : 1;
+
+        if ($provider === '' || $provider === 'null') {
+            if (str_starts_with($cid, 'DM') || str_starts_with($cid, 'PT-')) {
+                $provider = 'pathao';
+            } elseif ($orderTenantId === 3 || preg_match('/^[0-9A-Za-z]{5,}$/', $cid)) {
+                $provider = 'steadfast';
+            } else {
+                $provider = 'pathao';
+            }
+            try {
+                $pdo->prepare("UPDATE orders SET courier_provider = ? WHERE id = ?")->execute([$provider, $orderId]);
+            } catch (Throwable $e) {}
+        }
         $liveStatus = '';
 
         try {
