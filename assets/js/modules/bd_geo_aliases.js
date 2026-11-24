@@ -120,6 +120,7 @@
         'raipura': { dist: 'নরসিংদী', thana: 'রায়পুরা' }, 'madhabdi': { dist: 'নরসিংদী', thana: 'মাধবদী' },
 
         // Jessore, Sylhet & Moulvibazar
+        'bagharpara': { dist: 'যশোর', thana: 'বাঘারপাড়া' }, 'bagarpara': { dist: 'যশোর', thana: 'বাঘারপাড়া' }, 'bogarpara': { dist: 'যশোর', thana: 'বাঘারপাড়া' },
         'jhikargacha': { dist: 'যশোর', thana: 'ঝিকরগাছা' }, 'jessoresadar': { dist: 'যশোর', thana: 'সদর' },
         'sreemongol': { dist: 'মৌলভীবাজার', thana: 'শ্রীমঙ্গল' }, 'srimongol': { dist: 'মৌলভীবাজার', thana: 'শ্রীমঙ্গল' },
         'sreemangal': { dist: 'মৌলভীবাজার', thana: 'শ্রীমঙ্গল' }, 'rajnagar': { dist: 'মৌলভীবাজার', thana: 'রাজনগর' },
@@ -267,7 +268,11 @@
     }
 
     function normStem(s) {
-        return (s || '').normalize('NFC').toLowerCase().replace(/ড[\u09BC]/g, 'ড়').replace(/ঢ[\u09BC]/g, 'ঢ়').replace(/য[\u09BC]/g, 'য়').replace(/[ড়ঢ়]/g, 'র').replace(/[ঁ]/g, '').replace(/য়/g, 'য').replace(/[ীি]/g, 'ি').replace(/[ূু]/g, 'ু').replace(/[ণন]/g, 'ন').replace(/[শষস]/g, 'স').replace(/[ঘগ]/g, 'গ').replace(/[ডদধ]/g, 'দ').replace(/[ােো]/g, '').replace(/[-_.,;:|/\s]/g, '').trim();
+        return (s || '').normalize('NFC').toLowerCase()
+            .replace(/\u09A1\u09BC|\u09A2\u09BC|[ড়ঢ়র]/g, 'র').replace(/\u09AF\u09BC/g, 'য').replace(/[ঁংঃ্ািীুূৃেৈোৌ]/g, '')
+            .replace(/[কখঘ]/g, 'গ').replace(/[ঝয]/g, 'জ').replace(/[ণ]/g, 'ন').replace(/[থধডদ]/g, 'দ')
+            .replace(/[পফভ]/g, 'ব').replace(/[শষ]/g, 'স').replace(/[টঠ]/g, 'ট').replace(/[চছ]/g, 'চ')
+            .replace(/[-_.,;:|/\s]/g, '').trim();
     }
 
     function matchClosestThana(query, thanasList) {
@@ -289,7 +294,6 @@
     }
 
     return {
-        norm, matchPhoneticAlias, matchFuzzyDistrict, matchClosestThana, getAliasesForDistrict,
-        isFalsePositiveThana, RAW_DIST_ALIASES, RAW_THANA_MAP, NORM_DIST_MAP
+        norm, matchPhoneticAlias, getAliasesForDistrict, isFalsePositiveThana, matchFuzzyDistrict, matchClosestThana
     };
 }));
