@@ -23,7 +23,7 @@ if (str_starts_with($providedToken, 'Bearer ')) {
 $isAdmin = isset($_SESSION['admin_logged_in']) || isset($_SESSION['employee_id']);
 $isTokenValid = !empty($providedToken) && hash_equals($config['secret_token'], $providedToken);
 
-if (!$isAdmin && !$isTokenValid && $action !== 'status') {
+if (!$isAdmin && !$isTokenValid) {
     http_response_code(401);
     echo json_encode(['success' => false, 'message' => 'Unauthorized: Valid Bearer token or Admin session required.']);
     exit;

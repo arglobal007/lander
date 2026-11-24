@@ -5,6 +5,19 @@ header('Content-Type: application/json; charset=utf-8');
 require_once __DIR__ . '/../system/bootstrap.php';
 require_once __DIR__ . '/../includes/db.php';
 
+// Security Gate: Admin Session or Secret Key required
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+$isAdmin = !empty($_SESSION['admin_logged_in']) || !empty($_SESSION['user_id']) || !empty($_SESSION['superadmin_logged_in']);
+$cronSecret = defined('CRON_SECRET_TOKEN') ? CRON_SECRET_TOKEN : (!empty($_ENV['CRON_SECRET_TOKEN']) ? $_ENV['CRON_SECRET_TOKEN'] : 'khajurabazar_cron_secret_2026');
+$providedToken = (string)($_SERVER['HTTP_X_SYNC_KEY'] ?? ($_GET['token'] ?? ''));
+if (!$isAdmin && !hash_equals($cronSecret, $providedToken)) {
+    http_response_code(401);
+    echo json_encode(['status' => 'error', 'message' => 'Unauthorized: Admin session or valid secret token required.']);
+    exit;
+}
+
 try {
     $pdo = baby_katha_db();
     baby_katha_products_ensure_size_options_column($pdo);

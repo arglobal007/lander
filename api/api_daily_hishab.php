@@ -12,6 +12,7 @@ declare(strict_types=1);
 header('Content-Type: application/json; charset=utf-8');
 require_once __DIR__ . '/../system/bootstrap.php';
 require_once __DIR__ . '/../includes/services/daily_hishab_service.php';
+require_once __DIR__ . '/../includes/services/marketing_roi_service.php';
 
 // Session identification & dual-guard authentication
 if (session_status() === PHP_SESSION_NONE) {

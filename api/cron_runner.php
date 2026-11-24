@@ -14,12 +14,12 @@ require_once __DIR__ . '/../includes/services/ceo_cockpit_service.php';
 
 // 1. Security Authorization Check
 $cronSecret = defined('CRON_SECRET_TOKEN') ? CRON_SECRET_TOKEN : (!empty($_ENV['CRON_SECRET_TOKEN']) ? $_ENV['CRON_SECRET_TOKEN'] : 'khajurabazar_cron_secret_2026');
-$isCli = (php_sapi_name() === 'cli');
+$isCli = (php_sapi_name() === 'cli' && empty($_SERVER['REMOTE_ADDR']));
 
 if (!$isCli) {
     header('Content-Type: application/json; charset=utf-8');
     $providedToken = (string)($_GET['token'] ?? $_GET['key'] ?? '');
-    if ($providedToken !== $cronSecret) {
+    if (!hash_equals($cronSecret, $providedToken)) {
         http_response_code(403);
         echo json_encode(['success' => false, 'error' => 'Forbidden: Invalid cron secret token.'], JSON_UNESCAPED_UNICODE);
         exit;
@@ -27,36 +27,20 @@ if (!$isCli) {
 }
 
 $pdo = baby_katha_db();
-$results = [
-    'capi_recovery' => null,
-    'courier_sync' => null,
-    'delivery_alerts' => null,
-    'abandoned_carts' => null,
-    'ceo_pulse' => null,
-];
+$results = ['capi_recovery' => null, 'courier_sync' => null, 'delivery_alerts' => null, 'abandoned_carts' => null, 'ceo_pulse' => null];
 
 // 2. Task 1: Meta CAPI Triple Shield Recovery Sweep
 try {
     $capiResult = CapiRecoveryService::syncPendingOrders($pdo, 10);
-    $results['capi_recovery'] = [
-        'status' => 'success',
-        'synced_count' => $capiResult['synced_count'] ?? 0,
-        'remaining_pending' => $capiResult['remaining_pending'] ?? 0,
-    ];
+    $results['capi_recovery'] = ['status' => 'success', 'synced_count' => $capiResult['synced_count'] ?? 0, 'remaining_pending' => $capiResult['remaining_pending'] ?? 0];
 } catch (Throwable $e) {
     $results['capi_recovery'] = ['status' => 'error', 'message' => $e->getMessage()];
 }
 
-// 3. Task 2: Real-time Courier Status & RTO Risk Auto-Sync (High-Throughput Batch: 80 parcels)
+// 3. Task 2: Real-time Courier Status & RTO Risk Auto-Sync (Batch: 80 parcels)
 try {
     $syncStats = CourierSyncService::syncActiveParcels($pdo, 80);
-    $results['courier_sync'] = [
-        'status' => 'success',
-        'synced_count' => $syncStats['synced_count'] ?? 0,
-        'delivered_count' => $syncStats['delivered_count'] ?? 0,
-        'rto_risk_count' => $syncStats['rto_risk_count'] ?? 0,
-        'out_for_delivery' => $syncStats['out_for_delivery'] ?? 0,
-    ];
+    $results['courier_sync'] = ['status' => 'success', 'synced_count' => $syncStats['synced_count'] ?? 0, 'delivered_count' => $syncStats['delivered_count'] ?? 0, 'rto_risk_count' => $syncStats['rto_risk_count'] ?? 0, 'out_for_delivery' => $syncStats['out_for_delivery'] ?? 0];
 } catch (Throwable $e) {
     $results['courier_sync'] = ['status' => 'error', 'message' => $e->getMessage()];
 }
@@ -65,10 +49,7 @@ try {
 try {
     require_once __DIR__ . '/../includes/services/autonomous_sync_worker.php';
     $ingestStats = AutonomousSyncWorker::forceIngestPathaoParcels($pdo, 50);
-    $results['pathao_oms_ingest'] = [
-        'status' => 'success',
-        'processed_count' => $ingestStats['count'] ?? 0,
-    ];
+    $results['pathao_oms_ingest'] = ['status' => 'success', 'processed_count' => $ingestStats['count'] ?? 0];
 } catch (Throwable $e) {
     $results['pathao_oms_ingest'] = ['status' => 'error', 'message' => $e->getMessage()];
 }
@@ -79,18 +60,14 @@ try {
     require_once __DIR__ . '/../includes/services/courier_merchant_snapshot_service.php';
     CourierMerchantSnapshotService::ensureSchema($pdo);
     $warmed = [];
-    $allTenants = [5, 2, 3, 6, 1];
-    foreach ($allTenants as $tId) {
+    foreach ([5, 2, 3, 6, 1] as $tId) {
         $dash = CourierMerchantService::getDashboardData($pdo, $tId);
         if (!empty($dash['success'])) {
             CourierMerchantSnapshotService::saveSnapshot($pdo, $tId, $dash);
             $warmed[] = $tId;
         }
     }
-    $results['courier_merchant_warmup'] = [
-        'status' => 'success',
-        'warmed_tenants' => $warmed,
-    ];
+    $results['courier_merchant_warmup'] = ['status' => 'success', 'warmed_tenants' => $warmed];
 } catch (Throwable $e) {
     $results['courier_merchant_warmup'] = ['status' => 'error', 'message' => $e->getMessage()];
 }
@@ -98,10 +75,7 @@ try {
 // 4. Task 3: Delivery-Day Smart Alert Synchronizer
 try {
     $syncedCount = DeliveryAlertService::syncEligibleOrders($pdo);
-    $results['delivery_alerts'] = [
-        'status' => 'success',
-        'synced_parcels' => $syncedCount,
-    ];
+    $results['delivery_alerts'] = ['status' => 'success', 'synced_parcels' => $syncedCount];
 } catch (Throwable $e) {
     $results['delivery_alerts'] = ['status' => 'error', 'message' => $e->getMessage()];
 }
@@ -109,17 +83,9 @@ try {
 // 4. Task 3: Abandoned Cart Stale Sweep
 try {
     AbandonedCartService::ensureSchema($pdo);
-    $staleStmt = $pdo->prepare(
-        "UPDATE `abandoned_checkouts` 
-         SET `recovery_status` = 'dismissed' 
-         WHERE `recovery_status` = 'abandoned' 
-           AND `created_at` < DATE_SUB(NOW(), INTERVAL 7 DAY)"
-    );
+    $staleStmt = $pdo->prepare("UPDATE `abandoned_checkouts` SET `recovery_status` = 'dismissed' WHERE `recovery_status` = 'abandoned' AND `created_at` < DATE_SUB(NOW(), INTERVAL 7 DAY)");
     $staleStmt->execute();
-    $results['abandoned_carts'] = [
-        'status' => 'success',
-        'stale_cleaned' => $staleStmt->rowCount(),
-    ];
+    $results['abandoned_carts'] = ['status' => 'success', 'stale_cleaned' => $staleStmt->rowCount()];
 } catch (Throwable $e) {
     $results['abandoned_carts'] = ['status' => 'error', 'message' => $e->getMessage()];
 }
@@ -128,12 +94,7 @@ try {
 try {
     require_once __DIR__ . '/../includes/services/abandoned_cart_drip_service.php';
     $dripStats = AbandonedCartDripService::runDripSweep($pdo, 15);
-    $results['abandoned_cart_drip'] = [
-        'status' => 'success',
-        'scanned' => $dripStats['scanned'] ?? 0,
-        'dispatched' => $dripStats['dispatched'] ?? 0,
-        'already_ordered' => $dripStats['already_ordered'] ?? 0,
-    ];
+    $results['abandoned_cart_drip'] = ['status' => 'success', 'scanned' => $dripStats['scanned'] ?? 0, 'dispatched' => $dripStats['dispatched'] ?? 0, 'already_ordered' => $dripStats['already_ordered'] ?? 0];
 } catch (Throwable $e) {
     $results['abandoned_cart_drip'] = ['status' => 'error', 'message' => $e->getMessage()];
 }
@@ -167,12 +128,7 @@ try {
     }
     if (!$hasTodayBackup) {
         $bkRes = PlatformBackupService::createBackup($pdo, 'daily_auto');
-        $results['daily_backup'] = [
-            'status'   => 'success',
-            'filename' => $bkRes['filename'],
-            'size'     => $bkRes['size'],
-            'tables'   => $bkRes['tables'] ?? 0,
-        ];
+        $results['daily_backup'] = ['status' => 'success', 'filename' => $bkRes['filename'], 'size' => $bkRes['size'], 'tables' => $bkRes['tables'] ?? 0];
     } else {
         $results['daily_backup'] = ['status' => 'skipped', 'message' => 'Today snapshot already secured'];
     }
@@ -202,13 +158,7 @@ try {
 }
 
 $elapsed = round((microtime(true) - $start) * 1000, 2);
-
-$response = [
-    'success' => true,
-    'timestamp' => date('Y-m-d H:i:s'),
-    'execution_time_ms' => $elapsed,
-    'tasks' => $results,
-];
+$response = ['success' => true, 'timestamp' => date('Y-m-d H:i:s'), 'execution_time_ms' => $elapsed, 'tasks' => $results];
 
 if ($isCli) {
     echo json_encode($response, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) . PHP_EOL;
