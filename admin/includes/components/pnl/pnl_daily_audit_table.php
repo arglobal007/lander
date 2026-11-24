@@ -284,11 +284,9 @@ declare(strict_types=1);
     </table>
   </div>
 </div>
-
 <script>
 function toggleAuditDrawer(id) {
-  const row = document.getElementById(id);
-  const icon = document.getElementById('icon-' + id);
+  const row = document.getElementById(id), icon = document.getElementById('icon-' + id);
   if (!row) return;
   const isHidden = row.classList.contains('hidden');
   row.classList.toggle('hidden', !isHidden);

@@ -77,7 +77,7 @@ final class OrderExportService
                     $params['export_product_id'] = $productId;
                 }
                 try {
-                    require_once dirname(__DIR__, 3) . '/includes/services/trash_service.php';
+                    require_once dirname(__DIR__, 4) . '/includes/services/trash_service.php';
                     if (TrashService::hasDeletedAtColumn($pdo)) {
                         $clauses[] = 'o.deleted_at IS NULL';
                     }
