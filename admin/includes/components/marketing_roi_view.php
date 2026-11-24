@@ -52,6 +52,11 @@ declare(strict_types=1);
                 <option value="facebook_page">📱 ফেসবুক পেজ</option>
             </select>
 
+            <!-- Daily Hishab Ledger Link -->
+            <a href="daily_hishab.php" class="px-3.5 py-2 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-extrabold shadow-2xs transition flex items-center gap-1.5" title="প্রতিদিনের বিজ্ঞাপন ও অর্ডার খাতা">
+                <i class="fa-solid fa-book-open"></i> দৈনিক খাতা
+            </a>
+
             <!-- New Entry Button -->
             <button type="button" onclick="MarketingRoi.openSpendModal()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold shadow-sm transition flex items-center gap-1.5">
                 <i class="fa-solid fa-plus"></i> কস্টিং এন্ট্রি যোগ করুন
