@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/abandoned_cart_schema.php';
 require_once __DIR__ . '/abandoned_cart_pitch_builder.php';
+require_once __DIR__ . '/abandoned_cart_order_converter.php';
 
 class AbandonedCartService
 {
@@ -179,5 +180,11 @@ class AbandonedCartService
     public static function buildRecoveryPitch(array $cart): string
     {
         return AbandonedCartPitchBuilder::buildRecoveryPitch($cart);
+    }
+
+    public static function convertToOrder(PDO $pdo, int $cartId, ?int $activeTenantId = null, string $actorName = 'Admin', ?int $adminId = null): array
+    {
+        self::ensureSchema($pdo);
+        return AbandonedCartOrderConverter::convertToOrder($pdo, $cartId, $activeTenantId, $actorName, $adminId);
     }
 }

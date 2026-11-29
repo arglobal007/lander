@@ -86,6 +86,18 @@ try {
             echo json_encode(['success' => true, 'pitch' => $pitch], JSON_UNESCAPED_UNICODE);
             break;
 
+        case 'convert_to_order':
+            $id = (int)($payload['id'] ?? 0);
+            if ($id <= 0) {
+                echo json_encode(['success' => false, 'message' => 'ইনভ্যালিড কার্ট আইডি।']);
+                break;
+            }
+            $adminName = $_SESSION['admin_user']['name'] ?? $_SESSION['admin_name'] ?? 'Admin';
+            $adminId = isset($_SESSION['admin_user']['id']) ? (int)$_SESSION['admin_user']['id'] : (isset($_SESSION['admin_id']) ? (int)$_SESSION['admin_id'] : null);
+            $res = AbandonedCartService::convertToOrder($pdo, $id, (int)$activeTenantId, (string)$adminName, $adminId);
+            echo json_encode($res, JSON_UNESCAPED_UNICODE);
+            break;
+
         default:
             echo json_encode(['success' => false, 'message' => 'অজ্ঞাত অ্যাকশন রিকোয়েস্ট।']);
             break;

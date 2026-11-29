@@ -103,9 +103,13 @@ const AbandonedCartsManager = (function () {
                     </td>
                     <td class="p-3.5 text-right">
                         <div class="flex items-center justify-end gap-1.5">
+                            ${c.recovery_status === 'recovered' 
+                                ? `<span class="px-2 py-1 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-[11px] inline-flex items-center gap-1 shrink-0"><i class="fa-solid fa-check"></i> <span>#${c.order_id || 'অর্ডার'}</span></span>`
+                                : `<button onclick="AbandonedCartsManager.convertToOrder(${c.id})" class="px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-slate-950 font-black text-xs shadow-xs transition active:scale-95 flex items-center gap-1 shrink-0" title="১-ক্লিকে নিশ্চিত অর্ডারে রূপান্তর করুন"><i class="fa-solid fa-cart-plus"></i> <span>অর্ডারে রূপান্তর</span></button>`
+                            }
                             <a href="${c.wa_url}" target="_blank" onclick="AbandonedCartsManager.onWhatsAppClick(${c.id})" 
-                               class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition flex items-center gap-1" title="WhatsApp বার্তা পাঠান">
-                                <i class="fa-brands fa-whatsapp"></i> <span>রিকভার</span>
+                               class="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition flex items-center gap-1" title="WhatsApp বার্তা পাঠান">
+                                <i class="fa-brands fa-whatsapp"></i> <span>হোয়াটসঅ্যাপ</span>
                             </a>
                             <button onclick="AbandonedCartsManager.showPitchModal(${JSON.stringify(c).replace(/"/g, '&quot;')})" 
                                     class="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition" title="মেসেজ প্রিভিউ">
@@ -164,9 +168,13 @@ const AbandonedCartsManager = (function () {
                             <option value="recovered" ${c.recovery_status === 'recovered' ? 'selected' : ''}>✓ রিকভার্ড</option>
                             <option value="dismissed" ${c.recovery_status === 'dismissed' ? 'selected' : ''}>✕ বাতিল</option>
                         </select>
+                        ${c.recovery_status === 'recovered'
+                            ? `<span class="flex-1 py-1.5 px-2 bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold text-xs rounded-xl flex items-center justify-center gap-1"><i class="fa-solid fa-check-circle text-emerald-600"></i> <span>#${c.order_id || 'অর্ডার'}</span></span>`
+                            : `<button onclick="AbandonedCartsManager.convertToOrder(${c.id})" class="px-2.5 py-1.5 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-slate-950 font-black text-xs rounded-xl shadow-2xs transition active:scale-95 flex items-center justify-center gap-1 shrink-0"><i class="fa-solid fa-cart-plus"></i> <span>অর্ডারে নিন</span></button>`
+                        }
                         <a href="${c.wa_url}" target="_blank" onclick="AbandonedCartsManager.onWhatsAppClick(${c.id})" 
-                           class="flex-1 py-1.5 px-3 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs rounded-xl shadow-2xs transition active:scale-95 flex items-center justify-center gap-1.5" title="WhatsApp রিকভারি মেসেজ পাঠান">
-                            <i class="fa-brands fa-whatsapp text-sm"></i> <span>WhatsApp রিকভার</span>
+                           class="flex-1 py-1.5 px-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs rounded-xl shadow-2xs transition active:scale-95 flex items-center justify-center gap-1" title="WhatsApp রিকভারি মেসেজ পাঠান">
+                            <i class="fa-brands fa-whatsapp text-sm"></i> <span>হোয়াটসঅ্যাপ</span>
                         </a>
                     </div>
                 </div>`;
@@ -207,6 +215,28 @@ const AbandonedCartsManager = (function () {
         }, 1200);
     }
 
+    async function convertToOrder(id) {
+        const c = allCarts.find(item => item.id == id);
+        const name = c ? (c.customer_name || 'গ্রাহক') : 'এই লিডটি';
+        if (!confirm(`${name}-এর কার্টটি কি সরাসরি নিশ্চিত অর্ডারে রূপান্তর করবেন?`)) return;
+        try {
+            const res = await fetch('api_abandoned_carts.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'convert_to_order', id })
+            });
+            const data = await res.json();
+            if (data.success) {
+                toast(data.message || 'অর্ডারে রূপান্তর সফল হয়েছে!', 'success');
+                await Promise.all([loadMetrics(), loadCarts()]);
+            } else {
+                toast(data.message || 'রূপান্তর ব্যর্থ হয়েছে।', 'error');
+            }
+        } catch {
+            toast('সার্ভার যোগাযোগে ত্রুটি।', 'error');
+        }
+    }
+
     function showPitchModal(c) {
         document.getElementById('pitchModalCustomer').textContent = `${c.customer_name || 'গ্রাহক'} (${c.customer_phone})`;
         document.getElementById('pitchModalText').value = c.pitch_text || '';
@@ -231,5 +261,5 @@ const AbandonedCartsManager = (function () {
     function esc(s) { return String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m])); }
 
     document.addEventListener('DOMContentLoaded', init);
-    return { init, setFilter, handleStatusChange, onWhatsAppClick, showPitchModal, copyPitchText };
+    return { init, setFilter, handleStatusChange, onWhatsAppClick, showPitchModal, copyPitchText, convertToOrder };
 })();
