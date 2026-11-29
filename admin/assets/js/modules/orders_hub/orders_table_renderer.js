@@ -19,14 +19,9 @@
             return statusMap[n] || statusMap['new'] || statusMap['pending'] || { label: n, badge: 'bg-slate-100 text-slate-600 border border-slate-200' };
         },
 
-        getCourierLifecycle(order) {
-            return window.OrdersHub.CourierLifecycleHelper?.getLifecycle ? window.OrdersHub.CourierLifecycleHelper.getLifecycle(order) : { label: order?.status || 'Courier', badge: 'bg-sky-100 text-sky-800 border-sky-300', icon: 'fa-truck-fast', is_pickup_pending: false };
-        },
-
+        getCourierLifecycle(order) { return window.OrdersHub.CourierLifecycleHelper?.getLifecycle ? window.OrdersHub.CourierLifecycleHelper.getLifecycle(order) : { label: order?.status || 'Courier', badge: 'bg-sky-100 text-sky-800 border-sky-300', icon: 'fa-truck-fast', is_pickup_pending: false }; },
         formatTrustBadge(badge, rate, total, delivered, cancelled, guide) {
-            return window.OrdersHub.TrustVerifier?.formatTrustBadge
-                ? window.OrdersHub.TrustVerifier.formatTrustBadge(badge, rate, total, delivered, cancelled, guide)
-                : { className: 'trust-badge inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold border bg-slate-100 text-slate-800 border-slate-300', html: badge, title: '' };
+            return window.OrdersHub.TrustVerifier?.formatTrustBadge ? window.OrdersHub.TrustVerifier.formatTrustBadge(badge, rate, total, delivered, cancelled, guide) : { className: 'trust-badge inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold border bg-slate-100 text-slate-800 border-slate-300', html: badge, title: '' };
         },
 
         buildOrderRow(order, isNew = false) {
@@ -40,6 +35,8 @@
             if (isNew) {
                 row.classList.add('bg-emerald-50/90', 'transition-colors', 'duration-1000');
                 setTimeout(() => row.classList.remove('bg-emerald-50/90'), 4000);
+            } else if (order._isSessionConfirmed) {
+                row.classList.add('bg-emerald-50/80', 'border-l-4', 'border-l-emerald-500');
             }
 
             const fieldMap = [
@@ -49,6 +46,16 @@
                 ['landing_title', (order.landing_title && order.landing_title !== 'Landing Page') ? order.landing_title : 'Storefront Order']
             ];
             fieldMap.forEach(([k, val]) => { const el = clone.querySelector(`[data-field="${k}"]`); if (el) el.textContent = val; });
+
+            if (order._isSessionConfirmed) {
+                const nameNode = clone.querySelector('[data-field="customer_name"]');
+                if (nameNode) {
+                    const b = document.createElement('span');
+                    b.className = 'inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-black bg-emerald-100 text-emerald-800 border border-emerald-300 ml-1.5 shadow-2xs';
+                    b.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600"></i>কনফার্মড <button type="button" onclick="event.stopPropagation(); window.OrdersHub?.dismissRetainedOrder(${order.id})" class="hover:text-emerald-950 ml-0.5" title="লিস্ট থেকে সরান"><i class="fa-solid fa-xmark text-[9px]"></i></button>`;
+                    nameNode.parentNode.appendChild(b);
+                }
+            }
 
             const copyPhoneBtn = clone.querySelector('[data-action="copy_phone"]'), rawPh = String(order.customer_phone || '').replace(/\D+/g, '');
             if (copyPhoneBtn && rawPh) { copyPhoneBtn.classList.remove('hidden'); copyPhoneBtn.onclick = (e) => { e.stopPropagation(); window.copyToClipboard(rawPh, copyPhoneBtn, e); }; }
@@ -258,17 +265,8 @@
             try { if (window.playVipChime) window.playVipChime(); } catch (e) {}
         },
 
-        async fetchTrustScores() {
-            if (window.OrdersHub.TrustVerifier?.fetchTrustScores) {
-                return window.OrdersHub.TrustVerifier.fetchTrustScores();
-            }
-        },
-
-        async recheckSingleTrust(orderId, phone, badgeEl) {
-            if (window.OrdersHub.TrustVerifier?.recheckSingleTrust) {
-                return window.OrdersHub.TrustVerifier.recheckSingleTrust(orderId, phone, badgeEl);
-            }
-        },
+        async fetchTrustScores() { return window.OrdersHub.TrustVerifier?.fetchTrustScores?.(); },
+        async recheckSingleTrust(orderId, phone, badgeEl) { return window.OrdersHub.TrustVerifier?.recheckSingleTrust?.(orderId, phone, badgeEl); },
 
         updateKpis() {
             const { state, elements } = window.OrdersHub;

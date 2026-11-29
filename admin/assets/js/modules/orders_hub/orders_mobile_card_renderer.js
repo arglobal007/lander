@@ -73,7 +73,10 @@
                 if (!order || !order.id) return;
                 try {
                     const card = document.createElement('div');
-                    card.className = 'bg-white p-3.5 rounded-2xl border border-slate-200/90 shadow-2xs space-y-2.5 transition-all hover:shadow-xs';
+                    const isConf = Boolean(order._isSessionConfirmed);
+                    card.className = isConf
+                        ? 'bg-emerald-50/50 p-3.5 rounded-2xl border-l-4 border-l-emerald-500 border border-slate-200/90 shadow-2xs space-y-2.5 transition-all hover:shadow-xs'
+                        : 'bg-white p-3.5 rounded-2xl border border-slate-200/90 shadow-2xs space-y-2.5 transition-all hover:shadow-xs';
                     card.dataset.orderId = order.id;
                     const copyText = (order.copy_text || `${order.customer_name || ''}\n${order.customer_phone || ''}\n${order.clean_address || order.shipping_address || order.address || ''}\n${order.product_summary || ''}\nCOD: ${order.total_amount || ''}`).trim();
                     card.dataset.copy = copyText;
@@ -168,6 +171,7 @@
                         <div class="min-w-0 flex-1">
                             <div class="flex items-center gap-1.5 flex-wrap">
                                 <span class="font-extrabold text-slate-900 text-xs truncate">${order.customer_name || 'নাম নেই'}</span>
+                                ${isConf ? `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded text-[9px] font-black bg-emerald-100 text-emerald-900 border border-emerald-300 shadow-2xs"><i class="fa-solid fa-circle-check text-emerald-600"></i>কনফার্মড</span>` : ''}
                                 ${empBadge}
                                 ${dupeHtml}
                                 ${waHtml}

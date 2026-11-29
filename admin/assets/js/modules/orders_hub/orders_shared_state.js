@@ -55,6 +55,7 @@
                 statusMap,
                 selected: new Set(),
                 crossTenant: bootstrap.cross_tenant || null,
+                retainedOrders: new Map(),
             };
 
             window.OrdersHub.elements = {
@@ -180,4 +181,12 @@
     window.OrdersHub.setOrdersLoading = OrdersSharedState.setOrdersLoading;
     window.OrdersHub.showToast = OrdersSharedState.showToast;
     window.OrdersHub.fetchJSON = OrdersSharedState.fetchJSON;
+    window.OrdersHub.dismissRetainedOrder = function(orderId) {
+        const state = window.OrdersHub?.state;
+        if (state?.retainedOrders) {
+            state.retainedOrders.delete(Number(orderId));
+            state.orders = (state.orders || []).filter(o => Number(o.id) !== Number(orderId));
+            window.OrdersHub.TableRenderer?.renderOrders?.();
+        }
+    };
 })(window);

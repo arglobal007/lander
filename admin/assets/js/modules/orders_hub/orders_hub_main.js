@@ -79,7 +79,23 @@
                 const currentTotal = Number(data?.pagination?.total ?? 0);
                 if (prevOrderTotal !== null && currentTotal > prevOrderTotal && typeof window.playVipSound === 'function') window.playVipSound('order');
                 prevOrderTotal = currentTotal;
-                state.orders = data.orders || [];
+
+                let fetchedOrders = data.orders || [];
+                const curFilter = (state.filters?.status || '').toLowerCase();
+                const isFilteringNew = curFilter === 'new' || curFilter === 'pending';
+
+                if (isFilteringNew && state.retainedOrders && state.retainedOrders.size > 0) {
+                    const fetchedIds = new Set(fetchedOrders.map(o => Number(o.id)));
+                    const retainedList = [];
+                    state.retainedOrders.forEach((ro, rId) => {
+                        if (!fetchedIds.has(rId)) retainedList.push(ro);
+                    });
+                    state.orders = [...retainedList, ...fetchedOrders];
+                } else {
+                    if (!isFilteringNew && state.retainedOrders?.size > 0) state.retainedOrders.clear();
+                    state.orders = fetchedOrders;
+                }
+
                 state.pagination = data.pagination || state.pagination;
                 state.kpis = data.kpis || state.kpis;
                 state.filters.page = state.pagination.page;

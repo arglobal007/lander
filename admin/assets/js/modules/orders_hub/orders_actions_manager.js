@@ -115,8 +115,21 @@
             if (!orderId) return;
             window.OrdersHub.setButtonLoading(triggerButton, true, 'Updating...');
             try {
-                const targetOrder = window.OrdersHub.state?.orders?.find(o => String(o.id) === String(orderId));
-                if (targetOrder) targetOrder.status = status;
+                const state = window.OrdersHub.state;
+                const targetOrder = state?.orders?.find(o => String(o.id) === String(orderId));
+                if (targetOrder) {
+                    targetOrder.status = status;
+                    const curFilter = (state?.filters?.status || '').toLowerCase();
+                    if (curFilter === 'new' || curFilter === 'pending') {
+                        state.retainedOrders = state.retainedOrders || new Map();
+                        state.retainedOrders.set(Number(orderId), {
+                            ...targetOrder,
+                            status: status,
+                            _isSessionConfirmed: true,
+                            _confirmedAt: Date.now()
+                        });
+                    }
+                }
                 await window.OrdersHub.fetchJSON({ action: 'status', order_id: Number(orderId), status });
                 window.OrdersHub.showToast('Status updated.', 'success');
                 window.OrderSyncBus?.broadcast('order_status_changed', { orderId, status, source: 'orders_hub' });
@@ -136,6 +149,14 @@
             const orderIds = Array.from(state.selected).map(Number);
             window.OrdersHub.setButtonLoading(triggerButton, true, 'Updating...');
             try {
+                const curFilter = (state?.filters?.status || '').toLowerCase();
+                if (curFilter === 'new' || curFilter === 'pending') {
+                    state.retainedOrders = state.retainedOrders || new Map();
+                    orderIds.forEach(id => {
+                        const o = state.orders.find(ord => Number(ord.id) === Number(id));
+                        if (o) state.retainedOrders.set(Number(id), { ...o, status, _isSessionConfirmed: true, _confirmedAt: Date.now() });
+                    });
+                }
                 await window.OrdersHub.fetchJSON({ action: 'bulk_status', order_ids: orderIds, status });
                 window.OrdersHub.showToast('Bulk status update complete.', 'success');
                 state.selected.clear();
