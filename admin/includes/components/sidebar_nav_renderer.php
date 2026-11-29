@@ -58,7 +58,7 @@ if (!function_exists('render_sidebar_nav_group')) {
                         $searchItem = mb_strtolower($link['label'] . ' ' . $groupLabel . ' ' . ($link['href'] ?? ''), 'UTF-8');
                     ?>
                     <li data-search="<?= htmlspecialchars($searchItem, ENT_QUOTES, 'UTF-8') ?>" x-show="!<?= $searchVar ?> || $el.dataset.search.includes(<?= $searchVar ?>.toLowerCase().trim())">
-                        <a href="<?= htmlspecialchars($link['href']) ?>" <?php if (!empty($link['target'])): ?>target="<?= htmlspecialchars($link['target']) ?>" rel="noopener"<?php endif; ?> class="group flex items-center justify-between px-2.5 py-1.5 rounded-xl transition-all duration-150 <?= $isActive ? $actCls : $inactCls ?>">
+                        <a href="<?= htmlspecialchars($link['href']) ?>" <?php if (!empty($link['target'])): ?>target="<?= htmlspecialchars($link['target']) ?>" rel="noopener"<?php endif; ?> <?= !empty($link['extra_attrs']) ? $link['extra_attrs'] : '' ?> class="group flex items-center justify-between px-2.5 py-1.5 rounded-xl transition-all duration-150 <?= $isActive ? $actCls : $inactCls ?>">
                             <div class="flex items-center gap-2 min-w-0">
                                 <span class="w-6.5 h-6.5 rounded-lg flex items-center justify-center text-xs shrink-0 shadow-xs ring-1 ring-black/5 group-hover:scale-110 transition-transform duration-150 <?= $isActive ? 'bg-white/25 text-white border border-white/40' : ($link['box'] ?? 'bg-slate-100 text-slate-500 border border-slate-200/60') ?>">
                                     <i class="<?= htmlspecialchars($link['icon']) ?> text-[11px]"></i>

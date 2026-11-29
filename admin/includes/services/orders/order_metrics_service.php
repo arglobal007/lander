@@ -15,6 +15,8 @@ if (!function_exists('lander_orders_fetch_metrics')) {
     {
         $metricsFilters = $filters;
         $metricsFilters['status'] = 'all';
+        $metricsFilters['start_date'] = null;
+        $metricsFilters['end_date'] = null;
         $metricsParams = [];
         $metricsWhere = lander_orders_build_where_clause($metricsFilters, $scope, $metricsParams);
 
@@ -28,22 +30,13 @@ if (!function_exists('lander_orders_fetch_metrics')) {
         $dtEnd->setTimezone($utcTz);
         $metricTodayEnd = $dtEnd->format('Y-m-d H:i:s');
 
-        $hasDateFilter = !empty($filters['start_date']) || !empty($filters['end_date']);
+        $metricsParams['metric_today_start'] = $metricTodayStart;
+        $metricsParams['metric_today_end'] = $metricTodayEnd;
+        $metricsParams['metric_cancel_today_start'] = $metricTodayStart;
+        $metricsParams['metric_cancel_today_end'] = $metricTodayEnd;
 
-        if (!$hasDateFilter) {
-            $metricsParams['metric_today_start'] = $metricTodayStart;
-            $metricsParams['metric_today_end'] = $metricTodayEnd;
-            $metricsParams['metric_cancel_today_start'] = $metricTodayStart;
-            $metricsParams['metric_cancel_today_end'] = $metricTodayEnd;
-        }
-
-        $todaysNewExpr = $hasDateFilter 
-            ? "COUNT(DISTINCT CASE WHEN LOWER(o.status) IN ('pending', 'new') THEN o.id END)"
-            : "COUNT(DISTINCT CASE WHEN LOWER(o.status) IN ('pending', 'new') AND o.order_date >= :metric_today_start AND o.order_date <= :metric_today_end THEN o.id END)";
-
-        $cancelledTodayExpr = $hasDateFilter
-            ? "COUNT(DISTINCT CASE WHEN LOWER(o.status) = 'canceled' THEN o.id END)"
-            : "COUNT(DISTINCT CASE WHEN LOWER(o.status) = 'canceled' AND o.order_date >= :metric_cancel_today_start AND o.order_date <= :metric_cancel_today_end THEN o.id END)";
+        $todaysNewExpr = "COUNT(DISTINCT CASE WHEN LOWER(o.status) IN ('pending', 'new') AND o.order_date >= :metric_today_start AND o.order_date <= :metric_today_end THEN o.id END)";
+        $cancelledTodayExpr = "COUNT(DISTINCT CASE WHEN LOWER(o.status) IN ('canceled', 'cancelled') AND o.order_date >= :metric_cancel_today_start AND o.order_date <= :metric_cancel_today_end THEN o.id END)";
 
         $sql = <<<SQL
 SELECT
@@ -59,7 +52,7 @@ SELECT
     COUNT(DISTINCT CASE WHEN LOWER(o.status) = 'returned' THEN o.id END) AS returned
 FROM orders AS o
 LEFT JOIN landing_pages AS lp ON lp.id = o.source_landing_page_id
-LEFT JOIN landing_pages AS lp_fallback ON (o.source_landing_page_id IS NULL AND lp_fallback.filename = o.source_filename AND lp_fallback.tenant_id = o.tenant_id)
+LEFT JOIN landing_pages AS lp_fallback ON ((o.source_landing_page_id IS NULL OR o.source_landing_page_id = 0) AND lp_fallback.filename = o.source_filename AND lp_fallback.tenant_id = o.tenant_id)
 {$metricsWhere}
 SQL;
 

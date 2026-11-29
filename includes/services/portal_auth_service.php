@@ -193,13 +193,15 @@ if (!function_exists('baby_katha_current_employee')) {
 
         $admin = baby_katha_current_admin();
         if ($admin !== null) {
+            $actTid = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 0;
+            if ($actTid <= 0) { $actTid = (int)($admin['tenant_id'] ?? ($_SESSION['active_tenant_id'] ?? 1)); }
             return [
                 'id' => (int)($admin['id'] ?? 1),
                 'name' => (string)($admin['name'] ?? 'Administrator'),
                 'email' => (string)($admin['email'] ?? 'admin@system.local'),
                 'phone' => '',
                 'avatar' => (string)($admin['avatar'] ?? ''),
-                'tenant_id' => (int)($admin['tenant_id'] ?? 1),
+                'tenant_id' => $actTid > 0 ? $actTid : 1,
                 'role_id' => 99,
                 'role' => 'admin',
                 'role_name' => 'Administrator',

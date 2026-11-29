@@ -25,7 +25,7 @@ if (!function_exists('lander_orders_fetch_orders')) {
         $params = [];
         $where = lander_orders_build_where_clause($filters, $scope, $params);
 
-        $countSql = "SELECT COUNT(DISTINCT o.id) AS total FROM orders AS o LEFT JOIN landing_pages AS lp ON lp.id = o.source_landing_page_id LEFT JOIN landing_pages AS lp_fallback ON (o.source_landing_page_id IS NULL AND lp_fallback.filename = o.source_filename AND lp_fallback.tenant_id = o.tenant_id) {$where}";
+        $countSql = "SELECT COUNT(DISTINCT o.id) AS total FROM orders AS o LEFT JOIN landing_pages AS lp ON lp.id = o.source_landing_page_id LEFT JOIN landing_pages AS lp_fallback ON ((o.source_landing_page_id IS NULL OR o.source_landing_page_id = 0) AND lp_fallback.filename = o.source_filename AND lp_fallback.tenant_id = o.tenant_id) {$where}";
         $countStmt = $pdo->prepare($countSql);
         foreach ($params as $key => $value) {
             $countStmt->bindValue(':' . $key, $value);
@@ -54,9 +54,9 @@ if (!function_exists('lander_orders_fetch_orders')) {
 SELECT o.id
 FROM orders AS o
 LEFT JOIN landing_pages AS lp ON lp.id = o.source_landing_page_id
-LEFT JOIN landing_pages AS lp_fallback ON (o.source_landing_page_id IS NULL AND lp_fallback.filename = o.source_filename AND lp_fallback.tenant_id = o.tenant_id)
+LEFT JOIN landing_pages AS lp_fallback ON ((o.source_landing_page_id IS NULL OR o.source_landing_page_id = 0) AND lp_fallback.filename = o.source_filename AND lp_fallback.tenant_id = o.tenant_id)
 {$where}
-ORDER BY o.order_date DESC
+ORDER BY CASE WHEN LOWER(o.status) IN ('pending', 'new') THEN 0 ELSE 1 END ASC, o.order_date DESC
 LIMIT :limit OFFSET :offset
 SQL;
         $idStmt = $pdo->prepare($idSql);
@@ -107,27 +107,36 @@ SELECT
     COALESCE(
         NULLIF(GROUP_CONCAT(DISTINCT e_oa.name ORDER BY e_oa.name SEPARATOR ', '), ''),
         NULLIF(e_direct.name, ''),
+        NULLIF(e_conf.name, ''),
         NULLIF(GROUP_CONCAT(DISTINCT e.name ORDER BY e.name SEPARATOR ', '), ''),
         ''
     ) AS assigned_employees,
     COALESCE(
         NULLIF(GROUP_CONCAT(DISTINCT e_oa.id SEPARATOR ','), ''),
         NULLIF(CAST(o.assigned_employee_id AS CHAR), ''),
+        NULLIF(CAST(o.confirmed_by_employee_id AS CHAR), ''),
         ''
-    ) AS assigned_employee_ids
+    ) AS assigned_employee_ids,
+    COALESCE(
+        NULLIF(e_direct.phone, ''),
+        NULLIF(e_conf.phone, ''),
+        NULLIF(e_oa.phone, ''),
+        ''
+    ) AS assigned_employee_phone
 FROM orders AS o
 LEFT JOIN landing_pages AS lp ON lp.id = o.source_landing_page_id
-LEFT JOIN landing_pages AS lp_fallback ON (o.source_landing_page_id IS NULL AND lp_fallback.filename = o.source_filename AND lp_fallback.tenant_id = o.tenant_id)
+LEFT JOIN landing_pages AS lp_fallback ON ((o.source_landing_page_id IS NULL OR o.source_landing_page_id = 0) AND lp_fallback.filename = o.source_filename AND lp_fallback.tenant_id = o.tenant_id)
 LEFT JOIN landing_page_assignments AS lpa ON lpa.landing_page_id = COALESCE(lp.id, lp_fallback.id)
 LEFT JOIN employees AS e ON e.id = lpa.employee_id AND (e.tenant_id = o.tenant_id OR (COALESCE(o.tenant_id, 1) = 1 AND COALESCE(e.tenant_id, 1) = 1))
 LEFT JOIN employees AS e_direct ON e_direct.id = o.assigned_employee_id AND (e_direct.tenant_id = o.tenant_id OR (COALESCE(o.tenant_id, 1) = 1 AND COALESCE(e_direct.tenant_id, 1) = 1))
+LEFT JOIN employees AS e_conf ON e_conf.id = o.confirmed_by_employee_id AND (e_conf.tenant_id = o.tenant_id OR (COALESCE(o.tenant_id, 1) = 1 AND COALESCE(e_conf.tenant_id, 1) = 1))
 LEFT JOIN order_assignments AS oa ON oa.order_id = o.id
 LEFT JOIN employees AS e_oa ON e_oa.id = oa.employee_id AND (e_oa.tenant_id = o.tenant_id OR (COALESCE(o.tenant_id, 1) = 1 AND COALESCE(e_oa.tenant_id, 1) = 1))
 LEFT JOIN order_items AS oi ON oi.order_id = o.id
 LEFT JOIN products AS p ON p.id = oi.product_id
 WHERE o.id IN ({$inPlaceholders})
 GROUP BY o.id
-ORDER BY o.order_date DESC
+ORDER BY CASE WHEN LOWER(o.status) IN ('pending', 'new') THEN 0 ELSE 1 END ASC, o.order_date DESC
 SQL;
             require_once __DIR__ . '/order_assignment_service.php';
             OrderAssignmentService::ensureTableExists($pdo);

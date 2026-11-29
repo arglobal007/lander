@@ -46,17 +46,29 @@ declare(strict_types=1);
                 অর্ডারগুলো ডাটাবেজে ও কুরিয়ার কিউতে সফলভাবে সংরক্ষিত হয়েছে। এখনই ওয়্যারহাউজের জন্য পার্সেল স্টিকার প্রিন্ট দিন।
             </p>
 
-            <!-- Actions Grid: 16-Up & 24-Up Instant Print -->
+            <!-- Actions Grid: 24-Up (Default Primary) & 16-Up Instant Print -->
             <div class="space-y-2 pt-2">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <a id="successPrint16Btn" href="#" target="_blank" class="py-3 px-3 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-black text-xs flex items-center justify-center gap-2 shadow-md shadow-orange-500/25 transition active:scale-97">
+                    <a id="successPrint24Btn" href="#" target="_blank" class="py-3 px-3 rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-700 hover:to-teal-800 text-white font-black text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/30 transition active:scale-97">
                         <i class="fa-solid fa-print"></i>
-                        <span>🖨️ ১৬-পিস স্টিকার (৪×৪)</span>
+                        <span>🖨️ ২৪-পিস স্টিকার (ডিফল্ট)</span>
                     </a>
-                    <a id="successPrint24Btn" href="#" target="_blank" class="py-3 px-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-black text-xs flex items-center justify-center gap-2 shadow-md shadow-emerald-600/25 transition active:scale-97">
+                    <a id="successPrint16Btn" href="#" target="_blank" class="py-3 px-3 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 font-bold text-xs flex items-center justify-center gap-2 border border-slate-300 dark:border-slate-700 transition active:scale-97">
                         <i class="fa-solid fa-file-lines"></i>
-                        <span>🖨️ ২৪-পিস সাশ্রয়ী (৩×৮)</span>
+                        <span>১৬-পিস স্টিকার (৪×৪)</span>
                     </a>
+                </div>
+
+                <!-- One-Click WhatsApp Packaging Copy & CSV Export -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <button type="button" onclick="BulkOrdersSubmitter.copySuccessOrdersWhatsApp()" class="py-2.5 px-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-700 hover:bg-emerald-100 text-emerald-800 dark:text-emerald-200 font-bold text-xs flex items-center justify-center gap-2 transition active:scale-97 cursor-pointer">
+                        <i class="fa-brands fa-whatsapp text-emerald-600 text-sm"></i>
+                        <span>📋 কোডসহ WhatsApp কপি</span>
+                    </button>
+                    <button type="button" onclick="BulkOrdersSubmitter.exportSuccessOrdersCsv()" class="py-2.5 px-3 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-300 dark:border-blue-700 hover:bg-blue-100 text-blue-800 dark:text-blue-200 font-bold text-xs flex items-center justify-center gap-2 transition active:scale-97 cursor-pointer">
+                        <i class="fa-solid fa-file-csv text-blue-600 text-sm"></i>
+                        <span>📊 প্যাকার CSV ডাউনলোড</span>
+                    </button>
                 </div>
 
                 <div class="grid grid-cols-3 gap-2">

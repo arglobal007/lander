@@ -29,6 +29,16 @@ if (!function_exists('lander_orders_update_status')) {
             throw new RuntimeException("অর্ডার {$ordNum} ইতিমধ্যে {$cProv}-এ পুশ করা হয়েছে! এর স্ট্যাটাস ম্যানুয়ালি পরিবর্তন করা যাবে না।");
         }
 
+        if ($status === 'courier') {
+            $chkConsign = $pdo->prepare("SELECT order_number FROM orders WHERE id IN ($ph) AND (consignment_id IS NULL OR consignment_id = '' OR consignment_id = '0')");
+            $chkConsign->execute($orderIds);
+            $unconsigned = $chkConsign->fetchAll(PDO::FETCH_COLUMN);
+            if (!empty($unconsigned)) {
+                $sample = implode(', ', array_slice($unconsigned, 0, 3));
+                throw new RuntimeException("অর্ডার ({$sample}) এখনো কুরিয়ারে বুকিং করা হয়নি! সরাসরি 'In-Transit/কুরিয়ার' স্ট্যাটাস দেওয়া নিষিদ্ধ। দয়া করে 'কুরিয়ারে পাঠান' বাটনে ক্লিক করে বুকিং সম্পন্ন করুন।");
+            }
+        }
+
         $tenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : null;
         $tenantSql = ''; $params = array_merge([$status], $orderIds);
         if ($tenantId !== null && $tenantId > 0) {
@@ -47,6 +57,32 @@ if (!function_exists('lander_orders_update_status')) {
 
         $stmt = $pdo->prepare("UPDATE orders SET status = ? WHERE id IN ($ph) {$tenantSql}");
         $stmt->execute($params);
+
+        $isProcessing = in_array($status, ['processing', 'confirmed', 'courier', 'delivered'], true);
+        if ($isProcessing) {
+            try {
+                $pdo->query("UPDATE orders o
+                    JOIN business_branches b ON b.tenant_id = o.tenant_id AND b.is_default = 1 AND b.is_active = 1
+                    SET o.branch_id = b.id, o.courier_store_id = b.pathao_store_id, o.branch_code = b.branch_code
+                    WHERE o.id IN ($ph) AND (o.branch_id IS NULL OR o.branch_id = 0)");
+            } catch (Throwable) {}
+        }
+
+        $deductServicePath = dirname(__DIR__, 4) . '/includes/services/warehouse_godown_deduction_service.php';
+        if (file_exists($deductServicePath)) {
+            require_once $deductServicePath;
+            $isCancelled = in_array($status, ['canceled', 'cancelled', 'returned'], true);
+            $isProcessing = in_array($status, ['processing', 'confirmed', 'courier', 'delivered'], true);
+            foreach ($orderIds as $oid) {
+                try {
+                    if ($isCancelled) {
+                        WarehouseGodownDeductionService::restockOrderStock($pdo, (int)$oid, $tenantId, 'AdminStatusChange');
+                    } elseif ($isProcessing) {
+                        WarehouseGodownDeductionService::deductOrderStock($pdo, (int)$oid, $tenantId, 'AdminStatusChange');
+                    }
+                } catch (Throwable) {}
+            }
+        }
 
         $affPath = dirname(__DIR__, 4) . '/includes/services/affiliate_partner_service.php';
         if (file_exists($affPath)) {

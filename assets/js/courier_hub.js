@@ -5,7 +5,7 @@
  * @version 3.820.0
  */
 const CourierHub = (() => {
-    let activeTab = 'dispatch_queue', parcels = [], logs = [], selectedIds = new Set(), debounceTimer = null, statusFilter = 'confirmed', dateFilter = '', startDate = '', endDate = '', rtoRiskFilter = false, cohortFilter = 'all', geoZoneFilter = 'all', limitCount = 150, unprintedOnly = false;
+    let activeTab = 'dispatch_queue', parcels = (Array.isArray(window.__INITIAL_COURIER_DATA__?.parcels) ? window.__INITIAL_COURIER_DATA__.parcels : []), logs = [], selectedIds = new Set(), debounceTimer = null, statusFilter = 'confirmed', dateFilter = '', startDate = '', endDate = '', rtoRiskFilter = false, cohortFilter = 'all', geoZoneFilter = 'all', limitCount = 2000, unprintedOnly = false;
     const cache = new Map(), fmt = (n) => Number(n || 0).toLocaleString('en-IN'), esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const getCacheKey = (t, st, d, sD, eD, rto, prov, br, q, coh, geo, lim) => `${t}|${st}|${d}|${sD}|${eD}|${rto}|${prov}|${br}|${q}|${coh}|${geo}|${lim}`;
 
@@ -71,7 +71,6 @@ const CourierHub = (() => {
     }
 
     function getDisplayList() {
-        if (!parcels.length && window.__INITIAL_COURIER_DATA__?.parcels?.length) parcels = window.__INITIAL_COURIER_DATA__.parcels;
         let dl = window.CourierHubQuickFilters ? window.CourierHubQuickFilters.filter(parcels) : (window.CourierHubBreakdown ? window.CourierHubBreakdown.filterParcels(parcels) : parcels);
         return unprintedOnly ? dl.filter(p => !p.label_printed_at) : dl;
     }
@@ -184,13 +183,16 @@ const CourierHub = (() => {
             alert(`⚠️ গোডাউন নিরাপত্তা সতর্কতা: সিলেক্ট করা ${unconf.length}টি অর্ডার এখনো কনফার্ম হয়নি।`);
             ids = ids.filter(id => !unconf.includes(id)); if (!ids.length) return;
         }
-        const banner = document.getElementById('hub-progress-banner'); banner?.classList.remove('hidden');
         try {
-            const res = await fetch('api_courier_hub.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'push_bulk', order_ids: ids, provider, extra }) });
-            const data = await res.json();
+            const data = window.CourierBatchDispatcher 
+                ? await window.CourierBatchDispatcher.pushInBatches(ids, provider, extra)
+                : await (async () => {
+                    const res = await fetch('api_courier_hub.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'push_bulk', order_ids: ids, provider, extra }) });
+                    return await res.json();
+                })();
             alert(data.message || 'বুকিং সম্পন্ন'); cache.clear(); window.OrderSyncBus?.broadcast('courier_pushed', { ids, provider }); await reload(true);
             if (data.success && data.results?.length) window.CourierInstantManifestModal?.show(data.results, provider);
-        } catch (e) { alert('Error: ' + e.message); } finally { banner?.classList.add('hidden'); }
+        } catch (e) { alert('ত্রুটি: ' + e.message); }
     }
 
     async function attachCid(orderId) {
@@ -226,24 +228,21 @@ const CourierHub = (() => {
         });
         const lbl = groupLabel ? `"${groupLabel}"-এর ` : '';
         if (!confirm(`⚡ [স্মার্ট অটো-রাউট বুকিং]\n\n${lbl}মোট ${unbooked.length}টি পার্সেল অটো-স্প্লিট বুকিং হবে:\n• ঢাকা সিটি (${dhakaIds.length}টি) ➔ পাঠাও (Pathao)\n• ঢাকার বাইরে (${outsideIds.length}টি) ➔ স্টিডফাস্ট (Steadfast)\n\nএখনই বুকিং শুরু করতে চান?`)) return;
-        const banner = document.getElementById('hub-progress-banner'), progressText = document.getElementById('hub-progress-text');
-        banner?.classList.remove('hidden');
         let ok = 0, failed = 0;
         const storeId = Number(document.getElementById('hub-global-pathao-store')?.value || document.getElementById('hub-pathao-store')?.value || 0);
-        const postPush = async (ids, prov, msg) => {
-            if (!ids.length) return;
-            if (progressText) progressText.innerHTML = msg;
-            const extra = (prov === 'pathao' && storeId > 0) ? { store_id: storeId } : {};
-            const res = await fetch('api_courier_hub.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'push_bulk', order_ids: ids, provider: prov, extra }) });
-            const d = await res.json();
-            ok += (d.ok || 0); failed += (d.failed || 0);
-        };
         try {
-            await postPush(dhakaIds, 'pathao', `<i class="fa-solid fa-motorcycle mr-1.5"></i> ঢাকা (${dhakaIds.length}টি) Pathao-তে বুকিং হচ্ছে...`);
-            await postPush(outsideIds, 'steadfast', `<i class="fa-solid fa-truck-fast mr-1.5"></i> ঢাকার বাইরে (${outsideIds.length}টি) Steadfast-এ বুকিং হচ্ছে...`);
+            if (dhakaIds.length) {
+                const extra = storeId > 0 ? { store_id: storeId } : {};
+                const r = window.CourierBatchDispatcher ? await window.CourierBatchDispatcher.pushInBatches(dhakaIds, 'pathao', extra) : null;
+                if (r) { ok += (r.ok || 0); failed += (r.failed || 0); }
+            }
+            if (outsideIds.length) {
+                const r = window.CourierBatchDispatcher ? await window.CourierBatchDispatcher.pushInBatches(outsideIds, 'steadfast', {}) : null;
+                if (r) { ok += (r.ok || 0); failed += (r.failed || 0); }
+            }
             alert(`🎉 অটো-রাউট সম্পন্ন!\n• সফল: ${ok}টি\n• ব্যর্থ: ${failed}টি`);
             cache.clear(); await reload(true);
-        } catch (err) { alert('অটো-রাউটে ত্রুটি: ' + err.message); } finally { banner?.classList.add('hidden'); }
+        } catch (err) { alert('অটো-রাউটে ত্রুটি: ' + err.message); }
     }
 
     const getEffectiveList = () => {
@@ -255,7 +254,7 @@ const CourierHub = (() => {
         const initData = window.__INITIAL_COURIER_DATA__;
         if (initData && Array.isArray(initData.parcels) && initData.parcels.length) {
             parcels = initData.parcels;
-            const initKey = getCacheKey('dispatch_queue', 'confirmed', '', '', '', false, 'all', '', '', 'all', 'all', 150);
+            const initKey = getCacheKey('dispatch_queue', 'confirmed', '', '', '', false, 'all', '', '', 'all', 'all', 2000);
             cache.set(initKey, { parcels, logs: [], summary: initData.summary || {} });
             renderSummary(initData.summary || {});
             window.CourierHubQuickFilters?.sync(parcels);
@@ -273,7 +272,7 @@ const CourierHub = (() => {
         reload: (f) => reload(f), debouncedReload, switchTab, filterByProvider, toggleRow, toggleAll, clearSelection, selectZoneVisible, toggleUnprintedFilter,
         renderTable, updateSelectionSummary, getDisplayList, getEffectiveList, pushSingle, pushSelected, pushSpecificOrders, pushSmartAutoRoute, attachCid, syncSelectedStatus,
         setStatusFilter, setDateFilter, toggleCustomDate, applyCustomDate, toggleRtoRiskFilter,
-        setLimit: (l) => { limitCount = Number(l) || 150; reload(true); }, setCohortFilter: (c) => { cohortFilter = c; reload(true); }, setGeoZoneFilter: (g) => { geoZoneFilter = g; reload(true); },
+        setLimit: (l) => { limitCount = Number(l) || 2000; reload(true); }, setCohortFilter: (c) => { cohortFilter = c; reload(true); }, setGeoZoneFilter: (g) => { geoZoneFilter = g; reload(true); },
         printLabels: (layout = '15') => {
             const list = getEffectiveList(); if (!list.length) return alert('প্রিন্ট করার জন্য পার্সেল সিলেক্ট করুন!');
             const ids = list.map(p => Number(p.id)); CourierHubHelpers.printLabels(list, layout);

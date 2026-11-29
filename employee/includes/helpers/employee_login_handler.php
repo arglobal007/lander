@@ -19,8 +19,14 @@ function process_employee_login(string $csrfToken, string $sessionKey): array
     $submittedEmail = trim((string)($_POST['email'] ?? ''));
     $submittedPassword = (string)($_POST['password'] ?? '');
     $submittedToken = (string)($_POST['csrf_token'] ?? '');
+    $prevToken = (string)($_SESSION['employee_login_csrf_prev'] ?? '');
 
-    if ($submittedToken === '' || !hash_equals($csrfToken, $submittedToken)) {
+    $validCsrf = ($submittedToken !== '') && (
+        hash_equals($csrfToken, $submittedToken) ||
+        ($prevToken !== '' && hash_equals($prevToken, $submittedToken))
+    );
+
+    if (!$validCsrf) {
         return ['error_message' => 'নিরাপত্তা যাচাই ব্যর্থ হয়েছে। আবার চেষ্টা করুন।', 'submitted_email' => $submittedEmail];
     }
 
@@ -31,14 +37,18 @@ function process_employee_login(string $csrfToken, string $sessionKey): array
     try {
         $pdo = baby_katha_db();
         $activeHostTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
-        if ($activeHostTenantId > 1) {
-            $stmt = $pdo->prepare('SELECT id, name, email, phone, password_hash, role_id, role_key, tenant_id, is_active, is_partner, profit_share_pct, pathao_store_id, branch_id, parent_employee_id, monthly_salary, mb_allowance FROM employees WHERE email = :email AND tenant_id = :host_tid LIMIT 1');
-            $stmt->execute(['email' => $submittedEmail, 'host_tid' => $activeHostTenantId]);
-        } else {
-            $stmt = $pdo->prepare('SELECT id, name, email, phone, password_hash, role_id, role_key, tenant_id, is_active, is_partner, profit_share_pct, pathao_store_id, branch_id, parent_employee_id, monthly_salary, mb_allowance FROM employees WHERE email = :email ORDER BY (tenant_id = 1) DESC, id ASC LIMIT 1');
-            $stmt->execute(['email' => $submittedEmail]);
-        }
+        
+        // Priority 1: Match within active host tenant
+        $stmt = $pdo->prepare('SELECT id, name, email, phone, password_hash, role_id, role_key, tenant_id, is_active, is_partner, profit_share_pct, pathao_store_id, branch_id, parent_employee_id, monthly_salary, mb_allowance FROM employees WHERE email = :email AND tenant_id = :host_tid LIMIT 1');
+        $stmt->execute(['email' => $submittedEmail, 'host_tid' => $activeHostTenantId]);
         $employee = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        // Priority 2: Universal Fallback across all tenants (allows employees to log in seamlessly from any domain/PWA)
+        if (!$employee) {
+            $stmtAll = $pdo->prepare('SELECT id, name, email, phone, password_hash, role_id, role_key, tenant_id, is_active, is_partner, profit_share_pct, pathao_store_id, branch_id, parent_employee_id, monthly_salary, mb_allowance FROM employees WHERE email = :email ORDER BY (is_active = 1) DESC, id ASC LIMIT 1');
+            $stmtAll->execute(['email' => $submittedEmail]);
+            $employee = $stmtAll->fetch(PDO::FETCH_ASSOC);
+        }
 
         $isAuthenticated = ($employee !== false && !empty($employee['password_hash']) && password_verify($submittedPassword, (string)$employee['password_hash']) && (int)($employee['is_active'] ?? 0) === 1);
 
@@ -98,7 +108,7 @@ function process_employee_login(string $csrfToken, string $sessionKey): array
         ];
         $_SESSION['active_tenant_id'] = (int)($employee['tenant_id'] ?? 1);
 
-        unset($_SESSION['employee_login_csrf']);
+        unset($_SESSION['employee_login_csrf'], $_SESSION['employee_login_csrf_prev']);
         if ($isPartner) {
             lander_redirect('employee/partner_pnl.php');
         } else {

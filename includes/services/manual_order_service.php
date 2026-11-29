@@ -38,8 +38,8 @@ class ManualOrderService
             } catch (Throwable) {}
         }
         $pCond = !empty($wIds) ? " AND id IN (" . implode(',', $wIds) . ")" : "";
-        $rows = [];
-        foreach (["SELECT id, name, price FROM products WHERE {$tCond} {$pCond} AND deleted_at IS NULL ORDER BY name ASC", "SELECT id, name, price FROM products WHERE {$tCond} {$pCond} ORDER BY name ASC"] as $q) {
+        $rows = []; $ord = "ORDER BY (CASE WHEN name LIKE '%প্যান্ট%' OR name LIKE '%pant%' THEN 1 WHEN name LIKE '%বাটন%' OR name LIKE '%button%' OR name LIKE '%ডিএলজি%' OR name LIKE '%dlg%' THEN 2 WHEN name LIKE '%প্যাড%' OR name LIKE '%pad%' THEN 3 ELSE 4 END) ASC, price ASC";
+        foreach (["SELECT id, name, price FROM products WHERE {$tCond} {$pCond} AND deleted_at IS NULL {$ord}", "SELECT id, name, price FROM products WHERE {$tCond} {$pCond} {$ord}"] as $q) {
             try {
                 $rows = $pdo->query($q)?->fetchAll(PDO::FETCH_ASSOC) ?: [];
                 if (!empty($rows)) break;
@@ -229,8 +229,7 @@ class ManualOrderService
             $isExchange = 1;
             if ($exchangeNote === '') $exchangeNote = ($note !== '') ? $note : 'আগের পার্সেল ফেরত নিয়ে এটি দিন';
         }
-        $itemProc = ManualOrderItemHelper::processItems($pdo, $items, $tc);
-        $cleanItems = $itemProc['clean_items'];
+        $itemProc = ManualOrderItemHelper::processItems($pdo, $items, $tc); $cleanItems = $itemProc['clean_items'];
         if (empty($cleanItems)) return ['success' => false, 'message' => 'বৈধ পণ্য নির্বাচন করুন।'];
         $totalAmount = max(0.0, $itemProc['subtotal'] + $shippingCharge - $discountAmount);
         $fullAddress = ManualOrderItemHelper::buildFullAddress($address, $thana, $district, $size, $color, $shippingCharge, $note, (bool)$isExchange, $exchangeNote);
@@ -252,7 +251,7 @@ class ManualOrderService
                 'courier_rate' => (string)($trust['rate'] ?? 'New'), 'trust_badge' => (string)($trust['badge'] ?? 'new'), 'trust_guide' => (string)($trust['guide'] ?? ''),
             ]);
             $orderId = (int)$pdo->lastInsertId();
-            ManualOrderItemHelper::insertItemsAndDeductStock($pdo, $orderId, $cleanItems, $tc);
+            ManualOrderItemHelper::insertItems($pdo, $orderId, $cleanItems, $tc);
 
             if ($assignedEmployeeId > 0) {
                 try {
@@ -263,12 +262,15 @@ class ManualOrderService
                 $pdo->prepare("INSERT INTO order_notes (order_id, note) VALUES (?, ?)")->execute([$orderId, "[ম্যানুয়াল অর্ডার তৈরি] এন্ট্রি করেছেন: {$createdBy} | চ্যানেল: {$sourceFilename} | পণ্য: " . implode(', ', $itemProc['summary_parts'])]);
             } catch (Throwable) {}
 
-            $pdo->commit();
+            if ($pdo->inTransaction()) $pdo->commit();
+            ManualOrderItemHelper::deductStock($pdo, $orderId, $tenantId);
             try {
                 require_once __DIR__ . '/sync_webhook_dispatcher.php';
                 require_once __DIR__ . '/order_materialized_state_engine.php';
+                require_once __DIR__ . '/courier_hub_snapshot_service.php';
                 SyncWebhookDispatcher::triggerOrder($pdo, 'order.created', (int)$orderId, ['source' => 'manual_entry', 'created_by' => $createdBy]);
                 OrderMaterializedStateEngine::onOrderCreated((int)$tenantId, (string)$dbStatus);
+                CourierHubSnapshotService::onOrderEvent($pdo, (int)$tenantId);
             } catch (Throwable) {}
 
             $pushCourier = !empty($data['push_courier']); $courierResult = null;
@@ -281,8 +283,7 @@ class ManualOrderService
                 } catch (Throwable $eC) { $courierResult = ['success' => false, 'message' => $eC->getMessage()]; }
             }
             require_once __DIR__ . '/order_modification_service.php';
-            $fakeOrder = ['order_number' => $orderNumber, 'customer_name' => $name, 'customer_phone' => $phone, 'shipping_address' => $fullAddress];
-            $copyText = OrderModificationService::buildMessengerCopy($fakeOrder, $cleanItems, $shippingCharge, $discountAmount, $totalAmount, $note);
+            $copyText = OrderModificationService::buildMessengerCopy(['order_number' => $orderNumber, 'customer_name' => $name, 'customer_phone' => $phone, 'shipping_address' => $fullAddress], $cleanItems, $shippingCharge, $discountAmount, $totalAmount, $note);
 
             $msg = "অর্ডার সফলভাবে তৈরি হয়েছে! (অর্ডার নং: #{$orderNumber})" . ($pushCourier && !empty($courierResult['success']) ? " এবং সরাসরি কুরিয়ারে বুক করা হয়েছে!" : "");
             return [

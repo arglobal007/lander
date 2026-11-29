@@ -47,16 +47,16 @@ declare(strict_types=1);
 
             <!-- Instant Actions -->
             <div class="flex flex-wrap items-center gap-2">
-                <!-- 16-Up Sticker Print (Default) -->
-                <a id="cdm_print_16_btn" href="#" target="_blank" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white text-xs font-black transition flex items-center gap-1.5 shadow-md shadow-orange-500/20 active:scale-95 cursor-pointer" title="প্রতি A4 পেজে ১৬টি স্টিকার প্রিন্ট করুন">
+                <!-- 24-Up Sticker Print (Default Primary) -->
+                <a id="cdm_print_24_btn" href="#" target="_blank" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-700 hover:to-teal-800 text-white text-xs font-black transition flex items-center gap-1.5 shadow-md shadow-emerald-600/30 active:scale-95 cursor-pointer" title="প্রতি A4 পেজে ২৪টি সাশ্রয়ী স্টিকার প্রিন্ট করুন (ডিফল্ট)">
                     <i class="fa-solid fa-print"></i>
-                    <span>১৬-পিস A4 স্টিকার</span>
+                    <span>🖨️ ২৪-পিস স্টিকার (ডিফল্ট)</span>
                 </a>
 
-                <!-- 24-Up Sticker Print (Cost Saver) -->
-                <a id="cdm_print_24_btn" href="#" target="_blank" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-extrabold transition flex items-center gap-1.5 border border-slate-700 shadow-xs active:scale-95 cursor-pointer" title="প্রতি A4 পেজে ২৪টি সাশ্রয়ী স্টিকার প্রিন্ট করুন">
+                <!-- 16-Up Sticker Print (Alternative) -->
+                <a id="cdm_print_16_btn" href="#" target="_blank" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition flex items-center gap-1.5 border border-slate-300 shadow-2xs active:scale-95 cursor-pointer" title="প্রতি A4 পেজে ১৬টি স্টিকার প্রিন্ট করুন">
                     <i class="fa-solid fa-file-invoice"></i>
-                    <span>২৪-পিস A4 স্টিকার</span>
+                    <span>১৬-পিস A4 স্টিকার</span>
                 </a>
 
                 <!-- Copy Packing Data -->

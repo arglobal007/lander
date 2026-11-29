@@ -47,7 +47,7 @@ $supportPhoneRaw = preg_replace('/[^0-9]/', '', $supportPhone);
 $altPhone = !empty($t3Settings['support_phone_alt']) ? $t3Settings['support_phone_alt'] : (!empty($t3Settings['whatsapp']) ? $t3Settings['whatsapp'] : $supportPhone);
 $altPhoneRaw = preg_replace('/[^0-9]/', '', $altPhone);
 
-$pkg3Id = 189; $pkg4Id = 190; $pkg5Id = 191; $pkg6Id = 192;
+$pkg3Id = 189; $pkg4Id = 190; $pkg5Id = 191; $pkg6Id = 192; $pkgSkirtId = 235;
 if (!empty($checkoutProfile['products'])) {
     foreach ($checkoutProfile['products'] as $p) {
         $pr = (int)round((float)$p['price']);
@@ -55,6 +55,7 @@ if (!empty($checkoutProfile['products'])) {
         if ($pr === 650) $pkg4Id = $p['id'];
         if ($pr === 799) $pkg5Id = $p['id'];
         if ($pr === 899) $pkg6Id = $p['id'];
+        if ($pr === 999) $pkgSkirtId = $p['id'];
     }
 }
 ?>
@@ -136,6 +137,9 @@ if (!empty($checkoutProfile['products'])) {
 
   <!-- HOTLINE & CALL TO ACTION -->
   <?php require __DIR__ . '/components/misty_diaper_hotline_cta.php'; ?>
+
+  <!-- SKIRT DIAPER (2-10 YEARS) SPECIAL OFFER FOR JS KIDS MART -->
+  <?php require __DIR__ . '/components/jskidsmart_skirt_diaper_section.php'; ?>
 
   <!-- CHECKOUT SECTION -->
   <div id="checkout" class="py-6">

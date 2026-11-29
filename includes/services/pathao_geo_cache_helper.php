@@ -56,6 +56,13 @@ class PathaoGeoCacheHelper
                 if ($tTranslit !== '' && strlen($tTranslit) >= 3 && strlen($zClean) >= 3 && (str_contains($zClean, $tTranslit) || str_contains($tTranslit, $zClean))) {
                     return $z;
                 }
+                if ($tTranslit !== '' && strlen($tTranslit) >= 4 && strlen($zClean) >= 4) {
+                    $sT = str_replace(['sh', 'kh', 'gh', 'bh', 'ch', 'jh', 'a', 'o', 'e', 'i', 'u'], ['s', 'k', 'g', 'b', 'c', 'j', '', '', '', '', ''], $tTranslit);
+                    $sZ = str_replace(['sh', 'kh', 'gh', 'bh', 'ch', 'jh', 'a', 'o', 'e', 'i', 'u'], ['s', 'k', 'g', 'b', 'c', 'j', '', '', '', '', ''], $zClean);
+                    if ($sT === $sZ || levenshtein($tTranslit, $zClean) <= 2 || levenshtein($sT, $sZ) <= 1) {
+                        return $z;
+                    }
+                }
             }
         }
 

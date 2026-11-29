@@ -25,10 +25,28 @@
         const row = document.createElement('div');
         row.className = 'admin-edit-item-row bg-white p-2.5 rounded-xl border border-amber-200/90 shadow-2xs space-y-1.5';
 
-        let optionsHtml = products.map(p => {
-            const isSel = (!isCustom && item && item.product_id === p.id);
-            return `<option value="${p.id}" data-price="${p.price}" data-name="${(p.name || '').replace(/"/g, '&quot;')}" ${isSel ? 'selected' : ''}>${p.name} (৳${Number(p.price).toLocaleString()})</option>`;
-        }).join('');
+        const pantProds = [], btnProds = [], padProds = [], otherProds = [];
+        products.forEach(p => {
+            const n = (p.name || '').toLowerCase();
+            if (n.includes('প্যান্ট') || n.includes('pant')) pantProds.push(p);
+            else if (n.includes('বাটন') || n.includes('button') || n.includes('ডিএলজি') || n.includes('dlg')) btnProds.push(p);
+            else if (n.includes('প্যাড') || n.includes('pad')) padProds.push(p);
+            else otherProds.push(p);
+        });
+
+        const renderGrp = (label, prods) => {
+            if (!prods.length) return '';
+            return `<optgroup label="${label}">${prods.map(p => {
+                const isSel = (!isCustom && item && item.product_id === p.id);
+                return `<option value="${p.id}" data-price="${p.price}" data-name="${(p.name || '').replace(/"/g, '&quot;')}" ${isSel ? 'selected' : ''}>${p.name} (৳${Number(p.price).toLocaleString()})</option>`;
+            }).join('')}</optgroup>`;
+        };
+
+        let optionsHtml = '';
+        optionsHtml += renderGrp('🩲 প্যান্ট ডায়াপার প্যাকেজ (Pant Diapers)', pantProds);
+        optionsHtml += renderGrp('🔘 ডিএলজি বাটন ডায়াপার (DGL Button Diapers)', btnProds);
+        optionsHtml += renderGrp('🧻 ডায়াপার প্যাড (Diaper Pads)', padProds);
+        optionsHtml += renderGrp('📦 অন্যান্য রেডি পণ্য (Other Products)', otherProds);
         optionsHtml += `<option value="custom" ${isCustom ? 'selected' : ''}>✏️ কাস্টম / ম্যানুয়াল আইটেম (Custom Item)</option>`;
 
         row.innerHTML = `
@@ -40,8 +58,9 @@
                 <div class="flex items-center gap-1 flex-wrap text-[10px]">
                     <span class="text-slate-400 font-bold uppercase">কুইক চিপস:</span>
                     <button type="button" onclick="this.closest('.admin-edit-item-row').querySelector('.admin-edit-custom-name').value='প্যান্ট ডায়াপার'; recalcAdminEditOrderTotal();" class="px-2 py-0.5 rounded-full bg-orange-100 hover:bg-orange-200 text-orange-800 font-semibold cursor-pointer">🩲 প্যান্ট ডায়াপার</button>
-                    <button type="button" onclick="this.closest('.admin-edit-item-row').querySelector('.admin-edit-custom-name').value='বাটন ডায়াপার'; recalcAdminEditOrderTotal();" class="px-2 py-0.5 rounded-full bg-teal-100 hover:bg-teal-200 text-teal-800 font-semibold cursor-pointer">🔘 বাটন ডায়াপার</button>
-                    <button type="button" onclick="this.closest('.admin-edit-item-row').querySelector('.admin-edit-custom-name').value='এক্সট্রা প্যাড'; this.closest('.admin-edit-item-row').querySelector('.admin-edit-prod-size').value=''; recalcAdminEditOrderTotal();" class="px-2 py-0.5 rounded-full bg-purple-100 hover:bg-purple-200 text-purple-800 font-semibold cursor-pointer">🧻 এক্সট্রা প্যাড</button>
+                    <button type="button" onclick="this.closest('.admin-edit-item-row').querySelector('.admin-edit-custom-name').value='ডিএলজি বাটন ডায়াপার'; recalcAdminEditOrderTotal();" class="px-2 py-0.5 rounded-full bg-teal-100 hover:bg-teal-200 text-teal-800 font-semibold cursor-pointer">🔘 বাটন ডায়াপার</button>
+                    <button type="button" onclick="this.closest('.admin-edit-item-row').querySelector('.admin-edit-custom-name').value='২ পিস ডায়াপার প্যাড'; this.closest('.admin-edit-item-row').querySelector('.admin-edit-prod-price').value='100'; this.closest('.admin-edit-item-row').querySelector('.admin-edit-prod-size').value=''; recalcAdminEditOrderTotal();" class="px-2 py-0.5 rounded-full bg-purple-100 hover:bg-purple-200 text-purple-800 font-semibold cursor-pointer">🧻 ২ পিস প্যাড (৳১০০)</button>
+                    <button type="button" onclick="this.closest('.admin-edit-item-row').querySelector('.admin-edit-custom-name').value='৩ পিস ডায়াপার প্যাড'; this.closest('.admin-edit-item-row').querySelector('.admin-edit-prod-price').value='150'; this.closest('.admin-edit-item-row').querySelector('.admin-edit-prod-size').value=''; recalcAdminEditOrderTotal();" class="px-2 py-0.5 rounded-full bg-purple-100 hover:bg-purple-200 text-purple-800 font-semibold cursor-pointer">🧻 ৩ পিস প্যাড (৳১৫০)</button>
                 </div>
                 <input type="text" class="admin-edit-custom-name w-full px-2.5 py-1 border border-amber-300 rounded-lg bg-amber-50/40 text-xs font-semibold" aria-label="কাস্টম পণ্যের নাম" placeholder="পণ্যের নাম টাইপ করুন (যেমন: ২ পিস প্যান্ট ডায়াপার / এক্সট্রা প্যাড)" value="${initialName.replace(/"/g, '&quot;')}">
             </div>
@@ -50,11 +69,11 @@
                     <span class="text-[10px] text-slate-500 font-semibold shrink-0">সাইজ:</span>
                     <select class="admin-edit-prod-size w-full px-1.5 py-1 border border-slate-300 rounded-lg text-xs font-bold bg-white text-slate-800" onchange="recalcAdminEditOrderTotal()">
                         <option value="" ${initialSize === '' ? 'selected' : ''}>None / প্যাড</option>
-                        <option value="S" ${initialSize === 'S' ? 'selected' : ''}>S (স্মল)</option>
-                        <option value="M" ${initialSize === 'M' ? 'selected' : ''}>M (মিডিয়াম)</option>
-                        <option value="L" ${initialSize === 'L' ? 'selected' : ''}>L (লার্জ)</option>
-                        <option value="XL" ${initialSize === 'XL' ? 'selected' : ''}>XL (এক্সেল)</option>
-                        <option value="XXL" ${initialSize === 'XXL' ? 'selected' : ''}>XXL (ডাবল)</option>
+                        <option value="S" ${initialSize === 'S' ? 'selected' : ''}>S (০-৪ কেজি)</option>
+                        <option value="M" ${initialSize === 'M' ? 'selected' : ''}>M (৪-৮ কেজি)</option>
+                        <option value="L" ${initialSize === 'L' ? 'selected' : ''}>L (৮-১২ কেজি)</option>
+                        <option value="XL" ${initialSize === 'XL' ? 'selected' : ''}>XL (১২-১৬ কেজি)</option>
+                        <option value="XXL" ${initialSize === 'XXL' ? 'selected' : ''}>XXL (১৬+ কেজি)</option>
                         <option value="Free" ${initialSize === 'Free' ? 'selected' : ''}>Free</option>
                     </select>
                 </div>

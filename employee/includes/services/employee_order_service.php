@@ -40,6 +40,14 @@ class EmployeeOrderService
 
     private function loadTenant(): void
     {
+        if (function_exists('baby_katha_current_tenant_id')) {
+            $actTid = (int)baby_katha_current_tenant_id();
+            if ($actTid > 0) { $this->tenantId = $actTid; return; }
+        }
+        if (!empty($_SESSION['active_tenant_id'])) {
+            $this->tenantId = (int)$_SESSION['active_tenant_id'];
+            return;
+        }
         try {
             $stmt = $this->pdo->prepare('SELECT tenant_id FROM employees WHERE id = ? LIMIT 1');
             $stmt->execute([$this->employeeId]);
@@ -50,6 +58,10 @@ class EmployeeOrderService
 
     private function resolveOwnerOrAdminStatus(): void
     {
+        if ((function_exists('baby_katha_current_admin') && baby_katha_current_admin() !== null) || !empty($_SESSION['is_admin'])) {
+            $this->isOwnerOrAdmin = true;
+            return;
+        }
         try {
             $stmt = $this->pdo->prepare("SELECT e.name, er.role_key, e.role_id FROM employees e LEFT JOIN employee_roles er ON er.id = e.role_id WHERE e.id = ? LIMIT 1");
             $stmt->execute([$this->employeeId]);
@@ -57,11 +69,7 @@ class EmployeeOrderService
             if ($row) {
                 $rk = strtolower(trim((string)($row['role_key'] ?? '')));
                 $rid = (int)($row['role_id'] ?? 0);
-                if ($rid === 99 || in_array($rk, ['owner', 'business_owner', 'super_admin', 'admin', 'manager'], true)) {
-                    $this->isOwnerOrAdmin = true;
-                } else {
-                    $this->isOwnerOrAdmin = false;
-                }
+                $this->isOwnerOrAdmin = ($rid === 99 || in_array($rk, ['owner', 'business_owner', 'super_admin', 'admin', 'manager'], true));
             }
         } catch (Throwable $e) {
             $this->isOwnerOrAdmin = false;
@@ -169,26 +177,34 @@ class EmployeeOrderService
         $orClauses = [];
         $params = [];
 
+        // 1. Direct Employee Assignment: Orders assigned to this employee are ALWAYS visible
+        $orClauses[] = "(o.assigned_employee_id = ? OR EXISTS (SELECT 1 FROM order_assignments oa WHERE oa.order_id = o.id AND oa.employee_id = ?))";
+        $params[] = $this->employeeId;
+        $params[] = $this->employeeId;
+
+        // 2. Landing Page Scope: Orders from assigned landing pages
         if (!empty($this->assignedPageIds)) {
             $ph = implode(',', array_fill(0, count($this->assignedPageIds), '?'));
             $orClauses[] = "(o.source_landing_page_id IN ($ph) OR lp_fb.id IN ($ph))";
             $params = array_merge($params, $this->assignedPageIds, $this->assignedPageIds);
         }
 
+        // 3. Non-LP orders match via branch or assigned FB page
+        $nonLpOrs = [];
         if (!empty($this->assignedFbPageIds)) {
             $phFb = implode(',', array_fill(0, count($this->assignedFbPageIds), '?'));
-            $orClauses[] = "o.fb_page_id IN ($phFb)";
+            $nonLpOrs[] = "o.fb_page_id IN ($phFb)";
             $params = array_merge($params, $this->assignedFbPageIds);
         }
 
         if ($this->branchId > 0) {
-            $orClauses[] = "o.branch_id = ?";
+            $nonLpOrs[] = "o.branch_id = ?";
             $params[] = $this->branchId;
         }
 
-        $orClauses[] = "(o.assigned_employee_id = ? OR EXISTS (SELECT 1 FROM order_assignments oa WHERE oa.order_id = o.id AND oa.employee_id = ?))";
-        $params[] = $this->employeeId;
-        $params[] = $this->employeeId;
+        if (!empty($nonLpOrs)) {
+            $orClauses[] = "((o.source_landing_page_id IS NULL OR o.source_landing_page_id = 0) AND lp_fb.id IS NULL AND (" . implode(' OR ', $nonLpOrs) . "))";
+        }
 
         $scopeSql = "(" . implode(" OR ", $orClauses) . ")";
         return [" ({$tCond} AND {$scopeSql}) ", $params];

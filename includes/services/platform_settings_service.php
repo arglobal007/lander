@@ -39,6 +39,14 @@ class PlatformSettingsService
                 'outside_dhaka_rate'  => '115.00',
                 'broadcast_notice'    => '',
                 'broadcast_active'    => '0',
+                'ai_gemini_keys_pool' => '',
+                'ai_gemini_model'     => 'gemini-1.5-flash',
+                'ai_openai_key'       => $_ENV['AI_OPENAI_KEY'] ?? getenv('AI_OPENAI_KEY') ?: '',
+                'ai_openai_model'     => 'gpt-4o-mini',
+                'ai_failover_enabled' => '1',
+                'ai_primary_provider' => 'gemini',
+                'ai_last_failover_at' => '',
+                'ai_last_failover_reason' => '',
             ];
 
             $checkStmt = $pdo->prepare("SELECT `key_name` FROM `platform_settings` WHERE `key_name` = ? LIMIT 1");

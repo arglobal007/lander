@@ -12,21 +12,21 @@ $sfParcels = $sfParcels ?? [];
 $ptOrders = $ptOrders ?? [];
 $ledger = $ledger ?? [];
 $metrics = $metrics ?? [];
-$activeTab = $_GET['tab'] ?? 'steadfast';
+$activeTab = $_GET['tab'] ?? 'pathao';
 ?>
 
 <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden mb-8">
     <!-- Tab Navigation Header -->
     <div class="border-b border-slate-200 bg-slate-50 px-4 pt-3 flex flex-wrap gap-2">
-        <a href="?tab=steadfast" class="px-5 py-2.5 rounded-t-xl text-sm font-bold transition flex items-center gap-2 <?php echo $activeTab === 'steadfast' ? 'bg-white text-emerald-700 border-t-2 border-emerald-600 shadow-sm' : 'text-slate-600 hover:text-slate-900'; ?>">
-            <i class="fa-solid fa-leaf text-emerald-600"></i>
-            <span>বাঘারপাড়া হাব (Steadfast - গ্রিন লাইফ)</span>
-            <span class="ml-1.5 bg-emerald-100 text-emerald-800 text-xs px-2 py-0.5 rounded-full font-mono"><?php echo count($sfParcels); ?></span>
-        </a>
         <a href="?tab=pathao" class="px-5 py-2.5 rounded-t-xl text-sm font-bold transition flex items-center gap-2 <?php echo $activeTab === 'pathao' ? 'bg-white text-orange-700 border-t-2 border-orange-600 shadow-sm' : 'text-slate-600 hover:text-slate-900'; ?>">
             <i class="fa-solid fa-truck-fast text-orange-600"></i>
             <span>ঢাকা হাব (Pathao - আয়ান ডায়াপার)</span>
             <span class="ml-1.5 bg-orange-100 text-orange-800 text-xs px-2 py-0.5 rounded-full font-mono"><?php echo count($ptOrders); ?></span>
+        </a>
+        <a href="?tab=steadfast" class="px-5 py-2.5 rounded-t-xl text-sm font-bold transition flex items-center gap-2 <?php echo $activeTab === 'steadfast' ? 'bg-white text-emerald-700 border-t-2 border-emerald-600 shadow-sm' : 'text-slate-600 hover:text-slate-900'; ?>">
+            <i class="fa-solid fa-leaf text-emerald-600"></i>
+            <span>বাঘারপাড়া হাব (Steadfast - গ্রিন লাইফ)</span>
+            <span class="ml-1.5 bg-emerald-100 text-emerald-800 text-xs px-2 py-0.5 rounded-full font-mono"><?php echo count($sfParcels); ?></span>
         </a>
         <a href="?tab=ledger" class="px-5 py-2.5 rounded-t-xl text-sm font-bold transition flex items-center gap-2 <?php echo $activeTab === 'ledger' ? 'bg-white text-indigo-700 border-t-2 border-indigo-600 shadow-sm' : 'text-slate-600 hover:text-slate-900'; ?>">
             <i class="fa-solid fa-calendar-days text-indigo-600"></i>

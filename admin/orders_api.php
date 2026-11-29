@@ -159,11 +159,26 @@ try {
             $range = (string)($payload['range'] ?? 'today');
             $customStart = !empty($payload['start_date']) ? (string)$payload['start_date'] : null;
             $customEnd = !empty($payload['end_date']) ? (string)$payload['end_date'] : null;
-            $data = OrderEmployeeBreakdownService::getEmployeeBreakdown($pdo, $activeTenantId, $range, $customStart, $customEnd);
+            $allowedStaffIds = !empty($scope['is_partner']) ? ($scope['team_ids'] ?? []) : null;
+            $partnerScope = !empty($scope['is_partner']) ? $scope : null;
+            $data = OrderEmployeeBreakdownService::getEmployeeBreakdown($pdo, $activeTenantId, $range, $customStart, $customEnd, $allowedStaffIds, $partnerScope);
             $respond([
                 'success' => true,
                 'data' => $data,
             ]);
+            break;
+
+        case 'update_employee_phone':
+            $empId = (int)($payload['employee_id'] ?? 0);
+            $phone = preg_replace('/[^\d+]/', '', (string)($payload['phone'] ?? ''));
+            $activeTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : (int)($scope['tenant_id'] ?? 1);
+            if ($empId > 0 && strlen($phone) >= 10) {
+                $stmt = $pdo->prepare("UPDATE employees SET phone = :phone WHERE id = :id AND (tenant_id = :tid OR tenant_id = 1)");
+                $stmt->execute(['phone' => $phone, 'id' => $empId, 'tid' => $activeTenantId]);
+                $respond(['success' => true, 'message' => 'কর্মীর ফোন নম্বর সফলভাবে সেভ হয়েছে!']);
+            } else {
+                $respond(['success' => false, 'message' => 'সঠিক ফোন নম্বর দিন।'], 422);
+            }
             break;
 
         default:

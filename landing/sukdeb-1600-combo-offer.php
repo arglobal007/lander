@@ -1,9 +1,16 @@
 <?php
 require_once __DIR__ . '/../includes/db.php';
+require_once __DIR__ . '/../includes/functions.php';
 require_once __DIR__ . '/../includes/tracking_helper.php';
 $pdo = baby_katha_db();
 $current_page_filename = basename(__FILE__);
 $assetBase = rtrim(BASE_URL, '/');
+
+$t3Settings = baby_katha_general_settings(3);
+$supportPhone = !empty($t3Settings['support_phone']) ? $t3Settings['support_phone'] : '01344054883';
+$supportWhatsApp = !empty($t3Settings['support_whatsapp']) ? $t3Settings['support_whatsapp'] : $supportPhone;
+$supportPhoneRaw = preg_replace('/[^0-9]/', '', $supportPhone);
+$supportWhatsAppRaw = preg_replace('/[^0-9]/', '', $supportWhatsApp);
 ?>
 <!DOCTYPE html>
 <html lang="bn" class="scroll-smooth">
@@ -46,6 +53,7 @@ $assetBase = rtrim(BASE_URL, '/');
 </head>
 
 <body class="antialiased selection:bg-green-500 selection:text-white">
+  <?php render_tracking_codes($pdo, $current_page_filename, 'body'); ?>
 <div class="main-wrapper">
 
   <!-- Countdown / Top Bar -->
@@ -87,12 +95,12 @@ $assetBase = rtrim(BASE_URL, '/');
                     <a href="#checkout" class="btn-main w-full py-4 rounded-xl text-lg font-bold flex items-center justify-center gap-2 mb-4">
                         <i class="fa-solid fa-cart-shopping"></i> এখনই অর্ডার করুন
                     </a>
-                    <p class="text-center text-sm font-bold text-gray-600">অর্ডার বা তথ্যের জন্য কল করুন: <a href="tel:01344054883" class="text-[#16A34A]">01344-054883</a></p>
+                    <p class="text-center text-sm font-bold text-gray-600">অর্ডার বা তথ্যের জন্য কল করুন: <a href="tel:<?= htmlspecialchars($supportPhoneRaw); ?>" class="text-[#16A34A]"><?= htmlspecialchars($supportPhone); ?></a></p>
                 </div>
             </div>
             <div class="w-full lg:w-1/2 order-1 lg:order-2">
                 <div class="animate__animated animate__fadeInRight">
-                    <img src="<?= htmlspecialchars($assetBase); ?>/storage/uploads/media/media_20261107_1600_combo_sukdeb.jpg" alt="Complete Baby Package" class="w-full rounded-2xl shadow-lg object-cover border-4 border-white">
+                    <img src="<?= htmlspecialchars($assetBase); ?>/storage/uploads/media/combo_1600_hero_overview.jpg" alt="Complete Baby Package" class="w-full rounded-2xl shadow-lg object-cover border-4 border-white">
                 </div>
             </div>
         </div>
@@ -112,8 +120,8 @@ $assetBase = rtrim(BASE_URL, '/');
               <a href="#checkout" class="btn-main px-8 py-3.5 rounded-lg text-lg font-bold flex items-center justify-center gap-2">
                   <i class="fa-solid fa-bag-shopping"></i> এখনই অর্ডার করুন
               </a>
-              <a href="tel:01344054883" class="bg-white text-[#16A34A] border-2 border-[#16A34A] hover:bg-[#16A34A] hover:text-white px-8 py-3.5 rounded-lg text-lg font-bold flex items-center justify-center gap-2 transition-all">
-                  <i class="fa-solid fa-phone-volume"></i> 01344-054883
+              <a href="tel:<?= htmlspecialchars($supportPhoneRaw); ?>" class="bg-white text-[#16A34A] border-2 border-[#16A34A] hover:bg-[#16A34A] hover:text-white px-8 py-3.5 rounded-lg text-lg font-bold flex items-center justify-center gap-2 transition-all">
+                  <i class="fa-solid fa-phone-volume"></i> <?= htmlspecialchars($supportPhone); ?>
               </a>
           </div>
           <p class="text-xs font-bold text-gray-400 uppercase tracking-widest">ক্যাশ অন ডেলিভারি | কোনো অগ্রিম পেমেন্ট লাগবে না</p>
@@ -131,7 +139,7 @@ $assetBase = rtrim(BASE_URL, '/');
   </div>
 
   <!-- WhatsApp Floating Button -->
-  <a href="https://wa.me/+8801344054883" target="_blank" class="fixed bottom-6 right-6 bg-[#25D366] text-white px-5 py-3 rounded-full shadow-lg font-bold flex items-center gap-2 hover:bg-[#128C7E] transition-colors z-50" aria-label="WhatsApp Chat">
+  <a href="https://wa.me/+88<?= htmlspecialchars($supportWhatsAppRaw); ?>" target="_blank" class="fixed bottom-6 right-6 bg-[#25D366] text-white px-5 py-3 rounded-full shadow-lg font-bold flex items-center gap-2 hover:bg-[#128C7E] transition-colors z-50" aria-label="WhatsApp Chat">
       <i class="fa-brands fa-whatsapp text-xl"></i> চ্যাট করুন
   </a>
 

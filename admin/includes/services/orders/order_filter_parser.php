@@ -12,6 +12,7 @@ declare(strict_types=1);
  */
 
 require_once dirname(__DIR__, 4) . '/includes/services/order_search_sanitizer.php';
+require_once __DIR__ . '/order_status_options_helper.php';
 
 if (!function_exists('lander_orders_parse_filters')) {
     function lander_orders_parse_filters(array $input, array $scope): array
@@ -22,7 +23,7 @@ if (!function_exists('lander_orders_parse_filters')) {
         $search = trim((string)($input['search'] ?? ''));
         $searchSanitized = OrderSearchSanitizer::parse($search);
 
-        $status = strtolower(trim((string)($input['status'] ?? 'all')));
+        $status = isset($input['status']) && $input['status'] !== '' ? strtolower(trim((string)$input['status'])) : 'new';
         
         // Mapping aliases to DB keys
         $aliases = [

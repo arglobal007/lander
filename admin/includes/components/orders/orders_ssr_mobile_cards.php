@@ -99,6 +99,13 @@ foreach ($ordersResult['orders'] as $order):
             <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-1.5 flex-wrap">
                     <span class="font-extrabold text-slate-900 text-xs truncate"><?= $customerName ?></span>
+                    <?php $assignedEmp = trim((string)($order['assigned_employees'] ?? '')); ?>
+                    <?php if (!empty($assignedEmp) && $assignedEmp !== 'Direct Store'): ?>
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-black bg-indigo-50 text-indigo-800 border border-indigo-200 shadow-2xs" title="কার অর্ডার: <?= htmlspecialchars($assignedEmp, ENT_QUOTES, 'UTF-8') ?>"><i class="fa-solid fa-user-tie text-[9px] text-indigo-600"></i>কর্মী: <?= htmlspecialchars($assignedEmp, ENT_QUOTES, 'UTF-8') ?></span>
+                        <button type="button" onclick="event.stopPropagation(); window.OrdersHub?.notifyEmployeeIssue(<?= $orderId ?>)" class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[9.5px] font-black bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 shadow-2xs transition active:scale-95 cursor-pointer" title="কর্মীকে পার্সেল সমস্যা জানান"><i class="fa-solid fa-triangle-exclamation text-[8.5px] text-rose-600"></i>সমস্যা জানান</button>
+                    <?php else: ?>
+                        <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-500 border border-slate-200" title="কর্মী অ্যাসাইন বাকি"><i class="fa-solid fa-user-plus text-[9px] text-slate-400"></i>অ্যাসাইন বাকি</span>
+                    <?php endif; ?>
                     <?php if (!empty($order['is_duplicate'])): ?>
                         <span class="inline-flex items-center px-1.5 py-0.2 rounded text-[9px] font-black bg-amber-100 text-amber-900 border border-amber-300 shadow-2xs cursor-pointer" onclick="event.stopPropagation(); typeof openDuplicateHistoryModal === 'function' && openDuplicateHistoryModal('<?= $customerPhone ?>', <?= $orderId ?>);"><i class="fa-solid fa-clone mr-0.5 text-amber-600"></i>ডুপ্লিকেট (<?= (int)$order['duplicate_count'] ?>)</span>
                     <?php endif; ?>

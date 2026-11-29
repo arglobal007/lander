@@ -40,8 +40,11 @@ class LandingSaveDbHelper
             if (array_key_exists('tracking_profile_id', $postData)) {
                 $tpRaw = $postData['tracking_profile_id'];
                 $tpId = (is_numeric($tpRaw) && (int)$tpRaw > 0) ? (int)$tpRaw : null;
-                $tpStmt = $pdo->prepare('UPDATE landing_pages SET tracking_profile_id = ? WHERE filename = ? AND (tenant_id = ? OR ? = 1)');
-                $tpStmt->execute([$tpId, $fileName, $activeTenantId, $activeTenantId]);
+                $csvId = $tpId !== null ? (string)$tpId : null;
+                $baseNoExt = (string)preg_replace('/\.php$/i', '', $fileName);
+                $baseWithPhp = $baseNoExt . '.php';
+                $tpStmt = $pdo->prepare('UPDATE landing_pages SET tracking_profile_id = ?, tracking_profile_ids = ? WHERE (filename = ? OR filename = ?) AND (tenant_id = ? OR ? = 1)');
+                $tpStmt->execute([$tpId, $csvId, $baseWithPhp, $baseNoExt, $activeTenantId, $activeTenantId]);
             }
         } catch (Throwable $dbException) {
             if ($shouldPersistStructure) {

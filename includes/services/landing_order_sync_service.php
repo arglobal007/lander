@@ -148,7 +148,7 @@ class LandingOrderSyncService
 
         $ph = implode(',', array_fill(0, count($removedLpIds), '?'));
         
-        // 1. Delete order_assignments for this employee on all orders of these unassigned landing pages
+        // 1. Delete order_assignments for this employee on all open/new orders of these unassigned landing pages
         $delSql = "DELETE oa FROM order_assignments oa 
                    INNER JOIN orders o ON o.id = oa.order_id 
                    LEFT JOIN landing_pages lp ON lp.id = o.source_landing_page_id
@@ -159,6 +159,7 @@ class LandingOrderSyncService
                    )
                    WHERE oa.employee_id = ? 
                      AND o.tenant_id = ? 
+                     AND LOWER(o.status) IN ('new', 'pending')
                      AND (o.source_landing_page_id IN ($ph) OR lp.id IN ($ph) OR lp_fb.id IN ($ph))";
         $pdo->prepare($delSql)->execute(array_merge([$employeeId, $tenantId], $removedLpIds, $removedLpIds, $removedLpIds));
 
@@ -192,6 +193,7 @@ class LandingOrderSyncService
                        SET o.assigned_employee_id = ? 
                        WHERE o.assigned_employee_id = ? 
                          AND o.tenant_id = ? 
+                         AND LOWER(o.status) IN ('new', 'pending')
                          AND (o.source_landing_page_id = ? {$fnClause})";
             $pdo->prepare($updSql)->execute($paramsUpd);
 

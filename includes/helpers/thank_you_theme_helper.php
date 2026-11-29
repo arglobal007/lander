@@ -27,7 +27,7 @@ class ThankYouThemeHelper
         ));
     }
 
-    public static function resolveTenantContacts(PDO $pdo, int $orderTenantId, ?int $assignedEmployeeId = null): array
+    public static function resolveTenantContacts(PDO $pdo, int $orderTenantId, ?int $assignedEmployeeId = null, ?string $sourceFilename = null): array
     {
         // 1. If assigned employee has a dedicated phone, prioritize it
         $employeePhone = null;
@@ -42,7 +42,25 @@ class ThankYouThemeHelper
             } catch (Throwable $e) {}
         }
 
-        // 2. Tenant general settings / tenant phone
+        // 2. If employee phone in DB is empty, extract landing page's exact phone/WhatsApp from source file
+        if ($employeePhone === null && !empty($sourceFilename)) {
+            $cleanedFilename = basename($sourceFilename);
+            $lpPath = dirname(__DIR__, 2) . '/landing/' . $cleanedFilename;
+            if (file_exists($lpPath)) {
+                $head = @file_get_contents($lpPath, false, null, 0, 16384);
+                if ($head) {
+                    if (preg_match('/wa\.me\/(?:88)?(01\d{9})/', $head, $m)) {
+                        $employeePhone = $m[1];
+                    } elseif (preg_match('/(?:phoneRaw|supportPhoneRaw)\s*=\s*[\'"](?:\+88)?(01\d{9})[\'"]/', $head, $m)) {
+                        $employeePhone = $m[1];
+                    } elseif (preg_match('/phoneDisplay\s*=\s*[\'"](01\d{3}[-\s]?\d{6})[\'"]/', $head, $m)) {
+                        $employeePhone = preg_replace('/\D+/', '', $m[1]);
+                    }
+                }
+            }
+        }
+
+        // 3. Tenant general settings / tenant phone fallback
         $general = function_exists('baby_katha_general_settings') ? baby_katha_general_settings($orderTenantId) : [];
         $phone = $employeePhone ?: (!empty($general['support_phone']) ? (string)$general['support_phone'] : '');
         if ($phone === '') {

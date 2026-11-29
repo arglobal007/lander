@@ -19,7 +19,7 @@ final class OrderEmployeeBreakdownService
         return self::getEmployeeBreakdown($pdo, $tenantId, 'today');
     }
 
-    public static function getEmployeeBreakdown(PDO $pdo, int $tenantId, string $range = 'today', ?string $customStart = null, ?string $customEnd = null, ?array $allowedStaffIds = null): array {
+    public static function getEmployeeBreakdown(PDO $pdo, int $tenantId, string $range = 'today', ?string $customStart = null, ?string $customEnd = null, ?array $allowedStaffIds = null, ?array $partnerScope = null): array {
         $dhakaTz = new DateTimeZone('Asia/Dhaka');
         $utcTz = new DateTimeZone('UTC');
         $nowDhaka = new DateTime('now', $dhakaTz);
@@ -42,8 +42,8 @@ final class OrderEmployeeBreakdownService
             $startDateStr = (!empty($customStart) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $customStart)) ? $customStart : $todayDhaka;
             $endDateStr = (!empty($customEnd) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $customEnd)) ? $customEnd : $startDateStr;
             if ($startDateStr > $endDateStr) [$startDateStr, $endDateStr] = [$endDateStr, $startDateStr];
-            $rangeLabel = ($startDateStr === $endDateStr) ? "তারিখ {$startDateStr}" : "{$startDateStr} - {$endDateStr}";
-            $subLabel = "কাস্টম তারিখ রিপোর্ট ({$rangeLabel})";
+            $rangeLabel = ($startDateStr === $endDateStr) ? "{$startDateStr} তারিখের" : "{$startDateStr} হতে {$endDateStr} এর";
+            $subLabel = ($startDateStr === $endDateStr) ? "নির্দিষ্ট তারিখের রিপোর্ট ({$startDateStr})" : "তারিখ রেঞ্জ রিপোর্ট ({$startDateStr} হতে {$endDateStr})";
         } else {
             $range = 'today'; $startDateStr = $endDateStr = $todayDhaka;
             $rangeLabel = 'আজকের'; $subLabel = "আজকের লাইভ রিপোর্ট ({$todayDhaka})";
@@ -51,11 +51,14 @@ final class OrderEmployeeBreakdownService
 
         require_once dirname(__DIR__, 4) . '/includes/services/fast_transient_cache.php';
         require_once dirname(__DIR__, 4) . '/includes/helpers/landing_order_assignment_helper.php';
+        $pBranchId = (int)($partnerScope['branch_id'] ?? 0);
+        $pStoreId = (int)($partnerScope['store_id'] ?? 0);
         $empKey = !empty($allowedStaffIds) ? '_p_' . implode('-', array_map('intval', $allowedStaffIds)) : '';
+        if ($pBranchId > 0 || $pStoreId > 0) $empKey .= "_b{$pBranchId}_s{$pStoreId}";
         $cacheKey = "emp_bd_t{$tenantId}_{$range}_{$startDateStr}_{$endDateStr}{$empKey}";
         $ttl = ($range === 'today') ? 15 : 45;
 
-        return FastTransientCache::remember($cacheKey, $ttl, function() use ($pdo, $tenantId, $range, $startDateStr, $endDateStr, $rangeLabel, $subLabel, $dhakaTz, $utcTz, $allowedStaffIds) {
+        return FastTransientCache::remember($cacheKey, $ttl, function() use ($pdo, $tenantId, $range, $startDateStr, $endDateStr, $rangeLabel, $subLabel, $dhakaTz, $utcTz, $allowedStaffIds, $pBranchId, $pStoreId) {
             $ownerAdminId = class_exists('LandingOrderAssignmentHelper')
                 ? LandingOrderAssignmentHelper::getTenantOwnerEmployeeId($pdo, $tenantId)
                 : ($tenantId === 2 ? 44 : 1);
@@ -71,207 +74,169 @@ final class OrderEmployeeBreakdownService
             if (!empty($allowedStaffIds)) {
                 $empInSql = implode(',', array_map('intval', $allowedStaffIds));
                 $tenantEmpClause = "e.id IN ({$empInSql}) AND " . $tenantEmpClause;
-            } else {
-                $tenantEmpClause .= " AND (e.parent_employee_id IS NULL OR e.parent_employee_id = 0)";
             }
 
-            $dtStart = new DateTime($startDateStr . ' 00:00:00', $dhakaTz);
-            $dtStart->setTimezone($utcTz);
+            $dtStart = (new DateTime($startDateStr . ' 00:00:00', $dhakaTz))->setTimezone($utcTz);
             $qStart = $pdo->quote($dtStart->format('Y-m-d H:i:s'));
-
-            $dtEnd = new DateTime($endDateStr . ' 23:59:59', $dhakaTz);
-            $dtEnd->setTimezone($utcTz);
+            $dtEnd = (new DateTime($endDateStr . ' 23:59:59', $dhakaTz))->setTimezone($utcTz);
             $qEnd = $pdo->quote($dtEnd->format('Y-m-d H:i:s'));
 
-            $sql = "SELECT 
-                        e.id AS employee_id,
-                        e.name AS employee_name,
-                        e.email AS employee_email,
-                        COUNT(DISTINCT CASE 
-                            WHEN o.order_date >= {$qStart} AND o.order_date <= {$qEnd} THEN o.id 
-                        END) AS period_assigned,
-                        COUNT(DISTINCT CASE 
-                            WHEN LOWER(o.status) IN ('processing', 'confirmed', 'courier', 'shipped', 'delivered') 
-                                 AND o.order_date >= {$qStart} AND o.order_date <= {$qEnd} 
-                            THEN o.id 
-                        END) AS period_confirmed,
-                        COUNT(DISTINCT CASE 
-                            WHEN LOWER(o.status) IN ('on_hold', 'hold') 
-                                 AND o.order_date >= {$qStart} AND o.order_date <= {$qEnd} 
-                            THEN o.id 
-                        END) AS period_on_hold,
-                        COUNT(DISTINCT CASE 
-                            WHEN LOWER(o.status) IN ('canceled', 'cancelled') 
-                                 AND o.order_date >= {$qStart} AND o.order_date <= {$qEnd} 
-                            THEN o.id 
-                        END) AS period_canceled,
-                        COUNT(DISTINCT CASE 
-                            WHEN LOWER(o.status) IN ('pending', 'new') THEN o.id 
-                        END) AS total_pending
-                    FROM employees e
-                    LEFT JOIN orders o ON (
-                        (
-                            o.assigned_employee_id = e.id 
-                            OR (e.branch_id IS NOT NULL AND e.branch_id > 0 AND o.branch_id = e.branch_id)
-                            OR (e.pathao_store_id IS NOT NULL AND e.pathao_store_id > 0 AND o.courier_store_id = e.pathao_store_id)
+            // Multi-channel Direct Attribution Architecture:
+            // Performance strictly reflects orders directly assigned to the employee (o.assigned_employee_id = e.id).
+            // Website / Landing Page / Central orders belong strictly to Unassigned/Store.
+            $sql = "SELECT e.id AS employee_id, e.name AS employee_name, e.email AS employee_email,
+                        COUNT(DISTINCT CASE WHEN (o.order_date >= {$qStart} AND o.order_date <= {$qEnd}) OR (o.dispatched_at >= {$qStart} AND o.dispatched_at <= {$qEnd}) THEN o.id END) AS period_assigned,
+                        COUNT(DISTINCT CASE WHEN LOWER(o.status) IN ('processing','confirmed','courier','shipped','delivered') AND ((o.order_date >= {$qStart} AND o.order_date <= {$qEnd}) OR (o.dispatched_at >= {$qStart} AND o.dispatched_at <= {$qEnd})) THEN o.id END) AS period_confirmed,
+                        COUNT(DISTINCT CASE WHEN LOWER(o.status) IN ('confirmed','processing') AND (o.consignment_id IS NULL OR o.consignment_id = '') AND (o.dispatched_at IS NULL OR o.dispatched_at = '0000-00-00 00:00:00') THEN o.id END) AS active_confirmed,
+                        COUNT(DISTINCT CASE WHEN (
+                            (o.dispatched_at IS NOT NULL AND o.dispatched_at != '0000-00-00 00:00:00' AND o.dispatched_at >= {$qStart} AND o.dispatched_at <= {$qEnd})
                             OR (
-                                (o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0)
-                                AND (
-                                    e.id = {$ownerAdminId}
-                                    OR EXISTS (
-                                        SELECT 1 FROM landing_page_assignments lpa_active 
-                                        WHERE lpa_active.employee_id = e.id 
-                                          AND (
-                                              lpa_active.landing_page_id = o.source_landing_page_id
-                                              OR EXISTS (
-                                                  SELECT 1 FROM landing_pages lp_sub 
-                                                  WHERE lp_sub.id = lpa_active.landing_page_id 
-                                                    AND (LOWER(lp_sub.filename) = LOWER(o.source_filename) OR LOWER(REPLACE(lp_sub.filename, '.php', '')) = LOWER(REPLACE(o.source_filename, '.php', '')))
-                                              )
-                                          )
-                                    )
-                                    OR EXISTS (
-                                        SELECT 1 FROM order_assignments oa 
-                                        WHERE oa.employee_id = e.id AND oa.order_id = o.id
-                                    )
-                                )
+                                (o.dispatched_at IS NULL OR o.dispatched_at = '0000-00-00 00:00:00')
+                                AND ((o.consignment_id IS NOT NULL AND o.consignment_id != '') OR LOWER(o.status) IN ('courier','shipped','delivered','returned','assigned_for_delivery','return_received','in_transit'))
+                                AND o.order_date >= {$qStart} AND o.order_date <= {$qEnd}
                             )
-                        )
-                        AND (
-                            e.id = {$ownerAdminId}
-                            OR o.assigned_employee_id = e.id
-                            OR (e.branch_id IS NOT NULL AND e.branch_id > 0 AND o.branch_id = e.branch_id)
-                            OR (e.pathao_store_id IS NOT NULL AND e.pathao_store_id > 0 AND o.courier_store_id = e.pathao_store_id)
-                            OR EXISTS (
-                                SELECT 1 FROM landing_page_assignments lpa 
-                                WHERE lpa.employee_id = e.id 
-                                  AND (
-                                      lpa.landing_page_id = o.source_landing_page_id
-                                      OR EXISTS (
-                                          SELECT 1 FROM landing_pages lp_match 
-                                          WHERE lp_match.id = lpa.landing_page_id 
-                                            AND (LOWER(lp_match.filename) = LOWER(o.source_filename) OR LOWER(REPLACE(lp_match.filename, '.php', '')) = LOWER(REPLACE(o.source_filename, '.php', '')))
-                                      )
-                                  )
-                            )
-                        )
-                    ) AND (o.deleted_at IS NULL) AND (o.is_duplicate = 0 OR o.is_duplicate IS NULL) AND {$tenantOrdersClause}
-                      AND (o.order_date >= {$qStart} OR LOWER(o.status) IN ('pending', 'new', 'on_hold', 'hold'))
+                        ) THEN o.id END) AS period_courier,
+                        COUNT(DISTINCT CASE WHEN LOWER(o.status) IN ('on_hold','hold') AND ((o.order_date >= {$qStart} AND o.order_date <= {$qEnd}) OR (o.dispatched_at >= {$qStart} AND o.dispatched_at <= {$qEnd})) THEN o.id END) AS period_on_hold,
+                        COUNT(DISTINCT CASE WHEN LOWER(o.status) IN ('canceled','cancelled') AND ((o.order_date >= {$qStart} AND o.order_date <= {$qEnd}) OR (o.dispatched_at >= {$qStart} AND o.dispatched_at <= {$qEnd})) THEN o.id END) AS period_canceled,
+                        COUNT(DISTINCT CASE WHEN LOWER(o.status) IN ('pending','new') AND (o.order_date >= {$qStart} AND o.order_date <= {$qEnd}) THEN o.id END) AS period_pending,
+                        COUNT(DISTINCT CASE WHEN LOWER(o.status) IN ('pending','new') THEN o.id END) AS total_pending
+                    FROM employees e
+                    LEFT JOIN orders o ON o.assigned_employee_id = e.id
+                        AND (o.deleted_at IS NULL) 
+                        AND (o.is_duplicate = 0 OR o.is_duplicate IS NULL OR (o.consignment_id IS NOT NULL AND o.consignment_id != ''))
+                        AND {$tenantOrdersClause}
+                        AND (o.order_date >= {$qStart} OR (o.dispatched_at IS NOT NULL AND o.dispatched_at >= {$qStart} AND o.dispatched_at <= {$qEnd}) OR LOWER(o.status) IN ('pending','new','on_hold','hold','confirmed','processing'))
                     WHERE e.is_active = 1 AND {$tenantEmpClause}
                     GROUP BY e.id, e.name, e.email
-                    ORDER BY period_assigned DESC, period_confirmed DESC, e.name ASC";
+                    ORDER BY period_courier DESC, period_confirmed DESC, period_assigned DESC, e.name ASC";
 
-            require_once __DIR__ . '/order_assignment_service.php';
-            OrderAssignmentService::ensureTableExists($pdo);
             $stmt = $pdo->prepare($sql);
-            if ($tenantId === 1) {
-                $stmt->execute();
-            } else {
-                $stmt->execute(['t_orders' => $tenantId, 't_emp' => $tenantId]);
-            }
+            if ($tenantId === 1) { $stmt->execute(); } else { $stmt->execute(['t_orders' => $tenantId, 't_emp' => $tenantId]); }
             $rawEmployees = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
 
             $employees = array_map(static function(array $r): array {
                 $r['today_assigned'] = (int)($r['period_assigned'] ?? 0);
                 $r['today_confirmed'] = (int)($r['period_confirmed'] ?? 0);
+                $r['active_confirmed'] = (int)($r['active_confirmed'] ?? $r['period_confirmed'] ?? 0);
+                $r['total_confirmed'] = $r['active_confirmed'];
+                $r['today_courier'] = (int)($r['period_courier'] ?? 0);
+                $r['period_courier'] = (int)($r['period_courier'] ?? 0);
                 $r['today_on_hold'] = (int)($r['period_on_hold'] ?? 0);
                 $r['today_canceled'] = (int)($r['period_canceled'] ?? 0);
-                $r['total_pending'] = (int)($r['total_pending'] ?? 0);
+                $r['period_pending'] = (int)($r['period_pending'] ?? 0);
+                $r['total_pending'] = (int)($r['total_pending'] ?? $r['period_pending'] ?? 0);
                 return $r;
             }, $rawEmployees);
 
             $activeEmpIds = array_filter(array_map('intval', array_column($rawEmployees, 'employee_id')));
-            if (!empty($activeEmpIds)) {
+            $pScopeOrs = [];
+            if ($pBranchId > 0) $pScopeOrs[] = "o.branch_id = {$pBranchId}";
+            if ($pStoreId > 0) $pScopeOrs[] = "o.courier_store_id = '{$pStoreId}'";
+
+            if (!empty($pScopeOrs) && !empty($activeEmpIds)) {
+                $scopeMatch = '(' . implode(' OR ', $pScopeOrs) . ')';
                 $empInClause = implode(',', $activeEmpIds);
-                $unassignedEmpExclude = "
-                  AND (o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0 OR o.assigned_employee_id NOT IN ({$empInClause}))
-                  AND NOT EXISTS (
-                      SELECT 1 FROM order_assignments oa 
-                      WHERE oa.order_id = o.id AND oa.employee_id IN ({$empInClause})
-                  )
-                  AND NOT EXISTS (
-                      SELECT 1 FROM landing_page_assignments lpa 
-                      WHERE lpa.landing_page_id = o.source_landing_page_id AND lpa.employee_id IN ({$empInClause})
-                  )";
+                $unassignedEmpExclude = " AND {$scopeMatch} AND (o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0 OR o.assigned_employee_id NOT IN ({$empInClause}))";
+                $unassignedLabel = 'সরাসরি ব্রাঞ্চ / সেন্ট্রাল অর্ডার';
+                $unassignedSub = 'সেন্ট্রাল টিম বা সরাসরি সিস্টেমে গৃহীত অর্ডার';
+            } elseif (!empty($activeEmpIds)) {
+                $empInClause = implode(',', $activeEmpIds);
+                $unassignedEmpExclude = " AND (o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0 OR o.assigned_employee_id NOT IN ({$empInClause}))";
+                $unassignedLabel = 'সরাসরি স্টোর / আন-অ্যাসাইনড';
+                $unassignedSub = 'কোনো নির্দিষ্ট কর্মীর অধীন নয়';
             } else {
                 $unassignedEmpExclude = "";
+                $unassignedLabel = 'সরাসরি স্টোর / আন-অ্যাসাইনড';
+                $unassignedSub = 'কোনো নির্দিষ্ট কর্মীর অধীন নয়';
             }
 
             $unassignedSql = "SELECT 
-                COUNT(DISTINCT CASE WHEN o.order_date >= {$qStart} AND o.order_date <= {$qEnd} THEN o.id END) AS period_assigned,
-                COUNT(DISTINCT CASE 
-                    WHEN LOWER(o.status) IN ('processing', 'confirmed', 'courier', 'shipped', 'delivered') 
-                         AND o.order_date >= {$qStart} AND o.order_date <= {$qEnd} 
-                    THEN o.id 
-                END) AS period_confirmed,
-                COUNT(DISTINCT CASE 
-                    WHEN LOWER(o.status) IN ('on_hold', 'hold') 
-                         AND o.order_date >= {$qStart} AND o.order_date <= {$qEnd} 
-                    THEN o.id 
-                END) AS period_on_hold,
-                COUNT(DISTINCT CASE 
-                    WHEN LOWER(o.status) IN ('canceled', 'cancelled') 
-                         AND o.order_date >= {$qStart} AND o.order_date <= {$qEnd} 
-                    THEN o.id 
-                END) AS period_canceled,
-                COUNT(DISTINCT CASE WHEN LOWER(o.status) IN ('pending', 'new') THEN o.id END) AS total_pending
+                COUNT(DISTINCT CASE WHEN (o.order_date >= {$qStart} AND o.order_date <= {$qEnd}) OR (o.dispatched_at >= {$qStart} AND o.dispatched_at <= {$qEnd}) THEN o.id END) AS period_assigned,
+                COUNT(DISTINCT CASE WHEN LOWER(o.status) IN ('processing','confirmed','courier','shipped','delivered') AND ((o.order_date >= {$qStart} AND o.order_date <= {$qEnd}) OR (o.dispatched_at >= {$qStart} AND o.dispatched_at <= {$qEnd})) THEN o.id END) AS period_confirmed,
+                COUNT(DISTINCT CASE WHEN LOWER(o.status) IN ('confirmed','processing') AND (o.consignment_id IS NULL OR o.consignment_id = '') AND (o.dispatched_at IS NULL OR o.dispatched_at = '0000-00-00 00:00:00') THEN o.id END) AS active_confirmed,
+                COUNT(DISTINCT CASE WHEN (
+                    (o.dispatched_at IS NOT NULL AND o.dispatched_at != '0000-00-00 00:00:00' AND o.dispatched_at >= {$qStart} AND o.dispatched_at <= {$qEnd})
+                    OR (
+                        (o.dispatched_at IS NULL OR o.dispatched_at = '0000-00-00 00:00:00')
+                        AND ((o.consignment_id IS NOT NULL AND o.consignment_id != '') OR LOWER(o.status) IN ('courier','shipped','delivered','returned','assigned_for_delivery','return_received','in_transit'))
+                        AND o.order_date >= {$qStart} AND o.order_date <= {$qEnd}
+                    )
+                ) THEN o.id END) AS period_courier,
+                COUNT(DISTINCT CASE WHEN LOWER(o.status) IN ('on_hold','hold') AND ((o.order_date >= {$qStart} AND o.order_date <= {$qEnd}) OR (o.dispatched_at >= {$qStart} AND o.dispatched_at <= {$qEnd})) THEN o.id END) AS period_on_hold,
+                COUNT(DISTINCT CASE WHEN LOWER(o.status) IN ('canceled','cancelled') AND ((o.order_date >= {$qStart} AND o.order_date <= {$qEnd}) OR (o.dispatched_at >= {$qStart} AND o.dispatched_at <= {$qEnd})) THEN o.id END) AS period_canceled,
+                COUNT(DISTINCT CASE WHEN LOWER(o.status) IN ('pending','new') AND (o.order_date >= {$qStart} AND o.order_date <= {$qEnd}) THEN o.id END) AS period_pending,
+                COUNT(DISTINCT CASE WHEN LOWER(o.status) IN ('pending','new') THEN o.id END) AS total_pending
             FROM orders o
-            WHERE {$tenantOrdersClause}
-              AND (o.deleted_at IS NULL)
-              AND (o.is_duplicate = 0 OR o.is_duplicate IS NULL)
-              AND (o.order_date >= {$qStart} OR LOWER(o.status) IN ('pending', 'new', 'on_hold', 'hold'))
-              {$unassignedEmpExclude}";
+            WHERE {$tenantOrdersClause} AND (o.deleted_at IS NULL) AND (o.is_duplicate = 0 OR o.is_duplicate IS NULL OR (o.consignment_id IS NOT NULL AND o.consignment_id != ''))
+              AND (o.order_date >= {$qStart} OR (o.dispatched_at IS NOT NULL AND o.dispatched_at >= {$qStart} AND o.dispatched_at <= {$qEnd}) OR LOWER(o.status) IN ('pending','new','on_hold','hold','confirmed','processing')) {$unassignedEmpExclude}";
 
             $uStmt = $pdo->prepare($unassignedSql);
-            if ($tenantId === 1) {
-                $uStmt->execute();
-            } else {
-                $uStmt->execute(['t_orders' => $tenantId]);
-            }
+            if ($tenantId === 1) { $uStmt->execute(); } else { $uStmt->execute(['t_orders' => $tenantId]); }
             $unassigned = $uStmt->fetch(PDO::FETCH_ASSOC) ?: [];
+            $unassigned['employee_id'] = -1;
+            $unassigned['employee_name'] = $unassignedLabel;
+            $unassigned['employee_email'] = $unassignedSub;
             $unassigned['today_assigned'] = (int)($unassigned['period_assigned'] ?? 0);
             $unassigned['today_confirmed'] = (int)($unassigned['period_confirmed'] ?? 0);
+            $unassigned['active_confirmed'] = (int)($unassigned['active_confirmed'] ?? $unassigned['period_confirmed'] ?? 0);
+            $unassigned['total_confirmed'] = $unassigned['active_confirmed'];
+            $unassigned['today_courier'] = (int)($unassigned['period_courier'] ?? 0);
+            $unassigned['period_courier'] = (int)($unassigned['period_courier'] ?? 0);
             $unassigned['today_on_hold'] = (int)($unassigned['period_on_hold'] ?? 0);
             $unassigned['today_canceled'] = (int)($unassigned['period_canceled'] ?? 0);
-            $unassigned['total_pending'] = (int)($unassigned['total_pending'] ?? 0);
+            $unassigned['period_pending'] = (int)($unassigned['period_pending'] ?? 0);
+            $unassigned['total_pending'] = (int)($unassigned['total_pending'] ?? $unassigned['period_pending'] ?? 0);
+
+            $hasUnassigned = (((int)($unassigned['period_assigned'] ?? 0)) > 0 || ((int)($unassigned['period_confirmed'] ?? 0)) > 0 || ((int)($unassigned['period_courier'] ?? 0)) > 0 || ((int)($unassigned['period_on_hold'] ?? 0)) > 0 || ((int)($unassigned['period_canceled'] ?? 0)) > 0 || ((int)($unassigned['total_pending'] ?? 0)) > 0);
 
             if (!empty($allowedStaffIds)) {
-                $unassigned = [
-                    'employee_id' => 0, 'employee_name' => 'আন-অ্যাসাইনড অর্ডার', 'employee_email' => 'সিস্টেমে জমা হওয়া নতুন অর্ডার',
-                    'period_assigned' => 0, 'today_assigned' => 0, 'period_confirmed' => 0, 'today_confirmed' => 0,
-                    'period_on_hold' => 0, 'today_on_hold' => 0, 'period_canceled' => 0, 'today_canceled' => 0, 'total_pending' => 0,
-                ];
-                $hasUnassigned = false;
+                $teamSql = implode(',', array_map('intval', $allowedStaffIds));
+                $totOrs = ["o.assigned_employee_id IN ({$teamSql})"];
+                if ($pBranchId > 0) $totOrs[] = "o.branch_id = {$pBranchId}";
+                if ($pStoreId > 0) $totOrs[] = "o.courier_store_id = '{$pStoreId}'";
+                $staffFilter = " AND (" . implode(' OR ', $totOrs) . ")";
             } else {
-                $hasUnassigned = (
-                    ((int)($unassigned['period_assigned'] ?? 0)) > 0 ||
-                    ((int)($unassigned['period_on_hold'] ?? 0)) > 0 ||
-                    ((int)($unassigned['total_pending'] ?? 0)) > 0
-                );
+                $staffFilter = "";
             }
 
-            $staffFilter = !empty($allowedStaffIds) ? " AND o.assigned_employee_id IN (" . implode(',', array_map('intval', $allowedStaffIds)) . ")" : "";
             $totSql = "SELECT 
-                COUNT(DISTINCT CASE WHEN o.order_date >= {$qStart} AND o.order_date <= {$qEnd} THEN o.id END) AS period_assigned,
-                COUNT(DISTINCT CASE WHEN LOWER(o.status) IN ('processing', 'confirmed', 'courier', 'shipped', 'delivered') AND o.order_date >= {$qStart} AND o.order_date <= {$qEnd} THEN o.id END) AS period_confirmed,
-                COUNT(DISTINCT CASE WHEN LOWER(o.status) IN ('on_hold', 'hold') AND o.order_date >= {$qStart} AND o.order_date <= {$qEnd} THEN o.id END) AS period_on_hold,
-                COUNT(DISTINCT CASE WHEN LOWER(o.status) IN ('canceled', 'cancelled') AND o.order_date >= {$qStart} AND o.order_date <= {$qEnd} THEN o.id END) AS period_canceled,
-                COUNT(DISTINCT CASE WHEN LOWER(o.status) IN ('pending', 'new') THEN o.id END) AS total_pending
+                COUNT(DISTINCT CASE WHEN (o.order_date >= {$qStart} AND o.order_date <= {$qEnd}) OR (o.dispatched_at >= {$qStart} AND o.dispatched_at <= {$qEnd}) THEN o.id END) AS period_assigned,
+                COUNT(DISTINCT CASE WHEN LOWER(o.status) IN ('processing','confirmed','courier','shipped','delivered') AND ((o.order_date >= {$qStart} AND o.order_date <= {$qEnd}) OR (o.dispatched_at >= {$qStart} AND o.dispatched_at <= {$qEnd})) THEN o.id END) AS period_confirmed,
+                COUNT(DISTINCT CASE WHEN LOWER(o.status) IN ('confirmed','processing') AND (o.consignment_id IS NULL OR o.consignment_id = '') AND (o.dispatched_at IS NULL OR o.dispatched_at = '0000-00-00 00:00:00') THEN o.id END) AS active_confirmed,
+                COUNT(DISTINCT CASE WHEN (
+                    (o.dispatched_at IS NOT NULL AND o.dispatched_at != '0000-00-00 00:00:00' AND o.dispatched_at >= {$qStart} AND o.dispatched_at <= {$qEnd})
+                    OR (
+                        (o.dispatched_at IS NULL OR o.dispatched_at = '0000-00-00 00:00:00')
+                        AND ((o.consignment_id IS NOT NULL AND o.consignment_id != '') OR LOWER(o.status) IN ('courier','shipped','delivered','returned','assigned_for_delivery','return_received','in_transit'))
+                        AND o.order_date >= {$qStart} AND o.order_date <= {$qEnd}
+                    )
+                ) THEN o.id END) AS period_courier,
+                COUNT(DISTINCT CASE WHEN LOWER(o.status) IN ('on_hold','hold') AND ((o.order_date >= {$qStart} AND o.order_date <= {$qEnd}) OR (o.dispatched_at >= {$qStart} AND o.dispatched_at <= {$qEnd})) THEN o.id END) AS period_on_hold,
+                COUNT(DISTINCT CASE WHEN LOWER(o.status) IN ('canceled','cancelled') AND ((o.order_date >= {$qStart} AND o.order_date <= {$qEnd}) OR (o.dispatched_at >= {$qStart} AND o.dispatched_at <= {$qEnd})) THEN o.id END) AS period_canceled,
+                COUNT(DISTINCT CASE WHEN LOWER(o.status) IN ('pending','new') AND (o.order_date >= {$qStart} AND o.order_date <= {$qEnd}) THEN o.id END) AS period_pending,
+                COUNT(DISTINCT CASE WHEN LOWER(o.status) IN ('pending','new') THEN o.id END) AS total_pending
             FROM orders o
-            WHERE {$tenantOrdersClause} {$staffFilter} AND (o.deleted_at IS NULL) AND (o.is_duplicate = 0 OR o.is_duplicate IS NULL) AND (o.order_date >= {$qStart} OR LOWER(o.status) IN ('pending', 'new', 'on_hold', 'hold'))";
+            WHERE {$tenantOrdersClause} {$staffFilter} AND (o.deleted_at IS NULL) AND (o.is_duplicate = 0 OR o.is_duplicate IS NULL OR (o.consignment_id IS NOT NULL AND o.consignment_id != '')) AND (o.order_date >= {$qStart} OR (o.dispatched_at IS NOT NULL AND o.dispatched_at >= {$qStart} AND o.dispatched_at <= {$qEnd}) OR LOWER(o.status) IN ('pending','new','on_hold','hold','confirmed','processing'))";
             $totStmt = $pdo->prepare($totSql);
             if ($tenantId === 1) { $totStmt->execute(); } else { $totStmt->execute(['t_orders' => $tenantId]); }
             $dbTotals = $totStmt->fetch(PDO::FETCH_ASSOC) ?: [];
 
             $pAssigned = (int)($dbTotals['period_assigned'] ?? 0); $pConfirmed = (int)($dbTotals['period_confirmed'] ?? 0);
-            $pOnHold = (int)($dbTotals['period_on_hold'] ?? 0); $pCanceled = (int)($dbTotals['period_canceled'] ?? 0); $pPending = (int)($dbTotals['total_pending'] ?? 0);
+            $pActiveConfirmed = (int)($dbTotals['active_confirmed'] ?? $pConfirmed);
+            $pCourier = (int)($dbTotals['period_courier'] ?? 0);
+            $pOnHold = (int)($dbTotals['period_on_hold'] ?? 0); $pCanceled = (int)($dbTotals['period_canceled'] ?? 0); 
+            $pPeriodPending = (int)($dbTotals['period_pending'] ?? $dbTotals['total_pending'] ?? 0);
+            $pTotalPending = (int)($dbTotals['total_pending'] ?? $pPeriodPending);
 
             $totals = [
                 'period_assigned' => $pAssigned, 'today_assigned' => $pAssigned,
                 'period_confirmed' => $pConfirmed, 'today_confirmed' => $pConfirmed,
+                'active_confirmed' => $pActiveConfirmed, 'total_confirmed' => $pActiveConfirmed,
+                'period_courier' => $pCourier, 'today_courier' => $pCourier,
                 'period_on_hold' => $pOnHold, 'today_on_hold' => $pOnHold,
                 'period_canceled' => $pCanceled, 'today_canceled' => $pCanceled,
-                'total_pending' => $pPending,
+                'period_pending' => $pPeriodPending,
+                'total_pending' => $pTotalPending,
             ];
 
             return [

@@ -62,7 +62,7 @@
         if (!text) return '';
         let normalized = text.replace(/[,:;\-=]{2,}/g, ': ').replace(/,([^\s0-9])/g, ', $1');
         normalized = normalized.replace(/(?:^|[\s,;।|])nam([A-Z][a-z]{2,})/g, ' Nam: $1');
-        normalized = normalized.replace(/([,;।|.]|[a-zA-Z\u0980-\u09FF]\s*)\s*(?=(?:\+?880|0{1,2}880|\+?৮৮০|০{1,2}৮৮০)?0?1[3-9]\d{8}|(?:\+?৮৮০|০{1,2}৮৮০)?০?১[৩-৯][০-৯]{8})/g, '$1\n');
+        normalized = normalized.replace(/([,;।|.]|[a-zA-Z\u0980-\u09E5\u09F0-\u09FF]\s*)\s*(?=(?:\+?880|0{1,2}880|\+?৮৮০|০{1,2}৮৮০)?(?:01[3-9]\d{8}|০১[৩-৯][০-৯]{8}))/g, '$1\n');
         const re = /(?:^|[\s,;।|])((?:my\s*name\s*is|naam\b|name|নাম|nam\b|mname|customer|phone(?:\s*number)?|phon|mobile(?:\s*number)?|মোবাইল(?:\s*নম্বর)?|number|নম্বর|contact|address|addres\b|ঠিকানা|district|জেলা|jela|jala|jilla|zilla|zila|jila|police\s*station|thana|থানা|tana|upazila|উপজেলা|elaka\b|এলাকা\b|village|gram\b|গ্রাম|market)\s*[:：ঃ\-=,]*\s*(?=[A-Za-z0-9\u0980-\u09FF]))/gi;
         return normalized.split('\n').map(line => {
             re.lastIndex = 0; const cuts = []; let m;

@@ -57,7 +57,7 @@
                             তবে অর্ডার <strong>#${ct.order_number || ''}</strong> আপনার <span class="font-bold text-orange-600">${ct.tenant_name || 'অন্য'}</span> স্টোরে রয়েছে!
                         </p>
                         <div class="pt-1">
-                            <a href="superadmin/switch_tenant.php?tenant_id=${ct.tenant_id}&redirect=admin/orders.php?search=${encodeURIComponent(ct.order_number || '')}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-orange-600 text-white text-[11px] font-bold shadow-xs">
+                            <a href="/superadmin/switch_tenant.php?tenant_id=${ct.tenant_id}&redirect=admin/orders.php?search=${encodeURIComponent(ct.order_number || '')}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-orange-600 text-white text-[11px] font-bold shadow-xs">
                                 <span>${ct.tenant_name}-এ স্যুইচ করুন</span>
                                 <i class="fa-solid fa-arrow-right text-[9px]"></i>
                             </a>
@@ -137,6 +137,11 @@
                     courierActionHtml = sfBtn + pathaoBtn;
                 }
 
+                const empName = (order.assigned_employees && order.assigned_employees.trim() !== 'Direct Store') ? order.assigned_employees : '';
+                const empBadge = empName
+                    ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-black bg-indigo-50 text-indigo-800 border border-indigo-200 shadow-2xs" title="কার অর্ডার: ${empName}"><i class="fa-solid fa-user-tie text-[9px] text-indigo-600"></i>কর্মী: ${empName}</span><button type="button" onclick="event.stopPropagation(); window.OrdersHub?.notifyEmployeeIssue(${order.id})" class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[9.5px] font-black bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 shadow-2xs transition active:scale-95 cursor-pointer" title="কর্মীকে পার্সেল সমস্যা জানান"><i class="fa-solid fa-triangle-exclamation text-[8.5px] text-rose-600"></i>সমস্যা জানান</button>`
+                    : `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-500 border border-slate-200" title="কর্মী অ্যাসাইন বাকি"><i class="fa-solid fa-user-plus text-[9px] text-slate-400"></i>অ্যাসাইন বাকি</span>`;
+
                 card.innerHTML = `
                     <!-- 1. Header: Selection, Order ID, 1-Click Copy & Status -->
                     <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
@@ -163,6 +168,7 @@
                         <div class="min-w-0 flex-1">
                             <div class="flex items-center gap-1.5 flex-wrap">
                                 <span class="font-extrabold text-slate-900 text-xs truncate">${order.customer_name || 'নাম নেই'}</span>
+                                ${empBadge}
                                 ${dupeHtml}
                                 ${waHtml}
                             </div>

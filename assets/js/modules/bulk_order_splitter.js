@@ -17,7 +17,7 @@
 
     const SEPARATOR = '\n\n------------------------------\n\n';
     const WA_SPLIT_RE = /\n?(?:\[\d{1,2}[\/\-\.]\d{1,2}(?:[\/\-\.]\d{2,4})?,?\s*\d{1,2}:\d{2}(?::\d{2})?(?:\s*[AaPp][Mm])?\]\s*[^:\n]+:\s*)/i;
-    const NAME_TITLE_RE = /^(?:md\b|mr\b|mrs\b|ms\b|dr\b|mohamm[ao]d\b|muhamm[ao]d\b|mst\.?\b|mosa\b|মোসা[ঃ:]?|এমডি|মোং|মোঃ|মো:|মো\b|মোহাম্মদ|মুহাম্মদ|নাম\s*[:：\-]|গ্রাহক\s*[:：\-]|কাস্টমার\s*[:：\-]|name\s*[:：\-]|customer\s*[:：\-]|(?:my\s+)?name\s+is\b)/i;
+    const NAME_TITLE_RE = /^(?:mname\b|m(?=[A-Z][a-z]{3,}\b)(?!(?:arket|irpur|obile|ohakhali|ain|aymonsingh)\b)|md\b|mr\b|mrs\b|ms\b|dr\b|mohamm[ao]d\b|muhamm[ao]d\b|mst\.?\b|mosa\b|মোসা[ঃ:]?|এমডি|মোং|মোঃ|মো:|মো\b|মোহাম্মদ|মুহাম্মদ|নাম\s*[:：\-]|গ্রাহক\s*[:：\-]|কাস্টমার\s*[:：\-]|name\s*[:：\-]|customer\s*[:：\-]|(?:my\s+)?name\s+is\b)/i;
     const ORDER_NUM_RE = /^#\d{1,6}\b/i;
     const isPhone = s => {
         if (!s) return false;
@@ -25,10 +25,28 @@
         if (/(?:^|[^\d])(?:\+?৮৮)?[ \-.]?০১[৩-৯](?:[ \-.]?[০-৯]){8}(?:[^\d]|$)/.test(s)) return true;
         return false;
     };
+    const PROD_PRICE_RE = /(?:pant|pants|daypar|diaper|daiper|daipar|diper|dp|ডায়াপার|ডায়পার|ড্যাপার|প্যান্ট|বাটন|button|boton|baton|bottom|piece|pieces|pic|pics|pcs|pis|পিস|টি|টা|set|সেট|combo|কম্বো|জোড়া|shirt|শার্ট)\s*(?:[-=:–—]\s*)?[০-৯0-9]{3,5}\s*$/i;
     const isPrice = s => {
         if (!s || /\[[^\]]*(?:প্যাকটিকা|প্যাকেট|বক্স|packaging)[^\]]*\]/i.test(s)) return false;
-        return /(?:(?:cod\s*[:=-]?\s*)?(?:৳|tk\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\bcod\b|মূল্য|দাম|বিল|bill|price|amount|total)\s*[:=-]?\s*[০-৯0-9]+|[০-৯0-9]+\s*(?:৳|tk\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\/-|\/(?!\d)))/i.test(s || '') || /^\s*[০-৯0-9]{3,5}\s*$/.test((s || '').trim());
+        if (/(?:(?:cod\s*[:=-]?\s*)?(?:৳|tk\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\bcod\b|মূল্য|দাম|বিল|bill|price|amount|total)\s*[:=-]?\s*[০-৯0-9]+|[০-৯0-9]+\s*(?:৳|tk\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\/-|\/(?!\d)))/i.test(s)) return true;
+        if (/^\s*[০-৯0-9]{3,5}\s*$/.test((s || '').trim())) return true;
+        return PROD_PRICE_RE.test((s || '').trim());
     };
+    const KNOWN_SIZE_RE = /(?:^|[^a-zA-Z0-9\u0980-\u09FF])(free\s*size|one\s*size|big\s*size|extra\s*large|small|medium|large|xxxl|xxl|xl|xs|3l\+3xl|3l|6xl|big|(?<!['’])[sml]|ডাবল\s*এক্সেল|এক্সএক্সএল|এক্সএল|এক্সেল|স্মল|লার্জ|মিডিয়াম|বিগ\s*সাইজ|বিগ|এম|এল|এস|[০-৯0-9]{1,2}\s*[-–]\s*[০-৯0-9]{1,2}\s*(?:মাস|month|months|m)|[০-৯0-9]{1,2}\s*(?:inch|ইঞ্চি|মাস|বছর|months|years)|[234]\d|[২৩৪][০-৯])(?=[^a-zA-Z0-9\u0980-\u09FF]|$)/i;
+    const NOTE_RE = /(?:^\s*(?:note|notes|নোট|মন্তব্য|n\.?\s*b\.?|exchange|এক্সচেঞ্জ|replace|রিপ্লেস|call\s*(?:ar\s*)?order|কল\s*অর্ডার)\b|বিকাশ|নগদ|রকেট|অগ্রিম|পেমেন্ট|urgent|সকাল|বিকাল|ডেলিভারি|delivery|call\s*before)/i;
+    function isSizeColorOrNote(line) {
+        const s = (line || '').trim();
+        if (!s) return true;
+        if (isPrice(s) || isPhone(s)) return false;
+        if (KNOWN_SIZE_RE.test(s) || /^(?:m|l|xl|xxl|s|2xl|3xl|4xl|button|বাটন|pis|pcs|pc|টা|পিস|combo|কম্বো|[০-৯]|\d+)\b/i.test(s)) return true;
+        if (/^\s*(?:size|সাইজ)\b/i.test(s) || /^(?:[sml]|xl|xxl|xs|2xl|3xl)\s*size$/i.test(s)) return true;
+        if (/^[০-৯0-9]+\s*[smlx]+\s*[\/+\-]\s*[০-৯0-9]+\s*[smlx]+/i.test(s)) return true;
+        if (/^[০-৯0-9]{1,2}(?:\s*[-–]\s*[০-৯0-9]{1,2})?\s*(?:মাস|month|months|m|বছর|years|inch|ইঞ্চি)?$/i.test(s)) return true;
+        if (/^[smlx]$/i.test(s) || /^[এসএমএল]$/.test(s)) return true;
+        if (/(?:কালার|রং|রঙ|color|colour|black|white|red|blue|pink|চকলেট|কালো|সাদা|নীল|লাল)/i.test(s)) return true;
+        if (NOTE_RE.test(s) || /^(?:dgl|dlg|বাটন|বটম|বোতাম|bottom|botom|pant|diaper|ডায়াপার|ডায়পার|ডিপি)\b/i.test(s)) return true;
+        return false;
+    }
     const isName = s => /^[A-Za-z\u0980-\u09FF\s.'-]{2,40}$/.test((s || '').trim()) && !isPrice(s);
 
     function shouldPopAsNewOrderStart(line) {
@@ -41,7 +59,7 @@
         if (!chunk) return false;
         const s = chunk.trim();
         if (s.length < 5) return false;
-        return isPhone(s);
+        return isPhone(s) || (isPrice(s) && (s.length >= 15 || s.includes('\n')));
     }
 
     function extractInsertedText(previous, next) {
@@ -102,17 +120,31 @@
             const hasAddressInCur = cur.some(l => /\b(?:road|rd|street|st|lane|block|sector|po|p\.o\.|thana|district|upazila|union|village|vill|gram|ward|house|flat|market|bazar|bajar|para)\b|(?:রোড|গ্রাম|থানা|উপজেলা|জেলা|বাজার|বাসা|মার্কেট|পোস্ট|মিরপুর|ঢাকা)/i.test(l));
             const isSecondaryPhone = sawPhone && lineHasPhone && !sawPrice && bodyLineCount < 2 && !hasAddressInCur;
 
-            let popPrevLine = false;
+            let nextFirstLines = [];
             if (sawPhone && lineHasPhone && !isSecondaryPhone) {
-                const hasNameOnPhoneLine = /^[^\d\n]+(?:\s+|\s*[:：\-=]\s*)(?:\+?88)?01[3-9]\d{8}/i.test(s);
-                if (!hasNameOnPhoneLine) {
-                    let lastNonEmptyIdx = cur.length - 1;
-                    while (lastNonEmptyIdx >= 0 && !cur[lastNonEmptyIdx].trim()) lastNonEmptyIdx--;
-                    if (lastNonEmptyIdx >= 1) {
-                        const prevLine = cur[lastNonEmptyIdx].trim();
-                        const isSizeOrUnit = /^(?:m|l|xl|xxl|s|2xl|button|বাটন|pis|pcs|pc|টা|পিস|combo|[০-৯]|\d+)\b/i.test(prevLine);
-                        if (!isPhone(prevLine) && !isPrice(prevLine) && !isSizeOrUnit && prevLine.split(/\s+/).length <= 4 && !/(?:রোড|গ্রাম|thana|tana|district|zila|jela|জেলা|থানা|উপজেলা|বাজার|bazar|সদর|sector|মিরপুর|ঢাকা|garam|geram|post|gram)/i.test(prevLine)) {
-                            popPrevLine = true;
+                if (sawPrice) {
+                    let lastPriceIdx = -1;
+                    for (let k = cur.length - 1; k >= 0; k--) {
+                        if (isPrice(cur[k])) { lastPriceIdx = k; break; }
+                    }
+                    if (lastPriceIdx >= 0) {
+                        let splitIdx = lastPriceIdx + 1;
+                        while (splitIdx < cur.length && isSizeColorOrNote(cur[splitIdx])) splitIdx++;
+                        if (splitIdx < cur.length) nextFirstLines = cur.splice(splitIdx);
+                    }
+                } else {
+                    const hasNameOnPhoneLine = /^[^\d\n]+(?:\s+|\s*[:：\-=]\s*)(?:\+?88)?01[3-9]\d{8}/i.test(s);
+                    if (!hasNameOnPhoneLine && cur.length >= 1) {
+                        let lastNonEmptyIdx = cur.length - 1;
+                        while (lastNonEmptyIdx >= 0 && !cur[lastNonEmptyIdx].trim()) lastNonEmptyIdx--;
+                        if (lastNonEmptyIdx >= 0) {
+                            let popCount = 0;
+                            for (let k = lastNonEmptyIdx; k >= 0; k--) {
+                                if (isPhone(cur[k])) break;
+                                popCount++;
+                                if (popCount >= 4) break;
+                            }
+                            if (popCount > 0 && popCount < cur.length) nextFirstLines = cur.splice(cur.length - popCount);
                         }
                     }
                 }
@@ -120,14 +152,10 @@
 
             const isNewOrderBoundary = isOrderNum ||
                 (sawPhone && lineHasPhone && !isSecondaryPhone) ||
-                (sawPhone && (sawPrice || bodyLineCount >= 2) && lineIsNameHeader);
+                (sawPhone && (sawPrice || bodyLineCount >= 2) && lineIsNameHeader) ||
+                (sawPrice && (lineIsNameHeader || (i + 1 < lines.length && isPhone(lines[i + 1]))));
 
             if (isNewOrderBoundary && cur.length > 0) {
-                let nextFirstLines = [];
-                if (popPrevLine) {
-                    while (cur.length > 0 && !cur[cur.length - 1].trim()) cur.pop();
-                    if (cur.length > 0) nextFirstLines.push(cur.pop());
-                }
                 const b = cur.join('\n').trim();
                 if (isValidOrderChunk(b)) blocks.push(b);
                 cur = nextFirstLines;
@@ -188,15 +216,10 @@
     function renderOrderPills(containerEl, orders) {
         if (!containerEl) return;
         if (!orders || orders.length <= 1) {
-            containerEl.innerHTML = '';
-            containerEl.classList.add('hidden');
-            return;
+            containerEl.innerHTML = ''; containerEl.classList.add('hidden'); return;
         }
         containerEl.classList.remove('hidden');
-        let html = '<div class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 w-full mb-1 flex items-center justify-between">';
-        html += `<span>✨ স্বয়ংক্রিয়ভাবে ${orders.length}টি আলাদা অর্ডার শনাক্ত হয়েছে:</span>`;
-        html += `<span class="text-[10px] text-gray-500 font-normal">প্রতিটি অর্ডারে ক্লিক করে স্ক্রোল করতে পারেন</span></div>`;
-        html += '<div class="flex flex-wrap gap-1.5 w-full">';
+        let html = '<div class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 w-full mb-1 flex items-center justify-between"><span>✨ স্বয়ংক্রিয়ভাবে ' + orders.length + 'টি আলাদা অর্ডার শনাক্ত হয়েছে:</span><span class="text-[10px] text-gray-500 font-normal">প্রতিটি অর্ডারে ক্লিক করে স্ক্রোল করতে পারেন</span></div><div class="flex flex-wrap gap-1.5 w-full">';
 
         orders.forEach((ord, idx) => {
             const lines = ord.split('\n').map(l => l.trim()).filter(Boolean);
@@ -216,14 +239,9 @@
             }
             if (!label) label = `অর্ডার #${idx + 1}`;
             if (label.length > 15) label = label.slice(0, 15) + '…';
-
             const priceMatch = ord.match(/(?:৳|tk\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\bcod\b)\s*[:=-]?\s*(\d+)|\b(\d+)\s*(?:৳|tk|bdt|\/-|ট(?![া-ৌ]))/i);
             const priceText = priceMatch ? `${priceMatch[1] || priceMatch[2]}৳` : '';
-
-            html += `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 shadow-xs">
-                <span>📦 #${idx + 1}: ${label}</span>
-                ${priceText ? `<span class="bg-emerald-200/80 dark:bg-emerald-900/80 text-emerald-900 dark:text-emerald-200 px-1 rounded font-bold text-[10px]">${priceText}</span>` : ''}
-            </span>`;
+            html += `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 shadow-xs"><span>📦 #${idx + 1}: ${label}</span>${priceText ? `<span class="bg-emerald-200/80 dark:bg-emerald-900/80 text-emerald-900 dark:text-emerald-200 px-1 rounded font-bold text-[10px]">${priceText}</span>` : ''}</span>`;
         });
         html += '</div>';
         containerEl.innerHTML = html;
@@ -243,50 +261,34 @@
     function attachAutoSeparateListeners(el, onUpdate, draftKey) {
         if (!el) return;
         let lastVal = el.value || '';
-
         const sync = () => {
             lastVal = el.value;
             if (typeof onUpdate === 'function') onUpdate();
             if (draftKey) { try { localStorage.setItem(draftKey, el.value); } catch (_) {} }
         };
 
-        el.addEventListener('paste', e => {
-            const pasted = (e.clipboardData || window.clipboardData)?.getData('text');
+        const handlePaste = (pasted, e) => {
             if (pasted && pasted.trim()) {
-                e.preventDefault();
-                el.value = appendParcelBlock(el.value, pasted);
-                el.scrollTop = el.scrollHeight;
-                sync();
+                e.preventDefault(); el.value = appendParcelBlock(el.value, pasted); el.scrollTop = el.scrollHeight; sync();
             }
-        });
+        };
 
+        el.addEventListener('paste', e => handlePaste((e.clipboardData || window.clipboardData)?.getData('text'), e));
         el.addEventListener('beforeinput', e => {
-            const isPasteType = e.inputType === 'insertFromPaste' || e.inputType === 'insertFromDrop';
-            const incoming = e.dataTransfer?.getData('text/plain') || e.data;
-            if (isPasteType && incoming && incoming.trim()) {
-                e.preventDefault();
-                el.value = appendParcelBlock(el.value, incoming);
-                el.scrollTop = el.scrollHeight;
-                sync();
+            if ((e.inputType === 'insertFromPaste' || e.inputType === 'insertFromDrop') && e.dataTransfer?.getData('text/plain')) {
+                handlePaste(e.dataTransfer.getData('text/plain'), e);
             }
         });
 
         el.addEventListener('input', e => {
-            const currentVal = el.value;
-            const diff = currentVal.length - lastVal.length;
-            const isPaste = (e.inputType && e.inputType.toLowerCase().includes('paste')) || diff > 6;
-
-            if (isPaste) {
+            const currentVal = el.value, diff = currentVal.length - lastVal.length;
+            if ((e.inputType && e.inputType.toLowerCase().includes('paste')) || diff > 6) {
                 const orders = splitOrders(currentVal);
                 if (orders.length > 1) {
                     const formatted = formatWithSeparators(orders) + SEPARATOR;
-                    if (formatted !== currentVal) {
-                        el.value = formatted;
-                        el.scrollTop = el.scrollHeight;
-                    }
+                    if (formatted !== currentVal) { el.value = formatted; el.scrollTop = el.scrollHeight; }
                 } else if (orders.length === 1 && !currentVal.trim().endsWith('------------------------------')) {
-                    el.value = currentVal.trim() + SEPARATOR;
-                    el.scrollTop = el.scrollHeight;
+                    el.value = currentVal.trim() + SEPARATOR; el.scrollTop = el.scrollHeight;
                 }
             }
             sync();

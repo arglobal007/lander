@@ -23,11 +23,11 @@ class OrderHubBootstrapHelper
         $nowDhaka = new DateTime('now', $dhakaTz);
         $todayDhaka = $nowDhaka->format('Y-m-d');
 
-        $dtTodayStart = new DateTime(($startDate ?: $todayDhaka) . ' 00:00:00', $dhakaTz);
+        $dtTodayStart = new DateTime($todayDhaka . ' 00:00:00', $dhakaTz);
         $dtTodayStart->setTimezone($utcTz);
         $qTodayStart = $pdo->quote($dtTodayStart->format('Y-m-d H:i:s'));
 
-        $dtTodayEnd = new DateTime(($endDate ?: $todayDhaka) . ' 23:59:59', $dhakaTz);
+        $dtTodayEnd = new DateTime($todayDhaka . ' 23:59:59', $dhakaTz);
         $dtTodayEnd->setTimezone($utcTz);
         $qTodayEnd = $pdo->quote($dtTodayEnd->format('Y-m-d H:i:s'));
 
@@ -53,7 +53,17 @@ class OrderHubBootstrapHelper
             $scopeWhere = " AND (" . implode(' OR ', $pClauses) . ")";
         } elseif ($isRestricted) {
             $empId = (int)($scope['employee_id'] ?? 0);
-            $scopeWhere = " AND assigned_employee_id = {$empId}";
+            $landingIds = !empty($scope['landing_page_ids']) ? array_map('intval', $scope['landing_page_ids']) : [];
+            $lpInSql = !empty($landingIds) ? implode(',', $landingIds) : '';
+            $empOrs = [
+                "assigned_employee_id = {$empId}",
+                "EXISTS (SELECT 1 FROM order_assignments oa_k WHERE oa_k.order_id = orders.id AND oa_k.employee_id = {$empId})"
+            ];
+            if ($lpInSql !== '') {
+                $empOrs[] = "source_landing_page_id IN ({$lpInSql})";
+                $empOrs[] = "EXISTS (SELECT 1 FROM landing_pages lp_k WHERE lp_k.id IN ({$lpInSql}) AND lp_k.filename IS NOT NULL AND lp_k.filename != '' AND (orders.source_landing_page_id IS NULL OR orders.source_landing_page_id = 0) AND LOWER(lp_k.filename) = LOWER(orders.source_filename))";
+            }
+            $scopeWhere = " AND (" . implode(' OR ', $empOrs) . ")";
         }
 
         $tenantWhere = ($activeTenantId === 1)

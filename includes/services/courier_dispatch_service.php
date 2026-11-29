@@ -45,6 +45,13 @@ class CourierDispatchService
 
         if (!$order) return ['success' => false, 'message' => "Order #{$orderId} not found."];
 
+        if ($provider === 'auto' || empty($provider)) {
+            $addr = (string)($order['shipping_address'] ?? '');
+            $dist = (string)($order['district'] ?? '');
+            $isDhaka = (stripos($addr, 'ঢাকা') !== false || stripos($addr, 'dhaka') !== false || stripos($dist, 'ঢাকা') !== false || stripos($dist, 'dhaka') !== false);
+            $provider = $isDhaka ? 'pathao' : 'steadfast';
+        }
+
         if (!empty($order['consignment_id'])) {
             return [
                 'success' => true,
@@ -116,7 +123,7 @@ class CourierDispatchService
                     if ($extraLoc !== '') $recipAddress = trim($recipAddress . ', ' . $extraLoc);
                     if (mb_strlen($recipAddress) < 10) $recipAddress = 'Address: ' . $recipAddress;
                 }
-                if (mb_strlen($recipAddress) > 240) $recipAddress = mb_substr($recipAddress, 0, 240);
+                if (mb_strlen($recipAddress) > 215) $recipAddress = mb_substr($recipAddress, 0, 215);
                 $itemDesc = trim((string)($order['item_desc'] ?: 'Product'));
                 if (mb_strlen($itemDesc) > 200) $itemDesc = mb_substr($itemDesc, 0, 195) . '...';
 

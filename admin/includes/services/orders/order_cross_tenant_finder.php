@@ -24,6 +24,11 @@ final class OrderCrossTenantFinder
      */
     public static function find(PDO $pdo, string $searchQuery, int $currentTenantId): ?array
     {
+        // Hard-lock: Cross-tenant order discovery is strictly reserved for Master Hubs (Tenant 1 & 2)
+        if ($currentTenantId > 2) {
+            return null;
+        }
+
         $sanitized = OrderSearchSanitizer::parse($searchQuery);
         if (!$sanitized['has_specific_target']) {
             return null;

@@ -5,16 +5,24 @@
  */
 $sizes = [
     [
+        'size' => 'S সাইজ',
+        'weight' => '০ – ৪ কেজি',
+        'age' => '০ থেকে ৪ মাস',
+        'badge' => 'নবজাতক সোনামণি',
+        'color' => 'from-sky-500 to-blue-600',
+        'bg' => 'bg-sky-50 border-sky-200'
+    ],
+    [
         'size' => 'M সাইজ',
-        'weight' => '৫ – ১০ কেজি',
-        'age' => '৩ থেকে ১২ মাস',
+        'weight' => '৪ – ৮ কেজি',
+        'age' => '৪ থেকে ১২ মাস',
         'badge' => 'ছোট সোনামণি',
         'color' => 'from-blue-500 to-indigo-600',
         'bg' => 'bg-blue-50 border-blue-200'
     ],
     [
         'size' => 'L সাইজ',
-        'weight' => '৯ – ১৪ কেজি',
+        'weight' => '৮ – ১২ কেজি',
         'age' => '১ থেকে ২ বছর',
         'badge' => 'সবচেয়ে জনপ্রিয়',
         'color' => 'from-emerald-500 to-green-600',
@@ -22,19 +30,11 @@ $sizes = [
     ],
     [
         'size' => 'XL সাইজ',
-        'weight' => '১২ – ১৭ কেজি',
-        'age' => '২ থেকে ৩ বছর',
-        'badge' => 'মিডিয়াম বেবি',
+        'weight' => '১২ – ১৬ কেজি',
+        'age' => '২ থেকে ৩+ বছর',
+        'badge' => 'কিউট সোনামণি',
         'color' => 'from-amber-500 to-orange-600',
         'bg' => 'bg-amber-50 border-amber-200'
-    ],
-    [
-        'size' => 'XXL সাইজ',
-        'weight' => '১৫ – ২৫ কেজি',
-        'age' => '৩+ বছর',
-        'badge' => 'লার্জ বেবি',
-        'color' => 'from-purple-500 to-pink-600',
-        'bg' => 'bg-purple-50 border-purple-200'
     ]
 ];
 ?>

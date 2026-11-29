@@ -64,8 +64,16 @@ declare(strict_types=1);
                     <!-- 4-Metric Grid -->
                     <div class="grid grid-cols-2 gap-2 text-xs py-2.5 px-3 bg-stone-50/70 rounded-xl border border-stone-100">
                         <div>
-                            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">অ্যাসাইন পেজ</span>
-                            <span class="text-sm font-black text-slate-800"><?= number_format((int)$pRow['assigned_pages_count']) ?> <span class="text-[11px] font-normal text-slate-500">টি</span></span>
+                            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">সেলস চ্যানেল</span>
+                            <?php if (!empty($pRow['is_partner'])): ?>
+                                <span class="text-xs font-black text-emerald-700">🏢 ব্রাঞ্চ হাব</span>
+                            <?php elseif ((int)$pRow['assigned_pages_count'] > 0): ?>
+                                <span class="text-sm font-black text-slate-800"><?= number_format((int)$pRow['assigned_pages_count']) ?> <span class="text-[11px] font-normal text-slate-500">টি পেজ</span></span>
+                            <?php elseif ((int)($pRow['fb_count'] ?? 0) > 0): ?>
+                                <span class="text-xs font-black text-blue-700">📘 <?= (int)$pRow['fb_count'] ?> টি FB</span>
+                            <?php else: ?>
+                                <span class="text-xs font-semibold text-slate-500">ম্যানুয়াল ডেস্ক</span>
+                            <?php endif; ?>
                         </div>
                         <div>
                             <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">আজকের অর্ডার</span>
@@ -107,7 +115,7 @@ declare(strict_types=1);
             <thead class="bg-stone-50">
             <tr>
                 <th scope="col" class="px-6 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-slate-600">Employee Name</th>
-                <th scope="col" class="px-6 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-slate-600">Assigned Pages</th>
+                <th scope="col" class="px-6 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-slate-600">সেলস চ্যানেল / পেজ</th>
                 <th scope="col" class="px-6 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-slate-600">Today's Orders</th>
                 <th scope="col" class="px-6 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-slate-600">Confirmed Today</th>
                 <th scope="col" class="px-6 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-slate-600">Total New Orders</th>
@@ -140,9 +148,23 @@ declare(strict_types=1);
                             </div>
                         </td>
                         <td class="px-6 py-4 text-sm font-semibold text-slate-700">
-                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-extrabold bg-stone-100 text-stone-700">
-                                <?= number_format((int)$pRow['assigned_pages_count']) ?> টি পেজ
-                            </span>
+                            <?php if (!empty($pRow['is_partner'])): ?>
+                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                    <i class="fa-solid fa-code-branch text-emerald-600"></i> ব্রাঞ্চ হাব
+                                </span>
+                            <?php elseif ((int)$pRow['assigned_pages_count'] > 0): ?>
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-extrabold bg-stone-100 text-stone-700">
+                                    <?= number_format((int)$pRow['assigned_pages_count']) ?> টি পেজ
+                                </span>
+                            <?php elseif ((int)($pRow['fb_count'] ?? 0) > 0): ?>
+                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-800 border border-blue-200">
+                                    <i class="fa-brands fa-facebook text-blue-600"></i> <?= number_format((int)$pRow['fb_count']) ?> টি FB পেজ
+                                </span>
+                            <?php else: ?>
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-500">
+                                    ম্যানুয়াল ডেস্ক
+                                </span>
+                            <?php endif; ?>
                         </td>
                         <td class="px-6 py-4 text-sm font-black text-amber-700">
                             <?= number_format((int)$pRow['total_orders_today']) ?>

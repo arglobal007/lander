@@ -19647,3 +19647,218 @@ Stack trace:
 #0 C:\Users\just_\.gemini\antigravity\brain\599af87a-5180-497b-9c3f-2307f283e78d\scratch\check_admin_users.php(4): PDO->query('SELECT id, user...')
 #1 {main}
   thrown in C:\Users\just_\.gemini\antigravity\brain\599af87a-5180-497b-9c3f-2307f283e78d\scratch\check_admin_users.php on line 4
+[11-Nov-2026 00:04:38 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'name' in 'field list' in D:\khajurabazar.store\scratch\check_tracking_profile.php:4
+Stack trace:
+#0 D:\khajurabazar.store\scratch\check_tracking_profile.php(4): PDO->query('SELECT id, name...')
+#1 {main}
+  thrown in D:\khajurabazar.store\scratch\check_tracking_profile.php on line 4
+[11-Nov-2026 01:35:02 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[11-Nov-2026 01:35:02 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[11-Nov-2026 01:35:02 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[11-Nov-2026 01:35:39 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[11-Nov-2026 01:35:39 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[11-Nov-2026 01:35:39 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[11-Nov-2026 01:35:42 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1794339342 (ID: 5437).
+[11-Nov-2026 01:36:15 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[11-Nov-2026 01:36:15 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[11-Nov-2026 01:36:15 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[11-Nov-2026 01:36:18 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1794339378 (ID: 5440).
+[11-Nov-2026 01:37:01 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[11-Nov-2026 01:37:01 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[11-Nov-2026 01:37:01 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[11-Nov-2026 01:37:04 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1794339424 (ID: 5444).
+[11-Nov-2026 01:37:59 Asia/Dhaka] PHP Warning:  Undefined array key "name" in D:\khajurabazar.store\scratch\check_cp3.php on line 8
+[11-Nov-2026 01:37:59 Asia/Dhaka] PHP Warning:  Undefined array key "name" in D:\khajurabazar.store\scratch\check_cp3.php on line 8
+[11-Nov-2026 01:37:59 Asia/Dhaka] PHP Warning:  Undefined array key "name" in D:\khajurabazar.store\scratch\check_cp3.php on line 8
+[11-Nov-2026 01:37:59 Asia/Dhaka] PHP Warning:  Undefined array key "name" in D:\khajurabazar.store\scratch\check_cp3.php on line 8
+[11-Nov-2026 01:37:59 Asia/Dhaka] PHP Warning:  Undefined array key "name" in D:\khajurabazar.store\scratch\check_cp3.php on line 8
+[11-Nov-2026 01:37:59 Asia/Dhaka] PHP Warning:  Undefined array key "name" in D:\khajurabazar.store\scratch\check_cp3.php on line 8
+[11-Nov-2026 01:37:59 Asia/Dhaka] PHP Warning:  Undefined array key "name" in D:\khajurabazar.store\scratch\check_cp3.php on line 8
+[11-Nov-2026 01:38:20 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[11-Nov-2026 01:38:20 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[11-Nov-2026 01:38:20 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[11-Nov-2026 01:38:24 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1794339504 (ID: 5448).
+[11-Nov-2026 01:40:43 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[11-Nov-2026 01:40:43 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[11-Nov-2026 01:40:43 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[11-Nov-2026 01:40:46 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1794339646 (ID: 5453).
+[11-Nov-2026 01:41:28 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1794339688 (ID: 5456).
+[11-Nov-2026 03:14:56 Asia/Dhaka] PHP Warning:  Undefined variable $pdo in D:\khajurabazar.store\scratch\audit_branches_deep.php on line 5
+[11-Nov-2026 03:14:56 Asia/Dhaka] PHP Fatal error:  Uncaught Error: Call to a member function query() on null in D:\khajurabazar.store\scratch\audit_branches_deep.php:5
+Stack trace:
+#0 {main}
+  thrown in D:\khajurabazar.store\scratch\audit_branches_deep.php on line 5
+[11-Nov-2026 03:15:07 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S02]: Base table or view not found: 1146 Table 'lander.branch_stock_logs' doesn't exist in D:\khajurabazar.store\scratch\audit_branches_deep.php:18
+Stack trace:
+#0 D:\khajurabazar.store\scratch\audit_branches_deep.php(18): PDO->query('SELECT * FROM b...')
+#1 {main}
+  thrown in D:\khajurabazar.store\scratch\audit_branches_deep.php on line 18
+[11-Nov-2026 03:15:19 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'courier_service' in 'field list' in D:\khajurabazar.store\scratch\audit_branches_deep.php:28
+Stack trace:
+#0 D:\khajurabazar.store\scratch\audit_branches_deep.php(28): PDO->query('SELECT id, orde...')
+#1 {main}
+  thrown in D:\khajurabazar.store\scratch\audit_branches_deep.php on line 28
+[11-Nov-2026 03:26:01 Asia/Dhaka] PHP Warning:  Undefined array key "employee" in D:\khajurabazar.store\public_html\admin\includes\services\orders\order_query_builder.php on line 139
+[11-Nov-2026 03:26:01 Asia/Dhaka] PHP Warning:  Undefined array key "employee" in D:\khajurabazar.store\public_html\admin\includes\services\orders\order_query_builder.php on line 165
+[11-Nov-2026 03:26:01 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'delivery_address' in 'field list' in D:\khajurabazar.store\tests\employee_landing_page_order_kpi_sync_test.php:85
+Stack trace:
+#0 D:\khajurabazar.store\tests\employee_landing_page_order_kpi_sync_test.php(85): PDO->prepare('INSERT INTO ord...')
+#1 {main}
+  thrown in D:\khajurabazar.store\tests\employee_landing_page_order_kpi_sync_test.php on line 85
+[11-Nov-2026 03:26:18 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'customer_address' in 'field list' in D:\khajurabazar.store\tests\employee_landing_page_order_kpi_sync_test.php:90
+Stack trace:
+#0 D:\khajurabazar.store\tests\employee_landing_page_order_kpi_sync_test.php(90): PDO->prepare('INSERT INTO ord...')
+#1 {main}
+  thrown in D:\khajurabazar.store\tests\employee_landing_page_order_kpi_sync_test.php on line 90
+[11-Nov-2026 03:26:48 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[23000]: Integrity constraint violation: 1452 Cannot add or update a child row: a foreign key constraint fails (`lander`.`orders`, CONSTRAINT `fk_orders_source_landing_page` FOREIGN KEY (`source_landing_page_id`) REFERENCES `landing_pages` (`id`) ON DELETE SET NULL ON UPDATE CASCADE) in D:\khajurabazar.store\tests\employee_landing_page_order_kpi_sync_test.php:91
+Stack trace:
+#0 D:\khajurabazar.store\tests\employee_landing_page_order_kpi_sync_test.php(91): PDOStatement->execute()
+#1 {main}
+  thrown in D:\khajurabazar.store\tests\employee_landing_page_order_kpi_sync_test.php on line 91
+[11-Nov-2026 03:35:39 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[11-Nov-2026 03:35:39 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[11-Nov-2026 03:35:39 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[11-Nov-2026 03:35:42 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1794346542 (ID: 5463).
+[11-Nov-2026 03:55:11 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'branch_id' in 'field list' in D:\khajurabazar.store\scratch_inspect_branches.php:12
+Stack trace:
+#0 D:\khajurabazar.store\scratch_inspect_branches.php(12): PDO->query('SELECT id, tena...')
+#1 {main}
+  thrown in D:\khajurabazar.store\scratch_inspect_branches.php on line 12
+[14-Nov-2026 23:10:18 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[14-Nov-2026 23:10:18 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[14-Nov-2026 23:10:18 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[15-Nov-2026 01:24:32 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[15-Nov-2026 01:24:32 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[15-Nov-2026 01:24:32 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[15-Nov-2026 01:24:38 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[15-Nov-2026 01:24:38 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[15-Nov-2026 01:24:38 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[15-Nov-2026 16:01:51 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[15-Nov-2026 16:01:51 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[15-Nov-2026 16:01:51 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[22-Nov-2026 07:39:24 Asia/Dhaka] PHP Fatal error:  Uncaught Error: Call to undefined function get_db_connection() in D:\khajurabazar.store\scratch\inspect_db_diaper.php:3
+Stack trace:
+#0 {main}
+  thrown in D:\khajurabazar.store\scratch\inspect_db_diaper.php on line 3
+[23-Nov-2026 19:48:10 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[23-Nov-2026 19:48:10 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[23-Nov-2026 19:48:10 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[23-Nov-2026 19:48:14 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1795441694 (ID: 5490).
+[23-Nov-2026 20:05:09 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[23-Nov-2026 20:05:09 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[23-Nov-2026 20:05:09 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[23-Nov-2026 20:05:12 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1795442712 (ID: 5510).
+[23-Nov-2026 20:13:09 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'role' in 'field list' in D:\khajurabazar.store\scratch\check_cols.php:6
+Stack trace:
+#0 D:\khajurabazar.store\scratch\check_cols.php(6): PDO->query('SELECT id, name...')
+#1 {main}
+  thrown in D:\khajurabazar.store\scratch\check_cols.php on line 6
+[23-Nov-2026 20:13:29 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S02]: Base table or view not found: 1146 Table 'lander.branches' doesn't exist in D:\khajurabazar.store\scratch\check_cols.php:5
+Stack trace:
+#0 D:\khajurabazar.store\scratch\check_cols.php(5): PDO->query('SHOW COLUMNS FR...')
+#1 {main}
+  thrown in D:\khajurabazar.store\scratch\check_cols.php on line 5
+[24-Nov-2026 11:27:40 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[HY093]: Invalid parameter number in D:\khajurabazar.store\public_html\includes\services\daily_hishab_service.php:46
+Stack trace:
+#0 D:\khajurabazar.store\public_html\includes\services\daily_hishab_service.php(46): PDOStatement->execute(Array)
+#1 D:\khajurabazar.store\tests\daily_hishab_ledger_test.php(43): DailyHishabService::getFilterOptions(Object(PDO), 19, 71, 2)
+#2 {main}
+  thrown in D:\khajurabazar.store\public_html\includes\services\daily_hishab_service.php on line 46
+[24-Nov-2026 11:28:00 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[HY093]: Invalid parameter number in D:\khajurabazar.store\public_html\includes\services\daily_hishab_service.php:154
+Stack trace:
+#0 D:\khajurabazar.store\public_html\includes\services\daily_hishab_service.php(154): PDOStatement->execute(Array)
+#1 D:\khajurabazar.store\public_html\includes\services\fast_transient_cache.php(77): DailyHishabService::{closure}()
+#2 D:\khajurabazar.store\public_html\includes\services\daily_hishab_service.php(81): FastTransientCache::remember('daily_hishab_t1...', 20, Object(Closure))
+#3 D:\khajurabazar.store\tests\daily_hishab_ledger_test.php(53): DailyHishabService::getDailyMatrix(Object(PDO), '2026-10-01', '2026-11-24', NULL, NULL, NULL, 1)
+#4 {main}
+  thrown in D:\khajurabazar.store\public_html\includes\services\daily_hishab_service.php on line 154
+[24-Nov-2026 11:29:35 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[24-Nov-2026 11:29:35 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[24-Nov-2026 11:29:35 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[24-Nov-2026 11:29:39 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1795498179 (ID: 5519).
+[24-Nov-2026 11:34:19 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'o.landing_page_id' in 'on clause' in D:\khajurabazar.store\scratch\check_today_pulse.php:17
+Stack trace:
+#0 D:\khajurabazar.store\scratch\check_today_pulse.php(17): PDO->query('SELECT lp.id, l...')
+#1 {main}
+  thrown in D:\khajurabazar.store\scratch\check_today_pulse.php on line 17
+[24-Nov-2026 11:42:45 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'lp.product_id' in 'field list' in D:\khajurabazar.store\scratch\audit_database.php:20
+Stack trace:
+#0 D:\khajurabazar.store\scratch\audit_database.php(20): PDO->query('SELECT lp.id, l...')
+#1 {main}
+  thrown in D:\khajurabazar.store\scratch\audit_database.php on line 20
+[24-Nov-2026 11:43:09 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'created_at' in 'field list' in D:\khajurabazar.store\scratch\audit_database.php:9
+Stack trace:
+#0 D:\khajurabazar.store\scratch\audit_database.php(9): PDO->query('SELECT id, orde...')
+#1 {main}
+  thrown in D:\khajurabazar.store\scratch\audit_database.php on line 9
+[24-Nov-2026 11:43:22 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'source' in 'field list' in D:\khajurabazar.store\scratch\audit_database.php:9
+Stack trace:
+#0 D:\khajurabazar.store\scratch\audit_database.php(9): PDO->query('SELECT id, orde...')
+#1 {main}
+  thrown in D:\khajurabazar.store\scratch\audit_database.php on line 9
+[24-Nov-2026 11:43:41 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'is_active' in 'where clause' in D:\khajurabazar.store\scratch\audit_database.php:29
+Stack trace:
+#0 D:\khajurabazar.store\scratch\audit_database.php(29): PDO->query('SELECT id, name...')
+#1 {main}
+  thrown in D:\khajurabazar.store\scratch\audit_database.php on line 29
+[24-Nov-2026 11:57:44 Asia/Dhaka] PHP Fatal error:  Uncaught Error: Call to undefined function db() in C:\Users\just_\.gemini\antigravity\brain\f2ec2612-f299-48eb-8f72-8abc57a30f50\scratch\test_db.php:3
+Stack trace:
+#0 {main}
+  thrown in C:\Users\just_\.gemini\antigravity\brain\f2ec2612-f299-48eb-8f72-8abc57a30f50\scratch\test_db.php on line 3
+[24-Nov-2026 12:03:26 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[24-Nov-2026 12:03:26 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[24-Nov-2026 12:03:26 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[24-Nov-2026 12:03:31 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1795500211 (ID: 5528).
+[24-Nov-2026 12:24:12 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[24-Nov-2026 12:24:12 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[24-Nov-2026 12:24:12 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[24-Nov-2026 12:24:15 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1795501455 (ID: 5537).
+[24-Nov-2026 12:28:37 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[24-Nov-2026 12:28:37 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[24-Nov-2026 12:28:37 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[24-Nov-2026 12:28:40 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1795501720 (ID: 5546).
+[24-Nov-2026 12:29:45 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[24-Nov-2026 12:29:45 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[24-Nov-2026 12:29:45 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[24-Nov-2026 12:29:48 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1795501788 (ID: 5549).
+[24-Nov-2026 12:43:54 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[24-Nov-2026 12:43:54 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[24-Nov-2026 12:43:54 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[24-Nov-2026 12:43:57 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1795502637 (ID: 5558).
+[24-Nov-2026 17:21:16 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[24-Nov-2026 17:21:16 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[24-Nov-2026 17:21:16 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[24-Nov-2026 17:21:20 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1795519280 (ID: 5571).
+[24-Nov-2026 17:28:52 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[24-Nov-2026 17:28:52 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[24-Nov-2026 17:28:52 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[24-Nov-2026 17:28:56 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1795519736 (ID: 5582).
+[24-Nov-2026 17:34:31 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 4
+[24-Nov-2026 17:34:31 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 5
+[24-Nov-2026 17:34:31 Asia/Dhaka] PHP Warning:  Cannot modify header information - headers already sent by (output started at D:\khajurabazar.store\tests\employee_theme_visual_test.php:38) in D:\khajurabazar.store\public_html\employee\orders.php on line 6
+[24-Nov-2026 17:34:35 Asia/Dhaka] [OrderSubmissionGuard] Suppressed duplicate order submission for phone 01999887766 (Tenant 2, Total 499.00). Matched existing Order #TEST-GUARD-1795520075 (ID: 5593).
+[27-Nov-2026 18:32:51 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'district' in 'INSERT INTO' in C:\Users\just_\.gemini\antigravity\brain\599af87a-5180-497b-9c3f-2307f283e78d\scratch\ingest_and_push_mirttika_19.php:327
+Stack trace:
+#0 C:\Users\just_\.gemini\antigravity\brain\599af87a-5180-497b-9c3f-2307f283e78d\scratch\ingest_and_push_mirttika_19.php(327): PDOStatement->execute(Array)
+#1 {main}
+  thrown in C:\Users\just_\.gemini\antigravity\brain\599af87a-5180-497b-9c3f-2307f283e78d\scratch\ingest_and_push_mirttika_19.php on line 327
+[27-Nov-2026 18:34:32 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'created_at' in 'INSERT INTO' in C:\Users\just_\.gemini\antigravity\brain\599af87a-5180-497b-9c3f-2307f283e78d\scratch\ingest_and_push_mirttika_19.php:327
+Stack trace:
+#0 C:\Users\just_\.gemini\antigravity\brain\599af87a-5180-497b-9c3f-2307f283e78d\scratch\ingest_and_push_mirttika_19.php(327): PDOStatement->execute(Array)
+#1 {main}
+  thrown in C:\Users\just_\.gemini\antigravity\brain\599af87a-5180-497b-9c3f-2307f283e78d\scratch\ingest_and_push_mirttika_19.php on line 327
+[27-Nov-2026 18:41:23 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'name' in 'SELECT' in C:\Users\just_\.gemini\antigravity\brain\599af87a-5180-497b-9c3f-2307f283e78d\scratch\verify_bipro_setup.php:17
+Stack trace:
+#0 C:\Users\just_\.gemini\antigravity\brain\599af87a-5180-497b-9c3f-2307f283e78d\scratch\verify_bipro_setup.php(17): PDOStatement->execute()
+#1 {main}
+  thrown in C:\Users\just_\.gemini\antigravity\brain\599af87a-5180-497b-9c3f-2307f283e78d\scratch\verify_bipro_setup.php on line 17
+[27-Nov-2026 18:41:34 Asia/Dhaka] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'courier_consignment_id' in 'SELECT' in C:\Users\just_\.gemini\antigravity\brain\599af87a-5180-497b-9c3f-2307f283e78d\scratch\verify_bipro_setup.php:41
+Stack trace:
+#0 C:\Users\just_\.gemini\antigravity\brain\599af87a-5180-497b-9c3f-2307f283e78d\scratch\verify_bipro_setup.php(41): PDOStatement->execute(Array)
+#1 {main}
+  thrown in C:\Users\just_\.gemini\antigravity\brain\599af87a-5180-497b-9c3f-2307f283e78d\scratch\verify_bipro_setup.php on line 41
+[27-Nov-2026 18:42:41 Asia/Dhaka] PHP Warning:  Undefined variable $pdo in C:\Users\just_\.gemini\antigravity\brain\599af87a-5180-497b-9c3f-2307f283e78d\scratch\check_branches.php on line 3
+[27-Nov-2026 18:42:41 Asia/Dhaka] PHP Fatal error:  Uncaught Error: Call to a member function prepare() on null in C:\Users\just_\.gemini\antigravity\brain\599af87a-5180-497b-9c3f-2307f283e78d\scratch\check_branches.php:3
+Stack trace:
+#0 {main}
+  thrown in C:\Users\just_\.gemini\antigravity\brain\599af87a-5180-497b-9c3f-2307f283e78d\scratch\check_branches.php on line 3

@@ -2,8 +2,10 @@
 declare(strict_types=1);
 
 /**
- * Landing Page Assignment & Snippet Injector Helper
- * Strictly under 110 lines (FAANG Modular Rule 3).
+ * Landing Page Assignment & Snippet Injector Helper (FAANG Resilient Edition)
+ * Strictly under 160 lines (FAANG Modular Rule 3).
+ * 
+ * @version 1.1.1 (SemVer 2.0.0)
  */
 
 if (!function_exists('baby_katha_attach_checkout_snippet')) {
@@ -18,22 +20,43 @@ if (!function_exists('baby_katha_attach_checkout_snippet')) {
             return false;
         }
 
+        // Already contains checkout render code
         if (strpos($contents, 'baby_katha_render_landing_checkout') !== false
             || strpos($contents, 'checkout_section.php') !== false
             || strpos($contents, 'landing_checkout_helper.php') !== false) {
             return true;
         }
 
-        $snippet = PHP_EOL
-            . '<?php' . PHP_EOL
-            . "require_once __DIR__ . '/../includes/landing_checkout_helper.php';" . PHP_EOL
-            . "baby_katha_render_landing_checkout(__FILE__);" . PHP_EOL
-            . '?>' . PHP_EOL;
+        // Guard 1: Route Aliases that require another landing file already inherit its checkout
+        if (preg_match('/(?:require|include)(?:_once)?\s*(?:__DIR__\s*\.\s*)?[\'"][^\'"]*\.php[\'"]/i', $contents)) {
+            return true;
+        }
+
+        // Guard 2: Prevent syntax error when injecting into pure PHP files without trailing close tag
+        $trimmed = trim($contents);
+        $isOpenPhp = false;
+        $tagOpen = '<' . '?php';
+        $tagClose = '?' . '>';
+        $lastOpen = strrpos($trimmed, $tagOpen);
+        $lastClose = strrpos($trimmed, $tagClose);
+        if ($lastOpen !== false && ($lastClose === false || $lastOpen > $lastClose)) {
+            $isOpenPhp = true;
+        }
 
         $insertPos = stripos($contents, '</body>');
         if ($insertPos !== false) {
+            $snippet = PHP_EOL
+                . $tagOpen . PHP_EOL
+                . "require_once __DIR__ . '/../includes/landing_checkout_helper.php';" . PHP_EOL
+                . "baby_katha_render_landing_checkout(__FILE__);" . PHP_EOL
+                . $tagClose . PHP_EOL;
             $contents = substr($contents, 0, $insertPos) . $snippet . substr($contents, $insertPos);
         } else {
+            $snippet = ($isOpenPhp ? (PHP_EOL . $tagClose . PHP_EOL) : PHP_EOL)
+                . $tagOpen . PHP_EOL
+                . "require_once __DIR__ . '/../includes/landing_checkout_helper.php';" . PHP_EOL
+                . "baby_katha_render_landing_checkout(__FILE__);" . PHP_EOL
+                . $tagClose . PHP_EOL;
             $contents .= $snippet;
         }
 

@@ -71,6 +71,7 @@
             const prod = escapeHtml((r.product_name || 'প্যাকেজ') + (r.variant ? ` (${r.variant})` : ''));
             const amount = parseFloat(r.amount) || 0;
             const ordNum = escapeHtml(r.order_number || ('#' + r.order_id));
+            const shopBrand = escapeHtml((r.shop_name || document.title.split('—')[1] || 'STORE').trim());
 
             return `
             <div class="bg-white rounded-xl border border-slate-300 shadow-sm hover:border-slate-800 transition overflow-hidden flex flex-col justify-between">
@@ -79,15 +80,19 @@
                 <div class="bg-slate-50 px-3.5 py-2 flex items-center justify-between border-b border-slate-200">
                     <div class="flex items-center gap-2 min-w-0">
                         <span class="px-2 py-0.5 rounded bg-white border border-slate-300 font-bold text-xs font-mono text-slate-700">#${idx + 1}</span>
-                        <span class="font-extrabold text-xs text-slate-800 uppercase tracking-tight">JS Kids Mart</span>
+                        <span class="font-extrabold text-xs text-slate-800 uppercase tracking-tight">${shopBrand}</span>
                     </div>
+                    ${_currentProvider === 'steadfast' ? `
                     <div class="flex items-center gap-1.5 shrink-0">
                         <span class="font-mono font-black text-sm text-slate-900 bg-white px-2.5 py-0.5 rounded border-1.5 border-slate-900 tracking-wider shadow-2xs">${cid}</span>
                         <button type="button" onclick="window.CourierInstantManifestModal.copySingleCid('${cid}', this)" class="px-2 py-0.5 rounded bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold transition flex items-center gap-1 border border-slate-300 active:scale-95 cursor-pointer" title="কোড কপি করুন">
                             <i class="fa-solid fa-copy text-[11px]"></i>
                             <span>কপি</span>
                         </button>
-                    </div>
+                    </div>` : `
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <span class="font-mono font-bold text-xs text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded border border-emerald-300">ফোন যাচাইকৃত</span>
+                    </div>`}
                 </div>
 
                 <!-- CARD BODY: RECIPIENT & DETAILS -->

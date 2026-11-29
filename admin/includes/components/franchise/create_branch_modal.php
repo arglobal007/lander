@@ -71,10 +71,17 @@ $pathaoStores = BranchService::getPathaoStoresList($pdo, $tenantId);
                 <p class="text-[10px] text-slate-400 mt-0.5">এই ব্রাঞ্চের সকল পার্সেল পাঠাও-এর এই স্টোর থেকেই পিকআপ ও বুক হবে।</p>
             </div>
 
-            <div class="grid grid-cols-2 gap-3">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">ব্রাঞ্চ পার্টনার (ঐচ্ছিক)</label>
-                    <select name="partner_employee_id" class="w-full text-xs font-medium rounded-xl border border-slate-200 p-2.5 bg-slate-50 focus:border-indigo-500 outline-none">
+            <div class="border border-slate-200 rounded-2xl p-3 bg-slate-50/60 space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <label class="text-xs font-bold text-slate-700">ব্রাঞ্চ পার্টনার নির্বাচন</label>
+                    <div class="flex items-center gap-1 bg-slate-200/80 p-0.5 rounded-lg text-[10px] font-bold">
+                        <button type="button" id="tabExistPartner" onclick="togglePartnerMode('exist')" class="px-2 py-0.5 rounded bg-white text-slate-800 shadow-2xs">বিদ্যমান কর্মী</button>
+                        <button type="button" id="tabNewPartner" onclick="togglePartnerMode('new')" class="px-2 py-0.5 rounded text-slate-600 hover:text-slate-900">নতুন পার্টনার</button>
+                    </div>
+                </div>
+
+                <div id="existPartnerWrap">
+                    <select name="partner_employee_id" id="existPartnerSelect" class="w-full text-xs font-medium rounded-xl border border-slate-200 p-2.5 bg-white focus:border-indigo-500 outline-none">
                         <option value="">এখনই পার্টনার অ্যাসাইন নয়</option>
                         <?php foreach ($allStaff as $stf): ?>
                             <option value="<?= (int)$stf['id'] ?>">
@@ -83,11 +90,17 @@ $pathaoStores = BranchService::getPathaoStoresList($pdo, $tenantId);
                         <?php endforeach; ?>
                     </select>
                 </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">প্রফিট শেয়ার (%)</label>
-                    <div class="relative">
-                        <input type="number" step="0.5" min="1" max="100" name="profit_share_pct" value="50.0" class="w-full text-xs font-mono font-bold rounded-xl border border-slate-200 p-2.5 focus:border-indigo-500 outline-none">
-                        <span class="absolute right-3 top-2.5 text-xs text-slate-400 font-bold">%</span>
+
+                <div id="newPartnerWrap" class="grid grid-cols-2 gap-2 hidden">
+                    <input type="text" name="new_partner_name" placeholder="পার্টনারের নাম" class="w-full text-xs font-semibold rounded-xl border border-slate-200 p-2 bg-white outline-none">
+                    <input type="tel" name="new_partner_phone" placeholder="মোবাইল নং (017...)" class="w-full text-xs font-mono font-semibold rounded-xl border border-slate-200 p-2 bg-white outline-none">
+                </div>
+
+                <div class="flex items-center justify-between pt-1">
+                    <label class="text-xs font-bold text-slate-700">প্রফিট শেয়ার (%)</label>
+                    <div class="relative w-28">
+                        <input type="number" step="0.5" min="1" max="100" name="profit_share_pct" value="50.0" class="w-full text-xs font-mono font-bold rounded-xl border border-slate-200 p-2 text-right pr-6 focus:border-indigo-500 outline-none bg-white">
+                        <span class="absolute right-2.5 top-2 text-xs text-slate-400 font-bold">%</span>
                     </div>
                 </div>
             </div>
@@ -118,5 +131,24 @@ function updateDivisionFromDistrict(selectEl) {
     const div = opt ? opt.getAttribute('data-division') : 'ঢাকা';
     const divInput = document.getElementById('modalDivisionInput');
     if (divInput && div) divInput.value = div;
+}
+function togglePartnerMode(mode) {
+    const existWrap = document.getElementById('existPartnerWrap');
+    const newWrap = document.getElementById('newPartnerWrap');
+    const tabExist = document.getElementById('tabExistPartner');
+    const tabNew = document.getElementById('tabNewPartner');
+    const existSelect = document.getElementById('existPartnerSelect');
+    if (mode === 'new') {
+        existWrap.classList.add('hidden');
+        newWrap.classList.remove('hidden');
+        tabNew.className = 'px-2 py-0.5 rounded bg-white text-slate-800 shadow-2xs';
+        tabExist.className = 'px-2 py-0.5 rounded text-slate-600 hover:text-slate-900';
+        if (existSelect) existSelect.value = '';
+    } else {
+        newWrap.classList.add('hidden');
+        existWrap.classList.remove('hidden');
+        tabExist.className = 'px-2 py-0.5 rounded bg-white text-slate-800 shadow-2xs';
+        tabNew.className = 'px-2 py-0.5 rounded text-slate-600 hover:text-slate-900';
+    }
 }
 </script>

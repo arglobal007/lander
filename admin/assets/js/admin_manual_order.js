@@ -14,16 +14,11 @@ function openManualOrderModal() {
     if (bNav) bNav.style.setProperty('display', 'none', 'important');
 
     const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
-    setVal('adminMoPhone', '');
-    setVal('adminMoName', '');
-    setVal('adminMoAddress', '');
-    setVal('adminMoShipping', '0');
-    setVal('adminMoDiscount', '0');
-    setVal('adminMoNote', '');
-    setVal('adminMoSize', '');
-    setVal('adminMoColor', '');
-    setVal('adminMoLandingPage', '0');
-    setVal('adminMoFbPage', '0');
+    ['adminMoPhone', 'adminMoName', 'adminMoAddress', 'adminMoNote', 'adminMoSize', 'adminMoColor', 'adminMoExchangeNote'].forEach(id => setVal(id, ''));
+    ['adminMoShipping', 'adminMoDiscount', 'adminMoLandingPage', 'adminMoFbPage'].forEach(id => setVal(id, '0'));
+    const exBox = document.getElementById('adminMoIsExchange'); if (exBox) exBox.checked = false;
+    document.getElementById('adminMoExchangeBadge')?.classList.add('hidden');
+    document.getElementById('adminMoExchangeNoteContainer')?.classList.add('hidden');
     document.getElementById('adminMoTrustBanner')?.classList.add('hidden');
     if (typeof window.clearAdminMoAiBox === 'function') window.clearAdminMoAiBox();
     
@@ -39,10 +34,7 @@ function openManualOrderModal() {
 
 function closeAdminManualOrderModal() {
     const m = document.getElementById('adminManualOrderModal');
-    if (m) {
-        m.classList.add('hidden');
-        m.style.display = 'none';
-    }
+    if (m) { m.classList.add('hidden'); m.style.display = 'none'; }
     document.body.removeAttribute('data-modal-open');
     const bNav = document.getElementById('vipMobileBottomNav') || document.querySelector('nav.fixed.bottom-0');
     if (bNav) bNav.style.removeProperty('display');
@@ -83,13 +75,7 @@ function addAdminMoProductRow(item = null) {
             <div class="col-span-4 flex items-center gap-1">
                 <span class="text-[10px] text-slate-500 font-semibold shrink-0">সাইজ:</span>
                 <select class="admin-mo-size w-full px-1.5 py-1 border border-gray-300 rounded-lg text-xs font-bold bg-white text-slate-800" onchange="recalcAdminMoTotal()">
-                    <option value="" ${initialSize === '' ? 'selected' : ''}>None</option>
-                    <option value="S" ${initialSize === 'S' ? 'selected' : ''}>S</option>
-                    <option value="M" ${initialSize === 'M' ? 'selected' : ''}>M</option>
-                    <option value="L" ${initialSize === 'L' ? 'selected' : ''}>L</option>
-                    <option value="XL" ${initialSize === 'XL' ? 'selected' : ''}>XL</option>
-                    <option value="XXL" ${initialSize === 'XXL' ? 'selected' : ''}>XXL</option>
-                    <option value="Free" ${initialSize === 'Free' ? 'selected' : ''}>Free</option>
+                    ${['','S','M','L','XL','XXL','Free'].map(s => `<option value="${s}" ${initialSize === s ? 'selected' : ''}>${s || 'None'}</option>`).join('')}
                 </select>
             </div>
             <div class="col-span-3 flex items-center gap-1">
@@ -175,23 +161,18 @@ function onAdminMoPhoneInput(phone) {
 }
 
 function applyAdminDiaperPack(pcs, price) {
-    const targetRow = document.querySelector('#adminMoProductRows .admin-mo-row');
-    if (!targetRow) return;
-    const sel = targetRow.querySelector('.admin-mo-sel');
-    const bnDigit = { 3: '৩', 4: '৪', 5: '৫', 6: '৬' }[pcs] || String(pcs);
-    if (sel && sel.options) {
+    const row = document.querySelector('#adminMoProductRows .admin-mo-row');
+    if (!row) return;
+    const sel = row.querySelector('.admin-mo-sel');
+    const bn = { 3: '৩', 4: '৪', 5: '৫', 6: '৬' }[pcs] || String(pcs);
+    if (sel?.options) {
         for (let i = 0; i < sel.options.length; i++) {
-            const txt = sel.options[i].textContent || '';
-            if (txt.includes(bnDigit + ' পিস') || txt.includes(pcs + ' পিস') || txt.includes(pcs + ' pcs')) {
-                sel.selectedIndex = i; break;
-            }
+            const t = sel.options[i].textContent || '';
+            if (t.includes(bn + ' পিস') || t.includes(pcs + ' পিস') || t.includes(pcs + ' pcs')) { sel.selectedIndex = i; break; }
         }
     }
-    const qtyEl = targetRow.querySelector('.admin-mo-qty'), prEl = targetRow.querySelector('.admin-mo-pr');
-    if (qtyEl) qtyEl.value = '1';
-    if (prEl) prEl.value = String(price);
-    const discEl = document.getElementById('adminMoDiscount');
-    if (discEl) discEl.value = '0';
+    const q = row.querySelector('.admin-mo-qty'), p = row.querySelector('.admin-mo-pr'), d = document.getElementById('adminMoDiscount');
+    if (q) q.value = '1'; if (p) p.value = String(price); if (d) d.value = '0';
     recalcAdminMoTotal();
 }
 
@@ -237,6 +218,8 @@ function submitAdminManualOrder() {
         shipping_charge: Number(document.getElementById('adminMoShipping')?.value || 0),
         discount_amount: Number(document.getElementById('adminMoDiscount')?.value || 0),
         note: document.getElementById('adminMoNote')?.value?.trim() || '',
+        is_exchange: document.getElementById('adminMoIsExchange')?.checked ? 1 : 0,
+        exchange_note: document.getElementById('adminMoExchangeNote')?.value?.trim() || '',
         size: document.getElementById('adminMoSize')?.value?.trim() || '',
         color: document.getElementById('adminMoColor')?.value?.trim() || '',
         items: items
@@ -252,13 +235,9 @@ function submitAdminManualOrder() {
         if (d.success) {
             closeAdminManualOrderModal();
             try {
-                if (window.OrderSyncBus) {
-                    window.OrderSyncBus.broadcast('order_created', { orderId: d.order_id || d.id, order: d.order || null });
-                }
+                if (window.OrderSyncBus) window.OrderSyncBus.broadcast('order_created', { orderId: d.order_id || d.id, order: d.order || null });
             } catch (e) {}
-            if (typeof window.refreshOrders === 'function') {
-                window.refreshOrders({ silent: true });
-            }
+            if (typeof window.refreshOrders === 'function') window.refreshOrders({ silent: true });
         } else {
             alert(d.message || 'Failed to create order.');
         }
@@ -268,25 +247,46 @@ function submitAdminManualOrder() {
     });
 }
 
+function detectAdminMoExchange(text) {
+    const note = text !== undefined ? String(text) : (document.getElementById('adminMoNote')?.value || '');
+    const isEx = /(?:exchange|এক্সচেঞ্জ|এক্সেঞ্জ|রিপ্লেস|replace|সাইজ\s*চেঞ্জ|বদল|আগের\s*পার্সেল|ফেরত)/i.test(note);
+    const chk = document.getElementById('adminMoIsExchange');
+    const badge = document.getElementById('adminMoExchangeBadge');
+    const cont = document.getElementById('adminMoExchangeNoteContainer');
+    const noteInp = document.getElementById('adminMoExchangeNote');
+    if (isEx) {
+        if (chk) chk.checked = true;
+        if (badge) badge.classList.remove('hidden');
+        if (cont) cont.classList.remove('hidden');
+        if (noteInp && !noteInp.value) noteInp.value = note;
+    }
+}
+
+function toggleAdminMoExchangeManual(checked) {
+    const cont = document.getElementById('adminMoExchangeNoteContainer');
+    if (cont) cont.classList.toggle('hidden', !checked);
+    const badge = document.getElementById('adminMoExchangeBadge');
+    if (badge && !checked) badge.classList.add('hidden');
+}
+
 window.addAdminMoProductRow = addAdminMoProductRow;
 window.addAdminMoManualItemRow = addAdminMoManualItemRow;
 window.applyAdminDiaperPack = applyAdminDiaperPack;
 window.submitAdminManualOrder = submitAdminManualOrder;
+window.detectAdminMoExchange = detectAdminMoExchange;
+window.toggleAdminMoExchangeManual = toggleAdminMoExchangeManual;
 
 // Auto-open order entry modal if URL query specifies new_order=1 or hash #new-order
 document.addEventListener('DOMContentLoaded', function() {
     try {
+        const nEl = document.getElementById('adminMoNote');
+        if (nEl) nEl.addEventListener('input', () => detectAdminMoExchange(nEl.value));
         const urlParams = new URLSearchParams(window.location.search);
         if (urlParams.get('new_order') === '1' || window.location.hash === '#new-order') {
             setTimeout(function() {
-                if (typeof window.openOrderChoiceModal === 'function') {
-                    window.openOrderChoiceModal();
-                } else if (typeof openManualOrderModal === 'function') {
-                    openManualOrderModal();
-                }
+                if (typeof window.openOrderChoiceModal === 'function') window.openOrderChoiceModal();
+                else if (typeof openManualOrderModal === 'function') openManualOrderModal();
             }, 350);
         }
-    } catch (e) {
-        // silent fail
-    }
+    } catch (e) {}
 });

@@ -44,22 +44,6 @@ declare(strict_types=1);
             </div>
         </div>
 
-        <div class="mt-3 <?php echo $isFreeDelivery ? 'hidden' : ''; ?>" id="delivery-options-container">
-            <h4 class="font-bold mb-1.5 text-gray-700 text-xs sm:text-sm">ডেলিভারি এলাকা</h4>
-            <div class="space-y-2">
-                <?php foreach ($deliveryOptions as $key => $option): ?>
-                <label class="flex items-center gap-2.5 p-2.5 border rounded-lg cursor-pointer transition-all duration-200 hover:bg-orange-50 hover:border-[var(--primary-color)] has-[:checked]:bg-orange-50 has-[:checked]:border-[var(--primary-color)] has-[:checked]:ring-1 has-[:checked]:ring-[var(--primary-color)]">
-                    <input type="radio" name="delivery_area" value="<?php echo htmlspecialchars(number_format($option['charge'], 2, '.', '')); ?>" data-option-key="<?php echo $key; ?>"
-                           class="h-4 w-4 text-[var(--primary-color)] border-gray-300 focus:ring-[var(--primary-color)]" <?php echo $defaultShippingOption === $key ? 'checked' : ''; ?>>
-                    <div class="flex justify-between w-full font-medium text-xs sm:text-sm text-gray-700">
-                        <span><?php echo htmlspecialchars($option['label']); ?></span>
-                        <span class="font-bold text-gray-800"><?php echo $option['charge'] > 0 ? number_format($option['charge'], 0) . ' টাকা' : 'ফ্রি'; ?></span>
-                    </div>
-                </label>
-                <?php endforeach; ?>
-            </div>
-        </div>
-
         <div class="mt-2.5 py-1.5 px-3 text-center text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg <?php echo $isFreeDelivery ? '' : 'hidden'; ?>">
             <i class="fa-solid fa-truck-fast text-emerald-600 mr-1"></i> সারা বাংলাদেশে ফ্রি ডেলিভারি! 🎉
         </div>

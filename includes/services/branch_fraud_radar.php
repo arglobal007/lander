@@ -4,9 +4,9 @@ declare(strict_types=1);
 /**
  * Enterprise Branch Anti-Fraud & Daily Clearance Radar
  * Detects missing parcels, cash leakage, logistics gaps, and daily dispatch/clearance ratios.
- * FAANG Modular Rule 3 Compliant (< 100 lines).
+ * FAANG Modular Rule 3 Compliant (< 140 lines).
  *
- * @version 2.0.0
+ * @version 2.1.0
  */
 
 class BranchFraudRadar
@@ -14,45 +14,48 @@ class BranchFraudRadar
     public static function getDailyClearanceRadar(PDO $pdo, int $tenantId = 1): array
     {
         $branches = BranchService::getAllBranches($pdo, $tenantId);
+        $allActive = $pdo->query("SELECT id, tenant_id, branch_name, branch_code, pathao_store_id FROM business_branches WHERE is_active = 1")->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        
+        $storeMap = [];
+        foreach ($allActive as $ab) {
+            $key = !empty($ab['pathao_store_id']) ? 'store_' . $ab['pathao_store_id'] : strtolower(trim((string)$ab['branch_code']));
+            $storeMap[$key][] = (int)$ab['id'];
+        }
+
         $report = [];
-
-        $defaultBranchId = 0;
         foreach ($branches as $b) {
-            if (!empty($b['is_default'])) {
-                $defaultBranchId = (int)$b['id'];
-                break;
+            $key = !empty($b['pathao_store_id']) ? 'store_' . $b['pathao_store_id'] : strtolower(trim((string)$b['branch_code']));
+            $linked = $storeMap[$key] ?? [(int)$b['id']];
+            $inList = implode(',', array_map('intval', $linked));
+            $isDefault = !empty($b['is_default']) || stripos($b['branch_code'], 'jashore') !== false;
+
+            if ($isDefault) {
+                $clause = "(o.branch_id IN ({$inList}) OR (o.branch_id IS NULL AND (e.branch_id IN ({$inList}) OR e.branch_id IS NULL)))";
+            } else {
+                $clause = "(o.branch_id IN ({$inList}) OR (o.branch_id IS NULL AND e.branch_id IN ({$inList})))";
             }
-        }
-        if ($defaultBranchId === 0 && !empty($branches)) {
-            $defaultBranchId = (int)$branches[0]['id'];
-        }
 
-        $stmt = $pdo->prepare("SELECT
-            COALESCE(o.branch_id, ?) AS effective_branch_id,
-            SUM(CASE WHEN (DATE(o.dispatched_at) = CURDATE() OR (o.dispatched_at IS NULL AND DATE(o.order_date) = CURDATE() AND LOWER(o.status) IN ('courier', 'shipped'))) THEN 1 ELSE 0 END) AS dispatched_today,
-            SUM(CASE WHEN LOWER(o.status) = 'delivered' AND (DATE(o.order_date) = CURDATE() OR (o.dispatched_at IS NOT NULL AND DATE(o.dispatched_at) = CURDATE())) THEN 1 ELSE 0 END) AS delivered_today,
-            SUM(CASE WHEN (LOWER(o.status) = 'returned' OR o.returned_received_at IS NOT NULL) AND (DATE(o.order_date) = CURDATE() OR (o.returned_received_at IS NOT NULL AND DATE(o.returned_received_at) = CURDATE())) THEN 1 ELSE 0 END) AS returned_today
-            FROM orders o
-            WHERE o.deleted_at IS NULL AND o.tenant_id = ?
-            GROUP BY effective_branch_id");
-        $stmt->execute([$defaultBranchId, $tenantId]);
-        $statsByBranch = [];
-        while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-            $statsByBranch[(int)$row['effective_branch_id']] = $row;
-        }
+            $tenantClause = ($tenantId === 2 || $tenantId === 1) ? "(o.tenant_id = 2 OR o.tenant_id = 1)" : "o.tenant_id = " . (int)$tenantId;
 
-        foreach ($branches as $b) {
-            $bId = (int)$b['id'];
-            $row = $statsByBranch[$bId] ?? [];
+            $sql = "SELECT 
+                        SUM(CASE WHEN (DATE(o.dispatched_at) = CURDATE() OR (o.dispatched_at IS NULL AND DATE(o.order_date) = CURDATE() AND LOWER(o.status) IN ('courier', 'shipped'))) THEN 1 ELSE 0 END) AS dispatched_today,
+                        SUM(CASE WHEN LOWER(o.status) = 'delivered' AND (DATE(o.order_date) = CURDATE() OR (o.dispatched_at IS NOT NULL AND DATE(o.dispatched_at) = CURDATE())) THEN 1 ELSE 0 END) AS delivered_today,
+                        SUM(CASE WHEN (LOWER(o.status) = 'returned' OR o.returned_received_at IS NOT NULL) AND (DATE(o.order_date) = CURDATE() OR (o.returned_received_at IS NOT NULL AND DATE(o.returned_received_at) = CURDATE())) THEN 1 ELSE 0 END) AS returned_today
+                    FROM orders o
+                    LEFT JOIN employees e ON e.id = o.assigned_employee_id
+                    WHERE o.deleted_at IS NULL 
+                      AND {$tenantClause}
+                      AND {$clause}";
 
-            $disp = (int)($row['dispatched_today'] ?? 0);
-            $deliv = (int)($row['delivered_today'] ?? 0);
-            $ret = (int)($row['returned_today'] ?? 0);
+            $res = $pdo->query($sql)->fetch(PDO::FETCH_ASSOC) ?: [];
+            $disp = (int)($res['dispatched_today'] ?? 0);
+            $deliv = (int)($res['delivered_today'] ?? 0);
+            $ret = (int)($res['returned_today'] ?? 0);
             $cleared = $deliv + $ret;
             $clearanceRate = $disp > 0 ? round(($cleared / $disp) * 100, 1) : 100.0;
 
             $report[] = [
-                'branch_id'        => $bId,
+                'branch_id'        => (int)$b['id'],
                 'branch_name'      => $b['branch_name'],
                 'branch_code'      => $b['branch_code'],
                 'dispatched_today' => $disp,
@@ -69,6 +72,7 @@ class BranchFraudRadar
     public static function getAntiFraudAlerts(PDO $pdo, int $tenantId = 1): array
     {
         $alerts = [];
+        $tenantClause = ($tenantId === 2 || $tenantId === 1) ? "(o.tenant_id = 2 OR o.tenant_id = 1)" : "o.tenant_id = " . (int)$tenantId;
 
         // 1. Logistics Gap: Packed or Ready > 24 hours ago, but never in-transit in courier
         $stmt = $pdo->prepare("SELECT o.id, o.order_number, o.customer_name, o.customer_phone, o.total_amount,
@@ -76,19 +80,21 @@ class BranchFraudRadar
                                       TIMESTAMPDIFF(HOUR, COALESCE(o.packed_at, o.order_date), NOW()) AS hours_elapsed
                                FROM orders o
                                LEFT JOIN business_branches b ON b.id = o.branch_id
-                               WHERE o.deleted_at IS NULL AND o.tenant_id = ?
+                               WHERE o.deleted_at IS NULL AND {$tenantClause}
                                  AND o.packed_at IS NOT NULL
                                  AND (o.courier_status IS NULL OR LOWER(o.courier_status) IN ('in_review', 'pending', '', 'unassigned'))
                                  AND LOWER(o.status) NOT IN ('shipped', 'delivered', 'returned')
                                  AND TIMESTAMPDIFF(HOUR, o.packed_at, NOW()) >= 24
                                ORDER BY o.packed_at ASC LIMIT 10");
-        $stmt->execute([$tenantId]);
+        $stmt->execute();
         $ghostParcels = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
         foreach ($ghostParcels as $p) {
+            $msg = "সিল হওয়ার ২৪+ ঘণ্টা পরও কুরিয়ারে বুক হয়নি: অর্ডার #{$p['order_number']} (গ্রাহক: {$p['customer_name']})";
             $alerts[] = [
                 'type'        => 'logistics_gap',
                 'severity'    => 'danger',
                 'title'       => '🚨 সিল হওয়ার ২৪+ ঘণ্টা পরও কুরিয়ারে বুক হয়নি (সম্ভাব্য পার্সেল মিসিং)',
+                'message'     => $msg,
                 'branch'      => $p['branch_name'] ?: 'Default Branch',
                 'order_id'    => $p['id'],
                 'order_number'=> $p['order_number'],
@@ -101,17 +107,19 @@ class BranchFraudRadar
                                        b.branch_name
                                 FROM orders o
                                 LEFT JOIN business_branches b ON b.id = o.branch_id
-                                WHERE o.deleted_at IS NULL AND o.tenant_id = ?
+                                WHERE o.deleted_at IS NULL AND {$tenantClause}
                                   AND LOWER(COALESCE(o.courier_status, '')) = 'delivered'
                                   AND (o.total_amount <= 0 OR o.total_amount IS NULL)
                                 LIMIT 5");
-        $stmt2->execute([$tenantId]);
+        $stmt2->execute();
         $cashGaps = $stmt2->fetchAll(PDO::FETCH_ASSOC) ?: [];
         foreach ($cashGaps as $cg) {
+            $msg = "কুরিয়ারে ডেলিভার্ড কিন্তু COD অ্যামাউন্ট শূন্য: অর্ডার #{$cg['order_number']}";
             $alerts[] = [
                 'type'        => 'cash_gap',
                 'severity'    => 'warning',
                 'title'       => '⚠️ কুরিয়ারে ডেলিভার্ড কিন্তু COD অ্যামাউন্ট শূন্য/অনুল্লিখিত',
+                'message'     => $msg,
                 'branch'      => $cg['branch_name'] ?: 'Default Branch',
                 'order_id'    => $cg['id'],
                 'order_number'=> $cg['order_number'],

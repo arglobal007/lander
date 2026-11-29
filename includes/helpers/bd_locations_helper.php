@@ -15,7 +15,7 @@ if (!function_exists('bd_districts_map')) {
             'গাজীপুর' => ['gazipur', 'গাজীপুর', 'গাজিপুর', 'gazepur', 'gajipur', 'জয়দেবপুর', 'টঙ্গী', 'কালিয়াকৈর', 'শ্রীপুর', 'sreepur', 'serepur', 'sripur', 'কাপাসিয়া', 'কালীগঞ্জ', 'বাসন', 'কোনাবাড়ী', 'গাছা', 'পুবাইল', 'বোর্ড বাজার', 'চৌরাস্তা', 'tongi', 'kaliakair', 'kapasia', 'joydebpur'],
             'নারায়ণগঞ্জ' => ['narayanganj', 'নারায়ণগঞ্জ', 'নারায়নগঞ্জ', 'সিদ্ধিরগঞ্জ', 'ফতুল্লা', 'রূপগঞ্জ', 'সোনারগাঁও', 'আড়াইহাজার', 'বন্দর', 'কাঁচপুর', 'চাষাড়া', 'মদনপুর', 'সাইনবোর্ড', 'siddhirganj', 'fatullah', 'rupganj', 'sonargaon', 'araihazar', 'bandar'],
             'টাঙ্গাইল' => ['tangail', 'টাঙ্গাইল', 'মির্জাপুর', 'কালিহাতী', 'ঘাটাইল', 'মধুপুর', 'ধনবাড়ী', 'সখিপুর', 'বাসাইল', 'দেলদুয়ার', 'নাগরপুর', 'ভুঞাপুর', 'ভূঞাপুর', 'গোপালপুর', 'mirzapur', 'madhupur', 'ghatail', 'sakhipur'],
-            'কিশোরগঞ্জ' => ['kishoreganj', 'কিশোরগঞ্জ', 'ভৈরব', 'বাজিতপুর', 'কুলিয়ারচর', 'পাকুন্দিয়া', 'কটিয়াদী', 'হোসেনপুর', 'করিমগঞ্জ', 'তাড়াইল', 'ইটনা', 'মিঠামইন', 'অষ্টগ্রাম', 'নিকলী', 'bhairab', 'bajitpur', 'kuliarchar'],
+            'কিশোরগঞ্জ' => ['kishoreganj', 'কিশোরগঞ্জ', 'ভৈরব', 'বাজিতপুর', 'কুলিয়ারচর', 'পাকুন্দিয়া', 'কটিয়াদী', 'হোসেনপুর', 'করিমগঞ্জ', 'তাড়াইল', 'ইটনা', 'মিঠামইন', 'অষ্টগ্রাম', 'নিকলী', 'bhairab', 'bajitpur', 'kuliarchar', 'nikli', 'nikri'],
             'নরসিংদী' => ['narsingdi', 'নরসিংদী', 'নরসিংদি', 'মাধবদী', 'পলাশ', 'ঘোড়াশাল', 'শিবপুর', 'মনোহরদী', 'বেলাবো', 'রায়পুরা', 'madhabdi', 'palash', 'raipura', 'shibpur'],
             'মানিকগঞ্জ' => ['manikganj', 'মানিকগঞ্জ', 'সিংগাইর', 'সাটুরিয়া', 'ঘিওর', 'শিবালয়', 'হরিরামপুর', 'দৌলতপুর', 'singair', 'saturia', 'shibalaya'],
             'মুন্সীগঞ্জ' => ['munshiganj', 'মুন্সীগঞ্জ', 'মুন্সিগঞ্জ', 'শ্রীনগর', 'সিরাজদিখান', 'লৌহজং', 'টঙ্গীবাড়ী', 'গজারিয়া', 'sreenagar', 'sirajdikhan', 'louhajang', 'gajaria'],
@@ -48,7 +48,7 @@ if (!function_exists('bd_districts_map')) {
             'চাঁপাইনবাবগঞ্জ' => ['chapainawabganj', 'chapainababganj', 'চাঁপাইনবাবগঞ্জ', 'চাপাইনবাবগঞ্জ', 'নবাবগঞ্জ', 'শিবগঞ্জ', 'গোমস্তাপুর', 'নাচোল', 'ভোলাহাট', 'shibganj', 'gomastapur', 'nachole', 'bholahat'],
             'জয়পুরহাট' => ['joypurhat', 'জয়পুরহাট', 'জয়পুরহাট', 'পাঁচবিবি', 'কালাই', 'ক্ষেতলাল', 'আক্কেলপুর', 'panchbibi', 'kalai', 'khetlal', 'akkelpur'],
             'খুলনা' => ['khulna', 'খুলনা', 'সোনাডাঙ্গা', 'খালিশপুর', 'দৌলতপুর', 'খান জাহান আলী', 'লবণচরা', 'হরিণটানা', 'রূপসা', 'দিঘলিয়া', 'তেরখাদা', 'বটিয়াঘাটা', 'ডুমুরিয়া', 'ফুলতলা', 'পাইকগাছা', 'কয়রা', 'দাকোপ', 'sonadanga', 'khalishpur', 'daulatpur', 'rupsha', 'dumuria', 'paikgachha', 'koyra'],
-            'যশোর' => ['jashore', 'jessore', 'যশোর', 'যসোর', 'ঝিকরগাছা', 'শার্শা', 'বেনাপোল', 'চৌগাছা', 'অভয়নগর', 'নওয়াপাড়া', 'মণিরামপুর', 'কেশবপুর', 'বাঘারপাড়া', 'benapole', 'jhikargachha', 'sharsha', 'chaugachha', 'abhaynagar', 'manirampur', 'keshabpur'],
+            'যশোর' => ['jashore', 'jessore', 'যশোর', 'যসোর', 'ঝিকরগাছা', 'ভিকারগাছা', 'ভিকরগাছা', 'শার্শা', 'সারসা', 'বেনাপোল', 'চৌগাছা', 'চোগাছা', 'অভয়নগর', 'অভয়নগর', 'নওয়াপাড়া', 'মণিরামপুর', 'মনিরামপুর', 'কেশবপুর', 'কেসবপুর', 'বাঘারপাড়া', 'বাগারপাড়া', 'বগারপাড়া', 'বগারপাড়া', 'বাঘারপাড়া', 'ভিকারপাড়া', 'ভিকারপাড়া', 'benapole', 'jhikargachha', 'sharsha', 'chaugachha', 'abhaynagar', 'manirampur', 'keshabpur', 'bagharpara', 'bagarpara'],
             'কুষ্টিয়া' => ['kushtia', 'কুষ্টিয়া', 'কুষ্টিয়া', 'কুমারখালী', 'খোকসা', 'মিরপুর', 'ভেড়ামারা', 'দৌলতপুর', 'kumarkhali', 'khoksa', 'mirpur', 'bheramara', 'daulatpur'],
             'ঝিনাইদহ' => ['jhenaidah', 'ঝিনাইদহ', 'ঝিনাইদা', 'কালীগঞ্জ', 'কোটচাঁদপুর', 'মহেশপুর', 'শৈলকুপা', 'হরিণাকুণ্ডু', 'kaliganj', 'kotchandpur', 'maheshpur', 'shailkupa', 'harinakundu'],
             'চুয়াডাঙ্গা' => ['chuadanga', 'চুয়াডাঙ্গা', 'চুয়াডাঙ্গা', 'আলমডাঙ্গা', 'দামুড়হুদা', 'জীবননগর', 'alamdanga', 'damurhuda', 'jibannagar'],
@@ -113,8 +113,10 @@ if (!function_exists('resolve_bd_location')) {
                 }
             }
         }
-        if (preg_match('/(?:^|[\r\n,;|\/\s])(?:থানা|উপজেলা|thana|tana|upazila|ps)\s*[:：=-]\s*([^\r\n,;|\/]+)/iu', $rawText, $tm)) {
-            $explicitThana = trim($tm[1]);
+        if (preg_match('/(?:^|[\r\n,;|\/\s])(?:(?:police\s*station|ps|থানা|উপজেলা|thana|tana|upazila)(?:\s*\(\s*(?:thana|থানা|upazila|উপজেলা)\s*\))?)\s*[:：=-]\s*([^\r\n,;|\/]+)/iu', $rawText, $tm)) {
+            $rawCand = preg_split('/[:;,।|]|\b(?:01[3-9]\d{8}|(?:\+?880|0{1,2}880)1[3-9]\d{8})\b|\d{5,}/u', trim($tm[1]))[0] ?? '';
+            $explicitThana = trim(preg_replace('/^(?:thana|থানা|upazila|উপজেলা)\s*[:：=-]*/iu', '', $rawCand));
+            $explicitThana = trim(preg_replace('/^\(?(?:thana|থানা|upazila|উপজেলা)\)?$/iu', '', preg_replace('/[.\s,]+$/u', '', $explicitThana)));
         }
 
         if ($explicitDist !== '') {
@@ -139,6 +141,13 @@ if (!function_exists('resolve_bd_location')) {
                     }
                 }
             }
+            if (str_contains($foundThana, 'ভিকার') || str_contains($foundThana, 'বগার') || str_contains($foundThana, 'বাগার') || str_contains($foundThana, 'বাঘার')) $foundThana = 'বাঘারপাড়া';
+            elseif (str_contains($foundThana, 'ভিকর') || str_contains($foundThana, 'ঝিকর')) $foundThana = 'ঝিকরগাছা';
+            elseif (str_contains($foundThana, 'কেসব') || str_contains($foundThana, 'কেশব')) $foundThana = 'কেশবপুর';
+            elseif (str_contains($foundThana, 'মনিরাম') || str_contains($foundThana, 'মণিরাম')) $foundThana = 'মণিরামপুর';
+            elseif (str_contains($foundThana, 'চোগাছ') || str_contains($foundThana, 'চৌগাছ')) $foundThana = 'চৌগাছা';
+            elseif (str_contains($foundThana, 'সারসা') || str_contains($foundThana, 'শারসা')) $foundThana = 'শার্শা';
+            elseif (str_contains($foundThana, 'অভয়নগর')) $foundThana = 'অভয়নগর';
             if ($foundThana === '' || $foundThana === $explicitDist) $foundThana = 'সদর';
             return [
                 'district'      => $explicitDist,
@@ -159,14 +168,8 @@ if (!function_exists('resolve_bd_location')) {
             $enNorm = $norm((string)$kws[0]);
 
             $distAliases = [$dNorm => true, str_replace(' ', '', $dNorm) => true, $enNorm => true, str_replace(' ', '', $enNorm) => true];
-            if ($dist === 'গাজীপুর') { foreach (['gazepur', 'gajipur', 'গাজিপুর'] as $a) $distAliases[$norm($a)] = true; }
-            if ($dist === 'চট্টগ্রাম') { foreach (['চিটাগাং', 'চিটাগং', 'ctg'] as $a) $distAliases[$norm($a)] = true; }
-            if ($dist === 'কুমিল্লা') { foreach (['comilla', 'কুমিল্রা'] as $a) $distAliases[$norm($a)] = true; }
-            if ($dist === 'বগুড়া') { foreach (['bogra', 'বগুড়া'] as $a) $distAliases[$norm($a)] = true; }
-            if ($dist === 'যশোর') { foreach (['jessore', 'যসোর'] as $a) $distAliases[$norm($a)] = true; }
-            if ($dist === 'ব্রাহ্মণবাড়িয়া') { foreach (['বি-বাড়িয়া', 'বিবাড়িয়া', 'ব্রাহ্মনবাড়িয়া', 'b baria', 'b-baria'] as $a) $distAliases[$norm($a)] = true; }
-            if ($dist === 'কক্সবাজার') { foreach (['কক্স বাজার', 'coxs bazar', 'cox bazar'] as $a) $distAliases[$norm($a)] = true; }
-            if ($dist === 'মৌলভীবাজার') { foreach (['মৌলভী বাজার'] as $a) $distAliases[$norm($a)] = true; }
+            $aliasOverrides = ['গাজীপুর'=>['gazepur','gajipur','গাজিপুর'],'চট্টগ্রাম'=>['চিটাগাং','চিটাগং','ctg'],'কুমিল্লা'=>['comilla','কুমিল্রা'],'বগুড়া'=>['bogra','বগুড়া'],'যশোর'=>['jessore','যসোর'],'ব্রাহ্মণবাড়িয়া'=>['বি-বাড়িয়া','বিবাড়িয়া','ব্রাহ্মনবাড়িয়া','b baria','b-baria'],'কক্সবাজার'=>['কক্স বাজার','coxs bazar','cox bazar'],'মৌলভীবাজার'=>['মৌলভী বাজার']];
+            if (!empty($aliasOverrides[$dist])) { foreach ($aliasOverrides[$dist] as $a) $distAliases[$norm($a)] = true; }
 
             foreach ($distAliases as $a => $_) {
                 if (mb_strpos($clean, $a) !== false) { $score += 50; break; }
@@ -191,7 +194,9 @@ if (!function_exists('resolve_bd_location')) {
             }
         }
 
-        if (in_array(strtolower($bestThana), ['serepur', 'sreepur', 'sripur'], true)) {
+        if ($bestDist === 'যশোর' && (str_contains($bestThana, 'ভিকার') || str_contains($bestThana, 'বগার') || str_contains($bestThana, 'বাগার') || str_contains($bestThana, 'বাঘার'))) {
+            $bestThana = 'বাঘারপাড়া';
+        } elseif (in_array(strtolower($bestThana), ['serepur', 'sreepur', 'sripur'], true)) {
             $bestThana = 'শ্রীপুর';
         } elseif (in_array(strtolower($bestThana), ['mohammadpur', 'mahammadpur'], true)) {
             $bestThana = 'মোহাম্মদপুর';

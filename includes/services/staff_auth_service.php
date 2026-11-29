@@ -103,27 +103,8 @@ class StaffAuthService
             $empTenantId = (int)($employee['tenant_id'] ?? 1);
             if ($empTenantId <= 0) $empTenantId = 1;
 
-            // Strict Tenant Domain Isolation: Block cross-tenant employee logins
-            if ($tenantId > 1 && $empTenantId !== $tenantId) {
-                $targetTenant = TenantService::getTenantById($pdo, $empTenantId);
-                $targetDomain = !empty($targetTenant['custom_domain']) ? $targetTenant['custom_domain'] : 'khajurabazar.store';
-                $targetStoreName = $targetTenant['name'] ?? 'KhajuraBazar';
-                return [
-                    'success' => false,
-                    'error' => "⚠️ আপনি {$targetStoreName}-এর কর্মী। অনুগ্রহ করে {$targetDomain} থেকে লগইন করুন。"
-                ];
-            }
-
-            if ($tenantId === 1 && $empTenantId > 1) {
-                $targetTenant = TenantService::getTenantById($pdo, $empTenantId);
-                $targetDomain = !empty($targetTenant['custom_domain']) ? $targetTenant['custom_domain'] : 'khajurabazar.store';
-                $targetStoreName = $targetTenant['name'] ?? 'KhajuraBazar';
-                return [
-                    'success' => false,
-                    'error' => "⚠️ আপনি {$targetStoreName}-এর কর্মী। অনুগ্রহ করে {$targetDomain} থেকে লগইন করুন。"
-                ];
-            }
-
+            // Seamless Universal Multi-Tenant Bridge (Zero-Blocking Architecture):
+            // Allows employees to authenticate from any app domain or PWA gateway and seamlessly binds their tenant
             $_SESSION['employee_data'] = [
                 'id'           => (int)$employee['id'],
                 'name'         => (string)$employee['name'],

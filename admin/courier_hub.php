@@ -63,10 +63,12 @@ require_once __DIR__ . '/includes/header.php';
 <?php $appVer = defined('BABY_KATHA_APP_VER') ? BABY_KATHA_APP_VER : (string)time(); ?>
 <script src="../assets/js/modules/courier_instant_manifest_modal.js?v=<?= $appVer ?>"></script>
 <script src="../assets/js/modules/courier_hub_diagnostics.js?v=<?= $appVer ?>"></script>
+<script src="assets/js/modules/orders_hub/employee_issue_notifier.js?v=<?= $appVer ?>"></script>
 <script src="../assets/js/courier_hub_helpers.js?v=<?= $appVer ?>"></script>
 <script src="../assets/js/modules/courier_hub_renderer.js?v=<?= $appVer ?>"></script>
 <script src="../assets/js/modules/courier_hub_quick_filters.js?v=<?= $appVer ?>"></script>
 <script src="../assets/js/modules/courier_hub_breakdown.js?v=<?= $appVer ?>"></script>
+<script src="../assets/js/modules/courier_batch_dispatcher.js?v=<?= $appVer ?>"></script>
 <script src="../assets/js/courier_hub.js?v=<?= $appVer ?>"></script>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

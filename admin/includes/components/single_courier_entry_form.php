@@ -28,7 +28,10 @@ try {
     $entryProducts = $pStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
 
     require_once dirname(__DIR__, 3) . '/includes/services/manual_order_service.php';
-    $entryFbPages = ManualOrderService::getFbPages($db, $entryTenantId ?? 1);
+    $activeEmpUser = function_exists('baby_katha_current_employee') ? baby_katha_current_employee() : null;
+    $activeAdminUser = function_exists('baby_katha_current_admin') ? baby_katha_current_admin() : null;
+    $activeStaffId = (int)($activeEmpUser['id'] ?? ($activeAdminUser['employee_id'] ?? 0));
+    $entryFbPages = ManualOrderService::getFbPages($db, $entryTenantId ?? 1, $activeStaffId > 0 ? $activeStaffId : null);
 } catch (Throwable $e) {}
 ?>
 <script>
@@ -54,14 +57,13 @@ window._allFbPagesMap = <?php echo json_encode($entryFbPages, JSON_UNESCAPED_UNI
         <!-- Branch & Courier Provider Selectors -->
         <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
             <?php
-            require_once dirname(__DIR__, 3) . '/includes/services/branch_service.php';
-            $singleBranches = BranchService::getAllBranches(baby_katha_db(), $entryTenantId ?? 1);
+            $singleBranches = ManualOrderService::getBranches(baby_katha_db(), $entryTenantId ?? 1, $activeStaffId > 0 ? $activeStaffId : null);
             ?>
             <div class="flex items-center gap-1.5 bg-slate-100 px-2.5 py-1 rounded-xl border border-slate-200">
-                <label for="singleBranchSelect" class="text-xs font-bold text-slate-700">🏢 ব্রাঞ্চ:</label>
+                <label for="singleBranchSelect" class="text-xs font-bold text-slate-700">🏢 ব্রাঞ্চ:<?= count($singleBranches) === 1 ? ' <span class="text-[10px] text-emerald-600 font-extrabold">(লকড)</span>' : '' ?></label>
                 <select id="singleBranchSelect" name="single_branch" aria-label="ব্রাঞ্চ নির্বাচন" onchange="onSingleBranchChange(this.value)" class="text-xs border border-indigo-300 rounded-lg px-2 py-1 font-bold bg-white text-indigo-900 focus:ring-2 focus:ring-indigo-500">
                     <?php foreach ($singleBranches as $sbr): ?>
-                        <option value="<?= $sbr['id'] ?>" data-store-id="<?= $sbr['pathao_store_id'] ?>" <?= !empty($sbr['is_default']) ? 'selected' : '' ?>>
+                        <option value="<?= $sbr['id'] ?>" data-store-id="<?= $sbr['pathao_store_id'] ?>" <?= (!empty($sbr['is_default']) || count($singleBranches) === 1) ? 'selected' : '' ?>>
                             <?= htmlspecialchars($sbr['branch_name']) ?>
                         </option>
                     <?php endforeach; ?>
@@ -117,7 +119,7 @@ window._allFbPagesMap = <?php echo json_encode($entryFbPages, JSON_UNESCAPED_UNI
                     <select id="singleEmployeeSelect" name="employee_id" aria-label="কর্মী এসাইন" class="w-full text-xs font-bold border border-slate-300 rounded-xl px-2.5 py-2.5 bg-white text-slate-800 focus:ring-2 focus:ring-orange-500 focus:outline-none">
                         <option value="0">-- কর্মী সিলেক্ট করুন --</option>
                         <?php foreach ($entryEmployees as $e): ?>
-                            <option value="<?= (int)$e['id'] ?>"><?= htmlspecialchars($e['name']) ?></option>
+                            <option value="<?= (int)$e['id'] ?>" <?= ($activeStaffId > 0 && (int)$e['id'] === $activeStaffId) ? 'selected' : '' ?>><?= htmlspecialchars($e['name']) ?></option>
                         <?php endforeach; ?>
                     </select>
                 </div>
@@ -135,7 +137,7 @@ window._allFbPagesMap = <?php echo json_encode($entryFbPages, JSON_UNESCAPED_UNI
                     <select id="singleFbPageSelect" name="fb_page_id" class="hidden">
                         <option value="0">-- পেজ সিলেক্ট করুন (ঐচ্ছিক) --</option>
                         <?php foreach ($entryFbPages as $fb): ?>
-                            <option value="<?= (int)$fb['id'] ?>"><?= (!empty($fb['is_assigned']) ? '⭐ ' : '') . htmlspecialchars((string)$fb['name']) ?></option>
+                            <option value="<?= (int)$fb['id'] ?>" <?= (!empty($fb['is_assigned']) || count($entryFbPages) === 1) ? 'selected' : '' ?>><?= (!empty($fb['is_assigned']) ? '⭐ ' : '') . htmlspecialchars((string)$fb['name']) ?></option>
                         <?php endforeach; ?>
                     </select>
                     <!-- Floating Dropdown for 100 Pages -->
@@ -215,7 +217,7 @@ window._allFbPagesMap = <?php echo json_encode($entryFbPages, JSON_UNESCAPED_UNI
             <!-- Pathao Extra Fields (Hidden for Steadfast) -->
             <div id="pathaoExtraFields" class="hidden p-3.5 rounded-xl bg-red-50/70 border border-red-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="flex items-center gap-2"><span class="w-6 h-6 rounded-lg bg-red-600 text-white flex items-center justify-center text-xs"><i class="fa-solid fa-store"></i></span><div><label for="pathaoStoreSelect" class="text-xs font-black text-red-950 block">পাঠাও পিকআপ হাব / মার্চেন্ট স্টোর</label><span class="text-[10px] text-red-700">পার্সেল কালেকশন ওয়্যারহাউস</span></div></div>
-                <select id="pathaoStoreSelect" name="pathao_store_id" aria-label="পাঠাও পিকআপ হাব" class="text-xs border border-red-300 rounded-lg px-3 py-1.5 bg-white font-bold text-red-900 focus:ring-2 focus:ring-red-500"><?php foreach ($singleBranches as $sbr): ?><option value="<?= $sbr['pathao_store_id'] ?>" data-branch-id="<?= $sbr['id'] ?>" <?= !empty($sbr['is_default']) ? 'selected' : '' ?>><?= htmlspecialchars($sbr['branch_name']) ?> (<?= $sbr['pathao_store_id'] ?>)</option><?php endforeach; ?></select>
+                <select id="pathaoStoreSelect" name="pathao_store_id" aria-label="পাঠাও পিকআপ হাব" class="text-xs border border-red-300 rounded-lg px-3 py-1.5 bg-white font-bold text-red-900 focus:ring-2 focus:ring-red-500"><?php foreach ($singleBranches as $sbr): ?><option value="<?= $sbr['pathao_store_id'] ?>" data-branch-id="<?= $sbr['id'] ?>" <?= (!empty($sbr['is_default']) || count($singleBranches) === 1) ? 'selected' : '' ?>><?= htmlspecialchars($sbr['branch_name']) ?> (<?= $sbr['pathao_store_id'] ?>)</option><?php endforeach; ?></select>
             </div>
 
             <!-- Courier Note Presets -->

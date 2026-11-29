@@ -70,6 +70,27 @@ class FranchiseActionHandler
             $res = BranchInventoryRadarService::quickAllocateStock($pdo, (int)($_POST['branch_id'] ?? 0), (int)($_POST['product_id'] ?? 0), (int)($_POST['quantity'] ?? 0), trim((string)($_POST['notes'] ?? '')), $tenantId);
             $flash = $res['message'] ?? 'স্টক বরাদ্দ সম্পন্ন হয়েছে!';
             if (!empty($res['whatsapp_link'])) $_SESSION['quick_quota_wa'] = $res;
+        } elseif ($action === 'add_ad_spend') {
+            require_once __DIR__ . '/../../../includes/services/partner_finance_schema.php';
+            PartnerFinanceSchema::ensure($pdo);
+            $bId = (int)($_POST['branch_id'] ?? 0);
+            $pId = (int)($_POST['partner_id'] ?? 0);
+            $spendDate = trim((string)($_POST['spend_date'] ?? date('Y-m-d')));
+            $usd = (float)($_POST['amount_usd'] ?? 0.0);
+            $rate = (float)($_POST['exchange_rate'] ?? 125.0);
+            $bdt = round($usd * $rate, 2);
+            $plat = trim((string)($_POST['platform'] ?? 'facebook'));
+            $notes = trim((string)($_POST['notes'] ?? 'District Branch Ad Spend'));
+
+            if ($usd > 0.0 && ($bId > 0 || $pId > 0)) {
+                $st = $pdo->prepare("INSERT INTO `ad_spend_entries` 
+                    (tenant_id, branch_id, spend_date, campaign_name, platform, amount, amount_usd, exchange_rate, employee_id, notes, created_by) 
+                    VALUES (?, ?, ?, 'Branch Boost', ?, ?, ?, ?, ?, ?, 'OwnerCommandDeck')");
+                $st->execute([$tenantId, $bId > 0 ? $bId : null, $spendDate, $plat, $bdt, $usd, $rate, $pId > 0 ? $pId : null, $notes]);
+                $flash = "✓ ব্রাঞ্চের জন্য \${$usd} (৳" . number_format($bdt, 2) . ") বিজ্ঞাপন খরচ সফলভাবে যুক্ত হয়েছে!";
+            } else {
+                $flash = 'ডলার পরিমাণ এবং ব্রাঞ্চ/পার্টনার সঠিকভাবে প্রদান করুন।';
+            }
         } elseif ($action === 'reset_staff_password') {
             require_once __DIR__ . '/../../../includes/services/branch_staff_service.php';
             $res = BranchStaffService::resetStaffPassword($pdo, 1, (int)($_POST['staff_id'] ?? 0), null, true);

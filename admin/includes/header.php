@@ -39,35 +39,9 @@ if (!empty($activeTenant)) {
 }
 
 $pendingOrdersBadgeCount = 0;
-try {
-    $pdo = baby_katha_db();
-    require_once __DIR__ . '/../../includes/services/fast_transient_cache.php';
-    $isPartnerAdmin = !empty($adminUser['is_partner']) || (($adminUser['role'] ?? '') === 'partner_admin');
-    if ($isPartnerAdmin) {
-        $partnerId = (int)($adminUser['employee_id'] ?? ($adminUser['id'] ?? 0));
-        require_once dirname(__DIR__, 2) . '/includes/services/branch_staff_service.php';
-        $subStaff = BranchStaffService::getStaffMembers($pdo, $partnerId);
-        $teamIds = array_merge([$partnerId], array_map(static fn($s) => (int)$s['id'], $subStaff));
-        $teamIn = implode(',', $teamIds);
-        $pBranchId = (int)($adminUser['branch_id'] ?? 0);
-        $pendingOrdersBadgeCount = (int)FastTransientCache::remember("pending_badge_t{$activeTenantId}_p{$partnerId}", 15, function() use ($pdo, $activeTenantId, $teamIn, $pBranchId) {
-            $w = "LOWER(status) IN ('pending', 'new') AND tenant_id = ? AND deleted_at IS NULL AND (is_duplicate = 0 OR is_duplicate IS NULL) AND (assigned_employee_id IN ({$teamIn})";
-            if ($pBranchId > 0) {
-                $w .= " OR (branch_id = {$pBranchId} AND (assigned_employee_id IS NULL OR assigned_employee_id = 0 OR assigned_employee_id IN ({$teamIn})))";
-            }
-            $w .= ")";
-            $badgeStmt = $pdo->prepare("SELECT COUNT(*) FROM orders WHERE {$w}");
-            $badgeStmt->execute([$activeTenantId]);
-            return (int)$badgeStmt->fetchColumn();
-        });
-    } else {
-        $pendingOrdersBadgeCount = (int)FastTransientCache::remember("pending_badge_t{$activeTenantId}", 15, function() use ($pdo, $activeTenantId) {
-            $badgeStmt = $pdo->prepare("SELECT COUNT(*) FROM orders WHERE LOWER(status) IN ('pending', 'new') AND tenant_id = ? AND deleted_at IS NULL AND (is_duplicate = 0 OR is_duplicate IS NULL)");
-            $badgeStmt->execute([$activeTenantId]);
-            return (int)$badgeStmt->fetchColumn();
-        });
-    }
-} catch (Throwable $e) { $pendingOrdersBadgeCount = 0; }
+$pdo = baby_katha_db();
+require_once __DIR__ . '/helpers/admin_pending_badge_helper.php';
+$pendingOrdersBadgeCount = admin_get_pending_badge_count($pdo, $adminUser, (int)$activeTenantId);
 
 $currentAdminScript = basename($_SERVER['PHP_SELF'] ?? '');
 $adminName = trim((string)($adminUser['name'] ?? '')) ?: (!empty($activeTenant['admin_name']) ? trim((string)$activeTenant['admin_name']) : 'Admin');
@@ -82,21 +56,11 @@ require_once __DIR__ . '/helpers/admin_nav_config.php';
 $navGroups = admin_get_nav_groups($pendingOrdersBadgeCount);
 
 $adminEmail = strtolower(trim((string)($adminUser['email'] ?? '')));
-$adminRole = strtolower(trim((string)($adminUser['role'] ?? '')));
-$isMasterSuperAdmin = ($adminRole === 'super_admin') 
-    || in_array($adminEmail, ['aminurverifyfbid@gmail.com', 'rahadverifyfbid@gmail.com', 'admin@buybestbd.com'], true);
-
-// Strict White-Label: Only Super Admin OR Misty Rani Shop (Tenant 2) has Super Power to switch stores.
-// Any other store (Ayan Shop 6, JS Kids Mart 3, Maya Moni 5, etc.) NEVER sees the store switcher.
-$canSwitchStores = ($isMasterSuperAdmin || (int)$activeTenantId === 2) && empty($_SESSION['admin_impersonating']) && empty($adminUser['is_partner']) && empty($adminUser['is_employee']);
-
-$tenantStores = $canSwitchStores ? [
-    2 => '🌸 Misty Rani Shop',
-    1 => '🏬 KhajuraBazar (মাস্টার)',
-    6 => '🛒 Ayan Shop',
-    5 => '✨ Maya Moni Shop',
-    3 => '🧒 JS Kids Mart',
-] : [];
+$loginTenantId = (int)($_SESSION['user_tenant_id'] ?? ($adminUser['tenant_id'] ?? 1));
+$isMasterEmail = in_array($adminEmail, ['aminurverifyfbid@gmail.com', 'jashore.mistyrani@gmail.com', 'rahadverifyfbid@gmail.com', 'admin@buybestbd.com'], true);
+$isMasterSuperAdmin = $isMasterEmail 
+    || !empty($_SESSION['superadmin_logged_in'])
+    || in_array($loginTenantId, [1, 2], true);
 ?>
 <!DOCTYPE html>
 <html lang="en" class="h-full md:h-screen md:overflow-hidden">
@@ -138,30 +102,6 @@ $tenantStores = $canSwitchStores ? [
                 <?php else: ?>
                     <img src="/assets/img/kb_brand_mark.svg" alt="<?= htmlspecialchars($projectName) ?>" class="w-6 h-6 sm:w-8 sm:h-8 rounded-md sm:rounded-lg object-contain shadow-2xs shrink-0">
                 <?php endif; ?>
-                <?php if ($canSwitchStores): ?>
-                <div class="relative min-w-0 flex-1 max-w-fit" x-data="{ storeMenu: false }">
-                    <button @click="storeMenu = !storeMenu" type="button" class="flex items-center gap-1 min-w-0 max-w-full text-xs sm:text-base md:text-xl font-black tracking-tight hover:text-orange-200 transition focus:outline-none cursor-pointer">
-                        <span class="truncate block min-w-0 max-w-[85px] xs:max-w-[110px] sm:max-w-[200px] md:max-w-none text-xs sm:text-base md:text-xl"><?= htmlspecialchars($projectName) ?></span>
-                        <i class="fa-solid fa-chevron-down text-[9px] sm:text-[10px] opacity-75 shrink-0"></i>
-                    </button>
-                    <div x-show="storeMenu" @click.away="storeMenu = false" x-cloak class="absolute left-0 mt-2 w-60 rounded-xl bg-white shadow-2xl border border-slate-200 py-1.5 z-50 text-slate-800 text-xs font-bold divide-y divide-slate-100">
-                        <div class="px-3 py-1.5 text-[10px] text-slate-400 uppercase tracking-wider flex items-center justify-between">
-                            <span>🏢 অ্যাক্টিভ স্টোর পরিবর্তন</span>
-                            <?php if ($isMasterSuperAdmin && (int)$activeTenantId !== 2): ?>
-                            <span class="text-[9px] text-amber-600 font-extrabold bg-amber-50 px-1 py-0.5 rounded border border-amber-200">সুপার মোড</span>
-                            <?php endif; ?>
-                        </div>
-                        <div class="py-1">
-                            <?php foreach ($tenantStores as $tId => $tLabel): ?>
-                            <a href="switch_store.php?tenant_id=<?= $tId ?>" class="flex items-center justify-between px-3 py-2 hover:bg-orange-50 <?= $activeTenantId === $tId ? 'text-orange-600 font-black bg-orange-50/70' : 'text-slate-700' ?>">
-                                <span><?= $tLabel ?></span>
-                                <?php if ($activeTenantId === $tId): ?><i class="fa-solid fa-check text-orange-600"></i><?php endif; ?>
-                            </a>
-                            <?php endforeach; ?>
-                        </div>
-                    </div>
-                </div>
-                <?php else: ?>
                 <div class="min-w-0 flex-1 max-w-fit flex items-center gap-2">
                     <span class="truncate block min-w-0 max-w-[130px] xs:max-w-[160px] sm:max-w-[220px] md:max-w-none text-xs sm:text-base md:text-xl font-black tracking-tight select-none">
                         <?= htmlspecialchars($projectName) ?>
@@ -178,7 +118,6 @@ $tenantStores = $canSwitchStores ? [
                     </span>
                     <?php endif; ?>
                 </div>
-                <?php endif; ?>
             </div>
         </div>
 

@@ -4,9 +4,9 @@ declare(strict_types=1);
 /**
  * Controller: Partner Branch Sub-Staff Management Desk
  * Empowers Partners to Recruit, Manage, Compensate & Delegate Pages to Their Team
- * FAANG Modular Architecture - Strictly < 280 lines (Rule 3 Compliant).
+ * Light Theme (Admin Aligned) - Strictly < 260 lines (FAANG Modular Rule 3 Compliant).
  *
- * @version 1.1.0 (SemVer 2.0.0)
+ * @version 2.0.0 (SemVer 2.0.0)
  */
 
 date_default_timezone_set('Asia/Dhaka');
@@ -23,72 +23,93 @@ $flashType = 'success';
 // Handle Actions
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && partner_verify_csrf()) {
     $action = (string)($_POST['action'] ?? '');
-    
+
     if ($action === 'create_staff') {
-        $res = BranchStaffService::createStaffMember($pdo, $partnerId, $_POST);
-        $flash = $res['message'] ?? 'কর্মী সফলভাবে যুক্ত হয়েছে!';
-        $flashType = !empty($res['success']) ? 'success' : 'error';
-    } elseif ($action === 'update_staff_permissions') {
-        $staffId = (int)($_POST['staff_id'] ?? 0);
-        $res = BranchStaffService::updateStaffMember($pdo, $partnerId, $staffId, $_POST);
-        if (!empty($res['success'])) {
-            $lpIds = is_array($_POST['landing_pages'] ?? null) ? $_POST['landing_pages'] : [];
-            $fbIds = is_array($_POST['fb_pages'] ?? null) ? $_POST['fb_pages'] : [];
-            EmployeePageAssignmentService::syncSubStaffDelegations($pdo, $partnerId, $staffId, $lpIds, $fbIds, (int)($partner['tenant_id'] ?? 1));
-            $flash = 'কর্মী ও পেজ পারমিশন সফলভাবে সংরক্ষণ করা হয়েছে!';
-            $flashType = 'success';
+        $name = trim((string)($_POST['name'] ?? ''));
+        $email = trim((string)($_POST['email'] ?? ''));
+        $phone = trim((string)($_POST['phone'] ?? ''));
+        $password = (string)($_POST['password'] ?? '');
+        $roleKey = trim((string)($_POST['role_key'] ?? 'order_manager'));
+        $salary = (float)($_POST['monthly_salary'] ?? 0);
+
+        if ($name !== '' && $email !== '' && strlen($password) >= 6) {
+            $created = BranchStaffService::createStaffMember($pdo, $partnerId, [
+                'name' => $name, 'email' => $email, 'phone' => $phone, 'password' => $password,
+                'role_key' => $roleKey, 'monthly_salary' => $salary,
+                'tenant_id' => (int)$partner['tenant_id'], 'branch_id' => (int)$partner['branch_id'],
+            ]);
+            $flash = !empty($created['id']) ? "কর্মী '{$name}' সফলভাবে যুক্ত হয়েছেন!" : ('কর্মী তৈরিতে ব্যর্থ: ' . ($created['error'] ?? 'ত্রুটি'));
+            $flashType = !empty($created['id']) ? 'success' : 'error';
         } else {
-            $flash = $res['message'] ?? 'আপডেট ব্যর্থ হয়েছে।';
+            $flash = 'অনুগ্রহ করে সঠিক নাম, ইমেইল ও কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।';
             $flashType = 'error';
         }
+    }
+
+    if ($action === 'update_staff_permissions') {
+        $staffId = (int)($_POST['staff_id'] ?? 0);
+        $name = trim((string)($_POST['name'] ?? ''));
+        $phone = trim((string)($_POST['phone'] ?? ''));
+        $roleKey = trim((string)($_POST['role_key'] ?? 'order_manager'));
+        $salary = (float)($_POST['monthly_salary'] ?? 0);
+        $newPass = (string)($_POST['new_password'] ?? '');
+        $assignedLps = array_map('intval', $_POST['landing_pages'] ?? []);
+        $assignedFbs = array_map('intval', $_POST['fb_pages'] ?? []);
+
+        $updated = BranchStaffService::updateStaffMember($pdo, $partnerId, $staffId, [
+            'name' => $name, 'phone' => $phone, 'role_key' => $roleKey, 'monthly_salary' => $salary,
+            'new_password' => $newPass, 'landing_pages' => $assignedLps, 'fb_pages' => $assignedFbs,
+        ]);
+        $flash = $updated['success'] ? "কর্মী '{$name}'-এর তথ্য ও পারমিশন আপডেট হয়েছে!" : ('ব্যর্থ: ' . ($updated['error'] ?? 'ত্রুটি'));
+        $flashType = $updated['success'] ? 'success' : 'error';
     }
 }
 
 $subStaff = BranchStaffService::getStaffMembers($pdo, $partnerId);
-$partnerLps = EmployeePageAssignmentService::getPartnerAllowedLandingPages($pdo, $partnerId, (int)($partner['tenant_id'] ?? 1));
-$partnerFbs = EmployeePageAssignmentService::getPartnerAllowedFbPages($pdo, $partnerId, (int)($partner['tenant_id'] ?? 1));
+$partnerLps = EmployeePageAssignmentService::getPartnerAllowedLandingPages($pdo, $partnerId, (int)$partner['tenant_id']);
+$partnerFbs = EmployeePageAssignmentService::getPartnerAllowedFbPages($pdo, $partnerId, (int)$partner['tenant_id']);
 
-$pageTitle = 'আমার সাব-টিম কর্মী ও পেজ পারমিশন | ' . ($partner['branch_name'] ?? 'পার্টনার কনসোল');
+$pageTitle = 'আমার সাব-টিম ও পেজ পারমিশন | ' . ($partner['branch_name'] ?? 'পার্টনার কনসোল');
 require __DIR__ . '/includes/partner_header.php';
 require __DIR__ . '/includes/partner_nav.php';
 ?>
 
 <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full space-y-8">
 
-    <!-- Top Banner -->
-    <div class="executive-card rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 border-indigo-500/30">
+    <!-- Top Header Banner (Amber & Orange Theme) -->
+    <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-white p-6 sm:p-8 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
             <div class="flex items-center gap-2 mb-2">
-                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-white/20 text-white border border-white/30">
                     👥 হায়ারার্কি ও পেজ ডেলিগেশন
                 </span>
-                <span class="text-xs text-slate-400">মোট কর্মী: <?= count($subStaff) ?> জন</span>
+                <span class="text-xs text-amber-100 font-semibold">মোট কর্মী: <?= count($subStaff) ?> জন</span>
             </div>
-            <h1 class="text-2xl font-black text-white">আমার ব্রাঞ্চের টিম ও পেজ পারমিশন কন্ট্রোল</h1>
-            <p class="text-sm text-slate-300 mt-1">
-                আপনার অধীনস্থ কর্মীরা আপনার ব্রাঞ্চ (<span class="text-emerald-400 font-semibold"><?= htmlspecialchars($partner['branch_name']) ?></span>) এবং পাঠাও পিকআপ স্টোর (<span class="text-cyan-400 font-semibold">Store #<?= (int)$partner['pathao_store_id'] ?></span>) এ কাজ করবে।
+            <h1 class="text-2xl sm:text-3xl font-black text-white">আমার ব্রাঞ্চের টিম ও পেজ পারমিশন কন্ট্রোল</h1>
+            <p class="text-sm text-amber-50 mt-1">
+                আপনার অধীনস্থ কর্মীরা আপনার ব্রাঞ্চ (<span class="text-white font-bold underline"><?= htmlspecialchars($partner['branch_name']) ?></span>) এবং পাঠাও পিকআপ স্টোর (<span class="text-white font-mono font-bold">Store #<?= (int)$partner['pathao_store_id'] ?></span>) এ কাজ করবে।
             </p>
         </div>
 
-        <div class="px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-800 text-xs text-slate-300 max-w-sm">
-            <span class="font-bold text-amber-400 flex items-center gap-1.5 mb-1">
-                <i class="fa-solid fa-shield-halved"></i> পেজ নিরাপত্তা পলিসি:
+        <div class="px-4 py-3 rounded-xl bg-white/20 border border-white/30 text-xs text-white max-w-sm shadow-xs">
+            <span class="font-bold text-white flex items-center gap-1.5 mb-1">
+                <i class="fa-solid fa-shield-halved text-amber-200"></i> পেজ নিরাপত্তা পলিসি:
             </span>
             ওনার কর্তৃক আপনাকে অর্পিত ল্যান্ডিং পেজ ও ফেসবুক পেজ থেকেই আপনি আপনার কর্মীকে পারমিশন দিতে পারবেন।
         </div>
     </div>
 
     <?php if ($flash): ?>
-    <div class="p-4 rounded-xl text-sm font-semibold flex items-center gap-3 <?= $flashType === 'success' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-rose-500/20 text-rose-300 border border-rose-500/30' ?>">
-        <i class="fa-solid <?= $flashType === 'success' ? 'fa-circle-check text-emerald-400' : 'fa-circle-xmark text-rose-400' ?>"></i>
+    <div class="p-4 rounded-xl text-sm font-semibold flex items-center gap-3 <?= $flashType === 'success' ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-rose-50 text-rose-800 border border-rose-200' ?> shadow-xs">
+        <i class="fa-solid <?= $flashType === 'success' ? 'fa-circle-check text-emerald-600' : 'fa-circle-xmark text-rose-600' ?>"></i>
         <span><?= htmlspecialchars($flash) ?></span>
     </div>
     <?php endif; ?>
 
     <!-- Add New Sub-Staff Form -->
-    <div class="executive-card rounded-2xl p-6">
-        <h2 class="text-lg font-bold text-white flex items-center gap-2 pb-4 border-b border-slate-800">
-            <i class="fa-solid fa-user-plus text-emerald-400"></i>
+    <div class="executive-card rounded-2xl p-6 bg-white border border-stone-200 shadow-xs">
+        <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2 pb-4 border-b border-stone-200">
+            <i class="fa-solid fa-user-plus text-amber-500"></i>
             নতুন কর্মী বা এমপ্লয়ি যুক্ত করুন
         </h2>
 
@@ -97,28 +118,28 @@ require __DIR__ . '/includes/partner_nav.php';
             <input type="hidden" name="csrf_token" value="<?= partner_csrf_token() ?>">
 
             <div>
-                <label class="block text-xs font-semibold text-slate-300 mb-1.5">কর্মীর পূর্ণ নাম *</label>
-                <input type="text" name="name" required placeholder="যেমন: আব্দুল আলিম" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">কর্মীর পূর্ণ নাম *</label>
+                <input type="text" name="name" required placeholder="যেমন: আব্দুল আলিম" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-300 text-slate-900 text-xs focus:ring-2 focus:ring-amber-500 focus:border-amber-500 focus:outline-none shadow-xs">
             </div>
 
             <div>
-                <label class="block text-xs font-semibold text-slate-300 mb-1.5">ইমেইল ঠিকানা (লগইনের জন্য) *</label>
-                <input type="email" name="email" required placeholder="staff@mistyrani.store" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">ইমেইল ঠিকানা (লগইনের জন্য) *</label>
+                <input type="email" name="email" required placeholder="staff@mistyrani.store" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-300 text-slate-900 text-xs focus:ring-2 focus:ring-amber-500 focus:border-amber-500 focus:outline-none shadow-xs">
             </div>
 
             <div>
-                <label class="block text-xs font-semibold text-slate-300 mb-1.5">মোবাইল নাম্বার *</label>
-                <input type="text" name="phone" required placeholder="017xxxxxxxx" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">মোবাইল নাম্বার *</label>
+                <input type="text" name="phone" required placeholder="017xxxxxxxx" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-300 text-slate-900 text-xs focus:ring-2 focus:ring-amber-500 focus:border-amber-500 focus:outline-none shadow-xs">
             </div>
 
             <div>
-                <label class="block text-xs font-semibold text-slate-300 mb-1.5">লগইন পাসওয়ার্ড (অন্তত ৬ অক্ষর) *</label>
-                <input type="password" name="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">লগইন পাসওয়ার্ড (অন্তত ৬ অক্ষর) *</label>
+                <input type="password" name="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-300 text-slate-900 text-xs focus:ring-2 focus:ring-amber-500 focus:border-amber-500 focus:outline-none shadow-xs">
             </div>
 
             <div>
-                <label class="block text-xs font-semibold text-slate-300 mb-1.5">পদবী ও দায়িত্ব (Role) *</label>
-                <select name="role_key" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">পদবী ও দায়িত্ব (Role) *</label>
+                <select name="role_key" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-300 text-slate-900 text-xs focus:ring-2 focus:ring-amber-500 focus:border-amber-500 focus:outline-none shadow-xs">
                     <option value="order_manager">অর্ডার ম্যানেজার (Order Manager)</option>
                     <option value="tele_sales">টেলিসেলস ও কাস্টমার সাপোর্ট</option>
                     <option value="courier_packer">কুরিয়ার প্যাকিং ও ডিসপ্যাচার</option>
@@ -126,12 +147,12 @@ require __DIR__ . '/includes/partner_nav.php';
             </div>
 
             <div>
-                <label class="block text-xs font-semibold text-slate-300 mb-1.5">মাসিক বেতন (টাকায়) *</label>
-                <input type="number" step="100" name="monthly_salary" required placeholder="যেমন: 8000" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">মাসিক বেতন (টাকায়) *</label>
+                <input type="number" step="100" name="monthly_salary" required placeholder="যেমন: 8000" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-300 text-slate-900 text-xs focus:ring-2 focus:ring-amber-500 focus:border-amber-500 focus:outline-none shadow-xs">
             </div>
 
             <div class="sm:col-span-2 lg:col-span-3 pt-2">
-                <button type="submit" class="px-6 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/30 flex items-center gap-2 transition-all cursor-pointer">
+                <button type="submit" class="px-6 py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white shadow-md shadow-amber-500/20 flex items-center gap-2 transition-all cursor-pointer">
                     <i class="fa-solid fa-check"></i>
                     <span>কর্মী কনফার্ম ও সংরক্ষণ করুন</span>
                 </button>
@@ -140,15 +161,15 @@ require __DIR__ . '/includes/partner_nav.php';
     </div>
 
     <!-- Active Staff Table -->
-    <div class="executive-card rounded-2xl p-6">
-        <h2 class="text-lg font-bold text-white flex items-center gap-2 pb-4 border-b border-slate-800">
-            <i class="fa-solid fa-list-check text-indigo-400"></i>
+    <div class="executive-card rounded-2xl p-6 bg-white border border-stone-200 shadow-xs">
+        <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2 pb-4 border-b border-stone-200">
+            <i class="fa-solid fa-list-check text-amber-500"></i>
             বর্তমান সক্রিয় কর্মী ও পেজ ডেলিগেশন তালিকা
         </h2>
 
         <div class="mt-4 overflow-x-auto">
-            <table class="w-full text-left text-xs text-slate-300">
-                <thead class="text-[11px] text-slate-400 uppercase bg-slate-800/40">
+            <table class="w-full text-left text-xs text-slate-700">
+                <thead class="text-[11px] text-slate-600 uppercase bg-stone-50 border-b border-stone-200 font-bold">
                     <tr>
                         <th class="py-3 px-4 rounded-l-lg">আইডি ও নাম</th>
                         <th class="py-3 px-4">ইমেইল ও ফোন</th>
@@ -158,10 +179,10 @@ require __DIR__ . '/includes/partner_nav.php';
                         <th class="py-3 px-4 rounded-r-lg text-right">পেজ পারমিশন ও অ্যাকশন</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-800/50">
+                <tbody class="divide-y divide-stone-100 bg-white">
                     <?php if (empty($subStaff)): ?>
                     <tr>
-                        <td colspan="6" class="py-8 text-center text-slate-500">আপনার অধীনে এখনও কোনো কর্মী সক্রিয় নেই।</td>
+                        <td colspan="6" class="py-8 text-center text-slate-400 font-medium">আপনার অধীনে এখনও কোনো কর্মী সক্রিয় নেই।</td>
                     </tr>
                     <?php else: ?>
                     <?php foreach ($subStaff as $st): ?>
@@ -170,47 +191,43 @@ require __DIR__ . '/includes/partner_nav.php';
                         $stLps = EmployeePageAssignmentService::getAssignedLandingPageIds($pdo, $sId);
                         $stFbs = EmployeePageAssignmentService::getAssignedFbPageIds($pdo, $sId);
                     ?>
-                    <tr class="hover:bg-slate-800/30 transition-colors">
-                        <td class="py-3 px-4 font-bold text-white flex items-center gap-2.5">
-                            <span class="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-300 flex items-center justify-center font-bold">
+                    <tr class="hover:bg-amber-50/40 transition-colors">
+                        <td class="py-3 px-4 font-bold text-slate-900 flex items-center gap-2.5">
+                            <span class="w-8 h-8 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center font-bold">
                                 <?= mb_substr($st['name'], 0, 1) ?>
                             </span>
                             <div>
                                 <span class="block"><?= htmlspecialchars($st['name']) ?></span>
-                                <span class="text-[10px] text-slate-400 font-normal">ID: #<?= $sId ?></span>
+                                <span class="text-[10px] text-slate-500 font-normal">ID: #<?= $sId ?></span>
                             </div>
                         </td>
                         <td class="py-3 px-4">
-                            <span class="block text-slate-300"><?= htmlspecialchars($st['email'] ?? 'N/A') ?></span>
-                            <span class="text-[11px] text-slate-400"><?= htmlspecialchars($st['phone'] ?? 'N/A') ?></span>
+                            <span class="block text-slate-800 font-medium"><?= htmlspecialchars($st['email'] ?? 'N/A') ?></span>
+                            <span class="text-[11px] text-slate-500 font-mono"><?= htmlspecialchars($st['phone'] ?? 'N/A') ?></span>
                         </td>
                         <td class="py-3 px-4">
-                            <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                            <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-stone-100 text-slate-700 border border-stone-200">
                                 <?= htmlspecialchars($st['role_key'] ?? 'Order Manager') ?>
                             </span>
                         </td>
-                        <td class="py-3 px-4 font-bold text-emerald-400">
+                        <td class="py-3 px-4 font-bold text-slate-900">
                             ৳<?= number_format((float)($st['monthly_salary'] ?? 0), 0) ?>
                         </td>
                         <td class="py-3 px-4">
                             <div class="flex items-center gap-2">
-                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
                                     <i class="fa-solid fa-pager text-[9px]"></i> <?= count($stLps) ?> LP
                                 </span>
-                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-blue-500/20 text-blue-300 border border-blue-500/30">
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-blue-800 border border-blue-200">
                                     <i class="fa-brands fa-facebook text-[9px]"></i> <?= count($stFbs) ?> FB
                                 </span>
                             </div>
                         </td>
                         <td class="py-3 px-4 text-right">
-                            <button type="button" class="open-staff-modal-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow-md shadow-emerald-700/20 transition active:scale-95 cursor-pointer ml-auto"
-                                    data-id="<?= $sId ?>"
-                                    data-name="<?= htmlspecialchars($st['name']) ?>"
-                                    data-phone="<?= htmlspecialchars($st['phone'] ?? '') ?>"
-                                    data-role="<?= htmlspecialchars($st['role_key'] ?? 'order_manager') ?>"
-                                    data-salary="<?= (float)($st['monthly_salary'] ?? 0) ?>"
-                                    data-lps='<?= json_encode($stLps) ?>'
-                                    data-fbs='<?= json_encode($stFbs) ?>'>
+                            <button type="button" class="open-staff-modal-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white shadow-xs transition active:scale-95 cursor-pointer ml-auto"
+                                    data-id="<?= $sId ?>" data-name="<?= htmlspecialchars($st['name']) ?>" data-phone="<?= htmlspecialchars($st['phone'] ?? '') ?>"
+                                    data-role="<?= htmlspecialchars($st['role_key'] ?? 'order_manager') ?>" data-salary="<?= (float)($st['monthly_salary'] ?? 0) ?>"
+                                    data-lps='<?= json_encode($stLps) ?>' data-fbs='<?= json_encode($stFbs) ?>'>
                                 <i class="fa-solid fa-sliders text-[11px]"></i>
                                 <span>পেজ ও পারমিশন এডিট</span>
                             </button>

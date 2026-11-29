@@ -233,6 +233,22 @@ if ($scopedEmpId > 0) {
                     <input type="text" id="adminMoNote" name="note" autocomplete="off" placeholder="e.g. Afternoon delivery" class="w-full px-3.5 py-2 border border-gray-300 rounded-xl text-sm">
                 </div>
 
+                <!-- Smart Exchange Parcel Section -->
+                <div id="adminMoExchangeBox" class="p-2.5 rounded-xl border border-amber-200 bg-amber-50/70 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <label class="flex items-center gap-2 cursor-pointer text-xs font-bold text-amber-950">
+                            <input type="checkbox" id="adminMoIsExchange" name="is_exchange" onchange="toggleAdminMoExchangeManual(this.checked)" class="w-4 h-4 rounded text-amber-600 focus:ring-amber-500">
+                            <span><i class="fa-solid fa-right-left text-amber-600 mr-1"></i> এক্সচেঞ্জ পার্সেল (Exchange Delivery)</span>
+                        </label>
+                        <span id="adminMoExchangeBadge" class="hidden px-2 py-0.5 rounded text-[10px] font-black bg-amber-500 text-white shadow-2xs items-center gap-1">
+                            <i class="fa-solid fa-bolt"></i> অটো-ডিটেক্টেড
+                        </span>
+                    </div>
+                    <div id="adminMoExchangeNoteContainer" class="hidden">
+                        <input type="text" id="adminMoExchangeNote" name="exchange_note" placeholder="এক্সচেঞ্জ নোট (e.g. সাইজ XL বদলিয়ে L দিন, আগের পার্সেল ফেরত নিন)" class="w-full px-3 py-1.5 border border-amber-300 rounded-lg text-xs bg-white text-amber-900 focus:outline-none focus:ring-1 focus:ring-amber-500 font-medium">
+                    </div>
+                </div>
+
                 <!-- Instant Courier Push Toggle -->
                 <div class="p-2.5 bg-blue-50/70 border border-blue-200/80 rounded-xl flex items-center justify-between gap-2">
                     <label class="flex items-center gap-2 cursor-pointer text-xs font-bold text-blue-950">

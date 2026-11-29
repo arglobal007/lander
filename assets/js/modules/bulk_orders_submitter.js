@@ -28,6 +28,7 @@
     }
 
     let _pendingSubmitContext = null;
+    let _lastSubmittedBatchData = null;
 
     function showPreSubmitModal(validRows, getBatchConfig, getWizardApi, clearMegaPaste) {
         const modal = document.getElementById('bulkPreSubmitModal');
@@ -49,6 +50,8 @@
         const dWrap = document.getElementById('pre_dup_wrapper'), rWrap = document.getElementById('pre_risk_wrapper');
         if (dWrap) dWrap.classList.toggle('hidden', dups === 0);
         if (rWrap) rWrap.classList.toggle('hidden', risks === 0);
+        const dupCheck = document.getElementById('pre_opt_skip_duplicates');
+        if (dupCheck) dupCheck.checked = (fresh > 0);
 
         _pendingSubmitContext = { validRows, getBatchConfig, getWizardApi, clearMegaPaste };
         modal.classList.remove('hidden');
@@ -69,7 +72,7 @@
 
         let finalRows = ctx.validRows;
         if (skipDups) {
-            finalRows = finalRows.filter(r => !r.in_batch_dup && !r.existing_dup);
+            finalRows = finalRows.filter(r => r.force_allowed || (!r.in_batch_dup && !r.existing_dup));
         }
         if (holdRisks) {
             finalRows = finalRows.map(r => (r.existing_dup?.returned > 0 ? { ...r, default_status: 'on_hold', status: 'on_hold' } : r));
@@ -171,14 +174,25 @@
         playSuccessChime();
         showBulkSuccessModal(aggregatedResult);
 
+        if (aggregatedResult.created > 0) {
+            try { localStorage.removeItem('mr_bulk_mega_paste_v2'); } catch (_) {}
+            const el = document.getElementById('megaPasteInput');
+            if (el) el.value = '';
+            const pEl = document.getElementById('megaOrderPillsPreview');
+            if (pEl) { pEl.innerHTML = ''; pEl.classList.add('hidden'); }
+            const badge = document.getElementById('megaLiveCounterBadge');
+            if (badge) badge.classList.add('hidden');
+        }
+
         const orderIds = aggregatedResult.orders.map(o => o.id).filter(Boolean);
         const printBase = (document.getElementById('bulkWizardRoot')?.dataset?.mode === 'employee') ? '../admin/print_stickers.php' : 'print_stickers.php';
-        const printLink = orderIds.length ? ` <a href="${printBase}?ids=${orderIds.join(',')}&layout=16&mark=1" target="_blank" class="underline ml-2 font-black text-amber-200">🖨️ ১৬-পিস</a> <a href="${printBase}?ids=${orderIds.join(',')}&layout=24&mark=1" target="_blank" class="underline ml-1 font-black text-emerald-200">২৪-পিস স্টিকার</a>` : '';
+        const printLink = orderIds.length ? ` <a href="${printBase}?ids=${orderIds.join(',')}&layout=24&mark=1" target="_blank" class="underline ml-2 font-black text-emerald-200">🖨️ ২৪-পিস স্টিকার</a> <a href="${printBase}?ids=${orderIds.join(',')}&layout=16&mark=1" target="_blank" class="underline ml-1 font-black text-amber-200">১৬-পিস</a>` : '';
         const courierNote = isCourierPush ? ` (${aggregatedResult.courier_success}টি কুরিয়ারে বুকিং সম্পন্ন)` : '';
         showWizardToast(`🎉 মোট ${aggregatedResult.created}টি অর্ডার নিশ্চিত হয়েছে!${courierNote}${printLink}`);
     }
 
     function showBulkSuccessModal(data) {
+        _lastSubmittedBatchData = data;
         const modal = document.getElementById('bulkDispatchSuccessModal');
         if (!modal) return;
         const orderIds = (data.orders || []).map(o => o.id).filter(Boolean);
@@ -223,6 +237,50 @@
         document.getElementById('bulkDispatchSuccessModal')?.classList.add('hidden');
     }
 
+    function copySuccessOrdersWhatsApp() {
+        const list = _lastSubmittedBatchData?.orders || [];
+        if (!list.length) return showWizardToast('কোনো পার্সেল পাওয়া যায়নি!', 'error');
+        const lines = list.map((o, i) => {
+            const cid = o.consignment_id || o.tracking_code || 'বুকিং প্রক্রিয়াধীন';
+            return `📦 পার্সেল #${i + 1}\nনাম: ${o.customer_name || 'N/A'}\nমোবাইল: ${o.customer_phone || 'N/A'}\nঠিকানা: ${o.shipping_address || 'N/A'}\nপণ্য: ${o.product_title || o.items_summary || 'প্যাকেজ'}\nটাকা (COD): ৳${Number(o.amount || 0)}/-\n👉 কুরিয়ার কোড (CID): ${cid}`;
+        });
+        const text = `📋 ডিসপ্যাচ পার্সেল তালিকা (মোট: ${list.length}টি)\n----------------------------\n` + lines.join('\n\n') + '\n----------------------------';
+        navigator.clipboard.writeText(text).then(() => {
+            showWizardToast(`✓ ${list.length}টি পার্সেলের কোডসহ তালিকা ক্লিপবোর্ডে কপি হয়েছে!`);
+        }).catch(() => {
+            showWizardToast('ক্লিপবোর্ডে কপি করতে সমস্যা হয়েছে।', 'error');
+        });
+    }
+
+    function exportSuccessOrdersCsv() {
+        const list = _lastSubmittedBatchData?.orders || [];
+        if (!list.length) return showWizardToast('কোনো পার্সেল পাওয়া যায়নি!', 'error');
+        const headers = ['ক্রমিক (SL)', 'অর্ডার নম্বর', 'কাস্টমার নাম', 'মোবাইল নম্বর', 'ঠিকানা', 'পণ্য বিবরণ', 'টাকা (COD)', 'কুরিয়ার', 'কনসাইনমেন্ট ID (CID)'];
+        const esc = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+        const rows = list.map((p, idx) => {
+            const rawPhone = String(p.customer_phone || '').trim();
+            const formattedPhone = rawPhone.startsWith('0') ? `="${rawPhone}"` : rawPhone;
+            return [
+                idx + 1,
+                p.order_number || p.id,
+                p.customer_name || '',
+                formattedPhone,
+                p.shipping_address || '',
+                p.product_title || p.items_summary || 'প্যাকেজ',
+                Number(p.amount || 0),
+                (p.courier_provider || 'Steadfast').toUpperCase(),
+                p.consignment_id || p.tracking_code || ''
+            ].map(esc).join(',');
+        });
+        const blob = new Blob(['\uFEFF' + [headers.map(esc).join(','), ...rows].join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        const batchCode = _lastSubmittedBatchData?.batch_code || ('BAT-' + Date.now());
+        a.download = `Packing_Manifest_${batchCode}_(${list.length}_orders).csv`;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        showWizardToast(`✓ ${list.length}টি পার্সেলের প্যাকার CSV ডাউনলোড হয়েছে!`);
+    }
+
     window.BulkOrdersSubmitter = {
         showWizardToast,
         playSuccessChime,
@@ -231,11 +289,9 @@
         closePreSubmitModal,
         confirmPreSubmit,
         showBulkSuccessModal,
-        closeBulkSuccessModal
+        closeBulkSuccessModal,
+        copySuccessOrdersWhatsApp,
+        exportSuccessOrdersCsv
     };
-    window.showWizardToast = showWizardToast;
-    window.playSuccessChime = playSuccessChime;
-    window.closeBulkSuccessModal = closeBulkSuccessModal;
-    window.closePreSubmitModal = closePreSubmitModal;
-    window.confirmPreSubmit = confirmPreSubmit;
+    Object.assign(window, { showWizardToast, playSuccessChime, closeBulkSuccessModal, closePreSubmitModal, confirmPreSubmit });
 })(window);

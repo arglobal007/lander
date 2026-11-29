@@ -111,4 +111,20 @@ class BranchCourierService
         }
         return $ok1;
     }
+
+    public static function dispatchOrder(PDO $pdo, int $orderId, array $options = []): array
+    {
+        require_once __DIR__ . '/courier_dispatch_service.php';
+        $provider = strtolower(trim((string)($options['courier_provider'] ?? 'pathao')));
+        $storeId = (int)($options['store_id'] ?? 0);
+        $partnerId = (int)($options['partner_id'] ?? 0);
+
+        $actorName = 'Partner #' . ($partnerId > 0 ? $partnerId : 'Desk');
+        $extra = [
+            'store_id' => $storeId,
+            'item_description' => (string)($options['item_description'] ?? ''),
+        ];
+
+        return CourierDispatchService::pushOrderToCourier($pdo, $orderId, $provider, $extra, $actorName);
+    }
 }

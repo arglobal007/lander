@@ -37,17 +37,21 @@ function baby_katha_handle_landing_pages_actions(
 
         $rawIds = $_POST['profile_ids'] ?? $_POST['profile_id'] ?? null;
         $profileIds = [];
-        if (is_array($rawIds)) {
-            $profileIds = array_values(array_unique(array_filter(array_map('intval', $rawIds))));
-        } elseif (is_string($rawIds) && trim($rawIds) !== '') {
-            $profileIds = array_values(array_unique(array_filter(array_map('intval', explode(',', $rawIds)))));
+        if (is_string($rawIds) && trim($rawIds) !== '') {
+            $decoded = json_decode($rawIds, true);
+            $parsed = is_array($decoded) ? $decoded : explode(',', $rawIds);
+        } else {
+            $parsed = is_array($rawIds) ? $rawIds : [];
+        }
+        if (!empty($parsed)) {
+            $profileIds = array_values(array_unique(array_filter(array_map('intval', $parsed))));
         } elseif (!empty($_POST['profile_id'])) {
             $profileIds = [(int)$_POST['profile_id']];
         }
 
         if (!empty($profileIds) && $activeTenantId > 1) {
             $placeholders = implode(',', array_fill(0, count($profileIds), '?'));
-            $valTp = $pdo->prepare("SELECT id FROM tracking_profiles WHERE id IN ($placeholders) AND tenant_id = ?");
+            $valTp = $pdo->prepare("SELECT id FROM tracking_profiles WHERE id IN ($placeholders) AND (tenant_id = ? OR tenant_id = 1 OR tenant_id IS NULL)");
             $valTp->execute(array_merge($profileIds, [$activeTenantId]));
             $profileIds = array_map('intval', $valTp->fetchAll(PDO::FETCH_COLUMN) ?: []);
         }

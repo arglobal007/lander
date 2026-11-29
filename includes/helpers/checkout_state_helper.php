@@ -22,7 +22,7 @@ if (!function_exists('baby_katha_checkout_theme_defaults') && is_file($themeHelp
     require_once $themeHelperPath;
 }
 
-$checkoutImageFallback = 'https://i.ibb.co/L6K4ZJz/diaper.png';
+$checkoutImageFallback = '/storage/uploads/media/katha_10pcs_box_banner.jpg';
 
 if (!function_exists('baby_katha_checkout_resolve_image_url')) {
     function baby_katha_checkout_resolve_image_url(?string $rawUrl, ?string $fallback = null): string
@@ -108,15 +108,27 @@ if (empty($checkoutProfile['products'])) {
 
 $chargeInside = (int)($checkoutProfile['delivery_charge_inside'] ?? 60);
 $chargeOutside = (int)($checkoutProfile['delivery_charge_outside'] ?? 120);
-$labelInside = $chargeInside > 0 ? 'ঢাকার মধ্যে ডেলিভারি' : 'ফ্রি ডেলিভারি (সারা বাংলাদেশ)';
-$labelOutside = $chargeOutside > 0 ? 'ঢাকার বাইরে ডেলিভারি' : 'ফ্রি ডেলিভারি (সারা বাংলাদেশ)';
+$labelInside = $chargeInside > 0 ? 'ঢাকার ভিতর ডেলিভারি' : 'ফ্রি ডেলিভারি (সারা বাংলাদেশ)';
+$labelOutside = $chargeOutside > 0 ? 'সারা বাংলাদেশ ডেলিভারি' : 'ফ্রি ডেলিভারি (সারা বাংলাদেশ)';
 
 $deliveryOptions = [
     'inside' => ['label' => $labelInside, 'charge' => $chargeInside],
     'outside' => ['label' => $labelOutside, 'charge' => $chargeOutside]
 ];
 
-$detectedSourceFilename = basename((string)($checkoutProfile['source_filename'] ?? $checkoutProfile['page_filename'] ?? $current_page_filename ?? $landingPageFilename ?? $_SERVER['SCRIPT_FILENAME'] ?? ''));
+$detectedCandidate = (string)($checkoutProfile['source_filename'] ?? $checkoutProfile['page_filename'] ?? $GLOBALS['baby_katha_current_page_filename'] ?? $current_page_filename ?? $landingPageFilename ?? (!empty($_GET['page']) ? $_GET['page'] : ''));
+if ($detectedCandidate === '' || in_array(strtolower(basename($detectedCandidate)), ['landing_router.php', 'master_template.php', 'index.php'], true)) {
+    $uriPath = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '';
+    $uriFile = basename($uriPath);
+    if ($uriFile !== '' && str_ends_with(strtolower($uriFile), '.php') && !in_array(strtolower($uriFile), ['landing_router.php', 'master_template.php', 'index.php'], true)) {
+        $detectedCandidate = $uriFile;
+    } elseif (!empty($_GET['page'])) {
+        $detectedCandidate = (string)$_GET['page'];
+    } elseif (!empty($_SERVER['SCRIPT_FILENAME'])) {
+        $detectedCandidate = (string)$_SERVER['SCRIPT_FILENAME'];
+    }
+}
+$detectedSourceFilename = basename($detectedCandidate);
 $errors = $_SESSION['checkout_errors'] ?? [];
 $oldInput = $_SESSION['checkout_old_input'] ?? ['full_name' => '', 'phone' => '', 'address' => '', 'shipping_option' => 'inside', 'note' => '', 'source_filename' => $detectedSourceFilename, 'package' => $defaultProductId ? (string)$defaultProductId : '', 'size' => ''];
 unset($_SESSION['checkout_errors'], $_SESSION['checkout_old_input']);
@@ -133,7 +145,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 }
 
 $formAction = htmlspecialchars((string)($_SERVER['REQUEST_URI'] ?? ''), ENT_QUOTES, 'UTF-8');
-$defaultShippingOption = $oldInput['shipping_option'] ?? 'inside';
+$defaultShippingOption = $oldInput['shipping_option'] ?? ($defaultShippingOption ?? 'outside');
 $isFreeDelivery = !empty($checkoutProfile['is_free_delivery']) || (($deliveryOptions['inside']['charge'] == 0) && ($deliveryOptions['outside']['charge'] == 0));
 $initialSelectedProductId = (int)($oldInput['package'] ?? $defaultProductId);
 if ($initialSelectedProductId <= 0 || !isset($checkoutProfile['products'][$initialSelectedProductId])) $initialSelectedProductId = $defaultProductId;

@@ -63,8 +63,8 @@ class CourierSyncService
         $provider = strtolower(trim((string)$ord['courier_provider']));
         $orderTenantId = !empty($ord['tenant_id']) ? (int)$ord['tenant_id'] : 1;
 
-        if ($provider === '' || $provider === 'null') {
-            if (str_starts_with($cid, 'DM') || str_starts_with($cid, 'PT-')) {
+        if ($provider === '' || $provider === 'null' || str_starts_with($cid, 'DM') || str_starts_with($cid, 'DS') || str_starts_with($cid, 'PT-')) {
+            if (str_starts_with($cid, 'DM') || str_starts_with($cid, 'DS') || str_starts_with($cid, 'PT-')) {
                 $provider = 'pathao';
             } elseif ($orderTenantId === 3 || preg_match('/^[0-9A-Za-z]{5,}$/', $cid)) {
                 $provider = 'steadfast';
@@ -77,21 +77,63 @@ class CourierSyncService
         }
         $liveStatus = '';
 
-        try {
-            CourierHelper::set_tenant_override($orderTenantId);
-            if ($provider === 'steadfast') {
-                $res = SteadfastCourier::get_status_by_cid($cid);
-                $liveStatus = !empty($res['delivery_status']) ? (string)$res['delivery_status'] : '';
-            } elseif ($provider === 'pathao') {
-                $res = PathaoCourier::get_order_status($cid);
-                $liveStatus = !empty($res['data']['order_status_slug']) 
-                    ? (string)$res['data']['order_status_slug'] 
-                    : (!empty($res['data']['order_status']) ? (string)$res['data']['order_status'] : '');
+        $candidates = array_unique([$orderTenantId, 2, 1, 5, 6, 3]);
+        foreach ($candidates as $tid) {
+            try {
+                CourierHelper::set_tenant_override($tid);
+                if ($provider === 'steadfast') {
+                    $res = SteadfastCourier::get_status_by_cid($cid);
+                    $status = !empty($res['delivery_status']) ? (string)$res['delivery_status'] : '';
+                    if ($status !== '' && strtolower($status) !== 'not_found' && empty($res['error'])) {
+                        $liveStatus = $status;
+                        break;
+                    }
+                } elseif ($provider === 'pathao') {
+                    $res = PathaoCourier::get_order_status($cid);
+                    if (!empty($res['data']['order_status_slug'])) {
+                        $liveStatus = (string)$res['data']['order_status_slug'];
+                        break;
+                    }
+                    if (!empty($res['data']['order_status'])) {
+                        $liveStatus = (string)$res['data']['order_status'];
+                        break;
+                    }
+                }
+            } catch (Throwable $e) {
+            } finally {
+                CourierHelper::set_tenant_override(null);
             }
-        } catch (Throwable $e) {
-            return ['success' => false, 'message' => "API ত্রুটি: " . $e->getMessage()];
-        } finally {
-            CourierHelper::set_tenant_override(null);
+        }
+
+        if ($liveStatus === '') {
+            $altProvider = ($provider === 'steadfast') ? 'pathao' : 'steadfast';
+            foreach ($candidates as $tid) {
+                try {
+                    CourierHelper::set_tenant_override($tid);
+                    if ($altProvider === 'steadfast') {
+                        $res = SteadfastCourier::get_status_by_cid($cid);
+                        $status = !empty($res['delivery_status']) ? (string)$res['delivery_status'] : '';
+                        if ($status !== '' && strtolower($status) !== 'not_found' && empty($res['error'])) {
+                            $liveStatus = $status;
+                            $provider = 'steadfast';
+                            $pdo->prepare("UPDATE orders SET courier_provider = 'steadfast' WHERE id = ?")->execute([$orderId]);
+                            break;
+                        }
+                    } elseif ($altProvider === 'pathao') {
+                        $res = PathaoCourier::get_order_status($cid);
+                        $status = !empty($res['data']['order_status_slug']) ? (string)$res['data']['order_status_slug'] : (!empty($res['data']['order_status']) ? (string)$res['data']['order_status'] : '');
+                        if ($status !== '') {
+                            $liveStatus = $status;
+                            $provider = 'pathao';
+                            $pdo->prepare("UPDATE orders SET courier_provider = 'pathao' WHERE id = ?")->execute([$orderId]);
+                            break;
+                        }
+                    }
+                } catch (Throwable $e) {
+                } finally {
+                    CourierHelper::set_tenant_override(null);
+                }
+            }
         }
 
         if ($liveStatus === '') {

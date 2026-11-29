@@ -196,7 +196,7 @@ function parseMegaBatch() {
         };
 
         const finishBatch = () => {
-            currentFilterMode = 'all'; currentProdFilter = 0; document.getElementById('megaPreviewSection')?.classList.remove('hidden');
+            currentFilterMode = 'all'; currentProdFilter = 0; currentMegaSearch = ''; document.getElementById('megaPreviewSection')?.classList.remove('hidden');
             updateMegaCounters(); renderParsedCards(); playSuccessChime();
             showWizardToast(`✨ মোট ${parsedBatchRows.length}টি পার্সেল ৩-ধাপের অডিটে নির্ভুলভাবে প্রস্তুত হয়েছে!`); checkBatchExistingDuplicates();
         };
@@ -221,12 +221,18 @@ function parseMegaBatch() {
 
 function updateMegaCounters() {
     const total = parsedBatchRows.length, selected = parsedBatchRows.filter(r => r.selected !== false).length;
-    const ready = parsedBatchRows.filter(r => r.is_valid && !r.in_batch_dup && !r.existing_dup && r.product_id).length;
-    const issues = parsedBatchRows.filter(r => !r.is_valid).length, dup = parsedBatchRows.filter(r => r.in_batch_dup || r.existing_dup).length;
+    const ready = parsedBatchRows.filter(r => r.is_valid && (!r.in_batch_dup && !r.existing_dup || r.force_allowed) && r.product_id).length;
+    const issues = parsedBatchRows.filter(r => !r.is_valid).length, dup = parsedBatchRows.filter(r => (r.in_batch_dup || r.existing_dup) && !r.force_allowed).length;
     const totalAmount = parsedBatchRows.filter(r => r.selected !== false).reduce((sum, r) => sum + (parseFloat(r.amount) || 0), 0);
     const safeSet = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
     [['cnt_total', 'pill_cnt_total', total], ['cnt_ready', 'pill_cnt_ready', ready], ['cnt_issues', 'pill_cnt_issues', issues], ['cnt_dup', 'pill_cnt_dup', dup]].forEach(([a, b, v]) => { safeSet(a, v); safeSet(b, v); });
     safeSet('cnt_selected', selected); safeSet('selectedCountDisplay', `${selected}টি পার্সেল`); safeSet('cnt_amount', '৳' + totalAmount.toLocaleString());
+}
+function allowDuplicateRow(idx) {
+    if (!parsedBatchRows[idx]) return;
+    parsedBatchRows[idx].force_allowed = true; parsedBatchRows[idx].in_batch_dup = false; parsedBatchRows[idx].existing_dup = null;
+    setRowValid(parsedBatchRows[idx]); updateMegaCounters(); renderParsedCards(); playSuccessChime();
+    showWizardToast('✅ পার্সেলটি নতুন অর্ডার হিসেবে সফলভাবে অনুমোদন দেওয়া হয়েছে!');
 }
 
 const setRowValid = r => {
@@ -236,7 +242,12 @@ const setRowValid = r => {
     const hasTh = Boolean(r.thana && (!r.thana_unresolved || r.thana_manually_selected));
     r.is_valid = Boolean(/^01[3-9]\d{8}$/.test(r.customer_phone) && (r.shipping_address || '').length >= 3 && r.district && hasTh && r.product_id);
 };
-const filterParsedRows = m => { currentFilterMode = m; renderParsedCards(); }, filterByProduct = p => { currentProdFilter = p; renderParsedCards(); };
+const filterParsedRows = m => {
+    currentFilterMode = m; const btns = { all: 'filterBtn_all', ready: 'filterBtn_ready', issues: 'filterBtn_issues', dup: 'filterBtn_dup' };
+    const defs = { all: 'bg-slate-100 text-slate-700', ready: 'bg-emerald-50 text-emerald-700 border border-emerald-200', issues: 'bg-rose-50 text-rose-700 border border-rose-200', dup: 'bg-amber-50 text-amber-800 border border-amber-200' };
+    Object.entries(btns).forEach(([k, id]) => { const el = document.getElementById(id); if (el) el.className = `px-2.5 py-1 rounded-lg font-bold text-xs ${k === m ? 'bg-slate-900 text-white shadow-sm ring-2 ring-orange-500/50' : defs[k]}`; });
+    renderParsedCards();
+}, filterByProduct = p => { currentProdFilter = p; renderParsedCards(); };
 const removeParsedRow = idx => { parsedBatchRows.splice(idx, 1); updateMegaCounters(); renderParsedCards(); };
 const toggleSelectAllParsedRows = checked => { parsedBatchRows.forEach(r => { r.selected = checked; }); updateMegaCounters(); renderParsedCards(); };
 const toggleRowSelect = (idx, checked) => { if (parsedBatchRows[idx]) { parsedBatchRows[idx].selected = checked; updateMegaCounters(); } };
@@ -258,8 +269,7 @@ const renderParsedCards = () => {
 function submitMegaBatch(mode = 'orders') {
     const selectedRows = parsedBatchRows.filter(r => r.selected !== false);
     if (!selectedRows.length) return showWizardToast('কোনো পার্সেল সিলেক্ট করা নেই!', 'error');
-    const cfg = getBatchConfig();
-    cfg.batch_products = window.BulkBatchProducts?.getRows ? window.BulkBatchProducts.getRows() : [];
+    const cfg = Object.assign(getBatchConfig(), { batch_products: window.BulkBatchProducts?.getRows ? window.BulkBatchProducts.getRows() : [] });
     cfg.status = cfg.default_status = (mode === 'queue' || document.getElementById('batchAutoCourierToggle')?.checked) ? 'push_courier' : (cfg.default_status || 'processing');
     if (window.BulkOrdersSubmitter?.submitMegaBatch) window.BulkOrdersSubmitter.submitMegaBatch(selectedRows, () => cfg, getWizardApi, clearMegaPaste);
 }
@@ -278,10 +288,10 @@ function initBulkWizard() {
     if (window.BulkOrderSplitter?.attachAutoSeparateListeners) window.BulkOrderSplitter.attachAutoSeparateListeners(megaEl, updateMegaLiveCounter, DRAFT_STORAGE_KEY);
     megaEl.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); parseMegaBatch(); } });
 }
-
 if (typeof window !== 'undefined') {
     Object.assign(window, {
-        onMegaLiveSearch, bulkAssignDefaultProduct, exportBatchToCSV, toggleSelectAllParsedRows, toggleRowSelect, submitMegaBatch,
+        onMegaLiveSearch, bulkAssignDefaultProduct, exportBatchToCSV, toggleSelectAllParsedRows, toggleRowSelect, submitMegaBatch, allowDuplicateRow,
+        filterParsedRows, filterByProduct, updateRowField, onRowProductSelect, onRowDistrictSelect, removeParsedRow,
         addBatchProductRow: () => window.BulkBatchProducts?.openProductPicker?.(0), setBatchDatePreset, onBatchDateChange, refreshImportHistory, toggleImportHistory
     });
 }

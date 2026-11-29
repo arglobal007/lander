@@ -60,8 +60,8 @@ try {
 
     $kpiSql = "SELECT
             COUNT(DISTINCT CASE WHEN DATE(o.order_date) = CURRENT_DATE THEN o.id END) AS new_today,
-            COUNT(DISTINCT CASE WHEN LOWER(o.status) = 'pending' THEN o.id END) AS total_pending,
-            COUNT(DISTINCT CASE WHEN LOWER(o.status) IN ('confirmed', 'processing') AND DATE(o.order_date) = CURRENT_DATE THEN o.id END) AS confirmed_today
+            COUNT(DISTINCT CASE WHEN LOWER(o.status) IN ('pending', 'new') THEN o.id END) AS total_pending,
+            COUNT(DISTINCT CASE WHEN LOWER(o.status) IN ('confirmed', 'processing', 'courier', 'shipped', 'delivered') AND DATE(o.order_date) = CURRENT_DATE THEN o.id END) AS confirmed_today
         FROM orders AS o
         LEFT JOIN landing_pages AS lp_direct ON lp_direct.id = o.source_landing_page_id
         LEFT JOIN landing_pages AS lp_fallback ON ((o.source_landing_page_id IS NULL OR o.source_landing_page_id = 0) AND lp_fallback.filename = o.source_filename)
@@ -81,8 +81,23 @@ $currency = defined('CURRENCY_CODE') ? CURRENCY_CODE : 'USD';
 $escape = static fn(?string $v): string => htmlspecialchars($v ?? '', ENT_QUOTES, 'UTF-8');
 $formatCurrency = static fn($a): string => sprintf('%s %s', $currency, number_format(is_numeric($a) ? (float)$a : 0.0, 2, '.', ','));
 $formatDate = static fn(?string $v): string => ($v === null || $v === '') ? '-' : (strtotime($v) ? date('M j, Y g:i A', strtotime($v)) : $v);
-$normalizeStatus = static fn(?string $s): string => ($v = strtolower(trim((string)$s))) !== '' ? $v : 'pending';
-$statusLabels = ['pending' => 'Pending', 'confirmed' => 'Confirmed', 'shipped' => 'Shipped', 'delivered' => 'Delivered', 'cancelled' => 'Cancelled'];
+$normalizeStatus = static function(?string $s): string {
+    $v = strtolower(trim((string)$s));
+    if ($v === 'new') return 'pending';
+    if ($v === 'processing') return 'confirmed';
+    if ($v === 'courier' || $v === 'in_transit') return 'shipped';
+    if ($v === 'hold') return 'on_hold';
+    if ($v === 'canceled') return 'cancelled';
+    return $v !== '' ? $v : 'pending';
+};
+$statusLabels = [
+    'pending' => 'New / Pending (নতুন অর্ডার)',
+    'confirmed' => 'Confirmed (কনফার্মড)',
+    'on_hold' => 'On Hold (কল হোল্ড)',
+    'shipped' => 'Shipped / Courier (কুরিয়ার)',
+    'delivered' => 'Delivered (ডেলিভার্ড)',
+    'cancelled' => 'Cancelled (বাতিল)'
+];
 $kpis = ['new_today' => (int)($kpiRow['new_today'] ?? 0), 'total_pending' => (int)($kpiRow['total_pending'] ?? 0), 'confirmed_today' => (int)($kpiRow['confirmed_today'] ?? 0)];
 $dashboardDomId = 'employee-dashboard-' . bin2hex(random_bytes(4));
 $totalOrders = count($orders);

@@ -45,6 +45,10 @@ class EmployeeAdminService
         if (!empty($allAffectedLpIds)) {
             LandingOrderSyncService::syncOrdersForLandingPages($pdo, $allAffectedLpIds, $tenantId);
         }
+        require_once dirname(__DIR__, 3) . '/includes/services/fast_transient_cache.php';
+        FastTransientCache::forgetTenant($tenantId);
+        FastTransientCache::forget("pending_badge_t{$tenantId}");
+        FastTransientCache::forget("pending_badge_t{$tenantId}_emp{$employeeId}");
     }
     // Resolve role key to employee_roles ID
     public static function resolveRoleId(PDO $pdo, string $roleKey, string $roleLabel): ?int

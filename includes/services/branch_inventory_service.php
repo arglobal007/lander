@@ -16,6 +16,7 @@ class BranchInventoryService
     public static function ensureSchema(PDO $pdo): void
     {
         if (self::$schemaEnsured) return;
+        if ($pdo->inTransaction()) return;
         self::$schemaEnsured = true;
 
         try {
@@ -108,6 +109,12 @@ class BranchInventoryService
                 VALUES (?, ?, ?, ?, 0, 5)
                 ON DUPLICATE KEY UPDATE allocated_qty = allocated_qty + VALUES(allocated_qty)");
             $stmt->execute([$tenantId, $branchId, $productId, $qty]);
+
+            // Log Inward Movement for Daily Radar
+            try {
+                require_once __DIR__ . '/branch_daily_stock_radar_service.php';
+                BranchDailyStockRadarService::logInwardStock($pdo, $branchId, $productId, $qty, 'ALLOCATION', (string)($notes ?? 'Direct quota allocation'), $tenantId);
+            } catch (Throwable) {}
 
             return ['success' => true, 'message' => "✓ সফলভাবে {$qty} পিস স্টক ব্রাঞ্চ কোটায় বরাদ্দ করা হয়েছে!"];
         } catch (Throwable $e) {

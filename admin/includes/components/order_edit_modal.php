@@ -109,8 +109,9 @@ declare(strict_types=1);
                 <div class="flex items-center gap-1.5 overflow-x-auto pb-1 text-[11px]">
                     <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider shrink-0">কুইক চিপস:</span>
                     <button type="button" onclick="addAdminEditManualItemRow('প্যান্ট ডায়াপার', 'L', 1, 175)" class="px-2 py-0.5 rounded-full bg-orange-100 hover:bg-orange-200 text-orange-800 font-semibold shrink-0 transition cursor-pointer">🩲 প্যান্ট ডায়াপার (L)</button>
-                    <button type="button" onclick="addAdminEditManualItemRow('বাটন ডায়াপার', 'M', 1, 150)" class="px-2 py-0.5 rounded-full bg-teal-100 hover:bg-teal-200 text-teal-800 font-semibold shrink-0 transition cursor-pointer">🔘 বাটন ডায়াপার (M)</button>
-                    <button type="button" onclick="addAdminEditManualItemRow('এক্সট্রা প্যাড', '', 1, 50)" class="px-2 py-0.5 rounded-full bg-purple-100 hover:bg-purple-200 text-purple-800 font-semibold shrink-0 transition cursor-pointer">🧻 এক্সট্রা প্যাড</button>
+                    <button type="button" onclick="addAdminEditManualItemRow('ডিএলজি বাটন ডায়াপার', 'Free', 1, 200)" class="px-2 py-0.5 rounded-full bg-teal-100 hover:bg-teal-200 text-teal-800 font-semibold shrink-0 transition cursor-pointer">🔘 ডিএলজি বাটন</button>
+                    <button type="button" onclick="addAdminEditManualItemRow('২ পিস ডায়াপার প্যাড', '', 1, 100)" class="px-2 py-0.5 rounded-full bg-purple-100 hover:bg-purple-200 text-purple-800 font-semibold shrink-0 transition cursor-pointer">🧻 ২ পিস প্যাড (৳১০০)</button>
+                    <button type="button" onclick="addAdminEditManualItemRow('৩ পিস ডায়াপার প্যাড', '', 1, 150)" class="px-2 py-0.5 rounded-full bg-purple-100 hover:bg-purple-200 text-purple-800 font-semibold shrink-0 transition cursor-pointer">🧻 ৩ পিস প্যাড (৳১৫০)</button>
                     <button type="button" onclick="addAdminEditManualItemRow('', '', 1, 0)" class="px-2 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold shrink-0 transition cursor-pointer">✏️ কাস্টম</button>
                 </div>
 

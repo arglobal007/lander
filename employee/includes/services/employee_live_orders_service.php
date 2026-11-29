@@ -72,7 +72,7 @@ class EmployeeLiveOrdersService
                        o.shipping_address, o.notes, o.total_amount, o.status, o.courier_provider,
                        o.consignment_id, o.courier_tracking_code, o.courier_status, o.courier_fee,
                        o.dispatched_at, o.delivery_attempt, o.branch_id, o.branch_code
-                FROM orders o {$join} {$whereClause} ORDER BY o.id DESC LIMIT {$limit}";
+                FROM orders o {$join} {$whereClause} ORDER BY CASE WHEN LOWER(o.status) IN ('pending', 'new') THEN 0 ELSE 1 END ASC, o.id DESC LIMIT {$limit}";
 
         try {
             $stmt = $pdo->prepare($sql);

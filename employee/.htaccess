@@ -8,6 +8,6 @@
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
-    # LiteSpeed Per-Client Throttling Bypass for all employee workspace requests
-    RewriteRule .* - [E=nothrottle:1]
+    # LiteSpeed Per-Client Throttling Bypass and Connection Abort Shield for employee workspace
+    RewriteRule .* - [E=nothrottle:1,E=noabort:1]
 </IfModule>

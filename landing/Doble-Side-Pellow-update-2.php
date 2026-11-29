@@ -82,7 +82,7 @@ function img_url($name) {
   <section class="pt-6 pb-12 bg-white">
       <div class="max-w-3xl mx-auto px-4 sm:px-6">
           <div class="image-frame mb-8 relative">
-              <img src="<?php echo img_url('media_20260928_021138_c7602308.jpeg'); ?>" alt="প্রিমিয়াম বেবি ডাবল হেড শেপিং কোলবালিশ" class="w-full h-auto object-cover">
+              <img src="<?php echo img_url('media_20260928_021145_6c1c5bc1.jpeg'); ?>" alt="প্রিমিয়াম বেবি ডাবল হেড শেপিং কোলবালিশ" class="w-full h-auto object-cover">
               <div class="absolute top-4 right-4 bg-accent text-white px-4 py-1.5 rounded-full text-sm font-black shadow-lg animate-pulse">
                   ৪৬% ডিসকাউন্ট
               </div>
@@ -130,9 +130,8 @@ function img_url($name) {
               <div class="flex flex-wrap justify-center gap-3">
                   <?php
                   $variants = [
-                      'media_20260928_021138_c7602308.jpeg', 'media_20260928_021145_6c1c5bc1.jpeg',
-                      'media_20260928_021241_cb5ee637.jpeg', 'media_20260928_021151_8e956725.jpeg',
-                      'media_20260928_021201_3e1e0197.jpeg', 'media_20260928_021157_8d909c1c.jpeg'
+                      'double_side_pillow_lucky_green.jpg',
+                      'double_side_pillow_lucky_cream.jpg'
                   ];
                   foreach ($variants as $var):
                   ?>

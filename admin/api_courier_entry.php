@@ -96,7 +96,7 @@ try {
             $phone = OrderParserService::normalizePhone((string)($payload['phone'] ?? ''));
             if (strlen($phone) < 11) { echo json_encode(['success' => true, 'count' => 0, 'duplicates' => []]); break; }
             $tcSql = ($activeTenantId > 1) ? "tenant_id = ?" : "(tenant_id = 1 OR tenant_id IS NULL OR tenant_id = 0)";
-            $stmt = $pdo->prepare("SELECT id, order_number, customer_name, total_amount, status, created_at FROM orders WHERE customer_phone = ? AND {$tcSql} ORDER BY id DESC LIMIT 5");
+            $stmt = $pdo->prepare("SELECT id, order_number, customer_name, total_amount, status, order_date AS created_at FROM orders WHERE customer_phone = ? AND {$tcSql} ORDER BY id DESC LIMIT 5");
             $params = ($activeTenantId > 1) ? [$phone, $activeTenantId] : [$phone];
             $stmt->execute($params);
             $duplicates = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];

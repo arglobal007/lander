@@ -77,13 +77,21 @@ $retRate = (float)($d['return_rate_pct'] ?? 0.0);
 
     <td class="py-3 px-3.5 text-right">
         <div class="flex items-center justify-end gap-1.5">
+            <button type="button" onclick="openQuickQuotaModal(<?= (int)$d['branch_id'] ?>)" class="p-1.5 px-2 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200/60 rounded-lg text-xs font-bold transition flex items-center gap-1 cursor-pointer" title="মাল পাঠান / স্টক কোটা বরাদ্দ">
+                <i class="fa-solid fa-boxes-packing text-[11px] text-amber-600"></i> মাল পাঠান
+            </button>
+
             <?php if ($hasPartner): ?>
+                <button type="button" onclick="openDistrictAdModal(<?= (int)$d['branch_id'] ?>, <?= (int)$d['partner_id'] ?>, '<?= htmlspecialchars(addslashes((string)($d['branch_name'] ?: $d['district_name']))) ?>', '<?= htmlspecialchars(addslashes((string)$d['partner_name'])) ?>')" class="p-1.5 px-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200/60 rounded-lg text-xs font-bold transition flex items-center gap-1 cursor-pointer" title="ডলার খরচ / ফেসবুক অ্যাড স্পেন্ড">
+                    <i class="fa-solid fa-dollar-sign text-[11px] text-emerald-600"></i> ডলার
+                </button>
+
                 <a href="switch_employee.php?id=<?= (int)$d['partner_id'] ?>" target="_blank" class="p-1.5 px-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-lg text-xs font-bold transition flex items-center gap-1" title="গড-মোড: পার্টনারের প্যানেল লাইভ দেখুন">
                     <i class="fa-solid fa-eye text-[11px]"></i> দেখুন
                 </a>
             <?php endif; ?>
 
-            <button type="button" onclick="openAssignModal(<?= (int)$d['branch_id'] ?>, '<?= htmlspecialchars(addslashes((string)$d['district_name'])) ?>', <?= (int)($d['partner_id'] ?? 0) ?>, <?= (int)($d['pathao_store_id'] ?? 0) ?>, <?= (float)($d['profit_share_pct'] ?? 50) ?>)" class="p-1.5 px-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-bold transition flex items-center gap-1" title="পার্টনার বা স্টোর কনফিগার">
+            <button type="button" onclick="openAssignModal(<?= (int)$d['branch_id'] ?>, '<?= htmlspecialchars(addslashes((string)$d['district_name'])) ?>', <?= (int)($d['partner_id'] ?? 0) ?>, <?= (int)($d['pathao_store_id'] ?? 0) ?>, <?= (float)($d['profit_share_pct'] ?? 50) ?>)" class="p-1.5 px-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-bold transition flex items-center gap-1 cursor-pointer" title="পার্টনার বা স্টোর কনফিগার">
                 <i class="fa-solid fa-gear text-[11px]"></i>
             </button>
 
@@ -92,7 +100,7 @@ $retRate = (float)($d['return_rate_pct'] ?? 0.0);
                 <input type="hidden" name="action" value="toggle_freeze">
                 <input type="hidden" name="branch_id" value="<?= (int)$d['branch_id'] ?>">
                 <input type="hidden" name="freeze_state" value="<?= $isFrozen ? '0' : '1' ?>">
-                <button type="submit" class="p-1.5 px-2 rounded-lg text-xs font-bold transition <?= $isFrozen ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-rose-50 hover:bg-rose-100 text-rose-700' ?>" title="<?= $isFrozen ? 'আনফ্রিজ করুন' : 'ইমার্জেন্সি ফ্রিজ' ?>">
+                <button type="submit" class="p-1.5 px-2 rounded-lg text-xs font-bold transition cursor-pointer <?= $isFrozen ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-rose-50 hover:bg-rose-100 text-rose-700' ?>" title="<?= $isFrozen ? 'আনফ্রিজ করুন' : 'ইমার্জেন্সি ফ্রিজ' ?>">
                     <i class="fa-solid <?= $isFrozen ? 'fa-lock-open' : 'fa-snowflake' ?>"></i>
                 </button>
             </form>

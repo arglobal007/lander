@@ -62,7 +62,7 @@ if (!function_exists('baby_katha_unique_slug')) {
 }
 
 if (!function_exists('baby_katha_generate_order_number')) {
-    function baby_katha_generate_order_number(?PDO $pdo = null): string
+    function baby_katha_generate_order_number(?PDO $pdo = null, ?int $tenantId = null): string
     {
         if (!$pdo && function_exists('baby_katha_db')) {
             try {
@@ -70,11 +70,23 @@ if (!function_exists('baby_katha_generate_order_number')) {
             } catch (\Throwable $e) {}
         }
 
+        $tId = $tenantId;
+        if ($tId === null && function_exists('baby_katha_current_tenant_id')) {
+            try { $tId = (int)baby_katha_current_tenant_id(); } catch (\Throwable) {}
+        }
+        $prefix = match ($tId) {
+            6 => 'AS-',
+            3 => 'JS-',
+            5 => 'MM-',
+            2 => 'MR-',
+            default => 'AR-',
+        };
+
         if ($pdo instanceof PDO) {
             try {
                 $stmt = $pdo->query("SELECT MAX(id) AS max_id FROM orders");
                 $maxId = (int)$stmt->fetchColumn();
-                $candidate = 'AR-' . ($maxId + 1);
+                $candidate = $prefix . ($maxId + 1);
 
                 $chk = $pdo->prepare("SELECT 1 FROM orders WHERE order_number = ? LIMIT 1");
                 $chk->execute([$candidate]);
@@ -82,7 +94,7 @@ if (!function_exists('baby_katha_generate_order_number')) {
                     return $candidate;
                 }
                 for ($i = 2; $i <= 50; $i++) {
-                    $cand = 'AR-' . ($maxId + $i);
+                    $cand = $prefix . ($maxId + $i);
                     $chk->execute([$cand]);
                     if (!$chk->fetchColumn()) {
                         return $cand;
@@ -91,6 +103,6 @@ if (!function_exists('baby_katha_generate_order_number')) {
             } catch (\Throwable $e) {}
         }
 
-        return 'AR-' . time() . '-' . mt_rand(100, 999);
+        return $prefix . time() . '-' . mt_rand(100, 999);
     }
 }

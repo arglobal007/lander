@@ -10,7 +10,7 @@
   <!-- SECTION 2: 2 PHOTOS + DETAILS -->
   <section class="py-16 section-bg-soft border-t border-slate-100">
       <div class="max-w-4xl mx-auto px-4 sm:px-6">
-          <div class="grid grid-cols-2 gap-4 md:gap-6 mb-10"><div class="image-frame"><img src="<?php echo img_url('media_20260928_021145_6c1c5bc1.jpeg'); ?>" class="w-full h-full object-cover" alt="Detail Image 1"></div><div class="image-frame"><img src="<?php echo img_url('media_20260928_021241_cb5ee637.jpeg'); ?>" class="w-full h-full object-cover" alt="Detail Image 2"></div></div>
+          <div class="grid grid-cols-2 gap-4 md:gap-6 mb-10"><div class="image-frame"><img src="<?php echo img_url('media_20260928_021145_6c1c5bc1.jpeg'); ?>" class="w-full h-full object-cover" alt="Detail Image 1"></div><div class="image-frame"><img src="<?php echo img_url('media_20260928_021157_8d909c1c.jpeg'); ?>" class="w-full h-full object-cover" alt="Detail Image 2"></div></div>
 
           <div class="bg-white p-8 md:p-10 rounded-[2rem] soft-shadow border border-slate-100">
               <h2 class="text-2xl md:text-3xl font-black text-dark mb-6 text-center">কেন এই ডাবল হেড কোলবালিশটি আপনার শিশুর জন্য জরুরি?</h2>

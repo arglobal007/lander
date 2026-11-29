@@ -114,10 +114,16 @@
             if (isToday) {
                 sDate = getDhakaTodayStr();
                 eDate = getDhakaTodayStr();
-            } else if (status !== 'all') {
+            } else if (status === 'all' || status === 'new') {
+                sDate = '';
+                eDate = '';
+            } else {
                 const masterBar = document.getElementById('masterDateFilterBar');
-                sDate = masterBar?.getAttribute('data-start') || '';
-                eDate = masterBar?.getAttribute('data-end') || '';
+                const range = masterBar?.getAttribute('data-range') || 'today';
+                if (range !== 'today') {
+                    sDate = masterBar?.getAttribute('data-start') || '';
+                    eDate = masterBar?.getAttribute('data-end') || '';
+                }
             }
             window.filterByEmployeeAndStatus(0, status, isToday, sDate, eDate);
         };

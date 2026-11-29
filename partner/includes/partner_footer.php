@@ -3,17 +3,25 @@ declare(strict_types=1);
 
 /**
  * Enterprise Partner Console - Executive Footer Component
- * Strictly < 50 lines (FAANG Modular Rule 3 Compliant).
+ * Strictly < 40 lines (FAANG Modular Rule 3 Compliant).
+ *
+ * @version 2.0.0 (SemVer 2.0.0)
  */
+
+$appVer = defined('BABY_KATHA_APP_VER') ? BABY_KATHA_APP_VER : '3.934.0';
 ?>
-<footer class="mt-auto border-t border-slate-800 bg-slate-950/60 py-4 px-4 sm:px-6 lg:px-8 text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2">
-    <div class="flex items-center gap-2">
-        <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-        <span>পার্টনার কনসোল এন্টারপ্রাইজ সিস্টেম • ভার্সন ৩.৮৭০.০</span>
-    </div>
-    <div class="text-right">
-        <span>&copy; <?= date('Y') ?> KhajuraBazar Ecosystem • সর্বস্বত্ব সংরক্ষিত</span>
-    </div>
-</footer>
+    <footer class="mt-auto border-t border-stone-200 bg-white py-3.5 px-4 sm:px-6 lg:px-8 text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2 shadow-2xs">
+        <div class="flex items-center gap-2">
+            <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span class="font-bold text-slate-600">পার্টনার কনসোল এন্টারপ্রাইজ সিস্টেম • ভার্সন <?= htmlspecialchars($appVer) ?></span>
+        </div>
+        <div class="text-right text-slate-400 font-medium">
+            <span>&copy; <?= date('Y') ?> KhajuraBazar Ecosystem • সর্বস্বত্ব সংরক্ষিত</span>
+        </div>
+    </footer>
+</div><!-- Closes the flex-1 lg:ml-64 container opened in partner_header.php -->
+
+<script src="/assets/js/i18n.js?v=<?= filemtime(__DIR__ . '/../../assets/js/i18n.js') ?: time() ?>"></script>
+<script src="/assets/js/modules/universal_clipboard_engine.js?v=<?= file_exists(__DIR__ . '/../../assets/js/modules/universal_clipboard_engine.js') ? filemtime(__DIR__ . '/../../assets/js/modules/universal_clipboard_engine.js') : time() ?>"></script>
 </body>
 </html>

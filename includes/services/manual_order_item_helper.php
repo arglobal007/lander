@@ -8,6 +8,16 @@ declare(strict_types=1);
 
 class ManualOrderItemHelper
 {
+    public static function detectExchange(string ...$texts): bool {
+        $pattern = '/(?:exchange|এক্সচেঞ্জ|এক্সেঞ্জ|রিপ্লেস|replace|সাইজ\s*চেঞ্জ|বদল|আগের\s*পার্সেল|ফেরত)/iu';
+        foreach ($texts as $t) {
+            if ($t !== '' && preg_match($pattern, $t)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static function buildFullAddress(
         string $address,
         string $thana,
@@ -15,7 +25,9 @@ class ManualOrderItemHelper
         string $size,
         string $color,
         float $shippingCharge,
-        string $note
+        string $note,
+        bool $isExchange = false,
+        string $exchangeNote = ''
     ): string {
         $fullAddress = $address;
         if ($thana !== '' || $district !== '') {
@@ -35,6 +47,9 @@ class ManualOrderItemHelper
             : ("\nডেলিভারি চার্জ: ৳" . number_format($shippingCharge, 0));
         if ($note !== '') {
             $fullAddress .= "\nগ্রাহকের নোট: " . $note;
+        }
+        if ($isExchange) {
+            $fullAddress .= "\n⚠️ [এক্সচেঞ্জ ডেলিভারি]: আগের পার্সেল ফেরত নিয়ে এটি দিন" . ($exchangeNote !== '' ? " ({$exchangeNote})" : "");
         }
         return $fullAddress;
     }
@@ -95,29 +110,36 @@ class ManualOrderItemHelper
         ];
     }
 
-    public static function insertItemsAndDeductStock(PDO $pdo, int $orderId, array $cleanItems, string $tc): void
+    public static function insertItems(PDO $pdo, int $orderId, array $cleanItems, string $tc): void
     {
         $itStmt = $pdo->prepare("INSERT INTO order_items (order_id, product_id, product_name, quantity, price_per_unit) VALUES (?, ?, ?, ?, ?)");
-        $stockUpdate = $pdo->prepare("UPDATE products SET stock_quantity = GREATEST(0, stock_quantity - ?) WHERE id = ?");
+        require_once __DIR__ . '/product_catalog_matching_engine.php';
+        $tId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
 
         foreach ($cleanItems as $ci) {
             $pIdVal = (!empty($ci['product_id']) && (int)$ci['product_id'] > 0) ? (int)$ci['product_id'] : null;
             if ($pIdVal === null || $pIdVal <= 0) {
-                try {
-                    $fbStmt = $pdo->prepare("SELECT id FROM products WHERE {$tc} ORDER BY id ASC LIMIT 1");
-                    $fbStmt->execute();
-                    $pIdVal = (int)$fbStmt->fetchColumn();
-                    if ($pIdVal <= 0) {
-                        $pIdVal = (int)$pdo->query("SELECT id FROM products ORDER BY id ASC LIMIT 1")->fetchColumn();
-                    }
-                } catch (Throwable) {}
+                $match = ProductCatalogMatchingEngine::matchProduct($pdo, (string)($ci['name'] ?? ''), $tId);
+                $pIdVal = $match['product_id'] ?? null;
             }
             $itStmt->execute([$orderId, $pIdVal, $ci['name'], $ci['quantity'], number_format($ci['price'], 2, '.', '')]);
-            if ($pIdVal > 0) {
-                try {
-                    $stockUpdate->execute([(int)$ci['quantity'], $pIdVal]);
-                } catch (Throwable) {}
-            }
         }
+    }
+
+    public static function deductStock(PDO $pdo, int $orderId, int $tenantId = 1): void
+    {
+        try {
+            require_once __DIR__ . '/warehouse_godown_deduction_service.php';
+            WarehouseGodownDeductionService::deductOrderStock($pdo, $orderId, $tenantId, 'ManualOrderEntry');
+        } catch (Throwable $e) {
+            error_log('[ManualOrderItemHelper::deductStock] ' . $e->getMessage());
+        }
+    }
+
+    public static function insertItemsAndDeductStock(PDO $pdo, int $orderId, array $cleanItems, string $tc): void
+    {
+        self::insertItems($pdo, $orderId, $cleanItems, $tc);
+        $tId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
+        self::deductStock($pdo, $orderId, $tId);
     }
 }

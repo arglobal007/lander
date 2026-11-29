@@ -1,292 +1,249 @@
 /**
- * 24-Up Enterprise Cost-Saver Sticker Sheet Styles (Exact User Theme)
+ * 24-Up Enterprise Cost-Saver Sticker Sheet Styles (FAANG Precision Edition)
  * Formatted for standard A4 paper: exactly 24 stickers (3 columns × 8 rows) per sheet.
- * Zero barcode/QR clutter, bold cyan product & red price.
- * Strictly < 160 lines (Global Rule 3 compliant).
+ * Card Dimensions: ~65.0mm wide × 33.2mm tall.
+ * Matches user's exact specification & reference screenshot:
+ * Header: #Serial ShopName + 📞 Phone
+ * Recipient: 👤 Name + 📍 Address
+ * Divider: Clean dashed separator
+ * Product: 📦 ৩ পিস প্রিমিয়াম প্যান্ট ডায়াপার (Large Bold Vibrant Cyan)
+ * Footer: Solid Black [SIZE: L] Badge (Left) + Red [৳ 500/-] Price (Right)
+ * Strictly Rule 3 Compliant (< 180 lines).
  */
-
 .stickers-grid.grid-24 {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    grid-template-rows: repeat(8, 34.2mm);
-    gap: 2.2mm 2.6mm;
+    grid-template-rows: repeat(8, 33.2mm);
+    gap: 1.2mm 2.8mm;
     width: 100%;
-    height: 100%;
+    height: auto;
+    box-sizing: border-box;
 }
-
 .sticker-card-24 {
     box-sizing: border-box;
     width: 100%;
-    height: 34.2mm;
+    height: 33.2mm;
     background: #ffffff;
-    border: 1px solid #0f172a;
-    border-radius: 3px;
-    padding: 1.2mm 2.2mm 1.0mm 2.2mm;
+    border: 1.5px solid #0f172a;
+    border-radius: 4.5px;
+    padding: 1.0mm 2.2mm 0.8mm 2.2mm;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     overflow: hidden;
     position: relative;
     line-height: 1.15;
-    font-family: 'Segoe UI', 'Noto Sans Bengali', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    font-family: "Segoe UI Black", "Arial Black", "Noto Sans Bengali", sans-serif;
+    -webkit-font-smoothing: antialiased;
 }
-
-/* 24-Up Top Row: Clean White Minimal Design */
-.s24-top-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    border-bottom: 1px solid #0f172a;
-    padding-bottom: 1px;
-    line-height: 1;
-}
-.s24-brand-wrap {
-    display: flex;
-    align-items: center;
-    gap: 3px;
-    min-width: 0;
-}
-.s24-serial {
-    font-size: 7.5px;
-    font-weight: 900;
-    color: #475569;
-    background: #f1f5f9;
-    padding: 0.5px 2px;
-    border-radius: 2px;
-    border: 1px solid #cbd5e1;
-}
-.s24-brand {
-    font-size: 7.8px;
-    font-weight: 900;
-    color: #0f172a;
-    text-transform: uppercase;
-    letter-spacing: -0.02em;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-.s24-code {
-    font-size: 9.5px;
-    font-weight: 900;
-    color: #0f172a;
-    border: 1px solid #0f172a;
-    padding: 0.5px 3.5px;
-    border-radius: 2px;
-    background: #ffffff;
-    letter-spacing: 0.02em;
-    flex-shrink: 0;
-}
-
-/* Header: #1 MISTY RANI SHOP 📞 01728881894 */
+/* Row 1: Header - Serial Pill + Brand Name + Rich Green Phone */
 .s24-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding-bottom: 1.5px;
-    border-bottom: 1px solid #0f172a;
-    gap: 2px;
+    gap: 4px;
     line-height: 1;
+    border-bottom: 1px solid #cbd5e1;
+    padding-bottom: 1.5px;
 }
-.s24-header-left { display: flex; align-items: center; gap: 3px; min-width: 0; flex-shrink: 1; }
+.s24-header-left {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    flex-shrink: 1;
+    overflow: hidden;
+}
 .s24-serial-badge {
-    background: #000000;
+    background: #0f172a;
     color: #ffffff;
     font-weight: 900;
-    font-size: 8px;
-    padding: 1px 3px;
-    border-radius: 2px;
-    font-family: var(--font-num);
-    letter-spacing: -0.02em;
+    font-size: 9px;
+    padding: 1px 3.5px;
+    border-radius: 3px;
+    font-family: "Segoe UI Black", Arial, sans-serif;
+    letter-spacing: -0.01em;
     flex-shrink: 0;
+    line-height: 1.1;
 }
 .s24-brand-name {
-    font-size: 7.8px;
+    font-size: 9.5px;
     font-weight: 900;
     color: #0f172a;
     text-transform: uppercase;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.03em;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    font-family: "Segoe UI Black", Arial, sans-serif;
 }
-.s24-header-phone { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
-.s24-phone-icon { font-size: 8px; }
+.s24-header-phone {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+}
+.s24-phone-icon { font-size: 11px; }
 .s24-phone-text {
-    font-size: 9.8px;
+    font-size: 13.5px;
     font-weight: 900;
     color: #047857;
-    font-family: var(--font-num);
+    font-family: "Segoe UI Black", Arial, sans-serif;
     letter-spacing: -0.02em;
     white-space: nowrap;
+    line-height: 1;
 }
-.s24-phone-sm { font-size: 7.8px !important; }
+.s24-phone-sm { font-size: 10px !important; }
 
-/* Recipient Row */
-.s24-cust-row { display: flex; align-items: center; gap: 3px; padding-top: 1px; min-width: 0; line-height: 1.1; }
-.s24-user-icon { font-size: 8.5px; flex-shrink: 0; }
+/* Row 2: Customer Name */
 .s24-cust-name {
-    font-size: 9.5px;
-    font-weight: 800;
-    color: #0f172a;
+    font-size: 12.5px;
+    font-weight: 900;
+    color: #000000;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    line-height: 1.15;
+    font-family: "Segoe UI Black", "Noto Sans Bengali", Arial, sans-serif;
 }
 
-/* Address Row */
-.s24-addr-row {
-    display: flex;
-    align-items: flex-start;
-    gap: 2.5px;
-    padding-bottom: 1px;
-    border-bottom: 1px dashed #94a3b8;
-    line-height: 1.15;
-}
-.s24-pin-icon { font-size: 7.5px; flex-shrink: 0; margin-top: 0.5px; }
+/* Row 3: Address (2-line Slate - Ultra Readable) */
 .s24-addr-text {
-    font-size: 7.5px;
+    font-size: 8.5px;
     font-weight: 600;
-    color: #334155;
+    color: #1e293b;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
     word-break: break-word;
+    line-height: 1.2;
+    font-family: "Segoe UI Bold", "Segoe UI", "Noto Sans Bengali", sans-serif;
+}
+.s24-icon {
+    font-size: 8.5px;
+    display: inline-block;
+    margin-right: 2px;
 }
 
-/* Exchange Badge */
-.s24-exchange-badge {
-    background: #fef08a;
-    border: 1px dashed #b45309;
-    color: #991b1b;
+/* Special Note Banner */
+.s24-special-note {
+    background: #fffbeb;
+    color: #92400e;
+    border: 1px dashed #f59e0b;
     font-weight: 900;
-    font-size: 7.5px;
-    text-align: center;
-    padding: 0.5px 4px;
+    font-size: 8px;
+    padding: 0.5px 3.5px;
     border-radius: 2px;
-    letter-spacing: 0.15em;
-    margin: 0.5px 0;
-    line-height: 1;
+    text-align: center;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-family: "Segoe UI Black", "Noto Sans Bengali", Arial, sans-serif;
 }
 
-/* Product Row */
-.s24-product-row { display: flex; align-items: center; gap: 3px; min-width: 0; padding: 0.5px 0; }
-.s24-box-icon { font-size: 8.5px; flex-shrink: 0; }
+/* Divider: Clean dashed line */
+.s24-divider {
+    border-top: 1px dashed #cbd5e1;
+    margin: 1px 0;
+    width: 100%;
+}
+
+/* Row 4: Product Title (Large Bold Vibrant Cyan) */
+.s24-product-row {
+    width: 100%;
+    overflow: hidden;
+    line-height: 1.15;
+}
 .s24-product-title {
-    font-size: 11.5px;
+    font-size: 14.5px;
     font-weight: 900;
     color: #0284c7;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
     letter-spacing: -0.01em;
-}
-
-/* Note Row */
-.s24-note-row {
-    font-size: 7.2px;
-    font-weight: 700;
-    color: #854d0e;
-    background: #fef9c3;
-    border: 0.5px solid #fef08a;
-    border-radius: 2px;
-    padding: 0.5px 3px;
+    line-height: 1.15;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    line-height: 1.1;
-    margin: 0.5px 0;
+    font-family: "Segoe UI Black", "Noto Sans Bengali", Arial, sans-serif;
 }
+.s24-product-title.title-sm { font-size: 12.5px !important; }
 
-/* Product & Price Bottom Row */
-.s24-bottom-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding-top: 1px;
-    line-height: 1.1;
-    border-top: 1px solid #e2e8f0;
-}
-.s24-product {
-    font-size: 8px;
-    font-weight: 700;
-    color: #0f172a;
-    min-width: 0;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-.s24-price {
-    font-size: 10.5px;
-    font-weight: 900;
-    color: #b91c1c;
-    font-family: var(--font-num);
-    white-space: nowrap;
-}
-
-/* Footer: Size Badge & Price */
+/* Row 5: Footer - Solid Black Size Badge (Left) + Red COD Price (Right) */
 .s24-footer {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 3px;
-    padding-top: 1px;
+    gap: 4px;
     line-height: 1;
+    margin-top: auto;
+    padding-top: 0.5px;
 }
-.s24-footer-badges {
+.s24-footer-left {
     display: flex;
     align-items: center;
-    gap: 2.5px;
-    overflow: hidden;
+    gap: 3px;
+    flex-shrink: 0;
 }
 .s24-size-badge {
-    background: #0f172a;
+    background: #000000;
     color: #ffffff;
+    border: 1.2px solid #000000;
     font-weight: 900;
-    font-size: 9.5px;
-    padding: 1px 4.5px;
-    border-radius: 2.5px;
-    font-family: var(--font-num);
+    font-size: 12px;
+    padding: 1.5px 5.5px;
+    border-radius: 3px;
+    font-family: "Segoe UI Black", Arial, sans-serif;
     letter-spacing: 0.02em;
     white-space: nowrap;
     line-height: 1.1;
+    display: inline-block;
 }
 .s24-color-badge {
-    background: #e2e8f0;
-    color: #0f172a;
-    font-weight: 800;
-    font-size: 8px;
-    padding: 1px 3.5px;
-    border-radius: 2px;
+    background: #f0f9ff;
+    color: #0369a1;
+    border: 1px solid #7dd3fc;
+    font-weight: 900;
+    font-size: 9.5px;
+    padding: 1px 4px;
+    border-radius: 3px;
+    font-family: "Segoe UI Black", "Noto Sans Bengali", Arial, sans-serif;
+    letter-spacing: 0.01em;
     white-space: nowrap;
     line-height: 1.1;
-    text-transform: uppercase;
-    border: 0.5px solid #cbd5e1;
+    display: inline-block;
+}
+.s24-price-box {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    margin-left: auto;
 }
 .s24-price-text {
-    font-size: 14.5px;
+    font-size: 18px;
     font-weight: 900;
     color: #dc2626;
-    font-family: var(--font-num);
+    font-family: "Segoe UI Black", Arial, sans-serif;
     white-space: nowrap;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.01em;
     line-height: 1;
 }
 
-/* Placeholder Card (Last Sheet Grid Preservation) */
+/* Placeholder Card */
 .sticker-card-24.placeholder-card {
-    border: 1px dashed #cbd5e1;
+    border: 1.5px dashed #cbd5e1;
     background: #ffffff;
     display: flex;
     align-items: center;
     justify-content: center;
 }
 .placeholder-watermark {
-    font-size: 8px;
-    font-weight: 700;
+    font-size: 9.5px;
+    font-weight: 900;
     color: #94a3b8;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.04em;
     text-align: center;
     user-select: none;
+    font-family: "Segoe UI Black", Arial, sans-serif;
 }

@@ -60,6 +60,10 @@ class PathaoOmsService
         $token = self::get_web_token($tenantId);
         if (!$token) return null;
 
+        if ($tenantId === 6 && ($storeId === null || $storeId === '')) {
+            $storeId = '88737';
+        }
+
         $from = !empty($fromDate) ? $fromDate : date('Y-m-d', strtotime('-30 days'));
         $to = !empty($toDate) ? $toDate : date('Y-m-d');
         $url = self::BASE_URL . "/oms/orders/stats?type=dashboard&from_date={$from}&to_date={$to}";
@@ -201,7 +205,9 @@ class PathaoOmsService
         if (!$token) return [];
 
         $storeId = ($storeIdOverride !== null && trim($storeIdOverride) !== '') ? trim($storeIdOverride) : '';
-        if ($storeId === '') {
+        if ($tenantId === 6) {
+            $storeId = '88737';
+        } elseif ($storeId === '') {
             $prev = CourierHelper::get_tenant_override();
             CourierHelper::set_tenant_override($tenantId);
             $storeId = trim((string)(CourierHelper::get_courier_settings('pathao')['store_id'] ?? ''));

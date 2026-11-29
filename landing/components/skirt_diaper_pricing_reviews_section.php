@@ -18,7 +18,23 @@ declare(strict_types=1);
               <p class="text-slate-600 text-lg">০ থেকে ৭ বছর বয়সের বাচ্চাদের জন্য পারফেক্ট সাইজ বেছে নিন</p>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto">
-              <?php foreach ($sizes as $index => $item): ?><div class="p-8 rounded-[30px] bg-white border-2 border-slate-100 text-center premium-card relative reveal" style="transition-delay: <?= $index * 0.1 ?>s"><?php if ($item['popular']): ?><div class="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-gradient-to-r from-accent to-pink-500 text-white text-[10px] font-black uppercase px-3 py-1 rounded-full shadow-md whitespace-nowrap">Most Popular</div><?php endif; ?><span class="text-slate-400 font-bold uppercase text-sm tracking-wider"><?= $item['age'] ?></span><h3 class="text-4xl font-heading font-black my-4 text-slate-800"><?= $item['size'] ?> <span class="text-xl">সাইজ</span></h3><div class="border-t border-dashed border-slate-200 my-4"></div><p class="text-3xl font-black text-brand">৯৯৯৳</p><p class="text-xs text-green-600 font-bold mt-1">ফ্রি ডেলিভারি</p></div><?php endforeach; ?>
+              <?php foreach ($sizes as $index => $item): ?>
+              <div onclick="selectSkirtSize('<?= $item['size'] ?>')" class="p-6 sm:p-8 rounded-[30px] bg-white border-2 border-slate-100 text-center premium-card relative reveal cursor-pointer hover:border-brand transition-all flex flex-col justify-between" style="transition-delay: <?= $index * 0.1 ?>s">
+                  <?php if ($item['popular']): ?>
+                  <div class="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-gradient-to-r from-accent to-pink-500 text-white text-[10px] font-black uppercase px-3 py-1 rounded-full shadow-md whitespace-nowrap">Most Popular</div>
+                  <?php endif; ?>
+                  <div>
+                      <span class="text-slate-400 font-bold uppercase text-sm tracking-wider"><?= $item['age'] ?></span>
+                      <h3 class="text-4xl font-heading font-black my-3 text-slate-800"><?= $item['size'] ?> <span class="text-xl">সাইজ</span></h3>
+                      <div class="border-t border-dashed border-slate-200 my-3"></div>
+                      <p class="text-3xl font-black text-brand">৯৯৯৳</p>
+                      <p class="text-xs text-green-600 font-bold mt-1">ফ্রি ডেলিভারি</p>
+                  </div>
+                  <button type="button" onclick="event.stopPropagation(); selectSkirtSize('<?= $item['size'] ?>');" class="mt-4 w-full py-2.5 px-3 rounded-2xl bg-gradient-to-r from-brand to-brandLight hover:from-teal-700 hover:to-teal-600 text-white font-bold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer">
+                      <span>এই সাইজটি নিন</span> <i class="fa-solid fa-cart-shopping text-xs"></i>
+                  </button>
+              </div>
+              <?php endforeach; ?>
           </div>
           <div class="text-center mt-12 reveal">
              <a href="#checkout" class="inline-flex items-center gap-2 text-brand font-bold hover:text-brandLight transition-colors text-lg">

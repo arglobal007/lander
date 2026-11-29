@@ -16,8 +16,8 @@ declare(strict_types=1);
  */
 
 $statusFilters = [
-    'all'        => ['label' => 'সব অর্ডার', 'key' => 'all'],
     'new'        => ['label' => 'নিউ অর্ডার', 'key' => 'new'],
+    'all'        => ['label' => 'সব অর্ডার', 'key' => 'all'],
     'agent_handover' => ['label' => 'হ্যান্ডওভার 🎧', 'key' => 'agent_handover'],
     'processing' => ['label' => 'কনফার্ম', 'key' => 'processing'],
     'on_hold'    => ['label' => 'অন হোল্ড', 'key' => 'on_hold'],
@@ -62,9 +62,15 @@ $statusFilters = [
                         🌐 সকল ল্যান্ডিং পেজ (মোট <?= count($landingPages) ?>টি পেজ)
                     </option>
                     <optgroup label="── নির্দিষ্ট ল্যান্ডিং পেজ (আইসোলেশন) ──">
-                        <?php foreach ($landingPages as $idx => $lp): ?>
+                        <?php foreach ($landingPages as $idx => $lp): 
+                            $fn = !empty($lp['filename']) ? trim((string)$lp['filename']) : '';
+                            $disp = $lp['title'];
+                            if ($fn !== '' && !str_contains($disp, $fn)) {
+                                $disp .= " — " . $fn;
+                            }
+                        ?>
                         <option value="<?= (int)$lp['id'] ?>" <?= $landingPageFilter === (int)$lp['id'] ? 'selected' : '' ?>>
-                            📄 <?= ($idx + 1) ?>. <?= htmlspecialchars($lp['title']) ?>
+                            📄 <?= ($idx + 1) ?>. <?= htmlspecialchars($disp) ?>
                         </option>
                         <?php endforeach; ?>
                     </optgroup>

@@ -77,7 +77,7 @@ function img_url($name) {
   <section class="pt-6 pb-12 bg-white">
       <div class="max-w-3xl mx-auto px-4 sm:px-6">
           <div class="image-frame mb-8 relative">
-              <img src="<?php echo img_url('media_20260928_021138_c7602308.jpeg'); ?>" alt="প্রিমিয়াম বেবি ডাবল হেড শেপিং কোলবালিশ" class="w-full h-auto object-cover">
+              <img src="<?php echo img_url('media_20260928_021145_6c1c5bc1.jpeg'); ?>" alt="প্রিমিয়াম বেবি ডাবল হেড শেপিং কোলবালিশ" class="w-full h-auto object-cover">
               <div class="absolute top-4 right-4 bg-accent text-white px-4 py-1.5 rounded-full text-sm font-black shadow-lg animate-pulse">
                   ৪৬% ডিসকাউন্ট
               </div>
@@ -125,10 +125,8 @@ function img_url($name) {
               <div class="flex flex-wrap justify-center gap-3">
                   <?php
                   $variants = [
-                      ['img' => 'media_20260928_021138_c7602308.jpeg', 'val' => 'Sky Blue', 'label' => 'স্কাই ব্লু'],
-                      ['img' => 'media_20260928_021241_cb5ee637.jpeg', 'val' => 'Sky Blue', 'label' => 'স্কাই ব্লু'],
-                      ['img' => 'media_20260928_021151_8e956725.jpeg', 'val' => 'White', 'label' => 'সাদা / ক্রিম'],
-                      ['img' => 'media_20260928_021201_3e1e0197.jpeg', 'val' => 'White', 'label' => 'সাদা / ক্রিম'],
+                      ['img' => 'double_side_pillow_lucky_green.jpg', 'val' => 'Light Green', 'label' => 'লাইট গ্রিন (Light Green)'],
+                      ['img' => 'double_side_pillow_lucky_cream.jpg', 'val' => 'Cream / Beige', 'label' => 'বিস্কুট / ক্রিম কালার (Cream / Beige)'],
                   ];
                   foreach ($variants as $var):
                   ?>

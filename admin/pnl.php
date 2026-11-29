@@ -14,6 +14,19 @@ require_once __DIR__ . '/../includes/services/finance_service.php';
 
 baby_katha_require_admin();
 
+$currentAdmin = baby_katha_current_admin() ?? [];
+$isPartnerUser = !empty($currentAdmin['is_partner']) 
+    || (($currentAdmin['role'] ?? '') === 'partner_admin') 
+    || !empty($_SESSION['is_partner'])
+    || (!empty($_SESSION['user_role']) && $_SESSION['user_role'] === 'partner_admin')
+    || !empty($_SESSION['partner_data']);
+
+if ($isPartnerUser) {
+    $qs = !empty($_SERVER['QUERY_STRING']) ? ('?' . $_SERVER['QUERY_STRING']) : '';
+    header('Location: ../partner/pnl.php' . $qs);
+    exit;
+}
+
 $pdo = baby_katha_db();
 $flashMessage = '';
 

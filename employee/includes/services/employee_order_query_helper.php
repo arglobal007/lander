@@ -96,6 +96,23 @@ class EmployeeOrderQueryHelper
                 $params[] = $norm['id'];
             }
 
+            $rawLpSearch = $norm['clean'];
+            if (str_contains($rawLpSearch, '/')) {
+                $pPath = parse_url($rawLpSearch, PHP_URL_PATH);
+                if ($pPath) {
+                    $rawLpSearch = basename($pPath);
+                }
+            }
+            if (mb_strlen($rawLpSearch) >= 3) {
+                $searchClauses[] = 'o.source_filename LIKE ?';
+                $searchClauses[] = 'lp.filename LIKE ?';
+                $searchClauses[] = 'lp_fb.filename LIKE ?';
+                $searchClauses[] = 'lp.title LIKE ?';
+                $searchClauses[] = 'lp_fb.title LIKE ?';
+                $likeLp = "%{$rawLpSearch}%";
+                $params = array_merge($params, [$likeLp, $likeLp, $likeLp, $likeLp, $likeLp]);
+            }
+
             $where[] = '(' . implode(' OR ', $searchClauses) . ')';
         }
 

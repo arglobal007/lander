@@ -1,10 +1,9 @@
 {
-    "timestamp": "2026-11-07 22:58:58",
+    "timestamp": "2026-11-24 18:29:56",
     "tenants_scanned": 5,
     "tenants_synced": [
-        1,
         5,
         6
     ],
-    "total_parcels": 150
+    "total_parcels": 100
 }

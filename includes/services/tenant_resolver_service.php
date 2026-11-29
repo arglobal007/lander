@@ -66,21 +66,34 @@ class TenantResolverService
             TenantService::ensureSchema($pdo);
         }
 
-        // 2. Custom Domain Priority (e.g. mayamonibd.com, mistyrani.store, ayanbrand.com)
+        // 2. Custom Domain Priority (All Merchant Personal Custom Domains)
+        // Hard-locked: Each business owner operates strictly on their personal custom domain.
+        // Zero cross-store access, zero session leakage across shops.
         if ($host !== 'khajurabazar.store' && !str_ends_with($host, '.khajurabazar.store')) {
             $stmt = $pdo->prepare("SELECT * FROM `tenants` WHERE (`custom_domain` = ? OR `custom_domain` = ?) AND `status` != 'deleted' LIMIT 1");
             $stmt->execute([$host, 'www.' . $host]);
             $tenant = $stmt->fetch(PDO::FETCH_ASSOC);
+            if (!$tenant && in_array($host, ['mistyrani.store', 'www.mistyrani.store', 'mistyranishop.com', 'www.mistyranishop.com'], true)) {
+                $tenant = TenantService::getTenantById($pdo, 2);
+            }
             if ($tenant) {
+                if (session_status() === PHP_SESSION_ACTIVE) {
+                    $_SESSION['active_tenant_id'] = (int)$tenant['id'];
+                    unset($_SESSION['master_owner_mode']);
+                }
                 self::$currentTenant = $tenant;
                 return $tenant;
             }
-            // Domain aliases (e.g. mistyrani.store -> Misty Rani Shop #2)
-            if (in_array($host, ['mistyrani.store', 'www.mistyrani.store'], true)) {
-                $tenant = TenantService::getTenantById($pdo, 2);
-                if ($tenant) {
-                    self::$currentTenant = $tenant;
-                    return $tenant;
+        }
+
+        // 3. Superadmin Impersonation on Central Platform (Strictly from khajurabazar.store/superadmin/tenants.php)
+        if (!empty($_SESSION['superadmin_impersonating']) && !empty($_SESSION['active_tenant_id'])) {
+            $impTid = (int)$_SESSION['active_tenant_id'];
+            if ($impTid > 0) {
+                $targetTenant = TenantService::getTenantById($pdo, $impTid);
+                if ($targetTenant) {
+                    self::$currentTenant = $targetTenant;
+                    return $targetTenant;
                 }
             }
         }
@@ -100,9 +113,25 @@ class TenantResolverService
             }
         }
 
-        // 4. Session-based active tenant (for Superadmin shadow view or authenticated employee inside portal)
-        if (session_status() === PHP_SESSION_ACTIVE && !str_contains($reqUri, 'staff.php') && !str_contains($reqUri, 'login.php')) {
+        // Staff Portals Security Guard: Never allow loose query param or cookie to hijack staff contexts
+        $isStaffRoute = str_contains($reqUri, '/employee/') || str_contains($reqUri, '/admin/') || str_contains($reqUri, 'staff.php') || str_contains($reqUri, 'login.php');
+
+        // 4. Session-based active tenant (strictly inside admin/employee portal)
+        if ($isStaffRoute && session_status() === PHP_SESSION_ACTIVE && !str_contains($reqUri, 'staff.php') && !str_contains($reqUri, 'login.php')) {
             $sessTid = (int)($_SESSION['active_tenant_id'] ?? ($_SESSION['employee_data']['tenant_id'] ?? 0));
+            $adminUser = function_exists('baby_katha_current_admin') ? (baby_katha_current_admin() ?? []) : ($_SESSION['admin_user'] ?? []);
+            $adminEmail = strtolower(trim((string)($adminUser['email'] ?? '')));
+            $adminTid = (int)($_SESSION['user_tenant_id'] ?? ($adminUser['tenant_id'] ?? 1));
+
+            $isMasterOwner = in_array($adminEmail, ['aminurverifyfbid@gmail.com', 'jashore.mistyrani@gmail.com', 'rahadverifyfbid@gmail.com', 'admin@buybestbd.com'], true)
+                || !empty($_SESSION['superadmin_logged_in'])
+                || (!empty($_SESSION['master_owner_mode']) && in_array($adminTid, [1, 2], true))
+                || in_array($adminTid, [1, 2], true);
+
+            if (!$isMasterOwner && $adminTid > 1) {
+                $sessTid = $adminTid;
+            }
+
             if ($sessTid > 0) {
                 $t = TenantService::getTenantById($pdo, $sessTid);
                 if ($t) {
@@ -111,9 +140,6 @@ class TenantResolverService
                 }
             }
         }
-
-        // Staff Portals Security Guard: Never allow loose query param or cookie to hijack staff contexts
-        $isStaffRoute = str_contains($reqUri, '/employee/') || str_contains($reqUri, '/admin/') || str_contains($reqUri, 'staff.php') || str_contains($reqUri, 'login.php');
 
         // 5. Query param or cookie-based store switching for public landing page preview
         if (!$isStaffRoute) {

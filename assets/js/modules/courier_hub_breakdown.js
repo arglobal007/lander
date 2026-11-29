@@ -45,7 +45,7 @@ const CourierHubBreakdown = (() => {
                 map[k].cod += amt;
                 map[k].ids.push(id);
                 if (!isBooked) { map[k].unbooked++; map[k].unbookedIds.push(id); }
-                if (!isPrinted) { map[k].unprinted++; }
+                if (!isPrinted || !isBooked) { map[k].unprinted++; }
             };
 
             record(empMap, p.assigned_employee_name, 'আনঅ্যাসাইনড');

@@ -35,8 +35,12 @@
         if (globalBadgeRenderer && typeof globalBadgeRenderer.renderStatusBadge === 'function') {
             return globalBadgeRenderer.renderStatusBadge(r);
         }
-        if (r.in_batch_dup) {
-            return '<span class="px-2 py-0.5 rounded text-[10px] font-black bg-rose-100 text-rose-800 border border-rose-300">ডুপ্লিকেট</span>';
+        if (r.force_allowed) {
+            return '<span class="px-2 py-0.5 rounded text-[10px] font-black bg-emerald-100 text-emerald-800 border border-emerald-300 flex items-center justify-center gap-1 shadow-2xs"><i class="fa-solid fa-check-double text-emerald-600"></i> অনুমোদিত</span>';
+        }
+        if (r.in_batch_dup || r.existing_dup) {
+            const rowIdx = (r.id ? r.id - 1 : 0);
+            return `<div class="flex flex-col items-center gap-1"><span class="px-2 py-0.5 rounded text-[10px] font-black bg-amber-100 text-amber-900 border border-amber-300">ডুপ্লিকেট</span><button type="button" onclick="allowDuplicateRow(${rowIdx})" class="px-2 py-0.5 rounded text-[10px] font-black bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs transition active:scale-95"><i class="fa-solid fa-check"></i> অনুমোদন দিন</button></div>`;
         }
         if (!r.district) {
             return '<span class="px-2 py-0.5 rounded text-[10px] font-black bg-amber-100 text-amber-900 border border-amber-300">জেলা বাকি</span>';
@@ -82,9 +86,12 @@
                 if (q) {
                     const match = (r.customer_name && r.customer_name.toLowerCase().includes(q)) ||
                                   (r.customer_phone && r.customer_phone.includes(q)) ||
+                                  (r.secondary_phone && r.secondary_phone.includes(q)) ||
                                   (r.shipping_address && r.shipping_address.toLowerCase().includes(q)) ||
                                   (r.district && r.district.toLowerCase().includes(q)) ||
+                                  (r.thana && r.thana.toLowerCase().includes(q)) ||
                                   (r.variant && r.variant.toLowerCase().includes(q)) ||
+                                  (r.raw_text && r.raw_text.toLowerCase().includes(q)) ||
                                   (r.note && r.note.toLowerCase().includes(q));
                     if (!match) return false;
                 }
@@ -95,9 +102,9 @@
                 if (activeProdFilter === 'unassigned' && r.product_id) return false;
                 if (activeProdFilter && activeProdFilter !== 'unassigned' && r.product_id != activeProdFilter) return false;
 
-                if (filterMode === 'ready') return isReady && !r.in_batch_dup && !r.existing_dup;
+                if (filterMode === 'ready') return isReady && (!r.in_batch_dup && !r.existing_dup || r.force_allowed);
                 if (filterMode === 'issues') return !isReady;
-                if (filterMode === 'dup') return Boolean(r.in_batch_dup || r.existing_dup);
+                if (filterMode === 'dup') return Boolean(r.in_batch_dup || r.existing_dup || r.force_allowed);
                 return true;
             });
 
@@ -148,23 +155,26 @@
                 summaryHtml += `</div>`;
             }
 
-            if (!filtered.length) {
-                container.innerHTML = summaryHtml + '<div class="p-8 text-center text-xs font-semibold text-slate-400 bg-slate-50/50 dark:bg-slate-900/50 rounded-2xl"><i class="fa-solid fa-inbox text-2xl mb-2 text-slate-300 block"></i>এই ফিল্টারে কোনো অর্ডার নেই।</div>';
-                return;
-            }
-
-            // 2. High-Density Table with Live Search & Mobile Guidance
-            let html = summaryHtml + `
+            // 2. Search Toolbar (Always visible so users can clear search)
+            const searchBarHtml = `
             <div class="flex flex-wrap items-center justify-between gap-2 px-1 mb-2">
-                <div class="relative flex-1 min-w-[200px] max-w-sm">
+                <div class="relative flex-1 min-w-[200px] max-w-sm flex items-center gap-1.5">
                     <input type="text" id="megaTableLiveSearch" value="${escapeHtml(searchQuery || '')}" oninput="onMegaLiveSearch(this.value)" placeholder="🔍 নাম, ফোন, জেলা, সাইজ বা নোট খুঁজুন..." class="w-full text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 focus:border-orange-500 focus:outline-none bg-white dark:bg-slate-900 shadow-2xs" />
+                    ${searchQuery ? `<button type="button" onclick="onMegaLiveSearch('')" class="px-2 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-black transition" title="সার্চ মুছুন"><i class="fa-solid fa-xmark"></i></button>` : ''}
                 </div>
                 <div class="sm:hidden text-[11px] text-slate-500 font-bold">
                     <i class="fa-solid fa-arrows-left-right text-slate-400 mr-1"></i> ডানে স্ক্রল করে সব কলাম দেখুন
                 </div>
-            </div>
+            </div>`;
+
+            if (!filtered.length) {
+                container.innerHTML = summaryHtml + searchBarHtml + `<div class="p-8 text-center text-xs font-semibold text-slate-400 bg-slate-50/50 dark:bg-slate-900/50 rounded-2xl border border-dashed border-slate-200 dark:border-slate-800"><i class="fa-solid fa-inbox text-2xl mb-2 text-slate-300 block"></i>${searchQuery ? `🔍 "<strong>${escapeHtml(searchQuery)}</strong>" দিয়ে কোনো অর্ডার পাওয়া যায়নি। <button type="button" onclick="onMegaLiveSearch('')" class="text-orange-600 font-bold underline ml-1 cursor-pointer">সার্চ রিসেট করুন</button>` : 'এই ফিল্টারে কোনো অর্ডার নেই। <button type="button" onclick="filterParsedRows(\'all\'); filterByProduct(0);" class="text-orange-600 font-bold underline ml-1 cursor-pointer">সব অর্ডার দেখুন</button>'}</div>`;
+                return;
+            }
+
+            let html = summaryHtml + searchBarHtml + `
             <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs bg-white dark:bg-slate-900">
-                <table class="w-full text-left border-collapse text-xs min-w-[1580px]">
+                <table class="w-full text-left border-collapse text-xs" style="min-width: 1650px;">
                     <thead class="bg-slate-100/90 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 font-black uppercase text-[11px] sticky top-0 z-10 border-b border-slate-200 dark:border-slate-700">
                         <tr>
                             <th class="py-2.5 px-2 text-center w-8 min-w-[36px]">
@@ -177,8 +187,8 @@
                             <th class="py-2.5 px-2 min-w-[120px]">মোবাইল *</th>
                             <th class="py-2.5 px-2 min-w-[215px]">জেলা ও থানা *</th>
                             <th class="py-2.5 px-2 min-w-[220px]">ঠিকানা *</th>
-                            <th class="py-2.5 px-2 w-16 min-w-[60px] text-center">পরিমাণ</th>
-                            <th class="py-2.5 px-2 min-w-[105px] text-center bg-rose-50/50 dark:bg-rose-950/20 text-rose-700 dark:text-rose-300">বিল (৳) *</th>
+                            <th class="py-2.5 px-2 text-center" style="min-width: 65px; width: 65px;">পরিমাণ</th>
+                            <th class="py-2.5 px-2 text-center bg-rose-50/50 dark:bg-rose-950/20 text-rose-700 dark:text-rose-300 font-extrabold" style="min-width: 130px; width: 130px;">বিল (৳) *</th>
                             <th class="py-2.5 px-2 min-w-[115px]">কালার / সাইজ</th>
                             <th class="py-2.5 px-2 min-w-[140px]">স্পেশাল নোট</th>
                             <th class="py-2.5 px-2 text-center w-10 min-w-[44px]">অ্যাকশন</th>
@@ -207,10 +217,12 @@
 
                 let thanaOpts = '<option value="">-- থানা --</option>';
                 let thanaSelected = false;
-                const normThana = (r.thana || '').normalize('NFC');
+                const normThana = (r.thana || '').normalize('NFC').trim();
+                const rawThanaLow = (r.thana || '').toLowerCase().replace(/[^a-z0-9\u0980-\u09FF]/g, '');
                 currentThanas.forEach(t => {
-                    const normT = (t || '').normalize('NFC');
-                    const isSel = (normThana === normT || (normThana && (normT.includes(normThana) || normThana.includes(normT))));
+                    const normT = (t || '').normalize('NFC').trim();
+                    const lowT = (t || '').toLowerCase().replace(/[^a-z0-9\u0980-\u09FF]/g, '');
+                    const isSel = (normThana === normT || (normThana && (normT.includes(normThana) || normThana.includes(normT))) || (rawThanaLow && (lowT.includes(rawThanaLow) || rawThanaLow.includes(lowT))));
                     if (isSel) { thanaSelected = true; r.thana = t; }
                     thanaOpts += `<option value="${escapeHtml(t)}" ${isSel ? 'selected' : ''}>${escapeHtml(t)}</option>`;
                 });
@@ -239,10 +251,10 @@
                     </td>
                     <td class="py-2 px-2 min-w-[215px]">
                         <div class="flex items-center gap-1">
-                            <select onchange="onRowDistrictSelect(${i}, this.value)" class="w-1/2 text-[11px] font-bold px-1.5 py-1.5 rounded-lg border ${r.district ? 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100' : 'border-amber-400 bg-amber-50 text-amber-900 font-extrabold ring-1 ring-amber-300'} focus:border-orange-500 focus:outline-none">
+                            <select onchange="onRowDistrictSelect(${i}, this.value)" id="row_dist_${i}" class="w-1/2 text-[11px] font-bold px-1.5 py-1.5 rounded-lg border ${r.district ? 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100' : 'border-amber-400 bg-amber-50 text-amber-900 font-extrabold ring-1 ring-amber-300'} focus:border-orange-500 focus:outline-none">
                                 ${distOpts}
                             </select>
-                            <select onchange="updateRowField(${i}, 'thana', this.value)" id="row_thana_${i}" class="w-1/2 text-[11px] font-semibold px-1.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 focus:border-orange-500 focus:outline-none">
+                            <select onchange="updateRowField(${i}, 'thana', this.value)" id="row_thana_${i}" class="w-1/2 text-[11px] font-semibold px-1.5 py-1.5 rounded-lg border ${(!r.thana_unresolved || r.thana_manually_selected) ? 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100' : 'border-amber-400 bg-amber-50 text-amber-900 font-extrabold ring-1 ring-amber-300'} focus:border-orange-500 focus:outline-none">
                                 ${thanaOpts}
                             </select>
                         </div>
@@ -250,13 +262,13 @@
                     <td class="py-2 px-2 min-w-[220px]">
                         <input type="text" value="${escapeHtml(r.shipping_address)}" oninput="updateRowField(${i}, 'shipping_address', this.value)" class="w-full text-xs px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 focus:border-orange-500 focus:outline-none bg-white dark:bg-slate-900 shadow-2xs" placeholder="রোড, বাড়ি, এলাকা..." />
                     </td>
-                    <td class="py-2 px-2 text-center w-16 min-w-[60px]">
+                    <td class="py-2 px-2 text-center" style="min-width: 65px; width: 65px;">
                         <input type="number" min="1" value="${r.quantity || 1}" oninput="updateRowField(${i}, 'quantity', parseInt(this.value, 10) || 1)" class="w-full text-center text-xs font-bold px-1 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 focus:border-orange-500 focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" />
                     </td>
-                    <td class="py-2 px-2 min-w-[105px]">
-                        <div class="relative flex items-center">
+                    <td class="py-2 px-2" style="min-width: 130px; width: 130px;">
+                        <div class="relative flex items-center w-full">
                             <span class="absolute left-2 text-xs font-black text-rose-500 pointer-events-none select-none">৳</span>
-                            <input type="number" min="0" step="1" value="${r.amount || 0}" oninput="updateRowField(${i}, 'amount', parseFloat(this.value) || 0)" class="w-full text-xs font-mono font-black text-rose-600 pl-5 pr-1.5 py-1.5 text-center rounded-lg border border-rose-200 dark:border-rose-900/50 focus:border-rose-500 focus:ring-1 focus:ring-rose-500 focus:outline-none bg-rose-50/30 dark:bg-slate-900 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none shadow-2xs" placeholder="0" />
+                            <input type="number" min="0" step="1" value="${r.amount || 0}" oninput="updateRowField(${i}, 'amount', parseFloat(this.value) || 0)" style="width: 100%; padding-left: 20px; padding-right: 6px; text-align: center; font-size: 13px; font-weight: 800; font-family: monospace;" class="text-rose-600 py-1.5 rounded-lg border border-rose-300 dark:border-rose-900/60 focus:border-rose-500 focus:ring-1 focus:ring-rose-500 focus:outline-none bg-rose-50/40 dark:bg-slate-900 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none shadow-2xs" placeholder="0" />
                         </div>
                     </td>
                     <td class="py-2 px-2 min-w-[115px]">
@@ -273,7 +285,7 @@
                 </tr>`;
             });
 
-            html += '</tbody></table></div>';
+            html += '</tbody></table></div><div style="height: 120px;" class="w-full pointer-events-none" aria-hidden="true"></div>';
             container.innerHTML = html;
         }
     };

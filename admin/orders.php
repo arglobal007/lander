@@ -44,7 +44,8 @@ if (!empty($scope['is_admin'])) {
     require_once __DIR__ . '/includes/services/orders/order_employee_breakdown_service.php';
     $empRange = !empty($_GET['range']) ? (string)$_GET['range'] : (!empty($empStart) ? 'custom' : 'today');
     $allowedStaffIds = !empty($scope['is_partner']) ? ($scope['team_ids'] ?? []) : null;
-    $employeeBreakdown = OrderEmployeeBreakdownService::getEmployeeBreakdown($pdo, $activeTenantId, $empRange, $empStart, $empEnd, $allowedStaffIds);
+    $partnerScope = !empty($scope['is_partner']) ? $scope : null;
+    $employeeBreakdown = OrderEmployeeBreakdownService::getEmployeeBreakdown($pdo, $activeTenantId, $empRange, $empStart, $empEnd, $allowedStaffIds, $partnerScope);
 }
 
 // --- 2. Filters, Orders, & Options Parsing ---
@@ -167,6 +168,7 @@ window._adminCsrfToken = '<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') 
 <!-- Orders Hub Modular Suite -->
 <script src="../assets/js/modules/universal_clipboard_engine.js?v=<?= $appVer ?>"></script>
 <script src="assets/js/modules/orders_hub/orders_shared_state.js?v=<?= $appVer ?>"></script>
+<script src="assets/js/modules/orders_hub/employee_issue_notifier.js?v=<?= $appVer ?>"></script>
 <script src="assets/js/modules/orders_hub/orders_courier_lifecycle_helper.js?v=<?= $appVer ?>"></script>
 <script src="assets/js/modules/orders_hub/orders_trust_verifier.js?v=<?= $appVer ?>"></script>
 <script src="assets/js/modules/orders_hub/orders_table_renderer.js?v=<?= $appVer ?>"></script>

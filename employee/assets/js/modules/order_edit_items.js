@@ -31,7 +31,30 @@
 
             const row = document.createElement('div');
             row.className = 'edit-item-row bg-white dark:bg-slate-900 p-2 sm:p-2.5 rounded-xl border border-amber-200/90 dark:border-slate-700 shadow-2xs space-y-1 sm:space-y-1.5';
-            const optionsHtml = products.map(p => `<option value="${p.id}" data-price="${p.price}" data-name="${(p.name || '').replace(/"/g, '&quot;')}" ${(!isCustom && item && item.product_id === p.id) ? 'selected' : ''}>${p.name} (৳${Number(p.price).toLocaleString()})</option>`).join('') + `<option value="custom" ${isCustom ? 'selected' : ''}>✏️ কাস্টম / ম্যানুয়াল আইটেম (Custom Item)</option>`;
+
+            const pantProds = [], btnProds = [], padProds = [], otherProds = [];
+            products.forEach(p => {
+                const n = (p.name || '').toLowerCase();
+                if (n.includes('প্যান্ট') || n.includes('pant')) pantProds.push(p);
+                else if (n.includes('বাটন') || n.includes('button') || n.includes('ডিএলজি') || n.includes('dlg')) btnProds.push(p);
+                else if (n.includes('প্যাড') || n.includes('pad')) padProds.push(p);
+                else otherProds.push(p);
+            });
+
+            const renderGrp = (label, prods) => {
+                if (!prods.length) return '';
+                return `<optgroup label="${label}">${prods.map(p => {
+                    const isSel = (!isCustom && item && item.product_id === p.id);
+                    return `<option value="${p.id}" data-price="${p.price}" data-name="${(p.name || '').replace(/"/g, '&quot;')}" ${isSel ? 'selected' : ''}>${p.name} (৳${Number(p.price).toLocaleString()})</option>`;
+                }).join('')}</optgroup>`;
+            };
+
+            let optionsHtml = '';
+            optionsHtml += renderGrp('🩲 প্যান্ট ডায়াপার প্যাকেজ (Pant Diapers)', pantProds);
+            optionsHtml += renderGrp('🔘 ডিএলজি বাটন ডায়াপার (DGL Button Diapers)', btnProds);
+            optionsHtml += renderGrp('🧻 ডায়াপার প্যাড (Diaper Pads)', padProds);
+            optionsHtml += renderGrp('📦 অন্যান্য রেডি পণ্য (Other Products)', otherProds);
+            optionsHtml += `<option value="custom" ${isCustom ? 'selected' : ''}>✏️ কাস্টম / ম্যানুয়াল আইটেম (Custom Item)</option>`;
 
             row.innerHTML = `
                 <div class="grid grid-cols-12 gap-1.5 sm:gap-2 items-center">
@@ -40,8 +63,9 @@
                         <div class="edit-custom-box mt-1.5 ${isCustom ? '' : 'hidden'} space-y-1">
                             <div class="flex items-center gap-1 flex-wrap text-[10px]">
                                 <button type="button" onclick="this.closest('.edit-item-row').querySelector('.edit-custom-name').value='প্যান্ট ডায়াপার'; OrderEditItems.recalcEditOrderTotal();" class="px-2 py-0.5 rounded-full bg-orange-100 hover:bg-orange-200 text-orange-800 font-semibold cursor-pointer">🩲 প্যান্ট ডায়াপার</button>
-                                <button type="button" onclick="this.closest('.edit-item-row').querySelector('.edit-custom-name').value='বাটন ডায়াপার'; OrderEditItems.recalcEditOrderTotal();" class="px-2 py-0.5 rounded-full bg-teal-100 hover:bg-teal-200 text-teal-800 font-semibold cursor-pointer">🔘 বাটন ডায়াপার</button>
-                                <button type="button" onclick="this.closest('.edit-item-row').querySelector('.edit-custom-name').value='এক্সট্রা প্যাড'; this.closest('.edit-item-row').querySelector('.edit-prod-size').value=''; OrderEditItems.recalcEditOrderTotal();" class="px-2 py-0.5 rounded-full bg-purple-100 hover:bg-purple-200 text-purple-800 font-semibold cursor-pointer">🧻 এক্সট্রা প্যাড</button>
+                                <button type="button" onclick="this.closest('.edit-item-row').querySelector('.edit-custom-name').value='ডিএলজি বাটন ডায়াপার'; OrderEditItems.recalcEditOrderTotal();" class="px-2 py-0.5 rounded-full bg-teal-100 hover:bg-teal-200 text-teal-800 font-semibold cursor-pointer">🔘 বাটন ডায়াপার</button>
+                                <button type="button" onclick="this.closest('.edit-item-row').querySelector('.edit-custom-name').value='২ পিস ডায়াপার প্যাড'; this.closest('.edit-item-row').querySelector('.edit-prod-price').value='100'; this.closest('.edit-item-row').querySelector('.edit-prod-size').value=''; OrderEditItems.recalcEditOrderTotal();" class="px-2 py-0.5 rounded-full bg-purple-100 hover:bg-purple-200 text-purple-800 font-semibold cursor-pointer">🧻 ২ পিস প্যাড (৳১০০)</button>
+                                <button type="button" onclick="this.closest('.edit-item-row').querySelector('.edit-custom-name').value='৩ পিস ডায়াপার প্যাড'; this.closest('.edit-item-row').querySelector('.edit-prod-price').value='150'; this.closest('.edit-item-row').querySelector('.edit-prod-size').value=''; OrderEditItems.recalcEditOrderTotal();" class="px-2 py-0.5 rounded-full bg-purple-100 hover:bg-purple-200 text-purple-800 font-semibold cursor-pointer">🧻 ৩ পিস প্যাড (৳১৫০)</button>
                             </div>
                             <input type="text" value="${initialName.replace(/"/g, '&quot;')}" aria-label="কাস্টম পণ্যের নাম" placeholder="পণ্যের নাম টাইপ করুন (যেমন: ২ পিস প্যান্ট ডায়াপার / এক্সট্রা প্যাড)" class="edit-custom-name w-full px-2.5 py-1 border border-orange-300 dark:border-orange-500 rounded-lg text-xs font-bold text-orange-950 dark:text-orange-200 bg-orange-50/40 dark:bg-slate-800 focus:bg-white dark:focus:bg-slate-900 focus:outline-none">
                         </div>

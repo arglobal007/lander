@@ -142,3 +142,12 @@ input:focus, textarea:focus, select:focus {
 button:active:not(:disabled), .action-btn:active {
   transform: scale(0.975);
 }
+
+/* 10. Landing Pages & Admin Tracking Toggle Switch Active State */
+input.tracking-toggle:checked + div {
+  background-color: #10b981 !important; /* emerald-500 */
+}
+input.tracking-toggle:checked + div::after {
+  transform: translateX(100%) !important;
+  border-color: #ffffff !important;
+}

@@ -224,6 +224,9 @@
             }
             noteEl.value = notes.join(' | ');
         }
+        if (typeof root.detectAdminMoExchange === 'function') {
+            root.detectAdminMoExchange(rawText || (noteEl ? noteEl.value : ''));
+        }
     }
 
     root.triggerAdminMoAiParse = function () {
@@ -269,6 +272,10 @@
         document.getElementById('badgeMoAiZone')?.classList.add('hidden');
         const sEl = document.getElementById('adminMoSize'); if (sEl) sEl.value = '';
         const cEl = document.getElementById('adminMoColor'); if (cEl) cEl.value = '';
+        const chk = document.getElementById('adminMoIsExchange'); if (chk) chk.checked = false;
+        document.getElementById('adminMoExchangeBadge')?.classList.add('hidden');
+        document.getElementById('adminMoExchangeNoteContainer')?.classList.add('hidden');
+        const exNote = document.getElementById('adminMoExchangeNote'); if (exNote) exNote.value = '';
     };
 
     document.addEventListener('DOMContentLoaded', function () {

@@ -19,7 +19,8 @@ if (!function_exists('lander_orders_scope')) {
         $limitedRoles = ['order_manager', 'ops_manager', 'ops_agent', 'fulfillment_agent', 'tele_sales'];
         $restricted = in_array($role, $limitedRoles, true) && !$isPartner;
 
-        $activeTenantId = !empty($adminUser['tenant_id']) ? (int)$adminUser['tenant_id'] : (function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1);
+        $switchedTenant = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 0;
+        $activeTenantId = ($switchedTenant > 0) ? $switchedTenant : (!empty($adminUser['tenant_id']) ? (int)$adminUser['tenant_id'] : 1);
 
         $scope = [
             'restricted' => $restricted,
@@ -145,6 +146,16 @@ if (!function_exists('lander_orders_collect_landing_pages')) {
         $tid = ($tenantId !== null && $tenantId > 0) ? $tenantId : (function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1);
         $tCond = ($tid === 1) ? '(lp.tenant_id = 1 OR lp.tenant_id IS NULL OR lp.tenant_id = 0)' : 'lp.tenant_id = ' . (int)$tid;
 
+        $formatTitle = static function (array $r): string {
+            $t = trim((string)($r['title'] ?? ''));
+            $fn = trim((string)($r['filename'] ?? ''));
+            if ($t === '') return $fn !== '' ? $fn : 'Landing Page';
+            if ($fn !== '' && !str_contains($t, $fn)) {
+                return "{$t} — {$fn}";
+            }
+            return $t;
+        };
+
         if ($employeeId !== null && $employeeId > 0) {
             try {
                 $e = $pdo->query("SELECT id, role_id, role_key, parent_employee_id FROM employees WHERE id = " . (int)$employeeId)->fetch(PDO::FETCH_ASSOC);
@@ -153,7 +164,7 @@ if (!function_exists('lander_orders_collect_landing_pages')) {
                 $isRestricted = ($rid !== 99 && !in_array($rk, ['owner', 'business_owner', 'super_admin', 'admin'], true));
 
                 if ($isRestricted) {
-                    $st = $pdo->prepare("SELECT lp.id, COALESCE(NULLIF(lp.title, ''), lp.filename) AS title FROM landing_page_assignments lpa INNER JOIN landing_pages lp ON lp.id = lpa.landing_page_id WHERE lpa.employee_id = ? AND {$tCond} ORDER BY title ASC");
+                    $st = $pdo->prepare("SELECT lp.id, COALESCE(NULLIF(lp.title, ''), lp.filename) AS title, lp.filename FROM landing_page_assignments lpa INNER JOIN landing_pages lp ON lp.id = lpa.landing_page_id WHERE lpa.employee_id = ? AND {$tCond} ORDER BY title ASC");
                     $st->execute([$employeeId]);
                     $rows = $st->fetchAll(PDO::FETCH_ASSOC) ?: [];
 
@@ -161,14 +172,14 @@ if (!function_exists('lander_orders_collect_landing_pages')) {
                         $st->execute([(int)$e['parent_employee_id']]);
                         $rows = $st->fetchAll(PDO::FETCH_ASSOC) ?: [];
                     }
-                    return array_map(static fn($r) => ['id' => (int)$r['id'], 'title' => $r['title'] ?? 'Landing Page'], $rows);
+                    return array_map(static fn($r) => ['id' => (int)$r['id'], 'title' => $formatTitle($r), 'filename' => $r['filename'] ?? ''], $rows);
                 }
             } catch (Throwable) {}
         }
 
-        $stmt = $pdo->prepare("SELECT lp.id, COALESCE(NULLIF(lp.title, ''), lp.filename) AS title FROM landing_pages lp WHERE {$tCond} ORDER BY title ASC");
+        $stmt = $pdo->prepare("SELECT lp.id, COALESCE(NULLIF(lp.title, ''), lp.filename) AS title, lp.filename FROM landing_pages lp WHERE {$tCond} ORDER BY title ASC");
         $stmt->execute();
-        return array_map(static fn($r) => ['id' => (int)$r['id'], 'title' => $r['title'] ?? 'Landing Page'], $stmt->fetchAll(PDO::FETCH_ASSOC) ?: []);
+        return array_map(static fn($r) => ['id' => (int)$r['id'], 'title' => $formatTitle($r), 'filename' => $r['filename'] ?? ''], $stmt->fetchAll(PDO::FETCH_ASSOC) ?: []);
     }
 }
 

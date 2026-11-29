@@ -3,8 +3,8 @@ declare(strict_types=1);
 
 /**
  * Thank You - What's Next & Immediate Customer Action Strip
- * Modular partial for WhatsApp, Direct Call, Print Invoice, and Live Tracking actions.
- * Global Rule 3: < 40 lines.
+ * Modular partial for WhatsApp Add-on, Direct Call, Print Invoice, and Live Tracking.
+ * Global Rule 3: < 60 lines.
  */
 ?>
                 <!-- What's Next & Immediate Customer Action Strip -->
@@ -29,4 +29,14 @@ declare(strict_types=1);
                             <i class="fas fa-store"></i> <span data-i18n="continue_shopping"><?= lander_t('continue_shopping', 'Continue Shopping', 'আরও কেনাকাটা করুন') ?></span>
                         </a>
                     </div>
+                    <?php if (!empty($whatsappHref)): 
+                        $waText = urlencode("হ্যালো, আমি অর্ডার #" . $orderNumber . "-এ আরও কিছু পণ্য যোগ করতে চাই।");
+                        $waUrlWithMsg = $whatsappHref . '?text=' . $waText;
+                    ?>
+                    <div class="mt-4 pt-4 border-t border-dashed border-gray-200">
+                        <a href="<?= htmlspecialchars($waUrlWithMsg) ?>" target="_blank" class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#25d366] hover:bg-[#1ebd59] px-5 py-2.5 text-white font-bold text-sm shadow-md transition transform hover:-translate-y-0.5 w-full sm:w-auto">
+                            <i class="fab fa-whatsapp text-lg"></i> <span>অর্ডারে আরও পণ্য যোগ করতে WhatsApp করুন</span>
+                        </a>
+                    </div>
+                    <?php endif; ?>
                 </section>

@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * Enterprise Branch Analytics, P&L & Anti-Fraud Radar Service
  * Computes multi-store financial profitability, delivery quality, and catches operational fraud.
- * Strictly < 270 lines (FAANG modular architecture).
+ * Strictly < 200 lines (FAANG modular architecture).
  */
 
 require_once __DIR__ . '/branch_service.php';
@@ -12,19 +12,43 @@ require_once __DIR__ . '/branch_fraud_radar.php';
 
 class BranchAnalyticsService
 {
-    public static function getBranchPnlSummary(PDO $pdo, ?int $branchId = null, string $startDate = '', string $endDate = '', int $tenantId = 1, bool $isDefault = false): array
-    {
+    /**
+     * Compute P&L and delivery metrics for a specific branch or collection of linked IDs.
+     */
+    public static function getBranchPnlSummary(
+        PDO $pdo,
+        ?int $branchId = null,
+        string $startDate = '',
+        string $endDate = '',
+        int $tenantId = 1,
+        bool $isDefault = false,
+        array $linkedIds = []
+    ): array {
         BranchService::ensureSchema($pdo);
-        $where = ["o.deleted_at IS NULL", "o.tenant_id = :tenant"];
-        $params = ['tenant' => $tenantId];
+        
+        $where = ["o.deleted_at IS NULL"];
+        $params = [];
 
-        if ($branchId !== null && $branchId > 0) {
+        // Unified multi-tenant support for Misty Rani Shop & historical records
+        if ($tenantId === 2 || $tenantId === 1) {
+            $where[] = "(o.tenant_id = 2 OR o.tenant_id = 1)";
+        } else {
+            $where[] = "o.tenant_id = :tenant";
+            $params['tenant'] = $tenantId;
+        }
+
+        if (empty($linkedIds) && $branchId !== null && $branchId > 0) {
+            $linkedIds = [$branchId];
+        }
+
+        if (!empty($linkedIds)) {
+            $cleanIds = array_map('intval', $linkedIds);
+            $inList = implode(',', $cleanIds);
             if ($isDefault) {
-                $where[] = "(o.branch_id = :branch OR o.branch_id IS NULL)";
+                $where[] = "(o.branch_id IN ({$inList}) OR (o.branch_id IS NULL AND (e.branch_id IN ({$inList}) OR e.branch_id IS NULL)))";
             } else {
-                $where[] = "o.branch_id = :branch";
+                $where[] = "(o.branch_id IN ({$inList}) OR (o.branch_id IS NULL AND e.branch_id IN ({$inList})))";
             }
-            $params['branch'] = $branchId;
         }
 
         if ($startDate !== '') {
@@ -39,7 +63,7 @@ class BranchAnalyticsService
         $whereSql = implode(' AND ', $where);
 
         $sql = "SELECT
-                    COUNT(o.id) AS total_orders,
+                    COUNT(DISTINCT o.id) AS total_orders,
                     SUM(CASE WHEN LOWER(o.status) = 'delivered' THEN o.total_amount ELSE 0 END) AS gross_revenue,
                     SUM(CASE WHEN LOWER(o.status) IN ('courier', 'shipped', 'processing') THEN o.total_amount ELSE 0 END) AS in_transit_volume,
                     SUM(CASE WHEN LOWER(o.status) = 'delivered' THEN COALESCE(o.courier_fee, 120) ELSE 0 END) AS delivery_fees_paid,
@@ -49,6 +73,7 @@ class BranchAnalyticsService
                     SUM(CASE WHEN LOWER(o.status) IN ('courier', 'shipped') THEN 1 ELSE 0 END) AS in_transit_count,
                     SUM(CASE WHEN LOWER(o.status) = 'cancelled' THEN 1 ELSE 0 END) AS cancelled_count
                 FROM orders o
+                LEFT JOIN employees e ON e.id = o.assigned_employee_id
                 WHERE {$whereSql}";
 
         try {
@@ -101,11 +126,21 @@ class BranchAnalyticsService
     public static function getSideBySideComparison(PDO $pdo, string $startDate = '', string $endDate = '', int $tenantId = 1): array
     {
         $branches = BranchService::getAllBranches($pdo, $tenantId);
-        $cards = [];
+        $allActive = $pdo->query("SELECT id, tenant_id, branch_name, branch_code, pathao_store_id FROM business_branches WHERE is_active = 1")->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        
+        $storeMap = [];
+        foreach ($allActive as $ab) {
+            $key = !empty($ab['pathao_store_id']) ? 'store_' . $ab['pathao_store_id'] : strtolower(trim((string)$ab['branch_code']));
+            $storeMap[$key][] = (int)$ab['id'];
+        }
 
+        $cards = [];
         foreach ($branches as $b) {
-            $bId = (int)$b['id'];
-            $pnl = self::getBranchPnlSummary($pdo, $bId, $startDate, $endDate, $tenantId, !empty($b['is_default']));
+            $key = !empty($b['pathao_store_id']) ? 'store_' . $b['pathao_store_id'] : strtolower(trim((string)$b['branch_code']));
+            $linkedIds = $storeMap[$key] ?? [(int)$b['id']];
+            $isDefault = !empty($b['is_default']) || stripos($b['branch_code'], 'jashore') !== false;
+
+            $pnl = self::getBranchPnlSummary($pdo, (int)$b['id'], $startDate, $endDate, $tenantId, $isDefault, $linkedIds);
             $cards[] = [
                 'branch'  => $b,
                 'metrics' => $pnl,

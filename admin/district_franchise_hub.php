@@ -253,4 +253,7 @@ require_once __DIR__ . '/includes/header.php';
 <!-- Manual Branch Creation Modal -->
 <?php require __DIR__ . '/includes/components/franchise/create_branch_modal.php'; ?>
 
+<!-- District Branch Ad Spend / Dollar Modal -->
+<?php require __DIR__ . '/includes/components/franchise/district_ad_spend_modal.php'; ?>
+
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

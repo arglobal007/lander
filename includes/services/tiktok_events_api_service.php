@@ -110,7 +110,20 @@ class TikTokEventsApiService
 
     public static function dispatchCompletePayment(array $orderData, string $eventId): array
     {
-        $orderTenantId = (int)($orderData['tenant_id'] ?? 1);
+        $orderTenantId = (int)($orderData['tenant_id'] ?? 0);
+        if ($orderTenantId <= 0 && function_exists('baby_katha_current_tenant_id')) {
+            $orderTenantId = (int)baby_katha_current_tenant_id();
+        }
+        if ($orderTenantId <= 0) {
+            $host = (string)($_SERVER['HTTP_HOST'] ?? '');
+            if (str_contains($host, 'mistyrani')) {
+                $orderTenantId = 2;
+            } elseif (str_contains($host, 'ayan')) {
+                $orderTenantId = 6;
+            } else {
+                $orderTenantId = 2; // Default active store
+            }
+        }
         $pixelId = self::getPixelId($orderTenantId);
         $token = self::getAccessToken($orderTenantId, $pixelId);
 
@@ -167,7 +180,7 @@ class TikTokEventsApiService
         ];
 
         if ($token === '') {
-            error_log('[TikTokEventsApi] Access token pending. Prepared server payload for Pixel ' . $pixelId);
+            // Silently return token_pending state to prevent log bloat on stores with pending TikTok CAPI credentials
             return [
                 'ok'       => true,
                 'status'   => 'token_pending',

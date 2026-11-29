@@ -21,8 +21,8 @@ class PathaoGeoService
         $rawCombined = trim($shippingAddress . ' ' . ($district ?? '') . ' ' . ($thana ?? ''));
         $loc = resolve_bd_location($rawCombined);
 
-        $resolvedDistrict = !empty($district) ? trim($district) : ($loc['district'] ?: 'ঢাকা');
-        $resolvedThana = !empty($thana) ? trim($thana) : ($loc['thana'] ?: 'সদর');
+        $resolvedDistrict = !empty($loc['district']) ? $loc['district'] : (!empty($district) ? trim($district) : 'ঢাকা');
+        $resolvedThana = (!empty($loc['thana']) && $loc['thana'] !== 'সদর') ? $loc['thana'] : (!empty($thana) ? trim($thana) : 'সদর');
 
         $cityId = self::resolveCityId($resolvedDistrict, $loc['district'] ?: '');
         if ($cityId <= 0) {

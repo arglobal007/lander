@@ -90,6 +90,7 @@ foreach ($ordersResult['orders'] as $order):
                         <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/80 hover:bg-indigo-100 transition cursor-pointer" title="ক্লিক করে সরাসরি কর্মী অ্যাসাইন করুন"><i class="fa-solid fa-user-plus text-[10px]"></i> অ্যাসাইন</span>
                     <?php else: ?>
                         <span class="font-extrabold text-slate-800 hover:text-indigo-600 transition cursor-pointer" title="কর্মী পরিবর্তন করতে ক্লিক করুন"><?= htmlspecialchars($assignedEmp) ?></span>
+                        <button type="button" onclick="event.stopPropagation(); window.OrdersHub?.notifyEmployeeIssue(<?= $orderId ?>)" class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 text-[10px] font-black shadow-2xs transition active:scale-95 cursor-pointer ml-1" title="কর্মীকে পার্সেল সমস্যা জানান"><i class="fa-solid fa-triangle-exclamation text-[8.5px] text-rose-600"></i>জানান</button>
                     <?php endif; ?>
                 </span>
                 <button type="button" class="btn-assign-order inline-flex items-center justify-center w-5 h-5 rounded hover:bg-indigo-50 text-slate-400 hover:text-indigo-600 transition cursor-pointer" data-action="assign" data-order-id="<?= $orderId ?>" title="কর্মী অ্যাসাইন বা পরিবর্তন করুন">

@@ -1,288 +1,254 @@
 /**
- * Enterprise A4 Flexible Multi-Layout Sticker Sheet & Dispatch Manifest Styles
- * Supports 12-Up (3x4), 15-Up (3x5), 16-Up (4x4), and Table Checklist Manifest.
- * FAANG Studio Grade (< 140 lines, Global Rule 3 compliant).
- * @version 2.5.0 (International Standard Noto Sans Bengali & Inter Typography)
+ * Enterprise A4 Multi-Layout Sticker Sheet Styles (16-Up, 12-Up, 15-Up)
+ * Segoe UI Black Ultra-Bold Typography matching physical operations.
+ * High-Density, Zero-Truncation, Structured Compartments.
+ * Strictly < 260 lines (Global Rule 3 compliant).
  */
 :root {
-    --font-body: 'Noto Sans Bengali', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    --font-num: 'Inter', Roboto, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-head: "Segoe UI Black", "Segoe UI", "Noto Sans Bengali", sans-serif;
+    --font-sub: "Segoe UI Semibold", "Segoe UI", "Hind Siliguri", sans-serif;
 }
-
 body { 
-    font-family: var(--font-body); 
-    background: #0f172a; 
-    margin: 0; 
-    padding: 0; 
+    font-family: var(--font-head); 
+    background: #f1f5f9; 
+    margin: 0; padding: 0; 
     min-height: 100vh;
     -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
 }
-
-.num-font, .font-mono { 
-    font-family: var(--font-num); 
-    font-variant-numeric: tabular-nums;
+.font-mono { 
+    font-family: "Segoe UI Black", Arial, monospace; 
     letter-spacing: -0.01em;
 }
-
-@page { size: A4 portrait; margin: 4mm 4mm 4mm 4mm; }
-
+@page { size: A4 portrait; margin: 0; }
+.html2pdf__page-break {
+    page-break-after: always !important;
+    break-after: page !important;
+    height: 0 !important;
+    line-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+}
+.sheet {
+    page-break-after: always !important;
+    break-after: page !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+}
 @media screen {
     .sheet { 
-        width: 210mm; 
-        min-height: 297mm; 
-        max-height: 297mm; 
-        margin: 20px auto; 
-        background: #ffffff; 
-        box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.45); 
-        padding: 4mm 4mm; 
-        box-sizing: border-box; 
-        overflow: hidden; 
-        border-radius: 4px;
+        width: 210mm; min-height: 297mm; max-height: 297mm; height: 297mm;
+        margin: 20px auto; background: #ffffff; 
+        box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.15), 0 0 1px 1px rgba(0, 0, 0, 0.05); 
+        padding: 4.5mm 3.5mm; box-sizing: border-box; 
+        overflow: hidden; border-radius: 6px;
     }
 }
-
 @media print {
-    body { background: white !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    html, body {
+        background: white !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 210mm !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
     .no-print { display: none !important; }
-    .sheet { width: 100% !important; height: 100% !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; border-radius: 0 !important; page-break-after: always; break-after: page; page-break-inside: avoid; break-inside: avoid; overflow: hidden; }
-    .sticker-card { break-inside: avoid; page-break-inside: avoid; }
-    .manifest-table tr { break-inside: avoid; page-break-inside: avoid; }
+    .html2pdf__page-break { display: none !important; }
+    .sheet {
+        width: 210mm !important;
+        height: 297mm !important;
+        min-height: 297mm !important;
+        max-height: 297mm !important;
+        margin: 0 auto !important;
+        padding: 4.5mm 3.5mm !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        box-sizing: border-box !important;
+        page-break-after: always !important;
+        break-after: page !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        overflow: hidden !important;
+    }
+    .sticker-card, .sticker-card-24, .sticker-card-16, .stickers-grid {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+    }
+    .manifest-table tr { break-inside: avoid !important; page-break-inside: avoid !important; }
+    .sheet:last-of-type { page-break-after: avoid !important; break-after: avoid !important; }
 }
 
-/* Base Sticker Card Styling - Ultra-Clean White Paper & Zero Toner Waste */
+/* Base Sticker Card Styling - Crisp Dark Border & Zero Toner Bleed */
 .sticker-card {
-    box-sizing: border-box;
-    position: relative;
-    background: #ffffff;
-    border: 1.2px solid #0f172a;
-    border-radius: 4px;
-    padding: 1.8mm 2.4mm 1.5mm 2.4mm;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    overflow: hidden;
+    box-sizing: border-box; position: relative; background: #ffffff;
+    border: 1.5px solid #0f172a; border-radius: 6px;
+    padding: 2mm 2.5mm 1.8mm 2.5mm;
+    display: flex; flex-direction: column; justify-content: space-between;
+    overflow: hidden; line-height: 1.15;
 }
 
-/* Header Row: Brand & Serial on Left, Clean Parcel Code on Right */
-.sticker-header-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    border-bottom: 1.2px solid #0f172a;
-    padding-bottom: 1.5px;
-    margin-bottom: 1px;
+/* Exchange Alert Banner */
+.exchange-banner {
+    background: #fef2f2; color: #b91c1c; border: 1px dashed #ef4444;
+    font-size: 8px; font-weight: 900; text-align: center;
+    padding: 1.5px 3px; border-radius: 3px; margin-bottom: 2px;
 }
-.header-left {
-    display: flex;
-    align-items: center;
-    gap: 3px;
-    min-width: 0;
+
+/* Top Crown Banner: Prominent Consignment ID (Steadfast Only) */
+.sticker-cid-banner {
+    display: flex; align-items: center; justify-content: space-between;
+    background: #0f172a; color: #ffffff; border-radius: 4px;
+    padding: 2px 5px; margin-bottom: 2px;
+}
+.cid-badge-left { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.cid-prov-label {
+    font-size: 7.5px; font-weight: 900; text-transform: uppercase;
+    background: #334155; color: #e2e8f0; padding: 1px 4px;
+    border-radius: 2.5px; letter-spacing: 0.02em; line-height: 1.1;
+}
+.cid-code-val {
+    font-size: 11.5px; font-weight: 900; color: #fef08a;
+    letter-spacing: 0.03em; line-height: 1; font-family: "Segoe UI Black", Arial, sans-serif;
 }
 .serial-tag {
-    font-size: 8px;
-    font-weight: 900;
-    color: #0f172a;
-    font-family: var(--font-num);
-    background: #f1f5f9;
-    padding: 0.5px 3px;
-    border-radius: 2px;
-    border: 1px solid #cbd5e1;
-    line-height: 1;
+    font-size: 8.5px; font-weight: 900; color: #ffffff;
+    background: #1e293b; padding: 1px 4.5px; border-radius: 2.5px; line-height: 1;
+}
+
+/* Store Brand & Customer Phone Header */
+.sticker-header-row {
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1.2px dashed #cbd5e1; padding-bottom: 2px; margin-bottom: 2px;
 }
 .shop-brand {
-    font-size: 8.5px;
-    font-weight: 900;
-    text-transform: uppercase;
-    color: #0f172a;
-    letter-spacing: -0.01em;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    font-size: 9.5px; font-weight: 900; text-transform: uppercase;
+    color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.header-right {
-    display: flex;
-    align-items: center;
-    flex-shrink: 0;
-}
-.parcel-code-badge {
-    font-size: 11px;
-    font-weight: 900;
-    color: #0f172a;
-    border: 1.5px solid #0f172a;
-    padding: 0.5px 5px;
-    border-radius: 3px;
-    background: #ffffff;
-    letter-spacing: 0.04em;
-    font-family: var(--font-num);
-    line-height: 1.1;
+.cust-phone-pill {
+    font-size: 12px; font-weight: 900; color: #047857;
+    background: #ecfdf5; border: 1.2px solid #a7f3d0;
+    padding: 1px 5px; border-radius: 3.5px;
+    letter-spacing: -0.01em; line-height: 1.1; flex-shrink: 0;
 }
 
-/* Recipient Row: Name & Phone */
-.cust-info-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 4px;
-    padding: 1px 0;
-    border-bottom: 1px solid #e2e8f0;
-    line-height: 1.15;
+/* Pathao Header Row Specific */
+.pathao-header-row { padding-bottom: 2px; margin-bottom: 2px; }
+.brand-serial-group { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.serial-tag-pathao {
+    background: #0f172a; color: #ffffff; font-size: 9.5px; font-weight: 900;
+    padding: 1.5px 5px; border-radius: 3px; line-height: 1.1;
 }
+.shop-brand-pathao {
+    font-size: 11px; font-weight: 900; color: #0f172a; text-transform: uppercase;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.pathao-phone-pill {
+    font-size: 13.5px !important; color: #047857 !important;
+    background: #ecfdf5 !important; border: 1.2px solid #6ee7b7 !important;
+}
+
+/* Recipient Info Box */
+.cust-info-box { padding: 1px 0; line-height: 1.2; }
 .cust-name-col {
-    font-size: 10.5px;
-    font-weight: 800;
-    color: #0f172a;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    font-size: 12px; font-weight: 900; color: #000000;
+    word-break: break-word; display: block; margin-bottom: 1.5px;
 }
-.cust-phone-col {
-    font-size: 11.5px;
-    font-weight: 900;
-    color: #047857;
-    font-family: var(--font-num);
-    letter-spacing: 0.02em;
-    white-space: nowrap;
-    flex-shrink: 0;
-}
-
-/* Address Row */
 .addr-row {
-    font-size: 8.5px;
-    font-weight: 600;
-    color: #334155;
-    line-height: 1.25;
-    padding: 1.5px 0;
-    border-bottom: 1px solid #e2e8f0;
-    max-height: 22px;
-    overflow: hidden;
+    font-size: 8.8px; font-weight: 600; color: #1e293b; line-height: 1.2;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    overflow: hidden; word-break: break-word;
+    font-family: var(--font-sub);
 }
 
-/* Product & COD Price */
-.product-price-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 4px;
-    padding-top: 1.5px;
-    line-height: 1.15;
-}
-.product-col {
-    font-size: 9.5px;
-    font-weight: 700;
-    color: #0f172a;
-    min-width: 0;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-.size-pill, .color-pill {
-    font-size: 8px;
-    font-weight: 800;
-    color: #475569;
-    margin-left: 2px;
-}
-.note-pill {
-    font-size: 7.5px;
-    font-weight: 700;
-    color: #b45309;
-    margin-left: 3px;
-}
-.price-col {
-    font-size: 12px;
-    font-weight: 900;
-    color: #b91c1c;
-    font-family: var(--font-num);
-    white-space: nowrap;
-    flex-shrink: 0;
+/* Special Note Warning Banner */
+.special-note-banner {
+    background: #fef3c7; color: #92400e; border: 1px dashed #f59e0b;
+    font-weight: 900; font-size: 9px; padding: 1.5px 5px; border-radius: 3px;
+    text-align: center; margin: 2px 0; word-break: break-word; line-height: 1.15;
 }
 
-/* Barcode Row */
-.barcode-row {
-    padding-top: 1px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
+/* Product & Spec Box */
+.product-spec-box {
+    background: #f8fafc; border: 1.2px solid #e2e8f0; border-radius: 4px;
+    padding: 2mm 2.2mm; margin: 1.5mm 0; display: flex; flex-direction: column; gap: 2.5px;
 }
-
-/* Barcode & Scanner */
-.barcode-svg {
-    max-height: 26px;
-    width: 100%;
-    display: block;
+.product-title-line {
+    font-size: 20px; font-weight: 900; color: #090d16; /* High Contrast Deep Black */
+    letter-spacing: -0.015em; word-break: break-word; line-height: 1.2;
 }
+.product-meta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.size-badge-pill {
+    background: #0f172a; color: #ffffff; font-size: 13.5px; font-weight: 900;
+    padding: 2px 7px; border-radius: 4px; line-height: 1.15;
+}
+.color-badge-pill {
+    background: #0284c7; color: #ffffff; font-size: 11.5px; font-weight: 900;
+    padding: 2px 6.5px; border-radius: 4px; line-height: 1.15;
+}
+.cod-price-line {
+    font-size: 15.5px; font-weight: 900; color: #dc2626; /* Punchy Red */
+    line-height: 1; margin-top: 1px;
+}
+.cod-label { font-size: 10.5px; color: #64748b; font-weight: 800; }
 
+/* Dual Scanner Row (Steadfast Only) */
+.scanner-dual-row {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 4px; padding-top: 2px; margin-top: auto; border-top: 1px dashed #cbd5e1;
+}
+.barcode-wrap { flex: 1; min-width: 0; display: flex; justify-content: center; align-items: center; }
+.barcode-svg { max-height: 24px; width: 100%; display: block; }
+.qr-wrap {
+    flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    background: #ffffff; padding: 1px; border: 1px solid #cbd5e1; border-radius: 3px;
+}
 .qr-corner {
-    width: 38px !important;
-    height: 38px !important;
-    image-rendering: -webkit-optimize-contrast;
-    image-rendering: crisp-edges;
-    image-rendering: pixelated;
-    display: block;
+    width: 34px !important; height: 34px !important;
+    image-rendering: -webkit-optimize-contrast; image-rendering: crisp-edges; display: block;
 }
 
-/* Layout 15: Exactly 3 Columns × 5 Rows = 15 Stickers per A4 sheet */
-.stickers-grid.grid-15 {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    grid-template-rows: repeat(5, 52.5mm);
-    gap: 4.5mm 4.5mm;
-    width: 100%;
+/* Pathao Handover Verification Dock */
+.pathao-handover-dock {
+    display: flex; align-items: center; justify-content: space-between;
+    background: #f1f5f9; border: 1.2px solid #cbd5e1; border-radius: 4px;
+    padding: 1.5mm 2.5mm; margin-top: auto;
 }
-.grid-15 .sticker-card {
-    height: 52.5mm;
-    padding: 2mm 2.2mm 1.6mm 2.2mm;
+.handover-left { display: flex; align-items: center; gap: 4px; }
+.order-hash-tag {
+    font-size: 10.5px; font-weight: 900; color: #0f172a;
+    background: #ffffff; border: 1px solid #94a3b8; padding: 1px 4.5px; border-radius: 3px;
 }
-.grid-15 .serial-badge { font-size: 8.5px !important; }
-.grid-15 .brand-text { font-size: 7.5px !important; }
-.grid-15 .cust-phone { font-size: 11.5px !important; }
-.grid-15 .size-badge { font-size: 7.5px !important; }
-.grid-15 .note-box { font-size: 8px; }
-.grid-15 .barcode-svg { max-height: 24px; }
-.grid-15 .qr-corner { width: 34px !important; height: 34px !important; }
-
-/* Layout 12 (3x4 = 12 stickers) - Spacious Luxury */
-.stickers-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    grid-template-rows: repeat(4, 66mm);
-    gap: 5mm 5mm;
-    width: 100%;
-}
-.stickers-grid:not(.grid-15):not(.grid-16) .sticker-card {
-    height: 66mm;
-    padding: 3mm 3.5mm 2.5mm 3.5mm;
-}
-.stickers-grid:not(.grid-15):not(.grid-16) .barcode-svg {
-    max-height: 36px;
-}
-.stickers-grid:not(.grid-15):not(.grid-16) .qr-corner {
-    width: 48px !important;
-    height: 48px !important;
+.handover-sub { font-size: 8px; font-weight: 800; color: #64748b; text-transform: uppercase; }
+.verified-badge {
+    font-size: 9px; font-weight: 900; color: #047857;
+    background: #dcfce7; border: 1px solid #86efac; padding: 1px 5px; border-radius: 3px;
 }
 
-/* Layout 16 (4x4 = 16 stickers) - Precision 4-Column Header Fit Guarantee */
+/* Layout 16 (4x4 = 16 stickers) */
 .stickers-grid.grid-16 {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    grid-template-rows: repeat(4, 66mm);
-    gap: 4.5mm 3mm;
-    width: 100%;
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(4, 66mm); gap: 4mm 3.5mm; width: 100%; height: 100%;
 }
-.grid-16 .sticker-card {
-    height: 66mm;
-    padding: 2mm 2.2mm 1.6mm 2.2mm;
-}
-.grid-16 .serial-badge { font-size: 7.5px !important; padding: 1px 3px !important; }
-.grid-16 .brand-text { font-size: 6.8px !important; letter-spacing: -0.01em; }
-.grid-16 .cust-phone { font-size: 10.5px !important; }
-.grid-16 .size-badge { font-size: 7px !important; }
-.grid-16 .note-box { font-size: 7.5px; }
-.grid-16 .barcode-svg { max-height: 24px; }
-.grid-16 .qr-corner { width: 34px !important; height: 34px !important; }
+.grid-16 .sticker-card { height: 66mm; }
 
-/* Layout 24 (3x8 = 24 stickers) - High Readability Cost-Saver Edition */
-@import url('print_stickers_24.css');
+/* Layout 12 (3x4 = 12 stickers) */
+.stickers-grid.grid-12, .stickers-grid:not(.grid-15):not(.grid-16):not(.grid-24) {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(4, 66mm); gap: 4.5mm 4.5mm; width: 100%; height: 100%;
+}
+.grid-12 .sticker-card, .stickers-grid:not(.grid-15):not(.grid-16):not(.grid-24) .sticker-card {
+    height: 66mm; padding: 2.5mm 3.5mm;
+}
+.grid-12 .product-title-line { font-size: 15px; }
+.grid-12 .cod-price-line { font-size: 18.5px; }
+
+/* Layout 15 (3x5 = 15 stickers) */
+.stickers-grid.grid-15 {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(5, 52.5mm); gap: 4mm 4.5mm; width: 100%; height: 100%;
+}
+.grid-15 .sticker-card { height: 52.5mm; }
 
 /* Manifest Checklist Table Mode */
 .manifest-table { width: 100%; border-collapse: collapse; font-size: 10px; }

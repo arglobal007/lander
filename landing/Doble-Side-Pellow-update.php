@@ -71,13 +71,13 @@ function img_url($name) {
   <?php render_tracking_codes($pdo, $current_page_filename, 'body'); ?>
 
   <!-- Top Alert Bar -->
-  <div class="bg-dark text-white text-center py-2.5 px-4 text-xs md:text-sm font-bold z-50 shadow-md"><span class="flex items-center justify-center gap-2"><i class="fa-solid fa-gift text-gold animate-bounce"></i> ধামাকা অফার: ডেলিভারি চার্জ ঢাকা 80 টাকা | ঢাকার বাইরে 120 টাকা!</span></div>
+  <div class="bg-dark text-white text-center py-2.5 px-4 text-xs md:text-sm font-bold z-50 shadow-md"><span class="flex items-center justify-center gap-2"><i class="fa-solid fa-gift text-gold animate-bounce"></i> ধামাকা অফার: সারাদেশে সম্পূর্ণ ফ্রি ডেলিভারি!</span></div>
 
   <!-- SECTION 1: HERO -->
   <section class="pt-6 pb-12 bg-white">
       <div class="max-w-3xl mx-auto px-4 sm:px-6">
           <div class="image-frame mb-8 relative">
-              <img src="<?php echo img_url('media_20260928_021138_c7602308.jpeg'); ?>" alt="প্রিমিয়াম বেবি ডাবল হেড শেপিং কোলবালিশ" class="w-full h-auto object-cover">
+              <img src="<?php echo img_url('media_20260928_021145_6c1c5bc1.jpeg'); ?>" alt="প্রিমিয়াম বেবি ডাবল হেড শেপিং কোলবালিশ" class="w-full h-auto object-cover">
               <div class="absolute top-4 right-4 bg-accent text-white px-4 py-1.5 rounded-full text-sm font-black shadow-lg animate-pulse">
                   ৪৬% ডিসকাউন্ট
               </div>
@@ -95,7 +95,7 @@ function img_url($name) {
                   দুই পাশে নরম কোলবালিশের সাপোর্ট, সুন্দর গোল মাথার শেপ এবং বাচ্চার শান্তিময় একটানা ঘুমের নিশ্চয়তা।
               </p>
 
-              <div class="bg-slate-50 border border-slate-100 rounded-[2rem] p-6 max-w-sm mx-auto mb-8"><p class="text-slate-400 line-through text-lg font-bold mb-1">রেগুলার মূল্য: ১৬৫০৳</p><div class="text-5xl font-black text-accent mb-2">৮৯০৳</div><p class="text-xs font-bold text-slate-500 uppercase tracking-widest">ক্যাশ অন ডেলিভারি</p></div>
+              <div class="bg-slate-50 border border-slate-100 rounded-[2rem] p-6 max-w-sm mx-auto mb-8"><p class="text-slate-400 line-through text-lg font-bold mb-1">রেগুলার মূল্য: ১৬৫০৳</p><div class="text-5xl font-black text-accent mb-2">৮৯০৳</div><p class="text-xs font-bold text-emerald-600 uppercase tracking-widest flex items-center justify-center gap-1"><i class="fa-solid fa-truck-fast"></i> সারাদেশে ফ্রি ডেলিভারি</p></div>
 
               <a href="#checkout" class="btn-cta inline-flex items-center justify-center gap-3 w-full sm:w-auto text-white text-xl md:text-2xl font-black px-12 py-5 rounded-full">
                   <i class="fa-solid fa-cart-shopping"></i> এখনই অর্ডার করুন
@@ -125,10 +125,8 @@ function img_url($name) {
               <div class="flex flex-wrap justify-center gap-3">
                   <?php
                   $variants = [
-                      ['img' => 'media_20260928_021138_c7602308.jpeg', 'val' => 'Sky Blue', 'label' => 'স্কাই ব্লু'],
-                      ['img' => 'media_20260928_021241_cb5ee637.jpeg', 'val' => 'Sky Blue', 'label' => 'স্কাই ব্লু'],
-                      ['img' => 'media_20260928_021151_8e956725.jpeg', 'val' => 'White', 'label' => 'সাদা / ক্রিম'],
-                      ['img' => 'media_20260928_021201_3e1e0197.jpeg', 'val' => 'White', 'label' => 'সাদা / ক্রিম'],
+                      ['img' => 'double_side_pillow_lucky_green.jpg', 'val' => 'Light Green', 'label' => 'লাইট গ্রিন (Light Green)'],
+                      ['img' => 'double_side_pillow_lucky_cream.jpg', 'val' => 'Cream / Beige', 'label' => 'বিস্কুট / ক্রিম কালার (Cream / Beige)'],
                   ];
                   foreach ($variants as $var):
                   ?>
@@ -156,7 +154,7 @@ function img_url($name) {
             
             <div class="text-center mb-6">
                 <span class="bg-brandLight text-brandDark px-4 py-1 rounded-full text-sm font-bold flex items-center justify-center gap-2 w-max mx-auto border border-green-200">
-                    <i class="fa-solid fa-truck-fast"></i> ক্যাশ অন ডেলিভারি
+                    <i class="fa-solid fa-truck-fast"></i> সারাদেশে ক্যাশ অন ফ্রি ডেলিভারি
                 </span>
             </div>
 
@@ -182,7 +180,7 @@ function img_url($name) {
   <div class="fixed bottom-0 left-0 w-full bg-white/95 backdrop-blur-md border-t border-slate-200 p-3 md:hidden flex items-center justify-between z-[100] shadow-[0_-10px_20px_rgba(0,0,0,0.05)] pb-safe">
       <div class="pl-2">
           <div class="text-2xl font-black text-accent leading-none">৮৯০৳</div>
-          <div class="text-[10px] font-bold text-slate-500 mt-1 uppercase tracking-widest">ক্যাশ অন ডেলিভারি</div>
+          <div class="text-[10px] font-bold text-emerald-600 mt-1 uppercase tracking-widest flex items-center gap-1"><i class="fa-solid fa-truck-fast"></i> ফ্রি ডেলিভারি</div>
       </div>
       <a href="#checkout" class="btn-cta text-white px-8 py-3 rounded-xl font-black text-sm">
           অর্ডার করুন

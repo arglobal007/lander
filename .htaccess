@@ -104,7 +104,8 @@ ServerSignature Off
     </IfModule>
 </FilesMatch>
 
-<FilesMatch "^(debug_|inspect_|cleanup_).*\.php$">
+# FAANG Security Shield: Block public HTTP execution of diagnostic, test, benchmark, and scratch scripts
+<FilesMatch "^(check_|scratch_|temp_|tmp_|test_|verify_|calc_|diag_|debug_|dump_|inspect_|probe_|remote_|run_batch_|worker_|reset_admin|audit_|api_test|api_audit|api_diag|batch_worker|q_test).*\.php$">
     <IfModule mod_authz_core.c>
         Require all denied
     </IfModule>
@@ -121,10 +122,10 @@ ErrorDocument 404 /404.php
 
     # ==============================================================================
     # 0) FAANG ANTI-THROTTLE & BROADBAND FLOOD SHIELD (LiteSpeed / Apache)
-    # Disables LiteSpeed Per-Client Connection Throttling so residential broadband (CGNAT)
-    # IPs and mobile multi-tab sessions are NEVER blocked or blacklisted with ERR_CONNECTION_TIMED_OUT.
+    # Disables LiteSpeed Per-Client Connection Throttling and prevents external aborts
+    # so residential broadband (CGNAT) IPs and mobile multi-tab sessions are NEVER blocked, dropped, or timed out.
     # ==============================================================================
-    RewriteRule .* - [E=nothrottle:1]
+    RewriteRule .* - [E=nothrottle:1,E=noabort:1]
 
     # 1) Allow critical system endpoints and stop processing.
     RewriteRule ^system/landing_router\.php$ - [L]
@@ -161,5 +162,11 @@ ErrorDocument 404 /404.php
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_URI} !^/(admin|employee|superadmin|assets|tracking|storage|logs|ajax|api|system|includes|core|scripts)/ [NC]
     RewriteRule ^([^/.]+)/?$ system/landing_router.php?slug=$1 [L,QSA]
+
+    # 5c) Root-level legacy landing URLs with .php extension (e.g. /ma-baby-pant-diaper.php, /misty-baby-shop-pant-diaper.php)
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_URI} !^/(admin|employee|superadmin|assets|tracking|storage|logs|ajax|api|system|includes|core|scripts)/ [NC]
+    RewriteRule ^([a-zA-Z0-9_\-]+)\.php$ system/landing_router.php?slug=$1 [L,QSA]
 </IfModule>
 

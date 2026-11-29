@@ -87,10 +87,8 @@ declare(strict_types=1);
 
                     <!-- Assigned Landing Pages Chips -->
                     <div class="pt-2 border-t border-stone-100">
-                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5">অ্যাসাইন করা পেজ:</span>
-                        <?php if (empty($landingBadges)): ?>
-                            <span class="text-xs text-slate-400 italic">কোনো ল্যান্ডিং পেজ অ্যাসাইন নেই</span>
-                        <?php else: ?>
+                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5">সেলস ফানেল ও পেজ এক্সেস:</span>
+                        <?php if (!empty($landingBadges)): ?>
                             <div class="flex flex-wrap gap-1.5">
                                 <?php foreach ($displayBadges as $badge): ?>
                                     <span class="inline-flex items-center rounded-lg bg-stone-100 px-2 py-0.5 text-[11px] font-bold text-slate-700 border border-stone-200/60 truncate max-w-[180px]">
@@ -104,6 +102,21 @@ declare(strict_types=1);
                                     </span>
                                 <?php endif; ?>
                             </div>
+                        <?php elseif (!empty($employee['fb_pages'])): ?>
+                            <div class="flex flex-wrap gap-1.5">
+                                <?php foreach (array_slice($employee['fb_pages'], 0, 2) as $fb): ?>
+                                    <span class="inline-flex items-center gap-1 rounded-lg bg-blue-50 px-2 py-0.5 text-[11px] font-bold text-blue-700 border border-blue-200 truncate max-w-[160px]">
+                                        <i class="fa-brands fa-facebook text-blue-600"></i>
+                                        <?= htmlspecialchars($fb['name'], ENT_QUOTES, 'UTF-8') ?>
+                                    </span>
+                                <?php endforeach; ?>
+                            </div>
+                        <?php elseif (!empty($employee['is_partner']) || !empty($employee['parent_employee_id'])): ?>
+                            <span class="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-800 border border-emerald-300">
+                                <i class="fa-solid fa-code-branch text-emerald-600"></i> <?= !empty($employee['is_partner']) ? 'ব্রাঞ্চ অপারেশন ও ম্যানুয়াল হাব' : 'ব্রাঞ্চ টিম অর্ডার ডেস্ক' ?>
+                            </span>
+                        <?php else: ?>
+                            <span class="text-xs text-slate-400 italic">কোনো পেজ অ্যাসাইন নেই</span>
                         <?php endif; ?>
                     </div>
 
@@ -137,7 +150,7 @@ declare(strict_types=1);
                 <th scope="col" class="px-6 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-slate-600">Employee</th>
                 <th scope="col" class="px-6 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-slate-600">Contact</th>
                 <th scope="col" class="px-6 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-slate-600">Role</th>
-                <th scope="col" class="px-6 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-slate-600">Landing Pages</th>
+                <th scope="col" class="px-6 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-slate-600">সেলস ফানেল ও পেজ এক্সেস</th>
                 <th scope="col" class="px-6 py-3.5 text-right text-xs font-bold uppercase tracking-wider text-slate-600">Actions</th>
             </tr>
             </thead>
@@ -211,9 +224,7 @@ declare(strict_types=1);
                             </div>
                         </td>
                         <td class="px-6 py-4 text-sm">
-                            <?php if (empty($landingBadges)): ?>
-                                <span class="text-xs text-slate-400">No landing pages</span>
-                            <?php else: ?>
+                            <?php if (!empty($landingBadges)): ?>
                                 <div class="flex flex-wrap gap-1.5">
                                     <?php foreach ($displayBadges as $badge): ?>
                                         <span class="inline-flex items-center rounded-lg bg-stone-100 px-2.5 py-1 text-xs font-medium text-slate-700 border border-stone-200">
@@ -226,6 +237,26 @@ declare(strict_types=1);
                                         </span>
                                     <?php endif; ?>
                                 </div>
+                            <?php elseif (!empty($employee['fb_pages'])): ?>
+                                <div class="flex flex-wrap gap-1.5">
+                                    <?php foreach (array_slice($employee['fb_pages'], 0, 3) as $fb): ?>
+                                        <span class="inline-flex items-center gap-1 rounded-lg bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700 border border-blue-200">
+                                            <i class="fa-brands fa-facebook text-blue-600"></i>
+                                            <?= htmlspecialchars($fb['name'], ENT_QUOTES, 'UTF-8') ?>
+                                        </span>
+                                    <?php endforeach; ?>
+                                    <?php if (count($employee['fb_pages']) > 3): ?>
+                                        <span class="inline-flex items-center rounded-lg bg-blue-100 px-2 py-1 text-xs font-bold text-blue-800">
+                                            +<?= count($employee['fb_pages']) - 3 ?>
+                                        </span>
+                                    <?php endif; ?>
+                                </div>
+                            <?php elseif (!empty($employee['is_partner']) || !empty($employee['parent_employee_id'])): ?>
+                                <span class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-800 border border-emerald-300">
+                                    <i class="fa-solid fa-code-branch text-emerald-600"></i> <?= !empty($employee['is_partner']) ? 'ব্রাঞ্চ অপারেশন ও ম্যানুয়াল হাব' : 'ব্রাঞ্চ টিম অর্ডার ডেস্ক' ?>
+                                </span>
+                            <?php else: ?>
+                                <span class="text-xs text-slate-400">কোনো পেজ নেই</span>
                             <?php endif; ?>
                         </td>
                         <td class="px-6 py-4 text-right text-sm">

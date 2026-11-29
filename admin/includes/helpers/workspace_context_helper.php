@@ -56,12 +56,25 @@ if (!function_exists('baby_katha_get_workspace_context')) {
             $subTitle = 'কর্মী: ' . $userName;
             $themeColor = 'sky';
         } else {
-            $tier = 'owner';
-            $tierBadge = 'মাস্টার অ্যাডমিন';
-            $tierIcon = 'fa-crown';
-            $primaryName = 'হেডকোয়ার্টার্স (HQ)';
-            $subTitle = 'সকল ব্রাঞ্চ ও কেন্দ্রীয় কমান্ড';
-            $themeColor = 'amber';
+            $curTenant = function_exists('baby_katha_current_tenant') ? baby_katha_current_tenant() : null;
+            $curTenantId = (int)($curTenant['id'] ?? (function_exists('baby_katha_current_tenant_id') ? baby_katha_current_tenant_id() : 1));
+            $curTenantName = !empty($curTenant['name']) ? (string)$curTenant['name'] : 'Store';
+
+            if ($curTenantId > 1) {
+                $tier = 'store_owner';
+                $tierBadge = 'বিজনেস ওনার';
+                $tierIcon = 'fa-store';
+                $primaryName = $curTenantName;
+                $subTitle = 'ওনার: ' . $userName;
+                $themeColor = 'orange';
+            } else {
+                $tier = 'owner';
+                $tierBadge = 'সুপার অ্যাডমিন';
+                $tierIcon = 'fa-crown';
+                $primaryName = 'সেন্ট্রাল প্ল্যাটফর্ম (HQ)';
+                $subTitle = 'সাস প্ল্যাটফর্ম ও কেন্দ্রীয় কমান্ড';
+                $themeColor = 'amber';
+            }
         }
 
         return [

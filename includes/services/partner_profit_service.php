@@ -56,7 +56,9 @@ class PartnerProfitService
             SUM(CASE WHEN LOWER(o.status) IN ('canceled', 'cancelled') THEN 1 ELSE 0 END) as cancelled_count,
             SUM(CASE WHEN LOWER(o.status) NOT IN ('delivered', 'complete', 'completed', 'returned', 'canceled', 'cancelled') THEN 1 ELSE 0 END) as pending_count,
             SUM(CASE WHEN LOWER(o.status) IN ('delivered', 'complete', 'completed') THEN o.total_amount ELSE 0 END) as delivered_revenue,
-            SUM(CASE WHEN LOWER(o.status) NOT IN ('delivered', 'complete', 'completed', 'returned', 'canceled', 'cancelled') THEN o.total_amount ELSE 0 END) as pending_revenue
+            SUM(CASE WHEN LOWER(o.status) NOT IN ('delivered', 'complete', 'completed', 'returned', 'canceled', 'cancelled') THEN o.total_amount ELSE 0 END) as pending_revenue,
+            SUM(CASE WHEN LOWER(o.status) IN ('delivered', 'complete', 'completed') THEN (CASE WHEN o.courier_fee > 0 THEN o.courier_fee WHEN (o.shipping_address LIKE '%ঢাকা%' OR o.shipping_address LIKE '%dhaka%') THEN 60.0 ELSE 120.0 END) ELSE 0 END) as courier_delivered_fee,
+            SUM(CASE WHEN LOWER(o.status) IN ('returned') THEN (CASE WHEN o.courier_fee > 0 THEN o.courier_fee WHEN (o.shipping_address LIKE '%ঢাকা%' OR o.shipping_address LIKE '%dhaka%') THEN 50.0 ELSE 100.0 END) ELSE 0 END) as courier_return_loss
         FROM orders o
         WHERE {$ordScope}
           AND o.order_date BETWEEN ? AND ?
@@ -108,18 +110,19 @@ class PartnerProfitService
             $cogs = $deliveredRev * 0.40;
         }
 
-        // 3. Courier Logistics Costs (Delivered Fee + RTO Return Penalty Loss)
-        $courierDeliveryFee = $deliveredCount * 110.0; // Average BD delivery fee
-        $courierReturnLoss  = $returnedCount * 100.0;  // Return courier penalty
+        // 3. Courier Logistics Costs (Real courier_fee from API, fallback to 110/100 if unrecorded)
+        $courierDeliveryFee = (float)($ord['courier_delivered_fee'] ?? ($deliveredCount * 110.0));
+        $courierReturnLoss  = (float)($ord['courier_return_loss'] ?? ($returnedCount * 100.0));
         $totalCourierCost   = $courierDeliveryFee + $courierReturnLoss;
 
         // 4. Partner Dedicated Ad Spend (USD & BDT)
         $adBdt = 0.0;
         $adUsd = 0.0;
         try {
+            $branchAdSql = $branchId > 0 ? " OR branch_id = {$branchId}" : "";
             $adStmt = $pdo->prepare("SELECT SUM(amount) as bdt, SUM(amount_usd) as usd 
                                      FROM ad_spend_entries 
-                                     WHERE (employee_id = ? OR employee_id IN (SELECT e_sub.id FROM employees e_sub WHERE e_sub.parent_employee_id = ?))
+                                     WHERE (employee_id = ? OR employee_id IN (SELECT e_sub.id FROM employees e_sub WHERE e_sub.parent_employee_id = ?){$branchAdSql})
                                        AND spend_date BETWEEN ? AND ?");
             $adStmt->execute([$employeeId, $employeeId, $startDate, $endDate]);
             $adRow = $adStmt->fetch(PDO::FETCH_ASSOC) ?: [];
@@ -145,15 +148,8 @@ class PartnerProfitService
         $team = self::getTeamMembers($pdo, $employeeId);
 
         $configuredSalary = 0.0;
-        foreach ($personalStaff as $ps) {
-            if (!empty($ps['is_active'])) {
-                $configuredSalary += (float)($ps['monthly_salary'] ?? 0.0);
-            }
-        }
-        foreach ($team as $m) {
-            if (!empty($m['is_active'])) {
-                $configuredSalary += (float)($m['monthly_salary'] ?? 0.0);
-            }
+        foreach (array_merge($personalStaff, $team) as $stf) {
+            if (!empty($stf['is_active'])) $configuredSalary += (float)($stf['monthly_salary'] ?? 0.0);
         }
 
         $expenseSummary = BranchExpenseService::getMonthlyExpenseSummary($pdo, $employeeId, substr($startDate, 0, 7));
@@ -162,10 +158,15 @@ class PartnerProfitService
         $loggedMisc = max(0.0, (float)($expenseSummary['total_expenses'] ?? 0.0) - ($loggedSalaries + $loggedMbBills));
 
         $effectiveSalary = max($configuredSalary, $loggedSalaries);
-        $totalBranchDeductions = $effectiveSalary + $loggedMbBills + $loggedMisc;
+        $diffDays = max(1, (int)(new DateTime($startDate))->diff(new DateTime($endDate))->days + 1);
+        $isFullMonth = ($diffDays >= 28);
+        $deductedSalary = $isFullMonth ? $effectiveSalary : round(($effectiveSalary / 30.0) * $diffDays, 2);
+        $deductedMbBills = $isFullMonth ? $loggedMbBills : round(($loggedMbBills / 30.0) * $diffDays, 2);
+        $deductedMisc = $isFullMonth ? $loggedMisc : round(($loggedMisc / 30.0) * $diffDays, 2);
+        $totalBranchDeductions = $deductedSalary + $deductedMbBills + $deductedMisc;
 
         require_once __DIR__ . '/partner_settlement_service.php';
-        $carriedDeficit = PartnerSettlementService::getPreviousMonthUnadjustedDeficit($pdo, $employeeId, substr($startDate, 0, 7));
+        $carriedDeficit = $isFullMonth ? PartnerSettlementService::getPreviousMonthUnadjustedDeficit($pdo, $employeeId, substr($startDate, 0, 7)) : 0.0;
         $totalDeductionsWithDeficit = $totalBranchDeductions + $carriedDeficit;
 
         $partnerDeficit = max(0.0, $totalDeductionsWithDeficit - $partnerGrossShare);
@@ -199,9 +200,12 @@ class PartnerProfitService
             'owner_share'             => $ownerGrossShare,
             'team_members_count'      => count($team) + count($personalStaff),
             'personal_staff_count'    => count($personalStaff),
-            'sub_staff_total_salary'  => $effectiveSalary,
-            'logged_mb_bills'         => $loggedMbBills,
-            'logged_misc_expenses'    => $loggedMisc,
+            'days_count'              => $diffDays,
+            'is_full_month'           => $isFullMonth,
+            'monthly_salary_base'     => $effectiveSalary,
+            'sub_staff_total_salary'  => $deductedSalary,
+            'logged_mb_bills'         => $deductedMbBills,
+            'logged_misc_expenses'    => $deductedMisc,
             'total_branch_deductions' => $totalBranchDeductions,
             'partner_net_payable'     => $partnerNetPayable,
             'partner_deficit'         => $partnerDeficit,

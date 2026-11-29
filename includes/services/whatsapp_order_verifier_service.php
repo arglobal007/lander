@@ -163,10 +163,14 @@ class WhatsAppOrderVerifierService
         // Send via Meta API with interactive buttons
         $dispatchRes = WhatsAppCloudService::sendInteractiveButtons($pdo, $tenantId, $targetPhone, $payload['message'], $buttons);
         $wamid = $dispatchRes['wamid'] ?? ($dispatchRes['wa_message_id'] ?? null);
+        $isSimulated = !empty($dispatchRes['simulated']);
+
+        // Do not trap simulated dispatches in 'pending_reply' without live Meta API credentials
+        $newStatus = $isSimulated ? 'unverified' : 'pending_reply';
 
         // Update order status in database
-        $upd = $pdo->prepare("UPDATE `orders` SET `wa_verification_status` = 'pending_reply', `wa_last_sent_at` = NOW(), `wa_message_id` = ? WHERE id = ?");
-        $upd->execute([$wamid, $orderId]);
+        $upd = $pdo->prepare("UPDATE `orders` SET `wa_verification_status` = ?, `wa_last_sent_at` = NOW(), `wa_message_id` = ? WHERE id = ?");
+        $upd->execute([$newStatus, $wamid, $orderId]);
 
         return [
             'ok' => true,

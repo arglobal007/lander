@@ -122,6 +122,7 @@ try {
         'created_by'             => "কর্মী: {$employeeName}",
         'assigned_employee_id'   => $employeeId,
         'branch_id'              => !empty($input['branch_id']) ? (int)$input['branch_id'] : (!empty($employee['branch_id']) ? (int)$employee['branch_id'] : null),
+        'courier_store_id'       => !empty($input['courier_store_id']) ? (int)$input['courier_store_id'] : (!empty($employee['pathao_store_id']) ? (int)$employee['pathao_store_id'] : null),
         'push_courier'           => !empty($input['push_courier']),
         'courier_provider'       => !empty($input['courier_provider']) ? trim((string)$input['courier_provider']) : null,
         'tenant_id'              => $empTenantId,

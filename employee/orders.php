@@ -33,7 +33,7 @@ $pdo = baby_katha_db();
 require_once __DIR__ . '/includes/services/employee_order_service.php';
 $orderService = new EmployeeOrderService($pdo, $employeeId);
 
-$currentStatus = strtolower(trim((string)($_GET['status'] ?? 'all')));
+$currentStatus = isset($_GET['status']) && $_GET['status'] !== '' ? strtolower(trim((string)$_GET['status'])) : 'new';
 $isToday = !empty($_GET['today']) || $currentStatus === 'today_new';
 $searchQuery = trim((string)($_GET['search'] ?? ''));
 $startDate = trim((string)($_GET['start_date'] ?? ''));

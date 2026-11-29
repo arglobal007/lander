@@ -88,6 +88,9 @@ class PartnerFinanceSchema
             if (!in_array('receipt_url', $adCols, true)) {
                 $pdo->exec("ALTER TABLE `ad_spend_entries` ADD COLUMN `receipt_url` VARCHAR(255) NULL AFTER `notes`");
             }
+            if (!in_array('branch_id', $adCols, true)) {
+                $pdo->exec("ALTER TABLE `ad_spend_entries` ADD COLUMN `branch_id` INT UNSIGNED NULL AFTER `employee_id`, ADD INDEX `idx_ad_branch` (`branch_id`)");
+            }
 
             $setCols = $pdo->query("SHOW COLUMNS FROM `partner_monthly_settlements`")->fetchAll(PDO::FETCH_COLUMN) ?: [];
             if (!in_array('payment_method', $setCols, true)) {

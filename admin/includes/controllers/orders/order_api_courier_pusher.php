@@ -145,6 +145,13 @@ final class OrderApiCourierPusher
             'item_type' => 2,
         ];
 
+        $resolvedStoreId = 0;
+        require_once dirname(__DIR__, 4) . '/includes/services/courier_dispatch_helper.php';
+        $resolvedStoreId = CourierDispatchHelper::resolveStoreId($pdo, $rawOrder, $payload);
+        if ($resolvedStoreId > 0) {
+            $orderData['store_id'] = $resolvedStoreId;
+        }
+
         $orderTenantId = !empty($rawOrder['tenant_id']) ? (int)$rawOrder['tenant_id'] : 1;
         require_once dirname(__DIR__, 2) . '/courier/CourierHelper.php';
         require_once dirname(__DIR__, 2) . '/courier/Pathao.php';
@@ -168,8 +175,12 @@ final class OrderApiCourierPusher
             CourierDispatchService::ensureSchema($pdo);
             $cid = (string)$result['consignment_id'];
             $fee = (float)($result['delivery_fee'] ?? 0);
-            $pdo->prepare("UPDATE orders SET status = 'courier', courier_provider = 'pathao', consignment_id = ?, courier_tracking_code = ?, courier_status = 'Pending', courier_fee = ?, dispatched_at = NOW() WHERE id = ?")
-                ->execute([$cid, $cid, $fee, $orderId]);
+            $storeSql = ($resolvedStoreId > 0) ? ", courier_store_id = ?" : "";
+            $updParams = [$cid, $cid, $fee];
+            if ($resolvedStoreId > 0) $updParams[] = $resolvedStoreId;
+            $updParams[] = $orderId;
+            $pdo->prepare("UPDATE orders SET status = 'courier', courier_provider = 'pathao', consignment_id = ?, courier_tracking_code = ?, courier_status = 'Pending', courier_fee = ?{$storeSql}, dispatched_at = NOW() WHERE id = ?")
+                ->execute($updParams);
             lander_orders_add_note($pdo, $scope, $currentAdmin, $orderId, 
                 "Pushed to Pathao. CID: " . $cid . " Fee: " . $fee
             );

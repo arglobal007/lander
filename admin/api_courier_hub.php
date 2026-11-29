@@ -50,13 +50,13 @@ try {
                 $payload['employee_ids'] = $teamIds;
                 if ($pBranchId > 0 && empty($payload['branch_id'])) $payload['branch_id'] = $pBranchId;
                 if ($pStoreId > 0 && empty($payload['courier_store_id'])) $payload['courier_store_id'] = $pStoreId;
-                $summary = CourierDispatchService::getHubSummary($pdo, $activeTenantId, $partnerScope);
+                $summary = CourierDispatchService::getHubSummary($pdo, $activeTenantId, $partnerScope, $payload);
                 $parcels = CourierDispatchService::listParcels($pdo, $payload);
                 $teamIn = !empty($teamIds) ? implode(',', array_map('intval', $teamIds)) : '0';
                 $pLogSql = "o.assigned_employee_id IN ({$teamIn})" . ($pBranchId > 0 ? " OR o.branch_id = {$pBranchId}" : "") . ($pStoreId > 0 ? " OR o.courier_store_id = '{$pStoreId}'" : "");
                 $logsStmt = $pdo->prepare("SELECT l.*, o.order_number, o.customer_name, o.customer_phone, o.total_amount FROM courier_dispatch_logs l JOIN orders o ON o.id = l.order_id WHERE o.tenant_id = ? AND ({$pLogSql}) ORDER BY l.id DESC LIMIT 60");
             } else {
-                $summary = CourierDispatchService::getHubSummary($pdo, $activeTenantId);
+                $summary = CourierDispatchService::getHubSummary($pdo, $activeTenantId, null, $payload);
                 $parcels = CourierDispatchService::listParcels($pdo, $payload);
                 $logsStmt = $pdo->prepare("SELECT l.*, o.order_number, o.customer_name, o.customer_phone, o.total_amount FROM courier_dispatch_logs l JOIN orders o ON o.id = l.order_id WHERE o.tenant_id = ? ORDER BY l.id DESC LIMIT 60");
             }
@@ -69,6 +69,7 @@ try {
             break;
 
         case 'push_bulk':
+            @set_time_limit(180);
             $orderIds = $parseIds();
             $provider = strtolower(trim((string)($payload['provider'] ?? 'steadfast')));
             if (empty($orderIds)) throw new RuntimeException('অন্তত একটি পার্সেল সিলেক্ট করুন।');
@@ -143,17 +144,12 @@ try {
 
         case 'mark_printed':
             $orderIds = $parseIds();
-            if ($isPartner) {
-                foreach ($orderIds as $chkId) {
-                    if (!lander_orders_order_is_accessible($partnerScope, $chkId)) {
-                        throw new RuntimeException("অর্ডার #{$chkId} অ্যাক্সেস করার অনুমতি আপনার নেই।");
-                    }
-                }
-            }
+            if ($isPartner) { foreach ($orderIds as $chkId) { if (!lander_orders_order_is_accessible($partnerScope, $chkId)) throw new RuntimeException("অর্ডার #{$chkId} অ্যাক্সেস করার অনুমতি নেই।"); } }
             if (!empty($orderIds)) {
                 CourierDispatchService::ensureSchema($pdo);
                 $ph = implode(',', array_fill(0, count($orderIds), '?'));
-                $pdo->prepare("UPDATE orders SET label_printed_at = NOW() WHERE id IN ({$ph})")->execute($orderIds);
+                $val = !empty($payload['unmark']) ? 'NULL' : 'NOW()';
+                $pdo->prepare("UPDATE orders SET label_printed_at = {$val} WHERE id IN ({$ph})")->execute($orderIds);
             }
             echo json_encode(['success' => true, 'count' => count($orderIds)]);
             break;
@@ -280,10 +276,14 @@ try {
             echo json_encode(['success' => true, 'stores' => $stores['data']['data'] ?? ($stores['data'] ?? [])]);
             break;
 
+        case 'heal_invariants':
+            require_once __DIR__ . '/../includes/services/courier_hub_health_service.php';
+            echo json_encode(CourierHubHealthService::healInvariants($pdo, $activeTenantId, $actorName), JSON_UNESCAPED_UNICODE);
+            break;
+
         case 'archive_backlog':
             require_once __DIR__ . '/../includes/services/courier_backlog_archive_service.php';
-            $cutoff = trim((string)($payload['cutoff_date'] ?? ''));
-            $scope = trim((string)($payload['scope'] ?? 'ready'));
+            $cutoff = trim((string)($payload['cutoff_date'] ?? '')); $scope = trim((string)($payload['scope'] ?? 'ready'));
             $res = ($scope === 'transit') ? CourierBacklogArchiveService::archiveStaleTransit($pdo, $activeTenantId, $cutoff ?: '2026-11-01 00:00:00', $actorName) : CourierBacklogArchiveService::archiveBacklog($pdo, $activeTenantId, $cutoff ?: '2026-11-07 00:00:00', $actorName);
             echo json_encode($res, JSON_UNESCAPED_UNICODE);
             break;

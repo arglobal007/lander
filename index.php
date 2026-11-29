@@ -23,6 +23,17 @@ if (!empty($_GET['landing_page'])) {
     exit;
 }
 
+// Enterprise SaaS Master Hub Showcase on khajurabazar.store (Zero retail products)
+$rawHost = $_SERVER['HTTP_HOST'] ?? 'khajurabazar.store';
+$currentHost = strtolower(trim(explode(':', $rawHost)[0]));
+$isMasterPlatformHost = in_array($currentHost, ['khajurabazar.store', 'www.khajurabazar.store', 'localhost', '127.0.0.1'], true)
+    || str_ends_with($currentHost, '.khajurabazar.store');
+
+if ($isMasterPlatformHost && (int)($currentTenant['id'] ?? 1) === 1) {
+    require_once __DIR__ . '/includes/components/saas_platform_landing.php';
+    exit;
+}
+
 $store = kintecay_store_info();
 $brandColor = $store['theme_color'] ?? '#E11D48';
 ?>

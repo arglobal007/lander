@@ -93,6 +93,13 @@
                 </div>
                 ${trustHtml}
                 <section class="rounded-2xl border border-slate-100 bg-slate-50 p-4 space-y-2">
+                    <div>
+                        <p class="text-xs uppercase tracking-wide text-slate-400">কার অর্ডার (অ্যাসাইনড কর্মী)</p>
+                        <div class="flex items-center justify-between gap-2 mt-0.5">
+                            <p class="text-sm font-black text-indigo-700 flex items-center gap-1.5"><i class="fa-solid fa-user-tie text-indigo-600"></i>${order.assigned_employees || 'অ্যাসাইন বাকি'}</p>
+                            ${order.assigned_employees && order.assigned_employees !== 'Direct Store' ? `<button type="button" onclick="window.OrdersHub?.notifyEmployeeIssue(${order.id})" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 text-xs font-black shadow-2xs transition active:scale-95 cursor-pointer" title="কর্মীকে পার্সেল সমস্যা জানান"><i class="fa-solid fa-triangle-exclamation text-rose-600"></i>সমস্যা জানান</button>` : ''}
+                        </div>
+                    </div>
                     <div><p class="text-xs uppercase tracking-wide text-slate-400">Order Date</p><p class="text-sm font-semibold text-slate-800 flex items-center gap-1.5"><i class="fa-regular fa-calendar-days text-indigo-500"></i>${order.order_date || '—'}</p></div>
                     <div><p class="text-xs uppercase tracking-wide text-slate-400">Shipping Address</p><p class="text-sm text-slate-700 whitespace-pre-line">${order.shipping_address || '—'}</p></div>
                     <div><p class="text-xs uppercase tracking-wide text-slate-400">Total Amount</p><p class="text-lg font-semibold text-slate-900">${order.total_amount || ''}</p></div>

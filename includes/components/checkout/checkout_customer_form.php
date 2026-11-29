@@ -41,5 +41,27 @@ declare(strict_types=1);
                 <p class="mt-1 text-xs text-[var(--error-color)]"><?php echo htmlspecialchars($errors['address']); ?></p>
             <?php endif; ?>
         </div>
+
+        <?php if (!$isFreeDelivery && !empty($deliveryOptions)): ?>
+        <div class="pt-1" id="customer-form-delivery-area">
+            <label class="block font-bold text-gray-700 text-xs sm:text-sm mb-1.5">
+                <i class="fa-solid fa-location-dot text-[var(--primary-color)] mr-1"></i> ডেলিভারি এলাকা নির্ধারণ করুন <span class="text-red-500">*</span>
+            </label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
+                <?php foreach ($deliveryOptions as $key => $option): ?>
+                <label class="flex items-center justify-between p-3 border-2 rounded-xl cursor-pointer transition-all duration-150 hover:bg-orange-50/60 hover:border-[var(--primary-color)] has-[:checked]:bg-orange-50 has-[:checked]:border-[var(--primary-color)] has-[:checked]:ring-1 has-[:checked]:ring-[var(--primary-color)]">
+                    <div class="flex items-center gap-2.5">
+                        <input type="radio" name="delivery_area" value="<?php echo htmlspecialchars(number_format($option['charge'], 2, '.', '')); ?>" data-option-key="<?php echo $key; ?>"
+                               class="h-4 w-4 text-[var(--primary-color)] border-gray-300 focus:ring-[var(--primary-color)]" <?php echo $defaultShippingOption === $key ? 'checked' : ''; ?>>
+                        <span class="font-bold text-xs sm:text-sm text-gray-800"><?php echo htmlspecialchars($option['label']); ?></span>
+                    </div>
+                    <span class="font-extrabold text-xs sm:text-sm text-gray-900 bg-white px-2.5 py-1 rounded-lg border border-gray-200 shadow-xs">
+                        <?php echo $option['charge'] > 0 ? '৳' . number_format($option['charge'], 0) : 'ফ্রি'; ?>
+                    </span>
+                </label>
+                <?php endforeach; ?>
+            </div>
+        </div>
+        <?php endif; ?>
     </div>
 </div>

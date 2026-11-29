@@ -61,12 +61,13 @@ require_once __DIR__ . '/includes/components/landing_pages_modals.php';
         csrfToken: <?php echo json_encode($lpCsrfToken); ?>
     };
 </script>
-<script src="<?php echo rtrim(BASE_URL, '/'); ?>/admin/assets/js/modules/admin_landing_pages_rename.js?v=<?php echo file_exists(__DIR__ . '/assets/js/modules/admin_landing_pages_rename.js') ? filemtime(__DIR__ . '/assets/js/modules/admin_landing_pages_rename.js') : time(); ?>"></script>
-<script src="<?php echo rtrim(BASE_URL, '/'); ?>/admin/assets/js/admin_landing_pages.js?v=<?php echo file_exists(__DIR__ . '/assets/js/admin_landing_pages.js') ? filemtime(__DIR__ . '/assets/js/admin_landing_pages.js') : time(); ?>"></script>
-<script src="<?php echo rtrim(BASE_URL, '/'); ?>/admin/assets/js/modules/admin_landing_pages_staff_sync.js?v=<?php echo file_exists(__DIR__ . '/assets/js/modules/admin_landing_pages_staff_sync.js') ? filemtime(__DIR__ . '/assets/js/modules/admin_landing_pages_staff_sync.js') : time(); ?>"></script>
-<script src="<?php echo rtrim(BASE_URL, '/'); ?>/admin/assets/js/modules/admin_landing_pages_staff.js?v=<?php echo file_exists(__DIR__ . '/assets/js/modules/admin_landing_pages_staff.js') ? filemtime(__DIR__ . '/assets/js/modules/admin_landing_pages_staff.js') : time(); ?>"></script>
-<script src="<?php echo rtrim(BASE_URL, '/'); ?>/admin/assets/js/modules/admin_landing_pages_tracking_sync.js?v=<?php echo file_exists(__DIR__ . '/assets/js/modules/admin_landing_pages_tracking_sync.js') ? filemtime(__DIR__ . '/assets/js/modules/admin_landing_pages_tracking_sync.js') : time(); ?>"></script>
-<script src="<?php echo rtrim(BASE_URL, '/'); ?>/admin/assets/js/modules/admin_landing_pages_tracking.js?v=<?php echo file_exists(__DIR__ . '/assets/js/modules/admin_landing_pages_tracking.js') ? filemtime(__DIR__ . '/assets/js/modules/admin_landing_pages_tracking.js') : time(); ?>"></script>
+<?php $lpAssetVer = '3.999.91_' . (file_exists(__DIR__ . '/assets/js/modules/admin_landing_pages_tracking.js') ? filemtime(__DIR__ . '/assets/js/modules/admin_landing_pages_tracking.js') : time()); ?>
+<script src="<?php echo rtrim(BASE_URL, '/'); ?>/admin/assets/js/modules/admin_landing_pages_rename.js?v=<?php echo $lpAssetVer; ?>"></script>
+<script src="<?php echo rtrim(BASE_URL, '/'); ?>/admin/assets/js/admin_landing_pages.js?v=<?php echo $lpAssetVer; ?>"></script>
+<script src="<?php echo rtrim(BASE_URL, '/'); ?>/admin/assets/js/modules/admin_landing_pages_staff_sync.js?v=<?php echo $lpAssetVer; ?>"></script>
+<script src="<?php echo rtrim(BASE_URL, '/'); ?>/admin/assets/js/modules/admin_landing_pages_staff.js?v=<?php echo $lpAssetVer; ?>"></script>
+<script src="<?php echo rtrim(BASE_URL, '/'); ?>/admin/assets/js/modules/admin_landing_pages_tracking_sync.js?v=<?php echo $lpAssetVer; ?>"></script>
+<script src="<?php echo rtrim(BASE_URL, '/'); ?>/admin/assets/js/modules/admin_landing_pages_tracking.js?v=<?php echo $lpAssetVer; ?>"></script>
 
 <?php
 require_once __DIR__ . '/includes/footer.php';

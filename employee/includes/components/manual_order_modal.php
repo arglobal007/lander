@@ -151,7 +151,7 @@ $allDistricts = !empty($allDistrictsThanas) ? array_keys($allDistrictsThanas) : 
                     <select id="moFbPage" name="fb_page_id" class="w-full px-3 py-2 border border-gray-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-orange-400">
                         <option value="0">ডিফল্ট / নেই</option>
                         <?php foreach ($empFbPages as $fbp): ?>
-                        <option value="<?= (int)$fbp['id'] ?>" <?= count($empFbPages) === 1 ? 'selected' : '' ?>><?= htmlspecialchars($fbp['name'] ?? 'FB Page') ?></option>
+                        <option value="<?= (int)$fbp['id'] ?>" <?= (count($empFbPages) === 1 || !empty($fbp['is_assigned'])) ? 'selected' : '' ?>><?= (!empty($fbp['is_assigned']) ? '⭐ ' : '') . htmlspecialchars($fbp['name'] ?? 'FB Page') ?></option>
                         <?php endforeach; ?>
                     </select>
                 </div>
@@ -217,8 +217,14 @@ $allDistricts = !empty($allDistrictsThanas) ? array_keys($allDistrictsThanas) : 
         <!-- Footer Bar with Live Total & Submit -->
         <div class="px-5 py-3.5 bg-gray-50 dark:bg-slate-900 border-t border-gray-200 dark:border-slate-800 flex items-center justify-between gap-3 shrink-0">
             <div>
-                <span class="text-[11px] text-gray-500 dark:text-gray-400 block">সর্বমোট প্রদেয় বিল (COD):</span>
-                <strong id="moTotalDisplay" class="text-lg font-extrabold text-orange-600 dark:text-orange-400">৳০</strong>
+                <label for="moTotalInput" class="text-[11px] font-bold text-gray-600 dark:text-gray-400 block mb-0.5">
+                    সর্বমোট প্রদেয় COD: <span class="text-[10px] text-orange-600 dark:text-orange-400 font-extrabold bg-orange-100 dark:bg-slate-800 px-1 py-0.2 rounded">✏️ এডিটেবল</span>
+                </label>
+                <div class="flex items-center gap-1">
+                    <span class="text-base font-black text-orange-600 dark:text-orange-400">৳</span>
+                    <input type="number" id="moTotalInput" min="0" step="1" oninput="onManualTotalInput(this.value)" placeholder="0" aria-label="সর্বমোট COD টাকা" class="w-28 px-2.5 py-1 text-base font-black font-mono text-orange-600 dark:text-orange-400 bg-white dark:bg-slate-800 border-2 border-orange-400 dark:border-orange-500 rounded-xl focus:ring-2 focus:ring-orange-500 focus:outline-none text-right shadow-2xs">
+                    <strong id="moTotalDisplay" class="hidden">৳০</strong>
+                </div>
             </div>
             <div class="flex items-center gap-2">
                 <button type="button" onclick="closeManualOrderModal()" class="px-4 py-2.5 rounded-xl border border-gray-300 dark:border-slate-700 text-gray-700 dark:text-gray-300 font-semibold text-xs hover:bg-gray-100 dark:hover:bg-slate-800 transition" data-i18n="cancel">

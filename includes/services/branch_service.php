@@ -246,8 +246,30 @@ class BranchService
                 $upd = $pdo->prepare("UPDATE `employees` SET `branch_id` = ?, `pathao_store_id` = ?, `is_partner` = 1, `profit_share_pct` = ? WHERE `id` = ?");
                 $upd->execute([$newBranchId, $storeId, $sharePct, $partnerId]);
 
+                // Auto-sync branch and pathao store to all sub-staff under this partner
+                try {
+                    $pdo->prepare("UPDATE `employees` SET `branch_id` = ?, `pathao_store_id` = ? WHERE `parent_employee_id` = ?")
+                        ->execute([$newBranchId, $storeId, $partnerId]);
+                } catch (Throwable) {}
+
                 require_once __DIR__ . '/partner_deal_service.php';
                 PartnerDealService::recordNewDeal($pdo, $partnerId, $sharePct, date('Y-m-d'), "Initial deal for {$name}", 'SuperAdmin', $tenantId);
+            } elseif (!empty($data['new_partner_name']) && !empty($data['new_partner_phone'])) {
+                // Instant Onboarding for brand new partner
+                try {
+                    require_once __DIR__ . '/district_partner_onboarding_service.php';
+                    $onRes = DistrictPartnerOnboardingService::onboardNewPartner($pdo, $newBranchId, [
+                        'name'             => trim((string)$data['new_partner_name']),
+                        'phone'            => trim((string)$data['new_partner_phone']),
+                        'password'         => trim((string)($data['new_partner_password'] ?? '')),
+                        'profit_share_pct' => $sharePct,
+                        'pathao_store_id'  => $storeId,
+                    ], $tenantId);
+                    if (!empty($onRes['partner_id'])) {
+                        $pdo->prepare("UPDATE `business_branches` SET `partner_employee_id` = ? WHERE `id` = ?")
+                            ->execute([(int)$onRes['partner_id'], $newBranchId]);
+                    }
+                } catch (Throwable) {}
             }
 
             return ['success' => true, 'id' => $newBranchId, 'message' => "✓ নতুন ব্রাঞ্চ '{$name}' সফলভাবে তৈরি হয়েছে!"];

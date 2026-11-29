@@ -33,7 +33,7 @@ if (empty($hubRows)): ?>
         $prov = strtolower(trim((string)($p['courier_provider'] ?? '')));
         $status = strtolower(trim((string)($p['status'] ?? '')));
         $isConf = ($status === 'processing' || $status === 'confirmed');
-        $printed = !empty($p['label_printed_at']);
+        $printed = ($cid !== '' && !empty($p['label_printed_at']));
         $branchName = !empty($p['branch_name']) ? htmlspecialchars((string)$p['branch_name']) : '';
         $empName = !empty($p['assigned_employee_name']) ? htmlspecialchars((string)$p['assigned_employee_name']) : '';
         $chanTitle = !empty($p['channel_title']) ? htmlspecialchars((string)$p['channel_title']) : '';
@@ -58,8 +58,11 @@ if (empty($hubRows)): ?>
                 <?php if ($branchName !== ''): ?>
                     <span class="inline-block px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 text-[10px] font-bold border border-amber-200 ml-1" title="ওয়্যারহাউস/স্টোর"><?= $branchName ?></span>
                 <?php endif; ?>
-                <?php if ($empName !== ''): ?>
-                    <span class="inline-block px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-800 text-[10px] font-bold border border-indigo-200 ml-1" title="অ্যাসাইনড এমপ্লয়ি"><i class="fa-solid fa-user-tie text-[9px] mr-0.5 text-indigo-600"></i><?= $empName ?></span>
+                <?php if ($empName !== '' && $empName !== 'আনঅ্যাসাইনড'): ?>
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-900 text-[10.5px] font-black border border-indigo-300 ml-1 shadow-2xs" title="কার অর্ডার: <?= $empName ?>"><i class="fa-solid fa-user-tie text-[9px] text-indigo-700"></i>কর্মী: <?= $empName ?></span>
+                    <button type="button" onclick="event.stopPropagation(); (window.OrdersHub || window.CourierHub)?.notifyEmployeeIssue(<?= htmlspecialchars(json_encode($p, JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8') ?>)" class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 text-[9.5px] font-black shadow-2xs ml-1 cursor-pointer transition active:scale-95" title="কর্মীকে পার্সেল সমস্যা জানান"><i class="fa-solid fa-triangle-exclamation text-[8.5px] text-rose-600"></i>জানান</button>
+                <?php else: ?>
+                    <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 text-[10px] font-bold border border-slate-200 ml-1" title="কর্মী আনঅ্যাসাইনড"><i class="fa-solid fa-user-slash text-[9px] text-slate-400"></i>আনঅ্যাসাইনড</span>
                 <?php endif; ?>
                 <?php if ($chanTitle !== ''): ?>
                     <span class="inline-block px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 text-[10px] font-bold border border-emerald-200 ml-1" title="অর্ডার সোর্স"><i class="fa-solid fa-bullhorn text-[9px] mr-0.5 text-emerald-600"></i><?= $chanTitle ?></span>

@@ -1,26 +1,21 @@
 /**
  * Admin Landing Pages - Multi-Pixel Tracking Controller Module
  * Handles opening modal, filtering, and assigning tracking profiles to landing pages.
+ * Supports both Native DOM loads and Turbo SPA navigation via resilient event delegation.
  *
  * FAANG Modular Architecture - khajurabazar.store
- * @version 3.779.0
+ * @version 3.999.91
  */
 
-document.addEventListener('DOMContentLoaded', () => {
-    const modal = document.getElementById('assignTrackingModal');
-    if (!modal) return;
+(function (window, document) {
+    'use strict';
 
-    const filenameInput = document.getElementById('assignTrackingFilename');
-    const targetTitle = document.getElementById('assignTrackingTargetTitle');
-    const selectedCountLabel = document.getElementById('assignTrackingSelectedCount');
-    const searchInput = document.getElementById('trackingSearchInput');
-    const btnSelectAll = document.getElementById('btnSelectAllTracking');
-    const btnDeselectAll = document.getElementById('btnDeselectAllTracking');
-    const btnClose = document.getElementById('closeAssignTrackingModal');
-    const btnCancel = document.getElementById('cancelAssignTracking');
-    const btnSave = document.getElementById('saveAssignTracking');
-    const checkboxItems = document.querySelectorAll('.tracking-checkbox-item');
-    const checkboxes = document.querySelectorAll('.tracking-profile-checkbox');
+    if (window.__adminLandingPagesTrackingBound) return;
+    window.__adminLandingPagesTrackingBound = true;
+
+    function getModal() {
+        return document.getElementById('assignTrackingModal');
+    }
 
     function notify(msg, type = 'success') {
         if (typeof window.showLandingToast === 'function') {
@@ -40,14 +35,25 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function updateCounter() {
-        const checkedCount = document.querySelectorAll('.tracking-profile-checkbox:checked').length;
+        const modal = getModal();
+        if (!modal) return;
+        const selectedCountLabel = modal.querySelector('#assignTrackingSelectedCount');
+        const checkedCount = modal.querySelectorAll('.tracking-profile-checkbox:checked').length;
         if (selectedCountLabel) {
             selectedCountLabel.textContent = `${checkedCount}টি নির্বাচিত`;
         }
     }
 
     function openModal(filename, assignedIds = []) {
+        const modal = getModal();
         if (!modal) return;
+
+        const filenameInput = modal.querySelector('#assignTrackingFilename');
+        const targetTitle = modal.querySelector('#assignTrackingTargetTitle');
+        const searchInput = modal.querySelector('#trackingSearchInput');
+        const checkboxItems = modal.querySelectorAll('.tracking-checkbox-item');
+        const checkboxes = modal.querySelectorAll('.tracking-profile-checkbox');
+
         if (filenameInput) filenameInput.value = filename;
         if (targetTitle) targetTitle.textContent = filename;
         if (searchInput) searchInput.value = '';
@@ -64,76 +70,110 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function closeModal() {
-        if (!modal) return;
-        modal.classList.add('hidden');
+        const modal = getModal();
+        if (modal) modal.classList.add('hidden');
     }
 
+    // Delegated Global Click Dispatcher
     document.addEventListener('click', (e) => {
+        // 1. Open Tracking Modal Trigger
         const btn = e.target.closest('.assign-tracking-btn');
-        if (!btn) return;
-        const filename = btn.dataset.filename || '';
-        let assignedIds = [];
-        try {
-            assignedIds = JSON.parse(btn.dataset.assignedIds || '[]');
-        } catch (err) {
-            assignedIds = [];
+        if (btn) {
+            const filename = btn.dataset.filename || '';
+            let assignedIds = [];
+            try {
+                assignedIds = JSON.parse(btn.dataset.assignedIds || '[]');
+            } catch (err) {
+                assignedIds = [];
+            }
+            openModal(filename, assignedIds);
+            return;
         }
-        openModal(filename, assignedIds);
-    });
 
-    checkboxes.forEach(cb => {
-        cb.addEventListener('change', updateCounter);
-    });
-
-    searchInput?.addEventListener('input', (e) => {
-        const query = (e.target.value || '').toLowerCase().trim();
-        checkboxItems.forEach(item => {
-            const name = item.dataset.tpName || '';
-            const pixel = item.dataset.tpPixel || '';
-            if (!query || name.includes(query) || pixel.includes(query)) {
-                item.classList.remove('hidden');
-            } else {
-                item.classList.add('hidden');
-            }
-        });
-    });
-
-    btnSelectAll?.addEventListener('click', () => {
-        checkboxItems.forEach(item => {
-            if (!item.classList.contains('hidden')) {
-                const cb = item.querySelector('.tracking-profile-checkbox');
-                if (cb) cb.checked = true;
-            }
-        });
-        updateCounter();
-    });
-
-    btnDeselectAll?.addEventListener('click', () => {
-        checkboxItems.forEach(item => {
-            if (!item.classList.contains('hidden')) {
-                const cb = item.querySelector('.tracking-profile-checkbox');
-                if (cb) cb.checked = false;
-            }
-        });
-        updateCounter();
-    });
-
-    btnClose?.addEventListener('click', closeModal);
-    btnCancel?.addEventListener('click', closeModal);
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+        // 2. Close Modal Buttons
+        if (e.target.closest('#closeAssignTrackingModal') || e.target.closest('#cancelAssignTracking')) {
             closeModal();
+            return;
+        }
+
+        // 3. Select All Tracking Profiles
+        if (e.target.closest('#btnSelectAllTracking')) {
+            const modal = getModal();
+            if (!modal) return;
+            modal.querySelectorAll('.tracking-checkbox-item:not(.hidden) .tracking-profile-checkbox').forEach(cb => {
+                cb.checked = true;
+            });
+            updateCounter();
+            return;
+        }
+
+        // 4. Deselect All Tracking Profiles
+        if (e.target.closest('#btnDeselectAllTracking')) {
+            const modal = getModal();
+            if (!modal) return;
+            modal.querySelectorAll('.tracking-checkbox-item:not(.hidden) .tracking-profile-checkbox').forEach(cb => {
+                cb.checked = false;
+            });
+            updateCounter();
+            return;
+        }
+
+        // 5. Save Tracking Profiles
+        const saveBtn = e.target.closest('#saveAssignTracking');
+        if (saveBtn) {
+            const modal = getModal();
+            if (!modal) return;
+            const filenameInput = modal.querySelector('#assignTrackingFilename');
+            const filename = filenameInput?.value || '';
+            if (!filename) return;
+
+            const selectedIds = Array.from(modal.querySelectorAll('.tracking-profile-checkbox:checked'))
+                .map(cb => parseInt(cb.value, 10))
+                .filter(id => id > 0);
+
+            window.AdminLandingPagesTrackingSync?.saveAssignments({
+                filename,
+                selectedIds,
+                btnSave: saveBtn,
+                closeModal,
+                notify
+            });
         }
     });
 
-    btnSave?.addEventListener('click', () => {
-        const filename = filenameInput?.value || '';
-        if (!filename) return;
-
-        const selectedIds = Array.from(document.querySelectorAll('.tracking-profile-checkbox:checked'))
-            .map(cb => parseInt(cb.value, 10))
-            .filter(id => id > 0);
-
-        window.AdminLandingPagesTrackingSync?.saveAssignments({ filename, selectedIds, btnSave, closeModal, notify });
+    // Delegated Change Dispatcher for Checkboxes
+    document.addEventListener('change', (e) => {
+        if (e.target.matches('.tracking-profile-checkbox')) {
+            updateCounter();
+        }
     });
-});
+
+    // Delegated Live Search Filter
+    document.addEventListener('input', (e) => {
+        if (e.target.id === 'trackingSearchInput') {
+            const modal = getModal();
+            if (!modal) return;
+            const query = (e.target.value || '').toLowerCase().trim();
+            modal.querySelectorAll('.tracking-checkbox-item').forEach(item => {
+                const name = item.dataset.tpName || '';
+                const pixel = item.dataset.tpPixel || '';
+                if (!query || name.includes(query) || pixel.includes(query)) {
+                    item.classList.remove('hidden');
+                } else {
+                    item.classList.add('hidden');
+                }
+            });
+        }
+    });
+
+    // Escape Key Handler
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            const modal = getModal();
+            if (modal && !modal.classList.contains('hidden')) {
+                closeModal();
+            }
+        }
+    });
+
+})(window, document);

@@ -150,7 +150,8 @@ $formatCurrency = static fn (float $amount): string => '৳' . number_format($am
 
 $orderTenantId = (int)($order['tenant_id'] ?? ($orderData['tenant_id'] ?? (function_exists('baby_katha_current_tenant_id') ? baby_katha_current_tenant_id() : 1)));
 $assignedEmployeeId = !empty($order['assigned_employee_id']) ? (int)$order['assigned_employee_id'] : (!empty($orderData['assigned_employee_id']) ? (int)$orderData['assigned_employee_id'] : null);
-$contacts = ThankYouThemeHelper::resolveTenantContacts($pdo, $orderTenantId, $assignedEmployeeId);
+$sourceFilename = basename((string)($orderConfirmation['source_filename'] ?? $orderData['source_filename'] ?? ''));
+$contacts = ThankYouThemeHelper::resolveTenantContacts($pdo, $orderTenantId, $assignedEmployeeId, $sourceFilename);
 $supportPhoneRaw = $contacts['phone'];
 $supportWhatsappRaw = $contacts['whatsapp'];
 $tenantBrandName = $contacts['brand_name'];

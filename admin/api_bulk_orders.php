@@ -53,7 +53,7 @@ $actor = $isEmployeeActor ? [
     'type'      => 'admin',
     'id'        => (int)$adminId,
     'name'      => (string)($adminUser['name'] ?? $_SESSION['admin_username'] ?? 'Admin'),
-    'tenant_id' => (int)($adminUser['tenant_id'] ?? (function_exists('baby_katha_current_tenant_id') ? baby_katha_current_tenant_id() : 1)),
+    'tenant_id' => function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : (int)($adminUser['tenant_id'] ?? 1),
 ];
 
 $action = trim((string)($payload['action'] ?? $_GET['action'] ?? ''));
@@ -84,6 +84,29 @@ try {
         exit;
     }
 
+    if ($action === 'ai_parse') {
+        $text = (string)($payload['text'] ?? '');
+        if (trim($text) === '') {
+            echo json_encode(['success' => false, 'message' => 'পেস্ট বক্সে কোনো লেখা পাওয়া যায়নি।'], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+        require_once __DIR__ . '/../includes/services/ai_order_intelligence_service.php';
+        $res = AiOrderIntelligenceService::parseRawOrdersWithAi($text);
+        if (!$res['ok']) {
+            echo json_encode(['success' => false, 'message' => $res['error'] ?? 'এআই পার্সিং ব্যর্থ হয়েছে।'], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+        $opts = BulkOrderService::getOptions($pdo, $scopedEmployeeId, (int)($actor['tenant_id'] ?? 1));
+        echo json_encode([
+            'success'  => true,
+            'provider' => $res['provider'],
+            'model'    => $res['model'],
+            'rows'     => $res['orders'],
+            'options'  => $opts,
+        ], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+        exit;
+    }
+
     if ($action === 'import') {
         $rows = is_array($payload['rows'] ?? null) ? $payload['rows'] : [];
         $batchConfig = is_array($payload['batch'] ?? null) ? $payload['batch'] : [];
@@ -93,7 +116,7 @@ try {
             exit;
         }
 
-        $batchConfig['tenant_id'] = $actor['tenant_id'] ?? 1;
+        $batchConfig['tenant_id'] = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : ($actor['tenant_id'] ?? 1);
 
         // Role & Landing Page Scoping
         if ($scopedEmployeeId !== null) {
@@ -128,6 +151,12 @@ try {
         }
 
         $importResult = BulkOrderService::importBatch($pdo, $rows, $batchConfig, $actor);
+        if (!empty($importResult['success'])) {
+            try {
+                require_once __DIR__ . '/../includes/services/courier_hub_snapshot_service.php';
+                CourierHubSnapshotService::prewarm($pdo, (int)($actor['tenant_id'] ?? 1));
+            } catch (Throwable) {}
+        }
         echo json_encode($importResult, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
         exit;
     }

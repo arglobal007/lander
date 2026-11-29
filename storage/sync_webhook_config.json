@@ -9,9 +9,9 @@
         "order.courier_dispatched"
     ],
     "timeout_ms": 3000,
-    "last_dispatched_at": "2026-11-07 04:18:14",
+    "last_dispatched_at": "2026-11-28 18:14:44",
     "last_status_code": 200,
-    "last_latency_ms": 1783.74,
+    "last_latency_ms": 589.19,
     "last_error": null,
     "retry_on_failure": false
 }

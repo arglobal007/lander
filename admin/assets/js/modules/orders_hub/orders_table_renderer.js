@@ -72,7 +72,7 @@
                 const isDirect = !order.assigned_employees || order.assigned_employees.trim() === 'Direct Store';
                 empField.innerHTML = isDirect
                     ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/80 hover:bg-indigo-100 transition cursor-pointer" title="ক্লিক করে সরাসরি কর্মী অ্যাসাইন করুন"><i class="fa-solid fa-user-plus text-[10px]"></i> অ্যাসাইন</span>'
-                    : `<span class="font-extrabold text-slate-800 hover:text-indigo-600 transition cursor-pointer" title="কর্মী পরিবর্তন করতে ক্লিক করুন">${order.assigned_employees}</span>`;
+                    : `<div class="flex items-center gap-1"><span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-900 font-extrabold text-xs hover:bg-indigo-100 transition cursor-pointer" title="কর্মী পরিবর্তন করতে ক্লিক করুন"><i class="fa-solid fa-user-tie text-[10px] text-indigo-600"></i> ${order.assigned_employees}</span><button type="button" onclick="event.stopPropagation(); window.OrdersHub?.notifyEmployeeIssue(${order.id})" class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 text-[10px] font-black shadow-2xs transition active:scale-95 cursor-pointer" title="কর্মীকে পার্সেল সমস্যা জানান"><i class="fa-solid fa-triangle-exclamation text-[9px] text-rose-600"></i>জানান</button></div>`;
                 empField.onclick = (e) => { e.stopPropagation(); window.OrdersHub.AssignmentManager?.openModal(order.id); };
             }
 
@@ -208,7 +208,7 @@
                             <p class="text-xs text-slate-600 mb-3">
                                 তবে অর্ডার <strong>#${ct.order_number || ''}</strong> আপনার <span class="font-bold text-orange-600">${ct.tenant_name || 'অন্য'}</span> স্টোরে রয়েছে!
                             </p>
-                            <a href="superadmin/switch_tenant.php?tenant_id=${ct.tenant_id}&redirect=admin/orders.php?search=${encodeURIComponent(ct.order_number || '')}" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold shadow-xs transition">
+                            <a href="/superadmin/switch_tenant.php?tenant_id=${ct.tenant_id}&redirect=admin/orders.php?search=${encodeURIComponent(ct.order_number || '')}" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold shadow-xs transition">
                                 <span>${ct.tenant_name}-এ স্যুইচ করুন</span>
                                 <i class="fa-solid fa-arrow-right text-[10px]"></i>
                             </a>

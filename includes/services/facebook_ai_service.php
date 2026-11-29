@@ -7,43 +7,12 @@
  */
 
 class FacebookAiService {
-    private static function getApiKey(): ?string {
-        if (!empty($_ENV['GEMINI_API_KEY'])) return $_ENV['GEMINI_API_KEY'];
-        if (!empty(getenv('GEMINI_API_KEY'))) return getenv('GEMINI_API_KEY');
-        return null;
-    }
-
     public static function callGemini(string $prompt, string $systemInstruction = '', string $model = 'gemini-1.5-flash', float $temperature = 0.5): array {
-        $apiKey = self::getApiKey();
-        if (!$apiKey) return ['ok' => false, 'error' => 'GEMINI_API_KEY কনফিগার করা নেই।'];
-
-        $model = trim($model) ?: 'gemini-1.5-flash';
-        $url = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key=" . urlencode($apiKey);
-
-        $payload = [
-            'contents' => [['parts' => [['text' => $prompt]]]],
-            'generationConfig' => ['temperature' => $temperature, 'maxOutputTokens' => 1200]
-        ];
-        if (!empty($systemInstruction)) {
-            $payload['systemInstruction'] = ['parts' => [['text' => $systemInstruction]]];
-        }
-
-        $ch = curl_init($url);
-        curl_setopt_array($ch, [
-            CURLOPT_RETURNTRANSFER => true, CURLOPT_POST => true,
-            CURLOPT_POSTFIELDS => json_encode($payload),
-            CURLOPT_HTTPHEADER => ['Content-Type: application/json'], CURLOPT_TIMEOUT => 15
+        require_once __DIR__ . '/central_ai_gateway_service.php';
+        return CentralAiGatewayService::generateText($prompt, $systemInstruction, [
+            'gemini_model' => $model,
+            'temperature'  => $temperature,
         ]);
-        $response = curl_exec($ch);
-        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
-
-        if (!$response) return ['ok' => false, 'error' => 'Gemini সংযোগ ব্যর্থ।'];
-        $json = json_decode($response, true);
-        if ($httpCode >= 400 || empty($json['candidates'][0]['content']['parts'][0]['text'])) {
-            return ['ok' => false, 'error' => $json['error']['message'] ?? 'Gemini থেকে কোনো রেসপন্স পাওয়া যায়নি।'];
-        }
-        return ['ok' => true, 'text' => trim($json['candidates'][0]['content']['parts'][0]['text'])];
     }
 
     public static function processAgentTurn(array $params): array {
@@ -135,7 +104,7 @@ class FacebookAiService {
                 }
                 $isComplete = !empty($order['is_complete']) && !empty($order['phone']) && strlen($order['phone']) === 11 && !empty($order['address']);
                 $order['is_complete'] = $isComplete;
-                return ['ok' => true, 'reply' => $parsed['reply'], 'order' => $order, 'engine' => 'gemini'];
+                return ['ok' => true, 'reply' => $parsed['reply'], 'order' => $order, 'engine' => ($res['provider'] ?? 'gemini')];
             }
         }
         require_once __DIR__ . '/facebook_ai_fallback_engine.php';

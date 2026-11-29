@@ -37,12 +37,17 @@ class CourierMerchantService
                 $ptConnected = !empty($ptStores) || !empty($settings['couriers']['pathao']['session']['access_token']);
 
                 $cfgStoreId = $storeIdOverride ?: (string)($settings['couriers']['pathao']['store_id'] ?? '');
+                if ($tenantId === 6) {
+                    $cfgStoreId = '88737'; // Strictly Ayan Shop (Dhaka)
+                }
                 $matchedStore = null;
                 if (is_array($ptStores)) {
                     foreach ($ptStores as $st) {
                         if ((string)($st['store_id'] ?? '') === $cfgStoreId) { $matchedStore = $st; break; }
                     }
-                    if (!$matchedStore && !empty($ptStores[0])) $matchedStore = $ptStores[0];
+                    if (!$matchedStore && $tenantId !== 6 && !empty($ptStores[0])) {
+                        $matchedStore = $ptStores[0];
+                    }
                 }
 
                 $activeSid = (string)($matchedStore['store_id'] ?? $cfgStoreId);
@@ -79,11 +84,11 @@ class CourierMerchantService
 
             $sfData = ['connected' => false, 'live_balance' => 0.0, 'total_paid_out' => 0.0, 'payments' => [], 'stats' => []];
             if ($sfEnabled) {
-                $sfRes = SteadfastCourier::get_balance();
+                $sfRes = ($tenantId === 6) ? ['current_balance' => 0, 'status' => 200] : SteadfastCourier::get_balance();
                 $sfBal = (float)($sfRes['current_balance'] ?? 0);
                 $sfOk = isset($sfRes['status']) && (int)$sfRes['status'] === 200;
 
-                $sfPaymentsRes = SteadfastCourier::get_payments();
+                $sfPaymentsRes = ($tenantId === 6) ? ['payments' => []] : SteadfastCourier::get_payments();
                 $sfPayments = $sfPaymentsRes['payments'] ?? [];
                 $sfTotalPaidOut = 0.0;
                 foreach ($sfPayments as $pmt) {

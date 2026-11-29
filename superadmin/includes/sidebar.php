@@ -48,6 +48,11 @@ declare(strict_types=1);
                     </a>
                 </li>
                 <li>
+                    <a href="ai_gateway.php" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition <?= $currentScript === 'ai_gateway.php' ? 'bg-amber-500 text-slate-950 font-bold shadow-md' : 'text-slate-300 hover:bg-slate-800/80 hover:text-white' ?>">
+                        <i class="fa-solid fa-robot w-4 text-violet-400"></i> এআই মাস্টার গেটওয়ে
+                    </a>
+                </li>
+                <li>
                     <a href="b2b_catalog.php" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition <?= $currentScript === 'b2b_catalog.php' ? 'bg-amber-500 text-slate-950 font-bold shadow-md' : 'text-slate-300 hover:bg-slate-800/80 hover:text-white' ?>">
                         <i class="fa-solid fa-boxes-stacked w-4 text-amber-400"></i> B2B হোলসেল হাব
                     </a>

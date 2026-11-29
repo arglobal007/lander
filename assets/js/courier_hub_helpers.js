@@ -104,14 +104,17 @@ const CourierHubHelpers = (() => {
 
     function copyPackingSheet(list) {
         if (!list || !list.length) return alert('প্যাকিং শিট তৈরি করার জন্য পার্সেল সিলেক্ট করুন!');
-        let text = "📦 প্যাকিং ও ডিসপ্যাচ শিট:\n------------------------\n";
+        let text = `📦 প্যাকিং ও ডিসপ্যাচ শিট (মোট: ${list.length}টি):\n------------------------\n`;
         list.forEach((p, idx) => {
+            const cid = p.consignment_id || p.courier_tracking_code || 'বুকিং প্রক্রিয়াধীন';
+            const courier = (p.courier_provider || 'Steadfast').toUpperCase();
             text += `${idx + 1}. #${p.order_number || p.id} - ${p.customer_name} (${p.customer_phone})\n`;
-            text += `   পণ্য: ${p.item_desc || 'প্রোডাক্ট'} | COD: ৳${p.total_amount}\n`;
+            text += `   👉 কুরিয়ার কোড (${courier} CID): ${cid}\n`;
+            text += `   পণ্য: ${p.items_summary || p.item_desc || 'প্রোডাক্ট'} | COD: ৳${Number(p.total_amount || 0)}\n`;
             text += `   ঠিকানা: ${p.shipping_address}\n\n`;
         });
         navigator.clipboard.writeText(text).then(() => {
-            alert(`✓ ${list.length}টি পার্সেলের প্যাকিং শিট কপি সম্পন্ন হয়েছে!`);
+            alert(`✓ ${list.length}টি পার্সেলের কুরিয়ার কোডসহ প্যাকিং শিট কপি সম্পন্ন হয়েছে!`);
         }).catch(() => {
             alert('কপি ব্যর্থ হয়েছে।');
         });
@@ -162,6 +165,8 @@ const CourierHubHelpers = (() => {
     async function openPathaoModal(selectedIds, esc) {
         if (!selectedIds.size) return alert('আগে অন্তত একটি পার্সেল মার্ক করুন!');
         document.getElementById('hub-pathao-modal')?.classList.remove('hidden');
+        const gSt = document.getElementById('hub-global-pathao-store')?.value, mSt = document.getElementById('hub-pathao-store');
+        if (gSt && mSt) mSt.value = gSt;
         try {
             const res = await fetch('orders_api.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'get_pathao_cities' }) });
             const d = await res.json();

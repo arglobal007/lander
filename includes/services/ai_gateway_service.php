@@ -67,40 +67,17 @@ if (!function_exists('call_ai_model')) {
             throw new InvalidArgumentException('Prompt cannot be empty.');
         }
 
-        $config = get_ai_config($modelName);
-        $provider = $config['provider'];
-
-        switch ($provider) {
-            case 'openai':
-            default:
-                $apiKey = (string)($config['api_key'] ?? '');
-                if ($apiKey === '') {
-                    throw new RuntimeException('OpenAI API key is not configured.');
-                }
-
-                $payload = [
-                    'model' => $config['model'],
-                    'messages' => [
-                        ['role' => 'system', 'content' => 'You are a helpful assistant for the Lander platform.'],
-                        ['role' => 'user', 'content' => $prompt],
-                    ],
-                    'temperature' => 0.3,
-                ];
-
-                $response = baby_katha_http_post_json(
-                    $config['endpoint'],
-                    $payload,
-                    ['Authorization: Bearer ' . $apiKey]
-                );
-
-                $content = $response['choices'][0]['message']['content'] ?? '';
-
-                return [
-                    'provider' => 'openai',
-                    'model' => $config['model'],
-                    'response' => is_string($content) ? trim($content) : '',
-                    'raw' => $response,
-                ];
+        require_once __DIR__ . '/central_ai_gateway_service.php';
+        $res = CentralAiGatewayService::generateText($prompt, 'You are a helpful assistant for the Lander platform.');
+        if ($res['ok']) {
+            return [
+                'provider' => $res['provider'] ?? 'openai',
+                'model'    => $res['model'] ?? 'default',
+                'response' => (string)($res['text'] ?? ''),
+                'raw'      => $res,
+            ];
         }
+
+        throw new RuntimeException('AI generation failed: ' . ($res['error'] ?? 'Unknown error'));
     }
 }

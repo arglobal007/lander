@@ -49,7 +49,7 @@ if (!function_exists('baby_katha_render_landing_checkout')) {
             }
 
             $themeColors = baby_katha_detect_landing_theme_colors($landingFile);
-            baby_katha_render_landing_checkout_by_profile_id((int)$profileId, $themeColors);
+            baby_katha_render_landing_checkout_by_profile_id((int)$profileId, $themeColors, $filename);
         } catch (Throwable $e) {
             error_log('Error in baby_katha_render_landing_checkout: ' . $e->getMessage());
             if (function_exists('baby_katha_current_admin') && baby_katha_current_admin() !== null) {
@@ -65,7 +65,7 @@ if (!function_exists('baby_katha_render_landing_checkout_by_profile_id')) {
     /**
      * Renders the checkout section given a checkout profile id.
      */
-    function baby_katha_render_landing_checkout_by_profile_id(int $profileId, ?array $themeColors = null): void
+    function baby_katha_render_landing_checkout_by_profile_id(int $profileId, ?array $themeColors = null, ?string $sourceFilename = null): void
     {
         if (!function_exists('baby_katha_db')) {
             require_once __DIR__ . '/db.php';
@@ -116,8 +116,13 @@ if (!function_exists('baby_katha_render_landing_checkout_by_profile_id')) {
                 'delivery_charge_inside' => $firstRow['delivery_charge_inside'],
                 'delivery_charge_outside' => $firstRow['delivery_charge_outside'],
                 'is_free_delivery' => !empty($firstRow['is_free_delivery']),
+                'source_filename' => $sourceFilename,
+                'page_filename' => $sourceFilename,
                 'products' => [],
             ];
+            if (!empty($sourceFilename)) {
+                $GLOBALS['baby_katha_current_page_filename'] = $sourceFilename;
+            }
 
             foreach ($results as $row) {
                 if (empty($row['product_id'])) {

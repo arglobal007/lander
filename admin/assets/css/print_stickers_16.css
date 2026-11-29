@@ -1,0 +1,295 @@
+/**
+ * 16-Up Luxury Brand Quality Sticker Sheet Styles (FAANG Precision Edition)
+ * 4 Columns × 4 Rows = Exactly 16 stickers per A4 page (~47.5mm wide × 66.0mm tall).
+ * Zero Dead Space, Zero Toner-Wasting Black Blobs, Ultra-Readable Font Sizes.
+ * Strictly Rule 3 Compliant (200-300 lines limit).
+ */
+.stickers-grid.grid-16 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(4, 66.0mm);
+    gap: 2.8mm 2.8mm;
+    width: 100%;
+    height: auto;
+    box-sizing: border-box;
+}
+.sticker-card-16 {
+    box-sizing: border-box;
+    width: 100%;
+    height: 66.0mm;
+    background: #ffffff;
+    border: 1.5px solid #0f172a;
+    border-radius: 6px;
+    padding: 2.0mm 2.5mm 1.6mm 2.5mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    position: relative;
+    line-height: 1.18;
+    font-family: "Segoe UI Black", "Arial Black", "Noto Sans Bengali", sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+/* Zone 1: Brand & Order Header */
+.s16-brand-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 2px;
+    border-bottom: 1.2px solid #cbd5e1;
+    line-height: 1;
+}
+.s16-brand-left {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    overflow: hidden;
+}
+.s16-serial-pill {
+    background: #f1f5f9;
+    color: #0f172a;
+    border: 1.2px solid #94a3b8;
+    font-weight: 900;
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-family: "Segoe UI Black", Arial, sans-serif;
+    letter-spacing: -0.01em;
+    flex-shrink: 0;
+    line-height: 1.1;
+}
+.s16-brand-name {
+    font-size: 11px;
+    font-weight: 900;
+    color: #0f172a;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-family: "Segoe UI Black", Arial, sans-serif;
+}
+.s16-order-tag {
+    font-size: 9.5px;
+    font-weight: 900;
+    color: #475569;
+    font-family: "Consolas", "Courier New", monospace;
+    letter-spacing: 0.02em;
+    flex-shrink: 0;
+}
+/* Zone 2: Recipient Details Box (Large Phone Number) */
+.s16-recipient-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 5px;
+    padding: 3.5px 5px;
+    margin: 1.5px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5px;
+}
+.s16-phone-highlight {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: #ecfdf5;
+    border: 1px solid #10b981;
+    color: #047857;
+    font-size: 14.5px;
+    font-weight: 900;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: "Segoe UI Black", Arial, sans-serif;
+    letter-spacing: 0.02em;
+    line-height: 1.1;
+    justify-content: center;
+}
+.s16-phone-icon { font-size: 12px; }
+.s16-phone-val {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.s16-name-line {
+    font-size: 12px;
+    font-weight: 900;
+    color: #0f172a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.2;
+    font-family: "Segoe UI Black", "Noto Sans Bengali", Arial, sans-serif;
+    margin-top: 1px;
+}
+.s16-address-line {
+    font-size: 10px;
+    font-weight: 600;
+    color: #334155;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    word-break: break-word;
+    line-height: 1.3;
+    font-family: "Segoe UI Semibold", "Noto Sans Bengali", sans-serif;
+}
+.s16-field-icon { display: inline-block; margin-right: 2px; font-size: 9.5px; }
+/* Zone 3: Special Delivery Note */
+.s16-note-banner {
+    background: #fffbeb;
+    color: #92400e;
+    border: 1px dashed #f59e0b;
+    font-weight: 900;
+    font-size: 9.5px;
+    padding: 2px 5px;
+    border-radius: 4px;
+    text-align: center;
+    margin: 1.5px 0;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-family: "Segoe UI Black", "Noto Sans Bengali", Arial, sans-serif;
+}
+.s16-note-icon { margin-right: 2px; }
+/* Zone 4: Product & Specification Box */
+.s16-spec-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 5px;
+    padding: 3px 5px;
+    margin: 1.5px 0;
+}
+.s16-prod-title {
+    font-size: 15.5px;
+    font-weight: 900;
+    color: #090d16;
+    letter-spacing: -0.01em;
+    line-height: 1.18;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-family: "Segoe UI Black", "Noto Sans Bengali", Arial, sans-serif;
+    margin-bottom: 2px;
+}
+.s16-badges-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 3px;
+}
+.s16-badges-left {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    min-width: 0;
+    overflow: hidden;
+}
+.s16-size-pill {
+    background: #0f172a;
+    color: #ffffff;
+    border: 1.5px solid #0f172a;
+    font-weight: 900;
+    font-size: 12.5px;
+    padding: 1.5px 6px;
+    border-radius: 4px;
+    font-family: "Segoe UI Black", Arial, sans-serif;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    line-height: 1.15;
+    display: inline-block;
+}
+.s16-color-pill {
+    background: #f0f9ff;
+    color: #0369a1;
+    border: 1px solid #7dd3fc;
+    font-weight: 900;
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    white-space: nowrap;
+    line-height: 1.15;
+    display: inline-block;
+}
+.s16-cod-mini-label {
+    font-size: 8.5px;
+    font-weight: 800;
+    color: #047857;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+}
+/* Zone 5: Sleek & Compact Laser Scanner Bar Dock */
+.s16-laser-dock {
+    padding-top: 2.5px;
+    border-top: 1.2px dashed #cbd5e1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #ffffff;
+}
+.s16-dock-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    margin-bottom: 1.5px;
+}
+.s16-courier-tag {
+    font-size: 8.5px;
+    font-weight: 800;
+    color: #475569;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    padding: 1px 4px;
+    border-radius: 3px;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+}
+.s16-price-pill {
+    font-size: 16px;
+    font-weight: 900;
+    color: #dc2626;
+    font-family: "Segoe UI Black", Arial, sans-serif;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    line-height: 1;
+}
+.s16-laser-svg-wrap {
+    width: 100%;
+    height: 15px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    background: #ffffff;
+    margin: 1px 0;
+}
+.s16-laser-barcode-svg {
+    width: 82%;
+    max-width: 135px;
+    height: 14px;
+    max-height: 14px;
+    display: block;
+    margin: 0 auto;
+}
+.s16-tracking-code-line {
+    font-size: 8.5px;
+    font-weight: 800;
+    color: #334155;
+    font-family: "Consolas", "Courier New", monospace;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    text-align: center;
+    line-height: 1;
+    margin-top: 0.5px;
+}
+/* Empty slot placeholder */
+.sticker-placeholder-16 {
+    box-sizing: border-box; width: 100%; height: 65.0mm;
+    border: 1.5px dashed #cbd5e1; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    background: #f8fafc;
+}

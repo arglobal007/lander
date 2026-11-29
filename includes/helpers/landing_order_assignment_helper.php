@@ -4,110 +4,156 @@ declare(strict_types=1);
 /**
  * Landing Order Assignment Helper
  * Handles tenant scoping and autonomous employee round-robin assignment.
- * Strictly enforces Sukdeb Main Shop invariant protection.
+ * Strictly enforces landing page tenant priority and Sukdeb / Ayan Shop invariants.
  *
- * @version 1.0.0
+ * @version 2.0.0
  */
 class LandingOrderAssignmentHelper
 {
     /**
      * Resolve final tenant ID and assigned employee ID based on business rules.
      *
-     * @return array{tenant_id: int, assigned_employee_id: ?int}
+     * @return array{tenant_id: int, assigned_employee_id: ?int, source_landing_page_id: ?int}
      */
     public static function resolveTenantAndEmployee(PDO $pdo, int $activeHostTenantId, ?int $checkoutProfileTenantId, ?int $sourceLandingPageId, string $sourceFilename): array
     {
-        // 1. Resolve Initial Tenant:
-        // If active host is dedicated tenant (> 1), it has authority.
-        // Otherwise, allow dedicated checkout profile or landing page to determine tenant.
-        $tenantId = $activeHostTenantId > 1 ? $activeHostTenantId : (!empty($checkoutProfileTenantId) && (int)$checkoutProfileTenantId > 1 ? (int)$checkoutProfileTenantId : 1);
+        $tenantId = 1;
         $assignedEmployeeId = null;
+        $resolvedLandingPageId = $sourceLandingPageId > 0 ? $sourceLandingPageId : null;
 
-        // Auto-route Sukdeb / JS Kids Mart dedicated landing pages strictly to Tenant 3
-        if ($tenantId === 1 && !empty($sourceFilename)) {
-            try {
-                $t3LpCheck = $pdo->prepare("SELECT id FROM landing_pages WHERE filename = ? AND tenant_id = 3 ORDER BY id DESC LIMIT 1");
-                $t3LpCheck->execute([$sourceFilename]);
-                $t3LpId = (int)$t3LpCheck->fetchColumn();
-                if ($t3LpId > 0) {
-                    $tenantId = 3;
-                    $sourceLandingPageId = $t3LpId;
-                }
-            } catch (Throwable $e) {}
-        }
-
-        // 2. Strict Tenant Alignment for Landing Page ID
-        if ($sourceLandingPageId > 0) {
+        // 1. Supreme Priority: Explicit Landing Page ID
+        if ($resolvedLandingPageId !== null && $resolvedLandingPageId > 0) {
             try {
                 $lpCheck = $pdo->prepare("SELECT id, tenant_id FROM landing_pages WHERE id = ? LIMIT 1");
-                $lpCheck->execute([$sourceLandingPageId]);
+                $lpCheck->execute([$resolvedLandingPageId]);
                 $lpRow = $lpCheck->fetch(PDO::FETCH_ASSOC);
-                $lpTenant = $lpRow ? (int)$lpRow['tenant_id'] : 0;
-                
-                if ($tenantId === 1 && $lpTenant > 1) {
-                    $tenantId = $lpTenant;
-                } elseif ($lpTenant !== $tenantId && !empty($sourceFilename)) {
-                    $tCond = ($tenantId === 1) ? '(tenant_id = 1 OR tenant_id IS NULL OR tenant_id = 0)' : 'tenant_id = ' . $tenantId;
-                    $corrStmt = $pdo->prepare("SELECT id FROM landing_pages WHERE filename = ? AND {$tCond} ORDER BY (tenant_id = ?) DESC, id DESC LIMIT 1");
-                    $corrStmt->execute([$sourceFilename, $tenantId]);
-                    $corrId = (int)$corrStmt->fetchColumn();
-                    if ($corrId > 0) {
-                        $sourceLandingPageId = $corrId;
-                    }
+                if ($lpRow && !empty($lpRow['tenant_id']) && (int)$lpRow['tenant_id'] > 0) {
+                    $tenantId = (int)$lpRow['tenant_id'];
                 }
-            } catch (Throwable $e) {}
-        } elseif (!empty($sourceFilename)) {
-            try {
-                $tCond = ($tenantId === 1) ? '(tenant_id = 1 OR tenant_id IS NULL OR tenant_id = 0)' : 'tenant_id = ' . $tenantId;
-                $lpStmt = $pdo->prepare("SELECT id FROM landing_pages WHERE filename = ? AND {$tCond} ORDER BY (tenant_id = ?) DESC, id DESC LIMIT 1");
-                $lpStmt->execute([$sourceFilename, $tenantId]);
-                $matchedId = (int)$lpStmt->fetchColumn();
-                if ($matchedId > 0) {
-                    $sourceLandingPageId = $matchedId;
-                }
-            } catch (Throwable $e) {}
+            } catch (Throwable) {}
         }
 
-        // 3. Autonomous round-robin assignment among assigned active staff STRICTLY belonging to this tenant
-        if ($sourceLandingPageId > 0) {
+        // 2. Second Priority: Filename Matching against Registered Landing Pages
+        $cleanFilename = trim($sourceFilename);
+        if ($tenantId <= 1 && $cleanFilename !== '') {
+            try {
+                // Check if filename belongs to a dedicated tenant (> 1)
+                $lpStmt = $pdo->prepare("SELECT id, tenant_id FROM landing_pages WHERE filename = ? ORDER BY (tenant_id > 1) DESC, (tenant_id = 3) DESC, (tenant_id = 2) DESC, (tenant_id = 6) DESC, id DESC LIMIT 1");
+                $lpStmt->execute([$cleanFilename]);
+                $matched = $lpStmt->fetch(PDO::FETCH_ASSOC);
+                if ($matched) {
+                    $mTenant = (int)($matched['tenant_id'] ?? 1);
+                    if ($mTenant > 1) {
+                        $tenantId = $mTenant;
+                    }
+                    if (!$resolvedLandingPageId) {
+                        $resolvedLandingPageId = (int)$matched['id'];
+                    }
+                }
+            } catch (Throwable) {}
+        }
+
+        // Dedicated Keyword Checks (Sukdeb/JS Kids Mart -> Tenant 3, Ayan Shop -> Tenant 6)
+        if ($tenantId <= 1 && $cleanFilename !== '') {
+            if (stripos($cleanFilename, 'sukdeb') !== false || stripos($cleanFilename, 'ariyan-balis') !== false || stripos($cleanFilename, 'jskidsmart') !== false) {
+                $tenantId = 3;
+            } elseif (stripos($cleanFilename, 'ayan-baby') !== false || stripos($cleanFilename, 'ayan-pant') !== false || stripos($cleanFilename, 'ayanshop') !== false) {
+                $tenantId = 6;
+            } elseif (stripos($cleanFilename, 'misty-') !== false || stripos($cleanFilename, 'ma-baby') !== false) {
+                $tenantId = 2;
+            } elseif (stripos($cleanFilename, 'mayamoni') !== false || stripos($cleanFilename, 'hasibul-pant') !== false) {
+                $tenantId = 5;
+            }
+        }
+
+        // 3. Third Priority: Checkout Profile Dedicated Tenant
+        if ($tenantId <= 1 && !empty($checkoutProfileTenantId) && (int)$checkoutProfileTenantId > 1) {
+            $tenantId = (int)$checkoutProfileTenantId;
+        }
+
+        // 4. Fourth Priority: Active Host Domain Tenant (Only if dedicated)
+        if ($tenantId <= 1 && $activeHostTenantId > 1) {
+            $tenantId = $activeHostTenantId;
+        }
+
+        // 5. Sync Landing Page ID to match resolved tenant if needed
+        if ($cleanFilename !== '' && (!$resolvedLandingPageId || $resolvedLandingPageId <= 0)) {
+            try {
+                $tCond = ($tenantId === 1) ? '(tenant_id = 1 OR tenant_id IS NULL OR tenant_id = 0)' : 'tenant_id = ' . $tenantId;
+                $corrStmt = $pdo->prepare("SELECT id FROM landing_pages WHERE filename = ? AND {$tCond} ORDER BY (tenant_id = ?) DESC, id DESC LIMIT 1");
+                $corrStmt->execute([$cleanFilename, $tenantId]);
+                $cId = (int)$corrStmt->fetchColumn();
+                if ($cId > 0) {
+                    $resolvedLandingPageId = $cId;
+                }
+            } catch (Throwable) {}
+        }
+
+        // 6. Autonomous round-robin assignment among assigned active staff strictly in this tenant
+        if ($resolvedLandingPageId !== null && $resolvedLandingPageId > 0) {
             try {
                 $empStmt = $pdo->prepare("SELECT lpa.employee_id FROM landing_page_assignments lpa JOIN employees e ON e.id = lpa.employee_id WHERE lpa.landing_page_id = ? AND e.is_active = 1 AND e.tenant_id = ? ORDER BY lpa.id ASC");
-                $empStmt->execute([$sourceLandingPageId, $tenantId]);
+                $empStmt->execute([$resolvedLandingPageId, $tenantId]);
                 $assignedList = array_map('intval', $empStmt->fetchAll(PDO::FETCH_COLUMN) ?: []);
                 if (!empty($assignedList)) {
                     $lastEmpStmt = $pdo->prepare("SELECT assigned_employee_id FROM orders WHERE source_landing_page_id = ? AND tenant_id = ? AND assigned_employee_id IS NOT NULL ORDER BY id DESC LIMIT 1");
-                    $lastEmpStmt->execute([$sourceLandingPageId, $tenantId]);
+                    $lastEmpStmt->execute([$resolvedLandingPageId, $tenantId]);
                     $lastEmpId = (int)$lastEmpStmt->fetchColumn();
                     $idx = array_search($lastEmpId, $assignedList, true);
                     $nextIdx = ($idx === false || $idx === count($assignedList) - 1) ? 0 : $idx + 1;
                     $assignedEmployeeId = $assignedList[$nextIdx];
                 }
-            } catch (Throwable $e) {}
+            } catch (Throwable) {}
         }
 
-        // 4. Sukdeb specific assignment strictly partitioned by tenant
-        if ($assignedEmployeeId === null && !empty($sourceFilename) && (stripos($sourceFilename, 'sukdeb') !== false || stripos($sourceFilename, 'pello') !== false || stripos($sourceFilename, 'katha') !== false || $tenantId === 3)) {
-            if ($tenantId === 3) {
-                // Tenant 3 (JS Kids Mart): Assign Sukdeb (#55 / #52)
+        // 7. Sukdeb specific assignment strictly partitioned by tenant for landing pages
+        if ($assignedEmployeeId === null && $tenantId === 3 && $cleanFilename !== '') {
+            try {
                 $sukdebT3Stmt = $pdo->prepare("SELECT id FROM employees WHERE tenant_id = 3 AND is_active = 1 AND (email LIKE '%sukdeb%' OR name LIKE '%sukdeb%') ORDER BY (role_id = 1) DESC, id ASC LIMIT 1");
                 $sukdebT3Stmt->execute();
                 $sId = (int)$sukdebT3Stmt->fetchColumn();
                 $assignedEmployeeId = $sId > 0 ? $sId : 55;
-            } else {
-                $assignedEmployeeId = self::getTenantOwnerEmployeeId($pdo, $tenantId);
-            }
+            } catch (Throwable) {}
         }
 
-        // 5. Automatic Employer/Owner Assignment for Website & Unassigned Source Orders
+        // 8. Automatic Employer/Owner Assignment for Website & Unassigned Source Orders
         if ($assignedEmployeeId === null) {
             $assignedEmployeeId = self::getTenantOwnerEmployeeId($pdo, $tenantId);
         }
 
+        $defaultBranch = self::getTenantDefaultBranch($pdo, $tenantId);
+
         return [
             'tenant_id' => $tenantId,
             'assigned_employee_id' => $assignedEmployeeId,
-            'source_landing_page_id' => $sourceLandingPageId
+            'source_landing_page_id' => $resolvedLandingPageId,
+            'branch_id' => $defaultBranch['branch_id'],
+            'branch_code' => $defaultBranch['branch_code'],
+            'courier_store_id' => $defaultBranch['courier_store_id'],
         ];
+    }
+
+    /**
+     * Get the active default branch and courier store ID for a tenant.
+     *
+     * @return array{branch_id: ?int, branch_code: ?string, courier_store_id: ?string}
+     */
+    public static function getTenantDefaultBranch(PDO $pdo, int $tenantId): array
+    {
+        try {
+            $t = $tenantId > 0 ? $tenantId : 1;
+            $stmt = $pdo->prepare("SELECT id, branch_code, pathao_store_id FROM business_branches WHERE tenant_id = ? AND is_active = 1 ORDER BY is_default DESC, id ASC LIMIT 1");
+            $stmt->execute([$t]);
+            $b = $stmt->fetch(PDO::FETCH_ASSOC);
+            if ($b) {
+                return [
+                    'branch_id' => (int)$b['id'],
+                    'branch_code' => $b['branch_code'] ?? null,
+                    'courier_store_id' => !empty($b['pathao_store_id']) ? (string)$b['pathao_store_id'] : null,
+                ];
+            }
+        } catch (Throwable) {}
+        return ['branch_id' => null, 'branch_code' => null, 'courier_store_id' => null];
     }
 
     /**
@@ -127,7 +173,7 @@ class LandingOrderAssignmentHelper
             $fbStmt->execute([$t]);
             $fbId = (int)$fbStmt->fetchColumn();
             return $fbId > 0 ? $fbId : null;
-        } catch (Throwable $e) {
+        } catch (Throwable) {
             return null;
         }
     }

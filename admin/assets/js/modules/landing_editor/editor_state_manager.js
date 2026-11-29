@@ -17,6 +17,7 @@
         init() {
             this.form = document.getElementById('editor-form');
             this.saveButton = document.getElementById('save-page-btn');
+            this.topSaveButton = document.getElementById('top-save-page-btn');
             this.saveStatusDot = document.getElementById('save-status-dot');
             this.saveStatusText = document.getElementById('save-status-text');
             this.saveFeedback = document.getElementById('save-feedback');
@@ -42,27 +43,58 @@
         },
 
         setSaveButtonBusy(isBusy) {
-            if (!this.saveButton) return;
-            this.saveButton.disabled = Boolean(isBusy);
-            this.saveButton.classList.toggle('opacity-70', Boolean(isBusy));
-            if (isBusy) {
-                this.saveButton.classList.remove('showing-success');
-                window.clearTimeout(saveButtonFlashTimer);
-                this.saveButton.textContent = 'Saving...';
-            } else if (!this.saveButton.classList.contains('showing-success')) {
-                this.saveButton.textContent = this.saveButtonDefaultLabel;
+            if (this.saveButton) {
+                this.saveButton.disabled = Boolean(isBusy);
+                this.saveButton.classList.toggle('opacity-70', Boolean(isBusy));
+                if (isBusy) {
+                    this.saveButton.classList.remove('showing-success');
+                    window.clearTimeout(saveButtonFlashTimer);
+                    this.saveButton.textContent = 'Saving...';
+                } else if (!this.saveButton.classList.contains('showing-success')) {
+                    this.saveButton.textContent = this.saveButtonDefaultLabel;
+                }
+            }
+            if (this.topSaveButton) {
+                this.topSaveButton.disabled = Boolean(isBusy);
+                this.topSaveButton.classList.toggle('opacity-70', Boolean(isBusy));
+                if (isBusy) {
+                    this.topSaveButton.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>সেভ হচ্ছে...</span>';
+                } else {
+                    this.topSaveButton.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> <span>সেভ করুন</span>';
+                }
             }
         },
 
         flashSaveButtonSuccess() {
-            if (!this.saveButton) return;
-            this.saveButton.classList.add('showing-success');
-            this.saveButton.textContent = 'Saved!';
+            if (this.saveButton) {
+                this.saveButton.classList.add('showing-success');
+                this.saveButton.textContent = 'Saved!';
+            }
+            if (this.topSaveButton) {
+                this.topSaveButton.innerHTML = '<i class="fa-solid fa-check"></i> <span>সফলভাবে সেভ হয়েছে!</span>';
+                this.topSaveButton.classList.remove('bg-indigo-600', 'hover:bg-indigo-700');
+                this.topSaveButton.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
+            }
+
+            // Floating Toast notification
+            const toast = document.createElement('div');
+            toast.className = 'fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl text-white shadow-xl bg-emerald-600 font-bold transition-all duration-300 text-sm flex items-center gap-2';
+            toast.innerHTML = '<i class="fa-solid fa-circle-check"></i> <span>ল্যান্ডিং পেজ সফলভাবে সেভ হয়েছে!</span>';
+            document.body.appendChild(toast);
+            setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 2500);
+
             window.clearTimeout(saveButtonFlashTimer);
             saveButtonFlashTimer = window.setTimeout(() => {
-                this.saveButton.classList.remove('showing-success');
-                if (!saveInProgress) this.saveButton.textContent = this.saveButtonDefaultLabel;
-            }, 1400);
+                if (this.saveButton) {
+                    this.saveButton.classList.remove('showing-success');
+                    if (!saveInProgress) this.saveButton.textContent = this.saveButtonDefaultLabel;
+                }
+                if (this.topSaveButton) {
+                    this.topSaveButton.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> <span>সেভ করুন</span>';
+                    this.topSaveButton.classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
+                    this.topSaveButton.classList.add('bg-indigo-600', 'hover:bg-indigo-700');
+                }
+            }, 2000);
         },
 
         showSaveFeedbackMessage(type, message) {
@@ -175,6 +207,12 @@
                 hasPendingChanges = true;
                 this.setSaveStatus('error', error.message || 'Save failed.');
                 this.showSaveFeedbackMessage('error', error.message || 'Save failed. Please try again.');
+
+                const errToast = document.createElement('div');
+                errToast.className = 'fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl text-white shadow-xl bg-red-600 font-bold transition-all duration-300 text-sm flex items-center gap-2';
+                errToast.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> <span>সেভ ব্যর্থ হয়েছে: ${error.message || 'Please try again.'}</span>`;
+                document.body.appendChild(errToast);
+                setTimeout(() => { errToast.style.opacity = '0'; setTimeout(() => errToast.remove(), 300); }, 3500);
             } finally {
                 saveInProgress = false;
                 this.setSaveButtonBusy(false);

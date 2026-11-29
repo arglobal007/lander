@@ -64,9 +64,18 @@ declare(strict_types=1);
             <button type="button" onclick="CourierHub.closePathaoModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <div class="space-y-3 text-xs">
-            <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-900">
-                <div class="font-bold">পিকআপ স্টোর: Misty Rani Shop(Jashore) #258728</div>
-                <div class="text-[11px] text-rose-700">বাঘারপাড়া, খাজুরা বাজার, যশোর।</div>
+            <div>
+                <label for="hub-pathao-store" class="block font-bold text-slate-700 mb-1 flex items-center justify-between">
+                    <span><i class="fa-solid fa-warehouse text-rose-600 mr-1"></i> পিকআপ ওয়্যারহাউস / স্টোর</span>
+                    <span id="hub-pathao-store-badge" class="text-[10px] text-emerald-700 font-bold bg-emerald-100 px-1.5 py-0.2 rounded">অটো-শনাক্ত</span>
+                </label>
+                <select id="hub-pathao-store" name="pathao_store" aria-label="পিকআপ স্টোর সিলেক্ট করুন" class="w-full rounded-xl border border-rose-300 bg-rose-50/40 px-3 py-2 text-xs font-bold text-slate-800 focus:ring-2 focus:ring-rose-500">
+                    <option value="258728" selected>🏬 Misty Rani Shop(Jashore) - #258728 (যশোর খাজুরা বাজার)</option>
+                    <option value="245334">🏬 MISTY RANI SHOP(DHAKA) - #245334 (উত্তরখান, ঢাকা)</option>
+                    <option value="499113">🏬 Kintecay Shop (RANA) - #499113 (উত্তরখান, ঢাকা)</option>
+                    <option value="243848">🏬 Kintecay Shop (LIMON) - #243848 (ঢাকা)</option>
+                </select>
+                <p class="text-[10px] text-slate-500 mt-0.5">💡 পাঠাও রাইডার এই নির্দিষ্ট স্টোরে গিয়ে পার্সেল পিকআপ করবে।</p>
             </div>
             <div>
                 <label for="hub-pathao-city" class="block font-bold text-slate-700 mb-1">জেলা / সিটি সিলেক্ট করুন (Pathao City)</label>

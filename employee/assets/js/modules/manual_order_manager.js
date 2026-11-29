@@ -35,23 +35,20 @@ function openManualOrderModal(focusAi = false) {
     const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
     setVal('moDiscount', '0');
 
-    // Restore persistent default Landing Page and FB Page
-    const lpEl = document.getElementById('moLandingPage');
-    const savedLp = localStorage.getItem('kb_emp_default_lp');
-    if (lpEl && savedLp && lpEl.querySelector('option[value="' + savedLp + '"]')) {
-        lpEl.value = savedLp;
-    } else if (lpEl && !savedLp && lpEl.options.length > 1) {
-        lpEl.selectedIndex = 1;
-        localStorage.setItem('kb_emp_default_lp', lpEl.value);
-    }
+    // Restore persistent default Branch, Landing Page and FB Page
+    const bEl = document.getElementById('moBranch'), savedBranch = localStorage.getItem('kb_emp_default_branch');
+    if (bEl && savedBranch && bEl.querySelector('option[value="' + savedBranch + '"]')) bEl.value = savedBranch;
 
-    const fbEl = document.getElementById('moFbPage');
-    const savedFb = localStorage.getItem('kb_emp_default_fb');
-    if (fbEl && savedFb && fbEl.querySelector('option[value="' + savedFb + '"]')) {
-        fbEl.value = savedFb;
-    } else if (fbEl && !savedFb && fbEl.options.length > 1) {
-        fbEl.selectedIndex = 1;
-        localStorage.setItem('kb_emp_default_fb', fbEl.value);
+    const lpEl = document.getElementById('moLandingPage'), savedLp = localStorage.getItem('kb_emp_default_lp');
+    if (lpEl && savedLp && lpEl.querySelector('option[value="' + savedLp + '"]')) lpEl.value = savedLp;
+    else if (lpEl && !savedLp && lpEl.options.length > 1) { lpEl.selectedIndex = 1; localStorage.setItem('kb_emp_default_lp', lpEl.value); }
+
+    const fbEl = document.getElementById('moFbPage'), savedFb = localStorage.getItem('kb_emp_default_fb');
+    if (fbEl && savedFb && fbEl.querySelector('option[value="' + savedFb + '"]')) fbEl.value = savedFb;
+    else if (fbEl && !savedFb && fbEl.options.length > 1) {
+        const starOpt = Array.from(fbEl.options).find(o => o.text.includes('⭐'));
+        if (starOpt) { fbEl.value = starOpt.value; localStorage.setItem('kb_emp_default_fb', fbEl.value); }
+        else if (fbEl.options.length === 2 && fbEl.options[1].value !== '0') { fbEl.selectedIndex = 1; localStorage.setItem('kb_emp_default_fb', fbEl.value); }
     }
     const banner = document.getElementById('moTrustBanner'); if (banner) { banner.innerHTML = ''; banner.classList.add('hidden'); }
     window._lastMoCheckedPhone = '';
@@ -89,38 +86,30 @@ function addManualProductRow(item = null) {
 
     row.innerHTML = `
         <div class="flex items-center gap-1.5">
-            <select onchange="onManualProductChange(this)" aria-label="পণ্য নির্বাচন করুন" class="mo-prod-select min-w-0 flex-1 truncate px-2 py-1.5 border border-gray-200 dark:border-slate-700 rounded-lg text-xs font-semibold bg-gray-50 dark:bg-slate-850 dark:text-gray-100 focus:bg-white dark:focus:bg-slate-800 focus:outline-none">
-                ${optionsHtml}
-            </select>
+            <select onchange="onManualProductChange(this)" aria-label="পণ্য নির্বাচন করুন" class="mo-prod-select min-w-0 flex-1 truncate px-2 py-1.5 border border-gray-200 dark:border-slate-700 rounded-lg text-xs font-semibold bg-gray-50 dark:bg-slate-850 dark:text-gray-100 focus:bg-white dark:focus:bg-slate-800 focus:outline-none">${optionsHtml}</select>
             <button type="button" onclick="removeManualProductRow(this)" class="w-7 h-7 rounded-lg text-rose-500 hover:text-rose-700 bg-rose-50 dark:bg-slate-750 inline-flex items-center justify-center transition shrink-0 cursor-pointer" title="মুছুন"><i class="fas fa-trash-alt text-xs"></i></button>
         </div>
         <div class="mo-custom-box ${isCustom ? '' : 'hidden'} space-y-1">
             <div class="flex items-center gap-1 flex-wrap text-[10px]">
-                <button type="button" onclick="this.closest('.mo-item-row').querySelector('.mo-custom-name').value='প্যান্ট ডায়াপার'; recalcManualOrderTotal();" class="px-2 py-0.5 rounded-full bg-orange-100 hover:bg-orange-200 text-orange-800 font-semibold cursor-pointer">🩲 প্যান্ট ডায়াপার</button>
-                <button type="button" onclick="this.closest('.mo-item-row').querySelector('.mo-custom-name').value='বাটন ডায়াপার'; recalcManualOrderTotal();" class="px-2 py-0.5 rounded-full bg-teal-100 hover:bg-teal-200 text-teal-800 font-semibold cursor-pointer">🔘 বাটন ডায়াপার</button>
-                <button type="button" onclick="this.closest('.mo-item-row').querySelector('.mo-custom-name').value='এক্সট্রা প্যাড'; this.closest('.mo-item-row').querySelector('.mo-prod-size').value=''; recalcManualOrderTotal();" class="px-2 py-0.5 rounded-full bg-purple-100 hover:bg-purple-200 text-purple-800 font-semibold cursor-pointer">🧻 এক্সট্রা প্যাড</button>
+                <button type="button" onclick="this.closest('.mo-item-row').querySelector('.mo-custom-name').value='প্যান্ট ডায়াপার'; recalcManualOrderTotal();" class="px-2 py-0.5 rounded-full bg-orange-100 text-orange-800 font-semibold cursor-pointer">🩲 প্যান্ট ডায়াপার</button>
+                <button type="button" onclick="this.closest('.mo-item-row').querySelector('.mo-custom-name').value='বাটন ডায়াপার'; recalcManualOrderTotal();" class="px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 font-semibold cursor-pointer">🔘 বাটন ডায়াপার</button>
+                <button type="button" onclick="this.closest('.mo-item-row').querySelector('.mo-custom-name').value='এক্সট্রা প্যাড'; this.closest('.mo-item-row').querySelector('.mo-prod-size').value=''; recalcManualOrderTotal();" class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 font-semibold cursor-pointer">🧻 এক্সট্রা প্যাড</button>
             </div>
-            <input type="text" value="${initialName.replace(/"/g, '&quot;')}" placeholder="পণ্যের নাম লিখুন (যেমন: ২ পিস প্যান্ট ডায়াপার / এক্সট্রা প্যাড)" class="mo-custom-name w-full px-2.5 py-1 border border-orange-300 dark:border-orange-500 rounded-lg text-xs font-bold text-orange-950 dark:text-orange-200 bg-orange-50/40 dark:bg-slate-850">
+            <input type="text" value="${initialName.replace(/"/g, '&quot;')}" placeholder="পণ্যের নাম লিখুন" class="mo-custom-name w-full px-2.5 py-1 border border-orange-300 dark:border-orange-500 rounded-lg text-xs font-bold text-orange-950 dark:text-orange-200 bg-orange-50/40 dark:bg-slate-850">
         </div>
         <div class="grid grid-cols-12 gap-1.5 items-center pt-0.5">
             <div class="col-span-4 flex items-center gap-1">
-                <span class="text-[10px] text-gray-500 dark:text-gray-400 font-semibold shrink-0">সাইজ:</span>
+                <span class="text-[10px] text-gray-500 font-semibold shrink-0">সাইজ:</span>
                 <select class="mo-prod-size w-full px-1.5 py-1 border border-gray-200 dark:border-slate-700 rounded-lg text-xs font-bold bg-white dark:bg-slate-850 text-gray-900 dark:text-gray-100" onchange="recalcManualOrderTotal()">
-                    <option value="" ${initialSize === '' ? 'selected' : ''}>None</option>
-                    <option value="S" ${initialSize === 'S' ? 'selected' : ''}>S</option>
-                    <option value="M" ${initialSize === 'M' ? 'selected' : ''}>M</option>
-                    <option value="L" ${initialSize === 'L' ? 'selected' : ''}>L</option>
-                    <option value="XL" ${initialSize === 'XL' ? 'selected' : ''}>XL</option>
-                    <option value="XXL" ${initialSize === 'XXL' ? 'selected' : ''}>XXL</option>
-                    <option value="Free" ${initialSize === 'Free' ? 'selected' : ''}>Free</option>
+                    <option value="" ${initialSize === '' ? 'selected' : ''}>None</option><option value="S" ${initialSize === 'S' ? 'selected' : ''}>S</option><option value="M" ${initialSize === 'M' ? 'selected' : ''}>M</option><option value="L" ${initialSize === 'L' ? 'selected' : ''}>L</option><option value="XL" ${initialSize === 'XL' ? 'selected' : ''}>XL</option><option value="XXL" ${initialSize === 'XXL' ? 'selected' : ''}>XXL</option><option value="Free" ${initialSize === 'Free' ? 'selected' : ''}>Free</option>
                 </select>
             </div>
             <div class="col-span-3 flex items-center gap-1">
-                <span class="text-[10px] text-gray-500 dark:text-gray-400 font-semibold shrink-0">পিস:</span>
+                <span class="text-[10px] text-gray-500 font-semibold shrink-0">পিস:</span>
                 <input type="number" value="${initialQty}" min="1" aria-label="পরিমাণ" oninput="recalcManualOrderTotal()" class="mo-prod-qty w-full px-1.5 py-1 border border-gray-200 dark:border-slate-700 rounded-lg text-xs text-center font-bold dark:bg-slate-850 dark:text-gray-100">
             </div>
             <div class="col-span-5 flex items-center gap-1">
-                <span class="text-[10px] text-gray-500 dark:text-gray-400 font-semibold shrink-0">রেট: ৳</span>
+                <span class="text-[10px] text-gray-500 font-semibold shrink-0">রেট: ৳</span>
                 <input type="number" value="${defaultPrice}" min="0" aria-label="একক মূল্য" oninput="recalcManualOrderTotal()" class="mo-prod-price w-full px-2 py-1 border border-gray-200 dark:border-slate-700 rounded-lg text-xs font-bold text-right dark:bg-slate-850 dark:text-gray-100">
             </div>
         </div>
@@ -177,18 +166,51 @@ function recalcManualOrderTotal() {
     const total = Math.max(0, subtotal - discount);
     const display = document.getElementById('moTotalDisplay');
     if (display) display.textContent = '৳' + total.toLocaleString('en-IN');
+    const totIn = document.getElementById('moTotalInput');
+    if (totIn && document.activeElement !== totIn) totIn.value = total;
     return total;
+}
+
+function onManualTotalInput(val) {
+    const newTotal = Math.max(0, parseFloat(val) || 0);
+    const rows = document.querySelectorAll('#moProductRows .mo-item-row');
+    if (rows.length === 1) {
+        const qty = Math.max(1, Number(rows[0].querySelector('.mo-prod-qty')?.value || 1));
+        const prEl = rows[0].querySelector('.mo-prod-price');
+        if (prEl) prEl.value = (newTotal / qty).toFixed(2);
+        const discEl = document.getElementById('moDiscount');
+        if (discEl) discEl.value = '0';
+    } else if (rows.length > 1) {
+        let subtotal = 0;
+        rows.forEach(r => {
+            subtotal += Math.max(1, Number(r.querySelector('.mo-prod-qty')?.value || 1)) * Math.max(0, Number(r.querySelector('.mo-prod-price')?.value || 0));
+        });
+        const discEl = document.getElementById('moDiscount');
+        if (discEl) discEl.value = Math.max(0, subtotal - newTotal);
+    }
+    const display = document.getElementById('moTotalDisplay');
+    if (display) display.textContent = '৳' + newTotal.toLocaleString('en-IN');
 }
 
 function applyEmployeeDiaperPack(pcs, price) {
     const targetRow = document.querySelector('#moProductRows .mo-item-row');
-    if (targetRow) {
-        const qtyEl = targetRow.querySelector('.mo-prod-qty');
-        const prEl = targetRow.querySelector('.mo-prod-price');
-        if (qtyEl) qtyEl.value = pcs;
-        if (prEl) prEl.value = (price / pcs).toFixed(2);
-        recalcManualOrderTotal();
+    if (!targetRow) return;
+    const sel = targetRow.querySelector('.mo-prod-select');
+    const bnDigit = { 3: '৩', 4: '৪', 5: '৫', 6: '৬' }[pcs] || String(pcs);
+    if (sel && sel.options) {
+        for (let i = 0; i < sel.options.length; i++) {
+            const txt = sel.options[i].textContent || '';
+            if (txt.includes(bnDigit + ' পিস') || txt.includes(pcs + ' পিস') || txt.includes(pcs + ' pcs')) {
+                sel.selectedIndex = i; break;
+            }
+        }
     }
+    const qtyEl = targetRow.querySelector('.mo-prod-qty'), prEl = targetRow.querySelector('.mo-prod-price');
+    if (qtyEl) qtyEl.value = '1';
+    if (prEl) prEl.value = String(price);
+    const discEl = document.getElementById('moDiscount');
+    if (discEl) discEl.value = '0';
+    recalcManualOrderTotal();
 }
 
 function submitManualOrder() {
@@ -198,19 +220,15 @@ function submitManualOrder() {
     const address = document.getElementById('moAddress')?.value?.trim() || '';
 
     const notify = (msg, type = 'error') => { if (typeof showToast === 'function') showToast(msg, type); else alert(msg); };
-    if (!name) return notify('গ্রাহকের নাম লিখুন', 'error');
-    if (phone.length < 11) return notify('সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন', 'error');
-    if (!address) return notify('ডেলিভারি ঠিকানা লিখুন', 'error');
+    if (!name || phone.length < 11 || !address) return notify('গ্রাহকের নাম, সঠিক ১১ ডিজিটের নম্বর ও ঠিকানা আবশ্যক', 'error');
 
     const items = [];
     document.querySelectorAll('#moProductRows .mo-item-row').forEach(row => {
-        const sel = row.querySelector('.mo-prod-select');
-        const isCustom = sel?.value === 'custom';
+        const sel = row.querySelector('.mo-prod-select'), isCustom = sel?.value === 'custom';
         const pid = isCustom ? 0 : Number(sel?.value || 0);
         let pName = isCustom ? (row.querySelector('.mo-custom-name')?.value?.trim() || 'কাস্টম পণ্য') : (sel?.options[sel.selectedIndex]?.getAttribute('data-name') || 'Product');
         const itemSize = row.querySelector('.mo-prod-size')?.value?.trim() || '';
-        const qty = Math.max(1, Number(row.querySelector('.mo-prod-qty')?.value || 1));
-        const price = Math.max(0, Number(row.querySelector('.mo-prod-price')?.value || 0));
+        const qty = Math.max(1, Number(row.querySelector('.mo-prod-qty')?.value || 1)), price = Math.max(0, Number(row.querySelector('.mo-prod-price')?.value || 0));
         if (pName) items.push({ product_id: pid, name: pName, size: itemSize, quantity: qty, price });
     });
     if (items.length === 0) return notify('অন্তত ১টি পণ্য নির্বাচন করুন', 'error');
@@ -245,69 +263,32 @@ function submitManualOrder() {
 
     const sendOrder = (token, isRetry = false) => {
         payload.csrf_token = token;
-        const endpoint = window.MANUAL_ORDER_ENDPOINT || 'ajax_create_order.php';
-        fetch(endpoint, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
-            body: JSON.stringify(payload)
-        }).then(async r => {
-            const text = await r.text();
-            try {
-                return JSON.parse(text);
-            } catch (jsonErr) {
-                console.error('[manual_order_manager] ajax_create_order.php invalid JSON:', text, jsonErr);
-                throw new Error('সার্ভার থেকে সঠিক তথ্য পাওয়া যায়নি (' + r.status + ')');
-            }
-        }).then(async d => {
-            if (d?.csrf_expired && !isRetry) {
-                console.warn('[manual_order_manager] CSRF expired, refreshing token...');
-                const freshToken = await refreshCsrfToken();
-                return sendOrder(freshToken, true);
-            }
+        fetch(window.MANUAL_ORDER_ENDPOINT || 'ajax_create_order.php', {
+            method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, body: JSON.stringify(payload)
+        }).then(async r => JSON.parse(await r.text())).then(async d => {
+            if (d?.csrf_expired && !isRetry) return sendOrder(await refreshCsrfToken(), true);
             if (btn) { btn.disabled = false; btn.innerHTML = origHtml; }
             if (d?.success) {
                 closeManualOrderModal();
                 if (typeof playOrderChime === 'function') playOrderChime();
                 notify(`অর্ডার #${d.order_number} সফলভাবে তৈরি হয়েছে!`, 'success');
-                if (typeof openWhatsAppModal === 'function') {
-                    openWhatsAppModal({ order_number: d.order_number, customer_name: d.customer_name, customer_phone: d.customer_phone, total_amount: d.total_amount, product_summary: d.product_summary });
-                } else { setTimeout(() => window.location.reload(), 900); }
-            } else {
-                console.error('[manual_order_manager] Order creation failed:', d);
-                notify((d && d.message) ? d.message : 'অর্ডার তৈরি ব্যর্থ হয়েছে।', 'error');
-            }
-        }).catch((err) => {
-            console.error('[manual_order_manager Network Error]', err);
-            handleOfflineDraft(err.message || 'নেটওয়ার্ক ড্রপ হয়েছে!');
-        });
+                if (typeof openWhatsAppModal === 'function') openWhatsAppModal({ order_number: d.order_number, customer_name: d.customer_name, customer_phone: d.customer_phone, total_amount: d.total_amount, product_summary: d.product_summary });
+                else setTimeout(() => window.location.reload(), 900);
+            } else notify((d && d.message) ? d.message : 'অর্ডার তৈরি ব্যর্থ হয়েছে।', 'error');
+        }).catch(err => handleOfflineDraft(err?.message || 'নেটওয়ার্ক ড্রপ হয়েছে!'));
     };
     sendOrder(csrf);
 }
 
-document.getElementById('manualOrderModal')?.addEventListener('click', (e) => {
-    if (e.target.id === 'manualOrderModal') closeManualOrderModal();
-});
-
-// Phone Trust Radar decoupled into manual_order_phone_radar.js
+document.getElementById('manualOrderModal')?.addEventListener('click', e => { if (e.target.id === 'manualOrderModal') closeManualOrderModal(); });
 window.addManualOrderCustomItemRow = addManualOrderCustomItemRow;
 window.addManualProductRow = addManualProductRow;
+window.onManualTotalInput = onManualTotalInput;
+if (typeof window.onManualPhoneInput !== 'function') window.onManualPhoneInput = () => {};
 
-if (typeof window.onManualPhoneInput !== 'function') {
-    window.onManualPhoneInput = function(rawVal) {};
-}
-
-// Persistent Landing Page & FB Page listener
 document.addEventListener('DOMContentLoaded', () => {
-    const lpEl = document.getElementById('moLandingPage');
-    if (lpEl) {
-        lpEl.addEventListener('change', () => {
-            if (lpEl.value) localStorage.setItem('kb_emp_default_lp', lpEl.value);
-        });
-    }
-    const fbEl = document.getElementById('moFbPage');
-    if (fbEl) {
-        fbEl.addEventListener('change', () => {
-            if (fbEl.value) localStorage.setItem('kb_emp_default_fb', fbEl.value);
-        });
-    }
+    ['moBranch', 'moLandingPage', 'moFbPage'].forEach(id => {
+        const el = document.getElementById(id), key = 'kb_emp_default_' + id.replace('mo', '').toLowerCase();
+        if (el) el.addEventListener('change', () => { if (el.value) localStorage.setItem(key, el.value); });
+    });
 });

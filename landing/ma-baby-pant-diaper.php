@@ -36,15 +36,19 @@ if (!empty($checkoutProfile['products'])) {
     }
     unset($p);
 }
-$diaperStoreName = 'মা বেবি শপ';
+$diaperStoreName = !empty($resolved['store_name']) ? $resolved['store_name'] : 'মিষ্টি রাণী শপ';
 ?>
 <!DOCTYPE html>
 <html lang="bn">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>🎁 প্রিমিয়াম বেবি প্যান্ট ডায়াপার - মা বেবি শপ</title>
+  <title>🎁 প্রিমিয়াম বেবি প্যান্ট ডায়াপার - মিষ্টি রাণী শপ</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3.708.0" /><link rel="alternate icon" href="/favicon.ico?v=3.708.0" /><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png?v=3.708.0" /><script src="/assets/js/brand_icon_engine.js?v=3.708.0" defer></script>
+  <meta property="og:title" content="🎁 প্রিমিয়াম বেবি প্যান্ট ডায়াপার - মিষ্টি রাণী শপ" />
+  <meta property="og:description" content="বেবি ডায়াপার স্পেশাল অফারে ফ্রি ডেলিভারি সহ ঘরে বসেই অর্ডার করুন - মিষ্টি রাণী শপ।" />
+  <meta property="og:image" content="/assets/icons/icon-512x512.png?v=3.708.0" />
+  <meta property="og:type" content="website" />
   <meta name="facebook-domain-verification" content="wx7schlkg4q5vvgi80uc5f62evwwjj" />
   <?php render_tracking_codes($pdo, $current_page_filename, 'head'); ?>
   <!-- Google Ads Global Site Tag (gtag.js) for Conversion Attribution -->

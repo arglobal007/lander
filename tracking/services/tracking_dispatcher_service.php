@@ -82,7 +82,14 @@ if (!function_exists('baby_katha_dispatch_tracking_server_event')) {
 
         $decoded = json_decode((string)$responseBody, true);
         if ($status >= 400) {
-            $message = is_array($decoded) ? ($decoded['error'] ?? 'HTTP ' . $status) : ('HTTP ' . $status);
+            $err = is_array($decoded) ? ($decoded['error'] ?? null) : null;
+            if (is_array($err)) {
+                $message = (string)($err['message'] ?? json_encode($err, JSON_UNESCAPED_UNICODE));
+            } elseif (is_string($err) && $err !== '') {
+                $message = $err;
+            } else {
+                $message = 'HTTP ' . $status;
+            }
             throw new RuntimeException('Tracking error: ' . $message);
         }
 

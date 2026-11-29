@@ -65,9 +65,27 @@ if (!function_exists('lander_orders_build_where_clause')) {
             // 5. Courier Consignment ID & Tracking Code
             if (strlen($searchSanitized['clean']) >= 4) {
                 $searchClauses[] = 'o.consignment_id LIKE :search_consignment';
-                $params['search_consignment'] = '%' . $searchSanitized['clean'] . '%';
                 $searchClauses[] = 'o.courier_tracking_code LIKE :search_tracking';
-                $params['search_tracking'] = '%' . $searchSanitized['clean'] . '%';
+                $params['search_consignment'] = $params['search_tracking'] = '%' . $searchSanitized['clean'] . '%';
+            }
+
+            // 6. Employee Name Search (Assigned or Confirmed by)
+            if (mb_strlen($searchSanitized['clean']) >= 2) {
+                $searchClauses[] = 'EXISTS (SELECT 1 FROM employees AS e_search WHERE (e_search.id = o.assigned_employee_id OR e_search.id = o.confirmed_by_employee_id) AND e_search.name LIKE :search_emp)';
+                $params['search_emp'] = '%' . $searchSanitized['clean'] . '%';
+            }
+
+            // 7. Landing Page URL, Filename, or Title Search
+            $rawLpSearch = $searchSanitized['clean'];
+            if (str_contains($rawLpSearch, '/')) {
+                $pPath = parse_url($rawLpSearch, PHP_URL_PATH);
+                if ($pPath) $rawLpSearch = basename($pPath);
+            }
+            if (mb_strlen($rawLpSearch) >= 3) {
+                foreach (['search_lp_src' => 'o.source_filename', 'search_lp_fn' => 'lp.filename', 'search_lp_fbfn' => 'lp_fallback.filename', 'search_lp_title' => 'lp.title'] as $k => $col) {
+                    $searchClauses[] = "{$col} LIKE :{$k}";
+                    $params[$k] = '%' . $rawLpSearch . '%';
+                }
             }
 
             $clauses[] = '(' . implode(' OR ', $searchClauses) . ')';
@@ -81,10 +99,8 @@ if (!function_exists('lander_orders_build_where_clause')) {
                 'in_transit' => "o.status IN ('courier', 'shipped', 'assigned_for_delivery', 'in_transit')",
                 'pending' => "o.status IN ('pending', 'new')", 'new' => "o.status IN ('pending', 'new')",
                 'processing' => "o.status IN ('processing', 'confirmed')", 'confirmed' => "o.status IN ('processing', 'confirmed')",
-                'canceled' => "o.status IN ('canceled', 'cancelled', 'cancel')", 'cancelled' => "o.status IN ('canceled', 'cancelled', 'cancel')",
-                'cancel' => "o.status IN ('canceled', 'cancelled', 'cancel')",
-                'returned' => "o.status IN ('returned', 'return', 'return_received')", 'return' => "o.status IN ('returned', 'return', 'return_received')",
-                'return_received' => "o.status IN ('returned', 'return', 'return_received')",
+                'canceled' => "o.status IN ('canceled', 'cancelled', 'cancel')", 'cancelled' => "o.status IN ('canceled', 'cancelled', 'cancel')", 'cancel' => "o.status IN ('canceled', 'cancelled', 'cancel')",
+                'returned' => "o.status IN ('returned', 'return', 'return_received')", 'return' => "o.status IN ('returned', 'return', 'return_received')", 'return_received' => "o.status IN ('returned', 'return', 'return_received')",
                 'on_hold' => "o.status IN ('on_hold', 'hold')", 'hold' => "o.status IN ('on_hold', 'hold')",
                 'delivered' => "o.status IN ('delivered', 'delivery')", 'delivery' => "o.status IN ('delivered', 'delivery')",
                 'agent_handover' => "o.wa_verification_status = 'agent_handover'", 'wa_handover' => "o.wa_verification_status = 'agent_handover'", 'handover' => "o.wa_verification_status = 'agent_handover'",
@@ -103,19 +119,13 @@ if (!function_exists('lander_orders_build_where_clause')) {
 
         // Relax date boundaries if user is specifically searching for an order ID, phone, or tracking code
         if (!$hasSpecificTarget) {
-            if (isset($filters['start_date']) && $filters['start_date'] !== null) {
-                $clauses[] = 'o.order_date >= :start_date';
-                try {
-                    $dtStart = (new DateTime($filters['start_date'] . ' 00:00:00', new DateTimeZone('Asia/Dhaka')))->setTimezone(new DateTimeZone('UTC'));
-                    $params['start_date'] = $dtStart->format('Y-m-d H:i:s');
-                } catch (Throwable) { $params['start_date'] = $filters['start_date'] . ' 00:00:00'; }
-            }
-            if (isset($filters['end_date']) && $filters['end_date'] !== null) {
-                $clauses[] = 'o.order_date <= :end_date';
-                try {
-                    $dtEnd = (new DateTime($filters['end_date'] . ' 23:59:59', new DateTimeZone('Asia/Dhaka')))->setTimezone(new DateTimeZone('UTC'));
-                    $params['end_date'] = $dtEnd->format('Y-m-d H:i:s');
-                } catch (Throwable) { $params['end_date'] = $filters['end_date'] . ' 23:59:59'; }
+            foreach (['start_date' => ['o.order_date >= :start_date', ' 00:00:00'], 'end_date' => ['o.order_date <= :end_date', ' 23:59:59']] as $dk => [$sql, $timeSuffix]) {
+                if (isset($filters[$dk]) && $filters[$dk] !== null) {
+                    $clauses[] = $sql;
+                    try {
+                        $params[$dk] = (new DateTime($filters[$dk] . $timeSuffix, new DateTimeZone('Asia/Dhaka')))->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
+                    } catch (Throwable) { $params[$dk] = $filters[$dk] . $timeSuffix; }
+                }
             }
         }
 
@@ -136,7 +146,7 @@ if (!function_exists('lander_orders_build_where_clause')) {
             $params['filter_product_id'] = $filters['product_id'];
         }
 
-        if (!empty($scope['is_admin']) && $filters['employee'] > 0) {
+        if (!empty($scope['is_admin']) && !empty($filters['employee']) && (int)$filters['employee'] > 0) {
             $fEmpId = (int)$filters['employee'];
             $empBranchId = 0; $empStoreId = 0; $teamEmpIds = [$fEmpId];
             try {
@@ -162,13 +172,10 @@ if (!function_exists('lander_orders_build_where_clause')) {
                 if ($empStoreId > 0) $empFilterOrs[] = "o.courier_store_id = '{$empStoreId}'";
             }
             $clauses[] = '(' . implode(' OR ', $empFilterOrs) . ')';
-        } elseif (!empty($scope['is_admin']) && $filters['employee'] === -1) {
-            if (!empty($scope['is_partner'])) {
-                $teamIds = !empty($scope['team_ids']) ? implode(',', array_map('intval', $scope['team_ids'])) : '0';
-                $clauses[] = "(o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0 OR o.assigned_employee_id NOT IN ({$teamIds}))";
-            } else {
-                $clauses[] = '((o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0) AND NOT EXISTS (SELECT 1 FROM order_assignments oa_u WHERE oa_u.order_id = o.id) AND NOT EXISTS (SELECT 1 FROM landing_page_assignments lpa_u WHERE lpa_u.landing_page_id = COALESCE(lp.id, lp_fallback.id)))';
-            }
+        } elseif (!empty($scope['is_admin']) && isset($filters['employee']) && (int)$filters['employee'] === -1) {
+            $clauses[] = !empty($scope['is_partner'])
+                ? "(o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0 OR o.assigned_employee_id NOT IN (" . (!empty($scope['team_ids']) ? implode(',', array_map('intval', $scope['team_ids'])) : '0') . "))"
+                : '((o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0) AND NOT EXISTS (SELECT 1 FROM order_assignments oa_u WHERE oa_u.order_id = o.id) AND NOT EXISTS (SELECT 1 FROM landing_page_assignments lpa_u WHERE lpa_u.landing_page_id = COALESCE(lp.id, lp_fallback.id)))';
         }
 
         if (!empty($scope['is_partner'])) {
@@ -185,7 +192,6 @@ if (!function_exists('lander_orders_build_where_clause')) {
 
         if (!empty($scope['restricted'])) {
             $empId = (int)($scope['employee_id'] ?? 0);
-            $assignedLandingPages = $scope['landing_page_ids'] ?? [];
             $bId = (int)($scope['branch_id'] ?? 0);
             $stId = (int)($scope['store_id'] ?? 0);
             $fbIds = !empty($scope['fb_page_ids']) ? implode(',', array_map('intval', $scope['fb_page_ids'])) : '';
@@ -195,9 +201,9 @@ if (!function_exists('lander_orders_build_where_clause')) {
             if ($fbIds !== '') $nonLpOrs[] = "o.fb_page_id IN ({$fbIds})";
 
             $scopeParts = [];
-            if (!empty($assignedLandingPages)) {
+            if (!empty($scope['landing_page_ids'])) {
                 $placeholders = [];
-                foreach ($assignedLandingPages as $index => $landingId) {
+                foreach ($scope['landing_page_ids'] as $index => $landingId) {
                     $key = 'scope_landing_' . $index;
                     $placeholders[] = ':' . $key;
                     $params[$key] = (int)$landingId;
@@ -206,8 +212,7 @@ if (!function_exists('lander_orders_build_where_clause')) {
             }
             $scopeParts[] = "(COALESCE(lp.id, lp_fallback.id) IS NULL AND (" . implode(' OR ', $nonLpOrs) . "))";
             $clauses[] = '(' . implode(' OR ', $scopeParts) . ')';
-            $params['scope_emp_id'] = $empId;
-            $params['scope_emp_id_2'] = $empId;
+            $params['scope_emp_id'] = $params['scope_emp_id_2'] = $empId;
         }
 
         return $clauses === [] ? '' : 'WHERE ' . implode(' AND ', $clauses);

@@ -123,6 +123,12 @@ class FranchiseBranchSchema
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
             $pdo->exec("INSERT IGNORE INTO `fb_page_assignments` (`employee_id`, `page_id`) VALUES (19, 4), (19, 28), (28, 12)");
 
+            // 8. Ensure Branch Daily Stock Radar Schema
+            try {
+                require_once __DIR__ . '/branch_daily_stock_radar_service.php';
+                BranchDailyStockRadarService::ensureSchema($pdo);
+            } catch (Throwable) {}
+
         } catch (Throwable $e) {
             error_log('[FranchiseBranchSchema::ensure] ' . $e->getMessage());
         }

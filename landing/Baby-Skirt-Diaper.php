@@ -17,9 +17,11 @@ if ($profile_id) {
     $stmt->execute([$profile_id]);
     $checkoutProfile = $stmt->fetch(PDO::FETCH_ASSOC);
     if ($checkoutProfile) {
-        $prod_stmt = $pdo->prepare("SELECT p.name, p.price, p.image_url FROM products p JOIN checkout_profile_products cpp ON p.id = cpp.product_id WHERE cpp.checkout_profile_id = ? AND p.deleted_at IS NULL");
+        $prod_stmt = $pdo->prepare("SELECT p.id, p.name, p.price, p.image_url, p.size_options FROM products p JOIN checkout_profile_products cpp ON p.id = cpp.product_id WHERE cpp.checkout_profile_id = ? AND p.deleted_at IS NULL ORDER BY p.price ASC");
         $prod_stmt->execute([$checkoutProfile['id']]);
         $checkoutProfile['products'] = $prod_stmt->fetchAll(PDO::FETCH_ASSOC);
+        $checkoutProfile['source_filename'] = $current_page_filename;
+        $checkoutProfile['page_filename'] = $current_page_filename;
     }
 }
 if (!function_exists('skirt_diaper_img_url')) { function skirt_diaper_img_url($name) { return '/../storage/uploads/media/' . $name; } }
@@ -157,6 +159,19 @@ $reviews = [
   </footer>
 
   <script>
+    window.selectSkirtSize = function(sizeVal) {
+        var sizeInput = document.querySelector('input[name="size"][value="' + sizeVal + '"]')
+                     || document.querySelector('input[name="size_summary"][value="' + sizeVal + '"]')
+                     || document.querySelector('input[name="size"][value^="' + sizeVal + '"]');
+        if (sizeInput) {
+            sizeInput.checked = true;
+            sizeInput.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        var target = document.getElementById('size-options-card') || document.getElementById('order-form') || document.getElementById('checkout');
+        if (target) {
+            target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    };
     const observer = new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('active'); }), { threshold: 0.1, rootMargin: "0px 0px -50px 0px" });
     document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
     const stickyBar = document.getElementById('sticky-bar'), checkoutSec = document.getElementById('checkout');

@@ -39,7 +39,7 @@ $pdo = baby_katha_db();
 require_once __DIR__ . '/includes/services/employee_dashboard_service.php';
 $dashService = new EmployeeDashboardService($pdo, $employeeId);
 
-$filterStatus = strtolower(trim((string)($_GET['status'] ?? 'all')));
+$filterStatus = isset($_GET['status']) && $_GET['status'] !== '' ? strtolower(trim((string)$_GET['status'])) : 'new';
 $searchQuery = trim((string)($_GET['search'] ?? ''));
 
 $metrics = $dashService->getExecutiveMetrics();

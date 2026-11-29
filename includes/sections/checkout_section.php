@@ -43,6 +43,11 @@ if (!defined('BABY_KATHA_CHECKOUT_ASSETS_EMITTED')): define('BABY_KATHA_CHECKOUT
         border-color: var(--primary-color);
         box-shadow: 0 6px 18px rgba(243, 113, 33, 0.18);
     }
+    .package-card-premium.selected {
+        border-color: #9333ea !important;
+        box-shadow: 0 6px 20px rgba(147, 51, 234, 0.22) !important;
+    }
+    .package-card-premium.selected .radio-indicator-dot { background-color: #9333ea !important; }
     .package-card-label .radio-indicator-dot { transition: background-color 0.2s ease; }
     .package-radio-input:checked + .radio-indicator .radio-indicator-dot,
     .package-card-label.selected .radio-indicator-dot { background-color: var(--primary-color); }

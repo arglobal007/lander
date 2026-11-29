@@ -44,6 +44,13 @@
             const validCount = pages.filter(p => !p.isDefault).length;
             if (countBadge) countBadge.textContent = `${validCount}টি পেজ`;
             if (dropdownCount) dropdownCount.textContent = `${validCount}টি`;
+            if (selectEl.value && selectEl.value !== '0') {
+                const cur = selectEl.options[selectEl.selectedIndex];
+                if (cur) {
+                    searchInput.value = cur.text.replace(/^⭐\s*/, '');
+                    if (clearBtn) clearBtn.classList.remove('hidden');
+                }
+            }
         }
 
         function renderOptions(filterText = '') {

@@ -118,21 +118,15 @@ try {
     $updateStmt = $pdo->prepare($updateSql);
     $updateStmt->execute([$dbStatus, $employeeId, $orderId]);
 
-    // Inventory Restock / Re-deduct on cancellation transitions
+    // Inventory Restock / Re-deduct on cancellation transitions via Central & Godown Engine
     $isNowCancelled = in_array($dbStatus, ['canceled', 'returned'], true);
     $wasCancelled = in_array($prevStatus, ['canceled', 'returned'], true);
+    require_once __DIR__ . '/../includes/services/warehouse_godown_deduction_service.php';
+    $empActor = 'Employee #' . ($employeeId ?: 'Anon');
     if ($isNowCancelled && !$wasCancelled) {
-        try {
-            $pdo->prepare("UPDATE products p INNER JOIN order_items oi ON oi.product_id = p.id 
-                           SET p.stock_quantity = p.stock_quantity + oi.quantity 
-                           WHERE oi.order_id = ? AND p.id > 0")->execute([$orderId]);
-        } catch (Throwable $e) {}
+        try { WarehouseGodownDeductionService::restockOrderStock($pdo, $orderId, null, $empActor); } catch (Throwable $e) {}
     } elseif (!$isNowCancelled && $wasCancelled) {
-        try {
-            $pdo->prepare("UPDATE products p INNER JOIN order_items oi ON oi.product_id = p.id 
-                           SET p.stock_quantity = GREATEST(0, p.stock_quantity - oi.quantity) 
-                           WHERE oi.order_id = ? AND p.id > 0")->execute([$orderId]);
-        } catch (Throwable $e) {}
+        try { WarehouseGodownDeductionService::deductOrderStock($pdo, $orderId, null, $empActor); } catch (Throwable $e) {}
     }
 
     // Record confirmation metric & assign operator if confirmed

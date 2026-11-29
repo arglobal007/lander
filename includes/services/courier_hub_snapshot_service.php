@@ -123,8 +123,8 @@ final class CourierHubSnapshotService
             'tenant_id'     => $tenantId,
             'tab'           => 'dispatch_queue',
             'status_filter' => 'confirmed',
-            'cohort'        => 'fresh_48h',
-            'limit'         => 150,
+            'cohort'        => 'all',
+            'limit'         => 2000,
         ]);
 
         self::saveSnapshot($pdo, $tenantId, $summary, $parcels);

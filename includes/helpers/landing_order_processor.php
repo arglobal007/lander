@@ -110,7 +110,7 @@ class LandingOrderProcessor
                 $fbclid = trim((string)($_POST['fbclid'] ?? ($_GET['fbclid'] ?? ($_COOKIE['fbclid'] ?? ''))));
                 $fbc = trim((string)($_POST['fbc'] ?? ($_COOKIE['_fbc'] ?? '')));
                 if ($fbc === '' && $fbclid !== '') {
-                    $fbc = 'fb.1.' . time() . '.' . preg_replace('/[^a-zA-Z0-9_\-\.]/', '', $fbclid);
+                    $fbc = 'fb.1.' . (int)round(microtime(true) * 1000) . '.' . preg_replace('/[^a-zA-Z0-9_\-\.]/', '', $fbclid);
                 }
                 $fbp = trim((string)($_COOKIE['_fbp'] ?? ''));
                 $ttclid = trim((string)($_POST['ttclid'] ?? ($_GET['ttclid'] ?? ($_COOKIE['ttclid'] ?? ''))));
@@ -129,14 +129,14 @@ class LandingOrderProcessor
                 $tenantId = $assignment['tenant_id'];
                 $assignedEmployeeId = $assignment['assigned_employee_id'];
 
-                // Lifetime Debounce & Idempotency Guard (Anti Double-Tap Shield - 5 mins)
+                // 48-Hour Smart Duplicate & Add-on Shield (FAANG Resilient Engine)
                 require_once __DIR__ . '/../services/order_submission_guard.php';
                 $recentDuplicate = OrderSubmissionGuard::findRecentDuplicate(
                     $pdo,
                     $tenantId,
                     $phoneDigits,
                     (float)$total,
-                    300
+                    172800 // 48 Hours Smart Window
                 );
                 if ($recentDuplicate !== null) {
                     LandingOrderPostProcessor::completeThankYouRedirect([
@@ -152,13 +152,20 @@ class LandingOrderProcessor
                     ], $accessToken);
                 }
 
+                // If not duplicate (e.g. different product add-on), check if customer has prior active order to auto-tag
+                $priorOrder = OrderSubmissionGuard::findExistingActiveOrderForCustomer($pdo, $tenantId, $phoneDigits, 172800);
+                if ($priorOrder !== null) {
+                    $addonTag = sprintf(' [অতিরিক্ত পণ্য যোগ: পূর্ববর্তী সক্রিয় অর্ডার #%s]', $priorOrder['order_number']);
+                    $oldInput['note'] = trim(($oldInput['note'] ?? '') . $addonTag);
+                }
+
                 try {
                     $orderId = 0;
                     for ($attempt = 1; $attempt <= 3; $attempt++) {
                         try {
                             if ($attempt > 1) $orderNumber = baby_katha_generate_order_number($pdo);
                             $pdo->beginTransaction();
-                            $orderStmt = $pdo->prepare('INSERT INTO orders (tenant_id, order_number, customer_name, customer_phone, ip_address, device_fingerprint, shipping_address, billing_address, total_amount, status, source_filename, source_landing_page_id, assigned_employee_id, access_token) VALUES (:tenant_id, :order_number, :customer_name, :customer_phone, :ip_address, :device_fingerprint, :shipping_address, :billing_address, :total_amount, :status, :source_filename, :source_landing_page_id, :assigned_employee_id, :access_token)');
+                            $orderStmt = $pdo->prepare('INSERT INTO orders (tenant_id, order_number, customer_name, customer_phone, ip_address, device_fingerprint, shipping_address, billing_address, total_amount, status, source_filename, source_landing_page_id, assigned_employee_id, access_token, branch_id, branch_code, courier_store_id) VALUES (:tenant_id, :order_number, :customer_name, :customer_phone, :ip_address, :device_fingerprint, :shipping_address, :billing_address, :total_amount, :status, :source_filename, :source_landing_page_id, :assigned_employee_id, :access_token, :branch_id, :branch_code, :courier_store_id)');
                             $orderStmt->execute([
                                 'tenant_id' => $tenantId, 'order_number' => $orderNumber, 'customer_name' => $oldInput['full_name'],
                                 'customer_phone' => $phoneDigits, 'ip_address' => $clientIp, 'device_fingerprint' => $deviceFp,
@@ -166,6 +173,9 @@ class LandingOrderProcessor
                                 'total_amount' => number_format($total, 2, '.', ''), 'status' => 'new',
                                 'source_filename' => $oldInput['source_filename'] ?: null, 'source_landing_page_id' => $sourceLandingPageId,
                                 'assigned_employee_id' => $assignedEmployeeId, 'access_token' => $accessToken,
+                                'branch_id' => $assignment['branch_id'] ?? null,
+                                'branch_code' => $assignment['branch_code'] ?? null,
+                                'courier_store_id' => $assignment['courier_store_id'] ?? null,
                             ]);
                             $orderId = (int)$pdo->lastInsertId();
                             $itemStmt = $pdo->prepare('INSERT INTO order_items (order_id, product_id, product_name, quantity, price_per_unit) VALUES (:order_id, :product_id, :product_name, :quantity, :price_per_unit)');

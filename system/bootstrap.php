@@ -20,10 +20,9 @@ require_once $rootPath . '/includes/functions.php';
 require_once $rootPath . '/includes/services/db_schema_inspector.php';
 require_once $rootPath . '/tracking/helpers.php';
 require_once $rootPath . '/includes/services/tenant_resolver_service.php';
+require_once $rootPath . '/includes/services/warehouse_godown_deduction_service.php';
 require_once $rootPath . '/includes/i18n_helper.php';
-
-// Ensure PDO connection is initialized up front.
-baby_katha_db();
+baby_katha_db(); // Ensure PDO connection is initialized up front.
 
 // Guarantee dynamic PHP responses are never cached by client browsers or proxies
 if (!headers_sent() && php_sapi_name() !== 'cli') {
@@ -45,7 +44,7 @@ if (!headers_sent() && php_sapi_name() !== 'cli') {
     if (!empty($_GET['fbclid'])) {
         $cleanFbclid = preg_replace('/[^a-zA-Z0-9_\-\.]/', '', (string)$_GET['fbclid']);
         if ($cleanFbclid !== '') {
-            $fbcVal = 'fb.1.' . time() . '.' . $cleanFbclid;
+            $fbcVal = 'fb.1.' . (int)round(microtime(true) * 1000) . '.' . $cleanFbclid;
             setcookie('fbclid', $cleanFbclid, time() + (90 * 86400), '/', '', true, false);
             setcookie('_fbc', $fbcVal, time() + (90 * 86400), '/', '', true, false);
             $_COOKIE['fbclid'] = $cleanFbclid;

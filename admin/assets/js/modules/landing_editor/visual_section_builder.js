@@ -94,16 +94,46 @@
             if (!this.visualCanvas || typeof htmlString !== 'string' || !htmlString.trim()) return false;
             SECTION_MARKER_REGEX.lastIndex = 0;
             const matches = [...htmlString.matchAll(SECTION_MARKER_REGEX)];
-            if (!matches.length) return false;
-            this.visualCanvas.innerHTML = '';
-            matches.forEach((match) => {
-                const snippet = (match[1] ?? '').trim();
-                this.addSectionHtml(snippet, { showPlaceholder: snippet === '', skipScroll: true });
-            });
-            window.VisualCanvasManager.updateVisualEmptyState();
-            this.serializeCanvasToJSON();
-            window.VisualCanvasManager.syncLabelCounterWithCanvas();
-            return true;
+            if (matches.length > 0) {
+                this.visualCanvas.innerHTML = '';
+                matches.forEach((match) => {
+                    const snippet = (match[1] ?? '').trim();
+                    this.addSectionHtml(snippet, { showPlaceholder: snippet === '', skipScroll: true });
+                });
+                window.VisualCanvasManager.updateVisualEmptyState();
+                this.serializeCanvasToJSON();
+                window.VisualCanvasManager.syncLabelCounterWithCanvas();
+                return true;
+            }
+
+            // Fallback for custom landing pages without explicit section markers:
+            const sectionRegex = /<section[\s\S]*?<\/section>/gi;
+            const secMatches = [...htmlString.matchAll(sectionRegex)];
+            if (secMatches.length > 0) {
+                this.visualCanvas.innerHTML = '';
+                secMatches.forEach((m) => {
+                    const snippet = (m[0] ?? '').trim();
+                    if (snippet) this.addSectionHtml(snippet, { showPlaceholder: false, skipScroll: true });
+                });
+                window.VisualCanvasManager.updateVisualEmptyState();
+                this.serializeCanvasToJSON();
+                window.VisualCanvasManager.syncLabelCounterWithCanvas();
+                return true;
+            }
+
+            // Second fallback: extract body content
+            const bodyMatch = htmlString.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
+            const bodyContent = bodyMatch ? bodyMatch[1].trim() : htmlString.trim();
+            if (bodyContent) {
+                this.visualCanvas.innerHTML = '';
+                this.addSectionHtml(bodyContent, { showPlaceholder: false, skipScroll: true, label: 'Main Content' });
+                window.VisualCanvasManager.updateVisualEmptyState();
+                this.serializeCanvasToJSON();
+                window.VisualCanvasManager.syncLabelCounterWithCanvas();
+                return true;
+            }
+
+            return false;
         },
 
         serializeCanvasToJSON(options = {}) {

@@ -63,6 +63,14 @@ try {
             echo json_encode($res);
             break;
 
+        case 'sync_ad_spend':
+            require_once __DIR__ . '/../includes/services/daily_ad_spend_sync_service.php';
+            $targetDate = !empty($payload['date']) ? trim((string)$payload['date']) : null;
+            $rate = !empty($payload['rate']) ? (float)$payload['rate'] : DailyAdSpendSyncService::DEFAULT_EXCHANGE_RATE;
+            $res = DailyAdSpendSyncService::executeSync($pdo, $targetDate, $rate, 'AdminTrigger:' . $actorName);
+            echo json_encode(['success' => $res['success'], 'report' => $res]);
+            break;
+
         default:
             throw new RuntimeException('অজ্ঞাত অ্যাকশন অনুরোধ।');
     }
