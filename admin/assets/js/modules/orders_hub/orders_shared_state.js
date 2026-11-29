@@ -173,6 +173,71 @@
                 throw new Error((data && data.message) || 'Request failed.');
             }
             return data;
+        },
+
+        getRetainedOrders() {
+            const state = window.OrdersHub?.state;
+            if (!state) return new Map();
+            if (!state.retainedOrders || !(state.retainedOrders instanceof Map)) {
+                state.retainedOrders = new Map();
+            }
+            if (state.retainedOrders.size === 0) {
+                try {
+                    const raw = sessionStorage.getItem('khajura_retained_orders');
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (Array.isArray(parsed)) {
+                            parsed.forEach(([k, v]) => {
+                                if (v && (Date.now() - (v._confirmedAt || 0)) < 43200000) {
+                                    state.retainedOrders.set(Number(k), v);
+                                }
+                            });
+                        }
+                    }
+                } catch (e) {}
+            }
+            return state.retainedOrders;
+        },
+
+        retainOrder(orderId, orderData) {
+            const numId = Number(orderId);
+            if (!numId) return;
+            const map = this.getRetainedOrders();
+            const record = {
+                ...(orderData || {}),
+                id: numId,
+                status: 'processing',
+                _isSessionConfirmed: true,
+                _confirmedAt: Date.now()
+            };
+            map.set(numId, record);
+            this.syncRetainedOrdersStorage(map);
+        },
+
+        syncRetainedOrdersStorage(map) {
+            try {
+                const arr = Array.from(map.entries()).slice(-40);
+                sessionStorage.setItem('khajura_retained_orders', JSON.stringify(arr));
+            } catch (e) {}
+        },
+
+        dismissRetainedOrder(orderId) {
+            const numId = Number(orderId);
+            const state = window.OrdersHub?.state;
+            const map = this.getRetainedOrders();
+            map.delete(numId);
+            this.syncRetainedOrdersStorage(map);
+            if (state && Array.isArray(state.orders)) {
+                state.orders = state.orders.filter(o => Number(o.id) !== numId);
+            }
+            window.OrdersHub.TableRenderer?.renderOrders?.();
+            window.OrdersHub.MobileCardRenderer?.renderCards?.();
+        },
+
+        clearRetainedOrders() {
+            const state = window.OrdersHub?.state;
+            if (state?.retainedOrders) state.retainedOrders.clear();
+            try { sessionStorage.removeItem('khajura_retained_orders'); } catch (e) {}
         }
     };
 
@@ -181,12 +246,5 @@
     window.OrdersHub.setOrdersLoading = OrdersSharedState.setOrdersLoading;
     window.OrdersHub.showToast = OrdersSharedState.showToast;
     window.OrdersHub.fetchJSON = OrdersSharedState.fetchJSON;
-    window.OrdersHub.dismissRetainedOrder = function(orderId) {
-        const state = window.OrdersHub?.state;
-        if (state?.retainedOrders) {
-            state.retainedOrders.delete(Number(orderId));
-            state.orders = (state.orders || []).filter(o => Number(o.id) !== Number(orderId));
-            window.OrdersHub.TableRenderer?.renderOrders?.();
-        }
-    };
+    window.OrdersHub.dismissRetainedOrder = OrdersSharedState.dismissRetainedOrder.bind(OrdersSharedState);
 })(window);

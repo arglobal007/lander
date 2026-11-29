@@ -149,18 +149,18 @@ function saveAdminEditOrder() {
         if (submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = origHtml; }
         if (d.success) {
             closeAdminEditModal();
-            const state = window.OrdersHub?.state;
-            const curFilter = (state?.filters?.status || '').toLowerCase();
-            if (curFilter === 'new' || curFilter === 'pending') {
-                state.retainedOrders = state.retainedOrders || new Map();
-                const existing = state.orders?.find(o => Number(o.id) === Number(orderId));
-                if (existing) {
-                    state.retainedOrders.set(Number(orderId), {
-                        ...existing, customer_name: name, customer_phone: phone, shipping_address: address,
-                        status: payload.status, total_amount: $('adminEditTotalDisplay')?.textContent || existing.total_amount,
-                        _isSessionConfirmed: true, _confirmedAt: Date.now()
-                    });
-                }
+            const normSt = String(payload.status || '').toLowerCase();
+            if (normSt === 'processing' || normSt === 'confirmed') {
+                const state = window.OrdersHub?.state;
+                const existing = state?.orders?.find(o => Number(o.id) === Number(orderId)) || window._currentAdminEditingOrder || {};
+                window.OrdersHub?.SharedState?.retainOrder?.(orderId, {
+                    ...existing,
+                    customer_name: name,
+                    customer_phone: phone,
+                    shipping_address: address,
+                    status: 'processing',
+                    total_amount: $('adminEditTotalDisplay')?.textContent || existing.total_amount || '৳ 0.00'
+                });
             }
             if (window.OrdersHub?.showToast) window.OrdersHub.showToast('Order saved successfully.', 'success');
             if (typeof window.OrdersHub?.refreshOrders === 'function') {

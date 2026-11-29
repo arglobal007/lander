@@ -117,18 +117,11 @@
             try {
                 const state = window.OrdersHub.state;
                 const targetOrder = state?.orders?.find(o => String(o.id) === String(orderId));
-                if (targetOrder) {
-                    targetOrder.status = status;
-                    const curFilter = (state?.filters?.status || '').toLowerCase();
-                    if (curFilter === 'new' || curFilter === 'pending') {
-                        state.retainedOrders = state.retainedOrders || new Map();
-                        state.retainedOrders.set(Number(orderId), {
-                            ...targetOrder,
-                            status: status,
-                            _isSessionConfirmed: true,
-                            _confirmedAt: Date.now()
-                        });
-                    }
+                if (targetOrder) targetOrder.status = status;
+                const normStatus = String(status || '').toLowerCase();
+                if (normStatus === 'processing' || normStatus === 'confirmed') {
+                    const payloadOrder = targetOrder || { id: Number(orderId), status };
+                    window.OrdersHub.SharedState?.retainOrder?.(orderId, payloadOrder);
                 }
                 await window.OrdersHub.fetchJSON({ action: 'status', order_id: Number(orderId), status });
                 window.OrdersHub.showToast('Status updated.', 'success');
@@ -149,12 +142,11 @@
             const orderIds = Array.from(state.selected).map(Number);
             window.OrdersHub.setButtonLoading(triggerButton, true, 'Updating...');
             try {
-                const curFilter = (state?.filters?.status || '').toLowerCase();
-                if (curFilter === 'new' || curFilter === 'pending') {
-                    state.retainedOrders = state.retainedOrders || new Map();
+                const normStatus = String(status || '').toLowerCase();
+                if (normStatus === 'processing' || normStatus === 'confirmed') {
                     orderIds.forEach(id => {
-                        const o = state.orders.find(ord => Number(ord.id) === Number(id));
-                        if (o) state.retainedOrders.set(Number(id), { ...o, status, _isSessionConfirmed: true, _confirmedAt: Date.now() });
+                        const o = state.orders?.find(ord => Number(ord.id) === Number(id)) || { id: Number(id), status };
+                        window.OrdersHub.SharedState?.retainOrder?.(id, o);
                     });
                 }
                 await window.OrdersHub.fetchJSON({ action: 'bulk_status', order_ids: orderIds, status });

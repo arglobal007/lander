@@ -171,7 +171,7 @@
                         <div class="min-w-0 flex-1">
                             <div class="flex items-center gap-1.5 flex-wrap">
                                 <span class="font-extrabold text-slate-900 text-xs truncate">${order.customer_name || 'নাম নেই'}</span>
-                                ${isConf ? `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded text-[9px] font-black bg-emerald-100 text-emerald-900 border border-emerald-300 shadow-2xs"><i class="fa-solid fa-circle-check text-emerald-600"></i>কনফার্মড</span>` : ''}
+                                ${isConf ? `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded text-[9px] font-black bg-emerald-100 text-emerald-900 border border-emerald-300 shadow-2xs"><i class="fa-solid fa-circle-check text-emerald-600"></i>কনফার্মড <button type="button" onclick="event.stopPropagation(); window.OrdersHub?.dismissRetainedOrder(${order.id})" class="hover:text-emerald-950 ml-0.5" title="লিস্ট থেকে সরান"><i class="fa-solid fa-xmark text-[8px]"></i></button></span>` : ''}
                                 ${empBadge}
                                 ${dupeHtml}
                                 ${waHtml}

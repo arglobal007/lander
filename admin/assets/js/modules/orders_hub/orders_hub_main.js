@@ -81,18 +81,16 @@
                 prevOrderTotal = currentTotal;
 
                 let fetchedOrders = data.orders || [];
-                const curFilter = (state.filters?.status || '').toLowerCase();
-                const isFilteringNew = curFilter === 'new' || curFilter === 'pending';
+                const retainedMap = window.OrdersHub.SharedState?.getRetainedOrders ? window.OrdersHub.SharedState.getRetainedOrders() : (state.retainedOrders || new Map());
 
-                if (isFilteringNew && state.retainedOrders && state.retainedOrders.size > 0) {
+                if (retainedMap && retainedMap.size > 0) {
                     const fetchedIds = new Set(fetchedOrders.map(o => Number(o.id)));
                     const retainedList = [];
-                    state.retainedOrders.forEach((ro, rId) => {
-                        if (!fetchedIds.has(rId)) retainedList.push(ro);
+                    retainedMap.forEach((ro, rId) => {
+                        if (!fetchedIds.has(Number(rId))) retainedList.push(ro);
                     });
                     state.orders = [...retainedList, ...fetchedOrders];
                 } else {
-                    if (!isFilteringNew && state.retainedOrders?.size > 0) state.retainedOrders.clear();
                     state.orders = fetchedOrders;
                 }
 
