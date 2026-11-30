@@ -56,6 +56,18 @@ function employee_get_sidebar_nav_sections(string $currentScript, string $curren
         ]
     ];
 
+    $recCount = (int)($csSummary['recovery_count'] ?? 0);
+    $orderItems[] = [
+        'label' => 'হাফ অর্ডার রিকভারি',
+        'i18n'  => 'leads_recovery',
+        'icon'  => 'fas fa-cart-arrow-down',
+        'href'  => 'leads_recovery.php',
+        'active'=> ($currentScript === 'leads_recovery.php'),
+        'color' => 'text-amber-500',
+        'badge' => $recCount > 0 ? $recCount : null,
+        'badge_class' => 'px-1.5 py-0.2 rounded-full text-[9px] font-black bg-amber-500 text-white animate-pulse',
+    ];
+
     $orderItems[] = [
         'label' => 'ডেইলি ডেস্ক',
         'i18n'  => 'daily_desk',

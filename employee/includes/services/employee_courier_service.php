@@ -94,12 +94,18 @@ class EmployeeCourierService
         if ($this->isOwnerOrAdmin || $hasSpecificTarget) {
             return ["({$tCond})", []];
         }
-        if (empty($this->assignedPageIds)) {
-            return ["(1=0)", []];
+
+        $empScopeParts = ["(o.assigned_employee_id = ? OR EXISTS (SELECT 1 FROM order_assignments oa_s WHERE oa_s.order_id = o.id AND oa_s.employee_id = ?))"];
+        $params = [$this->employeeId, $this->employeeId];
+
+        if (!empty($this->assignedPageIds)) {
+            $ph = implode(',', array_fill(0, count($this->assignedPageIds), '?'));
+            $empScopeParts[] = "((o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0) AND (o.source_landing_page_id IN ($ph) OR lp_fb.id IN ($ph)))";
+            $params = array_merge($params, $this->assignedPageIds, $this->assignedPageIds);
         }
-        $ph = implode(',', array_fill(0, count($this->assignedPageIds), '?'));
-        $params = array_merge($this->assignedPageIds, $this->assignedPageIds, [$this->employeeId]);
-        return ["({$tCond} AND (o.source_landing_page_id IN ($ph) OR lp_fb.id IN ($ph) OR (o.source_landing_page_id IS NULL AND (o.source_filename IS NULL OR o.source_filename = '') AND o.assigned_employee_id = ?)))", $params];
+
+        $scopeSql = "({$tCond} AND (" . implode(' OR ', $empScopeParts) . "))";
+        return [$scopeSql, $params];
     }
 
     private function canAccessOrder(int $orderId): bool

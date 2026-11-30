@@ -1,11 +1,11 @@
 /**
- * Courier Hub Multi-Dimension Breakdown & Segment Radar v2.1
- * Provides live instant filtering & 1-click group dispatch (Push & Print)
- * by Employee, Landing Page / Channel, and Branch/Store.
+ * Courier Hub Multi-Dimension Breakdown & Segment Radar v2.2
+ * Provides live instant filtering & 1-click group dispatch (Push, Print & Risk Task Alerts)
+ * by Employee (with 1st, 2nd, 3rd+ attempt breakdown), Channel, and Branch.
  * Strictly Rule 3 Compliant (< 300 lines).
  * 
  * @package Khajurabazar
- * @version 2.1.0
+ * @version 2.2.0
  */
 
 const CourierHubBreakdown = (() => {
@@ -37,15 +37,21 @@ const CourierHubBreakdown = (() => {
             const isPrinted = Boolean(p.label_printed_at);
             const amt = Number(p.total_amount || 0);
             const id = Number(p.id);
+            const st = String(p.courier_status || p.status || '').toLowerCase();
+            const rawAtt = Number(p.effective_attempt || p.delivery_attempt || 0);
+            const effAtt = (rawAtt === 0 && (['delivering','out_for_delivery','assigned_for_delivery'].includes(st) || st.includes('rider') || st.includes('delivering'))) ? 1 : rawAtt;
 
             const record = (map, key, defaultName) => {
                 const k = (key || defaultName).trim();
-                if (!map[k]) map[k] = { name: k, count: 0, cod: 0, unbooked: 0, unprinted: 0, ids: [], unbookedIds: [] };
+                if (!map[k]) map[k] = { name: k, count: 0, cod: 0, unbooked: 0, unprinted: 0, att1: 0, att2: 0, att3: 0, risky: [], ids: [], unbookedIds: [] };
                 map[k].count++;
                 map[k].cod += amt;
                 map[k].ids.push(id);
                 if (!isBooked) { map[k].unbooked++; map[k].unbookedIds.push(id); }
                 if (!isPrinted || !isBooked) { map[k].unprinted++; }
+                if (effAtt === 1) map[k].att1++;
+                else if (effAtt === 2) { map[k].att2++; map[k].risky.push(p); }
+                else if (effAtt >= 3) { map[k].att3++; map[k].risky.push(p); }
             };
 
             record(empMap, p.assigned_employee_name, 'আনঅ্যাসাইনড');
@@ -75,47 +81,53 @@ const CourierHubBreakdown = (() => {
         const iconBg = type === 'employee' ? 'bg-indigo-50 border-indigo-200' : (type === 'channel' ? 'bg-emerald-50 border-emerald-200' : 'bg-amber-50 border-amber-200');
 
         return `
-        <div class="rounded-2xl border ${isAct ? 'border-orange-500 bg-orange-50/40 shadow-md ring-2 ring-orange-400' : 'border-slate-200 bg-white hover:border-slate-300 hover:shadow-xs'} p-3.5 transition flex flex-col justify-between space-y-2.5">
+        <div class="rounded-2xl border ${isAct ? 'border-orange-500 bg-orange-50/40 shadow-md ring-2 ring-orange-400' : 'border-slate-200 bg-white hover:border-slate-300 hover:shadow-xs'} p-3.5 transition flex flex-col justify-between space-y-2">
             <div class="flex items-start justify-between gap-2">
-                <div class="flex items-center gap-2.5 cursor-pointer min-w-0" onclick="CourierHubBreakdown.applyFilter('${type}', '${esc(item.name)}')">
-                    <div class="w-9 h-9 rounded-xl ${iconBg} border flex items-center justify-center font-bold text-sm shrink-0">
+                <div class="flex items-center gap-2 cursor-pointer min-w-0" onclick="CourierHubBreakdown.applyFilter('${type}', '${esc(item.name)}')">
+                    <div class="w-8 h-8 rounded-xl ${iconBg} border flex items-center justify-center font-bold text-xs shrink-0">
                         <i class="fa-solid ${icon}"></i>
                     </div>
                     <div class="min-w-0">
                         <h4 class="font-black text-slate-800 text-xs truncate hover:text-orange-600 transition" title="${esc(item.name)}">${esc(item.name)}</h4>
-                        <span class="text-[10px] font-bold text-slate-500">মোট COD: ৳${fmt(item.cod)}</span>
+                        <span class="text-[9.5px] font-bold text-slate-500">COD: ৳${fmt(item.cod)}</span>
                     </div>
                 </div>
-                <span class="px-2.5 py-1 rounded-xl text-[11px] font-black ${isAct ? 'bg-orange-600 text-white shadow-xs' : 'bg-indigo-600 text-white shadow-2xs'} shrink-0">
+                <span class="px-2 py-0.5 rounded-xl text-[10px] font-black ${isAct ? 'bg-orange-600 text-white shadow-xs' : 'bg-indigo-600 text-white shadow-2xs'} shrink-0">
                     ${item.count}টি
                 </span>
             </div>
 
-            <div class="grid grid-cols-2 gap-1.5 text-[10px] font-bold">
-                <div class="px-2 py-1 rounded-lg ${item.unbooked > 0 ? 'bg-amber-50 text-amber-900 border border-amber-200' : 'bg-slate-50 text-slate-400'} flex items-center justify-between">
-                    <span>🚚 বুকিং বাকি:</span>
+            ${type === 'employee' && (item.att1 > 0 || item.att2 > 0 || item.att3 > 0) ? `
+            <div class="grid grid-cols-3 gap-1 text-[9px] font-bold text-center">
+                <div class="px-1 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200" title="১ম ডেলিভারি চেষ্টা">১ম: ${item.att1}</div>
+                <div class="px-1 py-0.5 rounded ${item.att2 > 0 ? 'bg-amber-100 text-amber-900 font-black border border-amber-300' : 'bg-slate-50 text-slate-400'}" title="২য় চেষ্টা (জরুরি)">২য়: ${item.att2}</div>
+                <div class="px-1 py-0.5 rounded ${item.att3 > 0 ? 'bg-rose-500 text-white font-black animate-pulse' : 'bg-slate-50 text-slate-400'}" title="৩য়+ চেষ্টা (ঝুঁকি)">৩য়+: ${item.att3}</div>
+            </div>` : ''}
+
+            <div class="grid grid-cols-2 gap-1 text-[9.5px] font-bold">
+                <div class="px-1.5 py-0.5 rounded ${item.unbooked > 0 ? 'bg-amber-50 text-amber-900 border border-amber-200' : 'bg-slate-50 text-slate-400'} flex items-center justify-between">
+                    <span>🚚 আনবুকড:</span>
                     <span class="font-black ${item.unbooked > 0 ? 'text-amber-700 font-extrabold' : ''}">${item.unbooked}</span>
                 </div>
-                <div class="px-2 py-1 rounded-lg ${item.unprinted > 0 ? 'bg-blue-50 text-blue-900 border border-blue-200' : 'bg-slate-50 text-slate-400'} flex items-center justify-between">
+                <div class="px-1.5 py-0.5 rounded ${item.unprinted > 0 ? 'bg-blue-50 text-blue-900 border border-blue-200' : 'bg-slate-50 text-slate-400'} flex items-center justify-between">
                     <span>🖨️ প্রিন্ট বাকি:</span>
                     <span class="font-black ${item.unprinted > 0 ? 'text-blue-700 font-extrabold' : ''}">${item.unprinted}</span>
                 </div>
             </div>
 
-            <div class="flex items-center gap-1.5 pt-2 border-t border-slate-100">
-                <button type="button" onclick="CourierHubBreakdown.applyFilter('${type}', '${esc(item.name)}')" class="flex-1 py-1.5 px-2 rounded-xl text-[10px] font-black transition flex items-center justify-center gap-1 ${isAct ? 'bg-orange-600 text-white shadow-xs' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'}">
+            <div class="flex items-center gap-1 pt-1.5 border-t border-slate-100 flex-wrap">
+                <button type="button" onclick="CourierHubBreakdown.applyFilter('${type}', '${esc(item.name)}')" class="flex-1 py-1 px-1.5 rounded-lg text-[10px] font-black transition flex items-center justify-center gap-1 ${isAct ? 'bg-orange-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
                     <i class="fa-solid ${isAct ? 'fa-check' : 'fa-filter'}"></i> ${isAct ? 'ফিল্টারড' : 'দেখুন'}
                 </button>
-                ${item.unbooked > 0 ? `
-                <button type="button" onclick="CourierHubBreakdown.pushAutoRouteGroup('${type}', '${esc(item.name)}')" class="py-1.5 px-2 rounded-xl text-[10px] font-black bg-emerald-600 hover:bg-emerald-700 text-white transition flex items-center gap-1 shadow-2xs active:scale-95" title="${esc(item.name)}-এর ${item.unbooked}টি পার্সেল অটো-রাউট করুন">
-                    <i class="fa-solid fa-bolt-lightning text-amber-300"></i> অটো বুক (${item.unbooked})
+                ${item.risky && item.risky.length > 0 ? `
+                <button type="button" onclick="CourierHubBreakdown.notifyRiskyGroup('${esc(item.name)}')" class="py-1 px-2 rounded-lg text-[10px] font-black bg-rose-600 hover:bg-rose-700 text-white transition flex items-center gap-1 shadow-2xs active:scale-95 animate-pulse" title="${esc(item.name)}-কে ${item.risky.length}টি ঝুঁকিপূর্ণ পার্সেল টাস্ক পাঠান">
+                    <i class="fa-solid fa-bell"></i> টাস্ক (${item.risky.length})
                 </button>` : ''}
-                <button type="button" onclick="CourierHubBreakdown.printGroup('${type}', '${esc(item.name)}')" class="py-1.5 px-2 rounded-xl text-[10px] font-black bg-indigo-600 hover:bg-indigo-700 text-white transition flex items-center gap-1 shadow-2xs active:scale-95" title="স্টিকার">
-                    <i class="fa-solid fa-print"></i> প্রিন্ট
-                </button>
-                <button type="button" onclick="CourierHubBreakdown.manifestGroup('${type}', '${esc(item.name)}')" class="py-1.5 px-2 rounded-xl text-[10px] font-black bg-teal-600 hover:bg-teal-700 text-white transition flex items-center gap-1 shadow-2xs active:scale-95" title="চালান">
-                    <i class="fa-solid fa-file-invoice"></i> চালান
-                </button>
+                ${item.unbooked > 0 ? `
+                <button type="button" onclick="CourierHubBreakdown.pushAutoRouteGroup('${type}', '${esc(item.name)}')" class="py-1 px-2 rounded-lg text-[10px] font-black bg-emerald-600 hover:bg-emerald-700 text-white transition flex items-center gap-1 shadow-2xs active:scale-95">
+                    <i class="fa-solid fa-bolt-lightning text-amber-300"></i> বুক (${item.unbooked})
+                </button>` : ''}
+                <button type="button" onclick="CourierHubBreakdown.printGroup('${type}', '${esc(item.name)}')" class="py-1 px-1.5 rounded-lg text-[10px] font-black bg-indigo-600 hover:bg-indigo-700 text-white transition" title="স্টিকার"><i class="fa-solid fa-print"></i></button>
             </div>
         </div>`;
     }
@@ -158,7 +170,7 @@ const CourierHubBreakdown = (() => {
                     <div class="w-8 h-8 rounded-xl bg-orange-600 text-white flex items-center justify-center font-bold text-xs shadow-xs shrink-0"><i class="fa-solid fa-layer-group"></i></div>
                     <div>
                         <h3 class="font-black text-slate-800 uppercase tracking-tight text-xs flex items-center gap-1.5">ডিসপ্যাচ ওরিজিন ও পার্সেল কন্ট্রোল ড্যাশবোর্ড</h3>
-                        <p class="text-[10px] font-bold text-slate-500">কার কয়টা পার্সেল এসেছে, কতটি বুকিং/প্রিন্ট বাকি এবং ১-ক্লিক গ্রুপ অ্যাকশন</p>
+                        <p class="text-[10px] font-bold text-slate-500">কার কয়টা পার্সেল, ডেলিভারি চেষ্টা ম্যাট্রিক্স এবং ১-ক্লিক টাস্ক নোটিফিকেশন</p>
                     </div>
                 </div>
 
@@ -181,13 +193,8 @@ const CourierHubBreakdown = (() => {
         if (isFiltered) {
             html += `
             <div class="flex items-center justify-between p-2.5 rounded-xl bg-orange-100/70 border border-orange-300 text-xs font-bold text-orange-950">
-                <span class="flex items-center gap-1.5">
-                    <i class="fa-solid fa-filter text-orange-600"></i>
-                    ফিল্টারড: <strong>${esc(activeFilter.value)}</strong>-এর অর্ডার প্রদর্শিত হচ্ছে
-                </span>
-                <button type="button" onclick="CourierHubBreakdown.clearFilter()" class="px-2.5 py-1 rounded-lg bg-white text-rose-700 hover:bg-rose-50 font-black text-[11px] border border-rose-200 shadow-2xs transition flex items-center gap-1">
-                    <i class="fa-solid fa-xmark"></i> ফিল্টার মুছুন (সব দেখুন)
-                </button>
+                <span class="flex items-center gap-1.5"><i class="fa-solid fa-filter text-orange-600"></i> ফিল্টারড: <strong>${esc(activeFilter.value)}</strong>-এর অর্ডার প্রদর্শিত হচ্ছে</span>
+                <button type="button" onclick="CourierHubBreakdown.clearFilter()" class="px-2.5 py-1 rounded-lg bg-white text-rose-700 hover:bg-rose-50 font-black text-[11px] border border-rose-200 shadow-2xs transition"><i class="fa-solid fa-xmark"></i> ফিল্টার মুছুন</button>
             </div>`;
         }
 
@@ -199,15 +206,10 @@ const CourierHubBreakdown = (() => {
 
         html += `
         <div class="flex items-center gap-1.5 flex-wrap pt-2 border-t border-slate-200/70">
-            <span class="font-extrabold text-orange-900 text-[11px] flex items-center gap-1 mr-1">
-                <i class="fa-solid fa-boxes-stacked text-orange-600"></i> প্রোডাক্ট প্রকার:
-            </span>
+            <span class="font-extrabold text-orange-900 text-[11px] flex items-center gap-1 mr-1"><i class="fa-solid fa-boxes-stacked text-orange-600"></i> প্রোডাক্ট প্রকার:</span>
             ${m.products.slice(0, 6).map(pr => {
                 const isAct = (activeFilter.type === 'product' && activeFilter.value === pr.name);
-                return `
-                <button type="button" onclick="CourierHubBreakdown.applyFilter('product', '${esc(pr.name)}')" class="px-2 py-0.5 rounded-lg text-[11px] font-bold transition ${isAct ? 'bg-orange-600 text-white shadow-2xs' : 'bg-white text-slate-700 border border-slate-200 hover:border-orange-300'}">
-                    ${esc(pr.name)}: <span class="font-extrabold ${isAct ? 'text-white' : 'text-orange-700'}">${pr.count}</span>
-                </button>`;
+                return `<button type="button" onclick="CourierHubBreakdown.applyFilter('product', '${esc(pr.name)}')" class="px-2 py-0.5 rounded-lg text-[11px] font-bold transition ${isAct ? 'bg-orange-600 text-white shadow-2xs' : 'bg-white text-slate-700 border border-slate-200'}">${esc(pr.name)}: <span class="font-extrabold ${isAct ? 'text-white' : 'text-orange-700'}">${pr.count}</span></button>`;
             }).join('')}
         </div>
         </div>`;
@@ -215,36 +217,41 @@ const CourierHubBreakdown = (() => {
         container.innerHTML = html;
     }
 
-    function switchView(view) {
-        activeView = view;
-        render('hub-breakdown-container', parcelsCache, window._onHubBreakdownFilter);
-    }
-
-    function setDirectFilter(type, value) {
-        activeFilter = { type, value };
-        render('hub-breakdown-container', parcelsCache, window._onHubBreakdownFilter);
-    }
-
+    function switchView(view) { activeView = view; render('hub-breakdown-container', parcelsCache, window._onHubBreakdownFilter); }
+    function setDirectFilter(type, value) { activeFilter = { type, value }; render('hub-breakdown-container', parcelsCache, window._onHubBreakdownFilter); }
     function applyFilter(type, value) {
-        if (activeFilter.type === type && activeFilter.value === value) {
-            clearFilter();
-            return;
-        }
+        if (activeFilter.type === type && activeFilter.value === value) return clearFilter();
         activeFilter = { type, value };
-        if (window.CourierHubQuickFilters) window.CourierHubQuickFilters.syncFromBreakdown(type, value);
-        if (typeof window._onHubBreakdownFilter === 'function') window._onHubBreakdownFilter(activeFilter);
+        window.CourierHubQuickFilters?.syncFromBreakdown(type, value);
+        window._onHubBreakdownFilter?.(activeFilter);
     }
-
     function clearFilter() {
         activeFilter = { type: null, value: null };
-        if (window.CourierHubQuickFilters) window.CourierHubQuickFilters.resetDropdowns();
-        if (typeof window._onHubBreakdownFilter === 'function') window._onHubBreakdownFilter(activeFilter);
+        window.CourierHubQuickFilters?.resetDropdowns();
+        window._onHubBreakdownFilter?.(activeFilter);
     }
-
     function filterParcels(parcels) {
         if (window.CourierHubQuickFilters) return window.CourierHubQuickFilters.filter(parcels);
-        if (!activeFilter.type || !activeFilter.value) return parcels;
-        return parcels.filter((p) => matchGroup(p, activeFilter.type, activeFilter.value));
+        return (!activeFilter.type || !activeFilter.value) ? parcels : parcels.filter((p) => matchGroup(p, activeFilter.type, activeFilter.value));
+    }
+    function notifyRiskyGroup(name) {
+        const groupParcels = parcelsCache.filter(p => matchGroup(p, 'employee', name));
+        const risky = groupParcels.filter(p => {
+            const st = String(p.courier_status || p.status || '').toLowerCase();
+            const att = Number(p.effective_attempt || p.delivery_attempt || 0);
+            return att >= 2 || (st.includes('fail') && att >= 1);
+        });
+        if (!risky.length) return alert(`${name}-এর কোনো ২য় বা ৩য় ডেলিভারি চেষ্টার ঝুঁকিপূর্ণ পার্সেল নেই!`);
+        const p0 = risky[0];
+        const lines = risky.map((p, i) => `${i+1}. অর্ডার ${p.order_number}: ${p.customer_name} (${p.customer_phone}) - চেষ্টা #${p.effective_attempt || p.delivery_attempt || 2} - ৳${fmt(p.total_amount)}`).join('\n');
+        const alertNote = `[🚨 ${risky.length}টি ঝুঁকিপূর্ণ পার্সেল টাস্ক]\n` + lines;
+        const targetNotifier = (window.OrdersHub && window.OrdersHub.notifyEmployeeIssue) ? window.OrdersHub.notifyEmployeeIssue : (window.CourierHub && window.CourierHub.notifyEmployeeIssue ? window.CourierHub.notifyEmployeeIssue : null);
+        if (targetNotifier) {
+            targetNotifier({ ...p0, assigned_employees: name, assigned_employee_name: name, notes: alertNote });
+        } else {
+            navigator.clipboard?.writeText(alertNote);
+            alert(`ঝুঁকিপূর্ণ পার্সেল তালিকা কপি হয়েছে:\n\n${alertNote}`);
+        }
     }
 
     function pushGroup(type, name, provider = 'steadfast') {
@@ -279,7 +286,7 @@ const CourierHubBreakdown = (() => {
 
     return {
         render, switchView, applyFilter, clearFilter, setDirectFilter,
-        filterParcels, pushGroup, pushAutoRouteGroup, printGroup, manifestGroup,
+        filterParcels, notifyRiskyGroup, pushGroup, pushAutoRouteGroup, printGroup, manifestGroup,
         getActiveFilter: () => activeFilter, getActiveView: () => activeView
     };
 })();

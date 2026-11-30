@@ -37,6 +37,9 @@ try {
     require_once __DIR__ . '/../services/employee_courier_service.php';
     $csObj = new EmployeeCourierService($csPdo, (int)($emp['id'] ?? 0));
     $csSummary = $csObj->getSummary();
+    require_once __DIR__ . '/../services/employee_lead_recovery_service.php';
+    $recObj = new EmployeeLeadRecoveryService($csPdo, (int)($emp['id'] ?? 0));
+    $csSummary['recovery_count'] = $recObj->getPendingCount();
 } catch (Throwable $e) {}
 
 $navSections = employee_get_sidebar_nav_sections($currentScript, $currentQuery, $currentTab, $csSummary);

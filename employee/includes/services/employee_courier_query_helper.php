@@ -36,19 +36,20 @@ final class EmployeeCourierQueryHelper
         try {
             $activePushed = "((o.consignment_id IS NOT NULL AND o.consignment_id != '') OR LOWER(o.status) IN ('courier','shipped')) AND LOWER(o.status) NOT IN ('delivered','returned','canceled','cancelled')";
             $notFin = "AND LOWER(o.status) NOT IN ('delivered','returned','canceled','cancelled')";
+            $effAttempt = "GREATEST(COALESCE(o.delivery_attempt, 0), CASE WHEN LOWER(o.courier_status) IN ('delivering','out_for_delivery','assigned_for_delivery') OR LOWER(o.status) = 'assigned_for_delivery' THEN 1 ELSE 0 END)";
             $sql = "SELECT 
                 COUNT(DISTINCT CASE WHEN (o.consignment_id IS NULL OR o.consignment_id = '') {$notFin} THEN o.id END) AS ready_count, 
                 SUM(CASE WHEN (o.consignment_id IS NULL OR o.consignment_id = '') {$notFin} THEN o.total_amount ELSE 0 END) AS ready_cod, 
                 COUNT(DISTINCT CASE WHEN {$activePushed} AND {$todayDelivCond} THEN o.id END) AS delivery_day_count, 
                 SUM(CASE WHEN {$activePushed} AND {$todayDelivCond} THEN o.total_amount ELSE 0 END) AS delivery_day_cod, 
-                COUNT(DISTINCT CASE WHEN {$activePushed} AND o.delivery_attempt = 1 THEN o.id END) AS attempt_1_count, 
-                SUM(CASE WHEN {$activePushed} AND o.delivery_attempt = 1 THEN o.total_amount ELSE 0 END) AS attempt_1_cod, 
-                COUNT(DISTINCT CASE WHEN {$activePushed} AND o.delivery_attempt = 2 THEN o.id END) AS attempt_2_count, 
-                SUM(CASE WHEN {$activePushed} AND o.delivery_attempt = 2 THEN o.total_amount ELSE 0 END) AS attempt_2_cod, 
-                COUNT(DISTINCT CASE WHEN {$activePushed} AND o.delivery_attempt >= 3 THEN o.id END) AS attempt_3_count, 
-                SUM(CASE WHEN {$activePushed} AND o.delivery_attempt >= 3 THEN o.total_amount ELSE 0 END) AS attempt_3_cod, 
-                COUNT(DISTINCT CASE WHEN {$activePushed} AND (o.delivery_attempt IS NULL OR o.delivery_attempt = 0) THEN o.id END) AS transit_count, 
-                SUM(CASE WHEN {$activePushed} AND (o.delivery_attempt IS NULL OR o.delivery_attempt = 0) THEN o.total_amount ELSE 0 END) AS transit_cod, 
+                COUNT(DISTINCT CASE WHEN {$activePushed} AND ({$effAttempt}) = 1 THEN o.id END) AS attempt_1_count, 
+                SUM(CASE WHEN {$activePushed} AND ({$effAttempt}) = 1 THEN o.total_amount ELSE 0 END) AS attempt_1_cod, 
+                COUNT(DISTINCT CASE WHEN {$activePushed} AND ({$effAttempt}) = 2 THEN o.id END) AS attempt_2_count, 
+                SUM(CASE WHEN {$activePushed} AND ({$effAttempt}) = 2 THEN o.total_amount ELSE 0 END) AS attempt_2_cod, 
+                COUNT(DISTINCT CASE WHEN {$activePushed} AND ({$effAttempt}) >= 3 THEN o.id END) AS attempt_3_count, 
+                SUM(CASE WHEN {$activePushed} AND ({$effAttempt}) >= 3 THEN o.total_amount ELSE 0 END) AS attempt_3_cod, 
+                COUNT(DISTINCT CASE WHEN {$activePushed} AND ({$effAttempt}) = 0 THEN o.id END) AS transit_count, 
+                SUM(CASE WHEN {$activePushed} AND ({$effAttempt}) = 0 THEN o.total_amount ELSE 0 END) AS transit_cod, 
                 COUNT(DISTINCT CASE WHEN LOWER(o.status) = 'delivered' THEN o.id END) AS delivered_count, 
                 SUM(CASE WHEN LOWER(o.status) = 'delivered' THEN o.total_amount ELSE 0 END) AS delivered_cod, 
                 COUNT(DISTINCT CASE WHEN LOWER(o.status) IN ('returned','canceled','cancelled') THEN o.id END) AS returned_count, 
@@ -79,13 +80,14 @@ final class EmployeeCourierQueryHelper
         $where[] = "(o.is_duplicate = 0 OR o.is_duplicate IS NULL)";
 
         $activePushed = "((o.consignment_id IS NOT NULL AND o.consignment_id != '') OR LOWER(o.status) IN ('courier','shipped')) AND LOWER(o.status) NOT IN ('delivered','returned','canceled','cancelled')";
+        $effAttempt = "GREATEST(COALESCE(o.delivery_attempt, 0), CASE WHEN LOWER(o.courier_status) IN ('delivering','out_for_delivery','assigned_for_delivery') OR LOWER(o.status) = 'assigned_for_delivery' THEN 1 ELSE 0 END)";
         $matchTab = [
             'ready' => "(o.consignment_id IS NULL OR o.consignment_id = '') AND LOWER(o.status) NOT IN ('delivered','returned','canceled','cancelled')",
             'pending_booking' => "(o.consignment_id IS NULL OR o.consignment_id = '') AND LOWER(o.status) NOT IN ('delivered','returned','canceled','cancelled')",
-            'attempt_1' => "{$activePushed} AND o.delivery_attempt = 1",
-            'attempt_2' => "{$activePushed} AND o.delivery_attempt = 2",
-            'attempt_3' => "{$activePushed} AND o.delivery_attempt >= 3",
-            'transit' => "{$activePushed} AND (o.delivery_attempt IS NULL OR o.delivery_attempt = 0)",
+            'attempt_1' => "{$activePushed} AND ({$effAttempt}) = 1",
+            'attempt_2' => "{$activePushed} AND ({$effAttempt}) = 2",
+            'attempt_3' => "{$activePushed} AND ({$effAttempt}) >= 3",
+            'transit' => "{$activePushed} AND ({$effAttempt}) = 0",
             'delivered' => "LOWER(o.status) = 'delivered'",
             'returned' => "LOWER(o.status) IN ('returned','canceled','cancelled')",
         ];
