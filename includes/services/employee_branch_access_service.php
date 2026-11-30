@@ -75,14 +75,20 @@ class EmployeeBranchAccessService
             } catch (Throwable $e) {}
         }
 
-        // 3. Query accessible branches: Jashore (compulsory) + assigned branch/store
+        // 3. Query accessible branches: Jashore (compulsory) + assigned branch/store with strict tenant isolation
         $where = ["is_active = 1"];
         $params = [];
 
+        if ($tenantId > 1) {
+            $where[] = "(tenant_id = ? OR (tenant_id = 1 AND (branch_code = 'jashore' OR pathao_store_id = 258728)))";
+            $params[] = $tenantId;
+        } else {
+            $where[] = "(tenant_id = 1 OR tenant_id = 0 OR tenant_id IS NULL)";
+        }
+
         $branchConds = [
-            "branch_code = 'jashore'",
             "pathao_store_id = 258728",
-            "is_default = 1"
+            "branch_code = 'jashore'"
         ];
 
         if ($empBranchId > 0) {
@@ -95,7 +101,7 @@ class EmployeeBranchAccessService
         }
 
         $where[] = '(' . implode(' OR ', $branchConds) . ')';
-        $sql = "SELECT * FROM business_branches WHERE " . implode(' AND ', $where) . " ORDER BY (branch_code = 'jashore' OR is_default = 1) DESC, id ASC";
+        $sql = "SELECT * FROM business_branches WHERE " . implode(' AND ', $where) . " ORDER BY (branch_code = 'jashore' OR pathao_store_id = 258728) DESC, id ASC";
 
         try {
             $stmt = $pdo->prepare($sql);
