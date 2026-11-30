@@ -3,8 +3,15 @@ declare(strict_types=1);
 
 /**
  * Employee Quick Courier Dispatch Modal Component
- * Strictly < 80 lines (FAANG Modular Rule).
+ * Strictly < 120 lines (FAANG Modular Rule 3 Compliant).
  */
+
+$modalBranches = [];
+if (!empty($pdo) && !empty($employeeId)) {
+    require_once __DIR__ . '/../../../includes/services/employee_branch_access_service.php';
+    $tId = (int)($employee['tenant_id'] ?? 1);
+    $modalBranches = EmployeeBranchAccessService::getAccessibleBranches($pdo, (int)$employeeId, $tId > 0 ? $tId : 1);
+}
 ?>
 <div id="courierDispatchModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden z-50 flex items-center justify-center p-3 sm:p-4">
     <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-gray-100 dark:border-slate-800 flex flex-col">
@@ -49,6 +56,28 @@ declare(strict_types=1);
                         </div>
                     </label>
                 </div>
+            </div>
+
+            <!-- Branch & Store Selector -->
+            <div>
+                <label for="dispatchBranchSelect" class="block font-bold text-gray-700 dark:text-slate-300 mb-1">
+                    <i class="fas fa-store-alt text-purple-600 mr-1"></i>প্রেরক ব্রাঞ্চ ও স্টোর নির্বাচন করুন:
+                </label>
+                <select id="dispatchBranchSelect" name="dispatch_branch" class="w-full px-3 py-2 border border-purple-200 dark:border-slate-700 rounded-xl text-xs bg-purple-50/40 dark:bg-slate-800 text-gray-800 dark:text-slate-100 font-semibold focus:outline-none focus:ring-2 focus:ring-purple-500">
+                    <?php if (!empty($modalBranches)): ?>
+                        <?php foreach ($modalBranches as $b): ?>
+                            <option value="<?= (int)$b['id'] ?>" data-store-id="<?= (int)$b['pathao_store_id'] ?>" data-is-jashore="<?= !empty($b['is_jashore']) ? '1' : '0' ?>" <?= !empty($b['is_jashore']) ? 'selected' : '' ?>>
+                                🏢 <?= htmlspecialchars($b['display_label']) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    <?php else: ?>
+                        <option value="1" data-store-id="258728" data-is-jashore="1" selected>🏢 Misty Rani Shop (Jashore) [যশোর - ডিফল্ট]</option>
+                    <?php endif; ?>
+                </select>
+                <p class="text-[10px] text-gray-400 mt-1 flex items-center gap-1">
+                    <i class="fas fa-shield-alt text-emerald-500"></i>
+                    <span>আপনার অনুমোদিত ব্রাঞ্চেই পার্সেল বুক হবে (যশোর সবার জন্য উন্মুক্ত)।</span>
+                </p>
             </div>
 
             <!-- Delivery Note -->

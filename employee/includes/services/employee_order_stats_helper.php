@@ -51,6 +51,11 @@ class EmployeeOrderStatsHelper
             $hoStmt->execute($scopeParams);
             $stats['agent_handover'] = (int)$hoStmt->fetchColumn();
 
+            $pushTodayCond = "(o.consignment_id IS NOT NULL AND o.consignment_id != '' AND (DATE(o.dispatched_at) = CURDATE() OR (o.dispatched_at IS NULL AND DATE(o.order_date) = CURDATE() AND o.status IN ('courier', 'shipped'))))";
+            $pushStmt = $pdo->prepare("SELECT COUNT(DISTINCT o.id) FROM orders o {$join} WHERE {$scopeSql} {$del} AND {$pushTodayCond}");
+            $pushStmt->execute($scopeParams);
+            $stats['pushed_today'] = (int)$pushStmt->fetchColumn();
+
             [$tStart, $tEnd] = self::getTodayUtcRange();
             $todayStmt = $pdo->prepare("SELECT COUNT(DISTINCT o.id) as cnt, COALESCE(SUM(o.total_amount), 0) as cod FROM orders o {$join} WHERE {$scopeSql} {$del} AND o.order_date >= ? AND o.order_date <= ?");
             $todayStmt->execute(array_merge($scopeParams, [$tStart, $tEnd]));

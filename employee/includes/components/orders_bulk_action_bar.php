@@ -19,10 +19,15 @@ declare(strict_types=1);
 
     <!-- Action Buttons with FAANG Gradients -->
     <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
-        <!-- Print Stickers (12-Up Sheet) -->
-        <button type="button" onclick="bulkPrintStickers()" id="bulkBtnPrint" class="bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-extrabold text-xs px-4 py-2 rounded-xl shadow-md shadow-indigo-900/30 transition flex items-center gap-1.5 active:scale-95 cursor-pointer border border-indigo-400/30">
+        <!-- Bulk Courier Dispatch -->
+        <button type="button" onclick="bulkDispatchOrders('steadfast')" class="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-extrabold text-xs px-3.5 py-2 rounded-xl shadow-md shadow-purple-900/30 transition flex items-center gap-1.5 active:scale-95 cursor-pointer border border-purple-400/30">
+            <i class="fas fa-paper-plane text-xs"></i>
+            <span>কুরিয়ারে পুশ</span>
+        </button>
+        <!-- Print Stickers (24-Up Sheet) -->
+        <button type="button" onclick="bulkPrintStickers()" id="bulkBtnPrint" class="bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-extrabold text-xs px-3.5 py-2 rounded-xl shadow-md shadow-indigo-900/30 transition flex items-center gap-1.5 active:scale-95 cursor-pointer border border-indigo-400/30">
             <i class="fas fa-print text-sm"></i>
-            <span>স্টিকার প্রিন্ট করুন</span>
+            <span>স্টিকার প্রিন্ট</span>
         </button>
     </div>
 

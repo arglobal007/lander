@@ -56,6 +56,8 @@ class EmployeeOrderQueryHelper
             'in_transit' => $tc,
             'transit' => $tc,
             'courier' => $tc,
+            'pushed_today' => "((o.consignment_id IS NOT NULL AND o.consignment_id != '' AND DATE(o.dispatched_at) = CURDATE()) OR (o.dispatched_at IS NULL AND DATE(o.order_date) = CURDATE() AND o.status IN ('courier', 'shipped')))",
+            'today_pushed' => "((o.consignment_id IS NOT NULL AND o.consignment_id != '' AND DATE(o.dispatched_at) = CURDATE()) OR (o.dispatched_at IS NULL AND DATE(o.order_date) = CURDATE() AND o.status IN ('courier', 'shipped')))",
             'return_risk' => "(COALESCE(o.delivery_attempt, 0) >= 2 OR LOWER(COALESCE(o.courier_status, '')) IN ('hold', 'failed', 'rescheduled', 'unreachable') OR LOWER(o.status) = 'rto_risk') AND LOWER(o.status) NOT IN ('delivered', 'returned', 'return_received', 'canceled', 'cancelled')",
             'rto_risk' => "(COALESCE(o.delivery_attempt, 0) >= 2 OR LOWER(COALESCE(o.courier_status, '')) IN ('hold', 'failed', 'rescheduled', 'unreachable') OR LOWER(o.status) = 'rto_risk') AND LOWER(o.status) NOT IN ('delivered', 'returned', 'return_received', 'canceled', 'cancelled')",
             'agent_handover' => "o.wa_verification_status = 'agent_handover'",

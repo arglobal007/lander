@@ -31,6 +31,11 @@ if (!function_exists('lander_orders_status_options')) {
                 'badge'  => 'bg-indigo-100 text-indigo-800 border border-indigo-300',
                 'manual' => true,
             ],
+            'pushed_today' => [
+                'label'  => $isBn ? 'আজকের পুশ (Pushed Today)' : 'Pushed Today',
+                'badge'  => 'bg-purple-100 text-purple-800 border border-purple-300',
+                'manual' => false,
+            ],
             'on_hold' => [
                 'label'  => $isBn ? 'অন হোল্ড (On Hold)' : 'On Hold',
                 'badge'  => 'bg-orange-100 text-orange-800 border border-orange-300',

@@ -101,11 +101,64 @@ try {
             echo json_encode($res);
             break;
 
+        case 'get_branches':
+            require_once __DIR__ . '/../../includes/services/employee_branch_access_service.php';
+            $tId = (int)($employee['tenant_id'] ?? 1);
+            $branches = EmployeeBranchAccessService::getAccessibleBranches($pdo, $empId, $tId > 0 ? $tId : 1);
+            echo json_encode(['success' => true, 'branches' => $branches]);
+            break;
+
         case 'dispatch':
-            echo json_encode([
-                'success' => false,
-                'message' => 'কুরিয়ার পুশ বা বুকিং করার অনুমতি শুধুমাত্র অ্যাডমিন বা সেন্ট্রাল কুরিয়ার ম্যানেজারের রয়েছে।'
-            ]);
+            $orderId = (int)($payload['order_id'] ?? 0);
+            $provider = strtolower(trim((string)($payload['provider'] ?? 'steadfast')));
+            $branchId = (int)($payload['branch_id'] ?? 0);
+            $storeId = (int)($payload['store_id'] ?? 0);
+            $note = trim((string)($payload['note'] ?? ''));
+
+            if ($orderId <= 0) {
+                throw new InvalidArgumentException('অর্ডার আইডি নির্দিষ্ট করুন।');
+            }
+
+            require_once __DIR__ . '/../../includes/services/employee_branch_access_service.php';
+            require_once __DIR__ . '/../../includes/services/courier_dispatch_service.php';
+            require_once __DIR__ . '/../includes/services/employee_order_service.php';
+
+            $tId = (int)($employee['tenant_id'] ?? 1);
+            $orderService = new EmployeeOrderService($pdo, $empId);
+            $order = $orderService->getAccessibleOrder($orderId, $isAdmin, true);
+            if (!$order) {
+                throw new RuntimeException('অর্ডারটি পাওয়া যায়নি বা আপনার দায়িত্বভুক্ত নয়।');
+            }
+
+            if ($branchId > 0 || $storeId > 0) {
+                $authorized = EmployeeBranchAccessService::isBranchAuthorized($pdo, $empId, $branchId, $storeId, $tId > 0 ? $tId : 1);
+                if (!$authorized) {
+                    throw new RuntimeException('অননুমোদিত কুরিয়ার ব্রাঞ্চ/স্টোর। আপনার এক্সেস শুধুমাত্র অনুমোদিত স্টোর এবং যশোরে সীমাবদ্ধ।');
+                }
+            } else {
+                $accessible = EmployeeBranchAccessService::getAccessibleBranches($pdo, $empId, $tId > 0 ? $tId : 1);
+                if (!empty($accessible[0])) {
+                    $branchId = (int)($accessible[0]['id'] ?? 0);
+                    $storeId = (int)($accessible[0]['pathao_store_id'] ?? 0);
+                }
+            }
+
+            $actorName = 'Employee: ' . ($employee['name'] ?? ('ID ' . $empId));
+            $extra = [
+                'store_id'    => $storeId,
+                'branch_id'   => $branchId,
+                'instruction' => $note,
+                'note'        => $note,
+            ];
+
+            $res = CourierDispatchService::pushOrderToCourier($pdo, $orderId, $provider, $extra, $actorName);
+            if (!empty($res['success'])) {
+                try {
+                    $updEmp = $pdo->prepare("UPDATE orders SET assigned_employee_id = COALESCE(assigned_employee_id, ?), branch_id = COALESCE(?, branch_id), label_printed_at = NULL WHERE id = ?");
+                    $updEmp->execute([$empId, $branchId > 0 ? $branchId : null, $orderId]);
+                } catch (Throwable) {}
+            }
+            echo json_encode($res);
             break;
 
         case 'track':

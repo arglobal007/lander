@@ -95,6 +95,8 @@ if (!function_exists('lander_orders_build_where_clause')) {
             $stLower = strtolower($filters['status']);
             $statusMap = [
                 'courier' => "o.status IN ('courier', 'shipped', 'assigned_for_delivery', 'in_transit')",
+                'pushed_today' => "((o.consignment_id IS NOT NULL AND o.consignment_id != '' AND DATE(o.dispatched_at) = CURDATE()) OR (o.dispatched_at IS NULL AND DATE(o.order_date) = CURDATE() AND o.status IN ('courier', 'shipped')))",
+                'today_pushed' => "((o.consignment_id IS NOT NULL AND o.consignment_id != '' AND DATE(o.dispatched_at) = CURDATE()) OR (o.dispatched_at IS NULL AND DATE(o.order_date) = CURDATE() AND o.status IN ('courier', 'shipped')))",
                 'shipped' => "o.status IN ('courier', 'shipped', 'assigned_for_delivery', 'in_transit')",
                 'in_transit' => "o.status IN ('courier', 'shipped', 'assigned_for_delivery', 'in_transit')",
                 'pending' => "o.status IN ('pending', 'new')", 'new' => "o.status IN ('pending', 'new')",

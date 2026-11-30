@@ -96,7 +96,7 @@ function renderCourierTable(parcels) {
                         <button type="button" onclick="openLiveTrackingModal('${escapeJs(cid)}', '${escapeJs(provider)}')" class="px-2.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold shadow-2xs transition"><i class="fas fa-location-dot text-[10px]"></i> <span data-i18n="track">ট্র্যাক</span></button>
                         <button type="button" onclick="copyToClipboard('${escapeJs(trackUrl)}', this)" class="w-7 h-7 bg-white hover:bg-orange-50 border border-gray-200 rounded-lg text-gray-600 hover:text-orange-600 flex items-center justify-center transition shadow-2xs"><i class="fas fa-link text-[10px]"></i></button>
                     ` : `
-                        <a href="orders.php?search=${encodeURIComponent(p.order_number || '')}" class="px-2.5 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-bold shadow-2xs transition flex items-center gap-1"><i class="fas fa-paper-plane text-[10px]"></i> বুকিং দিন</a>
+                        <button type="button" onclick="quickDispatchSingle(${oid}, '${escapeJs(p.order_number)}', '${escapeJs(p.customer_name)}')" class="px-2.5 py-1.5 bg-purple-600 hover:bg-purple-700 text-white rounded-lg text-xs font-bold shadow-2xs transition flex items-center gap-1 cursor-pointer"><i class="fas fa-paper-plane text-[10px]"></i> বুকিং দিন</button>
                     `}
                 </div>
             </td>
@@ -250,7 +250,7 @@ function renderCourierMobileCards(parcels) {
             </div>
             ` : `
             <div class="pt-1 border-t border-gray-100 dark:border-slate-800">
-                <a href="orders.php?search=${encodeURIComponent(p.order_number || '')}" class="w-full h-9 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-2xs"><i class="fas fa-paper-plane text-xs"></i> কুরিয়ার বুকিং দিন</a>
+                <button type="button" onclick="quickDispatchSingle(${oid}, '${escapeJs(p.order_number)}', '${escapeJs(p.customer_name)}')" class="w-full h-9 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer"><i class="fas fa-paper-plane text-xs"></i> কুরিয়ার বুকিং দিন</button>
             </div>
             `}
         </div>`;

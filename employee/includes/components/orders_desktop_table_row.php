@@ -208,7 +208,11 @@ $isPushed = employee_is_courier_pushed($order);
             <button type="button" onclick="viewOrder(<?= $oid ?>)" class="inline-flex items-center justify-center w-7 h-7 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition shadow-2xs cursor-pointer" title="বিস্তারিত দেখুন">
                 <i class="fa-solid fa-eye text-xs"></i>
             </button>
-            <?php if ($isPushed): ?>
+            <?php if (!$isPushed): ?>
+            <button type="button" onclick="quickDispatchSingle(<?= $oid ?>, '<?= htmlspecialchars((string)$order['order_number'], ENT_QUOTES) ?>', '<?= htmlspecialchars((string)$order['customer_name'], ENT_QUOTES) ?>')" class="inline-flex items-center gap-1 rounded-lg border border-purple-300 dark:border-purple-800 bg-purple-50 dark:bg-purple-950/80 hover:bg-purple-100 dark:hover:bg-purple-900 text-purple-800 dark:text-purple-300 px-2 py-1 text-xs font-bold transition shadow-2xs cursor-pointer active:scale-95" title="কুরিয়ারে পার্সেল বুকিং দিন">
+                <i class="fa-solid fa-paper-plane text-purple-600 dark:text-purple-400 text-xs"></i> <span>পুশ</span>
+            </button>
+            <?php else: ?>
             <a href="courier.php?search=<?= urlencode((string)$order['order_number']) ?>" class="inline-flex items-center gap-1 rounded-lg border border-sky-300 dark:border-sky-800 bg-sky-50 dark:bg-sky-950/70 hover:bg-sky-100 dark:hover:bg-sky-900/80 text-sky-800 dark:text-sky-300 px-2.5 py-1 text-xs font-bold transition shadow-2xs" title="কুরিয়ার ট্র্যাক">
                 <i class="fa-solid fa-location-dot text-sky-600 dark:text-sky-400 text-xs"></i> <span>Track</span>
             </a>

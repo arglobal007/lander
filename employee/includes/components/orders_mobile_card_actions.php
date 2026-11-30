@@ -50,8 +50,11 @@ declare(strict_types=1);
             <i class="fas fa-lock text-xs"></i>
         </span>
         <?php else: ?>
-        <button type="button" onclick="openEditOrderModal(<?= $oid ?>)" class="h-10 px-3 bg-amber-500 hover:bg-amber-600 active:scale-95 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1 shadow-2xs transition shrink-0 cursor-pointer" title="কল কনফার্মেশন ও পণ্য এডিট">
+        <button type="button" onclick="openEditOrderModal(<?= $oid ?>)" class="h-10 px-2.5 bg-amber-500 hover:bg-amber-600 active:scale-95 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1 shadow-2xs transition shrink-0 cursor-pointer" title="কল কনফার্মেশন ও পণ্য এডিট">
             <i class="fas fa-edit text-xs"></i> <span>এডিট</span>
+        </button>
+        <button type="button" onclick="quickDispatchSingle(<?= $oid ?>, '<?= htmlspecialchars((string)$orderNumber, ENT_QUOTES) ?>', '<?= htmlspecialchars((string)($order['customer_name'] ?? ''), ENT_QUOTES) ?>')" class="h-10 px-3 bg-purple-600 hover:bg-purple-700 active:scale-95 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1 shadow-2xs transition shrink-0 cursor-pointer" title="কুরিয়ারে পার্সেল বুকিং দিন">
+            <i class="fas fa-paper-plane text-xs"></i> <span>পুশ</span>
         </button>
         <?php endif; ?>
 

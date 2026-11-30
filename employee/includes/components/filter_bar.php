@@ -20,6 +20,7 @@ $statusFilters = [
     'new'        => ['label' => 'নিউ অর্ডার', 'key' => 'new'],
     'agent_handover' => ['label' => 'হ্যান্ডওভার 🎧', 'key' => 'agent_handover'],
     'processing' => ['label' => 'কনফার্ম', 'key' => 'processing'],
+    'pushed_today' => ['label' => 'আজকের পুশ 🚚', 'key' => 'pushed_today'],
     'on_hold'    => ['label' => 'অন হোল্ড', 'key' => 'on_hold'],
     'canceled'   => ['label' => 'ক্যানসেল', 'key' => 'canceled'],
 ];

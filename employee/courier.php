@@ -119,6 +119,7 @@ $parcels = $courierService->listParcels($currentTab, '', 100);
         <main class="w-full px-3 sm:px-6 md:px-8 py-4 sm:py-6">
             <?php require __DIR__ . '/includes/components/courier_kpi_cards.php'; ?>
             <?php require __DIR__ . '/includes/components/courier_table.php'; ?>
+            <?php require __DIR__ . '/includes/components/courier_dispatch_modal.php'; ?>
             <?php require __DIR__ . '/includes/components/courier_track_modal.php'; ?>
             <?php require __DIR__ . '/includes/components/delivery_messaging_modal.php'; ?>
         </main>
@@ -133,6 +134,7 @@ $parcels = $courierService->listParcels($currentTab, '', 100);
     <script src="../assets/js/i18n.js?v=<?= filemtime(__DIR__ . '/../assets/js/i18n.js') ?: time() ?>"></script>
     <script src="assets/js/modules/employee_clipboard_engine.js?v=<?= filemtime(__DIR__ . '/assets/js/modules/employee_clipboard_engine.js') ?: time() ?>"></script>
     <script src="assets/js/employee_dashboard.js?v=<?= filemtime(__DIR__ . '/assets/js/employee_dashboard.js') ?: time() ?>"></script>
+    <script src="assets/js/modules/employee_bulk_dispatch.js?v=<?= filemtime(__DIR__ . '/assets/js/modules/employee_bulk_dispatch.js') ?: time() ?>"></script>
     <script src="assets/js/employee_courier_render.js?v=<?= filemtime(__DIR__ . '/assets/js/employee_courier_render.js') ?: time() ?>"></script>
     <script src="assets/js/modules/delivery_message_templates.js?v=<?= filemtime(__DIR__ . '/assets/js/modules/delivery_message_templates.js') ?: time() ?>"></script>
     <script src="assets/js/delivery_messaging.js?v=<?= filemtime(__DIR__ . '/assets/js/delivery_messaging.js') ?: time() ?>"></script>

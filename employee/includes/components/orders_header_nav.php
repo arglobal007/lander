@@ -56,6 +56,10 @@ declare(strict_types=1);
             <button type="button" onclick="forcePurgeAndReload(this)" class="hidden sm:flex w-8 h-8 sm:w-9 sm:h-9 items-center justify-center border border-gray-200 dark:border-slate-700 bg-white/80 dark:bg-slate-800 hover:bg-gray-100 dark:hover:bg-slate-700 active:scale-95 text-gray-600 dark:text-gray-300 rounded-xl text-xs transition shadow-2xs cursor-pointer" title="রিফ্রেশ">
                 <i class="fas fa-rotate text-xs sm:text-sm text-gray-500"></i>
             </button>
+            <a href="../admin/print_stickers.php?date=today&status=courier&layout=24" target="_blank" class="hidden md:flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 active:scale-95 text-white rounded-xl text-xs sm:text-sm font-extrabold shadow-sm transition shrink-0" title="আজকের সব পুশকৃত পার্সেল ২৪-আপ স্টিকার শিট প্রিন্ট করুন">
+                <i class="fas fa-print text-[11px] sm:text-xs"></i> 
+                <span>স্টিকার প্রিন্ট</span>
+            </a>
             <?php require __DIR__ . '/../../../includes/components/lang_switcher.php'; ?>
             <a href="bulk_orders.php?tab=bulk" class="hidden md:flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 active:scale-95 text-white rounded-xl text-xs sm:text-sm font-extrabold shadow-sm transition shrink-0" title="মেগা বাল্ক পেস্ট এন্ট্রি">
                 <i class="fas fa-bolt text-[11px] sm:text-xs"></i> 
