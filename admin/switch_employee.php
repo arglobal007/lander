@@ -117,8 +117,9 @@ $performSwitch = static function (array $employee, array $adminUser) use ($activ
         $_SESSION['employee_csrf_token'] = bin2hex(random_bytes(32));
     }
 
-    // Unified Admin Panel redirection
-    header('Location: index.php');
+    // Unified Redirection: Default directly to Employee Portal Workstation
+    $targetDestination = !empty($_GET['to']) && $_GET['to'] === 'admin' ? 'index.php' : '../employee/dashboard.php';
+    header('Location: ' . $targetDestination);
     exit;
 };
 
@@ -247,11 +248,18 @@ if (count($activeEmployees) === 1) {
                             <strong class="font-bold text-slate-800"><?= (int)$emp['assigned_count']; ?> টি</strong>
                         </div>
                     </div>
-                    <a href="switch_employee.php?id=<?= (int)$emp['id']; ?>"
-                       class="w-full py-2.5 px-4 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold text-sm rounded-xl shadow-sm text-center flex items-center justify-center gap-2 transition active:scale-95">
-                        <i class="fa-solid fa-bolt"></i>
-                        <span>এই ড্যাশবোর্ডে প্রবেশ করুন</span>
-                    </a>
+                    <div class="flex items-center gap-2">
+                        <a href="switch_employee.php?id=<?= (int)$emp['id']; ?>&to=employee"
+                           class="flex-1 py-2.5 px-3 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold text-xs sm:text-sm rounded-xl shadow-sm text-center flex items-center justify-center gap-1.5 transition active:scale-95">
+                            <i class="fa-solid fa-desktop"></i>
+                            <span>এমপ্লয়ি পোর্টাল</span>
+                        </a>
+                        <a href="switch_employee.php?id=<?= (int)$emp['id']; ?>&to=admin"
+                           class="py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl shadow-xs text-center flex items-center justify-center gap-1 transition" title="অ্যাডমিন প্যানেল ভিউ">
+                            <i class="fa-solid fa-user-shield"></i>
+                            <span>অ্যাডমিন ভিউ</span>
+                        </a>
+                    </div>
                 </div>
             <?php endforeach; ?>
         </div>

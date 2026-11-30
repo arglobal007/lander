@@ -183,7 +183,8 @@ function admin_get_nav_groups(int $pendingOrdersCount = 0): array
         } else {
             $allowedKeys = [
                 'nav_dashboard', 'nav_orders', 'nav_bulk_orders', 'nav_duplicates',
-                'nav_inbox', 'nav_courier_entry', 'nav_print_stickers', 'nav_courier_tracking'
+                'nav_inbox', 'nav_courier_entry', 'nav_print_stickers', 'nav_courier_tracking',
+                'nav_courier_hub'
             ];
         }
 
@@ -197,6 +198,48 @@ function admin_get_nav_groups(int $pendingOrdersCount = 0): array
                 $groups[$gKey]['links'] = $filteredLinks;
             }
         }
+    }
+
+    if ($isImpersonating) {
+        $empPortalGroup = [
+            'key' => 'grp_employee_portal',
+            'label' => $t('Employee Portal Live Hub', 'এমপ্লয়ি পোর্টাল লাইভ হাব'),
+            'links' => [
+                [
+                    'key' => 'nav_emp_dashboard',
+                    'label' => $t('🖥️ Employee Dashboard', '🖥️ এমপ্লয়ি ড্যাশবোর্ড'),
+                    'icon' => 'fa-solid fa-desktop',
+                    'href' => '../employee/dashboard.php',
+                    'match' => [],
+                    'box' => 'bg-orange-50 text-orange-600 border border-orange-200/60'
+                ],
+                [
+                    'key' => 'nav_emp_courier',
+                    'label' => $t('🚚 My Courier Hub', '🚚 মাই কুরিয়ার হাব'),
+                    'icon' => 'fa-solid fa-truck-fast',
+                    'href' => '../employee/courier.php',
+                    'match' => [],
+                    'box' => 'bg-blue-50 text-blue-600 border border-blue-200/60'
+                ],
+                [
+                    'key' => 'nav_emp_recovery',
+                    'label' => $t('🛒 Leads Recovery', '🛒 হাফ অর্ডার রিকভারি'),
+                    'icon' => 'fa-solid fa-cart-arrow-down',
+                    'href' => '../employee/leads_recovery.php',
+                    'match' => [],
+                    'box' => 'bg-amber-50 text-amber-600 border border-amber-200/60'
+                ],
+                [
+                    'key' => 'nav_emp_orders',
+                    'label' => $t('📦 Push Dispatch Desk', '📦 এমপ্লয়ি অর্ডার ও পুশ'),
+                    'icon' => 'fa-solid fa-boxes-packing',
+                    'href' => '../employee/orders.php',
+                    'match' => [],
+                    'box' => 'bg-emerald-50 text-emerald-600 border border-emerald-200/60'
+                ],
+            ]
+        ];
+        $groups = array_merge(['grp_employee_portal' => $empPortalGroup], $groups);
     }
 
     return $groups;

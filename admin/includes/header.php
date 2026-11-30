@@ -203,10 +203,16 @@ $isMasterSuperAdmin = $isMasterEmail
                         <p class="text-[11px] text-amber-100 hidden sm:block">আপনি মাস্টার অ্যাডমিন হিসেবে এই ইউজারের ইন্টারফেস ও পারমিশন প্রিভিউ করছেন।</p>
                     </div>
                 </div>
-                <a href="switch_employee.php?exit=1" class="px-3.5 py-2 bg-white text-orange-700 hover:bg-orange-50 hover:text-orange-800 rounded-xl text-xs font-black shadow-md transition active:scale-95 flex items-center gap-1.5 shrink-0">
-                    <i class="fa-solid fa-arrow-right-from-bracket"></i>
-                    <span>মাস্টার অ্যাডমিনে ফিরুন</span>
-                </a>
+                <div class="flex items-center gap-2 shrink-0">
+                    <a href="../employee/dashboard.php" class="px-3.5 py-2 bg-slate-900 hover:bg-black text-white rounded-xl text-xs font-black shadow-md transition active:scale-95 flex items-center gap-1.5 shrink-0" title="এমপ্লয়ি ড্যাশবোর্ড ও মাই কুরিয়ারে যান">
+                        <i class="fa-solid fa-desktop"></i>
+                        <span>এমপ্লয়ি পোর্টালে ঢুকুন</span>
+                    </a>
+                    <a href="switch_employee.php?exit=1" class="px-3.5 py-2 bg-white text-orange-700 hover:bg-orange-50 hover:text-orange-800 rounded-xl text-xs font-black shadow-md transition active:scale-95 flex items-center gap-1.5 shrink-0">
+                        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                        <span>মাস্টার অ্যাডমিনে ফিরুন</span>
+                    </a>
+                </div>
             </div>
             <?php endif; ?>
             <?php if ($currentAdminScript === 'index.php'): ?>
