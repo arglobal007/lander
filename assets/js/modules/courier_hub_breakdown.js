@@ -38,8 +38,8 @@ const CourierHubBreakdown = (() => {
             const amt = Number(p.total_amount || 0);
             const id = Number(p.id);
             const st = String(p.courier_status || p.status || '').toLowerCase();
-            const rawAtt = Number(p.effective_attempt || p.delivery_attempt || 0);
-            const effAtt = (rawAtt === 0 && (['delivering','out_for_delivery','assigned_for_delivery'].includes(st) || st.includes('rider') || st.includes('delivering'))) ? 1 : rawAtt;
+            const isTransit = (st.includes('transit') || st.includes('sorting') || st.includes('last_mile') || st.includes('pickup'));
+            const effAtt = p.effective_attempt !== undefined ? Number(p.effective_attempt) : ((isTransit || (!st.includes('deliver') && !st.includes('assign') && !p.rider_phone)) ? 0 : Math.max(1, Number(p.delivery_attempt || 1)));
 
             const record = (map, key, defaultName) => {
                 const k = (key || defaultName).trim();

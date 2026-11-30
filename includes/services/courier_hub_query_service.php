@@ -224,7 +224,17 @@ class CourierHubQueryService
                        o.total_amount, o.status, o.order_date, o.courier_provider, o.consignment_id,
                        o.courier_tracking_code, o.courier_status, o.courier_fee, o.dispatched_at,
                        o.delivery_attempt,
-                       GREATEST(COALESCE(o.delivery_attempt, 0), CASE WHEN LOWER(o.courier_status) IN ('delivering','out_for_delivery','assigned_for_delivery') OR LOWER(o.status) = 'assigned_for_delivery' THEN 1 ELSE 0 END) AS effective_attempt,
+                       CASE 
+                           WHEN (
+                               LOWER(COALESCE(o.status, '')) = 'assigned_for_delivery' 
+                               OR LOWER(COALESCE(o.courier_status, '')) IN ('assigned_for_delivery', 'assigned for delivery', 'delivering', 'out_for_delivery')
+                               OR (
+                                   LOWER(COALESCE(o.courier_status, '')) NOT IN ('in_transit', 'in transit', 'on_the_way_to_sorting_hub', 'received_at_last_mile_hub', 'pickup_requested', 'pickup_pending', 'picked_up', 'in_review')
+                                   AND (o.rider_phone IS NOT NULL AND o.rider_phone != '')
+                               )
+                           ) THEN GREATEST(COALESCE(o.delivery_attempt, 1), 1)
+                           ELSE 0
+                       END AS effective_attempt,
                        o.label_printed_at, o.courier_rate, o.trust_badge, o.branch_id, o.courier_store_id,
                        CASE WHEN (o.shipping_address LIKE '%ঢাকা%' OR o.shipping_address LIKE '%dhaka%') THEN 'dhaka' ELSE 'outside_dhaka' END AS geo_zone,
                        CASE WHEN o.order_date >= DATE_SUB(NOW(), INTERVAL 72 HOUR) THEN 'fresh' ELSE 'backlog' END AS cohort_tag,
