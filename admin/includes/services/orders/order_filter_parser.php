@@ -23,7 +23,7 @@ if (!function_exists('lander_orders_parse_filters')) {
         $search = trim((string)($input['search'] ?? ''));
         $searchSanitized = OrderSearchSanitizer::parse($search);
 
-        $status = isset($input['status']) && $input['status'] !== '' ? strtolower(trim((string)$input['status'])) : 'new';
+        $status = isset($input['status']) && $input['status'] !== '' ? strtolower(trim((string)$input['status'])) : 'all';
         
         // Mapping aliases to DB keys
         $aliases = [

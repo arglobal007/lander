@@ -16,8 +16,8 @@ declare(strict_types=1);
  */
 
 $statusFilters = [
-    'new'        => ['label' => 'নিউ অর্ডার', 'key' => 'new'],
     'all'        => ['label' => 'সব অর্ডার', 'key' => 'all'],
+    'new'        => ['label' => 'নিউ অর্ডার', 'key' => 'new'],
     'agent_handover' => ['label' => 'হ্যান্ডওভার 🎧', 'key' => 'agent_handover'],
     'processing' => ['label' => 'কনফার্ম', 'key' => 'processing'],
     'on_hold'    => ['label' => 'অন হোল্ড', 'key' => 'on_hold'],
