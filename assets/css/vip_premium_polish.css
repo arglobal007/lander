@@ -158,3 +158,39 @@ html.dark input[type="radio"],
 html.dark select {
   color-scheme: dark;
 }
+
+/* 12. Dark Mode Tailwind Token Parity (Covers uncompiled dark:* utility shades across Employee Portal) */
+html.dark .dark\:bg-slate-850, html.dark .dark\:bg-slate-850\/80 { background-color: rgba(20, 30, 48, 0.92); }
+html.dark .dark\:bg-slate-850\/50, html.dark .dark\:bg-slate-850\/70 { background-color: rgba(20, 30, 48, 0.7); }
+html.dark .dark\:bg-slate-750, html.dark .dark\:hover\:bg-slate-750:hover { background-color: #293548; }
+html.dark .dark\:bg-slate-950\/85, html.dark .dark\:bg-slate-950\/95 { background-color: rgba(2, 6, 23, 0.92); }
+html.dark .dark\:bg-indigo-950\/50, html.dark .dark\:bg-indigo-950\/60, html.dark .dark\:bg-indigo-950\/70, html.dark .dark\:bg-indigo-950\/80 { background-color: rgba(30, 27, 75, 0.72); }
+html.dark .dark\:bg-emerald-950\/20, html.dark .dark\:bg-emerald-950\/30, html.dark .dark\:bg-emerald-950\/50, html.dark .dark\:bg-emerald-950\/70, html.dark .dark\:bg-emerald-950\/80 { background-color: rgba(2, 44, 34, 0.75); }
+html.dark .dark\:bg-rose-950, html.dark .dark\:bg-rose-950\/40, html.dark .dark\:bg-rose-950\/60, html.dark .dark\:bg-rose-950\/70, html.dark .dark\:bg-rose-950\/80 { background-color: rgba(76, 5, 25, 0.75); }
+html.dark .dark\:bg-red-950 { background-color: rgba(69, 10, 10, 0.85); }
+html.dark .dark\:bg-purple-950, html.dark .dark\:bg-purple-950\/40, html.dark .dark\:bg-purple-950\/60, html.dark .dark\:bg-purple-950\/80 { background-color: rgba(59, 7, 100, 0.72); }
+html.dark .dark\:bg-sky-950, html.dark .dark\:bg-sky-950\/70 { background-color: rgba(8, 47, 73, 0.75); }
+html.dark .dark\:bg-blue-950\/30, html.dark .dark\:bg-blue-950\/40 { background-color: rgba(23, 37, 84, 0.45); }
+html.dark .dark\:bg-orange-950\/50 { background-color: rgba(67, 20, 7, 0.55); }
+html.dark .dark\:hover\:bg-rose-900:hover { background-color: #881337; }
+html.dark .dark\:hover\:bg-purple-900:hover, html.dark .dark\:hover\:bg-purple-900\/60:hover { background-color: rgba(88, 28, 135, 0.65); }
+html.dark .dark\:hover\:bg-indigo-900\/60:hover { background-color: rgba(49, 46, 129, 0.65); }
+html.dark .dark\:hover\:bg-orange-900\/60:hover { background-color: rgba(124, 45, 18, 0.6); }
+html.dark .dark\:text-rose-200 { color: #fecdd3; }
+html.dark .dark\:text-rose-300 { color: #fda4af; }
+html.dark .dark\:text-red-300 { color: #fca5a5; }
+html.dark .dark\:text-purple-200 { color: #e9d5ff; }
+html.dark .dark\:text-purple-300 { color: #d8b4fe; }
+html.dark .dark\:text-purple-400 { color: #c084fc; }
+html.dark .dark\:text-emerald-200 { color: #a7f3d0; }
+html.dark .dark\:text-blue-200 { color: #bfdbfe; }
+html.dark .dark\:text-indigo-200 { color: #c7d2fe; }
+html.dark .dark\:text-sky-200 { color: #bae6fd; }
+html.dark .dark\:text-sky-300 { color: #7dd3fc; }
+html.dark .dark\:border-rose-700 { border-color: #be123c; }
+html.dark .dark\:border-purple-700, html.dark .dark\:border-purple-800 { border-color: #6b21a8; }
+html.dark .dark\:border-indigo-700 { border-color: #4338ca; }
+html.dark .dark\:border-emerald-700 { border-color: #047857; }
+html.dark .dark\:border-blue-700 { border-color: #1d4ed8; }
+html.dark .dark\:border-sky-700, html.dark .dark\:border-sky-800 { border-color: #075985; }
+html.dark .dark\:border-slate-750 { border-color: #293548; }
