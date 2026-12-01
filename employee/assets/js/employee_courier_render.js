@@ -14,6 +14,36 @@ function formatCourierAddress(raw) {
     return s || raw;
 }
 
+function buildCourierIssueDataAttr(p) {
+    const obj = {
+        order_id: Number(p.id || 0),
+        order_number: String(p.order_number || ''),
+        employee_id: Number(p.assigned_employee_id || 0),
+        employee_name: String(p.assigned_employee_name || 'আনঅ্যাসাইন্ড কর্মী'),
+        employee_phone: String(p.assigned_employee_phone || ''),
+        branch_label: String(p.branch_label || p.branch_name || 'মেইন ব্রাঞ্চ'),
+        customer_name: String(p.customer_name || ''),
+        customer_phone: String(p.customer_phone || ''),
+        address: String(p.clean_address || formatCourierAddress(p.shipping_address) || ''),
+        product_summary: String(p.items_summary || ''),
+        consignment_id: String(p.consignment_id || p.courier_tracking_code || ''),
+        courier_provider: String(p.courier_provider || ''),
+        total_amount: Number(p.total_amount || 0)
+    };
+    return escapeHtml(JSON.stringify(obj));
+}
+
+function renderCourierAttrBadgeHtml(p, compact = false) {
+    const empName = (p.assigned_employee_name || '').trim() || 'আনঅ্যাসাইন্ড';
+    const branch = (p.branch_label || p.branch_name || 'মেইন ব্রাঞ্চ').trim();
+    const dAttr = buildCourierIssueDataAttr(p);
+    return `<div class="flex items-center gap-1 flex-wrap mt-1">
+        <span class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800"><i class="fas fa-user-check mr-0.5 text-[9px]"></i>${escapeHtml(empName)}</span>
+        <span class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800"><i class="fas fa-building mr-0.5 text-[8px]"></i>${escapeHtml(branch)}</span>
+        <button type="button" data-issue="${dAttr}" onclick="event.stopPropagation(); window.openParcelIssueModal && window.openParcelIssueModal(JSON.parse(this.dataset.issue))" class="px-1.5 py-0.2 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[9.5px] font-black cursor-pointer">${compact ? 'টাস্ক' : 'টাস্ক/WA'}</button>
+    </div>`;
+}
+
 function getAttemptPillHtml(att) {
     if (att <= 0) return `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-cyan-100 text-cyan-800 border border-cyan-200" data-i18n="in_transit">🚚 ইন-ট্রানজিট</span>`;
     if (att === 1) return `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-blue-100 text-blue-800 border border-blue-200" data-i18n="attempt_1">🎯 ১ম ডেলিভারি চেষ্টা</span>`;
@@ -50,6 +80,7 @@ function renderCourierTable(parcels) {
                 <span class="font-bold text-gray-900 block font-mono text-xs">#${escapeHtml(p.order_number)}</span>
                 <span class="text-[10px] text-gray-400 block mt-0.5">${escapeHtml((p.order_date || '').slice(0, 16))}</span>
                 <span class="inline-block mt-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-orange-50 text-orange-700 border border-orange-200/60 max-w-[130px] truncate">${escapeHtml(p.landing_page_title || 'Assigned Page')}</span>
+                ${renderCourierAttrBadgeHtml(p, true)}
             </td>
             <td class="px-4 py-3 align-top">
                 <p class="font-bold text-gray-900">${escapeHtml(p.customer_name)}</p>
@@ -186,11 +217,12 @@ function renderCourierMobileCards(parcels) {
         <div class="bg-white dark:bg-slate-900 rounded-2xl border border-gray-200/90 dark:border-slate-800 ${borderClass} border-l-[6px] shadow-sm p-3.5 space-y-3" data-order-id="${oid}">
             <div class="flex items-center justify-between border-b border-gray-100 dark:border-slate-800 pb-2.5">
                 <div class="flex items-center gap-1.5 min-w-0">
-                    <span class="font-extrabold text-xs font-mono text-gray-900 dark:text-slate-100 bg-gray-100 dark:bg-slate-800 px-2 py-0.5 rounded-lg border border-gray-200 dark:border-slate-700">#${escapeHtml(p.order_number)}</span>
-                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-orange-50 dark:bg-orange-950/40 text-orange-700 dark:text-orange-300 border border-orange-200/60 dark:border-orange-800/60 truncate max-w-[110px]">${escapeHtml(p.landing_page_title || '')}</span>
+                    <span class="font-extrabold text-xs font-mono text-gray-900 dark:text-slate-100 bg-gray-100 dark:bg-slate-800 px-2 py-0.5 rounded-lg border border-gray-200 dark:border-slate-700 shrink-0">#${escapeHtml(p.order_number)}</span>
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-orange-50 dark:bg-orange-950/40 text-orange-700 dark:text-orange-300 border border-orange-200/60 dark:border-orange-800/60 truncate max-w-[120px]">${escapeHtml(p.landing_page_title || '')}</span>
                 </div>
-                <div>${getAttemptPillHtml(attempt)}</div>
+                <div class="shrink-0">${getAttemptPillHtml(attempt)}</div>
             </div>
+            ${renderCourierAttrBadgeHtml(p, false)}
             <div class="bg-slate-50/80 dark:bg-slate-800/80 rounded-xl p-2.5 border border-slate-100 dark:border-slate-800 flex items-start justify-between gap-2">
                 <div class="min-w-0 flex-1">
                     <p class="font-bold text-gray-900 dark:text-slate-100 text-xs truncate">${escapeHtml(p.customer_name)}</p>

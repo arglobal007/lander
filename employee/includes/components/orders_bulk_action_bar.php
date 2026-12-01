@@ -8,7 +8,7 @@ declare(strict_types=1);
  */
 ?>
 <!-- Floating Bulk Action Toolbar (Apple Dynamic Island Polish) -->
-<div id="empBulkActionBar" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-slate-900/90 dark:bg-slate-950/95 backdrop-blur-xl text-white px-4 sm:px-6 py-2.5 sm:py-3 rounded-full sm:rounded-2xl shadow-2xl border border-white/15 dark:border-slate-700/60 ring-1 ring-black/40 flex items-center gap-3 sm:gap-4 transition-all duration-300 transform translate-y-24 opacity-0 pointer-events-none max-w-[95vw] sm:max-w-none">
+<div id="empBulkActionBar" class="fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-[45] bg-slate-900/95 dark:bg-slate-950/95 backdrop-blur-xl text-white px-4 sm:px-6 py-2.5 sm:py-3 rounded-full sm:rounded-2xl shadow-2xl border border-white/15 dark:border-slate-700/60 ring-1 ring-black/40 flex items-center gap-3 sm:gap-4 transition-all duration-300 transform translate-y-24 opacity-0 pointer-events-none max-w-[95vw] sm:max-w-none">
     <!-- Selected Count Pill -->
     <div class="flex items-center gap-2 border-r border-slate-700/80 pr-3 sm:pr-4 shrink-0">
         <span id="bulkSelectedCount" class="w-7 h-7 rounded-full bg-gradient-to-tr from-orange-600 to-amber-500 text-white font-black text-xs flex items-center justify-center shadow-sm badge-glow-pulse">

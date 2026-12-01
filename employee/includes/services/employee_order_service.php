@@ -73,21 +73,22 @@ class EmployeeOrderService
         if ($orderId <= 0) return null;
         $join = $this->getJoinClause();
         $titleExpr = "COALESCE(NULLIF(TRIM(lp.title), ''), NULLIF(TRIM(lp_fb.title), ''), NULLIF(TRIM(lp.filename), ''), NULLIF(TRIM(lp_fb.filename), ''), NULLIF(TRIM(o.source_filename), ''), 'Assigned Page') as landing_page_title";
+        $attrExpr = "COALESCE(emp_asgn.name, '') as assigned_employee_name, COALESCE(emp_asgn.phone, '') as assigned_employee_phone, COALESCE(NULLIF(TRIM(bb_ord.branch_name), ''), '') as branch_name, COALESCE(NULLIF(o.branch_id, 0), emp_asgn.branch_id, 0) as effective_branch_id";
         if (($isAdmin && empty($_SESSION['admin_impersonating'])) || $this->isOwnerOrAdmin) {
             $tCond = ($this->tenantId === 1) ? '1=1' : $this->getTenantCond('o.');
-            $stmt = $this->pdo->prepare("SELECT o.*, {$titleExpr} FROM orders o {$join} WHERE o.id = ? AND {$tCond} LIMIT 1");
+            $stmt = $this->pdo->prepare("SELECT o.*, {$attrExpr}, {$titleExpr} FROM orders o {$join} WHERE o.id = ? AND {$tCond} LIMIT 1");
             $stmt->execute([$orderId]);
             return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
         }
         [$scopeSql, $scopeParams] = $this->buildScopeCondition(0);
-        $stmt = $this->pdo->prepare("SELECT o.*, {$titleExpr} FROM orders o {$join} WHERE o.id = ? AND {$scopeSql} LIMIT 1");
+        $stmt = $this->pdo->prepare("SELECT o.*, {$attrExpr}, {$titleExpr} FROM orders o {$join} WHERE o.id = ? AND {$scopeSql} LIMIT 1");
         $stmt->execute(array_merge([$orderId], $scopeParams));
         $res = $stmt->fetch(PDO::FETCH_ASSOC);
         if ($res) return $res;
 
         if ($allowTenantFallback) {
             $tCond = $this->getTenantCond('o.');
-            $stmt = $this->pdo->prepare("SELECT o.*, {$titleExpr} FROM orders o {$join} WHERE o.id = ? AND {$tCond} LIMIT 1");
+            $stmt = $this->pdo->prepare("SELECT o.*, {$attrExpr}, {$titleExpr} FROM orders o {$join} WHERE o.id = ? AND {$tCond} LIMIT 1");
             $stmt->execute([$orderId]);
             return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
         }
@@ -160,12 +161,15 @@ class EmployeeOrderService
         $page = max(1, min($page, $totalPages));
         $offset = ($page - 1) * $perPage;
 
-        $ordersSql = "SELECT o.*, COALESCE(emp_asgn.name, '') as assigned_employee_name, COALESCE(NULLIF(TRIM(lp.title), ''), NULLIF(TRIM(lp_fb.title), ''), NULLIF(TRIM(lp.filename), ''), NULLIF(TRIM(lp_fb.filename), ''), NULLIF(TRIM(o.source_filename), ''), 'Assigned Page') as landing_page_title FROM orders o {$join} {$whereClause} GROUP BY o.id ORDER BY CASE WHEN LOWER(o.status) IN ('pending', 'new') THEN 0 ELSE 1 END ASC, o.order_date DESC LIMIT {$perPage} OFFSET {$offset}";
+        $ordersSql = "SELECT o.*, COALESCE(emp_asgn.name, '') as assigned_employee_name, COALESCE(emp_asgn.phone, '') as assigned_employee_phone, COALESCE(NULLIF(TRIM(bb_ord.branch_name), ''), '') as branch_name, COALESCE(NULLIF(o.branch_id, 0), emp_asgn.branch_id, 0) as effective_branch_id, COALESCE(NULLIF(TRIM(lp.title), ''), NULLIF(TRIM(lp_fb.title), ''), NULLIF(TRIM(lp.filename), ''), NULLIF(TRIM(lp_fb.filename), ''), NULLIF(TRIM(o.source_filename), ''), 'Assigned Page') as landing_page_title FROM orders o {$join} {$whereClause} GROUP BY o.id ORDER BY CASE WHEN LOWER(o.status) IN ('pending', 'new') THEN 0 ELSE 1 END ASC, o.order_date DESC LIMIT {$perPage} OFFSET {$offset}";
         $ordersStmt = $this->pdo->prepare($ordersSql);
         $ordersStmt->execute($params);
         $orders = $ordersStmt->fetchAll(PDO::FETCH_ASSOC);
 
-        foreach ($orders as &$ord) $ord['landing_page_title'] = self::cleanTitle((string)($ord['landing_page_title'] ?? ''), (string)($ord['source_filename'] ?? ''));
+        foreach ($orders as &$ord) {
+            $ord['landing_page_title'] = self::cleanTitle((string)($ord['landing_page_title'] ?? ''), (string)($ord['source_filename'] ?? ''));
+            $ord['branch_label'] = EmployeeScopeService::resolveBranchLabel((int)($ord['effective_branch_id'] ?? $ord['branch_id'] ?? 0), (string)($ord['branch_code'] ?? ''), (string)($ord['branch_name'] ?? ''));
+        }
         unset($ord);
 
         require_once __DIR__ . '/employee_duplicate_radar.php';

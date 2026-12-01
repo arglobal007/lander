@@ -40,6 +40,7 @@
 
     function buildMessage(order) {
         const empName = (order.assigned_employees || order.assigned_employee_name || 'সহকর্মী').trim();
+        const branchName = (order.branch_label || order.branch_name || '').trim();
         const code = order.order_number || ('#' + (order.id || ''));
         const custName = (order.customer_name || 'গ্রাহক').trim();
         const custPhone = (order.customer_phone || '').trim();
@@ -50,7 +51,7 @@
         const cod = rawCod ? (rawCod.includes('৳') ? rawCod : '৳' + rawCod) : '';
         const note = (order.notes || '').trim();
 
-        return `আসসালামু আলাইকুম ${empName} ভাই,\n⚠️ আপনার কনফার্ম করা অর্ডারে পার্সেল সমস্যা দেখা দিয়েছে:\n\n📦 অর্ডার নং: ${code}\n👤 কাস্টমার: ${custName} (${custPhone})\n🚚 কুরিয়ার: ${courier}${cid ? ' (CID: ' + cid + ')' : ''}\n📍 ঠিকানা: ${addr}\n💵 COD মূল্য: ${cod}${note ? '\n📝 নোট: ' + note : ''}\n\nদয়া করে দ্রুত কাস্টমার অথবা কুরিয়ারের সাথে যোগাযোগ করে ক্লিয়ার করুন। ধন্যবাদ!`;
+        return `আসসালামু আলাইকুম ${empName} ভাই,\n⚠️ আপনার কনফার্ম করা অর্ডারে পার্সেল সমস্যা দেখা দিয়েছে:\n\n${branchName ? `🏢 ব্রাঞ্চ / স্টোর: ${branchName}\n` : ''}📦 অর্ডার নং: ${code}\n👤 কাস্টমার: ${custName} (${custPhone})\n🚚 কুরিয়ার: ${courier}${cid ? ' (CID: ' + cid + ')' : ''}\n📍 ঠিকানা: ${addr}\n💵 COD মূল্য: ${cod}${note ? '\n📝 নোট: ' + note : ''}\n\nদয়া করে দ্রুত কাস্টমার অথবা কুরিয়ারের সাথে যোগাযোগ করে ক্লিয়ার করুন। ধন্যবাদ!`;
     }
 
     function openPhoneModal(order, msg, empName, empId) {

@@ -56,7 +56,37 @@ function renderModalBody(o, container) {
         </div>`;
     }
 
+    const empIssuePayload = JSON.stringify({
+        order_id: o.id,
+        order_number: o.order_number || '',
+        employee_id: o.assigned_employee_id || 0,
+        employee_name: o.assigned_employee_name || 'আনঅ্যাসাইন্ড কর্মী',
+        employee_phone: o.assigned_employee_phone || '',
+        branch_label: o.branch_label || 'মেইন ব্রাঞ্চ',
+        customer_name: o.customer_name || '',
+        customer_phone: o.customer_phone || '',
+        address: o.clean_shipping_address || o.shipping_address || '',
+        product_summary: o.product_summary || '',
+        consignment_id: o.consignment_id || '',
+        courier_provider: o.courier_provider || '',
+        total_amount: o.total_amount || 0
+    }).replace(/'/g, '&#39;');
+
     container.innerHTML = `
+        <!-- Assigned Employee & Branch Attribution Card -->
+        <div class="rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50/70 dark:bg-indigo-950/40 p-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="min-w-0">
+                <p class="text-[10px] font-bold text-indigo-700 dark:text-indigo-300 uppercase">অ্যাসাইন্ড কর্মী ও ব্রাঞ্চ</p>
+                <div class="flex items-center gap-2 flex-wrap mt-0.5">
+                    <span class="text-xs font-black text-emerald-700 dark:text-emerald-300"><i class="fas fa-user-check mr-1"></i>${o.assigned_employee_name || 'আনঅ্যাসাইন্ড'}</span>
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-white dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-700"><i class="fas fa-building mr-1"></i>${o.branch_label || 'মেইন ব্রাঞ্চ'}</span>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick='copyParcelIssueAlert(${empIssuePayload}, this)' class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-800 hover:bg-slate-100 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-[11px] font-bold cursor-pointer"><i class="far fa-copy mr-1"></i>অ্যালার্ট কপি</button>
+                <button type="button" onclick='openParcelIssueModal(${empIssuePayload})' class="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-black shadow-xs cursor-pointer"><i class="fas fa-paper-plane mr-1"></i>টাস্ক/WA</button>
+            </div>
+        </div>
         ${storeHistoryHtml}
 
         <!-- Trust Radar Box -->

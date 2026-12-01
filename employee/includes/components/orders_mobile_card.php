@@ -23,33 +23,76 @@ $isRecall = !empty($order['is_recall']) || (($order['order_source_type'] ?? '') 
 $rawLpTitle = $isRecall ? '📞 ফ্রি রিকল অর্ডার' : trim((string)($order['landing_page_title'] ?? ''));
 $landingTitle = htmlspecialchars($rawLpTitle !== '' ? $rawLpTitle : 'Assigned Page');
 ?>
+<?php
+$empAssignName = trim((string)($order['assigned_employee_name'] ?? ''));
+$empAssignPhone = trim((string)($order['assigned_employee_phone'] ?? ''));
+$empAssignId = (int)($order['assigned_employee_id'] ?? 0);
+$branchLabel = trim((string)($order['branch_label'] ?? ($order['branch_name'] ?? 'মেইন ব্রাঞ্চ')));
+$prodSummaryStr = !empty($items) ? implode(', ', $items) : '১টি পণ্য';
+$issuePayload = json_encode([
+    'order_id' => $oid,
+    'order_number' => (string)$order['order_number'],
+    'employee_id' => $empAssignId,
+    'employee_name' => $empAssignName !== '' ? $empAssignName : 'আনঅ্যাসাইন্ড কর্মী',
+    'employee_phone' => $empAssignPhone,
+    'branch_label' => $branchLabel,
+    'customer_name' => (string)$order['customer_name'],
+    'customer_phone' => $phone !== '' ? $phone : $rawPhone,
+    'address' => $meta['clean_address'] ?: (string)$order['shipping_address'],
+    'product_summary' => $prodSummaryStr,
+    'consignment_id' => (string)($order['consignment_id'] ?? ''),
+    'courier_provider' => (string)($order['courier_provider'] ?? ''),
+    'total_amount' => (float)$order['total_amount'],
+], JSON_UNESCAPED_UNICODE);
+?>
 <div class="bg-white dark:bg-slate-900 rounded-2xl border border-gray-200/90 dark:border-slate-800 <?= $accentBorder ?> border-l-[5px] shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden" data-order-id="<?= $oid ?>">
-    <!-- 1. Header Bar: Select Checkbox + Order # + Fast Copy + Landing Tag + Time -->
-    <div class="px-4 pt-3.5 pb-2.5 bg-gray-50/70 dark:bg-slate-800/60 border-b border-gray-100 dark:border-slate-800 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2 min-w-0">
-            <input type="checkbox" id="empMobOrderSelect_<?= $oid ?>" name="selected_orders[]" class="order-select w-4 h-4 rounded border-slate-300 text-orange-600 focus:ring-orange-500 cursor-pointer shrink-0" value="<?= $oid ?>" aria-label="অর্ডার #<?= $oid ?> নির্বাচন করুন">
-            <span class="font-extrabold text-xs sm:text-sm text-gray-900 dark:text-white font-mono tracking-tight bg-white dark:bg-slate-800 px-2.5 py-1 rounded-lg border border-gray-200/80 dark:border-slate-700 shadow-xs">
-                #<?= $orderNumber ?>
+    <!-- 1. Header Bar: Row 1 (Checkbox + Order # + Copy + Date) & Row 2 (LP Tag + Branch Badge) -->
+    <div class="px-3.5 pt-3 pb-2.5 bg-gray-50/70 dark:bg-slate-800/60 border-b border-gray-100 dark:border-slate-800 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+                <input type="checkbox" id="empMobOrderSelect_<?= $oid ?>" name="selected_orders[]" class="order-select w-4 h-4 rounded border-slate-300 dark:border-slate-600 dark:bg-slate-800 text-orange-600 accent-orange-500 focus:ring-orange-500 cursor-pointer shrink-0" value="<?= $oid ?>" aria-label="অর্ডার #<?= $oid ?> নির্বাচন করুন">
+                <span class="font-extrabold text-xs text-gray-900 dark:text-white font-mono tracking-tight bg-white dark:bg-slate-800 px-2.5 py-1 rounded-lg border border-gray-200/80 dark:border-slate-700 shadow-xs whitespace-nowrap shrink-0">
+                    #<?= $orderNumber ?>
+                </span>
+                <button type="button" onclick="copyToClipboard('<?= $orderNumber ?>', this, event)" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 hover:bg-orange-50 dark:hover:bg-slate-700 text-gray-500 dark:text-slate-300 hover:text-orange-600 dark:hover:text-orange-400 flex items-center justify-center transition active:scale-95 shadow-2xs shrink-0" title="অর্ডার নং কপি করুন">
+                    <i class="far fa-copy text-xs"></i>
+                </button>
+            </div>
+            <span class="text-[11px] font-semibold text-gray-500 dark:text-slate-400 whitespace-nowrap shrink-0">
+                <i class="far fa-clock text-[10px] mr-0.5"></i><?= $orderDate ?>
             </span>
-            <button type="button" onclick="copyToClipboard('<?= $orderNumber ?>', this, event)" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 hover:bg-orange-50 dark:hover:bg-slate-700 text-gray-500 dark:text-slate-300 hover:text-orange-600 dark:hover:text-orange-400 flex items-center justify-center transition active:scale-95 shadow-2xs" title="অর্ডার নং কপি করুন">
-                <i class="far fa-copy text-xs"></i>
-            </button>
-            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-orange-50 dark:bg-orange-950/60 text-orange-700 dark:text-orange-300 border border-orange-200/60 dark:border-orange-800 truncate max-w-[110px]" title="<?= $landingTitle ?>">
-                <i class="fas fa-layer-group text-[9px] mr-1 opacity-70"></i><?= $landingTitle ?>
-            </span>
-            <?php if (!empty($order['assigned_employee_id']) && !empty($order['assigned_employee_name'])): ?>
-            <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800 truncate max-w-[95px]" title="অ্যাসাইন্ড: <?= htmlspecialchars((string)$order['assigned_employee_name']) ?>">
-                <i class="fas fa-user-check text-[9px] mr-0.5 text-emerald-600"></i><?= htmlspecialchars((string)$order['assigned_employee_name']) ?>
-            </span>
-            <?php else: ?>
-            <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200/80 dark:border-blue-800">
-                <i class="fas fa-globe text-[9px] mr-0.5"></i>উন্মুক্ত
-            </span>
-            <?php endif; ?>
         </div>
-        <span class="text-[11px] font-medium text-gray-400 dark:text-slate-400 whitespace-nowrap shrink-0">
-            <i class="far fa-clock text-[10px] mr-0.5"></i><?= $orderDate ?>
-        </span>
+        <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-orange-50 dark:bg-orange-950/60 text-orange-700 dark:text-orange-300 border border-orange-200/60 dark:border-orange-800 max-w-full truncate" title="<?= $landingTitle ?>">
+                <i class="fas fa-layer-group text-[9px] opacity-75 shrink-0"></i><span class="truncate"><?= $landingTitle ?></span>
+            </span>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800 shrink-0">
+                <i class="fas fa-building text-[9px]"></i><span><?= htmlspecialchars($branchLabel) ?></span>
+            </span>
+        </div>
+        <!-- Owner/Manager Parcel Attribution & 1-Click Issue Forward Strip -->
+        <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-gray-200/60 dark:border-slate-700/60">
+            <div class="flex items-center gap-1.5 min-w-0">
+                <?php if ($empAssignName !== ''): ?>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 border border-emerald-300/80 dark:border-emerald-800 truncate">
+                    <i class="fas fa-user-check text-[10px] text-emerald-600 dark:text-emerald-400 shrink-0"></i>
+                    <span class="truncate">কর্মী: <?= htmlspecialchars($empAssignName) ?></span>
+                </span>
+                <?php else: ?>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200/80 dark:border-blue-800">
+                    <i class="fas fa-globe text-[10px]"></i><span>উন্মুক্ত (আনঅ্যাসাইন্ড)</span>
+                </span>
+                <?php endif; ?>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+                <button type="button" onclick='event.stopPropagation(); copyParcelIssueAlert(<?= htmlspecialchars($issuePayload, ENT_QUOTES, "UTF-8") ?>, this)' class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 text-[10px] font-black flex items-center gap-1 cursor-pointer active:scale-95 transition" title="এমপ্লয়ি ও ব্রাঞ্চসহ ইস্যু মেসেজ কপি">
+                    <i class="far fa-copy text-[9px]"></i><span>অ্যালার্ট</span>
+                </button>
+                <button type="button" onclick='event.stopPropagation(); openParcelIssueModal(<?= htmlspecialchars($issuePayload, ENT_QUOTES, "UTF-8") ?>)' class="px-2 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/80 hover:bg-rose-100 dark:hover:bg-rose-900 border border-rose-300 dark:border-rose-700 text-rose-700 dark:text-rose-300 text-[10px] font-black flex items-center gap-1 cursor-pointer active:scale-95 transition" title="এমপ্লয়িকে টাস্ক / WhatsApp পাঠান">
+                    <i class="fas fa-paper-plane text-[9px]"></i><span>টাস্ক/WA</span>
+                </button>
+            </div>
+        </div>
     </div>
 
     <!-- 2. Customer Body: Name, Monospace Phone & Tactile 1-Tap Action Buttons -->

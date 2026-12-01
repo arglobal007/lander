@@ -89,7 +89,7 @@ class EmployeeOrderQueryHelper
             if ($norm['phone'] !== '') {
                 $searchClauses[] = 'o.customer_phone LIKE ?';
                 $params[] = "%{$norm['phone']}%";
-            } elseif ($norm['digits'] !== '' && strlen($norm['digits']) >= 6) {
+            } elseif ($norm['digits'] !== '' && strlen($norm['digits']) >= 4) {
                 $searchClauses[] = 'o.customer_phone LIKE ?';
                 $params[] = "%{$norm['digits']}%";
             } else {

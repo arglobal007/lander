@@ -162,6 +162,10 @@ try {
     $trData = EmployeeTrustScoreResolver::resolve($pdo, $order);
 
 
+    $branchLabel = class_exists('EmployeeScopeService')
+        ? EmployeeScopeService::resolveBranchLabel((int)($order['effective_branch_id'] ?? $order['branch_id'] ?? 0), (string)($order['branch_code'] ?? ''), (string)($order['branch_name'] ?? ''))
+        : trim((string)($order['branch_name'] ?? 'মেইন ব্রাঞ্চ'));
+
     // Prepare response
     $response = [
         'success' => true,
@@ -182,6 +186,13 @@ try {
             'status' => strtolower($order['status']),
             'status_label' => $statusLabels[strtolower($order['status'])] ?? $order['status'],
             'landing_page_title' => $order['landing_page_title'] ?? '',
+            'assigned_employee_id' => (int)($order['assigned_employee_id'] ?? 0),
+            'assigned_employee_name' => (string)($order['assigned_employee_name'] ?? ''),
+            'assigned_employee_phone' => (string)($order['assigned_employee_phone'] ?? ''),
+            'branch_label' => $branchLabel,
+            'consignment_id' => (string)($order['consignment_id'] ?? ''),
+            'courier_provider' => (string)($order['courier_provider'] ?? ''),
+            'product_summary' => !empty($itemSummaryLines) ? implode(', ', $itemSummaryLines) : '',
             'subtotal' => (float)($order['subtotal'] ?? 0),
             'shipping_cost' => (float)($order['shipping_cost'] ?? 0),
             'discount' => (float)($order['discount'] ?? 0),

@@ -72,7 +72,22 @@ final class EmployeeScopeService
     public static function getJoinClause(int $tenantId): string
     {
         $fbCond = self::getTenantCond($tenantId, 'lp_fb.');
-        return "LEFT JOIN landing_pages lp ON lp.id = o.source_landing_page_id LEFT JOIN landing_pages lp_fb ON ((o.source_landing_page_id IS NULL OR o.source_landing_page_id = 0) AND o.source_filename IS NOT NULL AND o.source_filename != '' AND (LOWER(lp_fb.filename) = LOWER(o.source_filename) OR LOWER(REPLACE(lp_fb.filename, '.php', '')) = LOWER(REPLACE(o.source_filename, '.php', ''))) AND {$fbCond}) LEFT JOIN employees emp_asgn ON emp_asgn.id = o.assigned_employee_id";
+        return "LEFT JOIN landing_pages lp ON lp.id = o.source_landing_page_id LEFT JOIN landing_pages lp_fb ON ((o.source_landing_page_id IS NULL OR o.source_landing_page_id = 0) AND o.source_filename IS NOT NULL AND o.source_filename != '' AND (LOWER(lp_fb.filename) = LOWER(o.source_filename) OR LOWER(REPLACE(lp_fb.filename, '.php', '')) = LOWER(REPLACE(o.source_filename, '.php', ''))) AND {$fbCond}) LEFT JOIN employees emp_asgn ON emp_asgn.id = o.assigned_employee_id LEFT JOIN business_branches bb_ord ON bb_ord.id = COALESCE(NULLIF(o.branch_id, 0), emp_asgn.branch_id)";
+    }
+
+    public static function resolveBranchLabel(?int $branchId, ?string $branchCode = '', ?string $dbBranchName = ''): string
+    {
+        $clean = trim((string)$dbBranchName);
+        if ($clean !== '') {
+            return $clean;
+        }
+        $bid = (int)$branchId;
+        $code = strtolower(trim((string)$branchCode));
+        if ($bid === 2 || $bid === 6 || $bid === 76 || $code === 'dhaka') return 'ঢাকা মেইন ব্রাঞ্চ';
+        if ($bid === 65 || $bid === 71 || $bid === 74 || $code === 'store_499113') return 'কোটুরাকান্দি ব্রাঞ্চ';
+        if ($bid === 66 || $bid === 72 || $bid === 77 || $code === 'store_243848') return 'শাদিপুর ব্রাঞ্চ';
+        if ($bid === 1 || $bid === 5 || $bid === 75 || $code === 'jashore') return 'যশোর হেড হাব';
+        return 'মেইন ব্রাঞ্চ';
     }
 
     /**

@@ -114,6 +114,9 @@ final class EmployeeCourierQueryHelper
             if ($norm['phone'] !== '') {
                 $searchClauses[] = 'o.customer_phone LIKE ?';
                 $params[] = '%' . $norm['phone'] . '%';
+            } elseif ($norm['digits'] !== '' && strlen($norm['digits']) >= 4) {
+                $searchClauses[] = 'o.customer_phone LIKE ?';
+                $params[] = '%' . $norm['digits'] . '%';
             } else {
                 $searchClauses[] = 'o.customer_phone LIKE ?';
                 $params[] = $q;
@@ -125,7 +128,7 @@ final class EmployeeCourierQueryHelper
             $where[] = '(' . implode(' OR ', $searchClauses) . ')';
         }
 
-        $sql = "SELECT o.id, o.order_number, o.customer_name, o.customer_phone, o.shipping_address, o.total_amount, o.status, o.order_date, o.courier_provider, o.consignment_id, o.courier_tracking_code, o.courier_status, o.courier_fee, o.dispatched_at, o.notes, COALESCE(o.delivery_attempt, 0) AS delivery_attempt, o.assigned_for_delivery_at, o.rider_name, o.rider_phone, COALESCE(NULLIF(TRIM(lp.title), ''), NULLIF(TRIM(lp_fb.title), ''), NULLIF(TRIM(lp.filename), ''), 'Assigned Page') AS landing_page_title FROM orders o {$join} WHERE " . implode(' AND ', $where) . " GROUP BY o.id ORDER BY o.id DESC LIMIT {$limit}";
+        $sql = "SELECT o.id, o.order_number, o.customer_name, o.customer_phone, o.shipping_address, o.total_amount, o.status, o.order_date, o.courier_provider, o.consignment_id, o.courier_tracking_code, o.courier_status, o.courier_fee, o.dispatched_at, o.notes, COALESCE(o.delivery_attempt, 0) AS delivery_attempt, o.assigned_for_delivery_at, o.rider_name, o.rider_phone, o.assigned_employee_id, o.branch_id, o.branch_code, COALESCE(emp_asgn.name, '') AS assigned_employee_name, COALESCE(emp_asgn.phone, '') AS assigned_employee_phone, COALESCE(NULLIF(TRIM(bb_ord.branch_name), ''), '') AS branch_name, COALESCE(NULLIF(o.branch_id, 0), emp_asgn.branch_id, 0) AS effective_branch_id, COALESCE(NULLIF(TRIM(lp.title), ''), NULLIF(TRIM(lp_fb.title), ''), NULLIF(TRIM(lp.filename), ''), 'Assigned Page') AS landing_page_title FROM orders o {$join} WHERE " . implode(' AND ', $where) . " GROUP BY o.id ORDER BY o.id DESC LIMIT {$limit}";
 
         try {
             $stmt = $pdo->prepare($sql);
@@ -136,6 +139,9 @@ final class EmployeeCourierQueryHelper
             if (file_exists($helperPath)) require_once $helperPath;
             foreach ($rows as &$r) {
                 $r['items_summary'] = implode(', ', array_values(array_unique($itemMap[$r['id']] ?? ['Product'])));
+                $r['branch_label'] = class_exists('EmployeeScopeService')
+                    ? EmployeeScopeService::resolveBranchLabel((int)($r['effective_branch_id'] ?? $r['branch_id'] ?? 0), (string)($r['branch_code'] ?? ''), (string)($r['branch_name'] ?? ''))
+                    : ((string)($r['branch_name'] ?? 'মেইন ব্রাঞ্চ'));
                 $rawLp = trim((string)($r['landing_page_title'] ?? ''));
                 if ($rawLp === '' || str_ends_with(strtolower($rawLp), '.php') || str_contains($rawLp, '-') || str_contains($rawLp, '_')) {
                     $r['landing_page_title'] = ucwords(str_replace(['-', '_'], ' ', preg_replace('/.php$/i', '', $rawLp)));

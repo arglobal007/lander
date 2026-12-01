@@ -188,6 +188,32 @@ try {
             echo json_encode($res);
             break;
 
+        case 'save_employee_phone':
+            $targetEmpId = (int)($payload['employee_id'] ?? 0);
+            $empPhone = preg_replace('/[^0-9+]/', '', (string)($payload['phone'] ?? ''));
+            if ($targetEmpId <= 0 || strlen($empPhone) < 10) {
+                throw new InvalidArgumentException('সঠিক কর্মী ও মোবাইল নম্বর দিন।');
+            }
+            $tId = (int)($employee['tenant_id'] ?? 1);
+            $updPh = $pdo->prepare("UPDATE employees SET phone = ? WHERE id = ? AND tenant_id = ?");
+            $updPh->execute([$empPhone, $targetEmpId, $tId > 0 ? $tId : 1]);
+            echo json_encode(['success' => true, 'message' => 'কর্মীর হোয়াটসঅ্যাপ নম্বর সংরক্ষণ করা হয়েছে।']);
+            break;
+
+        case 'log_parcel_task':
+            $orderId = (int)($payload['order_id'] ?? 0);
+            $taskText = trim((string)($payload['task_text'] ?? ''));
+            $targetEmpName = trim((string)($payload['employee_name'] ?? 'কর্মী'));
+            if ($orderId <= 0 || $taskText === '') {
+                throw new InvalidArgumentException('অর্ডার ও টাস্কের বিবরণ দিন।');
+            }
+            $actorName = (string)($employee['name'] ?? ('ID ' . $empId));
+            $noteEntry = "[🚨 পার্সেল ইস্যু টাস্ক -> {$targetEmpName}] {$taskText} (পাঠিয়েছেন: {$actorName})";
+            $stmtNote = $pdo->prepare("INSERT INTO `order_notes` (`order_id`, `note`) VALUES (?, ?)");
+            $stmtNote->execute([$orderId, $noteEntry]);
+            echo json_encode(['success' => true, 'message' => 'পার্সেল টাস্ক অর্ডারের নোটে সফলভাবে যুক্ত হয়েছে!']);
+            break;
+
         case 'sync_all':
             require_once __DIR__ . '/../../includes/services/courier_sync_service.php';
             $activeOids = $service->getActiveCourierOrderIds(40);

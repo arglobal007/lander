@@ -152,19 +152,49 @@ $isPushed = employee_is_courier_pushed($order);
         <p class="font-bold text-slate-900 dark:text-white text-sm leading-tight"><?= number_format((float)$order['total_amount'], 2) ?></p>
     </td>
 
-    <!-- 6. Assigned To & Landing Page -->
-    <td class="px-3.5 py-2.5 align-top whitespace-nowrap min-w-[125px]">
-        <?php if (!empty($order['assigned_employee_id']) && !empty($order['assigned_employee_name'])): ?>
-            <p class="text-xs font-semibold text-slate-800 dark:text-slate-200 leading-snug flex items-center gap-1">
+    <!-- 6. Assigned To, Branch & Issue Forward -->
+    <td class="px-3.5 py-2.5 align-top whitespace-nowrap min-w-[165px]">
+        <?php
+            $dtEmpName = trim((string)($order['assigned_employee_name'] ?? ''));
+            $dtEmpPhone = trim((string)($order['assigned_employee_phone'] ?? ''));
+            $dtBranch = trim((string)($order['branch_label'] ?? ($order['branch_name'] ?? 'মেইন ব্রাঞ্চ')));
+            $dtIssuePayload = json_encode([
+                'order_id' => $oid,
+                'order_number' => (string)$order['order_number'],
+                'employee_id' => (int)($order['assigned_employee_id'] ?? 0),
+                'employee_name' => $dtEmpName !== '' ? $dtEmpName : 'আনঅ্যাসাইন্ড কর্মী',
+                'employee_phone' => $dtEmpPhone,
+                'branch_label' => $dtBranch,
+                'customer_name' => (string)$order['customer_name'],
+                'customer_phone' => $phone !== '' ? $phone : $rawPhone,
+                'address' => $meta['clean_address'] ?: (string)$order['shipping_address'],
+                'product_summary' => !empty($items) ? implode(', ', $items) : '১টি পণ্য',
+                'consignment_id' => (string)($order['consignment_id'] ?? ''),
+                'courier_provider' => (string)($order['courier_provider'] ?? ''),
+                'total_amount' => (float)$order['total_amount'],
+            ], JSON_UNESCAPED_UNICODE);
+        ?>
+        <div class="flex items-center gap-1.5 flex-wrap">
+        <?php if (!empty($order['assigned_employee_id']) && $dtEmpName !== ''): ?>
+            <p class="text-xs font-bold text-slate-800 dark:text-slate-200 leading-snug flex items-center gap-1">
                 <i class="fas fa-user-check text-emerald-600 text-[10px]"></i>
-                <?= htmlspecialchars((string)$order['assigned_employee_name']) ?>
+                <?= htmlspecialchars($dtEmpName) ?>
             </p>
         <?php else: ?>
             <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
-                <i class="fas fa-globe text-[9px]"></i> উন্মুক্ত (New)
+                <i class="fas fa-globe text-[9px]"></i> উন্মুক্ত
             </span>
         <?php endif; ?>
-        <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5 max-w-[150px] truncate" title="<?= htmlspecialchars($lpTitle) ?>">
+            <button type="button" onclick='openParcelIssueModal(<?= htmlspecialchars($dtIssuePayload, ENT_QUOTES, "UTF-8") ?>)' class="px-1.5 py-0.5 rounded bg-rose-50 dark:bg-rose-950/70 hover:bg-rose-100 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-[9.5px] font-black cursor-pointer transition active:scale-95" title="এমপ্লয়িকে পার্সেল ইস্যু/টাস্ক পাঠান">
+                <i class="fas fa-paper-plane text-[8px]"></i> টাস্ক
+            </button>
+        </div>
+        <div class="flex items-center gap-1.5 mt-1">
+            <span class="inline-flex items-center gap-1 px-1.5 py-0.2 rounded text-[9.5px] font-bold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800">
+                <i class="fas fa-building text-[8px]"></i> <?= htmlspecialchars($dtBranch) ?>
+            </span>
+        </div>
+        <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5 max-w-[160px] truncate" title="<?= htmlspecialchars($lpTitle) ?>">
             <?= htmlspecialchars($lpTitle) ?>
         </p>
     </td>

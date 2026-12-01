@@ -149,6 +149,7 @@ $pageTitle = 'Executive Dashboard | ' . $employeeName . ' | khajurabazar.store';
     <script src="assets/js/modules/order_edit_manager.js?v=<?= BABY_KATHA_APP_VER ?>"></script>
     <script src="assets/js/modules/modal_renderer.js?v=<?= BABY_KATHA_APP_VER ?>"></script>
     <script src="assets/js/modules/employee_clipboard_engine.js?v=<?= BABY_KATHA_APP_VER ?>"></script>
+    <script src="assets/js/modules/employee_issue_notifier.js?v=<?= BABY_KATHA_APP_VER ?>"></script>
     <script src="assets/js/employee_dashboard.js?v=<?= BABY_KATHA_APP_VER ?>"></script>
     <script src="assets/js/modules/employee_instant_nav.js?v=<?= BABY_KATHA_APP_VER ?>"></script>
     <script>

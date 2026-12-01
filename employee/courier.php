@@ -134,6 +134,7 @@ $parcels = $courierService->listParcels($currentTab, '', 100);
     <script src="../assets/js/i18n.js?v=<?= filemtime(__DIR__ . '/../assets/js/i18n.js') ?: time() ?>"></script>
     <script src="assets/js/modules/employee_clipboard_engine.js?v=<?= filemtime(__DIR__ . '/assets/js/modules/employee_clipboard_engine.js') ?: time() ?>"></script>
     <script src="assets/js/employee_dashboard.js?v=<?= filemtime(__DIR__ . '/assets/js/employee_dashboard.js') ?: time() ?>"></script>
+    <script src="assets/js/modules/employee_issue_notifier.js?v=<?= BABY_KATHA_APP_VER ?>"></script>
     <script src="assets/js/modules/employee_bulk_dispatch.js?v=<?= filemtime(__DIR__ . '/assets/js/modules/employee_bulk_dispatch.js') ?: time() ?>"></script>
     <script src="assets/js/employee_courier_render.js?v=<?= filemtime(__DIR__ . '/assets/js/employee_courier_render.js') ?: time() ?>"></script>
     <script src="assets/js/modules/delivery_message_templates.js?v=<?= filemtime(__DIR__ . '/assets/js/modules/delivery_message_templates.js') ?: time() ?>"></script>
