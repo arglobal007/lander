@@ -58,7 +58,7 @@ declare(strict_types=1);
         </button>
         <?php endif; ?>
 
-        <button type="button" onclick="viewOrder(<?= $oid ?>)" class="h-10 px-2 bg-gray-900 dark:bg-slate-800 hover:bg-black dark:hover:bg-slate-750 text-white rounded-xl text-[11px] font-bold flex items-center justify-center gap-1 shadow-2xs transition active:scale-95 shrink-0 whitespace-nowrap dark:border dark:border-slate-700 cursor-pointer" title="সম্পূর্ণ বিস্তারিত ও প্রিন্ট">
+        <button type="button" onclick="viewOrder(<?= $oid ?>)" class="h-10 px-2 bg-gray-900 dark:bg-slate-800 hover:bg-black dark:hover:bg-slate-700 text-white rounded-xl text-[11px] font-bold flex items-center justify-center gap-1 shadow-2xs transition active:scale-95 shrink-0 whitespace-nowrap dark:border dark:border-slate-700 cursor-pointer" title="সম্পূর্ণ বিস্তারিত ও প্রিন্ট">
             <i class="fas fa-eye text-[11px]"></i> <span>ভিউ</span>
         </button>
     </div>

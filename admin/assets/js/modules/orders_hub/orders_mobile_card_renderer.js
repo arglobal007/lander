@@ -141,9 +141,10 @@
                 }
 
                 const empName = (order.assigned_employees && order.assigned_employees.trim() !== 'Direct Store') ? order.assigned_employees : '';
-                const empBadge = empName
-                    ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-black bg-indigo-50 text-indigo-800 border border-indigo-200 shadow-2xs" title="কার অর্ডার: ${empName}"><i class="fa-solid fa-user-tie text-[9px] text-indigo-600"></i>কর্মী: ${empName}</span><button type="button" onclick="event.stopPropagation(); window.OrdersHub?.notifyEmployeeIssue(${order.id})" class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[9.5px] font-black bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 shadow-2xs transition active:scale-95 cursor-pointer" title="কর্মীকে পার্সেল সমস্যা জানান"><i class="fa-solid fa-triangle-exclamation text-[8.5px] text-rose-600"></i>সমস্যা জানান</button>`
-                    : `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-500 border border-slate-200" title="কর্মী অ্যাসাইন বাকি"><i class="fa-solid fa-user-plus text-[9px] text-slate-400"></i>অ্যাসাইন বাকি</span>`;
+                const branchChip = order.branch_label ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200"><i class="fa-solid fa-building text-[8.5px] text-slate-500"></i>${order.branch_label}</span>` : '';
+                const empBadge = (empName
+                    ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-black bg-indigo-50 text-indigo-800 border border-indigo-200 shadow-2xs" title="কার অর্ডার: ${empName}"><i class="fa-solid fa-user-tie text-[9px] text-indigo-600"></i>কর্মী: ${empName}</span>${branchChip}<button type="button" onclick="event.stopPropagation(); window.OrdersHub?.notifyEmployeeIssue(${order.id})" class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[9.5px] font-black bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 shadow-2xs transition active:scale-95 cursor-pointer" title="কর্মীকে পার্সেল সমস্যা জানান"><i class="fa-solid fa-triangle-exclamation text-[8.5px] text-rose-600"></i>সমস্যা জানান</button>`
+                    : `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-500 border border-slate-200" title="কর্মী অ্যাসাইন বাকি"><i class="fa-solid fa-user-plus text-[9px] text-slate-400"></i>অ্যাসাইন বাকি</span>${branchChip}`);
 
                 card.innerHTML = `
                     <!-- 1. Header: Selection, Order ID, 1-Click Copy & Status -->

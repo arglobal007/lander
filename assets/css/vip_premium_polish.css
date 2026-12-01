@@ -151,3 +151,10 @@ input.tracking-toggle:checked + div::after {
   transform: translateX(100%) !important;
   border-color: #ffffff !important;
 }
+
+/* 11. Dark Mode Native Form Controls (Checkboxes, Radios, Selects) */
+html.dark input[type="checkbox"],
+html.dark input[type="radio"],
+html.dark select {
+  color-scheme: dark;
+}

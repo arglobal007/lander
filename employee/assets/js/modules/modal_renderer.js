@@ -12,11 +12,11 @@ function renderModalBody(o, container) {
     const isNew = (tr.badge === 'new' || tr.badge === 'unknown' || tr.rate === '0%' || tr.rate === 'New');
 
     const trustBadgeColors = {
-        vip: 'bg-emerald-50 text-emerald-800 border-emerald-300',
-        trusted: 'bg-blue-50 text-blue-800 border-blue-300',
-        warning: 'bg-amber-50 text-amber-800 border-amber-300',
-        danger: 'bg-rose-50 text-rose-800 border-rose-300',
-        new: 'bg-slate-50 text-slate-700 border-slate-300'
+        vip: 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800',
+        trusted: 'bg-blue-50 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 border-blue-300 dark:border-blue-800',
+        warning: 'bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-800',
+        danger: 'bg-rose-50 dark:bg-rose-900/40 text-rose-800 dark:text-rose-400 border-rose-300 dark:border-rose-800',
+        new: 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700'
     };
     const badgeColor = (isNew && tr.badge !== 'trusted' && tr.badge !== 'vip') ? trustBadgeColors.new : (trustBadgeColors[tr.badge] || trustBadgeColors.trusted);
     const badgeLabel = (isNew && tr.badge !== 'trusted' && tr.badge !== 'vip') ? 'NEW CUSTOMER' : `${tr.badge.toUpperCase()}${tr.rate && tr.rate !== 'New' && tr.rate !== '0%' ? ` (${tr.rate})` : ''}`;
@@ -79,7 +79,7 @@ function renderModalBody(o, container) {
                 <p class="text-[10px] font-bold text-indigo-700 dark:text-indigo-300 uppercase">অ্যাসাইন্ড কর্মী ও ব্রাঞ্চ</p>
                 <div class="flex items-center gap-2 flex-wrap mt-0.5">
                     <span class="text-xs font-black text-emerald-700 dark:text-emerald-300"><i class="fas fa-user-check mr-1"></i>${o.assigned_employee_name || 'আনঅ্যাসাইন্ড'}</span>
-                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-white dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-700"><i class="fas fa-building mr-1"></i>${o.branch_label || 'মেইন ব্রাঞ্চ'}</span>
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-white dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800"><i class="fas fa-building mr-1"></i>${o.branch_label || 'মেইন ব্রাঞ্চ'}</span>
                 </div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">

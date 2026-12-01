@@ -44,7 +44,7 @@ $isPushed = employee_is_courier_pushed($order);
         <div class="flex items-center gap-1 flex-wrap">
             <span class="font-semibold text-slate-900 dark:text-white text-xs"><?= htmlspecialchars((string)$order['customer_name']) ?></span>
             <?php if (!empty($order['is_exchange']) || stripos((string)($order['shipping_address'] ?? ''), 'এক্সচেঞ্জ') !== false): ?>
-            <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-black bg-purple-100 dark:bg-purple-950 text-purple-900 dark:text-purple-200 border border-purple-300 dark:border-purple-700 shadow-2xs" title="এক্সচেঞ্জ পার্সেল: আগের পণ্য ফেরত নিন">
+            <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-black bg-purple-100 dark:bg-indigo-950 text-purple-900 dark:text-indigo-300 border border-purple-300 dark:border-indigo-800 shadow-2xs" title="এক্সচেঞ্জ পার্সেল: আগের পণ্য ফেরত নিন">
                 <i class="fas fa-arrows-rotate text-purple-600 text-[10px]"></i> এক্সচেঞ্জ
             </span>
             <?php endif; ?>
@@ -52,15 +52,15 @@ $isPushed = employee_is_courier_pushed($order);
                 $waStatus = (string)($order['wa_verification_status'] ?? '');
                 if ($waStatus === 'confirmed'): 
             ?>
-            <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-black bg-emerald-100 dark:bg-emerald-950 text-emerald-900 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-700 shadow-2xs" title="গ্রাহক হোয়াটসঅ্যাপে অর্ডারটি কনফার্ম করেছেন">
+            <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-black bg-emerald-100 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 shadow-2xs" title="গ্রাহক হোয়াটসঅ্যাপে অর্ডারটি কনফার্ম করেছেন">
                 <i class="fab fa-whatsapp text-emerald-600 text-[10px]"></i> WA কনফার্ম্ড
             </span>
             <?php elseif ($waStatus === 'agent_handover'): ?>
-            <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-black bg-purple-100 dark:bg-purple-950 text-purple-900 dark:text-purple-200 border border-purple-300 dark:border-purple-700 shadow-2xs animate-pulse" title="গ্রাহক হোয়াটসঅ্যাপে মানুষের সাথে কথা বলতে চেয়েছেন (এজেন্ট সহায়তা আবশ্যক)">
+            <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-black bg-purple-100 dark:bg-indigo-950 text-purple-900 dark:text-indigo-300 border border-purple-300 dark:border-indigo-800 shadow-2xs animate-pulse" title="গ্রাহক হোয়াটসঅ্যাপে মানুষের সাথে কথা বলতে চেয়েছেন (এজেন্ট সহায়তা আবশ্যক)">
                 <i class="fas fa-headset text-purple-600 text-[10px]"></i> হ্যান্ডওভার
             </span>
             <?php elseif ($waStatus === 'address_correction_requested'): ?>
-            <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-sky-100 dark:bg-sky-950 text-sky-900 dark:text-sky-200 border border-sky-300 dark:border-sky-700 shadow-2xs" title="গ্রাহক ঠিকানা পরিবর্তনের আবেদন করেছেন">
+            <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-sky-100 dark:bg-cyan-950/60 text-sky-900 dark:text-cyan-300 border border-sky-300 dark:border-cyan-800 shadow-2xs" title="গ্রাহক ঠিকানা পরিবর্তনের আবেদন করেছেন">
                 <i class="fas fa-map-marker-alt text-sky-600 text-[10px]"></i> ঠিকানা পরিবর্তন
             </span>
             <?php elseif ($waStatus === 'pending_reply'): ?>
@@ -68,7 +68,7 @@ $isPushed = employee_is_courier_pushed($order);
                 <i class="fab fa-whatsapp text-amber-500 text-[10px]"></i> WA পেন্ডিং
             </span>
             <?php elseif ($waStatus === 'cancelled_by_customer'): ?>
-            <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-100 dark:bg-rose-950 text-rose-900 dark:text-rose-200 border border-rose-300 dark:border-rose-700 shadow-2xs" title="গ্রাহক হোয়াটসঅ্যাপে অর্ডার বাতিল করেছেন">
+            <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-100 dark:bg-rose-900/40 text-rose-900 dark:text-rose-400 border border-rose-300 dark:border-rose-800 shadow-2xs" title="গ্রাহক হোয়াটসঅ্যাপে অর্ডার বাতিল করেছেন">
                 <i class="fas fa-times-circle text-rose-600 text-[10px]"></i> WA বাতিল
             </span>
             <?php endif; ?>
@@ -185,12 +185,12 @@ $isPushed = employee_is_courier_pushed($order);
                 <i class="fas fa-globe text-[9px]"></i> উন্মুক্ত
             </span>
         <?php endif; ?>
-            <button type="button" onclick='openParcelIssueModal(<?= htmlspecialchars($dtIssuePayload, ENT_QUOTES, "UTF-8") ?>)' class="px-1.5 py-0.5 rounded bg-rose-50 dark:bg-rose-950/70 hover:bg-rose-100 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-[9.5px] font-black cursor-pointer transition active:scale-95" title="এমপ্লয়িকে পার্সেল ইস্যু/টাস্ক পাঠান">
+            <button type="button" onclick='openParcelIssueModal(<?= htmlspecialchars($dtIssuePayload, ENT_QUOTES, "UTF-8") ?>)' class="px-1.5 py-0.5 rounded bg-rose-50 dark:bg-rose-900/40 hover:bg-rose-100 dark:hover:bg-rose-950/50 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800 text-[9.5px] font-black cursor-pointer transition active:scale-95" title="এমপ্লয়িকে পার্সেল ইস্যু/টাস্ক পাঠান">
                 <i class="fas fa-paper-plane text-[8px]"></i> টাস্ক
             </button>
         </div>
         <div class="flex items-center gap-1.5 mt-1">
-            <span class="inline-flex items-center gap-1 px-1.5 py-0.2 rounded text-[9.5px] font-bold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800">
+            <span class="inline-flex items-center gap-1 px-1.5 py-0.2 rounded text-[9.5px] font-bold bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800">
                 <i class="fas fa-building text-[8px]"></i> <?= htmlspecialchars($dtBranch) ?>
             </span>
         </div>
@@ -226,25 +226,25 @@ $isPushed = employee_is_courier_pushed($order);
     </td>
 
     <!-- 9. Actions (Responsive Natural Flow on Mobile, Sticky Right on Desktop) -->
-    <td class="px-4 py-2.5 align-middle text-right whitespace-nowrap min-w-[140px] bg-white dark:bg-slate-900 group-hover:bg-slate-50 dark:group-hover:bg-slate-800 md:sticky md:right-0 md:z-10 md:shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)] transition-colors">
+    <td class="px-4 py-2.5 align-middle text-right whitespace-nowrap min-w-[140px] bg-white dark:bg-slate-900 group-hover:bg-slate-50 dark:hover:bg-slate-800 md:sticky md:right-0 md:z-10 md:shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.06)] transition-colors">
         <div class="flex items-center justify-end gap-1.5 flex-nowrap">
             <!-- 1. High-Priority 1-Click Copy Button (First in Line & Unmistakable) -->
-            <button type="button" onclick="copyRowOrder(this, event)" data-copy="<?= htmlspecialchars($copyText, ENT_QUOTES, 'UTF-8') ?>" class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-indigo-300 dark:border-indigo-700 bg-indigo-50 dark:bg-indigo-950/80 hover:bg-indigo-100 text-indigo-700 dark:text-indigo-300 transition shadow-2xs cursor-pointer active:scale-95" title="১-ক্লিক সম্পূর্ণ কপি">
+            <button type="button" onclick="copyRowOrder(this, event)" data-copy="<?= htmlspecialchars($copyText, ENT_QUOTES, 'UTF-8') ?>" class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-indigo-300 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-950/40 hover:bg-indigo-100 text-indigo-700 dark:text-indigo-300 transition shadow-2xs cursor-pointer active:scale-95" title="১-ক্লিক সম্পূর্ণ কপি">
                 <i class="fa-solid fa-copy text-xs"></i>
             </button>
-            <button type="button" onclick="openEditOrderModal(<?= $oid ?>)" class="inline-flex items-center gap-1 rounded-lg border border-amber-300 dark:border-amber-800 bg-amber-50/80 dark:bg-amber-950/70 hover:bg-amber-100 dark:hover:bg-amber-900/80 text-amber-800 dark:text-amber-300 px-2.5 py-1 text-xs font-bold transition shadow-2xs cursor-pointer" title="অর্ডার এডিট">
+            <button type="button" onclick="openEditOrderModal(<?= $oid ?>)" class="inline-flex items-center gap-1 rounded-lg border border-amber-300 dark:border-amber-800 bg-amber-50/80 dark:bg-amber-950/70 hover:bg-amber-100 dark:hover:bg-amber-900/60 text-amber-800 dark:text-amber-300 px-2.5 py-1 text-xs font-bold transition shadow-2xs cursor-pointer" title="অর্ডার এডিট">
                 <i class="fa-solid fa-pen-to-square text-amber-600 dark:text-amber-400 text-xs"></i> <span>Edit</span>
             </button>
-            <button type="button" onclick="viewOrder(<?= $oid ?>)" class="inline-flex items-center justify-center w-7 h-7 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition shadow-2xs cursor-pointer" title="বিস্তারিত দেখুন">
+            <button type="button" onclick="viewOrder(<?= $oid ?>)" class="inline-flex items-center justify-center w-7 h-7 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white transition shadow-2xs cursor-pointer" title="বিস্তারিত দেখুন">
                 <i class="fa-solid fa-eye text-xs"></i>
             </button>
             <?php if (!$isPushed): ?>
-            <button type="button" onclick="quickDispatchSingle(<?= $oid ?>, '<?= htmlspecialchars((string)$order['order_number'], ENT_QUOTES) ?>', '<?= htmlspecialchars((string)$order['customer_name'], ENT_QUOTES) ?>')" class="inline-flex items-center gap-1 rounded-lg border border-purple-300 dark:border-purple-800 bg-purple-50 dark:bg-purple-950/80 hover:bg-purple-100 dark:hover:bg-purple-900 text-purple-800 dark:text-purple-300 px-2 py-1 text-xs font-bold transition shadow-2xs cursor-pointer active:scale-95" title="কুরিয়ারে পার্সেল বুকিং দিন">
-                <i class="fa-solid fa-paper-plane text-purple-600 dark:text-purple-400 text-xs"></i> <span>পুশ</span>
+            <button type="button" onclick="quickDispatchSingle(<?= $oid ?>, '<?= htmlspecialchars((string)$order['order_number'], ENT_QUOTES) ?>', '<?= htmlspecialchars((string)$order['customer_name'], ENT_QUOTES) ?>')" class="inline-flex items-center gap-1 rounded-lg border border-purple-300 dark:border-indigo-800 bg-purple-50 dark:bg-indigo-950 hover:bg-purple-100 dark:hover:bg-slate-800 text-purple-800 dark:text-indigo-300 px-2 py-1 text-xs font-bold transition shadow-2xs cursor-pointer active:scale-95" title="কুরিয়ারে পার্সেল বুকিং দিন">
+                <i class="fa-solid fa-paper-plane text-purple-600 dark:text-indigo-400 text-xs"></i> <span>পুশ</span>
             </button>
             <?php else: ?>
-            <a href="courier.php?search=<?= urlencode((string)$order['order_number']) ?>" class="inline-flex items-center gap-1 rounded-lg border border-sky-300 dark:border-sky-800 bg-sky-50 dark:bg-sky-950/70 hover:bg-sky-100 dark:hover:bg-sky-900/80 text-sky-800 dark:text-sky-300 px-2.5 py-1 text-xs font-bold transition shadow-2xs" title="কুরিয়ার ট্র্যাক">
-                <i class="fa-solid fa-location-dot text-sky-600 dark:text-sky-400 text-xs"></i> <span>Track</span>
+            <a href="courier.php?search=<?= urlencode((string)$order['order_number']) ?>" class="inline-flex items-center gap-1 rounded-lg border border-sky-300 dark:border-cyan-800 bg-sky-50 dark:bg-cyan-950/60 hover:bg-sky-100 dark:hover:bg-slate-800 text-sky-800 dark:text-cyan-300 px-2.5 py-1 text-xs font-bold transition shadow-2xs" title="কুরিয়ার ট্র্যাক">
+                <i class="fa-solid fa-location-dot text-sky-600 dark:text-cyan-400 text-xs"></i> <span>Track</span>
             </a>
             <?php endif; ?>
         </div>

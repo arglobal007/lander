@@ -105,24 +105,27 @@ SELECT
     COALESCE(lp.id, lp_fallback.id) AS landing_page_id,
     GROUP_CONCAT(DISTINCT CONCAT_WS(' × ', COALESCE(NULLIF(oi.product_name, ''), NULLIF(p.name, ''), 'পণ্য'), COALESCE(NULLIF(oi.quantity, 0), 1)) SEPARATOR ' • ') AS product_summary,
     COALESCE(
-        NULLIF(GROUP_CONCAT(DISTINCT e_oa.name ORDER BY e_oa.name SEPARATOR ', '), ''),
         NULLIF(e_direct.name, ''),
+        NULLIF(GROUP_CONCAT(DISTINCT e_oa.name ORDER BY e_oa.name SEPARATOR ', '), ''),
         NULLIF(e_conf.name, ''),
         NULLIF(GROUP_CONCAT(DISTINCT e.name ORDER BY e.name SEPARATOR ', '), ''),
         ''
     ) AS assigned_employees,
     COALESCE(
+        NULLIF(CAST(NULLIF(o.assigned_employee_id, 0) AS CHAR), ''),
         NULLIF(GROUP_CONCAT(DISTINCT e_oa.id SEPARATOR ','), ''),
-        NULLIF(CAST(o.assigned_employee_id AS CHAR), ''),
-        NULLIF(CAST(o.confirmed_by_employee_id AS CHAR), ''),
+        NULLIF(CAST(NULLIF(o.confirmed_by_employee_id, 0) AS CHAR), ''),
         ''
     ) AS assigned_employee_ids,
     COALESCE(
         NULLIF(e_direct.phone, ''),
-        NULLIF(e_conf.phone, ''),
         NULLIF(e_oa.phone, ''),
+        NULLIF(e_conf.phone, ''),
         ''
-    ) AS assigned_employee_phone
+    ) AS assigned_employee_phone,
+    COALESCE(NULLIF(o.branch_id, 0), e_direct.branch_id, e_conf.branch_id, 0) AS effective_branch_id,
+    o.branch_code,
+    COALESCE(NULLIF(TRIM(bb_ord.branch_name), ''), '') AS branch_name
 FROM orders AS o
 LEFT JOIN landing_pages AS lp ON lp.id = o.source_landing_page_id
 LEFT JOIN landing_pages AS lp_fallback ON ((o.source_landing_page_id IS NULL OR o.source_landing_page_id = 0) AND lp_fallback.filename = o.source_filename AND lp_fallback.tenant_id = o.tenant_id)
@@ -130,6 +133,7 @@ LEFT JOIN landing_page_assignments AS lpa ON lpa.landing_page_id = COALESCE(lp.i
 LEFT JOIN employees AS e ON e.id = lpa.employee_id AND (e.tenant_id = o.tenant_id OR (COALESCE(o.tenant_id, 1) = 1 AND COALESCE(e.tenant_id, 1) = 1))
 LEFT JOIN employees AS e_direct ON e_direct.id = o.assigned_employee_id AND (e_direct.tenant_id = o.tenant_id OR (COALESCE(o.tenant_id, 1) = 1 AND COALESCE(e_direct.tenant_id, 1) = 1))
 LEFT JOIN employees AS e_conf ON e_conf.id = o.confirmed_by_employee_id AND (e_conf.tenant_id = o.tenant_id OR (COALESCE(o.tenant_id, 1) = 1 AND COALESCE(e_conf.tenant_id, 1) = 1))
+LEFT JOIN business_branches AS bb_ord ON bb_ord.id = COALESCE(NULLIF(o.branch_id, 0), e_direct.branch_id, e_conf.branch_id)
 LEFT JOIN order_assignments AS oa ON oa.order_id = o.id
 LEFT JOIN employees AS e_oa ON e_oa.id = oa.employee_id AND (e_oa.tenant_id = o.tenant_id OR (COALESCE(o.tenant_id, 1) = 1 AND COALESCE(e_oa.tenant_id, 1) = 1))
 LEFT JOIN order_items AS oi ON oi.order_id = o.id
@@ -171,6 +175,8 @@ SQL;
 
         $fmtHelper = dirname(__DIR__, 4) . '/employee/includes/helpers/order_format_helper.php';
         if (file_exists($fmtHelper)) require_once $fmtHelper;
+        $scopeHelper = dirname(__DIR__, 4) . '/employee/includes/services/employee_scope_service.php';
+        if (file_exists($scopeHelper)) require_once $scopeHelper;
 
         $orders = array_map(static function (array $row) use ($dupeMap, $trustCacheMap): array {
             $statusKey = strtolower((string)$row['status']);
@@ -212,6 +218,11 @@ SQL;
                 'product_summary' => $row['product_summary'] ?? 'No items recorded',
                 'assigned_employees' => trim((string)($row['assigned_employees'] ?? '')) ?: 'Direct Store',
                 'assigned_employee_ids' => array_values(array_filter(array_map('intval', explode(',', (string)($row['assigned_employee_ids'] ?? ''))))),
+                'assigned_employee_phone' => trim((string)($row['assigned_employee_phone'] ?? '')),
+                'branch_id' => (int)($row['effective_branch_id'] ?? 0),
+                'branch_label' => class_exists('EmployeeScopeService')
+                    ? EmployeeScopeService::resolveBranchLabel((int)($row['effective_branch_id'] ?? 0), (string)($row['branch_code'] ?? ''), (string)($row['branch_name'] ?? ''))
+                    : (trim((string)($row['branch_name'] ?? '')) ?: 'মেইন ব্রাঞ্চ'),
                 'landing_title' => ucwords(str_replace(['.php', '_', '-'], ['', ' ', ' '], $row['landing_title'] ?? 'Direct Storefront')),
                 'landing_page_id' => $row['landing_page_id'] !== null ? (int)$row['landing_page_id'] : null,
                 'courier_total' => (int)($tc['courier_total'] ?? $row['courier_total'] ?? 0),

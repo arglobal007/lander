@@ -94,7 +94,7 @@
             <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 max-w-md w-full overflow-hidden p-4 sm:p-5 space-y-3.5 max-h-[92vh] overflow-y-auto">
                 <div class="flex items-start justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
                     <div class="flex items-center gap-2.5 min-w-0">
-                        <span class="w-9 h-9 rounded-xl bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 flex items-center justify-center text-sm font-black shrink-0">
+                        <span class="w-9 h-9 rounded-xl bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-400 flex items-center justify-center text-sm font-black shrink-0">
                             <i class="fa-solid fa-triangle-exclamation"></i>
                         </span>
                         <div class="min-w-0">
@@ -112,9 +112,9 @@
                 <div>
                     <p class="text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1.5">দ্রুত কারণ নির্বাচন করুন:</p>
                     <div class="flex flex-wrap gap-1.5" id="issueQuickChips">
-                        <button type="button" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-orange-100 dark:hover:bg-orange-950 text-[10px] font-bold text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 cursor-pointer">রাইডার কল দিয়েছে, কাস্টমার রিসিভ করছে না</button>
-                        <button type="button" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-orange-100 dark:hover:bg-orange-950 text-[10px] font-bold text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 cursor-pointer">ঠিকানা / ফোন নং ভুল বা রিশিডিউল চায়</button>
-                        <button type="button" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-orange-100 dark:hover:bg-orange-950 text-[10px] font-bold text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 cursor-pointer">ডেলিভারি রিটার্ন হওয়ার আগে ফলোআপ দিন</button>
+                        <button type="button" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-orange-100 dark:hover:bg-orange-900/50 text-[10px] font-bold text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 cursor-pointer">রাইডার কল দিয়েছে, কাস্টমার রিসিভ করছে না</button>
+                        <button type="button" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-orange-100 dark:hover:bg-orange-900/50 text-[10px] font-bold text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 cursor-pointer">ঠিকানা / ফোন নং ভুল বা রিশিডিউল চায়</button>
+                        <button type="button" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-orange-100 dark:hover:bg-orange-900/50 text-[10px] font-bold text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 cursor-pointer">ডেলিভারি রিটার্ন হওয়ার আগে ফলোআপ দিন</button>
                     </div>
                 </div>
 

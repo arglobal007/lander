@@ -39,17 +39,17 @@ function renderCourierAttrBadgeHtml(p, compact = false) {
     const dAttr = buildCourierIssueDataAttr(p);
     return `<div class="flex items-center gap-1 flex-wrap mt-1">
         <span class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800"><i class="fas fa-user-check mr-0.5 text-[9px]"></i>${escapeHtml(empName)}</span>
-        <span class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800"><i class="fas fa-building mr-0.5 text-[8px]"></i>${escapeHtml(branch)}</span>
-        <button type="button" data-issue="${dAttr}" onclick="event.stopPropagation(); window.openParcelIssueModal && window.openParcelIssueModal(JSON.parse(this.dataset.issue))" class="px-1.5 py-0.2 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[9.5px] font-black cursor-pointer">${compact ? 'টাস্ক' : 'টাস্ক/WA'}</button>
+        <span class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800"><i class="fas fa-building mr-0.5 text-[8px]"></i>${escapeHtml(branch)}</span>
+        <button type="button" data-issue="${dAttr}" onclick="event.stopPropagation(); window.openParcelIssueModal && window.openParcelIssueModal(JSON.parse(this.dataset.issue))" class="px-1.5 py-0.2 rounded bg-rose-50 dark:bg-rose-900/40 hover:bg-rose-100 dark:hover:bg-rose-950/50 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800 text-[9.5px] font-black cursor-pointer">${compact ? 'টাস্ক' : 'টাস্ক/WA'}</button>
     </div>`;
 }
 
 function getAttemptPillHtml(att) {
-    if (att <= 0) return `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-cyan-100 text-cyan-800 border border-cyan-200" data-i18n="in_transit">🚚 ইন-ট্রানজিট</span>`;
-    if (att === 1) return `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-blue-100 text-blue-800 border border-blue-200" data-i18n="attempt_1">🎯 ১ম ডেলিভারি চেষ্টা</span>`;
+    if (att <= 0) return `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-cyan-100 dark:bg-cyan-950/60 text-cyan-800 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-800" data-i18n="in_transit">🚚 ইন-ট্রানজিট</span>`;
+    if (att === 1) return `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 border border-blue-200 dark:border-blue-800" data-i18n="attempt_1">🎯 ১ম ডেলিভারি চেষ্টা</span>`;
     const urgent = `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-red-600 text-white animate-pulse shadow-xs ml-1" title="রিটার্ন ঝুঁকি এড়াতে দ্রুত ফলোআপ দিন"><i class="fas fa-phone-volume text-[9px]"></i> Urgent</span>`;
-    if (att === 2) return `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-900 border border-amber-300" data-i18n="attempt_2">২য় ডেলিভারি চেষ্টা</span>${urgent}`;
-    return `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-100 text-rose-900 border border-rose-400 animate-pulse" data-i18n="attempt_3">৩য়+ ডেলিভারি চেষ্টা</span>${urgent}`;
+    if (att === 2) return `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-300 border border-amber-300 dark:border-amber-800" data-i18n="attempt_2">২য় ডেলিভারি চেষ্টা</span>${urgent}`;
+    return `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-100 dark:bg-rose-900/40 text-rose-900 dark:text-rose-400 border border-rose-400 dark:border-rose-800 animate-pulse" data-i18n="attempt_3">৩য়+ ডেলিভারি চেষ্টা</span>${urgent}`;
 }
 
 function renderCourierTable(parcels) {
@@ -75,17 +75,17 @@ function renderCourierTable(parcels) {
         const waRider = cleanRiderPhone.startsWith('88') ? cleanRiderPhone : ('88' + cleanRiderPhone);
 
         return `
-        <tr class="hover:bg-orange-50/20 transition-colors" data-order-id="${oid}">
+        <tr class="hover:bg-orange-50/20 dark:hover:bg-slate-800/40 transition-colors" data-order-id="${oid}">
             <td class="px-4 py-3 align-top font-medium">
-                <span class="font-bold text-gray-900 block font-mono text-xs">#${escapeHtml(p.order_number)}</span>
-                <span class="text-[10px] text-gray-400 block mt-0.5">${escapeHtml((p.order_date || '').slice(0, 16))}</span>
-                <span class="inline-block mt-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-orange-50 text-orange-700 border border-orange-200/60 max-w-[130px] truncate">${escapeHtml(p.landing_page_title || 'Assigned Page')}</span>
+                <span class="font-bold text-gray-900 dark:text-slate-100 block font-mono text-xs">#${escapeHtml(p.order_number)}</span>
+                <span class="text-[10px] text-gray-400 dark:text-slate-400 block mt-0.5">${escapeHtml((p.order_date || '').slice(0, 16))}</span>
+                <span class="inline-block mt-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-orange-50 dark:bg-orange-950/60 text-orange-700 dark:text-orange-300 border border-orange-200/60 dark:border-orange-800 max-w-[130px] truncate">${escapeHtml(p.landing_page_title || 'Assigned Page')}</span>
                 ${renderCourierAttrBadgeHtml(p, true)}
             </td>
             <td class="px-4 py-3 align-top">
-                <p class="font-bold text-gray-900">${escapeHtml(p.customer_name)}</p>
+                <p class="font-bold text-gray-900 dark:text-slate-100">${escapeHtml(p.customer_name)}</p>
                 <div class="flex items-center gap-1.5 mt-0.5">
-                    <span class="font-mono text-xs text-gray-600 select-all">${escapeHtml(phone)}</span>
+                    <span class="font-mono text-xs text-gray-600 dark:text-slate-300 select-all">${escapeHtml(phone)}</span>
                     <a href="tel:${escapeHtml(phone)}" class="text-emerald-600 hover:text-emerald-700"><i class="fas fa-phone-alt text-[10px]"></i></a>
                     <button type="button" onclick="sendTrackingWhatsApp('${escapeJs(waPhone)}', '${escapeJs(p.customer_name)}', '${escapeJs(p.order_number)}', '${escapeJs(cid)}', '${escapeJs(trackUrl)}')" class="text-[#25D366] hover:opacity-80"><i class="fab fa-whatsapp text-xs"></i></button>
                 </div>
@@ -192,7 +192,7 @@ function renderCourierMobileCards(parcels) {
     const cont = document.getElementById('courierMobileCardContainer');
     if (!cont) return;
     if (!parcels || parcels.length === 0) {
-        cont.innerHTML = `<div class="bg-white rounded-2xl border-2 border-gray-200 p-8 text-center text-gray-400 shadow-2xs"><i class="fas fa-inbox text-4xl mb-2 block opacity-40"></i><p class="font-bold text-gray-600 text-sm" data-i18n="no_parcels_found">এই ক্যাটাগরিতে কোনো পার্সেল নেই</p></div>`;
+        cont.innerHTML = `<div class="bg-white dark:bg-slate-900 rounded-2xl border-2 border-gray-200 dark:border-slate-800 p-8 text-center text-gray-400 dark:text-slate-400 shadow-2xs"><i class="fas fa-inbox text-4xl mb-2 block opacity-40"></i><p class="font-bold text-gray-600 dark:text-slate-300 text-sm" data-i18n="no_parcels_found">এই ক্যাটাগরিতে কোনো পার্সেল নেই</p></div>`;
         if (window.kbI18n) window.kbI18n.apply();
         return;
     }
@@ -218,7 +218,7 @@ function renderCourierMobileCards(parcels) {
             <div class="flex items-center justify-between border-b border-gray-100 dark:border-slate-800 pb-2.5">
                 <div class="flex items-center gap-1.5 min-w-0">
                     <span class="font-extrabold text-xs font-mono text-gray-900 dark:text-slate-100 bg-gray-100 dark:bg-slate-800 px-2 py-0.5 rounded-lg border border-gray-200 dark:border-slate-700 shrink-0">#${escapeHtml(p.order_number)}</span>
-                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-orange-50 dark:bg-orange-950/40 text-orange-700 dark:text-orange-300 border border-orange-200/60 dark:border-orange-800/60 truncate max-w-[120px]">${escapeHtml(p.landing_page_title || '')}</span>
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-orange-50 dark:bg-orange-950/60 text-orange-700 dark:text-orange-300 border border-orange-200/60 dark:border-orange-800 truncate max-w-[120px]">${escapeHtml(p.landing_page_title || '')}</span>
                 </div>
                 <div class="shrink-0">${getAttemptPillHtml(attempt)}</div>
             </div>
@@ -229,7 +229,7 @@ function renderCourierMobileCards(parcels) {
                     <p class="text-xs font-mono font-semibold text-slate-700 dark:text-slate-300 mt-0.5 select-all">${escapeHtml(phone)}</p>
                     ${p.district ? `
                     <div class="mt-1 flex items-center gap-1">
-                        <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-black bg-rose-50 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 shadow-2xs">
+                        <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-black bg-rose-50 dark:bg-rose-900/40 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800 shadow-2xs">
                             <i class="fas fa-location-dot text-[9px] text-rose-500"></i>
                             ${escapeHtml(p.district)}${p.thana && p.thana !== 'সদর' ? ' › ' + escapeHtml(p.thana) : ''}
                         </span>
@@ -246,7 +246,7 @@ function renderCourierMobileCards(parcels) {
             <div class="p-2.5 rounded-xl border border-gray-100 dark:border-slate-800 bg-gray-50/60 dark:bg-slate-800/60 flex items-center justify-between text-xs gap-2">
                 <div class="min-w-0 flex-1">
                     <p class="text-[11px] text-gray-600 dark:text-slate-300 truncate">${escapeHtml(p.items_summary || 'Product')}</p>
-                    ${cid ? `<div class="flex items-center gap-1.5 mt-1 font-mono text-[11px]"><span class="px-1.5 py-0.2 rounded text-[10px] font-black uppercase ${String(p.courier_provider||'').toLowerCase()==='pathao'?'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300':'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'}">${escapeHtml(p.courier_provider||'Steadfast')}</span><span class="text-gray-500 dark:text-slate-400">CID:</span> <span class="font-bold text-gray-800 dark:text-slate-200 select-all">${escapeHtml(cid)}</span></div>` : '<div class="mt-1 text-[10px] text-amber-600 font-bold"><i class="fas fa-clock mr-1"></i>কুরিয়ার বুকিং বাকি</div>'}
+                    ${cid ? `<div class="flex items-center gap-1.5 mt-1 font-mono text-[11px]"><span class="px-1.5 py-0.2 rounded text-[10px] font-black uppercase ${String(p.courier_provider||'').toLowerCase()==='pathao'?'bg-red-100 text-red-800 dark:bg-rose-900/40 dark:text-rose-400':'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'}">${escapeHtml(p.courier_provider||'Steadfast')}</span><span class="text-gray-500 dark:text-slate-400">CID:</span> <span class="font-bold text-gray-800 dark:text-slate-200 select-all">${escapeHtml(cid)}</span></div>` : '<div class="mt-1 text-[10px] text-amber-600 font-bold"><i class="fas fa-clock mr-1"></i>কুরিয়ার বুকিং বাকি</div>'}
                 </div>
                 <div class="text-right shrink-0">
                     <span class="text-[10px] text-gray-400 dark:text-slate-500 block" data-i18n="courier_cod">কুরিয়ার COD</span>

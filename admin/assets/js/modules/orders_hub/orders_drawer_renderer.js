@@ -95,8 +95,11 @@
                 <section class="rounded-2xl border border-slate-100 bg-slate-50 p-4 space-y-2">
                     <div>
                         <p class="text-xs uppercase tracking-wide text-slate-400">কার অর্ডার (অ্যাসাইনড কর্মী)</p>
-                        <div class="flex items-center justify-between gap-2 mt-0.5">
-                            <p class="text-sm font-black text-indigo-700 flex items-center gap-1.5"><i class="fa-solid fa-user-tie text-indigo-600"></i>${order.assigned_employees || 'অ্যাসাইন বাকি'}</p>
+                        <div class="flex items-center justify-between gap-2 mt-0.5 flex-wrap">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <p class="text-sm font-black text-indigo-700 flex items-center gap-1.5"><i class="fa-solid fa-user-tie text-indigo-600"></i>${order.assigned_employees || 'অ্যাসাইন বাকি'}</p>
+                                ${order.branch_label ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-white text-slate-700 border border-slate-200"><i class="fa-solid fa-building mr-1 text-slate-500"></i>${order.branch_label}</span>` : ''}
+                            </div>
                             ${order.assigned_employees && order.assigned_employees !== 'Direct Store' ? `<button type="button" onclick="window.OrdersHub?.notifyEmployeeIssue(${order.id})" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 text-xs font-black shadow-2xs transition active:scale-95 cursor-pointer" title="কর্মীকে পার্সেল সমস্যা জানান"><i class="fa-solid fa-triangle-exclamation text-rose-600"></i>সমস্যা জানান</button>` : ''}
                         </div>
                     </div>

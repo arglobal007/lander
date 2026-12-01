@@ -66,7 +66,7 @@ $issuePayload = json_encode([
             <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-orange-50 dark:bg-orange-950/60 text-orange-700 dark:text-orange-300 border border-orange-200/60 dark:border-orange-800 max-w-full truncate" title="<?= $landingTitle ?>">
                 <i class="fas fa-layer-group text-[9px] opacity-75 shrink-0"></i><span class="truncate"><?= $landingTitle ?></span>
             </span>
-            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800 shrink-0">
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800 shrink-0">
                 <i class="fas fa-building text-[9px]"></i><span><?= htmlspecialchars($branchLabel) ?></span>
             </span>
         </div>
@@ -74,7 +74,7 @@ $issuePayload = json_encode([
         <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-gray-200/60 dark:border-slate-700/60">
             <div class="flex items-center gap-1.5 min-w-0">
                 <?php if ($empAssignName !== ''): ?>
-                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 border border-emerald-300/80 dark:border-emerald-800 truncate">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300/80 dark:border-emerald-800 truncate">
                     <i class="fas fa-user-check text-[10px] text-emerald-600 dark:text-emerald-400 shrink-0"></i>
                     <span class="truncate">কর্মী: <?= htmlspecialchars($empAssignName) ?></span>
                 </span>
@@ -88,7 +88,7 @@ $issuePayload = json_encode([
                 <button type="button" onclick='event.stopPropagation(); copyParcelIssueAlert(<?= htmlspecialchars($issuePayload, ENT_QUOTES, "UTF-8") ?>, this)' class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 text-[10px] font-black flex items-center gap-1 cursor-pointer active:scale-95 transition" title="এমপ্লয়ি ও ব্রাঞ্চসহ ইস্যু মেসেজ কপি">
                     <i class="far fa-copy text-[9px]"></i><span>অ্যালার্ট</span>
                 </button>
-                <button type="button" onclick='event.stopPropagation(); openParcelIssueModal(<?= htmlspecialchars($issuePayload, ENT_QUOTES, "UTF-8") ?>)' class="px-2 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/80 hover:bg-rose-100 dark:hover:bg-rose-900 border border-rose-300 dark:border-rose-700 text-rose-700 dark:text-rose-300 text-[10px] font-black flex items-center gap-1 cursor-pointer active:scale-95 transition" title="এমপ্লয়িকে টাস্ক / WhatsApp পাঠান">
+                <button type="button" onclick='event.stopPropagation(); openParcelIssueModal(<?= htmlspecialchars($issuePayload, ENT_QUOTES, "UTF-8") ?>)' class="px-2 py-1 rounded-lg bg-rose-50 dark:bg-rose-900/40 hover:bg-rose-100 dark:hover:bg-rose-950/50 border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-400 text-[10px] font-black flex items-center gap-1 cursor-pointer active:scale-95 transition" title="এমপ্লয়িকে টাস্ক / WhatsApp পাঠান">
                     <i class="fas fa-paper-plane text-[9px]"></i><span>টাস্ক/WA</span>
                 </button>
             </div>
@@ -120,11 +120,11 @@ $issuePayload = json_encode([
                         $mWaStatus = (string)($order['wa_verification_status'] ?? '');
                         if ($mWaStatus === 'agent_handover'): 
                     ?>
-                    <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-black bg-purple-100 dark:bg-purple-950 text-purple-900 dark:text-purple-200 border border-purple-300 dark:border-purple-700 shadow-2xs animate-pulse">
+                    <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-black bg-purple-100 dark:bg-indigo-950 text-purple-900 dark:text-indigo-300 border border-purple-300 dark:border-indigo-800 shadow-2xs animate-pulse">
                         <i class="fas fa-headset text-purple-600 text-[9px]"></i> হ্যান্ডওভার
                     </span>
                     <?php elseif ($mWaStatus === 'confirmed'): ?>
-                    <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-black bg-emerald-100 dark:bg-emerald-950 text-emerald-900 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-700 shadow-2xs">
+                    <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-black bg-emerald-100 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 shadow-2xs">
                         <i class="fab fa-whatsapp text-emerald-600 text-[9px]"></i> WA OK
                     </span>
                     <?php endif; ?>
@@ -139,7 +139,7 @@ $issuePayload = json_encode([
                 </div>
                 <?php if (!empty($meta['district'])): ?>
                 <div class="mt-1.5 flex items-center gap-1">
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-black bg-rose-50 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 shadow-2xs">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-black bg-rose-50 dark:bg-rose-900/40 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800 shadow-2xs">
                         <i class="fas fa-location-dot text-[9px] text-rose-500"></i>
                         <?= htmlspecialchars($meta['district']) ?><?= (!empty($meta['thana']) && $meta['thana'] !== 'সদর') ? ' › ' . htmlspecialchars($meta['thana']) : '' ?>
                     </span>

@@ -97,6 +97,9 @@ foreach ($ordersResult['orders'] as $order):
                     <i class="fa-solid fa-pen-to-square text-[10px]"></i>
                 </button>
             </div>
+            <?php if (!empty($order['branch_label'])): ?>
+                <span class="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-slate-100 border border-slate-200 text-slate-700 text-[10px] font-bold mt-1"><i class="fa-solid fa-building text-[9px] text-slate-500"></i> <?= htmlspecialchars((string)$order['branch_label']) ?></span>
+            <?php endif; ?>
             <p class="text-[11px] text-slate-400 mt-0.5" data-field="landing_title"><?= $landingTitle ?></p>
         </td>
         <td class="px-4 py-3 align-top">
