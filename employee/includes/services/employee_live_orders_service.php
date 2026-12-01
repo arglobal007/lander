@@ -54,7 +54,7 @@ class EmployeeLiveOrdersService
         if ($status !== 'all' && $status !== '') {
             if (in_array($status, ['new', 'pending'], true)) $where[] = "LOWER(o.status) IN ('new', 'pending')";
             elseif (in_array($status, ['processing', 'confirmed'], true)) $where[] = "LOWER(o.status) IN ('processing', 'confirmed')";
-            elseif (in_array($status, ['courier', 'in_transit'], true)) $where[] = "(LOWER(o.status) IN ('courier', 'shipped') OR (o.consignment_id IS NOT NULL AND o.consignment_id != '')) AND LOWER(o.status) NOT IN ('delivered', 'returned', 'canceled')";
+            elseif (in_array($status, ['courier', 'in_transit'], true)) $where[] = "(LOWER(o.status) IN ('courier', 'shipped', 'in_transit', 'assigned_for_delivery') OR (o.consignment_id IS NOT NULL AND o.consignment_id != '')) AND LOWER(o.status) NOT IN ('delivered', 'returned', 'return_received', 'canceled', 'cancelled', 'archived')";
             elseif ($status === 'delivered') $where[] = "LOWER(o.status) = 'delivered'";
             elseif (in_array($status, ['returned', 'canceled'], true)) $where[] = "LOWER(o.status) IN ('returned', 'return_received', 'canceled', 'cancelled')";
             else { $where[] = "LOWER(o.status) = ?"; $params[] = $status; }

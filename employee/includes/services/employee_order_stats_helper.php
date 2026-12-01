@@ -41,7 +41,9 @@ class EmployeeOrderStatsHelper
                 elseif ($st === 'cancelled' || $st === 'canceled') $stats['canceled'] += $cnt;
             }
 
-            $tc = "(LOWER(o.status) IN ('courier', 'shipped', 'in_transit') OR (o.consignment_id IS NOT NULL AND o.consignment_id != '' AND LOWER(o.status) NOT IN ('delivered', 'returned', 'return_received', 'canceled', 'cancelled')))";
+            $tc = class_exists('EmployeeScopeService')
+                ? EmployeeScopeService::inTransitCondition('o.')
+                : "(LOWER(o.status) IN ('courier', 'shipped', 'in_transit', 'assigned_for_delivery') OR (o.consignment_id IS NOT NULL AND o.consignment_id != '')) AND LOWER(o.status) NOT IN ('delivered', 'returned', 'return_received', 'canceled', 'cancelled', 'archived')";
             $tStmt = $pdo->prepare("SELECT COUNT(DISTINCT o.id) FROM orders o {$join} WHERE {$scopeSql} {$del} AND {$tc}");
             $tStmt->execute($scopeParams);
             $stats['in_transit'] = (int)$tStmt->fetchColumn();
@@ -51,12 +53,12 @@ class EmployeeOrderStatsHelper
             $hoStmt->execute($scopeParams);
             $stats['agent_handover'] = (int)$hoStmt->fetchColumn();
 
-            $pushTodayCond = "(o.consignment_id IS NOT NULL AND o.consignment_id != '' AND (DATE(o.dispatched_at) = CURDATE() OR (o.dispatched_at IS NULL AND DATE(o.order_date) = CURDATE() AND o.status IN ('courier', 'shipped'))))";
+            [$tStart, $tEnd] = self::getTodayUtcRange();
+            $pushTodayCond = "((o.consignment_id IS NOT NULL AND o.consignment_id != '' AND o.dispatched_at >= ? AND o.dispatched_at <= ?) OR (o.dispatched_at IS NULL AND o.order_date >= ? AND o.order_date <= ? AND LOWER(o.status) IN ('courier', 'shipped', 'assigned_for_delivery', 'in_transit')))";
             $pushStmt = $pdo->prepare("SELECT COUNT(DISTINCT o.id) FROM orders o {$join} WHERE {$scopeSql} {$del} AND {$pushTodayCond}");
-            $pushStmt->execute($scopeParams);
+            $pushStmt->execute(array_merge($scopeParams, [$tStart, $tEnd, $tStart, $tEnd]));
             $stats['pushed_today'] = (int)$pushStmt->fetchColumn();
 
-            [$tStart, $tEnd] = self::getTodayUtcRange();
             $todayStmt = $pdo->prepare("SELECT COUNT(DISTINCT o.id) as cnt, COALESCE(SUM(o.total_amount), 0) as cod FROM orders o {$join} WHERE {$scopeSql} {$del} AND o.order_date >= ? AND o.order_date <= ?");
             $todayStmt->execute(array_merge($scopeParams, [$tStart, $tEnd]));
             $tRow = $todayStmt->fetch(PDO::FETCH_ASSOC) ?: [];

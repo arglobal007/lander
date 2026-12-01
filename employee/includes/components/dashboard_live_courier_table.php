@@ -108,7 +108,11 @@ $buildCopyItems = static function(array $itemBadges, array $fallbackItems = []):
                         $badge = $ord['live_badge'];
                         $cid = trim((string)($ord['consignment_id'] ?: $ord['courier_tracking_code']));
                         $prov = strtolower((string)($ord['courier_provider'] ?? ''));
-                        $isJashore = !(((int)($ord['branch_id'] ?? 0) === 2 || strtolower((string)($ord['branch_code'] ?? '')) === 'dhaka'));
+                        $bId = (int)($ord['branch_id'] ?? 0);
+                        $bCode = strtolower((string)($ord['branch_code'] ?? ''));
+                        $isDhaka = ($bId === 2 || $bId === 6 || $bId === 76 || $bCode === 'dhaka');
+                        $isKothura = ($bId === 65 || $bId === 71 || $bId === 74 || $bCode === 'store_499113');
+                        $isSadipur = ($bId === 66 || $bId === 72 || $bId === 77 || $bCode === 'store_243848');
                         $items = $ord['order_items'] ?? ['প্রোডাক্ট × 1'];
                         $meta = employee_parse_order_meta((string)$ord['shipping_address'], (string)($ord['notes'] ?? ''));
                         $itemBadges = array_map(static fn($p) => employee_detect_variant((string)$p, $meta['size']), $items);
@@ -127,7 +131,7 @@ $buildCopyItems = static function(array $itemBadges, array $fallbackItems = []):
                                     <i class="fas fa-copy text-[9px]"></i> কপি
                                 </button>
                             </div>
-                            <span class="text-[10px] text-gray-400 block mt-0.5"><?= date('d M, h:i A', strtotime((string)$ord['order_date'])) ?></span>
+                            <span class="text-[10px] text-gray-400 block mt-0.5"><?= employee_format_order_date((string)($ord['order_date'] ?? '')) ?></span>
                         </td>
                         <td class="px-3.5 py-3 align-top min-w-[160px]">
                             <p class="font-bold text-gray-900 dark:text-white text-xs truncate"><?= htmlspecialchars((string)$ord['customer_name']) ?></p>
@@ -159,10 +163,14 @@ $buildCopyItems = static function(array $itemBadges, array $fallbackItems = []):
                             <span class="font-black text-gray-900 dark:text-white text-xs block">৳<?= number_format((float)$ord['total_amount'], 0) ?></span>
                         </td>
                         <td class="px-3.5 py-3 align-top whitespace-nowrap">
-                            <?php if ($isJashore): ?>
-                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-50 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> যশোর হাব</span>
-                            <?php else: ?>
+                            <?php if ($isDhaka): ?>
                                 <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"><span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span> ঢাকা হাব</span>
+                            <?php elseif ($isKothura): ?>
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-indigo-50 dark:bg-indigo-950/80 text-indigo-800 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800"><span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span> কোঠুরাকান্দি হাব</span>
+                            <?php elseif ($isSadipur): ?>
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-purple-50 dark:bg-purple-950/80 text-purple-800 dark:text-purple-300 border border-purple-200 dark:border-purple-800"><span class="w-1.5 h-1.5 rounded-full bg-purple-500"></span> সাদিপুর হাব</span>
+                            <?php else: ?>
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-50 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> যশোর হাব</span>
                             <?php endif; ?>
                         </td>
                         <td class="px-3.5 py-3 align-top whitespace-nowrap">

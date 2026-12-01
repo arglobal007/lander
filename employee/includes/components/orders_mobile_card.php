@@ -24,9 +24,10 @@ $rawLpTitle = $isRecall ? '📞 ফ্রি রিকল অর্ডার' : 
 $landingTitle = htmlspecialchars($rawLpTitle !== '' ? $rawLpTitle : 'Assigned Page');
 ?>
 <div class="bg-white dark:bg-slate-900 rounded-2xl border border-gray-200/90 dark:border-slate-800 <?= $accentBorder ?> border-l-[5px] shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden" data-order-id="<?= $oid ?>">
-    <!-- 1. Header Bar: Order # + Fast Copy + Landing Tag + Time -->
+    <!-- 1. Header Bar: Select Checkbox + Order # + Fast Copy + Landing Tag + Time -->
     <div class="px-4 pt-3.5 pb-2.5 bg-gray-50/70 dark:bg-slate-800/60 border-b border-gray-100 dark:border-slate-800 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0">
+            <input type="checkbox" id="empMobOrderSelect_<?= $oid ?>" name="selected_orders[]" class="order-select w-4 h-4 rounded border-slate-300 text-orange-600 focus:ring-orange-500 cursor-pointer shrink-0" value="<?= $oid ?>" aria-label="অর্ডার #<?= $oid ?> নির্বাচন করুন">
             <span class="font-extrabold text-xs sm:text-sm text-gray-900 dark:text-white font-mono tracking-tight bg-white dark:bg-slate-800 px-2.5 py-1 rounded-lg border border-gray-200/80 dark:border-slate-700 shadow-xs">
                 #<?= $orderNumber ?>
             </span>

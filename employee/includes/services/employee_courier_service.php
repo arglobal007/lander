@@ -9,6 +9,7 @@ declare(strict_types=1);
  * @version 3.383.0 (SemVer 2.0.0)
  */
 
+require_once __DIR__ . '/employee_scope_service.php';
 require_once __DIR__ . '/../../../includes/services/courier_dispatch_service.php';
 require_once __DIR__ . '/../../../includes/services/trash_service.php';
 require_once __DIR__ . '/../../../admin/includes/courier/Steadfast.php';
@@ -22,90 +23,46 @@ class EmployeeCourierService
     private PDO $pdo;
     private int $employeeId;
     private int $tenantId = 1;
-    private bool $isOwnerOrAdmin = false;
+    private array $roleFlags = ['is_owner' => false, 'is_partner' => false, 'branch_id' => 0];
     private array $assignedPageIds = [];
+    private array $assignedFbPageIds = [];
 
     public function __construct(PDO $pdo, int $employeeId)
     {
         $this->pdo = $pdo;
         $this->employeeId = $employeeId;
         CourierDispatchService::ensureSchema($pdo);
-        $this->loadTenant();
-        $this->resolveOwnerOrAdminStatus();
-        $this->loadAssignedPageIds();
-    }
-
-    private function resolveOwnerOrAdminStatus(): void
-    {
-        try {
-            $stmt = $this->pdo->prepare("SELECT e.name, er.role_key, e.role_id FROM employees e LEFT JOIN employee_roles er ON er.id = e.role_id WHERE e.id = ? LIMIT 1");
-            $stmt->execute([$this->employeeId]);
-            $row = $stmt->fetch(PDO::FETCH_ASSOC);
-            if ($row) {
-                $rk = strtolower(trim((string)($row['role_key'] ?? '')));
-                $rid = (int)($row['role_id'] ?? 0);
-                if ($rid === 99 || in_array($rk, ['owner', 'business_owner', 'super_admin'], true)) {
-                    $this->isOwnerOrAdmin = true;
-                } else {
-                    $this->isOwnerOrAdmin = false;
-                }
-            }
-        } catch (Throwable $e) {
-            $this->isOwnerOrAdmin = false;
-        }
-    }
-
-    private function loadTenant(): void
-    {
-        try {
-            $stmt = $this->pdo->prepare('SELECT tenant_id FROM employees WHERE id = ? LIMIT 1');
-            $stmt->execute([$this->employeeId]);
-            $t = (int)$stmt->fetchColumn();
-            $this->tenantId = $t > 0 ? $t : 1;
-        } catch (Throwable $e) { $this->tenantId = 1; }
-    }
-
-    private function loadAssignedPageIds(): void
-    {
-        try {
-            $tCond = ($this->tenantId === 1) ? '(lp.tenant_id = 1 OR lp.tenant_id IS NULL OR lp.tenant_id = 0)' : 'lp.tenant_id = ' . $this->tenantId;
-            $stmt = $this->pdo->prepare("SELECT lpa.landing_page_id FROM landing_page_assignments lpa INNER JOIN landing_pages lp ON lp.id = lpa.landing_page_id WHERE lpa.employee_id = :emp_id AND {$tCond}");
-            $stmt->execute(['emp_id' => $this->employeeId]);
-            $this->assignedPageIds = array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN) ?: []);
-        } catch (Throwable $e) { $this->assignedPageIds = []; }
+        $this->tenantId = EmployeeScopeService::resolveTenantId($pdo, $employeeId);
+        $this->roleFlags = EmployeeScopeService::resolveRoleFlags($pdo, $employeeId);
+        $asgn = EmployeeScopeService::loadAssignments(
+            $pdo,
+            $employeeId,
+            $this->tenantId,
+            !empty($this->roleFlags['is_owner']),
+            static fn(string $r, string $f = '') => $r !== '' ? $r : $f
+        );
+        $this->assignedPageIds = $asgn['assigned_page_ids'];
+        $this->assignedFbPageIds = $asgn['assigned_fb_page_ids'];
     }
 
     public function getAssignedPageIds(): array { return $this->assignedPageIds; }
 
-    private function getTenantCond(string $prefix = 'o.'): string
-    {
-        return ($this->tenantId === 1) ? "({$prefix}tenant_id = 1 OR {$prefix}tenant_id IS NULL OR {$prefix}tenant_id = 0)" : "{$prefix}tenant_id = {$this->tenantId}";
-    }
-
     private function getJoinClause(): string
     {
-        $fbCond = $this->getTenantCond('lp_fb.');
-        return "LEFT JOIN landing_pages lp ON lp.id = o.source_landing_page_id LEFT JOIN landing_pages lp_fb ON ((o.source_landing_page_id IS NULL OR o.source_landing_page_id = 0) AND o.source_filename IS NOT NULL AND o.source_filename != '' AND (LOWER(lp_fb.filename) = LOWER(o.source_filename) OR LOWER(REPLACE(lp_fb.filename, '.php', '')) = LOWER(REPLACE(o.source_filename, '.php', ''))) AND {$fbCond})";
+        return EmployeeScopeService::getJoinClause($this->tenantId);
     }
 
     private function buildScopeSql(bool $hasSpecificTarget = false): array
     {
-        $tCond = $this->getTenantCond('o.');
-        if ($this->isOwnerOrAdmin || $hasSpecificTarget) {
-            return ["({$tCond})", []];
-        }
-
-        $empScopeParts = ["(o.assigned_employee_id = ? OR EXISTS (SELECT 1 FROM order_assignments oa_s WHERE oa_s.order_id = o.id AND oa_s.employee_id = ?))"];
-        $params = [$this->employeeId, $this->employeeId];
-
-        if (!empty($this->assignedPageIds)) {
-            $ph = implode(',', array_fill(0, count($this->assignedPageIds), '?'));
-            $empScopeParts[] = "((o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0) AND (o.source_landing_page_id IN ($ph) OR lp_fb.id IN ($ph)))";
-            $params = array_merge($params, $this->assignedPageIds, $this->assignedPageIds);
-        }
-
-        $scopeSql = "({$tCond} AND (" . implode(' OR ', $empScopeParts) . "))";
-        return [$scopeSql, $params];
+        return EmployeeScopeService::buildOrderScope(
+            $this->employeeId,
+            $this->tenantId,
+            $this->roleFlags,
+            $this->assignedPageIds,
+            $this->assignedFbPageIds,
+            0,
+            $hasSpecificTarget
+        );
     }
 
     private function canAccessOrder(int $orderId): bool

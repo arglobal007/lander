@@ -36,8 +36,8 @@ final class EmployeeCourierQueryHelper
         ];
 
         try {
-            $activePushed = "((o.consignment_id IS NOT NULL AND o.consignment_id != '') OR LOWER(o.status) IN ('courier','shipped','assigned_for_delivery')) AND LOWER(o.status) NOT IN ('delivered','returned','canceled','cancelled')";
-            $notFin = "AND LOWER(o.status) NOT IN ('delivered','returned','canceled','cancelled')";
+            $activePushed = "((o.consignment_id IS NOT NULL AND o.consignment_id != '') OR LOWER(o.status) IN ('courier','shipped','in_transit','assigned_for_delivery')) AND LOWER(o.status) NOT IN ('delivered','returned','return_received','canceled','cancelled','archived')";
+            $notFin = "AND LOWER(o.status) NOT IN ('delivered','returned','return_received','canceled','cancelled','archived')";
             $sql = "SELECT 
                 COUNT(DISTINCT CASE WHEN (o.consignment_id IS NULL OR o.consignment_id = '') {$notFin} THEN o.id END) AS ready_count, 
                 SUM(CASE WHEN (o.consignment_id IS NULL OR o.consignment_id = '') {$notFin} THEN o.total_amount ELSE 0 END) AS ready_cod, 
@@ -80,18 +80,18 @@ final class EmployeeCourierQueryHelper
         if (TrashService::hasDeletedAtColumn($pdo)) $where[] = "o.deleted_at IS NULL";
         $where[] = "(o.is_duplicate = 0 OR o.is_duplicate IS NULL)";
 
-        $activePushed = "((o.consignment_id IS NOT NULL AND o.consignment_id != '') OR LOWER(o.status) IN ('courier','shipped','assigned_for_delivery')) AND LOWER(o.status) NOT IN ('delivered','returned','canceled','cancelled')";
+        $activePushed = "((o.consignment_id IS NOT NULL AND o.consignment_id != '') OR LOWER(o.status) IN ('courier','shipped','in_transit','assigned_for_delivery')) AND LOWER(o.status) NOT IN ('delivered','returned','return_received','canceled','cancelled','archived')";
         $isDeliveryAssigned = "(LOWER(COALESCE(o.status, '')) = 'assigned_for_delivery' OR LOWER(COALESCE(o.courier_status, '')) IN ('assigned_for_delivery', 'assigned for delivery', 'delivering', 'out_for_delivery') OR (LOWER(COALESCE(o.courier_status, '')) NOT IN ('in_transit', 'in transit', 'on_the_way_to_sorting_hub', 'received_at_last_mile_hub', 'pickup_requested', 'pickup_pending', 'picked_up', 'in_review') AND (o.rider_phone IS NOT NULL AND o.rider_phone != '')))";
         $effAttempt = "CASE WHEN {$isDeliveryAssigned} THEN GREATEST(COALESCE(o.delivery_attempt, 1), 1) ELSE 0 END";
         $matchTab = [
-            'ready' => "(o.consignment_id IS NULL OR o.consignment_id = '') AND LOWER(o.status) NOT IN ('delivered','returned','canceled','cancelled')",
-            'pending_booking' => "(o.consignment_id IS NULL OR o.consignment_id = '') AND LOWER(o.status) NOT IN ('delivered','returned','canceled','cancelled')",
+            'ready' => "(o.consignment_id IS NULL OR o.consignment_id = '') AND LOWER(o.status) NOT IN ('delivered','returned','return_received','canceled','cancelled','archived')",
+            'pending_booking' => "(o.consignment_id IS NULL OR o.consignment_id = '') AND LOWER(o.status) NOT IN ('delivered','returned','return_received','canceled','cancelled','archived')",
             'attempt_1' => "{$activePushed} AND ({$effAttempt}) = 1",
             'attempt_2' => "{$activePushed} AND ({$effAttempt}) = 2",
             'attempt_3' => "{$activePushed} AND ({$effAttempt}) >= 3",
             'transit' => "{$activePushed} AND ({$effAttempt}) = 0",
             'delivered' => "LOWER(o.status) = 'delivered'",
-            'returned' => "LOWER(o.status) IN ('returned','canceled','cancelled')",
+            'returned' => "LOWER(o.status) IN ('returned','return_received','canceled','cancelled')",
         ];
 
         require_once dirname(__DIR__, 3) . '/includes/services/order_search_sanitizer.php';

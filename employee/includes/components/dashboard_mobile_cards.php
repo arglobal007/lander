@@ -26,8 +26,9 @@ declare(strict_types=1);
             $badge = $ord['live_badge'];
             $cid = trim((string)($ord['consignment_id'] ?: $ord['courier_tracking_code']));
             $prov = strtolower((string)($ord['courier_provider'] ?? ''));
+            $branchId = (int)($ord['branch_id'] ?? 0);
             $branchCode = strtolower((string)($ord['branch_code'] ?? ''));
-            $isDhaka = ((int)($ord['branch_id'] ?? 0) === 2 || $branchCode === 'dhaka');
+            $isDhaka = ($branchId === 2 || $branchId === 6 || $branchId === 76 || $branchCode === 'dhaka');
             
             $items = $ord['order_items'] ?? ['প্রোডাক্ট × 1'];
             $meta = employee_parse_order_meta((string)$ord['shipping_address'], (string)($ord['notes'] ?? ''));
@@ -47,7 +48,7 @@ declare(strict_types=1);
                         #<?= htmlspecialchars((string)$ord['order_number']) ?>
                     </span>
                     <span class="text-[10px] text-gray-400 block mt-0.5 font-medium">
-                        <?= date('d M, h:i A', strtotime((string)$ord['order_date'])) ?>
+                        <?= employee_format_order_date((string)($ord['order_date'] ?? '')) ?>
                     </span>
                 </div>
                 <div>
@@ -108,9 +109,20 @@ declare(strict_types=1);
 
                 <div class="flex items-center justify-between pt-1 border-t border-gray-200/60 dark:border-slate-700/60 text-xs">
                     <div>
-                        <?php if ($isDhaka): ?>
+                        <?php
+                        $isKothura = ($branchId === 65 || $branchId === 71 || $branchId === 74 || $branchCode === 'store_499113');
+                        $isSadipur = ($branchId === 66 || $branchId === 72 || $branchId === 77 || $branchCode === 'store_243848');
+                        if ($isDhaka): ?>
                             <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
                                 <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span> ঢাকা হাব
+                            </span>
+                        <?php elseif ($isKothura): ?>
+                            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-indigo-50 dark:bg-indigo-950/80 text-indigo-800 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
+                                <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span> কোঠুরাকান্দি হাব
+                            </span>
+                        <?php elseif ($isSadipur): ?>
+                            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-purple-50 dark:bg-purple-950/80 text-purple-800 dark:text-purple-300 border border-purple-200 dark:border-purple-800">
+                                <span class="w-1.5 h-1.5 rounded-full bg-purple-500"></span> সাদিপুর হাব
                             </span>
                         <?php else: ?>
                             <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-amber-50 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800">

@@ -93,10 +93,16 @@ if (!function_exists('lander_orders_build_where_clause')) {
 
         if (!empty($filters['status']) && $filters['status'] !== 'all') {
             $stLower = strtolower($filters['status']);
+            $tzD = new DateTimeZone('Asia/Dhaka');
+            $tzU = new DateTimeZone('UTC');
+            $tDhaka = (new DateTime('now', $tzD))->format('Y-m-d');
+            $tStartUtc = (new DateTime("$tDhaka 00:00:00", $tzD))->setTimezone($tzU)->format('Y-m-d H:i:s');
+            $tEndUtc = (new DateTime("$tDhaka 23:59:59", $tzD))->setTimezone($tzU)->format('Y-m-d H:i:s');
+            $pushedTodayExpr = "((o.consignment_id IS NOT NULL AND o.consignment_id != '' AND o.dispatched_at >= '{$tStartUtc}' AND o.dispatched_at <= '{$tEndUtc}') OR (o.dispatched_at IS NULL AND o.order_date >= '{$tStartUtc}' AND o.order_date <= '{$tEndUtc}' AND o.status IN ('courier', 'shipped', 'assigned_for_delivery', 'in_transit')))";
             $statusMap = [
                 'courier' => "o.status IN ('courier', 'shipped', 'assigned_for_delivery', 'in_transit')",
-                'pushed_today' => "((o.consignment_id IS NOT NULL AND o.consignment_id != '' AND DATE(o.dispatched_at) = CURDATE()) OR (o.dispatched_at IS NULL AND DATE(o.order_date) = CURDATE() AND o.status IN ('courier', 'shipped')))",
-                'today_pushed' => "((o.consignment_id IS NOT NULL AND o.consignment_id != '' AND DATE(o.dispatched_at) = CURDATE()) OR (o.dispatched_at IS NULL AND DATE(o.order_date) = CURDATE() AND o.status IN ('courier', 'shipped')))",
+                'pushed_today' => $pushedTodayExpr,
+                'today_pushed' => $pushedTodayExpr,
                 'shipped' => "o.status IN ('courier', 'shipped', 'assigned_for_delivery', 'in_transit')",
                 'in_transit' => "o.status IN ('courier', 'shipped', 'assigned_for_delivery', 'in_transit')",
                 'pending' => "o.status IN ('pending', 'new')", 'new' => "o.status IN ('pending', 'new')",

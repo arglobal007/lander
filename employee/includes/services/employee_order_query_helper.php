@@ -43,7 +43,11 @@ class EmployeeOrderQueryHelper
             $params[] = $tEnd;
         }
 
-        $tc = "(LOWER(o.status) IN ('courier', 'shipped', 'in_transit') OR (o.consignment_id IS NOT NULL AND o.consignment_id != '' AND LOWER(o.status) NOT IN ('delivered', 'returned', 'return_received', 'canceled', 'cancelled')))";
+        [$tStart, $tEnd] = $todayUtcRange;
+        $tc = class_exists('EmployeeScopeService')
+            ? EmployeeScopeService::inTransitCondition('o.')
+            : "(LOWER(o.status) IN ('courier', 'shipped', 'in_transit', 'assigned_for_delivery') OR (o.consignment_id IS NOT NULL AND o.consignment_id != '')) AND LOWER(o.status) NOT IN ('delivered', 'returned', 'return_received', 'canceled', 'cancelled', 'archived')";
+        $pushedTodaySql = "((o.consignment_id IS NOT NULL AND o.consignment_id != '' AND o.dispatched_at >= '{$tStart}' AND o.dispatched_at <= '{$tEnd}') OR (o.dispatched_at IS NULL AND o.order_date >= '{$tStart}' AND o.order_date <= '{$tEnd}' AND LOWER(o.status) IN ('courier', 'shipped', 'assigned_for_delivery', 'in_transit')))";
         $stMap = [
             'pending' => "LOWER(o.status) IN ('pending', 'new')",
             'new' => "LOWER(o.status) IN ('pending', 'new')",
@@ -56,8 +60,8 @@ class EmployeeOrderQueryHelper
             'in_transit' => $tc,
             'transit' => $tc,
             'courier' => $tc,
-            'pushed_today' => "((o.consignment_id IS NOT NULL AND o.consignment_id != '' AND DATE(o.dispatched_at) = CURDATE()) OR (o.dispatched_at IS NULL AND DATE(o.order_date) = CURDATE() AND o.status IN ('courier', 'shipped')))",
-            'today_pushed' => "((o.consignment_id IS NOT NULL AND o.consignment_id != '' AND DATE(o.dispatched_at) = CURDATE()) OR (o.dispatched_at IS NULL AND DATE(o.order_date) = CURDATE() AND o.status IN ('courier', 'shipped')))",
+            'pushed_today' => $pushedTodaySql,
+            'today_pushed' => $pushedTodaySql,
             'return_risk' => "(COALESCE(o.delivery_attempt, 0) >= 2 OR LOWER(COALESCE(o.courier_status, '')) IN ('hold', 'failed', 'rescheduled', 'unreachable') OR LOWER(o.status) = 'rto_risk') AND LOWER(o.status) NOT IN ('delivered', 'returned', 'return_received', 'canceled', 'cancelled')",
             'rto_risk' => "(COALESCE(o.delivery_attempt, 0) >= 2 OR LOWER(COALESCE(o.courier_status, '')) IN ('hold', 'failed', 'rescheduled', 'unreachable') OR LOWER(o.status) = 'rto_risk') AND LOWER(o.status) NOT IN ('delivered', 'returned', 'return_received', 'canceled', 'cancelled')",
             'agent_handover' => "o.wa_verification_status = 'agent_handover'",

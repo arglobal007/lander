@@ -134,6 +134,9 @@ try {
         require_once __DIR__ . '/../includes/services/employee_performance_service.php';
         EmployeePerformanceService::recordConfirmation($pdo, $orderId, $employeeId, $orderService->getTenantId());
     }
+    if (class_exists('FastTransientCache') && $employeeId > 0) {
+        FastTransientCache::forget("emp_perf_{$employeeId}_{$orderService->getTenantId()}");
+    }
 
     // Save cancellation or hold note if provided (0ms wait, no DDL lock)
     if ($note !== '') {

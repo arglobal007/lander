@@ -11,13 +11,13 @@ function getBulkCsrfToken() {
 }
 
 function updateBulkBar() {
-    const checked = Array.from(document.querySelectorAll('.order-select:checked'));
+    const uniqueIds = getSelectedOrderIds();
     const bar = document.getElementById('empBulkActionBar');
     const cntEl = document.getElementById('bulkSelectedCount');
 
     if (!bar) return;
 
-    const count = checked.length;
+    const count = uniqueIds.length;
     if (cntEl) cntEl.textContent = count;
 
     if (count > 0) {
@@ -30,8 +30,9 @@ function updateBulkBar() {
 
     const selectAll = document.getElementById('empSelectAllOrders');
     if (selectAll) {
-        const allBoxes = document.querySelectorAll('.order-select');
-        selectAll.checked = allBoxes.length > 0 && checked.length === allBoxes.length;
+        const tableBoxes = document.querySelectorAll('#ordersTableView .order-select');
+        const tableChecked = document.querySelectorAll('#ordersTableView .order-select:checked');
+        selectAll.checked = tableBoxes.length > 0 && tableChecked.length === tableBoxes.length;
     }
 }
 
@@ -43,9 +44,10 @@ function clearOrderSelection() {
 }
 
 function getSelectedOrderIds() {
-    return Array.from(document.querySelectorAll('.order-select:checked'))
+    const ids = Array.from(document.querySelectorAll('.order-select:checked'))
         .map(cb => parseInt(cb.value, 10))
         .filter(id => id > 0);
+    return Array.from(new Set(ids));
 }
 
 function openCourierDispatchModal() {

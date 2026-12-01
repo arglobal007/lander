@@ -53,7 +53,7 @@ class EmployeeLeadRecoveryService
 
     private function resolveOwnerOrAdminStatus(): void
     {
-        if ((function_exists('baby_katha_current_admin') && baby_katha_current_admin() !== null) || !empty($_SESSION['is_admin'])) {
+        if (empty($_SESSION['admin_impersonating']) && ((function_exists('baby_katha_current_admin') && baby_katha_current_admin() !== null) || !empty($_SESSION['is_admin']))) {
             $this->isOwnerOrAdmin = true;
             return;
         }

@@ -125,7 +125,8 @@ try {
 
             $tId = (int)($employee['tenant_id'] ?? 1);
             $orderService = new EmployeeOrderService($pdo, $empId);
-            $order = $orderService->getAccessibleOrder($orderId, $isAdmin, true);
+            $isRealAdmin = $isAdmin && empty($_SESSION['admin_impersonating']);
+            $order = $orderService->getAccessibleOrder($orderId, $isRealAdmin, true);
             if (!$order) {
                 throw new RuntimeException('অর্ডারটি পাওয়া যায়নি বা আপনার দায়িত্বভুক্ত নয়।');
             }
@@ -156,6 +157,13 @@ try {
                 try {
                     $updEmp = $pdo->prepare("UPDATE orders SET assigned_employee_id = COALESCE(assigned_employee_id, ?), branch_id = COALESCE(?, branch_id), label_printed_at = NULL WHERE id = ?");
                     $updEmp->execute([$empId, $branchId > 0 ? $branchId : null, $orderId]);
+                    require_once __DIR__ . '/../../includes/services/employee_performance_service.php';
+                    if (class_exists('EmployeePerformanceService') && $empId > 0) {
+                        EmployeePerformanceService::recordConfirmation($pdo, $orderId, $empId, $orderService->getTenantId());
+                    }
+                    if (class_exists('FastTransientCache')) {
+                        FastTransientCache::forget("emp_perf_{$empId}_{$orderService->getTenantId()}");
+                    }
                 } catch (Throwable) {}
             }
             echo json_encode($res);
