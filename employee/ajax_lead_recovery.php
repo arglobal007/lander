@@ -40,7 +40,7 @@ try {
         case 'list':
             $status = trim((string)($payload['status'] ?? 'all'));
             $search = trim((string)($payload['search'] ?? ''));
-            $limit = min(200, max(10, (int)($payload['limit'] ?? 50)));
+            $limit = min(500, max(10, (int)($payload['limit'] ?? 100)));
 
             $carts = $service->getAbandonedCarts($status, $search, $limit);
             $counts = $service->getCounts();
@@ -62,6 +62,20 @@ try {
             echo json_encode([
                 'success' => $ok,
                 'message' => $ok ? 'কাস্টমারের সাথে যোগাযোগের স্ট্যাটাস সংরক্ষিত হয়েছে।' : 'স্ট্যাটাস আপডেট ব্যর্থ হয়েছে।'
+            ], JSON_UNESCAPED_UNICODE);
+            break;
+
+        case 'log_outcome':
+            $id = (int)($payload['id'] ?? 0);
+            $outcome = trim((string)($payload['outcome'] ?? ''));
+            if ($id <= 0 || $outcome === '') {
+                echo json_encode(['success' => false, 'message' => 'ইনভ্যালিড রিকোয়েস্ট।']);
+                break;
+            }
+            $ok = $service->logOutcome($id, $outcome);
+            echo json_encode([
+                'success' => $ok,
+                'message' => $ok ? 'কল আউটকাম সংরক্ষিত হয়েছে!' : 'আপডেট ব্যর্থ হয়েছে বা লিড অনুমোদিত নয়।'
             ], JSON_UNESCAPED_UNICODE);
             break;
 

@@ -127,6 +127,11 @@ class InboxCheckoutService
                 ->execute([$phone, $convId]);
 
             $pdo->commit();
+
+            try {
+                require_once __DIR__ . '/abandoned_cart_service.php';
+                AbandonedCartService::markAsRecovered($pdo, $phone, $orderId, (int)$tenantId);
+            } catch (Throwable) {}
         } catch (Throwable $e) {
             if ($pdo->inTransaction()) {
                 $pdo->rollBack();

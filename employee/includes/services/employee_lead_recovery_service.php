@@ -96,8 +96,10 @@ class EmployeeLeadRecoveryService
         if ($this->isOwnerOrAdmin) {
             return $tCond;
         }
+        $params['direct_emp_id'] = $this->employeeId;
+        $directSql = "assigned_employee_id = :direct_emp_id";
         if (empty($this->assignedPages)) {
-            return "{$tCond} AND 1 = 0";
+            return "{$tCond} AND {$directSql}";
         }
         $orParts = [];
         foreach ($this->assignedPages as $idx => $p) {
@@ -115,7 +117,11 @@ class EmployeeLeadRecoveryService
                 $params[$paramIdKey] = "%lp=" . $pid . "%";
             }
         }
-        return !empty($orParts) ? "{$tCond} AND (" . implode(' OR ', $orParts) . ")" : "{$tCond} AND 1 = 0";
+        if (empty($orParts)) {
+            return "{$tCond} AND {$directSql}";
+        }
+        $pageScope = "(" . implode(' OR ', $orParts) . ") AND (assigned_employee_id IS NULL OR assigned_employee_id = 0)";
+        return "{$tCond} AND ({$directSql} OR ({$pageScope}))";
     }
 
     public function getPendingCount(): int
@@ -132,12 +138,14 @@ class EmployeeLeadRecoveryService
     public function getCounts(): array
     {
         try {
+            $this->throttledGhostSync();
             $params = [];
             $scope = $this->buildScopeWhere($params);
             $stmt = $this->pdo->prepare("SELECT 
                 COUNT(CASE WHEN recovery_status = 'abandoned' THEN 1 END) as abandoned_count,
                 COUNT(CASE WHEN recovery_status = 'contacted' THEN 1 END) as contacted_count,
                 COUNT(CASE WHEN recovery_status = 'recovered' THEN 1 END) as recovered_count,
+                COUNT(CASE WHEN assigned_employee_id > 0 AND recovery_status IN ('abandoned', 'contacted') THEN 1 END) as admin_task_count,
                 COUNT(*) as total_count,
                 COALESCE(SUM(CASE WHEN recovery_status = 'abandoned' THEN cart_total ELSE 0 END), 0) as recoverable_val,
                 COALESCE(SUM(CASE WHEN recovery_status = 'recovered' THEN cart_total ELSE 0 END), 0) as recovered_val
@@ -145,26 +153,43 @@ class EmployeeLeadRecoveryService
             $stmt->execute($params);
             $r = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
             return [
-                'abandoned' => (int)($r['abandoned_count'] ?? 0),
-                'contacted' => (int)($r['contacted_count'] ?? 0),
-                'recovered' => (int)($r['recovered_count'] ?? 0),
-                'total'     => (int)($r['total_count'] ?? 0),
+                'abandoned'   => (int)($r['abandoned_count'] ?? 0),
+                'contacted'   => (int)($r['contacted_count'] ?? 0),
+                'recovered'   => (int)($r['recovered_count'] ?? 0),
+                'admin_tasks' => (int)($r['admin_task_count'] ?? 0),
+                'total'       => (int)($r['total_count'] ?? 0),
                 'recoverable_val' => (float)($r['recoverable_val'] ?? 0.0),
                 'recovered_val'   => (float)($r['recovered_val'] ?? 0.0)
             ];
         } catch (Throwable $e) {
-            return ['abandoned' => 0, 'contacted' => 0, 'recovered' => 0, 'total' => 0, 'recoverable_val' => 0.0, 'recovered_val' => 0.0];
+            return ['abandoned' => 0, 'contacted' => 0, 'recovered' => 0, 'admin_tasks' => 0, 'total' => 0, 'recoverable_val' => 0.0, 'recovered_val' => 0.0];
         }
     }
 
-    public function getAbandonedCarts(string $status = 'all', string $search = '', int $limit = 50): array
+    private function throttledGhostSync(): void
     {
         try {
+            require_once __DIR__ . '/../../../includes/services/fast_transient_cache.php';
+            $pdo = $this->pdo;
+            $tid = $this->tenantId;
+            FastTransientCache::remember("abandoned_ghost_sync_t{$tid}", 30, static function () use ($pdo, $tid) {
+                AbandonedCartTaskHelper::syncGhostOrders($pdo, $tid, false);
+                return true;
+            });
+        } catch (Throwable) {}
+    }
+
+    public function getAbandonedCarts(string $status = 'all', string $search = '', int $limit = 100): array
+    {
+        try {
+            $this->throttledGhostSync();
             $params = [];
             $scope = $this->buildScopeWhere($params);
             $sql = "SELECT * FROM `abandoned_checkouts` WHERE {$scope}";
 
-            if ($status !== 'all' && in_array($status, ['abandoned', 'contacted', 'recovered', 'dismissed'], true)) {
+            if ($status === 'admin_tasks') {
+                $sql .= " AND `assigned_employee_id` > 0 AND `recovery_status` IN ('abandoned', 'contacted')";
+            } elseif ($status !== 'all' && in_array($status, ['abandoned', 'contacted', 'recovered', 'dismissed'], true)) {
                 $sql .= " AND `recovery_status` = :st";
                 $params['st'] = $status;
             }
@@ -172,7 +197,8 @@ class EmployeeLeadRecoveryService
                 $sql .= " AND (`customer_name` LIKE :q OR `customer_phone` LIKE :q OR `product_name` LIKE :q)";
                 $params['q'] = "%{$search}%";
             }
-            $sql .= " ORDER BY `updated_at` DESC LIMIT " . (int)$limit;
+            $limitSafe = min(500, max(10, $limit));
+            $sql .= " ORDER BY CASE WHEN `assigned_employee_id` = " . (int)$this->employeeId . " THEN 0 ELSE 1 END ASC, `updated_at` DESC LIMIT {$limitSafe}";
 
             $stmt = $this->pdo->prepare($sql);
             $stmt->execute($params);
@@ -185,6 +211,7 @@ class EmployeeLeadRecoveryService
                 $c['clean_phone'] = $rawPhone;
                 $c['wa_url'] = "https://wa.me/{$waPhone}?text=" . rawurlencode($pitch);
                 $c['pitch_text'] = $pitch;
+                $c['is_admin_task'] = ((int)($c['assigned_employee_id'] ?? 0) > 0);
                 $c['time_ago'] = function_exists('timeAgo') ? timeAgo($c['updated_at']) : date('d M h:i A', strtotime($c['updated_at']));
             }
             unset($c);
@@ -195,9 +222,36 @@ class EmployeeLeadRecoveryService
         }
     }
 
+    public function logOutcome(int $cartId, string $outcome): bool
+    {
+        if ($cartId <= 0) return false;
+        $allowed = ['no_answer', 'call_later', 'wrong_number', 'not_interested', 'contacted'];
+        if (!in_array($outcome, $allowed, true)) return false;
+
+        $params = ['cid' => $cartId];
+        $scope = $this->buildScopeWhere($params);
+        $newStatus = in_array($outcome, ['wrong_number', 'not_interested'], true) ? 'dismissed' : 'contacted';
+
+        $sql = "UPDATE `abandoned_checkouts`
+                SET `recovery_status` = :st,
+                    `follow_up_outcome` = :outc,
+                    `contacted_at` = COALESCE(`contacted_at`, NOW()),
+                    `last_called_at` = NOW(),
+                    `recovery_attempts` = `recovery_attempts` + 1
+                WHERE `id` = :cid AND {$scope}";
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute(array_merge($params, ['st' => $newStatus, 'outc' => $outcome]));
+        $ok = $stmt->rowCount() > 0;
+        if ($ok) {
+            require_once __DIR__ . '/../../../includes/services/fast_transient_cache.php';
+            FastTransientCache::forget("abandoned_metrics_t{$this->tenantId}");
+        }
+        return $ok;
+    }
+
     public function markContacted(int $cartId): bool
     {
-        return AbandonedCartService::updateStatus($this->pdo, $cartId, 'contacted', $this->tenantId);
+        return $this->logOutcome($cartId, 'contacted');
     }
 
     public function convertToOrder(int $cartId, string $employeeName = 'Employee'): array
@@ -206,8 +260,16 @@ class EmployeeLeadRecoveryService
         if (!empty($res['success']) && !empty($res['order_id'])) {
             $orderId = (int)$res['order_id'];
             try {
-                $up = $this->pdo->prepare("UPDATE `orders` SET `assigned_employee_id` = ? WHERE `id` = ?");
-                $up->execute([$this->employeeId, $orderId]);
+                $empInfo = $this->pdo->prepare("SELECT e.branch_id, bb.branch_code FROM employees e LEFT JOIN business_branches bb ON bb.id = e.branch_id WHERE e.id = ? LIMIT 1");
+                $empInfo->execute([$this->employeeId]);
+                $eb = $empInfo->fetch(PDO::FETCH_ASSOC) ?: [];
+                $bId = !empty($eb['branch_id']) ? (int)$eb['branch_id'] : null;
+                $bCode = trim((string)($eb['branch_code'] ?? '')) ?: null;
+
+                $up = $this->pdo->prepare("UPDATE `orders` SET `assigned_employee_id` = ?, `confirmed_by_employee_id` = ?, `branch_id` = COALESCE(?, `branch_id`), `branch_code` = COALESCE(?, `branch_code`) WHERE `id` = ?");
+                $up->execute([$this->employeeId, $this->employeeId, $bId, $bCode, $orderId]);
+                $this->pdo->prepare("UPDATE `abandoned_checkouts` SET `follow_up_outcome` = 'emp_converted', `last_called_at` = NOW() WHERE `id` = ?")->execute([$cartId]);
+
                 require_once dirname(__DIR__, 3) . '/admin/includes/services/orders/order_assignment_service.php';
                 OrderAssignmentService::assignOrder($this->pdo, $orderId, $this->employeeId, $this->employeeId);
             } catch (Throwable $e) {

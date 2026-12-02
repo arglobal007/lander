@@ -37,6 +37,7 @@ $counts = $service->getCounts();
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>হাফ অর্ডার রিকভারি ডেস্ক | <?= htmlspecialchars($employeeName) ?> | khajurabazar.store</title>
     <link rel="stylesheet" href="/assets/css/tailwind.prod.css">
+    <link rel="stylesheet" href="/assets/css/vip_premium_polish.css?v=<?= (string)(file_exists(__DIR__ . '/../assets/css/vip_premium_polish.css') ? filemtime(__DIR__ . '/../assets/css/vip_premium_polish.css') : time()) ?>">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <?php require_once __DIR__ . '/../includes/components/pwa_meta.php'; ?>
     <script>
@@ -101,10 +102,11 @@ $counts = $service->getCounts();
             <!-- Filter & Search Toolbar -->
             <div class="bg-white dark:bg-slate-900 rounded-2xl border border-gray-200/80 dark:border-slate-800 p-3 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
-                    <button onclick="LeadRecoveryDesk.setFilter('all')" data-tab="all" class="tab-btn px-3 py-1.5 rounded-xl font-bold bg-amber-600 text-white transition">সবগুলো</button>
-                    <button onclick="LeadRecoveryDesk.setFilter('abandoned')" data-tab="abandoned" class="tab-btn px-3 py-1.5 rounded-xl font-bold bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-300 transition">⏳ বাকি</button>
-                    <button onclick="LeadRecoveryDesk.setFilter('contacted')" data-tab="contacted" class="tab-btn px-3 py-1.5 rounded-xl font-bold bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-300 transition">💬 যোগাযোগকৃত</button>
-                    <button onclick="LeadRecoveryDesk.setFilter('recovered')" data-tab="recovered" class="tab-btn px-3 py-1.5 rounded-xl font-bold bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-300 transition">✓ রিকভার্ড</button>
+                    <button onclick="LeadRecoveryDesk.setFilter('all')" data-tab="all" class="tab-btn px-3 py-1.5 rounded-xl font-bold bg-amber-600 text-white transition shrink-0">সবগুলো</button>
+                    <button onclick="LeadRecoveryDesk.setFilter('admin_tasks')" data-tab="admin_tasks" class="tab-btn px-3 py-1.5 rounded-xl font-bold bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-300 transition shrink-0">📌 অ্যাডমিন টাস্ক (<span id="adminTaskTabCount"><?= $counts['admin_tasks'] ?? 0 ?></span>)</button>
+                    <button onclick="LeadRecoveryDesk.setFilter('abandoned')" data-tab="abandoned" class="tab-btn px-3 py-1.5 rounded-xl font-bold bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-300 transition shrink-0">⏳ বাকি</button>
+                    <button onclick="LeadRecoveryDesk.setFilter('contacted')" data-tab="contacted" class="tab-btn px-3 py-1.5 rounded-xl font-bold bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-300 transition shrink-0">💬 যোগাযোগকৃত</button>
+                    <button onclick="LeadRecoveryDesk.setFilter('recovered')" data-tab="recovered" class="tab-btn px-3 py-1.5 rounded-xl font-bold bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-300 transition shrink-0">✓ রিকভার্ড</button>
                 </div>
                 <div class="relative w-full sm:w-64">
                     <i class="fas fa-magnifying-glass absolute left-3 top-2.5 text-gray-400 text-xs"></i>
@@ -119,167 +121,6 @@ $counts = $service->getCounts();
         </main>
     </div>
 
-    <!-- Embedded FAANG Client Controller -->
-    <script>
-    const LeadRecoveryDesk = (() => {
-        let currentTab = 'all';
-        let searchQuery = '';
-        let leadsCache = [];
-
-        async function load() {
-            const container = document.getElementById('leadsListContainer');
-            container.innerHTML = '<div class="p-8 text-center text-gray-400 text-xs bg-white dark:bg-slate-900 rounded-2xl border border-gray-200 dark:border-slate-800"><i class="fas fa-spinner fa-spin mr-2"></i>ডাটা লোড হচ্ছে...</div>';
-            try {
-                const res = await fetch('ajax_lead_recovery.php', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ action: 'list', status: currentTab, search: searchQuery })
-                });
-                const data = await res.json();
-                if (!data.success) throw new Error(data.message || 'ত্রুটি ঘটেছে');
-                leadsCache = data.carts || [];
-                updateCounts(data.counts);
-                render();
-            } catch (e) {
-                container.innerHTML = `<div class="p-6 text-center text-rose-500 text-xs bg-white dark:bg-slate-900 rounded-2xl border border-rose-200 dark:border-rose-900">${e.message}</div>`;
-            }
-        }
-
-        function updateCounts(c) {
-            if (!c) return;
-            document.getElementById('kpiTotal').innerText = (c.total || 0) + ' টি';
-            document.getElementById('kpiAbandoned').innerText = (c.abandoned || 0) + ' টি';
-            document.getElementById('kpiContacted').innerText = (c.contacted || 0) + ' টি';
-            document.getElementById('kpiRecovered').innerText = (c.recovered || 0) + ' টি';
-        }
-
-        function render() {
-            const container = document.getElementById('leadsListContainer');
-            if (!leadsCache.length) {
-                container.innerHTML = `
-                    <div class="p-12 text-center bg-white dark:bg-slate-900 rounded-2xl border border-gray-200 dark:border-slate-800 shadow-2xs">
-                        <i class="fas fa-clipboard-check text-4xl text-gray-300 dark:text-slate-600 mb-3 block"></i>
-                        <p class="font-bold text-gray-600 dark:text-slate-300 text-sm">কোনো ড্রপ-অফ লিড পাওয়া যায়নি</p>
-                        <p class="text-xs text-gray-400 mt-1">কাস্টমাররা ল্যান্ডিং পেজে তথ্য দিলে তাৎক্ষণিকভাবে এখানে চলে আসবে</p>
-                    </div>`;
-                return;
-            }
-
-            container.innerHTML = leadsCache.map(lead => {
-                const isRec = lead.recovery_status === 'recovered';
-                const isCont = lead.recovery_status === 'contacted';
-                const stBadge = isRec 
-                    ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">✓ কনভার্টকৃত</span>'
-                    : (isCont 
-                        ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300 border border-blue-200 dark:border-blue-800">💬 যোগাযোগকৃত</span>'
-                        : '<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 animate-pulse">⏳ ফলোআপ বাকি</span>');
-
-                return `
-                <div class="bg-white dark:bg-slate-900 rounded-2xl border ${isRec ? 'border-emerald-200 dark:border-emerald-900/60' : 'border-gray-200/90 dark:border-slate-800'} p-4 shadow-2xs space-y-3 transition hover:shadow-sm">
-                    <div class="flex items-start justify-between gap-2">
-                        <div class="flex items-center gap-2.5 min-w-0">
-                            <div class="w-10 h-10 rounded-xl ${isRec ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-600' : 'bg-amber-50 dark:bg-amber-950 text-amber-600'} flex items-center justify-center text-sm font-black shrink-0">
-                                <i class="fas ${isRec ? 'fa-check' : 'fa-user'}"></i>
-                            </div>
-                            <div class="min-w-0">
-                                <h3 class="font-extrabold text-xs sm:text-sm text-gray-900 dark:text-white truncate">${lead.customer_name || 'গ্রাহক'}</h3>
-                                <div class="flex items-center gap-2 text-[11px] text-gray-500 dark:text-slate-400 font-mono">
-                                    <span>${lead.customer_phone}</span>
-                                    <span>•</span>
-                                    <span class="text-[10px]">${lead.time_ago}</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="text-right shrink-0">
-                            ${stBadge}
-                            <div class="text-xs font-black text-amber-600 dark:text-amber-400 mt-1">৳${Number(lead.cart_total || 0).toLocaleString('en-IN')}</div>
-                        </div>
-                    </div>
-
-                    <div class="p-2.5 rounded-xl bg-gray-50 dark:bg-slate-800/60 text-xs space-y-1">
-                        <div class="flex items-center gap-1.5 font-bold text-gray-700 dark:text-slate-300">
-                            <i class="fas fa-box text-amber-500"></i>
-                            <span>${lead.product_name || 'পণ্য'}</span>
-                        </div>
-                        ${lead.customer_address ? `
-                        <div class="flex items-start gap-1.5 text-[11px] text-gray-500 dark:text-slate-400">
-                            <i class="fas fa-location-dot text-gray-400 mt-0.5"></i>
-                            <span class="line-clamp-1">${lead.customer_address}</span>
-                        </div>` : ''}
-                    </div>
-
-                    <div class="flex items-center gap-2 pt-1 border-t border-gray-100 dark:border-slate-800 flex-wrap">
-                        <a href="${lead.wa_url}" target="_blank" onclick="LeadRecoveryDesk.markContacted(${lead.id})" class="flex-1 min-w-[120px] py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black flex items-center justify-center gap-1.5 shadow-2xs transition active:scale-95">
-                            <i class="fab fa-whatsapp text-sm"></i> <span>WhatsApp অফার</span>
-                        </a>
-                        <a href="tel:${lead.clean_phone}" onclick="LeadRecoveryDesk.markContacted(${lead.id})" class="py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-2xs transition active:scale-95">
-                            <i class="fas fa-phone-alt"></i> <span>কল</span>
-                        </a>
-                        ${!isRec ? `
-                        <button type="button" onclick="LeadRecoveryDesk.convert(${lead.id})" class="py-2 px-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-slate-950 text-xs font-black flex items-center justify-center gap-1.5 shadow-xs transition active:scale-95">
-                            <i class="fas fa-check-circle"></i> <span>অর্ডারে কনভার্ট</span>
-                        </button>` : `
-                        <span class="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1 px-2">
-                            <i class="fas fa-check-double"></i> অর্ডার #${lead.order_id || ''}
-                        </span>`}
-                    </div>
-                </div>`;
-            }).join('');
-        }
-
-        async function markContacted(id) {
-            try {
-                await fetch('ajax_lead_recovery.php', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ action: 'mark_contacted', id })
-                });
-            } catch (e) {}
-        }
-
-        async function convert(id) {
-            if (!confirm('আপনি কি এই লিডটি কনফার্ম লাইভ অর্ডারে রূপান্তর করতে চান? অর্ডারের সমস্ত সেলস পয়েন্ট আপনার একাউন্টে যোগ হবে।')) return;
-            try {
-                const res = await fetch('ajax_lead_recovery.php', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ action: 'convert', id })
-                });
-                const data = await res.json();
-                if (data.success) {
-                    alert('সাফল্য! ' + (data.message || 'অর্ডারে কনভার্ট সম্পন্ন হয়েছে!'));
-                    load();
-                } else {
-                    alert(data.message || 'কনভার্ট ব্যর্থ হয়েছে।');
-                }
-            } catch (e) {
-                alert('সার্ভার যোগাযোগে সমস্যা হয়েছে।');
-            }
-        }
-
-        function setFilter(tab) {
-            currentTab = tab;
-            document.querySelectorAll('.tab-btn').forEach(b => {
-                const act = b.getAttribute('data-tab') === tab;
-                b.className = act 
-                    ? 'tab-btn px-3 py-1.5 rounded-xl font-bold bg-amber-600 text-white transition' 
-                    : 'tab-btn px-3 py-1.5 rounded-xl font-bold bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-300 transition';
-            });
-            load();
-        }
-
-        let searchDebounce = null;
-        function onSearch(val) {
-            clearTimeout(searchDebounce);
-            searchDebounce = setTimeout(() => {
-                searchQuery = val.trim();
-                load();
-            }, 300);
-        }
-
-        document.addEventListener('DOMContentLoaded', load);
-        return { load, setFilter, onSearch, markContacted, convert };
-    })();
-    </script>
+    <script src="assets/js/employee_lead_recovery.js?v=<?= (string)(file_exists(__DIR__ . '/assets/js/employee_lead_recovery.js') ? filemtime(__DIR__ . '/assets/js/employee_lead_recovery.js') : time()) ?>"></script>
 </body>
 </html>

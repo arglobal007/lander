@@ -166,6 +166,11 @@ if (!function_exists('kintecay_create_order')) {
 
                 $pdo->commit();
 
+                try {
+                    require_once __DIR__ . '/abandoned_cart_service.php';
+                    AbandonedCartService::markAsRecovered($pdo, $phone, $orderId, (int)$currTenant);
+                } catch (Throwable) {}
+
                 // Post-Order Intelligence & Fraud Radars
                 require_once __DIR__ . '/order_post_processor.php';
                 OrderPostProcessor::handle($pdo, $orderId, $phone, $name, $address, (float)$total, $appliedCouponCode, $customer, $currTenant);

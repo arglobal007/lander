@@ -13,6 +13,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/abandoned_cart_schema.php';
 require_once __DIR__ . '/abandoned_cart_pitch_builder.php';
 require_once __DIR__ . '/abandoned_cart_order_converter.php';
+require_once __DIR__ . '/abandoned_cart_task_helper.php';
 
 class AbandonedCartService
 {
@@ -46,22 +47,30 @@ class AbandonedCartService
         $total = max(0.0, (float)($data['total_amount'] ?? 0.0));
         $source = trim((string)($data['source_url'] ?? $_SERVER['HTTP_REFERER'] ?? 'checkout'));
 
-        // Check if customer already placed an order recently in THIS tenant
-        try {
-            $hasCustPhone = function_exists('baby_katha_table_has_column') ? baby_katha_table_has_column($pdo, 'orders', 'customer_phone') : false;
-            $phoneCol = $hasCustPhone ? 'customer_phone' : 'phone';
-            $recentOrder = $pdo->prepare("SELECT id FROM `orders` WHERE `{$phoneCol}` LIKE ? AND {$tCond} AND `order_date` >= NOW() - INTERVAL 2 HOUR LIMIT 1");
-            $recentOrder->execute(["%{$phone}%"]);
-            if ($recentOrder->fetchColumn()) {
-                return ['success' => true, 'status' => 'already_ordered'];
-            }
-        } catch (Throwable $e) {}
+        // Check if customer already placed an order in the last 24h in THIS tenant
+        $variants = AbandonedCartTaskHelper::phoneVariants($phone);
+        if (!empty($variants)) {
+            try {
+                $phIn = implode(',', array_fill(0, count($variants), '?'));
+                $hasCustPhone = function_exists('baby_katha_table_has_column') ? baby_katha_table_has_column($pdo, 'orders', 'customer_phone') : true;
+                $phoneCol = $hasCustPhone ? 'customer_phone' : 'phone';
+                $recentOrder = $pdo->prepare("SELECT id FROM `orders` WHERE `{$phoneCol}` IN ({$phIn}) AND {$tCond} AND `deleted_at` IS NULL AND `order_date` >= NOW() - INTERVAL 24 HOUR ORDER BY id DESC LIMIT 1");
+                $recentOrder->execute($variants);
+                $ordId = (int)$recentOrder->fetchColumn();
+                if ($ordId > 0) {
+                    self::markAsRecovered($pdo, $phone, $ordId, $tenantId);
+                    return ['success' => true, 'status' => 'already_ordered'];
+                }
+            } catch (Throwable $e) {}
+        }
 
-        // Upsert by session or phone for recent unrecovered cart in THIS tenant
+        // Upsert by session or normalized phone for recent unrecovered cart in THIS tenant
+        $normPhone = $variants[1] ?? $phone;
+        $phIn = !empty($variants) ? implode(',', array_fill(0, count($variants), '?')) : '?';
         $check = $pdo->prepare("SELECT id, recovery_status, customer_name, customer_address, product_name, cart_total FROM `abandoned_checkouts` 
-                                WHERE (`session_id` = ? OR `customer_phone` = ?) AND {$tCond} AND `recovery_status` != 'recovered' 
+                                WHERE (`session_id` = ? OR `customer_phone` IN ({$phIn})) AND {$tCond} AND `recovery_status` != 'recovered' 
                                 ORDER BY id DESC LIMIT 1");
-        $check->execute([$sessionId, $phone]);
+        $check->execute(array_merge([$sessionId], !empty($variants) ? $variants : [$phone]));
         $existing = $check->fetch(PDO::FETCH_ASSOC);
 
         if ($existing) {
@@ -94,8 +103,9 @@ class AbandonedCartService
     public static function markAsRecovered(PDO $pdo, string $phone, int $orderId, ?int $tenantId = null): bool
     {
         self::ensureSchema($pdo);
-        $cleanPhone = preg_replace('/\D+/', '', $phone);
-        if ($cleanPhone === '') return false;
+        $variants = AbandonedCartTaskHelper::phoneVariants($phone);
+        if (empty($variants)) return false;
+        $last10 = $variants[0];
 
         $targetTenantId = self::resolveTenantId($tenantId);
         if ($tenantId === null) {
@@ -108,43 +118,38 @@ class AbandonedCartService
         }
         $tCond = self::getTenantClause('', $targetTenantId);
 
+        $phIn = implode(',', array_fill(0, count($variants), '?'));
         $sql = "UPDATE `abandoned_checkouts` 
-                SET `recovery_status` = 'recovered', `recovered_at` = NOW(), `order_id` = ? 
-                WHERE `customer_phone` LIKE ? AND `recovery_status` IN ('abandoned', 'contacted') AND {$tCond}";
+                SET `recovery_status` = 'recovered',
+                    `recovered_at` = COALESCE(`recovered_at`, NOW()),
+                    `order_id` = COALESCE(`order_id`, ?),
+                    `follow_up_outcome` = COALESCE(NULLIF(`follow_up_outcome`, ''), 'auto_ordered')
+                WHERE (`customer_phone` IN ({$phIn}) OR RIGHT(`customer_phone`, 10) = ?)
+                  AND `recovery_status` IN ('abandoned', 'contacted')
+                  AND {$tCond}";
         $stmt = $pdo->prepare($sql);
-        $ok = $stmt->execute([$orderId, "%{$cleanPhone}%"]);
-        if ($ok) {
+        $ok = $stmt->execute(array_merge([$orderId], $variants, [$last10]));
+        if ($ok && $stmt->rowCount() > 0) {
             require_once __DIR__ . '/fast_transient_cache.php';
             FastTransientCache::forget("abandoned_metrics_t{$targetTenantId}");
         }
         return $ok;
     }
 
-    public static function getAbandonedCarts(PDO $pdo, string $status = 'all', string $search = '', int $limit = 50, ?int $activeTenantId = null): array
+    public static function getAbandonedCarts(PDO $pdo, string $status = 'all', string $search = '', int $limit = 50, ?int $activeTenantId = null, array $extraFilters = []): array
     {
         self::ensureSchema($pdo);
         $tid = self::resolveTenantId($activeTenantId);
-        $tCond = self::getTenantClause('', $tid);
-
-        $sql = "SELECT * FROM `abandoned_checkouts` WHERE {$tCond}";
-        $params = [];
-
-        if ($status !== 'all' && in_array($status, ['abandoned', 'contacted', 'recovered', 'dismissed'], true)) {
-            $sql .= " AND `recovery_status` = ?";
-            $params[] = $status;
-        }
-
-        if ($search !== '') {
-            $sql .= " AND (`customer_name` LIKE ? OR `customer_phone` LIKE ? OR `product_name` LIKE ?)";
-            $params[] = "%{$search}%";
-            $params[] = "%{$search}%";
-            $params[] = "%{$search}%";
-        }
-
-        $sql .= " ORDER BY `updated_at` DESC LIMIT " . (int)$limit;
-        $stmt = $pdo->prepare($sql);
-        $stmt->execute($params);
-        return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        require_once __DIR__ . '/fast_transient_cache.php';
+        FastTransientCache::remember("abandoned_ghost_sync_t{$tid}", 30, static function () use ($pdo, $tid) {
+            try { AbandonedCartTaskHelper::syncGhostOrders($pdo, $tid, false); } catch (Throwable) {}
+            return true;
+        });
+        return AbandonedCartTaskHelper::getFilteredCarts($pdo, $tid, array_merge($extraFilters, [
+            'status' => $status,
+            'search' => $search,
+            'limit'  => $limit,
+        ]));
     }
 
     public static function updateStatus(PDO $pdo, int $id, string $newStatus, ?int $activeTenantId = null): bool {
@@ -166,14 +171,39 @@ class AbandonedCartService
         require_once __DIR__ . '/fast_transient_cache.php';
         return FastTransientCache::remember("abandoned_metrics_t{$tid}", 30, function() use ($pdo, $tid) {
             self::ensureSchema($pdo);
+            try { AbandonedCartTaskHelper::syncGhostOrders($pdo, $tid, false); } catch (Throwable) {}
             $tCond = self::getTenantClause('', $tid);
-            $totalAbandoned = (int)$pdo->query("SELECT COUNT(*) FROM `abandoned_checkouts` WHERE `recovery_status` = 'abandoned' AND {$tCond}")->fetchColumn();
-            $recoverableVal = (float)$pdo->query("SELECT COALESCE(SUM(cart_total), 0) FROM `abandoned_checkouts` WHERE `recovery_status` = 'abandoned' AND {$tCond}")->fetchColumn();
-            $totalRecovered = (int)$pdo->query("SELECT COUNT(*) FROM `abandoned_checkouts` WHERE `recovery_status` = 'recovered' AND {$tCond}")->fetchColumn();
-            $recoveredVal   = (float)$pdo->query("SELECT COALESCE(SUM(cart_total), 0) FROM `abandoned_checkouts` WHERE `recovery_status` = 'recovered' AND {$tCond}")->fetchColumn();
-            $totalAll       = (int)$pdo->query("SELECT COUNT(*) FROM `abandoned_checkouts` WHERE {$tCond}")->fetchColumn();
-            $conversionRate = $totalAll > 0 ? round(($totalRecovered / $totalAll) * 100, 1) : 0.0;
-            return ['total_abandoned' => $totalAbandoned, 'recoverable_value' => $recoverableVal, 'total_recovered' => $totalRecovered, 'recovered_value' => $recoveredVal, 'recovery_rate' => $conversionRate, 'tenant_id' => $tid];
+            $sql = "SELECT
+                SUM(CASE WHEN recovery_status = 'abandoned' THEN 1 ELSE 0 END) AS total_abandoned,
+                SUM(CASE WHEN recovery_status = 'abandoned' AND created_at >= DATE_SUB(NOW(), INTERVAL 24 HOUR) THEN 1 ELSE 0 END) AS abandoned_24h,
+                SUM(CASE WHEN recovery_status = 'abandoned' AND (assigned_employee_id IS NULL OR assigned_employee_id = 0) THEN 1 ELSE 0 END) AS unassigned_abandoned,
+                SUM(CASE WHEN recovery_status IN ('abandoned', 'contacted') AND assigned_employee_id > 0 THEN 1 ELSE 0 END) AS assigned_pending,
+                COALESCE(SUM(CASE WHEN recovery_status = 'abandoned' THEN cart_total ELSE 0 END), 0) AS recoverable_value,
+                SUM(CASE WHEN recovery_status = 'recovered' THEN 1 ELSE 0 END) AS total_recovered,
+                SUM(CASE WHEN recovery_status = 'recovered' AND COALESCE(follow_up_outcome, '') != 'auto_ordered' THEN 1 ELSE 0 END) AS team_recovered,
+                SUM(CASE WHEN recovery_status = 'recovered' AND follow_up_outcome = 'auto_ordered' THEN 1 ELSE 0 END) AS auto_resolved,
+                COALESCE(SUM(CASE WHEN recovery_status = 'recovered' THEN cart_total ELSE 0 END), 0) AS recovered_value,
+                COUNT(*) AS total_all
+                FROM `abandoned_checkouts` WHERE {$tCond}";
+            $r = $pdo->query($sql)->fetch(PDO::FETCH_ASSOC) ?: [];
+            $totalAbandoned = (int)($r['total_abandoned'] ?? 0);
+            $teamRecovered = (int)($r['team_recovered'] ?? 0);
+            $totalRecovered = (int)($r['total_recovered'] ?? 0);
+            $denom = $totalAbandoned + $teamRecovered;
+            $conversionRate = $denom > 0 ? round(($teamRecovered / $denom) * 100, 1) : 0.0;
+            return [
+                'total_abandoned'      => $totalAbandoned,
+                'abandoned_24h'        => (int)($r['abandoned_24h'] ?? 0),
+                'unassigned_abandoned' => (int)($r['unassigned_abandoned'] ?? 0),
+                'assigned_pending'     => (int)($r['assigned_pending'] ?? 0),
+                'recoverable_value'    => (float)($r['recoverable_value'] ?? 0),
+                'total_recovered'      => $teamRecovered > 0 ? $teamRecovered : $totalRecovered,
+                'team_recovered'       => $teamRecovered,
+                'auto_resolved'        => (int)($r['auto_resolved'] ?? 0),
+                'recovered_value'      => (float)($r['recovered_value'] ?? 0),
+                'recovery_rate'        => $conversionRate,
+                'tenant_id'            => $tid,
+            ];
         });
     }
 

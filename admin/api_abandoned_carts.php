@@ -32,16 +32,25 @@ $activeTenantId = function_exists('baby_katha_current_tenant_id') ? baby_katha_c
 try {
     switch ($action) {
         case 'get_metrics':
-            $metrics = AbandonedCartService::getMetrics($pdo, $activeTenantId);
-            echo json_encode(['success' => true, 'metrics' => $metrics], JSON_UNESCAPED_UNICODE);
+            $metrics = AbandonedCartService::getMetrics($pdo, (int)$activeTenantId);
+            $employeeStats = AbandonedCartTaskHelper::getEmployeeTaskStats($pdo, (int)$activeTenantId);
+            echo json_encode([
+                'success'        => true,
+                'metrics'        => $metrics,
+                'employee_stats' => $employeeStats,
+            ], JSON_UNESCAPED_UNICODE);
             break;
 
         case 'get_carts':
             $status = trim((string)($payload['status'] ?? 'all'));
             $search = trim((string)($payload['search'] ?? ''));
-            $limit = min(200, max(10, (int)($payload['limit'] ?? 50)));
+            $limit = min(500, max(10, (int)($payload['limit'] ?? 100)));
+            $extra = [
+                'date_range'    => trim((string)($payload['date_range'] ?? 'all')),
+                'assign_filter' => trim((string)($payload['assign_filter'] ?? 'all')),
+            ];
 
-            $carts = AbandonedCartService::getAbandonedCarts($pdo, $status, $search, $limit, $activeTenantId);
+            $carts = AbandonedCartService::getAbandonedCarts($pdo, $status, $search, $limit, (int)$activeTenantId, $extra);
 
             foreach ($carts as &$c) {
                 $rawPhone = preg_replace('/\D+/', '', (string)$c['customer_phone']);
@@ -54,6 +63,35 @@ try {
             unset($c);
 
             echo json_encode(['success' => true, 'carts' => $carts], JSON_UNESCAPED_UNICODE);
+            break;
+
+        case 'assign_tasks':
+            $cartIds = is_array($payload['cart_ids'] ?? null) ? $payload['cart_ids'] : [];
+            $mode = trim((string)($payload['mode'] ?? 'single'));
+            $taskNote = trim((string)($payload['task_note'] ?? ''));
+            $adminId = isset($_SESSION['admin_user']['id']) ? (int)$_SESSION['admin_user']['id'] : (isset($_SESSION['admin_id']) ? (int)$_SESSION['admin_id'] : 0);
+
+            if ($mode === 'round_robin') {
+                $empIds = is_array($payload['employee_ids'] ?? null) ? $payload['employee_ids'] : [];
+                $res = AbandonedCartTaskHelper::distributeRoundRobin($pdo, (int)$activeTenantId, $cartIds, $empIds, $adminId, $taskNote);
+            } else {
+                $empId = (int)($payload['employee_id'] ?? 0);
+                $res = AbandonedCartTaskHelper::assignTasksBulk($pdo, (int)$activeTenantId, $cartIds, $empId, $adminId, $taskNote);
+            }
+            require_once __DIR__ . '/../includes/services/fast_transient_cache.php';
+            FastTransientCache::forget("abandoned_metrics_t" . (int)$activeTenantId);
+            echo json_encode($res, JSON_UNESCAPED_UNICODE);
+            break;
+
+        case 'sync_ghosts':
+            $synced = AbandonedCartTaskHelper::syncGhostOrders($pdo, (int)$activeTenantId, true);
+            echo json_encode([
+                'success' => true,
+                'synced'  => $synced,
+                'message' => $synced > 0
+                    ? "{$synced}টি আগে থেকেই অর্ডার হওয়া ভূত-কার্ট অটো-ক্লিয়ার হয়েছে!"
+                    : "কোনো পেন্ডিং ভূত-কার্ট পাওয়া যায়নি, লিস্ট একদম ফ্রেশ আছে!"
+            ], JSON_UNESCAPED_UNICODE);
             break;
 
         case 'update_status':

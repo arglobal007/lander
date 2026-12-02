@@ -54,6 +54,24 @@ class AbandonedCartSchema
             if (!in_array('recovery_attempts', $colNames, true)) {
                 $pdo->exec("ALTER TABLE `abandoned_checkouts` ADD COLUMN `recovery_attempts` INT UNSIGNED NOT NULL DEFAULT 0 AFTER `last_drip_at`");
             }
+            if (!in_array('assigned_employee_id', $colNames, true)) {
+                $pdo->exec("ALTER TABLE `abandoned_checkouts` ADD COLUMN `assigned_employee_id` INT UNSIGNED NULL AFTER `tenant_id`, ADD INDEX `idx_assigned_emp` (`assigned_employee_id`)");
+            }
+            if (!in_array('assigned_by', $colNames, true)) {
+                $pdo->exec("ALTER TABLE `abandoned_checkouts` ADD COLUMN `assigned_by` INT UNSIGNED NULL AFTER `assigned_employee_id`");
+            }
+            if (!in_array('assigned_at', $colNames, true)) {
+                $pdo->exec("ALTER TABLE `abandoned_checkouts` ADD COLUMN `assigned_at` DATETIME NULL AFTER `assigned_by`");
+            }
+            if (!in_array('task_note', $colNames, true)) {
+                $pdo->exec("ALTER TABLE `abandoned_checkouts` ADD COLUMN `task_note` VARCHAR(255) NULL AFTER `assigned_at`");
+            }
+            if (!in_array('follow_up_outcome', $colNames, true)) {
+                $pdo->exec("ALTER TABLE `abandoned_checkouts` ADD COLUMN `follow_up_outcome` VARCHAR(50) NULL AFTER `recovery_attempts`");
+            }
+            if (!in_array('last_called_at', $colNames, true)) {
+                $pdo->exec("ALTER TABLE `abandoned_checkouts` ADD COLUMN `last_called_at` DATETIME NULL AFTER `follow_up_outcome`");
+            }
         } catch (Throwable $e) {
             error_log('[AbandonedCartSchema::ensureSchema] ' . $e->getMessage());
         }

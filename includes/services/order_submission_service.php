@@ -75,6 +75,10 @@ if (!class_exists('OrderSubmissionService')) {
                 300
             );
             if ($recentDuplicate !== null) {
+                try {
+                    require_once __DIR__ . '/abandoned_cart_service.php';
+                    AbandonedCartService::markAsRecovered($pdo, $phoneDigits, (int)$recentDuplicate['id'], $orderTenantId);
+                } catch (Throwable) {}
                 return [
                     'order_id' => (int)$recentDuplicate['id'],
                     'order_number' => (string)$recentDuplicate['order_number'],
@@ -178,6 +182,11 @@ if (!class_exists('OrderSubmissionService')) {
             }
 
             $pdo->commit();
+
+            try {
+                require_once __DIR__ . '/abandoned_cart_service.php';
+                AbandonedCartService::markAsRecovered($pdo, $phoneDigits, $orderId, $orderTenantId);
+            } catch (Throwable) {}
 
             require_once __DIR__ . '/order_post_submission_dispatcher.php';
             OrderPostSubmissionDispatcher::dispatch($pdo, $orderId, $orderNumber, $checkoutData, $orderTenantId);

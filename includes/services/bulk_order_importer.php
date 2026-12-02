@@ -227,8 +227,9 @@ class BulkOrderImporter
                 $pdo->commit();
 
                 try {
-                    require_once __DIR__ . '/sync_webhook_dispatcher.php';
+                    require_once __DIR__ . '/sync_webhook_dispatcher.php'; require_once __DIR__ . '/abandoned_cart_service.php';
                     SyncWebhookDispatcher::triggerOrder($pdo, 'order.created', (int)$orderId, ['source' => 'bulk_mega_paste', 'batch_code' => $batchCode]);
+                    AbandonedCartService::markAsRecovered($pdo, $phone, $orderId, (int)$tenantId);
                 } catch (Throwable) {}
 
                 $courierDispatched = false; $courierError = null; $consignmentId = ''; $trackingCode = '';

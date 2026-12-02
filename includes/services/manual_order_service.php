@@ -268,11 +268,12 @@ class ManualOrderService
                 require_once __DIR__ . '/sync_webhook_dispatcher.php';
                 require_once __DIR__ . '/order_materialized_state_engine.php';
                 require_once __DIR__ . '/courier_hub_snapshot_service.php';
+                require_once __DIR__ . '/abandoned_cart_service.php';
                 SyncWebhookDispatcher::triggerOrder($pdo, 'order.created', (int)$orderId, ['source' => 'manual_entry', 'created_by' => $createdBy]);
                 OrderMaterializedStateEngine::onOrderCreated((int)$tenantId, (string)$dbStatus);
                 CourierHubSnapshotService::onOrderEvent($pdo, (int)$tenantId);
+                AbandonedCartService::markAsRecovered($pdo, $phone, $orderId, (int)$tenantId);
             } catch (Throwable) {}
-
             $pushCourier = !empty($data['push_courier']); $courierResult = null;
             if ($pushCourier) {
                 try {
@@ -284,7 +285,6 @@ class ManualOrderService
             }
             require_once __DIR__ . '/order_modification_service.php';
             $copyText = OrderModificationService::buildMessengerCopy(['order_number' => $orderNumber, 'customer_name' => $name, 'customer_phone' => $phone, 'shipping_address' => $fullAddress], $cleanItems, $shippingCharge, $discountAmount, $totalAmount, $note);
-
             $msg = "অর্ডার সফলভাবে তৈরি হয়েছে! (অর্ডার নং: #{$orderNumber})" . ($pushCourier && !empty($courierResult['success']) ? " এবং সরাসরি কুরিয়ারে বুক করা হয়েছে!" : "");
             return [
                 'success' => true, 'message' => $msg, 'order_id' => $orderId, 'order_number' => $orderNumber,
