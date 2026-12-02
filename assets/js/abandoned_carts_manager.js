@@ -9,8 +9,20 @@ const AbandonedCartsManager = (function () {
     let allCarts = [], empStats = [], currentFilter = 'abandoned', dateRange = 'all', assignFilter = 'all', searchQuery = '', limit = 100;
     const selectedIds = new Set();
 
-    async function init() {
+    async function init(forceLive = false) {
+        bindSearchInput();
+        const boot = (!forceLive && window.__ABANDONED_BOOT__) ? window.__ABANDONED_BOOT__ : null;
+        if (boot) {
+            window.__ABANDONED_BOOT__ = null;
+            applyMetricsPayload(boot.metrics, boot.employee_stats);
+            allCarts = Array.isArray(boot.carts) ? boot.carts : [];
+            renderView();
+            return;
+        }
         await Promise.all([loadMetrics(), loadCarts()]);
+    }
+
+    function bindSearchInput() {
         const s = document.getElementById('cartSearchInput');
         if (s && !s.dataset.bound) {
             s.dataset.bound = '1';
@@ -23,12 +35,8 @@ const AbandonedCartsManager = (function () {
         }
     }
 
-    async function loadMetrics() {
-        try {
-            const res = await fetch('api_abandoned_carts.php?action=get_metrics');
-            const data = await res.json();
-            if (!data.success || !data.metrics) return;
-            const m = data.metrics;
+    function applyMetricsPayload(m, stats) {
+        if (m) {
             document.getElementById('kpiTotalAbandoned').textContent = (m.total_abandoned || 0) + ' টি';
             document.getElementById('kpiAbandoned24h').textContent = m.abandoned_24h || 0;
             document.getElementById('kpiUnassigned').textContent = m.unassigned_abandoned || 0;
@@ -37,12 +45,23 @@ const AbandonedCartsManager = (function () {
             document.getElementById('kpiTotalRecovered').textContent = (m.team_recovered ?? m.total_recovered ?? 0) + ' টি';
             document.getElementById('kpiAutoResolved').textContent = (m.auto_resolved || 0) + ' টি';
             document.getElementById('kpiRecoveryRate').textContent = (m.recovery_rate || 0) + '%';
+        }
+        if (Array.isArray(stats)) {
+            empStats = stats;
+            populateEmployeeDropdowns(empStats);
+            AbandonedCartsRenderer.renderEmployeeStats(empStats, assignFilter);
+        }
+    }
 
-            if (Array.isArray(data.employee_stats)) {
-                empStats = data.employee_stats;
-                populateEmployeeDropdowns(empStats);
-                AbandonedCartsRenderer.renderEmployeeStats(empStats, assignFilter);
+    async function loadMetrics() {
+        try {
+            const res = await fetch('api_abandoned_carts.php?action=get_metrics', { credentials: 'same-origin' });
+            const data = await res.json();
+            if (!data.success) {
+                if (data.auth_expired) toast(data.message || 'লগইন সেশন শেষ হয়েছে।', 'error');
+                return;
             }
+            applyMetricsPayload(data.metrics, data.employee_stats);
         } catch (e) { console.error('Metrics error:', e); }
     }
 
@@ -69,10 +88,10 @@ const AbandonedCartsManager = (function () {
 
     async function loadCarts() {
         const tb = document.getElementById('cartsTableBody');
-        if (tb) tb.innerHTML = '<tr><td colspan="8" class="p-8 text-center text-slate-400 text-xs">কার্ট তালিকা লোড হচ্ছে...</td></tr>';
         try {
             const res = await fetch('api_abandoned_carts.php', {
                 method: 'POST',
+                credentials: 'same-origin',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ action: 'get_carts', status: currentFilter, date_range: dateRange, assign_filter: assignFilter, search: searchQuery, limit })
             });
@@ -80,9 +99,13 @@ const AbandonedCartsManager = (function () {
             if (data.success && Array.isArray(data.carts)) {
                 allCarts = data.carts;
                 renderView();
+            } else {
+                const msg = data.message || 'ডাটা লোড ব্যর্থ হয়েছে।';
+                if (tb) tb.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-rose-500 text-xs">${msg}</td></tr>`;
+                toast(msg, 'error');
             }
         } catch {
-            if (tb) tb.innerHTML = '<tr><td colspan="8" class="p-8 text-center text-rose-500 text-xs">ডাটা লোড ব্যর্থ হয়েছে।</td></tr>';
+            if (tb) tb.innerHTML = '<tr><td colspan="8" class="p-8 text-center text-rose-500 text-xs">সার্ভার যোগাযোগে ত্রুটি।</td></tr>';
         }
     }
 
@@ -238,6 +261,10 @@ const AbandonedCartsManager = (function () {
         setTimeout(() => { d.style.opacity = '0'; setTimeout(() => d.remove(), 350); }, 3000);
     }
 
-    document.addEventListener('DOMContentLoaded', init);
-    return { init, setFilter, setDateRange, setAssignFilter, setLimit, toggleSelect, toggleSelectAll, selectFirstN, clearSelection, assignSelectedTasks, syncGhosts, handleStatusChange, onWhatsAppClick, showPitchModal, copyPitchText, convertToOrder };
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => init(false));
+    } else {
+        init(false);
+    }
+    return { init: () => init(true), setFilter, setDateRange, setAssignFilter, setLimit, toggleSelect, toggleSelectAll, selectFirstN, clearSelection, assignSelectedTasks, syncGhosts, handleStatusChange, onWhatsAppClick, showPitchModal, copyPitchText, convertToOrder };
 })();

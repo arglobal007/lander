@@ -11,9 +11,16 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/includes/header.php';
 require_once __DIR__ . '/../includes/services/abandoned_cart_service.php';
+require_once __DIR__ . '/includes/components/abandoned_carts_ssr.php';
 
 $pdo = baby_katha_db();
 AbandonedCartService::ensureSchema($pdo);
+$activeTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
+$initMetrics = AbandonedCartService::getMetrics($pdo, $activeTenantId);
+$initEmpStats = AbandonedCartTaskHelper::getEmployeeTaskStats($pdo, $activeTenantId);
+$initCarts = AbandonedCartTaskHelper::enrichCartsForUi(
+    AbandonedCartService::getAbandonedCarts($pdo, 'abandoned', '', 100, $activeTenantId, ['date_range' => 'all', 'assign_filter' => 'all'])
+);
 ?>
 
 <div class="max-w-7xl mx-auto space-y-6">
@@ -45,26 +52,26 @@ AbandonedCartService::ensureSchema($pdo);
         </div>
     </div>
 
-    <!-- 4 FAANG KPI Cards -->
+    <!-- 4 FAANG KPI Cards (Pre-rendered SSR, 0ms load) -->
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div class="p-4 bg-white rounded-2xl border border-slate-200 shadow-xs">
             <span class="text-xs font-bold text-slate-500 uppercase block mb-1">আসল ড্রপ-অফ লিড</span>
-            <strong id="kpiTotalAbandoned" class="text-2xl font-black text-amber-600">0 টি</strong>
-            <span class="text-[11px] text-slate-400 font-semibold block mt-1">গত ২৪ ঘ: <b id="kpiAbandoned24h" class="text-slate-700">0</b> • আন-অ্যাসাইন্ড: <b id="kpiUnassigned" class="text-rose-600">0</b></span>
+            <strong id="kpiTotalAbandoned" class="text-2xl font-black text-amber-600"><?= (int)($initMetrics['total_abandoned'] ?? 0) ?> টি</strong>
+            <span class="text-[11px] text-slate-400 font-semibold block mt-1">গত ২৪ ঘ: <b id="kpiAbandoned24h" class="text-slate-700"><?= (int)($initMetrics['abandoned_24h'] ?? 0) ?></b> • আন-অ্যাসাইন্ড: <b id="kpiUnassigned" class="text-rose-600"><?= (int)($initMetrics['unassigned_abandoned'] ?? 0) ?></b></span>
         </div>
         <div class="p-4 bg-amber-50/80 rounded-2xl border border-amber-100 shadow-xs">
             <span class="text-xs font-bold text-amber-700 uppercase block mb-1">সম্ভাব্য রিকভারেবল ভ্যালু</span>
-            <strong id="kpiRecoverableVal" class="text-2xl font-black text-amber-800">৳0</strong>
-            <span class="text-[11px] text-amber-700/80 font-semibold block mt-1">কর্মীদের টাস্ক বাকি: <b id="kpiAssignedPending">0 টি</b></span>
+            <strong id="kpiRecoverableVal" class="text-2xl font-black text-amber-800">৳<?= number_format((float)($initMetrics['recoverable_value'] ?? 0)) ?></strong>
+            <span class="text-[11px] text-amber-700/80 font-semibold block mt-1">কর্মীদের টাস্ক বাকি: <b id="kpiAssignedPending"><?= (int)($initMetrics['assigned_pending'] ?? 0) ?> টি</b></span>
         </div>
         <div class="p-4 bg-emerald-50/80 rounded-2xl border border-emerald-100 shadow-xs">
             <span class="text-xs font-bold text-emerald-700 uppercase block mb-1">টিম দ্বারা রিকভার্ড</span>
-            <strong id="kpiTotalRecovered" class="text-2xl font-black text-emerald-800">0 টি</strong>
-            <span class="text-[11px] text-emerald-700/80 font-semibold block mt-1">অটো অর্ডার হয়েছে: <b id="kpiAutoResolved">0 টি</b></span>
+            <strong id="kpiTotalRecovered" class="text-2xl font-black text-emerald-800"><?= (int)($initMetrics['team_recovered'] ?? ($initMetrics['total_recovered'] ?? 0)) ?> টি</strong>
+            <span class="text-[11px] text-emerald-700/80 font-semibold block mt-1">অটো অর্ডার হয়েছে: <b id="kpiAutoResolved"><?= (int)($initMetrics['auto_resolved'] ?? 0) ?> টি</b></span>
         </div>
         <div class="p-4 bg-teal-50/80 rounded-2xl border border-teal-100 shadow-xs">
             <span class="text-xs font-bold text-teal-700 uppercase block mb-1">টিম রিকভারি রেট</span>
-            <strong id="kpiRecoveryRate" class="text-2xl font-black text-teal-800">0%</strong>
+            <strong id="kpiRecoveryRate" class="text-2xl font-black text-teal-800"><?= (float)($initMetrics['recovery_rate'] ?? 0) ?>%</strong>
             <span class="text-[11px] text-teal-700/80 font-semibold block mt-1">টিম রিকভার্ড ভ্যালু ট্র্যাকিং</span>
         </div>
     </div>
@@ -78,7 +85,7 @@ AbandonedCartService::ensureSchema($pdo);
             <span class="text-[11px] text-slate-400">যেকোনো কর্মীর চিপে ক্লিক করে তার টাস্ক ফিল্টার করুন</span>
         </div>
         <div id="empStatsStrip" class="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
-            <span class="text-slate-400">লোড হচ্ছে...</span>
+            <?= abandoned_ssr_emp_chips($initEmpStats) ?>
         </div>
     </div>
 
@@ -127,13 +134,13 @@ AbandonedCartService::ensureSchema($pdo);
                 <button type="button" onclick="AbandonedCartsManager.selectFirstN(-1)" class="px-2.5 py-1 rounded-lg bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200 font-extrabold transition">লোডকৃত সব</button>
                 <button type="button" onclick="AbandonedCartsManager.clearSelection()" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-500 border border-slate-200 font-bold transition">ক্লিয়ার</button>
             </div>
-            <span id="loadedCountLabel" class="text-slate-400 font-semibold"></span>
+            <span id="loadedCountLabel" class="text-slate-400 font-semibold">দেখাচ্ছে: <?= count($initCarts) ?> টি</span>
         </div>
     </div>
 
     <!-- Dual-View: Native Mobile Cards (< md) + Desktop Table (>= md) -->
     <div id="cartsCardsContainer" class="block md:hidden space-y-3">
-        <div class="p-8 text-center text-slate-400 text-xs bg-white rounded-2xl border border-slate-200 shadow-2xs">কার্ট তালিকা লোড হচ্ছে...</div>
+        <?= abandoned_ssr_mobile_cards($initCarts) ?>
     </div>
 
     <div class="hidden md:block bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
@@ -152,7 +159,7 @@ AbandonedCartService::ensureSchema($pdo);
                     </tr>
                 </thead>
                 <tbody id="cartsTableBody" class="divide-y divide-slate-100">
-                    <tr><td colspan="8" class="p-8 text-center text-slate-400 text-xs">কার্ট তালিকা লোড হচ্ছে...</td></tr>
+                    <?= abandoned_ssr_table_rows($initCarts) ?>
                 </tbody>
             </table>
         </div>
@@ -210,6 +217,13 @@ AbandonedCartService::ensureSchema($pdo);
     </div>
 </div>
 
+<script>
+window.__ABANDONED_BOOT__ = <?= json_encode([
+    'metrics'        => $initMetrics,
+    'employee_stats' => $initEmpStats,
+    'carts'          => $initCarts,
+], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;
+</script>
 <script src="../assets/js/abandoned_carts_renderer.js?v=<?= filemtime(__DIR__ . '/../assets/js/abandoned_carts_renderer.js') ?: time() ?>"></script>
 <script src="../assets/js/abandoned_carts_manager.js?v=<?= filemtime(__DIR__ . '/../assets/js/abandoned_carts_manager.js') ?: time() ?>"></script>
 

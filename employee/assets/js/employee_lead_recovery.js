@@ -19,12 +19,20 @@ const LeadRecoveryDesk = (() => {
         auto_ordered: '✅ অটো অর্ডার'
     };
 
-    async function load() {
+    async function load(forceLive = false) {
         const container = document.getElementById('leadsListContainer');
-        container.innerHTML = '<div class="p-8 text-center text-gray-400 text-xs bg-white dark:bg-slate-900 rounded-2xl border border-gray-200 dark:border-slate-800"><i class="fas fa-spinner fa-spin mr-2"></i>ডাটা লোড হচ্ছে...</div>';
+        if (!forceLive && window.__EMP_RECOVERY_BOOT__) {
+            const b = window.__EMP_RECOVERY_BOOT__;
+            window.__EMP_RECOVERY_BOOT__ = null;
+            leadsCache = Array.isArray(b.carts) ? b.carts : [];
+            updateCounts(b.counts);
+            render();
+            return;
+        }
         try {
             const res = await fetch('ajax_lead_recovery.php', {
                 method: 'POST',
+                credentials: 'same-origin',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ action: 'list', status: currentTab, search: searchQuery, limit: 200 })
             });
@@ -193,6 +201,10 @@ const LeadRecoveryDesk = (() => {
         searchDebounce = setTimeout(() => { searchQuery = val.trim(); load(); }, 300);
     }
 
-    document.addEventListener('DOMContentLoaded', load);
-    return { load, setFilter, onSearch, markContacted, logOutcome, convert };
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => load(false));
+    } else {
+        load(false);
+    }
+    return { load: () => load(true), setFilter, onSearch, markContacted, logOutcome, convert };
 })();

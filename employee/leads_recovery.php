@@ -29,6 +29,7 @@ require_once __DIR__ . '/includes/services/employee_lead_recovery_service.php';
 $service = new EmployeeLeadRecoveryService($pdo, $employeeId);
 $assignedPages = $service->getAssignedPages();
 $counts = $service->getCounts();
+$initLeads = $service->getAbandonedCarts('all', '', 100);
 ?>
 <!DOCTYPE html>
 <html lang="bn">
@@ -115,12 +116,16 @@ $counts = $service->getCounts();
             </div>
 
             <!-- Leads Cards Container -->
-            <div id="leadsListContainer" class="space-y-3">
-                <div class="p-8 text-center text-gray-400 text-xs bg-white dark:bg-slate-900 rounded-2xl border border-gray-200 dark:border-slate-800">লিড তালিকা লোড হচ্ছে...</div>
-            </div>
+            <div id="leadsListContainer" class="space-y-3"></div>
         </main>
     </div>
 
+    <script>
+    window.__EMP_RECOVERY_BOOT__ = <?= json_encode([
+        'counts' => $counts,
+        'carts'  => $initLeads,
+    ], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;
+    </script>
     <script src="assets/js/employee_lead_recovery.js?v=<?= (string)(file_exists(__DIR__ . '/assets/js/employee_lead_recovery.js') ? filemtime(__DIR__ . '/assets/js/employee_lead_recovery.js') : time()) ?>"></script>
 </body>
 </html>

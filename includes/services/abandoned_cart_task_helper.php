@@ -171,6 +171,35 @@ class AbandonedCartTaskHelper
         return ['success' => true, 'updated' => $totalUpdated, 'message' => "{$totalUpdated}টি রিকভারি টাস্ক " . count($eIds) . " জন কর্মীর মধ্যে সমানভাবে ভাগ করে দেওয়া হয়েছে!"];
     }
 
+    public static function formatTimeAgo(?string $datetime): string
+    {
+        if (!$datetime) return 'এইমাত্র';
+        $time = strtotime($datetime) ?: time();
+        $diff = max(0, time() - $time);
+        if ($diff < 60) return 'এইমাত্র';
+        if ($diff < 3600) return floor($diff / 60) . ' মিনিট আগে';
+        if ($diff < 86400) return floor($diff / 3600) . ' ঘণ্টা আগে';
+        return floor($diff / 86400) . ' দিন আগে';
+    }
+
+    public static function enrichCartsForUi(array $carts): array
+    {
+        foreach ($carts as &$c) {
+            $rawPhone = preg_replace('/\D+/', '', (string)($c['customer_phone'] ?? ''));
+            $waPhone = str_starts_with($rawPhone, '880') ? $rawPhone : (str_starts_with($rawPhone, '0') ? ('88' . $rawPhone) : ('880' . $rawPhone));
+            $pitch = AbandonedCartService::buildRecoveryPitch($c);
+            $c['wa_url'] = "https://wa.me/{$waPhone}?text=" . rawurlencode($pitch);
+            $c['pitch_text'] = $pitch;
+            $c['time_ago'] = self::formatTimeAgo($c['updated_at'] ?? null);
+            $c['clean_phone'] = $rawPhone;
+            if (!empty($c['source_url']) && strlen((string)$c['source_url']) > 120) {
+                $c['source_url'] = strtok((string)$c['source_url'], '?') ?: substr((string)$c['source_url'], 0, 120);
+            }
+        }
+        unset($c);
+        return $carts;
+    }
+
     public static function getEmployeeTaskStats(PDO $pdo, int $tenantId): array
     {
         $tCond = AbandonedCartService::getTenantClause('ac', $tenantId);

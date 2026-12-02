@@ -50,17 +50,9 @@ try {
                 'assign_filter' => trim((string)($payload['assign_filter'] ?? 'all')),
             ];
 
-            $carts = AbandonedCartService::getAbandonedCarts($pdo, $status, $search, $limit, (int)$activeTenantId, $extra);
-
-            foreach ($carts as &$c) {
-                $rawPhone = preg_replace('/\D+/', '', (string)$c['customer_phone']);
-                $waPhone = str_starts_with($rawPhone, '880') ? $rawPhone : (str_starts_with($rawPhone, '0') ? ('88' . $rawPhone) : ('880' . $rawPhone));
-                $pitch = AbandonedCartService::buildRecoveryPitch($c);
-                $c['wa_url'] = "https://wa.me/{$waPhone}?text=" . rawurlencode($pitch);
-                $c['pitch_text'] = $pitch;
-                $c['time_ago'] = timeAgo($c['updated_at']);
-            }
-            unset($c);
+            $carts = AbandonedCartTaskHelper::enrichCartsForUi(
+                AbandonedCartService::getAbandonedCarts($pdo, $status, $search, $limit, (int)$activeTenantId, $extra)
+            );
 
             echo json_encode(['success' => true, 'carts' => $carts], JSON_UNESCAPED_UNICODE);
             break;
