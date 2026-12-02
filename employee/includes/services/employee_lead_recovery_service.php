@@ -194,8 +194,10 @@ class EmployeeLeadRecoveryService
                 $params['st'] = $status;
             }
             if ($search !== '') {
-                $sql .= " AND (`customer_name` LIKE :q OR `customer_phone` LIKE :q OR `product_name` LIKE :q)";
-                $params['q'] = "%{$search}%";
+                $sql .= " AND (`customer_name` LIKE :q1 OR `customer_phone` LIKE :q2 OR `product_name` LIKE :q3)";
+                $params['q1'] = "%{$search}%";
+                $params['q2'] = "%{$search}%";
+                $params['q3'] = "%{$search}%";
             }
             $limitSafe = min(500, max(10, $limit));
             $sql .= " ORDER BY CASE WHEN `assigned_employee_id` = " . (int)$this->employeeId . " THEN 0 ELSE 1 END ASC, `updated_at` DESC LIMIT {$limitSafe}";
