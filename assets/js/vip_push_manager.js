@@ -111,8 +111,8 @@
           return this.currentSubscription;
         }
       } catch (err) {
-        console.error('[VipPushManager] Subscribe error:', err);
         if (interactive) {
+          console.error('[VipPushManager] Subscribe error:', err);
           alert('Could not subscribe to OS Push: ' + err.message);
         }
       }

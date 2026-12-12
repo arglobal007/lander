@@ -95,7 +95,7 @@ if ($scopedEmpId > 0) {
             }
             $activeEmpId = $scopedEmpId;
             ?>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
                 <div>
                     <label for="adminMoBranch" class="block font-bold text-gray-700 mb-1">
                         <i class="fa-solid fa-warehouse text-amber-600 mr-1"></i>শাখা / ওয়্যারহাউস

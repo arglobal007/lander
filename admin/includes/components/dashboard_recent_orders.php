@@ -107,14 +107,14 @@ foreach ($recentOrders as $ro) {
         <table class="w-full text-left text-[11px]">
             <thead class="uppercase tracking-wider border-b border-slate-200/80 bg-slate-50 text-slate-500 font-bold text-[10px]">
                 <tr>
-                    <th class="px-2 py-2.5">অর্ডার ও সময়</th>
-                    <th class="px-2 py-2.5">গ্রাহক ও জেলা</th>
-                    <th class="px-2 py-2.5">প্রোডাক্ট</th>
-                    <th class="px-2 py-2.5">টাকা ও পেমেন্ট</th>
-                    <th class="px-2 py-2.5">স্ট্যাটাস</th>
-                    <th class="px-2 py-2.5">কুরিয়ার ও ট্র্যাকিং</th>
-                    <th class="px-2 py-2.5">দায়িত্বপ্রাপ্ত</th>
-                    <th class="px-2 py-2.5 text-right">অ্যাকশন</th>
+                    <th class="px-1.5 py-2">অর্ডার ও সময়</th>
+                    <th class="px-1.5 py-2">গ্রাহক ও জেলা</th>
+                    <th class="px-1.5 py-2">প্রোডাক্ট</th>
+                    <th class="px-1.5 py-2">টাকা ও পেমেন্ট</th>
+                    <th class="px-1.5 py-2">স্ট্যাটাস</th>
+                    <th class="px-1.5 py-2">কুরিয়ার ও ট্র্যাকিং</th>
+                    <th class="px-1.5 py-2">দায়িত্বপ্রাপ্ত</th>
+                    <th class="px-1.5 py-2 text-right">অ্যাকশন</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 font-semibold" id="dash-orders-tbody">
@@ -149,9 +149,15 @@ function filterDashOrders(filter, btn) {
     document.querySelectorAll('.dash-order-tab').forEach(b => {
         b.classList.remove('bg-orange-600', 'text-white', 'border-orange-600', 'shadow-xs');
         b.classList.add('bg-white', 'text-slate-600', 'border-slate-200');
+        b.style.backgroundColor = '';
+        b.style.color = '';
+        b.style.borderColor = '';
     });
     btn.classList.add('bg-orange-600', 'text-white', 'border-orange-600', 'shadow-xs');
     btn.classList.remove('bg-white', 'text-slate-600', 'border-slate-200');
+    btn.style.backgroundColor = '#ea580c';
+    btn.style.color = '#ffffff';
+    btn.style.borderColor = '#ea580c';
 
     applyDashOrderFilters();
 }

@@ -154,7 +154,7 @@
                                 <input type="checkbox" value="${order.id}" aria-label="অর্ডার #${order.id} নির্বাচন করুন" class="order-select rounded border-slate-300 text-orange-600 focus:ring-orange-500 shrink-0" ${state.selected?.has(String(order.id)) ? 'checked' : ''}>
                                 <span class="sr-only">অর্ডার #${order.id} নির্বাচন</span>
                             </label>
-                            <span class="font-black text-xs text-slate-900 font-mono tracking-tight bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">
+                            <span class="font-black text-xs text-slate-900 font-mono tracking-tight bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200 whitespace-nowrap shrink-0">
                                 ${order.order_number || '#' + order.id}
                             </span>
                             <button type="button" data-action="copy_order" class="w-6 h-6 rounded bg-slate-100 hover:bg-orange-50 text-slate-500 hover:text-orange-600 flex items-center justify-center transition active:scale-90 cursor-pointer" title="সম্পূর্ণ অর্ডার কপি">
@@ -190,10 +190,10 @@
                         </div>
                         ${cleanPhone ? `
                         <div class="flex items-center gap-1.5 shrink-0">
-                            <a href="tel:${cleanPhone}" class="w-8 h-8 rounded-full bg-emerald-50 text-emerald-600 hover:bg-emerald-600 hover:text-white border border-emerald-200 flex items-center justify-center text-xs active:scale-95 transition shadow-2xs" title="সরাসরি কল">
+                            <a href="tel:${cleanPhone}" class="w-9 h-9 rounded-full bg-emerald-50 text-emerald-600 hover:bg-emerald-600 hover:text-white border border-emerald-200 flex items-center justify-center text-xs active:scale-95 transition shadow-2xs" title="সরাসরি কল">
                                 <i class="fa-solid fa-phone"></i>
                             </a>
-                            <a href="${waUrl}" target="_blank" class="w-8 h-8 rounded-full bg-emerald-50 text-[#25D366] hover:bg-[#25D366] hover:text-white border border-emerald-200 flex items-center justify-center text-sm active:scale-95 transition shadow-2xs" title="WhatsApp কনফার্মেশন পাঠান">
+                            <a href="${waUrl}" target="_blank" class="w-9 h-9 rounded-full bg-emerald-50 text-[#25D366] hover:bg-[#25D366] hover:text-white border border-emerald-200 flex items-center justify-center text-sm active:scale-95 transition shadow-2xs" title="WhatsApp কনফার্মেশন পাঠান">
                                 <i class="fa-brands fa-whatsapp"></i>
                             </a>
                         </div>` : ''}
@@ -210,25 +210,23 @@
                         </div>
                     </div>
 
-                    <!-- 4. Single-Row Unified Action Bar (No Bloat!) -->
-                    <div class="flex items-center justify-between gap-1.5 pt-1 border-t border-slate-100">
-                        <div class="flex items-center gap-1.5 min-w-0 flex-1 overflow-x-auto">
-                            <button type="button" data-action="copy_order" class="h-7 px-2.5 rounded-lg border border-indigo-300 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-extrabold flex items-center gap-1 active:scale-95 transition cursor-pointer shrink-0 shadow-2xs" title="১-ক্লিক সম্পূর্ণ কপি">
+                    <!-- 4. Wrap-Safe Unified Action Bar -->
+                    <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1.5 border-t border-slate-100">
+                        <div class="flex flex-wrap items-center gap-1.5 min-w-0 flex-1">
+                            <button type="button" data-action="copy_order" class="min-h-[36px] px-2.5 rounded-lg border border-indigo-300 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-extrabold flex items-center gap-1 active:scale-95 transition cursor-pointer shrink-0 shadow-2xs" title="১-ক্লিক সম্পূর্ণ কপি">
                                 <i class="fa-solid fa-copy text-[10px]"></i> <span>কপি</span>
                             </button>
                             ${courierActionHtml}
-                            <button type="button" data-action="edit" data-order-id="${order.id}" class="h-7 px-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-bold flex items-center gap-1 active:scale-95 transition cursor-pointer" title="এডিট">
+                            <button type="button" data-action="edit" data-order-id="${order.id}" class="min-h-[36px] px-2.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-bold flex items-center gap-1 active:scale-95 transition cursor-pointer" title="এডিট">
                                 <i class="fa-solid fa-pen-to-square text-slate-500 text-[10px]"></i> <span>এডিট</span>
                             </button>
-                            <button type="button" data-action="view" data-order-id="${order.id}" class="h-7 px-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-bold flex items-center gap-1 active:scale-95 transition cursor-pointer" title="ভিউ">
+                            <button type="button" data-action="view" data-order-id="${order.id}" class="min-h-[36px] px-2.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-bold flex items-center gap-1 active:scale-95 transition cursor-pointer" title="ভিউ">
                                 <i class="fa-solid fa-eye text-slate-500 text-[10px]"></i> <span>ভিউ</span>
                             </button>
-                        </div>
-                        <div class="flex items-center gap-1 shrink-0">
-                            <a href="invoice.php?id=${order.id}" target="_blank" class="h-7 px-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-[11px] font-bold flex items-center gap-1 active:scale-95 transition cursor-pointer" title="মেমো">
-                                <i class="fa-solid fa-receipt text-[10px]"></i>
+                            <a href="invoice.php?id=${order.id}" target="_blank" class="min-h-[36px] shrink-0 px-2.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-bold flex items-center justify-center gap-1 active:scale-95 transition cursor-pointer" title="মেমো">
+                                <i class="fa-solid fa-receipt text-[10px]"></i> <span>মেমো</span>
                             </a>
-                            <button type="button" data-action="delete" data-order-id="${order.id}" class="h-7 w-7 rounded-lg hover:bg-rose-50 text-slate-400 hover:text-rose-600 flex items-center justify-center transition active:scale-95 cursor-pointer" title="ডিলিট">
+                            <button type="button" data-action="delete" data-order-id="${order.id}" class="min-h-[36px] min-w-[36px] shrink-0 rounded-lg border border-rose-200 bg-rose-50/50 hover:bg-rose-100 text-rose-500 hover:text-rose-700 flex items-center justify-center transition active:scale-95 cursor-pointer" title="ডিলিট">
                                 <i class="fa-solid fa-trash text-[10px]"></i>
                             </button>
                         </div>

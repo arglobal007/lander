@@ -82,7 +82,7 @@ $searchStr = strtolower($orderCode . ' ' . (string)($order['customer_name'] ?? '
     <td class="px-2 py-2 whitespace-nowrap">
         <div class="flex items-center gap-1.5">
             <a href="orders.php?search=<?= urlencode((string)$orderCode) ?>" class="font-mono font-black text-slate-900 hover:text-orange-600 transition block">
-                #<?= htmlspecialchars((string)$orderCode) ?>
+                #<?= htmlspecialchars(ltrim((string)$orderCode, '#')) ?>
             </a>
             <button type="button" onclick="window.copyToClipboard('<?= $orderCode ?>', this, event);" class="text-slate-400 hover:text-orange-600 transition text-[10px]" title="অর্ডার কোড কপি">
                 <i class="fa-regular fa-copy"></i>
