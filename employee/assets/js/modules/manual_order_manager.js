@@ -38,6 +38,8 @@ function openManualOrderModal(focusAi = false) {
     // Restore persistent default Branch, Landing Page and FB Page
     const bEl = document.getElementById('moBranch'), savedBranch = localStorage.getItem('kb_emp_default_branch');
     if (bEl && savedBranch && bEl.querySelector('option[value="' + savedBranch + '"]')) bEl.value = savedBranch;
+    const psEl = document.getElementById('moPathaoStore'), savedPs = localStorage.getItem('kb_emp_default_pathao_store');
+    if (psEl && savedPs && psEl.querySelector('option[value="' + savedPs + '"]')) psEl.value = savedPs;
 
     const lpEl = document.getElementById('moLandingPage'), savedLp = localStorage.getItem('kb_emp_default_lp');
     if (lpEl && savedLp && lpEl.querySelector('option[value="' + savedLp + '"]')) lpEl.value = savedLp;
@@ -52,6 +54,7 @@ function openManualOrderModal(focusAi = false) {
     }
     const banner = document.getElementById('moTrustBanner'); if (banner) { banner.innerHTML = ''; banner.classList.add('hidden'); }
     window._lastMoCheckedPhone = '';
+    window._moShopHistory = null;
     const container = document.getElementById('moProductRows');
     if (container) { container.innerHTML = ''; addManualProductRow(); }
     recalcManualOrderTotal();
@@ -233,6 +236,11 @@ function submitManualOrder() {
     });
     if (items.length === 0) return notify('অন্তত ১টি পণ্য নির্বাচন করুন', 'error');
 
+    if (typeof window.buildDuplicateConfirmMessage === 'function') {
+        const warnMsg = window.buildDuplicateConfirmMessage(window._moShopHistory);
+        if (warnMsg && !window.confirm(warnMsg)) return;
+    }
+
     const csrf = document.querySelector('meta[name="csrf-token"]')?.content || (window.csrfToken || '');
     const getVal = id => document.getElementById(id)?.value?.trim() || '';
     const payload = {
@@ -240,6 +248,7 @@ function submitManualOrder() {
         district: getVal('moDistrict'), thana: getVal('moThana'),
         landing_page_id: Number(getVal('moLandingPage') || 0), fb_page_id: Number(getVal('moFbPage') || 0),
         branch_id: Number(getVal('moBranch') || 0),
+        courier_store_id: Number(getVal('moPathaoStore') || 0),
         push_courier: Boolean(document.getElementById('moPushCourier')?.checked),
         courier_provider: getVal('moCourierProvider') || 'pathao',
         status: getVal('moStatus') || 'processing', size: getVal('moSize'), color: getVal('moColor'),
@@ -279,16 +288,11 @@ function submitManualOrder() {
     };
     sendOrder(csrf);
 }
-
 document.getElementById('manualOrderModal')?.addEventListener('click', e => { if (e.target.id === 'manualOrderModal') closeManualOrderModal(); });
-window.addManualOrderCustomItemRow = addManualOrderCustomItemRow;
-window.addManualProductRow = addManualProductRow;
-window.onManualTotalInput = onManualTotalInput;
+Object.assign(window, { addManualOrderCustomItemRow, addManualProductRow, onManualTotalInput });
 if (typeof window.onManualPhoneInput !== 'function') window.onManualPhoneInput = () => {};
-
 document.addEventListener('DOMContentLoaded', () => {
-    ['moBranch', 'moLandingPage', 'moFbPage'].forEach(id => {
-        const el = document.getElementById(id), key = 'kb_emp_default_' + id.replace('mo', '').toLowerCase();
-        if (el) el.addEventListener('change', () => { if (el.value) localStorage.setItem(key, el.value); });
-    });
+    ['moBranch', 'moLandingPage', 'moFbPage'].forEach(id => { const el = document.getElementById(id), key = 'kb_emp_default_' + id.replace('mo', '').toLowerCase(); if (el) el.addEventListener('change', () => { if (el.value) localStorage.setItem(key, el.value); }); });
+    const psEl = document.getElementById('moPathaoStore');
+    if (psEl) psEl.addEventListener('change', () => { const pinEl = document.getElementById('moPinPathaoStore'); if (!pinEl || pinEl.checked) localStorage.setItem('kb_emp_default_pathao_store', psEl.value || '0'); });
 });

@@ -5,7 +5,8 @@
  * @version 3.820.0
  */
 const CourierHub = (() => {
-    let activeTab = 'dispatch_queue', parcels = (Array.isArray(window.__INITIAL_COURIER_DATA__?.parcels) ? window.__INITIAL_COURIER_DATA__.parcels : []), logs = [], selectedIds = new Set(), debounceTimer = null, statusFilter = 'confirmed', dateFilter = '', startDate = '', endDate = '', rtoRiskFilter = false, cohortFilter = 'all', geoZoneFilter = 'all', limitCount = 2000, unprintedOnly = false;
+    let activeTab = 'dispatch_queue', parcels = (Array.isArray(window.__INITIAL_COURIER_DATA__?.parcels) ? window.__INITIAL_COURIER_DATA__.parcels : []), logs = [], selectedIds = new Set(), debounceTimer = null, statusFilter = 'confirmed', dateFilter = '', startDate = '', endDate = '', rtoRiskFilter = false, cohortFilter = 'all', geoZoneFilter = 'all', limitCount = 2000, unprintedOnly = false, currentPage = 1;
+    const pageSize = 50;
     const cache = new Map(), fmt = (n) => Number(n || 0).toLocaleString('en-IN'), esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const getCacheKey = (t, st, d, sD, eD, rto, prov, br, q, coh, geo, lim) => `${t}|${st}|${d}|${sD}|${eD}|${rto}|${prov}|${br}|${q}|${coh}|${geo}|${lim}`;
 
@@ -48,14 +49,19 @@ const CourierHub = (() => {
     }
 
     function switchTab(tab) {
-        activeTab = tab;
+        activeTab = tab; currentPage = 1;
         document.querySelectorAll('.hub-tab-btn').forEach((b) => {
             const match = b.getAttribute('data-tab') === tab;
-            b.className = match ? 'hub-tab-btn px-4 py-2 rounded-xl text-xs font-black transition bg-orange-600 text-white shadow-sm flex items-center gap-1.5' : 'hub-tab-btn px-4 py-2 rounded-xl text-xs font-bold transition bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1.5';
+            b.className = match ? 'hub-tab-btn shrink-0 px-4 py-2 rounded-xl text-xs font-black transition bg-orange-600 text-white shadow-sm flex items-center gap-1.5' : 'hub-tab-btn shrink-0 px-4 py-2 rounded-xl text-xs font-bold transition bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1.5';
         });
         const panelMap = { manual_entry: 'hub-manual-panel', tracking: 'hub-tracking-panel', api_tester: 'hub-tester-panel', ledger: 'hub-ledger-panel' };
         ['hub-parcels-panel', 'hub-actions-bar', 'hub-manual-panel', 'hub-tracking-panel', 'hub-tester-panel', 'hub-ledger-panel'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
-        if (panelMap[tab]) { document.getElementById(panelMap[tab])?.classList.remove('hidden'); }
+        const isQueue = !panelMap[tab];
+        document.getElementById('hub-queue-controls')?.classList.toggle('hidden', !isQueue);
+        document.getElementById('hub-filter-toolbar-wrap')?.classList.toggle('hidden', !isQueue);
+        document.getElementById('hub-telemetry-bar')?.classList.toggle('hidden', tab !== 'dispatch_queue');
+        document.getElementById('hub-status-pills')?.classList.toggle('hidden', tab !== 'dispatch_queue');
+        if (!isQueue) { document.getElementById(panelMap[tab])?.classList.remove('hidden'); if (tab === 'ledger' && !logs.length) reload(); }
         else {
             document.getElementById('hub-parcels-panel')?.classList.remove('hidden');
             document.getElementById('hub-actions-bar')?.classList.remove('hidden');
@@ -81,24 +87,22 @@ const CourierHub = (() => {
         Object.entries(map).forEach(([k, v]) => { const el = document.getElementById(`hub-telemetry-${k}`); if (el && v !== undefined) el.textContent = fmt(v); });
         [['hub-pill-new-count', s.new_count], ['hub-pill-today-count', s.today_count], ['hub-pill-ready-count', s.ready_count]].forEach(([id, val]) => { const el = document.getElementById(id); if (el && val !== undefined) el.textContent = fmt(val); });
     }
-    function renderTable() { const dl = getDisplayList(); if (window.CourierHubRenderer) CourierHubRenderer.renderTable(dl, selectedIds); }
+    function renderTable() {
+        const dl = getDisplayList(), totalPages = Math.max(1, Math.ceil(dl.length / pageSize));
+        if (currentPage > totalPages) currentPage = 1;
+        const pageSlice = dl.length > pageSize ? dl.slice((currentPage - 1) * pageSize, currentPage * pageSize) : dl;
+        if (window.CourierHubRenderer) { CourierHubRenderer.renderTable(pageSlice, selectedIds); CourierHubRenderer.renderPagination?.(dl.length, currentPage, pageSize); }
+    }
     function renderLogs() { if (window.CourierHubRenderer) CourierHubRenderer.renderLogs(logs); }
 
-    function toggleRow(id, checked) { checked ? selectedIds.add(Number(id)) : selectedIds.delete(Number(id)); updateSelectionSummary(); }
+    function toggleRow(id, checked) { checked ? selectedIds.add(Number(id)) : selectedIds.delete(Number(id)); document.querySelectorAll(`#hub-parcels-panel input[type="checkbox"][data-id="${Number(id)}"]`).forEach(cb => { cb.checked = Boolean(checked); }); updateSelectionSummary(); }
     function toggleAll(checked) {
-        const dl = getDisplayList();
-        if (checked) { (dl?.length ? dl.map(p => Number(p.id)) : Array.from(document.querySelectorAll('#hub-parcels-tbody input[type="checkbox"][name="hub_orders[]"]')).map(cb => Number(cb.dataset.id || cb.value))).forEach(id => id && selectedIds.add(id)); }
-        else { (dl?.length ? dl.map(p => Number(p.id)) : Array.from(document.querySelectorAll('#hub-parcels-tbody input[type="checkbox"][name="hub_orders[]"]')).map(cb => Number(cb.dataset.id || cb.value))).forEach(id => id && selectedIds.delete(id)); }
-        document.querySelectorAll('#hub-parcels-tbody input[type="checkbox"][name="hub_orders[]"]').forEach(cb => { cb.checked = selectedIds.has(Number(cb.dataset.id || cb.value)); });
-        const m = document.getElementById('hub-select-all'); if (m) m.checked = Boolean(checked);
-        updateSelectionSummary();
+        const dl = getDisplayList(), ids = dl?.length ? dl.map(p => Number(p.id)) : Array.from(document.querySelectorAll('#hub-parcels-tbody input[type="checkbox"][name="hub_orders[]"]')).map(cb => Number(cb.dataset.id || cb.value));
+        ids.forEach(id => { if (id) checked ? selectedIds.add(id) : selectedIds.delete(id); });
+        document.querySelectorAll('#hub-parcels-panel input[type="checkbox"][data-id]').forEach(cb => { cb.checked = selectedIds.has(Number(cb.dataset.id || cb.value)); });
+        const m = document.getElementById('hub-select-all'); if (m) m.checked = Boolean(checked); updateSelectionSummary();
     }
-    function clearSelection() {
-        selectedIds.clear();
-        document.querySelectorAll('#hub-parcels-tbody input[type="checkbox"][name="hub_orders[]"]').forEach(cb => cb.checked = false);
-        const m = document.getElementById('hub-select-all'); if (m) m.checked = false;
-        updateSelectionSummary();
-    }
+    function clearSelection() { selectedIds.clear(); document.querySelectorAll('#hub-parcels-panel input[type="checkbox"][data-id]').forEach(cb => cb.checked = false); const m = document.getElementById('hub-select-all'); if (m) m.checked = false; updateSelectionSummary(); }
     function selectZoneVisible(zone) {
         getDisplayList().forEach(p => {
             const a = (p.shipping_address || '').toLowerCase(), d = (p.geo_zone === 'dhaka') || a.includes('ঢাকা') || a.includes('dhaka');
@@ -163,9 +167,9 @@ const CourierHub = (() => {
     }
     function toggleRtoRiskFilter() {
         rtoRiskFilter = !rtoRiskFilter;
-        if (rtoRiskFilter && activeTab !== 'in_transit') switchTab('in_transit');
         const btn = document.getElementById('hub-rto-risk-btn');
         if (btn) btn.className = rtoRiskFilter ? 'px-2.5 py-1 rounded-lg text-xs font-black transition bg-rose-600 text-white shadow-xs flex items-center gap-1 ring-2 ring-rose-400' : 'px-2.5 py-1 rounded-lg text-xs font-black transition bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 shadow-2xs flex items-center gap-1';
+        if (rtoRiskFilter && activeTab !== 'in_transit') return switchTab('in_transit');
         reload();
     }
 
@@ -196,13 +200,13 @@ const CourierHub = (() => {
     }
 
     async function attachCid(orderId) {
-        const inp = document.getElementById(`cid-in-${orderId}`); const cid = inp ? inp.value.trim() : '';
+        const cid = (document.getElementById(`cid-mob-in-${orderId}`)?.value || document.getElementById(`cid-in-${orderId}`)?.value || '').trim();
         if (!cid) return alert('Consignment ID লিখুন।');
-        const res = await fetch('api_courier_hub.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'attach_cid', order_id: orderId, consignment_id: cid, provider: 'steadfast' }) });
+        const prov = window.COURIER_HUB_PATHAO_ONLY ? 'pathao' : 'steadfast';
+        const res = await fetch('api_courier_hub.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'attach_cid', order_id: orderId, consignment_id: cid, provider: prov }) });
         const data = await res.json();
         if (data.success) { cache.clear(); window.OrderSyncBus?.broadcast('courier_pushed', { orderId, cid }); reload(true); } else { alert(data.message || 'ব্যর্থ হয়েছে'); }
     }
-
     async function syncSelectedStatus() {
         const ids = selectedIds.size ? Array.from(selectedIds) : parcels.map((p) => Number(p.id));
         if (!ids.length) return alert('সিঙ্ক করার জন্য কোনো পার্সেল নেই।');
@@ -210,7 +214,6 @@ const CourierHub = (() => {
         const data = await res.json();
         alert(data.message || 'সিঙ্ক সম্পন্ন'); cache.clear(); window.OrderSyncBus?.broadcast('courier_synced', { ids }); reload(true);
     }
-
     function confirmPathaoPush() {
         const storeId = Number(document.getElementById('hub-pathao-store')?.value || document.getElementById('hub-global-pathao-store')?.value || 0);
         CourierHubHelpers.closePathaoModal();
@@ -245,14 +248,13 @@ const CourierHub = (() => {
         } catch (err) { alert('অটো-রাউটে ত্রুটি: ' + err.message); }
     }
 
-    const getEffectiveList = () => {
-        const dl = getDisplayList();
-        return selectedIds.size ? dl.filter((p) => selectedIds.has(Number(p.id))) : dl;
-    };
+    const getEffectiveList = () => { const dl = getDisplayList(); return selectedIds.size ? dl.filter((p) => selectedIds.has(Number(p.id))) : dl; };
 
     function init() {
+        const qp = new URLSearchParams(window.location.search), qSearch = (qp.get('search') || '').trim(), qTab = (qp.get('tab') || '').trim();
+        if (qSearch) { const sEl = document.getElementById('hub-search-input'); if (sEl) sEl.value = qSearch; }
         const initData = window.__INITIAL_COURIER_DATA__;
-        if (initData && Array.isArray(initData.parcels) && initData.parcels.length) {
+        if (!qSearch && (!qTab || qTab === 'dispatch_queue') && initData && Array.isArray(initData.parcels) && initData.parcels.length) {
             parcels = initData.parcels;
             const initKey = getCacheKey('dispatch_queue', 'confirmed', '', '', '', false, 'all', '', '', 'all', 'all', 2000);
             cache.set(initKey, { parcels, logs: [], summary: initData.summary || {} });
@@ -260,7 +262,7 @@ const CourierHub = (() => {
             window.CourierHubQuickFilters?.sync(parcels);
             window.CourierHubBreakdown?.render('hub-breakdown-container', parcels, () => { renderTable(); updateSelectionSummary(); });
             renderTable(); renderLogs(); updateSelectionSummary();
-        } else { reload(); }
+        } else if (qTab && qTab !== 'dispatch_queue') { switchTab(qTab); } else { reload(true); }
         if (window.OrderSyncBus) window.OrderSyncBus.subscribe(() => { cache.clear(); debouncedReload(); });
         window.addEventListener('focus', () => { cache.clear(); reload(true); });
         setInterval(() => { if (selectedIds.size === 0 && !document.querySelector('.hub-booking-action[disabled]')) { cache.clear(); reload(true); } }, 45000);
@@ -280,13 +282,17 @@ const CourierHub = (() => {
             fetch('api_courier_hub.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'mark_printed', order_ids: ids }) }).catch(() => {});
             renderTable(); setTimeout(() => reload(true), 1400);
         },
-        exportPackingCsv: () => CourierHubHelpers.exportPackingCsv(getEffectiveList()), printPackingDocument: () => CourierHubHelpers.openPackingDocument(getEffectiveList()), shareStickerLink: () => CourierHubHelpers.shareStickerLink(getEffectiveList()), copyPackingSheet: () => CourierHubHelpers.copyPackingSheet(getEffectiveList()),
+        exportPackingCsv: () => CourierHubHelpers.exportPackingCsv(getEffectiveList()), exportLedgerCsv: () => CourierHubRenderer.exportLedgerCsv(logs), setPage: (p) => { currentPage = Math.max(1, Number(p) || 1); renderTable(); }, printPackingDocument: () => CourierHubHelpers.openPackingDocument(getEffectiveList()), shareStickerLink: () => CourierHubHelpers.shareStickerLink(getEffectiveList()), copyPackingSheet: () => CourierHubHelpers.copyPackingSheet(getEffectiveList()),
         runApiTest: (p) => CourierHubHelpers.runApiTest(p), trackSingleParcel: (e) => CourierHubHelpers.trackSingleParcel(e), submitManualEntry: (e) => CourierHubHelpers.submitManualEntry(e, () => { switchTab('in_transit'); reload(true); }),
         openPathaoModal: () => CourierHubHelpers.openPathaoModal(selectedIds, esc), closePathaoModal: () => CourierHubHelpers.closePathaoModal(), loadPathaoZones: (c) => CourierHubHelpers.loadPathaoZones(c, esc),
         sendDispatchMsg: (id) => { const p = parcels.find(item => Number(item.id) === Number(id)); if (p) CourierHubHelpers.sendCustomerDispatchWhatsApp(p); },
         healInvariants: async () => { if (!confirm('কুরিয়ার হাব অটো-হিলিং চালাতে চান?')) return; const res = await fetch('api_courier_hub.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'heal_invariants' }) }); const d = await res.json(); alert(d.message || (d.success ? 'হিলিং সম্পন্ন' : 'ব্যর্থ')); cache.clear(); reload(true); },
-        toggleOnHoldFilter: () => { if (activeTab !== 'in_transit') switchTab('in_transit'); statusFilter = 'on_hold'; reload(); },
+        toggleOnHoldFilter: () => {
+            const next = statusFilter !== 'on_hold'; statusFilter = next ? 'on_hold' : 'confirmed';
+            const btn = document.getElementById('hub-on-hold-btn');
+            if (btn) btn.className = next ? 'px-2.5 py-1 rounded-lg text-xs font-black transition bg-amber-600 text-white shadow-sm flex items-center gap-1 ring-2 ring-amber-400' : 'px-2.5 py-1 rounded-lg text-xs font-black transition bg-amber-50 text-amber-900 hover:bg-amber-100 border border-amber-300 shadow-2xs flex items-center gap-1';
+            if (next && activeTab !== 'in_transit') return switchTab('in_transit'); reload();
+        },
         reconcileCourier: () => CourierHubHelpers.reconcileCourier(() => { cache.clear(); reload(true); }), confirmPathaoPush
     };
-})();
-window.CourierHub = CourierHub;
+})(); window.CourierHub = CourierHub;

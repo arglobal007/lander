@@ -101,6 +101,8 @@
         if (dist === 'কক্সবাজার') ['কক্স বাজার', 'coxs bazar', 'cox bazar'].forEach(a => aliases.add(norm(a)));
         if (dist === 'চাঁদপুর') ['cadpur', 'chadpur', 'চাদপুর'].forEach(a => aliases.add(norm(a)));
         if (dist === 'পঞ্চগড়') ['পঞ্চগর', 'ponchogor'].forEach(a => aliases.add(norm(a)));
+        const _al = root.BDGeoAliases || null;
+        if (_al?.getAliasesForDistrict) { (_al.getAliasesForDistrict(dist) || []).forEach(a => aliases.add(norm(a))); }
         DISTRICT_ALIASES[dist] = aliases;
 
         for (let i = 1; i < list.length; i++) {
@@ -289,10 +291,7 @@
             bestThana = toCanonicalBnThana(bestThana, bestDist);
             if (!bestThana || norm(bestThana) === norm(bestDist)) bestThana = 'সদর';
             const distEn = DIST_TO_EN[bestDist] || bestDist, thanaEn = (bestThana === 'সদর') ? 'Sadar' : translit(bestThana);
-            return {
-                district: bestDist, thana: bestThana, district_en: distEn, thana_en: thanaEn,
-                delivery_zone: (bestDist === 'ঢাকা') ? 'inside' : 'outside', matched: Boolean(bestDist)
-            };
+            return { district: bestDist, thana: bestThana, district_en: distEn, thana_en: thanaEn, delivery_zone: (bestDist === 'ঢাকা') ? 'inside' : 'outside', matched: Boolean(bestDist) };
         },
         isDhaka: dist => dist === 'ঢাকা'
     };

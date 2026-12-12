@@ -97,14 +97,28 @@
             const targetScript = parsedTarget.pathname.split('/').pop() || 'index.php';
             const activeClasses = ['sidebar-active-item', 'bg-gradient-to-r', 'from-orange-500', 'via-orange-600', 'to-amber-500', 'text-white', 'font-bold', 'shadow-md', 'shadow-orange-500/25', 'border-l-4', 'border-amber-300', 'ring-1', 'ring-orange-400/40'];
             const inactiveClasses = ['border-l-4', 'border-transparent', 'text-slate-900', 'hover:text-orange-600', 'hover:bg-orange-50/70', 'hover:shadow-2xs'];
+            const iconBase = 'w-6.5 h-6.5 rounded-lg flex items-center justify-center text-xs shrink-0 shadow-xs ring-1 ring-black/5 group-hover:scale-110 transition-transform duration-150 ';
 
-            // 1. Reset all active states in sidebar
-            document.querySelectorAll('a.sidebar-active-item').forEach(el => {
-                el.classList.remove(...activeClasses);
-                el.classList.add(...inactiveClasses);
+            const setLinkActiveState = (el, active) => {
+                el.classList.remove(...(active ? inactiveClasses : activeClasses));
+                el.classList.add(...(active ? activeClasses : inactiveClasses));
+                const label = el.querySelector('span[data-i18n-nav]');
+                if (label) {
+                    label.classList.remove(...(active ? ['font-bold', 'text-slate-900', 'group-hover:text-orange-600'] : ['font-black', 'text-white', 'tracking-wide']));
+                    label.classList.add(...(active ? ['font-black', 'text-white', 'tracking-wide'] : ['font-bold', 'text-slate-900', 'group-hover:text-orange-600']));
+                }
                 const iconBox = el.querySelector('span.w-6\\.5');
-                if (iconBox) iconBox.className = 'w-6.5 h-6.5 rounded-lg flex items-center justify-center text-xs shrink-0 shadow-xs ring-1 ring-black/5 bg-slate-100 text-slate-500 border border-slate-200/60';
-            });
+                if (iconBox) {
+                    iconBox.className = iconBase + (active ? 'bg-white/25 text-white border border-white/40' : (iconBox.dataset.inactiveBox || 'bg-slate-100 text-slate-500 border border-slate-200/60'));
+                }
+                const badge = el.querySelector('span[data-inactive-badge]');
+                if (badge) {
+                    badge.className = 'px-2 py-0.5 text-[10px] font-black rounded-full shadow-xs shrink-0 ' + (active ? 'bg-white text-orange-600' : (badge.dataset.inactiveBadge || 'bg-orange-100 text-orange-700'));
+                }
+            };
+
+            // 1. Reset all active states in sidebar (desktop & mobile)
+            document.querySelectorAll('a.sidebar-active-item').forEach(el => setLinkActiveState(el, false));
 
             // 2. Identify candidate links matching current target script
             const candidates = Array.from(document.querySelectorAll('aside a[href], nav a[href]')).filter(el => {
@@ -114,26 +128,20 @@
             });
             if (!candidates.length) return;
 
-            // 3. Find single best matching link (exact query param precision)
-            let bestMatch = null;
-            for (const el of candidates) {
+            // 3. Find matching link(s) across desktop sidebar & mobile drawer (exact query param precision)
+            const exactMatches = candidates.filter(el => {
                 const linkUrl = new URL(el.getAttribute('href'), window.location.href);
                 let queryMatches = true, hasQuery = false;
                 for (const [key, val] of linkUrl.searchParams.entries()) {
                     hasQuery = true;
                     if (parsedTarget.searchParams.get(key) !== val) { queryMatches = false; break; }
                 }
-                if (hasQuery && queryMatches) { bestMatch = el; break; }
-            }
-            if (!bestMatch) {
-                bestMatch = candidates.find(el => (new URL(el.getAttribute('href'), window.location.href)).searchParams.size === 0) || candidates[0];
-            }
-            if (bestMatch) {
-                bestMatch.classList.remove(...inactiveClasses);
-                bestMatch.classList.add(...activeClasses);
-                const iconBox = bestMatch.querySelector('span.w-6\\.5');
-                if (iconBox) iconBox.className = 'w-6.5 h-6.5 rounded-lg flex items-center justify-center text-xs shrink-0 shadow-xs ring-1 ring-black/5 bg-white/25 text-white border border-white/40';
-            }
+                return hasQuery && queryMatches;
+            });
+            const matchesToActivate = exactMatches.length
+                ? exactMatches
+                : candidates.filter(el => (new URL(el.getAttribute('href'), window.location.href)).searchParams.size === 0);
+            (matchesToActivate.length ? matchesToActivate : [candidates[0]]).forEach(el => setLinkActiveState(el, true));
         } catch (_) {}
     }
 
@@ -147,6 +155,7 @@
             window.location.href = fullUrl;
             return;
         }
+        window.dispatchEvent(new CustomEvent('admin:close-mobile-drawer'));
 
         isNavigating = true;
         const cached = spaCache.get(fullUrl);
@@ -278,14 +287,9 @@
         });
 
         const initialUrl = cleanUrl(window.location.href);
-        if (initialUrl && document.querySelector('main')) {
-            spaCache.set(initialUrl, { html: document.documentElement.outerHTML, timestamp: Date.now() });
-        }
+        if (initialUrl && document.querySelector('main')) spaCache.set(initialUrl, { html: document.documentElement.outerHTML, timestamp: Date.now() });
     }
 
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', setupListeners);
-    } else {
-        setupListeners();
-    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setupListeners);
+    else setupListeners();
 })(window, document);

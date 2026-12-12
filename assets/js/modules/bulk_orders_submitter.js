@@ -93,13 +93,21 @@
         return executeChunkedSubmit(validRows, getBatchConfig, getWizardApi, clearMegaPaste);
     }
 
+    let _isSubmitting = false;
+
     async function executeChunkedSubmit(validRows, getBatchConfig, getWizardApi, clearMegaPaste) {
+        if (_isSubmitting) {
+            showWizardToast('⏳ ব্যাচ সাবমিশন ইতোমধ্যেই চলছে, অনুগ্রহ করে অপেক্ষা করুন...', 'warning');
+            return;
+        }
+        _isSubmitting = true;
         const btn = document.getElementById('megaSubmitBtn'), btnSave = document.getElementById('megaSaveOrdersBtn');
         const origSubmitHtml = btn ? btn.innerHTML : '', origSaveHtml = btnSave ? btnSave.innerHTML : '';
         if (btn) btn.disabled = true;
         if (btnSave) btnSave.disabled = true;
 
         const batchCfg = getBatchConfig();
+        const idempBase = 'BLK-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
         const isCourierPush = (batchCfg.default_status === 'push_courier' || batchCfg.status === 'push_courier');
         const CHUNK_SIZE = isCourierPush ? 25 : 50;
         const totalRows = validRows.length, chunks = [];
@@ -110,6 +118,7 @@
             courier_success: 0, courier_failed: 0, courier_errors: [], orders: []
         };
         const restoreButtons = () => {
+            _isSubmitting = false;
             if (btn) { btn.disabled = false; btn.innerHTML = origSubmitHtml; }
             if (btnSave) { btnSave.disabled = false; btnSave.innerHTML = origSaveHtml; }
         };
@@ -127,7 +136,7 @@
                 const res = await fetch(getWizardApi(), {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ action: 'import', rows: chunk, batch: batchCfg })
+                    body: JSON.stringify({ action: 'import', rows: chunk, batch: Object.assign({}, batchCfg, { chunk_key: idempBase + '-c' + cIdx }) })
                 });
                 const d = await res.json();
                 if (!d || !d.success) {
@@ -233,23 +242,13 @@
         modal.classList.remove('hidden');
     }
 
-    function closeBulkSuccessModal() {
-        document.getElementById('bulkDispatchSuccessModal')?.classList.add('hidden');
-    }
-
+    const closeBulkSuccessModal = () => document.getElementById('bulkDispatchSuccessModal')?.classList.add('hidden');
     function copySuccessOrdersWhatsApp() {
         const list = _lastSubmittedBatchData?.orders || [];
         if (!list.length) return showWizardToast('কোনো পার্সেল পাওয়া যায়নি!', 'error');
-        const lines = list.map((o, i) => {
-            const cid = o.consignment_id || o.tracking_code || 'বুকিং প্রক্রিয়াধীন';
-            return `📦 পার্সেল #${i + 1}\nনাম: ${o.customer_name || 'N/A'}\nমোবাইল: ${o.customer_phone || 'N/A'}\nঠিকানা: ${o.shipping_address || 'N/A'}\nপণ্য: ${o.product_title || o.items_summary || 'প্যাকেজ'}\nটাকা (COD): ৳${Number(o.amount || 0)}/-\n👉 কুরিয়ার কোড (CID): ${cid}`;
-        });
+        const lines = list.map((o, i) => `📦 পার্সেল #${i + 1}\nনাম: ${o.customer_name || 'N/A'}\nমোবাইল: ${o.customer_phone || 'N/A'}\nঠিকানা: ${o.shipping_address || 'N/A'}\nপণ্য: ${o.product_title || o.items_summary || 'প্যাকেজ'}\nটাকা (COD): ৳${Number(o.amount || 0)}/-\n👉 কুরিয়ার কোড (CID): ${o.consignment_id || o.tracking_code || 'বুকিং প্রক্রিয়াধীন'}`);
         const text = `📋 ডিসপ্যাচ পার্সেল তালিকা (মোট: ${list.length}টি)\n----------------------------\n` + lines.join('\n\n') + '\n----------------------------';
-        navigator.clipboard.writeText(text).then(() => {
-            showWizardToast(`✓ ${list.length}টি পার্সেলের কোডসহ তালিকা ক্লিপবোর্ডে কপি হয়েছে!`);
-        }).catch(() => {
-            showWizardToast('ক্লিপবোর্ডে কপি করতে সমস্যা হয়েছে।', 'error');
-        });
+        navigator.clipboard.writeText(text).then(() => showWizardToast(`✓ ${list.length}টি পার্সেলের কোডসহ তালিকা ক্লিপবোর্ডে কপি হয়েছে!`)).catch(() => showWizardToast('ক্লিপবোর্ডে কপি করতে সমস্যা হয়েছে।', 'error'));
     }
 
     function exportSuccessOrdersCsv() {
@@ -259,39 +258,15 @@
         const esc = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
         const rows = list.map((p, idx) => {
             const rawPhone = String(p.customer_phone || '').trim();
-            const formattedPhone = rawPhone.startsWith('0') ? `="${rawPhone}"` : rawPhone;
-            return [
-                idx + 1,
-                p.order_number || p.id,
-                p.customer_name || '',
-                formattedPhone,
-                p.shipping_address || '',
-                p.product_title || p.items_summary || 'প্যাকেজ',
-                Number(p.amount || 0),
-                (p.courier_provider || 'Steadfast').toUpperCase(),
-                p.consignment_id || p.tracking_code || ''
-            ].map(esc).join(',');
+            return [idx + 1, p.order_number || p.id, p.customer_name || '', rawPhone.startsWith('0') ? `="${rawPhone}"` : rawPhone, p.shipping_address || '', p.product_title || p.items_summary || 'প্যাকেজ', Number(p.amount || 0), (p.courier_provider || 'Steadfast').toUpperCase(), p.consignment_id || p.tracking_code || ''].map(esc).join(',');
         });
         const blob = new Blob(['\uFEFF' + [headers.map(esc).join(','), ...rows].join('\r\n')], { type: 'text/csv;charset=utf-8;' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        const batchCode = _lastSubmittedBatchData?.batch_code || ('BAT-' + Date.now());
-        a.download = `Packing_Manifest_${batchCode}_(${list.length}_orders).csv`;
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+        a.download = `Packing_Manifest_${_lastSubmittedBatchData?.batch_code || ('BAT-' + Date.now())}_(${list.length}_orders).csv`;
         document.body.appendChild(a); a.click(); document.body.removeChild(a);
         showWizardToast(`✓ ${list.length}টি পার্সেলের প্যাকার CSV ডাউনলোড হয়েছে!`);
     }
 
-    window.BulkOrdersSubmitter = {
-        showWizardToast,
-        playSuccessChime,
-        submitMegaBatch,
-        showPreSubmitModal,
-        closePreSubmitModal,
-        confirmPreSubmit,
-        showBulkSuccessModal,
-        closeBulkSuccessModal,
-        copySuccessOrdersWhatsApp,
-        exportSuccessOrdersCsv
-    };
+    window.BulkOrdersSubmitter = { showWizardToast, playSuccessChime, submitMegaBatch, showPreSubmitModal, closePreSubmitModal, confirmPreSubmit, showBulkSuccessModal, closeBulkSuccessModal, copySuccessOrdersWhatsApp, exportSuccessOrdersCsv };
     Object.assign(window, { showWizardToast, playSuccessChime, closeBulkSuccessModal, closePreSubmitModal, confirmPreSubmit });
 })(window);
