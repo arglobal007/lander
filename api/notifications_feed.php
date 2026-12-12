@@ -31,7 +31,8 @@ if ($admin !== null) {
     $role = 'partner';
     $employeeId = (int)$partnerUser['id'];
 } elseif (!empty($employeeData['id'])) {
-    $role = 'employee';
+    $reqPortal = strtolower(trim((string)($_GET['portal'] ?? '')));
+    $role = ($reqPortal === 'partner' || !empty($employeeData['is_partner'])) ? 'partner' : 'employee';
     $employeeId = (int)$employeeData['id'];
 } else {
     http_response_code(401);
@@ -40,6 +41,11 @@ if ($admin !== null) {
 }
 
 $tenantId = function_exists('baby_katha_current_tenant_id') ? baby_katha_current_tenant_id() : 1;
+if ($role === 'partner' && !empty($partnerUser['tenant_id'])) {
+    $tenantId = (int)$partnerUser['tenant_id'];
+} elseif ($role === 'employee' && !empty($employeeData['tenant_id'])) {
+    $tenantId = (int)$employeeData['tenant_id'];
+}
 
 if (session_status() === PHP_SESSION_ACTIVE) {
     session_write_close();

@@ -132,7 +132,8 @@
     if (isFetching) return;
     isFetching = true;
     try {
-      const res = await fetch('/api/notifications_feed.php?_t=' + Date.now(), { cache: 'no-store' });
+      const portalHint = path.includes('/partner') ? 'partner' : (path.includes('/admin') ? 'admin' : (path.includes('/superadmin') ? 'superadmin' : 'employee'));
+      const res = await fetch('/api/notifications_feed.php?portal=' + portalHint + '&_t=' + Date.now(), { cache: 'no-store' });
       if (!res.ok) return;
       const data = await res.json();
       if (data && data.ok) {

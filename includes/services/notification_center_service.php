@@ -20,14 +20,14 @@ final class NotificationCenterService
             'superadmin' => '/superadmin',
             default      => '/employee',
         };
-        $ordersBase = ($role === 'superadmin') ? '/admin/orders.php' : "{$portal}/orders.php";
+        $ordersBase = ($role === 'superadmin') ? '/superadmin/index.php' : "{$portal}/orders.php";
 
         // 1. Untouched / New Orders (Actionable Call Queue)
         try {
             $where = ['tenant_id = :tid', "status IN ('new', 'pending')"];
             $params = ['tid' => $tenantId];
             if ($employeeId !== null && in_array($role, ['employee', 'partner'], true)) {
-                $where[] = '(assigned_to = :eid OR assigned_to IS NULL OR assigned_to = 0)';
+                $where[] = '(assigned_employee_id = :eid OR assigned_employee_id IS NULL OR assigned_employee_id = 0)';
                 $params['eid'] = $employeeId;
             }
             $sql = 'SELECT id, order_number, customer_name, total_amount, order_date FROM orders WHERE '
