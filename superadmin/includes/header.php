@@ -74,8 +74,8 @@ $saAppVer = function_exists('baby_katha_app_version') ? baby_katha_app_version()
                     👑
                 </div>
                 <div class="min-w-0">
-                    <h1 class="text-xs sm:text-base font-extrabold tracking-wide text-white leading-tight truncate">SaaS Command Center</h1>
-                    <p class="text-[9px] sm:text-[10px] text-amber-300 font-bold uppercase tracking-wider truncate">Multi-Tenant Platform</p>
+                    <h1 class="text-xs sm:text-base font-extrabold tracking-wide text-white leading-tight truncate max-w-[145px] sm:max-w-none">SaaS Command Center</h1>
+                    <p class="hidden sm:block text-[10px] text-amber-300 font-bold uppercase tracking-wider truncate">Multi-Tenant Platform</p>
                 </div>
             </div>
         </div>
