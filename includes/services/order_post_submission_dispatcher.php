@@ -23,7 +23,7 @@ class OrderPostSubmissionDispatcher
                 PushNotificationService::dispatchNotification($pdo, [
                     'title' => 'নতুন অর্ডার আসলো! #' . $orderNumber,
                     'body' => ($checkoutData['customer_name'] ?? 'গ্রাহক') . ' (৳' . number_format((float)($checkoutData['total'] ?? 0), 0) . ') অর্ডার করেছেন।',
-                    'url' => '/employee/orders.php',
+                    'url' => '/employee/orders.php?search=' . rawurlencode($orderNumber),
                     'tag' => 'kb-new-order-' . $orderId,
                     'tenant_id' => $orderTenantId
                 ]);

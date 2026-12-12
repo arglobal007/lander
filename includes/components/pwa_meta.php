@@ -65,6 +65,7 @@ $isStaffPortal = (str_contains($reqScript, 'staff.php') || str_contains($reqUri,
 
 <!-- VIP Realtime Sound & Push Notification Engine -->
 <script src="/assets/js/vip_sound_notifications.js?v=<?= htmlspecialchars((string)$appBuildVer) ?>" defer></script>
+<script src="/assets/js/vip_notification_center.js?v=<?= htmlspecialchars((string)$appBuildVer) ?>" defer></script>
 <script src="/assets/js/modules/mobile_modal_backstack.js?v=<?= htmlspecialchars((string)$appBuildVer) ?>" defer></script>
 
 <!-- OS-Level Background Push Notification Manager (W3C WebPush + VAPID) -->

@@ -1,0 +1,126 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Unified Multi-Panel Notification Center Service
+ * Aggregates actionable alerts (new orders, courier return risks, abandoned carts, low stock)
+ * with role-aware deep-links so clicking any item opens the exact resolution screen.
+ * Strictly <= 160 lines (FAANG Rule 3 Compliant).
+ *
+ * @version 1.0.0
+ */
+final class NotificationCenterService
+{
+    public static function getFeed(PDO $pdo, int $tenantId, string $role, ?int $employeeId = null): array
+    {
+        $items = [];
+        $portal = match ($role) {
+            'admin'      => '/admin',
+            'partner'    => '/partner',
+            'superadmin' => '/superadmin',
+            default      => '/employee',
+        };
+        $ordersBase = ($role === 'superadmin') ? '/admin/orders.php' : "{$portal}/orders.php";
+
+        // 1. Untouched / New Orders (Actionable Call Queue)
+        try {
+            $where = ['tenant_id = :tid', "status IN ('new', 'pending')"];
+            $params = ['tid' => $tenantId];
+            if ($employeeId !== null && in_array($role, ['employee', 'partner'], true)) {
+                $where[] = '(assigned_to = :eid OR assigned_to IS NULL OR assigned_to = 0)';
+                $params['eid'] = $employeeId;
+            }
+            $sql = 'SELECT id, order_number, customer_name, total_amount, order_date FROM orders WHERE '
+                 . implode(' AND ', $where) . ' ORDER BY id DESC LIMIT 6';
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute($params);
+            foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
+                $ordNo = (string)($row['order_number'] ?: $row['id']);
+                $items[] = [
+                    'id'       => 'new_ord_' . (int)$row['id'],
+                    'category' => 'new_order',
+                    'severity' => 'amber',
+                    'icon'     => '🛍️',
+                    'title'    => "নতুন অর্ডার #{$ordNo} — ৳" . number_format((float)$row['total_amount']),
+                    'subtitle' => trim((string)$row['customer_name']) . ' • কল ও কনফার্ম বাকি',
+                    'time'     => (string)($row['order_date'] ?? ''),
+                    'url'      => $ordersBase . '?search=' . rawurlencode($ordNo),
+                ];
+            }
+        } catch (Throwable) {}
+
+        // 2. Courier Return Risk / Hold / 3rd Attempt Alerts
+        try {
+            $rtoSql = "SELECT id, order_number, customer_name, courier_status, courier_provider
+                       FROM orders
+                       WHERE tenant_id = :tid
+                         AND status IN ('shipped', 'in_transit', 'on_hold')
+                         AND (LOWER(COALESCE(courier_status,'')) REGEXP 'hold|return|attempt|fail|cancel')
+                       ORDER BY id DESC LIMIT 5";
+            $stmt = $pdo->prepare($rtoSql);
+            $stmt->execute(['tid' => $tenantId]);
+            $rtoTarget = match ($role) {
+                'admin'   => '/admin/rto_radar.php',
+                'partner' => '/partner/courier.php',
+                default   => '/employee/courier.php?tab=attempt_3',
+            };
+            foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
+                $ordNo = (string)($row['order_number'] ?: $row['id']);
+                $cStat = trim((string)($row['courier_status'] ?: 'Hold / Risk'));
+                $items[] = [
+                    'id'       => 'rto_' . (int)$row['id'],
+                    'category' => 'return_risk',
+                    'severity' => 'rose',
+                    'icon'     => '⚠️',
+                    'title'    => "রিটার্ন ঝুঁকি #{$ordNo} ({$cStat})",
+                    'subtitle' => trim((string)$row['customer_name']) . ' • দ্রুত ফলোআপ প্রয়োজন',
+                    'time'     => '',
+                    'url'      => ($role === 'admin' || $role === 'partner') ? "{$ordersBase}?search=" . rawurlencode($ordNo) : $rtoTarget,
+                ];
+            }
+        } catch (Throwable) {}
+
+        // 3. Abandoned Carts (Admin)
+        if ($role === 'admin') {
+            try {
+                $cnt = (int)$pdo->query("SELECT COUNT(*) FROM abandoned_carts WHERE tenant_id = {$tenantId} AND status = 'abandoned'")->fetchColumn();
+                if ($cnt > 0) {
+                    $items[] = [
+                        'id'       => 'abandoned_summary',
+                        'category' => 'abandoned_cart',
+                        'severity' => 'sky',
+                        'icon'     => '🛒',
+                        'title'    => "{$cnt}টি অসম্পূর্ণ কার্ট ড্রপ-অফ",
+                        'subtitle' => '১-ক্লিকে WhatsApp রিকভারি মেসেজ পাঠান',
+                        'time'     => 'লাইভ',
+                        'url'      => '/admin/abandoned_carts.php',
+                    ];
+                }
+            } catch (Throwable) {}
+
+            // 4. Critical Low Stock (Admin)
+            try {
+                $lowCnt = (int)$pdo->query("SELECT COUNT(*) FROM products WHERE tenant_id = {$tenantId} AND status = 'Active' AND stock_quantity <= 5")->fetchColumn();
+                if ($lowCnt > 0) {
+                    $items[] = [
+                        'id'       => 'low_stock_summary',
+                        'category' => 'low_stock',
+                        'severity' => 'rose',
+                        'icon'     => '📦',
+                        'title'    => "{$lowCnt}টি পণ্যের স্টক ক্রিটিক্যাল (≤৫)",
+                        'subtitle' => 'স্টক শেষ হওয়ার আগে রি-স্টক চেক করুন',
+                        'time'     => 'সতর্কতা',
+                        'url'      => '/admin/warehouse_radar.php?tier=critical',
+                    ];
+                }
+            } catch (Throwable) {}
+        }
+
+        return [
+            'ok'          => true,
+            'role'        => $role,
+            'total_count' => count($items),
+            'items'       => $items,
+        ];
+    }
+}

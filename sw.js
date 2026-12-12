@@ -167,17 +167,28 @@ self.addEventListener('push', (event) => {
   event.waitUntil(processPush());
 });
 
-// Notification Click Event: Focus or Open Target
+// Notification Click Event: Focus or Navigate to Exact Role-Aware Deep-Link Target
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const targetUrl = event.notification.data?.url || '/employee/orders.php';
+  const rawUrl = event.notification.data?.url || '/employee/orders.php';
 
   event.waitUntil(
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
       for (const client of clientList) {
-        if (client.url.includes(targetUrl) && 'focus' in client) return client.focus();
+        if (client.url.startsWith(self.location.origin) && 'focus' in client) {
+          let resolvedPath = rawUrl;
+          if (rawUrl.startsWith('/employee/orders.php')) {
+            if (client.url.includes('/admin')) resolvedPath = rawUrl.replace('/employee/orders.php', '/admin/orders.php');
+            else if (client.url.includes('/partner')) resolvedPath = rawUrl.replace('/employee/orders.php', '/partner/orders.php');
+          }
+          const targetUrl = new URL(resolvedPath, self.location.origin).href;
+          client.focus();
+          if ('navigate' in client) return client.navigate(targetUrl);
+          return client;
+        }
       }
-      if (clients.openWindow) return clients.openWindow(targetUrl);
+      const fallbackUrl = new URL(rawUrl, self.location.origin).href;
+      if (clients.openWindow) return clients.openWindow(fallbackUrl);
     })
   );
 });

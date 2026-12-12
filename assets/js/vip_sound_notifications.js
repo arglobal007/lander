@@ -77,13 +77,23 @@
     return String(str ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
 
+  function resolveOrderDeepLink(order) {
+    const p = (window.location.pathname || '').toLowerCase();
+    const q = encodeURIComponent(String(order?.order_number || order?.id || ''));
+    if (p.includes('/admin')) return `/admin/orders.php?search=${q}`;
+    if (p.includes('/partner')) return `/partner/orders.php?search=${q}`;
+    if (p.includes('/superadmin')) return `/superadmin/index.php`;
+    return `/employee/orders.php?search=${q}`;
+  }
+
   function showFloatingOrderBanner(order) {
     try {
       const bannerId = 'kb-vip-order-toast-' + Number(order.id || 0);
       if (document.getElementById(bannerId)) return;
+      const targetUrl = resolveOrderDeepLink(order);
       const toast = document.createElement('div');
       toast.id = bannerId;
-      toast.style.cssText = 'position:fixed;top:14px;right:14px;z-index:999999;background:#0f172a;color:#ffffff;padding:12px 16px;border-radius:16px;border:1px solid rgba(234,88,12,0.4);box-shadow:0 20px 35px -5px rgba(0,0,0,0.5),0 0 15px rgba(234,88,12,0.3);max-width:360px;width:calc(100vw - 28px);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;display:flex;align-items:center;gap:12px;transform:translateY(-20px);opacity:0;transition:all 0.35s cubic-bezier(0.16,1,0.3,1)';
+      toast.style.cssText = 'position:fixed;top:14px;right:14px;z-index:999999;background:#0f172a;color:#ffffff;padding:12px 16px;border-radius:16px;border:1px solid rgba(234,88,12,0.4);box-shadow:0 20px 35px -5px rgba(0,0,0,0.5),0 0 15px rgba(234,88,12,0.3);max-width:360px;width:calc(100vw - 28px);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;display:flex;align-items:center;gap:12px;cursor:pointer;transform:translateY(-20px);opacity:0;transition:all 0.35s cubic-bezier(0.16,1,0.3,1)';
       toast.innerHTML = `
         <div style="width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#ea580c,#c2410c);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">🔔</div>
         <div style="flex:1;min-width:0;">
@@ -94,9 +104,17 @@
           <div style="font-size:12px;font-weight:600;color:#e2e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;">
             ${escHtml(order.customer_name)} &bull; ${escHtml(order.customer_phone)}
           </div>
+          <div style="font-size:10px;color:#fb923c;font-weight:700;margin-top:2px;">অর্ডার দেখতে ক্লিক করুন →</div>
         </div>
-        <button type="button" onclick="this.closest('#${bannerId}').remove()" style="background:none;border:none;color:#94a3b8;font-size:16px;cursor:pointer;padding:4px;">&times;</button>
+        <button type="button" data-close="1" style="background:none;border:none;color:#94a3b8;font-size:16px;cursor:pointer;padding:4px;">&times;</button>
       `;
+      toast.addEventListener('click', (e) => {
+        if (e.target && e.target.closest && e.target.closest('[data-close="1"]')) {
+          toast.remove();
+          return;
+        }
+        window.location.href = targetUrl;
+      });
       document.body.appendChild(toast);
       requestAnimationFrame(() => { toast.style.transform = 'translateY(0)'; toast.style.opacity = '1'; });
       setTimeout(() => {
@@ -109,10 +127,16 @@
   function showNativeNotification(order) {
     try {
       if ('Notification' in window && Notification.permission === 'granted' && document.hidden) {
-        new Notification(`🎉 নতুন অর্ডার: ${order.order_number}`, {
+        const targetUrl = resolveOrderDeepLink(order);
+        const n = new Notification(`🎉 নতুন অর্ডার: ${order.order_number}`, {
           body: `${order.customer_name} (${order.customer_phone}) — ৳${order.total_amount}`,
           icon: '/favicon.svg', badge: '/favicon.svg', tag: 'kb-order-' + order.id
         });
+        n.onclick = () => {
+          try { window.focus(); } catch (_) {}
+          window.location.href = targetUrl;
+          n.close();
+        };
       }
     } catch {}
   }

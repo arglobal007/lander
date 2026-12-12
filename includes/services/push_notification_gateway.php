@@ -60,17 +60,27 @@ class PushNotificationGateway
     public static function sendWebPushRequest(string $endpoint, array $payload): bool
     {
         try {
+            require_once __DIR__ . '/vapid_jwt_helper.php';
+            $authHeader = VapidJwtHelper::buildAuthHeader($endpoint, self::KEYS_PATH);
+            $headers = ['TTL: 86400', 'Urgency: high'];
+            $body = '';
+
+            if ($authHeader !== null) {
+                // RFC 8292 tickle push: valid VAPID JWT wakes SW cleanly to fetch /api/latest_push.php
+                $headers[] = 'Authorization: ' . $authHeader;
+                $headers[] = 'Content-Length: 0';
+            } else {
+                $body = (string)json_encode($payload, JSON_UNESCAPED_UNICODE);
+                $headers[] = 'Content-Type: application/json';
+            }
+
             $ch = curl_init($endpoint);
             curl_setopt($ch, CURLOPT_POST, true);
-            curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload, JSON_UNESCAPED_UNICODE));
+            curl_setopt($ch, CURLOPT_POSTFIELDS, $body);
             curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
             curl_setopt($ch, CURLOPT_TIMEOUT, 6);
-            curl_setopt($ch, CURLOPT_HTTPHEADER, [
-                'TTL: 86400',
-                'Urgency: high',
-                'Content-Type: application/json',
-            ]);
-            $res = curl_exec($ch);
+            curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
+            curl_exec($ch);
             $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
             curl_close($ch);
 
