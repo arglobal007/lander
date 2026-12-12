@@ -88,8 +88,11 @@
       return;
     }
     isChecking = true;
-    fetch('/api_version.php?_t=' + Date.now(), { cache: 'no-store' })
-      .then(function (res) { return res.json(); })
+    const cached = window.__KB_LAST_VERSION_DATA;
+    const fetchPromise = (cached && cached.version)
+      ? Promise.resolve(cached)
+      : fetch('/api_version.php?_t=' + Date.now(), { cache: 'no-store' }).then(function (res) { return res.json(); });
+    fetchPromise
       .then(function (data) {
         isChecking = false;
         if (!data || !data.version) return;

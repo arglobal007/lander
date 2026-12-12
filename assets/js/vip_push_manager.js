@@ -175,9 +175,37 @@
 
   window.VipPushManager = VipPushManager;
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => VipPushManager.init());
-  } else {
+  function renderPushOptInBanner() {
+    const path = (window.location.pathname || '').toLowerCase();
+    const isOps = ['/admin', '/employee', '/partner'].some((p) => path.includes(p));
+    if (!isOps || !('Notification' in window) || Notification.permission !== 'default') return;
+    try { if (localStorage.getItem('kb_push_banner_dismissed') === '1') return; } catch (_) {}
+    if (document.getElementById('kb-push-optin-pill')) return;
+
+    const pill = document.createElement('div');
+    pill.id = 'kb-push-optin-pill';
+    pill.style.cssText = 'position:fixed;bottom:86px;left:14px;z-index:99980;display:flex;align-items:center;gap:8px;background:#0f172a;color:#fff;padding:8px 12px;border-radius:9999px;font-size:12px;font-weight:700;box-shadow:0 10px 25px rgba(15,23,42,.35);border:1px solid rgba(251,146,60,.45)';
+    pill.innerHTML = '<button type="button" id="kb-push-enable-btn" style="background:none;border:none;color:#fff;cursor:pointer;display:flex;align-items:center;gap:6px;font:inherit;padding:0"><span>🔔</span><span>লাইভ অর্ডার নোটিফিকেশন চালু করুন</span></button><button type="button" id="kb-push-dismiss-btn" aria-label="Close" style="background:rgba(255,255,255,.14);border:none;color:#cbd5e1;width:20px;height:20px;border-radius:9999px;cursor:pointer;line-height:1;font-size:12px">×</button>';
+    document.body.appendChild(pill);
+
+    pill.querySelector('#kb-push-enable-btn').addEventListener('click', async () => {
+      await VipPushManager.subscribe(true);
+      pill.remove();
+    });
+    pill.querySelector('#kb-push-dismiss-btn').addEventListener('click', () => {
+      try { localStorage.setItem('kb_push_banner_dismissed', '1'); } catch (_) {}
+      pill.remove();
+    });
+  }
+
+  const bootPush = () => {
     VipPushManager.init();
+    setTimeout(renderPushOptInBanner, 1200);
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootPush);
+  } else {
+    bootPush();
   }
 })(window, document);

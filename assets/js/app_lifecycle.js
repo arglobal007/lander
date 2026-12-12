@@ -132,39 +132,50 @@
     }
   }
 
+  let versionFetchPromise = null;
+
   window.checkKbAppFreshness = async function (force = false) {
     if (isUpdating) return;
     const now = Date.now();
     if (!force && (now - lastCheckTime < 10000)) return;
+    if (force === true && (now - lastCheckTime < 2500)) return;
     if (!force && document.hidden) return;
     if (typeof navigator !== 'undefined' && 'onLine' in navigator && !navigator.onLine) return;
+    if (versionFetchPromise) return versionFetchPromise;
     lastCheckTime = now;
 
-    try {
-      let clientVer = getCurrentClientVersion();
-      const res = await fetch('/api_version.php?v=' + encodeURIComponent(clientVer) + '&_t=' + now, {
-        cache: 'no-store', headers: { 'Cache-Control': 'no-cache, no-store', 'Pragma': 'no-cache' }
-      });
-      if (!res.ok) return;
-      const data = await res.json();
-      if (data && data.version) {
-        const serverVer = String(data.version).trim();
-        if (!clientVer) {
-          if (isOperationalWorkspace) {
-            handleUpdateDetected(serverVer);
+    versionFetchPromise = (async () => {
+      try {
+        let clientVer = getCurrentClientVersion();
+        const res = await fetch('/api_version.php?v=' + encodeURIComponent(clientVer) + '&_t=' + now, {
+          cache: 'no-store', headers: { 'Cache-Control': 'no-cache, no-store', 'Pragma': 'no-cache' }
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        window.__KB_LAST_VERSION_DATA = data;
+        if (data && data.version) {
+          const serverVer = String(data.version).trim();
+          if (!clientVer) {
+            if (isOperationalWorkspace) {
+              handleUpdateDetected(serverVer);
+              return;
+            }
+            try {
+              sessionStorage.setItem('kb_app_build_version', serverVer);
+              localStorage.setItem('kb_app_build_version', serverVer);
+            } catch (_) {}
             return;
           }
-          try {
-            sessionStorage.setItem('kb_app_build_version', serverVer);
-            localStorage.setItem('kb_app_build_version', serverVer);
-          } catch (_) {}
-          return;
+          if (serverVer && clientVer !== serverVer) {
+            handleUpdateDetected(serverVer);
+          }
         }
-        if (serverVer && clientVer !== serverVer) {
-          handleUpdateDetected(serverVer);
-        }
+      } catch (_) {}
+      finally {
+        versionFetchPromise = null;
       }
-    } catch (_) {}
+    })();
+    return versionFetchPromise;
   };
 
   window.checkAppFreshness = window.checkKbAppFreshness;

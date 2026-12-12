@@ -49,7 +49,7 @@ $buildCopyItems = static function(array $itemBadges, array $fallbackItems = []):
             <input type="hidden" name="status" value="<?= htmlspecialchars($filterStatus) ?>">
             <div class="relative w-full sm:w-64">
                 <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
-                <input type="text" name="search" value="<?= htmlspecialchars($searchVal) ?>" placeholder="নাম, ফোন বা ট্র্যাকিং..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-gray-800 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-orange-400 transition">
+                <input type="search" id="empLiveOrderSearch" name="search" aria-label="নাম, ফোন বা ট্র্যাকিং কোড দিয়ে অর্ডার খুঁজুন" value="<?= htmlspecialchars($searchVal) ?>" placeholder="নাম, ফোন বা ট্র্যাকিং..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-gray-800 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-orange-400 transition">
             </div>
             <button type="submit" class="px-3 py-1.5 rounded-xl bg-orange-600 text-white font-bold text-xs hover:bg-orange-700 transition">খুঁজুন</button>
             <?php if ($searchVal !== ''): ?><a href="<?= $buildTabUrl($filterStatus) ?>" class="p-1.5 rounded-xl text-gray-500 hover:text-gray-800 text-xs" title="রিসেট"><i class="fas fa-times"></i></a><?php endif; ?>
@@ -84,8 +84,16 @@ $buildCopyItems = static function(array $itemBadges, array $fallbackItems = []):
         <?php if (empty($liveOrders)): ?>
             <div class="p-12 text-center text-gray-400 dark:text-gray-500">
                 <i class="fas fa-boxes-stacked text-4xl mb-3 block opacity-30"></i>
-                <p class="text-sm font-semibold">কোনো অর্ডার পাওয়া যায়নি</p>
+                <p class="text-sm font-semibold text-gray-600 dark:text-gray-300">কোনো অর্ডার পাওয়া যায়নি</p>
                 <p class="text-xs mt-1 text-gray-400">ফিল্টার পরিবর্তন করে অথবা নতুন অর্ডার এন্ট্রি দিয়ে চেষ্টা করুন।</p>
+                <div class="mt-4 flex items-center justify-center gap-2">
+                    <button type="button" onclick="if(window.openNewOrderModal) openNewOrderModal();" class="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold shadow-xs cursor-pointer transition">
+                        <i class="fas fa-plus mr-1"></i> নতুন অর্ডার এন্ট্রি
+                    </button>
+                    <a href="dashboard.php?status=all" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold transition">
+                        সব অর্ডার দেখুন
+                    </a>
+                </div>
             </div>
         <?php else: ?>
             <table class="w-full text-left text-xs">
@@ -190,7 +198,7 @@ $buildCopyItems = static function(array $itemBadges, array $fallbackItems = []):
                             <?php if ($isCourierPushed): ?>
                                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border <?= $badge['class'] ?>"><i class="<?= $badge['icon'] ?> text-[11px]"></i><span><?= htmlspecialchars($badge['label']) ?></span></span>
                             <?php else: ?>
-                                <select onchange="handleStatusChange(<?= $oid ?>, this.value, this)" data-prev-status="<?= htmlspecialchars($normStatus) ?>" data-order-number="#<?= htmlspecialchars((string)$ord['order_number']) ?>" class="px-2 py-1 text-xs font-bold rounded-lg border cursor-pointer focus:outline-none focus:ring-2 focus:ring-orange-300 <?= $statusBadge ?> shadow-2xs">
+                                <select aria-label="অর্ডার স্ট্যাটাস পরিবর্তন" onchange="handleStatusChange(<?= $oid ?>, this.value, this)" data-prev-status="<?= htmlspecialchars($normStatus) ?>" data-order-number="#<?= htmlspecialchars((string)$ord['order_number']) ?>" class="px-2 py-1 text-xs font-bold rounded-lg border cursor-pointer focus:outline-none focus:ring-2 focus:ring-orange-300 <?= $statusBadge ?> shadow-2xs">
                                     <option value="new" <?= in_array($normStatus, ['new', 'pending'], true) ? 'selected' : '' ?>>নিউ অর্ডার</option>
                                     <option value="processing" <?= $normStatus === 'processing' ? 'selected' : '' ?>>কনফার্ম</option>
                                     <option value="on_hold" <?= $normStatus === 'on_hold' ? 'selected' : '' ?>>অন হোল্ড</option>

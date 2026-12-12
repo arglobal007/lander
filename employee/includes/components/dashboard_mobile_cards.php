@@ -13,9 +13,18 @@ declare(strict_types=1);
 ?>
 <div class="block lg:hidden space-y-3.5 mb-6" id="dashboardMobileCardContainer">
     <?php if (empty($liveOrders)): ?>
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-gray-200 dark:border-slate-800 p-8 text-center text-gray-400 dark:text-gray-500 shadow-2xs">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-gray-200 dark:border-slate-800 p-7 text-center text-gray-400 dark:text-gray-500 shadow-2xs">
             <i class="fas fa-inbox text-3xl mb-2 block opacity-40"></i>
-            <p class="font-bold text-gray-600 dark:text-gray-300 text-xs">কোনো অর্ডার পাওয়া যায়নি</p>
+            <p class="font-bold text-gray-700 dark:text-gray-200 text-sm">কোনো অর্ডার পাওয়া যায়নি</p>
+            <p class="text-[11px] text-gray-400 mt-1">নতুন অর্ডার এন্ট্রি করুন অথবা সব অর্ডার দেখুন।</p>
+            <div class="mt-4 flex items-center justify-center gap-2 flex-wrap">
+                <button type="button" onclick="if(window.openNewOrderModal) openNewOrderModal();" class="px-3.5 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold shadow-xs active:scale-95 transition">
+                    <i class="fas fa-plus mr-1"></i> নতুন অর্ডার এন্ট্রি
+                </button>
+                <a href="dashboard.php?status=all" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold active:scale-95 transition">
+                    সব অর্ডার দেখুন
+                </a>
+            </div>
         </div>
     <?php else: ?>
         <?php foreach ($liveOrders as $ord): 

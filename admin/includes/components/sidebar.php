@@ -27,7 +27,7 @@ foreach ($navGroups as $grpKey => $grp) {
     }
 }
 
-$systemVersion = defined('APP_VERSION') ? (string)APP_VERSION : 'v3.55.0';
+$systemVersion = defined('APP_VERSION') ? (string)APP_VERSION : 'v3.999.204';
 
 require_once __DIR__ . '/sidebar_nav_renderer.php';
 
@@ -54,8 +54,8 @@ require_once __DIR__ . '/sidebar_nav_renderer.php';
     <div class="p-3 border-b border-slate-100 bg-slate-50/70 shrink-0">
         <div class="relative flex items-center">
             <i class="fas fa-search absolute left-3 text-slate-400 text-xs pointer-events-none"></i>
-            <label for="adminMenuSearchInput" class="sr-only"><?= lander_t('search_menu', 'Search menu... (Orders, Settings)', 'মেনু খুঁজুন... (অর্ডার, সেটিংস)') ?></label>
-            <input x-ref="menuInput" id="adminMenuSearchInput" name="menu_search" autocomplete="off" aria-label="<?= lander_t('search_menu', 'Search menu... (Orders, Settings)', 'মেনু খুঁজুন... (অর্ডার, সেটিংস)') ?>" type="text" x-model="menuSearch" placeholder="<?= lander_t('search_menu', 'Search menu... (Orders, Settings)', 'মেনু খুঁজুন... (অর্ডার, সেটিংস)') ?>" data-i18n-placeholder="search_menu" class="w-full pl-8 pr-12 py-2 text-xs bg-white border border-slate-200 rounded-xl placeholder-slate-400 text-slate-900 font-bold focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition shadow-2xs">
+            <label for="adminMenuSearchInput" class="sr-only"><?= lander_t('search_menu_short', 'Search menu...', 'মেনু খুঁজুন...') ?></label>
+            <input x-ref="menuInput" id="adminMenuSearchInput" name="menu_search" autocomplete="off" aria-label="<?= lander_t('search_menu_short', 'Search menu...', 'মেনু খুঁজুন...') ?>" type="text" x-model="menuSearch" placeholder="<?= lander_t('search_menu_short', 'Search menu...', 'মেনু খুঁজুন...') ?>" class="w-full pl-8 pr-12 py-2 text-xs bg-white border border-slate-200 rounded-xl placeholder-slate-400 text-slate-900 font-bold focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition shadow-2xs">
             <div class="absolute right-2 flex items-center gap-1">
                 <button type="button" x-show="menuSearch.length > 0" @click="menuSearch = ''" class="text-slate-400 hover:text-slate-600 text-xs px-1" x-cloak><i class="fas fa-times-circle"></i></button>
                 <kbd x-show="menuSearch.length === 0" class="px-1.5 py-0.5 text-[10px] font-mono font-bold text-slate-400 bg-slate-100 border border-slate-200 rounded-md shadow-3xs">//</kbd>

@@ -89,4 +89,13 @@ $activeBadge = $rangeBadges[$currentRange] ?? $rangeBadges['today'];
 
         </div>
     </div>
+
+    <!-- Mobile Quick-Jump Bar (< 1024px) -->
+    <div class="lg:hidden mt-3 pt-2.5 border-t border-slate-100 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <a href="?status=new" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold active:scale-95 transition">🆕 নতুন</a>
+        <a href="?status=confirmed" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-bold active:scale-95 transition">✅ কনফার্ম</a>
+        <a href="?status=shipped" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-sky-50 text-sky-800 border border-sky-200 text-[11px] font-bold active:scale-95 transition">🚚 পথে আছে</a>
+        <a href="?status=delivered" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200 text-[11px] font-bold active:scale-95 transition">📦 ডেলিভার্ড</a>
+        <button type="button" onclick="const t=document.querySelector('#ordersTableBody, #mobileOrderCards, table'); if(t) t.scrollIntoView({behavior:'smooth',block:'start'});" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-bold active:scale-95 transition">অর্ডার তালিকা ↓</button>
+    </div>
 </div>

@@ -24,7 +24,7 @@
     scrollBtn.setAttribute('aria-label', 'Scroll to top');
     scrollBtn.style.cssText = [
       'position: fixed',
-      'bottom: 76px',
+      'bottom: calc(86px + env(safe-area-inset-bottom, 0px))',
       'right: 16px',
       'z-index: 99998',
       'width: 42px',
@@ -56,24 +56,26 @@
 
     document.body ? document.body.appendChild(scrollBtn) : document.documentElement.appendChild(scrollBtn);
 
+    const updateScrollBtn = function () {
+      const y = window.scrollY || document.documentElement.scrollTop || 0;
+      const overlayOpen = !!document.querySelector('#adminOrderEditModal:not(.hidden), #orderEntryChoiceModal:not(.hidden), #fraudCheckModal:not(.hidden), #exportOrdersModal:not(.hidden), #modalPitch:not(.hidden), #orderDetailDrawer:not(.translate-x-full), #sidebar.translate-x-0, #empSidebar.translate-x-0, #partnerSidebar.translate-x-0');
+      if (y > 320 && !overlayOpen) {
+        scrollBtn.style.opacity = '1';
+        scrollBtn.style.transform = 'translateY(0) scale(1)';
+        scrollBtn.style.pointerEvents = 'auto';
+      } else {
+        scrollBtn.style.opacity = '0';
+        scrollBtn.style.transform = 'translateY(20px) scale(0.85)';
+        scrollBtn.style.pointerEvents = 'none';
+      }
+    };
     window.addEventListener('scroll', function () {
       if (!isScrolling) {
-        window.requestAnimationFrame(function () {
-          const y = window.scrollY || document.documentElement.scrollTop || 0;
-          if (y > 320) {
-            scrollBtn.style.opacity = '1';
-            scrollBtn.style.transform = 'translateY(0) scale(1)';
-            scrollBtn.style.pointerEvents = 'auto';
-          } else {
-            scrollBtn.style.opacity = '0';
-            scrollBtn.style.transform = 'translateY(20px) scale(0.85)';
-            scrollBtn.style.pointerEvents = 'none';
-          }
-          isScrolling = false;
-        });
+        window.requestAnimationFrame(function () { updateScrollBtn(); isScrolling = false; });
         isScrolling = true;
       }
     }, { passive: true });
+    document.addEventListener('click', () => setTimeout(updateScrollBtn, 60));
   }
 
   // 2. Realtime Network Connectivity Radar (Offline / Online Pill)

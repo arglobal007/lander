@@ -8,7 +8,8 @@ declare(strict_types=1);
  * @version 2.0.0 (SemVer 2.0.0)
  */
 
-$appVer = defined('BABY_KATHA_APP_VER') ? BABY_KATHA_APP_VER : '3.934.0';
+$rawVer = defined('BABY_KATHA_APP_VER') ? (string)BABY_KATHA_APP_VER : '3.999.204';
+$appVer = ctype_digit($rawVer) ? 'v3.999.204 (#' . substr($rawVer, -4) . ')' : $rawVer;
 ?>
     <footer class="mt-auto border-t border-stone-200 bg-white py-3.5 px-4 sm:px-6 lg:px-8 text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2 shadow-2xs">
         <div class="flex items-center gap-2">

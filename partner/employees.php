@@ -118,28 +118,28 @@ require __DIR__ . '/includes/partner_nav.php';
             <input type="hidden" name="csrf_token" value="<?= partner_csrf_token() ?>">
 
             <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1.5">কর্মীর পূর্ণ নাম *</label>
-                <input type="text" name="name" required placeholder="যেমন: আব্দুল আলিম" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-300 text-slate-900 text-xs focus:ring-2 focus:ring-amber-500 focus:border-amber-500 focus:outline-none shadow-xs">
+                <label for="partnerStaffName" class="block text-xs font-bold text-slate-700 mb-1.5">কর্মীর পূর্ণ নাম *</label>
+                <input type="text" id="partnerStaffName" name="name" autocomplete="name" required placeholder="যেমন: আব্দুল আলিম" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-300 text-slate-900 text-xs focus:ring-2 focus:ring-amber-500 focus:border-amber-500 focus:outline-none shadow-xs">
             </div>
 
             <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1.5">ইমেইল ঠিকানা (লগইনের জন্য) *</label>
-                <input type="email" name="email" required placeholder="staff@mistyrani.store" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-300 text-slate-900 text-xs focus:ring-2 focus:ring-amber-500 focus:border-amber-500 focus:outline-none shadow-xs">
+                <label for="partnerStaffEmail" class="block text-xs font-bold text-slate-700 mb-1.5">ইমেইল ঠিকানা (লগইনের জন্য) *</label>
+                <input type="email" id="partnerStaffEmail" name="email" autocomplete="email" required placeholder="staff@mistyrani.store" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-300 text-slate-900 text-xs focus:ring-2 focus:ring-amber-500 focus:border-amber-500 focus:outline-none shadow-xs">
             </div>
 
             <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1.5">মোবাইল নাম্বার *</label>
-                <input type="text" name="phone" required placeholder="017xxxxxxxx" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-300 text-slate-900 text-xs focus:ring-2 focus:ring-amber-500 focus:border-amber-500 focus:outline-none shadow-xs">
+                <label for="partnerStaffPhone" class="block text-xs font-bold text-slate-700 mb-1.5">মোবাইল নাম্বার *</label>
+                <input type="tel" id="partnerStaffPhone" name="phone" inputmode="tel" autocomplete="tel" required placeholder="017xxxxxxxx" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-300 text-slate-900 text-xs focus:ring-2 focus:ring-amber-500 focus:border-amber-500 focus:outline-none shadow-xs">
             </div>
 
             <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1.5">লগইন পাসওয়ার্ড (অন্তত ৬ অক্ষর) *</label>
-                <input type="password" name="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-300 text-slate-900 text-xs focus:ring-2 focus:ring-amber-500 focus:border-amber-500 focus:outline-none shadow-xs">
+                <label for="partnerStaffPass" class="block text-xs font-bold text-slate-700 mb-1.5">লগইন পাসওয়ার্ড (অন্তত ৬ অক্ষর) *</label>
+                <input type="password" id="partnerStaffPass" name="password" autocomplete="new-password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-300 text-slate-900 text-xs focus:ring-2 focus:ring-amber-500 focus:border-amber-500 focus:outline-none shadow-xs">
             </div>
 
             <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1.5">পদবী ও দায়িত্ব (Role) *</label>
-                <select name="role_key" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-300 text-slate-900 text-xs focus:ring-2 focus:ring-amber-500 focus:border-amber-500 focus:outline-none shadow-xs">
+                <label for="partnerStaffRole" class="block text-xs font-bold text-slate-700 mb-1.5">পদবী ও দায়িত্ব (Role) *</label>
+                <select id="partnerStaffRole" name="role_key" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-300 text-slate-900 text-xs focus:ring-2 focus:ring-amber-500 focus:border-amber-500 focus:outline-none shadow-xs">
                     <option value="order_manager">অর্ডার ম্যানেজার (Order Manager)</option>
                     <option value="tele_sales">টেলিসেলস ও কাস্টমার সাপোর্ট</option>
                     <option value="courier_packer">কুরিয়ার প্যাকিং ও ডিসপ্যাচার</option>
@@ -147,8 +147,8 @@ require __DIR__ . '/includes/partner_nav.php';
             </div>
 
             <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1.5">মাসিক বেতন (টাকায়) *</label>
-                <input type="number" step="100" name="monthly_salary" required placeholder="যেমন: 8000" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-300 text-slate-900 text-xs focus:ring-2 focus:ring-amber-500 focus:border-amber-500 focus:outline-none shadow-xs">
+                <label for="partnerStaffSalary" class="block text-xs font-bold text-slate-700 mb-1.5">মাসিক বেতন (টাকায়) *</label>
+                <input type="number" id="partnerStaffSalary" step="100" name="monthly_salary" inputmode="numeric" required placeholder="যেমন: 8000" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-300 text-slate-900 text-xs focus:ring-2 focus:ring-amber-500 focus:border-amber-500 focus:outline-none shadow-xs">
             </div>
 
             <div class="sm:col-span-2 lg:col-span-3 pt-2">
