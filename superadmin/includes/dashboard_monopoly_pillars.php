@@ -69,9 +69,9 @@ declare(strict_types=1);
                 <i class="fa-solid fa-boxes-stacked text-amber-400 text-xs"></i>
             </div>
             <div class="text-lg font-black text-amber-400 group-hover:text-amber-300 transition">৳ <?= number_format((float)($wholesaleStats['stock_value'] ?? 0)) ?></div>
-            <div class="text-[10px] text-slate-400 mt-1 flex justify-between">
-                <span>সম্ভাব্য লাভ ৳<?= number_format((float)($wholesaleStats['potential_profit'] ?? 0)) ?></span>
-                <span class="text-amber-400 font-bold">ক্যাটালগ →</span>
+            <div class="text-[10px] text-slate-400 mt-1 flex items-center justify-between gap-2">
+                <span class="truncate">সম্ভাব্য লাভ ৳<?= number_format((float)($wholesaleStats['potential_profit'] ?? 0)) ?></span>
+                <span class="text-amber-400 font-bold whitespace-nowrap shrink-0">ক্যাটালগ →</span>
             </div>
         </a>
 

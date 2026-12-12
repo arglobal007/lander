@@ -35,8 +35,8 @@ declare(strict_types=1);
                             <td class="p-3.5 pl-5 font-mono text-slate-400 font-bold">#<?= $emp['id'] ?></td>
                             <td class="p-3.5">
                                 <div class="font-bold text-white flex items-center gap-2">
-                                    <div class="w-6 h-6 rounded-full bg-slate-800 text-amber-400 flex items-center justify-center text-[10px] font-black border border-slate-700">
-                                        <?= strtoupper(substr($emp['name'], 0, 1)) ?>
+                                    <div class="w-6 h-6 rounded-full bg-slate-800 text-amber-400 flex items-center justify-center text-[10px] font-black border border-slate-700 shrink-0">
+                                        <?= htmlspecialchars(mb_strtoupper(mb_substr((string)$emp['name'], 0, 1, 'UTF-8'), 'UTF-8')) ?>
                                     </div>
                                     <span><?= htmlspecialchars($emp['name']) ?></span>
                                 </div>
@@ -50,8 +50,8 @@ declare(strict_types=1);
                             <td class="p-3.5 text-slate-300 font-medium">
                                 <?= htmlspecialchars($emp['role_name']) ?>
                             </td>
-                            <td class="p-3.5">
-                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-purple-500/10 text-purple-300 font-bold border border-purple-500/30">
+                            <td class="p-3.5 whitespace-nowrap">
+                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md whitespace-nowrap bg-purple-500/10 text-purple-300 font-bold border border-purple-500/30">
                                     <i class="fa-solid fa-layer-group text-[10px]"></i> <?= (int)$emp['assigned_pages_count'] ?> টি
                                 </span>
                             </td>

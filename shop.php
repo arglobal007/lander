@@ -125,7 +125,7 @@ $shopTheme = $store['theme_color'] ?? '#E11D48';
           name="sort" 
           aria-label="<?= htmlspecialchars(lander_t('sort_label', 'Sort by', 'সর্ট করুন')) ?>"
           onchange="this.form.submit()"
-          class="h-9 rounded-xl border border-neutral-300 bg-white px-3 text-xs font-semibold text-neutral-800 focus:border-rose-500 focus:outline-none"
+          class="h-8 leading-normal py-0 rounded-xl border border-neutral-300 bg-white px-2.5 text-xs font-semibold text-neutral-800 focus:border-rose-500 focus:outline-none"
         >
           <option value="newest" data-i18n="sort_newest" <?= $sort === 'newest' ? 'selected' : '' ?>><?= lander_t('sort_newest', 'Newest items', 'সর্বশেষ পণ্য') ?></option>
           <option value="price_low" data-i18n="sort_price_low" <?= $sort === 'price_low' ? 'selected' : '' ?>><?= lander_t('sort_price_low', 'Price: Low to High', 'মূল্য: কম থেকে বেশি') ?></option>

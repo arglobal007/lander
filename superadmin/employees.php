@@ -146,10 +146,10 @@ require_once __DIR__ . '/includes/header.php';
 
     <!-- Filter & Search Bar -->
     <div class="flex flex-col sm:flex-row justify-between items-center gap-4 bg-slate-900/60 p-4 rounded-xl border border-slate-800">
-        <div class="flex items-center gap-2">
-            <a href="employees.php?status=all" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition <?= $statusFilter === 'all' ? 'bg-amber-500 text-slate-950 font-bold' : 'text-slate-400 hover:text-white' ?>">সকল স্টাফ (<?= $totalEmployees ?>)</a>
-            <a href="employees.php?status=active" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition <?= $statusFilter === 'active' ? 'bg-amber-500 text-slate-950 font-bold' : 'text-slate-400 hover:text-white' ?>">সক্রিয় স্টাফ</a>
-            <a href="employees.php?status=inactive" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition <?= $statusFilter === 'inactive' ? 'bg-amber-500 text-slate-950 font-bold' : 'text-slate-400 hover:text-white' ?>">নিষ্ক্রিয় স্টাফ</a>
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="employees.php?status=all" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition <?= $statusFilter === 'all' ? 'bg-amber-500 text-slate-950 font-bold' : 'bg-slate-800 text-slate-200 hover:bg-slate-700 hover:text-white' ?>">সকল স্টাফ (<?= $totalEmployees ?>)</a>
+            <a href="employees.php?status=active" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition <?= $statusFilter === 'active' ? 'bg-amber-500 text-slate-950 font-bold' : 'bg-slate-800 text-slate-200 hover:bg-slate-700 hover:text-white' ?>">সক্রিয় স্টাফ</a>
+            <a href="employees.php?status=inactive" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition <?= $statusFilter === 'inactive' ? 'bg-amber-500 text-slate-950 font-bold' : 'bg-slate-800 text-slate-200 hover:bg-slate-700 hover:text-white' ?>">নিষ্ক্রিয় স্টাফ</a>
         </div>
         <form method="GET" class="relative w-full sm:w-72" role="search">
             <label for="empSearchInput" class="sr-only">নাম বা ইমেইল খুঁজুন</label>

@@ -69,18 +69,23 @@ $saAppVer = function_exists('baby_katha_app_version') ? baby_katha_app_version()
             <button @click="sidebarOpen = !sidebarOpen" class="md:hidden p-2 rounded text-slate-400 hover:text-white">
                 <i class="fas fa-bars text-xl"></i>
             </button>
-            <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-500 to-amber-300 flex items-center justify-center text-slate-950 font-black shadow-lg text-lg">
+            <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
+                <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-tr from-amber-500 to-amber-300 flex items-center justify-center text-slate-950 font-black shadow-lg text-base sm:text-lg shrink-0">
                     👑
                 </div>
-                <div>
-                    <h1 class="text-base font-extrabold tracking-wide text-white leading-tight">SaaS Command Center</h1>
-                    <p class="text-[10px] text-amber-400 font-bold uppercase tracking-wider">Multi-Tenant Platform</p>
+                <div class="min-w-0">
+                    <h1 class="text-xs sm:text-base font-extrabold tracking-wide text-white leading-tight truncate">SaaS Command Center</h1>
+                    <p class="text-[9px] sm:text-[10px] text-amber-300 font-bold uppercase tracking-wider truncate">Multi-Tenant Platform</p>
                 </div>
             </div>
         </div>
 
-        <div class="flex items-center gap-2.5">
+        <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+            <!-- Notification Center Bell -->
+            <button type="button" data-kb-bell-trigger="1" class="relative w-8 h-8 rounded-xl bg-black/20 hover:bg-black/30 text-white border border-white/20 flex items-center justify-center text-xs transition shadow-xs cursor-pointer" title="নোটিফিকেশন ইনবক্স">
+                <i class="fa-solid fa-bell"></i>
+                <span data-kb-bell-badge="1" style="display:none" class="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-rose-600 text-white text-[9px] font-black items-center justify-center">0</span>
+            </button>
             <!-- Theme & Color Switcher -->
             <div class="relative" x-data="{ 
                 themeOpen: false, 
