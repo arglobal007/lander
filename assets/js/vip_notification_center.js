@@ -98,7 +98,7 @@
   }
 
   function attachBellTrigger() {
-    const adminBell = document.querySelector('a[title="Pending Orders"], a[aria-label="Pending Orders"]');
+    const adminBell = document.querySelector('[data-kb-bell-trigger="1"], a[title="Pending Orders"], a[aria-label="Pending Orders"]');
     if (adminBell && !adminBell.dataset.kbBellBound) {
       adminBell.dataset.kbBellBound = '1';
       adminBell.setAttribute('data-kb-bell-trigger', '1');

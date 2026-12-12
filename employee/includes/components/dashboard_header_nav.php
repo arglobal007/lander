@@ -22,12 +22,12 @@ declare(strict_types=1);
             <div class="min-w-0">
                 <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
                     <h1 class="font-extrabold text-gray-900 dark:text-white text-xs sm:text-base leading-tight whitespace-nowrap">
-                        সেন্ট্রাল ড্যাশবোর্ড
+                        <?= (basename($_SERVER['PHP_SELF'] ?? '') === 'partner_pnl.php') ? 'পার্টনার লাভ-ক্ষতি (P&L)' : 'সেন্ট্রাল ড্যাশবোর্ড' ?>
                     </h1>
                     <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-orange-100 dark:bg-orange-950 text-orange-800 dark:text-orange-300 border border-orange-200 dark:border-orange-800 truncate max-w-[120px] sm:max-w-none">
                         <?= htmlspecialchars($employeeName) ?>
                     </span>
-                    <?php if ($employeeTenantId > 1): ?>
+                    <?php if (((int)($employeeTenantId ?? ($employee['tenant_id'] ?? 1))) > 1): ?>
                         <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black <?= ($tenantGuard['status'] ?? '') === 'active' ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800' : 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-300' ?>">
                             <i class="fa-solid fa-gem text-[9px]"></i> সাবস্ক্রিপশন: <?= ($tenantGuard['status'] ?? '') === 'active' ? 'সক্রিয়' : 'বকেয়া' ?>
                         </span>
@@ -42,7 +42,7 @@ declare(strict_types=1);
                 <i class="fas fa-bolt text-xs"></i> 
                 <span>বাল্ক এন্ট্রি</span>
             </a>
-            <button type="button" onclick="if(typeof openOrderChoiceModal==='function'){openOrderChoiceModal();}else{openManualOrderModal(false);}" class="hidden sm:flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 bg-slate-900 hover:bg-slate-800 active:scale-95 text-white rounded-xl text-xs font-bold shadow-sm transition cursor-pointer shrink-0" title="ম্যানুয়াল নতুন অর্ডার এন্ট্রি">
+            <button type="button" onclick="if(typeof openOrderChoiceModal==='function'){openOrderChoiceModal();}else{openManualOrderModal(false);}" class="hidden sm:flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 bg-orange-600 hover:bg-orange-700 active:scale-95 text-white rounded-xl text-xs font-bold shadow-sm transition cursor-pointer shrink-0" title="ম্যানুয়াল নতুন অর্ডার এন্ট্রি">
                 <i class="fas fa-plus text-xs"></i> 
                 <span>নতুন অর্ডার</span>
             </button>
@@ -50,6 +50,10 @@ declare(strict_types=1);
                 <i class="fas fa-boxes-stacked text-[11px]"></i>
                 <span>অল অর্ডার</span>
             </a>
+            <button type="button" data-kb-bell-trigger="1" class="relative w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-gray-700 dark:text-slate-200 hover:text-orange-600 rounded-xl text-xs transition shadow-2xs cursor-pointer" title="নোটিফিকেশন ইনবক্স">
+                <i class="fas fa-bell text-xs sm:text-sm"></i>
+                <span data-kb-bell-badge="1" style="display:none" class="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-rose-600 text-white text-[9px] font-black items-center justify-center">0</span>
+            </button>
             <button type="button" onclick="toggleEmployeeTheme()" id="themeToggleBtn" class="w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-gray-700 dark:text-amber-300 rounded-xl text-xs transition shadow-2xs cursor-pointer" title="নাইট মোড / লাইট মোড">
                 <i class="fas fa-moon text-indigo-600 text-xs sm:text-sm"></i>
                 <i class="fas fa-sun text-amber-400 text-xs sm:text-sm"></i>

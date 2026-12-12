@@ -56,7 +56,7 @@ $buildCopyItems = static function(array $itemBadges, array $fallbackItems = []):
         </form>
     </div>
 
-    <div class="px-4 py-2.5 border-b border-gray-100 dark:border-slate-800 flex items-center gap-1.5 overflow-x-auto text-xs no-scrollbar bg-white dark:bg-slate-900">
+    <div class="px-4 py-2.5 border-b border-gray-100 dark:border-slate-800 flex items-center lg:flex-wrap gap-1.5 overflow-x-auto text-xs no-scrollbar bg-white dark:bg-slate-900">
         <?php 
         $tabs = [
             'all' => ['label' => 'সব অর্ডার', 'class' => 'bg-orange-600 text-white', 'icon' => ''],
@@ -87,7 +87,7 @@ $buildCopyItems = static function(array $itemBadges, array $fallbackItems = []):
                 <p class="text-sm font-semibold text-gray-600 dark:text-gray-300">কোনো অর্ডার পাওয়া যায়নি</p>
                 <p class="text-xs mt-1 text-gray-400">ফিল্টার পরিবর্তন করে অথবা নতুন অর্ডার এন্ট্রি দিয়ে চেষ্টা করুন।</p>
                 <div class="mt-4 flex items-center justify-center gap-2">
-                    <button type="button" onclick="if(window.openNewOrderModal) openNewOrderModal();" class="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold shadow-xs cursor-pointer transition">
+                    <button type="button" onclick="if(typeof openOrderChoiceModal==='function'){openOrderChoiceModal();}else if(typeof openManualOrderModal==='function'){openManualOrderModal(false);}else{window.location.href='orders.php?new_order=1';}" class="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold shadow-xs cursor-pointer transition">
                         <i class="fas fa-plus mr-1"></i> নতুন অর্ডার এন্ট্রি
                     </button>
                     <a href="dashboard.php?status=all" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold transition">

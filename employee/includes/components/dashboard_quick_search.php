@@ -18,7 +18,7 @@ declare(strict_types=1);
             id="dashQuickSearch"
             name="search" 
             autocomplete="off" 
-            placeholder="দ্রুত অর্ডার খুঁজুন (#আইডি, কাস্টমার নাম, ফোন নম্বর)..." 
+            placeholder="#আইডি, নাম বা ফোন দিয়ে খুঁজুন..." 
             class="w-full pl-10 sm:pl-11 pr-24 sm:pr-28 py-2.5 sm:py-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs sm:text-sm font-semibold text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-500 transition shadow-2xs"
         >
         <button 

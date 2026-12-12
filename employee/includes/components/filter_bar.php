@@ -103,10 +103,9 @@ $statusFilters = [
                 <label for="empOrderSearch" class="sr-only">অর্ডার খুঁজুন</label>
                 <input type="text" id="empOrderSearch" name="search" aria-label="অর্ডার সার্চ" autocomplete="off" value="<?= htmlspecialchars($searchQuery) ?>" 
                        placeholder="নাম, ফোন বা অর্ডার #..." 
-                       data-i18n-placeholder="search_placeholder"
                        class="w-full pl-8 pr-3 py-2 border border-gray-200 dark:border-slate-700 rounded-xl text-xs bg-gray-50 dark:bg-slate-800 focus:bg-white dark:focus:bg-slate-700 text-gray-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-orange-500 transition">
             </div>
-            <button type="submit" class="px-3.5 py-2 bg-orange-600 hover:bg-orange-700 text-white rounded-xl text-xs font-bold transition shadow-sm shrink-0 active:scale-95" title="সার্চ ও ফিল্টার">
+            <button type="submit" class="px-3.5 py-2 bg-orange-600 hover:bg-orange-700 text-white rounded-xl text-xs font-bold transition shadow-sm shrink-0 active:scale-95 flex items-center gap-1" title="সার্চ ও ফিল্টার">
                 <i class="fas fa-arrow-right sm:hidden"></i><span class="hidden sm:inline">খুঁজুন</span>
             </button>
             <a href="orders.php" class="w-9 h-9 border border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-800 text-gray-500 dark:text-slate-400 hover:text-gray-700 dark:hover:text-slate-200 rounded-xl transition flex items-center justify-center text-xs shrink-0 active:scale-95" title="সব ফিল্টার রিসেট">

@@ -10,20 +10,20 @@ declare(strict_types=1);
  */
 $tabInactiveClass = 'bg-gray-100 hover:bg-gray-200 text-gray-700 dark:bg-slate-800 dark:hover:bg-slate-750 dark:text-slate-300 dark:border dark:border-slate-700/60';
 ?>
-<div class="p-3.5 sm:p-4 border-b border-gray-100 dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-3">
-    <!-- Status Tabs (Horizontally scrollable on mobile) -->
-    <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
-        <button type="button" onclick="switchCourierTab('all')" id="tabBtn_all" class="courier-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shrink-0 <?= $tab === 'all' ? 'bg-gray-900 text-white shadow-xs dark:bg-slate-700' : $tabInactiveClass ?>">
+<div class="p-3.5 sm:p-4 border-b border-gray-100 dark:border-slate-800 flex flex-col gap-3">
+    <!-- Status Tabs (Horizontally scrollable on mobile, wraps cleanly on desktop) -->
+    <div class="flex items-center lg:flex-wrap gap-1.5 overflow-x-auto pb-1 lg:pb-0 scrollbar-none">
+        <button type="button" onclick="switchCourierTab('all')" id="tabBtn_all" class="courier-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shrink-0 <?= $tab === 'all' ? 'bg-orange-600 text-white shadow-xs' : $tabInactiveClass ?>">
             <i class="fas fa-globe text-[11px]"></i>
             <span data-i18n="all_parcels">সকল পার্সেল ও অর্ডার</span>
             <span class="px-1.5 py-0.2 rounded-full text-[10px] <?= $tab === 'all' ? 'bg-white/20 text-white' : 'bg-gray-200 text-gray-800 dark:bg-slate-700 dark:text-slate-200' ?>" id="badge_all_cnt"><?= (int)($summary['all_count'] ?? 0) ?></span>
         </button>
-        <button type="button" onclick="switchCourierTab('transit')" id="tabBtn_transit" class="courier-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shrink-0 <?= $tab === 'transit' ? 'bg-cyan-700 text-white shadow-xs' : $tabInactiveClass ?>">
+        <button type="button" onclick="switchCourierTab('transit')" id="tabBtn_transit" class="courier-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shrink-0 <?= $tab === 'transit' ? 'bg-cyan-600 text-white shadow-xs' : $tabInactiveClass ?>">
             <i class="fas fa-truck-fast text-[11px]"></i>
             <span data-i18n="in_transit">ইন-ট্রানজিট</span>
             <span class="px-1.5 py-0.2 rounded-full text-[10px] <?= $tab === 'transit' ? 'bg-white/20 text-white' : 'bg-cyan-100 text-cyan-800 dark:bg-cyan-950 dark:text-cyan-300' ?>" id="badge_transit_cnt"><?= (int)($summary['transit_count'] ?? 0) ?></span>
         </button>
-        <button type="button" onclick="switchCourierTab('ready')" id="tabBtn_ready" class="courier-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shrink-0 <?= $tab === 'ready' ? 'bg-purple-700 text-white shadow-xs' : $tabInactiveClass ?>">
+        <button type="button" onclick="switchCourierTab('ready')" id="tabBtn_ready" class="courier-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shrink-0 <?= $tab === 'ready' ? 'bg-purple-600 text-white shadow-xs' : $tabInactiveClass ?>">
             <i class="fas fa-boxes-packing text-[11px] text-amber-300"></i>
             <span>বুকিং বাকি</span>
             <span class="px-1.5 py-0.2 rounded-full text-[10px] <?= $tab === 'ready' ? 'bg-white/20 text-white' : 'bg-purple-100 text-purple-900 dark:bg-purple-950 dark:text-purple-300' ?>" id="badge_ready_cnt"><?= (int)($summary['ready_count'] ?? 0) ?></span>
@@ -53,7 +53,7 @@ $tabInactiveClass = 'bg-gray-100 hover:bg-gray-200 text-gray-700 dark:bg-slate-8
             <span data-i18n="delivered">ডেলিভার্ড</span>
             <span class="px-1.5 py-0.2 rounded-full text-[10px] <?= $tab === 'delivered' ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300' ?>" id="badge_delivered_cnt"><?= (int)($summary['delivered_count'] ?? 0) ?></span>
         </button>
-        <button type="button" onclick="switchCourierTab('returned')" id="tabBtn_returned" class="courier-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shrink-0 <?= $tab === 'returned' ? 'bg-slate-800 text-white shadow-xs dark:bg-slate-700' : $tabInactiveClass ?>">
+        <button type="button" onclick="switchCourierTab('returned')" id="tabBtn_returned" class="courier-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shrink-0 <?= $tab === 'returned' ? 'bg-red-600 text-white shadow-xs' : $tabInactiveClass ?>">
             <i class="fas fa-box-archive text-[11px]"></i>
             <span data-i18n="returned">রিটার্ন</span>
             <span class="px-1.5 py-0.2 rounded-full text-[10px] <?= $tab === 'returned' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-slate-200' ?>" id="badge_returned_cnt"><?= (int)($summary['returned_count'] ?? 0) ?></span>
@@ -61,7 +61,7 @@ $tabInactiveClass = 'bg-gray-100 hover:bg-gray-200 text-gray-700 dark:bg-slate-8
     </div>
 
     <!-- Search Bar -->
-    <div class="flex items-center gap-2 max-w-md w-full">
+    <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 max-w-md w-full">
         <div class="relative flex-1">
             <label for="courierSearchInput" class="sr-only">কুরিয়ার পার্সেল খুঁজুন</label>
             <i class="fas fa-search absolute left-3 top-2.5 text-gray-400 dark:text-slate-500 text-xs"></i>

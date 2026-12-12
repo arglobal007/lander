@@ -69,15 +69,14 @@ declare(strict_types=1);
             <!-- Option 2: Mega Bulk Paste Entry -->
             <a href="bulk_orders.php?tab=bulk" 
                onclick="closeOrderChoiceModal()" 
-               class="group text-left p-4 rounded-2xl bg-gradient-to-br from-amber-50 via-orange-50 to-amber-100/60 dark:from-amber-950/30 dark:via-orange-950/30 dark:to-amber-900/30 border-2 border-amber-300/80 dark:border-amber-700/60 hover:border-amber-500 dark:hover:border-amber-400 hover:shadow-md transition-all duration-200 cursor-pointer active:scale-[0.98] flex items-start gap-3.5">
+               class="group text-left p-4 rounded-2xl bg-gradient-to-br from-amber-50 via-orange-50 to-amber-100/60 dark:from-slate-800 dark:via-slate-800 dark:to-slate-800 border-2 border-amber-300/80 dark:border-amber-600/60 hover:border-amber-500 dark:hover:border-amber-400 hover:shadow-md transition-all duration-200 cursor-pointer active:scale-[0.98] flex items-start gap-3.5">
                 <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 text-white flex items-center justify-center text-xl shrink-0 group-hover:scale-110 transition-transform shadow-sm">
                     <i class="fa-solid fa-layer-group"></i>
                 </div>
                 <div class="flex-1 min-w-0">
                     <div class="flex items-center justify-between gap-2 mb-1">
-                        <h4 class="text-sm font-black text-slate-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors flex items-center gap-1.5">
+                        <h4 class="text-sm font-black text-slate-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
                             মেগা বাল্ক পেস্ট (Mega Bulk)
-                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
                         </h4>
                         <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow-xs shrink-0">১০০-১০০০+ পার্সেল</span>
                     </div>

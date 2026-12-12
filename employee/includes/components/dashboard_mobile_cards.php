@@ -18,7 +18,7 @@ declare(strict_types=1);
             <p class="font-bold text-gray-700 dark:text-gray-200 text-sm">কোনো অর্ডার পাওয়া যায়নি</p>
             <p class="text-[11px] text-gray-400 mt-1">নতুন অর্ডার এন্ট্রি করুন অথবা সব অর্ডার দেখুন।</p>
             <div class="mt-4 flex items-center justify-center gap-2 flex-wrap">
-                <button type="button" onclick="if(window.openNewOrderModal) openNewOrderModal();" class="px-3.5 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold shadow-xs active:scale-95 transition">
+                <button type="button" onclick="if(typeof openOrderChoiceModal==='function'){openOrderChoiceModal();}else if(typeof openManualOrderModal==='function'){openManualOrderModal(false);}else{window.location.href='orders.php?new_order=1';}" class="px-3.5 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold shadow-xs active:scale-95 transition">
                     <i class="fas fa-plus mr-1"></i> নতুন অর্ডার এন্ট্রি
                 </button>
                 <a href="dashboard.php?status=all" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold active:scale-95 transition">
