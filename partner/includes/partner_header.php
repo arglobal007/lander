@@ -94,6 +94,12 @@ $appVer = defined('BABY_KATHA_APP_VER') ? BABY_KATHA_APP_VER : '3.934.0';
                 <span>স্টোরফ্রন্ট</span>
             </a>
 
+            <!-- Notification Center Bell -->
+            <button type="button" data-kb-bell-trigger="1" class="relative w-8 h-8 rounded-xl border border-stone-200 bg-white hover:bg-stone-100 text-slate-700 hover:text-orange-600 flex items-center justify-center text-xs transition shadow-2xs cursor-pointer" title="নোটিফিকেশন ইনবক্স">
+                <i class="fa-solid fa-bell"></i>
+                <span data-kb-bell-badge="1" style="display:none" class="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-rose-600 text-white text-[9px] font-black items-center justify-center">0</span>
+            </button>
+
             <!-- Master Admin Switch Back (If Impersonating) -->
             <?php if (!empty($_SESSION['admin_impersonating']) || !empty($_SESSION['superadmin_impersonating'])): ?>
                 <a href="switch_back.php" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs shadow-2xs transition flex items-center gap-1.5" title="অ্যাডমিনে ফিরুন">

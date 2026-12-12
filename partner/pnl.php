@@ -74,8 +74,8 @@ require __DIR__ . '/includes/partner_nav.php';
         </div>
 
         <!-- Range Buttons -->
-        <div class="flex flex-wrap items-center gap-2">
-            <a href="daily_hishab.php" class="px-3.5 py-1.5 rounded-lg text-xs bg-white/20 hover:bg-white/30 text-white font-black border border-white/30 transition flex items-center gap-1.5" title="দৈনিক বিজ্ঞাপন ও অর্ডার খাতা">
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <a href="daily_hishab.php" class="px-3 py-1.5 rounded-lg text-xs bg-white/20 hover:bg-white/30 text-white font-black border border-white/30 transition flex items-center gap-1.5 whitespace-nowrap shrink-0" title="দৈনিক বিজ্ঞাপন ও অর্ডার খাতা">
                 <i class="fa-solid fa-book-open"></i>
                 <span>দৈনিক হিসাব খাতা</span>
             </a>
@@ -89,7 +89,7 @@ require __DIR__ . '/includes/partner_nav.php';
             foreach ($ranges as $rk => $rl):
                 $active = ($range === $rk);
             ?>
-            <a href="?range=<?= $rk ?>" class="px-3.5 py-1.5 rounded-lg text-xs transition-all <?= $active ? 'bg-white text-amber-900 font-black shadow-xs' : 'bg-black/15 text-white hover:bg-black/25 font-bold' ?>">
+            <a href="?range=<?= $rk ?>" class="px-3 py-1.5 rounded-lg text-xs whitespace-nowrap shrink-0 transition-all <?= $active ? 'bg-white text-amber-900 font-black shadow-xs' : 'bg-black/15 text-white hover:bg-black/25 font-bold' ?>">
                 <?= $rl ?>
             </a>
             <?php endforeach; ?>
@@ -150,23 +150,23 @@ require __DIR__ . '/includes/partner_nav.php';
             </div>
             <div class="flex items-center justify-between py-2 border-b border-stone-100">
                 <span class="text-slate-600 font-medium">৩. কুরিয়ার খরচ (এপিআই রিয়েল ফি + রিটার্ন লস):</span>
-                <span class="font-bold text-rose-600">- ৳<?= number_format((float)($pnl['total_courier_cost'] ?? 0), 2) ?></span>
+                <span class="font-bold text-rose-600 whitespace-nowrap shrink-0">- ৳<?= number_format((float)($pnl['total_courier_cost'] ?? 0), 2) ?></span>
             </div>
-            <div class="flex items-center justify-between py-2 border-b border-stone-100">
+            <div class="flex items-center justify-between gap-2 py-2 border-b border-stone-100">
                 <span class="text-slate-600 font-medium">৪. মেটা/ফেসবুক বিজ্ঞাপন খরচ (Ad Spend: $<?= number_format((float)($pnl['ad_spend_usd'] ?? 0), 2) ?>):</span>
-                <span class="font-bold text-rose-600">- ৳<?= number_format((float)($pnl['ad_spend_bdt'] ?? 0), 2) ?></span>
+                <span class="font-bold text-rose-600 whitespace-nowrap shrink-0">- ৳<?= number_format((float)($pnl['ad_spend_bdt'] ?? 0), 2) ?></span>
             </div>
-            <div class="flex items-center justify-between py-2 border-b border-stone-100">
+            <div class="flex items-center justify-between gap-2 py-2 border-b border-stone-100">
                 <span class="text-slate-600 font-medium">৫. ব্যবসার নেট অপারেটিং লাভ (Net Profit):</span>
-                <span class="font-bold text-emerald-700">৳<?= number_format((float)($pnl['business_net_profit'] ?? 0), 2) ?></span>
+                <span class="font-bold text-emerald-700 whitespace-nowrap shrink-0">৳<?= number_format((float)($pnl['business_net_profit'] ?? 0), 2) ?></span>
             </div>
-            <div class="flex items-center justify-between py-2 border-b border-stone-100">
+            <div class="flex items-center justify-between gap-2 py-2 border-b border-stone-100">
                 <span class="text-slate-600 font-medium">৬. ৫০% পার্টনারশিপ হারে আপনার গ্রস অংশ:</span>
-                <span class="font-bold text-amber-700">৳<?= number_format($grossShare, 2) ?></span>
+                <span class="font-bold text-amber-700 whitespace-nowrap shrink-0">৳<?= number_format($grossShare, 2) ?></span>
             </div>
-            <div class="flex items-center justify-between py-2 border-b border-stone-100">
+            <div class="flex items-center justify-between gap-2 py-2 border-b border-stone-100">
                 <span class="text-slate-600 font-medium">৭. আপনার অধীনস্থ সাব-টিম এমপ্লয়িদের বেতন (<?= $isMonthlyView ? 'মাসিক পূর্ণ বেতন' : "আনুপাতিক {$diffDays} দিন (১/৩০ অংশ)" ?>):</span>
-                <span class="font-bold text-rose-600">- ৳<?= number_format($deductedSalary, 2) ?></span>
+                <span class="font-bold text-rose-600 whitespace-nowrap shrink-0">- ৳<?= number_format($deductedSalary, 2) ?></span>
             </div>
             <div class="flex items-center justify-between py-3 border border-amber-300 bg-amber-50 px-4 rounded-xl">
                 <span class="font-bold text-slate-900 text-sm">চূড়ান্ত পার্টনার উইথড্রযোগ্য নিট ব্যালেন্স:</span>

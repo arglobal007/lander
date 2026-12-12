@@ -26,9 +26,12 @@ $flashType = 'success';
 
 // Available products for dropdown
 try {
-    $prodStmt = $pdo->prepare("SELECT id, name, price, stock_quantity FROM products WHERE (tenant_id = :tid OR tenant_id IS NULL) AND is_active = 1 ORDER BY name ASC");
+    $prodStmt = $pdo->prepare("SELECT id, name, price, stock_quantity FROM products WHERE (tenant_id = :tid OR tenant_id IS NULL) AND status = 'Active' AND deleted_at IS NULL ORDER BY name ASC");
     $prodStmt->execute(['tid' => $tenantId]);
     $availableProducts = $prodStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+    if (empty($availableProducts)) {
+        $availableProducts = $pdo->query("SELECT id, name, price, stock_quantity FROM products WHERE status = 'Active' AND deleted_at IS NULL ORDER BY name ASC LIMIT 50")->fetchAll(PDO::FETCH_ASSOC) ?: [];
+    }
 } catch (Throwable) {
     $availableProducts = [];
 }

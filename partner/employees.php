@@ -124,7 +124,7 @@ require __DIR__ . '/includes/partner_nav.php';
 
             <div>
                 <label for="partnerStaffEmail" class="block text-xs font-bold text-slate-700 mb-1.5">ইমেইল ঠিকানা (লগইনের জন্য) *</label>
-                <input type="email" id="partnerStaffEmail" name="email" autocomplete="email" required placeholder="staff@mistyrani.store" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-300 text-slate-900 text-xs focus:ring-2 focus:ring-amber-500 focus:border-amber-500 focus:outline-none shadow-xs">
+                <input type="email" id="partnerStaffEmail" name="email" autocomplete="email" required placeholder="staff@khajurabazar.store" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-300 text-slate-900 text-xs focus:ring-2 focus:ring-amber-500 focus:border-amber-500 focus:outline-none shadow-xs">
             </div>
 
             <div>

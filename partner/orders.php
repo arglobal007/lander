@@ -133,18 +133,19 @@ require __DIR__ . '/includes/partner_nav.php';
             </p>
         </div>
 
-        <div class="flex items-center gap-2.5">
-            <a href="/employee/bulk_orders.php" target="_blank" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white shadow-xs flex items-center gap-1.5 transition active:scale-95">
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full md:w-auto">
+            <a href="/employee/bulk_orders.php" target="_blank" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white shadow-xs flex items-center justify-center gap-1.5 transition active:scale-95 shrink-0 whitespace-nowrap">
                 <i class="fa-solid fa-plus text-[11px]"></i> নতুন অর্ডার এন্ট্রি
             </a>
-            <form method="GET" class="flex items-center gap-2">
+            <form method="GET" class="flex items-center gap-2 flex-1 sm:flex-initial">
                 <input type="hidden" name="status" value="<?= htmlspecialchars($statusFilter) ?>">
-                <div class="relative">
+                <div class="relative flex-1">
+                    <label for="partnerOrderSearch" class="sr-only">অর্ডার খুঁজুন</label>
                     <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-400 text-xs"></i>
-                    <input type="text" name="q" value="<?= htmlspecialchars($search) ?>" placeholder="অর্ডার #, ফোন বা নাম..." 
-                           class="pl-9 pr-4 py-2 text-xs rounded-xl bg-white border border-stone-300 text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500 w-52 sm:w-64 shadow-xs">
+                    <input type="text" id="partnerOrderSearch" name="q" value="<?= htmlspecialchars($search) ?>" placeholder="অর্ডার #, ফোন বা নাম..." 
+                           class="pl-9 pr-4 py-2 text-xs rounded-xl bg-white border border-stone-300 text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500 w-full sm:w-64 shadow-xs">
                 </div>
-                <button type="submit" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-stone-100 hover:bg-stone-200 text-slate-700 border border-stone-200 shadow-2xs">খুঁজুন</button>
+                <button type="submit" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-stone-100 hover:bg-stone-200 text-slate-700 border border-stone-200 shadow-2xs shrink-0">খুঁজুন</button>
             </form>
         </div>
     </div>
@@ -168,7 +169,7 @@ require __DIR__ . '/includes/partner_nav.php';
             'canceled'   => ['label' => 'বাতিল',              'count' => $tabCounts['canceled']],
         ];
         foreach ($tabs as $key => $tabData):
-            $isActive = ($statusFilter === $key) || ($key === 'courier' && $statusFilter === 'shipped') || ($key === 'canceled' && $statusFilter === 'cancelled');
+            $isActive = ($statusFilter === $key) || ($key === 'pending' && $statusFilter === 'new') || ($key === 'courier' && $statusFilter === 'shipped') || ($key === 'canceled' && $statusFilter === 'cancelled');
         ?>
         <a href="?status=<?= $key ?>&q=<?= urlencode($search) ?>" 
            class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 <?= $isActive ? 'bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow-xs' : 'bg-white text-slate-700 hover:bg-amber-50/50 border border-stone-200 shadow-2xs' ?>">

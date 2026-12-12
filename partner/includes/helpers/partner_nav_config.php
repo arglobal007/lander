@@ -52,7 +52,7 @@ if (!function_exists('partner_get_sidebar_sections')) {
                         'color'  => 'text-orange-500',
                     ],
                     [
-                        'label'  => 'লাভ-ক্ষতি ও P&L হিসাব',
+                        'label'  => 'লাভ-ক্ষতি (P&L)',
                         'icon'   => 'fa-solid fa-file-invoice-dollar',
                         'href'   => 'pnl.php',
                         'active' => ($currentScript === 'pnl.php'),
@@ -82,7 +82,7 @@ if (!function_exists('partner_get_sidebar_sections')) {
                         'badge_class' => 'bg-amber-100 text-amber-900 border border-amber-300 font-black animate-pulse',
                     ],
                     [
-                        'label'  => '⚡ নতুন অর্ডার এন্ট্রি',
+                        'label'  => 'নতুন অর্ডার এন্ট্রি',
                         'icon'   => 'fa-solid fa-bolt',
                         'href'   => '/employee/bulk_orders.php',
                         'active' => false,
