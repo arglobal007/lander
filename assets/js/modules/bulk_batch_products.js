@@ -88,8 +88,9 @@
         rows.forEach((r, idx) => {
             const p = inv.find(item => item.id == r.product_id) || { name: 'কোনো পণ্য নির্বাচিত নয়', price: 0, image_url: '', stock: 0 };
             const lineTotal = (r.quantity * r.unit_price).toLocaleString();
+            const normImg = (u) => (!u || u.startsWith('http') || u.startsWith('/') || u.startsWith('data:')) ? u : ('/' + u);
             const imgHtml = p.image_url
-                ? `<img src="${escapeHtml(p.image_url)}" alt="" class="w-10 h-10 rounded-lg object-cover border border-slate-200 dark:border-slate-700 shrink-0" onerror="this.onerror=null;this.src='data:image/svg+xml,<svg xmlns=\\'http://www.w3.org/2000/svg\\' viewBox=\\'0 0 24 24\\' fill=\\'%23f97316\\'><path d=\\'M21 16.5l-8.5 4.9-8.5-4.9V7.5L12 2.6l8.5 4.9v9z\\'/></svg>'">`
+                ? `<img src="${escapeHtml(normImg(p.image_url))}" alt="" class="w-10 h-10 rounded-lg object-cover border border-slate-200 dark:border-slate-700 shrink-0" onerror="this.onerror=null;this.src='data:image/svg+xml,<svg xmlns=\\'http://www.w3.org/2000/svg\\' viewBox=\\'0 0 24 24\\' fill=\\'%23f97316\\'><path d=\\'M21 16.5l-8.5 4.9-8.5-4.9V7.5L12 2.6l8.5 4.9v9z\\'/></svg>'">`
                 : `<div class="w-10 h-10 rounded-lg bg-orange-100 dark:bg-orange-950/40 text-orange-600 dark:text-orange-400 flex items-center justify-center shrink-0 border border-orange-200 dark:border-orange-900/40"><i class="fa-solid fa-box text-sm"></i></div>`;
 
             const stockText = (p.stock !== undefined && p.stock !== null)
@@ -226,8 +227,9 @@
                 ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">স্টক শেষ</span>`
                 : `<span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">স্টক: ${stockNum}</span>`;
 
+            const normImg = (u) => (!u || u.startsWith('http') || u.startsWith('/') || u.startsWith('data:')) ? u : ('/' + u);
             const imgHtml = p.image_url
-                ? `<img src="${escapeHtml(p.image_url)}" alt="" class="w-full h-24 sm:h-28 object-cover rounded-xl border border-slate-200 dark:border-slate-800" loading="lazy" onerror="this.onerror=null;this.src='data:image/svg+xml,<svg xmlns=\\'http://www.w3.org/2000/svg\\' viewBox=\\'0 0 24 24\\' fill=\\'%23f97316\\'><path d=\\'M21 16.5l-8.5 4.9-8.5-4.9V7.5L12 2.6l8.5 4.9v9z\\'/></svg>'">`
+                ? `<img src="${escapeHtml(normImg(p.image_url))}" alt="" class="w-full h-24 sm:h-28 object-cover rounded-xl border border-slate-200 dark:border-slate-800" loading="lazy" onerror="this.onerror=null;this.src='data:image/svg+xml,<svg xmlns=\\'http://www.w3.org/2000/svg\\' viewBox=\\'0 0 24 24\\' fill=\\'%23f97316\\'><path d=\\'M21 16.5l-8.5 4.9-8.5-4.9V7.5L12 2.6l8.5 4.9v9z\\'/></svg>'">`
                 : `<div class="w-full h-24 sm:h-28 rounded-xl bg-orange-50 dark:bg-orange-950/30 flex items-center justify-center text-orange-500 text-2xl border border-orange-200 dark:border-orange-900/40"><i class="fa-solid fa-box"></i></div>`;
 
             cardsHtml += `

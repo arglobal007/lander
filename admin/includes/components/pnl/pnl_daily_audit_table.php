@@ -20,7 +20,7 @@ declare(strict_types=1);
       <div>
         <h2 class="text-sm font-black text-slate-800 flex items-center gap-1.5">
           <span>দৈনিক পারফরম্যান্স ও আসল লাভ-ক্ষতি (কোহর্ট ভিত্তিক অডিট)</span>
-          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-100 text-orange-800">রিয়েল-টাইম কুরিয়ার ও অ্যাড ইন্টেলিজেন্স</span>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-md whitespace-nowrap bg-orange-100 text-orange-800">রিয়েল-টাইম কুরিয়ার ও অ্যাড ইন্টেলিজেন্স</span>
         </h2>
         <p class="text-[10px] text-slate-500">অর্ডারের তারিখ অনুযায়ী কুরিয়ার ডেলিভারি, ইন-ট্রানজিট ক্যাশ, এমপ্লয়ি ডলার খরচ ও চূড়ান্ত নিষ্পত্তির খতিয়ান।</p>
       </div>

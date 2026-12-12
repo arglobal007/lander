@@ -147,11 +147,11 @@ declare(strict_types=1);
         <table class="min-w-full divide-y divide-stone-200">
             <thead class="bg-stone-50">
             <tr>
-                <th scope="col" class="px-6 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-slate-600">Employee</th>
-                <th scope="col" class="px-6 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-slate-600">Contact</th>
-                <th scope="col" class="px-6 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-slate-600">Role</th>
-                <th scope="col" class="px-6 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-slate-600">সেলস ফানেল ও পেজ এক্সেস</th>
-                <th scope="col" class="px-6 py-3.5 text-right text-xs font-bold uppercase tracking-wider text-slate-600">Actions</th>
+                <th scope="col" class="px-3.5 py-3 text-left text-xs font-bold uppercase tracking-wider text-slate-600">Employee</th>
+                <th scope="col" class="px-3.5 py-3 text-left text-xs font-bold uppercase tracking-wider text-slate-600">Contact</th>
+                <th scope="col" class="px-3.5 py-3 text-left text-xs font-bold uppercase tracking-wider text-slate-600">Role</th>
+                <th scope="col" class="px-3.5 py-3 text-left text-xs font-bold uppercase tracking-wider text-slate-600">সেলস ফানেল ও পেজ এক্সেস</th>
+                <th scope="col" class="px-3.5 py-3 text-right text-xs font-bold uppercase tracking-wider text-slate-600">Actions</th>
             </tr>
             </thead>
             <tbody class="divide-y divide-stone-100 bg-white">
@@ -207,7 +207,7 @@ declare(strict_types=1);
                                         default => 'bg-amber-50 text-amber-800 border-amber-200 font-bold'
                                     };
                                     ?>
-                                    <span class="inline-flex items-center rounded-full px-3 py-1 text-xs border <?= $rBadgeCls ?>">
+                                    <span class="inline-flex items-center rounded-md px-2.5 py-0.5 text-xs whitespace-nowrap border <?= $rBadgeCls ?>">
                                         <?= htmlspecialchars(lander_format_role_label($employee['role'], $employeeRoleOptions), ENT_QUOTES, 'UTF-8') ?>
                                     </span>
                                 <?php endif; ?>

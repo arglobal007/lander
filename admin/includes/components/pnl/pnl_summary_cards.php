@@ -43,7 +43,7 @@ declare(strict_types=1);
     <div class="flex items-center justify-between">
       <p class="text-[11px] md:text-xs font-bold text-slate-500 uppercase tracking-wider">বিজ্ঞাপন (Ad Spend)</p>
       <?php if (($summary['ad_spend'] ?? 0) <= 0): ?>
-        <span class="px-1.5 py-0.2 text-[9px] font-extrabold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">ফ্রি অর্গানিক ৳0</span>
+        <span class="px-1.5 py-0.5 text-[9px] font-extrabold rounded-md whitespace-nowrap bg-emerald-50 text-emerald-700 border border-emerald-200">ফ্রি অর্গানিক ৳0</span>
       <?php endif; ?>
     </div>
     <h3 class="text-base sm:text-lg md:text-xl font-black text-rose-600 mt-1">৳ <?= number_format($summary['ad_spend'] ?? 0, 2) ?></h3>

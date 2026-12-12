@@ -10,9 +10,9 @@ declare(strict_types=1);
 ?>
 
 <!-- Add / Edit Product Modal -->
-<div id="productModal" class="fixed inset-0 z-40 hidden items-center justify-center">
-    <div class="absolute inset-0 bg-gray-900/60"></div>
-    <div class="relative w-full max-w-3xl rounded-2xl bg-white p-6 shadow-xl">
+<div id="productModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="fixed inset-0 bg-gray-900/60 backdrop-blur-xs"></div>
+    <div class="relative w-full max-w-3xl max-h-[88vh] overflow-y-auto rounded-2xl bg-white p-4 sm:p-6 shadow-2xl my-auto">
         <div class="flex items-start justify-between">
             <div>
                 <h2 id="productModalTitle" class="text-xl font-semibold text-gray-900">Add New Product</h2>
@@ -167,7 +167,7 @@ declare(strict_types=1);
 </div>
 
 <!-- Delete Product Confirmation Modal -->
-<div id="deleteModal" class="fixed inset-0 z-40 hidden items-center justify-center">
+<div id="deleteModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4">
     <div class="absolute inset-0 bg-gray-900/60"></div>
     <div class="relative w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
         <div class="flex items-start justify-between">

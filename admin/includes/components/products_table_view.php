@@ -11,19 +11,19 @@ declare(strict_types=1);
 ?>
 
 <div class="space-y-5 max-w-7xl mx-auto pb-12">
-    <!-- 1. Luxury Header Banner (Dark-Orange & Slate Theme) -->
-    <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 via-orange-950 to-slate-900 border border-orange-500/30 p-5 sm:p-6 text-white shadow-xl">
+    <!-- 1. Clean White & Orange Header Banner -->
+    <div class="relative overflow-hidden rounded-2xl bg-white border border-orange-200 p-5 sm:p-6 text-slate-900 shadow-sm">
         <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="flex items-center gap-3.5">
-                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-orange-500 to-amber-500 text-white flex items-center justify-center font-black text-xl shadow-lg shadow-orange-500/30 shrink-0">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-orange-500 to-amber-500 text-white flex items-center justify-center font-black text-xl shadow-md shadow-orange-500/20 shrink-0">
                     <i class="fa-solid fa-boxes-stacked"></i>
                 </div>
                 <div>
-                    <div class="flex items-center gap-2">
-                        <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white">প্রোডাক্ট ও ইনভেন্টরি ক্যাটালগ</h1>
-                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-orange-500/20 text-orange-300 border border-orange-500/40 uppercase tracking-wider"><?= htmlspecialchars($storeName ?? 'Misty Rani Shop') ?></span>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h1 class="text-xl sm:text-2xl font-black tracking-tight text-slate-900">প্রোডাক্ট ও ইনভেন্টরি ক্যাটালগ</h1>
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-orange-50 text-orange-700 border border-orange-200 uppercase tracking-wider"><?= htmlspecialchars($storeName ?? 'Misty Rani Shop') ?></span>
                     </div>
-                    <p class="text-xs text-orange-200/80 mt-0.5 font-medium">ইনভেন্টরি, সাইজ/ভ্যারিয়েন্ট, মূল্য এবং ল্যান্ডিং পেজের স্টক ম্যানেজমেন্ট</p>
+                    <p class="text-xs text-slate-500 mt-0.5 font-medium">ইনভেন্টরি, সাইজ/ভ্যারিয়েন্ট, মূল্য এবং ল্যান্ডিং পেজের স্টক ম্যানেজমেন্ট</p>
                 </div>
             </div>
             <?php if (!empty($isProductOwner)): ?>
@@ -69,8 +69,12 @@ declare(strict_types=1);
         <!-- 2. Dual-View: Mobile Product Cards Container (block md:hidden) -->
         <div class="block md:hidden space-y-3">
             <?php foreach ($products as $product):
-                $imageUrl = lander_product_image_url($product['image_url'] ?? null) ?? 'https://via.placeholder.com/80x80.png?text=Product';
+                $imageUrl = lander_product_image_url($product['image_url'] ?? null) ?? '';
                 $normalizedImageValue = lander_normalize_product_image_path($product['image_url'] ?? null, $uploadPrefix);
+                $imgPath = ltrim((string)parse_url($imageUrl, PHP_URL_PATH), '/');
+                if ($imageUrl === '' || ($imgPath !== '' && str_starts_with($imgPath, 'storage/') && !file_exists(__DIR__ . '/../../../' . $imgPath))) {
+                    $imageUrl = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80' fill='%23f1f5f9'%3E%3Crect width='80' height='80' fill='%23f1f5f9'/%3E%3Ctext x='50%25' y='52%25' dominant-baseline='middle' text-anchor='middle' fill='%2394a3b8' font-size='11' font-weight='bold' font-family='sans-serif'%3EProduct%3C/text%3E%3C/svg%3E";
+                }
                 $dataImageValue = $normalizedImageValue ?? ($product['image_url'] ?? '');
                 $status = $product['status'] ?? 'Draft';
                 $badgeClass = $statusBadges[$status] ?? 'bg-amber-100 text-amber-800';
@@ -179,8 +183,12 @@ declare(strict_types=1);
                     </thead>
                     <tbody class="divide-y divide-slate-100 bg-white">
                     <?php foreach ($products as $product):
-                        $imageUrl = lander_product_image_url($product['image_url'] ?? null) ?? 'https://via.placeholder.com/80x80.png?text=Product';
+                        $imageUrl = lander_product_image_url($product['image_url'] ?? null) ?? '';
                         $normalizedImageValue = lander_normalize_product_image_path($product['image_url'] ?? null, $uploadPrefix);
+                        $imgPath = ltrim((string)parse_url($imageUrl, PHP_URL_PATH), '/');
+                        if ($imageUrl === '' || ($imgPath !== '' && str_starts_with($imgPath, 'storage/') && !file_exists(__DIR__ . '/../../../' . $imgPath))) {
+                            $imageUrl = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80' fill='%23f1f5f9'%3E%3Crect width='80' height='80' fill='%23f1f5f9'/%3E%3Ctext x='50%25' y='52%25' dominant-baseline='middle' text-anchor='middle' fill='%2394a3b8' font-size='11' font-weight='bold' font-family='sans-serif'%3EProduct%3C/text%3E%3C/svg%3E";
+                        }
                         $dataImageValue = $normalizedImageValue ?? ($product['image_url'] ?? '');
                         $status = $product['status'] ?? 'Draft';
                         $badgeClass = $statusBadges[$status] ?? 'bg-amber-100 text-amber-800';
@@ -221,11 +229,11 @@ declare(strict_types=1);
                             <td class="px-4 py-3.5 text-slate-700 font-medium">
                                 <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[11px] font-semibold"><?php echo htmlspecialchars($prodCategory, ENT_QUOTES, 'UTF-8'); ?></span>
                             </td>
-                            <td class="px-4 py-3.5 font-black text-slate-900 text-sm">
+                            <td class="px-4 py-3.5 font-black text-slate-900 text-sm whitespace-nowrap">
                                 <?php echo htmlspecialchars($prodPriceFmt, ENT_QUOTES, 'UTF-8'); ?>
                             </td>
-                            <td class="px-4 py-3.5">
-                                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold border <?php echo $prodStockClass; ?>"><?php echo $prodStockLabel; ?></span>
+                            <td class="px-4 py-3.5 whitespace-nowrap">
+                                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold border whitespace-nowrap <?php echo $prodStockClass; ?>"><?php echo $prodStockLabel; ?></span>
                             </td>
                             <td class="px-4 py-3.5">
                                 <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-bold <?php echo $badgeClass; ?>">
