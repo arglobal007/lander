@@ -13,28 +13,20 @@
   const isInAppBrowser = /fban|fbav|instagram|messenger|musical_ly|tiktok|wv|micromessenger/.test(ua);
   const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
 
-  // 1. Service Worker & Cache Management: Proactive Autonomous Unregistration
+  // 1. Service Worker Registration for Operational Portals (Required for WebPush & Android PWA Install)
   const pathname = window.location.pathname.toLowerCase();
-  const isOpsPortal = ['/employee', '/admin', '/superadmin', 'staff.php'].some(p => pathname.includes(p));
+  const isOpsPortal = ['/employee', '/admin', '/superadmin', '/partner', 'staff.php'].some(p => pathname.includes(p));
 
-  // Clean unregister all service workers across storefront and portals to eliminate rogue PWA prompts and cache traps
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.getRegistrations().then((regs) => {
-      for (const reg of regs) {
-        reg.unregister();
-      }
-    }).catch(() => {});
-  }
-
-  // Purge lingering service worker caches
-  if ('caches' in window) {
-    caches.keys().then((keys) => {
-      for (const key of keys) {
-        if (key.includes('kb-desk') || key.includes('pwa') || isOpsPortal) {
-          caches.delete(key);
-        }
-      }
-    }).catch(() => {});
+  if ('serviceWorker' in navigator && isOpsPortal) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' })
+        .then((reg) => {
+          reg.update().catch(() => {});
+        })
+        .catch((err) => {
+          console.warn('[PWA] Service Worker registration notice:', err?.message || err);
+        });
+    });
   }
 
   // Instant Controller-Change Auto-Refresh: Reload cleanly if SW claims clients

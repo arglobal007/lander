@@ -9,10 +9,12 @@ declare(strict_types=1);
  * Line Limit: Strictly < 40 lines (Rule 3 compliant)
  */
 
-header('Content-Type: application/json; charset=utf-8');
-header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0, post-check=0, pre-check=0');
-header('Pragma: no-cache');
-header('Expires: Thu, 01 Jan 1970 00:00:00 GMT');
+if (!headers_sent()) {
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0, post-check=0, pre-check=0');
+    header('Pragma: no-cache');
+    header('Expires: Thu, 01 Jan 1970 00:00:00 GMT');
+}
 
 $vFile = __DIR__ . '/system/build_version.txt';
 $currentVer = (file_exists($vFile)) ? trim((string)@file_get_contents($vFile)) : '';

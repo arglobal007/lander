@@ -4,42 +4,34 @@
  * Architecture: FAANG-Grade Network-First Dynamic + Autonomous Cache Purge
  */
 
-const CACHE_NAME = 'khajura-v1794114950';
+const CACHE_NAME = 'khajura-v1797092000';
 const OFFLINE_URL = '/offline.html';
 
 const PRECACHE_ASSETS = [
   OFFLINE_URL,
   '/favicon.svg',
-  '/assets/css/tailwind.prod.css',
-  '/assets/css/storefront.css',
   '/assets/icons/icon-96x96.png',
   '/assets/icons/icon-144x144.png',
   '/assets/icons/icon-192x192.png',
   '/assets/icons/icon-512x512.png',
   '/assets/icons/icon-maskable-512x512.png',
-  '/assets/icons/apple-touch-icon.png',
-  '/assets/js/mobile_native_ux.js',
-  '/assets/css/skeleton_shimmer.css',
-  '/assets/js/skeleton_shimmer.js',
-  '/assets/js/offline_order_queue.js',
-  '/assets/js/biometric_auth_manager.js',
-  '/assets/img/kb_brand_mark.svg',
-  '/assets/js/haptic_feedback_manager.js',
-  '/assets/js/crystal_audio_synthesizer.js',
-  '/assets/js/pull_to_refresh_engine.js',
-  '/assets/css/touch_ripple.css',
-  '/assets/js/touch_ripple_engine.js'
+  '/assets/icons/apple-touch-icon.png'
 ];
 
-// Install & Activate: Self-unregistration & purge all service worker caches
+// Install: Pre-cache offline shell & activate immediately without waiting
 self.addEventListener('install', (e) => {
-  self.skipWaiting();
+  e.waitUntil(
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(PRECACHE_ASSETS).catch(() => {}))
+      .then(() => self.skipWaiting())
+  );
 });
 
+// Activate: Purge ONLY outdated caches (never self-unregister, so WebPush & PWA install stay alive)
 self.addEventListener('activate', (e) => {
   e.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k))))
-      .then(() => self.registration.unregister())
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -77,9 +69,14 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   const pathname = url.pathname.toLowerCase();
-  // Strictly bypass Service Worker for ALL requests in operational workspaces and staff/auth routes
-  const isOperationalWorkspace = ['/employee', '/admin', '/superadmin', 'staff', 'login', '/er', '/emp', 'switch_'].some(kw => pathname.includes(kw));
+  // Strictly bypass Service Worker cache for ALL requests in operational workspaces and staff/auth routes
+  const isOperationalWorkspace = ['/employee', '/admin', '/superadmin', '/partner', 'staff', 'login', '/er', '/emp', 'switch_'].some(kw => pathname.includes(kw));
   if (isOperationalWorkspace) {
+    if (req.mode === 'navigate') {
+      event.respondWith(
+        fetch(req).catch(async () => (await caches.match(OFFLINE_URL)) || new Response('Offline', { status: 503, statusText: 'Offline' }))
+      );
+    }
     return;
   }
 
@@ -148,16 +145,18 @@ self.addEventListener('push', (event) => {
         const res = await fetch('/api/latest_push.php', { cache: 'no-store' });
         if (res.ok) {
           const json = await res.json();
-          if (json?.success && json.data) pushData = { ...pushData, ...json.data };
+          const latest = json?.payload || json?.data;
+          if (latest && (json?.ok || json?.success)) pushData = { ...pushData, ...latest };
         }
       } catch (_) {}
     }
 
+    const targetUrl = pushData.data?.url || pushData.url || '/employee/orders.php';
     return self.registration.showNotification(pushData.title, {
       body: pushData.body,
       icon: pushData.icon || '/assets/icons/icon-192x192.png',
       badge: pushData.badge || '/favicon.svg',
-      data: { url: pushData.url || '/employee/orders.php' },
+      data: { url: targetUrl },
       vibrate: pushData.vibrate || [200, 100, 200],
       tag: pushData.tag || 'kb-desk-push',
       renotify: true,

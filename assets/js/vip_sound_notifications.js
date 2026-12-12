@@ -73,9 +73,13 @@
     } catch {}
   }
 
+  function escHtml(str) {
+    return String(str ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
   function showFloatingOrderBanner(order) {
     try {
-      const bannerId = 'kb-vip-order-toast-' + order.id;
+      const bannerId = 'kb-vip-order-toast-' + Number(order.id || 0);
       if (document.getElementById(bannerId)) return;
       const toast = document.createElement('div');
       toast.id = bannerId;
@@ -83,12 +87,12 @@
       toast.innerHTML = `
         <div style="width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#ea580c,#c2410c);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">🔔</div>
         <div style="flex:1;min-width:0;">
-          <div style="display:flex;align-items:center;justify-content:between;gap:6px;">
-            <span style="font-weight:800;font-size:13px;color:#f97316;">${order.order_number}</span>
-            <span style="font-size:11px;background:#22c55e;color:#fff;padding:1px 6px;border-radius:99px;font-weight:700;">৳${order.total_amount}</span>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+            <span style="font-weight:800;font-size:13px;color:#f97316;">${escHtml(order.order_number)}</span>
+            <span style="font-size:11px;background:#22c55e;color:#fff;padding:1px 6px;border-radius:99px;font-weight:700;">৳${escHtml(order.total_amount)}</span>
           </div>
           <div style="font-size:12px;font-weight:600;color:#e2e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;">
-            ${order.customer_name} &bull; ${order.customer_phone}
+            ${escHtml(order.customer_name)} &bull; ${escHtml(order.customer_phone)}
           </div>
         </div>
         <button type="button" onclick="this.closest('#${bannerId}').remove()" style="background:none;border:none;color:#94a3b8;font-size:16px;cursor:pointer;padding:4px;">&times;</button>
@@ -113,10 +117,13 @@
     } catch {}
   }
 
-  async function pollOrderPulse() {
-    if (isPolling) return;
+  function isPublicOrLoginRoute() {
     const path = (window.location.pathname || '').toLowerCase();
-    if (path.includes('login') || path.includes('pay_advance')) return;
+    return path.includes('login') || path.includes('pay_advance') || path.includes('staff.php');
+  }
+
+  async function pollOrderPulse() {
+    if (isPolling || isPublicOrLoginRoute()) return;
     isPolling = true;
 
     try {
@@ -129,6 +136,13 @@
       if (!res.ok) { isPolling = false; return; }
       const data = await res.json();
       if (data?.ok) {
+        if (typeof data.pending_count === 'number') {
+          const formatted = data.pending_count.toLocaleString();
+          document.querySelectorAll('[data-nav-badge="nav_orders"], [data-group-badge="grp_orders"]').forEach(el => {
+            el.textContent = formatted;
+            el.classList.toggle('hidden', data.pending_count <= 0);
+          });
+        }
         if (lastKnownOrderId === 0) {
           lastKnownOrderId = data.latest_id;
         } else if (data.has_new && Array.isArray(data.new_orders)) {
@@ -147,8 +161,7 @@
   }
 
   function startPulse() {
-    const path = (window.location.pathname || '').toLowerCase();
-    if (path.includes('login') || path.includes('pay_advance')) return;
+    if (isPublicOrLoginRoute()) return;
     if (pulseTimer) clearInterval(pulseTimer);
     
     // FAANG Anti-Flood Guard: If hidden, pulse every 60s; if active, every 20s

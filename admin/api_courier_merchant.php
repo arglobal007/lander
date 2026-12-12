@@ -14,6 +14,7 @@ require_once __DIR__ . '/../includes/services/courier_merchant_service.php';
 require_once __DIR__ . '/../includes/services/courier_merchant_snapshot_service.php';
 require_once __DIR__ . '/../includes/services/pathao_ingest_service.php';
 require_once __DIR__ . '/../includes/services/courier_search_helper.php';
+require_once __DIR__ . '/../includes/services/pathao_merchant_parity_service.php';
 
 baby_katha_require_admin();
 
@@ -97,8 +98,9 @@ try {
             $results = [];
             try {
                 $settings = CourierHelper::get_settings();
-                $sfEnabled = !empty($settings['couriers']['steadfast']['enabled']);
-                $ptEnabled = !empty($settings['couriers']['pathao']['enabled']);
+                $isPathaoOnly = ($tenantId !== 6);
+                $sfEnabled = $isPathaoOnly ? false : !empty($settings['couriers']['steadfast']['enabled']);
+                $ptEnabled = $isPathaoOnly ? true : !empty($settings['couriers']['pathao']['enabled']);
                 if (!$sfEnabled && !$ptEnabled) $ptEnabled = true;
 
                 if ($sfEnabled) {
@@ -179,65 +181,35 @@ try {
         case 'sync_all_active':
             $sql = "SELECT id FROM orders WHERE consignment_id IS NOT NULL AND consignment_id != '' AND (courier_status IS NULL OR courier_status NOT IN ('delivered', 'cancelled', 'returned'))";
             $params = [];
-            if ($tenantId === 1) {
-                $sql .= " AND (tenant_id = 1 OR tenant_id IS NULL OR tenant_id = 0)";
-            } elseif ($tenantId > 1) {
-                $sql .= " AND tenant_id = ?";
-                $params[] = $tenantId;
-            }
-            $sql .= " ORDER BY id DESC LIMIT 50";
-            $stmt = $pdo->prepare($sql);
+            if ($tenantId === 1) $sql .= " AND (tenant_id = 1 OR tenant_id IS NULL OR tenant_id = 0)";
+            elseif ($tenantId > 1) { $sql .= " AND tenant_id = ?"; $params[] = $tenantId; }
+            $stmt = $pdo->prepare($sql . " ORDER BY id DESC LIMIT 50");
             $stmt->execute($params);
             $orderIds = $stmt ? $stmt->fetchAll(PDO::FETCH_COLUMN) : [];
 
             $synced = 0; $failed = 0;
             foreach ($orderIds as $oid) {
                 $r = CourierDispatchService::syncParcelStatus($pdo, (int)$oid, $actorName);
-                if (!empty($r['success'])) {
-                    $synced++;
-                } else {
-                    $failed++;
-                }
+                !empty($r['success']) ? $synced++ : $failed++;
             }
-
-            echo json_encode([
-                'success' => true,
-                'synced'  => $synced,
-                'failed'  => $failed,
-                'message' => sprintf('%d টি পার্সেলের লাইভ স্ট্যাটাস কুরিয়ার এপিআই থেকে সিঙ্ক হয়েছে।', $synced),
-            ]);
+            echo json_encode(['success' => true, 'synced' => $synced, 'failed' => $failed, 'message' => sprintf('%d টি পার্সেলের লাইভ স্ট্যাটাস কুরিয়ার এপিআই থেকে সিঙ্ক হয়েছে।', $synced)]);
             break;
 
         case 'sync_single':
             $orderId = (int)($payload['order_id'] ?? 0);
-            if ($orderId <= 0) {
-                throw new RuntimeException('অর্ডার আইডি আবশ্যক।');
-            }
-            $res = CourierDispatchService::syncParcelStatus($pdo, $orderId, $actorName);
-            echo json_encode($res);
+            if ($orderId <= 0) throw new RuntimeException('অর্ডার আইডি আবশ্যক।');
+            echo json_encode(CourierDispatchService::syncParcelStatus($pdo, $orderId, $actorName));
             break;
 
         case 'get_credentials':
             CourierHelper::set_tenant_override($tenantId);
             try {
                 $cs = CourierHelper::get_settings();
-                $sf = $cs['couriers']['steadfast'] ?? [];
-                $pt = $cs['couriers']['pathao'] ?? [];
+                $sf = $cs['couriers']['steadfast'] ?? []; $pt = $cs['couriers']['pathao'] ?? [];
                 echo json_encode([
-                    'success'   => true,
-                    'tenant_id' => $tenantId,
-                    'steadfast' => [
-                        'enabled'    => !empty($sf['enabled']),
-                        'api_key'    => !empty($sf['api_key']) ? (substr($sf['api_key'], 0, 6) . '...' . substr($sf['api_key'], -4)) : '',
-                        'has_secret' => !empty($sf['api_secret']),
-                    ],
-                    'pathao' => [
-                        'enabled'    => !empty($pt['enabled']),
-                        'client_id'  => $pt['client_id'] ?? '',
-                        'has_secret' => !empty($pt['client_secret']),
-                        'username'   => $pt['username'] ?? '',
-                        'store_id'   => $pt['store_id'] ?? '',
-                    ]
+                    'success' => true, 'tenant_id' => $tenantId,
+                    'steadfast' => ['enabled' => !empty($sf['enabled']), 'api_key' => !empty($sf['api_key']) ? (substr($sf['api_key'], 0, 6) . '...' . substr($sf['api_key'], -4)) : '', 'has_secret' => !empty($sf['api_secret'])],
+                    'pathao' => ['enabled' => !empty($pt['enabled']), 'client_id' => $pt['client_id'] ?? '', 'has_secret' => !empty($pt['client_secret']), 'username' => $pt['username'] ?? '', 'store_id' => $pt['store_id'] ?? '']
                 ]);
             } finally {
                 CourierHelper::set_tenant_override(null);
@@ -248,30 +220,51 @@ try {
             $provider = strtolower(trim((string)($payload['provider'] ?? '')));
             CourierHelper::set_tenant_override($tenantId);
             try {
-                if ($provider === 'steadfast') {
-                    $apiKey = trim((string)($payload['api_key'] ?? ''));
-                    $apiSecret = trim((string)($payload['api_secret'] ?? ''));
-                    $enabled = isset($payload['enabled']) ? !empty($payload['enabled']) : true;
-                    if ($apiKey !== '') CourierHelper::update_courier_setting('steadfast', 'api_key', $apiKey);
-                    if ($apiSecret !== '') CourierHelper::update_courier_setting('steadfast', 'api_secret', $apiSecret);
-                    CourierHelper::update_courier_setting('steadfast', 'enabled', $enabled);
-                } elseif ($provider === 'pathao') {
-                    $clientId = trim((string)($payload['client_id'] ?? ''));
-                    $clientSecret = trim((string)($payload['client_secret'] ?? ''));
-                    $username = trim((string)($payload['username'] ?? ''));
-                    $password = trim((string)($payload['password'] ?? ''));
-                    $storeId = trim((string)($payload['store_id'] ?? ''));
-                    $enabled = isset($payload['enabled']) ? !empty($payload['enabled']) : true;
-                    if ($clientId !== '') CourierHelper::update_courier_setting('pathao', 'client_id', $clientId);
-                    if ($clientSecret !== '') CourierHelper::update_courier_setting('pathao', 'client_secret', $clientSecret);
-                    if ($username !== '') CourierHelper::update_courier_setting('pathao', 'username', $username);
-                    if ($password !== '') CourierHelper::update_courier_setting('pathao', 'password', $password);
-                    if ($storeId !== '') CourierHelper::update_courier_setting('pathao', 'store_id', $storeId);
-                    CourierHelper::update_courier_setting('pathao', 'enabled', $enabled);
-                } else {
-                    throw new RuntimeException('অকার্যকর কুরিয়ার প্রভাইডার।');
+                $fieldMap = ['steadfast' => ['api_key', 'api_secret'], 'pathao' => ['client_id', 'client_secret', 'username', 'password', 'store_id']];
+                if (!isset($fieldMap[$provider])) throw new RuntimeException('অকার্যকর কুরিয়ার প্রভাইডার।');
+                foreach ($fieldMap[$provider] as $fKey) {
+                    $val = trim((string)($payload[$fKey] ?? ''));
+                    if ($val !== '') CourierHelper::update_courier_setting($provider, $fKey, $val);
                 }
+                CourierHelper::update_courier_setting($provider, 'enabled', isset($payload['enabled']) ? !empty($payload['enabled']) : true);
                 echo json_encode(['success' => true, 'message' => 'কুরিয়ার ক্রেডেনশিয়াল সফলভাবে সংরক্ষিত হয়েছে!']);
+            } finally {
+                CourierHelper::set_tenant_override(null);
+            }
+            break;
+
+        case 'get_invoices':
+            echo json_encode(PathaoMerchantParityService::getInvoices($tenantId, max(1, (int)($payload['page'] ?? 1)), (string)($payload['type'] ?? 'all')));
+            break;
+        case 'get_requests':
+            echo json_encode(PathaoMerchantParityService::getRequests($tenantId, (string)($payload['type'] ?? 'return')));
+            break;
+        case 'get_order_detail':
+            echo json_encode(PathaoMerchantParityService::getOrderDetail($tenantId, (string)($payload['consignment_id'] ?? ''), $pdo));
+            break;
+        case 'send_order_note':
+            echo json_encode(PathaoMerchantParityService::sendOrderNote($pdo, $tenantId, (string)($payload['consignment_id'] ?? ''), (string)($payload['note'] ?? ''), $actorName));
+            break;
+        case 'get_coverage_cities':
+            echo json_encode(PathaoMerchantParityService::getCoverageCities($tenantId));
+            break;
+        case 'get_coverage_zones':
+            echo json_encode(PathaoMerchantParityService::getCoverageZones($tenantId, (int)($payload['city_id'] ?? 1)));
+            break;
+        case 'get_coverage_areas':
+            echo json_encode(PathaoMerchantParityService::getCoverageAreas($tenantId, (int)($payload['zone_id'] ?? 1)));
+            break;
+        case 'calculate_price':
+            echo json_encode(PathaoMerchantParityService::calculatePrice($tenantId, $payload));
+            break;
+
+        case 'set_default_store':
+            $sid = trim((string)($payload['store_id'] ?? ''));
+            if ($sid === '') throw new RuntimeException('স্টোর আইডি আবশ্যক।');
+            CourierHelper::set_tenant_override($tenantId);
+            try {
+                CourierHelper::update_courier_setting('pathao', 'store_id', $sid);
+                echo json_encode(['success' => true, 'message' => "ডিফল্ট পিকআপ স্টোর #{$sid} সেট করা হয়েছে!"]);
             } finally {
                 CourierHelper::set_tenant_override(null);
             }

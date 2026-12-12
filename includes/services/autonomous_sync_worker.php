@@ -14,33 +14,21 @@ final class AutonomousSyncWorker
 {
     private const INTERVAL_SECONDS = 300; // 5 minutes autonomous interval
 
-    /**
-     * Check if background sweep is due and schedule asynchronous execution.
-     */
+    /** Check if background sweep is due and schedule asynchronous execution. */
     public static function sweepIfNeeded(PDO $pdo): bool
     {
         $storageDir = defined('LANDER_ROOT_PATH') ? LANDER_ROOT_PATH . '/storage' : dirname(__DIR__, 2) . '/storage';
-        if (!is_dir($storageDir)) {
-            @mkdir($storageDir, 0755, true);
-        }
+        if (!is_dir($storageDir)) @mkdir($storageDir, 0755, true);
 
         $tickFile = $storageDir . '/courier_sync_last_tick.json';
         $now = time();
-
         if (file_exists($tickFile)) {
             $data = json_decode((string)@file_get_contents($tickFile), true);
-            $lastRun = (int)($data['timestamp'] ?? 0);
-            if (($now - $lastRun) < self::INTERVAL_SECONDS) {
-                return false;
-            }
+            if (($now - (int)($data['timestamp'] ?? 0)) < self::INTERVAL_SECONDS) return false;
         }
 
         // Lock early to prevent concurrent duplicate executions
-        @file_put_contents($tickFile, json_encode([
-            'timestamp'    => $now,
-            'triggered_at' => date('Y-m-d H:i:s'),
-            'pid'          => getmypid(),
-        ]));
+        @file_put_contents($tickFile, json_encode(['timestamp' => $now, 'triggered_at' => date('Y-m-d H:i:s'), 'pid' => getmypid()]));
 
         $runner = static function () use ($pdo): void {
             try {
@@ -182,9 +170,9 @@ final class AutonomousSyncWorker
             }
         }
 
-        $findStmt = $pdo->prepare("SELECT id, tenant_id, order_number, consignment_id, status, courier_status, customer_phone FROM orders WHERE consignment_id = ? OR (order_number = ? AND order_number != '') LIMIT 1");
-        $findPhoneStmt = $pdo->prepare("SELECT id, tenant_id, order_number, consignment_id, status, courier_status FROM orders WHERE (tenant_id = ? OR tenant_id = 1) AND status IN ('pending', 'processing', 'confirmed', 'new') AND (consignment_id IS NULL OR consignment_id = '') AND RIGHT(REGEXP_REPLACE(customer_phone, '[^0-9]', ''), 11) = ? ORDER BY id DESC LIMIT 1");
-        $updateStmt = $pdo->prepare("UPDATE orders SET status = ?, courier_status = ?, courier_provider = 'pathao', consignment_id = COALESCE(NULLIF(consignment_id, ''), ?), courier_tracking_code = COALESCE(NULLIF(courier_tracking_code, ''), ?), dispatched_at = COALESCE(dispatched_at, NOW()), last_synced_at = NOW() WHERE id = ?");
+        $findStmt = $pdo->prepare("SELECT id, tenant_id, order_number, consignment_id, status, courier_status, courier_fee, total_amount, customer_phone FROM orders WHERE consignment_id = ? OR (order_number = ? AND order_number != '') LIMIT 1");
+        $findPhoneStmt = $pdo->prepare("SELECT id, tenant_id, order_number, consignment_id, status, courier_status, courier_fee, total_amount FROM orders WHERE (tenant_id = ? OR tenant_id = 1) AND status IN ('pending', 'processing', 'confirmed', 'new') AND (consignment_id IS NULL OR consignment_id = '') AND RIGHT(REGEXP_REPLACE(customer_phone, '[^0-9]', ''), 11) = ? ORDER BY id DESC LIMIT 1");
+        $updateStmt = $pdo->prepare("UPDATE orders SET status = ?, courier_status = ?, courier_fee = ?, total_amount = ?, courier_provider = 'pathao', consignment_id = COALESCE(NULLIF(consignment_id, ''), ?), courier_tracking_code = COALESCE(NULLIF(courier_tracking_code, ''), ?), dispatched_at = COALESCE(dispatched_at, NOW()), last_synced_at = NOW() WHERE id = ?");
 
         $processedCount = 0;
         $syncedTenants = [];
@@ -224,24 +212,44 @@ final class AutonomousSyncWorker
                     if ($existing) {
                         $currStatus = strtolower(trim((string)($existing['courier_status'] ?? '')));
                         $currOrderStatus = strtolower(trim((string)($existing['status'] ?? 'pending')));
+                        $normStatus = str_replace([' ', '-'], '_', $status);
                         $newOrderStatus = $currOrderStatus;
 
-                        if (in_array($status, ['delivered', 'partial_delivered'], true)) {
+                        if (in_array($normStatus, ['delivered', 'partial_delivery', 'partial_delivered', 'paid'], true)) {
                             $newOrderStatus = 'delivered';
-                        } elseif (in_array($status, ['cancelled', 'returned', 'return', 'return_in_transit', 'return_received'], true)) {
-                            $newOrderStatus = ($status === 'return_received') ? 'return_received' : 'returned';
-                        } elseif (in_array($status, ['assigned_for_delivery', 'out_for_delivery', 'delivering'], true)) {
+                        } elseif (in_array($normStatus, ['cancelled', 'returned', 'return', 'return_in_transit', 'return_received'], true)) {
+                            $newOrderStatus = ($normStatus === 'return_received') ? 'return_received' : 'returned';
+                        } elseif (in_array($normStatus, ['assigned_for_delivery', 'out_for_delivery', 'delivering'], true)) {
                             $newOrderStatus = 'assigned_for_delivery';
                         } elseif (in_array($currOrderStatus, ['pending', 'processing', 'confirmed', 'new'], true)) {
                             $newOrderStatus = 'courier';
                         }
 
-                        if ($currStatus !== $status || $currOrderStatus !== $newOrderStatus || empty($existing['consignment_id'])) {
-                            $updateStmt->execute([$newOrderStatus, $status, $cid, $cid, (int)$existing['id']]);
+                        $liveFee = (float)($item['delivery_fee'] ?? 0);
+                        $currFee = (float)($existing['courier_fee'] ?? 0);
+                        $targetFee = $liveFee > 0 ? $liveFee : $currFee;
+                        $feeChanged = ($liveFee > 0 && abs($liveFee - $currFee) > 0.01);
+
+                        $currCod = (float)($existing['total_amount'] ?? 0);
+                        $targetCod = $currCod;
+                        $codChanged = false;
+                        if ($newOrderStatus === 'delivered') {
+                            $liveCod = (float)($item['collected_amount'] ?? ($item['total_amount'] ?? 0));
+                            if (strpos($normStatus, 'partial') !== false && empty($item['failed_reason'])) {
+                                $detail = PathaoOmsService::get_order_detail($tId, $cid);
+                                $parsed = is_array($detail) ? PathaoOmsService::extract_collected_amount($detail) : null;
+                                if ($parsed !== null && $parsed > 0) $liveCod = $parsed;
+                            }
+                            if ($liveCod > 0 && abs($liveCod - $currCod) > 0.01) {
+                                $targetCod = $liveCod;
+                                $codChanged = true;
+                            }
+                        }
+
+                        if ($currStatus !== $status || $currOrderStatus !== $newOrderStatus || empty($existing['consignment_id']) || $feeChanged || $codChanged) {
+                            $updateStmt->execute([$newOrderStatus, $status, $targetFee, $targetCod, $cid, $cid, (int)$existing['id']]);
                         }
                     }
-                    // Strict Multi-Tenant Clean Protection: Never auto-insert external unlinked courier parcels
-                    // as ghost orders into tenant shops. Only update genuine store-placed orders.
                     $processedCount++;
                 }
                 $syncedTenants[] = $tId;
@@ -256,7 +264,6 @@ final class AutonomousSyncWorker
             }
         }
 
-        // Persist self-healing telemetry for monitoring
         @file_put_contents($storageDir . '/cache/autonomous_sync_telemetry.json', json_encode([
             'timestamp' => date('Y-m-d H:i:s'), 'tenants_scanned' => count($candidateTenants),
             'tenants_synced' => $syncedTenants, 'total_parcels' => $processedCount,
@@ -265,17 +272,13 @@ final class AutonomousSyncWorker
         return ['success' => true, 'count' => $processedCount, 'tenants' => $syncedTenants];
     }
 
-    /**
-     * Pre-warms Super Admin global KPI snapshots in FastTransientCache.
-     * Guarantees 0ms instant entry even after months of administrator absence.
-     */
+    /** Pre-warms Super Admin global KPI snapshots in FastTransientCache. */
     public static function prewarmSuperadminMaterializedState(PDO $pdo): void
     {
         try {
-            require_once __DIR__ . '/tenant_service.php';
-            require_once __DIR__ . '/platform_billing_service.php';
-            require_once __DIR__ . '/platform_sms_service.php';
-            require_once __DIR__ . '/platform_courier_arbitrage_service.php';
+            foreach (['tenant_service', 'platform_billing_service', 'platform_sms_service', 'platform_courier_arbitrage_service'] as $svc) {
+                require_once __DIR__ . "/{$svc}.php";
+            }
             TenantService::getSuperadminKpis($pdo);
             PlatformBillingService::getOverview($pdo);
             PlatformSmsService::getStats($pdo);

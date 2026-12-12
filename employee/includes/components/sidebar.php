@@ -60,7 +60,6 @@ $navSections = employee_get_sidebar_nav_sections($currentScript, $currentQuery, 
             </div>
         </a>
         <div class="flex items-center gap-1.5 shrink-0">
-            <?php require __DIR__ . '/../../../includes/components/lang_switcher.php'; ?>
             <button type="button" onclick="toggleEmpSidebar(false)" class="lg:hidden text-white/80 hover:text-white p-1 rounded-lg hover:bg-white/10 transition" aria-label="বন্ধ করুন">
                 <i class="fas fa-times text-sm"></i>
             </button>
@@ -163,16 +162,16 @@ $navSections = employee_get_sidebar_nav_sections($currentScript, $currentQuery, 
         <?php endforeach; ?>
     </div>
 
-    <!-- Sidebar Footer / Logout & Theme Switcher -->
+    <!-- Sidebar Footer / Theme Toggle & Logout -->
     <div class="p-3 border-t border-gray-100 dark:border-slate-800 bg-gray-50/80 dark:bg-slate-900 flex items-center gap-2">
+        <button type="button" onclick="toggleEmployeeTheme()" title="থিম পরিবর্তন (Light / Dark)" class="w-9 h-9 rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-amber-400 hover:bg-gray-100 dark:hover:bg-slate-700 flex items-center justify-center transition shrink-0 cursor-pointer">
+            <i class="fas fa-moon dark:hidden text-xs"></i>
+            <i class="fas fa-sun hidden dark:inline text-xs"></i>
+        </button>
         <a href="logout.php" onclick="return confirm('আপনি কি নিশ্চিত যে লগআউট করতে চান?')" class="flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-xs font-bold text-rose-700 dark:text-rose-400 hover:bg-rose-100/70 dark:hover:bg-rose-950/50 border border-rose-200 dark:border-rose-900/60 transition">
             <i class="fas fa-power-off text-xs"></i>
             <span data-i18n="logout">লগআউট</span>
         </a>
-        <button type="button" onclick="toggleEmployeeTheme()" class="w-9 h-9 flex items-center justify-center rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-gray-100 dark:hover:bg-slate-700 text-gray-700 dark:text-amber-300 shadow-2xs transition shrink-0 cursor-pointer" title="থিম পরিবর্তন (লাইট/নাইট)">
-            <i class="fas fa-moon dark:hidden text-indigo-600 text-xs"></i>
-            <i class="fas fa-sun hidden dark:inline text-amber-400 text-xs"></i>
-        </button>
     </div>
 </aside>
 

@@ -15,6 +15,19 @@ class BulkOrderImporter
         if (function_exists('set_time_limit')) {
             @set_time_limit(300);
         }
+        $chunkKey = preg_replace('/[^A-Za-z0-9_\-]/', '', (string)($batchMeta['chunk_key'] ?? ''));
+        $idempFile = null;
+        if ($chunkKey !== '') {
+            $cacheDir = __DIR__ . '/../../storage/cache';
+            if (!is_dir($cacheDir)) @mkdir($cacheDir, 0755, true);
+            $idempFile = $cacheDir . '/bulk_chunk_' . md5($chunkKey) . '.json';
+            if (file_exists($idempFile)) {
+                $cached = json_decode((string)@file_get_contents($idempFile), true);
+                if (is_array($cached) && !empty($cached['success'])) {
+                    return $cached;
+                }
+            }
+        }
         BulkOrderService::ensureSchema($pdo);
         $dupAction = $batchMeta['duplicate_action'] ?? 'allow';
         $defaultProductId = (int)($batchMeta['default_product_id'] ?? 0);
@@ -46,7 +59,7 @@ class BulkOrderImporter
             } catch (Throwable) {}
         }
         $defaultStatus = !empty($batchMeta['default_status']) ? trim((string)$batchMeta['default_status']) : (!empty($batchMeta['status']) ? trim((string)$batchMeta['status']) : 'processing');
-        $defaultCourier = ($tenantId === 2) ? 'pathao' : 'steadfast';
+        $defaultCourier = ($tenantId !== 6) ? 'pathao' : 'steadfast';
         $courierProvider = !empty($batchMeta['courier_provider']) ? strtolower(trim((string)$batchMeta['courier_provider'])) : $defaultCourier;
         $batchCode = 'BAT-' . date('Ymd-His') . '-' . mt_rand(100, 999);
 
@@ -142,9 +155,14 @@ class BulkOrderImporter
 
             if ($phone === '' || mb_strlen($address) < 2) { $failedCount++; continue; }
             if ($dupAction === 'skip') {
-                $chk = $pdo->prepare("SELECT id FROM orders WHERE customer_phone = ? AND {$tCond} AND LOWER(status) NOT IN ('canceled', 'cancelled', 'deleted') LIMIT 1");
+                $chk = $pdo->prepare("SELECT id FROM orders WHERE customer_phone = ? AND {$tCond} AND deleted_at IS NULL AND LOWER(status) NOT IN ('canceled', 'cancelled', 'deleted') LIMIT 1");
                 $chk->execute([$phone]);
                 if ($chk->fetch()) { $skippedCount++; continue; }
+            } elseif ($chunkKey !== '') {
+                // Anti-retry 10-minute identical-order guard even when duplicate_action = allow
+                $chkR = $pdo->prepare("SELECT id FROM orders WHERE customer_phone = ? AND ABS(total_amount - ?) < 0.01 AND {$tCond} AND deleted_at IS NULL AND order_date >= DATE_SUB(NOW(), INTERVAL 10 MINUTE) LIMIT 1");
+                $chkR->execute([$phone, $amount]);
+                if ($chkR->fetch()) { $skippedCount++; continue; }
             }
 
             $fullAddress = $address;
@@ -177,7 +195,7 @@ class BulkOrderImporter
                     'total_amount' => number_format($amount, 2, '.', ''), 'status' => ($defaultStatus === 'push_courier') ? 'processing' : $defaultStatus,
                     'lp_id' => $landingPageId, 'source_filename' => $sourceFilename, 'access_token' => bin2hex(random_bytes(24)),
                     'emp_id' => $employeeId, 'fb_page_id' => $fbPageId, 'fb_page_name' => $fbPageName, 'courier_provider' => $courierProvider,
-                    'courier_store_id' => $courierStoreId, 'is_recall' => $isRecall ? 1 : 0,
+                    'courier_store_id' => (!empty($row['courier_store_id']) ? (int)$row['courier_store_id'] : $courierStoreId), 'is_recall' => $isRecall ? 1 : 0,
                     'is_exchange' => $isExchange, 'exchange_note' => ($exchangeNote !== '' ? $exchangeNote : null),
                     'order_source_type' => $orderSourceType, 'notes' => ($note !== '' ? $note : null),
                     'order_date' => $finalOrderDate,
@@ -234,22 +252,16 @@ class BulkOrderImporter
 
                 $courierDispatched = false; $courierError = null; $consignmentId = ''; $trackingCode = '';
                 if ($defaultStatus === 'push_courier' || strtolower($defaultStatus) === 'courier') {
-                    $courierNote = $note;
-                    if ($variant !== '') $courierNote = ($courierNote !== '' ? ($courierNote . ' | ') : '') . $variant;
-                    $dispatchExtra = ['note' => $courierNote];
-                    if ($courierStoreId > 0) $dispatchExtra['store_id'] = $courierStoreId;
+                    $courierNote = ($variant !== '') ? (($note !== '' ? ($note . ' | ') : '') . $variant) : $note;
+                    $dispatchExtra = ['note' => $courierNote] + ($courierStoreId > 0 ? ['store_id' => $courierStoreId] : []);
                     try {
                         $cpRes = CourierDispatchService::pushOrderToCourier($pdo, $orderId, $courierProvider, $dispatchExtra, (string)($actor['name'] ?? 'Admin'));
                         if (!empty($cpRes['success'])) {
-                            $courierDispatched = true;
-                            $consignmentId = (string)($cpRes['consignment_id'] ?? '');
-                            $trackingCode = (string)($cpRes['tracking_code'] ?? '');
+                            $courierDispatched = true; $consignmentId = (string)($cpRes['consignment_id'] ?? ''); $trackingCode = (string)($cpRes['tracking_code'] ?? '');
                         } else {
                             $courierError = (string)($cpRes['message'] ?? 'Courier booking failed');
                         }
-                    } catch (Throwable $e) {
-                        $courierError = $e->getMessage();
-                    }
+                    } catch (Throwable $e) { $courierError = $e->getMessage(); }
                 }
                 $createdCount++;
                 $createdOrders[] = [
@@ -257,42 +269,28 @@ class BulkOrderImporter
                     'amount' => $amount, 'order_date' => $finalOrderDate, 'courier_dispatched' => $courierDispatched,
                     'consignment_id' => $consignmentId, 'tracking_code' => $trackingCode, 'courier_error' => $courierError
                 ];
-            } catch (Throwable) {
-                if ($pdo->inTransaction()) $pdo->rollBack();
-                $failedCount++;
-            }
+            } catch (Throwable) { if ($pdo->inTransaction()) $pdo->rollBack(); $failedCount++; }
         }
 
         $courierSuccessCount = 0; $courierFailCount = 0; $courierErrors = [];
         if ($defaultStatus === 'push_courier' || strtolower($defaultStatus) === 'courier') {
             foreach ($createdOrders as $co) {
-                if (!empty($co['courier_dispatched'])) {
-                    $courierSuccessCount++;
-                } else {
-                    $courierFailCount++;
-                    if (!empty($co['courier_error'])) {
-                        $courierErrors[] = "{$co['order_number']}: {$co['courier_error']}";
-                    }
-                }
+                if (!empty($co['courier_dispatched'])) { $courierSuccessCount++; }
+                else { $courierFailCount++; if (!empty($co['courier_error'])) $courierErrors[] = "{$co['order_number']}: {$co['courier_error']}"; }
             }
         }
 
         try {
-            $logStmt = $pdo->prepare("INSERT INTO bulk_import_logs (tenant_id, batch_code, actor_type, actor_id, actor_name, total_rows, created_count, skipped_count, failed_count, source_landing_page_id, source_label, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())");
-            $logStmt->execute([$tenantId, $batchCode, (string)($actor['type'] ?? 'admin'), (int)($actor['id'] ?? 0), (string)($actor['name'] ?? 'Admin'), count($rows), $createdCount, $skippedCount, $failedCount, $landingPageId, $sourceLabel]);
+            $pdo->prepare("INSERT INTO bulk_import_logs (tenant_id, batch_code, actor_type, actor_id, actor_name, total_rows, created_count, skipped_count, failed_count, source_landing_page_id, source_label, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())")
+                ->execute([$tenantId, $batchCode, (string)($actor['type'] ?? 'admin'), (int)($actor['id'] ?? 0), (string)($actor['name'] ?? 'Admin'), count($rows), $createdCount, $skippedCount, $failedCount, $landingPageId, $sourceLabel]);
         } catch (Throwable) {}
 
-        return [
-            'success' => true,
-            'batch_code' => $batchCode,
-            'total' => count($rows),
-            'created' => $createdCount,
-            'skipped' => $skippedCount,
-            'failed' => $failedCount,
-            'courier_success' => $courierSuccessCount,
-            'courier_failed' => $courierFailCount,
-            'courier_errors' => array_slice($courierErrors, 0, 15),
-            'orders' => $createdOrders
+        $finalResponse = [
+            'success' => true, 'batch_code' => $batchCode, 'total' => count($rows), 'created' => $createdCount,
+            'skipped' => $skippedCount, 'failed' => $failedCount, 'courier_success' => $courierSuccessCount,
+            'courier_failed' => $courierFailCount, 'courier_errors' => array_slice($courierErrors, 0, 15), 'orders' => $createdOrders
         ];
+        if ($idempFile !== null) @file_put_contents($idempFile, json_encode($finalResponse, JSON_UNESCAPED_UNICODE));
+        return $finalResponse;
     }
 }

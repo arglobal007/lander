@@ -104,7 +104,7 @@
         });
 
         const result = await response.json();
-        if (result && result.success) {
+        if (result && (result.success || result.ok)) {
           if (interactive && window.VipSoundNotifications?.toast) {
             window.VipSoundNotifications.toast('VIP OS Push Enabled (Lock-screen ready)!');
           }

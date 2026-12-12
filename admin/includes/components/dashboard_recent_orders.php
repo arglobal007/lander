@@ -59,8 +59,8 @@ foreach ($recentOrders as $ro) {
     </div>
 
     <!-- Micro-Filter Navigation Tabs + Quick Search -->
-    <div class="px-4 sm:px-5 py-2.5 border-b border-slate-100 bg-white flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2 text-xs font-bold">
-        <div class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0">
+    <div class="px-3 sm:px-5 py-2.5 border-b border-slate-100 bg-white flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2 text-xs font-bold">
+        <div class="flex flex-wrap items-center gap-1.5">
             <button type="button" onclick="filterDashOrders('all', this)" class="dash-order-tab shrink-0 bg-orange-600 text-white px-2.5 sm:px-3 py-1 rounded-lg border border-orange-600 shadow-xs transition flex items-center gap-1.5">
                 <span>সবগুলো</span>
                 <span class="bg-white/20 text-white text-[10px] px-1.5 py-0.2 rounded-full"><?= $cntAll ?></span>
@@ -104,17 +104,17 @@ foreach ($recentOrders as $ro) {
 
     <!-- Desktop View: Responsive Table (>= 768px) -->
     <div class="hidden md:block overflow-x-auto">
-        <table class="w-full text-left text-xs whitespace-nowrap">
+        <table class="w-full text-left text-[11px]">
             <thead class="uppercase tracking-wider border-b border-slate-200/80 bg-slate-50 text-slate-500 font-bold text-[10px]">
                 <tr>
-                    <th class="px-3.5 py-3">অর্ডার ও সময়</th>
-                    <th class="px-3.5 py-3">গ্রাহক ও জেলা</th>
-                    <th class="px-3.5 py-3">প্রোডাক্ট সংক্ষেপ</th>
-                    <th class="px-3.5 py-3">টাকা ও পেমেন্ট</th>
-                    <th class="px-3.5 py-3">অর্ডার স্ট্যাটাস</th>
-                    <th class="px-3.5 py-3">কুরিয়ার ও ট্র্যাকিং</th>
-                    <th class="px-3.5 py-3">দায়িত্বপ্রাপ্ত</th>
-                    <th class="px-3.5 py-3 text-right">অ্যাকশন</th>
+                    <th class="px-2 py-2.5">অর্ডার ও সময়</th>
+                    <th class="px-2 py-2.5">গ্রাহক ও জেলা</th>
+                    <th class="px-2 py-2.5">প্রোডাক্ট</th>
+                    <th class="px-2 py-2.5">টাকা ও পেমেন্ট</th>
+                    <th class="px-2 py-2.5">স্ট্যাটাস</th>
+                    <th class="px-2 py-2.5">কুরিয়ার ও ট্র্যাকিং</th>
+                    <th class="px-2 py-2.5">দায়িত্বপ্রাপ্ত</th>
+                    <th class="px-2 py-2.5 text-right">অ্যাকশন</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 font-semibold" id="dash-orders-tbody">

@@ -239,36 +239,61 @@ class PathaoOmsService
             if ($cid === '') continue;
 
             $cleanName = preg_replace('/^Name:\s*/i', '', trim((string)($o['recipient_name'] ?? '')));
+            $collectedAmount = self::extract_collected_amount($o);
             $consignments[] = [
                 'id'                    => $cid,
                 'order_number'          => !empty($o['merchant_order_id']) ? (string)$o['merchant_order_id'] : $cid,
                 'customer_name'         => $cleanName !== '' ? $cleanName : 'Pathao Customer',
                 'customer_phone'        => (string)($o['recipient_phone'] ?? ''),
                 'shipping_address'      => (string)($o['recipient_address'] ?? ''),
-                'total_amount'          => (float)($o['order_amount'] ?? 0),
-                'delivery_fee'          => (float)($o['delivery_fee'] ?? ($o['total_fee'] ?? 60)),
-                'store_name'            => (string)($o['store_name'] ?? ''),
-                'billing_status'        => (string)($o['billing_status'] ?? ''),
-                'courier_provider'      => 'pathao',
-                'consignment_id'        => $cid,
-                'courier_tracking_code' => $cid,
-                'courier_status'        => strtolower(trim((string)($o['order_status'] ?? 'in_transit'))),
-                'status'                => 'courier',
+                'total_amount'          => (float)($o['order_amount'] ?? 0), 'collected_amount' => $collectedAmount,
+                'failed_reason'         => (string)($o['failed_reason'] ?? ''), 'delivery_fee' => (float)($o['total_fee'] ?? ($o['delivery_fee'] ?? 60)),
+                'store_name'            => (string)($o['store_name'] ?? ''), 'billing_status' => (string)($o['billing_status'] ?? ''),
+                'courier_provider'      => 'pathao', 'consignment_id' => $cid, 'courier_tracking_code' => $cid,
+                'courier_status'        => strtolower(trim((string)($o['order_status'] ?? 'in_transit'))), 'status' => 'courier',
                 'dispatched_at'         => (string)($o['order_created_at'] ?? date('Y-m-d H:i:s')),
                 'order_date'            => (string)($o['order_created_at'] ?? date('Y-m-d H:i:s')),
             ];
         }
 
         if ($withPagination) {
-            return [
-                'consignments'  => $consignments,
-                'total'         => (int)($data['data']['total'] ?? count($consignments)),
-                'current_page'  => (int)($data['data']['current_page'] ?? $page),
-                'last_page'     => (int)($data['data']['last_page'] ?? 1),
-                'per_page'      => (int)($data['data']['per_page'] ?? $limit),
-            ];
+            return ['consignments' => $consignments, 'total' => (int)($data['data']['total'] ?? count($consignments)), 'current_page' => (int)($data['data']['current_page'] ?? $page), 'last_page' => (int)($data['data']['last_page'] ?? 1), 'per_page' => (int)($data['data']['per_page'] ?? $limit)];
         }
-
         return $consignments;
+    }
+
+    /** Extract actual collected/COD amount from a Pathao OMS order payload (handles partial-delivery). */
+    public static function extract_collected_amount(array $o): ?float
+    {
+        if (isset($o['collected_amount']) && is_numeric($o['collected_amount']) && (float)$o['collected_amount'] > 0) {
+            return (float)$o['collected_amount'];
+        }
+        $reason = (string)($o['failed_reason'] ?? ($o['reason'] ?? ''));
+        if ($reason !== '' && preg_match('/partial[-\s]*delivery\s+with\s+([0-9]+(?:\.[0-9]+)?)\s*(?:tk|bdt)?/i', $reason, $m) && (float)$m[1] > 0) {
+            return (float)$m[1];
+        }
+        $amt = (float)($o['order_amount'] ?? ($o['amount_to_collect'] ?? 0));
+        return $amt > 0 ? $amt : null;
+    }
+
+    /** Fetch single order details from Pathao OMS by consignment ID. */
+    public static function get_order_detail(int $tenantId, string $cid): ?array
+    {
+        $cid = trim($cid);
+        $token = ($cid !== '') ? self::get_web_token($tenantId) : null;
+        if (!$token) return null;
+
+        $url = self::BASE_URL . '/orders/' . urlencode($cid);
+        $headers = ['Authorization' => 'Bearer ' . $token, 'Accept' => 'application/json', 'User-Agent' => 'Mozilla/5.0'];
+        $res = CourierHelper::remote_get($url, ['headers' => $headers, 'timeout' => 10, 'connect_timeout' => 5]);
+        $code = (int)($res['response']['code'] ?? 0);
+        if ($code === 400 || $code === 401) {
+            $token = self::get_web_token($tenantId, true);
+            if (!$token) return null;
+            $headers['Authorization'] = 'Bearer ' . $token;
+            $res = CourierHelper::remote_get($url, ['headers' => $headers, 'timeout' => 10, 'connect_timeout' => 5]);
+        }
+        $body = json_decode((string)($res['body'] ?? ''), true);
+        return (!empty($body['data']) && is_array($body['data'])) ? $body['data'] : null;
     }
 }

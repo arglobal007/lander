@@ -10,6 +10,7 @@ declare(strict_types=1);
 <!-- Order Entry Mode Selection Modal -->
 <div id="orderEntryChoiceModal" 
      class="fixed inset-0 z-[75] flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs hidden transition-opacity duration-200" 
+     style="z-index: 75;" 
      role="dialog" 
      aria-modal="true" 
      aria-labelledby="orderEntryChoiceTitle" 
@@ -105,7 +106,7 @@ declare(strict_types=1);
 </div>
 
 <script>
-function openOrderChoiceModal() {
+window.openOrderChoiceModal = function openOrderChoiceModal() {
     const modal = document.getElementById('orderEntryChoiceModal');
     const card = document.getElementById('orderEntryChoiceCard');
     if (!modal || !card) return;
@@ -114,9 +115,9 @@ function openOrderChoiceModal() {
         card.classList.remove('scale-95', 'opacity-0');
         card.classList.add('scale-100', 'opacity-100');
     });
-}
+};
 
-function closeOrderChoiceModal() {
+window.closeOrderChoiceModal = function closeOrderChoiceModal() {
     const modal = document.getElementById('orderEntryChoiceModal');
     const card = document.getElementById('orderEntryChoiceCard');
     if (!modal || !card) return;
@@ -125,15 +126,15 @@ function closeOrderChoiceModal() {
     setTimeout(() => {
         modal.classList.add('hidden');
     }, 150);
-}
+};
 
-function handleChoiceSingleOrder() {
+window.handleChoiceSingleOrder = function handleChoiceSingleOrder() {
     const modal = document.getElementById('orderEntryChoiceModal');
     if (modal) modal.classList.add('hidden');
-    if (typeof openManualOrderModal === 'function') {
-        openManualOrderModal();
+    if (typeof window.openManualOrderModal === 'function') {
+        window.openManualOrderModal();
     }
-}
+};
 
 document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') {

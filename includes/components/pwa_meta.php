@@ -21,7 +21,7 @@ $appBuildVer = function_exists('baby_katha_app_version') ? baby_katha_app_versio
 <?php
 $reqScript = (string)($_SERVER['SCRIPT_NAME'] ?? '');
 $reqUri = (string)($_SERVER['REQUEST_URI'] ?? '');
-$isStaffPortal = (str_contains($reqScript, 'staff.php') || str_contains($reqUri, 'employee') || str_contains($reqUri, 'admin') || str_contains($reqUri, 'superadmin'));
+$isStaffPortal = (str_contains($reqScript, 'staff.php') || str_contains($reqUri, 'employee') || str_contains($reqUri, 'admin') || str_contains($reqUri, 'superadmin') || str_contains($reqUri, 'partner'));
 ?>
 <?php if ($isStaffPortal): ?>
 <!-- Web App Manifest for Operational Staff Portals Only -->

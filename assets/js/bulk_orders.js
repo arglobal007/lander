@@ -43,17 +43,18 @@ function switchEntryTab(tab) {
     const isSingle = (tab === 'single'), bS = document.getElementById('tabBtn_single'), bB = document.getElementById('tabBtn_bulk');
     document.getElementById('panel_single')?.classList.toggle('hidden', !isSingle);
     document.getElementById('panel_bulk')?.classList.toggle('hidden', isSingle);
-    const act = 'px-3 py-1.5 rounded-lg text-xs font-black transition flex items-center gap-1.5 bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-sm', inact = 'px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-slate-300 hover:text-white';
+    const act = 'min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-black transition flex items-center gap-1.5 bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-sm whitespace-nowrap cursor-pointer', inact = 'min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-slate-700 hover:text-orange-600 whitespace-nowrap cursor-pointer';
     if (bS) bS.className = isSingle ? act : inact; if (bB) bB.className = !isSingle ? act : inact;
 }
 
 function getBatchConfig() {
     const s = document.getElementById('batchDefaultStatus')?.value || 'processing', ch = document.getElementById('batchOrderChannel')?.value || 'page';
-    const bEl = document.getElementById('batchBranch'), bOpt = bEl?.options[bEl.selectedIndex], sId = parseInt(bOpt?.getAttribute('data-store-id') || '0', 10);
+    const bEl = document.getElementById('batchBranch'), bOpt = bEl?.options[bEl.selectedIndex], psEl = document.getElementById('batchPathaoStore');
+    const sId = parseInt(psEl?.value || '0', 10) || parseInt(bOpt?.getAttribute('data-store-id') || '0', 10);
     return {
         portal_mode: document.getElementById('bulkWizardRoot')?.dataset.mode || '', assigned_employee_id: parseInt(document.getElementById('batchEmployee')?.value || '0', 10),
         branch_id: parseInt(bEl?.value || '0', 10), courier_store_id: sId, default_product_id: parseInt(document.getElementById('batchDefaultProduct')?.value || '0', 10),
-        default_status: s, status: s, courier_provider: document.getElementById('batchCourierProvider')?.value || 'steadfast', duplicate_action: document.getElementById('batchDupAction')?.value || 'allow',
+        default_status: s, status: s, courier_provider: document.getElementById('batchCourierProvider')?.value || 'pathao', duplicate_action: document.getElementById('batchDupAction')?.value || 'allow',
         landing_page_id: document.getElementById('batchLandingPage')?.value || '', fb_page_id: parseInt(document.getElementById('batchFbPage')?.value || '0', 10),
         order_channel: ch, is_recall: (ch === 'recall') ? 1 : 0, order_date: document.getElementById('batchOrderDate')?.value || ''
     };
@@ -161,7 +162,6 @@ function parseMegaBatch() {
             }
             let dist = r.district || '';
             if (!dist && window.BDGeoIntelligence?.detectDistrict) dist = window.BDGeoIntelligence.detectDistrict(r.shipping_address || r.raw_text || '') || '';
-            if (!dist && (r.shipping_address || '').length >= 5) dist = 'ঢাকা';
             let pId = 0, pName = '', m = resolveBilingualProduct(r.product_name, r.note, prods, r.amount, r.quantity);
             if (m) { pId = m.id; pName = m.name; }
             else if (r.product_name && (m = prods.find(p => p.name.toLowerCase().includes(r.product_name.toLowerCase()) || r.product_name.toLowerCase().includes(p.name.toLowerCase())))) { pId = m.id; pName = m.name; }
@@ -181,7 +181,8 @@ function parseMegaBatch() {
             const unitPrice = pId ? (parseFloat(prods.find(p => p.id == pId)?.price) || 0) : defPrice;
             let finalAmt = (batchTotal > 0 && (!r.amount || r.amount <= 0)) ? batchTotal : ((r.amount && r.amount > 0) ? r.amount : (unitPrice > 0 ? unitPrice * rowQty : 0));
             if (finalAmt <= 0 && prods.length > 0) finalAmt = (parseFloat(prods[0].price) || 0) * rowQty;
-            const rowIssues = (r.issues || []).filter(iss => !iss.includes('টাকার পরিমাণ ০') && !iss.includes('প্রোডাক্ট') && !iss.includes('জেলা'));
+            const rowIssues = (r.issues || []).filter(iss => !iss.includes('টাকার পরিমাণ ০') && !iss.includes('প্রোডাক্ট'));
+            if (!dist && !rowIssues.some(iss => iss.includes('জেলা'))) rowIssues.push('জেলা শনাক্ত করা যায়নি');
             if (finalAmt <= 0) rowIssues.push('টাকার পরিমাণ ০');
             if (!pId) rowIssues.push('প্রোডাক্ট নির্বাচন করা হয়নি');
             const hasTh = Boolean(r.thana && (!r.thana_unresolved || r.thana_manually_selected));
@@ -238,7 +239,7 @@ function allowDuplicateRow(idx) {
 const setRowValid = r => {
     let p = String(r.customer_phone || '').replace(/\D+/g, '').replace(/^880/, '0').replace(/^88/, '');
     if (p.length === 10 && p.startsWith('1')) p = '0' + p;
-    r.customer_phone = p; if (!r.district && (r.shipping_address || '').length >= 4) r.district = 'ঢাকা';
+    r.customer_phone = p;
     const hasTh = Boolean(r.thana && (!r.thana_unresolved || r.thana_manually_selected));
     r.is_valid = Boolean(/^01[3-9]\d{8}$/.test(r.customer_phone) && (r.shipping_address || '').length >= 3 && r.district && hasTh && r.product_id);
 };
@@ -288,12 +289,9 @@ function initBulkWizard() {
     if (window.BulkOrderSplitter?.attachAutoSeparateListeners) window.BulkOrderSplitter.attachAutoSeparateListeners(megaEl, updateMegaLiveCounter, DRAFT_STORAGE_KEY);
     megaEl.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); parseMegaBatch(); } });
 }
-if (typeof window !== 'undefined') {
-    Object.assign(window, {
-        onMegaLiveSearch, bulkAssignDefaultProduct, exportBatchToCSV, toggleSelectAllParsedRows, toggleRowSelect, submitMegaBatch, allowDuplicateRow,
-        filterParsedRows, filterByProduct, updateRowField, onRowProductSelect, onRowDistrictSelect, removeParsedRow,
-        addBatchProductRow: () => window.BulkBatchProducts?.openProductPicker?.(0), setBatchDatePreset, onBatchDateChange, refreshImportHistory, toggleImportHistory
-    });
-}
+if (typeof window !== 'undefined') Object.assign(window, {
+    onMegaLiveSearch, bulkAssignDefaultProduct, exportBatchToCSV, toggleSelectAllParsedRows, toggleRowSelect, submitMegaBatch, allowDuplicateRow, filterParsedRows, filterByProduct, updateRowField, onRowProductSelect, onRowDistrictSelect, removeParsedRow,
+    addBatchProductRow: () => window.BulkBatchProducts?.openProductPicker?.(0), setBatchDatePreset, onBatchDateChange, refreshImportHistory, toggleImportHistory
+});
 document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', initBulkWizard) : initBulkWizard();
 document.addEventListener('turbo:load', initBulkWizard);

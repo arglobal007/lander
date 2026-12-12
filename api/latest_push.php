@@ -23,17 +23,23 @@ if (function_exists('baby_katha_current_admin') && ($admin = baby_katha_current_
 } elseif (function_exists('baby_katha_current_employee') && ($emp = baby_katha_current_employee())) {
     $userId = (int)($emp['id'] ?? 0);
     $tenantId = (int)($emp['tenant_id'] ?? $tenantId);
+} elseif (!empty($_SESSION['partner_user']['id'])) {
+    $userId = (int)$_SESSION['partner_user']['id'];
+    $tenantId = (int)($_SESSION['partner_user']['tenant_id'] ?? $tenantId);
 }
 
 $payload = PushNotificationService::getLatestNotification($tenantId, $userId);
+$finalPayload = $payload ?? [
+    'title' => '🔔 নতুন অর্ডার নোটিফিকেশন',
+    'body'  => 'ড্যাশবোর্ডে নতুন অর্ডার এসেছে, চেক করুন!',
+    'icon'  => '/favicon.svg',
+    'badge' => '/favicon.svg',
+    'data'  => ['url' => '/employee/orders.php']
+];
 
 echo json_encode([
     'ok'      => ($payload !== null),
-    'payload' => $payload ?? [
-        'title' => '🔔 নতুন অর্ডার নোটিফিকেশন',
-        'body'  => 'ড্যাশবোর্ডে নতুন অর্ডার এসেছে, চেক করুন!',
-        'icon'  => '/favicon.svg',
-        'badge' => '/favicon.svg',
-        'data'  => ['url' => '/employee/orders.php']
-    ]
+    'success' => ($payload !== null),
+    'payload' => $finalPayload,
+    'data'    => $finalPayload,
 ], JSON_UNESCAPED_UNICODE);

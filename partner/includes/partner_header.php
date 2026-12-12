@@ -28,6 +28,7 @@ $appVer = defined('BABY_KATHA_APP_VER') ? BABY_KATHA_APP_VER : '3.934.0';
     <link rel="icon" type="image/svg+xml" href="../favicon.svg?v=<?= htmlspecialchars($appVer) ?>" />
     <link rel="alternate icon" href="../favicon.ico?v=<?= htmlspecialchars($appVer) ?>" />
     <script src="/assets/js/brand_icon_engine.js?v=<?= htmlspecialchars($appVer) ?>" defer></script>
+    <?php require_once __DIR__ . '/../../includes/components/pwa_meta.php'; ?>
     <script defer src="/assets/vendor/alpinejs/alpine.min.js?v=3.14.8"></script>
     
     <link rel="stylesheet" href="../assets/css/tailwind.prod.css?v=<?= htmlspecialchars($appVer) ?>" />

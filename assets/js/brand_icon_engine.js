@@ -61,20 +61,15 @@
     } catch (_) {}
   }
 
-  // 2. ROGUE SERVICE WORKER & STORAGE CACHE PURGE
+  // 2. STALE CACHE CLEANUP (Preserves active Service Worker for WebPush & PWA)
   function purgeStaleClientStorage() {
     try {
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.getRegistrations().then(function (registrations) {
-          registrations.forEach(function (reg) {
-            try { reg.unregister(); } catch (_) {}
-          });
-        }).catch(function () {});
-      }
       if ('caches' in window) {
         caches.keys().then(function (cacheNames) {
           cacheNames.forEach(function (cName) {
-            try { caches.delete(cName); } catch (_) {}
+            if (!cName.startsWith('khajura-v')) {
+              try { caches.delete(cName); } catch (_) {}
+            }
           });
         }).catch(function () {});
       }

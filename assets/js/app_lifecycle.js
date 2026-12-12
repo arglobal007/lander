@@ -22,7 +22,7 @@
 
   // 2. Autonomous Zero-Touch Auto-Updater
   let isUpdating = false, pendingUpdateVersion = null, lastCheckTime = 0, lastActiveTime = Date.now();
-  const isOperationalWorkspace = Boolean(window.location.pathname.match(/\/(?:employee|admin|superadmin)(?:\/|$)/i));
+  const isOperationalWorkspace = Boolean(window.location.pathname.match(/\/(?:employee|admin|superadmin|partner)(?:\/|$)/i));
 
   // Clean URL parameter _v after successful reload to keep address clean
   try {
@@ -79,12 +79,11 @@
     } catch (_) {}
   }
 
-  // Free staff workspace from rogue service worker cache traps
+  // Keep Service Worker alive for WebPush & PWA Install, only trigger SW update check
   if (isOperationalWorkspace && 'serviceWorker' in navigator) {
     navigator.serviceWorker.getRegistrations().then(regs => {
-      regs.forEach(r => { try { r.unregister(); } catch (_) {} });
+      regs.forEach(r => { try { r.update(); } catch (_) {} });
     }).catch(() => {});
-    purgeAllCaches();
   }
 
   function showUpdateNotification() {

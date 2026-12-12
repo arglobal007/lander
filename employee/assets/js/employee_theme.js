@@ -40,11 +40,11 @@ function forcePurgeAndReload(btn) {
         const icon = btn.querySelector('.fa-rotate') || btn.querySelector('i');
         if (icon) icon.classList.add('fa-spin');
     }
-    // 1. Purge all Service Workers
+    // 1. Trigger Service Worker update check (without breaking Push subscriptions)
     try {
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.getRegistrations().then(function(regs) {
-                regs.forEach(function(r) { r.unregister(); });
+                regs.forEach(function(r) { r.update(); });
             });
         }
     } catch (e) {}

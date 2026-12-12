@@ -257,28 +257,17 @@ $chunks = array_chunk($orders, $perPage);
                     <?php endforeach; ?>
                 </tbody>
             </table>
-        <?php elseif ($layout === '24' || $layout === '16'): 
+        <?php elseif ($layout === '24' || $layout === '16'):
             $cardFile = __DIR__ . '/includes/components/stickers/sticker_card_' . $layout . '.php';
             $padFile = __DIR__ . '/includes/components/stickers/sticker_placeholder_' . $layout . '.php';
-            $pageCount = count($pageOrders);
         ?>
             <div class="stickers-grid grid-<?= htmlspecialchars($layout) ?>">
-                <?php 
-                foreach ($pageOrders as $ordIdx => $ord) {
-                    $cardSerial = sprintf('#%03d', ($pageIndex * $perPage) + $ordIdx + 1);
-                    require $cardFile;
-                }
-                for ($padIdx = $pageCount; $padIdx < $perPage; $padIdx++) {
-                    require $padFile;
-                }
-                ?>
+                <?php foreach ($pageOrders as $ordIdx => $ord) { $cardSerial = sprintf('#%03d', ($pageIndex * $perPage) + $ordIdx + 1); require $cardFile; }
+                for ($padIdx = count($pageOrders); $padIdx < $perPage; $padIdx++) { require $padFile; } ?>
             </div>
         <?php else: ?>
             <div class="stickers-grid grid-<?= htmlspecialchars($layout) ?>">
-                <?php foreach ($pageOrders as $ordIdx => $ord): 
-                    $cardSerial = sprintf('#%03d', ($pageIndex * $perPage) + $ordIdx + 1);
-                    require __DIR__ . '/includes/components/stickers/sticker_card.php';
-                endforeach; ?>
+                <?php foreach ($pageOrders as $ordIdx => $ord) { $cardSerial = sprintf('#%03d', ($pageIndex * $perPage) + $ordIdx + 1); require __DIR__ . '/includes/components/stickers/sticker_card.php'; } ?>
             </div>
         <?php endif; ?>
     </div>
@@ -290,7 +279,7 @@ $chunks = array_chunk($orders, $perPage);
             'id' => (int)$o['id'],
             'order_number' => (string)($o['order_number'] ?: $o['id']),
             'num' => (string)($o['consignment_id'] ?: ($o['order_number'] ?: $o['id'])),
-            'qr_payload' => (string)(!empty($o['consignment_id']) && (strtolower((string)($o['courier_provider'] ?? 'pathao')) === 'pathao' || str_starts_with((string)$o['consignment_id'], 'DS')) ? ('https://hermes.pathao.com/tracking?consignment_id=' . $o['consignment_id']) : (!empty($o['consignment_id']) && strtolower((string)($o['courier_provider'] ?? '')) === 'steadfast' ? ('https://steadfast.com.bd/t/' . $o['consignment_id']) : ($o['consignment_id'] ?: ($o['order_number'] ?: $o['id'])))),
+            'qr_payload' => (string)(!empty($o['consignment_id']) && (strtolower((string)($o['courier_provider'] ?? 'pathao')) === 'pathao' || str_starts_with((string)$o['consignment_id'], 'DS')) ? ('https://merchant.pathao.com/tracking?consignment_id=' . urlencode((string)$o['consignment_id'])) : (!empty($o['consignment_id']) && strtolower((string)($o['courier_provider'] ?? '')) === 'steadfast' ? ('https://steadfast.com.bd/t/' . $o['consignment_id']) : ($o['consignment_id'] ?: ($o['order_number'] ?: $o['id'])))),
             'customer_name' => (string)($o['customer_name'] ?? ''), 'customer_phone' => (string)($o['customer_phone'] ?? ''),
             'shipping_address' => (string)($o['shipping_address'] ?? ''), 'items_summary' => (string)($o['items_summary'] ?? ''),
             'total_amount' => (float)($o['total_amount'] ?? 0), 'courier_provider' => (string)($o['courier_provider'] ?? ''),

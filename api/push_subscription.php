@@ -29,6 +29,10 @@ if (function_exists('baby_katha_current_admin') && ($admin = baby_katha_current_
     $userType = 'employee';
     $userId = (int)($emp['id'] ?? 0);
     $tenantId = (int)($emp['tenant_id'] ?? $tenantId);
+} elseif (!empty($_SESSION['partner_user']['id'])) {
+    $userType = 'employee';
+    $userId = (int)$_SESSION['partner_user']['id'];
+    $tenantId = (int)($_SESSION['partner_user']['tenant_id'] ?? $tenantId);
 }
 
 if ($userId <= 0) {
@@ -47,7 +51,7 @@ try {
         }
 
         $saved = PushNotificationService::saveSubscription($pdo, $input, $userType, $userId, $tenantId);
-        echo json_encode(['ok' => $saved, 'message' => 'Push subscription saved successfully']);
+        echo json_encode(['ok' => $saved, 'success' => $saved, 'message' => 'Push subscription saved successfully']);
         exit;
     }
 
@@ -55,7 +59,7 @@ try {
         $input = json_decode((string)file_get_contents('php://input'), true);
         $endpoint = (string)($input['endpoint'] ?? '');
         $removed = PushNotificationService::unsubscribe($pdo, $endpoint);
-        echo json_encode(['ok' => $removed, 'message' => 'Push subscription deactivated']);
+        echo json_encode(['ok' => $removed, 'success' => $removed, 'message' => 'Push subscription deactivated']);
         exit;
     }
 

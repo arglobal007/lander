@@ -101,7 +101,13 @@ $range = (string)($_GET['range'] ?? 'this_month');
 $startDate = date('Y-m-01');
 $endDate   = date('Y-m-d');
 
-if ($range === 'today') {
+if ($range === 'all_time') {
+    $startDate = '2026-11-06';
+    $endDate   = date('Y-m-d');
+} elseif ($range === 'last_month') {
+    $startDate = date('Y-m-01', strtotime('first day of last month'));
+    $endDate   = date('Y-m-t', strtotime('first day of last month'));
+} elseif ($range === 'today') {
     $startDate = date('Y-m-d');
     $endDate   = $startDate;
 } elseif ($range === 'yesterday') {
@@ -115,7 +121,12 @@ if ($range === 'today') {
     $endDate   = !empty($_GET['end_date']) ? (string)$_GET['end_date'] : $endDate;
 }
 
+require_once __DIR__ . '/../includes/services/partner_daily_ledger_service.php';
+require_once __DIR__ . '/../includes/services/partner_daily_dispatch_service.php';
 $pnl = PartnerProfitService::calculatePartnerPnL($pdo, $employeeId, $startDate, $endDate, (int)($employee['tenant_id'] ?? 1));
+$dailyBreakdown = PartnerDailyLedgerService::getDailyBreakdown($pdo, $employeeId, $startDate, $endDate);
+$staffPeriodSummary = PartnerDailyLedgerService::getStaffPeriodSummary($pdo, $employeeId, $startDate, $endDate);
+$dailyDispatchDesk = PartnerDailyDispatchService::getDeskSummary($pdo, $employeeId);
 $teamMembers = PartnerProfitService::getTeamMembers($pdo, $employeeId);
 $personalStaff = BranchStaffService::getStaffMembers($pdo, $employeeId);
 $storeInfo = BranchCourierService::getPartnerStoreDetails($pdo, $employeeId);
@@ -125,6 +136,8 @@ $adLedger = PartnerProfitService::getAdSpendLedger($pdo, $employeeId, $startDate
 $settlements = PartnerSettlementService::getSettlements($pdo, $employeeId, 10);
 $partnerStoreId = (int)($storeInfo['pathao_store_id'] ?? 0);
 $bankCashSummary = CourierRemittanceService::getPartnerRemittedCashSummary($pdo, $employeeId, (int)($storeInfo['branch_id'] ?? 0), $startDate, $endDate);
+require_once __DIR__ . '/../includes/services/platform_billing_service.php';
+$tenantGuard = PlatformBillingService::checkTenantGuard($pdo, (int)($employee['tenant_id'] ?? 1));
 $partnerPages = $pdo->query("SELECT lp.id, lp.title, lp.filename FROM landing_pages lp JOIN landing_page_assignments lpa ON lpa.landing_page_id = lp.id WHERE lpa.employee_id = {$employeeId}")->fetchAll(PDO::FETCH_ASSOC) ?: [];
 if (empty($partnerPages)) $partnerPages = $pdo->query("SELECT id, title, filename FROM landing_pages WHERE tenant_id = " . (int)($employee['tenant_id'] ?? 1) . " LIMIT 20")->fetchAll(PDO::FETCH_ASSOC) ?: [];
 
@@ -192,19 +205,32 @@ $pageTitle = 'পার্টনার লাভ-ক্ষতি ড্যাশ
                 </div>
 
                 <!-- Date Range Selector -->
-                <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 bg-white dark:bg-slate-900 p-1.5 rounded-2xl border border-gray-200/80 dark:border-slate-800 shadow-xs">
-                    <a href="?range=today" class="px-3 py-1.5 rounded-xl text-xs font-bold transition <?= $range === 'today' ? 'bg-indigo-600 text-white shadow-xs' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-800' ?>">আজ</a>
-                    <a href="?range=yesterday" class="px-3 py-1.5 rounded-xl text-xs font-bold transition <?= $range === 'yesterday' ? 'bg-indigo-600 text-white shadow-xs' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-800' ?>">গতকাল</a>
-                    <a href="?range=last_7_days" class="px-3 py-1.5 rounded-xl text-xs font-bold transition <?= $range === 'last_7_days' ? 'bg-indigo-600 text-white shadow-xs' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-800' ?>">৭ দিন</a>
-                    <a href="?range=this_month" class="px-3 py-1.5 rounded-xl text-xs font-bold transition <?= $range === 'this_month' ? 'bg-indigo-600 text-white shadow-xs' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-800' ?>">চলতি মাস</a>
+                <div class="flex flex-wrap items-center gap-1.5 bg-white dark:bg-slate-900 p-1.5 rounded-2xl border border-gray-200/80 dark:border-slate-800 shadow-xs">
+                    <a href="?range=all_time" class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 transition <?= $range === 'all_time' ? 'bg-orange-600 text-white shadow-xs' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-800' ?>">শুরু থেকে (০৬ নভে)</a>
+                    <a href="?range=last_month" class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 transition <?= $range === 'last_month' ? 'bg-orange-600 text-white shadow-xs' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-800' ?>">গত মাস</a>
+                    <a href="?range=this_month" class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 transition <?= $range === 'this_month' ? 'bg-orange-600 text-white shadow-xs' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-800' ?>">চলতি মাস</a>
+                    <a href="?range=last_7_days" class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 transition <?= $range === 'last_7_days' ? 'bg-orange-600 text-white shadow-xs' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-800' ?>">৭ দিন</a>
+                    <a href="?range=yesterday" class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 transition <?= $range === 'yesterday' ? 'bg-orange-600 text-white shadow-xs' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-800' ?>">গতকাল</a>
+                    <a href="?range=today" class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 transition <?= $range === 'today' ? 'bg-orange-600 text-white shadow-xs' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-800' ?>">আজ</a>
                 </div>
             </div>
 
             <!-- Partner Franchise Scope & Courier Store Hero Card -->
             <?php require __DIR__ . '/includes/components/partner_branch_hero.php'; ?>
 
+            <!-- Simple At-a-Glance Branch Summary & Staff Scorecard -->
+            <?php require __DIR__ . '/includes/components/partner_simple_summary.php'; ?>
+
             <!-- Financial Metric Cards & 50/50 Banner -->
             <?php require __DIR__ . '/includes/components/partner_pnl_cards.php'; ?>
+
+            <!-- Partner Branch Today Dispatch & Yesterday Short Piece Desk -->
+            <?php require __DIR__ . '/includes/components/partner_daily_dispatch_desk.php'; ?>
+
+            <!-- 30-Day Daily Parcel Lifecycle & Profit Breakdown -->
+            <div class="my-6">
+                <?php require __DIR__ . '/../includes/components/partner_daily_breakdown_table.php'; ?>
+            </div>
 
             <!-- Partner Branch RTO Prevention & Return Saver Radar -->
             <?php require __DIR__ . '/includes/components/partner_rto_radar.php'; ?>
@@ -222,9 +248,7 @@ $pageTitle = 'পার্টনার লাভ-ক্ষতি ড্যাশ
             <?php require __DIR__ . '/includes/components/partner_branch_expenses.php'; ?>
 
             <!-- Legacy Team Members (if any) -->
-            <?php if (!empty($teamMembers)): ?>
-                <?php require __DIR__ . '/includes/components/partner_team_section.php'; ?>
-            <?php endif; ?>
+            <?php if (!empty($teamMembers)) require __DIR__ . '/includes/components/partner_team_section.php'; ?>
 
             <!-- Official Monthly Settlement Slips Section -->
             <?php require __DIR__ . '/includes/components/partner_pnl_settlements.php'; ?>
@@ -248,24 +272,15 @@ $pageTitle = 'পার্টনার লাভ-ক্ষতি ড্যাশ
                 <?php else: ?>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left text-xs">
-                            <thead>
-                                <tr class="border-b border-gray-100 dark:border-slate-800 text-gray-400 uppercase text-[10px] tracking-wider">
-                                    <th class="py-2.5 px-3">তারিখ</th>
-                                    <th class="py-2.5 px-3">ক্যাম্পেইন ও প্ল্যাটফর্ম</th>
-                                    <th class="py-2.5 px-3 font-mono">ডলার ($)</th>
-                                    <th class="py-2.5 px-3 font-mono">রেট (৳)</th>
-                                    <th class="py-2.5 px-3 font-mono">মোট টাকা (৳)</th>
-                                    <th class="py-2.5 px-3">নোট / বিবরণ</th>
-                                </tr>
-                            </thead>
+                            <thead><tr class="border-b border-gray-100 dark:border-slate-800 text-gray-400 uppercase text-[10px] tracking-wider">
+                                <th class="py-2.5 px-3">তারিখ</th><th class="py-2.5 px-3">ক্যাম্পেইন ও প্ল্যাটফর্ম</th><th class="py-2.5 px-3 font-mono">ডলার ($)</th>
+                                <th class="py-2.5 px-3 font-mono">রেট (৳)</th><th class="py-2.5 px-3 font-mono">মোট টাকা (৳)</th><th class="py-2.5 px-3">নোট / বিবরণ</th>
+                            </tr></thead>
                             <tbody class="divide-y divide-gray-100 dark:divide-slate-800 font-mono">
-                                <?php foreach ($adLedger as $ad): ?>
+                                <?php foreach ($adLedger as $ad): if ((float)($ad['amount_usd'] ?? 0) <= 0.001) continue; ?>
                                     <tr class="hover:bg-gray-50/60 dark:hover:bg-slate-800/40 transition">
                                         <td class="py-2.5 px-3 font-bold text-gray-900 dark:text-white"><?= htmlspecialchars((string)$ad['spend_date']) ?></td>
-                                        <td class="py-2.5 px-3 font-sans">
-                                            <span class="font-semibold block text-gray-800 dark:text-gray-200"><?= htmlspecialchars((string)$ad['campaign_name']) ?></span>
-                                            <span class="text-[10px] text-blue-600 capitalize"><?= htmlspecialchars((string)$ad['platform']) ?></span>
-                                        </td>
+                                        <td class="py-2.5 px-3 font-sans"><span class="font-semibold block text-gray-800 dark:text-gray-200"><?= htmlspecialchars((string)$ad['campaign_name']) ?></span><span class="text-[10px] text-blue-600 capitalize"><?= htmlspecialchars((string)$ad['platform']) ?></span></td>
                                         <td class="py-2.5 px-3 font-bold text-blue-600">$<?= number_format((float)$ad['amount_usd'], 2) ?></td>
                                         <td class="py-2.5 px-3 text-gray-500">৳<?= number_format((float)$ad['exchange_rate'], 2) ?></td>
                                         <td class="py-2.5 px-3 font-bold text-gray-900 dark:text-white">৳<?= number_format((float)$ad['amount'], 2) ?></td>
