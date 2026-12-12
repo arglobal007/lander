@@ -112,7 +112,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <input type="hidden" name="csrf_token" value="<?= superadmin_csrf_token() ?>">
                 <div>
                     <label for="superadmin_email" class="block text-xs font-semibold text-slate-400 mb-1.5">সুপার-অ্যাডমিন ইমেইল</label>
-                    <input type="email" id="superadmin_email" name="email" autocomplete="username email" value="<?= htmlspecialchars($_POST['email'] ?? 'aminurverifyfbid@gmail.com') ?>" required class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs focus:outline-none focus:ring-2 focus:ring-amber-500 transition">
+                    <input type="email" id="superadmin_email" name="email" autocomplete="username email" value="<?= htmlspecialchars($_POST['email'] ?? '') ?>" placeholder="superadmin@khajurabazar.store" required class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs focus:outline-none focus:ring-2 focus:ring-amber-500 transition">
                 </div>
                 <div>
                     <label for="password" class="block text-xs font-semibold text-slate-400 mb-1.5">মাস্টার পাসওয়ার্ড</label>
@@ -129,7 +129,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </form>
         </div>
 
-        <p class="text-center text-[11px] text-slate-600 mt-6">
+        <p class="text-center text-[11px] text-slate-400 mt-6">
             KhajuraBazar SaaS Architecture • Strictly Authorized Access Only
         </p>
     </div>

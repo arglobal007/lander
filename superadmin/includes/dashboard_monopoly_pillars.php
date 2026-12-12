@@ -17,7 +17,7 @@ declare(strict_types=1);
             </h3>
             <p class="text-[11px] text-slate-400">মার্চেন্টদের অগোচরে সেন্ট্রাল লজিস্টিকস, বাল্ক এসএমএস, পাইকারি সাপ্লাই ও সাবস্ক্রিপশন কমিশন</p>
         </div>
-        <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30">
+        <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-900 text-amber-300 border border-amber-500/40 whitespace-nowrap shrink-0">
             ৫টি সেন্ট্রাল মনোপলি ইঞ্জিন সক্রিয়
         </span>
     </div>

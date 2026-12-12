@@ -27,7 +27,7 @@ declare(strict_types=1);
     </div>
     <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 border-l-4 border-l-emerald-500 shadow-lg">
         <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">প্ল্যাটফর্ম জিএমভি (GMV)</p>
-        <h3 class="text-2xl font-black text-emerald-400 mt-1">৳ <?= number_format($kpis['total_revenue']) ?></h3>
+        <h3 class="text-xl sm:text-2xl font-black text-emerald-400 mt-1 whitespace-nowrap">৳ <?= number_format($kpis['total_revenue']) ?></h3>
         <p class="text-[11px] text-slate-400 mt-0.5 font-semibold">সর্বমোট গ্রস ট্রানজেকশন</p>
     </div>
 </div>

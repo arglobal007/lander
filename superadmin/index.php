@@ -70,62 +70,90 @@ require_once __DIR__ . '/includes/header.php';
             </a>
         </div>
 
-        <div class="overflow-x-auto">
+        <!-- Mobile Store Cards (< md) -->
+        <div class="md:hidden divide-y divide-slate-800">
+            <?php if (!empty($recentStores)): ?>
+                <?php foreach ($recentStores as $s): ?>
+                <div class="p-3.5 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="font-bold text-white text-xs truncate">
+                                <span class="text-slate-400 font-mono mr-1">#<?= $s['id'] ?></span><?= htmlspecialchars($s['name']) ?>
+                                <?php if ((int)$s['id'] === 1): ?><span class="ml-1 px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 text-[9px] font-black">MASTER</span><?php endif; ?>
+                            </div>
+                            <div class="text-[11px] font-mono text-slate-400 truncate"><?= htmlspecialchars($s['subdomain']) ?>.khajurabazar.store</div>
+                        </div>
+                        <a href="switch_tenant.php?id=<?= $s['id'] ?>&csrf_token=<?= superadmin_csrf_token() ?>" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[11px] whitespace-nowrap">
+                            <i class="fa-solid fa-arrow-right-to-bracket"></i> প্রবেশ
+                        </a>
+                    </div>
+                    <div class="flex items-center justify-between text-[11px] text-slate-300">
+                        <span>অর্ডার: <strong class="text-white"><?= number_format((int)($s['total_orders'] ?? 0)) ?></strong></span>
+                        <span class="font-bold text-emerald-400 whitespace-nowrap">৳ <?= number_format((float)($s['total_revenue'] ?? 0)) ?></span>
+                    </div>
+                </div>
+                <?php endforeach; ?>
+            <?php else: ?>
+                <div class="p-6 text-center text-xs text-slate-500">কোনো স্টোর পাওয়া যায়নি।</div>
+            <?php endif; ?>
+        </div>
+
+        <div class="hidden md:block overflow-x-auto">
             <table class="w-full text-left text-xs">
                 <thead class="bg-slate-950/70 text-slate-400 font-bold uppercase text-[10px] tracking-wider border-b border-slate-800">
                     <tr>
-                        <th class="py-3 px-4">আইডি</th>
-                        <th class="py-3 px-4">স্টোরের নাম</th>
-                        <th class="py-3 px-4">সাবডোমেইন</th>
-                        <th class="py-3 px-4">কাস্টম ডোমেইন</th>
-                        <th class="py-3 px-3 text-center">প্ল্যান</th>
-                        <th class="py-3 px-3 text-center">মোট অর্ডার</th>
-                        <th class="py-3 px-3 text-right">মোট বিক্রি</th>
-                        <th class="py-3 px-3 text-center">স্ট্যাটাস</th>
-                        <th class="py-3 px-4 text-right">অ্যাকশন</th>
+                        <th class="py-2.5 px-2.5">আইডি</th>
+                        <th class="py-2.5 px-2.5">স্টোরের নাম</th>
+                        <th class="py-2.5 px-2.5">সাবডোমেইন</th>
+                        <th class="py-2.5 px-2.5">কাস্টম ডোমেইন</th>
+                        <th class="py-2.5 px-2 text-center">প্ল্যান</th>
+                        <th class="py-2.5 px-2 text-center">মোট অর্ডার</th>
+                        <th class="py-2.5 px-2 text-right">মোট বিক্রি</th>
+                        <th class="py-2.5 px-2 text-center">স্ট্যাটাস</th>
+                        <th class="py-2.5 px-2.5 text-right">অ্যাকশন</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-800">
                     <?php if (!empty($recentStores)): ?>
                         <?php foreach ($recentStores as $s): ?>
                         <tr class="hover:bg-slate-800/50 transition">
-                            <td class="py-3 px-4 font-mono text-slate-500 font-bold">#<?= $s['id'] ?></td>
-                            <td class="py-3 px-4 font-bold text-white">
+                            <td class="py-2.5 px-2.5 font-mono text-slate-500 font-bold whitespace-nowrap">#<?= $s['id'] ?></td>
+                            <td class="py-2.5 px-2.5 font-bold text-white max-w-[150px] truncate">
                                 <?= htmlspecialchars($s['name']) ?>
                                 <?php if ((int)$s['id'] === 1): ?>
-                                    <span class="ml-1 px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-400 text-[10px] font-black border border-amber-500/30">MASTER</span>
+                                    <span class="ml-1 px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-400 text-[9px] font-black border border-amber-500/30">MASTER</span>
                                 <?php endif; ?>
                             </td>
-                            <td class="py-3 px-4 font-mono text-slate-300">
+                            <td class="py-2.5 px-2.5 font-mono text-slate-300 max-w-[170px] truncate">
                                 <a href="https://<?= htmlspecialchars($s['subdomain']) ?>.khajurabazar.store" target="_blank" class="hover:text-amber-400">
                                     <?= htmlspecialchars($s['subdomain']) ?>.khajurabazar.store
                                 </a>
                             </td>
-                            <td class="py-3 px-4 font-mono">
+                            <td class="py-2.5 px-2.5 font-mono max-w-[140px] truncate">
                                 <?php if (!empty($s['custom_domain'])): ?>
-                                    <a href="https://<?= htmlspecialchars($s['custom_domain']) ?>" target="_blank" class="text-blue-400 hover:underline flex items-center gap-1">
+                                    <a href="https://<?= htmlspecialchars($s['custom_domain']) ?>" target="_blank" class="text-blue-400 hover:underline inline-flex items-center gap-1">
                                         <i class="fa-solid fa-globe text-[10px]"></i> <?= htmlspecialchars($s['custom_domain']) ?>
                                     </a>
                                 <?php else: ?>
                                     <span class="text-slate-600">—</span>
                                 <?php endif; ?>
                             </td>
-                            <td class="py-3 px-3 text-center">
+                            <td class="py-2.5 px-2 text-center whitespace-nowrap">
                                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700 uppercase">
                                     <?= htmlspecialchars($s['plan']) ?>
                                 </span>
                             </td>
-                            <td class="py-3 px-3 text-center font-bold text-slate-200"><?= number_format((int)($s['total_orders'] ?? 0)) ?></td>
-                            <td class="py-3 px-3 text-right font-bold text-emerald-400">৳ <?= number_format((float)($s['total_revenue'] ?? 0)) ?></td>
-                            <td class="py-3 px-3 text-center">
+                            <td class="py-2.5 px-2 text-center font-bold text-slate-200 whitespace-nowrap"><?= number_format((int)($s['total_orders'] ?? 0)) ?></td>
+                            <td class="py-2.5 px-2 text-right font-bold text-emerald-400 whitespace-nowrap">৳ <?= number_format((float)($s['total_revenue'] ?? 0)) ?></td>
+                            <td class="py-2.5 px-2 text-center whitespace-nowrap">
                                 <?php if ($s['status'] === 'active'): ?>
                                     <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">ACTIVE</span>
                                 <?php else: ?>
                                     <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-400 border border-rose-500/30"><?= strtoupper($s['status']) ?></span>
                                 <?php endif; ?>
                             </td>
-                            <td class="py-3 px-4 text-right">
-                                <a href="switch_tenant.php?id=<?= $s['id'] ?>&csrf_token=<?= superadmin_csrf_token() ?>" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[11px] transition shadow-xs" title="সরাসরি এই স্টোরের অ্যাডমিন প্যানেলে প্রবেশ করুন">
+                            <td class="py-2.5 px-2.5 text-right whitespace-nowrap">
+                                <a href="switch_tenant.php?id=<?= $s['id'] ?>&csrf_token=<?= superadmin_csrf_token() ?>" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[11px] transition shadow-xs whitespace-nowrap" title="সরাসরি এই স্টোরের অ্যাডমিন প্যানেলে প্রবেশ করুন">
                                     <i class="fa-solid fa-arrow-right-to-bracket"></i> প্রবেশ
                                 </a>
                             </td>
