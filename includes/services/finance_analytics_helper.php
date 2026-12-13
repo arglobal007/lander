@@ -15,10 +15,11 @@ class FinanceAnalyticsHelper
     {
         $px = $p !== '' ? "{$p}." : '';
         $w = ($tid === 1) ? "({$px}tenant_id = 1 OR {$px}tenant_id IS NULL OR {$px}tenant_id = 0)" : "{$px}tenant_id = :tid";
+        $w .= " AND {$px}deleted_at IS NULL AND ({$px}is_duplicate = 0 OR {$px}is_duplicate IS NULL)";
         $params = ($tid === 1) ? [] : ['tid' => $tid];
 
-        if ($from) { $w .= " AND DATE({$px}order_date) >= :from"; $params['from'] = $from; }
-        if ($to) { $w .= " AND DATE({$px}order_date) <= :to"; $params['to'] = $to; }
+        if ($from) { $w .= " AND DATE(CONVERT_TZ({$px}order_date, '+00:00', '+06:00')) >= :from"; $params['from'] = $from; }
+        if ($to) { $w .= " AND DATE(CONVERT_TZ({$px}order_date, '+00:00', '+06:00')) <= :to"; $params['to'] = $to; }
 
         if ($empId > 0) {
             $w .= " AND ({$px}assigned_employee_id = :empid_1 OR EXISTS (SELECT 1 FROM order_assignments oa WHERE oa.employee_id = :empid_2 AND oa.order_id = {$px}id) OR EXISTS (SELECT 1 FROM landing_page_assignments lpa WHERE lpa.employee_id = :empid_3 AND lpa.landing_page_id = {$px}source_landing_page_id))";
@@ -93,7 +94,7 @@ class FinanceAnalyticsHelper
         $dateCond = ($from || $to) ? "" : " AND o.order_date >= (NOW() - INTERVAL :days DAY)";
 
         $sql = "SELECT 
-            DATE(o.order_date) as day,
+            DATE(CONVERT_TZ(o.order_date, '+00:00', '+06:00')) as day,
             COUNT(*) as orders_count,
             SUM(CASE WHEN LOWER(o.status) IN ('delivered', 'complete', 'completed') THEN 1 ELSE 0 END) as delivered,
             SUM(CASE WHEN LOWER(o.status) IN ('returned') THEN 1 ELSE 0 END) as returned,
@@ -103,7 +104,7 @@ class FinanceAnalyticsHelper
             SUM(CASE WHEN LOWER(o.status) NOT IN ('delivered', 'complete', 'completed', 'returned', 'canceled', 'cancelled') THEN o.total_amount ELSE 0 END) as pending_revenue
         FROM orders o
         WHERE {$ordF['where']} {$dateCond}
-        GROUP BY DATE(o.order_date)
+        GROUP BY DATE(CONVERT_TZ(o.order_date, '+00:00', '+06:00'))
         ORDER BY day DESC
         LIMIT :limit";
 
@@ -116,7 +117,7 @@ class FinanceAnalyticsHelper
 
         $cogsMap = [];
         try {
-            $cogsSql = "SELECT DATE(o.order_date) as day, SUM(CASE WHEN p.buying_price > 0 THEN (CASE WHEN (oi.quantity * p.buying_price) > (o.total_amount * 0.75) THEN p.buying_price ELSE (oi.quantity * p.buying_price) END) ELSE (oi.price_per_unit * 0.50) END) as del_cogs FROM order_items oi JOIN orders o ON o.id = oi.order_id LEFT JOIN products p ON p.id = oi.product_id WHERE LOWER(o.status) IN ('delivered', 'complete', 'completed') AND {$ordF['where']} {$dateCond} GROUP BY DATE(o.order_date)";
+            $cogsSql = "SELECT DATE(CONVERT_TZ(o.order_date, '+00:00', '+06:00')) as day, SUM(CASE WHEN p.buying_price > 0 THEN (CASE WHEN (oi.quantity * p.buying_price) > (o.total_amount * 0.75) THEN p.buying_price ELSE (oi.quantity * p.buying_price) END) ELSE (oi.price_per_unit * 0.50) END) as del_cogs FROM order_items oi JOIN orders o ON o.id = oi.order_id LEFT JOIN products p ON p.id = oi.product_id WHERE LOWER(o.status) IN ('delivered', 'complete', 'completed') AND {$ordF['where']} {$dateCond} GROUP BY DATE(CONVERT_TZ(o.order_date, '+00:00', '+06:00'))";
             $cogsStmt = $pdo->prepare($cogsSql);
             foreach ($ordF['params'] as $k => $v) $cogsStmt->bindValue(":{$k}", $v);
             if (!$from && !$to) $cogsStmt->bindValue(':days', $limitDays, PDO::PARAM_INT);

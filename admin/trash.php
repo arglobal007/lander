@@ -103,10 +103,10 @@ require_once __DIR__ . '/includes/header.php';
 
     <!-- Filter Bar & Search -->
     <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row gap-4 items-center justify-between">
-        <div class="flex items-center gap-2 w-full md:w-auto">
-            <a href="?tab=all" class="px-4 py-2 text-xs font-semibold rounded-lg <?= $activeTab === 'all' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' ?>">সব (<?= $counts['total'] ?>)</a>
-            <a href="?tab=order" class="px-4 py-2 text-xs font-semibold rounded-lg <?= $activeTab === 'order' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' ?>">অর্ডার (<?= $counts['orders'] ?>)</a>
-            <a href="?tab=product" class="px-4 py-2 text-xs font-semibold rounded-lg <?= $activeTab === 'product' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' ?>">প্রোডাক্ট (<?= $counts['products'] ?>)</a>
+        <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
+            <a href="?tab=all" class="px-4 py-2 text-xs font-semibold rounded-lg <?= $activeTab === 'all' ? 'bg-orange-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' ?>">সব (<?= $counts['total'] ?>)</a>
+            <a href="?tab=order" class="px-4 py-2 text-xs font-semibold rounded-lg <?= $activeTab === 'order' ? 'bg-orange-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' ?>">অর্ডার (<?= $counts['orders'] ?>)</a>
+            <a href="?tab=product" class="px-4 py-2 text-xs font-semibold rounded-lg <?= $activeTab === 'product' ? 'bg-orange-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' ?>">প্রোডাক্ট (<?= $counts['products'] ?>)</a>
         </div>
         <form method="GET" class="flex items-center gap-2 w-full md:w-72" role="search">
             <input type="hidden" name="tab" value="<?= htmlspecialchars($activeTab) ?>">

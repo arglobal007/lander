@@ -42,16 +42,22 @@ final class ExternalCourierMatcherService
             return ['success' => true, 'reconciled_count' => 0, 'message' => 'No pending unlinked orders to reconcile'];
         }
 
-        $pendingMap = [];
+        $pendingByPhone = [];
+        $pendingByOrderNum = [];
+        $consumedIds = [];
         foreach ($pendingOrders as $p) {
+            $ordNum = strtoupper(trim((string)($p['order_number'] ?? '')));
+            if ($ordNum !== '') {
+                $pendingByOrderNum[$ordNum] = $p;
+            }
             $cp = substr(preg_replace('/\D+/', '', (string)$p['customer_phone']), -11);
             if (strlen($cp) === 11) {
-                $pendingMap[$cp] = $p;
+                $pendingByPhone[$cp][] = $p;
             }
         }
 
-        if (empty($pendingMap)) {
-            return ['success' => true, 'reconciled_count' => 0, 'message' => 'No valid phone numbers found'];
+        if (empty($pendingByPhone) && empty($pendingByOrderNum)) {
+            return ['success' => true, 'reconciled_count' => 0, 'message' => 'No valid phone numbers or order numbers found'];
         }
 
         $token = PathaoOmsService::get_web_token($tenantId);
@@ -61,18 +67,31 @@ final class ExternalCourierMatcherService
 
         $headers = ['Authorization' => 'Bearer ' . $token, 'Accept' => 'application/json', 'User-Agent' => 'Mozilla/5.0'];
 
-        // Discover active store IDs
-        $stores = [''];
+        // Dynamically discover ALL active Pathao store IDs for this tenant
+        $stores = [];
         CourierHelper::set_tenant_override($tenantId);
         try {
             $settings = CourierHelper::get_courier_settings('pathao');
             $mainStoreId = trim((string)($settings['store_id'] ?? ''));
             if ($mainStoreId !== '') {
-                $stores = array_values(array_unique([$mainStoreId, '207457', '170491', '']));
+                $stores[] = $mainStoreId;
+            }
+            $pathaoFile = $root . '/admin/includes/courier/Pathao.php';
+            if (file_exists($pathaoFile)) {
+                require_once $pathaoFile;
+                $apiStoresRes = PathaoCourier::get_stores();
+                $apiStoreList = $apiStoresRes['data']['data'] ?? ($apiStoresRes['data'] ?? []);
+                if (is_array($apiStoreList)) {
+                    foreach ($apiStoreList as $st) {
+                        $sid = trim((string)($st['store_id'] ?? ''));
+                        if ($sid !== '') $stores[] = $sid;
+                    }
+                }
             }
         } finally {
             CourierHelper::set_tenant_override(null);
         }
+        $stores = array_values(array_unique(array_merge($stores, [''])));
 
         $updateStmt = $pdo->prepare("UPDATE orders SET 
             consignment_id = :cid1,
@@ -84,39 +103,66 @@ final class ExternalCourierMatcherService
             last_synced_at = NOW()
         WHERE id = :id");
 
-        $fromDate = date('Y-m-d', strtotime('-35 days'));
+        $fromDate = date('Y-m-d', strtotime('-45 days'));
         $toDate = date('Y-m-d');
         $updated = [];
 
+        $mapOrderStatus = static function (string $cStatus): string {
+            if (in_array($cStatus, ['delivered', 'partial_delivered', 'paid'], true)) {
+                return 'delivered';
+            }
+            if (in_array($cStatus, ['cancelled', 'returned', 'return', 'return_in_transit', 'paid_return', 'return_received'], true)) {
+                return ($cStatus === 'return_received') ? 'return_received' : 'returned';
+            }
+            if (in_array($cStatus, ['assigned_for_delivery', 'out_for_delivery', 'delivering'], true)) {
+                return 'assigned_for_delivery';
+            }
+            return 'courier';
+        };
+
+        $totalPendingCount = count($pendingOrders);
         foreach ($stores as $sId) {
-            if (empty($pendingMap)) break;
-            $page = 1;
+            if (count($consumedIds) >= $totalPendingCount) break;
+            foreach ([0, 1] as $archiveFlag) {
+                $pageLimit = ($archiveFlag === 0) ? $maxPages : min(3, $maxPages);
+                $page = 1;
 
-            while ($page <= $maxPages && !empty($pendingMap)) {
-                $url = "https://merchant.pathao.com/api/v1/orders/all?archive=0&page={$page}&limit=100&from_date={$fromDate}&to_date={$toDate}" 
-                     . ($sId !== '' ? "&store_id=" . urlencode($sId) : "");
-                
-                $res = CourierHelper::remote_get($url, ['headers' => $headers, 'timeout' => 12]);
-                $body = json_decode((string)($res['body'] ?? ''), true);
-                $data = $body['data']['data'] ?? ($body['data'] ?? []);
-                if (empty($data) || !is_array($data)) break;
+                while ($page <= $pageLimit && count($consumedIds) < $totalPendingCount) {
+                    $url = "https://merchant.pathao.com/api/v1/orders/all?archive={$archiveFlag}&page={$page}&limit=100&from_date={$fromDate}&to_date={$toDate}"
+                         . ($sId !== '' ? "&store_id=" . urlencode($sId) : "");
 
-                foreach ($data as $o) {
-                    $rawPhone = $o['recipient_phone'] ?? '';
-                    $cp = substr(preg_replace('/\D+/', '', (string)$rawPhone), -11);
-                    if ($cp !== '' && isset($pendingMap[$cp])) {
-                        $matchedOrder = $pendingMap[$cp];
+                    $res = CourierHelper::remote_get($url, ['headers' => $headers, 'timeout' => 12]);
+                    $body = json_decode((string)($res['body'] ?? ''), true);
+                    $data = $body['data']['data'] ?? ($body['data'] ?? []);
+                    if (empty($data) || !is_array($data)) break;
+
+                    foreach ($data as $o) {
                         $cid = trim((string)($o['order_consignment_id'] ?? ''));
                         if ($cid === '') continue;
 
-                        $cStatus = strtolower(trim((string)($o['order_status'] ?? 'delivered')));
-                        $oStatus = 'delivered';
-                        if (in_array($cStatus, ['in_transit', 'assigned_for_delivery', 'picked_up'], true)) {
-                            $oStatus = 'courier';
-                        } elseif (in_array($cStatus, ['cancelled', 'returned', 'return', 'return_received'], true)) {
-                            $oStatus = ($cStatus === 'return_received') ? 'return_received' : 'returned';
+                        $matchedOrder = null;
+                        $mOrdId = strtoupper(trim((string)($o['merchant_order_id'] ?? '')));
+                        if ($mOrdId !== '' && isset($pendingByOrderNum[$mOrdId])) {
+                            $cand = $pendingByOrderNum[$mOrdId];
+                            if (empty($consumedIds[(int)$cand['id']])) {
+                                $matchedOrder = $cand;
+                            }
                         }
 
+                        $cp = substr(preg_replace('/\D+/', '', (string)($o['recipient_phone'] ?? '')), -11);
+                        if (!$matchedOrder && $cp !== '' && !empty($pendingByPhone[$cp])) {
+                            foreach ($pendingByPhone[$cp] as $cand) {
+                                if (empty($consumedIds[(int)$cand['id']])) {
+                                    $matchedOrder = $cand;
+                                    break;
+                                }
+                            }
+                        }
+
+                        if (!$matchedOrder) continue;
+
+                        $cStatus = strtolower(str_replace(' ', '_', trim((string)($o['order_status'] ?? 'in_transit'))));
+                        $oStatus = $mapOrderStatus($cStatus);
                         $dispatchedAt = !empty($o['order_created_at']) ? $o['order_created_at'] : date('Y-m-d H:i:s');
 
                         $updateStmt->execute([
@@ -128,6 +174,7 @@ final class ExternalCourierMatcherService
                             'id' => (int)$matchedOrder['id']
                         ]);
 
+                        $consumedIds[(int)$matchedOrder['id']] = true;
                         $updated[] = [
                             'order_id' => $matchedOrder['id'],
                             'order_number' => $matchedOrder['order_number'],
@@ -136,12 +183,10 @@ final class ExternalCourierMatcherService
                             'pathao_status' => $cStatus,
                             'new_status' => $oStatus
                         ];
-
-                        unset($pendingMap[$cp]);
                     }
+                    if (count($data) < 100) break;
+                    $page++;
                 }
-                if (count($data) < 100) break;
-                $page++;
             }
         }
 
@@ -162,7 +207,7 @@ final class ExternalCourierMatcherService
             'success' => true,
             'reconciled_count' => count($updated),
             'matched' => $updated,
-            'remaining_pending' => count($pendingMap)
+            'remaining_pending' => max(0, $totalPendingCount - count($consumedIds))
         ];
     }
 }

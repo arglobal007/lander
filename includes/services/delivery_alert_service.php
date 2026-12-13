@@ -150,7 +150,7 @@ class DeliveryAlertService
         }
         $name = trim((string)($a['customer_name'] ?? 'সম্মানিত গ্রাহক'));
         $orderNum = trim((string)($a['order_number'] ?? 'অর্ডার'));
-        $courier = trim((string)($a['courier_name'] ?? 'Steadfast'));
+        $courier = trim((string)($a['courier_name'] ?? 'Pathao'));
         $tracking = trim((string)($a['consignment_id'] ?? 'N/A'));
         $cod = number_format((float)($a['cod_amount'] ?? 0.0), 2);
 

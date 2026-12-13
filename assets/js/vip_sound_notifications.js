@@ -58,7 +58,7 @@
           osc.onended = () => { try { osc.disconnect(); gainNode.disconnect(); } catch (_) {} };
           osc.start(n.start); osc.stop(n.stop);
         });
-        navigator.vibrate?.([120, 80, 140]);
+        if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.([120, 80, 140]);
       } else if (type === 'success') {
         const osc = ctx.createOscillator(), gainNode = ctx.createGain();
         osc.type = 'triangle'; osc.frequency.setValueAtTime(659.25, now);
@@ -68,7 +68,7 @@
         osc.connect(gainNode); gainNode.connect(ctx.destination);
         osc.onended = () => { try { osc.disconnect(); gainNode.disconnect(); } catch (_) {} };
         osc.start(now); osc.stop(now + 0.38);
-        navigator.vibrate?.(40);
+        if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(40);
       }
     } catch {}
   }

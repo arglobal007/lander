@@ -14,6 +14,7 @@ require_once __DIR__ . '/../system/bootstrap.php';
 baby_katha_require_admin();
 
 require_once __DIR__ . '/includes/services/admin_dashboard_service.php';
+require_once __DIR__ . '/includes/services/dashboard_system_vitals_service.php';
 require_once __DIR__ . '/../includes/services/courier_dispatch_service.php';
 require_once __DIR__ . '/../includes/services/autonomous_sync_worker.php';
 
@@ -26,6 +27,7 @@ $isPartnerUser = !empty($adminUser['is_partner']) || (($adminUser['role'] ?? '')
 
 // Fetch aggregated dashboard metrics via service layers (Partner Scoped)
 $dashboardData = AdminDashboardService::getDashboardData($pdo, $activeTenantId, $adminUser);
+$systemVitals = DashboardSystemVitalsService::getVitals($pdo, $activeTenantId);
 $cardMetrics = $dashboardData['cardMetrics'];
 $overviewMetrics = $dashboardData['overviewMetrics'];
 $recentOrders = $dashboardData['recentOrders'];
@@ -41,7 +43,7 @@ $authMessage = $_SESSION['auth_message'] ?? '';
 if ($authMessage !== '') unset($_SESSION['auth_message']);
 require_once __DIR__ . '/includes/header.php';
 ?>
-<div class="space-y-6">
+<div class="space-y-6 min-w-0 w-full max-w-full">
     <?php if ($authMessage): ?>
         <div class="rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 text-xs font-bold flex items-center gap-2 shadow-xs">
             <i class="fa-solid fa-circle-check text-emerald-600"></i>
@@ -73,8 +75,11 @@ require_once __DIR__ . '/includes/header.php';
 
     <?php require_once __DIR__ . '/includes/components/dashboard_quick_actions.php'; ?>
     <?php require_once __DIR__ . '/includes/components/dashboard_kpi_cards.php'; ?>
+    <?php if (!$isPartnerUser): ?>
+        <?php require_once __DIR__ . '/includes/components/dashboard_business_vitals.php'; ?>
+    <?php endif; ?>
 
-    <div class="w-full">
+    <div class="w-full min-w-0 max-w-full">
         <?php require_once __DIR__ . '/includes/components/dashboard_recent_orders.php'; ?>
     </div>
 
@@ -89,14 +94,20 @@ require_once __DIR__ . '/includes/header.php';
 </div>
 
 <script>
-document.addEventListener('DOMContentLoaded', () => {
-    if (window.OrderSyncBus) {
-        window.OrderSyncBus.subscribe(() => {
-            clearTimeout(window.__dashReloadTimer);
-            window.__dashReloadTimer = setTimeout(() => { if (!document.hidden) window.location.reload(); }, 800);
-        });
-    }
-});
+(() => {
+    const bindDashSync = () => {
+        if (window.OrderSyncBus && !window.__dashSyncSubscribed) {
+            window.__dashSyncSubscribed = true;
+            window.OrderSyncBus.subscribe(() => {
+                clearTimeout(window.__dashReloadTimer);
+                window.__dashReloadTimer = setTimeout(() => { if (!document.hidden) window.location.reload(); }, 800);
+            });
+        }
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindDashSync);
+    else bindDashSync();
+    document.addEventListener('turbo:load', bindDashSync);
+})();
 </script>
 <?php
 require_once __DIR__ . '/includes/footer.php';

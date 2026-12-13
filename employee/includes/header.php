@@ -81,13 +81,13 @@ $pageTitle = isset($pageTitle) && is_string($pageTitle) && trim($pageTitle) !== 
 
         <div class="flex items-center gap-1 sm:gap-2 shrink-0 ml-auto">
             <!-- ⚡ AI পার্সেল এন্ট্রি (Smart Bulk/Single Quick Link) -->
-            <a href="bulk_orders.php?tab=bulk" class="hidden md:flex px-2.5 sm:px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 active:scale-95 text-white text-xs font-extrabold shadow-2xs transition items-center gap-1.5" title="AI পার্সেল এন্ট্রি">
-                <i class="fas fa-bolt text-[11px]"></i> <span>AI পার্সেল এন্ট্রি</span>
+            <a href="bulk_orders.php?tab=bulk" class="hidden lg:flex px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 active:scale-95 text-white text-xs font-extrabold shadow-2xs transition items-center gap-1.5 whitespace-nowrap" title="AI পার্সেল এন্ট্রি">
+                <i class="fas fa-bolt text-[11px]"></i> <span>AI এন্ট্রি</span>
             </a>
-            <a href="dashboard.php" class="hidden md:flex px-2 sm:px-3 py-1.5 rounded-xl border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-800 hover:bg-gray-100 dark:hover:bg-slate-700 text-gray-700 dark:text-gray-200 text-xs font-bold transition items-center gap-1.5" title="ড্যাশবোর্ড">
+            <a href="dashboard.php" class="hidden xl:flex px-2.5 py-1.5 rounded-xl border border-gray-200 bg-gray-50 hover:bg-gray-100 text-gray-700 text-xs font-bold transition items-center gap-1.5 whitespace-nowrap" title="ড্যাশবোর্ড">
                 <i class="fas fa-house text-[11px] text-orange-600"></i> <span>ড্যাশবোর্ড</span>
             </a>
-            <a href="orders.php" class="hidden md:flex px-2 sm:px-3 py-1.5 rounded-xl border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-800 hover:bg-gray-100 dark:hover:bg-slate-700 text-gray-700 dark:text-gray-200 text-xs font-bold transition items-center gap-1.5" title="অল অর্ডার">
+            <a href="orders.php" class="hidden xl:flex px-2.5 py-1.5 rounded-xl border border-gray-200 bg-gray-50 hover:bg-gray-100 text-gray-700 text-xs font-bold transition items-center gap-1.5 whitespace-nowrap" title="অল অর্ডার">
                 <i class="fas fa-boxes-stacked text-[11px] text-indigo-600"></i> <span>অল অর্ডার</span>
             </a>
             <a href="profile.php" class="hidden sm:flex px-2 sm:px-3 py-1.5 rounded-xl bg-orange-50 dark:bg-slate-800 hover:bg-orange-100 text-orange-700 dark:text-orange-400 text-xs font-bold transition items-center gap-1.5" title="প্রোফাইল">

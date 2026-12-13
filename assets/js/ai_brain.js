@@ -81,7 +81,7 @@ const AiBrainDesk = {
                     </div>
                     <h4 class="font-bold text-slate-900 text-xs mb-1.5">${this.escape(r.topic)}</h4>
                     ${r.keywords ? `<p class="text-[10px] text-slate-400 mb-2 truncate"><i class="fa-solid fa-key text-[9px]"></i> ${this.escape(r.keywords)}</p>` : ''}
-                    <p class="text-xs text-slate-600 bg-slate-50 p-2.5 rounded-xl border border-slate-100 line-clamp-3">${this.escape(r.content)}</p>
+                    <div class="text-xs text-slate-600 bg-slate-50 p-2.5 rounded-xl border border-slate-100"><p class="line-clamp-3 leading-relaxed">${this.escape(r.content)}</p></div>
                 </div>
                 <div class="flex items-center justify-between pt-3 mt-3 border-t border-slate-100 text-xs">
                     <span class="text-[10px] text-slate-400">#${r.id}</span>
@@ -177,3 +177,11 @@ const AiBrainDesk = {
 };
 
 document.addEventListener('DOMContentLoaded', () => AiBrainDesk.init());
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+        ['modalRuleForm', 'modalTeachForm', 'modalBulkImport', 'modalBulkRules'].forEach(id => {
+            document.getElementById(id)?.classList.add('hidden');
+        });
+        AiBrainDesk.closeBulkModal?.();
+    }
+});

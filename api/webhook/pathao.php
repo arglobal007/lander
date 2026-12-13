@@ -139,6 +139,24 @@ try {
             $riderSql .= ", rider_phone = ?";
             $updateParams[] = $riderPhone;
         }
+        if ($newStatus === 'delivered') {
+            $whCod = 0.0;
+            $whCollected = $data['collected_amount'] ?? ($data['data']['collected_amount'] ?? null);
+            if ($whCollected !== null && is_numeric($whCollected) && (float)$whCollected > 0) {
+                $whCod = (float)$whCollected;
+            } else {
+                $whReason = (string)($data['reason'] ?? ($data['failed_reason'] ?? ($data['data']['reason'] ?? ($data['data']['failed_reason'] ?? ''))));
+                if ($whReason !== '' && preg_match('/partial[-\s]*delivery\s+with\s+([0-9]+(?:\.[0-9]+)?)\s*(?:tk|bdt)?/i', $whReason, $m)) {
+                    $whCod = (float)$m[1];
+                } elseif (isset($data['amount_to_collect']) && is_numeric($data['amount_to_collect']) && (float)$data['amount_to_collect'] > 0) {
+                    $whCod = (float)$data['amount_to_collect'];
+                }
+            }
+            if ($whCod > 0) {
+                $riderSql .= ", total_amount = ?";
+                $updateParams[] = $whCod;
+            }
+        }
         $updateParams[] = $order['id'];
 
         if ($newStatus === 'return_received') {

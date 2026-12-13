@@ -77,7 +77,7 @@ window.CrmBroadcast = {
             .replace(/{{customer_name}}|{{নাম}}|{{name}}/g, custName)
             .replace(/{{product}}|{{পণ্য}}/g, product)
             .replace(/{{deal_value}}|{{দাম}}|{{price}}/g, dealVal)
-            .replace(/{{shop_name}}|{{শপ}}/g, 'খাতুরা বাজার')
+            .replace(/{{shop_name}}|{{শপ}}/g, (window.CRM_SHOP_NAME || 'Misty Rani Shop'))
             .replace(/{{phone}}/g, sample.customer_phone || '');
     },
 

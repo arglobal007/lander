@@ -4,13 +4,18 @@ declare(strict_types=1);
 require_once __DIR__ . '/auth.php';
 $marketingUser = marketing_require_auth();
 $pageTitle = $pageTitle ?? 'Marketing Command Center';
+$mktTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
+$mktBrand = 'Khajurabazar';
+if ($mktTenantId !== 1) {
+    $mktBrand = function_exists('baby_katha_general_settings') ? (string)(baby_katha_general_settings($mktTenantId)['site_name'] ?? 'Misty Rani Shop') : 'Misty Rani Shop';
+}
 ?>
 <!DOCTYPE html>
 <html lang="bn" class="h-full bg-slate-950">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?php echo htmlspecialchars($pageTitle); ?> | Khajurabazar Growth Suite</title>
+    <title><?php echo htmlspecialchars($pageTitle); ?> | <?php echo htmlspecialchars($mktBrand); ?> Growth Suite</title>
     <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
     <?php require_once __DIR__ . '/../../includes/components/pwa_meta.php'; ?>
     
@@ -37,17 +42,17 @@ $pageTitle = $pageTitle ?? 'Marketing Command Center';
 <!-- Main Content Area -->
 <div class="flex-1 flex flex-col min-w-0 min-h-screen overflow-y-auto">
     <!-- Top Action Navbar -->
-    <header class="h-16 bg-slate-900/90 backdrop-blur border-b border-slate-800 px-4 md:px-8 flex items-center justify-between sticky top-0 z-30">
-        <div class="flex items-center gap-3">
-            <button id="mobileMenuBtn" class="md:hidden text-slate-400 hover:text-white p-2 text-lg">
+    <header class="h-16 bg-slate-900/90 backdrop-blur border-b border-slate-800 px-4 md:px-8 flex items-center justify-between gap-4 sticky top-0 z-30">
+        <div class="flex items-center gap-3 min-w-0">
+            <button id="mobileMenuBtn" class="md:hidden text-slate-400 hover:text-white p-2 text-lg shrink-0">
                 <i class="fa-solid fa-bars"></i>
             </button>
-            <div class="flex items-center gap-2">
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-orange-500/10 border border-orange-500/20 text-orange-400 text-xs font-bold tracking-wide">
+            <div class="flex items-center gap-2 min-w-0">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-orange-500/10 border border-orange-500/20 text-orange-400 text-xs font-bold tracking-wide shrink-0 whitespace-nowrap">
                     <span class="w-2 h-2 rounded-full bg-orange-500 animate-pulse"></span>
                     LIVE MARKETING
                 </span>
-                <h1 class="text-sm md:text-base font-bold text-white hidden sm:block">
+                <h1 class="text-sm md:text-base font-bold text-white hidden sm:block truncate">
                     <?php echo htmlspecialchars($pageTitle); ?>
                 </h1>
             </div>

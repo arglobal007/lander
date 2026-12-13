@@ -30,6 +30,7 @@
      */
     trigger: function (pattern) {
       if (!isVibrateSupported) return false;
+      if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return false;
       var now = Date.now();
       if (now - lastVibrateTime < MIN_INTERVAL_MS) return false;
       lastVibrateTime = now;

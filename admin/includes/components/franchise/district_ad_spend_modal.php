@@ -46,7 +46,7 @@ declare(strict_types=1);
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">ডলার রেট (টাকা)</label>
-                    <input type="number" step="0.5" min="50" name="exchange_rate" id="adModalRateInput" value="125.0" oninput="calculateAdBdt()" class="w-full text-xs font-mono font-bold rounded-xl border border-stone-300 p-2.5 bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-200 outline-none">
+                    <input type="number" step="0.5" min="50" name="exchange_rate" id="adModalRateInput" value="<?= number_format(defined('DEFAULT_USD_BDT_RATE') ? DEFAULT_USD_BDT_RATE : 135.00, 1, '.', '') ?>" oninput="calculateAdBdt()" class="w-full text-xs font-mono font-bold rounded-xl border border-stone-300 p-2.5 bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-200 outline-none">
                 </div>
             </div>
 
@@ -104,7 +104,7 @@ function closeDistrictAdModal() {
 }
 function calculateAdBdt() {
     const usd = parseFloat(document.getElementById('adModalUsdInput').value) || 0;
-    const rate = parseFloat(document.getElementById('adModalRateInput').value) || 125.0;
+    const rate = parseFloat(document.getElementById('adModalRateInput').value) || 135.0;
     const bdt = Math.round(usd * rate * 100) / 100;
     document.getElementById('adModalBdtDisplay').textContent = '৳' + bdt.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }

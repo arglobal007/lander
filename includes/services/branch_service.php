@@ -86,18 +86,19 @@ class BranchService
             });
         } catch (Throwable) {}
 
-        if ($tenantId === 2 || $tenantId === 1) {
-            $stmt = $pdo->prepare("SELECT * FROM `business_branches` 
-                WHERE (tenant_id = ? OR tenant_id = 1 OR tenant_id = 2) AND is_active = 1 
-                GROUP BY COALESCE(NULLIF(pathao_store_id, 0), id) 
-                ORDER BY is_default DESC, id ASC");
-            $stmt->execute([$tenantId]);
-            $list = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
-            if (!empty($list)) return $list;
+        $stmt = $pdo->prepare("SELECT * FROM `business_branches` 
+            WHERE tenant_id = ? AND is_active = 1 
+            GROUP BY COALESCE(NULLIF(pathao_store_id, 0), id) 
+            ORDER BY is_default DESC, id ASC");
+        $stmt->execute([$tenantId]);
+        $list = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        if (!empty($list) || $tenantId === 1) {
+            return $list;
         }
 
-        $stmt = $pdo->prepare("SELECT * FROM `business_branches` WHERE tenant_id = ? AND is_active = 1 ORDER BY is_default DESC, id ASC");
-        $stmt->execute([$tenantId]);
+        $fallbackStmt = $pdo->prepare("SELECT * FROM `business_branches` WHERE tenant_id = 1 AND is_active = 1 ORDER BY is_default DESC, id ASC");
+        $fallbackStmt->execute();
+        return $fallbackStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
         return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
     }
 

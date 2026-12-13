@@ -26,9 +26,9 @@ $totalRiskCount = (int)($riskSummary['total_risk'] ?? 0);
                         <i class="fa-solid fa-triangle-exclamation"></i>
                     </span>
                     <div>
-                        <h3 class="text-base sm:text-lg font-black text-rose-950 dark:text-rose-100 flex items-center gap-2">
+                        <h3 class="text-base sm:text-lg font-black text-rose-950 dark:text-rose-100 flex items-center flex-wrap gap-2">
                             রিটার্ন ঝুঁকি রাডার (RTO Prevention Radar)
-                            <span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-rose-600 text-white">
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-rose-600 text-white whitespace-nowrap shrink-0">
                                 <?= $totalRiskCount ?> টি পার্সেল ঝুঁকিতে
                             </span>
                         </h3>

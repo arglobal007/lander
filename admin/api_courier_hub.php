@@ -26,6 +26,10 @@ $activeTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_ka
 $parseIds = fn() => array_values(array_filter(array_map('intval', (array)($payload['order_ids'] ?? []))));
 
 $isPartner = !empty($adminUser['is_partner']) || (($adminUser['role'] ?? '') === 'partner_admin');
+$invalidateHubCache = static function () use ($pdo, $activeTenantId): void {
+    try { require_once __DIR__ . '/../includes/services/fast_transient_cache.php'; FastTransientCache::forgetTenant($activeTenantId); } catch (Throwable $e) {}
+    try { require_once __DIR__ . '/../includes/services/courier_hub_snapshot_service.php'; CourierHubSnapshotService::prewarm($pdo, $activeTenantId); } catch (Throwable $e) {}
+};
 $partnerScope = null; $teamIds = []; $pBranchId = 0; $pStoreId = 0;
 if ($isPartner) {
     require_once __DIR__ . '/includes/services/orders/order_filter_helper.php';
@@ -109,14 +113,7 @@ try {
                 require_once __DIR__ . '/../includes/services/sync_webhook_dispatcher.php';
                 SyncWebhookDispatcher::triggerOrder($pdo, 'order.courier_dispatched', $orderId, ['courier' => $provider, 'consignment_id' => $cid, 'status' => 'courier', 'source' => 'manual_cid']);
             } catch (Throwable $e) {}
-            try {
-                require_once __DIR__ . '/../includes/services/fast_transient_cache.php';
-                FastTransientCache::forgetTenant($activeTenantId);
-            } catch (Throwable $e) {}
-            try {
-                require_once __DIR__ . '/../includes/services/courier_hub_snapshot_service.php';
-                CourierHubSnapshotService::prewarm($pdo, $activeTenantId);
-            } catch (Throwable $e) {}
+            $invalidateHubCache();
             echo json_encode(['success' => true, 'message' => "Order #{$orderId}-এ Consignment ID ({$cid}) যুক্ত হয়েছে!"]);
             break;
 
@@ -135,11 +132,10 @@ try {
                 $r = CourierDispatchService::syncParcelStatus($pdo, $oid, $actorName);
                 if (!empty($r['success'])) { $synced++; } else { $failed++; }
             }
+            if ($synced > 0) {
+                $invalidateHubCache();
+            }
             echo json_encode(['success' => true, 'synced' => $synced, 'failed' => $failed, 'message' => sprintf('%d টি পার্সেলের লাইভ স্ট্যাটাস আপডেট হয়েছে (%d টি অপরিবর্তিত)।', $synced, $failed)]);
-            try {
-                require_once __DIR__ . '/../includes/services/courier_hub_snapshot_service.php';
-                CourierHubSnapshotService::prewarm($pdo, $activeTenantId);
-            } catch (Throwable $e) {}
             break;
 
         case 'mark_printed':
@@ -150,6 +146,7 @@ try {
                 $ph = implode(',', array_fill(0, count($orderIds), '?'));
                 $val = !empty($payload['unmark']) ? 'NULL' : 'NOW()';
                 $pdo->prepare("UPDATE orders SET label_printed_at = {$val} WHERE id IN ({$ph})")->execute($orderIds);
+                $invalidateHubCache();
             }
             echo json_encode(['success' => true, 'count' => count($orderIds)]);
             break;
@@ -267,6 +264,7 @@ try {
             }
             $pushRes = CourierDispatchService::pushOrderToCourier($pdo, $newOrderId, $prov, ['note' => trim((string)($payload['note'] ?? '')), 'store_id' => $storeId, 'city_id' => (int)($payload['city_id'] ?? 1), 'zone_id' => (int)($payload['zone_id'] ?? 1)], $actorName);
             $isPushOk = !empty($pushRes['success']);
+            $invalidateHubCache();
             $msg = $isPushOk ? "অর্ডার #{$orderNum} তৈরি ও " . ucfirst($prov) . "-এ সফলভাবে বুকিং হয়েছে!" : "অর্ডার #{$orderNum} তৈরি হয়েছে, তবে কুরিয়ার বুকিং ফেইল করেছে: " . ($pushRes['message'] ?? 'অজানা ত্রুটি');
             echo json_encode(['success' => $isPushOk, 'order_id' => $newOrderId, 'order_number' => $orderNum, 'dispatch' => $pushRes, 'message' => $msg]);
             break;

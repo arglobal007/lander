@@ -125,8 +125,9 @@ function img_url($name) {
               <div class="flex flex-wrap justify-center gap-3">
                   <?php
                   $variants = [
-                      ['img' => 'double_side_pillow_lucky_green.jpg', 'val' => 'Light Green', 'label' => 'লাইট গ্রিন (Light Green)'],
-                      ['img' => 'double_side_pillow_lucky_cream.jpg', 'val' => 'Cream / Beige', 'label' => 'বিস্কুট / ক্রিম কালার (Cream / Beige)'],
+                      ['img' => 'media_20260928_021145_6c1c5bc1.jpeg', 'val' => 'Pink', 'label' => 'পিংক (Pink)'],
+                      ['img' => 'media_20260928_021151_8e956725.jpeg', 'val' => 'White', 'label' => 'সাদা (White)'],
+                      ['img' => 'media_20260928_021201_3e1e0197.jpeg', 'val' => 'Sky Blue', 'label' => 'স্কাই ব্লু (Sky Blue)'],
                   ];
                   foreach ($variants as $var):
                   ?>

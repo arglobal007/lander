@@ -58,7 +58,7 @@ const CourierHubBreakdown = (() => {
             record(chanMap, p.channel_title, 'ডাইরেক্ট স্টোর');
             record(branchMap, p.branch_name, 'পাই স্টোর');
 
-            const items = (p.items_summary || '').split(',').map(s => s.trim()).filter(Boolean);
+            const items = (p.items_summary || '').split(/,(?![^(]*\))/).map(s => s.trim()).filter(Boolean);
             (items.length ? items : ['অন্যান্য পণ্য']).forEach(it => {
                 const clean = it.replace(/\s*x\d+$/i, '').trim();
                 if (!prodMap[clean]) prodMap[clean] = { name: clean, count: 0 };

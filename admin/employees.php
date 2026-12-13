@@ -99,23 +99,23 @@ require_once __DIR__ . '/includes/header.php';
     <?php require_once __DIR__ . '/includes/components/employees/employee_performance_table.php'; ?>
 
     <!-- Action Header Banner -->
-    <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between bg-gradient-to-r from-slate-900 via-stone-900 to-amber-950 p-5 md:p-6 rounded-2xl border border-amber-900/40 shadow-lg text-white">
+    <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between bg-white p-5 md:p-6 rounded-2xl border border-orange-200 shadow-sm text-slate-900">
         <div>
             <div class="flex items-center gap-2 mb-1">
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span> <?= htmlspecialchars($projectName) ?>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-orange-50 text-orange-700 border border-orange-200">
+                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span> <?= htmlspecialchars($projectName) ?>
                 </span>
-                <span class="text-xs text-amber-200/60 font-medium">| Staff & Access Control</span>
+                <span class="text-xs text-slate-500 font-medium">| Staff & Access Control</span>
             </div>
-            <h1 class="text-xl md:text-2xl font-black text-white tracking-tight">টিম ও পারমিশন কন্ট্রোল</h1>
-            <p class="text-xs md:text-sm text-stone-300 mt-0.5">অর্ডার ম্যানেজারদের পারফরম্যান্স পর্যবেক্ষণ করুন এবং ল্যান্ডিং পেজ এক্সেস নির্ধারণ করুন।</p>
+            <h1 class="text-xl md:text-2xl font-black text-slate-900 tracking-tight">টিম ও পারমিশন কন্ট্রোল</h1>
+            <p class="text-xs md:text-sm text-slate-500 mt-0.5">অর্ডার ম্যানেজারদের পারফরম্যান্স পর্যবেক্ষণ করুন এবং ল্যান্ডিং পেজ এক্সেস নির্ধারণ করুন।</p>
         </div>
         <div class="flex flex-wrap items-center gap-2.5">
             <a href="switch_employee.php" target="_blank" class="inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 px-4 py-2.5 text-xs font-bold text-white shadow-md transition hover:from-amber-600 hover:to-orange-700 active:scale-95" title="পাসওয়ার্ড ছাড়াই এমপ্লয়ি ড্যাশবোর্ডে সুইচ করুন">
                 <i class="fa-solid fa-crown mr-2 text-xs text-yellow-200"></i> এমপ্লয়ি পোর্টাল সুইচার
             </a>
-            <button id="addEmployeeBtn" type="button" class="inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-stone-800 to-stone-700 border border-stone-600/60 hover:bg-stone-700 px-4 py-2.5 text-xs font-bold text-white shadow-md transition active:scale-95 cursor-pointer">
-                <i class="fa-solid fa-user-plus mr-2 text-amber-400"></i> নতুন এমপ্লয়ি যুক্ত করুন
+            <button id="addEmployeeBtn" type="button" class="inline-flex items-center justify-center rounded-xl bg-orange-50 border border-orange-200 hover:bg-orange-100 px-4 py-2.5 text-xs font-bold text-orange-800 shadow-sm transition active:scale-95 cursor-pointer">
+                <i class="fa-solid fa-user-plus mr-2 text-orange-600"></i> নতুন এমপ্লয়ি যুক্ত করুন
             </button>
         </div>
     </div>
@@ -135,8 +135,8 @@ require_once __DIR__ . '/includes/header.php';
             <button type="button" onclick="window.copyToClipboard('<?= htmlspecialchars($empLoginUrl, ENT_QUOTES, 'UTF-8') ?>', this, event);" class="inline-flex items-center rounded-lg border border-stone-200 bg-stone-50 px-3 py-1.5 font-bold text-slate-700 shadow-xs transition hover:bg-stone-100 active:scale-95 cursor-pointer">
                 <i class="fa-regular fa-copy mr-1 text-amber-600"></i> কপি লিঙ্ক
             </button>
-            <a href="<?= htmlspecialchars($empLoginUrl, ENT_QUOTES, 'UTF-8') ?>" target="_blank" class="inline-flex items-center rounded-lg bg-slate-900 px-3 py-1.5 font-bold text-white shadow-xs transition hover:bg-slate-800 active:scale-95">
-                <i class="fa-solid fa-arrow-up-right-from-square mr-1 text-[10px] text-amber-400"></i> ওপেন
+            <a href="<?= htmlspecialchars($empLoginUrl, ENT_QUOTES, 'UTF-8') ?>" target="_blank" class="inline-flex items-center rounded-lg bg-orange-600 px-3 py-1.5 font-bold text-white shadow-xs transition hover:bg-orange-700 active:scale-95">
+                <i class="fa-solid fa-arrow-up-right-from-square mr-1 text-[10px] text-orange-100"></i> ওপেন
             </a>
         </div>
     </div>

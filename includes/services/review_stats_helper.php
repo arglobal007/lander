@@ -24,10 +24,10 @@ class ReviewStatsHelper
         $row = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
 
         $total = (int)($row['total_reviews'] ?? 0);
-        $avg = $total > 0 ? round((float)($row['avg_rating'] ?? 5.0), 1) : 5.0;
+        $avg = $total > 0 ? round((float)($row['avg_rating'] ?? 0.0), 1) : 0.0;
         $promoters = (int)($row['count_5'] ?? 0) + (int)($row['count_4'] ?? 0);
         $detractors = (int)($row['count_low'] ?? 0);
-        $nps = $total > 0 ? round((($promoters - $detractors) / $total) * 100) : 100;
+        $nps = $total > 0 ? round((($promoters - $detractors) / $total) * 100) : 0;
 
         return [
             'total_reviews'   => $total,

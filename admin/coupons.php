@@ -65,19 +65,19 @@ require_once __DIR__ . '/includes/header.php';
     setTimeout(() => { this.copiedCode = null; }, 2000);
 }}">
     <!-- Header Banner -->
-    <div class="bg-gradient-to-r from-slate-900 via-stone-900 to-amber-950 p-5 md:p-6 rounded-2xl border border-amber-900/40 shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4 text-white">
+    <div class="bg-white p-5 md:p-6 rounded-2xl border border-orange-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4 text-slate-900">
         <div>
             <div class="flex items-center gap-2 mb-1">
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span> <?= htmlspecialchars($projectName) ?>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-orange-50 text-orange-700 border border-orange-200">
+                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span> <?= htmlspecialchars($projectName) ?>
                 </span>
-                <span class="text-xs text-amber-200/60 font-medium">| Promotional Hub</span>
+                <span class="text-xs text-slate-500 font-medium">| Promotional Hub</span>
             </div>
-            <h1 class="text-xl md:text-2xl font-black text-white tracking-tight flex items-center gap-2">
-                <i class="fa-solid fa-ticket text-amber-400"></i>
+            <h1 class="text-xl md:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+                <i class="fa-solid fa-ticket text-orange-500"></i>
                 <span>কুপন ও প্রমোশনাল ডিসকাউন্ট হাব</span>
             </h1>
-            <p class="text-xs md:text-sm text-stone-300 mt-0.5">শতকরা (%) বা নির্দিষ্ট টাকা (৳) ছাড়, মিনিমাম অর্ডার লিমিট ও মেয়াদ সহ কুপন পরিচালনা করুন।</p>
+            <p class="text-xs md:text-sm text-slate-500 mt-0.5">শতকরা (%) বা নির্দিষ্ট টাকা (৳) ছাড়, মিনিমাম অর্ডার লিমিট ও মেয়াদ সহ কুপন পরিচালনা করুন।</p>
         </div>
         <div>
             <button @click="createModal = true" class="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-white bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 rounded-xl shadow-md transition active:scale-95 cursor-pointer">

@@ -20,18 +20,18 @@ require_once __DIR__ . '/includes/header.php';
 ?>
 
 <div class="p-4 sm:p-6 max-w-[1550px] mx-auto space-y-6">
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 p-5 rounded-2xl text-white shadow-lg border border-slate-800">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl text-slate-900 shadow-sm border border-orange-200">
         <div>
             <div class="flex items-center gap-2 mb-1.5">
-                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"><i class="fa-solid fa-brain animate-pulse"></i> AI BRAIN SECTOR 2</span>
-                <span class="text-xs text-slate-400">• সেলফ-লার্নিং ও কো-পাইলট স্নায়ুকেন্দ্র</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-orange-50 text-orange-700 border border-orange-200"><i class="fa-solid fa-brain animate-pulse text-orange-600"></i> AI BRAIN SECTOR 2</span>
+                <span class="text-xs text-slate-500">• সেলফ-লার্নিং ও কো-পাইলট স্নায়ুকেন্দ্র</span>
             </div>
-            <h1 class="text-xl sm:text-2xl font-black tracking-tight">এআই ব্রেন, সেলফ-লার্নিং নলেজ বুক ও টেস্ট স্যান্ডবক্স</h1>
+            <h1 class="text-xl sm:text-2xl font-black tracking-tight text-slate-900">এআই ব্রেন, সেলফ-লার্নিং নলেজ বুক ও টেস্ট স্যান্ডবক্স</h1>
         </div>
-        <div class="flex items-center gap-2">
-            <button type="button" onclick="AiBrainDesk.openBulkModal()" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-bold transition shadow-xs flex items-center gap-1.5 active:scale-95" title="JSON বা CSV ফরম্যাটে নলেজ রুলস ইমপোর্ট ও ব্যাকআপ"><i class="fa-solid fa-file-import"></i> <span>বাল্ক ইমপোর্ট</span></button>
-            <button type="button" onclick="AiBrainDesk.openAddModal()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition shadow-sm flex items-center gap-1.5 active:scale-95"><i class="fa-solid fa-plus"></i> <span>+ নতুন নিয়ম শেখান</span></button>
-            <a href="inbox.php" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-bold transition border border-slate-700 flex items-center gap-1.5"><i class="fa-solid fa-comments text-emerald-400"></i> <span>সোশ্যাল ইনবক্স</span></a>
+        <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="AiBrainDesk.openBulkModal()" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition shadow-xs flex items-center gap-1.5 active:scale-95" title="JSON বা CSV ফরম্যাটে নলেজ রুলস ইমপোর্ট ও ব্যাকআপ"><i class="fa-solid fa-file-import"></i> <span>বাল্ক ইমপোর্ট</span></button>
+            <button type="button" onclick="AiBrainDesk.openAddModal()" class="px-4 py-2 bg-orange-600 hover:bg-orange-700 text-white rounded-xl text-xs font-bold transition shadow-sm flex items-center gap-1.5 active:scale-95"><i class="fa-solid fa-plus"></i> <span>+ নতুন নিয়ম শেখান</span></button>
+            <a href="inbox.php" class="px-4 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 rounded-xl text-xs font-bold transition border border-emerald-200 flex items-center gap-1.5"><i class="fa-solid fa-comments text-emerald-600"></i> <span>সোশ্যাল ইনবক্স</span></a>
         </div>
     </div>
 
@@ -56,8 +56,8 @@ require_once __DIR__ . '/includes/header.php';
     </div>
 
     <!-- Main Navigation Tabs -->
-    <div class="flex items-center gap-2 border-b border-slate-200 pb-3">
-        <button type="button" onclick="AiBrainDesk.switchTab('rules')" id="tabBtnRules" class="px-4 py-2 rounded-xl font-bold text-xs bg-slate-900 text-white shadow-xs transition flex items-center gap-2"><i class="fa-solid fa-book"></i> <span>১. নলেজ বুক (Knowledge Base)</span></button>
+    <div class="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-3">
+        <button type="button" onclick="AiBrainDesk.switchTab('rules')" id="tabBtnRules" class="px-4 py-2 rounded-xl font-bold text-xs bg-orange-600 text-white shadow-xs transition flex items-center gap-2"><i class="fa-solid fa-book"></i> <span>১. নলেজ বুক (Knowledge Base)</span></button>
         <button type="button" onclick="AiBrainDesk.switchTab('unanswered')" id="tabBtnUnanswered" class="px-4 py-2 rounded-xl font-bold text-xs bg-white text-slate-600 hover:text-slate-900 border border-slate-200 transition flex items-center gap-2"><i class="fa-solid fa-circle-question text-amber-500"></i> <span>২. সেলফ-লার্নিং কিউ</span> <span id="badgeUnanswered" class="px-1.5 py-0.2 text-[10px] rounded-full bg-amber-100 text-amber-800 font-black">0</span></button>
         <button type="button" onclick="AiBrainDesk.switchTab('sandbox')" id="tabBtnSandbox" class="px-4 py-2 rounded-xl font-bold text-xs bg-white text-slate-600 hover:text-slate-900 border border-slate-200 transition flex items-center gap-2"><i class="fa-solid fa-flask text-indigo-500"></i> <span>৩. ব্রেন স্যান্ডবক্স (Live Test)</span></button>
     </div>
@@ -65,11 +65,12 @@ require_once __DIR__ . '/includes/header.php';
     <!-- Tab 1: Knowledge Rules View -->
     <div id="tabContentRules" class="space-y-4">
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
-            <div class="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
-                <button type="button" onclick="AiBrainDesk.filterCategory('all')" data-cat="all" class="cat-pill px-3 py-1.5 rounded-lg font-bold bg-slate-900 text-white shrink-0">সব ক্যাটাগরি</button>
+            <div class="flex flex-wrap items-center gap-1.5 pb-1 text-xs">
+                <button type="button" onclick="AiBrainDesk.filterCategory('all')" data-cat="all" class="cat-pill px-3 py-1.5 rounded-lg font-bold bg-orange-600 text-white shrink-0">সব ক্যাটাগরি</button>
                 <button type="button" onclick="AiBrainDesk.filterCategory('shipping')" data-cat="shipping" class="cat-pill px-3 py-1.5 rounded-lg font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0">🚚 ডেলিভারি চার্জ</button>
                 <button type="button" onclick="AiBrainDesk.filterCategory('policy')" data-cat="policy" class="cat-pill px-3 py-1.5 rounded-lg font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0">🛡️ পলিসি ও রিটার্ন</button>
                 <button type="button" onclick="AiBrainDesk.filterCategory('discount')" data-cat="discount" class="cat-pill px-3 py-1.5 rounded-lg font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0">🎁 অফার ও ডিসকাউন্ট</button>
+                <button type="button" onclick="AiBrainDesk.filterCategory('product_qa')" data-cat="product_qa" class="cat-pill px-3 py-1.5 rounded-lg font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0">🛍️ পণ্যের তথ্য</button>
                 <button type="button" onclick="AiBrainDesk.filterCategory('rules')" data-cat="rules" class="cat-pill px-3 py-1.5 rounded-lg font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0">⚙️ শপ রুলস</button>
             </div>
             <div class="relative w-full md:w-72" role="search">

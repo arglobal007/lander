@@ -40,7 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'campaign_name' => trim((string)($_POST['campaign_name'] ?? 'Google Search Boost')),
             'platform'      => 'google',
             'amount_usd'    => (float)($_POST['amount_usd'] ?? 0),
-            'exchange_rate' => (float)($_POST['exchange_rate'] ?? 123.0),
+            'exchange_rate' => (float)($_POST['exchange_rate'] ?? (defined('DEFAULT_USD_BDT_RATE') ? DEFAULT_USD_BDT_RATE : 135.0)),
             'amount_bdt'    => (float)($_POST['amount_bdt'] ?? 0),
             'notes'         => trim((string)($_POST['notes'] ?? '')),
         ];
@@ -62,12 +62,12 @@ $pageTitle = 'Google Ads Hub (গুগল অ্যাডস ও বুস্�
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+<div class="max-w-7xl mx-auto px-2 sm:px-6 py-4 sm:py-6 space-y-6 min-w-0">
     <!-- Header with KPIs -->
     <?php require_once __DIR__ . '/includes/components/google/google_hub_header.php'; ?>
 
     <!-- Navigation Tabs -->
-    <div class="flex items-center gap-2 border-b border-gray-200 overflow-x-auto no-scrollbar text-xs font-bold">
+    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 border-b border-gray-200 text-xs font-bold">
         <?php
         $navTabs = [
             'accounts'      => ['label' => 'অ্যাকাউন্টস ও জিমেইল',   'icon' => 'fa-brands fa-google'],
@@ -101,4 +101,9 @@ require_once __DIR__ . '/includes/header.php';
     <?php endif; ?>
 </div>
 
+<script>
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') document.getElementById('addAccountModal')?.classList.add('hidden');
+});
+</script>
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

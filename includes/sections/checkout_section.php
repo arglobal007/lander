@@ -86,6 +86,31 @@ if (!defined('BABY_KATHA_CHECKOUT_ASSETS_EMITTED')): define('BABY_KATHA_CHECKOUT
                 </h2>
             </div>
 
+            <?php
+            $waNotice = $_SESSION['checkout_whatsapp_notice'] ?? null;
+            unset($_SESSION['checkout_whatsapp_notice']);
+            if (!empty($waNotice) && !empty($waNotice['phone'])):
+                $waDigits = preg_replace('/[^0-9]/', '', (string)$waNotice['phone']);
+                $waIntl = str_starts_with($waDigits, '88') ? $waDigits : ('88' . $waDigits);
+            ?>
+                <div class="p-4 mb-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-950 shadow-sm text-center" role="alert">
+                    <div class="font-extrabold text-sm sm:text-base mb-1.5">
+                        <i class="fa-brands fa-whatsapp text-emerald-600 text-lg"></i> এই নাম্বারে ইতিমধ্যে একটি অর্ডার রয়েছে!
+                    </div>
+                    <p class="text-xs sm:text-sm font-semibold mb-3">
+                        আপনার যেকোনো বিষয় সম্পর্কে জানতে বা নতুন অর্ডার করতে হলে অনুগ্রহ করে এই নাম্বারে কল বা হোয়াটসঅ্যাপ করুন:
+                    </p>
+                    <div class="flex flex-wrap items-center justify-center gap-2.5">
+                        <a href="tel:<?php echo htmlspecialchars($waDigits); ?>" class="inline-flex items-center gap-1.5 bg-slate-900 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-xl hover:bg-black transition">
+                            <i class="fa-solid fa-phone"></i> কল করুন: <?php echo htmlspecialchars($waDigits); ?>
+                        </a>
+                        <a href="https://wa.me/<?php echo htmlspecialchars($waIntl); ?>" target="_blank" class="inline-flex items-center gap-1.5 bg-emerald-600 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-xl hover:bg-emerald-700 transition">
+                            <i class="fa-brands fa-whatsapp"></i> হোয়াটসঅ্যাপ: <?php echo htmlspecialchars($waDigits); ?>
+                        </a>
+                    </div>
+                </div>
+            <?php endif; ?>
+
             <?php if (!empty($errors)): ?>
                 <div class="p-3 mb-4 text-sm text-red-800 bg-red-100 rounded-lg" role="alert">
                     <span class="font-bold">কিছু তথ্যে ভুল রয়েছে!</span>

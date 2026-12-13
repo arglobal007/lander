@@ -44,7 +44,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     $empId = !empty($_POST['employee_id']) ? (int)$_POST['employee_id'] : null;
     $lpId = !empty($_POST['landing_page_id']) ? (int)$_POST['landing_page_id'] : null;
 
-    if ($amountBdt <= 0 && $amountUsd > 0) $amountBdt = $amountUsd * 123.0;
+    if ($amountBdt <= 0 && $amountUsd > 0) $amountBdt = $amountUsd * (defined('DEFAULT_USD_BDT_RATE') ? DEFAULT_USD_BDT_RATE : 135.0);
 
     if ($amountBdt > 0) {
         FinanceService::recordAdSpend($pdo, $spendDate, $amountBdt, $amountUsd, $platform, $notes, $activeTenantId, $empId, $lpId);
@@ -65,7 +65,7 @@ if ($range === 'today') {
     $startDate = date('Y-m-d', strtotime('-1 day'));
     $endDate = $startDate;
 } elseif ($range === 'last_7_days') {
-    $startDate = date('Y-m-d', strtotime('-7 days'));
+    $startDate = date('Y-m-d', strtotime('-6 days'));
 } elseif ($range === 'this_month') {
     $startDate = date('Y-m-01');
 } elseif ($range === 'custom') {
@@ -155,7 +155,7 @@ require_once __DIR__ . '/includes/header.php';
         <a href="?range=this_month&employee_id=<?= $employeeId ?>&channel=<?= urlencode($channelKey) ?>" class="px-2.5 py-1.5 rounded-xl text-xs font-bold transition <?= $range === 'this_month' ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-xs' : 'bg-orange-50/60 text-slate-700 hover:bg-orange-100 border border-orange-200' ?>">এই মাস</a>
       </div>
 
-      <button type="button" onclick="document.getElementById('spendModal').classList.remove('hidden')" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-700 text-white text-xs font-bold hover:from-emerald-700 hover:to-teal-800 shadow-md transition active:scale-95 flex items-center gap-1.5 cursor-pointer">
+      <button type="button" onclick="document.getElementById('spendModal').classList.remove('hidden')" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 text-white text-xs font-bold hover:from-orange-600 hover:to-amber-600 shadow-sm transition active:scale-95 flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
         <i class="fa-solid fa-plus text-[10px]"></i> Ad Spend যোগ করুন
       </button>
     </form>

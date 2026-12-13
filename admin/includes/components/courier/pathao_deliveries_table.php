@@ -17,7 +17,7 @@ $ptConsignments = $ptStats['consignments'] ?? [];
         <div class="flex items-center gap-2 w-full sm:w-auto">
             <div class="relative w-full sm:w-80" role="search">
                 <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-gray-400 text-xs" aria-hidden="true"></i>
-                <input type="text" id="ptSearchInput" name="pathao_search" autocomplete="off" oninput="MerchantPanel.filterPathaoTable()" placeholder="কাস্টমার ফোনের শেষের ৪/৬ ডিজিট, নাম বা CID..." class="w-full pl-8 pr-7 py-1.5 text-xs bg-white border border-gray-200 rounded-xl focus:outline-hidden focus:border-[#EA0029] focus:ring-1 focus:ring-red-200 transition">
+                <input type="text" id="ptSearchInput" name="pathao_search" autocomplete="off" oninput="MerchantPanel.filterPathaoTable()" placeholder="ফোন, নাম বা CID খুঁজুন..." class="w-full pl-8 pr-7 py-1.5 text-xs bg-white border border-gray-200 rounded-xl focus:outline-hidden focus:border-[#EA0029] focus:ring-1 focus:ring-red-200 transition">
                 <button type="button" onclick="document.getElementById('ptSearchInput').value='';MerchantPanel.filterPathaoTable();" class="absolute right-2.5 top-2 text-gray-300 hover:text-gray-500 text-xs hidden cursor-pointer" id="ptSearchClearBtn">
                     <i class="fa-solid fa-times-circle"></i>
                 </button>
@@ -52,9 +52,10 @@ $ptConsignments = $ptStats['consignments'] ?? [];
         </div>
     </div>
 
-    <!-- Pathao Consignments Table -->
+    <!-- Pathao Consignments Mobile Cards + Desktop Table -->
     <div class="p-3">
-        <div class="overflow-x-auto max-h-[500px] border border-gray-100 rounded-xl shadow-inner">
+        <div id="ptConsignmentsMobile" class="md:hidden space-y-2.5"></div>
+        <div class="hidden md:block overflow-x-auto max-h-[500px] border border-gray-100 rounded-xl shadow-inner">
             <table class="w-full text-left text-xs">
                 <thead class="bg-gray-50 text-gray-700 font-bold sticky top-0 border-b border-gray-200 z-10">
                     <tr>

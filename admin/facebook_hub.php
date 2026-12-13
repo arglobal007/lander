@@ -13,6 +13,8 @@ require_once __DIR__ . '/../includes/services/facebook_service.php';
 require_once __DIR__ . '/../includes/services/facebook_commerce_service.php';
 
 $activeTab = $_GET['tab'] ?? 'inbox';
+$tabAliases = ['quick' => 'replies', 'staff' => 'access'];
+$activeTab = $tabAliases[$activeTab] ?? $activeTab;
 $activePageId = !empty($_GET['page_id']) ? (int)$_GET['page_id'] : null;
 $activeEmployeeId = !empty($_GET['employee_id']) ? (int)$_GET['employee_id'] : null;
 $activePage = $activePageId ? FacebookService::getPage($activePageId, $tenantId) : null;
@@ -61,7 +63,7 @@ require_once __DIR__ . '/includes/header.php';
     <?php require_once __DIR__ . '/includes/components/facebook/fb_hub_header.php'; ?>
 
     <!-- Navigation Tabs -->
-    <div class="flex items-center gap-2 border-b border-gray-200 overflow-x-auto no-scrollbar text-xs font-bold">
+    <div id="fb-hub-nav-tabs" class="flex flex-wrap items-center gap-1.5 sm:gap-2 border-b border-gray-200 text-xs font-bold">
         <?php
         $navTabs = [
             'inbox'    => ['label' => 'মেসেঞ্জার ইনবক্স', 'icon' => 'fa-solid fa-message'],
@@ -132,5 +134,10 @@ require_once __DIR__ . '/includes/header.php';
 <script src="../assets/js/facebook_hub.js?v=<?= $appVer ?>"></script>
 <script src="../assets/js/facebook_hub_ai.js?v=<?= $appVer ?>"></script>
 <script src="../assets/js/meta_token_manager.js?v=<?= $appVer ?>"></script>
+<script>
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') document.getElementById('metaTokenModal')?.classList.add('hidden');
+});
+</script>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

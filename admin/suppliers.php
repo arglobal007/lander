@@ -97,11 +97,11 @@ require_once __DIR__ . '/includes/header.php';
     </div>
 
     <!-- Navigation Tabs -->
-    <div class="flex items-center gap-2 border-b border-slate-200 pb-2">
-        <a href="?tab=suppliers" class="px-4 py-2 rounded-xl text-xs font-bold transition <?= $activeTab === 'suppliers' ? 'bg-slate-900 text-white' : 'bg-white text-slate-600 hover:bg-slate-100' ?>">
+    <div class="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-2">
+        <a href="?tab=suppliers" class="px-4 py-2 rounded-xl text-xs font-bold transition <?= $activeTab === 'suppliers' ? 'bg-orange-600 text-white' : 'bg-white text-slate-600 hover:bg-slate-100' ?>">
             <i class="fa-solid fa-address-book mr-1.5"></i> সাপ্লায়ার তালিকা (<?= $kpis['total_suppliers'] ?>)
         </a>
-        <a href="?tab=purchases" class="px-4 py-2 rounded-xl text-xs font-bold transition <?= $activeTab === 'purchases' ? 'bg-slate-900 text-white' : 'bg-white text-slate-600 hover:bg-slate-100' ?>">
+        <a href="?tab=purchases" class="px-4 py-2 rounded-xl text-xs font-bold transition <?= $activeTab === 'purchases' ? 'bg-orange-600 text-white' : 'bg-white text-slate-600 hover:bg-slate-100' ?>">
             <i class="fa-solid fa-receipt mr-1.5"></i> পারচেজ চালান ও রিফিল (<?= $kpis['total_pos'] ?>)
         </a>
     </div>

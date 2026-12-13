@@ -126,13 +126,13 @@ require_once __DIR__ . '/includes/header.php';
             </h1>
             <p class="text-xs text-slate-500 mt-1 max-w-2xl">একই কাস্টমারের একাধিক অর্ডার পাশাপাশি তুলনা করুন। গ্রাহককে সরাসরি কল বা হোয়াটসঅ্যাপ করে নিশ্চিত হয়ে ১-ক্লিকে মার্জ বা বাতিল করুন।</p>
         </div>
-        <a href="orders.php" class="inline-flex items-center gap-2 px-3.5 py-2 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white rounded-xl text-xs font-bold transition shrink-0 active:scale-95 shadow-sm">
+        <a href="orders.php" class="inline-flex items-center gap-2 min-h-[40px] px-4 py-2 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white rounded-xl text-xs font-bold transition shrink-0 active:scale-95 shadow-sm">
             <i class="fa-solid fa-arrow-left"></i> <span>অর্ডারে ফিরুন</span>
         </a>
     </div>
 
-    <!-- Stats Cards (Mobile 3-Col Compact Grid) -->
-    <div class="grid grid-cols-3 gap-2 sm:gap-4">
+    <!-- Stats Cards (Responsive Stack on Mobile, 3-Col on Tablet/Desktop) -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-4">
         <div class="bg-white p-3 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-200/90 shadow-2xs">
             <div class="flex items-center justify-between mb-1">
                 <span class="text-[10px] sm:text-xs font-bold uppercase text-slate-400 truncate">পেন্ডিং ডুপ্লিকেট</span>

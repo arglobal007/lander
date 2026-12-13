@@ -77,6 +77,7 @@ require_once __DIR__ . '/includes/header.php';
 </script>
 <?php $appVer = defined('BABY_KATHA_APP_VER') ? BABY_KATHA_APP_VER : (string)time(); ?>
 <script src="../assets/js/courier_merchant_modals.js?v=<?= $appVer ?>"></script>
+<script src="../assets/js/modules/pathao_merchant_parity.js?v=<?= $appVer ?>"></script>
 <script src="../assets/js/courier_merchant.js?v=<?= $appVer ?>"></script>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

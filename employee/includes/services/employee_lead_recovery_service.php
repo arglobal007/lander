@@ -145,7 +145,7 @@ class EmployeeLeadRecoveryService
                 COUNT(CASE WHEN recovery_status = 'abandoned' THEN 1 END) as abandoned_count,
                 COUNT(CASE WHEN recovery_status = 'contacted' THEN 1 END) as contacted_count,
                 COUNT(CASE WHEN recovery_status = 'recovered' THEN 1 END) as recovered_count,
-                COUNT(CASE WHEN assigned_employee_id > 0 AND recovery_status IN ('abandoned', 'contacted') THEN 1 END) as admin_task_count,
+                COUNT(CASE WHEN assigned_employee_id > 0 THEN 1 END) as admin_task_count,
                 COUNT(*) as total_count,
                 COALESCE(SUM(CASE WHEN recovery_status = 'abandoned' THEN cart_total ELSE 0 END), 0) as recoverable_val,
                 COALESCE(SUM(CASE WHEN recovery_status = 'recovered' THEN cart_total ELSE 0 END), 0) as recovered_val
@@ -188,7 +188,7 @@ class EmployeeLeadRecoveryService
             $sql = "SELECT * FROM `abandoned_checkouts` WHERE {$scope}";
 
             if ($status === 'admin_tasks') {
-                $sql .= " AND `assigned_employee_id` > 0 AND `recovery_status` IN ('abandoned', 'contacted')";
+                $sql .= " AND `assigned_employee_id` > 0";
             } elseif ($status !== 'all' && in_array($status, ['abandoned', 'contacted', 'recovered', 'dismissed'], true)) {
                 $sql .= " AND `recovery_status` = :st";
                 $params['st'] = $status;

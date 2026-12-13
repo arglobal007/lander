@@ -38,9 +38,9 @@ class BranchFraudRadar
             $tenantClause = ($tenantId === 2 || $tenantId === 1) ? "(o.tenant_id = 2 OR o.tenant_id = 1)" : "o.tenant_id = " . (int)$tenantId;
 
             $sql = "SELECT 
-                        SUM(CASE WHEN (DATE(o.dispatched_at) = CURDATE() OR (o.dispatched_at IS NULL AND DATE(o.order_date) = CURDATE() AND LOWER(o.status) IN ('courier', 'shipped'))) THEN 1 ELSE 0 END) AS dispatched_today,
-                        SUM(CASE WHEN LOWER(o.status) = 'delivered' AND (DATE(o.order_date) = CURDATE() OR (o.dispatched_at IS NOT NULL AND DATE(o.dispatched_at) = CURDATE())) THEN 1 ELSE 0 END) AS delivered_today,
-                        SUM(CASE WHEN (LOWER(o.status) = 'returned' OR o.returned_received_at IS NOT NULL) AND (DATE(o.order_date) = CURDATE() OR (o.returned_received_at IS NOT NULL AND DATE(o.returned_received_at) = CURDATE())) THEN 1 ELSE 0 END) AS returned_today
+                        SUM(CASE WHEN (DATE(CONVERT_TZ(o.dispatched_at, '+00:00', '+06:00')) = DATE(CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+06:00')) OR (o.dispatched_at IS NULL AND DATE(CONVERT_TZ(o.order_date, '+00:00', '+06:00')) = DATE(CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+06:00')) AND LOWER(o.status) IN ('courier', 'shipped', 'assigned_for_delivery'))) THEN 1 ELSE 0 END) AS dispatched_today,
+                        SUM(CASE WHEN LOWER(o.status) IN ('delivered', 'complete', 'completed') AND (DATE(CONVERT_TZ(o.order_date, '+00:00', '+06:00')) = DATE(CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+06:00')) OR (o.dispatched_at IS NOT NULL AND DATE(CONVERT_TZ(o.dispatched_at, '+00:00', '+06:00')) = DATE(CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+06:00')))) THEN 1 ELSE 0 END) AS delivered_today,
+                        SUM(CASE WHEN (LOWER(o.status) = 'returned' OR o.returned_received_at IS NOT NULL) AND (DATE(CONVERT_TZ(o.order_date, '+00:00', '+06:00')) = DATE(CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+06:00')) OR (o.returned_received_at IS NOT NULL AND DATE(CONVERT_TZ(o.returned_received_at, '+00:00', '+06:00')) = DATE(CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+06:00')))) THEN 1 ELSE 0 END) AS returned_today
                     FROM orders o
                     LEFT JOIN employees e ON e.id = o.assigned_employee_id
                     WHERE o.deleted_at IS NULL 
@@ -52,7 +52,7 @@ class BranchFraudRadar
             $deliv = (int)($res['delivered_today'] ?? 0);
             $ret = (int)($res['returned_today'] ?? 0);
             $cleared = $deliv + $ret;
-            $clearanceRate = $disp > 0 ? round(($cleared / $disp) * 100, 1) : 100.0;
+            $clearanceRate = $disp > 0 ? round(($cleared / $disp) * 100, 1) : 0.0;
 
             $report[] = [
                 'branch_id'        => (int)$b['id'],

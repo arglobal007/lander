@@ -31,7 +31,7 @@ declare(strict_types=1);
 <?php require __DIR__ . '/orders_kpi_mobile_toggle.php'; ?>
 
 <!-- KPI CARDS SECTION (Interactive Click-to-Filter) -->
-<section id="adminKpiGrid" class="hidden md:grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 xl:grid-cols-9 gap-2.5 sm:gap-3 mb-6">
+<section id="adminKpiGrid" class="hidden md:grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-9 gap-2.5 sm:gap-3 mb-6">
     
     <!-- 0. All Orders -->
     <div data-kpi-target="all" onclick="filterOrdersByKpi('all', false, this)" class="kpi-card kpi-slate bg-white p-3 rounded-xl shadow-xs group" title="সব অর্ডার দেখতে ক্লিক করুন">

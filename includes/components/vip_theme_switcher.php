@@ -43,7 +43,7 @@ declare(strict_types=1);
                         <div class="text-[10px] text-slate-400">অরেঞ্জ ও গোল্ডেন অ্যাম্বার</div>
                     </div>
                 </div>
-                <i class="fa-solid fa-check text-orange-600 text-xs vip-theme-check hidden"></i>
+                <i class="fa-solid fa-check text-orange-600 text-xs vip-theme-check" style="display:none"></i>
             </button>
 
             <!-- Theme 2: Sapphire Executive -->
@@ -59,7 +59,7 @@ declare(strict_types=1);
                         <div class="text-[10px] text-slate-400">কর্পোরেট রয়্যাল ব্লু</div>
                     </div>
                 </div>
-                <i class="fa-solid fa-check text-blue-600 text-xs vip-theme-check hidden"></i>
+                <i class="fa-solid fa-check text-blue-600 text-xs vip-theme-check" style="display:none"></i>
             </button>
 
             <!-- Theme 3: Emerald Commerce -->
@@ -75,7 +75,7 @@ declare(strict_types=1);
                         <div class="text-[10px] text-slate-400">মিন্ট ও হাই-টেক গ্রিন</div>
                     </div>
                 </div>
-                <i class="fa-solid fa-check text-emerald-600 text-xs vip-theme-check hidden"></i>
+                <i class="fa-solid fa-check text-emerald-600 text-xs vip-theme-check" style="display:none"></i>
             </button>
 
             <!-- Theme 4: Midnight Obsidian -->
@@ -91,7 +91,7 @@ declare(strict_types=1);
                         <div class="text-[10px] text-slate-400">ডিপ লাক্সারি ডার্ক গ্লাস</div>
                     </div>
                 </div>
-                <i class="fa-solid fa-check text-indigo-600 text-xs vip-theme-check hidden"></i>
+                <i class="fa-solid fa-check text-indigo-600 text-xs vip-theme-check" style="display:none"></i>
             </button>
         </div>
     </div>
@@ -104,7 +104,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const activeOpt = document.querySelector(`[data-vip-theme-option="${cur}"]`);
         if (activeOpt) {
             const chk = activeOpt.querySelector('.vip-theme-check');
-            if (chk) chk.classList.remove('hidden');
+            if (chk) { chk.classList.remove('hidden'); chk.style.display = 'inline-block'; }
         }
     }
 });

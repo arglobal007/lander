@@ -63,7 +63,7 @@ $sfConsignments = $sfStats['consignments'] ?? [];
             <div class="flex items-center gap-2">
                 <label for="sfFraudPhone" class="sr-only">কাস্টমার ফ্রড চেক</label>
                 <input type="tel" id="sfFraudPhone" name="sf_fraud_phone" autocomplete="tel" placeholder="017XXXXXXXX" maxlength="11" class="w-36 px-2.5 py-1 text-xs bg-white border border-emerald-300 rounded-lg font-mono focus:outline-hidden focus:ring-1 focus:ring-emerald-500">
-                <button type="button" onclick="MerchantPanel.checkSteadfastFraud()" class="px-2.5 py-1 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-xs font-bold shadow-2xs">
+                <button type="button" onclick="MerchantPanel.checkSteadfastFraud()" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold shadow-sm">
                     <i class="fa-solid fa-shield-halved mr-1"></i> ফ্রড চেক
                 </button>
                 <div id="sfFraudResult" class="text-xs"></div>

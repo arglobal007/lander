@@ -23,11 +23,11 @@ final class PnlCohortAuditService
         ?string $to = null
     ): array {
         $ordF = FinanceAnalyticsHelper::buildOrderFilter($pdo, 'o', $tenantId, $empId, $chKey, $from, $to);
-        $dateCond = ($from || $to) ? "" : " AND o.order_date >= (NOW() - INTERVAL :days DAY)";
+        $dateCond = ($from || $to) ? "" : " AND CONVERT_TZ(o.order_date, '+00:00', '+06:00') >= (CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+06:00') - INTERVAL :days DAY)";
 
         // 1. Primary Cohort Aggregate per Day
         $sql = "SELECT 
-            DATE(o.order_date) as day,
+            DATE(CONVERT_TZ(o.order_date, '+00:00', '+06:00')) as day,
             COUNT(*) as orders_count,
             COALESCE(SUM(o.total_amount), 0) as total_gross_cod,
             SUM(CASE WHEN LOWER(o.status) IN ('delivered', 'complete', 'completed') THEN 1 ELSE 0 END) as delivered,
@@ -39,10 +39,12 @@ final class PnlCohortAuditService
             SUM(CASE WHEN LOWER(o.status) IN ('processing', 'confirmed') THEN 1 ELSE 0 END) as ready_cnt,
             SUM(CASE WHEN LOWER(o.status) IN ('processing', 'confirmed') THEN o.total_amount ELSE 0 END) as ready_cod,
             SUM(CASE WHEN LOWER(o.status) IN ('new', 'pending') THEN 1 ELSE 0 END) as new_cnt,
-            SUM(CASE WHEN LOWER(o.status) IN ('new', 'pending') THEN o.total_amount ELSE 0 END) as new_cod
+            SUM(CASE WHEN LOWER(o.status) IN ('new', 'pending') THEN o.total_amount ELSE 0 END) as new_cod,
+            SUM(CASE WHEN LOWER(o.status) IN ('delivered', 'complete', 'completed') THEN (CASE WHEN o.courier_fee > 0 THEN o.courier_fee WHEN (o.shipping_address LIKE '%ঢাকা%' OR o.shipping_address LIKE '%dhaka%') THEN 60.0 ELSE 120.0 END) ELSE 0 END) as courier_del_cost,
+            SUM(CASE WHEN LOWER(o.status) IN ('returned') THEN (CASE WHEN o.courier_fee > 0 THEN o.courier_fee WHEN (o.shipping_address LIKE '%ঢাকা%' OR o.shipping_address LIKE '%dhaka%') THEN 50.0 ELSE 100.0 END) ELSE 0 END) as courier_ret_cost
         FROM orders o
-        WHERE {$ordF['where']} {$dateCond} AND o.deleted_at IS NULL
-        GROUP BY DATE(o.order_date)
+        WHERE {$ordF['where']} {$dateCond}
+        GROUP BY DATE(CONVERT_TZ(o.order_date, '+00:00', '+06:00'))
         ORDER BY day DESC
         LIMIT :limit";
 
@@ -60,7 +62,7 @@ final class PnlCohortAuditService
         // 2. Courier Provider Split per Day
         $courierMap = [];
         try {
-            $cSql = "SELECT DATE(o.order_date) as day, 
+            $cSql = "SELECT DATE(CONVERT_TZ(o.order_date, '+00:00', '+06:00')) as day, 
                             COALESCE(NULLIF(LOWER(TRIM(o.courier_provider)), ''), 'unassigned') as provider,
                             COUNT(*) as total_orders,
                             COALESCE(SUM(o.total_amount), 0) as total_cod,
@@ -71,8 +73,8 @@ final class PnlCohortAuditService
                             SUM(CASE WHEN LOWER(o.status) IN ('courier', 'shipped', 'assigned_for_delivery') THEN o.total_amount ELSE 0 END) as transit_cod,
                             SUM(CASE WHEN LOWER(o.status) IN ('processing', 'confirmed') THEN 1 ELSE 0 END) as ready_cnt
                      FROM orders o
-                     WHERE {$ordF['where']} AND DATE(o.order_date) IN ({$inDays}) AND o.deleted_at IS NULL
-                     GROUP BY DATE(o.order_date), provider";
+                     WHERE {$ordF['where']} AND DATE(CONVERT_TZ(o.order_date, '+00:00', '+06:00')) IN ({$inDays})
+                     GROUP BY DATE(CONVERT_TZ(o.order_date, '+00:00', '+06:00')), provider";
             $cStmt = $pdo->prepare($cSql);
             foreach ($ordF['params'] as $k => $v) $cStmt->bindValue(":{$k}", $v);
             $cStmt->execute();
@@ -134,19 +136,19 @@ final class PnlCohortAuditService
         // 4. Landing Page & Campaign Attribution per Day
         $lpMap = [];
         try {
-            $lpSql = "SELECT DATE(o.order_date) as day, o.source_landing_page_id,
+            $lpSql = "SELECT DATE(CONVERT_TZ(o.order_date, '+00:00', '+06:00')) as day, o.source_landing_page_id,
                              COALESCE(lp.title, 'ডাইরেক্ট স্টোর / ফোন') as lp_title,
                              o.assigned_employee_id, COALESCE(e.name, 'Unassigned') as emp_name,
                              COUNT(*) as total_orders,
                              COALESCE(SUM(o.total_amount), 0) as total_cod,
-                             SUM(CASE WHEN LOWER(o.status) IN ('delivered', 'complete') THEN 1 ELSE 0 END) as del_cnt,
+                             SUM(CASE WHEN LOWER(o.status) IN ('delivered', 'complete', 'completed') THEN 1 ELSE 0 END) as del_cnt,
                              SUM(CASE WHEN LOWER(o.status) IN ('courier', 'shipped', 'assigned_for_delivery') THEN 1 ELSE 0 END) as transit_cnt,
                              SUM(CASE WHEN LOWER(o.status) IN ('returned') THEN 1 ELSE 0 END) as ret_cnt
                       FROM orders o
                       LEFT JOIN landing_pages lp ON o.source_landing_page_id = lp.id
                       LEFT JOIN employees e ON o.assigned_employee_id = e.id
-                      WHERE {$ordF['where']} AND DATE(o.order_date) IN ({$inDays}) AND o.deleted_at IS NULL
-                      GROUP BY DATE(o.order_date), o.source_landing_page_id, o.assigned_employee_id
+                      WHERE {$ordF['where']} AND DATE(CONVERT_TZ(o.order_date, '+00:00', '+06:00')) IN ({$inDays})
+                      GROUP BY DATE(CONVERT_TZ(o.order_date, '+00:00', '+06:00')), o.source_landing_page_id, o.assigned_employee_id
                       ORDER BY total_orders DESC";
             $lpStmt = $pdo->prepare($lpSql);
             foreach ($ordF['params'] as $k => $v) $lpStmt->bindValue(":{$k}", $v);
@@ -171,7 +173,7 @@ final class PnlCohortAuditService
         // 5. COGS Calculation for Delivered Orders
         $cogsMap = [];
         try {
-            $cogsSql = "SELECT DATE(o.order_date) as day, 
+            $cogsSql = "SELECT DATE(CONVERT_TZ(o.order_date, '+00:00', '+06:00')) as day, 
                                SUM(CASE WHEN p.buying_price > 0 THEN 
                                    (CASE WHEN (oi.quantity * p.buying_price) > (o.total_amount * 0.75) THEN p.buying_price ELSE (oi.quantity * p.buying_price) END) 
                                    ELSE (oi.price_per_unit * 0.50) END) as del_cogs 
@@ -179,13 +181,25 @@ final class PnlCohortAuditService
                         JOIN orders o ON o.id = oi.order_id 
                         LEFT JOIN products p ON p.id = oi.product_id 
                         WHERE LOWER(o.status) IN ('delivered', 'complete', 'completed') 
-                          AND {$ordF['where']} AND DATE(o.order_date) IN ({$inDays}) 
-                        GROUP BY DATE(o.order_date)";
+                          AND {$ordF['where']} AND DATE(CONVERT_TZ(o.order_date, '+00:00', '+06:00')) IN ({$inDays}) 
+                        GROUP BY DATE(CONVERT_TZ(o.order_date, '+00:00', '+06:00'))";
             $cogsStmt = $pdo->prepare($cogsSql);
             foreach ($ordF['params'] as $k => $v) $cogsStmt->bindValue(":{$k}", $v);
             $cogsStmt->execute();
             foreach ($cogsStmt->fetchAll(PDO::FETCH_ASSOC) ?: [] as $c) {
                 $cogsMap[$c['day']] = (float)$c['del_cogs'];
+            }
+            $noItemsSql = "SELECT DATE(CONVERT_TZ(o.order_date, '+00:00', '+06:00')) as day, SUM(o.total_amount * 0.50) as fallback_cogs
+                           FROM orders o
+                           LEFT JOIN order_items oi ON oi.order_id = o.id
+                           WHERE LOWER(o.status) IN ('delivered', 'complete', 'completed')
+                             AND {$ordF['where']} AND DATE(CONVERT_TZ(o.order_date, '+00:00', '+06:00')) IN ({$inDays}) AND oi.id IS NULL
+                           GROUP BY DATE(CONVERT_TZ(o.order_date, '+00:00', '+06:00'))";
+            $noItemsStmt = $pdo->prepare($noItemsSql);
+            foreach ($ordF['params'] as $k => $v) $noItemsStmt->bindValue(":{$k}", $v);
+            $noItemsStmt->execute();
+            foreach ($noItemsStmt->fetchAll(PDO::FETCH_ASSOC) ?: [] as $nc) {
+                $cogsMap[$nc['day']] = ($cogsMap[$nc['day']] ?? 0.0) + (float)$nc['fallback_cogs'];
             }
         } catch (Throwable) {}
 
@@ -202,12 +216,13 @@ final class PnlCohortAuditService
 
             $delRev = (float)$r['delivered_revenue'];
             $delCogs = (float)($cogsMap[$day] ?? ($delRev * 0.50));
-            $courierCost = ($delCount * 100.0) + ($retCount * 100.0);
-            $retPenalty = $retCount * 100.0;
+            $delFee = (float)($r['courier_del_cost'] ?? ($delCount * 100.0));
+            $retPenalty = (float)($r['courier_ret_cost'] ?? ($retCount * 100.0));
+            $courierCost = $delFee + $retPenalty;
 
             $adBdt = (float)($totalAdSpendPerDay[$day]['bdt'] ?? 0.0);
             $adUsd = (float)($totalAdSpendPerDay[$day]['usd'] ?? 0.0);
-            $netRealized = ($delRev - $delCogs - ($delCount * 100.0)) - $retPenalty - $adBdt;
+            $netRealized = ($delRev - $delCogs - $delFee) - $retPenalty - $adBdt;
 
             $isSettled = ($transitCount === 0 && $readyCount === 0 && $newCount === 0 && $totalCount > 0);
 

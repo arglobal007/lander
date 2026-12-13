@@ -30,7 +30,9 @@ if (!$isAdmin && !$isPartner) {
 }
 
 $pdo = baby_katha_db();
-$tenantId = $isAdmin ? (int)baby_katha_current_tenant_id() : (int)($partnerUser['tenant_id'] ?? 1);
+$adminTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
+if ($adminTenantId <= 0) $adminTenantId = 1;
+$tenantId = $isAdmin ? $adminTenantId : (int)($partnerUser['tenant_id'] ?? 1);
 
 // Resolve partner scope
 $partnerId = null;
@@ -94,7 +96,15 @@ try {
             }
 
             $actorName = $isAdmin ? 'Admin' : (string)($partnerUser['name'] ?? 'Branch Partner');
-            $res = DailyHishabService::logDailySpend($pdo, $spendData, $actorName, $tenantId);
+            $logTenantId = $tenantId;
+            if ($logTenantId === 0 && $targetEmpId > 0) {
+                $tQ = $pdo->prepare("SELECT tenant_id FROM employees WHERE id = ?");
+                $tQ->execute([$targetEmpId]);
+                $logTenantId = (int)($tQ->fetchColumn() ?: 1);
+            } elseif ($logTenantId === 0) {
+                $logTenantId = 1;
+            }
+            $res = DailyHishabService::logDailySpend($pdo, $spendData, $actorName, $logTenantId);
             echo json_encode($res);
             break;
 

@@ -15,6 +15,10 @@
 
 ---
 
+### Phase 669: USD/BDT Rate Standardization (`৳135.00`) & Pathao Tracking URL Fix (v3.999.193) [COMPLETED]
+- [x] **Centralized USD Exchange Rate (`৳135.00`)**: Defined `DEFAULT_USD_BDT_RATE = 135.00` in `includes/config.php` and synchronized all ad-spend sync services, PnL calculators, modals, and JS helpers.
+- [x] **Pathao Tracking URL Fix**: Replaced 404 `pathao.com/courier/tracking/` and dead `hermes.pathao.com/tracking` links with `https://merchant.pathao.com/tracking?consignment_id=...` across `tracking_service.php`, `sticker_card.php`, `print_stickers.php`, and `invoice_self_service_card.php`.
+
 ### Phase 668: Production Operational Diagnostic, Collation Crash Elimination & Multi-Portal Resilience (v3.931.0) [COMPLETED]
 - [x] **Abandoned Cart Collation Crash Elimination (`includes/services/abandoned_cart_service.php`)**:
   - Eliminated `NULLIF(?, '')` from the SQL update statement that caused 74 fatal crashes (`SQLSTATE[HY000]: General error: 1267 Illegal mix of collations`).

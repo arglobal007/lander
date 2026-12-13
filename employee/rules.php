@@ -14,7 +14,7 @@ $employeeName = $employee['name'] ?? 'Employee';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>এমপ্লয়ি রুলস ও এসওপি (SOP) | khajurabazar.store</title>
+    <title>এমপ্লয়ি রুলস ও এসওপি (SOP) | <?= htmlspecialchars($_SERVER['HTTP_HOST'] ?? 'mistyrani.store') ?></title>
     <link rel="stylesheet" href="/assets/css/tailwind.prod.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <?php require_once __DIR__ . '/../includes/components/pwa_meta.php'; ?>
@@ -99,7 +99,7 @@ $employeeName = $employee['name'] ?? 'Employee';
                     </div>
                     <div class="p-3 bg-orange-50/60 dark:bg-orange-950/40 rounded-xl border border-orange-200/60 dark:border-orange-800 text-xs text-orange-950 dark:text-orange-200 space-y-1.5 font-medium">
                         <p class="font-bold text-orange-800 dark:text-orange-300">🗣️ স্ট্যান্ডার্ড কলিং স্ক্রিপ্ট:</p>
-                        <p class="italic text-gray-700 dark:text-slate-300">"আসসালামু আলাইকুম স্যার/ম্যাম, আমি কিনতে চাই শপ থেকে [আপনার নাম] বলছি। আপনি আমাদের ওয়েবসাইট থেকে [প্রোডাক্টের নাম]-এর একটি অর্ডার করেছেন। আপনি কি অর্ডারটি কনফার্ম করছেন?"</p>
+                        <p class="italic text-gray-700 dark:text-slate-300">"আসসালামু আলাইকুম স্যার/ম্যাম, আমি <?= htmlspecialchars((string)($_SERVER['HTTP_HOST'] ?? 'Misty Rani Shop')) ?> থেকে [আপনার নাম] বলছি। আপনি আমাদের ওয়েবসাইট থেকে [প্রোডাক্টের নাম]-এর একটি অর্ডার করেছেন। আপনি কি অর্ডারটি কনফার্ম করছেন?"</p>
                     </div>
                     <ul class="text-xs text-gray-600 dark:text-slate-300 space-y-1.5 list-disc list-inside">
                         <li>কাস্টমারের ঠিকানা (জেলা, থানা/উপজেলা ও আশেপাশের পরিচিত ল্যান্ডমার্ক) মুখে বলে মিলিয়ে নিন।</li>

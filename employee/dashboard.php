@@ -39,10 +39,11 @@ $pdo = baby_katha_db();
 require_once __DIR__ . '/includes/services/employee_dashboard_service.php';
 $dashService = new EmployeeDashboardService($pdo, $employeeId);
 
-$filterStatus = isset($_GET['status']) && $_GET['status'] !== '' ? strtolower(trim((string)$_GET['status'])) : 'new';
+$metrics = $dashService->getExecutiveMetrics();
+$defaultDashStatus = ((int)($metrics['new_orders'] ?? 0) > 0) ? 'new' : 'all';
+$filterStatus = isset($_GET['status']) && $_GET['status'] !== '' ? strtolower(trim((string)$_GET['status'])) : $defaultDashStatus;
 $searchQuery = trim((string)($_GET['search'] ?? ''));
 
-$metrics = $dashService->getExecutiveMetrics();
 $liveOrders = $dashService->getLiveOrdersTable([
     'status' => $filterStatus,
     'search' => $searchQuery

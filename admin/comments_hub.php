@@ -19,28 +19,29 @@ InboxCommentService::ensureSchema($pdo);
 $products = InboxCheckoutService::searchProducts($pdo, $tenantId, '', 10);
 ?>
 
-<div class="max-w-7xl mx-auto space-y-6">
-    <!-- Header Banner -->
-    <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-3xl p-6 text-white shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+<div class="max-w-7xl mx-auto space-y-6 min-w-0">
+    <!-- Header Banner (Clean White + Orange VIP Theme) -->
+    <div class="relative overflow-hidden bg-white rounded-3xl p-5 sm:p-6 border border-orange-200/90 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600"></div>
         <div>
-            <div class="flex items-center gap-2 mb-2">
-                <span class="px-3 py-1 rounded-full text-xs font-black bg-amber-400/20 text-amber-300 border border-amber-400/30 flex items-center gap-1.5">
-                    <i class="fa-solid fa-bolt"></i> 20-HOUR BUMP ENGINE
+            <div class="flex items-center gap-2 mb-2 flex-wrap">
+                <span class="px-3 py-1 rounded-full text-xs font-black bg-orange-50 text-orange-700 border border-orange-200 flex items-center gap-1.5">
+                    <i class="fa-solid fa-bolt text-orange-500"></i> 20-HOUR BUMP ENGINE
                 </span>
-                <span class="text-xs text-slate-400">• ফেসবুক ও ইনস্টাগ্রাম কমেন্ট অটোমেশন</span>
+                <span class="text-xs text-slate-500">• ফেসবুক ও ইনস্টাগ্রাম কমেন্ট অটোমেশন</span>
             </div>
-            <h1 class="text-2xl font-black text-white flex items-center gap-2">
-                <i class="fa-solid fa-comments text-amber-400"></i>
+            <h1 class="text-xl sm:text-2xl font-black text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-comments text-orange-500"></i>
                 <span>পোস্ট কমেন্ট অটো-রিপ্লাই ও ২০-ঘণ্টা রিমাইন্ডার হাব</span>
             </h1>
-            <p class="text-xs text-slate-300 mt-1">কমেন্টে দাম জানান ➔ ইনবক্সে কার্ড পাঠান ➔ ২০ ঘণ্টা পর স্বয়ংক্রিয় রিমাইন্ডার দিন।</p>
+            <p class="text-xs text-slate-500 mt-1">কমেন্টে দাম জানান ➔ ইনবক্সে কার্ড পাঠান ➔ ২০ ঘণ্টা পর স্বয়ংক্রিয় রিমাইন্ডার দিন।</p>
         </div>
-        <div class="flex items-center gap-3">
-            <button type="button" onclick="CommentsHub.openSimulateModal()" class="px-4 py-2.5 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-slate-950 font-black rounded-2xl text-xs shadow-lg transition active:scale-95 flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button type="button" onclick="CommentsHub.openSimulateModal()" class="whitespace-nowrap px-4 py-2.5 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-black rounded-2xl text-xs shadow-sm transition active:scale-95 flex items-center gap-2 cursor-pointer">
                 <i class="fa-solid fa-plus"></i> <span>কমেন্ট সিমুলেশন টেস্ট</span>
             </button>
-            <a href="inbox.php" class="px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white rounded-2xl text-xs font-bold transition flex items-center gap-1.5">
-                <i class="fa-solid fa-inbox"></i> <span>ইনবক্সে যান</span>
+            <a href="inbox.php" class="whitespace-nowrap px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 rounded-2xl text-xs font-bold transition flex items-center gap-1.5">
+                <i class="fa-solid fa-inbox text-orange-500"></i> <span>ইনবক্সে যান</span>
             </a>
         </div>
     </div>
@@ -84,12 +85,12 @@ $products = InboxCheckoutService::searchProducts($pdo, $tenantId, '', 10);
             <table class="w-full text-left text-xs">
                 <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase text-[10px]">
                     <tr>
-                        <th class="py-3 px-4">গ্রাহক ও পোস্ট</th>
-                        <th class="py-3 px-4">কমেন্ট টেক্সট</th>
-                        <th class="py-3 px-4">পাবলিক অটো-রিপ্লাই</th>
-                        <th class="py-3 px-4">পণ্য</th>
-                        <th class="py-3 px-4">২০-ঘণ্টা বাম্প স্ট্যাটাস</th>
-                        <th class="py-3 px-4 text-right">অ্যাকশন</th>
+                        <th class="py-2.5 px-2.5">গ্রাহক ও পোস্ট</th>
+                        <th class="py-2.5 px-2.5">কমেন্ট টেক্সট</th>
+                        <th class="py-2.5 px-2.5 hidden sm:table-cell">পাবলিক অটো-রিপ্লাই</th>
+                        <th class="py-2.5 px-2.5 hidden md:table-cell">পণ্য</th>
+                        <th class="py-2.5 px-2.5">বাম্প স্ট্যাটাস</th>
+                        <th class="py-2.5 px-2.5 text-right">অ্যাকশন</th>
                     </tr>
                 </thead>
                 <tbody id="commentsTableBody" class="divide-y divide-slate-100">

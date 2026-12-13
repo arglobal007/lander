@@ -23,10 +23,11 @@ class CourierMerchantService
         CourierHelper::set_tenant_override($tenantId);
         try {
             $settings = CourierHelper::get_settings();
-            $sfEnabled = !empty($settings['couriers']['steadfast']['enabled']) || !empty($settings['couriers']['steadfast']['api_key']);
-            $ptEnabled = !empty($settings['couriers']['pathao']['enabled']) || !empty($settings['couriers']['pathao']['username']);
+            $isPathaoOnly = ($tenantId !== 6);
+            $sfEnabled = $isPathaoOnly ? false : (!empty($settings['couriers']['steadfast']['enabled']) || !empty($settings['couriers']['steadfast']['api_key']));
+            $ptEnabled = $isPathaoOnly ? true : (!empty($settings['couriers']['pathao']['enabled']) || !empty($settings['couriers']['pathao']['username']));
             if (!$sfEnabled && !$ptEnabled) {
-                $sfEnabled = true;
+                $sfEnabled = !$isPathaoOnly;
                 $ptEnabled = true;
             }
 

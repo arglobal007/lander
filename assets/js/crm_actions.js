@@ -109,7 +109,18 @@ const CrmActions = {
         }
     },
 
-    openAddLeadModal() { document.getElementById('modalAddLead').classList.remove('hidden'); },
+    openAddLeadModal() {
+        const modal = document.getElementById('modalAddLead');
+        if (modal) modal.classList.remove('hidden');
+        if (!this._escBound) {
+            this._escBound = true;
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    document.getElementById('modalAddLead')?.classList.add('hidden');
+                }
+            });
+        }
+    },
 
     async submitAddLead() {
         const formData = new FormData();

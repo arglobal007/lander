@@ -78,9 +78,22 @@ $hub = $hubSummary ?? [
 
     <!-- Quick Courier Actions Footer -->
     <div class="pt-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <?php
+            $courierRoot = $systemVitals['roots']['courier'] ?? null;
+            $activeCouriers = $courierRoot['active_names'] ?? [];
+            $pulseTid = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
+            if ($pulseTid !== 6 && !empty($activeCouriers)) {
+                $activeCouriers = array_values(array_filter($activeCouriers, static fn($n) => stripos((string)$n, 'pathao') !== false));
+            }
+            $courierOk = !empty($activeCouriers);
+        ?>
         <div class="flex items-center gap-2 text-slate-500 font-medium text-[11px]">
-            <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
-            <span>সক্রিয় গেটওয়ে: <strong>Steadfast Courier</strong> & <strong>Pathao</strong></span>
+            <span class="inline-block w-2 h-2 rounded-full <?= $courierOk ? 'bg-emerald-500' : 'bg-amber-500' ?>"></span>
+            <?php if ($courierOk): ?>
+                <span>সক্রিয় গেটওয়ে: <strong><?= htmlspecialchars(implode(' & ', $activeCouriers)) ?></strong></span>
+            <?php else: ?>
+                <span>গেটওয়ে: <a href="courier_hub.php" class="font-bold text-orange-600 hover:underline">API সেটআপ বাকি</a></span>
+            <?php endif; ?>
         </div>
         <div class="flex items-center gap-2">
             <a href="courier_entry.php" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition flex items-center gap-1 shadow-2xs">

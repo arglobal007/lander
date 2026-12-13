@@ -9,8 +9,8 @@ function buildDelivMessageText(tpl, p) {
     const cod = Number(p.total_amount || 0).toLocaleString();
     const phone = (p.customer_phone || '').trim();
     const addr = (p.shipping_address || '').trim();
-    const track = p.track_url || ('https://khajurabazar.store/track.php?q=' + encodeURIComponent(ord || phone));
-    const shop = 'khajurabazar.store';
+    const track = p.track_url || (window.location.origin + '/track.php?q=' + encodeURIComponent(ord || phone));
+    const shop = window.location.hostname || 'mistyrani.store';
     const riderName = (p.rider_name || 'রাইডার ভাই').trim();
     const prod = (p.items_summary || 'পণ্য').trim();
     const att = Number(p.delivery_attempt || 1);

@@ -48,6 +48,10 @@ class MarketingRoiService
     public static function getRoiSummary(PDO $pdo, string $from, string $to, ?int $empId = null, ?string $channelType = null, ?int $tenantId = null): array
     {
         $tid = self::resolveTenantId($tenantId);
+        if ($to >= date('Y-m-d')) {
+            require_once __DIR__ . '/ad_spend_attribution_helper.php';
+            AdSpendAttributionHelper::ensureTodaySynced($pdo, 900);
+        }
         $cacheKey = "mkt_roi_t{$tid}_" . md5("{$from}_{$to}_{$empId}_{$channelType}");
         require_once __DIR__ . '/fast_transient_cache.php';
         return FastTransientCache::remember($cacheKey, 30, function() use ($pdo, $from, $to, $empId, $channelType, $tid) {
@@ -68,7 +72,7 @@ class MarketingRoiService
                 $summary['total_spend'] = (float)($spRow['bdt'] ?? 0.0);
                 $summary['total_spend_usd'] = (float)($spRow['usd'] ?? 0.0);
 
-                $ow = self::getTenantClause('o', $tid) . " AND DATE(o.order_date) BETWEEN :f AND :to";
+                $ow = self::getTenantClause('o', $tid) . " AND DATE(CONVERT_TZ(o.order_date, '+00:00', '+06:00')) BETWEEN :f AND :to AND o.deleted_at IS NULL AND (o.is_duplicate = 0 OR o.is_duplicate IS NULL) AND LOWER(COALESCE(o.status, '')) NOT IN ('canceled', 'cancelled')";
                 $op = [':f' => $from, ':to' => $to];
                 if ($empId !== null && $empId > 0) { $ow .= " AND o.assigned_employee_id = :emp"; $op[':emp'] = $empId; }
 
@@ -88,8 +92,7 @@ class MarketingRoiService
 
                 if ($summary['total_spend'] > 0) {
                     $summary['roas'] = round($summary['gross_revenue'] / $summary['total_spend'], 2);
-                    $cpaDiv = $summary['delivered_orders'] > 0 ? $summary['delivered_orders'] : max(1, $summary['total_orders']);
-                    $summary['cpa'] = round($summary['total_spend'] / $cpaDiv, 2);
+                    $summary['cpa'] = $summary['total_orders'] > 0 ? round($summary['total_spend'] / $summary['total_orders'], 2) : 0.0;
                 }
                 if ($summary['total_orders'] > 0) {
                     $summary['aov'] = round($summary['gross_revenue'] / $summary['total_orders'], 2);
@@ -106,16 +109,16 @@ class MarketingRoiService
         self::ensureSchema($pdo);
         $tid = self::resolveTenantId($tenantId);
         try {
-            $w = self::getTenantClause('o', $tid) . " AND DATE(o.order_date) BETWEEN :f AND :to";
+            $w = self::getTenantClause('o', $tid) . " AND DATE(CONVERT_TZ(o.order_date, '+00:00', '+06:00')) BETWEEN :f AND :to AND o.deleted_at IS NULL AND (o.is_duplicate = 0 OR o.is_duplicate IS NULL) AND LOWER(COALESCE(o.status, '')) NOT IN ('canceled', 'cancelled')";
             $p = [':f' => $from, ':to' => $to];
             if ($empId !== null && $empId > 0) { $w .= " AND o.assigned_employee_id = :emp"; $p[':emp'] = $empId; }
 
             $spTCond2 = self::getTenantClause('a', $tid);
             $spEmp = ($empId > 0 ? " AND a.employee_id = " . (int)$empId : "");
-            $spSub = "COALESCE((SELECT SUM(a.amount) FROM ad_spend_entries a WHERE {$spTCond2} AND a.spend_date = DATE(o.order_date){$spEmp}), 0)";
-            $spUsdSub = "COALESCE((SELECT SUM(a.amount_usd) FROM ad_spend_entries a WHERE {$spTCond2} AND a.spend_date = DATE(o.order_date){$spEmp}), 0)";
+            $spSub = "COALESCE((SELECT SUM(a.amount) FROM ad_spend_entries a WHERE {$spTCond2} AND a.spend_date = DATE(CONVERT_TZ(o.order_date, '+00:00', '+06:00')){$spEmp}), 0)";
+            $spUsdSub = "COALESCE((SELECT SUM(a.amount_usd) FROM ad_spend_entries a WHERE {$spTCond2} AND a.spend_date = DATE(CONVERT_TZ(o.order_date, '+00:00', '+06:00')){$spEmp}), 0)";
 
-            $sql = "SELECT DATE(o.order_date) AS day, COUNT(*) AS orders_count, SUM(o.total_amount) AS revenue, {$spSub} AS spend, {$spUsdSub} AS spend_usd FROM orders o WHERE {$w} GROUP BY DATE(o.order_date) ORDER BY day DESC LIMIT 31";
+            $sql = "SELECT DATE(CONVERT_TZ(o.order_date, '+00:00', '+06:00')) AS day, COUNT(*) AS orders_count, SUM(o.total_amount) AS revenue, {$spSub} AS spend, {$spUsdSub} AS spend_usd FROM orders o WHERE {$w} GROUP BY DATE(CONVERT_TZ(o.order_date, '+00:00', '+06:00')) ORDER BY day DESC LIMIT 31";
             $stmt = $pdo->prepare($sql);
             $stmt->execute($p);
             return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];

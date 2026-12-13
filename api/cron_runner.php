@@ -37,6 +37,15 @@ try {
     $results['capi_recovery'] = ['status' => 'error', 'message' => $e->getMessage()];
 }
 
+// 2B. Task 1B: Meta Ad Spend Auto-Sync (Yesterday final + Today 15-min live intra-day)
+try {
+    require_once __DIR__ . '/../includes/services/ad_spend_attribution_helper.php';
+    AdSpendAttributionHelper::ensureYesterdaySynced($pdo);
+    $results['ad_spend_sync'] = ['status' => 'success', 'date' => date('Y-m-d')];
+} catch (Throwable $e) {
+    $results['ad_spend_sync'] = ['status' => 'error', 'message' => $e->getMessage()];
+}
+
 // 3. Task 2: Real-time Courier Status & RTO Risk Auto-Sync (Batch: 80 parcels)
 try {
     $syncStats = CourierSyncService::syncActiveParcels($pdo, 80);

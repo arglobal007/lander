@@ -51,8 +51,28 @@ if ($hasTiers && !empty($premiumProducts) && !empty($regularProducts)) {
         'products' => $premiumProducts
     ];
 } else {
-    $standardProducts = array_values($rawProducts);
-    usort($standardProducts, fn($a, $b) => (float)($a['price'] ?? 0) <=> (float)($b['price'] ?? 0));
+    $pantProducts = [];
+    $skirtProducts = [];
+    $otherProducts = [];
+    foreach ($rawProducts as $prod) {
+        $pName = $prod['name'] ?? '';
+        if (strpos($pName, 'স্কার্ট') !== false || strpos($pName, 'skirt') !== false) {
+            $skirtProducts[] = $prod;
+        } elseif (strpos($pName, 'প্যান্ট') !== false || strpos($pName, 'pant') !== false) {
+            $pantProducts[] = $prod;
+        } else {
+            $otherProducts[] = $prod;
+        }
+    }
+
+    if (!empty($pantProducts)) {
+        usort($pantProducts, fn($a, $b) => (float)($b['price'] ?? 0) <=> (float)($a['price'] ?? 0));
+        $standardProducts = array_merge($pantProducts, $otherProducts, $skirtProducts);
+    } else {
+        $standardProducts = array_values($rawProducts);
+        usort($standardProducts, fn($a, $b) => (float)($b['price'] ?? 0) <=> (float)($a['price'] ?? 0));
+    }
+
     $tierGroups[] = [
         'type' => 'standard',
         'products' => $standardProducts

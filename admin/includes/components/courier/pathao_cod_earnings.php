@@ -57,7 +57,7 @@ $ptLastInvoiceId = (string)($inv['last_invoice_id'] ?? '');
     <!-- 3-Column Card Deck -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <!-- Card 1: Upcoming Payment -->
-        <div class="bg-gray-50/70 hover:bg-white p-4 rounded-xl border border-gray-200/80 shadow-2xs hover:shadow-xs transition cursor-pointer group">
+        <div onclick="MerchantParity.switchSection('invoices')" class="bg-gray-50/70 hover:bg-white p-4 rounded-xl border border-gray-200/80 shadow-2xs hover:shadow-xs transition cursor-pointer group">
             <div class="flex items-center justify-between text-xs font-bold text-gray-500 group-hover:text-gray-700">
                 <span>Upcoming Payment</span>
                 <i class="fa-solid fa-chevron-right text-[10px] text-gray-400 group-hover:translate-x-0.5 transition-transform"></i>
@@ -72,7 +72,7 @@ $ptLastInvoiceId = (string)($inv['last_invoice_id'] ?? '');
         </div>
 
         <!-- Card 2: In Review -->
-        <div class="bg-gray-50/70 hover:bg-white p-4 rounded-xl border border-gray-200/80 shadow-2xs hover:shadow-xs transition cursor-pointer group">
+        <div onclick="MerchantParity.switchSection('invoices')" class="bg-gray-50/70 hover:bg-white p-4 rounded-xl border border-gray-200/80 shadow-2xs hover:shadow-xs transition cursor-pointer group">
             <div class="flex items-center justify-between text-xs font-bold text-gray-500 group-hover:text-gray-700">
                 <span>In Review</span>
                 <i class="fa-solid fa-chevron-right text-[10px] text-gray-400 group-hover:translate-x-0.5 transition-transform"></i>
@@ -87,7 +87,7 @@ $ptLastInvoiceId = (string)($inv['last_invoice_id'] ?? '');
         </div>
 
         <!-- Card 3: Last Invoice -->
-        <div class="bg-gray-50/70 hover:bg-white p-4 rounded-xl border border-gray-200/80 shadow-2xs hover:shadow-xs transition cursor-pointer group">
+        <div onclick="MerchantParity.switchSection('invoices')" class="bg-gray-50/70 hover:bg-white p-4 rounded-xl border border-gray-200/80 shadow-2xs hover:shadow-xs transition cursor-pointer group">
             <div class="flex items-center justify-between text-xs font-bold text-gray-500 group-hover:text-gray-700">
                 <div class="flex items-center gap-1.5">
                     <span>Last Invoice</span>

@@ -26,7 +26,7 @@ class MarketingRoiRecorder
         $notes = trim((string)($data['notes'] ?? ''));
 
         $amountUsd = (float)($data['amount_usd'] ?? 0);
-        $rate = max(1.0, (float)($data['exchange_rate'] ?? 123.0));
+        $rate = max(1.0, (float)($data['exchange_rate'] ?? (defined('DEFAULT_USD_BDT_RATE') ? DEFAULT_USD_BDT_RATE : 135.0)));
         $amountBdt = (float)($data['amount_bdt'] ?? 0);
 
         if ($amountBdt <= 0 && $amountUsd > 0) $amountBdt = round($amountUsd * $rate, 2);

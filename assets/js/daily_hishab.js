@@ -75,11 +75,33 @@ const DailyHishab = (() => {
 
     function renderTable() {
         const tbody = document.getElementById('dh-matrix-tbody');
-        if (!tbody) return;
+        const mob = document.getElementById('dh-matrix-mobile');
         if (!matrixData.length) {
-            tbody.innerHTML = '<tr><td colspan="8" class="p-8 text-center text-slate-400 font-medium">এই সময়সীমায় কোনো বিজ্ঞাপন খরচ বা অর্ডারের হিসাব পাওয়া যায়নি।</td></tr>';
+            if (tbody) tbody.innerHTML = '<tr><td colspan="8" class="p-8 text-center text-slate-400 font-medium">এই সময়সীমায় কোনো বিজ্ঞাপন খরচ বা অর্ডারের হিসাব পাওয়া যায়নি।</td></tr>';
+            if (mob) mob.innerHTML = '<div class="p-6 text-center text-xs text-slate-400 font-medium border border-orange-100 rounded-xl">এই সময়সীমায় কোনো বিজ্ঞাপন খরচ বা অর্ডারের হিসাব পাওয়া যায়নি।</div>';
             return;
         }
+        if (mob) {
+            mob.innerHTML = matrixData.map(r => {
+                const usd = Number(r.spend_usd || 0), bdt = Number(r.spend_bdt || 0), orders = Number(r.order_count || 0);
+                const cpoUsd = Number(r.cpo_usd || 0), rev = Number(r.total_revenue || 0);
+                const badge = orders > 0 && usd > 0
+                    ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-black ${cpoUsd <= 0.80 ? 'bg-emerald-100 text-emerald-800' : (cpoUsd <= 1.50 ? 'bg-orange-100 text-orange-800' : 'bg-amber-100 text-amber-900')}">CPO $${fmt(cpoUsd)}</span>`
+                    : (usd > 0 ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-black bg-rose-100 text-rose-800">অর্ডার নেই</span>` : `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600">অর্গানিক</span>`);
+                return `<div class="p-3 rounded-xl border border-orange-100 bg-orange-50/20 space-y-1.5 text-xs">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="min-w-0"><div class="font-extrabold text-slate-900 truncate">${esc(r.employee_name)}</div><div class="text-[10px] text-slate-500 font-mono">${esc(r.report_date)} • ${esc(r.branch_name)}</div></div>
+                        ${badge}
+                    </div>
+                    <div class="grid grid-cols-3 gap-1.5 pt-1.5 border-t border-orange-100 font-mono text-[11px]">
+                        <div><span class="text-[10px] font-sans text-slate-400 block">অ্যাড</span><span class="font-bold text-orange-600">$${fmt(usd)}</span> <span class="text-[10px] text-slate-500">(৳${fmt(bdt)})</span></div>
+                        <div class="text-center"><span class="text-[10px] font-sans text-slate-400 block">অর্ডার</span><span class="font-black text-slate-800">${orders} টি</span></div>
+                        <div class="text-right"><span class="text-[10px] font-sans text-slate-400 block">বিক্রয়</span><span class="font-black text-emerald-700">৳${fmt(rev)}</span></div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+        if (!tbody) return;
         tbody.innerHTML = matrixData.map(r => {
             const usd = Number(r.spend_usd || 0), bdt = Number(r.spend_bdt || 0), orders = Number(r.order_count || 0);
             const cpoUsd = Number(r.cpo_usd || 0), cpoBdt = Number(r.cpo_bdt || 0), rev = Number(r.total_revenue || 0);
@@ -95,30 +117,35 @@ const DailyHishab = (() => {
             }
 
             return `
-            <tr class="hover:bg-amber-50/40 transition-colors">
-                <td class="p-3 font-mono font-bold text-slate-900 text-xs">${esc(r.report_date)}</td>
-                <td class="p-3 text-xs text-slate-600 font-medium">${esc(r.branch_name)}</td>
-                <td class="p-3 font-bold text-slate-900 text-xs"><span class="inline-flex items-center gap-1.5"><i class="fa-solid fa-user-tie text-[10px] text-amber-600"></i>${esc(r.employee_name)}</span></td>
-                <td class="p-3 font-mono font-black text-indigo-700 text-sm">$${fmt(usd)}</td>
-                <td class="p-3 font-mono font-bold text-slate-800 text-xs">৳${fmt(bdt)}</td>
-                <td class="p-3 text-center"><span class="px-2.5 py-1 rounded-full text-xs font-black ${orders > 0 ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-slate-100 text-slate-500'}">${orders} টি</span></td>
-                <td class="p-3 text-xs"><div class="font-mono font-bold text-slate-800">${orders > 0 && usd > 0 ? '$' + fmt(cpoUsd) + ' / ৳' + fmt(cpoBdt) : '—'}</div><div class="mt-0.5">${cpoBadge}</div></td>
-                <td class="p-3 font-mono font-black text-emerald-700 text-xs text-right">৳${fmt(rev)}</td>
+            <tr class="hover:bg-orange-50/40 transition-colors">
+                <td class="px-2 py-2 font-mono font-bold text-slate-900 text-[11px] whitespace-nowrap">${esc(r.report_date)}</td>
+                <td class="px-2 py-2 text-[11px] text-slate-600 font-medium">${esc(r.branch_name)}</td>
+                <td class="px-2 py-2 font-bold text-slate-900 text-[11px]"><span class="inline-flex items-center gap-1"><i class="fa-solid fa-user-tie text-[10px] text-orange-500"></i>${esc(r.employee_name)}</span></td>
+                <td class="px-2 py-2 font-mono font-black text-orange-600 text-xs whitespace-nowrap">$${fmt(usd)}</td>
+                <td class="px-2 py-2 font-mono font-bold text-slate-800 text-[11px] whitespace-nowrap">৳${fmt(bdt)}</td>
+                <td class="px-2 py-2 text-center whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[11px] font-black ${orders > 0 ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-slate-100 text-slate-500'}">${orders} টি</span></td>
+                <td class="px-2 py-2 text-[11px] whitespace-nowrap"><div class="font-mono font-bold text-slate-800">${orders > 0 && usd > 0 ? '$' + fmt(cpoUsd) + ' / ৳' + fmt(cpoBdt) : '—'}</div><div class="mt-0.5">${cpoBadge}</div></td>
+                <td class="px-2 py-2 font-mono font-black text-emerald-700 text-[11px] text-right whitespace-nowrap">৳${fmt(rev)}</td>
             </tr>`;
         }).join('');
     }
 
+    const bdDateStr = (offsetDays = 0) => {
+        const d = new Date(Date.now() + offsetDays * 86400000);
+        return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+    };
+
     function setPreset(p) {
-        const today = new Date().toISOString().slice(0, 10), fromInput = document.getElementById('dh-date-from'), toInput = document.getElementById('dh-date-to');
+        const today = bdDateStr(0), fromInput = document.getElementById('dh-date-from'), toInput = document.getElementById('dh-date-to');
         if (!fromInput || !toInput) return;
         ['today', 'yesterday', 'last_7_days', 'this_month'].forEach(id => {
             const btn = document.getElementById('dh-pill-' + id);
-            if (btn) btn.className = (id === p) ? 'px-3 py-1.5 rounded-lg bg-white text-amber-900 font-black shadow-xs transition' : 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 font-bold transition';
+            if (btn) btn.className = (id === p) ? 'px-2.5 py-1 rounded-lg bg-white text-orange-700 font-black shadow-sm transition cursor-pointer' : 'px-2.5 py-1 rounded-lg hover:bg-white transition cursor-pointer';
         });
         toInput.value = today;
         if (p === 'today') fromInput.value = today;
-        else if (p === 'yesterday') { const y = new Date(Date.now() - 86400000).toISOString().slice(0, 10); fromInput.value = y; toInput.value = y; }
-        else if (p === 'last_7_days') fromInput.value = new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10);
+        else if (p === 'yesterday') { const y = bdDateStr(-1); fromInput.value = y; toInput.value = y; }
+        else if (p === 'last_7_days') fromInput.value = bdDateStr(-6);
         else if (p === 'this_month') fromInput.value = today.slice(0, 8) + '01';
         reload();
     }
@@ -127,20 +154,20 @@ const DailyHishab = (() => {
     function closeSpendModal() { document.getElementById('dh-spend-modal')?.classList.add('hidden'); }
 
     function calcModalFromUsd() {
-        const usd = parseFloat(document.getElementById('dh-modal-usd')?.value || 0), rate = parseFloat(document.getElementById('dh-modal-rate')?.value || 123);
+        const usd = parseFloat(document.getElementById('dh-modal-usd')?.value || 0), rate = parseFloat(document.getElementById('dh-modal-rate')?.value || 135);
         const bdt = document.getElementById('dh-modal-bdt');
         if (bdt && usd > 0) bdt.value = (usd * rate).toFixed(2);
     }
 
     function calcModalFromBdt() {
-        const bdt = parseFloat(document.getElementById('dh-modal-bdt')?.value || 0), rate = parseFloat(document.getElementById('dh-modal-rate')?.value || 123);
+        const bdt = parseFloat(document.getElementById('dh-modal-bdt')?.value || 0), rate = parseFloat(document.getElementById('dh-modal-rate')?.value || 135);
         const usd = document.getElementById('dh-modal-usd');
         if (usd && bdt > 0 && rate > 0) usd.value = (bdt / rate).toFixed(2);
     }
 
     async function submitSpend() {
         const date = document.getElementById('dh-modal-date')?.value || '', empId = document.getElementById('dh-modal-employee')?.value || '';
-        const usd = parseFloat(document.getElementById('dh-modal-usd')?.value || 0), rate = parseFloat(document.getElementById('dh-modal-rate')?.value || 123);
+        const usd = parseFloat(document.getElementById('dh-modal-usd')?.value || 0), rate = parseFloat(document.getElementById('dh-modal-rate')?.value || 135);
         const bdt = parseFloat(document.getElementById('dh-modal-bdt')?.value || 0), campaign = document.getElementById('dh-modal-campaign')?.value.trim() || 'Facebook Ads';
         const notes = document.getElementById('dh-modal-notes')?.value.trim() || '';
 

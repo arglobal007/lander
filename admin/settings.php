@@ -146,23 +146,23 @@ require_once __DIR__ . '/includes/header.php';
 <link rel="stylesheet" href="assets/css/settings_hub.css?v=<?= filemtime(__DIR__ . '/assets/css/settings_hub.css') ?: time() ?>">
 
 <div class="max-w-6xl mx-auto px-3 sm:px-4 py-6 sm:py-8 space-y-6">
-    <!-- Header Banner: Compact Fashion Header -->
-    <div class="bg-gradient-to-r from-slate-950 via-slate-900 to-orange-950 rounded-3xl p-5 sm:p-6 text-white shadow-lg border border-orange-500/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+    <!-- Header Banner: Compact White & Orange Header -->
+    <div class="bg-white rounded-3xl p-5 sm:p-6 text-slate-900 shadow-sm border border-orange-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
             <div class="flex items-center gap-2 mb-1.5">
-                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-orange-400/20 text-orange-300 border border-orange-400/30 flex items-center gap-1.5">
-                    <i class="fa-solid fa-gear text-orange-400"></i> MASTER ADMIN SETTINGS
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-orange-50 text-orange-700 border border-orange-200 flex items-center gap-1.5">
+                    <i class="fa-solid fa-gear text-orange-600"></i> MASTER ADMIN SETTINGS
                 </span>
-                <span class="text-xs text-slate-400">• প্ল্যাটফর্ম কোর ইঞ্জিন ও কনফিগারেশন</span>
+                <span class="text-xs text-slate-500">• প্ল্যাটফর্ম কোর ইঞ্জিন ও কনফিগারেশন</span>
             </div>
-            <h1 class="text-xl sm:text-2xl font-black text-white flex items-center gap-2">
-                <i class="fa-solid fa-sliders text-orange-400"></i>
+            <h1 class="text-xl sm:text-2xl font-black text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-sliders text-orange-500"></i>
                 <span>সিস্টেম ও অ্যাডমিন সেটিংস</span>
             </h1>
-            <p class="text-xs text-slate-300 mt-1 max-w-2xl">ব্র্যান্ড আইডেন্টিটি, এসএমএস/ইমেইল এপিআই, এআই ইঞ্জিন, রোলস ও পারমিশন নিয়ন্ত্রণ করুন এক জায়গা থেকে।</p>
+            <p class="text-xs text-slate-500 mt-1 max-w-2xl">ব্র্যান্ড আইডেন্টিটি, এসএমএস/ইমেইল এপিআই, এআই ইঞ্জিন, রোলস ও পারমিশন নিয়ন্ত্রণ করুন এক জায়গা থেকে।</p>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-            <span class="px-3 py-1.5 rounded-xl bg-white/10 text-slate-300 border border-white/10 text-xs font-bold font-mono">
+            <span class="px-3 py-1.5 rounded-xl bg-orange-50 text-orange-800 border border-orange-200 text-xs font-bold font-mono">
                 <?= htmlspecialchars($projectName) ?>
             </span>
         </div>

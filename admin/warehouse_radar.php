@@ -18,47 +18,47 @@ WarehouseInventoryService::ensureSchema($pdo);
 
 <div class="p-4 md:p-6 space-y-6 max-w-7xl mx-auto">
     <!-- Header Banner -->
-    <div class="bg-gradient-to-r from-slate-900 via-stone-900 to-amber-950 p-5 md:p-6 rounded-2xl border border-amber-900/40 shadow-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-white">
+    <div class="bg-white p-5 md:p-6 rounded-2xl border border-orange-200 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-slate-900">
         <div>
             <div class="flex items-center gap-2 mb-1">
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span> <?= htmlspecialchars($projectName) ?>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-orange-50 text-orange-700 border border-orange-200">
+                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span> <?= htmlspecialchars($projectName) ?>
                 </span>
-                <span class="text-xs text-amber-200/60 font-medium">| Warehouse Stock Radar</span>
+                <span class="text-xs text-slate-500 font-medium">| Warehouse Stock Radar</span>
             </div>
-            <h1 class="text-xl md:text-2xl font-black text-white tracking-tight flex items-center gap-2">
-                <i class="fa-solid fa-boxes-stacked text-amber-400"></i>
+            <h1 class="text-xl md:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+                <i class="fa-solid fa-boxes-stacked text-orange-500"></i>
                 <span>মাল্টি-ওয়্যারহাউস ইনভেন্টরি ও স্টক রাডার</span>
             </h1>
-            <p class="text-xs md:text-sm text-stone-300 mt-0.5">গোডাউনভিত্তিক স্টক ডিস্ট্রিবিউশন, আন্তঃশাখা ট্রান্সফার এবং বিক্রির গতি অনুযায়ী আগাম রিঅর্ডার পূর্বাভাস।</p>
+            <p class="text-xs md:text-sm text-slate-500 mt-0.5">গোডাউনভিত্তিক স্টক ডিস্ট্রিবিউশন, আন্তঃশাখা ট্রান্সফার এবং বিক্রির গতি অনুযায়ী আগাম রিঅর্ডার পূর্বাভাস।</p>
         </div>
         <div class="flex items-center gap-2.5 flex-wrap">
             <button type="button" onclick="WarehouseRadarManager.openWarehouseModal()" class="px-4 py-2.5 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-bold rounded-xl text-xs shadow-md transition active:scale-95 flex items-center gap-2 cursor-pointer">
                 <i class="fa-solid fa-plus-circle"></i> <span>+ নতুন গোডাউন হাব</span>
             </button>
-            <button type="button" onclick="WarehouseRadarManager.openTransfersDrawer()" class="px-3.5 py-2.5 bg-stone-800 hover:bg-stone-700 border border-stone-700 text-stone-200 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
-                <i class="fa-solid fa-truck-ramp-box text-amber-400"></i> <span>ট্রান্সফার লেজার</span>
+            <button type="button" onclick="WarehouseRadarManager.openTransfersDrawer()" class="px-3.5 py-2.5 bg-orange-50 hover:bg-orange-100 border border-orange-200 text-orange-800 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+                <i class="fa-solid fa-truck-ramp-box text-orange-600"></i> <span>ট্রান্সফার লেজার</span>
             </button>
         </div>
     </div>
 
     <!-- 4 FAANG KPI Cards -->
     <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
-        <div class="p-3.5 sm:p-4 bg-white rounded-2xl border border-stone-200 shadow-sm border-l-4 border-l-blue-500">
+        <div class="p-3.5 sm:p-4 bg-white rounded-2xl border border-stone-200 shadow-sm border-l-4 border-l-blue-500 min-w-0">
             <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1">ওয়্যারহাউস ও ডিপো হাব</span>
-            <strong id="kpiTotalWarehouses" class="text-lg sm:text-2xl font-black text-slate-900">0 টি হাব</strong>
+            <strong id="kpiTotalWarehouses" class="text-base sm:text-lg font-black text-slate-900 whitespace-nowrap">0 টি হাব</strong>
         </div>
-        <div class="p-3.5 sm:p-4 bg-white rounded-2xl border border-stone-200 shadow-sm border-l-4 border-l-rose-500">
+        <div class="p-3.5 sm:p-4 bg-white rounded-2xl border border-stone-200 shadow-sm border-l-4 border-l-rose-500 min-w-0">
             <span class="text-[10px] sm:text-[11px] font-bold text-rose-700 uppercase tracking-wider block mb-1">সংকটজনক লো-স্টক SKU</span>
-            <strong id="kpiCriticalSkus" class="text-lg sm:text-2xl font-black text-rose-800">0 টি SKU</strong>
+            <strong id="kpiCriticalSkus" class="text-base sm:text-lg font-black text-rose-800 whitespace-nowrap">0 টি SKU</strong>
         </div>
-        <div class="p-3.5 sm:p-4 bg-white rounded-2xl border border-stone-200 shadow-sm border-l-4 border-l-amber-500">
+        <div class="p-3.5 sm:p-4 bg-white rounded-2xl border border-stone-200 shadow-sm border-l-4 border-l-amber-500 min-w-0">
             <span class="text-[10px] sm:text-[11px] font-bold text-amber-700 uppercase tracking-wider block mb-1">ট্রানজিট ট্রান্সফার</span>
-            <strong id="kpiInTransitCount" class="text-lg sm:text-2xl font-black text-amber-800">0 টি চালান</strong>
+            <strong id="kpiInTransitCount" class="text-base sm:text-lg font-black text-amber-800 whitespace-nowrap">0 টি চালান</strong>
         </div>
-        <div class="p-3.5 sm:p-4 bg-white rounded-2xl border border-stone-200 shadow-sm border-l-4 border-l-emerald-500">
+        <div class="p-3.5 sm:p-4 bg-white rounded-2xl border border-stone-200 shadow-sm border-l-4 border-l-emerald-500 min-w-0">
             <span class="text-[10px] sm:text-[11px] font-bold text-emerald-700 uppercase tracking-wider block mb-1">গোডাউন ইনভেস্টমেন্ট</span>
-            <strong id="kpiStockValuation" class="text-lg sm:text-2xl font-black text-emerald-800">৳0</strong>
+            <strong id="kpiStockValuation" class="text-base sm:text-lg font-black text-emerald-800 whitespace-nowrap">৳0</strong>
         </div>
     </div>
 

@@ -204,14 +204,22 @@ class CourierMerchantGateway
 
             $res = PathaoCourier::get_order_status($cid);
             $data = $res['data'] ?? [];
-            $isDelivered = ($data['order_status'] ?? '') === 'Delivered';
+            $rawSt = (string)($data['order_status_slug'] ?? $data['order_status'] ?? 'pending');
+            $st = strtolower(str_replace(' ', '_', trim($rawSt)));
+            $isCancelled = str_contains($st, 'cancel');
+            $isReturned = str_contains($st, 'return');
+            $isOnHold = str_contains($st, 'hold') || str_contains($st, 'pending') || str_contains($st, 'pickup_requested');
+            $isPicked = !$isCancelled && !$isOnHold;
+            $isTransit = $isPicked && (str_contains($st, 'transit') || str_contains($st, 'sorting') || str_contains($st, 'hub') || str_contains($st, 'assign') || str_contains($st, 'deliver') || $isReturned);
+            $isOut = str_contains($st, 'assign') || str_contains($st, 'out_for_delivery') || $st === 'delivered';
+            $isDelivered = ($st === 'delivered' || $st === 'partial_delivered');
 
             $stages = [
-                ['title' => 'অর্ডার গৃহীত ও কনফার্মড', 'status' => 'completed', 'time' => $data['created_at'] ?? 'সফলভাবে তৈরি'],
-                ['title' => 'পাঠাও রাইডার পিকআপ', 'status' => 'completed', 'time' => 'পিকআপ সম্পন্ন'],
-                ['title' => 'সর্টিং হাব ট্রানজিট', 'status' => in_array($data['order_status'] ?? '', ['Delivered', 'In Transit']) ? 'completed' : 'active', 'time' => 'উত্তরা হাব / ট্রানজিট'],
-                ['title' => 'ডেলিভারির জন্য বের হয়েছে', 'status' => $isDelivered ? 'completed' : 'pending', 'time' => 'লাস্ট মাইল রাইডার'],
-                ['title' => 'সফল ডেলিভারি ও COD', 'status' => $isDelivered ? 'completed' : 'pending', 'time' => $isDelivered ? 'ডেলিভার্ড' : 'অপেক্ষমাণ'],
+                ['title' => 'অর্ডার গৃহীত ও কনফার্মড', 'status' => 'completed', 'time' => $data['created_at'] ?? 'তৈরি হয়েছে'],
+                ['title' => $isCancelled ? 'পিকআপ বাতিল করা হয়েছে' : ($isOnHold ? 'পিকআপ অপেক্ষমাণ / অন হোল্ড' : 'পাঠাও রাইডার পিকআপ'), 'status' => $isPicked ? 'completed' : 'active', 'time' => $rawSt],
+                ['title' => 'সর্টিং হাব ও ট্রানজিট', 'status' => ($isOut || $isDelivered) ? 'completed' : ($isTransit ? 'active' : 'pending'), 'time' => $isTransit ? 'ট্রানজিট চলমান' : 'অপেক্ষমাণ'],
+                ['title' => 'ডেলিভারির জন্য বের হয়েছে', 'status' => $isDelivered ? 'completed' : ($isOut ? 'active' : 'pending'), 'time' => $isOut ? 'লাস্ট মাইল রাইডার' : 'অপেক্ষমাণ'],
+                ['title' => $isReturned ? 'রিটার্ন প্রসেসিং' : 'সফল ডেলিভারি ও COD', 'status' => $isDelivered ? 'completed' : ($isReturned ? 'active' : 'pending'), 'time' => $isDelivered ? 'ডেলিভার্ড' : ($isReturned ? $rawSt : 'অপেক্ষমাণ')],
             ];
 
             return ['success' => true, 'provider' => 'pathao', 'consignment_id' => $cid, 'data' => $data, 'timeline' => $stages];

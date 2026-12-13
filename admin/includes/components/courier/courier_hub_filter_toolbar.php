@@ -24,7 +24,9 @@ declare(strict_types=1);
     <label for="hub-provider-filter" class="sr-only">কুরিয়ার ফিল্টার</label>
     <select id="hub-provider-filter" name="provider_filter" aria-label="কুরিয়ার ফিল্টার" onchange="CourierHub.reload()" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-slate-700 focus:outline-none focus:border-orange-500">
         <option value="all">সব কুরিয়ার</option>
+        <?php if (empty($isPathaoOnly)): ?>
         <option value="steadfast">Steadfast</option>
+        <?php endif; ?>
         <option value="pathao">Pathao</option>
         <option value="unassigned">এখনো বুকিং হয়নি</option>
     </select>

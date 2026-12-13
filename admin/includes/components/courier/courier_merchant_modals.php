@@ -63,7 +63,7 @@ declare(strict_types=1);
                     <label for="cpProviderSelect" class="block text-xs font-bold text-gray-700 mb-1">কুরিয়ার নির্বাচন</label>
                     <select id="cpProviderSelect" name="provider" aria-label="কুরিয়ার নির্বাচন" class="w-full px-3 py-2 text-xs border border-gray-300 rounded-xl font-bold bg-gray-50 focus:bg-white focus:border-[#EA0029]">
                         <option value="pathao">Pathao Courier</option>
-                        <option value="steadfast">Steadfast Courier</option>
+                        <?php if (($tenantId ?? 1) === 6): ?><option value="steadfast">Steadfast Courier</option><?php endif; ?>
                     </select>
                 </div>
                 <div>
@@ -148,12 +148,15 @@ declare(strict_types=1);
             </h3>
             <button type="button" onclick="MerchantPanel.closeSettingsModal()" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark text-lg"></i></button>
         </div>
+        <?php $isPathaoOnlyModals = (($tenantId ?? 1) !== 6); ?>
         <div class="mt-3 flex items-center gap-2 border-b border-gray-200 text-xs font-bold">
+            <?php if (!$isPathaoOnlyModals): ?>
             <button type="button" onclick="MerchantPanel.switchSettingsTab('steadfast')" id="btnTabSf" class="px-4 py-2 border-b-2 border-emerald-600 text-emerald-800">Steadfast API</button>
-            <button type="button" onclick="MerchantPanel.switchSettingsTab('pathao')" id="btnTabPt" class="px-4 py-2 border-b-2 border-transparent text-gray-500 hover:text-gray-900">Pathao Aladdin API</button>
+            <?php endif; ?>
+            <button type="button" onclick="MerchantPanel.switchSettingsTab('pathao')" id="btnTabPt" class="px-4 py-2 border-b-2 <?= $isPathaoOnlyModals ? 'border-red-600 text-red-700' : 'border-transparent text-gray-500 hover:text-gray-900' ?>">Pathao Aladdin API</button>
         </div>
         <form onsubmit="event.preventDefault(); MerchantPanel.submitCourierSettings();" class="mt-4 space-y-3.5">
-            <div id="settingsSfFields" class="space-y-3">
+            <div id="settingsSfFields" class="space-y-3 <?= $isPathaoOnlyModals ? 'hidden' : '' ?>">
                 <div class="flex items-center justify-between p-2.5 bg-emerald-50/60 rounded-xl border border-emerald-200">
                     <label for="sfEnabled" class="text-xs font-bold text-emerald-900 cursor-pointer">Steadfast কুরিয়ার সক্রিয় রাখুন</label>
                     <input type="checkbox" id="sfEnabled" name="sf_enabled" aria-label="Steadfast কুরিয়ার সক্রিয় রাখুন" class="w-4 h-4 text-emerald-600 rounded">
@@ -167,7 +170,7 @@ declare(strict_types=1);
                     <input type="password" id="sfApiSecret" name="sf_api_secret" autocomplete="new-password" aria-label="Steadfast Secret Key" placeholder="আপনার স্টিডফাস্ট Secret Key দিন" class="w-full px-3 py-2 text-xs border border-gray-300 rounded-xl font-mono focus:border-emerald-600 focus:outline-hidden">
                 </div>
             </div>
-            <div id="settingsPtFields" class="space-y-3 hidden">
+            <div id="settingsPtFields" class="space-y-3 <?= $isPathaoOnlyModals ? '' : 'hidden' ?>">
                 <div class="flex items-center justify-between p-2.5 bg-red-50/60 rounded-xl border border-red-200">
                     <label for="ptEnabled" class="text-xs font-bold text-red-900 cursor-pointer">Pathao Aladdin সক্রিয় রাখুন</label>
                     <input type="checkbox" id="ptEnabled" name="pt_enabled" aria-label="Pathao Aladdin সক্রিয় রাখুন" class="w-4 h-4 text-red-600 rounded">

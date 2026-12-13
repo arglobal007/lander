@@ -97,6 +97,13 @@
 
             document.body.appendChild(backdrop);
             document.body.appendChild(menu);
+            const onEsc = (ev) => {
+                if (ev.key === 'Escape') {
+                    backdrop.remove(); menu.remove();
+                    document.removeEventListener('keydown', onEsc);
+                }
+            };
+            document.addEventListener('keydown', onEsc);
         }
     };
 

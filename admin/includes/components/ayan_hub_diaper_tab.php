@@ -20,38 +20,38 @@ $cpa = $totalOrders > 0 ? round($diaperBdt / $totalOrders, 2) : 0;
 
 <div class="p-4 sm:p-6 space-y-6">
     <!-- Dedicated Diaper Ad Spend & Logistics Insight Banner -->
-    <div class="bg-gradient-to-r from-orange-950 via-slate-900 to-amber-950 rounded-2xl p-5 text-white shadow-md border border-orange-700/40">
+    <div class="bg-white rounded-2xl p-5 text-slate-900 shadow-sm border border-orange-200">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div>
                 <div class="flex items-center gap-2 mb-1.5">
-                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-orange-400/20 text-orange-300 border border-orange-400/30">
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-orange-50 text-orange-700 border border-orange-200">
                         🩲 AYAN SHOP • ঢাকা হাব
                     </span>
-                    <span class="text-xs text-orange-200/80">বেবি প্যান্ট ডায়াপার (ল্যান্ডিং পেজ ফানেল + পাঠাও কুরিয়ার)</span>
+                    <span class="text-xs text-slate-500">বেবি প্যান্ট ডায়াপার (ল্যান্ডিং পেজ ফানেল + পাঠাও কুরিয়ার)</span>
                 </div>
-                <h3 class="text-lg font-black text-white">আয়ান বেবি ডায়াপার — সেলস ও অ্যাড স্পেন্ড লেজার</h3>
+                <h3 class="text-lg font-black text-slate-900">আয়ান বেবি ডায়াপার — সেলস ও অ্যাড স্পেন্ড লেজার</h3>
             </div>
             <!-- Quick KPI Grid -->
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div class="bg-white/5 border border-white/10 rounded-xl p-2.5 text-center">
-                    <div class="text-[10px] text-orange-300 font-bold uppercase">মেটা অ্যাড স্পেন্ড</div>
-                    <div class="text-base font-black font-mono text-white">$<?php echo number_format($diaperUsd, 2); ?></div>
-                    <div class="text-[11px] text-orange-400 font-semibold">৳ <?php echo number_format($diaperBdt, 0); ?></div>
+                <div class="bg-orange-50 border border-orange-200 rounded-xl p-2.5 text-center">
+                    <div class="text-[10px] text-orange-700 font-bold uppercase">মেটা অ্যাড স্পেন্ড</div>
+                    <div class="text-base font-black font-mono text-slate-900">$<?php echo number_format($diaperUsd, 2); ?></div>
+                    <div class="text-[11px] text-orange-600 font-semibold">৳ <?php echo number_format($diaperBdt, 0); ?></div>
                 </div>
-                <div class="bg-white/5 border border-white/10 rounded-xl p-2.5 text-center">
-                    <div class="text-[10px] text-orange-300 font-bold uppercase">ওয়েবসাইট অর্ডার</div>
-                    <div class="text-base font-black font-mono text-white"><?php echo $totalOrders; ?> টি</div>
-                    <div class="text-[11px] text-slate-300">৳ <?php echo number_format($totalCod, 0); ?> ভ্যালু</div>
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-center">
+                    <div class="text-[10px] text-slate-600 font-bold uppercase">ওয়েবসাইট অর্ডার</div>
+                    <div class="text-base font-black font-mono text-slate-900"><?php echo $totalOrders; ?> টি</div>
+                    <div class="text-[11px] text-slate-600">৳ <?php echo number_format($totalCod, 0); ?> ভ্যালু</div>
                 </div>
-                <div class="bg-white/5 border border-white/10 rounded-xl p-2.5 text-center">
-                    <div class="text-[10px] text-orange-300 font-bold uppercase">পাঠাও ডিসপ্যাচ</div>
-                    <div class="text-base font-black font-mono text-amber-300"><?php echo $dispOrders; ?> টি</div>
-                    <div class="text-[11px] text-slate-300">৳ <?php echo number_format($dispCod, 0); ?> COD</div>
+                <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-center">
+                    <div class="text-[10px] text-amber-800 font-bold uppercase">পাঠাও ডিসপ্যাচ</div>
+                    <div class="text-base font-black font-mono text-amber-700"><?php echo $dispOrders; ?> টি</div>
+                    <div class="text-[11px] text-slate-600">৳ <?php echo number_format($dispCod, 0); ?> COD</div>
                 </div>
-                <div class="bg-white/5 border border-white/10 rounded-xl p-2.5 text-center">
-                    <div class="text-[10px] text-orange-300 font-bold uppercase">ফানেল ROAS</div>
-                    <div class="text-base font-black font-mono text-emerald-400"><?php echo $diaperRoas; ?>x</div>
-                    <div class="text-[11px] text-orange-300 font-semibold">৳<?php echo number_format($cpa, 0); ?>/অর্ডার</div>
+                <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 text-center">
+                    <div class="text-[10px] text-emerald-700 font-bold uppercase">ফানেল ROAS</div>
+                    <div class="text-base font-black font-mono text-emerald-700"><?php echo $diaperRoas; ?>x</div>
+                    <div class="text-[11px] text-orange-600 font-semibold">৳<?php echo number_format($cpa, 0); ?>/অর্ডার</div>
                 </div>
             </div>
         </div>
@@ -66,9 +66,9 @@ $cpa = $totalOrders > 0 ? round($diaperBdt / $totalOrders, 2) : 0;
             </h4>
             <p class="text-xs text-slate-500">ঢাকা আটিপাড়া হাব (Store ID: 88737) থেকে ডিসপ্যাচ হওয়া ডায়াপার পার্সেলসমূহ</p>
         </div>
-        <div class="flex items-center gap-2">
-            <a href="https://ayanbrand.com/stickers_ayan_9_orders_08nov.html" target="_blank" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition shadow-sm inline-flex items-center gap-1.5">
-                <i class="fa-solid fa-print text-amber-400"></i> ৯টি পার্সেল স্টিকার প্রিন্ট
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="https://ayanbrand.com/stickers_ayan_9_orders_08nov.html" target="_blank" class="bg-orange-50 hover:bg-orange-100 text-orange-800 border border-orange-200 text-xs font-bold px-3 py-1.5 rounded-lg transition shadow-sm inline-flex items-center gap-1.5">
+                <i class="fa-solid fa-print text-orange-600"></i> ৯টি পার্সেল স্টিকার প্রিন্ট
             </a>
             <a href="courier_entry.php" class="bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition shadow-sm inline-flex items-center gap-1.5">
                 <i class="fa-solid fa-plus"></i> নতুন পার্সেল

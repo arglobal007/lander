@@ -24,8 +24,11 @@ if ($empTenantId > 0) {
 }
 
 if ($search !== '') {
-    $where[] = "(p.name LIKE :q OR p.sku LIKE :q OR p.description LIKE :q)";
-    $params['q'] = '%' . $search . '%';
+    $where[] = "(p.name LIKE :q1 OR p.sku LIKE :q2 OR p.description LIKE :q3)";
+    $likeVal = '%' . $search . '%';
+    $params['q1'] = $likeVal;
+    $params['q2'] = $likeVal;
+    $params['q3'] = $likeVal;
 }
 
 if ($statusFilter === 'in_stock') {

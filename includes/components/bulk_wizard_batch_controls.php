@@ -10,7 +10,7 @@ declare(strict_types=1);
 ?>
 <!-- 2. Primary Toolbar (5-Column Air Global BD Mini + Multi-Store Hub Standard) -->
 <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs space-y-3">
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3">
         <!-- 1. Select Employee -->
         <div>
             <label for="batchEmployee" class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
@@ -31,10 +31,10 @@ declare(strict_types=1);
                 <label for="fbPageSearchInput" class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase truncate">
                     <i class="fa-solid fa-bullhorn text-blue-600 mr-1"></i> Channel / Page <span class="text-rose-500">*</span>
                 </label>
-                <div class="flex items-center gap-1">
-                    <button type="button" id="btnChannelPage" onclick="window.setOrderChannel('page')" class="px-1.5 py-0.5 rounded text-[10px] font-black bg-blue-600 text-white shadow-2xs transition" title="ফেসবুক পেজ অ্যাড ক্যাম্পেইন">পেজ</button>
-                    <button type="button" id="btnChannelRecall" onclick="window.setOrderChannel('recall')" class="px-1.5 py-0.5 rounded text-[10px] font-black bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-emerald-100 hover:text-emerald-700 transition" title="মার্কেটিং খরচবিহীন রিকল বা ফ্রি কল অর্ডার">📞 ফ্রি রিকল</button>
-                    <button type="button" id="btnOpenDemoPageModal" onclick="window.openDemoPageModal?.()" class="text-[10px] font-bold text-blue-600 hover:text-blue-800 bg-blue-50 dark:bg-blue-950/40 px-1 py-0.5 rounded border border-blue-200 dark:border-blue-800 transition" title="নতুন ডেমো পেজ">+</button>
+                <div class="flex items-center gap-1 shrink-0">
+                    <button type="button" id="btnChannelPage" onclick="window.setOrderChannel('page')" class="px-1.5 py-0.5 rounded text-[10px] font-black bg-blue-600 text-white shadow-2xs transition whitespace-nowrap cursor-pointer" title="ফেসবুক পেজ অ্যাড ক্যাম্পেইন">পেজ</button>
+                    <button type="button" id="btnChannelRecall" onclick="window.setOrderChannel('recall')" class="px-1.5 py-0.5 rounded text-[10px] font-black bg-slate-100 text-slate-600 hover:bg-emerald-100 hover:text-emerald-700 transition whitespace-nowrap cursor-pointer" title="মার্কেটিং খরচবিহীন রিকল বা ফ্রি কল অর্ডার">📞 ফ্রি রিকল</button>
+                    <button type="button" id="btnOpenDemoPageModal" onclick="window.openDemoPageModal?.()" class="text-[10px] font-bold text-blue-600 hover:text-blue-800 bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200 transition cursor-pointer" title="নতুন ডেমো পেজ">+</button>
                 </div>
             </div>
             <input type="hidden" id="batchOrderChannel" value="page">
@@ -64,9 +64,10 @@ declare(strict_types=1);
             <label for="batchCourierProvider" class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
                 <i class="fa-solid fa-truck-fast text-blue-600 mr-1"></i> Courier <span class="text-rose-500">*</span>
             </label>
+            <?php $isBulkPathaoDefault = ((int)($activeTenantId ?? 1) !== 6); ?>
             <select id="batchCourierProvider" onchange="window.handleCourierChange?.(this.value)" aria-label="কুরিয়ার পার্টনার" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 focus:border-orange-500 focus:bg-white focus:outline-none">
-                <option value="steadfast" <?= ((int)($activeTenantId ?? 1) !== 2) ? 'selected' : '' ?>>Steadfast Courier</option>
-                <option value="pathao" <?= ((int)($activeTenantId ?? 1) === 2) ? 'selected' : '' ?>>Pathao Courier</option>
+                <?php if (!$isBulkPathaoDefault): ?><option value="steadfast" selected>Steadfast Courier</option><?php endif; ?>
+                <option value="pathao" <?= $isBulkPathaoDefault ? 'selected' : '' ?>>Pathao Courier</option>
             </select>
         </div>
 
@@ -94,6 +95,25 @@ declare(strict_types=1);
                     </option>
                 <?php endforeach; endif; ?>
             </select>
+            <?php
+                $isSingleLockedStore = (count($branches) === 1 && !empty($branches[0]['pathao_store_id']));
+                if (!$isSingleLockedStore):
+                    require_once __DIR__ . '/../services/pathao_store_catalog_helper.php';
+                    $bulkPathaoStores = PathaoStoreCatalogHelper::getActiveStores((int)($activeTenantId ?? 1));
+            ?>
+            <?php if (!empty($bulkPathaoStores)): ?>
+                <select id="batchPathaoStore" onchange="localStorage.setItem('kb_bulk_default_pathao_store', this.value)" aria-label="ডিফল্ট Pathao স্টোর" class="mt-1.5 w-full rounded-xl border border-rose-200 bg-rose-50/50 px-2.5 py-1.5 text-[11px] font-bold text-rose-900 focus:border-rose-500 focus:outline-none" title="ব্যাচের ডিফল্ট Pathao স্টোর (মনে রাখবে)">
+                    <option value="0">🛵 ব্রাঞ্চের ডিফল্ট Pathao স্টোর</option>
+                    <?php foreach ($bulkPathaoStores as $bps): $bpsId = (int)$bps['store_id']; ?>
+                        <option value="<?= $bpsId ?>" <?= !empty($bps['is_default_store']) ? 'selected' : '' ?>>
+                            📍 <?= htmlspecialchars($bps['store_name']) ?> (#<?= $bpsId ?>)
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+                <script>document.addEventListener('DOMContentLoaded', () => { const s = document.getElementById('batchPathaoStore'), v = localStorage.getItem('kb_bulk_default_pathao_store'); if (s && v && s.querySelector('option[value="' + v + '"]')) s.value = v; });</script>
+            <?php endif; else: ?>
+                <input type="hidden" id="batchPathaoStore" value="<?= (int)$branches[0]['pathao_store_id'] ?>">
+            <?php endif; ?>
         </div>
 
         <!-- 5. Order Date -->

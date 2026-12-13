@@ -165,6 +165,30 @@ $allDistricts = !empty($allDistrictsThanas) ? array_keys($allDistrictsThanas) : 
                 </div>
             </div>
 
+            <!-- Pathao Pickup Store Selector (Default Pin + Per-Order Switch) -->
+            <?php
+                require_once __DIR__ . '/../../../includes/services/pathao_store_catalog_helper.php';
+                $moPathaoStores = PathaoStoreCatalogHelper::getActiveStores((int)($empTenantId ?? 1));
+                $moEmpDefaultStore = (int)($employee['pathao_store_id'] ?? 0);
+            ?>
+            <div class="bg-rose-50/60 dark:bg-rose-950/20 border border-rose-200/80 dark:border-rose-900 rounded-xl p-2.5 flex flex-col sm:flex-row sm:items-center gap-2.5">
+                <label for="moPathaoStore" class="text-xs font-extrabold text-rose-900 dark:text-rose-200 flex items-center gap-1.5 shrink-0">
+                    <i class="fa-solid fa-motorcycle text-rose-600"></i> Pathao পিকআপ স্টোর:
+                </label>
+                <select id="moPathaoStore" name="courier_store_id" class="flex-1 min-w-0 px-3 py-1.5 border border-rose-300 dark:border-rose-800 rounded-lg bg-white dark:bg-slate-800 text-xs font-bold text-slate-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-rose-400">
+                    <option value="0">-- শাখার ডিফল্ট স্টোর --</option>
+                    <?php foreach ($moPathaoStores as $ps): $psid = (int)$ps['store_id']; ?>
+                        <option value="<?= $psid ?>" <?= ($moEmpDefaultStore === $psid || ($moEmpDefaultStore <= 0 && !empty($ps['is_default_store']))) ? 'selected' : '' ?>>
+                            <?= htmlspecialchars($ps['store_name']) ?> (#<?= $psid ?>)<?= !empty($ps['is_default_store']) ? ' ★' : '' ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+                <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-rose-800 dark:text-rose-300 shrink-0 cursor-pointer select-none">
+                    <input type="checkbox" id="moPinPathaoStore" checked class="rounded border-rose-300 text-rose-600 focus:ring-rose-500">
+                    <span>ডিফল্ট পিন রাখুন</span>
+                </label>
+            </div>
+
             <!-- Product Items Section -->
             <div class="bg-amber-50/50 dark:bg-slate-800/60 border border-amber-200/80 dark:border-slate-700 rounded-xl p-3 space-y-2.5">
                 <div class="flex items-center justify-between">

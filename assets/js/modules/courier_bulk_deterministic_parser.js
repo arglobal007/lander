@@ -251,11 +251,10 @@
             if (thana) thana = thana.split(/[:;,।|]|\d{5,}/)[0].trim().replace(/^(?:thana|থানা|upazila|উপজেলা)\s*[:：=-]*/i, '').trim() || 'সদর';
             district_en = g.district_en || ''; thana_en = g.thana_en || 'Sadar';
         }
-        if (/mathbaria|মঠবাড়িয়া|মঠবাড়ীয়া/i.test(original)) { district = 'পিরোজপুর'; district_en = 'Pirojpur'; thana = 'মঠবাড়িয়া'; thana_en = 'Mathbaria'; }
-        else if (/(?:^|[^\u0980-\u09FFa-zA-Z])(?:মিরপুর|mirpur)(?:[^\u0980-\u09FFa-zA-Z]|$)/i.test(original)) { district = 'ঢাকা'; district_en = 'Dhaka'; thana = 'মিরপুর'; thana_en = 'Mirpur'; }
+        if (/mathbaria|মঠবাড়িয়া|মঠবাড়ীয়া/i.test(original) && !/পটুয়াখালী|পটুয়াখালী|patuakhali/i.test(original)) { district = 'পিরোজপুর'; district_en = 'Pirojpur'; thana = 'মঠবাড়িয়া'; thana_en = 'Mathbaria'; }
+        else if (!/কুষ্টিয়া|কুষ্টিয়া|kushtia/i.test(original) && /(?:^|[^\u0980-\u09FFa-zA-Z])(?:মিরপুর|mirpur)(?:[^\u0980-\u09FFa-zA-Z]|$)/i.test(original)) { district = 'ঢাকা'; district_en = 'Dhaka'; thana = 'মিরপুর'; thana_en = 'Mirpur'; }
         if (!district) {
-            if (/ঢাকা|dhaka|মিরপুর|mirpur|উত্তরা|uttara|ধানমন্ডি|dhanmondi|গুলশান|gulshan|বনানী|banani|মোহাম্মদপুর|যাত্রাবাড়ী|বাড্ডা|খিলগাঁও|রামপুরা|তেজগাঁও|পল্টন|মতিঝিল|লালবাগ|কামরাঙ্গীরচর|শ্যামপুর|ডেমরা|তুরাগ|খিলক্ষেত|ক্যান্টনমেন্ট|শাহবাগ|নিউমার্কেট|হাজারীবাগ|কলাবাগান|সবুজবাগ|গেন্ডারিয়া|ওয়ারী|চকবাজার|বংশাল|কদমতলী|ভাষানটেক|দারুসসালাম|রূপনগর|পল্লবী|কাফরুল|আদাবর|ভাটারা|হাতিরঝিল|সাভার|কেরানীগঞ্জ|আশুলিয়া|টঙ্গী|গাজীপুর|নারায়ণগঞ্জ/i.test(original)) { district = 'ঢাকা'; district_en = 'Dhaka'; }
-            else if (address && address.length >= 8) { district = 'ঢাকা'; district_en = 'Dhaka'; thana = thana || 'সদর'; }
+            if (/ঢাকা|dhaka|মিরপুর|mirpur|উত্তরা|uttara|ধানমন্ডি|dhanmondi|গুলশান|gulshan|বনানী|banani|মোহাম্মদপুর|যাত্রাবাড়ী|বাড্ডা|খিলগাঁও|রামপুরা|তেজগাঁও|পল্টন|মতিঝিল|লালবাগ|কামরাঙ্গীরচর|শ্যামপুর|ডেমরা|তুরাগ|খিলক্ষেত|ক্যান্টনমেন্ট|শাহবাগ|নিউমার্কেট|হাজারীবাগ|কলাবাগান|সবুজবাগ|গেন্ডারিয়া|ওয়ারী|চকবাজার|বংশাল|কদমতলী|ভাষানটেক|দারুসসালাম|রূপনগর|পল্লবী|কাফরুল|আদাবর|ভাটারা|হাতিরঝিল|সাভার|কেরানীগঞ্জ|আশুলিয়া|টঙ্গী|গাজীপুর|নারায়ণগঞ্জ/i.test(original) && !/কুষ্টিয়া|কুষ্টিয়া|kushtia/i.test(original)) { district = 'ঢাকা'; district_en = 'Dhaka'; }
         }
         if (/(?:button|baton|batton|bottom|botom|botton|বাটন|বটম|বাটম|বোতাম|dgl|dlg|double\s*leakage)/i.test(original) && !product) product = 'বাটন ডায়াপার';
         if (/(?:dgl|dlg|double\s*leakage)/i.test(original) && !noteParts.some(n => /dgl/i.test(n))) noteParts.push('DGL');

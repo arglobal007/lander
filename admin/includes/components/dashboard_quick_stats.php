@@ -33,15 +33,34 @@ declare(strict_types=1);
         </div>
     </div>
 
-    <div class="pt-4 border-t border-slate-100">
-        <div class="bg-gradient-to-r from-orange-50 to-amber-50 rounded-xl p-3 border border-orange-200/60 flex items-center justify-between">
-            <div class="flex items-center gap-2">
-                <div class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></div>
-                <span class="text-xs font-bold text-slate-800">সিস্টেম স্ট্যাটাস</span>
+    <?php
+        $roots = $systemVitals['roots'] ?? [];
+        $healthyCount = (int)($systemVitals['healthy_count'] ?? 0);
+        $totalRoots = (int)($systemVitals['total_roots'] ?? 4);
+        $allRootsOk = ($totalRoots > 0 && $healthyCount === $totalRoots);
+    ?>
+    <div class="pt-4 border-t border-slate-100 space-y-2.5">
+        <div class="bg-gradient-to-r <?= $allRootsOk ? 'from-emerald-50 to-teal-50 border-emerald-200/70' : 'from-orange-50 to-amber-50 border-orange-200/70' ?> rounded-xl px-2.5 py-2 border flex items-center justify-between gap-1.5">
+            <div class="flex items-center gap-1.5 min-w-0">
+                <div class="w-2 h-2 rounded-full <?= $allRootsOk ? 'bg-emerald-500' : 'bg-amber-500' ?> animate-pulse shrink-0"></div>
+                <span class="text-[11px] font-bold text-slate-800 whitespace-nowrap">সিস্টেম শিকড় স্বাস্থ্য</span>
             </div>
-            <span class="text-[11px] font-black text-emerald-700 bg-emerald-100/80 px-2 py-0.5 rounded-full">
-                সচল (Operational)
+            <span class="text-[10px] font-black <?= $allRootsOk ? 'text-emerald-700 bg-emerald-100/80' : 'text-amber-800 bg-amber-100/90' ?> px-1.5 py-0.5 rounded-full shrink-0 whitespace-nowrap">
+                <?= $allRootsOk ? "সব সচল ({$healthyCount}/{$totalRoots})" : "সতর্কতা ({$healthyCount}/{$totalRoots})" ?>
             </span>
         </div>
+        <?php if (!empty($roots)): ?>
+        <div class="grid grid-cols-2 gap-1.5">
+            <?php foreach ($roots as $root): ?>
+                <div class="px-2 py-1.5 rounded-lg border <?= !empty($root['ok']) ? 'bg-slate-50 border-slate-200/70' : 'bg-rose-50 border-rose-200' ?>" title="<?= htmlspecialchars((string)($root['detail'] ?? '')) ?>">
+                    <div class="flex items-center justify-between gap-1">
+                        <span class="text-[10px] font-black text-slate-700"><?= htmlspecialchars((string)$root['label']) ?></span>
+                        <span class="text-[10px] font-bold <?= !empty($root['ok']) ? 'text-emerald-700' : 'text-rose-700' ?>"><?= htmlspecialchars((string)$root['status']) ?></span>
+                    </div>
+                    <p class="text-[9px] text-slate-500 leading-tight mt-0.5 break-words"><?= htmlspecialchars((string)($root['detail'] ?? '')) ?></p>
+                </div>
+            <?php endforeach; ?>
+        </div>
+        <?php endif; ?>
     </div>
 </div>

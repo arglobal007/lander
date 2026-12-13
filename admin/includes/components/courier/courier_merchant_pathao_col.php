@@ -20,14 +20,14 @@ $hubId = (int)($ptSnapshot['hub_id'] ?? 67);
 <div class="space-y-6" id="colPathao">
     <!-- Top Store Switcher Bar -->
     <div class="bg-white p-4 rounded-2xl border border-gray-200/90 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-red-50 text-[#EA0029] flex items-center justify-center text-lg font-black shrink-0 border border-red-100 shadow-2xs">
+        <div class="flex items-center gap-3 min-w-0 flex-1">
+            <div class="w-10 h-10 rounded-xl bg-red-50 text-rose-600 flex items-center justify-center text-lg font-black shrink-0 border border-red-100 shadow-2xs">
                 <i class="fa-solid fa-store"></i>
             </div>
-            <div>
-                <div class="flex items-center gap-2">
+            <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-2">
                     <span class="text-xs font-bold text-gray-500">Active Store:</span>
-                    <select id="ptStoreSelect" name="pickup_store" aria-label="পিকআপ স্টোর" onchange="MerchantPanel.onStoreChange(this.value)" class="bg-gray-50 font-black text-xs py-1 px-2.5 rounded-lg border border-gray-200 text-gray-900 focus:outline-hidden focus:bg-white focus:border-[#EA0029] transition cursor-pointer">
+                    <select id="ptStoreSelect" name="pickup_store" aria-label="পিকআপ স্টোর" onchange="MerchantPanel.onStoreChange(this.value)" class="w-full sm:w-auto max-w-full bg-gray-50 font-black text-xs py-1 px-2.5 rounded-lg border border-gray-200 text-gray-900 focus:outline-hidden focus:bg-white focus:border-rose-500 transition cursor-pointer">
                         <?php if (!empty($ptStores)): ?>
                             <?php foreach ($ptStores as $st): ?>
                                 <option value="<?= htmlspecialchars((string)($st['store_id'] ?? '')) ?>" <?= (string)($st['store_id'] ?? '') === $activeStoreId ? 'selected' : '' ?>>
@@ -58,19 +58,30 @@ $hubId = (int)($ptSnapshot['hub_id'] ?? 67);
         </div>
     </div>
 
-    <!-- Main Two-Column Layout (Matching official merchant.pathao.com/courier/dashboard) -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <!-- Left Column: Order Insight Donut + COD Earnings + Deliveries List (8 cols) -->
-        <div class="lg:col-span-8 space-y-6">
-            <?php include __DIR__ . '/pathao_pending_actions.php'; ?>
-            <?php include __DIR__ . '/pathao_donut_insight.php'; ?>
-            <?php include __DIR__ . '/pathao_cod_earnings.php'; ?>
-            <?php include __DIR__ . '/pathao_deliveries_table.php'; ?>
-        </div>
+    <!-- Main Pathao Merchant Sub-Nav + Full-Width Workspace -->
+    <div class="space-y-5">
+        <?php include __DIR__ . '/pathao_merchant_sidebar.php'; ?>
 
-        <!-- Right Column: Pick-up summary + Promo Banners + Agent Messages (4 cols) -->
-        <div class="lg:col-span-4 space-y-6">
-            <?php include __DIR__ . '/pathao_right_widgets.php'; ?>
+        <div class="w-full space-y-6">
+            <div id="ptSecDashboard" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Left Column: Pending Actions + Order Insight Donut + COD Earnings (8 cols) -->
+                <div class="lg:col-span-8 space-y-6">
+                    <?php include __DIR__ . '/pathao_pending_actions.php'; ?>
+                    <?php include __DIR__ . '/pathao_donut_insight.php'; ?>
+                    <?php include __DIR__ . '/pathao_cod_earnings.php'; ?>
+                </div>
+
+                <!-- Right Column: Pick-up summary + Auto-sync Widgets (4 cols) -->
+                <div class="lg:col-span-4 space-y-6">
+                    <?php include __DIR__ . '/pathao_right_widgets.php'; ?>
+                </div>
+            </div>
+
+            <div id="ptSecDeliveries">
+                <?php include __DIR__ . '/pathao_deliveries_table.php'; ?>
+            </div>
+
+            <?php include __DIR__ . '/pathao_parity_panels.php'; ?>
         </div>
     </div>
 

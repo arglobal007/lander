@@ -21,7 +21,7 @@
             var totalOrdersNeeded = Math.ceil(goal / netProfitPerOrder);
             var dailyOrdersNeeded = Math.ceil(totalOrdersNeeded / 30);
             var dailyAdBudgetBdt = Math.round(dailyOrdersNeeded * cpa);
-            var dailyAdBudgetUsd = (dailyAdBudgetBdt / 125).toFixed(1);
+            var dailyAdBudgetUsd = (dailyAdBudgetBdt / 135).toFixed(1);
             var rotationStockCapital = Math.round((totalOrdersNeeded / 2) * buyPrice);
             var totalRevenue = Math.round(totalOrdersNeeded * sellPrice);
 

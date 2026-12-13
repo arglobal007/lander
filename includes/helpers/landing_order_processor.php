@@ -129,8 +129,25 @@ class LandingOrderProcessor
                 $tenantId = $assignment['tenant_id'];
                 $assignedEmployeeId = $assignment['assigned_employee_id'];
 
-                // 48-Hour Smart Duplicate & Add-on Shield (FAANG Resilient Engine)
+                // 72-Hour Strict Same-Number / Same-IP / Same-Device Cooldown for Tenant 3 (JS Kids Mart Only)
                 require_once __DIR__ . '/../services/order_submission_guard.php';
+                if ((int)$tenantId === 3) {
+                    $existing72h = OrderSubmissionGuard::findAnyRecentOrderForCooldown($pdo, 3, $phoneDigits, $clientIp, $deviceFp, 259200);
+                    if ($existing72h !== null) {
+                        $t3Settings = function_exists('baby_katha_general_settings') ? baby_katha_general_settings(3) : [];
+                        $waPhone = !empty($t3Settings['support_whatsapp']) ? (string)$t3Settings['support_whatsapp'] : (!empty($t3Settings['support_phone']) ? (string)$t3Settings['support_phone'] : '01344054883');
+                        $waDisplay = preg_replace('/[^0-9]/', '', $waPhone) ?: '01344054883';
+                        $errors['phone'] = "আপনার এই ডিভাইস বা নাম্বার থেকে ইতিমধ্যে একটি অর্ডার (#{$existing72h['order_number']}) রয়েছে। আপনার যেকোনো বিষয় সম্পর্কে জানতে বা নতুন অর্ডার করতে হলে অনুগ্রহ করে এই নাম্বারে কল বা হোয়াটসঅ্যাপ করুন: {$waDisplay}";
+                        $_SESSION['checkout_whatsapp_notice'] = ['phone' => $waDisplay, 'order_number' => (string)$existing72h['order_number']];
+                        $_SESSION['checkout_errors'] = $errors;
+                        $_SESSION['checkout_old_input'] = $oldInput;
+                        $_SESSION['checkout_old_quantities'] = array_map('intval', $submittedQuantities ?? []);
+                        lander_redirect(($_SERVER['REQUEST_URI'] ?? '') . '#order-form');
+                        exit;
+                    }
+                }
+
+                // 48-Hour Smart Duplicate & Add-on Shield (FAANG Resilient Engine)
                 $recentDuplicate = OrderSubmissionGuard::findRecentDuplicate(
                     $pdo,
                     $tenantId,

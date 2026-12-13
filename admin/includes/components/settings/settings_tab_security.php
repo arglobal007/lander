@@ -14,8 +14,8 @@ $isSecurityPanelActive = $activeTab === 'security';
          data-settings-panel="security"
          aria-hidden="<?php echo $isSecurityPanelActive ? 'false' : 'true'; ?>">
     <?php render_feedback($messages['security']); ?>
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div class="settings-card space-y-5 lg:col-span-1">
+    <div class="grid grid-cols-1 2xl:grid-cols-3 gap-6">
+        <div class="settings-card space-y-5 2xl:col-span-1">
             <div>
                 <p class="text-[10px] font-bold uppercase tracking-[0.3em] text-orange-500">Security</p>
                 <h2 class="text-lg sm:text-xl font-bold text-slate-900">Password Policy</h2>
@@ -35,7 +35,7 @@ $isSecurityPanelActive = $activeTab === 'security';
                 <button type="submit" class="w-full <?php echo $primaryButtonClasses; ?> justify-center">Update Policy</button>
             </form>
         </div>
-        <div class="settings-card lg:col-span-2 space-y-4">
+        <div class="settings-card 2xl:col-span-2 space-y-4">
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-[10px] font-bold uppercase tracking-[0.3em] text-orange-500">Audit Trail</p>
@@ -43,28 +43,28 @@ $isSecurityPanelActive = $activeTab === 'security';
                     <p class="text-sm text-slate-500">Showing the latest <?php echo count($activityLogs); ?> security-relevant actions.</p>
                 </div>
             </div>
-            <div class="overflow-hidden border border-slate-200 rounded-2xl">
-                <table class="min-w-full divide-y divide-slate-200">
-                    <thead class="bg-slate-50 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide">
+            <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+                <table class="w-full divide-y divide-slate-200 text-xs">
+                    <thead class="bg-slate-50 text-left text-[10.5px] font-semibold text-slate-500 uppercase tracking-wide">
                         <tr>
-                            <th class="px-4 py-3">User</th>
-                            <th class="px-4 py-3">Action</th>
-                            <th class="px-4 py-3">IP Address</th>
-                            <th class="px-4 py-3">Timestamp</th>
+                            <th class="px-2 py-2">User</th>
+                            <th class="px-2 py-2">Action</th>
+                            <th class="px-2 py-2">IP</th>
+                            <th class="px-2 py-2">Time</th>
                         </tr>
                     </thead>
                     <tbody class="bg-white divide-y divide-slate-100">
                         <?php if ($activityLogs === []): ?>
                             <tr>
-                                <td colspan="4" class="px-4 py-5 text-center text-slate-500 text-sm">No activity recorded yet.</td>
+                                <td colspan="4" class="px-2 py-5 text-center text-slate-500 text-sm">No activity recorded yet.</td>
                             </tr>
                         <?php else: ?>
                             <?php foreach ($activityLogs as $log): ?>
                                 <tr>
-                                    <td class="px-4 py-4 text-sm font-semibold text-slate-900"><?php echo htmlspecialchars($log['actor_name']); ?></td>
-                                    <td class="px-4 py-4 text-sm text-slate-600"><?php echo htmlspecialchars($log['action']); ?></td>
-                                    <td class="px-4 py-4 text-sm text-slate-500"><?php echo htmlspecialchars($log['ip_address']); ?></td>
-                                    <td class="px-4 py-4 text-sm text-slate-500"><?php echo $log['created_at'] ? date('M j, Y g:i A', strtotime($log['created_at'])) : 'N/A'; ?></td>
+                                    <td class="px-2 py-2.5 text-[11px] font-semibold text-slate-900 truncate" style="max-width: 75px;" title="<?php echo htmlspecialchars($log['actor_name']); ?>"><?php echo htmlspecialchars($log['actor_name']); ?></td>
+                                    <td class="px-2 py-2.5 text-[11px] text-slate-600 break-words" style="max-width: 110px;"><?php echo htmlspecialchars($log['action']); ?></td>
+                                    <td class="px-2 py-2.5 text-[10.5px] font-mono text-slate-500 truncate" style="max-width: 85px;" title="<?php echo htmlspecialchars($log['ip_address']); ?>"><?php echo htmlspecialchars($log['ip_address']); ?></td>
+                                    <td class="px-2 py-2.5 text-[10.5px] text-slate-500" style="max-width: 85px;"><?php echo $log['created_at'] ? date('M j, g:i A', strtotime($log['created_at'])) : 'N/A'; ?></td>
                                 </tr>
                             <?php endforeach; ?>
                         <?php endif; ?>

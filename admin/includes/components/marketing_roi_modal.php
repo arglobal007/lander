@@ -112,11 +112,11 @@ declare(strict_types=1);
                     </div>
                     <div>
                         <label for="spend-exchange-rate" class="block font-bold text-slate-600 mb-1">রেট (৳ Rate)</label>
-                        <input type="number" step="0.01" id="spend-exchange-rate" name="spend_exchange_rate" aria-label="ডলার রেট" value="123.00" oninput="MarketingRoi.calcFromUsd()" class="w-full rounded-xl border border-slate-300 p-2 font-bold text-slate-700 text-sm">
+                        <input type="number" step="0.01" id="spend-exchange-rate" name="spend_exchange_rate" aria-label="ডলার রেট" value="<?= number_format(defined('DEFAULT_USD_BDT_RATE') ? DEFAULT_USD_BDT_RATE : 135.00, 2, '.', '') ?>" oninput="MarketingRoi.calcFromUsd()" class="w-full rounded-xl border border-slate-300 p-2 font-bold text-slate-700 text-sm">
                     </div>
                     <div>
                         <label for="spend-amount-bdt" class="block font-bold text-emerald-700 mb-1">মোট টাকা (৳ BDT)</label>
-                        <input type="number" step="0.01" id="spend-amount-bdt" name="spend_amount_bdt" aria-label="মোট টাকা" oninput="MarketingRoi.calcFromBdt()" placeholder="1230" class="w-full rounded-xl border border-emerald-300 p-2 font-black text-emerald-800 text-sm">
+                        <input type="number" step="0.01" id="spend-amount-bdt" name="spend_amount_bdt" aria-label="মোট টাকা" oninput="MarketingRoi.calcFromBdt()" placeholder="1350" class="w-full rounded-xl border border-emerald-300 p-2 font-black text-emerald-800 text-sm">
                     </div>
                 </div>
             </div>

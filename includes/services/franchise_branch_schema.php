@@ -81,17 +81,13 @@ class FranchiseBranchSchema
                 $pdo->exec("ALTER TABLE `orders` ADD COLUMN `courier_store_id` INT NULL DEFAULT NULL AFTER `branch_id`, ADD INDEX `idx_orders_courier_store` (`courier_store_id`)");
             }
 
-            // 5. Anchor authentic Pathao Merchant stores for both Master (1) & Misty Rani Shop (2)
+            // 5. Anchor authentic Pathao Merchant stores for Master (1); Tenant 2 uses its primary branches (5, 6, 71, 72)
             $pdo->exec("INSERT INTO `business_branches` (`id`, `tenant_id`, `branch_code`, `branch_name`, `city_id`, `zone_id`, `hub_id`, `pathao_store_id`, `address`, `steadfast_address`, `is_active`)
                         VALUES 
                         (1, 1, 'jashore', 'Misty Rani Shop(Jashore)', 19, 600, 67, 258728, 'বাঘারপাড়া, যশোর', 'Jashore, Bagherpara, Khajura Bazar theke 4 km vitore Bondobila Bazar', 1),
                         (2, 1, 'dhaka', 'MISTY RANI SHOP(DHAKA)', 1, 12, 2, 245334, 'উত্তরখান, কুড়িপাড়া, ঢাকা', 'Dhaka, Uttarkhan, Kuripara', 1),
                         (65, 1, 'store_499113', 'কোঠুরাকান্দি ব্রাঞ্চ', 1, 14, 2, 499113, 'উত্তরখান, আটিপাড়া, ঢাকা', 'DHAKA,UTTORKHAN,ATIPARA', 1),
-                        (66, 1, 'store_243848', 'Shadipur Branch', 19, 115, 67, 243848, 'উত্তরখান, আটিপাড়া, ঢাকা', 'dhaka uttorkhan atipara', 1),
-                        (75, 2, 'jashore', 'Misty Rani Shop(Jashore)', 19, 600, 67, 258728, 'বাঘারপাড়া, যশোর', 'Jashore, Bagherpara, Khajura Bazar theke 4 km vitore Bondobila Bazar', 1),
-                        (76, 2, 'dhaka', 'MISTY RANI SHOP(DHAKA)', 1, 12, 2, 245334, 'উত্তরখান, কুড়িপাড়া, ঢাকা', 'Dhaka, Uttarkhan, Kuripara', 1),
-                        (74, 2, 'store_499113', 'কোঠুরাকান্দি ব্রাঞ্চ', 1, 14, 2, 499113, 'উত্তরখান, আটিপাড়া, ঢাকা', 'DHAKA,UTTORKHAN,ATIPARA', 1),
-                        (77, 2, 'store_243848', 'Shadipur Branch', 19, 115, 67, 243848, 'উত্তরখান, আটিপাড়া, ঢাকা', 'dhaka uttorkhan atipara', 1)
+                        (66, 1, 'store_243848', 'Shadipur Branch', 19, 115, 67, 243848, 'উত্তরখান, আটিপাড়া, ঢাকা', 'dhaka uttorkhan atipara', 1)
                         ON DUPLICATE KEY UPDATE 
                         `pathao_store_id` = VALUES(`pathao_store_id`),
                         `branch_name` = VALUES(`branch_name`),

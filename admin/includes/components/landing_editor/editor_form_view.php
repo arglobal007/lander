@@ -23,14 +23,14 @@
 
     <div class="bg-white p-6 rounded-xl shadow-md space-y-6">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div>
-                <div class="flex items-center justify-between">
+            <div class="min-w-0">
+                <div class="flex items-center justify-between gap-1 flex-wrap">
                     <label for="filename" class="block text-sm font-medium text-gray-700">File Name (স্লাগ / ফাইলের নাম)</label>
-                    <span class="text-xs bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full font-medium">✏️ যেকোনো সময় এডিটযোগ্য</span>
+                    <span class="text-[11px] bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full font-medium">✏️ এডিটযোগ্য</span>
                 </div>
-                <div class="mt-1 flex items-center gap-1.5">
-                    <input type="text" name="filename" id="filename" value="<?= htmlspecialchars($fileName) ?>" placeholder="e.g., baby-pillow-offer.php" class="block flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:ring-indigo-500 focus:border-indigo-500 font-mono" required>
-                    <button type="button" id="quick-rename-btn" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition active:scale-95 cursor-pointer" title="সরাসরি নাম পরিবর্তন ও সেভ">
+                <div class="mt-1 flex items-center gap-1.5 min-w-0">
+                    <input type="text" name="filename" id="filename" value="<?= htmlspecialchars($fileName) ?>" placeholder="e.g., baby-pillow-offer.php" class="block flex-1 min-w-0 rounded-lg border border-gray-300 px-2.5 py-2 text-sm shadow-sm focus:ring-indigo-500 focus:border-indigo-500 font-mono" required>
+                    <button type="button" id="quick-rename-btn" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition active:scale-95 cursor-pointer whitespace-nowrap" title="সরাসরি নাম পরিবর্তন ও সেভ">
                         <i class="fa-solid fa-bolt"></i> <span>রিনেম ও সেভ</span>
                     </button>
                 </div>

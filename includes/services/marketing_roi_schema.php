@@ -20,7 +20,7 @@ class MarketingRoiSchema
             $pdo->exec("CREATE TABLE IF NOT EXISTS ad_spend_entries (
                 id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, tenant_id INT UNSIGNED NOT NULL DEFAULT 1, spend_date DATE NOT NULL,
                 campaign_name VARCHAR(150) NOT NULL DEFAULT 'Facebook Ads', platform VARCHAR(50) NOT NULL DEFAULT 'facebook',
-                amount DECIMAL(10,2) NOT NULL DEFAULT 0.00, amount_usd DECIMAL(10,2) NOT NULL DEFAULT 0.00, exchange_rate DECIMAL(10,2) NOT NULL DEFAULT 123.00,
+                amount DECIMAL(10,2) NOT NULL DEFAULT 0.00, amount_usd DECIMAL(10,2) NOT NULL DEFAULT 0.00, exchange_rate DECIMAL(10,2) NOT NULL DEFAULT 135.00,
                 currency VARCHAR(10) NOT NULL DEFAULT 'BDT', landing_page_id INT UNSIGNED DEFAULT NULL, employee_id INT UNSIGNED DEFAULT NULL,
                 channel_type VARCHAR(50) NOT NULL DEFAULT 'landing_page', channel_name VARCHAR(150) DEFAULT NULL, date_mode VARCHAR(20) NOT NULL DEFAULT 'single',
                 date_range_label VARCHAR(100) DEFAULT NULL, batch_id VARCHAR(50) DEFAULT NULL, impressions INT UNSIGNED NOT NULL DEFAULT 0,
@@ -41,7 +41,7 @@ class MarketingRoiSchema
             $migrations = [
                 'tenant_id' => "ALTER TABLE ad_spend_entries ADD COLUMN tenant_id INT UNSIGNED NOT NULL DEFAULT 1 AFTER id, ADD INDEX idx_ase_tenant (tenant_id)",
                 'amount_usd' => "ALTER TABLE ad_spend_entries ADD COLUMN amount_usd DECIMAL(10,2) NOT NULL DEFAULT 0.00 AFTER amount",
-                'exchange_rate' => "ALTER TABLE ad_spend_entries ADD COLUMN exchange_rate DECIMAL(10,2) NOT NULL DEFAULT 123.00 AFTER amount_usd",
+                'exchange_rate' => "ALTER TABLE ad_spend_entries ADD COLUMN exchange_rate DECIMAL(10,2) NOT NULL DEFAULT 135.00 AFTER amount_usd",
                 'employee_id' => "ALTER TABLE ad_spend_entries ADD COLUMN employee_id INT UNSIGNED DEFAULT NULL AFTER landing_page_id",
                 'channel_type' => "ALTER TABLE ad_spend_entries ADD COLUMN channel_type VARCHAR(50) NOT NULL DEFAULT 'landing_page'",
                 'channel_name' => "ALTER TABLE ad_spend_entries ADD COLUMN channel_name VARCHAR(150) DEFAULT NULL",

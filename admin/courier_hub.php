@@ -64,6 +64,7 @@ require_once __DIR__ . '/includes/header.php';
 <script src="../assets/js/modules/courier_instant_manifest_modal.js?v=<?= $appVer ?>"></script>
 <script src="../assets/js/modules/courier_hub_diagnostics.js?v=<?= $appVer ?>"></script>
 <script src="assets/js/modules/orders_hub/employee_issue_notifier.js?v=<?= $appVer ?>"></script>
+<script src="../employee/assets/js/modules/manual_order_phone_radar.js?v=<?= $appVer ?>"></script>
 <script src="../assets/js/courier_hub_helpers.js?v=<?= $appVer ?>"></script>
 <script src="../assets/js/modules/courier_hub_renderer.js?v=<?= $appVer ?>"></script>
 <script src="../assets/js/modules/courier_hub_quick_filters.js?v=<?= $appVer ?>"></script>

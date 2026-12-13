@@ -55,10 +55,10 @@ if (!$checkoutProfile) {
 
 // 3. Hydrate 4 Packages (1 Diaper : 2 Pads)
 $packages = [
-    ['name' => '৩ পিস বাটন ডায়পার + ৬টা প্যাড (ফ্রি ডেলিভারি)', 'price' => 550, 'compare_price' => 800, 'img' => $assetBase . '/assets/images/button_diaper/bundle_3diapers_6pads.jpg'],
-    ['name' => '৪ পিস বাটন ডায়পার + ৮টা প্যাড (ফ্রি ডেলিভারি)', 'price' => 700, 'compare_price' => 1050, 'img' => $assetBase . '/assets/images/button_diaper/bundle_4diapers_8pads.jpg'],
-    ['name' => '৫ পিস বাটন ডায়পার + ১০টা প্যাড (ফ্রি ডেলিভারি)', 'price' => 850, 'compare_price' => 1300, 'img' => $assetBase . '/assets/images/button_diaper/bundle_5diapers_10pads.jpg'],
     ['name' => '৬ পিস বাটন ডায়পার + ১২টা প্যাড (ফ্রি ডেলিভারি)', 'price' => 990, 'compare_price' => 1600, 'img' => $assetBase . '/assets/images/button_diaper/bundle_6diapers_12pads.jpg'],
+    ['name' => '৫ পিস বাটন ডায়পার + ১০টা প্যাড (ফ্রি ডেলিভারি)', 'price' => 850, 'compare_price' => 1300, 'img' => $assetBase . '/assets/images/button_diaper/bundle_5diapers_10pads.jpg'],
+    ['name' => '৪ পিস বাটন ডায়পার + ৮টা প্যাড (ফ্রি ডেলিভারি)', 'price' => 700, 'compare_price' => 1050, 'img' => $assetBase . '/assets/images/button_diaper/bundle_4diapers_8pads.jpg'],
+    ['name' => '৩ পিস বাটন ডায়পার + ৬টা প্যাড (ফ্রি ডেলিভারি)', 'price' => 550, 'compare_price' => 800, 'img' => $assetBase . '/assets/images/button_diaper/bundle_3diapers_6pads.jpg'],
 ];
 
 $resolvedProducts = [];

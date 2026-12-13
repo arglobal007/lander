@@ -182,7 +182,7 @@ const MerchantModals = (() => {
         win.document.close();
     }
 
-    let activeSettingsProvider = 'steadfast';
+    let activeSettingsProvider = 'pathao';
     function switchSettingsTab(prov) {
         activeSettingsProvider = prov;
         const sfF = document.getElementById('settingsSfFields');
@@ -204,6 +204,7 @@ const MerchantModals = (() => {
         const modal = document.getElementById('modalCourierSettings');
         if (!modal) return;
         modal.classList.remove('hidden');
+        switchSettingsTab('pathao');
         try {
             const res = await fetch('api_courier_merchant.php?action=get_credentials&tenant_id=' + (window.COURIER_CONFIG?.tenantId || 1));
             const data = await res.json();
@@ -267,6 +268,10 @@ const MerchantModals = (() => {
         if (new URLSearchParams(window.location.search).get('open_settings') === '1') {
             openSettingsModal();
         }
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') { closeTrackModal(); closeCreateParcelModal(); closeImportModal(); closePrintModal(); closeSettingsModal(); }
     });
 
     return {

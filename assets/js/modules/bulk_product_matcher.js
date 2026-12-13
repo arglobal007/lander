@@ -25,19 +25,23 @@
     const BUTTON_RE = /(?:বাটন|বটম|বাটম|বোতাম|button|baton|batton|botton|botom|bottom|dgl|dlg|double\s*leakage)/i;
     const PANT_RE = /(?:প্যান্ট|pant|pants|dp)/i;
     const DIAPER_RE = /(?:ডায়াপার|ডায়াপার|ডায়পার|diaper|daiper|dp)/i;
-    const NON_DIAPER_RE = /(?:কাঁথা|কাথা|চাদর|বেড|শাড়ি|পাঞ্জাবি|katha|nakshi|bedsheet|blanket)/i;
+    const NON_DIAPER_RE = /(?:কাঁথা|কাথা|চাদর|বেড|শাড়ি|পাঞ্জাবি|ব্ল্যাংকেট|কম্বল|বালিশ|katha|nakshi|bedsheet|blanket|pillow)/i;
 
     const APPAREL_CATEGORIES = [
-        ['কম্বল|blanket|ব্ল্যাংকেট', 35],
-        ['বালিশ|pillow|balis', 35],
-        ['চাদর|bedsheet|বেডশিট|bed\\s*sheet', 35],
-        ['কাঁথা|কাথা|katha|nakshi', 35],
-        ['শাড়ি|শাড়ী|saree|shari', 35],
-        ['পাঞ্জাবি|panjabi|punjabi|পাঞ্জাবী', 35],
-        ['ফ্রক|frock|dress|ড্রেস|জামা', 35],
-        ['টি-শার্ট|t-shirt|tshirt', 35],
-        ['হিজাব|বোরকা|burqa|hijab|borka', 35],
-        ['বেবি\\s*সেট|baby\\s*set', 35]
+        ['কম্বল|blanket|ব্ল্যাংকেট', 45],
+        ['বালিশ|pillow|balis', 45],
+        ['চাদর|bedsheet|বেডশিট|bed\\s*sheet', 45],
+        ['নকশী|নকশি|nakshi', 55],
+        ['কাঁথা|কাথা|katha', 50],
+        ['হেয়ার|চুল|hair', 50],
+        ['অয়েল|তেল|oil|মেথি|methi', 55],
+        ['ডায়াপার|ডায়াপার|diaper', 35],
+        ['শাড়ি|শাড়ী|saree|shari', 45],
+        ['পাঞ্জাবি|panjabi|punjabi|পাঞ্জাবী', 45],
+        ['ফ্রক|frock|dress|ড্রেস|জামা', 45],
+        ['টি-শার্ট|t-shirt|tshirt', 45],
+        ['হিজাব|বোরকা|burqa|hijab|borka', 45],
+        ['বেবি\\s*সেট|baby\\s*set', 45]
     ];
 
     function resolveBilingualProduct(rawProd, rawNote, prods, rawAmount = 0, rawQty = 1) {
@@ -95,7 +99,8 @@
                 const matchEn = pLower.includes(enPc + ' পিস') || pLower.includes(enPc + ' pcs') || pLower.includes(enPc + ' pis') || pLower.includes(enPc + ' pic');
                 const matchBn = bnPc && pLower.includes(bnPc + ' পিস');
                 if (matchEn || matchBn) {
-                    score += 35; hasKw = true;
+                    score += 35;
+                    if (isDiaper) hasKw = true;
                 } else if (pLower.includes('পিস') || pLower.includes('pcs') || pLower.includes('pis')) {
                     score -= 25;
                 }

@@ -27,27 +27,28 @@ require_once __DIR__ . '/includes/header.php';
 ?>
 
 <div class="space-y-5 max-w-7xl mx-auto pb-12" x-data="rtoRadarApp()" x-init="init()">
-    <!-- 1. Luxury Header Banner (Dark-Orange & Slate Theme) -->
-    <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 via-orange-950 to-slate-900 border border-orange-500/30 p-5 sm:p-6 text-white shadow-xl">
+    <!-- 1. Clean White + Orange Header Banner -->
+    <div class="relative overflow-hidden rounded-2xl bg-white border border-orange-200/90 p-5 sm:p-6 shadow-xs">
+        <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600"></div>
         <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div class="flex items-center gap-3.5">
-                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-rose-500 to-orange-500 text-white flex items-center justify-center font-black text-xl shadow-lg shadow-rose-500/30 shrink-0">
-                    <i class="fa-solid fa-radar animate-pulse"></i>
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-rose-500 to-orange-500 text-white flex items-center justify-center font-black text-xl shadow-sm shrink-0">
+                    <i class="fa-solid fa-shield-halved animate-pulse"></i>
                 </div>
                 <div>
-                    <div class="flex items-center gap-2">
-                        <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white">RTO রিটার্ন প্রিভেনশন রাডার</h1>
-                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-orange-500/20 text-orange-300 border border-orange-500/40 uppercase tracking-wider"><?= htmlspecialchars($rtoStoreName) ?></span>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h1 class="text-xl sm:text-2xl font-black tracking-tight text-slate-900">RTO রিটার্ন প্রিভেনশন রাডার</h1>
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-orange-50 text-orange-700 border border-orange-200 uppercase tracking-wider whitespace-nowrap"><?= htmlspecialchars($rtoStoreName) ?></span>
                     </div>
-                    <p class="text-xs text-orange-200/80 mt-0.5 font-medium">কুরিয়ার হিস্ট্রি বিশ্লেষণ, উচ্চ ঝুঁকিপূর্ণ ফেক অর্ডার শনাক্তকরণ ও ১০০ টাকা অগ্রিম চার্জ গেটওয়ে</p>
+                    <p class="text-xs text-slate-500 mt-0.5 font-medium">কুরিয়ার হিস্ট্রি বিশ্লেষণ, উচ্চ ঝুঁকিপূর্ণ ফেক অর্ডার শনাক্তকরণ ও ১০০ টাকা অগ্রিম চার্জ গেটওয়ে</p>
                 </div>
             </div>
-            <div class="flex items-center gap-2">
-                <button @click="triggerBulkScan()" :disabled="scanning" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white text-xs font-bold transition flex items-center gap-2 shadow-md active:scale-95 disabled:opacity-50">
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <button @click="triggerBulkScan()" :disabled="scanning" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white text-xs font-bold transition flex items-center gap-2 shadow-sm active:scale-95 disabled:opacity-50 cursor-pointer">
                     <i class="fa-solid fa-arrows-rotate" :class="{ 'fa-spin': scanning }"></i>
                     <span x-text="scanning ? 'স্ক্যানিং চলছে...' : 'নতুন অর্ডার স্ক্যান'"></span>
                 </button>
-                <button @click="fetchData()" class="px-3 py-2 rounded-xl border border-slate-700 bg-slate-800/80 text-xs font-bold text-slate-200 hover:bg-slate-700 transition active:scale-95">
+                <button @click="fetchData()" class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 transition active:scale-95 cursor-pointer" title="রিফ্রেশ">
                     <i class="fa-solid fa-rotate"></i>
                 </button>
             </div>
@@ -81,8 +82,8 @@ require_once __DIR__ . '/includes/header.php';
     <!-- 3. Filter Tabs & Search Bar -->
     <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-4">
         <div class="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
-            <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none text-xs">
-                <button @click="setTab('all')" :class="tab === 'all' ? 'bg-slate-900 text-white font-bold' : 'text-slate-600 hover:bg-slate-100 font-medium'" class="px-3.5 py-1.5 rounded-xl transition whitespace-nowrap">সবগুলো</button>
+            <div class="flex flex-wrap items-center gap-1.5 pb-1 sm:pb-0 text-xs">
+                <button @click="setTab('all')" :class="tab === 'all' ? 'bg-orange-600 text-white font-bold' : 'text-slate-600 hover:bg-slate-100 font-medium'" class="px-3.5 py-2 rounded-xl transition whitespace-nowrap cursor-pointer">সবগুলো</button>
                 <button @click="setTab('hold_advance')" :class="tab === 'hold_advance' ? 'bg-rose-600 text-white font-bold' : 'text-rose-600 hover:bg-rose-50 font-medium'" class="px-3.5 py-1.5 rounded-xl transition whitespace-nowrap">
                     🔴 অগ্রিম প্রয়োজন (<span x-text="stats.hold_advance_count">0</span>)
                 </button>
@@ -183,12 +184,12 @@ require_once __DIR__ . '/includes/header.php';
             <table class="w-full text-left text-xs">
                 <thead class="bg-slate-50 text-slate-500 uppercase font-semibold text-[11px] border-b border-slate-200">
                     <tr>
-                        <th class="px-4 py-3">অর্ডার</th>
-                        <th class="px-4 py-3">গ্রাহক ও ঠিকানা</th>
-                        <th class="px-4 py-3">কুরিয়ার ট্রাস্ট রেট</th>
-                        <th class="px-4 py-3">RTO রিস্ক স্কোর</th>
-                        <th class="px-4 py-3">হোল্ড স্ট্যাটাস</th>
-                        <th class="px-4 py-3 text-center">অ্যাকশন হাব</th>
+                        <th class="px-2.5 py-2.5">অর্ডার</th>
+                        <th class="px-2.5 py-2.5">গ্রাহক ও ঠিকানা</th>
+                        <th class="px-2.5 py-2.5">কুরিয়ার ট্রাস্ট</th>
+                        <th class="px-2.5 py-2.5">RTO রিস্ক</th>
+                        <th class="px-2.5 py-2.5">হোল্ড স্ট্যাটাস</th>
+                        <th class="px-2.5 py-2.5 text-center">অ্যাকশন হাব</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -256,9 +257,8 @@ require_once __DIR__ . '/includes/header.php';
             </table>
         </div>
     </div>
+    <?php require_once __DIR__ . '/includes/components/rto_advance_modal.php'; ?>
 </div>
-
-<?php require_once __DIR__ . '/includes/components/rto_advance_modal.php'; ?>
 
 <script src="../assets/js/rto_radar.js?v=<?= (string)time() ?>"></script>
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

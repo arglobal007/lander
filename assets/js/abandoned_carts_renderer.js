@@ -68,27 +68,27 @@ const AbandonedCartsRenderer = (function () {
             const rawPhone = clean.startsWith('88') ? clean.slice(2) : clean;
             const checked = selectedSet.has(Number(c.id)) ? 'checked' : '';
             return `<tr class="hover:bg-slate-50 transition border-b border-slate-100 text-xs ${checked ? 'bg-amber-50/40' : ''}">
-                <td class="p-3 text-center">
+                <td class="p-2.5 text-center">
                     <input type="checkbox" ${checked} onchange="AbandonedCartsManager.toggleSelect(${c.id}, this.checked)" class="cart-row-chk rounded border-slate-300 text-orange-600 focus:ring-orange-500 cursor-pointer">
                 </td>
-                <td class="p-3.5">
+                <td class="p-2.5">
                     <div class="flex items-center gap-2">
                         <div class="w-8 h-8 rounded-full bg-amber-100 text-amber-700 font-black flex items-center justify-center text-xs shrink-0">${(c.customer_name || 'G').charAt(0).toUpperCase()}</div>
-                        <div>
-                            <div class="font-bold text-slate-900">${esc(c.customer_name || 'গ্রাহক')}</div>
+                        <div class="min-w-0">
+                            <div class="font-bold text-slate-900 truncate" style="max-width:115px;">${esc(c.customer_name || 'গ্রাহক')}</div>
                             <div class="text-[11px] text-slate-500 font-mono">${esc(c.customer_phone)}</div>
                         </div>
                     </div>
                 </td>
-                <td class="p-3.5">
+                <td class="p-2.5" style="max-width:165px;">
                     <div class="font-bold text-slate-800 line-clamp-1">${esc(c.product_name || 'পণ্য')}</div>
                     <div class="text-[10px] text-slate-400 line-clamp-1">${esc(c.customer_address || 'ঠিকানা দেওয়া হয়নি')}</div>
                 </td>
-                <td class="p-3.5 max-w-[200px]">${assignBadgeHtml(c)}</td>
-                <td class="p-3.5 text-right font-mono font-black text-amber-600 text-sm">৳${Number(c.cart_total || 0).toLocaleString()}</td>
-                <td class="p-3.5 text-slate-500 font-mono text-[11px] whitespace-nowrap">${esc(c.time_ago || 'এইমাত্র')}</td>
-                <td class="p-3.5 text-center">
-                    <select onchange="AbandonedCartsManager.handleStatusChange(${c.id}, this.value)" class="px-2 py-1 rounded-xl text-[10px] font-bold border focus:outline-none ${statusSelectClass(c.recovery_status)}">
+                <td class="p-2.5" style="max-width:165px;">${assignBadgeHtml(c)}</td>
+                <td class="p-2.5 text-right font-mono font-black text-amber-600 text-sm whitespace-nowrap">৳${Number(c.cart_total || 0).toLocaleString()}</td>
+                <td class="p-2.5 text-slate-500 font-mono text-[11px] whitespace-nowrap">${esc(c.time_ago || 'এইমাত্র')}</td>
+                <td class="p-2.5 text-center whitespace-nowrap">
+                    <select onchange="AbandonedCartsManager.handleStatusChange(${c.id}, this.value)" style="min-width:108px;" class="px-2 py-1 rounded-xl text-[10px] font-bold border whitespace-nowrap focus:outline-none ${statusSelectClass(c.recovery_status)}">
                         <option value="abandoned" ${c.recovery_status === 'abandoned' ? 'selected' : ''}>⏳ ড্রপ-অফ</option>
                         <option value="contacted" ${c.recovery_status === 'contacted' ? 'selected' : ''}>💬 যোগাযোগ</option>
                         <option value="recovered" ${c.recovery_status === 'recovered' ? 'selected' : ''}>✓ রিকভার্ড</option>
@@ -134,8 +134,8 @@ const AbandonedCartsRenderer = (function () {
                         <span class="font-mono text-xs font-black text-slate-900 mt-1 block">${esc(c.customer_phone)}</span>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
-                        <a href="tel:${rawPhone}" class="w-8 h-8 rounded-full bg-blue-50 text-blue-600 border border-blue-200 flex items-center justify-center text-xs"><i class="fa-solid fa-phone"></i></a>
-                        <button onclick="AbandonedCartsManager.showPitchModal(${JSON.stringify(c).replace(/"/g, '&quot;')})" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 border border-slate-200 flex items-center justify-center text-xs"><i class="fa-solid fa-eye"></i></button>
+                        <a href="tel:${rawPhone}" class="w-9 h-9 rounded-full bg-blue-50 text-blue-600 border border-blue-200 flex items-center justify-center text-xs"><i class="fa-solid fa-phone"></i></a>
+                        <button onclick="AbandonedCartsManager.showPitchModal(${JSON.stringify(c).replace(/"/g, '&quot;')})" class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 border border-slate-200 flex items-center justify-center text-xs cursor-pointer"><i class="fa-solid fa-eye"></i></button>
                     </div>
                 </div>
                 <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-100">

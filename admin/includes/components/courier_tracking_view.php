@@ -8,6 +8,9 @@ declare(strict_types=1);
  */
 ?>
 
+<?php
+$isTrackPathaoOnly = ((function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1) !== 6);
+?>
 <!-- Search Radar Card -->
 <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 space-y-4">
     <h3 class="text-sm font-bold text-gray-800 uppercase tracking-wider flex items-center gap-2">
@@ -19,7 +22,9 @@ declare(strict_types=1);
             <label for="trackProvider" class="block text-xs font-bold text-gray-700 mb-1">কুরিয়ার নির্বাচন</label>
             <select id="trackProvider" name="provider" aria-label="কুরিয়ার নির্বাচন" class="w-full text-xs font-semibold border border-gray-300 rounded-lg px-3 py-2.5 bg-white focus:ring-2 focus:ring-orange-500">
                 <option value="auto">🔍 স্বয়ংক্রিয় শনাক্ত (Auto-Detect)</option>
+                <?php if (!$isTrackPathaoOnly): ?>
                 <option value="steadfast">Steadfast Courier</option>
+                <?php endif; ?>
                 <option value="pathao">Pathao Aladdin</option>
             </select>
         </div>
@@ -41,7 +46,7 @@ declare(strict_types=1);
 
     <div class="text-[11px] text-gray-500 flex flex-wrap items-center gap-2">
         <span>💡 দ্রুত চেক করুন:</span>
-        <button type="button" onclick="setQuickTrack('8492048', 'steadfast')" class="font-mono text-orange-600 hover:underline">CID #8492048</button>
+        <button type="button" onclick="setQuickTrack('8492048', '<?= $isTrackPathaoOnly ? 'pathao' : 'steadfast' ?>')" class="font-mono text-orange-600 hover:underline">CID #8492048</button>
         <span class="text-gray-300">|</span>
         <button type="button" onclick="setQuickTrack('01700000000', 'auto')" class="font-mono text-orange-600 hover:underline">গ্রাহক ফোন নম্বর</button>
     </div>

@@ -73,28 +73,43 @@ $hubReturnedCount = number_format((int)($hubSummary['returned_count'] ?? 0)); $h
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-4">
         <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3 border-b border-slate-100 pb-3">
             <!-- 3 Simple Clean Tabs -->
-            <div class="flex items-center gap-2 shrink-0" id="courier-hub-tabs">
-                <button type="button" data-tab="dispatch_queue" onclick="CourierHub.switchTab('dispatch_queue')" class="hub-tab-btn px-4 py-2 rounded-xl text-xs font-black transition bg-orange-600 text-white shadow-sm flex items-center gap-1.5">
+            <?php $isPathaoOnly = true; ?>
+            <script>window.COURIER_HUB_PATHAO_ONLY = <?= $isPathaoOnly ? 'true' : 'false' ?>;</script>
+            <div class="flex flex-wrap items-center gap-1.5" id="courier-hub-tabs">
+                <button type="button" data-tab="dispatch_queue" onclick="CourierHub.switchTab('dispatch_queue')" class="hub-tab-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-black transition bg-orange-600 text-white shadow-sm flex items-center gap-1.5">
                     <i class="fa-solid fa-box-open"></i>
                     <span>১. প্যাকিং ও ডিসপ্যাচ</span>
                 </button>
-                <button type="button" data-tab="in_transit" onclick="CourierHub.switchTab('in_transit')" class="hub-tab-btn px-4 py-2 rounded-xl text-xs font-bold transition bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1.5">
+                <button type="button" data-tab="in_transit" onclick="CourierHub.switchTab('in_transit')" class="hub-tab-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1.5">
                     <i class="fa-solid fa-truck-moving"></i>
                     <span>২. কুরিয়ার ট্র্যাকিং</span>
                 </button>
-                <button type="button" data-tab="ledger" onclick="CourierHub.switchTab('ledger')" class="hub-tab-btn px-4 py-2 rounded-xl text-xs font-bold transition bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1.5">
+                <button type="button" data-tab="ledger" onclick="CourierHub.switchTab('ledger')" class="hub-tab-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1.5">
                     <i class="fa-solid fa-calculator"></i>
                     <span>৩. ব্যালেন্স ও লেজার</span>
                 </button>
+                <button type="button" data-tab="manual_entry" onclick="CourierHub.switchTab('manual_entry')" class="hub-tab-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1.5">
+                    <i class="fa-solid fa-plus-circle text-orange-500"></i>
+                    <span>৪. ম্যানুয়াল এন্ট্রি</span>
+                </button>
+                <button type="button" data-tab="tracking" onclick="CourierHub.switchTab('tracking')" class="hub-tab-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1.5">
+                    <i class="fa-solid fa-magnifying-glass-location text-blue-600"></i>
+                    <span>৫. লাইভ ট্র্যাক</span>
+                </button>
+                <button type="button" data-tab="api_tester" onclick="CourierHub.switchTab('api_tester')" class="hub-tab-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1.5">
+                    <i class="fa-solid fa-terminal text-indigo-600"></i>
+                    <span>৬. API টেস্টার</span>
+                </button>
             </div>
 
-            <?php require __DIR__ . '/courier/courier_hub_filter_toolbar.php'; ?>
+            <div id="hub-filter-toolbar-wrap"><?php require __DIR__ . '/courier/courier_hub_filter_toolbar.php'; ?></div>
         </div>
 
+        <div id="hub-queue-controls" class="space-y-4">
         <?php require __DIR__ . '/courier/courier_hub_date_toolbar.php'; ?>
 
         <!-- Intelligent Queue Telemetry Bar (Clean Light VIP) -->
-        <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-100 text-slate-800 p-2.5 sm:p-3 rounded-xl border border-slate-200 shadow-2xs text-xs">
+        <div id="hub-telemetry-bar" class="flex flex-wrap items-center justify-between gap-3 bg-slate-100 text-slate-800 p-2.5 sm:p-3 rounded-xl border border-slate-200 shadow-2xs text-xs">
             <div class="flex flex-wrap items-center gap-2">
                 <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-orange-600 font-black text-white text-[11px] shadow-2xs">
                     <i class="fa-solid fa-satellite-dish animate-pulse"></i> কিউ
@@ -121,11 +136,11 @@ $hubReturnedCount = number_format((int)($hubSummary['returned_count'] ?? 0)); $h
             </div>
             <div class="flex items-center gap-2">
                 <label for="hub-limit-select" class="sr-only">ব্যাচ সাইজ</label>
-                <select id="hub-limit-select" aria-label="ব্যাচ সাইজ" onchange="CourierHub.setLimit(this.value)" class="rounded-lg bg-white border border-slate-300 text-slate-700 text-[11px] font-bold px-2 py-1 focus:outline-none shadow-2xs">
-                    <option value="150" selected>১৫০টি (তাজা ব্যাচ)</option>
+                <select id="hub-limit-select" aria-label="ব্যাচ সাইজ" onchange="CourierHub.setLimit(this.value)" class="rounded-lg bg-white border border-slate-300 text-slate-700 text-[11px] font-bold px-2 py-1 focus:outline-none shadow-sm">
+                    <option value="150">১৫০টি (তাজা ব্যাচ)</option>
                     <option value="300">৩০০টি লোড</option>
                     <option value="500">৫০০টি লোড</option>
-                    <option value="1000">১০০০টি (সকল)</option>
+                    <option value="2000" selected>২০০০টি (সকল)</option>
                 </select>
             </div>
         </div>
@@ -189,26 +204,32 @@ $hubReturnedCount = number_format((int)($hubSummary['returned_count'] ?? 0)); $h
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2">
+                    <?php if (empty($isPathaoOnly)): ?>
                     <button type="button" onclick="CourierHub.pushSmartAutoRoute()" class="hub-booking-action inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white text-xs font-black shadow-sm transition active:scale-95" title="ঢাকা পার্সেল Pathao এবং ঢাকার বাইরেরগুলো Steadfast-এ অটো বুকিং দিন">
                         <i class="fa-solid fa-bolt-lightning text-amber-300"></i> অটো-রাউট বুকিং
                     </button>
                     <button type="button" onclick="CourierHub.pushSelected('steadfast')" class="hub-booking-action inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow-sm transition active:scale-95" title="সিলেক্ট করা পার্সেল Steadfast কুরিয়ারে বুকিং দিন">
                         <i class="fa-solid fa-truck-fast"></i> Steadfast
                     </button>
+                    <?php endif; ?>
 
                     <!-- Pathao Pickup Store Selector -->
-                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white border border-rose-300 text-xs font-bold text-rose-800 shadow-2xs" title="পাঠাও পিকআপ স্টোর / ওয়্যারহাউজ">
+                    <div class="hub-booking-action inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white border border-rose-300 text-xs font-bold text-rose-800 shadow-2xs" title="পাঠাও পিকআপ স্টোর / ওয়্যারহাউজ">
                         <i class="fa-solid fa-warehouse text-rose-600 text-[11px]"></i>
                         <select id="hub-global-pathao-store" onchange="if(document.getElementById('hub-pathao-store')) document.getElementById('hub-pathao-store').value = this.value;" class="bg-transparent text-xs font-black text-rose-700 border-0 p-0 focus:ring-0 cursor-pointer" aria-label="পাঠাও পিকআপ স্টোর">
                             <option value="258728" selected class="bg-white text-slate-800">🏬 Misty Rani (Jashore)</option>
                             <option value="245334" class="bg-white text-slate-800">🏬 Misty Rani (Dhaka)</option>
                             <option value="499113" class="bg-white text-slate-800">🏬 Kintecay (Rana)</option>
                             <option value="243848" class="bg-white text-slate-800">🏬 Kintecay (Limon)</option>
+                            <option value="515514" class="bg-white text-slate-800">🏬 Kintecay (Limon Dhaka)</option>
                         </select>
                     </div>
 
                     <button type="button" onclick="CourierHub.openPathaoModal()" class="hub-booking-action inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black shadow-sm transition active:scale-95" title="সিলেক্ট করা পার্সেল Pathao কুরিয়ারে বুকিং দিন">
                         <i class="fa-solid fa-motorcycle"></i> Pathao
+                    </button>
+                    <button type="button" id="hub-sync-status-btn" onclick="CourierHub.syncSelectedStatus()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition active:scale-95" title="সিলেক্ট করা পার্সেলের লাইভ কুরিয়ার স্ট্যাটাস সিঙ্ক করুন">
+                        <i class="fa-solid fa-arrows-rotate"></i> লাইভ সিঙ্ক
                     </button>
                     <button type="button" onclick="CourierHub.exportPackingCsv()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm transition active:scale-95" title="প্যাকারের জন্য এক্সেল/সিএসভি ফাইল ডাউনলোড করুন">
                         <i class="fa-solid fa-file-excel"></i> CSV
@@ -229,6 +250,7 @@ $hubReturnedCount = number_format((int)($hubSummary['returned_count'] ?? 0)); $h
                 </div>
             </div>
         </div>
+        </div>
 
         <!-- Progress Banner -->
         <div id="hub-progress-banner" class="hidden rounded-xl bg-indigo-50 border border-indigo-200 px-4 py-3 text-xs font-bold text-indigo-800 flex items-center justify-between">
@@ -236,21 +258,25 @@ $hubReturnedCount = number_format((int)($hubSummary['returned_count'] ?? 0)); $h
             <span id="hub-progress-count">0/0</span>
         </div>
 
-        <!-- 5. Main Clean Parcels Table -->
-        <div id="hub-parcels-panel" class="overflow-x-auto border border-slate-200 rounded-xl">
-            <table class="min-w-full text-xs text-left">
-                <thead class="bg-slate-100 text-slate-700 uppercase font-black border-b border-slate-200">
-                    <tr>
-                        <th class="p-3 w-10 text-center">#</th>
-                        <th class="p-3">অর্ডার ও তারিখ</th><th class="p-3">গ্রাহক ও ঠিকানা</th><th class="p-3">পণ্য ও সংখ্যা</th>
-                        <th class="p-3">COD টাকা</th><th class="p-3">কুরিয়ার ও ট্র্যাকিং</th><th class="p-3">স্ট্যাটাস ও স্টিকার</th>
-                        <th class="p-3 text-right">১-ক্লিক বুকিং</th>
-                    </tr>
-                </thead>
-                <tbody id="hub-parcels-tbody" class="divide-y divide-slate-100 bg-white">
-                    <?php require __DIR__ . '/courier/courier_hub_table_rows.php'; ?>
-                </tbody>
-            </table>
+        <!-- 5. Main Clean Parcels Table + Mobile Cards -->
+        <div id="hub-parcels-panel" class="pb-24 md:pb-4 space-y-3">
+            <div id="hub-parcels-mobile" class="md:hidden space-y-3"></div>
+            <div id="hub-parcels-table-wrap" class="hidden md:block overflow-x-auto border border-slate-200 rounded-xl">
+                <table class="min-w-full text-xs text-left">
+                    <thead class="bg-slate-100 text-slate-700 uppercase font-black border-b border-slate-200">
+                        <tr>
+                            <th class="p-3 w-10 text-center">#</th>
+                            <th class="p-3">অর্ডার ও তারিখ</th><th class="p-3">গ্রাহক ও ঠিকানা</th><th class="p-3">পণ্য ও সংখ্যা</th>
+                            <th class="p-3">COD টাকা</th><th class="p-3">কুরিয়ার ও ট্র্যাকিং</th><th class="p-3">স্ট্যাটাস ও স্টিকার</th>
+                            <th class="p-3 text-right sticky right-0 bg-slate-100 shadow-[-4px_0_8px_-4px_rgba(15,23,42,0.12)]">১-ক্লিক বুকিং</th>
+                        </tr>
+                    </thead>
+                    <tbody id="hub-parcels-tbody" class="divide-y divide-slate-100 bg-white">
+                        <?php require __DIR__ . '/courier/courier_hub_table_rows.php'; ?>
+                    </tbody>
+                </table>
+            </div>
+            <div id="hub-pagination-bar" class="hidden flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700"></div>
         </div>
 
         <!-- Sub-Panels (Ledger, Pathao Modal) -->

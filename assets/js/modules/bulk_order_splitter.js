@@ -16,7 +16,7 @@
     'use strict';
 
     const SEPARATOR = '\n\n------------------------------\n\n';
-    const WA_SPLIT_RE = /\n?(?:\[\d{1,2}[\/\-\.]\d{1,2}(?:[\/\-\.]\d{2,4})?,?\s*\d{1,2}:\d{2}(?::\d{2})?(?:\s*[AaPp][Mm])?\]\s*[^:\n]+:\s*)/i;
+    const WA_SPLIT_RE = /\n?(?:\[\d{1,2}[\/\-\.]\d{1,2}(?:[\/\-\.]\d{2,4})?,?\s*\d{1,2}(?::\d{2}(?::\d{2})?)?(?:\s*[AaPp][Mm])?\]\s*[^:\n]+:\s*)/i;
     const NAME_TITLE_RE = /^(?:mname\b|m(?=[A-Z][a-z]{3,}\b)(?!(?:arket|irpur|obile|ohakhali|ain|aymonsingh)\b)|md\b|mr\b|mrs\b|ms\b|dr\b|mohamm[ao]d\b|muhamm[ao]d\b|mst\.?\b|mosa\b|মোসা[ঃ:]?|এমডি|মোং|মোঃ|মো:|মো\b|মোহাম্মদ|মুহাম্মদ|নাম\s*[:：\-]|গ্রাহক\s*[:：\-]|কাস্টমার\s*[:：\-]|name\s*[:：\-]|customer\s*[:：\-]|(?:my\s+)?name\s+is\b)/i;
     const ORDER_NUM_RE = /^#\d{1,6}\b/i;
     const isPhone = s => {
@@ -175,6 +175,11 @@
 
     function splitOrders(rawText) {
         if (!rawText) return [];
+        const rawNorm = String(rawText).replace(/\r\n?/g, '\n').trim();
+        if (WA_SPLIT_RE.test(rawNorm)) {
+            const waBlocks = rawNorm.split(WA_SPLIT_RE).map(b => b.trim()).filter(isValidOrderChunk);
+            if (waBlocks.length > 0) return waBlocks;
+        }
         const norm = normalizeGluedOrderSeparators(rawText);
         let cleaned = (norm || '').replace(/\r\n?/g, '\n').trim();
         if (!cleaned) return [];
@@ -196,13 +201,7 @@
 
         const hardSplit = cleaned.split(/\n\s*(?:-{2,}|—{2,}|={2,}|\*{2,})\s*\n/g).map(b => b.trim()).filter(Boolean);
         if (hardSplit.length > 1) {
-            const blocks = [];
-            for (const hBlock of hardSplit) {
-                const subOrders = splitChunkLines(hBlock);
-                if (subOrders.length > 0) blocks.push(...subOrders);
-                else if (isValidOrderChunk(hBlock)) blocks.push(hBlock);
-            }
-            if (blocks.length > 0) return blocks;
+            return hardSplit.filter(isValidOrderChunk);
         }
 
         return splitChunkLines(cleaned).filter(isValidOrderChunk);

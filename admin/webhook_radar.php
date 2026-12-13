@@ -76,28 +76,28 @@ $verifyToken = !empty($_ENV['META_WEBHOOK_VERIFY_TOKEN']) ? $_ENV['META_WEBHOOK_
     </div>
 
     <!-- Credentials & Webhook Endpoint Bar -->
-    <div class="bg-gradient-to-r from-slate-900 to-cyan-950 text-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-800 space-y-3">
+    <div class="bg-white text-slate-900 p-4 sm:p-5 rounded-2xl shadow-sm border border-cyan-200 space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-            <div class="font-bold flex items-center gap-2">
-                <span class="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-mono text-[10px]">META WEBHOOK ENDPOINT</span>
-                <span class="text-slate-400">মেটা অ্যাপ ড্যাশবোর্ডে সেট করুন</span>
+            <div class="font-bold flex items-center gap-2 flex-wrap">
+                <span class="px-2 py-0.5 rounded bg-cyan-100 text-cyan-800 font-mono text-[10px] font-black">META WEBHOOK ENDPOINT</span>
+                <span class="text-slate-600">মেটা অ্যাপ ড্যাশবোর্ডে সেট করুন</span>
             </div>
-            <span class="text-[11px] text-slate-400">সর্বশেষ অ্যাক্টিভিটি: <strong class="text-white" id="lastSeenAt">লোড হচ্ছে...</strong></span>
+            <span class="text-[11px] text-slate-500">সর্বশেষ অ্যাক্টিভিটি: <strong class="text-slate-900" id="lastSeenAt">লোড হচ্ছে...</strong></span>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-            <div class="bg-slate-800/80 p-2.5 rounded-lg border border-slate-700/60 flex items-center justify-between gap-2">
+            <div class="bg-slate-50 p-2.5 rounded-lg border border-slate-200 flex items-center justify-between gap-2">
                 <div class="truncate">
-                    <span class="text-[10px] text-slate-400 block">Callback URL</span>
-                    <span class="font-mono text-cyan-300 truncate select-all" id="cbUrl"><?= htmlspecialchars($webhookUrl) ?></span>
+                    <span class="text-[10px] text-slate-500 block">Callback URL</span>
+                    <span class="font-mono text-cyan-700 font-semibold truncate select-all" id="cbUrl"><?= htmlspecialchars($webhookUrl) ?></span>
                 </div>
-                <button onclick="copyText('<?= htmlspecialchars($webhookUrl) ?>')" class="px-2.5 py-1 text-[11px] bg-slate-700 hover:bg-slate-600 rounded text-slate-200">কপি</button>
+                <button onclick="copyText('<?= htmlspecialchars($webhookUrl) ?>')" class="px-2.5 py-1 text-[11px] bg-orange-600 hover:bg-orange-700 rounded text-white font-bold">কপি</button>
             </div>
-            <div class="bg-slate-800/80 p-2.5 rounded-lg border border-slate-700/60 flex items-center justify-between gap-2">
+            <div class="bg-slate-50 p-2.5 rounded-lg border border-slate-200 flex items-center justify-between gap-2">
                 <div class="truncate">
-                    <span class="text-[10px] text-slate-400 block">Verify Token</span>
-                    <span class="font-mono text-amber-300 truncate select-all" id="vfToken"><?= htmlspecialchars($verifyToken) ?></span>
+                    <span class="text-[10px] text-slate-500 block">Verify Token</span>
+                    <span class="font-mono text-orange-700 font-semibold truncate select-all" id="vfToken"><?= htmlspecialchars($verifyToken) ?></span>
                 </div>
-                <button onclick="copyText('<?= htmlspecialchars($verifyToken) ?>')" class="px-2.5 py-1 text-[11px] bg-slate-700 hover:bg-slate-600 rounded text-slate-200">কপি</button>
+                <button onclick="copyText('<?= htmlspecialchars($verifyToken) ?>')" class="px-2.5 py-1 text-[11px] bg-orange-600 hover:bg-orange-700 rounded text-white font-bold">কপি</button>
             </div>
         </div>
     </div>

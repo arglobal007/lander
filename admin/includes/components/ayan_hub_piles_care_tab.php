@@ -18,38 +18,38 @@ $cpa = $pilesCount > 0 ? round($pilesBdt / $pilesCount, 2) : 0;
 
 <div class="p-4 sm:p-6 space-y-6">
     <!-- Dedicated Piles Care Ad Spend & Logistics Insight Banner -->
-    <div class="bg-gradient-to-r from-emerald-900 via-slate-900 to-teal-950 rounded-2xl p-5 text-white shadow-md border border-emerald-700/40">
+    <div class="bg-white rounded-2xl p-5 text-slate-900 shadow-sm border border-emerald-200">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div>
                 <div class="flex items-center gap-2 mb-1.5">
-                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-emerald-400/20 text-emerald-300 border border-emerald-400/30">
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-emerald-50 text-emerald-700 border border-emerald-200">
                         🌿 GREEN LIFE • বাঘারপাড়া হাব
                     </span>
-                    <span class="text-xs text-emerald-200/80">পাইলস কেয়ার মেডিসিন (ফেসবুক পোস্ট বুস্ট + স্টেডফাস্ট)</span>
+                    <span class="text-xs text-slate-500">পাইলস কেয়ার মেডিসিন (ফেসবুক পোস্ট বুস্ট + স্টেডফাস্ট)</span>
                 </div>
-                <h3 class="text-lg font-black text-white">গ্রিন লাইফ পাইলস কেয়ার — পারফরম্যান্স ও আরওএএস লেজার</h3>
+                <h3 class="text-lg font-black text-slate-900">গ্রিন লাইফ পাইলস কেয়ার — পারফরম্যান্স ও আরওএএস লেজার</h3>
             </div>
             <!-- Quick KPI Grid -->
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div class="bg-white/5 border border-white/10 rounded-xl p-2.5 text-center">
-                    <div class="text-[10px] text-emerald-300 font-bold uppercase">মেটা অ্যাড স্পেন্ড</div>
-                    <div class="text-base font-black font-mono text-white">$<?php echo number_format($pilesUsd, 2); ?></div>
-                    <div class="text-[11px] text-emerald-400 font-semibold">৳ <?php echo number_format($pilesBdt, 0); ?></div>
+                <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 text-center">
+                    <div class="text-[10px] text-emerald-700 font-bold uppercase">মেটা অ্যাড স্পেন্ড</div>
+                    <div class="text-base font-black font-mono text-slate-900">$<?php echo number_format($pilesUsd, 2); ?></div>
+                    <div class="text-[11px] text-emerald-700 font-semibold">৳ <?php echo number_format($pilesBdt, 0); ?></div>
                 </div>
-                <div class="bg-white/5 border border-white/10 rounded-xl p-2.5 text-center">
-                    <div class="text-[10px] text-emerald-300 font-bold uppercase">মোট পার্সেল (SF)</div>
-                    <div class="text-base font-black font-mono text-white"><?php echo $pilesCount; ?> টি</div>
-                    <div class="text-[11px] text-slate-300">৳ <?php echo number_format($pilesCod, 0); ?> COD</div>
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-center">
+                    <div class="text-[10px] text-slate-600 font-bold uppercase">মোট পার্সেল (SF)</div>
+                    <div class="text-base font-black font-mono text-slate-900"><?php echo $pilesCount; ?> টি</div>
+                    <div class="text-[11px] text-slate-600">৳ <?php echo number_format($pilesCod, 0); ?> COD</div>
                 </div>
-                <div class="bg-white/5 border border-white/10 rounded-xl p-2.5 text-center">
-                    <div class="text-[10px] text-emerald-300 font-bold uppercase">পার্সেল প্রতি অ্যাড খরচ</div>
-                    <div class="text-base font-black font-mono text-amber-300">৳ <?php echo number_format($cpa, 0); ?></div>
-                    <div class="text-[11px] text-slate-300">Acquisition Cost</div>
+                <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-center">
+                    <div class="text-[10px] text-amber-800 font-bold uppercase">পার্সেল প্রতি অ্যাড খরচ</div>
+                    <div class="text-base font-black font-mono text-amber-700">৳ <?php echo number_format($cpa, 0); ?></div>
+                    <div class="text-[11px] text-slate-600">Acquisition Cost</div>
                 </div>
-                <div class="bg-white/5 border border-white/10 rounded-xl p-2.5 text-center">
-                    <div class="text-[10px] text-emerald-300 font-bold uppercase">ক্যাম্পেইন ROAS</div>
-                    <div class="text-base font-black font-mono text-emerald-400"><?php echo $pilesRoas; ?>x</div>
-                    <div class="text-[11px] text-emerald-300 font-bold">🔥 Super Profitable</div>
+                <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 text-center">
+                    <div class="text-[10px] text-emerald-700 font-bold uppercase">ক্যাম্পেইন ROAS</div>
+                    <div class="text-base font-black font-mono text-emerald-700"><?php echo $pilesRoas; ?>x</div>
+                    <div class="text-[11px] text-emerald-700 font-bold">🔥 Super Profitable</div>
                 </div>
             </div>
         </div>

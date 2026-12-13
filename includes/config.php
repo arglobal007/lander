@@ -203,4 +203,8 @@ if (!defined('BABY_KATHA_APP_VER')) {
     define('BABY_KATHA_APP_VER', $v !== '' ? $v : '3.738.0');
 }
 
+if (!defined('DEFAULT_USD_BDT_RATE')) {
+    define('DEFAULT_USD_BDT_RATE', (float)($_ENV['DEFAULT_USD_BDT_RATE'] ?? 135.00));
+}
+
 date_default_timezone_set($_ENV['APP_TIMEZONE'] ?? 'Asia/Dhaka');

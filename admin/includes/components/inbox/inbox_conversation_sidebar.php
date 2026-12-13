@@ -5,21 +5,21 @@ declare(strict_types=1);
  * Enterprise Omni-Inbox Conversation List & Triage Sidebar Partial
  */
 ?>
-<!-- Col 1: Conversations List & Triage Bar (330px) -->
-<div class="w-full lg:w-80 border-r border-slate-200 flex flex-col bg-slate-50/50">
+<!-- Col 1: Conversations List & Triage Bar -->
+<div class="w-full lg:w-64 shrink-0 border-r border-slate-200 flex flex-col bg-slate-50/50">
     <!-- Triage Tabs -->
-    <div class="p-3 border-b border-slate-200 bg-white">
-        <div class="flex items-center justify-between p-1 bg-slate-100 rounded-xl text-xs text-slate-600">
-            <button type="button" data-status="open" class="inbox-status-tab flex-1 py-1.5 rounded-lg text-center transition bg-white text-slate-900 shadow-xs font-bold">
-                Open <span id="inboxCountBadge" class="ml-0.5 px-1.5 py-0.2 rounded-full bg-slate-200 text-[10px]">0</span>
+    <div class="p-2.5 border-b border-slate-200 bg-white">
+        <div class="flex items-center justify-between gap-0.5 p-1 bg-slate-100 rounded-xl text-[10.5px] text-slate-600">
+            <button type="button" data-status="open" class="inbox-status-tab flex-1 py-1.5 px-1 rounded-lg text-center transition bg-white text-slate-900 shadow-xs font-bold whitespace-nowrap">
+                Open <span id="inboxCountBadge" class="ml-0.5 px-1 py-0.2 rounded-full bg-slate-200 text-[9.5px]">0</span>
             </button>
-            <button type="button" data-status="waiting" class="inbox-status-tab flex-1 py-1.5 rounded-lg text-center transition hover:text-slate-900">Waiting</button>
-            <button type="button" data-status="snoozed" class="inbox-status-tab flex-1 py-1.5 rounded-lg text-center transition hover:text-slate-900">Later</button>
-            <button type="button" data-status="done" class="inbox-status-tab flex-1 py-1.5 rounded-lg text-center transition hover:text-slate-900">Done</button>
+            <button type="button" data-status="waiting" class="inbox-status-tab flex-1 py-1.5 px-1 rounded-lg text-center transition hover:text-slate-900 whitespace-nowrap">Waiting</button>
+            <button type="button" data-status="snoozed" class="inbox-status-tab flex-1 py-1.5 px-1 rounded-lg text-center transition hover:text-slate-900 whitespace-nowrap">Later</button>
+            <button type="button" data-status="done" class="inbox-status-tab flex-1 py-1.5 px-1 rounded-lg text-center transition hover:text-slate-900 whitespace-nowrap">Done</button>
         </div>
 
         <!-- Channel Pills -->
-        <div class="flex items-center gap-1.5 mt-2.5 overflow-x-auto pb-1 text-[11px]">
+        <div class="flex flex-wrap items-center gap-1.5 mt-2.5 pb-1 text-[11px]">
             <button type="button" data-channel="all" class="inbox-channel-pill px-2.5 py-1 rounded-lg font-bold bg-emerald-500 text-white shrink-0 transition">সবগুলো</button>
             <button type="button" data-channel="messenger" class="inbox-channel-pill px-2.5 py-1 rounded-lg font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 shrink-0 transition flex items-center gap-1">
                 <i class="fa-brands fa-facebook-messenger text-blue-500"></i> FB

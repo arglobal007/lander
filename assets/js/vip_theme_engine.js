@@ -62,8 +62,10 @@
       if (checkIcon) {
         if (optTheme === themeName) {
           checkIcon.classList.remove('hidden');
+          checkIcon.style.display = 'inline-block';
         } else {
           checkIcon.classList.add('hidden');
+          checkIcon.style.display = 'none';
         }
       }
     });

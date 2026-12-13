@@ -90,15 +90,40 @@ if (!function_exists('lander_orders_fetch_detail')) {
             $tcStmt = $pdo->prepare("SELECT phone, trust_badge, success_rate, courier_total, courier_delivered, courier_cancelled, trust_guide FROM customer_trust_cache WHERE phone = ? LIMIT 1");
             $tcStmt->execute([$normPhone]);
             $tc = $tcStmt->fetch(PDO::FETCH_ASSOC);
+            $rawRate = trim((string)($tc['success_rate'] ?? ''));
+            $fmtRate = $rawRate !== '' ? (is_numeric($rawRate) ? ($rawRate . '%') : $rawRate) : 'New';
             $trust = $tc ? [
                 'total' => (int)($tc['courier_total'] ?? 0),
                 'delivered' => (int)($tc['courier_delivered'] ?? 0),
                 'cancelled' => (int)($tc['courier_cancelled'] ?? 0),
-                'rate' => !empty($tc['success_rate']) ? ($tc['success_rate'] . '%') : 'New',
+                'rate' => $fmtRate,
                 'badge' => $tc['trust_badge'] ?? 'new',
                 'guide' => $tc['trust_guide'] ?? ''
             ] : null;
         } catch (Throwable $e) { $trust = null; }
+
+        $assignedEmployees = 'Direct Store';
+        try {
+            $aeStmt = $pdo->prepare("
+                SELECT COALESCE(
+                    NULLIF(e_direct.name, ''),
+                    NULLIF(GROUP_CONCAT(DISTINCT e_oa.name ORDER BY e_oa.name SEPARATOR ', '), ''),
+                    NULLIF(e_conf.name, ''),
+                    ''
+                ) AS assigned_employees
+                FROM orders o
+                LEFT JOIN employees e_direct ON e_direct.id = o.assigned_employee_id
+                LEFT JOIN order_assignments oa ON oa.order_id = o.id
+                LEFT JOIN employees e_oa ON e_oa.id = oa.employee_id
+                LEFT JOIN employees e_conf ON e_conf.id = o.confirmed_by_employee_id
+                WHERE o.id = ?
+                GROUP BY o.id
+                LIMIT 1
+            ");
+            $aeStmt->execute([$orderId]);
+            $aeName = trim((string)$aeStmt->fetchColumn());
+            if ($aeName !== '') $assignedEmployees = $aeName;
+        } catch (Throwable $e) {}
 
         $fmtPath = dirname(__DIR__, 4) . '/employee/includes/helpers/order_format_helper.php';
         if (file_exists($fmtPath)) require_once $fmtPath;
@@ -127,6 +152,7 @@ if (!function_exists('lander_orders_fetch_detail')) {
                 'status' => strtolower((string)$order['status']) ?: 'new',
                 'order_date' => lander_orders_format_date($order['order_date']),
                 'landing_title' => $order['source_filename'] ?? 'Landing Page',
+                'assigned_employees' => $assignedEmployees,
                 'trust' => $trust,
             ],
             'items' => $items, 'notes' => $notes, 'trust' => $trust,

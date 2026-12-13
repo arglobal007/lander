@@ -9,13 +9,13 @@ declare(strict_types=1);
 ?>
 <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-2.5 sm:gap-3 mb-6">
     <!-- 0. All Parcels & Orders (Primary VIP Overview) -->
-    <div onclick="switchCourierTab('all')" class="cursor-pointer bg-gradient-to-br from-slate-800 to-gray-900 rounded-2xl p-3 sm:p-4 text-white shadow-xs hover:shadow-md transition active:scale-98 flex items-center justify-between border border-slate-700/60">
+    <div onclick="switchCourierTab('all')" class="cursor-pointer bg-white rounded-2xl p-3 sm:p-4 text-slate-900 shadow-xs hover:shadow-md transition active:scale-98 flex items-center justify-between border border-orange-200">
         <div class="min-w-0">
-            <p class="text-[10px] sm:text-[11px] font-black text-slate-300 uppercase tracking-wider truncate" data-i18n="all_parcels">সব পার্সেল</p>
-            <h3 class="text-lg sm:text-xl font-black mt-0.5 text-white" id="kpiAllCount"><?= number_format($summary['all_count'] ?? 0) ?></h3>
-            <p class="text-[10px] text-slate-300 mt-0.5 font-medium truncate">৳<span id="kpiAllCod"><?= number_format($summary['all_cod'] ?? 0) ?></span></p>
+            <p class="text-[10px] sm:text-[11px] font-black text-orange-700 uppercase tracking-wider truncate" data-i18n="all_parcels">সব পার্সেল</p>
+            <h3 class="text-lg sm:text-xl font-black mt-0.5 text-slate-900" id="kpiAllCount"><?= number_format($summary['all_count'] ?? 0) ?></h3>
+            <p class="text-[10px] text-slate-600 mt-0.5 font-medium truncate">৳<span id="kpiAllCod"><?= number_format($summary['all_cod'] ?? 0) ?></span></p>
         </div>
-        <div class="w-8 h-8 sm:w-10 sm:h-10 bg-white/10 rounded-xl flex items-center justify-center text-sm sm:text-base shrink-0 ml-1 text-slate-200">
+        <div class="w-8 h-8 sm:w-10 sm:h-10 bg-orange-50 border border-orange-200 rounded-xl flex items-center justify-center text-sm sm:text-base shrink-0 ml-1 text-orange-600">
             <i class="fas fa-boxes-stacked"></i>
         </div>
     </div>

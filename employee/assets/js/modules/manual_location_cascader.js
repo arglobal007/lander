@@ -128,17 +128,25 @@ function detectEmpAttributes(text) {
 function extractFullAddress(rawText, fallback) {
     if (!rawText) return fallback || '';
     const lbls = '(?:name|নাম|গ্রাহক|কাস্টমার|mobile|phone|ফোন|মোবাইল|নাম্বার|নম্বর|product|প্রোডাক্ট|পণ্য|আইটেম|item|cod|টাকা|দাম|মূল্য|বিল|মোট|টোটাল|price|amount|note|নোট|size|সাইজ|color|কালার)';
-    const re = new RegExp('(?:^|[\\r\\n,;\\s])(?:address|ঠিকানা|এড্রেস|addr)\\s*[:：=-]\\s*([\\s\\S]+?)(?=(?:[\\r\\n,;\\s]+' + lbls + '\\s*[:：=-]|(?:\\+|00)?88?01[3-9]\\d{8}|(?:৳|tk\\.?|taka|টাকা|\\bcod\\b)\\s*[:=-]?\\s*\\d+|$))', 'i');
+    const re = new RegExp('(?:^|[\\r\\n,;\\s])(?:address|ঠিকানা|এড্রেস|addr|location)\\s*[:：=-]\\s*([\\s\\S]+?)(?=(?:[\\r\\n,;\\s]+' + lbls + '\\s*[:：=-]|(?:\\+|00)?88?01[3-9]\\d{8}|(?:৳|tk\\.?|taka|টাকা|\\bcod\\b)\\s*[:=-]?\\s*\\d+|$))', 'i');
     const match = rawText.match(re);
     if (match && match[1]) {
-        const cleaned = match[1].trim().replace(/^[,\s]+|[,\s]+$/g, '');
+        const cleaned = match[1].replace(/\s*\r?\n\s*/g, ', ').trim().replace(/^[,\s]+|[,\s]+$/g, '');
         if (cleaned) return cleaned;
     }
+    const geoHints = /(?:গ্রাম|রোড|বাড়ি|হাউস|মহল্লা|ব্লক|সেক্টর|থানা|উপজেলা|জেলা|বাজার|পোস্ট|স্টেশন|ঢাকা|চট্টগ্রাম|সিলেট|রাজশাহী|খুলনা|বরিশাল|রংপুর|ময়মনসিংহ|কুমিল্লা|গাজীপুর|নারায়ণগঞ্জ|house|road|village|thana|upazila|district|dhaka)/i;
+    const skipLine = /^(?:name|নাম|গ্রাহক|কাস্টমার|mobile|phone|ফোন|মোবাইল|product|প্রোডাক্ট|পণ্য|cod|টাকা|দাম|মূল্য|বিল|মোট|price|amount|size|সাইজ|color|কালার)\s*[:：=-]/i;
     const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    const addrLines = [];
     for (const line of lines) {
-        if (/^(?:গ্রাম|রোড|বাড়ি|হাউস|থানা|জেলা)\s*[:：=-]/i.test(line)) return line;
+        if (skipLine.test(line)) continue;
+        if (/^(?:\+?88)?01[3-9]\d{8}$/.test(line.replace(/[\s-]/g, ''))) continue;
+        if (/^(?:৳|tk\.?|taka|টাকা|\d+\s*(?:টাকা|tk|\/-))$/i.test(line)) continue;
+        if (geoHints.test(line)) addrLines.push(line);
     }
-    return fallback || '';
+    if (addrLines.length > 0) return addrLines.join(', ');
+    if (fallback && fallback !== rawText.slice(0, 120)) return fallback;
+    return lines.filter(l => !skipLine.test(l) && !/01[3-9]\d{8}/.test(l)).join(', ') || (fallback || '');
 }
 
 async function parseAndFillManualOrder() {

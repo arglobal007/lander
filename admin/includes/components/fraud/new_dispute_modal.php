@@ -5,8 +5,9 @@ declare(strict_types=1);
  * Enterprise Courier New Dispute Modal Partial
  */
 ?>
+<?php $isDisputePathaoOnly = ((function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1) !== 6); ?>
 <!-- Modal: New Dispute -->
-<div id="newDisputeModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+<div id="newDisputeModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4" onkeydown="if(event.key==='Escape') closeNewDisputeModal();">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 shadow-xl">
         <div class="flex items-center justify-between border-b pb-2">
             <h3 class="font-bold text-gray-900 text-sm">নতুন কুরিয়ার ডিসপিউট দায়ের</h3>
@@ -21,9 +22,13 @@ declare(strict_types=1);
                 <div>
                     <label for="disputeCourierName" class="font-bold text-gray-700 block mb-0.5">কুরিয়ার</label>
                     <select id="disputeCourierName" name="courier_name" aria-label="কুরিয়ার" class="w-full p-2 border border-gray-200 rounded-lg bg-gray-50">
+                        <?php if (!$isDisputePathaoOnly): ?>
                         <option value="steadfast">Steadfast</option>
-                        <option value="pathao">Pathao</option>
+                        <?php endif; ?>
+                        <option value="pathao" selected>Pathao</option>
+                        <?php if (!$isDisputePathaoOnly): ?>
                         <option value="redx">RedX</option>
+                        <?php endif; ?>
                     </select>
                 </div>
                 <div>
@@ -52,3 +57,13 @@ declare(strict_types=1);
         </form>
     </div>
 </div>
+<script>
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        const m = document.getElementById('newDisputeModal');
+        if (m && !m.classList.contains('hidden') && typeof closeNewDisputeModal === 'function') {
+            closeNewDisputeModal();
+        }
+    }
+});
+</script>

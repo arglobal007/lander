@@ -67,7 +67,7 @@ function renderCourierTable(parcels) {
         const phone = String(p.customer_phone || '');
         const cleanPhone = phone.replace(/\D+/g, '');
         const waPhone = cleanPhone.startsWith('88') ? cleanPhone : ('88' + cleanPhone);
-        const trackUrl = 'https://khajurabazar.store/track.php?q=' + encodeURIComponent(p.order_number || phone);
+        const trackUrl = window.location.origin + '/track.php?q=' + encodeURIComponent(p.order_number || phone);
         const provider = (p.courier_provider || 'Steadfast');
         const attempt = Math.max(0, Number(p.delivery_attempt ?? 0));
         const riderPhone = String(p.rider_phone || '').trim();
@@ -90,10 +90,10 @@ function renderCourierTable(parcels) {
                     <button type="button" onclick="sendTrackingWhatsApp('${escapeJs(waPhone)}', '${escapeJs(p.customer_name)}', '${escapeJs(p.order_number)}', '${escapeJs(cid)}', '${escapeJs(trackUrl)}')" class="text-[#25D366] hover:opacity-80"><i class="fab fa-whatsapp text-xs"></i></button>
                 </div>
                 ${p.district ? `<div class="mt-0.5"><span class="inline-flex items-center gap-1 px-1.5 py-0.2 rounded text-[10px] font-black bg-rose-50 text-rose-700 border border-rose-200"><i class="fas fa-location-dot text-[8px] text-rose-500"></i>${escapeHtml(p.district)}${p.thana && p.thana !== 'সদর' ? ' › ' + escapeHtml(p.thana) : ''}</span></div>` : ''}
-                <p class="text-[11px] text-gray-600 mt-0.5 max-w-[200px] truncate" title="${escapeHtml(p.clean_address || formatCourierAddress(p.shipping_address))}">${escapeHtml(p.clean_address || formatCourierAddress(p.shipping_address))}</p>
+                <p class="text-[11px] text-gray-600 mt-0.5 max-w-[135px] truncate" title="${escapeHtml(p.clean_address || formatCourierAddress(p.shipping_address))}">${escapeHtml(p.clean_address || formatCourierAddress(p.shipping_address))}</p>
             </td>
-            <td class="px-4 py-3 align-top">
-                <p class="font-medium text-gray-800 line-clamp-2 max-w-[170px]">${escapeHtml(p.items_summary || 'Product')}</p>
+            <td class="px-2.5 py-3 align-top">
+                <p class="font-medium text-gray-800 line-clamp-2 max-w-[125px]">${escapeHtml(p.items_summary || 'Product')}</p>
                 <p class="font-bold text-orange-600 font-mono mt-1 text-xs">৳${Number(p.total_amount).toLocaleString()} COD</p>
                 ${cid ? `<div class="flex items-center gap-1 mt-1 font-mono text-[10px] text-gray-500"><span>CID:</span> <span class="font-bold text-gray-800">${escapeHtml(cid)}</span><button type="button" onclick="copyToClipboard('${escapeJs(cid)}', this)" class="text-gray-400 hover:text-orange-600"><i class="far fa-copy text-[9px]"></i></button></div>` : '<div class="mt-1 text-[10px] text-amber-600 font-bold"><i class="fas fa-clock mr-1"></i>কুরিয়ার বুকিং বাকি</div>'}
             </td>
@@ -109,22 +109,22 @@ function renderCourierTable(parcels) {
                     </select>
                 </div>
             </td>
-            <td class="px-4 py-3 align-top">
+            <td class="px-2 py-3 align-top">
                 <div class="space-y-1">
                     <label for="rider_phone_${oid}" class="sr-only">রাইডারের ফোন #${oid}</label>
-                    <input type="tel" id="rider_phone_${oid}" name="rider_phone_${oid}" autocomplete="tel" aria-label="Rider phone" value="${escapeHtml(riderPhone)}" onchange="saveRiderPhone(${oid}, this.value)" placeholder="রাইডারের ফোন..." data-i18n-placeholder="rider_phone_ph" class="w-28 px-2 py-1 bg-gray-50 border border-gray-200 rounded-lg text-xs font-mono">
+                    <input type="tel" id="rider_phone_${oid}" name="rider_phone_${oid}" autocomplete="tel" aria-label="Rider phone" value="${escapeHtml(riderPhone)}" onchange="saveRiderPhone(${oid}, this.value)" placeholder="রাইডারের ফোন..." data-i18n-placeholder="rider_phone_ph" class="w-20 px-1.5 py-1 bg-gray-50 border border-gray-200 rounded-lg text-xs font-mono">
                     ${riderPhone ? `<div class="flex items-center gap-1"><a href="tel:${escapeHtml(riderPhone)}" class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-bold"><i class="fas fa-phone-alt mr-0.5"></i><span data-i18n="call">কল</span></a><button type="button" onclick="window.open('https://wa.me/${escapeHtml(waRider)}?text=${encodeURIComponent('আসসালামু আলাইকুম রাইডার ভাই, পার্সেল #' + p.order_number + ' নিয়ে কথা ছিল।')}', '_blank')" class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[10px] font-bold"><i class="fab fa-whatsapp mr-0.5"></i><span data-i18n="chat">চ্যাট</span></button></div>` : ''}
                 </div>
             </td>
-            <td class="px-4 py-3 align-top">
+            <td class="px-2 py-3 align-top">
                 <label for="parcel_note_${oid}" class="sr-only">অভ্যন্তরীণ নোট #${oid}</label>
-                <input type="text" id="parcel_note_${oid}" name="parcel_note_${oid}" autocomplete="off" aria-label="Parcel note" value="${escapeHtml(p.notes || '')}" onchange="saveParcelNote(${oid}, this.value)" placeholder="নোট লিখুন..." data-i18n-placeholder="note_ph" class="w-full min-w-[130px] px-2 py-1 bg-gray-50 hover:bg-white focus:bg-white border border-gray-200 rounded-lg text-xs">
+                <input type="text" id="parcel_note_${oid}" name="parcel_note_${oid}" autocomplete="off" aria-label="Parcel note" value="${escapeHtml(p.notes || '')}" onchange="saveParcelNote(${oid}, this.value)" placeholder="নোট লিখুন..." data-i18n-placeholder="note_ph" class="w-20 px-1.5 py-1 bg-gray-50 hover:bg-white focus:bg-white border border-gray-200 rounded-lg text-xs">
             </td>
-            <td class="px-4 py-3 align-top text-right whitespace-nowrap">
-                <div class="flex items-center justify-end gap-1.5">
+            <td class="px-2 py-3 align-top text-right whitespace-nowrap">
+                <div class="flex items-center justify-end gap-1">
                     ${cid ? `
-                        <button type="button" onclick="openDeliveryMsgModalByOrder(${oid})" class="px-2 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold shadow-2xs transition flex items-center gap-1"><i class="fas fa-paper-plane text-[10px]"></i> <span data-i18n="msg_hub">মেসেজ</span></button>
-                        <button type="button" onclick="openLiveTrackingModal('${escapeJs(cid)}', '${escapeJs(provider)}')" class="px-2.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold shadow-2xs transition"><i class="fas fa-location-dot text-[10px]"></i> <span data-i18n="track">ট্র্যাক</span></button>
+                        <button type="button" onclick="openDeliveryMsgModalByOrder(${oid})" class="px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[11px] font-bold shadow-2xs transition flex items-center gap-1"><i class="fas fa-paper-plane text-[10px]"></i> <span data-i18n="msg_hub">মেসেজ</span></button>
+                        <button type="button" onclick="openLiveTrackingModal('${escapeJs(cid)}', '${escapeJs(provider)}')" class="px-2 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-[11px] font-bold shadow-2xs transition"><i class="fas fa-location-dot text-[10px]"></i> <span data-i18n="track">ট্র্যাক</span></button>
                         <button type="button" onclick="copyToClipboard('${escapeJs(trackUrl)}', this)" class="w-7 h-7 bg-white hover:bg-orange-50 border border-gray-200 rounded-lg text-gray-600 hover:text-orange-600 flex items-center justify-center transition shadow-2xs"><i class="fas fa-link text-[10px]"></i></button>
                     ` : `
                         <button type="button" onclick="quickDispatchSingle(${oid}, '${escapeJs(p.order_number)}', '${escapeJs(p.customer_name)}')" class="px-2.5 py-1.5 bg-purple-600 hover:bg-purple-700 text-white rounded-lg text-xs font-bold shadow-2xs transition flex items-center gap-1 cursor-pointer"><i class="fas fa-paper-plane text-[10px]"></i> বুকিং দিন</button>
@@ -203,7 +203,7 @@ function renderCourierMobileCards(parcels) {
         const phone = String(p.customer_phone || '');
         const cleanPhone = phone.replace(/\D+/g, '');
         const waPhone = cleanPhone.startsWith('88') ? cleanPhone : ('88' + cleanPhone);
-        const trackUrl = 'https://khajurabazar.store/track.php?q=' + encodeURIComponent(p.order_number || phone);
+        const trackUrl = window.location.origin + '/track.php?q=' + encodeURIComponent(p.order_number || phone);
         const attempt = Math.max(0, Number(p.delivery_attempt ?? 0));
         const riderPhone = String(p.rider_phone || '').trim();
         const cleanRiderPhone = riderPhone.replace(/\D+/g, '');
@@ -215,8 +215,8 @@ function renderCourierMobileCards(parcels) {
 
         return `
         <div class="bg-white dark:bg-slate-900 rounded-2xl border border-gray-200/90 dark:border-slate-800 ${borderClass} border-l-[6px] shadow-sm p-3.5 space-y-3" data-order-id="${oid}">
-            <div class="flex items-center justify-between border-b border-gray-100 dark:border-slate-800 pb-2.5">
-                <div class="flex items-center gap-1.5 min-w-0">
+            <div class="flex flex-wrap items-center justify-between gap-1.5 border-b border-gray-100 dark:border-slate-800 pb-2.5">
+                <div class="flex flex-wrap items-center gap-1.5 min-w-0">
                     <span class="font-extrabold text-xs font-mono text-gray-900 dark:text-slate-100 bg-gray-100 dark:bg-slate-800 px-2 py-0.5 rounded-lg border border-gray-200 dark:border-slate-700 shrink-0">#${escapeHtml(p.order_number)}</span>
                     <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-orange-50 dark:bg-orange-950/60 text-orange-700 dark:text-orange-300 border border-orange-200/60 dark:border-orange-800 truncate max-w-[120px]">${escapeHtml(p.landing_page_title || '')}</span>
                 </div>

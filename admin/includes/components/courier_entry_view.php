@@ -21,11 +21,12 @@ if (empty($entryCourierSettings['couriers'])) {
         $entryCourierSettings = json_decode((string)file_get_contents($fallbackFile), true) ?: [];
     }
 }
-$sfConfigured = !empty($entryCourierSettings['couriers']['steadfast']['api_key']);
+$isEntryPathaoOnly = ((int)$entryTenantId !== 6);
+$sfConfigured = !$isEntryPathaoOnly && !empty($entryCourierSettings['couriers']['steadfast']['api_key']);
 $ptConfigured = !empty($entryCourierSettings['couriers']['pathao']['client_id']) || !empty($entryCourierSettings['couriers']['pathao']['api_key']);
-$isSteadfastAvailable = $sfConfigured || (!$sfConfigured && !$ptConfigured);
-$isPathaoAvailable = $ptConfigured || (!$sfConfigured && !$ptConfigured);
-$defaultProvider = (!empty($entryCourierSettings['active_courier']) && $entryCourierSettings['active_courier'] === 'pathao') ? 'pathao' : 'steadfast';
+$isSteadfastAvailable = !$isEntryPathaoOnly && ($sfConfigured || (!$sfConfigured && !$ptConfigured));
+$isPathaoAvailable = $ptConfigured || $isEntryPathaoOnly || (!$sfConfigured && !$ptConfigured);
+$defaultProvider = $isEntryPathaoOnly ? 'pathao' : ((!empty($entryCourierSettings['active_courier']) && $entryCourierSettings['active_courier'] === 'pathao') ? 'pathao' : 'steadfast');
 ?>
 
 <!-- Tab Switcher -->

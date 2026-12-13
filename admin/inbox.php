@@ -64,14 +64,14 @@ require_once __DIR__ . '/includes/header.php';
     </div>
 
     <!-- 3-Column Inbox Grid -->
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col lg:flex-row h-[780px]">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col lg:flex-row min-h-[600px] lg:h-[780px]">
         
         <!-- Col 1: Conversations List & Triage Bar Component -->
         <?php require __DIR__ . '/includes/components/inbox/inbox_conversation_sidebar.php'; ?>
 
 
         <!-- Col 2: Active Chat View (Flex-1) -->
-        <div class="flex-1 flex flex-col bg-slate-100/50">
+        <div class="flex-1 min-w-0 flex flex-col bg-slate-100/50">
             <!-- Active Conversation Top Bar -->
             <div id="inboxActiveHeader" class="p-3.5 bg-white border-b border-slate-200 flex items-center justify-between min-h-[64px]">
                 <div class="text-xs text-slate-400">কোনো চ্যাট সিলেক্ট করা হয়নি</div>
@@ -83,7 +83,7 @@ require_once __DIR__ . '/includes/header.php';
             </div>
 
             <!-- Quick Action Pills -->
-            <div class="px-4 py-2 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-1.5 overflow-x-auto text-xs">
+            <div class="px-4 py-2 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-1.5 text-xs">
                 <div class="flex items-center gap-1.5 shrink-0">
                     <span class="text-[10px] text-slate-400 font-bold uppercase shrink-0">কুইক রিপ্লাই:</span>
                     <button type="button" onclick="InboxDesk.sendQuick('সাইজ M')" class="px-2.5 py-1 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg text-slate-700 text-[11px] font-bold shrink-0">সাইজ M</button>
@@ -118,17 +118,17 @@ require_once __DIR__ . '/includes/header.php';
             </form>
         </div>
 
-        <!-- Col 3: Customer 360° Dossier & AI Co-Pilot Drawer (300px) -->
-        <div class="w-full lg:w-76 border-l border-slate-200 bg-slate-50/70 p-3.5 overflow-y-auto">
+        <!-- Col 3: Customer 360° Dossier & AI Co-Pilot Drawer -->
+        <div class="w-full lg:w-64 shrink-0 border-l border-slate-200 bg-slate-50/70 p-3 overflow-y-auto">
             <!-- Dual Tab Switcher -->
             <div class="pb-3 border-b border-slate-200 mb-3">
-                <div class="flex items-center gap-1 p-1 bg-slate-200/80 rounded-xl text-xs font-bold">
-                    <button type="button" id="tabBtnDossier" onclick="InboxCopilot.switchSidebarTab('dossier')" class="flex-1 py-1.5 rounded-lg text-center transition bg-white text-slate-900 shadow-xs flex items-center justify-center gap-1 font-bold">
-                        <i class="fa-solid fa-address-card text-emerald-600"></i>
+                <div class="flex items-center gap-1 p-1 bg-slate-200/80 rounded-xl text-[11px] font-bold">
+                    <button type="button" id="tabBtnDossier" onclick="InboxCopilot.switchSidebarTab('dossier')" class="flex-1 py-1.5 px-1.5 rounded-lg text-center transition bg-white text-slate-900 shadow-xs flex items-center justify-center gap-1 font-bold whitespace-nowrap">
+                        <i class="fa-solid fa-address-card text-emerald-600 shrink-0"></i>
                         <span>কাস্টমার ৩৬০°</span>
                     </button>
-                    <button type="button" id="tabBtnCopilot" onclick="InboxCopilot.switchSidebarTab('copilot')" class="flex-1 py-1.5 rounded-lg text-center transition text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1 relative">
-                        <i class="fa-solid fa-wand-magic-sparkles text-purple-600"></i>
+                    <button type="button" id="tabBtnCopilot" onclick="InboxCopilot.switchSidebarTab('copilot')" class="flex-1 py-1.5 px-1.5 rounded-lg text-center transition text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1 relative whitespace-nowrap">
+                        <i class="fa-solid fa-wand-magic-sparkles text-purple-600 shrink-0"></i>
                         <span>AI কো-পাইলট</span>
                         <span id="badgeUnansweredCount" class="hidden px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[9px] font-black">0</span>
                     </button>
@@ -176,4 +176,9 @@ window.PRELOADED_INBOX_DATA = <?= json_encode([
 <script src="../assets/js/modules/inbox_desk_actions.js?v=<?= filemtime(__DIR__ . '/../assets/js/modules/inbox_desk_actions.js') ?: time() ?>"></script>
 <script src="../assets/js/inbox_desk.js?v=<?= filemtime(__DIR__ . '/../assets/js/inbox_desk.js') ?: time() ?>"></script>
 
+<script>
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') document.getElementById('modalWhatsAppSettings')?.classList.add('hidden');
+});
+</script>
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

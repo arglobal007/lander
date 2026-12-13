@@ -19,7 +19,7 @@ require __DIR__ . '/courier/courier_hub_manual_entry_panel.php';
         <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
             <i class="fa-solid fa-magnifying-glass-location text-blue-600"></i> লাইভ কুরিয়ার পার্সেল ট্র্যাকিং (Realtime API Lookup)
         </h3>
-        <p class="text-xs text-slate-500 mt-0.5">যেকোনো পার্সেলের Consignment ID দিয়ে Steadfast বা Pathao সার্ভার থেকে লাইভ স্ট্যাটাস দেখুন।</p>
+        <p class="text-xs text-slate-500 mt-0.5"><?= !empty($isPathaoOnly) ? 'যেকোনো পার্সেলের Consignment ID দিয়ে Pathao সার্ভার থেকে লাইভ স্ট্যাটাস দেখুন।' : 'যেকোনো পার্সেলের Consignment ID দিয়ে Steadfast বা Pathao সার্ভার থেকে লাইভ স্ট্যাটাস দেখুন।' ?></p>
     </div>
 
     <form onsubmit="CourierHub.trackSingleParcel(event)" class="flex flex-wrap items-center gap-3 text-xs">
@@ -27,9 +27,11 @@ require __DIR__ . '/courier/courier_hub_manual_entry_panel.php';
         <input type="text" id="track-input-cid" name="tracking_code" autocomplete="off" aria-label="Consignment ID বা Tracking Code" required placeholder="Consignment ID বা Tracking Code দিন..." class="flex-1 min-w-[240px] rounded-xl border border-slate-300 px-4 py-2.5 font-bold text-slate-900 focus:border-blue-500 focus:outline-hidden">
         <label for="track-provider" class="sr-only">কুরিয়ার সিলেক্ট করুন</label>
         <select id="track-provider" name="tracking_provider" aria-label="কুরিয়ার সিলেক্ট করুন" class="rounded-xl border border-slate-300 px-3.5 py-2.5 font-bold text-slate-700 focus:outline-hidden">
-            <option value="auto">Auto Detect Provider</option>
-            <option value="steadfast">Steadfast Courier</option>
             <option value="pathao">Pathao Aladdin</option>
+            <option value="auto">Auto Detect Provider</option>
+            <?php if (empty($isPathaoOnly)): ?>
+            <option value="steadfast">Steadfast Courier</option>
+            <?php endif; ?>
         </select>
         <button type="submit" id="btn-track-submit" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold shadow-xs transition flex items-center gap-2">
             <i class="fa-solid fa-magnifying-glass"></i> ট্র্যাক করুন
@@ -57,7 +59,7 @@ require __DIR__ . '/courier/courier_hub_manual_entry_panel.php';
         <div class="p-4 rounded-xl bg-amber-50 border border-amber-200">
             <div class="text-xs font-bold text-amber-700">আনুমানিক কুরিয়ার ডেলিভারি ও রিটার্ন চার্জ</div>
             <div class="text-2xl font-black text-amber-900 mt-1">৳<span id="ledger-fees">0</span></div>
-            <p class="text-[11px] text-amber-700 mt-1">ডেলিভারি এবং রিটার্ন চার্জ হিসাব</p>
+            <p class="text-[11px] text-amber-700 mt-1">আসল কুরিয়ার ফি সেভ না থাকলে ডেলিভার্ড ৳৮০ ও রিটার্ন ৳৬০ ধরে আনুমানিক হিসাব</p>
         </div>
         <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-200">
             <div class="text-xs font-bold text-indigo-700">নেট প্রাপ্য কুরিয়ার পেআউট (Net Balance)</div>
@@ -68,11 +70,16 @@ require __DIR__ . '/courier/courier_hub_manual_entry_panel.php';
 
     <!-- Audit Logs Table -->
     <div class="border border-slate-200 rounded-xl overflow-hidden bg-white">
-        <div class="bg-slate-100 px-4 py-2.5 font-bold text-xs text-slate-700 border-b border-slate-200 flex items-center justify-between">
+        <div class="bg-slate-100 px-4 py-2.5 font-bold text-xs text-slate-700 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
             <span>📜 সাম্প্রতিক কুরিয়ার ডিসপ্যাচ ও সিঙ্ক অডিট লগ (Latest 60 Events)</span>
-            <button type="button" onclick="CourierHub.reload()" class="text-orange-600 hover:text-orange-700 text-xs font-bold">
-                <i class="fa-solid fa-arrows-rotate"></i> রিফ্রেশ
-            </button>
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="CourierHub.exportLedgerCsv()" class="px-2.5 py-1 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-2xs transition">
+                    <i class="fa-solid fa-file-csv mr-1"></i> CSV এক্সপোর্ট
+                </button>
+                <button type="button" onclick="CourierHub.reload()" class="text-orange-600 hover:text-orange-700 text-xs font-bold">
+                    <i class="fa-solid fa-arrows-rotate"></i> রিফ্রেশ
+                </button>
+            </div>
         </div>
         <div class="overflow-x-auto max-h-96">
             <table class="min-w-full text-xs text-left">

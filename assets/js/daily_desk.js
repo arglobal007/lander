@@ -100,31 +100,31 @@ const DailyDesk = (() => {
             const cleanPhone = phone.replace(/\D/g, '');
 
             return `<tr class="hover:bg-rose-50/40 transition">
-                <td class="p-3">
+                <td class="px-2 py-2.5">
                     <div class="font-bold text-slate-800">${esc(c.case_date)}</div>
                     <div class="mt-1">${kindBadge}</div>
                 </td>
-                <td class="p-3">
+                <td class="px-2 py-2.5 max-w-[150px]">
                     <div class="font-extrabold text-slate-900">#${esc(c.order_number || c.order_id)}</div>
-                    <div class="text-[11px] text-slate-500 max-w-xs truncate">${esc(c.items_summary || 'পণ্য')}</div>
+                    <div class="text-[11px] text-slate-500 truncate">${esc(c.items_summary || 'পণ্য')}</div>
                 </td>
-                <td class="p-3">
-                    <div class="font-bold text-slate-800">${esc(c.customer_name)}</div>
+                <td class="px-2 py-2.5 max-w-[145px]">
+                    <div class="font-bold text-slate-800 truncate">${esc(c.customer_name)}</div>
                     <div class="font-mono text-rose-700 font-bold">${phone}</div>
-                    <div class="text-[11px] text-slate-400 max-w-xs truncate">${esc(c.shipping_address || '')}</div>
+                    <div class="text-[11px] text-slate-400 truncate">${esc(c.shipping_address || '')}</div>
                 </td>
-                <td class="p-3 font-black text-slate-900">৳${fmt(c.total_amount)}</td>
-                <td class="p-3 space-y-1">
+                <td class="px-2 py-2.5 font-black text-slate-900">৳${fmt(c.total_amount)}</td>
+                <td class="px-2 py-2.5 space-y-1 max-w-[140px]">
                     <div>${statusBadge}</div>
                     ${c.resolution ? `<div class="text-[11px] font-semibold text-emerald-700">${esc(c.resolution)}</div>` : ''}
-                    ${c.resolution_note ? `<div class="text-[10px] text-slate-500 italic max-w-xs truncate">${esc(c.resolution_note)}</div>` : ''}
+                    ${c.resolution_note ? `<div class="text-[10px] text-slate-500 italic truncate">${esc(c.resolution_note)}</div>` : ''}
                 </td>
-                <td class="p-3 text-slate-700 font-semibold">${esc(c.assigned_employee_name || 'Unassigned')}</td>
-                <td class="p-3 text-right space-x-1.5 whitespace-nowrap">
-                    <a href="tel:${cleanPhone}" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">
+                <td class="px-2 py-2.5 text-slate-700 font-semibold">${esc(c.assigned_employee_name || 'Unassigned')}</td>
+                <td class="px-2 py-2.5 text-right space-x-1 whitespace-nowrap">
+                    <a href="tel:${cleanPhone}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">
                         <i class="fa-solid fa-phone"></i> কল
                     </a>
-                    <button type="button" onclick="DailyDesk.openResolveModal(${id}, '#${esc(c.order_number || c.order_id)} - ${esc(c.customer_name)}')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs">
+                    <button type="button" onclick="DailyDesk.openResolveModal(${id}, '#${esc(c.order_number || c.order_id)} - ${esc(c.customer_name)}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs">
                         <i class="fa-solid fa-check"></i> সমাধান করুন
                     </button>
                 </td>
@@ -168,6 +168,10 @@ const DailyDesk = (() => {
         }
     }
 
-    document.addEventListener('DOMContentLoaded', reload);
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', reload);
+    } else {
+        reload();
+    }
     return { reload, debouncedReload, filterScope, filterStatus, openResolveModal, closeResolveModal, submitResolve };
 })();

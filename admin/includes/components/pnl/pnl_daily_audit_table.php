@@ -118,15 +118,15 @@ declare(strict_types=1);
     <table class="w-full text-left text-xs">
       <thead class="bg-stone-50 text-slate-600 font-bold uppercase text-[10px] tracking-wider border-b border-stone-200">
         <tr>
-          <th class="py-3 px-3">তারিখ</th>
-          <th class="py-3 px-3 text-center">মোট বুকিং ও মূল্য</th>
-          <th class="py-3 px-3 text-center">কুরিয়ার ডিস্ট্রিবিউশন</th>
-          <th class="py-3 px-3 text-center">ডেলিভার্ড ও আদায়</th>
-          <th class="py-3 px-3 text-center">রিটার্ন ক্ষতি</th>
-          <th class="py-3 px-3 text-center">ইন-ট্রানজিট ক্যাশ</th>
-          <th class="py-3 px-3 text-right">অ্যাড খরচ</th>
-          <th class="py-3 px-3 text-right">আসল নিট লাভ</th>
-          <th class="py-3 px-3 text-center">অ্যাকশন</th>
+          <th class="py-2.5 px-1.5">তারিখ</th>
+          <th class="py-2.5 px-1.5 text-center">বুকিং ও মূল্য</th>
+          <th class="py-2.5 px-1.5 text-center">কুরিয়ার</th>
+          <th class="py-2.5 px-1.5 text-center">ডেলিভার্ড ও আদায়</th>
+          <th class="py-2.5 px-1.5 text-center">রিটার্ন ক্ষতি</th>
+          <th class="py-2.5 px-1.5 text-center">ইন-ট্রানজিট</th>
+          <th class="py-2.5 px-1.5 text-right">অ্যাড খরচ</th>
+          <th class="py-2.5 px-1.5 text-right">নিট লাভ</th>
+          <th class="py-2.5 px-1.5 text-center">অ্যাকশন</th>
         </tr>
       </thead>
       <tbody class="divide-y divide-stone-100">
@@ -134,19 +134,19 @@ declare(strict_types=1);
           <?php foreach ($dailyRecords as $idx => $day): ?>
             <?php $drawerId = 'audit-drawer-' . $idx; ?>
             <tr class="hover:bg-amber-50/40 transition cursor-pointer group" onclick="toggleAuditDrawer('<?= $drawerId ?>')">
-              <td class="py-3 px-3 font-black text-slate-800 whitespace-nowrap">
-                <div class="flex items-center gap-1.5">
-                  <span id="icon-<?= $drawerId ?>" class="flex h-5 w-5 items-center justify-center rounded-md bg-stone-100 text-slate-500 group-hover:bg-orange-100 group-hover:text-orange-600 text-[10px] transition">
+              <td class="py-2.5 px-1.5 font-black text-slate-800 whitespace-nowrap">
+                <div class="flex items-center gap-1">
+                  <span id="icon-<?= $drawerId ?>" class="flex h-4 w-4 items-center justify-center rounded-md bg-stone-100 text-slate-500 group-hover:bg-orange-100 group-hover:text-orange-600 text-[9.5px] transition">
                     <i class="fa-solid fa-chevron-right"></i>
                   </span>
                   <span><?= htmlspecialchars($day['day']) ?></span>
                 </div>
               </td>
-              <td class="py-3 px-3 text-center">
-                <span class="inline-block px-2 py-0.5 rounded-md bg-slate-100 text-slate-800 font-bold text-xs"><?= $day['orders_count'] ?> টি</span>
+              <td class="py-2.5 px-1.5 text-center whitespace-nowrap">
+                <span class="inline-block px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-800 font-bold text-[11px]"><?= $day['orders_count'] ?> টি</span>
                 <div class="text-[10px] text-slate-500 font-mono mt-0.5">৳ <?= number_format($day['total_gross_cod']) ?></div>
               </td>
-              <td class="py-3 px-3 text-center">
+              <td class="py-2.5 px-1.5 text-center">
                 <div class="flex items-center justify-center gap-1 flex-wrap">
                   <?php foreach ($day['couriers'] as $c): ?>
                     <?php if ($c['orders'] > 0): ?>
@@ -157,33 +157,33 @@ declare(strict_types=1);
                   <?php endforeach; ?>
                 </div>
               </td>
-              <td class="py-3 px-3 text-center font-semibold text-emerald-700">
-                <span class="inline-block px-1.5 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 font-bold"><?= $day['delivered'] ?> টি</span>
+              <td class="py-2.5 px-1.5 text-center font-semibold text-emerald-700 whitespace-nowrap">
+                <span class="inline-block px-1.5 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 font-bold text-[11px]"><?= $day['delivered'] ?> টি</span>
                 <div class="text-[10px] text-emerald-800 font-mono mt-0.5 font-bold">৳ <?= number_format($day['delivered_revenue']) ?></div>
               </td>
-              <td class="py-3 px-3 text-center font-semibold text-rose-600">
-                <span class="inline-block px-1.5 py-0.5 rounded-md bg-rose-50 border border-rose-200 font-bold"><?= $day['returned'] ?> টি</span>
+              <td class="py-2.5 px-1.5 text-center font-semibold text-rose-600 whitespace-nowrap">
+                <span class="inline-block px-1.5 py-0.5 rounded-md bg-rose-50 border border-rose-200 font-bold text-[11px]"><?= $day['returned'] ?> টি</span>
                 <div class="text-[10px] text-rose-500 font-mono mt-0.5">-৳ <?= number_format($day['return_penalty']) ?></div>
               </td>
-              <td class="py-3 px-3 text-center">
+              <td class="py-2.5 px-1.5 text-center whitespace-nowrap">
                 <?php if ($day['transit_count'] > 0): ?>
-                  <span class="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-bold">⏳ <?= $day['transit_count'] ?> টি চলমান</span>
+                  <span class="px-1.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-bold">⏳ <?= $day['transit_count'] ?> টি</span>
                   <div class="text-[10px] text-amber-700 font-mono mt-0.5">৳ <?= number_format($day['transit_cod']) ?></div>
                 <?php else: ?>
-                  <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">✅ ০ টি চলমান</span>
+                  <span class="px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">✅ ০ টি</span>
                 <?php endif; ?>
               </td>
-              <td class="py-3 px-3 text-right font-mono font-bold <?= $day['ad_spend'] > 0 ? 'text-rose-600' : 'text-slate-400' ?>">
+              <td class="py-2.5 px-1.5 text-right font-mono font-bold whitespace-nowrap <?= $day['ad_spend'] > 0 ? 'text-rose-600' : 'text-slate-400' ?>">
                 ৳ <?= number_format($day['ad_spend']) ?>
                 <?php if ($day['ad_spend_usd'] > 0): ?>
                   <div class="text-[10px] text-slate-500 font-normal font-sans">$<?= number_format($day['ad_spend_usd'], 2) ?></div>
                 <?php endif; ?>
               </td>
-              <td class="py-3 px-3 text-right font-mono font-black text-sm <?= $day['realized_profit'] >= 0 ? 'text-emerald-600' : 'text-rose-600' ?>">
+              <td class="py-2.5 px-1.5 text-right font-mono font-black text-xs whitespace-nowrap <?= $day['realized_profit'] >= 0 ? 'text-emerald-600' : 'text-rose-600' ?>">
                 ৳ <?= number_format($day['realized_profit']) ?>
               </td>
-              <td class="py-3 px-3 text-center" onclick="event.stopPropagation()">
-                <button type="button" onclick="toggleAuditDrawer('<?= $drawerId ?>')" class="px-2.5 py-1 rounded-lg bg-orange-50 hover:bg-orange-100 text-orange-700 text-[11px] font-bold border border-orange-200 transition shadow-2xs flex items-center gap-1 mx-auto cursor-pointer">
+              <td class="py-2.5 px-1.5 text-center whitespace-nowrap" onclick="event.stopPropagation()">
+                <button type="button" onclick="toggleAuditDrawer('<?= $drawerId ?>')" class="px-2 py-1 rounded-lg bg-orange-50 hover:bg-orange-100 text-orange-700 text-[10.5px] font-bold border border-orange-200 transition shadow-2xs flex items-center gap-1 mx-auto cursor-pointer">
                   <i class="fa-solid fa-magnifying-glass-chart text-[10px]"></i> বিস্তারিত
                 </button>
               </td>

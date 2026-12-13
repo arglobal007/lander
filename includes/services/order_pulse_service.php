@@ -14,10 +14,23 @@ class OrderPulseService
     public static function getLatestPulse(PDO $pdo, int $lastKnownId, ?int $employeeId, int $tenantId): array
     {
         try {
-            // 1. Fetch current maximum order ID
+            // 1. Fetch current maximum order ID & live pending/new badge count
             $maxStmt = $pdo->prepare("SELECT COALESCE(MAX(id), 0) FROM orders WHERE tenant_id = ?");
             $maxStmt->execute([$tenantId]);
             $currentMaxId = (int)$maxStmt->fetchColumn();
+
+            $pendingCount = 0;
+            try {
+                $pWhere = "LOWER(status) IN ('pending', 'new') AND tenant_id = ? AND deleted_at IS NULL AND (is_duplicate = 0 OR is_duplicate IS NULL)";
+                $pParams = [$tenantId];
+                if ($employeeId !== null && $employeeId > 0) {
+                    $pWhere .= " AND (assigned_employee_id = ? OR assigned_employee_id IS NULL OR assigned_employee_id = 0)";
+                    $pParams[] = $employeeId;
+                }
+                $pStmt = $pdo->prepare("SELECT COUNT(*) FROM orders WHERE {$pWhere}");
+                $pStmt->execute($pParams);
+                $pendingCount = (int)$pStmt->fetchColumn();
+            } catch (Throwable) {}
 
             if ($lastKnownId <= 0) {
                 // Initial baseline request
@@ -26,7 +39,8 @@ class OrderPulseService
                     'latest_id' => $currentMaxId,
                     'has_new' => false,
                     'new_orders' => [],
-                    'new_count' => 0
+                    'new_count' => 0,
+                    'pending_count' => $pendingCount
                 ];
             }
 
@@ -37,7 +51,8 @@ class OrderPulseService
                     'latest_id' => $lastKnownId,
                     'has_new' => false,
                     'new_orders' => [],
-                    'new_count' => 0
+                    'new_count' => 0,
+                    'pending_count' => $pendingCount
                 ];
             }
 
@@ -78,6 +93,7 @@ class OrderPulseService
                 'latest_id' => $currentMaxId,
                 'has_new' => count($formatted) > 0,
                 'new_orders' => $formatted,
+                'pending_count' => $pendingCount,
                 'new_count' => count($formatted)
             ];
         } catch (Throwable $e) {

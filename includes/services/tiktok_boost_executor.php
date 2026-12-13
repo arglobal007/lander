@@ -35,7 +35,7 @@ class TikTokBoostExecutor
             if (function_exists('baby_katha_db')) {
                 $pdo = baby_katha_db();
                 TikTokMarketingService::ensureSchema($pdo);
-                $rate = 123.00;
+                $rate = defined('DEFAULT_USD_BDT_RATE') ? DEFAULT_USD_BDT_RATE : 135.00;
                 $amountUsd = $dailyBudget;
                 $amountBdt = round($amountUsd * $rate, 2);
                 $stmt = $pdo->prepare("INSERT INTO ad_spend_entries 
@@ -79,7 +79,7 @@ class TikTokBoostExecutor
                 foreach ($rows as $r) {
                     $amtUsd = (float)($r['amount_usd'] ?? 0);
                     if ($amtUsd <= 0 && (float)($r['amount'] ?? 0) > 0) {
-                        $amtUsd = round((float)$r['amount'] / 123.0, 2);
+                        $amtUsd = round((float)$r['amount'] / (defined('DEFAULT_USD_BDT_RATE') ? DEFAULT_USD_BDT_RATE : 135.0), 2);
                     }
                     $totalSpent += $amtUsd;
                     $count++;

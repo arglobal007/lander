@@ -32,7 +32,7 @@ require_once __DIR__ . '/includes/header.php';
             </p>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
             <a href="courier_hub.php" class="px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs font-semibold text-gray-700 hover:bg-gray-50 transition shadow-sm flex items-center gap-1.5">
                 <i class="fa-solid fa-list-check"></i> কুরিয়ার হাব
             </a>

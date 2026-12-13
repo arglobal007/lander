@@ -11,13 +11,14 @@ declare(strict_types=1);
 <div x-show="sidebarOpen" @click="sidebarOpen = false" x-cloak class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[60] md:hidden transition-opacity" style="z-index: 60;"></div>
 
 <!-- Mobile Sidebar Drawer -->
-<aside x-data="{
+<aside x-show="sidebarOpen" x-cloak
+       x-data="{
            mobileSearch: '',
            openMobileGroups: JSON.parse(localStorage.getItem('admin_sidebar_open_groups') || 'null') || { '<?= $activeGroupKey ?>': true },
            toggleMobileGroup(key) { this.openMobileGroups[key] = !this.openMobileGroups[key]; localStorage.setItem('admin_sidebar_open_groups', JSON.stringify(this.openMobileGroups)); },
            isMobileGroupOpen(key) { return (this.mobileSearch.trim().length > 0) ? true : !!this.openMobileGroups[key]; }
        }" 
-       class="fixed inset-y-0 left-0 bg-white w-[272px] z-[70] transform transition-transform duration-300 md:hidden flex flex-col shadow-2xl" 
+       class="fixed inset-y-0 left-0 bg-white w-[272px] z-[70] transform transition-transform duration-200 md:hidden flex flex-col shadow-2xl" 
        style="z-index: 70;"
        :class="sidebarOpen ? 'translate-x-0 pointer-events-auto visible' : '-translate-x-full pointer-events-none invisible'">
     

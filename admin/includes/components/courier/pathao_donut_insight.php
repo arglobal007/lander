@@ -21,15 +21,15 @@ $ptActiveCod = (float)($ptStats['active_deliveries_cod'] ?? $ptStats['holding_co
 
 $ptHoldCount = (int)($ptStats['on_hold_count'] ?? $ptStats['pending_count'] ?? 0);
 $ptHoldPct = (float)($ptStats['on_hold_pct'] ?? ($ptTotalOrders > 0 ? round(($ptHoldCount / $ptTotalOrders) * 100, 2) : 0));
-$ptHoldCod = (float)($ptStats['on_hold_cod'] ?? round($ptHoldCount * 700));
+$ptHoldCod = (float)($ptStats['on_hold_cod'] ?? 0);
 
 $ptRegReturnCount = (int)($ptStats['regular_return_count'] ?? $ptStats['return_count'] ?? 0);
 $ptRegReturnPct = (float)($ptStats['regular_return_pct'] ?? ($ptTotalOrders > 0 ? round(($ptRegReturnCount / $ptTotalOrders) * 100, 2) : 0));
-$ptRegReturnCod = (float)($ptStats['regular_return_cod'] ?? round($ptRegReturnCount * 700));
+$ptRegReturnCod = (float)($ptStats['regular_return_cod'] ?? 0);
 
 $ptPaidReturnCount = (int)($ptStats['paid_return_count'] ?? 0);
 $ptPaidReturnPct = (float)($ptStats['paid_return_pct'] ?? ($ptTotalOrders > 0 ? round(($ptPaidReturnCount / $ptTotalOrders) * 100, 2) : 0));
-$ptPaidReturnCod = (float)($ptStats['paid_return_cod'] ?? round($ptPaidReturnCount * 70));
+$ptPaidReturnCod = (float)($ptStats['paid_return_cod'] ?? 0);
 
 $ptPartialReturnCount = (int)($ptStats['partial_return_count'] ?? 0);
 $ptPartialReturnPct = (float)($ptStats['partial_return_pct'] ?? 0);
@@ -70,7 +70,7 @@ $paidRetOff = -($delLen + $actLen + $holdLen + $retLen);
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-gray-100">
         <div>
             <h2 class="text-xl font-bold text-gray-900 tracking-tight">Orders</h2>
-            <div class="text-xs text-gray-400 mt-0.5">Last update: <span id="ptLastUpdateDisplay"><?= date('h:i A') ?></span>, updates every 30 mins.</div>
+            <div class="text-xs text-gray-400 mt-0.5">Last update: <span id="ptLastUpdateDisplay"><?= date('h:i A') ?></span> • প্রতি ১৫ সেকেন্ডে লাইভ অটো-সিঙ্ক</div>
         </div>
         <div class="flex flex-wrap items-center gap-2.5">
             <div class="flex items-center gap-1.5 text-xs text-gray-500 font-medium">
@@ -114,10 +114,10 @@ $paidRetOff = -($delLen + $actLen + $holdLen + $retLen);
             </div>
         </div>
 
-        <!-- Right: 8 Status Items (2 rows of 4 columns matching official Pathao) -->
-        <div class="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-y-4 gap-x-5">
+        <!-- Right: 8 Status Items (Clean 2-col responsive grid, zero text overlap) -->
+        <div class="lg:col-span-8 grid grid-cols-2 gap-3">
             <!-- 1. Delivered -->
-            <div onclick="MerchantPanel.setStatusFilter('delivered')" class="space-y-1 p-2 rounded-xl hover:bg-gray-50/80 transition cursor-pointer group">
+            <div onclick="MerchantPanel.setStatusFilter('delivered')" class="space-y-1 p-2.5 rounded-xl bg-slate-50/70 border border-slate-100 hover:bg-white hover:border-emerald-200 transition cursor-pointer group">
                 <div class="flex items-center gap-1.5 text-xs font-bold text-gray-700 group-hover:text-emerald-700">
                     <span class="w-2.5 h-2.5 rounded-xs bg-[#10B981] shrink-0"></span>
                     <span>Delivered</span>
@@ -243,8 +243,6 @@ $paidRetOff = -($delLen + $actLen + $holdLen + $retLen);
             <div class="text-[11px] font-bold text-rose-800 uppercase">মোট রিটার্ন ও বাতিল</div>
             <div class="text-2xl font-black text-rose-700 mt-1" id="ptSummaryReturnCount"><?= number_format($ptTotalReturnCount) ?> টি</div>
             <div class="text-xs text-rose-600 font-medium mt-0.5"><?= $ptTotalReturnPct ?>% সামগ্রিক রিটার্ন হার</div>
-        </div>
-    </div>
         </div>
     </div>
 </div>

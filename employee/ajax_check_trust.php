@@ -64,7 +64,9 @@ try {
     }
 
     require_once __DIR__ . '/../includes/services/trust_score_service.php';
+    require_once __DIR__ . '/../includes/services/customer_shop_history_service.php';
     $trust = TrustScoreService::get_or_fetch($phone, $forceRefresh, $empTid);
+    $shopHistory = CustomerShopHistoryService::inspectPhone($pdo, $phone, $empTid);
 
     if ($orderId > 0) {
         baby_katha_ensure_trust_schema($pdo);
@@ -85,7 +87,7 @@ try {
         $stmt->execute($uParams);
     }
 
-    echo json_encode(['success' => true, 'trust' => $trust]);
+    echo json_encode(['success' => true, 'trust' => $trust, 'shop_history' => $shopHistory]);
 } catch (Throwable $e) {
     http_response_code(500);
     echo json_encode(['success' => false, 'message' => 'সার্ভার ত্রুটি: ' . $e->getMessage()]);

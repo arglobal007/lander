@@ -106,7 +106,7 @@ $cleanSupportDigits = preg_replace('/\D+/', '', $supportPhone);
                 <p class="text-slate-600">ঢাকার ভিতরে: <strong class="text-slate-800">২৪ থেকে ৪৮ ঘণ্টা</strong> | ঢাকার বাইরে: <strong class="text-slate-800">২ থেকে ৩ কার্যদিবস</strong></p>
             </div>
             <?php if ($consignmentId !== ''): ?>
-                <a href="https://hermes.pathao.com/tracking?consignment_id=<?= urlencode($consignmentId) ?>" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs transition flex items-center gap-1.5 shadow-xs shrink-0">
+                <a href="https://merchant.pathao.com/tracking?consignment_id=<?= urlencode($consignmentId) ?>" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs transition flex items-center gap-1.5 shadow-xs shrink-0">
                     <i class="fa-solid fa-location-crosshairs"></i>
                     <span>পাঠাও লাইভ ট্র্যাকিং</span>
                 </a>

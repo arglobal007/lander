@@ -112,35 +112,35 @@ const InboxUI = {
         const conv = dossier.conversation || {}, orders = dossier.orders || [];
         return `
             <div class="space-y-4">
-                <div class="p-3.5 bg-white rounded-2xl border border-slate-200 shadow-xs">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">কুরিয়ার ট্রাস্ট রেডার</span>
-                        <span class="px-2 py-0.5 rounded-full text-[11px] font-black ${dossier.trust_score >= 80 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${dossier.trust_score}% ট্রাস্ট</span>
+                <div class="p-3 bg-white rounded-2xl border border-slate-200 shadow-xs">
+                    <div class="flex items-center justify-between gap-1 mb-2">
+                        <span class="text-[10.5px] font-bold text-slate-500 uppercase tracking-wide">কুরিয়ার ট্রাস্ট রেডার</span>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-black shrink-0 whitespace-nowrap ${dossier.trust_score >= 80 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${dossier.trust_score}% ট্রাস্ট</span>
                     </div>
-                    <div class="grid grid-cols-3 gap-2 text-center text-xs">
-                        <div class="p-2 bg-slate-50 rounded-xl"><span class="block text-[10px] text-slate-400">মোট অর্ডার</span><strong class="font-bold text-slate-800">${dossier.total_orders}</strong></div>
-                        <div class="p-2 bg-emerald-50 rounded-xl"><span class="block text-[10px] text-emerald-600">ডেলিভার্ড</span><strong class="font-bold text-emerald-700">${dossier.delivered_count}</strong></div>
-                        <div class="p-2 bg-rose-50 rounded-xl"><span class="block text-[10px] text-rose-500">রিটার্ন</span><strong class="font-bold text-rose-600">${dossier.returned_count}</strong></div>
+                    <div class="grid grid-cols-3 gap-1.5 text-center text-xs">
+                        <div class="p-1.5 bg-slate-50 rounded-xl"><span class="block text-[9.5px] text-slate-400 leading-tight">মোট অর্ডার</span><strong class="font-bold text-slate-800">${dossier.total_orders}</strong></div>
+                        <div class="p-1.5 bg-emerald-50 rounded-xl"><span class="block text-[9.5px] text-emerald-600 leading-tight">ডেলিভার্ড</span><strong class="font-bold text-emerald-700">${dossier.delivered_count}</strong></div>
+                        <div class="p-1.5 bg-rose-50 rounded-xl"><span class="block text-[9.5px] text-rose-500 leading-tight">রিটার্ন</span><strong class="font-bold text-rose-600">${dossier.returned_count}</strong></div>
                     </div>
                 </div>
-                <div class="p-3.5 bg-white rounded-2xl border border-slate-200 shadow-xs">
-                    <h4 class="text-[11px] font-bold text-slate-500 uppercase mb-2">টিম নোট (Team Note)</h4>
+                <div class="p-3 bg-white rounded-2xl border border-slate-200 shadow-xs">
+                    <h4 class="text-[10.5px] font-bold text-slate-500 uppercase mb-2">টিম নোট (Team Note)</h4>
                     <textarea id="dossierTeamNote" onblur="InboxDesk.saveNote(this.value)" rows="3" placeholder="কাস্টমার সম্পর্কে কোনো বিশেষ নির্দেশনা লিখুন..." class="w-full text-xs p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500">${this.escapeHtml(conv.team_note || '')}</textarea>
                 </div>
-                <div class="p-3.5 bg-white rounded-2xl border border-slate-200 shadow-xs space-y-2">
-                    <div class="flex items-center justify-between">
-                        <span class="text-[11px] font-bold text-slate-500 uppercase flex items-center gap-1"><i class="fa-solid fa-square-kanban text-purple-600"></i> সিআরএম লিড পাইপলাইন</span>
-                        <a href="crm_pipeline.php" target="_blank" class="text-[10px] text-purple-600 font-bold hover:underline">বোর্ড দেখুন ↗</a>
+                <div class="p-3 bg-white rounded-2xl border border-slate-200 shadow-xs space-y-2">
+                    <div class="flex items-center justify-between gap-1">
+                        <span class="text-[10px] font-bold text-slate-500 uppercase flex items-center gap-1 min-w-0 truncate"><i class="fa-solid fa-square-kanban text-purple-600 shrink-0"></i> সিআরএম লিড পাইপলাইন</span>
+                        <a href="crm_pipeline.php" target="_blank" class="text-[10px] text-purple-600 font-bold hover:underline shrink-0 whitespace-nowrap">বোর্ড দেখুন ↗</a>
                     </div>
-                    <div class="flex items-center gap-1.5">
-                        <button type="button" onclick="InboxDesk.pushToCrm('hot_followup')" class="flex-1 py-1.5 px-2 bg-amber-50 hover:bg-amber-100 text-amber-800 rounded-xl font-bold text-[10px] border border-amber-200 transition text-center active:scale-95">🔥 হট লিডে পুশ</button>
-                        <button type="button" onclick="InboxDesk.pushToCrm('new')" class="flex-1 py-1.5 px-2 bg-purple-50 hover:bg-purple-100 text-purple-800 rounded-xl font-bold text-[10px] border border-purple-200 transition text-center active:scale-95">📥 লিড তালিকায় যোগ</button>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <button type="button" onclick="InboxDesk.pushToCrm('hot_followup')" class="flex-1 min-w-[95px] py-1.5 px-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 rounded-xl font-bold text-[10px] border border-amber-200 transition text-center active:scale-95 whitespace-nowrap">🔥 হট লিডে পুশ</button>
+                        <button type="button" onclick="InboxDesk.pushToCrm('new')" class="flex-1 min-w-[105px] py-1.5 px-1.5 bg-purple-50 hover:bg-purple-100 text-purple-800 rounded-xl font-bold text-[10px] border border-purple-200 transition text-center active:scale-95 whitespace-nowrap">📥 লিড তালিকায় যোগ</button>
                     </div>
                 </div>
-                <div class="p-3.5 bg-white rounded-2xl border border-slate-200 shadow-xs">
-                    <div class="flex items-center justify-between mb-2">
-                        <h4 class="text-[11px] font-bold text-slate-500 uppercase">সাম্প্রতিক অর্ডার (${orders.length})</h4>
-                        <a href="orders.php" class="text-[11px] text-amber-600 font-bold hover:underline">সব দেখুন ↗</a>
+                <div class="p-3 bg-white rounded-2xl border border-slate-200 shadow-xs">
+                    <div class="flex items-center justify-between gap-1 mb-2">
+                        <h4 class="text-[10.5px] font-bold text-slate-500 uppercase">সাম্প্রতিক অর্ডার (${orders.length})</h4>
+                        <a href="orders.php" class="text-[10.5px] text-amber-600 font-bold hover:underline shrink-0 whitespace-nowrap">সব দেখুন ↗</a>
                     </div>
                     ${orders.length === 0 ? '<p class="text-xs text-slate-400">কোনো পূর্ববর্তী অর্ডার নেই।</p>' : orders.map(o => `
                         <div class="p-2 bg-slate-50 rounded-xl text-xs mb-1.5 flex items-center justify-between">

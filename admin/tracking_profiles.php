@@ -64,26 +64,26 @@ foreach ($profiles as $p) {
 ?>
 
 <div class="max-w-6xl mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
-    <!-- 1. Luxury Header Banner (Dark-Orange & Slate Theme) -->
-    <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 via-orange-950 to-slate-900 border border-orange-500/30 p-5 sm:p-6 text-white shadow-xl">
+    <!-- 1. Clean White & Orange Header Banner -->
+    <div class="relative overflow-hidden rounded-2xl bg-white border border-orange-200 p-5 sm:p-6 text-slate-900 shadow-sm">
         <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="flex items-center gap-3.5">
-                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-orange-500 to-amber-500 text-white flex items-center justify-center font-black text-xl shadow-lg shadow-orange-500/30 shrink-0">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-orange-500 to-amber-500 text-white flex items-center justify-center font-black text-xl shadow-md shadow-orange-500/20 shrink-0">
                     <i class="fa-solid fa-bullseye"></i>
                 </div>
                 <div>
-                    <div class="flex items-center gap-2">
-                        <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white">পিক্সেল ও ট্র্যাকিং প্রোফাইলস</h1>
-                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-orange-500/20 text-orange-300 border border-orange-500/40 uppercase tracking-wider"><?= htmlspecialchars($storeName) ?></span>
-                        <span class="hidden sm:inline-block px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">CAPI Live</span>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h1 class="text-xl sm:text-2xl font-black tracking-tight text-slate-900">পিক্সেল ও ট্র্যাকিং প্রোফাইলস</h1>
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-orange-50 text-orange-700 border border-orange-200 uppercase tracking-wider"><?= htmlspecialchars($storeName) ?></span>
+                        <span class="hidden sm:inline-block px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-50 text-emerald-700 border border-emerald-200">CAPI Live</span>
                     </div>
-                    <p class="text-xs text-orange-200/80 mt-0.5 font-medium">মেটা কনভার্সন এপিআই (CAPI), গুগল ট্যাগ ম্যানেজার ও টিকটক পিক্সেল সেন্ট্রাল কনফিগারেশন</p>
+                    <p class="text-xs text-slate-500 mt-0.5 font-medium">মেটা কনভার্সন এপিআই (CAPI), গুগল ট্যাগ ম্যানেজার ও টিকটক পিক্সেল সেন্ট্রাল কনফিগারেশন</p>
                 </div>
             </div>
 
             <div class="flex items-center gap-2.5 flex-wrap">
-                <a href="tracking_health.php" class="px-3.5 py-2 bg-slate-800/80 hover:bg-slate-700 border border-slate-700 rounded-xl text-xs font-bold text-slate-200 transition shadow-xs flex items-center gap-1.5 active:scale-95">
-                    <i class="fa-solid fa-heart-pulse text-rose-400"></i> হেলথ মনিটর
+                <a href="tracking_health.php" class="px-3.5 py-2 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl text-xs font-bold text-rose-700 transition shadow-sm flex items-center gap-1.5 active:scale-95">
+                    <i class="fa-solid fa-heart-pulse text-rose-500"></i> হেলথ মনিটর
                 </a>
                 <a href="manage_tracking_profile.php" class="px-4 py-2 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 rounded-xl text-xs font-bold text-white transition shadow-md flex items-center gap-1.5 active:scale-95">
                     <i class="fa-solid fa-circle-plus"></i> + নতুন প্রোফাইল তৈরি

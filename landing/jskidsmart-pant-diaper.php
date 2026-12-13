@@ -32,11 +32,23 @@ if ($profile_id) {
             SELECT p.id, p.name, p.price, p.image_url, p.size_options 
             FROM products p 
             JOIN checkout_profile_products cpp ON p.id = cpp.product_id 
-            WHERE cpp.checkout_profile_id = ? AND p.deleted_at IS NULL 
-            ORDER BY p.price ASC
+            WHERE cpp.checkout_profile_id = ? AND p.deleted_at IS NULL
         ");
         $prod_stmt->execute([$checkoutProfile['id']]);
-        $checkoutProfile['products'] = $prod_stmt->fetchAll(PDO::FETCH_ASSOC);
+        $fetched = $prod_stmt->fetchAll(PDO::FETCH_ASSOC);
+        $pants = []; $skirt = []; $others = [];
+        foreach ($fetched as $fp) {
+            $fn = $fp['name'] ?? '';
+            if (strpos($fn, 'স্কার্ট') !== false || strpos($fn, 'skirt') !== false) {
+                $skirt[] = $fp;
+            } elseif (strpos($fn, 'প্যান্ট') !== false || strpos($fn, 'pant') !== false) {
+                $pants[] = $fp;
+            } else {
+                $others[] = $fp;
+            }
+        }
+        usort($pants, fn($a, $b) => (float)($b['price'] ?? 0) <=> (float)($a['price'] ?? 0));
+        $checkoutProfile['products'] = array_merge($pants, $others, $skirt);
     }
 }
 

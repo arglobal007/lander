@@ -46,7 +46,7 @@ require_once __DIR__ . '/includes/header.php';
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center justify-between">
             <div><span class="text-xs font-bold text-emerald-700 uppercase">আজ প্যাকড ও সিল</span><div class="text-3xl font-black text-slate-900 mt-1" id="stat-packed">0</div></div>
-            <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl font-bold"><i class="fa-solid fa-box-check"></i></div>
+            <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl font-bold"><i class="fa-solid fa-circle-check"></i></div>
         </div>
         <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center justify-between">
             <div><span class="text-xs font-bold text-amber-700 uppercase">আজ রিটার্ন গৃহীত</span><div class="text-3xl font-black text-slate-900 mt-1" id="stat-returned">0</div></div>

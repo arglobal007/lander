@@ -14,7 +14,7 @@ $recentSpends = GoogleAdsService::getRecentSpendEntries($tenantId, 15);
 
 <div class="space-y-6" x-data="{ 
     spendUsd: '', 
-    rate: 123.00, 
+    rate: <?= number_format(defined('DEFAULT_USD_BDT_RATE') ? DEFAULT_USD_BDT_RATE : 135.00, 2, '.', '') ?>, 
     get spendBdt() { 
         let u = parseFloat(this.spendUsd) || 0; 
         return Math.round(u * this.rate); 
@@ -54,7 +54,7 @@ $recentSpends = GoogleAdsService::getRecentSpendEntries($tenantId, 15);
                 <p class="text-[11px] text-slate-500 mt-0.5 font-anek">ডলার বা টাকায় খরচ লিখলে স্বয়ংক্রিয়ভাবে কারেন্সি কনভার্ট হয়ে P&L লেজারে সংরক্ষিত হবে।</p>
             </div>
             <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
-                রেট: ৳ ১২৩.০০ / $১
+                রেট: ৳ ১৩৫.০০ / $১
             </span>
         </div>
 
@@ -80,7 +80,7 @@ $recentSpends = GoogleAdsService::getRecentSpendEntries($tenantId, 15);
             <div>
                 <label for="g_amount_bdt" class="block font-bold text-slate-700 mb-1">সমপরিমাণ BDT (৳)</label>
                 <input type="number" id="g_amount_bdt" aria-label="সমপরিমাণ BDT (৳)" step="0.01" name="amount_bdt" :value="spendBdt" readonly class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono font-black text-amber-700">
-                <input type="hidden" name="exchange_rate" value="123.00">
+                <input type="hidden" name="exchange_rate" value="<?= number_format(defined('DEFAULT_USD_BDT_RATE') ? DEFAULT_USD_BDT_RATE : 135.00, 2, '.', '') ?>">
             </div>
             <div class="flex items-end">
                 <button type="submit" class="w-full py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-black rounded-xl shadow-xs transition active:scale-95 cursor-pointer">

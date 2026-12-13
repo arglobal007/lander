@@ -47,13 +47,9 @@ $csrfToken = $_SESSION['employee_csrf_token'];
     <script>
         (function() {
             try {
-                var savedTheme = localStorage.getItem('kb_employee_theme');
-                var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-                if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
-                    document.documentElement.classList.add('dark');
-                } else {
-                    document.documentElement.classList.remove('dark');
-                }
+                document.documentElement.classList.remove('dark');
+                localStorage.setItem('kb_employee_theme', 'light');
+                localStorage.setItem('kb_emp_theme', 'light');
             } catch (e) {}
         })();
     </script>

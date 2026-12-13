@@ -112,8 +112,13 @@
                                 ?>
                                 <article class="media-card group flex flex-col overflow-hidden rounded-2xl border-2 border-slate-200/80 bg-white shadow-sm" data-selected="false" data-id="<?= (int)$item['id']; ?>" data-media="<?= $dataset; ?>">
                                     <div class="relative aspect-square sm:aspect-video w-full overflow-hidden bg-slate-100">
-                                        <?php if ($isImage): ?>
-                                            <img src="<?= htmlspecialchars($item['url']); ?>" alt="<?= htmlspecialchars($item['filename']); ?>" loading="lazy" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'100\' height=\'100\' viewBox=\'0 0 100 100\'><rect width=\'100\' height=\'100\' fill=\'%23f1f5f9\'/><text x=\'50%25\' y=\'50%25\' font-size=\'10\' fill=\'%2394a3b8\' text-anchor=\'middle\' dominant-baseline=\'middle\'>No Image</text></svg>';" class="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]">
+                                        <?php if ($isImage):
+                                            $mediaImgPath = ltrim((string)parse_url((string)$item['url'], PHP_URL_PATH), '/');
+                                            $mediaUrlSafe = ($mediaImgPath !== '' && str_starts_with($mediaImgPath, 'storage/') && !file_exists(__DIR__ . '/../../../' . $mediaImgPath))
+                                                ? "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23f1f5f9'/><text x='50%25' y='50%25' font-size='10' fill='%2394a3b8' text-anchor='middle' dominant-baseline='middle'>No Image</text></svg>"
+                                                : (string)$item['url'];
+                                        ?>
+                                            <img src="<?= htmlspecialchars($mediaUrlSafe); ?>" alt="<?= htmlspecialchars($item['filename']); ?>" loading="lazy" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'100\' height=\'100\' viewBox=\'0 0 100 100\'><rect width=\'100\' height=\'100\' fill=\'%23f1f5f9\'/><text x=\'50%25\' y=\'50%25\' font-size=\'10\' fill=\'%2394a3b8\' text-anchor=\'middle\' dominant-baseline=\'middle\'>No Image</text></svg>';" class="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]">
                                         <?php else: ?>
                                             <div class="flex h-full w-full flex-col items-center justify-center gap-2 text-slate-500">
                                                 <i class="fa-solid fa-video text-3xl"></i>

@@ -34,24 +34,24 @@ class CeoCockpitService
         $tid = self::resolveTenantId($tenantId);
         $tCond = self::getTenantClause('', $tid);
 
-        // 1. Orders & Financial Pulse
-        $totalOrders = (int)$pdo->query("SELECT COUNT(*) FROM `orders` WHERE {$tCond}")->fetchColumn();
-        $totalRevenue = (float)$pdo->query("SELECT COALESCE(SUM(total_amount), 0) FROM `orders` WHERE LOWER(status) NOT IN ('cancelled', 'canceled', 'trash') AND {$tCond}")->fetchColumn();
-        $deliveredOrders = (int)$pdo->query("SELECT COUNT(*) FROM `orders` WHERE LOWER(status) = 'delivered' AND {$tCond}")->fetchColumn();
-        $deliveryRate = $totalOrders > 0 ? round(($deliveredOrders / $totalOrders) * 100, 1) : 0.0;
+        // 1. Orders & Financial Pulse (Exclude soft-deleted & duplicate orders; match Dashboard & All Orders)
+        $dupCond = "(is_duplicate = 0 OR is_duplicate IS NULL)";
+        $totalOrders = (int)$pdo->query("SELECT COUNT(*) FROM `orders` WHERE deleted_at IS NULL AND {$dupCond} AND {$tCond}")->fetchColumn();
+        $totalRevenue = (float)$pdo->query("SELECT COALESCE(SUM(total_amount), 0) FROM `orders` WHERE deleted_at IS NULL AND {$dupCond} AND LOWER(status) NOT IN ('cancelled', 'canceled', 'trash') AND {$tCond}")->fetchColumn();
+        $deliveredOrders = (int)$pdo->query("SELECT COUNT(*) FROM `orders` WHERE deleted_at IS NULL AND {$dupCond} AND LOWER(status) = 'delivered' AND {$tCond}")->fetchColumn();
+        $returnedOrders = (int)$pdo->query("SELECT COUNT(*) FROM `orders` WHERE deleted_at IS NULL AND {$dupCond} AND LOWER(status) = 'returned' AND {$tCond}")->fetchColumn();
+        $concludedCourier = $deliveredOrders + $returnedOrders;
+        $deliveryRate = $concludedCourier > 0 ? round(($deliveredOrders / $concludedCourier) * 100, 1) : 0.0;
 
-        // 2. Cart Recovery Pulse
+        // 2. Cart Recovery Pulse (Single source of truth matching Cart Recovery desk)
         $abandonedCarts = 0; $recoveredCarts = 0; $recoverableValue = 0.0;
         try {
-            $abandonedCarts = (int)$pdo->query("SELECT COUNT(*) FROM `abandoned_checkouts` WHERE {$tCond}")->fetchColumn();
-            $recoveredCarts = (int)$pdo->query("SELECT COUNT(*) FROM `abandoned_checkouts` WHERE (recovery_status = 'recovered') AND {$tCond}")->fetchColumn();
-            $recoverableValue = (float)$pdo->query("SELECT COALESCE(SUM(cart_total), 0) FROM `abandoned_checkouts` WHERE (recovery_status != 'recovered') AND {$tCond}")->fetchColumn();
-        } catch (Throwable $e) {
-            try {
-                $recoveredCarts = (int)$pdo->query("SELECT COUNT(*) FROM `abandoned_checkouts` WHERE is_recovered = 1 AND {$tCond}")->fetchColumn();
-                $recoverableValue = (float)$pdo->query("SELECT COALESCE(SUM(cart_total), 0) FROM `abandoned_checkouts` WHERE is_recovered = 0 AND {$tCond}")->fetchColumn();
-            } catch (Throwable $e2) {}
-        }
+            require_once __DIR__ . '/abandoned_cart_service.php';
+            $cartSum = AbandonedCartService::getMetrics($pdo, $tid);
+            $abandonedCarts = (int)($cartSum['total_abandoned'] ?? 0);
+            $recoveredCarts = (int)($cartSum['total_recovered'] ?? 0);
+            $recoverableValue = (float)($cartSum['recoverable_value'] ?? 0.0);
+        } catch (Throwable $e) {}
 
         // 3. Inventory Runway Pulse
         $criticalSkus = 0; $totalWarehouses = 1;
@@ -111,7 +111,13 @@ class CeoCockpitService
             'ai_tokens_used'     => $aiTokens,
             'ai_saved_bdt'       => $aiSavedBdt,
             'directives'         => self::generateDirectives($criticalSkus, $recoverableValue, $voiceOrders, $deliveryRate, $totalOrders),
-            'sectors_pulse'      => self::getSectorsPulse()
+            'sectors_pulse'      => self::getSectorsPulse($pdo, $tid, [
+                'abandoned_count' => $abandonedCarts,
+                'critical_skus'   => $criticalSkus,
+                'spin_leads'      => $spinLeads,
+                'voice_orders'    => $voiceOrders,
+                'ai_tokens_used'  => $aiTokens,
+            ])
         ];
     }
 
@@ -120,8 +126,8 @@ class CeoCockpitService
         return CeoCockpitPulseHelper::generateDirectives($criticalSkus, $recoverableVal, $voiceOrders, $deliveryRate, $totalOrders);
     }
 
-    public static function getSectorsPulse(): array
+    public static function getSectorsPulse(?PDO $pdo = null, int $tenantId = 0, array $ctx = []): array
     {
-        return CeoCockpitPulseHelper::getSectorsPulse();
+        return CeoCockpitPulseHelper::getSectorsPulse($pdo, $tenantId, $ctx);
     }
 }

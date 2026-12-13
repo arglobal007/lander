@@ -8,19 +8,19 @@ declare(strict_types=1);
  */
 ?>
 <div class="space-y-5 max-w-7xl mx-auto pb-12">
-    <!-- 1. Luxury Header Banner (Dark-Orange & Slate Theme) -->
-    <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 via-orange-950 to-slate-900 border border-orange-500/30 p-5 sm:p-6 text-white shadow-xl">
+    <!-- 1. Clean White & Orange Header Banner -->
+    <div class="relative overflow-hidden rounded-2xl bg-white border border-orange-200 p-5 sm:p-6 text-slate-900 shadow-sm">
         <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="flex items-center gap-3.5">
-                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-orange-500 to-amber-500 text-white flex items-center justify-center font-black text-xl shadow-lg shadow-orange-500/30 shrink-0">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-orange-500 to-amber-500 text-white flex items-center justify-center font-black text-xl shadow-md shadow-orange-500/20 shrink-0">
                     <i class="fa-solid fa-sliders"></i>
                 </div>
                 <div>
-                    <div class="flex items-center gap-2">
-                        <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white"><?= lander_t('checkout_settings_title', 'Checkout Settings', 'চেকআউট পেজ বিল্ডার ও অফার বান্ডেল') ?></h1>
-                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-orange-500/20 text-orange-300 border border-orange-500/40 uppercase tracking-wider"><?= htmlspecialchars($storeName ?? 'Misty Rani Shop') ?></span>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h1 class="text-xl sm:text-2xl font-black tracking-tight text-slate-900"><?= lander_t('checkout_settings_title', 'Checkout Settings', 'চেকআউট পেজ বিল্ডার ও অফার বান্ডেল') ?></h1>
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-orange-50 text-orange-700 border border-orange-200 uppercase tracking-wider"><?= htmlspecialchars($storeName ?? 'Misty Rani Shop') ?></span>
                     </div>
-                    <p class="text-xs text-orange-200/80 mt-0.5 font-medium"><?= lander_t('checkout_settings_sub', 'Create and manage reusable checkout offers for your landing pages.', 'ল্যান্ডিং পেজের জন্য রি-ইউজেবল অফার বান্ডেল ও ডেলিভারি প্রোফাইল পরিচালনা করুন।') ?></p>
+                    <p class="text-xs text-slate-500 mt-0.5 font-medium"><?= lander_t('checkout_settings_sub', 'Create and manage reusable checkout offers for your landing pages.', 'ল্যান্ডিং পেজের জন্য রি-ইউজেবল অফার বান্ডেল ও ডেলিভারি প্রোফাইল পরিচালনা করুন।') ?></p>
                 </div>
             </div>
             <div>
@@ -124,14 +124,14 @@ declare(strict_types=1);
         <!-- 3. Dual-View: Desktop Table Container (hidden md:block) -->
         <div class="hidden md:block rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden">
             <div class="overflow-x-auto">
-                <table class="min-w-full divide-y divide-slate-100 text-xs text-left">
-                    <thead class="bg-slate-50 uppercase font-black tracking-wider text-slate-600 border-b border-slate-200">
+                <table class="w-full divide-y divide-slate-100 text-xs text-left">
+                    <thead class="bg-slate-50 uppercase font-black tracking-wider text-slate-600 border-b border-slate-200 text-[10.5px]">
                     <tr>
-                        <th class="px-4 py-3.5">প্রোফাইলের নাম</th>
-                        <th class="px-4 py-3.5">অফারের অন্তর্ভুক্ত প্রোডাক্টসমূহ</th>
-                        <th class="px-4 py-3.5">ডেলিভারি চার্জ</th>
-                        <th class="px-4 py-3.5">স্লাগ / টাইপ</th>
-                        <th class="px-4 py-3.5 text-right">অ্যাকশন</th>
+                        <th class="px-2 py-3">প্রোফাইলের নাম</th>
+                        <th class="px-2 py-3">প্রোডাক্টসমূহ</th>
+                        <th class="px-2 py-3">ডেলিভারি চার্জ</th>
+                        <th class="px-2 py-3">স্লাগ</th>
+                        <th class="px-2 py-3 text-right">অ্যাকশন</th>
                     </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100 bg-white">
@@ -139,39 +139,39 @@ declare(strict_types=1);
                         $isCurrentShop = ((int)($profile['tenant_id'] ?? 1) === (int)$activeTenantId);
                     ?>
                         <tr class="hover:bg-orange-50/30 transition">
-                            <td class="px-4 py-4 font-bold text-slate-900">
-                                <div class="flex items-center gap-2">
+                            <td class="px-2 py-3 font-bold text-slate-900">
+                                <div class="flex items-center gap-1.5 flex-wrap">
                                     <span><?= htmlspecialchars($profile['profile_name'] ?? '', ENT_QUOTES, 'UTF-8'); ?></span>
                                     <?php if ($isCurrentShop): ?>
-                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-orange-100 text-orange-700 border border-orange-200">এই শপের</span>
+                                        <span class="px-1.5 py-0.5 rounded-full text-[9.5px] font-black bg-orange-100 text-orange-700 border border-orange-200 whitespace-nowrap">এই শপের</span>
                                     <?php else: ?>
-                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200">গ্লোবাল</span>
+                                        <span class="px-1.5 py-0.5 rounded-full text-[9.5px] font-bold bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap">গ্লোবাল</span>
                                     <?php endif; ?>
                                 </div>
                             </td>
-                            <td class="px-4 py-4 text-slate-700 text-xs max-w-xs truncate" title="<?= htmlspecialchars($profile['product_names'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
+                            <td class="px-2 py-3 text-slate-700 text-[11px] max-w-[160px] truncate" title="<?= htmlspecialchars($profile['product_names'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                                 <?= htmlspecialchars($profile['product_names'] ?? '—', ENT_QUOTES, 'UTF-8'); ?>
                             </td>
-                            <td class="px-4 py-4 text-slate-600 text-xs">
+                            <td class="px-2 py-3 text-slate-600 text-[11px] whitespace-nowrap">
                                 <?php if (!empty($profile['is_free_delivery'])): ?>
-                                    <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-black text-emerald-700 ring-1 ring-inset ring-emerald-600/20">
-                                        <i class="fa-solid fa-truck-fast text-[10px]"></i> ফ্রি ডেলিভারি
+                                    <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10.5px] font-black text-emerald-700 ring-1 ring-inset ring-emerald-600/20 whitespace-nowrap">
+                                        <i class="fa-solid fa-truck-fast text-[9.5px]"></i> ফ্রি ডেলিভারি
                                     </span>
                                 <?php else: ?>
-                                    <div class="font-semibold text-slate-800">ঢাকার ভিতরে: ৳<?= number_format((float)$profile['delivery_charge_inside'], 2); ?></div>
-                                    <div class="text-slate-500">ঢাকার বাইরে: ৳<?= number_format((float)$profile['delivery_charge_outside'], 2); ?></div>
+                                    <div class="font-semibold text-slate-800">ভিতরে: ৳<?= number_format((float)$profile['delivery_charge_inside'], 0); ?></div>
+                                    <div class="text-slate-500">বাইরে: ৳<?= number_format((float)$profile['delivery_charge_outside'], 0); ?></div>
                                 <?php endif; ?>
                             </td>
-                            <td class="px-4 py-4 text-slate-600 font-mono text-xs">
+                            <td class="px-2 py-3 text-slate-600 font-mono text-[10.5px] max-w-[110px] truncate" title="<?= htmlspecialchars($profile['slug'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                                 <?= htmlspecialchars($profile['slug'] ?? '', ENT_QUOTES, 'UTF-8'); ?>
                             </td>
-                            <td class="px-4 py-4 text-right whitespace-nowrap">
-                                <div class="inline-flex items-center gap-1.5">
-                                    <button type="button" class="rounded-xl border border-orange-200 bg-orange-50 hover:bg-orange-100 px-3 py-1.5 text-xs font-bold text-orange-800 transition active:scale-95 profile-edit-btn cursor-pointer flex items-center gap-1" data-profile='<?= json_encode(['id' => (int)$profile['id'], 'profile_name' => $profile['profile_name'], 'slug' => $profile['slug'], 'delivery_charge_inside' => (float)$profile['delivery_charge_inside'], 'delivery_charge_outside' => (float)$profile['delivery_charge_outside'], 'is_free_delivery' => (int)($profile['is_free_delivery'] ?? 0)], JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_TAG); ?>'>
+                            <td class="px-2 py-3 text-right whitespace-nowrap">
+                                <div class="inline-flex items-center gap-1">
+                                    <button type="button" class="rounded-xl border border-orange-200 bg-orange-50 hover:bg-orange-100 px-2 py-1 text-[11px] font-bold text-orange-800 transition active:scale-95 profile-edit-btn cursor-pointer flex items-center gap-1" data-profile='<?= json_encode(['id' => (int)$profile['id'], 'profile_name' => $profile['profile_name'], 'slug' => $profile['slug'], 'delivery_charge_inside' => (float)$profile['delivery_charge_inside'], 'delivery_charge_outside' => (float)$profile['delivery_charge_outside'], 'is_free_delivery' => (int)($profile['is_free_delivery'] ?? 0)], JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_TAG); ?>'>
                                         <i class="fa-solid fa-pen-to-square text-orange-600"></i> এডিট
                                     </button>
                                     <?php if ($isCurrentShop || (int)$activeTenantId === 1): ?>
-                                        <button type="button" class="rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 text-xs font-bold text-rose-700 transition active:scale-95 profile-delete-btn cursor-pointer flex items-center gap-1" data-profile-id="<?= (int)$profile['id']; ?>" data-profile-name="<?= htmlspecialchars($profile['profile_name'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
+                                        <button type="button" class="rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 px-2 py-1 text-[11px] font-bold text-rose-700 transition active:scale-95 profile-delete-btn cursor-pointer flex items-center gap-1" data-profile-id="<?= (int)$profile['id']; ?>" data-profile-name="<?= htmlspecialchars($profile['profile_name'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                                             <i class="fa-solid fa-trash text-rose-500"></i> মুছুন
                                         </button>
                                     <?php endif; ?>

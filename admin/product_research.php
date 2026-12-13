@@ -57,33 +57,25 @@ $categoryBenchmarks = ProductResearchService::getCategoryRtoBenchmarks($pdo, $te
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<div class="flex-1 flex overflow-hidden">
-    <!-- Admin Sidebar -->
-    <?php require_once __DIR__ . '/includes/components/sidebar.php'; ?>
-
-    <!-- Main Workspace Content -->
-    <main class="flex-1 overflow-y-auto bg-slate-50 p-4 sm:p-6 lg:p-8">
-        <div class="max-w-7xl mx-auto space-y-6">
-            <?php if (!empty($errorMsg)): ?>
-                <div class="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold flex items-center gap-2">
-                    <i class="fa-solid fa-triangle-exclamation"></i>
-                    <span><?= htmlspecialchars($errorMsg) ?></span>
-                </div>
-            <?php endif; ?>
-
-            <?php if (!empty($_GET['saved'])): ?>
-                <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center justify-between">
-                    <div class="flex items-center gap-2">
-                        <i class="fa-solid fa-circle-check text-emerald-600"></i>
-                        <span><?= lander_t('saved_success', 'Product research successfully saved to your Winner Vault!', 'প্রোডাক্ট রিসার্চ সফলভাবে উইনার ভল্টে সংরক্ষিত হয়েছে!') ?></span>
-                    </div>
-                    <a href="product_research.php" class="text-emerald-700 hover:underline">✕</a>
-                </div>
-            <?php endif; ?>
-
-            <?php require_once __DIR__ . '/includes/components/product_research_view.php'; ?>
+<div class="max-w-7xl mx-auto space-y-6">
+    <?php if (!empty($errorMsg)): ?>
+        <div class="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold flex items-center gap-2">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <span><?= htmlspecialchars($errorMsg) ?></span>
         </div>
-    </main>
+    <?php endif; ?>
+
+    <?php if (!empty($_GET['saved'])): ?>
+        <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-circle-check text-emerald-600"></i>
+                <span><?= lander_t('saved_success', 'Product research successfully saved to your Winner Vault!', 'প্রোডাক্ট রিসার্চ সফলভাবে উইনার ভল্টে সংরক্ষিত হয়েছে!') ?></span>
+            </div>
+            <a href="product_research.php" class="text-emerald-700 hover:underline">✕</a>
+        </div>
+    <?php endif; ?>
+
+    <?php require_once __DIR__ . '/includes/components/product_research_view.php'; ?>
 </div>
 
 <!-- Dedicated Client Behavior Asset & Modular Engines -->

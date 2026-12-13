@@ -23,9 +23,11 @@ foreach ($recentOrders as $ro) {
     $hasCid = !empty($ro['consignment_id']);
 
     if (!$hasCid && !in_array($oStat, ['cancelled', 'canceled', 'delivered'], true)) $cntUnbooked++;
-    if (in_array($cStat, ['in_transit', 'transit', 'in_review', 'pending', 'picked_up'], true) || $oStat === 'shipped') $cntTransit++;
-    if ($cStat === 'delivered' || $oStat === 'delivered') $cntDelivered++;
-    if (in_array($oStat, ['cancelled', 'canceled', 'hold'], true) || in_array($cStat, ['returned', 'return_received', 'lost', 'cancelled'], true)) $cntIssues++;
+    $isIssue = in_array($oStat, ['cancelled', 'canceled', 'hold'], true) || in_array($cStat, ['returned', 'return_received', 'lost', 'cancelled', 'canceled'], true);
+    $isDeliv = ($cStat === 'delivered' || $oStat === 'delivered');
+    if (!$isIssue && !$isDeliv && (in_array($oStat, ['shipped', 'courier'], true) || in_array($cStat, ['in_transit', 'transit', 'in_review', 'pending', 'picked_up', 'pickup_requested', 'at_the_sorting_hub', 'pickup_pending', 'assigned_for_pickup', 'picked', 'assigned_for_delivery', 'delivery_ongoing'], true))) $cntTransit++;
+    if ($isDeliv) $cntDelivered++;
+    if ($isIssue) $cntIssues++;
 }
 ?>
 
@@ -63,7 +65,7 @@ foreach ($recentOrders as $ro) {
         <div class="flex flex-wrap items-center gap-1.5">
             <button type="button" onclick="filterDashOrders('all', this)" class="dash-order-tab shrink-0 bg-orange-600 text-white px-2.5 sm:px-3 py-1 rounded-lg border border-orange-600 shadow-xs transition flex items-center gap-1.5">
                 <span>সবগুলো</span>
-                <span class="bg-white/20 text-white text-[10px] px-1.5 py-0.2 rounded-full"><?= $cntAll ?></span>
+                <span data-all-badge class="bg-white/20 text-white text-[10px] px-1.5 py-0.2 rounded-full"><?= $cntAll ?></span>
             </button>
             <button type="button" onclick="filterDashOrders('unbooked', this)" class="dash-order-tab shrink-0 bg-white text-slate-600 hover:bg-slate-50 px-2.5 sm:px-3 py-1 rounded-lg border border-slate-200 transition flex items-center gap-1.5">
                 <i class="fa-solid fa-triangle-exclamation text-amber-500 text-[10px]"></i>
@@ -152,12 +154,22 @@ function filterDashOrders(filter, btn) {
         b.style.backgroundColor = '';
         b.style.color = '';
         b.style.borderColor = '';
+        const allBadge = b.querySelector('[data-all-badge]');
+        if (allBadge) {
+            allBadge.classList.remove('bg-white/20', 'text-white');
+            allBadge.classList.add('bg-slate-100', 'text-slate-700');
+        }
     });
     btn.classList.add('bg-orange-600', 'text-white', 'border-orange-600', 'shadow-xs');
     btn.classList.remove('bg-white', 'text-slate-600', 'border-slate-200');
     btn.style.backgroundColor = '#ea580c';
     btn.style.color = '#ffffff';
     btn.style.borderColor = '#ea580c';
+    const activeAllBadge = btn.querySelector('[data-all-badge]');
+    if (activeAllBadge) {
+        activeAllBadge.classList.remove('bg-slate-100', 'text-slate-700');
+        activeAllBadge.classList.add('bg-white/20', 'text-white');
+    }
 
     applyDashOrderFilters();
 }

@@ -49,7 +49,7 @@ const CourierHubQuickFilters = (() => {
         if (!el) return;
         const counts = {};
         cachedParcels.forEach(p => {
-            const items = (p.items_summary || '').split(',').map(s => s.trim()).filter(Boolean);
+            const items = (p.items_summary || '').split(/,(?![^(]*\))/).map(s => s.trim()).filter(Boolean);
             (items.length ? items : ['অন্যান্য পণ্য']).forEach(it => {
                 const clean = it.replace(/\s*x\d+$/i, '').trim();
                 counts[clean] = (counts[clean] || 0) + 1;

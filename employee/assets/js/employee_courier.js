@@ -50,7 +50,7 @@ function switchCourierTab(tab) {
     });
     const activeBtn = document.getElementById(`tabBtn_${tab}`);
     if (activeBtn) {
-        const bg = tab === 'delivery_day' ? 'bg-indigo-600' : (tab === 'ready' ? 'bg-purple-700' : (tab === 'transit' ? 'bg-cyan-700' : (tab === 'attempt_2' ? 'bg-amber-600' : (tab === 'attempt_3' ? 'bg-rose-600' : (tab === 'all' ? 'bg-gray-900' : (tab === 'delivered' ? 'bg-emerald-600' : (tab === 'returned' ? 'bg-slate-800' : 'bg-blue-600')))))));
+        const bg = tab === 'delivery_day' ? 'bg-indigo-600' : (tab === 'ready' ? 'bg-purple-600' : (tab === 'transit' ? 'bg-cyan-600' : (tab === 'attempt_2' ? 'bg-amber-600' : (tab === 'attempt_3' ? 'bg-rose-600' : (tab === 'all' ? 'bg-orange-600' : (tab === 'delivered' ? 'bg-emerald-600' : (tab === 'returned' ? 'bg-red-600' : 'bg-blue-600')))))));
         activeBtn.className = `courier-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shrink-0 ${bg} text-white shadow-xs`;
     }
     reloadCourierList();

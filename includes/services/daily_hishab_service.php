@@ -16,6 +16,7 @@ class DailyHishabService
 {
     public static function resolveTenantId(?int $tenantId = null): int
     {
+        if ($tenantId === 0) return 0;
         if ($tenantId !== null && $tenantId > 0) return $tenantId;
         if (function_exists('baby_katha_current_tenant_id')) {
             $t = (int)baby_katha_current_tenant_id();
@@ -26,6 +27,7 @@ class DailyHishabService
 
     public static function getTenantClause(string $prefix, int $tenantId): string
     {
+        if ($tenantId === 0) return '1=1';
         $col = $prefix !== '' ? "{$prefix}.tenant_id" : "tenant_id";
         return ($tenantId === 1) ? "({$col} = 1 OR {$col} IS NULL OR {$col} = 0)" : "{$col} = " . (int)$tenantId;
     }
@@ -72,6 +74,8 @@ class DailyHishabService
     ): array {
         $tid = self::resolveTenantId($tenantId);
         MarketingRoiService::ensureSchema($pdo);
+        require_once __DIR__ . '/ad_spend_attribution_helper.php';
+        AdSpendAttributionHelper::ensureYesterdaySynced($pdo);
 
         $cacheKey = "daily_hishab_t{$tid}_p{$partnerId}_" . md5("{$startDate}_{$endDate}_{$filterEmpId}_{$filterBranchId}");
         return FastTransientCache::remember($cacheKey, 20, function() use ($pdo, $startDate, $endDate, $filterEmpId, $filterBranchId, $partnerId, $tid) {
@@ -89,10 +93,10 @@ class DailyHishabService
             $sEsc = $pdo->quote($startDate);
             $eEsc = $pdo->quote($endDate);
             $dateClauseSpend = "a.spend_date BETWEEN {$sEsc} AND {$eEsc}";
-            $dateClauseOrder = "DATE(o.order_date) BETWEEN {$sEsc} AND {$eEsc}";
+            $dateClauseOrder = "DATE(CONVERT_TZ(o.order_date, '+00:00', '+06:00')) BETWEEN {$sEsc} AND {$eEsc}";
 
             $spendWhere = "{$tCondSpend} AND {$dateClauseSpend}";
-            $orderWhere = "{$tCondOrder} AND {$dateClauseOrder} AND o.deleted_at IS NULL AND (o.status NOT IN ('canceled', 'cancelled'))";
+            $orderWhere = "{$tCondOrder} AND {$dateClauseOrder} AND o.deleted_at IS NULL AND (o.is_duplicate = 0 OR o.is_duplicate IS NULL) AND (o.status NOT IN ('canceled', 'cancelled'))";
 
             if ($filterEmpId !== null && $filterEmpId > 0) {
                 $fEmp = (int)$filterEmpId;
@@ -106,8 +110,8 @@ class DailyHishabService
 
             if ($filterBranchId !== null && $filterBranchId > 0 && empty($partnerEmpIds)) {
                 $fBr = (int)$filterBranchId;
-                $spendWhere .= " AND (a.branch_id = {$fBr} OR a.employee_id IN (SELECT id FROM employees WHERE branch_id = {$fBr}))";
-                $orderWhere .= " AND (o.branch_id = {$fBr} OR o.assigned_employee_id IN (SELECT id FROM employees WHERE branch_id = {$fBr}))";
+                $spendWhere .= " AND COALESCE(NULLIF(a.branch_id, 0), emp_a.branch_id, 0) = {$fBr}";
+                $orderWhere .= " AND COALESCE(NULLIF(o.branch_id, 0), emp_o.branch_id, 0) = {$fBr}";
             }
 
             $sql = "
@@ -115,31 +119,39 @@ class DailyHishabService
                 d.report_date,
                 d.employee_id,
                 COALESCE(e.name, 'সার্বিক / সাধারণ') AS employee_name,
-                e.branch_id AS emp_branch_id,
+                d.eff_branch_id AS emp_branch_id,
                 COALESCE(b.branch_name, 'মেইন অফিস / আনঅ্যাসাইন্ড') AS branch_name,
                 COALESCE(s.spend_usd, 0.00) AS spend_usd,
                 COALESCE(s.spend_bdt, 0.00) AS spend_bdt,
                 COALESCE(o.order_count, 0) AS order_count,
                 COALESCE(o.total_revenue, 0.00) AS total_revenue
             FROM (
-                SELECT spend_date AS report_date, employee_id FROM ad_spend_entries a WHERE {$spendWhere} AND a.employee_id IS NOT NULL
+                SELECT a.spend_date AS report_date, a.employee_id, COALESCE(NULLIF(a.branch_id, 0), emp_a.branch_id, 0) AS eff_branch_id
+                FROM ad_spend_entries a
+                LEFT JOIN employees emp_a ON emp_a.id = a.employee_id
+                WHERE {$spendWhere} AND a.employee_id IS NOT NULL
                 UNION
-                SELECT DATE(order_date) AS report_date, assigned_employee_id AS employee_id FROM orders o WHERE {$orderWhere} AND o.assigned_employee_id IS NOT NULL
+                SELECT DATE(CONVERT_TZ(o.order_date, '+00:00', '+06:00')) AS report_date, o.assigned_employee_id AS employee_id, COALESCE(NULLIF(o.branch_id, 0), emp_o.branch_id, 0) AS eff_branch_id
+                FROM orders o
+                LEFT JOIN employees emp_o ON emp_o.id = o.assigned_employee_id
+                WHERE {$orderWhere} AND o.assigned_employee_id IS NOT NULL
             ) d
             LEFT JOIN (
-                SELECT a.spend_date, a.employee_id, SUM(a.amount_usd) AS spend_usd, SUM(a.amount) AS spend_bdt
+                SELECT a.spend_date, a.employee_id, COALESCE(NULLIF(a.branch_id, 0), emp_a.branch_id, 0) AS eff_branch_id, SUM(a.amount_usd) AS spend_usd, SUM(a.amount) AS spend_bdt
                 FROM ad_spend_entries a
+                LEFT JOIN employees emp_a ON emp_a.id = a.employee_id
                 WHERE {$spendWhere}
-                GROUP BY a.spend_date, a.employee_id
-            ) s ON s.spend_date = d.report_date AND (s.employee_id = d.employee_id OR (s.employee_id IS NULL AND d.employee_id IS NULL))
+                GROUP BY a.spend_date, a.employee_id, COALESCE(NULLIF(a.branch_id, 0), emp_a.branch_id, 0)
+            ) s ON s.spend_date = d.report_date AND s.employee_id = d.employee_id AND s.eff_branch_id = d.eff_branch_id
             LEFT JOIN (
-                SELECT DATE(o.order_date) AS odate, o.assigned_employee_id, COUNT(*) AS order_count, SUM(o.total_amount) AS total_revenue
+                SELECT DATE(CONVERT_TZ(o.order_date, '+00:00', '+06:00')) AS odate, o.assigned_employee_id, COALESCE(NULLIF(o.branch_id, 0), emp_o.branch_id, 0) AS eff_branch_id, COUNT(*) AS order_count, SUM(o.total_amount) AS total_revenue
                 FROM orders o
+                LEFT JOIN employees emp_o ON emp_o.id = o.assigned_employee_id
                 WHERE {$orderWhere}
-                GROUP BY DATE(o.order_date), o.assigned_employee_id
-            ) o ON o.odate = d.report_date AND o.assigned_employee_id = d.employee_id
+                GROUP BY DATE(CONVERT_TZ(o.order_date, '+00:00', '+06:00')), o.assigned_employee_id, COALESCE(NULLIF(o.branch_id, 0), emp_o.branch_id, 0)
+            ) o ON o.odate = d.report_date AND o.assigned_employee_id = d.employee_id AND o.eff_branch_id = d.eff_branch_id
             LEFT JOIN employees e ON e.id = d.employee_id
-            LEFT JOIN business_branches b ON b.id = e.branch_id
+            LEFT JOIN business_branches b ON b.id = d.eff_branch_id
             ORDER BY d.report_date DESC, spend_usd DESC, order_count DESC, d.employee_id ASC
             LIMIT 300";
 

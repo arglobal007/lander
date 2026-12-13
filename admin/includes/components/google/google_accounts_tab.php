@@ -14,14 +14,14 @@ declare(strict_types=1);
                 একটি জিমেইল (MCC)-এর আন্ডারে একাধিক অ্যাড অ্যাকাউন্ট পরিচালনা করুন। প্রতিটি অ্যাকাউন্টের আলাদা বিলিং ও ট্র্যাকিং ট্যাগ সেভ রাখুন।
             </p>
         </div>
-        <button onclick="document.getElementById('addAccountModal').classList.remove('hidden')" class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg shadow-sm transition">
+        <button onclick="document.getElementById('addAccountModal').classList.remove('hidden')" class="inline-flex items-center gap-2 px-4 py-2.5 bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold rounded-xl shadow-sm transition cursor-pointer">
             <i class="fa-solid fa-plus"></i> নতুন অ্যাড অ্যাকাউন্ট যুক্ত করুন
         </button>
     </div>
 
     <!-- Accounts Table -->
-    <div class="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-xs">
-        <div class="overflow-x-auto">
+    <div class="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-xs max-w-full">
+        <div class="overflow-x-auto max-w-full">
             <table class="w-full text-left text-xs">
                 <thead class="bg-gray-50/80 text-gray-600 border-b border-gray-200 uppercase font-black tracking-wider">
                     <tr>

@@ -130,8 +130,9 @@ function img_url($name) {
               <div class="flex flex-wrap justify-center gap-3">
                   <?php
                   $variants = [
-                      'double_side_pillow_lucky_green.jpg',
-                      'double_side_pillow_lucky_cream.jpg'
+                      'media_20260928_021145_6c1c5bc1.jpeg',
+                      'media_20260928_021151_8e956725.jpeg',
+                      'media_20260928_021201_3e1e0197.jpeg'
                   ];
                   foreach ($variants as $var):
                   ?>

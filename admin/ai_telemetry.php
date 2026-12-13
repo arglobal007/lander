@@ -18,26 +18,26 @@ AiTelemetryService::ensureSchema($pdo);
 
 <div class="max-w-7xl mx-auto space-y-6">
     <!-- Header Banner -->
-    <div class="bg-gradient-to-r from-slate-950 via-teal-950 to-cyan-950 rounded-3xl p-6 text-white shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+    <div class="bg-white border border-orange-200 rounded-3xl p-6 text-slate-900 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div>
             <div class="flex items-center gap-2 mb-2">
-                <span class="px-3 py-1 rounded-full text-xs font-black bg-teal-400/20 text-teal-300 border border-teal-400/30 flex items-center gap-1.5">
-                    <i class="fa-solid fa-microchip text-teal-400"></i> PROMPT CACHING & TOKEN TELEMETRY
+                <span class="px-3 py-1 rounded-full text-xs font-black bg-teal-50 text-teal-700 border border-teal-200 flex items-center gap-1.5">
+                    <i class="fa-solid fa-microchip text-teal-600"></i> PROMPT CACHING & TOKEN TELEMETRY
                 </span>
-                <span class="text-xs text-slate-400">• এআই খরচ সাশ্রয় ও টোকেন অডিট</span>
+                <span class="text-xs text-slate-500">• এআই খরচ সাশ্রয় ও টোকেন অডিট</span>
             </div>
-            <h1 class="text-2xl font-black text-white flex items-center gap-2">
-                <i class="fa-solid fa-gauge-high text-teal-400"></i>
+            <h1 class="text-2xl font-black text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-gauge-high text-orange-500"></i>
                 <span>এআই স্পেন্ড অপটিমাইজেশন ও প্রম্পট ক্যাশ কন্ট্রোল ডেস্ক</span>
             </h1>
-            <p class="text-xs text-slate-300 mt-1">প্রম্পট হ্যাশিং ও কনটেক্সট ক্যাশিং প্রযুক্তির মাধ্যমে ৯০% টোকেন খরচ হ্রাস এবং লাইভ লেটেন্সি ট্র্যাকিং।</p>
+            <p class="text-xs text-slate-500 mt-1">প্রম্পট হ্যাশিং ও কনটেক্সট ক্যাশিং প্রযুক্তির মাধ্যমে ৯০% টোকেন খরচ হ্রাস এবং লাইভ লেটেন্সি ট্র্যাকিং।</p>
         </div>
-        <div class="flex items-center gap-3">
-            <button type="button" onclick="AiTelemetryManager.clearCache()" class="px-4 py-2.5 bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 rounded-2xl text-xs font-bold transition flex items-center gap-1.5">
+        <div class="flex flex-wrap items-center gap-3">
+            <button type="button" onclick="AiTelemetryManager.clearCache()" class="px-4 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-2xl text-xs font-bold transition flex items-center gap-1.5">
                 <i class="fa-solid fa-trash-can"></i> <span>ক্যাশ রিসেট</span>
             </button>
-            <button type="button" onclick="AiTelemetryManager.refreshAll()" class="px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white rounded-2xl text-xs font-bold transition flex items-center gap-1.5">
-                <i class="fa-solid fa-rotate text-teal-400"></i> <span>রিফ্রেশ</span>
+            <button type="button" onclick="AiTelemetryManager.refreshAll()" class="px-4 py-2.5 bg-orange-600 hover:bg-orange-700 text-white rounded-2xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
+                <i class="fa-solid fa-rotate"></i> <span>রিফ্রেশ</span>
             </button>
         </div>
     </div>

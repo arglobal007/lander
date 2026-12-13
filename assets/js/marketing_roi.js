@@ -71,33 +71,70 @@ const MarketingRoi = (() => {
 
     function renderDailyTable() {
         const tbody = document.getElementById('roi-daily-tbody');
+        const mob = document.getElementById('roi-daily-mobile');
+        if (!daily.length) {
+            if (tbody) tbody.innerHTML = '<tr><td colspan="4" class="p-4 text-center text-slate-400">এই সময়সীমায় কোনো সেলস রেকর্ড নেই।</td></tr>';
+            if (mob) mob.innerHTML = '<div class="p-4 text-center text-xs text-slate-400 border border-orange-100 rounded-xl">এই সময়সীমায় কোনো সেলস রেকর্ড নেই।</div>';
+            return;
+        }
+        if (mob) {
+            mob.innerHTML = daily.map(d => `<div class="p-2.5 rounded-xl border border-orange-100 bg-orange-50/20 flex items-center justify-between gap-2 text-xs">
+                <div><div class="font-mono font-bold text-slate-900">${esc(d.day)}</div><div class="text-[10px] text-slate-500 font-bold">${Number(d.orders_count || 0)} টি অর্ডার</div></div>
+                <div class="text-right font-mono"><div class="font-bold text-orange-600">$${fmt(d.spend_usd)} <span class="text-[10px] text-slate-400">/ ৳${fmt(d.spend)}</span></div><div class="font-black text-emerald-700">৳${fmt(d.revenue)}</div></div>
+            </div>`).join('');
+        }
         if (!tbody) return;
-        if (!daily.length) return tbody.innerHTML = '<tr><td colspan="4" class="p-4 text-center text-slate-400">এই সময়সীমায় কোনো সেলস রেকর্ড নেই।</td></tr>';
-        tbody.innerHTML = daily.map(d => `<tr class="hover:bg-slate-50 transition"><td class="p-2.5 font-bold text-slate-800">${esc(d.day)}</td><td class="p-2.5 font-semibold text-slate-700">${Number(d.orders_count || 0)} টি</td><td class="p-2.5 font-bold text-blue-700">$${fmt(d.spend_usd)} <span class="text-[10px] text-slate-400 font-normal">/ ৳${fmt(d.spend)}</span></td><td class="p-2.5 font-black text-emerald-700">৳${fmt(d.revenue)}</td></tr>`).join('');
+        tbody.innerHTML = daily.map(d => `<tr class="hover:bg-orange-50/30 transition"><td class="p-2 font-bold text-slate-800 whitespace-nowrap font-mono text-[11px]">${esc(d.day)}</td><td class="p-2 font-semibold text-slate-700 whitespace-nowrap">${Number(d.orders_count || 0)} টি</td><td class="p-2 font-bold text-orange-600 whitespace-nowrap">$${fmt(d.spend_usd)} <span class="text-[10px] text-slate-400 font-normal">/ ৳${fmt(d.spend)}</span></td><td class="p-2 font-black text-emerald-700 whitespace-nowrap">৳${fmt(d.revenue)}</td></tr>`).join('');
     }
 
     function renderSpendTable() {
         const tbody = document.getElementById('roi-spend-tbody');
+        const mob = document.getElementById('roi-spend-mobile');
+        if (!spends.length) {
+            if (tbody) tbody.innerHTML = '<tr><td colspan="7" class="p-4 text-center text-slate-400">কোনো অ্যাড খরচ এন্ট্রি পাওয়া যায়নি।</td></tr>';
+            if (mob) mob.innerHTML = '<div class="p-4 text-center text-xs text-slate-400 border border-orange-100 rounded-xl">কোনো অ্যাড খরচ এন্ট্রি পাওয়া যায়নি।</div>';
+            return;
+        }
+        if (mob) {
+            mob.innerHTML = spends.map(s => {
+                const channelBadge = (s.channel_type === 'facebook_page') ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-50 text-orange-700 border border-orange-200 font-bold">FB Page</span>` : `<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">Website</span>`;
+                return `<div class="p-3 rounded-xl border border-orange-100 bg-orange-50/20 space-y-1.5 text-xs">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0"><div class="font-bold text-slate-900 truncate">${esc(s.emp_name)}</div><div class="text-[10px] text-slate-500 font-mono">${esc(s.spend_date)} • ${esc(s.asset_display)}</div></div>
+                        <div class="flex items-center gap-1.5 shrink-0">${channelBadge}<button type="button" onclick="MarketingRoi.deleteSpend(${s.id}, '${esc(s.batch_id || '')}')" class="text-rose-500 hover:text-rose-700 p-1 cursor-pointer" title="মুছে ফেলুন"><i class="fa-solid fa-trash-can"></i></button></div>
+                    </div>
+                    <div class="flex items-center justify-between pt-1 border-t border-orange-100 font-mono text-[11px]">
+                        <span class="font-black text-orange-600">$${fmt(s.amount_usd)}</span>
+                        <span class="font-bold text-slate-800">৳${fmt(s.amount)}</span>
+                        <span class="font-sans text-[10px] text-slate-500 truncate" style="max-width:120px;">${esc(s.campaign_name)}</span>
+                    </div>
+                </div>`;
+            }).join('');
+        }
         if (!tbody) return;
-        if (!spends.length) return tbody.innerHTML = '<tr><td colspan="7" class="p-4 text-center text-slate-400">কোনো অ্যাড খরচ এন্ট্রি পাওয়া যায়নি।</td></tr>';
         tbody.innerHTML = spends.map(s => {
-            const dateDisplay = s.date_range_label ? `<span class="text-[10px] text-indigo-700 bg-indigo-50 px-1.5 py-0.5 rounded font-bold">${esc(s.date_range_label)}</span><br><span class="text-[10px] text-slate-400">${esc(s.spend_date)}</span>` : esc(s.spend_date);
-            const channelBadge = (s.channel_type === 'facebook_page') ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 font-bold">FB Page</span>` : `<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 font-bold">Website</span>`;
-            return `<tr class="hover:bg-slate-50 transition"><td class="p-2.5 font-bold text-slate-700 text-xs">${dateDisplay}</td><td class="p-2.5 font-bold text-slate-900">${esc(s.emp_name)}</td><td class="p-2.5">${channelBadge}<div class="font-semibold text-slate-700 text-xs mt-0.5">${esc(s.asset_display)}</div></td><td class="p-2.5 font-black text-blue-700">$${fmt(s.amount_usd)}</td><td class="p-2.5 font-black text-slate-900">৳${fmt(s.amount)}</td><td class="p-2.5 text-xs text-slate-600">${esc(s.campaign_name)}</td><td class="p-2.5 text-center"><button type="button" onclick="MarketingRoi.deleteSpend(${s.id}, '${esc(s.batch_id || '')}')" class="text-rose-500 hover:text-rose-700 p-1 rounded hover:bg-rose-50 transition" title="মুছে ফেলুন"><i class="fa-solid fa-trash-can"></i></button></td></tr>`;
+            const dateDisplay = s.date_range_label ? `<span class="text-[10px] text-orange-700 bg-orange-50 px-1.5 py-0.5 rounded font-bold">${esc(s.date_range_label)}</span><br><span class="text-[10px] text-slate-400">${esc(s.spend_date)}</span>` : esc(s.spend_date);
+            const channelBadge = (s.channel_type === 'facebook_page') ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-50 text-orange-700 border border-orange-200 font-bold">FB Page</span>` : `<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">Website</span>`;
+            return `<tr class="hover:bg-orange-50/30 transition"><td class="p-2.5 font-bold text-slate-700 text-xs whitespace-nowrap">${dateDisplay}</td><td class="p-2.5 font-bold text-slate-900">${esc(s.emp_name)}</td><td class="p-2.5">${channelBadge}<div class="font-semibold text-slate-700 text-xs mt-0.5">${esc(s.asset_display)}</div></td><td class="p-2.5 font-black text-orange-600 whitespace-nowrap">$${fmt(s.amount_usd)}</td><td class="p-2.5 font-black text-slate-900 whitespace-nowrap">৳${fmt(s.amount)}</td><td class="p-2.5 text-xs text-slate-600">${esc(s.campaign_name)}</td><td class="p-2.5 text-center"><button type="button" onclick="MarketingRoi.deleteSpend(${s.id}, '${esc(s.batch_id || '')}')" class="text-rose-500 hover:text-rose-700 p-1 rounded hover:bg-rose-50 transition cursor-pointer" title="মুছে ফেলুন"><i class="fa-solid fa-trash-can"></i></button></td></tr>`;
         }).join('');
     }
 
+    const bdDateStr = (offsetDays = 0) => {
+        const d = new Date(Date.now() + offsetDays * 86400000);
+        return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+    };
+
     function setPreset(p) {
-        const today = new Date().toISOString().slice(0, 10), fromInput = document.getElementById('roi-date-from'), toInput = document.getElementById('roi-date-to');
+        const today = bdDateStr(0), fromInput = document.getElementById('roi-date-from'), toInput = document.getElementById('roi-date-to');
         if (!fromInput || !toInput) return;
         ['today', 'yesterday', 'last_7_days', 'this_month'].forEach(id => {
             const btn = document.getElementById('pill-' + id);
-            if (btn) btn.className = (id === p) ? 'px-2.5 py-1 rounded-lg bg-white text-blue-700 shadow-sm transition' : 'px-2.5 py-1 rounded-lg hover:bg-white transition';
+            if (btn) btn.className = (id === p) ? 'px-2.5 py-1 rounded-lg bg-white text-orange-700 font-black shadow-sm transition cursor-pointer' : 'px-2.5 py-1 rounded-lg hover:bg-white transition cursor-pointer';
         });
         toInput.value = today;
         if (p === 'today') fromInput.value = today;
-        else if (p === 'yesterday') { const y = new Date(Date.now() - 86400000).toISOString().slice(0, 10); fromInput.value = y; toInput.value = y; }
-        else if (p === 'last_7_days') fromInput.value = new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10);
+        else if (p === 'yesterday') { const y = bdDateStr(-1); fromInput.value = y; toInput.value = y; }
+        else if (p === 'last_7_days') fromInput.value = bdDateStr(-6);
         else if (p === 'this_month') fromInput.value = today.slice(0, 8) + '01';
         reload();
     }
@@ -135,12 +172,12 @@ const MarketingRoi = (() => {
     }
 
     function calcFromUsd() {
-        const usd = parseFloat(document.getElementById('spend-amount-usd')?.value || 0), rate = parseFloat(document.getElementById('spend-exchange-rate')?.value || 123), bdt = document.getElementById('spend-amount-bdt');
+        const usd = parseFloat(document.getElementById('spend-amount-usd')?.value || 0), rate = parseFloat(document.getElementById('spend-exchange-rate')?.value || 135), bdt = document.getElementById('spend-amount-bdt');
         if (bdt && usd > 0) bdt.value = (usd * rate).toFixed(2);
     }
 
     function calcFromBdt() {
-        const bdt = parseFloat(document.getElementById('spend-amount-bdt')?.value || 0), rate = parseFloat(document.getElementById('spend-exchange-rate')?.value || 123), usd = document.getElementById('spend-amount-usd');
+        const bdt = parseFloat(document.getElementById('spend-amount-bdt')?.value || 0), rate = parseFloat(document.getElementById('spend-exchange-rate')?.value || 135), usd = document.getElementById('spend-amount-usd');
         if (usd && bdt > 0 && rate > 0) usd.value = (bdt / rate).toFixed(2);
     }
 
@@ -156,7 +193,7 @@ const MarketingRoi = (() => {
         const empId = document.getElementById('spend-employee')?.value || null, chType = document.getElementById('spend-channel-type')?.value || 'landing_page';
         const chName = document.getElementById('spend-channel-name')?.value || '', prOpt = document.getElementById('spend-asset-preset')?.selectedOptions[0];
         const lpId = prOpt?.getAttribute('data-lpid') || null, usd = parseFloat(document.getElementById('spend-amount-usd')?.value || 0);
-        const rate = parseFloat(document.getElementById('spend-exchange-rate')?.value || 123), bdt = parseFloat(document.getElementById('spend-amount-bdt')?.value || 0);
+        const rate = parseFloat(document.getElementById('spend-exchange-rate')?.value || 135), bdt = parseFloat(document.getElementById('spend-amount-bdt')?.value || 0);
         const platform = document.getElementById('spend-platform')?.value || 'facebook', campaign = document.getElementById('spend-campaign')?.value.trim() || 'Facebook Ads', notes = document.getElementById('spend-notes')?.value.trim() || '';
 
         if (!bdt || bdt <= 0) return alert('সঠিক খরচের পরিমাণ (ডলার বা টাকা) প্রদান করুন।');

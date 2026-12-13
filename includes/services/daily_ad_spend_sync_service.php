@@ -16,104 +16,19 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/meta_marketing_service.php';
 require_once __DIR__ . '/meta_token_service.php';
+require_once __DIR__ . '/ad_spend_attribution_helper.php';
+require_once __DIR__ . '/ad_spend_account_mappings.php';
 
 class DailyAdSpendSyncService
 {
-    public const DEFAULT_EXCHANGE_RATE = 132.00;
+    public const DEFAULT_EXCHANGE_RATE = 135.00;
 
     /**
      * Account mapping registry linking ad accounts to branch, employee, and tenant profiles.
      */
     public static function getAccountMappings(): array
     {
-        return [
-            'act_243550710121263' => [
-                'name' => 'Biprojit Mitro (Kintecay Shop)',
-                'tenant_id' => 2,
-                'employee_id' => 53,
-                'branch_id' => 72,
-                'landing_page_id' => 400,
-                'channel_name' => 'Kintecay Shop',
-                'campaign_title' => 'Biprojit Mitro || Kintecay Shop (8 Boosts)',
-                'attribution_fn' => fn(string $name) => true
-            ],
-            'act_1467630590077160_bipro' => [
-                'act_id' => 'act_1467630590077160',
-                'name' => 'Biprojit Mitro (L-39 Kintecay)',
-                'tenant_id' => 2,
-                'employee_id' => 53,
-                'branch_id' => 72,
-                'landing_page_id' => 400,
-                'channel_name' => 'Kintecay shop',
-                'campaign_title' => 'Biprojit Mitro || Kintecay shop (L-39)',
-                'attribution_fn' => fn(string $name) => (bool)preg_match('/bipro|kintecay/i', $name)
-            ],
-            'act_1467630590077160_limon' => [
-                'act_id' => 'act_1467630590077160',
-                'name' => 'Limon Mitro (L-39 Ma Baby Shop)',
-                'tenant_id' => 2,
-                'employee_id' => 28,
-                'branch_id' => 72,
-                'landing_page_id' => 159,
-                'channel_name' => 'ma baby shop',
-                'campaign_title' => 'Limon Mitro || ma baby shop (L-39)',
-                'attribution_fn' => fn(string $name) => (bool)preg_match('/limon|ma\s*baby\s*shop/i', $name)
-            ],
-            'act_987786543498073_rana' => [
-                'act_id' => 'act_987786543498073',
-                'name' => 'Rana Hamid (Misty Rani Store)',
-                'tenant_id' => 2,
-                'employee_id' => 19,
-                'branch_id' => 71,
-                'landing_page_id' => 162,
-                'channel_name' => 'Misty Rani Store',
-                'campaign_title' => 'Rana Hamid || Misty Rani Store (4 Boosts)',
-                'attribution_fn' => fn(string $name) => (bool)preg_match('/rana|misty\s*rani\s*store/i', $name)
-            ],
-            'act_987786543498073_roni' => [
-                'act_id' => 'act_987786543498073',
-                'name' => 'Roni Hamid (Misty Baby Diaper)',
-                'tenant_id' => 2,
-                'employee_id' => 74,
-                'branch_id' => 71,
-                'landing_page_id' => 162,
-                'channel_name' => 'Misty Baby Diaper',
-                'campaign_title' => 'Roni Hamid || Misty Baby Diaper (5 Boosts)',
-                'attribution_fn' => fn(string $name) => (bool)preg_match('/roni|misty\s*baby\s*diaper|pant/i', $name)
-            ],
-            'act_586969378551646_diaper' => [
-                'act_id' => 'act_586969378551646',
-                'name' => 'Ashraful Bhai (Ayan Shop Diaper)',
-                'tenant_id' => 6,
-                'employee_id' => 42,
-                'branch_id' => 4,
-                'landing_page_id' => null,
-                'channel_name' => 'Ayan Baby Diaper Landing Page',
-                'campaign_title' => 'Ayan Shop |baby diaper| website (Campain 1-5)',
-                'attribution_fn' => fn(string $name) => (bool)preg_match('/diaper|ayan/i', $name)
-            ],
-            'act_586969378551646_piles' => [
-                'act_id' => 'act_586969378551646',
-                'name' => 'Ashraful Bhai (Green Life Piles)',
-                'tenant_id' => 6,
-                'employee_id' => 42,
-                'branch_id' => 4,
-                'landing_page_id' => null,
-                'channel_name' => 'Green Life Piles Care',
-                'campaign_title' => 'Post: ✅ ️বিনা অপা-রেশনে📶 (Piles Care Boost)',
-                'attribution_fn' => fn(string $name) => (bool)preg_match('/piles|অপা-রেশনে/i', $name)
-            ],
-            'act_615513797922397' => [
-                'name' => 'Abu Hurayra (Website / Landing Pages)',
-                'tenant_id' => 2,
-                'employee_id' => 21,
-                'branch_id' => 6,
-                'landing_page_id' => null,
-                'channel_name' => 'Website / Landing Pages',
-                'campaign_title' => 'ART All WEBSITE || Central Website Campaigns',
-                'attribution_fn' => fn(string $name) => !preg_match('/hussain|হুসাইন/i', $name)
-            ]
-        ];
+        return AdSpendAccountMappings::getAll();
     }
 
     /**
@@ -171,11 +86,19 @@ class DailyAdSpendSyncService
 
         $mappings = self::getAccountMappings();
         $accountCache = [];
+        $dgbToken = '';
+        try {
+            $dgbToken = (string)($pdo->query("SELECT setting_value FROM meta_marketing_settings WHERE setting_key = 'dgb_bm_token' LIMIT 1")->fetchColumn() ?: '');
+        } catch (Throwable) {}
 
         foreach ($mappings as $key => $cfg) {
             $actId = $cfg['act_id'] ?? $key;
             if (!isset($accountCache[$actId])) {
-                $accountCache[$actId] = self::fetchCampaignInsights($actId, $syncDate, $token);
+                $resAct = self::fetchCampaignInsights($actId, $syncDate, $token);
+                if (!$resAct['ok'] && $dgbToken !== '' && $dgbToken !== $token) {
+                    $resAct = self::fetchCampaignInsights($actId, $syncDate, $dgbToken);
+                }
+                $accountCache[$actId] = $resAct;
             }
             $campInsights = $accountCache[$actId];
             if (!$campInsights['ok']) {
@@ -183,56 +106,53 @@ class DailyAdSpendSyncService
                 continue;
             }
 
-            $matchedSpendUsd = 0.0;
-            $matchedImpressions = 0;
-            $matchedConvs = 0;
-            $itemized = [];
-
+            $byEmp = [];
             foreach ($campInsights['campaigns'] as $c) {
-                if (($cfg['attribution_fn'])($c['name'])) {
-                    $cSpend = (float)($c['spend'] ?? 0);
-                    $matchedSpendUsd += $cSpend;
-                    $matchedImpressions += (int)($c['impressions'] ?? 0);
-                    $cConvs = self::extractConversions($c['actions'] ?? []);
-                    $matchedConvs += $cConvs;
-                    $itemized[] = "{$c['name']}: \${$cSpend} ({$cConvs} convs)";
+                if (!($cfg['attribution_fn'])($c['name'])) continue;
+                $cSpend = (float)($c['spend'] ?? 0);
+                $cImp = (int)($c['impressions'] ?? 0);
+                $cConvs = self::extractConversions($c['actions'] ?? []);
+                $empId = AdSpendAttributionHelper::resolveEmployeeForCampaign(
+                    $pdo, (int)$cfg['tenant_id'], (int)$cfg['branch_id'], (string)$c['name'], (int)$cfg['employee_id']
+                );
+                if (!isset($byEmp[$empId])) {
+                    $byEmp[$empId] = ['usd' => 0.0, 'imp' => 0, 'convs' => 0, 'items' => []];
                 }
+                $byEmp[$empId]['usd'] += $cSpend;
+                $byEmp[$empId]['imp'] += $cImp;
+                $byEmp[$empId]['convs'] += $cConvs;
+                $byEmp[$empId]['items'][] = "{$c['name']}: \${$cSpend} ({$cConvs} convs)";
             }
 
-            if ($matchedSpendUsd <= 0.0 && empty($itemized)) {
-                continue; // No active spend recorded for this profile on this date
+            if (empty($byEmp)) {
+                continue;
             }
 
-            $matchedSpendBdt = round($matchedSpendUsd * $rate, 2);
-            $batchId = 'AUTO-' . strtoupper((string)$cfg['employee_id']) . '-' . str_replace('-', '', $syncDate);
-            $noteText = "Auto-Synced via Midnight Cron | {$cfg['name']} | Rate: ৳{$rate} | " . implode('; ', $itemized);
-
-            // Clean up any stale record before inserting authoritative sync
-            $delEntry->execute([$syncDate, $cfg['tenant_id'], $cfg['employee_id'], $cfg['campaign_title']]);
+            $delAutoChannel = $pdo->prepare("DELETE FROM ad_spend_entries WHERE spend_date = ? AND tenant_id = ? AND branch_id = ? AND channel_name = ? AND batch_id LIKE 'AUTO-%'");
+            $delAutoChannel->execute([$syncDate, $cfg['tenant_id'], $cfg['branch_id'], $cfg['channel_name']]);
             $delLegacy->execute([$syncDate, $cfg['tenant_id'], "%{$cfg['name']}%"]);
 
-            $insEntry->execute([
-                $cfg['tenant_id'], $syncDate, $cfg['campaign_title'],
-                $matchedSpendBdt, $matchedSpendUsd, $rate, $cfg['landing_page_id'],
-                $cfg['employee_id'], $cfg['branch_id'], $cfg['channel_name'],
-                $batchId, $matchedImpressions, $matchedConvs, $noteText, $triggeredBy
-            ]);
-
-            $insLegacy->execute([
-                $cfg['tenant_id'], $syncDate, $matchedSpendBdt, $matchedSpendUsd,
-                "{$cfg['name']} || {$actId} || Auto-Sync"
-            ]);
-
-            $result['synced_accounts']++;
-            $result['total_usd'] += $matchedSpendUsd;
-            $result['total_bdt'] += $matchedSpendBdt;
-            $result['entries'][] = [
-                'profile' => $cfg['name'],
-                'usd' => $matchedSpendUsd,
-                'bdt' => $matchedSpendBdt,
-                'convs' => $matchedConvs,
-                'batch_id' => $batchId
-            ];
+            foreach ($byEmp as $empId => $agg) {
+                if ($agg['usd'] <= 0.0 && empty($agg['items'])) continue;
+                $bdt = round($agg['usd'] * $rate, 2);
+                $batchId = 'AUTO-' . strtoupper((string)$empId) . '-' . str_replace('-', '', $syncDate);
+                $noteText = "Auto-Synced | {$cfg['name']} | Rate: ৳{$rate} | " . implode('; ', $agg['items']);
+                $delEntry->execute([$syncDate, $cfg['tenant_id'], $empId, $cfg['campaign_title']]);
+                $insEntry->execute([
+                    $cfg['tenant_id'], $syncDate, $cfg['campaign_title'],
+                    $bdt, $agg['usd'], $rate, $cfg['landing_page_id'],
+                    $empId, $cfg['branch_id'], $cfg['channel_name'],
+                    $batchId, $agg['imp'], $agg['convs'], $noteText, $triggeredBy
+                ]);
+                $insLegacy->execute([
+                    $cfg['tenant_id'], $syncDate, $bdt, $agg['usd'],
+                    "{$cfg['name']} || {$actId} || Emp#{$empId}"
+                ]);
+                $result['synced_accounts']++;
+                $result['total_usd'] += $agg['usd'];
+                $result['total_bdt'] += $bdt;
+                $result['entries'][] = ['profile' => $cfg['name'], 'employee_id' => $empId, 'usd' => $agg['usd'], 'bdt' => $bdt, 'batch_id' => $batchId];
+            }
         }
 
         self::flushPnLCaches();

@@ -144,8 +144,9 @@ class AdminDashboardService
             }
         } catch (Throwable $e) { $landingCount = 0; }
 
-        // 2. High-Level Lifetime Aggregates
-        $stmtTot = $pdo->prepare("SELECT COUNT(*) as orders, COALESCE(SUM(total_amount), 0) as rev, SUM(CASE WHEN LOWER(status) IN ('pending', 'new') THEN 1 ELSE 0 END) as pending, SUM(CASE WHEN LOWER(status) = 'delivered' THEN 1 ELSE 0 END) as delivered, SUM(CASE WHEN LOWER(status) IN ('cancelled', 'canceled') THEN 1 ELSE 0 END) as canceled FROM orders WHERE tenant_id = ? AND deleted_at IS NULL {$extraWhere}");
+        // 2. High-Level Lifetime Aggregates (Exclude soft-deleted & duplicate orders to match All Orders)
+        $dupCond = "(is_duplicate = 0 OR is_duplicate IS NULL)";
+        $stmtTot = $pdo->prepare("SELECT COUNT(*) as orders, COALESCE(SUM(total_amount), 0) as rev, SUM(CASE WHEN LOWER(status) IN ('pending', 'new') THEN 1 ELSE 0 END) as pending, SUM(CASE WHEN LOWER(status) = 'delivered' THEN 1 ELSE 0 END) as delivered, SUM(CASE WHEN LOWER(status) IN ('cancelled', 'canceled') THEN 1 ELSE 0 END) as canceled FROM orders WHERE tenant_id = ? AND deleted_at IS NULL AND {$dupCond} {$extraWhere}");
         $stmtTot->execute([$tenantId]);
         $tot = $stmtTot->fetch(PDO::FETCH_ASSOC) ?: [];
 

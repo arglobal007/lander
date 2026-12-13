@@ -144,14 +144,14 @@ declare(strict_types=1);
 
     <!-- Desktop View (hidden md:block) -->
     <div class="hidden md:block overflow-x-auto">
-        <table class="min-w-full divide-y divide-stone-200">
+        <table class="w-full divide-y divide-stone-200 text-xs">
             <thead class="bg-stone-50">
             <tr>
-                <th scope="col" class="px-3.5 py-3 text-left text-xs font-bold uppercase tracking-wider text-slate-600">Employee</th>
-                <th scope="col" class="px-3.5 py-3 text-left text-xs font-bold uppercase tracking-wider text-slate-600">Contact</th>
-                <th scope="col" class="px-3.5 py-3 text-left text-xs font-bold uppercase tracking-wider text-slate-600">Role</th>
-                <th scope="col" class="px-3.5 py-3 text-left text-xs font-bold uppercase tracking-wider text-slate-600">সেলস ফানেল ও পেজ এক্সেস</th>
-                <th scope="col" class="px-3.5 py-3 text-right text-xs font-bold uppercase tracking-wider text-slate-600">Actions</th>
+                <th scope="col" class="px-1.5 py-2.5 text-left text-[10.5px] font-bold uppercase tracking-wider text-slate-600">Employee</th>
+                <th scope="col" class="px-1.5 py-2.5 text-left text-[10.5px] font-bold uppercase tracking-wider text-slate-600">Contact</th>
+                <th scope="col" class="px-1.5 py-2.5 text-left text-[10.5px] font-bold uppercase tracking-wider text-slate-600">Role</th>
+                <th scope="col" class="px-1.5 py-2.5 text-left text-[10.5px] font-bold uppercase tracking-wider text-slate-600">পেজ এক্সেস</th>
+                <th scope="col" class="px-1.5 py-2.5 text-right text-[10.5px] font-bold uppercase tracking-wider text-slate-600">Actions</th>
             </tr>
             </thead>
             <tbody class="divide-y divide-stone-100 bg-white">
@@ -169,32 +169,32 @@ declare(strict_types=1);
                     $remainingCount = max(count($landingBadges) - count($displayBadges), 0);
                     ?>
                     <tr class="hover:bg-amber-50/30 transition">
-                        <td class="px-6 py-4 text-sm text-slate-900">
-                            <div class="flex items-center gap-3">
+                        <td class="px-1.5 py-3 text-xs text-slate-900">
+                            <div class="flex items-center gap-1.5">
                                 <?php if (!empty($employee['avatar'])): ?>
-                                    <img src="<?= htmlspecialchars($employee['avatar'], ENT_QUOTES, 'UTF-8') ?>" alt="" class="h-9 w-9 shrink-0 rounded-full object-cover border border-amber-200 shadow-xs" />
+                                    <img src="<?= htmlspecialchars($employee['avatar'], ENT_QUOTES, 'UTF-8') ?>" alt="" class="h-7 w-7 shrink-0 rounded-full object-cover border border-amber-200 shadow-xs" />
                                 <?php else: ?>
-                                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-800 text-amber-400 font-black text-xs shadow-xs">
+                                    <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-800 text-amber-400 font-black text-[11px] shadow-xs">
                                         <?= htmlspecialchars(mb_strtoupper(mb_substr((string)$employee['name'], 0, 1, 'UTF-8'), 'UTF-8'), ENT_QUOTES, 'UTF-8') ?>
                                     </span>
                                 <?php endif; ?>
-                                <div>
-                                    <div class="font-bold text-slate-900"><?= htmlspecialchars($employee['name'], ENT_QUOTES, 'UTF-8') ?></div>
-                                    <div class="text-xs text-slate-400">Created <?= htmlspecialchars(lander_format_datetime($employee['created_at']), ENT_QUOTES, 'UTF-8') ?></div>
+                                <div class="min-w-0">
+                                    <div class="font-bold text-slate-900 truncate" style="max-width: 90px;"><?= htmlspecialchars($employee['name'], ENT_QUOTES, 'UTF-8') ?></div>
+                                    <div class="text-[9.5px] text-slate-400 truncate" style="max-width: 90px;"><?= htmlspecialchars(lander_format_datetime($employee['created_at']), ENT_QUOTES, 'UTF-8') ?></div>
                                 </div>
                             </div>
                         </td>
-                        <td class="px-6 py-4 text-sm">
-                            <div class="text-slate-700 font-mono text-xs"><?= htmlspecialchars($employee['email'], ENT_QUOTES, 'UTF-8') ?></div>
+                        <td class="px-1.5 py-3 text-xs">
+                            <div class="text-slate-700 font-mono text-[10.5px] truncate" style="max-width: 98px;"><?= htmlspecialchars($employee['email'], ENT_QUOTES, 'UTF-8') ?></div>
                             <?php if (!empty($employee['phone'])): ?>
-                                <div class="text-slate-500 font-mono text-[11px] mt-0.5"><i class="fa-solid fa-phone text-[9px] mr-1 text-slate-400"></i><?= htmlspecialchars($employee['phone'], ENT_QUOTES, 'UTF-8') ?></div>
+                                <div class="text-slate-500 font-mono text-[9.5px] mt-0.5"><i class="fa-solid fa-phone text-[8.5px] mr-0.5 text-slate-400"></i><?= htmlspecialchars($employee['phone'], ENT_QUOTES, 'UTF-8') ?></div>
                             <?php endif; ?>
                         </td>
-                        <td class="px-6 py-4 text-sm">
+                        <td class="px-1.5 py-3 text-xs" style="max-width: 115px;">
                             <div class="flex flex-col items-start gap-1">
                                 <?php if (!empty($employee['is_partner'])): ?>
-                                    <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-100/90 text-emerald-950 border border-emerald-300/80 font-black px-3 py-1 text-xs shadow-2xs">
-                                        <i class="fa-solid fa-briefcase text-emerald-700"></i> ব্রাঞ্চ ম্যানেজার (<?= (float)$employee['profit_share_pct'] ?>% শেয়ার)
+                                    <span class="inline-flex items-center gap-1 rounded-full bg-emerald-100/90 text-emerald-950 border border-emerald-300/80 font-black px-2 py-0.5 text-[10px] shadow-2xs truncate" style="max-width: 110px;">
+                                        <i class="fa-solid fa-briefcase text-emerald-700 shrink-0"></i> <span class="truncate">ম্যানেজার (<?= (float)$employee['profit_share_pct'] ?>%)</span>
                                     </span>
                                 <?php else: ?>
                                     <?php
@@ -207,71 +207,71 @@ declare(strict_types=1);
                                         default => 'bg-amber-50 text-amber-800 border-amber-200 font-bold'
                                     };
                                     ?>
-                                    <span class="inline-flex items-center rounded-md px-2.5 py-0.5 text-xs whitespace-nowrap border <?= $rBadgeCls ?>">
+                                    <span class="inline-flex items-center rounded-md px-1.5 py-0.5 text-[10.5px] whitespace-nowrap border <?= $rBadgeCls ?>">
                                         <?= htmlspecialchars(lander_format_role_label($employee['role'], $employeeRoleOptions), ENT_QUOTES, 'UTF-8') ?>
                                     </span>
                                 <?php endif; ?>
                                 <?php if (!empty($employee['pathao_store_id'])): ?>
-                                    <span class="inline-flex items-center gap-1 rounded-md bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-indigo-700 border border-indigo-200">
-                                        <i class="fa-solid fa-truck-fast text-[9px]"></i> Store #<?= (int)$employee['pathao_store_id'] ?>
+                                    <span class="inline-flex items-center gap-1 rounded-md bg-indigo-50 px-1.5 py-0.5 text-[9.5px] font-bold text-indigo-700 border border-indigo-200 whitespace-nowrap">
+                                        <i class="fa-solid fa-truck-fast text-[8.5px]"></i> #<?= (int)$employee['pathao_store_id'] ?>
                                     </span>
                                 <?php endif; ?>
                                 <?php if (!empty($employee['parent_partner_name'])): ?>
-                                    <span class="inline-flex items-center gap-1 rounded-md bg-purple-50 px-2 py-0.5 text-[10px] font-bold text-purple-700 border border-purple-200">
-                                        <i class="fa-solid fa-users text-[9px]"></i> টিম: <?= htmlspecialchars($employee['parent_partner_name'], ENT_QUOTES, 'UTF-8') ?>
+                                    <span class="inline-flex items-center gap-1 rounded-md bg-purple-50 px-1.5 py-0.5 text-[9.5px] font-bold text-purple-700 border border-purple-200 truncate" style="max-width: 110px;">
+                                        <i class="fa-solid fa-users text-[8.5px] shrink-0"></i> <span class="truncate">টিম: <?= htmlspecialchars($employee['parent_partner_name'], ENT_QUOTES, 'UTF-8') ?></span>
                                     </span>
                                 <?php endif; ?>
                             </div>
                         </td>
-                        <td class="px-6 py-4 text-sm">
+                        <td class="px-1.5 py-3 text-xs" style="max-width: 135px;">
                             <?php if (!empty($landingBadges)): ?>
-                                <div class="flex flex-wrap gap-1.5">
+                                <div class="flex flex-wrap gap-1">
                                     <?php foreach ($displayBadges as $badge): ?>
-                                        <span class="inline-flex items-center rounded-lg bg-stone-100 px-2.5 py-1 text-xs font-medium text-slate-700 border border-stone-200">
+                                        <span class="inline-flex items-center rounded-lg bg-stone-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-700 border border-stone-200 truncate" style="max-width: 120px;">
                                             <?= htmlspecialchars($badge['title'], ENT_QUOTES, 'UTF-8') ?>
                                         </span>
                                     <?php endforeach; ?>
                                     <?php if ($remainingCount > 0): ?>
-                                        <span class="inline-flex items-center rounded-lg bg-amber-50 px-2 py-1 text-xs font-bold text-amber-700 border border-amber-200">
+                                        <span class="inline-flex items-center rounded-lg bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold text-amber-700 border border-amber-200">
                                             +<?= (int)$remainingCount ?> more
                                         </span>
                                     <?php endif; ?>
                                 </div>
                             <?php elseif (!empty($employee['fb_pages'])): ?>
-                                <div class="flex flex-wrap gap-1.5">
+                                <div class="flex flex-wrap gap-1">
                                     <?php foreach (array_slice($employee['fb_pages'], 0, 3) as $fb): ?>
-                                        <span class="inline-flex items-center gap-1 rounded-lg bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700 border border-blue-200">
-                                            <i class="fa-brands fa-facebook text-blue-600"></i>
-                                            <?= htmlspecialchars($fb['name'], ENT_QUOTES, 'UTF-8') ?>
+                                        <span class="inline-flex items-center gap-1 rounded-lg bg-blue-50 px-1.5 py-0.5 text-[10px] font-semibold text-blue-700 border border-blue-200 truncate" style="max-width: 120px;">
+                                            <i class="fa-brands fa-facebook text-blue-600 shrink-0"></i>
+                                            <span class="truncate"><?= htmlspecialchars($fb['name'], ENT_QUOTES, 'UTF-8') ?></span>
                                         </span>
                                     <?php endforeach; ?>
                                     <?php if (count($employee['fb_pages']) > 3): ?>
-                                        <span class="inline-flex items-center rounded-lg bg-blue-100 px-2 py-1 text-xs font-bold text-blue-800">
+                                        <span class="inline-flex items-center rounded-lg bg-blue-100 px-1.5 py-0.5 text-[10px] font-bold text-blue-800">
                                             +<?= count($employee['fb_pages']) - 3 ?>
                                         </span>
                                     <?php endif; ?>
                                 </div>
                             <?php elseif (!empty($employee['is_partner']) || !empty($employee['parent_employee_id'])): ?>
-                                <span class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-800 border border-emerald-300">
-                                    <i class="fa-solid fa-code-branch text-emerald-600"></i> <?= !empty($employee['is_partner']) ? 'ব্রাঞ্চ অপারেশন ও ম্যানুয়াল হাব' : 'ব্রাঞ্চ টিম অর্ডার ডেস্ক' ?>
+                                <span class="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800 border border-emerald-300">
+                                    <i class="fa-solid fa-code-branch text-emerald-600 shrink-0"></i> <?= !empty($employee['is_partner']) ? 'ব্রাঞ্চ হাব' : 'ব্রাঞ্চ ডেস্ক' ?>
                                 </span>
                             <?php else: ?>
-                                <span class="text-xs text-slate-400">কোনো পেজ নেই</span>
+                                <span class="text-[11px] text-slate-400">কোনো পেজ নেই</span>
                             <?php endif; ?>
                         </td>
-                        <td class="px-6 py-4 text-right text-sm">
-                            <div class="inline-flex items-center gap-2">
-                                <a href="switch_employee.php?id=<?= (int)$employee['id'] ?>" target="_blank" class="inline-flex items-center gap-1 px-3 py-1.5 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-bold text-xs rounded-lg shadow-xs transition active:scale-95" title="পাসওয়ার্ড ছাড়াই এই এমপ্লয়ির পোর্টালে ঢুকুন">
-                                    <i class="fa-solid fa-bolt text-[11px]"></i>
+                        <td class="px-2 py-3 text-right text-xs">
+                            <div class="flex flex-wrap justify-end gap-1" style="max-width: 145px; margin-left: auto;">
+                                <a href="switch_employee.php?id=<?= (int)$employee['id'] ?>" target="_blank" class="inline-flex items-center gap-1 px-2 py-1 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-bold text-[11px] rounded-lg shadow-xs transition active:scale-95" title="পাসওয়ার্ড ছাড়াই এই এমপ্লয়ির পোর্টালে ঢুকুন">
+                                    <i class="fa-solid fa-bolt text-[10px]"></i>
                                     <span>সুইচ</span>
                                 </a>
-                                <button type="button" class="edit-employee-btn inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold rounded-lg border border-stone-200 bg-stone-50 hover:bg-stone-100 text-slate-700 transition cursor-pointer" data-id="<?= (int)$employee['id'] ?>" data-name="<?= htmlspecialchars($employee['name'], ENT_QUOTES, 'UTF-8') ?>" data-email="<?= htmlspecialchars($employee['email'], ENT_QUOTES, 'UTF-8') ?>" data-role="<?= htmlspecialchars($employee['role'], ENT_QUOTES, 'UTF-8') ?>" data-is-partner="<?= (int)($employee['is_partner'] ?? 0) ?>" data-profit-share="<?= (float)($employee['profit_share_pct'] ?? 50.0) ?>" data-pathao-store="<?= (int)($employee['pathao_store_id'] ?? 0) ?>" data-parent-partner-id="<?= (int)($employee['parent_employee_id'] ?? 0) ?>">
-                                    <i class="fa-solid fa-pen-to-square text-[11px] text-stone-500"></i>
+                                <button type="button" class="edit-employee-btn inline-flex items-center gap-1 px-2 py-1 text-[11px] font-bold rounded-lg border border-stone-200 bg-stone-50 hover:bg-stone-100 text-slate-700 transition cursor-pointer" data-id="<?= (int)$employee['id'] ?>" data-name="<?= htmlspecialchars($employee['name'], ENT_QUOTES, 'UTF-8') ?>" data-email="<?= htmlspecialchars($employee['email'], ENT_QUOTES, 'UTF-8') ?>" data-role="<?= htmlspecialchars($employee['role'], ENT_QUOTES, 'UTF-8') ?>" data-is-partner="<?= (int)($employee['is_partner'] ?? 0) ?>" data-profit-share="<?= (float)($employee['profit_share_pct'] ?? 50.0) ?>" data-pathao-store="<?= (int)($employee['pathao_store_id'] ?? 0) ?>" data-parent-partner-id="<?= (int)($employee['parent_employee_id'] ?? 0) ?>">
+                                    <i class="fa-solid fa-pen-to-square text-[10px] text-stone-500"></i>
                                     <span>এডিট</span>
                                 </button>
                                 <?php if (!in_array(strtolower((string)($employee['role'] ?? '')), ['owner', 'co_owner', 'super_admin'], true)): ?>
-                                <button type="button" class="delete-employee-btn inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 transition cursor-pointer" data-id="<?= (int)$employee['id'] ?>" data-name="<?= htmlspecialchars($employee['name'], ENT_QUOTES, 'UTF-8') ?>">
-                                    <i class="fa-solid fa-trash-can text-[11px] text-rose-500"></i>
+                                <button type="button" class="delete-employee-btn inline-flex items-center gap-1 px-2 py-1 text-[11px] font-bold rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 transition cursor-pointer" data-id="<?= (int)$employee['id'] ?>" data-name="<?= htmlspecialchars($employee['name'], ENT_QUOTES, 'UTF-8') ?>">
+                                    <i class="fa-solid fa-trash-can text-[10px] text-rose-500"></i>
                                     <span>ডিলিট</span>
                                 </button>
                                 <?php endif; ?>

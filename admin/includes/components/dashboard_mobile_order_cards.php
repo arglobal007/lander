@@ -32,17 +32,19 @@ if (!isset($recentOrders) || !is_array($recentOrders) || empty($recentOrders)) {
             $itemsSummary = (string)($order['items_summary'] ?: 'আইটেম');
             $waMsg = "🌸 আসসালামু আলাইকুম " . $customerName . "!\n" . $waStore . " এ আপনার অর্ডারটি কনফার্ম করা হয়েছে।\n\n📦 অর্ডার নং: " . $orderCode . "\n🛍️ পণ্য: " . $itemsSummary . "\n💵 মোট বিল (COD): " . $amountFormatted . "\n🚚 ডেলিভারি: আগামী ২-৩ দিনের মধ্যে ইনশাআল্লাহ পেয়ে যাবেন।\n\nপার্সেলটি পৌঁছালে চেক করে রিসিভ করার অনুরোধ রইল। ধন্যবাদ! 💖";
             $waUrl = $cleanPhone !== '' ? ("https://wa.me/{$waPhone}?text=" . rawurlencode($waMsg)) : '#';
-            $timeStr = !empty($order['order_date']) ? date('h:i A, d M', strtotime((string)$order['order_date'])) : '—';
+            $timeStr = !empty($order['order_date']) ? date('h:i A, d M', strtotime((string)$order['order_date'] . ' UTC')) : '—';
             $relAge = (string)($order['relative_age'] ?? '');
             $isFresh = !empty($order['is_fresh']);
             $district = (string)($order['detected_district'] ?? 'বাংলাদেশ');
             $notes = trim((string)($order['notes'] ?? ''));
 
             $fGroups = ['all'];
+            $isIssue = in_array($oStat, ['cancelled', 'canceled', 'hold'], true) || in_array($cStat, ['returned', 'return_received', 'lost', 'cancelled', 'canceled'], true);
+            $isDeliv = ($cStat === 'delivered' || $oStat === 'delivered');
             if (!$hasCid && !in_array($oStat, ['cancelled', 'canceled', 'delivered'], true)) $fGroups[] = 'unbooked';
-            if (in_array($cStat, ['in_transit', 'transit', 'in_review', 'pending', 'picked_up'], true) || $oStat === 'shipped') $fGroups[] = 'transit';
-            if ($cStat === 'delivered' || $oStat === 'delivered') $fGroups[] = 'delivered';
-            if (in_array($oStat, ['cancelled', 'canceled', 'hold'], true) || in_array($cStat, ['returned', 'return_received', 'lost', 'cancelled'], true)) $fGroups[] = 'issues';
+            if (!$isIssue && !$isDeliv && (in_array($oStat, ['shipped', 'courier'], true) || in_array($cStat, ['in_transit', 'transit', 'in_review', 'pending', 'picked_up', 'pickup_requested', 'at_the_sorting_hub', 'pickup_pending', 'assigned_for_pickup', 'picked', 'assigned_for_delivery', 'delivery_ongoing'], true))) $fGroups[] = 'transit';
+            if ($isDeliv) $fGroups[] = 'delivered';
+            if ($isIssue) $fGroups[] = 'issues';
 
             $badgeClass = match($oStat) {
                 'new', 'pending' => 'bg-amber-50 text-amber-700 border-amber-200',
@@ -165,7 +167,7 @@ if (!isset($recentOrders) || !is_array($recentOrders) || empty($recentOrders)) {
                             </button>
                         </div>
                     <?php else: ?>
-                        <a href="courier_hub.php?search=<?= urlencode((string)$orderCode) ?>" class="text-[10px] font-bold text-orange-600 hover:text-orange-700 bg-orange-50 px-2 py-0.5 rounded border border-orange-200">
+                        <a href="orders.php?search=<?= urlencode((string)$orderCode) ?>" class="text-[10px] font-bold text-orange-600 hover:text-orange-700 bg-orange-50 px-2 py-0.5 rounded border border-orange-200">
                             বুকিং বাকি <i class="fa-solid fa-arrow-right text-[8px]"></i>
                         </a>
                     <?php endif; ?>

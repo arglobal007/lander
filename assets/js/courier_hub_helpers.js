@@ -128,8 +128,20 @@ const CourierHubHelpers = (() => {
         return window.CourierHubDiagnostics?.trackSingleParcel(ev);
     }
 
+    function syncManualProviderCards() {
+        const val = document.querySelector('input[name="manual_provider"]:checked')?.value || 'pathao';
+        const sf = document.getElementById('man-card-sf'), pt = document.getElementById('man-card-pt');
+        if (sf) sf.className = val === 'steadfast' ? 'flex items-center gap-3 p-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-50/50 cursor-pointer transition' : 'flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 cursor-pointer transition';
+        if (pt) pt.className = val === 'pathao' ? 'flex items-center gap-3 p-3.5 rounded-xl border-2 border-rose-500 bg-rose-50/50 cursor-pointer transition' : 'flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 cursor-pointer transition';
+    }
+
     async function submitManualEntry(ev, onSuccess) {
         ev.preventDefault();
+        if (typeof window.buildDuplicateConfirmMessage === 'function') {
+            const warnMsg = window.buildDuplicateConfirmMessage(window._lastAdminManPhone_sh);
+            if (warnMsg && !window.confirm(warnMsg)) return;
+        }
+        const prov = document.querySelector('input[name="manual_provider"]:checked')?.value || 'pathao';
         const payload = {
             action: 'manual_entry',
             customer_name: document.getElementById('man-name')?.value.trim(),
@@ -138,7 +150,8 @@ const CourierHubHelpers = (() => {
             total_amount: Number(document.getElementById('man-cod')?.value || 0),
             item_description: document.getElementById('man-items')?.value.trim(),
             note: document.getElementById('man-note')?.value.trim(),
-            provider: document.querySelector('input[name="manual_provider"]:checked')?.value || 'steadfast'
+            provider: prov,
+            store_id: Number(document.getElementById('man-pathao-store')?.value || 0)
         };
 
         const btn = document.getElementById('btn-manual-submit');
@@ -170,7 +183,7 @@ const CourierHubHelpers = (() => {
         try {
             const res = await fetch('orders_api.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'get_pathao_cities' }) });
             const d = await res.json();
-            const cities = d?.data?.data || [];
+            const cities = Array.isArray(d?.data) ? d.data : (d?.data?.data || []);
             const sel = document.getElementById('hub-pathao-city');
             if (sel && cities.length) {
                 sel.innerHTML = cities.map((c) => `<option value="${c.city_id}">${esc(c.city_name)}</option>`).join('');
@@ -187,7 +200,7 @@ const CourierHubHelpers = (() => {
         try {
             const res = await fetch('orders_api.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'get_pathao_zones', city_id: Number(cityId) }) });
             const d = await res.json();
-            const zones = d?.data?.data || [];
+            const zones = Array.isArray(d?.data) ? d.data : (d?.data?.data || []);
             const sel = document.getElementById('hub-pathao-zone');
             if (sel && zones.length) {
                 sel.innerHTML = zones.map((z) => `<option value="${z.zone_id}">${esc(z.zone_name)}</option>`).join('');
@@ -262,6 +275,6 @@ const CourierHubHelpers = (() => {
         }
     }
 
-    return { printLabels, openPackingDocument, exportPackingCsv, shareStickerLink, copyPackingSheet, runApiTest, trackSingleParcel, submitManualEntry, openPathaoModal, closePathaoModal, loadPathaoZones, sendCustomerDispatchWhatsApp, reconcileCourier };
+    return { printLabels, openPackingDocument, exportPackingCsv, syncManualProviderCards, shareStickerLink, copyPackingSheet, runApiTest, trackSingleParcel, submitManualEntry, openPathaoModal, closePathaoModal, loadPathaoZones, sendCustomerDispatchWhatsApp, reconcileCourier };
 })();
 window.CourierHubHelpers = CourierHubHelpers;

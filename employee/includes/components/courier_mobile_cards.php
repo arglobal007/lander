@@ -39,8 +39,8 @@ require_once __DIR__ . '/../helpers/order_format_helper.php';
         ?>
         <div class="bg-white dark:bg-slate-900 rounded-2xl border border-gray-200/90 dark:border-slate-800 <?= $borderClass ?> border-l-[6px] shadow-sm overflow-hidden p-3.5 space-y-3" data-order-id="<?= $oid ?>">
             <!-- 1. Header: Order # + Landing Page + Attempt Badge -->
-            <div class="flex items-center justify-between gap-1.5 border-b border-gray-100 dark:border-slate-800 pb-2.5">
-                <div class="flex items-center gap-1.5 min-w-0">
+            <div class="flex flex-wrap items-center justify-between gap-1.5 border-b border-gray-100 dark:border-slate-800 pb-2.5">
+                <div class="flex flex-wrap items-center gap-1.5 min-w-0">
                     <span class="font-extrabold text-xs font-mono text-gray-900 dark:text-slate-100 bg-gray-100 dark:bg-slate-800 px-2 py-0.5 rounded-lg border border-gray-200 dark:border-slate-700">
                         #<?= htmlspecialchars((string)$p['order_number']) ?>
                     </span>

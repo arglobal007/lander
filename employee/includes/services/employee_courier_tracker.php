@@ -94,7 +94,7 @@ class EmployeeCourierTracker
                 'rider_name' => $riderName, 'rider_phone' => $riderPhone, 'notes' => (string)($ord['notes'] ?? ''),
             ],
             'live' => $liveData,
-            'public_url' => 'https://khajurabazar.store/track.php?q=' . urlencode((string)($ord['order_number'] ?: $ord['customer_phone'])),
+            'public_url' => 'https://' . ($_SERVER['HTTP_HOST'] ?? 'mistyrani.store') . '/track.php?q=' . urlencode((string)($ord['order_number'] ?: $ord['customer_phone'])),
         ];
     }
 }

@@ -204,8 +204,8 @@ const AbandonedCartsManager = (function () {
         currentFilter = status;
         document.querySelectorAll('.filter-tab-btn').forEach(btn => {
             btn.className = (btn.getAttribute('data-filter') === status)
-                ? 'filter-tab-btn px-3 py-1.5 rounded-xl font-bold bg-slate-900 text-white transition'
-                : 'filter-tab-btn px-3 py-1.5 rounded-xl font-bold bg-white text-slate-600 hover:text-slate-900 border border-slate-200 transition';
+                ? 'filter-tab-btn min-h-[38px] whitespace-nowrap shrink-0 px-3 py-1.5 rounded-xl font-bold bg-orange-600 text-white transition cursor-pointer'
+                : 'filter-tab-btn min-h-[38px] whitespace-nowrap shrink-0 px-3 py-1.5 rounded-xl font-bold bg-white text-slate-600 hover:text-slate-900 border border-slate-200 transition cursor-pointer';
         });
         loadCarts();
     }

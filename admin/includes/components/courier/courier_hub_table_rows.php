@@ -108,7 +108,7 @@ if (empty($hubRows)): ?>
                 <div class="mt-1 flex items-center gap-1">
                     <label for="cid-in-<?= $id ?>" class="sr-only">কনসাইনমেন্ট আইডি #<?= $id ?></label>
                     <input type="text" id="cid-in-<?= $id ?>" name="consignment_id_<?= $id ?>" autocomplete="off" aria-label="কনসাইনমেন্ট আইডি #<?= $id ?>" placeholder="CID..." class="w-24 px-1.5 py-1 border rounded text-[11px] font-mono">
-                    <button type="button" onclick="CourierHub.attachCid(<?= $id ?>)" class="px-2 py-1 rounded bg-slate-800 text-white text-[10px] font-bold">সেভ</button>
+                    <button type="button" onclick="CourierHub.attachCid(<?= $id ?>)" class="px-2 py-1 rounded bg-orange-600 hover:bg-orange-700 text-white text-[10px] font-bold">সেভ</button>
                 </div>
             <?php endif; ?>
         </td>
@@ -133,7 +133,7 @@ if (empty($hubRows)): ?>
                 <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 font-black text-xs" title="কনসাইনমেন্ট আইডি: <?= htmlspecialchars($cid) ?>">
                     <i class="fa-solid fa-check-double text-emerald-600"></i> বুকড
                 </span>
-                <button type="button" onclick="CourierHub.sendDispatchMsg(<?= $id ?>)" class="px-2 py-1.5 rounded-lg bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold text-xs shadow-sm transition active:scale-95" title="কাস্টমারকে WhatsApp ট্র্যাকিং মেসেজ পাঠান"><i class="fa-brands fa-whatsapp text-sm"></i></button>
+                <button type="button" onclick="CourierHub.sendDispatchMsg(<?= $id ?>)" class="px-2 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs shadow-sm transition active:scale-95" title="কাস্টমারকে WhatsApp ট্র্যাকিং মেসেজ পাঠান"><i class="fa-brands fa-whatsapp text-sm"></i></button>
             <?php else: ?>
                 <button type="button" onclick="CourierHub.pushSingle(<?= $id ?>, 'steadfast')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-sm transition active:scale-95" title="Steadfast কুরিয়ারে বুকিং দিন">Steadfast</button>
                 <button type="button" onclick="CourierHub.pushSingle(<?= $id ?>, 'pathao')" class="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-black text-xs shadow-sm transition active:scale-95" title="Pathao কুরিয়ারে বুকিং দিন">Pathao</button>

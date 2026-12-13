@@ -60,7 +60,8 @@ function openAdminEditOrderModal(orderId) {
             const statusEl = $('adminEditOrderStatus');
             if (statusEl) {
                 const normSt = (o.status || '').toLowerCase();
-                statusEl.value = (normSt === 'new' || normSt === 'pending') ? 'pending' : (normSt || 'processing');
+                const stMap = { pending: 'new', new: 'new', confirmed: 'processing', processing: 'processing', hold: 'on_hold', on_hold: 'on_hold', cancelled: 'canceled', canceled: 'canceled' };
+                statusEl.value = stMap[normSt] || 'processing';
             }
 
             const rowsContainer = $('adminEditProductRows');

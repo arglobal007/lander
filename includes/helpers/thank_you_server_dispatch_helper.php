@@ -61,7 +61,14 @@ if (!function_exists('thank_you_dispatch_server_events')) {
             $capiPayload = [
                 'event_name' => $defaultMetaEventName, 'event_id' => $eventId, 'event_time' => time(),
                 'source_url' => (defined('BASE_URL') ? rtrim(BASE_URL, '/') : '') . '/thank_you.php',
-                'custom_data' => ['currency' => $currencyCode, 'value' => round($total, 2), 'shipping' => round($shippingCharge, 2), 'tax' => 0.0, 'contents' => $contents],
+                'custom_data' => array_filter([
+                    'currency' => $currencyCode,
+                    'value' => round($total, 2),
+                    'shipping' => round($shippingCharge, 2),
+                    'tax' => 0.0,
+                    'contents' => $contents,
+                    'landing_page' => basename((string)($orderData['source_filename'] ?? '')) ?: null,
+                ], fn($v) => $v !== null),
                 'user_data' => array_filter([
                     'phone' => $e164Phone !== '' ? $e164Phone : $customerPhone, 'fn' => $firstName, 'ln' => $lastName, 'ct' => $city, 'country' => 'bd',
                     'external_id' => $eventId, 'fbp' => $fbp, 'fbc' => $fbc,

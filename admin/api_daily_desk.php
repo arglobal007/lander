@@ -53,6 +53,13 @@ try {
             $filters = $payload;
             if (!$isAdmin) {
                 $filters['employee_id'] = $empId;
+            } else {
+                // Ensure both main tenants stay synced when admin inspects desk
+                foreach ([1, 2] as $syncTid) {
+                    if ($syncTid !== $activeTenantId) {
+                        DailyDeskService::syncTodayCases($pdo, $syncTid);
+                    }
+                }
             }
             $kpis = DailyDeskService::getKpis($pdo, $activeTenantId, $isAdmin ? null : $empId);
             $cases = DailyDeskService::listCases($pdo, $activeTenantId, $filters);

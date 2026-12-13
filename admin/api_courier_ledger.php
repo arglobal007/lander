@@ -43,38 +43,45 @@ try {
             } else {
                 $tenantClause = " AND tenant_id = " . (int)$tenantId;
             }
-            $sql = "SELECT id, order_number, customer_name, customer_phone, shipping_address,
-                           total_amount, courier_provider, consignment_id, courier_tracking_code,
-                           courier_status, dispatched_at, order_date
-                    FROM orders
-                    WHERE ((consignment_id IS NOT NULL AND consignment_id != '')
+            $baseWhere = "deleted_at IS NULL AND ((consignment_id IS NOT NULL AND consignment_id != '')
                        OR (courier_provider IS NOT NULL AND courier_provider != '')
-                       OR status IN ('courier', 'shipped')) {$tenantClause}
-                    ORDER BY id DESC LIMIT 150";
+                       OR status IN ('courier', 'shipped', 'delivered', 'returned')) {$tenantClause}";
+
+            $kpiSql = "SELECT COUNT(*) AS total_parcels,
+                              COALESCE(SUM(total_amount), 0) AS total_cod,
+                              COALESCE(SUM(CASE WHEN LOWER(COALESCE(courier_status, '')) = 'delivered' OR LOWER(status) IN ('delivered', 'complete', 'completed') THEN total_amount ELSE 0 END), 0) AS delivered_cod,
+                              COALESCE(SUM(CASE WHEN LOWER(COALESCE(courier_status, '')) != 'delivered' AND LOWER(status) NOT IN ('delivered', 'complete', 'completed', 'returned', 'canceled', 'cancelled') THEN GREATEST(0, total_amount - (CASE WHEN courier_fee > 0 THEN courier_fee WHEN (shipping_address LIKE '%ঢাকা%' OR shipping_address LIKE '%dhaka%') THEN 60 ELSE 120 END)) ELSE 0 END), 0) AS in_transit_net_cod
+                       FROM orders WHERE {$baseWhere}";
+            $kpiRow = $pdo->query($kpiSql)->fetch(PDO::FETCH_ASSOC) ?: [];
+            $totalParcels = (int)($kpiRow['total_parcels'] ?? 0);
+            $totalCod = (float)($kpiRow['total_cod'] ?? 0.0);
+            $deliveredCod = (float)($kpiRow['delivered_cod'] ?? 0.0);
+            $inTransitCod = (float)($kpiRow['in_transit_net_cod'] ?? 0.0);
+
+            $sql = "SELECT id, order_number, customer_name, customer_phone, shipping_address,
+                           total_amount, courier_fee, courier_provider, consignment_id, courier_tracking_code,
+                           courier_status, status, dispatched_at, order_date
+                    FROM orders
+                    WHERE {$baseWhere}
+                    ORDER BY id DESC LIMIT 500";
             $stmt = $pdo->query($sql);
             $orders = $stmt ? $stmt->fetchAll(PDO::FETCH_ASSOC) : [];
-
-            $totalCod = 0.0;
-            $inTransitCod = 0.0;
-            $deliveredCod = 0.0;
-            $totalParcels = count($orders);
 
             $rows = [];
             foreach ($orders as $o) {
                 $amt = (float)($o['total_amount'] ?? 0);
-                $st = strtolower(trim((string)($o['courier_status'] ?? 'in_transit')));
-                $prov = strtolower(trim((string)($o['courier_provider'] ?? 'steadfast')));
-
-                // Approximate delivery charge if not stored: ৳60 inside dhaka / jashore, ৳110 outside
-                $estFee = (stripos((string)$o['shipping_address'], 'ঢাকা') !== false || stripos((string)$o['shipping_address'], 'dhaka') !== false) ? 60.0 : 110.0;
-                $netReceivable = max(0.0, $amt - $estFee);
-
-                $totalCod += $amt;
-                if ($st === 'delivered') {
-                    $deliveredCod += $amt;
-                } else {
-                    $inTransitCod += $amt;
+                $ordSt = strtolower(trim((string)($o['status'] ?? '')));
+                $st = strtolower(trim((string)($o['courier_status'] ?? '')));
+                if ($st === '' || $st === 'in_transit') {
+                    if (in_array($ordSt, ['delivered', 'complete', 'completed'], true)) $st = 'delivered';
+                    elseif ($ordSt === 'returned') $st = 'return';
+                    else $st = 'in_transit';
                 }
+                $prov = strtolower(trim((string)($o['courier_provider'] ?? 'pathao')));
+
+                $storedFee = (float)($o['courier_fee'] ?? 0);
+                $estFee = $storedFee > 0 ? $storedFee : ((stripos((string)$o['shipping_address'], 'ঢাকা') !== false || stripos((string)$o['shipping_address'], 'dhaka') !== false) ? 60.0 : 120.0);
+                $netReceivable = max(0.0, $amt - $estFee);
 
                 $rows[] = [
                     'id'             => (int)$o['id'],

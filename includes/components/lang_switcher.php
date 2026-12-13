@@ -17,7 +17,7 @@ if (!in_array($currentLang, ['en', 'bn'], true)) {
         type="button" 
         onclick="kbSelectLang('en')" 
         data-lang-btn="en"
-        class="px-1.5 sm:px-2 py-0.5 rounded-md text-[10px] sm:text-[11px] <?= $currentLang === 'en' ? 'font-black bg-white text-orange-600 shadow-xs' : 'font-semibold text-gray-500 hover:text-gray-900' ?> transition active:scale-95 cursor-pointer"
+        class="min-h-[34px] min-w-[34px] px-2 py-1 rounded-lg text-[11px] <?= $currentLang === 'en' ? 'font-black bg-white text-orange-600 shadow-xs' : 'font-semibold text-gray-500 hover:text-gray-900' ?> transition active:scale-95 cursor-pointer"
         title="Switch to English"
         aria-label="Switch to English"
     >
@@ -27,7 +27,7 @@ if (!in_array($currentLang, ['en', 'bn'], true)) {
         type="button" 
         onclick="kbSelectLang('bn')" 
         data-lang-btn="bn"
-        class="px-1.5 sm:px-2 py-0.5 rounded-md text-[10px] sm:text-[11px] <?= $currentLang === 'bn' ? 'font-black bg-white text-orange-600 shadow-xs' : 'font-semibold text-gray-500 hover:text-gray-900' ?> transition active:scale-95 cursor-pointer"
+        class="min-h-[34px] min-w-[34px] px-2 py-1 rounded-lg text-[11px] <?= $currentLang === 'bn' ? 'font-black bg-white text-orange-600 shadow-xs' : 'font-semibold text-gray-500 hover:text-gray-900' ?> transition active:scale-95 cursor-pointer"
         title="বাংলা ভাষায় পরিবর্তন করুন"
         aria-label="Switch to Bangla"
     >

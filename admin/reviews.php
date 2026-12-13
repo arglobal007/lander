@@ -17,26 +17,26 @@ ReviewService::ensureSchema($pdo);
 
 <div class="max-w-7xl mx-auto space-y-6">
     <!-- Header Banner -->
-    <div class="bg-gradient-to-r from-amber-950 via-slate-900 to-orange-950 rounded-3xl p-6 text-white shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+    <div class="bg-white border border-orange-200 rounded-3xl p-6 text-slate-900 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div>
             <div class="flex items-center gap-2 mb-2">
-                <span class="px-3 py-1 rounded-full text-xs font-black bg-amber-400/20 text-amber-300 border border-amber-400/30 flex items-center gap-1.5">
-                    <i class="fa-solid fa-star text-amber-400"></i> SOCIAL PROOF & NPS
+                <span class="px-3 py-1 rounded-full text-xs font-black bg-orange-50 text-orange-700 border border-orange-200 flex items-center gap-1.5">
+                    <i class="fa-solid fa-star text-orange-500"></i> SOCIAL PROOF & NPS
                 </span>
-                <span class="text-xs text-slate-400">• পোস্ট-ডেলিভারি রিভিউ ও সোশ্যাল প্রুফ হাব</span>
+                <span class="text-xs text-slate-500">• পোস্ট-ডেলিভারি রিভিউ ও সোশ্যাল প্রুফ হাব</span>
             </div>
-            <h1 class="text-2xl font-black text-white flex items-center gap-2">
-                <i class="fa-solid fa-award text-amber-400"></i>
+            <h1 class="text-2xl font-black text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-award text-orange-500"></i>
                 <span>কাস্টমার রিভিউ ও সোশ্যাল প্রুফ হাব</span>
             </h1>
-            <p class="text-xs text-slate-300 mt-1">৫-স্টার রিভিউ স্বয়ংক্রিয়ভাবে ল্যান্ডিং পেজে প্রদর্শন করুন এবং কাস্টমার সন্তুষ্টি বৃদ্ধি করুন।</p>
+            <p class="text-xs text-slate-500 mt-1">৫-স্টার রিভিউ স্বয়ংক্রিয়ভাবে ল্যান্ডিং পেজে প্রদর্শন করুন এবং কাস্টমার সন্তুষ্টি বৃদ্ধি করুন।</p>
         </div>
-        <div class="flex items-center gap-3">
-            <button type="button" onclick="document.getElementById('modalInvite').classList.remove('hidden')" class="px-4 py-2.5 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-slate-950 font-black rounded-2xl text-xs shadow-lg transition active:scale-95 flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-3">
+            <button type="button" onclick="document.getElementById('modalInvite').classList.remove('hidden')" class="px-4 py-2.5 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-black rounded-2xl text-xs shadow-md transition active:scale-95 flex items-center gap-2">
                 <i class="fa-solid fa-paper-plane"></i> <span>+ রিভিউ ইনভাইট পাঠান</span>
             </button>
-            <a href="../" target="_blank" class="px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white rounded-2xl text-xs font-bold transition flex items-center gap-1.5">
-                <i class="fa-solid fa-store"></i> <span>স্টোরফ্রন্ট</span>
+            <a href="../" target="_blank" class="px-4 py-2.5 bg-orange-50 hover:bg-orange-100 text-orange-800 border border-orange-200 rounded-2xl text-xs font-bold transition flex items-center gap-1.5">
+                <i class="fa-solid fa-store text-orange-600"></i> <span>স্টোরফ্রন্ট</span>
             </a>
         </div>
     </div>
@@ -45,7 +45,7 @@ ReviewService::ensureSchema($pdo);
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div class="p-4 bg-white rounded-2xl border border-slate-200 shadow-xs">
             <span class="text-xs font-bold text-slate-500 uppercase block mb-1">গড় কাস্টমার রেটিং</span>
-            <strong id="kpiAvgRating" class="text-2xl font-black text-amber-500">5.0 ★</strong>
+            <strong id="kpiAvgRating" class="text-2xl font-black text-amber-500">0.0 ★</strong>
         </div>
         <div class="p-4 bg-emerald-50/80 rounded-2xl border border-emerald-100 shadow-xs">
             <span class="text-xs font-bold text-emerald-700 uppercase block mb-1">সর্বমোট রিভিউ</span>
@@ -53,7 +53,7 @@ ReviewService::ensureSchema($pdo);
         </div>
         <div class="p-4 bg-teal-50/80 rounded-2xl border border-teal-100 shadow-xs">
             <span class="text-xs font-bold text-teal-700 uppercase block mb-1">এনপিএস (NPS) স্কোর</span>
-            <strong id="kpiNpsScore" class="text-2xl font-black text-teal-800">+100%</strong>
+            <strong id="kpiNpsScore" class="text-2xl font-black text-teal-800">0%</strong>
         </div>
         <div class="p-4 bg-orange-50/80 rounded-2xl border border-orange-100 shadow-xs">
             <span class="text-xs font-bold text-orange-700 uppercase block mb-1">অপেক্ষমাণ মডারেশন</span>
@@ -63,8 +63,8 @@ ReviewService::ensureSchema($pdo);
 
     <!-- Filter & Search Toolbar -->
     <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div class="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
-            <button onclick="ReviewsManager.setFilter('all')" data-filter="all" class="filter-tab-btn px-3 py-1.5 rounded-xl font-bold bg-slate-900 text-white transition">সবগুলো</button>
+        <div class="flex flex-wrap items-center gap-1.5 pb-1 text-xs">
+            <button onclick="ReviewsManager.setFilter('all')" data-filter="all" class="filter-tab-btn px-3 py-1.5 rounded-xl font-bold bg-orange-600 text-white transition">সবগুলো</button>
             <button onclick="ReviewsManager.setFilter('published')" data-filter="published" class="filter-tab-btn px-3 py-1.5 rounded-xl font-bold bg-white text-slate-600 hover:text-slate-900 border border-slate-200 transition">✓ প্রকাশিত</button>
             <button onclick="ReviewsManager.setFilter('pending')" data-filter="pending" class="filter-tab-btn px-3 py-1.5 rounded-xl font-bold bg-white text-slate-600 hover:text-slate-900 border border-slate-200 transition">⏳ অপেক্ষমাণ</button>
             <button onclick="ReviewsManager.setFilter('5')" data-filter="5" class="filter-tab-btn px-3 py-1.5 rounded-xl font-bold bg-white text-slate-600 hover:text-slate-900 border border-slate-200 transition">⭐ ৫-স্টার</button>

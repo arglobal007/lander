@@ -48,11 +48,11 @@ declare(strict_types=1);
                     </div>
                     <div>
                         <label for="dh-modal-rate" class="block font-bold text-slate-600 mb-1">রেট (৳)</label>
-                        <input type="number" step="0.01" id="dh-modal-rate" name="dh_modal_rate" aria-label="ডলার রেট" value="123.00" oninput="DailyHishab.calcModalFromUsd()" class="w-full rounded-xl border border-stone-300 p-2 font-bold text-slate-700 text-xs">
+                        <input type="number" step="0.01" id="dh-modal-rate" name="dh_modal_rate" aria-label="ডলার রেট" value="<?= number_format(defined('DEFAULT_USD_BDT_RATE') ? DEFAULT_USD_BDT_RATE : 135.00, 2, '.', '') ?>" oninput="DailyHishab.calcModalFromUsd()" class="w-full rounded-xl border border-stone-300 p-2 font-bold text-slate-700 text-xs">
                     </div>
                     <div>
                         <label for="dh-modal-bdt" class="block font-bold text-emerald-700 mb-1">টাকা (৳)</label>
-                        <input type="number" step="0.01" id="dh-modal-bdt" name="dh_modal_bdt" aria-label="মোট টাকা" oninput="DailyHishab.calcModalFromBdt()" placeholder="1230" class="w-full rounded-xl border border-emerald-300 p-2 font-black text-emerald-900 text-xs">
+                        <input type="number" step="0.01" id="dh-modal-bdt" name="dh_modal_bdt" aria-label="মোট টাকা" oninput="DailyHishab.calcModalFromBdt()" placeholder="1350" class="w-full rounded-xl border border-emerald-300 p-2 font-black text-emerald-900 text-xs">
                     </div>
                 </div>
             </div>

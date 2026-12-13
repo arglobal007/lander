@@ -10,7 +10,7 @@ declare(strict_types=1);
  */
 class AyanHubDeskService
 {
-    public const DEFAULT_EXCHANGE_RATE = 132.00;
+    public const DEFAULT_EXCHANGE_RATE = 135.00;
 
     public static function getMetrics(PDO $pdo, int $tenantId = 6): array
     {

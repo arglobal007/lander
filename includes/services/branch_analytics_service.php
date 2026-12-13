@@ -26,12 +26,12 @@ class BranchAnalyticsService
     ): array {
         BranchService::ensureSchema($pdo);
         
-        $where = ["o.deleted_at IS NULL"];
+        $where = ["o.deleted_at IS NULL", "(o.is_duplicate = 0 OR o.is_duplicate IS NULL)"];
         $params = [];
 
-        // Unified multi-tenant support for Misty Rani Shop & historical records
-        if ($tenantId === 2 || $tenantId === 1) {
-            $where[] = "(o.tenant_id = 2 OR o.tenant_id = 1)";
+        // Strict tenant isolation
+        if ($tenantId === 1) {
+            $where[] = "(o.tenant_id = 1 OR o.tenant_id IS NULL OR o.tenant_id = 0)";
         } else {
             $where[] = "o.tenant_id = :tenant";
             $params['tenant'] = $tenantId;
@@ -52,11 +52,11 @@ class BranchAnalyticsService
         }
 
         if ($startDate !== '') {
-            $where[] = "DATE(o.order_date) >= :sdate";
+            $where[] = "DATE(CONVERT_TZ(o.order_date, '+00:00', '+06:00')) >= :sdate";
             $params['sdate'] = $startDate;
         }
         if ($endDate !== '') {
-            $where[] = "DATE(o.order_date) <= :edate";
+            $where[] = "DATE(CONVERT_TZ(o.order_date, '+00:00', '+06:00')) <= :edate";
             $params['edate'] = $endDate;
         }
 
@@ -64,14 +64,14 @@ class BranchAnalyticsService
 
         $sql = "SELECT
                     COUNT(DISTINCT o.id) AS total_orders,
-                    SUM(CASE WHEN LOWER(o.status) = 'delivered' THEN o.total_amount ELSE 0 END) AS gross_revenue,
-                    SUM(CASE WHEN LOWER(o.status) IN ('courier', 'shipped', 'processing') THEN o.total_amount ELSE 0 END) AS in_transit_volume,
-                    SUM(CASE WHEN LOWER(o.status) = 'delivered' THEN COALESCE(o.courier_fee, 120) ELSE 0 END) AS delivery_fees_paid,
-                    SUM(CASE WHEN LOWER(o.status) = 'returned' THEN COALESCE(o.courier_fee, 120) ELSE 0 END) AS return_logistics_loss,
-                    SUM(CASE WHEN LOWER(o.status) = 'delivered' THEN 1 ELSE 0 END) AS delivered_count,
+                    SUM(CASE WHEN LOWER(o.status) IN ('delivered', 'complete', 'completed') THEN o.total_amount ELSE 0 END) AS gross_revenue,
+                    SUM(CASE WHEN LOWER(o.status) IN ('courier', 'shipped', 'assigned_for_delivery') THEN o.total_amount ELSE 0 END) AS in_transit_volume,
+                    SUM(CASE WHEN LOWER(o.status) IN ('delivered', 'complete', 'completed') THEN (CASE WHEN o.courier_fee > 0 THEN o.courier_fee WHEN (o.shipping_address LIKE '%ঢাকা%' OR o.shipping_address LIKE '%dhaka%') THEN 60.0 ELSE 120.0 END) ELSE 0 END) AS delivery_fees_paid,
+                    SUM(CASE WHEN LOWER(o.status) = 'returned' THEN (CASE WHEN o.courier_fee > 0 THEN o.courier_fee WHEN (o.shipping_address LIKE '%ঢাকা%' OR o.shipping_address LIKE '%dhaka%') THEN 50.0 ELSE 100.0 END) ELSE 0 END) AS return_logistics_loss,
+                    SUM(CASE WHEN LOWER(o.status) IN ('delivered', 'complete', 'completed') THEN 1 ELSE 0 END) AS delivered_count,
                     SUM(CASE WHEN LOWER(o.status) = 'returned' THEN 1 ELSE 0 END) AS returned_count,
-                    SUM(CASE WHEN LOWER(o.status) IN ('courier', 'shipped') THEN 1 ELSE 0 END) AS in_transit_count,
-                    SUM(CASE WHEN LOWER(o.status) = 'cancelled' THEN 1 ELSE 0 END) AS cancelled_count
+                    SUM(CASE WHEN LOWER(o.status) IN ('courier', 'shipped', 'assigned_for_delivery') THEN 1 ELSE 0 END) AS in_transit_count,
+                    SUM(CASE WHEN LOWER(o.status) IN ('canceled', 'cancelled') THEN 1 ELSE 0 END) AS cancelled_count
                 FROM orders o
                 LEFT JOIN employees e ON e.id = o.assigned_employee_id
                 WHERE {$whereSql}";
@@ -90,8 +90,30 @@ class BranchAnalyticsService
             $inTransitCount = (int)($row['in_transit_count'] ?? 0);
             $inTransitVolume = (float)($row['in_transit_volume'] ?? 0);
 
-            // Estimated Product COGS (default ~55% of delivered retail value)
-            $cogs = round($grossRevenue * 0.55, 2);
+            // Real Product COGS from order_items + products.buying_price (bundle-aware, 50% fallback)
+            $cogs = round($grossRevenue * 0.50, 2);
+            try {
+                $cogsSql = "SELECT SUM(CASE WHEN p.buying_price > 0 THEN (CASE WHEN (oi.quantity * p.buying_price) > (o.total_amount * 0.75) THEN p.buying_price ELSE (oi.quantity * p.buying_price) END) ELSE (oi.price_per_unit * 0.50) END)
+                            FROM order_items oi
+                            JOIN orders o ON o.id = oi.order_id
+                            LEFT JOIN employees e ON e.id = o.assigned_employee_id
+                            LEFT JOIN products p ON p.id = oi.product_id
+                            WHERE LOWER(o.status) IN ('delivered', 'complete', 'completed') AND {$whereSql}";
+                $cStmt = $pdo->prepare($cogsSql);
+                $cStmt->execute($params);
+                $realCogs = (float)($cStmt->fetchColumn() ?: 0.0);
+                $noItemsSql = "SELECT SUM(o.total_amount * 0.50)
+                               FROM orders o
+                               LEFT JOIN employees e ON e.id = o.assigned_employee_id
+                               LEFT JOIN order_items oi ON oi.order_id = o.id
+                               WHERE LOWER(o.status) IN ('delivered', 'complete', 'completed') AND {$whereSql} AND oi.id IS NULL";
+                $nStmt = $pdo->prepare($noItemsSql);
+                $nStmt->execute($params);
+                $realCogs += (float)($nStmt->fetchColumn() ?: 0.0);
+                if ($realCogs > 0.0) {
+                    $cogs = round($realCogs, 2);
+                }
+            } catch (Throwable) {}
             $totalCosts = $cogs + $deliveryFees + $returnFees;
             $netProfit = $grossRevenue - $totalCosts;
             $profitMargin = $grossRevenue > 0 ? round(($netProfit / $grossRevenue) * 100, 1) : 0.0;
@@ -126,7 +148,9 @@ class BranchAnalyticsService
     public static function getSideBySideComparison(PDO $pdo, string $startDate = '', string $endDate = '', int $tenantId = 1): array
     {
         $branches = BranchService::getAllBranches($pdo, $tenantId);
-        $allActive = $pdo->query("SELECT id, tenant_id, branch_name, branch_code, pathao_store_id FROM business_branches WHERE is_active = 1")->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        $stActive = $pdo->prepare("SELECT id, tenant_id, branch_name, branch_code, pathao_store_id FROM business_branches WHERE tenant_id = ? AND is_active = 1");
+        $stActive->execute([$tenantId]);
+        $allActive = $stActive->fetchAll(PDO::FETCH_ASSOC) ?: [];
         
         $storeMap = [];
         foreach ($allActive as $ab) {

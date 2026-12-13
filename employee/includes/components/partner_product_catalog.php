@@ -9,6 +9,7 @@ declare(strict_types=1);
  * @version 1.0.0 (SemVer 2.0.0)
  */
 
+require_once __DIR__ . '/../../../includes/services/manual_order_service.php';
 $assignedProducts = ManualOrderService::getProducts($pdo, (int)($employee['tenant_id'] ?? 1), $employeeId);
 $pSharePct = (float)($pnl['share_pct'] ?? $employee['profit_share_pct'] ?? 50.0);
 ?>

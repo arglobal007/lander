@@ -64,18 +64,22 @@ if (empty($cardMetrics) || !is_array($cardMetrics)) {
                 default => 'text-slate-400'
             };
 
+            $todayVal = (float)($metric['today'] ?? 0);
+            $isEarlyZero = ($trend === 'negative' && $growth <= -100 && $todayVal <= 0);
             $trendPrefix = ($trend === 'positive' && $growth > 0) ? '+' : '';
-            $growthText = ($growth == 0) ? '০%' : ($trendPrefix . $growth . '%');
-            $trendNote = match($trend) {
+            $growthText = $isEarlyZero ? 'আজ: ০' : (($growth == 0) ? '০%' : ($trendPrefix . $growth . '%'));
+            $trendColor = $isEarlyZero ? 'text-slate-500' : $trendColor;
+            $trendIcon = $isEarlyZero ? 'fa-clock' : $trendIcon;
+            $trendNote = $isEarlyZero ? 'নতুন দিনের শুরু' : match($trend) {
                 'positive' => 'গতকালের তুলনায় বেশি',
                 'negative' => 'গতকালের তুলনায় কম',
                 default => 'অপরিবর্তিত'
             };
         ?>
-        <div class="bg-white p-3 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-200/80 shadow-xs border-l-3 sm:border-l-4 <?= $borderClass ?> flex justify-between items-start hover:shadow-md transition group min-w-0">
+        <div class="bg-white p-2.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-200/80 shadow-sm border-l-4 <?= $borderClass ?> flex justify-between items-start hover:shadow-md transition group min-w-0">
             <div class="space-y-0.5 sm:space-y-1 min-w-0 flex-1 pr-1 sm:pr-2">
-                <p class="text-slate-500 text-[10px] sm:text-xs font-bold uppercase tracking-wider truncate"><?= htmlspecialchars((string)$metric['label']) ?></p>
-                <h2 class="text-base sm:text-2xl lg:text-3xl font-black <?= $textClass ?> tracking-tight truncate"><?= htmlspecialchars((string)$metric['total']) ?></h2>
+                <p class="text-slate-500 text-[10px] sm:text-xs font-bold leading-snug line-clamp-2"><?= htmlspecialchars((string)$metric['label']) ?></p>
+                <h2 class="text-sm sm:text-xl xl:text-2xl font-black <?= $textClass ?> tracking-tight tabular-nums whitespace-nowrap"><?= htmlspecialchars((string)$metric['total']) ?></h2>
                 <div class="flex items-center gap-1 pt-0.5 text-[10px] sm:text-xs font-bold <?= $trendColor ?>">
                     <i class="fa-solid <?= $trendIcon ?> text-[8px] sm:text-[10px]"></i>
                     <span><?= htmlspecialchars($growthText) ?></span>

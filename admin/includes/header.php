@@ -90,12 +90,12 @@ $isMasterSuperAdmin = $isMasterEmail
     <script src="../assets/js/i18n.js?v=<?= (string)(filemtime(__DIR__ . '/../../assets/js/i18n.js') ?: time()) ?>"></script>
     <script src="/admin/assets/js/admin_instant_nav.js?v=<?= (string)(file_exists(__DIR__ . '/../assets/js/admin_instant_nav.js') ? filemtime(__DIR__ . '/../assets/js/admin_instant_nav.js') : time()) ?>"></script>
 </head>
-<body class="bg-gray-100 h-full md:h-screen md:overflow-hidden" x-data="{ sidebarOpen: false, profileOpen: false }">
+<body class="bg-gray-100 h-full md:h-screen overflow-x-hidden md:overflow-hidden" x-data="{ sidebarOpen: false, profileOpen: false }" @admin:close-mobile-drawer.window="sidebarOpen = false">
 
     <!-- Top Navigation Bar (Orange Theme) -->
     <nav class="bg-orange-600 text-white shadow-lg fixed w-full z-30 h-16 flex items-center justify-between px-2.5 sm:px-4 md:px-6">
         <div class="flex items-center gap-1.5 sm:gap-3 min-w-0 flex-1 mr-2 sm:mr-3">
-            <button @click="sidebarOpen = !sidebarOpen" class="md:hidden focus:outline-none hover:bg-orange-700 p-1.5 sm:p-2 rounded-lg transition shrink-0" aria-label="Toggle Menu"><i class="fas fa-bars text-base sm:text-lg"></i></button>
+            <button @click="sidebarOpen = !sidebarOpen" class="md:hidden focus:outline-none hover:bg-orange-700 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl transition shrink-0" aria-label="Toggle Menu"><i class="fas fa-bars text-base sm:text-lg"></i></button>
             <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
                 <?php if ($hasBrandLogo): ?>
                     <img src="<?= htmlspecialchars($brandLogoUrl) ?>" alt="<?= htmlspecialchars($projectName) ?>" class="h-6 sm:h-8 w-auto shrink-0">
@@ -148,7 +148,7 @@ $isMasterSuperAdmin = $isMasterEmail
                 <i class="fas fa-store"></i><span class="hidden md:inline" data-i18n="storefront">Storefront</span>
             </a>
 
-            <a href="orders.php" class="relative hover:bg-orange-700 p-1.5 sm:p-2 rounded-full transition flex items-center justify-center shrink-0" title="Pending Orders">
+            <a href="orders.php" class="relative hover:bg-orange-700 min-w-[40px] min-h-[40px] rounded-full transition flex items-center justify-center shrink-0" title="Pending Orders">
                 <i class="fas fa-bell text-xs sm:text-base"></i>
                 <?php if ($pendingOrdersBadgeCount > 0): ?>
                     <span class="absolute top-1 right-1 bg-red-500 w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full border-2 border-orange-600 animate-pulse"></span>
@@ -182,7 +182,7 @@ $isMasterSuperAdmin = $isMasterEmail
 
     <div class="flex relative pt-16 min-h-screen md:h-screen md:overflow-hidden">
         <?php require_once __DIR__ . '/components/sidebar.php'; ?>
-        <main class="flex-1 min-w-0 relative overflow-x-hidden md:overflow-y-auto bg-gray-100 p-2.5 sm:p-4 md:p-8 pb-28 md:pb-8">
+        <main class="flex-1 min-w-0 relative overflow-x-hidden md:overflow-y-auto bg-slate-50 p-2.5 sm:p-4 md:p-5 pb-28 md:pb-6">
             <?php require_once __DIR__ . '/components/billing_guard.php'; ?>
             <?php if (!empty($_SESSION['admin_impersonating'])): ?>
             <div class="mb-4 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-white p-3 sm:px-4 sm:py-3 shadow-lg flex items-center justify-between gap-3 text-xs">

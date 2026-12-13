@@ -32,9 +32,9 @@ require_once __DIR__ . '/includes/header.php';
             <h1 class="text-2xl font-semibold text-slate-900">System Logs</h1>
             <p class="text-sm text-slate-500">Inspect PHP and tracking logs directly from the admin panel.</p>
         </div>
-        <div class="flex flex-wrap gap-2">
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
             <?php foreach ($logOptions as $key => $info): ?>
-                <a class="inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium <?php echo $key === $activeKey ? 'border-indigo-500 bg-indigo-50 text-indigo-700' : 'border-slate-200 bg-white text-slate-600'; ?>"
+                <a class="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold whitespace-nowrap <?php echo $key === $activeKey ? 'border-indigo-500 bg-indigo-50 text-indigo-700' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'; ?>"
                    href="?log=<?php echo htmlspecialchars($key); ?>">
                     <i class="fas fa-file-alt"></i>
                     <?php echo htmlspecialchars($info['label']); ?>
@@ -43,7 +43,7 @@ require_once __DIR__ . '/includes/header.php';
             <a href="<?php echo htmlspecialchars(rtrim(BASE_URL, '/') . '/logs/' . basename($activeLog['path'])); ?>"
                target="_blank"
                rel="noopener"
-               class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50">
+               class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 whitespace-nowrap">
                 <i class="fas fa-download"></i>
                 Download Raw
             </a>
@@ -58,9 +58,9 @@ require_once __DIR__ . '/includes/header.php';
             </div>
             <span class="text-xs font-medium text-slate-500">Showing latest <?php echo count($logLines); ?> lines</span>
         </header>
-        <div class="max-h-[65vh] overflow-y-auto px-5 py-4 text-sm font-mono text-slate-700 bg-slate-900/95 text-slate-100 rounded-b-2xl">
+        <div class="max-h-[65vh] overflow-y-auto overflow-x-hidden px-5 py-4 text-xs sm:text-sm font-mono bg-slate-900 text-slate-100 rounded-b-2xl" style="color: #f1f5f9;">
             <?php foreach ($logLines as $line): ?>
-                <div class="whitespace-pre-wrap border-b border-slate-800/40 py-1"><?php echo htmlspecialchars($line); ?></div>
+                <div class="whitespace-pre-wrap break-all border-b border-slate-800/60 py-1.5 leading-relaxed"><?php echo htmlspecialchars($line); ?></div>
             <?php endforeach; ?>
         </div>
     </section>

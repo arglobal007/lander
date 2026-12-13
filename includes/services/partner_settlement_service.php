@@ -69,7 +69,7 @@ class PartnerSettlementService
             'net_profit'                 => $pnl['business_net_profit'],
             'partner_share_pct'          => $pnl['partner_share_pct'],
             'partner_gross_share'        => $pnl['partner_gross_share'],
-            'sub_staff_salary_deduction' => $pnl['sub_staff_total_salary'],
+            'sub_staff_salary_deduction' => $pnl['total_branch_deductions'],
             'partner_net_payable'        => $pnl['partner_net_payable'],
             'notes'                      => $note,
         ]);
@@ -140,17 +140,20 @@ class PartnerSettlementService
 
         $prevMonth = date('Y-m', strtotime($currentMonth . '-01 -1 month'));
         try {
-            $stmt = $pdo->prepare("SELECT partner_net_payable, sub_staff_salary_deduction, partner_gross_share 
+            $stmt = $pdo->prepare("SELECT net_profit, partner_share_pct, partner_net_payable, sub_staff_salary_deduction, partner_gross_share 
                                    FROM partner_monthly_settlements 
                                    WHERE employee_id = ? AND settlement_month = ? LIMIT 1");
             $stmt->execute([$employeeId, $prevMonth]);
             $row = $stmt->fetch(PDO::FETCH_ASSOC);
             if ($row) {
+                $netProfit = (float)($row['net_profit'] ?? 0.0);
+                $sharePct  = (float)($row['partner_share_pct'] ?? 50.0);
+                $lossShare = ($netProfit < 0.0) ? round(abs($netProfit) * ($sharePct / 100.0), 2) : 0.0;
                 $gross = (float)($row['partner_gross_share'] ?? 0.0);
                 $deduct = (float)($row['sub_staff_salary_deduction'] ?? 0.0);
                 $payable = (float)($row['partner_net_payable'] ?? 0.0);
-                if ($payable <= 0.0 && $deduct > $gross) {
-                    return round($deduct - $gross, 2);
+                if ($payable <= 0.0 && ($deduct + $lossShare) > $gross) {
+                    return round(($deduct + $lossShare) - $gross, 2);
                 }
             }
         } catch (Throwable) {}

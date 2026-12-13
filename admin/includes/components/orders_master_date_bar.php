@@ -55,17 +55,17 @@ $activeBadge = $rangeBadges[$currentRange] ?? $rangeBadges['today'];
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
             
             <!-- Quick Range Selector Pills -->
-            <div class="inline-flex p-1 bg-slate-100/80 border border-slate-200/80 rounded-xl shadow-2xs gap-1 overflow-x-auto">
-                <button type="button" data-range="today" onclick="switchEmpBreakdownRange('today')" class="emp-pill-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer active:scale-95 <?= ($currentRange === 'today') ? 'bg-indigo-600 text-white shadow-2xs' : 'text-slate-600 hover:text-slate-900 hover:bg-white/80' ?>">
+            <div class="inline-flex flex-wrap p-1 bg-orange-50/70 border border-orange-200/70 rounded-xl shadow-sm gap-1">
+                <button type="button" data-range="today" onclick="switchEmpBreakdownRange('today')" class="emp-pill-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer active:scale-95 <?= ($currentRange === 'today') ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-white/80' ?>">
                     আজ (Today)
                 </button>
-                <button type="button" data-range="yesterday" onclick="switchEmpBreakdownRange('yesterday')" class="emp-pill-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer active:scale-95 <?= ($currentRange === 'yesterday') ? 'bg-indigo-600 text-white shadow-2xs' : 'text-slate-600 hover:text-slate-900 hover:bg-white/80' ?>">
+                <button type="button" data-range="yesterday" onclick="switchEmpBreakdownRange('yesterday')" class="emp-pill-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer active:scale-95 <?= ($currentRange === 'yesterday') ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-white/80' ?>">
                     গতকাল (Yesterday)
                 </button>
-                <button type="button" data-range="7days" onclick="switchEmpBreakdownRange('7days')" class="emp-pill-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer active:scale-95 <?= ($currentRange === '7days') ? 'bg-indigo-600 text-white shadow-2xs' : 'text-slate-600 hover:text-slate-900 hover:bg-white/80' ?>">
+                <button type="button" data-range="7days" onclick="switchEmpBreakdownRange('7days')" class="emp-pill-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer active:scale-95 <?= ($currentRange === '7days') ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-white/80' ?>">
                     গত ৭ দিন (7 Days)
                 </button>
-                <button type="button" data-range="custom" onclick="toggleEmpCustomDate()" class="emp-pill-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer active:scale-95 flex items-center gap-1.5 <?= ($currentRange === 'custom') ? 'bg-indigo-600 text-white shadow-2xs' : 'text-slate-600 hover:text-slate-900 hover:bg-white/80' ?>">
+                <button type="button" data-range="custom" onclick="toggleEmpCustomDate()" class="emp-pill-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer active:scale-95 flex items-center gap-1.5 <?= ($currentRange === 'custom') ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-white/80' ?>">
                     <i class="fa-regular fa-calendar-days text-[11px]"></i>
                     <span>তারিখ ফিল্টার</span>
                 </button>
@@ -91,11 +91,11 @@ $activeBadge = $rangeBadges[$currentRange] ?? $rangeBadges['today'];
     </div>
 
     <!-- Mobile Quick-Jump Bar (< 1024px) -->
-    <div class="lg:hidden mt-3 pt-2.5 border-t border-slate-100 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-        <a href="?status=new" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold active:scale-95 transition">🆕 নতুন</a>
-        <a href="?status=confirmed" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-bold active:scale-95 transition">✅ কনফার্ম</a>
-        <a href="?status=shipped" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-sky-50 text-sky-800 border border-sky-200 text-[11px] font-bold active:scale-95 transition">🚚 পথে আছে</a>
-        <a href="?status=delivered" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200 text-[11px] font-bold active:scale-95 transition">📦 ডেলিভার্ড</a>
-        <button type="button" onclick="const t=document.querySelector('#ordersTableBody, #mobileOrderCards, table'); if(t) t.scrollIntoView({behavior:'smooth',block:'start'});" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-bold active:scale-95 transition">অর্ডার তালিকা ↓</button>
+    <div class="lg:hidden mt-3 pt-2.5 border-t border-orange-100 flex flex-wrap items-center gap-1.5">
+        <a href="?status=new" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold active:scale-95 transition">🆕 নতুন</a>
+        <a href="?status=confirmed" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-bold active:scale-95 transition">✅ কনফার্ম</a>
+        <a href="?status=shipped" class="px-2.5 py-1 rounded-lg bg-orange-50 text-orange-800 border border-orange-200 text-[11px] font-bold active:scale-95 transition">🚚 পথে আছে</a>
+        <a href="?status=delivered" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-bold active:scale-95 transition">📦 ডেলিভার্ড</a>
+        <button type="button" onclick="const t=document.querySelector('#ordersTableBody, #mobileOrderCards, table'); if(t) t.scrollIntoView({behavior:'smooth',block:'start'});" class="px-2.5 py-1 rounded-lg bg-orange-600 text-white text-[11px] font-bold active:scale-95 transition cursor-pointer">অর্ডার তালিকা ↓</button>
     </div>
 </div>

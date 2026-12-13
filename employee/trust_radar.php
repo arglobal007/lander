@@ -19,7 +19,7 @@ $csrfToken = $_SESSION['employee_csrf_token'];
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>কাস্টমার ট্রাস্ট রাডার (কুরিয়ার স্কোর) | khajurabazar.store</title>
+    <title>কাস্টমার ট্রাস্ট রাডার (কুরিয়ার স্কোর) | <?= htmlspecialchars($_SERVER['HTTP_HOST'] ?? 'mistyrani.store') ?></title>
     <meta name="csrf-token" content="<?= htmlspecialchars($csrfToken) ?>">
     <link rel="stylesheet" href="/assets/css/tailwind.prod.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">

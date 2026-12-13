@@ -35,7 +35,7 @@ $noEntryCount = (int)($ptPending['no_entry'] ?? 15);
                 <p class="text-xs text-gray-500 mt-2 font-medium">Requested by delivery agent</p>
             </div>
             <div class="pt-3 border-t border-amber-100/60 mt-3">
-                <button type="button" onclick="MerchantPanel.selectSlideFilter('return')" class="text-xs font-bold text-[#EA0029] hover:text-red-700 flex items-center gap-1 cursor-pointer transition">
+                <button type="button" onclick="MerchantParity.switchSection('requests'); MerchantParity.loadRequests('return')" class="text-xs font-bold text-[#EA0029] hover:text-red-700 flex items-center gap-1 cursor-pointer transition">
                     <span>Take Action</span>
                     <i class="fa-solid fa-chevron-right text-[10px]"></i>
                 </button>
@@ -56,7 +56,7 @@ $noEntryCount = (int)($ptPending['no_entry'] ?? 15);
                 <p class="text-xs text-gray-500 mt-2 font-medium">Review and take action</p>
             </div>
             <div class="pt-3 border-t border-amber-100/60 mt-3">
-                <button type="button" onclick="MerchantPanel.selectSlideFilter('pending')" class="text-xs font-bold text-[#EA0029] hover:text-red-700 flex items-center gap-1 cursor-pointer transition">
+                <button type="button" onclick="MerchantParity.switchSection('requests'); MerchantParity.loadRequests('schedule')" class="text-xs font-bold text-[#EA0029] hover:text-red-700 flex items-center gap-1 cursor-pointer transition">
                     <span>Take Action</span>
                     <i class="fa-solid fa-chevron-right text-[10px]"></i>
                 </button>
@@ -77,10 +77,10 @@ $noEntryCount = (int)($ptPending['no_entry'] ?? 15);
                 <p class="text-xs text-gray-500 mt-2 font-medium">Check and rewrite the order details</p>
             </div>
             <div class="pt-3 border-t border-amber-100/60 mt-3">
-                <a href="orders.php" target="_blank" class="text-xs font-bold text-[#EA0029] hover:text-red-700 flex items-center gap-1 cursor-pointer transition">
+                <button type="button" onclick="MerchantParity.switchSection('requests'); MerchantParity.loadRequests('no_entry')" class="text-xs font-bold text-[#EA0029] hover:text-red-700 flex items-center gap-1 cursor-pointer transition">
                     <span>Review Now</span>
                     <i class="fa-solid fa-chevron-right text-[10px]"></i>
-                </a>
+                </button>
             </div>
         </div>
     </div>

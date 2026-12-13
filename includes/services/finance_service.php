@@ -90,8 +90,11 @@ class FinanceService
             SUM(CASE WHEN LOWER(o.status) IN ('returned') THEN 1 ELSE 0 END) as returned_count,
             SUM(CASE WHEN LOWER(o.status) IN ('canceled', 'cancelled') THEN 1 ELSE 0 END) as cancelled_count,
             SUM(CASE WHEN LOWER(o.status) NOT IN ('delivered', 'complete', 'completed', 'returned', 'canceled', 'cancelled') THEN 1 ELSE 0 END) as pending_count,
+            SUM(CASE WHEN LOWER(o.status) IN ('courier', 'shipped', 'assigned_for_delivery') THEN 1 ELSE 0 END) as in_transit_count,
             SUM(CASE WHEN LOWER(o.status) IN ('delivered', 'complete', 'completed') THEN o.total_amount ELSE 0 END) as delivered_revenue,
             SUM(CASE WHEN LOWER(o.status) NOT IN ('delivered', 'complete', 'completed', 'returned', 'canceled', 'cancelled') THEN o.total_amount ELSE 0 END) as pending_revenue,
+            SUM(CASE WHEN LOWER(o.status) IN ('delivered', 'complete', 'completed') THEN (CASE WHEN o.courier_fee > 0 THEN o.courier_fee WHEN (o.shipping_address LIKE '%ঢাকা%' OR o.shipping_address LIKE '%dhaka%') THEN 60.0 ELSE 120.0 END) ELSE 0 END) as courier_del_cost,
+            SUM(CASE WHEN LOWER(o.status) IN ('returned') THEN (CASE WHEN o.courier_fee > 0 THEN o.courier_fee WHEN (o.shipping_address LIKE '%ঢাকা%' OR o.shipping_address LIKE '%dhaka%') THEN 50.0 ELSE 100.0 END) ELSE 0 END) as courier_ret_cost,
             SUM(o.total_amount) as total_gross_revenue
         FROM orders o
         WHERE {$ordF['where']}";
@@ -114,11 +117,16 @@ class FinanceService
             $cogsSql = "SELECT SUM(CASE WHEN p.buying_price > 0 THEN (CASE WHEN (oi.quantity * p.buying_price) > (o.total_amount * 0.75) THEN p.buying_price ELSE (oi.quantity * p.buying_price) END) ELSE (oi.price_per_unit * 0.50) END) as total_cogs FROM order_items oi JOIN orders o ON o.id = oi.order_id LEFT JOIN products p ON p.id = oi.product_id WHERE LOWER(o.status) IN ('delivered', 'complete', 'completed') AND {$ordF['where']}";
             $cogsStmt = $pdo->prepare($cogsSql);
             $cogsStmt->execute($ordF['params']);
-            $cogs = (float)($cogsStmt->fetchColumn() ?: ($deliveredRev * 0.50));
+            $cogs = (float)($cogsStmt->fetchColumn() ?: 0.0);
+            $noItemsSql = "SELECT SUM(o.total_amount * 0.50) FROM orders o LEFT JOIN order_items oi ON oi.order_id = o.id WHERE LOWER(o.status) IN ('delivered', 'complete', 'completed') AND {$ordF['where']} AND oi.id IS NULL";
+            $noItemsStmt = $pdo->prepare($noItemsSql);
+            $noItemsStmt->execute($ordF['params']);
+            $cogs += (float)($noItemsStmt->fetchColumn() ?: 0.0);
+            if ($cogs <= 0.0 && $deliveredRev > 0.0) $cogs = $deliveredRev * 0.50;
         } catch (Throwable) { $cogs = $deliveredRev * 0.50; }
 
-        $courierDelCost = $deliveredCount * 100.0;
-        $returnCost = $returnedCount * 100.0;
+        $courierDelCost = (float)($raw['courier_del_cost'] ?? ($deliveredCount * 100.0));
+        $returnCost = (float)($raw['courier_ret_cost'] ?? ($returnedCount * 100.0));
         $totalCourier = $courierDelCost + $returnCost;
 
         // Scoped Ad Spend
@@ -151,7 +159,8 @@ class FinanceService
             'total_orders'         => $totalOrders,
             'delivered_count'      => $deliveredCount,
             'returned_count'       => $returnedCount,
-            'pending_count'        => $pendingCount,
+            'pending_count'        => (int)($raw['in_transit_count'] ?? $pendingCount),
+            'all_pending_count'    => $pendingCount,
             'cancelled_count'      => $cancelledCount,
             'revenue'              => $deliveredRev,
             'delivered_revenue'    => $deliveredRev,

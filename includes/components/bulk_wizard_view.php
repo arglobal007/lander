@@ -25,34 +25,35 @@ window._wizardProducts = <?php echo json_encode($products, JSON_UNESCAPED_UNICOD
 </script>
 <div class="max-w-7xl mx-auto space-y-4" id="bulkWizardRoot" data-api="<?= htmlspecialchars($apiEndpoint) ?>" data-mode="<?= htmlspecialchars($portalMode) ?>">
 
-    <!-- 1. Air Global BD Mini Header Banner -->
-    <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 via-orange-950 to-slate-900 border border-orange-500/30 p-4 sm:p-5 text-white shadow-xl">
+    <!-- 1. Clean White + Orange Header Banner -->
+    <div class="relative overflow-hidden rounded-2xl bg-white border border-orange-200/90 p-4 sm:p-5 shadow-xs">
+        <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600"></div>
         <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-                <a href="<?= htmlspecialchars($ordersBackUrl) ?>" class="w-9 h-9 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center justify-center transition active:scale-95 shrink-0" title="অর্ডার লিস্ট">
+                <a href="<?= htmlspecialchars($ordersBackUrl) ?>" class="w-10 h-10 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-600 border border-orange-200 flex items-center justify-center transition active:scale-95 shrink-0" title="অর্ডার লিস্ট">
                     <i class="fa-solid fa-arrow-left text-xs"></i>
                 </a>
                 <div>
-                    <div class="flex items-center gap-2">
-                        <h1 class="text-lg sm:text-xl font-black tracking-tight text-white">স্মার্ট পেস্ট ও বাল্ক এন্ট্রি</h1>
-                        <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-orange-500/20 text-orange-300 border border-orange-500/40 uppercase tracking-wider"><?= htmlspecialchars($storeName ?? 'Misty Rani Shop') ?></span>
-                        <span class="hidden sm:inline-block px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Air Global BD Core</span>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h1 class="text-lg sm:text-xl font-black tracking-tight text-slate-900">স্মার্ট পেস্ট ও বাল্ক এন্ট্রি</h1>
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-orange-50 text-orange-700 border border-orange-200 uppercase tracking-wider whitespace-nowrap shrink-0"><?= htmlspecialchars($storeName ?? 'Misty Rani Shop') ?></span>
+                        <span class="hidden sm:inline-block px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">Air Global BD Core</span>
                     </div>
-                    <p class="text-[11px] text-orange-200/80 mt-0.5 font-medium">একনাগাড়ে পেস্ট করুন, পার্স করুন এবং ১-ক্লিকে কুরিয়ারে বুকিং পাঠান।</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5 font-medium">একনাগাড়ে পেস্ট করুন, পার্স করুন এবং ১-ক্লিকে কুরিয়ারে বুকিং পাঠান।</p>
                 </div>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
-                <div class="inline-flex rounded-xl bg-slate-800/80 p-1 border border-slate-700 shadow-inner">
-                    <button type="button" onclick="switchEntryTab('bulk')" id="tabBtn_bulk" class="px-3 py-1.5 rounded-lg text-xs font-black transition flex items-center gap-1.5 bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-sm active:scale-95">
+                <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 shadow-inner">
+                    <button type="button" onclick="switchEntryTab('bulk')" id="tabBtn_bulk" class="min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-black transition flex items-center gap-1.5 bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-sm active:scale-95 whitespace-nowrap cursor-pointer">
                         <i class="fa-solid fa-layer-group"></i> <span>স্মার্ট পেস্ট</span>
                     </button>
-                    <button type="button" onclick="switchEntryTab('single')" id="tabBtn_single" class="px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-slate-300 hover:text-white">
-                        <i class="fa-solid fa-bolt text-amber-400"></i> <span>একক কুইক পেস্ট</span>
+                    <button type="button" onclick="switchEntryTab('single')" id="tabBtn_single" class="min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-slate-700 hover:text-orange-600 whitespace-nowrap cursor-pointer">
+                        <i class="fa-solid fa-bolt text-amber-500"></i> <span>একক কুইক পেস্ট</span>
                     </button>
                 </div>
-                <button type="button" onclick="toggleImportHistory()" class="px-3 py-1.5 rounded-xl border border-slate-700 bg-slate-800/80 hover:bg-slate-700 text-xs font-bold text-slate-200 flex items-center gap-1.5 transition active:scale-95">
-                    <i class="fa-solid fa-clock-rotate-left text-orange-400"></i> <span>ইমপোর্ট লগ</span>
+                <button type="button" onclick="toggleImportHistory()" class="min-h-[38px] px-3.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-orange-50 text-xs font-bold text-slate-700 hover:text-orange-600 flex items-center gap-1.5 transition active:scale-95 whitespace-nowrap cursor-pointer shadow-2xs">
+                    <i class="fa-solid fa-clock-rotate-left text-orange-500"></i> <span>ইমপোর্ট লগ</span>
                 </button>
             </div>
         </div>
@@ -78,12 +79,12 @@ window._wizardProducts = <?php echo json_encode($products, JSON_UNESCAPED_UNICOD
                         <span id="megaLiveCounterBadge" class="ml-2 px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-orange-100 dark:bg-orange-950/60 text-orange-700 dark:text-orange-300">০ টি অর্ডার</span>
                     </div>
                 </div>
-                <div class="flex items-center gap-1.5">
+                <div class="flex flex-wrap items-center gap-1.5">
                     <input type="file" id="megaOrderFileInput" accept="*/*" class="hidden" onchange="handleMegaFileUpload(this)">
-                    <button type="button" onclick="document.getElementById('megaOrderFileInput').click()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs flex items-center gap-1 transition" title="যেকোনো ফাইল আপলোড (Excel, PDF, CSV, Word, Text)"><i class="fa-solid fa-file-arrow-up"></i> ফাইল</button>
-                    <button type="button" onclick="pasteFromClipboardAuto()" class="px-3 py-1.5 rounded-lg bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs flex items-center gap-1 shadow-xs transition"><i class="fa-solid fa-paste"></i> পেস্ট করুন</button>
-                    <button type="button" onclick="fillSampleMega()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-xs transition">ডেমো</button>
-                    <button type="button" onclick="clearMegaPaste()" class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-rose-600 font-bold text-xs hover:bg-rose-50 transition">মুছুন</button>
+                    <button type="button" onclick="document.getElementById('megaOrderFileInput').click()" class="min-h-[38px] px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center gap-1 transition cursor-pointer" title="যেকোনো ফাইল আপলোড (Excel, PDF, CSV, Word, Text)"><i class="fa-solid fa-file-arrow-up"></i> ফাইল</button>
+                    <button type="button" onclick="pasteFromClipboardAuto()" class="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs flex items-center gap-1 shadow-xs transition cursor-pointer"><i class="fa-solid fa-paste"></i> পেস্ট করুন</button>
+                    <button type="button" onclick="fillSampleMega()" class="min-h-[38px] px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition cursor-pointer">ডেমো</button>
+                    <button type="button" onclick="clearMegaPaste()" class="min-h-[38px] px-3 py-1.5 rounded-lg border border-slate-200 text-rose-600 font-bold text-xs hover:bg-rose-50 transition cursor-pointer">মুছুন</button>
                 </div>
             </div>
 

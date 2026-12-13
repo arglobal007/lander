@@ -37,7 +37,7 @@ if (!class_exists('OrderSubmissionService')) {
                         'total' => (int)($cachedTrust['courier_total'] ?? 0),
                         'delivered' => (int)($cachedTrust['courier_delivered'] ?? 0),
                         'cancelled' => (int)($cachedTrust['courier_cancelled'] ?? 0),
-                        'rate' => !empty($cachedTrust['success_rate']) ? ($cachedTrust['success_rate'] . '%') : 'New',
+                        'rate' => !empty($cachedTrust['success_rate']) ? (is_numeric($cachedTrust['success_rate']) ? ($cachedTrust['success_rate'] . '%') : (string)$cachedTrust['success_rate']) : 'New',
                         'badge' => (string)($cachedTrust['trust_badge'] ?? 'new'),
                         'guide' => (string)($cachedTrust['trust_guide'] ?? '')
                     ];

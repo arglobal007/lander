@@ -77,7 +77,7 @@ class FranchiseActionHandler
             $pId = (int)($_POST['partner_id'] ?? 0);
             $spendDate = trim((string)($_POST['spend_date'] ?? date('Y-m-d')));
             $usd = (float)($_POST['amount_usd'] ?? 0.0);
-            $rate = (float)($_POST['exchange_rate'] ?? 125.0);
+            $rate = (float)($_POST['exchange_rate'] ?? (defined('DEFAULT_USD_BDT_RATE') ? DEFAULT_USD_BDT_RATE : 135.0));
             $bdt = round($usd * $rate, 2);
             $plat = trim((string)($_POST['platform'] ?? 'facebook'));
             $notes = trim((string)($_POST['notes'] ?? 'District Branch Ad Spend'));

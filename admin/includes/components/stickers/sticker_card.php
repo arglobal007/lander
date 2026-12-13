@@ -143,7 +143,7 @@ $qrPayload = $displayCode;
 if ($rawCid !== '') {
     $courier = strtolower((string)($ord['courier_provider'] ?? 'steadfast'));
     if ($courier === 'pathao' || str_starts_with($rawCid, 'DS') || str_starts_with($rawCid, 'DA')) {
-        $qrPayload = 'https://hermes.pathao.com/tracking?consignment_id=' . $rawCid;
+        $qrPayload = 'https://merchant.pathao.com/tracking?consignment_id=' . urlencode($rawCid);
     } elseif ($courier === 'steadfast') {
         $qrPayload = 'https://steadfast.com.bd/t/' . $rawCid;
     }

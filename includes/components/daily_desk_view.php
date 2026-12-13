@@ -85,16 +85,16 @@ $employeesList = $deskEmployees ?? [];
         </div>
 
         <div class="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-xl">
-            <table class="min-w-full text-xs text-left">
+            <table class="w-full text-xs text-left" style="table-layout:fixed">
                 <thead class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 uppercase font-bold border-b border-slate-200 dark:border-slate-700">
                     <tr>
-                        <th class="p-3">তারিখ ও ধরন</th>
-                        <th class="p-3">অর্ডার # ও পণ্য</th>
-                        <th class="p-3">গ্রাহক ও মোবাইল</th>
-                        <th class="p-3">টাকার পরিমাণ</th>
-                        <th class="p-3">অবস্থা ও সমাধান</th>
-                        <th class="p-3">অ্যাসাইনড কর্মী</th>
-                        <th class="p-3 text-right">অ্যাকশন</th>
+                        <th class="px-2 py-2.5" style="width:12%">তারিখ ও ধরন</th>
+                        <th class="px-2 py-2.5" style="width:15%">অর্ডার # ও পণ্য</th>
+                        <th class="px-2 py-2.5" style="width:18%">গ্রাহক ও মোবাইল</th>
+                        <th class="px-2 py-2.5" style="width:9%">টাকা</th>
+                        <th class="px-2 py-2.5" style="width:15%">অবস্থা ও সমাধান</th>
+                        <th class="px-2 py-2.5" style="width:12%">কর্মী</th>
+                        <th class="px-2 py-2.5 text-right" style="width:19%">অ্যাকশন</th>
                     </tr>
                 </thead>
                 <tbody id="dd-cases-tbody" class="divide-y divide-slate-100 dark:divide-slate-800 bg-white dark:bg-slate-900">

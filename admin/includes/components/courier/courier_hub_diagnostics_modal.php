@@ -15,14 +15,15 @@ declare(strict_types=1);
             <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
                 <i class="fa-solid fa-terminal text-indigo-600"></i> কুরিয়ার API টেস্টার ও ডায়াগনস্টিকস
             </h3>
-            <p class="text-xs text-slate-500 mt-0.5">Steadfast এবং Pathao Aladdin API-এর লাইভ কানেকশন ও রেসপন্স লেটেন্সি যাচাই করুন।</p>
+            <p class="text-xs text-slate-500 mt-0.5"><?= !empty($isPathaoOnly) ? 'Pathao Aladdin API-এর লাইভ কানেকশন ও স্টোর তালিকা যাচাই করুন।' : 'Steadfast এবং Pathao Aladdin API-এর লাইভ কানেকশন ও রেসপন্স লেটেন্সি যাচাই করুন।' ?></p>
         </div>
-        <button type="button" onclick="CourierHub.runApiTest('all')" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs transition flex items-center gap-2">
-            <i class="fa-solid fa-play"></i> উভয় API টেস্ট করুন
+        <button type="button" onclick="CourierHub.runApiTest('<?= !empty($isPathaoOnly) ? 'pathao' : 'all' ?>')" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs transition flex items-center gap-2">
+            <i class="fa-solid fa-play"></i> <?= !empty($isPathaoOnly) ? 'Pathao API টেস্ট করুন' : 'উভয় API টেস্ট করুন' ?>
         </button>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+    <div class="grid grid-cols-1 <?= !empty($isPathaoOnly) ? '' : 'md:grid-cols-2' ?> gap-4 text-xs">
+        <?php if (empty($isPathaoOnly)): ?>
         <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-3">
             <div class="flex items-center justify-between">
                 <div class="font-extrabold text-slate-900 flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span> Steadfast Courier API</div>
@@ -32,9 +33,10 @@ declare(strict_types=1);
                 <div>Endpoint: <code class="font-mono text-slate-800">portal.packzy.com/api/v1/</code></div>
                 <div>Status: <span id="diag-sf-status" class="font-bold text-slate-800">অপেক্ষমাণ</span></div>
                 <div>Latency: <span id="diag-sf-latency" class="font-bold text-slate-800">-</span></div>
-                <div>লাইভ মার্চেন্ট ব্যালেন্স: <span id="diag-sf-balance" class="font-extrabold text-emerald-700">৳6.00</span></div>
+                <div>লাইভ মার্চেন্ট ব্যালেন্স: <span id="diag-sf-balance" class="font-extrabold text-emerald-700">— (Test Live-এ দেখুন)</span></div>
             </div>
         </div>
+        <?php endif; ?>
 
         <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-3">
             <div class="flex items-center justify-between">
@@ -52,7 +54,7 @@ declare(strict_types=1);
 
     <div>
         <span class="block font-bold text-slate-700 mb-1 text-xs">রিয়েল-টাইম ডায়াগনস্টিকস লগ ও JSON রেসপন্স</span>
-        <pre id="diag-console" class="p-4 rounded-xl bg-slate-900 text-emerald-400 font-mono text-xs overflow-x-auto max-h-60">// 'উভয় API টেস্ট করুন' বাটনে ক্লিক করলে লাইভ ডায়াগনস্টিকস রেসপন্স এখানে দেখা যাবে...</pre>
+        <pre id="diag-console" class="p-4 rounded-xl bg-slate-900 text-emerald-400 font-mono text-xs overflow-x-auto max-h-60">// '<?= !empty($isPathaoOnly) ? 'Pathao API টেস্ট করুন' : 'উভয় API টেস্ট করুন' ?>' বাটনে ক্লিক করলে লাইভ ডায়াগনস্টিকস রেসপন্স এখানে দেখা যাবে...</pre>
     </div>
 </div>
 
@@ -74,6 +76,7 @@ declare(strict_types=1);
                     <option value="245334">🏬 MISTY RANI SHOP(DHAKA) - #245334 (উত্তরখান, ঢাকা)</option>
                     <option value="499113">🏬 Kintecay Shop (RANA) - #499113 (উত্তরখান, ঢাকা)</option>
                     <option value="243848">🏬 Kintecay Shop (LIMON) - #243848 (ঢাকা)</option>
+                    <option value="515514">🏬 Kintecay Shop (LIMON DHAKA) - #515514 (ঢাকা)</option>
                 </select>
                 <p class="text-[10px] text-slate-500 mt-0.5">💡 পাঠাও রাইডার এই নির্দিষ্ট স্টোরে গিয়ে পার্সেল পিকআপ করবে।</p>
             </div>

@@ -124,7 +124,7 @@ class CourierRemittanceService
 
             $unsettledCod = 0.0;
             try {
-                $unStmt = $pdo->prepare("SELECT SUM(total_amount) FROM `orders` WHERE {$tWhere} AND LOWER(status) IN ('shipped', 'in_transit', 'delivering', 'out_for_delivery')");
+                $unStmt = $pdo->prepare("SELECT SUM(total_amount) FROM `orders` WHERE {$tWhere} AND deleted_at IS NULL AND LOWER(status) IN ('courier', 'shipped', 'in_transit', 'delivering', 'out_for_delivery', 'assigned_for_delivery')");
                 $unStmt->execute($params);
                 $unsettledCod = (float)($unStmt->fetchColumn() ?: 0.0);
             } catch (Throwable $e) {}

@@ -48,9 +48,9 @@ class DuplicateService
             $stmt = $pdo->prepare(
                 "SELECT id, order_number, customer_name, customer_phone, total_amount, order_date, status 
                  FROM orders 
-                 WHERE id != :order_id AND {$tCond}
+                 WHERE id != :order_id AND {$tCond} AND deleted_at IS NULL
                    AND (customer_phone = :phone OR customer_phone LIKE :phone_wildcard)
-                   AND status IN ('Pending', 'Processing', 'Confirmed', 'On Hold')
+                   AND LOWER(COALESCE(status, '')) IN ('new', 'pending', 'processing', 'confirmed', 'on hold', 'on_hold', 'hold')
                    AND order_date >= DATE_SUB(NOW(), INTERVAL 48 HOUR)
                  ORDER BY id ASC LIMIT 1"
             );
@@ -82,6 +82,35 @@ class DuplicateService
     {
         baby_katha_ensure_duplicate_schema($pdo);
         try {
+            $syncParams = [];
+            $syncTCond = self::tenantClause($tenantId, $syncParams);
+            $recentStmt = $pdo->prepare(
+                "SELECT id, customer_phone, is_duplicate, duplicate_reviewed_at
+                 FROM orders
+                 WHERE {$syncTCond} AND deleted_at IS NULL
+                   AND LOWER(COALESCE(status, '')) IN ('new', 'pending', 'processing', 'confirmed', 'on hold', 'on_hold', 'hold')
+                   AND order_date >= DATE_SUB(NOW(), INTERVAL 48 HOUR)
+                 ORDER BY id ASC"
+            );
+            $recentStmt->execute($syncParams);
+            $byPhone = [];
+            while ($row = $recentStmt->fetch(PDO::FETCH_ASSOC)) {
+                $norm = self::normalize_phone((string)($row['customer_phone'] ?? ''));
+                if (strlen($norm) < 10) continue;
+                $key = substr($norm, -10);
+                $byPhone[$key][] = $row;
+            }
+            $updStmt = $pdo->prepare("UPDATE orders SET is_duplicate = 1, duplicate_reason = 'active_order', duplicate_of_id = :pri_id WHERE id = :id AND is_duplicate = 0 AND duplicate_reviewed_at IS NULL");
+            foreach ($byPhone as $group) {
+                if (count($group) < 2) continue;
+                $primaryId = (int)$group[0]['id'];
+                for ($i = 1, $n = count($group); $i < $n; $i++) {
+                    if (empty($group[$i]['is_duplicate']) && empty($group[$i]['duplicate_reviewed_at'])) {
+                        $updStmt->execute(['pri_id' => $primaryId, 'id' => (int)$group[$i]['id']]);
+                    }
+                }
+            }
+
             $params = [];
             $tCond = self::tenantClause($tenantId, $params, 'd');
             $stmt = $pdo->prepare(
@@ -106,8 +135,9 @@ class DuplicateService
                  LEFT JOIN orders p ON d.duplicate_of_id = p.id
                  LEFT JOIN employees ep ON p.assigned_employee_id = ep.id
                  LEFT JOIN employees ed ON d.assigned_employee_id = ed.id
-                 WHERE d.is_duplicate = 1 AND {$tCond}
-                   AND d.status IN ('Pending', 'Processing', 'Confirmed', 'On Hold')
+                 WHERE d.is_duplicate = 1 AND d.deleted_at IS NULL AND {$tCond}
+                   AND LOWER(COALESCE(d.status, '')) IN ('new', 'pending', 'processing', 'confirmed', 'on hold', 'on_hold', 'hold')
+                   AND (p.id IS NULL OR p.deleted_at IS NULL)
                  ORDER BY d.id DESC"
             );
             $stmt->execute($params);
@@ -123,7 +153,7 @@ class DuplicateService
         try {
             $params = [];
             $tCond = self::tenantClause($tenantId, $params);
-            $stmt = $pdo->prepare("SELECT COUNT(*) FROM orders WHERE is_duplicate = 1 AND {$tCond} AND status IN ('Pending', 'Processing', 'Confirmed', 'On Hold')");
+            $stmt = $pdo->prepare("SELECT COUNT(*) FROM orders WHERE is_duplicate = 1 AND deleted_at IS NULL AND {$tCond} AND LOWER(COALESCE(status, '')) IN ('new', 'pending', 'processing', 'confirmed', 'on hold', 'on_hold', 'hold')");
             $stmt->execute($params);
             return (int)($stmt->fetchColumn() ?: 0);
         } catch (Throwable $e) {

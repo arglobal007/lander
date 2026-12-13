@@ -29,7 +29,7 @@ class CeoCockpitPulseHelper
                 'type'     => 'critical',
                 'icon'     => 'fa-boxes-stacked',
                 'title'    => "ওয়্যারহাউসে {$criticalSkus}টি পণ্যের স্টক সংকটজনক!",
-                'action'   => 'সাপ্লায়ারকে فوری PO চালান পাঠান',
+                'action'   => 'সাপ্লায়ারকে জরুরি PO চালান পাঠান',
                 'link'     => 'warehouse_radar.php?tier=critical',
                 'whatsapp' => "জরুরি নোটিশ: ওয়্যারহাউসে {$criticalSkus}টি SKU-এর স্টক ৩ দিনের নিচে নেমে এসেছে। অনুগ্রহ করে রিঅর্ডার নিশ্চিত করুন।"
             ];
@@ -70,24 +70,37 @@ class CeoCockpitPulseHelper
         return $list;
     }
 
-    public static function getSectorsPulse(): array
+    public static function getSectorsPulse(?PDO $pdo = null, int $tenantId = 0, array $ctx = []): array
     {
+        $tCond = ($tenantId <= 1) ? "(tenant_id = 1 OR tenant_id IS NULL OR tenant_id = 0)" : "tenant_id = " . $tenantId;
+        $fbPages = 0; $openInbox = 0; $affCount = 0;
+        if ($pdo instanceof PDO) {
+            try { $fbPages = (int)$pdo->query("SELECT COUNT(*) FROM fb_pages WHERE {$tCond}")->fetchColumn(); } catch (Throwable $e) {}
+            try { $openInbox = (int)$pdo->query("SELECT COUNT(*) FROM inbox_conversations WHERE {$tCond} AND status = 'open'")->fetchColumn(); } catch (Throwable $e) {}
+            try { $affCount = (int)$pdo->query("SELECT COUNT(*) FROM affiliates WHERE {$tCond}")->fetchColumn(); } catch (Throwable $e) {}
+        }
+        $abandoned = (int)($ctx['abandoned_count'] ?? 0);
+        $critSkus = (int)($ctx['critical_skus'] ?? 0);
+        $spin = (int)($ctx['spin_leads'] ?? 0);
+        $voice = (int)($ctx['voice_orders'] ?? 0);
+        $aiTokens = (int)($ctx['ai_tokens_used'] ?? 0);
+
         return [
-            ['id' => 1,  'name' => 'Facebook Meta CAPI Webhooks',   'status' => 'OPTIMAL', 'icon' => 'fa-brands fa-facebook'],
-            ['id' => 2,  'name' => 'WhatsApp Cloud Command Hub',   'status' => 'OPTIMAL', 'icon' => 'fa-brands fa-whatsapp'],
-            ['id' => 3,  'name' => 'Social Omni-Channel Inbox',    'status' => 'OPTIMAL', 'icon' => 'fa-solid fa-inbox'],
-            ['id' => 4,  'name' => 'Comments Auto-Reply & 24h Window', 'status' => 'OPTIMAL', 'icon' => 'fa-solid fa-comments'],
-            ['id' => 5,  'name' => 'Lead CRM Visual Kanban',       'status' => 'OPTIMAL', 'icon' => 'fa-solid fa-square-kanban'],
-            ['id' => 6,  'name' => 'AI Brain & Knowledge Co-Pilot','status' => 'OPTIMAL', 'icon' => 'fa-solid fa-brain'],
-            ['id' => 7,  'name' => '12-Up Cutting Sticker Print',  'status' => 'OPTIMAL', 'icon' => 'fa-solid fa-print'],
-            ['id' => 8,  'name' => 'Influencer & Affiliate Hub',   'status' => 'OPTIMAL', 'icon' => 'fa-solid fa-users-viewfinder'],
-            ['id' => 9,  'name' => 'Cart Recovery & Abandonment',  'status' => 'OPTIMAL', 'icon' => 'fa-solid fa-cart-arrow-down'],
-            ['id' => 10, 'name' => 'Multi-Warehouse Stock Radar',  'status' => 'OPTIMAL', 'icon' => 'fa-solid fa-boxes-stacked'],
-            ['id' => 11, 'name' => 'Push Notifications & Spin Funnel', 'status' => 'OPTIMAL', 'icon' => 'fa-solid fa-bell'],
-            ['id' => 12, 'name' => 'Delivery-Day Alert & Live RTO', 'status' => 'OPTIMAL', 'icon' => 'fa-solid fa-truck-ramp-box'],
-            ['id' => 13, 'name' => 'Multimodal Bengali Voice Notes', 'status' => 'OPTIMAL', 'icon' => 'fa-solid fa-microphone'],
-            ['id' => 14, 'name' => 'Prompt Caching & AI Spend Desk', 'status' => 'OPTIMAL', 'icon' => 'fa-solid fa-microchip'],
-            ['id' => 15, 'name' => 'Unified AI CEO Master Cockpit', 'status' => 'MASTER HEAD', 'icon' => 'fa-solid fa-chess-king'],
+            ['id' => 1,  'name' => 'Facebook Meta & CAPI',     'href' => 'facebook_hub.php',   'ok' => $fbPages > 0,  'status' => $fbPages > 0 ? "{$fbPages} পেজ" : 'সেটআপ বাকি', 'icon' => 'fa-brands fa-facebook'],
+            ['id' => 2,  'name' => 'WhatsApp Command Hub',     'href' => 'whatsapp_hub.php',   'ok' => true,          'status' => 'সচল',                                       'icon' => 'fa-brands fa-whatsapp'],
+            ['id' => 3,  'name' => 'Social Omni-Channel Inbox','href' => 'inbox.php',          'ok' => true,          'status' => $openInbox > 0 ? "{$openInbox} ওপেন" : 'ক্লিন', 'icon' => 'fa-solid fa-inbox'],
+            ['id' => 4,  'name' => 'Auto-Comment & 24h Reply', 'href' => 'comments_hub.php',   'ok' => $fbPages > 0,  'status' => $fbPages > 0 ? 'সচল' : 'অপেক্ষমাণ',        'icon' => 'fa-solid fa-comments'],
+            ['id' => 5,  'name' => 'Lead CRM Visual Kanban',   'href' => 'crm_pipeline.php',   'ok' => true,          'status' => 'সচল',                                       'icon' => 'fa-solid fa-table-columns'],
+            ['id' => 6,  'name' => 'AI Brain & Co-Pilot',      'href' => 'ai_brain.php',       'ok' => true,          'status' => 'সচল',                                       'icon' => 'fa-solid fa-brain'],
+            ['id' => 7,  'name' => '12-Up Sticker Print',      'href' => 'print_stickers.php', 'ok' => true,          'status' => 'প্রস্তুত',                                   'icon' => 'fa-solid fa-print'],
+            ['id' => 8,  'name' => 'Influencer & Affiliate',   'href' => 'affiliates_hub.php', 'ok' => true,          'status' => $affCount > 0 ? "{$affCount} জন" : 'রেডি',  'icon' => 'fa-solid fa-users-viewfinder'],
+            ['id' => 9,  'name' => 'Cart Recovery Desk',       'href' => 'abandoned_carts.php','ok' => true,          'status' => $abandoned > 0 ? "{$abandoned} টি" : 'ক্লিন', 'icon' => 'fa-solid fa-cart-arrow-down'],
+            ['id' => 10, 'name' => 'Warehouse Stock Radar',    'href' => 'warehouse_radar.php','ok' => $critSkus === 0,'status' => $critSkus > 0 ? "{$critSkus} ঝুঁকি" : 'নিরাপদ','icon' => 'fa-solid fa-boxes-stacked'],
+            ['id' => 11, 'name' => 'Spin & Push Funnels',      'href' => 'push_campaigns.php', 'ok' => true,          'status' => $spin > 0 ? "{$spin} লিড" : 'সচল',          'icon' => 'fa-solid fa-bell'],
+            ['id' => 12, 'name' => 'Courier & Live RTO',       'href' => 'courier_hub.php',    'ok' => true,          'status' => 'সচল',                                       'icon' => 'fa-solid fa-truck-ramp-box'],
+            ['id' => 13, 'name' => 'Voice Notes Orders',       'href' => 'voice_orders.php',   'ok' => true,          'status' => $voice > 0 ? "{$voice} টি" : 'সচল',        'icon' => 'fa-solid fa-microphone'],
+            ['id' => 14, 'name' => 'AI Spend & Telemetry',     'href' => 'ai_telemetry.php',   'ok' => true,          'status' => $aiTokens > 0 ? 'অ্যাক্টিভ' : 'রেডি',       'icon' => 'fa-solid fa-microchip'],
+            ['id' => 15, 'name' => 'All Orders Command',       'href' => 'orders.php',         'ok' => true,          'status' => 'MASTER HEAD',                               'icon' => 'fa-solid fa-chess-king'],
         ];
     }
 }

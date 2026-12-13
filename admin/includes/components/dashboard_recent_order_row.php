@@ -35,10 +35,12 @@ $district = (string)($order['detected_district'] ?? 'বাংলাদেশ');
 $notes = trim((string)($order['notes'] ?? ''));
 
 $fGroups = ['all'];
+$isIssue = in_array($oStat, ['cancelled', 'canceled', 'hold'], true) || in_array($cStat, ['returned', 'return_received', 'lost', 'cancelled', 'canceled'], true);
+$isDeliv = ($cStat === 'delivered' || $oStat === 'delivered');
 if (!$hasCid && !in_array($oStat, ['cancelled', 'canceled', 'delivered'], true)) $fGroups[] = 'unbooked';
-if (in_array($cStat, ['in_transit', 'transit', 'in_review', 'pending', 'picked_up'], true) || $oStat === 'shipped') $fGroups[] = 'transit';
-if ($cStat === 'delivered' || $oStat === 'delivered') $fGroups[] = 'delivered';
-if (in_array($oStat, ['cancelled', 'canceled', 'hold'], true) || in_array($cStat, ['returned', 'return_received', 'lost', 'cancelled'], true)) $fGroups[] = 'issues';
+if (!$isIssue && !$isDeliv && (in_array($oStat, ['shipped', 'courier'], true) || in_array($cStat, ['in_transit', 'transit', 'in_review', 'pending', 'picked_up', 'pickup_requested', 'at_the_sorting_hub', 'pickup_pending', 'assigned_for_pickup', 'picked', 'assigned_for_delivery', 'delivery_ongoing'], true))) $fGroups[] = 'transit';
+if ($isDeliv) $fGroups[] = 'delivered';
+if ($isIssue) $fGroups[] = 'issues';
 
 $badgeClass = match($oStat) {
     'new', 'pending' => 'bg-amber-50 text-amber-700 border-amber-200',
@@ -58,18 +60,21 @@ $provBadge = match($provider) {
     'pathao' => 'bg-rose-50 text-rose-700 border-rose-200', default => 'bg-slate-100 text-slate-700 border-slate-200'
 };
 $cStatLabel = match($cStat) {
-    'in_transit', 'transit' => 'পথে আছে (In Transit)', 'delivered' => 'ডেলিভার্ড (Delivered)',
-    'cancelled', 'canceled' => 'বাতিল (Canceled)', 'returned', 'return_received' => 'রিটার্ন (Returned)',
-    'in_review', 'pending' => 'পিকআপ রিকোয়েস্ট', default => $cStat ? ucfirst($cStat) : 'প্রসেসিং'
+    'in_transit', 'transit', 'at_the_sorting_hub', 'delivery_ongoing', 'assigned_for_delivery' => 'পথে আছে (In Transit)',
+    'delivered' => 'ডেলিভার্ড (Delivered)',
+    'cancelled', 'canceled' => 'বাতিল (Canceled)',
+    'returned', 'return_received' => 'রিটার্ন (Returned)',
+    'in_review', 'pending', 'pickup_requested', 'pickup_pending', 'assigned_for_pickup', 'picked' => 'পিকআপ / রিকোয়েস্ট',
+    default => $cStat ? ucfirst(str_replace('_', ' ', $cStat)) : 'প্রসেসিং'
 };
 $cStatClass = match($cStat) {
-    'in_transit', 'transit' => 'text-blue-600',
+    'in_transit', 'transit', 'at_the_sorting_hub', 'delivery_ongoing', 'assigned_for_delivery', 'pickup_requested', 'picked' => 'text-blue-600',
     'delivered' => 'text-emerald-600',
     'cancelled', 'canceled', 'returned', 'return_received' => 'text-rose-600',
     default => 'text-slate-500'
 };
 $cStatIcon = match($cStat) {
-    'in_transit', 'transit' => 'fa-solid fa-truck-fast text-blue-500',
+    'in_transit', 'transit', 'at_the_sorting_hub', 'delivery_ongoing', 'assigned_for_delivery', 'pickup_requested', 'picked' => 'fa-solid fa-truck-fast text-blue-500',
     'delivered' => 'fa-solid fa-circle-check text-emerald-500',
     'cancelled', 'canceled' => 'fa-solid fa-ban text-rose-500',
     'returned', 'return_received' => 'fa-solid fa-rotate-left text-rose-500',
@@ -79,9 +84,9 @@ $searchStr = strtolower($orderCode . ' ' . (string)($order['customer_name'] ?? '
 ?>
 <tr class="hover:bg-slate-50/80 transition group" data-order-row data-filter-group="<?= implode(' ', $fGroups) ?>" data-order-search="<?= htmlspecialchars($searchStr) ?>">
     <!-- 1. Order Code & Relative Age -->
-    <td class="px-2 py-2 whitespace-nowrap">
-        <div class="flex items-center gap-1.5">
-            <a href="orders.php?search=<?= urlencode((string)$orderCode) ?>" class="font-mono font-black text-slate-900 hover:text-orange-600 transition block">
+    <td class="px-1.5 py-2 whitespace-nowrap">
+        <div class="flex items-center gap-1">
+            <a href="orders.php?search=<?= urlencode((string)$orderCode) ?>" class="font-mono font-black text-slate-900 hover:text-orange-600 transition block text-[11px]">
                 #<?= htmlspecialchars(ltrim((string)$orderCode, '#')) ?>
             </a>
             <button type="button" onclick="window.copyToClipboard('<?= $orderCode ?>', this, event);" class="text-slate-400 hover:text-orange-600 transition text-[10px]" title="অর্ডার কোড কপি">
@@ -89,9 +94,9 @@ $searchStr = strtolower($orderCode . ' ' . (string)($order['customer_name'] ?? '
             </button>
         </div>
         <div class="flex items-center gap-1 mt-0.5">
-            <span class="text-[10px] text-slate-400 font-normal"><?= htmlspecialchars($timeStr) ?></span>
+            <span class="text-[9.5px] text-slate-400 font-normal"><?= htmlspecialchars($timeStr) ?></span>
             <?php if ($relAge !== ''): ?>
-                <span class="text-[9px] font-bold px-1.5 py-0.2 rounded <?= $isFresh ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-600' ?>">
+                <span class="text-[8.5px] font-bold px-1 py-0.2 rounded <?= $isFresh ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-600' ?>">
                     <?= $isFresh ? '<span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse mr-0.5"></span>' : '' ?><?= htmlspecialchars($relAge) ?>
                 </span>
             <?php endif; ?>
@@ -99,72 +104,72 @@ $searchStr = strtolower($orderCode . ' ' . (string)($order['customer_name'] ?? '
     </td>
 
     <!-- 2. Customer & Location -->
-    <td class="px-2 py-2">
-        <div class="font-bold text-slate-800 truncate" style="max-width: 105px;" title="<?= htmlspecialchars($cName) ?>">
+    <td class="px-1.5 py-2">
+        <div class="font-bold text-slate-800 truncate text-[11px]" style="max-width: 88px;" title="<?= htmlspecialchars($cName) ?>">
             <?= htmlspecialchars($cName) ?>
         </div>
         <div class="flex items-center gap-1 mt-0.5">
             <?php if ($cleanPhone !== ''): ?>
-                <a href="<?= $waUrl ?>" target="_blank" class="text-[10px] font-mono text-[#25D366] hover:text-emerald-700 font-bold flex items-center gap-0.5 bg-emerald-50/70 hover:bg-emerald-100/70 px-1 py-0.5 rounded transition" title="WhatsApp কনফার্মেশন পাঠান">
-                    <i class="fa-brands fa-whatsapp text-[10px]"></i>
+                <a href="<?= $waUrl ?>" target="_blank" class="text-[9.5px] font-mono text-[#25D366] hover:text-emerald-700 font-bold flex items-center gap-0.5 bg-emerald-50/70 hover:bg-emerald-100/70 px-1 py-0.5 rounded transition" title="WhatsApp কনফার্মেশন পাঠান">
+                    <i class="fa-brands fa-whatsapp text-[9px]"></i>
                     <span><?= htmlspecialchars(substr($cleanPhone, -11)) ?></span>
                 </a>
             <?php endif; ?>
-            <span class="bg-slate-100 text-slate-600 px-1 py-0.5 rounded text-[9px] font-bold truncate max-w-[60px]"><?= htmlspecialchars($district) ?></span>
+            <span class="bg-slate-100 text-slate-600 px-1 py-0.5 rounded text-[8.5px] font-bold truncate max-w-[44px]"><?= htmlspecialchars($district) ?></span>
         </div>
     </td>
 
     <!-- 3. Products Summary -->
-    <td class="px-2 py-2 text-slate-600 text-[11px]">
-        <div class="truncate font-medium" style="max-width: 115px;" title="<?= htmlspecialchars($iSum) ?>">
+    <td class="px-1.5 py-2 text-slate-600 text-[10.5px]">
+        <div class="truncate font-medium" style="max-width: 88px;" title="<?= htmlspecialchars($iSum) ?>">
             <?= htmlspecialchars($iSum) ?>
         </div>
     </td>
 
     <!-- 4. Billing & COD -->
-    <td class="px-2 py-2 whitespace-nowrap">
-        <span class="font-black text-slate-900 block"><?= htmlspecialchars($amountFormatted) ?></span>
+    <td class="px-1.5 py-2 whitespace-nowrap">
+        <span class="font-black text-slate-900 block text-[11px]"><?= htmlspecialchars($amountFormatted) ?></span>
         <?php if ($isAdvance): ?>
-            <span class="text-[9px] font-black px-1 py-0.2 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">অগ্রিম</span>
+            <span class="text-[8.5px] font-black px-1 py-0.2 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">অগ্রিম</span>
         <?php else: ?>
-            <span class="text-[9px] font-bold px-1 py-0.2 rounded bg-amber-50 text-amber-700 border border-amber-200">COD</span>
+            <span class="text-[8.5px] font-bold px-1 py-0.2 rounded bg-amber-50 text-amber-700 border border-amber-200">COD</span>
         <?php endif; ?>
     </td>
 
     <!-- 5. Order Status & Cancellation Note -->
-    <td class="px-2 py-2">
-        <span class="<?= $badgeClass ?> px-1.5 py-0.5 rounded-md text-[10px] font-black border uppercase tracking-wider inline-flex items-center gap-1">
+    <td class="px-1.5 py-2">
+        <span class="<?= $badgeClass ?> px-1.5 py-0.5 rounded-md text-[9.5px] font-black border uppercase tracking-wider inline-flex items-center gap-1">
             <?= htmlspecialchars($statusLabel) ?>
         </span>
         <?php if (($oStat === 'cancelled' || $oStat === 'canceled' || $oStat === 'hold') && $notes !== ''): ?>
-            <div class="text-[9px] text-rose-600 font-bold mt-0.5 max-w-[90px] truncate" title="<?= htmlspecialchars($notes) ?>">
+            <div class="text-[8.5px] text-rose-600 font-bold mt-0.5 max-w-[80px] truncate" title="<?= htmlspecialchars($notes) ?>">
                 <i class="fa-solid fa-circle-info"></i> <?= htmlspecialchars($notes) ?>
             </div>
         <?php endif; ?>
     </td>
 
     <!-- 6. Courier Logistics & Tracking -->
-    <td class="px-2 py-2 whitespace-nowrap">
+    <td class="px-1.5 py-2 whitespace-nowrap">
         <?php if ($hasCid): ?>
             <div class="flex items-center gap-1">
-                <span class="<?= $provBadge ?> px-1 py-0.2 rounded text-[9px] font-black uppercase border">
+                <span class="<?= $provBadge ?> px-1 py-0.2 rounded text-[8.5px] font-black uppercase border">
                     <?= strtoupper($provider ?: 'কুরিয়ার') ?>
                 </span>
-                <button type="button" onclick="window.copyToClipboard('<?= $cid ?>', this, event);" class="font-mono text-[10px] font-bold text-slate-700 hover:text-orange-600 bg-white border border-slate-200 px-1 py-0.5 rounded cursor-pointer flex items-center gap-1 shadow-2xs" title="CID কপি">
+                <button type="button" onclick="window.copyToClipboard('<?= $cid ?>', this, event);" class="font-mono text-[9.5px] font-bold text-slate-700 hover:text-orange-600 bg-white border border-slate-200 px-1 py-0.5 rounded cursor-pointer flex items-center gap-0.5 shadow-2xs" title="CID কপি">
                     <span>#<?= htmlspecialchars($cid) ?></span>
                     <i class="fa-regular fa-copy text-[8px] text-slate-400"></i>
                 </button>
             </div>
-            <div class="flex items-center gap-1 mt-0.5 text-[10px] font-bold <?= $cStatClass ?>">
-                <i class="<?= $cStatIcon ?> text-[9px]"></i>
-                <span><?= htmlspecialchars($cStatLabel) ?></span>
+            <div class="flex items-center gap-1 mt-0.5 text-[9.5px] font-bold <?= $cStatClass ?> max-w-[110px] truncate" title="<?= htmlspecialchars($cStatLabel) ?>">
+                <i class="<?= $cStatIcon ?> text-[8.5px] shrink-0"></i>
+                <span class="truncate"><?= htmlspecialchars($cStatLabel) ?></span>
             </div>
         <?php else: ?>
             <div class="flex items-center gap-1">
-                <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold">
+                <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-[9.5px] font-bold">
                     <i class="fa-solid fa-triangle-exclamation text-amber-500"></i> বুকিং বাকি
                 </span>
-                <a href="orders.php?search=<?= urlencode((string)$orderCode) ?>" class="text-[10px] text-orange-600 hover:text-orange-700 font-black hover:underline flex items-center gap-0.5" title="অর্ডারটি কুরিয়ারে বুক করুন">
+                <a href="orders.php?search=<?= urlencode((string)$orderCode) ?>" class="text-[9.5px] text-orange-600 hover:text-orange-700 font-black hover:underline flex items-center gap-0.5" title="অর্ডারটি কুরিয়ারে বুক করুন">
                     <span>বুক</span>
                     <i class="fa-solid fa-arrow-right text-[8px]"></i>
                 </a>
@@ -173,25 +178,26 @@ $searchStr = strtolower($orderCode . ' ' . (string)($order['customer_name'] ?? '
     </td>
 
     <!-- 7. Assigned Staff -->
-    <td class="px-2 py-2 text-slate-700 text-[11px] whitespace-nowrap">
+    <td class="px-1.5 py-2 text-slate-700 text-[10.5px] whitespace-nowrap">
         <?php if (!empty($order['employee_name'])): ?>
-            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200/80 text-[10px] font-bold truncate" style="max-width: 95px;">
-                <i class="fa-solid fa-user-check text-slate-500"></i> <?= htmlspecialchars((string)$order['employee_name']) ?>
+            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200/80 text-[9.5px] font-bold truncate" style="max-width: 72px;" title="<?= htmlspecialchars((string)$order['employee_name']) ?>">
+                <i class="fa-solid fa-user-check text-slate-500 shrink-0"></i>
+                <span class="truncate"><?= htmlspecialchars((string)$order['employee_name']) ?></span>
             </span>
         <?php else: ?>
-            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold">
+            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[9.5px] font-bold">
                 <i class="fa-regular fa-clock text-amber-500"></i> বাকি
             </span>
         <?php endif; ?>
     </td>
 
     <!-- 8. Actions -->
-    <td class="px-2 py-2 text-right whitespace-nowrap">
+    <td class="px-1.5 py-2 text-right whitespace-nowrap">
         <div class="inline-flex items-center gap-1">
-            <a href="../invoice.php?<?= !empty($order['access_token']) ? ('token=' . urlencode((string)$order['access_token'])) : ('order_id=' . (int)$order['id']) ?>" target="_blank" class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 hover:bg-orange-600 hover:text-white transition flex items-center justify-center text-xs shadow-2xs" title="ক্যাশমেমো প্রিন্ট">
+            <a href="../invoice.php?<?= !empty($order['access_token']) ? ('token=' . urlencode((string)$order['access_token'])) : ('order_id=' . (int)$order['id']) ?>" target="_blank" class="w-6 h-6 rounded-lg bg-slate-100 text-slate-600 hover:bg-orange-600 hover:text-white transition flex items-center justify-center text-[11px] shadow-2xs" title="ক্যাশমেমো প্রিন্ট">
                 <i class="fa-solid fa-print"></i>
             </a>
-            <a href="orders.php?search=<?= urlencode((string)$orderCode) ?>" class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 hover:bg-orange-600 hover:text-white transition flex items-center justify-center text-xs shadow-2xs" title="অর্ডার দেখুন ও এডিট">
+            <a href="orders.php?search=<?= urlencode((string)$orderCode) ?>" class="w-6 h-6 rounded-lg bg-slate-100 text-slate-600 hover:bg-orange-600 hover:text-white transition flex items-center justify-center text-[11px] shadow-2xs" title="অর্ডার দেখুন ও এডিট">
                 <i class="fa-solid fa-arrow-right"></i>
             </a>
         </div>

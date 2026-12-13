@@ -123,7 +123,7 @@ function img_url($name) {
     </div>
   </header>
 
-  <?php require __DIR__ . '/components/sukdeb_pillow_specs_section.php'; ?>
+  <?php require __DIR__ . '/components/jskidsmart_pillow_specs_section.php'; ?>
 
   <section id="checkout" class="py-24 bg-white relative">
       <div class="container mx-auto px-6">

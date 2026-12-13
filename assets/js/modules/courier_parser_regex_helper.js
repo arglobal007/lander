@@ -46,7 +46,7 @@
     }
 
     const PROD_WORDS_PRICE = '(?:pant|pants|daypar|diaper|daiper|daipar|diper|dp|ডায়াপার|ডায়পার|ড্যাপার|প্যান্ট|বাটন|button|boton|baton|bottom|piece|pieces|pic|pics|pcs|pis|পিস|টি|টা|set|সেট|combo|কম্বো|জোড়া|shirt|শার্ট)';
-    const MONEY_RE = new RegExp('(?:৳|tk\\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\\bcod\\b|\\bbill\\b|বিল|মূল্য|দাম|price|amount|total)\\s*[:=-]?\\s*(\\d{2,7})|(\\d{2,7})\\s*(?:৳|tk\\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\\/-|\\/(?!\\d)|&)|(?:' + PROD_WORDS_PRICE + '\\s*(?:[-=:–—]\\s*)?(\\d{3,5})\\s*$)', 'i');
+    const MONEY_RE = new RegExp('(?:৳|tk\\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\\bcod\\b|\\bcash\\b|ক্যাশ|\\bbill\\b|বিল|মূল্য|দাম|price|amount|total)\\s*[:=-]?\\s*(\\d{2,7})|(\\d{2,7})\\s*(?:৳|tk\\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\\/-|\\/(?!\\d)|&)|(?:' + PROD_WORDS_PRICE + '\\s*(?:[-=:–—]\\s*)?(\\d{3,5})\\s*$)', 'i');
 
     function extractAmount(line) {
         if (!line || typeof line !== 'string') return null;

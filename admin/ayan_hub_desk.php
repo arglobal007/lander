@@ -52,7 +52,7 @@ require_once __DIR__ . '/includes/header.php';
         </div>
         <div class="flex items-center gap-2">
             <span class="px-3 py-1.5 bg-slate-100 rounded-xl text-xs font-bold text-slate-700 border border-slate-200 flex items-center gap-1.5">
-                <i class="fa-solid fa-dollar-sign text-emerald-600"></i> রেট: ৳১৩২ / $১
+                <i class="fa-solid fa-dollar-sign text-emerald-600"></i> রেট: ৳১৩৫ / $১
             </span>
             <a href="courier_entry.php" class="px-4 py-2 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white rounded-xl text-xs font-bold shadow-sm transition flex items-center gap-2">
                 <i class="fa-solid fa-plus"></i>

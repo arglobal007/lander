@@ -32,7 +32,9 @@ final class OrderApiFraudController
         }
 
         require_once dirname(__DIR__, 4) . '/includes/services/trust_score_service.php';
+        require_once dirname(__DIR__, 4) . '/includes/services/customer_shop_history_service.php';
         $tr = TrustScoreService::get_or_fetch($phone, $forceRefresh, $tenantId);
+        $shopHistory = CustomerShopHistoryService::inspectPhone($pdo, $phone, $tenantId);
 
         if ($orderId > 0) {
             try {
@@ -55,6 +57,7 @@ final class OrderApiFraudController
 
         $respond([
             'success' => true,
+            'shop_history' => $shopHistory,
             'history' => [
                 'success' => $tr['delivered'],
                 'cancel'  => $tr['cancelled'],

@@ -164,6 +164,18 @@ class PathaoCourier {
         return PathaoEndpointHelper::get_zones([self::class, 'make_api_request'], self::BASE_URL, (string)$token, $city_id);
     }
 
+    public static function get_areas(int $zone_id): array {
+        $token = self::get_valid_access_token();
+        if (is_array($token) && isset($token['error'])) return ['error' => self::stringify_error($token['error'])];
+        return self::make_api_request(self::BASE_URL . "/zones/{$zone_id}/area-list", [], (string)$token, 'GET');
+    }
+
+    public static function get_price_plan(array $body): array {
+        $token = self::get_valid_access_token();
+        if (is_array($token) && isset($token['error'])) return ['error' => self::stringify_error($token['error'])];
+        return self::make_api_request(self::BASE_URL . '/merchant/price-plan', $body, (string)$token, 'POST');
+    }
+
     public static function cancel_order(string $consignment_id): array {
         $token = self::get_valid_access_token();
         if (is_array($token) && isset($token['error'])) return ['error' => self::stringify_error($token['error'])];

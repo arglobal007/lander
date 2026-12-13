@@ -19,13 +19,13 @@ $tab = $currentTab ?? 'all';
         <table class="w-full text-left text-xs">
             <thead class="bg-gray-50/80 dark:bg-slate-800/80 border-b border-gray-200/80 dark:border-slate-700/80 text-gray-600 dark:text-slate-300 font-semibold uppercase tracking-wider text-[11px]">
                 <tr>
-                    <th class="px-4 py-3">Order</th>
-                    <th class="px-4 py-3">Customer</th>
-                    <th class="px-4 py-3">Items & COD</th>
-                    <th class="px-4 py-3">Delivery Attempt</th>
-                    <th class="px-4 py-3">Rider Contact</th>
-                    <th class="px-4 py-3">Internal Note</th>
-                    <th class="px-4 py-3 text-right">Actions</th>
+                    <th class="px-2 py-3">Order</th>
+                    <th class="px-2 py-3">Customer</th>
+                    <th class="px-2 py-3">Items & COD</th>
+                    <th class="px-2 py-3">Delivery Attempt</th>
+                    <th class="px-2 py-3">Rider Contact</th>
+                    <th class="px-2 py-3">Internal Note</th>
+                    <th class="px-2 py-3 text-right">Actions</th>
                 </tr>
             </thead>
             <tbody id="courierTableBody" class="divide-y divide-gray-100 dark:divide-slate-800">
@@ -45,7 +45,7 @@ $tab = $currentTab ?? 'all';
                     $phone = (string)$p['customer_phone'];
                     $cleanPhone = preg_replace('/\D+/', '', $phone);
                     $waPhone = str_starts_with($cleanPhone, '88') ? $cleanPhone : ('88' . $cleanPhone);
-                    $trackUrl = 'https://khajurabazar.store/track.php?q=' . urlencode((string)($p['order_number'] ?: $phone));
+                    $trackUrl = 'https://' . ($_SERVER['HTTP_HOST'] ?? 'mistyrani.store') . '/track.php?q=' . urlencode((string)($p['order_number'] ?: $phone));
                     $riderPhone = trim((string)($p['rider_phone'] ?? ''));
                     $riderName = trim((string)($p['rider_name'] ?? ''));
                     $cleanRiderPhone = preg_replace('/\D+/', '', $riderPhone);

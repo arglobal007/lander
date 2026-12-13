@@ -225,13 +225,13 @@ if (count($activeEmployees) === 1) {
             <?php foreach ($activeEmployees as $emp): ?>
                 <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md hover:border-orange-300 transition flex flex-col justify-between">
                     <div>
-                        <div class="flex items-start justify-between gap-3 mb-3">
-                            <div class="flex items-center gap-3">
+                        <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+                            <div class="flex items-center gap-3 min-w-0">
                                 <div class="w-11 h-11 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center font-bold text-lg shrink-0">
                                     <i class="fa-solid fa-user-check"></i>
                                 </div>
-                                <div>
-                                    <h3 class="font-bold text-slate-900 text-base leading-snug">
+                                <div class="min-w-0">
+                                    <h3 class="font-bold text-slate-900 text-base leading-snug truncate">
                                         <?= htmlspecialchars((string)$emp['name'], ENT_QUOTES, 'UTF-8'); ?>
                                     </h3>
                                     <p class="text-xs text-slate-400 truncate max-w-[180px]">
@@ -239,7 +239,7 @@ if (count($activeEmployees) === 1) {
                                     </p>
                                 </div>
                             </div>
-                            <span class="inline-block px-2.5 py-1 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-100 shrink-0">
+                            <span class="inline-block px-2.5 py-1 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-100 max-w-full">
                                 <?= htmlspecialchars((string)$emp['role_title'], ENT_QUOTES, 'UTF-8'); ?>
                             </span>
                         </div>

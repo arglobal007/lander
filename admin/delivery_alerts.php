@@ -17,27 +17,28 @@ DeliveryAlertService::ensureSchema($pdo);
 ?>
 
 <div class="p-4 md:p-6 space-y-6 max-w-7xl mx-auto">
-    <!-- Header Banner -->
-    <div class="bg-gradient-to-r from-slate-900 via-stone-900 to-amber-950 p-5 md:p-6 rounded-2xl border border-amber-900/40 shadow-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-white">
+    <!-- Header Banner (Clean White + Orange VIP Theme) -->
+    <div class="relative overflow-hidden bg-white p-5 md:p-6 rounded-2xl border border-orange-200/90 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600"></div>
         <div>
-            <div class="flex items-center gap-2 mb-1">
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span> <?= htmlspecialchars($projectName) ?>
+            <div class="flex items-center gap-2 mb-1 flex-wrap">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-orange-50 text-orange-700 border border-orange-200">
+                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span> <?= htmlspecialchars($projectName) ?>
                 </span>
-                <span class="text-xs text-amber-200/60 font-medium">| Delivery-Day Radar</span>
+                <span class="text-xs text-slate-400 font-medium">| Delivery-Day Radar</span>
             </div>
-            <h1 class="text-xl md:text-2xl font-black text-white tracking-tight flex items-center gap-2">
-                <i class="fa-solid fa-bell-concierge text-amber-400"></i>
+            <h1 class="text-xl md:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+                <i class="fa-solid fa-bell-concierge text-orange-500"></i>
                 <span>ডেলিভারি-ডে স্মার্ট অ্যালার্ট ও লাইভ RTO ডিসপ্যাচার</span>
             </h1>
-            <p class="text-xs md:text-sm text-stone-300 mt-0.5">ডেলিভারির দিনে গ্রাহককে ওয়ান-ক্লিক সতর্কবার্তা প্রদান, ক্যাশ প্রস্তুতকরণ ও রিটার্ন (RTO) ক্ষতি প্রতিরোধ।</p>
+            <p class="text-xs md:text-sm text-slate-500 mt-0.5">ডেলিভারির দিনে গ্রাহককে ওয়ান-ক্লিক সতর্কবার্তা প্রদান, ক্যাশ প্রস্তুতকরণ ও রিটার্ন (RTO) ক্ষতি প্রতিরোধ।</p>
         </div>
-        <div class="flex items-center gap-2.5 flex-wrap">
-            <button type="button" onclick="DeliveryAlertsManager.syncOrders()" class="px-4 py-2.5 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-bold rounded-xl text-xs shadow-md transition active:scale-95 flex items-center gap-1.5 cursor-pointer">
+        <div class="flex items-center gap-2.5 flex-wrap shrink-0">
+            <button type="button" onclick="DeliveryAlertsManager.syncOrders()" class="px-4 py-2.5 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-bold rounded-xl text-xs shadow-sm transition active:scale-95 flex items-center gap-1.5 cursor-pointer">
                 <i class="fa-solid fa-arrows-rotate"></i> <span>নতুন চালান সিঙ্ক করুন</span>
             </button>
-            <button type="button" onclick="DeliveryAlertsManager.refreshAll()" class="px-3.5 py-2.5 bg-stone-800 hover:bg-stone-700 border border-stone-700 text-stone-200 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
-                <i class="fa-solid fa-rotate text-amber-400"></i> <span>রিফ্রেশ</span>
+            <button type="button" onclick="DeliveryAlertsManager.refreshAll()" class="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+                <i class="fa-solid fa-rotate text-orange-500"></i> <span>রিফ্রেশ</span>
             </button>
         </div>
     </div>
@@ -64,7 +65,7 @@ DeliveryAlertService::ensureSchema($pdo);
 
     <!-- Filter & Search Toolbar -->
     <div class="bg-white rounded-2xl border border-stone-200 p-3.5 sm:p-4 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div class="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
+        <div class="flex flex-wrap items-center gap-1.5 text-xs">
             <button onclick="DeliveryAlertsManager.setStatus('all')" data-status="all" class="alert-tab-btn px-3 py-1.5 rounded-lg font-bold bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow-xs transition">সবগুলো</button>
             <button onclick="DeliveryAlertsManager.setStatus('pending')" data-status="pending" class="alert-tab-btn px-3 py-1.5 rounded-lg font-bold bg-stone-100 text-slate-700 hover:bg-stone-200 transition">⏳ অপেক্ষমান</button>
             <button onclick="DeliveryAlertsManager.setStatus('sent')" data-status="sent" class="alert-tab-btn px-3 py-1.5 rounded-lg font-bold bg-stone-100 text-slate-700 hover:bg-stone-200 transition">📨 প্রেরিত</button>

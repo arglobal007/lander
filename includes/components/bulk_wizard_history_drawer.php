@@ -12,25 +12,25 @@ declare(strict_types=1);
 $historyList = $importHistory ?? [];
 ?>
 <!-- Bulk Import History Offcanvas Drawer -->
-<div id="historyDrawer" class="hidden fixed inset-0 z-[100004] bg-slate-950/70 backdrop-blur-xs flex justify-end transition-opacity duration-300">
+<div id="historyDrawer" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs flex justify-end transition-opacity duration-300" style="z-index: 99999;">
     <!-- Backdrop Click to Close -->
     <div class="fixed inset-0" onclick="toggleImportHistory()" aria-hidden="true"></div>
 
     <!-- Sliding Drawer Panel -->
-    <div class="relative w-full max-w-md bg-white dark:bg-slate-900 h-full shadow-2xl flex flex-col border-l border-slate-200 dark:border-slate-800 z-10 transition-transform duration-300">
+    <div class="relative w-full max-w-md bg-white h-full shadow-2xl flex flex-col border-l border-slate-200 z-10 transition-transform duration-300">
         
         <!-- Drawer Header -->
-        <div class="p-4 sm:p-5 bg-gradient-to-r from-slate-900 via-orange-950 to-slate-900 text-white flex items-center justify-between border-b border-orange-500/20 shrink-0">
+        <div class="p-4 sm:p-5 bg-gradient-to-r from-orange-500 to-amber-500 text-white flex items-center justify-between border-b border-orange-400/30 shrink-0">
             <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-9 h-9 rounded-xl bg-orange-500/20 border border-orange-500/30 flex items-center justify-center text-orange-400 shrink-0">
+                <div class="w-9 h-9 rounded-xl bg-white/20 border border-white/30 flex items-center justify-center text-white shrink-0">
                     <i class="fa-solid fa-clock-rotate-left text-sm"></i>
                 </div>
                 <div class="min-w-0">
-                    <h3 class="text-sm sm:text-base font-black truncate">বাল্ক ইমপোর্ট হিস্ট্রি লগ</h3>
-                    <p class="text-[11px] text-orange-200/80 truncate">সর্বশেষ ২০টি ব্যাচের পার্সেল এন্ট্রি রেকর্ড</p>
+                    <h3 class="text-sm sm:text-base font-black truncate text-white">বাল্ক ইমপোর্ট হিস্ট্রি লগ</h3>
+                    <p class="text-[11px] text-orange-50 truncate">সর্বশেষ ২০টি ব্যাচের পার্সেল এন্ট্রি রেকর্ড</p>
                 </div>
             </div>
-            <button type="button" onclick="toggleImportHistory()" class="w-8 h-8 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center transition active:scale-95 shrink-0" title="বন্ধ করুন">
+            <button type="button" onclick="toggleImportHistory()" class="w-9 h-9 rounded-xl bg-white/20 hover:bg-white/30 text-white flex items-center justify-center transition active:scale-95 shrink-0 cursor-pointer" title="বন্ধ করুন">
                 <i class="fa-solid fa-xmark text-sm"></i>
             </button>
         </div>

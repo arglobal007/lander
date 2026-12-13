@@ -102,7 +102,7 @@ $startDate = date('Y-m-01');
 $endDate   = date('Y-m-d');
 
 if ($range === 'all_time') {
-    $startDate = '2026-11-06';
+    $startDate = '2026-11-01';
     $endDate   = date('Y-m-d');
 } elseif ($range === 'last_month') {
     $startDate = date('Y-m-01', strtotime('first day of last month'));
@@ -114,7 +114,7 @@ if ($range === 'all_time') {
     $startDate = date('Y-m-d', strtotime('-1 day'));
     $endDate   = $startDate;
 } elseif ($range === 'last_7_days') {
-    $startDate = date('Y-m-d', strtotime('-7 days'));
+    $startDate = date('Y-m-d', strtotime('-6 days'));
     $endDate   = date('Y-m-d');
 } elseif ($range === 'custom') {
     $startDate = !empty($_GET['start_date']) ? (string)$_GET['start_date'] : $startDate;
@@ -206,7 +206,7 @@ $pageTitle = 'পার্টনার লাভ-ক্ষতি ড্যাশ
 
                 <!-- Date Range Selector -->
                 <div class="flex flex-wrap items-center gap-1.5 bg-white dark:bg-slate-900 p-1.5 rounded-2xl border border-gray-200/80 dark:border-slate-800 shadow-xs">
-                    <a href="?range=all_time" class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 transition <?= $range === 'all_time' ? 'bg-orange-600 text-white shadow-xs' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-800' ?>">শুরু থেকে (০৬ নভে)</a>
+                    <a href="?range=all_time" class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 transition <?= $range === 'all_time' ? 'bg-orange-600 text-white shadow-xs' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-800' ?>">শুরু থেকে (০১ নভে)</a>
                     <a href="?range=last_month" class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 transition <?= $range === 'last_month' ? 'bg-orange-600 text-white shadow-xs' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-800' ?>">গত মাস</a>
                     <a href="?range=this_month" class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 transition <?= $range === 'this_month' ? 'bg-orange-600 text-white shadow-xs' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-800' ?>">চলতি মাস</a>
                     <a href="?range=last_7_days" class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 transition <?= $range === 'last_7_days' ? 'bg-orange-600 text-white shadow-xs' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-800' ?>">৭ দিন</a>
@@ -254,44 +254,7 @@ $pageTitle = 'পার্টনার লাভ-ক্ষতি ড্যাশ
             <?php require __DIR__ . '/includes/components/partner_pnl_settlements.php'; ?>
 
             <!-- Transparent Facebook Ad Spend Ledger -->
-            <div class="bg-white dark:bg-slate-900 border border-gray-200/80 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xs">
-                <div class="flex items-center justify-between mb-4 pb-3 border-b border-gray-100 dark:border-slate-800">
-                    <div>
-                        <h3 class="text-base sm:text-lg font-black text-gray-900 dark:text-white flex items-center gap-2">
-                            <i class="fa-brands fa-facebook text-blue-600"></i> বিজ্ঞাপন খরচ খতিয়ান (Transparent Ad Ledger)
-                        </h3>
-                        <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">আপনার ক্যাম্পেইনে ঠিক যত ডলার ও টাকা খরচ হয়েছে তার সম্পূর্ণ লগ</p>
-                    </div>
-                    <span class="px-3 py-1 rounded-xl text-xs font-black bg-blue-50 dark:bg-blue-950/60 text-blue-600 font-mono">
-                        মোট: $<?= number_format((float)$pnl['ad_spend_usd'], 2) ?> USD (৳<?= number_format((float)$pnl['ad_spend_bdt']) ?>)
-                    </span>
-                </div>
-
-                <?php if (empty($adLedger)): ?>
-                    <p class="text-xs text-gray-400 text-center py-6">এই সময়ের মধ্যে কোনো বিজ্ঞাপন খরচ রেকর্ড করা হয়নি।</p>
-                <?php else: ?>
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left text-xs">
-                            <thead><tr class="border-b border-gray-100 dark:border-slate-800 text-gray-400 uppercase text-[10px] tracking-wider">
-                                <th class="py-2.5 px-3">তারিখ</th><th class="py-2.5 px-3">ক্যাম্পেইন ও প্ল্যাটফর্ম</th><th class="py-2.5 px-3 font-mono">ডলার ($)</th>
-                                <th class="py-2.5 px-3 font-mono">রেট (৳)</th><th class="py-2.5 px-3 font-mono">মোট টাকা (৳)</th><th class="py-2.5 px-3">নোট / বিবরণ</th>
-                            </tr></thead>
-                            <tbody class="divide-y divide-gray-100 dark:divide-slate-800 font-mono">
-                                <?php foreach ($adLedger as $ad): if ((float)($ad['amount_usd'] ?? 0) <= 0.001) continue; ?>
-                                    <tr class="hover:bg-gray-50/60 dark:hover:bg-slate-800/40 transition">
-                                        <td class="py-2.5 px-3 font-bold text-gray-900 dark:text-white"><?= htmlspecialchars((string)$ad['spend_date']) ?></td>
-                                        <td class="py-2.5 px-3 font-sans"><span class="font-semibold block text-gray-800 dark:text-gray-200"><?= htmlspecialchars((string)$ad['campaign_name']) ?></span><span class="text-[10px] text-blue-600 capitalize"><?= htmlspecialchars((string)$ad['platform']) ?></span></td>
-                                        <td class="py-2.5 px-3 font-bold text-blue-600">$<?= number_format((float)$ad['amount_usd'], 2) ?></td>
-                                        <td class="py-2.5 px-3 text-gray-500">৳<?= number_format((float)$ad['exchange_rate'], 2) ?></td>
-                                        <td class="py-2.5 px-3 font-bold text-gray-900 dark:text-white">৳<?= number_format((float)$ad['amount'], 2) ?></td>
-                                        <td class="py-2.5 px-3 font-sans text-gray-500 dark:text-gray-400 text-[11px]"><?= htmlspecialchars((string)($ad['notes'] ?: '-')) ?></td>
-                                    </tr>
-                                <?php endforeach; ?>
-                            </tbody>
-                        </table>
-                    </div>
-                <?php endif; ?>
-            </div>
+            <?php require __DIR__ . '/includes/components/partner_ad_ledger_card.php'; ?>
         </main>
     </div>
 </body>

@@ -24,7 +24,7 @@
             </div>
         </div>
 
-        <div class="flex items-center gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
             <form method="GET" class="flex flex-wrap items-center gap-2">
                 <input type="hidden" name="tab" value="<?= htmlspecialchars($activeTab) ?>">
                 <label for="fb-page-picker" class="text-xs font-semibold text-gray-600">ফিল্টার:</label>
@@ -47,10 +47,10 @@
                 </select>
             </form>
 
-            <button type="button" onclick="MetaTokenManager.openModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg shadow-sm border border-slate-700 transition">
-                <i class="fa-solid fa-key text-amber-400"></i> মেটা টোকেন গার্ড
+            <button type="button" onclick="MetaTokenManager.openModal()" class="whitespace-nowrap inline-flex items-center gap-1.5 px-3.5 py-2 bg-orange-50 hover:bg-orange-100 text-orange-800 text-xs font-bold rounded-xl shadow-2xs border border-orange-200 transition cursor-pointer">
+                <i class="fa-solid fa-key text-orange-600"></i> মেটা টোকেন গার্ড
             </button>
-            <button type="button" onclick="window.switchFbTab('pages')" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg shadow-sm transition">
+            <button type="button" onclick="window.switchFbTab('pages')" class="whitespace-nowrap inline-flex items-center gap-1.5 px-3.5 py-2 bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold rounded-xl shadow-sm transition cursor-pointer">
                 <i class="fa-solid fa-plus"></i> পেজ যোগ করুন
             </button>
         </div>

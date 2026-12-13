@@ -114,20 +114,20 @@ require_once __DIR__ . '/includes/header.php';
             </div>
             
             <!-- Action Toolbar (Streamlined Unified Palette) -->
-            <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto w-full sm:w-auto pb-1 sm:pb-0">
-                <button type="button" onclick="openOrderChoiceModal()" class="flex-1 sm:flex-initial bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 hover:from-orange-600 hover:to-amber-600 text-white px-3 sm:px-4 py-2 rounded-xl shadow-xs hover:shadow-sm transition text-xs font-black flex items-center justify-center gap-1.5 active:scale-95 shrink-0 cursor-pointer">
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 w-full sm:w-auto">
+                <button type="button" onclick="openOrderChoiceModal()" class="whitespace-nowrap min-h-[38px] bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 hover:from-orange-600 hover:to-amber-600 text-white px-3.5 sm:px-4 py-2 rounded-xl shadow-xs hover:shadow-sm transition text-xs font-black flex items-center justify-center gap-1.5 active:scale-95 shrink-0 cursor-pointer">
                     <i class="fa-solid fa-plus-circle"></i> <span>+ নতুন অর্ডার</span>
                 </button>
-                <a href="courier_hub.php" class="bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 px-3 py-2 rounded-xl shadow-2xs hover:shadow-xs transition text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95 shrink-0">
+                <a href="courier_hub.php" class="whitespace-nowrap min-h-[38px] bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 px-3 py-2 rounded-xl shadow-2xs hover:shadow-xs transition text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95 shrink-0">
                     <i class="fa-solid fa-truck-fast text-orange-600"></i> <span>কুরিয়ার হাব</span>
                 </a>
-                <a href="bulk_orders.php?tab=bulk" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-2.5 sm:px-3 py-2 rounded-xl shadow-2xs transition text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95 shrink-0" title="মেগা পেস্ট বাল্ক এন্ট্রি">
+                <a href="bulk_orders.php?tab=bulk" class="whitespace-nowrap min-h-[38px] min-w-[38px] bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-2.5 sm:px-3 py-2 rounded-xl shadow-2xs transition text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95 shrink-0" title="মেগা পেস্ট বাল্ক এন্ট্রি">
                     <i class="fa-solid fa-bolt text-amber-500"></i> <span class="hidden sm:inline">মেগা পেস্ট</span>
                 </a>
-                <button type="button" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-2.5 sm:px-3 py-2 rounded-xl shadow-2xs transition text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95 shrink-0 cursor-pointer" data-modal-toggle="fraudCheckModal" title="ফ্রড ও আরটিও চেক">
+                <button type="button" class="whitespace-nowrap min-h-[38px] min-w-[38px] bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-2.5 sm:px-3 py-2 rounded-xl shadow-2xs transition text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95 shrink-0 cursor-pointer" data-modal-toggle="fraudCheckModal" title="ফ্রড ও আরটিও চেক">
                     <i class="fa-solid fa-shield-halved text-purple-600"></i> <span class="hidden sm:inline">ফ্রড চেক</span>
                 </button>
-                <button type="button" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-2.5 sm:px-3 py-2 rounded-xl shadow-2xs transition text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95 shrink-0 cursor-pointer" data-modal-toggle="exportOrdersModal" title="এক্সপোর্ট অর্ডার্স">
+                <button type="button" class="whitespace-nowrap min-h-[38px] min-w-[38px] bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-2.5 sm:px-3 py-2 rounded-xl shadow-2xs transition text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95 shrink-0 cursor-pointer" data-modal-toggle="exportOrdersModal" title="এক্সপোর্ট অর্ডার্স">
                     <i class="fa-solid fa-file-arrow-down text-emerald-600"></i> <span class="hidden sm:inline">এক্সপোর্ট</span>
                 </button>
             </div>
@@ -155,7 +155,7 @@ require_once __DIR__ . '/includes/header.php';
 <!-- Modular Modals & Drawers Component -->
 <?php require_once __DIR__ . '/includes/components/orders_modals.php'; ?>
 <?php require_once __DIR__ . '/includes/components/export_modal.php'; ?>
-<?php require_once __DIR__ . '/includes/components/order_entry_choice_modal.php'; ?>
+<?php require __DIR__ . '/includes/components/order_entry_choice_modal.php'; ?>
 <?php require_once __DIR__ . '/includes/components/manual_order_modal.php'; ?>
 <?php require_once __DIR__ . '/includes/components/order_edit_modal.php'; ?>
 <?php require_once __DIR__ . '/includes/components/duplicate_history_modal.php'; ?>

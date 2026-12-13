@@ -101,7 +101,7 @@ function img_url($name) {
           
           <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 leading-tight mb-6 font-heading">
             আর নয় কষ্টকর রেক্সিন! <br/>
-            নিয়ে এলাম <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-600 to-blue-700">৭x৮ ফিট ৩D কিং সাইজ চাদর</span>
+            নিয়ে এলাম <span style="color:#0284c7">৭x৮ ফিট ৩D কিং সাইজ চাদর</span>
           </h1>
           
           <p class="text-base sm:text-lg text-slate-600 mb-8 leading-relaxed font-medium">

@@ -4,7 +4,7 @@
  * @version 2.0.0 (SemVer 2.0.0)
  */
 
-const CeoCockpitManager = {
+window.CeoCockpitManager = window.CeoCockpitManager || {
     pulseData: null,
 
     init() {
@@ -30,9 +30,9 @@ const CeoCockpitManager = {
         const tier = document.getElementById('gaugeTier');
         if (tier) {
             tier.textContent = p.health_tier || 'Optimal';
-            tier.className = score >= 85 ? 'mt-2 inline-block px-2.5 py-0.5 rounded-full text-[11px] font-black bg-emerald-400/20 text-emerald-300 border border-emerald-400/30'
-                           : (score >= 70 ? 'mt-2 inline-block px-2.5 py-0.5 rounded-full text-[11px] font-black bg-sky-400/20 text-sky-300 border border-sky-400/30'
-                           : 'mt-2 inline-block px-2.5 py-0.5 rounded-full text-[11px] font-black bg-amber-400/20 text-amber-300 border border-amber-400/30');
+            tier.className = score >= 85 ? 'mt-2 inline-block px-2.5 py-0.5 rounded-full text-[11px] font-black bg-emerald-50 text-emerald-700 border border-emerald-200'
+                           : (score >= 70 ? 'mt-2 inline-block px-2.5 py-0.5 rounded-full text-[11px] font-black bg-orange-50 text-orange-700 border border-orange-200'
+                           : 'mt-2 inline-block px-2.5 py-0.5 rounded-full text-[11px] font-black bg-amber-50 text-amber-700 border border-amber-200');
         }
 
         // 2. Financial & Orders
@@ -68,12 +68,12 @@ const CeoCockpitManager = {
                                     <p class="text-[11px] opacity-80 mt-0.5">স্বয়ংক্রিয় এআই রিকমেন্ডেশন</p>
                                 </div>
                             </div>
-                            <div class="flex items-center gap-2 pt-1 border-t border-black/5">
-                                <a href="${d.link}" class="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-[10px] font-bold transition flex items-center gap-1 shadow-xs">
-                                    <span>${this.escape(d.action)}</span> <i class="fa-solid fa-arrow-right text-[8px]"></i>
+                            <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-black/5">
+                                <a href="${d.link}" class="px-3.5 py-2.5 bg-orange-600 hover:bg-orange-700 text-white rounded-xl text-[11px] font-bold transition flex items-center gap-1.5 shadow-xs">
+                                    <span>${this.escape(d.action)}</span> <i class="fa-solid fa-arrow-right text-[9px]"></i>
                                 </a>
                                 ${d.whatsapp ? `
-                                    <a href="${waUrl}" target="_blank" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[10px] font-bold transition flex items-center gap-1" title="টিমকে হোয়াটসঅ্যাপে পাঠান">
+                                    <a href="${waUrl}" target="_blank" class="px-3 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[11px] font-bold transition flex items-center gap-1.5" title="টিমকে হোয়াটসঅ্যাপে পাঠান">
                                         <i class="fa-brands fa-whatsapp"></i> টিমকে পাঠান
                                     </a>
                                 ` : ''}
@@ -84,19 +84,28 @@ const CeoCockpitManager = {
             }
         }
 
-        // 4. 15-Sector Operational Matrix
+        // 4. 15-Sector Operational Matrix (Clickable + Live Status)
         const sGrid = document.getElementById('sectorsMatrixGrid');
         if (sGrid) {
             const sectors = p.sectors_pulse || [];
-            sGrid.innerHTML = sectors.map(s => `
-                <div class="p-3 bg-slate-50 hover:bg-indigo-50/50 rounded-xl border border-slate-200 transition text-center space-y-1.5">
-                    <div class="w-7 h-7 mx-auto rounded-lg bg-white border border-slate-200 flex items-center justify-center text-indigo-600 text-xs shadow-2xs">
-                        <i class="${s.icon}"></i>
+            const okCount = sectors.filter(s => s.ok !== false).length;
+            const badge = document.getElementById('sectorsActiveBadge');
+            if (badge && sectors.length) {
+                badge.textContent = `${okCount}/${sectors.length} সচল`;
+            }
+            sGrid.innerHTML = sectors.map(s => {
+                const badgeCls = s.status === 'MASTER HEAD'
+                    ? 'bg-orange-100 text-orange-800 border border-orange-200'
+                    : (s.ok === false ? 'bg-amber-100 text-amber-800 border border-amber-200' : 'bg-emerald-100 text-emerald-800');
+                return `
+                <a href="${this.escape(s.href || '#')}" class="group p-3 bg-slate-50 hover:bg-orange-50/60 rounded-xl border border-slate-200 hover:border-orange-200 transition text-center space-y-1.5 block">
+                    <div class="w-7 h-7 mx-auto rounded-lg bg-white border border-slate-200 group-hover:border-orange-200 flex items-center justify-center text-orange-600 text-xs shadow-2xs">
+                        <i class="${this.escape(s.icon)}"></i>
                     </div>
-                    <span class="block font-bold text-slate-800 text-[10px] truncate" title="${this.escape(s.name)}">${s.id}. ${this.escape(s.name)}</span>
-                    <span class="inline-block px-1.5 py-0.5 rounded text-[8px] font-black ${s.status === 'MASTER HEAD' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">${s.status}</span>
-                </div>
-            `).join('');
+                    <span class="block font-bold text-slate-800 group-hover:text-orange-700 text-[11px] leading-snug" title="${this.escape(s.name)}">${s.id}. ${this.escape(s.name)}</span>
+                    <span class="inline-block px-2 py-0.5 rounded text-[10px] font-black ${badgeCls}">${this.escape(s.status)}</span>
+                </a>`;
+            }).join('');
         }
     },
 
@@ -110,4 +119,8 @@ const CeoCockpitManager = {
     }
 };
 
-document.addEventListener('DOMContentLoaded', () => CeoCockpitManager.init());
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => CeoCockpitManager.init());
+} else {
+    CeoCockpitManager.init();
+}

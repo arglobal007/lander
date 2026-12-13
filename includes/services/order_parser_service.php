@@ -120,13 +120,17 @@ class OrderParserService
         $qty = self::extractQuantity($blockText);
         $amount = OrderNLPTokenizerService::extractAmount($blockText, $primaryPhone);
 
-        // Product Matching Engine (Exact Substring + Multi-Keyword Token Scoring)
+        // Product Matching Engine (Longest Exact Substring + Multi-Keyword Token Scoring)
         $matchedProduct = null;
+        $prodHay = mb_strtolower($productText, 'UTF-8');
         $searchHay = mb_strtolower($productText . ' ' . $blockText, 'UTF-8');
+        $bestExactLen = 0;
         foreach ($products as $p) {
             $pName = mb_strtolower(trim((string)($p['name'] ?? '')), 'UTF-8');
-            if ($pName !== '' && (mb_strpos($searchHay, $pName) !== false || mb_strpos($pName, $searchHay) !== false)) {
-                $matchedProduct = $p; break;
+            $pLen = mb_strlen($pName, 'UTF-8');
+            if ($pName !== '' && $pLen > $bestExactLen && (mb_strpos($searchHay, $pName) !== false || ($prodHay !== '' && mb_strpos($pName, $prodHay) !== false))) {
+                $matchedProduct = $p;
+                $bestExactLen = $pLen;
             }
         }
         if (!$matchedProduct && !empty($products)) {
@@ -144,7 +148,8 @@ class OrderParserService
                 $sigTokens = array_filter($tokens, static fn($t) => mb_strlen($t, 'UTF-8') >= 2 && !in_array($t, $noise, true));
                 $score = 0;
                 foreach ($sigTokens as $tok) {
-                    if (mb_strpos($searchHay, $tok) !== false) $score += 8;
+                    if ($prodHay !== '' && mb_strpos($prodHay, $tok) !== false) $score += 16;
+                    elseif (mb_strpos($searchHay, $tok) !== false) $score += 8;
                 }
                 if ($isBaton) { if (preg_match('/বাটন|বটম/iu', $pName)) $score += 30; if (preg_match('/প্যান্ট/iu', $pName)) $score -= 30; }
                 if ($isPant) { if (preg_match('/প্যান্ট/iu', $pName)) $score += 30; if (preg_match('/বাটন/iu', $pName)) $score -= 30; }
@@ -156,7 +161,7 @@ class OrderParserService
                 }
                 if ($score > $bestScore) { $bestScore = $score; $bestProd = $p; }
             }
-            if ($bestScore >= 20) $matchedProduct = $bestProd;
+            if ($bestScore >= 16) $matchedProduct = $bestProd;
         }
         if (!$matchedProduct && $defaultProductId) {
             foreach ($products as $p) {

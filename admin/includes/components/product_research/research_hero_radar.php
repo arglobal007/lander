@@ -26,8 +26,8 @@ declare(strict_types=1);
     </div>
 
     <!-- Search Input Bar & Spy Launcher -->
-    <div class="mt-5 flex flex-col sm:flex-row gap-2.5">
-        <div class="relative flex-1" role="search">
+    <div class="mt-5 flex flex-wrap items-stretch gap-2.5">
+        <div class="relative flex-1 min-w-[260px]" role="search">
             <label for="researchKeywordInput" class="sr-only"><?= htmlspecialchars(lander_t('search_ph', 'Enter product name (e.g. Diaper, Baby Sleeping Bag, Kitchen Gadget)...', 'প্রোডাক্টের নাম লিখুন (যেমন: ডায়াপার, বেবি স্লিপিং ব্যাগ, কিচেন গেজেট)...')) ?></label>
             <i class="fa-solid fa-search absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true"></i>
             <input type="text" id="researchKeywordInput" name="research_keyword" autocomplete="off" aria-label="<?= htmlspecialchars(lander_t('search_ph', 'Enter product name (e.g. Diaper, Baby Sleeping Bag, Kitchen Gadget)...', 'প্রোডাক্টের নাম লিখুন (যেমন: ডায়াপার, বেবি স্লিপিং ব্যাগ, কিচেন গেজেট)...')) ?>" placeholder="<?= htmlspecialchars(lander_t('search_ph', 'Enter product name (e.g. Diaper, Baby Sleeping Bag, Kitchen Gadget)...', 'প্রোডাক্টের নাম লিখুন (যেমন: ডায়াপার, বেবি স্লিপিং ব্যাগ, কিচেন গেজেট)...')) ?>" class="w-full pl-11 pr-4 py-3 bg-slate-50 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-500 transition shadow-2xs">

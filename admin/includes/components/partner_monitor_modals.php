@@ -31,7 +31,7 @@ declare(strict_types=1);
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">ডলার রেট (BDT)</label>
-                    <input type="number" step="0.1" name="exchange_rate" value="130.0" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl font-mono">
+                    <input type="number" step="0.1" name="exchange_rate" value="<?= number_format(defined('DEFAULT_USD_BDT_RATE') ? DEFAULT_USD_BDT_RATE : 135.00, 1, '.', '') ?>" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl font-mono">
                 </div>
             </div>
             <div>

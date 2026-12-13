@@ -11,7 +11,8 @@ require_once dirname(__DIR__) . '/i18n_helper.php';
 ?>
 
 <!-- Floating Voice Order Launcher Widget -->
-<div id="voiceOrderTrigger" class="fixed bottom-32 sm:bottom-20 left-3 sm:left-6 z-40">
+<style>#voiceOrderTrigger{bottom:148px}@media(min-width:640px){#voiceOrderTrigger{bottom:92px}}</style>
+<div id="voiceOrderTrigger" class="fixed left-3 sm:left-6 z-40">
     <button type="button" onclick="KhajuraVoiceOrder.openModal()" class="flex items-center gap-2 px-3.5 py-2.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-black rounded-full shadow-xl hover:scale-105 active:scale-95 transition-all text-xs">
         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
         <i class="fa-solid fa-microphone text-base"></i>

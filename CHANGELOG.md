@@ -1,3 +1,12 @@
+## [3.999.193] - 2026-12-02
+
+### Standardized USD/BDT Exchange Rate (`৳135.00`) & Pathao Public Tracking URL Fix
+- **Centralized USD/BDT Exchange Rate (`includes/config.php`, Services, Admin & Partner Modals)**:
+  - Defined centralized constant `DEFAULT_USD_BDT_RATE = 135.00` in `includes/config.php`.
+  - Updated `DailyAdSpendSyncService::DEFAULT_EXCHANGE_RATE`, `AyanHubDeskService::DEFAULT_EXCHANGE_RATE`, `cron_daily_ad_spend_sync.php`, `marketing_roi_recorder.php`, `marketing_roi_schema.php`, `tiktok_boost_executor.php`, `admin/google_hub.php`, `admin/pnl.php`, `admin/partner_monitor.php`, `admin/ayan_hub_desk.php`, `admin/includes/services/franchise_action_handler.php`, and all admin/partner/franchise/google/research calculators & modals (`daily_hishab.js`, `marketing_roi.js`, `research_reverse_planner.js`, `daily_hishab_modal.php`, `marketing_roi_modal.php`, `partner_monitor_modals.php`, `district_ad_spend_modal.php`, `google_spend_tab.php`, `ayan_hub_metrics_cards.php`) to default to `৳135.00 / $1`.
+- **Pathao Tracking URL Repair (`includes/services/tracking_service.php`, Stickers & Invoice)**:
+  - Replaced discontinued `https://pathao.com/courier/tracking/?consignment_id=...` (HTTP 404) and unresolvable `https://hermes.pathao.com/tracking?consignment_id=...` with Pathao's live public tracking URL `https://merchant.pathao.com/tracking?consignment_id=...` across `tracking_service.php`, `sticker_card.php`, `print_stickers.php`, and `invoice_self_service_card.php`.
+
 ## [3.931.0] - 2026-11-11
 
 ### Production Operational Diagnostic, Collation Crash Elimination & Multi-Portal Resilience (Phase 668)

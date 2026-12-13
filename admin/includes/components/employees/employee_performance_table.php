@@ -111,15 +111,15 @@ declare(strict_types=1);
 
     <!-- Desktop View (hidden md:block) -->
     <div class="hidden md:block overflow-x-auto">
-        <table class="min-w-full divide-y divide-stone-200">
+        <table class="w-full divide-y divide-stone-200 text-xs">
             <thead class="bg-stone-50">
             <tr>
-                <th scope="col" class="px-6 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-slate-600">Employee Name</th>
-                <th scope="col" class="px-6 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-slate-600">সেলস চ্যানেল / পেজ</th>
-                <th scope="col" class="px-6 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-slate-600">Today's Orders</th>
-                <th scope="col" class="px-6 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-slate-600">Confirmed Today</th>
-                <th scope="col" class="px-6 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-slate-600">Total New Orders</th>
-                <th scope="col" class="px-6 py-3.5 text-right text-xs font-bold uppercase tracking-wider text-slate-600">Actions</th>
+                <th scope="col" class="px-2.5 py-2.5 text-left text-[10.5px] font-bold uppercase tracking-wider text-slate-600">Employee</th>
+                <th scope="col" class="px-2 py-2.5 text-left text-[10.5px] font-bold uppercase tracking-wider text-slate-600">সেলস চ্যানেল</th>
+                <th scope="col" class="px-2 py-2.5 text-center text-[10.5px] font-bold uppercase tracking-wider text-slate-600">Today</th>
+                <th scope="col" class="px-2 py-2.5 text-center text-[10.5px] font-bold uppercase tracking-wider text-slate-600">Confirmed</th>
+                <th scope="col" class="px-2 py-2.5 text-center text-[10.5px] font-bold uppercase tracking-wider text-slate-600">New</th>
+                <th scope="col" class="px-2.5 py-2.5 text-right text-[10.5px] font-bold uppercase tracking-wider text-slate-600">Actions</th>
             </tr>
             </thead>
             <tbody class="divide-y divide-stone-100 bg-white">
@@ -132,22 +132,22 @@ declare(strict_types=1);
             <?php else: ?>
                 <?php foreach ($employees_performance as $pRow): ?>
                     <tr class="hover:bg-amber-50/30 transition">
-                        <td class="px-6 py-4 text-sm text-slate-900">
-                            <div class="flex items-center gap-3">
+                        <td class="px-2.5 py-3 text-xs text-slate-900">
+                            <div class="flex items-center gap-2">
                                 <?php if (!empty($pRow['employee_avatar'])): ?>
-                                    <img src="<?= htmlspecialchars($pRow['employee_avatar'], ENT_QUOTES, 'UTF-8') ?>" alt="" class="h-9 w-9 shrink-0 rounded-full object-cover border border-amber-200 shadow-xs" />
+                                    <img src="<?= htmlspecialchars($pRow['employee_avatar'], ENT_QUOTES, 'UTF-8') ?>" alt="" class="h-8 w-8 shrink-0 rounded-full object-cover border border-amber-200 shadow-xs" />
                                 <?php else: ?>
-                                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-amber-500 to-orange-600 text-white font-black text-xs shadow-xs">
+                                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-amber-500 to-orange-600 text-white font-black text-xs shadow-xs">
                                         <?= htmlspecialchars(mb_strtoupper(mb_substr((string)$pRow['employee_name'], 0, 1, 'UTF-8'), 'UTF-8'), ENT_QUOTES, 'UTF-8') ?>
                                     </span>
                                 <?php endif; ?>
-                                <div>
-                                    <div class="font-bold text-slate-900"><?= htmlspecialchars($pRow['employee_name'], ENT_QUOTES, 'UTF-8') ?></div>
-                                    <div class="text-xs text-slate-400 font-mono"><?= htmlspecialchars($pRow['employee_email'], ENT_QUOTES, 'UTF-8') ?></div>
+                                <div class="min-w-0">
+                                    <div class="font-bold text-slate-900 truncate" style="max-width: 115px;"><?= htmlspecialchars($pRow['employee_name'], ENT_QUOTES, 'UTF-8') ?></div>
+                                    <div class="text-[10.5px] text-slate-400 font-mono truncate" style="max-width: 115px;"><?= htmlspecialchars($pRow['employee_email'], ENT_QUOTES, 'UTF-8') ?></div>
                                 </div>
                             </div>
                         </td>
-                        <td class="px-6 py-4 text-sm font-semibold text-slate-700">
+                        <td class="px-2 py-3 text-xs font-semibold text-slate-700 whitespace-nowrap">
                             <?php if (!empty($pRow['is_partner'])): ?>
                                 <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
                                     <i class="fa-solid fa-code-branch text-emerald-600"></i> ব্রাঞ্চ হাব
@@ -166,27 +166,27 @@ declare(strict_types=1);
                                 </span>
                             <?php endif; ?>
                         </td>
-                        <td class="px-6 py-4 text-sm font-black text-amber-700">
+                        <td class="px-2 py-3 text-center text-xs font-black text-amber-700 whitespace-nowrap">
                             <?= number_format((int)$pRow['total_orders_today']) ?>
                         </td>
-                        <td class="px-6 py-4 text-sm font-black text-emerald-600">
+                        <td class="px-2 py-3 text-center text-xs font-black text-emerald-600 whitespace-nowrap">
                             <?= number_format((int)$pRow['confirmed_orders_today']) ?>
                         </td>
-                        <td class="px-6 py-4 text-sm font-black text-rose-600">
+                        <td class="px-2 py-3 text-center text-xs font-black text-rose-600 whitespace-nowrap">
                             <?= number_format((int)$pRow['total_pending']) ?>
                         </td>
-                        <td class="px-6 py-4 text-right text-sm">
-                            <div class="flex flex-wrap justify-end gap-2">
-                                <a href="switch_employee.php?id=<?= (int)$pRow['employee_id'] ?>" target="_blank" class="inline-flex items-center gap-1 rounded-lg bg-gradient-to-r from-amber-500 to-orange-600 px-3 py-1.5 text-xs font-bold text-white shadow-xs transition hover:from-amber-600 hover:to-orange-700 active:scale-95" title="পাসওয়ার্ড ছাড়াই এই এমপ্লয়ির পোর্টালে ঢুকুন">
-                                    <i class="fa-solid fa-bolt text-[11px]"></i>
-                                    <span>সুইচ করুন</span>
+                        <td class="px-2.5 py-3 text-right text-xs">
+                            <div class="flex flex-wrap justify-end gap-1" style="max-width: 175px; margin-left: auto;">
+                                <a href="switch_employee.php?id=<?= (int)$pRow['employee_id'] ?>" target="_blank" class="inline-flex items-center gap-1 rounded-lg bg-gradient-to-r from-amber-500 to-orange-600 px-2 py-1 text-[11px] font-bold text-white shadow-xs transition hover:from-amber-600 hover:to-orange-700 active:scale-95" title="পাসওয়ার্ড ছাড়াই এই এমপ্লয়ির পোর্টালে ঢুকুন">
+                                    <i class="fa-solid fa-bolt text-[10px]"></i>
+                                    <span>সুইচ</span>
                                 </a>
-                                <button type="button" class="view-dashboard-btn inline-flex items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-800 transition hover:bg-amber-100 cursor-pointer" data-employee-id="<?= (int)$pRow['employee_id'] ?>" data-employee-name="<?= htmlspecialchars($pRow['employee_name'], ENT_QUOTES, 'UTF-8') ?>" data-employee-email="<?= htmlspecialchars($pRow['employee_email'], ENT_QUOTES, 'UTF-8') ?>">
-                                    <i class="fa-solid fa-chart-pie text-[11px] text-amber-600"></i>
+                                <button type="button" class="view-dashboard-btn inline-flex items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 px-2 py-1 text-[11px] font-bold text-amber-800 transition hover:bg-amber-100 cursor-pointer" data-employee-id="<?= (int)$pRow['employee_id'] ?>" data-employee-name="<?= htmlspecialchars($pRow['employee_name'], ENT_QUOTES, 'UTF-8') ?>" data-employee-email="<?= htmlspecialchars($pRow['employee_email'], ENT_QUOTES, 'UTF-8') ?>">
+                                    <i class="fa-solid fa-chart-pie text-[10px] text-amber-600"></i>
                                     <span>ড্যাশবোর্ড</span>
                                 </button>
-                                <button type="button" class="edit-employee-btn inline-flex items-center gap-1 rounded-lg border border-stone-200 bg-stone-50 px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:bg-stone-100 cursor-pointer" data-id="<?= (int)$pRow['employee_id'] ?>" data-name="<?= htmlspecialchars($pRow['employee_name'], ENT_QUOTES, 'UTF-8') ?>" data-email="<?= htmlspecialchars($pRow['employee_email'], ENT_QUOTES, 'UTF-8') ?>" data-role="<?= htmlspecialchars($pRow['employee_role'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
-                                    <i class="fa-solid fa-pen-to-square text-[11px] text-stone-500"></i>
+                                <button type="button" class="edit-employee-btn inline-flex items-center gap-1 rounded-lg border border-stone-200 bg-stone-50 px-2 py-1 text-[11px] font-bold text-slate-700 transition hover:bg-stone-100 cursor-pointer" data-id="<?= (int)$pRow['employee_id'] ?>" data-name="<?= htmlspecialchars($pRow['employee_name'], ENT_QUOTES, 'UTF-8') ?>" data-email="<?= htmlspecialchars($pRow['employee_email'], ENT_QUOTES, 'UTF-8') ?>" data-role="<?= htmlspecialchars($pRow['employee_role'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                                    <i class="fa-solid fa-pen-to-square text-[10px] text-stone-500"></i>
                                     <span>এডিট</span>
                                 </button>
                             </div>

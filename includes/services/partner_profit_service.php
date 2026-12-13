@@ -45,8 +45,9 @@ class PartnerProfitService
         $sharePct = PartnerDealService::getActiveProfitSharePct($pdo, $employeeId, $endDate);
 
         // 1. Scoped Order Aggregates (Delivered, Returned, Pending, Cancelled)
+        $isPartnerFlag = !empty($partner['is_partner']);
         $branchId = (int)($partner['branch_id'] ?? 0);
-        $branchClause = $branchId > 0 ? " OR o.branch_id = {$branchId}" : "";
+        $branchClause = ($isPartnerFlag && $branchId > 0) ? " OR o.branch_id = {$branchId}" : "";
         $ordScope = "(o.assigned_employee_id = ? OR o.assigned_employee_id IN (SELECT e_sub.id FROM employees e_sub WHERE e_sub.parent_employee_id = ?){$branchClause})";
 
         $ordSql = "SELECT 
@@ -61,8 +62,8 @@ class PartnerProfitService
             SUM(CASE WHEN LOWER(o.status) IN ('returned') THEN (CASE WHEN o.courier_fee > 0 THEN o.courier_fee WHEN (o.shipping_address LIKE '%ঢাকা%' OR o.shipping_address LIKE '%dhaka%') THEN 50.0 ELSE 100.0 END) ELSE 0 END) as courier_return_loss
         FROM orders o
         WHERE {$ordScope}
-          AND o.order_date BETWEEN ? AND ?
-          AND o.deleted_at IS NULL";
+          AND CONVERT_TZ(o.order_date, '+00:00', '+06:00') BETWEEN ? AND ?
+          AND o.deleted_at IS NULL AND (o.is_duplicate = 0 OR o.is_duplicate IS NULL)";
 
         $stmt = $pdo->prepare($ordSql);
         $stmt->execute([$employeeId, $employeeId, $startDt, $endDt]);
@@ -101,11 +102,15 @@ class PartnerProfitService
                         LEFT JOIN products p ON p.id = oi.product_id
                         WHERE {$ordScope}
                           AND LOWER(o.status) IN ('delivered', 'complete', 'completed')
-                          AND o.order_date BETWEEN ? AND ?
-                          AND o.deleted_at IS NULL";
+                          AND CONVERT_TZ(o.order_date, '+00:00', '+06:00') BETWEEN ? AND ?
+                          AND o.deleted_at IS NULL AND (o.is_duplicate = 0 OR o.is_duplicate IS NULL)";
             $cogsStmt = $pdo->prepare($cogsSql);
             $cogsStmt->execute([$employeeId, $employeeId, $startDt, $endDt]);
-            $cogs = (float)($cogsStmt->fetchColumn() ?: ($deliveredRev * 0.40));
+            $cogs = (float)($cogsStmt->fetchColumn() ?: 0.0);
+            $noItemsStmt = $pdo->prepare("SELECT SUM(o.total_amount * 0.40) FROM orders o LEFT JOIN order_items oi ON oi.order_id = o.id WHERE {$ordScope} AND LOWER(o.status) IN ('delivered', 'complete', 'completed') AND CONVERT_TZ(o.order_date, '+00:00', '+06:00') BETWEEN ? AND ? AND o.deleted_at IS NULL AND (o.is_duplicate = 0 OR o.is_duplicate IS NULL) AND oi.id IS NULL");
+            $noItemsStmt->execute([$employeeId, $employeeId, $startDt, $endDt]);
+            $cogs += (float)($noItemsStmt->fetchColumn() ?: 0.0);
+            if ($cogs <= 0.0 && $deliveredRev > 0.0) $cogs = $deliveredRev * 0.40;
         } catch (Throwable) {
             $cogs = $deliveredRev * 0.40;
         }
@@ -119,7 +124,7 @@ class PartnerProfitService
         $adBdt = 0.0;
         $adUsd = 0.0;
         try {
-            $branchAdSql = $branchId > 0 ? " OR branch_id = {$branchId}" : "";
+            $branchAdSql = ($isPartnerFlag && $branchId > 0) ? " OR branch_id = {$branchId}" : "";
             $adStmt = $pdo->prepare("SELECT SUM(amount) as bdt, SUM(amount_usd) as usd 
                                      FROM ad_spend_entries 
                                      WHERE (employee_id = ? OR employee_id IN (SELECT e_sub.id FROM employees e_sub WHERE e_sub.parent_employee_id = ?){$branchAdSql})
@@ -136,9 +141,10 @@ class PartnerProfitService
         $netMarginPct = $deliveredRev > 0 ? round(($businessNetProfit / $deliveredRev) * 100, 1) : 0.0;
         $roas = $adBdt > 0 ? round($deliveredRev / $adBdt, 2) : 0.0;
 
-        // 6. Partner 50/50 Profit Split
+        // 6. Partner 50/50 Profit & Loss Split
         $partnerGrossShare = $businessNetProfit > 0 ? ($businessNetProfit * ($sharePct / 100.0)) : 0.0;
-        $ownerGrossShare   = $businessNetProfit > 0 ? ($businessNetProfit - $partnerGrossShare) : $businessNetProfit;
+        $partnerLossShare  = $businessNetProfit < 0 ? round(abs($businessNetProfit) * ($sharePct / 100.0), 2) : 0.0;
+        $ownerGrossShare   = $businessNetProfit > 0 ? ($businessNetProfit - $partnerGrossShare) : ($businessNetProfit + $partnerLossShare);
 
         // 7. Sub-Staff Payroll & Branch Operational Expenses (Deducted strictly from Partner's 50% Profit)
         require_once __DIR__ . '/branch_expense_service.php';
@@ -152,24 +158,26 @@ class PartnerProfitService
             if (!empty($stf['is_active'])) $configuredSalary += (float)($stf['monthly_salary'] ?? 0.0);
         }
 
-        $expenseSummary = BranchExpenseService::getMonthlyExpenseSummary($pdo, $employeeId, substr($startDate, 0, 7));
+        $expenseSummary = BranchExpenseService::getExpenseSummaryByRange($pdo, $employeeId, $startDate, $endDate);
         $loggedMbBills = (float)($expenseSummary['mb_bill'] ?? 0.0);
         $loggedSalaries = (float)($expenseSummary['salary'] ?? 0.0);
         $loggedMisc = max(0.0, (float)($expenseSummary['total_expenses'] ?? 0.0) - ($loggedSalaries + $loggedMbBills));
 
-        $effectiveSalary = max($configuredSalary, $loggedSalaries);
         $diffDays = max(1, (int)(new DateTime($startDate))->diff(new DateTime($endDate))->days + 1);
+        $isSingleFullMonth = ($diffDays >= 28 && $diffDays <= 31 && substr($startDate, 0, 7) === substr($endDate, 0, 7));
         $isFullMonth = ($diffDays >= 28);
-        $deductedSalary = $isFullMonth ? $effectiveSalary : round(($effectiveSalary / 30.0) * $diffDays, 2);
-        $deductedMbBills = $isFullMonth ? $loggedMbBills : round(($loggedMbBills / 30.0) * $diffDays, 2);
-        $deductedMisc = $isFullMonth ? $loggedMisc : round(($loggedMisc / 30.0) * $diffDays, 2);
+        $monthFactor = $isSingleFullMonth ? 1.0 : ($diffDays / 30.0);
+        $scaledConfiguredSalary = round($configuredSalary * $monthFactor, 2);
+        $deductedSalary = max($scaledConfiguredSalary, $loggedSalaries);
+        $deductedMbBills = $loggedMbBills;
+        $deductedMisc = $loggedMisc;
         $totalBranchDeductions = $deductedSalary + $deductedMbBills + $deductedMisc;
 
         require_once __DIR__ . '/partner_settlement_service.php';
-        $carriedDeficit = $isFullMonth ? PartnerSettlementService::getPreviousMonthUnadjustedDeficit($pdo, $employeeId, substr($startDate, 0, 7)) : 0.0;
+        $carriedDeficit = $isSingleFullMonth ? PartnerSettlementService::getPreviousMonthUnadjustedDeficit($pdo, $employeeId, substr($startDate, 0, 7)) : 0.0;
         $totalDeductionsWithDeficit = $totalBranchDeductions + $carriedDeficit;
 
-        $partnerDeficit = max(0.0, $totalDeductionsWithDeficit - $partnerGrossShare);
+        $partnerDeficit = max(0.0, $totalDeductionsWithDeficit + $partnerLossShare - $partnerGrossShare);
         $partnerNetPayable = max(0.0, $partnerGrossShare - $totalDeductionsWithDeficit);
 
         return [
@@ -202,7 +210,7 @@ class PartnerProfitService
             'personal_staff_count'    => count($personalStaff),
             'days_count'              => $diffDays,
             'is_full_month'           => $isFullMonth,
-            'monthly_salary_base'     => $effectiveSalary,
+            'monthly_salary_base'     => $configuredSalary,
             'sub_staff_total_salary'  => $deductedSalary,
             'logged_mb_bills'         => $deductedMbBills,
             'logged_misc_expenses'    => $deductedMisc,

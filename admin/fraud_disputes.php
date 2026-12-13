@@ -50,30 +50,30 @@ require_once __DIR__ . '/includes/header.php';
     </div>
 
     <!-- Live Customer Phone Risk Radar Tool -->
-    <div class="bg-gradient-to-r from-slate-900 to-rose-950 text-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-800 space-y-3">
+    <div class="bg-white text-slate-900 p-4 sm:p-5 rounded-2xl shadow-sm border border-rose-200 space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-            <span class="font-bold flex items-center gap-2">
-                <span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 font-mono text-[10px]">PHONE RISK RADAR</span>
-                <span>অর্ডার কনফার্ম করার আগে গ্রাহকের ফ্রড স্কোর যাচাই করুন</span>
+            <span class="font-bold flex items-center gap-2 flex-wrap">
+                <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 font-mono text-[10px] font-black">PHONE RISK RADAR</span>
+                <span class="text-slate-800">অর্ডার কনফার্ম করার আগে গ্রাহকের ফ্রড স্কোর যাচাই করুন</span>
             </span>
-            <span class="text-[11px] text-slate-400">রিস্ক স্কোরিং ইঞ্জিন সক্রিয়</span>
+            <span class="text-[11px] text-emerald-700 font-semibold">রিস্ক স্কোরিং ইঞ্জিন সক্রিয়</span>
         </div>
         <div class="flex flex-col sm:flex-row items-center gap-2" role="search">
             <label for="checkPhoneInput" class="sr-only">গ্রাহকের মোবাইল নম্বর</label>
-            <input type="text" id="checkPhoneInput" name="check_phone" autocomplete="off" aria-label="গ্রাহকের মোবাইল নম্বর" placeholder="গ্রাহকের ১১ ডিজিটের মোবাইল নম্বর লিখুন (017...)" class="flex-1 w-full bg-slate-800/90 border border-slate-700 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-rose-400 font-mono">
-            <button onclick="checkPhoneRisk()" class="w-full sm:w-auto px-5 py-2.5 bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold rounded-lg transition flex items-center justify-center gap-1.5 cursor-pointer">
+            <input type="text" id="checkPhoneInput" name="check_phone" autocomplete="off" aria-label="গ্রাহকের মোবাইল নম্বর" placeholder="গ্রাহকের ১১ ডিজিটের মোবাইল নম্বর লিখুন (017...)" class="flex-1 w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-xs text-slate-900 focus:outline-none focus:border-orange-500 font-mono">
+            <button onclick="checkPhoneRisk()" class="w-full sm:w-auto px-5 py-2.5 bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold rounded-lg transition flex items-center justify-center gap-1.5 cursor-pointer">
                 <i class="fa-solid fa-magnifying-glass"></i> ফ্রড স্কোর চেক
             </button>
         </div>
-        <div id="riskResultBox" class="hidden bg-slate-800/80 p-3 rounded-xl border border-slate-700 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div id="riskResultBox" class="hidden bg-rose-50/70 p-3 rounded-xl border border-rose-200 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="space-y-1">
                 <div class="flex items-center gap-2">
                     <span id="riskScoreBadge" class="px-2 py-0.5 rounded font-black text-xs font-mono">...</span>
-                    <strong id="riskPhoneDisplay" class="font-mono text-white"></strong>
+                    <strong id="riskPhoneDisplay" class="font-mono text-slate-900"></strong>
                 </div>
-                <p id="riskRecText" class="text-slate-300 text-[11px]"></p>
+                <p id="riskRecText" class="text-slate-700 text-[11px]"></p>
             </div>
-            <button id="quickBanBtn" onclick="quickBlacklist()" class="px-3 py-1.5 bg-rose-900/60 hover:bg-rose-800 border border-rose-700 rounded text-rose-200 text-xs font-bold transition cursor-pointer">
+            <button id="quickBanBtn" onclick="quickBlacklist()" class="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 rounded-lg text-white text-xs font-bold transition cursor-pointer">
                 🚫 নম্বরটি ব্ল্যাকলিস্ট করুন
             </button>
         </div>

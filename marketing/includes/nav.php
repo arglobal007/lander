@@ -68,7 +68,7 @@ $navLinks = [
                 <i class="fa-solid fa-rocket"></i>
             </div>
             <div>
-                <span class="font-extrabold text-sm tracking-tight text-white block">Khajurabazar</span>
+                <span class="font-extrabold text-sm tracking-tight text-white block truncate max-w-[165px]"><?php echo htmlspecialchars($mktBrand ?? 'Khajurabazar'); ?></span>
                 <span class="text-[10px] uppercase font-bold tracking-widest text-orange-400 block -mt-1">Growth Suite</span>
             </div>
         </div>

@@ -10,20 +10,24 @@ declare(strict_types=1);
 ?>
 <div id="newRemitModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-lg w-full p-5 space-y-3 shadow-2xl my-8">
-        <div class="flex items-center justify-between border-b border-gray-100 pb-3">
-            <h3 class="font-bold text-gray-900 text-sm flex items-center gap-2">
-                <i class="fa-solid fa-file-invoice-dollar text-emerald-600"></i> নতুন রেমিট্যান্স পেআউট এন্ট্রি ও অডিট
+        <div class="flex items-center justify-between border-b border-orange-100 pb-3">
+            <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                <i class="fa-solid fa-file-invoice-dollar text-orange-600"></i> নতুন রেমিট্যান্স পেআউট এন্ট্রি ও অডিট
             </h3>
-            <button onclick="closeNewRemitModal()" class="text-gray-400 hover:text-gray-600 text-sm"><i class="fa-solid fa-xmark"></i></button>
+            <button onclick="closeNewRemitModal()" class="text-slate-400 hover:text-orange-600 text-sm cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <form id="remitForm" onsubmit="submitNewRemit(event)" class="space-y-3 text-xs">
             <div class="grid grid-cols-2 gap-2.5">
                 <div>
                     <label for="modalCourierName" class="font-bold text-gray-700 block mb-1">কুরিয়ার</label>
                     <select id="modalCourierName" name="courier_name" aria-label="কুরিয়ার" class="w-full p-2 border border-gray-200 rounded-lg bg-gray-50 focus:ring-1 focus:ring-emerald-500">
+                        <?php if (empty($isRemitPathaoOnly)): ?>
                         <option value="steadfast">Steadfast</option>
-                        <option value="pathao">Pathao</option>
+                        <?php endif; ?>
+                        <option value="pathao" selected>Pathao</option>
+                        <?php if (empty($isRemitPathaoOnly)): ?>
                         <option value="redx">RedX</option>
+                        <?php endif; ?>
                     </select>
                 </div>
                 <div>
@@ -43,12 +47,12 @@ declare(strict_types=1);
             </div>
 
             <!-- Consignment IDs & Live Audit Preview -->
-            <div class="bg-gray-50 p-2.5 rounded-xl border border-gray-200 space-y-2">
-                <div class="flex items-center justify-between">
-                    <label for="modalConsignmentIds" class="font-bold text-gray-800 flex items-center gap-1.5">
-                        <i class="fa-solid fa-barcode text-indigo-500"></i> কনসাইনমেন্ট ট্র্যাকিং আইডি সমূহ (ঐচ্ছিক)
+            <div class="bg-orange-50/50 p-2.5 rounded-xl border border-orange-200 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <label for="modalConsignmentIds" class="font-bold text-slate-800 flex items-center gap-1.5">
+                        <i class="fa-solid fa-barcode text-orange-500"></i> কনসাইনমেন্ট আইডি (ঐচ্ছিক)
                     </label>
-                    <button type="button" onclick="previewBatchAudit()" id="auditPreviewBtn" class="px-2.5 py-1 text-[11px] font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-md shadow-sm transition">
+                    <button type="button" onclick="previewBatchAudit()" id="auditPreviewBtn" class="px-2.5 py-1 text-[11px] font-bold text-white bg-orange-600 hover:bg-orange-700 rounded-lg shadow-sm transition whitespace-nowrap cursor-pointer">
                         <i class="fa-solid fa-magnifying-glass-dollar"></i> অডিট প্রিভিউ
                     </button>
                 </div>
@@ -84,7 +88,7 @@ declare(strict_types=1);
                 <label for="modalRemitNotes" class="font-bold text-gray-700 block mb-1">মন্তব্য / নোট (ঐচ্ছিক)</label>
                 <input type="text" id="modalRemitNotes" name="notes" autocomplete="off" aria-label="মন্তব্য বা নোট" placeholder="রেমিট্যান্স সংক্রান্ত বিশেষ বিবরণ" class="w-full p-2 border border-gray-200 rounded-lg">
             </div>
-            <button type="submit" id="remitSubBtn" class="w-full py-2.5 font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-sm transition">
+            <button type="submit" id="remitSubBtn" class="w-full py-2.5 font-bold text-white bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 rounded-xl shadow-sm transition cursor-pointer">
                 <i class="fa-solid fa-check-circle"></i> সংরক্ষণ ও রিকনসাইল করুন
             </button>
         </form>

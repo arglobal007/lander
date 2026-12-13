@@ -283,7 +283,7 @@ class TrackingService
         $c = trim($consignment);
         if ($c === '') return '';
         if (str_contains($p, 'steadfast')) return "https://steadfast.com.bd/t/" . urlencode($c);
-        if (str_contains($p, 'pathao')) return "https://pathao.com/courier/tracking/?consignment_id=" . urlencode($c);
+        if (str_contains($p, 'pathao')) return "https://merchant.pathao.com/tracking?consignment_id=" . urlencode($c);
         return '';
     }
 

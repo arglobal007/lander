@@ -9,24 +9,24 @@ declare(strict_types=1);
  * Complies with FAANG Modular Rule 3 (< 150 lines).
  */
 ?>
-<div id="courierDispatchSuccessModal" class="fixed inset-0 z-[9999] bg-slate-950/80 backdrop-blur-sm hidden flex items-center justify-center p-2 sm:p-4 md:p-6 overflow-y-auto">
-    <div class="bg-white rounded-3xl shadow-2xl border border-slate-300 w-full max-w-6xl max-h-[95vh] flex flex-col overflow-hidden animate__animated animate__fadeInUp animate__faster">
+<div id="courierDispatchSuccessModal" style="z-index:9999" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-2 sm:p-4 md:p-6 overflow-y-auto">
+    <div class="bg-white rounded-3xl shadow-2xl border border-orange-200 w-full max-w-6xl max-h-[95vh] flex flex-col overflow-hidden animate__animated animate__fadeInUp animate__faster">
         
-        <!-- Luxury Header -->
-        <div class="px-4 py-3.5 sm:px-6 sm:py-4 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white flex items-center justify-between shrink-0 border-b border-slate-700/80 shadow-md">
+        <!-- Clean White+Orange Header -->
+        <div class="px-4 py-3.5 sm:px-6 sm:py-4 bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 text-white flex items-center justify-between shrink-0 border-b border-orange-400 shadow-md">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-2xl bg-orange-500/20 border border-orange-500/40 text-orange-400 flex items-center justify-center text-lg shrink-0 shadow-inner">
+                <div class="w-10 h-10 rounded-2xl bg-white/20 border border-white/30 text-white flex items-center justify-center text-lg shrink-0 shadow-inner">
                     <i class="fa-solid fa-boxes-packing"></i>
                 </div>
                 <div>
                     <h3 class="text-sm sm:text-base font-black tracking-tight leading-tight flex items-center gap-2">
                         <span>কুরিয়ার বুকিং সফল ও লাইভ পার্সেল ট্র্যাকিং</span>
-                        <span id="cdm_provider_badge" class="px-2 py-0.5 rounded-full text-[10px] font-black tracking-wider uppercase bg-orange-500 text-white shadow-xs">STEADFAST</span>
+                        <span id="cdm_provider_badge" class="px-2 py-0.5 rounded-full text-[10px] font-black tracking-wider uppercase bg-white text-orange-600 shadow-sm">STEADFAST</span>
                     </h3>
-                    <p class="text-[11px] text-slate-300 font-medium">প্রতিটি পার্সেলের কুরিয়ার আইডি (CID) তৈরি হয়েছে। এখান থেকে সরাসরি প্রিন্ট বা কপি করুন।</p>
+                    <p class="text-[11px] text-orange-50 font-medium">প্রতিটি পার্সেলের কুরিয়ার আইডি (CID) তৈরি হয়েছে। এখান থেকে সরাসরি প্রিন্ট বা কপি করুন।</p>
                 </div>
             </div>
-            <button type="button" onclick="window.CourierInstantManifestModal?.close()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white flex items-center justify-center transition cursor-pointer" title="বন্ধ করুন">
+            <button type="button" onclick="window.CourierInstantManifestModal?.close()" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center transition cursor-pointer" title="বন্ধ করুন">
                 <i class="fa-solid fa-xmark text-sm"></i>
             </button>
         </div>

@@ -17,9 +17,9 @@ MarketingRoiService::ensureSchema($pdo);
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<main class="flex-1 overflow-y-auto p-4 md:p-6 bg-slate-50">
+<div class="space-y-5">
     <?php require __DIR__ . '/includes/components/marketing_roi_view.php'; ?>
-</main>
+</div>
 
 <?php $appVer = defined('BABY_KATHA_APP_VER') ? BABY_KATHA_APP_VER : (string)time(); ?>
 <script src="../assets/js/marketing_roi.js?v=<?= $appVer ?>"></script>

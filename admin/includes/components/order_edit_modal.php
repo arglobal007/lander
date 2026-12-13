@@ -96,7 +96,7 @@ declare(strict_types=1);
                         <i class="fa-solid fa-box-open text-orange-500"></i> Products & Pricing
                     </span>
                     <div class="flex items-center gap-1.5">
-                        <button type="button" onclick="addAdminEditManualItemRow()" class="px-2.5 py-1 bg-amber-500 hover:bg-amber-600 text-white rounded-lg font-bold text-[11px] shadow-2xs flex items-center gap-1 transition cursor-pointer" title="কাস্টম নাম, সাইজ ও অ্যামাউন্ট লিখে আইটেম যোগ করুন">
+                        <button type="button" onclick="addAdminEditManualItemRow()" class="px-2.5 py-1 bg-orange-600 hover:bg-orange-700 text-white rounded-lg font-bold text-[11px] shadow-2xs flex items-center gap-1 transition cursor-pointer" title="কাস্টম নাম, সাইজ ও অ্যামাউন্ট লিখে আইটেম যোগ করুন">
                             <i class="fa-solid fa-pen-nib text-[9px]"></i> ➕ ম্যানুয়াল আইটেম
                         </button>
                         <button type="button" onclick="addAdminEditProductRow()" class="px-2.5 py-1 bg-white hover:bg-orange-50 text-orange-600 border border-orange-200 rounded-lg font-bold text-[11px] shadow-2xs flex items-center gap-1 transition cursor-pointer">
@@ -106,7 +106,7 @@ declare(strict_types=1);
                 </div>
 
                 <!-- Quick Preset Chips for Common Items -->
-                <div class="flex items-center gap-1.5 overflow-x-auto pb-1 text-[11px]">
+                <div class="flex flex-wrap items-center gap-1.5 pb-1 text-[11px]">
                     <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider shrink-0">কুইক চিপস:</span>
                     <button type="button" onclick="addAdminEditManualItemRow('প্যান্ট ডায়াপার', 'L', 1, 175)" class="px-2 py-0.5 rounded-full bg-orange-100 hover:bg-orange-200 text-orange-800 font-semibold shrink-0 transition cursor-pointer">🩲 প্যান্ট ডায়াপার (L)</button>
                     <button type="button" onclick="addAdminEditManualItemRow('ডিএলজি বাটন ডায়াপার', 'Free', 1, 200)" class="px-2 py-0.5 rounded-full bg-teal-100 hover:bg-teal-200 text-teal-800 font-semibold shrink-0 transition cursor-pointer">🔘 ডিএলজি বাটন</button>

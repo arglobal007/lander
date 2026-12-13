@@ -24,30 +24,31 @@ $initCarts = AbandonedCartTaskHelper::enrichCartsForUi(
 ?>
 
 <div class="max-w-7xl mx-auto space-y-6">
-    <!-- Header Banner -->
-    <div class="bg-gradient-to-r from-amber-950 via-slate-900 to-orange-950 rounded-3xl p-6 text-white shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+    <!-- Header Banner (Clean White + Orange VIP Theme) -->
+    <div class="relative overflow-hidden bg-white rounded-3xl p-5 sm:p-6 border border-orange-200/90 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600"></div>
         <div>
-            <div class="flex items-center gap-2 mb-2">
-                <span class="px-3 py-1 rounded-full text-xs font-black bg-amber-400/20 text-amber-300 border border-amber-400/30 flex items-center gap-1.5">
-                    <i class="fa-solid fa-cart-arrow-down text-amber-400"></i> ABANDONED CART RADAR
+            <div class="flex items-center gap-2 mb-2 flex-wrap">
+                <span class="px-3 py-1 rounded-full text-xs font-black bg-orange-50 text-orange-700 border border-orange-200 flex items-center gap-1.5">
+                    <i class="fa-solid fa-cart-arrow-down text-orange-500"></i> ABANDONED CART RADAR
                 </span>
-                <span class="text-xs text-slate-400">• অসম্পূর্ণ চেকআউট ও রিকভারি কমান্ড ডেস্ক</span>
+                <span class="text-xs text-slate-500">• অসম্পূর্ণ চেকআউট ও রিকভারি কমান্ড ডেস্ক</span>
             </div>
-            <h1 class="text-2xl font-black text-white flex items-center gap-2">
-                <i class="fa-solid fa-cart-shopping text-amber-400"></i>
+            <h1 class="text-xl sm:text-2xl font-black text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-cart-shopping text-orange-500"></i>
                 <span>কার্ট রিকভারি ও ড্রপ-অফ লিড ডেস্ক</span>
             </h1>
-            <p class="text-xs text-slate-300 mt-1">যেসব গ্রাহক চেকআউট শুরু করে অর্ডার প্লেস না করে চলে গেছেন, তাদের ১-ট্যাপে হোয়াটসঅ্যাপ অফার পাঠিয়ে পুনরায় সেলসে রূপান্তর করুন।</p>
+            <p class="text-xs text-slate-500 mt-1">যেসব গ্রাহক চেকআউট শুরু করে অর্ডার প্লেস না করে চলে গেছেন, তাদের ১-ট্যাপে হোয়াটসঅ্যাপ অফার পাঠিয়ে পুনরায় সেলসে রূপান্তর করুন।</p>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
-            <button type="button" onclick="AbandonedCartsManager.syncGhosts()" class="px-3.5 py-2.5 bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 font-bold rounded-2xl text-xs transition active:scale-95 flex items-center gap-1.5" title="আগে থেকেই অর্ডার করা কাস্টমারদের অটো-ক্লিয়ার করুন">
+            <button type="button" onclick="AbandonedCartsManager.syncGhosts()" class="min-h-[38px] px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-2xl text-xs transition active:scale-95 flex items-center gap-1.5 cursor-pointer shadow-xs" title="আগে থেকেই অর্ডার করা কাস্টমারদের অটো-ক্লিয়ার করুন">
                 <i class="fa-solid fa-broom"></i> <span>অটো-ক্লিয়ার (Sync)</span>
             </button>
-            <button type="button" onclick="AbandonedCartsManager.init()" class="px-4 py-2.5 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-slate-950 font-black rounded-2xl text-xs shadow-lg transition active:scale-95 flex items-center gap-2">
+            <button type="button" onclick="AbandonedCartsManager.init()" class="min-h-[38px] px-4 py-2 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-black rounded-2xl text-xs shadow-sm transition active:scale-95 flex items-center gap-2 cursor-pointer">
                 <i class="fa-solid fa-arrows-rotate"></i> <span>রিফ্রেশ করুন</span>
             </button>
-            <a href="../marketing/abandoned.php" target="_blank" class="px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white rounded-2xl text-xs font-bold transition flex items-center gap-1.5">
-                <i class="fa-solid fa-bullhorn text-amber-400"></i> <span>মার্কেটিং ভিউ</span>
+            <a href="../marketing/abandoned.php" target="_blank" class="min-h-[38px] px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 rounded-2xl text-xs font-bold transition flex items-center gap-1.5">
+                <i class="fa-solid fa-bullhorn text-orange-500"></i> <span>মার্কেটিং ভিউ</span>
             </a>
         </div>
     </div>
@@ -91,13 +92,13 @@ $initCarts = AbandonedCartTaskHelper::enrichCartsForUi(
 
     <!-- Smart Filter, Date, Bulk Select & Search Toolbar -->
     <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-            <div class="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
-                <button onclick="AbandonedCartsManager.setFilter('abandoned')" data-filter="abandoned" class="filter-tab-btn px-3 py-1.5 rounded-xl font-bold bg-slate-900 text-white transition">⏳ ড্রপ-অফ</button>
-                <button onclick="AbandonedCartsManager.setFilter('contacted')" data-filter="contacted" class="filter-tab-btn px-3 py-1.5 rounded-xl font-bold bg-white text-slate-600 hover:text-slate-900 border border-slate-200 transition">💬 যোগাযোগকৃত</button>
-                <button onclick="AbandonedCartsManager.setFilter('recovered')" data-filter="recovered" class="filter-tab-btn px-3 py-1.5 rounded-xl font-bold bg-white text-slate-600 hover:text-slate-900 border border-slate-200 transition">✓ রিকভার্ড</button>
-                <button onclick="AbandonedCartsManager.setFilter('dismissed')" data-filter="dismissed" class="filter-tab-btn px-3 py-1.5 rounded-xl font-bold bg-white text-slate-600 hover:text-slate-900 border border-slate-200 transition">✕ বাতিল</button>
-                <button onclick="AbandonedCartsManager.setFilter('all')" data-filter="all" class="filter-tab-btn px-3 py-1.5 rounded-xl font-bold bg-white text-slate-600 hover:text-slate-900 border border-slate-200 transition">সবগুলো</button>
+        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-2.5">
+            <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                <button onclick="AbandonedCartsManager.setFilter('abandoned')" data-filter="abandoned" class="filter-tab-btn min-h-[36px] whitespace-nowrap shrink-0 px-2.5 py-1.5 rounded-xl font-bold bg-orange-600 text-white transition cursor-pointer">⏳ ড্রপ-অফ</button>
+                <button onclick="AbandonedCartsManager.setFilter('contacted')" data-filter="contacted" class="filter-tab-btn min-h-[36px] whitespace-nowrap shrink-0 px-2.5 py-1.5 rounded-xl font-bold bg-white text-slate-600 hover:text-slate-900 border border-slate-200 transition cursor-pointer">💬 যোগাযোগকৃত</button>
+                <button onclick="AbandonedCartsManager.setFilter('recovered')" data-filter="recovered" class="filter-tab-btn min-h-[36px] whitespace-nowrap shrink-0 px-2.5 py-1.5 rounded-xl font-bold bg-white text-slate-600 hover:text-slate-900 border border-slate-200 transition cursor-pointer">✓ রিকভার্ড</button>
+                <button onclick="AbandonedCartsManager.setFilter('dismissed')" data-filter="dismissed" class="filter-tab-btn min-h-[36px] whitespace-nowrap shrink-0 px-2.5 py-1.5 rounded-xl font-bold bg-white text-slate-600 hover:text-slate-900 border border-slate-200 transition cursor-pointer">✕ বাতিল</button>
+                <button onclick="AbandonedCartsManager.setFilter('all')" data-filter="all" class="filter-tab-btn min-h-[36px] whitespace-nowrap shrink-0 px-2.5 py-1.5 rounded-xl font-bold bg-white text-slate-600 hover:text-slate-900 border border-slate-200 transition cursor-pointer">সবগুলো</button>
             </div>
             <div class="flex flex-wrap items-center gap-2 text-xs">
                 <select id="cartDateRangeSelect" onchange="AbandonedCartsManager.setDateRange(this.value)" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 font-bold text-slate-700 focus:outline-none">
@@ -128,11 +129,11 @@ $initCarts = AbandonedCartTaskHelper::enrichCartsForUi(
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-[11px]">
             <div class="flex flex-wrap items-center gap-1.5">
                 <span class="font-bold text-slate-500 mr-1"><i class="fa-solid fa-check-double text-orange-500 mr-1"></i>দ্রুত মার্ক:</span>
-                <button type="button" onclick="AbandonedCartsManager.selectFirstN(50)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-700 hover:text-amber-900 font-bold transition">প্রথম ৫০</button>
-                <button type="button" onclick="AbandonedCartsManager.selectFirstN(100)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-700 hover:text-amber-900 font-bold transition">প্রথম ১০০</button>
-                <button type="button" onclick="AbandonedCartsManager.selectFirstN(200)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-700 hover:text-amber-900 font-bold transition">প্রথম ২০০</button>
-                <button type="button" onclick="AbandonedCartsManager.selectFirstN(-1)" class="px-2.5 py-1 rounded-lg bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200 font-extrabold transition">লোডকৃত সব</button>
-                <button type="button" onclick="AbandonedCartsManager.clearSelection()" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-500 border border-slate-200 font-bold transition">ক্লিয়ার</button>
+                <button type="button" onclick="AbandonedCartsManager.selectFirstN(50)" class="min-h-[36px] px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-700 hover:text-amber-900 font-bold transition cursor-pointer">প্রথম ৫০</button>
+                <button type="button" onclick="AbandonedCartsManager.selectFirstN(100)" class="min-h-[36px] px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-700 hover:text-amber-900 font-bold transition cursor-pointer">প্রথম ১০০</button>
+                <button type="button" onclick="AbandonedCartsManager.selectFirstN(200)" class="min-h-[36px] px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-700 hover:text-amber-900 font-bold transition cursor-pointer">প্রথম ২০০</button>
+                <button type="button" onclick="AbandonedCartsManager.selectFirstN(-1)" class="min-h-[36px] px-3 py-1.5 rounded-lg bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200 font-extrabold transition cursor-pointer">লোডকৃত সব</button>
+                <button type="button" onclick="AbandonedCartsManager.clearSelection()" class="min-h-[36px] px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-500 border border-slate-200 font-bold transition cursor-pointer">ক্লিয়ার</button>
             </div>
             <span id="loadedCountLabel" class="text-slate-400 font-semibold">দেখাচ্ছে: <?= count($initCarts) ?> টি</span>
         </div>
@@ -148,14 +149,14 @@ $initCarts = AbandonedCartTaskHelper::enrichCartsForUi(
             <table class="w-full text-left border-collapse">
                 <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold text-[11px] uppercase tracking-wider">
                     <tr>
-                        <th class="p-3 w-10 text-center"><input type="checkbox" id="selectAllCartsChk" onchange="AbandonedCartsManager.toggleSelectAll(this.checked)" class="rounded border-slate-300 text-orange-600 focus:ring-orange-500 cursor-pointer"></th>
-                        <th class="p-3.5">কাস্টমার</th>
-                        <th class="p-3.5">পণ্য ও ঠিকানা</th>
-                        <th class="p-3.5">অ্যাসাইনমেন্ট ও টাস্ক নোট</th>
-                        <th class="p-3.5 text-right">কার্ট ভ্যালু</th>
-                        <th class="p-3.5">সময়</th>
-                        <th class="p-3.5 text-center">স্ট্যাটাস</th>
-                        <th class="p-3.5 text-right">অ্যাকশন</th>
+                        <th class="px-2 py-2.5 w-8 text-center"><input type="checkbox" id="selectAllCartsChk" onchange="AbandonedCartsManager.toggleSelectAll(this.checked)" class="rounded border-slate-300 text-orange-600 focus:ring-orange-500 cursor-pointer"></th>
+                        <th class="px-2 py-2.5">কাস্টমার</th>
+                        <th class="px-2 py-2.5">পণ্য ও ঠিকানা</th>
+                        <th class="px-2 py-2.5">অ্যাসাইনমেন্ট</th>
+                        <th class="px-2 py-2.5 text-right">ভ্যালু</th>
+                        <th class="px-2 py-2.5">সময়</th>
+                        <th class="px-2 py-2.5 text-center">স্ট্যাটাস</th>
+                        <th class="px-2 py-2.5 text-right">অ্যাকশন</th>
                     </tr>
                 </thead>
                 <tbody id="cartsTableBody" class="divide-y divide-slate-100">
@@ -191,7 +192,7 @@ $initCarts = AbandonedCartTaskHelper::enrichCartsForUi(
 </div>
 
 <!-- Modal: WhatsApp Pitch Preview -->
-<div id="modalPitch" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+<div id="modalPitch" onclick="if(event.target === this) this.classList.add('hidden')" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
         <div class="flex items-center justify-between pb-3 border-b border-slate-100">
             <h4 class="font-black text-slate-900 text-sm flex items-center gap-2">
@@ -218,6 +219,9 @@ $initCarts = AbandonedCartTaskHelper::enrichCartsForUi(
 </div>
 
 <script>
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') document.getElementById('modalPitch')?.classList.add('hidden');
+});
 window.__ABANDONED_BOOT__ = <?= json_encode([
     'metrics'        => $initMetrics,
     'employee_stats' => $initEmpStats,

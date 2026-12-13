@@ -156,16 +156,16 @@ declare(strict_types=1);
         <!-- 3. Dual-View: Desktop Table Container (hidden md:block) -->
         <div class="hidden md:block rounded-2xl bg-white border border-slate-200 shadow-xs overflow-hidden">
             <div class="overflow-x-auto">
-                <table class="min-w-full text-xs text-left text-slate-700">
-                    <thead class="bg-slate-50 text-slate-600 uppercase font-black tracking-wider border-b border-slate-200">
+                <table class="w-full text-xs text-left text-slate-700">
+                    <thead class="bg-slate-50 text-slate-600 uppercase font-black tracking-wider border-b border-slate-200 text-[10px]">
                         <tr>
-                            <th class="px-4 py-3.5 w-10 text-center">#</th>
-                            <th class="px-4 py-3.5">ফাইল / ফানেল নেম</th>
-                            <th class="px-4 py-3.5">চেকআউট প্রোফাইল</th>
-                            <th class="px-4 py-3.5">পিক্সেল ট্র্যাকিং</th>
-                            <th class="px-4 py-3.5">নিয়োজিত স্টাফ</th>
-                            <th class="px-4 py-3.5 text-center">পিক্সেল স্ট্যাটাস</th>
-                            <th class="px-4 py-3.5 text-right">অ্যাকশন</th>
+                            <th class="px-1.5 py-2.5 w-6 text-center">#</th>
+                            <th class="px-1.5 py-2.5">ফাইল / ফানেল</th>
+                            <th class="px-1.5 py-2.5">চেকআউট প্রোফাইল</th>
+                            <th class="px-1.5 py-2.5">পিক্সেল</th>
+                            <th class="px-1.5 py-2.5">স্টাফ</th>
+                            <th class="px-1.5 py-2.5 text-center">স্ট্যাটাস</th>
+                            <th class="px-1.5 py-2.5 text-right">অ্যাকশন</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100 bg-white">
@@ -180,12 +180,13 @@ declare(strict_types=1);
                             $safeFileKey = preg_replace('/[^a-zA-Z0-9_-]/', '_', $file);
                         ?>
                             <tr class="hover:bg-orange-50/30 transition">
-                                <td class="px-4 py-3.5 font-bold text-slate-400 text-center"><?= $i++; ?></td>
-                                <td class="px-4 py-3.5 font-bold text-slate-900"><?= htmlspecialchars($file) ?></td>
-                                <td class="px-4 py-3.5">
+                                <td class="px-2 py-2.5 font-bold text-slate-400 text-center"><?= $i++; ?></td>
+                                <td class="px-1.5 py-2.5 font-bold text-slate-900 truncate" style="max-width: 100px;" title="<?= htmlspecialchars($file) ?>"><?= htmlspecialchars($file) ?></td>
+                                <td class="px-1.5 py-2.5">
                                     <select id="d_co_<?= $safeFileKey ?>" data-filename="<?= htmlspecialchars($file) ?>"
                                             aria-label="<?= htmlspecialchars($file) ?> চেকআউট প্রোফাইল"
-                                            class="checkout-assign-select border border-slate-300 rounded-lg px-2 py-1 w-full text-xs font-semibold focus:ring-1 focus:ring-orange-500">
+                                            style="width: 120px; min-width: 115px;"
+                                            class="checkout-assign-select border border-slate-300 rounded-lg px-1.5 py-1 text-[10.5px] font-semibold focus:ring-1 focus:ring-orange-500">
                                         <option value="0">-- None --</option>
                                         <?php foreach ($checkoutProfiles as $profile): ?>
                                             <option value="<?= $profile['id'] ?>" <?= (isset($checkoutAssignments[$file]) && $checkoutAssignments[$file] == $profile['id']) ? 'selected' : '' ?>>
@@ -194,75 +195,75 @@ declare(strict_types=1);
                                         <?php endforeach; ?>
                                     </select>
                                 </td>
-                                <td class="px-4 py-3.5" id="tracking-col-<?= $safeFileKey ?>">
+                                <td class="px-1.5 py-2.5" id="tracking-col-<?= $safeFileKey ?>" style="max-width: 100px;">
                                     <div class="flex flex-wrap items-center gap-1 mb-1 tracking-badges-box" data-file-key="<?= $safeFileKey ?>">
                                         <?php if (!empty($assignedProfileList)): ?>
                                             <?php foreach ($assignedProfileList as $tp): 
                                                 $cfg = json_decode((string)($tp['platform_config'] ?? '{}'), true) ?: [];
                                             ?>
-                                                <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-blue-800 border border-blue-200" title="<?= htmlspecialchars($tp['profile_name']) ?>">
+                                                <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[9.5px] font-bold bg-blue-50 text-blue-800 border border-blue-200" title="<?= htmlspecialchars($tp['profile_name']) ?>">
                                                     <?php if (!empty($cfg['meta']['enabled'])): ?><i class="fa-brands fa-facebook text-[8px] text-blue-600"></i><?php endif; ?>
                                                     <?php if (!empty($cfg['tiktok']['enabled'])): ?><i class="fa-brands fa-tiktok text-[8px] text-slate-800"></i><?php endif; ?>
                                                     <?php if (!empty($cfg['google']['enabled'])): ?><i class="fa-brands fa-google text-[8px] text-amber-600"></i><?php endif; ?>
-                                                    <span class="truncate max-w-[120px]"><?= htmlspecialchars($tp['profile_name']) ?></span>
+                                                    <span class="truncate" style="max-width: 72px;"><?= htmlspecialchars($tp['profile_name']) ?></span>
                                                 </span>
                                             <?php endforeach; ?>
                                         <?php else: ?>
-                                            <span class="text-[11px] text-slate-400 italic no-tracking-label">কোনো পিক্সেল নেই</span>
+                                            <span class="text-[10.5px] text-slate-400 italic no-tracking-label">নেই</span>
                                         <?php endif; ?>
                                     </div>
                                     <button type="button"
-                                            class="assign-tracking-btn inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold rounded-lg bg-blue-50 text-blue-800 hover:bg-blue-100 border border-blue-200 transition cursor-pointer"
+                                            class="assign-tracking-btn inline-flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-bold rounded-lg bg-blue-50 text-blue-800 hover:bg-blue-100 border border-blue-200 transition cursor-pointer whitespace-nowrap"
                                             data-filename="<?= htmlspecialchars($file) ?>"
                                             data-assigned-ids="<?= htmlspecialchars(json_encode($assignedProfileIds)) ?>">
                                         <i class="fa-solid fa-bullseye text-[9px] text-blue-600"></i>
                                         <span class="btn-tracking-label"><?= !empty($assignedProfileList) ? 'পিক্সেল (' . count($assignedProfileList) . ')' : '+ পিক্সেল' ?></span>
                                     </button>
                                 </td>
-                                <td class="px-4 py-3.5" id="staff-col-<?= $safeFileKey ?>">
-                                    <div class="flex flex-wrap items-center gap-1.5 mb-1 staff-badges-box" data-file-key="<?= $safeFileKey ?>">
+                                <td class="px-1.5 py-2.5" id="staff-col-<?= $safeFileKey ?>" style="max-width: 95px;">
+                                    <div class="flex flex-wrap items-center gap-1 mb-1 staff-badges-box" data-file-key="<?= $safeFileKey ?>">
                                         <?php if (!empty($assignedStaffList)): ?>
                                             <?php foreach ($assignedStaffList as $staff): ?>
-                                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
-                                                    <i class="fa-solid fa-user-check text-[9px] text-emerald-600"></i>
-                                                    <?= htmlspecialchars($staff['name']) ?>
+                                                <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9.5px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 truncate" style="max-width: 85px;">
+                                                    <i class="fa-solid fa-user-check text-[8.5px] text-emerald-600 shrink-0"></i>
+                                                    <span class="truncate"><?= htmlspecialchars($staff['name']) ?></span>
                                                 </span>
                                             <?php endforeach; ?>
                                         <?php else: ?>
-                                            <span class="text-[11px] text-slate-400 italic no-staff-label">কেউ নেই</span>
+                                            <span class="text-[10.5px] text-slate-400 italic no-staff-label">কেউ নেই</span>
                                         <?php endif; ?>
                                     </div>
                                     <button type="button"
-                                            class="assign-staff-btn inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold rounded-lg bg-orange-50 text-orange-800 hover:bg-orange-100 border border-orange-200 transition"
+                                            class="assign-staff-btn inline-flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-bold rounded-lg bg-orange-50 text-orange-800 hover:bg-orange-100 border border-orange-200 transition whitespace-nowrap"
                                             data-filename="<?= htmlspecialchars($file) ?>"
                                             data-assigned-ids="<?= htmlspecialchars(json_encode($assignedStaffIds)) ?>">
                                         <i class="fa-solid fa-users text-[9px]"></i>
                                         <span class="btn-staff-label"><?= !empty($assignedStaffList) ? 'স্টাফ (' . count($assignedStaffList) . ')' : '+ স্টাফ' ?></span>
                                     </button>
                                 </td>
-                                <td class="px-4 py-3.5 text-center">
+                                <td class="px-1.5 py-2.5 text-center whitespace-nowrap">
                                     <label class="relative inline-flex items-center cursor-pointer">
                                         <input type="checkbox" aria-label="<?= htmlspecialchars($file) ?> পিক্সেল ট্র্যাকিং সুইচ" class="sr-only peer tracking-toggle" data-filename="<?= htmlspecialchars($file) ?>" <?= !$trackingDisabled ? 'checked' : '' ?>>
-                                        <div class="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500"></div>
-                                        <span class="ml-2 text-[10px] font-bold text-slate-600 status-text"><?= !$trackingDisabled ? 'Active' : 'Off' ?></span>
+                                        <div class="w-8 h-4 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-emerald-500"></div>
+                                        <span class="ml-1 text-[9.5px] font-bold text-slate-600 status-text"><?= !$trackingDisabled ? 'Active' : 'Off' ?></span>
                                     </label>
                                 </td>
-                                <td class="px-4 py-3.5 text-right whitespace-nowrap">
-                                    <div class="inline-flex items-center gap-1.5">
-                                        <button type="button" data-preview-file="<?= htmlspecialchars($file) ?>" data-preview-url="../landing/<?= urlencode($file) ?>" class="phone-preview-trigger px-2.5 py-1 rounded-lg bg-orange-50 hover:bg-orange-100 text-orange-800 text-xs font-bold border border-orange-200 transition active:scale-95 cursor-pointer" title="মোবাইল ফ্রেম প্রিভিউ">
-                                            <i class="fa-solid fa-mobile-screen-button"></i> <span>প্রিভিউ</span>
+                                <td class="px-1.5 py-2.5 text-right">
+                                    <div class="flex flex-wrap items-center justify-end gap-1 ml-auto" style="max-width: 110px;">
+                                        <button type="button" data-preview-file="<?= htmlspecialchars($file) ?>" data-preview-url="../landing/<?= urlencode($file) ?>" class="phone-preview-trigger px-1.5 py-1 rounded-lg bg-orange-50 hover:bg-orange-100 text-orange-800 text-[10.5px] font-bold border border-orange-200 transition active:scale-95 cursor-pointer" title="মোবাইল ফ্রেম প্রিভিউ">
+                                            <i class="fa-solid fa-mobile-screen-button"></i>
                                         </button>
-                                        <button type="button" data-copy-url="../landing/<?= urlencode($file) ?>" class="copy-link-btn px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold border border-emerald-200 transition active:scale-95 cursor-pointer" title="অ্যাড লিংক কপি">
+                                        <button type="button" data-copy-url="../landing/<?= urlencode($file) ?>" class="copy-link-btn px-1.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-[10.5px] font-bold border border-emerald-200 transition active:scale-95 cursor-pointer" title="অ্যাড লিংক কপি">
                                             <i class="fa-solid fa-link text-emerald-600"></i>
                                         </button>
-                                        <button type="button" data-rename-file="<?= htmlspecialchars($file) ?>" class="rename-page-btn px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold border border-amber-300 transition active:scale-95 cursor-pointer inline-flex items-center gap-1" title="নাম পরিবর্তন">
-                                            <i class="fa-solid fa-pen-nib text-amber-600"></i> <span>রিনেম</span>
+                                        <button type="button" data-rename-file="<?= htmlspecialchars($file) ?>" class="rename-page-btn px-1.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-[10.5px] font-bold border border-amber-300 transition active:scale-95 cursor-pointer inline-flex items-center gap-0.5" title="নাম পরিবর্তন">
+                                            <i class="fa-solid fa-pen-nib text-amber-600"></i>
                                         </button>
-                                        <button type="button" data-duplicate-file="<?= htmlspecialchars($file) ?>" class="duplicate-page-btn px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition active:scale-95 cursor-pointer" title="ডুপ্লিকেট">
+                                        <button type="button" data-duplicate-file="<?= htmlspecialchars($file) ?>" class="duplicate-page-btn px-1.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10.5px] font-bold transition active:scale-95 cursor-pointer" title="ডুপ্লিকেট">
                                             <i class="fa-regular fa-copy"></i>
                                         </button>
                                         <a href="../landing/<?= urlencode($file) ?>" target="_blank" class="p-1 text-slate-400 hover:text-orange-600 transition" title="ওপেন নিউ ট্যাব">
-                                            <i class="fas fa-external-link-alt text-xs"></i>
+                                            <i class="fas fa-external-link-alt text-[10.5px]"></i>
                                         </a>
                                         <a href="edit_landing_page.php?page=<?= urlencode($file) ?>&mode=edit" class="p-1 text-emerald-600 hover:text-emerald-700 transition" title="এডিট">
                                             <i class="fas fa-edit"></i>

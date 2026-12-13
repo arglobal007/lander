@@ -92,7 +92,7 @@ $parcels = $courierService->listParcels($currentTab, '', 100);
                         <i class="fas fa-bolt text-xs"></i> 
                         <span class="hidden sm:inline">বাল্ক এন্ট্রি</span>
                     </a>
-                    <a href="orders.php?new_order=1" class="hidden sm:flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 bg-slate-900 hover:bg-slate-800 active:scale-95 text-white rounded-xl text-xs font-bold shadow-sm transition shrink-0" title="ম্যানুয়াল নতুন অর্ডার">
+                    <a href="orders.php?new_order=1" class="hidden sm:flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 bg-orange-600 hover:bg-orange-700 active:scale-95 text-white rounded-xl text-xs font-bold shadow-sm transition shrink-0" title="ম্যানুয়াল নতুন অর্ডার">
                         <i class="fas fa-plus text-xs"></i> 
                         <span>নতুন অর্ডার</span>
                     </a>

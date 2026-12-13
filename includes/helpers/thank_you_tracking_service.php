@@ -169,7 +169,14 @@ if (!function_exists('thank_you_process_order_tracking')) {
             }
         }
 
-        $metaBrowserPayload = ['value' => round($total, 2), 'currency' => $currencyCode, 'content_type' => 'product', 'contents' => $contents];
+        $lpFilename = basename((string)($orderData['source_filename'] ?? ''));
+        $metaBrowserPayload = array_filter([
+            'value' => round($total, 2),
+            'currency' => $currencyCode,
+            'content_type' => 'product',
+            'contents' => $contents,
+            'landing_page' => $lpFilename !== '' ? $lpFilename : null,
+        ], fn($v) => $v !== null);
         $dataLayerPayload = [
             'event' => $defaultDataLayerEvent, 'eventId' => $eventId, 'currency' => $currencyCode,
             'ecommerce' => [

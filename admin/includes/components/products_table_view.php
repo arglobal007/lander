@@ -169,16 +169,16 @@ declare(strict_types=1);
         <!-- 3. Dual-View: Desktop Table Container (hidden md:block) -->
         <div class="hidden md:block rounded-2xl bg-white border border-slate-200 shadow-xs overflow-hidden">
             <div class="overflow-x-auto">
-                <table class="min-w-full divide-y divide-slate-200 text-xs text-left">
-                    <thead class="bg-slate-50 text-slate-600 uppercase font-black tracking-wider">
+                <table class="w-full divide-y divide-slate-200 text-xs text-left">
+                    <thead class="bg-slate-50 text-slate-600 uppercase font-black tracking-wider text-[10.5px]">
                     <tr>
-                        <th scope="col" class="px-4 py-3.5">ছবি</th>
-                        <th scope="col" class="px-4 py-3.5">নাম ও SKU</th>
-                        <th scope="col" class="px-4 py-3.5">ক্যাটাগরি</th>
-                        <th scope="col" class="px-4 py-3.5">বিক্রয় মূল্য</th>
-                        <th scope="col" class="px-4 py-3.5">স্টক</th>
-                        <th scope="col" class="px-4 py-3.5">স্ট্যাটাস</th>
-                        <th scope="col" class="px-4 py-3.5 text-right">অ্যাকশন</th>
+                        <th scope="col" class="px-2 py-2.5">ছবি</th>
+                        <th scope="col" class="px-2 py-2.5">নাম ও SKU</th>
+                        <th scope="col" class="px-2 py-2.5">ক্যাটাগরি</th>
+                        <th scope="col" class="px-2 py-2.5">বিক্রয় মূল্য</th>
+                        <th scope="col" class="px-2 py-2.5">স্টক</th>
+                        <th scope="col" class="px-2 py-2.5">স্ট্যাটাস</th>
+                        <th scope="col" class="px-2 py-2.5 text-right">অ্যাকশন</th>
                     </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100 bg-white">
@@ -214,41 +214,41 @@ declare(strict_types=1);
                         $productCopyText = implode("\n", $copyLines);
                     ?>
                         <tr class="hover:bg-orange-50/30 transition">
-                            <td class="px-4 py-3.5">
-                                <div class="h-14 w-14 overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+                            <td class="px-2 py-2.5">
+                                <div class="h-10 w-10 overflow-hidden rounded-xl border border-slate-200 bg-slate-50 shrink-0">
                                     <img src="<?php echo htmlspecialchars($imageUrl, ENT_QUOTES, 'UTF-8'); ?>"
                                          alt="<?php echo htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8'); ?>"
                                          onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 80 80\' fill=\'%23f1f5f9\'%3E%3Crect width=\'80\' height=\'80\' fill=\'%23f1f5f9\'/%3E%3Ctext x=\'50%25\' y=\'52%25\' dominant-baseline=\'middle\' text-anchor=\'middle\' fill=\'%2394a3b8\' font-size=\'11\' font-weight=\'bold\' font-family=\'sans-serif\'%3EProduct%3C/text%3E%3C/svg%3E';"
                                          class="h-full w-full object-cover">
                                 </div>
                             </td>
-                            <td class="px-4 py-3.5">
-                                <div class="font-bold text-slate-900"><?php echo htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8'); ?></div>
-                                <div class="text-[11px] font-mono text-slate-400 font-semibold">SKU: <?php echo htmlspecialchars($product['sku'], ENT_QUOTES, 'UTF-8'); ?></div>
+                            <td class="px-1.5 py-2.5">
+                                <div class="font-bold text-slate-900 truncate" style="max-width: 145px;" title="<?php echo htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8'); ?></div>
+                                <div class="text-[10px] font-mono text-slate-400 font-semibold truncate" style="max-width: 145px;">SKU: <?php echo htmlspecialchars($product['sku'], ENT_QUOTES, 'UTF-8'); ?></div>
                             </td>
-                            <td class="px-4 py-3.5 text-slate-700 font-medium">
-                                <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[11px] font-semibold"><?php echo htmlspecialchars($prodCategory, ENT_QUOTES, 'UTF-8'); ?></span>
+                            <td class="px-1.5 py-2.5 text-slate-700 font-medium">
+                                <span class="inline-block px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-semibold truncate" style="max-width: 85px;" title="<?php echo htmlspecialchars($prodCategory, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($prodCategory, ENT_QUOTES, 'UTF-8'); ?></span>
                             </td>
-                            <td class="px-4 py-3.5 font-black text-slate-900 text-sm whitespace-nowrap">
+                            <td class="px-2 py-2.5 font-black text-slate-900 text-xs whitespace-nowrap">
                                 <?php echo htmlspecialchars($prodPriceFmt, ENT_QUOTES, 'UTF-8'); ?>
                             </td>
-                            <td class="px-4 py-3.5 whitespace-nowrap">
-                                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold border whitespace-nowrap <?php echo $prodStockClass; ?>"><?php echo $prodStockLabel; ?></span>
+                            <td class="px-2 py-2.5 whitespace-nowrap">
+                                <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold border whitespace-nowrap <?php echo $prodStockClass; ?>"><?php echo $prodStockLabel; ?></span>
                             </td>
-                            <td class="px-4 py-3.5">
-                                <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-bold <?php echo $badgeClass; ?>">
+                            <td class="px-2 py-2.5 whitespace-nowrap">
+                                <span class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold <?php echo $badgeClass; ?>">
                                     <?php echo htmlspecialchars($status, ENT_QUOTES, 'UTF-8'); ?>
                                 </span>
                             </td>
-                            <td class="px-4 py-3.5 text-right whitespace-nowrap">
-                                <div class="inline-flex items-center gap-1.5">
+                            <td class="px-2 py-2.5 text-right whitespace-nowrap">
+                                <div class="inline-flex items-center gap-1">
                                     <button
                                         type="button"
-                                        class="copy-product-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold border border-emerald-200 transition shadow-2xs active:scale-95 cursor-pointer"
+                                        class="copy-product-btn inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-[11px] font-bold border border-emerald-200 transition shadow-2xs active:scale-95 cursor-pointer"
                                         data-copy="<?php echo htmlspecialchars($productCopyText, ENT_QUOTES, 'UTF-8'); ?>"
                                         onclick="window.copyToClipboard(this.dataset.copy, this, event)"
                                         title="প্রোডাক্টের বিবরণ কপি">
-                                        <i class="fa-regular fa-copy text-xs text-emerald-600"></i> <span>কপি</span>
+                                        <i class="fa-regular fa-copy text-[11px] text-emerald-600"></i> <span>কপি</span>
                                     </button>
                                     <?php if (!empty($isProductOwner)): ?>
                                     <button

@@ -18,23 +18,23 @@ VoiceOrderService::ensureSchema($pdo);
 
 <div class="max-w-7xl mx-auto space-y-6">
     <!-- Header Banner -->
-    <div class="bg-gradient-to-r from-slate-950 via-purple-950 to-indigo-950 rounded-3xl p-6 text-white shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+    <div class="bg-white border border-orange-200 rounded-3xl p-6 text-slate-900 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div>
             <div class="flex items-center gap-2 mb-2">
-                <span class="px-3 py-1 rounded-full text-xs font-black bg-purple-400/20 text-purple-300 border border-purple-400/30 flex items-center gap-1.5">
-                    <i class="fa-solid fa-microphone text-purple-400"></i> BENGALI AUDIO-TO-CART ENGINE
+                <span class="px-3 py-1 rounded-full text-xs font-black bg-purple-50 text-purple-700 border border-purple-200 flex items-center gap-1.5">
+                    <i class="fa-solid fa-microphone text-purple-600"></i> BENGALI AUDIO-TO-CART ENGINE
                 </span>
-                <span class="text-xs text-slate-400">• বাংলা ভয়েস অর্ডার ও অডিও ডেস্ক</span>
+                <span class="text-xs text-slate-500">• বাংলা ভয়েস অর্ডার ও অডিও ডেস্ক</span>
             </div>
-            <h1 class="text-2xl font-black text-white flex items-center gap-2">
-                <i class="fa-solid fa-headphones text-purple-400"></i>
+            <h1 class="text-2xl font-black text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-headphones text-orange-500"></i>
                 <span>মাল্টিমোডাল ভয়েস অর্ডার ও অডিও রূপান্তর হাব</span>
             </h1>
-            <p class="text-xs text-slate-300 mt-1">টাইপিং ছাড়া সরাসরি ভয়েস নোটে গ্রাহকের অর্ডার গ্রহণ, অডিও প্লেব্যাক এবং ওয়ান-ক্লিক অর্ডারে রূপান্তর।</p>
+            <p class="text-xs text-slate-500 mt-1">টাইপিং ছাড়া সরাসরি ভয়েস নোটে গ্রাহকের অর্ডার গ্রহণ, অডিও প্লেব্যাক এবং ওয়ান-ক্লিক অর্ডারে রূপান্তর।</p>
         </div>
         <div class="flex items-center gap-3">
-            <button type="button" onclick="VoiceOrdersManager.refreshAll()" class="px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white rounded-2xl text-xs font-bold transition flex items-center gap-1.5">
-                <i class="fa-solid fa-rotate text-purple-400"></i> <span>রিফ্রেশ</span>
+            <button type="button" onclick="VoiceOrdersManager.refreshAll()" class="px-4 py-2.5 bg-orange-600 hover:bg-orange-700 text-white rounded-2xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
+                <i class="fa-solid fa-rotate"></i> <span>রিফ্রেশ</span>
             </button>
         </div>
     </div>
@@ -61,8 +61,8 @@ VoiceOrderService::ensureSchema($pdo);
 
     <!-- Filter & Search Toolbar -->
     <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div class="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
-            <button onclick="VoiceOrdersManager.setStatus('all')" data-status="all" class="voice-tab-btn px-3 py-1.5 rounded-xl font-bold bg-slate-900 text-white transition">সবগুলো</button>
+        <div class="flex flex-wrap items-center gap-1.5 pb-1 text-xs">
+            <button onclick="VoiceOrdersManager.setStatus('all')" data-status="all" class="voice-tab-btn px-3 py-1.5 rounded-xl font-bold bg-orange-600 text-white transition">সবগুলো</button>
             <button onclick="VoiceOrdersManager.setStatus('pending')" data-status="pending" class="voice-tab-btn px-3 py-1.5 rounded-xl font-bold bg-white text-slate-600 hover:text-slate-900 border border-slate-200 transition">⏳ অপেক্ষমান</button>
             <button onclick="VoiceOrdersManager.setStatus('converted')" data-status="converted" class="voice-tab-btn px-3 py-1.5 rounded-xl font-bold bg-white text-slate-600 hover:text-slate-900 border border-slate-200 transition">✅ রূপান্তরিত</button>
             <button onclick="VoiceOrdersManager.setStatus('rejected')" data-status="rejected" class="voice-tab-btn px-3 py-1.5 rounded-xl font-bold bg-white text-slate-600 hover:text-slate-900 border border-slate-200 transition">❌ বাতিল</button>

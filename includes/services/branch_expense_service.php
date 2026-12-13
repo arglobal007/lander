@@ -62,10 +62,27 @@ class BranchExpenseService
 
     public static function getMonthlyExpenseSummary(PDO $pdo, int $partnerEmployeeId, ?string $month = null): array
     {
-        self::ensureSchema($pdo);
         $month = $month ?: date('Y-m');
         $start = $month . '-01';
         $end   = date('Y-m-t', strtotime($start));
+        $summary = self::getExpenseSummaryByRange($pdo, $partnerEmployeeId, $start, $end);
+        $summary['month'] = $month;
+        return $summary;
+    }
+
+    public static function getExpenseSummaryByRange(PDO $pdo, int $partnerEmployeeId, string $startDate, string $endDate): array
+    {
+        self::ensureSchema($pdo);
+        $summary = [
+            'month'          => substr($startDate, 0, 7),
+            'salary'         => 0.0,
+            'mb_bill'        => 0.0,
+            'tea_snacks'     => 0.0,
+            'packaging'      => 0.0,
+            'transport'      => 0.0,
+            'misc'           => 0.0,
+            'total_expenses' => 0.0,
+        ];
 
         try {
             $stmt = $pdo->prepare("SELECT 
@@ -75,19 +92,8 @@ class BranchExpenseService
             FROM `branch_expenses`
             WHERE partner_employee_id = ? AND expense_date BETWEEN ? AND ?
             GROUP BY category");
-            $stmt->execute([$partnerEmployeeId, $start, $end]);
+            $stmt->execute([$partnerEmployeeId, $startDate, $endDate]);
             $rows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
-
-            $summary = [
-                'month'          => $month,
-                'salary'         => 0.0,
-                'mb_bill'        => 0.0,
-                'tea_snacks'     => 0.0,
-                'packaging'      => 0.0,
-                'transport'      => 0.0,
-                'misc'           => 0.0,
-                'total_expenses' => 0.0,
-            ];
 
             foreach ($rows as $r) {
                 $cat = (string)$r['category'];
@@ -97,19 +103,9 @@ class BranchExpenseService
                 }
                 $summary['total_expenses'] += $amt;
             }
-
             return $summary;
         } catch (Throwable) {
-            return [
-                'month'          => $month,
-                'salary'         => 0.0,
-                'mb_bill'        => 0.0,
-                'tea_snacks'     => 0.0,
-                'packaging'      => 0.0,
-                'transport'      => 0.0,
-                'misc'           => 0.0,
-                'total_expenses' => 0.0,
-            ];
+            return $summary;
         }
     }
 

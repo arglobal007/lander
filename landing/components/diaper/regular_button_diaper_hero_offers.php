@@ -64,7 +64,7 @@ $heroImg = $assetBase . '/assets/images/button_diaper/button_diaper_yellow_hero.
     <!-- Real Button Diaper Showcase Image -->
     <div class="pt-3 max-w-md sm:max-w-lg mx-auto relative">
       <div class="p-3 bg-white rounded-3xl shadow-xl border-2 border-emerald-200">
-        <img src="<?php echo htmlspecialchars($heroImg); ?>" alt="প্রিমিয়াম বাটন ডায়াপার" class="w-full rounded-2xl object-cover shadow-sm"/>
+        <img src="<?php echo htmlspecialchars($heroImg); ?>" alt="প্রিমিয়াম বাটন ডায়াপার" fetchpriority="high" decoding="sync" class="w-full rounded-2xl object-cover shadow-sm"/>
         <div class="mt-2.5 p-2.5 bg-emerald-50 rounded-xl border border-emerald-200 text-center">
           <p class="text-xs sm:text-sm text-emerald-900 font-extrabold flex items-center justify-center gap-1.5">
             <i class="fa-solid fa-circle-nodes text-emerald-600"></i> সামনের স্ন্যাপ বাটন দিয়ে S, M, L যেকোনো মাপে সেট করা যায়!

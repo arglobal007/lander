@@ -23,7 +23,8 @@
                 </p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-                <button type="button" onclick="navigator.clipboard.writeText('https://khajurabazar.store/api/fb_webhook.php'); alert('✓ Webhook URL কপি হয়েছে!');" class="px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white rounded-lg text-xs font-semibold border border-white/20 transition flex items-center gap-1.5">
+                <?php $webhookCallbackUrl = 'https://' . htmlspecialchars($_SERVER['HTTP_HOST'] ?? 'mistyrani.store') . '/api/fb_webhook.php'; ?>
+                <button type="button" onclick="navigator.clipboard.writeText('<?= $webhookCallbackUrl ?>'); alert('✓ Webhook URL কপি হয়েছে!');" class="px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white rounded-lg text-xs font-semibold border border-white/20 transition flex items-center gap-1.5">
                     <i class="fa-regular fa-copy"></i> Webhook URL কপি
                 </button>
             </div>
@@ -146,8 +147,8 @@
         </h3>
         <p>মেটা ডেভেলপার পোর্টালে (developers.facebook.com) গিয়ে আপনার Webhooks প্রোডাক্টে নিচের তথ্যগুলো দিন:</p>
         <div class="bg-white p-3 rounded-lg border border-blue-200 font-mono text-[11px] space-y-1.5 select-all">
-            <div><strong>Callback URL:</strong> https://khajurabazar.store/api/fb_webhook.php</div>
-            <div><strong>Verify Token:</strong> khajurabazar_meta_secret_2026</div>
+            <div><strong>Callback URL:</strong> <?= $webhookCallbackUrl ?></div>
+            <div><strong>Verify Token:</strong> <?= htmlspecialchars($_ENV['FB_WEBHOOK_VERIFY_TOKEN'] ?? 'mistyrani_fb_verify_2026_Xq9kLmP2vR') ?></div>
             <div><strong>Subscription Fields:</strong> messages, messaging_postbacks, message_deliveries, feed</div>
         </div>
     </div>

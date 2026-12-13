@@ -28,9 +28,10 @@ declare(strict_types=1);
             </div>
             <div>
                 <label for="man-phone" class="block font-bold text-slate-700 mb-1">মোবাইল নম্বর <span class="text-rose-500">*</span></label>
-                <input type="tel" id="man-phone" name="customer_phone" autocomplete="tel" aria-label="মোবাইল নম্বর" required placeholder="01XXXXXXXXX" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 font-medium focus:border-orange-500 focus:outline-hidden">
+                <input type="tel" id="man-phone" name="customer_phone" autocomplete="tel" aria-label="মোবাইল নম্বর" required placeholder="01XXXXXXXXX" oninput="window.checkAdminManualPhone && window.checkAdminManualPhone(this.value)" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 font-medium focus:border-orange-500 focus:outline-hidden">
             </div>
         </div>
+        <div id="manShopShieldBanner" class="hidden"></div>
 
         <div>
             <label for="man-address" class="block font-bold text-slate-700 mb-1">সম্পূর্ণ ডেলিভারি ঠিকানা <span class="text-rose-500">*</span></label>
@@ -53,10 +54,11 @@ declare(strict_types=1);
         </div>
 
         <div>
-            <span class="block font-bold text-slate-700 mb-2">কুরিয়ার নির্বাচন করুন (Pinned Providers)</span>
+            <span class="block font-bold text-slate-700 mb-2">কুরিয়ার ও পিকআপ স্টোর নির্বাচন করুন</span>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <label for="man-prov-sf" class="flex items-center gap-3 p-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-50/50 cursor-pointer transition">
-                    <input type="radio" id="man-prov-sf" name="manual_provider" value="steadfast" checked aria-label="Steadfast Courier" class="w-4 h-4 text-emerald-600">
+                <?php if (empty($isPathaoOnly)): ?>
+                <label for="man-prov-sf" id="man-card-sf" class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 cursor-pointer transition">
+                    <input type="radio" id="man-prov-sf" name="manual_provider" value="steadfast" onchange="CourierHubHelpers.syncManualProviderCards()" aria-label="Steadfast Courier" class="w-4 h-4 text-emerald-600">
                     <div>
                         <div class="font-bold text-slate-900 flex items-center gap-2">
                             <span>Steadfast Courier</span>
@@ -65,16 +67,27 @@ declare(strict_types=1);
                         <p class="text-[11px] text-slate-500 mt-0.5">অটোমেটিক বুকিং, ইনস্ট্যান্ট Consignment ID তৈরি</p>
                     </div>
                 </label>
-                <label for="man-prov-pt" class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 cursor-pointer transition">
-                    <input type="radio" id="man-prov-pt" name="manual_provider" value="pathao" aria-label="Pathao Aladdin" class="w-4 h-4 text-rose-600">
-                    <div>
+                <?php endif; ?>
+                <label for="man-prov-pt" id="man-card-pt" class="flex items-center gap-3 p-3.5 rounded-xl border-2 border-rose-500 bg-rose-50/50 cursor-pointer transition <?= !empty($isPathaoOnly) ? 'sm:col-span-2' : '' ?>">
+                    <input type="radio" id="man-prov-pt" name="manual_provider" value="pathao" checked onchange="CourierHubHelpers.syncManualProviderCards()" aria-label="Pathao Aladdin" class="w-4 h-4 text-rose-600">
+                    <div class="flex-1">
                         <div class="font-bold text-slate-900 flex items-center gap-2">
                             <span>Pathao Aladdin</span>
-                            <span class="text-[10px] px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-extrabold">PINNED • ALADDIN v2</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-extrabold">PRIMARY • ALADDIN v2</span>
                         </div>
-                        <p class="text-[11px] text-slate-500 mt-0.5">Misty Rani Shop Jashore (#258728) থেকে পিকআপ</p>
+                        <p class="text-[11px] text-slate-500 mt-0.5">নিচের পিকআপ স্টোর সিলেক্ট করে সরাসরি পাঠাও বুকিং করুন</p>
                     </div>
                 </label>
+            </div>
+            <div class="mt-3">
+                <label for="man-pathao-store" class="block font-bold text-slate-700 mb-1">পাঠাও পিকআপ স্টোর</label>
+                <select id="man-pathao-store" name="store_id" aria-label="পাঠাও পিকআপ স্টোর" class="w-full sm:w-96 rounded-xl border border-rose-300 bg-rose-50/30 px-3.5 py-2 text-xs font-bold text-slate-800 focus:border-rose-500 focus:outline-hidden">
+                    <option value="258728" selected>🏬 Misty Rani Shop(Jashore) - #258728</option>
+                    <option value="245334">🏬 MISTY RANI SHOP(DHAKA) - #245334</option>
+                    <option value="499113">🏬 Kintecay Shop (RANA) - #499113</option>
+                    <option value="243848">🏬 Kintecay Shop (LIMON) - #243848</option>
+                    <option value="515514">🏬 Kintecay Shop (LIMON DHAKA) - #515514</option>
+                </select>
             </div>
         </div>
 

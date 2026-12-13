@@ -4,6 +4,7 @@ declare(strict_types=1);
 if (defined('LANDER_BOOTSTRAP_LOADED')) {
     return;
 }
+date_default_timezone_set('Asia/Dhaka');
 
 $rootPath = dirname(__DIR__);
 

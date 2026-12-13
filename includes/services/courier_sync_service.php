@@ -148,18 +148,26 @@ class CourierSyncService
         $isRtoRisk = false;
         $isOutForDelivery = false;
 
-        if (in_array($cleanStatus, ['delivered', 'partial_delivered', 'partial_delivery'], true)) {
+        $isDeliveryOnlyPartial = in_array($cleanStatus, ['partial_delivered', 'partial_delivery'], true) && ((float)($ord['total_amount'] ?? 0) <= 120.0);
+
+        if (in_array($cleanStatus, ['delivered', 'partial_delivered', 'partial_delivery'], true) && !$isDeliveryOnlyPartial) {
             $newOrderStatus = 'delivered';
             try {
                 $pdo->prepare("UPDATE delivery_day_alerts SET alert_status = 'confirmed' WHERE order_id = ?")->execute([$orderId]);
             } catch (Throwable $e) {}
-        } elseif (in_array($cleanStatus, ['cancelled', 'canceled', 'returned', 'return', 'paid_return', 'pickup_cancel', 'pickup_cancelled', 'pickup_failed', 'return_in_transit', 'return_received'], true)) {
+        } elseif ($isDeliveryOnlyPartial || in_array($cleanStatus, ['cancelled', 'canceled', 'returned', 'return', 'paid_return', 'pickup_cancel', 'pickup_cancelled', 'pickup_failed', 'return_in_transit', 'return_received'], true)) {
             $newOrderStatus = in_array($cleanStatus, ['return_received'], true) ? 'return_received' : 'returned';
             $isRtoRisk = true;
             try {
                 $pdo->prepare("UPDATE orders SET delivery_attempt = GREATEST(3, COALESCE(delivery_attempt, 2) + 1), last_attempt_at = NOW() WHERE id = ?")->execute([$orderId]);
                 $pdo->prepare("UPDATE delivery_day_alerts SET alert_status = 'rto_risk' WHERE order_id = ?")->execute([$orderId]);
             } catch (Throwable $e) {}
+            try {
+                require_once __DIR__ . '/warehouse_godown_deduction_service.php';
+                WarehouseGodownDeductionService::restockOrderStock($pdo, $orderId, $orderTenantId, "Courier Sync (" . ucfirst($provider) . ")");
+            } catch (Throwable $e) {
+                error_log('[CourierSyncService::autoRestock] ' . $e->getMessage());
+            }
             if ($newOrderStatus === 'return_received') {
                 require_once __DIR__ . '/return_verification_service.php';
                 ReturnVerificationService::intakeReturn($pdo, $orderId, "Courier Sync (" . ucfirst($provider) . ")");

@@ -113,7 +113,7 @@ function img_url($name) {
         <div class="w-full lg:w-1/2 relative">
            <div class="relative z-10 floating">
                <div class="p-4 bg-white rounded-[50px] shadow-[0_50px_100px_-20px_rgba(0,0,0,0.2)] transform rotate-2">
-                   <img src="<?php echo img_url('media_20260423_034315_ac23c129.jpeg'); ?>" class="w-full h-auto rounded-[40px]">
+                   <img src="<?php echo img_url('double_side_pillow_lucky_cream.jpg'); ?>" class="w-full h-auto rounded-[40px]">
                </div>
                
                <div class="absolute -top-10 -left-10 bg-highlight text-white h-28 w-28 rounded-full flex flex-col items-center justify-center font-black shadow-2xl border-4 border-white transform -rotate-12">
@@ -128,7 +128,7 @@ function img_url($name) {
     </div>
   </header>
 
-  <?php require __DIR__ . '/components/sukdeb_pillow_specs_section.php'; ?>
+  <?php require __DIR__ . '/components/jskidsmart_pillow_specs_section.php'; ?>
 
   <section id="checkout" class="py-24 bg-white relative">
       <div class="container mx-auto px-6">

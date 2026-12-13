@@ -29,7 +29,7 @@
     function updatePillUI(range) {
         document.querySelectorAll('.emp-pill-btn').forEach((btn) => {
             const isMatch = btn.getAttribute('data-range') === range;
-            btn.className = `emp-pill-btn px-2.5 py-1 sm:px-3 sm:py-1 rounded-lg text-xs font-bold transition cursor-pointer active:scale-95 ${isMatch ? 'bg-indigo-600 text-white shadow-2xs' : 'text-slate-600 hover:text-slate-900 hover:bg-white/80'}`;
+            btn.className = `emp-pill-btn px-2.5 py-1 sm:px-3 sm:py-1 rounded-lg text-xs font-bold transition cursor-pointer active:scale-95 ${isMatch ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-white/80'}`;
         });
         const bars = [document.getElementById('empCustomDateBar'), document.getElementById('deskCustomDateBar')].filter(Boolean);
         bars.forEach(b => { b.classList.toggle('hidden', range !== 'custom'); b.classList.toggle('flex', range === 'custom'); });

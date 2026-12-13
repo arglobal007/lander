@@ -21,10 +21,29 @@ async function loadRemittances() {
         const res = await fetch(`api_courier_remittance.php?action=list&courier=${courier}`);
         const d = await res.json();
         const tbody = document.getElementById('remitTbody');
+        const mob = document.getElementById('remitMobileCards');
         if (!d.success || !d.remittances || d.remittances.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="8" class="py-8 text-center text-gray-400">কোনো রেমিট্যান্স ব্যাচ পাওয়া যায়নি।</td></tr>';
+            if (tbody) tbody.innerHTML = '<tr><td colspan="8" class="py-8 text-center text-gray-400">কোনো রেমিট্যান্স ব্যাচ পাওয়া যায়নি।</td></tr>';
+            if (mob) mob.innerHTML = '<div class="py-6 text-center text-xs text-slate-400">কোনো রেমিট্যান্স ব্যাচ পাওয়া যায়নি।</div>';
             return;
         }
+        if (mob) {
+            mob.innerHTML = d.remittances.map(r => {
+                const fees = parseFloat(r.delivery_fee_deducted) + parseFloat(r.cod_fee_deducted);
+                return `<div class="p-3 rounded-xl border border-orange-100 bg-orange-50/20 space-y-1.5 text-xs">
+                    <div class="flex items-center justify-between gap-2">
+                        <div><div class="font-mono font-bold text-slate-900">${r.remittance_number}</div><div class="text-[10px] text-slate-500 capitalize">${r.courier_name} • ${r.disbursement_date}</div></div>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${r.status === 'reconciled' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${r.status}</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-1.5 pt-1.5 border-t border-orange-100 font-mono text-[11px]">
+                        <div><span class="text-[10px] font-sans text-slate-400 block">মোট COD</span><span class="font-bold">৳${parseFloat(r.gross_cod_collected).toLocaleString()}</span></div>
+                        <div class="text-center"><span class="text-[10px] font-sans text-slate-400 block">কর্তন</span><span class="text-rose-500 font-semibold">৳${fees.toLocaleString()}</span></div>
+                        <div class="text-right"><span class="text-[10px] font-sans text-slate-400 block">নেট জমা</span><span class="font-bold text-emerald-600">৳${parseFloat(r.net_bank_disbursed).toLocaleString()}</span></div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+        if (!tbody) return;
         tbody.innerHTML = d.remittances.map(r => `
             <tr class="hover:bg-gray-50/50">
                 <td class="py-2.5 px-4 font-mono font-bold text-gray-800">${r.remittance_number}</td>

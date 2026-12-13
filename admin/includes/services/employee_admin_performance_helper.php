@@ -36,12 +36,10 @@ class EmployeeAdminPerformanceHelper
                 LEFT JOIN fb_page_assignments AS fpa ON fpa.employee_id = e.id
                 LEFT JOIN orders AS o ON (
                     (
-                     (lp.id IS NOT NULL AND (o.source_landing_page_id = lp.id OR ((o.source_landing_page_id IS NULL OR o.source_landing_page_id = 0) AND o.source_filename = lp.filename)))
+                     (o.assigned_employee_id = e.id 
+                      OR EXISTS (SELECT 1 FROM order_assignments oa WHERE oa.employee_id = e.id AND oa.order_id = o.id))
                      OR
-                     ((o.source_landing_page_id IS NULL OR o.source_landing_page_id = 0) AND (o.source_filename IS NULL OR o.source_filename = '') AND (
-                         o.assigned_employee_id = e.id 
-                         OR EXISTS (SELECT 1 FROM order_assignments oa WHERE oa.employee_id = e.id AND oa.order_id = o.id)
-                     ))
+                     (lp.id IS NOT NULL AND (o.assigned_employee_id IS NULL OR o.assigned_employee_id = 0) AND (o.source_landing_page_id = lp.id OR ((o.source_landing_page_id IS NULL OR o.source_landing_page_id = 0) AND o.source_filename = lp.filename)))
                     )
                     AND {$tCond} AND (o.deleted_at IS NULL)
                 )

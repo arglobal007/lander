@@ -18,26 +18,26 @@ GamifiedFunnelService::ensureSchema($pdo);
 
 <div class="max-w-7xl mx-auto space-y-6">
     <!-- Header Banner -->
-    <div class="bg-gradient-to-r from-slate-950 via-teal-950 to-emerald-950 rounded-3xl p-6 text-white shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+    <div class="bg-white border border-orange-200 rounded-3xl p-6 text-slate-900 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div>
             <div class="flex items-center gap-2 mb-2">
-                <span class="px-3 py-1 rounded-full text-xs font-black bg-teal-400/20 text-teal-300 border border-teal-400/30 flex items-center gap-1.5">
-                    <i class="fa-solid fa-bell text-teal-400"></i> PUSH NOTIFICATIONS & SPIN FUNNEL
+                <span class="px-3 py-1 rounded-full text-xs font-black bg-teal-50 text-teal-700 border border-teal-200 flex items-center gap-1.5">
+                    <i class="fa-solid fa-bell text-teal-600"></i> PUSH NOTIFICATIONS & SPIN FUNNEL
                 </span>
-                <span class="text-xs text-slate-400">• ওয়েব পুশ ও গ্যামিফাইড স্পিন লিড</span>
+                <span class="text-xs text-slate-500">• ওয়েব পুশ ও গ্যামিফাইড স্পিন লিড</span>
             </div>
-            <h1 class="text-2xl font-black text-white flex items-center gap-2">
-                <i class="fa-solid fa-bullhorn text-teal-400"></i>
+            <h1 class="text-2xl font-black text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-bullhorn text-orange-500"></i>
                 <span>ওয়েব পুশ ক্যাম্পেইন ও স্পিন-হুইল লিড কমান্ড হাব</span>
             </h1>
-            <p class="text-xs text-slate-300 mt-1">রিয়েল-টাইম ব্রাউজার পুশ ব্রডকাস্ট, গ্যামিফাইড লাকি-ড্র লিড সংগ্রহ এবং ওয়ান-ক্লিক হোয়াটসঅ্যাপ কুপন কনভার্সন।</p>
+            <p class="text-xs text-slate-500 mt-1">রিয়েল-টাইম ব্রাউজার পুশ ব্রডকাস্ট, গ্যামিফাইড লাকি-ড্র লিড সংগ্রহ এবং ওয়ান-ক্লিক হোয়াটসঅ্যাপ কুপন কনভার্সন।</p>
         </div>
-        <div class="flex items-center gap-3">
-            <button type="button" onclick="PushCampaignsManager.openBroadcastModal()" class="px-4 py-2.5 bg-gradient-to-r from-teal-500 to-emerald-600 hover:from-teal-600 hover:to-emerald-700 text-white font-black rounded-2xl text-xs shadow-lg transition active:scale-95 flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-3">
+            <button type="button" onclick="PushCampaignsManager.openBroadcastModal()" class="px-4 py-2.5 bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 text-white font-black rounded-2xl text-xs shadow-md transition active:scale-95 flex items-center gap-2">
                 <i class="fa-solid fa-paper-plane"></i> <span>+ নতুন পুশ ক্যাম্পেইন</span>
             </button>
-            <button type="button" onclick="PushCampaignsManager.openHistoryDrawer()" class="px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white rounded-2xl text-xs font-bold transition flex items-center gap-1.5">
-                <i class="fa-solid fa-clock-rotate-left text-teal-400"></i> <span>ক্যাম্পেইন হিস্ট্রি</span>
+            <button type="button" onclick="PushCampaignsManager.openHistoryDrawer()" class="px-4 py-2.5 bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 rounded-2xl text-xs font-bold transition flex items-center gap-1.5">
+                <i class="fa-solid fa-clock-rotate-left text-teal-600"></i> <span>ক্যাম্পেইন হিস্ট্রি</span>
             </button>
         </div>
     </div>
@@ -102,6 +102,10 @@ GamifiedFunnelService::ensureSchema($pdo);
     </div>
 </div>
 
+<?php
+$pushProto = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+$pushOrigin = $pushProto . '://' . ($_SERVER['HTTP_HOST'] ?? 'mistyrani.store');
+?>
 <!-- Modal: New Push Broadcast -->
 <div id="modalBroadcast" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
     <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4">
@@ -109,7 +113,7 @@ GamifiedFunnelService::ensureSchema($pdo);
             <h3 class="font-black text-slate-900 text-base flex items-center gap-2">
                 <i class="fa-solid fa-bullhorn text-teal-600"></i> নতুন পুশ নোটিফিকেশন ব্রডকাস্ট
             </h3>
-            <button type="button" onclick="PushCampaignsManager.closeBroadcastModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-400 hover:text-slate-700 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            <button type="button" onclick="PushCampaignsManager.closeBroadcastModal()" aria-label="বন্ধ করুন" class="w-8 h-8 rounded-full bg-slate-100 text-slate-400 hover:text-slate-700 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <form id="formBroadcast" onsubmit="PushCampaignsManager.submitBroadcast(event)" class="space-y-3 text-xs">
             <div>
@@ -118,15 +122,15 @@ GamifiedFunnelService::ensureSchema($pdo);
             </div>
             <div>
                 <label for="pushBody" class="block font-bold text-slate-700 mb-1">বার্তা (Message Body) *</label>
-                <textarea id="pushBody" name="body" autocomplete="off" aria-label="বার্তা" rows="3" required placeholder="খাজুর গুড় ও প্রিমিয়াম প্রডাক্টে অতিরিক্ত ১৫% ছাড় উপভোগ করুন..." class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+                <textarea id="pushBody" name="body" autocomplete="off" aria-label="বার্তা" rows="3" required placeholder="আপনার পছন্দের প্রিমিয়াম প্রডাক্টে অতিরিক্ত ১৫% ছাড় উপভোগ করুন..." class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea>
             </div>
             <div>
                 <label for="pushTargetUrl" class="block font-bold text-slate-700 mb-1">টার্গেট ল্যান্ডিং পেজ URL *</label>
-                <input type="url" id="pushTargetUrl" name="target_url" autocomplete="url" aria-label="টার্গেট ল্যান্ডিং পেজ URL" value="https://khajurabazar.store/" required class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500 font-mono">
+                <input type="url" id="pushTargetUrl" name="target_url" autocomplete="url" aria-label="টার্গেট ল্যান্ডিং পেজ URL" value="<?= htmlspecialchars($pushOrigin, ENT_QUOTES, 'UTF-8') ?>/" required class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500 font-mono">
             </div>
             <div>
                 <label for="pushIconUrl" class="block font-bold text-slate-700 mb-1">আইকন বা ইমেজ URL</label>
-                <input type="url" id="pushIconUrl" name="icon_url" autocomplete="url" aria-label="আইকন বা ইমেজ URL" value="https://khajurabazar.store/favicon.svg" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500 font-mono">
+                <input type="url" id="pushIconUrl" name="icon_url" autocomplete="url" aria-label="আইকন বা ইমেজ URL" value="<?= htmlspecialchars($pushOrigin, ENT_QUOTES, 'UTF-8') ?>/favicon.svg" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500 font-mono">
             </div>
             <button type="submit" id="btnSubmitBroadcast" class="w-full py-3 bg-teal-600 hover:bg-teal-700 text-white font-black rounded-2xl shadow-md transition active:scale-98 flex items-center justify-center gap-2">
                 <i class="fa-solid fa-paper-plane"></i> <span>অবিলম্বে ব্রডকাস্ট করুন</span>
@@ -164,5 +168,15 @@ GamifiedFunnelService::ensureSchema($pdo);
 
 <script src="../assets/js/modules/push_campaigns_broadcast_modal.js?v=<?= filemtime(__DIR__ . '/../assets/js/modules/push_campaigns_broadcast_modal.js') ?: time() ?>"></script>
 <script src="../assets/js/push_campaigns_manager.js?v=<?= filemtime(__DIR__ . '/../assets/js/push_campaigns_manager.js') ?: time() ?>"></script>
+<script>
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        const m = document.getElementById('modalBroadcast');
+        if (m && !m.classList.contains('hidden')) {
+            m.classList.add('hidden');
+        }
+    }
+});
+</script>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

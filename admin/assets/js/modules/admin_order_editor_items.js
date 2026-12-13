@@ -64,10 +64,10 @@
                 </div>
                 <input type="text" class="admin-edit-custom-name w-full px-2.5 py-1 border border-amber-300 rounded-lg bg-amber-50/40 text-xs font-semibold" aria-label="কাস্টম পণ্যের নাম" placeholder="পণ্যের নাম টাইপ করুন (যেমন: ২ পিস প্যান্ট ডায়াপার / এক্সট্রা প্যাড)" value="${initialName.replace(/"/g, '&quot;')}">
             </div>
-            <div class="grid grid-cols-12 gap-1.5 pt-0.5 items-center">
-                <div class="col-span-4 flex items-center gap-1">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-0.5 items-center">
+                <div class="flex items-center gap-1 min-w-0">
                     <span class="text-[10px] text-slate-500 font-semibold shrink-0">সাইজ:</span>
-                    <select class="admin-edit-prod-size w-full px-1.5 py-1 border border-slate-300 rounded-lg text-xs font-bold bg-white text-slate-800" onchange="recalcAdminEditOrderTotal()">
+                    <select class="admin-edit-prod-size w-full min-w-0 px-1.5 py-1 border border-slate-300 rounded-lg text-xs font-bold bg-white text-slate-800" onchange="recalcAdminEditOrderTotal()">
                         <option value="" ${initialSize === '' ? 'selected' : ''}>None / প্যাড</option>
                         <option value="S" ${initialSize === 'S' ? 'selected' : ''}>S (০-৪ কেজি)</option>
                         <option value="M" ${initialSize === 'M' ? 'selected' : ''}>M (৪-৮ কেজি)</option>
@@ -77,13 +77,13 @@
                         <option value="Free" ${initialSize === 'Free' ? 'selected' : ''}>Free</option>
                     </select>
                 </div>
-                <div class="col-span-3 flex items-center gap-1">
+                <div class="flex items-center gap-1 min-w-0">
                     <span class="text-[10px] text-slate-500 font-semibold shrink-0">পিস:</span>
-                    <input type="number" class="admin-edit-prod-qty w-full px-1.5 py-1 border border-slate-300 rounded-lg font-bold text-center text-xs" aria-label="পণ্যের পরিমাণ" min="1" value="${initialQty}" oninput="recalcAdminEditOrderTotal()">
+                    <input type="number" class="admin-edit-prod-qty w-full min-w-0 px-1.5 py-1 border border-slate-300 rounded-lg font-bold text-center text-xs" aria-label="পণ্যের পরিমাণ" min="1" value="${initialQty}" oninput="recalcAdminEditOrderTotal()">
                 </div>
-                <div class="col-span-5 flex items-center gap-1">
+                <div class="flex items-center gap-1 min-w-0">
                     <span class="text-[10px] text-slate-500 font-semibold shrink-0">রেট: ৳</span>
-                    <input type="number" class="admin-edit-prod-price w-full px-2 py-1 border border-slate-300 rounded-lg font-bold text-right text-xs" aria-label="পণ্যের মূল্য" min="0" value="${initialPrice}" oninput="recalcAdminEditOrderTotal()">
+                    <input type="number" style="min-width: 76px;" class="admin-edit-prod-price w-full min-w-0 px-2 py-1 border border-slate-300 rounded-lg font-bold text-right text-xs" aria-label="পণ্যের মূল্য" min="0" value="${initialPrice}" oninput="recalcAdminEditOrderTotal()">
                 </div>
             </div>`;
 

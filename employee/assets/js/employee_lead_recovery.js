@@ -197,8 +197,9 @@ const LeadRecoveryDesk = (() => {
 
     let searchDebounce = null;
     function onSearch(val) {
+        searchQuery = String(val || '').trim();
         clearTimeout(searchDebounce);
-        searchDebounce = setTimeout(() => { searchQuery = val.trim(); load(); }, 300);
+        searchDebounce = setTimeout(() => { load(true); }, 150);
     }
 
     if (document.readyState === 'loading') {
