@@ -85,9 +85,10 @@ function syncManifestFiles(string $stageRoot, string $liveRoot, array $manifest)
         echo "STAGE_EQUALS_LIVE\n";
         return;
     }
+    $canExec = function_exists('exec');
     foreach ($manifest as $rel) {
         $src = $stageRoot . '/' . $rel;
-        if (is_file($src) && substr($rel, -4) === '.php') {
+        if ($canExec && is_file($src) && substr($rel, -4) === '.php') {
             exec(escapeshellarg(PHP_BINARY) . ' -l ' . escapeshellarg($src) . ' 2>&1', $out, $rc);
             if ($rc !== 0) {
                 fwrite(STDERR, "LINT_FAIL $rel: " . implode(' ', $out) . "\n");
