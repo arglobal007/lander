@@ -52,13 +52,13 @@ SELECT
     SUM(CASE WHEN LOWER(o.status) = 'pending' THEN 1 ELSE 0 END) AS pending_total,
     SUM(
         CASE
-            WHEN DATE(o.order_date) = CURRENT_DATE
+            WHEN DATE(CONVERT_TZ(o.order_date, '+00:00', '+06:00')) = DATE(CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+06:00'))
              AND LOWER(o.status) IN ('confirmed', 'processing')
             THEN 1 ELSE 0 END
     ) AS processed_today,
     SUM(
         CASE
-            WHEN DATE(o.order_date) = CURRENT_DATE
+            WHEN DATE(CONVERT_TZ(o.order_date, '+00:00', '+06:00')) = DATE(CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+06:00'))
              AND LOWER(o.status) IN ('shipped', 'delivered')
             THEN 1 ELSE 0 END
     ) AS shipped_today
