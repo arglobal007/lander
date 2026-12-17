@@ -117,7 +117,7 @@ class FranchiseBranchSchema
                 UNIQUE KEY `uniq_emp_page` (`employee_id`, `page_id`),
                 INDEX `idx_fpa_emp` (`employee_id`)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
-            $pdo->exec("INSERT IGNORE INTO `fb_page_assignments` (`employee_id`, `page_id`) VALUES (19, 4), (19, 28), (28, 12)");
+            $pdo->exec("INSERT IGNORE INTO `fb_page_assignments` (`employee_id`, `page_id`) VALUES (19, 4), (19, 28), (78, 12)");
 
             // 8. Ensure Branch Daily Stock Radar Schema
             try {
