@@ -14,9 +14,11 @@ final class OrderApiCourierCanceller
 {
     public static function handleCancelPickup(PDO $pdo, array $scope, array $currentAdmin, array $payload, callable $respond): void
     {
-        $token = baby_katha_array_string($payload, 'csrf_token');
-        if (!lander_orders_validate_csrf($token)) {
-            throw new RuntimeException('নিরাপত্তা টোকেন মেলেনি। পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।');
+        if (empty($currentAdmin['is_cli_api'])) {
+            $token = baby_katha_array_string($payload, 'csrf_token');
+            if (!lander_orders_validate_csrf($token)) {
+                throw new RuntimeException('নিরাপত্তা টোকেন মেলেনি। পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।');
+            }
         }
 
         $orderId = (int)($payload['order_id'] ?? 0);
@@ -98,7 +100,7 @@ final class OrderApiCourierCanceller
                 'source' => 'courier_cancel_pickup',
                 'actor' => $actor
             ]);
-            $tenantId = !empty($rawOrder['tenant_id']) ? (int)$rawOrder['tenant_id'] : (function_exists('baby_katha_current_tenant_id') ? baby_katha_current_tenant_id() : 1);
+            $tenantId = !empty($order['tenant_id']) ? (int)$order['tenant_id'] : (function_exists('baby_katha_current_tenant_id') ? baby_katha_current_tenant_id() : 1);
             require_once dirname(__DIR__, 4) . '/includes/services/order_materialized_state_engine.php';
             OrderMaterializedStateEngine::rebuildMaterializedState($pdo, (int)$tenantId);
         } catch (Throwable $e) {}
