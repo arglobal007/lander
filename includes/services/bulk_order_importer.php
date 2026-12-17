@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/../helpers/order_timestamp_helper.php';
+
 /**
  * Bulk Order Database Import Worker
  * Modular component extracted from includes/services/bulk_order_service.php respecting Rule 3.
@@ -143,15 +145,7 @@ class BulkOrderImporter
             }
 
             $rawRowDate = !empty($r['order_date']) ? trim((string)$r['order_date']) : $batchOrderDate;
-            $finalOrderDate = date('Y-m-d H:i:s');
-            if ($rawRowDate !== '') {
-                if (strlen($rawRowDate) === 10 && preg_match('/^\d{4}-\d{2}-\d{2}$/', $rawRowDate)) {
-                    $finalOrderDate = $rawRowDate . ' ' . date('H:i:s');
-                } else {
-                    $ts = strtotime($rawRowDate);
-                    if ($ts !== false && $ts > 0) $finalOrderDate = date('Y-m-d H:i:s', $ts);
-                }
-            }
+            $finalOrderDate = OrderTimestampHelper::dhakaInputToUtc($rawRowDate);
 
             if ($phone === '' || mb_strlen($address) < 2) { $failedCount++; continue; }
             if ($dupAction === 'skip') {
