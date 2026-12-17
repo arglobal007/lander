@@ -18,8 +18,23 @@ $stageRoot = dirname(__DIR__);
 $liveRoot = detectLiveRoot($stageRoot);
 
 protectStageDirectory($stageRoot, $liveRoot);
-$manifest = loadSyncManifest($stageRoot);
-syncManifestFiles($stageRoot, $liveRoot, $manifest);
+require_once __DIR__ . '/../includes/helpers/gitops_manifest_sync_helper.php';
+$syncStats = GitopsManifestSyncHelper::syncFromStage($stageRoot, $liveRoot);
+foreach ($syncStats['unchanged'] as $rel) {
+    echo "OK $rel\n";
+}
+foreach ($syncStats['synced'] as $rel) {
+    echo "SYNCED $rel\n";
+}
+foreach ($syncStats['missing'] as $rel) {
+    echo "SKIP_MISSING $rel\n";
+}
+if (!empty($syncStats['failed'])) {
+    foreach ($syncStats['failed'] as $err) {
+        fwrite(STDERR, "FAIL $err\n");
+    }
+    exit(2);
+}
 
 $runDiag = in_array('--diag', $argv ?? [], true)
     || !file_exists($liveRoot . '/storage/.sync_diag_v221_done');
@@ -55,75 +70,6 @@ function protectStageDirectory(string $stageRoot, string $liveRoot): void
     if (!file_exists($htPath) || file_get_contents($htPath) !== $denyRules) {
         @file_put_contents($htPath, $denyRules);
     }
-}
-
-function loadSyncManifest(string $stageRoot): array
-{
-    $path = $stageRoot . '/system/sync_manifest.json';
-    if (!file_exists($path)) {
-        fwrite(STDERR, "Missing sync_manifest.json\n");
-        exit(1);
-    }
-    $items = json_decode((string) file_get_contents($path), true);
-    if (!is_array($items)) {
-        fwrite(STDERR, "Invalid sync_manifest.json\n");
-        exit(1);
-    }
-    return array_values(array_filter($items, static function ($rel): bool {
-        if (!is_string($rel) || $rel === '' || strpos($rel, '..') !== false || $rel[0] === '/') {
-            return false;
-        }
-        if (preg_match('#^(\.env|storage/|logs/|uploads/|backups?/|vendor/|\.htaccess$)#i', $rel)) {
-            return false;
-        }
-        return true;
-    }));
-}
-
-function syncManifestFiles(string $stageRoot, string $liveRoot, array $manifest): void
-{
-    if (realpath($stageRoot) === realpath($liveRoot)) {
-        echo "STAGE_EQUALS_LIVE\n";
-        return;
-    }
-    $canExec = function_exists('exec');
-    foreach ($manifest as $rel) {
-        $src = $stageRoot . '/' . $rel;
-        if ($canExec && is_file($src) && substr($rel, -4) === '.php') {
-            exec(escapeshellarg(PHP_BINARY) . ' -l ' . escapeshellarg($src) . ' 2>&1', $out, $rc);
-            if ($rc !== 0) {
-                fwrite(STDERR, "LINT_FAIL $rel: " . implode(' ', $out) . "\n");
-                exit(2);
-            }
-        }
-    }
-    foreach ($manifest as $rel) {
-        $src = $stageRoot . '/' . $rel;
-        $dst = $liveRoot . '/' . $rel;
-        if (!is_file($src)) {
-            echo "SKIP_MISSING $rel\n";
-            continue;
-        }
-        $srcHash = sha256FileSafe($src);
-        $dstHash = is_file($dst) ? sha256FileSafe($dst) : '';
-        if ($srcHash === $dstHash) {
-            echo "OK $rel\n";
-            continue;
-        }
-        $dstDir = dirname($dst);
-        if (!is_dir($dstDir)) {
-            mkdir($dstDir, 0755, true);
-        }
-        $tmp = $dst . '.sync_tmp';
-        copy($src, $tmp);
-        rename($tmp, $dst);
-        echo "SYNCED $rel\n";
-    }
-}
-
-function sha256FileSafe(string $path): string
-{
-    return (string) @hash_file('sha256', $path);
 }
 
 function ensureCliApiKeySafe(string $liveRoot): void
