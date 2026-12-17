@@ -166,6 +166,33 @@ try {
     $results['session_sweep'] = ['status' => 'error', 'message' => $e->getMessage()];
 }
 
+// 8. Task 7: Autonomous Background Facebook Pages Sync & Permanent Token Lifecycle Auto-Heal
+try {
+    require_once __DIR__ . '/../includes/services/fb_background_automation_service.php';
+    $results['fb_background_sync'] = FbBackgroundAutomationService::runCycle($pdo, 8);
+} catch (Throwable $e) {
+    $results['fb_background_sync'] = ['status' => 'error', 'message' => $e->getMessage()];
+}
+
+// 9. Task 8: Autonomous GitOps Manifest Sync (_git_sync -> Live Root, zero SSH needed)
+try {
+    require_once __DIR__ . '/../includes/helpers/gitops_manifest_sync_helper.php';
+    $liveRoot = dirname(__DIR__);
+    $stageRoot = GitopsManifestSyncHelper::detectStageRoot($liveRoot);
+    if ($stageRoot !== null) {
+        $syncRes = GitopsManifestSyncHelper::syncFromStage($stageRoot, $liveRoot);
+        $results['gitops_sync'] = [
+            'status' => empty($syncRes['failed']) ? 'success' : 'partial_error',
+            'synced_count' => count($syncRes['synced']),
+            'unchanged_count' => count($syncRes['unchanged']),
+        ];
+    } else {
+        $results['gitops_sync'] = ['status' => 'skipped', 'message' => 'No _git_sync stage directory'];
+    }
+} catch (Throwable $e) {
+    $results['gitops_sync'] = ['status' => 'error', 'message' => $e->getMessage()];
+}
+
 $elapsed = round((microtime(true) - $start) * 1000, 2);
 $response = ['success' => true, 'timestamp' => date('Y-m-d H:i:s'), 'execution_time_ms' => $elapsed, 'tasks' => $results];
 
