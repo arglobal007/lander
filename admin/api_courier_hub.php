@@ -12,7 +12,12 @@ require_once __DIR__ . '/../system/bootstrap.php';
 require_once __DIR__ . '/../includes/services/courier_dispatch_service.php';
 require_once __DIR__ . '/../includes/helpers/bd_locations_helper.php';
 require_once __DIR__ . '/../includes/services/branch_service.php';
-baby_katha_require_admin();
+require_once __DIR__ . '/includes/helpers/cli_api_auth_helper.php';
+$adminUser = baby_katha_try_cli_api_auth() ?? (baby_katha_current_admin() ?? []);
+if (empty($adminUser['id'])) {
+    baby_katha_require_admin();
+    $adminUser = baby_katha_current_admin() ?? [];
+}
 header('Content-Type: application/json; charset=UTF-8');
 
 $raw = file_get_contents('php://input');
@@ -20,7 +25,6 @@ $payload = json_decode($raw ?: 'null', true) ?: ($_POST ?: $_GET ?: []);
 
 $action = trim((string)($payload['action'] ?? 'list'));
 $pdo = baby_katha_db();
-$adminUser = baby_katha_current_admin() ?? [];
 $actorName = trim((string)($adminUser['name'] ?? 'Admin'));
 $activeTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
 $parseIds = fn() => array_values(array_filter(array_map('intval', (array)($payload['order_ids'] ?? []))));
