@@ -54,6 +54,10 @@ declare(strict_types=1);
                 <span>স্টিকার প্রিন্ট</span>
             </a>
             <?php require __DIR__ . '/../../../includes/components/lang_switcher.php'; ?>
+            <button type="button" data-kb-bell-trigger="1" class="relative w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-gray-700 dark:text-slate-200 hover:text-orange-600 rounded-xl text-xs transition shadow-2xs cursor-pointer shrink-0" title="নোটিফিকেশন ইনবক্স">
+                <i class="fas fa-bell text-xs sm:text-sm"></i>
+                <span data-kb-bell-badge="1" style="display:none" class="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-rose-600 text-white text-[9px] font-black items-center justify-center">0</span>
+            </button>
             <a href="bulk_orders.php?tab=bulk" class="hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 active:scale-95 text-white rounded-xl text-xs font-extrabold shadow-sm transition shrink-0 whitespace-nowrap" title="মেগা বাল্ক পেস্ট এন্ট্রি">
                 <i class="fas fa-bolt text-[11px]"></i> 
                 <span>বাল্ক এন্ট্রি</span>
