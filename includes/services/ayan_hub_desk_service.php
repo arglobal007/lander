@@ -143,12 +143,12 @@ class AyanHubDeskService
         }
 
         $ptDaily = $pdo->prepare("SELECT 
-            DATE(order_date) AS date_key,
+            DATE(CONVERT_TZ(order_date, '+00:00', '+06:00')) AS date_key,
             COUNT(*) AS pt_count,
             COALESCE(SUM(total_amount), 0) AS pt_cod
         FROM orders 
         WHERE tenant_id = ? AND (status = 'courier' OR consignment_id IS NOT NULL) AND order_date >= '2026-11-01'
-        GROUP BY DATE(order_date)");
+        GROUP BY DATE(CONVERT_TZ(order_date, '+00:00', '+06:00'))");
         $ptDaily->execute([$tenantId]);
         $ptMap = [];
         foreach ($ptDaily->fetchAll(PDO::FETCH_ASSOC) as $r) {
