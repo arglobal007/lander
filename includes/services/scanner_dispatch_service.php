@@ -76,9 +76,10 @@ final class ScannerDispatchService
             $tenantSql = " AND (tenant_id = 1 OR tenant_id IS NULL OR tenant_id = 0)";
         }
 
+        $dhakaToday = "DATE(CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+06:00'))";
         $sql = "SELECT
-            SUM(CASE WHEN DATE(packed_at) = CURDATE() THEN 1 ELSE 0 END) AS packed_today,
-            SUM(CASE WHEN DATE(returned_received_at) = CURDATE() THEN 1 ELSE 0 END) AS returned_today,
+            SUM(CASE WHEN DATE(CONVERT_TZ(packed_at, '+00:00', '+06:00')) = {$dhakaToday} THEN 1 ELSE 0 END) AS packed_today,
+            SUM(CASE WHEN DATE(CONVERT_TZ(returned_received_at, '+00:00', '+06:00')) = {$dhakaToday} THEN 1 ELSE 0 END) AS returned_today,
             SUM(CASE WHEN LOWER(status) IN ('processing', 'courier') AND packed_at IS NULL THEN 1 ELSE 0 END) AS pending_pack
         FROM orders WHERE deleted_at IS NULL {$tenantSql}";
 
