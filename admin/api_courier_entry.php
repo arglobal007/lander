@@ -15,7 +15,11 @@ require_once __DIR__ . '/../includes/helpers/bd_locations_helper.php';
 $empUser = function_exists('baby_katha_current_employee') ? baby_katha_current_employee() : null;
 $adminUser = function_exists('baby_katha_current_admin') ? baby_katha_current_admin() : null;
 if (!$adminUser && !$empUser) {
-    baby_katha_require_admin();
+    require_once __DIR__ . '/includes/helpers/cli_api_auth_helper.php';
+    $adminUser = baby_katha_try_cli_api_auth();
+    if ($adminUser === null) {
+        baby_katha_require_admin();
+    }
 }
 
 header('Content-Type: application/json; charset=UTF-8');
