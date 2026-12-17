@@ -100,6 +100,8 @@ class CourierDispatchService
                 $res = SteadfastCourier::create_order($payload);
                 if ((isset($res['status']) && $res['status'] === 'error') || empty($res['consignment']['consignment_id'])) {
                     $errMsg = is_array($res['message'] ?? null) ? json_encode($res['message']) : (string)($res['message'] ?? 'Steadfast API booking failed');
+                    self::logAction($pdo, $orderId, $provider, '', '', 'dispatch_failed', mb_substr($errMsg, 0, 64), $actorName);
+                    error_log("[CourierDispatchService] Order #{$orderId} steadfast push failed: {$errMsg}");
                     return ['success' => false, 'message' => $errMsg];
                 }
                 $cid = (string)$res['consignment']['consignment_id'];
@@ -143,7 +145,10 @@ class CourierDispatchService
                 if ($tStore > 0) $payload['store_id'] = $tStore;
                 $res = PathaoCourier::create_order($payload);
                 if (($res['type'] ?? '') === 'error' || empty($res['consignment_id'])) {
-                    return ['success' => false, 'message' => (string)($res['message'] ?? 'Pathao booking failed')];
+                    $errMsg = (string)($res['message'] ?? 'Pathao booking failed');
+                    self::logAction($pdo, $orderId, $provider, '', '', 'dispatch_failed', mb_substr($errMsg, 0, 64), $actorName);
+                    error_log("[CourierDispatchService] Order #{$orderId} pathao push failed: {$errMsg}");
+                    return ['success' => false, 'message' => $errMsg];
                 }
                 $cid = (string)$res['consignment_id'];
                 $trackingCode = $cid; $fee = (float)($res['delivery_fee'] ?? 0); $courierStatus = 'Pending';
