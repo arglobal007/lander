@@ -17,7 +17,17 @@ require_once __DIR__ . '/includes/controllers/orders/order_api_dispatch_controll
 require_once __DIR__ . '/includes/controllers/orders/order_api_fraud_controller.php';
 require_once dirname(__DIR__) . '/includes/services/autonomous_sync_worker.php';
 
-baby_katha_require_admin();
+$currentAdmin = function_exists('baby_katha_current_admin') ? baby_katha_current_admin() : null;
+if ($currentAdmin === null) {
+    require_once __DIR__ . '/includes/helpers/cli_api_auth_helper.php';
+    $cliAdmin = baby_katha_try_cli_api_auth();
+    if ($cliAdmin !== null) {
+        $currentAdmin = $cliAdmin + ['is_cli_api' => true];
+    } else {
+        baby_katha_require_admin();
+        $currentAdmin = baby_katha_current_admin() ?? [];
+    }
+}
 
 if (session_status() === PHP_SESSION_ACTIVE) {
     session_write_close();
@@ -33,7 +43,6 @@ if (!is_array($payload)) {
 
 $action = baby_katha_array_string($payload, 'action');
 $pdo = baby_katha_db();
-$currentAdmin = baby_katha_current_admin() ?? [];
 $scope = lander_orders_scope($pdo, $currentAdmin);
 
 // Release session lock immediately so background AJAX never blocks UI navigation or parallel tabs
