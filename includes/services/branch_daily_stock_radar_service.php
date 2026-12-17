@@ -73,20 +73,20 @@ class BranchDailyStockRadarService
     ): array {
         self::ensureSchema($pdo);
         if ($date === null || trim($date) === '') {
-            $date = date('Y-m-d');
+            $date = (new DateTime('now', new DateTimeZone('Asia/Dhaka')))->format('Y-m-d');
         }
 
-        // 1. Inward Pieces Today (Logged inwards + Approved restock requests)
+        // 1. Inward Pieces Today (Logged inwards + Approved restock requests in Asia/Dhaka +06:00)
         $inwardPieces = 0;
         try {
             $stmtIn = $pdo->prepare("SELECT COALESCE(SUM(quantity), 0) FROM `branch_stock_logs` 
-                                     WHERE branch_id = ? AND type = 'inward' AND DATE(created_at) = ?");
+                                     WHERE branch_id = ? AND type = 'inward' AND DATE(CONVERT_TZ(created_at, '+00:00', '+06:00')) = ?");
             $stmtIn->execute([$branchId, $date]);
             $inwardPieces = (int)$stmtIn->fetchColumn();
 
             // Also check approved transfer requests if not logged in branch_stock_logs
             $stmtReq = $pdo->prepare("SELECT COALESCE(SUM(requested_qty), 0) FROM `branch_stock_transfer_requests` 
-                                      WHERE branch_id = ? AND status = 'approved' AND DATE(approved_at) = ?");
+                                      WHERE branch_id = ? AND status = 'approved' AND DATE(CONVERT_TZ(approved_at, '+00:00', '+06:00')) = ?");
             $stmtReq->execute([$branchId, $date]);
             $reqInward = (int)$stmtReq->fetchColumn();
             if ($reqInward > $inwardPieces) {
@@ -111,7 +111,7 @@ class BranchDailyStockRadarService
                         LEFT JOIN `products` p ON p.id = oi.product_id
                         WHERE (o.branch_id = ?{$storeCond})
                           AND o.status IN ('courier', 'in_transit', 'delivered')
-                          AND DATE(COALESCE(o.dispatched_at, o.order_date)) = ?
+                          AND DATE(CONVERT_TZ(COALESCE(o.dispatched_at, o.order_date), '+00:00', '+06:00')) = ?
                         GROUP BY COALESCE(p.id, oi.product_id, 0)
                         ORDER BY pieces_count DESC";
 
