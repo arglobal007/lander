@@ -4,6 +4,8 @@
   "admin/api_bulk_orders.php",
   "admin/api_courier_entry.php",
   "admin/api_courier_hub.php",
+  "admin/includes/controllers/orders/order_api_courier_canceller.php",
+  "admin/orders_api.php",
   "assets/js/courier_ai_parser.js",
   "assets/js/modules/courier_batch_dispatcher.js",
   "assets/js/modules/bulk_orders_submitter.js",
