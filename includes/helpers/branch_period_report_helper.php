@@ -64,11 +64,27 @@ class BranchPeriodReportHelper
             $dSt->execute([$tenantId, $fromDt, $toDt]);
             $daily = $dSt->fetchAll(PDO::FETCH_ASSOC) ?: [];
 
+            $shortDetSql = "SELECT o.id, o.order_number, o.customer_name, o.customer_phone, o.total_amount, o.status, o.courier_status, o.consignment_id, o.packed_at, DATE({$dhakaOrderDt}) AS dt
+                FROM orders o WHERE o.tenant_id = ? AND o.deleted_at IS NULL AND {$dhakaOrderDt} BETWEEN ? AND ? AND {$branchFilter} AND {$shortCond}
+                ORDER BY o.id DESC LIMIT 20";
+            $sSt = $pdo->prepare($shortDetSql);
+            $sSt->execute([$tenantId, $fromDt, $toDt]);
+            $shortDetails = $sSt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+
+            $pendSql = "SELECT LOWER(o.status) AS st, DATE({$dhakaOrderDt}) AS dt, COUNT(*) AS cnt
+                FROM orders o WHERE o.tenant_id = ? AND o.deleted_at IS NULL AND {$dhakaOrderDt} BETWEEN ? AND ? AND {$branchFilter} AND LOWER(o.status) IN ('new','pending','processing','confirmed')
+                GROUP BY LOWER(o.status), DATE({$dhakaOrderDt}) ORDER BY dt DESC, cnt DESC";
+            $pSt = $pdo->prepare($pendSql);
+            $pSt->execute([$tenantId, $fromDt, $toDt]);
+            $pendingBreakdown = $pSt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+
             $radarToday = BranchDailyStockRadarService::getDailyRadar($pdo, $bid, $storeId, $toDate, $tenantId);
             $results[] = [
                 'branch' => $b,
                 'employee_count' => count($emps),
                 'period_summary' => $summary,
+                'short_details' => $shortDetails,
+                'pending_breakdown' => $pendingBreakdown,
                 'daily_breakdown' => $daily,
                 'radar_to_date' => [
                     'date' => $radarToday['target_date'],
