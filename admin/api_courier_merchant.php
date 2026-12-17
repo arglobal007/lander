@@ -16,7 +16,15 @@ require_once __DIR__ . '/../includes/services/pathao_ingest_service.php';
 require_once __DIR__ . '/../includes/services/courier_search_helper.php';
 require_once __DIR__ . '/../includes/services/pathao_merchant_parity_service.php';
 
-baby_katha_require_admin();
+$adminUser = function_exists('baby_katha_current_admin') ? baby_katha_current_admin() : null;
+if (!$adminUser) {
+    require_once __DIR__ . '/includes/helpers/cli_api_auth_helper.php';
+    $adminUser = baby_katha_try_cli_api_auth();
+    if ($adminUser === null) {
+        baby_katha_require_admin();
+        $adminUser = baby_katha_current_admin() ?? [];
+    }
+}
 
 header('Content-Type: application/json; charset=UTF-8');
 
@@ -28,7 +36,6 @@ if (!is_array($payload)) {
 
 $action = trim((string)($payload['action'] ?? 'get_dashboards'));
 $pdo = baby_katha_db();
-$adminUser = baby_katha_current_admin() ?? [];
 $actorName = trim((string)($adminUser['name'] ?? 'Admin'));
 $activeTenantId = function_exists('baby_katha_current_tenant_id') ? baby_katha_current_tenant_id() : 1;
 $tenantId = !empty($payload['tenant_id']) 
