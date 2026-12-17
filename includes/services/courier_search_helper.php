@@ -27,9 +27,10 @@ class CourierSearchHelper
 
         // Condition 2: Yesterday or Date match
         if (strtolower($rawQ) === 'yesterday') {
-            $conditions[] = "(DATE(dispatched_at) = DATE_SUB(CURDATE(), INTERVAL 1 DAY) OR DATE(order_date) = DATE_SUB(CURDATE(), INTERVAL 1 DAY))";
+            $dhakaYesterday = "DATE_SUB(DATE(CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+06:00')), INTERVAL 1 DAY)";
+            $conditions[] = "(DATE(CONVERT_TZ(dispatched_at, '+00:00', '+06:00')) = {$dhakaYesterday} OR DATE(CONVERT_TZ(order_date, '+00:00', '+06:00')) = {$dhakaYesterday})";
         } elseif (preg_match('/^\d{4}-\d{2}-\d{2}$/', $rawQ)) {
-            $conditions[] = "(DATE(dispatched_at) = ? OR DATE(order_date) = ?)";
+            $conditions[] = "(DATE(CONVERT_TZ(dispatched_at, '+00:00', '+06:00')) = ? OR DATE(CONVERT_TZ(order_date, '+00:00', '+06:00')) = ?)";
             $params[] = $rawQ;
             $params[] = $rawQ;
         }
@@ -104,10 +105,11 @@ class CourierSearchHelper
 
     public static function getYesterdayStats(PDO $pdo, int $tenantId, string $provider = 'pathao'): array
     {
+        $dhakaYesterday = "DATE_SUB(DATE(CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+06:00')), INTERVAL 1 DAY)";
         $sql = "SELECT COUNT(*) as count, COALESCE(SUM(total_amount), 0) as cod 
                 FROM orders 
                 WHERE LOWER(courier_provider) = ? 
-                  AND (DATE(dispatched_at) = DATE_SUB(CURDATE(), INTERVAL 1 DAY) OR DATE(order_date) = DATE_SUB(CURDATE(), INTERVAL 1 DAY))";
+                  AND (DATE(CONVERT_TZ(dispatched_at, '+00:00', '+06:00')) = {$dhakaYesterday} OR DATE(CONVERT_TZ(order_date, '+00:00', '+06:00')) = {$dhakaYesterday})";
         $params = [strtolower($provider)];
 
         if ($tenantId > 0) {
