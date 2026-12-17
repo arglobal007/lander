@@ -1,5 +1,9 @@
 [
   "admin/.htaccess",
+  "admin/includes/helpers/cli_api_auth_helper.php",
+  "admin/api_bulk_orders.php",
+  "admin/api_courier_entry.php",
+  "admin/api_courier_hub.php",
   "assets/js/courier_ai_parser.js",
   "assets/js/modules/courier_batch_dispatcher.js",
   "assets/js/modules/bulk_orders_submitter.js",
