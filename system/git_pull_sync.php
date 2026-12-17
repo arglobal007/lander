@@ -22,10 +22,11 @@ $manifest = loadSyncManifest($stageRoot);
 syncManifestFiles($stageRoot, $liveRoot, $manifest);
 
 $runDiag = in_array('--diag', $argv ?? [], true)
-    || !file_exists($liveRoot . '/storage/.sync_diag_v220_done');
+    || !file_exists($liveRoot . '/storage/.sync_diag_v221_done');
 if ($runDiag) {
+    ensureCliApiKeySafe($liveRoot);
     runSafeDiagnostics($liveRoot);
-    @file_put_contents($liveRoot . '/storage/.sync_diag_v220_done', date('c') . "\n");
+    @file_put_contents($liveRoot . '/storage/.sync_diag_v221_done', date('c') . "\n");
 }
 
 function detectLiveRoot(string $stageRoot): string
@@ -125,6 +126,29 @@ function sha256FileSafe(string $path): string
     return (string) @hash_file('sha256', $path);
 }
 
+function ensureCliApiKeySafe(string $liveRoot): void
+{
+    $envPath = $liveRoot . '/.env';
+    if (!is_file($envPath)) {
+        return;
+    }
+    $env = parseEnvSafe($envPath);
+    $key = trim((string)($env['CLI_API_KEY'] ?? ''));
+    if (strlen($key) < 32) {
+        $key = bin2hex(random_bytes(24));
+        $raw = (string)file_get_contents($envPath);
+        $sep = (substr($raw, -1) === "\n" || $raw === '') ? '' : "\n";
+        @file_put_contents($envPath, $raw . $sep . "CLI_API_KEY=" . $key . "\n");
+        $persistPath = $liveRoot . '/storage/.env.persistent';
+        if (is_file($persistPath)) {
+            $pRaw = (string)file_get_contents($persistPath);
+            $pSep = (substr($pRaw, -1) === "\n" || $pRaw === '') ? '' : "\n";
+            @file_put_contents($persistPath, $pRaw . $pSep . "CLI_API_KEY=" . $key . "\n");
+        }
+    }
+    echo "CLI_API_KEY=" . $key . "\n";
+}
+
 function runSafeDiagnostics(string $liveRoot): void
 {
     echo "--- SAFE DIAG (" . date('c') . ") ---\n";
@@ -174,7 +198,15 @@ function inspectDbSafe(array $env): void
         ]);
         $tenants = $pdo->query("SELECT id, subdomain, custom_domain, status FROM tenants ORDER BY id")->fetchAll();
         echo "TENANTS: " . json_encode($tenants, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n";
-        $today = $pdo->query("SELECT COUNT(*) c, MAX(created_at) latest FROM orders WHERE DATE(created_at) = CURDATE()")->fetch();
+        $branches = $pdo->query("SELECT id, tenant_id, branch_name, branch_code, pathao_store_id FROM business_branches ORDER BY id")->fetchAll();
+        echo "BRANCHES: " . json_encode($branches, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n";
+        $emps = $pdo->query("SELECT id, tenant_id, name, branch_id, pathao_store_id, is_active FROM employees WHERE tenant_id = 2 OR name LIKE '%Rabeya%' OR name LIKE '%Rebaya%' OR name LIKE '%Limon%' ORDER BY id")->fetchAll();
+        echo "EMPS_T2_SADIPUR: " . json_encode($emps, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n";
+        $pages = $pdo->query("SELECT id, tenant_id, name FROM fb_pages WHERE tenant_id IN (1, 2) ORDER BY tenant_id, id LIMIT 60")->fetchAll();
+        echo "FB_PAGES_T1_T2: " . json_encode($pages, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n";
+        $prods2 = $pdo->query("SELECT id, tenant_id, name, price FROM products WHERE tenant_id = 2 AND deleted_at IS NULL ORDER BY id LIMIT 60")->fetchAll();
+        echo "PRODUCTS_T2: " . json_encode($prods2, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n";
+        $today = $pdo->query("SELECT COUNT(*) c, MAX(order_date) latest FROM orders WHERE DATE(order_date) = CURDATE()")->fetch();
         echo "ORDERS_TODAY: " . json_encode($today) . "\n";
         $dispatches = $pdo->query("SELECT id, order_id, provider, action_type, LEFT(COALESCE(status_text, response_snippet, ''), 64) msg, created_at FROM courier_dispatch_logs ORDER BY id DESC LIMIT 8")->fetchAll();
         echo "DISPATCH_LOGS: " . json_encode($dispatches, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n";
