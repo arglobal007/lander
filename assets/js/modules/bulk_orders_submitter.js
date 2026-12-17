@@ -109,7 +109,7 @@
         const batchCfg = getBatchConfig();
         const idempBase = 'BLK-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
         const isCourierPush = (batchCfg.default_status === 'push_courier' || batchCfg.status === 'push_courier');
-        const CHUNK_SIZE = isCourierPush ? 25 : 50;
+        const CHUNK_SIZE = isCourierPush ? 5 : 25;
         const totalRows = validRows.length, chunks = [];
         for (let i = 0; i < totalRows; i += CHUNK_SIZE) chunks.push(validRows.slice(i, i + CHUNK_SIZE));
 
@@ -132,43 +132,31 @@
             if (btn) btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>${progressMsg}</span>`;
             if (btnSave) btnSave.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>${progressMsg}</span>`;
 
-            try {
-                const res = await fetch(getWizardApi(), {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ action: 'import', rows: chunk, batch: Object.assign({}, batchCfg, { chunk_key: idempBase + '-c' + cIdx }) })
-                });
-                const d = await res.json();
-                if (!d || !d.success) {
-                    restoreButtons();
-                    const errMsg = d?.message || `ব্যাচ চাঙ্ক ${cIdx + 1} ব্যর্থ হয়েছে।`;
-                    if (aggregatedResult.created > 0) {
-                        showWizardToast(`⚠️ ${aggregatedResult.created}টি সফল হওয়ার পর সমস্যা হয়েছে: ${errMsg}`, 'error');
-                        showBulkSuccessModal(aggregatedResult);
-                    } else showWizardToast(errMsg, 'error');
-                    return;
-                }
-                if (!aggregatedResult.batch_code && d.batch_code) aggregatedResult.batch_code = d.batch_code;
-                aggregatedResult.created += (d.created || 0);
-                aggregatedResult.skipped += (d.skipped || 0);
-                aggregatedResult.failed += (d.failed || 0);
-                aggregatedResult.courier_success += (d.courier_success || 0);
-                aggregatedResult.courier_failed += (d.courier_failed || 0);
-                if (Array.isArray(d.courier_errors)) aggregatedResult.courier_errors.push(...d.courier_errors);
-                if (Array.isArray(d.orders)) {
-                    aggregatedResult.orders.push(...d.orders);
-                    d.orders.forEach(co => {
-                        const targetRow = (window.parsedBatchRows || []).find(r => r.customer_phone === co.customer_phone);
-                        if (targetRow) {
-                            targetRow.consignment_id = co.consignment_id || '';
-                            targetRow.courier_error = co.courier_error || null;
-                            const idx = (window.parsedBatchRows || []).indexOf(targetRow);
-                            if (idx >= 0) window.BulkGridRender?.updateRowStatus?.(idx, targetRow);
-                        }
+            let d = null, netFailed = false;
+            for (let attempt = 0; attempt < 3; attempt++) {
+                try {
+                    const res = await fetch(getWizardApi(), {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ action: 'import', rows: chunk, batch: Object.assign({}, batchCfg, { chunk_key: idempBase + '-c' + cIdx }) })
                     });
+                    const rawText = await res.text();
+                    try { d = JSON.parse(rawText); } catch (_) { d = null; }
+                    if ((!d || res.status === 429 || res.status >= 500) && attempt < 2) {
+                        await new Promise(r => setTimeout(r, 1200 * (attempt + 1)));
+                        continue;
+                    }
+                    netFailed = false;
+                    break;
+                } catch (err) {
+                    netFailed = true;
+                    if (attempt < 2) {
+                        await new Promise(r => setTimeout(r, 1200 * (attempt + 1)));
+                        continue;
+                    }
                 }
-                processedCount = endNum;
-            } catch (err) {
+            }
+            if (netFailed) {
                 restoreButtons();
                 const netErr = `নেটওয়ার্ক সংযোগ বিচ্ছিন্ন হয়েছে (${processedCount}/${totalRows} সম্পন্ন)।`;
                 if (aggregatedResult.created > 0) {
@@ -177,6 +165,35 @@
                 } else showWizardToast(netErr, 'error');
                 return;
             }
+            if (!d || !d.success) {
+                restoreButtons();
+                const errMsg = d?.message || `ব্যাচ চাঙ্ক ${cIdx + 1} ব্যর্থ হয়েছে।`;
+                if (aggregatedResult.created > 0) {
+                    showWizardToast(`⚠️ ${aggregatedResult.created}টি সফল হওয়ার পর সমস্যা হয়েছে: ${errMsg}`, 'error');
+                    showBulkSuccessModal(aggregatedResult);
+                } else showWizardToast(errMsg, 'error');
+                return;
+            }
+            if (!aggregatedResult.batch_code && d.batch_code) aggregatedResult.batch_code = d.batch_code;
+            aggregatedResult.created += (d.created || 0);
+            aggregatedResult.skipped += (d.skipped || 0);
+            aggregatedResult.failed += (d.failed || 0);
+            aggregatedResult.courier_success += (d.courier_success || 0);
+            aggregatedResult.courier_failed += (d.courier_failed || 0);
+            if (Array.isArray(d.courier_errors)) aggregatedResult.courier_errors.push(...d.courier_errors);
+            if (Array.isArray(d.orders)) {
+                aggregatedResult.orders.push(...d.orders);
+                d.orders.forEach(co => {
+                    const targetRow = (window.parsedBatchRows || []).find(r => r.customer_phone === co.customer_phone);
+                    if (targetRow) {
+                        targetRow.consignment_id = co.consignment_id || '';
+                        targetRow.courier_error = co.courier_error || null;
+                        const idx = (window.parsedBatchRows || []).indexOf(targetRow);
+                        if (idx >= 0) window.BulkGridRender?.updateRowStatus?.(idx, targetRow);
+                    }
+                });
+            }
+            processedCount = endNum;
         }
 
         restoreButtons();
