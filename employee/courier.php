@@ -42,10 +42,11 @@ $parcels = $courierService->listParcels($currentTab, '', 100);
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>মাই কুরিয়ার হাব | VIP Delivery Attempts | khajurabazar.store</title>
+    <title>মাই কুরিয়ার হাব | VIP Delivery Attempts | <?= htmlspecialchars(function_exists('baby_katha_tenant_domain') ? baby_katha_tenant_domain() : 'Portal') ?></title>
     <meta name="csrf-token" content="<?= htmlspecialchars($csrfToken) ?>">
     <?php require __DIR__ . '/includes/components/auto_update_head.php'; ?>
     <link rel="stylesheet" href="/assets/css/tailwind.prod.css">
+    <link rel="stylesheet" href="/employee/assets/css/employee_responsive.css?v=<?= (string)(file_exists(__DIR__ . '/assets/css/employee_responsive.css') ? filemtime(__DIR__ . '/assets/css/employee_responsive.css') : time()) ?>">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <?php require_once __DIR__ . '/../includes/components/pwa_meta.php'; ?>
     <script>
@@ -97,6 +98,10 @@ $parcels = $courierService->listParcels($currentTab, '', 100);
                         <span>নতুন অর্ডার</span>
                     </a>
                     <?php require __DIR__ . '/../includes/components/lang_switcher.php'; ?>
+                    <button type="button" data-kb-bell-trigger="1" class="relative w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-gray-700 dark:text-slate-200 hover:text-orange-600 rounded-xl text-xs transition shadow-2xs cursor-pointer shrink-0" title="নোটিফিকেশন ইনবক্স">
+                        <i class="fas fa-bell text-xs sm:text-sm"></i>
+                        <span data-kb-bell-badge="1" style="display:none" class="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-rose-600 text-white text-[9px] font-black items-center justify-center">0</span>
+                    </button>
 
                     <a href="dashboard.php" class="hidden md:flex px-2.5 sm:px-3 py-1.5 bg-gray-100 dark:bg-slate-800 hover:bg-gray-200 dark:hover:bg-slate-700 text-gray-700 dark:text-gray-200 rounded-xl text-xs font-bold transition items-center gap-1" title="ড্যাশবোর্ড">
                         <i class="fas fa-clipboard-list text-gray-500"></i>
