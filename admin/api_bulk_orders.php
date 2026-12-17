@@ -247,6 +247,16 @@ try {
         exit;
     }
 
+    if ($action === 'reassign_employee') {
+        $fromEmpId = (int)($payload['from_employee_id'] ?? 0);
+        $toEmpId = (int)($payload['to_employee_id'] ?? 0);
+        $tId = (int)($payload['tenant_id'] ?? ($actor['tenant_id'] ?? 1));
+        require_once __DIR__ . '/../includes/helpers/employee_reroute_helper.php';
+        $mig = EmployeeRerouteHelper::migrateEmployeeAssignments($pdo, $tId, $fromEmpId, $toEmpId);
+        echo json_encode($mig, JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
     echo json_encode(['success' => false, 'message' => 'অবৈধ অ্যাকশন।'], JSON_UNESCAPED_UNICODE);
 } catch (Throwable $e) {
     http_response_code(500);
