@@ -23,6 +23,15 @@ $adminId = $adminUser['id'] ?? null;
 $employee = function_exists('baby_katha_current_employee') ? baby_katha_current_employee() : null;
 
 if (!$adminId && (empty($employee) || empty($employee['id']))) {
+    require_once __DIR__ . '/includes/helpers/cli_api_auth_helper.php';
+    $cliAdmin = baby_katha_try_cli_api_auth();
+    if ($cliAdmin !== null) {
+        $adminUser = $cliAdmin;
+        $adminId = $cliAdmin['id'];
+    }
+}
+
+if (!$adminId && (empty($employee) || empty($employee['id']))) {
     http_response_code(403);
     echo json_encode(['success' => false, 'message' => 'অনুমতি নেই। অনুগ্রহ করে লগইন করুন।'], JSON_UNESCAPED_UNICODE);
     exit;
