@@ -89,12 +89,18 @@ class LandingOrderAssignmentHelper
             } catch (Throwable) {}
         }
 
+        require_once __DIR__ . '/employee_reroute_helper.php';
+
         // 6. Autonomous round-robin assignment among assigned active staff strictly in this tenant
         if ($resolvedLandingPageId !== null && $resolvedLandingPageId > 0) {
             try {
                 $empStmt = $pdo->prepare("SELECT lpa.employee_id FROM landing_page_assignments lpa JOIN employees e ON e.id = lpa.employee_id WHERE lpa.landing_page_id = ? AND e.is_active = 1 AND e.tenant_id = ? ORDER BY lpa.id ASC");
                 $empStmt->execute([$resolvedLandingPageId, $tenantId]);
-                $assignedList = array_map('intval', $empStmt->fetchAll(PDO::FETCH_COLUMN) ?: []);
+                $rawAssigned = array_map('intval', $empStmt->fetchAll(PDO::FETCH_COLUMN) ?: []);
+                $assignedList = array_values(array_unique(array_map(
+                    static fn(int $eid): int => (int)EmployeeRerouteHelper::rerouteAssignedEmployee($pdo, $tenantId, $eid),
+                    $rawAssigned
+                )));
                 if (!empty($assignedList)) {
                     $lastEmpStmt = $pdo->prepare("SELECT assigned_employee_id FROM orders WHERE source_landing_page_id = ? AND tenant_id = ? AND assigned_employee_id IS NOT NULL ORDER BY id DESC LIMIT 1");
                     $lastEmpStmt->execute([$resolvedLandingPageId, $tenantId]);
@@ -120,6 +126,7 @@ class LandingOrderAssignmentHelper
         if ($assignedEmployeeId === null) {
             $assignedEmployeeId = self::getTenantOwnerEmployeeId($pdo, $tenantId);
         }
+        $assignedEmployeeId = EmployeeRerouteHelper::rerouteAssignedEmployee($pdo, $tenantId, $assignedEmployeeId);
 
         $defaultBranch = self::getTenantDefaultBranch($pdo, $tenantId);
 
@@ -163,6 +170,11 @@ class LandingOrderAssignmentHelper
     {
         try {
             $t = $tenantId > 0 ? $tenantId : 1;
+            require_once __DIR__ . '/employee_reroute_helper.php';
+            $ownerFallback = EmployeeRerouteHelper::resolveTenantOwnerFallback($pdo, $t);
+            if ($ownerFallback !== null && $ownerFallback > 0) {
+                return $ownerFallback;
+            }
             $stmt = $pdo->prepare("SELECT e.id FROM employees e LEFT JOIN employee_roles er ON er.id = e.role_id WHERE e.tenant_id = ? AND e.is_active = 1 AND (LOWER(COALESCE(er.role_key, '')) IN ('owner', 'admin', 'business_owner', 'super_admin') OR LOWER(e.name) LIKE '%admin%' OR LOWER(e.name) LIKE '%owner%') ORDER BY (LOWER(COALESCE(er.role_key, '')) = 'owner') DESC, (LOWER(COALESCE(er.role_key, '')) = 'admin') DESC, e.id ASC LIMIT 1");
             $stmt->execute([$t]);
             $ownerId = (int)$stmt->fetchColumn();
