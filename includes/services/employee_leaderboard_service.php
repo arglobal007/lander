@@ -20,7 +20,7 @@ class EmployeeLeaderboardService
         try {
             $sql = "SELECT e.id, e.name,
                            COUNT(DISTINCT CASE WHEN LOWER(o.status) IN ('processing', 'confirmed', 'courier', 'shipped', 'delivered') 
-                                AND DATE(COALESCE(o.confirmed_at, o.order_date)) = CURDATE() THEN o.id END) AS today_confirmed,
+                                AND DATE(CONVERT_TZ(COALESCE(o.confirmed_at, o.order_date), '+00:00', '+06:00')) = DATE(CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+06:00')) THEN o.id END) AS today_confirmed,
                            COUNT(DISTINCT CASE WHEN LOWER(o.status) = 'delivered' THEN o.id END) AS delivered_count,
                            COUNT(DISTINCT CASE WHEN LOWER(o.status) IN ('delivered', 'canceled', 'cancelled', 'returned') THEN o.id END) AS total_resolved
                     FROM employees e LEFT JOIN orders o ON (o.confirmed_by_employee_id = e.id OR o.assigned_employee_id = e.id) AND " . EmployeePerformanceService::getTenantClause('o', $tid) . "
