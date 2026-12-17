@@ -40,7 +40,7 @@ class DailyAdSpendSyncService
         float $rate = self::DEFAULT_EXCHANGE_RATE,
         string $triggeredBy = 'MidnightCron'
     ): array {
-        $syncDate = $targetDate ?: date('Y-m-d', strtotime('-1 day'));
+        $syncDate = $targetDate ?: (new DateTime('yesterday', new DateTimeZone('Asia/Dhaka')))->format('Y-m-d');
         $token = MetaTokenService::getActiveToken($pdo);
 
         $result = [
