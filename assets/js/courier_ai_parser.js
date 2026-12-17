@@ -203,9 +203,12 @@ async function submitSingleOrder(pushToCourier = true) {
     };
     try {
         const res = await fetch('api_courier_entry.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-        const d = await res.json();
-        if (d.success) {
-            const r = (d.results && d.results[0]) ? d.results[0] : {};
+        const rawText = await res.text();
+        let d;
+        try { d = JSON.parse(rawText); } catch (_) { throw new Error(`HTTP ${res.status} — সার্ভার থেকে অবৈধ রেসপন্স এসেছে`); }
+        const r = (d.results && d.results[0]) ? d.results[0] : {};
+        const bookingOk = Boolean(d.success) && (!pushToCourier || r.success !== false);
+        if (bookingOk) {
             const successMsg = pushToCourier ? `🎉 অর্ডার #${r.order_number || ''} তৈরি ও ${provider.toUpperCase()}-এ বুকিং সম্পন্ন!` : `💾 অর্ডার #${r.order_number || ''} সিস্টেমে Confirmed সেভ হয়েছে!`;
             if (window.courierToast) window.courierToast(successMsg, 'success');
             else alert(successMsg);
@@ -214,7 +217,7 @@ async function submitSingleOrder(pushToCourier = true) {
             }
             resetSingleForm();
         } else {
-            const failMsg = d.message || 'বুকিং ব্যর্থ হয়েছে।';
+            const failMsg = r.message || d.message || 'বুকিং ব্যর্থ হয়েছে।';
             if (window.courierToast) window.courierToast(failMsg, 'error');
             else alert('❌ ' + failMsg);
         }
