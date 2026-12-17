@@ -11,6 +11,8 @@ if (PHP_SAPI !== 'cli') {
     http_response_code(403);
     exit("Forbidden\n");
 }
+@ini_set('display_errors', '1');
+@error_reporting(E_ALL);
 
 $stageRoot = dirname(__DIR__);
 $liveRoot = detectLiveRoot($stageRoot);
@@ -67,7 +69,7 @@ function loadSyncManifest(string $stageRoot): array
         exit(1);
     }
     return array_values(array_filter($items, static function ($rel): bool {
-        if (!is_string($rel) || $rel === '' || str_contains($rel, '..') || $rel[0] === '/') {
+        if (!is_string($rel) || $rel === '' || strpos($rel, '..') !== false || $rel[0] === '/') {
             return false;
         }
         if (preg_match('#^(\.env|storage/|logs/|uploads/|backups?/|vendor/|\.htaccess$)#i', $rel)) {
@@ -85,7 +87,7 @@ function syncManifestFiles(string $stageRoot, string $liveRoot, array $manifest)
     }
     foreach ($manifest as $rel) {
         $src = $stageRoot . '/' . $rel;
-        if (is_file($src) && str_ends_with($rel, '.php')) {
+        if (is_file($src) && substr($rel, -4) === '.php') {
             exec(escapeshellarg(PHP_BINARY) . ' -l ' . escapeshellarg($src) . ' 2>&1', $out, $rc);
             if ($rc !== 0) {
                 fwrite(STDERR, "LINT_FAIL $rel: " . implode(' ', $out) . "\n");
@@ -145,7 +147,7 @@ function parseEnvSafe(string $path): array
     }
     foreach (file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $line) {
         $line = trim($line);
-        if ($line === '' || $line[0] === '#' || !str_contains($line, '=')) {
+        if ($line === '' || $line[0] === '#' || strpos($line, '=') === false) {
             continue;
         }
         [$k, $v] = explode('=', $line, 2);
