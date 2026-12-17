@@ -43,7 +43,7 @@ class MarketingPortalService
             $res['total_impressions'] = (int)($spRow['imp'] ?? 0);
             $res['total_clicks'] = (int)($spRow['clk'] ?? 0);
 
-            $stOrders = $pdo->prepare("SELECT COUNT(*) AS total_cnt, COALESCE(SUM(total_amount), 0) AS gross_rev, COUNT(CASE WHEN LOWER(status) IN ('delivered', 'complete', 'completed') THEN 1 END) AS deliv_cnt, COALESCE(SUM(CASE WHEN LOWER(status) IN ('delivered', 'complete', 'completed') THEN total_amount ELSE 0 END), 0) AS deliv_rev FROM orders WHERE DATE(order_date) BETWEEN ? AND ? AND {$tCond}");
+            $stOrders = $pdo->prepare("SELECT COUNT(*) AS total_cnt, COALESCE(SUM(total_amount), 0) AS gross_rev, COUNT(CASE WHEN LOWER(status) IN ('delivered', 'complete', 'completed') THEN 1 END) AS deliv_cnt, COALESCE(SUM(CASE WHEN LOWER(status) IN ('delivered', 'complete', 'completed') THEN total_amount ELSE 0 END), 0) AS deliv_rev FROM orders WHERE DATE(CONVERT_TZ(order_date, '+00:00', '+06:00')) BETWEEN ? AND ? AND {$tCond}");
             $stOrders->execute([$from, $to]);
             $ordRow = $stOrders->fetch(PDO::FETCH_ASSOC);
 
