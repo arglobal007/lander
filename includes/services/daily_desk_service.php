@@ -41,10 +41,11 @@ class DailyDeskService
         try {
             $oTCond = self::getTenantClause('o', $tenantId);
             $cTCond = self::getTenantClause('c', $tenantId);
+            $dhakaToday = "DATE(CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+06:00'))";
             $sql = "INSERT INTO daily_desk_cases (tenant_id, order_id, case_date, kind, status)
-                    SELECT {$tenantId}, o.id, CURDATE(), IF(LOWER(o.status) = 'returned', 'return', IF(LOWER(o.status) = 'on_hold', 'on_hold', 'cancel')), 'open'
+                    SELECT {$tenantId}, o.id, {$dhakaToday}, IF(LOWER(o.status) = 'returned', 'return', IF(LOWER(o.status) = 'on_hold', 'on_hold', 'cancel')), 'open'
                     FROM orders o WHERE {$oTCond} AND LOWER(o.status) IN ('canceled', 'cancelled', 'returned', 'on_hold')
-                      AND (DATE(o.order_date) = CURDATE() OR DATE(COALESCE(o.dispatched_at, o.order_date)) >= DATE_SUB(CURDATE(), INTERVAL 2 DAY))
+                      AND (DATE(CONVERT_TZ(o.order_date, '+00:00', '+06:00')) = {$dhakaToday} OR DATE(CONVERT_TZ(COALESCE(o.dispatched_at, o.order_date), '+00:00', '+06:00')) >= DATE_SUB({$dhakaToday}, INTERVAL 2 DAY))
                       AND NOT EXISTS (SELECT 1 FROM daily_desk_cases c WHERE c.order_id = o.id AND {$cTCond}) LIMIT 200";
             $pdo->exec($sql);
         } catch (Throwable $e) {
@@ -62,7 +63,8 @@ class DailyDeskService
         $kpis = ['today_total' => 0, 'today_open' => 0, 'today_resolved' => 0, 'backlog_count' => 0, 'my_earnings' => 0.0, 'pending_payout' => 0.0];
 
         try {
-            $r = $pdo->query("SELECT SUM(CASE WHEN case_date = CURDATE() THEN 1 ELSE 0 END) AS today_cnt, SUM(CASE WHEN case_date = CURDATE() AND status = 'open' THEN 1 ELSE 0 END) AS open_cnt, SUM(CASE WHEN case_date = CURDATE() AND status = 'resolved' THEN 1 ELSE 0 END) AS resolved_cnt, SUM(CASE WHEN case_date < CURDATE() AND status = 'open' THEN 1 ELSE 0 END) AS backlog_cnt FROM daily_desk_cases WHERE {$tCond} {$empClause}")->fetch(PDO::FETCH_ASSOC) ?: [];
+            $dhakaToday = "DATE(CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+06:00'))";
+            $r = $pdo->query("SELECT SUM(CASE WHEN case_date = {$dhakaToday} THEN 1 ELSE 0 END) AS today_cnt, SUM(CASE WHEN case_date = {$dhakaToday} AND status = 'open' THEN 1 ELSE 0 END) AS open_cnt, SUM(CASE WHEN case_date = {$dhakaToday} AND status = 'resolved' THEN 1 ELSE 0 END) AS resolved_cnt, SUM(CASE WHEN case_date < {$dhakaToday} AND status = 'open' THEN 1 ELSE 0 END) AS backlog_cnt FROM daily_desk_cases WHERE {$tCond} {$empClause}")->fetch(PDO::FETCH_ASSOC) ?: [];
             $kpis['today_total'] = (int)($r['today_cnt'] ?? 0);
             $kpis['today_open'] = (int)($r['open_cnt'] ?? 0);
             $kpis['today_resolved'] = (int)($r['resolved_cnt'] ?? 0);
@@ -91,8 +93,9 @@ class DailyDeskService
         $where = [self::getTenantClause('c', $tenantId), self::getTenantClause('o', $tenantId)];
         $params = [];
 
-        if ($scope === 'today') $where[] = "c.case_date = CURDATE()";
-        elseif ($scope === 'backlog') $where[] = "c.case_date < CURDATE() AND c.status = 'open'";
+        $dhakaToday = "DATE(CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+06:00'))";
+        if ($scope === 'today') $where[] = "c.case_date = {$dhakaToday}";
+        elseif ($scope === 'backlog') $where[] = "c.case_date < {$dhakaToday} AND c.status = 'open'";
 
         if ($kind !== '' && $kind !== 'all') { $where[] = "c.kind = :kind"; $params['kind'] = $kind; }
         if ($status !== '' && $status !== 'all') { $where[] = "c.status = :status"; $params['status'] = $status; }
