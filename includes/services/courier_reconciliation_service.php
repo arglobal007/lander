@@ -40,7 +40,7 @@ class CourierReconciliationService
         $where[] = "( (o.courier_provider IS NOT NULL AND o.courier_provider != '') OR o.packed_at IS NOT NULL OR LOWER(o.status) IN ('courier', 'shipped', 'delivered', 'returned') )";
 
         if ($date !== '') {
-            $where[] = "(DATE(o.order_date) = :dt OR (o.dispatched_at IS NOT NULL AND DATE(o.dispatched_at) = :dt) OR (o.packed_at IS NOT NULL AND DATE(o.packed_at) = :dt))";
+            $where[] = "(DATE(CONVERT_TZ(o.order_date, '+00:00', '+06:00')) = :dt OR (o.dispatched_at IS NOT NULL AND DATE(CONVERT_TZ(o.dispatched_at, '+00:00', '+06:00')) = :dt) OR (o.packed_at IS NOT NULL AND DATE(CONVERT_TZ(o.packed_at, '+00:00', '+06:00')) = :dt))";
             $params['dt'] = $date;
         }
 
