@@ -8,7 +8,7 @@
 window.CourierBatchDispatcher = (function () {
     'use strict';
 
-    const DEFAULT_CHUNK_SIZE = 15;
+    const DEFAULT_CHUNK_SIZE = 5;
 
     function chunkArray(arr, size) {
         const chunks = [];
@@ -19,23 +19,43 @@ window.CourierBatchDispatcher = (function () {
     }
 
     async function dispatchSingleChunk(chunkIds, provider, extra) {
-        const res = await fetch('api_courier_hub.php', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'push_bulk', order_ids: chunkIds, provider, extra })
-        });
+        let lastErr = null;
+        for (let attempt = 0; attempt < 3; attempt++) {
+            try {
+                const res = await fetch('api_courier_hub.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'push_bulk', order_ids: chunkIds, provider, extra })
+                });
 
-        const rawText = await res.text();
-        let data;
-        try {
-            data = JSON.parse(rawText);
-        } catch (err) {
-            if (rawText.includes('<!DOCTYPE') || res.status >= 500) {
-                throw new Error(`সার্ভার টাইমআউট বা সংযোগ বিচ্ছিন্ন হয়েছে (HTTP ${res.status})। অনুগ্রহ করে পেজ রিফ্রেশ করে আবার চেষ্টা করুন।`);
+                const rawText = await res.text();
+                let data;
+                try {
+                    data = JSON.parse(rawText);
+                } catch (err) {
+                    if ((res.status === 429 || res.status >= 500 || rawText.includes('<!DOCTYPE')) && attempt < 2) {
+                        await new Promise(r => setTimeout(r, 1200 * (attempt + 1)));
+                        continue;
+                    }
+                    if (rawText.includes('<!DOCTYPE') || res.status >= 500) {
+                        throw new Error(`সার্ভার টাইমআউট বা সংযোগ বিচ্ছিন্ন হয়েছে (HTTP ${res.status})। অনুগ্রহ করে পেজ রিফ্রেশ করে আবার চেষ্টা করুন।`);
+                    }
+                    throw new Error(`সার্ভার থেকে ত্রুটিপূর্ণ উত্তর এসেছে: ${err.message}`);
+                }
+                if ((res.status === 429 || res.status >= 500) && attempt < 2) {
+                    await new Promise(r => setTimeout(r, 1200 * (attempt + 1)));
+                    continue;
+                }
+                return data;
+            } catch (err) {
+                lastErr = err;
+                if (attempt < 2) {
+                    await new Promise(r => setTimeout(r, 1200 * (attempt + 1)));
+                    continue;
+                }
             }
-            throw new Error(`সার্ভার থেকে ত্রুটিপূর্ণ উত্তর এসেছে: ${err.message}`);
         }
-        return data;
+        throw lastErr || new Error('নেটওয়ার্ক সংযোগ ব্যর্থ হয়েছে।');
     }
 
     async function pushInBatches(orderIds, provider, extra = {}, options = {}) {
