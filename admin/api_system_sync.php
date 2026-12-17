@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../system/bootstrap.php';
 require_once __DIR__ . '/../includes/helpers/gitops_manifest_sync_helper.php';
+require_once __DIR__ . '/../includes/helpers/order_timestamp_helper.php';
 
 header('Content-Type: application/json; charset=UTF-8');
 
@@ -29,6 +30,24 @@ if (!is_array($payload)) {
     $payload = $_POST ?: $_GET ?: [];
 }
 $action = trim((string)($payload['action'] ?? $_GET['action'] ?? 'sync'));
+
+if ($action === 'normalize_timestamps') {
+    $pdo = baby_katha_db();
+    $tenantId = (int)($payload['tenant_id'] ?? $_GET['tenant_id'] ?? 0);
+    $dryRun = !empty($payload['dry_run']) || (isset($_GET['dry_run']) && $_GET['dry_run'] !== '0');
+    $before = OrderTimestampHelper::inspectSkewedOrderDates($pdo, $tenantId, 15);
+    $healed = $dryRun ? 0 : OrderTimestampHelper::healSkewedOrderDates($pdo, $tenantId);
+    $after = $dryRun ? $before : OrderTimestampHelper::inspectSkewedOrderDates($pdo, $tenantId, 10);
+    echo json_encode([
+        'success' => true,
+        'dry_run' => $dryRun,
+        'tenant_id' => $tenantId,
+        'healed_count' => $healed,
+        'before' => $before,
+        'after' => $after,
+    ], JSON_UNESCAPED_UNICODE);
+    exit;
+}
 
 $liveRoot = dirname(__DIR__);
 $stageRoot = GitopsManifestSyncHelper::detectStageRoot($liveRoot);
