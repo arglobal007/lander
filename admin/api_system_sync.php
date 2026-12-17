@@ -31,6 +31,19 @@ if (!is_array($payload)) {
 }
 $action = trim((string)($payload['action'] ?? $_GET['action'] ?? 'sync'));
 
+if ($action === 'branch_period_report') {
+    require_once __DIR__ . '/../includes/helpers/branch_period_report_helper.php';
+    $pdo = baby_katha_db();
+    $tenantId = max(1, (int)($payload['tenant_id'] ?? $_GET['tenant_id'] ?? 2));
+    $fromDate = trim((string)($payload['from'] ?? $_GET['from'] ?? '2026-12-01'));
+    $toDate = trim((string)($payload['to'] ?? $_GET['to'] ?? '2026-12-18'));
+    echo json_encode([
+        'success' => true,
+        'report' => BranchPeriodReportHelper::buildReport($pdo, $tenantId, $fromDate, $toDate),
+    ], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
 if ($action === 'normalize_timestamps') {
     $pdo = baby_katha_db();
     $tenantId = (int)($payload['tenant_id'] ?? $_GET['tenant_id'] ?? 0);
