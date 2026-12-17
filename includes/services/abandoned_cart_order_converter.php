@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/../helpers/order_timestamp_helper.php';
+
 /**
  * AbandonedCartOrderConverter - 1-Click Dropped Checkout Conversion Engine
  * Converts incomplete checkout leads into confirmed live orders with transaction safety.
@@ -56,7 +58,7 @@ class AbandonedCartOrderConverter
         $prodName = trim((string)($cart['product_name'] ?? '')) ?: 'পণ্য';
         $cartTotal = max(0.0, (float)($cart['cart_total'] ?? 0.0));
         $token = bin2hex(random_bytes(16));
-        $now = date('Y-m-d H:i:s');
+        $now = OrderTimestampHelper::nowUtc();
         $initialNote = "অসম্পূর্ণ চেকআউট (Lead #{$cartId}) থেকে ১-ক্লিকে রিকভার করা হয়েছে by {$actorName}";
 
         $pdo->beginTransaction();
