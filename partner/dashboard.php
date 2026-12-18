@@ -46,7 +46,8 @@ if (!empty($fbIds)) {
     $fbInSql = implode(',', array_map('intval', $fbIds));
     $scopeParts[] = "o.fb_page_id IN ({$fbInSql})";
 }
-$scopeSql = "(" . implode(' OR ', $scopeParts) . ")";
+$tenantClause = ($tenantId <= 1) ? "(o.tenant_id = 1 OR o.tenant_id IS NULL OR o.tenant_id = 0)" : "o.tenant_id = {$tenantId}";
+$scopeSql = "{$tenantClause} AND (" . implode(' OR ', $scopeParts) . ")";
 
 $recentSql = "SELECT o.id, o.order_number, o.customer_name, o.customer_phone, o.total_amount, o.status, o.order_date, e.name AS staff_name
               FROM orders o
@@ -56,8 +57,8 @@ $recentSql = "SELECT o.id, o.order_number, o.customer_name, o.customer_phone, o.
 $recentStmt = $pdo->query($recentSql);
 $recentOrders = $recentStmt ? ($recentStmt->fetchAll(PDO::FETCH_ASSOC) ?: []) : [];
 
-// 4. Today's Specific Count
-$todaySql = "SELECT COUNT(*) FROM orders o WHERE {$scopeSql} AND DATE(o.order_date) = CURDATE() AND o.deleted_at IS NULL";
+// 4. Today's Specific Count (Asia/Dhaka +06:00)
+$todaySql = "SELECT COUNT(*) FROM orders o WHERE {$scopeSql} AND DATE(CONVERT_TZ(o.order_date, '+00:00', '+06:00')) = DATE(CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+06:00')) AND o.deleted_at IS NULL";
 $todayStmt = $pdo->query($todaySql);
 $todayOrderCount = $todayStmt ? (int)$todayStmt->fetchColumn() : 0;
 
@@ -260,7 +261,7 @@ require __DIR__ . '/includes/partner_nav.php';
                             </span>
                         </td>
                         <td class="py-3 px-4 text-right text-slate-400 text-[11px]">
-                            <?= date('d M, h:i A', strtotime((string)$ro['order_date'])) ?>
+                            <?= date('d M, h:i A', strtotime((string)$ro['order_date'] . ' UTC')) ?>
                         </td>
                     </tr>
                     <?php endforeach; ?>
