@@ -121,6 +121,10 @@ final class ExternalCourierMatcherService
         };
 
         $totalPendingCount = count($pendingOrders);
+        $usedCidStmt = $pdo->prepare("SELECT DISTINCT consignment_id FROM orders WHERE tenant_id = ? AND deleted_at IS NULL AND consignment_id IS NOT NULL AND consignment_id <> '' AND LOWER(status) NOT IN ('canceled', 'cancelled')");
+        $usedCidStmt->execute([$tenantId]);
+        $usedCids = array_flip($usedCidStmt->fetchAll(PDO::FETCH_COLUMN) ?: []);
+
         foreach ($stores as $sId) {
             if (count($consumedIds) >= $totalPendingCount) break;
             foreach ([0, 1] as $archiveFlag) {
@@ -138,7 +142,7 @@ final class ExternalCourierMatcherService
 
                     foreach ($data as $o) {
                         $cid = trim((string)($o['order_consignment_id'] ?? ''));
-                        if ($cid === '') continue;
+                        if ($cid === '' || isset($usedCids[$cid])) continue;
 
                         $matchedOrder = null;
                         $mOrdId = strtoupper(trim((string)($o['merchant_order_id'] ?? '')));
@@ -150,12 +154,15 @@ final class ExternalCourierMatcherService
                         }
 
                         $cp = substr(preg_replace('/\D+/', '', (string)($o['recipient_phone'] ?? '')), -11);
+                        $parcelCreatedUtc = !empty($o['order_created_at']) ? (strtotime((string)$o['order_created_at']) - 21600) : 0;
                         if (!$matchedOrder && $cp !== '' && !empty($pendingByPhone[$cp])) {
                             foreach ($pendingByPhone[$cp] as $cand) {
-                                if (empty($consumedIds[(int)$cand['id']])) {
-                                    $matchedOrder = $cand;
-                                    break;
-                                }
+                                if (!empty($consumedIds[(int)$cand['id']])) continue;
+                                // Never attach an older Pathao parcel onto a newer pending order
+                                $candTs = !empty($cand['order_date']) ? strtotime((string)$cand['order_date']) : 0;
+                                if ($parcelCreatedUtc > 0 && $candTs > 0 && $parcelCreatedUtc < ($candTs - 7200)) continue;
+                                $matchedOrder = $cand;
+                                break;
                             }
                         }
 
@@ -174,6 +181,7 @@ final class ExternalCourierMatcherService
                             'id' => (int)$matchedOrder['id']
                         ]);
 
+                        $usedCids[$cid] = true;
                         $consumedIds[(int)$matchedOrder['id']] = true;
                         $updated[] = [
                             'order_id' => $matchedOrder['id'],
