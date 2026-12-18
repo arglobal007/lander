@@ -8,6 +8,8 @@ declare(strict_types=1);
  * 
  * @version 3.361.0
  */
+require_once __DIR__ . '/../../../includes/helpers/order_timestamp_helper.php';
+
 class AdminDashboardService
 {
     public static function formatBdt(float $amount): string
@@ -156,13 +158,15 @@ class AdminDashboardService
         $deliveredOrders = (int)($tot['delivered'] ?? 0);
         $canceledOrders = (int)($tot['canceled'] ?? 0);
 
-        // 3. Time Windows (Asia/Dhaka UTC+6)
-        $dhaka = new DateTime('now', new DateTimeZone('Asia/Dhaka'));
-        $todayStart = (clone $dhaka)->setTime(0, 0, 0)->format('Y-m-d H:i:s');
-        $todayEnd   = (clone $dhaka)->setTime(23, 59, 59)->format('Y-m-d H:i:s');
-        $yestStart  = (clone $dhaka)->modify('-1 day')->setTime(0, 0, 0)->format('Y-m-d H:i:s');
-        $yestEnd    = (clone $dhaka)->modify('-1 day')->setTime(23, 59, 59)->format('Y-m-d H:i:s');
-        $weekStart  = (clone $dhaka)->modify('-6 days')->setTime(0, 0, 0)->format('Y-m-d H:i:s');
+        // 3. Time Windows (Asia/Dhaka UTC+6 converted to UTC for indexed order_date comparison)
+        $dhakaTz = new DateTimeZone('Asia/Dhaka');
+        $utcTz = new DateTimeZone('UTC');
+        $dhaka = new DateTime('now', $dhakaTz);
+        $todayStart = (clone $dhaka)->setTime(0, 0, 0)->setTimezone($utcTz)->format('Y-m-d H:i:s');
+        $todayEnd   = (clone $dhaka)->setTime(23, 59, 59)->setTimezone($utcTz)->format('Y-m-d H:i:s');
+        $yestStart  = (clone $dhaka)->modify('-1 day')->setTime(0, 0, 0)->setTimezone($utcTz)->format('Y-m-d H:i:s');
+        $yestEnd    = (clone $dhaka)->modify('-1 day')->setTime(23, 59, 59)->setTimezone($utcTz)->format('Y-m-d H:i:s');
+        $weekStart  = (clone $dhaka)->modify('-6 days')->setTime(0, 0, 0)->setTimezone($utcTz)->format('Y-m-d H:i:s');
 
         $fetchWindow = function(string $start, string $end) use ($pdo, $tenantId, $extraWhere): array {
             $stmt = $pdo->prepare("SELECT COUNT(*) as orders, COALESCE(SUM(total_amount), 0) as rev, SUM(CASE WHEN LOWER(status) IN ('pending', 'new') THEN 1 ELSE 0 END) as pending, SUM(CASE WHEN LOWER(status) = 'delivered' THEN 1 ELSE 0 END) as delivered, SUM(CASE WHEN LOWER(status) IN ('cancelled', 'canceled') THEN 1 ELSE 0 END) as canceled FROM orders WHERE tenant_id = ? AND deleted_at IS NULL AND order_date >= ? AND order_date <= ? {$extraWhere}");
@@ -228,28 +232,10 @@ class AdminDashboardService
             $loc = function_exists('resolve_bd_location') ? resolve_bd_location($addr) : ['district' => ''];
             $ord['detected_district'] = !empty($loc['district']) ? $loc['district'] : 'বাংলাদেশ';
 
-            // Relative age calculation
-            $orderTs = !empty($ord['order_date']) ? strtotime((string)$ord['order_date']) : 0;
-            $diffSec = max(0, time() - $orderTs);
-            if ($orderTs > 0) {
-                if ($diffSec < 60) {
-                    $ord['relative_age'] = 'এইমাত্র';
-                    $ord['is_fresh'] = true;
-                } elseif ($diffSec < 3600) {
-                    $ord['relative_age'] = floor($diffSec / 60) . ' মি. আগে';
-                    $ord['is_fresh'] = ($diffSec < 900);
-                } elseif ($diffSec < 86400) {
-                    $ord['relative_age'] = floor($diffSec / 3600) . ' ঘণ্টা আগে';
-                    $ord['is_fresh'] = false;
-                } else {
-                    $days = floor($diffSec / 86400);
-                    $ord['relative_age'] = $days . ' দিন আগে';
-                    $ord['is_fresh'] = false;
-                }
-            } else {
-                $ord['relative_age'] = '—';
-                $ord['is_fresh'] = false;
-            }
+            // Relative age calculation (orders.order_date is stored in UTC)
+            $ageInfo = OrderTimestampHelper::formatRelativeAgeUtc($ord['order_date'] ?? null);
+            $ord['relative_age'] = $ageInfo['label'];
+            $ord['is_fresh'] = $ageInfo['is_fresh'];
         }
         unset($ord);
 
