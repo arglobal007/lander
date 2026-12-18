@@ -8,6 +8,8 @@ declare(strict_types=1);
  *
  * @version 1.0.0
  */
+require_once __DIR__ . '/../../../includes/helpers/order_timestamp_helper.php';
+
 class DashboardSystemVitalsService
 {
     public static function getVitals(PDO $pdo, int $tenantId): array
@@ -102,8 +104,9 @@ class DashboardSystemVitalsService
     {
         $adToday = 0.0; $adYesterday = 0.0;
         try {
-            $adToday = (float)$pdo->query("SELECT COALESCE(SUM(amount), 0) FROM ad_spend_entries WHERE {$tCond} AND spend_date = CURDATE()")->fetchColumn();
-            $adYesterday = (float)$pdo->query("SELECT COALESCE(SUM(amount), 0) FROM ad_spend_entries WHERE {$tCond} AND spend_date = DATE_SUB(CURDATE(), INTERVAL 1 DAY)")->fetchColumn();
+            $dhakaToday = OrderTimestampHelper::dhakaTodaySql();
+            $adToday = (float)$pdo->query("SELECT COALESCE(SUM(amount), 0) FROM ad_spend_entries WHERE {$tCond} AND spend_date = {$dhakaToday}")->fetchColumn();
+            $adYesterday = (float)$pdo->query("SELECT COALESCE(SUM(amount), 0) FROM ad_spend_entries WHERE {$tCond} AND spend_date = DATE_SUB({$dhakaToday}, INTERVAL 1 DAY)")->fetchColumn();
         } catch (Throwable $e) {}
 
         $cartCount = 0; $cartVal = 0.0;
@@ -140,12 +143,6 @@ class DashboardSystemVitalsService
 
     private static function formatAge(string $dt): string
     {
-        $ts = strtotime($dt);
-        if (!$ts) return '—';
-        $diff = max(0, time() - $ts);
-        if ($diff < 60) return 'এইমাত্র';
-        if ($diff < 3600) return floor($diff / 60) . ' মি. আগে';
-        if ($diff < 86400) return floor($diff / 3600) . ' ঘ. আগে';
-        return floor($diff / 86400) . ' দিন আগে';
+        return OrderTimestampHelper::formatRelativeAgeUtc($dt, true)['label'];
     }
 }
