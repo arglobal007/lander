@@ -12,7 +12,14 @@ declare(strict_types=1);
 require_once __DIR__ . '/../system/bootstrap.php';
 require_once __DIR__ . '/../includes/services/external_courier_matcher_service.php';
 
-baby_katha_require_admin();
+$adminUser = function_exists('baby_katha_current_admin') ? baby_katha_current_admin() : null;
+if ($adminUser === null) {
+    require_once __DIR__ . '/includes/helpers/cli_api_auth_helper.php';
+    $adminUser = baby_katha_try_cli_api_auth();
+    if ($adminUser === null) {
+        baby_katha_require_admin();
+    }
+}
 header('Content-Type: application/json; charset=UTF-8');
 
 // Non-blocking session release
