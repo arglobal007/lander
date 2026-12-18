@@ -53,19 +53,31 @@ final class CourierHubHealthService
             $ghostStmt->execute();
             $healedGhosts = $ghostStmt->rowCount();
 
-            // 3. Invalidate caches and prewarm snapshot
+            // 3. Repair duplicate active orders sharing the same consignment_id
+            require_once __DIR__ . '/courier_duplicate_cid_healer.php';
+            $dupRes = CourierDuplicateCidHealer::heal($pdo, $tenantId, $actorName);
+            $healedDups = (int)($dupRes['healed_duplicates'] ?? 0);
+
+            // 4. Invalidate caches and prewarm snapshot
             require_once __DIR__ . '/fast_transient_cache.php';
             FastTransientCache::forgetTenant($tenantId);
             FastTransientCache::forget("courier_hub_summary_t{$tenantId}");
+
+            if ($healedDups > 0 && file_exists(__DIR__ . '/order_materialized_state_engine.php')) {
+                require_once __DIR__ . '/order_materialized_state_engine.php';
+                OrderMaterializedStateEngine::rebuildMaterializedState($pdo, $tenantId);
+            }
 
             require_once __DIR__ . '/courier_hub_snapshot_service.php';
             CourierHubSnapshotService::prewarm($pdo, $tenantId);
 
             return [
-                'success'        => true,
-                'healed_zombies' => $healedZombies,
-                'healed_ghosts'  => $healedGhosts,
-                'message'        => "সিস্টেম হেলথ রিপেয়ার সম্পন্ন: {$healedZombies}টি বাতিল বুকিং রিসেট হয়েছে এবং {$healedGhosts}টি ট্র্যাকিংহীন পার্সেল প্রসেসিং তালিকায় পুনরুদ্ধার হয়েছে।"
+                'success'           => true,
+                'healed_zombies'    => $healedZombies,
+                'healed_ghosts'     => $healedGhosts,
+                'healed_duplicates' => $healedDups,
+                'duplicate_details' => $dupRes['details'] ?? [],
+                'message'           => "সিস্টেম হেলথ রিপেয়ার সম্পন্ন: {$healedZombies}টি বাতিল বুকিং রিসেট, {$healedGhosts}টি ট্র্যাকিংহীন পার্সেল পুনরুদ্ধার এবং {$healedDups}টি ডুপ্লিকেট CID ক্লিন হয়েছে।"
             ];
         } catch (Throwable $e) {
             return [
