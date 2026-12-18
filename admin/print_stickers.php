@@ -70,8 +70,8 @@ if ($idsParam !== '') {
         $where[] = "LOWER(o.status) IN ('processing', 'courier', 'pending', 'confirmed')";
     }
     if ($dateParam !== '') {
-        $targetDate = ($dateParam === 'today') ? date('Y-m-d') : $dateParam;
-        $where[] = "(DATE(o.order_date) = ? OR DATE(o.dispatched_at) = ?)";
+        $targetDate = ($dateParam === 'today') ? (new DateTimeImmutable('now', new DateTimeZone('Asia/Dhaka')))->format('Y-m-d') : $dateParam;
+        $where[] = "(DATE(CONVERT_TZ(o.order_date, '+00:00', '+06:00')) = ? OR DATE(CONVERT_TZ(o.dispatched_at, '+00:00', '+06:00')) = ?)";
         $params[] = $targetDate;
         $params[] = $targetDate;
     }
