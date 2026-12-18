@@ -56,7 +56,7 @@ class RecallService
         $empClause = ($employeeId !== null && $employeeId > 0) ? " AND assigned_employee_id = " . (int)$employeeId : "";
         $kpis = ['open' => 0, 'working' => 0, 'reordered' => 0, 'done_today' => 0, 'overdue' => 0, 'total' => 0];
         try {
-            $sql = "SELECT SUM(CASE WHEN stage = 'open' THEN 1 ELSE 0 END) AS open_cnt, SUM(CASE WHEN stage = 'working' THEN 1 ELSE 0 END) AS working_cnt, SUM(CASE WHEN stage = 'reordered' THEN 1 ELSE 0 END) AS reordered_cnt, SUM(CASE WHEN stage IN ('done','reordered') AND DATE(updated_at) = CURDATE() THEN 1 ELSE 0 END) AS done_today_cnt, SUM(CASE WHEN stage IN ('open','working') AND next_due_at < NOW() THEN 1 ELSE 0 END) AS overdue_cnt, COUNT(*) AS total_cnt FROM customer_recall_tasks WHERE {$tClause} {$empClause}";
+            $sql = "SELECT SUM(CASE WHEN stage = 'open' THEN 1 ELSE 0 END) AS open_cnt, SUM(CASE WHEN stage = 'working' THEN 1 ELSE 0 END) AS working_cnt, SUM(CASE WHEN stage = 'reordered' THEN 1 ELSE 0 END) AS reordered_cnt, SUM(CASE WHEN stage IN ('done','reordered') AND DATE(CONVERT_TZ(updated_at, '+00:00', '+06:00')) = DATE(CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+06:00')) THEN 1 ELSE 0 END) AS done_today_cnt, SUM(CASE WHEN stage IN ('open','working') AND next_due_at < NOW() THEN 1 ELSE 0 END) AS overdue_cnt, COUNT(*) AS total_cnt FROM customer_recall_tasks WHERE {$tClause} {$empClause}";
             $r = $pdo->query($sql)->fetch(PDO::FETCH_ASSOC) ?: [];
             $kpis['open'] = (int)($r['open_cnt'] ?? 0);
             $kpis['working'] = (int)($r['working_cnt'] ?? 0);
