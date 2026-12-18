@@ -94,6 +94,8 @@ class BranchDailyStockRadarService
             }
         } catch (Throwable) {}
 
+        $tenantClause = ($tenantId <= 1) ? "(o.tenant_id = 1 OR o.tenant_id IS NULL OR o.tenant_id = 0)" : ("o.tenant_id = " . (int)$tenantId);
+
         // 2. Courier Pushed Pieces (Dispatched today for this branch)
         $pushedItems = [];
         $totalPushedPieces = 0;
@@ -109,7 +111,8 @@ class BranchDailyStockRadarService
                         FROM `orders` o
                         JOIN `order_items` oi ON oi.order_id = o.id
                         LEFT JOIN `products` p ON p.id = oi.product_id
-                        WHERE (o.branch_id = ?{$storeCond})
+                        WHERE {$tenantClause}
+                          AND (o.branch_id = ?{$storeCond})
                           AND o.status IN ('courier', 'in_transit', 'delivered')
                           AND DATE(CONVERT_TZ(COALESCE(o.dispatched_at, o.order_date), '+00:00', '+06:00')) = ?
                         GROUP BY COALESCE(p.id, oi.product_id, 0)
@@ -146,7 +149,8 @@ class BranchDailyStockRadarService
                           JOIN `order_items` oi ON oi.order_id = o.id
                           LEFT JOIN `products` p ON p.id = oi.product_id
                           LEFT JOIN `branch_stock_allocations` bsa ON bsa.product_id = p.id AND bsa.branch_id = ?
-                          WHERE (o.branch_id = ?{$storeCond})
+                          WHERE {$tenantClause}
+                            AND (o.branch_id = ?{$storeCond})
                             AND o.status IN ('new', 'pending', 'processing', 'confirmed')
                           GROUP BY COALESCE(p.id, oi.product_id, 0)
                           ORDER BY required_pieces DESC";
@@ -195,7 +199,7 @@ class BranchDailyStockRadarService
 
         return [
             'target_date' => $date,
-            'is_today' => ($date === date('Y-m-d')),
+            'is_today' => ($date === (new DateTimeImmutable('now', new DateTimeZone('Asia/Dhaka')))->format('Y-m-d')),
             'inward_pieces' => $inwardPieces,
             'pushed_pieces' => $totalPushedPieces,
             'pushed_orders' => $totalPushedOrders,
