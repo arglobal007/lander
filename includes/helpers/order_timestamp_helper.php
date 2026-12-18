@@ -11,6 +11,64 @@ class OrderTimestampHelper
         return gmdate('Y-m-d H:i:s');
     }
 
+    public static function dhakaTodayDate(): string
+    {
+        return (new DateTimeImmutable('now', new DateTimeZone('Asia/Dhaka')))->format('Y-m-d');
+    }
+
+    public static function dhakaTodaySql(): string
+    {
+        return "DATE(CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+06:00'))";
+    }
+
+    public static function dhakaRangeToUtc(string $dhakaStartDate, ?string $dhakaEndDate = null): array
+    {
+        $dhakaTz = new DateTimeZone('Asia/Dhaka');
+        $utcTz = new DateTimeZone('UTC');
+        $endDate = $dhakaEndDate ?? $dhakaStartDate;
+        $startUtc = (new DateTimeImmutable($dhakaStartDate . ' 00:00:00', $dhakaTz))
+            ->setTimezone($utcTz)
+            ->format('Y-m-d H:i:s');
+        $endUtc = (new DateTimeImmutable($endDate . ' 23:59:59', $dhakaTz))
+            ->setTimezone($utcTz)
+            ->format('Y-m-d H:i:s');
+        return [$startUtc, $endUtc];
+    }
+
+    public static function parseUtcTimestamp(?string $utcDatetime): int
+    {
+        $raw = trim((string)$utcDatetime);
+        if ($raw === '' || str_starts_with($raw, '0000-00-00')) {
+            return 0;
+        }
+        try {
+            $dt = new DateTimeImmutable($raw, new DateTimeZone('UTC'));
+            return $dt->getTimestamp();
+        } catch (Throwable $e) {
+            return 0;
+        }
+    }
+
+    public static function formatRelativeAgeUtc(?string $utcDatetime, bool $shortMinutes = false): array
+    {
+        $ts = self::parseUtcTimestamp($utcDatetime);
+        if ($ts <= 0) {
+            return ['label' => '—', 'is_fresh' => false];
+        }
+        $diff = max(0, time() - $ts);
+        if ($diff < 60) {
+            return ['label' => 'এইমাত্র', 'is_fresh' => true];
+        }
+        if ($diff < 3600) {
+            return ['label' => floor($diff / 60) . ' মি. আগে', 'is_fresh' => ($diff < 900)];
+        }
+        if ($diff < 86400) {
+            $unit = $shortMinutes ? 'ঘ.' : 'ঘণ্টা';
+            return ['label' => floor($diff / 3600) . " {$unit} আগে", 'is_fresh' => false];
+        }
+        return ['label' => floor($diff / 86400) . ' দিন আগে', 'is_fresh' => false];
+    }
+
     public static function dhakaInputToUtc(?string $rawDate): string
     {
         $raw = trim((string)$rawDate);
