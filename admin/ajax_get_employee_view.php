@@ -58,10 +58,11 @@ try {
     require_once __DIR__ . '/includes/services/employee_channel_analytics_helper.php';
     $channelAnalytics = EmployeeChannelAnalyticsHelper::computeChannelBreakdown($orders);
 
+    $dhakaToday = "DATE(CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+06:00'))";
     $kpiSql = "SELECT
-            COUNT(DISTINCT CASE WHEN DATE(o.order_date) = CURRENT_DATE THEN o.id END) AS new_today,
+            COUNT(DISTINCT CASE WHEN DATE(CONVERT_TZ(o.order_date, '+00:00', '+06:00')) = {$dhakaToday} THEN o.id END) AS new_today,
             COUNT(DISTINCT CASE WHEN LOWER(o.status) IN ('pending', 'new') THEN o.id END) AS total_pending,
-            COUNT(DISTINCT CASE WHEN LOWER(o.status) IN ('confirmed', 'processing', 'courier', 'shipped', 'delivered') AND DATE(o.order_date) = CURRENT_DATE THEN o.id END) AS confirmed_today
+            COUNT(DISTINCT CASE WHEN LOWER(o.status) IN ('confirmed', 'processing', 'courier', 'shipped', 'delivered') AND DATE(CONVERT_TZ(o.order_date, '+00:00', '+06:00')) = {$dhakaToday} THEN o.id END) AS confirmed_today
         FROM orders AS o
         LEFT JOIN landing_pages AS lp_direct ON lp_direct.id = o.source_landing_page_id
         LEFT JOIN landing_pages AS lp_fallback ON ((o.source_landing_page_id IS NULL OR o.source_landing_page_id = 0) AND lp_fallback.filename = o.source_filename)
@@ -80,7 +81,7 @@ try {
 $currency = defined('CURRENCY_CODE') ? CURRENCY_CODE : 'USD';
 $escape = static fn(?string $v): string => htmlspecialchars($v ?? '', ENT_QUOTES, 'UTF-8');
 $formatCurrency = static fn($a): string => sprintf('%s %s', $currency, number_format(is_numeric($a) ? (float)$a : 0.0, 2, '.', ','));
-$formatDate = static fn(?string $v): string => ($v === null || $v === '') ? '-' : (strtotime($v) ? date('M j, Y g:i A', strtotime($v)) : $v);
+$formatDate = static fn(?string $v): string => ($v === null || $v === '') ? '-' : (($ts = strtotime($v . ' UTC')) ? date('M j, Y g:i A', $ts) : $v);
 $normalizeStatus = static function(?string $s): string {
     $v = strtolower(trim((string)$s));
     if ($v === 'new') return 'pending';
@@ -103,4 +104,3 @@ $dashboardDomId = 'employee-dashboard-' . bin2hex(random_bytes(4));
 $totalOrders = count($orders);
 $totalLandingPages = count($landingPages);
 require __DIR__ . '/includes/components/employee/employee_view_modal.php';
-
