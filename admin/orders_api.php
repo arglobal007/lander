@@ -44,6 +44,7 @@ if (!is_array($payload)) {
 $action = baby_katha_array_string($payload, 'action');
 $pdo = baby_katha_db();
 $scope = lander_orders_scope($pdo, $currentAdmin);
+$scope['is_cli_api'] = !empty($currentAdmin['is_cli_api']);
 
 // Release session lock immediately so background AJAX never blocks UI navigation or parallel tabs
 if (session_status() === PHP_SESSION_ACTIVE) {
