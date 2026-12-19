@@ -109,13 +109,14 @@ class DashboardSystemVitalsService
             $adYesterday = (float)$pdo->query("SELECT COALESCE(SUM(amount), 0) FROM ad_spend_entries WHERE {$tCond} AND spend_date = DATE_SUB({$dhakaToday}, INTERVAL 1 DAY)")->fetchColumn();
         } catch (Throwable $e) {}
 
-        $cartCount = 0; $cartVal = 0.0;
+        $cartCount = 0; $cartVal = 0.0; $cartPending = 0;
         try {
             if (file_exists(__DIR__ . '/../../../includes/services/abandoned_cart_service.php')) {
                 require_once __DIR__ . '/../../../includes/services/abandoned_cart_service.php';
                 $cm = AbandonedCartService::getMetrics($pdo, $tenantId);
                 $cartCount = (int)($cm['total_abandoned'] ?? 0);
                 $cartVal = (float)($cm['recoverable_value'] ?? 0);
+                $cartPending = (int)($cm['assigned_pending'] ?? 0);
             }
         } catch (Throwable $e) {}
 
@@ -142,6 +143,7 @@ class DashboardSystemVitalsService
             'ad_yesterday'       => $adYesterday,
             'cart_count'         => $cartCount,
             'cart_value'         => $cartVal,
+            'cart_pending'       => $cartPending,
             'open_chats'         => $openChats,
             'unread_msgs'        => $unreadMsgs,
             'low_stock'          => $lowStock,
