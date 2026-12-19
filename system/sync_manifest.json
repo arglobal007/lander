@@ -18,6 +18,7 @@
   "assets/js/abandoned_cart_beacon.js",
   "assets/js/courier_ai_parser.js",
   "assets/js/modules/courier_batch_dispatcher.js",
+  "assets/js/modules/courier_bulk_deterministic_parser.js",
   "assets/js/modules/bulk_orders_submitter.js",
   "employee/includes/components/orders_header_nav.php",
   "employee/courier.php",
