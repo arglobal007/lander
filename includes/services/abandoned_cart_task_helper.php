@@ -171,6 +171,18 @@ class AbandonedCartTaskHelper
         return ['success' => true, 'updated' => $totalUpdated, 'message' => "{$totalUpdated}টি রিকভারি টাস্ক " . count($eIds) . " জন কর্মীর মধ্যে সমানভাবে ভাগ করে দেওয়া হয়েছে!"];
     }
 
+    public static function resolveDefaultAssigneeId(PDO $pdo, int $tenantId): ?int
+    {
+        try {
+            $tCond = AbandonedCartService::getTenantClause('', $tenantId);
+            $stmt = $pdo->query("SELECT id FROM `employees` WHERE {$tCond} AND `is_active` = 1 AND (LOWER(`name`) LIKE '%limon%' OR `name` LIKE '%লিমন%') ORDER BY `id` ASC LIMIT 1");
+            $id = (int)$stmt->fetchColumn();
+            return $id > 0 ? $id : null;
+        } catch (Throwable $e) {
+            return null;
+        }
+    }
+
     public static function formatTimeAgo(?string $datetime): string
     {
         if (!$datetime) return 'এইমাত্র';
