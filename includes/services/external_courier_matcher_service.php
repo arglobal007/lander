@@ -27,16 +27,21 @@ final class ExternalCourierMatcherService
 
         require_once $pathaoOmsFile;
         require_once $courierHelperFile;
+        require_once $root . '/includes/helpers/order_timestamp_helper.php';
+
+        $tCond = ($tenantId <= 1)
+            ? "(tenant_id = 1 OR tenant_id IS NULL OR tenant_id = 0)"
+            : "tenant_id = " . (int)$tenantId;
 
         // Fetch unlinked pending/processing orders
-        $stmt = $pdo->prepare("SELECT id, order_number, customer_phone, customer_name, status, total_amount, order_date 
+        $stmt = $pdo->query("SELECT id, order_number, customer_phone, customer_name, status, total_amount, order_date 
             FROM orders 
-            WHERE tenant_id = ? 
+            WHERE {$tCond}
+              AND deleted_at IS NULL
               AND status IN ('processing', 'pending', 'new', 'confirmed') 
-              AND (consignment_id IS NULL OR consignment_id = '')
+              AND (consignment_id IS NULL OR consignment_id = '' OR consignment_id = '0')
             ORDER BY id DESC");
-        $stmt->execute([$tenantId]);
-        $pendingOrders = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $pendingOrders = $stmt ? $stmt->fetchAll(PDO::FETCH_ASSOC) : [];
 
         if (empty($pendingOrders)) {
             return ['success' => true, 'reconciled_count' => 0, 'message' => 'No pending unlinked orders to reconcile'];
@@ -121,9 +126,8 @@ final class ExternalCourierMatcherService
         };
 
         $totalPendingCount = count($pendingOrders);
-        $usedCidStmt = $pdo->prepare("SELECT DISTINCT consignment_id FROM orders WHERE tenant_id = ? AND deleted_at IS NULL AND consignment_id IS NOT NULL AND consignment_id <> '' AND LOWER(status) NOT IN ('canceled', 'cancelled')");
-        $usedCidStmt->execute([$tenantId]);
-        $usedCids = array_flip($usedCidStmt->fetchAll(PDO::FETCH_COLUMN) ?: []);
+        $usedCidStmt = $pdo->query("SELECT DISTINCT consignment_id FROM orders WHERE {$tCond} AND deleted_at IS NULL AND consignment_id IS NOT NULL AND consignment_id <> '' AND LOWER(status) NOT IN ('canceled', 'cancelled')");
+        $usedCids = array_flip(($usedCidStmt ? $usedCidStmt->fetchAll(PDO::FETCH_COLUMN) : []) ?: []);
 
         foreach ($stores as $sId) {
             if (count($consumedIds) >= $totalPendingCount) break;
@@ -154,15 +158,27 @@ final class ExternalCourierMatcherService
                         }
 
                         $cp = substr(preg_replace('/\D+/', '', (string)($o['recipient_phone'] ?? '')), -11);
-                        $parcelCreatedUtc = !empty($o['order_created_at']) ? (strtotime((string)$o['order_created_at']) - 21600) : 0;
+                        $parcelCreatedUtc = !empty($o['order_created_at'])
+                            ? OrderTimestampHelper::parseUtcTimestamp(OrderTimestampHelper::dhakaInputToUtc((string)$o['order_created_at']))
+                            : 0;
+                        $parcelCod = (float)($o['recipient_collect'] ?? $o['amount_to_collect'] ?? 0);
                         if (!$matchedOrder && $cp !== '' && !empty($pendingByPhone[$cp])) {
+                            $fallbackCand = null;
                             foreach ($pendingByPhone[$cp] as $cand) {
                                 if (!empty($consumedIds[(int)$cand['id']])) continue;
                                 // Never attach an older Pathao parcel onto a newer pending order
-                                $candTs = !empty($cand['order_date']) ? strtotime((string)$cand['order_date']) : 0;
+                                $candTs = !empty($cand['order_date']) ? OrderTimestampHelper::parseUtcTimestamp((string)$cand['order_date']) : 0;
                                 if ($parcelCreatedUtc > 0 && $candTs > 0 && $parcelCreatedUtc < ($candTs - 7200)) continue;
-                                $matchedOrder = $cand;
-                                break;
+                                if ($parcelCod > 0 && abs((float)($cand['total_amount'] ?? 0) - $parcelCod) <= 5.0) {
+                                    $matchedOrder = $cand;
+                                    break;
+                                }
+                                if ($fallbackCand === null) {
+                                    $fallbackCand = $cand;
+                                }
+                            }
+                            if (!$matchedOrder && $fallbackCand !== null) {
+                                $matchedOrder = $fallbackCand;
                             }
                         }
 
@@ -170,7 +186,9 @@ final class ExternalCourierMatcherService
 
                         $cStatus = strtolower(str_replace(' ', '_', trim((string)($o['order_status'] ?? 'in_transit'))));
                         $oStatus = $mapOrderStatus($cStatus);
-                        $dispatchedAt = !empty($o['order_created_at']) ? $o['order_created_at'] : date('Y-m-d H:i:s');
+                        $dispatchedAt = !empty($o['order_created_at'])
+                            ? OrderTimestampHelper::dhakaInputToUtc((string)$o['order_created_at'])
+                            : OrderTimestampHelper::nowUtc();
 
                         $updateStmt->execute([
                             'cid1' => $cid,
