@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../helpers/order_timestamp_helper.php';
+require_once __DIR__ . '/bulk_order_processing_matcher.php';
 
 /**
  * Bulk Order Database Import Worker
@@ -123,9 +124,8 @@ class BulkOrderImporter
 
         $batchOrderDate = !empty($batchMeta['order_date']) ? trim((string)$batchMeta['order_date']) : '';
         $orderStmt = $pdo->prepare("INSERT INTO orders (tenant_id, branch_id, branch_code, order_number, customer_name, customer_phone, shipping_address, billing_address, total_amount, status, source_landing_page_id, source_filename, access_token, assigned_employee_id, fb_page_id, fb_page_name, courier_provider, courier_store_id, is_recall, is_exchange, exchange_note, order_source_type, notes, order_date) VALUES (:tenant_id, :branch_id, :branch_code, :order_number, :customer_name, :customer_phone, :shipping_address, :billing_address, :total_amount, :status, :lp_id, :source_filename, :access_token, :emp_id, :fb_page_id, :fb_page_name, :courier_provider, :courier_store_id, :is_recall, :is_exchange, :exchange_note, :order_source_type, :notes, :order_date)");
-        $itemStmt = $pdo->prepare("INSERT INTO order_items (order_id, product_id, quantity, price_per_unit) VALUES (:order_id, :product_id, :quantity, :price_per_unit)");
         $noteStmt = $pdo->prepare("INSERT INTO order_notes (order_id, admin_id, note, created_at) VALUES (:order_id, :admin_id, :note, NOW())");
-        $createdCount = 0; $skippedCount = 0; $failedCount = 0; $createdOrders = [];
+        $createdCount = 0; $autoUpdatedCount = 0; $skippedCount = 0; $failedCount = 0; $createdOrders = [];
 
         foreach ($rows as $r) {
             $phone = trim((string)($r['customer_phone'] ?? ''));
@@ -179,75 +179,72 @@ class BulkOrderImporter
                 default => 'AR-',
             };
 
+            $batchProducts = !empty($r['batch_products']) && is_array($r['batch_products']) ? $r['batch_products'] : (!empty($batchMeta['batch_products']) && is_array($batchMeta['batch_products']) ? $batchMeta['batch_products'] : []);
+            $rowStoreId = !empty($r['courier_store_id']) ? (int)$r['courier_store_id'] : $courierStoreId;
             try {
-                $pdo->beginTransaction();
-                $tempNum = $orderPrefix . time() . '-' . mt_rand(100, 999);
-                $orderStmt->execute([
-                    'tenant_id' => $tenantId, 'branch_id' => $branchId, 'branch_code' => $branchCode,
-                    'order_number' => $tempNum, 'customer_name' => $name !== '' ? $name : 'সম্মানিত গ্রাহক',
-                    'customer_phone' => $phone, 'shipping_address' => $fullAddress, 'billing_address' => $address,
-                    'total_amount' => number_format($amount, 2, '.', ''), 'status' => ($defaultStatus === 'push_courier') ? 'processing' : $defaultStatus,
-                    'lp_id' => $landingPageId, 'source_filename' => $sourceFilename, 'access_token' => bin2hex(random_bytes(24)),
-                    'emp_id' => $employeeId, 'fb_page_id' => $fbPageId, 'fb_page_name' => $fbPageName, 'courier_provider' => $courierProvider,
-                    'courier_store_id' => (!empty($row['courier_store_id']) ? (int)$row['courier_store_id'] : $courierStoreId), 'is_recall' => $isRecall ? 1 : 0,
-                    'is_exchange' => $isExchange, 'exchange_note' => ($exchangeNote !== '' ? $exchangeNote : null),
-                    'order_source_type' => $orderSourceType, 'notes' => ($note !== '' ? $note : null),
-                    'order_date' => $finalOrderDate,
-                ]);
-                $orderId = (int)$pdo->lastInsertId();
-                $orderNumber = $orderPrefix . $orderId;
-                $pdo->prepare('UPDATE orders SET order_number = :num WHERE id = :id')->execute(['num' => $orderNumber, 'id' => $orderId]);
+                $autoUpdatedInfo = null;
+                if ($dupAction === 'auto_update') {
+                    $autoUpdatedInfo = BulkOrderProcessingMatcher::resolveAndUpdateExisting($pdo, [
+                        'tenant_id' => $tenantId, 'phone' => $phone, 'branch_id' => $branchId, 'branch_code' => $branchCode,
+                        'courier_store_id' => $rowStoreId, 'courier_provider' => $courierProvider, 'employee_id' => $employeeId,
+                        'customer_name' => $name !== '' ? $name : 'সম্মানিত গ্রাহক', 'full_address' => $fullAddress,
+                        'billing_address' => $address, 'amount' => $amount, 'qty' => $qty, 'product_id' => $productId,
+                        'batch_products' => $batchProducts, 'is_exchange' => $isExchange, 'exchange_note' => $exchangeNote,
+                        'note' => $note, 'variant' => $variant, 'default_status' => $defaultStatus, 'actor_name' => $actor['name'] ?? 'Admin',
+                    ]);
+                }
 
-                $batchProducts = !empty($batchMeta['batch_products']) && is_array($batchMeta['batch_products']) ? $batchMeta['batch_products'] : [];
-                $hasItems = false;
-                if (!empty($batchProducts)) {
-                    foreach ($batchProducts as $bp) {
-                        $bpPid = (int)($bp['product_id'] ?? 0);
-                        $bpQty = max(1, (int)($bp['quantity'] ?? 1));
-                        $bpPrice = (float)($bp['unit_price'] ?? 0.0);
-                        if ($bpPid > 0) {
-                            $itemStmt->execute(['order_id' => $orderId, 'product_id' => $bpPid, 'quantity' => $bpQty, 'price_per_unit' => number_format($bpPrice, 2, '.', '')]);
-                            $hasItems = true;
-                        }
-                    }
-                } elseif ($productId > 0) {
-                    $itemStmt->execute(['order_id' => $orderId, 'product_id' => $productId, 'quantity' => $qty, 'price_per_unit' => number_format($qty > 0 ? ($amount / $qty) : $amount, 2, '.', '')]);
-                    $hasItems = true;
+                if ($autoUpdatedInfo !== null) {
+                    $orderId = (int)$autoUpdatedInfo['order_id'];
+                    $orderNumber = (string)$autoUpdatedInfo['order_number'];
+                    $autoUpdatedCount++;
                 } else {
-                    require_once __DIR__ . '/product_catalog_matching_engine.php';
-                    $match = ProductCatalogMatchingEngine::matchProduct($pdo, $fullAddress . ' ' . $variant . ' ' . $note, $tenantId);
-                    if ($match['matched'] && !empty($match['product_id'])) {
-                        $mPid = (int)$match['product_id'];
-                        $mPrice = (float)($match['product']['price'] ?? $amount);
-                        $itemStmt->execute(['order_id' => $orderId, 'product_id' => $mPid, 'quantity' => $qty, 'price_per_unit' => number_format($qty > 0 ? ($amount / $qty) : $mPrice, 2, '.', '')]);
-                        $hasItems = true;
+                    $pdo->beginTransaction();
+                    $tempNum = $orderPrefix . time() . '-' . mt_rand(100, 999);
+                    $orderStmt->execute([
+                        'tenant_id' => $tenantId, 'branch_id' => $branchId, 'branch_code' => $branchCode,
+                        'order_number' => $tempNum, 'customer_name' => $name !== '' ? $name : 'সম্মানিত গ্রাহক',
+                        'customer_phone' => $phone, 'shipping_address' => $fullAddress, 'billing_address' => $address,
+                        'total_amount' => number_format($amount, 2, '.', ''), 'status' => ($defaultStatus === 'push_courier') ? 'processing' : $defaultStatus,
+                        'lp_id' => $landingPageId, 'source_filename' => $sourceFilename, 'access_token' => bin2hex(random_bytes(24)),
+                        'emp_id' => $employeeId, 'fb_page_id' => $fbPageId, 'fb_page_name' => $fbPageName, 'courier_provider' => $courierProvider,
+                        'courier_store_id' => $rowStoreId, 'is_recall' => $isRecall ? 1 : 0,
+                        'is_exchange' => $isExchange, 'exchange_note' => ($exchangeNote !== '' ? $exchangeNote : null),
+                        'order_source_type' => $orderSourceType, 'notes' => ($note !== '' ? $note : null),
+                        'order_date' => $finalOrderDate,
+                    ]);
+                    $orderId = (int)$pdo->lastInsertId();
+                    $orderNumber = $orderPrefix . $orderId;
+                    $pdo->prepare('UPDATE orders SET order_number = :num WHERE id = :id')->execute(['num' => $orderNumber, 'id' => $orderId]);
+                    $hasItems = BulkOrderProcessingMatcher::insertResolvedItems(
+                        $pdo, $orderId, $tenantId, $batchProducts, $productId, $qty, $amount, $fullAddress . ' ' . $variant . ' ' . $note
+                    );
+                    if ($hasItems) {
+                        require_once __DIR__ . '/warehouse_godown_deduction_service.php';
+                        WarehouseGodownDeductionService::deductOrderStock($pdo, $orderId, $tenantId, 'BulkImporter');
                     }
+
+                    $audit = ["স্মার্ট বাল্ক ইমপোর্ট ({$batchCode})", "এন্ট্রিকারী: " . ($actor['name'] ?? 'Admin')];
+                    if ($isRecall) $audit[] = "চ্যানেল: 📞 ফ্রি রিকল অর্ডার (৳০ বিজ্ঞাপন খরচ)";
+                    elseif ($fbPageName) $audit[] = "ফেসবুক পেজ: {$fbPageName}";
+                    if ($employeeId) $audit[] = "অ্যাসাইনড এমপ্লয়ী আইডি: #{$employeeId}";
+                    if ($variant !== '') $audit[] = "ভ্যারিয়েন্ট: {$variant}";
+                    if ($note !== '') $audit[] = "নোট: {$note}";
+                    $noteStmt->execute(['order_id' => $orderId, 'admin_id' => 1, 'note' => implode(' | ', $audit)]);
+                    $pdo->commit();
+
+                    try {
+                        require_once __DIR__ . '/sync_webhook_dispatcher.php'; require_once __DIR__ . '/abandoned_cart_service.php';
+                        SyncWebhookDispatcher::triggerOrder($pdo, 'order.created', (int)$orderId, ['source' => 'bulk_mega_paste', 'batch_code' => $batchCode]);
+                        AbandonedCartService::markAsRecovered($pdo, $phone, $orderId, (int)$tenantId);
+                    } catch (Throwable) {}
+                    $createdCount++;
                 }
-
-                if ($hasItems) {
-                    require_once __DIR__ . '/warehouse_godown_deduction_service.php';
-                    WarehouseGodownDeductionService::deductOrderStock($pdo, $orderId, $tenantId, 'BulkImporter');
-                }
-
-                $audit = ["স্মার্ট বাল্ক ইমপোর্ট ({$batchCode})", "এন্ট্রিকারী: " . ($actor['name'] ?? 'Admin')];
-                if ($isRecall) $audit[] = "চ্যানেল: 📞 ফ্রি রিকল অর্ডার (৳০ বিজ্ঞাপন খরচ)";
-                elseif ($fbPageName) $audit[] = "ফেসবুক পেজ: {$fbPageName}";
-                if ($employeeId) $audit[] = "অ্যাসাইনড এমপ্লয়ী আইডি: #{$employeeId}";
-                if ($variant !== '') $audit[] = "ভ্যারিয়েন্ট: {$variant}";
-                if ($note !== '') $audit[] = "নোট: {$note}";
-                $noteStmt->execute(['order_id' => $orderId, 'admin_id' => 1, 'note' => implode(' | ', $audit)]);
-                $pdo->commit();
-
-                try {
-                    require_once __DIR__ . '/sync_webhook_dispatcher.php'; require_once __DIR__ . '/abandoned_cart_service.php';
-                    SyncWebhookDispatcher::triggerOrder($pdo, 'order.created', (int)$orderId, ['source' => 'bulk_mega_paste', 'batch_code' => $batchCode]);
-                    AbandonedCartService::markAsRecovered($pdo, $phone, $orderId, (int)$tenantId);
-                } catch (Throwable) {}
 
                 $courierDispatched = false; $courierError = null; $consignmentId = ''; $trackingCode = '';
                 if ($defaultStatus === 'push_courier' || strtolower($defaultStatus) === 'courier') {
                     $courierNote = ($variant !== '') ? (($note !== '' ? ($note . ' | ') : '') . $variant) : $note;
-                    $dispatchExtra = ['note' => $courierNote] + ($courierStoreId > 0 ? ['store_id' => $courierStoreId] : []);
+                    $dispatchExtra = ['note' => $courierNote] + ($rowStoreId > 0 ? ['store_id' => $rowStoreId] : []);
                     try {
                         $cpRes = CourierDispatchService::pushOrderToCourier($pdo, $orderId, $courierProvider, $dispatchExtra, (string)($actor['name'] ?? 'Admin'));
                         if (!empty($cpRes['success'])) {
@@ -257,11 +254,13 @@ class BulkOrderImporter
                         }
                     } catch (Throwable $e) { $courierError = $e->getMessage(); }
                 }
-                $createdCount++;
                 $createdOrders[] = [
                     'id' => $orderId, 'order_number' => $orderNumber, 'customer_name' => $name, 'customer_phone' => $phone,
                     'amount' => $amount, 'order_date' => $finalOrderDate, 'courier_dispatched' => $courierDispatched,
-                    'consignment_id' => $consignmentId, 'tracking_code' => $trackingCode, 'courier_error' => $courierError
+                    'consignment_id' => $consignmentId, 'tracking_code' => $trackingCode, 'courier_error' => $courierError,
+                    'auto_updated' => ($autoUpdatedInfo !== null),
+                    'previous_status' => $autoUpdatedInfo['previous_status'] ?? null,
+                    'previous_amount' => $autoUpdatedInfo['previous_amount'] ?? null
                 ];
             } catch (Throwable) { if ($pdo->inTransaction()) $pdo->rollBack(); $failedCount++; }
         }
@@ -281,7 +280,7 @@ class BulkOrderImporter
 
         $finalResponse = [
             'success' => true, 'batch_code' => $batchCode, 'total' => count($rows), 'created' => $createdCount,
-            'skipped' => $skippedCount, 'failed' => $failedCount, 'courier_success' => $courierSuccessCount,
+            'auto_updated_count' => $autoUpdatedCount, 'skipped' => $skippedCount, 'failed' => $failedCount, 'courier_success' => $courierSuccessCount,
             'courier_failed' => $courierFailCount, 'courier_errors' => array_slice($courierErrors, 0, 15), 'orders' => $createdOrders
         ];
         if ($idempFile !== null) @file_put_contents($idempFile, json_encode($finalResponse, JSON_UNESCAPED_UNICODE));
