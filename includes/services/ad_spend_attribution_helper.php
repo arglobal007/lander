@@ -99,19 +99,17 @@ class AdSpendAttributionHelper
 
             $st = $pdo->query("SELECT setting_value FROM meta_marketing_settings WHERE tenant_id = 1 AND setting_key = 'last_auto_ad_sync_date' LIMIT 1");
             $last = $st ? (string)($st->fetchColumn() ?: '') : '';
-            if ($last >= $yesterday) {
-                return;
-            }
+            if ($last < $yesterday) {
+                $upd = $pdo->prepare("INSERT INTO meta_marketing_settings (tenant_id, setting_key, setting_value) VALUES (1, 'last_auto_ad_sync_date', ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value), updated_at = CURRENT_TIMESTAMP");
+                $upd->execute([$yesterday]);
 
-            $upd = $pdo->prepare("INSERT INTO meta_marketing_settings (tenant_id, setting_key, setting_value) VALUES (1, 'last_auto_ad_sync_date', ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value), updated_at = CURRENT_TIMESTAMP");
-            $upd->execute([$yesterday]);
-
-            require_once __DIR__ . '/daily_ad_spend_sync_service.php';
-            DailyAdSpendSyncService::executeSync($pdo, $yesterday, DailyAdSpendSyncService::DEFAULT_EXCHANGE_RATE, 'AutoMidnightTrigger');
-            if (class_exists('FastTransientCache')) {
-                FastTransientCache::forgetTenant(2);
-                FastTransientCache::forgetTenant(6);
-                FastTransientCache::forgetTenant(1);
+                require_once __DIR__ . '/daily_ad_spend_sync_service.php';
+                DailyAdSpendSyncService::executeSync($pdo, $yesterday, DailyAdSpendSyncService::DEFAULT_EXCHANGE_RATE, 'AutoMidnightTrigger');
+                if (class_exists('FastTransientCache')) {
+                    FastTransientCache::forgetTenant(2);
+                    FastTransientCache::forgetTenant(6);
+                    FastTransientCache::forgetTenant(1);
+                }
             }
         } catch (Throwable $e) {
             error_log('[AdSpendAttributionHelper::ensureYesterdaySynced] ' . $e->getMessage());
