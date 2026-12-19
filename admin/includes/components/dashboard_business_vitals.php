@@ -43,7 +43,7 @@ $bv = $systemVitals['vitals'] ?? [
             <div class="min-w-0">
                 <span class="text-[11px] font-bold text-slate-500 block">কার্ট ড্রপ-অফ</span>
                 <strong class="text-base sm:text-lg font-black text-orange-600 block mt-0.5"><?= number_format((int)$bv['cart_count']) ?> টি</strong>
-                <span class="text-[10px] text-slate-500 font-semibold block mt-0.5">রিকভারেবল: ৳<?= number_format((float)$bv['cart_value'], 0) ?></span>
+                <span class="text-[10px] text-slate-500 font-semibold block mt-0.5"><?= ((int)($bv['cart_pending'] ?? 0) > 0) ? ('টাস্ক বাকি: ' . number_format((int)$bv['cart_pending']) . ' • ') : '' ?>রিকভারেবল: ৳<?= number_format((float)$bv['cart_value'], 0) ?></span>
             </div>
             <span class="w-8 h-8 rounded-lg bg-orange-100 text-orange-600 flex items-center justify-center text-xs shrink-0"><i class="fa-solid fa-cart-arrow-down"></i></span>
         </a>
