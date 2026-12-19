@@ -22,6 +22,7 @@
 
     const escRe = s => String(s || '').replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&');
     const MONEY_RE = (Helper && Helper.MONEY_RE) ? Helper.MONEY_RE : /(?:৳|tk\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\bcod\b|মূল্য|দাম|price|amount|total)\s*[:=-]?\s*(\d{2,7})|(\d{2,7})\s*(?:৳|tk\.?|taka|টাকা|bdt|ট(?![া-ৌ])|\/-|\/(?!\d))/i;
+    const PHONE_LABEL_ONLY_RE = /^(?:phone(?:\s*(?:number|no\.?))?|phon|mobile(?:\s*(?:number|no\.?))?|mob(?:\s*no\.?)?|মোবাইল(?:\s*(?:নম্বর|নং))?|ফোন(?:\s*(?:নম্বর|নং))?|number|নম্বর|contact)\s*[:：ঃ\-=.]*$/i;
     const NOTE_LINE_RE = /^\s*(?:note|notes|নোট|মন্তব্য|n\.?\s*b\.?|exchange|এক্সচেঞ্জ|replace|রিপ্লেস|call\s*(?:ar\s*)?order|কল\s*অর্ডার)\b/i;
     const NOTE_HINT_RE = /(বিকাশ|নগদ|রকেট|অগ্রিম|পেমেন্ট|পেইড|পরিশোধ|bkash|nagad|rocket|advance|paid|payment|কালার|রঙ|রং(?!পুর)|সাইজ|পছন্দ|কাছাকাছি|দিতে পার|না থাকলে|অফিস\s*(?:টাইম|সময়)|office\s*(?:time|hour)|ডেলিভারি|delivery|কল\s*(?:কর|দিবেন)|call\s*(?:before|first)|ফোন\s*(?:কর|দিবেন)|সাবধানে|then\s*(?:send|call)|send\s*it|সকালে|বিকেলে|morning|evening|কালকে)/i;
 
@@ -63,7 +64,7 @@
         let normalized = text.replace(/[,:;\-=]{2,}/g, ': ').replace(/,([^\s0-9])/g, ', $1');
         normalized = normalized.replace(/(?:^|[\s,;।|])nam([A-Z][a-z]{2,})/g, ' Nam: $1');
         normalized = normalized.replace(/([,;।|.]|[a-zA-Z\u0980-\u09E5\u09F0-\u09FF]\s*)\s*(?=(?:\+?880|0{1,2}880|\+?৮৮০|০{1,2}৮৮০)?(?:01[3-9]\d{8}|০১[৩-৯][০-৯]{8}))/g, '$1\n');
-        const re = /(?:^|[\s,;।|])((?:my\s*name\s*is|naam\b|name|নাম|nam\b|mname|customer|phone(?:\s*number)?|phon|mobile(?:\s*number)?|মোবাইল(?:\s*নম্বর)?|number|নম্বর|contact|address|addres\b|ঠিকানা|district|জেলা|jela|jala|jilla|zilla|zila|jila|police\s*station|thana|থানা|tana|upazila|উপজেলা|elaka\b|এলাকা\b|village|gram\b|গ্রাম|market)\s*[:：ঃ\-=,]*\s*(?=[A-Za-z0-9\u0980-\u09FF]))/gi;
+        const re = /(?:^|[\s,;।|])((?:my\s*name\s*is|naam\b|name|নাম|nam\b|mname|customer|phone(?:\s*(?:number|no\.?))?|phon|mobile(?:\s*(?:number|no\.?))?|mob(?:\s*no\.?)?|মোবাইল(?:\s*(?:নম্বর|নং))?|ফোন(?:\s*(?:নম্বর|নং))?|number|নম্বর|contact|address|addres\b|ঠিকানা|district|জেলা|jela|jala|jilla|zilla|zila|jila|police\s*station|thana|থানা|tana|upazila|উপজেলা|elaka\b|এলাকা\b|village|gram\b|গ্রাম|market)\s*[:：ঃ\-=,]*\s*(?=[A-Za-z0-9\u0980-\u09FF]))/gi;
         return normalized.split('\n').map(line => {
             re.lastIndex = 0; const cuts = []; let m;
             while ((m = re.exec(line)) !== null) { const pos = m.index + m[0].length - m[1].length; if (pos > 0) cuts.push(pos); }
@@ -180,8 +181,7 @@
 
                 if (!customerName && pre) {
                     const cleanPre = pre.replace(NAME_LABEL_RE, '').trim();
-                    const isPhoneLabel = /^(?:phone(?:\s*number)?|mobile(?:\s*number)?|মোবাইল(?:\s*নম্বর)?|ফোন(?:\s*নম্বর)?|number|নম্বর|contact)\s*[:：ঃ\-=.]*$/i.test(pre);
-                    if (!isPhoneLabel) {
+                    if (!PHONE_LABEL_ONLY_RE.test(pre)) {
                         if (looksLikeName(cleanPre) && !looksLikeAddress(cleanPre)) customerName = cleanPre;
                         else if (Helper.splitNameAndAddress) {
                             const comp = Helper.splitNameAndAddress(cleanPre, Geo);
@@ -221,7 +221,7 @@
             }
             if (size && !looksLikeAddress(l) && new RegExp('^\\s*(?:size|সাইজ)?\\s*[:：ঃ=\\-]?\\s*' + escRe(size) + '\\s*(?:size|সাইজ)?\\s*$', 'i').test(l)) continue;
             if (Helper.extractMultiSize && Helper.extractMultiSize(l)) continue;
-            if (/^\s*(?:size|সাইজ)\s*[:：ঃ=\-]/i.test(l)) continue;
+            if (/^\s*(?:size|সাইজ)\s*[:：ঃ=\-]/i.test(l) || PHONE_LABEL_ONLY_RE.test(l)) continue;
             if (NOTE_LINE_RE.test(l) || ((NOTE_HINT_RE.test(l) || /^[A-Za-z0-9](?:[\s,]+[A-Za-z0-9])+$/i.test(l) || new RegExp('(?:' + COLOR_LIST + ')', 'i').test(l)) && !looksLikeAddress(l))) { noteParts.push(l); continue; }
             if (looksLikeAddress(l)) { addressParts.push(cleanAddr(l)); continue; }
             if (!customerName && looksLikeName(l) && !/^#\d+\b/i.test(l)) { customerName = l.replace(NAME_LABEL_RE, '').trim(); continue; }
