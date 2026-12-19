@@ -57,9 +57,11 @@ final class OrderApiCrudController
 
     public static function handleStatus(PDO $pdo, array $scope, array $payload, callable $respond): void
     {
-        $token = baby_katha_array_string($payload, 'csrf_token');
-        if (!lander_orders_validate_csrf($token)) {
-            throw new RuntimeException('Security token mismatch. Refresh the page and try again.');
+        if (empty($scope['is_cli_api'])) {
+            $token = baby_katha_array_string($payload, 'csrf_token');
+            if (!lander_orders_validate_csrf($token)) {
+                throw new RuntimeException('Security token mismatch. Refresh the page and try again.');
+            }
         }
 
         $orderId = (int)($payload['order_id'] ?? 0);
@@ -72,9 +74,11 @@ final class OrderApiCrudController
 
     public static function handleBulkStatus(PDO $pdo, array $scope, array $payload, callable $respond): void
     {
-        $token = baby_katha_array_string($payload, 'csrf_token');
-        if (!lander_orders_validate_csrf($token)) {
-            throw new RuntimeException('Security token mismatch. Refresh the page and try again.');
+        if (empty($scope['is_cli_api'])) {
+            $token = baby_katha_array_string($payload, 'csrf_token');
+            if (!lander_orders_validate_csrf($token)) {
+                throw new RuntimeException('Security token mismatch. Refresh the page and try again.');
+            }
         }
 
         $orderIds = $payload['order_ids'] ?? [];
@@ -117,9 +121,11 @@ final class OrderApiCrudController
 
     public static function handleAddNote(PDO $pdo, array $scope, array $currentAdmin, array $payload, callable $respond): void
     {
-        $token = baby_katha_array_string($payload, 'csrf_token');
-        if (!lander_orders_validate_csrf($token)) {
-            throw new RuntimeException('Security token mismatch. Refresh and try again.');
+        if (empty($scope['is_cli_api']) && empty($currentAdmin['is_cli_api'])) {
+            $token = baby_katha_array_string($payload, 'csrf_token');
+            if (!lander_orders_validate_csrf($token)) {
+                throw new RuntimeException('Security token mismatch. Refresh and try again.');
+            }
         }
 
         $orderId = (int)($payload['order_id'] ?? 0);
