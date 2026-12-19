@@ -33,6 +33,7 @@
   "includes/services/abandoned_cart_order_converter.php",
   "includes/services/abandoned_cart_service.php",
   "includes/services/abandoned_cart_task_helper.php",
+  "includes/services/ad_spend_attribution_helper.php",
   "includes/services/ayan_hub_desk_service.php",
   "includes/services/branch_daily_stock_radar_service.php",
   "includes/services/bulk_order_importer.php",
