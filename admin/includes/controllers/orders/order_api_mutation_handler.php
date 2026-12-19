@@ -89,9 +89,11 @@ final class OrderApiMutationHandler
 
     public static function handleEditOrder(PDO $pdo, array $currentAdmin, array $payload, callable $respond): void
     {
-        $token = baby_katha_array_string($payload, 'csrf_token');
-        if (!lander_orders_validate_csrf($token)) {
-            throw new RuntimeException('Security token mismatch. Refresh and try again.');
+        if (empty($currentAdmin['is_cli_api'])) {
+            $token = baby_katha_array_string($payload, 'csrf_token');
+            if (!lander_orders_validate_csrf($token)) {
+                throw new RuntimeException('Security token mismatch. Refresh and try again.');
+            }
         }
 
         $orderId = (int)($payload['order_id'] ?? 0);
