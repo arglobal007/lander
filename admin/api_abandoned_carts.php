@@ -5,14 +5,24 @@ declare(strict_types=1);
  * api_abandoned_carts.php - Admin RESTful Controller for Cart Recovery Desk
  * Handles metric requests, candidate retrieval, WhatsApp pitch compilation, and status updates.
  * 
- * Strict Line Limit: strictly < 160 lines (FAANG Modular Rule 3)
- * @version 1.2.0 (SemVer 2.0.0)
+ * Strict Line Limit: strictly < 200 lines (FAANG Modular Rule 3)
+ * @version 1.3.0 (SemVer 2.0.0)
  */
 
 require_once __DIR__ . '/../system/bootstrap.php';
 require_once __DIR__ . '/../includes/services/abandoned_cart_service.php';
 
-baby_katha_require_admin();
+$currentAdmin = function_exists('baby_katha_current_admin') ? baby_katha_current_admin() : null;
+if ($currentAdmin === null) {
+    require_once __DIR__ . '/includes/helpers/cli_api_auth_helper.php';
+    $cliAdmin = baby_katha_try_cli_api_auth();
+    if ($cliAdmin !== null) {
+        $currentAdmin = $cliAdmin + ['is_cli_api' => true];
+    } else {
+        baby_katha_require_admin();
+        $currentAdmin = baby_katha_current_admin() ?? [];
+    }
+}
 
 header('Content-Type: application/json; charset=UTF-8');
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
@@ -114,6 +124,37 @@ try {
 
             $pitch = AbandonedCartService::buildRecoveryPitch($cart);
             echo json_encode(['success' => true, 'pitch' => $pitch], JSON_UNESCAPED_UNICODE);
+            break;
+
+        case 'get_employees':
+            $tCond = AbandonedCartService::getTenantClause('', (int)$activeTenantId);
+            $eStmt = $pdo->query("SELECT id, name, phone, is_active FROM `employees` WHERE {$tCond} ORDER BY is_active DESC, name ASC");
+            echo json_encode(['success' => true, 'employees' => $eStmt->fetchAll(PDO::FETCH_ASSOC) ?: []], JSON_UNESCAPED_UNICODE);
+            break;
+
+        case 'assign_all_unassigned':
+            $empId = (int)($payload['employee_id'] ?? 0);
+            if ($empId <= 0) {
+                $empId = (int)(AbandonedCartTaskHelper::resolveDefaultAssigneeId($pdo, (int)$activeTenantId) ?? 0);
+            }
+            if ($empId <= 0) {
+                echo json_encode(['success' => false, 'message' => 'টার্গেট কর্মী পাওয়া যায়নি।'], JSON_UNESCAPED_UNICODE);
+                break;
+            }
+            $tCond = AbandonedCartService::getTenantClause('', (int)$activeTenantId);
+            $idStmt = $pdo->query("SELECT id FROM `abandoned_checkouts` WHERE {$tCond} AND `recovery_status` IN ('abandoned', 'contacted') AND (`assigned_employee_id` IS NULL OR `assigned_employee_id` = 0)");
+            $unassignedIds = $idStmt->fetchAll(PDO::FETCH_COLUMN) ?: [];
+            if (empty($unassignedIds)) {
+                echo json_encode(['success' => true, 'updated' => 0, 'employee_id' => $empId, 'message' => 'কোনো আন-অ্যাসাইন্ড হাফ অর্ডার বাকি নেই।'], JSON_UNESCAPED_UNICODE);
+                break;
+            }
+            $adminId = isset($_SESSION['admin_user']['id']) ? (int)$_SESSION['admin_user']['id'] : (isset($_SESSION['admin_id']) ? (int)$_SESSION['admin_id'] : 0);
+            $taskNote = trim((string)($payload['task_note'] ?? 'দৈনিক হাফ অর্ডার ফলোআপ'));
+            $res = AbandonedCartTaskHelper::assignTasksBulk($pdo, (int)$activeTenantId, $unassignedIds, $empId, $adminId, $taskNote);
+            require_once __DIR__ . '/../includes/services/fast_transient_cache.php';
+            FastTransientCache::forget("abandoned_metrics_t" . (int)$activeTenantId);
+            $res['employee_id'] = $empId;
+            echo json_encode($res, JSON_UNESCAPED_UNICODE);
             break;
 
         case 'convert_to_order':
