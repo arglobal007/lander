@@ -68,4 +68,17 @@ $bv = $systemVitals['vitals'] ?? [
             <span class="w-8 h-8 rounded-lg <?= ((int)$bv['low_stock'] > 0) ? 'bg-rose-100 text-rose-600' : 'bg-emerald-100 text-emerald-600' ?> flex items-center justify-center text-xs shrink-0"><i class="fa-solid fa-boxes-stacked"></i></span>
         </a>
     </div>
+
+    <?php if ((int)($bv['pickup_on_hold'] ?? 0) > 0): ?>
+    <a href="courier_hub.php?tab=transit" class="mt-3 p-3 rounded-xl bg-rose-50 hover:bg-rose-100/80 border border-rose-200 transition flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-8 h-8 rounded-lg bg-rose-600 text-white flex items-center justify-center text-xs shrink-0 animate-pulse"><i class="fa-solid fa-triangle-exclamation"></i></span>
+            <div class="min-w-0">
+                <strong class="text-xs sm:text-sm font-black text-rose-800 block">পিকআপ সতর্কতা: <?= number_format((int)$bv['pickup_on_hold']) ?>টি পার্সেল Pickup On Hold!</strong>
+                <span class="text-[11px] text-rose-700 font-semibold block">মোট COD ৳<?= number_format((float)($bv['pickup_on_hold_cod'] ?? 0), 0) ?> • রাইডার পিকআপ বা হাব স্ক্যান যাচাই করুন</span>
+            </div>
+        </div>
+        <span class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-bold shrink-0">দেখুন</span>
+    </a>
+    <?php endif; ?>
 </div>
