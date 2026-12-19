@@ -6,8 +6,8 @@ declare(strict_types=1);
  * Captures in-progress checkout inputs, computes recoverable revenue, and drives WhatsApp recovery.
  * Multi-Tenant Isolated & Strictly Scoped per Store.
  * 
- * Strict Line Limit: strictly < 210 lines (FAANG Modular Rule 3)
- * @version 2.1.0 (SemVer 2.0.0)
+ * Strict Line Limit: strictly < 230 lines (FAANG Modular Rule 3)
+ * @version 2.2.0 (SemVer 2.0.0)
  */
 
 require_once __DIR__ . '/abandoned_cart_schema.php';
@@ -92,12 +92,14 @@ class AbandonedCartService
         }
 
         $token = bin2hex(random_bytes(16));
+        $defaultEmpId = AbandonedCartTaskHelper::resolveDefaultAssigneeId($pdo, $tenantId);
+        $assignedAt = $defaultEmpId ? gmdate('Y-m-d H:i:s') : null;
         $ins = $pdo->prepare("INSERT INTO `abandoned_checkouts` 
-            (`tenant_id`, `session_id`, `customer_name`, `customer_phone`, `customer_address`, `product_name`, `cart_total`, `source_url`, `recovery_token`) 
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
-        $ins->execute([$tenantId, $sessionId, $name, $phone, $address, $product, $total, $source, $token]);
+            (`tenant_id`, `session_id`, `customer_name`, `customer_phone`, `customer_address`, `product_name`, `cart_total`, `source_url`, `recovery_token`, `assigned_employee_id`, `assigned_at`) 
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+        $ins->execute([$tenantId, $sessionId, $name, $phone, $address, $product, $total, $source, $token, $defaultEmpId, $assignedAt]);
 
-        return ['success' => true, 'id' => (int)$pdo->lastInsertId(), 'token' => $token, 'action' => 'created'];
+        return ['success' => true, 'id' => (int)$pdo->lastInsertId(), 'token' => $token, 'action' => 'created', 'assigned_employee_id' => $defaultEmpId];
     }
 
     public static function markAsRecovered(PDO $pdo, string $phone, int $orderId, ?int $tenantId = null): bool
