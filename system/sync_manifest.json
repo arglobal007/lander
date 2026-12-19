@@ -37,6 +37,7 @@
   "includes/services/branch_daily_stock_radar_service.php",
   "includes/services/bulk_order_importer.php",
   "includes/services/bulk_order_processing_matcher.php",
+  "includes/services/courier_batch_sweeper.php",
   "includes/services/courier_claim_helper.php",
   "includes/services/courier_dispatch_service.php",
   "includes/services/courier_duplicate_cid_healer.php",
