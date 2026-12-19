@@ -63,22 +63,39 @@ try {
     $results['pathao_oms_ingest'] = ['status' => 'error', 'message' => $e->getMessage()];
 }
 
-// 3.6. Task 2C: Zero-Latency Courier Merchant Snapshots Pre-Warming
+// 3.6. Task 2C: Zero-Latency Courier Merchant Snapshots Pre-Warming (Rotating 1 tenant/run for speed)
 try {
     require_once __DIR__ . '/../includes/services/courier_merchant_service.php';
     require_once __DIR__ . '/../includes/services/courier_merchant_snapshot_service.php';
     CourierMerchantSnapshotService::ensureSchema($pdo);
+    $tenants = [2, 1, 6, 5, 3];
+    $rotIdx = ((int)date('i')) % count($tenants);
+    $tId = $tenants[$rotIdx];
     $warmed = [];
-    foreach ([5, 2, 3, 6, 1] as $tId) {
-        $dash = CourierMerchantService::getDashboardData($pdo, $tId);
-        if (!empty($dash['success'])) {
-            CourierMerchantSnapshotService::saveSnapshot($pdo, $tId, $dash);
-            $warmed[] = $tId;
-        }
+    $dash = CourierMerchantService::getDashboardData($pdo, $tId);
+    if (!empty($dash['success'])) {
+        CourierMerchantSnapshotService::saveSnapshot($pdo, $tId, $dash);
+        $warmed[] = $tId;
     }
     $results['courier_merchant_warmup'] = ['status' => 'success', 'warmed_tenants' => $warmed];
 } catch (Throwable $e) {
     $results['courier_merchant_warmup'] = ['status' => 'error', 'message' => $e->getMessage()];
+}
+
+// 3.7. Task 2D: Autonomous Cross-Store External Courier Matcher (Pending <-> Pathao)
+try {
+    require_once __DIR__ . '/../includes/services/external_courier_matcher_service.php';
+    $matchTenants = [2, 1, 6];
+    $matchTid = $matchTenants[((int)date('i')) % count($matchTenants)];
+    $matchRes = ExternalCourierMatcherService::reconcileTenant($pdo, $matchTid, 3);
+    $results['external_courier_matcher'] = [
+        'status' => !empty($matchRes['success']) ? 'success' : 'skipped',
+        'tenant_id' => $matchTid,
+        'reconciled_count' => $matchRes['reconciled_count'] ?? 0,
+        'remaining_pending' => $matchRes['remaining_pending'] ?? 0,
+    ];
+} catch (Throwable $e) {
+    $results['external_courier_matcher'] = ['status' => 'error', 'message' => $e->getMessage()];
 }
 
 // 4. Task 3: Delivery-Day Smart Alert Synchronizer
