@@ -130,14 +130,23 @@ class DashboardSystemVitalsService
             $lowStock = (int)$pdo->query("SELECT COUNT(*) FROM products WHERE COALESCE(stock_quantity, 0) <= 5 AND deleted_at IS NULL AND {$tCond}")->fetchColumn();
         } catch (Throwable $e) {}
 
+        $pickupHold = 0; $pickupHoldCod = 0.0;
+        try {
+            $phRow = $pdo->query("SELECT COUNT(*) AS cnt, COALESCE(SUM(total_amount), 0) AS cod FROM orders WHERE {$tCond} AND deleted_at IS NULL AND status IN ('courier', 'assigned_for_delivery') AND LOWER(REPLACE(COALESCE(courier_status, ''), ' ', '_')) IN ('pickup_on_hold', 'pickup_failed')")->fetch(PDO::FETCH_ASSOC);
+            $pickupHold = (int)($phRow['cnt'] ?? 0);
+            $pickupHoldCod = (float)($phRow['cod'] ?? 0);
+        } catch (Throwable $e) {}
+
         return [
-            'ad_today'     => $adToday,
-            'ad_yesterday' => $adYesterday,
-            'cart_count'   => $cartCount,
-            'cart_value'   => $cartVal,
-            'open_chats'   => $openChats,
-            'unread_msgs'  => $unreadMsgs,
-            'low_stock'    => $lowStock,
+            'ad_today'           => $adToday,
+            'ad_yesterday'       => $adYesterday,
+            'cart_count'         => $cartCount,
+            'cart_value'         => $cartVal,
+            'open_chats'         => $openChats,
+            'unread_msgs'        => $unreadMsgs,
+            'low_stock'          => $lowStock,
+            'pickup_on_hold'     => $pickupHold,
+            'pickup_on_hold_cod' => $pickupHoldCod,
         ];
     }
 
