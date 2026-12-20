@@ -57,6 +57,19 @@ if ($action === 'branch_pnl_audit') {
     exit;
 }
 
+if ($action === 'branch_goods_audit') {
+    require_once __DIR__ . '/../includes/helpers/branch_goods_audit_helper.php';
+    $pdo = baby_katha_db();
+    $tenantId = max(1, (int)($payload['tenant_id'] ?? $_GET['tenant_id'] ?? 2));
+    $fromDate = trim((string)($payload['from'] ?? $_GET['from'] ?? '2026-12-01'));
+    $toDate = trim((string)($payload['to'] ?? $_GET['to'] ?? '2026-12-19'));
+    echo json_encode([
+        'success' => true,
+        'goods_audit' => BranchGoodsAuditHelper::runAudit($pdo, $tenantId, $fromDate, $toDate),
+    ], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
 if ($action === 'sync_ad_spend_range') {
     require_once __DIR__ . '/../includes/services/daily_ad_spend_sync_service.php';
     $pdo = baby_katha_db();

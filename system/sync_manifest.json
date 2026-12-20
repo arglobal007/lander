@@ -25,6 +25,7 @@
   "assets/js/modules/bulk_orders_submitter.js",
   "employee/includes/components/orders_header_nav.php",
   "employee/courier.php",
+  "includes/helpers/branch_goods_audit_helper.php",
   "includes/helpers/branch_period_report_helper.php",
   "includes/helpers/branch_pnl_audit_helper.php",
   "includes/helpers/employee_reroute_helper.php",
