@@ -54,29 +54,31 @@ if ($action === 'pathao_pending_list') {
     $toDate = date('Y-m-d');
     $headers = ['Authorization' => 'Bearer ' . $token, 'Accept' => 'application/json', 'User-Agent' => 'Mozilla/5.0'];
     $pending = [];
-    for ($page = 1; $page <= 10; $page++) {
-        $url = "https://merchant.pathao.com/api/v1/orders/all?archive=0&order_status=Pending&page={$page}&limit=100&from_date={$fromDate}&to_date={$toDate}";
-        $res = CourierHelper::remote_get($url, ['headers' => $headers, 'timeout' => 12]);
-        $body = json_decode((string)($res['body'] ?? ''), true);
-        $rows = $body['data']['data'] ?? ($body['data'] ?? []);
-        if (empty($rows) || !is_array($rows)) break;
-        foreach ($rows as $r) {
-            $st = strtolower((string)($r['order_status'] ?? ''));
-            if (str_contains($st, 'pickup') || str_contains($st, 'pending')) {
-                $pending[] = [
-                    'consignment_id' => $r['order_consignment_id'] ?? '',
-                    'merchant_order_id' => $r['merchant_order_id'] ?? '',
-                    'store_name' => $r['store_name'] ?? '',
-                    'recipient_name' => $r['recipient_name'] ?? '',
-                    'recipient_phone' => $r['recipient_phone'] ?? '',
-                    'order_status' => $r['order_status'] ?? '',
-                    'cod' => $r['recipient_collect'] ?? $r['amount_to_collect'] ?? 0,
-                    'created_at' => $r['order_created_at'] ?? '',
-                    'updated_at' => $r['order_updated_at'] ?? '',
-                ];
+    foreach ([0, 1] as $arch) {
+        for ($page = 1; $page <= 20; $page++) {
+            $url = "https://merchant.pathao.com/api/v1/orders/all?archive={$arch}&page={$page}&limit=100&from_date={$fromDate}&to_date={$toDate}";
+            $res = CourierHelper::remote_get($url, ['headers' => $headers, 'timeout' => 12]);
+            $body = json_decode((string)($res['body'] ?? ''), true);
+            $rows = $body['data']['data'] ?? ($body['data'] ?? []);
+            if (empty($rows) || !is_array($rows)) break;
+            foreach ($rows as $r) {
+                $st = strtolower((string)($r['order_status'] ?? ''));
+                if ((str_contains($st, 'pickup') || str_contains($st, 'pending')) && !str_contains($st, 'cancel') && !str_contains($st, 'return')) {
+                    $pending[] = [
+                        'archive' => $arch,
+                        'consignment_id' => $r['order_consignment_id'] ?? '',
+                        'merchant_order_id' => $r['merchant_order_id'] ?? '',
+                        'store_name' => $r['store_name'] ?? '',
+                        'recipient_name' => $r['recipient_name'] ?? '',
+                        'recipient_phone' => $r['recipient_phone'] ?? '',
+                        'order_status' => $r['order_status'] ?? '',
+                        'cod' => $r['amount_to_collect'] ?? $r['recipient_collect'] ?? 0,
+                        'created_at' => $r['order_created_at'] ?? '',
+                    ];
+                }
             }
+            if (count($rows) < 100) break;
         }
-        if (count($rows) < 100) break;
     }
     echo json_encode(['success' => true, 'count' => count($pending), 'items' => $pending], JSON_UNESCAPED_UNICODE);
     exit;
