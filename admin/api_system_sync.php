@@ -76,6 +76,28 @@ if ($action === 'sync_ad_spend_range') {
     exit;
 }
 
+if ($action === 'ad_spend_entries_list') {
+    $pdo = baby_katha_db();
+    $bid = (int)($payload['branch_id'] ?? $_GET['branch_id'] ?? 71);
+    $fromDate = trim((string)($payload['from'] ?? $_GET['from'] ?? '2026-12-03'));
+    $toDate = trim((string)($payload['to'] ?? $_GET['to'] ?? '2026-12-05'));
+    $st = $pdo->prepare("SELECT id, spend_date, employee_id, branch_id, campaign_name, amount_usd, amount, batch_id, created_by FROM ad_spend_entries WHERE branch_id = ? AND spend_date BETWEEN ? AND ? ORDER BY spend_date ASC, id ASC");
+    $st->execute([$bid, $fromDate, $toDate]);
+    echo json_encode(['success' => true, 'rows' => $st->fetchAll(PDO::FETCH_ASSOC)], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+if ($action === 'delete_ad_spend_ids') {
+    $pdo = baby_katha_db();
+    $ids = array_values(array_filter(array_map('intval', (array)($payload['ids'] ?? []))));
+    if (empty($ids)) { echo json_encode(['success' => false, 'message' => 'No IDs']); exit; }
+    $in = implode(',', $ids);
+    $deleted = $pdo->exec("DELETE FROM ad_spend_entries WHERE id IN ({$in})");
+    if (class_exists('FastTransientCache')) { FastTransientCache::forgetTenant(2); }
+    echo json_encode(['success' => true, 'deleted' => $deleted], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
 if ($action === 'pathao_pending_list') {
     require_once __DIR__ . '/includes/courier/PathaoOmsService.php';
     require_once __DIR__ . '/includes/courier/CourierHelper.php';
