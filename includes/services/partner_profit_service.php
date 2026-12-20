@@ -10,6 +10,7 @@ declare(strict_types=1);
  */
 
 require_once __DIR__ . '/partner_finance_schema.php';
+require_once __DIR__ . '/partner_team_helper.php';
 
 class PartnerProfitService
 {
@@ -53,13 +54,14 @@ class PartnerProfitService
         $ordSql = "SELECT 
             COUNT(*) as total_orders,
             SUM(CASE WHEN LOWER(o.status) IN ('delivered', 'complete', 'completed') THEN 1 ELSE 0 END) as delivered_count,
-            SUM(CASE WHEN LOWER(o.status) IN ('returned') THEN 1 ELSE 0 END) as returned_count,
+            SUM(CASE WHEN LOWER(o.status) IN ('returned', 'return_received') THEN 1 ELSE 0 END) as returned_count,
             SUM(CASE WHEN LOWER(o.status) IN ('canceled', 'cancelled') THEN 1 ELSE 0 END) as cancelled_count,
-            SUM(CASE WHEN LOWER(o.status) NOT IN ('delivered', 'complete', 'completed', 'returned', 'canceled', 'cancelled') THEN 1 ELSE 0 END) as pending_count,
+            SUM(CASE WHEN LOWER(o.status) NOT IN ('delivered', 'complete', 'completed', 'returned', 'return_received', 'canceled', 'cancelled') THEN 1 ELSE 0 END) as pending_count,
             SUM(CASE WHEN LOWER(o.status) IN ('delivered', 'complete', 'completed') THEN o.total_amount ELSE 0 END) as delivered_revenue,
-            SUM(CASE WHEN LOWER(o.status) NOT IN ('delivered', 'complete', 'completed', 'returned', 'canceled', 'cancelled') THEN o.total_amount ELSE 0 END) as pending_revenue,
+            SUM(CASE WHEN LOWER(o.status) NOT IN ('delivered', 'complete', 'completed', 'returned', 'return_received', 'canceled', 'cancelled') THEN o.total_amount ELSE 0 END) as pending_revenue,
             SUM(CASE WHEN LOWER(o.status) IN ('delivered', 'complete', 'completed') THEN (CASE WHEN o.courier_fee > 0 THEN o.courier_fee WHEN (o.shipping_address LIKE '%ঢাকা%' OR o.shipping_address LIKE '%dhaka%') THEN 60.0 ELSE 120.0 END) ELSE 0 END) as courier_delivered_fee,
-            SUM(CASE WHEN LOWER(o.status) IN ('returned') THEN (CASE WHEN o.courier_fee > 0 THEN o.courier_fee WHEN (o.shipping_address LIKE '%ঢাকা%' OR o.shipping_address LIKE '%dhaka%') THEN 50.0 ELSE 100.0 END) ELSE 0 END) as courier_return_loss
+            SUM(CASE WHEN LOWER(o.status) IN ('returned', 'return_received') AND LOWER(COALESCE(o.courier_status, '')) NOT LIKE '%paid%' THEN (CASE WHEN o.courier_fee > 0 THEN o.courier_fee WHEN (o.shipping_address LIKE '%ঢাকা%' OR o.shipping_address LIKE '%dhaka%') THEN 50.0 ELSE 100.0 END) ELSE 0 END) as courier_return_loss,
+            SUM(CASE WHEN LOWER(o.status) IN ('delivered', 'complete', 'completed', 'returned', 'return_received') THEN (CASE WHEN EXISTS (SELECT 1 FROM order_items oi_pk LEFT JOIN products p_pk ON p_pk.id = oi_pk.product_id WHERE oi_pk.order_id = o.id AND (oi_pk.product_id = 119 OR LOWER(COALESCE(p_pk.name, '')) LIKE '%hairink%' OR LOWER(COALESCE(p_pk.name, '')) LIKE '%hair oil%')) THEN 25.0 ELSE 5.0 END) ELSE 0 END) as packing_cost
         FROM orders o
         WHERE {$ordScope}
           AND CONVERT_TZ(o.order_date, '+00:00', '+06:00') BETWEEN ? AND ?
@@ -102,12 +104,13 @@ class PartnerProfitService
                         LEFT JOIN products p ON p.id = oi.product_id
                         WHERE {$ordScope}
                           AND LOWER(o.status) IN ('delivered', 'complete', 'completed')
+                          AND o.total_amount > 120
                           AND CONVERT_TZ(o.order_date, '+00:00', '+06:00') BETWEEN ? AND ?
                           AND o.deleted_at IS NULL AND (o.is_duplicate = 0 OR o.is_duplicate IS NULL)";
             $cogsStmt = $pdo->prepare($cogsSql);
             $cogsStmt->execute([$employeeId, $employeeId, $startDt, $endDt]);
             $cogs = (float)($cogsStmt->fetchColumn() ?: 0.0);
-            $noItemsStmt = $pdo->prepare("SELECT SUM(o.total_amount * 0.40) FROM orders o LEFT JOIN order_items oi ON oi.order_id = o.id WHERE {$ordScope} AND LOWER(o.status) IN ('delivered', 'complete', 'completed') AND CONVERT_TZ(o.order_date, '+00:00', '+06:00') BETWEEN ? AND ? AND o.deleted_at IS NULL AND (o.is_duplicate = 0 OR o.is_duplicate IS NULL) AND oi.id IS NULL");
+            $noItemsStmt = $pdo->prepare("SELECT SUM(o.total_amount * 0.40) FROM orders o LEFT JOIN order_items oi ON oi.order_id = o.id WHERE {$ordScope} AND LOWER(o.status) IN ('delivered', 'complete', 'completed') AND o.total_amount > 120 AND CONVERT_TZ(o.order_date, '+00:00', '+06:00') BETWEEN ? AND ? AND o.deleted_at IS NULL AND (o.is_duplicate = 0 OR o.is_duplicate IS NULL) AND oi.id IS NULL");
             $noItemsStmt->execute([$employeeId, $employeeId, $startDt, $endDt]);
             $cogs += (float)($noItemsStmt->fetchColumn() ?: 0.0);
             if ($cogs <= 0.0 && $deliveredRev > 0.0) $cogs = $deliveredRev * 0.40;
@@ -115,10 +118,11 @@ class PartnerProfitService
             $cogs = $deliveredRev * 0.40;
         }
 
-        // 3. Courier Logistics Costs (Real courier_fee from API, fallback to 110/100 if unrecorded)
+        // 3. Courier Logistics & Packing Costs (Real courier_fee + per-parcel packing ৳5 diaper / ৳25 hair oil)
         $courierDeliveryFee = (float)($ord['courier_delivered_fee'] ?? ($deliveredCount * 110.0));
         $courierReturnLoss  = (float)($ord['courier_return_loss'] ?? ($returnedCount * 100.0));
         $totalCourierCost   = $courierDeliveryFee + $courierReturnLoss;
+        $packingCost        = (float)($ord['packing_cost'] ?? 0.0);
 
         // 4. Partner Dedicated Ad Spend (USD & BDT)
         $adBdt = 0.0;
@@ -136,7 +140,7 @@ class PartnerProfitService
         } catch (Throwable) {}
 
         // 5. Net Business Profit Calculation
-        $totalExpenses = $cogs + $totalCourierCost + $adBdt;
+        $totalExpenses = $cogs + $totalCourierCost + $packingCost + $adBdt;
         $businessNetProfit = $deliveredRev - $totalExpenses;
         $netMarginPct = $deliveredRev > 0 ? round(($businessNetProfit / $deliveredRev) * 100, 1) : 0.0;
         $roas = $adBdt > 0 ? round($deliveredRev / $adBdt, 2) : 0.0;
@@ -174,7 +178,7 @@ class PartnerProfitService
         $totalBranchDeductions = $deductedSalary + $deductedMbBills + $deductedMisc;
 
         require_once __DIR__ . '/partner_settlement_service.php';
-        $carriedDeficit = $isSingleFullMonth ? PartnerSettlementService::getPreviousMonthUnadjustedDeficit($pdo, $employeeId, substr($startDate, 0, 7)) : 0.0;
+        $carriedDeficit = PartnerSettlementService::getPreviousMonthUnadjustedDeficit($pdo, $employeeId, substr($startDate, 0, 7));
         $totalDeductionsWithDeficit = $totalBranchDeductions + $carriedDeficit;
 
         $partnerDeficit = max(0.0, $totalDeductionsWithDeficit + $partnerLossShare - $partnerGrossShare);
@@ -197,6 +201,7 @@ class PartnerProfitService
             'courier_delivery_cost'   => $courierDeliveryFee,
             'courier_return_cost'     => $courierReturnLoss,
             'total_courier_cost'      => $totalCourierCost,
+            'packing_cost'            => $packingCost,
             'ad_spend_usd'            => $adUsd,
             'ad_spend_bdt'            => $adBdt,
             'total_expenses'          => $totalExpenses,
@@ -226,75 +231,21 @@ class PartnerProfitService
 
     public static function getTeamMembers(PDO $pdo, int $partnerId): array
     {
-        self::ensureSchema($pdo);
-        try {
-            $st = $pdo->prepare("SELECT * FROM partner_team_members WHERE partner_employee_id = ? ORDER BY id ASC");
-            $st->execute([$partnerId]);
-            return $st->fetchAll(PDO::FETCH_ASSOC) ?: [];
-        } catch (Throwable) {
-            return [];
-        }
+        return PartnerTeamHelper::getTeamMembers($pdo, $partnerId);
     }
 
     public static function saveTeamMember(PDO $pdo, int $partnerId, array $data, ?int $tenantId = null): array
     {
-        self::ensureSchema($pdo);
-        $name   = trim((string)($data['name'] ?? ''));
-        $role   = trim((string)($data['role_title'] ?? 'Assistant'));
-        $phone  = trim((string)($data['phone'] ?? ''));
-        $salary = max(0.0, (float)($data['monthly_salary'] ?? 0.0));
-        $notes  = trim((string)($data['notes'] ?? ''));
-        $tid    = $tenantId ?: 1;
-
-        if ($name === '') {
-            return ['success' => false, 'message' => 'কর্মচারীর নাম আবশ্যক।'];
-        }
-
-        try {
-            $id = !empty($data['id']) ? (int)$data['id'] : 0;
-            if ($id > 0) {
-                $st = $pdo->prepare("UPDATE partner_team_members SET name = ?, phone = ?, role_title = ?, monthly_salary = ?, notes = ? WHERE id = ? AND partner_employee_id = ?");
-                $st->execute([$name, $phone, $role, $salary, $notes, $id, $partnerId]);
-            } else {
-                $st = $pdo->prepare("INSERT INTO partner_team_members (tenant_id, partner_employee_id, name, phone, role_title, monthly_salary, notes) VALUES (?, ?, ?, ?, ?, ?, ?)");
-                $st->execute([$tid, $partnerId, $name, $phone, $role, $salary, $notes]);
-                $id = (int)$pdo->lastInsertId();
-            }
-            return ['success' => true, 'id' => $id, 'message' => 'টিম মেম্বার সংরক্ষিত হয়েছে!'];
-        } catch (Throwable $e) {
-            return ['success' => false, 'message' => 'ডাটাবেজ ত্রুটি: ' . $e->getMessage()];
-        }
+        return PartnerTeamHelper::saveTeamMember($pdo, $partnerId, $data, $tenantId);
     }
 
     public static function deleteTeamMember(PDO $pdo, int $partnerId, int $memberId): bool
     {
-        self::ensureSchema($pdo);
-        try {
-            $st = $pdo->prepare("DELETE FROM partner_team_members WHERE id = ? AND partner_employee_id = ?");
-            return $st->execute([$memberId, $partnerId]);
-        } catch (Throwable) {
-            return false;
-        }
+        return PartnerTeamHelper::deleteTeamMember($pdo, $partnerId, $memberId);
     }
 
     public static function getAdSpendLedger(PDO $pdo, int $employeeId, ?string $startDate = null, ?string $endDate = null, int $limit = 30): array
     {
-        self::ensureSchema($pdo);
-        $startDate = $startDate ?: date('Y-m-01');
-        $endDate   = $endDate ?: date('Y-m-d');
-        try {
-            $st = $pdo->prepare("SELECT id, spend_date, platform, campaign_name, amount, amount_usd, exchange_rate, notes, created_at 
-                                 FROM ad_spend_entries 
-                                 WHERE employee_id = ? AND spend_date BETWEEN ? AND ? 
-                                 ORDER BY spend_date DESC, id DESC LIMIT ?");
-            $st->bindValue(1, $employeeId, PDO::PARAM_INT);
-            $st->bindValue(2, $startDate, PDO::PARAM_STR);
-            $st->bindValue(3, $endDate, PDO::PARAM_STR);
-            $st->bindValue(4, $limit, PDO::PARAM_INT);
-            $st->execute();
-            return $st->fetchAll(PDO::FETCH_ASSOC) ?: [];
-        } catch (Throwable) {
-            return [];
-        }
+        return PartnerTeamHelper::getAdSpendLedger($pdo, $employeeId, $startDate, $endDate, $limit);
     }
 }

@@ -44,7 +44,7 @@ class AdSpendAccountMappings
                 'act_id' => 'act_1467630590077160', 'name' => 'Limon Mitro (L-39 Ma Baby Shop)',
                 'tenant_id' => 2, 'employee_id' => 28, 'branch_id' => 72, 'landing_page_id' => 159,
                 'channel_name' => 'ma baby shop', 'campaign_title' => 'Limon Mitro || ma baby shop (L-39)',
-                'attribution_fn' => fn(string $n) => (bool)preg_match('/limon|ma\s*baby\s*shop/i', $n),
+                'attribution_fn' => fn(string $n) => !preg_match('/bipro|kintecay/i', $n),
             ],
             'act_987786543498073_rana' => [
                 'act_id' => 'act_987786543498073', 'name' => 'Rana Hamid (Misty Rani Store)',
@@ -80,7 +80,7 @@ class AdSpendAccountMappings
                 'name' => 'Abu Hurayra (Website / Landing Pages)',
                 'tenant_id' => 2, 'employee_id' => 21, 'branch_id' => 6, 'landing_page_id' => null,
                 'channel_name' => 'Website / Landing Pages', 'campaign_title' => 'ART All WEBSITE || Central Website Campaigns',
-                'attribution_fn' => fn(string $n) => !preg_match('/hussain|হুসাইন/iu', $n),
+                'attribution_fn' => fn(string $n) => true,
             ],
         ];
     }

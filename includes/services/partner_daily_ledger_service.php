@@ -36,12 +36,13 @@ class PartnerDailyLedgerService
             $ordSql = "SELECT DATE(CONVERT_TZ(o.order_date, '+00:00', '+06:00')) AS dt,
                 COUNT(*) AS total_orders,
                 SUM(CASE WHEN LOWER(o.status) IN ('delivered', 'complete', 'completed') THEN 1 ELSE 0 END) AS delivered_count,
-                SUM(CASE WHEN LOWER(o.status) IN ('returned') THEN 1 ELSE 0 END) AS returned_count,
+                SUM(CASE WHEN LOWER(o.status) IN ('returned', 'return_received') THEN 1 ELSE 0 END) AS returned_count,
                 SUM(CASE WHEN LOWER(o.status) IN ('canceled', 'cancelled') THEN 1 ELSE 0 END) AS cancelled_count,
-                SUM(CASE WHEN LOWER(o.status) NOT IN ('delivered', 'complete', 'completed', 'returned', 'canceled', 'cancelled') THEN 1 ELSE 0 END) AS pending_count,
+                SUM(CASE WHEN LOWER(o.status) NOT IN ('delivered', 'complete', 'completed', 'returned', 'return_received', 'canceled', 'cancelled') THEN 1 ELSE 0 END) AS pending_count,
                 SUM(CASE WHEN LOWER(o.status) IN ('delivered', 'complete', 'completed') THEN o.total_amount ELSE 0 END) AS delivered_rev,
                 SUM(CASE WHEN LOWER(o.status) IN ('delivered', 'complete', 'completed') THEN (CASE WHEN o.courier_fee > 0 THEN o.courier_fee WHEN (o.shipping_address LIKE '%ঢাকা%' OR o.shipping_address LIKE '%dhaka%') THEN 60.0 ELSE 120.0 END) ELSE 0 END) AS del_fee,
-                SUM(CASE WHEN LOWER(o.status) IN ('returned') THEN (CASE WHEN o.courier_fee > 0 THEN o.courier_fee WHEN (o.shipping_address LIKE '%ঢাকা%' OR o.shipping_address LIKE '%dhaka%') THEN 50.0 ELSE 100.0 END) ELSE 0 END) AS ret_fee
+                SUM(CASE WHEN LOWER(o.status) IN ('returned', 'return_received') AND LOWER(COALESCE(o.courier_status, '')) NOT LIKE '%paid%' THEN (CASE WHEN o.courier_fee > 0 THEN o.courier_fee WHEN (o.shipping_address LIKE '%ঢাকা%' OR o.shipping_address LIKE '%dhaka%') THEN 50.0 ELSE 100.0 END) ELSE 0 END) AS ret_fee,
+                SUM(CASE WHEN LOWER(o.status) IN ('delivered', 'complete', 'completed', 'returned', 'return_received') THEN (CASE WHEN EXISTS (SELECT 1 FROM order_items oi_pk LEFT JOIN products p_pk ON p_pk.id = oi_pk.product_id WHERE oi_pk.order_id = o.id AND (oi_pk.product_id = 119 OR LOWER(COALESCE(p_pk.name, '')) LIKE '%hairink%' OR LOWER(COALESCE(p_pk.name, '')) LIKE '%hair oil%')) THEN 25.0 ELSE 5.0 END) ELSE 0 END) AS packing_cost
                 FROM orders o
                 WHERE {$ordScope} AND CONVERT_TZ(o.order_date, '+00:00', '+06:00') BETWEEN ? AND ? AND o.deleted_at IS NULL AND (o.is_duplicate = 0 OR o.is_duplicate IS NULL)
                 GROUP BY dt";
@@ -58,6 +59,7 @@ class PartnerDailyLedgerService
                     'pending' => (int)$r['pending_count'],
                     'delivered_rev' => (float)$r['delivered_rev'],
                     'courier_cost' => (float)$r['del_fee'] + (float)$r['ret_fee'],
+                    'packing_cost' => (float)($r['packing_cost'] ?? 0.0),
                     'cogs' => 0.0,
                     'ad_usd' => 0.0,
                     'ad_bdt' => 0.0,
@@ -93,7 +95,7 @@ class PartnerDailyLedgerService
                 FROM order_items oi
                 JOIN orders o ON o.id = oi.order_id
                 LEFT JOIN products p ON p.id = oi.product_id
-                WHERE {$ordScope} AND LOWER(o.status) IN ('delivered', 'complete', 'completed')
+                WHERE {$ordScope} AND LOWER(o.status) IN ('delivered', 'complete', 'completed') AND o.total_amount > 120
                   AND CONVERT_TZ(o.order_date, '+00:00', '+06:00') BETWEEN ? AND ? AND o.deleted_at IS NULL AND (o.is_duplicate = 0 OR o.is_duplicate IS NULL)
                 GROUP BY dt";
             $st = $pdo->prepare($cogsSql);
@@ -105,7 +107,7 @@ class PartnerDailyLedgerService
             $noItemsSql = "SELECT DATE(CONVERT_TZ(o.order_date, '+00:00', '+06:00')) AS dt, SUM(o.total_amount * 0.40) AS fallback_cogs
                 FROM orders o
                 LEFT JOIN order_items oi ON oi.order_id = o.id
-                WHERE {$ordScope} AND LOWER(o.status) IN ('delivered', 'complete', 'completed')
+                WHERE {$ordScope} AND LOWER(o.status) IN ('delivered', 'complete', 'completed') AND o.total_amount > 120
                   AND CONVERT_TZ(o.order_date, '+00:00', '+06:00') BETWEEN ? AND ? AND o.deleted_at IS NULL AND (o.is_duplicate = 0 OR o.is_duplicate IS NULL) AND oi.id IS NULL
                 GROUP BY dt";
             $stNo = $pdo->prepare($noItemsSql);
@@ -132,7 +134,7 @@ class PartnerDailyLedgerService
                 if (!isset($byDate[$d])) {
                     $byDate[$d] = [
                         'date' => $d, 'total_orders' => 0, 'delivered' => 0, 'returned' => 0, 'cancelled' => 0, 'pending' => 0,
-                        'delivered_rev' => 0.0, 'courier_cost' => 0.0, 'cogs' => 0.0, 'ad_usd' => 0.0, 'ad_bdt' => 0.0, 'exchange_rate' => 0.0, 'campaigns' => '', 'staff_summary' => '',
+                        'delivered_rev' => 0.0, 'courier_cost' => 0.0, 'packing_cost' => 0.0, 'cogs' => 0.0, 'ad_usd' => 0.0, 'ad_bdt' => 0.0, 'exchange_rate' => 0.0, 'campaigns' => '', 'staff_summary' => '',
                     ];
                 }
                 $byDate[$d]['ad_usd'] = (float)$r['usd'];
@@ -144,13 +146,14 @@ class PartnerDailyLedgerService
 
         krsort($byDate);
         $days = [];
-        $totals = ['orders' => 0, 'delivered' => 0, 'returned' => 0, 'cancelled' => 0, 'pending' => 0, 'rev' => 0.0, 'cogs' => 0.0, 'courier' => 0.0, 'ad_usd' => 0.0, 'ad_bdt' => 0.0, 'net' => 0.0, 'share' => 0.0];
+        $totals = ['orders' => 0, 'delivered' => 0, 'returned' => 0, 'cancelled' => 0, 'pending' => 0, 'rev' => 0.0, 'cogs' => 0.0, 'courier' => 0.0, 'packing' => 0.0, 'ad_usd' => 0.0, 'ad_bdt' => 0.0, 'net' => 0.0, 'share' => 0.0];
 
         foreach ($byDate as $row) {
             if ($row['delivered_rev'] > 0 && $row['cogs'] <= 0) {
                 $row['cogs'] = $row['delivered_rev'] * 0.40;
             }
-            $net = $row['delivered_rev'] - ($row['cogs'] + $row['courier_cost'] + $row['ad_bdt']);
+            $pkCost = (float)($row['packing_cost'] ?? 0.0);
+            $net = $row['delivered_rev'] - ($row['cogs'] + $row['courier_cost'] + $pkCost + $row['ad_bdt']);
             $share = $net * ($sharePct / 100.0);
             $row['net_profit'] = $net;
             $row['partner_share'] = $share;
@@ -164,6 +167,7 @@ class PartnerDailyLedgerService
             $totals['rev'] += $row['delivered_rev'];
             $totals['cogs'] += $row['cogs'];
             $totals['courier'] += $row['courier_cost'];
+            $totals['packing'] += $pkCost;
             $totals['ad_usd'] += $row['ad_usd'];
             $totals['ad_bdt'] += $row['ad_bdt'];
             $totals['net'] += $net;

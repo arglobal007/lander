@@ -44,6 +44,38 @@ if ($action === 'branch_period_report') {
     exit;
 }
 
+if ($action === 'branch_pnl_audit') {
+    require_once __DIR__ . '/../includes/helpers/branch_pnl_audit_helper.php';
+    $pdo = baby_katha_db();
+    $tenantId = max(1, (int)($payload['tenant_id'] ?? $_GET['tenant_id'] ?? 2));
+    $fromDate = trim((string)($payload['from'] ?? $_GET['from'] ?? '2026-12-01'));
+    $toDate = trim((string)($payload['to'] ?? $_GET['to'] ?? '2026-12-20'));
+    echo json_encode([
+        'success' => true,
+        'audit' => BranchPnlAuditHelper::buildAudit($pdo, $tenantId, $fromDate, $toDate),
+    ], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+if ($action === 'sync_ad_spend_range') {
+    require_once __DIR__ . '/../includes/services/daily_ad_spend_sync_service.php';
+    $pdo = baby_katha_db();
+    $fromDate = trim((string)($payload['from'] ?? $_GET['from'] ?? date('Y-m-d', strtotime('-1 day'))));
+    $toDate = trim((string)($payload['to'] ?? $_GET['to'] ?? $fromDate));
+    $rate = !empty($payload['rate']) ? (float)$payload['rate'] : DailyAdSpendSyncService::DEFAULT_EXCHANGE_RATE;
+    $cur = new DateTime($fromDate, new DateTimeZone('Asia/Dhaka'));
+    $end = new DateTime($toDate, new DateTimeZone('Asia/Dhaka'));
+    $results = [];
+    while ($cur <= $end) {
+        $ds = $cur->format('Y-m-d');
+        $res = DailyAdSpendSyncService::executeSync($pdo, $ds, $rate, 'CliApiRangeSync');
+        $results[] = ['date' => $ds, 'ok' => $res['success'], 'synced_accounts' => $res['synced_accounts'], 'total_usd' => $res['total_usd'], 'warnings' => $res['warnings']];
+        $cur->modify('+1 day');
+    }
+    echo json_encode(['success' => true, 'days' => $results], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
 if ($action === 'pathao_pending_list') {
     require_once __DIR__ . '/includes/courier/PathaoOmsService.php';
     require_once __DIR__ . '/includes/courier/CourierHelper.php';
