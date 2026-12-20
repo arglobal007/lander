@@ -50,8 +50,8 @@ if ($action === 'pathao_pending_list') {
     $tenantId = max(1, (int)($payload['tenant_id'] ?? $_GET['tenant_id'] ?? 2));
     $token = PathaoOmsService::get_web_token($tenantId);
     if (!$token) { echo json_encode(['success' => false, 'message' => 'No Pathao token']); exit; }
-    $fromDate = date('Y-m-d', strtotime('-90 days'));
-    $toDate = date('Y-m-d');
+    $fromDate = trim((string)($payload['from_date'] ?? $_GET['from_date'] ?? date('Y-m-d', strtotime('-90 days'))));
+    $toDate = trim((string)($payload['to_date'] ?? $_GET['to_date'] ?? date('Y-m-d')));
     $headers = ['Authorization' => 'Bearer ' . $token, 'Accept' => 'application/json', 'User-Agent' => 'Mozilla/5.0'];
     $pending = [];
     foreach ([0, 1] as $arch) {
