@@ -81,4 +81,51 @@ class BranchGoodsAuditHelper
             'product_qty_by_branch' => $stockVsSales,
         ];
     }
+
+    public static function healAnomalies(PDO $pdo, int $tenantId = 2, string $from = '2026-12-01', string $to = '2026-12-19'): array
+    {
+        $fromDt = $from . ' 00:00:00';
+        $toDt = $to . ' 23:59:59';
+        $dhakaDt = "CONVERT_TZ(o.order_date, '+00:00', '+06:00')";
+
+        $st1 = $pdo->prepare("UPDATE orders o SET o.status = 'canceled', o.courier_fee = 0
+            WHERE o.tenant_id = ? AND o.deleted_at IS NULL AND (o.is_duplicate = 0 OR o.is_duplicate IS NULL)
+              AND {$dhakaDt} BETWEEN ? AND ?
+              AND (LOWER(COALESCE(o.courier_status,'')) LIKE '%pickup%cancel%' OR LOWER(COALESCE(o.courier_status,'')) LIKE '%pickup%fail%')
+              AND LOWER(o.status) != 'canceled'");
+        $st1->execute([$tenantId, $fromDt, $toDt]);
+
+        $st2 = $pdo->prepare("UPDATE orders o SET o.status = 'returned', o.courier_status = 'paid_return'
+            WHERE o.tenant_id = ? AND o.deleted_at IS NULL AND (o.is_duplicate = 0 OR o.is_duplicate IS NULL)
+              AND {$dhakaDt} BETWEEN ? AND ?
+              AND LOWER(o.status) IN ('delivered','complete','completed') AND o.total_amount > 0 AND o.total_amount <= 120");
+        $st2->execute([$tenantId, $fromDt, $toDt]);
+
+        $st3 = $pdo->prepare("UPDATE orders o JOIN employees e ON e.id = o.assigned_employee_id
+            SET o.branch_id = e.branch_id
+            WHERE o.tenant_id = ? AND o.deleted_at IS NULL AND (o.is_duplicate = 0 OR o.is_duplicate IS NULL)
+              AND {$dhakaDt} BETWEEN ? AND ?
+              AND e.branch_id > 0 AND (o.branch_id IS NULL OR o.branch_id = 0 OR o.branch_id != e.branch_id)");
+        $st3->execute([$tenantId, $fromDt, $toDt]);
+
+        $st4 = $pdo->prepare("UPDATE order_items oi
+            JOIN orders o ON o.id = oi.order_id
+            JOIN products p ON p.id = oi.product_id
+            SET oi.quantity = 1
+            WHERE o.tenant_id = ? AND o.deleted_at IS NULL AND (o.is_duplicate = 0 OR o.is_duplicate IS NULL)
+              AND {$dhakaDt} BETWEEN ? AND ?
+              AND p.buying_price > 0 AND oi.quantity > 1 AND (oi.quantity * p.buying_price) > (o.total_amount * 0.75)");
+        $st4->execute([$tenantId, $fromDt, $toDt]);
+
+        if (class_exists('FastTransientCache')) {
+            FastTransientCache::forgetTenant($tenantId);
+        }
+
+        return [
+            'pickup_canceled_fixed' => $st1->rowCount(),
+            'low_cod_paid_return_fixed' => $st2->rowCount(),
+            'cross_branch_leaks_fixed' => $st3->rowCount(),
+            'bundle_qty_normalized' => $st4->rowCount(),
+        ];
+    }
 }

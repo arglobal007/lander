@@ -70,6 +70,19 @@ if ($action === 'branch_goods_audit') {
     exit;
 }
 
+if ($action === 'heal_goods_anomalies') {
+    require_once __DIR__ . '/../includes/helpers/branch_goods_audit_helper.php';
+    $pdo = baby_katha_db();
+    $tenantId = max(1, (int)($payload['tenant_id'] ?? $_GET['tenant_id'] ?? 2));
+    $fromDate = trim((string)($payload['from'] ?? $_GET['from'] ?? '2026-12-01'));
+    $toDate = trim((string)($payload['to'] ?? $_GET['to'] ?? '2026-12-19'));
+    echo json_encode([
+        'success' => true,
+        'healed' => BranchGoodsAuditHelper::healAnomalies($pdo, $tenantId, $fromDate, $toDate),
+    ], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
 if ($action === 'sync_ad_spend_range') {
     require_once __DIR__ . '/../includes/services/daily_ad_spend_sync_service.php';
     $pdo = baby_katha_db();

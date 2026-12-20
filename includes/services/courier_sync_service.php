@@ -148,7 +148,7 @@ class CourierSyncService
         $isRtoRisk = false;
         $isOutForDelivery = false;
 
-        $isDeliveryOnlyPartial = in_array($cleanStatus, ['partial_delivered', 'partial_delivery'], true) && ((float)($ord['total_amount'] ?? 0) <= 120.0);
+        $isDeliveryOnlyPartial = in_array($cleanStatus, ['partial_delivered', 'partial_delivery', 'exchange'], true) && ((float)($ord['total_amount'] ?? 0) > 0 && (float)($ord['total_amount'] ?? 0) <= 120.0);
 
         if (in_array($cleanStatus, ['delivered', 'partial_delivered', 'partial_delivery', 'exchange'], true) && !$isDeliveryOnlyPartial) {
             $newOrderStatus = 'delivered';
