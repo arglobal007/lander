@@ -147,8 +147,8 @@ if (!class_exists('OrderNLPTokenizerService')) {
 
             $patterns = [
                 '/(\d[\d,]{1,7})\s*(?:tk|taka|bdt|৳|টাকা|টাকার)/iu',
-                '/(?:cod|collection|মূল্য|দাম|মুল্য|amount|total|মোট|বিল|কালেকশন|নগদ|price)\s*[:：ঃ=-]?\s*(?:৳|tk|bdt)?\s*(\d[\d,]{1,7})/iu',
-                '/(?:৳|tk\.?|bdt\.?)\s*(\d[\d,]{1,7})/iu',
+                '/(?:cod|collection|মূল্য|দাম|মুল্য|amount|total|মোট|বিল|কালেকশন|নগদ|price)\s*[:：ঃ=-]?\s*(?:৳|tk\.?|bdt\.?)?\s*[,.\s-]*(\d[\d,]{1,7})/iu',
+                '/(?:৳|tk\.?|bdt\.?)\s*[,.\s-]*(\d[\d,]{1,7})/iu',
                 '/(\d[\d,]{1,7})\s*\/-/u',
             ];
 

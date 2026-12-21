@@ -56,6 +56,7 @@
   "includes/services/external_courier_matcher_service.php",
   "includes/services/franchise_branch_schema.php",
   "includes/services/marketing_portal_service.php",
+  "includes/helpers/bd_locations_helper.php",
   "includes/services/order_nlp_tokenizer_service.php",
   "includes/services/partner_daily_ledger_service.php",
   "includes/services/partner_profit_service.php",
