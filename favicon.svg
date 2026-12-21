@@ -1,36 +1,36 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
   <defs>
-    <linearGradient id="favBg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0F172A"/>
-      <stop offset="100%" stop-color="#1E293B"/>
+    <radialGradient id="bgVip" cx="50%" cy="42%" r="70%">
+      <stop offset="0%" stop-color="#580A24"/>
+      <stop offset="50%" stop-color="#280411"/>
+      <stop offset="100%" stop-color="#070003"/>
+    </radialGradient>
+    <linearGradient id="gold24k" x1="12%" y1="0%" x2="88%" y2="100%">
+      <stop offset="0%" stop-color="#FFFDF0"/>
+      <stop offset="25%" stop-color="#FEF08A"/>
+      <stop offset="55%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#92400E"/>
     </linearGradient>
-    <linearGradient id="favPrimary" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#FBBF24"/>
-      <stop offset="50%" stop-color="#F97316"/>
-      <stop offset="100%" stop-color="#EA580C"/>
-    </linearGradient>
-    <linearGradient id="favCrown" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#FEF08A"/>
-      <stop offset="100%" stop-color="#D97706"/>
+    <linearGradient id="goldDark" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#78350F"/>
+      <stop offset="50%" stop-color="#D97706"/>
+      <stop offset="100%" stop-color="#FEF3C7"/>
     </linearGradient>
   </defs>
 
-  <!-- Squircle Base with Gold Edge -->
-  <rect x="4" y="4" width="112" height="112" rx="28" fill="url(#favBg)" stroke="url(#favPrimary)" stroke-width="3"/>
+  <rect width="120" height="120" rx="26" fill="url(#bgVip)"/>
+  <circle cx="60" cy="60" r="46" fill="none" stroke="url(#gold24k)" stroke-opacity="0.7" stroke-width="1.5"/>
 
-  <!-- Fulfillment Monogram 'K' Core -->
-  <g transform="translate(60, 68)">
-    <path d="M-26 -28 L-14 -32 L-14 24 L-26 20 Z" fill="url(#favPrimary)"/>
-    <path d="M-10 -5 L14 -30 L26 -22 L-2 -1 Z" fill="url(#favPrimary)"/>
-    <path d="M-2 5 L26 26 L14 32 L-10 10 Z" fill="#FB7185"/>
-    <polygon points="-2,-2 6,5 -2,12 -10,5" fill="#FFFFFF"/>
+  <!-- Sovereign Crown -->
+  <g transform="translate(60, 29)">
+    <path d="M-12 4 L-15 -4 L-7 1 L0 -7 L7 1 L15 -4 L12 4 Z" fill="url(#gold24k)"/>
+    <rect x="-12" y="5" width="24" height="2" rx="1" fill="url(#goldDark)"/>
+    <circle cx="0" cy="-8" r="1.4" fill="#FFFDF0"/>
   </g>
 
-  <!-- Golden Crown -->
-  <g transform="translate(60, 26)">
-    <path d="M-18 6 L-24 -6 L-10 0 L0 -10 L10 0 L24 -6 L18 6 Z" fill="url(#favCrown)"/>
-    <circle cx="0" cy="-10" r="2.5" fill="#FEF08A"/>
-    <circle cx="-24" cy="-6" r="2" fill="#FEF08A"/>
-    <circle cx="24" cy="-6" r="2" fill="#FEF08A"/>
-  </g>
+  <!-- Sculpted Luxury 'B' -->
+  <path d="M40 40 C40 38 41.5 37 43 37 L50 37 L50 86 L43 86 C41.5 86 40 85 40 83 Z" fill="url(#gold24k)"/>
+  <path d="M52 37 L65 37 C75 37 82 42.5 82 50 C82 56.5 77 61 70 62.5 L52 62.5 L52 55 L64 55 C69 55 72 53 72 49.5 C72 46 69 44.5 64 44.5 L52 44.5 Z" fill="url(#gold24k)"/>
+  <path d="M52 60.5 L71 60.5 C79 62 84 67.5 84 74.5 C84 82.5 76.5 87.5 66 87.5 L52 87.5 L52 80 L65 80 C71 80 74.5 77.5 74.5 74 C74.5 70 71 67.5 65 67.5 L52 67.5 Z" fill="url(#goldDark)"/>
+  <polygon points="52,58 55.5,61.5 52,65 48.5,61.5" fill="#FFFDF0"/>
 </svg>

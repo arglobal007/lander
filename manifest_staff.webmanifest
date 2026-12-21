@@ -1,7 +1,7 @@
 {
-  "name": "KB Desk — কর্মী ও অ্যাডমিন পোর্টাল",
-  "short_name": "KB Desk",
-  "description": "KhajuraBazar কর্মী ফুলফিলমেন্ট ডেস্ক, কুরিয়ার হাব ও অ্যাডমিন ম্যানেজমেন্ট অ্যাপ।",
+  "name": "BebshaBD Desk — কর্মী ও অ্যাডমিন পোর্টাল",
+  "short_name": "BebshaBD Desk",
+  "description": "BebshaBD (ART GROUP) কর্মী ফুলফিলমেন্ট ডেস্ক, কুরিয়ার হাব ও অ্যাডমিন ম্যানেজমেন্ট অ্যাপ।",
   "start_url": "/staff.php?source=pwa",
   "scope": "/",
   "display": "standalone",
@@ -11,8 +11,8 @@
     "minimal-ui"
   ],
   "orientation": "portrait",
-  "background_color": "#0F172A",
-  "theme_color": "#EA580C",
+  "background_color": "#070003",
+  "theme_color": "#280411",
   "lang": "bn",
   "dir": "ltr",
   "prefer_related_applications": false,

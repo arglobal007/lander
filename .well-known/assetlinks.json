@@ -5,9 +5,21 @@
     ],
     "target": {
       "namespace": "android_app",
-      "package_name": "store.khajurabazar.desk",
+      "package_name": "com.bebshabd.app",
       "sha256_cert_fingerprints": [
-        "14:6D:E9:7F:0F:52:EA:CB:5B:3F:87:6C:54:1A:30:EF:83:B3:68:57:3E:96:AC:8F:A4:44:6C:29:BF:99:A7:F9"
+        "92:C8:90:A4:96:0D:4E:E8:D8:F9:70:BB:BC:DF:1F:65:73:BD:B1:60:54:48:C3:14:59:E7:A3:0B:7E:76:17:7F"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.bebshabd.desk",
+      "sha256_cert_fingerprints": [
+        "92:C8:90:A4:96:0D:4E:E8:D8:F9:70:BB:BC:DF:1F:65:73:BD:B1:60:54:48:C3:14:59:E7:A3:0B:7E:76:17:7F"
       ]
     }
   }

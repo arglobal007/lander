@@ -1,7 +1,7 @@
 {
-  "name": "KhajuraBazar Shop — অনলাইন শপিং",
-  "short_name": "KhajuraBazar",
-  "description": "খাজুরা বাজার — সেরা মূল্যে খাঁটি ও প্রাকৃতিক পণ্য এবং প্রিমিয়াম লাইফস্টাইল সামগ্রী।",
+  "name": "BebshaBD — অনলাইন শপিং",
+  "short_name": "BebshaBD",
+  "description": "BebshaBD (ART GROUP) — সেরা মূল্যে খাঁটি ও প্রাকৃতিক পণ্য এবং প্রিমিয়াম লাইফস্টাইল সামগ্রী।",
   "start_url": "/?source=pwa",
   "scope": "/",
   "display": "standalone",
@@ -11,8 +11,8 @@
     "minimal-ui"
   ],
   "orientation": "portrait",
-  "background_color": "#0F172A",
-  "theme_color": "#E11D48",
+  "background_color": "#070003",
+  "theme_color": "#280411",
   "lang": "bn",
   "dir": "ltr",
   "prefer_related_applications": false,
