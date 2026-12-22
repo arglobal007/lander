@@ -48,6 +48,7 @@
   "employee/courier.php",
   "employee/includes/components/orders_header_nav.php",
   "favicon.svg",
+  "includes/components/bulk_wizard_batch_controls.php",
   "includes/components/pwa_meta.php",
   "includes/components/saas_platform_landing.php",
   "includes/sections/checkout_section.php",

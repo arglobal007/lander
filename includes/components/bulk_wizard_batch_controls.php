@@ -27,9 +27,9 @@ declare(strict_types=1);
 
         <!-- 2. Select Page & Order Channel (Regular Page vs Free Recall Order) -->
         <div class="relative" id="fbPageComboboxContainer">
-            <div class="flex items-center justify-between mb-1">
-                <label for="fbPageSearchInput" class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase truncate">
-                    <i class="fa-solid fa-bullhorn text-blue-600 mr-1"></i> Channel / Page <span class="text-rose-500">*</span>
+            <div class="flex flex-wrap items-center justify-between gap-1 mb-1">
+                <label for="fbPageSearchInput" class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase whitespace-nowrap">
+                    <i class="fa-solid fa-bullhorn text-blue-600 mr-1"></i> Channel <span class="text-rose-500">*</span>
                 </label>
                 <div class="flex items-center gap-1 shrink-0">
                     <button type="button" id="btnChannelPage" onclick="window.setOrderChannel('page')" class="px-1.5 py-0.5 rounded text-[10px] font-black bg-blue-600 text-white shadow-2xs transition whitespace-nowrap cursor-pointer" title="ফেসবুক পেজ অ্যাড ক্যাম্পেইন">পেজ</button>
@@ -105,12 +105,12 @@ declare(strict_types=1);
                 <select id="batchPathaoStore" onchange="localStorage.setItem('kb_bulk_default_pathao_store', this.value)" aria-label="ডিফল্ট Pathao স্টোর" class="mt-1.5 w-full rounded-xl border border-rose-200 bg-rose-50/50 px-2.5 py-1.5 text-[11px] font-bold text-rose-900 focus:border-rose-500 focus:outline-none" title="ব্যাচের ডিফল্ট Pathao স্টোর (মনে রাখবে)">
                     <option value="0">🛵 ব্রাঞ্চের ডিফল্ট Pathao স্টোর</option>
                     <?php foreach ($bulkPathaoStores as $bps): $bpsId = (int)$bps['store_id']; ?>
-                        <option value="<?= $bpsId ?>" <?= !empty($bps['is_default_store']) ? 'selected' : '' ?>>
+                        <option value="<?= $bpsId ?>">
                             📍 <?= htmlspecialchars($bps['store_name']) ?> (#<?= $bpsId ?>)
                         </option>
                     <?php endforeach; ?>
                 </select>
-                <script>document.addEventListener('DOMContentLoaded', () => { const s = document.getElementById('batchPathaoStore'), v = localStorage.getItem('kb_bulk_default_pathao_store'); if (s && v && s.querySelector('option[value="' + v + '"]')) s.value = v; });</script>
+                <script>document.addEventListener('DOMContentLoaded', () => { const s = document.getElementById('batchPathaoStore'), br = document.getElementById('batchBranch'), v = localStorage.getItem('kb_bulk_default_pathao_store'); if (s && v && v !== '0' && s.querySelector('option[value="' + v + '"]')) { s.value = v; } else if (s && br) { const defId = br.options[br.selectedIndex]?.dataset?.storeId; if (defId && s.querySelector('option[value="' + defId + '"]')) s.value = defId; } br?.addEventListener('change', () => { const dId = br.options[br.selectedIndex]?.dataset?.storeId; if (s && dId && s.querySelector('option[value="' + dId + '"]')) { s.value = dId; localStorage.setItem('kb_bulk_default_pathao_store', dId); } }); });</script>
             <?php endif; else: ?>
                 <input type="hidden" id="batchPathaoStore" value="<?= (int)$branches[0]['pathao_store_id'] ?>">
             <?php endif; ?>
