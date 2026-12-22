@@ -38,6 +38,7 @@
   "assets/icons/icon-96x96.png",
   "assets/icons/icon-maskable-512x512.png",
   "assets/js/abandoned_cart_beacon.js",
+  "assets/js/ceo_cockpit_manager.js",
   "assets/js/courier_ai_parser.js",
   "assets/js/error_radar_beacon.js",
   "assets/js/modules/bulk_orders_submitter.js",

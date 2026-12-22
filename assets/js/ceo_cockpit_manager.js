@@ -109,8 +109,18 @@ window.CeoCockpitManager = window.CeoCockpitManager || {
         }
     },
 
-    refreshAll() {
-        this.fetchPulse();
+    async refreshAll() {
+        const btn = document.querySelector('button[onclick*="CeoCockpitManager.refreshAll"]');
+        const icon = btn?.querySelector('i');
+        const label = btn?.querySelector('span');
+        if (icon) icon.classList.add('fa-spin');
+        if (label) label.textContent = 'রিফ্রেশ হচ্ছে...';
+        await this.fetchPulse();
+        if (icon) icon.classList.remove('fa-spin');
+        if (label) {
+            label.textContent = 'লাইভ পালস আপডেটেড ✓';
+            setTimeout(() => { label.textContent = 'লাইভ পালস রিফ্রেশ'; }, 1800);
+        }
     },
 
     escape(str) {
