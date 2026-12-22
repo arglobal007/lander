@@ -91,8 +91,8 @@ require_once __DIR__ . '/includes/header.php';
                             <span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold <?= $badge ?>"><?= htmlspecialchars(strtoupper($sev)) ?></span>
                             <div class="text-[11px] text-slate-500 mt-1 font-mono"><?= htmlspecialchars((string)$row['error_type']) ?></div>
                         </td>
-                        <td class="p-3.5 max-w-md">
-                            <div class="font-semibold text-slate-900 break-words"><?= htmlspecialchars((string)$row['message']) ?></div>
+                        <td class="p-3.5 max-w-[260px] lg:max-w-sm">
+                            <div class="font-semibold text-slate-900 break-all"><?= htmlspecialchars((string)$row['message']) ?></div>
                             <?php if (!empty($row['api_endpoint'])): ?>
                                 <div class="text-[11px] text-indigo-600 font-mono mt-0.5 break-all">API: <?= htmlspecialchars((string)$row['api_endpoint']) ?> (HTTP <?= (int)$row['http_status'] ?>)</div>
                             <?php endif; ?>

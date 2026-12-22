@@ -13,6 +13,20 @@
     var seen = Object.create(null);
     var sentCount = 0;
     var MAX_PER_PAGE = 15;
+    var pageUnloading = false;
+    var NOISY_HOSTS = ['cloudflareinsights.com', 'doubleclick.net', 'googlesyndication.com', 'google-analytics.com', 'googletagmanager.com', 'connect.facebook.net'];
+
+    window.addEventListener('pagehide', function () { pageUnloading = true; });
+    window.addEventListener('beforeunload', function () { pageUnloading = true; });
+
+    function isNoisyThirdParty(str) {
+        if (!str) return false;
+        var low = String(str).toLowerCase();
+        for (var i = 0; i < NOISY_HOSTS.length; i++) {
+            if (low.indexOf(NOISY_HOSTS[i]) !== -1) return true;
+        }
+        return false;
+    }
 
     function trimStr(val, max) {
         var s = val == null ? '' : String(val);
@@ -21,9 +35,10 @@
 
     function sendReport(payload) {
         try {
-            if (sentCount >= MAX_PER_PAGE) return;
+            if (pageUnloading || sentCount >= MAX_PER_PAGE) return;
             var msg = trimStr(payload.message || 'Unknown error', 800);
             if (!msg || msg.indexOf('ResizeObserver loop') !== -1) return;
+            if (isNoisyThirdParty(msg) || isNoisyThirdParty(payload.api_endpoint)) return;
 
             var key = [payload.error_type || 'js', msg, payload.api_endpoint || ''].join('|');
             if (seen[key]) return;
@@ -71,11 +86,14 @@
             return;
         }
         var err = event.error;
+        var msg = event.message || (err && err.message) || '';
+        var trace = (err && err.stack) || ((event.filename || '') + ':' + (event.lineno || 0) + ':' + (event.colno || 0));
+        if (!msg || msg === 'Script error.' || trace === ':0:0') return;
         sendReport({
             error_type: 'js_error',
             severity: 'critical',
-            message: event.message || (err && err.message) || 'Uncaught script error',
-            stack_trace: (err && err.stack) || ((event.filename || '') + ':' + (event.lineno || 0) + ':' + (event.colno || 0))
+            message: msg,
+            stack_trace: trace
         });
     }, true);
 

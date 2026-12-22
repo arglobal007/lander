@@ -44,8 +44,10 @@ class CourierClaimHelper
         }
 
         if ($date !== '') {
-            $where[] = "(DATE(CONVERT_TZ(o.order_date, '+00:00', '+06:00')) = :dt OR (o.dispatched_at IS NOT NULL AND DATE(CONVERT_TZ(o.dispatched_at, '+00:00', '+06:00')) = :dt) OR (o.packed_at IS NOT NULL AND DATE(CONVERT_TZ(o.packed_at, '+00:00', '+06:00')) = :dt))";
-            $params['dt'] = $date;
+            $where[] = "(DATE(CONVERT_TZ(o.order_date, '+00:00', '+06:00')) = :dt1 OR (o.dispatched_at IS NOT NULL AND DATE(CONVERT_TZ(o.dispatched_at, '+00:00', '+06:00')) = :dt2) OR (o.packed_at IS NOT NULL AND DATE(CONVERT_TZ(o.packed_at, '+00:00', '+06:00')) = :dt3))";
+            $params['dt1'] = $date;
+            $params['dt2'] = $date;
+            $params['dt3'] = $date;
         }
 
         if ($provider !== '' && $provider !== 'all') {

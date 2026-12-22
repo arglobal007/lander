@@ -91,9 +91,25 @@ class AdSpendAttributionHelper
     /**
      * Automatically sync yesterday's ad spend once after 12:00 AM Asia/Dhaka.
      */
+    private static function ensureMetaSettingsTable(PDO $pdo): void
+    {
+        static $checked = false;
+        if ($checked) return;
+        $checked = true;
+        $pdo->exec("CREATE TABLE IF NOT EXISTS meta_marketing_settings (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            tenant_id INT NOT NULL DEFAULT 1,
+            setting_key VARCHAR(120) NOT NULL,
+            setting_value TEXT NULL,
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            UNIQUE KEY uniq_tenant_key (tenant_id, setting_key)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    }
+
     public static function ensureYesterdaySynced(PDO $pdo): void
     {
         try {
+            self::ensureMetaSettingsTable($pdo);
             $dhakaNow = new DateTime('now', new DateTimeZone('Asia/Dhaka'));
             $yesterday = (clone $dhakaNow)->modify('-1 day')->format('Y-m-d');
 
@@ -123,6 +139,7 @@ class AdSpendAttributionHelper
     public static function ensureTodaySynced(PDO $pdo, int $intervalSeconds = 900): void
     {
         try {
+            self::ensureMetaSettingsTable($pdo);
             $dhakaNow = new DateTime('now', new DateTimeZone('Asia/Dhaka'));
             $today = $dhakaNow->format('Y-m-d');
             $nowTs = time();
