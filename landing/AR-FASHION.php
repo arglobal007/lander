@@ -106,7 +106,7 @@ $gallery = ['media_20260726_041850_534fc519.jpeg', 'media_20260726_041855_1bf57a
   <!-- Checkout Section -->
   <section id="checkout" class="py-16 bg-offWhite border-t border-gray-200 scroll-mt-20 relative z-10">
       <div class="container mx-auto px-4 relative z-20">
-          <div class="max-w-md mx-auto reveal">
+          <div class="max-w-4xl mx-auto reveal">
               <div class="bg-brandDark text-center p-6 rounded-t-2xl border-b-4 border-gold">
                   <h3 class="text-lg font-bold text-white mb-1"><i class="fa-solid fa-gift text-gold mr-1"></i> ফাইনাল অফার!</h3>
                   <p class="text-gray-300 text-sm">১ পিস ৬৫০ টাকা। ২ পিস বা তার বেশি শার্ট অর্ডার করলেই ডেলিভারি চার্জ একদম ফ্রি।</p>

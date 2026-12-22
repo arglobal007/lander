@@ -95,10 +95,10 @@ if (!defined('BABY_KATHA_CHECKOUT_ASSETS_EMITTED')): define('BABY_KATHA_CHECKOUT
             ?>
                 <div class="p-4 mb-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-950 shadow-sm text-center" role="alert">
                     <div class="font-extrabold text-sm sm:text-base mb-1.5">
-                        <i class="fa-brands fa-whatsapp text-emerald-600 text-lg"></i> এই নাম্বারে ইতিমধ্যে একটি অর্ডার রয়েছে!
+                        <i class="fa-brands fa-whatsapp text-emerald-600 text-lg"></i> এই নাম্বার বা ডিভাইস থেকে ইতিমধ্যে একটি অর্ডার<?php if (!empty($waNotice['order_number'])): ?> (#<?php echo htmlspecialchars((string)$waNotice['order_number']); ?>)<?php endif; ?> রয়েছে!
                     </div>
                     <p class="text-xs sm:text-sm font-semibold mb-3">
-                        আপনার যেকোনো বিষয় সম্পর্কে জানতে বা নতুন অর্ডার করতে হলে অনুগ্রহ করে এই নাম্বারে কল বা হোয়াটসঅ্যাপ করুন:
+                        এক্সট্রা অর্ডার করতে চাইলে বা যেকোনো বিষয়ে জানতে এই হোয়াটসঅ্যাপে নক করুন অথবা কল করুন:
                     </p>
                     <div class="flex flex-wrap items-center justify-center gap-2.5">
                         <a href="tel:<?php echo htmlspecialchars($waDigits); ?>" class="inline-flex items-center gap-1.5 bg-slate-900 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-xl hover:bg-black transition">
@@ -164,4 +164,7 @@ if (!defined('BABY_KATHA_CHECKOUT_ASSETS_EMITTED')): define('BABY_KATHA_CHECKOUT
     <script src="<?php echo $baseUrl; ?>/assets/js/haptic_feedback_manager.js?v=<?php echo $calcVer; ?>" defer></script>
     <script src="<?php echo $baseUrl; ?>/assets/js/crystal_audio_synthesizer.js?v=<?php echo $calcVer; ?>" defer></script>
     <script src="<?php echo $baseUrl; ?>/assets/js/touch_ripple_engine.js?v=<?php echo $calcVer; ?>" defer></script>
+    <?php if (empty($GLOBALS['__kbErrorRadarInjected'])): $GLOBALS['__kbErrorRadarInjected'] = true; ?>
+    <script src="<?php echo $baseUrl; ?>/assets/js/error_radar_beacon.js?v=<?php echo $calcVer; ?>" defer></script>
+    <?php endif; ?>
 </section>

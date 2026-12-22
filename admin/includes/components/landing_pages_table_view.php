@@ -43,7 +43,7 @@ declare(strict_types=1);
                                 <?= htmlspecialchars($file) ?>
                             </span>
                         </div>
-                        <a href="../landing/<?= urlencode($file) ?>" target="_blank" class="text-orange-600 hover:text-orange-700 text-xs shrink-0 p-1" title="লাইভ পেজ দেখুন">
+                        <a href="<?= htmlspecialchars((isset($storefrontUrl) ? rtrim((string)$storefrontUrl, '/') : '..') . '/landing/' . urlencode($file)) ?>" target="_blank" class="text-orange-600 hover:text-orange-700 text-xs shrink-0 p-1" title="লাইভ পেজ দেখুন">
                             <i class="fa-solid fa-arrow-up-right-from-square"></i>
                         </a>
                     </div>
@@ -132,7 +132,7 @@ declare(strict_types=1);
                             <button type="button" data-preview-file="<?= htmlspecialchars($file) ?>" data-preview-url="../landing/<?= urlencode($file) ?>" class="phone-preview-trigger px-2.5 py-1.5 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-800 text-xs font-bold border border-orange-200 transition active:scale-95 cursor-pointer" title="মোবাইল ফ্রেম প্রিভিউ">
                                 <i class="fa-solid fa-mobile-screen-button"></i>
                             </button>
-                            <button type="button" data-copy-url="../landing/<?= urlencode($file) ?>" class="copy-link-btn px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold border border-emerald-200 transition active:scale-95 cursor-pointer" title="অ্যাড লিংক কপি">
+                            <button type="button" data-copy-url="<?= htmlspecialchars((isset($storefrontUrl) ? rtrim((string)$storefrontUrl, '/') : '..') . '/landing/' . urlencode($file)) ?>" class="copy-link-btn px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold border border-emerald-200 transition active:scale-95 cursor-pointer" title="অ্যাড লিংক কপি">
                                 <i class="fa-solid fa-link text-emerald-600"></i>
                             </button>
                             <button type="button" data-rename-file="<?= htmlspecialchars($file) ?>" class="rename-page-btn px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold border border-amber-200 transition active:scale-95 cursor-pointer" title="রিনেম">
@@ -181,12 +181,11 @@ declare(strict_types=1);
                         ?>
                             <tr class="hover:bg-orange-50/30 transition">
                                 <td class="px-2 py-2.5 font-bold text-slate-400 text-center"><?= $i++; ?></td>
-                                <td class="px-1.5 py-2.5 font-bold text-slate-900 truncate" style="max-width: 100px;" title="<?= htmlspecialchars($file) ?>"><?= htmlspecialchars($file) ?></td>
+                                <td class="px-2 py-2.5 font-bold text-slate-900 truncate max-w-[130px] xl:max-w-[190px] 2xl:max-w-[240px]" title="<?= htmlspecialchars($file) ?>"><?= htmlspecialchars($file) ?></td>
                                 <td class="px-1.5 py-2.5">
                                     <select id="d_co_<?= $safeFileKey ?>" data-filename="<?= htmlspecialchars($file) ?>"
                                             aria-label="<?= htmlspecialchars($file) ?> চেকআউট প্রোফাইল"
-                                            style="width: 120px; min-width: 115px;"
-                                            class="checkout-assign-select border border-slate-300 rounded-lg px-1.5 py-1 text-[10.5px] font-semibold focus:ring-1 focus:ring-orange-500">
+                                            class="checkout-assign-select w-full min-w-[160px] xl:min-w-[210px] max-w-[260px] border border-slate-300 rounded-lg px-2 py-1.5 text-[11px] font-semibold focus:ring-1 focus:ring-orange-500">
                                         <option value="0">-- None --</option>
                                         <?php foreach ($checkoutProfiles as $profile): ?>
                                             <option value="<?= $profile['id'] ?>" <?= (isset($checkoutAssignments[$file]) && $checkoutAssignments[$file] == $profile['id']) ? 'selected' : '' ?>>
@@ -195,7 +194,7 @@ declare(strict_types=1);
                                         <?php endforeach; ?>
                                     </select>
                                 </td>
-                                <td class="px-1.5 py-2.5" id="tracking-col-<?= $safeFileKey ?>" style="max-width: 100px;">
+                                <td class="px-1.5 py-2.5 min-w-[120px] xl:min-w-[160px]" id="tracking-col-<?= $safeFileKey ?>">
                                     <div class="flex flex-wrap items-center gap-1 mb-1 tracking-badges-box" data-file-key="<?= $safeFileKey ?>">
                                         <?php if (!empty($assignedProfileList)): ?>
                                             <?php foreach ($assignedProfileList as $tp): 
@@ -253,7 +252,7 @@ declare(strict_types=1);
                                         <button type="button" data-preview-file="<?= htmlspecialchars($file) ?>" data-preview-url="../landing/<?= urlencode($file) ?>" class="phone-preview-trigger px-1.5 py-1 rounded-lg bg-orange-50 hover:bg-orange-100 text-orange-800 text-[10.5px] font-bold border border-orange-200 transition active:scale-95 cursor-pointer" title="মোবাইল ফ্রেম প্রিভিউ">
                                             <i class="fa-solid fa-mobile-screen-button"></i>
                                         </button>
-                                        <button type="button" data-copy-url="../landing/<?= urlencode($file) ?>" class="copy-link-btn px-1.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-[10.5px] font-bold border border-emerald-200 transition active:scale-95 cursor-pointer" title="অ্যাড লিংক কপি">
+                                        <button type="button" data-copy-url="<?= htmlspecialchars((isset($storefrontUrl) ? rtrim((string)$storefrontUrl, '/') : '..') . '/landing/' . urlencode($file)) ?>" class="copy-link-btn px-1.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-[10.5px] font-bold border border-emerald-200 transition active:scale-95 cursor-pointer" title="অ্যাড লিংক কপি">
                                             <i class="fa-solid fa-link text-emerald-600"></i>
                                         </button>
                                         <button type="button" data-rename-file="<?= htmlspecialchars($file) ?>" class="rename-page-btn px-1.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-[10.5px] font-bold border border-amber-300 transition active:scale-95 cursor-pointer inline-flex items-center gap-0.5" title="নাম পরিবর্তন">
@@ -262,7 +261,7 @@ declare(strict_types=1);
                                         <button type="button" data-duplicate-file="<?= htmlspecialchars($file) ?>" class="duplicate-page-btn px-1.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10.5px] font-bold transition active:scale-95 cursor-pointer" title="ডুপ্লিকেট">
                                             <i class="fa-regular fa-copy"></i>
                                         </button>
-                                        <a href="../landing/<?= urlencode($file) ?>" target="_blank" class="p-1 text-slate-400 hover:text-orange-600 transition" title="ওপেন নিউ ট্যাব">
+                                        <a href="<?= htmlspecialchars((isset($storefrontUrl) ? rtrim((string)$storefrontUrl, '/') : '..') . '/landing/' . urlencode($file)) ?>" target="_blank" class="p-1 text-slate-400 hover:text-orange-600 transition" title="ওপেন নিউ ট্যাব">
                                             <i class="fas fa-external-link-alt text-[10.5px]"></i>
                                         </a>
                                         <a href="edit_landing_page.php?page=<?= urlencode($file) ?>&mode=edit" class="p-1 text-emerald-600 hover:text-emerald-700 transition" title="এডিট">
