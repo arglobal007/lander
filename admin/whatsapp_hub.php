@@ -59,7 +59,7 @@ $tenantStoreName = trim((string)($projectName ?? 'Misty Rani Shop')) ?: 'Misty R
         </div>
         <div class="p-4 bg-emerald-50/80 rounded-2xl border border-emerald-100 shadow-xs">
             <span class="text-xs font-bold text-emerald-700 uppercase block mb-1">ডিসপ্লে নম্বর</span>
-            <strong id="kpiDisplayPhone" class="text-lg font-black text-emerald-800"><?= htmlspecialchars($settings['display_phone_number'] ?? '+880 1700-000000') ?></strong>
+            <strong id="kpiDisplayPhone" class="text-base sm:text-lg font-black text-emerald-800 whitespace-nowrap"><?= htmlspecialchars($settings['display_phone_number'] ?? '+880 1700-000000') ?></strong>
         </div>
         <div class="p-4 bg-teal-50/80 rounded-2xl border border-teal-100 shadow-xs">
             <span class="text-xs font-bold text-teal-700 uppercase block mb-1">কোয়ালিটি রেটিং</span>
@@ -110,8 +110,8 @@ $tenantStoreName = trim((string)($projectName ?? 'Misty Rani Shop')) ?: 'Misty R
     </div>
 
     <!-- Section 2: Recent Dispatch Logs -->
-    <div class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
-        <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden min-w-0">
+        <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
             <div>
                 <h3 class="font-black text-slate-900 text-sm flex items-center gap-2">
                     <i class="fa-solid fa-clock-rotate-left text-slate-700"></i>
@@ -123,7 +123,7 @@ $tenantStoreName = trim((string)($projectName ?? 'Misty Rani Shop')) ?: 'Misty R
                 <i class="fa-solid fa-rotate-right"></i> <span>রিফ্রেশ</span>
             </button>
         </div>
-        <div class="overflow-x-auto">
+        <div id="waLogsTableWrap" class="overflow-x-auto">
             <table class="w-full text-left text-xs">
                 <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase text-[10px]">
                     <tr>
@@ -144,13 +144,13 @@ $tenantStoreName = trim((string)($projectName ?? 'Misty Rani Shop')) ?: 'Misty R
 
 <?php if ($isOwnerUser): ?>
 <!-- Modal: WhatsApp Credentials Settings -->
-<div id="modalWaSettings" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+<div id="modalWaSettings" onclick="if(event.target===this)this.classList.add('hidden')" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
         <div class="flex items-center justify-between pb-3 border-b border-slate-100">
             <h4 class="font-black text-slate-900 text-sm flex items-center gap-2">
                 <i class="fa-solid fa-gear text-emerald-600"></i> WhatsApp Cloud API কনফিগারেশন
             </h4>
-            <button type="button" onclick="document.getElementById('modalWaSettings').classList.add('hidden')" class="w-7 h-7 rounded-full bg-slate-100 text-slate-400 hover:text-slate-700 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            <button type="button" aria-label="বন্ধ করুন" onclick="document.getElementById('modalWaSettings').classList.add('hidden')" class="w-7 h-7 rounded-full bg-slate-100 text-slate-400 hover:text-slate-700 flex items-center justify-center cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <form onsubmit="event.preventDefault(); WhatsappHub.submitSettings();" class="space-y-3 text-xs">
             <div>
@@ -173,6 +173,11 @@ $tenantStoreName = trim((string)($projectName ?? 'Misty Rani Shop')) ?: 'Misty R
 </div>
 <?php endif; ?>
 
+<script>
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') document.getElementById('modalWaSettings')?.classList.add('hidden');
+});
+</script>
 <script src="../assets/js/whatsapp_hub.js?v=<?= filemtime(__DIR__ . '/../assets/js/whatsapp_hub.js') ?: time() ?>"></script>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

@@ -17,6 +17,7 @@
   "admin/assets/js/admin_order_editor.js",
   "admin/error_radar.php",
   "admin/inbox.php",
+  "admin/whatsapp_hub.php",
   "admin/includes/components/inbox/inbox_conversation_sidebar.php",
   "admin/includes/components/dashboard_business_vitals.php",
   "admin/includes/components/dashboard_kpi_cards.php",
