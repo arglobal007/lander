@@ -76,7 +76,9 @@ const InboxDesk = {
                 const list = data.conversations || [];
                 const container = document.getElementById('inboxListContainer');
                 const countBadge = document.getElementById('inboxCountBadge');
-                if (countBadge) countBadge.innerText = list.length;
+                if (countBadge && this.activeStatus === 'open' && !this.searchQuery && this.activeChannel === 'all') {
+                    countBadge.innerText = list.length;
+                }
                 if (container) container.innerHTML = InboxUI.renderConversations(list, this.activeConvId);
                 if (!this.activeConvId && list.length > 0) this.selectConversation(list[0].id);
             }

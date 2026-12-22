@@ -71,7 +71,7 @@ require_once __DIR__ . '/includes/header.php';
 
 
         <!-- Col 2: Active Chat View (Flex-1) -->
-        <div class="flex-1 min-w-0 flex flex-col bg-slate-100/50">
+        <div class="flex-1 min-w-0 overflow-hidden flex flex-col bg-slate-100/50">
             <!-- Active Conversation Top Bar -->
             <div id="inboxActiveHeader" class="p-3.5 bg-white border-b border-slate-200 flex items-center justify-between min-h-[64px]">
                 <div class="text-xs text-slate-400">কোনো চ্যাট সিলেক্ট করা হয়নি</div>
@@ -111,7 +111,7 @@ require_once __DIR__ . '/includes/header.php';
                 <label for="inboxMediaUpload" class="sr-only">ভয়েস বা ছবি আপলোড</label>
                 <input type="file" id="inboxMediaUpload" name="inbox_media_upload" aria-label="ভয়েস বা ছবি আপলোড" accept="audio/*,image/*" class="hidden" onchange="InboxMultimodal.handleFileUpload(this)">
                 <label for="inboxMsgInput" class="sr-only">মেসেজ লিখুন</label>
-                <input type="text" id="inboxMsgInput" name="inbox_message" autocomplete="off" aria-label="মেসেজ লিখুন" placeholder="মেসেজ লিখুন... (টিপস: শুধু '.' লিখলে এআই সাথে সাথে থামবে)" class="flex-1 px-4 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <input type="text" id="inboxMsgInput" name="inbox_message" autocomplete="off" aria-label="মেসেজ লিখুন" placeholder="মেসেজ লিখুন... (টিপস: শুধু '.' লিখলে এআই সাথে সাথে থামবে)" class="flex-1 min-w-0 px-3 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
                 <button type="submit" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-xs transition active:scale-95 flex items-center gap-1.5 shrink-0">
                     <span>পাঠান</span> <i class="fa-solid fa-paper-plane text-xs"></i>
                 </button>
@@ -119,7 +119,7 @@ require_once __DIR__ . '/includes/header.php';
         </div>
 
         <!-- Col 3: Customer 360° Dossier & AI Co-Pilot Drawer -->
-        <div class="w-full lg:w-64 shrink-0 border-l border-slate-200 bg-slate-50/70 p-3 overflow-y-auto">
+        <div class="w-full lg:w-56 xl:w-64 shrink-0 border-l border-slate-200 bg-slate-50/70 p-3 overflow-y-auto">
             <!-- Dual Tab Switcher -->
             <div class="pb-3 border-b border-slate-200 mb-3">
                 <div class="flex items-center gap-1 p-1 bg-slate-200/80 rounded-xl text-[11px] font-bold">
@@ -178,7 +178,10 @@ window.PRELOADED_INBOX_DATA = <?= json_encode([
 
 <script>
 document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') document.getElementById('modalWhatsAppSettings')?.classList.add('hidden');
+    if (e.key === 'Escape') {
+        document.getElementById('modalWhatsAppSettings')?.classList.add('hidden');
+        document.getElementById('modalProductPicker')?.classList.add('hidden');
+    }
 });
 </script>
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

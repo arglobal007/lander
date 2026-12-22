@@ -43,10 +43,13 @@ const InboxCopilot = {
         container.innerHTML = `<div class="p-6 text-center text-indigo-600 text-xs flex items-center justify-center gap-2"><i class="fa-solid fa-spinner fa-spin"></i> <span>এআই ব্রেন অ্যানালাইজ হচ্ছে...</span></div>`;
 
         try {
-            const res = await fetch(`api_ai_brain.php?action=copilot_suggest&conversation_id=${convId}`);
+            const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+            const timer = ctrl ? setTimeout(() => ctrl.abort(), 12000) : null;
+            const res = await fetch(`api_ai_brain.php?action=copilot_suggest&conversation_id=${convId}`, { signal: ctrl?.signal });
+            if (timer) clearTimeout(timer);
             const data = await res.json();
-            const replies = data.suggestions?.replies || [], unanswered = data.unanswered || [];
-            const engine = data.suggestions?.engine === 'gemini' ? 'Gemini 2.0' : 'NLP Heuristic';
+            const replies = Array.isArray(data?.suggestions?.replies) ? data.suggestions.replies : [], unanswered = Array.isArray(data?.unanswered) ? data.unanswered : [];
+            const engine = data?.suggestions?.engine === 'gemini' ? 'Gemini 2.0' : 'NLP Heuristic';
 
             container.innerHTML = `<div class="space-y-3 text-xs">
                 <div class="flex items-center justify-between bg-purple-50/80 p-2.5 rounded-xl border border-purple-100"><span class="font-black text-purple-900 flex items-center gap-1.5 text-[11px]"><i class="fa-solid fa-brain text-purple-600"></i> এআই কো-পাইলট</span><span class="px-2 py-0.5 rounded-full text-[9px] font-black bg-purple-200 text-purple-800">${engine}</span></div>

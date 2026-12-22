@@ -56,8 +56,8 @@ const InboxUI = {
 
     renderHeader(conv) {
         return `
-            <div class="flex items-center justify-between w-full">
-                <div class="flex items-center gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 w-full">
+                <div class="flex items-center gap-2.5 min-w-0">
                     <div class="w-9 h-9 rounded-full bg-slate-800 text-white flex items-center justify-center font-bold text-xs uppercase shadow-xs">${(conv.customer_name || 'C').substring(0, 2)}</div>
                     <div>
                         <div class="flex items-center gap-2">
@@ -69,10 +69,10 @@ const InboxUI = {
                         <p class="text-[11px] text-slate-400">${conv.customer_phone || 'নম্বর নেই'} • চ্যানেল: ${conv.channel || 'Messenger'}</p>
                     </div>
                 </div>
-                <div class="flex items-center gap-2">
-                    <button type="button" onclick="InboxDesk.setStatus('done')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-xs transition active:scale-95 flex items-center gap-1.5"><i class="fa-solid fa-check"></i> <span>Done</span></button>
-                    <button type="button" onclick="InboxDesk.openSnoozeModal()" class="px-3 py-1.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-1.5"><i class="fa-solid fa-clock"></i> <span>Later...</span></button>
-                    <button type="button" onclick="InboxDesk.toggleAiMode('${conv.ai_mode === 'ai_active' ? 'human_takeover' : 'ai_active'}')" class="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5">
+                <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="InboxDesk.setStatus('done')" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-xs transition active:scale-95 flex items-center gap-1"><i class="fa-solid fa-check"></i> <span>Done</span></button>
+                    <button type="button" onclick="InboxDesk.openSnoozeModal()" class="px-2.5 py-1.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-1"><i class="fa-solid fa-clock"></i> <span>Later...</span></button>
+                    <button type="button" onclick="InboxDesk.toggleAiMode('${conv.ai_mode === 'ai_active' ? 'human_takeover' : 'ai_active'}')" class="px-2.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition flex items-center gap-1">
                         <i class="fa-solid ${conv.ai_mode === 'ai_active' ? 'fa-pause' : 'fa-play'}"></i> <span>${conv.ai_mode === 'ai_active' ? 'Take Over' : 'Back to AI'}</span>
                     </button>
                 </div>
