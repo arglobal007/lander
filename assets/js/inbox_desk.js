@@ -12,6 +12,8 @@ const InboxDesk = {
     activeChannel: 'all',
     searchQuery: '',
     pollTimer: null,
+    lastGraphSyncAt: 0,
+    isSyncing: false,
 
     init() {
         this.bindEvents();
@@ -175,8 +177,30 @@ const InboxDesk = {
         }
     },
 
+    async backgroundAutoSync() {
+        if (this.isSyncing) return;
+        this.isSyncing = true;
+        this.lastGraphSyncAt = Date.now();
+        try {
+            const res = await fetch('api_webhook_sync.php?action=sync_recent_messages&auto_graph=1');
+            const data = await res.json();
+            if (data.success && ((data.synced_conversations || 0) > 0 || (data.new_messages || 0) > 0)) {
+                await this.loadConversations();
+                if (this.activeConvId) await this.loadMessages(this.activeConvId);
+            }
+        } catch (e) {
+            console.warn('Background inbox sync skipped', e);
+        } finally {
+            this.isSyncing = false;
+        }
+    },
+
     startPolling() {
         this.pollTimer = setInterval(() => {
+            if (document.hidden) return;
+            if (Date.now() - this.lastGraphSyncAt >= 25000) {
+                this.backgroundAutoSync();
+            }
             if (this.activeConvId) this.loadMessages(this.activeConvId);
             this.loadConversations();
         }, 5000);

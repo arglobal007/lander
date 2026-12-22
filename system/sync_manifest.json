@@ -10,6 +10,7 @@
   "admin/api_courier_reconcile.php",
   "admin/api_error_radar.php",
   "admin/api_system_sync.php",
+  "admin/api_webhook_sync.php",
   "admin/assets/js/admin_checkout_settings.js",
   "admin/ceo_cockpit.php",
   "admin/assets/css/tracking_health.css",

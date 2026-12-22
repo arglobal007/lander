@@ -12,12 +12,16 @@ header('Content-Type: application/json; charset=utf-8');
 require_once __DIR__ . '/../system/bootstrap.php';
 require_once __DIR__ . '/../includes/services/inbox_service.php';
 require_once __DIR__ . '/../includes/services/facebook_service.php';
+require_once __DIR__ . '/../includes/services/facebook_sync_service.php';
 require_once __DIR__ . '/../includes/services/ai_knowledge_service.php';
 
 baby_katha_require_admin();
 
 $pdo = baby_katha_db();
 $tenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
+if (session_status() === PHP_SESSION_ACTIVE) {
+    session_write_close();
+}
 InboxService::ensureSchema($pdo);
 AiKnowledgeService::ensureSchema($pdo);
 
@@ -26,7 +30,7 @@ $action = trim((string)($_GET['action'] ?? $_POST['action'] ?? ''));
 try {
     switch ($action) {
         case 'status':
-            $siteUrl = defined('BASE_URL') ? rtrim(BASE_URL, '/') : 'https://khajurabazar.store';
+            $siteUrl = function_exists('baby_katha_tenant_base_url') ? baby_katha_tenant_base_url() : (defined('BASE_URL') ? rtrim(BASE_URL, '/') : 'https://' . ($_SERVER['HTTP_HOST'] ?? 'localhost'));
             $webhookUrl = $siteUrl . '/webhook_facebook.php';
             $verifyToken = !empty($_ENV['META_WEBHOOK_VERIFY_TOKEN']) ? $_ENV['META_WEBHOOK_VERIFY_TOKEN'] : (defined('META_WEBHOOK_VERIFY_TOKEN') ? META_WEBHOOK_VERIFY_TOKEN : 'khajurabazar_meta_webhook_2026');
 
@@ -58,7 +62,19 @@ try {
             break;
 
         case 'sync_recent_messages':
-            // Backfill any unsynced fb_conversations into inbox_conversations
+            // Throttled Graph API pull for active pages when background auto-sync runs
+            $graphPagesSynced = 0;
+            if (!empty($_GET['auto_graph']) || !empty($_GET['sync_graph'])) {
+                $pStmt = $pdo->prepare("SELECT id FROM fb_pages WHERE tenant_id = ? AND is_active = 1 AND access_token != '' AND (last_synced_at IS NULL OR last_synced_at <= DATE_SUB(NOW(), INTERVAL 20 SECOND)) ORDER BY COALESCE(last_synced_at, '1970-01-01 00:00:00') ASC LIMIT 2");
+                $pStmt->execute([$tenantId]);
+                $duePages = $pStmt->fetchAll(PDO::FETCH_COLUMN) ?: [];
+                foreach ($duePages as $pId) {
+                    $gRes = FacebookSyncService::syncPage((int)$pId, $tenantId, 10);
+                    if (!empty($gRes['ok'])) $graphPagesSynced++;
+                }
+            }
+
+            // Backfill & incremental update from fb_conversations into inbox_conversations
             $fbStmt = $pdo->prepare("SELECT c.*, p.name as page_name FROM fb_conversations c 
                 LEFT JOIN fb_pages p ON p.id = c.page_id 
                 WHERE c.tenant_id = ? ORDER BY c.last_message_at DESC LIMIT 50");
@@ -66,37 +82,57 @@ try {
             $fbConvs = $fbStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
 
             $syncedCount = 0;
+            $newMsgsCount = 0;
             foreach ($fbConvs as $fbC) {
                 $psid = (string)$fbC['psid'];
                 $custName = (string)($fbC['customer_name'] ?: 'Facebook User');
                 $lastMsg = (string)($fbC['last_message_preview'] ?: 'মেসেজ');
+                $fbLastAt = (string)($fbC['last_message_at'] ?: date('Y-m-d H:i:s'));
 
-                // Check if already in inbox_conversations
-                $inbStmt = $pdo->prepare("SELECT id FROM inbox_conversations WHERE tenant_id = ? AND channel = 'messenger' AND external_sender_id = ? LIMIT 1");
+                $inbStmt = $pdo->prepare("SELECT id, last_message_at FROM inbox_conversations WHERE tenant_id = ? AND channel = 'messenger' AND external_sender_id = ? LIMIT 1");
                 $inbStmt->execute([$tenantId, $psid]);
-                $inbConvId = (int)$inbStmt->fetchColumn();
+                $inbRow = $inbStmt->fetch(PDO::FETCH_ASSOC);
+                $inbConvId = $inbRow ? (int)$inbRow['id'] : 0;
 
                 if (!$inbConvId) {
                     $ins = $pdo->prepare("INSERT INTO inbox_conversations (tenant_id, channel, external_sender_id, customer_name, last_message_text, last_message_at, status) 
                         VALUES (?, 'messenger', ?, ?, ?, ?, 'open')");
-                    $ins->execute([$tenantId, $psid, $custName, $lastMsg, $fbC['last_message_at'] ?: date('Y-m-d H:i:s')]);
+                    $ins->execute([$tenantId, $psid, $custName, $lastMsg, $fbLastAt]);
                     $inbConvId = (int)$pdo->lastInsertId();
                     $syncedCount++;
-
-                    // Pull messages for this conversation
-                    $mStmt = $pdo->prepare("SELECT * FROM fb_messages WHERE conversation_id = ? ORDER BY id ASC LIMIT 20");
-                    $mStmt->execute([(int)$fbC['id']]);
-                    $msgs = $mStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
-                    foreach ($msgs as $m) {
-                        $sType = ($m['direction'] === 'inbound') ? 'customer' : (($m['sender_type'] === 'ai') ? 'ai' : 'agent');
-                        $mIns = $pdo->prepare("INSERT INTO inbox_messages (tenant_id, conversation_id, sender_type, sender_name, message_type, message_text, is_read, created_at) 
-                            VALUES (?, ?, ?, ?, 'text', ?, 1, ?)");
-                        $mIns->execute([$tenantId, $inbConvId, $sType, ($sType === 'customer' ? $custName : 'AiPraktor'), $m['body'], $m['created_at']]);
+                    $sinceAt = '1970-01-01 00:00:00';
+                } else {
+                    $inbLastAt = (string)($inbRow['last_message_at'] ?: '1970-01-01 00:00:00');
+                    if (strtotime($fbLastAt) <= strtotime($inbLastAt)) {
+                        continue;
                     }
+                    $maxStmt = $pdo->prepare("SELECT COALESCE(MAX(created_at), '1970-01-01 00:00:00') FROM inbox_messages WHERE tenant_id = ? AND conversation_id = ?");
+                    $maxStmt->execute([$tenantId, $inbConvId]);
+                    $sinceAt = (string)$maxStmt->fetchColumn();
+                    $pdo->prepare("UPDATE inbox_conversations SET customer_name = ?, last_message_text = ?, last_message_at = ?, status = 'open' WHERE id = ? AND tenant_id = ?")
+                        ->execute([$custName, $lastMsg, $fbLastAt, $inbConvId, $tenantId]);
+                    $syncedCount++;
+                }
+
+                $mStmt = $pdo->prepare("SELECT * FROM fb_messages WHERE conversation_id = ? AND created_at > ? ORDER BY id ASC LIMIT 20");
+                $mStmt->execute([(int)$fbC['id'], $sinceAt]);
+                $msgs = $mStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+                foreach ($msgs as $m) {
+                    $sType = ($m['direction'] === 'inbound') ? 'customer' : (($m['sender_type'] === 'ai') ? 'ai' : 'agent');
+                    $mIns = $pdo->prepare("INSERT INTO inbox_messages (tenant_id, conversation_id, sender_type, sender_name, message_type, message_text, is_read, created_at) 
+                        VALUES (?, ?, ?, ?, 'text', ?, 1, ?)");
+                    $mIns->execute([$tenantId, $inbConvId, $sType, ($sType === 'customer' ? $custName : 'AiPraktor'), $m['body'], $m['created_at']]);
+                    $newMsgsCount++;
                 }
             }
 
-            echo json_encode(['success' => true, 'synced_conversations' => $syncedCount, 'message' => "{$syncedCount}টি ফেসবুক কনভার্সন অমনি-ইনবক্সে সিঙ্ক হয়েছে।"], JSON_UNESCAPED_UNICODE);
+            echo json_encode([
+                'success' => true,
+                'graph_pages_synced' => $graphPagesSynced,
+                'synced_conversations' => $syncedCount,
+                'new_messages' => $newMsgsCount,
+                'message' => "{$syncedCount}টি ফেসবুক কনভার্সন ও {$newMsgsCount}টি নতুন মেসেজ অমনি-ইনবক্সে সিঙ্ক হয়েছে।"
+            ], JSON_UNESCAPED_UNICODE);
             break;
 
         case 'simulate_inbound':
