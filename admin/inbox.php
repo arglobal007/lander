@@ -35,6 +35,7 @@ $pageTitle = 'Omni Inbox (সব ইনবক্স এক জায়গায়) |
 require_once __DIR__ . '/includes/header.php';
 ?>
 
+<style>@media (min-width: 1024px) { .inbox-side-col { width: 216px !important; } }</style>
 <div class="p-4 sm:p-6 max-w-[1600px] mx-auto">
     <!-- Header Banner -->
     <div class="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -119,7 +120,7 @@ require_once __DIR__ . '/includes/header.php';
         </div>
 
         <!-- Col 3: Customer 360° Dossier & AI Co-Pilot Drawer -->
-        <div class="w-full lg:w-56 xl:w-64 shrink-0 border-l border-slate-200 bg-slate-50/70 p-3 overflow-y-auto">
+        <div class="inbox-side-col w-full lg:w-64 shrink-0 border-l border-slate-200 bg-slate-50/70 p-3 overflow-y-auto">
             <!-- Dual Tab Switcher -->
             <div class="pb-3 border-b border-slate-200 mb-3">
                 <div class="flex items-center gap-1 p-1 bg-slate-200/80 rounded-xl text-[11px] font-bold">

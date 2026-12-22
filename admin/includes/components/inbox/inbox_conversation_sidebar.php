@@ -6,7 +6,7 @@ declare(strict_types=1);
  */
 ?>
 <!-- Col 1: Conversations List & Triage Bar -->
-<div class="w-full lg:w-56 xl:w-64 shrink-0 border-r border-slate-200 flex flex-col bg-slate-50/50">
+<div class="inbox-side-col w-full lg:w-64 shrink-0 border-r border-slate-200 flex flex-col bg-slate-50/50">
     <!-- Triage Tabs -->
     <div class="p-2.5 border-b border-slate-200 bg-white">
         <div class="flex items-center justify-between gap-0.5 p-1 bg-slate-100 rounded-xl text-[10.5px] text-slate-600">
