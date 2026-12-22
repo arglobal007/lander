@@ -36,14 +36,14 @@ $products = InboxCheckoutService::searchProducts($pdo, $tenantId, '', 10);
             </h1>
             <p class="text-xs text-slate-500 mt-1">দাম জেনে থেমে যাওয়া লিড পুনরুদ্ধার ➔ ৫-স্টেজ ড্র্যাগ অ্যান্ড ড্রপ ➔ ১-ক্লিক ফ্ল্যাশ ব্রডকাস্ট।</p>
         </div>
-        <div class="flex flex-wrap items-center gap-2.5">
-            <button type="button" onclick="CrmActions.openAddLeadModal()" class="whitespace-nowrap px-4 py-2.5 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-black rounded-2xl text-xs shadow-sm transition active:scale-95 flex items-center gap-2 cursor-pointer">
+        <div class="flex flex-wrap lg:flex-nowrap items-center gap-2 shrink-0">
+            <button type="button" onclick="CrmActions.openAddLeadModal()" class="whitespace-nowrap px-3.5 py-2 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-black rounded-2xl text-xs shadow-sm transition active:scale-95 flex items-center gap-1.5 cursor-pointer">
                 <i class="fa-solid fa-user-plus"></i> <span>নতুন লিড</span>
             </button>
-            <button type="button" onclick="CrmActions.openBroadcastModal()" class="whitespace-nowrap px-4 py-2.5 bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 font-black rounded-2xl text-xs shadow-2xs transition active:scale-95 flex items-center gap-1.5 cursor-pointer">
+            <button type="button" onclick="CrmActions.openBroadcastModal()" class="whitespace-nowrap px-3.5 py-2 bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 font-black rounded-2xl text-xs shadow-2xs transition active:scale-95 flex items-center gap-1.5 cursor-pointer">
                 <i class="fa-solid fa-bolt text-orange-600"></i> <span>ফ্ল্যাশ অফার</span>
             </button>
-            <a href="inbox.php" class="whitespace-nowrap px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 rounded-2xl text-xs font-bold transition flex items-center gap-1.5">
+            <a href="inbox.php" class="whitespace-nowrap px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 rounded-2xl text-xs font-bold transition flex items-center gap-1.5">
                 <i class="fa-solid fa-inbox text-orange-500"></i> <span>ইনবক্স</span>
             </a>
         </div>
@@ -97,7 +97,11 @@ $products = InboxCheckoutService::searchProducts($pdo, $tenantId, '', 10);
             </button>
         </div>
         <div class="flex items-center gap-2">
-            <button type="button" onclick="CrmPipeline.loadPipeline()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
+            <div class="relative w-48 sm:w-60">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-2 text-slate-400 text-xs"></i>
+                <input type="text" id="crmSearchInput" aria-label="নাম, ফোন বা পণ্য দিয়ে লিড খুঁজুন" placeholder="নাম, ফোন বা পণ্য খুঁজুন..." oninput="CrmPipeline.setSearch(this.value)" class="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-400">
+            </div>
+            <button type="button" onclick="CrmPipeline.loadPipeline()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
                 <i class="fa-solid fa-rotate-right"></i> <span>রিফ্রেশ</span>
             </button>
         </div>
@@ -172,5 +176,15 @@ $products = InboxCheckoutService::searchProducts($pdo, $tenantId, '', 10);
 <script src="../assets/js/crm_drawer.js?v=<?= filemtime(__DIR__ . '/../assets/js/crm_drawer.js') ?: time() ?>"></script>
 <script src="../assets/js/crm_broadcast.js?v=<?= filemtime(__DIR__ . '/../assets/js/crm_broadcast.js') ?: time() ?>"></script>
 <script src="../assets/js/crm_pipeline.js?v=<?= filemtime(__DIR__ . '/../assets/js/crm_pipeline.js') ?: time() ?>"></script>
+<script>
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+        ['modalAddLead', 'modalCallback', 'modalConvertOrder', 'modalBroadcast'].forEach(id => {
+            document.getElementById(id)?.classList.add('hidden');
+        });
+        if (window.CrmDrawer?.close) window.CrmDrawer.close();
+    }
+});
+</script>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

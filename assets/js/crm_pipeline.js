@@ -6,6 +6,8 @@
 
 const CrmPipeline = {
     currentFilter: 'all',
+    searchQuery: '',
+    cachedColumns: null,
     draggedLeadId: null,
     draggedSourceStage: null,
     apiEndpoint: window.CRM_API_ENDPOINT || 'api_crm_pipeline.php',
@@ -37,8 +39,9 @@ const CrmPipeline = {
             const res = await fetch(`${this.apiEndpoint}?action=get_pipeline&filter=${this.currentFilter}`);
             const data = await res.json();
             if (data.success) {
+                this.cachedColumns = data.data.columns;
                 this.renderSummary(data.data.summary);
-                this.renderColumns(data.data.columns);
+                this.renderColumns(this.cachedColumns);
             }
         } catch (err) {
             console.error('CRM load error:', err);
@@ -64,20 +67,46 @@ const CrmPipeline = {
         }
     },
 
+    setSearch(q) {
+        this.searchQuery = String(q || '').trim().toLowerCase();
+        if (this.cachedColumns) this.renderColumns(this.cachedColumns);
+    },
+
     renderColumns(columns) {
+        const q = this.searchQuery;
         this.stages.forEach(stage => {
             const colData = columns[stage] || { leads: [], count: 0 };
+            const leads = q
+                ? colData.leads.filter(l =>
+                    String(l.customer_name || '').toLowerCase().includes(q) ||
+                    String(l.customer_phone || '').toLowerCase().includes(q) ||
+                    String(l.interested_product || '').toLowerCase().includes(q) ||
+                    String(l.notes || '').toLowerCase().includes(q)
+                )
+                : colData.leads;
             const countEl = document.getElementById(`colCount_${stage}`);
-            if (countEl) countEl.textContent = colData.count;
+            if (countEl) countEl.textContent = leads.length;
             const container = document.getElementById(`col_${stage}`);
             if (!container) return;
-            if (!colData.leads.length) {
+            if (!leads.length) {
                 container.innerHTML = '<div class="p-6 text-center text-slate-400 text-xs italic">কোনো লিড নেই</div>';
                 return;
             }
-            container.innerHTML = colData.leads.map(lead => this.createLeadCardHtml(lead, stage)).join('');
+            container.innerHTML = leads.map(lead => this.createLeadCardHtml(lead, stage)).join('');
             this.attachCardDragEvents(container);
         });
+    },
+
+    recalcConvertTotal() {
+        if (window.CrmActions?.recalcConvertTotal) window.CrmActions.recalcConvertTotal();
+    },
+
+    onSelectProduct(el) {
+        if (window.CrmActions?.onSelectProduct) window.CrmActions.onSelectProduct(el);
+    },
+
+    submitConvertToOrder() {
+        if (window.CrmActions?.submitConvertToOrder) window.CrmActions.submitConvertToOrder();
     },
 
     createLeadCardHtml(lead, currentStage) {

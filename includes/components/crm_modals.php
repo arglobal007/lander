@@ -12,13 +12,13 @@ $modalProducts = $products ?? [];
 ?>
 
 <!-- Modal: Quick Add Lead -->
-<div id="modalAddLead" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+<div id="modalAddLead" onclick="if(event.target===this)this.classList.add('hidden')" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
         <div class="flex items-center justify-between pb-3 border-b border-slate-100">
             <h4 class="font-black text-slate-900 text-sm flex items-center gap-2">
                 <i class="fa-solid fa-user-plus text-purple-600"></i> নতুন লিড যোগ করুন
             </h4>
-            <button type="button" onclick="document.getElementById('modalAddLead').classList.add('hidden')" class="w-7 h-7 rounded-full bg-slate-100 text-slate-400 hover:text-slate-700 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            <button type="button" aria-label="বন্ধ করুন" onclick="document.getElementById('modalAddLead').classList.add('hidden')" class="w-7 h-7 rounded-full bg-slate-100 text-slate-400 hover:text-slate-700 flex items-center justify-center cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <form onsubmit="event.preventDefault(); CrmActions.submitAddLead();" class="space-y-3 text-xs">
             <div>
@@ -43,7 +43,7 @@ $modalProducts = $products ?? [];
             </div>
             <div>
                 <label for="addLeadProduct" class="block font-bold text-slate-700 mb-1">টার্গেট পণ্য:</label>
-                <select id="addLeadProduct" name="add_lead_product" aria-label="টার্গেট পণ্য" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500 font-bold">
+                <select id="addLeadProduct" name="add_lead_product" aria-label="টার্গেট পণ্য" onchange="const opt=this.options[this.selectedIndex];if(opt&&opt.dataset.price)document.getElementById('addLeadValue').value=opt.dataset.price;" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500 font-bold">
                     <?php foreach ($modalProducts as $p): ?>
                         <option value="<?= htmlspecialchars($p['name']) ?>" data-price="<?= $p['price'] ?>"><?= htmlspecialchars($p['name']) ?> (৳<?= $p['price'] ?>)</option>
                     <?php endforeach; ?>
@@ -52,7 +52,7 @@ $modalProducts = $products ?? [];
             <div class="grid grid-cols-2 gap-2">
                 <div>
                     <label for="addLeadValue" class="block font-bold text-slate-700 mb-1">সম্ভাব্য ভ্যালু (৳):</label>
-                    <input type="number" id="addLeadValue" name="add_lead_value" aria-label="সম্ভাব্য ভ্যালু" value="890" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500 font-bold">
+                    <input type="number" id="addLeadValue" name="add_lead_value" aria-label="সম্ভাব্য ভ্যালু" value="<?= (int)($modalProducts[0]['price'] ?? 890) ?>" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500 font-bold">
                 </div>
                 <div>
                     <label for="addLeadStage" class="block font-bold text-slate-700 mb-1">পাইপলাইন স্টেজ:</label>
@@ -75,13 +75,13 @@ $modalProducts = $products ?? [];
 </div>
 
 <!-- Modal: Schedule Callback Alarm -->
-<div id="modalCallback" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+<div id="modalCallback" onclick="if(event.target===this)this.classList.add('hidden')" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
     <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4">
         <div class="flex items-center justify-between pb-3 border-b border-slate-100">
             <h4 class="font-black text-slate-900 text-sm flex items-center gap-2">
                 <i class="fa-solid fa-clock text-purple-600"></i> কলব্যাক শিডিউল ও অ্যালার্ম
             </h4>
-            <button type="button" onclick="document.getElementById('modalCallback').classList.add('hidden')" class="w-7 h-7 rounded-full bg-slate-100 text-slate-400 hover:text-slate-700 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            <button type="button" aria-label="বন্ধ করুন" onclick="document.getElementById('modalCallback').classList.add('hidden')" class="w-7 h-7 rounded-full bg-slate-100 text-slate-400 hover:text-slate-700 flex items-center justify-center cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <form onsubmit="event.preventDefault(); CrmActions.submitCallback();" class="space-y-3 text-xs">
             <input type="hidden" id="cbLeadId" name="cb_lead_id" value="0">

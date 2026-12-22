@@ -9,9 +9,11 @@ declare(strict_types=1);
  */
 
 $convertProducts = $products ?? [];
+$convTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
+$orderPrefixHint = ($convTenantId === 2) ? 'MR-XXXXX' : (($convTenantId === 6) ? 'AY-XXXXX' : 'KB-XXXXX');
 ?>
 
-<div id="modalConvertOrder" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+<div id="modalConvertOrder" onclick="if(event.target===this)this.classList.add('hidden')" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
     <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
         <!-- Modal Header -->
         <div class="flex items-center justify-between pb-3 border-b border-slate-100">
@@ -21,16 +23,16 @@ $convertProducts = $products ?? [];
                 </span>
                 <div>
                     <h4 class="font-black text-slate-900 text-sm">অর্ডারে রূপান্তর করুন (Instant COD Order)</h4>
-                    <p class="text-[10px] text-slate-400">লিডের তথ্য থেকে স্বয়ংক্রিয়ভাবে নতুন AR-XXXXX অর্ডার তৈরি হবে।</p>
+                    <p class="text-[10px] text-slate-400">লিডের তথ্য থেকে স্বয়ংক্রিয়ভাবে নতুন <?= htmlspecialchars($orderPrefixHint) ?> অর্ডার তৈরি হবে।</p>
                 </div>
             </div>
-            <button type="button" onclick="document.getElementById('modalConvertOrder').classList.add('hidden')" class="w-7 h-7 rounded-full bg-slate-100 text-slate-400 hover:text-slate-700 flex items-center justify-center transition">
+            <button type="button" aria-label="বন্ধ করুন" onclick="document.getElementById('modalConvertOrder').classList.add('hidden')" class="w-7 h-7 rounded-full bg-slate-100 text-slate-400 hover:text-slate-700 flex items-center justify-center transition cursor-pointer">
                 <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
 
         <!-- Form Body -->
-        <form onsubmit="event.preventDefault(); CrmPipeline.submitConvertToOrder();" class="space-y-3.5 text-xs">
+        <form onsubmit="event.preventDefault(); CrmActions.submitConvertToOrder();" class="space-y-3.5 text-xs">
             <input type="hidden" id="convLeadId" value="0">
             <input type="hidden" id="convProductId" value="0">
 
@@ -52,7 +54,7 @@ $convertProducts = $products ?? [];
                 <div class="flex gap-2">
                     <input type="text" id="convProductName" name="conv_product_name" aria-label="অর্ডারকৃত পণ্য" required class="flex-1 p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bold text-slate-800" placeholder="পণ্যের নাম">
                     <label for="convProductPicker" class="sr-only">ক্যাটালগ থেকে পণ্য সিলেক্ট করুন</label>
-                    <select id="convProductPicker" name="conv_product_picker" aria-label="ক্যাটালগ থেকে পণ্য সিলেক্ট করুন" onchange="CrmPipeline.onSelectProduct(this)" class="w-28 p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bold bg-slate-50 text-[11px]">
+                    <select id="convProductPicker" name="conv_product_picker" aria-label="ক্যাটালগ থেকে পণ্য সিলেক্ট করুন" onchange="CrmActions.onSelectProduct(this)" class="w-28 p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bold bg-slate-50 text-[11px]">
                         <option value="">ক্যাটালগ...</option>
                         <?php foreach ($convertProducts as $cp): ?>
                             <option value="<?= htmlspecialchars($cp['name']) ?>" data-id="<?= $cp['id'] ?>" data-price="<?= $cp['price'] ?>">
@@ -67,11 +69,11 @@ $convertProducts = $products ?? [];
             <div class="grid grid-cols-2 gap-2.5">
                 <div>
                     <label for="convUnitPrice" class="block font-bold text-slate-700 mb-1">একক মূল্য (৳):</label>
-                    <input type="number" id="convUnitPrice" name="conv_unit_price" aria-label="একক মূল্য" required oninput="CrmPipeline.recalcConvertTotal()" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bold text-slate-800">
+                    <input type="number" id="convUnitPrice" name="conv_unit_price" aria-label="একক মূল্য" required oninput="CrmActions.recalcConvertTotal()" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bold text-slate-800">
                 </div>
                 <div>
                     <label for="convQuantity" class="block font-bold text-slate-700 mb-1">পরিমাণ (Quantity):</label>
-                    <input type="number" id="convQuantity" name="conv_quantity" aria-label="পরিমাণ" min="1" value="1" required oninput="CrmPipeline.recalcConvertTotal()" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bold text-slate-800">
+                    <input type="number" id="convQuantity" name="conv_quantity" aria-label="পরিমাণ" min="1" value="1" required oninput="CrmActions.recalcConvertTotal()" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bold text-slate-800">
                 </div>
             </div>
 
@@ -80,17 +82,17 @@ $convertProducts = $products ?? [];
                 <span class="block font-bold text-slate-700 mb-1">ডেলিভারি চার্জ:</span>
                 <div class="grid grid-cols-3 gap-2">
                     <label class="cursor-pointer border border-slate-200 rounded-xl p-2 text-center hover:bg-slate-50 flex flex-col items-center justify-center transition has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-50/50 has-[:checked]:text-emerald-800">
-                        <input type="radio" name="convDeliveryZone" value="70" checked onchange="CrmPipeline.recalcConvertTotal()" class="sr-only">
+                        <input type="radio" name="convDeliveryZone" value="70" checked onchange="CrmActions.recalcConvertTotal()" class="sr-only">
                         <span class="font-bold text-[11px] block">ঢাকার ভেতরে</span>
                         <span class="text-[10px] text-slate-500 font-mono">৳৭০</span>
                     </label>
                     <label class="cursor-pointer border border-slate-200 rounded-xl p-2 text-center hover:bg-slate-50 flex flex-col items-center justify-center transition has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-50/50 has-[:checked]:text-emerald-800">
-                        <input type="radio" name="convDeliveryZone" value="130" onchange="CrmPipeline.recalcConvertTotal()" class="sr-only">
+                        <input type="radio" name="convDeliveryZone" value="130" onchange="CrmActions.recalcConvertTotal()" class="sr-only">
                         <span class="font-bold text-[11px] block">ঢাকার বাইরে</span>
                         <span class="text-[10px] text-slate-500 font-mono">৳১৩০</span>
                     </label>
                     <label class="cursor-pointer border border-slate-200 rounded-xl p-2 text-center hover:bg-slate-50 flex flex-col items-center justify-center transition has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-50/50 has-[:checked]:text-emerald-800">
-                        <input type="radio" name="convDeliveryZone" value="0" onchange="CrmPipeline.recalcConvertTotal()" class="sr-only">
+                        <input type="radio" name="convDeliveryZone" value="0" onchange="CrmActions.recalcConvertTotal()" class="sr-only">
                         <span class="font-bold text-[11px] block text-emerald-600">ফ্রি ডেলিভারি</span>
                         <span class="text-[10px] text-emerald-600 font-mono">৳০</span>
                     </label>
@@ -107,7 +109,7 @@ $convertProducts = $products ?? [];
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
                     <label for="convDiscount" class="block font-bold text-slate-700 mb-1">স্পেশাল ডিসকাউন্ট (৳):</label>
-                    <input type="number" id="convDiscount" name="conv_discount" aria-label="স্পেশাল ডিসকাউন্ট" value="0" min="0" oninput="CrmPipeline.recalcConvertTotal()" class="w-full p-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bold">
+                    <input type="number" id="convDiscount" name="conv_discount" aria-label="স্পেশাল ডিসকাউন্ট" value="0" min="0" oninput="CrmActions.recalcConvertTotal()" class="w-full p-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bold">
                 </div>
                 <div>
                     <label for="convNote" class="block font-bold text-slate-700 mb-1">অর্ডার নোট:</label>
@@ -128,7 +130,7 @@ $convertProducts = $products ?? [];
 
             <!-- Submit Button -->
             <button type="submit" id="btnSubmitConvert" class="w-full py-3 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 active:scale-98 text-white font-black rounded-2xl shadow-lg transition flex items-center justify-center gap-2">
-                <i class="fa-solid fa-check"></i> <span>কনফার্ম ও অর্ডার প্লেস করুন (AR-XXXXX)</span>
+                <i class="fa-solid fa-check"></i> <span>কনফার্ম ও অর্ডার প্লেস করুন (<?= htmlspecialchars($orderPrefixHint) ?>)</span>
             </button>
         </form>
     </div>

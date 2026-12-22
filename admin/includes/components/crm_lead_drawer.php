@@ -32,7 +32,7 @@ declare(strict_types=1);
                 </div>
             </div>
         </div>
-        <button type="button" onclick="CrmDrawer.close()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition active:scale-95">
+        <button type="button" aria-label="বন্ধ করুন" onclick="CrmDrawer.close()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition active:scale-95 cursor-pointer">
             <i class="fa-solid fa-xmark text-sm"></i>
         </button>
     </div>
