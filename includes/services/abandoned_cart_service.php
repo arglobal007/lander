@@ -6,8 +6,8 @@ declare(strict_types=1);
  * Captures in-progress checkout inputs, computes recoverable revenue, and drives WhatsApp recovery.
  * Multi-Tenant Isolated & Strictly Scoped per Store.
  * 
- * Strict Line Limit: strictly < 230 lines (FAANG Modular Rule 3)
- * @version 2.2.0 (SemVer 2.0.0)
+ * Strict Line Limit: strictly < 210 lines (FAANG Modular Rule 3)
+ * @version 2.1.0 (SemVer 2.0.0)
  */
 
 require_once __DIR__ . '/abandoned_cart_schema.php';
@@ -19,7 +19,8 @@ class AbandonedCartService
 {
     public static function resolveTenantId(?int $tenantId = null): int {
         if ($tenantId !== null && $tenantId > 0) return $tenantId;
-        return (int)($GLOBALS['tenant_id'] ?? $_SESSION['tenant_id'] ?? 1);
+        if (function_exists('baby_katha_current_tenant_id')) return (int)baby_katha_current_tenant_id();
+        return (int)($GLOBALS['tenant_id'] ?? $_SESSION['active_tenant_id'] ?? $_SESSION['tenant_id'] ?? 1);
     }
     public static function getTenantClause(string $prefix, int $tenantId): string {
         $col = $prefix !== '' ? "{$prefix}.tenant_id" : 'tenant_id';
