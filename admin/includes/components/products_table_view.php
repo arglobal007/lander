@@ -66,6 +66,14 @@ declare(strict_types=1);
             কোনো প্রোডাক্ট পাওয়া যায়নি। নতুন প্রোডাক্ট যোগ করতে "নতুন প্রোডাক্ট যুক্ত করুন" বাটনে ক্লিক করুন।
         </div>
     <?php else: ?>
+        <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-xs flex items-center justify-between gap-3">
+            <div class="relative flex-1 max-w-md">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                <input type="text" id="productSearchInput" placeholder="প্রোডাক্টের নাম, SKU বা ক্যাটাগরি দিয়ে খুঁজুন..." class="w-full pl-9 pr-3 py-2 text-xs font-bold text-slate-800 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500">
+            </div>
+            <span id="productSearchCount" class="text-[11px] font-bold text-slate-500 shrink-0">মোট <?= count($products) ?>টি প্রোডাক্ট</span>
+        </div>
+        <script>document.getElementById('productSearchInput')?.addEventListener('input',function(){var q=this.value.trim().toLowerCase(),n=0;document.querySelectorAll('table tbody tr').forEach(function(r){var ok=!q||r.textContent.toLowerCase().includes(q);r.style.display=ok?'':'none';if(ok)n++;});document.querySelectorAll('.md\\:hidden > div').forEach(function(c){c.style.display=!q||c.textContent.toLowerCase().includes(q)?'':'none';});var cnt=document.getElementById('productSearchCount');if(cnt)cnt.textContent=q?(n+'টি পাওয়া গেছে'):'মোট <?= count($products) ?>টি প্রোডাক্ট';});</script>
         <!-- 2. Dual-View: Mobile Product Cards Container (block md:hidden) -->
         <div class="block md:hidden space-y-3">
             <?php foreach ($products as $product):

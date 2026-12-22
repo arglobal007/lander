@@ -14,6 +14,7 @@
   "admin/error_radar.php",
   "admin/includes/components/dashboard_business_vitals.php",
   "admin/includes/components/landing_pages_table_view.php",
+  "admin/includes/components/products_table_view.php",
   "admin/includes/components/checkout_settings_view.php",
   "admin/includes/controllers/orders/order_api_courier_canceller.php",
   "admin/includes/controllers/orders/order_api_crud_controller.php",
