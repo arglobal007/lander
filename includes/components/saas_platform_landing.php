@@ -6,13 +6,18 @@ declare(strict_types=1);
  * FAANG Modular Architecture - khajurabazar.store
  * Strictly Rule 3 Compliant (< 250 lines)
  */
+$reqHost = strtolower((string)($_SERVER['HTTP_HOST'] ?? 'bebshabd.com'));
+$isLegacyKbHost = str_contains($reqHost, 'khajurabazar.store');
+$platFull = $isLegacyKbHost ? 'KhajuraBazar' : 'BebshaBD';
+$platLeft = $isLegacyKbHost ? 'Khajura' : 'Bebsha';
+$platRight = $isLegacyKbHost ? 'Bazar' : 'BD';
 ?>
 <!DOCTYPE html>
 <html lang="bn" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <title>KhajuraBazar Platform | Next-Gen Multi-Tenant E-Commerce SaaS</title>
+    <title><?= $platFull ?> Platform | Next-Gen Multi-Tenant E-Commerce SaaS</title>
     <meta name="description" content="বাংলাদেশের আধুনিক মাল্টি-টেন্যান্ট ই-কমার্স সিএমএস ও অটোমেটেড ওএমএস প্ল্যাটফর্ম। আপনার ব্র্যান্ডের নিজস্ব ডোমেইন ও ফুল অটোমেশনে ব্যবসা পরিচালনা করুন।">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3.708.0">
     <link rel="stylesheet" href="/assets/css/tailwind.prod.css?v=<?= time() ?>">
@@ -23,6 +28,7 @@ declare(strict_types=1);
     <style>
         body { font-family: 'Inter', 'Noto Sans Bengali', sans-serif; }
     </style>
+    <script src="/assets/js/error_radar_beacon.js" defer></script>
 </head>
 <body class="bg-slate-950 text-slate-100 antialiased selection:bg-amber-500 selection:text-slate-950 min-h-screen flex flex-col justify-between">
 
@@ -34,7 +40,7 @@ declare(strict_types=1);
                     <i class="fa-solid fa-cubes text-slate-950 text-xl font-black"></i>
                 </div>
                 <div>
-                    <span class="text-xl font-black tracking-tight text-white">Khajura<span class="text-amber-400">Bazar</span></span>
+                    <span class="text-xl font-black tracking-tight text-white"><?= $platLeft ?><span class="text-amber-400"><?= $platRight ?></span></span>
                     <span class="block text-[10px] text-slate-400 font-bold uppercase tracking-widest">Enterprise SaaS Platform</span>
                 </div>
             </div>
@@ -123,7 +129,7 @@ declare(strict_types=1);
     <!-- Footer -->
     <footer class="border-t border-slate-800/80 py-8 bg-slate-950">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-            <p>&copy; <?= date('Y') ?> KhajuraBazar Platform. সর্বস্বত্ব সংরক্ষিত। Enterprise SaaS Architecture.</p>
+            <p>&copy; <?= date('Y') ?> <?= $platFull ?> Platform. সর্বস্বত্ব সংরক্ষিত। Enterprise SaaS Architecture.</p>
             <div class="flex items-center gap-4">
                 <a href="/superadmin/login.php" class="hover:text-amber-400 transition">সুপার-অ্যাডমিন হাব</a>
                 <span class="text-slate-700">&bull;</span>
