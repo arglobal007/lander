@@ -5,9 +5,20 @@
  * Strict 200-300 lines limit enforced (Global Rule 3).
  */
 ?>
+<style>
+@media (min-width: 768px) {
+    #fb-inbox-workspace #inbox-col-list { width: 236px; flex: 0 0 236px; min-width: 0; }
+    #fb-inbox-workspace #inbox-col-chat { flex: 1 1 0%; min-width: 0; }
+    #fb-inbox-workspace #customer-side-panel { width: 210px; flex: 0 0 210px; min-width: 0; }
+}
+@media (min-width: 1280px) {
+    #fb-inbox-workspace #inbox-col-list { width: 272px; flex: 0 0 272px; }
+    #fb-inbox-workspace #customer-side-panel { width: 248px; flex: 0 0 248px; }
+}
+</style>
 <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden flex flex-col md:flex-row w-full max-w-full min-w-0 h-[calc(100dvh-11.5rem)] min-h-[540px] md:h-[720px]" id="fb-inbox-workspace" data-mobile-view="list">
     <!-- Column 1: Thread List -->
-    <div id="inbox-col-list" class="w-full md:w-64 xl:w-72 flex-1 md:flex-none min-w-0 min-h-0 border-r border-gray-200 flex flex-col bg-gray-50/50">
+    <div id="inbox-col-list" class="w-full md:w-64 flex-1 md:flex-none min-w-0 min-h-0 border-r border-gray-200 flex flex-col bg-gray-50/50">
         <div class="p-3 border-b border-gray-200 space-y-2 bg-white">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-bold text-gray-800 uppercase tracking-wider flex items-center gap-1.5">
@@ -136,7 +147,7 @@
     </div>
 
     <!-- Column 3: Customer Profile & Order History -->
-    <div class="hidden md:flex w-full md:w-56 xl:w-64 flex-1 md:flex-none min-w-0 min-h-0 border-l border-gray-200 p-3.5 bg-gray-50/50 flex-col space-y-4 overflow-y-auto" id="customer-side-panel">
+    <div class="hidden md:flex w-full md:w-64 flex-1 md:flex-none min-w-0 min-h-0 border-l border-gray-200 p-3.5 bg-gray-50/50 flex-col space-y-4 overflow-y-auto" id="customer-side-panel">
         <div class="flex items-center justify-between border-b pb-2">
             <h4 class="text-xs font-bold text-gray-800 uppercase tracking-wider flex items-center gap-1.5">
                 <i class="fa-solid fa-user text-blue-600"></i> কাস্টমার প্রোফাইল
