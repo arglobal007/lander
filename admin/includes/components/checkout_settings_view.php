@@ -193,3 +193,5 @@ declare(strict_types=1);
 <style>
 .ts-dropdown { z-index: 99999 !important; border-radius: 0.75rem !important; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15) !important; border: 1px solid #e2e8f0 !important; max-height: 250px !important; }
 </style>
+<script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
+<script src="assets/js/admin_checkout_settings.js?v=<?= htmlspecialchars((string)(defined('BABY_KATHA_APP_VER') ? BABY_KATHA_APP_VER : time())) ?>"></script>
