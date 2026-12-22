@@ -1,11 +1,12 @@
 <?php
-require_once __DIR__ . '/../includes/db.php';
-require_once __DIR__ . '/../includes/auth.php';
-require_once __DIR__ . '/../includes/services/error_radar_service.php';
+require_once __DIR__ . '/../system/bootstrap.php';
 baby_katha_require_admin();
+require_once __DIR__ . '/includes/services/admin_role_guard_service.php';
 baby_katha_require_owner();
+require_once __DIR__ . '/../includes/services/error_radar_service.php';
 
-$tenantId = defined('TENANT_ID') ? (int)TENANT_ID : 1;
+$pdo = baby_katha_db();
+$tenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
 $statusFilter = trim((string)($_GET['status'] ?? 'open'));
 if (!in_array($statusFilter, ['open', 'resolved', 'ignored', 'all'], true)) {
     $statusFilter = 'open';
