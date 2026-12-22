@@ -4,16 +4,16 @@
  */
 
 window._currentAdminEditingOrder = null;
-const $ = (id) => document.getElementById(id);
+const _el = (id) => document.getElementById(id);
 
 function openAdminEditOrderModal(orderId) {
-    const modal = $('adminOrderEditModal');
+    const modal = _el('adminOrderEditModal');
     if (!modal) return;
 
-    $('adminEditOrderId').value = orderId;
-    $('adminEditOrderTitle').textContent = `Edit Order #${orderId}`;
-    $('adminEditOrderSubtitle').textContent = 'Loading order data...';
-    $('adminEditProductRows').innerHTML = '<div class="text-center py-4 text-slate-400"><i class="fa-solid fa-spinner fa-spin mr-1"></i> Loading items...</div>';
+    _el('adminEditOrderId').value = orderId;
+    _el('adminEditOrderTitle').textContent = `Edit Order #${orderId}`;
+    _el('adminEditOrderSubtitle').textContent = 'Loading order data...';
+    _el('adminEditProductRows').innerHTML = '<div class="text-center py-4 text-slate-400"><i class="fa-solid fa-spinner fa-spin mr-1"></i> Loading items...</div>';
     modal.classList.remove('hidden');
     modal.classList.add('flex');
 
@@ -27,18 +27,18 @@ function openAdminEditOrderModal(orderId) {
         if (d.success && d.order) {
             const o = d.order;
             window._currentAdminEditingOrder = o;
-            $('adminEditOrderTitle').textContent = `Edit Order #${o.order_number || o.id}`;
-            $('adminEditOrderSubtitle').textContent = `${o.landing_title || 'Storefront'} • ${o.order_date || ''}`;
-            $('adminEditCustomerName').value = o.customer_name || '';
-            $('adminEditCustomerPhone').value = o.customer_phone || '';
-            $('adminEditShippingAddress').value = o.clean_shipping_address || o.shipping_address || '';
-            $('adminEditCustomerSize').value = o.customer_size || '';
-            $('adminEditCustomerColor').value = o.customer_color || '';
-            $('adminEditCustomerNote').value = o.customer_note || '';
+            _el('adminEditOrderTitle').textContent = `Edit Order #${o.order_number || o.id}`;
+            _el('adminEditOrderSubtitle').textContent = `${o.landing_title || 'Storefront'} • ${o.order_date || ''}`;
+            _el('adminEditCustomerName').value = o.customer_name || '';
+            _el('adminEditCustomerPhone').value = o.customer_phone || '';
+            _el('adminEditShippingAddress').value = o.clean_shipping_address || o.shipping_address || '';
+            _el('adminEditCustomerSize').value = o.customer_size || '';
+            _el('adminEditCustomerColor').value = o.customer_color || '';
+            _el('adminEditCustomerNote').value = o.customer_note || '';
 
             const isEx = Boolean(Number(o.is_exchange || 0));
-            if ($('adminEditIsExchange')) $('adminEditIsExchange').checked = isEx;
-            if ($('adminEditExchangeNote')) $('adminEditExchangeNote').value = o.exchange_note || '';
+            if (_el('adminEditIsExchange')) _el('adminEditIsExchange').checked = isEx;
+            if (_el('adminEditExchangeNote')) _el('adminEditExchangeNote').value = o.exchange_note || '';
             toggleAdminEditExchangeBox(isEx);
 
             let shipFee = 60;
@@ -54,17 +54,17 @@ function openAdminEditOrderModal(orderId) {
                 if (diff >= 0) shipFee = diff;
             }
 
-            $('adminEditShippingCharge').value = shipFee;
-            $('adminEditDiscountAmount').value = Number(o.discount_amount || 0);
+            _el('adminEditShippingCharge').value = shipFee;
+            _el('adminEditDiscountAmount').value = Number(o.discount_amount || 0);
 
-            const statusEl = $('adminEditOrderStatus');
+            const statusEl = _el('adminEditOrderStatus');
             if (statusEl) {
                 const normSt = (o.status || '').toLowerCase();
                 const stMap = { pending: 'new', new: 'new', confirmed: 'processing', processing: 'processing', hold: 'on_hold', on_hold: 'on_hold', cancelled: 'canceled', canceled: 'canceled' };
                 statusEl.value = stMap[normSt] || 'processing';
             }
 
-            const rowsContainer = $('adminEditProductRows');
+            const rowsContainer = _el('adminEditProductRows');
             rowsContainer.innerHTML = '';
             if (d.items && d.items.length > 0) d.items.forEach(it => addAdminEditProductRow(it));
             else addAdminEditProductRow(null);
@@ -78,15 +78,15 @@ function openAdminEditOrderModal(orderId) {
 }
 
 function toggleAdminEditExchangeBox(checked) {
-    const isChk = (typeof checked === 'boolean') ? checked : Boolean($('adminEditIsExchange')?.checked);
-    const box = $('adminEditExchangeNoteBox');
-    const badge = $('adminEditExchangeBadge');
+    const isChk = (typeof checked === 'boolean') ? checked : Boolean(_el('adminEditIsExchange')?.checked);
+    const box = _el('adminEditExchangeNoteBox');
+    const badge = _el('adminEditExchangeBadge');
     if (box) box.classList.toggle('hidden', !isChk);
     if (badge) badge.classList.toggle('hidden', !isChk);
 }
 
 function closeAdminEditModal() {
-    const modal = $('adminOrderEditModal');
+    const modal = _el('adminOrderEditModal');
     if (modal) {
         modal.classList.add('hidden');
         modal.classList.remove('flex');
@@ -107,10 +107,10 @@ function recalcAdminEditOrderTotal() {
 }
 
 function saveAdminEditOrder() {
-    const orderId = Number($('adminEditOrderId')?.value || 0);
-    const name = $('adminEditCustomerName')?.value?.trim() || '';
-    const phone = ($('adminEditCustomerPhone')?.value?.trim() || '').replace(/\D+/g, '');
-    const address = $('adminEditShippingAddress')?.value?.trim() || '';
+    const orderId = Number(_el('adminEditOrderId')?.value || 0);
+    const name = _el('adminEditCustomerName')?.value?.trim() || '';
+    const phone = (_el('adminEditCustomerPhone')?.value?.trim() || '').replace(/\D+/g, '');
+    const address = _el('adminEditShippingAddress')?.value?.trim() || '';
 
     if (!name || phone.length < 11 || !address) return alert('Customer name, 11-digit phone number, and address are required.');
 
@@ -132,16 +132,16 @@ function saveAdminEditOrder() {
         action: 'edit_order',
         csrf_token: document.querySelector('meta[name="csrf-token"]')?.content || (window._adminCsrfToken || ''),
         order_id: orderId, customer_name: name, customer_phone: phone, shipping_address: address,
-        size: $('adminEditCustomerSize')?.value?.trim() || '', color: $('adminEditCustomerColor')?.value?.trim() || '',
-        note: $('adminEditCustomerNote')?.value?.trim() || '',
-        is_exchange: $('adminEditIsExchange')?.checked ? 1 : 0,
-        exchange_note: $('adminEditExchangeNote')?.value?.trim() || '',
-        shipping_charge: Number($('adminEditShippingCharge')?.value || 0),
-        discount_amount: Number($('adminEditDiscountAmount')?.value || 0),
-        status: $('adminEditOrderStatus')?.value || 'processing', items: items
+        size: _el('adminEditCustomerSize')?.value?.trim() || '', color: _el('adminEditCustomerColor')?.value?.trim() || '',
+        note: _el('adminEditCustomerNote')?.value?.trim() || '',
+        is_exchange: _el('adminEditIsExchange')?.checked ? 1 : 0,
+        exchange_note: _el('adminEditExchangeNote')?.value?.trim() || '',
+        shipping_charge: Number(_el('adminEditShippingCharge')?.value || 0),
+        discount_amount: Number(_el('adminEditDiscountAmount')?.value || 0),
+        status: _el('adminEditOrderStatus')?.value || 'processing', items: items
     };
 
-    const submitBtn = $('adminEditSubmitBtn'), origHtml = submitBtn ? submitBtn.innerHTML : '';
+    const submitBtn = _el('adminEditSubmitBtn'), origHtml = submitBtn ? submitBtn.innerHTML : '';
     if (submitBtn) { submitBtn.disabled = true; submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Saving...'; }
 
     fetch('orders_api.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
@@ -160,7 +160,7 @@ function saveAdminEditOrder() {
                     customer_phone: phone,
                     shipping_address: address,
                     status: 'processing',
-                    total_amount: $('adminEditTotalDisplay')?.textContent || existing.total_amount || '৳ 0.00'
+                    total_amount: _el('adminEditTotalDisplay')?.textContent || existing.total_amount || '৳ 0.00'
                 });
             }
             if (window.OrdersHub?.showToast) window.OrdersHub.showToast('Order saved successfully.', 'success');

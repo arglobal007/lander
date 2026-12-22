@@ -29,10 +29,6 @@ if ($currentAdmin === null) {
     }
 }
 
-if (session_status() === PHP_SESSION_ACTIVE) {
-    session_write_close();
-}
-
 header('Content-Type: application/json; charset=utf-8');
 
 $rawPayload = file_get_contents('php://input');
@@ -46,7 +42,7 @@ $pdo = baby_katha_db();
 $scope = lander_orders_scope($pdo, $currentAdmin);
 $scope['is_cli_api'] = !empty($currentAdmin['is_cli_api']);
 
-// Release session lock immediately so background AJAX never blocks UI navigation or parallel tabs
+// Release session lock after tenant & scope resolution so background AJAX never blocks parallel tabs
 if (session_status() === PHP_SESSION_ACTIVE) {
     session_write_close();
 }

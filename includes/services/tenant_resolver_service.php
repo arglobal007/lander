@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/tenant_service.php';
 require_once __DIR__ . '/tenant_preview_resolver.php';
+require_once __DIR__ . '/../helpers/tenant_domain_helper.php';
 
 class TenantResolverService
 {
@@ -29,8 +30,9 @@ class TenantResolverService
 
         $reqUri = $_SERVER['REQUEST_URI'] ?? '';
 
+        $masterDomain = baby_katha_master_domain($pdo);
         // 1. Extract and sanitize HTTP host
-        $rawHost = $_SERVER['HTTP_HOST'] ?? 'khajurabazar.store';
+        $rawHost = $_SERVER['HTTP_HOST'] ?? $masterDomain;
         $host = strtolower(trim(explode(':', $rawHost)[0]));
         if (str_starts_with($host, 'www.')) {
             $host = substr($host, 4);
@@ -39,7 +41,7 @@ class TenantResolverService
         // Superadmin bypass: When browsing inside /superadmin/
         if (str_contains($reqUri, '/superadmin/')) {
             // If request comes from an unauthorized branch custom domain, resolve to that branch tenant so auth guard 404s it!
-            if ($host !== 'khajurabazar.store' && !str_ends_with($host, '.khajurabazar.store') && !in_array($host, ['mistyranishop.com', 'mistyrani.store', 'localhost', '127.0.0.1'], true)) {
+            if (!baby_katha_is_master_host($host, $pdo) && !in_array($host, ['mistyranishop.com', 'mistyrani.store'], true)) {
                 $stmt = $pdo->prepare("SELECT * FROM `tenants` WHERE (`custom_domain` = ? OR `custom_domain` = ?) AND `status` != 'deleted' LIMIT 1");
                 $stmt->execute([$host, 'www.' . $host]);
                 $bTenant = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -51,9 +53,9 @@ class TenantResolverService
 
             $def = TenantService::getTenantById($pdo, 1) ?: [
                 'id' => 1,
-                'name' => 'KhajuraBazar',
+                'name' => 'BebshaBD',
                 'subdomain' => 'main',
-                'custom_domain' => 'khajurabazar.store',
+                'custom_domain' => $masterDomain,
                 'status' => 'active',
                 'plan' => 'enterprise',
                 'brand_color' => '#E11D48',
@@ -69,7 +71,7 @@ class TenantResolverService
         // 2. Custom Domain Priority (All Merchant Personal Custom Domains)
         // Hard-locked: Each business owner operates strictly on their personal custom domain.
         // Zero cross-store access, zero session leakage across shops.
-        if ($host !== 'khajurabazar.store' && !str_ends_with($host, '.khajurabazar.store')) {
+        if (!baby_katha_is_master_host($host, $pdo)) {
             $stmt = $pdo->prepare("SELECT * FROM `tenants` WHERE (`custom_domain` = ? OR `custom_domain` = ?) AND `status` != 'deleted' LIMIT 1");
             $stmt->execute([$host, 'www.' . $host]);
             $tenant = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -86,7 +88,7 @@ class TenantResolverService
             }
         }
 
-        // 3. Superadmin Impersonation on Central Platform (Strictly from khajurabazar.store/superadmin/tenants.php)
+        // 3. Superadmin Impersonation on Central Platform
         if (!empty($_SESSION['superadmin_impersonating']) && !empty($_SESSION['active_tenant_id'])) {
             $impTid = (int)$_SESSION['active_tenant_id'];
             if ($impTid > 0) {
@@ -98,17 +100,18 @@ class TenantResolverService
             }
         }
 
-        // 3. Subdomain match (e.g. mayamoni.khajurabazar.store)
-        $masterDomain = 'khajurabazar.store';
-        if (str_ends_with($host, '.' . $masterDomain)) {
-            $sub = substr($host, 0, -(strlen($masterDomain) + 1));
-            if ($sub !== '' && $sub !== 'www') {
-                $subStmt = $pdo->prepare("SELECT * FROM `tenants` WHERE `subdomain` = ? AND `status` != 'deleted' LIMIT 1");
-                $subStmt->execute([$sub]);
-                $sTenant = $subStmt->fetch(PDO::FETCH_ASSOC);
-                if ($sTenant) {
-                    self::$currentTenant = $sTenant;
-                    return $sTenant;
+        // 3. Subdomain match (e.g. mayamoni.bebshabd.com or legacy .khajurabazar.store)
+        foreach (array_unique([$masterDomain, 'bebshabd.com', 'khajurabazar.store']) as $mRoot) {
+            if (str_ends_with($host, '.' . $mRoot)) {
+                $sub = substr($host, 0, -(strlen($mRoot) + 1));
+                if ($sub !== '' && !in_array($sub, ['www', 'admin', 'superadmin'], true)) {
+                    $subStmt = $pdo->prepare("SELECT * FROM `tenants` WHERE `subdomain` = ? AND `status` != 'deleted' LIMIT 1");
+                    $subStmt->execute([$sub]);
+                    $sTenant = $subStmt->fetch(PDO::FETCH_ASSOC);
+                    if ($sTenant) {
+                        self::$currentTenant = $sTenant;
+                        return $sTenant;
+                    }
                 }
             }
         }
@@ -117,7 +120,7 @@ class TenantResolverService
         $isStaffRoute = str_contains($reqUri, '/employee/') || str_contains($reqUri, '/admin/') || str_contains($reqUri, 'staff.php') || str_contains($reqUri, 'login.php');
 
         // 4. Session-based active tenant (strictly inside admin/employee portal)
-        if ($isStaffRoute && session_status() === PHP_SESSION_ACTIVE && !str_contains($reqUri, 'staff.php') && !str_contains($reqUri, 'login.php')) {
+        if ($isStaffRoute && isset($_SESSION) && is_array($_SESSION) && !str_contains($reqUri, 'staff.php') && !str_contains($reqUri, 'login.php')) {
             $sessTid = (int)($_SESSION['active_tenant_id'] ?? ($_SESSION['employee_data']['tenant_id'] ?? 0));
             $adminUser = function_exists('baby_katha_current_admin') ? (baby_katha_current_admin() ?? []) : ($_SESSION['admin_user'] ?? []);
             $adminEmail = strtolower(trim((string)($adminUser['email'] ?? '')));
@@ -157,7 +160,7 @@ class TenantResolverService
                 'id' => 1,
                 'name' => 'KhajuraBazar',
                 'subdomain' => 'main',
-                'custom_domain' => 'khajurabazar.store',
+                'custom_domain' => baby_katha_master_domain($pdo),
                 'status' => 'active',
                 'plan' => 'enterprise',
                 'brand_color' => '#E11D48',
