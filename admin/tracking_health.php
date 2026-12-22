@@ -15,14 +15,17 @@ require_once __DIR__ . '/../includes/services/capi_recovery_service.php';
 baby_katha_require_admin();
 
 $pdo = baby_katha_db();
-$health = CapiRecoveryService::getHealthStatus($pdo);
+$activeTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
+$health = CapiRecoveryService::getHealthStatus($pdo, $activeTenantId);
 
-// Fetch recent 10 orders tracking status
-$recentStmt = $pdo->query(
+// Fetch recent 10 orders tracking status for active tenant
+$ordTenantSql = ($activeTenantId === 1) ? "(tenant_id = 1 OR tenant_id IS NULL OR tenant_id = 0)" : "tenant_id = :tid";
+$recentStmt = $pdo->prepare(
     "SELECT id, order_number, customer_name, customer_phone, total_amount, pixel_tracked_at, order_date 
-     FROM orders WHERE status != 'canceled' ORDER BY id DESC LIMIT 10"
+     FROM orders WHERE status != 'canceled' AND {$ordTenantSql} ORDER BY id DESC LIMIT 10"
 );
-$recentOrders = $recentStmt ? ($recentStmt->fetchAll(PDO::FETCH_ASSOC) ?: []) : [];
+$recentStmt->execute($activeTenantId === 1 ? [] : ['tid' => $activeTenantId]);
+$recentOrders = $recentStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
 ?>
 <link rel="stylesheet" href="assets/css/tracking_health.css?v=<?= filemtime(__DIR__ . '/assets/css/tracking_health.css') ?: time() ?>">
 

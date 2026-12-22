@@ -72,10 +72,13 @@ class CapiRecoveryService
             if ($fbp) $userData['fbp'] = $fbp;
             if ($fbc) $userData['fbc'] = $fbc;
 
+            $sourceBaseUrl = function_exists('baby_katha_tenant_base_url')
+                ? baby_katha_tenant_base_url($pdo, (int)($order['tenant_id'] ?? 1))
+                : (defined('BASE_URL') ? rtrim(BASE_URL, '/') : 'https://' . baby_katha_request_host($pdo));
             $eventPayload = [
                 'data' => [[
                     'event_name' => 'Purchase', 'event_time' => time(), 'event_id' => $orderNumber, 'action_source' => 'website',
-                    'event_source_url' => (defined('BASE_URL') ? rtrim(BASE_URL, '/') : 'https://khajurabazar.store') . '/thank_you.php',
+                    'event_source_url' => $sourceBaseUrl . '/thank_you.php',
                     'user_data' => array_filter($userData), 'custom_data' => ['currency' => 'BDT', 'value' => round((float)$order['total_amount'], 2)]
                 ]]
             ];
@@ -145,15 +148,31 @@ class CapiRecoveryService
         }
     }
 
-    public static function getHealthStatus(PDO $pdo): array
+    public static function getHealthStatus(PDO $pdo, ?int $tenantId = null): array
     {
         $metrics = ['total_pending_untracked' => 0, 'profiles_count' => 0, 'profiles_with_test_code' => [], 'all_systems_green' => true];
         try {
-            $untrackedStmt = $pdo->query("SELECT COUNT(*) FROM orders WHERE pixel_tracked_at IS NULL AND status != 'canceled' AND (order_date >= NOW() - INTERVAL 24 HOUR OR order_date IS NULL)");
-            $metrics['total_pending_untracked'] = (int)($untrackedStmt ? $untrackedStmt->fetchColumn() : 0);
+            $ordWhere = "pixel_tracked_at IS NULL AND status != 'canceled' AND (order_date >= NOW() - INTERVAL 24 HOUR OR order_date IS NULL)";
+            $profWhere = "1=1";
+            $params = [];
+            if ($tenantId !== null && $tenantId > 0) {
+                if ($tenantId === 1) {
+                    $ordWhere .= " AND (tenant_id = 1 OR tenant_id IS NULL OR tenant_id = 0)";
+                    $profWhere = "(tenant_id = 1 OR tenant_id IS NULL OR tenant_id = 0)";
+                } else {
+                    $ordWhere .= " AND tenant_id = :tid";
+                    $profWhere = "tenant_id = :tid";
+                    $params['tid'] = $tenantId;
+                }
+            }
 
-            $profStmt = $pdo->query("SELECT id, profile_name, platform_config FROM tracking_profiles ORDER BY id DESC");
-            $profiles = $profStmt ? ($profStmt->fetchAll(PDO::FETCH_ASSOC) ?: []) : [];
+            $untrackedStmt = $pdo->prepare("SELECT COUNT(*) FROM orders WHERE {$ordWhere}");
+            $untrackedStmt->execute($params);
+            $metrics['total_pending_untracked'] = (int)$untrackedStmt->fetchColumn();
+
+            $profStmt = $pdo->prepare("SELECT id, profile_name, platform_config FROM tracking_profiles WHERE {$profWhere} ORDER BY id DESC");
+            $profStmt->execute($params);
+            $profiles = $profStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
             $metrics['profiles_count'] = count($profiles);
 
             foreach ($profiles as $p) {

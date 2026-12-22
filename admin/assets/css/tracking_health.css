@@ -6,7 +6,9 @@
 .th-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
 .th-header h1 { font-size: 24px; color: var(--secondary-color, #111D5E); margin: 0; font-weight: 700; }
 .th-header p { color: #64748b; margin: 4px 0 0; font-size: 14px; }
-.th-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.th-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 24px; }
+@media (max-width: 900px) { .th-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .th-grid { grid-template-columns: 1fr; } }
 .th-card { background: #fff; border-radius: 12px; border: 1px solid #e2e8f0; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
 .th-card .label { font-size: 13px; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; }
 .th-card .value { font-size: 26px; font-weight: 700; color: #0f172a; margin-top: 8px; }
