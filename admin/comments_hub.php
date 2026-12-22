@@ -40,6 +40,9 @@ $products = InboxCheckoutService::searchProducts($pdo, $tenantId, '', 10);
             <button type="button" onclick="CommentsHub.openSimulateModal()" class="whitespace-nowrap px-4 py-2.5 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-black rounded-2xl text-xs shadow-sm transition active:scale-95 flex items-center gap-2 cursor-pointer">
                 <i class="fa-solid fa-plus"></i> <span>কমেন্ট সিমুলেশন টেস্ট</span>
             </button>
+            <a href="facebook_hub.php?tab=rules" class="whitespace-nowrap px-4 py-2.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded-2xl text-xs font-bold transition flex items-center gap-1.5">
+                <i class="fa-solid fa-bolt text-amber-600"></i> <span>অটো-রিপ্লাই রুলস</span>
+            </a>
             <a href="inbox.php" class="whitespace-nowrap px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 rounded-2xl text-xs font-bold transition flex items-center gap-1.5">
                 <i class="fa-solid fa-inbox text-orange-500"></i> <span>ইনবক্সে যান</span>
             </a>
@@ -68,17 +71,36 @@ $products = InboxCheckoutService::searchProducts($pdo, $tenantId, '', 10);
 
     <!-- Live Comments & Bump Watchdog Table -->
     <div class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
-        <div class="p-5 border-b border-slate-100 flex items-center justify-between">
-            <div>
-                <h3 class="font-black text-slate-900 text-sm flex items-center gap-2">
-                    <i class="fa-solid fa-clock-rotate-left text-amber-500"></i>
-                    <span>লাইভ কমেন্ট লগ ও বাম্প ওয়াচডগ</span>
-                </h3>
-                <p class="text-xs text-slate-400 mt-0.5">প্রতিটি কমেন্টের অটো-রিপ্লাই ও ২০ ঘণ্টা রিমাইন্ডার স্ট্যাটাস</p>
+        <div class="p-4 sm:p-5 border-b border-slate-100 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h3 class="font-black text-slate-900 text-sm flex items-center gap-2">
+                        <i class="fa-solid fa-clock-rotate-left text-amber-500"></i>
+                        <span>লাইভ কমেন্ট লগ ও বাম্প ওয়াচডগ</span>
+                    </h3>
+                    <p class="text-xs text-slate-400 mt-0.5">প্রতিটি কমেন্টের অটো-রিপ্লাই ও ২০ ঘণ্টা রিমাইন্ডার স্ট্যাটাস</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" id="btnBulkBump" onclick="CommentsHub.triggerAllDueBumps()" class="px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-bolt"></i> <span>পেন্ডিং বাম্প রান</span>
+                    </button>
+                    <button type="button" id="btnRefreshComments" onclick="CommentsHub.loadComments(true)" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-rotate-right" id="iconRefreshComments"></i> <span>রিফ্রেশ</span>
+                    </button>
+                </div>
             </div>
-            <button type="button" onclick="CommentsHub.loadComments()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
-                <i class="fa-solid fa-rotate-right"></i> <span>রিফ্রেশ</span>
-            </button>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <div class="flex flex-wrap items-center gap-1.5" id="commentFilterChips">
+                    <button type="button" data-filter="all" onclick="CommentsHub.setFilter('all')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-orange-500 text-white transition cursor-pointer">সকল</button>
+                    <button type="button" data-filter="scheduled" onclick="CommentsHub.setFilter('scheduled')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer">⏳ শিডিউল্ড</button>
+                    <button type="button" data-filter="sent" onclick="CommentsHub.setFilter('sent')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer">✓ বাম্প পাঠানো</button>
+                    <button type="button" data-filter="cancelled_converted" onclick="CommentsHub.setFilter('cancelled_converted')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer">🎉 কনভার্টেড</button>
+                </div>
+                <div class="relative w-full sm:w-60">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-2 text-slate-400 text-xs"></i>
+                    <input type="text" id="commentSearchInput" aria-label="কমেন্ট বা গ্রাহক খুঁজুন" placeholder="গ্রাহক, কমেন্ট বা পণ্য খুঁজুন..." oninput="CommentsHub.setSearch(this.value)" class="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-400">
+                </div>
+            </div>
         </div>
 
         <div class="overflow-x-auto">
@@ -102,13 +124,13 @@ $products = InboxCheckoutService::searchProducts($pdo, $tenantId, '', 10);
 </div>
 
 <!-- Modal: Simulate Incoming Comment -->
-<div id="modalSimulateComment" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+<div id="modalSimulateComment" onclick="if(event.target===this)this.classList.add('hidden')" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
         <div class="flex items-center justify-between pb-3 border-b border-slate-100">
             <h4 class="font-black text-slate-900 text-sm flex items-center gap-2">
                 <i class="fa-solid fa-comments text-amber-500"></i> ফেসবুক কমেন্ট সিমুলেশন টেস্ট
             </h4>
-            <button type="button" onclick="document.getElementById('modalSimulateComment').classList.add('hidden')" class="w-7 h-7 rounded-full bg-slate-100 text-slate-400 hover:text-slate-700 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            <button type="button" aria-label="বন্ধ করুন" onclick="document.getElementById('modalSimulateComment').classList.add('hidden')" class="w-7 h-7 rounded-full bg-slate-100 text-slate-400 hover:text-slate-700 flex items-center justify-center cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <form onsubmit="event.preventDefault(); CommentsHub.submitSimulation();" class="space-y-3 text-xs">
             <div>
@@ -134,6 +156,11 @@ $products = InboxCheckoutService::searchProducts($pdo, $tenantId, '', 10);
     </div>
 </div>
 
+<script>
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') document.getElementById('modalSimulateComment')?.classList.add('hidden');
+});
+</script>
 <script src="../assets/js/comments_hub.js?v=<?= filemtime(__DIR__ . '/../assets/js/comments_hub.js') ?: time() ?>"></script>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

@@ -5,21 +5,63 @@
  */
 
 const CommentsHub = {
+    allComments: [],
+    activeFilter: 'all',
+    searchQuery: '',
+
     init() {
-        this.loadComments();
+        this.loadComments(false);
     },
 
-    async loadComments() {
+    async loadComments(withSpin = false) {
+        const icon = document.getElementById('iconRefreshComments');
+        if (withSpin && icon) icon.classList.add('fa-spin');
         try {
             const res = await fetch('api_inbox_comments.php?action=load_comments');
             const data = await res.json();
             if (data.success) {
-                this.renderTable(data.comments || []);
-                this.updateKpis(data.comments || []);
+                this.allComments = data.comments || [];
+                this.updateKpis(this.allComments);
+                this.applyFilters();
             }
         } catch (e) {
             console.error('Failed to load comments', e);
+        } finally {
+            if (icon) icon.classList.remove('fa-spin');
         }
+    },
+
+    setFilter(filter) {
+        this.activeFilter = filter || 'all';
+        document.querySelectorAll('#commentFilterChips button').forEach(btn => {
+            const isSel = btn.dataset.filter === this.activeFilter;
+            btn.className = isSel
+                ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-orange-500 text-white transition cursor-pointer'
+                : 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer';
+        });
+        this.applyFilters();
+    },
+
+    setSearch(q) {
+        this.searchQuery = String(q || '').trim().toLowerCase();
+        this.applyFilters();
+    },
+
+    applyFilters() {
+        let filtered = this.allComments;
+        if (this.activeFilter !== 'all') {
+            filtered = filtered.filter(c => c.bump_status === this.activeFilter);
+        }
+        if (this.searchQuery) {
+            const q = this.searchQuery;
+            filtered = filtered.filter(c =>
+                String(c.commenter_name || '').toLowerCase().includes(q) ||
+                String(c.comment_text || '').toLowerCase().includes(q) ||
+                String(c.product_name || '').toLowerCase().includes(q) ||
+                String(c.post_id || '').toLowerCase().includes(q)
+            );
+        }
+        this.renderTable(filtered);
     },
 
     updateKpis(list) {
@@ -47,26 +89,26 @@ const CommentsHub = {
 
             return `
                 <tr class="hover:bg-slate-50 transition">
-                    <td class="py-3 px-4">
+                    <td class="py-3 px-2.5">
                         <strong class="text-slate-900 block">${this.escapeHtml(c.commenter_name)}</strong>
                         <span class="text-[10px] text-slate-400 font-mono">${this.escapeHtml(c.post_id)}</span>
                     </td>
-                    <td class="py-3 px-4 max-w-xs">
+                    <td class="py-3 px-2.5 max-w-xs">
                         <p class="text-slate-700 line-clamp-2">${this.escapeHtml(c.comment_text)}</p>
                         <span class="text-[10px] text-slate-400">${this.formatTime(c.created_at)}</span>
                     </td>
-                    <td class="py-3 px-4 max-w-xs">
+                    <td class="py-3 px-2.5 max-w-xs hidden sm:table-cell">
                         <p class="text-emerald-700 line-clamp-2 font-medium">${this.escapeHtml(c.public_reply_text || '—')}</p>
                     </td>
-                    <td class="py-3 px-4">
+                    <td class="py-3 px-2.5 hidden md:table-cell">
                         <span class="font-bold text-slate-800 block truncate">${this.escapeHtml(c.product_name || 'পণ্য')}</span>
                         <span class="text-rose-600 font-black">৳${c.product_price || 0}</span>
                     </td>
-                    <td class="py-3 px-4">
+                    <td class="py-3 px-2.5">
                         ${bumpBadge}
                         <span class="block text-[10px] text-slate-400 mt-0.5">${this.formatTime(c.reminder_bump_at)}</span>
                     </td>
-                    <td class="py-3 px-4 text-right">
+                    <td class="py-3 px-2.5 text-right">
                         ${c.bump_status === 'scheduled' ? `
                             <button type="button" onclick="CommentsHub.triggerBump(${c.id})" class="px-2.5 py-1 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded-xl font-bold text-[11px] transition shadow-xs active:scale-95">
                                 ⚡ বাম্প পাঠান
@@ -141,6 +183,25 @@ const CommentsHub = {
         }
     },
 
+    async triggerAllDueBumps() {
+        const btn = document.getElementById('btnBulkBump');
+        const orig = btn ? btn.innerHTML : '';
+        if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> প্রসেস হচ্ছে...'; }
+        try {
+            const res = await fetch('api_inbox_comments.php?action=trigger_bump', { method: 'POST' });
+            const data = await res.json();
+            if (data.success) {
+                this.loadComments(true);
+            } else {
+                alert(data.message || 'কোনো পেন্ডিং বাম্প পাওয়া যায়নি।');
+            }
+        } catch (e) {
+            console.error('Bulk bump error', e);
+        } finally {
+            if (btn) { btn.disabled = false; btn.innerHTML = orig; }
+        }
+    },
+
     formatTime(str) {
         if (!str) return '';
         const d = new Date(str);
@@ -153,4 +214,8 @@ const CommentsHub = {
     }
 };
 
-document.addEventListener('DOMContentLoaded', () => CommentsHub.init());
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => CommentsHub.init());
+} else {
+    CommentsHub.init();
+}
