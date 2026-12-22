@@ -16,34 +16,34 @@ $subStaffList = $subStaffList ?? [];
         <table class="w-full text-left text-xs">
             <thead>
                 <tr class="border-b border-slate-200 text-slate-400 uppercase text-[10px] tracking-wider">
-                    <th class="py-2.5 px-3">স্টাফের নাম</th>
-                    <th class="py-2.5 px-3">পদবী</th>
-                    <th class="py-2.5 px-3">জেলা ও ব্রাঞ্চ</th>
-                    <th class="py-2.5 px-3">তত্ত্বাবধায়ক পার্টনার</th>
-                    <th class="py-2.5 px-3 font-mono">বেসিক বেতন</th>
-                    <th class="py-2.5 px-3 font-mono">MB ভাতা</th>
-                    <th class="py-2.5 px-3">স্ট্যাটাস</th>
-                    <th class="py-2.5 px-3 text-right">পদক্ষেপ</th>
+                    <th class="py-2.5 px-2">স্টাফের নাম</th>
+                    <th class="py-2.5 px-2 hidden xl:table-cell">পদবী</th>
+                    <th class="py-2.5 px-2">জেলা ও ব্রাঞ্চ</th>
+                    <th class="py-2.5 px-2 hidden sm:table-cell">পার্টনার</th>
+                    <th class="py-2.5 px-2 font-mono">বেতন</th>
+                    <th class="py-2.5 px-2 font-mono hidden lg:table-cell">MB ভাতা</th>
+                    <th class="py-2.5 px-2">স্ট্যাটাস</th>
+                    <th class="py-2.5 px-2 text-right">পদক্ষেপ</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
                 <?php foreach ($subStaffList as $st): ?>
                     <tr class="hover:bg-slate-50 transition">
-                        <td class="py-3 px-3">
+                        <td class="py-2.5 px-2">
                             <span class="font-bold text-slate-900 block"><?= htmlspecialchars((string)$st['staff_name']) ?></span>
-                            <span class="text-[10px] text-slate-500 font-mono"><?= htmlspecialchars((string)$st['staff_email']) ?></span>
+                            <span class="text-[10px] text-slate-500 font-mono truncate block max-w-[160px]"><?= htmlspecialchars((string)$st['staff_email']) ?></span>
                         </td>
-                        <td class="py-3 px-3 font-semibold"><?= htmlspecialchars((string)$st['role_key']) ?></td>
-                        <td class="py-3 px-3 font-bold text-indigo-700"><?= htmlspecialchars((string)$st['district_name']) ?> জেলা</td>
-                        <td class="py-3 px-3 font-medium text-slate-700"><?= htmlspecialchars((string)$st['partner_name']) ?></td>
-                        <td class="py-3 px-3 font-mono font-bold text-slate-900">৳<?= number_format((float)$st['monthly_salary']) ?></td>
-                        <td class="py-3 px-3 font-mono font-bold text-amber-600">৳<?= number_format((float)$st['mb_allowance']) ?></td>
-                        <td class="py-3 px-3">
+                        <td class="py-2.5 px-2 font-semibold hidden xl:table-cell"><?= htmlspecialchars((string)$st['role_key']) ?></td>
+                        <td class="py-2.5 px-2 font-bold text-indigo-700 whitespace-nowrap"><?= htmlspecialchars((string)$st['district_name']) ?></td>
+                        <td class="py-2.5 px-2 font-medium text-slate-700 hidden sm:table-cell"><?= htmlspecialchars((string)$st['partner_name']) ?></td>
+                        <td class="py-2.5 px-2 font-mono font-bold text-slate-900 whitespace-nowrap">৳<?= number_format((float)$st['monthly_salary']) ?></td>
+                        <td class="py-2.5 px-2 font-mono font-bold text-amber-600 hidden lg:table-cell whitespace-nowrap">৳<?= number_format((float)$st['mb_allowance']) ?></td>
+                        <td class="py-2.5 px-2">
                             <span class="px-2 py-0.5 rounded-full text-[10px] font-bold <?= !empty($st['is_active']) ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800' ?>">
                                 <?= !empty($st['is_active']) ? 'সক্রিয়' : 'স্থগিত' ?>
                             </span>
                         </td>
-                        <td class="py-3 px-3 text-right">
+                        <td class="py-2.5 px-2 text-right whitespace-nowrap">
                             <form method="POST" class="inline" onsubmit="return confirm('আপনি কি নিশ্চিত <?= htmlspecialchars(addslashes((string)$st['staff_name'])) ?>-এর পাসওয়ার্ড রিসেট করতে চান?');">
                                 <?= function_exists('baby_katha_csrf_field') ? baby_katha_csrf_field() : '' ?>
                                 <input type="hidden" name="action" value="reset_staff_password">

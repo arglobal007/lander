@@ -8,7 +8,7 @@ declare(strict_types=1);
  * @version 1.0.0 (SemVer 2.0.0)
  */
 ?>
-<div id="districtAdSpendModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+<div id="districtAdSpendModal" onclick="if(event.target===this)closeDistrictAdModal()" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
     <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-stone-200 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
         <div class="p-5 border-b border-stone-100 flex items-center justify-between bg-amber-50/50">
             <div class="flex items-center gap-2.5">
@@ -20,7 +20,7 @@ declare(strict_types=1);
                     <p class="text-[11px] text-slate-500">ব্রাঞ্চ ও পার্টনারের P&L-এ সরাসরি ডলার হিসাব যুক্ত হবে</p>
                 </div>
             </div>
-            <button type="button" onclick="closeDistrictAdModal()" class="w-8 h-8 rounded-xl hover:bg-stone-200 text-slate-400 hover:text-slate-700 flex items-center justify-center transition cursor-pointer">
+            <button type="button" aria-label="বন্ধ করুন" onclick="closeDistrictAdModal()" class="w-8 h-8 rounded-xl hover:bg-stone-200 text-slate-400 hover:text-slate-700 flex items-center justify-center transition cursor-pointer">
                 &times;
             </button>
         </div>

@@ -77,7 +77,8 @@ $retRate = (float)($d['return_rate_pct'] ?? 0.0);
             </button>
 
             <?php if ($hasPartner): ?>
-                <button type="button" onclick="openDistrictAdModal(<?= (int)$d['branch_id'] ?>, <?= (int)$d['partner_id'] ?>, '<?= htmlspecialchars(addslashes((string)($d['branch_name'] ?: $d['district_name']))) ?>', '<?= htmlspecialchars(addslashes((string)$d['partner_name'])) ?>')" class="p-1 px-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200/60 rounded-lg text-[10.5px] font-bold transition flex items-center gap-1 cursor-pointer" title="ডলার খরচ / ফেসবুক অ্যাড স্পেন্ড">
+                <?php $adModalBranchTitle = trim((string)$d['district_name']) . (!empty($d['branch_name']) && $d['branch_name'] !== $d['district_name'] ? ' — ' . trim((string)$d['branch_name']) : ''); ?>
+                <button type="button" onclick="openDistrictAdModal(<?= (int)$d['branch_id'] ?>, <?= (int)$d['partner_id'] ?>, '<?= htmlspecialchars(addslashes($adModalBranchTitle)) ?>', '<?= htmlspecialchars(addslashes((string)$d['partner_name'])) ?>')" class="p-1 px-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200/60 rounded-lg text-[10.5px] font-bold transition flex items-center gap-1 cursor-pointer" title="ডলার খরচ / ফেসবুক অ্যাড স্পেন্ড">
                     <i class="fa-solid fa-dollar-sign text-[10px] text-emerald-600"></i> ডলার
                 </button>
 

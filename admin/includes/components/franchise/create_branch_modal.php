@@ -12,7 +12,7 @@ $allStaff = $allStaff ?? [];
 $districtsList = DistrictFranchiseService::getDistrictsMasterList();
 $pathaoStores = BranchService::getPathaoStoresList($pdo, $tenantId);
 ?>
-<div id="createBranchModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+<div id="createBranchModal" onclick="if(event.target===this)closeCreateBranchModal()" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
     <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
         <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
             <div class="flex items-center gap-2.5">
@@ -24,7 +24,7 @@ $pathaoStores = BranchService::getPathaoStoresList($pdo, $tenantId);
                     <p class="text-[11px] text-slate-500">ম্যানুয়ালি ব্রাঞ্চ খুলুন এবং কুরিয়ার পিকআপ স্টোর নির্ধারণ করুন</p>
                 </div>
             </div>
-            <button type="button" onclick="closeCreateBranchModal()" class="w-8 h-8 rounded-xl hover:bg-slate-200 text-slate-400 hover:text-slate-700 flex items-center justify-center transition cursor-pointer">
+            <button type="button" aria-label="বন্ধ করুন" onclick="closeCreateBranchModal()" class="w-8 h-8 rounded-xl hover:bg-slate-200 text-slate-400 hover:text-slate-700 flex items-center justify-center transition cursor-pointer">
                 &times;
             </button>
         </div>

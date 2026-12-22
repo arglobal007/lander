@@ -7,7 +7,7 @@
  * @var array $activeProducts
  */
 ?>
-<div id="quickQuotaModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+<div id="quickQuotaModal" onclick="if(event.target===this)closeQuickQuotaModal()" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
     <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
         <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
             <div class="flex items-center gap-2.5">
@@ -19,7 +19,7 @@
                     <p class="text-[11px] text-slate-500">সেন্ট্রাল স্টক থেকে সরাসরি জেলা ব্রাঞ্চে কোটা দিন</p>
                 </div>
             </div>
-            <button type="button" onclick="closeQuickQuotaModal()" class="w-8 h-8 rounded-xl hover:bg-slate-200 text-slate-400 hover:text-slate-700 flex items-center justify-center transition">
+            <button type="button" aria-label="বন্ধ করুন" onclick="closeQuickQuotaModal()" class="w-8 h-8 rounded-xl hover:bg-slate-200 text-slate-400 hover:text-slate-700 flex items-center justify-center transition cursor-pointer">
                 &times;
             </button>
         </div>

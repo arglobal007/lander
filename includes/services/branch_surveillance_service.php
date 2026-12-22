@@ -35,7 +35,11 @@ class BranchSurveillanceService
             b.division
         FROM `employees` e
         JOIN `employees` p ON p.id = e.parent_employee_id
-        LEFT JOIN `business_branches` b ON b.id = e.branch_id OR b.partner_employee_id = p.id
+        LEFT JOIN `business_branches` b ON b.id = COALESCE(NULLIF(e.branch_id, 0), (
+            SELECT b2.id FROM `business_branches` b2
+            WHERE b2.partner_employee_id = p.id AND b2.tenant_id = e.tenant_id
+            ORDER BY b2.id ASC LIMIT 1
+        ))
         WHERE e.tenant_id = ?
         ORDER BY b.district_name ASC, e.is_active DESC, e.id ASC";
 
@@ -65,13 +69,17 @@ class BranchSurveillanceService
         FROM `branch_expenses` be
         JOIN `employees` p ON p.id = be.partner_employee_id
         LEFT JOIN `employees` st ON st.id = be.recipient_employee_id
-        LEFT JOIN `business_branches` b ON b.id = be.branch_id OR b.partner_employee_id = p.id
-        WHERE be.expense_date BETWEEN ? AND ?
+        LEFT JOIN `business_branches` b ON b.id = COALESCE(NULLIF(be.branch_id, 0), (
+            SELECT b2.id FROM `business_branches` b2
+            WHERE b2.partner_employee_id = p.id AND b2.tenant_id = p.tenant_id
+            ORDER BY b2.id ASC LIMIT 1
+        ))
+        WHERE be.expense_date BETWEEN ? AND ? AND p.tenant_id = ?
         ORDER BY be.expense_date DESC, be.amount DESC LIMIT 100";
 
         try {
             $stmt = $pdo->prepare($sql);
-            $stmt->execute([$start, $end]);
+            $stmt->execute([$start, $end, $tenantId]);
             $rows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
 
             $flagged = [];

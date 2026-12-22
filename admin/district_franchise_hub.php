@@ -40,12 +40,13 @@ $searchQ = trim((string)($_GET['q'] ?? ''));
 $panopticon = DistrictFranchiseService::get64DistrictsPanopticon($pdo, $startDate, $endDate, $tenantId);
 $subStaffList = BranchSurveillanceService::getAllSubStaffMasterList($pdo, $tenantId);
 $expenseAudit = BranchSurveillanceService::getExpenseAuditRadar($pdo, substr($startDate, 0, 7), $tenantId);
-$allStaff = $pdo->query("SELECT id, name, email, phone FROM `employees` WHERE is_active = 1 ORDER BY name ASC")->fetchAll(PDO::FETCH_ASSOC) ?: [];
+$tClause = ($tenantId === 1) ? "(tenant_id = 1 OR tenant_id IS NULL OR tenant_id = 0)" : "tenant_id = " . (int)$tenantId;
+$allStaff = $pdo->query("SELECT id, name, email, phone FROM `employees` WHERE is_active = 1 AND {$tClause} GROUP BY id ORDER BY name ASC")->fetchAll(PDO::FETCH_ASSOC) ?: [];
 require_once __DIR__ . '/../includes/services/branch_inventory_service.php';
 require_once __DIR__ . '/../includes/services/branch_inventory_radar_service.php';
 $pendingRestocks = BranchInventoryService::getPendingTransferRequests($pdo, $tenantId);
 $inventoryHealth = BranchInventoryRadarService::getNationalInventoryHealth($pdo, $tenantId);
-$activeProducts = $pdo->query("SELECT id, name, stock_quantity FROM products WHERE deleted_at IS NULL AND (status = 'Published' OR status IS NULL) ORDER BY name ASC LIMIT 60")->fetchAll(PDO::FETCH_ASSOC) ?: [];
+$activeProducts = $pdo->query("SELECT id, name, stock_quantity FROM products WHERE deleted_at IS NULL AND (status = 'Published' OR status IS NULL) AND {$tClause} ORDER BY name ASC LIMIT 60")->fetchAll(PDO::FETCH_ASSOC) ?: [];
 
 // Summary Counters
 $totalDistricts = count($panopticon);
@@ -170,20 +171,27 @@ require_once __DIR__ . '/includes/header.php';
         </div>
     </div>
 
-    <!-- Navigation Tabs -->
-    <div class="flex flex-wrap items-center gap-2 border-b border-orange-100 pb-3">
-        <a href="?tab=grid&range=<?= $range ?>" class="px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 <?= $activeTab === 'grid' ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-sm' : 'bg-white text-slate-600 border border-orange-200/70 hover:bg-orange-50' ?>">
-            <i class="fa-solid fa-map"></i> ৬৪ জেলা কমান্ড গ্রিড
-        </a>
-        <a href="?tab=inventory&range=<?= $range ?>" class="px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 <?= $activeTab === 'inventory' ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-sm' : 'bg-white text-slate-600 border border-orange-200/70 hover:bg-orange-50' ?>">
-            <i class="fa-solid fa-boxes-stacked"></i> ইনভেন্টরি (<?= (int)($inventoryHealth['critical_branches'] ?? 0) ?>)
-        </a>
-        <a href="?tab=staff&range=<?= $range ?>" class="px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 <?= $activeTab === 'staff' ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-sm' : 'bg-white text-slate-600 border border-orange-200/70 hover:bg-orange-50' ?>">
-            <i class="fa-solid fa-users"></i> সাব-স্টাফ (<?= count($subStaffList) ?>)
-        </a>
-        <a href="?tab=audit&range=<?= $range ?>" class="px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 <?= $activeTab === 'audit' ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-sm' : 'bg-white text-slate-600 border border-orange-200/70 hover:bg-orange-50' ?>">
-            <i class="fa-solid fa-shield-halved"></i> ব্যয় অডিট (<?= count($expenseAudit) ?>)
-        </a>
+    <!-- Navigation Tabs & Date Range Switcher -->
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-orange-100 pb-3">
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="?tab=grid&range=<?= $range ?>" class="px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 <?= $activeTab === 'grid' ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-sm' : 'bg-white text-slate-600 border border-orange-200/70 hover:bg-orange-50' ?>">
+                <i class="fa-solid fa-map"></i> ৬৪ জেলা কমান্ড গ্রিড
+            </a>
+            <a href="?tab=inventory&range=<?= $range ?>" class="px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 <?= $activeTab === 'inventory' ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-sm' : 'bg-white text-slate-600 border border-orange-200/70 hover:bg-orange-50' ?>">
+                <i class="fa-solid fa-boxes-stacked"></i> ইনভেন্টরি (<?= (int)($inventoryHealth['critical_branches'] ?? 0) ?>)
+            </a>
+            <a href="?tab=staff&range=<?= $range ?>" class="px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 <?= $activeTab === 'staff' ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-sm' : 'bg-white text-slate-600 border border-orange-200/70 hover:bg-orange-50' ?>">
+                <i class="fa-solid fa-users"></i> সাব-স্টাফ (<?= count($subStaffList) ?>)
+            </a>
+            <a href="?tab=audit&range=<?= $range ?>" class="px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 <?= $activeTab === 'audit' ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-sm' : 'bg-white text-slate-600 border border-orange-200/70 hover:bg-orange-50' ?>">
+                <i class="fa-solid fa-shield-halved"></i> ব্যয় অডিট (<?= count($expenseAudit) ?>)
+            </a>
+        </div>
+        <div class="flex items-center gap-1 bg-white border border-orange-200/70 rounded-xl p-1 text-[11px] font-bold">
+            <?php foreach (['today' => 'আজ', 'yesterday' => 'গতকাল', 'last_7_days' => '৭ দিন', 'this_month' => 'এই মাস'] as $rKey => $rLabel): ?>
+                <a href="?tab=<?= urlencode($activeTab) ?>&range=<?= $rKey ?>&division=<?= urlencode($selectedDivision) ?>" class="px-2.5 py-1 rounded-lg transition <?= $range === $rKey ? 'bg-orange-600 text-white shadow-2xs' : 'text-slate-600 hover:bg-orange-50' ?>"><?= $rLabel ?></a>
+            <?php endforeach; ?>
+        </div>
     </div>
 
     <?php if ($activeTab === 'grid'): ?>
@@ -278,5 +286,15 @@ require_once __DIR__ . '/includes/header.php';
 
 <!-- District Branch Ad Spend / Dollar Modal -->
 <?php require __DIR__ . '/includes/components/franchise/district_ad_spend_modal.php'; ?>
+
+<script>
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+        ['assignDistrictModal', 'quickQuotaModal', 'createBranchModal', 'districtAdSpendModal'].forEach(id => {
+            document.getElementById(id)?.classList.add('hidden');
+        });
+    }
+});
+</script>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>
