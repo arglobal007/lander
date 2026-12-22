@@ -5,21 +5,31 @@
  * Strict 200-300 lines limit enforced (Global Rule 3).
  */
 ?>
-<div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden flex flex-col md:flex-row h-[720px]" id="fb-inbox-workspace">
+<div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden flex flex-col md:flex-row w-full max-w-full min-w-0 h-[calc(100dvh-11.5rem)] min-h-[540px] md:h-[720px]" id="fb-inbox-workspace" data-mobile-view="list">
     <!-- Column 1: Thread List -->
-    <div class="w-full md:w-80 border-r border-gray-200 flex flex-col bg-gray-50/50">
+    <div id="inbox-col-list" class="w-full md:w-64 xl:w-72 flex-1 md:flex-none min-w-0 min-h-0 border-r border-gray-200 flex flex-col bg-gray-50/50">
         <div class="p-3 border-b border-gray-200 space-y-2 bg-white">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-bold text-gray-800 uppercase tracking-wider flex items-center gap-1.5">
                     <i class="fa-solid fa-inbox text-blue-600"></i> ইনবক্স থ্রেড
                 </span>
-                <button type="button" onclick="window.reloadThreads()" class="text-gray-400 hover:text-blue-600 text-xs" title="রিফ্রেশ">
+                <button type="button" onclick="window.reloadThreads()" class="text-gray-400 hover:text-blue-600 text-xs p-1" title="রিফ্রেশ">
                     <i class="fa-solid fa-rotate"></i>
                 </button>
             </div>
-            <div class="relative">
-                <input type="text" id="thread-search" autocomplete="off" aria-label="কাস্টমার খুঁজুন" placeholder="কাস্টমার খুঁজুন..." onkeyup="window.filterThreads(this.value)" class="w-full pl-8 pr-3 py-1.5 text-xs bg-gray-100 rounded-lg border-0 focus:ring-1 focus:ring-blue-500">
-                <i class="fa-solid fa-search absolute left-2.5 top-2 text-gray-400 text-xs"></i>
+            <div class="grid grid-cols-1 gap-1.5">
+                <div class="relative">
+                    <input type="text" id="thread-search" autocomplete="off" aria-label="কাস্টমার খুঁজুন" placeholder="কাস্টমার খুঁজুন..." onkeyup="window.filterThreads(this.value)" class="w-full pl-8 pr-3 py-1.5 text-xs bg-gray-100 rounded-lg border-0 focus:ring-1 focus:ring-blue-500">
+                    <i class="fa-solid fa-search absolute left-2.5 top-2 text-gray-400 text-xs"></i>
+                </div>
+                <select id="inbox-inline-page-filter" aria-label="পেজ ফিল্টার" onchange="window.filterInboxByPage(this.value)" class="w-full text-[11px] bg-gray-50 border border-gray-200 rounded-lg px-2 py-1.5 text-gray-700 font-medium">
+                    <option value="">সকল পেজ (<?= count($pages ?? []) ?>টি পেজ)</option>
+                    <?php foreach ($pages ?? [] as $pIdx => $p): ?>
+                        <option value="<?= (int)$p['id'] ?>" <?= ($activePageId === (int)$p['id']) ? 'selected' : '' ?>>
+                            <?= sprintf('%02d. %s', $pIdx + 1, htmlspecialchars($p['name'])) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
             </div>
         </div>
 
@@ -32,7 +42,7 @@
                 </div>
             <?php else: ?>
                 <?php foreach ($conversations as $idx => $conv): ?>
-                    <div onclick="window.selectConversation(<?= (int)$conv['id'] ?>, <?= htmlspecialchars(json_encode($conv), ENT_QUOTES) ?>)" class="p-3 hover:bg-white cursor-pointer transition flex items-start gap-2.5 thread-item <?= $idx === 0 ? 'bg-blue-50/60 border-l-4 border-blue-600' : '' ?>" data-id="<?= (int)$conv['id'] ?>" data-name="<?= htmlspecialchars(strtolower($conv['customer_name'] ?: '')) ?>">
+                    <div onclick="window.selectConversation(<?= (int)$conv['id'] ?>, <?= htmlspecialchars(json_encode($conv), ENT_QUOTES) ?>, true)" class="p-3 hover:bg-white cursor-pointer transition flex items-start gap-2.5 thread-item <?= $idx === 0 ? 'bg-blue-50/60 border-l-4 border-blue-600' : '' ?>" data-id="<?= (int)$conv['id'] ?>" data-conv-json="<?= htmlspecialchars(json_encode($conv), ENT_QUOTES) ?>" data-name="<?= htmlspecialchars(strtolower($conv['customer_name'] ?: '')) ?>">
                         <div class="w-9 h-9 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center text-xs flex-shrink-0 shadow-sm">
                             <?= mb_substr($conv['customer_name'] ?: 'C', 0, 1) ?>
                         </div>
@@ -56,53 +66,69 @@
     </div>
 
     <!-- Column 2: Live Message Conversation Thread -->
-    <div class="flex-1 flex flex-col bg-white">
+    <div id="inbox-col-chat" class="hidden md:flex flex-1 min-w-0 min-h-0 flex-col bg-white">
         <!-- Thread Header -->
-        <div class="p-3.5 border-b border-gray-200 flex items-center justify-between bg-white shadow-xs" id="chat-header">
-            <div class="flex items-center gap-3">
-                <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center text-xs" id="chat-avatar">
+        <div class="p-3 sm:p-3.5 border-b border-gray-200 flex items-center justify-between gap-2 bg-white shadow-xs" id="chat-header">
+            <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+                <button type="button" id="btn-mobile-inbox-back" onclick="window.setInboxMobileView('list')" class="md:hidden shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-bold">
+                    <i class="fa-solid fa-arrow-left"></i> <span>তালিকা</span>
+                </button>
+                <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center text-xs shrink-0" id="chat-avatar">
                     U
                 </div>
-                <div>
-                    <h3 class="text-sm font-bold text-gray-900" id="chat-customer-name">কাস্টমার সিলেক্ট করুন</h3>
-                    <p class="text-[10px] text-gray-400 flex items-center gap-1" id="chat-subtitle">
+                <div class="min-w-0">
+                    <h3 class="text-sm font-bold text-gray-900 truncate" id="chat-customer-name">কাস্টমার সিলেক্ট করুন</h3>
+                    <p class="text-[10px] text-gray-400 flex items-center gap-1 truncate" id="chat-subtitle">
                         <i class="fa-solid fa-circle text-[6px] text-emerald-500"></i> মেটা মেসেঞ্জার লাইভ
                     </p>
                 </div>
             </div>
 
-            <div class="flex items-center gap-2">
-                <button type="button" onclick="window.openOrderModalFromChat()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow-sm transition flex items-center gap-1.5">
-                    <i class="fa-solid fa-cart-shopping"></i> ১-ক্লিক অর্ডার
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" id="btn-mobile-profile-toggle" onclick="window.setInboxMobileView('profile')" class="md:hidden px-2.5 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold rounded-lg" title="কাস্টমার প্রোফাইল">
+                    <i class="fa-solid fa-user"></i>
+                </button>
+                <button type="button" onclick="window.openOrderModalFromChat()" class="px-2.5 sm:px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow-sm transition flex items-center gap-1.5 whitespace-nowrap">
+                    <i class="fa-solid fa-cart-shopping"></i> <span>১-ক্লিক অর্ডার</span>
                 </button>
             </div>
         </div>
 
         <!-- Messages Bubble View -->
-        <div class="flex-1 p-4 overflow-y-auto space-y-3 bg-gray-50/40" id="messages-container">
+        <div class="flex-1 p-3 sm:p-4 overflow-y-auto space-y-3 bg-gray-50/40" id="messages-container">
             <div class="text-center text-gray-400 text-xs py-10">বামপাশের তালিকা থেকে কাস্টমার নির্বাচন করুন।</div>
         </div>
 
         <!-- Composer & Quick Action Bar -->
-        <div class="p-3 border-t border-gray-200 bg-white space-y-2">
-            <div class="flex items-center justify-between text-xs">
-                <div class="flex items-center gap-2">
-                    <select id="quick-reply-picker" name="quick_reply_picker" aria-label="কুইক রিপ্লাই নির্বাচন করুন" onchange="window.insertQuickReply(this.value); this.selectedIndex=0;" class="text-[11px] bg-gray-50 border border-gray-300 rounded px-2 py-1 text-gray-700">
-                        <option value="">⚡ কুইক সেভড রিপ্লাই...</option>
+        <div class="p-2.5 sm:p-3 border-t border-gray-200 bg-white space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-1.5 text-xs">
+                <div class="flex items-center gap-1.5 min-w-0">
+                    <select id="quick-reply-picker" name="quick_reply_picker" aria-label="কুইক রিপ্লাই নির্বাচন করুন" onchange="window.insertQuickReply(this.value); this.selectedIndex=0;" class="text-[11px] bg-gray-50 border border-gray-300 rounded px-2 py-1 text-gray-700 max-w-[140px] sm:max-w-none truncate">
+                        <option value="">⚡ কুইক রিপ্লাই...</option>
                         <?php foreach ($quickReplies as $qr): ?>
                             <option value="<?= htmlspecialchars($qr['body']) ?>"><?= htmlspecialchars($qr['title']) ?></option>
                         <?php endforeach; ?>
                     </select>
 
-                    <button type="button" onclick="window.generateAiDraftReply()" class="inline-flex items-center gap-1 text-[11px] text-purple-700 bg-purple-50 hover:bg-purple-100 px-2.5 py-1 rounded border border-purple-200 font-medium transition">
-                        <i class="fa-solid fa-wand-magic-sparkles"></i> AI রিপ্লাই ড্রাফট
+                    <button type="button" id="btn-ai-draft-reply" onclick="window.generateAiDraftReply()" class="inline-flex items-center gap-1 text-[11px] text-purple-700 bg-purple-50 hover:bg-purple-100 px-2 py-1 rounded border border-purple-200 font-medium transition whitespace-nowrap">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> <span>AI ড্রাফট</span>
+                    </button>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <input type="file" id="inbox-photo-input" accept="image/*" class="hidden" onchange="window.sendInboxMediaFile(this, 'image')">
+                    <input type="file" id="inbox-audio-input" accept="audio/*" class="hidden" onchange="window.sendInboxMediaFile(this, 'audio')">
+                    <button type="button" onclick="document.getElementById('inbox-photo-input').click()" class="inline-flex items-center gap-1 text-[11px] text-blue-700 bg-blue-50 hover:bg-blue-100 px-2.5 py-1 rounded border border-blue-200 font-semibold transition whitespace-nowrap" title="ছবি পাঠান">
+                        <i class="fa-regular fa-image"></i> ছবি
+                    </button>
+                    <button type="button" id="btn-voice-rec" onclick="window.toggleInboxVoiceRecord()" class="inline-flex items-center gap-1 text-[11px] text-rose-700 bg-rose-50 hover:bg-rose-100 px-2.5 py-1 rounded border border-rose-200 font-semibold transition whitespace-nowrap" title="ভয়েস রেকর্ড করে পাঠান">
+                        <i class="fa-solid fa-microphone"></i> <span id="btn-voice-rec-label">ভয়েস</span>
                     </button>
                 </div>
             </div>
 
             <form onsubmit="window.sendMessage(event)" class="flex gap-2">
                 <textarea id="message-input" aria-label="মেসেজ লিখুন" rows="2" placeholder="মেসেজ লিখুন... (Enter চাপলে পাঠানো হবে)" class="flex-1 text-xs border border-gray-300 rounded-lg p-2 focus:ring-2 focus:ring-blue-500 focus:outline-none resize-none" onkeydown="if(event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); window.sendMessage(event); }"></textarea>
-                <button type="submit" id="btn-send-msg" class="w-14 bg-blue-600 hover:bg-blue-700 text-white rounded-lg flex items-center justify-center text-base transition shadow-sm">
+                <button type="submit" id="btn-send-msg" aria-label="মেসেজ পাঠান" class="w-12 sm:w-14 min-h-[44px] bg-blue-600 hover:bg-blue-700 text-white rounded-lg flex items-center justify-center text-base transition shadow-sm shrink-0">
                     <i class="fa-solid fa-paper-plane"></i>
                 </button>
             </form>
@@ -110,10 +136,15 @@
     </div>
 
     <!-- Column 3: Customer Profile & Order History -->
-    <div class="w-full md:w-72 border-l border-gray-200 p-4 bg-gray-50/50 flex flex-col space-y-4" id="customer-side-panel">
-        <h4 class="text-xs font-bold text-gray-800 uppercase tracking-wider flex items-center gap-1.5 border-b pb-2">
-            <i class="fa-solid fa-user text-blue-600"></i> কাস্টমার প্রোফাইল
-        </h4>
+    <div class="hidden md:flex w-full md:w-56 xl:w-64 flex-1 md:flex-none min-w-0 min-h-0 border-l border-gray-200 p-3.5 bg-gray-50/50 flex-col space-y-4 overflow-y-auto" id="customer-side-panel">
+        <div class="flex items-center justify-between border-b pb-2">
+            <h4 class="text-xs font-bold text-gray-800 uppercase tracking-wider flex items-center gap-1.5">
+                <i class="fa-solid fa-user text-blue-600"></i> কাস্টমার প্রোফাইল
+            </h4>
+            <button type="button" onclick="window.setInboxMobileView('chat')" class="md:hidden px-2 py-1 rounded bg-gray-200 text-gray-800 text-[11px] font-bold">
+                ← চ্যাটে ফিরুন
+            </button>
+        </div>
 
         <div class="space-y-3 text-xs">
             <div>
