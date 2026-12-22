@@ -58,6 +58,7 @@ $isStaffPortal = (str_contains($reqScript, 'staff.php') || str_contains($reqUri,
 
 <!-- Mobile PWA Native-Feel & UX Assistant (Scroll-To-Top & Offline Radar) -->
 <script src="/assets/js/mobile_native_ux.js?v=<?= htmlspecialchars((string)$appBuildVer) ?>" defer></script>
+<script src="/assets/js/error_radar_beacon.js?v=<?= htmlspecialchars((string)$appBuildVer) ?>" defer></script>
 
 <?php if ($isStaffPortal): ?>
 <!-- Universal App Lifecycle & Auto-Updater Engine -->
