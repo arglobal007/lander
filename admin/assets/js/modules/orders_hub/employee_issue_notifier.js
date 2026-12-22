@@ -60,6 +60,14 @@
 
         const modal = document.createElement('div');
         modal.id = 'employeeIssueModal';
+        modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+        const escHandler = (e) => {
+            if (e.key === 'Escape') {
+                modal.remove();
+                document.removeEventListener('keydown', escHandler);
+            }
+        };
+        document.addEventListener('keydown', escHandler);
         modal.className = 'fixed inset-0 z-9999 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs transition-opacity animate-in fade-in duration-200';
         modal.innerHTML = `
             <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full overflow-hidden p-5 space-y-4">
@@ -73,7 +81,7 @@
                             <p class="text-[10px] text-slate-500">দায়িত্বশীল কর্মী: <strong class="text-indigo-700">${empName}</strong></p>
                         </div>
                     </div>
-                    <button type="button" onclick="document.getElementById('employeeIssueModal').remove()" class="w-7 h-7 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-600 flex items-center justify-center cursor-pointer">
+                    <button type="button" aria-label="বন্ধ করুন" onclick="document.getElementById('employeeIssueModal').remove()" class="w-7 h-7 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-600 flex items-center justify-center cursor-pointer">
                         <i class="fa-solid fa-xmark text-sm"></i>
                     </button>
                 </div>
