@@ -17,6 +17,7 @@
   "admin/error_radar.php",
   "admin/includes/components/dashboard_business_vitals.php",
   "admin/includes/components/dashboard_kpi_cards.php",
+  "admin/includes/components/duplicates/duplicate_clusters_view.php",
   "admin/includes/components/landing_pages_table_view.php",
   "admin/includes/components/products_table_view.php",
   "admin/includes/components/checkout_settings_view.php",
