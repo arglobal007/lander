@@ -67,10 +67,10 @@ $initDel   = number_format((float)($initialPulse['delivery_rate'] ?? 0), 1) . '%
         </div>
 
         <!-- Revenue & Orders -->
-        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs flex items-center justify-between gap-3">
+        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs flex items-center justify-between gap-4">
             <div class="min-w-0 flex-1">
                 <span class="text-xs font-bold text-slate-500 uppercase block mb-1">নেট বিক্রয় (বাতিল বাদে)</span>
-                <strong id="kpiRevenue" class="text-lg sm:text-xl xl:text-2xl font-black text-slate-900 block whitespace-nowrap"><?= htmlspecialchars($initRev) ?></strong>
+                <strong id="kpiRevenue" class="text-base sm:text-lg xl:text-xl font-black text-slate-900 block truncate"><?= htmlspecialchars($initRev) ?></strong>
                 <span id="kpiOrders" class="text-xs text-indigo-600 font-bold mt-1 block"><?= htmlspecialchars($initOrd) ?></span>
             </div>
             <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl shrink-0">

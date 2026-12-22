@@ -76,10 +76,10 @@ if (empty($cardMetrics) || !is_array($cardMetrics)) {
                 default => 'অপরিবর্তিত'
             };
         ?>
-        <div class="bg-white p-2.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-200/80 shadow-sm border-l-4 <?= $borderClass ?> flex justify-between items-start hover:shadow-md transition group min-w-0">
+        <div class="bg-white p-2.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-200/80 shadow-sm border-l-4 <?= $borderClass ?> flex justify-between items-start gap-2.5 hover:shadow-md transition group min-w-0">
             <div class="space-y-0.5 sm:space-y-1 min-w-0 flex-1 pr-1 sm:pr-2">
                 <p class="text-slate-500 text-[10px] sm:text-xs font-bold leading-snug line-clamp-2"><?= htmlspecialchars((string)$metric['label']) ?></p>
-                <h2 class="text-sm sm:text-xl xl:text-2xl font-black <?= $textClass ?> tracking-tight tabular-nums whitespace-nowrap"><?= htmlspecialchars((string)$metric['total']) ?></h2>
+                <h2 class="text-sm sm:text-lg xl:text-xl font-black <?= $textClass ?> tracking-tight tabular-nums truncate"><?= htmlspecialchars((string)$metric['total']) ?></h2>
                 <div class="flex items-center gap-1 pt-0.5 text-[10px] sm:text-xs font-bold <?= $trendColor ?>">
                     <i class="fa-solid <?= $trendIcon ?> text-[8px] sm:text-[10px]"></i>
                     <span><?= htmlspecialchars($growthText) ?></span>
