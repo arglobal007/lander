@@ -9,6 +9,8 @@ var InboxCopilot = {
     activeSidebarTab: 'dossier',
     _abortCtrl: null,
     _lastConvId: null,
+    _loadedConvId: null,
+    _loadedMsgCount: -1,
 
     switchSidebarTab(tab) {
         this.activeSidebarTab = tab;
@@ -25,12 +27,19 @@ var InboxCopilot = {
         boxDossier?.classList.toggle('hidden', isCopilot);
         boxCopilot?.classList.toggle('hidden', !isCopilot);
 
-        if (isCopilot) this.loadCopilotPanel();
+        if (isCopilot) {
+            const convId = (typeof InboxDesk !== 'undefined' ? InboxDesk.activeConvId : null) || window.InboxDesk?.activeConvId;
+            if (this._loadedConvId !== convId || !boxCopilot?.querySelector('[data-copilot-ready]')) {
+                this.loadCopilotPanel();
+            }
+        }
     },
 
     onConversationLoaded(convId, convData, messages) {
-        if (this._lastConvId === convId && this.activeSidebarTab === 'copilot' && this._abortCtrl) return;
+        const msgCount = Array.isArray(messages) ? messages.length : 0;
+        if (this._lastConvId === convId && (this._abortCtrl || this._loadedMsgCount === msgCount)) return;
         this._lastConvId = convId;
+        this._loadedMsgCount = msgCount;
         if (this.activeSidebarTab === 'copilot') this.loadCopilotPanel();
     },
 
@@ -56,11 +65,12 @@ var InboxCopilot = {
             const data = await res.json();
             if (ctrl !== this._abortCtrl) return;
             this._abortCtrl = null;
+            this._loadedConvId = convId;
             const replies = Array.isArray(data?.suggestions?.replies) ? data.suggestions.replies : [], unanswered = Array.isArray(data?.unanswered) ? data.unanswered : [];
             const engine = data?.suggestions?.engine === 'gemini' ? 'Gemini 2.0' : 'NLP Heuristic';
 
-            container.innerHTML = `<div class="space-y-3 text-xs">
-                <div class="flex items-center justify-between bg-purple-50/80 p-2.5 rounded-xl border border-purple-100"><span class="font-black text-purple-900 flex items-center gap-1.5 text-[11px]"><i class="fa-solid fa-brain text-purple-600"></i> এআই কো-পাইলট</span><span class="px-2 py-0.5 rounded-full text-[9px] font-black bg-purple-200 text-purple-800">${engine}</span></div>
+            container.innerHTML = `<div data-copilot-ready="1" class="space-y-3 text-xs">
+                <div class="flex items-center justify-between bg-purple-50/80 p-2.5 rounded-xl border border-purple-100"><span class="font-black text-purple-900 flex items-center gap-1.5 text-[11px]"><i class="fa-solid fa-brain text-purple-600"></i> এআই কো-পাইলট</span><div class="flex items-center gap-1.5"><span class="px-2 py-0.5 rounded-full text-[9px] font-black bg-purple-200 text-purple-800">${engine}</span><button type="button" onclick="InboxCopilot.loadCopilotPanel()" class="text-purple-600 hover:text-purple-900 cursor-pointer" title="রিফ্রেশ"><i class="fa-solid fa-rotate text-[10px]"></i></button></div></div>
                 ${unanswered.length > 0 ? `<div class="space-y-2"><span class="text-[10px] font-bold text-amber-600 uppercase tracking-wider flex items-center gap-1"><i class="fa-solid fa-graduation-cap"></i> সেলফ-লার্নিং রিকোয়েস্ট (${unanswered.length}):</span>
                     ${unanswered.map(u => `<div class="bg-amber-50/90 rounded-2xl border border-amber-200 p-3 shadow-xs space-y-2"><div class="flex items-center justify-between"><span class="text-[10px] font-bold text-amber-900">অজানা প্রশ্ন #${u.id}</span><span class="text-[9px] text-slate-400">${u.created_at ? u.created_at.substring(11, 16) : ''}</span></div><p class="text-slate-800 font-semibold leading-snug">"${this.escape(u.query_text)}"</p><div class="space-y-1.5 pt-0.5"><textarea id="copilotTeachInput_${u.id}" rows="2" placeholder="সঠিক উত্তরটি লিখুন (যা এআই শিখে নেবে)..." class="w-full p-2 bg-white rounded-xl border border-amber-200 text-xs focus:ring-2 focus:ring-amber-500 leading-snug"></textarea><div class="flex items-center gap-1.5"><button type="button" onclick="InboxCopilot.teachAndInsert(${u.id})" class="flex-1 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-[10px] font-black transition flex items-center justify-center gap-1 shadow-xs"><i class="fa-solid fa-pen text-[9px]"></i> <span>শেখান ও ইনপুটে নিন</span></button><button type="button" onclick="InboxCopilot.teachAndSend(${u.id})" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[10px] font-black transition shadow-xs" title="শেখান ও সরাসরি পাঠান"><i class="fa-solid fa-paper-plane text-[9px]"></i></button><button type="button" onclick="InboxCopilot.ignoreQuery(${u.id})" class="px-2 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-500 rounded-xl text-[10px] font-bold" title="উপেক্ষা করুন"><i class="fa-solid fa-xmark text-[10px]"></i></button></div></div></div>`).join('')}</div>` : ''}
                 <div class="space-y-2"><span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">৩টি স্মার্ট রিপ্লাই ড্রাফট:</span>
@@ -69,9 +79,10 @@ var InboxCopilot = {
                 <div class="pt-1 border-t border-slate-200 flex items-center justify-between text-[11px]"><button type="button" onclick="InboxCopilot.openKnowledgeModal()" class="text-purple-600 font-bold hover:underline flex items-center gap-1"><i class="fa-solid fa-book-open"></i> <span>নলেজ বুক দেখুন</span></button><a href="ai_brain.php" class="text-slate-500 font-bold hover:text-slate-900 flex items-center gap-1"><span>ব্রেন ডেস্ক</span> <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i></a></div>
             </div>`;
         } catch (err) {
-            if (err && (err.name === 'AbortError' || err === 'superseded')) return;
+            if (err && (err.name === 'AbortError' || err === 'superseded') && err !== 'timeout') return;
             this._abortCtrl = null;
-            container.innerHTML = `<div class="p-4 text-center text-rose-500 text-xs">ত্রুটি: ${this.escape(err?.message || 'অ্যানালাইজ ব্যর্থ')}</div>`;
+            const msg = err === 'timeout' ? 'এআই রেসপন্স সময় নিচ্ছে' : this.escape(err?.message || 'অ্যানালাইজ ব্যর্থ');
+            container.innerHTML = `<div class="p-4 text-center text-rose-500 text-xs space-y-2"><p>${msg}</p><button type="button" onclick="InboxCopilot.loadCopilotPanel()" class="px-3 py-1.5 bg-purple-600 text-white rounded-xl text-[11px] font-bold cursor-pointer">আবার চেষ্টা করুন</button></div>`;
         }
     },
 
