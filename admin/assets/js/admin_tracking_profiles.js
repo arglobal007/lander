@@ -5,6 +5,10 @@
 let profiles = window.trackingProfilesData || [];
 let profileToDeleteId = null;
 
+function escHtml(v) {
+    return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
 function renderProfiles(list = profiles) {
     const container = document.getElementById('profileListContainer');
     const badge = document.getElementById('profileCountBadge');
@@ -33,13 +37,13 @@ function renderProfiles(list = profiles) {
             : '';
 
         const testCodeBadge = p.test_event_code 
-            ? `<div class="text-[10px] font-mono text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200/80 font-bold flex items-center gap-1"><i class="fa-solid fa-flask text-[9px]"></i> Test: <span class="select-all font-black">${p.test_event_code}</span></div>` 
+            ? `<div class="text-[10px] font-mono text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200/80 font-bold flex items-center gap-1"><i class="fa-solid fa-flask text-[9px]"></i> Test: <span class="select-all font-black">${escHtml(p.test_event_code)}</span></div>` 
             : '';
 
         const pixelSnippet = p.pixel_id 
             ? `<div class="space-y-1.5">
                 <div class="text-[11px] font-mono text-slate-600 font-bold flex items-center justify-between bg-slate-50 px-2 py-1 rounded-lg border border-slate-200/60 flex-wrap gap-1">
-                    <span class="flex items-center gap-1.5"><i class="fa-solid fa-hashtag text-[10px] text-orange-500"></i> Pixel: <span class="text-slate-900 select-all font-black">${p.pixel_id}</span></span>
+                    <span class="flex items-center gap-1.5"><i class="fa-solid fa-hashtag text-[10px] text-orange-500"></i> Pixel: <span class="text-slate-900 select-all font-black">${escHtml(p.pixel_id)}</span></span>
                     ${testCodeBadge}
                 </div>
                </div>`
@@ -49,17 +53,17 @@ function renderProfiles(list = profiles) {
             <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs hover:shadow-md transition flex flex-col justify-between gap-4 group">
                 <div class="space-y-2">
                     <div class="flex items-start justify-between gap-2">
-                        <span class="text-[10px] font-black font-mono px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200/60">ID #${p.id}</span>
+                        <span class="text-[10px] font-black font-mono px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200/60">ID #${Number(p.id)}</span>
                         <div class="flex items-center gap-1.5 flex-wrap">${metaBadge}${googleBadge}${tiktokBadge}</div>
                     </div>
-                    <h3 class="font-extrabold text-sm text-slate-900 group-hover:text-orange-600 transition leading-snug break-words">${p.name}</h3>
+                    <h3 class="font-extrabold text-sm text-slate-900 group-hover:text-orange-600 transition leading-snug break-words">${escHtml(p.name)}</h3>
                     ${pixelSnippet}
                 </div>
                 <div class="flex items-center justify-between pt-3 border-t border-slate-100">
                     <span class="text-[11px] text-slate-400 font-semibold flex items-center gap-1"><i class="fa-solid fa-circle-check text-emerald-500 text-[10px]"></i> রেডি</span>
                     <div class="flex items-center gap-1.5">
-                        <a href="manage_tracking_profile.php?id=${p.id}" class="px-3 py-1.5 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-700 font-bold text-xs border border-orange-200/60 transition flex items-center gap-1" title="এডিট করুন"><i class="fa-solid fa-pen-to-square"></i> এডিট</a>
-                        <button type="button" onclick="openDeleteModal(${p.id})" class="p-1.5 rounded-xl hover:bg-rose-50 text-slate-400 hover:text-rose-600 transition cursor-pointer" title="মুছে ফেলুন"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                        <a href="manage_tracking_profile.php?id=${Number(p.id)}" class="px-3 py-1.5 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-700 font-bold text-xs border border-orange-200/60 transition flex items-center gap-1" title="এডিট করুন"><i class="fa-solid fa-pen-to-square"></i> এডিট</a>
+                        <button type="button" onclick="openDeleteModal(${Number(p.id)})" class="p-1.5 rounded-xl hover:bg-rose-50 text-slate-400 hover:text-rose-600 transition cursor-pointer" title="মুছে ফেলুন"><i class="fa-solid fa-trash-can text-xs"></i></button>
                     </div>
                 </div>
             </div>`;
@@ -69,7 +73,7 @@ function renderProfiles(list = profiles) {
 function filterProfiles(q) {
     const term = (q || '').toLowerCase().trim();
     if (!term) return renderProfiles(profiles);
-    renderProfiles(profiles.filter(p => p.name.toLowerCase().includes(term) || String(p.id).includes(term)));
+    renderProfiles(profiles.filter(p => (p.name || '').toLowerCase().includes(term) || (p.pixel_id || '').toLowerCase().includes(term) || String(p.id).includes(term)));
 }
 
 function openDeleteModal(id) {
@@ -114,3 +118,4 @@ async function confirmDelete() {
 }
 
 document.addEventListener('DOMContentLoaded', () => renderProfiles());
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });

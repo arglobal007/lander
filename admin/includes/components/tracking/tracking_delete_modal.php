@@ -7,7 +7,7 @@ declare(strict_types=1);
  */
 ?>
 <!-- Modern Delete Confirmation Modal -->
-<div id="deleteModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs hidden">
+<div id="deleteModal" onclick="if(event.target===this) closeModal();" class="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs hidden">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 text-center space-y-4 shadow-2xl border border-slate-200 animate-in fade-in zoom-in-95 duration-150">
         <div class="w-12 h-12 rounded-2xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center mx-auto text-xl shadow-xs">
             <i class="fa-solid fa-triangle-exclamation"></i>
