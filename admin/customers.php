@@ -118,8 +118,8 @@ require_once __DIR__ . '/includes/header.php';
     </div>
 
     <!-- Filter Pills & Search -->
-    <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-stone-200 shadow-sm flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
-        <div class="flex flex-wrap items-center gap-1.5 w-full lg:w-auto">
+    <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-stone-200 shadow-sm flex flex-col xl:flex-row gap-3 items-stretch xl:items-center justify-between">
+        <div class="flex flex-wrap items-center gap-1.5 min-w-0 flex-1">
             <a href="?segment=all" class="px-3 py-1.5 text-xs font-bold rounded-lg whitespace-nowrap <?= $segmentFilter === 'all' ? 'bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow-xs' : 'bg-stone-100 text-slate-700 hover:bg-stone-200' ?>">সব (<?= $t['customers'] ?>)</a>
             <a href="?segment=champion" class="px-3 py-1.5 text-xs font-bold rounded-lg whitespace-nowrap <?= $segmentFilter === 'champion' ? 'bg-amber-600 text-white shadow-xs' : 'bg-amber-50 text-amber-800 hover:bg-amber-100' ?>"><i class="fa-solid fa-crown text-[10px] mr-1"></i> VIP (<?= $t['segments']['champion'] ?>)</a>
             <a href="?segment=loyal" class="px-3 py-1.5 text-xs font-bold rounded-lg whitespace-nowrap <?= $segmentFilter === 'loyal' ? 'bg-indigo-600 text-white shadow-xs' : 'bg-indigo-50 text-indigo-800 hover:bg-indigo-100' ?>"><i class="fa-solid fa-gem text-[10px] mr-1"></i> অনুগত (<?= $t['segments']['loyal'] ?>)</a>
@@ -127,9 +127,9 @@ require_once __DIR__ . '/includes/header.php';
             <a href="?segment=at_risk" class="px-3 py-1.5 text-xs font-bold rounded-lg whitespace-nowrap <?= $segmentFilter === 'at_risk' ? 'bg-rose-600 text-white shadow-xs' : 'bg-rose-50 text-rose-800 hover:bg-rose-100' ?>"><i class="fa-solid fa-triangle-exclamation text-[10px] mr-1"></i> ঝুঁকিতে (<?= $t['segments']['at_risk'] ?>)</a>
             <a href="?segment=inactive" class="px-3 py-1.5 text-xs font-bold rounded-lg whitespace-nowrap <?= $segmentFilter === 'inactive' ? 'bg-orange-600 text-white shadow-xs' : 'bg-stone-100 text-slate-600 hover:bg-stone-200' ?>"><i class="fa-solid fa-bed text-[10px] mr-1"></i> নিষ্ক্রিয় (<?= $t['segments']['inactive'] ?>)</a>
         </div>
-        <form method="GET" class="flex items-center gap-2 w-full lg:w-72 shrink-0" role="search">
+        <form method="GET" class="flex items-center gap-2 w-full xl:w-auto xl:max-w-[280px] shrink-0" role="search">
             <input type="hidden" name="segment" value="<?= htmlspecialchars($segmentFilter) ?>">
-            <div class="relative w-full">
+            <div class="relative flex-1 min-w-0">
                 <label for="customerSearchInput" class="sr-only">নাম বা মোবাইল নম্বর খুঁজুন</label>
                 <input type="text" id="customerSearchInput" name="search" value="<?= htmlspecialchars($searchQuery) ?>" placeholder="নাম বা মোবাইল নম্বর..." autocomplete="off" aria-label="নাম বা মোবাইল নম্বর খুঁজুন" class="w-full text-xs pl-8 pr-3 py-2 border border-stone-300 rounded-xl focus:border-amber-500 focus:ring-1 focus:ring-amber-500 focus:outline-none">
                 <i class="fa-solid fa-search absolute left-2.5 top-2.5 text-stone-400 text-xs"></i>
@@ -141,7 +141,7 @@ require_once __DIR__ . '/includes/header.php';
     <!-- Customer Intelligence Table & Mobile/Tablet Cards -->
     <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
         <!-- Mobile & Tablet Dual-View Cards (grid lg:hidden) -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:hidden gap-3 p-4">
+        <div class="grid grid-cols-1 lg:hidden gap-3 p-4">
             <?php if (empty($rows)): ?>
                 <div class="py-12 text-center text-slate-400 bg-stone-50 rounded-xl border border-dashed border-stone-200">
                     <i class="fa-solid fa-user-slash text-2xl mb-1 text-slate-300"></i>
