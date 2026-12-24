@@ -147,5 +147,7 @@
   "includes/services/branch_analytics_service.php",
   "includes/services/branch_fraud_radar.php",
   "admin/rto_radar.php",
-  "admin/includes/components/rto_advance_modal.php"
+  "admin/includes/components/rto_advance_modal.php",
+  "admin/delivery_alerts.php",
+  "assets/js/delivery_alerts_manager.js"
 ]

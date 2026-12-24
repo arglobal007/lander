@@ -60,33 +60,34 @@ const DeliveryAlertsManager = {
             } else {
                 tbody.innerHTML = list.map(item => {
                     const cfg = statusConfig[item.alert_status] || statusConfig.pending;
+                    const courierLabel = String(item.courier_name || '').replace(/^\w/, c => c.toUpperCase());
                     return `
                         <tr class="hover:bg-amber-50/30 transition border-b border-stone-100">
-                            <td class="p-4 font-mono font-bold text-slate-900">
+                            <td class="p-3.5 font-mono font-bold text-slate-900 whitespace-nowrap">
                                 <span class="block">${this.escape(item.order_number || ('#ORD-' + item.order_id))}</span>
                                 <span class="text-[10px] text-slate-400 font-normal">ID: #${item.order_id}</span>
                             </td>
-                            <td class="p-4">
+                            <td class="p-3.5">
                                 <strong class="text-slate-900 block font-bold">${this.escape(item.customer_name)}</strong>
-                                <span class="text-slate-500 font-mono text-[11px]">${this.escape(item.customer_phone)}</span>
+                                <a href="tel:${this.escape(item.customer_phone)}" class="text-blue-600 font-mono text-[11px] font-semibold hover:underline inline-flex items-center gap-1"><i class="fa-solid fa-phone text-[9px]"></i>${this.escape(item.customer_phone)}</a>
                             </td>
-                            <td class="p-4">
-                                <span class="px-2 py-0.5 rounded-lg bg-stone-100 text-slate-700 font-bold text-[10px] inline-block mb-1 border border-stone-200">${this.escape(item.courier_name)}</span>
+                            <td class="p-3.5 whitespace-nowrap">
+                                <span class="px-2 py-0.5 rounded-lg bg-stone-100 text-slate-700 font-bold text-[10px] inline-block mb-1 border border-stone-200">${this.escape(courierLabel)}</span>
                                 <div class="text-[11px] text-slate-500 font-mono">${this.escape(item.consignment_id || 'ট্র্যাকিং নেই')}</div>
                             </td>
-                            <td class="p-4 text-center">
+                            <td class="p-3.5 text-center whitespace-nowrap">
                                 <strong class="text-slate-900 font-black text-sm">৳${parseFloat(item.cod_amount || 0).toFixed(2)}</strong>
                             </td>
-                            <td class="p-4 text-center">
-                                <span class="px-2.5 py-1 rounded-full font-bold text-[10px] ${cfg.bg}">${cfg.label}</span>
+                            <td class="p-3.5 text-center whitespace-nowrap">
+                                <span class="inline-block px-2.5 py-1 rounded-full font-bold text-[10px] whitespace-nowrap ${cfg.bg}">${cfg.label}</span>
                             </td>
-                            <td class="p-4 text-right">
-                                <div class="flex items-center justify-end gap-1.5">
-                                    <button onclick="DeliveryAlertsManager.sendWhatsAppAlert(${item.id}, '${this.escape(item.wa_url)}')" class="px-2.5 py-1 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white font-bold rounded-lg text-[10px] flex items-center gap-1 shadow-xs transition cursor-pointer">
+                            <td class="p-3.5 text-right whitespace-nowrap">
+                                <div class="inline-flex items-center justify-end gap-1.5">
+                                    <button onclick="DeliveryAlertsManager.sendWhatsAppAlert(${item.id}, '${this.escape(item.wa_url)}')" class="px-2.5 py-1 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white font-bold rounded-lg text-[10px] inline-flex items-center gap-1 shadow-xs transition cursor-pointer whitespace-nowrap">
                                         <i class="fa-brands fa-whatsapp text-xs"></i> অ্যালার্ট পাঠান
                                     </button>
-                                    <select id="alert-status-${item.id}" name="alert_status_${item.id}" aria-label="অ্যালার্ট স্ট্যাটাস পরিবর্তন" onchange="DeliveryAlertsManager.updateAlertStatus(${item.id}, this.value)" class="p-1 rounded-lg border border-stone-300 text-[10px] font-bold bg-white text-slate-700 focus:outline-none">
-                                        <option value="" disabled selected>স্ট্যাটাস...</option>
+                                    <select id="alert-status-${item.id}" name="alert_status_${item.id}" aria-label="অ্যালার্ট স্ট্যাটাস পরিবর্তন" onchange="DeliveryAlertsManager.updateAlertStatus(${item.id}, this.value)" class="p-1 min-w-[88px] rounded-lg border border-stone-300 text-[10px] font-bold bg-white text-slate-700 focus:outline-none">
+                                        <option value="" disabled selected>আপডেট</option>
                                         <option value="confirmed">✅ কনফার্ম</option>
                                         <option value="rescheduled">📅 রিসিডিউল</option>
                                         <option value="rto_risk">🚨 RTO ঝুঁকি</option>
@@ -102,10 +103,11 @@ const DeliveryAlertsManager = {
         const mob = document.getElementById('alertsMobileCards');
         if (mob) {
             if (!list || list.length === 0) {
-                mob.innerHTML = '<div class="py-12 text-center text-slate-400 bg-stone-50 rounded-xl border border-dashed border-stone-200 text-xs font-bold">কোনো ডেলিভারি অ্যালার্ট চালান পাওয়া যায়নি।</div>';
+                mob.innerHTML = '<div class="col-span-full py-12 text-center text-slate-400 bg-stone-50 rounded-xl border border-dashed border-stone-200 text-xs font-bold">কোনো ডেলিভারি অ্যালার্ট চালান পাওয়া যায়নি।</div>';
             } else {
                 mob.innerHTML = list.map(item => {
                     const cfg = statusConfig[item.alert_status] || statusConfig.pending;
+                    const courierLabel = String(item.courier_name || '').replace(/^\w/, c => c.toUpperCase());
                     return `
                         <div class="p-3.5 rounded-xl border border-stone-200 bg-white shadow-2xs space-y-2.5">
                             <div class="flex items-center justify-between gap-2">
@@ -123,7 +125,7 @@ const DeliveryAlertsManager = {
                                     </a>
                                 </div>
                                 <div class="flex items-center justify-between text-[11px] text-slate-500">
-                                    <span class="px-1.5 py-0.5 rounded bg-stone-100 text-slate-700 font-bold text-[10px] border border-stone-200">${this.escape(item.courier_name)}</span>
+                                    <span class="px-1.5 py-0.5 rounded bg-stone-100 text-slate-700 font-bold text-[10px] border border-stone-200">${this.escape(courierLabel)}</span>
                                     <span class="font-mono">${this.escape(item.consignment_id || 'ট্র্যাকিং নেই')}</span>
                                 </div>
                             </div>
@@ -135,8 +137,8 @@ const DeliveryAlertsManager = {
                                 <button onclick="DeliveryAlertsManager.sendWhatsAppAlert(${item.id}, '${this.escape(item.wa_url)}')" class="flex-1 py-1.5 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white font-bold rounded-lg text-xs flex items-center justify-center gap-1.5 shadow-xs transition active:scale-95 cursor-pointer">
                                     <i class="fa-brands fa-whatsapp text-sm"></i> অ্যালার্ট পাঠান
                                 </button>
-                                <select id="alert-status-mob-${item.id}" name="alert_status_mob_${item.id}" aria-label="অ্যালার্ট স্ট্যাটাস পরিবর্তন" onchange="DeliveryAlertsManager.updateAlertStatus(${item.id}, this.value)" class="p-1.5 rounded-lg border border-stone-300 text-xs font-bold bg-white text-slate-700 focus:outline-none">
-                                    <option value="" disabled selected>স্ট্যাটাস...</option>
+                                <select id="alert-status-mob-${item.id}" name="alert_status_mob_${item.id}" aria-label="অ্যালার্ট স্ট্যাটাস পরিবর্তন" onchange="DeliveryAlertsManager.updateAlertStatus(${item.id}, this.value)" class="p-1.5 min-w-[88px] rounded-lg border border-stone-300 text-xs font-bold bg-white text-slate-700 focus:outline-none">
+                                    <option value="" disabled selected>আপডেট</option>
                                     <option value="confirmed">✅ কনফার্ম</option>
                                     <option value="rescheduled">📅 রিসিডিউল</option>
                                     <option value="rto_risk">🚨 RTO ঝুঁকি</option>
