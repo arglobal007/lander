@@ -6,7 +6,7 @@ declare(strict_types=1);
  */
 ?>
 <!-- Col 1: Conversations List & Triage Bar -->
-<div id="inboxColList" class="inbox-side-col w-full lg:w-64 shrink-0 border-r border-slate-200 flex flex-col bg-slate-50/50 h-full min-h-0">
+<div id="inboxColList" class="inbox-side-col w-full lg:w-64 shrink-0 border-r border-slate-200 flex flex-col bg-slate-50/50 flex-1 lg:flex-none h-full min-h-0 overflow-hidden">
     <!-- Triage Tabs -->
     <div class="p-2.5 border-b border-slate-200 bg-white">
         <div class="flex items-center justify-between gap-0.5 p-1 bg-slate-100 rounded-xl text-[10.5px] text-slate-600">
@@ -44,7 +44,7 @@ declare(strict_types=1);
     </div>
 
     <!-- Scrollable List -->
-    <div id="inboxListContainer" class="flex-1 overflow-y-auto divide-y divide-slate-100">
+    <div id="inboxListContainer" class="flex-1 min-h-0 overflow-y-auto divide-y divide-slate-100">
         <div class="p-8 text-center text-slate-400 text-xs">চ্যাট লোড হচ্ছে...</div>
     </div>
 </div>

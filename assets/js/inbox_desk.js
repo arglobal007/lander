@@ -121,6 +121,9 @@ var InboxDesk = {
             btn.classList.toggle('shadow-xs', active);
             btn.classList.toggle('text-slate-600', !active);
         });
+        if (window.innerWidth < 1024) {
+            window.scrollTo({ top: 0, behavior: 'instant' });
+        }
         if (view === 'chat') {
             const stream = document.getElementById('inboxMessageStream');
             if (stream) setTimeout(() => { stream.scrollTop = stream.scrollHeight; }, 30);

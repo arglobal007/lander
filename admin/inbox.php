@@ -35,7 +35,13 @@ $pageTitle = 'Omni Inbox (সব ইনবক্স এক জায়গায়) |
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<style>@media (min-width: 1024px) { .inbox-side-col { width: 224px !important; } }</style>
+<style>
+@media (min-width: 1024px) {
+    .inbox-side-col { width: 224px !important; }
+    #inboxWorkspace { height: 780px !important; }
+    #inboxMsgInput { width: auto !important; flex: 1 1 0% !important; }
+}
+</style>
 <div class="p-2.5 sm:p-6 max-w-[1600px] mx-auto">
     <!-- Header Banner (Compact on mobile; hidden while chatting on <lg) -->
     <div id="inboxPageBanner" class="mb-3 sm:mb-4 flex lg:flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3">
@@ -65,7 +71,7 @@ require_once __DIR__ . '/includes/header.php';
     </div>
 
     <!-- 3-Column Inbox Grid (App-like Tabbed Workspace on Phone/Tablet, 3-Col on Desktop) -->
-    <div id="inboxWorkspace" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col lg:flex-row h-[calc(100dvh-146px)] sm:h-[calc(100dvh-160px)] lg:h-[780px] min-h-[500px]">
+    <div id="inboxWorkspace" style="height: calc(100vh - 150px);" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col lg:flex-row min-h-[480px]">
         <!-- Mobile & Tablet 3-Pane Switcher -->
         <div class="lg:hidden grid grid-cols-3 gap-1 p-1.5 bg-slate-100 border-b border-slate-200 shrink-0 text-[11px] font-bold">
             <button type="button" id="mobTabList" onclick="InboxDesk.setMobileView('list')" class="py-1.5 px-2 rounded-xl bg-white text-slate-900 shadow-xs flex items-center justify-center gap-1 cursor-pointer">
@@ -97,8 +103,8 @@ require_once __DIR__ . '/includes/header.php';
 
             <!-- Composer Area with Optional Saved Replies Popover -->
             <div class="relative bg-white border-t border-slate-200 shrink-0" x-data="{ quickOpen: false }" @click.away="quickOpen = false" @keydown.escape.window="quickOpen = false">
-                <!-- Optional Saved Replies Popover (Opens upward, click inserts into input for review) -->
-                <div x-show="quickOpen" x-cloak x-transition class="absolute bottom-full left-2 right-2 sm:left-3 sm:right-3 mb-2 p-3 bg-white rounded-2xl border border-slate-200 shadow-2xl z-40 space-y-2 text-xs">
+                <!-- Optional Saved Replies Popover (Opens upward above composer, click inserts into input for review) -->
+                <div x-show="quickOpen" x-cloak x-transition style="bottom: 100%; margin-bottom: 8px;" class="absolute left-2 right-2 sm:left-3 sm:right-3 p-3 bg-white rounded-2xl border border-slate-200 shadow-2xl z-40 space-y-2 text-xs">
                     <div class="flex items-center justify-between border-b border-slate-100 pb-1.5">
                         <span class="text-[11px] font-extrabold text-slate-700 flex items-center gap-1.5"><i class="fa-solid fa-bolt text-amber-500"></i> সেভড রিপ্লাই (ইনপুটে বসবে)</span>
                         <button type="button" @click="quickOpen = false" class="text-slate-400 hover:text-slate-600 text-xs cursor-pointer p-1"><i class="fa-solid fa-xmark"></i></button>
@@ -111,12 +117,12 @@ require_once __DIR__ . '/includes/header.php';
                     </div>
                 </div>
 
-                <!-- Spacious Multi-line Composer (Full-width textarea on Phone, single row on Tablet/Desktop) -->
-                <form id="inboxMsgForm" class="p-2 sm:p-3 flex flex-wrap sm:flex-nowrap items-end gap-1.5 sm:gap-2">
+                <!-- Spacious Multi-line Composer (Full-width textarea on Phone/Tablet, single wide row on Desktop) -->
+                <form id="inboxMsgForm" class="p-2 sm:p-3 flex flex-wrap lg:flex-nowrap items-end gap-1.5 sm:gap-2">
                     <label for="inboxMsgInput" class="sr-only">মেসেজ লিখুন</label>
-                    <textarea id="inboxMsgInput" name="inbox_message" rows="1" autocomplete="off" aria-label="মেসেজ লিখুন" placeholder="মেসেজ লিখুন... (Shift+Enter নতুন লাইন)" class="order-1 sm:order-2 w-full sm:w-auto sm:flex-1 min-w-0 px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-none overflow-y-auto min-h-[40px] max-h-[120px] leading-snug"></textarea>
+                    <textarea id="inboxMsgInput" name="inbox_message" rows="1" autocomplete="off" aria-label="মেসেজ লিখুন" placeholder="মেসেজ লিখুন... (Shift+Enter নতুন লাইন)" class="order-1 lg:order-2 w-full lg:flex-1 min-w-0 px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-none overflow-y-auto min-h-[40px] max-h-[120px] leading-snug"></textarea>
 
-                    <div class="order-2 sm:order-1 flex items-center gap-1.5 shrink-0">
+                    <div class="order-2 lg:order-1 flex items-center gap-1.5 shrink-0">
                         <button type="button" @click="quickOpen = !quickOpen" :class="quickOpen ? 'bg-amber-100 text-amber-700 border-amber-300' : 'bg-slate-100 hover:bg-slate-200 text-slate-600 border-transparent'" class="w-9 h-9 rounded-xl border text-xs font-bold transition flex items-center justify-center shrink-0 cursor-pointer" title="সেভড রিপ্লাই">
                             <i class="fa-solid fa-bolt"></i>
                         </button>
@@ -130,7 +136,7 @@ require_once __DIR__ . '/includes/header.php';
                         <input type="file" id="inboxMediaUpload" name="inbox_media_upload" aria-label="ছবি বা ভয়েস আপলোড" accept="audio/*,image/*" class="hidden" onchange="InboxMultimodal.handleFileUpload(this)">
                     </div>
 
-                    <button type="submit" class="order-3 ml-auto sm:ml-0 px-3.5 sm:px-4 h-9 sm:h-[40px] bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-xs transition active:scale-95 flex items-center gap-1.5 shrink-0 cursor-pointer">
+                    <button type="submit" class="order-3 ml-auto lg:ml-0 px-3.5 sm:px-4 h-9 sm:h-[40px] bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-xs transition active:scale-95 flex items-center gap-1.5 shrink-0 cursor-pointer">
                         <span>পাঠান</span> <i class="fa-solid fa-paper-plane text-xs"></i>
                     </button>
                 </form>
