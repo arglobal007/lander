@@ -66,8 +66,8 @@ require_once __DIR__ . '/includes/header.php';
     <!-- Header with KPIs -->
     <?php require_once __DIR__ . '/includes/components/google/google_hub_header.php'; ?>
 
-    <!-- Navigation Tabs -->
-    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 border-b border-gray-200 text-xs font-bold">
+    <!-- Navigation Tabs (1-row horizontal scroll on mobile/tablet, full row on desktop) -->
+    <div class="flex flex-nowrap overflow-x-auto items-center gap-1 sm:gap-2 border-b border-gray-200 text-xs font-bold">
         <?php
         $navTabs = [
             'accounts'      => ['label' => 'অ্যাকাউন্টস ও জিমেইল',   'icon' => 'fa-brands fa-google'],
@@ -80,7 +80,7 @@ require_once __DIR__ . '/includes/header.php';
             $isActive = ($activeTab === $tabKey);
         ?>
             <a href="google_hub.php?tab=<?php echo $tabKey; ?>"
-               class="inline-flex items-center gap-2 py-3 px-4 border-b-2 transition whitespace-nowrap <?php echo $isActive ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'; ?>">
+               class="inline-flex items-center gap-1.5 py-2.5 px-3 border-b-2 transition whitespace-nowrap shrink-0 <?php echo $isActive ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'; ?>">
                 <i class="<?php echo $tabInfo['icon']; ?>"></i>
                 <span><?php echo $tabInfo['label']; ?></span>
             </a>
@@ -102,6 +102,16 @@ require_once __DIR__ . '/includes/header.php';
 </div>
 
 <script>
+window.copyGoogleHubText = function (btn) {
+    const text = btn?.getAttribute('data-copy') || '';
+    if (!text || !navigator.clipboard) return;
+    navigator.clipboard.writeText(text).then(() => {
+        if (!btn) return;
+        const orig = btn.innerHTML;
+        btn.innerHTML = '<i class="fa-solid fa-check text-emerald-600"></i> <span class="text-emerald-600">কপি হয়েছে</span>';
+        setTimeout(() => { btn.innerHTML = orig; }, 1400);
+    }).catch(() => {});
+};
 document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') document.getElementById('addAccountModal')?.classList.add('hidden');
 });

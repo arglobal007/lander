@@ -21,9 +21,9 @@ declare(strict_types=1);
 
     <!-- Accounts Table -->
     <div class="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-xs max-w-full">
-        <div class="overflow-x-auto max-w-full">
+        <div id="googleAccountsTableWrap" class="overflow-x-auto max-w-full">
             <table class="w-full text-left text-xs">
-                <thead class="bg-gray-50/80 text-gray-600 border-b border-gray-200 uppercase font-black tracking-wider">
+                <thead class="bg-gray-50/80 text-gray-600 border-b border-gray-200 uppercase font-black tracking-wider whitespace-nowrap">
                     <tr>
                         <th class="py-3 px-4">অ্যাকাউন্টের নাম ও জিমেইল</th>
                         <th class="py-3 px-4">কাস্টমার আইডি (CID)</th>
@@ -44,7 +44,7 @@ declare(strict_types=1);
                             <td class="py-3.5 px-4">
                                 <div class="font-bold text-gray-900"><?php echo htmlspecialchars($acc['account_name']); ?></div>
                                 <div class="text-[11px] text-gray-500 flex items-center gap-1">
-                                    <i class="fa-regular fa-envelope text-blue-500"></i> <?php echo htmlspecialchars($acc['gmail_account'] ?: 'primary@khajurabazar.store'); ?>
+                                    <i class="fa-regular fa-envelope text-blue-500"></i> <?php echo htmlspecialchars($acc['gmail_account'] ?: 'primary@bebshabd.com'); ?>
                                 </div>
                             </td>
                             <td class="py-3.5 px-4 font-mono font-bold text-gray-800">

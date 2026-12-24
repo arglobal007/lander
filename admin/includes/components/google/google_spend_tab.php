@@ -46,14 +46,14 @@ $recentSpends = GoogleAdsService::getRecentSpendEntries($tenantId, 15);
 
     <!-- 1-Click Spend Logger Card -->
     <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
-        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
                 <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
                     <i class="fa-solid fa-plus-circle text-amber-500"></i> গুগল অ্যাডস ডেইলি স্পেন্ড এন্ট্রি
                 </h3>
                 <p class="text-[11px] text-slate-500 mt-0.5 font-anek">ডলার বা টাকায় খরচ লিখলে স্বয়ংক্রিয়ভাবে কারেন্সি কনভার্ট হয়ে P&L লেজারে সংরক্ষিত হবে।</p>
             </div>
-            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap shrink-0">
                 রেট: ৳ ১৩৫.০০ / $১
             </span>
         </div>
@@ -97,7 +97,7 @@ $recentSpends = GoogleAdsService::getRecentSpendEntries($tenantId, 15);
         </h3>
         <div class="overflow-x-auto rounded-xl border border-slate-100 text-xs">
             <table class="w-full text-left">
-                <thead class="bg-slate-50 text-slate-600 uppercase text-[10px] tracking-wider border-b border-slate-200">
+                <thead class="bg-slate-50 text-slate-600 uppercase text-[10px] tracking-wider border-b border-slate-200 whitespace-nowrap">
                     <tr>
                         <th class="py-2.5 px-3">তারিখ</th>
                         <th class="py-2.5 px-3">ক্যাম্পেইন</th>

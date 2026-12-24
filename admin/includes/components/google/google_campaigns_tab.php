@@ -50,7 +50,7 @@ declare(strict_types=1);
                         <span class="font-bold text-gray-800 flex items-center gap-1.5">
                             <i class="fa-solid fa-magnifying-glass text-emerald-600"></i> হাই-ইনটেন্ট সার্চ কি-ওয়ার্ড (Phrase Match)
                         </span>
-                        <button onclick="navigator.clipboard.writeText(<?php echo json_encode(implode("\n", $preset['target_keywords'])); ?>); alert('কি-ওয়ার্ড কপি করা হয়েছে!');" class="text-[11px] font-bold text-blue-600 hover:text-blue-800 flex items-center gap-1">
+                        <button type="button" data-copy="<?php echo htmlspecialchars(implode("\n", $preset['target_keywords']), ENT_QUOTES, 'UTF-8'); ?>" onclick="window.copyGoogleHubText(this)" class="text-[11px] font-bold text-blue-600 hover:text-blue-800 flex items-center gap-1 cursor-pointer">
                             <i class="fa-regular fa-copy"></i> সব কপি
                         </button>
                     </div>
@@ -64,7 +64,7 @@ declare(strict_types=1);
                         <span class="font-bold text-gray-800 flex items-center gap-1.5">
                             <i class="fa-solid fa-ban text-rose-600"></i> নেগেটিভ কি-ওয়ার্ড (টাকা অপচয় রোধে)
                         </span>
-                        <button onclick="navigator.clipboard.writeText(<?php echo json_encode(implode("\n", $preset['negative_keywords'])); ?>); alert('নেগেটিভ কি-ওয়ার্ড কপি করা হয়েছে!');" class="text-[11px] font-bold text-rose-600 hover:text-rose-800 flex items-center gap-1">
+                        <button type="button" data-copy="<?php echo htmlspecialchars(implode("\n", $preset['negative_keywords']), ENT_QUOTES, 'UTF-8'); ?>" onclick="window.copyGoogleHubText(this)" class="text-[11px] font-bold text-rose-600 hover:text-rose-800 flex items-center gap-1 cursor-pointer">
                             <i class="fa-regular fa-copy"></i> সব কপি
                         </button>
                     </div>
@@ -85,7 +85,7 @@ declare(strict_types=1);
                             <?php foreach ($preset['headlines'] as $hl): ?>
                                 <li class="flex items-center justify-between p-2 bg-gray-50 rounded-lg border border-gray-100 text-gray-800 font-medium">
                                     <span><?php echo htmlspecialchars($hl); ?></span>
-                                    <button onclick="navigator.clipboard.writeText('<?php echo addslashes($hl); ?>'); alert('হেডলাইন কপি হয়েছে!');" class="text-gray-400 hover:text-blue-600">
+                                    <button type="button" data-copy="<?php echo htmlspecialchars($hl, ENT_QUOTES, 'UTF-8'); ?>" onclick="window.copyGoogleHubText(this)" class="text-gray-400 hover:text-blue-600 cursor-pointer shrink-0">
                                         <i class="fa-regular fa-copy"></i>
                                     </button>
                                 </li>
@@ -99,7 +99,7 @@ declare(strict_types=1);
                                 <li class="p-2.5 bg-gray-50 rounded-lg border border-gray-100 text-gray-800">
                                     <div class="flex items-start justify-between gap-2">
                                         <span><?php echo htmlspecialchars($desc); ?></span>
-                                        <button onclick="navigator.clipboard.writeText('<?php echo addslashes($desc); ?>'); alert('ডেসক্রিপশন কপি হয়েছে!');" class="text-gray-400 hover:text-blue-600 shrink-0">
+                                        <button type="button" data-copy="<?php echo htmlspecialchars($desc, ENT_QUOTES, 'UTF-8'); ?>" onclick="window.copyGoogleHubText(this)" class="text-gray-400 hover:text-blue-600 shrink-0 cursor-pointer">
                                             <i class="fa-regular fa-copy"></i>
                                         </button>
                                     </div>

@@ -8,7 +8,7 @@ declare(strict_types=1);
 ?>
 <div class="bg-white rounded-2xl p-5 sm:p-6 border border-orange-200/90 shadow-xs relative overflow-hidden">
     <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600"></div>
-    <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div class="space-y-1">
             <div class="flex items-center gap-2 flex-wrap">
                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-orange-50 text-orange-700 border border-orange-200">
@@ -34,7 +34,7 @@ declare(strict_types=1);
     </div>
 
     <!-- FAANG KPIs Row -->
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-5 mt-5 border-t border-slate-100 text-xs">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-5 mt-5 border-t border-slate-100 text-xs">
         <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80">
             <div class="text-slate-500 font-bold mb-0.5">মোট অ্যাড অ্যাকাউন্ট</div>
             <div class="text-xl font-black text-slate-900"><?php echo (int)($kpis['total_accounts'] ?? 1); ?> টি</div>

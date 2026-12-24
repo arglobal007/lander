@@ -250,5 +250,10 @@
   "admin/includes/components/facebook/fb_tab_ai.php",
   "admin/includes/components/facebook/fb_tab_access.php",
   "assets/js/facebook_hub.js",
-  "assets/js/modules/fb_inbox_sync_helper.js"
+  "assets/js/modules/fb_inbox_sync_helper.js",
+  "admin/google_hub.php",
+  "admin/includes/components/google/google_hub_header.php",
+  "admin/includes/components/google/google_campaigns_tab.php",
+  "admin/includes/components/google/google_accounts_tab.php",
+  "admin/includes/components/google/google_spend_tab.php"
 ]
