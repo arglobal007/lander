@@ -145,5 +145,7 @@
   "admin/branch_analytics.php",
   "admin/includes/components/branch/branch_clearance_and_fraud_view.php",
   "includes/services/branch_analytics_service.php",
-  "includes/services/branch_fraud_radar.php"
+  "includes/services/branch_fraud_radar.php",
+  "admin/rto_radar.php",
+  "admin/includes/components/rto_advance_modal.php"
 ]
