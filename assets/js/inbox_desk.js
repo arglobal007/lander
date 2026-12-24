@@ -6,7 +6,7 @@
  * @version 3.376.0
  */
 
-const InboxDesk = {
+var InboxDesk = {
     activeConvId: null,
     activeStatus: 'open',
     activeChannel: 'all',
@@ -16,6 +16,7 @@ const InboxDesk = {
     isSyncing: false,
 
     init() {
+        if (this.pollTimer) { clearInterval(this.pollTimer); this.pollTimer = null; }
         this.bindEvents();
         if (window.PRELOADED_INBOX_DATA && Array.isArray(window.PRELOADED_INBOX_DATA.conversations) && window.PRELOADED_INBOX_DATA.conversations.length > 0) {
             const list = window.PRELOADED_INBOX_DATA.conversations;
@@ -208,4 +209,8 @@ const InboxDesk = {
 };
 
 window.InboxDesk = InboxDesk;
-document.addEventListener('DOMContentLoaded', () => InboxDesk.init());
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => InboxDesk.init());
+} else {
+    InboxDesk.init();
+}
