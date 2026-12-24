@@ -14,7 +14,7 @@ $pageTitle = 'কুরিয়ার লেজার ও সিওডি হি�
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<div class="space-y-5">
+<div class="max-w-7xl mx-auto p-4 sm:p-6 pb-20 sm:pb-6 space-y-5">
     <!-- Breadcrumb & Top Bar -->
     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-orange-200/80 shadow-sm">
         <div>

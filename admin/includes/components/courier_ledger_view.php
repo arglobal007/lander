@@ -105,6 +105,7 @@ declare(strict_types=1);
                 <option value="all">সকল স্ট্যাটাস</option>
                 <option value="delivered">ডেলিভার্ড / রিলিজড</option>
                 <option value="in_transit">হাবে ট্রানজিটে</option>
+                <option value="returned">রিটার্ন / বাতিল</option>
             </select>
         </div>
     </div>

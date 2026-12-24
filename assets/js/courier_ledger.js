@@ -4,6 +4,11 @@
  */
 
 let allLedgerOrders = [];
+let currentFilteredOrders = [];
+
+function escHtml(v) {
+    return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
 
 document.addEventListener('DOMContentLoaded', () => {
     loadLedgerData();
@@ -33,9 +38,10 @@ async function loadLedgerData() {
         allLedgerOrders = d.orders || [];
         filterLedgerTable();
     } catch (e) {
-        document.getElementById('ledgerTableBody').innerHTML = `
-            <tr><td colspan="8" class="p-6 text-center text-rose-500 font-semibold">❌ ${e.message}</td></tr>
-        `;
+        const tbody = document.getElementById('ledgerTableBody');
+        const mob = document.getElementById('ledgerMobileCards');
+        if (tbody) tbody.innerHTML = `<tr><td colspan="8" class="p-6 text-center text-rose-500 font-semibold">❌ ${escHtml(e.message)}</td></tr>`;
+        if (mob) mob.innerHTML = `<div class="p-6 text-center text-xs text-rose-500 font-semibold">❌ ${escHtml(e.message)}</div>`;
     }
 }
 
@@ -46,8 +52,10 @@ function filterLedgerTable() {
 
     const filtered = allLedgerOrders.filter(o => {
         if (prov !== 'all' && o.courier_provider !== prov) return false;
+        const isRet = ['cancelled', 'return', 'returned'].includes(o.courier_status);
         if (status === 'delivered' && o.courier_status !== 'delivered') return false;
-        if (status === 'in_transit' && o.courier_status === 'delivered') return false;
+        if (status === 'returned' && !isRet) return false;
+        if (status === 'in_transit' && (o.courier_status === 'delivered' || isRet)) return false;
 
         if (q) {
             const hay = `${o.order_number} ${o.customer_name} ${o.customer_phone} ${o.consignment_id} ${o.tracking_code}`.toLowerCase();
@@ -56,6 +64,7 @@ function filterLedgerTable() {
         return true;
     });
 
+    currentFilteredOrders = filtered;
     document.getElementById('ledgerCountBadge').textContent = filtered.length;
     renderLedgerTable(filtered);
 }
@@ -81,9 +90,9 @@ function renderLedgerTable(orders, mobileLimit = 60) {
             return `<div class="p-3 rounded-xl border border-orange-100 bg-orange-50/20 space-y-1.5 text-xs">
                 <div class="flex items-start justify-between gap-2">
                     <div class="min-w-0">
-                        <div class="font-bold text-slate-900">${o.order_number} <span class="text-[10px] font-normal text-slate-400">${dt}</span></div>
-                        <div class="text-[11px] font-semibold text-slate-700 truncate">${o.customer_name} • <span class="font-mono text-slate-500">${o.customer_phone}</span></div>
-                        <div class="text-[10px] font-mono text-orange-700 font-bold">${o.consignment_id || '-'}</div>
+                        <div class="font-bold text-slate-900">${escHtml(o.order_number)} <span class="text-[10px] font-normal text-slate-400">${escHtml(dt)}</span></div>
+                        <div class="text-[11px] font-semibold text-slate-700 truncate">${escHtml(o.customer_name)} • <span class="font-mono text-slate-500">${escHtml(o.customer_phone)}</span></div>
+                        <div class="text-[10px] font-mono text-orange-700 font-bold">${escHtml(o.consignment_id || '-')}</div>
                     </div>
                     <div class="text-right shrink-0 space-y-1">
                         <div>${stBadge}</div>
@@ -98,7 +107,7 @@ function renderLedgerTable(orders, mobileLimit = 60) {
             </div>`;
         }).join('');
         if (orders.length > mobileLimit) {
-            html += `<button type="button" onclick="renderLedgerTable(allLedgerOrders, ${mobileLimit + 100})" class="w-full py-2 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200 text-xs font-bold cursor-pointer">আরও দেখুন (${orders.length - mobileLimit}টি বাকি)</button>`;
+            html += `<button type="button" onclick="renderLedgerTable(currentFilteredOrders, ${mobileLimit + 100})" class="w-full py-2 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200 text-xs font-bold cursor-pointer">আরও দেখুন (${orders.length - mobileLimit}টি বাকি)</button>`;
         }
         mob.innerHTML = html;
     }
@@ -121,16 +130,16 @@ function renderLedgerTable(orders, mobileLimit = 60) {
         return `
             <tr class="hover:bg-orange-50/30 transition">
                 <td class="px-1.5 py-2 whitespace-nowrap">
-                    <div class="font-bold text-gray-900">${o.order_number}</div>
-                    <div class="text-[10px] text-gray-400">${dateStr}</div>
+                    <div class="font-bold text-gray-900">${escHtml(o.order_number)}</div>
+                    <div class="text-[10px] text-gray-400">${escHtml(dateStr)}</div>
                 </td>
                 <td class="px-1.5 py-2">
-                    <div class="font-semibold text-gray-800 truncate" style="max-width:85px;">${o.customer_name}</div>
-                    <div class="text-[10px] font-mono text-gray-500">${o.customer_phone}</div>
+                    <div class="font-semibold text-gray-800 truncate" style="max-width:85px;">${escHtml(o.customer_name)}</div>
+                    <div class="text-[10px] font-mono text-gray-500">${escHtml(o.customer_phone)}</div>
                 </td>
                 <td class="px-1.5 py-2 whitespace-nowrap">
-                    <div class="flex items-center gap-1">${provBadge} <span class="font-mono font-bold text-gray-800">${o.consignment_id || '-'}</span></div>
-                    ${o.tracking_code && o.tracking_code !== o.consignment_id ? `<div class="text-[10px] font-mono text-gray-400">${o.tracking_code}</div>` : ''}
+                    <div class="flex items-center gap-1">${provBadge} <span class="font-mono font-bold text-gray-800">${escHtml(o.consignment_id || '-')}</span></div>
+                    ${o.tracking_code && o.tracking_code !== o.consignment_id ? `<div class="text-[10px] font-mono text-gray-400">${escHtml(o.tracking_code)}</div>` : ''}
                 </td>
                 <td class="px-1.5 py-2 text-right font-mono font-bold text-gray-900 whitespace-nowrap">৳${Number(o.cod_amount).toFixed(0)}</td>
                 <td class="px-1.5 py-2 text-right font-mono text-rose-600 whitespace-nowrap">-৳${Number(o.estimated_fee).toFixed(0)}</td>

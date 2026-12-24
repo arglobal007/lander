@@ -28,16 +28,23 @@ try {
 
     switch ($action) {
         case 'get_ledger':
-            // 1. Fetch live balances from APIs
-            $sfRes = SteadfastCourier::get_balance();
-            $sfBalance = (float)($sfRes['current_balance'] ?? 0);
-
-            $ptRes = PathaoCourier::get_stores();
-            $ptStores = $ptRes['data']['data'] ?? ($ptRes['data'] ?? []);
+            $tenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
+            $sfBalance = 0.0;
+            $ptStores = [];
+            CourierHelper::set_tenant_override($tenantId);
+            try {
+                if ($tenantId === 6) {
+                    $sfRes = SteadfastCourier::get_balance();
+                    $sfBalance = (float)($sfRes['current_balance'] ?? 0);
+                }
+                $ptRes = PathaoCourier::get_stores();
+                $ptStores = $ptRes['data']['data'] ?? ($ptRes['data'] ?? []);
+            } finally {
+                CourierHelper::set_tenant_override(null);
+            }
             $ptActive = !empty($ptStores);
 
             // 2. Query orders table for courier dispatched orders
-            $tenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
             if ($tenantId === 1) {
                 $tenantClause = " AND (tenant_id = 1 OR tenant_id IS NULL OR tenant_id = 0)";
             } else {
