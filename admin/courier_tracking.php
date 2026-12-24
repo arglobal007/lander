@@ -14,16 +14,16 @@ $pageTitle = 'লাইভ কুরিয়ার ট্র্যাকিং র
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<div class="p-4 sm:p-6 lg:p-8 space-y-6 max-w-7xl mx-auto">
+<div class="p-4 sm:p-6 lg:p-8 pb-20 sm:pb-8 space-y-6 max-w-7xl mx-auto">
     <!-- Breadcrumb & Top Bar -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-gray-200">
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-gray-200">
         <div>
             <div class="flex items-center gap-2 text-xs font-semibold text-orange-600 uppercase tracking-wider">
                 <i class="fa-solid fa-radar"></i> Live Tracking Engine
             </div>
-            <h1 class="text-2xl font-bold text-gray-900 mt-1 flex items-center gap-2">
+            <h1 class="text-xl sm:text-2xl font-bold text-gray-900 mt-1 flex flex-wrap items-center gap-2">
                 <span>লাইভ ট্র্যাকিং রাডার</span>
-                <span class="text-xs bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full font-medium flex items-center gap-1.5">
+                <span class="text-xs bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0">
                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> লাইভ সিঙ্ক
                 </span>
             </h1>
@@ -32,14 +32,14 @@ require_once __DIR__ . '/includes/header.php';
             </p>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
-            <a href="courier_hub.php" class="px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs font-semibold text-gray-700 hover:bg-gray-50 transition shadow-sm flex items-center gap-1.5">
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <a href="courier_hub.php" class="px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs font-semibold text-gray-700 hover:bg-gray-50 transition shadow-sm flex items-center gap-1.5 whitespace-nowrap shrink-0">
                 <i class="fa-solid fa-list-check"></i> কুরিয়ার হাব
             </a>
-            <a href="courier_entry.php" class="px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs font-semibold text-gray-700 hover:bg-gray-50 transition shadow-sm flex items-center gap-1.5">
+            <a href="courier_entry.php" class="px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs font-semibold text-gray-700 hover:bg-gray-50 transition shadow-sm flex items-center gap-1.5 whitespace-nowrap shrink-0">
                 <i class="fa-solid fa-plus-circle"></i> পার্সেল এন্ট্রি
             </a>
-            <a href="courier_merchant.php" class="px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs font-semibold text-gray-700 hover:bg-gray-50 transition shadow-sm flex items-center gap-1.5">
+            <a href="courier_merchant.php" class="px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs font-semibold text-gray-700 hover:bg-gray-50 transition shadow-sm flex items-center gap-1.5 whitespace-nowrap shrink-0">
                 <i class="fa-solid fa-store"></i> মার্চেন্ট প্যানেল
             </a>
         </div>

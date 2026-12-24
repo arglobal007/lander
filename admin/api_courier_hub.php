@@ -198,16 +198,19 @@ try {
             $cid = $localOrder['consignment_id'] ?? $query;
             if ($provider === 'auto' && !empty($localOrder['courier_provider'])) $provider = strtolower((string)$localOrder['courier_provider']);
             $trackResult = null;
-            if ($provider === 'steadfast' || $provider === 'auto') {
-                $sf = SteadfastCourier::get_status_by_cid($cid);
-                if (empty($sf['delivery_status']) || $sf['delivery_status'] === 'error') $sf = SteadfastCourier::get_status_by_tracking_code($cid);
-                if (empty($sf['delivery_status']) || $sf['delivery_status'] === 'error') $sf = SteadfastCourier::get_status_by_invoice($cid);
-                if (!empty($sf['delivery_status']) && $sf['delivery_status'] !== 'error') $trackResult = ['provider' => 'Steadfast', 'data' => $sf, 'status' => $sf['delivery_status']];
-            }
-            if (!$trackResult && ($provider === 'pathao' || $provider === 'auto')) {
-                $pt = PathaoCourier::get_order_status($cid);
-                if (!empty($pt['data']['order_status'])) $trackResult = ['provider' => 'Pathao', 'data' => $pt['data'], 'status' => $pt['data']['order_status']];
-            }
+            CourierHelper::set_tenant_override($activeTenantId);
+            try {
+                if ($provider === 'steadfast' || ($provider === 'auto' && $activeTenantId === 6)) {
+                    $sf = SteadfastCourier::get_status_by_cid($cid);
+                    if (empty($sf['delivery_status']) || $sf['delivery_status'] === 'error') $sf = SteadfastCourier::get_status_by_tracking_code($cid);
+                    if (empty($sf['delivery_status']) || $sf['delivery_status'] === 'error') $sf = SteadfastCourier::get_status_by_invoice($cid);
+                    if (!empty($sf['delivery_status']) && $sf['delivery_status'] !== 'error') $trackResult = ['provider' => 'Steadfast', 'data' => $sf, 'status' => $sf['delivery_status']];
+                }
+                if (!$trackResult && ($provider === 'pathao' || $provider === 'auto')) {
+                    $pt = PathaoCourier::get_order_status($cid);
+                    if (!empty($pt['data']['order_status'])) $trackResult = ['provider' => 'Pathao', 'data' => $pt['data'], 'status' => $pt['data']['order_status']];
+                }
+            } finally { CourierHelper::set_tenant_override(null); }
             if (!$trackResult) throw new RuntimeException("কুরিয়ার সার্ভারে '{$query}'-এর কোনো লাইভ ট্র্যাকিং তথ্য পাওয়া যায়নি।");
             echo json_encode(['success' => true, 'tracking' => $trackResult, 'local_order' => $localOrder]);
             break;

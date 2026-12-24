@@ -9,19 +9,27 @@ declare(strict_types=1);
 ?>
 
 <?php
-$isTrackPathaoOnly = ((function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1) !== 6);
+$trackTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
+$isTrackPathaoOnly = ($trackTenantId !== 6);
+$quickTrackSamples = [];
+try {
+    $tDb = baby_katha_db();
+    $tSql = $trackTenantId > 1 ? "tenant_id = {$trackTenantId}" : "(tenant_id = 1 OR tenant_id IS NULL OR tenant_id = 0)";
+    $qStmt = $tDb->query("SELECT order_number, consignment_id, courier_provider FROM orders WHERE deleted_at IS NULL AND {$tSql} AND consignment_id IS NOT NULL AND consignment_id != '' ORDER BY id DESC LIMIT 2");
+    $quickTrackSamples = $qStmt ? ($qStmt->fetchAll(PDO::FETCH_ASSOC) ?: []) : [];
+} catch (Throwable $e) {}
 ?>
 <!-- Search Radar Card -->
-<div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 space-y-4">
+<div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-6 space-y-4">
     <h3 class="text-sm font-bold text-gray-800 uppercase tracking-wider flex items-center gap-2">
         <i class="fa-solid fa-crosshairs text-orange-600"></i> লাইভ ট্র্যাকিং সার্চ
     </h3>
 
-    <form id="trackingSearchForm" onsubmit="handleTrackingSearch(event)" class="grid grid-cols-1 md:grid-cols-4 gap-3">
-        <div class="md:col-span-1">
+    <form id="trackingSearchForm" onsubmit="handleTrackingSearch(event)" class="grid grid-cols-1 lg:grid-cols-4 gap-3">
+        <div class="lg:col-span-1">
             <label for="trackProvider" class="block text-xs font-bold text-gray-700 mb-1">কুরিয়ার নির্বাচন</label>
-            <select id="trackProvider" name="provider" aria-label="কুরিয়ার নির্বাচন" class="w-full text-xs font-semibold border border-gray-300 rounded-lg px-3 py-2.5 bg-white focus:ring-2 focus:ring-orange-500">
-                <option value="auto">🔍 স্বয়ংক্রিয় শনাক্ত (Auto-Detect)</option>
+            <select id="trackProvider" name="provider" aria-label="কুরিয়ার নির্বাচন" class="w-full h-[42px] text-xs font-semibold border border-gray-300 rounded-lg px-3 bg-white focus:ring-2 focus:ring-orange-500">
+                <option value="auto">🔍 অটো-ডিটেক্ট (Auto)</option>
                 <?php if (!$isTrackPathaoOnly): ?>
                 <option value="steadfast">Steadfast Courier</option>
                 <?php endif; ?>
@@ -29,26 +37,33 @@ $isTrackPathaoOnly = ((function_exists('baby_katha_current_tenant_id') ? (int)ba
             </select>
         </div>
 
-        <div class="md:col-span-2">
-            <label for="trackQuery" class="block text-xs font-bold text-gray-700 mb-1">CID, Tracking Code, ইনভয়েস অথবা কাস্টমার ফোন নম্বর *</label>
+        <div class="lg:col-span-2">
+            <label for="trackQuery" class="block text-xs font-bold text-gray-700 mb-1">CID, Tracking Code, ইনভয়েস বা ফোন নম্বর *</label>
             <div class="relative">
-                <input type="text" id="trackQuery" name="track_query" autocomplete="off" aria-label="CID, Tracking Code, ইনভয়েস অথবা কাস্টমার ফোন নম্বর" required placeholder="উদা: 8492048, 1289A0F, MNT-261002-XXXX, বা 017XXXXXXXX" class="w-full text-xs font-mono border border-gray-300 rounded-lg pl-9 pr-3 py-2.5 focus:ring-2 focus:ring-orange-500 focus:outline-none">
-                <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-gray-400 text-xs"></i>
+                <input type="text" id="trackQuery" name="track_query" autocomplete="off" aria-label="CID, Tracking Code, ইনভয়েস অথবা কাস্টমার ফোন নম্বর" required placeholder="Consignment ID, অর্ডার নম্বর বা 017XXXXXXXX" class="w-full h-[42px] text-xs font-mono border border-gray-300 rounded-lg pl-9 pr-3 focus:ring-2 focus:ring-orange-500 focus:outline-none">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-3.5 text-gray-400 text-xs"></i>
             </div>
         </div>
 
-        <div class="md:col-span-1 flex items-end">
-            <button type="submit" id="btnTrackSubmit" class="w-full py-2.5 px-4 bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs rounded-lg shadow-sm transition flex items-center justify-center gap-2">
+        <div class="lg:col-span-1 flex items-end">
+            <button type="submit" id="btnTrackSubmit" class="w-full h-[42px] px-4 bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs rounded-lg shadow-sm transition flex items-center justify-center gap-2 whitespace-nowrap">
                 <i class="fa-solid fa-radar"></i> লাইভ ট্র্যাক করুন
             </button>
         </div>
     </form>
 
+    <div id="trackErrorBanner" class="hidden p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold flex items-center gap-2"></div>
+
     <div class="text-[11px] text-gray-500 flex flex-wrap items-center gap-2">
-        <span>💡 দ্রুত চেক করুন:</span>
-        <button type="button" onclick="setQuickTrack('8492048', '<?= $isTrackPathaoOnly ? 'pathao' : 'steadfast' ?>')" class="font-mono text-orange-600 hover:underline">CID #8492048</button>
-        <span class="text-gray-300">|</span>
-        <button type="button" onclick="setQuickTrack('01700000000', 'auto')" class="font-mono text-orange-600 hover:underline">গ্রাহক ফোন নম্বর</button>
+        <span>💡 সাম্প্রতিক পার্সেল:</span>
+        <?php if (!empty($quickTrackSamples)): foreach ($quickTrackSamples as $idx => $qs): ?>
+            <?php if ($idx > 0): ?><span class="text-gray-300">|</span><?php endif; ?>
+            <button type="button" onclick="setQuickTrack('<?= htmlspecialchars((string)$qs['consignment_id']) ?>', '<?= htmlspecialchars(strtolower((string)($qs['courier_provider'] ?? ($isTrackPathaoOnly ? 'pathao' : 'auto')))) ?>')" class="font-mono text-orange-600 hover:underline whitespace-nowrap">
+                #<?= htmlspecialchars((string)($qs['order_number'] ?: $qs['consignment_id'])) ?> (<?= htmlspecialchars((string)$qs['consignment_id']) ?>)
+            </button>
+        <?php endforeach; else: ?>
+            <span class="text-gray-400">কুরিয়ার সিআইডি বা ফোন নম্বর দিয়ে সার্চ করুন</span>
+        <?php endif; ?>
     </div>
 </div>
 
@@ -60,9 +75,9 @@ $isTrackPathaoOnly = ((function_exists('baby_katha_current_tenant_id') ? (int)ba
             <div class="flex items-center gap-2 text-xs font-semibold text-orange-400 uppercase tracking-wider">
                 <i class="fa-solid fa-satellite-dish"></i> কনসাইনমেন্ট ট্র্যাকিং রিপোর্ট
             </div>
-            <div class="text-2xl font-black mt-1 flex items-center gap-3">
-                <span id="resCidDisplay">CID-XXXX</span>
-                <span id="resProviderBadge" class="text-xs px-2.5 py-0.5 rounded-full font-bold bg-white/20 text-white">Steadfast</span>
+            <div class="text-lg sm:text-2xl font-black mt-1 flex flex-wrap items-center gap-2 sm:gap-3">
+                <span id="resCidDisplay" class="break-all">CID-XXXX</span>
+                <span id="resProviderBadge" class="text-xs px-2.5 py-0.5 rounded-full font-bold bg-white/20 text-white whitespace-nowrap shrink-0">Steadfast</span>
             </div>
             <div class="text-xs text-gray-300 mt-1 flex items-center gap-2">
                 <i class="fa-regular fa-clock"></i> সর্বশেষ সার্ভার আপডেট: <span id="resTimestampDisplay">-</span>

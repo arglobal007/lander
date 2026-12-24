@@ -30,6 +30,8 @@ async function handleTrackingSearch(e) {
     if (!query) return;
 
     const btn = document.getElementById('btnTrackSubmit');
+    const errBanner = document.getElementById('trackErrorBanner');
+    if (errBanner) { errBanner.classList.add('hidden'); errBanner.textContent = ''; }
     const origHtml = btn.innerHTML;
     btn.disabled = true;
     btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> সার্চ হচ্ছে...';
@@ -49,7 +51,13 @@ async function handleTrackingSearch(e) {
         document.getElementById('trackResultPanel').classList.remove('hidden');
         document.getElementById('trackResultPanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     } catch (err) {
-        alert('❌ ' + err.message);
+        if (errBanner) {
+            errBanner.innerHTML = '<i class="fa-solid fa-circle-exclamation shrink-0"></i><span></span>';
+            errBanner.querySelector('span').textContent = err.message;
+            errBanner.classList.remove('hidden');
+        } else {
+            alert('❌ ' + err.message);
+        }
     } finally {
         btn.disabled = false;
         btn.innerHTML = origHtml;
@@ -60,7 +68,7 @@ function renderTrackingReport(tracking, localOrder) {
     activeTrackedLocalOrder = localOrder;
     const data = tracking.data || {};
     const prov = tracking.provider || 'Courier';
-    const status = (tracking.status || '').toLowerCase();
+    const status = (tracking.status || '').toLowerCase().trim().replace(/\s+/g, '_');
 
     // 1. Header Information
     const cid = data.consignment_id || data.cid || (localOrder ? localOrder.consignment_id : '-') || document.getElementById('trackQuery').value;
@@ -73,10 +81,21 @@ function renderTrackingReport(tracking, localOrder) {
     const statusText = document.getElementById('resStatusText');
     const statusMap = {
         'delivered': { label: 'ডেলিভার্ড (সফল)', color: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' },
+        'partial_delivery': { label: 'আংশিক ডেলিভারি', color: 'bg-amber-500/20 text-amber-300 border-amber-500/30' },
+        'assigned_for_delivery': { label: 'ডেলিভারির জন্য বের হয়েছে', color: 'bg-sky-500/20 text-sky-300 border-sky-500/30' },
+        'out_for_delivery': { label: 'ডেলিভারির জন্য বের হয়েছে', color: 'bg-sky-500/20 text-sky-300 border-sky-500/30' },
         'in_transit': { label: 'হাবে ট্রানজিটে রয়েছে', color: 'bg-blue-500/20 text-blue-300 border-blue-500/30' },
+        'at_sorting_hub': { label: 'সর্টিং হাবে রয়েছে', color: 'bg-blue-500/20 text-blue-300 border-blue-500/30' },
+        'received_at_last_mile_hub': { label: 'ডেলিভারি হাবে পৌঁছেছে', color: 'bg-blue-500/20 text-blue-300 border-blue-500/30' },
+        'picked': { label: 'পিকআপ সম্পন্ন', color: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/30' },
+        'pickup_requested': { label: 'পিকআপ অনুরোধ গৃহীত', color: 'bg-amber-500/20 text-amber-300 border-amber-500/30' },
+        'assigned_for_pickup': { label: 'পিকআপ রাইডার নির্ধারিত', color: 'bg-amber-500/20 text-amber-300 border-amber-500/30' },
         'pending': { label: 'বুকিং গৃহীত (পেন্ডিং)', color: 'bg-amber-500/20 text-amber-300 border-amber-500/30' },
         'cancelled': { label: 'অর্ডার বাতিল', color: 'bg-rose-500/20 text-rose-300 border-rose-500/30' },
         'return': { label: 'পার্সেল রিটার্ন', color: 'bg-rose-500/20 text-rose-300 border-rose-500/30' },
+        'returned': { label: 'পার্সেল রিটার্ন', color: 'bg-rose-500/20 text-rose-300 border-rose-500/30' },
+        'delivery_failed': { label: 'ডেলিভারি ব্যর্থ', color: 'bg-rose-500/20 text-rose-300 border-rose-500/30' },
+        'pickup_failed': { label: 'পিকআপ ব্যর্থ', color: 'bg-rose-500/20 text-rose-300 border-rose-500/30' },
         'hold': { label: 'হোল্ড করা হয়েছে', color: 'bg-purple-500/20 text-purple-300 border-purple-500/30' },
     };
     const sInfo = statusMap[status] || { label: status.toUpperCase(), color: 'bg-gray-500/20 text-gray-300 border-gray-500/30' };
@@ -131,21 +150,30 @@ function updateTimelineNodes(status) {
     [1, 2, 3, 4, 5].forEach(i => deactivate('stepNode' + i));
     activate('stepNode1', 'fa-receipt', 'bg-emerald-500');
 
-    if (['picked', 'received', 'in_transit', 'out_for_delivery', 'delivered'].includes(status)) {
+    const pickedSet = ['picked', 'received', 'at_sorting_hub', 'in_transit', 'received_at_last_mile_hub', 'assigned_for_delivery', 'out_for_delivery', 'delivered', 'partial_delivery'];
+    const transitSet = ['at_sorting_hub', 'in_transit', 'received_at_last_mile_hub', 'assigned_for_delivery', 'out_for_delivery', 'delivered', 'partial_delivery'];
+    const outSet = ['assigned_for_delivery', 'out_for_delivery', 'delivered', 'partial_delivery'];
+
+    if (pickedSet.includes(status)) {
         activate('stepNode2', 'fa-box', 'bg-emerald-500');
     }
-    if (['in_transit', 'out_for_delivery', 'delivered'].includes(status)) {
+    if (transitSet.includes(status)) {
         activate('stepNode3', 'fa-truck-fast', 'bg-emerald-500');
     }
-    if (['out_for_delivery', 'delivered'].includes(status)) {
+    if (outSet.includes(status)) {
         activate('stepNode4', 'fa-person-biking', 'bg-emerald-500');
     }
-    if (status === 'delivered') {
+    if (status === 'delivered' || status === 'partial_delivery') {
         activate('stepNode5', 'fa-flag-checkered', 'bg-emerald-500');
-        document.getElementById('stepNode5Label').textContent = 'সফল ডেলিভারি';
-    } else if (['cancelled', 'return'].includes(status)) {
+        document.getElementById('stepNode5Label').textContent = status === 'partial_delivery' ? 'আংশিক ডেলিভারি' : 'সফল ডেলিভারি';
+        document.getElementById('stepNode5Desc').textContent = 'গ্রাহকের হাতে পৌঁছেছে';
+    } else if (['cancelled', 'return', 'returned', 'delivery_failed', 'pickup_failed'].includes(status)) {
         activate('stepNode5', 'fa-triangle-exclamation', 'bg-rose-500');
         document.getElementById('stepNode5Label').textContent = 'রিটার্ন / বাতিল';
+        document.getElementById('stepNode5Desc').textContent = 'পার্সেল ডেলিভারি হয়নি';
+    } else {
+        document.getElementById('stepNode5Label').textContent = 'চূড়ান্ত ফলাফল';
+        document.getElementById('stepNode5Desc').textContent = 'ডেলিভার্ড / ফেরত';
     }
 }
 
