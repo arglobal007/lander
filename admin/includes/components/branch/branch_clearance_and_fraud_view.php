@@ -15,11 +15,11 @@ declare(strict_types=1);
         <h3 class="text-xs sm:text-sm font-black text-slate-900 uppercase flex items-center gap-2">
             <i class="fa-solid fa-calendar-check text-emerald-600"></i> ব্রাঞ্চভিত্তিক আজকের পার্সেল ক্লিয়ারেন্স মনিটর
         </h3>
-        <span class="text-[11px] text-slate-400 font-semibold">তারিখ: <?= date('d M, Y') ?></span>
+        <span class="text-[11px] text-slate-400 font-semibold">তারিখ: <?= (new DateTimeImmutable('now', new DateTimeZone('Asia/Dhaka')))->format('d M, Y') ?></span>
     </div>
 
-    <!-- Mobile Dual-View Cards (block md:hidden) -->
-    <div class="block md:hidden space-y-2.5">
+    <!-- Mobile & Tablet Dual-View Cards (block lg:hidden) -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:hidden gap-2.5">
         <?php foreach ($clearanceRadar as $cr): ?>
             <div class="p-3.5 rounded-xl border border-stone-200 bg-stone-50/50 space-y-2">
                 <div class="flex items-center justify-between">
@@ -49,8 +49,8 @@ declare(strict_types=1);
         <?php endforeach; ?>
     </div>
 
-    <!-- Desktop View (hidden md:block) -->
-    <div class="hidden md:block overflow-x-auto">
+    <!-- Desktop View (hidden lg:block) -->
+    <div class="hidden lg:block overflow-x-auto">
         <table class="w-full text-xs text-left">
             <thead class="bg-stone-50 text-slate-500 font-bold uppercase border-b border-stone-200">
                 <tr>
@@ -92,13 +92,24 @@ declare(strict_types=1);
         </div>
     <?php else: ?>
         <div class="space-y-2">
-            <?php foreach ($fraudAlerts as $fa): ?>
-                <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2">
-                        <i class="fa-solid fa-triangle-exclamation text-rose-600"></i>
-                        <span class="font-bold"><?= htmlspecialchars($fa['message']) ?></span>
+            <?php foreach ($fraudAlerts as $fa):
+                $sevRaw = strtolower(trim((string)($fa['severity'] ?? 'warning')));
+                $sevLabel = ($sevRaw === 'critical' || $sevRaw === 'high') ? 'জরুরি' : 'সতর্কতা';
+                $msgText = (string)($fa['message'] ?? '');
+                $orderSearch = '';
+                if (preg_match('/#([A-Za-z0-9-]+)/', $msgText, $om)) $orderSearch = $om[1];
+            ?>
+                <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <i class="fa-solid fa-triangle-exclamation text-rose-600 shrink-0"></i>
+                        <span class="font-bold"><?= htmlspecialchars($msgText) ?></span>
                     </div>
-                    <span class="text-[10px] px-2 py-0.5 rounded bg-rose-200 text-rose-800 font-extrabold"><?= htmlspecialchars($fa['severity']) ?></span>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <?php if ($orderSearch !== ''): ?>
+                            <a href="orders.php?search=<?= urlencode($orderSearch) ?>" target="_blank" class="text-[10px] px-2 py-0.5 rounded bg-white hover:bg-rose-100 text-rose-800 border border-rose-300 font-bold transition">অর্ডার দেখুন <i class="fa-solid fa-arrow-up-right-from-square text-[9px] ml-0.5"></i></a>
+                        <?php endif; ?>
+                        <span class="text-[10px] px-2 py-0.5 rounded bg-rose-200 text-rose-800 font-extrabold"><?= $sevLabel ?></span>
+                    </div>
                 </div>
             <?php endforeach; ?>
         </div>

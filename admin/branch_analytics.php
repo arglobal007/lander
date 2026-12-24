@@ -24,22 +24,30 @@ if (!empty($_GET['sync_pathao'])) {
     $syncMsg = $syncRes['message'] ?? '';
 }
 
+$dhakaNow = new DateTimeImmutable('now', new DateTimeZone('Asia/Dhaka'));
 $datePreset = trim((string)($_GET['preset'] ?? 'all'));
 $startDate = '';
 $endDate = '';
 
 switch ($datePreset) {
     case 'today':
-        $startDate = date('Y-m-d');
-        $endDate = date('Y-m-d');
+        $startDate = $dhakaNow->format('Y-m-d');
+        $endDate = $startDate;
         break;
     case '7days':
-        $startDate = date('Y-m-d', strtotime('-6 days'));
-        $endDate = date('Y-m-d');
+        $startDate = $dhakaNow->modify('-6 days')->format('Y-m-d');
+        $endDate = $dhakaNow->format('Y-m-d');
         break;
     case 'this_month':
-        $startDate = date('Y-m-01');
-        $endDate = date('Y-m-t');
+        $startDate = $dhakaNow->format('Y-m-01');
+        $endDate = $dhakaNow->format('Y-m-t');
+        break;
+    case 'custom':
+        $startDate = trim((string)($_GET['start_date'] ?? ''));
+        $endDate = trim((string)($_GET['end_date'] ?? ''));
+        if ($startDate === '' && $endDate === '') $datePreset = 'all';
+        elseif ($startDate !== '' && $endDate === '') $endDate = $startDate;
+        elseif ($endDate !== '' && $startDate === '') $startDate = $endDate;
         break;
     default:
         $datePreset = 'all';
@@ -70,7 +78,7 @@ require_once __DIR__ . '/includes/header.php';
                 <i class="fa-solid fa-code-branch text-orange-500"></i>
                 <span>মাল্টি-ব্রাঞ্চ লাভ-লস ও অ্যান্টি-ফ্রড কমান্ড সেন্টার</span>
             </h1>
-            <p class="text-xs md:text-sm text-slate-500 mt-0.5">যশোর ও ঢাকা ব্রাঞ্চের পৃথক পারফরম্যান্স, লাভ-লস, ডেলিভারি কোয়ালিটি ও লিকেজ ওয়াচডগ।</p>
+            <p class="text-xs md:text-sm text-slate-500 mt-0.5">সকল ব্রাঞ্চের পৃথক পারফরম্যান্স, লাভ-লস, ডেলিভারি কোয়ালিটি ও লিকেজ ওয়াচডগ।</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
             <a href="courier_hub.php" class="px-3.5 py-2 rounded-xl border border-orange-200 bg-orange-50/60 hover:bg-orange-100 text-orange-800 text-xs font-bold transition">
@@ -97,25 +105,34 @@ require_once __DIR__ . '/includes/header.php';
             <a href="branch_analytics.php?preset=7days" class="px-3 py-1.5 rounded-lg <?= $datePreset === '7days' ? 'bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow-xs' : 'bg-stone-100 text-slate-700 hover:bg-stone-200' ?>">বিগত ৭ দিন</a>
             <a href="branch_analytics.php?preset=this_month" class="px-3 py-1.5 rounded-lg <?= $datePreset === 'this_month' ? 'bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow-xs' : 'bg-stone-100 text-slate-700 hover:bg-stone-200' ?>">এই মাস</a>
         </div>
+        <form method="GET" class="flex flex-wrap items-center gap-1.5 text-[11px]">
+            <input type="hidden" name="preset" value="custom">
+            <input type="date" name="start_date" value="<?= htmlspecialchars($startDate) ?>" aria-label="শুরুর তারিখ" class="rounded-lg border border-stone-200 px-2 py-1 font-bold text-slate-700 focus:border-orange-500 focus:outline-none">
+            <span class="text-slate-400">–</span>
+            <input type="date" name="end_date" value="<?= htmlspecialchars($endDate) ?>" aria-label="শেষ তারিখ" class="rounded-lg border border-stone-200 px-2 py-1 font-bold text-slate-700 focus:border-orange-500 focus:outline-none">
+            <button type="submit" class="px-2.5 py-1 rounded-lg bg-orange-600 hover:bg-orange-700 text-white font-bold cursor-pointer">দেখুন</button>
+        </form>
         <span class="text-slate-500 font-medium text-[11px]">
             রেঞ্জ: <span class="font-bold text-slate-800"><?= $startDate ? "$startDate হতে $endDate" : 'সকল রেকর্ড' ?></span>
         </span>
     </div>
 
     <!-- Side-by-Side Branch Comparison Grid -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <?php foreach ($branchComparisons as $idx => $bc): 
             $b = $bc['branch'];
             $m = $bc['metrics'];
             $isJashore = stripos($b['branch_code'], 'jashore') !== false;
             $accentColor = $isJashore ? 'border-amber-400/80' : 'border-stone-400/80';
             $badgeColor = $isJashore ? 'bg-amber-100 text-amber-800 border border-amber-200' : 'bg-stone-100 text-stone-800 border border-stone-200';
+            $rawCode = (string)($b['branch_code'] ?? '');
+            $friendlyCode = str_starts_with($rawCode, 'store_') ? ('PATHAO #' . substr($rawCode, 6)) : strtoupper($rawCode);
         ?>
         <div class="bg-white rounded-2xl border-2 <?= $accentColor ?> shadow-sm overflow-hidden flex flex-col justify-between">
             <div class="p-4 sm:p-5 border-b border-stone-100 bg-stone-50/50 flex flex-wrap items-start justify-between gap-3">
                 <div class="min-w-0 flex-1">
                     <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider <?= $badgeColor ?>">
-                        <?= htmlspecialchars($b['branch_code']) ?>
+                        <?= htmlspecialchars($friendlyCode) ?>
                     </span>
                     <h2 class="text-base sm:text-lg font-black text-slate-900 mt-1 flex items-center gap-1.5 leading-snug break-words">
                         <i class="fa-solid fa-store text-sm text-amber-600 shrink-0"></i>
@@ -125,11 +142,11 @@ require_once __DIR__ . '/includes/header.php';
                 </div>
                 <div class="text-right shrink-0">
                     <span class="text-[10px] font-bold text-slate-400 uppercase">নিট লাভ (P&L)</span>
-                    <div class="text-xl sm:text-2xl font-black <?= ($m['net_profit'] ?? 0) >= 0 ? 'text-emerald-600' : 'text-rose-600' ?>">
+                    <div class="text-lg sm:text-2xl font-black whitespace-nowrap <?= ($m['net_profit'] ?? 0) >= 0 ? 'text-emerald-600' : 'text-rose-600' ?>">
                         ৳<?= number_format((float)($m['net_profit'] ?? 0)) ?>
                     </div>
-                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full <?= ($m['profit_margin'] ?? 0) >= 15 ? 'bg-emerald-100 text-emerald-800' : 'bg-stone-100 text-slate-600' ?>">
-                        মার্জিন: <?= $m['profit_margin'] ?? 0 ?>%
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap <?= ($m['profit_margin'] ?? 0) >= 15 ? 'bg-emerald-100 text-emerald-800' : 'bg-stone-100 text-slate-600' ?>">
+                        মার্জিন: <?= number_format((float)($m['profit_margin'] ?? 0), 1) ?>%
                     </span>
                 </div>
             </div>
@@ -137,21 +154,21 @@ require_once __DIR__ . '/includes/header.php';
             <!-- Financial Breakdown Table -->
             <div class="p-4 sm:p-5 space-y-4">
                 <div class="grid grid-cols-2 2xl:grid-cols-4 gap-2 text-center">
-                    <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-100 min-w-0">
+                    <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-100 min-w-0 overflow-hidden">
                         <span class="text-[10px] font-bold text-slate-400 block uppercase">গ্রস সেলস</span>
-                        <span class="text-sm font-black text-slate-800 whitespace-nowrap">৳<?= number_format((float)($m['gross_revenue'] ?? 0)) ?></span>
+                        <span class="text-xs sm:text-sm font-black text-slate-800 whitespace-nowrap">৳<?= number_format((float)($m['gross_revenue'] ?? 0)) ?></span>
                     </div>
-                    <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-100 min-w-0">
+                    <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-100 min-w-0 overflow-hidden">
                         <span class="text-[10px] font-bold text-slate-400 block uppercase">COGS</span>
-                        <span class="text-sm font-bold text-slate-700 whitespace-nowrap">৳<?= number_format((float)($m['estimated_cogs'] ?? 0)) ?></span>
+                        <span class="text-xs sm:text-sm font-bold text-slate-700 whitespace-nowrap">৳<?= number_format((float)($m['estimated_cogs'] ?? 0)) ?></span>
                     </div>
-                    <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-100 min-w-0">
+                    <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-100 min-w-0 overflow-hidden">
                         <span class="text-[10px] font-bold text-slate-400 block uppercase">ডেলিভারি চার্জ</span>
-                        <span class="text-sm font-bold text-rose-600 whitespace-nowrap">৳<?= number_format((float)($m['delivery_fees'] ?? 0)) ?></span>
+                        <span class="text-xs sm:text-sm font-bold text-rose-600 whitespace-nowrap">৳<?= number_format((float)($m['delivery_fees'] ?? 0)) ?></span>
                     </div>
-                    <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-100 min-w-0">
+                    <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-100 min-w-0 overflow-hidden">
                         <span class="text-[10px] font-bold text-slate-400 block uppercase">রিটার্ন ক্ষতি</span>
-                        <span class="text-sm font-bold text-rose-700 whitespace-nowrap">৳<?= number_format((float)($m['return_loss'] ?? 0)) ?></span>
+                        <span class="text-xs sm:text-sm font-bold text-rose-700 whitespace-nowrap">৳<?= number_format((float)($m['return_loss'] ?? 0)) ?></span>
                     </div>
                 </div>
 

@@ -141,5 +141,7 @@
   "admin/includes/components/partner_monitor_table.php",
   "admin/includes/components/partner_settlements_table.php",
   "includes/components/partner_daily_breakdown_table.php",
-  "includes/components/partner_day_details_modal.php"
+  "includes/components/partner_day_details_modal.php",
+  "admin/branch_analytics.php",
+  "admin/includes/components/branch/branch_clearance_and_fraud_view.php"
 ]
