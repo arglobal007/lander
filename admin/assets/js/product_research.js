@@ -152,14 +152,22 @@
             if (hScore) hScore.value = score;
         },
 
-        openAiCopyModal: function(item) {
+        openAiCopyModal: function(itemOrName, priceArg, catArg) {
             var modal = document.getElementById('aiCopyModal');
             if (!modal) return;
-            currentAiProduct = {
-                name: (typeof item === 'object' ? item.product_name : item) || 'উইনিং প্রোডাক্ট',
-                category: (typeof item === 'object' ? item.category : 'General') || 'General',
-                price: (typeof item === 'object' ? item.target_selling_price : 990) || 990
-            };
+            if (typeof itemOrName === 'object' && itemOrName !== null) {
+                currentAiProduct = {
+                    name: itemOrName.product_name || 'উইনিং প্রোডাক্ট',
+                    category: itemOrName.category || 'General',
+                    price: itemOrName.target_selling_price || 990
+                };
+            } else {
+                currentAiProduct = {
+                    name: itemOrName || 'উইনিং প্রোডাক্ট',
+                    category: catArg || 'General',
+                    price: priceArg || 990
+                };
+            }
             this.regenerateAiCopy();
             modal.classList.remove('hidden');
         },
@@ -209,10 +217,21 @@
             });
         },
 
-        openSourcingModal: function(item) {
+        openSourcingModal: function(item, priceArg) {
             if (window.LanderResearchSourcing) {
-                window.LanderResearchSourcing.openModal(item);
+                window.LanderResearchSourcing.openModal(item, priceArg);
             }
+        },
+        filterVault: function(statusVal) {
+            var cards = document.querySelectorAll('.vault-product-card');
+            var count = 0;
+            cards.forEach(function(c) {
+                var ok = !statusVal || (c.dataset.status || '') === statusVal;
+                c.style.display = ok ? '' : 'none';
+                if (ok) count++;
+            });
+            var lbl = document.getElementById('vaultCountLabel');
+            if (lbl) lbl.textContent = count + ' টি প্রোডাক্ট ট্র্যাকিংয়ে রয়েছে';
         },
 
         closeSourcingModal: function() {

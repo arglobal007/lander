@@ -31,13 +31,13 @@ declare(strict_types=1);
     <!-- Unit Margin Panel -->
     <div id="sim_unit_panel" class="space-y-4">
         <!-- Category Intelligent Preset Picker -->
-    <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200/70 flex items-center justify-between gap-2 text-xs">
-        <div class="flex items-center gap-1.5 text-slate-600 font-semibold text-[11px]">
+    <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-1.5 text-slate-600 font-semibold text-[11px] shrink-0">
             <i class="fa-solid fa-database text-indigo-500"></i>
-            <span><?= lander_t('shop_rto_benchmark', 'Category Historical RTO:', 'শপের অতীত কুরিয়ার ডাটা:') ?></span>
+            <span><?= lander_t('shop_rto_benchmark', 'Category Delivery Rate:', 'ক্যাটাগরি ডেলিভারি %:') ?></span>
         </div>
-        <label for="sim_category_selector" class="sr-only"><?= lander_t('shop_rto_benchmark', 'Category Historical RTO:', 'শপের অতীত কুরিয়ার ডাটা:') ?></label>
-        <select id="sim_category_selector" name="category_preset" aria-label="<?= lander_t('shop_rto_benchmark', 'Category Historical RTO:', 'শপের অতীত কুরিয়ার ডাটা:') ?>" onchange="window.LanderResearch.applyCategoryPreset(this.value)" class="px-2 py-1 bg-white border border-slate-200 rounded-lg font-bold text-slate-800 text-[11px] focus:outline-none focus:ring-1 focus:ring-indigo-500">
+        <label for="sim_category_selector" class="sr-only"><?= lander_t('shop_rto_benchmark', 'Category Delivery Rate:', 'ক্যাটাগরি ডেলিভারি %:') ?></label>
+        <select id="sim_category_selector" name="category_preset" aria-label="<?= lander_t('shop_rto_benchmark', 'Category Delivery Rate:', 'ক্যাটাগরি ডেলিভারি %:') ?>" onchange="window.LanderResearch.applyCategoryPreset(this.value)" class="w-full sm:w-auto max-w-full px-2 py-1.5 bg-white border border-slate-200 rounded-lg font-bold text-slate-800 text-[11px] focus:outline-none focus:ring-1 focus:ring-indigo-500">
             <?php foreach ($categoryBenchmarks as $catKey => $catData): ?>
                 <option value="<?= htmlspecialchars($catKey) ?>" data-rate="<?= (int)$catData['rate'] ?>" data-pkg="<?= (int)$catData['pkg'] ?>" data-cpa="<?= (int)$catData['avg_cpa'] ?>">
                     <?= htmlspecialchars($catData['label']) ?> (<?= (int)$catData['rate'] ?>%)
@@ -77,14 +77,14 @@ declare(strict_types=1);
             <div>
                 <div class="flex justify-between items-center mb-1">
                     <label for="sim_cpa" class="font-bold text-slate-700 text-[11px]"><?= lander_t('lbl_cpa', 'Target CPA', 'অ্যাড খরচ') ?></label>
-                    <input type="number" id="sim_cpa" name="sim_cpa" autocomplete="off" aria-label="<?= lander_t('lbl_cpa', 'Target CPA', 'অ্যাড খরচ') ?>" value="120" oninput="window.LanderResearch.calculateMargin()" class="w-16 px-1.5 py-0.5 text-right font-black font-mono text-slate-800 bg-slate-50 border border-slate-200 rounded-lg">
+                    <input type="number" id="sim_cpa" name="sim_cpa" autocomplete="off" aria-label="<?= lander_t('lbl_cpa', 'Target CPA', 'অ্যাড খরচ') ?>" value="120" oninput="window.LanderResearch.syncSlider('sim_cpa', 'sim_cpa_slider')" class="w-16 px-1.5 py-0.5 text-right font-black font-mono text-slate-800 bg-slate-50 border border-slate-200 rounded-lg">
                 </div>
                 <input type="range" id="sim_cpa_slider" name="sim_cpa_slider" aria-label="টার্গেট CPA রেঞ্জ স্লাইডার" min="30" max="600" step="10" value="120" oninput="window.LanderResearch.syncInput('sim_cpa_slider', 'sim_cpa')" class="w-full accent-orange-500 cursor-pointer">
             </div>
             <div>
                 <div class="flex justify-between items-center mb-1">
                     <label for="sim_del_rate" class="font-bold text-slate-700 text-[11px]"><?= lander_t('lbl_del_rate', 'Delivery Rate', 'ডেলিভারি %') ?></label>
-                    <input type="number" id="sim_del_rate" name="sim_del_rate" autocomplete="off" aria-label="<?= lander_t('lbl_del_rate', 'Delivery Rate', 'ডেলিভারি %') ?>" value="85" oninput="window.LanderResearch.calculateMargin()" class="w-14 px-1.5 py-0.5 text-right font-black font-mono text-slate-800 bg-slate-50 border border-slate-200 rounded-lg">
+                    <input type="number" id="sim_del_rate" name="sim_del_rate" autocomplete="off" aria-label="<?= lander_t('lbl_del_rate', 'Delivery Rate', 'ডেলিভারি %') ?>" value="85" oninput="window.LanderResearch.syncSlider('sim_del_rate', 'sim_del_slider')" class="w-14 px-1.5 py-0.5 text-right font-black font-mono text-slate-800 bg-slate-50 border border-slate-200 rounded-lg">
                 </div>
                 <input type="range" id="sim_del_slider" name="sim_del_slider" aria-label="ডেলিভারি হার রেঞ্জ স্লাইডার" min="40" max="98" step="1" value="85" oninput="window.LanderResearch.syncInput('sim_del_slider', 'sim_del_rate')" class="w-full accent-blue-600 cursor-pointer">
             </div>

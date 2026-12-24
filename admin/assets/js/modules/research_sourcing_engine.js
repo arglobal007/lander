@@ -8,13 +8,14 @@
     var currentItem = { name: '', keyword: '', price: 990 };
 
     window.LanderResearchSourcing = {
-        openModal: function(item) {
+        openModal: function(item, priceArg) {
             var modal = document.getElementById('sourcingModal');
             if (!modal) return;
 
-            var name = typeof item === 'object' ? item.product_name : (document.getElementById('researchKeywordInput')?.value || 'উইনিং প্রোডাক্ট');
-            var kw = typeof item === 'object' ? item.keyword : name;
-            var price = typeof item === 'object' ? item.target_selling_price : (parseFloat(document.getElementById('sim_sell_price')?.value) || 990);
+            var isObj = (typeof item === 'object' && item !== null);
+            var name = isObj ? (item.product_name || 'উইনিং প্রোডাক্ট') : (item || document.getElementById('researchKeywordInput')?.value || 'উইনিং প্রোডাক্ট');
+            var kw = isObj ? (item.keyword || name) : name;
+            var price = isObj ? (item.target_selling_price || 990) : (priceArg || parseFloat(document.getElementById('sim_sell_price')?.value) || 990);
 
             currentItem = { name: name, keyword: kw || name, price: price };
 

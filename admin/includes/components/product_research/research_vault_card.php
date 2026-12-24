@@ -7,16 +7,23 @@ declare(strict_types=1);
  */
 ?>
 <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-4">
-    <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
         <div class="flex items-center gap-2">
             <div class="w-8 h-8 rounded-lg bg-orange-50 text-orange-600 flex items-center justify-center font-bold shadow-2xs">
                 <i class="fa-solid fa-vault"></i>
             </div>
             <div>
                 <h2 class="text-sm font-bold text-slate-800"><?= lander_t('vault_title', 'Saved Winner Vault', 'উইনার প্রজেক্ট ভল্ট') ?></h2>
-                <p class="text-[11px] text-slate-400"><?= count($researches) ?> <?= lander_t('vault_count_sub', 'products researched and tracked', 'টি প্রোডাক্ট ট্র্যাকিংয়ে রয়েছে') ?></p>
+                <p class="text-[11px] text-slate-400" id="vaultCountLabel"><?= count($researches) ?> <?= lander_t('vault_count_sub', 'products researched and tracked', 'টি প্রোডাক্ট ট্র্যাকিংয়ে রয়েছে') ?></p>
             </div>
         </div>
+        <select id="vaultStatusFilter" aria-label="স্ট্যাটাস ফিল্টার" onchange="window.LanderResearch.filterVault(this.value)" class="text-xs font-bold border border-slate-200 rounded-xl px-2.5 py-1.5 bg-slate-50 text-slate-700 focus:outline-none focus:border-orange-500">
+            <option value="">সকল স্ট্যাটাস</option>
+            <option value="validated">Validated</option>
+            <option value="testing">Testing</option>
+            <option value="scaling">Scaling</option>
+            <option value="idea">Idea</option>
+        </select>
     </div>
 
     <!-- Vault Products List -->
@@ -37,7 +44,7 @@ declare(strict_types=1);
                         default     => 'bg-slate-100 text-slate-700 border-slate-300',
                     };
                 ?>
-                <div class="p-4 bg-slate-50/70 hover:bg-slate-50 border border-slate-200 rounded-xl transition shadow-2xs space-y-3">
+                <div class="vault-product-card p-4 bg-slate-50/70 hover:bg-slate-50 border border-slate-200 rounded-xl transition shadow-2xs space-y-3" data-status="<?= htmlspecialchars(strtolower((string)$r['status'])) ?>">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div>
                             <div class="flex items-center gap-2 flex-wrap">

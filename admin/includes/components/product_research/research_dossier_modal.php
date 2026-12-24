@@ -6,8 +6,8 @@ declare(strict_types=1);
  * Sub-Component for Winning Product Research Radar (Rule 3 Compliant: < 150 lines)
  */
 ?>
-<div id="researchDossierModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
-    <div class="bg-white rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[92vh] flex flex-col">
+<div id="researchDossierModal" onclick="if(event.target===this) window.LanderResearchDossier.closeDossierModal();" class="fixed inset-0 z-[9999] bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 hidden">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-4 sm:p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[90vh] flex flex-col overflow-hidden">
         <!-- Modal Header -->
         <div class="flex items-center justify-between border-b border-slate-100 pb-3 shrink-0">
             <div class="flex items-center gap-2.5">
@@ -28,7 +28,7 @@ declare(strict_types=1);
         </div>
 
         <!-- Scrollable Dossier Content -->
-        <div class="flex-1 overflow-y-auto space-y-4 text-xs pr-1">
+        <div class="flex-1 min-w-0 overflow-y-auto space-y-4 text-xs pr-1">
             <!-- 1. Market Demand & Seasonality Card -->
             <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200/80 space-y-2.5">
                 <h4 class="font-bold text-slate-900 flex items-center gap-1.5 text-xs">
@@ -64,8 +64,8 @@ declare(strict_types=1);
                     </h4>
                     <span id="dossier_wholesale_range" class="text-[10px] font-bold text-emerald-800 bg-white px-2 py-0.5 rounded border border-emerald-200">পাইকারি: ৳৬৫–৳৮৫</span>
                 </div>
-                <div class="overflow-x-auto bg-white rounded-lg border border-emerald-100">
-                    <table class="w-full text-left text-[11px]">
+                <div class="w-full overflow-x-auto bg-white rounded-lg border border-emerald-100">
+                    <table class="w-full min-w-[380px] text-left text-[11px]">
                         <thead class="bg-slate-50 text-slate-500 font-semibold border-b border-slate-100">
                             <tr>
                                 <th class="p-2">অফার / কম্বো</th>

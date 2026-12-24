@@ -7,9 +7,9 @@ declare(strict_types=1);
  * Clean Theme Harmony (Matches Admin Panel White & Orange Brand Palette)
  */
 ?>
-<div class="bg-white rounded-2xl p-5 sm:p-6 text-slate-800 shadow-xs border border-slate-200">
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
+<div class="bg-white rounded-2xl p-4 sm:p-6 text-slate-800 shadow-xs border border-slate-200 pb-6">
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="min-w-0">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-50 text-orange-700 text-xs font-bold mb-2 border border-orange-200/80">
                 <i class="fa-solid fa-radar text-orange-600"></i>
                 <span><?= lander_t('radar_badge', 'Live Ad Intelligence & Winning Hunter', 'রিয়েল-টাইম অ্যাড স্পাই ও উইনিং হান্টার') ?></span>
@@ -17,8 +17,8 @@ declare(strict_types=1);
             <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight"><?= lander_t('research_title', 'Winning Product Research Radar', 'উইনিং প্রোডাক্ট রিসার্চ রাডার') ?></h1>
             <p class="text-xs sm:text-sm text-slate-500 mt-1"><?= lander_t('research_sub', 'Analyze competitor ads in Bangladesh, calculate RTO delivery risk, and find high-margin winning products.', 'ফেসবুকে প্রতিযোগী বিজ্ঞাপন ট্র্যাক করুন, কুরিয়ার রিটার্ন ক্ষতি হিসাব করুন এবং হাই-মার্জিন উইনার খুঁজুন।') ?></p>
         </div>
-        <div class="flex items-center gap-2">
-            <button type="button" onclick="window.LanderResearch.openSaveModal()" class="px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs shadow-xs transition flex items-center gap-2 cursor-pointer">
+        <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="window.LanderResearch.openSaveModal()" class="px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs shadow-xs transition flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0">
                 <i class="fa-solid fa-bookmark text-amber-200"></i>
                 <span><?= lander_t('btn_save_winner', 'Save Researched Product', 'উইনার সেভ করুন') ?></span>
             </button>
