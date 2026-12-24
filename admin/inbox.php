@@ -35,20 +35,20 @@ $pageTitle = 'Omni Inbox (সব ইনবক্স এক জায়গায়) |
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<style>@media (min-width: 1024px) { .inbox-side-col { width: 216px !important; } }</style>
-<div class="p-4 sm:p-6 max-w-[1600px] mx-auto">
-    <!-- Header Banner -->
-    <div class="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+<style>@media (min-width: 1024px) { .inbox-side-col { width: 224px !important; } }</style>
+<div class="p-2.5 sm:p-6 max-w-[1600px] mx-auto">
+    <!-- Header Banner (Compact on mobile; hidden while chatting on <lg) -->
+    <div id="inboxPageBanner" class="mb-3 sm:mb-4 flex lg:flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3">
         <div>
-            <div class="flex items-center gap-2 mb-1">
-                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
+            <div class="flex items-center gap-2 mb-0.5 sm:mb-1">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
                     <i class="fa-solid fa-satellite-dish animate-pulse"></i> LIVE OMNICHANNEL RADAR
                 </span>
-                <span class="text-xs text-slate-400">• ৫টি চ্যানেল এক স্ক্রিনে</span>
+                <span class="text-[11px] sm:text-xs text-slate-400">• ৫টি চ্যানেল</span>
             </div>
-            <h1 class="text-xl sm:text-2xl font-black text-slate-900 flex items-center gap-2">
+            <h1 class="text-base sm:text-2xl font-black text-slate-900 flex items-center gap-2">
                 <i class="fa-solid fa-comments text-emerald-600"></i>
-                <span>অমনি-চ্যানেল সোশ্যাল ইনবক্স ও এআই সেলস ডেস্ক</span>
+                <span>সোশ্যাল ইনবক্স ও এআই সেলস ডেস্ক</span>
             </h1>
         </div>
         <div class="flex items-center gap-2">
@@ -64,64 +64,73 @@ require_once __DIR__ . '/includes/header.php';
         </div>
     </div>
 
-    <!-- 3-Column Inbox Grid -->
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col lg:flex-row min-h-[600px] lg:h-[780px]">
-        
+    <!-- 3-Column Inbox Grid (App-like Tabbed Workspace on Phone/Tablet, 3-Col on Desktop) -->
+    <div id="inboxWorkspace" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col lg:flex-row h-[calc(100dvh-146px)] sm:h-[calc(100dvh-160px)] lg:h-[780px] min-h-[500px]">
+        <!-- Mobile & Tablet 3-Pane Switcher -->
+        <div class="lg:hidden grid grid-cols-3 gap-1 p-1.5 bg-slate-100 border-b border-slate-200 shrink-0 text-[11px] font-bold">
+            <button type="button" id="mobTabList" onclick="InboxDesk.setMobileView('list')" class="py-1.5 px-2 rounded-xl bg-white text-slate-900 shadow-xs flex items-center justify-center gap-1 cursor-pointer">
+                <i class="fa-solid fa-list text-emerald-600"></i> <span>চ্যাট লিস্ট</span>
+            </button>
+            <button type="button" id="mobTabChat" onclick="InboxDesk.setMobileView('chat')" class="py-1.5 px-2 rounded-xl text-slate-600 flex items-center justify-center gap-1 cursor-pointer">
+                <i class="fa-solid fa-comments text-blue-500"></i> <span>মেসেজ</span>
+            </button>
+            <button type="button" id="mobTabDossier" onclick="InboxDesk.setMobileView('dossier')" class="py-1.5 px-2 rounded-xl text-slate-600 flex items-center justify-center gap-1 cursor-pointer">
+                <i class="fa-solid fa-address-card text-purple-600"></i> <span>৩৬০° / AI</span>
+            </button>
+        </div>
+
         <!-- Col 1: Conversations List & Triage Bar Component -->
         <?php require __DIR__ . '/includes/components/inbox/inbox_conversation_sidebar.php'; ?>
 
 
         <!-- Col 2: Active Chat View (Flex-1) -->
-        <div class="flex-1 min-w-0 overflow-hidden flex flex-col bg-slate-100/50">
-            <!-- Active Conversation Top Bar -->
-            <div id="inboxActiveHeader" class="p-3.5 bg-white border-b border-slate-200 flex items-center justify-between min-h-[64px]">
+        <div id="inboxColChat" class="hidden lg:flex flex-1 min-w-0 min-h-0 overflow-hidden flex-col bg-slate-100/50">
+            <!-- Active Conversation Top Bar (Sticky inside Col 2) -->
+            <div id="inboxActiveHeader" class="p-2.5 sm:p-3.5 bg-white border-b border-slate-200 flex items-center justify-between min-h-[56px] shrink-0">
                 <div class="text-xs text-slate-400">কোনো চ্যাট সিলেক্ট করা হয়নি</div>
             </div>
 
             <!-- Message Stream -->
-            <div id="inboxMessageStream" class="flex-1 overflow-y-auto p-4 space-y-3">
+            <div id="inboxMessageStream" class="flex-1 min-h-0 overflow-y-auto p-3 sm:p-4 space-y-3">
                 <div class="p-8 text-center text-slate-400 text-xs">চ্যাট সিলেক্ট করুন</div>
             </div>
 
             <!-- Composer Area with Optional Saved Replies Popover -->
-            <div class="relative bg-white border-t border-slate-200" x-data="{ quickOpen: false }" @click.away="quickOpen = false" @keydown.escape.window="quickOpen = false">
-                <!-- Optional Saved Replies & Test Tools Popover (Hidden by default) -->
-                <div x-show="quickOpen" x-cloak x-transition class="absolute bottom-full left-3 right-3 mb-2 p-3 bg-white rounded-2xl border border-slate-200 shadow-xl z-20 space-y-2.5 text-xs">
+            <div class="relative bg-white border-t border-slate-200 shrink-0" x-data="{ quickOpen: false }" @click.away="quickOpen = false" @keydown.escape.window="quickOpen = false">
+                <!-- Optional Saved Replies Popover (Opens upward, click inserts into input for review) -->
+                <div x-show="quickOpen" x-cloak x-transition class="absolute bottom-full left-2 right-2 sm:left-3 sm:right-3 mb-2 p-3 bg-white rounded-2xl border border-slate-200 shadow-2xl z-40 space-y-2 text-xs">
                     <div class="flex items-center justify-between border-b border-slate-100 pb-1.5">
-                        <span class="text-[11px] font-extrabold text-slate-700 flex items-center gap-1.5"><i class="fa-solid fa-bolt text-amber-500"></i> সেভড রিপ্লাই ও অটো-টুলস</span>
-                        <button type="button" @click="quickOpen = false" class="text-slate-400 hover:text-slate-600 text-xs cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+                        <span class="text-[11px] font-extrabold text-slate-700 flex items-center gap-1.5"><i class="fa-solid fa-bolt text-amber-500"></i> সেভড রিপ্লাই (ইনপুটে বসবে)</span>
+                        <button type="button" @click="quickOpen = false" class="text-slate-400 hover:text-slate-600 text-xs cursor-pointer p-1"><i class="fa-solid fa-xmark"></i></button>
                     </div>
                     <div class="flex flex-wrap items-center gap-1.5">
-                        <button type="button" @click="quickOpen = false" onclick="InboxDesk.sendQuick('সাইজ M')" class="px-2.5 py-1.5 bg-slate-50 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 rounded-lg text-slate-700 text-[11px] font-bold cursor-pointer">সাইজ M</button>
-                        <button type="button" @click="quickOpen = false" onclick="InboxDesk.sendQuick('সাইজ L')" class="px-2.5 py-1.5 bg-slate-50 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 rounded-lg text-slate-700 text-[11px] font-bold cursor-pointer">সাইজ L</button>
-                        <button type="button" @click="quickOpen = false" onclick="InboxDesk.sendQuick('ঢাকার ভেতরে ডেলিভারি চার্জ ৭০ টাকা, বাইরে ১৩০ টাকা।')" class="px-2.5 py-1.5 bg-slate-50 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 rounded-lg text-slate-700 text-[11px] font-bold cursor-pointer">🚚 ডেলিভারি চার্জ</button>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-1.5 pt-1.5 border-t border-slate-100">
-                        <button type="button" id="btnSimulateVoice" @click="quickOpen = false" onclick="InboxMultimodal.simulateVoiceNote()" class="px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg font-bold text-[11px] flex items-center gap-1 transition cursor-pointer" title="গ্রাহকের বাংলা ভয়েস মেসেজ টেস্ট করুন">
-                            <i class="fa-solid fa-microphone text-rose-500"></i> <span>ভয়েস টেস্ট</span>
-                        </button>
-                        <button type="button" id="btnSimulatePhoto" @click="quickOpen = false" onclick="InboxMultimodal.simulateCustomerPhoto()" class="px-2.5 py-1 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded-lg font-bold text-[11px] flex items-center gap-1 transition cursor-pointer" title="কাস্টমার প্রোডাক্ট স্ক্রিনশট রিকগনিশন টেস্ট করুন">
-                            <i class="fa-solid fa-camera text-sky-500"></i> <span>ছবি টেস্ট</span>
-                        </button>
+                        <button type="button" @click="quickOpen = false" onclick="InboxDesk.insertQuick('সাইজ M')" class="px-2.5 py-1.5 bg-slate-50 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 rounded-lg text-slate-700 text-[11px] font-bold cursor-pointer">সাইজ M</button>
+                        <button type="button" @click="quickOpen = false" onclick="InboxDesk.insertQuick('সাইজ L')" class="px-2.5 py-1.5 bg-slate-50 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 rounded-lg text-slate-700 text-[11px] font-bold cursor-pointer">সাইজ L</button>
+                        <button type="button" @click="quickOpen = false" onclick="InboxDesk.insertQuick('ঢাকার ভেতরে ডেলিভারি চার্জ ৭০ টাকা, বাইরে ১৩০ টাকা।')" class="px-2.5 py-1.5 bg-slate-50 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 rounded-lg text-slate-700 text-[11px] font-bold cursor-pointer">🚚 ডেলিভারি চার্জ</button>
+                        <button type="button" @click="quickOpen = false" onclick="InboxDesk.insertQuick('অর্ডার কনফার্ম করতে আপনার নাম, সম্পূর্ণ ঠিকানা ও মোবাইল নম্বরটি দিন।')" class="px-2.5 py-1.5 bg-slate-50 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 rounded-lg text-slate-700 text-[11px] font-bold cursor-pointer">📝 ঠিকানা ও ফোন</button>
                     </div>
                 </div>
 
-                <!-- Clean Spacious Message Input Box -->
-                <form id="inboxMsgForm" class="p-2.5 sm:p-3 flex items-center gap-1.5 sm:gap-2">
-                    <button type="button" @click="quickOpen = !quickOpen" :class="quickOpen ? 'bg-amber-100 text-amber-700 border-amber-300' : 'bg-slate-100 hover:bg-slate-200 text-slate-600 border-transparent'" class="w-9 h-9 rounded-xl border text-xs font-bold transition flex items-center justify-center shrink-0 cursor-pointer" title="সেভড রিপ্লাই / কুইক টুলস">
-                        <i class="fa-solid fa-bolt"></i>
-                    </button>
-                    <button type="button" onclick="InboxCheckout.openProductPicker()" class="w-9 h-9 xl:w-auto xl:px-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 shrink-0 cursor-pointer" title="প্রোডাক্ট কার্ড পাঠান বা ইনস্ট্যান্ট অর্ডার নিন">
-                        <i class="fa-solid fa-tags text-emerald-600"></i> <span class="hidden xl:inline">প্রোডাক্ট</span>
-                    </button>
-                    <button type="button" onclick="document.getElementById('inboxMediaUpload').click()" class="w-9 h-9 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-bold transition flex items-center justify-center shrink-0 cursor-pointer" title="ভয়েস বা ছবি আপলোড">
-                        <i class="fa-solid fa-paperclip"></i>
-                    </button>
-                    <label for="inboxMediaUpload" class="sr-only">ভয়েস বা ছবি আপলোড</label>
-                    <input type="file" id="inboxMediaUpload" name="inbox_media_upload" aria-label="ভয়েস বা ছবি আপলোড" accept="audio/*,image/*" class="hidden" onchange="InboxMultimodal.handleFileUpload(this)">
+                <!-- Spacious Multi-line Composer (Full-width textarea on Phone, single row on Tablet/Desktop) -->
+                <form id="inboxMsgForm" class="p-2 sm:p-3 flex flex-wrap sm:flex-nowrap items-end gap-1.5 sm:gap-2">
                     <label for="inboxMsgInput" class="sr-only">মেসেজ লিখুন</label>
-                    <input type="text" id="inboxMsgInput" name="inbox_message" autocomplete="off" aria-label="মেসেজ লিখুন" placeholder="মেসেজ লিখুন... ('.' দিলে AI থামবে)" class="flex-1 min-w-0 px-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                    <button type="submit" class="px-3.5 sm:px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-xs transition active:scale-95 flex items-center gap-1.5 shrink-0 cursor-pointer">
+                    <textarea id="inboxMsgInput" name="inbox_message" rows="1" autocomplete="off" aria-label="মেসেজ লিখুন" placeholder="মেসেজ লিখুন... (Shift+Enter নতুন লাইন)" class="order-1 sm:order-2 w-full sm:w-auto sm:flex-1 min-w-0 px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-none overflow-y-auto min-h-[40px] max-h-[120px] leading-snug"></textarea>
+
+                    <div class="order-2 sm:order-1 flex items-center gap-1.5 shrink-0">
+                        <button type="button" @click="quickOpen = !quickOpen" :class="quickOpen ? 'bg-amber-100 text-amber-700 border-amber-300' : 'bg-slate-100 hover:bg-slate-200 text-slate-600 border-transparent'" class="w-9 h-9 rounded-xl border text-xs font-bold transition flex items-center justify-center shrink-0 cursor-pointer" title="সেভড রিপ্লাই">
+                            <i class="fa-solid fa-bolt"></i>
+                        </button>
+                        <button type="button" onclick="InboxCheckout.openProductPicker()" class="w-9 h-9 xl:w-auto xl:px-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 shrink-0 cursor-pointer" title="প্রোডাক্ট কার্ড পাঠান বা ইনস্ট্যান্ট অর্ডার নিন">
+                            <i class="fa-solid fa-tags text-emerald-600"></i> <span class="hidden xl:inline">প্রোডাক্ট</span>
+                        </button>
+                        <button type="button" onclick="document.getElementById('inboxMediaUpload').click()" class="w-9 h-9 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-bold transition flex items-center justify-center shrink-0 cursor-pointer" title="ছবি বা ভয়েস আপলোড">
+                            <i class="fa-solid fa-paperclip"></i>
+                        </button>
+                        <label for="inboxMediaUpload" class="sr-only">ছবি বা ভয়েস আপলোড</label>
+                        <input type="file" id="inboxMediaUpload" name="inbox_media_upload" aria-label="ছবি বা ভয়েস আপলোড" accept="audio/*,image/*" class="hidden" onchange="InboxMultimodal.handleFileUpload(this)">
+                    </div>
+
+                    <button type="submit" class="order-3 ml-auto sm:ml-0 px-3.5 sm:px-4 h-9 sm:h-[40px] bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-xs transition active:scale-95 flex items-center gap-1.5 shrink-0 cursor-pointer">
                         <span>পাঠান</span> <i class="fa-solid fa-paper-plane text-xs"></i>
                     </button>
                 </form>
@@ -129,7 +138,7 @@ require_once __DIR__ . '/includes/header.php';
         </div>
 
         <!-- Col 3: Customer 360° Dossier & AI Co-Pilot Drawer -->
-        <div class="inbox-side-col w-full lg:w-64 shrink-0 border-l border-slate-200 bg-slate-50/70 p-3 overflow-y-auto">
+        <div id="inboxColDossier" class="inbox-side-col hidden lg:block w-full lg:w-64 shrink-0 border-l border-slate-200 bg-slate-50/70 p-3 pb-20 lg:pb-3 overflow-y-auto min-h-0">
             <!-- Dual Tab Switcher -->
             <div class="pb-3 border-b border-slate-200 mb-3">
                 <div class="flex items-center gap-1 p-1 bg-slate-200/80 rounded-xl text-[11px] font-bold">
@@ -191,6 +200,7 @@ document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
         document.getElementById('modalWhatsAppSettings')?.classList.add('hidden');
         document.getElementById('modalProductPicker')?.classList.add('hidden');
+        document.getElementById('modalSnooze')?.classList.add('hidden');
     }
 });
 </script>

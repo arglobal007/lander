@@ -114,14 +114,23 @@ try {
                     $syncedCount++;
                 }
 
-                $mStmt = $pdo->prepare("SELECT * FROM fb_messages WHERE conversation_id = ? AND created_at > ? ORDER BY id ASC LIMIT 20");
+                $mStmt = $pdo->prepare("SELECT * FROM fb_messages WHERE conversation_id = ? AND created_at > ? ORDER BY created_at ASC, id ASC LIMIT 20");
                 $mStmt->execute([(int)$fbC['id'], $sinceAt]);
                 $msgs = $mStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
                 foreach ($msgs as $m) {
                     $sType = ($m['direction'] === 'inbound') ? 'customer' : (($m['sender_type'] === 'ai') ? 'ai' : 'agent');
-                    $mIns = $pdo->prepare("INSERT INTO inbox_messages (tenant_id, conversation_id, sender_type, sender_name, message_type, message_text, is_read, created_at) 
-                        VALUES (?, ?, ?, ?, 'text', ?, 1, ?)");
-                    $mIns->execute([$tenantId, $inbConvId, $sType, ($sType === 'customer' ? $custName : 'AiPraktor'), $m['body'], $m['created_at']]);
+                    $metaJson = null;
+                    $msgType = 'text';
+                    if (!empty($m['attachments'])) {
+                        $decodedAtts = json_decode((string)$m['attachments'], true);
+                        if (is_array($decodedAtts) && !empty($decodedAtts)) {
+                            $msgType = (string)($decodedAtts[0]['type'] ?? 'file');
+                            $metaJson = json_encode(['attachments' => $decodedAtts], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                        }
+                    }
+                    $mIns = $pdo->prepare("INSERT INTO inbox_messages (tenant_id, conversation_id, sender_type, sender_name, message_type, message_text, metadata_json, is_read, created_at) 
+                        VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)");
+                    $mIns->execute([$tenantId, $inbConvId, $sType, ($sType === 'customer' ? $custName : 'AiPraktor'), $msgType, $m['body'], $metaJson, $m['created_at']]);
                     $newMsgsCount++;
                 }
             }

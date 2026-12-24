@@ -46,10 +46,12 @@ class FacebookSyncService {
                 $convId = (int)$db->lastInsertId();
             }
 
-            foreach ($th['messages'] ?? [] as $m) {
+            foreach (array_reverse($th['messages'] ?? []) as $m) {
                 $mid = $m['mid'] ?? null;
                 $msgBody = $m['message'] ?? '';
-                if (empty($msgBody)) continue;
+                $atts = !empty($m['attachments']) ? json_encode($m['attachments'], JSON_UNESCAPED_SLASHES) : null;
+                if ($msgBody === '' && $atts === null) continue;
+                if ($msgBody === '' && $atts !== null) $msgBody = '[মিডিয়া অ্যাটাচমেন্ট]';
 
                 if ($mid) {
                     $mCheck = $db->prepare("SELECT id FROM fb_messages WHERE mid = ? AND conversation_id = ? AND tenant_id = ? LIMIT 1");
@@ -62,8 +64,8 @@ class FacebookSyncService {
                 $senderType = $isCustomer ? 'customer' : 'agent';
                 $msgCreated = !empty($m['created_time']) ? date('Y-m-d H:i:s', strtotime($m['created_time'])) : $updatedTime;
 
-                $mIns = $db->prepare("INSERT INTO fb_messages (tenant_id, conversation_id, page_id, mid, direction, sender_type, body, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
-                $mIns->execute([$tenantId, $convId, $pageDbId, $mid, $direction, $senderType, $msgBody, $msgCreated]);
+                $mIns = $db->prepare("INSERT INTO fb_messages (tenant_id, conversation_id, page_id, mid, direction, sender_type, body, attachments, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
+                $mIns->execute([$tenantId, $convId, $pageDbId, $mid, $direction, $senderType, $msgBody, $atts, $msgCreated]);
             }
 
             $syncedCount++;

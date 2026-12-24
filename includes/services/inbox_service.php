@@ -80,7 +80,7 @@ class InboxService
         if (!$check->fetchColumn()) return [];
 
         $mCond = self::getTenantClause('', $tenantId);
-        $stmt = $pdo->prepare("SELECT * FROM `inbox_messages` WHERE {$mCond} AND `conversation_id` = ? ORDER BY `id` ASC");
+        $stmt = $pdo->prepare("SELECT * FROM `inbox_messages` WHERE {$mCond} AND `conversation_id` = ? ORDER BY `created_at` ASC, `id` ASC");
         $stmt->execute([$conversationId]);
         $rows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
         $pdo->prepare("UPDATE `inbox_messages` SET `is_read` = 1 WHERE `conversation_id` = ? AND {$mCond}")->execute([$conversationId]);

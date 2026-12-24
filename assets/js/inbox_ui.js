@@ -56,20 +56,24 @@ var InboxUI = {
 
     renderHeader(conv) {
         return `
-            <div class="flex flex-wrap items-center justify-between gap-2 w-full">
-                <div class="flex items-center gap-2.5 min-w-0">
-                    <div class="w-9 h-9 rounded-full bg-slate-800 text-white flex items-center justify-center font-bold text-xs uppercase shadow-xs">${(conv.customer_name || 'C').substring(0, 2)}</div>
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <h3 class="font-bold text-slate-900 text-sm">${this.escapeHtml(conv.customer_name || 'Customer')}</h3>
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${conv.ai_mode === 'ai_active' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
-                                ${conv.ai_mode === 'ai_active' ? '🤖 AI উত্তর দিচ্ছে' : '👤 হিউম্যান টেকওভার'}
+            <div class="flex flex-wrap items-center justify-between gap-2 w-full min-w-0">
+                <div class="flex items-center gap-2 min-w-0">
+                    <button type="button" onclick="InboxDesk.setMobileView('list')" class="lg:hidden w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center shrink-0 cursor-pointer" title="চ্যাট লিস্টে ফিরুন" aria-label="চ্যাট লিস্টে ফিরুন">
+                        <i class="fa-solid fa-arrow-left text-xs"></i>
+                    </button>
+                    <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-slate-800 text-white flex items-center justify-center font-bold text-xs uppercase shadow-xs shrink-0">${(conv.customer_name || 'C').substring(0, 2)}</div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <h3 class="font-bold text-slate-900 text-xs sm:text-sm truncate max-w-[140px] sm:max-w-none">${this.escapeHtml(conv.customer_name || 'Customer')}</h3>
+                            <span class="px-1.5 sm:px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap ${conv.ai_mode === 'ai_active' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                                ${conv.ai_mode === 'ai_active' ? '🤖 AI' : '👤 Human'}
                             </span>
                         </div>
-                        <p class="text-[11px] text-slate-400">${conv.customer_phone || 'নম্বর নেই'} • চ্যানেল: ${conv.channel || 'Messenger'}</p>
+                        <p class="text-[10.5px] sm:text-[11px] text-slate-400 truncate">${conv.customer_phone || 'নম্বর নেই'} • ${conv.channel || 'Messenger'}</p>
                     </div>
                 </div>
                 <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="InboxDesk.setMobileView('dossier')" class="lg:hidden px-2 py-1.5 bg-purple-50 border border-purple-200 text-purple-700 rounded-xl text-[11px] font-bold transition flex items-center gap-1 cursor-pointer"><i class="fa-solid fa-address-card"></i> <span>৩৬০°</span></button>
                     <button type="button" onclick="InboxDesk.setStatus('done')" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-xs transition active:scale-95 flex items-center gap-1"><i class="fa-solid fa-check"></i> <span>Done</span></button>
                     <button type="button" onclick="InboxDesk.openSnoozeModal()" class="px-2.5 py-1.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-1"><i class="fa-solid fa-clock"></i> <span>Later...</span></button>
                     <button type="button" onclick="InboxDesk.toggleAiMode('${conv.ai_mode === 'ai_active' ? 'human_takeover' : 'ai_active'}')" class="px-2.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition flex items-center gap-1">
@@ -91,18 +95,18 @@ var InboxUI = {
             const isCust = m.sender_type === 'customer', isAi = m.sender_type === 'ai';
             let meta = null;
             try { meta = m.metadata_json ? JSON.parse(m.metadata_json) : null; } catch(e){}
+            const hasMedia = meta && ((Array.isArray(meta.attachments) && meta.attachments.length > 0) || meta.image_url || meta.audio_url);
+            const rawText = (m.message_text || '').trim();
+            const showText = !(hasMedia && (rawText === '' || rawText === '[মিডিয়া অ্যাটাচমেন্ট]'));
 
             return `
                 <div class="flex ${isCust ? 'justify-start' : 'justify-end'} mb-3">
-                    <div class="max-w-[78%]">
+                    <div class="max-w-[82%] sm:max-w-[78%]">
                         <div class="text-[10px] mb-0.5 ${isCust ? 'text-slate-400' : 'text-right text-slate-400'}">${this.escapeHtml(m.sender_name || (isCust ? 'কাস্টমার' : (isAi ? 'AiPraktor' : 'মডারেটর')))} • ${this.formatTime(m.created_at)}</div>
-                        <div class="px-4 py-2.5 rounded-2xl text-xs leading-relaxed shadow-xs ${
+                        <div class="px-3.5 sm:px-4 py-2.5 rounded-2xl text-xs leading-relaxed shadow-xs whitespace-pre-wrap break-words ${
                             isCust ? 'bg-white text-slate-800 border border-slate-200 rounded-bl-xs' : 
                             (isAi ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-br-xs' : 'bg-amber-600 text-white rounded-br-xs')
-                        }">
-                            ${this.escapeHtml(m.message_text)}
-                            ${this.renderSpecialCard(meta)}
-                        </div>
+                        }">${showText ? this.escapeHtml(m.message_text) : ''}${this.renderSpecialCard(meta)}</div>
                     </div>
                 </div>`;
         }).join('');
@@ -124,7 +128,10 @@ var InboxUI = {
                     </div>
                 </div>
                 <div class="p-3 bg-white rounded-2xl border border-slate-200 shadow-xs">
-                    <h4 class="text-[10.5px] font-bold text-slate-500 uppercase mb-2">টিম নোট (Team Note)</h4>
+                    <div class="flex items-center justify-between mb-2">
+                        <h4 class="text-[10.5px] font-bold text-slate-500 uppercase">টিম নোট (Team Note)</h4>
+                        <span id="teamNoteSavedBadge" class="hidden text-[10px] font-bold text-emerald-600">✓ সেভ হয়েছে</span>
+                    </div>
                     <textarea id="dossierTeamNote" onblur="InboxDesk.saveNote(this.value)" rows="3" placeholder="কাস্টমার সম্পর্কে কোনো বিশেষ নির্দেশনা লিখুন..." class="w-full text-xs p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500">${this.escapeHtml(conv.team_note || '')}</textarea>
                 </div>
                 <div class="p-3 bg-white rounded-2xl border border-slate-200 shadow-xs space-y-2">

@@ -83,6 +83,20 @@ var InboxDeskActions = {
                 desk.sendMessage();
             });
         }
+
+        const msgInput = document.getElementById('inboxMsgInput');
+        if (msgInput) {
+            msgInput.addEventListener('input', () => {
+                msgInput.style.height = 'auto';
+                msgInput.style.height = Math.min(msgInput.scrollHeight, 120) + 'px';
+            });
+            msgInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+                    e.preventDefault();
+                    desk.sendMessage();
+                }
+            });
+        }
     }
 };
 window.InboxDeskActions = InboxDeskActions;

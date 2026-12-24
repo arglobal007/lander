@@ -240,5 +240,7 @@
   "assets/js/inbox_whatsapp.js",
   "assets/js/modules/inbox_desk_actions.js",
   "assets/js/modules/inbox_special_card.js",
-  "assets/js/marketing_roi.js"
+  "assets/js/marketing_roi.js",
+  "includes/services/inbox_service.php",
+  "includes/services/facebook_sync_service.php"
 ]

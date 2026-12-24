@@ -11,6 +11,7 @@ var InboxDesk = {
     activeStatus: 'open',
     activeChannel: 'all',
     searchQuery: '',
+    mobileView: 'list',
     pollTimer: null,
     lastGraphSyncAt: 0,
     isSyncing: false,
@@ -88,9 +89,48 @@ var InboxDesk = {
         } catch (e) { console.error('Failed to load conversations', e); }
     },
 
+    setMobileView(view) {
+        this.mobileView = view;
+        const listEl = document.getElementById('inboxColList');
+        const chatEl = document.getElementById('inboxColChat');
+        const dossierEl = document.getElementById('inboxColDossier');
+        const bannerEl = document.getElementById('inboxPageBanner');
+        if (listEl) {
+            listEl.classList.toggle('hidden', view !== 'list');
+            listEl.classList.toggle('flex', view === 'list');
+            listEl.classList.add('lg:flex');
+        }
+        if (chatEl) {
+            chatEl.classList.toggle('hidden', view !== 'chat');
+            chatEl.classList.toggle('flex', view === 'chat');
+            chatEl.classList.add('lg:flex');
+        }
+        if (dossierEl) {
+            dossierEl.classList.toggle('hidden', view !== 'dossier');
+            dossierEl.classList.toggle('block', view === 'dossier');
+            dossierEl.classList.add('lg:block');
+        }
+        if (bannerEl) bannerEl.classList.toggle('hidden', view !== 'list');
+        const map = { list: 'mobTabList', chat: 'mobTabChat', dossier: 'mobTabDossier' };
+        Object.entries(map).forEach(([k, id]) => {
+            const btn = document.getElementById(id);
+            if (!btn) return;
+            const active = k === view;
+            btn.classList.toggle('bg-white', active);
+            btn.classList.toggle('text-slate-900', active);
+            btn.classList.toggle('shadow-xs', active);
+            btn.classList.toggle('text-slate-600', !active);
+        });
+        if (view === 'chat') {
+            const stream = document.getElementById('inboxMessageStream');
+            if (stream) setTimeout(() => { stream.scrollTop = stream.scrollHeight; }, 30);
+        }
+    },
+
     async selectConversation(id) {
         this.activeConvId = id;
         document.querySelectorAll('#inboxListContainer > div').forEach(el => el.classList.remove('bg-amber-50/70', 'border-l-4', 'border-l-amber-500'));
+        this.setMobileView('chat');
         this.loadMessages(id);
         if (window.InboxCopilot?.activeSidebarTab === 'copilot') window.InboxCopilot.loadCopilotPanel();
     },
@@ -124,10 +164,20 @@ var InboxDesk = {
         const text = input.value.trim();
         if (!text) return;
         input.value = '';
+        input.style.height = 'auto';
 
         await this.postAction('send_message', { message_text: text, sender_type: 'agent' });
         this.loadMessages(this.activeConvId);
         this.loadConversations();
+    },
+
+    insertQuick(text) {
+        const input = document.getElementById('inboxMsgInput');
+        if (!input) return;
+        input.value = text;
+        input.style.height = 'auto';
+        input.style.height = Math.min(input.scrollHeight, 120) + 'px';
+        input.focus();
     },
 
     sendQuick(text) {
@@ -147,7 +197,14 @@ var InboxDesk = {
     },
 
     async saveNote(note) {
-        await this.postAction('save_note', { note });
+        const res = await this.postAction('save_note', { note });
+        if (res && res.success !== false) {
+            const badge = document.getElementById('teamNoteSavedBadge');
+            if (badge) {
+                badge.classList.remove('hidden');
+                setTimeout(() => badge.classList.add('hidden'), 2000);
+            }
+        }
     },
 
     openSnoozeModal() {
