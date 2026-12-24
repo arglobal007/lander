@@ -35,7 +35,7 @@ class BranchFraudRadar
                 $clause = "(o.branch_id IN ({$inList}) OR (o.branch_id IS NULL AND e.branch_id IN ({$inList})))";
             }
 
-            $tenantClause = ($tenantId === 2 || $tenantId === 1) ? "(o.tenant_id = 2 OR o.tenant_id = 1)" : "o.tenant_id = " . (int)$tenantId;
+            $tenantClause = ($tenantId === 1) ? "(o.tenant_id = 1 OR o.tenant_id IS NULL OR o.tenant_id = 0)" : "o.tenant_id = " . (int)$tenantId;
 
             $sql = "SELECT 
                         SUM(CASE WHEN (DATE(CONVERT_TZ(o.dispatched_at, '+00:00', '+06:00')) = DATE(CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+06:00')) OR (o.dispatched_at IS NULL AND DATE(CONVERT_TZ(o.order_date, '+00:00', '+06:00')) = DATE(CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+06:00')) AND LOWER(o.status) IN ('courier', 'shipped', 'assigned_for_delivery'))) THEN 1 ELSE 0 END) AS dispatched_today,
@@ -44,6 +44,7 @@ class BranchFraudRadar
                     FROM orders o
                     LEFT JOIN employees e ON e.id = o.assigned_employee_id
                     WHERE o.deleted_at IS NULL 
+                      AND (o.is_duplicate = 0 OR o.is_duplicate IS NULL)
                       AND {$tenantClause}
                       AND {$clause}";
 
@@ -72,7 +73,7 @@ class BranchFraudRadar
     public static function getAntiFraudAlerts(PDO $pdo, int $tenantId = 1): array
     {
         $alerts = [];
-        $tenantClause = ($tenantId === 2 || $tenantId === 1) ? "(o.tenant_id = 2 OR o.tenant_id = 1)" : "o.tenant_id = " . (int)$tenantId;
+        $tenantClause = ($tenantId === 1) ? "(o.tenant_id = 1 OR o.tenant_id IS NULL OR o.tenant_id = 0)" : "o.tenant_id = " . (int)$tenantId;
 
         // 1. Logistics Gap: Packed or Ready > 24 hours ago, but never in-transit in courier
         $stmt = $pdo->prepare("SELECT o.id, o.order_number, o.customer_name, o.customer_phone, o.total_amount,
@@ -80,10 +81,10 @@ class BranchFraudRadar
                                       TIMESTAMPDIFF(HOUR, COALESCE(o.packed_at, o.order_date), NOW()) AS hours_elapsed
                                FROM orders o
                                LEFT JOIN business_branches b ON b.id = o.branch_id
-                               WHERE o.deleted_at IS NULL AND {$tenantClause}
+                               WHERE o.deleted_at IS NULL AND (o.is_duplicate = 0 OR o.is_duplicate IS NULL) AND {$tenantClause}
                                  AND o.packed_at IS NOT NULL
                                  AND (o.courier_status IS NULL OR LOWER(o.courier_status) IN ('in_review', 'pending', '', 'unassigned'))
-                                 AND LOWER(o.status) NOT IN ('shipped', 'delivered', 'returned')
+                                 AND LOWER(o.status) NOT IN ('shipped', 'delivered', 'complete', 'completed', 'returned', 'canceled', 'cancelled')
                                  AND TIMESTAMPDIFF(HOUR, o.packed_at, NOW()) >= 24
                                ORDER BY o.packed_at ASC LIMIT 10");
         $stmt->execute();

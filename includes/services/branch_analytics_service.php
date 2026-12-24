@@ -114,13 +114,42 @@ class BranchAnalyticsService
                     $cogs = round($realCogs, 2);
                 }
             } catch (Throwable) {}
-            $totalCosts = $cogs + $deliveryFees + $returnFees;
+            $adSpend = 0.0;
+            $branchExpenses = 0.0;
+            try {
+                $adWhere = [($tenantId === 1 ? "(a.tenant_id = 1 OR a.tenant_id IS NULL OR a.tenant_id = 0)" : "a.tenant_id = :ad_tenant")];
+                $adParams = $tenantId === 1 ? [] : ['ad_tenant' => $tenantId];
+                if (!empty($linkedIds)) {
+                    $inList = implode(',', array_map('intval', $linkedIds));
+                    $adWhere[] = $isDefault ? "(e.branch_id IN ({$inList}) OR e.branch_id IS NULL)" : "e.branch_id IN ({$inList})";
+                }
+                if ($startDate !== '') { $adWhere[] = "a.spend_date >= :ad_sdate"; $adParams['ad_sdate'] = $startDate; }
+                if ($endDate !== '') { $adWhere[] = "a.spend_date <= :ad_edate"; $adParams['ad_edate'] = $endDate; }
+                $adStmt = $pdo->prepare("SELECT COALESCE(SUM(a.amount), 0) FROM ad_spend_entries a LEFT JOIN employees e ON e.id = a.employee_id WHERE " . implode(' AND ', $adWhere));
+                $adStmt->execute($adParams);
+                $adSpend = round((float)$adStmt->fetchColumn(), 2);
+            } catch (Throwable) {}
+            try {
+                if (!empty($linkedIds)) {
+                    $inList = implode(',', array_map('intval', $linkedIds));
+                    $exWhere = ["branch_id IN ({$inList})"];
+                    $exParams = [];
+                    if ($startDate !== '') { $exWhere[] = "expense_date >= :ex_sdate"; $exParams['ex_sdate'] = $startDate; }
+                    if ($endDate !== '') { $exWhere[] = "expense_date <= :ex_edate"; $exParams['ex_edate'] = $endDate; }
+                    $exStmt = $pdo->prepare("SELECT COALESCE(SUM(amount), 0) FROM branch_expenses WHERE " . implode(' AND ', $exWhere));
+                    $exStmt->execute($exParams);
+                    $branchExpenses = round((float)$exStmt->fetchColumn(), 2);
+                }
+            } catch (Throwable) {}
+
+            $totalCosts = $cogs + $deliveryFees + $returnFees + $adSpend + $branchExpenses;
             $netProfit = $grossRevenue - $totalCosts;
             $profitMargin = $grossRevenue > 0 ? round(($netProfit / $grossRevenue) * 100, 1) : 0.0;
 
             $dispatchedTotal = $deliveredCount + $returnedCount + $inTransitCount;
-            $successRate = $dispatchedTotal > 0 ? round(($deliveredCount / $dispatchedTotal) * 100, 1) : 0.0;
-            $returnRate = $dispatchedTotal > 0 ? round(($returnedCount / $dispatchedTotal) * 100, 1) : 0.0;
+            $decidedTotal = $deliveredCount + $returnedCount;
+            $successRate = $decidedTotal > 0 ? round(($deliveredCount / $decidedTotal) * 100, 1) : 0.0;
+            $returnRate = $decidedTotal > 0 ? round(($returnedCount / $decidedTotal) * 100, 1) : 0.0;
 
             return [
                 'total_orders'       => $totalOrders,
@@ -129,6 +158,8 @@ class BranchAnalyticsService
                 'estimated_cogs'     => $cogs,
                 'delivery_fees'      => $deliveryFees,
                 'return_loss'        => $returnFees,
+                'ad_spend'           => $adSpend,
+                'branch_expenses'    => $branchExpenses,
                 'total_costs'        => $totalCosts,
                 'net_profit'         => $netProfit,
                 'profit_margin'      => $profitMargin,

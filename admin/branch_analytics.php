@@ -153,7 +153,7 @@ require_once __DIR__ . '/includes/header.php';
 
             <!-- Financial Breakdown Table -->
             <div class="p-4 sm:p-5 space-y-4">
-                <div class="grid grid-cols-2 2xl:grid-cols-4 gap-2 text-center">
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-center">
                     <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-100 min-w-0 overflow-hidden">
                         <span class="text-[10px] font-bold text-slate-400 block uppercase">গ্রস সেলস</span>
                         <span class="text-xs sm:text-sm font-black text-slate-800 whitespace-nowrap">৳<?= number_format((float)($m['gross_revenue'] ?? 0)) ?></span>
@@ -169,6 +169,14 @@ require_once __DIR__ . '/includes/header.php';
                     <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-100 min-w-0 overflow-hidden">
                         <span class="text-[10px] font-bold text-slate-400 block uppercase">রিটার্ন ক্ষতি</span>
                         <span class="text-xs sm:text-sm font-bold text-rose-700 whitespace-nowrap">৳<?= number_format((float)($m['return_loss'] ?? 0)) ?></span>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-orange-50/60 border border-orange-100 min-w-0 overflow-hidden">
+                        <span class="text-[10px] font-bold text-orange-600 block uppercase">অ্যাড স্পেন্ড</span>
+                        <span class="text-xs sm:text-sm font-bold text-orange-700 whitespace-nowrap">৳<?= number_format((float)($m['ad_spend'] ?? 0)) ?></span>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-stone-50 border border-stone-100 min-w-0 overflow-hidden">
+                        <span class="text-[10px] font-bold text-slate-400 block uppercase">ব্রাঞ্চ ব্যয়</span>
+                        <span class="text-xs sm:text-sm font-bold text-rose-600 whitespace-nowrap">৳<?= number_format((float)($m['branch_expenses'] ?? 0)) ?></span>
                     </div>
                 </div>
 
