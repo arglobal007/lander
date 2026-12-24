@@ -5,7 +5,7 @@
  */
 ?>
 <!-- Floating Bottom Action Bar (Appears when 1 or more items are selected) -->
-<div id="floating-selection-bar" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 hidden w-[95%] max-w-3xl rounded-2xl bg-slate-900/95 backdrop-blur-md px-4 py-3 text-white shadow-2xl border border-slate-700">
+<div id="floating-selection-bar" class="fixed bottom-20 md:bottom-4 left-1/2 -translate-x-1/2 z-[9990] hidden w-[95%] max-w-3xl rounded-2xl bg-slate-900/95 backdrop-blur-md px-4 py-3 text-white shadow-2xl border border-slate-700">
     <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2.5">
             <span id="floating-selected-count" class="flex h-7 w-7 items-center justify-center rounded-full bg-indigo-500 text-xs font-extrabold">0</span>

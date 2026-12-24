@@ -100,7 +100,7 @@
                             <p class="text-base font-semibold text-slate-700">কোনো মিডিয়া ফাইল পাওয়া যায়নি</p>
                             <p class="mt-1 text-sm text-slate-500">উপরের বাটনে ক্লিক করে গ্যালারি থেকে ছবি আপলোড করুন।</p>
                         </div>
-                        <div id="media-grid" class="grid gap-4 grid-cols-2 sm:grid-cols-3 xl:grid-cols-4">
+                        <div id="media-grid" class="grid gap-4 grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                             <?php foreach ($mediaItems as $item):
                                 $isImage = in_array($item['extension'], BABY_KATHA_MEDIA_IMAGE_EXTENSIONS, true) && str_starts_with($item['filetype'], 'image/');
                                 $dataset = htmlspecialchars(json_encode([
