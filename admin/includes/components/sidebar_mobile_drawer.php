@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 <!-- Mobile Sidebar Drawer -->
 <aside x-show="sidebarOpen" x-cloak
+       @keydown.escape.window="sidebarOpen = false"
        x-data="{
            mobileSearch: '',
            openMobileGroups: JSON.parse(localStorage.getItem('admin_sidebar_open_groups') || 'null') || { '<?= $activeGroupKey ?>': true },
@@ -62,5 +63,10 @@ declare(strict_types=1);
         </button>
 
         <a href="logout.php" class="block py-2 px-3 text-red-600 font-bold rounded-xl hover:bg-red-50 border border-red-100 mt-2 text-xs"><i class="fas fa-sign-out-alt mr-2"></i> <span data-i18n="logout"><?= lander_t('logout', 'Logout', 'লগআউট') ?></span></a>
+
+        <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between px-1 text-[11px] text-slate-500">
+            <span class="flex items-center gap-1.5 font-bold text-slate-700"><span class="h-2 w-2 rounded-full bg-emerald-500"></span> সিস্টেম সচল</span>
+            <a href="settings.php" class="font-bold text-slate-700 hover:text-orange-600 flex items-center gap-1"><i class="fas fa-gear"></i> সেটিংস</a>
+        </div>
     </div>
 </aside>
