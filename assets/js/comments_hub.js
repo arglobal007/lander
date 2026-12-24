@@ -4,7 +4,7 @@
  * Strict Line Limit: < 180 lines
  */
 
-const CommentsHub = {
+var CommentsHub = {
     allComments: [],
     activeFilter: 'all',
     searchQuery: '',
@@ -97,10 +97,10 @@ const CommentsHub = {
                         <p class="text-slate-700 line-clamp-2">${this.escapeHtml(c.comment_text)}</p>
                         <span class="text-[10px] text-slate-400">${this.formatTime(c.created_at)}</span>
                     </td>
-                    <td class="py-3 px-2.5 max-w-xs hidden sm:table-cell">
+                    <td class="py-3 px-2.5 max-w-xs hidden lg:table-cell">
                         <p class="text-emerald-700 line-clamp-2 font-medium">${this.escapeHtml(c.public_reply_text || '—')}</p>
                     </td>
-                    <td class="py-3 px-2.5 hidden md:table-cell">
+                    <td class="py-3 px-2.5 hidden lg:table-cell">
                         <span class="font-bold text-slate-800 block truncate">${this.escapeHtml(c.product_name || 'পণ্য')}</span>
                         <span class="text-rose-600 font-black">৳${c.product_price || 0}</span>
                     </td>
@@ -214,6 +214,7 @@ const CommentsHub = {
     }
 };
 
+window.CommentsHub = CommentsHub;
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => CommentsHub.init());
 } else {

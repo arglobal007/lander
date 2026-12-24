@@ -19,9 +19,9 @@ InboxCommentService::ensureSchema($pdo);
 $products = InboxCheckoutService::searchProducts($pdo, $tenantId, '', 10);
 ?>
 
-<div class="max-w-7xl mx-auto space-y-6 min-w-0">
+<div class="max-w-7xl mx-auto space-y-6 min-w-0 pb-24 lg:pb-6">
     <!-- Header Banner (Clean White + Orange VIP Theme) -->
-    <div class="relative overflow-hidden bg-white rounded-3xl p-5 sm:p-6 border border-orange-200/90 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+    <div class="relative overflow-hidden bg-white rounded-3xl p-4 sm:p-6 border border-orange-200/90 shadow-xs flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
         <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600"></div>
         <div>
             <div class="flex items-center gap-2 mb-2 flex-wrap">
@@ -36,7 +36,7 @@ $products = InboxCheckoutService::searchProducts($pdo, $tenantId, '', 10);
             </h1>
             <p class="text-xs text-slate-500 mt-1">কমেন্টে দাম জানান ➔ ইনবক্সে কার্ড পাঠান ➔ ২০ ঘণ্টা পর স্বয়ংক্রিয় রিমাইন্ডার দিন।</p>
         </div>
-        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+        <div class="flex flex-wrap items-center gap-2.5 lg:shrink-0">
             <button type="button" onclick="CommentsHub.openSimulateModal()" class="whitespace-nowrap px-4 py-2.5 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-black rounded-2xl text-xs shadow-sm transition active:scale-95 flex items-center gap-2 cursor-pointer">
                 <i class="fa-solid fa-plus"></i> <span>কমেন্ট সিমুলেশন টেস্ট</span>
             </button>
@@ -50,7 +50,7 @@ $products = InboxCheckoutService::searchProducts($pdo, $tenantId, '', 10);
     </div>
 
     <!-- KPI Grid -->
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div class="p-4 bg-white rounded-2xl border border-slate-200 shadow-xs">
             <span class="text-xs font-bold text-slate-500 uppercase block mb-1">মোট কমেন্ট হ্যান্ডল</span>
             <strong id="kpiTotalComments" class="text-2xl font-black text-slate-900">0</strong>
@@ -105,12 +105,12 @@ $products = InboxCheckoutService::searchProducts($pdo, $tenantId, '', 10);
 
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
-                <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase text-[10px]">
+                <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase text-[10px] whitespace-nowrap">
                     <tr>
                         <th class="py-2.5 px-2.5">গ্রাহক ও পোস্ট</th>
                         <th class="py-2.5 px-2.5">কমেন্ট টেক্সট</th>
-                        <th class="py-2.5 px-2.5 hidden sm:table-cell">পাবলিক অটো-রিপ্লাই</th>
-                        <th class="py-2.5 px-2.5 hidden md:table-cell">পণ্য</th>
+                        <th class="py-2.5 px-2.5 hidden lg:table-cell">পাবলিক অটো-রিপ্লাই</th>
+                        <th class="py-2.5 px-2.5 hidden lg:table-cell">পণ্য</th>
                         <th class="py-2.5 px-2.5">বাম্প স্ট্যাটাস</th>
                         <th class="py-2.5 px-2.5 text-right">অ্যাকশন</th>
                     </tr>
