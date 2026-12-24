@@ -5,7 +5,7 @@
  * Strict Line Limit: < 200 lines
  */
 
-const WhatsappHub = {
+var WhatsappHub = {
     init() {
         this.loadStatus();
         this.loadLogs();
@@ -53,11 +53,11 @@ const WhatsappHub = {
 
                     return `
                         <tr class="hover:bg-slate-50 transition">
-                            <td class="py-3 px-4 font-mono font-bold text-slate-900">${this.escape(l.recipient_phone)}</td>
-                            <td class="py-3 px-4">${typeBadges[l.message_type] || l.message_type}</td>
-                            <td class="py-3 px-4 text-slate-600 max-w-xs truncate" title="${this.escape(l.message_body)}">${this.escape(l.message_body)}</td>
-                            <td class="py-3 px-4">${statusBadges[l.status] || l.status}</td>
-                            <td class="py-3 px-4 text-right text-slate-400 text-[11px] font-mono">${new Date(l.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</td>
+                            <td class="py-3 px-3 sm:px-4 font-mono font-bold text-slate-900 whitespace-nowrap text-[11px] sm:text-xs">${this.escape(l.recipient_phone)}</td>
+                            <td class="py-3 px-3 sm:px-4 hidden sm:table-cell whitespace-nowrap">${typeBadges[l.message_type] || l.message_type}</td>
+                            <td class="py-3 px-3 sm:px-4 text-slate-600 max-w-[130px] sm:max-w-xs truncate" title="${this.escape(l.message_body)}">${this.escape(l.message_body)}</td>
+                            <td class="py-3 px-3 sm:px-4 whitespace-nowrap">${statusBadges[l.status] || l.status}</td>
+                            <td class="py-3 px-3 sm:px-4 text-right text-slate-400 text-[11px] font-mono hidden md:table-cell whitespace-nowrap">${new Date(l.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</td>
                         </tr>
                     `;
                 }).join('');
@@ -138,4 +138,9 @@ const WhatsappHub = {
     }
 };
 
-document.addEventListener('DOMContentLoaded', () => WhatsappHub.init());
+window.WhatsappHub = WhatsappHub;
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => WhatsappHub.init());
+} else {
+    WhatsappHub.init();
+}

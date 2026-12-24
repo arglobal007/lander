@@ -24,7 +24,7 @@ $tenantStoreName = trim((string)($projectName ?? 'Misty Rani Shop')) ?: 'Misty R
 
 <div class="max-w-7xl mx-auto space-y-6 min-w-0">
     <!-- Header Banner (Clean White + Orange VIP Theme) -->
-    <div class="relative overflow-hidden bg-white rounded-3xl p-5 sm:p-6 border border-orange-200/90 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+    <div class="relative overflow-hidden bg-white rounded-3xl p-4 sm:p-6 border border-orange-200/90 shadow-xs flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
         <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600"></div>
         <div>
             <div class="flex items-center gap-2 mb-2 flex-wrap">
@@ -52,14 +52,14 @@ $tenantStoreName = trim((string)($projectName ?? 'Misty Rani Shop')) ?: 'Misty R
     </div>
 
     <!-- KPI Grid -->
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div class="p-4 bg-white rounded-2xl border border-slate-200 shadow-xs">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="p-4 bg-white rounded-2xl border border-slate-200 shadow-xs min-w-0">
             <span class="text-xs font-bold text-slate-500 uppercase block mb-1">ফোন নম্বর আইডি</span>
             <strong id="kpiPhoneId" class="text-xs font-mono font-black text-slate-900 block truncate"><?= htmlspecialchars(($settings['phone_number_id'] ?? '') ?: 'Not Set') ?></strong>
         </div>
-        <div class="p-4 bg-emerald-50/80 rounded-2xl border border-emerald-100 shadow-xs">
+        <div class="p-4 bg-emerald-50/80 rounded-2xl border border-emerald-100 shadow-xs min-w-0">
             <span class="text-xs font-bold text-emerald-700 uppercase block mb-1">ডিসপ্লে নম্বর</span>
-            <strong id="kpiDisplayPhone" class="text-base sm:text-lg font-black text-emerald-800 whitespace-nowrap"><?= htmlspecialchars($settings['display_phone_number'] ?? '+880 1700-000000') ?></strong>
+            <strong id="kpiDisplayPhone" class="text-sm sm:text-base font-black text-emerald-800 block truncate"><?= htmlspecialchars($settings['display_phone_number'] ?? '+880 1700-000000') ?></strong>
         </div>
         <div class="p-4 bg-teal-50/80 rounded-2xl border border-teal-100 shadow-xs">
             <span class="text-xs font-bold text-teal-700 uppercase block mb-1">কোয়ালিটি রেটিং</span>
@@ -76,12 +76,12 @@ $tenantStoreName = trim((string)($projectName ?? 'Misty Rani Shop')) ?: 'Misty R
 
     <!-- Section 1: Live Interactive Tester -->
     <div class="bg-white rounded-3xl border border-slate-200 shadow-xs p-6 space-y-4">
-        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
             <h3 class="font-black text-slate-900 text-sm flex items-center gap-2">
                 <i class="fa-solid fa-paper-plane text-emerald-600"></i>
                 <span>লাইভ হোয়াটসঅ্যাপ টেস্ট মেসেঞ্জার (Live WhatsApp Tester)</span>
             </h3>
-            <span class="text-xs font-bold <?= $waConfigured ? 'text-emerald-700' : 'text-amber-700' ?>"><?= $waConfigured ? 'মেটা গ্রাফ এপিআই v21.0 কানেক্টেড' : 'API ক্রেডেনশিয়াল সেটআপ বাকি' ?></span>
+            <span class="text-xs font-bold whitespace-nowrap <?= $waConfigured ? 'text-emerald-700' : 'text-amber-700' ?>"><?= $waConfigured ? 'মেটা গ্রাফ এপিআই v21.0 কানেক্টেড' : 'API ক্রেডেনশিয়াল সেটআপ বাকি' ?></span>
         </div>
         <form onsubmit="event.preventDefault(); WhatsappHub.submitTestMessage();" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
             <div class="space-y-3">
@@ -125,13 +125,13 @@ $tenantStoreName = trim((string)($projectName ?? 'Misty Rani Shop')) ?: 'Misty R
         </div>
         <div id="waLogsTableWrap" class="overflow-x-auto">
             <table class="w-full text-left text-xs">
-                <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase text-[10px]">
+                <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase text-[10px] whitespace-nowrap">
                     <tr>
-                        <th class="py-2.5 px-4">প্রাপক</th>
-                        <th class="py-2.5 px-4">টাইপ</th>
-                        <th class="py-2.5 px-4">বার্তা</th>
-                        <th class="py-2.5 px-4">স্ট্যাটাস</th>
-                        <th class="py-2.5 px-4 text-right">সময়</th>
+                        <th class="py-2.5 px-3 sm:px-4">প্রাপক</th>
+                        <th class="py-2.5 px-3 sm:px-4 hidden sm:table-cell">টাইপ</th>
+                        <th class="py-2.5 px-3 sm:px-4">বার্তা</th>
+                        <th class="py-2.5 px-3 sm:px-4">স্ট্যাটাস</th>
+                        <th class="py-2.5 px-3 sm:px-4 text-right hidden md:table-cell">সময়</th>
                     </tr>
                 </thead>
                 <tbody id="waLogsTableBody" class="divide-y divide-slate-100">
