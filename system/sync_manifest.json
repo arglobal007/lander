@@ -244,5 +244,11 @@
   "includes/services/inbox_service.php",
   "includes/services/facebook_sync_service.php",
   "admin/includes/components/bottom_nav.php",
-  "admin/includes/components/sidebar_context_card.php"
+  "admin/includes/components/sidebar_context_card.php",
+  "admin/facebook_hub.php",
+  "admin/includes/components/facebook/fb_hub_header.php",
+  "admin/includes/components/facebook/fb_tab_ai.php",
+  "admin/includes/components/facebook/fb_tab_access.php",
+  "assets/js/facebook_hub.js",
+  "assets/js/modules/fb_inbox_sync_helper.js"
 ]

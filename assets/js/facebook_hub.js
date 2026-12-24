@@ -6,11 +6,37 @@
 
 (function () {
     'use strict';
-    let currentConvId = null, currentConvData = null;
+    let currentConvId = null, currentConvData = null, lastMsgSig = '', currentPageFilter = '';
 
     const $ = id => document.getElementById(id);
     const escapeHtml = str => (str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m]));
     const formatTime = str => str ? new Date(str).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+    const mobileMap = { workspaceId: 'fb-inbox-workspace', listId: 'inbox-col-list', chatId: 'inbox-col-chat', profileId: 'customer-side-panel' };
+
+    window.setInboxMobileView = mode => window.FbInboxSyncHelper?.setMobileView(mobileMap, mode);
+    window.filterThreads = q => window.FbInboxSyncHelper?.filterThreads('.thread-item', q);
+
+    window.reloadThreads = async function (silent = false) {
+        const listEl = $('inbox-threads-list');
+        if (!listEl) return;
+        try {
+            const qs = currentPageFilter ? `&page_id=${encodeURIComponent(currentPageFilter)}` : '';
+            const res = await fetch(`api_facebook.php?action=get_conversations${qs}`);
+            const json = await res.json();
+            if (json.ok && window.FbInboxSyncHelper) {
+                listEl.innerHTML = window.FbInboxSyncHelper.renderThreadList(json.conversations || [], {
+                    itemClass: 'thread-item', fnName: 'selectConversation', activeId: currentConvId
+                });
+                const q = $('thread-search')?.value;
+                if (q) window.filterThreads(q);
+            }
+        } catch { if (!silent) console.warn('Thread reload failed'); }
+    };
+
+    window.filterInboxByPage = function (pageId) {
+        currentPageFilter = pageId || '';
+        window.reloadThreads(false);
+    };
 
     window.switchFbTab = function (tabKey) {
         const url = new URL(window.location.href);
@@ -22,41 +48,76 @@
 
         document.querySelectorAll('#fb-hub-nav-tabs button').forEach(btn => {
             const isMatch = btn.getAttribute('onclick')?.includes("'" + tabKey + "'");
-            btn.className = `py-3 px-4 inline-flex items-center gap-2 border-b-2 transition whitespace-nowrap ${isMatch ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'}`;
+            btn.className = `py-2.5 px-3 inline-flex items-center gap-1.5 border-b-2 transition whitespace-nowrap shrink-0 ${isMatch ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'}`;
         });
     };
 
-    window.selectConversation = async function (convId, data) {
-        currentConvId = convId; currentConvData = data;
+    window.selectConversation = async function (convId, data, userInitiated = false) {
+        currentConvId = convId; currentConvData = data; lastMsgSig = '';
         document.querySelectorAll('.thread-item').forEach(el => {
             const isTarget = el.getAttribute('data-id') == convId;
             el.classList.toggle('bg-blue-50/60', isTarget); el.classList.toggle('border-l-4', isTarget); el.classList.toggle('border-blue-600', isTarget);
         });
 
+        if (userInitiated && window.innerWidth < 1024) window.setInboxMobileView('chat');
+
         $('chat-customer-name').textContent = data.customer_name || 'Facebook User';
         $('chat-avatar').textContent = (data.customer_name || 'U').charAt(0);
-        $('chat-subtitle').innerHTML = `<i class="fa-solid fa-circle text-[6px] text-emerald-500 mr-1"></i> ${data.page_name || 'মেটা মেসেঞ্জার'}`;
+        $('chat-subtitle').innerHTML = `<i class="fa-solid fa-circle text-[6px] text-emerald-500 mr-1"></i> ${escapeHtml(data.page_name || 'মেটা মেসেঞ্জার')}`;
         ['name', 'phone', 'address'].forEach(k => { const el = $('panel-customer-' + k); if (el) el.textContent = data['customer_' + k] || '—'; });
 
         const container = $('messages-container');
         container.innerHTML = '<div class="text-center text-gray-400 text-xs py-6"><i class="fa-solid fa-spinner fa-spin mr-1"></i> মেসেজ লোড হচ্ছে...</div>';
+        await loadConvMessages(convId, false);
+    };
+
+    async function loadConvMessages(convId, silent) {
+        const container = $('messages-container');
+        if (!container || !convId) return;
         try {
             const res = await fetch(`api_facebook.php?action=get_messages&conversation_id=${convId}`);
             const json = await res.json();
-            if (json.ok && json.messages) renderMessages(json.messages);
-            else container.innerHTML = '<div class="text-center text-gray-400 text-xs py-6">কোনো মেসেজ নেই।</div>';
-        } catch { container.innerHTML = '<div class="text-center text-red-500 text-xs py-6">মেসেজ আনতে ব্যর্থ।</div>'; }
-    };
+            if (json.ok && json.messages) renderMessages(json.messages, silent);
+            else if (!silent) container.innerHTML = '<div class="text-center text-gray-400 text-xs py-6">কোনো মেসেজ নেই।</div>';
+        } catch { if (!silent) container.innerHTML = '<div class="text-center text-red-500 text-xs py-6">মেসেজ আনতে ব্যর্থ।</div>'; }
+    }
 
-    function renderMessages(messages) {
+    function renderMessages(messages, silent = false) {
         const container = $('messages-container');
+        const sig = messages.length ? `${messages.length}:${messages[messages.length - 1].id || ''}:${messages[messages.length - 1].created_at || ''}` : '0';
+        if (silent && sig === lastMsgSig) return;
+        const wasBottom = (container.scrollHeight - container.scrollTop - container.clientHeight) < 80;
+        lastMsgSig = sig;
         if (!messages.length) { container.innerHTML = '<div class="text-center text-gray-400 text-xs py-6">কোনো পূর্বের মেসেজ পাওয়া যায়নি।</div>'; return; }
         container.innerHTML = messages.map(m => {
             const isOut = m.direction === 'outbound';
-            return `<div class="flex flex-col ${isOut ? 'items-end' : 'items-start'}"><div class="max-w-[75%] p-3 rounded-2xl text-xs ${isOut ? 'bg-blue-600 text-white rounded-br-xs' : 'bg-white text-gray-800 border border-gray-200 rounded-bl-xs shadow-xs'}">${escapeHtml(m.body || '')}</div><span class="text-[9px] text-gray-400 mt-1 px-1">${m.sender_type === 'ai' ? '🤖 AI • ' : ''}${formatTime(m.created_at)}</span></div>`;
+            const attHtml = window.FbMediaHelper ? window.FbMediaHelper.renderAttachments(m.attachments) : '';
+            const rawBody = (m.body || '').trim();
+            const showBody = !(attHtml && (rawBody === '' || rawBody === '[মিডিয়া অ্যাটাচমেন্ট]' || rawBody === '[মিডিয়া অ্যাটাচমেন্ট]'));
+            return `<div class="flex flex-col ${isOut ? 'items-end' : 'items-start'}"><div class="max-w-[75%] p-3 rounded-2xl text-xs ${isOut ? 'bg-blue-600 text-white rounded-br-xs' : 'bg-white text-gray-800 border border-gray-200 rounded-bl-xs shadow-xs'}">${showBody ? escapeHtml(m.body || '') : ''}${attHtml}</div><span class="text-[9px] text-gray-400 mt-1 px-1">${m.sender_type === 'ai' ? '🤖 AI • ' : ''}${formatTime(m.created_at)}</span></div>`;
         }).join('');
-        container.scrollTop = container.scrollHeight;
+        if (!silent || wasBottom) container.scrollTop = container.scrollHeight;
     }
+
+    window.sendInboxMediaFile = function (input, kind) {
+        const file = input?.files?.[0];
+        if (!file) return;
+        input.value = '';
+        window.FbMediaHelper?.sendFile(file, kind, {
+            convId: currentConvId,
+            pageId: currentConvData?.page_id || 1,
+            containerId: 'messages-container'
+        });
+    };
+
+    window.toggleInboxVoiceRecord = function () {
+        window.FbMediaHelper?.toggleVoiceRecord({
+            btnId: 'btn-voice-rec',
+            labelId: 'btn-voice-rec-label',
+            audioInputId: 'inbox-audio-input',
+            getContext: () => ({ convId: currentConvId, pageId: currentConvData?.page_id || 1, containerId: 'messages-container' })
+        });
+    };
 
     window.sendMessage = async function (e) {
         if (e) e.preventDefault();
@@ -82,6 +143,20 @@
     window.insertQuickReply = function (text) {
         if (!text) return;
         const input = $('message-input'); input.value = (input.value ? input.value + '\n' : '') + text; input.focus();
+    };
+
+    window.generateAiDraftReply = function () {
+        const activeId = currentConvId || Number(document.querySelector('.thread-item.border-blue-600')?.dataset.id || 0);
+        if (!window.FbInboxSyncHelper || typeof window.FbInboxSyncHelper.draftAiReply !== 'function') {
+            return alert('AI ড্রাফট হেল্পার লোড হয়নি। অনুগ্রহ করে পেজটি রিফ্রেশ দিন।');
+        }
+        window.FbInboxSyncHelper.draftAiReply({
+            convId: activeId,
+            pageId: currentConvData?.page_id || 1,
+            msgContainerId: 'messages-container',
+            inputId: 'message-input',
+            btn: $('btn-ai-draft-reply')
+        });
     };
 
     window.openOrderModalFromChat = function () {
@@ -184,5 +259,26 @@
         else alert('ব্যর্থ: ' + json.error);
     };
 
-    document.addEventListener('DOMContentLoaded', () => { document.querySelector('.thread-item')?.click(); });
+    function initFbHub() {
+        if (window.__fbHubPollTimer) { clearInterval(window.__fbHubPollTimer); window.__fbHubPollTimer = null; }
+        const first = document.querySelector('.thread-item');
+        if (first && first.dataset.convJson) {
+            try { window.selectConversation(Number(first.dataset.id), JSON.parse(first.dataset.convJson), false); } catch {}
+        } else if (first) {
+            first.click();
+        }
+        window.__fbHubPollTimer = window.FbInboxSyncHelper?.startLivePoll(
+            () => !$('tab-panel-inbox')?.classList.contains('hidden'),
+            async () => {
+                await window.reloadThreads(true);
+                if (currentConvId) await loadConvMessages(currentConvId, true);
+            },
+            10000
+        );
+    }
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initFbHub);
+    } else {
+        initFbHub();
+    }
 })();

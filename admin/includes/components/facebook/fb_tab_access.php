@@ -35,7 +35,7 @@ $assignments = $assignStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
         <h3 class="text-xs font-bold text-gray-800 uppercase tracking-wider flex items-center gap-2">
             <i class="fa-solid fa-user-plus text-blue-600"></i> কর্মীকে পেজ অ্যাসাইন করুন
         </h3>
-        <form onsubmit="window.assignEmployeePage(this); return false;" class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
+        <form onsubmit="window.assignEmployeePage(this); return false;" class="grid grid-cols-1 lg:grid-cols-4 gap-3 text-xs">
             <div>
                 <label for="access-emp-id" class="block font-semibold text-gray-700 mb-1">কর্মী নির্বাচন করুন</label>
                 <select id="access-emp-id" name="employee_id" required class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2 font-medium">
@@ -53,8 +53,8 @@ $assignments = $assignStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
                 <label for="access-page-id" class="block font-semibold text-gray-700 mb-1">ফেসবুক পেজ</label>
                 <select id="access-page-id" name="page_id" required class="w-full bg-gray-50 border border-gray-300 rounded-lg p-2 font-medium">
                     <option value="">-- পেজ বাছুন --</option>
-                    <?php foreach ($pages as $p): ?>
-                        <option value="<?= (int)$p['id'] ?>"><?= htmlspecialchars($p['name']) ?></option>
+                    <?php foreach ($pages as $pIdx => $p): ?>
+                        <option value="<?= (int)$p['id'] ?>"><?= sprintf('%02d. %s', $pIdx + 1, htmlspecialchars($p['name'])) ?></option>
                     <?php endforeach; ?>
                 </select>
             </div>
@@ -87,6 +87,7 @@ $assignments = $assignStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
             <table class="w-full text-left text-xs text-gray-600">
                 <thead class="bg-gray-50 text-gray-500 font-semibold uppercase text-[10px] tracking-wider border-b">
                     <tr>
+                        <th class="p-3.5 w-12 text-center">#</th>
                         <th class="p-3.5">কর্মীর নাম</th>
                         <th class="p-3.5">ফেসবুক পেজ</th>
                         <th class="p-3.5">অনুমোদিত ভূমিকা</th>
@@ -97,13 +98,14 @@ $assignments = $assignStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
                 <tbody class="divide-y divide-gray-100">
                     <?php if (empty($assignments)): ?>
                         <tr>
-                            <td colspan="5" class="p-8 text-center text-gray-400">
+                            <td colspan="6" class="p-8 text-center text-gray-400">
                                 কোনো নির্দিষ্ট অ্যাসাইনমেন্ট নেই। উপরে ফর্ম থেকে কর্মীকে পেজ অ্যাসাইন করুন।
                             </td>
                         </tr>
                     <?php else: ?>
-                        <?php foreach ($assignments as $asg): ?>
+                        <?php foreach ($assignments as $asgIdx => $asg): ?>
                             <tr class="hover:bg-gray-50/80 transition">
+                                <td class="p-3.5 text-center font-mono font-bold text-gray-500"><?= $asgIdx + 1 ?></td>
                                 <td class="p-3.5 font-bold text-gray-900"><?= htmlspecialchars($asg['employee_name']) ?></td>
                                 <td class="p-3.5 text-gray-700"><?= htmlspecialchars($asg['page_name']) ?></td>
                                 <td class="p-3.5">

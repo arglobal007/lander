@@ -6,19 +6,20 @@
  */
 ?>
 <style>
-@media (min-width: 768px) {
-    #fb-inbox-workspace #inbox-col-list { width: 236px; flex: 0 0 236px; min-width: 0; }
+html[data-inbox-chat="true"] #vipMobileBottomNav { display: none !important; }
+@media (min-width: 1024px) {
+    .inbox-side-col, #fb-inbox-workspace #inbox-col-list { width: 248px; flex: 0 0 248px; min-width: 0; }
     #fb-inbox-workspace #inbox-col-chat { flex: 1 1 0%; min-width: 0; }
-    #fb-inbox-workspace #customer-side-panel { width: 210px; flex: 0 0 210px; min-width: 0; }
+    #fb-inbox-workspace #customer-side-panel { width: 224px; flex: 0 0 224px; min-width: 0; }
 }
 @media (min-width: 1280px) {
     #fb-inbox-workspace #inbox-col-list { width: 272px; flex: 0 0 272px; }
     #fb-inbox-workspace #customer-side-panel { width: 248px; flex: 0 0 248px; }
 }
 </style>
-<div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden flex flex-col md:flex-row w-full max-w-full min-w-0 h-[calc(100dvh-11.5rem)] min-h-[540px] md:h-[720px]" id="fb-inbox-workspace" data-mobile-view="list">
+<div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden flex flex-col lg:flex-row w-full max-w-full min-w-0 h-[calc(100dvh-11.5rem)] min-h-[480px] lg:h-[calc(100vh-225px)]" id="fb-inbox-workspace" data-mobile-view="list">
     <!-- Column 1: Thread List -->
-    <div id="inbox-col-list" class="w-full md:w-64 flex-1 md:flex-none min-w-0 min-h-0 border-r border-gray-200 flex flex-col bg-gray-50/50">
+    <div id="inbox-col-list" class="w-full lg:w-64 flex-1 lg:flex-none min-w-0 min-h-0 border-r border-gray-200 flex flex-col bg-gray-50/50">
         <div class="p-3 border-b border-gray-200 space-y-2 bg-white">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-bold text-gray-800 uppercase tracking-wider flex items-center gap-1.5">
@@ -77,11 +78,11 @@
     </div>
 
     <!-- Column 2: Live Message Conversation Thread -->
-    <div id="inbox-col-chat" class="hidden md:flex flex-1 min-w-0 min-h-0 flex-col bg-white">
+    <div id="inbox-col-chat" class="hidden lg:flex flex-1 min-w-0 min-h-0 flex-col bg-white">
         <!-- Thread Header -->
         <div class="p-3 sm:p-3.5 border-b border-gray-200 flex items-center justify-between gap-2 bg-white shadow-xs" id="chat-header">
             <div class="flex items-center gap-2 sm:gap-3 min-w-0">
-                <button type="button" id="btn-mobile-inbox-back" onclick="window.setInboxMobileView('list')" class="md:hidden shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-bold">
+                <button type="button" id="btn-mobile-inbox-back" onclick="window.setInboxMobileView('list')" class="lg:hidden shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-bold">
                     <i class="fa-solid fa-arrow-left"></i> <span>তালিকা</span>
                 </button>
                 <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center text-xs shrink-0" id="chat-avatar">
@@ -96,7 +97,7 @@
             </div>
 
             <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" id="btn-mobile-profile-toggle" onclick="window.setInboxMobileView('profile')" class="md:hidden px-2.5 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold rounded-lg" title="কাস্টমার প্রোফাইল">
+                <button type="button" id="btn-mobile-profile-toggle" onclick="window.setInboxMobileView('profile')" class="lg:hidden px-2.5 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold rounded-lg" title="কাস্টমার প্রোফাইল">
                     <i class="fa-solid fa-user"></i>
                 </button>
                 <button type="button" onclick="window.openOrderModalFromChat()" class="px-2.5 sm:px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow-sm transition flex items-center gap-1.5 whitespace-nowrap">
@@ -147,12 +148,12 @@
     </div>
 
     <!-- Column 3: Customer Profile & Order History -->
-    <div class="hidden md:flex w-full md:w-64 flex-1 md:flex-none min-w-0 min-h-0 border-l border-gray-200 p-3.5 bg-gray-50/50 flex-col space-y-4 overflow-y-auto" id="customer-side-panel">
+    <div class="hidden lg:flex w-full lg:w-64 flex-1 lg:flex-none min-w-0 min-h-0 border-l border-gray-200 p-3.5 bg-gray-50/50 flex-col space-y-4 overflow-y-auto" id="customer-side-panel">
         <div class="flex items-center justify-between border-b pb-2">
             <h4 class="text-xs font-bold text-gray-800 uppercase tracking-wider flex items-center gap-1.5">
                 <i class="fa-solid fa-user text-blue-600"></i> কাস্টমার প্রোফাইল
             </h4>
-            <button type="button" onclick="window.setInboxMobileView('chat')" class="md:hidden px-2 py-1 rounded bg-gray-200 text-gray-800 text-[11px] font-bold">
+            <button type="button" onclick="window.setInboxMobileView('chat')" class="lg:hidden px-2 py-1 rounded bg-gray-200 text-gray-800 text-[11px] font-bold">
                 ← চ্যাটে ফিরুন
             </button>
         </div>

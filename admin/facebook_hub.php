@@ -62,8 +62,8 @@ require_once __DIR__ . '/includes/header.php';
     <!-- Top Bar with Page Switcher & FAANG KPIs -->
     <?php require_once __DIR__ . '/includes/components/facebook/fb_hub_header.php'; ?>
 
-    <!-- Navigation Tabs -->
-    <div id="fb-hub-nav-tabs" class="flex flex-wrap items-center gap-1.5 sm:gap-2 border-b border-gray-200 text-xs font-bold">
+    <!-- Navigation Tabs (Single-row on Desktop, horizontal scroll on Mobile/Tablet) -->
+    <div id="fb-hub-nav-tabs" class="flex flex-nowrap overflow-x-auto items-center gap-1 sm:gap-1.5 border-b border-gray-200 text-xs font-bold whitespace-nowrap">
         <?php
         $navTabs = [
             'inbox'    => ['label' => 'মেসেঞ্জার ইনবক্স', 'icon' => 'fa-solid fa-message'],
@@ -78,7 +78,7 @@ require_once __DIR__ . '/includes/header.php';
         foreach ($navTabs as $tabKey => $tabInfo):
             $isActive = ($activeTab === $tabKey);
         ?>
-            <button type="button" onclick="window.switchFbTab('<?= $tabKey ?>')" class="py-3 px-4 inline-flex items-center gap-2 border-b-2 transition whitespace-nowrap <?= $isActive ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' ?>">
+            <button type="button" onclick="window.switchFbTab('<?= $tabKey ?>')" class="py-2.5 px-3 inline-flex items-center gap-1.5 border-b-2 transition whitespace-nowrap shrink-0 <?= $isActive ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' ?>">
                 <i class="<?= $tabInfo['icon'] ?>"></i>
                 <?= htmlspecialchars($tabInfo['label']) ?>
             </button>
@@ -131,6 +131,9 @@ require_once __DIR__ . '/includes/header.php';
 </audio>
 
 <?php $appVer = defined('BABY_KATHA_APP_VER') ? BABY_KATHA_APP_VER : (string)time(); ?>
+<script src="../assets/js/modules/fb_inbox_media_helper.js?v=<?= $appVer ?>"></script>
+<script src="../assets/js/modules/fb_inbox_sync_helper.js?v=<?= $appVer ?>"></script>
+<script src="../assets/js/modules/fb_pages_list_helper.js?v=<?= $appVer ?>"></script>
 <script src="../assets/js/facebook_hub.js?v=<?= $appVer ?>"></script>
 <script src="../assets/js/facebook_hub_ai.js?v=<?= $appVer ?>"></script>
 <script src="../assets/js/meta_token_manager.js?v=<?= $appVer ?>"></script>

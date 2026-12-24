@@ -33,24 +33,24 @@ $allProducts = FacebookCommerceService::getOrderProducts($tenantId);
             ?>
                 <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm space-y-4">
                     <!-- Page Header & Master Toggle -->
-                    <div class="flex items-center justify-between border-b pb-3">
-                        <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-purple-500 to-indigo-600 text-white flex items-center justify-center text-lg font-bold shadow-xs">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-gradient-to-br from-purple-500 to-indigo-600 text-white flex items-center justify-center text-base sm:text-lg font-bold shadow-xs shrink-0">
                                 <i class="fa-solid fa-robot"></i>
                             </div>
-                            <div>
-                                <h3 class="text-sm font-bold text-gray-900 flex items-center gap-2">
-                                    <?= htmlspecialchars($tp['name']) ?>
-                                    <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full <?= $mode === 'on' ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-100 text-gray-600' ?>">
+                            <div class="min-w-0">
+                                <h3 class="text-sm font-bold text-gray-900 flex flex-wrap items-center gap-1.5">
+                                    <span class="truncate max-w-[165px] sm:max-w-none"><?= htmlspecialchars($tp['name']) ?></span>
+                                    <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full whitespace-nowrap shrink-0 <?= $mode === 'on' ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-100 text-gray-600' ?>">
                                         <?= $mode === 'on' ? '● AI লাইভ অন' : '○ AI বন্ধ' ?>
                                     </span>
                                 </h3>
-                                <p class="text-[11px] text-gray-500">পেজ আইডি: <?= htmlspecialchars($tp['fb_page_id']) ?></p>
+                                <p class="text-[11px] text-gray-500 truncate">পেজ আইডি: <?= htmlspecialchars($tp['fb_page_id']) ?></p>
                             </div>
                         </div>
 
                         <!-- 1-Click Fast Mode Toggle -->
-                        <div class="flex items-center gap-2">
+                        <div class="flex items-center gap-2 shrink-0">
                             <span class="text-xs font-bold <?= $mode === 'on' ? 'text-emerald-700' : 'text-gray-500' ?>">অটো-রিপ্লাই:</span>
                             <label class="relative inline-flex items-center cursor-pointer">
                                 <input type="checkbox" <?= $mode === 'on' ? 'checked' : '' ?> onchange="window.quickToggleAi(this, <?= (int)$tp['id'] ?>)" class="sr-only peer">
@@ -134,6 +134,31 @@ $allProducts = FacebookCommerceService::getOrderProducts($tenantId);
                             <div class="grid grid-cols-2 gap-3 pt-1 border-t border-purple-100">
                                 <div><label for="sched_start_<?= (int)$tp['id'] ?>" class="block text-[11px] font-semibold text-purple-900 mb-1">শুরুর সময়:</label><input type="time" id="sched_start_<?= (int)$tp['id'] ?>" name="schedule_start" value="<?= htmlspecialchars($schedStart) ?>" class="w-full bg-white border border-purple-200 rounded-lg p-1.5 font-mono text-purple-900"></div>
                                 <div><label for="sched_end_<?= (int)$tp['id'] ?>" class="block text-[11px] font-semibold text-purple-900 mb-1">শেষের সময়:</label><input type="time" id="sched_end_<?= (int)$tp['id'] ?>" name="schedule_end" value="<?= htmlspecialchars($schedEnd) ?>" class="w-full bg-white border border-purple-200 rounded-lg p-1.5 font-mono text-purple-900"></div>
+                            </div>
+                        </div>
+
+                        <!-- Voice & Product Photo AI Controls -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 bg-blue-50/70 rounded-xl border border-blue-200">
+                            <div>
+                                <label for="voice_mode_<?= (int)$tp['id'] ?>" class="block font-semibold text-blue-950 mb-1">🎙️ AI ভয়েস রিপ্লাই (TTS)</label>
+                                <?php $vMode = $ai['voice_reply_mode'] ?? 'on_voice'; ?>
+                                <select id="voice_mode_<?= (int)$tp['id'] ?>" name="voice_reply_mode" class="w-full bg-white border border-blue-200 rounded-lg p-1.5 font-medium text-blue-950">
+                                    <option value="on_voice" <?= $vMode === 'on_voice' ? 'selected' : '' ?>>কাস্টমার ভয়েস দিলে AI ভয়েস দেবে</option>
+                                    <option value="always" <?= $vMode === 'always' ? 'selected' : '' ?>>সবসময় লেখা + ভয়েস রিপ্লাই দেবে</option>
+                                    <option value="off" <?= $vMode === 'off' ? 'selected' : '' ?>>শুধু টেক্সট রিপ্লাই (ভয়েস বন্ধ)</option>
+                                </select>
+                            </div>
+                            <div class="flex items-center justify-between bg-white px-3 py-2 rounded-lg border border-blue-200">
+                                <div>
+                                    <span class="font-bold text-blue-950 block">🖼️ অটো প্রোডাক্ট ফটো পাঠানো</span>
+                                    <span class="text-[10px] text-blue-700">কাস্টমার ছবি চাইলে AI ছবিসহ পাঠাবে</span>
+                                </div>
+                                <input type="hidden" name="auto_send_product_photo" value="0">
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <?php $autoPhoto = !isset($ai['auto_send_product_photo']) || !empty($ai['auto_send_product_photo']); ?>
+                                    <input type="checkbox" name="auto_send_product_photo" value="1" <?= $autoPhoto ? 'checked' : '' ?> class="sr-only peer">
+                                    <div class="w-8 h-4 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-blue-600"></div>
+                                </label>
                             </div>
                         </div>
 
