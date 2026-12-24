@@ -33,9 +33,8 @@ $hasBrandLogo = $brandLogoUrl !== '';
 $fallbackBadge = lander_admin_initials($projectName);
 
 $storefrontUrl = '../';
-if (!empty($activeTenant)) {
-    if (!empty($activeTenant['custom_domain'])) $storefrontUrl = 'https://' . rtrim((string)$activeTenant['custom_domain'], '/') . '/';
-    elseif (!empty($activeTenant['subdomain']) && $activeTenant['subdomain'] !== 'main') $storefrontUrl = 'https://' . rtrim((string)$activeTenant['subdomain'], '/') . '.khajurabazar.store/';
+if (!empty($activeTenant) && function_exists('baby_katha_tenant_base_url')) {
+    $storefrontUrl = baby_katha_tenant_base_url(null, null, $activeTenant) . '/';
 }
 
 $pendingOrdersBadgeCount = 0;
@@ -67,6 +66,7 @@ $isMasterSuperAdmin = $isMasterEmail
 <head>
     <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($projectName) ?> | Admin Panel</title>
+    <script>window.__STORE_BASE_URL = <?= json_encode(rtrim($storefrontUrl !== '../' ? $storefrontUrl : (function_exists('baby_katha_tenant_base_url') ? baby_katha_tenant_base_url($pdo, (int)$activeTenantId, $activeTenant) : ''), '/'), JSON_UNESCAPED_SLASHES) ?>;</script>
     <?php require_once __DIR__ . '/components/auto_update_head.php'; ?>
     <link rel="icon" type="image/svg+xml" href="../favicon.svg?v=3.708.0" />
     <link rel="alternate icon" href="../favicon.ico?v=3.708.0" />
@@ -80,6 +80,7 @@ $isMasterSuperAdmin = $isMasterEmail
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     <link rel="stylesheet" href="/assets/css/vip_theme.css?v=<?= (string)(file_exists(__DIR__ . '/../../assets/css/vip_theme.css') ? filemtime(__DIR__ . '/../../assets/css/vip_theme.css') : time()) ?>">
     <link rel="stylesheet" href="/assets/css/vip_premium_polish.css?v=<?= (string)(file_exists(__DIR__ . '/../../assets/css/vip_premium_polish.css') ? filemtime(__DIR__ . '/../../assets/css/vip_premium_polish.css') : time()) ?>">
+    <link rel="stylesheet" href="/admin/assets/css/admin_responsive_multi_device.css?v=<?= (string)(file_exists(__DIR__ . '/../assets/css/admin_responsive_multi_device.css') ? filemtime(__DIR__ . '/../assets/css/admin_responsive_multi_device.css') : time()) ?>">
     <script src="/assets/js/vip_theme_engine.js?v=<?= (string)(file_exists(__DIR__ . '/../../assets/js/vip_theme_engine.js') ? filemtime(__DIR__ . '/../../assets/js/vip_theme_engine.js') : time()) ?>"></script>
     <style>
         body, .font-sans { font-family: 'Inter', 'Noto Sans Bengali', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Nirmala UI', sans-serif !important; }
@@ -90,7 +91,7 @@ $isMasterSuperAdmin = $isMasterEmail
     <script src="../assets/js/i18n.js?v=<?= (string)(filemtime(__DIR__ . '/../../assets/js/i18n.js') ?: time()) ?>"></script>
     <script src="/admin/assets/js/admin_instant_nav.js?v=<?= (string)(file_exists(__DIR__ . '/../assets/js/admin_instant_nav.js') ? filemtime(__DIR__ . '/../assets/js/admin_instant_nav.js') : time()) ?>"></script>
 </head>
-<body class="bg-gray-100 h-full md:h-screen overflow-x-hidden md:overflow-hidden" x-data="{ sidebarOpen: false, profileOpen: false }" @admin:close-mobile-drawer.window="sidebarOpen = false">
+<body class="bg-gray-100 h-full md:h-screen overflow-x-hidden md:overflow-hidden" x-data="{ sidebarOpen: false, profileOpen: false }" @admin:close-mobile-drawer.window="sidebarOpen = false" @keydown.escape.window="profileOpen = false">
 
     <!-- Top Navigation Bar (Orange Theme) -->
     <nav class="bg-orange-600 text-white shadow-lg fixed w-full z-30 h-16 flex items-center justify-between px-2.5 sm:px-4 md:px-6">
@@ -122,7 +123,7 @@ $isMasterSuperAdmin = $isMasterEmail
         </div>
 
         <!-- Search Bar (Desktop) -->
-        <form action="orders.php" method="get" class="hidden md:flex flex-1 max-w-lg mx-8 relative">
+        <form action="orders.php" method="get" class="hidden lg:flex flex-1 max-w-md mx-4 xl:mx-6 relative">
             <label for="globalHeaderSearch" class="sr-only">অর্ডার খুঁজুন</label>
             <input type="text" id="globalHeaderSearch" name="search" autocomplete="off" aria-label="অর্ডার খুঁজুন" placeholder="অর্ডার খুঁজুন (#আইডি, ফোন নম্বর, কাস্টমার)..." class="w-full pl-10 pr-4 py-2 rounded-xl bg-orange-700/80 text-white placeholder-orange-200 border border-transparent focus:outline-none focus:bg-white focus:text-gray-800 transition shadow-inner text-sm">
             <i class="fas fa-search absolute left-3 top-2.5 text-orange-200"></i>
@@ -185,7 +186,7 @@ $isMasterSuperAdmin = $isMasterEmail
         <main class="flex-1 min-w-0 relative overflow-x-hidden md:overflow-y-auto bg-slate-50 p-2.5 sm:p-4 md:p-5 pb-28 md:pb-6">
             <?php require_once __DIR__ . '/components/billing_guard.php'; ?>
             <?php if (!empty($_SESSION['admin_impersonating'])): ?>
-            <div class="mb-4 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-white p-3 sm:px-4 sm:py-3 shadow-lg flex items-center justify-between gap-3 text-xs">
+            <div class="mb-4 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-white p-3 sm:px-4 sm:py-3 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                 <div class="flex items-center gap-2.5">
                     <span class="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
                         <i class="fa-solid fa-user-shield text-base text-white"></i>
@@ -203,7 +204,7 @@ $isMasterSuperAdmin = $isMasterEmail
                         <p class="text-[11px] text-amber-100 hidden sm:block">আপনি মাস্টার অ্যাডমিন হিসেবে এই ইউজারের ইন্টারফেস ও পারমিশন প্রিভিউ করছেন।</p>
                     </div>
                 </div>
-                <div class="flex items-center gap-2 shrink-0">
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
                     <a href="../employee/dashboard.php" class="px-3.5 py-2 bg-slate-900 hover:bg-black text-white rounded-xl text-xs font-black shadow-md transition active:scale-95 flex items-center gap-1.5 shrink-0" title="এমপ্লয়ি ড্যাশবোর্ড ও মাই কুরিয়ারে যান">
                         <i class="fa-solid fa-desktop"></i>
                         <span>এমপ্লয়ি পোর্টালে ঢুকুন</span>
@@ -223,7 +224,7 @@ $isMasterSuperAdmin = $isMasterEmail
                     <p class="text-xs text-slate-500 mt-0.5">স্বাগতম, <strong class="text-slate-800 font-bold"><?= htmlspecialchars($adminName) ?></strong>! স্টোরের বর্তমান অবস্থা ও লাইভ মেট্রিক্স নিচে দেওয়া হলো।</p>
                 </div>
                 <div class="flex items-center gap-2 text-xs font-bold text-slate-600 bg-white px-3.5 py-2 rounded-xl border border-slate-200/80 shadow-xs">
-                    <i class="fa-regular fa-calendar-days text-orange-600"></i><span><?= date('l, F j, Y') ?></span>
+                    <i class="fa-regular fa-calendar-days text-orange-600"></i><span><?= (new DateTimeImmutable('now', new DateTimeZone('Asia/Dhaka')))->format('l, F j, Y') ?></span>
                 </div>
             </div>
             <?php endif; ?>
