@@ -264,5 +264,9 @@
   "admin/includes/components/orders_table_view.php",
   "admin/includes/components/orders_employee_desk_card.php",
   "admin/includes/components/orders_employee_desk_mobile.php",
-  "admin/includes/components/order_filters_view.php"
+  "admin/includes/components/order_filters_view.php",
+  "assets/js/bulk_orders.js",
+  "assets/js/modules/bulk_grid_render.js",
+  "includes/components/bulk_wizard_view.php",
+  "includes/components/bulk_batch_product_selector.php"
 ]

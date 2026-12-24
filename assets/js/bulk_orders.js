@@ -4,12 +4,12 @@
  * Strictly 200-300 lines (FAANG Modular Rule 3 compliant).
  * @version 3.840.0
  */
-const DRAFT_STORAGE_KEY = 'mr_bulk_mega_paste_v2', SEPARATOR = "\n\n------------------------------\n\n";
-let parsedBatchRows = [], currentFilterMode = 'all', currentProdFilter = 0, currentMegaSearch = '';
-const getWizardApi = () => document.getElementById('bulkWizardRoot')?.dataset.api || 'api_bulk_orders.php', toggleImportHistory = () => document.getElementById('historyDrawer')?.classList.toggle('hidden');
-const showWizardToast = (msg, type = 'success') => (window.BulkOrdersSubmitter?.showWizardToast || alert)(msg, type), playSuccessChime = () => window.BulkOrdersSubmitter?.playSuccessChime?.();
+var DRAFT_STORAGE_KEY = 'mr_bulk_mega_paste_v2', SEPARATOR = "\n\n------------------------------\n\n";
+var parsedBatchRows = [], currentFilterMode = 'all', currentProdFilter = 0, currentMegaSearch = '';
+var getWizardApi = () => document.getElementById('bulkWizardRoot')?.dataset.api || 'api_bulk_orders.php', toggleImportHistory = () => document.getElementById('historyDrawer')?.classList.toggle('hidden');
+var showWizardToast = (msg, type = 'success') => (window.BulkOrdersSubmitter?.showWizardToast || alert)(msg, type), playSuccessChime = () => window.BulkOrdersSubmitter?.playSuccessChime?.();
 
-const getDhakaYmd = (offset = 0) => {
+var getDhakaYmd = (offset = 0) => {
     const d = new Date(Date.now() + (offset * 86400000));
     try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka' }).format(d); }
     catch (_) { const p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`; }
@@ -236,33 +236,33 @@ function allowDuplicateRow(idx) {
     showWizardToast('✅ পার্সেলটি নতুন অর্ডার হিসেবে সফলভাবে অনুমোদন দেওয়া হয়েছে!');
 }
 
-const setRowValid = r => {
+var setRowValid = r => {
     let p = String(r.customer_phone || '').replace(/\D+/g, '').replace(/^880/, '0').replace(/^88/, '');
     if (p.length === 10 && p.startsWith('1')) p = '0' + p;
     r.customer_phone = p;
     const hasTh = Boolean(r.thana && (!r.thana_unresolved || r.thana_manually_selected));
     r.is_valid = Boolean(/^01[3-9]\d{8}$/.test(r.customer_phone) && (r.shipping_address || '').length >= 3 && r.district && hasTh && r.product_id);
 };
-const filterParsedRows = m => {
+var filterParsedRows = m => {
     currentFilterMode = m; const btns = { all: 'filterBtn_all', ready: 'filterBtn_ready', issues: 'filterBtn_issues', dup: 'filterBtn_dup' };
     const defs = { all: 'bg-slate-100 text-slate-700', ready: 'bg-emerald-50 text-emerald-700 border border-emerald-200', issues: 'bg-rose-50 text-rose-700 border border-rose-200', dup: 'bg-amber-50 text-amber-800 border border-amber-200' };
     Object.entries(btns).forEach(([k, id]) => { const el = document.getElementById(id); if (el) el.className = `px-2.5 py-1 rounded-lg font-bold text-xs ${k === m ? 'bg-slate-900 text-white shadow-sm ring-2 ring-orange-500/50' : defs[k]}`; });
     renderParsedCards();
 }, filterByProduct = p => { currentProdFilter = p; renderParsedCards(); };
-const removeParsedRow = idx => { parsedBatchRows.splice(idx, 1); updateMegaCounters(); renderParsedCards(); };
-const toggleSelectAllParsedRows = checked => { parsedBatchRows.forEach(r => { r.selected = checked; }); updateMegaCounters(); renderParsedCards(); };
-const toggleRowSelect = (idx, checked) => { if (parsedBatchRows[idx]) { parsedBatchRows[idx].selected = checked; updateMegaCounters(); } };
-const updateRowField = (idx, field, val) => { if (parsedBatchRows[idx]) { parsedBatchRows[idx][field] = val; if (field === 'thana') { parsedBatchRows[idx].thana_unresolved = false; parsedBatchRows[idx].thana_manually_selected = true; parsedBatchRows[idx].issues = (parsedBatchRows[idx].issues || []).filter(iss => !iss.includes('থানা')); } setRowValid(parsedBatchRows[idx]); updateMegaCounters(); window.BulkGridRender?.updateRowStatus?.(idx, parsedBatchRows[idx]); } };
-const onRowProductSelect = (idx, prodId) => { if (!parsedBatchRows[idx]) return; const pId = parseInt(prodId, 10) || 0, prods = (typeof window !== 'undefined' && Array.isArray(window._wizardProducts)) ? window._wizardProducts : [], prod = prods.find(p => p.id == pId); parsedBatchRows[idx].product_id = pId; parsedBatchRows[idx].product_name = prod ? prod.name : ''; if (prod && (!parsedBatchRows[idx].amount || parsedBatchRows[idx].amount <= 0)) parsedBatchRows[idx].amount = (parseFloat(prod.price) || 0) * (parsedBatchRows[idx].quantity || 1); setRowValid(parsedBatchRows[idx]); updateMegaCounters(); renderParsedCards(); };
-const onRowDistrictSelect = (idx, dist) => { if (parsedBatchRows[idx]) { parsedBatchRows[idx].district = dist; parsedBatchRows[idx].thana = (window.BDGeoIntelligence?.getThanas(dist) || ['সদর'])[0] || 'সদর'; parsedBatchRows[idx].thana_unresolved = false; parsedBatchRows[idx].thana_manually_selected = false; setRowValid(parsedBatchRows[idx]); updateMegaCounters(); renderParsedCards(); } };
-const onMegaLiveSearch = q => { currentMegaSearch = q || ''; renderParsedCards(); };
+var removeParsedRow = idx => { parsedBatchRows.splice(idx, 1); updateMegaCounters(); renderParsedCards(); };
+var toggleSelectAllParsedRows = checked => { parsedBatchRows.forEach(r => { r.selected = checked; }); updateMegaCounters(); renderParsedCards(); };
+var toggleRowSelect = (idx, checked) => { if (parsedBatchRows[idx]) { parsedBatchRows[idx].selected = checked; updateMegaCounters(); } };
+var updateRowField = (idx, field, val) => { if (parsedBatchRows[idx]) { parsedBatchRows[idx][field] = val; if (field === 'thana') { parsedBatchRows[idx].thana_unresolved = false; parsedBatchRows[idx].thana_manually_selected = true; parsedBatchRows[idx].issues = (parsedBatchRows[idx].issues || []).filter(iss => !iss.includes('থানা')); } setRowValid(parsedBatchRows[idx]); updateMegaCounters(); window.BulkGridRender?.updateRowStatus?.(idx, parsedBatchRows[idx]); } };
+var onRowProductSelect = (idx, prodId) => { if (!parsedBatchRows[idx]) return; const pId = parseInt(prodId, 10) || 0, prods = (typeof window !== 'undefined' && Array.isArray(window._wizardProducts)) ? window._wizardProducts : [], prod = prods.find(p => p.id == pId); parsedBatchRows[idx].product_id = pId; parsedBatchRows[idx].product_name = prod ? prod.name : ''; if (prod && (!parsedBatchRows[idx].amount || parsedBatchRows[idx].amount <= 0)) parsedBatchRows[idx].amount = (parseFloat(prod.price) || 0) * (parsedBatchRows[idx].quantity || 1); setRowValid(parsedBatchRows[idx]); updateMegaCounters(); renderParsedCards(); };
+var onRowDistrictSelect = (idx, dist) => { if (parsedBatchRows[idx]) { parsedBatchRows[idx].district = dist; parsedBatchRows[idx].thana = (window.BDGeoIntelligence?.getThanas(dist) || ['সদর'])[0] || 'সদর'; parsedBatchRows[idx].thana_unresolved = false; parsedBatchRows[idx].thana_manually_selected = false; setRowValid(parsedBatchRows[idx]); updateMegaCounters(); renderParsedCards(); } };
+var onMegaLiveSearch = q => { currentMegaSearch = q || ''; renderParsedCards(); };
 function bulkAssignDefaultProduct() {
     const cfg = getBatchConfig(), prods = (typeof window !== 'undefined' && Array.isArray(window._wizardProducts)) ? window._wizardProducts : [];
     const n = window.BulkBatchActions?.applyDefaultProductToUnassigned?.(parsedBatchRows, cfg.default_product_id, prods, (_, r) => setRowValid(r)) || 0;
     if (n > 0) { updateMegaCounters(); renderParsedCards(); playSuccessChime(); showWizardToast(`✨ ${n}টি অর্ডারে ডিফল্ট পণ্য সেট হয়েছে!`); }
 }
-const exportBatchToCSV = () => window.BulkBatchActions?.exportToCSV?.(parsedBatchRows, 'bulk_batch_' + Date.now());
-const renderParsedCards = () => {
+var exportBatchToCSV = () => window.BulkBatchActions?.exportToCSV?.(parsedBatchRows, 'bulk_batch_' + Date.now());
+var renderParsedCards = () => {
     const c = document.getElementById('parsedCardsContainer');
     if (c && window.BulkGridRender?.render) window.BulkGridRender.render(c, parsedBatchRows, currentFilterMode, updateRowField, removeParsedRow, onRowDistrictSelect, onRowProductSelect, currentProdFilter, currentMegaSearch);
 };

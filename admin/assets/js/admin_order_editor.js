@@ -4,7 +4,7 @@
  */
 
 window._currentAdminEditingOrder = null;
-const _el = (id) => document.getElementById(id);
+var _el = (id) => document.getElementById(id);
 
 function openAdminEditOrderModal(orderId) {
     const modal = _el('adminOrderEditModal');

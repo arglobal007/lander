@@ -16,9 +16,9 @@ declare(strict_types=1);
                 <i class="fa-solid fa-box-open text-sm"></i>
             </div>
             <div class="min-w-0">
-                <span class="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
+                <span class="text-sm font-bold text-slate-900 dark:text-slate-100 flex flex-wrap items-center gap-1.5">
                     <span>ব্যাচ প্রোডাক্ট সিলেকশন</span>
-                    <span class="text-[10px] px-2 py-0.5 rounded-full font-extrabold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">অটো-ডিটেক্ট মোড সক্রিয়</span>
+                    <span class="text-[10px] px-2 py-0.5 rounded-full font-extrabold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 whitespace-nowrap shrink-0">অটো-ডিটেক্ট মোড সক্রিয়</span>
                 </span>
                 <p class="text-[11px] text-slate-500 dark:text-slate-400">অপশনাল: খালি রাখলে WhatsApp মেসেজ থেকে স্বয়ংক্রিয়ভাবে প্রোডাক্ট কাউন্ট হবে। চাইলে ফিক্সড পণ্য যোগ করতে পারেন।</p>
             </div>
@@ -54,7 +54,7 @@ declare(strict_types=1);
 <!-- ========================================================================= -->
 <!-- FAANG-Grade Visual Product Picker Modal (Mobile Bottom-Sheet / Desktop)    -->
 <!-- ========================================================================= -->
-<div id="batchProductPickerModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 transition-opacity">
+<div id="batchProductPickerModal" class="hidden fixed inset-0 z-[60] bg-slate-950/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 transition-opacity">
     <div class="w-full sm:max-w-2xl bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col max-h-[90vh] sm:max-h-[85vh] overflow-hidden transform transition-all">
         <!-- Modal Header -->
         <div class="p-3.5 sm:p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3 bg-slate-50/70 dark:bg-slate-900">
@@ -76,7 +76,7 @@ declare(strict_types=1);
         <div class="p-3 border-b border-slate-100 dark:border-slate-800 space-y-2 bg-white dark:bg-slate-900">
             <div class="relative">
                 <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                <input type="text" id="batchPickerSearchInput" oninput="BulkBatchProducts.filterPickerProducts(this.value)" placeholder="🔍 নাম, SKU বা দাম লিখে খুঁজুন..." class="w-full pl-8 pr-8 py-2 text-xs font-semibold rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:border-orange-500 focus:bg-white focus:outline-none shadow-2xs">
+                <input type="text" id="batchPickerSearchInput" oninput="BulkBatchProducts.filterPickerProducts(this.value)" placeholder="নাম, SKU বা দাম লিখে খুঁজুন..." class="w-full pl-8 pr-8 py-2 text-xs font-semibold rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:border-orange-500 focus:bg-white focus:outline-none shadow-2xs">
                 <button type="button" id="batchPickerSearchClear" onclick="BulkBatchProducts.clearPickerSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs font-black">&times;</button>
             </div>
             <div class="flex items-center justify-between text-[11px]">

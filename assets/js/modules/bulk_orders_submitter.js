@@ -11,7 +11,7 @@
 
     function showWizardToast(msg, type = 'success') {
         const t = document.createElement('div');
-        t.className = `fixed bottom-5 right-5 px-4 py-3 rounded-xl text-xs font-extrabold text-white z-50 shadow-xl flex items-center gap-2 transition-all duration-300 ${type === 'success' ? 'bg-emerald-600' : 'bg-rose-600'}`;
+        t.className = `fixed top-20 right-4 px-4 py-3 rounded-xl text-xs font-extrabold text-white z-[70] shadow-xl flex items-center gap-2 transition-all duration-300 ${type === 'success' ? 'bg-emerald-600' : 'bg-rose-600'}`;
         t.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-circle-check' : 'fa-triangle-exclamation'}"></i> <span>${msg}</span>`;
         document.body.appendChild(t);
         setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 3500);

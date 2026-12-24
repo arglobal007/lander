@@ -28,7 +28,7 @@ window._wizardProducts = <?php echo json_encode($products, JSON_UNESCAPED_UNICOD
     <!-- 1. Clean White + Orange Header Banner -->
     <div class="relative overflow-hidden rounded-2xl bg-white border border-orange-200/90 p-4 sm:p-5 shadow-xs">
         <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600"></div>
-        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div class="flex items-center gap-3">
                 <a href="<?= htmlspecialchars($ordersBackUrl) ?>" class="w-10 h-10 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-600 border border-orange-200 flex items-center justify-center transition active:scale-95 shrink-0" title="অর্ডার লিস্ট">
                     <i class="fa-solid fa-arrow-left text-xs"></i>
@@ -176,10 +176,10 @@ window._wizardProducts = <?php echo json_encode($products, JSON_UNESCAPED_UNICOD
             </div>
 
             <!-- Table Container -->
-            <div id="parsedCardsContainer" class="space-y-3 pb-32" style="padding-bottom: 140px;"></div>
+            <div id="parsedCardsContainer" class="space-y-3 pb-4"></div>
 
             <!-- Bottom Save Action Bar (Air Global BD Mini 1:1) -->
-            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-md flex flex-wrap items-center justify-between gap-3 sticky bottom-4 z-20">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-md flex flex-wrap items-center justify-between gap-3 lg:sticky lg:bottom-4 z-20 mb-20 lg:mb-0">
                 <div class="text-xs text-slate-600 dark:text-slate-300 font-semibold">
                     <span id="selectedCountDisplay" class="font-bold text-slate-900 dark:text-slate-100">0টি পার্সেল</span> নির্বাচিত হয়েছে
                 </div>
