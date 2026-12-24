@@ -96,7 +96,7 @@ var InboxUI = {
             try { meta = m.metadata_json ? JSON.parse(m.metadata_json) : null; } catch(e){}
             const hasMedia = meta && ((Array.isArray(meta.attachments) && meta.attachments.length > 0) || meta.image_url || meta.audio_url);
             const rawText = (m.message_text || '').trim();
-            const showText = !(hasMedia && (rawText === '' || rawText === '[মিডিয়া অ্যাটাচমেন্ট]'));
+            const showText = !(hasMedia && (rawText === '' || rawText === '[মিডিয়া অ্যাটাচমেন্ট]' || rawText === '[মিডিয়া অ্যাটাচমেন্ট]'));
 
             return `
                 <div class="flex ${isCust ? 'justify-start' : 'justify-end'} mb-3">

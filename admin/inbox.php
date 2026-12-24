@@ -36,6 +36,7 @@ require_once __DIR__ . '/includes/header.php';
 ?>
 
 <style>
+html[data-inbox-chat="true"] #vipMobileBottomNav { display: none !important; }
 @media (min-width: 1024px) {
     .inbox-side-col { width: 224px !important; }
     #inboxWorkspace { height: 780px !important; }
