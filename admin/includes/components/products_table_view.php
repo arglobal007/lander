@@ -10,27 +10,27 @@ declare(strict_types=1);
  */
 ?>
 
-<div class="space-y-5 max-w-7xl mx-auto pb-12">
+<div class="space-y-5 max-w-7xl mx-auto pb-20 sm:pb-12">
     <!-- 1. Clean White & Orange Header Banner -->
-    <div class="relative overflow-hidden rounded-2xl bg-white border border-orange-200 p-5 sm:p-6 text-slate-900 shadow-sm">
-        <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div class="flex items-center gap-3.5">
+    <div class="relative overflow-hidden rounded-2xl bg-white border border-orange-200 p-4 sm:p-6 text-slate-900 shadow-sm">
+        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5 min-w-0">
                 <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-orange-500 to-amber-500 text-white flex items-center justify-center font-black text-xl shadow-md shadow-orange-500/20 shrink-0">
                     <i class="fa-solid fa-boxes-stacked"></i>
                 </div>
-                <div>
+                <div class="min-w-0">
                     <div class="flex flex-wrap items-center gap-2">
-                        <h1 class="text-xl sm:text-2xl font-black tracking-tight text-slate-900">প্রোডাক্ট ও ইনভেন্টরি ক্যাটালগ</h1>
-                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-orange-50 text-orange-700 border border-orange-200 uppercase tracking-wider"><?= htmlspecialchars($storeName ?? 'Misty Rani Shop') ?></span>
+                        <h1 class="text-lg sm:text-2xl font-black tracking-tight text-slate-900">প্রোডাক্ট ও ইনভেন্টরি ক্যাটালগ</h1>
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-orange-50 text-orange-700 border border-orange-200 uppercase tracking-wider whitespace-nowrap shrink-0"><?= htmlspecialchars($storeName ?? 'Misty Rani Shop') ?></span>
                     </div>
                     <p class="text-xs text-slate-500 mt-0.5 font-medium">ইনভেন্টরি, সাইজ/ভ্যারিয়েন্ট, মূল্য এবং ল্যান্ডিং পেজের স্টক ম্যানেজমেন্ট</p>
                 </div>
             </div>
             <?php if (!empty($isProductOwner)): ?>
-            <div>
+            <div class="shrink-0">
                 <button id="addProductBtn"
                         type="button"
-                        class="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 px-4 py-2.5 text-xs font-bold text-white shadow-md transition active:scale-95 focus:outline-none cursor-pointer">
+                        class="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 px-4 py-2.5 text-xs font-bold text-white shadow-md transition active:scale-95 focus:outline-none cursor-pointer whitespace-nowrap shrink-0">
                     <i class="fa-solid fa-plus text-xs"></i>
                     <span>নতুন প্রোডাক্ট যুক্ত করুন</span>
                 </button>
@@ -66,16 +66,29 @@ declare(strict_types=1);
             কোনো প্রোডাক্ট পাওয়া যায়নি। নতুন প্রোডাক্ট যোগ করতে "নতুন প্রোডাক্ট যুক্ত করুন" বাটনে ক্লিক করুন।
         </div>
     <?php else: ?>
-        <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-xs flex items-center justify-between gap-3">
-            <div class="relative flex-1 max-w-md">
+        <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+            <div class="relative flex-1 min-w-0">
                 <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
                 <input type="text" id="productSearchInput" placeholder="প্রোডাক্টের নাম, SKU বা ক্যাটাগরি দিয়ে খুঁজুন..." class="w-full pl-9 pr-3 py-2 text-xs font-bold text-slate-800 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500">
             </div>
-            <span id="productSearchCount" class="text-[11px] font-bold text-slate-500 shrink-0">মোট <?= count($products) ?>টি প্রোডাক্ট</span>
+            <div class="flex flex-wrap items-center gap-2">
+                <select id="productCategoryFilter" aria-label="ক্যাটাগরি ফিল্টার" class="text-xs font-bold text-slate-700 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 focus:outline-none focus:border-orange-500">
+                    <option value="">সকল ক্যাটাগরি</option>
+                    <?php foreach ($categories as $cat): ?>
+                        <option value="<?= (int)$cat['id'] ?>"><?= htmlspecialchars((string)$cat['name'], ENT_QUOTES, 'UTF-8') ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <select id="productStatusFilter" aria-label="স্ট্যাটাস ফিল্টার" class="text-xs font-bold text-slate-700 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 focus:outline-none focus:border-orange-500">
+                    <option value="">সকল স্ট্যাটাস</option>
+                    <?php foreach ($productStatuses as $stKey => $stLabel): ?>
+                        <option value="<?= htmlspecialchars($stKey, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($stLabel, ENT_QUOTES, 'UTF-8') ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <span id="productSearchCount" class="text-[11px] font-bold text-slate-500 whitespace-nowrap shrink-0 px-1">মোট <?= count($products) ?>টি প্রোডাক্ট</span>
+            </div>
         </div>
-        <script>document.getElementById('productSearchInput')?.addEventListener('input',function(){var q=this.value.trim().toLowerCase(),n=0;document.querySelectorAll('table tbody tr').forEach(function(r){var ok=!q||r.textContent.toLowerCase().includes(q);r.style.display=ok?'':'none';if(ok)n++;});document.querySelectorAll('.md\\:hidden > div').forEach(function(c){c.style.display=!q||c.textContent.toLowerCase().includes(q)?'':'none';});var cnt=document.getElementById('productSearchCount');if(cnt)cnt.textContent=q?(n+'টি পাওয়া গেছে'):'মোট <?= count($products) ?>টি প্রোডাক্ট';});</script>
-        <!-- 2. Dual-View: Mobile Product Cards Container (block md:hidden) -->
-        <div class="block md:hidden space-y-3">
+        <!-- 2. Dual-View: Mobile & Tablet Product Cards Container (block lg:hidden) -->
+        <div id="productCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:hidden gap-3">
             <?php foreach ($products as $product):
                 $imageUrl = lander_product_image_url($product['image_url'] ?? null) ?? '';
                 $normalizedImageValue = lander_normalize_product_image_path($product['image_url'] ?? null, $uploadPrefix);
@@ -107,7 +120,7 @@ declare(strict_types=1);
                 $copyLines[] = "🚚 ক্যাশ অন ডেলিভারি (পণ্য দেখে মূল্য পরিশোধ) সুবিধা রয়েছে।";
                 $productCopyText = implode("\n", $copyLines);
             ?>
-                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3">
+                <div class="product-card-item bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3 overflow-hidden" data-category-id="<?= $product['category_id'] !== null ? (int)$product['category_id'] : '' ?>" data-status="<?= htmlspecialchars($status, ENT_QUOTES, 'UTF-8') ?>">
                     <div class="flex items-start gap-3">
                         <div class="h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
                             <img src="<?php echo htmlspecialchars($imageUrl, ENT_QUOTES, 'UTF-8'); ?>"
@@ -128,9 +141,15 @@ declare(strict_types=1);
                         </div>
                     </div>
 
-                    <?php if ($prodSizesClean !== ''): ?>
-                        <div class="text-[11px] text-slate-600 bg-slate-50 p-2 rounded-xl border border-slate-100">
-                            <span class="font-bold text-slate-500">সাইজ:</span> <?php echo htmlspecialchars($prodSizesClean, ENT_QUOTES, 'UTF-8'); ?>
+                    <?php
+                    $displaySizes = trim(preg_replace('/https?:\/\/\S+/i', '', $prodSizesClean), " ,|");
+                    if ($displaySizes !== ''): ?>
+                        <div class="text-[11px] text-slate-600 bg-slate-50 p-2 rounded-xl border border-slate-100 break-words line-clamp-2">
+                            <span class="font-bold text-slate-500">সাইজ:</span> <?php echo htmlspecialchars($displaySizes, ENT_QUOTES, 'UTF-8'); ?>
+                        </div>
+                    <?php elseif ($prodSizesClean !== ''): ?>
+                        <div class="text-[11px] text-slate-500 bg-slate-50 p-2 rounded-xl border border-slate-100">
+                            <i class="fa-solid fa-images text-orange-500 mr-1"></i> মিডিয়া / ভ্যারিয়েন্ট সংযুক্ত
                         </div>
                     <?php endif; ?>
 
@@ -174,8 +193,8 @@ declare(strict_types=1);
             <?php endforeach; ?>
         </div>
 
-        <!-- 3. Dual-View: Desktop Table Container (hidden md:block) -->
-        <div class="hidden md:block rounded-2xl bg-white border border-slate-200 shadow-xs overflow-hidden">
+        <!-- 3. Dual-View: Desktop Table Container (hidden lg:block) -->
+        <div class="hidden lg:block rounded-2xl bg-white border border-slate-200 shadow-xs overflow-hidden">
             <div class="overflow-x-auto">
                 <table class="w-full divide-y divide-slate-200 text-xs text-left">
                     <thead class="bg-slate-50 text-slate-600 uppercase font-black tracking-wider text-[10.5px]">
@@ -221,7 +240,7 @@ declare(strict_types=1);
                         $copyLines[] = "🚚 ক্যাশ অন ডেলিভারি (পণ্য দেখে মূল্য পরিশোধ) সুবিধা রয়েছে।";
                         $productCopyText = implode("\n", $copyLines);
                     ?>
-                        <tr class="hover:bg-orange-50/30 transition">
+                        <tr class="product-table-row hover:bg-orange-50/30 transition" data-category-id="<?= $product['category_id'] !== null ? (int)$product['category_id'] : '' ?>" data-status="<?= htmlspecialchars($status, ENT_QUOTES, 'UTF-8') ?>">
                             <td class="px-2 py-2.5">
                                 <div class="h-10 w-10 overflow-hidden rounded-xl border border-slate-200 bg-slate-50 shrink-0">
                                     <img src="<?php echo htmlspecialchars($imageUrl, ENT_QUOTES, 'UTF-8'); ?>"

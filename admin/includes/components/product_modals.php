@@ -10,21 +10,22 @@ declare(strict_types=1);
 ?>
 
 <!-- Add / Edit Product Modal -->
-<div id="productModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
-    <div class="fixed inset-0 bg-gray-900/60 backdrop-blur-xs"></div>
-    <div class="relative w-full max-w-3xl max-h-[88vh] overflow-y-auto rounded-2xl bg-white p-4 sm:p-6 shadow-2xl my-auto">
-        <div class="flex items-start justify-between">
+<div id="productModal" class="fixed inset-0 z-[9999] hidden items-center justify-center p-3 sm:p-4">
+    <div class="modal-backdrop-close fixed inset-0 bg-gray-900/60 backdrop-blur-xs"></div>
+    <div class="relative w-full max-w-3xl max-h-[90vh] flex flex-col rounded-2xl bg-white shadow-2xl overflow-hidden">
+        <div class="flex items-start justify-between px-4 sm:px-6 pt-4 sm:pt-5 pb-3 border-b border-gray-100 shrink-0 bg-white">
             <div>
-                <h2 id="productModalTitle" class="text-xl font-semibold text-gray-900">Add New Product</h2>
-                <p class="text-sm text-gray-500">Upload product details, pricing, and availability.</p>
+                <h2 id="productModalTitle" class="text-lg sm:text-xl font-semibold text-gray-900">Add New Product</h2>
+                <p class="text-xs sm:text-sm text-gray-500">Upload product details, pricing, and availability.</p>
             </div>
-            <button type="button" class="product-modal-close text-gray-400 hover:text-gray-600">
+            <button type="button" class="product-modal-close text-gray-400 hover:text-gray-600 p-1 cursor-pointer">
                 <span class="sr-only">Close</span>
                 <i class="fa-solid fa-xmark text-lg"></i>
             </button>
         </div>
 
-        <form id="productForm" method="POST" enctype="multipart/form-data" class="mt-6 space-y-4">
+        <form id="productForm" method="POST" enctype="multipart/form-data" class="flex-1 min-h-0 flex flex-col overflow-hidden">
+            <div class="flex-1 overflow-y-auto px-4 sm:px-6 py-4 space-y-4">
             <?= baby_katha_csrf_field() ?>
             <input type="hidden" name="action" id="productAction" value="create_product">
             <input type="hidden" name="product_id" id="productId" value="">
@@ -149,7 +150,8 @@ declare(strict_types=1);
                 </div>
             </div>
 
-            <div class="flex items-center justify-between gap-3 pt-4 border-t border-gray-100">
+            </div>
+            <div class="flex items-center justify-between gap-3 px-4 sm:px-6 py-3 sm:py-4 border-t border-gray-100 bg-gray-50/70 shrink-0">
                 <button type="button" id="copyModalProductBtn" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold border border-emerald-200 transition cursor-pointer" title="এই প্রোডাক্টের বিবরণ কপি করুন">
                     <i class="fa-regular fa-copy"></i> <span>বিবরণ কপি</span>
                 </button>
@@ -167,8 +169,8 @@ declare(strict_types=1);
 </div>
 
 <!-- Delete Product Confirmation Modal -->
-<div id="deleteModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4">
-    <div class="absolute inset-0 bg-gray-900/60"></div>
+<div id="deleteModal" class="fixed inset-0 z-[9999] hidden items-center justify-center p-4">
+    <div class="modal-backdrop-close absolute inset-0 bg-gray-900/60"></div>
     <div class="relative w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
         <div class="flex items-start justify-between">
             <div>

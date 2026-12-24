@@ -105,8 +105,35 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.product-modal-close').forEach(b => b.addEventListener('click', () => closeModal(productModal)));
     document.querySelectorAll('.delete-modal-close').forEach(b => b.addEventListener('click', () => closeModal(deleteModal)));
 
-    [productModal, deleteModal].forEach(m => m?.addEventListener('click', e => { if (e.target === m) closeModal(m); }));
+    [productModal, deleteModal].forEach(m => m?.addEventListener('click', e => {
+        if (e.target === m || e.target.classList.contains('modal-backdrop-close')) closeModal(m);
+    }));
     document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(productModal); closeModal(deleteModal); } });
+
+    const filterProducts = () => {
+        const q = ($('productSearchInput')?.value || '').trim().toLowerCase();
+        const catId = $('productCategoryFilter')?.value || '';
+        const st = $('productStatusFilter')?.value || '';
+        const rows = document.querySelectorAll('.product-table-row');
+        const cards = document.querySelectorAll('.product-card-item');
+        const totalCount = rows.length || cards.length;
+        let visibleCount = 0;
+
+        const matches = (el) => {
+            const okQ = !q || el.textContent.toLowerCase().includes(q);
+            const okCat = !catId || (el.dataset.categoryId || '') === catId;
+            const okSt = !st || (el.dataset.status || '') === st;
+            return okQ && okCat && okSt;
+        };
+
+        rows.forEach(r => { const ok = matches(r); r.style.display = ok ? '' : 'none'; if (ok) visibleCount++; });
+        cards.forEach(c => { const ok = matches(c); c.style.display = ok ? '' : 'none'; if (!rows.length && ok) visibleCount++; });
+        const cnt = $('productSearchCount');
+        if (cnt) cnt.textContent = (q || catId || st) ? `${visibleCount}টি পাওয়া গেছে` : `মোট ${totalCount}টি প্রোডাক্ট`;
+    };
+    $('productSearchInput')?.addEventListener('input', filterProducts);
+    $('productCategoryFilter')?.addEventListener('change', filterProducts);
+    $('productStatusFilter')?.addEventListener('change', filterProducts);
 
     addProductBtn?.addEventListener('click', openCreateModal);
     document.querySelectorAll('.edit-product-btn').forEach(b => b.addEventListener('click', () => openEditModal(b)));
