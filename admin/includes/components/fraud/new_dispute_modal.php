@@ -7,11 +7,11 @@ declare(strict_types=1);
 ?>
 <?php $isDisputePathaoOnly = ((function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1) !== 6); ?>
 <!-- Modal: New Dispute -->
-<div id="newDisputeModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4" onkeydown="if(event.key==='Escape') closeNewDisputeModal();">
+<div id="newDisputeModal" onclick="if(event.target===this) closeNewDisputeModal();" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4" onkeydown="if(event.key==='Escape') closeNewDisputeModal();">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 shadow-xl">
         <div class="flex items-center justify-between border-b pb-2">
             <h3 class="font-bold text-gray-900 text-sm">নতুন কুরিয়ার ডিসপিউট দায়ের</h3>
-            <button onclick="closeNewDisputeModal()" class="text-gray-400 hover:text-gray-600 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+            <button type="button" onclick="closeNewDisputeModal()" class="text-gray-400 hover:text-gray-600 cursor-pointer" aria-label="মোডাল বন্ধ করুন"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <form id="disputeForm" onsubmit="submitNewDispute(event)" class="space-y-2.5 text-xs">
             <div>

@@ -3,6 +3,26 @@
  */
 let lastCheckedPhone = '';
 
+function escHtml(v) {
+    return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+const DISPUTE_TYPE_LABELS = {
+    fake_attempt: 'ভুয়া অ্যাটেম্পট',
+    damaged: 'ক্ষতিগ্রস্ত পার্সেল',
+    lost: 'হারিয়ে যাওয়া পার্সেল',
+    wrong_return: 'ভুল রিটার্ন',
+    cod_shortage: 'COD ঘাটতি'
+};
+
+const DISPUTE_STATUS_MAP = {
+    open: { label: 'ওপেন', cls: 'bg-amber-100 text-amber-800' },
+    under_review: { label: 'তদন্তাধীন', cls: 'bg-sky-100 text-sky-800' },
+    resolved_won: { label: 'জয়ী ক্লেইম', cls: 'bg-emerald-100 text-emerald-800' },
+    resolved_lost: { label: 'বাতিল', cls: 'bg-rose-100 text-rose-800' },
+    cancelled: { label: 'বাতিল', cls: 'bg-gray-100 text-gray-700' }
+};
+
 async function loadDisputeData() {
     try {
         const res = await fetch('api_fraud_disputes.php?action=summary');
@@ -18,28 +38,60 @@ async function loadDisputeData() {
 }
 
 async function loadDisputes() {
+    const tbody = document.getElementById('disputesTbody');
+    const mob = document.getElementById('disputesMobileList');
     try {
         const st = document.getElementById('filterStatus').value;
-        const res = await fetch(`api_fraud_disputes.php?action=list&status=${st}`);
+        const res = await fetch(`api_fraud_disputes.php?action=list&status=${encodeURIComponent(st)}`);
         const d = await res.json();
-        const tbody = document.getElementById('disputesTbody');
         if (!d?.success || !d.disputes?.length) {
-            tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-gray-400">কোনো ডিসপিউট ক্লেইম পাওয়া যায়নি।</td></tr>';
+            if (tbody) tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-gray-400">কোনো ডিসপিউট ক্লেইম পাওয়া যায়নি।</td></tr>';
+            if (mob) mob.innerHTML = '<div class="py-8 text-center text-xs text-gray-400">কোনো ডিসপিউট ক্লেইম পাওয়া যায়নি।</div>';
             return;
         }
-        tbody.innerHTML = d.disputes.map(r => `
-            <tr class="hover:bg-gray-50/50">
-                <td class="py-2.5 px-4 font-mono font-bold text-gray-800">#${r.order_number}</td>
-                <td class="py-2.5 px-4"><span class="capitalize font-bold text-gray-700">${r.courier_name}</span> <span class="font-mono text-gray-400 text-[11px] block">${r.tracking_code || 'N/A'}</span></td>
-                <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">${r.dispute_type}</span></td>
-                <td class="py-2.5 px-4 font-bold text-gray-900">৳${parseFloat(r.claim_amount).toLocaleString()}</td>
-                <td class="py-2.5 px-4 font-bold text-emerald-600">৳${parseFloat(r.settlement_amount).toLocaleString()}</td>
-                <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${r.status === 'resolved_won' ? 'bg-emerald-100 text-emerald-800' : (r.status === 'open' ? 'bg-amber-100 text-amber-800' : 'bg-gray-100 text-gray-700')}">${r.status}</span></td>
-                <td class="py-2.5 px-4 text-right">
-                    ${r.status === 'open' ? `<button onclick="resolveDisputePrompt(${r.id}, ${r.claim_amount})" class="px-2.5 py-1 text-[11px] font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded cursor-pointer">উদ্ধার নিষ্পন্ন</button>` : `<span class="text-gray-400 text-[10px]">সম্পন্ন</span>`}
-                </td>
-            </tr>`).join('');
-    } catch (e) {}
+        if (tbody) {
+            tbody.innerHTML = d.disputes.map(r => {
+                const stInfo = DISPUTE_STATUS_MAP[r.status] || { label: r.status, cls: 'bg-gray-100 text-gray-700' };
+                const typeLabel = DISPUTE_TYPE_LABELS[r.dispute_type] || r.dispute_type;
+                return `
+                <tr class="hover:bg-gray-50/50">
+                    <td class="py-2.5 px-4 font-mono font-bold text-gray-800 whitespace-nowrap">#${escHtml(r.order_number)}</td>
+                    <td class="py-2.5 px-4"><span class="capitalize font-bold text-gray-700">${escHtml(r.courier_name)}</span> <span class="font-mono text-gray-400 text-[11px] block">${escHtml(r.tracking_code || 'N/A')}</span></td>
+                    <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 whitespace-nowrap">${escHtml(typeLabel)}</span></td>
+                    <td class="py-2.5 px-4 font-bold text-gray-900 whitespace-nowrap">৳${(parseFloat(r.claim_amount) || 0).toLocaleString()}</td>
+                    <td class="py-2.5 px-4 font-bold text-emerald-600 whitespace-nowrap">৳${(parseFloat(r.settlement_amount) || 0).toLocaleString()}</td>
+                    <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap ${stInfo.cls}">${escHtml(stInfo.label)}</span></td>
+                    <td class="py-2.5 px-4 text-right whitespace-nowrap">
+                        ${r.status === 'open' ? `<button type="button" onclick="resolveDisputePrompt(${Number(r.id)}, ${Number(r.claim_amount) || 0})" class="px-2.5 py-1 text-[11px] font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded cursor-pointer">উদ্ধার নিষ্পন্ন</button>` : `<span class="text-gray-400 text-[10px]">সম্পন্ন</span>`}
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+        if (mob) {
+            mob.innerHTML = d.disputes.map(r => {
+                const stInfo = DISPUTE_STATUS_MAP[r.status] || { label: r.status, cls: 'bg-gray-100 text-gray-700' };
+                const typeLabel = DISPUTE_TYPE_LABELS[r.dispute_type] || r.dispute_type;
+                return `
+                <div class="p-4 space-y-2 text-xs">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-mono font-bold text-gray-900">#${escHtml(r.order_number)}</span>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${stInfo.cls}">${escHtml(stInfo.label)}</span>
+                    </div>
+                    <div class="flex items-center justify-between text-gray-600">
+                        <span class="capitalize font-semibold">${escHtml(r.courier_name)} · ${escHtml(r.tracking_code || 'N/A')}</span>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">${escHtml(typeLabel)}</span>
+                    </div>
+                    <div class="flex items-center justify-between pt-1">
+                        <div><span class="text-gray-500">ক্লেইম:</span> <strong class="text-gray-900">৳${(parseFloat(r.claim_amount) || 0).toLocaleString()}</strong> · <span class="text-emerald-600 font-bold">উদ্ধার: ৳${(parseFloat(r.settlement_amount) || 0).toLocaleString()}</span></div>
+                        ${r.status === 'open' ? `<button type="button" onclick="resolveDisputePrompt(${Number(r.id)}, ${Number(r.claim_amount) || 0})" class="px-2.5 py-1 text-[11px] font-bold bg-emerald-600 text-white rounded">নিষ্পন্ন</button>` : ''}
+                    </div>
+                </div>`;
+            }).join('');
+        }
+    } catch (e) {
+        if (tbody) tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-rose-500">ডিসপিউট লোড করতে সমস্যা হয়েছে।</td></tr>';
+        if (mob) mob.innerHTML = '<div class="py-8 text-center text-xs text-rose-500">ডিসপিউট লোড করতে সমস্যা হয়েছে।</div>';
+    }
 }
 
 async function checkPhoneRisk() {

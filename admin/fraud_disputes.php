@@ -23,20 +23,20 @@ $pageTitle = 'কুরিয়ার ডিসপিউট ও ফ্রড শ�
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-gray-200 pb-5">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 pb-20 sm:pb-6 space-y-6">
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-gray-200 pb-5">
         <div>
-            <h1 class="text-2xl font-black text-gray-900 tracking-tight flex items-center gap-2.5">
+            <h1 class="text-xl sm:text-2xl font-black text-gray-900 tracking-tight flex items-center gap-2.5">
                 <i class="fa-solid fa-shield-halved text-rose-600"></i> কুরিয়ার ডিসপিউট ও ফ্রড রাডার
             </h1>
             <p class="text-xs text-gray-500 mt-1 font-medium">ফেক ডেলিভারি অ্যাটেম্পট ক্লেইম, কুরিয়ার ক্ষতিপূরণ ট্র্যাকিং ও ফোন নম্বর ফ্রড স্কোরিং</p>
         </div>
-        <div class="flex items-center gap-2">
-            <a href="fraud_manager.php" class="px-3.5 py-2 text-xs font-bold text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 shadow-sm transition flex items-center gap-1.5">
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <a href="fraud_manager.php" class="px-3.5 py-2 text-xs font-bold text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 shadow-sm transition flex items-center gap-1.5 whitespace-nowrap shrink-0">
                 <i class="fa-solid fa-ban text-rose-500"></i> ব্লকলিস্ট ম্যানেজার
             </a>
-            <button onclick="openNewDisputeModal()" class="px-3.5 py-2 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-lg shadow-sm transition flex items-center gap-1.5 cursor-pointer">
-                <i class="fa-solid fa-plus-circle"></i> + নতুন ডিসপিউট ক্লেইম
+            <button type="button" onclick="openNewDisputeModal()" class="px-3.5 py-2 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-lg shadow-sm transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0">
+                <i class="fa-solid fa-plus-circle"></i> নতুন ডিসপিউট ক্লেইম
             </button>
         </div>
     </div>
@@ -97,7 +97,10 @@ require_once __DIR__ . '/includes/header.php';
                 <button onclick="loadDisputes()" class="p-1.5 px-3 bg-gray-100 hover:bg-gray-200 rounded-lg text-gray-700 font-bold cursor-pointer" aria-label="ডিসপিউট তালিকা রিলোড"><i class="fa-solid fa-rotate" aria-hidden="true"></i></button>
             </div>
         </div>
-        <div class="overflow-x-auto">
+        <div id="disputesMobileList" class="md:hidden divide-y divide-gray-100">
+            <div class="py-8 text-center text-xs text-gray-400">ডিসপিউট ডাটা লোড হচ্ছে...</div>
+        </div>
+        <div id="disputesTableWrap" class="hidden md:block overflow-x-auto">
             <table class="w-full text-left text-xs">
                 <thead class="bg-gray-50/75 text-gray-500 border-b border-gray-100 text-[11px]">
                     <tr>
