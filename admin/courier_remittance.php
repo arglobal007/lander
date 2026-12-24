@@ -21,7 +21,7 @@ $pageTitle = 'কুরিয়ার রেমিট্যান্স ও ব্
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<div class="space-y-5">
+<div class="max-w-7xl mx-auto p-4 sm:p-6 pb-20 sm:pb-6 space-y-5">
     <!-- Header -->
     <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 bg-white p-5 rounded-2xl border border-orange-200/80 shadow-sm">
         <div>
@@ -38,7 +38,7 @@ require_once __DIR__ . '/includes/header.php';
             <a href="courier_reconciliation.php" class="px-3.5 py-2 text-xs font-bold text-orange-800 bg-orange-50/70 border border-orange-200 rounded-xl hover:bg-orange-100 shadow-sm transition flex items-center gap-1.5 whitespace-nowrap">
                 <i class="fa-solid fa-boxes-packing text-orange-600"></i> পার্সেল অডিট হাব
             </a>
-            <button onclick="openNewRemitModal()" class="px-3.5 py-2 text-xs font-bold text-white bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 rounded-xl shadow-sm transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
+            <button type="button" onclick="openNewRemitModal()" class="px-3.5 py-2 text-xs font-bold text-white bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 rounded-xl shadow-sm transition flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
                 <i class="fa-solid fa-plus-circle"></i> নতুন রেমিট্যান্স ব্যাচ
             </button>
         </div>
@@ -70,7 +70,7 @@ require_once __DIR__ . '/includes/header.php';
                     <option value="redx">RedX</option>
                     <?php endif; ?>
                 </select>
-                <button onclick="loadRemitData()" class="p-1.5 px-3 bg-white border border-orange-200 hover:bg-orange-50 rounded-xl text-orange-700 font-bold cursor-pointer" aria-label="ডাটা রিলোড করুন"><i class="fa-solid fa-rotate" aria-hidden="true"></i></button>
+                <button type="button" onclick="loadRemitData()" class="p-1.5 px-3 bg-white border border-orange-200 hover:bg-orange-50 rounded-xl text-orange-700 font-bold cursor-pointer" aria-label="ডাটা রিলোড করুন"><i class="fa-solid fa-rotate" aria-hidden="true"></i></button>
             </div>
         </div>
         <!-- Mobile Cards (< md) -->

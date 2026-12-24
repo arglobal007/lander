@@ -8,13 +8,13 @@ declare(strict_types=1);
  * @version 2.0.0
  */
 ?>
-<div id="newRemitModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+<div id="newRemitModal" onclick="if(event.target===this) closeNewRemitModal();" onkeydown="if(event.key==='Escape') closeNewRemitModal();" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-lg w-full p-5 space-y-3 shadow-2xl my-8">
         <div class="flex items-center justify-between border-b border-orange-100 pb-3">
             <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">
                 <i class="fa-solid fa-file-invoice-dollar text-orange-600"></i> নতুন রেমিট্যান্স পেআউট এন্ট্রি ও অডিট
             </h3>
-            <button onclick="closeNewRemitModal()" class="text-slate-400 hover:text-orange-600 text-sm cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+            <button type="button" onclick="closeNewRemitModal()" class="text-slate-400 hover:text-orange-600 text-sm cursor-pointer" aria-label="মোডাল বন্ধ করুন"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <form id="remitForm" onsubmit="submitNewRemit(event)" class="space-y-3 text-xs">
             <div class="grid grid-cols-2 gap-2.5">
@@ -32,7 +32,7 @@ declare(strict_types=1);
                 </div>
                 <div>
                     <label for="modalRemittanceNumber" class="font-bold text-gray-700 block mb-1">ইনভয়েস / পেআউট নং</label>
-                    <input type="text" id="modalRemittanceNumber" name="remittance_number" autocomplete="off" aria-label="ইনভয়েস বা পেআউট নং" required placeholder="SF-INV-8891" class="w-full p-2 border border-gray-200 rounded-lg font-mono">
+                    <input type="text" id="modalRemittanceNumber" name="remittance_number" autocomplete="off" aria-label="ইনভয়েস বা পেআউট নং" required placeholder="<?= !empty($isRemitPathaoOnly) ? 'PT-INV-8891' : 'SF-INV-8891' ?>" class="w-full p-2 border border-gray-200 rounded-lg font-mono">
                 </div>
             </div>
             <div class="grid grid-cols-2 gap-2.5">

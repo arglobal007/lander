@@ -1,6 +1,10 @@
 /**
  * courier_remittance.js - Enterprise Courier Remittance & Payout Reconciliation Client Logic
  */
+function escHtml(v) {
+    return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
 async function loadRemitData() {
     try {
         const res = await fetch('api_courier_remittance.php?action=summary');
@@ -16,49 +20,59 @@ async function loadRemitData() {
 }
 
 async function loadRemittances() {
+    const tbody = document.getElementById('remitTbody');
+    const mob = document.getElementById('remitMobileCards');
     try {
         const courier = document.getElementById('filterCourier').value;
-        const res = await fetch(`api_courier_remittance.php?action=list&courier=${courier}`);
+        const res = await fetch(`api_courier_remittance.php?action=list&courier=${encodeURIComponent(courier)}`);
         const d = await res.json();
-        const tbody = document.getElementById('remitTbody');
-        const mob = document.getElementById('remitMobileCards');
         if (!d.success || !d.remittances || d.remittances.length === 0) {
             if (tbody) tbody.innerHTML = '<tr><td colspan="8" class="py-8 text-center text-gray-400">কোনো রেমিট্যান্স ব্যাচ পাওয়া যায়নি।</td></tr>';
             if (mob) mob.innerHTML = '<div class="py-6 text-center text-xs text-slate-400">কোনো রেমিট্যান্স ব্যাচ পাওয়া যায়নি।</div>';
             return;
         }
+        const statusLabel = (st) => st === 'reconciled' ? 'রিকনসাইল্ড' : (st === 'discrepancy' ? 'গরমিল' : st);
         if (mob) {
             mob.innerHTML = d.remittances.map(r => {
-                const fees = parseFloat(r.delivery_fee_deducted) + parseFloat(r.cod_fee_deducted);
+                const fees = (parseFloat(r.delivery_fee_deducted) || 0) + (parseFloat(r.cod_fee_deducted) || 0);
+                const actHtml = r.status === 'discrepancy'
+                    ? `<div class="flex items-center justify-end gap-1.5 pt-1.5 border-t border-orange-100"><button type="button" onclick="copyClaimNote(${Number(r.id)})" class="px-2.5 py-1 text-[11px] font-bold bg-amber-500 text-white rounded"><i class="fa-solid fa-copy"></i> ক্লেইম</button><button type="button" onclick="markReconciled(${Number(r.id)})" class="px-2.5 py-1 text-[11px] font-bold bg-cyan-600 text-white rounded">মিটমাট</button></div>`
+                    : '';
                 return `<div class="p-3 rounded-xl border border-orange-100 bg-orange-50/20 space-y-1.5 text-xs">
                     <div class="flex items-center justify-between gap-2">
-                        <div><div class="font-mono font-bold text-slate-900">${r.remittance_number}</div><div class="text-[10px] text-slate-500 capitalize">${r.courier_name} • ${r.disbursement_date}</div></div>
-                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${r.status === 'reconciled' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${r.status}</span>
+                        <div><div class="font-mono font-bold text-slate-900">${escHtml(r.remittance_number)}</div><div class="text-[10px] text-slate-500 capitalize">${escHtml(r.courier_name)} • ${escHtml(r.disbursement_date)}</div></div>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap ${r.status === 'reconciled' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${escHtml(statusLabel(r.status))}</span>
                     </div>
                     <div class="grid grid-cols-3 gap-1.5 pt-1.5 border-t border-orange-100 font-mono text-[11px]">
-                        <div><span class="text-[10px] font-sans text-slate-400 block">মোট COD</span><span class="font-bold">৳${parseFloat(r.gross_cod_collected).toLocaleString()}</span></div>
+                        <div><span class="text-[10px] font-sans text-slate-400 block">মোট COD</span><span class="font-bold">৳${(parseFloat(r.gross_cod_collected) || 0).toLocaleString()}</span></div>
                         <div class="text-center"><span class="text-[10px] font-sans text-slate-400 block">কর্তন</span><span class="text-rose-500 font-semibold">৳${fees.toLocaleString()}</span></div>
-                        <div class="text-right"><span class="text-[10px] font-sans text-slate-400 block">নেট জমা</span><span class="font-bold text-emerald-600">৳${parseFloat(r.net_bank_disbursed).toLocaleString()}</span></div>
+                        <div class="text-right"><span class="text-[10px] font-sans text-slate-400 block">নেট জমা</span><span class="font-bold text-emerald-600">৳${(parseFloat(r.net_bank_disbursed) || 0).toLocaleString()}</span></div>
                     </div>
+                    ${actHtml}
                 </div>`;
             }).join('');
         }
         if (!tbody) return;
         tbody.innerHTML = d.remittances.map(r => `
             <tr class="hover:bg-gray-50/50">
-                <td class="py-2.5 px-4 font-mono font-bold text-gray-800">${r.remittance_number}</td>
-                <td class="py-2.5 px-4"><span class="capitalize font-bold text-gray-700">${r.courier_name}</span> <span class="text-gray-400 text-[11px] block">${r.bank_account || ''}</span></td>
-                <td class="py-2.5 px-4 text-gray-500">${r.disbursement_date}</td>
-                <td class="py-2.5 px-4 font-bold text-gray-900">৳${parseFloat(r.gross_cod_collected).toLocaleString()}</td>
-                <td class="py-2.5 px-4 font-semibold text-rose-500">৳${(parseFloat(r.delivery_fee_deducted) + parseFloat(r.cod_fee_deducted)).toLocaleString()}</td>
-                <td class="py-2.5 px-4 font-bold text-emerald-600">৳${parseFloat(r.net_bank_disbursed).toLocaleString()}</td>
-                <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${r.status === 'reconciled' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${r.status}</span></td>
-                <td class="py-2.5 px-4 text-right flex items-center justify-end gap-1.5">
-                    ${r.status === 'discrepancy' ? `<button onclick="copyClaimNote(${r.id})" title="হোয়াটসঅ্যাপ ক্লেইম টেক্সট কপি" class="px-2 py-1 text-[11px] font-bold bg-amber-500 hover:bg-amber-600 text-white rounded shadow-sm"><i class="fa-solid fa-copy"></i> ক্লেইম</button><button onclick="markReconciled(${r.id})" class="px-2 py-1 text-[11px] font-bold bg-cyan-600 hover:bg-cyan-700 text-white rounded">মিটমাট</button>` : `<span class="text-gray-400 text-[10px]">✓ রিকনসাইল্ড</span>`}
+                <td class="py-2.5 px-4 font-mono font-bold text-gray-800 whitespace-nowrap">${escHtml(r.remittance_number)}</td>
+                <td class="py-2.5 px-4"><span class="capitalize font-bold text-gray-700">${escHtml(r.courier_name)}</span> <span class="text-gray-400 text-[11px] block">${escHtml(r.bank_account || '')}</span></td>
+                <td class="py-2.5 px-4 text-gray-500 whitespace-nowrap">${escHtml(r.disbursement_date)}</td>
+                <td class="py-2.5 px-4 font-bold text-gray-900 whitespace-nowrap">৳${(parseFloat(r.gross_cod_collected) || 0).toLocaleString()}</td>
+                <td class="py-2.5 px-4 font-semibold text-rose-500 whitespace-nowrap">৳${((parseFloat(r.delivery_fee_deducted) || 0) + (parseFloat(r.cod_fee_deducted) || 0)).toLocaleString()}</td>
+                <td class="py-2.5 px-4 font-bold text-emerald-600 whitespace-nowrap">৳${(parseFloat(r.net_bank_disbursed) || 0).toLocaleString()}</td>
+                <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap ${r.status === 'reconciled' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${escHtml(statusLabel(r.status))}</span></td>
+                <td class="py-2.5 px-4 text-right whitespace-nowrap">
+                    <div class="flex items-center justify-end gap-1.5">
+                        ${r.status === 'discrepancy' ? `<button type="button" onclick="copyClaimNote(${Number(r.id)})" title="হোয়াটসঅ্যাপ ক্লেইম টেক্সট কপি" class="px-2 py-1 text-[11px] font-bold bg-amber-500 hover:bg-amber-600 text-white rounded shadow-sm cursor-pointer"><i class="fa-solid fa-copy"></i> ক্লেইম</button><button type="button" onclick="markReconciled(${Number(r.id)})" class="px-2 py-1 text-[11px] font-bold bg-cyan-600 hover:bg-cyan-700 text-white rounded cursor-pointer">মিটমাট</button>` : `<span class="text-gray-400 text-[10px]">✓ রিকনসাইল্ড</span>`}
+                    </div>
                 </td>
             </tr>
         `).join('');
-    } catch (e) {}
+    } catch (e) {
+        if (tbody) tbody.innerHTML = '<tr><td colspan="8" class="py-8 text-center text-rose-500">রেমিট্যান্স ডাটা লোড করতে সমস্যা হয়েছে।</td></tr>';
+        if (mob) mob.innerHTML = '<div class="py-6 text-center text-xs text-rose-500">রেমিট্যান্স ডাটা লোড করতে সমস্যা হয়েছে।</div>';
+    }
 }
 
 function calcNet() {
