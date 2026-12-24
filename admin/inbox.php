@@ -39,7 +39,6 @@ require_once __DIR__ . '/includes/header.php';
 @media (min-width: 1024px) {
     .inbox-side-col { width: 224px !important; }
     #inboxWorkspace { height: 780px !important; }
-    #inboxMsgInput { width: auto !important; flex: 1 1 0% !important; }
 }
 </style>
 <div class="p-2.5 sm:p-6 max-w-[1600px] mx-auto">
@@ -117,12 +116,12 @@ require_once __DIR__ . '/includes/header.php';
                     </div>
                 </div>
 
-                <!-- Spacious Multi-line Composer (Full-width textarea on Phone/Tablet, single wide row on Desktop) -->
-                <form id="inboxMsgForm" class="p-2 sm:p-3 flex flex-wrap lg:flex-nowrap items-end gap-1.5 sm:gap-2">
+                <!-- Spacious Multi-line Composer (Full-width textarea above compact toolbar across all viewports) -->
+                <form id="inboxMsgForm" class="p-2 sm:p-3 flex flex-wrap items-end gap-1.5 sm:gap-2">
                     <label for="inboxMsgInput" class="sr-only">মেসেজ লিখুন</label>
-                    <textarea id="inboxMsgInput" name="inbox_message" rows="1" autocomplete="off" aria-label="মেসেজ লিখুন" placeholder="মেসেজ লিখুন... (Shift+Enter নতুন লাইন)" class="order-1 lg:order-2 w-full lg:flex-1 min-w-0 px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-none overflow-y-auto min-h-[40px] max-h-[120px] leading-snug"></textarea>
+                    <textarea id="inboxMsgInput" name="inbox_message" rows="1" autocomplete="off" aria-label="মেসেজ লিখুন" placeholder="মেসেজ লিখুন... (Shift+Enter নতুন লাইন)" class="w-full min-w-0 px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-none overflow-y-auto min-h-[40px] max-h-[120px] leading-snug"></textarea>
 
-                    <div class="order-2 lg:order-1 flex items-center gap-1.5 shrink-0">
+                    <div class="flex items-center gap-1.5 shrink-0">
                         <button type="button" @click="quickOpen = !quickOpen" :class="quickOpen ? 'bg-amber-100 text-amber-700 border-amber-300' : 'bg-slate-100 hover:bg-slate-200 text-slate-600 border-transparent'" class="w-9 h-9 rounded-xl border text-xs font-bold transition flex items-center justify-center shrink-0 cursor-pointer" title="সেভড রিপ্লাই">
                             <i class="fa-solid fa-bolt"></i>
                         </button>
@@ -136,7 +135,7 @@ require_once __DIR__ . '/includes/header.php';
                         <input type="file" id="inboxMediaUpload" name="inbox_media_upload" aria-label="ছবি বা ভয়েস আপলোড" accept="audio/*,image/*" class="hidden" onchange="InboxMultimodal.handleFileUpload(this)">
                     </div>
 
-                    <button type="submit" class="order-3 ml-auto lg:ml-0 px-3.5 sm:px-4 h-9 sm:h-[40px] bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-xs transition active:scale-95 flex items-center gap-1.5 shrink-0 cursor-pointer">
+                    <button type="submit" class="ml-auto px-3.5 sm:px-4 h-9 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-xs transition active:scale-95 flex items-center gap-1.5 shrink-0 cursor-pointer">
                         <span>পাঠান</span> <i class="fa-solid fa-paper-plane text-xs"></i>
                     </button>
                 </form>
