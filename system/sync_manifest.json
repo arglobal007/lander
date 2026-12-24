@@ -181,5 +181,6 @@
   "assets/js/courier_hub.js",
   "assets/js/modules/courier_hub_breakdown.js",
   "admin/reviews.php",
-  "assets/js/reviews_manager.js"
+  "assets/js/reviews_manager.js",
+  "admin/customers.php"
 ]

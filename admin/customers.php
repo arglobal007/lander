@@ -28,6 +28,20 @@ $searchQuery = trim((string)($_GET['search'] ?? ''));
 $rfmData = CustomerService::getCustomerRfm($pdo, ['segment' => $segmentFilter, 'search' => $searchQuery, 'tenant_id' => $activeTenantId]);
 $rows = $rfmData['rows'];
 $t = $rfmData['totals'];
+
+if (isset($_GET['export']) && $_GET['export'] === 'csv') {
+    header('Content-Type: text/csv; charset=utf-8');
+    header('Content-Disposition: attachment; filename="customers_rfm_' . date('Y-m-d') . '.csv"');
+    $out = fopen('php://output', 'w');
+    fwrite($out, "\xEF\xBB\xBF");
+    fputcsv($out, ['Name', 'Phone', 'Segment', 'Orders', 'Delivered', 'Returned', 'LTV', 'Avg Order', 'RFM', 'Recency Days', 'Churn Risk']);
+    foreach ($rows as $r) {
+        fputcsv($out, [$r['customer_name'], $r['phone'], $r['segment'], $r['orders_count'], $r['delivered_count'], $r['returned_count'], $r['lifetime_value'], $r['avg_order_value'], "{$r['r_score']}-{$r['f_score']}-{$r['m_score']}", $r['recency_days'], $r['churn_risk']]);
+    }
+    fclose($out);
+    exit;
+}
+
 $page = max(1, (int)($_GET['page'] ?? 1));
 $perPage = 50;
 $totalFilteredRows = count($rows);
@@ -60,7 +74,7 @@ function customer_wa_phone(string $phone): string {
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<div class="p-4 md:p-6 space-y-6 max-w-7xl mx-auto" x-data="{
+<div class="p-4 md:p-6 pb-20 md:pb-6 space-y-6 max-w-7xl mx-auto" x-data="{
     historyModal: false, loadingOrders: false, customerPhone: '', customerName: '', ordersList: [],
     viewHistory(phone, name) {
         this.customerPhone = phone; this.customerName = name; this.historyModal = true; this.loadingOrders = true; this.ordersList = [];
@@ -68,12 +82,12 @@ require_once __DIR__ . '/includes/header.php';
             .then(res => res.json()).then(data => { this.ordersList = data.orders || []; this.loadingOrders = false; })
             .catch(() => { this.loadingOrders = false; });
     }
-}">
+}" @keydown.escape.window="historyModal = false">
     <!-- Header Banner -->
-    <div class="bg-white p-5 md:p-6 rounded-2xl border border-orange-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4 text-slate-900">
+    <div class="bg-white p-5 md:p-6 rounded-2xl border border-orange-200 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4 text-slate-900">
         <div>
-            <div class="flex items-center gap-2 mb-1">
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-orange-50 text-orange-700 border border-orange-200">
+            <div class="flex items-center gap-2 mb-1 flex-wrap">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-orange-50 text-orange-700 border border-orange-200 whitespace-nowrap">
                     <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span> <?= htmlspecialchars($tenantBrandName) ?>
                 </span>
                 <span class="text-xs text-slate-500 font-medium">| RFM VIP Intelligence</span>
@@ -84,45 +98,50 @@ require_once __DIR__ . '/includes/header.php';
             </h1>
             <p class="text-xs md:text-sm text-slate-500 mt-0.5">কেনাকাটার ব্যবধান (Recency), ফ্রিকোয়েন্সি ও লাইফটাইম ভ্যালু (LTV) অনুযায়ী স্বয়ংক্রিয় সেগমেন্টেশন।</p>
         </div>
-        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-orange-50 text-orange-700 text-xs font-bold border border-orange-200 self-start md:self-auto">
-            <i class="fa-solid fa-chart-pie text-orange-600"></i> রিয়েল-টাইম RFM অ্যালগরিদম সক্রিয়
-        </span>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <a href="?segment=<?= urlencode($segmentFilter) ?>&search=<?= urlencode($searchQuery) ?>&export=csv" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold border border-emerald-200 transition whitespace-nowrap">
+                <i class="fa-solid fa-file-csv"></i> CSV এক্সপোর্ট
+            </a>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-orange-50 text-orange-700 text-xs font-bold border border-orange-200 whitespace-nowrap">
+                <i class="fa-solid fa-chart-pie text-orange-600"></i> রিয়েল-টাইম RFM সক্রিয়
+            </span>
+        </div>
     </div>
 
     <!-- 5 KPI Summary Cards -->
-    <div class="grid grid-cols-2 md:grid-cols-3 2xl:grid-cols-5 gap-3 sm:gap-4">
+    <div class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4">
         <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-stone-200 shadow-sm min-w-0"><p class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-400">সর্বমোট ক্রেতা</p><p class="text-base sm:text-lg font-black text-slate-900 mt-1 whitespace-nowrap"><?= number_format($t['customers']) ?></p><p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5">ইউনিক ফোন নম্বর</p></div>
         <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-emerald-200 bg-emerald-50/20 shadow-sm min-w-0"><p class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-emerald-600">মোট LTV ভ্যালু</p><p class="text-base sm:text-lg font-black text-emerald-900 mt-1 whitespace-nowrap">৳<?= number_format($t['lifetime_value']) ?></p><p class="text-[10px] sm:text-[11px] text-emerald-600/70 mt-0.5">গ্রাহকদের মোট ক্রয়</p></div>
         <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-blue-200 bg-blue-50/20 shadow-sm min-w-0"><p class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-blue-600">গড় LTV</p><p class="text-base sm:text-lg font-black text-blue-900 mt-1 whitespace-nowrap">৳<?= number_format($t['avg_ltv']) ?></p><p class="text-[10px] sm:text-[11px] text-blue-600/70 mt-0.5">প্রতি ক্রেতার গড় মূল্য</p></div>
         <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-purple-200 bg-purple-50/20 shadow-sm min-w-0"><p class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-purple-600">রিপিট ক্রেতা রেট</p><p class="text-base sm:text-lg font-black text-purple-900 mt-1 whitespace-nowrap"><?= $t['repeat_rate'] ?>%</p><p class="text-[10px] sm:text-[11px] text-purple-600/70 mt-0.5"><?= number_format($t['repeat_customers']) ?> জন একাধিকবার ক্রয়</p></div>
-        <div class="col-span-2 md:col-span-2 2xl:col-span-1 bg-white p-3.5 sm:p-4 rounded-2xl border border-rose-200 bg-rose-50/20 shadow-sm min-w-0"><p class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-rose-600">উচ্চ Churn ঝুঁকি</p><p class="text-base sm:text-lg font-black text-rose-900 mt-1 whitespace-nowrap"><?= number_format($t['churn_high']) ?></p><p class="text-[10px] sm:text-[11px] text-rose-600/70 mt-0.5">১২০+ দিন নিষ্ক্রিয়</p></div>
+        <div class="col-span-2 lg:col-span-1 bg-white p-3.5 sm:p-4 rounded-2xl border border-rose-200 bg-rose-50/20 shadow-sm min-w-0"><p class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-rose-600">উচ্চ Churn ঝুঁকি</p><p class="text-base sm:text-lg font-black text-rose-900 mt-1 whitespace-nowrap"><?= number_format($t['churn_high']) ?></p><p class="text-[10px] sm:text-[11px] text-rose-600/70 mt-0.5">১২০+ দিন নিষ্ক্রিয়</p></div>
     </div>
 
     <!-- Filter Pills & Search -->
-    <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-stone-200 shadow-sm flex flex-col md:flex-row gap-3 items-center justify-between">
-        <div class="flex flex-wrap items-center gap-1.5 w-full md:w-auto">
-            <a href="?segment=all" class="px-3 py-1.5 text-xs font-bold rounded-lg <?= $segmentFilter === 'all' ? 'bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow-xs' : 'bg-stone-100 text-slate-700 hover:bg-stone-200' ?>">সব (<?= $t['customers'] ?>)</a>
-            <a href="?segment=champion" class="px-3 py-1.5 text-xs font-bold rounded-lg <?= $segmentFilter === 'champion' ? 'bg-amber-600 text-white shadow-xs' : 'bg-amber-50 text-amber-800 hover:bg-amber-100' ?>"><i class="fa-solid fa-crown text-[10px] mr-1"></i> VIP (<?= $t['segments']['champion'] ?>)</a>
-            <a href="?segment=loyal" class="px-3 py-1.5 text-xs font-bold rounded-lg <?= $segmentFilter === 'loyal' ? 'bg-indigo-600 text-white shadow-xs' : 'bg-indigo-50 text-indigo-800 hover:bg-indigo-100' ?>"><i class="fa-solid fa-gem text-[10px] mr-1"></i> অনুগত (<?= $t['segments']['loyal'] ?>)</a>
-            <a href="?segment=new" class="px-3 py-1.5 text-xs font-bold rounded-lg <?= $segmentFilter === 'new' ? 'bg-emerald-600 text-white shadow-xs' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100' ?>"><i class="fa-solid fa-seedling text-[10px] mr-1"></i> নতুন (<?= $t['segments']['new'] ?>)</a>
-            <a href="?segment=at_risk" class="px-3 py-1.5 text-xs font-bold rounded-lg <?= $segmentFilter === 'at_risk' ? 'bg-rose-600 text-white shadow-xs' : 'bg-rose-50 text-rose-800 hover:bg-rose-100' ?>"><i class="fa-solid fa-triangle-exclamation text-[10px] mr-1"></i> ঝুঁকিতে (<?= $t['segments']['at_risk'] ?>)</a>
-            <a href="?segment=inactive" class="px-3 py-1.5 text-xs font-bold rounded-lg <?= $segmentFilter === 'inactive' ? 'bg-orange-600 text-white shadow-xs' : 'bg-stone-100 text-slate-600 hover:bg-stone-200' ?>"><i class="fa-solid fa-bed text-[10px] mr-1"></i> নিষ্ক্রিয় (<?= $t['segments']['inactive'] ?>)</a>
+    <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-stone-200 shadow-sm flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
+        <div class="flex flex-wrap items-center gap-1.5 w-full lg:w-auto">
+            <a href="?segment=all" class="px-3 py-1.5 text-xs font-bold rounded-lg whitespace-nowrap <?= $segmentFilter === 'all' ? 'bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow-xs' : 'bg-stone-100 text-slate-700 hover:bg-stone-200' ?>">সব (<?= $t['customers'] ?>)</a>
+            <a href="?segment=champion" class="px-3 py-1.5 text-xs font-bold rounded-lg whitespace-nowrap <?= $segmentFilter === 'champion' ? 'bg-amber-600 text-white shadow-xs' : 'bg-amber-50 text-amber-800 hover:bg-amber-100' ?>"><i class="fa-solid fa-crown text-[10px] mr-1"></i> VIP (<?= $t['segments']['champion'] ?>)</a>
+            <a href="?segment=loyal" class="px-3 py-1.5 text-xs font-bold rounded-lg whitespace-nowrap <?= $segmentFilter === 'loyal' ? 'bg-indigo-600 text-white shadow-xs' : 'bg-indigo-50 text-indigo-800 hover:bg-indigo-100' ?>"><i class="fa-solid fa-gem text-[10px] mr-1"></i> অনুগত (<?= $t['segments']['loyal'] ?>)</a>
+            <a href="?segment=new" class="px-3 py-1.5 text-xs font-bold rounded-lg whitespace-nowrap <?= $segmentFilter === 'new' ? 'bg-emerald-600 text-white shadow-xs' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100' ?>"><i class="fa-solid fa-seedling text-[10px] mr-1"></i> নতুন (<?= $t['segments']['new'] ?>)</a>
+            <a href="?segment=at_risk" class="px-3 py-1.5 text-xs font-bold rounded-lg whitespace-nowrap <?= $segmentFilter === 'at_risk' ? 'bg-rose-600 text-white shadow-xs' : 'bg-rose-50 text-rose-800 hover:bg-rose-100' ?>"><i class="fa-solid fa-triangle-exclamation text-[10px] mr-1"></i> ঝুঁকিতে (<?= $t['segments']['at_risk'] ?>)</a>
+            <a href="?segment=inactive" class="px-3 py-1.5 text-xs font-bold rounded-lg whitespace-nowrap <?= $segmentFilter === 'inactive' ? 'bg-orange-600 text-white shadow-xs' : 'bg-stone-100 text-slate-600 hover:bg-stone-200' ?>"><i class="fa-solid fa-bed text-[10px] mr-1"></i> নিষ্ক্রিয় (<?= $t['segments']['inactive'] ?>)</a>
         </div>
-        <form method="GET" class="flex items-center gap-2 w-full md:w-72" role="search">
+        <form method="GET" class="flex items-center gap-2 w-full lg:w-72 shrink-0" role="search">
             <input type="hidden" name="segment" value="<?= htmlspecialchars($segmentFilter) ?>">
             <div class="relative w-full">
                 <label for="customerSearchInput" class="sr-only">নাম বা মোবাইল নম্বর খুঁজুন</label>
                 <input type="text" id="customerSearchInput" name="search" value="<?= htmlspecialchars($searchQuery) ?>" placeholder="নাম বা মোবাইল নম্বর..." autocomplete="off" aria-label="নাম বা মোবাইল নম্বর খুঁজুন" class="w-full text-xs pl-8 pr-3 py-2 border border-stone-300 rounded-xl focus:border-amber-500 focus:ring-1 focus:ring-amber-500 focus:outline-none">
                 <i class="fa-solid fa-search absolute left-2.5 top-2.5 text-stone-400 text-xs"></i>
             </div>
-            <button type="submit" class="px-3.5 py-2 bg-stone-100 hover:bg-stone-200 text-slate-700 text-xs font-bold rounded-xl transition cursor-pointer">খুঁজুন</button>
+            <button type="submit" class="px-3.5 py-2 bg-stone-100 hover:bg-stone-200 text-slate-700 text-xs font-bold rounded-xl transition cursor-pointer whitespace-nowrap shrink-0">খুঁজুন</button>
         </form>
     </div>
 
-    <!-- Customer Intelligence Table & Mobile Cards -->
+    <!-- Customer Intelligence Table & Mobile/Tablet Cards -->
     <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
-        <!-- Mobile Dual-View Cards (block md:hidden) -->
-        <div class="block md:hidden p-4 space-y-3">
+        <!-- Mobile & Tablet Dual-View Cards (grid lg:hidden) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:hidden gap-3 p-4">
             <?php if (empty($rows)): ?>
                 <div class="py-12 text-center text-slate-400 bg-stone-50 rounded-xl border border-dashed border-stone-200">
                     <i class="fa-solid fa-user-slash text-2xl mb-1 text-slate-300"></i>
@@ -168,14 +187,19 @@ require_once __DIR__ . '/includes/header.php';
                         </div>
                     </div>
 
+                    <div class="flex items-center justify-between gap-2 text-[10.5px]">
+                        <span class="px-2 py-0.5 rounded font-mono font-bold bg-stone-100 text-slate-700">RFM: <?= $r['r_score'] ?>-<?= $r['f_score'] ?>-<?= $r['m_score'] ?></span>
+                        <span class="px-2 py-0.5 rounded font-semibold <?= $r['churn_risk'] === 'high' ? 'bg-rose-100 text-rose-700' : ($r['churn_risk'] === 'medium' ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700') ?>">Churn: <?= $r['churn_risk'] === 'high' ? 'উচ্চ ঝুঁকি' : ($r['churn_risk'] === 'medium' ? 'মাঝারি' : 'কম') ?></span>
+                    </div>
+
                     <div class="flex items-center justify-between gap-2 pt-1 border-t border-stone-100">
                         <a href="https://wa.me/<?= $waPhone ?>?text=<?= $waMsg ?>" target="_blank" class="flex-1 py-1.5 rounded-lg text-emerald-700 bg-emerald-50 hover:bg-emerald-100 text-xs font-bold text-center transition flex items-center justify-center gap-1" title="WhatsApp বার্তা পাঠান">
                             <i class="fa-brands fa-whatsapp text-sm"></i> WhatsApp
                         </a>
-                        <a href="tel:<?= $r['phone'] ?>" class="flex-1 py-1.5 rounded-lg text-blue-700 bg-blue-50 hover:bg-blue-100 text-xs font-bold text-center transition flex items-center justify-center gap-1" title="সরাসরি কল দিন">
+                        <a href="tel:<?= htmlspecialchars((string)$r['phone'], ENT_QUOTES) ?>" class="flex-1 py-1.5 rounded-lg text-blue-700 bg-blue-50 hover:bg-blue-100 text-xs font-bold text-center transition flex items-center justify-center gap-1" title="সরাসরি কল দিন">
                             <i class="fa-solid fa-phone text-xs"></i> কল দিন
                         </a>
-                        <button type="button" @click="viewHistory('<?= $r['phone'] ?>', '<?= htmlspecialchars($r['customer_name'], ENT_QUOTES) ?>')" class="flex-1 py-1.5 text-xs font-bold text-slate-700 bg-stone-100 hover:bg-stone-200 rounded-lg transition text-center flex items-center justify-center gap-1 cursor-pointer">
+                        <button type="button" @click="viewHistory('<?= htmlspecialchars((string)$r['phone'], ENT_QUOTES) ?>', '<?= htmlspecialchars((string)$r['customer_name'], ENT_QUOTES) ?>')" class="flex-1 py-1.5 text-xs font-bold text-slate-700 bg-stone-100 hover:bg-stone-200 rounded-lg transition text-center flex items-center justify-center gap-1 cursor-pointer">
                             <i class="fa-solid fa-clock-rotate-left text-[11px] text-amber-600"></i> হিস্ট্রি
                         </button>
                     </div>
@@ -183,8 +207,8 @@ require_once __DIR__ . '/includes/header.php';
             <?php endforeach; endif; ?>
         </div>
 
-        <!-- Desktop View (hidden md:block) -->
-        <div class="hidden md:block overflow-x-auto">
+        <!-- Desktop View (hidden lg:block) -->
+        <div class="hidden lg:block overflow-x-auto">
             <table class="w-full text-left text-xs text-slate-600">
                 <thead class="bg-stone-50 text-slate-700 uppercase font-semibold text-[10.5px] border-b border-stone-200">
                     <tr>
@@ -222,11 +246,11 @@ require_once __DIR__ . '/includes/header.php';
                         <td class="py-2.5 px-1.5 text-center whitespace-nowrap"><span class="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-mono font-bold bg-stone-100 text-slate-700"><?= $r['r_score'] ?>-<?= $r['f_score'] ?>-<?= $r['m_score'] ?></span></td>
                         <td class="py-2.5 px-2 whitespace-nowrap"><p class="text-[11px] text-slate-700 font-medium"><?= date('d M Y', strtotime($r['last_order_at'])) ?></p><p class="text-[10px] text-slate-400"><?= $r['recency_days'] ?> দিন আগে</p></td>
                         <td class="py-2.5 px-2 whitespace-nowrap"><span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10.5px] font-semibold <?= $r['churn_risk'] === 'high' ? 'bg-rose-100 text-rose-700' : ($r['churn_risk'] === 'medium' ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700') ?>"><?= $r['churn_risk'] === 'high' ? 'উচ্চ ঝুঁকি' : ($r['churn_risk'] === 'medium' ? 'মাঝারি' : 'কম') ?></span></td>
-                        <td class="py-2.5 px-2 text-right whitespace-nowrap">
-                            <div class="flex items-center justify-end gap-1.5">
-                                <a href="https://wa.me/<?= $waPhone ?>?text=<?= $waMsg ?>" target="_blank" class="p-1.5 rounded-lg text-emerald-600 bg-emerald-50 hover:bg-emerald-100 transition-colors" title="WhatsApp বার্তা পাঠান"><i class="fa-brands fa-whatsapp text-sm"></i></a>
-                                <a href="tel:<?= $r['phone'] ?>" class="p-1.5 rounded-lg text-blue-600 bg-blue-50 hover:bg-blue-100 transition-colors" title="সরাসরি কল দিন"><i class="fa-solid fa-phone text-xs"></i></a>
-                                <button type="button" @click="viewHistory('<?= $r['phone'] ?>', '<?= htmlspecialchars($r['customer_name'], ENT_QUOTES) ?>')" class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-slate-700 bg-stone-100 hover:bg-stone-200 rounded-lg transition-colors cursor-pointer"><i class="fa-solid fa-clock-rotate-left text-[11px] text-amber-600"></i> হিস্ট্রি</button>
+                        <td class="py-2.5 px-1.5 text-right whitespace-nowrap">
+                            <div class="flex items-center justify-end gap-1">
+                                <a href="https://wa.me/<?= $waPhone ?>?text=<?= $waMsg ?>" target="_blank" class="p-1.5 rounded-lg text-emerald-700 bg-emerald-100/80 hover:bg-emerald-200 transition-colors" title="WhatsApp বার্তা পাঠান"><i class="fa-brands fa-whatsapp text-sm"></i></a>
+                                <a href="tel:<?= htmlspecialchars((string)$r['phone'], ENT_QUOTES) ?>" class="p-1.5 rounded-lg text-blue-700 bg-blue-100/80 hover:bg-blue-200 transition-colors" title="সরাসরি কল দিন"><i class="fa-solid fa-phone text-xs"></i></a>
+                                <button type="button" @click="viewHistory('<?= htmlspecialchars((string)$r['phone'], ENT_QUOTES) ?>', '<?= htmlspecialchars((string)$r['customer_name'], ENT_QUOTES) ?>')" class="inline-flex items-center gap-1 px-2 py-1 text-xs font-bold text-slate-700 bg-stone-100 hover:bg-stone-200 rounded-lg transition-colors cursor-pointer"><i class="fa-solid fa-clock-rotate-left text-[11px] text-amber-600"></i> হিস্ট্রি</button>
                             </div>
                         </td>
                     </tr>
@@ -246,7 +270,7 @@ require_once __DIR__ . '/includes/header.php';
     </div>
 
     <!-- Order History Modal -->
-    <div x-cloak x-show="historyModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+    <div x-cloak x-show="historyModal" class="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
         <div @click.away="historyModal = false" class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 border border-stone-100">
             <div class="flex items-center justify-between border-b border-stone-100 pb-3">
                 <div><h3 class="text-base font-bold text-slate-900 flex items-center gap-2"><i class="fa-solid fa-receipt text-amber-600"></i> ক্রয় ইতিহাস</h3><p class="text-xs text-slate-500 mt-0.5"><span x-text="customerName" class="font-bold text-slate-800"></span> · <span x-text="customerPhone"></span></p></div>
