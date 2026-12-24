@@ -28,8 +28,8 @@ $dailyTitle = $dailySectionTitle ?? 'প্রতিদিনের পার্
     <?php if (empty($dailyDays)): ?>
         <p class="text-xs text-slate-400 text-center py-6">এই সময়সীমায় কোনো দৈনিক অর্ডার বা অ্যাড স্পেন্ড রেকর্ড পাওয়া যায়নি।</p>
     <?php else: ?>
-        <!-- Mobile Cards (< md) -->
-        <div class="md:hidden space-y-2.5 max-h-[460px] overflow-y-auto">
+        <!-- Mobile & Tablet Cards (< lg) -->
+        <div class="lg:hidden space-y-2.5 max-h-[460px] overflow-y-auto">
             <div class="p-3 rounded-xl bg-orange-50 border border-orange-200 text-xs font-mono space-y-1">
                 <div class="font-sans font-black text-orange-900">সর্বমোট (<?= $dailyTotals['orders'] ?> অর্ডার)</div>
                 <div class="text-[11px] font-sans text-slate-700">✓<?= $dailyTotals['delivered'] ?> / ↩<?= $dailyTotals['returned'] ?> / ⏳<?= $dailyTotals['pending'] ?><?= !empty($dailyTotals['cancelled']) ? ' / ✕' . (int)$dailyTotals['cancelled'] : '' ?></div>
@@ -39,11 +39,12 @@ $dailyTitle = $dailySectionTitle ?? 'প্রতিদিনের পার্
                     <span class="<?= $dailyTotals['net'] >= 0 ? 'text-emerald-700' : 'text-rose-600' ?> font-black">প্রফিট: ৳<?= number_format($dailyTotals['net']) ?></span>
                 </div>
             </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
             <?php foreach ($dailyDays as $d): ?>
                 <div class="p-3 rounded-xl border border-orange-100 bg-white space-y-1.5 text-xs">
                     <div class="flex items-center justify-between gap-2">
-                        <span class="font-bold text-slate-900"><?= date('d M, D', strtotime($d['date'])) ?> <span class="text-[10px] font-mono text-slate-500">(<?= $d['total_orders'] ?>: ✓<?= $d['delivered'] ?> ↩<?= $d['returned'] ?> ⏳<?= $d['pending'] ?>)</span></span>
-                        <button type="button" onclick="openPartnerDayDetails('<?= htmlspecialchars($d['date']) ?>', <?= $dailyPartnerId ?>)" class="px-2 py-0.5 rounded-lg bg-orange-50 text-orange-700 border border-orange-200 text-[10px] font-bold cursor-pointer">দেখুন</button>
+                        <span class="font-bold text-slate-900"><?= date('d M, D', strtotime($d['date'])) ?> <span class="text-[10px] font-mono text-slate-500">(<?= $d['total_orders'] ?>: ✓<?= $d['delivered'] ?> ↩<?= $d['returned'] ?> ⏳<?= $d['pending'] ?><?= !empty($d['cancelled']) ? ' ✕' . (int)$d['cancelled'] : '' ?>)</span></span>
+                        <button type="button" onclick="openPartnerDayDetails('<?= htmlspecialchars($d['date']) ?>', <?= $dailyPartnerId ?>)" class="px-2 py-0.5 rounded-lg bg-orange-50 text-orange-700 border border-orange-200 text-[10px] font-bold cursor-pointer shrink-0">দেখুন</button>
                     </div>
                     <div class="grid grid-cols-3 gap-1.5 font-mono text-[11px]">
                         <div><span class="text-[10px] font-sans text-slate-400 block">ক্যাশ</span><span class="font-bold text-emerald-700">৳<?= number_format($d['delivered_rev']) ?></span></div>
@@ -52,8 +53,9 @@ $dailyTitle = $dailySectionTitle ?? 'প্রতিদিনের পার্
                     </div>
                 </div>
             <?php endforeach; ?>
+            </div>
         </div>
-        <div class="hidden md:block overflow-x-auto max-h-[460px] rounded-2xl border border-slate-200">
+        <div class="hidden lg:block overflow-x-auto max-h-[460px] rounded-2xl border border-slate-200">
             <table class="w-full text-left text-[11px]">
                 <thead class="bg-slate-100 text-slate-600 uppercase text-[10px] tracking-wider sticky top-0 z-10 border-b border-slate-200">
                     <tr>
@@ -64,7 +66,7 @@ $dailyTitle = $dailySectionTitle ?? 'প্রতিদিনের পার্
                         <th class="py-2 px-1.5 font-mono">অ্যাড ($/রেট)</th>
                         <th class="py-2 px-1.5 font-mono">প্রফিট</th>
                         <th class="py-2 px-1.5 font-mono text-right"><?= $dailySharePct ?>%</th>
-                        <th class="py-2 px-1.5 text-center">ডিটেইলস</th>
+                        <th class="py-2 px-1.5 text-center sticky right-0 bg-slate-100 shadow-[-4px_0_8px_-4px_rgba(15,23,42,0.1)]">ডিটেইলস</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 font-mono">
@@ -87,8 +89,9 @@ $dailyTitle = $dailySectionTitle ?? 'প্রতিদিনের পার্
                             </td>
                             <td class="py-2 px-1.5 font-bold text-emerald-700 whitespace-nowrap">৳<?= number_format($d['delivered_rev']) ?></td>
                             <td class="py-2 px-1.5 text-slate-600 whitespace-nowrap">৳<?= number_format($d['cogs'] + $d['courier_cost']) ?></td>
-                            <td class="py-2 px-1.5">
-                                <div class="font-bold text-blue-700 whitespace-nowrap">৳<?= number_format($d['ad_bdt']) ?> <span class="text-[10px] text-slate-500">($<?= number_format($d['ad_usd'], 2) ?><?php if (!empty($d['exchange_rate'])): ?>@<?= number_format($d['exchange_rate'], 0) ?><?php endif; ?>)</span></div>
+                            <td class="py-2 px-1.5 whitespace-nowrap">
+                                <div class="font-bold text-blue-700">৳<?= number_format($d['ad_bdt']) ?></div>
+                                <div class="text-[9.5px] text-slate-500">($<?= number_format($d['ad_usd'], 2) ?><?php if (!empty($d['exchange_rate'])): ?>@<?= number_format($d['exchange_rate'], 0) ?><?php endif; ?>)</div>
                             </td>
                             <td class="py-2 px-1.5 font-black whitespace-nowrap <?= $d['net_profit'] >= 0 ? 'text-emerald-600' : 'text-rose-600' ?>">
                                 ৳<?= number_format($d['net_profit']) ?>
@@ -96,7 +99,7 @@ $dailyTitle = $dailySectionTitle ?? 'প্রতিদিনের পার্
                             <td class="py-2 px-1.5 font-black text-right whitespace-nowrap <?= $d['partner_share'] >= 0 ? 'text-amber-600' : 'text-rose-600' ?>">
                                 ৳<?= number_format($d['partner_share']) ?>
                             </td>
-                            <td class="py-2 px-1.5 font-sans text-center">
+                            <td class="py-2 px-1.5 font-sans text-center sticky right-0 bg-white shadow-[-4px_0_8px_-4px_rgba(15,23,42,0.1)]">
                                 <button type="button" onclick="openPartnerDayDetails('<?= htmlspecialchars($d['date']) ?>', <?= $dailyPartnerId ?>)" class="px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white border border-indigo-200 text-[10px] font-bold transition cursor-pointer whitespace-nowrap">
                                     <i class="fa-solid fa-eye"></i> দেখুন
                                 </button>

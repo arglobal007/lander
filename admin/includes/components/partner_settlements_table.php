@@ -20,8 +20,8 @@ declare(strict_types=1);
     <?php if (empty($settlements)): ?>
         <p class="text-xs text-slate-400 text-center py-6">এখনো কোনো মাসিক সেটেলমেন্ট স্টেটমেন্ট লক করা হয়নি।</p>
     <?php else: ?>
-        <!-- Mobile Cards (< md) -->
-        <div class="md:hidden space-y-2.5">
+        <!-- Mobile & Tablet Cards (< lg) -->
+        <div class="lg:hidden grid grid-cols-1 md:grid-cols-2 gap-2.5">
             <?php foreach ($settlements as $s): ?>
                 <div class="p-3 rounded-xl border border-orange-100 bg-orange-50/20 space-y-2 text-xs">
                     <div class="flex items-center justify-between gap-2">
@@ -47,7 +47,7 @@ declare(strict_types=1);
                 </div>
             <?php endforeach; ?>
         </div>
-        <div class="hidden md:block overflow-x-auto">
+        <div class="hidden lg:block overflow-x-auto">
             <table class="w-full text-left text-xs font-mono">
                 <thead>
                     <tr class="border-b border-slate-200 text-slate-400 uppercase text-[10px] tracking-wider font-sans">

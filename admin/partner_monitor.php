@@ -90,22 +90,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
+$dhakaNow = new DateTimeImmutable('now', new DateTimeZone('Asia/Dhaka'));
 $range = (string)($_GET['range'] ?? (!empty($_GET['month']) ? 'month' : 'this_month'));
 $monthParam = trim((string)($_GET['month'] ?? ''));
-$startDate = date('Y-m-01');
-$endDate   = date('Y-m-d');
+$startDate = $dhakaNow->format('Y-m-01');
+$endDate   = $dhakaNow->format('Y-m-d');
 if ($range === 'all_time') {
     $startDate = '2026-11-01';
-    $endDate   = date('Y-m-d');
 } elseif ($range === 'last_month') {
-    $startDate = date('Y-m-01', strtotime('first day of last month'));
-    $endDate   = date('Y-m-t', strtotime('first day of last month'));
+    $firstLast = $dhakaNow->modify('first day of last month');
+    $startDate = $firstLast->format('Y-m-01');
+    $endDate   = $firstLast->format('Y-m-t');
 } elseif ($range === 'month' && preg_match('/^\d{4}-\d{2}$/', $monthParam)) {
     $startDate = $monthParam . '-01';
-    $endDate   = date('Y-m-t', strtotime($startDate));
-} elseif ($range === 'today') { $startDate = date('Y-m-d'); $endDate = $startDate; }
-elseif ($range === 'yesterday') { $startDate = date('Y-m-d', strtotime('-1 day')); $endDate = $startDate; }
-elseif ($range === 'last_7_days') { $startDate = date('Y-m-d', strtotime('-6 days')); }
+    $endDate   = (new DateTimeImmutable($startDate, new DateTimeZone('Asia/Dhaka')))->format('Y-m-t');
+} elseif ($range === 'today') { $startDate = $endDate; }
+elseif ($range === 'yesterday') { $startDate = $dhakaNow->modify('-1 day')->format('Y-m-d'); $endDate = $startDate; }
+elseif ($range === 'last_7_days') { $startDate = $dhakaNow->modify('-6 days')->format('Y-m-d'); }
 elseif ($range === 'custom' && !empty($_GET['start_date']) && !empty($_GET['end_date'])) {
     $startDate = trim((string)$_GET['start_date']);
     $endDate   = trim((string)$_GET['end_date']);
@@ -174,24 +175,24 @@ require_once __DIR__ . '/includes/header.php';
 
         <!-- Portfolio High Level KPI -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="bg-white p-4 sm:p-5 rounded-2xl border border-orange-200/70 border-l-4 border-l-emerald-500 shadow-sm">
+            <div class="bg-white p-4 sm:p-5 rounded-2xl border border-orange-200/70 border-l-4 border-l-emerald-500 shadow-sm min-w-0">
                 <span class="text-xs font-bold text-slate-500 block mb-1">মোট সংগৃহীত কুরিয়ার ক্যাশ</span>
-                <span class="text-2xl font-black text-slate-900 font-mono">৳<?= number_format($totalCash) ?></span>
+                <span class="text-lg sm:text-2xl font-black text-slate-900 font-mono whitespace-nowrap">৳<?= number_format($totalCash) ?></span>
                 <p class="text-[11px] text-emerald-600 font-bold mt-1">রিয়েলাইজড ডেলিভার্ড ক্যাশ</p>
             </div>
-            <div class="bg-white p-4 sm:p-5 rounded-2xl border border-orange-200/70 border-l-4 border-l-orange-500 shadow-sm">
+            <div class="bg-white p-4 sm:p-5 rounded-2xl border border-orange-200/70 border-l-4 border-l-orange-500 shadow-sm min-w-0">
                 <span class="text-xs font-bold text-slate-500 block mb-1">মোট ফেসবুক বিজ্ঞাপন ইনভেস্টমেন্ট</span>
-                <span class="text-2xl font-black text-orange-600 font-mono">৳<?= number_format($totalAd) ?></span>
+                <span class="text-lg sm:text-2xl font-black text-orange-600 font-mono whitespace-nowrap">৳<?= number_format($totalAd) ?></span>
                 <p class="text-[11px] text-orange-700/80 font-bold mt-1">সব পার্টনারের সম্মিলিত অ্যাড</p>
             </div>
-            <div class="bg-white p-4 sm:p-5 rounded-2xl border border-orange-200/70 border-l-4 <?= $totalNet >= 0 ? 'border-l-emerald-500' : 'border-l-rose-500' ?> shadow-sm">
+            <div class="bg-white p-4 sm:p-5 rounded-2xl border border-orange-200/70 border-l-4 <?= $totalNet >= 0 ? 'border-l-emerald-500' : 'border-l-rose-500' ?> shadow-sm min-w-0">
                 <span class="text-xs font-bold text-slate-500 block mb-1">মোট বিজনেসের নিট প্রফিট</span>
-                <span class="text-2xl font-black <?= $totalNet >= 0 ? 'text-emerald-600' : 'text-rose-600' ?> font-mono">৳<?= number_format($totalNet) ?></span>
+                <span class="text-lg sm:text-2xl font-black <?= $totalNet >= 0 ? 'text-emerald-600' : 'text-rose-600' ?> font-mono whitespace-nowrap">৳<?= number_format($totalNet) ?></span>
                 <p class="text-[11px] text-slate-400 font-medium mt-1">সব খরচ বাদে আসল লাভ</p>
             </div>
-            <div class="bg-gradient-to-br from-orange-50/80 to-amber-50/70 text-orange-950 p-4 sm:p-5 rounded-2xl shadow-sm border border-orange-200 border-l-4 border-l-amber-500">
+            <div class="bg-gradient-to-br from-orange-50/80 to-amber-50/70 text-orange-950 p-4 sm:p-5 rounded-2xl shadow-sm border border-orange-200 border-l-4 border-l-amber-500 min-w-0">
                 <span class="text-xs font-bold text-orange-800 block mb-1">পার্টনারদের নিট প্রাপ্য (বেতন ও খরচ বাদে)</span>
-                <span class="text-2xl font-black text-orange-600 font-mono">৳<?= number_format($totalPayable) ?></span>
+                <span class="text-lg sm:text-2xl font-black text-orange-600 font-mono whitespace-nowrap">৳<?= number_format($totalPayable) ?></span>
                 <p class="text-[11px] text-orange-700/90 font-bold mt-1">মোট ৫০% শেয়ার: ৳<?= number_format($totalShare) ?></p>
             </div>
         </div>

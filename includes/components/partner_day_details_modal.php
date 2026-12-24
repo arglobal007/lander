@@ -49,6 +49,7 @@ async function openPartnerDayDetails(dateStr, partnerId) {
 
         const esc = (s) => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
         const fmt = (n) => Number(n || 0).toLocaleString('en-IN');
+        const fmtDec = (n) => Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
         // 1. Staff summary cards (White & Orange)
         let html = '<div><h4 class="font-black text-slate-900 mb-2.5 flex items-center gap-1.5"><i class="fa-solid fa-users text-orange-600"></i> কর্মীভিত্তিক অর্ডার ও ডিসপ্যাচ সারসংক্ষেপ</h4>';
@@ -80,7 +81,7 @@ async function openPartnerDayDetails(dateStr, partnerId) {
                     <td class="p-2.5"><div class="font-bold text-slate-900">${esc(sp.channel_name || sp.campaign_name)}</div><div class="text-[11px] text-slate-600 mt-0.5">${esc(sp.notes)}</div></td>
                     <td class="p-2.5 font-mono font-black text-orange-700 whitespace-nowrap">$${Number(sp.amount_usd).toFixed(2)}</td>
                     <td class="p-2.5 font-mono font-bold text-slate-700 whitespace-nowrap">৳${Number(sp.exchange_rate || 135).toFixed(2)}</td>
-                    <td class="p-2.5 font-mono font-black text-slate-900 text-right whitespace-nowrap">৳${fmt(sp.amount_bdt)}</td>
+                    <td class="p-2.5 font-mono font-black text-slate-900 text-right whitespace-nowrap">৳${fmtDec(sp.amount_bdt)}</td>
                 </tr>`).join('') + '</tbody></table></div>';
         }
         html += '</div>';
