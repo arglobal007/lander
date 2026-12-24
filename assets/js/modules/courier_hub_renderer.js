@@ -76,20 +76,11 @@ const CourierHubRenderer = (() => {
                 ? `<button type="button" onclick="CourierHub.pushSingle(${m.id}, 'pathao')" class="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-black text-xs shadow-sm transition active:scale-95" title="Pathao কুরিয়ারে বুকিং দিন">Pathao</button>`
                 : `<button type="button" onclick="CourierHub.pushSingle(${m.id}, 'steadfast')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-sm transition active:scale-95" title="Steadfast কুরিয়ারে বুকিং দিন">Steadfast</button><button type="button" onclick="CourierHub.pushSingle(${m.id}, 'pathao')" class="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-black text-xs shadow-sm transition active:scale-95" title="Pathao কুরিয়ারে বুকিং দিন">Pathao</button>`;
 
-            const cleanDigits = String(p.customer_phone || '').replace(/[^0-9]/g, '');
-            const waNum = cleanDigits.startsWith('880') ? cleanDigits : (cleanDigits.startsWith('0') ? '88' + cleanDigits : ('880' + cleanDigits));
             return `<tr class="hover:bg-orange-50/40 transition">
-<<<<<<< HEAD
-                <td class="p-2.5 text-center"><label for="hub-order-select-${id}" class="sr-only">অর্ডার #${esc(p.order_number || id)} নির্বাচন</label><input type="checkbox" id="hub-order-select-${id}" name="hub_orders[]" value="${id}" data-id="${id}" aria-label="অর্ডার #${esc(p.order_number || id)} নির্বাচন" ${selectedIds && selectedIds.has(id)?'checked':''} onchange="CourierHub.toggleRow(${id}, this.checked)" class="w-4 h-4 rounded text-orange-600"></td>
-                <td class="p-2.5 max-w-[230px]"><div class="font-extrabold text-slate-900 flex items-center flex-wrap gap-0.5">#${esc(p.order_number || p.id)}${exBadge}${dayBadge}${warningBadge}${branchBadge}${empBadge}${chanBadge}${zoneBadge}</div><div class="text-[11px] text-slate-400 mt-0.5">${esc(p.order_date || '')}</div></td>
-                <td class="p-2.5"><div class="font-bold text-slate-800">${esc(p.customer_name)}</div><div class="font-mono text-indigo-700 font-semibold flex items-center gap-1.5"><a href="tel:${esc(p.customer_phone)}" class="hover:underline">${esc(p.customer_phone)}</a><a href="https://wa.me/${waNum}" target="_blank" class="text-emerald-600 hover:text-emerald-700 text-xs" title="হোয়াটসঅ্যাপ চ্যাট"><i class="fa-brands fa-whatsapp"></i></a></div><div class="text-[11px] text-slate-500 max-w-[210px] truncate" title="${esc(p.shipping_address)}">${esc(p.shipping_address)}</div></td>
-                <td class="p-2.5"><div class="font-semibold text-slate-800 max-w-[200px]">${esc(p.items_summary || 'পণ্য')}</div><div class="text-[10px] text-slate-500 font-bold mt-0.5">মোট পিস: ${Number(p.total_pieces || 1)}</div>${noteBadge}</td>
-=======
                 <td class="p-2.5 text-center"><label for="hub-order-select-${m.id}" class="sr-only">অর্ডার #${esc(p.order_number || m.id)} নির্বাচন</label><input type="checkbox" id="hub-order-select-${m.id}" name="hub_orders[]" value="${m.id}" data-id="${m.id}" aria-label="অর্ডার #${esc(p.order_number || m.id)} নির্বাচন" ${selectedIds && selectedIds.has(m.id)?'checked':''} onchange="CourierHub.toggleRow(${m.id}, this.checked)" class="w-4 h-4 rounded text-orange-600"></td>
                 <td class="p-2.5 max-w-[240px]"><div class="font-extrabold text-slate-900 flex items-center flex-wrap gap-1">#${esc(p.order_number || m.id)}${m.exBadge}${m.dayBadge}${m.warningBadge}${m.branchBadge}${m.empBadge}${m.chanBadge}${m.zoneBadge}</div><div class="text-[11px] text-slate-400 mt-0.5">${esc(p.order_date || '')}</div></td>
                 <td class="p-2.5"><div class="font-bold text-slate-800">${esc(p.customer_name)}</div><div class="font-mono text-indigo-700 font-semibold flex items-center gap-1.5"><a href="tel:${esc(p.customer_phone)}" class="hover:underline">${esc(p.customer_phone)}</a><a href="https://wa.me/${m.waNum}" target="_blank" class="text-emerald-600 hover:text-emerald-700 text-xs" title="হোয়াটসঅ্যাপ চ্যাট"><i class="fa-brands fa-whatsapp"></i></a></div><div class="text-[11px] text-slate-500 max-w-[220px] truncate" title="${esc(p.shipping_address)}">${esc(p.shipping_address)}</div></td>
                 <td class="p-2.5"><div class="font-semibold text-slate-800 max-w-[200px]">${esc(p.items_summary || 'পণ্য')}</div><div class="text-[10px] text-slate-500 font-bold mt-0.5">মোট পিস: ${Number(p.total_pieces || 1)}</div>${m.noteBadge}</td>
->>>>>>> 246732c9 (fix(courier-hub): responsive tablet/mobile cards, single-row tabs, dynamic stores, Dhaka date parity)
                 <td class="p-2.5 font-black text-slate-900 text-sm whitespace-nowrap">৳${fmt(p.total_amount)}</td>
                 <td class="p-2.5">${m.provBadge}${cidHtml}</td>
                 <td class="p-2.5 space-y-1 whitespace-nowrap"><div>${m.statusBadge}</div><div>${m.printed}</div></td>
@@ -102,25 +93,12 @@ const CourierHubRenderer = (() => {
 
         if (mob) {
             mob.innerHTML = parcels.map((p) => {
-<<<<<<< HEAD
-                const id = Number(p.id), cid = (p.consignment_id || p.courier_tracking_code || '').trim(), prov = (p.courier_provider || '').toLowerCase();
-                const isChecked = selectedIds && selectedIds.has(id) ? 'checked' : '';
-                const cleanMobDigits = String(p.customer_phone || '').replace(/[^0-9]/g, '');
-                const waNum = cleanMobDigits.startsWith('880') ? cleanMobDigits : (cleanMobDigits.startsWith('0') ? '88' + cleanMobDigits : ('880' + cleanMobDigits));
-                const provBadge = prov === 'steadfast' ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">Steadfast</span>' : (prov === 'pathao' ? '<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-bold text-[10px]">Pathao</span>' : '<span class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 font-bold text-[10px]">আনবুকড</span>');
-                const mobSingleBtns = (window.COURIER_HUB_PATHAO_ONLY === true)
-                    ? `<button type="button" onclick="CourierHub.pushSingle(${id}, 'pathao')" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-black text-[11px]">Pathao</button>`
-                    : `<button type="button" onclick="CourierHub.pushSingle(${id}, 'steadfast')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-black text-[11px]">Steadfast</button><button type="button" onclick="CourierHub.pushSingle(${id}, 'pathao')" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-black text-[11px]">Pathao</button>`;
-                const actionHtml = cid
-                    ? `<span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 font-black text-[11px]"><i class="fa-solid fa-check-double"></i> বুকড</span><button type="button" onclick="CourierHub.sendDispatchMsg(${id})" class="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs"><i class="fa-brands fa-whatsapp"></i></button>`
-=======
                 const m = buildMeta(p), isChecked = selectedIds && selectedIds.has(m.id) ? 'checked' : '';
                 const mobSingleBtns = pathaoOnly
                     ? `<button type="button" onclick="CourierHub.pushSingle(${m.id}, 'pathao')" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-black text-[11px]">Pathao</button>`
                     : `<button type="button" onclick="CourierHub.pushSingle(${m.id}, 'steadfast')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-black text-[11px]">Steadfast</button><button type="button" onclick="CourierHub.pushSingle(${m.id}, 'pathao')" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-black text-[11px]">Pathao</button>`;
                 const actionHtml = m.cid
                     ? `<span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 font-black text-[11px]"><i class="fa-solid fa-check-double"></i> বুকড</span><button type="button" onclick="CourierHub.sendDispatchMsg(${m.id})" class="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs"><i class="fa-brands fa-whatsapp"></i></button>`
->>>>>>> 246732c9 (fix(courier-hub): responsive tablet/mobile cards, single-row tabs, dynamic stores, Dhaka date parity)
                     : mobSingleBtns;
                 const cidRow = m.cid ? `<div class="text-[11px] font-mono font-bold text-indigo-700">CID: ${esc(m.cid)}</div>` : `<div class="flex items-center gap-1 mt-1"><input type="text" id="cid-mob-in-${m.id}" placeholder="CID..." class="flex-1 min-w-0 px-2 py-1 border rounded-lg text-xs font-mono"><button type="button" onclick="CourierHub.attachCid(${m.id})" class="px-2.5 py-1 rounded-lg bg-orange-600 text-white text-[11px] font-bold shrink-0">সেভ</button></div>`;
                 return `<div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm space-y-2 flex flex-col justify-between">
@@ -146,17 +124,6 @@ const CourierHubRenderer = (() => {
                             ${m.noteBadge}
                         </div>
                     </div>
-<<<<<<< HEAD
-                    <div class="text-xs text-slate-600 space-y-1">
-                        <div class="flex items-center gap-2 font-mono text-indigo-700 font-semibold"><a href="tel:${esc(p.customer_phone)}">${esc(p.customer_phone)}</a><a href="https://wa.me/${waNum}" target="_blank" class="text-emerald-600"><i class="fa-brands fa-whatsapp"></i></a></div>
-                        <div class="text-[11px] text-slate-500">${esc(p.shipping_address)}</div>
-                        <div class="text-[11px] font-semibold text-slate-800">${esc(p.items_summary || 'পণ্য')} (${Number(p.total_pieces || 1)} পিস)</div>
-                    </div>
-                    ${cidRow}
-                    <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
-                        <div class="flex flex-wrap items-center gap-1.5">${actionHtml}</div>
-                        <a href="invoice.php?id=${id}" target="_blank" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 font-bold text-xs"><i class="fa-solid fa-file-invoice"></i></a>
-=======
                     <div class="space-y-2">
                         <div class="flex flex-wrap items-center gap-1.5">${m.statusBadge}${m.printed}</div>
                         ${cidRow}
@@ -164,7 +131,6 @@ const CourierHubRenderer = (() => {
                             <div class="flex flex-wrap items-center gap-1.5">${actionHtml}</div>
                             <a href="invoice.php?id=${m.id}" target="_blank" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 font-bold text-xs"><i class="fa-solid fa-file-invoice"></i></a>
                         </div>
->>>>>>> 246732c9 (fix(courier-hub): responsive tablet/mobile cards, single-row tabs, dynamic stores, Dhaka date parity)
                     </div>
                 </div>`;
             }).join('');
