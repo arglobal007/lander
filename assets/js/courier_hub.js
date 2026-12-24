@@ -52,7 +52,7 @@ const CourierHub = (() => {
         activeTab = tab; currentPage = 1;
         document.querySelectorAll('.hub-tab-btn').forEach((b) => {
             const match = b.getAttribute('data-tab') === tab;
-            b.className = match ? 'hub-tab-btn shrink-0 px-4 py-2 rounded-xl text-xs font-black transition bg-orange-600 text-white shadow-sm flex items-center gap-1.5' : 'hub-tab-btn shrink-0 px-4 py-2 rounded-xl text-xs font-bold transition bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1.5';
+            b.className = match ? 'hub-tab-btn shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-xl text-[11.5px] font-black transition bg-orange-600 text-white shadow-sm flex items-center gap-1' : 'hub-tab-btn shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-xl text-[11.5px] font-bold transition bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1';
         });
         const panelMap = { manual_entry: 'hub-manual-panel', tracking: 'hub-tracking-panel', api_tester: 'hub-tester-panel', ledger: 'hub-ledger-panel' };
         ['hub-parcels-panel', 'hub-actions-bar', 'hub-manual-panel', 'hub-tracking-panel', 'hub-tester-panel', 'hub-ledger-panel'].forEach(id => document.getElementById(id)?.classList.add('hidden'));

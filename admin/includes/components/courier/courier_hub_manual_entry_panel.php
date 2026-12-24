@@ -82,11 +82,17 @@ declare(strict_types=1);
             <div class="mt-3">
                 <label for="man-pathao-store" class="block font-bold text-slate-700 mb-1">পাঠাও পিকআপ স্টোর</label>
                 <select id="man-pathao-store" name="store_id" aria-label="পাঠাও পিকআপ স্টোর" class="w-full sm:w-96 rounded-xl border border-rose-300 bg-rose-50/30 px-3.5 py-2 text-xs font-bold text-slate-800 focus:border-rose-500 focus:outline-hidden">
-                    <option value="258728" selected>🏬 Misty Rani Shop(Jashore) - #258728</option>
-                    <option value="245334">🏬 MISTY RANI SHOP(DHAKA) - #245334</option>
-                    <option value="499113">🏬 Kintecay Shop (RANA) - #499113</option>
-                    <option value="243848">🏬 Kintecay Shop (LIMON) - #243848</option>
-                    <option value="515514">🏬 Kintecay Shop (LIMON DHAKA) - #515514</option>
+                    <?php
+                    $manStores = array_values(array_filter($hubBranches ?? [], static fn($b) => !empty($b['pathao_store_id'])));
+                    if (!empty($manStores)):
+                        foreach ($manStores as $idx => $b):
+                            $sid = (int)$b['pathao_store_id'];
+                            $sname = htmlspecialchars((string)($b['branch_name'] ?? ('Store #' . $sid)));
+                    ?>
+                        <option value="<?= $sid ?>"<?= $idx === 0 ? ' selected' : '' ?>>🏬 <?= $sname ?> - #<?= $sid ?></option>
+                    <?php endforeach; else: ?>
+                        <option value="258728" selected>🏬 Default Store - #258728</option>
+                    <?php endif; ?>
                 </select>
             </div>
         </div>

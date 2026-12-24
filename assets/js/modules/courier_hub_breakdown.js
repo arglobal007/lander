@@ -115,19 +115,19 @@ const CourierHubBreakdown = (() => {
                 </div>
             </div>
 
-            <div class="flex items-center gap-1 pt-1.5 border-t border-slate-100 flex-wrap">
-                <button type="button" onclick="CourierHubBreakdown.applyFilter('${type}', '${esc(item.name)}')" class="flex-1 py-1 px-1.5 rounded-lg text-[10px] font-black transition flex items-center justify-center gap-1 ${isAct ? 'bg-orange-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+            <div class="flex items-center gap-1 pt-1.5 border-t border-slate-100 flex-nowrap">
+                <button type="button" onclick="CourierHubBreakdown.applyFilter('${type}', '${esc(item.name)}')" class="flex-1 min-w-0 py-1 px-1 rounded-lg text-[9.5px] font-black whitespace-nowrap transition flex items-center justify-center gap-1 ${isAct ? 'bg-orange-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
                     <i class="fa-solid ${isAct ? 'fa-check' : 'fa-filter'}"></i> ${isAct ? 'ফিল্টারড' : 'দেখুন'}
                 </button>
                 ${item.risky && item.risky.length > 0 ? `
-                <button type="button" onclick="CourierHubBreakdown.notifyRiskyGroup('${esc(item.name)}')" class="py-1 px-2 rounded-lg text-[10px] font-black bg-rose-600 hover:bg-rose-700 text-white transition flex items-center gap-1 shadow-2xs active:scale-95 animate-pulse" title="${esc(item.name)}-কে ${item.risky.length}টি ঝুঁকিপূর্ণ পার্সেল টাস্ক পাঠান">
+                <button type="button" onclick="CourierHubBreakdown.notifyRiskyGroup('${esc(item.name)}')" class="py-1 px-1.5 rounded-lg text-[9.5px] font-black whitespace-nowrap bg-rose-600 hover:bg-rose-700 text-white transition flex items-center gap-0.5 shadow-2xs active:scale-95 animate-pulse shrink-0" title="${esc(item.name)}-কে ${item.risky.length}টি ঝুঁকিপূর্ণ পার্সেল টাস্ক পাঠান">
                     <i class="fa-solid fa-bell"></i> টাস্ক (${item.risky.length})
                 </button>` : ''}
                 ${item.unbooked > 0 ? `
-                <button type="button" onclick="CourierHubBreakdown.pushAutoRouteGroup('${type}', '${esc(item.name)}')" class="py-1 px-2 rounded-lg text-[10px] font-black bg-emerald-600 hover:bg-emerald-700 text-white transition flex items-center gap-1 shadow-2xs active:scale-95">
+                <button type="button" onclick="CourierHubBreakdown.pushAutoRouteGroup('${type}', '${esc(item.name)}')" class="py-1 px-1.5 rounded-lg text-[9.5px] font-black whitespace-nowrap bg-emerald-600 hover:bg-emerald-700 text-white transition flex items-center gap-0.5 shadow-2xs active:scale-95 shrink-0">
                     <i class="fa-solid fa-bolt-lightning text-amber-300"></i> বুক (${item.unbooked})
                 </button>` : ''}
-                <button type="button" onclick="CourierHubBreakdown.printGroup('${type}', '${esc(item.name)}')" class="py-1 px-1.5 rounded-lg text-[10px] font-black bg-indigo-600 hover:bg-indigo-700 text-white transition" title="স্টিকার"><i class="fa-solid fa-print"></i></button>
+                <button type="button" onclick="CourierHubBreakdown.printGroup('${type}', '${esc(item.name)}')" class="py-1 px-1.5 rounded-lg text-[9.5px] font-black bg-indigo-600 hover:bg-indigo-700 text-white transition shrink-0" title="স্টিকার"><i class="fa-solid fa-print"></i></button>
             </div>
         </div>`;
     }

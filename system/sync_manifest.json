@@ -127,5 +127,12 @@
   "sitemap.xml",
   "system/build_version.txt",
   "system/git_pull_sync.php",
-  "system/sync_manifest.json"
+  "system/sync_manifest.json",
+  "admin/includes/components/courier_hub_view.php",
+  "admin/includes/components/courier/courier_hub_date_toolbar.php",
+  "admin/includes/components/courier/courier_hub_table_rows.php",
+  "admin/includes/components/courier/courier_hub_manual_entry_panel.php",
+  "admin/includes/components/courier/courier_hub_diagnostics_modal.php",
+  "assets/js/courier_hub.js",
+  "assets/js/modules/courier_hub_breakdown.js"
 ]

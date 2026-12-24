@@ -37,7 +37,8 @@ if (empty($hubRows)): ?>
         $branchName = !empty($p['branch_name']) ? htmlspecialchars((string)$p['branch_name']) : '';
         $empName = !empty($p['assigned_employee_name']) ? htmlspecialchars((string)$p['assigned_employee_name']) : '';
         $chanTitle = !empty($p['channel_title']) ? htmlspecialchars((string)$p['channel_title']) : '';
-        $isToday = str_starts_with((string)($p['order_date'] ?? ''), date('Y-m-d'));
+        $todayDhaka = (new DateTimeImmutable('now', new DateTimeZone('Asia/Dhaka')))->format('Y-m-d');
+        $isToday = str_starts_with((string)($p['order_date'] ?? ''), $todayDhaka);
 ?>
     <tr class="hover:bg-orange-50/40 transition">
         <td class="p-3 text-center">
@@ -112,30 +113,32 @@ if (empty($hubRows)): ?>
                 </div>
             <?php endif; ?>
         </td>
-        <td class="p-3 space-y-1">
+        <td class="p-3 space-y-1 whitespace-nowrap">
             <div>
                 <?php if ($isConf): ?>
-                    <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-extrabold text-[10px]">কনফার্ম (রেডি)</span>
+                    <span class="inline-block px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-extrabold text-[10px]">কনফার্ম (রেডি)</span>
                 <?php else: ?>
-                    <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-bold text-[10px]">পেন্ডিং (কনফার্ম বাকি)</span>
+                    <span class="inline-block px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-bold text-[10px]">পেন্ডিং (কনফার্ম বাকি)</span>
                 <?php endif; ?>
             </div>
             <div>
                 <?php if ($printed): ?>
-                    <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-bold text-[10px]"><i class="fa-solid fa-check"></i> প্রিন্টেড</span>
+                    <span class="inline-block px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-bold text-[10px]"><i class="fa-solid fa-check"></i> প্রিন্টেড</span>
                 <?php else: ?>
-                    <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-700 font-bold text-[10px]">প্রিন্ট বাকি</span>
+                    <span class="inline-block px-2 py-0.5 rounded bg-amber-50 text-amber-700 font-bold text-[10px]">প্রিন্ট বাকি</span>
                 <?php endif; ?>
             </div>
         </td>
-        <td class="p-3 text-right space-x-1.5 whitespace-nowrap">
+        <td class="p-3 text-right space-x-1.5 whitespace-nowrap sticky right-0 bg-white shadow-[-4px_0_8px_-4px_rgba(15,23,42,0.12)]">
             <?php if ($cid !== ''): ?>
                 <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 font-black text-xs" title="কনসাইনমেন্ট আইডি: <?= htmlspecialchars($cid) ?>">
                     <i class="fa-solid fa-check-double text-emerald-600"></i> বুকড
                 </span>
                 <button type="button" onclick="CourierHub.sendDispatchMsg(<?= $id ?>)" class="px-2 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs shadow-sm transition active:scale-95" title="কাস্টমারকে WhatsApp ট্র্যাকিং মেসেজ পাঠান"><i class="fa-brands fa-whatsapp text-sm"></i></button>
             <?php else: ?>
+                <?php if (empty($isPathaoOnly)): ?>
                 <button type="button" onclick="CourierHub.pushSingle(<?= $id ?>, 'steadfast')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-sm transition active:scale-95" title="Steadfast কুরিয়ারে বুকিং দিন">Steadfast</button>
+                <?php endif; ?>
                 <button type="button" onclick="CourierHub.pushSingle(<?= $id ?>, 'pathao')" class="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-black text-xs shadow-sm transition active:scale-95" title="Pathao কুরিয়ারে বুকিং দিন">Pathao</button>
             <?php endif; ?>
             <a href="invoice.php?id=<?= $id ?>" target="_blank" class="inline-block px-2 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs" title="ইনভয়েস প্রিন্ট"><i class="fa-solid fa-file-invoice"></i></a>
