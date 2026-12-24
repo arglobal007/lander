@@ -29,7 +29,8 @@ const MerchantModals = (() => {
             alert('🎉 ' + d.message);
             closeImportModal();
             if (input) input.value = '';
-            if (reloadFn) await reloadFn();
+            if (btn) { btn.disabled = false; btn.innerHTML = orig; }
+            if (reloadFn) reloadFn();
         } catch (e) {
             alert('❌ ত্রুটি: ' + e.message);
         } finally {
@@ -69,7 +70,8 @@ const MerchantModals = (() => {
         try {
             const d = await apiFn('sync_all_active');
             alert(d.success ? '🎉 ' + d.message : '❌ ' + (d.message || 'সিঙ্ক ব্যর্থ'));
-            if (reloadFn) await reloadFn();
+            if (btn) { btn.disabled = false; btn.innerHTML = orig; }
+            if (reloadFn) reloadFn();
         } catch (e) {
             alert('❌ সার্ভার ত্রুটি: ' + e.message);
         } finally {
@@ -95,7 +97,8 @@ const MerchantModals = (() => {
                 alertBox.className = 'p-3.5 bg-white border-2 border-emerald-300 text-gray-800 rounded-2xl text-xs shadow-xs';
                 alertBox.innerHTML = `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 w-full"><div class="flex items-center gap-2 font-bold"><i class="fa-solid fa-circle-check text-emerald-600 text-sm"></i> কুরিয়ার হ্যান্ডশেক ফলাফল:</div><div class="flex flex-wrap items-center gap-2">${testsHtml}</div></div>`;
             }
-            if (reloadFn) await reloadFn();
+            if (btn) { btn.disabled = false; btn.innerHTML = orig; }
+            if (reloadFn) reloadFn();
         } catch (e) {
             if (alertBox) {
                 alertBox.className = 'p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-xs flex items-center gap-2';
@@ -147,7 +150,8 @@ const MerchantModals = (() => {
             ['cpCustomerName', 'cpCustomerPhone', 'cpCustomerAddress', 'cpCodAmount', 'cpItemNote'].forEach(id => {
                 const el = document.getElementById(id); if (el) el.value = '';
             });
-            if (reloadFn) await reloadFn();
+            if (btn) { btn.disabled = false; btn.innerHTML = orig; }
+            if (reloadFn) reloadFn();
         } catch (e) {
             alert('❌ পার্সেল বুকিং ত্রুটি: ' + e.message);
         } finally {

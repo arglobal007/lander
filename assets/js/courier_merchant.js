@@ -6,7 +6,7 @@
  */
 
 const MerchantPanel = (() => {
-    const fmt = (n) => Number(n || 0).toLocaleString('en-BD'), esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])), setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+    const fmt = (n) => Number(n || 0).toLocaleString('en-BD'), esc = (s) => String(s || '').replace(/&#039;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])), setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
     let rawPathaoList = [], rawSteadfastList = [], activeFilter = 'all', currentStoreId = null, cachedStores = [], currentPage = 1, totalPages = 1, totalRecords = 0, currentDateRange = 'all', primaryStoreName = 'Misty Rani Shop(Jashore)';
     let searchDebounceTimer = null, syncTimerSeconds = 15, isSyncing = false;
 
@@ -32,7 +32,8 @@ const MerchantPanel = (() => {
             if (d.pathao && document.getElementById('ptConsignmentsBody')) {
                 renderPathao(d.pathao);
                 if (d.pathao.total_pages) totalPages = Number(d.pathao.total_pages);
-                if (d.pathao.total_records !== undefined) totalRecords = Number(d.pathao.total_records);
+                const rec = Number(d.pathao.total_records || 0);
+                totalRecords = rec > 0 ? rec : rawPathaoList.length;
                 setTxt('ptCurrentPageDisplay', String(currentPage));
                 setTxt('ptTotalPagesDisplay', String(totalPages));
                 setTxt('ptTotalRecordsDisplay', fmt(totalRecords));
@@ -168,11 +169,11 @@ const MerchantPanel = (() => {
             mobCards.push(`<div class="bg-white border border-gray-200 rounded-xl p-3 space-y-2 text-xs shadow-2xs"><div class="flex items-start justify-between gap-2"><div class="min-w-0"><div class="font-black text-gray-900 truncate">${esc(r.order_number || '')} • ${esc(r.customer_name || '')}</div><div class="font-mono text-[11px] text-indigo-700 font-bold flex items-center gap-1">${cid} ${copyBtn}</div></div><div class="text-right shrink-0"><div class="font-black text-gray-900">৳${fmt(cod)}</div><span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${bColor}">${label}</span></div></div><div class="text-[11px] text-gray-500 flex items-center gap-2">${phoneLinks}</div><div class="text-[11px] text-gray-400 truncate">${esc(r.shipping_address || '')}</div><div class="flex items-center justify-end gap-1.5 pt-1.5 border-t border-gray-100">${btns}</div></div>`);
 
             return `<tr class="hover:bg-gray-50/80 transition group text-xs">
-                <td class="p-3 font-medium"><div class="font-black text-gray-900">${esc(r.order_number || '')}</div><div class="text-xs font-bold text-gray-800 flex items-center gap-1 mt-0.5"><span>${esc(r.customer_name || '')}</span>${phoneLinks}</div><div class="text-[11px] text-gray-400 truncate max-w-xs mt-0.5"><i class="fa-solid fa-location-dot text-[10px] text-gray-300 mr-1"></i>${esc(r.shipping_address || '')}</div></td>
-                <td class="p-3 font-mono"><div class="font-black text-gray-900 flex items-center gap-1.5"><span>${cid}</span>${copyBtn}</div><div class="text-[11px] text-gray-400 mt-0.5">${esc((r.dispatched_at || r.order_date || '').slice(0, 16))}</div></td>
-                <td class="p-3 text-right font-mono"><div class="font-black text-gray-900 text-sm">৳${fmt(cod)}</div><div class="text-[10px] text-gray-400">ফি: ৳${fmt(fee)} • নেট: ৳${fmt(Math.max(0, cod - fee))}</div></td>
-                <td class="p-3 text-center"><span class="px-2.5 py-1 rounded-full text-[10px] font-bold border ${bColor} inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-current"></span> ${label}</span></td>
-                <td class="p-3 text-center"><div class="flex items-center justify-center gap-1">${btns}</div></td>
+                <td class="p-3 font-medium"><div class="font-black text-gray-900 whitespace-nowrap">${esc(r.order_number || '')}</div><div class="text-xs font-bold text-gray-800 flex items-center flex-wrap gap-1 mt-0.5"><span>${esc(r.customer_name || '')}</span>${phoneLinks}</div><div class="text-[11px] text-gray-400 truncate max-w-[220px] mt-0.5" title="${esc(r.shipping_address || '')}"><i class="fa-solid fa-location-dot text-[10px] text-gray-300 mr-1"></i>${esc(r.shipping_address || '')}</div></td>
+                <td class="p-3 font-mono whitespace-nowrap"><div class="font-black text-gray-900 flex items-center gap-1.5"><span>${cid}</span>${copyBtn}</div><div class="text-[11px] text-gray-400 mt-0.5">${esc((r.dispatched_at || r.order_date || '').slice(0, 16))}</div></td>
+                <td class="p-3 text-right font-mono whitespace-nowrap"><div class="font-black text-gray-900 text-sm">৳${fmt(cod)}</div><div class="text-[10px] text-gray-400">ফি: ৳${fmt(fee)} • নেট: ৳${fmt(Math.max(0, cod - fee))}</div></td>
+                <td class="p-3 text-center whitespace-nowrap"><span class="px-2.5 py-1 rounded-full text-[10px] font-bold border ${bColor} inline-flex items-center gap-1 whitespace-nowrap"><span class="w-1.5 h-1.5 rounded-full bg-current"></span> ${label}</span></td>
+                <td class="p-3 text-center whitespace-nowrap sticky right-0 bg-white shadow-[-4px_0_8px_-4px_rgba(15,23,42,0.1)]"><div class="inline-flex items-center justify-center gap-1">${btns}</div></td>
             </tr>`;
         }).join('');
         if (mob) mob.innerHTML = mobCards.join('');

@@ -149,5 +149,9 @@
   "admin/rto_radar.php",
   "admin/includes/components/rto_advance_modal.php",
   "admin/delivery_alerts.php",
-  "assets/js/delivery_alerts_manager.js"
+  "assets/js/delivery_alerts_manager.js",
+  "admin/includes/components/courier/pathao_deliveries_table.php",
+  "assets/js/courier_merchant.js",
+  "assets/js/modules/pathao_merchant_parity.js",
+  "assets/js/courier_merchant_modals.js"
 ]

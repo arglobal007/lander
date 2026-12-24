@@ -30,7 +30,7 @@ $ptConsignments = $ptStats['consignments'] ?? [];
                 <option value="this_month">চলতি মাস</option>
             </select>
         </div>
-        <div class="flex items-center gap-1.5 text-xs w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0">
+        <div class="flex items-center lg:flex-wrap gap-1.5 text-xs w-full lg:w-auto overflow-x-auto lg:overflow-visible pb-1 lg:pb-0">
             <button type="button" onclick="MerchantPanel.setStatusFilter('all')" id="ptFilterAll" class="px-3 py-1.5 rounded-xl font-bold bg-[#EA0029] text-white shadow-xs transition cursor-pointer shrink-0">সকল পার্সেল</button>
             <button type="button" onclick="MerchantPanel.setStatusFilter('today')" id="ptFilterToday" class="px-3 py-1.5 rounded-xl font-bold bg-white text-gray-600 border border-gray-200 hover:bg-gray-50 transition cursor-pointer shrink-0">⚡ আজকের শর্ট</button>
             <button type="button" onclick="MerchantPanel.setStatusFilter('yesterday')" id="ptFilterYesterday" class="px-3 py-1.5 rounded-xl font-bold bg-white text-gray-600 border border-gray-200 hover:bg-gray-50 transition cursor-pointer shrink-0">📅 গতকালের এন্ট্রি</button>
@@ -52,18 +52,18 @@ $ptConsignments = $ptStats['consignments'] ?? [];
         </div>
     </div>
 
-    <!-- Pathao Consignments Mobile Cards + Desktop Table -->
+    <!-- Pathao Consignments Mobile & Tablet Cards + Desktop Table -->
     <div class="p-3">
-        <div id="ptConsignmentsMobile" class="md:hidden space-y-2.5"></div>
-        <div class="hidden md:block overflow-x-auto max-h-[500px] border border-gray-100 rounded-xl shadow-inner">
+        <div id="ptConsignmentsMobile" class="grid grid-cols-1 md:grid-cols-2 lg:hidden gap-2.5"></div>
+        <div class="hidden lg:block overflow-x-auto max-h-[500px] border border-gray-100 rounded-xl shadow-inner">
             <table class="w-full text-left text-xs">
                 <thead class="bg-gray-50 text-gray-700 font-bold sticky top-0 border-b border-gray-200 z-10">
                     <tr>
                         <th class="p-3">অর্ডার / গ্রাহক বিবরণ</th>
-                        <th class="p-3">পাঠাও কনসাইনমেন্ট / ট্র্যাকিং</th>
-                        <th class="p-3 text-right">আর্থিক হিসাব (COD / ফি / নেট)</th>
-                        <th class="p-3 text-center">লাইভ স্ট্যাটাস</th>
-                        <th class="p-3 text-center">অ্যাকশন</th>
+                        <th class="p-3 whitespace-nowrap">পাঠাও কনসাইনমেন্ট / ট্র্যাকিং</th>
+                        <th class="p-3 text-right whitespace-nowrap">আর্থিক হিসাব (COD / ফি / নেট)</th>
+                        <th class="p-3 text-center whitespace-nowrap">লাইভ স্ট্যাটাস</th>
+                        <th class="p-3 text-center whitespace-nowrap sticky right-0 bg-gray-50 shadow-[-4px_0_8px_-4px_rgba(15,23,42,0.1)]">অ্যাকশন</th>
                     </tr>
                 </thead>
                 <tbody id="ptConsignmentsBody" class="divide-y divide-gray-100 bg-white">
@@ -93,9 +93,9 @@ $ptConsignments = $ptStats['consignments'] ?? [];
                                     <span class="text-[11px] font-mono text-gray-500 ml-1"><?= htmlspecialchars($phone) ?></span>
                                     <?php endif; ?>
                                 </div>
-                                <div class="text-[11px] text-gray-400 truncate max-w-xs mt-0.5"><i class="fa-solid fa-location-dot text-[10px] text-gray-300 mr-1"></i><?= htmlspecialchars((string)($r['shipping_address'] ?? '')) ?></div>
+                                <div class="text-[11px] text-gray-400 truncate max-w-[220px] mt-0.5"><i class="fa-solid fa-location-dot text-[10px] text-gray-300 mr-1"></i><?= htmlspecialchars(html_entity_decode((string)($r['shipping_address'] ?? ''), ENT_QUOTES, 'UTF-8')) ?></div>
                             </td>
-                            <td class="p-3 font-mono">
+                            <td class="p-3 font-mono whitespace-nowrap">
                                 <div class="font-black text-gray-900 flex items-center gap-1.5">
                                     <span><?= htmlspecialchars($cid) ?></span>
                                     <?php if ($cid !== ''): ?>
@@ -104,17 +104,18 @@ $ptConsignments = $ptStats['consignments'] ?? [];
                                 </div>
                                 <div class="text-[11px] text-gray-400 mt-0.5 font-mono"><?= htmlspecialchars((string)($r['dispatched_at'] ?? $r['order_date'] ?? '')) ?></div>
                             </td>
-                            <td class="p-3 text-right font-mono">
+                            <td class="p-3 text-right font-mono whitespace-nowrap">
                                 <div class="font-black text-gray-900 text-sm">৳<?= number_format((float)($r['total_amount'] ?? 0)) ?></div>
                                 <div class="text-[10px] text-gray-400">ফি: ৳<?= number_format((float)($r['delivery_fee'] ?? 90)) ?> • নেট: ৳<?= number_format(max(0, (float)($r['total_amount'] ?? 0) - (float)($r['delivery_fee'] ?? 90))) ?></div>
                             </td>
-                            <td class="p-3 text-center">
-                                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold border <?= $bColor ?> inline-flex items-center gap-1">
+                            <td class="p-3 text-center whitespace-nowrap">
+                                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold border <?= $bColor ?> inline-flex items-center gap-1 whitespace-nowrap">
                                     <span class="w-1.5 h-1.5 rounded-full bg-current"></span> <?= $label ?>
                                 </span>
                             </td>
-                            <td class="p-3 text-center">
-                                <div class="flex items-center justify-center gap-1">
+                            <td class="p-3 text-center whitespace-nowrap sticky right-0 bg-white shadow-[-4px_0_8px_-4px_rgba(15,23,42,0.1)]">
+                                <div class="inline-flex items-center justify-center gap-1">
+                                    <button type="button" onclick="MerchantParity.openOrderDetail('<?= htmlspecialchars($cid) ?>')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold transition cursor-pointer">ডিটেইল</button>
                                     <button type="button" onclick="MerchantPanel.openTrackModal('<?= htmlspecialchars($cid) ?>')" class="px-2 py-1 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 text-[11px] font-bold transition flex items-center gap-1 cursor-pointer" title="লাইভ ট্র্যাকিং">
                                         <i class="fa-solid fa-location-crosshairs text-[10px]"></i> ট্র্যাক
                                     </button>
