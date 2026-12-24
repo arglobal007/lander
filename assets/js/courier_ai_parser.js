@@ -251,6 +251,10 @@ function resetSingleForm() {
     document.getElementById('swapAlert')?.classList.add('hidden');
     document.getElementById('duplicatePhoneAlert')?.classList.add('hidden');
     if (typeof onDistrictDropdownChange === 'function') onDistrictDropdownChange('');
+    const distBadge = document.getElementById('districtStatusBadge');
+    if (distBadge) { distBadge.textContent = 'অটো-শনাক্ত'; distBadge.className = 'text-[10px] text-slate-500 font-bold bg-slate-100 px-1.5 py-0.5 rounded transition'; }
+    const thanaBadge = document.getElementById('thanaStatusBadge');
+    if (thanaBadge) { thanaBadge.textContent = 'অটো-শনাক্ত'; thanaBadge.className = 'text-[10px] text-slate-500 font-bold bg-slate-100 px-1.5 py-0.5 rounded transition'; }
     updateAiRadarBadges({});
 }
 

@@ -8,9 +8,9 @@ declare(strict_types=1);
  */
 ?>
 <!-- TAB 2: MEGA BULK PARCEL ENTRY DESK -->
-<div id="panelBulkEntry" class="hidden space-y-6">
+<div id="panelBulkEntry" class="hidden space-y-6 pb-20 sm:pb-0">
     <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-        <div class="p-5 border-b border-gray-100 bg-gray-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="p-4 sm:p-5 border-b border-gray-100 bg-gray-50/50 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
             <div>
                 <h3 class="text-base font-bold text-gray-900 flex items-center gap-2">
                     <i class="fa-solid fa-layer-group text-blue-600"></i> মেগা বাল্ক পার্সেল পার্সিং ও বুকিং ডেস্ক
@@ -18,14 +18,14 @@ declare(strict_types=1);
                 <p class="text-xs text-gray-500">হোয়াটসঅ্যাপ, মেসেঞ্জার বা এক্সেল থেকে ৫০-১০০টি অর্ডার একসাথে পেস্ট করুন।</p>
             </div>
             <!-- Bulk Provider & Branch Selectors -->
-            <div class="flex items-center gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:flex xl:flex-wrap items-stretch xl:items-center gap-2 w-full xl:w-auto">
                 <?php
                 require_once dirname(__DIR__, 3) . '/includes/services/branch_service.php';
                 $availableBranches = BranchService::getAllBranches(baby_katha_db(), $entryTenantId);
                 ?>
-                <div class="flex items-center gap-1.5">
-                    <label for="bulkBranchSelect" class="text-xs font-semibold text-gray-600">🏢 ব্রাঞ্চ:</label>
-                    <select id="bulkBranchSelect" name="bulk_branch" aria-label="ব্রাঞ্চ নির্বাচন" class="text-xs border border-indigo-300 rounded-lg px-2.5 py-1.5 font-bold bg-indigo-50/50 text-indigo-900 focus:ring-2 focus:ring-indigo-500">
+                <div class="flex items-center gap-1.5 min-w-0">
+                    <label for="bulkBranchSelect" class="text-xs font-semibold text-gray-600 shrink-0 whitespace-nowrap">🏢 ব্রাঞ্চ:</label>
+                    <select id="bulkBranchSelect" name="bulk_branch" aria-label="ব্রাঞ্চ নির্বাচন" class="flex-1 min-w-0 text-xs border border-indigo-300 rounded-lg px-2.5 py-1.5 font-bold bg-indigo-50/50 text-indigo-900 focus:ring-2 focus:ring-indigo-500">
                         <?php foreach ($availableBranches as $br): ?>
                             <option value="<?= $br['id'] ?>" data-store-id="<?= $br['pathao_store_id'] ?>" <?= !empty($br['is_default']) ? 'selected' : '' ?>>
                                 <?= htmlspecialchars($br['branch_name']) ?>
@@ -33,9 +33,9 @@ declare(strict_types=1);
                         <?php endforeach; ?>
                     </select>
                 </div>
-                <div class="flex items-center gap-1.5">
-                    <label for="bulkFbPageSelect" class="text-xs font-semibold text-gray-600"><i class="fa-brands fa-facebook text-blue-600"></i> পেজ:</label>
-                    <select id="bulkFbPageSelect" name="bulk_fb_page" aria-label="ফেসবুক পেজ নির্বাচন" class="text-xs border border-blue-300 rounded-lg px-2.5 py-1.5 font-bold bg-blue-50/50 text-blue-900 focus:ring-2 focus:ring-blue-500 max-w-[170px] truncate">
+                <div class="flex items-center gap-1.5 min-w-0">
+                    <label for="bulkFbPageSelect" class="text-xs font-semibold text-gray-600 shrink-0 whitespace-nowrap"><i class="fa-brands fa-facebook text-blue-600"></i> পেজ:</label>
+                    <select id="bulkFbPageSelect" name="bulk_fb_page" aria-label="ফেসবুক পেজ নির্বাচন" class="flex-1 min-w-0 text-xs border border-blue-300 rounded-lg px-2.5 py-1.5 font-bold bg-blue-50/50 text-blue-900 focus:ring-2 focus:ring-blue-500 xl:max-w-[170px] truncate">
                         <option value="0">-- কোনো পেজ নয় --</option>
                         <?php if (!empty($entryFbPages)): ?>
                             <?php foreach ($entryFbPages as $fb): ?>
@@ -46,9 +46,9 @@ declare(strict_types=1);
                         <?php endif; ?>
                     </select>
                 </div>
-                <div class="flex items-center gap-1.5">
-                    <label for="bulkDefaultProductSelect" class="text-xs font-semibold text-gray-600">📦 প্রোডাক্ট:</label>
-                    <select id="bulkDefaultProductSelect" name="bulk_product" aria-label="ডিফল্ট প্রোডাক্ট নির্বাচন" class="text-xs border border-orange-300 rounded-lg px-2.5 py-1.5 font-bold bg-orange-50/50 text-orange-900 focus:ring-2 focus:ring-orange-500">
+                <div class="flex items-center gap-1.5 min-w-0">
+                    <label for="bulkDefaultProductSelect" class="text-xs font-semibold text-gray-600 shrink-0 whitespace-nowrap">📦 প্রোডাক্ট:</label>
+                    <select id="bulkDefaultProductSelect" name="bulk_product" aria-label="ডিফল্ট প্রোডাক্ট নির্বাচন" class="flex-1 min-w-0 text-xs border border-orange-300 rounded-lg px-2.5 py-1.5 font-bold bg-orange-50/50 text-orange-900 focus:ring-2 focus:ring-orange-500 xl:max-w-[180px] truncate">
                         <option value="">-- স্বয়ংক্রিয় এআই ডিটেকশন --</option>
                         <?php if (!empty($entryProducts)): ?>
                             <?php foreach ($entryProducts as $p): ?>
@@ -59,11 +59,13 @@ declare(strict_types=1);
                         <?php endif; ?>
                     </select>
                 </div>
-                <div class="flex items-center gap-1.5">
-                    <label for="bulkCourierProvider" class="text-xs font-semibold text-gray-600">কুরিয়ার:</label>
-                    <select id="bulkCourierProvider" name="bulk_courier_provider" aria-label="কুরিয়ার নির্বাচন" class="text-xs border border-gray-300 rounded-lg px-3 py-1.5 font-bold bg-white focus:ring-2 focus:ring-orange-500">
-                        <option value="steadfast">Steadfast Courier</option>
-                        <option value="pathao">Pathao Aladdin</option>
+                <div class="flex items-center gap-1.5 min-w-0">
+                    <label for="bulkCourierProvider" class="text-xs font-semibold text-gray-600 shrink-0 whitespace-nowrap">কুরিয়ার:</label>
+                    <select id="bulkCourierProvider" name="bulk_courier_provider" aria-label="কুরিয়ার নির্বাচন" class="flex-1 min-w-0 text-xs border border-gray-300 rounded-lg px-3 py-1.5 font-bold bg-white focus:ring-2 focus:ring-orange-500">
+                        <?php if (!empty($isSteadfastAvailable)): ?>
+                        <option value="steadfast" <?= ($defaultProvider ?? 'pathao') === 'steadfast' ? 'selected' : '' ?>>Steadfast Courier</option>
+                        <?php endif; ?>
+                        <option value="pathao" <?= ($defaultProvider ?? 'pathao') === 'pathao' ? 'selected' : '' ?>>Pathao Aladdin</option>
                     </select>
                 </div>
             </div>
@@ -80,12 +82,12 @@ declare(strict_types=1);
             </div>
 
             <!-- Action Button -->
-            <div class="flex items-center justify-between">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="text-xs text-gray-500">
                     💡 ফোন নম্বর ও ঠিকানা শনাক্ত করে স্বয়ংক্রিয়ভাবে আলাদা পার্সেল তৈরি হবে।
                 </div>
-                <button type="button" id="btnParseBulk" onclick="parseBulkText()" class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-lg shadow-sm transition flex items-center gap-2">
-                    <i class="fa-solid fa-wand-magic-sparkles"></i> পার্স ও যাচাই করুন (Segment & Validate)
+                <button type="button" id="btnParseBulk" onclick="parseBulkText()" class="w-full sm:w-auto px-5 py-2.5 sm:py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-lg shadow-sm transition flex items-center justify-center gap-2 whitespace-nowrap shrink-0">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> পার্স ও যাচাই করুন
                 </button>
             </div>
         </div>

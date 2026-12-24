@@ -46,10 +46,10 @@ window._allFbPagesMap = <?php echo json_encode($entryFbPages, JSON_UNESCAPED_UNI
     <!-- Header with Courier Toggle -->
     <div class="p-5 border-b border-slate-100 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-            <h3 class="text-base font-black text-slate-900 flex items-center gap-2">
+            <h3 class="text-base font-black text-slate-900 flex flex-wrap items-center gap-2">
                 <i class="fa-solid fa-paper-plane text-orange-600"></i>
                 <span>সিঙ্গেল পার্সেল অটো-ফিল ও ডিসপ্যাচ</span>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-orange-100 text-orange-700">AI Fast Engine</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-orange-100 text-orange-700 whitespace-nowrap shrink-0">AI Fast Engine</span>
             </h3>
             <p class="text-xs text-slate-500 mt-0.5">অগোছালো মেসেজ পেস্ট করলেই এআই স্বয়ংক্রিয়ভাবে নাম, ফোন, ফুল অ্যাড্রেস, COD এবং জেলা-থানা আলাদা করে দেবে।</p>
         </div>
@@ -93,7 +93,7 @@ window._allFbPagesMap = <?php echo json_encode($entryFbPages, JSON_UNESCAPED_UNI
         <!-- Single Form Inputs -->
         <form id="singleParcelForm" onsubmit="handleSingleSubmit(event)" class="space-y-4">
             <!-- Row 1: Core Customer Details (3 Columns) -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-3.5">
                 <div>
                     <label for="custName" class="block text-xs font-black text-slate-700 mb-1">গ্রাহকের নাম *</label>
                     <input type="text" id="custName" name="customer_name" autocomplete="name" aria-label="গ্রাহকের নাম" required placeholder="উদা: মোঃ সাব্বির আহমেদ" class="w-full text-xs font-semibold border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-2 focus:ring-orange-500 focus:outline-none">

@@ -193,9 +193,8 @@
 
                 if (post) {
                     if (!customerName && looksLikeName(post) && !looksLikeAddress(post) && !PRODUCT_LINE_RE.test(post)) customerName = post.replace(NAME_LABEL_RE, '').trim();
-                    else if (NOTE_HINT_RE.test(post) || /^(?:call|সকাল|বিকাল|morning|evening|send|কালকে|urgent|ডেলিভারি)/i.test(post)) noteParts.push(post);
-                    else if (looksLikeAddress(post)) addressParts.push(cleanAddr(post));
-                    else addressParts.push(cleanAddr(post));
+                    else if (!looksLikeAddress(post) && (NOTE_HINT_RE.test(post) || /^(?:call|সকাল|বিকাল|morning|evening|send|কালকে|urgent|ডেলিভারি)/i.test(post))) noteParts.push(post);
+                    else { const [aSeg, ...nSegs] = post.split('|'); const cleanA = aSeg.replace(MONEY_RE, '').replace(/\s*,\s*$/g, '').trim(); if (nSegs.length) noteParts.push(nSegs.join(' | ').trim()); if (cleanA) addressParts.push(cleanAddr(cleanA)); }
                 }
                 continue;
             }

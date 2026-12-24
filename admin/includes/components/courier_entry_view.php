@@ -39,7 +39,7 @@ $defaultProvider = $isEntryPathaoOnly ? 'pathao' : ((!empty($entryCourierSetting
             <i class="fa-solid fa-layer-group text-blue-500"></i> মেগা বাল্ক পার্সেল ডেস্ক
         </button>
     </nav>
-    <div class="hidden sm:flex text-xs text-gray-500 items-center gap-2 shrink-0">
+    <div class="hidden lg:flex text-xs text-gray-500 items-center gap-2 shrink-0 whitespace-nowrap">
         <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span> <?= $isSteadfastAvailable ? 'Steadfast & Pathao Pinned' : 'Pathao Aladdin Live' ?>
     </div>
 </div>
@@ -47,7 +47,7 @@ $defaultProvider = $isEntryPathaoOnly ? 'pathao' : ((!empty($entryCourierSetting
 <!-- ========================================== -->
 <!-- TAB 1: SMART SINGLE PARCEL ENTRY           -->
 <!-- ========================================== -->
-<div id="panelSingleEntry" class="space-y-6">
+<div id="panelSingleEntry" class="space-y-6 pb-20 sm:pb-0">
     <?php require __DIR__ . '/single_courier_entry_form.php'; ?>
 </div>
 

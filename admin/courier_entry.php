@@ -23,24 +23,24 @@ require_once __DIR__ . '/includes/header.php';
             <div class="flex items-center gap-2 text-xs font-semibold text-orange-600 uppercase tracking-wider">
                 <i class="fa-solid fa-truck-fast"></i> Logistics Suite
             </div>
-            <h1 class="text-xl sm:text-2xl font-bold text-gray-900 mt-1 flex items-center gap-2">
+            <h1 class="text-xl sm:text-2xl font-bold text-gray-900 mt-1 flex flex-wrap items-center gap-2">
                 <span>পার্সেল এন্ট্রি ও ডিসপ্যাচ ডেস্ক</span>
-                <span class="text-xs bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full font-medium">Smart Dispatch</span>
+                <span class="text-xs bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full font-medium whitespace-nowrap shrink-0">Smart Dispatch</span>
             </h1>
             <p class="text-xs text-gray-500 mt-1">
                 মেসেজ পেস্ট করে ১-ক্লিকে অটো-ফিল, অদলবদল ডিটেকশন এবং মেগা বাল্ক পার্সেল বুকিং ইঞ্জিন।
             </p>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
-            <a href="courier_hub.php" class="px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs font-semibold text-gray-700 hover:bg-gray-50 transition shadow-sm flex items-center gap-1.5">
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <a href="courier_hub.php" class="px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs font-semibold text-gray-700 hover:bg-gray-50 transition shadow-sm flex items-center gap-1.5 whitespace-nowrap shrink-0">
                 <i class="fa-solid fa-list-check"></i> কুরিয়ার হাব
             </a>
-            <a href="courier_merchant.php" class="px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs font-semibold text-gray-700 hover:bg-gray-50 transition shadow-sm flex items-center gap-1.5">
+            <a href="courier_merchant.php" class="px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs font-semibold text-gray-700 hover:bg-gray-50 transition shadow-sm flex items-center gap-1.5 whitespace-nowrap shrink-0">
                 <i class="fa-solid fa-store"></i> মার্চেন্ট প্যানেল
             </a>
             <?php if (!empty($isCourierOwner)): ?>
-            <a href="settings.php?tab=integrations" class="px-3 py-2 bg-orange-600 rounded-lg text-xs font-semibold text-white hover:bg-orange-700 transition shadow-sm flex items-center gap-1.5" title="কুরিয়ার ইন্টিগ্রেশন সেটিংস">
+            <a href="settings.php?tab=integrations" class="px-3 py-2 bg-orange-600 rounded-lg text-xs font-semibold text-white hover:bg-orange-700 transition shadow-sm flex items-center gap-1.5 whitespace-nowrap shrink-0" title="কুরিয়ার ইন্টিগ্রেশন সেটিংস">
                 <i class="fa-solid fa-sliders"></i> সেটিংস
             </a>
             <?php endif; ?>

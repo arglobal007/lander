@@ -5,7 +5,7 @@
  * @version 2.2.0
  */
 
-let currentParsedBulkRows = [];
+var currentParsedBulkRows = window.currentParsedBulkRows = [];
 let pathaoCitiesCache = null;
 
 window.$ = window.$ || ((id) => document.getElementById(id));
@@ -153,7 +153,7 @@ function renderBulkTable(rows) {
         const dist = r.district ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-orange-50 text-orange-700 border border-orange-200">${escapeHtml(r.district)}</span>` : `<span class="text-slate-400 italic text-[11px]">অটো</span>`;
         const thana = r.thana ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">${escapeHtml(r.thana)}</span>` : `<span class="text-slate-400 italic text-[11px]">সদর</span>`;
         const secPh = r.secondary_phone ? `<span class="ml-1 px-1.5 py-0.2 rounded text-[10px] font-mono bg-blue-100 text-blue-800 border border-blue-200" title="বিকল্প ফোন: ${escapeHtml(r.secondary_phone)}">📞 +1</span>` : '';
-        const dup = (r.in_batch_dup || r.existing_dup) ? `<span class="ml-1 px-1.5 py-0.2 rounded text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300" title="${r.in_batch_dup ? 'এই ব্যাচেই রয়েছে' : 'পূর্বে অর্ডার করা হয়েছে'}">⚠️ ডুপ্লিকেট</span>` : '';
+        const dup = (r.in_batch_dup || r.existing_dup) ? `<span class="ml-1 px-1.5 py-0.2 rounded text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300 whitespace-nowrap shrink-0" title="${r.in_batch_dup ? 'এই ব্যাচেই রয়েছে' : 'পূর্বে অর্ডার করা হয়েছে'}">⚠️ ডুপ্লিকেট</span>` : '';
         const isChecked = r.selected !== false;
         const fixBtn = (r.health !== 'ready') ? `<button type="button" onclick="openFixWizard(${i})" class="p-1 text-amber-600 hover:text-amber-800 transition mr-1 cursor-pointer" title="ফিক্স উইজার্ড"><i class="fa-solid fa-wand-magic-sparkles text-xs"></i></button>` : '';
         const prodBadge = r.product_name ? `<span class="text-[10px] text-slate-500 font-medium truncate max-w-[110px]" title="${escapeHtml(r.product_name)}">📦 ${escapeHtml(r.product_name)}</span>` : '';
@@ -170,7 +170,7 @@ function renderBulkTable(rows) {
                 <td class="p-2.5"><div class="flex items-center"><label for="bulk_cust_phone_${i}" class="sr-only">গ্রাহকের ফোন #${i+1}</label><input type="text" id="bulk_cust_phone_${i}" name="bulk_cust_phone_${i}" autocomplete="tel" aria-label="গ্রাহকের ফোন #${i+1}" value="${escapeHtml(r.customer_phone)}" onchange="updateBulkField(${i}, 'customer_phone', this.value)" class="w-28 text-xs font-mono font-bold px-2 py-1 rounded border border-gray-200 focus:border-orange-500 focus:outline-none bg-white">${secPh}${dup}</div></td>
                 <td class="p-2.5">${dist}</td>
                 <td class="p-2.5">${thana}</td>
-                <td class="p-2.5"><label for="bulk_shipping_address_${i}" class="sr-only">ঠিকানা #${i+1}</label><input type="text" id="bulk_shipping_address_${i}" name="bulk_shipping_address_${i}" autocomplete="street-address" aria-label="ঠিকানা #${i+1}" value="${escapeHtml(r.shipping_address)}" onchange="updateBulkField(${i}, 'shipping_address', this.value)" class="w-full text-xs px-2 py-1 rounded border border-gray-200 focus:border-orange-500 focus:outline-none bg-white truncate" title="${escapeHtml(r.shipping_address)}"></td>
+                <td class="p-2.5"><label for="bulk_shipping_address_${i}" class="sr-only">ঠিকানা #${i+1}</label><input type="text" id="bulk_shipping_address_${i}" name="bulk_shipping_address_${i}" autocomplete="street-address" aria-label="ঠিকানা #${i+1}" value="${escapeHtml(r.shipping_address)}" onchange="updateBulkField(${i}, 'shipping_address', this.value)" class="w-full min-w-[190px] text-xs px-2 py-1 rounded border border-gray-200 focus:border-orange-500 focus:outline-none bg-white truncate" title="${escapeHtml(r.shipping_address)}"></td>
                 <td class="p-2.5"><div class="flex items-center"><label for="bulk_amount_${i}" class="sr-only">COD টাকা #${i+1}</label><span class="text-xs text-gray-500 mr-1">৳</span><input type="number" id="bulk_amount_${i}" name="bulk_amount_${i}" autocomplete="off" aria-label="COD টাকা #${i+1}" min="0" value="${r.amount}" onchange="updateBulkField(${i}, 'amount', parseFloat(this.value)||0)" class="w-20 text-xs font-bold font-mono px-2 py-1 rounded border border-gray-200 focus:border-orange-500 focus:outline-none bg-white text-orange-600"></div></td>
                 <td class="p-2.5 text-center" id="bulkStatus_${i}">${getStatusBadge(r.health)}</td>
                 <td class="p-2.5 text-center"><div class="flex items-center justify-center">${fixBtn}<button type="button" onclick="removeBulkRow(${i})" class="p-1 text-gray-400 hover:text-rose-600 transition cursor-pointer" title="মুছুন"><i class="fa-solid fa-trash-can text-xs"></i></button></div></td>
