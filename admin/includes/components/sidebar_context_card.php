@@ -18,7 +18,7 @@ $ws = baby_katha_get_workspace_context($wsAdmin, $wsPdo);
 
 <!-- Workspace Identity Card (Top of Sidebar) -->
 <div class="px-3.5 py-3 border-b border-slate-200/90 <?= $ws['tier'] === 'partner' ? 'bg-gradient-to-br from-indigo-50/90 via-purple-50/30 to-white' : ($ws['tier'] === 'employee' ? 'bg-gradient-to-br from-sky-50/90 via-blue-50/30 to-white' : ($ws['tier'] === 'store_owner' ? 'bg-gradient-to-br from-orange-50/70 via-amber-50/20 to-white' : 'bg-gradient-to-br from-amber-50/70 via-orange-50/30 to-white')) ?> shrink-0 select-none shadow-3xs">
-    <div class="flex items-center justify-between gap-1.5 mb-2">
+    <div class="flex items-center justify-between gap-1.5 mb-2 pr-8">
         <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-wider <?= $ws['tier'] === 'partner' ? 'bg-indigo-600 text-white shadow-2xs' : ($ws['tier'] === 'employee' ? 'bg-sky-600 text-white shadow-2xs' : ($ws['tier'] === 'store_owner' ? 'bg-orange-600 text-white font-black shadow-2xs' : 'bg-amber-500 text-slate-950 font-black shadow-2xs')) ?>">
             <i class="fa-solid <?= $ws['tier_icon'] ?> text-[10px]"></i>
             <span><?= htmlspecialchars($ws['tier_badge']) ?></span>

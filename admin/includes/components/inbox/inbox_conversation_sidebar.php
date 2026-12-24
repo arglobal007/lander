@@ -18,19 +18,19 @@ declare(strict_types=1);
             <button type="button" data-status="done" class="inbox-status-tab flex-1 py-1.5 px-1 rounded-lg text-center transition hover:text-slate-900 whitespace-nowrap">Done</button>
         </div>
 
-        <!-- Channel Pills -->
-        <div class="flex flex-wrap items-center gap-1.5 mt-2.5 pb-1 text-[11px]">
-            <button type="button" data-channel="all" class="inbox-channel-pill px-2.5 py-1 rounded-lg font-bold bg-emerald-500 text-white shrink-0 transition">সবগুলো</button>
-            <button type="button" data-channel="messenger" class="inbox-channel-pill px-2.5 py-1 rounded-lg font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 shrink-0 transition flex items-center gap-1">
+        <!-- Channel Pills (Single-row horizontal scroll on mobile/compact col) -->
+        <div class="flex items-center gap-1 mt-2 pb-1 text-[10.5px] overflow-x-auto whitespace-nowrap">
+            <button type="button" data-channel="all" class="inbox-channel-pill px-2 py-1 rounded-lg font-bold bg-emerald-500 text-white shrink-0 transition">সবগুলো</button>
+            <button type="button" data-channel="messenger" class="inbox-channel-pill px-2 py-1 rounded-lg font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 shrink-0 transition flex items-center gap-1">
                 <i class="fa-brands fa-facebook-messenger text-blue-500"></i> FB
             </button>
-            <button type="button" data-channel="whatsapp" class="inbox-channel-pill px-2.5 py-1 rounded-lg font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 shrink-0 transition flex items-center gap-1">
-                <i class="fa-brands fa-whatsapp text-emerald-500"></i> WhatsApp
+            <button type="button" data-channel="whatsapp" class="inbox-channel-pill px-2 py-1 rounded-lg font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 shrink-0 transition flex items-center gap-1">
+                <i class="fa-brands fa-whatsapp text-emerald-500"></i> WA
             </button>
-            <button type="button" data-channel="instagram" class="inbox-channel-pill px-2.5 py-1 rounded-lg font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 shrink-0 transition flex items-center gap-1">
+            <button type="button" data-channel="instagram" class="inbox-channel-pill px-2 py-1 rounded-lg font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 shrink-0 transition flex items-center gap-1">
                 <i class="fa-brands fa-instagram text-pink-500"></i> IG
             </button>
-            <button type="button" data-channel="website" class="inbox-channel-pill px-2.5 py-1 rounded-lg font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 shrink-0 transition flex items-center gap-1">
+            <button type="button" data-channel="website" class="inbox-channel-pill px-2 py-1 rounded-lg font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 shrink-0 transition flex items-center gap-1">
                 <i class="fa-solid fa-globe text-indigo-500"></i> Web
             </button>
         </div>

@@ -42,27 +42,27 @@ require_once __DIR__ . '/includes/header.php';
 }
 </style>
 <div class="p-2.5 sm:p-6 max-w-[1600px] mx-auto">
-    <!-- Header Banner (Compact on mobile; hidden while chatting on <lg) -->
-    <div id="inboxPageBanner" class="mb-3 sm:mb-4 flex lg:flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3">
-        <div>
-            <div class="flex items-center gap-2 mb-0.5 sm:mb-1">
+    <!-- Header Banner (Ultra-compact on mobile; hidden while chatting on <lg) -->
+    <div id="inboxPageBanner" class="mb-2 sm:mb-4 flex lg:flex flex-row flex-wrap items-center justify-between gap-2 sm:gap-3">
+        <div class="min-w-0">
+            <div class="hidden sm:flex items-center gap-2 mb-1">
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
                     <i class="fa-solid fa-satellite-dish animate-pulse"></i> LIVE OMNICHANNEL RADAR
                 </span>
-                <span class="text-[11px] sm:text-xs text-slate-400">• ৫টি চ্যানেল</span>
+                <span class="text-xs text-slate-400">• ৫টি চ্যানেল</span>
             </div>
-            <h1 class="text-base sm:text-2xl font-black text-slate-900 flex items-center gap-2">
+            <h1 class="text-sm sm:text-2xl font-black text-slate-900 flex items-center gap-1.5 sm:gap-2 truncate">
                 <i class="fa-solid fa-comments text-emerald-600"></i>
-                <span>সোশ্যাল ইনবক্স ও এআই সেলস ডেস্ক</span>
+                <span>সোশ্যাল ইনবক্স</span><span class="hidden sm:inline"> ও এআই সেলস ডেস্ক</span>
             </h1>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <?php if (empty($isPartnerUser) && empty($currentAdmin['is_employee'])): ?>
-            <button type="button" onclick="InboxWhatsApp.openModal()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-xs" title="মেটা হোয়াটসঅ্যাপ ক্লাউড এপিআই কনফিগারেশন ও টেস্ট">
-                <i class="fa-brands fa-whatsapp text-white text-sm"></i> <span>WhatsApp কানেক্ট</span>
+            <button type="button" onclick="InboxWhatsApp.openModal()" class="px-2.5 sm:px-3 py-1 sm:py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[11px] sm:text-xs font-bold transition flex items-center gap-1 shadow-xs" title="মেটা হোয়াটসঅ্যাপ ক্লাউড এপিআই কনফিগারেশন ও টেস্ট">
+                <i class="fa-brands fa-whatsapp text-white text-xs sm:text-sm"></i> <span>WhatsApp</span><span class="hidden sm:inline"> কানেক্ট</span>
             </button>
             <?php endif; ?>
-            <button type="button" id="btnLiveSync" onclick="InboxDesk.triggerLiveSync()" class="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-xs" title="ফেসবুক ও সোশ্যাল চ্যানেল থেকে সরাসরি নতুন মেসেজ সিঙ্ক করুন">
+            <button type="button" id="btnLiveSync" onclick="InboxDesk.triggerLiveSync()" class="px-2.5 sm:px-3 py-1 sm:py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-[11px] sm:text-xs font-bold transition flex items-center gap-1 shadow-xs" title="ফেসবুক ও সোশ্যাল চ্যানেল থেকে সরাসরি নতুন মেসেজ সিঙ্ক করুন">
                 <i class="fa-solid fa-rotate text-emerald-400"></i> <span>লাইভ সিঙ্ক</span>
             </button>
             <span class="text-xs text-slate-500 font-medium hidden sm:inline">ইনবক্স জিরো (Inbox Zero) ফিলোসফি সক্রিয়</span>

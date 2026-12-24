@@ -84,6 +84,39 @@ class InboxService
         $stmt->execute([$conversationId]);
         $rows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
         $pdo->prepare("UPDATE `inbox_messages` SET `is_read` = 1 WHERE `conversation_id` = ? AND {$mCond}")->execute([$conversationId]);
+        return self::hydrateMediaAttachments($pdo, $tenantId, $conversationId, $rows);
+    }
+
+    private static function hydrateMediaAttachments(PDO $pdo, int $tenantId, int $convId, array $rows): array {
+        $needsMedia = array_filter($rows, static fn($r) => empty($r['metadata_json']) && str_contains((string)($r['message_text'] ?? ''), 'অ্যাটাচমেন্ট'));
+        if (empty($needsMedia)) return $rows;
+
+        $cStmt = $pdo->prepare("SELECT external_sender_id FROM `inbox_conversations` WHERE id = ? AND tenant_id = ? LIMIT 1");
+        $cStmt->execute([$convId, $tenantId]);
+        $psid = (string)$cStmt->fetchColumn();
+        if ($psid === '') return $rows;
+
+        $fStmt = $pdo->prepare("SELECT m.attachments, m.created_at FROM `fb_messages` m INNER JOIN `fb_conversations` c ON c.id = m.conversation_id WHERE c.tenant_id = ? AND c.psid = ? AND m.attachments IS NOT NULL AND m.attachments != '' ORDER BY m.id DESC LIMIT 30");
+        $fStmt->execute([$tenantId, $psid]);
+        $fbAtts = $fStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        if (empty($fbAtts)) return $rows;
+
+        foreach ($rows as &$r) {
+            if (!empty($r['metadata_json']) || !str_contains((string)($r['message_text'] ?? ''), 'অ্যাটাচমেন্ট')) continue;
+            $rTs = strtotime((string)($r['created_at'] ?? '')) ?: 0;
+            foreach ($fbAtts as $fa) {
+                $fTs = strtotime((string)($fa['created_at'] ?? '')) ?: 0;
+                if (abs($rTs - $fTs) <= 10 || count($fbAtts) === 1) {
+                    $dec = json_decode((string)$fa['attachments'], true);
+                    if (is_array($dec) && !empty($dec)) {
+                        $r['metadata_json'] = json_encode(['attachments' => $dec], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                        $pdo->prepare("UPDATE `inbox_messages` SET `metadata_json` = ?, `message_type` = ? WHERE id = ?")
+                            ->execute([$r['metadata_json'], (string)($dec[0]['type'] ?? 'file'), (int)$r['id']]);
+                        break;
+                    }
+                }
+            }
+        }
         return $rows;
     }
 

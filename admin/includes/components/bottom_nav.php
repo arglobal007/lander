@@ -12,20 +12,15 @@ declare(strict_types=1);
 $currScript = $currentAdminScript ?? basename($_SERVER['PHP_SELF'] ?? '');
 $pendingBadge = $pendingOrdersBadgeCount ?? 0;
 $activeTenant = function_exists('baby_katha_current_tenant') ? baby_katha_current_tenant() : null;
-$storefrontHref = '../';
-if (!empty($activeTenant)) {
-    if (!empty($activeTenant['custom_domain'])) {
-        $storefrontHref = 'https://' . rtrim((string)$activeTenant['custom_domain'], '/') . '/';
-    } elseif (!empty($activeTenant['subdomain']) && $activeTenant['subdomain'] !== 'main') {
-        $storefrontHref = 'https://' . rtrim((string)$activeTenant['subdomain'], '/') . '.khajurabazar.store/';
-    }
-}
+$storefrontHref = !empty($activeTenant) && function_exists('baby_katha_tenant_base_url')
+    ? baby_katha_tenant_base_url(null, null, $activeTenant) . '/'
+    : '../';
 ?>
 
 <!-- VIP Native Mobile Bottom Bar -->
 <div class="md:hidden">
     <!-- Fixed Native Bottom Navigation Bar -->
-    <nav id="vipMobileBottomNav" class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/90 shadow-2xl h-16 flex items-center justify-around px-2 pb-[max(env(safe-area-inset-bottom),0.25rem)] select-none transition-all duration-150 [[data-modal-open=true]_&]:hidden [[data-modal-open=true]_&]:pointer-events-none">
+    <nav id="vipMobileBottomNav" class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/90 shadow-2xl h-16 flex items-center justify-around px-2 pb-[max(env(safe-area-inset-bottom),0.25rem)] select-none transition-all duration-150 [[data-modal-open=true]_&]:hidden [[data-modal-open=true]_&]:pointer-events-none [[data-inbox-chat=true]_&]:hidden [[data-inbox-chat=true]_&]:pointer-events-none">
         
         <!-- Tab 1: Dashboard -->
         <a href="index.php" class="flex flex-col items-center justify-center flex-1 py-1 transition-colors <?= in_array($currScript, ['index.php', 'dashboard.php'], true) ? 'text-orange-600 font-black' : 'text-slate-500 hover:text-slate-800' ?>">

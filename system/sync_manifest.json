@@ -242,5 +242,7 @@
   "assets/js/modules/inbox_special_card.js",
   "assets/js/marketing_roi.js",
   "includes/services/inbox_service.php",
-  "includes/services/facebook_sync_service.php"
+  "includes/services/facebook_sync_service.php",
+  "admin/includes/components/bottom_nav.php",
+  "admin/includes/components/sidebar_context_card.php"
 ]

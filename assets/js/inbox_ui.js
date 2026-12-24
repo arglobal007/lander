@@ -73,7 +73,6 @@ var InboxUI = {
                     </div>
                 </div>
                 <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-                    <button type="button" onclick="InboxDesk.setMobileView('dossier')" class="lg:hidden px-2 py-1.5 bg-purple-50 border border-purple-200 text-purple-700 rounded-xl text-[11px] font-bold transition flex items-center gap-1 cursor-pointer"><i class="fa-solid fa-address-card"></i> <span>৩৬০°</span></button>
                     <button type="button" onclick="InboxDesk.setStatus('done')" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-xs transition active:scale-95 flex items-center gap-1"><i class="fa-solid fa-check"></i> <span>Done</span></button>
                     <button type="button" onclick="InboxDesk.openSnoozeModal()" class="px-2.5 py-1.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-1"><i class="fa-solid fa-clock"></i> <span>Later...</span></button>
                     <button type="button" onclick="InboxDesk.toggleAiMode('${conv.ai_mode === 'ai_active' ? 'human_takeover' : 'ai_active'}')" class="px-2.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition flex items-center gap-1">
@@ -121,16 +120,19 @@ var InboxUI = {
                         <span class="text-[10.5px] font-bold text-slate-500 uppercase tracking-wide">কুরিয়ার ট্রাস্ট রেডার</span>
                         <span class="px-2 py-0.5 rounded-full text-[10px] font-black shrink-0 whitespace-nowrap ${dossier.trust_score >= 80 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${dossier.trust_score}% ট্রাস্ট</span>
                     </div>
-                    <div class="grid grid-cols-3 gap-1.5 text-center text-xs">
-                        <div class="p-1.5 bg-slate-50 rounded-xl"><span class="block text-[9.5px] text-slate-400 leading-tight">মোট অর্ডার</span><strong class="font-bold text-slate-800">${dossier.total_orders}</strong></div>
-                        <div class="p-1.5 bg-emerald-50 rounded-xl"><span class="block text-[9.5px] text-emerald-600 leading-tight">ডেলিভার্ড</span><strong class="font-bold text-emerald-700">${dossier.delivered_count}</strong></div>
-                        <div class="p-1.5 bg-rose-50 rounded-xl"><span class="block text-[9.5px] text-rose-500 leading-tight">রিটার্ন</span><strong class="font-bold text-rose-600">${dossier.returned_count}</strong></div>
+                    <div class="grid grid-cols-3 gap-1 text-center text-xs">
+                        <div class="p-1.5 bg-slate-50 rounded-xl"><span class="block text-[9px] text-slate-400 leading-tight whitespace-nowrap">মোট অর্ডার</span><strong class="font-bold text-slate-800">${dossier.total_orders}</strong></div>
+                        <div class="p-1.5 bg-emerald-50 rounded-xl"><span class="block text-[9px] text-emerald-600 leading-tight whitespace-nowrap">ডেলিভার্ড</span><strong class="font-bold text-emerald-700">${dossier.delivered_count}</strong></div>
+                        <div class="p-1.5 bg-rose-50 rounded-xl"><span class="block text-[9px] text-rose-500 leading-tight whitespace-nowrap">রিটার্ন</span><strong class="font-bold text-rose-600">${dossier.returned_count}</strong></div>
                     </div>
                 </div>
                 <div class="p-3 bg-white rounded-2xl border border-slate-200 shadow-xs">
-                    <div class="flex items-center justify-between mb-2">
+                    <div class="flex items-center justify-between gap-1 mb-2">
                         <h4 class="text-[10.5px] font-bold text-slate-500 uppercase">টিম নোট (Team Note)</h4>
-                        <span id="teamNoteSavedBadge" class="hidden text-[10px] font-bold text-emerald-600">✓ সেভ হয়েছে</span>
+                        <div class="flex items-center gap-1.5">
+                            <span id="teamNoteSavedBadge" class="hidden text-[10px] font-bold text-emerald-600">✓ সেভ হয়েছে</span>
+                            <button type="button" onclick="InboxDesk.saveNote(document.getElementById('dossierTeamNote')?.value || '')" class="px-2 py-0.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-800 text-[10px] font-bold cursor-pointer">সেভ</button>
+                        </div>
                     </div>
                     <textarea id="dossierTeamNote" onblur="InboxDesk.saveNote(this.value)" rows="3" placeholder="কাস্টমার সম্পর্কে কোনো বিশেষ নির্দেশনা লিখুন..." class="w-full text-xs p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500">${this.escapeHtml(conv.team_note || '')}</textarea>
                 </div>

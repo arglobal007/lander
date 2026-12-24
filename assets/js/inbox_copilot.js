@@ -7,6 +7,8 @@
 
 var InboxCopilot = {
     activeSidebarTab: 'dossier',
+    _abortCtrl: null,
+    _lastConvId: null,
 
     switchSidebarTab(tab) {
         this.activeSidebarTab = tab;
@@ -27,6 +29,8 @@ var InboxCopilot = {
     },
 
     onConversationLoaded(convId, convData, messages) {
+        if (this._lastConvId === convId && this.activeSidebarTab === 'copilot' && this._abortCtrl) return;
+        this._lastConvId = convId;
         if (this.activeSidebarTab === 'copilot') this.loadCopilotPanel();
     },
 
@@ -40,14 +44,18 @@ var InboxCopilot = {
             return;
         }
 
+        if (this._abortCtrl) { try { this._abortCtrl.abort('superseded'); } catch (e) {} }
+        this._abortCtrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const ctrl = this._abortCtrl;
         container.innerHTML = `<div class="p-6 text-center text-indigo-600 text-xs flex items-center justify-center gap-2"><i class="fa-solid fa-spinner fa-spin"></i> <span>এআই ব্রেন অ্যানালাইজ হচ্ছে...</span></div>`;
 
         try {
-            const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-            const timer = ctrl ? setTimeout(() => ctrl.abort(), 12000) : null;
+            const timer = ctrl ? setTimeout(() => ctrl.abort('timeout'), 12000) : null;
             const res = await fetch(`api_ai_brain.php?action=copilot_suggest&conversation_id=${convId}`, { signal: ctrl?.signal });
             if (timer) clearTimeout(timer);
             const data = await res.json();
+            if (ctrl !== this._abortCtrl) return;
+            this._abortCtrl = null;
             const replies = Array.isArray(data?.suggestions?.replies) ? data.suggestions.replies : [], unanswered = Array.isArray(data?.unanswered) ? data.unanswered : [];
             const engine = data?.suggestions?.engine === 'gemini' ? 'Gemini 2.0' : 'NLP Heuristic';
 
@@ -61,7 +69,9 @@ var InboxCopilot = {
                 <div class="pt-1 border-t border-slate-200 flex items-center justify-between text-[11px]"><button type="button" onclick="InboxCopilot.openKnowledgeModal()" class="text-purple-600 font-bold hover:underline flex items-center gap-1"><i class="fa-solid fa-book-open"></i> <span>নলেজ বুক দেখুন</span></button><a href="ai_brain.php" class="text-slate-500 font-bold hover:text-slate-900 flex items-center gap-1"><span>ব্রেন ডেস্ক</span> <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i></a></div>
             </div>`;
         } catch (err) {
-            container.innerHTML = `<div class="p-4 text-center text-rose-500 text-xs">ত্রুটি: ${err.message}</div>`;
+            if (err && (err.name === 'AbortError' || err === 'superseded')) return;
+            this._abortCtrl = null;
+            container.innerHTML = `<div class="p-4 text-center text-rose-500 text-xs">ত্রুটি: ${this.escape(err?.message || 'অ্যানালাইজ ব্যর্থ')}</div>`;
         }
     },
 

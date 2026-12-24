@@ -121,8 +121,14 @@ var InboxDesk = {
             btn.classList.toggle('shadow-xs', active);
             btn.classList.toggle('text-slate-600', !active);
         });
+        const wsEl = document.getElementById('inboxWorkspace');
         if (window.innerWidth < 1024) {
+            const inChatPane = (view === 'chat' || view === 'dossier');
+            document.documentElement.setAttribute('data-inbox-chat', inChatPane ? 'true' : 'false');
+            if (wsEl) wsEl.style.height = inChatPane ? 'calc(100vh - 82px)' : 'calc(100vh - 150px)';
             window.scrollTo({ top: 0, behavior: 'instant' });
+        } else {
+            document.documentElement.removeAttribute('data-inbox-chat');
         }
         if (view === 'chat') {
             const stream = document.getElementById('inboxMessageStream');
