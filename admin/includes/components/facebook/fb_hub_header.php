@@ -57,7 +57,7 @@
     </div>
 
     <!-- 5 KPI Cards -->
-    <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
         <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm flex items-center gap-3">
             <div class="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center text-lg">
                 <i class="fa-brands fa-facebook"></i>
@@ -94,7 +94,7 @@
             </div>
             <div class="min-w-0">
                 <div class="text-lg sm:text-xl font-bold text-gray-900"><?= (int)$kpis['pendingComments'] ?></div>
-                <div class="text-[11px] sm:text-xs text-gray-500 font-medium truncate">অপেক্ষমাণ কমেন্ট</div>
+                <div class="text-[11px] sm:text-xs text-gray-500 font-medium leading-tight">অপেক্ষমাণ কমেন্ট</div>
             </div>
         </div>
 
