@@ -13,7 +13,7 @@ declare(strict_types=1);
 <header class="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md shadow-xs border-b border-gray-200/80 dark:border-slate-800/80 sticky top-0 z-30 transition-colors">
     <div class="w-full px-3 sm:px-6 md:px-8 py-2.5 sm:py-3.5 flex justify-between items-center gap-2 sm:gap-3">
         <div class="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
-            <button type="button" onclick="toggleEmpSidebar(true)" class="lg:hidden text-gray-700 dark:text-gray-300 hover:text-orange-600 p-1.5 rounded-xl hover:bg-gray-100 dark:hover:bg-slate-800 transition active:scale-95 shrink-0">
+            <button type="button" onclick="toggleEmpSidebar(true)" class="lg:hidden text-gray-700 dark:text-gray-300 hover:text-orange-600 p-1.5 rounded-xl hover:bg-gray-100 dark:hover:bg-slate-800 transition active:scale-95 shrink-0" aria-label="Open Menu">
                 <i class="fas fa-bars text-base sm:text-lg"></i>
             </button>
             <div class="hidden sm:flex w-9 h-9 sm:w-10 sm:h-10 bg-gradient-to-br from-orange-500 to-amber-500 text-white rounded-xl items-center justify-center shadow-xs shrink-0">
