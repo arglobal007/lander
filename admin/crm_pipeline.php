@@ -19,9 +19,9 @@ CrmLeadService::ensureSchema($pdo);
 $products = InboxCheckoutService::searchProducts($pdo, $tenantId, '', 10);
 ?>
 
-<div class="max-w-7xl mx-auto space-y-6 min-w-0">
+<div class="max-w-7xl mx-auto space-y-6 min-w-0 pb-24 lg:pb-6">
     <!-- Header Banner (Clean White + Orange VIP Theme) -->
-    <div class="relative overflow-hidden bg-white rounded-3xl p-5 sm:p-6 border border-orange-200/90 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+    <div class="relative overflow-hidden bg-white rounded-3xl p-4 sm:p-6 border border-orange-200/90 shadow-xs flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
         <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600"></div>
         <div>
             <div class="flex items-center gap-2 mb-2 flex-wrap">
@@ -61,7 +61,7 @@ $products = InboxCheckoutService::searchProducts($pdo, $tenantId, '', 10);
     </div>
 
     <!-- KPI Grid -->
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div class="p-4 bg-white rounded-2xl border border-slate-200 shadow-xs">
             <span class="text-xs font-bold text-slate-500 uppercase block mb-1">মোট সক্রিয় লিড</span>
             <strong id="kpiTotalLeads" class="text-2xl font-black text-slate-900">0</strong>
@@ -84,15 +84,15 @@ $products = InboxCheckoutService::searchProducts($pdo, $tenantId, '', 10);
 
     <!-- Filter Pills & Search Bar -->
     <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-2">
-            <button type="button" onclick="CrmPipeline.setFilter('all')" id="btnFilterAll" class="px-3 py-1.5 rounded-xl text-xs font-black bg-purple-600 text-white transition">
+        <div class="flex flex-nowrap overflow-x-auto items-center gap-2 max-w-full pb-0.5">
+            <button type="button" onclick="CrmPipeline.setFilter('all')" id="btnFilterAll" class="px-3 py-1.5 rounded-xl text-xs font-black bg-purple-600 text-white transition whitespace-nowrap shrink-0">
                 সকল লিড
             </button>
-            <button type="button" onclick="CrmPipeline.setFilter('to_chase')" id="btnFilterChase" class="px-3 py-1.5 rounded-xl text-xs font-black bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1">
+            <button type="button" onclick="CrmPipeline.setFilter('to_chase')" id="btnFilterChase" class="px-3 py-1.5 rounded-xl text-xs font-black bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1 whitespace-nowrap shrink-0">
                 <span>🔥 To Chase বাস্কেট</span>
                 <span id="badgeChaseCount" class="px-1.5 py-0.5 rounded-full text-[10px] bg-rose-500 text-white font-bold">0</span>
             </button>
-            <button type="button" onclick="CrmPipeline.setFilter('callbacks')" id="btnFilterCallbacks" class="px-3 py-1.5 rounded-xl text-xs font-black bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+            <button type="button" onclick="CrmPipeline.setFilter('callbacks')" id="btnFilterCallbacks" class="px-3 py-1.5 rounded-xl text-xs font-black bg-slate-100 text-slate-700 hover:bg-slate-200 transition whitespace-nowrap shrink-0">
                 ⏰ শিডিউল্ড কলব্যাক
             </button>
         </div>
@@ -179,9 +179,11 @@ $products = InboxCheckoutService::searchProducts($pdo, $tenantId, '', 10);
 <script>
 document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-        ['modalAddLead', 'modalCallback', 'modalConvertOrder', 'modalBroadcast'].forEach(id => {
+        ['modalAddLead', 'modalCallback', 'modalConvertOrder'].forEach(id => {
             document.getElementById(id)?.classList.add('hidden');
         });
+        if (typeof CrmBroadcast !== 'undefined' && CrmBroadcast.closeModal) CrmBroadcast.closeModal();
+        if (typeof CrmDrawer !== 'undefined' && CrmDrawer.close) CrmDrawer.close();
         if (window.CrmDrawer?.close) window.CrmDrawer.close();
     }
 });

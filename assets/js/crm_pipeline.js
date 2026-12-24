@@ -4,7 +4,7 @@
  * Strict Line Limit: < 230 lines (FAANG Modular Rule)
  */
 
-const CrmPipeline = {
+var CrmPipeline = {
     currentFilter: 'all',
     searchQuery: '',
     cachedColumns: null,
@@ -150,18 +150,18 @@ const CrmPipeline = {
                 <div class="text-[11px] text-slate-600 font-medium line-clamp-1"><i class="fa-solid fa-tag text-purple-400 text-[10px]"></i> ${pName}</div>
                 ${badges ? `<div class="flex flex-wrap gap-1 items-center pt-0.5">${badges}</div>` : ''}
                 ${lead.notes ? `<div class="text-[10px] text-slate-500 bg-slate-50 p-2 rounded-xl border border-slate-100 line-clamp-2">${this.escape(lead.notes)}</div>` : ''}
-                <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-1 text-[11px]">
-                    <div class="flex items-center gap-1">
+                <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-1 text-[11px]">
+                    <div class="flex items-center gap-1 min-w-0">
                         ${cleanPhone ? `
-                            <a href="tel:${cleanPhone}" title="সরাসরি কল করুন" class="w-7 h-7 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition active:scale-95"><i class="fa-solid fa-phone text-xs"></i></a>
-                            <button type="button" onclick="CrmActions.openWhatsApp('${cleanPhone}', '${cName}', '${pName}')" title="১-ট্যাপ হোয়াটসঅ্যাপ অফার" class="w-7 h-7 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-600 flex items-center justify-center transition active:scale-95"><i class="fa-brands fa-whatsapp text-sm"></i></button>
+                            <a href="tel:${cleanPhone}" title="সরাসরি কল করুন" class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition active:scale-95 shrink-0"><i class="fa-solid fa-phone text-[10px]"></i></a>
+                            <button type="button" onclick="CrmActions.openWhatsApp('${cleanPhone}', '${cName}', '${pName}')" title="১-ট্যাপ হোয়াটসঅ্যাপ অফার" class="w-6 h-6 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-600 flex items-center justify-center transition active:scale-95 shrink-0"><i class="fa-brands fa-whatsapp text-xs"></i></button>
                         ` : ''}
-                        <button type="button" onclick="CrmActions.openConvertModal(${lead.id}, '${cName}', '${cleanPhone}', '${pName}', ${lead.deal_value})" title="১-ক্লিক অর্ডারে রূপান্তর" class="px-2 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-[10px] flex items-center gap-1 shadow-xs transition active:scale-95"><i class="fa-solid fa-cart-shopping"></i> <span>অর্ডার</span></button>
+                        <button type="button" onclick="CrmActions.openConvertModal(${lead.id}, '${cName}', '${cleanPhone}', '${pName}', ${lead.deal_value})" title="১-ক্লিক অর্ডারে রূপান্তর" class="px-1.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-black text-[10px] flex items-center gap-1 shadow-xs transition active:scale-95 shrink-0"><i class="fa-solid fa-cart-shopping text-[9px]"></i> <span>অর্ডার</span></button>
                     </div>
-                    <div class="flex items-center gap-1">
-                        <button type="button" onclick="CrmActions.openCallbackModal(${lead.id}, '${cName}')" title="কলব্যাক অ্যালার্ম" class="w-7 h-7 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 flex items-center justify-center transition"><i class="fa-solid fa-clock text-xs"></i></button>
-                        ${prevStage ? `<button type="button" onclick="CrmPipeline.updateStage(${lead.id}, '${prevStage}')" title="পূর্ববর্তী স্টেজ" class="w-5 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-[10px] flex items-center justify-center">◀</button>` : ''}
-                        ${nextStage ? `<button type="button" onclick="CrmPipeline.updateStage(${lead.id}, '${nextStage}')" title="পরবর্তী স্টেজ" class="w-5 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-[10px] flex items-center justify-center">▶</button>` : ''}
+                    <div class="flex items-center gap-0.5 shrink-0">
+                        <button type="button" onclick="CrmActions.openCallbackModal(${lead.id}, '${cName}')" title="কলব্যাক অ্যালার্ম" class="w-6 h-6 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-700 flex items-center justify-center transition"><i class="fa-solid fa-clock text-[10px]"></i></button>
+                        ${prevStage ? `<button type="button" onclick="CrmPipeline.updateStage(${lead.id}, '${prevStage}')" title="পূর্ববর্তী স্টেজ" class="w-5 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-[9px] flex items-center justify-center">◀</button>` : ''}
+                        ${nextStage ? `<button type="button" onclick="CrmPipeline.updateStage(${lead.id}, '${nextStage}')" title="পরবর্তী স্টেজ" class="w-5 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-[9px] flex items-center justify-center">▶</button>` : ''}
                     </div>
                 </div>
             </div>`;
@@ -218,4 +218,8 @@ const CrmPipeline = {
 };
 
 window.CrmPipeline = CrmPipeline;
-document.addEventListener('DOMContentLoaded', () => CrmPipeline.init());
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => CrmPipeline.init());
+} else {
+    CrmPipeline.init();
+}

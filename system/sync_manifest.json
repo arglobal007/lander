@@ -256,5 +256,6 @@
   "admin/includes/components/google/google_campaigns_tab.php",
   "admin/includes/components/google/google_accounts_tab.php",
   "admin/includes/components/google/google_spend_tab.php",
-  "assets/js/whatsapp_hub.js"
+  "assets/js/whatsapp_hub.js",
+  "assets/js/crm_drawer.js"
 ]

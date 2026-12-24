@@ -5,7 +5,7 @@
  * Strict Line Limit: < 190 lines (FAANG Modular Rule)
  */
 
-const CrmDrawer = {
+var CrmDrawer = {
     currentLeadId: null,
     currentLeadData: null,
     apiEndpoint: window.CRM_API_ENDPOINT || 'api_crm_pipeline.php',
