@@ -5,7 +5,7 @@
  * @version 3.397.0
  */
 
-const CrmActions = {
+var CrmActions = {
     audioContext: null,
 
     playAlarmChime() {
