@@ -3,7 +3,7 @@
  * Strictly 200 - 300 lines (FAANG Modular Standard Rule 3).
  * @version 2.0.0
  */
-const MarketingRoi = (() => {
+var MarketingRoi = (() => {
     let summary = {}, daily = [], spends = [], filterOptions = { employees: [], landing_pages: [] }, currentDateMode = 'single';
 
     const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -225,4 +225,8 @@ const MarketingRoi = (() => {
     return { init, reload, setPreset, setDateMode, calcRangeDays, onEmployeeChange, onAssetPresetChange, onChannelTypeChange: onEmployeeChange, calcFromUsd, calcFromBdt, openSpendModal, closeSpendModal, submitSpend, deleteSpend };
 })();
 
-document.addEventListener('DOMContentLoaded', () => { MarketingRoi.init(); });
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => { MarketingRoi.init(); });
+} else {
+    MarketingRoi.init();
+}

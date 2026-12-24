@@ -239,5 +239,6 @@
   "assets/js/inbox_multimodal.js",
   "assets/js/inbox_whatsapp.js",
   "assets/js/modules/inbox_desk_actions.js",
-  "assets/js/modules/inbox_special_card.js"
+  "assets/js/modules/inbox_special_card.js",
+  "assets/js/marketing_roi.js"
 ]
