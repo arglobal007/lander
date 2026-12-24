@@ -83,40 +83,49 @@ require_once __DIR__ . '/includes/header.php';
                 <div class="p-8 text-center text-slate-400 text-xs">চ্যাট সিলেক্ট করুন</div>
             </div>
 
-            <!-- Quick Action Pills -->
-            <div class="px-4 py-2 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-1.5 text-xs">
-                <div class="flex items-center gap-1.5 shrink-0">
-                    <span class="text-[10px] text-slate-400 font-bold uppercase shrink-0">কুইক রিপ্লাই:</span>
-                    <button type="button" onclick="InboxDesk.sendQuick('সাইজ M')" class="px-2.5 py-1 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg text-slate-700 text-[11px] font-bold shrink-0">সাইজ M</button>
-                    <button type="button" onclick="InboxDesk.sendQuick('সাইজ L')" class="px-2.5 py-1 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg text-slate-700 text-[11px] font-bold shrink-0">সাইজ L</button>
-                    <button type="button" onclick="InboxDesk.sendQuick('ঢাকার ভেতরে ডেলিভারি চার্জ ৭০ টাকা, বাইরে ১৩০ টাকা।')" class="px-2.5 py-1 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg text-slate-700 text-[11px] font-bold shrink-0">🚚 ডেলিভারি চার্জ</button>
+            <!-- Composer Area with Optional Saved Replies Popover -->
+            <div class="relative bg-white border-t border-slate-200" x-data="{ quickOpen: false }" @click.away="quickOpen = false" @keydown.escape.window="quickOpen = false">
+                <!-- Optional Saved Replies & Test Tools Popover (Hidden by default) -->
+                <div x-show="quickOpen" x-cloak x-transition class="absolute bottom-full left-3 right-3 mb-2 p-3 bg-white rounded-2xl border border-slate-200 shadow-xl z-20 space-y-2.5 text-xs">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-1.5">
+                        <span class="text-[11px] font-extrabold text-slate-700 flex items-center gap-1.5"><i class="fa-solid fa-bolt text-amber-500"></i> সেভড রিপ্লাই ও অটো-টুলস</span>
+                        <button type="button" @click="quickOpen = false" class="text-slate-400 hover:text-slate-600 text-xs cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <button type="button" @click="quickOpen = false" onclick="InboxDesk.sendQuick('সাইজ M')" class="px-2.5 py-1.5 bg-slate-50 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 rounded-lg text-slate-700 text-[11px] font-bold cursor-pointer">সাইজ M</button>
+                        <button type="button" @click="quickOpen = false" onclick="InboxDesk.sendQuick('সাইজ L')" class="px-2.5 py-1.5 bg-slate-50 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 rounded-lg text-slate-700 text-[11px] font-bold cursor-pointer">সাইজ L</button>
+                        <button type="button" @click="quickOpen = false" onclick="InboxDesk.sendQuick('ঢাকার ভেতরে ডেলিভারি চার্জ ৭০ টাকা, বাইরে ১৩০ টাকা।')" class="px-2.5 py-1.5 bg-slate-50 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 rounded-lg text-slate-700 text-[11px] font-bold cursor-pointer">🚚 ডেলিভারি চার্জ</button>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5 pt-1.5 border-t border-slate-100">
+                        <button type="button" id="btnSimulateVoice" @click="quickOpen = false" onclick="InboxMultimodal.simulateVoiceNote()" class="px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg font-bold text-[11px] flex items-center gap-1 transition cursor-pointer" title="গ্রাহকের বাংলা ভয়েস মেসেজ টেস্ট করুন">
+                            <i class="fa-solid fa-microphone text-rose-500"></i> <span>ভয়েস টেস্ট</span>
+                        </button>
+                        <button type="button" id="btnSimulatePhoto" @click="quickOpen = false" onclick="InboxMultimodal.simulateCustomerPhoto()" class="px-2.5 py-1 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded-lg font-bold text-[11px] flex items-center gap-1 transition cursor-pointer" title="কাস্টমার প্রোডাক্ট স্ক্রিনশট রিকগনিশন টেস্ট করুন">
+                            <i class="fa-solid fa-camera text-sky-500"></i> <span>ছবি টেস্ট</span>
+                        </button>
+                    </div>
                 </div>
-                <div class="flex items-center gap-1.5 shrink-0 pl-2 border-l border-slate-200">
-                    <button type="button" id="btnSimulateVoice" onclick="InboxMultimodal.simulateVoiceNote()" class="px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg font-bold text-[11px] flex items-center gap-1 shadow-xs transition" title="গ্রাহকের বাংলা ভয়েস মেসেজ টেস্ট করুন">
-                        <i class="fa-solid fa-microphone text-rose-500"></i> <span class="hidden sm:inline">ভয়েস টেস্ট</span>
-                    </button>
-                    <button type="button" id="btnSimulatePhoto" onclick="InboxMultimodal.simulateCustomerPhoto()" class="px-2.5 py-1 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded-lg font-bold text-[11px] flex items-center gap-1 shadow-xs transition" title="কাস্টমার প্রোডাক্ট স্ক্রিনশট রিকগনিশন টেস্ট করুন">
-                        <i class="fa-solid fa-camera text-sky-500"></i> <span class="hidden sm:inline">ছবি টেস্ট</span>
-                    </button>
-                </div>
-            </div>
 
-            <!-- Message Input Box -->
-            <form id="inboxMsgForm" class="p-3 bg-white border-t border-slate-200 flex items-center gap-2">
-                <button type="button" onclick="InboxCheckout.openProductPicker()" class="px-3 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shrink-0" title="প্রোডাক্ট কার্ড পাঠান বা ইনস্ট্যান্ট অর্ডার নিন">
-                    <i class="fa-solid fa-tags text-emerald-600"></i> <span class="hidden sm:inline">প্রোডাক্ট</span>
-                </button>
-                <button type="button" onclick="document.getElementById('inboxMediaUpload').click()" class="px-2.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-bold transition flex items-center gap-1 shrink-0" title="ভয়েস বা ছবি আপলোড">
-                    <i class="fa-solid fa-paperclip"></i>
-                </button>
-                <label for="inboxMediaUpload" class="sr-only">ভয়েস বা ছবি আপলোড</label>
-                <input type="file" id="inboxMediaUpload" name="inbox_media_upload" aria-label="ভয়েস বা ছবি আপলোড" accept="audio/*,image/*" class="hidden" onchange="InboxMultimodal.handleFileUpload(this)">
-                <label for="inboxMsgInput" class="sr-only">মেসেজ লিখুন</label>
-                <input type="text" id="inboxMsgInput" name="inbox_message" autocomplete="off" aria-label="মেসেজ লিখুন" placeholder="মেসেজ লিখুন... (টিপস: শুধু '.' লিখলে এআই সাথে সাথে থামবে)" class="flex-1 min-w-0 px-3 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                <button type="submit" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-xs transition active:scale-95 flex items-center gap-1.5 shrink-0">
-                    <span>পাঠান</span> <i class="fa-solid fa-paper-plane text-xs"></i>
-                </button>
-            </form>
+                <!-- Clean Spacious Message Input Box -->
+                <form id="inboxMsgForm" class="p-2.5 sm:p-3 flex items-center gap-1.5 sm:gap-2">
+                    <button type="button" @click="quickOpen = !quickOpen" :class="quickOpen ? 'bg-amber-100 text-amber-700 border-amber-300' : 'bg-slate-100 hover:bg-slate-200 text-slate-600 border-transparent'" class="w-9 h-9 rounded-xl border text-xs font-bold transition flex items-center justify-center shrink-0 cursor-pointer" title="সেভড রিপ্লাই / কুইক টুলস">
+                        <i class="fa-solid fa-bolt"></i>
+                    </button>
+                    <button type="button" onclick="InboxCheckout.openProductPicker()" class="w-9 h-9 xl:w-auto xl:px-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 shrink-0 cursor-pointer" title="প্রোডাক্ট কার্ড পাঠান বা ইনস্ট্যান্ট অর্ডার নিন">
+                        <i class="fa-solid fa-tags text-emerald-600"></i> <span class="hidden xl:inline">প্রোডাক্ট</span>
+                    </button>
+                    <button type="button" onclick="document.getElementById('inboxMediaUpload').click()" class="w-9 h-9 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-bold transition flex items-center justify-center shrink-0 cursor-pointer" title="ভয়েস বা ছবি আপলোড">
+                        <i class="fa-solid fa-paperclip"></i>
+                    </button>
+                    <label for="inboxMediaUpload" class="sr-only">ভয়েস বা ছবি আপলোড</label>
+                    <input type="file" id="inboxMediaUpload" name="inbox_media_upload" aria-label="ভয়েস বা ছবি আপলোড" accept="audio/*,image/*" class="hidden" onchange="InboxMultimodal.handleFileUpload(this)">
+                    <label for="inboxMsgInput" class="sr-only">মেসেজ লিখুন</label>
+                    <input type="text" id="inboxMsgInput" name="inbox_message" autocomplete="off" aria-label="মেসেজ লিখুন" placeholder="মেসেজ লিখুন... ('.' দিলে AI থামবে)" class="flex-1 min-w-0 px-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <button type="submit" class="px-3.5 sm:px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-xs transition active:scale-95 flex items-center gap-1.5 shrink-0 cursor-pointer">
+                        <span>পাঠান</span> <i class="fa-solid fa-paper-plane text-xs"></i>
+                    </button>
+                </form>
+            </div>
         </div>
 
         <!-- Col 3: Customer 360° Dossier & AI Co-Pilot Drawer -->
