@@ -15,27 +15,27 @@ $tenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_cu
 ReviewService::ensureSchema($pdo);
 ?>
 
-<div class="max-w-7xl mx-auto space-y-6">
+<div class="max-w-7xl mx-auto pb-20 sm:pb-8 space-y-6">
     <!-- Header Banner -->
-    <div class="bg-white border border-orange-200 rounded-3xl p-6 text-slate-900 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+    <div class="bg-white border border-orange-200 rounded-3xl p-4 sm:p-6 text-slate-900 shadow-sm flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 mb-2">
-                <span class="px-3 py-1 rounded-full text-xs font-black bg-orange-50 text-orange-700 border border-orange-200 flex items-center gap-1.5">
-                    <i class="fa-solid fa-star text-orange-500"></i> SOCIAL PROOF & NPS
+            <div class="flex items-center gap-2 mb-2 flex-wrap">
+                <span class="px-3 py-1 rounded-full text-xs font-black bg-orange-50 text-orange-700 border border-orange-200 flex items-center gap-1.5 whitespace-nowrap">
+                    <i class="fa-solid fa-star text-orange-500"></i> SOCIAL PROOF &amp; NPS
                 </span>
                 <span class="text-xs text-slate-500">• পোস্ট-ডেলিভারি রিভিউ ও সোশ্যাল প্রুফ হাব</span>
             </div>
-            <h1 class="text-2xl font-black text-slate-900 flex items-center gap-2">
+            <h1 class="text-xl sm:text-2xl font-black text-slate-900 flex items-center gap-2">
                 <i class="fa-solid fa-award text-orange-500"></i>
                 <span>কাস্টমার রিভিউ ও সোশ্যাল প্রুফ হাব</span>
             </h1>
             <p class="text-xs text-slate-500 mt-1">৫-স্টার রিভিউ স্বয়ংক্রিয়ভাবে ল্যান্ডিং পেজে প্রদর্শন করুন এবং কাস্টমার সন্তুষ্টি বৃদ্ধি করুন।</p>
         </div>
-        <div class="flex flex-wrap items-center gap-3">
-            <button type="button" onclick="document.getElementById('modalInvite').classList.remove('hidden')" class="px-4 py-2.5 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-black rounded-2xl text-xs shadow-md transition active:scale-95 flex items-center gap-2">
-                <i class="fa-solid fa-paper-plane"></i> <span>+ রিভিউ ইনভাইট পাঠান</span>
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button type="button" onclick="document.getElementById('modalInvite').classList.remove('hidden')" class="px-4 py-2.5 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-black rounded-2xl text-xs shadow-md transition active:scale-95 flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer">
+                <i class="fa-solid fa-paper-plane"></i> <span>রিভিউ ইনভাইট পাঠান</span>
             </button>
-            <a href="../" target="_blank" class="px-4 py-2.5 bg-orange-50 hover:bg-orange-100 text-orange-800 border border-orange-200 rounded-2xl text-xs font-bold transition flex items-center gap-1.5">
+            <a href="../" target="_blank" class="px-4 py-2.5 bg-orange-50 hover:bg-orange-100 text-orange-800 border border-orange-200 rounded-2xl text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap shrink-0">
                 <i class="fa-solid fa-store text-orange-600"></i> <span>স্টোরফ্রন্ট</span>
             </a>
         </div>
@@ -62,15 +62,15 @@ ReviewService::ensureSchema($pdo);
     </div>
 
     <!-- Filter & Search Toolbar -->
-    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
+    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-1.5 pb-1 text-xs">
-            <button onclick="ReviewsManager.setFilter('all')" data-filter="all" class="filter-tab-btn px-3 py-1.5 rounded-xl font-bold bg-orange-600 text-white transition">সবগুলো</button>
-            <button onclick="ReviewsManager.setFilter('published')" data-filter="published" class="filter-tab-btn px-3 py-1.5 rounded-xl font-bold bg-white text-slate-600 hover:text-slate-900 border border-slate-200 transition">✓ প্রকাশিত</button>
-            <button onclick="ReviewsManager.setFilter('pending')" data-filter="pending" class="filter-tab-btn px-3 py-1.5 rounded-xl font-bold bg-white text-slate-600 hover:text-slate-900 border border-slate-200 transition">⏳ অপেক্ষমাণ</button>
-            <button onclick="ReviewsManager.setFilter('5')" data-filter="5" class="filter-tab-btn px-3 py-1.5 rounded-xl font-bold bg-white text-slate-600 hover:text-slate-900 border border-slate-200 transition">⭐ ৫-স্টার</button>
-            <button onclick="ReviewsManager.setFilter('low')" data-filter="low" class="filter-tab-btn px-3 py-1.5 rounded-xl font-bold bg-white text-slate-600 hover:text-slate-900 border border-slate-200 transition">⚠️ লো রেটিং</button>
+            <button type="button" onclick="ReviewsManager.setFilter('all')" data-filter="all" class="filter-tab-btn px-3 py-1.5 rounded-xl font-bold bg-orange-600 text-white transition whitespace-nowrap cursor-pointer">সবগুলো</button>
+            <button type="button" onclick="ReviewsManager.setFilter('published')" data-filter="published" class="filter-tab-btn px-3 py-1.5 rounded-xl font-bold bg-white text-slate-600 hover:text-slate-900 border border-slate-200 transition whitespace-nowrap cursor-pointer">✓ প্রকাশিত</button>
+            <button type="button" onclick="ReviewsManager.setFilter('pending')" data-filter="pending" class="filter-tab-btn px-3 py-1.5 rounded-xl font-bold bg-white text-slate-600 hover:text-slate-900 border border-slate-200 transition whitespace-nowrap cursor-pointer">⏳ অপেক্ষমাণ</button>
+            <button type="button" onclick="ReviewsManager.setFilter('5')" data-filter="5" class="filter-tab-btn px-3 py-1.5 rounded-xl font-bold bg-white text-slate-600 hover:text-slate-900 border border-slate-200 transition whitespace-nowrap cursor-pointer">⭐ ৫-স্টার</button>
+            <button type="button" onclick="ReviewsManager.setFilter('low')" data-filter="low" class="filter-tab-btn px-3 py-1.5 rounded-xl font-bold bg-white text-slate-600 hover:text-slate-900 border border-slate-200 transition whitespace-nowrap cursor-pointer">⚠️ লো রেটিং</button>
         </div>
-        <div class="relative w-full md:w-72" role="search">
+        <div class="relative w-full lg:w-72" role="search">
             <label for="reviewSearchInput" class="sr-only">নাম, ফোন বা অর্ডার খুঁজুন</label>
             <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-xs"></i>
             <input type="text" id="reviewSearchInput" name="review_search" placeholder="নাম, ফোন বা অর্ডার খুঁজুন..." autocomplete="off" aria-label="নাম, ফোন বা অর্ডার খুঁজুন" class="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 font-medium">
@@ -78,13 +78,13 @@ ReviewService::ensureSchema($pdo);
     </div>
 
     <!-- Review Cards Grid -->
-    <div id="reviewsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    <div id="reviewsContainer" class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
         <div class="col-span-full py-12 text-center text-slate-400 text-xs">রিভিউ লোড হচ্ছে...</div>
     </div>
 </div>
 
 <!-- Modal: Send Review Invite -->
-<div id="modalInvite" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+<div id="modalInvite" onclick="if(event.target===this) this.classList.add('hidden');" class="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto hidden">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
         <div class="flex items-center justify-between pb-3 border-b border-slate-100">
             <h4 class="font-black text-slate-900 text-sm flex items-center gap-2">

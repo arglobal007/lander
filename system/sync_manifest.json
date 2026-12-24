@@ -179,5 +179,7 @@
   "admin/includes/components/courier/courier_hub_manual_entry_panel.php",
   "admin/includes/components/courier/courier_hub_diagnostics_modal.php",
   "assets/js/courier_hub.js",
-  "assets/js/modules/courier_hub_breakdown.js"
+  "assets/js/modules/courier_hub_breakdown.js",
+  "admin/reviews.php",
+  "assets/js/reviews_manager.js"
 ]

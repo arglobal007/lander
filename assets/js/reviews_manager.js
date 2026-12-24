@@ -16,6 +16,9 @@ const ReviewsManager = {
     bindEvents() {
         const search = document.getElementById('reviewSearchInput');
         search?.addEventListener('input', () => this.debounce(() => this.loadReviews(), 300)());
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') document.getElementById('modalInvite')?.classList.add('hidden');
+        });
     },
 
     debounce(func, wait) {
@@ -30,10 +33,12 @@ const ReviewsManager = {
         this.currentFilter = filter;
         document.querySelectorAll('.filter-tab-btn').forEach(btn => {
             const isActive = btn.dataset.filter === filter;
-            btn.classList.toggle('bg-slate-900', isActive);
+            btn.classList.toggle('bg-orange-600', isActive);
             btn.classList.toggle('text-white', isActive);
             btn.classList.toggle('bg-white', !isActive);
             btn.classList.toggle('text-slate-600', !isActive);
+            btn.classList.toggle('border', !isActive);
+            btn.classList.toggle('border-slate-200', !isActive);
         });
         this.loadReviews();
     },
@@ -91,7 +96,8 @@ const ReviewsManager = {
 
         const isPublished = (r.status === 'published');
         const cleanPhone = (r.customer_phone || '').replace(/\D/g, '');
-        const waUrl = `https://wa.me/88${cleanPhone.startsWith('88') ? cleanPhone : (cleanPhone.startsWith('0') ? cleanPhone.slice(1) : cleanPhone)}`;
+        const waTarget = cleanPhone.startsWith('88') ? cleanPhone : (cleanPhone.startsWith('0') ? '88' + cleanPhone : '880' + cleanPhone);
+        const waUrl = `https://wa.me/${waTarget}`;
 
         return `
             <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col justify-between space-y-3 hover:shadow-md transition">
