@@ -59,11 +59,11 @@ $ptConsignments = $ptStats['consignments'] ?? [];
             <table class="w-full text-left text-xs">
                 <thead class="bg-gray-50 text-gray-700 font-bold sticky top-0 border-b border-gray-200 z-10">
                     <tr>
-                        <th class="p-3">অর্ডার / গ্রাহক বিবরণ</th>
-                        <th class="p-3 whitespace-nowrap">পাঠাও কনসাইনমেন্ট / ট্র্যাকিং</th>
-                        <th class="p-3 text-right whitespace-nowrap">আর্থিক হিসাব (COD / ফি / নেট)</th>
-                        <th class="p-3 text-center whitespace-nowrap">লাইভ স্ট্যাটাস</th>
-                        <th class="p-3 text-center whitespace-nowrap sticky right-0 bg-gray-50 shadow-[-4px_0_8px_-4px_rgba(15,23,42,0.1)]">অ্যাকশন</th>
+                        <th class="p-2">অর্ডার / গ্রাহক</th>
+                        <th class="p-2 whitespace-nowrap">কনসাইনমেন্ট</th>
+                        <th class="p-2 text-right whitespace-nowrap">COD / ফি</th>
+                        <th class="p-2 text-center whitespace-nowrap">স্ট্যাটাস</th>
+                        <th class="p-2 text-center whitespace-nowrap">অ্যাকশন</th>
                     </tr>
                 </thead>
                 <tbody id="ptConsignmentsBody" class="divide-y divide-gray-100 bg-white">
@@ -81,45 +81,45 @@ $ptConsignments = $ptStats['consignments'] ?? [];
                             $phone = (string)($r['customer_phone'] ?? '');
                         ?>
                         <tr class="hover:bg-gray-50/80 transition group text-xs">
-                            <td class="p-3 font-medium">
+                            <td class="p-2 font-medium max-w-[190px]">
                                 <div class="font-black text-gray-900 flex items-center gap-1.5">
                                     <span><?= htmlspecialchars((string)($r['order_number'] ?? '')) ?></span>
                                 </div>
-                                <div class="text-xs font-bold text-gray-800 flex items-center gap-1 mt-0.5">
+                                <div class="text-xs font-bold text-gray-800 flex items-center flex-wrap gap-1 mt-0.5">
                                     <span><?= htmlspecialchars((string)($r['customer_name'] ?? '')) ?></span>
                                     <?php if ($phone !== ''): ?>
                                     <a href="tel:<?= htmlspecialchars($phone) ?>" class="text-gray-400 hover:text-emerald-600" title="কল করুন"><i class="fa-solid fa-phone text-[10px]"></i></a>
                                     <a href="https://wa.me/88<?= htmlspecialchars($phone) ?>" target="_blank" rel="noopener" class="text-emerald-500 hover:text-emerald-700" title="হোয়াটসঅ্যাপ"><i class="fa-brands fa-whatsapp text-[11px]"></i></a>
-                                    <span class="text-[11px] font-mono text-gray-500 ml-1"><?= htmlspecialchars($phone) ?></span>
+                                    <span class="text-[11px] font-mono text-gray-500"><?= htmlspecialchars($phone) ?></span>
                                     <?php endif; ?>
                                 </div>
-                                <div class="text-[11px] text-gray-400 truncate max-w-[220px] mt-0.5"><i class="fa-solid fa-location-dot text-[10px] text-gray-300 mr-1"></i><?= htmlspecialchars(html_entity_decode((string)($r['shipping_address'] ?? ''), ENT_QUOTES, 'UTF-8')) ?></div>
+                                <div class="text-[11px] text-gray-400 truncate max-w-[180px] mt-0.5" title="<?= htmlspecialchars(html_entity_decode((string)($r['shipping_address'] ?? ''), ENT_QUOTES, 'UTF-8')) ?>"><i class="fa-solid fa-location-dot text-[10px] text-gray-300 mr-1"></i><?= htmlspecialchars(html_entity_decode((string)($r['shipping_address'] ?? ''), ENT_QUOTES, 'UTF-8')) ?></div>
                             </td>
-                            <td class="p-3 font-mono whitespace-nowrap">
-                                <div class="font-black text-gray-900 flex items-center gap-1.5">
+                            <td class="p-2 font-mono whitespace-nowrap">
+                                <div class="font-black text-gray-900 flex items-center gap-1">
                                     <span><?= htmlspecialchars($cid) ?></span>
                                     <?php if ($cid !== ''): ?>
                                     <button type="button" onclick="MerchantPanel.copyCid('<?= htmlspecialchars($cid) ?>', this)" class="text-gray-300 hover:text-gray-600 cursor-pointer" title="কপি করুন"><i class="fa-regular fa-copy text-[11px]"></i></button>
                                     <?php endif; ?>
                                 </div>
-                                <div class="text-[11px] text-gray-400 mt-0.5 font-mono"><?= htmlspecialchars((string)($r['dispatched_at'] ?? $r['order_date'] ?? '')) ?></div>
+                                <div class="text-[10px] text-gray-400 mt-0.5 font-mono"><?= htmlspecialchars((string)($r['dispatched_at'] ?? $r['order_date'] ?? '')) ?></div>
                             </td>
-                            <td class="p-3 text-right font-mono whitespace-nowrap">
-                                <div class="font-black text-gray-900 text-sm">৳<?= number_format((float)($r['total_amount'] ?? 0)) ?></div>
+                            <td class="p-2 text-right font-mono whitespace-nowrap">
+                                <div class="font-black text-gray-900 text-xs">৳<?= number_format((float)($r['total_amount'] ?? 0)) ?></div>
                                 <div class="text-[10px] text-gray-400">ফি: ৳<?= number_format((float)($r['delivery_fee'] ?? 90)) ?> • নেট: ৳<?= number_format(max(0, (float)($r['total_amount'] ?? 0) - (float)($r['delivery_fee'] ?? 90))) ?></div>
                             </td>
-                            <td class="p-3 text-center whitespace-nowrap">
-                                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold border <?= $bColor ?> inline-flex items-center gap-1 whitespace-nowrap">
+                            <td class="p-2 text-center whitespace-nowrap">
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border <?= $bColor ?> inline-flex items-center gap-1 whitespace-nowrap">
                                     <span class="w-1.5 h-1.5 rounded-full bg-current"></span> <?= $label ?>
                                 </span>
                             </td>
-                            <td class="p-3 text-center whitespace-nowrap sticky right-0 bg-white shadow-[-4px_0_8px_-4px_rgba(15,23,42,0.1)]">
+                            <td class="p-2 text-center whitespace-nowrap">
                                 <div class="inline-flex items-center justify-center gap-1">
-                                    <button type="button" onclick="MerchantParity.openOrderDetail('<?= htmlspecialchars($cid) ?>')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold transition cursor-pointer">ডিটেইল</button>
-                                    <button type="button" onclick="MerchantPanel.openTrackModal('<?= htmlspecialchars($cid) ?>')" class="px-2 py-1 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 text-[11px] font-bold transition flex items-center gap-1 cursor-pointer" title="লাইভ ট্র্যাকিং">
+                                    <button type="button" onclick="MerchantParity.openOrderDetail('<?= htmlspecialchars($cid) ?>')" class="px-1.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[10.5px] font-bold transition cursor-pointer">ডিটেইল</button>
+                                    <button type="button" onclick="MerchantPanel.openTrackModal('<?= htmlspecialchars($cid) ?>')" class="px-1.5 py-1 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 text-[10.5px] font-bold transition flex items-center gap-1 cursor-pointer" title="লাইভ ট্র্যাকিং">
                                         <i class="fa-solid fa-location-crosshairs text-[10px]"></i> ট্র্যাক
                                     </button>
-                                    <button type="button" onclick="MerchantPanel.openPrintModal('<?= htmlspecialchars($cid) ?>')" class="px-2 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-[#EA0029] text-[11px] font-bold transition flex items-center gap-1 cursor-pointer" title="স্টিকার প্রিন্ট">
+                                    <button type="button" onclick="MerchantPanel.openPrintModal('<?= htmlspecialchars($cid) ?>')" class="px-1.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-[#EA0029] text-[10.5px] font-bold transition flex items-center gap-1 cursor-pointer" title="স্টিকার প্রিন্ট">
                                         <i class="fa-solid fa-print text-[10px]"></i> স্টিকার
                                     </button>
                                     <?php if (!str_contains($st, 'cancel') && !str_contains($st, 'deliver') && (str_contains($st, 'hold') || str_contains($st, 'pending') || str_contains($st, 'created'))): ?>
