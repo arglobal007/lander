@@ -49,7 +49,7 @@ var InboxSpecialCard = {
                     return `<a href="${url}" target="_blank" class="block mt-1.5"><img src="${url}" alt="Attachment" loading="lazy" class="max-w-[230px] max-h-56 rounded-xl border border-slate-200 object-cover"></a>`;
                 }
                 if (att.type === 'audio') {
-                    return `<div class="mt-1.5"><audio controls preload="none" class="w-full min-w-[210px] max-w-[250px] h-9"><source src="${url}"></audio></div>`;
+                    return `<div class="mt-1.5"><audio controls preload="none" style="min-width: 220px; width: 230px; max-width: 100%; height: 36px;"><source src="${url}"></audio></div>`;
                 }
                 if (att.type === 'video') {
                     return `<div class="mt-1.5"><video controls preload="none" class="max-w-[230px] rounded-xl"><source src="${url}"></video></div>`;
