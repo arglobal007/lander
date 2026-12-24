@@ -20,7 +20,7 @@ $actorName = htmlspecialchars(trim((string)($currentAdmin['name'] ?? 'Warehouse 
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<div class="space-y-6 max-w-6xl mx-auto">
+<div class="space-y-6 max-w-6xl mx-auto pb-16 sm:pb-0">
     <!-- Header -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
         <div>
@@ -32,18 +32,18 @@ require_once __DIR__ . '/includes/header.php';
             </h1>
             <p class="text-xs text-slate-500">পার্সেল স্টিকার QR/বারকোড স্ক্যানে ১-সেকেন্ডে প্যাকিং সিল বা রিটার্ন গ্রহণ ও অটো স্টক রিস্টোর।</p>
         </div>
-        <div class="flex items-center gap-2">
-            <a href="courier_hub.php" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition">
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <a href="courier_hub.php" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition whitespace-nowrap shrink-0">
                 <i class="fa-solid fa-truck mr-1"></i> কুরিয়ার হাব
             </a>
-            <a href="print_stickers.php" target="_blank" class="px-3.5 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold shadow-sm transition">
-                <i class="fa-solid fa-print mr-1"></i> ১৫-পিস স্টিকার শিট
+            <a href="print_stickers.php" target="_blank" class="px-3.5 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold shadow-sm transition whitespace-nowrap shrink-0">
+                <i class="fa-solid fa-print mr-1"></i> স্টিকার প্রিন্ট
             </a>
         </div>
     </div>
 
     <!-- Live KPI Stats Bar -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center justify-between">
             <div><span class="text-xs font-bold text-emerald-700 uppercase">আজ প্যাকড ও সিল</span><div class="text-3xl font-black text-slate-900 mt-1" id="stat-packed">0</div></div>
             <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl font-bold"><i class="fa-solid fa-circle-check"></i></div>
@@ -59,8 +59,8 @@ require_once __DIR__ . '/includes/header.php';
     </div>
 
     <!-- Mode Selector & Input Command Terminal -->
-    <div class="bg-white rounded-3xl border-2 border-slate-200 p-6 shadow-sm space-y-5">
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+    <div class="bg-white rounded-3xl border-2 border-slate-200 p-4 sm:p-6 shadow-sm space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
             <button type="button" id="modeBtn-pack" onclick="setScannerMode('pack')" class="p-3.5 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-left transition flex items-center gap-2.5">
                 <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-base shrink-0"><i class="fa-solid fa-truck-fast"></i></div>
                 <div><div class="text-xs font-black text-emerald-950">📦 ১. যাওয়া স্ক্যান (ডিসপ্যাচ)</div><div class="text-[10px] text-emerald-700">স্ক্যান করে সিল ও রাইডারে হ্যান্ডওভার নিশ্চিত</div></div>
@@ -98,9 +98,9 @@ require_once __DIR__ . '/includes/header.php';
                 <div id="qr-reader" class="w-full"></div>
             </div>
 
-            <div class="relative">
-                <input type="text" id="scanner-input" autofocus autocomplete="off" placeholder="বারকোড/QR স্ক্যান করুন বা অর্ডার নং / কনসাইনমেন্ট লিখুন..." class="w-full text-base sm:text-lg font-mono font-black text-slate-900 px-5 py-4 rounded-2xl border-2 border-slate-300 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100 focus:outline-none transition bg-slate-50 focus:bg-white" />
-                <button type="button" onclick="submitCurrentScan()" class="absolute right-3 top-2.5 bottom-2.5 px-6 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-black transition flex items-center gap-1.5">
+            <div class="flex flex-col sm:flex-row items-stretch gap-2.5">
+                <input type="text" id="scanner-input" autofocus autocomplete="off" placeholder="বারকোড/QR স্ক্যান করুন বা অর্ডার নং / কনসাইনমেন্ট লিখুন..." class="flex-1 min-w-0 text-sm sm:text-lg font-mono font-black text-slate-900 px-4 sm:px-5 py-3.5 sm:py-4 rounded-2xl border-2 border-slate-300 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100 focus:outline-none transition bg-slate-50 focus:bg-white" />
+                <button type="button" onclick="submitCurrentScan()" class="px-6 py-3.5 sm:py-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-black transition flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap">
                     <span>কনফার্ম</span> <i class="fa-solid fa-arrow-right"></i>
                 </button>
             </div>
@@ -115,7 +115,11 @@ require_once __DIR__ . '/includes/header.php';
         <h3 class="text-xs font-black text-slate-700 uppercase tracking-wider flex items-center gap-2">
             <i class="fa-solid fa-clock-rotate-left"></i> এই সেশনের স্ক্যান হিস্ট্রি
         </h3>
-        <div class="overflow-x-auto">
+        <div id="scan-history-empty" class="p-4 text-center text-xs text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">
+            এখনো কোনো স্ক্যান করা হয়নি।
+        </div>
+        <div id="scan-history-mobile" class="hidden md:hidden space-y-2"></div>
+        <div id="scanHistoryTableWrap" class="hidden overflow-x-auto">
             <table class="min-w-full text-xs text-left">
                 <thead class="bg-slate-50 text-slate-500 font-bold border-b border-slate-200">
                     <tr>
@@ -123,9 +127,7 @@ require_once __DIR__ . '/includes/header.php';
                         <th class="p-2.5">পণ্য</th><th class="p-2.5">COD বিল</th><th class="p-2.5">অ্যাকশন</th>
                     </tr>
                 </thead>
-                <tbody id="scan-history-tbody" class="divide-y divide-slate-100">
-                    <tr><td colspan="6" class="p-4 text-center text-slate-400">এখনো কোনো স্ক্যান করা হয়নি।</td></tr>
-                </tbody>
+                <tbody id="scan-history-tbody" class="divide-y divide-slate-100"></tbody>
             </table>
         </div>
     </div>

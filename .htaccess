@@ -12,7 +12,7 @@ ServerSignature Off
     Header always set X-Frame-Options "SAMEORIGIN"
     Header always set X-XSS-Protection "1; mode=block"
     Header always set Referrer-Policy "strict-origin-when-cross-origin"
-    Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+    Header always set Permissions-Policy "geolocation=(), microphone=(), camera=(self)"
 </IfModule>
 
 # FAANG-Grade Gzip Compression
@@ -120,6 +120,12 @@ ErrorDocument 404 /404.php
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
+    # Master domain migration: redirect legacy khajurabazar.store GET visits to bebshabd.com (preserve APIs, webhooks & POST)
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$ [NC]
+    RewriteCond %{HTTP_HOST} ^(www\.)?khajurabazar\.store$ [NC]
+    RewriteCond %{REQUEST_URI} !^/(api|ajax|assets|storage|webhook_whatsapp\.php) [NC]
+    RewriteRule ^(.*)$ https://bebshabd.com/$1 [R=301,L,NE]
+
     # ==============================================================================
     # 0) FAANG ANTI-THROTTLE & BROADBAND FLOOD SHIELD (LiteSpeed / Apache)
     # Disables LiteSpeed Per-Client Connection Throttling and prevents external aborts
@@ -151,6 +157,7 @@ ErrorDocument 404 /404.php
     RewriteRule ^terms/?$ terms.php [L,QSA]
     RewriteRule ^return-policy/?$ return-policy.php [L,QSA]
     RewriteRule ^sitemap\.xml$ sitemap.php [L,QSA]
+    RewriteRule ^robots\.txt$ robots.php [L,QSA]
 
     # 5) Universal Landing Page Routing via Smart Case-Insensitive Router
     # 5a) Direct /landing/<slug> or /landing/<slug>.php

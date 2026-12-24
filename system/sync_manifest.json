@@ -1,4 +1,5 @@
 [
+  ".htaccess",
   ".well-known/assetlinks.json",
   "admin/.htaccess",
   "admin/ajax_get_employee_view.php",
@@ -51,6 +52,8 @@
   "admin/assets/css/print_stickers.css",
   "admin/includes/components/stickers/sticker_card.php",
   "admin/tracking_health.php",
+  "admin/scanner_desk.php",
+  "admin/assets/js/scanner_desk.js",
   "api/cron_runner.php",
   "api/error_report.php",
   "assets/icons/apple-touch-icon.png",

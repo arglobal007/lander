@@ -5,6 +5,10 @@
  */
 let currentMode = 'pack', scanHistory = [], html5QrCode = null;
 
+function escHtml(v) {
+    return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
 function playAudioChime(type = 'success') {
     if (!document.getElementById('soundToggle')?.checked) return;
     try {
@@ -72,7 +76,7 @@ async function submitCurrentScan() {
         } else {
             playAudioChime('error');
             card.className = 'rounded-2xl p-5 border-2 border-rose-300 bg-rose-50 text-rose-900 transition-all';
-            card.innerHTML = `<div class="flex items-center gap-3"><span class="text-2xl">⚠️</span><div><div class="font-black text-sm">${data.message || 'স্ক্যান ত্রুটি'}</div><div class="text-xs text-rose-700">কনসাইনমেন্ট ID বা অর্ডার নং মিলিয়ে পুনরায় স্ক্যান করুন।</div></div></div>`;
+            card.innerHTML = `<div class="flex items-center gap-3"><span class="text-2xl">⚠️</span><div><div class="font-black text-sm">${escHtml(data.message || 'স্ক্যান ত্রুটি')}</div><div class="text-xs text-rose-700">কনসাইনমেন্ট ID বা অর্ডার নং মিলিয়ে পুনরায় স্ক্যান করুন।</div></div></div>`;
         }
     } catch (_) {
         playAudioChime('error');
@@ -83,22 +87,24 @@ function renderScanSuccess(card, data, action) {
     const isP = action === 'scan_pack';
     const isR = action === 'scan_return';
     const bgCls = isP ? 'border-emerald-300 bg-emerald-50 text-emerald-950' : (isR ? 'border-amber-300 bg-amber-50 text-amber-950' : 'border-indigo-300 bg-indigo-50 text-indigo-950');
-    card.className = `rounded-2xl p-5 border-2 ${bgCls} transition-all space-y-3`;
+    card.className = `rounded-2xl p-4 sm:p-5 border-2 ${bgCls} transition-all space-y-3`;
     const o = data.order || {};
+    const msgText = String(data.message || '').replace(/^[📦↩️🔍✓⚠️]\s*/u, '');
+    const icon = isP ? '📦' : (isR ? '↩️' : '🔍');
     card.innerHTML = `
-        <div class="flex items-center justify-between border-b pb-2">
-            <div class="flex items-center gap-2"><span class="text-xl">${isP ? '📦' : (isR ? '↩️' : '🔍')}</span><span class="font-black text-sm">${data.message}</span></div>
-            <span class="font-mono font-black text-sm bg-slate-900 text-white px-2 py-0.5 rounded">#${o.order_number || o.id}</span>
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
+            <div class="flex items-center gap-2 min-w-0"><span class="text-xl shrink-0">${icon}</span><span class="font-black text-sm break-words">${escHtml(msgText)}</span></div>
+            <span class="font-mono font-black text-xs sm:text-sm bg-slate-900 text-white px-2.5 py-0.5 rounded whitespace-nowrap shrink-0">#${escHtml(o.order_number || o.id)}</span>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
-            <div><span class="text-slate-500 block font-bold">গ্রাহক:</span><span class="font-extrabold text-slate-900">${o.customer_name}</span></div>
-            <div><span class="text-slate-500 block font-bold">ফোন:</span><span class="font-mono font-extrabold text-emerald-700 block">${o.customer_phone}</span></div>
-            <div><span class="text-slate-500 block font-bold">পণ্য:</span><span class="font-bold text-slate-900">${o.items_summary || 'পণ্য'}</span></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            <div><span class="text-slate-500 block font-bold">গ্রাহক:</span><span class="font-extrabold text-slate-900">${escHtml(o.customer_name)}</span></div>
+            <div><span class="text-slate-500 block font-bold">ফোন:</span><span class="font-mono font-extrabold text-emerald-700 block">${escHtml(o.customer_phone)}</span></div>
+            <div><span class="text-slate-500 block font-bold">পণ্য:</span><span class="font-bold text-slate-900">${escHtml(o.items_summary || 'পণ্য')}</span></div>
             <div><span class="text-slate-500 block font-bold">COD বিল:</span><span class="text-base font-black text-slate-900 font-mono">৳${Number(o.total_amount || 0).toLocaleString()}</span></div>
         </div>
         <div class="pt-2 border-t border-slate-200 text-xs flex flex-wrap items-center justify-between gap-2">
-            <div><span class="text-slate-500 font-bold">ঠিকানা:</span> <span class="text-slate-800">${o.shipping_address || '—'}</span></div>
-            <div class="font-mono text-[11px]"><span class="text-slate-500 font-bold">কুরিয়ার:</span> ${o.courier_provider || 'Unassigned'} ${o.consignment_id ? `(${o.consignment_id})` : ''}</div>
+            <div><span class="text-slate-500 font-bold">ঠিকানা:</span> <span class="text-slate-800">${escHtml(o.shipping_address || '—')}</span></div>
+            <div class="font-mono text-[11px]"><span class="text-slate-500 font-bold">কুরিয়ার:</span> ${escHtml(o.courier_provider || 'Unassigned')} ${o.consignment_id ? `(${escHtml(o.consignment_id)})` : ''}</div>
         </div>
     `;
 }
@@ -106,16 +112,36 @@ function renderScanSuccess(card, data, action) {
 function addToHistory(ord, mode) {
     if (!ord) return;
     scanHistory.unshift({ ord, mode, time: new Date().toLocaleTimeString('bn-BD') });
+    document.getElementById('scan-history-empty')?.classList.add('hidden');
+    const wrap = document.getElementById('scanHistoryTableWrap');
+    if (wrap) wrap.className = 'hidden md:block overflow-x-auto';
+    const mob = document.getElementById('scan-history-mobile');
+    if (mob) {
+        mob.className = 'md:hidden space-y-2';
+        mob.innerHTML = scanHistory.slice(0, 25).map(h => `
+            <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1 text-xs">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="font-bold font-mono text-slate-900">#${escHtml(h.ord.order_number || h.ord.id)}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${h.mode === 'pack' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${h.mode === 'pack' ? 'প্যাকড ও যাওয়া' : 'রিটার্ন গৃহীত'}</span>
+                </div>
+                <div class="font-bold text-slate-800">${escHtml(h.ord.customer_name)} · <span class="font-mono text-emerald-700">${escHtml(h.ord.customer_phone)}</span></div>
+                <div class="flex items-center justify-between text-[11px] text-slate-600">
+                    <span>${escHtml(h.ord.items_summary || 'পণ্য')}</span>
+                    <span class="font-mono font-black text-slate-900">৳${Number(h.ord.total_amount || 0).toLocaleString()}</span>
+                </div>
+            </div>
+        `).join('');
+    }
     const tbody = document.getElementById('scan-history-tbody');
     if (!tbody) return;
     tbody.innerHTML = scanHistory.slice(0, 25).map(h => `
         <tr class="hover:bg-slate-50 transition">
-            <td class="p-2.5 font-mono text-slate-500">${h.time}</td>
-            <td class="p-2.5 font-bold font-mono">#${h.ord.order_number || h.ord.id}</td>
-            <td class="p-2.5"><span class="font-bold text-slate-800">${h.ord.customer_name}</span> <span class="font-mono text-slate-500 text-[11px] block">${h.ord.customer_phone}</span></td>
-            <td class="p-2.5 text-slate-700">${h.ord.items_summary || 'পণ্য'}</td>
-            <td class="p-2.5 font-mono font-black text-slate-900">৳${Number(h.ord.total_amount || 0).toLocaleString()}</td>
-            <td class="p-2.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${h.mode === 'pack' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${h.mode === 'pack' ? 'প্যাকড ও যাওয়া' : 'রিটার্ন গৃহীত'}</span></td>
+            <td class="p-2.5 font-mono text-slate-500 whitespace-nowrap">${escHtml(h.time)}</td>
+            <td class="p-2.5 font-bold font-mono whitespace-nowrap">#${escHtml(h.ord.order_number || h.ord.id)}</td>
+            <td class="p-2.5"><span class="font-bold text-slate-800">${escHtml(h.ord.customer_name)}</span> <span class="font-mono text-slate-500 text-[11px] block">${escHtml(h.ord.customer_phone)}</span></td>
+            <td class="p-2.5 text-slate-700">${escHtml(h.ord.items_summary || 'পণ্য')}</td>
+            <td class="p-2.5 font-mono font-black text-slate-900 whitespace-nowrap">৳${Number(h.ord.total_amount || 0).toLocaleString()}</td>
+            <td class="p-2.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap ${h.mode === 'pack' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${h.mode === 'pack' ? 'প্যাকড ও যাওয়া' : 'রিটার্ন গৃহীত'}</span></td>
         </tr>
     `).join('');
 }

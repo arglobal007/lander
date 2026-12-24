@@ -35,7 +35,7 @@ final class ScannerDispatchService
         }
 
         $phoneClause = "0 = 1";
-        if ($cleanPhone !== '') {
+        if (strlen($cleanPhone) >= 6) {
             $phoneClause = "o.customer_phone LIKE :phonelike";
             $params['phonelike'] = '%' . substr($cleanPhone, -8);
         }
