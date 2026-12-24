@@ -44,7 +44,7 @@ if ($mktTenantId !== 1) {
     <!-- Top Action Navbar -->
     <header class="h-16 bg-slate-900/90 backdrop-blur border-b border-slate-800 px-4 md:px-8 flex items-center justify-between gap-4 sticky top-0 z-30">
         <div class="flex items-center gap-3 min-w-0">
-            <button id="mobileMenuBtn" class="md:hidden text-slate-400 hover:text-white p-2 text-lg shrink-0">
+            <button id="mobileMenuBtn" class="md:hidden text-slate-400 hover:text-white p-2 text-lg shrink-0" aria-label="Open Menu">
                 <i class="fa-solid fa-bars"></i>
             </button>
             <div class="flex items-center gap-2 min-w-0">
