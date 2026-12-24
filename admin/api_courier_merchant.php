@@ -209,6 +209,8 @@ try {
             break;
 
         case 'get_credentials':
+            require_once __DIR__ . '/includes/services/admin_role_guard_service.php';
+            if (!baby_katha_is_owner()) { http_response_code(403); throw new RuntimeException('শুধুমাত্র স্টোর ওনারের অ্যাক্সেস রয়েছে।'); }
             CourierHelper::set_tenant_override($tenantId);
             try {
                 $cs = CourierHelper::get_settings();
@@ -224,6 +226,8 @@ try {
             break;
 
         case 'save_credentials':
+            require_once __DIR__ . '/includes/services/admin_role_guard_service.php';
+            if (!baby_katha_is_owner()) { http_response_code(403); throw new RuntimeException('শুধুমাত্র স্টোর ওনারের অ্যাক্সেস রয়েছে।'); }
             $provider = strtolower(trim((string)($payload['provider'] ?? '')));
             CourierHelper::set_tenant_override($tenantId);
             try {

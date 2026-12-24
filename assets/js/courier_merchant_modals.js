@@ -19,6 +19,7 @@ const MerchantModals = (() => {
         if (!cid) return alert('অনুগ্রহ করে কনসাইনমেন্ট আইডি লিখুন');
 
         const btn = document.getElementById('btnSubmitImport');
+        const orig = btn ? btn.innerHTML : '';
         if (btn) {
             btn.disabled = true;
             btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> সিঙ্ক হচ্ছে...';

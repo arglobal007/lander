@@ -140,8 +140,8 @@ declare(strict_types=1);
 </div>
 
 <!-- Modal 5: Courier API & Merchant Credentials Manager -->
-<div id="modalCourierSettings" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-gray-200 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+<div id="modalCourierSettings" onclick="if(event.target===this) MerchantPanel.closeSettingsModal();" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto hidden">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 my-auto shadow-2xl border border-gray-200 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
         <div class="flex items-center justify-between pb-3 border-b border-gray-100">
             <h3 class="text-base font-black text-gray-900 flex items-center gap-2">
                 <i class="fa-solid fa-sliders text-indigo-600"></i> কুরিয়ার API ক্রেডেনশিয়াল ও সেটিংস
@@ -175,7 +175,7 @@ declare(strict_types=1);
                     <label for="ptEnabled" class="text-xs font-bold text-red-900 cursor-pointer">Pathao Aladdin সক্রিয় রাখুন</label>
                     <input type="checkbox" id="ptEnabled" name="pt_enabled" aria-label="Pathao Aladdin সক্রিয় রাখুন" class="w-4 h-4 text-red-600 rounded">
                 </div>
-                <div class="grid grid-cols-2 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label for="ptClientId" class="block text-xs font-bold text-gray-700 mb-1">Client ID</label>
                         <input type="text" id="ptClientId" name="pt_client_id" autocomplete="off" aria-label="Pathao Client ID" placeholder="Pathao Client ID" class="w-full px-3 py-2 text-xs border border-gray-300 rounded-xl font-mono focus:border-red-600 focus:outline-hidden">
@@ -185,7 +185,7 @@ declare(strict_types=1);
                         <input type="password" id="ptClientSecret" name="pt_client_secret" autocomplete="new-password" aria-label="Pathao Client Secret" placeholder="Pathao Client Secret" class="w-full px-3 py-2 text-xs border border-gray-300 rounded-xl font-mono focus:border-red-600 focus:outline-hidden">
                     </div>
                 </div>
-                <div class="grid grid-cols-2 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label for="ptUsername" class="block text-xs font-bold text-gray-700 mb-1">Username (Email)</label>
                         <input type="email" id="ptUsername" name="pt_username" autocomplete="username email" aria-label="Username (Email)" placeholder="merchant@pathao.com" class="w-full px-3 py-2 text-xs border border-gray-300 rounded-xl focus:border-red-600 focus:outline-hidden">
