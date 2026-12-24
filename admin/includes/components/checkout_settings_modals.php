@@ -7,7 +7,7 @@ declare(strict_types=1);
  */
 ?>
 <!-- Add/Edit Profile Modal -->
-<div id="profileModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs">
+<div id="profileModal" class="fixed inset-0 z-[9999] hidden items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs">
     <div class="relative w-full max-w-2xl rounded-2xl bg-white p-6 shadow-2xl border border-slate-200 max-h-[92vh] overflow-y-auto">
         <div class="flex items-start justify-between border-b border-slate-100 pb-4">
             <div>

@@ -7,29 +7,29 @@ declare(strict_types=1);
  * Strictly < 250 lines (Rule 3).
  */
 ?>
-<div class="space-y-5 max-w-7xl mx-auto pb-12">
+<div class="space-y-5 max-w-7xl mx-auto pb-20 sm:pb-12">
     <!-- 1. Clean White & Orange Header Banner -->
-    <div class="relative overflow-hidden rounded-2xl bg-white border border-orange-200 p-5 sm:p-6 text-slate-900 shadow-sm">
-        <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div class="flex items-center gap-3.5">
+    <div class="relative overflow-hidden rounded-2xl bg-white border border-orange-200 p-4 sm:p-6 text-slate-900 shadow-sm">
+        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5 min-w-0">
                 <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-orange-500 to-amber-500 text-white flex items-center justify-center font-black text-xl shadow-md shadow-orange-500/20 shrink-0">
                     <i class="fa-solid fa-sliders"></i>
                 </div>
-                <div>
+                <div class="min-w-0">
                     <div class="flex flex-wrap items-center gap-2">
-                        <h1 class="text-xl sm:text-2xl font-black tracking-tight text-slate-900"><?= lander_t('checkout_settings_title', 'Checkout Settings', 'চেকআউট পেজ বিল্ডার ও অফার বান্ডেল') ?></h1>
-                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-orange-50 text-orange-700 border border-orange-200 uppercase tracking-wider"><?= htmlspecialchars($storeName ?? 'Misty Rani Shop') ?></span>
+                        <h1 class="text-lg sm:text-2xl font-black tracking-tight text-slate-900"><?= lander_t('checkout_settings_title', 'Checkout Settings', 'চেকআউট পেজ বিল্ডার ও অফার বান্ডেল') ?></h1>
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-orange-50 text-orange-700 border border-orange-200 uppercase tracking-wider whitespace-nowrap shrink-0"><?= htmlspecialchars($storeName ?? 'Misty Rani Shop') ?></span>
                     </div>
                     <p class="text-xs text-slate-500 mt-0.5 font-medium"><?= lander_t('checkout_settings_sub', 'Create and manage reusable checkout offers for your landing pages.', 'ল্যান্ডিং পেজের জন্য রি-ইউজেবল অফার বান্ডেল ও ডেলিভারি প্রোফাইল পরিচালনা করুন।') ?></p>
                 </div>
             </div>
-            <div>
+            <div class="shrink-0">
                 <button
                     type="button"
-                    class="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 px-4 py-2.5 text-xs font-bold text-white shadow-md transition active:scale-95 focus:outline-none cursor-pointer"
+                    class="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 px-4 py-2.5 text-xs font-bold text-white shadow-md transition active:scale-95 focus:outline-none cursor-pointer whitespace-nowrap shrink-0"
                     id="createProfileBtn">
                     <i class="fa-solid fa-plus text-xs"></i>
-                    <span><?= lander_t('create_new_profile', 'Create New Profile', '+ নতুন প্রোফাইল তৈরি করুন') ?></span>
+                    <span><?= lander_t('create_new_profile', 'Create New Profile', 'নতুন প্রোফাইল তৈরি করুন') ?></span>
                 </button>
             </div>
         </div>
@@ -55,8 +55,8 @@ declare(strict_types=1);
             কোনো চেকআউট প্রোফাইল পাওয়া যায়নি। "+ নতুন প্রোফাইল তৈরি করুন" বাটনে ক্লিক করুন।
         </div>
     <?php else: ?>
-        <!-- 2. Dual-View: Mobile Checkout Profile Cards (block md:hidden) -->
-        <div class="block md:hidden space-y-3">
+        <!-- 2. Dual-View: Mobile & Tablet Checkout Profile Cards (grid lg:hidden) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:hidden gap-3">
             <?php foreach ($checkoutProfiles as $profile):
                 $isCurrentShop = ((int)($profile['tenant_id'] ?? 1) === (int)$activeTenantId);
             ?>
@@ -121,8 +121,8 @@ declare(strict_types=1);
             <?php endforeach; ?>
         </div>
 
-        <!-- 3. Dual-View: Desktop Table Container (hidden md:block) -->
-        <div class="hidden md:block rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden">
+        <!-- 3. Dual-View: Desktop Table Container (hidden lg:block) -->
+        <div class="hidden lg:block rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden">
             <div class="overflow-x-auto">
                 <table class="w-full divide-y divide-slate-100 text-xs text-left">
                     <thead class="bg-slate-50 uppercase font-black tracking-wider text-slate-600 border-b border-slate-200 text-[10.5px]">

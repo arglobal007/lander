@@ -52,6 +52,14 @@ if ($postAction === 'fetch_profile_products') {
         echo json_encode(['success' => false, 'message' => 'Invalid profile identifier.']);
         exit;
     }
+    $curTid = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
+    $ownStmt = $pdo->prepare('SELECT id FROM checkout_profiles WHERE id = :id AND (tenant_id = :tid OR :is_master = 1) LIMIT 1');
+    $ownStmt->execute(['id' => $profileId, 'tid' => $curTid, 'is_master' => ($curTid === 1) ? 1 : 0]);
+    if (!$ownStmt->fetchColumn()) {
+        http_response_code(403);
+        echo json_encode(['success' => false, 'message' => 'অননুমোদিত অ্যাক্সেস।']);
+        exit;
+    }
 
     $stmt = $pdo->prepare('SELECT product_id FROM checkout_profile_products WHERE checkout_profile_id = :id ORDER BY product_id ASC');
     $stmt->execute(['id' => $profileId]);

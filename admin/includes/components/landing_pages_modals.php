@@ -10,7 +10,7 @@ declare(strict_types=1);
 ?>
 
 <!-- Delete Modal -->
-<div id="deleteModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex justify-center items-center">
+<div id="deleteModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-[9999] flex justify-center items-center">
     <div class="bg-white p-6 rounded-xl shadow-lg w-80 text-center">
         <h3 class="text-lg font-semibold mb-3">Delete Landing Page</h3>
         <p class="text-sm text-gray-600 mb-4" id="deleteMessage"></p>
@@ -22,7 +22,7 @@ declare(strict_types=1);
 </div>
 
 <!-- Rename Slug Modal -->
-<div id="renameModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex justify-center items-center p-4">
+<div id="renameModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-[9999] flex justify-center items-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 text-left animate-in fade-in zoom-in duration-200">
         <h3 class="text-base font-bold text-gray-800 mb-1 flex items-center gap-2">
             <span class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-sm">
@@ -55,7 +55,7 @@ declare(strict_types=1);
 </div>
 
 <!-- Multi-Employee Assignment Modal -->
-<div id="assignStaffModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex justify-center items-center p-4">
+<div id="assignStaffModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-[9999] flex justify-center items-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden flex flex-col max-h-[90vh] animate-in fade-in zoom-in duration-200">
         <!-- Modal Header -->
         <div class="px-5 py-4 bg-gradient-to-r from-indigo-600 to-indigo-700 text-white flex items-center justify-between">
