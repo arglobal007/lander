@@ -28,7 +28,7 @@
             type="button"
             id="toggleMobileFiltersBtn"
             onclick="toggleOrderFiltersMobile()"
-            class="md:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 hover:bg-slate-100 active:scale-95 transition whitespace-nowrap shadow-xs"
+            class="lg:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 hover:bg-slate-100 active:scale-95 transition whitespace-nowrap shadow-xs"
             title="ফিল্টার অপশন প্রদর্শন / সংকুচিত করুন"
         >
             <i class="fa-solid fa-sliders text-indigo-600 text-[11px]"></i>
@@ -37,10 +37,10 @@
         </button>
     </div>
 
-    <!-- Collapsible Filters & Actions Section (Collapsed by default on Mobile, Always Visible on Desktop) -->
-    <div id="filterCollapsibleSection" class="hidden md:block transition-all duration-300">
-        <!-- Row 2-4: Responsive 2-Column Side-by-Side Grid on Mobile -->
-        <div id="filterFieldsWrapper" class="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-3 pt-2">
+    <!-- Collapsible Filters & Actions Section (Collapsed by default on Mobile/Tablet, Always Visible on Desktop) -->
+    <div id="filterCollapsibleSection" class="hidden lg:block transition-all duration-300">
+        <!-- Row 2-4: Responsive 2-Column Side-by-Side Grid on Mobile/Tablet -->
+        <div id="filterFieldsWrapper" class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 pt-2">
             <!-- Col 1: Status (Left) -->
             <label class="text-xs font-semibold text-slate-600">
                 <span class="mb-1 block truncate" data-i18n="filter_status"><?= lander_t('filter_status', 'Status', 'স্ট্যাটাস') ?></span>

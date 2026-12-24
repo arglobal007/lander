@@ -89,7 +89,7 @@ require_once __DIR__ . '/includes/header.php';
         <?php echo $bootstrapJson; ?>
     </script>
     <!-- Page Header (Fashion-Grade Minimalist Command Bar) -->
-    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-5 gap-3.5">
+    <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-5 gap-3.5">
         <div>
             <div class="flex items-center gap-2">
                 <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">অর্ডার ম্যানেজমেন্ট</h1>
@@ -100,25 +100,25 @@ require_once __DIR__ . '/includes/header.php';
             <p class="text-xs text-slate-500 mt-0.5">সকল অর্ডার প্রসেসিং, কুরিয়ার ডেসপ্যাচ ও ট্র্যাকিং কমান্ড সেন্টার</p>
         </div>
 
-        <div class="w-full md:w-auto flex flex-col sm:flex-row sm:items-center gap-2.5">
+        <div class="w-full lg:w-auto flex flex-col sm:flex-row sm:items-center gap-2.5">
             <?php $adminDisplayName = trim((string)($currentAdmin['name'] ?? '')) ?: (!empty($currentAdmin['admin_name']) ? (string)$currentAdmin['admin_name'] : 'Admin'); ?>
-            <div class="flex items-center justify-between sm:justify-start gap-2">
+            <div class="flex items-center justify-between sm:justify-start gap-2 shrink-0">
                 <div class="bg-white px-3 py-1.5 rounded-xl shadow-xs text-xs text-slate-700 border border-slate-200 flex items-center gap-2">
                     <span class="font-black text-slate-900 truncate max-w-[140px]"><?php echo htmlspecialchars($adminDisplayName, ENT_QUOTES, 'UTF-8'); ?></span>
                     <span class="text-[10px] bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full font-black uppercase"><?php echo htmlspecialchars($scope['role'] !== '' ? $scope['role'] : 'admin', ENT_QUOTES, 'UTF-8'); ?></span>
                 </div>
-                <div class="bg-white px-3 py-1.5 rounded-xl shadow-xs text-xs font-bold text-slate-600 border border-slate-200 hidden lg:flex items-center gap-1.5">
+                <div class="bg-white px-3 py-1.5 rounded-xl shadow-xs text-xs font-bold text-slate-600 border border-slate-200 hidden xl:flex items-center gap-1.5 whitespace-nowrap shrink-0">
                     <i class="far fa-calendar-alt text-orange-600"></i>
                     <span><?php echo date('D, M j, Y'); ?></span>
                 </div>
             </div>
             
             <!-- Action Toolbar (Streamlined Unified Palette) -->
-            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 w-full sm:w-auto">
-                <button type="button" onclick="openOrderChoiceModal()" class="whitespace-nowrap min-h-[38px] bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 hover:from-orange-600 hover:to-amber-600 text-white px-3.5 sm:px-4 py-2 rounded-xl shadow-xs hover:shadow-sm transition text-xs font-black flex items-center justify-center gap-1.5 active:scale-95 shrink-0 cursor-pointer">
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 w-full lg:w-auto">
+                <button type="button" onclick="openOrderChoiceModal()" class="whitespace-nowrap min-h-[38px] bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 hover:from-orange-600 hover:to-amber-600 text-white px-3 sm:px-4 py-2 rounded-xl shadow-xs hover:shadow-sm transition text-[11px] sm:text-xs font-black flex items-center justify-center gap-1.5 active:scale-95 shrink-0 cursor-pointer">
                     <i class="fa-solid fa-plus-circle"></i> <span>+ নতুন অর্ডার</span>
                 </button>
-                <a href="courier_hub.php" class="whitespace-nowrap min-h-[38px] bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 px-3 py-2 rounded-xl shadow-2xs hover:shadow-xs transition text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95 shrink-0">
+                <a href="courier_hub.php" class="whitespace-nowrap min-h-[38px] bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 px-2.5 sm:px-3 py-2 rounded-xl shadow-2xs hover:shadow-xs transition text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95 shrink-0">
                     <i class="fa-solid fa-truck-fast text-orange-600"></i> <span>কুরিয়ার হাব</span>
                 </a>
                 <a href="bulk_orders.php?tab=bulk" class="whitespace-nowrap min-h-[38px] min-w-[38px] bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-2.5 sm:px-3 py-2 rounded-xl shadow-2xs transition text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95 shrink-0" title="মেগা পেস্ট বাল্ক এন্ট্রি">
@@ -193,5 +193,17 @@ window._adminCsrfToken = '<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') 
 <script src="assets/js/admin_manual_order.js?v=<?= $appVer ?>"></script>
 <script src="assets/js/modules/admin_manual_order_ai_parser.js?v=<?= $appVer ?>"></script>
 <script src="assets/js/modules/duplicate_history_modal.js?v=<?= $appVer ?>"></script>
+<script>
+document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (typeof window.closeOrderChoiceModal === 'function') window.closeOrderChoiceModal();
+    if (window.OrdersHub?.drawer?.close) window.OrdersHub.drawer.close();
+    if (typeof window.closeOrderDrawer === 'function') window.closeOrderDrawer();
+    ['orderEntryChoiceModal', 'fraudCheckModal', 'exportOrdersModal', 'manualOrderModal', 'orderEditModal', 'duplicateHistoryModal', 'deleteConfirmModal', 'pathaoPushModal', 'orderDrawer', 'returnSaverModal'].forEach(id => {
+        document.getElementById(id)?.classList.add('hidden');
+    });
+    document.querySelectorAll('[role="dialog"]:not(.hidden)').forEach(el => el.classList.add('hidden'));
+});
+</script>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

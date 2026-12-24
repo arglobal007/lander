@@ -258,5 +258,11 @@
   "admin/includes/components/google/google_spend_tab.php",
   "assets/js/whatsapp_hub.js",
   "assets/js/crm_drawer.js",
-  "assets/js/crm_actions.js"
+  "assets/js/crm_actions.js",
+  "admin/orders.php",
+  "admin/includes/components/orders_kpi_cards.php",
+  "admin/includes/components/orders_table_view.php",
+  "admin/includes/components/orders_employee_desk_card.php",
+  "admin/includes/components/orders_employee_desk_mobile.php",
+  "admin/includes/components/order_filters_view.php"
 ]

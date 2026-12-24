@@ -110,7 +110,7 @@ $courierColTitle = ($currentRange === 'today') ? 'কুরিয়ার প�
 
     <!-- Breakdown Content -->
     <div id="empBreakdownContent" class="transition-all duration-300">
-        <div class="hidden md:block overflow-x-auto">
+        <div class="hidden lg:block overflow-x-auto">
         <table id="empDeskTable" class="w-full divide-y divide-slate-100 text-[11px]">
             <thead class="bg-slate-50 text-[10px] font-bold uppercase tracking-wide text-slate-500 select-none">
                 <tr>

@@ -7,7 +7,7 @@ declare(strict_types=1);
  * Strictly < 80 lines (Rule 3).
  */
 ?>
-<div id="empDeskMobileCards" class="md:hidden divide-y divide-slate-100 bg-white">
+<div id="empDeskMobileCards" class="lg:hidden divide-y divide-slate-100 bg-white">
     <?php if (empty($empSummary)): ?>
         <div class="p-6 text-center text-xs text-slate-400">কোনো সক্রিয় এমপ্লয়ি রেকর্ড পাওয়া যায়নি।</div>
     <?php else: ?>

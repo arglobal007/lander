@@ -39,8 +39,8 @@ declare(strict_types=1);
         </div>
     </div>
 
-    <!-- Native Mobile Order Cards (< md) -->
-    <div id="ordersCardsContainer" class="md:hidden space-y-3.5" aria-live="polite">
+    <!-- Native Mobile & Tablet Order Cards (< lg) -->
+    <div id="ordersCardsContainer" class="lg:hidden space-y-3.5" aria-live="polite">
         <?php if (!empty($ordersResult['orders'])): ?>
             <?php require __DIR__ . '/orders/orders_ssr_mobile_cards.php'; ?>
         <?php else: ?>
@@ -50,8 +50,8 @@ declare(strict_types=1);
         <?php endif; ?>
     </div>
 
-    <!-- Desktop Data Table (>= md) -->
-    <div class="hidden md:block overflow-x-auto rounded-2xl border border-slate-100">
+    <!-- Desktop Data Table (>= lg) -->
+    <div class="hidden lg:block overflow-x-auto rounded-2xl border border-slate-100">
         <table class="w-full divide-y divide-slate-200 text-[11px]" aria-live="polite">
             <thead class="bg-slate-50 text-[10px] font-semibold uppercase tracking-wide text-slate-500">
                 <tr>
