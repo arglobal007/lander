@@ -11,8 +11,9 @@ require_once __DIR__ . '/includes/header.php';
 require_once __DIR__ . '/../includes/services/marketing_portal_service.php';
 
 $pdo = baby_katha_db();
-$from = (string)($_GET['from'] ?? date('Y-m-d', strtotime('-30 days')));
-$to = (string)($_GET['to'] ?? date('Y-m-d'));
+$dhakaNow = new DateTimeImmutable('now', new DateTimeZone('Asia/Dhaka'));
+$from = (string)($_GET['from'] ?? $dhakaNow->modify('-30 days')->format('Y-m-d'));
+$to = (string)($_GET['to'] ?? $dhakaNow->format('Y-m-d'));
 
 $activeTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
 $kpi = MarketingPortalService::getDashboardMetrics($pdo, $from, $to, $activeTenantId);

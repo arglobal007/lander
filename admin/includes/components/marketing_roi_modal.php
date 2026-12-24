@@ -6,7 +6,7 @@ declare(strict_types=1);
  * Strictly < 220 lines (FAANG Modular Standard).
  */
 ?>
-<div id="spend-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+<div id="spend-modal" onclick="if(event.target===this)MarketingRoi.closeSpendModal()" class="fixed inset-0 z-[9999] hidden bg-slate-900/60 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
     <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4 my-8">
         <!-- Modal Header -->
         <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -42,7 +42,7 @@ declare(strict_types=1);
             <!-- Single Date Input -->
             <div id="spend-date-single-wrap">
                 <label for="spend-date-single" class="block font-bold text-slate-700 mb-1">খরচের তারিখ</label>
-                <input type="date" id="spend-date-single" name="spend_date_single" aria-label="খরচের তারিখ" value="<?php echo date('Y-m-d'); ?>" class="w-full rounded-xl border border-slate-300 p-2 font-bold text-slate-800">
+                <input type="date" id="spend-date-single" name="spend_date_single" aria-label="খরচের তারিখ" value="<?= (new DateTimeImmutable('now', new DateTimeZone('Asia/Dhaka')))->format('Y-m-d') ?>" class="w-full rounded-xl border border-slate-300 p-2 font-bold text-slate-800">
             </div>
 
             <!-- Range Date Inputs -->
@@ -156,3 +156,4 @@ declare(strict_types=1);
         </div>
     </div>
 </div>
+<script>document.addEventListener('keydown',function(e){if(e.key==='Escape')MarketingRoi.closeSpendModal();});</script>

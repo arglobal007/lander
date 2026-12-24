@@ -15,7 +15,7 @@ $pdo = baby_katha_db();
 AffiliatePartnerService::ensureSchema($pdo);
 ?>
 
-<div class="max-w-7xl mx-auto space-y-6">
+<div class="p-4 md:p-6 pb-20 md:pb-6 max-w-7xl mx-auto space-y-6">
     <!-- Header Banner -->
     <div class="bg-white border border-orange-200 rounded-3xl p-6 text-slate-900 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div>
@@ -25,7 +25,7 @@ AffiliatePartnerService::ensureSchema($pdo);
                 </span>
                 <span class="text-xs text-slate-500">• পার্টনার্স ও কমিশন কমান্ড সেন্টার</span>
             </div>
-            <h1 class="text-2xl font-black text-slate-900 flex items-center gap-2">
+            <h1 class="text-xl md:text-2xl font-black text-slate-900 flex items-center gap-2">
                 <i class="fa-solid fa-handshake text-orange-500"></i>
                 <span>ইনফ্লুয়েন্সার ও অ্যাফিলিয়েট পার্টনার হাব</span>
             </h1>
@@ -75,9 +75,12 @@ AffiliatePartnerService::ensureSchema($pdo);
         </div>
     </div>
 
-    <!-- Partners Ledger Table -->
+    <!-- Partners Ledger Table & Mobile/Tablet Cards -->
     <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-        <div class="overflow-x-auto">
+        <div id="partnersMobileCards" class="block lg:hidden p-4 space-y-3">
+            <div class="p-6 text-center text-slate-400 text-xs">পার্টনার তথ্য লোড হচ্ছে...</div>
+        </div>
+        <div id="affiliatesTableWrap" class="hidden lg:block overflow-x-auto">
             <table class="w-full text-left border-collapse">
                 <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold text-[11px] uppercase tracking-wider">
                     <tr>

@@ -1,5 +1,5 @@
 <!-- Modal: Bulk Knowledge Import (JSON / CSV) -->
-<div id="modalBulkImport" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 hidden backdrop-blur-xs">
+<div id="modalBulkImport" onclick="if(event.target===this)AiBrainDesk.closeBulkModal()" class="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 p-4 hidden backdrop-blur-xs">
     <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
         <div class="flex items-center justify-between pb-2 border-b border-slate-100">
             <h4 class="font-bold text-slate-900 text-sm flex items-center gap-2">

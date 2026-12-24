@@ -19,7 +19,7 @@ $pageTitle = 'AI Brain & Self-Learning Knowledge Desk | Admin';
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<div class="p-4 sm:p-6 max-w-[1550px] mx-auto space-y-6">
+<div class="p-4 sm:p-6 pb-20 md:pb-6 max-w-[1550px] mx-auto space-y-6">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl text-slate-900 shadow-sm border border-orange-200">
         <div>
             <div class="flex items-center gap-2 mb-1.5">
@@ -105,7 +105,7 @@ require_once __DIR__ . '/includes/header.php';
             </div>
             <div>
                 <label for="sandboxQuestionInput" class="block text-xs font-bold text-slate-700 mb-1.5">গ্রাহকের টেস্ট প্রশ্ন:</label>
-                <div class="flex gap-2">
+                <div class="flex flex-col sm:flex-row gap-2">
                     <input type="text" id="sandboxQuestionInput" name="sandbox_question" autocomplete="off" aria-label="গ্রাহকের টেস্ট প্রশ্ন" placeholder="যেমন: ঢাকার বাইরে ডেলিভারি কতদিন লাগবে? বা পার্সেল খুলে দেখতে পারব?" class="flex-1 px-4 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
                     <button type="button" onclick="AiBrainDesk.runSandboxTest()" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-xs"><i class="fa-solid fa-play"></i> <span>টেস্ট করুন</span></button>
                 </div>

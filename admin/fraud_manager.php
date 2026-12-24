@@ -43,7 +43,7 @@ $flaggedOrders = $flaggedStmt ? $flaggedStmt->fetchAll(PDO::FETCH_ASSOC) : [];
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<div class="p-4 md:p-6 space-y-6 max-w-7xl mx-auto">
+<div class="p-4 md:p-6 pb-20 md:pb-6 space-y-6 max-w-7xl mx-auto">
     <!-- Header Banner: Orange-White Luxury Theme Header -->
     <div class="bg-white p-5 md:p-6 rounded-2xl border border-orange-200/80 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
@@ -119,8 +119,8 @@ require_once __DIR__ . '/includes/header.php';
             </form>
         </div>
 
-        <!-- Mobile Dual-View Cards (block md:hidden) -->
-        <div class="block md:hidden p-4 space-y-2.5">
+        <!-- Mobile & Tablet Dual-View Cards (block lg:hidden) -->
+        <div class="block lg:hidden p-4 space-y-2.5">
             <?php if (!empty($blacklists)): ?>
                 <?php foreach ($blacklists as $b): ?>
                     <div class="p-3.5 rounded-xl border border-stone-200 bg-white shadow-2xs space-y-2">
@@ -131,7 +131,7 @@ require_once __DIR__ . '/includes/header.php';
                                 </span>
                                 <span class="font-mono font-bold text-xs text-slate-800"><?= htmlspecialchars($b['value']) ?></span>
                             </div>
-                            <button onclick="handleUnban('<?= htmlspecialchars($b['type']) ?>', '<?= htmlspecialchars($b['value']) ?>')" class="px-2.5 py-1 bg-stone-100 hover:bg-rose-50 text-slate-700 hover:text-rose-600 border border-stone-200 rounded-lg font-bold text-xs transition cursor-pointer">
+                            <button onclick="handleUnban('<?= htmlspecialchars($b['type'], ENT_QUOTES) ?>', '<?= htmlspecialchars($b['value'], ENT_QUOTES) ?>')" class="px-2.5 py-1 bg-stone-100 hover:bg-rose-50 text-slate-700 hover:text-rose-600 border border-stone-200 rounded-lg font-bold text-xs transition cursor-pointer">
                                 <i class="fa-solid fa-lock-open mr-1 text-[10px]"></i> আনব্যান
                             </button>
                         </div>
@@ -149,8 +149,8 @@ require_once __DIR__ . '/includes/header.php';
             <?php endif; ?>
         </div>
 
-        <!-- Desktop View (hidden md:block) -->
-        <div class="hidden md:block overflow-x-auto">
+        <!-- Desktop View (hidden lg:block) -->
+        <div class="hidden lg:block overflow-x-auto">
             <table class="w-full text-left text-xs">
                 <thead class="bg-stone-50 text-slate-500 font-bold uppercase text-[10px] tracking-wider border-b border-stone-200">
                     <tr><th class="py-3 px-4">টাইপ</th><th class="py-3 px-4">টার্গেট ভ্যালু</th><th class="py-3 px-4">ব্লক করার কারণ</th><th class="py-3 px-3">ব্লক করেছে</th><th class="py-3 px-3">তারিখ ও সময়</th><th class="py-3 px-4 text-right">অ্যাকশন</th></tr>
@@ -167,7 +167,7 @@ require_once __DIR__ . '/includes/header.php';
                                 <td class="py-3 px-3 font-semibold text-slate-500"><?= htmlspecialchars($b['blocked_by']) ?></td>
                                 <td class="py-3 px-3 text-slate-400 text-[11px]"><?= date('d M Y, h:i A', strtotime($b['created_at'])) ?></td>
                                 <td class="py-3 px-4 text-right">
-                                    <button onclick="handleUnban('<?= htmlspecialchars($b['type']) ?>', '<?= htmlspecialchars($b['value']) ?>')" class="px-3 py-1 bg-stone-100 hover:bg-rose-50 text-slate-700 hover:text-rose-600 border border-stone-200 rounded-lg font-bold text-xs transition cursor-pointer"><i class="fa-solid fa-lock-open mr-1"></i> আনব্যান</button>
+                                    <button onclick="handleUnban('<?= htmlspecialchars($b['type'], ENT_QUOTES) ?>', '<?= htmlspecialchars($b['value'], ENT_QUOTES) ?>')" class="px-3 py-1 bg-stone-100 hover:bg-rose-50 text-slate-700 hover:text-rose-600 border border-stone-200 rounded-lg font-bold text-xs transition cursor-pointer"><i class="fa-solid fa-lock-open mr-1"></i> আনব্যান</button>
                                 </td>
                             </tr>
                         <?php endforeach; ?>

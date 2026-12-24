@@ -20,7 +20,7 @@ $appVer = defined('BABY_KATHA_APP_VER') ? BABY_KATHA_APP_VER : (string)time();
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<div class="space-y-5">
+<div class="p-4 md:p-6 pb-20 md:pb-6 max-w-7xl mx-auto space-y-5">
     <!-- Header & Action Toolbar -->
     <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4 bg-white p-5 rounded-2xl border border-orange-200/80 shadow-sm">
         <div>
@@ -44,17 +44,17 @@ require_once __DIR__ . '/includes/header.php';
 
             <!-- Date Inputs -->
             <div class="flex items-center gap-1.5 text-xs bg-orange-50/50 p-1.5 rounded-xl border border-orange-200">
-                <input type="date" id="dh-date-from" value="<?= date('Y-m-01') ?>" onchange="DailyHishab.reload()" class="rounded-lg border border-orange-200 bg-white p-1 font-bold text-slate-700 text-xs">
+                <input type="date" id="dh-date-from" aria-label="শুরুর তারিখ" value="<?= (new DateTimeImmutable('now', new DateTimeZone('Asia/Dhaka')))->format('Y-m-01') ?>" onchange="DailyHishab.reload()" class="rounded-lg border border-orange-200 bg-white p-1 font-bold text-slate-700 text-xs">
                 <span class="text-slate-400 font-bold">হতে</span>
-                <input type="date" id="dh-date-to" value="<?= date('Y-m-d') ?>" onchange="DailyHishab.reload()" class="rounded-lg border border-orange-200 bg-white p-1 font-bold text-slate-700 text-xs">
+                <input type="date" id="dh-date-to" aria-label="শেষ তারিখ" value="<?= (new DateTimeImmutable('now', new DateTimeZone('Asia/Dhaka')))->format('Y-m-d') ?>" onchange="DailyHishab.reload()" class="rounded-lg border border-orange-200 bg-white p-1 font-bold text-slate-700 text-xs">
             </div>
 
             <!-- Branch & Employee Filters -->
-            <select id="dh-filter-branch" onchange="DailyHishab.reload()" class="text-xs font-bold text-slate-700 bg-orange-50/50 border border-orange-200 rounded-xl p-2">
+            <select id="dh-filter-branch" aria-label="ব্রাঞ্চ ফিল্টার" onchange="DailyHishab.reload()" class="text-xs font-bold text-slate-700 bg-orange-50/50 border border-orange-200 rounded-xl p-2">
                 <option value="">🏢 সকল ব্রাঞ্চ</option>
             </select>
 
-            <select id="dh-filter-employee" onchange="DailyHishab.reload()" class="text-xs font-bold text-slate-700 bg-orange-50/50 border border-orange-200 rounded-xl p-2">
+            <select id="dh-filter-employee" aria-label="কর্মী ফিল্টার" onchange="DailyHishab.reload()" class="text-xs font-bold text-slate-700 bg-orange-50/50 border border-orange-200 rounded-xl p-2">
                 <option value="">👤 সকল কর্মী / অপারেটর</option>
             </select>
 
@@ -124,9 +124,9 @@ require_once __DIR__ . '/includes/header.php';
             <span class="text-xs text-slate-400">তারিখ ও কর্মীভিত্তিক দৈনিক খাতা</span>
         </div>
 
-        <!-- Mobile Cards (< md) -->
-        <div id="dh-matrix-mobile" class="md:hidden space-y-2.5"></div>
-        <div class="hidden md:block overflow-x-auto border border-orange-100 rounded-xl">
+        <!-- Mobile & Tablet Cards (< lg) -->
+        <div id="dh-matrix-mobile" class="lg:hidden space-y-2.5"></div>
+        <div class="hidden lg:block overflow-x-auto border border-orange-100 rounded-xl">
             <table class="w-full text-[11px] text-left divide-y divide-slate-200">
                 <thead class="bg-orange-50/70 text-orange-900 font-extrabold uppercase text-[10px]">
                     <tr>

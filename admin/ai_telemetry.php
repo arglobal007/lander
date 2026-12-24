@@ -16,7 +16,7 @@ $pdo = baby_katha_db();
 AiTelemetryService::ensureSchema($pdo);
 ?>
 
-<div class="max-w-7xl mx-auto space-y-6">
+<div class="p-4 md:p-6 pb-20 md:pb-6 max-w-7xl mx-auto space-y-6">
     <!-- Header Banner -->
     <div class="bg-white border border-orange-200 rounded-3xl p-6 text-slate-900 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div>
@@ -26,7 +26,7 @@ AiTelemetryService::ensureSchema($pdo);
                 </span>
                 <span class="text-xs text-slate-500">• এআই খরচ সাশ্রয় ও টোকেন অডিট</span>
             </div>
-            <h1 class="text-2xl font-black text-slate-900 flex items-center gap-2">
+            <h1 class="text-xl md:text-2xl font-black text-slate-900 flex items-center gap-2">
                 <i class="fa-solid fa-gauge-high text-orange-500"></i>
                 <span>এআই স্পেন্ড অপটিমাইজেশন ও প্রম্পট ক্যাশ কন্ট্রোল ডেস্ক</span>
             </h1>
@@ -77,9 +77,12 @@ AiTelemetryService::ensureSchema($pdo);
         </div>
     </div>
 
-    <!-- Live Telemetry Audit Table -->
+    <!-- Live Telemetry Audit Table & Mobile/Tablet Cards -->
     <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-        <div class="overflow-x-auto">
+        <div id="telemetryMobileCards" class="block lg:hidden p-4 space-y-3">
+            <div class="p-6 text-center text-slate-400 text-xs">লোড হচ্ছে...</div>
+        </div>
+        <div id="aiTelemetryTableWrap" class="hidden lg:block overflow-x-auto">
             <table class="w-full text-left border-collapse">
                 <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold text-xs uppercase">
                     <tr>

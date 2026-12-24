@@ -145,7 +145,7 @@ require_once __DIR__ . '/includes/header.php';
 
 <link rel="stylesheet" href="assets/css/settings_hub.css?v=<?= filemtime(__DIR__ . '/assets/css/settings_hub.css') ?: time() ?>">
 
-<div class="max-w-6xl mx-auto px-3 sm:px-4 py-6 sm:py-8 space-y-6">
+<div class="max-w-6xl mx-auto px-3 sm:px-4 py-6 sm:py-8 pb-20 md:pb-8 space-y-6">
     <!-- Header Banner: Compact White & Orange Header -->
     <div class="bg-white rounded-3xl p-5 sm:p-6 text-slate-900 shadow-sm border border-orange-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
@@ -171,7 +171,7 @@ require_once __DIR__ . '/includes/header.php';
     <div class="flex flex-col lg:flex-row gap-6">
         <?php require __DIR__ . '/includes/components/settings/settings_navigation.php'; ?>
 
-        <div class="flex-1 space-y-10">
+        <div class="flex-1 min-w-0 space-y-10">
             <?php 
             foreach (['general', 'integrations', 'ai', 'roles', 'security'] as $tab) {
                 require_once __DIR__ . "/includes/components/settings/settings_tab_{$tab}.php";

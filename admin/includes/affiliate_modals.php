@@ -8,7 +8,7 @@ declare(strict_types=1);
 ?>
 
 <!-- Modal: Add / Edit Partner -->
-<div id="modalPartner" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+<div id="modalPartner" onclick="if(event.target===this)this.classList.add('hidden')" class="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
     <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
         <div class="flex items-center justify-between pb-3 border-b border-slate-100">
             <h4 id="partnerModalTitle" class="font-black text-slate-900 text-sm flex items-center gap-2">
@@ -18,7 +18,7 @@ declare(strict_types=1);
         </div>
         <form id="partnerForm" onsubmit="AffiliatesManager.handleSavePartner(event)" class="space-y-3 text-xs">
             <input type="hidden" id="partnerId" name="id" value="">
-            <div class="grid grid-cols-2 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                     <label for="partnerName" class="block font-bold text-slate-700 mb-1">পার্টনারের নাম *</label>
                     <input type="text" id="partnerName" name="name" autocomplete="name" aria-label="পার্টনারের নাম" required placeholder="মোঃ শাকিল" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500 font-bold">
@@ -28,7 +28,7 @@ declare(strict_types=1);
                     <input type="text" id="partnerPhone" name="phone" autocomplete="tel" aria-label="ফোন নম্বর" required placeholder="017xxxxxxxx" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500 font-mono font-bold">
                 </div>
             </div>
-            <div class="grid grid-cols-2 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                     <label for="partnerChannel" class="block font-bold text-slate-700 mb-1">চ্যানেল বা পেজের নাম</label>
                     <input type="text" id="partnerChannel" name="channel_name" autocomplete="off" aria-label="চ্যানেল বা পেজের নাম" placeholder="Shakil Vlogs" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500">
@@ -38,7 +38,7 @@ declare(strict_types=1);
                     <input type="text" id="partnerRefCode" name="referral_code" autocomplete="off" aria-label="রেফারেল কোড" required placeholder="SHAKIL10" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500 uppercase font-mono font-bold">
                 </div>
             </div>
-            <div class="grid grid-cols-2 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                     <label for="partnerCommType" class="block font-bold text-slate-700 mb-1">কমিশনের ধরন</label>
                     <select id="partnerCommType" name="commission_type" aria-label="কমিশনের ধরন" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500 font-medium">
@@ -51,7 +51,7 @@ declare(strict_types=1);
                     <input type="number" step="0.5" id="partnerCommRate" name="commission_rate" aria-label="কমিশন রেট" required value="50" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500 font-bold">
                 </div>
             </div>
-            <div class="grid grid-cols-2 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                     <label for="partnerPayChannel" class="block font-bold text-slate-700 mb-1">পেআউট মাধ্যম</label>
                     <select id="partnerPayChannel" name="payout_channel" aria-label="পেআউট মাধ্যম" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500 font-medium">
@@ -74,7 +74,7 @@ declare(strict_types=1);
 </div>
 
 <!-- Modal: Record Payout -->
-<div id="modalPayout" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+<div id="modalPayout" onclick="if(event.target===this)this.classList.add('hidden')" class="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
     <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4">
         <div class="flex items-center justify-between pb-3 border-b border-slate-100">
             <h4 class="font-black text-slate-900 text-sm flex items-center gap-2">
@@ -105,7 +105,7 @@ declare(strict_types=1);
 </div>
 
 <!-- Drawer: Commission Order Ledger -->
-<div id="drawerLedger" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex justify-end hidden">
+<div id="drawerLedger" onclick="if(event.target===this)this.classList.add('hidden')" class="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs flex justify-end hidden">
     <div class="bg-white w-full max-w-xl h-full p-6 shadow-2xl flex flex-col space-y-4">
         <div class="flex items-center justify-between pb-3 border-b border-slate-100">
             <h4 id="ledgerDrawerTitle" class="font-black text-slate-900 text-sm flex items-center gap-2">
@@ -113,7 +113,7 @@ declare(strict_types=1);
             </h4>
             <button type="button" onclick="document.getElementById('drawerLedger').classList.add('hidden')" class="w-7 h-7 rounded-full bg-slate-100 text-slate-400 hover:text-slate-700 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
         </div>
-        <div class="flex-1 overflow-y-auto">
+        <div class="flex-1 overflow-x-auto overflow-y-auto">
             <table class="w-full text-left border-collapse">
                 <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold text-[10px] uppercase">
                     <tr>
@@ -131,3 +131,4 @@ declare(strict_types=1);
         </div>
     </div>
 </div>
+<script>document.addEventListener('keydown',function(e){if(e.key==='Escape'){['modalPartner','modalPayout','drawerLedger'].forEach(id=>document.getElementById(id)?.classList.add('hidden'));}});</script>

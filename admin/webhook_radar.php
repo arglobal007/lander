@@ -21,16 +21,16 @@ WebhookService::ensureSchema($pdo);
 $pageTitle = 'ওয়েবহুক রাডার (Meta Real-Time Stream)';
 require_once __DIR__ . '/includes/header.php';
 
-$siteUrl = defined('BASE_URL') ? rtrim(BASE_URL, '/') : 'https://khajurabazar.store';
+$siteUrl = function_exists('baby_katha_tenant_base_url') ? baby_katha_tenant_base_url() : (defined('BASE_URL') ? rtrim(BASE_URL, '/') : 'https://' . ($_SERVER['HTTP_HOST'] ?? 'localhost'));
 $webhookUrl = $siteUrl . '/webhook_facebook.php';
 $verifyToken = !empty($_ENV['META_WEBHOOK_VERIFY_TOKEN']) ? $_ENV['META_WEBHOOK_VERIFY_TOKEN'] : (defined('META_WEBHOOK_VERIFY_TOKEN') ? META_WEBHOOK_VERIFY_TOKEN : 'khajurabazar_meta_webhook_2026');
 ?>
 
-<div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 pb-20 md:pb-6 space-y-6">
     <!-- Header Section -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-gray-200 pb-5">
         <div>
-            <h1 class="text-2xl font-black text-gray-900 tracking-tight flex items-center gap-2.5">
+            <h1 class="text-xl md:text-2xl font-black text-gray-900 tracking-tight flex items-center gap-2.5">
                 <i class="fa-solid fa-tower-broadcast text-cyan-600 animate-pulse"></i> মেটা ওয়েবহুক রিয়েলটাইম রাডার
             </h1>
             <p class="text-xs text-gray-500 mt-1 font-medium">ইনকামিং মেসেঞ্জার, কমেন্ট ও হোয়াটসঅ্যাপ ইভেন্ট লাইভ স্ট্রিম এবং অ্যান্টি-ডুপ্লিকেট শিল্ড</p>
@@ -90,14 +90,14 @@ $verifyToken = !empty($_ENV['META_WEBHOOK_VERIFY_TOKEN']) ? $_ENV['META_WEBHOOK_
                     <span class="text-[10px] text-slate-500 block">Callback URL</span>
                     <span class="font-mono text-cyan-700 font-semibold truncate select-all" id="cbUrl"><?= htmlspecialchars($webhookUrl) ?></span>
                 </div>
-                <button onclick="copyText('<?= htmlspecialchars($webhookUrl) ?>')" class="px-2.5 py-1 text-[11px] bg-orange-600 hover:bg-orange-700 rounded text-white font-bold">কপি</button>
+                <button onclick="copyText('<?= htmlspecialchars($webhookUrl, ENT_QUOTES) ?>')" class="px-2.5 py-1 text-[11px] bg-orange-600 hover:bg-orange-700 rounded text-white font-bold shrink-0">কপি</button>
             </div>
             <div class="bg-slate-50 p-2.5 rounded-lg border border-slate-200 flex items-center justify-between gap-2">
                 <div class="truncate">
                     <span class="text-[10px] text-slate-500 block">Verify Token</span>
                     <span class="font-mono text-orange-700 font-semibold truncate select-all" id="vfToken"><?= htmlspecialchars($verifyToken) ?></span>
                 </div>
-                <button onclick="copyText('<?= htmlspecialchars($verifyToken) ?>')" class="px-2.5 py-1 text-[11px] bg-orange-600 hover:bg-orange-700 rounded text-white font-bold">কপি</button>
+                <button onclick="copyText('<?= htmlspecialchars($verifyToken, ENT_QUOTES) ?>')" class="px-2.5 py-1 text-[11px] bg-orange-600 hover:bg-orange-700 rounded text-white font-bold shrink-0">কপি</button>
             </div>
         </div>
     </div>
@@ -110,7 +110,10 @@ $verifyToken = !empty($_ENV['META_WEBHOOK_VERIFY_TOKEN']) ? $_ENV['META_WEBHOOK_
             </h3>
             <span class="text-[11px] text-gray-500">রিয়েলটাইম সিঙ্ক সক্রিয়</span>
         </div>
-        <div class="overflow-x-auto">
+        <div id="webhookLogsMobile" class="block lg:hidden p-4 space-y-2.5">
+            <div class="py-6 text-center text-gray-400 text-xs">লগ লোড হচ্ছে...</div>
+        </div>
+        <div id="webhookLogsTableWrap" class="hidden lg:block overflow-x-auto">
             <table class="w-full text-left text-xs">
                 <thead class="bg-gray-50/75 text-gray-500 border-b border-gray-100 text-[11px]">
                     <tr>

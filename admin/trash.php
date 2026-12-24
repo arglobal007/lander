@@ -53,7 +53,7 @@ $items = TrashService::getTrashItems($pdo, $activeTab, $searchQuery, 100, $tenan
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<div class="p-4 sm:p-6 lg:p-8 space-y-6" x-data="{
+<div class="p-4 sm:p-6 lg:p-8 pb-20 md:pb-8 max-w-7xl mx-auto space-y-6" x-data="{
     purgeModal: false,
     purgeId: null,
     purgeEntity: '',
@@ -68,7 +68,7 @@ require_once __DIR__ . '/includes/header.php';
     clearSelection() {
         this.selectedItems = [];
     }
-}">
+}" @keydown.escape.window="purgeModal = false; bulkPurgeModal = false; expiredModal = false">
     <!-- Header -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-5">
         <div>
@@ -147,9 +147,36 @@ require_once __DIR__ . '/includes/header.php';
         </div>
     </div>
 
-    <!-- Trash Items Table -->
+    <!-- Trash Items Table & Mobile/Tablet Cards -->
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="overflow-x-auto">
+        <div class="block lg:hidden p-4 space-y-3">
+            <?php if (empty($items)): ?>
+                <div class="py-10 text-center text-slate-400 text-xs">ট্র্যাশ সম্পূর্ণ খালি!</div>
+            <?php else: foreach ($items as $item): ?>
+                <div class="p-3.5 rounded-xl border border-slate-200 bg-white space-y-2 text-xs">
+                    <div class="flex items-start justify-between gap-2">
+                        <label class="flex items-start gap-2 min-w-0 cursor-pointer">
+                            <input type="checkbox" class="trash-row-checkbox w-4 h-4 mt-0.5 rounded text-rose-600 border-slate-300" value="<?= $item['entity'] . ':' . $item['id'] ?>" x-model="selectedItems">
+                            <div class="min-w-0"><p class="font-bold text-slate-900 truncate"><?= htmlspecialchars($item['title']) ?></p><p class="text-[11px] text-slate-500 truncate"><?= htmlspecialchars($item['subtitle']) ?></p></div>
+                        </label>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 <?= $item['entity'] === 'order' ? 'bg-blue-100 text-blue-800' : 'bg-amber-100 text-amber-800' ?>"><?= $item['entity'] === 'order' ? 'অর্ডার' : 'প্রোডাক্ট' ?></span>
+                    </div>
+                    <div class="flex items-center justify-between text-[11px] text-slate-500 pt-1 border-t border-slate-100">
+                        <strong class="text-slate-800">৳<?= number_format($item['amount'], 2) ?></strong>
+                        <span><?= $item['days_remaining'] ?> দিন বাকি</span>
+                    </div>
+                    <div class="flex items-center gap-2 pt-1">
+                        <form method="POST" onsubmit="return confirm('এই আইটেমটি কি রিস্টোর করতে চান?');" class="flex-1">
+                            <?= baby_katha_csrf_field() ?>
+                            <input type="hidden" name="action" value="restore"><input type="hidden" name="entity" value="<?= $item['entity'] ?>"><input type="hidden" name="id" value="<?= $item['id'] ?>">
+                            <button type="submit" class="w-full py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 rounded-lg">রিস্টোর</button>
+                        </form>
+                        <button type="button" @click="purgeModal = true; purgeId = <?= $item['id'] ?>; purgeEntity = '<?= $item['entity'] ?>'; purgeTitle = '<?= htmlspecialchars($item['title'], ENT_QUOTES) ?>';" class="flex-1 py-1.5 text-xs font-semibold text-rose-700 bg-rose-50 rounded-lg">পার্মানেন্ট মুছুন</button>
+                    </div>
+                </div>
+            <?php endforeach; endif; ?>
+        </div>
+        <div id="trashTableWrap" class="hidden lg:block overflow-x-auto">
             <table class="w-full text-left text-sm text-slate-600">
                 <thead class="bg-slate-50 text-slate-700 uppercase font-semibold text-xs border-b border-slate-200">
                     <tr>

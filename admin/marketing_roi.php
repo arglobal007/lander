@@ -17,7 +17,7 @@ MarketingRoiService::ensureSchema($pdo);
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<div class="space-y-5">
+<div class="p-4 md:p-6 pb-20 md:pb-6 max-w-7xl mx-auto space-y-5">
     <?php require __DIR__ . '/includes/components/marketing_roi_view.php'; ?>
 </div>
 

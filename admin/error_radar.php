@@ -19,7 +19,7 @@ $pageTitle = 'Auto Error Radar — Live Bug & Crash Monitor';
 $activePage = 'error_radar';
 require_once __DIR__ . '/includes/header.php';
 ?>
-<div class="p-4 sm:p-6 max-w-7xl mx-auto space-y-5">
+<div class="p-4 sm:p-6 pb-20 md:pb-6 max-w-7xl mx-auto space-y-5">
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
         <div>
             <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 flex items-center gap-2">
@@ -62,7 +62,32 @@ require_once __DIR__ . '/includes/header.php';
     </div>
 
     <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-        <div class="overflow-x-auto">
+        <div class="block lg:hidden p-4 space-y-3">
+            <?php if (empty($errors)): ?>
+                <div class="p-6 text-center text-slate-400 text-xs font-medium"><i class="fa-solid fa-circle-check text-emerald-500 text-xl mb-1 block"></i> কোনো এরর পাওয়া যায়নি (<?= htmlspecialchars($statusFilter) ?>)।</div>
+            <?php else: foreach ($errors as $row):
+                $sev = (string)($row['severity'] ?? 'error');
+                $badge = $sev === 'critical' ? 'bg-rose-100 text-rose-700' : ($sev === 'warning' ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-700');
+            ?>
+                <div class="p-3.5 rounded-xl border border-slate-200 bg-white space-y-2 text-xs">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold <?= $badge ?>"><?= htmlspecialchars(strtoupper($sev)) ?> • <?= htmlspecialchars((string)$row['error_type']) ?></span>
+                        <span class="font-black text-slate-700"><?= (int)$row['occurrence_count'] ?> hits</span>
+                    </div>
+                    <div class="font-semibold text-slate-900 break-all"><?= htmlspecialchars((string)$row['message']) ?></div>
+                    <div class="text-[11px] text-slate-500 font-mono truncate"><?= htmlspecialchars((string)$row['page_url']) ?></div>
+                    <div class="flex items-center justify-between gap-1.5 pt-1">
+                        <span class="text-[10px] text-slate-400"><?= htmlspecialchars((string)$row['last_seen_at']) ?></span>
+                        <div class="flex items-center gap-1">
+                            <?php if ($row['status'] !== 'resolved'): ?><button onclick="updateErrStatus(<?= (int)$row['id'] ?>, 'resolve')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-bold">Resolve</button><?php endif; ?>
+                            <?php if ($row['status'] !== 'ignored'): ?><button onclick="updateErrStatus(<?= (int)$row['id'] ?>, 'ignore')" class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700 text-[10px] font-bold">Ignore</button><?php endif; ?>
+                            <?php if ($row['status'] !== 'open'): ?><button onclick="updateErrStatus(<?= (int)$row['id'] ?>, 'reopen')" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-[10px] font-bold">Reopen</button><?php endif; ?>
+                        </div>
+                    </div>
+                </div>
+            <?php endforeach; endif; ?>
+        </div>
+        <div class="hidden lg:block overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs sm:text-sm">
                 <thead class="bg-slate-50 text-slate-500 uppercase text-[11px] font-bold border-b border-slate-100">
                     <tr>

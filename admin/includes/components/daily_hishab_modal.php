@@ -6,7 +6,7 @@ declare(strict_types=1);
  * Strictly < 100 lines (FAANG Modular Rule 3 Compliant).
  */
 ?>
-<div id="dh-spend-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+<div id="dh-spend-modal" onclick="if(event.target===this)DailyHishab.closeSpendModal()" class="fixed inset-0 z-[9999] hidden bg-slate-900/60 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-orange-200 space-y-4 my-8">
         <div class="flex items-center justify-between border-b border-orange-100 pb-3">
             <div class="flex items-center gap-2">
@@ -26,7 +26,7 @@ declare(strict_types=1);
         <div class="space-y-3 text-xs">
             <div>
                 <label for="dh-modal-date" class="block font-bold text-slate-700 mb-1">📅 খরচের তারিখ</label>
-                <input type="date" id="dh-modal-date" name="dh_modal_date" aria-label="খরচের তারিখ" value="<?= date('Y-m-d') ?>" class="w-full rounded-xl border border-orange-200 p-2 font-bold text-slate-800">
+                <input type="date" id="dh-modal-date" name="dh_modal_date" aria-label="খরচের তারিখ" value="<?= (new DateTimeImmutable('now', new DateTimeZone('Asia/Dhaka')))->format('Y-m-d') ?>" class="w-full rounded-xl border border-orange-200 p-2 font-bold text-slate-800">
             </div>
 
             <div>
@@ -78,3 +78,4 @@ declare(strict_types=1);
         </div>
     </div>
 </div>
+<script>document.addEventListener('keydown',function(e){if(e.key==='Escape')DailyHishab.closeSpendModal();});</script>

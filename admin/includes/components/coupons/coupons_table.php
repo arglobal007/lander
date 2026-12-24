@@ -12,8 +12,8 @@ declare(strict_types=1);
 ?>
 <!-- Coupons Table & Mobile Cards -->
 <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
-    <!-- Mobile Dual-View Cards (block md:hidden) -->
-    <div class="block md:hidden p-4 space-y-3">
+    <!-- Mobile & Tablet Dual-View Cards (block lg:hidden) -->
+    <div class="block lg:hidden p-4 space-y-3">
         <?php if (empty($coupons)): ?>
             <div class="py-12 text-center text-slate-400 bg-stone-50 rounded-xl border border-dashed border-stone-200">
                 <i class="fa-solid fa-ticket-simple text-2xl mb-1 text-slate-300"></i>
@@ -26,8 +26,8 @@ declare(strict_types=1);
                         <span class="font-mono font-bold text-slate-900 bg-stone-100 px-2.5 py-1 rounded-lg border border-stone-200 tracking-wider text-xs">
                             <?= htmlspecialchars((string)($c['code'] ?? '')) ?>
                         </span>
-                        <button type="button" @click="copyCode('<?= htmlspecialchars((string)($c['code'] ?? '')) ?>')" class="text-slate-400 hover:text-amber-600 text-xs p-1 cursor-pointer">
-                            <i class="fa-solid" :class="copiedCode === '<?= htmlspecialchars((string)($c['code'] ?? '')) ?>' ? 'fa-check text-emerald-600' : 'fa-copy'"></i>
+                        <button type="button" @click="copyCode('<?= htmlspecialchars((string)($c['code'] ?? ''), ENT_QUOTES) ?>')" class="text-slate-400 hover:text-amber-600 text-xs p-1 cursor-pointer">
+                            <i class="fa-solid" :class="copiedCode === '<?= htmlspecialchars((string)($c['code'] ?? ''), ENT_QUOTES) ?>' ? 'fa-check text-emerald-600' : 'fa-copy'"></i>
                         </button>
                     </div>
                     <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold <?= ($c['status_key'] ?? '') === 'active' ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : (($c['status_key'] ?? '') === 'expired' ? 'bg-rose-100 text-rose-800' : 'bg-stone-100 text-slate-700') ?>">
@@ -85,8 +85,8 @@ declare(strict_types=1);
         <?php endforeach; endif; ?>
     </div>
 
-    <!-- Desktop View (hidden md:block) -->
-    <div class="hidden md:block overflow-x-auto">
+    <!-- Desktop View (hidden lg:block) -->
+    <div class="hidden lg:block overflow-x-auto">
         <table class="w-full text-left text-sm text-slate-600">
             <thead class="bg-stone-50 text-slate-700 uppercase font-semibold text-xs border-b border-stone-200">
                 <tr>
@@ -107,8 +107,8 @@ declare(strict_types=1);
                     <td class="py-3 px-4">
                         <div class="flex items-center gap-2">
                             <span class="font-mono font-bold text-slate-900 bg-stone-100 px-2 py-0.5 rounded border border-stone-200 tracking-wider text-xs"><?= htmlspecialchars((string)($c['code'] ?? '')) ?></span>
-                            <button type="button" @click="copyCode('<?= htmlspecialchars((string)($c['code'] ?? '')) ?>')" class="text-slate-400 hover:text-amber-600 text-xs">
-                                <i class="fa-solid" :class="copiedCode === '<?= htmlspecialchars((string)($c['code'] ?? '')) ?>' ? 'fa-check text-emerald-600' : 'fa-copy'"></i>
+                            <button type="button" @click="copyCode('<?= htmlspecialchars((string)($c['code'] ?? ''), ENT_QUOTES) ?>')" class="text-slate-400 hover:text-amber-600 text-xs">
+                                <i class="fa-solid" :class="copiedCode === '<?= htmlspecialchars((string)($c['code'] ?? ''), ENT_QUOTES) ?>' ? 'fa-check text-emerald-600' : 'fa-copy'"></i>
                             </button>
                         </div>
                     </td>

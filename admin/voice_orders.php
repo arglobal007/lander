@@ -16,7 +16,7 @@ $pdo = baby_katha_db();
 VoiceOrderService::ensureSchema($pdo);
 ?>
 
-<div class="max-w-7xl mx-auto space-y-6">
+<div class="p-4 md:p-6 pb-20 md:pb-6 max-w-7xl mx-auto space-y-6">
     <!-- Header Banner -->
     <div class="bg-white border border-orange-200 rounded-3xl p-6 text-slate-900 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div>
@@ -26,7 +26,7 @@ VoiceOrderService::ensureSchema($pdo);
                 </span>
                 <span class="text-xs text-slate-500">• বাংলা ভয়েস অর্ডার ও অডিও ডেস্ক</span>
             </div>
-            <h1 class="text-2xl font-black text-slate-900 flex items-center gap-2">
+            <h1 class="text-xl md:text-2xl font-black text-slate-900 flex items-center gap-2">
                 <i class="fa-solid fa-headphones text-orange-500"></i>
                 <span>মাল্টিমোডাল ভয়েস অর্ডার ও অডিও রূপান্তর হাব</span>
             </h1>
@@ -77,9 +77,12 @@ VoiceOrderService::ensureSchema($pdo);
         </div>
     </div>
 
-    <!-- Voice Orders Table -->
+    <!-- Voice Orders Table & Mobile/Tablet Cards -->
     <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-        <div class="overflow-x-auto">
+        <div id="voiceMobileCards" class="block lg:hidden p-4 space-y-3">
+            <div class="p-6 text-center text-slate-400 text-xs">লোড হচ্ছে...</div>
+        </div>
+        <div class="hidden lg:block overflow-x-auto">
             <table class="w-full text-left border-collapse">
                 <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold text-xs uppercase">
                     <tr>

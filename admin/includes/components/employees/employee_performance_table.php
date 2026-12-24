@@ -25,8 +25,8 @@ declare(strict_types=1);
         </div>
     </div>
 
-    <!-- Mobile Dual-View Cards (block md:hidden) -->
-    <div class="block md:hidden p-4 space-y-3.5">
+    <!-- Mobile & Tablet Dual-View Cards (block lg:hidden) -->
+    <div class="block lg:hidden p-4 space-y-3.5">
         <?php if (empty($employees_performance)): ?>
             <div class="py-8 text-center text-xs text-slate-400 font-medium bg-stone-50 rounded-xl border border-dashed border-stone-200">
                 কোনো পারফরম্যান্স ডেটা পাওয়া যায়নি।
@@ -109,8 +109,8 @@ declare(strict_types=1);
         <?php endif; ?>
     </div>
 
-    <!-- Desktop View (hidden md:block) -->
-    <div class="hidden md:block overflow-x-auto">
+    <!-- Desktop View (hidden lg:block) -->
+    <div class="hidden lg:block overflow-x-auto">
         <table class="w-full divide-y divide-stone-200 text-xs">
             <thead class="bg-stone-50">
             <tr>

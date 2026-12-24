@@ -17,12 +17,23 @@ declare(strict_types=1);
     </div>
 
     <!-- Date Range Buttons -->
+    <?php
+        $dhakaToday = (new DateTimeImmutable('now', new DateTimeZone('Asia/Dhaka')))->format('Y-m-d');
+        $dhakaYest = (new DateTimeImmutable('yesterday', new DateTimeZone('Asia/Dhaka')))->format('Y-m-d');
+        $dhaka7d = (new DateTimeImmutable('-7 days', new DateTimeZone('Asia/Dhaka')))->format('Y-m-d');
+        $activePreset = '30days';
+        if ($from === $dhakaToday && $to === $dhakaToday) $activePreset = 'today';
+        elseif ($from === $dhakaYest && $to === $dhakaYest) $activePreset = 'yesterday';
+        elseif ($from === $dhaka7d && $to === $dhakaToday) $activePreset = '7days';
+        $pAct = 'px-3 py-1.5 rounded-lg text-orange-400 bg-orange-500/10 border border-orange-500/20 transition';
+        $pInact = 'px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition';
+    ?>
     <div class="flex flex-wrap items-center gap-2">
         <div class="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800 text-xs font-semibold">
-            <button type="button" onclick="MarketingPortal.setDateRange('today')" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition">আজ</button>
-            <button type="button" onclick="MarketingPortal.setDateRange('yesterday')" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition">গতকাল</button>
-            <button type="button" onclick="MarketingPortal.setDateRange('7days')" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition">৭ দিন</button>
-            <button type="button" onclick="MarketingPortal.setDateRange('30days')" class="px-3 py-1.5 rounded-lg text-orange-400 bg-orange-500/10 border border-orange-500/20 transition">৩০ দিন</button>
+            <button type="button" onclick="MarketingPortal.setDateRange('today')" class="<?= $activePreset === 'today' ? $pAct : $pInact ?>">আজ</button>
+            <button type="button" onclick="MarketingPortal.setDateRange('yesterday')" class="<?= $activePreset === 'yesterday' ? $pAct : $pInact ?>">গতকাল</button>
+            <button type="button" onclick="MarketingPortal.setDateRange('7days')" class="<?= $activePreset === '7days' ? $pAct : $pInact ?>">৭ দিন</button>
+            <button type="button" onclick="MarketingPortal.setDateRange('30days')" class="<?= $activePreset === '30days' ? $pAct : $pInact ?>">৩০ দিন</button>
         </div>
         <button type="button" onclick="MarketingPortal.openSpendModal()" class="px-4 py-2 rounded-xl gradient-brand text-white text-xs font-bold shadow-lg shadow-orange-500/20 hover:brightness-110 transition flex items-center gap-1.5">
             <i class="fa-solid fa-plus-circle"></i>
@@ -102,7 +113,25 @@ declare(strict_types=1);
             <h3 class="font-bold text-sm text-white">📜 সাম্প্রতিক বুস্ট ও বিজ্ঞাপন খরচ</h3>
             <a href="boost.php" class="text-xs text-orange-400 hover:underline">সবগুলো দেখুন &rarr;</a>
         </div>
-        <div class="overflow-x-auto">
+        <!-- Mobile & Tablet Cards (< lg) -->
+        <div class="block lg:hidden space-y-2.5">
+            <?php if (empty($recentSpends)): ?>
+                <div class="p-6 text-center text-xs text-slate-500 bg-slate-950/60 rounded-xl border border-slate-800">কোনো বুস্ট রেকর্ড নেই। নতুন এন্ট্রি দিন।</div>
+            <?php else: foreach ($recentSpends as $sp): $ctr = $sp['impressions'] > 0 ? round(($sp['clicks'] / $sp['impressions']) * 100, 2) : 0; ?>
+                <div class="p-3 rounded-xl bg-slate-950/60 border border-slate-800 space-y-1.5 text-xs">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-bold text-white truncate"><?= htmlspecialchars($sp['campaign_name']) ?></span>
+                        <span class="px-2 py-0.5 rounded-full bg-slate-800 text-[10px] font-bold uppercase text-orange-400 shrink-0"><?= htmlspecialchars($sp['platform']) ?></span>
+                    </div>
+                    <div class="flex items-center justify-between text-[11px]">
+                        <span class="text-slate-400 font-mono"><?= htmlspecialchars($sp['spend_date']) ?></span>
+                        <span class="font-black text-orange-400">৳<?= number_format((float)$sp['amount'], 2) ?></span>
+                        <span class="text-slate-300"><?= $sp['clicks'] ?> (<?= $ctr ?>%)</span>
+                    </div>
+                </div>
+            <?php endforeach; endif; ?>
+        </div>
+        <div class="hidden lg:block overflow-x-auto">
             <table class="w-full text-xs text-left">
                 <thead class="bg-slate-950 text-slate-400 font-bold border-b border-slate-800">
                     <tr>

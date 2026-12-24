@@ -16,7 +16,7 @@ $pdo = baby_katha_db();
 GamifiedFunnelService::ensureSchema($pdo);
 ?>
 
-<div class="max-w-7xl mx-auto space-y-6">
+<div class="p-4 md:p-6 pb-20 md:pb-6 max-w-7xl mx-auto space-y-6">
     <!-- Header Banner -->
     <div class="bg-white border border-orange-200 rounded-3xl p-6 text-slate-900 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div>
@@ -26,7 +26,7 @@ GamifiedFunnelService::ensureSchema($pdo);
                 </span>
                 <span class="text-xs text-slate-500">• ওয়েব পুশ ও গ্যামিফাইড স্পিন লিড</span>
             </div>
-            <h1 class="text-2xl font-black text-slate-900 flex items-center gap-2">
+            <h1 class="text-xl md:text-2xl font-black text-slate-900 flex items-center gap-2">
                 <i class="fa-solid fa-bullhorn text-orange-500"></i>
                 <span>ওয়েব পুশ ক্যাম্পেইন ও স্পিন-হুইল লিড কমান্ড হাব</span>
             </h1>
@@ -80,9 +80,12 @@ GamifiedFunnelService::ensureSchema($pdo);
         </div>
     </div>
 
-    <!-- Leads Table -->
+    <!-- Leads Table & Mobile/Tablet Cards -->
     <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-        <div class="overflow-x-auto">
+        <div id="leadsMobileCards" class="block lg:hidden p-4 space-y-3">
+            <div class="p-6 text-center text-slate-400 text-xs">লোড হচ্ছে...</div>
+        </div>
+        <div id="pushLeadsTableWrap" class="hidden lg:block overflow-x-auto">
             <table class="w-full text-left border-collapse">
                 <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold text-xs uppercase">
                     <tr>
@@ -107,7 +110,7 @@ $pushProto = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https
 $pushOrigin = $pushProto . '://' . ($_SERVER['HTTP_HOST'] ?? 'mistyrani.store');
 ?>
 <!-- Modal: New Push Broadcast -->
-<div id="modalBroadcast" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+<div id="modalBroadcast" onclick="if(event.target===this)PushCampaignsManager.closeBroadcastModal()" class="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
     <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4">
         <div class="flex items-center justify-between pb-3 border-b border-slate-100">
             <h3 class="font-black text-slate-900 text-base flex items-center gap-2">
@@ -140,7 +143,7 @@ $pushOrigin = $pushProto . '://' . ($_SERVER['HTTP_HOST'] ?? 'mistyrani.store');
 </div>
 
 <!-- Drawer: Campaign History -->
-<div id="drawerCampaigns" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex justify-end hidden">
+<div id="drawerCampaigns" onclick="if(event.target===this)PushCampaignsManager.closeHistoryDrawer()" class="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs flex justify-end hidden">
     <div class="bg-white w-full max-w-xl h-full p-6 shadow-2xl flex flex-col space-y-4">
         <div class="flex items-center justify-between pb-3 border-b border-slate-100">
             <h4 class="font-black text-slate-900 text-sm flex items-center gap-2">
@@ -148,7 +151,7 @@ $pushOrigin = $pushProto . '://' . ($_SERVER['HTTP_HOST'] ?? 'mistyrani.store');
             </h4>
             <button type="button" onclick="PushCampaignsManager.closeHistoryDrawer()" class="w-7 h-7 rounded-full bg-slate-100 text-slate-400 hover:text-slate-700 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
         </div>
-        <div class="flex-1 overflow-y-auto">
+        <div class="flex-1 overflow-x-auto overflow-y-auto">
             <table class="w-full text-left border-collapse">
                 <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold text-[10px] uppercase">
                     <tr>
@@ -171,10 +174,10 @@ $pushOrigin = $pushProto . '://' . ($_SERVER['HTTP_HOST'] ?? 'mistyrani.store');
 <script>
 document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') {
-        const m = document.getElementById('modalBroadcast');
-        if (m && !m.classList.contains('hidden')) {
-            m.classList.add('hidden');
-        }
+        ['modalBroadcast', 'drawerCampaigns'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el && !el.classList.contains('hidden')) el.classList.add('hidden');
+        });
     }
 });
 </script>

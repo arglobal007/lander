@@ -50,7 +50,8 @@ const AffiliatesManager = (function () {
 
     function renderFiltered() {
         const tb = document.getElementById('partnersTableBody');
-        if (!tb) return;
+        const mob = document.getElementById('partnersMobileCards');
+        if (!tb && !mob) return;
         const list = allPartners.filter(p => {
             const matchF = currentFilter === 'all' || p.status === currentFilter;
             const matchS = !searchQuery || (p.name && p.name.toLowerCase().includes(searchQuery)) ||
@@ -59,9 +60,37 @@ const AffiliatesManager = (function () {
         });
 
         if (list.length === 0) {
-            tb.innerHTML = '<tr><td colspan="7" class="p-8 text-center text-slate-400 text-xs">কোনো পার্টনার পাওয়া যায়নি।</td></tr>';
+            if (tb) tb.innerHTML = '<tr><td colspan="7" class="p-8 text-center text-slate-400 text-xs">কোনো পার্টনার পাওয়া যায়নি।</td></tr>';
+            if (mob) mob.innerHTML = '<div class="p-6 text-center text-slate-400 text-xs">কোনো পার্টনার পাওয়া যায়নি।</div>';
             return;
         }
+
+        if (mob) {
+            mob.innerHTML = list.map(p => {
+                const clean = String(p.phone || '').replace(/\D/g, ''), wa = clean.startsWith('88') ? clean : (clean.startsWith('0') ? '88' + clean : '880' + clean);
+                const shopName = p.store_name || 'আমাদের শপ', waMsg = encodeURIComponent(`প্রিয় ${p.name}, ${shopName} থেকে আপনার রেফারেল কোড ${p.referral_code} এর কমিশন আপডেট!`);
+                const paused = p.status === 'paused', rateStr = p.commission_type === 'percentage' ? `${p.commission_rate}%` : `৳${p.commission_rate}`;
+                const pJson = JSON.stringify(p).replace(/"/g, '&quot;');
+                return `<div class="p-3.5 rounded-xl border border-slate-200 bg-white space-y-2.5 text-xs">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0"><div class="font-bold text-slate-900 truncate">${esc(p.name)}</div><div class="text-[11px] text-slate-500 font-mono">${esc(p.phone)} • ${esc(p.referral_code)}</div></div>
+                        <button onclick="AffiliatesManager.toggleStatus(${p.id})" class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${paused ? 'bg-slate-100 text-slate-600 border' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}">${paused ? 'পজড' : 'সক্রিয়'}</button>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 py-2 px-2.5 bg-slate-50 rounded-lg border border-slate-100 text-center">
+                        <div><span class="text-[10px] text-slate-400 block">রেট</span><strong class="text-slate-800">${rateStr}</strong></div>
+                        <div><span class="text-[10px] text-slate-400 block">সেলস</span><strong class="text-slate-800">${p.total_orders || 0} টি</strong></div>
+                        <div><span class="text-[10px] text-amber-600 block">বাকি</span><strong class="text-amber-700 font-mono">৳${Number(p.unpaid_approved_commission || 0).toLocaleString()}</strong></div>
+                    </div>
+                    <div class="flex items-center justify-between gap-1.5 pt-1">
+                        <button onclick="AffiliatesManager.openPayoutModal(${pJson})" class="flex-1 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px]">পে</button>
+                        <button onclick="AffiliatesManager.viewCommissions(${p.id}, '${esc(p.name)}')" class="flex-1 py-1.5 rounded-lg bg-slate-100 text-slate-700 font-bold text-[11px]">হিস্ট্রি</button>
+                        <a href="https://wa.me/${wa}?text=${waMsg}" target="_blank" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 font-bold text-[11px]"><i class="fa-brands fa-whatsapp"></i></a>
+                        <button onclick="AffiliatesManager.openEditModal(${pJson})" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-600 font-bold text-[11px]"><i class="fa-solid fa-pen-to-square"></i></button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+        if (!tb) return;
 
         tb.innerHTML = list.map(p => {
             const clean = String(p.phone || '').replace(/\D/g, ''), wa = clean.startsWith('88') ? clean : (clean.startsWith('0') ? '88' + clean : '880' + clean);

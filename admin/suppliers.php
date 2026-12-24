@@ -55,7 +55,7 @@ $activeTab = $_GET['tab'] ?? 'suppliers';
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<div class="space-y-6">
+<div class="p-4 md:p-6 pb-20 md:pb-6 max-w-7xl mx-auto space-y-6">
     <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
         <div>
             <h1 class="text-xl font-bold text-slate-800 flex items-center gap-2">
@@ -154,7 +154,15 @@ function syncProdName(sel) {
     const opt = sel.options[sel.selectedIndex];
     const name = opt.getAttribute('data-name') || '';
     const cost = opt.getAttribute('data-cost');
-    document.getElementById('poProdName').value = name;
+    const nameInput = document.getElementById('poProdName');
+    const manualWrap = document.getElementById('poManualNameWrap');
+    if (sel.value === '0') {
+        if (manualWrap) manualWrap.classList.remove('hidden');
+        if (nameInput) nameInput.required = true;
+    } else {
+        if (manualWrap) manualWrap.classList.add('hidden');
+        if (nameInput) { nameInput.value = name; nameInput.required = false; }
+    }
     if (cost && parseFloat(cost) > 0) document.getElementById('poCost').value = parseFloat(cost);
 }
 document.addEventListener('DOMContentLoaded', () => {

@@ -16,7 +16,7 @@ $pdo = baby_katha_db();
 WarehouseInventoryService::ensureSchema($pdo);
 ?>
 
-<div class="p-4 md:p-6 space-y-6 max-w-7xl mx-auto">
+<div class="p-4 md:p-6 pb-20 md:pb-6 space-y-6 max-w-7xl mx-auto">
     <!-- Header Banner -->
     <div class="bg-white p-5 md:p-6 rounded-2xl border border-orange-200 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-slate-900">
         <div>
@@ -65,10 +65,10 @@ WarehouseInventoryService::ensureSchema($pdo);
     <!-- Filter & Search Toolbar -->
     <div class="bg-white rounded-2xl border border-stone-200 p-3.5 sm:p-4 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div class="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
-            <button onclick="WarehouseRadarManager.setTier('all')" data-tier="all" class="filter-tab-btn px-3 py-1.5 rounded-lg font-bold bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow-xs transition">সবগুলো</button>
-            <button onclick="WarehouseRadarManager.setTier('critical')" data-tier="critical" class="filter-tab-btn px-3 py-1.5 rounded-lg font-bold bg-stone-100 text-slate-700 hover:bg-stone-200 transition">🚨 সংকটজনক (< ৩ দিন)</button>
-            <button onclick="WarehouseRadarManager.setTier('warning')" data-tier="warning" class="filter-tab-btn px-3 py-1.5 rounded-lg font-bold bg-stone-100 text-slate-700 hover:bg-stone-200 transition">⚠️ সীমিত (< ৭ দিন)</button>
-            <button onclick="WarehouseRadarManager.setTier('healthy')" data-tier="healthy" class="filter-tab-btn px-3 py-1.5 rounded-lg font-bold bg-stone-100 text-slate-700 hover:bg-stone-200 transition">✓ পর্যাপ্ত স্টক</button>
+            <button onclick="WarehouseRadarManager.setTier('all')" data-tier="all" class="filter-tab-btn px-3 py-1.5 rounded-lg font-bold bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow-xs transition whitespace-nowrap shrink-0 cursor-pointer">সবগুলো</button>
+            <button onclick="WarehouseRadarManager.setTier('critical')" data-tier="critical" class="filter-tab-btn px-3 py-1.5 rounded-lg font-bold bg-stone-100 text-slate-700 hover:bg-stone-200 transition whitespace-nowrap shrink-0 cursor-pointer">🚨 সংকটজনক (< ৩ দিন)</button>
+            <button onclick="WarehouseRadarManager.setTier('warning')" data-tier="warning" class="filter-tab-btn px-3 py-1.5 rounded-lg font-bold bg-stone-100 text-slate-700 hover:bg-stone-200 transition whitespace-nowrap shrink-0 cursor-pointer">⚠️ সীমিত (< ৭ দিন)</button>
+            <button onclick="WarehouseRadarManager.setTier('healthy')" data-tier="healthy" class="filter-tab-btn px-3 py-1.5 rounded-lg font-bold bg-stone-100 text-slate-700 hover:bg-stone-200 transition whitespace-nowrap shrink-0 cursor-pointer">✓ পর্যাপ্ত স্টক</button>
         </div>
         <div class="relative w-full md:w-72" role="search">
             <label for="radarSearchInput" class="sr-only">প্রোডাক্ট বা SKU খুঁজুন</label>
@@ -79,13 +79,13 @@ WarehouseInventoryService::ensureSchema($pdo);
 
     <!-- Predictive Stock Radar Table & Mobile Cards -->
     <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
-        <!-- Mobile Dual-View Cards (block md:hidden) -->
-        <div id="radarMobileCards" class="block md:hidden p-4 space-y-3">
+        <!-- Mobile & Tablet Dual-View Cards (block lg:hidden) -->
+        <div id="radarMobileCards" class="block lg:hidden p-4 space-y-3">
             <div class="p-8 text-center text-slate-400 text-xs font-bold">স্টক রাডার স্ক্যান হচ্ছে...</div>
         </div>
 
-        <!-- Desktop View (hidden md:block) -->
-        <div class="hidden md:block overflow-x-auto">
+        <!-- Desktop View (hidden lg:block) -->
+        <div class="hidden lg:block overflow-x-auto">
             <table class="w-full text-left border-collapse">
                 <thead class="bg-stone-50 border-b border-stone-200 text-slate-600 font-bold text-[11px] uppercase tracking-wider">
                     <tr>

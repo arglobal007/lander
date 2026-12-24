@@ -8,7 +8,7 @@ declare(strict_types=1);
  */
 ?>
 <!-- Modal: New Warehouse Location -->
-<div id="modalWarehouse" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+<div id="modalWarehouse" onclick="if(event.target===this)this.classList.add('hidden')" class="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
     <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4">
         <div class="flex items-center justify-between pb-3 border-b border-slate-100">
             <h4 class="font-black text-slate-900 text-sm flex items-center gap-2">
@@ -41,7 +41,7 @@ declare(strict_types=1);
 </div>
 
 <!-- Modal: Inter-Warehouse Stock Transfer -->
-<div id="modalTransfer" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+<div id="modalTransfer" onclick="if(event.target===this)this.classList.add('hidden')" class="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
     <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4">
         <div class="flex items-center justify-between pb-3 border-b border-slate-100">
             <h4 class="font-black text-slate-900 text-sm flex items-center gap-2">
@@ -79,7 +79,7 @@ declare(strict_types=1);
 </div>
 
 <!-- Drawer: Transfers Audit Ledger -->
-<div id="drawerTransfers" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex justify-end hidden">
+<div id="drawerTransfers" onclick="if(event.target===this)this.classList.add('hidden')" class="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs flex justify-end hidden">
     <div class="bg-white w-full max-w-xl h-full p-6 shadow-2xl flex flex-col space-y-4">
         <div class="flex items-center justify-between pb-3 border-b border-slate-100">
             <h4 class="font-black text-slate-900 text-sm flex items-center gap-2">
@@ -87,7 +87,7 @@ declare(strict_types=1);
             </h4>
             <button type="button" onclick="document.getElementById('drawerTransfers').classList.add('hidden')" class="w-7 h-7 rounded-full bg-slate-100 text-slate-400 hover:text-slate-700 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
         </div>
-        <div class="flex-1 overflow-y-auto">
+        <div class="flex-1 overflow-x-auto overflow-y-auto">
             <table class="w-full text-left border-collapse">
                 <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold text-[10px] uppercase">
                     <tr>
@@ -105,3 +105,4 @@ declare(strict_types=1);
         </div>
     </div>
 </div>
+<script>document.addEventListener('keydown',function(e){if(e.key==='Escape'){['modalWarehouse','modalTransfer','drawerTransfers'].forEach(id=>document.getElementById(id)?.classList.add('hidden'));}});</script>

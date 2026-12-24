@@ -25,12 +25,28 @@ async function loadLogs() {
         const res = await fetch('api_webhook_radar.php?action=logs&limit=25');
         const d = await res.json();
         const tbody = document.getElementById('logsTbody');
-        if (!tbody) return;
+        const mob = document.getElementById('webhookLogsMobile');
+        if (!tbody && !mob) return;
         if (!d.success || !d.logs || d.logs.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-gray-400">এখনও কোনো ইনকামিং ওয়েবহুক ইভেন্ট রেকর্ড হয়নি।</td></tr>';
+            if (tbody) tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-gray-400">এখনও কোনো ইনকামিং ওয়েবহুক ইভেন্ট রেকর্ড হয়নি।</td></tr>';
+            if (mob) mob.innerHTML = '<div class="py-6 text-center text-gray-400 text-xs">এখনও কোনো ইনকামিং ওয়েবহুক ইভেন্ট রেকর্ড হয়নি।</div>';
             return;
         }
         logsCache = d.logs;
+        if (mob) {
+            mob.innerHTML = d.logs.map((l, i) => `<div class="p-3 rounded-xl border border-gray-200 bg-white space-y-1.5 text-xs">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="font-bold text-gray-800 truncate">${l.sender_name || l.sender_id || 'Unknown'}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${l.status === 'processed' ? 'bg-emerald-100 text-emerald-700' : (l.status === 'duplicate' ? 'bg-blue-100 text-blue-700' : 'bg-rose-100 text-rose-700')}">${l.status}</span>
+                </div>
+                <div class="text-[11px] text-gray-600 truncate">${l.payload_snippet || ''}</div>
+                <div class="flex items-center justify-between text-[10px] text-gray-400">
+                    <span>${l.channel} • ${l.created_at}</span>
+                    <button onclick="viewPayload(${i})" class="text-cyan-600 font-bold"><i class="fa-solid fa-code mr-1"></i>পেলোড</button>
+                </div>
+            </div>`).join('');
+        }
+        if (!tbody) return;
         tbody.innerHTML = d.logs.map((l, i) => `
             <tr class="hover:bg-gray-50/50">
                 <td class="py-2.5 px-4 font-mono text-gray-600 text-[11px]">${l.event_id || ('#EV-' + l.id)}</td>

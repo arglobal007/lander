@@ -43,11 +43,37 @@ const PushCampaignsManager = {
 
     renderLeads(list) {
         const tbody = document.getElementById('leadsTableBody');
-        if (!tbody) return;
+        const mob = document.getElementById('leadsMobileCards');
+        if (!tbody && !mob) return;
         if (!list || list.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="6" class="p-8 text-center text-slate-400">কোনো স্পিন-হুইল লিড পাওয়া যায়নি।</td></tr>';
+            if (tbody) tbody.innerHTML = '<tr><td colspan="6" class="p-8 text-center text-slate-400">কোনো স্পিন-হুইল লিড পাওয়া যায়নি।</td></tr>';
+            if (mob) mob.innerHTML = '<div class="p-6 text-center text-slate-400 text-xs">কোনো স্পিন-হুইল লিড পাওয়া যায়নি।</div>';
             return;
         }
+        if (mob) {
+            mob.innerHTML = list.map(item => {
+                const isRedeemed = parseInt(item.is_redeemed, 10) === 1;
+                const badge = isRedeemed
+                    ? '<span class="px-2 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-800 text-[10px]">রিডিম সম্পন্ন</span>'
+                    : '<span class="px-2 py-0.5 rounded-full font-bold bg-amber-100 text-amber-800 text-[10px]">অব্যবহৃত</span>';
+                const redeemBtn = !isRedeemed ? `<button onclick="PushCampaignsManager.markRedeemed(${item.id})" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-lg text-[11px] cursor-pointer"><i class="fa-solid fa-check"></i> রিডিম</button>` : '';
+                return `<div class="p-3.5 rounded-xl border border-slate-200 bg-white space-y-2 text-xs">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0"><strong class="text-slate-900 block truncate">${this.escape(item.customer_name || 'গ্রাহক')}</strong><span class="text-slate-500 font-mono text-[11px]">${this.escape(item.customer_phone)}</span></div>
+                        ${badge}
+                    </div>
+                    <div class="flex items-center justify-between bg-slate-50 p-2 rounded-lg border border-slate-100">
+                        <span class="font-bold text-teal-800 truncate">${this.escape(item.prize_label)}</span>
+                        <span class="px-2 py-0.5 rounded bg-teal-50 border border-teal-200 text-teal-700 font-mono font-bold text-[11px] shrink-0">${this.escape(item.prize_code)} (৳${parseFloat(item.discount_amount || 0).toFixed(0)})</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 pt-1">
+                        <span class="text-[10px] text-slate-400">${this.escape(item.created_at)}</span>
+                        <div class="flex items-center gap-1.5"><a href="${item.wa_url}" target="_blank" class="px-2.5 py-1.5 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-lg text-[11px] flex items-center gap-1"><i class="fa-brands fa-whatsapp"></i> কুপন পাঠান</a>${redeemBtn}</div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+        if (!tbody) return;
 
         tbody.innerHTML = list.map(item => {
             const isRedeemed = parseInt(item.is_redeemed, 10) === 1;

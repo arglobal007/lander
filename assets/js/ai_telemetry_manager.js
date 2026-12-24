@@ -43,11 +43,34 @@ const AiTelemetryManager = {
 
     renderLogs(list) {
         const tbody = document.getElementById('telemetryTableBody');
-        if (!tbody) return;
+        const mob = document.getElementById('telemetryMobileCards');
+        if (!tbody && !mob) return;
         if (!list || list.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="6" class="p-8 text-center text-slate-400">কোনো এআই টেলিমেট্রি লগ পাওয়া যায়নি।</td></tr>';
+            if (tbody) tbody.innerHTML = '<tr><td colspan="6" class="p-8 text-center text-slate-400">কোনো এআই টেলিমেট্রি লগ পাওয়া যায়নি।</td></tr>';
+            if (mob) mob.innerHTML = '<div class="p-6 text-center text-slate-400 text-xs">কোনো এআই টেলিমেট্রি লগ পাওয়া যায়নি।</div>';
             return;
         }
+        if (mob) {
+            mob.innerHTML = list.map(item => {
+                const isHit = parseInt(item.is_cache_hit, 10) === 1 || parseInt(item.cached_tokens, 10) > 0;
+                const cacheBadge = isHit
+                    ? '<span class="px-2 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-800 text-[10px]">ক্যাশ হিট</span>'
+                    : '<span class="px-2 py-0.5 rounded-full font-bold bg-slate-100 text-slate-600 text-[10px]">ফুল এপিআই</span>';
+                return `<div class="p-3.5 rounded-xl border border-slate-200 bg-white space-y-2 text-xs">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0"><strong class="text-slate-900 block font-mono truncate">${this.escape(item.model_name)}</strong><span class="px-2 py-0.5 rounded bg-teal-50 text-teal-700 font-bold text-[10px] inline-block mt-0.5">${this.escape(item.caller_module)}</span></div>
+                        ${cacheBadge}
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 py-2 px-2 bg-slate-50 rounded-lg border border-slate-100 text-center font-mono">
+                        <div><span class="text-[10px] text-slate-400 font-sans block">ইনপুট</span><strong>${Number(item.prompt_tokens || 0).toLocaleString()}</strong></div>
+                        <div><span class="text-[10px] text-slate-400 font-sans block">আউটপুট</span><strong>${Number(item.completion_tokens || 0).toLocaleString()}</strong></div>
+                        <div><span class="text-[10px] text-emerald-600 font-sans block">ক্যাশড</span><strong class="text-emerald-700">${Number(item.cached_tokens || 0).toLocaleString()}</strong></div>
+                    </div>
+                    <div class="flex items-center justify-between text-[11px] font-mono text-slate-500"><span>${item.latency_ms || 0} ms</span><strong class="text-slate-900">$${parseFloat(item.cost_usd || 0).toFixed(6)}</strong></div>
+                </div>`;
+            }).join('');
+        }
+        if (!tbody) return;
 
         tbody.innerHTML = list.map(item => {
             const isHit = parseInt(item.is_cache_hit, 10) === 1 || parseInt(item.cached_tokens, 10) > 0;

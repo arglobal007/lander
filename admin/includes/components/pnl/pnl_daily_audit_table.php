@@ -33,8 +33,8 @@ declare(strict_types=1);
     </div>
   </div>
 
-  <!-- Mobile Dual-View Daily Cards -->
-  <div class="block md:hidden p-3 space-y-3">
+  <!-- Mobile & Tablet Dual-View Daily Cards -->
+  <div class="block lg:hidden p-3 space-y-3">
     <?php if (!empty($dailyRecords)): ?>
       <?php foreach ($dailyRecords as $idx => $day): ?>
         <?php $cardId = 'mob-audit-' . $idx; ?>
@@ -114,7 +114,7 @@ declare(strict_types=1);
   </div>
 
   <!-- Desktop Comprehensive Cohort Audit Table -->
-  <div class="hidden md:block overflow-x-auto">
+  <div class="hidden lg:block overflow-x-auto">
     <table class="w-full text-left text-xs">
       <thead class="bg-stone-50 text-slate-600 font-bold uppercase text-[10px] tracking-wider border-b border-stone-200">
         <tr>

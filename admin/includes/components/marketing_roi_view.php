@@ -32,10 +32,10 @@ declare(strict_types=1);
             <!-- Date Range -->
             <div class="flex items-center gap-1.5 text-xs bg-orange-50/50 p-1.5 rounded-xl border border-orange-200">
                 <label for="roi-date-from" class="sr-only">শুরুর তারিখ</label>
-                <input type="date" id="roi-date-from" name="roi_date_from" aria-label="শুরুর তারিখ" value="<?php echo date('Y-m-01'); ?>" onchange="MarketingRoi.reload()" class="rounded-lg border border-orange-200 bg-white p-1 font-bold text-slate-700 text-xs">
+                <input type="date" id="roi-date-from" name="roi_date_from" aria-label="শুরুর তারিখ" value="<?= (new DateTimeImmutable('now', new DateTimeZone('Asia/Dhaka')))->format('Y-m-01') ?>" onchange="MarketingRoi.reload()" class="rounded-lg border border-orange-200 bg-white p-1 font-bold text-slate-700 text-xs">
                 <span class="text-slate-400 font-bold">হতে</span>
                 <label for="roi-date-to" class="sr-only">শেষ তারিখ</label>
-                <input type="date" id="roi-date-to" name="roi_date_to" aria-label="শেষ তারিখ" value="<?php echo date('Y-m-d'); ?>" onchange="MarketingRoi.reload()" class="rounded-lg border border-orange-200 bg-white p-1 font-bold text-slate-700 text-xs">
+                <input type="date" id="roi-date-to" name="roi_date_to" aria-label="শেষ তারিখ" value="<?= (new DateTimeImmutable('now', new DateTimeZone('Asia/Dhaka')))->format('Y-m-d') ?>" onchange="MarketingRoi.reload()" class="rounded-lg border border-orange-200 bg-white p-1 font-bold text-slate-700 text-xs">
             </div>
 
             <!-- Employee Filter Dropdown -->
@@ -111,11 +111,11 @@ declare(strict_types=1);
                 <span>📈 দৈনিক খরচ বনাম বিক্রি (Daily Trend)</span>
                 <span class="text-[10px] text-slate-400 font-normal">সর্বশেষ ৩১ দিন</span>
             </div>
-            <!-- Mobile Cards (< md) -->
-            <div id="roi-daily-mobile" class="md:hidden space-y-2 max-h-96 overflow-y-auto">
+            <!-- Mobile & Tablet Cards (< lg) -->
+            <div id="roi-daily-mobile" class="lg:hidden space-y-2 max-h-96 overflow-y-auto">
                 <div class="p-4 text-center text-xs text-slate-400 font-bold"><i class="fa-solid fa-spinner fa-spin text-orange-500 mr-1.5"></i>ডেটা লোড হচ্ছে...</div>
             </div>
-            <div class="hidden md:block overflow-x-auto max-h-96 border border-orange-100 rounded-xl">
+            <div class="hidden lg:block overflow-x-auto max-h-96 border border-orange-100 rounded-xl">
                 <table class="min-w-full text-xs text-left">
                     <thead class="bg-orange-50/70 text-orange-900 font-bold border-b border-orange-100 sticky top-0">
                         <tr>
@@ -138,11 +138,11 @@ declare(strict_types=1);
                 <span>📜 স্প্রেডশিট খরচ লেজার (Costing Ledger)</span>
                 <span class="text-[11px] text-slate-500 font-medium">ডলার, রেট ও কর্মীভিত্তিক তালিকা</span>
             </div>
-            <!-- Mobile Cards (< md) -->
-            <div id="roi-spend-mobile" class="md:hidden space-y-2 max-h-96 overflow-y-auto">
+            <!-- Mobile & Tablet Cards (< lg) -->
+            <div id="roi-spend-mobile" class="lg:hidden space-y-2 max-h-96 overflow-y-auto">
                 <div class="p-4 text-center text-xs text-slate-400 font-bold"><i class="fa-solid fa-spinner fa-spin text-orange-500 mr-1.5"></i>অ্যাড খরচ লোড হচ্ছে...</div>
             </div>
-            <div class="hidden md:block overflow-x-auto max-h-96 border border-orange-100 rounded-xl">
+            <div class="hidden lg:block overflow-x-auto max-h-96 border border-orange-100 rounded-xl">
                 <table class="min-w-full text-xs text-left">
                     <thead class="bg-slate-100 text-slate-700 font-bold border-b sticky top-0">
                         <tr>

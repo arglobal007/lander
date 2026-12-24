@@ -10,7 +10,7 @@ declare(strict_types=1);
  */
 ?>
 <!-- Create Coupon Modal -->
-<div x-cloak x-show="createModal" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs">
+<div x-cloak x-show="createModal" class="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs">
     <div @click.away="createModal = false" class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4 border border-stone-100">
         <div class="flex items-center justify-between border-b border-stone-100 pb-3">
             <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
@@ -23,7 +23,7 @@ declare(strict_types=1);
             <input type="hidden" name="action" value="create">
             <div>
                 <label for="couponCode" class="block font-bold text-slate-700 mb-1">কুপন কোড (যেমন: EID50, VIP10)</label>
-                <input type="text" id="couponCode" name="code" required uppercase placeholder="কোড লিখুন" autocomplete="off" aria-label="কুপন কোড" class="w-full uppercase font-mono px-3 py-2 border border-stone-300 rounded-xl text-sm font-bold tracking-wider focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
+                <input type="text" id="couponCode" name="code" required placeholder="কোড লিখুন" autocomplete="off" aria-label="কুপন কোড" class="w-full uppercase font-mono px-3 py-2 border border-stone-300 rounded-xl text-sm font-bold tracking-wider focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
             </div>
             <div class="grid grid-cols-2 gap-2.5">
                 <div>

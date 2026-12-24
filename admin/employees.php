@@ -89,12 +89,12 @@ function lander_format_datetime(?string $val): string {
     return $t ? date('M j, Y g:i A', $t) : $val;
 }
 
-$empLoginUrl = ((isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on') || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https') ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'khajurabazar.store') . '/employee/login.php';
+$empLoginUrl = (function_exists('baby_katha_tenant_base_url') ? baby_katha_tenant_base_url() : (((isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on') || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https') ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'localhost'))) . '/employee/login.php';
 
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<div class="p-4 md:p-6 space-y-6">
+<div class="p-4 md:p-6 pb-20 md:pb-6 max-w-7xl mx-auto space-y-6">
     <!-- Component 1: Performance Table -->
     <?php require_once __DIR__ . '/includes/components/employees/employee_performance_table.php'; ?>
 

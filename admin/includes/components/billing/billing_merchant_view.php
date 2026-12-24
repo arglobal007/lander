@@ -101,7 +101,24 @@ $bSt = $tenantData['billing_status'] ?? 'paid';
         <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
             <i class="fa-solid fa-clock-rotate-left text-slate-600"></i> পেমেন্ট ও ইনভয়েস হিস্ট্রি
         </h3>
-        <div class="overflow-x-auto rounded-xl border border-slate-100">
+        <div class="block lg:hidden space-y-2.5">
+            <?php if (empty($paymentHistory)): ?>
+                <div class="text-center py-6 text-slate-400 text-xs bg-slate-50 rounded-xl border border-slate-100">এখনো কোনো পেমেন্ট রেকর্ড নেই।</div>
+            <?php else: foreach ($paymentHistory as $h): ?>
+                <div class="p-3 rounded-xl border border-slate-200 bg-white space-y-1.5 text-xs">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-mono font-bold text-emerald-600 text-sm">৳<?= number_format((float)$h['amount']) ?></span>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700"><?= htmlspecialchars((string)$h['payment_method']) ?></span>
+                    </div>
+                    <div class="text-[11px] text-slate-500 font-mono">TrxID: <?= htmlspecialchars((string)($h['trx_id'] ?: 'N/A')) ?> • <?= htmlspecialchars((string)$h['paid_at']) ?></div>
+                    <div class="flex items-center justify-between pt-1 border-t border-slate-100">
+                        <span class="text-[10px] text-slate-400">মেয়াদ: <?= htmlspecialchars((string)($h['next_due_date'] ?: 'N/A')) ?></span>
+                        <a href="billing_invoice.php?id=<?= (int)$h['id'] ?>" target="_blank" class="px-2.5 py-1 text-[11px] font-bold text-indigo-700 bg-indigo-50 rounded-lg border border-indigo-200/60"><i class="fa-solid fa-receipt"></i> রিসিট</a>
+                    </div>
+                </div>
+            <?php endforeach; endif; ?>
+        </div>
+        <div id="billingHistoryTableWrap" class="hidden lg:block overflow-x-auto rounded-xl border border-slate-100">
             <table class="w-full text-left text-xs">
                 <thead class="bg-slate-50 text-slate-600 uppercase text-[10px] tracking-wider border-b border-slate-200">
                     <tr>

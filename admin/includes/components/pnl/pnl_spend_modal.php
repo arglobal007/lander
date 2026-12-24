@@ -10,7 +10,7 @@ declare(strict_types=1);
  */
 ?>
 <!-- Add Spend Modal -->
-<div id="spendModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+<div id="spendModal" onclick="if(event.target===this)this.classList.add('hidden')" class="fixed inset-0 z-[9999] hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
   <div class="bg-white rounded-2xl p-5 md:p-6 w-full max-w-md shadow-2xl border border-stone-100">
     <div class="flex justify-between items-center mb-4 border-b border-stone-100 pb-3">
       <div class="flex items-center gap-2">
@@ -84,3 +84,4 @@ declare(strict_types=1);
     </form>
   </div>
 </div>
+<script>document.addEventListener('keydown',function(e){if(e.key==='Escape')document.getElementById('spendModal')?.classList.add('hidden');});</script>

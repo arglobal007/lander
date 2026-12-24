@@ -8,7 +8,7 @@ declare(strict_types=1);
 ?>
 
 <!-- Modal: Add / Edit Knowledge Rule -->
-<div id="modalRuleForm" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 hidden">
+<div id="modalRuleForm" onclick="if(event.target===this)AiBrainDesk.closeRuleModal()" class="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 p-4 hidden">
     <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-4">
         <div class="flex items-center justify-between pb-2 border-b border-slate-100">
             <h4 id="modalRuleTitle" class="font-bold text-slate-900 text-sm flex items-center gap-2"><i class="fa-solid fa-book-medical text-emerald-600"></i> নলেজ রুল তৈরি করুন</h4>
@@ -16,7 +16,7 @@ declare(strict_types=1);
         </div>
         <form id="formRule" onsubmit="AiBrainDesk.saveRuleSubmit(event)" class="space-y-3 text-xs">
             <input type="hidden" id="ruleId" value="0">
-            <div class="grid grid-cols-2 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                     <label for="ruleCategory" class="block font-bold text-slate-700 mb-1">ক্যাটাগরি:</label>
                     <select id="ruleCategory" name="rule_category" aria-label="ক্যাটাগরি" class="w-full p-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white">
@@ -47,7 +47,7 @@ declare(strict_types=1);
 </div>
 
 <!-- Modal: Teach AI (1-Click Unanswered Query Trainer) -->
-<div id="modalTeachForm" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 hidden">
+<div id="modalTeachForm" onclick="if(event.target===this)this.classList.add('hidden')" class="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 p-4 hidden">
     <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-4">
         <div class="flex items-center justify-between pb-2 border-b border-slate-100">
             <h4 class="font-bold text-slate-900 text-sm flex items-center gap-2"><i class="fa-solid fa-graduation-cap text-amber-500"></i> এআই-কে সঠিক উত্তর শিখিয়ে দিন</h4>
@@ -59,7 +59,7 @@ declare(strict_types=1);
                 <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-0.5">কাস্টমারের জিজ্ঞাসা:</span>
                 <p id="teachQuestionDisplay" class="font-bold text-slate-900"></p>
             </div>
-            <div class="grid grid-cols-2 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                     <label for="teachCategory" class="block font-bold text-slate-700 mb-1">ক্যাটাগরি:</label>
                     <select id="teachCategory" name="teach_category" aria-label="ক্যাটাগরি" class="w-full p-2 rounded-xl border border-slate-200 bg-slate-50">
@@ -84,3 +84,4 @@ declare(strict_types=1);
         </form>
     </div>
 </div>
+<script>document.addEventListener('keydown',function(e){if(e.key==='Escape'){['modalRuleForm','modalTeachForm','modalBulkImport'].forEach(id=>document.getElementById(id)?.classList.add('hidden'));}});</script>

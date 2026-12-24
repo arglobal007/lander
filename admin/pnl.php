@@ -84,7 +84,7 @@ $dailyRecords = PnlCohortAuditService::getDailyCohortAudit($pdo, $activeTenantId
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<div class="p-4 md:p-6 space-y-6">
+<div class="p-4 md:p-6 pb-20 md:pb-6 max-w-7xl mx-auto space-y-6">
   <!-- Title & Action Bar Banner: Orange-White Luxury Theme Header -->
   <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 bg-white p-5 md:p-6 rounded-2xl border border-orange-200/80 shadow-xs">
     <div>

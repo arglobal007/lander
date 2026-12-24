@@ -96,7 +96,7 @@ if ($isMaster && $viewTenantId > 1) {
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<div class="max-w-7xl mx-auto px-3 sm:px-6 py-6 space-y-6">
+<div class="max-w-7xl mx-auto px-3 sm:px-6 py-6 pb-20 md:pb-6 space-y-6">
     <?php if ($feedback !== ''): ?>
         <div class="p-3.5 rounded-xl border text-xs font-semibold flex items-center gap-2 <?= $feedbackType === 'success' ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700' : 'bg-rose-500/10 border-rose-500/30 text-rose-700' ?>">
             <i class="fa-solid <?= $feedbackType === 'success' ? 'fa-circle-check text-emerald-600' : 'fa-circle-exclamation text-rose-600' ?>"></i>

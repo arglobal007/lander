@@ -136,7 +136,7 @@ if ($targetId > 0) {
         }
     }
 
-    $isOwnerOrSuper = in_array(strtolower((string)($admin['role'] ?? '')), ['super_admin', 'owner', 'admin'], true) || (int)($admin['tenant_id'] ?? 1) === 1;
+    $isOwnerOrSuper = (int)($admin['tenant_id'] ?? 1) === 1 && in_array(strtolower((string)($admin['role'] ?? '')), ['super_admin', 'owner'], true);
     if ($isOwnerOrSuper) {
         $stmt = $pdo->prepare('SELECT e.id, e.name, e.email, e.phone, e.avatar, e.role_id, e.tenant_id, e.is_active, e.is_partner, e.profit_share_pct, e.pathao_store_id, e.branch_id, er.role_key, er.role_name FROM employees e LEFT JOIN employee_roles er ON er.id = e.role_id WHERE e.id = :id LIMIT 1');
         $stmt->execute(['id' => $targetId]);
@@ -205,7 +205,7 @@ if (count($activeEmployees) === 1) {
 </head>
 <body class="bg-slate-100 min-h-screen text-slate-800 flex flex-col justify-between">
     <div class="max-w-4xl mx-auto w-full px-4 py-10">
-        <div class="flex items-center justify-between mb-8 pb-4 border-b border-slate-200">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-8 pb-4 border-b border-slate-200">
             <div>
                 <a href="employees.php" class="text-xs font-bold text-orange-600 hover:text-orange-700 flex items-center gap-1.5 mb-1 transition">
                     <i class="fa-solid fa-arrow-left"></i> ব্যাক টু এমপ্লয়িজ তালিকা
@@ -216,7 +216,7 @@ if (count($activeEmployees) === 1) {
                 </h1>
                 <p class="text-xs sm:text-sm text-slate-500 mt-1">পাসওয়ার্ড ছাড়াই যেকোনো এমপ্লয়ির ড্যাশবোর্ডে ১০০% পাওয়ার নিয়ে সুইচ করুন</p>
             </div>
-            <a href="index.php" class="px-3.5 py-2 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl text-xs font-bold text-slate-700 shadow-sm transition">
+            <a href="index.php" class="px-3.5 py-2 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl text-xs font-bold text-slate-700 shadow-sm transition whitespace-nowrap shrink-0 self-start sm:self-auto">
                 <i class="fa-solid fa-house"></i> অ্যাডমিন হোম
             </a>
         </div>
@@ -265,7 +265,7 @@ if (count($activeEmployees) === 1) {
         </div>
     </div>
     <footer class="py-4 text-center text-xs text-slate-400 border-t border-slate-200 bg-white">
-        khajurabazar.store &bull; Enterprise FAANG Impersonation System &bull; Secure Superuser Session
+        <?= htmlspecialchars($_SERVER['HTTP_HOST'] ?? 'Platform') ?> &bull; Enterprise FAANG Impersonation System &bull; Secure Superuser Session
     </footer>
 </body>
 </html>

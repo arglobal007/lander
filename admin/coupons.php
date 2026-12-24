@@ -59,11 +59,11 @@ foreach ($coupons as $c) {
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<div class="p-4 md:p-6 space-y-6 max-w-7xl mx-auto" x-data="{ createModal: false, copiedCode: null, copyCode(code) {
+<div class="p-4 md:p-6 pb-20 md:pb-6 space-y-6 max-w-7xl mx-auto" x-data="{ createModal: false, copiedCode: null, copyCode(code) {
     navigator.clipboard.writeText(code);
     this.copiedCode = code;
     setTimeout(() => { this.copiedCode = null; }, 2000);
-}}">
+}}" @keydown.escape.window="createModal = false">
     <!-- Header Banner -->
     <div class="bg-white p-5 md:p-6 rounded-2xl border border-orange-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4 text-slate-900">
         <div>

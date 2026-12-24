@@ -2,6 +2,8 @@
 require_once __DIR__ . '/../system/bootstrap.php';
 
 baby_katha_require_admin();
+require_once __DIR__ . '/includes/services/admin_role_guard_service.php';
+baby_katha_require_owner();
 
 $logOptions = [
     'app' => [
@@ -25,7 +27,7 @@ $logLines = baby_katha_read_log_tail($activeLog['path'], 400);
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<div class="p-6 space-y-6">
+<div class="p-4 md:p-6 pb-20 md:pb-6 max-w-7xl mx-auto space-y-6">
     <header class="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
         <div>
             <p class="uppercase text-xs font-semibold tracking-widest text-slate-500">Diagnostics</p>
@@ -40,7 +42,7 @@ require_once __DIR__ . '/includes/header.php';
                     <?php echo htmlspecialchars($info['label']); ?>
                 </a>
             <?php endforeach; ?>
-            <a href="<?php echo htmlspecialchars(rtrim(BASE_URL, '/') . '/logs/' . basename($activeLog['path'])); ?>"
+            <a href="<?php echo htmlspecialchars('../logs/' . basename($activeLog['path']), ENT_QUOTES); ?>"
                target="_blank"
                rel="noopener"
                class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 whitespace-nowrap">
@@ -51,10 +53,10 @@ require_once __DIR__ . '/includes/header.php';
     </header>
 
     <section class="rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <header class="flex items-center justify-between border-b border-slate-100 px-5 py-3">
+        <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 px-5 py-3">
             <div>
                 <p class="text-sm font-semibold text-slate-800"><?php echo htmlspecialchars($activeLog['label']); ?></p>
-                <p class="text-xs text-slate-500"><?php echo htmlspecialchars($activeLog['path']); ?></p>
+                <p class="text-xs text-slate-500 font-mono"><?php echo htmlspecialchars(basename($activeLog['path'])); ?></p>
             </div>
             <span class="text-xs font-medium text-slate-500">Showing latest <?php echo count($logLines); ?> lines</span>
         </header>

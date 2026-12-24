@@ -9,7 +9,7 @@ declare(strict_types=1);
  */
 ?>
 <!-- Modal Add Supplier -->
-<div id="modalAddSupplier" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 hidden">
+<div id="modalAddSupplier" onclick="if(event.target===this)this.classList.add('hidden')" class="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 p-4 hidden">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
         <div class="flex justify-between items-center">
             <h3 class="text-sm font-bold text-slate-800">নতুন সাপ্লায়ার যোগ করুন</h3>
@@ -29,3 +29,4 @@ declare(strict_types=1);
         </form>
     </div>
 </div>
+<script>document.addEventListener('keydown',function(e){if(e.key==='Escape')document.getElementById('modalAddSupplier')?.classList.add('hidden');});</script>

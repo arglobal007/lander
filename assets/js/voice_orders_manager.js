@@ -45,11 +45,40 @@ const VoiceOrdersManager = {
 
     renderOrders(list) {
         const tbody = document.getElementById('voiceTableBody');
-        if (!tbody) return;
+        const mob = document.getElementById('voiceMobileCards');
+        if (!tbody && !mob) return;
         if (!list || list.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="6" class="p-8 text-center text-slate-400">কোনো ভয়েস অর্ডার পাওয়া যায়নি।</td></tr>';
+            if (tbody) tbody.innerHTML = '<tr><td colspan="6" class="p-8 text-center text-slate-400">কোনো ভয়েস অর্ডার পাওয়া যায়নি।</td></tr>';
+            if (mob) mob.innerHTML = '<div class="p-6 text-center text-slate-400 text-xs">কোনো ভয়েস অর্ডার পাওয়া যায়নি।</div>';
             return;
         }
+        if (mob) {
+            mob.innerHTML = list.map(item => {
+                const statusConfig = {
+                    pending: { label: '⏳ অপেক্ষমান', bg: 'bg-amber-100 text-amber-800' },
+                    converted: { label: '✅ রূপান্তরিত', bg: 'bg-emerald-100 text-emerald-800' },
+                    rejected: { label: '❌ বাতিল', bg: 'bg-rose-100 text-rose-800' }
+                };
+                const cfg = statusConfig[item.status] || statusConfig.pending;
+                return `<div class="p-3.5 rounded-xl border border-slate-200 bg-white space-y-2.5 text-xs">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0"><strong class="text-slate-900 block truncate">${this.escape(item.customer_name || 'ভয়েস গ্রাহক')}</strong><span class="text-slate-500 font-mono text-[11px]">${this.escape(item.customer_phone || 'ফোন নেই')}</span></div>
+                        <span class="px-2 py-0.5 rounded-full font-bold text-[10px] shrink-0 ${cfg.bg}">${cfg.label}</span>
+                    </div>
+                    <audio controls class="h-8 w-full rounded-lg bg-slate-100" src="../${this.escape(item.audio_url)}"></audio>
+                    <div class="p-2 rounded-lg bg-slate-50 border border-slate-200 text-slate-700 italic">"${this.escape(item.transcript_text || 'কোনো ট্রান্সক্রিপ্ট নেই')}"</div>
+                    <div class="flex items-center justify-between gap-2 pt-1">
+                        ${item.wa_url !== '#' ? `<a href="${item.wa_url}" target="_blank" class="px-2.5 py-1.5 bg-emerald-500 text-white font-bold rounded-lg text-[11px] flex items-center gap-1"><i class="fa-brands fa-whatsapp"></i> রিপ্লাই</a>` : '<span></span>'}
+                        <select onchange="VoiceOrdersManager.updateStatus(${item.id}, this.value)" class="p-1.5 rounded-lg border border-slate-200 text-[11px] font-bold bg-white text-slate-700">
+                            <option value="" disabled selected>স্ট্যাটাস...</option>
+                            <option value="converted">✅ রূপান্তরিত</option>
+                            <option value="rejected">❌ বাতিল</option>
+                        </select>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+        if (!tbody) return;
 
         tbody.innerHTML = list.map(item => {
             const statusConfig = {

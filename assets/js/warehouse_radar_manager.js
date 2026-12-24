@@ -67,8 +67,8 @@ const WarehouseRadarManager = (function () {
         currentTier = tier;
         document.querySelectorAll('.filter-tab-btn').forEach(btn => {
             btn.className = (btn.getAttribute('data-tier') === tier)
-                ? 'filter-tab-btn px-3 py-1.5 rounded-xl font-bold bg-amber-500 text-white shadow-xs transition'
-                : 'filter-tab-btn px-3 py-1.5 rounded-xl font-bold bg-white text-slate-600 hover:text-slate-900 border border-stone-200 transition';
+                ? 'filter-tab-btn px-3 py-1.5 rounded-lg font-bold bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow-xs transition whitespace-nowrap shrink-0 cursor-pointer'
+                : 'filter-tab-btn px-3 py-1.5 rounded-lg font-bold bg-stone-100 text-slate-700 hover:bg-stone-200 transition whitespace-nowrap shrink-0 cursor-pointer';
         });
         renderFiltered();
     }
@@ -205,7 +205,7 @@ const WarehouseRadarManager = (function () {
 
     function toast(msg, type = 'info') {
         const d = document.createElement('div'), bg = type === 'success' ? 'bg-emerald-900 border-emerald-500' : (type === 'error' ? 'bg-rose-900 border-rose-500' : 'bg-slate-900 border-slate-700');
-        d.className = `fixed bottom-5 right-5 z-50 text-white px-4 py-3 rounded-2xl shadow-2xl border text-xs font-bold transition duration-300 ${bg}`;
+        d.className = `fixed bottom-20 md:bottom-5 right-5 z-[10000] text-white px-4 py-3 rounded-2xl shadow-2xl border text-xs font-bold transition duration-300 ${bg}`;
         d.textContent = msg; document.body.appendChild(d);
         setTimeout(() => { d.style.opacity = '0'; setTimeout(() => d.remove(), 400); }, 3000);
     }
