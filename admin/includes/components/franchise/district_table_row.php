@@ -19,6 +19,9 @@ $retRate = (float)($d['return_rate_pct'] ?? 0.0);
             <span class="w-2 h-2 rounded-full shrink-0 <?= $isFrozen ? 'bg-rose-500' : ($hasPartner ? 'bg-emerald-500' : 'bg-slate-300') ?>" title="<?= $isFrozen ? 'স্থগিত/ফ্রিজ' : ($hasPartner ? 'সক্রিয় পার্টনার' : 'খালি') ?>"></span>
             <div>
                 <span class="font-extrabold text-slate-900 block text-[11px]"><?= htmlspecialchars((string)$d['district_name']) ?></span>
+                <?php if (!empty($d['branch_name']) && trim((string)$d['branch_name']) !== trim((string)$d['district_name'])): ?>
+                    <span class="text-[10px] font-bold text-indigo-700 block truncate max-w-[150px]" title="<?= htmlspecialchars((string)$d['branch_name']) ?>"><?= htmlspecialchars((string)$d['branch_name']) ?></span>
+                <?php endif; ?>
                 <div class="flex items-center gap-1 flex-wrap">
                     <span class="text-[9.5px] text-slate-400 font-bold"><?= htmlspecialchars((string)$d['division']) ?></span>
                     <?php if (!empty($d['pathao_store_id'])): ?>

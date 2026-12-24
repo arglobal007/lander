@@ -9,6 +9,12 @@
     <h3 class="text-base font-black text-slate-900 mb-4 flex items-center gap-2">
         <i class="fa-solid fa-receipt text-rose-600"></i> ব্যয় অডিট ও ফ্রড অ্যালার্ট ডেস্ক (Expense Anti-Fraud Radar)
     </h3>
+    <?php if (empty($expenseAudit)): ?>
+        <div class="p-8 text-center text-slate-400 text-xs font-semibold bg-slate-50 rounded-2xl border border-slate-100">
+            <i class="fa-solid fa-circle-check text-emerald-500 text-xl mb-2 block"></i>
+            এই মাসে কোনো সন্দেহজনক বা অডিটযোগ্য ব্যয় পাওয়া যায়নি।
+        </div>
+    <?php else: ?>
     <div class="overflow-x-auto">
         <table class="w-full text-left text-xs">
             <thead>
@@ -46,4 +52,5 @@
             </tbody>
         </table>
     </div>
+    <?php endif; ?>
 </div>

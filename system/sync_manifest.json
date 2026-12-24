@@ -134,5 +134,7 @@
   "admin/includes/components/courier/courier_hub_manual_entry_panel.php",
   "admin/includes/components/courier/courier_hub_diagnostics_modal.php",
   "assets/js/courier_hub.js",
-  "assets/js/modules/courier_hub_breakdown.js"
+  "assets/js/modules/courier_hub_breakdown.js",
+  "admin/includes/components/franchise/district_mobile_card.php",
+  "admin/includes/components/franchise/expense_audit_table.php"
 ]

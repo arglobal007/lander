@@ -25,13 +25,14 @@ $tenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_cu
 require_once __DIR__ . '/includes/services/franchise_action_handler.php';
 $flash = FranchiseActionHandler::handle($pdo, $tenantId);
 
-// Date Range Handling
+// Date Range Handling (Asia/Dhaka +06:00 parity)
+$dhakaNow = new DateTimeImmutable('now', new DateTimeZone('Asia/Dhaka'));
 $range = (string)($_GET['range'] ?? 'this_month');
-$startDate = date('Y-m-01');
-$endDate   = date('Y-m-d');
-if ($range === 'today') { $startDate = date('Y-m-d'); $endDate = $startDate; }
-elseif ($range === 'yesterday') { $startDate = date('Y-m-d', strtotime('-1 day')); $endDate = $startDate; }
-elseif ($range === 'last_7_days') { $startDate = date('Y-m-d', strtotime('-7 days')); }
+$startDate = $dhakaNow->format('Y-m-01');
+$endDate   = $dhakaNow->format('Y-m-d');
+if ($range === 'today') { $startDate = $endDate; }
+elseif ($range === 'yesterday') { $startDate = $dhakaNow->modify('-1 day')->format('Y-m-d'); $endDate = $startDate; }
+elseif ($range === 'last_7_days') { $startDate = $dhakaNow->modify('-7 days')->format('Y-m-d'); }
 
 $activeTab = (string)($_GET['tab'] ?? 'grid');
 $selectedDivision = trim((string)($_GET['division'] ?? 'all'));
@@ -212,32 +213,13 @@ require_once __DIR__ . '/includes/header.php';
             </form>
         </div>
 
-        <!-- 64 District Panopticon Table / Mobile Cards -->
-        <div class="md:hidden space-y-2.5">
+        <!-- 64 District Panopticon Table / Mobile & Tablet Cards -->
+        <div class="lg:hidden grid grid-cols-1 md:grid-cols-2 gap-3">
             <?php foreach ($filteredDistricts as $d): ?>
-                <div class="bg-white p-3.5 rounded-2xl border border-orange-200/80 shadow-sm space-y-2 text-xs">
-                    <div class="flex items-start justify-between gap-2">
-                        <div>
-                            <div class="font-black text-slate-900 text-sm"><?= htmlspecialchars((string)$d['branch_name']) ?></div>
-                            <div class="text-[11px] text-slate-500"><?= htmlspecialchars((string)($d['district_name'] ?? '')) ?> • পার্টনার: <span class="font-bold text-orange-700"><?= htmlspecialchars((string)($d['partner_name'] ?: 'আনঅ্যাসাইন্ড')) ?></span></div>
-                        </div>
-                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-50 text-orange-700 border border-orange-200 shrink-0"><?= (int)($d['staff_count'] ?? 0) ?> স্টাফ</span>
-                    </div>
-                    <div class="grid grid-cols-3 gap-1.5 pt-1.5 border-t border-orange-100 font-mono text-[11px]">
-                        <div><span class="text-[10px] font-sans text-slate-400 block">ডেলি/রিটার্ন</span><span class="font-bold text-emerald-700">✓<?= (int)($d['delivered_count'] ?? 0) ?></span> / <span class="text-rose-600">↩<?= (int)($d['returned_count'] ?? 0) ?></span></div>
-                        <div class="text-center"><span class="text-[10px] font-sans text-slate-400 block">কালেকশন</span><span class="font-bold text-slate-900">৳<?= number_format((float)($d['delivered_revenue'] ?? 0)) ?></span></div>
-                        <div class="text-right"><span class="text-[10px] font-sans text-slate-400 block">ব্যয়</span><span class="font-bold text-orange-600">৳<?= number_format((float)($d['ad_spend_bdt'] ?? 0)) ?></span></div>
-                    </div>
-                    <?php if (!empty($d['id'])): ?>
-                    <div class="flex items-center gap-1.5 pt-1">
-                        <a href="branch_audit.php?branch_id=<?= (int)$d['id'] ?>" class="flex-1 text-center px-2 py-1.5 rounded-lg bg-orange-50 text-orange-700 border border-orange-200 font-bold text-[11px]">অডিট</a>
-                        <button type="button" onclick="openAdSpendModal(<?= (int)$d['id'] ?>, '<?= htmlspecialchars((string)$d['branch_name'], ENT_QUOTES) ?>')" class="flex-1 px-2 py-1.5 rounded-lg bg-orange-600 text-white font-bold text-[11px] cursor-pointer">+ অ্যাড</button>
-                    </div>
-                    <?php endif; ?>
-                </div>
+                <?php require __DIR__ . '/includes/components/franchise/district_mobile_card.php'; ?>
             <?php endforeach; ?>
         </div>
-        <div class="hidden md:block bg-white rounded-2xl border border-orange-200/70 shadow-sm overflow-hidden">
+        <div class="hidden lg:block bg-white rounded-2xl border border-orange-200/70 shadow-sm overflow-hidden">
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs">
                     <thead>
