@@ -232,7 +232,7 @@ $isExchangeOrder = !empty($ord['is_exchange']) || stripos($itemTarget, 'exchange
     <div class="pathao-handover-dock">
         <div class="handover-left">
             <span class="order-hash-tag">#<?= $ordNum ?></span>
-            <span class="handover-sub">পাথাও হ্যান্ডওভার</span>
+            <span class="handover-sub">পাঠাও হ্যান্ডওভার</span>
         </div>
         <div class="handover-right">
             <span class="verified-badge">✓ ফোন যাচাইকৃত</span>

@@ -124,7 +124,7 @@ if (!empty($_GET['mark']) && $_GET['mark'] === '1' && empty($_GET['demo']) && !e
     if (!empty($bIds)) $pdo->prepare("UPDATE orders SET label_printed_at = NOW() WHERE id IN (" . implode(',', array_fill(0, count($bIds), '?')) . ")")->execute($bIds);
 }
 $layoutTitle = match($layout) { '15' => '১৫-পিস কাটিং স্টিকার শিট (৩×৫)', '16' => '১৬-পিস কাটিং স্টিকার শিট (৪×৪)', '24' => '২৪-পিস কাটিং স্টিকার শিট (৩×৮)', 'table' => 'A4 ডিসপ্যাচ ও প্যাকিং চেকলিস্ট', default => '১২-পিস কাটিং স্টিকার শিট (৩×৪)' };
-$layoutSub = match($layout) { '15' => 'প্রতি পেজে ১৫টি স্টিকার (কাগজ সাশ্রয়ী ৩x৫ গ্রিড) ও বারকোড/QR স্ক্যানার।', '16' => 'প্রতি পেজে ১৬টি স্টিকার (৪ কলাম গ্রিড) ও বারকোড/QR স্ক্যানার।', '24' => 'প্রতি পেজে ২৪টি স্টিকার (সুপার সাশ্রয়ী ৩x৮ গ্রিড) ও স্পষ্ট কাটিং গাইডলাইন।', 'table' => 'মাল প্যাকিং চেকলিস্ট, পণ্যের তালিকা ও বারকোড গান স্ক্যানিং উপযোগী টেবিল।', default => 'প্রতি পেজে হুবহু ১২টি স্টিকার (৩x৪ গ্রিড) ও স্পষ্ট ড্যাশ কাটিং গাইডলাইন।' };
+$layoutSub = match($layout) { '15' => 'প্রতি পেজে ১৫টি স্টিকার (কাগজ সাশ্রয়ী ৩x৫ গ্রিড) ও স্পষ্ট কাটিং গাইডলাইন।', '16' => 'প্রতি পেজে ১৬টি স্টিকার (৪ কলাম গ্রিড) ও বারকোড/QR স্ক্যানার।', '24' => 'প্রতি পেজে ২৪টি স্টিকার (সুপার সাশ্রয়ী ৩x৮ গ্রিড) ও স্পষ্ট কাটিং গাইডলাইন।', 'table' => 'মাল প্যাকিং চেকলিস্ট, পণ্যের তালিকা ও বারকোড গান স্ক্যানিং উপযোগী টেবিল।', default => 'প্রতি পেজে হুবহু ১২টি স্টিকার (৩x৪ গ্রিড) ও স্পষ্ট ড্যাশ কাটিং গাইডলাইন।' };
 $buildLayoutUrl = static fn(string $l): string => 'print_stickers.php?' . http_build_query(array_merge($_GET, ['layout' => $l]));
 $chunks = array_chunk($orders, $perPage);
 ?>
@@ -154,26 +154,26 @@ $chunks = array_chunk($orders, $perPage);
         <div class="flex items-center gap-3">
             <a href="courier_hub.php" class="px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-xs font-bold transition flex items-center gap-1.5 border border-slate-700/80 shadow-xs active:scale-95"><i class="fa-solid fa-arrow-left text-slate-400"></i> <span class="hidden sm:inline">কুরিয়ার হাব</span></a>
             <div>
-                <h1 class="text-xs sm:text-sm font-extrabold flex items-center gap-2">
-                    <span class="tracking-tight">🖨️ <?= $layoutTitle ?></span>
-                    <span class="px-2 py-0.5 rounded-full bg-orange-500/15 border border-orange-500/30 text-orange-400 text-[10.5px] font-black"><i class="fa-solid fa-boxes-packing mr-1"></i><?= count($orders) ?> টি</span>
-                    <span class="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-slate-300 text-[10.5px] font-mono font-bold"><?= count($chunks) ?> শিট</span>
+                <h1 class="text-xs sm:text-sm font-extrabold flex flex-wrap items-center gap-1.5 sm:gap-2">
+                    <span class="tracking-tight whitespace-nowrap">🖨️ <?= $layoutTitle ?></span>
+                    <span class="px-2 py-0.5 rounded-full bg-orange-500/15 border border-orange-500/30 text-orange-400 text-[10.5px] font-black whitespace-nowrap"><i class="fa-solid fa-boxes-packing mr-1"></i><?= count($orders) ?> টি</span>
+                    <span class="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-slate-300 text-[10.5px] font-mono font-bold whitespace-nowrap"><?= count($chunks) ?> শিট</span>
                     <?php if (!empty($_GET['demo'])): ?>
-                        <a href="print_stickers.php?layout=<?= htmlspecialchars($layout) ?>" class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 hover:bg-amber-500 hover:text-black text-[10.5px] font-bold transition flex items-center gap-1" title="লাইভ পার্সেল দেখতে ক্লিক করুন"><i class="fa-solid fa-flask"></i> <span>ডেমো শিট (লাইভে যান)</span></a>
+                        <a href="print_stickers.php?layout=<?= htmlspecialchars($layout) ?>" class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 hover:bg-amber-500 hover:text-black text-[10.5px] font-bold transition flex items-center gap-1 whitespace-nowrap" title="লাইভ পার্সেল দেখতে ক্লিক করুন"><i class="fa-solid fa-flask"></i> <span>ডেমো শিট (লাইভে যান)</span></a>
                     <?php else: ?>
-                        <a href="print_stickers.php?layout=<?= htmlspecialchars($layout) ?>&limit=24&demo=1" class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500 hover:text-black text-[10.5px] font-bold transition flex items-center gap-1" title="টেস্ট ডেমো শিট দেখতে ক্লিক করুন"><i class="fa-solid fa-vial"></i> <span>টেস্ট ডেমো দেখুন</span></a>
+                        <a href="print_stickers.php?layout=<?= htmlspecialchars($layout) ?>&limit=24&demo=1" class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500 hover:text-black text-[10.5px] font-bold transition flex items-center gap-1 whitespace-nowrap" title="টেস্ট ডেমো শিট দেখতে ক্লিক করুন"><i class="fa-solid fa-vial"></i> <span>টেস্ট ডেমো দেখুন</span></a>
                     <?php endif; ?>
                 </h1>
                 <p class="text-[10px] text-slate-400 hidden md:block"><?= $layoutSub ?> • <span class="text-emerald-400 font-bold">মার্জিন: ডিফল্ট/None</span> • <span class="text-sky-400 font-bold">স্কেল: ১০০%</span></p>
             </div>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-            <div class="flex items-center gap-1 bg-slate-950/80 p-1 rounded-xl border border-slate-800 shadow-inner">
-                <a href="<?= htmlspecialchars($buildLayoutUrl('24')) ?>" class="px-2.5 py-1 rounded-lg text-xs font-bold transition <?= $layout === '24' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-300 hover:text-white' ?>">২৪-পিস (ডিফল্ট)</a>
-                <a href="<?= htmlspecialchars($buildLayoutUrl('16')) ?>" class="px-2.5 py-1 rounded-lg text-xs font-bold transition <?= $layout === '16' ? 'bg-orange-600 text-white shadow-xs' : 'text-slate-300 hover:text-white' ?>">১৬-পিস</a>
-                <a href="<?= htmlspecialchars($buildLayoutUrl('12')) ?>" class="px-2.5 py-1 rounded-lg text-xs font-bold transition <?= $layout === '12' ? 'bg-orange-600 text-white shadow-xs' : 'text-slate-300 hover:text-white' ?>">১২-পিস</a>
-                <a href="<?= htmlspecialchars($buildLayoutUrl('15')) ?>" class="px-2.5 py-1 rounded-lg text-xs font-bold transition <?= $layout === '15' ? 'bg-orange-600 text-white shadow-xs' : 'text-slate-300 hover:text-white' ?>">১৫-পিস</a>
-                <a href="<?= htmlspecialchars($buildLayoutUrl('table')) ?>" class="px-2.5 py-1 rounded-lg text-xs font-bold transition <?= $layout === 'table' ? 'bg-teal-600 text-white shadow-xs' : 'text-slate-300 hover:text-white' ?>"><i class="fa-solid fa-table-list mr-1"></i> চেকলিস্ট</a>
+        <div class="flex flex-wrap items-center gap-2 max-w-full">
+            <div class="flex flex-wrap items-center gap-1 bg-slate-950/80 p-1 rounded-xl border border-slate-800 shadow-inner max-w-full">
+                <a href="<?= htmlspecialchars($buildLayoutUrl('24')) ?>" class="px-2.5 py-1 rounded-lg text-xs font-bold transition whitespace-nowrap <?= $layout === '24' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-300 hover:text-white' ?>">২৪-পিস (ডিফল্ট)</a>
+                <a href="<?= htmlspecialchars($buildLayoutUrl('16')) ?>" class="px-2.5 py-1 rounded-lg text-xs font-bold transition whitespace-nowrap <?= $layout === '16' ? 'bg-orange-600 text-white shadow-xs' : 'text-slate-300 hover:text-white' ?>">১৬-পিস</a>
+                <a href="<?= htmlspecialchars($buildLayoutUrl('12')) ?>" class="px-2.5 py-1 rounded-lg text-xs font-bold transition whitespace-nowrap <?= $layout === '12' ? 'bg-orange-600 text-white shadow-xs' : 'text-slate-300 hover:text-white' ?>">১২-পিস</a>
+                <a href="<?= htmlspecialchars($buildLayoutUrl('15')) ?>" class="px-2.5 py-1 rounded-lg text-xs font-bold transition whitespace-nowrap <?= $layout === '15' ? 'bg-orange-600 text-white shadow-xs' : 'text-slate-300 hover:text-white' ?>">১৫-পিস</a>
+                <a href="<?= htmlspecialchars($buildLayoutUrl('table')) ?>" class="px-2.5 py-1 rounded-lg text-xs font-bold transition whitespace-nowrap <?= $layout === 'table' ? 'bg-teal-600 text-white shadow-xs' : 'text-slate-300 hover:text-white' ?>"><i class="fa-solid fa-table-list mr-1"></i> চেকলিস্ট</a>
             </div>
             <button type="button" onclick="exportCurrentStickersCsv()" class="px-3 py-1.5 rounded-xl bg-emerald-700/90 hover:bg-emerald-600 text-white text-xs font-black transition flex items-center gap-1.5 border border-emerald-500/40 shadow-xs active:scale-95" title="প্যাকারের জন্য এক্সেল/CSV ডাটাশিট ফাইল ডাউনলোড করুন">
                 <i class="fa-solid fa-file-csv"></i> <span>ডাটাশিট ফাইল</span>
@@ -197,7 +197,9 @@ $chunks = array_chunk($orders, $perPage);
             <p class="text-xs text-slate-500">কুরিয়ার হাবে যান এবং অর্ডার সিলেক্ট করে প্রিন্ট দিন।</p>
             <a href="courier_hub.php" class="inline-block px-4 py-2 bg-orange-600 text-white rounded-xl text-xs font-bold">কুরিয়ার হাবে ফিরে যান</a>
         </div>
-    <?php else: foreach ($chunks as $pageIndex => $pageOrders): ?>
+    <?php else: ?>
+    <div class="sheets-viewport-wrap w-full overflow-x-auto px-2 sm:px-4">
+    <?php foreach ($chunks as $pageIndex => $pageOrders): ?>
     <div class="sheet">
         <?php if ($layout === 'table'): ?>
             <div class="flex items-center justify-between pb-2 mb-2 border-b-2 border-slate-800">
@@ -240,7 +242,7 @@ $chunks = array_chunk($orders, $perPage);
                         </td>
                         <td>
                             <div class="font-bold text-slate-900"><?= htmlspecialchars((string)$ord['customer_name']) ?></div>
-                            <div class="text-[9px] text-slate-600 line-clamp-1"><?= htmlspecialchars((string)$ord['shipping_address']) ?></div>
+                            <div class="text-[9px] text-slate-600 leading-tight"><?= htmlspecialchars((string)$ord['shipping_address']) ?></div>
                         </td>
                         <td class="font-mono font-bold text-slate-900"><?= htmlspecialchars((string)$ord['customer_phone']) ?></td>
                         <td class="font-medium text-[9.5px]">
@@ -272,7 +274,9 @@ $chunks = array_chunk($orders, $perPage);
         <?php endif; ?>
     </div>
     <?php if ($pageIndex < count($chunks) - 1): ?><div class="html2pdf__page-break"></div><?php endif; ?>
-    <?php endforeach; endif; ?>
+    <?php endforeach; ?>
+    </div>
+    <?php endif; ?>
 
     <script>
         window.stickerOrdersData = <?= json_encode(array_map(fn($o) => [

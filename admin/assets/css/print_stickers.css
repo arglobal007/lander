@@ -36,6 +36,11 @@ body {
     break-inside: avoid !important;
 }
 @media screen {
+    .sheets-viewport-wrap {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
     .sheet { 
         width: 210mm; min-height: 297mm; max-height: 297mm; height: 297mm;
         margin: 20px auto; background: #ffffff; 
@@ -43,6 +48,9 @@ body {
         padding: 4.5mm 3.5mm; box-sizing: border-box; 
         overflow: hidden; border-radius: 6px;
     }
+}
+@media print {
+    .sheets-viewport-wrap { overflow: visible !important; padding: 0 !important; }
 }
 @media print {
     html, body {
@@ -140,12 +148,13 @@ body {
     padding: 1.5px 5px; border-radius: 3px; line-height: 1.1;
 }
 .shop-brand-pathao {
-    font-size: 11px; font-weight: 900; color: #0f172a; text-transform: uppercase;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    font-size: 9.5px; font-weight: 900; color: #0f172a; text-transform: uppercase;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.02em;
 }
 .pathao-phone-pill {
-    font-size: 13.5px !important; color: #047857 !important;
+    font-size: 11.5px !important; color: #047857 !important;
     background: #ecfdf5 !important; border: 1.2px solid #6ee7b7 !important;
+    padding: 1px 4px !important;
 }
 
 /* Recipient Info Box */
@@ -212,17 +221,17 @@ body {
 .pathao-handover-dock {
     display: flex; align-items: center; justify-content: space-between;
     background: #f1f5f9; border: 1.2px solid #cbd5e1; border-radius: 4px;
-    padding: 1.5mm 2.5mm; margin-top: auto;
+    padding: 1.2mm 2mm; margin-top: auto; gap: 3px;
 }
-.handover-left { display: flex; align-items: center; gap: 4px; }
+.handover-left { display: flex; align-items: center; gap: 3px; min-width: 0; }
 .order-hash-tag {
-    font-size: 10.5px; font-weight: 900; color: #0f172a;
-    background: #ffffff; border: 1px solid #94a3b8; padding: 1px 4.5px; border-radius: 3px;
+    font-size: 9.5px; font-weight: 900; color: #0f172a; white-space: nowrap; flex-shrink: 0;
+    background: #ffffff; border: 1px solid #94a3b8; padding: 1px 4px; border-radius: 3px;
 }
-.handover-sub { font-size: 8px; font-weight: 800; color: #64748b; text-transform: uppercase; }
+.handover-sub { font-size: 7.5px; font-weight: 800; color: #64748b; text-transform: uppercase; white-space: nowrap; }
 .verified-badge {
-    font-size: 9px; font-weight: 900; color: #047857;
-    background: #dcfce7; border: 1px solid #86efac; padding: 1px 5px; border-radius: 3px;
+    font-size: 8px; font-weight: 900; color: #047857; white-space: nowrap; flex-shrink: 0;
+    background: #dcfce7; border: 1px solid #86efac; padding: 1px 4.5px; border-radius: 3px;
 }
 
 /* Layout 16 (4x4 = 16 stickers) */
@@ -248,7 +257,11 @@ body {
     display: grid; grid-template-columns: repeat(3, 1fr);
     grid-template-rows: repeat(5, 52.5mm); gap: 4mm 4.5mm; width: 100%; height: 100%;
 }
-.grid-15 .sticker-card { height: 52.5mm; }
+.grid-15 .sticker-card { height: 52.5mm; padding: 1.8mm 2.5mm; }
+.grid-15 .product-spec-box { padding: 1.2mm 1.8mm; margin: 1mm 0; gap: 1.5px; }
+.grid-15 .product-title-line { font-size: 13.5px; line-height: 1.15; }
+.grid-15 .size-badge-pill { font-size: 11px; padding: 1px 5px; }
+.grid-15 .cod-price-line { font-size: 14.5px; }
 
 /* Manifest Checklist Table Mode */
 .manifest-table { width: 100%; border-collapse: collapse; font-size: 10px; }
