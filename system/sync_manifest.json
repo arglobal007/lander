@@ -230,5 +230,8 @@
   "admin/system_logs.php",
   "admin/includes/components/sidebar.php",
   "admin/includes/components/sidebar_nav_renderer.php",
-  "admin/includes/components/sidebar_mobile_drawer.php"
+  "admin/includes/components/sidebar_mobile_drawer.php",
+  "admin/includes/header.php",
+  "employee/includes/components/dashboard_header_nav.php",
+  "marketing/includes/header.php"
 ]
