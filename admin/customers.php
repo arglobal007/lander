@@ -127,7 +127,7 @@ require_once __DIR__ . '/includes/header.php';
             <a href="?segment=at_risk" class="px-3 py-1.5 text-xs font-bold rounded-lg whitespace-nowrap <?= $segmentFilter === 'at_risk' ? 'bg-rose-600 text-white shadow-xs' : 'bg-rose-50 text-rose-800 hover:bg-rose-100' ?>"><i class="fa-solid fa-triangle-exclamation text-[10px] mr-1"></i> ঝুঁকিতে (<?= $t['segments']['at_risk'] ?>)</a>
             <a href="?segment=inactive" class="px-3 py-1.5 text-xs font-bold rounded-lg whitespace-nowrap <?= $segmentFilter === 'inactive' ? 'bg-orange-600 text-white shadow-xs' : 'bg-stone-100 text-slate-600 hover:bg-stone-200' ?>"><i class="fa-solid fa-bed text-[10px] mr-1"></i> নিষ্ক্রিয় (<?= $t['segments']['inactive'] ?>)</a>
         </div>
-        <form method="GET" class="flex items-center gap-2 w-full xl:w-auto xl:max-w-[280px] shrink-0" role="search">
+        <form method="GET" class="flex items-center gap-2 shrink-0" role="search">
             <input type="hidden" name="segment" value="<?= htmlspecialchars($segmentFilter) ?>">
             <div class="relative flex-1 min-w-0">
                 <label for="customerSearchInput" class="sr-only">নাম বা মোবাইল নম্বর খুঁজুন</label>
