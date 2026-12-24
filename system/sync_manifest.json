@@ -227,5 +227,8 @@
   "admin/webhook_radar.php",
   "admin/assets/js/webhook_radar.js",
   "admin/trash.php",
-  "admin/system_logs.php"
+  "admin/system_logs.php",
+  "admin/includes/components/sidebar.php",
+  "admin/includes/components/sidebar_nav_renderer.php",
+  "admin/includes/components/sidebar_mobile_drawer.php"
 ]
