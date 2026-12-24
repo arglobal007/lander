@@ -3,7 +3,7 @@
  * Modular Subsystem: Keeps inbox_copilot.js strictly under 300 lines (Global Rule 3).
  */
 
-const InboxKnowledgeDesk = {
+var InboxKnowledgeDesk = {
     currentKbFilter: 'all',
 
     openModal() {

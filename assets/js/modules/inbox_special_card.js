@@ -2,7 +2,7 @@
  * Omnichannel Inbox Special Card Renderer
  * FAANG Modular Architecture - Safe Buffer 60-90 Lines
  */
-const InboxSpecialCard = {
+var InboxSpecialCard = {
     render(meta, esc) {
         if (!meta) return '';
         const escapeHtml = esc || (s => String(s || ''));

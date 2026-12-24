@@ -233,5 +233,11 @@
   "admin/includes/components/sidebar_mobile_drawer.php",
   "admin/includes/header.php",
   "employee/includes/components/dashboard_header_nav.php",
-  "marketing/includes/header.php"
+  "marketing/includes/header.php",
+  "assets/js/inbox_checkout.js",
+  "assets/js/inbox_knowledge_desk.js",
+  "assets/js/inbox_multimodal.js",
+  "assets/js/inbox_whatsapp.js",
+  "assets/js/modules/inbox_desk_actions.js",
+  "assets/js/modules/inbox_special_card.js"
 ]

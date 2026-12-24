@@ -5,7 +5,7 @@
  * Strict Line Limit: < 200 lines
  */
 
-const InboxMultimodal = {
+var InboxMultimodal = {
     isProcessing: false,
 
     async simulateVoiceNote() {

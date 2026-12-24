@@ -5,7 +5,7 @@
  * Strict Line Limit: < 220 lines
  */
 
-const InboxCheckout = {
+var InboxCheckout = {
     currentProduct: null,
     deliveryCharge: 70,
     quantity: 1,

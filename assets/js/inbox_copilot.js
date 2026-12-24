@@ -5,7 +5,7 @@
  * @version 3.346.0
  */
 
-const InboxCopilot = {
+var InboxCopilot = {
     activeSidebarTab: 'dossier',
 
     switchSidebarTab(tab) {

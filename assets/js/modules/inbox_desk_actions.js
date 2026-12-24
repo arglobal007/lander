@@ -2,7 +2,7 @@
  * Omnichannel Inbox Desk Actions & Sync Module
  * FAANG Modular Architecture - Safe Buffer 40-70 Lines
  */
-const InboxDeskActions = {
+var InboxDeskActions = {
     openSnoozeModal() {
         document.getElementById('modalSnooze')?.classList.remove('hidden');
     },

@@ -4,7 +4,7 @@
  * Strict Line Limit: < 150 lines (Global Rule 3).
  */
 
-const InboxWhatsApp = {
+var InboxWhatsApp = {
     openModal() {
         const modal = document.getElementById('modalWhatsAppSettings');
         if (!modal) return;
@@ -66,7 +66,7 @@ const InboxWhatsApp = {
 
     async copyWebhookUrl() {
         const urlEl = document.getElementById('waWebhookUrlDisplay');
-        const text = urlEl ? urlEl.textContent.trim() : 'https://khajurabazar.store/webhook_whatsapp.php';
+        const text = urlEl ? urlEl.textContent.trim() : `${window.location.origin}/webhook_whatsapp.php`;
         try {
             await navigator.clipboard.writeText(text);
             alert('Webhook URL ক্লিপবোর্ডে কপি করা হয়েছে!\n' + text);

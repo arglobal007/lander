@@ -3,7 +3,7 @@
  * Lightweight UI templates for Triage List, Message Stream & Customer 360 Dossier
  * FAANG Modular Architecture: Strictly < 240 lines (Rule 3 compliant)
  */
-const InboxUI = {
+var InboxUI = {
     escapeHtml(str) {
         if (!str) return '';
         return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'})[m]);
