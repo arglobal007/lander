@@ -125,10 +125,17 @@ var InboxDesk = {
         if (window.innerWidth < 1024) {
             const inChatPane = (view === 'chat' || view === 'dossier');
             document.documentElement.setAttribute('data-inbox-chat', inChatPane ? 'true' : 'false');
-            if (wsEl) wsEl.style.height = inChatPane ? 'calc(100vh - 82px)' : 'calc(100vh - 150px)';
+            if (wsEl) {
+                if (window.innerWidth >= 768) {
+                    wsEl.style.height = inChatPane ? 'calc(100vh - 125px)' : 'calc(100vh - 175px)';
+                } else {
+                    wsEl.style.height = inChatPane ? 'calc(100vh - 82px)' : 'calc(100vh - 150px)';
+                }
+            }
             window.scrollTo({ top: 0, behavior: 'instant' });
         } else {
             document.documentElement.removeAttribute('data-inbox-chat');
+            if (wsEl) wsEl.style.height = '';
         }
         if (view === 'chat') {
             const stream = document.getElementById('inboxMessageStream');
