@@ -50,6 +50,8 @@
   "admin/comments_hub.php",
   "admin/crm_pipeline.php",
   "admin/district_franchise_hub.php",
+  "admin/edit_landing_page.php",
+  "admin/includes/components/landing_editor/editor_form_view.php",
   "admin/error_radar.php",
   "admin/inbox.php",
   "admin/whatsapp_hub.php",

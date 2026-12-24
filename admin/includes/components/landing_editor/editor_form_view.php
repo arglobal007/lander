@@ -21,18 +21,20 @@
     <input type="hidden" name="editor_mode" id="editor-mode-input" value="code">
     <input type="hidden" name="page_structure_json" id="page-structure-json" value="<?= htmlspecialchars($pageStructureJson ?? '') ?>">
 
-    <div class="bg-white p-6 rounded-xl shadow-md space-y-6">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="bg-white p-4 sm:p-6 rounded-xl shadow-md space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
             <div class="min-w-0">
                 <div class="flex items-center justify-between gap-1 flex-wrap">
                     <label for="filename" class="block text-sm font-medium text-gray-700">File Name (স্লাগ / ফাইলের নাম)</label>
-                    <span class="text-[11px] bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full font-medium">✏️ এডিটযোগ্য</span>
+                    <span class="text-[11px] bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full font-medium whitespace-nowrap">✏️ এডিটযোগ্য</span>
                 </div>
                 <div class="mt-1 flex items-center gap-1.5 min-w-0">
                     <input type="text" name="filename" id="filename" value="<?= htmlspecialchars($fileName) ?>" placeholder="e.g., baby-pillow-offer.php" class="block flex-1 min-w-0 rounded-lg border border-gray-300 px-2.5 py-2 text-sm shadow-sm focus:ring-indigo-500 focus:border-indigo-500 font-mono" required>
+                    <?php if ($mode === 'edit'): ?>
                     <button type="button" id="quick-rename-btn" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition active:scale-95 cursor-pointer whitespace-nowrap" title="সরাসরি নাম পরিবর্তন ও সেভ">
                         <i class="fa-solid fa-bolt"></i> <span>রিনেম ও সেভ</span>
                     </button>
+                    <?php endif; ?>
                 </div>
                 <input type="hidden" name="original_filename" id="original_filename" value="<?= htmlspecialchars($fileName) ?>">
                 <div class="mt-1.5 flex flex-col gap-0.5 text-xs">
@@ -90,12 +92,12 @@
                 <?= $mode === 'edit' ? 'All changes saved' : 'Not saved yet' ?>
             </span>
         </div>
-        <div class="flex items-center justify-end gap-3">
-            <button type="button" id="live-phone-preview-btn" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-lg shadow-md transition flex items-center gap-2">
+        <div class="flex flex-wrap items-center justify-end gap-2.5">
+            <button type="button" id="live-phone-preview-btn" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-lg shadow-md transition flex items-center gap-2 whitespace-nowrap text-xs sm:text-sm cursor-pointer">
                 <i class="fa-solid fa-mobile-screen-button"></i> <span>Live Phone Preview</span>
             </button>
-            <button type="button" onclick="window.location.href='landing_pages.php'" class="bg-gray-200 text-gray-700 font-semibold px-4 py-2 rounded-lg">Close</button>
-            <button type="submit" id="save-page-btn" class="bg-indigo-600 text-white font-semibold px-4 py-2 rounded-lg shadow-md hover:bg-indigo-700 transition disabled:opacity-70 disabled:cursor-not-allowed">
+            <button type="button" onclick="window.location.href='landing_pages.php'" class="bg-gray-200 text-gray-700 font-semibold px-4 py-2 rounded-lg whitespace-nowrap text-xs sm:text-sm cursor-pointer">Close</button>
+            <button type="submit" id="save-page-btn" class="bg-indigo-600 text-white font-semibold px-4 py-2 rounded-lg shadow-md hover:bg-indigo-700 transition disabled:opacity-70 disabled:cursor-not-allowed whitespace-nowrap text-xs sm:text-sm cursor-pointer">
                 Save Page
             </button>
         </div>
