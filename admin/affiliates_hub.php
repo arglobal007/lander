@@ -19,8 +19,8 @@ AffiliatePartnerService::ensureSchema($pdo);
     <!-- Header Banner -->
     <div class="bg-white border border-orange-200 rounded-3xl p-6 text-slate-900 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 mb-2">
-                <span class="px-3 py-1 rounded-full text-xs font-black bg-purple-50 text-purple-700 border border-purple-200 flex items-center gap-1.5">
+            <div class="flex flex-wrap items-center gap-2 mb-2">
+                <span class="px-3 py-1 rounded-full text-xs font-black bg-purple-50 text-purple-700 border border-purple-200 inline-flex items-center gap-1.5 whitespace-nowrap">
                     <i class="fa-solid fa-users-viewfinder text-purple-600"></i> INFLUENCER & AFFILIATE DESK
                 </span>
                 <span class="text-xs text-slate-500">• পার্টনার্স ও কমিশন কমান্ড সেন্টার</span>
@@ -31,11 +31,11 @@ AffiliatePartnerService::ensureSchema($pdo);
             </h1>
             <p class="text-xs text-slate-500 mt-1">রেফারেল লিংক ও কুপন কোডের মাধ্যমে সেলস বৃদ্ধি করুন এবং বিকাশ/নগদে অটোমেটেড কমিশন পেআউট ট্র্যাক করুন।</p>
         </div>
-        <div class="flex flex-wrap items-center gap-3">
-            <button type="button" onclick="AffiliatesManager.openAddModal()" class="px-4 py-2.5 bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 text-white font-black rounded-2xl text-xs shadow-md transition active:scale-95 flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-3 shrink-0">
+            <button type="button" onclick="AffiliatesManager.openAddModal()" class="px-4 py-2.5 bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 text-white font-black rounded-2xl text-xs shadow-md transition active:scale-95 flex items-center gap-2 whitespace-nowrap cursor-pointer">
                 <i class="fa-solid fa-user-plus"></i> <span>+ নতুন পার্টনার যুক্ত করুন</span>
             </button>
-            <a href="../marketing/affiliates.php" target="_blank" class="px-4 py-2.5 bg-orange-50 hover:bg-orange-100 text-orange-800 border border-orange-200 rounded-2xl text-xs font-bold transition flex items-center gap-1.5">
+            <a href="../marketing/affiliates.php" target="_blank" class="px-4 py-2.5 bg-orange-50 hover:bg-orange-100 text-orange-800 border border-orange-200 rounded-2xl text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap">
                 <i class="fa-solid fa-chart-line text-orange-600"></i> <span>মার্কেটিং পোর্টাল</span>
             </a>
         </div>

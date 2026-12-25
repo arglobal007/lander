@@ -5,11 +5,13 @@
  * @version 3.397.0
  */
 
-const AffiliatesManager = (function () {
+var AffiliatesManager = (function () {
     'use strict';
     let allPartners = [], currentFilter = 'all', searchQuery = '';
 
     async function init() {
+        currentFilter = 'all';
+        searchQuery = '';
         await Promise.all([loadMetrics(), loadPartners()]);
         const s = document.getElementById('affiliateSearchInput');
         if (s) s.addEventListener('input', e => { searchQuery = e.target.value.toLowerCase().trim(); renderFiltered(); });
@@ -218,6 +220,10 @@ const AffiliatesManager = (function () {
 
     function esc(s) { return String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m])); }
 
-    document.addEventListener('DOMContentLoaded', init);
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
     return { init, setFilter, openAddModal, openEditModal, handleSavePartner, toggleStatus, openPayoutModal, handlePayoutSubmit, viewCommissions, copyLink };
 })();
