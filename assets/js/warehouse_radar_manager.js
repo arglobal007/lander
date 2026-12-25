@@ -6,15 +6,21 @@
  * @version 3.391.0
  */
 
-const WarehouseRadarManager = (function () {
+var WarehouseRadarManager = (function () {
     'use strict';
     let allItems = [], allWarehouses = [], currentTier = 'all', searchQuery = '';
     const $ = id => document.getElementById(id);
     const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m]));
 
     async function init() {
+        searchQuery = '';
+        currentTier = new URLSearchParams(window.location.search).get('tier') || 'all';
         await Promise.all([loadMetrics(), loadWarehouses(), loadRadar()]);
-        $('radarSearchInput')?.addEventListener('input', e => { searchQuery = e.target.value.toLowerCase().trim(); renderFiltered(); });
+        const inp = $('radarSearchInput');
+        if (inp && !inp.dataset.radarBound) {
+            inp.dataset.radarBound = '1';
+            inp.addEventListener('input', e => { searchQuery = e.target.value.toLowerCase().trim(); renderFiltered(); });
+        }
     }
 
     async function loadMetrics() {
@@ -210,6 +216,7 @@ const WarehouseRadarManager = (function () {
         setTimeout(() => { d.style.opacity = '0'; setTimeout(() => d.remove(), 400); }, 3000);
     }
 
-    document.addEventListener('DOMContentLoaded', init);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
     return { init, setTier, openWarehouseModal, handleSaveWarehouse, openTransferModal, handleTransferSubmit, openTransfersDrawer, completeTransfer };
 })();

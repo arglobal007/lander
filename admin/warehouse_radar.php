@@ -32,11 +32,11 @@ WarehouseInventoryService::ensureSchema($pdo);
             </h1>
             <p class="text-xs md:text-sm text-slate-500 mt-0.5">গোডাউনভিত্তিক স্টক ডিস্ট্রিবিউশন, আন্তঃশাখা ট্রান্সফার এবং বিক্রির গতি অনুযায়ী আগাম রিঅর্ডার পূর্বাভাস।</p>
         </div>
-        <div class="flex items-center gap-2.5 flex-wrap">
-            <button type="button" onclick="WarehouseRadarManager.openWarehouseModal()" class="px-4 py-2.5 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-bold rounded-xl text-xs shadow-md transition active:scale-95 flex items-center gap-2 cursor-pointer">
+        <div class="flex items-center gap-2.5 flex-wrap shrink-0">
+            <button type="button" onclick="WarehouseRadarManager.openWarehouseModal()" class="px-4 py-2.5 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-bold rounded-xl text-xs shadow-md transition active:scale-95 flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0">
                 <i class="fa-solid fa-plus-circle"></i> <span>+ নতুন গোডাউন হাব</span>
             </button>
-            <button type="button" onclick="WarehouseRadarManager.openTransfersDrawer()" class="px-3.5 py-2.5 bg-orange-50 hover:bg-orange-100 border border-orange-200 text-orange-800 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+            <button type="button" onclick="WarehouseRadarManager.openTransfersDrawer()" class="px-3.5 py-2.5 bg-orange-50 hover:bg-orange-100 border border-orange-200 text-orange-800 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0">
                 <i class="fa-solid fa-truck-ramp-box text-orange-600"></i> <span>ট্রান্সফার লেজার</span>
             </button>
         </div>
@@ -44,33 +44,33 @@ WarehouseInventoryService::ensureSchema($pdo);
 
     <!-- 4 FAANG KPI Cards -->
     <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
-        <div class="p-3.5 sm:p-4 bg-white rounded-2xl border border-stone-200 shadow-sm border-l-4 border-l-blue-500 min-w-0">
+        <div class="p-3.5 sm:p-4 bg-white rounded-2xl border border-stone-200 shadow-sm border-l-4 border-l-blue-500 min-w-0 overflow-hidden">
             <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1">ওয়্যারহাউস ও ডিপো হাব</span>
-            <strong id="kpiTotalWarehouses" class="text-base sm:text-lg font-black text-slate-900 whitespace-nowrap">0 টি হাব</strong>
+            <strong id="kpiTotalWarehouses" class="block text-base sm:text-lg font-black text-slate-900 truncate tabular-nums">0 টি হাব</strong>
         </div>
-        <div class="p-3.5 sm:p-4 bg-white rounded-2xl border border-stone-200 shadow-sm border-l-4 border-l-rose-500 min-w-0">
+        <div class="p-3.5 sm:p-4 bg-white rounded-2xl border border-stone-200 shadow-sm border-l-4 border-l-rose-500 min-w-0 overflow-hidden">
             <span class="text-[10px] sm:text-[11px] font-bold text-rose-700 uppercase tracking-wider block mb-1">সংকটজনক লো-স্টক SKU</span>
-            <strong id="kpiCriticalSkus" class="text-base sm:text-lg font-black text-rose-800 whitespace-nowrap">0 টি SKU</strong>
+            <strong id="kpiCriticalSkus" class="block text-base sm:text-lg font-black text-rose-800 truncate tabular-nums">0 টি SKU</strong>
         </div>
-        <div class="p-3.5 sm:p-4 bg-white rounded-2xl border border-stone-200 shadow-sm border-l-4 border-l-amber-500 min-w-0">
+        <div class="p-3.5 sm:p-4 bg-white rounded-2xl border border-stone-200 shadow-sm border-l-4 border-l-amber-500 min-w-0 overflow-hidden">
             <span class="text-[10px] sm:text-[11px] font-bold text-amber-700 uppercase tracking-wider block mb-1">ট্রানজিট ট্রান্সফার</span>
-            <strong id="kpiInTransitCount" class="text-base sm:text-lg font-black text-amber-800 whitespace-nowrap">0 টি চালান</strong>
+            <strong id="kpiInTransitCount" class="block text-base sm:text-lg font-black text-amber-800 truncate tabular-nums">0 টি চালান</strong>
         </div>
-        <div class="p-3.5 sm:p-4 bg-white rounded-2xl border border-stone-200 shadow-sm border-l-4 border-l-emerald-500 min-w-0">
+        <div class="p-3.5 sm:p-4 bg-white rounded-2xl border border-stone-200 shadow-sm border-l-4 border-l-emerald-500 min-w-0 overflow-hidden">
             <span class="text-[10px] sm:text-[11px] font-bold text-emerald-700 uppercase tracking-wider block mb-1">গোডাউন ইনভেস্টমেন্ট</span>
-            <strong id="kpiStockValuation" class="text-base sm:text-lg font-black text-emerald-800 whitespace-nowrap">৳0</strong>
+            <strong id="kpiStockValuation" class="block text-sm sm:text-base xl:text-lg font-black text-emerald-800 truncate tabular-nums">৳0</strong>
         </div>
     </div>
 
     <!-- Filter & Search Toolbar -->
-    <div class="bg-white rounded-2xl border border-stone-200 p-3.5 sm:p-4 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div class="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
+    <div class="bg-white rounded-2xl border border-stone-200 p-3.5 sm:p-4 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-1.5 pb-1 lg:pb-0 text-xs">
             <button onclick="WarehouseRadarManager.setTier('all')" data-tier="all" class="filter-tab-btn px-3 py-1.5 rounded-lg font-bold bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow-xs transition whitespace-nowrap shrink-0 cursor-pointer">সবগুলো</button>
             <button onclick="WarehouseRadarManager.setTier('critical')" data-tier="critical" class="filter-tab-btn px-3 py-1.5 rounded-lg font-bold bg-stone-100 text-slate-700 hover:bg-stone-200 transition whitespace-nowrap shrink-0 cursor-pointer">🚨 সংকটজনক (< ৩ দিন)</button>
             <button onclick="WarehouseRadarManager.setTier('warning')" data-tier="warning" class="filter-tab-btn px-3 py-1.5 rounded-lg font-bold bg-stone-100 text-slate-700 hover:bg-stone-200 transition whitespace-nowrap shrink-0 cursor-pointer">⚠️ সীমিত (< ৭ দিন)</button>
             <button onclick="WarehouseRadarManager.setTier('healthy')" data-tier="healthy" class="filter-tab-btn px-3 py-1.5 rounded-lg font-bold bg-stone-100 text-slate-700 hover:bg-stone-200 transition whitespace-nowrap shrink-0 cursor-pointer">✓ পর্যাপ্ত স্টক</button>
         </div>
-        <div class="relative w-full md:w-72" role="search">
+        <div class="relative w-full lg:w-64 shrink-0" role="search">
             <label for="radarSearchInput" class="sr-only">প্রোডাক্ট বা SKU খুঁজুন</label>
             <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-stone-400 text-xs" aria-hidden="true"></i>
             <input type="text" id="radarSearchInput" name="radar_search" autocomplete="off" aria-label="প্রোডাক্ট বা SKU খুঁজুন" placeholder="প্রোডাক্ট বা SKU খুঁজুন..." class="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-stone-300 bg-stone-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-200 focus:border-amber-500 font-medium">
