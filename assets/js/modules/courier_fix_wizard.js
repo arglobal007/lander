@@ -5,8 +5,8 @@
  * Strictly < 200 lines (FAANG Rule 3).
  */
 
-let fixWizardProblemIndices = [];
-let currentWizardCursor = 0;
+var fixWizardProblemIndices = window.fixWizardProblemIndices || [];
+var currentWizardCursor = window.currentWizardCursor || 0;
 
 function findPhoneCandidates(rawText, currentPhone) {
     if (!rawText) return [];

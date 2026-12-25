@@ -4,7 +4,7 @@
  * Strictly < 220 lines (FAANG Rule 3).
  */
 
-let aiSmartParseTimer = null, dupCheckTimer = null;
+var aiSmartParseTimer = null, dupCheckTimer = null;
 
 var escapeHtml = window.escapeHtml = window.escapeHtml || (str => (window.CourierAiRadar?.escapeHtml || ((s) => (s || '').toString().replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')))(str));
 window.setRadarBadge = window.setRadarBadge || ((id, active, activeHtml, defHtml, isMono = false) => window.CourierAiRadar?.setRadarBadge?.(id, active, activeHtml, defHtml, isMono));
@@ -151,7 +151,7 @@ function normalizePhone(val) {
     return num;
 }
 
-const onSinglePhoneInput = val => checkPhoneDuplicates(normalizePhone(val));
+var onSinglePhoneInput = val => checkPhoneDuplicates(normalizePhone(val));
 
 function validateSinglePhone() {
     const el = document.getElementById('custPhone');
@@ -160,7 +160,7 @@ function validateSinglePhone() {
     checkPhoneDuplicates(el.value);
 }
 
-const checkPhoneDuplicates = phone => window.CourierAiRadar?.checkPhoneDuplicates?.(phone);
+var checkPhoneDuplicates = phone => window.CourierAiRadar?.checkPhoneDuplicates?.(phone);
 
 async function submitSingleOrder(pushToCourier = true) {
     const form = document.getElementById('singleParcelForm');
@@ -228,7 +228,7 @@ async function submitSingleOrder(pushToCourier = true) {
     finally { if (activeBtn) { activeBtn.disabled = false; activeBtn.innerHTML = origHtml; } }
 }
 
-const handleSingleSubmit = e => { e.preventDefault(); submitSingleOrder(true); };
+var handleSingleSubmit = e => { e.preventDefault(); submitSingleOrder(true); };
 
 function resetSingleForm() {
     window._detectedEmployeeName = ''; window._detectedProductName = '';
@@ -265,13 +265,16 @@ function onSingleBranchChange(branchId) {
     if (pStoreSel && storeId) pStoreSel.value = storeId;
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+function initSmartInputAutoParse() {
     const input = document.getElementById('smartInputText');
-    if (input) {
+    if (input && !input._smartParseBound) {
+        input._smartParseBound = true;
         input.addEventListener('input', (e) => {
             clearTimeout(aiSmartParseTimer);
             const val = e.target.value.trim();
             if (val) aiSmartParseTimer = setTimeout(() => triggerSmartParse(val), 200);
         });
     }
-});
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initSmartInputAutoParse);
+else initSmartInputAutoParse();

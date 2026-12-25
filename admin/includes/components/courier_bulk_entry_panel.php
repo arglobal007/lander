@@ -10,7 +10,7 @@ declare(strict_types=1);
 <!-- TAB 2: MEGA BULK PARCEL ENTRY DESK -->
 <div id="panelBulkEntry" class="hidden space-y-6 pb-20 sm:pb-0">
     <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-        <div class="p-4 sm:p-5 border-b border-gray-100 bg-gray-50/50 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+        <div class="p-4 sm:p-5 border-b border-gray-100 bg-gray-50/50 flex flex-col gap-3">
             <div>
                 <h3 class="text-base font-bold text-gray-900 flex items-center gap-2">
                     <i class="fa-solid fa-layer-group text-blue-600"></i> মেগা বাল্ক পার্সেল পার্সিং ও বুকিং ডেস্ক
@@ -18,7 +18,7 @@ declare(strict_types=1);
                 <p class="text-xs text-gray-500">হোয়াটসঅ্যাপ, মেসেঞ্জার বা এক্সেল থেকে ৫০-১০০টি অর্ডার একসাথে পেস্ট করুন।</p>
             </div>
             <!-- Bulk Provider & Branch Selectors -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 xl:flex xl:flex-wrap items-stretch xl:items-center gap-2 w-full xl:w-auto">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 items-center gap-2 w-full">
                 <?php
                 require_once dirname(__DIR__, 3) . '/includes/services/branch_service.php';
                 $availableBranches = BranchService::getAllBranches(baby_katha_db(), $entryTenantId);

@@ -4,7 +4,7 @@
  */
 window._pathaoZonesCache = window._pathaoZonesCache || {};
 
-const CourierLocationMatcher = {
+var CourierLocationMatcher = {
     async fetchPathaoZones(cityId) {
         if (window._pathaoZonesCache[cityId]) {
             return window._pathaoZonesCache[cityId];

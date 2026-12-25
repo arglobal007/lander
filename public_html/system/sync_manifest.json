@@ -280,5 +280,7 @@
   "admin/assets/js/admin_instant_nav.js",
   "assets/js/mobile_native_ux.js",
   "assets/js/courier_hub_helpers.js",
-  "assets/js/modules/courier_hub_quick_filters.js"
+  "assets/js/modules/courier_hub_quick_filters.js",
+  "assets/js/modules/courier_fix_wizard.js",
+  "assets/js/modules/courier_location_matcher.js"
 ]

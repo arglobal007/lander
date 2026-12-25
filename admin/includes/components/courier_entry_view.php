@@ -62,10 +62,12 @@ $defaultProvider = $isEntryPathaoOnly ? 'pathao' : ((!empty($entryCourierSetting
 
 <?php if ($defaultProvider === 'pathao'): ?>
 <script>
-document.addEventListener('DOMContentLoaded', () => {
-    if (typeof onProviderChange === 'function') {
-        onProviderChange('pathao');
-    }
-});
+(function() {
+    var initProvider = function() {
+        if (typeof onProviderChange === 'function') onProviderChange('pathao');
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initProvider);
+    else initProvider();
+})();
 </script>
 <?php endif; ?>
