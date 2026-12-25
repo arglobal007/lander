@@ -12,8 +12,8 @@ declare(strict_types=1);
 <!-- Add / Edit Product Modal -->
 <div id="productModal" class="fixed inset-0 z-[9999] hidden items-center justify-center p-3 sm:p-4">
     <div class="modal-backdrop-close fixed inset-0 bg-gray-900/60 backdrop-blur-xs"></div>
-    <div class="relative w-full max-w-3xl max-h-[90vh] flex flex-col rounded-2xl bg-white shadow-2xl overflow-hidden">
-        <div class="flex items-start justify-between px-4 sm:px-6 pt-4 sm:pt-5 pb-3 border-b border-gray-100 shrink-0 bg-white">
+    <div class="relative w-full max-w-3xl max-h-[94vh] flex flex-col rounded-2xl bg-white shadow-2xl overflow-hidden">
+        <div class="flex items-start justify-between px-4 sm:px-6 pt-3.5 sm:pt-4 pb-2.5 border-b border-gray-100 shrink-0 bg-white">
             <div>
                 <h2 id="productModalTitle" class="text-lg sm:text-xl font-semibold text-gray-900">Add New Product</h2>
                 <p class="text-xs sm:text-sm text-gray-500">Upload product details, pricing, and availability.</p>
@@ -25,7 +25,7 @@ declare(strict_types=1);
         </div>
 
         <form id="productForm" method="POST" enctype="multipart/form-data" class="flex-1 min-h-0 flex flex-col overflow-hidden">
-            <div class="flex-1 overflow-y-auto px-4 sm:px-6 py-4 space-y-4">
+            <div class="flex-1 overflow-y-auto px-4 sm:px-6 py-3 space-y-3">
             <?= baby_katha_csrf_field() ?>
             <input type="hidden" name="action" id="productAction" value="create_product">
             <input type="hidden" name="product_id" id="productId" value="">

@@ -6,10 +6,13 @@
  * @version 3.389.0
  */
 
-document.addEventListener('DOMContentLoaded', () => {
+function initAdminProducts() {
     'use strict';
     const $ = id => document.getElementById(id);
-    const productModal = $('productModal'), productForm = $('productForm'), productActionField = $('productAction');
+    const productModal = $('productModal');
+    if (!productModal || productModal.dataset.productsBound) return;
+    productModal.dataset.productsBound = '1';
+    const productForm = $('productForm'), productActionField = $('productAction');
     const productIdField = $('productId'), existingImageField = $('existingImage'), productModalTitle = $('productModalTitle');
     const productImageInput = $('productImage'), productImagePreview = $('productImagePreview'), productImagePreviewWrapper = $('productImagePreviewWrapper');
     const productSizesInput = $('productSizes'), addProductBtn = $('addProductBtn'), deleteModal = $('deleteModal');
@@ -108,7 +111,15 @@ document.addEventListener('DOMContentLoaded', () => {
     [productModal, deleteModal].forEach(m => m?.addEventListener('click', e => {
         if (e.target === m || e.target.classList.contains('modal-backdrop-close')) closeModal(m);
     }));
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(productModal); closeModal(deleteModal); } });
+    if (!window.__adminProductsEscapeBound) {
+        window.__adminProductsEscapeBound = true;
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') {
+                closeModal(document.getElementById('productModal'));
+                closeModal(document.getElementById('deleteModal'));
+            }
+        });
+    }
 
     const filterProducts = () => {
         const q = ($('productSearchInput')?.value || '').trim().toLowerCase();
@@ -159,20 +170,25 @@ document.addEventListener('DOMContentLoaded', () => {
     attachSubmitSpinner(productForm, 'Saving...');
     attachSubmitSpinner(deleteProductForm, 'Deleting...');
 
-    document.addEventListener('click', (e) => {
-        const btn = e.target.closest('.copy-product-btn');
-        if (btn && btn.dataset.copy) {
-            e.preventDefault();
-            e.stopPropagation();
-            if (typeof window.copyToClipboard === 'function') {
-                window.copyToClipboard(btn.dataset.copy, btn, e);
-            } else if (navigator.clipboard?.writeText) {
-                navigator.clipboard.writeText(btn.dataset.copy).then(() => {
-                    const orig = btn.innerHTML;
-                    btn.innerHTML = '<i class="fa-solid fa-check text-emerald-600"></i> <span>কপি হয়েছে!</span>';
-                    setTimeout(() => { btn.innerHTML = orig; }, 1600);
-                });
+    if (!window.__adminProductsCopyBound) {
+        window.__adminProductsCopyBound = true;
+        document.addEventListener('click', (e) => {
+            const btn = e.target.closest('.copy-product-btn');
+            if (btn && btn.dataset.copy) {
+                e.preventDefault();
+                e.stopPropagation();
+                if (typeof window.copyToClipboard === 'function') {
+                    window.copyToClipboard(btn.dataset.copy, btn, e);
+                } else if (navigator.clipboard?.writeText) {
+                    navigator.clipboard.writeText(btn.dataset.copy).then(() => {
+                        const orig = btn.innerHTML;
+                        btn.innerHTML = '<i class="fa-solid fa-check text-emerald-600"></i> <span>কপি হয়েছে!</span>';
+                        setTimeout(() => { btn.innerHTML = orig; }, 1600);
+                    });
+                }
             }
-        }
-    });
-});
+        });
+    }
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initAdminProducts);
+else initAdminProducts();
