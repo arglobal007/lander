@@ -65,14 +65,14 @@ declare(strict_types=1);
                     <span id="dossier_wholesale_range" class="text-[10px] font-bold text-emerald-800 bg-white px-2 py-0.5 rounded border border-emerald-200">পাইকারি: ৳৬৫–৳৮৫</span>
                 </div>
                 <div class="w-full overflow-x-auto bg-white rounded-lg border border-emerald-100">
-                    <table class="w-full min-w-[380px] text-left text-[11px]">
+                    <table class="w-full text-left text-[10px] sm:text-[11px]">
                         <thead class="bg-slate-50 text-slate-500 font-semibold border-b border-slate-100">
                             <tr>
-                                <th class="p-2">অফার / কম্বো</th>
-                                <th class="p-2 text-right">বিক্রয়মূল্য</th>
-                                <th class="p-2 text-right">পাইকারি খরচ</th>
-                                <th class="p-2 text-right">অ্যাড CPA</th>
-                                <th class="p-2 text-right text-emerald-700">নিট লাভ</th>
+                                <th class="px-1.5 sm:px-2 py-2">অফার / কম্বো</th>
+                                <th class="px-1.5 sm:px-2 py-2 text-right">বিক্রয়মূল্য</th>
+                                <th class="px-1.5 sm:px-2 py-2 text-right">পাইকারি</th>
+                                <th class="px-1.5 sm:px-2 py-2 text-right">CPA</th>
+                                <th class="px-1.5 sm:px-2 py-2 text-right text-emerald-700">নিট লাভ</th>
                             </tr>
                         </thead>
                         <tbody id="dossier_bundle_rows" class="divide-y divide-slate-100 font-medium">

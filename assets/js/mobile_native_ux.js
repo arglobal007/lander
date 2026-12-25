@@ -65,7 +65,7 @@
     const updateScrollBtn = function () {
       const y = window.scrollY || document.documentElement.scrollTop || 0;
       const inMobileInboxChat = !!(document.querySelector('#fb-inbox-workspace[data-mobile-view="chat"], #fb-inbox-workspace[data-mobile-view="profile"], #emp-inbox-workspace[data-mobile-view="chat"], #emp-inbox-workspace[data-mobile-view="profile"]') && window.innerWidth < 768);
-      const overlayOpen = inMobileInboxChat || !!document.querySelector('#adminOrderEditModal:not(.hidden), #orderEntryChoiceModal:not(.hidden), #fraudCheckModal:not(.hidden), #exportOrdersModal:not(.hidden), #modalPitch:not(.hidden), #productModal:not(.hidden), #employeeModal:not(.hidden), #deleteModal:not(.hidden), #orderDetailDrawer:not(.translate-x-full), #sidebar.translate-x-0, #empSidebar.translate-x-0, #partnerSidebar.translate-x-0');
+      const overlayOpen = inMobileInboxChat || !!document.querySelector('#adminOrderEditModal:not(.hidden), #orderEntryChoiceModal:not(.hidden), #fraudCheckModal:not(.hidden), #exportOrdersModal:not(.hidden), #modalPitch:not(.hidden), #productModal:not(.hidden), #employeeModal:not(.hidden), #deleteModal:not(.hidden), #researchDossierModal:not(.hidden), #sourcingModal:not(.hidden), #aiCopyModal:not(.hidden), #saveResearchModal:not(.hidden), #orderDetailDrawer:not(.translate-x-full), #sidebar.translate-x-0, #empSidebar.translate-x-0, #partnerSidebar.translate-x-0');
       clearTimeout(hideIdleTimer);
       if (y > 320 && !overlayOpen) {
         scrollBtn.style.opacity = '1';

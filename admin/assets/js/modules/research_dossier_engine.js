@@ -64,11 +64,11 @@
                 var rowsHtml = '';
                 (d.retail_bundles || []).forEach(function(b) {
                     rowsHtml += '<tr>' +
-                        '<td class="p-2 font-bold text-slate-800">' + b.bundle + '</td>' +
-                        '<td class="p-2 text-right font-mono font-bold text-slate-900">৳' + b.retail + '</td>' +
-                        '<td class="p-2 text-right font-mono text-slate-600">৳' + b.wholesale + '</td>' +
-                        '<td class="p-2 text-right font-mono text-orange-600">৳' + b.cpa + '</td>' +
-                        '<td class="p-2 text-right font-mono font-bold text-emerald-600">৳' + b.net_profit + '</td>' +
+                        '<td class="px-1.5 sm:px-2 py-2 font-bold text-slate-800">' + b.bundle + '</td>' +
+                        '<td class="px-1.5 sm:px-2 py-2 text-right font-mono font-bold text-slate-900">৳' + b.retail + '</td>' +
+                        '<td class="px-1.5 sm:px-2 py-2 text-right font-mono text-slate-600">৳' + b.wholesale + '</td>' +
+                        '<td class="px-1.5 sm:px-2 py-2 text-right font-mono text-orange-600">৳' + b.cpa + '</td>' +
+                        '<td class="px-1.5 sm:px-2 py-2 text-right font-mono font-bold text-emerald-600">৳' + b.net_profit + '</td>' +
                     '</tr>';
                 });
                 tbody.innerHTML = rowsHtml;

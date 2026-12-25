@@ -14,7 +14,7 @@ declare(strict_types=1);
             </div>
             <div>
                 <h2 class="text-sm font-bold text-slate-800"><?= lander_t('vault_title', 'Saved Winner Vault', 'উইনার প্রজেক্ট ভল্ট') ?></h2>
-                <p class="text-[11px] text-slate-400" id="vaultCountLabel"><?= count($researches) ?> <?= lander_t('vault_count_sub', 'products researched and tracked', 'টি প্রোডাক্ট ট্র্যাকিংয়ে রয়েছে') ?></p>
+                <p class="text-[11px] text-slate-400" id="vaultCountLabel"><?= count($researches) ?> টি প্রোডাক্ট ট্র্যাকিংয়ে রয়েছে</p>
             </div>
         </div>
         <select id="vaultStatusFilter" aria-label="স্ট্যাটাস ফিল্টার" onchange="window.LanderResearch.filterVault(this.value)" class="text-xs font-bold border border-slate-200 rounded-xl px-2.5 py-1.5 bg-slate-50 text-slate-700 focus:outline-none focus:border-orange-500">

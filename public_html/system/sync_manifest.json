@@ -289,5 +289,6 @@
   "admin/includes/components/courier/pathao_donut_insight.php",
   "admin/includes/components/courier/pathao_merchant_sidebar.php",
   "assets/js/modules/pathao_merchant_parity.js",
-  "assets/js/courier_merchant.js"
+  "assets/js/courier_merchant.js",
+  "admin/assets/js/modules/research_dossier_engine.js"
 ]
