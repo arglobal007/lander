@@ -26,7 +26,7 @@ if (function_exists('baby_katha_general_settings')) {
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<div class="space-y-5 pb-24 lg:pb-12" x-data="rtoRadarApp()" x-init="init()">
+<div class="space-y-5 pb-24 lg:pb-12" data-rto-radar-root x-ignore>
     <!-- 1. Clean White + Orange Header Banner -->
     <div class="relative overflow-hidden rounded-2xl bg-white border border-orange-200/90 p-5 sm:p-6 shadow-xs">
         <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600"></div>

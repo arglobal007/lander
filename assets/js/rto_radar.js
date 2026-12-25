@@ -162,9 +162,19 @@ window.createRtoRadarApp = window.createRtoRadarApp || (() => ({
     }));
 
 (function registerRtoRadarAlpine() {
+    const activateRoot = () => {
+        const root = document.querySelector('[data-rto-radar-root]');
+        if (!root) return null;
+        root.removeAttribute('x-ignore');
+        if (!root.hasAttribute('x-data')) {
+            root.setAttribute('x-data', 'rtoRadarApp()');
+            root.setAttribute('x-init', 'init()');
+        }
+        return root;
+    };
     if (window.Alpine && typeof window.Alpine.data === 'function') {
         window.Alpine.data('rtoRadarApp', window.createRtoRadarApp);
-        const root = document.querySelector('[x-data="rtoRadarApp()"]');
+        const root = activateRoot();
         if (root && !root._x_dataStack && typeof window.Alpine.initTree === 'function') {
             window.Alpine.initTree(root);
         }
@@ -172,6 +182,7 @@ window.createRtoRadarApp = window.createRtoRadarApp || (() => ({
         window.__rtoRadarAlpineBound = true;
         document.addEventListener('alpine:init', () => {
             window.Alpine.data('rtoRadarApp', window.createRtoRadarApp);
+            activateRoot();
         });
     }
 })();
