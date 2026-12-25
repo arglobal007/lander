@@ -3,7 +3,7 @@
  * Strict 200-300 lines limit enforced (< 215 lines, Global Rule 3 compliant).
  */
 
-const AiBrainDesk = {
+var AiBrainDesk = {
     currentTab: 'rules',
     currentCategory: 'all',
     rulesCache: [],
@@ -25,11 +25,12 @@ const AiBrainDesk = {
 
     switchTab(tab) {
         this.currentTab = tab;
+        const activeCls = 'px-4 py-2 rounded-xl font-bold text-xs bg-orange-600 text-white shadow-xs transition flex items-center gap-2 cursor-pointer';
+        const inactiveCls = 'px-4 py-2 rounded-xl font-bold text-xs bg-white text-slate-600 hover:text-slate-900 border border-slate-200 transition flex items-center gap-2 cursor-pointer';
         ['rules', 'unanswered', 'sandbox'].forEach(t => {
             const cap = t.charAt(0).toUpperCase() + t.slice(1);
             const btn = this.$(`tabBtn${cap}`), content = this.$(`tabContent${cap}`), isActive = (t === tab);
-            btn?.classList.toggle('bg-slate-900', isActive); btn?.classList.toggle('text-white', isActive);
-            btn?.classList.toggle('bg-white', !isActive); btn?.classList.toggle('text-slate-600', !isActive);
+            if (btn) btn.className = isActive ? activeCls : inactiveCls;
             content?.classList.toggle('hidden', !isActive);
         });
     },
@@ -176,7 +177,11 @@ const AiBrainDesk = {
     }
 };
 
-document.addEventListener('DOMContentLoaded', () => AiBrainDesk.init());
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => AiBrainDesk.init());
+} else {
+    AiBrainDesk.init();
+}
 document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
         ['modalRuleForm', 'modalTeachForm', 'modalBulkImport', 'modalBulkRules'].forEach(id => {

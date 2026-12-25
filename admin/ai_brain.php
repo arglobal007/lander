@@ -22,15 +22,15 @@ require_once __DIR__ . '/includes/header.php';
 <div class="p-4 sm:p-6 pb-20 md:pb-6 max-w-[1550px] mx-auto space-y-6">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl text-slate-900 shadow-sm border border-orange-200">
         <div>
-            <div class="flex items-center gap-2 mb-1.5">
-                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-orange-50 text-orange-700 border border-orange-200"><i class="fa-solid fa-brain animate-pulse text-orange-600"></i> AI BRAIN SECTOR 2</span>
+            <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-orange-50 text-orange-700 border border-orange-200 inline-flex items-center gap-1 whitespace-nowrap"><i class="fa-solid fa-brain animate-pulse text-orange-600"></i> AI BRAIN SECTOR 2</span>
                 <span class="text-xs text-slate-500">• সেলফ-লার্নিং ও কো-পাইলট স্নায়ুকেন্দ্র</span>
             </div>
             <h1 class="text-xl sm:text-2xl font-black tracking-tight text-slate-900">এআই ব্রেন, সেলফ-লার্নিং নলেজ বুক ও টেস্ট স্যান্ডবক্স</h1>
         </div>
         <div class="flex flex-wrap items-center gap-2">
             <button type="button" onclick="AiBrainDesk.openBulkModal()" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition shadow-xs flex items-center gap-1.5 active:scale-95" title="JSON বা CSV ফরম্যাটে নলেজ রুলস ইমপোর্ট ও ব্যাকআপ"><i class="fa-solid fa-file-import"></i> <span>বাল্ক ইমপোর্ট</span></button>
-            <button type="button" onclick="AiBrainDesk.openAddModal()" class="px-4 py-2 bg-orange-600 hover:bg-orange-700 text-white rounded-xl text-xs font-bold transition shadow-sm flex items-center gap-1.5 active:scale-95"><i class="fa-solid fa-plus"></i> <span>+ নতুন নিয়ম শেখান</span></button>
+            <button type="button" onclick="AiBrainDesk.openAddModal()" class="px-4 py-2 bg-orange-600 hover:bg-orange-700 text-white rounded-xl text-xs font-bold transition shadow-sm flex items-center gap-1.5 active:scale-95 whitespace-nowrap"><i class="fa-solid fa-plus"></i> <span>নতুন নিয়ম শেখান</span></button>
             <a href="inbox.php" class="px-4 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 rounded-xl text-xs font-bold transition border border-emerald-200 flex items-center gap-1.5"><i class="fa-solid fa-comments text-emerald-600"></i> <span>সোশ্যাল ইনবক্স</span></a>
         </div>
     </div>

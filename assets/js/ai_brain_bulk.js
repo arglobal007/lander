@@ -3,7 +3,7 @@
  * Strict Line Limit: < 100 lines (Global Rule 3).
  */
 
-const AiBrainBulk = {
+var AiBrainBulk = {
     openModal() {
         const modal = document.getElementById('modalBulkImport');
         if (modal) {

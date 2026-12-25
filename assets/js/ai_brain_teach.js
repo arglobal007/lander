@@ -3,7 +3,7 @@
  * Strict Line Limit: < 100 lines (Global Rule 3).
  */
 
-const AiBrainTeach = {
+var AiBrainTeach = {
     renderUnanswered(queries) {
         const container = document.getElementById('unansweredListContainer');
         if (!container) return;
