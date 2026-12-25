@@ -110,9 +110,9 @@ if ($isPartnerUser && !empty($allowedStaffIds)) {
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<div class="space-y-4 sm:space-y-6">
+<div class="space-y-4 sm:space-y-6 pb-24 lg:pb-6">
     <!-- Header Banner: Orange-White Luxury Theme Header -->
-    <div class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-orange-200/80 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+    <div class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-orange-200/80 shadow-xs flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
         <div>
             <div class="flex items-center gap-2 mb-1.5">
                 <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-orange-50 text-orange-600 border border-orange-200 flex items-center gap-1.5">

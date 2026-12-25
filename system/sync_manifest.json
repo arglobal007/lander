@@ -268,5 +268,7 @@
   "assets/js/bulk_orders.js",
   "assets/js/modules/bulk_grid_render.js",
   "includes/components/bulk_wizard_view.php",
-  "includes/components/bulk_batch_product_selector.php"
+  "includes/components/bulk_batch_product_selector.php",
+  "admin/duplicates.php",
+  "admin/includes/components/duplicates/duplicate_cluster_action_dock.php"
 ]
