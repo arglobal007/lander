@@ -284,5 +284,6 @@
   "assets/js/modules/courier_fix_wizard.js",
   "assets/js/modules/courier_location_matcher.js",
   "assets/js/rto_radar.js",
-  "admin/includes/components/rto_advance_modal.php"
+  "admin/includes/components/rto_advance_modal.php",
+  "admin/rto_radar.php"
 ]
