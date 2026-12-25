@@ -13,6 +13,8 @@ declare(strict_types=1);
  * @var callable $getBrand
  * @var string|null $cardSerial
  */
+require_once __DIR__ . '/../../helpers/sticker_text_helper.php';
+
 $ordId = (int)$ord['id'];
 $ordNum = htmlspecialchars((string)($ord['order_number'] ?: $ordId));
 $custName = htmlspecialchars((string)$ord['customer_name']);
@@ -25,42 +27,21 @@ if (strlen($rawPhone) === 13 && str_starts_with($rawPhone, '880')) {
 }
 $custPhone = htmlspecialchars($rawPhone);
 
-// 2. Clean address with Deep Sanitizer (Address is strictly isolated)
+// 2. Clean address with Shared Sanitizer (Matches 24/16-up)
 $rawAddress = (string)$ord['shipping_address'];
-$rawAddress = preg_replace('/^(?:📝\s*To order, provide the following, information,?|Phone\s*(?:No\.?|Number\.?),?)\s*/iu', '', $rawAddress);
-$rawAddress = preg_replace('/(?:size|সাইজ)\s*[:：ঃ=\-]?\s*\b(?:3XL|2XL|XXL|XL|XS|L|M|S|NB|BIG\s*SIZE|FREE\s*SIZE)\b/iu', '', $rawAddress);
-$rawAddress = preg_replace('/\b\d+\s*(?:pec|pic|pcs|pis|piece|পিস|ta)\s*(?:pant|diaper|ডায়াপার|button|baton|bottom|katha|কাঁথা|pillow|বালিশ)?[^,]*/iu', '', $rawAddress);
-$rawAddress = preg_replace('/\b(?:Product|Item|পণ্য|আইটেম)\s*[:：ঃ=\-][^,]*/iu', '', $rawAddress);
-$rawAddress = preg_replace('/\s*(?:ফ্রি\s*ডেলিভারি|ডেলিভারি\s*চার্জ|সারা\s*বাংলাদেশ|delivery\s*charge|tk|taka|৳|টাকা)\b[^,]*/iu', '', $rawAddress);
-$cleanAddress = trim(preg_replace('/[,\s:;|-]+$/u', '', preg_replace('/^[,\s:;|-]+/u', '', preg_replace('/\s+/', ' ', $rawAddress))));
-if (mb_strlen($cleanAddress) > 110) {
-    $cleanAddress = mb_substr($cleanAddress, 0, 107) . '...';
-}
-$address = htmlspecialchars($cleanAddress);
+$address = htmlspecialchars(StickerTextHelper::sanitizeAddress($rawAddress, 110));
 
 // 3. Compartmentalized Item Data (Strictly isolated from address!)
 $rawItems = trim((string)($ord['items_summary'] ?? ''));
 $rawNote = trim((string)($ord['last_note'] ?? ''));
 $itemTarget = trim($rawItems . ' ' . $rawNote);
 
-// 4. Strict Whitelist Size Engine (Guaranteed ZERO Address Contamination)
-$sizeTag = '';
-if (preg_match('/\b(\d+\s*PC\s*[A-Z]+\s*[\/\+]\s*\d+\s*PC\s*[A-Z]+)\b/iu', $itemTarget, $sm)) {
-    $sizeTag = strtoupper(trim($sm[1]));
-} elseif (preg_match('/\b([SMLX0-9]+[\'’`]?\d*\s*[\/\+]\s*[SMLX0-9]+[\'’]?\d*)\b/iu', $itemTarget, $sm)) {
-    $sizeTag = strtoupper(trim($sm[1]));
-} elseif (preg_match('/\b(Big\s*size|বড়\s*সাইজ)\b/iu', $itemTarget, $sm)) {
-    $sizeTag = 'BIG SIZE';
-} elseif (preg_match('/\b(Free\s*size|ফ্রি\s*সাইজ)\b/iu', $itemTarget, $sm)) {
-    $sizeTag = 'FREE SIZE';
-} elseif (preg_match('/(?:Size|সাইজ)\s*[:：ঃ=\-]?\s*\b(3XL|2XL|XXL|XL|XS|L|M|S|NB)\b/iu', $itemTarget, $sm)) {
-    $sizeTag = strtoupper(trim($sm[1]));
-} elseif (preg_match('/\((?:Size|সাইজ)\s*[:：ঃ=\-]?\s*\b(3XL|2XL|XXL|XL|XS|L|M|S|NB)\b\)/iu', $itemTarget, $sm)) {
-    $sizeTag = strtoupper(trim($sm[1]));
-} elseif (preg_match('/\b(3XL|2XL|XXL|XL|XS)\b/iu', $itemTarget, $sm)) {
-    $sizeTag = strtoupper(trim($sm[1]));
-} elseif (preg_match('/(?:^|[\s,;:\/\|\(])\b([LMS])\b(?:$|[\s,;:\/\|\)])/u', $rawNote, $sm)) {
-    $sizeTag = strtoupper(trim($sm[1]));
+// 4. Shared Whitelist Size Engine + Address Fallback
+$sizeTag = StickerTextHelper::extractSize($itemTarget, $rawNote);
+if ($sizeTag === '' && $rawAddress !== '') {
+    if (preg_match('/(?:Size|সাইজ)\s*[:：ঃ=\-]?\s*\b(3XL|2XL|XXL|XL|XS|L|M|S|NB)\b/iu', $rawAddress, $asm)) {
+        $sizeTag = strtoupper(trim($asm[1]));
+    }
 }
 
 // 5. Distinct Color Extraction

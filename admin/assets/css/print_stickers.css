@@ -221,9 +221,9 @@ body {
 .pathao-handover-dock {
     display: flex; align-items: center; justify-content: space-between;
     background: #f1f5f9; border: 1.2px solid #cbd5e1; border-radius: 4px;
-    padding: 1.2mm 2mm; margin-top: auto; gap: 3px;
+    padding: 1.2mm 2mm; margin-top: auto; gap: 6px;
 }
-.handover-left { display: flex; align-items: center; gap: 3px; min-width: 0; }
+.handover-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .order-hash-tag {
     font-size: 9.5px; font-weight: 900; color: #0f172a; white-space: nowrap; flex-shrink: 0;
     background: #ffffff; border: 1px solid #94a3b8; padding: 1px 4px; border-radius: 3px;
@@ -265,6 +265,6 @@ body {
 
 /* Manifest Checklist Table Mode */
 .manifest-table { width: 100%; border-collapse: collapse; font-size: 10px; }
-.manifest-table th { background: #f1f5f9; border: 1px solid #cbd5e1; padding: 5px 6px; font-weight: 800; text-transform: uppercase; color: #1e293b; }
-.manifest-table td { border: 1px solid #e2e8f0; padding: 4.5px 6px; vertical-align: middle; color: #0f172a; }
+.manifest-table th { background: #f1f5f9; border: 1px solid #cbd5e1; padding: 4px 6px; font-weight: 800; text-transform: uppercase; color: #1e293b; }
+.manifest-table td { border: 1px solid #e2e8f0; padding: 3.5px 5px; vertical-align: middle; color: #0f172a; }
 .manifest-table tr:nth-child(even) td { background-color: #f8fafc; }

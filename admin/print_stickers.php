@@ -19,7 +19,7 @@ $dateParam = trim((string)($_GET['date'] ?? ''));
 $unprintedOnly = !empty($_GET['unprinted']) && $_GET['unprinted'] === '1';
 $limit = min(500, max(1, (int)($_GET['limit'] ?? 240)));
 $layout = in_array(trim((string)($_GET['layout'] ?? '24')), ['12', '15', '16', '24', 'table'], true) ? trim((string)($_GET['layout'] ?? '24')) : '24';
-$perPage = match($layout) { '12' => 12, '15' => 15, '16' => 16, '24' => 24, 'table' => 20, default => 24 };
+$perPage = match($layout) { '12' => 12, '15' => 15, '16' => 16, '24' => 24, 'table' => 16, default => 24 };
 
 $isAuth = !empty($_GET['demo']);
 if (!$isAuth && $token !== '') {
@@ -152,7 +152,7 @@ $chunks = array_chunk($orders, $perPage);
 <body>
     <div class="no-print bg-slate-900/95 backdrop-blur-md text-white px-5 py-3 shadow-2xl border-b border-slate-700/60 sticky top-0 z-50 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
-            <a href="courier_hub.php" class="px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-xs font-bold transition flex items-center gap-1.5 border border-slate-700/80 shadow-xs active:scale-95"><i class="fa-solid fa-arrow-left text-slate-400"></i> <span class="hidden sm:inline">কুরিয়ার হাব</span></a>
+            <a href="courier_hub.php" aria-label="কুরিয়ার হাব" title="কুরিয়ার হাব" class="px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-xs font-bold transition flex items-center gap-1.5 border border-slate-700/80 shadow-xs active:scale-95"><i class="fa-solid fa-arrow-left text-slate-400"></i> <span class="hidden sm:inline">কুরিয়ার হাব</span></a>
             <div>
                 <h1 class="text-xs sm:text-sm font-extrabold flex flex-wrap items-center gap-1.5 sm:gap-2">
                     <span class="tracking-tight whitespace-nowrap">🖨️ <?= $layoutTitle ?></span>
