@@ -5,7 +5,7 @@
  */
 ?>
 <!-- Search & Bulk Action Toolbar -->
-<div class="mb-6 flex flex-col gap-4 rounded-2xl bg-white p-4 shadow-sm border border-slate-200/80 xl:flex-row xl:items-center xl:justify-between">
+<div class="mb-6 flex flex-col gap-3 rounded-2xl bg-white p-4 shadow-sm border border-slate-200/80">
     <form id="media-search" method="get" class="flex w-full flex-col gap-2.5 sm:flex-row sm:items-center lg:w-auto" role="search">
         <input type="hidden" name="integration" value="<?= $integrationMode ? 'true' : 'false'; ?>">
         <div class="relative block w-full sm:w-72">
@@ -23,16 +23,16 @@
 
     <!-- Bulk Actions Bar -->
     <div class="flex flex-wrap items-center gap-2">
-        <button type="button" id="select-all" class="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-700 shadow-sm hover:bg-slate-50 active:scale-95 transition whitespace-nowrap">
+        <button type="button" id="select-all" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 shadow-sm hover:bg-slate-50 active:scale-95 transition whitespace-nowrap">
             <i class="fa-solid fa-check-double text-indigo-600"></i><span>Select All (সব মার্ক)</span>
         </button>
-        <button type="button" id="bulk-copy-urls" class="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-sm hover:bg-emerald-500 active:scale-95 transition disabled:cursor-not-allowed disabled:opacity-40 whitespace-nowrap" disabled>
+        <button type="button" id="bulk-copy-urls" class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-bold text-white shadow-sm hover:bg-emerald-500 active:scale-95 transition disabled:cursor-not-allowed disabled:opacity-40 whitespace-nowrap" disabled>
             <i class="fa-regular fa-copy"></i><span>Copy URLs (লিঙ্ক কপি)</span>
         </button>
-        <button type="button" id="bulk-copy-tags" class="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-sm hover:bg-indigo-500 active:scale-95 transition disabled:cursor-not-allowed disabled:opacity-40 whitespace-nowrap" disabled>
+        <button type="button" id="bulk-copy-tags" class="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3 py-2 text-xs font-bold text-white shadow-sm hover:bg-indigo-500 active:scale-95 transition disabled:cursor-not-allowed disabled:opacity-40 whitespace-nowrap" disabled>
             <i class="fa-solid fa-code"></i><span>Copy &lt;img&gt; Tags (ট্যাগ কপি)</span>
         </button>
-        <button type="button" id="bulk-delete" class="inline-flex items-center gap-2 rounded-xl bg-red-50 border border-red-200 px-3.5 py-2 text-xs sm:text-sm font-bold text-red-600 shadow-sm hover:bg-red-100 active:scale-95 transition disabled:cursor-not-allowed disabled:opacity-40 whitespace-nowrap" disabled>
+        <button type="button" id="bulk-delete" class="inline-flex items-center gap-1.5 rounded-xl bg-red-50 border border-red-200 px-3 py-2 text-xs font-bold text-red-600 shadow-sm hover:bg-red-100 active:scale-95 transition disabled:cursor-not-allowed disabled:opacity-40 whitespace-nowrap" disabled>
             <i class="fa-regular fa-trash-can"></i><span>Delete</span>
         </button>
         <?php if ($integrationMode): ?>

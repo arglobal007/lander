@@ -129,7 +129,7 @@
                                             <i class="fa-regular fa-square-check text-base"></i>
                                         </div>
                                     </div>
-                                    <div class="flex flex-1 flex-col justify-between gap-2 p-3">
+                                    <div class="flex flex-1 flex-col justify-between gap-2 p-2 sm:p-3">
                                         <div>
                                             <p class="truncate text-xs font-bold text-slate-800" data-filename-label title="<?= htmlspecialchars($item['filename']); ?>">
                                                 <?= htmlspecialchars($item['filename']); ?>
@@ -139,11 +139,11 @@
                                                 <span class="truncate text-right"><?= htmlspecialchars($item['created_at_human']); ?></span>
                                             </div>
                                         </div>
-                                        <div class="flex items-center gap-1.5 pt-1 border-t border-slate-100">
-                                            <button type="button" data-quick-copy-url class="flex-1 rounded-lg bg-slate-100 hover:bg-emerald-600 hover:text-white px-2 py-1.5 text-[10px] sm:text-[11px] font-bold text-slate-700 transition flex items-center justify-center gap-1 whitespace-nowrap">
+                                        <div class="flex items-center gap-1 pt-1 border-t border-slate-100">
+                                            <button type="button" data-quick-copy-url class="flex-1 min-w-0 rounded-lg bg-slate-100 hover:bg-emerald-600 hover:text-white px-1.5 sm:px-2 py-1.5 text-[10px] sm:text-[11px] font-bold text-slate-700 transition flex items-center justify-center gap-1 whitespace-nowrap">
                                                 <i class="fa-regular fa-copy"></i> লিঙ্ক কপি
                                             </button>
-                                            <button type="button" data-quick-copy-tag class="rounded-lg bg-indigo-50 hover:bg-indigo-600 hover:text-white px-2 py-1.5 text-[11px] font-bold text-indigo-700 transition" title="Copy <img> Tag">&lt;img&gt;</button>
+                                            <button type="button" data-quick-copy-tag class="shrink-0 rounded-lg bg-indigo-50 hover:bg-indigo-600 hover:text-white px-1.5 sm:px-2 py-1.5 text-[10px] sm:text-[11px] font-bold text-indigo-700 transition" title="Copy <img> Tag">&lt;img&gt;</button>
                                         </div>
                                     </div>
                                 </article>
