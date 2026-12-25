@@ -273,5 +273,10 @@
   "admin/includes/components/duplicates/duplicate_cluster_action_dock.php",
   "admin/abandoned_carts.php",
   "assets/js/abandoned_carts_manager.js",
-  "assets/js/abandoned_carts_renderer.js"
+  "assets/js/abandoned_carts_renderer.js",
+  "admin/includes/components/dashboard_logistics_pulse.php",
+  "admin/includes/components/dashboard_recent_orders.php",
+  "admin/includes/components/dashboard_quick_stats.php",
+  "admin/assets/js/admin_instant_nav.js",
+  "assets/js/mobile_native_ux.js"
 ]

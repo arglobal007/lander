@@ -96,7 +96,7 @@ $isMasterSuperAdmin = $isMasterEmail
     <!-- Top Navigation Bar (Orange Theme) -->
     <nav class="bg-orange-600 text-white shadow-lg fixed w-full z-30 h-16 flex items-center justify-between px-2.5 sm:px-4 md:px-6">
         <div class="flex items-center gap-1.5 sm:gap-3 min-w-0 flex-1 mr-2 sm:mr-3">
-            <button @click="sidebarOpen = !sidebarOpen" class="md:hidden focus:outline-none hover:bg-orange-700 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl transition shrink-0" aria-label="Toggle Menu"><i class="fas fa-bars text-base sm:text-lg"></i></button>
+            <button @click="sidebarOpen = !sidebarOpen" class="lg:hidden focus:outline-none hover:bg-orange-700 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl transition shrink-0" aria-label="Toggle Menu"><i class="fas fa-bars text-base sm:text-lg"></i></button>
             <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
                 <?php if ($hasBrandLogo): ?>
                     <img src="<?= htmlspecialchars($brandLogoUrl) ?>" alt="<?= htmlspecialchars($projectName) ?>" class="h-6 sm:h-8 w-auto shrink-0">

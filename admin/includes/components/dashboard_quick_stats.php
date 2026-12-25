@@ -57,7 +57,7 @@ declare(strict_types=1);
                         <span class="text-[10px] font-black text-slate-700"><?= htmlspecialchars((string)$root['label']) ?></span>
                         <span class="text-[10px] font-bold <?= !empty($root['ok']) ? 'text-emerald-700' : 'text-rose-700' ?>"><?= htmlspecialchars((string)$root['status']) ?></span>
                     </div>
-                    <p class="text-[9px] text-slate-500 leading-tight mt-0.5 break-words"><?= htmlspecialchars((string)($root['detail'] ?? '')) ?></p>
+                    <p class="text-[9px] text-slate-500 leading-tight mt-0.5 whitespace-nowrap truncate"><?= htmlspecialchars((string)($root['detail'] ?? '')) ?></p>
                 </div>
             <?php endforeach; ?>
         </div>

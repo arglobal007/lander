@@ -97,17 +97,17 @@
             const targetScript = parsedTarget.pathname.split('/').pop() || 'index.php';
             const activeClasses = ['sidebar-active-item', 'bg-gradient-to-r', 'from-orange-500', 'via-orange-600', 'to-amber-500', 'text-white', 'font-bold', 'shadow-md', 'shadow-orange-500/25', 'border-l-4', 'border-amber-300', 'ring-1', 'ring-orange-400/40'];
             const inactiveClasses = ['border-l-4', 'border-transparent', 'text-slate-900', 'hover:text-orange-600', 'hover:bg-orange-50/70', 'hover:shadow-2xs'];
-            const iconBase = 'w-6.5 h-6.5 rounded-lg flex items-center justify-center text-xs shrink-0 shadow-xs ring-1 ring-black/5 group-hover:scale-110 transition-transform duration-150 ';
+            const iconBase = 'w-7 h-7 rounded-lg flex items-center justify-center text-xs shrink-0 shadow-xs ring-1 ring-black/5 group-hover:scale-110 transition-transform duration-150 ';
 
             const setLinkActiveState = (el, active) => {
                 el.classList.remove(...(active ? inactiveClasses : activeClasses));
                 el.classList.add(...(active ? activeClasses : inactiveClasses));
                 const label = el.querySelector('span[data-i18n-nav]');
                 if (label) {
-                    label.classList.remove(...(active ? ['font-bold', 'text-slate-900', 'group-hover:text-orange-600'] : ['font-black', 'text-white', 'tracking-wide']));
-                    label.classList.add(...(active ? ['font-black', 'text-white', 'tracking-wide'] : ['font-bold', 'text-slate-900', 'group-hover:text-orange-600']));
+                    label.classList.remove(...(active ? ['font-semibold', 'font-bold', 'text-slate-700', 'text-slate-900', 'group-hover:text-orange-600'] : ['font-black', 'text-white', 'tracking-wide']));
+                    label.classList.add(...(active ? ['font-black', 'text-white', 'tracking-wide'] : ['font-semibold', 'text-slate-700', 'group-hover:text-orange-600']));
                 }
-                const iconBox = el.querySelector('span.w-6\\.5');
+                const iconBox = el.querySelector('span[data-inactive-box]') || el.querySelector('span.w-7') || el.querySelector('span.w-6\\.5');
                 if (iconBox) {
                     iconBox.className = iconBase + (active ? 'bg-white/25 text-white border border-white/40' : (iconBox.dataset.inactiveBox || 'bg-slate-100 text-slate-500 border border-slate-200/60'));
                 }

@@ -49,7 +49,7 @@ require_once __DIR__ . '/sidebar_nav_renderer.php';
        }" 
        @keydown.window="if($event.key === '/' && !['INPUT', 'TEXTAREA'].includes($event.target.tagName)) { $event.preventDefault(); expandAndSearch(); }" 
        :style="sidebarCollapsed ? 'width: 72px;' : 'width: 272px;'"
-       class="bg-white border-r border-slate-200/90 flex-shrink-0 hidden md:flex flex-col h-full select-none shadow-xs transition-all duration-200">
+       class="bg-white border-r border-slate-200/90 flex-shrink-0 hidden lg:flex flex-col h-full select-none shadow-xs transition-all duration-200">
     
     <!-- Collapse Toggle Strip + Workspace Card -->
     <div class="relative">

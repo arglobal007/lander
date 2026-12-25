@@ -27,7 +27,7 @@ $hub = $hubSummary ?? [
                 <p class="text-[11px] text-slate-400">লাইভ কুরিয়ার পার্সেল ট্র্যাকিং ও COD সামারি</p>
             </div>
         </div>
-        <a href="courier_hub.php" class="text-xs font-bold text-blue-600 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-xl border border-blue-200/60 transition flex items-center gap-1">
+        <a href="courier_hub.php" class="text-xs font-bold text-blue-600 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-xl border border-blue-200/60 transition flex items-center gap-1 whitespace-nowrap shrink-0">
             <span>কুরিয়ার কমান্ড হাব</span>
             <i class="fa-solid fa-arrow-right text-[10px]"></i>
         </a>
@@ -37,9 +37,9 @@ $hub = $hubSummary ?? [
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <!-- Tile 1: Ready / Unbooked -->
         <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/60 space-y-1">
-            <div class="flex items-center justify-between">
-                <span class="text-[10px] font-bold text-amber-700 uppercase">বুকিং বাকি (Ready)</span>
-                <i class="fa-solid fa-box-open text-amber-500 text-xs"></i>
+            <div class="flex items-center justify-between gap-1.5">
+                <span class="text-[10px] font-bold text-amber-700 uppercase leading-tight min-w-0">বুকিং বাকি (Ready)</span>
+                <i class="fa-solid fa-box-open text-amber-500 text-xs shrink-0"></i>
             </div>
             <div class="text-xl font-black text-amber-800"><?= number_format((int)$hub['ready_count']) ?></div>
             <div class="text-[10px] text-amber-600 font-mono font-bold">COD: ৳<?= number_format((float)$hub['ready_cod']) ?></div>
@@ -47,9 +47,9 @@ $hub = $hubSummary ?? [
 
         <!-- Tile 2: In-Transit -->
         <div class="p-3.5 rounded-xl bg-blue-50/70 border border-blue-200/60 space-y-1">
-            <div class="flex items-center justify-between">
-                <span class="text-[10px] font-bold text-blue-700 uppercase">পথে আছে (In Transit)</span>
-                <i class="fa-solid fa-truck-moving text-blue-500 text-xs"></i>
+            <div class="flex items-center justify-between gap-1.5">
+                <span class="text-[10px] font-bold text-blue-700 uppercase leading-tight min-w-0">পথে আছে (In Transit)</span>
+                <i class="fa-solid fa-truck-moving text-blue-500 text-xs shrink-0"></i>
             </div>
             <div class="text-xl font-black text-blue-800"><?= number_format((int)$hub['transit_count']) ?></div>
             <div class="text-[10px] text-blue-600 font-mono font-bold">COD: ৳<?= number_format((float)$hub['transit_cod']) ?></div>
@@ -57,9 +57,9 @@ $hub = $hubSummary ?? [
 
         <!-- Tile 3: Delivered -->
         <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200/60 space-y-1">
-            <div class="flex items-center justify-between">
-                <span class="text-[10px] font-bold text-emerald-700 uppercase">ডেলিভার্ড (Success)</span>
-                <i class="fa-solid fa-circle-check text-emerald-500 text-xs"></i>
+            <div class="flex items-center justify-between gap-1.5">
+                <span class="text-[10px] font-bold text-emerald-700 uppercase leading-tight min-w-0">ডেলিভার্ড (Success)</span>
+                <i class="fa-solid fa-circle-check text-emerald-500 text-xs shrink-0"></i>
             </div>
             <div class="text-xl font-black text-emerald-800"><?= number_format((int)$hub['delivered_count']) ?></div>
             <div class="text-[10px] text-emerald-600 font-bold">সফল ডেলিভারি</div>
@@ -67,9 +67,9 @@ $hub = $hubSummary ?? [
 
         <!-- Tile 4: Returned -->
         <div class="p-3.5 rounded-xl bg-rose-50/70 border border-rose-200/60 space-y-1">
-            <div class="flex items-center justify-between">
-                <span class="text-[10px] font-bold text-rose-700 uppercase">রিটার্ন (Returned)</span>
-                <i class="fa-solid fa-rotate-left text-rose-500 text-xs"></i>
+            <div class="flex items-center justify-between gap-1.5">
+                <span class="text-[10px] font-bold text-rose-700 uppercase leading-tight min-w-0">রিটার্ন (Returned)</span>
+                <i class="fa-solid fa-rotate-left text-rose-500 text-xs shrink-0"></i>
             </div>
             <div class="text-xl font-black text-rose-800"><?= number_format((int)$hub['returned_count']) ?></div>
             <div class="text-[10px] text-rose-600 font-bold">ফেরত পার্সেল</div>

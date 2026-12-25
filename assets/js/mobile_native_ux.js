@@ -24,20 +24,20 @@
     scrollBtn.setAttribute('aria-label', 'Scroll to top');
     scrollBtn.style.cssText = [
       'position: fixed',
-      'bottom: calc(86px + env(safe-area-inset-bottom, 0px))',
-      'right: 16px',
+      'bottom: calc(74px + env(safe-area-inset-bottom, 0px))',
+      'right: 10px',
       'z-index: 99998',
-      'width: 42px',
-      'height: 42px',
+      'width: 36px',
+      'height: 36px',
       'border-radius: 9999px',
-      'background: #0f172a',
+      'background: rgba(15, 23, 42, 0.9)',
       'color: #ffffff',
       'border: 1.5px solid rgba(234, 88, 12, 0.7)',
-      'box-shadow: 0 10px 25px -4px rgba(0, 0, 0, 0.4), 0 0 12px rgba(234, 88, 12, 0.3)',
+      'box-shadow: 0 8px 20px -4px rgba(0, 0, 0, 0.35), 0 0 10px rgba(234, 88, 12, 0.25)',
       'display: flex',
       'align-items: center',
       'justify-content: center',
-      'font-size: 16px',
+      'font-size: 13px',
       'cursor: pointer',
       'opacity: 0',
       'transform: translateY(20px) scale(0.85)',
@@ -56,17 +56,24 @@
 
     document.body ? document.body.appendChild(scrollBtn) : document.documentElement.appendChild(scrollBtn);
 
+    let hideIdleTimer = null;
+    const hideScrollBtn = function () {
+      scrollBtn.style.opacity = '0';
+      scrollBtn.style.transform = 'translateY(20px) scale(0.85)';
+      scrollBtn.style.pointerEvents = 'none';
+    };
     const updateScrollBtn = function () {
       const y = window.scrollY || document.documentElement.scrollTop || 0;
-      const overlayOpen = !!document.querySelector('#adminOrderEditModal:not(.hidden), #orderEntryChoiceModal:not(.hidden), #fraudCheckModal:not(.hidden), #exportOrdersModal:not(.hidden), #modalPitch:not(.hidden), #productModal:not(.hidden), #employeeModal:not(.hidden), #deleteModal:not(.hidden), #orderDetailDrawer:not(.translate-x-full), #sidebar.translate-x-0, #empSidebar.translate-x-0, #partnerSidebar.translate-x-0');
+      const inMobileInboxChat = !!(document.querySelector('#fb-inbox-workspace[data-mobile-view="chat"], #fb-inbox-workspace[data-mobile-view="profile"], #emp-inbox-workspace[data-mobile-view="chat"], #emp-inbox-workspace[data-mobile-view="profile"]') && window.innerWidth < 768);
+      const overlayOpen = inMobileInboxChat || !!document.querySelector('#adminOrderEditModal:not(.hidden), #orderEntryChoiceModal:not(.hidden), #fraudCheckModal:not(.hidden), #exportOrdersModal:not(.hidden), #modalPitch:not(.hidden), #productModal:not(.hidden), #employeeModal:not(.hidden), #deleteModal:not(.hidden), #orderDetailDrawer:not(.translate-x-full), #sidebar.translate-x-0, #empSidebar.translate-x-0, #partnerSidebar.translate-x-0');
+      clearTimeout(hideIdleTimer);
       if (y > 320 && !overlayOpen) {
         scrollBtn.style.opacity = '1';
         scrollBtn.style.transform = 'translateY(0) scale(1)';
         scrollBtn.style.pointerEvents = 'auto';
+        hideIdleTimer = setTimeout(hideScrollBtn, 2000);
       } else {
-        scrollBtn.style.opacity = '0';
-        scrollBtn.style.transform = 'translateY(20px) scale(0.85)';
-        scrollBtn.style.pointerEvents = 'none';
+        hideScrollBtn();
       }
     };
     window.addEventListener('scroll', function () {

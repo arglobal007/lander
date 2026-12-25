@@ -48,12 +48,12 @@ foreach ($recentOrders as $ro) {
                 <p class="text-[10px] sm:text-[11px] text-slate-400">লাইভ অর্ডার, প্রসেসিং ও রিয়েল-টাইম কুরিয়ার লজিস্টিকস ওভারভিউ</p>
             </div>
         </div>
-        <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
-            <a href="courier_hub.php" class="text-xs font-bold text-slate-600 hover:text-orange-600 bg-white hover:bg-orange-50 px-2.5 sm:px-3 py-1.5 rounded-xl border border-slate-200/80 transition flex items-center gap-1 shadow-2xs">
+        <div class="flex items-center gap-2 w-full sm:w-auto justify-end shrink-0">
+            <a href="courier_hub.php" class="text-xs font-bold text-slate-600 hover:text-orange-600 bg-white hover:bg-orange-50 px-2.5 sm:px-3 py-1.5 rounded-xl border border-slate-200/80 transition flex items-center gap-1 shadow-2xs whitespace-nowrap shrink-0">
                 <i class="fa-solid fa-truck-fast text-slate-400"></i>
                 <span>কুরিয়ার হাব</span>
             </a>
-            <a href="orders.php" class="text-xs font-bold text-orange-600 hover:text-orange-700 bg-orange-50 hover:bg-orange-100 px-2.5 sm:px-3 py-1.5 rounded-xl border border-orange-200/60 transition flex items-center gap-1">
+            <a href="orders.php" class="text-xs font-bold text-orange-600 hover:text-orange-700 bg-orange-50 hover:bg-orange-100 px-2.5 sm:px-3 py-1.5 rounded-xl border border-orange-200/60 transition flex items-center gap-1 whitespace-nowrap shrink-0">
                 <span>সকল অর্ডার</span>
                 <i class="fa-solid fa-arrow-right text-[10px]"></i>
             </a>
