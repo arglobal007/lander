@@ -2,8 +2,8 @@
  * Sector: Pixel & Tracking Profiles Hub Client Engine
  * @version 1.0.0
  */
-let profiles = window.trackingProfilesData || [];
-let profileToDeleteId = null;
+var profiles = window.trackingProfilesData || [];
+var profileToDeleteId = null;
 
 function escHtml(v) {
     return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -117,5 +117,13 @@ async function confirmDelete() {
     }
 }
 
-document.addEventListener('DOMContentLoaded', () => renderProfiles());
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+function initTrackingProfiles() {
+    profiles = window.trackingProfilesData || [];
+    renderProfiles(profiles);
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initTrackingProfiles);
+else initTrackingProfiles();
+if (!window.__trackingProfilesEscBound) {
+    window.__trackingProfilesEscBound = true;
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+}
