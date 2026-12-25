@@ -4,7 +4,7 @@
  * Strict Line Limit: < 200 lines (Global Rule 3).
  */
 
-const ReviewsManager = {
+var ReviewsManager = {
     currentFilter: 'all',
 
     init() {
@@ -15,10 +15,16 @@ const ReviewsManager = {
 
     bindEvents() {
         const search = document.getElementById('reviewSearchInput');
-        search?.addEventListener('input', () => this.debounce(() => this.loadReviews(), 300)());
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') document.getElementById('modalInvite')?.classList.add('hidden');
-        });
+        if (search && !search.dataset.reviewsBound) {
+            search.dataset.reviewsBound = '1';
+            search.addEventListener('input', () => this.debounce(() => this.loadReviews(), 300)());
+        }
+        if (!window.__reviewsEscBound) {
+            window.__reviewsEscBound = true;
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') document.getElementById('modalInvite')?.classList.add('hidden');
+            });
+        }
     },
 
     debounce(func, wait) {
@@ -173,4 +179,5 @@ const ReviewsManager = {
     }
 };
 
-document.addEventListener('DOMContentLoaded', () => ReviewsManager.init());
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => ReviewsManager.init());
+else ReviewsManager.init();

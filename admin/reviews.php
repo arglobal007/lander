@@ -35,7 +35,7 @@ ReviewService::ensureSchema($pdo);
             <button type="button" onclick="document.getElementById('modalInvite').classList.remove('hidden')" class="px-4 py-2.5 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-black rounded-2xl text-xs shadow-md transition active:scale-95 flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer">
                 <i class="fa-solid fa-paper-plane"></i> <span>রিভিউ ইনভাইট পাঠান</span>
             </button>
-            <a href="../" target="_blank" class="px-4 py-2.5 bg-orange-50 hover:bg-orange-100 text-orange-800 border border-orange-200 rounded-2xl text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap shrink-0">
+            <a href="<?= htmlspecialchars($storefrontUrl ?? '../') ?>" target="_blank" rel="noopener" class="px-4 py-2.5 bg-orange-50 hover:bg-orange-100 text-orange-800 border border-orange-200 rounded-2xl text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap shrink-0">
                 <i class="fa-solid fa-store text-orange-600"></i> <span>স্টোরফ্রন্ট</span>
             </a>
         </div>
@@ -63,14 +63,14 @@ ReviewService::ensureSchema($pdo);
 
     <!-- Filter & Search Toolbar -->
     <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-1.5 pb-1 text-xs">
+        <div class="flex flex-wrap items-center gap-1.5 pb-1 lg:pb-0 text-xs shrink-0">
             <button type="button" onclick="ReviewsManager.setFilter('all')" data-filter="all" class="filter-tab-btn px-3 py-1.5 rounded-xl font-bold bg-orange-600 text-white transition whitespace-nowrap cursor-pointer">সবগুলো</button>
             <button type="button" onclick="ReviewsManager.setFilter('published')" data-filter="published" class="filter-tab-btn px-3 py-1.5 rounded-xl font-bold bg-white text-slate-600 hover:text-slate-900 border border-slate-200 transition whitespace-nowrap cursor-pointer">✓ প্রকাশিত</button>
             <button type="button" onclick="ReviewsManager.setFilter('pending')" data-filter="pending" class="filter-tab-btn px-3 py-1.5 rounded-xl font-bold bg-white text-slate-600 hover:text-slate-900 border border-slate-200 transition whitespace-nowrap cursor-pointer">⏳ অপেক্ষমাণ</button>
             <button type="button" onclick="ReviewsManager.setFilter('5')" data-filter="5" class="filter-tab-btn px-3 py-1.5 rounded-xl font-bold bg-white text-slate-600 hover:text-slate-900 border border-slate-200 transition whitespace-nowrap cursor-pointer">⭐ ৫-স্টার</button>
             <button type="button" onclick="ReviewsManager.setFilter('low')" data-filter="low" class="filter-tab-btn px-3 py-1.5 rounded-xl font-bold bg-white text-slate-600 hover:text-slate-900 border border-slate-200 transition whitespace-nowrap cursor-pointer">⚠️ লো রেটিং</button>
         </div>
-        <div class="relative w-full lg:w-72" role="search">
+        <div class="relative w-full lg:w-64 shrink-0" role="search">
             <label for="reviewSearchInput" class="sr-only">নাম, ফোন বা অর্ডার খুঁজুন</label>
             <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-xs"></i>
             <input type="text" id="reviewSearchInput" name="review_search" placeholder="নাম, ফোন বা অর্ডার খুঁজুন..." autocomplete="off" aria-label="নাম, ফোন বা অর্ডার খুঁজুন" class="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 font-medium">
