@@ -29,7 +29,7 @@ declare(strict_types=1);
             <i class="fas fa-layer-group text-lg"></i>
             <span data-i18n-nav="nav_drawer_title" class="font-extrabold text-sm tracking-wide"><?= lander_t('nav_drawer_title', 'Master Menu Hub', 'মাস্টার মেনু হাব') ?></span>
         </div>
-        <button type="button" @click="sidebarOpen = false" class="text-white/80 hover:text-white p-1 rounded-lg hover:bg-white/10 transition cursor-pointer"><i class="fas fa-times text-base"></i></button>
+        <button type="button" @click="sidebarOpen = false" aria-label="মেনু বন্ধ করুন" class="text-white/80 hover:text-white p-1 rounded-lg hover:bg-white/10 transition cursor-pointer"><i class="fas fa-times text-base"></i></button>
     </div>
 
     <!-- Workspace & Branch Context Card -->

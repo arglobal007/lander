@@ -33,10 +33,10 @@ require_once __DIR__ . '/includes/header.php';
             <p class="text-xs text-slate-500">পার্সেল স্টিকার QR/বারকোড স্ক্যানে ১-সেকেন্ডে প্যাকিং সিল বা রিটার্ন গ্রহণ ও অটো স্টক রিস্টোর।</p>
         </div>
         <div class="flex flex-wrap items-center gap-2 shrink-0">
-            <a href="courier_hub.php" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition whitespace-nowrap shrink-0">
+            <a href="courier_hub.php" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition inline-flex items-center whitespace-nowrap shrink-0">
                 <i class="fa-solid fa-truck mr-1"></i> কুরিয়ার হাব
             </a>
-            <a href="print_stickers.php" target="_blank" class="px-3.5 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold shadow-sm transition whitespace-nowrap shrink-0">
+            <a href="print_stickers.php" target="_blank" class="px-3.5 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold shadow-sm transition inline-flex items-center whitespace-nowrap shrink-0">
                 <i class="fa-solid fa-print mr-1"></i> স্টিকার প্রিন্ট
             </a>
         </div>
@@ -99,7 +99,7 @@ require_once __DIR__ . '/includes/header.php';
             </div>
 
             <div class="flex flex-col sm:flex-row items-stretch gap-2.5">
-                <input type="text" id="scanner-input" autofocus autocomplete="off" placeholder="বারকোড/QR স্ক্যান করুন বা অর্ডার নং / কনসাইনমেন্ট লিখুন..." class="flex-1 min-w-0 text-sm sm:text-lg font-mono font-black text-slate-900 px-4 sm:px-5 py-3.5 sm:py-4 rounded-2xl border-2 border-slate-300 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100 focus:outline-none transition bg-slate-50 focus:bg-white" />
+                <input type="text" id="scanner-input" autocomplete="off" placeholder="বারকোড/QR স্ক্যান করুন বা অর্ডার নং / কনসাইনমেন্ট লিখুন..." class="flex-1 min-w-0 text-sm sm:text-lg font-mono font-black text-slate-900 px-4 sm:px-5 py-3.5 sm:py-4 rounded-2xl border-2 border-slate-300 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100 focus:outline-none transition bg-slate-50 focus:bg-white" />
                 <button type="button" onclick="submitCurrentScan()" class="px-6 py-3.5 sm:py-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-black transition flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap">
                     <span>কনফার্ম</span> <i class="fa-solid fa-arrow-right"></i>
                 </button>

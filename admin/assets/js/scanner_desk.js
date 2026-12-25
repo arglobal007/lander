@@ -3,7 +3,7 @@
  * Handles audio chimes, scanner modes, mobile camera scanning & live result rendering.
  * Strictly < 195 lines (FAANG Rule 3 compliant).
  */
-let currentMode = 'pack', scanHistory = [], html5QrCode = null;
+var currentMode = 'pack', scanHistory = [], html5QrCode = null;
 
 function escHtml(v) {
     return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -182,7 +182,7 @@ function toggleCameraScanner() {
     }
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+function initScannerDesk() {
     loadStats();
     const urlParams = new URLSearchParams(window.location.search);
     const m = urlParams.get('mode');
@@ -190,7 +190,15 @@ document.addEventListener('DOMContentLoaded', () => {
         setScannerMode(m);
     }
     const inp = document.getElementById('scanner-input');
-    inp?.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') { e.preventDefault(); submitCurrentScan(); }
-    });
-});
+    if (inp && !inp._scannerBound) {
+        inp._scannerBound = true;
+        inp.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') { e.preventDefault(); submitCurrentScan(); }
+        });
+        if (window.innerWidth >= 1024) {
+            inp.focus({ preventScroll: true });
+        }
+    }
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initScannerDesk);
+else initScannerDesk();
