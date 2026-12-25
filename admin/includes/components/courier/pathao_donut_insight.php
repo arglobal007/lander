@@ -226,22 +226,22 @@ $paidRetOff = -($delLen + $actLen + $holdLen + $retLen);
     <div id="ptSummaryDeck" class="hidden grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 pt-4 border-t border-gray-100 mt-2">
         <div class="p-3.5 sm:p-4 rounded-xl bg-emerald-50/60 border border-emerald-100 min-w-0 overflow-hidden">
             <div class="text-[11px] font-bold text-emerald-800 uppercase">সফল ডেলিভারি অনুপাত</div>
-            <div class="text-lg sm:text-xl xl:text-2xl font-black text-emerald-700 mt-1 truncate tabular-nums" id="ptSummarySuccessRate"><?= $ptDelPct ?>%</div>
+            <div class="text-lg sm:text-xl font-black text-emerald-700 mt-1 truncate tabular-nums" id="ptSummarySuccessRate"><?= $ptDelPct ?>%</div>
             <div class="text-xs text-emerald-600 font-medium mt-0.5 truncate"><?= number_format($ptDelCount) ?> টি সফল অর্ডার</div>
         </div>
         <div class="p-3.5 sm:p-4 rounded-xl bg-blue-50/60 border border-blue-100 min-w-0 overflow-hidden">
             <div class="text-[11px] font-bold text-blue-800 uppercase">মোট সংগৃহীত COD</div>
-            <div class="text-lg sm:text-xl xl:text-2xl font-black text-blue-700 mt-1 truncate tabular-nums" id="ptSummaryTotalCod">৳<?= number_format($ptDelCod) ?></div>
+            <div class="text-lg sm:text-xl font-black text-blue-700 mt-1 truncate tabular-nums" id="ptSummaryTotalCod">৳<?= number_format($ptDelCod) ?></div>
             <div class="text-xs text-blue-600 font-medium mt-0.5 truncate">ডেলিভার্ড পার্সেল থেকে</div>
         </div>
         <div class="p-3.5 sm:p-4 rounded-xl bg-amber-50/60 border border-amber-100 min-w-0 overflow-hidden">
             <div class="text-[11px] font-bold text-amber-800 uppercase">হোল্ড / চলমান COD</div>
-            <div class="text-lg sm:text-xl xl:text-2xl font-black text-amber-700 mt-1 truncate tabular-nums" id="ptSummaryTransitCod">৳<?= number_format($ptActiveCod) ?></div>
+            <div class="text-lg sm:text-xl font-black text-amber-700 mt-1 truncate tabular-nums" id="ptSummaryTransitCod">৳<?= number_format($ptActiveCod) ?></div>
             <div class="text-xs text-amber-600 font-medium mt-0.5 truncate"><?= number_format($ptActiveCount) ?> টি কুরিয়ারে চলমান</div>
         </div>
         <div class="p-3.5 sm:p-4 rounded-xl bg-rose-50/60 border border-rose-100 min-w-0 overflow-hidden">
             <div class="text-[11px] font-bold text-rose-800 uppercase">মোট রিটার্ন ও বাতিল</div>
-            <div class="text-lg sm:text-xl xl:text-2xl font-black text-rose-700 mt-1 truncate tabular-nums" id="ptSummaryReturnCount"><?= number_format($ptTotalReturnCount) ?> টি</div>
+            <div class="text-lg sm:text-xl font-black text-rose-700 mt-1 truncate tabular-nums" id="ptSummaryReturnCount"><?= number_format($ptTotalReturnCount) ?> টি</div>
             <div class="text-xs text-rose-600 font-medium mt-0.5 truncate"><?= $ptTotalReturnPct ?>% সামগ্রিক রিটার্ন হার</div>
         </div>
     </div>
