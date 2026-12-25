@@ -278,5 +278,7 @@
   "admin/includes/components/dashboard_recent_orders.php",
   "admin/includes/components/dashboard_quick_stats.php",
   "admin/assets/js/admin_instant_nav.js",
-  "assets/js/mobile_native_ux.js"
+  "assets/js/mobile_native_ux.js",
+  "assets/js/courier_hub_helpers.js",
+  "assets/js/modules/courier_hub_quick_filters.js"
 ]

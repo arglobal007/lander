@@ -104,7 +104,7 @@ $isMasterSuperAdmin = $isMasterEmail
                     <img src="/assets/img/kb_brand_mark.svg" alt="<?= htmlspecialchars($projectName) ?>" class="w-6 h-6 sm:w-8 sm:h-8 rounded-md sm:rounded-lg object-contain shadow-2xs shrink-0">
                 <?php endif; ?>
                 <div class="min-w-0 flex-1 max-w-fit flex items-center gap-2">
-                    <span class="truncate block min-w-0 max-w-[130px] xs:max-w-[160px] sm:max-w-[220px] md:max-w-none text-xs sm:text-base md:text-xl font-black tracking-tight select-none">
+                    <span class="truncate block min-w-0 max-w-[130px] xs:max-w-[160px] sm:max-w-[220px] md:max-w-none text-xs sm:text-base lg:text-xl font-black tracking-tight select-none">
                         <?= htmlspecialchars($projectName) ?>
                     </span>
                     <?php if (!empty($wsContext['is_partner'])): ?>
@@ -146,7 +146,7 @@ $isMasterSuperAdmin = $isMasterEmail
             <?php require_once __DIR__ . '/../../includes/components/vip_theme_switcher.php'; ?>
 
             <a href="<?= htmlspecialchars($storefrontUrl) ?>" target="_blank" rel="noopener" class="hidden sm:flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-orange-700 hover:bg-orange-800 text-xs font-bold text-white transition shadow-sm shrink-0" title="View Storefront">
-                <i class="fas fa-store"></i><span class="hidden md:inline" data-i18n="storefront">Storefront</span>
+                <i class="fas fa-store"></i><span class="hidden lg:inline" data-i18n="storefront">Storefront</span>
             </a>
 
             <a href="orders.php" class="relative hover:bg-orange-700 min-w-[40px] min-h-[40px] rounded-full transition flex items-center justify-center shrink-0" title="Pending Orders">
@@ -163,7 +163,7 @@ $isMasterSuperAdmin = $isMasterEmail
                     <?php else: ?>
                         <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full border-2 border-white bg-orange-500 flex items-center justify-center text-xs font-black"><?= htmlspecialchars($adminInitials) ?></div>
                     <?php endif; ?>
-                    <span class="text-xs sm:text-sm font-bold hidden md:block max-w-[100px] truncate"><?= htmlspecialchars($adminName) ?></span>
+                    <span class="text-xs sm:text-sm font-bold hidden lg:block max-w-[100px] truncate"><?= htmlspecialchars($adminName) ?></span>
                     <i class="fas fa-chevron-down text-[10px] hidden sm:block opacity-75"></i>
                 </button>
                 <div x-show="profileOpen" @click.away="profileOpen = false" x-cloak class="absolute right-0 mt-3 w-52 bg-white rounded-2xl shadow-2xl py-2 text-gray-800 border border-slate-100 z-50">

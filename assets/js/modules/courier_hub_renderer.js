@@ -2,7 +2,7 @@
  * Sector 2: Courier Hub UI Metric, Table & Log Renderer
  * Extracted from assets/js/courier_hub.js (< 75 lines, FAANG modular standard).
  */
-const CourierHubRenderer = (() => {
+var CourierHubRenderer = (() => {
     const fmt = (n) => Number(n || 0).toLocaleString('en-IN');
     const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 

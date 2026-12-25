@@ -8,7 +8,7 @@
  * @version 2.2.0
  */
 
-const CourierHubBreakdown = (() => {
+var CourierHubBreakdown = (() => {
     'use strict';
 
     let activeFilter = { type: null, value: null };

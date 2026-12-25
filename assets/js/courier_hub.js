@@ -4,7 +4,7 @@
  * Strictly < 300 lines (FAANG Rule 3 Compliant).
  * @version 3.820.0
  */
-const CourierHub = (() => {
+var CourierHub = (() => {
     let activeTab = 'dispatch_queue', parcels = (Array.isArray(window.__INITIAL_COURIER_DATA__?.parcels) ? window.__INITIAL_COURIER_DATA__.parcels : []), logs = [], selectedIds = new Set(), debounceTimer = null, statusFilter = 'confirmed', dateFilter = '', startDate = '', endDate = '', rtoRiskFilter = false, cohortFilter = 'all', geoZoneFilter = 'all', limitCount = 2000, unprintedOnly = false, currentPage = 1;
     const pageSize = 50;
     const cache = new Map(), fmt = (n) => Number(n || 0).toLocaleString('en-IN'), esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -263,10 +263,12 @@ const CourierHub = (() => {
             window.CourierHubBreakdown?.render('hub-breakdown-container', parcels, () => { renderTable(); updateSelectionSummary(); });
             renderTable(); renderLogs(); updateSelectionSummary();
         } else if (qTab && qTab !== 'dispatch_queue') { switchTab(qTab); } else { reload(true); }
-        if (window.OrderSyncBus) window.OrderSyncBus.subscribe(() => { cache.clear(); debouncedReload(); });
-        window.addEventListener('focus', () => { cache.clear(); reload(true); });
-        setInterval(() => { if (selectedIds.size === 0 && !document.querySelector('.hub-booking-action[disabled]')) { cache.clear(); reload(true); } }, 45000);
-        document.addEventListener('click', (e) => { if (!e.target.closest('#hub-print-dropdown')) document.getElementById('hub-print-menu')?.classList.add('hidden'); });
+        if (!window.__courierHubGlobalListenersBound) {
+            window.__courierHubGlobalListenersBound = true;
+            if (window.OrderSyncBus) window.OrderSyncBus.subscribe(() => { cache.clear(); debouncedReload(); });
+            window.addEventListener('focus', () => { cache.clear(); reload(true); });
+            setInterval(() => { if (selectedIds.size === 0 && !document.querySelector('.hub-booking-action[disabled]')) { cache.clear(); reload(true); } }, 45000);
+            document.addEventListener('click', (e) => { if (!e.target.closest('#hub-print-dropdown')) document.getElementById('hub-print-menu')?.classList.add('hidden'); }); }
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 

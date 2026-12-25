@@ -71,7 +71,7 @@ $hubReturnedCount = number_format((int)($hubSummary['returned_count'] ?? 0)); $h
 
     <!-- 3. Navigation Bar (Ultra Clean 3-Tab System + Filter) -->
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-4">
-        <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3 border-b border-slate-100 pb-3">
+        <div class="flex flex-col gap-3 border-b border-slate-100 pb-3">
             <!-- 3 Simple Clean Tabs -->
             <?php $isPathaoOnly = true; ?>
             <script>window.COURIER_HUB_PATHAO_ONLY = <?= $isPathaoOnly ? 'true' : 'false' ?>;</script>

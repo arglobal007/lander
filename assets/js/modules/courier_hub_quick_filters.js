@@ -5,7 +5,7 @@
  * 
  * @version 1.0.0
  */
-const CourierHubQuickFilters = (() => {
+var CourierHubQuickFilters = (() => {
     'use strict';
 
     const state = { employee: '', product: '', channel: '', zone: 'all' };
