@@ -20,8 +20,8 @@ GamifiedFunnelService::ensureSchema($pdo);
     <!-- Header Banner -->
     <div class="bg-white border border-orange-200 rounded-3xl p-6 text-slate-900 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 mb-2">
-                <span class="px-3 py-1 rounded-full text-xs font-black bg-teal-50 text-teal-700 border border-teal-200 flex items-center gap-1.5">
+            <div class="flex flex-wrap items-center gap-2 mb-2">
+                <span class="px-3 py-1 rounded-full text-xs font-black bg-teal-50 text-teal-700 border border-teal-200 inline-flex items-center gap-1.5 whitespace-nowrap">
                     <i class="fa-solid fa-bell text-teal-600"></i> PUSH NOTIFICATIONS & SPIN FUNNEL
                 </span>
                 <span class="text-xs text-slate-500">• ওয়েব পুশ ও গ্যামিফাইড স্পিন লিড</span>
@@ -32,11 +32,11 @@ GamifiedFunnelService::ensureSchema($pdo);
             </h1>
             <p class="text-xs text-slate-500 mt-1">রিয়েল-টাইম ব্রাউজার পুশ ব্রডকাস্ট, গ্যামিফাইড লাকি-ড্র লিড সংগ্রহ এবং ওয়ান-ক্লিক হোয়াটসঅ্যাপ কুপন কনভার্সন।</p>
         </div>
-        <div class="flex flex-wrap items-center gap-3">
-            <button type="button" onclick="PushCampaignsManager.openBroadcastModal()" class="px-4 py-2.5 bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 text-white font-black rounded-2xl text-xs shadow-md transition active:scale-95 flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-3 shrink-0">
+            <button type="button" onclick="PushCampaignsManager.openBroadcastModal()" class="px-4 py-2.5 bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 text-white font-black rounded-2xl text-xs shadow-md transition active:scale-95 flex items-center gap-2 whitespace-nowrap cursor-pointer">
                 <i class="fa-solid fa-paper-plane"></i> <span>+ নতুন পুশ ক্যাম্পেইন</span>
             </button>
-            <button type="button" onclick="PushCampaignsManager.openHistoryDrawer()" class="px-4 py-2.5 bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 rounded-2xl text-xs font-bold transition flex items-center gap-1.5">
+            <button type="button" onclick="PushCampaignsManager.openHistoryDrawer()" class="px-4 py-2.5 bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 rounded-2xl text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
                 <i class="fa-solid fa-clock-rotate-left text-teal-600"></i> <span>ক্যাম্পেইন হিস্ট্রি</span>
             </button>
         </div>

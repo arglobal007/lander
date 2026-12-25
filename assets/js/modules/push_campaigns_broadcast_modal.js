@@ -2,7 +2,7 @@
  * Push Campaigns Broadcast Modal & History Drawer Module
  * FAANG Modular Architecture - Safe Buffer 70-100 Lines
  */
-const PushBroadcastHelper = {
+var PushBroadcastHelper = {
     openBroadcastModal() {
         document.getElementById('modalBroadcast')?.classList.remove('hidden');
     },

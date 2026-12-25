@@ -4,7 +4,7 @@
  * @version 1.4.0 (SemVer 2.0.0)
  */
 
-const PushCampaignsManager = {
+var PushCampaignsManager = {
     leads: [],
     searchTimer: null,
 
@@ -173,4 +173,8 @@ const PushCampaignsManager = {
     }
 };
 
-document.addEventListener('DOMContentLoaded', () => PushCampaignsManager.init());
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => PushCampaignsManager.init());
+} else {
+    PushCampaignsManager.init();
+}
