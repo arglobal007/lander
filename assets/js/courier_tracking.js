@@ -3,9 +3,9 @@
  * Strictly < 200 lines. Complies with 200-300 lines limit.
  */
 
-let activeTrackedLocalOrder = null;
+var activeTrackedLocalOrder = null;
 
-document.addEventListener('DOMContentLoaded', () => {
+function initCourierTrackingPage() {
     const params = new URLSearchParams(window.location.search);
     const cid = params.get('cid');
     if (cid) {
@@ -15,7 +15,9 @@ document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('trackingSearchForm')?.dispatchEvent(new Event('submit'));
         }
     }
-});
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initCourierTrackingPage);
+else initCourierTrackingPage();
 
 function setQuickTrack(val, prov) {
     document.getElementById('trackQuery').value = val;

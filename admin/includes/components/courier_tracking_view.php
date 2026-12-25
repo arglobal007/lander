@@ -28,7 +28,7 @@ try {
     <form id="trackingSearchForm" onsubmit="handleTrackingSearch(event)" class="grid grid-cols-1 lg:grid-cols-4 gap-3">
         <div class="lg:col-span-1">
             <label for="trackProvider" class="block text-xs font-bold text-gray-700 mb-1">কুরিয়ার নির্বাচন</label>
-            <select id="trackProvider" name="provider" aria-label="কুরিয়ার নির্বাচন" class="w-full h-[42px] text-xs font-semibold border border-gray-300 rounded-lg px-3 bg-white focus:ring-2 focus:ring-orange-500">
+            <select id="trackProvider" name="provider" aria-label="কুরিয়ার নির্বাচন" class="w-full h-11 text-xs font-semibold border border-gray-300 rounded-lg px-3 bg-white focus:ring-2 focus:ring-orange-500">
                 <option value="auto">🔍 অটো-ডিটেক্ট (Auto)</option>
                 <?php if (!$isTrackPathaoOnly): ?>
                 <option value="steadfast">Steadfast Courier</option>
@@ -40,14 +40,14 @@ try {
         <div class="lg:col-span-2">
             <label for="trackQuery" class="block text-xs font-bold text-gray-700 mb-1">CID, Tracking Code, ইনভয়েস বা ফোন নম্বর *</label>
             <div class="relative">
-                <input type="text" id="trackQuery" name="track_query" autocomplete="off" aria-label="CID, Tracking Code, ইনভয়েস অথবা কাস্টমার ফোন নম্বর" required placeholder="Consignment ID, অর্ডার নম্বর বা 017XXXXXXXX" class="w-full h-[42px] text-xs font-mono border border-gray-300 rounded-lg pl-9 pr-3 focus:ring-2 focus:ring-orange-500 focus:outline-none">
-                <i class="fa-solid fa-magnifying-glass absolute left-3 top-3.5 text-gray-400 text-xs"></i>
+                <input type="text" id="trackQuery" name="track_query" autocomplete="off" aria-label="CID, Tracking Code, ইনভয়েস অথবা কাস্টমার ফোন নম্বর" required placeholder="Consignment ID, অর্ডার নম্বর বা 017XXXXXXXX" class="w-full h-11 text-xs font-mono border border-gray-300 rounded-lg pl-9 pr-3 focus:ring-2 focus:ring-orange-500 focus:outline-none">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs pointer-events-none"></i>
             </div>
         </div>
 
         <div class="lg:col-span-1 flex items-end">
-            <button type="submit" id="btnTrackSubmit" class="w-full h-[42px] px-4 bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs rounded-lg shadow-sm transition flex items-center justify-center gap-2 whitespace-nowrap">
-                <i class="fa-solid fa-radar"></i> লাইভ ট্র্যাক করুন
+            <button type="submit" id="btnTrackSubmit" class="w-full h-11 px-4 bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs rounded-lg shadow-sm transition flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer">
+                <i class="fa-solid fa-satellite-dish"></i> লাইভ ট্র্যাক করুন
             </button>
         </div>
     </form>

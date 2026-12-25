@@ -19,7 +19,7 @@ require_once __DIR__ . '/includes/header.php';
     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-gray-200">
         <div>
             <div class="flex items-center gap-2 text-xs font-semibold text-orange-600 uppercase tracking-wider">
-                <i class="fa-solid fa-radar"></i> Live Tracking Engine
+                <i class="fa-solid fa-satellite-dish"></i> Live Tracking Engine
             </div>
             <h1 class="text-xl sm:text-2xl font-bold text-gray-900 mt-1 flex flex-wrap items-center gap-2">
                 <span>লাইভ ট্র্যাকিং রাডার</span>
