@@ -149,9 +149,14 @@ require_once __DIR__ . '/includes/header.php';
 <?php require __DIR__ . '/includes/components/daily_hishab_modal.php'; ?>
 <script src="/assets/js/daily_hishab.js?v=<?= $appVer ?>"></script>
 <script>
-    document.addEventListener('DOMContentLoaded', () => {
-        DailyHishab.init({ endpoint: '/api/api_daily_hishab.php', isPartner: false });
-    });
+    (() => {
+        const bootDailyHishab = () => DailyHishab.init({ endpoint: '/api/api_daily_hishab.php', isPartner: false });
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', bootDailyHishab);
+        } else {
+            bootDailyHishab();
+        }
+    })();
 </script>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

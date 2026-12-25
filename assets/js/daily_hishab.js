@@ -3,7 +3,7 @@
  * Strictly < 230 lines (FAANG Modular Rule 3 Compliant).
  * @version 1.0.0 (SemVer 2.0.0)
  */
-const DailyHishab = (() => {
+var DailyHishab = (() => {
     let apiEndpoint = '/api/api_daily_hishab.php', isPartner = false, matrixData = [], summaryData = {}, filterOptions = { employees: [], branches: [] };
     const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const fmt = (n) => Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
