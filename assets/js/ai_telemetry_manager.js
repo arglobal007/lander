@@ -4,7 +4,7 @@
  * @version 1.7.0 (SemVer 2.0.0)
  */
 
-const AiTelemetryManager = {
+var AiTelemetryManager = {
     logs: [],
     searchTimer: null,
 
@@ -137,4 +137,8 @@ const AiTelemetryManager = {
     }
 };
 
-document.addEventListener('DOMContentLoaded', () => AiTelemetryManager.init());
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => AiTelemetryManager.init());
+} else {
+    AiTelemetryManager.init();
+}

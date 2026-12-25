@@ -20,8 +20,8 @@ AiTelemetryService::ensureSchema($pdo);
     <!-- Header Banner -->
     <div class="bg-white border border-orange-200 rounded-3xl p-6 text-slate-900 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 mb-2">
-                <span class="px-3 py-1 rounded-full text-xs font-black bg-teal-50 text-teal-700 border border-teal-200 flex items-center gap-1.5">
+            <div class="flex flex-wrap items-center gap-2 mb-2">
+                <span class="px-3 py-1 rounded-full text-xs font-black bg-teal-50 text-teal-700 border border-teal-200 inline-flex items-center gap-1.5 whitespace-nowrap">
                     <i class="fa-solid fa-microchip text-teal-600"></i> PROMPT CACHING & TOKEN TELEMETRY
                 </span>
                 <span class="text-xs text-slate-500">• এআই খরচ সাশ্রয় ও টোকেন অডিট</span>
@@ -32,11 +32,11 @@ AiTelemetryService::ensureSchema($pdo);
             </h1>
             <p class="text-xs text-slate-500 mt-1">প্রম্পট হ্যাশিং ও কনটেক্সট ক্যাশিং প্রযুক্তির মাধ্যমে ৯০% টোকেন খরচ হ্রাস এবং লাইভ লেটেন্সি ট্র্যাকিং।</p>
         </div>
-        <div class="flex flex-wrap items-center gap-3">
-            <button type="button" onclick="AiTelemetryManager.clearCache()" class="px-4 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-2xl text-xs font-bold transition flex items-center gap-1.5">
+        <div class="flex flex-wrap items-center gap-3 shrink-0">
+            <button type="button" onclick="AiTelemetryManager.clearCache()" class="px-4 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-2xl text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
                 <i class="fa-solid fa-trash-can"></i> <span>ক্যাশ রিসেট</span>
             </button>
-            <button type="button" onclick="AiTelemetryManager.refreshAll()" class="px-4 py-2.5 bg-orange-600 hover:bg-orange-700 text-white rounded-2xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
+            <button type="button" onclick="AiTelemetryManager.refreshAll()" class="px-4 py-2.5 bg-orange-600 hover:bg-orange-700 text-white border border-transparent rounded-2xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm whitespace-nowrap cursor-pointer">
                 <i class="fa-solid fa-rotate"></i> <span>রিফ্রেশ</span>
             </button>
         </div>
