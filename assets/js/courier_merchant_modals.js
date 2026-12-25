@@ -2,7 +2,7 @@
  * Courier Merchant Modal & Handshake Diagnostic Engine
  * @version 1.0.0
  */
-const MerchantModals = (() => {
+var MerchantModals = (() => {
     const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
     function openImportModal() {

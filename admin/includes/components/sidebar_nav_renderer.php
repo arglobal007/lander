@@ -44,7 +44,8 @@ if (!function_exists('render_sidebar_nav_group')) {
                             if (!empty($parsedHref['query'])) {
                                 parse_str($parsedHref['query'], $lq);
                                 foreach ($lq as $qk => $qv) {
-                                    if (!isset($_GET[$qk]) || (string)$_GET[$qk] !== (string)$qv) {
+                                    $curVal = $_GET[$qk] ?? (($currentScript === 'courier_merchant.php' && $qk === 'portal') ? 'pathao' : null);
+                                    if ($curVal === null || (string)$curVal !== (string)$qv) {
                                         $isActive = false;
                                         break;
                                     }

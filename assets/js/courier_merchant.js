@@ -5,7 +5,7 @@
  * @version 4.3.0
  */
 
-const MerchantPanel = (() => {
+var MerchantPanel = (() => {
     const fmt = (n) => Number(n || 0).toLocaleString('en-BD'), esc = (s) => String(s || '').replace(/&#039;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])), setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
     let rawPathaoList = [], rawSteadfastList = [], activeFilter = 'all', currentStoreId = null, cachedStores = [], currentPage = 1, totalPages = 1, totalRecords = 0, currentDateRange = 'all', primaryStoreName = 'Misty Rani Shop(Jashore)';
     let searchDebounceTimer = null, syncTimerSeconds = 15, isSyncing = false;
@@ -202,11 +202,8 @@ const MerchantPanel = (() => {
     }
 
     function initAutoSyncTicker() {
-        setInterval(() => {
-            syncTimerSeconds--;
-            if (syncTimerSeconds <= 0) { syncTimerSeconds = 15; loadDashboards(currentStoreId, currentPage, true); }
-            setTxt('syncCountdown', `${syncTimerSeconds}s`);
-        }, 1000);
+        if (window.__merchantSyncTickerId) clearInterval(window.__merchantSyncTickerId);
+        window.__merchantSyncTickerId = setInterval(() => { syncTimerSeconds--; if (syncTimerSeconds <= 0) { syncTimerSeconds = 15; loadDashboards(currentStoreId, currentPage, true); } setTxt('syncCountdown', `${syncTimerSeconds}s`); }, 1000);
     }
 
     function copyCid(cid, el) {
@@ -296,4 +293,4 @@ const MerchantPanel = (() => {
         }
     };
 })();
-document.addEventListener('DOMContentLoaded', () => MerchantPanel.init());
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => MerchantPanel.init()); else MerchantPanel.init();
