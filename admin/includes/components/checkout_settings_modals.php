@@ -69,7 +69,7 @@ declare(strict_types=1);
 </div>
 
 <!-- Delete Confirmation Modal -->
-<div id="deleteModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 bg-slate-900/60 backdrop-blur-xs">
+<div id="deleteModal" class="fixed inset-0 z-[9999] hidden items-center justify-center p-3 bg-slate-900/60 backdrop-blur-xs">
     <div class="relative w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl border border-slate-200">
         <div class="flex items-start justify-between border-b border-slate-100 pb-3">
             <h2 class="text-lg font-bold text-slate-900">প্রোফাইল মুছুন</h2>

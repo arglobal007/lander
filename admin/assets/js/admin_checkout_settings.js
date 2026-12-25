@@ -5,8 +5,10 @@
 (function () {
     'use strict';
 
-    document.addEventListener('DOMContentLoaded', function () {
+    function initCheckoutSettings() {
         const profileModal = document.getElementById('profileModal');
+        if (!profileModal || profileModal.dataset.csBound) return;
+        profileModal.dataset.csBound = '1';
         const deleteModal = document.getElementById('deleteModal');
         const profileForm = document.getElementById('profileForm');
         const profileModalTitle = document.getElementById('profileModalTitle');
@@ -46,12 +48,14 @@
             if (!modalEl) return;
             modalEl.classList.remove('hidden');
             modalEl.classList.add('flex');
+            document.getElementById('vipMobileBottomNav')?.classList.add('hidden');
         }
 
         function closeModal(modalEl) {
             if (!modalEl) return;
             modalEl.classList.add('hidden');
             modalEl.classList.remove('flex');
+            document.getElementById('vipMobileBottomNav')?.classList.remove('hidden');
         }
 
         createBtn?.addEventListener('click', function () {
@@ -65,9 +69,8 @@
             openModal(profileModal);
         });
 
-        document.addEventListener('click', async function (e) {
-            const editBtn = e.target.closest('.profile-edit-btn');
-            if (editBtn) {
+        document.querySelectorAll('.profile-edit-btn').forEach((editBtn) => {
+            editBtn.addEventListener('click', async function () {
                 let data = {};
                 try {
                     data = JSON.parse(editBtn.getAttribute('data-profile') || '{}');
@@ -96,32 +99,40 @@
                         }
                     } catch (_) {}
                 }
-                return;
-            }
+            });
+        });
 
-            const delBtn = e.target.closest('.profile-delete-btn');
-            if (delBtn) {
+        document.querySelectorAll('.profile-delete-btn').forEach((delBtn) => {
+            delBtn.addEventListener('click', function () {
                 const pid = delBtn.getAttribute('data-profile-id') || '';
                 const pname = delBtn.getAttribute('data-profile-name') || 'এই প্রোফাইল';
                 if (deleteProfileIdField) deleteProfileIdField.value = pid;
                 if (deleteProfileName) deleteProfileName.textContent = `আপনি কি নিশ্চিতভাবে "${pname}" প্রোফাইলটি মুছে ফেলতে চান?`;
                 openModal(deleteModal);
-                return;
-            }
+            });
+        });
 
+        profileModal.addEventListener('click', function (e) {
             if (e.target.closest('.modal-close') || e.target === profileModal) {
                 closeModal(profileModal);
             }
+        });
+        deleteModal?.addEventListener('click', function (e) {
             if (e.target.closest('.delete-modal-close') || e.target === deleteModal) {
                 closeModal(deleteModal);
             }
         });
 
-        document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape') {
-                closeModal(profileModal);
-                closeModal(deleteModal);
-            }
-        });
-    });
+        if (!window.__checkoutSettingsEscBound) {
+            window.__checkoutSettingsEscBound = true;
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') {
+                    closeModal(document.getElementById('profileModal'));
+                    closeModal(document.getElementById('deleteModal'));
+                }
+            });
+        }
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initCheckoutSettings);
+    else initCheckoutSettings();
 })();
