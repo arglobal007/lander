@@ -282,5 +282,7 @@
   "assets/js/courier_hub_helpers.js",
   "assets/js/modules/courier_hub_quick_filters.js",
   "assets/js/modules/courier_fix_wizard.js",
-  "assets/js/modules/courier_location_matcher.js"
+  "assets/js/modules/courier_location_matcher.js",
+  "assets/js/rto_radar.js",
+  "admin/includes/components/rto_advance_modal.php"
 ]

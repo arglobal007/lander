@@ -5,8 +5,7 @@
  * Line limit: strictly 200 - 300 lines (FAANG Modular Rule 3)
  */
 
-document.addEventListener('alpine:init', () => {
-    Alpine.data('rtoRadarApp', () => ({
+window.createRtoRadarApp = window.createRtoRadarApp || (() => ({
         tab: 'all',
         searchQuery: '',
         loading: false,
@@ -161,4 +160,18 @@ document.addEventListener('alpine:init', () => {
             }
         }
     }));
-});
+
+(function registerRtoRadarAlpine() {
+    if (window.Alpine && typeof window.Alpine.data === 'function') {
+        window.Alpine.data('rtoRadarApp', window.createRtoRadarApp);
+        const root = document.querySelector('[x-data="rtoRadarApp()"]');
+        if (root && !root._x_dataStack && typeof window.Alpine.initTree === 'function') {
+            window.Alpine.initTree(root);
+        }
+    } else if (!window.__rtoRadarAlpineBound) {
+        window.__rtoRadarAlpineBound = true;
+        document.addEventListener('alpine:init', () => {
+            window.Alpine.data('rtoRadarApp', window.createRtoRadarApp);
+        });
+    }
+})();

@@ -8,7 +8,7 @@ declare(strict_types=1);
 ?>
 
 <!-- Modal: Record Advance Payment -->
-<div x-show="advanceModalOpen" x-cloak @keydown.escape.window="advanceModalOpen = false" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+<div x-show="advanceModalOpen" x-cloak @keydown.escape.window="advanceModalOpen = false" class="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-slate-200" @click.outside="advanceModalOpen = false">
         <div class="flex justify-between items-center pb-2 border-b border-slate-100">
             <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
