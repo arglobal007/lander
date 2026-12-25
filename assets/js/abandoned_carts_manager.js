@@ -4,7 +4,7 @@
  * Strictly < 220 lines (Global FAANG Rule 3).
  */
 
-const AbandonedCartsManager = (function () {
+var AbandonedCartsManager = (function () {
     'use strict';
     let allCarts = [], empStats = [], currentFilter = 'abandoned', dateRange = 'all', assignFilter = 'all', searchQuery = '', limit = 100;
     const selectedIds = new Set();
@@ -255,7 +255,7 @@ const AbandonedCartsManager = (function () {
 
     function toast(msg, type = 'info') {
         const d = document.createElement('div');
-        d.className = `fixed bottom-20 right-5 z-50 text-white px-4 py-3 rounded-2xl shadow-2xl border text-xs font-bold ${type === 'success' ? 'bg-emerald-900 border-emerald-500' : (type === 'error' ? 'bg-rose-900 border-rose-500' : 'bg-slate-900 border-slate-700')}`;
+        d.className = `fixed top-20 right-4 z-[70] text-white px-4 py-3 rounded-2xl shadow-2xl border text-xs font-bold ${type === 'success' ? 'bg-emerald-900 border-emerald-500' : (type === 'error' ? 'bg-rose-900 border-rose-500' : 'bg-slate-900 border-slate-700')}`;
         d.textContent = msg;
         document.body.appendChild(d);
         setTimeout(() => { d.style.opacity = '0'; setTimeout(() => d.remove(), 350); }, 3000);

@@ -23,9 +23,9 @@ $initCarts = AbandonedCartTaskHelper::enrichCartsForUi(
 );
 ?>
 
-<div class="max-w-7xl mx-auto space-y-6">
+<div class="max-w-7xl mx-auto space-y-6 pb-24 lg:pb-6">
     <!-- Header Banner (Clean White + Orange VIP Theme) -->
-    <div class="relative overflow-hidden bg-white rounded-3xl p-5 sm:p-6 border border-orange-200/90 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+    <div class="relative overflow-hidden bg-white rounded-3xl p-4 sm:p-6 border border-orange-200/90 shadow-xs flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
         <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600"></div>
         <div>
             <div class="flex items-center gap-2 mb-2 flex-wrap">
@@ -54,7 +54,7 @@ $initCarts = AbandonedCartTaskHelper::enrichCartsForUi(
     </div>
 
     <!-- 4 FAANG KPI Cards (Pre-rendered SSR, 0ms load) -->
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div class="p-4 bg-white rounded-2xl border border-slate-200 shadow-xs">
             <span class="text-xs font-bold text-slate-500 uppercase block mb-1">আসল ড্রপ-অফ লিড</span>
             <strong id="kpiTotalAbandoned" class="text-2xl font-black text-amber-600"><?= (int)($initMetrics['total_abandoned'] ?? 0) ?> টি</strong>
@@ -139,12 +139,12 @@ $initCarts = AbandonedCartTaskHelper::enrichCartsForUi(
         </div>
     </div>
 
-    <!-- Dual-View: Native Mobile Cards (< md) + Desktop Table (>= md) -->
-    <div id="cartsCardsContainer" class="block md:hidden space-y-3">
+    <!-- Dual-View: Native Mobile & Tablet Cards (< lg) + Desktop Table (>= lg) -->
+    <div id="cartsCardsContainer" class="block lg:hidden space-y-3">
         <?= abandoned_ssr_mobile_cards($initCarts) ?>
     </div>
 
-    <div class="hidden md:block bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
+    <div class="hidden lg:block bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
                 <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold text-[11px] uppercase tracking-wider">
@@ -168,7 +168,7 @@ $initCarts = AbandonedCartTaskHelper::enrichCartsForUi(
 </div>
 
 <!-- Sticky Bottom Floating Bulk Task Assignment Bar -->
-<div id="abandonedBulkBar" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[95vw] max-w-4xl bg-slate-900/95 backdrop-blur-md text-white rounded-2xl shadow-2xl border border-amber-500/40 px-4 py-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 transition-all duration-200 translate-y-24 opacity-0 pointer-events-none">
+<div id="abandonedBulkBar" class="fixed bottom-20 md:bottom-4 left-1/2 -translate-x-1/2 z-40 w-[95vw] max-w-4xl bg-slate-900/95 backdrop-blur-md text-white rounded-2xl shadow-2xl border border-amber-500/40 px-4 py-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 transition-all duration-200 translate-y-24 opacity-0 pointer-events-none">
     <div class="flex items-center justify-between gap-2 shrink-0">
         <div class="flex items-center gap-2">
             <span id="abandonedSelectedCount" class="px-2.5 py-1 rounded-xl bg-amber-500 text-slate-950 font-black text-xs">0</span>

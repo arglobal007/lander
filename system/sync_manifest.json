@@ -270,5 +270,8 @@
   "includes/components/bulk_wizard_view.php",
   "includes/components/bulk_batch_product_selector.php",
   "admin/duplicates.php",
-  "admin/includes/components/duplicates/duplicate_cluster_action_dock.php"
+  "admin/includes/components/duplicates/duplicate_cluster_action_dock.php",
+  "admin/abandoned_carts.php",
+  "assets/js/abandoned_carts_manager.js",
+  "assets/js/abandoned_carts_renderer.js"
 ]

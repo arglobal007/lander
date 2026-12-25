@@ -4,7 +4,7 @@
  * Strictly < 180 lines (Global FAANG Rule 3).
  */
 
-const AbandonedCartsRenderer = (function () {
+var AbandonedCartsRenderer = (function () {
     'use strict';
 
     function esc(s) {
