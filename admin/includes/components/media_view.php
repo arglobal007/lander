@@ -118,7 +118,7 @@
                                                 ? "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23f1f5f9'/><text x='50%25' y='50%25' font-size='10' fill='%2394a3b8' text-anchor='middle' dominant-baseline='middle'>No Image</text></svg>"
                                                 : (string)$item['url'];
                                         ?>
-                                            <img src="<?= htmlspecialchars($mediaUrlSafe); ?>" alt="<?= htmlspecialchars($item['filename']); ?>" loading="lazy" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'100\' height=\'100\' viewBox=\'0 0 100 100\'><rect width=\'100\' height=\'100\' fill=\'%23f1f5f9\'/><text x=\'50%25\' y=\'50%25\' font-size=\'10\' fill=\'%2394a3b8\' text-anchor=\'middle\' dominant-baseline=\'middle\'>No Image</text></svg>';" class="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]">
+                                            <img src="<?= htmlspecialchars($mediaUrlSafe); ?>" alt="<?= htmlspecialchars($item['filename']); ?>" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'100\' height=\'100\' viewBox=\'0 0 100 100\'><rect width=\'100\' height=\'100\' fill=\'%23f1f5f9\'/><text x=\'50%25\' y=\'50%25\' font-size=\'10\' fill=\'%2394a3b8\' text-anchor=\'middle\' dominant-baseline=\'middle\'>No Image</text></svg>';" class="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]">
                                         <?php else: ?>
                                             <div class="flex h-full w-full flex-col items-center justify-center gap-2 text-slate-500">
                                                 <i class="fa-solid fa-video text-3xl"></i>
@@ -134,13 +134,13 @@
                                             <p class="truncate text-xs font-bold text-slate-800" data-filename-label title="<?= htmlspecialchars($item['filename']); ?>">
                                                 <?= htmlspecialchars($item['filename']); ?>
                                             </p>
-                                            <div class="mt-1 flex items-center justify-between text-[11px] text-slate-400">
-                                                <span><?= htmlspecialchars($item['filesize_label']); ?></span>
-                                                <span><?= htmlspecialchars($item['created_at_human']); ?></span>
+                                            <div class="mt-1 flex items-center justify-between gap-1 text-[10px] sm:text-[11px] text-slate-400 min-w-0">
+                                                <span class="whitespace-nowrap shrink-0"><?= htmlspecialchars($item['filesize_label']); ?></span>
+                                                <span class="truncate text-right"><?= htmlspecialchars($item['created_at_human']); ?></span>
                                             </div>
                                         </div>
                                         <div class="flex items-center gap-1.5 pt-1 border-t border-slate-100">
-                                            <button type="button" data-quick-copy-url class="flex-1 rounded-lg bg-slate-100 hover:bg-emerald-600 hover:text-white px-2 py-1.5 text-[11px] font-bold text-slate-700 transition flex items-center justify-center gap-1">
+                                            <button type="button" data-quick-copy-url class="flex-1 rounded-lg bg-slate-100 hover:bg-emerald-600 hover:text-white px-2 py-1.5 text-[10px] sm:text-[11px] font-bold text-slate-700 transition flex items-center justify-center gap-1 whitespace-nowrap">
                                                 <i class="fa-regular fa-copy"></i> লিঙ্ক কপি
                                             </button>
                                             <button type="button" data-quick-copy-tag class="rounded-lg bg-indigo-50 hover:bg-indigo-600 hover:text-white px-2 py-1.5 text-[11px] font-bold text-indigo-700 transition" title="Copy <img> Tag">&lt;img&gt;</button>
@@ -154,12 +154,12 @@
             </section>
 
             <!-- Right Detail Sidebar -->
-            <aside id="detail-panel" class="<?= $integrationMode ? 'hidden lg:block lg:opacity-50' : ''; ?> sticky top-24 h-fit rounded-3xl border border-slate-200/80 bg-white shadow-lg">
+            <aside id="detail-panel" class="<?= $integrationMode ? 'hidden lg:block lg:opacity-50' : ''; ?> sticky top-20 h-fit max-h-[calc(100vh-7rem)] overflow-y-auto rounded-3xl border border-slate-200/80 bg-white shadow-lg">
                 <div class="border-b border-slate-100 px-5 py-4">
                     <h2 class="text-base font-bold text-slate-900">File Details</h2>
                     <p class="text-xs text-slate-500">সিঙ্গেল ফাইল এডিট ও প্রিভিউ</p>
                 </div>
-                <div id="detail-body" class="px-5 py-6 text-sm text-slate-500">
+                <div id="detail-body" class="px-5 py-6 pb-24 text-sm text-slate-500">
                     <p>যেকোনো ছবির ওপর ক্লিক করলে এখানে বিস্তারিত দেখা যাবে।</p>
                 </div>
             </aside>

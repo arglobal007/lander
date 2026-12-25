@@ -5,7 +5,7 @@
  */
 ?>
 <!-- Search & Bulk Action Toolbar -->
-<div class="mb-6 flex flex-col gap-4 rounded-2xl bg-white p-4 shadow-sm border border-slate-200/80 lg:flex-row lg:items-center lg:justify-between">
+<div class="mb-6 flex flex-col gap-4 rounded-2xl bg-white p-4 shadow-sm border border-slate-200/80 xl:flex-row xl:items-center xl:justify-between">
     <form id="media-search" method="get" class="flex w-full flex-col gap-2.5 sm:flex-row sm:items-center lg:w-auto" role="search">
         <input type="hidden" name="integration" value="<?= $integrationMode ? 'true' : 'false'; ?>">
         <div class="relative block w-full sm:w-72">
