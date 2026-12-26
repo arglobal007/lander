@@ -169,7 +169,7 @@ $drawerStoreName = $drawerStoreInfo['name'] ?? 'Online Shop';
       ?>
       <a 
         id="cart-whatsapp-order-btn"
-        href="https://wa.me/<?= htmlspecialchars($waSupportPhone) ?>?text=<?= urlencode('হ্যালো KhajuraBazar Shop, আমি কার্টের পণ্যগুলো সরাসরি হোয়াটসঅ্যাপে অর্ডার করতে চাই।') ?>" 
+        href="https://wa.me/<?= htmlspecialchars($waSupportPhone) ?>?text=<?= urlencode('হ্যালো ' . ($drawerStoreInfo['name'] ?? 'BebshaBD') . ', আমি কার্টের পণ্যগুলো সরাসরি হোয়াটসঅ্যাপে অর্ডার করতে চাই।') ?>" 
         target="_blank"
         rel="noopener noreferrer"
         class="flex min-h-10 w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-emerald-700 active:scale-98 transition-all cursor-pointer"

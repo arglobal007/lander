@@ -16,9 +16,9 @@ require_once __DIR__ . '/includes/services/staff_auth_service.php';
 $pdo = baby_katha_db();
 $currentTenant = TenantResolverService::resolve($pdo);
 $tenantId = (int)($currentTenant['id'] ?? 1);
-$storeName = trim((string)($currentTenant['name'] ?? 'KhajuraBazar'));
+$storeName = trim((string)($currentTenant['name'] ?? 'BebshaBD'));
 $storeInitial = mb_substr($storeName, 0, 1, 'UTF-8');
-$storeDomain = !empty($currentTenant['custom_domain']) ? $currentTenant['custom_domain'] : (!empty($currentTenant['subdomain']) ? $currentTenant['subdomain'] . '.khajurabazar.store' : 'khajurabazar.store');
+$storeDomain = function_exists('baby_katha_tenant_domain') ? baby_katha_tenant_domain($pdo, $tenantId, $currentTenant) : ($_SERVER['HTTP_HOST'] ?? 'localhost');
 
 // 1. Auto-Redirect if Already Logged In
 if (superadmin_current() !== null) {

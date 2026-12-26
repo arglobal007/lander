@@ -29,9 +29,14 @@ if (!function_exists('kintecay_store_info')) {
         }
 
         $gen1 = function_exists('baby_katha_general_settings') ? baby_katha_general_settings(1) : [];
+        $rawSite1 = trim((string)($gen1['site_name'] ?? ''));
+        $reqHost1 = strtolower((string)($_SERVER['HTTP_HOST'] ?? 'bebshabd.com'));
+        if ($rawSite1 === '' || (!str_contains($reqHost1, 'khajurabazar') && stripos($rawSite1, 'khajura') !== false)) {
+            $rawSite1 = 'BebshaBD';
+        }
         return [
             'id'              => 1,
-            'name'            => !empty($gen1['site_name']) ? (string)$gen1['site_name'] : 'KhajuraBazar',
+            'name'            => $rawSite1,
             'tagline'         => 'খাঁটি ও প্রাকৃতিক পণ্য এবং প্রিমিয়াম লাইফস্টাইল সামগ্রী',
             'phone'           => !empty($gen1['support_phone']) ? (string)$gen1['support_phone'] : '01783764675',
             'currency'        => '৳',
@@ -40,7 +45,7 @@ if (!function_exists('kintecay_store_info')) {
             'theme_color'     => '#E11D48',
             'is_custom'       => false,
             'subdomain'       => '',
-            'domain'          => 'khajurabazar.store',
+            'domain'          => function_exists('baby_katha_master_domain') ? baby_katha_master_domain() : ($_SERVER['HTTP_HOST'] ?? 'localhost'),
         ];
     }
 }

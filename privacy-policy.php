@@ -64,7 +64,7 @@ $store = kintecay_store_info();
       <section class="space-y-2">
         <h2 class="text-base font-extrabold text-neutral-900">১. ভূমিকা</h2>
         <p>
-          <strong><?= htmlspecialchars($store['name']) ?></strong> (kintecay.com) গ্রাহকদের তথ্যের সর্বোচ্চ সুরক্ষা নিশ্চিত করতে প্রতিশ্রুতিবদ্ধ। আমাদের ওয়েবসাইট ব্যবহারের মাধ্যমে আপনি আমাদের এই প্রাইভেসি পলিসির শর্তাবলীর সাথে সম্মতি প্রকাশ করছেন।
+          <strong><?= htmlspecialchars($store['name']) ?></strong> (<?= htmlspecialchars($_SERVER['HTTP_HOST'] ?? 'bebshabd.com') ?>) গ্রাহকদের তথ্যের সর্বোচ্চ সুরক্ষা নিশ্চিত করতে প্রতিশ্রুতিবদ্ধ। আমাদের ওয়েবসাইট ব্যবহারের মাধ্যমে আপনি আমাদের এই প্রাইভেসি পলিসির শর্তাবলীর সাথে সম্মতি প্রকাশ করছেন।
         </p>
       </section>
 

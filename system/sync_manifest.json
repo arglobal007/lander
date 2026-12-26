@@ -312,5 +312,13 @@
   "includes/components/saas_platform_landing.php",
   "includes/components/store_fallback_data.php",
   "assets/js/pwa-install.js",
-  "includes/components/store_data.php"
+  "includes/components/store_data.php",
+  "includes/components/store_info_helper.php",
+  "includes/components/header.php",
+  "includes/components/footer.php",
+  "includes/components/cart_drawer.php",
+  "includes/components/whatsapp_floating_widget.php",
+  "privacy-policy.php",
+  "bill.php",
+  "staff.php"
 ]

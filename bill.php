@@ -86,7 +86,7 @@ if ($orderTenant && !empty($orderTenant['name'])) {
     $sitePhone = !empty($tSettings['support_phone']) ? (string)$tSettings['support_phone'] : (!empty($orderTenant['phone']) ? (string)$orderTenant['phone'] : '');
 } else {
     $tSettings1 = function_exists('baby_katha_general_settings') ? baby_katha_general_settings(1) : [];
-    $siteName = !empty($tSettings1['site_name']) ? (string)$tSettings1['site_name'] : (defined('PROJECT_NAME') && PROJECT_NAME ? PROJECT_NAME : 'KhajuraBazar');
+    $siteName = !empty($tSettings1['site_name']) ? (string)$tSettings1['site_name'] : (defined('PROJECT_NAME') && PROJECT_NAME ? PROJECT_NAME : 'BebshaBD');
     $sitePhone = !empty($tSettings1['support_phone']) ? (string)$tSettings1['support_phone'] : (defined('SUPPORT_PHONE') ? SUPPORT_PHONE : '');
 }
 

@@ -8,7 +8,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/i18n_helper.php';
 
 $store = function_exists('kintecay_store_info') ? kintecay_store_info() : [
-    'name' => 'KhajuraBazar',
+    'name' => 'BebshaBD',
     'phone' => '01700000000',
     'theme_color' => '#E11D48',
 ];

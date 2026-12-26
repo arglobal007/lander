@@ -3,8 +3,8 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/i18n_helper.php';
 
-$storeInfo = function_exists('kintecay_store_info') ? kintecay_store_info() : ['name' => 'Kintecay shop'];
-$curStoreName = $storeInfo['name'] ?? 'Kintecay shop';
+$storeInfo = function_exists('kintecay_store_info') ? kintecay_store_info() : ['name' => 'BebshaBD'];
+$curStoreName = $storeInfo['name'] ?? 'BebshaBD';
 $curThemeColor = $storeInfo['theme_color'] ?? '#E11D48';
 $isCustomStore = !empty($storeInfo['is_custom']);
 ?>
@@ -19,11 +19,7 @@ $isCustomStore = !empty($storeInfo['is_custom']);
           <?= htmlspecialchars(mb_substr($curStoreName, 0, 1)) ?>
         </div>
         <span class="tracking-tight whitespace-nowrap text-[20px] font-extrabold" style="color: <?= htmlspecialchars($curThemeColor) ?>;">
-          <?php if ($isCustomStore): ?>
-            <?= htmlspecialchars($curStoreName) ?>
-          <?php else: ?>
-            KhajuraBazar <span class="text-neutral-900 font-bold text-[18px]">Shop</span>
-          <?php endif; ?>
+          <?= htmlspecialchars($curStoreName) ?>
         </span>
       </a>
 
@@ -87,11 +83,7 @@ $isCustomStore = !empty($storeInfo['is_custom']);
           <?= htmlspecialchars(mb_substr($curStoreName, 0, 1)) ?>
         </div>
         <span class="text-[18px] font-extrabold tracking-tight" style="color: <?= htmlspecialchars($curThemeColor) ?>;">
-          <?php if ($isCustomStore): ?>
-            <?= htmlspecialchars($curStoreName) ?>
-          <?php else: ?>
-            KhajuraBazar <span class="text-neutral-900 font-bold text-base">Shop</span>
-          <?php endif; ?>
+          <?= htmlspecialchars($curStoreName) ?>
         </span>
       </a>
 

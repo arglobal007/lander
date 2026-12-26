@@ -18,7 +18,7 @@ if (str_starts_with($cleanWaDigits, '0')) {
     $cleanWaDigits = '880' . $cleanWaDigits;
 }
 
-$waGreeting = rawurlencode('আসসালামু আলাইকুম, ' . ($waStore['name'] ?? 'KhajuraBazar') . ' থেকে পণ্য ও অর্ডার সম্পর্কে জানতে চাচ্ছি।');
+$waGreeting = rawurlencode('আসসালামু আলাইকুম, ' . ($waStore['name'] ?? 'BebshaBD') . ' থেকে পণ্য ও অর্ডার সম্পর্কে জানতে চাচ্ছি।');
 $waUrl = 'https://wa.me/' . $cleanWaDigits . '?text=' . $waGreeting;
 ?>
 

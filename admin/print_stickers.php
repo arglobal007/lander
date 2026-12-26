@@ -112,13 +112,13 @@ $getBrand = function(int $tid) use ($pdo, &$tenantBrands): array {
     }
     if ($tid === 5 || $name === 'Maya Moni Shop') { $name = 'Shopno Mart'; }
     if ($name === '') {
-        $name = defined('PROJECT_NAME') && PROJECT_NAME ? PROJECT_NAME : 'Khajura Bazar Express';
+        $name = defined('PROJECT_NAME') && PROJECT_NAME ? PROJECT_NAME : 'BebshaBD';
         $phone = defined('SUPPORT_PHONE') ? SUPPORT_PHONE : '';
     }
     return $tenantBrands[$tid] = ['name' => $name, 'phone' => $phone];
 };
 $tSettings = function_exists('baby_katha_general_settings') ? baby_katha_general_settings($activeTenantId) : [];
-$shopName = ($activeTenantId === 5) ? 'Shopno Mart' : (!empty($tSettings['site_name']) ? (string)$tSettings['site_name'] : (defined('PROJECT_NAME') && PROJECT_NAME ? PROJECT_NAME : 'Khajura Bazar Express'));
+$shopName = ($activeTenantId === 5) ? 'Shopno Mart' : (!empty($tSettings['site_name']) ? (string)$tSettings['site_name'] : (defined('PROJECT_NAME') && PROJECT_NAME ? PROJECT_NAME : 'BebshaBD'));
 if (!empty($_GET['mark']) && $_GET['mark'] === '1' && empty($_GET['demo']) && !empty($orders)) {
     $bIds = array_column(array_filter($orders, fn($o) => !empty($o['consignment_id'])), 'id');
     if (!empty($bIds)) $pdo->prepare("UPDATE orders SET label_printed_at = NOW() WHERE id IN (" . implode(',', array_fill(0, count($bIds), '?')) . ")")->execute($bIds);
