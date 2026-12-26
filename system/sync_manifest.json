@@ -335,5 +335,9 @@
   "includes/services/merchant_payment_request_service.php",
   "admin/api_billing_request.php",
   "includes/services/scale_index_service.php",
-  "admin/includes/components/billing/billing_merchant_view.php"
+  "admin/includes/components/billing/billing_merchant_view.php",
+  "superadmin/includes/components/billing_pending_requests.php",
+  "superadmin/billing.php",
+  "admin/includes/services/employee_admin_service.php",
+  "includes/services/tenant_schema.php"
 ]

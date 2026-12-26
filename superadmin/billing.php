@@ -12,6 +12,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../system/bootstrap.php';
 require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/../includes/services/platform_billing_service.php';
+require_once __DIR__ . '/../includes/services/merchant_payment_request_service.php';
 
 superadmin_require();
 $pdo = baby_katha_db();
@@ -49,12 +50,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $feedback = $ok ? 'মার্চেন্ট স্ট্যাটাস সফলভাবে আপডেট হয়েছে!' : 'স্ট্যাটাস আপডেট ব্যর্থ হয়েছে।';
             $feedbackType = $ok ? 'success' : 'error';
         }
+    } elseif ($action === 'resolve_payment_request') {
+        $reqId = (int)($_POST['request_id'] ?? 0);
+        $decision = trim((string)($_POST['decision'] ?? 'reject'));
+        $res = MerchantPaymentRequestService::resolveRequest($pdo, $reqId, $decision);
+        $feedback = (string)$res['message'];
+        $feedbackType = !empty($res['success']) ? 'success' : 'error';
     }
 }
 
 $filter = trim((string)($_GET['filter'] ?? 'all'));
 $overview = PlatformBillingService::getOverview($pdo);
 $tenants = PlatformBillingService::getTenantsBilling($pdo, $filter);
+$pendingRequests = MerchantPaymentRequestService::getPendingRequests($pdo);
 
 require_once __DIR__ . '/includes/header.php';
 ?>
@@ -80,6 +88,8 @@ require_once __DIR__ . '/includes/header.php';
             <?= htmlspecialchars($feedback) ?>
         </div>
     <?php endif; ?>
+
+    <?php require __DIR__ . '/includes/components/billing_pending_requests.php'; ?>
 
     <!-- 4 High-Level Metric Cards -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">

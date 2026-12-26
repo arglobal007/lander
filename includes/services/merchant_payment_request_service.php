@@ -66,4 +66,54 @@ class MerchantPaymentRequestService
             'message' => "ধন্যবাদ! TrxID ({$trxId}) সফলভাবে জমা হয়েছে। যাচাইয়ের পর আপনার প্ল্যান আপডেট হবে।",
         ];
     }
+
+    public static function getPendingRequests(PDO $pdo): array
+    {
+        self::ensureSchema($pdo);
+        try {
+            $sql = 'SELECT r.*, t.name AS store_name, t.subdomain, t.admin_email
+                    FROM `tenant_payment_requests` r
+                    LEFT JOIN `tenants` t ON t.id = r.tenant_id
+                    WHERE r.status = "pending"
+                    ORDER BY r.id DESC LIMIT 50';
+            return $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        } catch (Throwable $e) {
+            error_log('[MerchantPaymentRequestService::getPendingRequests] ' . $e->getMessage());
+            return [];
+        }
+    }
+
+    /**
+     * @return array{success:bool, message:string}
+     */
+    public static function resolveRequest(PDO $pdo, int $requestId, string $decision): array
+    {
+        self::ensureSchema($pdo);
+        $stmt = $pdo->prepare('SELECT * FROM `tenant_payment_requests` WHERE `id` = ? AND `status` = "pending" LIMIT 1');
+        $stmt->execute([$requestId]);
+        $req = $stmt->fetch(PDO::FETCH_ASSOC);
+        if (!$req) {
+            return ['success' => false, 'message' => 'পেন্ডিং রিকোয়েস্টটি পাওয়া যায়নি।'];
+        }
+
+        if ($decision === 'reject') {
+            $pdo->prepare('UPDATE `tenant_payment_requests` SET `status` = "rejected" WHERE `id` = ?')->execute([$requestId]);
+            return ['success' => true, 'message' => 'পেমেন্ট রিকোয়েস্ট বাতিল (Rejected) করা হয়েছে।'];
+        }
+
+        $tenantId = (int)$req['tenant_id'];
+        $plan = (string)$req['requested_plan'];
+        $fee = match ($plan) { 'enterprise' => 4999.00, 'starter' => 999.00, default => 1999.00 };
+        $nextDue = date('Y-m-d', strtotime('+30 days'));
+
+        require_once __DIR__ . '/platform_billing_service.php';
+        $ok = PlatformBillingService::recordPayment($pdo, $tenantId, (float)$req['amount'], (string)$req['payment_method'], (string)$req['trx_id'], $nextDue, 'Self-serve TrxID approved');
+        if (!$ok) {
+            return ['success' => false, 'message' => 'পেমেন্ট রেকর্ড করতে ব্যর্থ হয়েছে।'];
+        }
+
+        $pdo->prepare('UPDATE `tenants` SET `plan` = ?, `monthly_fee` = ? WHERE `id` = ?')->execute([$plan, $fee, $tenantId]);
+        $pdo->prepare('UPDATE `tenant_payment_requests` SET `status` = "approved" WHERE `id` = ?')->execute([$requestId]);
+        return ['success' => true, 'message' => "TrxID ({$req['trx_id']}) অনুমোদিত হয়েছে ও {$plan} প্ল্যান সক্রিয় হয়েছে!"];
+    }
 }

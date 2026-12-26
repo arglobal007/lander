@@ -41,13 +41,13 @@ class TenantSchema
             if ((int)$pdo->query("SELECT COUNT(*) FROM `tenants` WHERE `id` = 1")->fetchColumn() === 0) {
                 $hash = password_hash('admin1234', PASSWORD_DEFAULT);
                 $pdo->exec("INSERT INTO `tenants` (`id`, `name`, `company_name`, `subdomain`, `custom_domain`, `status`, `plan`, `admin_name`, `admin_email`, `admin_password`, `phone`)
-                    VALUES (1, 'KhajuraBazar Master', 'KhajuraBazar Store', 'main', 'khajurabazar.store', 'active', 'enterprise', 'Super Admin', 'admin@khajurabazar.store', '{$hash}', '01700000000')
+                    VALUES (1, 'BebshaBD', 'BebshaBD Platform', 'main', 'bebshabd.com', 'active', 'enterprise', 'Super Admin', 'admin@bebshabd.com', '{$hash}', '01700000000')
                     ON DUPLICATE KEY UPDATE `id` = 1");
             }
 
             if ((int)$pdo->query("SELECT COUNT(*) FROM `super_admins`")->fetchColumn() === 0) {
                 $seedPass = getenv('ADMIN_SEED_PASSWORD') ?: bin2hex(random_bytes(8));
-                $pdo->prepare("INSERT INTO `super_admins` (`name`, `email`, `password`, `role`) VALUES ('Platform Superadmin', 'superadmin@khajurabazar.store', ?, 'superadmin')")
+                $pdo->prepare("INSERT INTO `super_admins` (`name`, `email`, `password`, `role`) VALUES ('Platform Superadmin', 'superadmin@bebshabd.com', ?, 'superadmin')")
                     ->execute([password_hash($seedPass, PASSWORD_DEFAULT)]);
             }
 
@@ -105,6 +105,14 @@ class TenantSchema
                 $pdo->prepare("INSERT INTO `tenants` (`name`, `company_name`, `subdomain`, `custom_domain`, `status`, `plan`, `admin_name`, `admin_email`, `admin_password`, `phone`, `brand_color`)
                     VALUES ('Ayan Shop', 'Ayan Shop BD', 'ayan', 'ayanbrand.com', 'active', 'enterprise', 'Ayan Shop Admin', 'admin@ayanbrand.com', ?, '01763181123', '#29B6F6')")
                     ->execute([password_hash($ayanSeed, PASSWORD_DEFAULT)]);
+            }
+            // 6. Ensure High-Scale Composite Indexes (once per 24h)
+            $idxSvc = __DIR__ . '/scale_index_service.php';
+            $cacheSvc = __DIR__ . '/fast_transient_cache.php';
+            if (is_file($idxSvc) && is_file($cacheSvc)) {
+                require_once $idxSvc;
+                require_once $cacheSvc;
+                FastTransientCache::remember('scale_indexes_ensured_v1', 86400, static fn() => ScaleIndexService::ensureScaleIndexes($pdo));
             }
         } catch (Throwable $e) {
             error_log('[TenantSchema::ensureSchema] ' . $e->getMessage());

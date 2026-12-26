@@ -138,6 +138,14 @@ class EmployeeAdminService
     // Create a new employee with transactions
     public static function createEmployee(PDO $pdo, int $tenantId, array $payload): int
     {
+        $quotaFile = LANDER_ROOT_PATH . '/includes/helpers/tenant_quota_helper.php';
+        if (is_file($quotaFile)) {
+            require_once $quotaFile;
+            $q = TenantQuotaHelper::checkStaffQuota($pdo, $tenantId);
+            if (empty($q['allowed'])) {
+                throw new RuntimeException("আপনার বর্তমান প্ল্যান ({$q['plan']}) অনুযায়ী সর্বোচ্চ {$q['limit']} জন স্টাফ যুক্ত করা যাবে। আরও স্টাফ যোগ করতে প্ল্যান আপগ্রেড করুন।");
+            }
+        }
         $pdo->beginTransaction();
         try {
             $chk = $pdo->prepare('SELECT COUNT(*) FROM employees WHERE email = :email AND tenant_id = :tid');
