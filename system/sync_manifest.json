@@ -306,5 +306,6 @@
   "admin/switch_employee.php",
   "partner/orders.php",
   "partner/courier.php",
-  "api/api_daily_hishab.php"
+  "api/api_daily_hishab.php",
+  "partner/switch_back.php"
 ]

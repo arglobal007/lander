@@ -20,9 +20,10 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 $partnerUser = $_SESSION['partner_user'] ?? $_SESSION['partner_data'] ?? null;
-$isImpersonatingPartner = !empty($_SESSION['admin_impersonating']) && (!empty($_SESSION['is_partner']) || !empty($_SESSION['partner_data']));
-$isPartner = !empty($partnerUser['id']) && (empty($_SESSION['admin_logged_in']) || $isImpersonatingPartner || !empty($_SESSION['is_partner']));
-$isAdmin = (!$isImpersonatingPartner) && (!empty($_SESSION['admin_logged_in']) || !empty($_SESSION['user_id']) || !empty($_SESSION['superadmin_logged_in']));
+$isPartnerRole = !empty($_SESSION['is_partner']) || (($_SESSION['user_role'] ?? '') === 'partner_admin');
+$isImpersonatingPartner = !empty($_SESSION['admin_impersonating']) && ($isPartnerRole || !empty($_SESSION['partner_data']));
+$isPartner = !empty($partnerUser['id']) || $isPartnerRole || $isImpersonatingPartner;
+$isAdmin = (!$isPartner) && (!empty($_SESSION['admin_logged_in']) || !empty($_SESSION['user_id']) || !empty($_SESSION['superadmin_logged_in']));
 
 if (!$isAdmin && !$isPartner) {
     http_response_code(401);
@@ -33,14 +34,14 @@ if (!$isAdmin && !$isPartner) {
 $pdo = baby_katha_db();
 $adminTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
 if ($adminTenantId <= 0) $adminTenantId = 1;
-$tenantId = $isAdmin ? $adminTenantId : (int)($partnerUser['tenant_id'] ?? 1);
+$tenantId = $isAdmin ? $adminTenantId : (int)($partnerUser['tenant_id'] ?? $_SESSION['user_tenant_id'] ?? $adminTenantId);
 
 // Resolve partner scope
 $partnerId = null;
 $partnerBranchId = null;
 if (!$isAdmin && $isPartner) {
-    $partnerId = (int)$partnerUser['id'];
-    $partnerBranchId = (int)($partnerUser['branch_id'] ?? 0);
+    $partnerId = (int)($partnerUser['id'] ?? $_SESSION['employee_id'] ?? $_SESSION['user_id'] ?? 0);
+    $partnerBranchId = (int)($partnerUser['branch_id'] ?? $_SESSION['branch_id'] ?? 0);
 }
 
 $rawInput = file_get_contents('php://input');
