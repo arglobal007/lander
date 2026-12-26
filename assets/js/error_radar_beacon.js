@@ -14,7 +14,7 @@
     var sentCount = 0;
     var MAX_PER_PAGE = 15;
     var pageUnloading = false;
-    var NOISY_HOSTS = ['cloudflareinsights.com', 'doubleclick.net', 'googlesyndication.com', 'google-analytics.com', 'googletagmanager.com', 'connect.facebook.net'];
+    var NOISY_HOSTS = ['cloudflareinsights.com', 'doubleclick.net', 'googlesyndication.com', 'google-analytics.com', 'googletagmanager.com', 'connect.facebook.net', 'a.run.app', 'on.aws', 'facebook.com/tr', 'google.com/ccm', 'google.com/rmkt'];
 
     window.addEventListener('pagehide', function () { pageUnloading = true; });
     window.addEventListener('beforeunload', function () { pageUnloading = true; });

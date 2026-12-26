@@ -340,5 +340,8 @@
   "superadmin/billing.php",
   "admin/includes/services/employee_admin_service.php",
   "includes/services/tenant_schema.php",
-  "api/webhook_saas_billing.php"
+  "api/webhook_saas_billing.php",
+  "assets/js/crystal_audio_synthesizer.js",
+  "assets/js/haptic_feedback_manager.js",
+  "landing/components/diaper/package_cards_section.php"
 ]

@@ -99,14 +99,16 @@
           }
         }
 
+        var btnEl = target.closest('button');
+
         // Copy button triggers double-pulse success
-        if (target.closest('.copy-btn, [data-action="copy"], button:has(.fa-copy), button:has(.fa-clipboard)')) {
+        if (target.closest('.copy-btn, [data-action="copy"]') || (btnEl && btnEl.querySelector('.fa-copy, .fa-clipboard'))) {
           HapticFeedback.success();
           return;
         }
 
         // Dial / Call button triggers crisp medium tap
-        if (target.closest('a[href^="tel:"], button:has(.fa-phone), .dial-btn')) {
+        if (target.closest('a[href^="tel:"], .dial-btn') || (btnEl && btnEl.querySelector('.fa-phone'))) {
           HapticFeedback.medium();
           return;
         }

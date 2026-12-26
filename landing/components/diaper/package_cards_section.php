@@ -4,6 +4,10 @@
  * Beautiful pricing cards allowing 1-click package selection & smooth scroll
  */
 $mediaBase = (!empty($assetBase) ? $assetBase : '') . '/storage/uploads/media';
+$pkg3Id = $pkg3Id ?? '';
+$pkg4Id = $pkg4Id ?? '';
+$pkg5Id = $pkg5Id ?? '';
+$pkg6Id = $pkg6Id ?? '';
 
 $packages = [
     [

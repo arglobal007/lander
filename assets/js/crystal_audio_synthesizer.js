@@ -144,14 +144,16 @@
         var target = e.target;
         if (!target || !(target instanceof HTMLElement)) return;
 
+        var btnEl = target.closest('button');
+
         // Copy button triggers sweet dual-tone chime
-        if (target.closest('.copy-btn, [data-action="copy"], button:has(.fa-copy), button:has(.fa-clipboard)')) {
+        if (target.closest('.copy-btn, [data-action="copy"]') || (btnEl && btnEl.querySelector('.fa-copy, .fa-clipboard'))) {
           CrystalAudio.chime();
           return;
         }
 
         // Phone call trigger
-        if (target.closest('a[href^="tel:"], button:has(.fa-phone), .dial-btn')) {
+        if (target.closest('a[href^="tel:"], .dial-btn') || (btnEl && btnEl.querySelector('.fa-phone'))) {
           CrystalAudio.pop();
           return;
         }
