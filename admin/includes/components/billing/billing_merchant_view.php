@@ -19,7 +19,7 @@ $bSt = $tenantData['billing_status'] ?? 'paid';
                 </span>
                 <h1 class="text-lg font-black text-slate-900"><?= htmlspecialchars($tenantData['name'] ?? 'My Store') ?></h1>
             </div>
-            <p class="text-xs text-slate-500 mt-1">খাজুরাবাজার মাল্টি-টেন্যান্ট ক্লাউড ই-কমার্স সাবস্ক্রিপশন</p>
+            <p class="text-xs text-slate-500 mt-1">BebshaBD মাল্টি-টেন্যান্ট ক্লাউড ই-কমার্স সাবস্ক্রিপশন</p>
         </div>
         <div class="flex items-center gap-2.5">
             <?php if ($bSt === 'paid'): ?>
@@ -94,31 +94,64 @@ $bSt = $tenantData['billing_status'] ?? 'paid';
                 <div class="text-[10px] text-slate-400">পেমেন্ট নিশ্চিত হলে তাৎক্ষণিক আপডেট হবে</div>
             </div>
         </div>
+        <div class="pt-3 border-t border-slate-700/60">
+            <p class="text-xs font-bold text-amber-300 mb-2"><i class="fa-solid fa-paper-plane mr-1"></i> পেমেন্ট সম্পন্ন হলে নিচে TrxID জমা দিন:</p>
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                <select id="billReqPlan" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+                    <option value="starter">Starter (৳999)</option>
+                    <option value="pro" selected>Growth Pro (৳1,999)</option>
+                    <option value="enterprise">Enterprise (৳4,999)</option>
+                </select>
+                <select id="billReqMethod" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+                    <option value="bKash">bKash</option>
+                    <option value="Nagad">Nagad</option>
+                    <option value="Rocket">Rocket</option>
+                </select>
+                <input type="number" id="billReqAmount" value="<?= (int)($tenantData['monthly_fee'] ?? 2000) ?>" placeholder="টাকা" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white font-mono">
+                <div class="flex gap-2">
+                    <input type="text" id="billReqTrx" placeholder="TrxID লিখুন" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white font-mono uppercase">
+                    <button type="button" id="billReqBtn" onclick="submitMerchantBillingReq()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black shrink-0 cursor-pointer">জমা দিন</button>
+                </div>
+            </div>
+            <div id="billReqResult" class="hidden mt-2 text-xs font-bold p-2.5 rounded-xl"></div>
+        </div>
     </div>
+    <script>
+    async function submitMerchantBillingReq() {
+        const resBox = document.getElementById('billReqResult');
+        const btn = document.getElementById('billReqBtn');
+        if (!resBox || !btn) return;
+        btn.disabled = true;
+        resBox.className = 'mt-2 text-xs font-bold p-2.5 rounded-xl bg-slate-800 text-slate-200';
+        resBox.textContent = 'জমা দেওয়া হচ্ছে...';
+        try {
+            const r = await fetch('api_billing_request.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    plan: document.getElementById('billReqPlan').value,
+                    method: document.getElementById('billReqMethod').value,
+                    amount: document.getElementById('billReqAmount').value,
+                    trx_id: document.getElementById('billReqTrx').value,
+                    csrf_token: <?= json_encode($csrfToken ?? '') ?>
+                })
+            });
+            const d = await r.json();
+            resBox.className = d.success ? 'mt-2 text-xs font-bold p-2.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'mt-2 text-xs font-bold p-2.5 rounded-xl bg-rose-500/20 text-rose-300 border border-rose-500/30';
+            resBox.textContent = d.message || 'সম্পন্ন';
+        } catch (e) {
+            resBox.className = 'mt-2 text-xs font-bold p-2.5 rounded-xl bg-rose-500/20 text-rose-300 border border-rose-500/30';
+            resBox.textContent = 'নেটওয়ার্ক ত্রুটি হয়েছে।';
+        } finally { btn.disabled = false; }
+    }
+    </script>
 
     <!-- Verified Payment Receipts History Table -->
     <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-xs space-y-3">
         <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
             <i class="fa-solid fa-clock-rotate-left text-slate-600"></i> পেমেন্ট ও ইনভয়েস হিস্ট্রি
         </h3>
-        <div class="block lg:hidden space-y-2.5">
-            <?php if (empty($paymentHistory)): ?>
-                <div class="text-center py-6 text-slate-400 text-xs bg-slate-50 rounded-xl border border-slate-100">এখনো কোনো পেমেন্ট রেকর্ড নেই।</div>
-            <?php else: foreach ($paymentHistory as $h): ?>
-                <div class="p-3 rounded-xl border border-slate-200 bg-white space-y-1.5 text-xs">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="font-mono font-bold text-emerald-600 text-sm">৳<?= number_format((float)$h['amount']) ?></span>
-                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700"><?= htmlspecialchars((string)$h['payment_method']) ?></span>
-                    </div>
-                    <div class="text-[11px] text-slate-500 font-mono">TrxID: <?= htmlspecialchars((string)($h['trx_id'] ?: 'N/A')) ?> • <?= htmlspecialchars((string)$h['paid_at']) ?></div>
-                    <div class="flex items-center justify-between pt-1 border-t border-slate-100">
-                        <span class="text-[10px] text-slate-400">মেয়াদ: <?= htmlspecialchars((string)($h['next_due_date'] ?: 'N/A')) ?></span>
-                        <a href="billing_invoice.php?id=<?= (int)$h['id'] ?>" target="_blank" class="px-2.5 py-1 text-[11px] font-bold text-indigo-700 bg-indigo-50 rounded-lg border border-indigo-200/60"><i class="fa-solid fa-receipt"></i> রিসিট</a>
-                    </div>
-                </div>
-            <?php endforeach; endif; ?>
-        </div>
-        <div id="billingHistoryTableWrap" class="hidden lg:block overflow-x-auto rounded-xl border border-slate-100">
+        <div class="overflow-x-auto rounded-xl border border-slate-100">
             <table class="w-full text-left text-xs">
                 <thead class="bg-slate-50 text-slate-600 uppercase text-[10px] tracking-wider border-b border-slate-200">
                     <tr>

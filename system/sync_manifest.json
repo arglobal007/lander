@@ -331,5 +331,9 @@
   "includes/services/storefront_theme_service.php",
   "admin/api_theme_preset.php",
   "admin/includes/components/settings/settings_theme_presets_card.php",
-  "includes/helpers/tenant_quota_helper.php"
+  "includes/helpers/tenant_quota_helper.php",
+  "includes/services/merchant_payment_request_service.php",
+  "admin/api_billing_request.php",
+  "includes/services/scale_index_service.php",
+  "admin/includes/components/billing/billing_merchant_view.php"
 ]
