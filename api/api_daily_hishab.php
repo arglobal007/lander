@@ -19,9 +19,10 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-$isAdmin = !empty($_SESSION['admin_logged_in']) || !empty($_SESSION['user_id']) || !empty($_SESSION['superadmin_logged_in']);
-$partnerUser = $_SESSION['partner_user'] ?? null;
-$isPartner = !empty($partnerUser['id']);
+$partnerUser = $_SESSION['partner_user'] ?? $_SESSION['partner_data'] ?? null;
+$isImpersonatingPartner = !empty($_SESSION['admin_impersonating']) && (!empty($_SESSION['is_partner']) || !empty($_SESSION['partner_data']));
+$isPartner = !empty($partnerUser['id']) && (empty($_SESSION['admin_logged_in']) || $isImpersonatingPartner || !empty($_SESSION['is_partner']));
+$isAdmin = (!$isImpersonatingPartner) && (!empty($_SESSION['admin_logged_in']) || !empty($_SESSION['user_id']) || !empty($_SESSION['superadmin_logged_in']));
 
 if (!$isAdmin && !$isPartner) {
     http_response_code(401);

@@ -13,6 +13,7 @@ date_default_timezone_set('Asia/Dhaka');
 require_once __DIR__ . '/includes/partner_auth.php';
 require_once __DIR__ . '/../includes/services/manual_order_service.php';
 require_once __DIR__ . '/../includes/services/branch_courier_service.php';
+require_once __DIR__ . '/../includes/services/branch_inventory_service.php';
 
 $partner = partner_require_auth();
 $partnerId = (int)$partner['id'];
@@ -24,14 +25,14 @@ $pdo = baby_katha_db();
 $flash = '';
 $flashType = 'success';
 
-// Available products for dropdown
+// Available products for dropdown (reuse BranchInventoryService for active Published/active catalog)
 try {
-    $prodStmt = $pdo->prepare("SELECT id, name, price, stock_quantity FROM products WHERE (tenant_id = :tid OR tenant_id IS NULL) AND status = 'Active' AND deleted_at IS NULL ORDER BY name ASC");
-    $prodStmt->execute(['tid' => $tenantId]);
-    $availableProducts = $prodStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
-    if (empty($availableProducts)) {
-        $availableProducts = $pdo->query("SELECT id, name, price, stock_quantity FROM products WHERE status = 'Active' AND deleted_at IS NULL ORDER BY name ASC LIMIT 50")->fetchAll(PDO::FETCH_ASSOC) ?: [];
-    }
+    $rawProducts = BranchInventoryService::getBranchInventory($pdo, $branchId, $tenantId);
+    $availableProducts = array_map(static fn(array $p): array => [
+        'id'    => (int)($p['product_id'] ?? 0),
+        'name'  => (string)($p['product_name'] ?? ''),
+        'price' => (float)($p['price'] ?? 0),
+    ], $rawProducts);
 } catch (Throwable) {
     $availableProducts = [];
 }

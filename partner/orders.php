@@ -96,8 +96,8 @@ if ($statusFilter !== 'all' && $statusFilter !== '') {
 }
 
 if ($search !== '') {
-    $whereClauses[] = "(o.order_number LIKE :q OR o.customer_name LIKE :q OR o.customer_phone LIKE :q)";
-    $params['q'] = '%' . $search . '%';
+    $whereClauses[] = "(o.order_number LIKE :q1 OR o.customer_name LIKE :q2 OR o.customer_phone LIKE :q3)";
+    $params['q1'] = $params['q2'] = $params['q3'] = '%' . $search . '%';
 }
 
 $whereSql = implode(' AND ', $whereClauses);
@@ -118,9 +118,7 @@ $pageTitle = 'ব্রাঞ্চ অর্ডার হাব | ' . ($partner
 require __DIR__ . '/includes/partner_header.php';
 require __DIR__ . '/includes/partner_nav.php';
 ?>
-
 <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full space-y-6">
-
     <!-- Header & Search Toolbar -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
@@ -187,14 +185,14 @@ require __DIR__ . '/includes/partner_nav.php';
             <table class="w-full text-left text-xs text-slate-700">
                 <thead class="text-[11px] text-slate-600 uppercase bg-stone-50 border-b border-stone-200 font-bold">
                     <tr>
-                        <th class="py-3.5 px-4">অর্ডার #</th>
-                        <th class="py-3.5 px-4">গ্রাহক বিবরণ</th>
-                        <th class="py-3.5 px-4">ঠিকানা</th>
-                        <th class="py-3.5 px-4">মূল্য</th>
-                        <th class="py-3.5 px-4">কর্মী</th>
-                        <th class="py-3.5 px-4">কুরিয়ার / ট্র্যাকিং</th>
-                        <th class="py-3.5 px-4">স্ট্যাটাস</th>
-                        <th class="py-3.5 px-4 text-right">অ্যাকশন</th>
+                        <th class="py-3 px-3">অর্ডার #</th>
+                        <th class="py-3 px-3">গ্রাহক বিবরণ</th>
+                        <th class="py-3 px-3">ঠিকানা</th>
+                        <th class="py-3 px-3">মূল্য</th>
+                        <th class="py-3 px-3">কর্মী</th>
+                        <th class="py-3 px-3">কুরিয়ার / ট্র্যাকিং</th>
+                        <th class="py-3 px-3">স্ট্যাটাস</th>
+                        <th class="py-3 px-3 text-right">অ্যাকশন</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-stone-100 bg-white">
@@ -220,40 +218,40 @@ require __DIR__ . '/includes/partner_nav.php';
                         };
                     ?>
                     <tr class="hover:bg-amber-50/40 transition-colors">
-                        <td class="py-3.5 px-4 font-mono font-bold text-slate-900">
+                        <td class="py-3 px-3 font-mono font-bold text-slate-900 whitespace-nowrap">
                             <?= htmlspecialchars($o['order_number'] ?? ('#' . $o['id'])) ?>
                             <span class="block text-[10px] text-slate-400 font-normal"><?= date('d M, h:i A', strtotime((string)$o['order_date'])) ?></span>
                         </td>
-                        <td class="py-3.5 px-4">
+                        <td class="py-3 px-3">
                             <span class="block font-bold text-slate-900"><?= htmlspecialchars($o['customer_name'] ?? 'N/A') ?></span>
                             <span class="font-mono text-slate-500 text-[11px]"><?= htmlspecialchars($o['customer_phone'] ?? 'N/A') ?></span>
-                            <div class="text-[11px] text-amber-900 font-semibold truncate max-w-[200px] mt-0.5 bg-amber-50/80 px-1.5 py-0.5 rounded border border-amber-200" title="<?= htmlspecialchars((string)($o['items_summary'] ?? '')) ?>">
+                            <div class="text-[11px] text-amber-900 font-semibold truncate max-w-[170px] mt-0.5 bg-amber-50/80 px-1.5 py-0.5 rounded border border-amber-200" title="<?= htmlspecialchars((string)($o['items_summary'] ?? '')) ?>">
                                 <i class="fa-solid fa-bag-shopping text-[10px] mr-1 text-amber-600"></i>
                                 <?= htmlspecialchars((string)($o['items_summary'] ?: 'স্ট্যান্ডার্ড আইটেম')) ?>
                             </div>
                         </td>
-                        <td class="py-3.5 px-4 max-w-xs truncate text-slate-600 text-[11px]" title="<?= htmlspecialchars($o['shipping_address'] ?? '') ?>">
+                        <td class="py-3 px-3 max-w-[170px] truncate text-slate-600 text-[11px]" title="<?= htmlspecialchars($o['shipping_address'] ?? '') ?>">
                             <?= htmlspecialchars($o['shipping_address'] ?? 'N/A') ?>
                         </td>
-                        <td class="py-3.5 px-4 font-black text-amber-600 text-sm">
+                        <td class="py-3 px-3 font-black text-amber-600 text-sm whitespace-nowrap">
                             ৳<?= number_format((float)($o['total_amount'] ?? 0), 0) ?>
                         </td>
-                        <td class="py-3.5 px-4 text-slate-600 font-medium">
+                        <td class="py-3 px-3 text-slate-600 font-medium">
                             <?= htmlspecialchars($o['staff_name'] ?? 'Self') ?>
                         </td>
-                        <td class="py-3.5 px-4">
+                        <td class="py-3 px-3">
                             <?php if (!empty($o['courier_tracking_code'])): ?>
                             <span class="font-mono text-[11px] text-indigo-700 font-bold bg-indigo-50 px-1.5 py-0.5 rounded border border-indigo-200"><?= htmlspecialchars($o['courier_tracking_code']) ?></span>
                             <?php else: ?>
                             <span class="text-slate-400 text-[11px]">নট সেন্ট</span>
                             <?php endif; ?>
                         </td>
-                        <td class="py-3.5 px-4">
-                            <span class="px-2.5 py-1 rounded-lg text-[10px] font-bold <?= $badgeClass ?>">
+                        <td class="py-3 px-3">
+                            <span class="px-2 py-1 rounded-lg text-[10px] font-bold whitespace-nowrap <?= $badgeClass ?>">
                                 <?= htmlspecialchars($badgeLabel) ?>
                             </span>
                         </td>
-                        <td class="py-3.5 px-4 text-right">
+                        <td class="py-3 px-3 text-right whitespace-nowrap">
                             <div class="inline-flex items-center gap-1.5 justify-end">
                                 <button type="button" onclick="openPartnerOrderEdit(<?= htmlspecialchars(json_encode([
                                     'id' => (int)$o['id'],

@@ -302,5 +302,9 @@
   "admin/assets/js/admin_employees.js",
   "admin/assets/js/modules/admin_employees_dashboard_drawer.js",
   "employee/includes/components/courier_kpi_cards.php",
-  "employee/products.php"
+  "employee/products.php",
+  "admin/switch_employee.php",
+  "partner/orders.php",
+  "partner/courier.php",
+  "api/api_daily_hishab.php"
 ]

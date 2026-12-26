@@ -117,8 +117,15 @@ $performSwitch = static function (array $employee, array $adminUser) use ($activ
         $_SESSION['employee_csrf_token'] = bin2hex(random_bytes(32));
     }
 
-    // Unified Redirection: Default directly to Employee Portal Workstation
-    $targetDestination = !empty($_GET['to']) && $_GET['to'] === 'admin' ? 'index.php' : '../employee/dashboard.php';
+    // Unified Redirection: Route Partner vs Employee vs Admin Portal cleanly
+    $to = (string)($_GET['to'] ?? '');
+    if ($to === 'admin') {
+        $targetDestination = 'index.php';
+    } elseif ($to === 'partner' || ($to === '' && $isPartner)) {
+        $targetDestination = '../partner/dashboard.php';
+    } else {
+        $targetDestination = '../employee/dashboard.php';
+    }
     header('Location: ' . $targetDestination);
     exit;
 };
