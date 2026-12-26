@@ -22,6 +22,20 @@ if (!array_key_exists($activeKey, $logOptions)) {
 }
 
 $activeLog = $logOptions[$activeKey];
+
+if (isset($_GET['download']) && $_GET['download'] === '1') {
+    $logPath = (string)($activeLog['path'] ?? '');
+    if ($logPath !== '' && is_file($logPath) && is_readable($logPath)) {
+        header('Content-Type: text/plain; charset=utf-8');
+        header('Content-Disposition: attachment; filename="' . basename($logPath) . '"');
+        header('X-Content-Type-Options: nosniff');
+        readfile($logPath);
+        exit;
+    }
+    http_response_code(404);
+    exit('Log file not found.');
+}
+
 $logLines = baby_katha_read_log_tail($activeLog['path'], 400);
 
 require_once __DIR__ . '/includes/header.php';
@@ -42,9 +56,9 @@ require_once __DIR__ . '/includes/header.php';
                     <?php echo htmlspecialchars($info['label']); ?>
                 </a>
             <?php endforeach; ?>
-            <a href="<?php echo htmlspecialchars('../logs/' . basename($activeLog['path']), ENT_QUOTES); ?>"
-               target="_blank"
-               rel="noopener"
+            <a href="?log=<?php echo urlencode($activeKey); ?>&amp;download=1"
+               download
+               data-no-turbo="true"
                class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 whitespace-nowrap">
                 <i class="fas fa-download"></i>
                 Download Raw
