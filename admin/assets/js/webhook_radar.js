@@ -2,7 +2,7 @@
  * Webhook Radar Real-Time Client Controller
  * @version 1.0.0
  */
-let logsCache = [];
+var logsCache = [];
 
 async function loadRadarData() {
     try {
@@ -95,4 +95,8 @@ window.submitSimulation = async function(e) {
 
 window.loadRadarData = loadRadarData;
 window.loadLogs = loadLogs;
-document.addEventListener('DOMContentLoaded', loadRadarData);
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', loadRadarData);
+} else {
+    loadRadarData();
+}
