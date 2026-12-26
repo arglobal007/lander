@@ -56,7 +56,7 @@ $totalProducts = count($products);
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>প্রোডাক্ট ক্যাটালগ ও স্টক ডিরেক্টরি | khajurabazar.store</title>
+    <title>প্রোডাক্ট ক্যাটালগ ও স্টক ডিরেক্টরি | <?= htmlspecialchars(function_exists('baby_katha_tenant_domain') ? baby_katha_tenant_domain() : 'Portal') ?></title>
     <link rel="stylesheet" href="/assets/css/tailwind.prod.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <?php require_once __DIR__ . '/../includes/components/pwa_meta.php'; ?>
@@ -142,7 +142,22 @@ $totalProducts = count($products);
                         $stock = (int)$p['stock_quantity'];
                         $isAvailable = $stock > 0;
                         $img = trim((string)$p['image_url']);
-                        $imgSrc = $img !== '' ? (preg_match('#^https?://#i', $img) ? $img : '../' . ltrim($img, '/')) : 'data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%23cbd5e1%22><rect width=%2224%22 height=%2224%22/><text x=%2250%%22 y=%2250%%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%2364748b%22 font-size=%226%22>No Image</text></svg>';
+                        $fallbackSvg = 'data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%23cbd5e1%22><rect width=%2224%22 height=%2224%22/><text x=%2250%%22 y=%2250%%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%2364748b%22 font-size=%226%22>No Image</text></svg>';
+                        $imgSrc = $fallbackSvg;
+                        if ($img !== '') {
+                            if (preg_match('#^https?://#i', $img)) {
+                                $imgSrc = $img;
+                            } else {
+                                $rel = ltrim($img, '/');
+                                if (is_file(__DIR__ . '/../' . $rel)) {
+                                    $imgSrc = '../' . $rel;
+                                } elseif (is_file(__DIR__ . '/../uploads/' . $rel)) {
+                                    $imgSrc = '../uploads/' . $rel;
+                                } elseif (is_file(__DIR__ . '/../uploads/media/' . $rel)) {
+                                    $imgSrc = '../uploads/media/' . $rel;
+                                }
+                            }
+                        }
                         $price = number_format((float)$p['price']);
                         $stockLabel = $stock > 0 ? "ইন-স্টক ({$stock} টি)" : "স্টক আউট";
                         $descText = trim(strip_tags((string)($p['description'] ?? '')));

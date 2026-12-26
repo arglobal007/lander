@@ -299,5 +299,8 @@
   "includes/helpers/employee_branch_lock_helper.php",
   "includes/services/bulk_order_importer.php",
   "includes/services/manual_order_service.php",
-  "admin/assets/js/admin_employees.js"
+  "admin/assets/js/admin_employees.js",
+  "admin/assets/js/modules/admin_employees_dashboard_drawer.js",
+  "employee/includes/components/courier_kpi_cards.php",
+  "employee/products.php"
 ]

@@ -84,13 +84,20 @@ window.AdminEmployeesDashboard = window.AdminEmployeesDashboard || (() => {
     function init() {
         reset();
         document.querySelectorAll('.view-dashboard-btn').forEach(btn => {
+            if (btn.dataset.dashBound === '1') return;
+            btn.dataset.dashBound = '1';
             btn.addEventListener('click', () => open(btn));
         });
         document.querySelectorAll('.dashboard-modal-close').forEach(btn => {
+            if (btn.dataset.dashCloseBound === '1') return;
+            btn.dataset.dashCloseBound = '1';
             btn.addEventListener('click', close);
         });
         const { overlay } = getElements();
-        overlay?.addEventListener('click', close);
+        if (overlay && overlay.dataset.dashOverlayBound !== '1') {
+            overlay.dataset.dashOverlayBound = '1';
+            overlay.addEventListener('click', close);
+        }
     }
 
     return { init, open, close, reset };
