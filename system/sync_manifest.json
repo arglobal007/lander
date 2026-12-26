@@ -295,5 +295,8 @@
   "assets/js/modules/pathao_merchant_parity.js",
   "assets/js/courier_merchant.js",
   "admin/assets/js/modules/research_dossier_engine.js",
-  "admin/assets/js/admin_settings_hub.js"
+  "admin/assets/js/admin_settings_hub.js",
+  "includes/helpers/employee_branch_lock_helper.php",
+  "includes/services/bulk_order_importer.php",
+  "includes/services/manual_order_service.php"
 ]

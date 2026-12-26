@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../helpers/order_timestamp_helper.php';
+require_once __DIR__ . '/../helpers/employee_branch_lock_helper.php';
 require_once __DIR__ . '/bulk_order_processing_matcher.php';
 
 /**
@@ -70,41 +71,22 @@ class BulkOrderImporter
         $isRecall = ($orderChannel === 'recall' || !empty($batchMeta['is_recall']));
         $orderSourceType = $isRecall ? 'recall' : 'regular';
 
-        $branchId = !empty($batchMeta['branch_id']) ? (int)$batchMeta['branch_id'] : null;
-        $branchCode = null;
-        if ($branchId !== null && $branchId > 0) {
-            try {
-                $bStmt = $pdo->prepare("SELECT id, branch_code, pathao_store_id FROM business_branches WHERE id = ? AND {$tCond} LIMIT 1");
-                $bStmt->execute([$branchId]);
-                $bRow = $bStmt->fetch(PDO::FETCH_ASSOC);
-                if ($bRow) {
-                    $branchCode = (string)($bRow['branch_code'] ?? '');
-                    if (empty($batchMeta['courier_store_id']) && !empty($bRow['pathao_store_id'])) {
-                        $batchMeta['courier_store_id'] = (int)$bRow['pathao_store_id'];
-                    }
-                } else { $branchId = null; }
-            } catch (Throwable) { $branchId = null; }
+        $lock = EmployeeBranchLockHelper::resolveAndLock(
+            $pdo,
+            $tenantId,
+            $employeeId,
+            !empty($batchMeta['branch_id']) ? (int)$batchMeta['branch_id'] : null,
+            !empty($batchMeta['courier_store_id']) ? (int)$batchMeta['courier_store_id'] : null
+        );
+        if (empty($lock['ok'])) {
+            return ['success' => false, 'message' => $lock['error'] ?? 'ব্রাঞ্চ/টেন্যান্ট ভ্যালিডেশন ব্যর্থ হয়েছে।'];
         }
-        if ($branchId === null && $employeeId !== null && $employeeId > 0) {
-            try {
-                $eRow = $pdo->query("SELECT branch_id, parent_employee_id FROM employees WHERE id = " . (int)$employeeId)->fetch(PDO::FETCH_ASSOC);
-                $bId = (int)($eRow['branch_id'] ?? 0) ?: (!empty($eRow['parent_employee_id']) ? (int)($pdo->query("SELECT branch_id FROM employees WHERE id = " . (int)$eRow['parent_employee_id'])->fetchColumn() ?: 0) : 0);
-                if ($bId > 0 && ($bRow = $pdo->query("SELECT branch_code, pathao_store_id FROM business_branches WHERE id = {$bId} LIMIT 1")->fetch(PDO::FETCH_ASSOC))) {
-                    $branchId = $bId; $branchCode = (string)($bRow['branch_code'] ?? '');
-                    if (empty($batchMeta['courier_store_id']) && !empty($bRow['pathao_store_id'])) $batchMeta['courier_store_id'] = (int)$bRow['pathao_store_id'];
-                }
-            } catch (Throwable) {}
+        $branchId = $lock['branch_id'];
+        $branchCode = $lock['branch_code'];
+        $courierStoreId = $lock['courier_store_id'];
+        if ($courierStoreId !== null) {
+            $batchMeta['courier_store_id'] = $courierStoreId;
         }
-        if ($branchId === null) {
-            try {
-                require_once __DIR__ . '/branch_service.php';
-                if ($defB = BranchService::getDefaultBranch($pdo, $tenantId)) {
-                    $branchId = (int)$defB['id']; $branchCode = (string)($defB['branch_code'] ?? '');
-                    if (empty($batchMeta['courier_store_id']) && !empty($defB['pathao_store_id'])) $batchMeta['courier_store_id'] = (int)$defB['pathao_store_id'];
-                }
-            } catch (Throwable) {}
-        }
-        $courierStoreId = !empty($batchMeta['courier_store_id']) ? (int)$batchMeta['courier_store_id'] : null;
 
         $sourceFilename = 'bulk_wizard'; $sourceLabel = 'মেগা বাল্ক পেস্ট';
         if ($isRecall) {

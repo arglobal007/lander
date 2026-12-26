@@ -184,43 +184,20 @@ class ManualOrderService
         $createdBy = trim((string)($data['created_by'] ?? 'Staff'));
         $assignedEmployeeId = !empty($data['assigned_employee_id']) ? (int)$data['assigned_employee_id'] : null;
 
-        $branchId = !empty($data['branch_id']) ? (int)$data['branch_id'] : null; $branchCode = null;
-        if ($branchId !== null && $branchId > 0) {
-            try {
-                $bStmt = $pdo->prepare("SELECT id, branch_code FROM business_branches WHERE id = ? AND {$tc} LIMIT 1");
-                $bStmt->execute([$branchId]);
-                $bRow = $bStmt->fetch(PDO::FETCH_ASSOC);
-                if ($bRow) $branchCode = (string)($bRow['branch_code'] ?? ''); else $branchId = null;
-            } catch (Throwable) { $branchId = null; }
+        require_once __DIR__ . '/../helpers/employee_branch_lock_helper.php';
+        $lock = EmployeeBranchLockHelper::resolveAndLock(
+            $pdo,
+            $tenantId,
+            $assignedEmployeeId,
+            !empty($data['branch_id']) ? (int)$data['branch_id'] : null,
+            !empty($data['courier_store_id']) ? (int)$data['courier_store_id'] : null
+        );
+        if (empty($lock['ok'])) {
+            return ['success' => false, 'message' => $lock['error'] ?? 'ব্রাঞ্চ/টেন্যান্ট ভ্যালিডেশন ব্যর্থ হয়েছে।'];
         }
-        if ($branchId === null && $assignedEmployeeId > 0) {
-            try {
-                $eRow = $pdo->query("SELECT branch_id, parent_employee_id FROM employees WHERE id = " . (int)$assignedEmployeeId)->fetch(PDO::FETCH_ASSOC);
-                $bId = (int)($eRow['branch_id'] ?? 0);
-                if (!$bId && !empty($eRow['parent_employee_id'])) {
-                    $bId = (int)($pdo->query("SELECT branch_id FROM employees WHERE id = " . (int)$eRow['parent_employee_id'])->fetchColumn() ?: 0);
-                }
-                if ($bId > 0) {
-                    $branchId = $bId;
-                    $branchCode = (string)($pdo->query("SELECT branch_code FROM business_branches WHERE id = {$branchId} LIMIT 1")->fetchColumn() ?: '');
-                }
-            } catch (Throwable) {}
-        }
-        if ($branchId === null) {
-            try {
-                require_once __DIR__ . '/branch_service.php';
-                $defB = BranchService::getDefaultBranch($pdo, $tenantId);
-                if ($defB) { $branchId = (int)$defB['id']; $branchCode = (string)($defB['branch_code'] ?? ''); }
-            } catch (Throwable) {}
-        }
-
-        $courierStoreId = !empty($data['courier_store_id']) ? (int)$data['courier_store_id'] : null;
-        if ($courierStoreId === null && $branchId !== null && $branchId > 0) {
-            try {
-                $csVal = $pdo->query("SELECT pathao_store_id FROM business_branches WHERE id = {$branchId} LIMIT 1")->fetchColumn();
-                if ($csVal) $courierStoreId = (int)$csVal;
-            } catch (Throwable) {}
-        }
+        $branchId = $lock['branch_id'];
+        $branchCode = $lock['branch_code'];
+        $courierStoreId = $lock['courier_store_id'];
 
         require_once __DIR__ . '/manual_order_item_helper.php';
         $isExchange = !empty($data['is_exchange']) ? 1 : 0;
