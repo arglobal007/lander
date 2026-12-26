@@ -327,5 +327,9 @@
   "admin/api_domain_verify.php",
   "admin/includes/components/settings/settings_custom_domain_card.php",
   "admin/includes/components/merchant_trial_banner.php",
-  "admin/index.php"
+  "admin/index.php",
+  "includes/services/storefront_theme_service.php",
+  "admin/api_theme_preset.php",
+  "admin/includes/components/settings/settings_theme_presets_card.php",
+  "includes/helpers/tenant_quota_helper.php"
 ]

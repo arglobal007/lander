@@ -174,6 +174,7 @@ require_once __DIR__ . '/includes/header.php';
         <div class="flex-1 min-w-0 space-y-10">
             <?php 
             require_once __DIR__ . '/includes/components/settings/settings_custom_domain_card.php';
+            require_once __DIR__ . '/includes/components/settings/settings_theme_presets_card.php';
             foreach (['general', 'integrations', 'ai', 'roles', 'security'] as $tab) {
                 require_once __DIR__ . "/includes/components/settings/settings_tab_{$tab}.php";
             }
