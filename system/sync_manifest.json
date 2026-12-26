@@ -320,5 +320,7 @@
   "includes/components/whatsapp_floating_widget.php",
   "privacy-policy.php",
   "bill.php",
-  "staff.php"
+  "staff.php",
+  "includes/services/merchant_onboarding_service.php",
+  "register.php"
 ]

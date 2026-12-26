@@ -44,13 +44,13 @@ $platRight = $isLegacyKbHost ? 'Bazar' : 'BD';
                     <span class="block text-[10px] text-slate-400 font-bold uppercase tracking-widest">Enterprise SaaS Platform</span>
                 </div>
             </div>
-            <div class="flex items-center gap-2 sm:gap-4">
-                <a href="/admin/login.php" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:text-white hover:bg-slate-800 transition">
-                    <i class="fa-solid fa-store mr-1 text-amber-400"></i> মার্চেন্ট লগইন
+            <div class="flex items-center gap-2 sm:gap-3">
+                <a href="/register.php" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-black bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 transition shadow-lg shadow-amber-500/20 flex items-center gap-1.5">
+                    <i class="fa-solid fa-rocket"></i>
+                    <span>ফ্রি দোকান খুলুন</span>
                 </a>
-                <a href="/superadmin/login.php" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-black bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 transition shadow-lg shadow-amber-500/20 flex items-center gap-1.5">
-                    <i class="fa-solid fa-shield-halved"></i>
-                    <span>সুপার-অ্যাডমিন</span>
+                <a href="/admin/login.php" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:text-white hover:bg-slate-800 transition border border-slate-800">
+                    <i class="fa-solid fa-store mr-1 text-amber-400"></i> মার্চেন্ট লগইন
                 </a>
             </div>
         </div>
@@ -75,13 +75,13 @@ $platRight = $isLegacyKbHost ? 'Bazar' : 'BD';
 
                 <!-- CTA Actions -->
                 <div class="pt-4 flex flex-col sm:flex-row items-center justify-center gap-4">
-                    <a href="/superadmin/login.php" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm transition shadow-xl shadow-amber-500/25 flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-crown"></i>
-                        <span>সুপার-অ্যাডমিন সেন্টারে প্রবেশ</span>
+                    <a href="/register.php" class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-sm transition shadow-xl shadow-amber-500/25 flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-rocket"></i>
+                        <span>২ মিনিটে ফ্রি দোকান খুলুন</span>
                     </a>
                     <a href="/admin/login.php" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white border border-slate-700 font-bold text-sm transition flex items-center justify-center gap-2">
                         <i class="fa-solid fa-store text-amber-400"></i>
-                        <span>মার্চেন্ট স্টোর অ্যাডমিন প্যানেল</span>
+                        <span>মার্চেন্ট স্টোর লগইন</span>
                     </a>
                 </div>
             </div>
@@ -121,6 +121,40 @@ $platRight = $isLegacyKbHost ? 'Bazar' : 'BD';
                     <p class="text-xs text-slate-400 leading-relaxed">
                         এক জায়গা থেকেই সকল শপের সেলস, অর্ডার ও কুরিয়ার পারফরম্যান্স পর্যবেক্ষণ। নিরাপদ ১-ক্লিক মার্চেন্ট সাপোর্ট ও ইন্সপেকশন।
                     </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SaaS Pricing Plans -->
+        <section id="pricing" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+            <div class="text-center mb-8 space-y-2">
+                <h2 class="text-2xl sm:text-3xl font-black text-white">সহজ ও স্বচ্ছ সাবস্ক্রিপশন প্ল্যান</h2>
+                <p class="text-xs sm:text-sm text-slate-400">সব প্ল্যানেই থাকছে ১৪ দিনের ফ্রি ট্রায়াল ও নিজস্ব সাবডোমেইন</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="p-6 rounded-2xl bg-slate-900/70 border border-slate-800 flex flex-col justify-between space-y-5">
+                    <div class="space-y-2">
+                        <span class="text-xs font-bold text-slate-400 uppercase">Starter</span>
+                        <div class="text-3xl font-black text-white">৳999<span class="text-xs font-semibold text-slate-400">/মাস</span></div>
+                        <p class="text-xs text-slate-400">নতুন অনলাইন উদ্যোক্তাদের জন্য পারফেক্ট।</p>
+                    </div>
+                    <a href="/register.php?plan=starter" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs text-center transition">শুরু করুন</a>
+                </div>
+                <div class="p-6 rounded-2xl bg-slate-900 border-2 border-amber-500 flex flex-col justify-between space-y-5 shadow-xl shadow-amber-500/10">
+                    <div class="space-y-2">
+                        <span class="text-xs font-black text-amber-400 uppercase">Growth Pro (জনপ্রিয়)</span>
+                        <div class="text-3xl font-black text-white">৳1,999<span class="text-xs font-semibold text-slate-400">/মাস</span></div>
+                        <p class="text-xs text-slate-300">একাধিক ব্রাঞ্চ, পার্টনার ও বাল্ক কুরিয়ার অটোমেশন।</p>
+                    </div>
+                    <a href="/register.php?plan=pro" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs text-center transition">১৪ দিন ফ্রি ট্রায়াল নিন</a>
+                </div>
+                <div class="p-6 rounded-2xl bg-slate-900/70 border border-slate-800 flex flex-col justify-between space-y-5">
+                    <div class="space-y-2">
+                        <span class="text-xs font-bold text-emerald-400 uppercase">Enterprise</span>
+                        <div class="text-3xl font-black text-white">৳4,999<span class="text-xs font-semibold text-slate-400">/মাস</span></div>
+                        <p class="text-xs text-slate-400">কাস্টম ডোমেইন, AI ব্রেইন ও আনলিমিটেড টিম।</p>
+                    </div>
+                    <a href="/register.php?plan=enterprise" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs text-center transition">এন্টারপ্রাইজ নিন</a>
                 </div>
             </div>
         </section>
