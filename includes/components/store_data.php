@@ -75,11 +75,16 @@ if (!function_exists('kintecay_products')) {
                         $discount = ($regPrice > $salePrice && $regPrice > 0) ? (int)round((($regPrice - $salePrice) / $regPrice) * 100) : 0;
                         $catSlug = $p['category_slug'] ?? (string)($p['category_id'] ?? 'general');
 
+                        $thumbUrl = trim((string)($p['thumbnail_url'] ?? ''));
+                        if ($thumbUrl === '' || str_contains($thumbUrl, 'photo-1594824813588-e25f826372d8')) {
+                            $thumbUrl = '/assets/icons/icon-512x512.png';
+                        }
+
                         $item = [
                             'id' => (int)$p['id'], 'title' => $p['name'], 'slug' => $p['slug'],
                             'category' => $catSlug, 'category_name' => $p['category_name'] ?? 'সাধারণ',
                             'price' => $salePrice, 'regular_price' => $regPrice, 'discount' => $discount,
-                            'image' => $p['thumbnail_url'] ?: 'https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=800&auto=format&fit=crop&q=80',
+                            'image' => $thumbUrl,
                             'rating' => 4.9, 'reviews' => 100 + ((int)$p['id'] % 150),
                             'is_flash_sale' => !empty($p['is_flash_sale']),
                             'badge' => $p['badge'] ?: (!empty($p['is_flash_sale']) ? 'হট ডিল' : 'বেস্ট সেলার'),
