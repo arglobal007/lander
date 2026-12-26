@@ -14,7 +14,7 @@ $store = function_exists('kintecay_store_info') ? kintecay_store_info() : [
 ];
 $footerTheme = $store['theme_color'] ?? '#E11D48';
 ?>
-<footer class="border-t border-neutral-200 bg-white pb-20 lg:pb-0">
+<footer class="border-t border-neutral-200 bg-white pb-24 lg:pb-16">
   <div class="mx-auto grid max-w-7xl grid-cols-2 gap-8 px-4 py-8 sm:grid-cols-3 lg:grid-cols-4 lg:gap-6 lg:py-8">
     
     <!-- Col 1: Brand Overview -->

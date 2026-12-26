@@ -40,17 +40,17 @@ $platRight = $isLegacyKbHost ? 'Bazar' : 'BD';
                     <i class="fa-solid fa-cubes text-slate-950 text-xl font-black"></i>
                 </div>
                 <div>
-                    <span class="text-xl font-black tracking-tight text-white"><?= $platLeft ?><span class="text-amber-400"><?= $platRight ?></span></span>
-                    <span class="block text-[10px] text-slate-400 font-bold uppercase tracking-widest">Enterprise SaaS Platform</span>
+                    <span class="text-lg sm:text-xl font-black tracking-tight text-white"><?= $platLeft ?><span class="text-amber-400"><?= $platRight ?></span></span>
+                    <span class="hidden sm:block text-[10px] text-slate-400 font-bold uppercase tracking-widest">Enterprise SaaS Platform</span>
                 </div>
             </div>
-            <div class="flex items-center gap-2 sm:gap-3">
-                <a href="/register.php" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-black bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 transition shadow-lg shadow-amber-500/20 flex items-center gap-1.5">
+            <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
+                <a href="/register.php" class="px-3 sm:px-4 py-2 rounded-xl text-[11px] sm:text-sm font-black bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 transition shadow-lg shadow-amber-500/20 flex items-center gap-1.5 whitespace-nowrap">
                     <i class="fa-solid fa-rocket"></i>
                     <span>ফ্রি দোকান খুলুন</span>
                 </a>
-                <a href="/admin/login.php" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:text-white hover:bg-slate-800 transition border border-slate-800">
-                    <i class="fa-solid fa-store mr-1 text-amber-400"></i> মার্চেন্ট লগইন
+                <a href="/admin/login.php" class="px-2.5 sm:px-3.5 py-2 rounded-xl text-[11px] sm:text-sm font-bold text-slate-300 hover:text-white hover:bg-slate-800 transition border border-slate-800 whitespace-nowrap">
+                    <i class="fa-solid fa-store mr-1 text-amber-400"></i> লগইন
                 </a>
             </div>
         </div>

@@ -339,5 +339,6 @@
   "superadmin/includes/components/billing_pending_requests.php",
   "superadmin/billing.php",
   "admin/includes/services/employee_admin_service.php",
-  "includes/services/tenant_schema.php"
+  "includes/services/tenant_schema.php",
+  "api/webhook_saas_billing.php"
 ]
