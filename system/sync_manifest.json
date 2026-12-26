@@ -298,5 +298,6 @@
   "admin/assets/js/admin_settings_hub.js",
   "includes/helpers/employee_branch_lock_helper.php",
   "includes/services/bulk_order_importer.php",
-  "includes/services/manual_order_service.php"
+  "includes/services/manual_order_service.php",
+  "admin/assets/js/admin_employees.js"
 ]

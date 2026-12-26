@@ -5,6 +5,8 @@
  * @version 3.526.0
  */
 (() => {
+    if (window.__adminEmployeesDelegatedBound) { window.__adminEmployeesInit?.(); return; }
+    window.__adminEmployeesDelegatedBound = true;
     const $ = id => document.getElementById(id), lpCheckboxes = () => document.querySelectorAll('.lp-checkbox'), lpItemCards = () => document.querySelectorAll('.lp-item-card');
 
     const updateLpUI = () => {
@@ -237,17 +239,8 @@
         }
 
         const deselectAll = e.target.closest('#lpDeselectAllBtn');
-        if (deselectAll) {
-            e.preventDefault();
-            lpCheckboxes().forEach(cb => { cb.checked = false; });
-            updateLpUI();
-            return;
-        }
-
-        ['employeeModal', 'deleteModal'].forEach(id => {
-            const m = $(id);
-            if (m && (e.target === m || e.target.classList.contains('modal-close-overlay'))) closeModal(m);
-        });
+        if (deselectAll) { e.preventDefault(); lpCheckboxes().forEach(cb => { cb.checked = false; }); updateLpUI(); return; }
+        ['employeeModal', 'deleteModal'].forEach(id => { const m = $(id); if (m && (e.target === m || e.target.classList.contains('modal-close-overlay'))) closeModal(m); });
     });
 
     document.addEventListener('input', (e) => {
@@ -293,6 +286,7 @@
         if (window.AdminEmployeesDashboard?.init) window.AdminEmployeesDashboard.init();
         updateLpUI(); updateFbUI();
     }
+    window.__adminEmployeesInit = initModule;
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initModule);
     else initModule();
     document.addEventListener('turbo:load', initModule);
