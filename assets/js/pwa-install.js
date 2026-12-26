@@ -13,12 +13,12 @@
   const isInAppBrowser = /fban|fbav|instagram|messenger|musical_ly|tiktok|wv|micromessenger/.test(ua);
   const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
 
-  // 1. Service Worker Registration for Operational Portals (Required for WebPush & Android PWA Install)
+  // 1. Service Worker Registration (Required for Storefront TWA, WebPush & Android PWA Install)
   const pathname = window.location.pathname.toLowerCase();
   const isOpsPortal = ['/employee', '/admin', '/superadmin', '/partner', 'staff.php'].some(p => pathname.includes(p));
 
-  if ('serviceWorker' in navigator && isOpsPortal) {
-    window.addEventListener('load', () => {
+  if ('serviceWorker' in navigator) {
+    const registerSw = () => {
       navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' })
         .then((reg) => {
           reg.update().catch(() => {});
@@ -26,7 +26,12 @@
         .catch((err) => {
           console.warn('[PWA] Service Worker registration notice:', err?.message || err);
         });
-    });
+    };
+    if (document.readyState === 'complete') {
+      registerSw();
+    } else {
+      window.addEventListener('load', registerSw);
+    }
   }
 
   // Instant Controller-Change Auto-Refresh: Reload cleanly if SW claims clients

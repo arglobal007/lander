@@ -17,12 +17,16 @@ if (!function_exists('kintecay_format_product')) {
         $regPrice = !empty($p['buying_price']) && (float)$p['buying_price'] > 0 ? round($price * 1.35) : round($price * 1.25);
         $catVal = !empty($p['category']) ? (string)$p['category'] : 'বাচ্চাদের পণ্য';
         $stockQty = (int)($p['stock_quantity'] ?? 0);
+        $imgUrl = trim((string)($p['image_url'] ?? ''));
+        if ($imgUrl === '' || str_contains($imgUrl, 'photo-1594824813588-e25f826372d8')) {
+            $imgUrl = '/assets/icons/icon-512x512.png';
+        }
         return [
             'id' => (int)$p['id'], 'title' => $p['name'], 'slug' => $p['sku'] ?: 'item-' . $p['id'],
             'category' => $catVal, 'category_name' => $catVal, 'price' => $price, 'regular_price' => $regPrice,
             'discount' => $regPrice > $price ? (int)round((($regPrice - $price) / $regPrice) * 100) : 15,
             'stock_quantity' => $stockQty, 'is_out_of_stock' => ($stockQty <= 0),
-            'image' => $p['image_url'] ?: 'https://images.unsplash.com/photo-1519689680058-324335c77eba?w=800&auto=format&fit=crop&q=80',
+            'image' => $imgUrl,
             'rating' => 4.9, 'reviews' => 120 + ((int)$p['id'] % 50), 'is_flash_sale' => 1,
             'badge' => 'হট অফার', 'description' => $p['description'] ?? '', 'landing_url' => 'product.php?id=' . (int)$p['id']
         ];

@@ -310,5 +310,7 @@
   "partner/switch_back.php",
   "includes/components/pwa_meta.php",
   "includes/components/saas_platform_landing.php",
-  "includes/components/store_fallback_data.php"
+  "includes/components/store_fallback_data.php",
+  "assets/js/pwa-install.js",
+  "includes/components/store_data.php"
 ]
