@@ -3,7 +3,7 @@
  * Manages tab transitions, role-permission sync, and AI custom models.
  */
 
-document.addEventListener('DOMContentLoaded', () => {
+var initSettingsHub = () => {
     /**
      * 1. Settings Tab Management
      */
@@ -162,4 +162,10 @@ document.addEventListener('DOMContentLoaded', () => {
         // Populate the list from server data on page load
         hydrateFromInitialData();
     })();
-});
+};
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initSettingsHub);
+} else {
+    initSettingsHub();
+}
