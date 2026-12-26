@@ -125,8 +125,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <div class="flex items-center rounded-xl bg-slate-950 border border-slate-700 focus-within:border-amber-500 overflow-hidden">
                         <input type="text" name="subdomain" id="regSubdomain" required pattern="[a-z0-9\-]{3,30}" value="<?= htmlspecialchars($form['subdomain']) ?>"
                                placeholder="myshop"
-                               class="flex-1 px-3.5 py-2.5 bg-transparent text-white text-sm font-mono focus:outline-none">
-                        <span class="px-3 py-2.5 bg-slate-800/80 text-amber-400 text-xs font-mono font-bold border-l border-slate-700">.<?= htmlspecialchars($masterDomain) ?></span>
+                               class="flex-1 min-w-0 px-3.5 py-2.5 bg-transparent text-white text-sm font-mono focus:outline-none">
+                        <span class="px-3 py-2.5 bg-slate-800/80 text-amber-400 text-xs font-mono font-bold border-l border-slate-700 shrink-0">.<?= htmlspecialchars($masterDomain) ?></span>
                     </div>
                 </div>
 

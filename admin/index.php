@@ -69,6 +69,7 @@ require_once __DIR__ . '/includes/header.php';
         <!-- Enterprise Branch Daily Stock, Inward & Push Radar -->
         <?php require_once __DIR__ . '/includes/components/franchise/partner_daily_stock_radar.php'; ?>
     <?php else: ?>
+        <?php require_once __DIR__ . '/includes/components/merchant_trial_banner.php'; ?>
         <?php require_once __DIR__ . '/includes/components/merchant_quickstart.php'; ?>
         <?php require_once __DIR__ . '/includes/components/dashboard_executive_briefing_card.php'; ?>
     <?php endif; ?>

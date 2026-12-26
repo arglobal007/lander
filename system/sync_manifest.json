@@ -322,5 +322,10 @@
   "bill.php",
   "staff.php",
   "includes/services/merchant_onboarding_service.php",
-  "register.php"
+  "register.php",
+  "includes/services/domain_verifier_service.php",
+  "admin/api_domain_verify.php",
+  "admin/includes/components/settings/settings_custom_domain_card.php",
+  "admin/includes/components/merchant_trial_banner.php",
+  "admin/index.php"
 ]

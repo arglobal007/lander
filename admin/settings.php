@@ -50,7 +50,7 @@ foreach ($integrationFieldGroups as $group) {
 
 $defaultPasswordPolicy = ['min_length' => 8, 'require_special' => true];
 $generalDefaults = [
-    'site_name' => 'KhajuraBazar', 'site_logo' => '', 'support_phone' => $_ENV['SUPPORT_PHONE'] ?? '',
+    'site_name' => 'BebshaBD', 'site_logo' => '', 'support_phone' => $_ENV['SUPPORT_PHONE'] ?? '',
     'support_whatsapp' => $_ENV['SUPPORT_WHATSAPP'] ?? '', 'default_currency' => 'BDT',
     'default_timezone' => 'Asia/Dhaka', 'password_policy' => $defaultPasswordPolicy,
 ];
@@ -173,6 +173,7 @@ require_once __DIR__ . '/includes/header.php';
 
         <div class="flex-1 min-w-0 space-y-10">
             <?php 
+            require_once __DIR__ . '/includes/components/settings/settings_custom_domain_card.php';
             foreach (['general', 'integrations', 'ai', 'roles', 'security'] as $tab) {
                 require_once __DIR__ . "/includes/components/settings/settings_tab_{$tab}.php";
             }
