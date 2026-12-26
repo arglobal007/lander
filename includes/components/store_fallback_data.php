@@ -67,7 +67,7 @@ if (!function_exists('kintecay_fallback_products')) {
             [
                 'id' => 10, 'title' => 'বেবি সেফটি সিলিকন ফিডার ও ফ্রুট টিথার', 'slug' => 'baby-safety-silicone-feeder-teether',
                 'category' => 'kids-item', 'category_name' => 'বাচ্চাদের পণ্য', 'price' => 290, 'regular_price' => 450, 'discount' => 35,
-                'image' => 'https://images.unsplash.com/photo-1594824813588-e25f826372d8?w=800&auto=format&fit=crop&q=80', 'rating' => 4.7, 'reviews' => 53, 'is_flash_sale' => false, 'badge' => 'BPA ফ্রি',
+                'image' => '/assets/icons/icon-512x512.png', 'rating' => 4.7, 'reviews' => 53, 'is_flash_sale' => false, 'badge' => 'BPA ফ্রি',
                 'description' => 'শিশুর ফল খাওয়ার জন্য নিরাপদ ফুড-গ্রেড নরম সিলিকন টিথার নিপল ফিডার।', 'landing_url' => 'product.php?id=10'
             ],
             [

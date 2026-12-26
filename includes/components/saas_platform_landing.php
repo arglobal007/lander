@@ -28,7 +28,7 @@ $platRight = $isLegacyKbHost ? 'Bazar' : 'BD';
     <style>
         body { font-family: 'Inter', 'Noto Sans Bengali', sans-serif; }
     </style>
-    <script src="/assets/js/error_radar_beacon.js" defer></script>
+    <?php require_once __DIR__ . '/pwa_meta.php'; ?>
 </head>
 <body class="bg-slate-950 text-slate-100 antialiased selection:bg-amber-500 selection:text-slate-950 min-h-screen flex flex-col justify-between">
 

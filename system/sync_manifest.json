@@ -307,5 +307,8 @@
   "partner/orders.php",
   "partner/courier.php",
   "api/api_daily_hishab.php",
-  "partner/switch_back.php"
+  "partner/switch_back.php",
+  "includes/components/pwa_meta.php",
+  "includes/components/saas_platform_landing.php",
+  "includes/components/store_fallback_data.php"
 ]

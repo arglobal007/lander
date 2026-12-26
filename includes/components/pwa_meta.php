@@ -32,6 +32,12 @@ $isStaffPortal = (str_contains($reqScript, 'staff.php') || str_contains($reqUri,
 <meta name="apple-mobile-web-app-title" content="KB Desk" />
 <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png" />
+<?php else: ?>
+<!-- Web App Manifest for Customer Storefront & Play Store TWA -->
+<link rel="manifest" href="/manifest.webmanifest?v=<?= htmlspecialchars((string)$appBuildVer) ?>" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
 <?php endif; ?>
 
 <!-- Dynamic App Version for Autonomous Live Updates -->
@@ -91,9 +97,9 @@ $isStaffPortal = (str_contains($reqScript, 'staff.php') || str_contains($reqUri,
 <!-- FAANG-Grade Fluid Touch Ripple Micro-Interactions (Triple-Sensory Feedback) -->
 <link rel="stylesheet" href="/assets/css/touch_ripple.css?v=<?= htmlspecialchars((string)$appBuildVer) ?>" />
 <script src="/assets/js/touch_ripple_engine.js?v=<?= htmlspecialchars((string)$appBuildVer) ?>" defer></script>
-
-<!-- PWA Installation Engine -->
-<script src="/assets/js/pwa-install.js?v=<?= htmlspecialchars((string)$appBuildVer) ?>" defer></script>
 <?php endif; ?>
+
+<!-- PWA Installation & Service Worker Registration Engine -->
+<script src="/assets/js/pwa-install.js?v=<?= htmlspecialchars((string)$appBuildVer) ?>" defer></script>
 
 
