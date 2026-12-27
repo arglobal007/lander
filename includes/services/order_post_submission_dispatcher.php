@@ -20,13 +20,16 @@ class OrderPostSubmissionDispatcher
         try {
             if (class_exists('PushNotificationService') || file_exists(__DIR__ . '/push_notification_service.php')) {
                 require_once __DIR__ . '/push_notification_service.php';
-                PushNotificationService::dispatchNotification($pdo, [
-                    'title' => 'নতুন অর্ডার আসলো! #' . $orderNumber,
-                    'body' => ($checkoutData['customer_name'] ?? 'গ্রাহক') . ' (৳' . number_format((float)($checkoutData['total'] ?? 0), 0) . ') অর্ডার করেছেন।',
-                    'url' => '/employee/orders.php?search=' . rawurlencode($orderNumber),
-                    'tag' => 'kb-new-order-' . $orderId,
-                    'tenant_id' => $orderTenantId
-                ]);
+                PushNotificationService::dispatchNotification(
+                    $pdo,
+                    ['tenant_id' => $orderTenantId],
+                    [
+                        'title' => 'নতুন অর্ডার আসলো! #' . $orderNumber,
+                        'body'  => ($checkoutData['customer_name'] ?? 'গ্রাহক') . ' (৳' . number_format((float)($checkoutData['total'] ?? 0), 0) . ') অর্ডার করেছেন।',
+                        'url'   => '/employee/orders.php?q=' . rawurlencode($orderNumber),
+                        'tag'   => 'bebshabd-new-order-' . $orderId,
+                    ]
+                );
             }
         } catch (Throwable $pushErr) {
             error_log('[OrderPostSubmissionDispatcher] Push notification error: ' . $pushErr->getMessage());

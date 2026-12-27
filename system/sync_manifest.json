@@ -348,5 +348,6 @@
   "api/notifications_feed.php",
   "assets/js/vip_notification_center.js",
   "sw.js",
-  "assets/js/vip_sound_notifications.js"
+  "assets/js/vip_sound_notifications.js",
+  "includes/services/order_post_submission_dispatcher.php"
 ]
