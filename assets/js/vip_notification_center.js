@@ -102,10 +102,14 @@
     if (adminBell && !adminBell.dataset.kbBellBound) {
       adminBell.dataset.kbBellBound = '1';
       adminBell.setAttribute('data-kb-bell-trigger', '1');
+      adminBell.setAttribute('data-turbo', 'false');
+      adminBell.setAttribute('href', 'javascript:void(0)');
       adminBell.addEventListener('click', (e) => {
         e.preventDefault();
+        e.stopPropagation();
+        if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
         toggleDrawer();
-      });
+      }, true);
       if (!adminBell.querySelector('[data-kb-bell-badge="1"]')) {
         const b = document.createElement('span');
         b.setAttribute('data-kb-bell-badge', '1');

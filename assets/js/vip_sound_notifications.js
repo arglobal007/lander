@@ -80,10 +80,10 @@
   function resolveOrderDeepLink(order) {
     const p = (window.location.pathname || '').toLowerCase();
     const q = encodeURIComponent(String(order?.order_number || order?.id || ''));
-    if (p.includes('/admin')) return `/admin/orders.php?search=${q}`;
-    if (p.includes('/partner')) return `/partner/orders.php?search=${q}`;
+    if (p.includes('/admin')) return `/admin/orders.php?q=${q}`;
+    if (p.includes('/partner')) return `/partner/orders.php?q=${q}`;
     if (p.includes('/superadmin')) return `/superadmin/index.php`;
-    return `/employee/orders.php?search=${q}`;
+    return `/employee/orders.php?q=${q}`;
   }
 
   function showFloatingOrderBanner(order) {
@@ -188,8 +188,9 @@
     if (isPublicOrLoginRoute()) return;
     if (pulseTimer) clearInterval(pulseTimer);
     
-    // FAANG Anti-Flood Guard: If hidden, pulse every 60s; if active, every 20s
-    const interval = document.hidden ? 60000 : 20000;
+    // FAANG Anti-Flood Guard: Staggered jitter prevents thundering-herd DB spikes
+    const jitter = Math.floor(Math.random() * 5000);
+    const interval = (document.hidden ? 90000 : 30000) + jitter;
     pulseTimer = setInterval(() => {
       if (typeof navigator !== 'undefined' && 'onLine' in navigator && !navigator.onLine) return;
       pollOrderPulse();

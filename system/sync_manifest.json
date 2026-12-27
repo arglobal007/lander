@@ -347,5 +347,6 @@
   "includes/services/notification_center_service.php",
   "api/notifications_feed.php",
   "assets/js/vip_notification_center.js",
-  "sw.js"
+  "sw.js",
+  "assets/js/vip_sound_notifications.js"
 ]
