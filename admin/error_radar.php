@@ -28,6 +28,9 @@ require_once __DIR__ . '/includes/header.php';
             <p class="text-xs sm:text-sm text-slate-500 mt-1">ওয়েবসাইট, অ্যাপ, কর্মী ও অ্যাডমিন প্যানেলের সকল JS/API/নেটওয়ার্ক ত্রুটি স্বয়ংক্রিয়ভাবে এখানে জমা হয়।</p>
         </div>
         <div class="flex items-center gap-2">
+            <button type="button" onclick="cleanErrorNoise()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer">
+                <i class="fa-solid fa-broom mr-1"></i> Clean Noise &amp; Fixed
+            </button>
             <a href="error_radar.php?status=<?= urlencode($statusFilter) ?>" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
                 <i class="fa-solid fa-rotate-right mr-1"></i> Refresh
             </a>
@@ -156,6 +159,21 @@ require_once __DIR__ . '/includes/header.php';
     </div>
 </div>
 <script>
+async function cleanErrorNoise() {
+    try {
+        const res = await fetch('/admin/api_error_radar.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'resolve_noise' })
+        });
+        const data = await res.json();
+        if (data && data.success) {
+            window.location.reload();
+        } else {
+            alert((data && data.message) || 'Failed to clean noise');
+        }
+    } catch (e) { alert('Request error: ' + e.message); }
+}
 async function updateErrStatus(id, action) {
     const note = action === 'resolve' ? (prompt('Resolution note (optional):', 'Fixed') || '') : '';
     try {

@@ -48,6 +48,12 @@ try {
         exit;
     }
 
+    if ($action === 'resolve_noise') {
+        $resolved = ErrorRadarService::resolveFixedAndNoise($pdo, $tenantId);
+        echo json_encode(['success' => true, 'resolved_count' => $resolved], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
     if ($action === 'resolve' || $action === 'ignore' || $action === 'reopen') {
         $id = (int)($payload['id'] ?? 0);
         if ($id <= 0) {

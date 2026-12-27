@@ -136,4 +136,29 @@ final class ErrorRadarService
         $stmt->execute([$status, trim(mb_substr($note, 0, 500)) ?: null, $resolvedAt, $id, $tenantId]);
         return $stmt->rowCount() > 0;
     }
+
+    public static function resolveFixedAndNoise(PDO $pdo, int $tenantId): int
+    {
+        self::ensureSchema($pdo);
+        $patterns = [
+            '%button:has(%', '%a.run.app%', '%on.aws%', '%facebook.com/tr%', '%google.com/rmkt%',
+            '%google.com/ccm%', '%googleadservices.com%', '%tiktok.com%', '%jsdelivr.net%',
+            '%cdnjs.cloudflare.com%', '%Java object is gone%', '%iabjs://%', '%webkit.messageHandlers%',
+            '%/api_version.php%', '%/api_track_cart.php%', '%/api/order_pulse.php%', '%ajax_get_performance.php%'
+        ];
+        $conds = [];
+        $params = [$tenantId];
+        foreach ($patterns as $p) {
+            $conds[] = "(message LIKE ? OR api_endpoint LIKE ? OR stack_trace LIKE ?)";
+            $params[] = $p;
+            $params[] = $p;
+            $params[] = $p;
+        }
+        $sql = "UPDATE system_error_reports
+                SET status = 'resolved', resolution_note = 'Auto-resolved: fixed or 3rd-party/IAB noise', resolved_at = NOW()
+                WHERE tenant_id = ? AND status = 'open' AND (" . implode(' OR ', $conds) . ")";
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute($params);
+        return $stmt->rowCount();
+    }
 }

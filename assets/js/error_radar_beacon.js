@@ -14,7 +14,8 @@
     var sentCount = 0;
     var MAX_PER_PAGE = 15;
     var pageUnloading = false;
-    var NOISY_HOSTS = ['cloudflareinsights.com', 'doubleclick.net', 'googlesyndication.com', 'google-analytics.com', 'googletagmanager.com', 'connect.facebook.net', 'a.run.app', 'on.aws', 'facebook.com/tr', 'google.com/ccm', 'google.com/rmkt'];
+    var NOISY_HOSTS = ['cloudflareinsights.com', 'doubleclick.net', 'googlesyndication.com', 'google-analytics.com', 'googletagmanager.com', 'connect.facebook.net', 'a.run.app', 'on.aws', 'facebook.com/tr', 'google.com/ccm', 'google.com/rmkt', 'googleadservices.com', 'tiktok.com', 'jsdelivr.net', 'cdnjs.cloudflare.com'];
+    var IAB_NOISE = ['java object is gone', 'iabjs://', 'window.webkit.messagehandlers'];
 
     window.addEventListener('pagehide', function () { pageUnloading = true; });
     window.addEventListener('beforeunload', function () { pageUnloading = true; });
@@ -37,8 +38,18 @@
         try {
             if (pageUnloading || sentCount >= MAX_PER_PAGE) return;
             var msg = trimStr(payload.message || 'Unknown error', 800);
+            var lowMsg = msg.toLowerCase();
+            var lowTrace = String(payload.stack_trace || '').toLowerCase();
+            var ep = String(payload.api_endpoint || '').toLowerCase();
             if (!msg || msg.indexOf('ResizeObserver loop') !== -1) return;
-            if (isNoisyThirdParty(msg) || isNoisyThirdParty(payload.api_endpoint)) return;
+            if (isNoisyThirdParty(msg) || isNoisyThirdParty(ep)) return;
+            for (var j = 0; j < IAB_NOISE.length; j++) {
+                if (lowMsg.indexOf(IAB_NOISE[j]) !== -1 || lowTrace.indexOf(IAB_NOISE[j]) !== -1) return;
+            }
+            if ((lowMsg.indexOf('failed to fetch') !== -1 || lowMsg.indexOf('load failed') !== -1) &&
+                (ep.indexOf('/api_version.php') !== -1 || ep.indexOf('/api_track_cart.php') !== -1 || ep.indexOf('/api/order_pulse.php') !== -1)) {
+                return;
+            }
 
             var key = [payload.error_type || 'js', msg, payload.api_endpoint || ''].join('|');
             if (seen[key]) return;
