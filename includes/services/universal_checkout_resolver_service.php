@@ -58,7 +58,7 @@ class UniversalCheckoutResolverService
 
         $storeName = !empty($settings['site_name']) 
             ? (string)$settings['site_name'] 
-            : (string)($tenant['name'] ?? 'KhajuraBazar Store');
+            : (string)($tenant['name'] ?? 'BebshaBD');
 
         $supportPhone = !empty($settings['support_phone']) 
             ? (string)$settings['support_phone'] 

@@ -12,7 +12,7 @@ http_response_code(403);
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>অননুমোদিত এক্সেস | KhajuraBazar</title>
+    <title>অননুমোদিত এক্সেস | BebshaBD</title>
     <link rel="stylesheet" href="assets/css/tailwind.prod.css">
 </head>
 <body class="bg-slate-50 min-h-screen flex items-center justify-center p-4 font-sans">

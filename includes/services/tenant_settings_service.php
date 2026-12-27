@@ -25,7 +25,7 @@ class TenantSettingsService
     public static function getDefaultSettings(): array
     {
         return [
-            'site_name'        => 'KhajuraBazar',
+            'site_name'        => 'BebshaBD',
             'site_logo'        => '',
             'support_phone'    => $_ENV['SUPPORT_PHONE'] ?? '',
             'support_whatsapp' => $_ENV['SUPPORT_WHATSAPP'] ?? '',

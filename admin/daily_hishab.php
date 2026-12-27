@@ -14,7 +14,7 @@ require_once __DIR__ . '/../includes/services/daily_hishab_service.php';
 baby_katha_require_admin();
 
 $pdo = baby_katha_db();
-$pageTitle = 'প্রতিদিনের বিজ্ঞাপন ও অর্ডার খাতা | KhajuraBazar Admin';
+$pageTitle = 'প্রতিদিনের বিজ্ঞাপন ও অর্ডার খাতা | BebshaBD Admin';
 $appVer = defined('BABY_KATHA_APP_VER') ? BABY_KATHA_APP_VER : (string)time();
 
 require_once __DIR__ . '/includes/header.php';

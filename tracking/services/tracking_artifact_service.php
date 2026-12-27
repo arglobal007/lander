@@ -45,7 +45,7 @@ if (!function_exists('baby_katha_tracking_template_variables')) {
         $settings = function_exists('baby_katha_tracking_settings') ? baby_katha_tracking_settings() : [];
         $config = function_exists('baby_katha_tracking_config') ? baby_katha_tracking_config() : [];
         $baseUrl = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '';
-        $projName = $settings['project_name'] ?? (defined('PROJECT_NAME') ? PROJECT_NAME : 'KhajuraBazar');
+        $projName = $settings['project_name'] ?? (defined('PROJECT_NAME') ? PROJECT_NAME : 'BebshaBD');
 
         return [
             'PROJECT_NAME' => $projName,

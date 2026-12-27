@@ -62,7 +62,7 @@ class WhatsAppOrderVerifierService
      */
     public static function getStoreName(PDO $pdo, int $tenantId): string
     {
-        if ($tenantId <= 1) return 'KhajuraBazar Shop';
+        if ($tenantId <= 1) return 'BebshaBD';
         try {
             $stmt = $pdo->prepare("SELECT name FROM `tenants` WHERE id = ? LIMIT 1");
             $stmt->execute([$tenantId]);

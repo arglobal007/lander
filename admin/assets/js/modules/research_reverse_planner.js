@@ -94,7 +94,7 @@
                          '🏷️ ১৫ দিনের চক্রীয় ইনভেন্টরি ক্যাপিটাল: *' + stock + '*\n' +
                          '💵 মাসিক সম্ভাব্য গ্রস সেলস: *' + rev + '*\n' +
                          '━━━━━━━━━━━━━━━━━━━━\n' +
-                         '💡 _KhajuraBazar AI Reverse Profit Planner_';
+                         '💡 _BebshaBD AI Reverse Profit Planner_';
 
             navigator.clipboard.writeText(report).then(function() {
                 alert('টার্গেট প্রফিট রোডম্যাপ ক্লিপবোর্ডে কপি হয়েছে! যে কারো সাথে শেয়ার করতে পারেন।');

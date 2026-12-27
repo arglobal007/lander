@@ -39,7 +39,7 @@ class DuplicateOrderHistoryService
                            WHEN o.tenant_id = 3 THEN 'JS Kids Mart'
                            WHEN o.tenant_id = 5 THEN 'Maya Moni Shop'
                            WHEN o.tenant_id = 6 THEN 'Ayan Shop'
-                           ELSE 'KhajuraBazar'
+                           ELSE 'BebshaBD'
                        END AS store_name
                 FROM orders o
                 LEFT JOIN landing_pages lp ON lp.id = o.source_landing_page_id
@@ -138,7 +138,7 @@ class DuplicateOrderHistoryService
                 'total_amount'           => (float)($r['total_amount'] ?? 0),
                 'status'                 => $status,
                 'tenant_id'              => (int)($r['tenant_id'] ?? 1),
-                'store_name'             => (string)($r['store_name'] ?? 'KhajuraBazar'),
+                'store_name'             => (string)($r['store_name'] ?? 'BebshaBD'),
                 'landing_title'          => (string)($r['landing_title'] ?? 'Direct'),
                 'assigned_employee_name' => (string)($r['assigned_employee_name'] ?? 'None'),
                 'courier_provider'       => (string)($r['courier_provider'] ?? ''),

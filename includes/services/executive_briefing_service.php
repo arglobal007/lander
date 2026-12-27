@@ -154,7 +154,7 @@ final class ExecutiveBriefingService
         }
 
         $tenantSettings = TenantSettingsService::getSettings($tenantId, $pdo);
-        $shopName = $tenantSettings['site_name'] ?? ($tenantId === 2 ? 'Misty Rani' : 'KhajuraBazar');
+        $shopName = $tenantSettings['site_name'] ?? ($tenantId === 2 ? 'Misty Rani' : 'BebshaBD');
         $ownerPhone = $tenantSettings['support_whatsapp'] ?? ($tenantSettings['support_phone'] ?? '');
 
         return [

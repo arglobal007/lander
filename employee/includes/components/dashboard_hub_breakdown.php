@@ -28,7 +28,7 @@ declare(strict_types=1);
     </div>
 
 <?php
-$hubTenantName = function_exists('baby_katha_current_tenant') ? (baby_katha_current_tenant()['name'] ?? 'KhajuraBazar') : 'KhajuraBazar';
+$hubTenantName = function_exists('baby_katha_current_tenant') ? (baby_katha_current_tenant()['name'] ?? 'BebshaBD') : 'BebshaBD';
 ?>
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
         <!-- Jashore Store Hub -->

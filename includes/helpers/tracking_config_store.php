@@ -25,7 +25,7 @@ if (!function_exists('baby_katha_tracking_config_defaults')) {
     function baby_katha_tracking_config_defaults(): array
     {
         return [
-            'project_name' => 'KhajuraBazar',
+            'project_name' => 'BebshaBD',
             'project_logo_url' => '',
             'primary_language' => 'PHP',
             'business_model' => 'E-commerce',

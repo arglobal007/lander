@@ -12,7 +12,7 @@ declare(strict_types=1);
 $partner = $partner ?? (function_exists('partner_require_auth') ? partner_require_auth() : []);
 $partnerName = trim((string)($partner['name'] ?? 'Partner'));
 $branchName = trim((string)($partner['branch_name'] ?? 'Main Branch'));
-$pageTitle = $pageTitle ?? 'পার্টনার কনসোল | KhajuraBazar';
+$pageTitle = $pageTitle ?? 'পার্টনার কনসোল | BebshaBD';
 $csrfToken = function_exists('partner_csrf_token') ? partner_csrf_token() : '';
 $appVer = defined('BABY_KATHA_APP_VER') ? BABY_KATHA_APP_VER : '3.934.0';
 ?>

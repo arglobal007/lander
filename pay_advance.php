@@ -33,7 +33,7 @@ if ($token !== '') {
 // Read contact/merchant numbers dynamically for order tenant
 $tenantId = !empty($order['tenant_id']) ? (int)$order['tenant_id'] : (function_exists('baby_katha_current_tenant_id') ? baby_katha_current_tenant_id() : 1);
 $generalSettings = function_exists('baby_katha_general_settings') ? baby_katha_general_settings($tenantId) : [];
-$siteName = !empty($generalSettings['site_name']) ? (string)$generalSettings['site_name'] : 'খাজুরা বাজার (KhajuraBazar Shop)';
+$siteName = !empty($generalSettings['site_name']) ? (string)$generalSettings['site_name'] : 'BebshaBD';
 $bkashNumber = (string)(!empty($generalSettings['support_phone']) ? $generalSettings['support_phone'] : '');
 $nagadNumber = (string)(!empty($generalSettings['support_phone']) ? $generalSettings['support_phone'] : '');
 $supportWa = (string)(!empty($generalSettings['support_whatsapp']) ? $generalSettings['support_whatsapp'] : $bkashNumber);

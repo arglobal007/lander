@@ -39,7 +39,7 @@ $nextDueDate = !empty($invoice['next_due_date']) ? date('d M Y', strtotime($invo
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SaaS Invoice <?= htmlspecialchars($invNumber) ?> | KhajuraBazar Network</title>
+    <title>SaaS Invoice <?= htmlspecialchars($invNumber) ?> | BebshaBD Network</title>
     <link rel="stylesheet" href="../assets/css/tailwind.prod.css?v=<?= time() ?>" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
@@ -70,7 +70,7 @@ $nextDueDate = !empty($invoice['next_due_date']) ? date('d M Y', strtotime($invo
             <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-700/60 pb-6">
                 <div>
                     <div class="text-xs font-mono font-bold tracking-widest text-indigo-400 uppercase">ENTERPRISE SAAS INVOICE</div>
-                    <h1 class="text-2xl font-black tracking-tight text-white mt-1">KhajuraBazar Platform</h1>
+                    <h1 class="text-2xl font-black tracking-tight text-white mt-1">BebshaBD Platform</h1>
                     <div class="text-xs text-slate-400 mt-0.5">ক্লাউড ই-কমার্স অবকাঠামো ও মাল্টি-টেন্যান্ট ইঞ্জিন</div>
                 </div>
                 <!-- Paid Stamp Badge -->
@@ -107,7 +107,7 @@ $nextDueDate = !empty($invoice['next_due_date']) ? date('d M Y', strtotime($invo
                     <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">বিল প্রাপক (Billed To):</div>
                     <div class="text-base font-extrabold text-slate-900 mt-1"><?= htmlspecialchars((string)$invoice['store_name']) ?></div>
                     <div class="text-xs text-slate-600 font-medium mt-0.5">রেফারেন্স কোড: <span class="font-mono font-bold text-indigo-700">STORE-<?= (int)$invoice['tenant_id'] ?></span></div>
-                    <div class="text-xs text-slate-500 font-mono mt-0.5"><?= htmlspecialchars((string)($invoice['domain'] ?: 'khajurabazar.store')) ?></div>
+                    <div class="text-xs text-slate-500 font-mono mt-0.5"><?= htmlspecialchars((string)($invoice['domain'] ?: (function_exists('baby_katha_master_domain') ? baby_katha_master_domain() : 'Online Store'))) ?></div>
                     <?php if (!empty($invoice['phone'])): ?>
                         <div class="text-xs text-slate-500 mt-0.5"><i class="fa-solid fa-phone text-[10px] text-slate-400"></i> <?= htmlspecialchars((string)$invoice['phone']) ?></div>
                     <?php endif; ?>
@@ -176,7 +176,7 @@ $nextDueDate = !empty($invoice['next_due_date']) ? date('d M Y', strtotime($invo
             <!-- Footer Notice & Signature Authority -->
             <div class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 text-xs text-slate-500">
                 <div class="space-y-0.5">
-                    <div class="font-bold text-slate-700">খাজুরাবাজার প্ল্যাটফর্ম অথরিটি</div>
+                    <div class="font-bold text-slate-700">BebshaBD প্ল্যাটফর্ম অথরিটি</div>
                     <div>এটি একটি কম্পিউটারাইজড মানি রিসিট। কোনো ফিজিক্যাল স্বাক্ষরের প্রয়োজন নেই।</div>
                     <div>পেমেন্ট সাপোর্ট: <span class="font-mono font-bold text-slate-800">01836-291136</span> (WhatsApp / Call)</div>
                 </div>

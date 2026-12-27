@@ -153,12 +153,12 @@ class TenantResolverService
             }
         }
 
-        // 5. Fallback to Master Tenant #1 (KhajuraBazar)
+        // 5. Fallback to Master Tenant #1 (BebshaBD)
         $def = TenantService::getTenantById($pdo, 1);
         if (!$def) {
             $def = [
                 'id' => 1,
-                'name' => 'KhajuraBazar',
+                'name' => 'BebshaBD',
                 'subdomain' => 'main',
                 'custom_domain' => baby_katha_master_domain($pdo),
                 'status' => 'active',

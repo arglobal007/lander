@@ -47,7 +47,7 @@ $statusFilter = trim((string)($_GET['status'] ?? 'all'));
 // Build SQL
 $sql = "SELECT e.id, e.name, e.email, e.is_active, e.role_id,
         COALESCE(er.role_name, er.role_key, 'Order Manager') as role_name,
-        COALESCE(t.name, 'KhajuraBazar Master') as store_name,
+        COALESCE(t.name, 'BebshaBD Master') as store_name,
         COUNT(DISTINCT lpa.landing_page_id) as assigned_pages_count,
         (
             SELECT COUNT(*) FROM `orders` o 

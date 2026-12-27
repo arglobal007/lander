@@ -83,7 +83,7 @@ final class OrderCrossTenantFinder
 
             $foundTenantId = (int)($row['tenant_id'] ?: 1);
             $t = TenantService::getTenantById($pdo, $foundTenantId);
-            $tenantName = $t['name'] ?? ($foundTenantId === 1 ? 'KhajuraBazar' : "Store #{$foundTenantId}");
+            $tenantName = $t['name'] ?? ($foundTenantId === 1 ? 'BebshaBD' : "Store #{$foundTenantId}");
 
             $targetSearch = $row['order_number'] ?: (string)$row['id'];
             $cleanP = preg_replace('/\D+/', '', (string)$row['customer_phone']);
@@ -91,7 +91,10 @@ final class OrderCrossTenantFinder
                 $cleanP = substr($cleanP, 2);
             }
             $waP = str_starts_with($cleanP, '88') ? $cleanP : ('88' . $cleanP);
-            $trackUrl = 'https://khajurabazar.store/track.php?order=' . urlencode((string)$targetSearch);
+            $baseTrackUrl = function_exists('baby_katha_tenant_base_url')
+                ? baby_katha_tenant_base_url($pdo, $foundTenantId, $t ?: null)
+                : ('https://' . ($_SERVER['HTTP_HOST'] ?? 'localhost'));
+            $trackUrl = $baseTrackUrl . '/track.php?order=' . urlencode((string)$targetSearch);
 
             return [
                 'order_id'               => (int)$row['id'],

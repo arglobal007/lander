@@ -96,7 +96,7 @@
                          '📈 প্রফিট মার্জিন: *' + margin + '*\n' +
                          '🏆 উইনার স্কোর: *' + score + '*\n' +
                          '━━━━━━━━━━━━━━━━━━━━\n' +
-                         '💡 _Generated via KhajuraBazar Research Intelligence_';
+                         '💡 _Generated via BebshaBD Research Intelligence_';
 
             navigator.clipboard.writeText(report).then(function() {
                 alert('হোয়াটসঅ্যাপ ফিজিবিলিটি রিপোর্ট ক্লিপবোর্ডে কপি হয়েছে! যে কারো সাথে শেয়ার করুন।');

@@ -5,9 +5,12 @@ require_once __DIR__ . '/auth.php';
 $marketingUser = marketing_require_auth();
 $pageTitle = $pageTitle ?? 'Marketing Command Center';
 $mktTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
-$mktBrand = 'Khajurabazar';
-if ($mktTenantId !== 1) {
-    $mktBrand = function_exists('baby_katha_general_settings') ? (string)(baby_katha_general_settings($mktTenantId)['site_name'] ?? 'Misty Rani Shop') : 'Misty Rani Shop';
+$mktBrand = 'BebshaBD';
+if ($mktTenantId > 0 && function_exists('baby_katha_general_settings')) {
+    $siteBrand = trim((string)(baby_katha_general_settings($mktTenantId)['site_name'] ?? ''));
+    if ($siteBrand !== '' && stripos($siteBrand, 'khajura') === false) {
+        $mktBrand = $siteBrand;
+    }
 }
 ?>
 <!DOCTYPE html>

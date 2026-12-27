@@ -91,9 +91,9 @@ class CourierClaimHelper
         if (function_exists('baby_katha_general_settings')) {
             $tid = $tenantId ?? (function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1);
             $settings = baby_katha_general_settings($tid);
-            $shop = !empty($settings['site_name']) ? (string)$settings['site_name'] : (defined('PROJECT_NAME') && PROJECT_NAME ? PROJECT_NAME : 'Khajura Bazar');
+            $shop = !empty($settings['site_name']) ? (string)$settings['site_name'] : (defined('PROJECT_NAME') && PROJECT_NAME ? PROJECT_NAME : 'BebshaBD');
         } else {
-            $shop = defined('PROJECT_NAME') && PROJECT_NAME ? PROJECT_NAME : 'Khajura Bazar';
+            $shop = defined('PROJECT_NAME') && PROJECT_NAME ? PROJECT_NAME : 'BebshaBD';
         }
         $courierName = ucfirst($courierName);
 
