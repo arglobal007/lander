@@ -187,6 +187,11 @@ try {
         $noteStmt = $pdo->prepare("INSERT INTO order_notes (order_id, admin_id, note, created_at) VALUES (?, 1, ?, NOW())");
         $noteStmt->execute([$order['id'], $note]);
 
+        try {
+            require_once __DIR__ . '/../../includes/helpers/courier_push_notifier.php';
+            CourierPushNotifier::notifyStatusChange($pdo, $order, 'Pathao', $newStatus, $rawStatus);
+        } catch (Throwable) {}
+
         echo json_encode(['status' => 'success', 'message' => 'Pathao status updated', 'auto_bound' => $wasExternal]);
         exit;
     } else {

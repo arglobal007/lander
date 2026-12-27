@@ -349,5 +349,8 @@
   "assets/js/vip_notification_center.js",
   "sw.js",
   "assets/js/vip_sound_notifications.js",
-  "includes/services/order_post_submission_dispatcher.php"
+  "includes/services/order_post_submission_dispatcher.php",
+  "includes/helpers/courier_push_notifier.php",
+  "api/webhook/pathao.php",
+  "api/webhook/steadfast.php"
 ]

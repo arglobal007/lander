@@ -162,6 +162,11 @@ if ($notificationType === 'delivery_status') {
                 $noteStmt = $pdo->prepare("INSERT INTO order_notes (order_id, admin_id, note, created_at) VALUES (?, 1, ?, NOW())");
                 $noteStmt->execute([$order['id'], $note]);
 
+                try {
+                    require_once __DIR__ . '/../../includes/helpers/courier_push_notifier.php';
+                    CourierPushNotifier::notifyStatusChange($pdo, $order, 'Steadfast', $newStatus, $status);
+                } catch (Throwable) {}
+
                 echo json_encode(['status' => 'success', 'message' => 'Order status updated', 'auto_bound' => $wasExternal]);
                 exit;
             } else {
