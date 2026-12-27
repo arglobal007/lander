@@ -18,12 +18,21 @@ require_once __DIR__ . '/../includes/services/notification_center_service.php';
 $admin = function_exists('baby_katha_current_admin') ? baby_katha_current_admin() : null;
 $isSuperadmin = !empty($_SESSION['superadmin_logged_in']) && !empty($_SESSION['superadmin_user']);
 $employeeData = $_SESSION['employee_data'] ?? null;
-$partnerUser = $_SESSION['partner_user'] ?? null;
+$partnerUser = $_SESSION['partner_user'] ?? $_SESSION['partner_data'] ?? null;
+$reqPortal = strtolower(trim((string)($_GET['portal'] ?? '')));
 
 $role = null;
 $employeeId = null;
 
-if ($admin !== null) {
+if ($reqPortal === 'partner' && (!empty($partnerUser['id']) || !empty($employeeData['is_partner']))) {
+    $role = 'partner';
+    $employeeId = (int)($partnerUser['id'] ?? $employeeData['id'] ?? 0);
+} elseif ($reqPortal === 'employee' && !empty($employeeData['id'])) {
+    $role = 'employee';
+    $employeeId = (int)$employeeData['id'];
+} elseif ($reqPortal === 'superadmin' && $isSuperadmin) {
+    $role = 'superadmin';
+} elseif ($admin !== null) {
     $role = 'admin';
 } elseif ($isSuperadmin) {
     $role = 'superadmin';
@@ -31,7 +40,6 @@ if ($admin !== null) {
     $role = 'partner';
     $employeeId = (int)$partnerUser['id'];
 } elseif (!empty($employeeData['id'])) {
-    $reqPortal = strtolower(trim((string)($_GET['portal'] ?? '')));
     $role = ($reqPortal === 'partner' || !empty($employeeData['is_partner'])) ? 'partner' : 'employee';
     $employeeId = (int)$employeeData['id'];
 } else {

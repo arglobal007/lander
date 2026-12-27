@@ -343,5 +343,9 @@
   "api/webhook_saas_billing.php",
   "assets/js/crystal_audio_synthesizer.js",
   "assets/js/haptic_feedback_manager.js",
-  "landing/components/diaper/package_cards_section.php"
+  "landing/components/diaper/package_cards_section.php",
+  "includes/services/notification_center_service.php",
+  "api/notifications_feed.php",
+  "assets/js/vip_notification_center.js",
+  "sw.js"
 ]

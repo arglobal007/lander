@@ -24,7 +24,7 @@ final class NotificationCenterService
 
         // 1. Untouched / New Orders (Actionable Call Queue)
         try {
-            $where = ['tenant_id = :tid', "status IN ('new', 'pending')"];
+            $where = ['tenant_id = :tid', 'deleted_at IS NULL', "status IN ('new', 'pending')"];
             $params = ['tid' => $tenantId];
             if ($employeeId !== null && in_array($role, ['employee', 'partner'], true)) {
                 $where[] = '(assigned_employee_id = :eid OR assigned_employee_id IS NULL OR assigned_employee_id = 0)';
@@ -44,21 +44,28 @@ final class NotificationCenterService
                     'title'    => "নতুন অর্ডার #{$ordNo} — ৳" . number_format((float)$row['total_amount']),
                     'subtitle' => trim((string)$row['customer_name']) . ' • কল ও কনফার্ম বাকি',
                     'time'     => (string)($row['order_date'] ?? ''),
-                    'url'      => $ordersBase . '?search=' . rawurlencode($ordNo),
+                    'url'      => $ordersBase . '?q=' . rawurlencode($ordNo),
                 ];
             }
         } catch (Throwable) {}
 
         // 2. Courier Return Risk / Hold / 3rd Attempt Alerts
         try {
-            $rtoSql = "SELECT id, order_number, customer_name, courier_status, courier_provider
-                       FROM orders
-                       WHERE tenant_id = :tid
-                         AND status IN ('shipped', 'in_transit', 'on_hold')
-                         AND (LOWER(COALESCE(courier_status,'')) REGEXP 'hold|return|attempt|fail|cancel')
-                       ORDER BY id DESC LIMIT 5";
+            $rtoWhere = [
+                'tenant_id = :tid',
+                'deleted_at IS NULL',
+                "status IN ('shipped', 'in_transit', 'on_hold')",
+                "(LOWER(COALESCE(courier_status,'')) REGEXP 'hold|return|attempt|fail|cancel')",
+            ];
+            $rtoParams = ['tid' => $tenantId];
+            if ($employeeId !== null && in_array($role, ['employee', 'partner'], true)) {
+                $rtoWhere[] = 'assigned_employee_id = :eid';
+                $rtoParams['eid'] = $employeeId;
+            }
+            $rtoSql = 'SELECT id, order_number, customer_name, courier_status, courier_provider FROM orders WHERE '
+                    . implode(' AND ', $rtoWhere) . ' ORDER BY id DESC LIMIT 5';
             $stmt = $pdo->prepare($rtoSql);
-            $stmt->execute(['tid' => $tenantId]);
+            $stmt->execute($rtoParams);
             $rtoTarget = match ($role) {
                 'admin'   => '/admin/rto_radar.php',
                 'partner' => '/partner/courier.php',
@@ -75,7 +82,7 @@ final class NotificationCenterService
                     'title'    => "রিটার্ন ঝুঁকি #{$ordNo} ({$cStat})",
                     'subtitle' => trim((string)$row['customer_name']) . ' • দ্রুত ফলোআপ প্রয়োজন',
                     'time'     => '',
-                    'url'      => ($role === 'admin' || $role === 'partner') ? "{$ordersBase}?search=" . rawurlencode($ordNo) : $rtoTarget,
+                    'url'      => ($role === 'admin' || $role === 'partner') ? "{$ordersBase}?q=" . rawurlencode($ordNo) : $rtoTarget,
                 ];
             }
         } catch (Throwable) {}

@@ -4,7 +4,7 @@
  * Architecture: FAANG-Grade Network-First Dynamic + Autonomous Cache Purge
  */
 
-const CACHE_NAME = 'khajura-v1797092000';
+const CACHE_NAME = 'bebshabd-v1798126818';
 const OFFLINE_URL = '/offline.html';
 
 const PRECACHE_ASSETS = [
@@ -125,8 +125,8 @@ self.addEventListener('fetch', (event) => {
 // OS-Level Push Notifications
 self.addEventListener('push', (event) => {
   let pushData = {
-    title: 'KB Desk Notification',
-    body: 'You have a new update in KB Desk.',
+    title: 'BebshaBD Desk Notification',
+    body: 'BebshaBD-এ নতুন আপডেট এসেছে।',
     icon: '/assets/icons/icon-192x192.png',
     badge: '/favicon.svg',
     url: '/employee/orders.php',
@@ -158,7 +158,7 @@ self.addEventListener('push', (event) => {
       badge: pushData.badge || '/favicon.svg',
       data: { url: targetUrl },
       vibrate: pushData.vibrate || [200, 100, 200],
-      tag: pushData.tag || 'kb-desk-push',
+      tag: pushData.tag || 'bebshabd-desk-push',
       renotify: true,
       requireInteraction: Boolean(pushData.requireInteraction)
     });

@@ -122,7 +122,7 @@
     fab.type = 'button';
     fab.setAttribute('data-kb-bell-trigger', '1');
     fab.setAttribute('aria-label', 'নোটিফিকেশন ইনবক্স');
-    fab.style.cssText = 'position:fixed;bottom:136px;right:16px;z-index:99979;width:42px;height:42px;border-radius:9999px;background:#ea580c;color:#fff;border:2px solid #fff;box-shadow:0 8px 20px rgba(234,88,12,0.4);display:flex;align-items:center;justify-content:center;font-size:17px;cursor:pointer;';
+    fab.style.cssText = 'position:fixed;bottom:calc(132px + env(safe-area-inset-bottom, 0px));right:12px;z-index:99979;width:42px;height:42px;border-radius:9999px;background:#ea580c;color:#fff;border:2px solid #fff;box-shadow:0 8px 20px rgba(234,88,12,0.4);display:flex;align-items:center;justify-content:center;font-size:17px;cursor:pointer;';
     fab.innerHTML = '🔔<span data-kb-bell-badge="1" style="position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:9999px;background:#0f172a;color:#fff;font-size:10px;font-weight:800;display:none;align-items:center;justify-content:center;border:1.5px solid #fff;">0</span>';
     fab.addEventListener('click', () => toggleDrawer());
     document.body.appendChild(fab);
@@ -152,6 +152,12 @@
     fetchFeed();
     setInterval(() => { if (!document.hidden) fetchFeed(); }, 45000);
     window.addEventListener('kb:new_order', fetchFeed);
+    window.addEventListener('kb:mobile_inbox_view', (e) => {
+      const fab = document.getElementById('kb-notif-bell-fab');
+      if (!fab) return;
+      const mode = e?.detail?.mode || 'list';
+      fab.style.display = (window.innerWidth < 768 && (mode === 'chat' || mode === 'profile')) ? 'none' : 'flex';
+    });
   }
 
   if (document.readyState === 'loading') {
