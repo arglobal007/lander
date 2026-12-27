@@ -352,5 +352,8 @@
   "includes/services/order_post_submission_dispatcher.php",
   "includes/helpers/courier_push_notifier.php",
   "api/webhook/pathao.php",
-  "api/webhook/steadfast.php"
+  "api/webhook/steadfast.php",
+  "includes/services/push_notification_gateway.php",
+  "api/push_subscription.php",
+  "assets/js/vip_push_manager.js"
 ]

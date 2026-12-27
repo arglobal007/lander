@@ -151,13 +151,13 @@
           headers: { 'Content-Type': 'application/json' }
         });
         const json = await res.json();
-        if (json && json.success) {
+        if (json && (json.success || json.ok)) {
           if (window.VipSoundNotifications?.toast) {
             window.VipSoundNotifications.toast('Test OS Push dispatched! Check phone/lock screen.');
           }
           return json;
         }
-        throw new Error(json.message || 'Dispatch failed');
+        throw new Error(json.error || json.message || 'Dispatch failed');
       } catch (e) {
         alert('Test Push Error: ' + e.message);
       }
@@ -177,7 +177,7 @@
 
   function renderPushOptInBanner() {
     const path = (window.location.pathname || '').toLowerCase();
-    const isOps = ['/admin', '/employee', '/partner'].some((p) => path.includes(p));
+    const isOps = ['/admin', '/employee', '/partner', '/superadmin'].some((p) => path.includes(p));
     if (!isOps || !('Notification' in window) || Notification.permission !== 'default') return;
     try { if (localStorage.getItem('kb_push_banner_dismissed') === '1') return; } catch (_) {}
     if (document.getElementById('kb-push-optin-pill')) return;

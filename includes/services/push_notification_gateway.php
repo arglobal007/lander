@@ -105,14 +105,21 @@ class PushNotificationGateway
 
     public static function getLatestNotification(int $tenantId, int $userId): ?array
     {
-        $cacheFile = __DIR__ . "/../../storage/latest_push_{$tenantId}_{$userId}.json";
-        if (file_exists($cacheFile)) {
-            $raw = @file_get_contents($cacheFile);
-            $data = json_decode((string)$raw, true);
-            if (!empty($data['payload']) && (time() - ($data['timestamp'] ?? 0) < 300)) {
-                return $data['payload'];
+        $candidates = array_unique([
+            __DIR__ . "/../../storage/latest_push_{$tenantId}_{$userId}.json",
+            __DIR__ . "/../../storage/latest_push_{$tenantId}_0.json",
+        ]);
+        $best = null;
+        $bestTs = 0;
+        foreach ($candidates as $cacheFile) {
+            if (!is_file($cacheFile)) continue;
+            $data = json_decode((string)@file_get_contents($cacheFile), true);
+            $ts = (int)($data['timestamp'] ?? 0);
+            if (!empty($data['payload']) && (time() - $ts < 300) && $ts >= $bestTs) {
+                $best = $data['payload'];
+                $bestTs = $ts;
             }
         }
-        return null;
+        return $best;
     }
 }

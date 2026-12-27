@@ -25,6 +25,10 @@ $tenantId = function_exists('baby_katha_current_tenant_id') ? baby_katha_current
 if (function_exists('baby_katha_current_admin') && ($admin = baby_katha_current_admin())) {
     $userType = 'admin';
     $userId = (int)($admin['id'] ?? 0);
+} elseif (!empty($_SESSION['superadmin_logged_in']) && !empty($_SESSION['superadmin_user']['id'])) {
+    $userType = 'admin';
+    $userId = (int)$_SESSION['superadmin_user']['id'];
+    $tenantId = 1;
 } elseif (function_exists('baby_katha_current_employee') && ($emp = baby_katha_current_employee())) {
     $userType = 'employee';
     $userId = (int)($emp['id'] ?? 0);
@@ -79,7 +83,7 @@ try {
             'tenant_id' => $tenantId,
         ], $testPayload);
 
-        echo json_encode(['ok' => true, 'result' => $res, 'payload' => $testPayload]);
+        echo json_encode(['ok' => true, 'success' => true, 'result' => $res, 'payload' => $testPayload]);
         exit;
     }
 
