@@ -35,7 +35,7 @@ final class OrderApiCourierCanceller
         }
 
         $orderTenantId = !empty($order['tenant_id']) ? (int)$order['tenant_id'] : 1;
-        if (!empty($scope['tenant_id']) && $scope['tenant_id'] > 1 && $orderTenantId !== (int)$scope['tenant_id']) {
+        if (empty($scope['is_cli_api']) && !empty($scope['tenant_id']) && $scope['tenant_id'] > 1 && $orderTenantId !== (int)$scope['tenant_id']) {
             throw new RuntimeException("এই অর্ডারটি বাতিল করার অনুমতি আপনার নেই।");
         }
 
