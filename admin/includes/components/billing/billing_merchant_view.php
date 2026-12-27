@@ -8,8 +8,20 @@ declare(strict_types=1);
  */
 $guardStatus = $tenantGuard['status'] ?? 'active';
 $bSt = $tenantData['billing_status'] ?? 'paid';
+require_once dirname(__DIR__, 4) . '/includes/services/sslcommerz_saas_gateway.php';
+$sslReady = SslcommerzSaasGateway::isConfigured();
+$payBanner = (string)($_GET['payment'] ?? '');
 ?>
 <div class="space-y-6">
+    <?php if ($payBanner === 'success'): ?>
+        <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center gap-2">
+            <i class="fa-solid fa-circle-check text-emerald-600 text-base"></i> অনলাইন পেমেন্ট সফলভাবে সম্পন্ন হয়েছে এবং আপনার সাবস্ক্রিপশন ৩০ দিনের জন্য সক্রিয় হয়েছে!
+        </div>
+    <?php elseif ($payBanner === 'failed' || $payBanner === 'cancelled'): ?>
+        <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold flex items-center gap-2">
+            <i class="fa-solid fa-triangle-exclamation text-rose-600 text-base"></i> অনলাইন পেমেন্ট সম্পন্ন হয়নি (<?= $payBanner === 'cancelled' ? 'বাতিল করা হয়েছে' : 'ব্যর্থ হয়েছে' ?>)। অনুগ্রহ করে পুনরায় চেষ্টা করুন অথবা TrxID জমা দিন।
+        </div>
+    <?php endif; ?>
     <!-- Active Subscription Status Banner -->
     <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
@@ -95,7 +107,14 @@ $bSt = $tenantData['billing_status'] ?? 'paid';
             </div>
         </div>
         <div class="pt-3 border-t border-slate-700/60">
-            <p class="text-xs font-bold text-amber-300 mb-2"><i class="fa-solid fa-paper-plane mr-1"></i> পেমেন্ট সম্পন্ন হলে নিচে TrxID জমা দিন:</p>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2.5">
+                <p class="text-xs font-bold text-amber-300"><i class="fa-solid fa-paper-plane mr-1"></i> পেমেন্ট সম্পন্ন হলে নিচে TrxID জমা দিন<?= $sslReady ? ' অথবা অনলাইনে অটো পেমেন্ট করুন' : '' ?>:</p>
+                <?php if ($sslReady): ?>
+                    <button type="button" id="sslAutoPayBtn" onclick="startSslcommerzPay()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black shadow-md transition cursor-pointer inline-flex items-center gap-1.5 shrink-0">
+                        <i class="fa-solid fa-bolt"></i> ১-ক্লিকে অটো পেমেন্ট (bKash / Nagad / Card)
+                    </button>
+                <?php endif; ?>
+            </div>
             <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
                 <select id="billReqPlan" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
                     <option value="starter">Starter (৳999)</option>
@@ -142,6 +161,24 @@ $bSt = $tenantData['billing_status'] ?? 'paid';
         } catch (e) {
             resBox.className = 'mt-2 text-xs font-bold p-2.5 rounded-xl bg-rose-500/20 text-rose-300 border border-rose-500/30';
             resBox.textContent = 'নেটওয়ার্ক ত্রুটি হয়েছে।';
+        } finally { btn.disabled = false; }
+    }
+    async function startSslcommerzPay() {
+        const resBox = document.getElementById('billReqResult');
+        const btn = document.getElementById('sslAutoPayBtn');
+        if (!btn) return;
+        btn.disabled = true;
+        try {
+            const r = await fetch('api_sslcommerz_checkout.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ plan: document.getElementById('billReqPlan')?.value || 'pro', csrf_token: <?= json_encode($csrfToken ?? '') ?> })
+            });
+            const d = await r.json();
+            if (d.success && d.gateway_url) { window.location.href = d.gateway_url; return; }
+            if (resBox) { resBox.className = 'mt-2 text-xs font-bold p-2.5 rounded-xl bg-rose-500/20 text-rose-300 border border-rose-500/30'; resBox.textContent = d.message || 'গেটওয়ে চালু করা যায়নি।'; }
+        } catch (e) {
+            if (resBox) { resBox.className = 'mt-2 text-xs font-bold p-2.5 rounded-xl bg-rose-500/20 text-rose-300 border border-rose-500/30'; resBox.textContent = 'নেটওয়ার্ক ত্রুটি হয়েছে।'; }
         } finally { btn.disabled = false; }
     }
     </script>

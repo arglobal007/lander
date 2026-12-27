@@ -373,5 +373,8 @@
   "config/tracking.json",
   "employee/assets/js/modules/delivery_message_templates.js",
   "admin/assets/js/modules/research_reverse_planner.js",
-  "admin/assets/js/modules/research_vault_manager.js"
+  "admin/assets/js/modules/research_vault_manager.js",
+  "includes/services/sslcommerz_saas_gateway.php",
+  "admin/api_sslcommerz_checkout.php",
+  "api/sslcommerz_ipn.php"
 ]
