@@ -88,6 +88,10 @@
       }
     });
     drawer.querySelector('#kb-notif-close').addEventListener('click', () => toggleDrawer(false));
+    drawer.querySelector('#kb-notif-list').addEventListener('click', (e) => {
+      if (e.target.closest('a')) toggleDrawer(false);
+    });
+    document.addEventListener('turbo:before-visit', () => toggleDrawer(false));
     document.addEventListener('click', (e) => {
       if (isOpen && !drawer.contains(e.target) && !e.target.closest('[data-kb-bell-trigger="1"]')) {
         toggleDrawer(false);
