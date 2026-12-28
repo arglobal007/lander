@@ -378,5 +378,6 @@
   "admin/api_sslcommerz_checkout.php",
   "api/sslcommerz_ipn.php",
   "landing/ayan-baby-shop-fb-pant-diaper.php",
-  "admin/branch_audit.php"
+  "admin/branch_audit.php",
+  "admin/assets/js/modules/orders_hub/orders_hub_main.js"
 ]

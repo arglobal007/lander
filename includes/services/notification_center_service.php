@@ -44,7 +44,7 @@ final class NotificationCenterService
                     'title'    => "নতুন অর্ডার #{$ordNo} — ৳" . number_format((float)$row['total_amount']),
                     'subtitle' => trim((string)$row['customer_name']) . ' • কল ও কনফার্ম বাকি',
                     'time'     => (string)($row['order_date'] ?? ''),
-                    'url'      => $ordersBase . '?search=' . rawurlencode($ordNo),
+                    'url'      => $ordersBase . '?search=' . rawurlencode($ordNo) . '&open_order=' . (int)$row['id'],
                 ];
             }
         } catch (Throwable) {}
@@ -82,7 +82,7 @@ final class NotificationCenterService
                     'title'    => "রিটার্ন ঝুঁকি #{$ordNo} ({$cStat})",
                     'subtitle' => trim((string)$row['customer_name']) . ' • দ্রুত ফলোআপ প্রয়োজন',
                     'time'     => '',
-                    'url'      => ($role === 'admin' || $role === 'partner') ? "{$ordersBase}?search=" . rawurlencode($ordNo) : $rtoTarget,
+                    'url'      => ($role === 'admin' || $role === 'partner') ? "{$ordersBase}?search=" . rawurlencode($ordNo) . '&open_order=' . (int)$row['id'] : $rtoTarget,
                 ];
             }
         } catch (Throwable) {}

@@ -196,6 +196,11 @@
 
         ['CourierModal', 'DrawerManager', 'ActionsManager', 'ModalManager', 'AssignmentManager'].forEach(m => window.OrdersHub[m]?.init());
 
+        const openOrderId = Number(new URLSearchParams(window.location.search).get('open_order') || 0);
+        if (openOrderId > 0) {
+            setTimeout(() => window.OrdersHub.DrawerManager?.openDrawerWithOrder(openOrderId), 80);
+        }
+
         syncFilterInputs();
         highlightKpiCard(state.filters.status || 'all', Boolean(state.filters.status === 'new' && state.filters.start_date === getDhakaTodayStr() && state.filters.end_date === getDhakaTodayStr()));
         window.OrdersHub.TableRenderer.renderOrders();
