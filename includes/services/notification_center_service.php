@@ -24,7 +24,7 @@ final class NotificationCenterService
 
         // 1. Untouched / New Orders (Actionable Call Queue)
         try {
-            $where = ['tenant_id = :tid', 'deleted_at IS NULL', "status IN ('new', 'pending')"];
+            $where = ['tenant_id = :tid', 'deleted_at IS NULL', "status IN ('new', 'pending')", 'order_date >= DATE_SUB(UTC_TIMESTAMP(), INTERVAL 7 DAY)'];
             $params = ['tid' => $tenantId];
             if ($employeeId !== null && in_array($role, ['employee', 'partner'], true)) {
                 $where[] = '(assigned_employee_id = :eid OR assigned_employee_id IS NULL OR assigned_employee_id = 0)';
