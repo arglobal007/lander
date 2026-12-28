@@ -269,37 +269,12 @@ declare(strict_types=1);
                             </td>
                             <td class="px-2 py-2.5 text-right whitespace-nowrap">
                                 <div class="inline-flex items-center gap-1">
-                                    <button
-                                        type="button"
-                                        class="copy-product-btn inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-[11px] font-bold border border-emerald-200 transition shadow-2xs active:scale-95 cursor-pointer"
-                                        data-copy="<?php echo htmlspecialchars($productCopyText, ENT_QUOTES, 'UTF-8'); ?>"
-                                        onclick="window.copyToClipboard(this.dataset.copy, this, event)"
-                                        title="প্রোডাক্টের বিবরণ কপি">
+                                    <button type="button" class="copy-product-btn inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-[11px] font-bold border border-emerald-200 transition shadow-2xs active:scale-95 cursor-pointer" data-copy="<?php echo htmlspecialchars($productCopyText, ENT_QUOTES, 'UTF-8'); ?>" onclick="window.copyToClipboard(this.dataset.copy, this, event)" title="প্রোডাক্টের বিবরণ কপি">
                                         <i class="fa-regular fa-copy text-[11px] text-emerald-600"></i> <span>কপি</span>
                                     </button>
                                     <?php if (!empty($isProductOwner)): ?>
-                                    <button
-                                        type="button"
-                                        class="edit-product-btn px-2.5 py-1 rounded-lg bg-orange-50 hover:bg-orange-100 text-orange-800 text-xs font-bold border border-orange-200 transition active:scale-95 cursor-pointer"
-                                        data-id="<?php echo (int)$product['id']; ?>"
-                                        data-name="<?php echo htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8'); ?>"
-                                        data-sku="<?php echo htmlspecialchars($product['sku'], ENT_QUOTES, 'UTF-8'); ?>"
-                                        data-category="<?php echo $product['category_id'] !== null ? (int)$product['category_id'] : ''; ?>"
-                                        data-description="<?php echo htmlspecialchars($product['description'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
-                                        data-price="<?php echo htmlspecialchars(number_format((float)$product['price'], 2, '.', ''), ENT_QUOTES, 'UTF-8'); ?>"
-                                        data-stock="<?php echo htmlspecialchars((string)(int)$product['stock_quantity'], ENT_QUOTES, 'UTF-8'); ?>"
-                                        data-status="<?php echo htmlspecialchars($status, ENT_QUOTES, 'UTF-8'); ?>"
-                                        data-image="<?php echo htmlspecialchars($dataImageValue, ENT_QUOTES, 'UTF-8'); ?>"
-                                        data-sizes="<?php echo htmlspecialchars($prodSizesText, ENT_QUOTES, 'UTF-8'); ?>">
-                                        এডিট
-                                    </button>
-                                    <button
-                                        type="button"
-                                        class="delete-product-btn px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-800 text-xs font-bold border border-rose-200 transition active:scale-95 cursor-pointer"
-                                        data-id="<?php echo (int)$product['id']; ?>"
-                                        data-name="<?php echo htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8'); ?>">
-                                        <i class="fa-solid fa-trash text-rose-600"></i>
-                                    </button>
+                                    <button type="button" class="edit-product-btn px-2.5 py-1 rounded-lg bg-orange-50 hover:bg-orange-100 text-orange-800 text-xs font-bold border border-orange-200 transition active:scale-95 cursor-pointer" data-id="<?php echo (int)$product['id']; ?>" data-name="<?php echo htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8'); ?>" data-sku="<?php echo htmlspecialchars($product['sku'], ENT_QUOTES, 'UTF-8'); ?>" data-category="<?php echo $product['category_id'] !== null ? (int)$product['category_id'] : ''; ?>" data-description="<?php echo htmlspecialchars($product['description'] ?? '', ENT_QUOTES, 'UTF-8'); ?>" data-price="<?php echo htmlspecialchars(number_format((float)$product['price'], 2, '.', ''), ENT_QUOTES, 'UTF-8'); ?>" data-stock="<?php echo htmlspecialchars((string)(int)$product['stock_quantity'], ENT_QUOTES, 'UTF-8'); ?>" data-status="<?php echo htmlspecialchars($status, ENT_QUOTES, 'UTF-8'); ?>" data-image="<?php echo htmlspecialchars($dataImageValue, ENT_QUOTES, 'UTF-8'); ?>" data-sizes="<?php echo htmlspecialchars($prodSizesText, ENT_QUOTES, 'UTF-8'); ?>">এডিট</button>
+                                    <button type="button" class="delete-product-btn px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-800 text-xs font-bold border border-rose-200 transition active:scale-95 cursor-pointer" data-id="<?php echo (int)$product['id']; ?>" data-name="<?php echo htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8'); ?>"><i class="fa-solid fa-trash text-rose-600"></i></button>
                                     <?php endif; ?>
                                 </div>
                             </td>

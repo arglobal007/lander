@@ -272,43 +272,20 @@
                             <input type="number" min="0" step="1" value="${r.amount || 0}" oninput="updateRowField(${i}, 'amount', parseFloat(this.value) || 0)" style="width: 100%; padding-left: 20px; padding-right: 6px; text-align: center; font-size: 13px; font-weight: 800; font-family: monospace;" class="text-rose-600 py-1.5 rounded-lg border border-rose-300 dark:border-rose-900/60 focus:border-rose-500 focus:ring-1 focus:ring-rose-500 focus:outline-none bg-rose-50/40 dark:bg-slate-900 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none shadow-2xs" placeholder="0" />
                         </div>
                     </td>
-                    <td class="py-2 px-2 min-w-[115px]">
-                        <input type="text" value="${escapeHtml(r.variant || '')}" oninput="updateRowField(${i}, 'variant', this.value)" class="w-full text-[11px] font-semibold text-slate-800 dark:text-slate-200 px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 focus:border-orange-500 focus:outline-none bg-white dark:bg-slate-900 shadow-2xs" placeholder="কালার / সাইজ" />
-                    </td>
-                    <td class="py-2 px-2 min-w-[140px]">
-                        <input type="text" value="${escapeHtml(r.note || '')}" oninput="updateRowField(${i}, 'note', this.value)" class="w-full text-[11px] text-slate-700 dark:text-slate-300 px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 focus:border-orange-500 focus:outline-none bg-white dark:bg-slate-900 shadow-2xs" placeholder="স্পেশাল নোট" />
-                    </td>
-                    <td class="py-2 px-2 text-center w-10 min-w-[44px]">
-                        <button type="button" onclick="removeParsedRow(${i})" class="text-rose-500 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/40 p-1.5 rounded-lg transition" title="অর্ডার মুছুন">
-                            <i class="fa-solid fa-trash-can text-xs"></i>
-                        </button>
-                    </td>
+                    <td class="py-2 px-2 min-w-[115px]"><input type="text" value="${escapeHtml(r.variant || '')}" oninput="updateRowField(${i}, 'variant', this.value)" class="w-full text-[11px] font-semibold text-slate-800 dark:text-slate-200 px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 focus:border-orange-500 focus:outline-none bg-white dark:bg-slate-900 shadow-2xs" placeholder="কালার / সাইজ" /></td>
+                    <td class="py-2 px-2 min-w-[140px]"><input type="text" value="${escapeHtml(r.note || '')}" oninput="updateRowField(${i}, 'note', this.value)" class="w-full text-[11px] text-slate-700 dark:text-slate-300 px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 focus:border-orange-500 focus:outline-none bg-white dark:bg-slate-900 shadow-2xs" placeholder="স্পেশাল নোট" /></td>
+                    <td class="py-2 px-2 text-center w-10 min-w-[44px]"><button type="button" onclick="removeParsedRow(${i})" class="text-rose-500 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/40 p-1.5 rounded-lg transition" title="অর্ডার মুছুন"><i class="fa-solid fa-trash-can text-xs"></i></button></td>
                 </tr>`;
-                mobileCardsHtml += `
-                <div class="rounded-2xl border border-slate-200 bg-white p-3 space-y-2.5 shadow-2xs ${rowBg}">
+                mobileCardsHtml += `<div class="rounded-2xl border border-slate-200 bg-white p-3 space-y-2.5 shadow-2xs ${rowBg}">
                     <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
-                        <div class="flex items-center gap-2">
-                            <input type="checkbox" ${r.selected !== false ? 'checked' : ''} onchange="toggleRowSelect(${i}, this.checked)" class="rounded border-slate-300 text-orange-600 h-4 w-4" />
-                            <span class="font-mono font-black text-xs text-slate-700">#${i + 1}</span>
-                            ${getStatusBadge(r)}
-                        </div>
+                        <div class="flex items-center gap-2"><input type="checkbox" ${r.selected !== false ? 'checked' : ''} onchange="toggleRowSelect(${i}, this.checked)" class="rounded border-slate-300 text-orange-600 h-4 w-4" /><span class="font-mono font-black text-xs text-slate-700">#${i + 1}</span>${getStatusBadge(r)}</div>
                         <button type="button" onclick="removeParsedRow(${i})" class="text-rose-500 hover:bg-rose-50 p-1.5 rounded-lg text-xs" title="অর্ডার মুছুন"><i class="fa-solid fa-trash-can"></i></button>
                     </div>
                     <select onchange="onRowProductSelect(${i}, this.value)" class="w-full text-xs font-bold px-2.5 py-2 rounded-xl border ${r.product_id ? 'border-slate-300 bg-white' : 'border-amber-400 bg-amber-50'}">${prodOpts}</select>
-                    <div class="grid grid-cols-2 gap-2">
-                        <input type="text" value="${escapeHtml(r.customer_name)}" oninput="updateRowField(${i}, 'customer_name', this.value)" class="w-full text-xs font-semibold px-2.5 py-1.5 rounded-xl border border-slate-200" placeholder="গ্রাহকের নাম" />
-                        <input type="text" value="${escapeHtml(r.customer_phone)}" oninput="updateRowField(${i}, 'customer_phone', this.value)" maxlength="14" class="w-full text-xs font-mono font-bold px-2.5 py-1.5 rounded-xl border ${isPhValid ? 'border-slate-200' : 'border-rose-400 bg-rose-50'}" placeholder="01XXXXXXXXX" />
-                    </div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <select onchange="onRowDistrictSelect(${i}, this.value)" class="w-full text-xs font-bold px-2 py-1.5 rounded-xl border ${r.district ? 'border-slate-300 bg-white' : 'border-amber-400 bg-amber-50'}">${distOpts}</select>
-                        <select onchange="updateRowField(${i}, 'thana', this.value)" class="w-full text-xs font-semibold px-2 py-1.5 rounded-xl border border-slate-300 bg-white">${thanaOpts}</select>
-                    </div>
+                    <div class="grid grid-cols-2 gap-2"><input type="text" value="${escapeHtml(r.customer_name)}" oninput="updateRowField(${i}, 'customer_name', this.value)" class="w-full text-xs font-semibold px-2.5 py-1.5 rounded-xl border border-slate-200" placeholder="গ্রাহকের নাম" /><input type="text" value="${escapeHtml(r.customer_phone)}" oninput="updateRowField(${i}, 'customer_phone', this.value)" maxlength="14" class="w-full text-xs font-mono font-bold px-2.5 py-1.5 rounded-xl border ${isPhValid ? 'border-slate-200' : 'border-rose-400 bg-rose-50'}" placeholder="01XXXXXXXXX" /></div>
+                    <div class="grid grid-cols-2 gap-2"><select onchange="onRowDistrictSelect(${i}, this.value)" class="w-full text-xs font-bold px-2 py-1.5 rounded-xl border ${r.district ? 'border-slate-300 bg-white' : 'border-amber-400 bg-amber-50'}">${distOpts}</select><select onchange="updateRowField(${i}, 'thana', this.value)" class="w-full text-xs font-semibold px-2 py-1.5 rounded-xl border border-slate-300 bg-white">${thanaOpts}</select></div>
                     <input type="text" value="${escapeHtml(r.shipping_address)}" oninput="updateRowField(${i}, 'shipping_address', this.value)" class="w-full text-xs px-2.5 py-1.5 rounded-xl border border-slate-200" placeholder="ডেলিভারি ঠিকানা..." />
-                    <div class="grid grid-cols-3 gap-2 items-center">
-                        <input type="number" min="1" value="${r.quantity || 1}" oninput="updateRowField(${i}, 'quantity', parseInt(this.value, 10) || 1)" class="w-full text-center text-xs font-bold px-2 py-1.5 rounded-xl border border-slate-200" placeholder="Qty" />
-                        <input type="number" min="0" step="1" value="${r.amount || 0}" oninput="updateRowField(${i}, 'amount', parseFloat(this.value) || 0)" class="w-full text-center text-xs font-mono font-black text-rose-600 px-2 py-1.5 rounded-xl border border-rose-300 bg-rose-50/40" placeholder="৳0" />
-                        <input type="text" value="${escapeHtml(r.variant || '')}" oninput="updateRowField(${i}, 'variant', this.value)" class="w-full text-xs px-2 py-1.5 rounded-xl border border-slate-200" placeholder="সাইজ" />
-                    </div>
+                    <div class="grid grid-cols-3 gap-2 items-center"><input type="number" min="1" value="${r.quantity || 1}" oninput="updateRowField(${i}, 'quantity', parseInt(this.value, 10) || 1)" class="w-full text-center text-xs font-bold px-2 py-1.5 rounded-xl border border-slate-200" placeholder="Qty" /><input type="number" min="0" step="1" value="${r.amount || 0}" oninput="updateRowField(${i}, 'amount', parseFloat(this.value) || 0)" class="w-full text-center text-xs font-mono font-black text-rose-600 px-2 py-1.5 rounded-xl border border-rose-300 bg-rose-50/40" placeholder="৳0" /><input type="text" value="${escapeHtml(r.variant || '')}" oninput="updateRowField(${i}, 'variant', this.value)" class="w-full text-xs px-2 py-1.5 rounded-xl border border-slate-200" placeholder="সাইজ" /></div>
                 </div>`;
             });
 

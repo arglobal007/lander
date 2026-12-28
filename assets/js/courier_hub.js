@@ -271,11 +271,8 @@ var CourierHub = (() => {
             document.addEventListener('click', (e) => { if (!e.target.closest('#hub-print-dropdown')) document.getElementById('hub-print-menu')?.classList.add('hidden'); }); }
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
-
     return {
-        reload: (f) => reload(f), debouncedReload, switchTab, filterByProvider, toggleRow, toggleAll, clearSelection, selectZoneVisible, toggleUnprintedFilter,
-        renderTable, updateSelectionSummary, getDisplayList, getEffectiveList, pushSingle, pushSelected, pushSpecificOrders, pushSmartAutoRoute, attachCid, syncSelectedStatus,
-        setStatusFilter, setDateFilter, toggleCustomDate, applyCustomDate, toggleRtoRiskFilter,
+        reload: (f) => reload(f), debouncedReload, switchTab, filterByProvider, toggleRow, toggleAll, clearSelection, selectZoneVisible, toggleUnprintedFilter, renderTable, updateSelectionSummary, getDisplayList, getEffectiveList, pushSingle, pushSelected, pushSpecificOrders, pushSmartAutoRoute, attachCid, syncSelectedStatus, setStatusFilter, setDateFilter, toggleCustomDate, applyCustomDate, toggleRtoRiskFilter,
         setLimit: (l) => { limitCount = Number(l) || 2000; reload(true); }, setCohortFilter: (c) => { cohortFilter = c; reload(true); }, setGeoZoneFilter: (g) => { geoZoneFilter = g; reload(true); },
         printLabels: (layout = '15') => {
             const list = getEffectiveList(); if (!list.length) return alert('প্রিন্ট করার জন্য পার্সেল সিলেক্ট করুন!');

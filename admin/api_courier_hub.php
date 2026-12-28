@@ -261,12 +261,8 @@ try {
                     $tClause = ($activeTenantId > 1) ? "tenant_id = " . (int)$activeTenantId : "(tenant_id = 1 OR tenant_id IS NULL OR tenant_id = 0)";
                     $pStmt = $pdo->prepare("SELECT id FROM products WHERE LOWER(name) = ? AND {$tClause} LIMIT 1");
                     $pStmt->execute([mb_strtolower($items, 'UTF-8')]);
-                    $pId = (int)$pStmt->fetchColumn();
-                    if ($pId <= 0) {
-                        $pId = (int)$pdo->query("SELECT id FROM products WHERE {$tClause} ORDER BY id ASC LIMIT 1")->fetchColumn();
-                    }
-                    $pdo->prepare("INSERT INTO order_items (order_id, product_id, product_name, quantity, price_per_unit) VALUES (?, ?, ?, 1, ?)")
-                        ->execute([$newOrderId, $pId > 0 ? $pId : null, $items, $amount]);
+                    $pId = (int)$pStmt->fetchColumn() ?: (int)$pdo->query("SELECT id FROM products WHERE {$tClause} ORDER BY id ASC LIMIT 1")->fetchColumn();
+                    $pdo->prepare("INSERT INTO order_items (order_id, product_id, product_name, quantity, price_per_unit) VALUES (?, ?, ?, 1, ?)")->execute([$newOrderId, $pId > 0 ? $pId : null, $items, $amount]);
                 } catch (Throwable $e) {}
             }
             $pushRes = CourierDispatchService::pushOrderToCourier($pdo, $newOrderId, $prov, ['note' => trim((string)($payload['note'] ?? '')), 'store_id' => $storeId, 'city_id' => (int)($payload['city_id'] ?? 1), 'zone_id' => (int)($payload['zone_id'] ?? 1)], $actorName);
@@ -280,21 +276,17 @@ try {
             $stores = PathaoCourier::get_stores();
             echo json_encode(['success' => true, 'stores' => $stores['data']['data'] ?? ($stores['data'] ?? [])]);
             break;
-
         case 'heal_invariants':
             require_once __DIR__ . '/../includes/services/courier_hub_health_service.php';
             echo json_encode(CourierHubHealthService::healInvariants($pdo, $activeTenantId, $actorName), JSON_UNESCAPED_UNICODE);
             break;
-
         case 'archive_backlog':
             require_once __DIR__ . '/../includes/services/courier_backlog_archive_service.php';
             $cutoff = trim((string)($payload['cutoff_date'] ?? '')); $scope = trim((string)($payload['scope'] ?? 'ready'));
             $res = ($scope === 'transit') ? CourierBacklogArchiveService::archiveStaleTransit($pdo, $activeTenantId, $cutoff ?: '2026-11-01 00:00:00', $actorName) : CourierBacklogArchiveService::archiveBacklog($pdo, $activeTenantId, $cutoff ?: '2026-11-07 00:00:00', $actorName);
             echo json_encode($res, JSON_UNESCAPED_UNICODE);
             break;
-
-        default:
-            throw new RuntimeException('অকার্যকর অ্যাকশন।');
+        default: throw new RuntimeException('অকার্যকর অ্যাকশন।');
     }
 } catch (Throwable $e) {
     http_response_code(422);
