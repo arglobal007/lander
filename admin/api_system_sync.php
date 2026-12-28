@@ -83,6 +83,21 @@ if ($action === 'heal_goods_anomalies') {
     exit;
 }
 
+if ($action === 'update_product_buying_price') {
+    $pdo = baby_katha_db();
+    $tenantId = max(1, (int)($payload['tenant_id'] ?? 2));
+    $pid = (int)($payload['product_id'] ?? 0);
+    $bp = (float)($payload['buying_price'] ?? 0);
+    if ($pid <= 0 || $bp <= 0) {
+        echo json_encode(['success' => false, 'message' => 'Valid product_id and buying_price required']); exit;
+    }
+    $st = $pdo->prepare("UPDATE products SET buying_price = ? WHERE id = ? AND tenant_id = ?");
+    $st->execute([number_format($bp, 2, '.', ''), $pid, $tenantId]);
+    if (class_exists('FastTransientCache')) { FastTransientCache::forgetTenant($tenantId); }
+    echo json_encode(['success' => true, 'product_id' => $pid, 'buying_price' => $bp, 'updated' => $st->rowCount()], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
 if ($action === 'sync_ad_spend_range') {
     require_once __DIR__ . '/../includes/services/daily_ad_spend_sync_service.php';
     $pdo = baby_katha_db();
