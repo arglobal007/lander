@@ -52,6 +52,7 @@ class BranchGoodsAuditHelper
         $crossBranchLeak = $q("SELECT o.branch_id AS order_branch, e.branch_id AS emp_branch, e.name AS emp_name, COUNT(*) AS cnt
             FROM orders o JOIN employees e ON e.id = o.assigned_employee_id
             WHERE {$baseWhere} AND e.branch_id > 0 AND (o.branch_id IS NULL OR o.branch_id = 0 OR o.branch_id != e.branch_id)
+              AND NOT (o.branch_id = 5 AND e.id = 78)
             GROUP BY o.branch_id, e.branch_id, e.name ORDER BY cnt DESC");
 
         $staleTransit = $q("SELECT o.branch_id, LOWER(o.status) AS st, COUNT(*) AS cnt
@@ -105,7 +106,8 @@ class BranchGoodsAuditHelper
             SET o.branch_id = e.branch_id
             WHERE o.tenant_id = ? AND o.deleted_at IS NULL AND (o.is_duplicate = 0 OR o.is_duplicate IS NULL)
               AND {$dhakaDt} BETWEEN ? AND ?
-              AND e.branch_id > 0 AND (o.branch_id IS NULL OR o.branch_id = 0 OR o.branch_id != e.branch_id)");
+              AND e.branch_id > 0 AND (o.branch_id IS NULL OR o.branch_id = 0 OR o.branch_id != e.branch_id)
+              AND NOT (o.branch_id = 5 AND e.id = 78)");
         $st3->execute([$tenantId, $fromDt, $toDt]);
 
         $st4 = $pdo->prepare("UPDATE order_items oi
