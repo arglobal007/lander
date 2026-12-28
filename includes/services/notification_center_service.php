@@ -44,7 +44,7 @@ final class NotificationCenterService
                     'title'    => "নতুন অর্ডার #{$ordNo} — ৳" . number_format((float)$row['total_amount']),
                     'subtitle' => trim((string)$row['customer_name']) . ' • কল ও কনফার্ম বাকি',
                     'time'     => (string)($row['order_date'] ?? ''),
-                    'url'      => $ordersBase . '?q=' . rawurlencode($ordNo),
+                    'url'      => $ordersBase . '?search=' . rawurlencode($ordNo),
                 ];
             }
         } catch (Throwable) {}
@@ -54,7 +54,7 @@ final class NotificationCenterService
             $rtoWhere = [
                 'tenant_id = :tid',
                 'deleted_at IS NULL',
-                "status IN ('shipped', 'in_transit', 'on_hold')",
+                "status IN ('courier', 'assigned_for_delivery', 'shipped', 'in_transit', 'on_hold')",
                 "(LOWER(COALESCE(courier_status,'')) REGEXP 'hold|return|attempt|fail|cancel')",
             ];
             $rtoParams = ['tid' => $tenantId];
@@ -82,7 +82,7 @@ final class NotificationCenterService
                     'title'    => "রিটার্ন ঝুঁকি #{$ordNo} ({$cStat})",
                     'subtitle' => trim((string)$row['customer_name']) . ' • দ্রুত ফলোআপ প্রয়োজন',
                     'time'     => '',
-                    'url'      => ($role === 'admin' || $role === 'partner') ? "{$ordersBase}?q=" . rawurlencode($ordNo) : $rtoTarget,
+                    'url'      => ($role === 'admin' || $role === 'partner') ? "{$ordersBase}?search=" . rawurlencode($ordNo) : $rtoTarget,
                 ];
             }
         } catch (Throwable) {}
@@ -107,7 +107,7 @@ final class NotificationCenterService
 
             // 4. Critical Low Stock (Admin)
             try {
-                $lowCnt = (int)$pdo->query("SELECT COUNT(*) FROM products WHERE tenant_id = {$tenantId} AND status = 'Active' AND stock_quantity <= 5")->fetchColumn();
+                $lowCnt = (int)$pdo->query("SELECT COUNT(*) FROM products WHERE tenant_id = {$tenantId} AND deleted_at IS NULL AND status IN ('Active', 'Published') AND stock_quantity <= 5")->fetchColumn();
                 if ($lowCnt > 0) {
                     $items[] = [
                         'id'       => 'low_stock_summary',
