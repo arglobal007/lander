@@ -253,15 +253,15 @@ require_once __DIR__ . '/includes/header.php';
     </div>
 
     <script>
-    const __shortOrders = <?= json_encode($shortOrders, JSON_UNESCAPED_UNICODE) ?>;
+    window.__shortOrders = <?= json_encode($shortOrders, JSON_UNESCAPED_UNICODE) ?>;
     function openShortModal(dt, empId, empName) {
-        const list = __shortOrders.filter(o => String(o.dt) === String(dt) && (empId === 0 || Number(o.emp_id) === Number(empId)));
+        const list = (window.__shortOrders || []).filter(o => String(o.dt) === String(dt) && (empId === 0 || Number(o.emp_id) === Number(empId)));
         document.getElementById('short-modal-title').textContent = `${dt} — ${empName} (${list.length}টি শর্ট পার্সেল)`;
         const body = document.getElementById('short-modal-body');
         if (!list.length) { body.innerHTML = '<p class="text-slate-500 text-center py-6">কোনো শর্ট অর্ডার পাওয়া যায়নি।</p>'; }
         else {
-            body.innerHTML = `<table class="w-full text-left text-xs"><thead class="bg-orange-50 text-orange-900"><tr><th class="p-2">অর্ডার #</th><th class="p-2">কাস্টমার</th><th class="p-2">ফোন</th><th class="p-2">স্ট্যাটাস</th><th class="p-2 text-right">COD</th></tr></thead><tbody class="divide-y divide-slate-100">` +
-                list.map(o => `<tr><td class="p-2 font-mono font-bold">${o.order_number || o.id}</td><td class="p-2">${o.customer_name || '-'}</td><td class="p-2 font-mono">${o.customer_phone || '-'}</td><td class="p-2"><span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-bold text-[10px]">${o.status}</span></td><td class="p-2 text-right font-mono font-bold">৳${Number(o.total_amount || 0).toLocaleString('en-IN')}</td></tr>`).join('') + '</tbody></table>';
+            body.innerHTML = `<div class="overflow-x-auto rounded-lg border border-slate-200"><table class="w-full text-left text-xs"><thead class="bg-orange-50 text-orange-900"><tr><th class="p-2">অর্ডার #</th><th class="p-2">কাস্টমার</th><th class="p-2">ফোন</th><th class="p-2">স্ট্যাটাস</th><th class="p-2 text-right">COD</th></tr></thead><tbody class="divide-y divide-slate-100">` +
+                list.map(o => `<tr><td class="p-2 font-mono font-bold">${o.order_number || o.id}</td><td class="p-2">${o.customer_name || '-'}</td><td class="p-2 font-mono">${o.customer_phone || '-'}</td><td class="p-2"><span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-bold text-[10px]">${o.status}</span></td><td class="p-2 text-right font-mono font-bold">৳${Number(o.total_amount || 0).toLocaleString('en-IN')}</td></tr>`).join('') + '</tbody></table></div>';
         }
         document.getElementById('short-orders-modal').classList.remove('hidden');
     }

@@ -376,5 +376,7 @@
   "admin/assets/js/modules/research_vault_manager.js",
   "includes/services/sslcommerz_saas_gateway.php",
   "admin/api_sslcommerz_checkout.php",
-  "api/sslcommerz_ipn.php"
+  "api/sslcommerz_ipn.php",
+  "landing/ayan-baby-shop-fb-pant-diaper.php",
+  "admin/branch_audit.php"
 ]

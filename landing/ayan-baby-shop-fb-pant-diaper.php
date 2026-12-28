@@ -228,7 +228,7 @@ $diaperStoreName = 'আয়ান শপ';
     });
     const lightbox = GLightbox({ touchNavigation: true, loop: true });
 
-    const pkgPrices = { '193': 499, '194': 650, '195': 799, '196': 899 };
+    var pkgPrices = { '193': 499, '194': 650, '195': 799, '196': 899 };
     function selectOfferPackage(productId) {
       if (!productId) return;
       const radio = document.querySelector(`input[name="package"][value="${productId}"]`);
@@ -236,7 +236,7 @@ $diaperStoreName = 'আয়ান শপ';
         radio.checked = true;
         radio.dispatchEvent(new Event('change', { bubbles: true }));
       }
-      const val = pkgPrices[String(productId)] || 499;
+      const val = (pkgPrices && pkgPrices[String(productId)]) || 499;
       if (window.ttq && typeof window.ttq.track === 'function') {
         window.ttq.track('InitiateCheckout', { content_id: String(productId), content_type: 'product', value: val, currency: 'BDT' });
       }
