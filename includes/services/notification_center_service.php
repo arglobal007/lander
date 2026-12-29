@@ -49,40 +49,41 @@ final class NotificationCenterService
             }
         } catch (Throwable) {}
 
-        // 2. Courier Return Risk / Hold / 3rd Attempt Alerts
+        // 2. Courier OTP / Return Risk / Hold / Attempt Alerts (Strictly scoped to assigned employee or all for admin)
         try {
             $rtoWhere = [
                 'tenant_id = :tid',
                 'deleted_at IS NULL',
                 "status IN ('courier', 'assigned_for_delivery', 'shipped', 'in_transit', 'on_hold')",
-                "(LOWER(COALESCE(courier_status,'')) REGEXP 'hold|return|attempt|fail|cancel')",
+                "(LOWER(COALESCE(courier_status,'')) REGEXP 'hold|return|attempt|fail|cancel|partial|exchange')",
             ];
             $rtoParams = ['tid' => $tenantId];
             if ($employeeId !== null && in_array($role, ['employee', 'partner'], true)) {
                 $rtoWhere[] = 'assigned_employee_id = :eid';
                 $rtoParams['eid'] = $employeeId;
             }
+            $rtoLimit = ($role === 'admin') ? 8 : 10;
             $rtoSql = 'SELECT id, order_number, customer_name, courier_status, courier_provider FROM orders WHERE '
-                    . implode(' AND ', $rtoWhere) . ' ORDER BY id DESC LIMIT 5';
+                    . implode(' AND ', $rtoWhere) . " ORDER BY id DESC LIMIT {$rtoLimit}";
             $stmt = $pdo->prepare($rtoSql);
             $stmt->execute($rtoParams);
-            $rtoTarget = match ($role) {
-                'admin'   => '/admin/rto_radar.php',
-                'partner' => '/partner/courier.php',
-                default   => '/employee/courier.php?tab=attempt_3',
-            };
             foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
                 $ordNo = (string)($row['order_number'] ?: $row['id']);
                 $cStat = trim((string)($row['courier_status'] ?: 'Hold / Risk'));
+                $isOtpEvent = (bool)preg_match('/partial|exchange|paid_return/i', $cStat);
+                $alertType = $isOtpEvent ? 'otp_action' : 'return_risk';
+                $reason = $isOtpEvent
+                    ? "{$cStat} — Pathao-তে OTP দিয়ে ডেলিভারি/রিটার্ন কনফার্ম করতে হতে পারে"
+                    : "{$cStat} — কাস্টমার বা রাইডারকে কল করে ফলোআপ করুন";
                 $items[] = [
                     'id'       => 'rto_' . (int)$row['id'],
-                    'category' => 'return_risk',
-                    'severity' => 'rose',
-                    'icon'     => '⚠️',
-                    'title'    => "রিটার্ন ঝুঁকি #{$ordNo} ({$cStat})",
-                    'subtitle' => trim((string)$row['customer_name']) . ' • দ্রুত ফলোআপ প্রয়োজন',
+                    'category' => $alertType,
+                    'severity' => $isOtpEvent ? 'amber' : 'rose',
+                    'icon'     => $isOtpEvent ? '🔐' : '⚠️',
+                    'title'    => ($isOtpEvent ? "OTP / অ্যাকশন #{$ordNo} ({$cStat})" : "রিটার্ন ঝুঁকি #{$ordNo} ({$cStat})"),
+                    'subtitle' => trim((string)$row['customer_name']) . ($isOtpEvent ? ' • OTP চেক প্রয়োজন' : ' • দ্রুত ফলোআপ প্রয়োজন'),
                     'time'     => '',
-                    'url'      => ($role === 'admin' || $role === 'partner') ? "{$ordersBase}?search=" . rawurlencode($ordNo) . '&open_order=' . (int)$row['id'] . '&alert_type=return_risk&alert_reason=' . rawurlencode($cStat) : $rtoTarget,
+                    'url'      => "{$ordersBase}?search=" . rawurlencode($ordNo) . '&open_order=' . (int)$row['id'] . "&alert_type={$alertType}&alert_reason=" . rawurlencode($reason),
                 ];
             }
         } catch (Throwable) {}

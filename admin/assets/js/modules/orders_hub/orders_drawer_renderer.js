@@ -79,21 +79,23 @@
             ].filter(Boolean).join('\n');
 
             const alertCtx = window.OrdersHub._notifAlert && Number(window.OrdersHub._notifAlert.order_id) === Number(order.id) ? window.OrdersHub._notifAlert : null;
-            const isRisk = alertCtx?.type === 'return_risk';
+            const isOtp = alertCtx?.type === 'otp_action';
+            const isRisk = alertCtx?.type === 'return_risk' || isOtp;
             const isNewOrd = alertCtx?.type === 'new_order';
-            const alertReason = alertCtx?.reason || (isRisk ? (order.courier_status || 'Hold / Risk') : 'কল ও কনফার্ম বাকি');
+            const alertReason = alertCtx?.reason || (isOtp ? 'Pathao-তে OTP দিয়ে কনফার্ম প্রয়োজন' : (isRisk ? (order.courier_status || 'Hold / Risk') : 'কল ও কনফার্ম বাকি'));
             const alertBannerHtml = alertCtx ? `
-                <div id="drawerNotifAlertBox" class="rounded-2xl border-2 p-3.5 shadow-sm space-y-2.5 ${isRisk ? 'border-rose-500 bg-rose-50 text-rose-950' : 'border-amber-500 bg-amber-50 text-amber-950'}">
+                <div id="drawerNotifAlertBox" class="rounded-2xl border-2 p-3.5 shadow-sm space-y-2.5 ${isOtp ? 'border-amber-500 bg-amber-50 text-amber-950' : (isRisk ? 'border-rose-500 bg-rose-50 text-rose-950' : 'border-amber-500 bg-amber-50 text-amber-950')}">
                     <div class="flex items-start gap-2.5">
-                        <span class="text-lg leading-none">${isRisk ? '⚠️' : '🛍️'}</span>
+                        <span class="text-lg leading-none">${isOtp ? '🔐' : (isRisk ? '⚠️' : '🛍️')}</span>
                         <div class="flex-1 min-w-0">
-                            <div class="text-xs font-black uppercase tracking-wide ${isRisk ? 'text-rose-700' : 'text-amber-700'}">চিহ্নিত সমস্যা (${isRisk ? 'রিটার্ন ঝুঁকি' : 'নতুন অর্ডার'})</div>
+                            <div class="text-xs font-black uppercase tracking-wide ${isOtp ? 'text-amber-800' : (isRisk ? 'text-rose-700' : 'text-amber-700')}">চিহ্নিত সমস্যা (${isOtp ? 'OTP / কুরিয়ার অ্যাকশন' : (isRisk ? 'রিটার্ন ঝুঁকি' : 'নতুন অর্ডার')})</div>
                             <div class="text-sm font-bold mt-0.5">${alertEsc(alertReason)}</div>
                             <div class="text-[11px] opacity-85 mt-0.5">নিচে হাইলাইট করা স্ট্যাটাস ও কুরিয়ার অংশ দেখে দ্রুত সমাধান করুন।</div>
                         </div>
                     </div>
                     <div class="flex flex-wrap gap-1.5">
                         ${isRisk ? `<button type="button" id="drawerQuickSyncBtn" class="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer"><i class="fa-solid fa-arrows-rotate mr-1"></i>স্ট্যাটাস সিঙ্ক</button>` : `<button type="button" id="drawerQuickConfirmBtn" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer"><i class="fa-solid fa-check mr-1"></i>কনফার্ম (Processing)</button>`}
+                        ${isOtp ? `<a href="https://merchant.pathao.com/courier/news" target="_blank" class="px-2.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">🔑 Pathao OTP দেখুন</a>` : ''}
                         <a href="https://wa.me/${waPhone}" target="_blank" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-800 text-xs font-bold">💬 WhatsApp</a>
                     </div>
                 </div>` : '';

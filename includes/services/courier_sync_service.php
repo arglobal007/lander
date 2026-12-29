@@ -142,8 +142,8 @@ class CourierSyncService
         }
 
         $cleanStatus = strtolower(trim(str_replace([' ', '-'], '_', $liveStatus)));
-        $oldOrderStatus = strtolower((string)$ord['status']);
-        $oldCourierStatus = strtolower((string)$ord['courier_status']);
+        $oldOrderStatus = strtolower(trim((string)$ord['status']));
+        $oldCourierStatus = strtolower(trim(str_replace([' ', '-'], '_', (string)$ord['courier_status'])));
         $newOrderStatus = $oldOrderStatus;
         $isRtoRisk = false;
         $isOutForDelivery = false;
@@ -241,8 +241,13 @@ class CourierSyncService
         if ($oldCourierStatus !== $cleanStatus || $oldOrderStatus !== $newOrderStatus) {
             CourierDispatchHelper::logAction($pdo, $orderId, $provider, $cid, $cid, 'sync', $cleanStatus, $actor);
             try {
-                $pdo->prepare("INSERT INTO order_notes (order_id, admin_id, note, created_at) VALUES (?, 1, ?, NOW())")
-                    ->execute([$orderId, "রিয়েল-টাইম কুরিয়ার সিঙ্ক ({$actor}): {$provider} -> " . strtoupper($cleanStatus) . " (অর্ডার: {$newOrderStatus})"]);
+                $syncNoteText = "রিয়েল-টাইম কুরিয়ার সিঙ্ক ({$actor}): {$provider} -> " . strtoupper($cleanStatus) . " (অর্ডার: {$newOrderStatus})";
+                $dupChk = $pdo->prepare("SELECT id FROM order_notes WHERE order_id = ? AND note = ? AND created_at >= DATE_SUB(NOW(), INTERVAL 6 HOUR) LIMIT 1");
+                $dupChk->execute([$orderId, $syncNoteText]);
+                if (!$dupChk->fetchColumn()) {
+                    $pdo->prepare("INSERT INTO order_notes (order_id, admin_id, note, created_at) VALUES (?, 1, ?, NOW())")
+                        ->execute([$orderId, $syncNoteText]);
+                }
             } catch (Throwable $e) {}
             try {
                 require_once __DIR__ . '/fast_transient_cache.php';
