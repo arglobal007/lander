@@ -80,6 +80,7 @@
   "admin/includes/helpers/admin_nav_config.php",
   "admin/includes/services/admin_dashboard_service.php",
   "admin/includes/services/dashboard_system_vitals_service.php",
+  "admin/includes/services/orders/order_mutation_service.php",
   "admin/orders_api.php",
   "admin/print_stickers.php",
   "admin/assets/css/print_stickers.css",
@@ -376,11 +377,5 @@
   "admin/assets/js/modules/research_vault_manager.js",
   "includes/services/sslcommerz_saas_gateway.php",
   "admin/api_sslcommerz_checkout.php",
-  "api/sslcommerz_ipn.php",
-  "landing/ayan-baby-shop-fb-pant-diaper.php",
-  "admin/branch_audit.php",
-  "admin/assets/js/modules/orders_hub/orders_hub_main.js",
-  "admin/assets/js/modules/orders_hub/orders_drawer_renderer.js",
-  "admin/includes/services/orders/order_mutation_service.php",
-  "assets/js/modules/courier_parser_regex_helper.js"
+  "api/sslcommerz_ipn.php"
 ]
