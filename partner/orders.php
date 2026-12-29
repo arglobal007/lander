@@ -78,8 +78,8 @@ try {
 } catch (Throwable) {}
 
 // Filter & Search Params
-$statusFilter = isset($_GET['status']) && $_GET['status'] !== '' ? trim((string)$_GET['status']) : 'new';
-$search = trim((string)($_GET['q'] ?? ''));
+$search = trim((string)($_GET['search'] ?? $_GET['q'] ?? ''));
+$statusFilter = isset($_GET['status']) && $_GET['status'] !== '' ? trim((string)$_GET['status']) : ($search !== '' ? 'all' : 'new');
 $whereClauses = [$scopeSql, "o.deleted_at IS NULL"];
 $params = [];
 
@@ -294,4 +294,3 @@ require __DIR__ . '/includes/partner_nav.php';
 
 <?php 
 require __DIR__ . '/includes/partner_order_modal.php'; require __DIR__ . '/includes/partner_footer.php'; 
-
