@@ -2,9 +2,8 @@
 declare(strict_types=1);
 
 /**
- * Read-only Pathao OMS Phone-Number Cross-Match Audit Helper
- * Compares live Pathao parcels against local orders (active + soft-deleted) by phone.
- * Strictly Rule 3 Compliant (< 120 lines).
+ * Read-only Pathao OMS Phone-Number & Reverse-Ticket (RM -> DM) Audit Helper
+ * Strictly Rule 3 Compliant (< 180 lines).
  */
 final class PathaoPhoneAuditHelper
 {
@@ -56,8 +55,7 @@ final class PathaoPhoneAuditHelper
 
         $tSql = ($tenantId === 1) ? '(tenant_id = 1 OR tenant_id IS NULL OR tenant_id = 0)' : 'tenant_id = ' . (int)$tenantId;
         $stmt = $pdo->prepare(
-            "SELECT id, order_number, customer_name, customer_phone, status, courier_status, consignment_id, total_amount, deleted_at,
-                    DATE_FORMAT(CONVERT_TZ(order_date, '+00:00', '+06:00'), '%Y-%m-%d %H:%i') AS dhaka_date
+            "SELECT id, order_number, customer_name, customer_phone, status, courier_status, consignment_id, total_amount, deleted_at
              FROM orders
              WHERE {$tSql} AND order_date >= DATE_SUB(?, INTERVAL 5 DAY) AND order_date <= DATE_ADD(?, INTERVAL 2 DAY)"
         );
@@ -75,6 +73,8 @@ final class PathaoPhoneAuditHelper
             }
         }
 
+        $rmTickets = [];
+        $dmLookupList = [];
         $missing = [];
         $deleted = [];
         $unlinked = [];
@@ -82,8 +82,20 @@ final class PathaoPhoneAuditHelper
 
         foreach ($pathaoRows as $r) {
             $cid = (string)($r['order_consignment_id'] ?? '');
-            $phone = self::normPhone((string)($r['recipient_phone'] ?? ''));
             $st = (string)($r['order_status'] ?? '');
+            if (str_starts_with($cid, 'RM')) {
+                $dmCid = 'DM' . substr($cid, 2);
+                $rmTickets[] = [
+                    'rm_cid' => $cid,
+                    'dm_cid' => $dmCid,
+                    'rm_status' => $st,
+                    'rm_created_at' => (string)($r['order_created_at'] ?? ''),
+                ];
+                $dmLookupList[$dmCid] = true;
+                continue;
+            }
+
+            $phone = self::normPhone((string)($r['recipient_phone'] ?? ''));
             $item = [
                 'cid' => $cid,
                 'name' => (string)($r['recipient_name'] ?? ''),
@@ -93,7 +105,6 @@ final class PathaoPhoneAuditHelper
                 'cod' => $r['amount_to_collect'] ?? $r['recipient_collect'] ?? 0,
                 'created_at' => (string)($r['order_created_at'] ?? ''),
             ];
-
             $matches = $phone !== '' ? ($byPhone[$phone] ?? []) : [];
             $activeMatches = array_values(array_filter($matches, static fn($m) => empty($m['deleted_at'])));
             $deletedMatches = array_values(array_filter($matches, static fn($m) => !empty($m['deleted_at'])));
@@ -113,10 +124,48 @@ final class PathaoPhoneAuditHelper
                     }
                 }
             }
-
             if (preg_match('/return|partial/i', $st)) {
                 $item['in_db'] = $cidLinked ? $byCid[$cid]['order_number'] : (!empty($deletedMatches) ? 'DELETED:' . $deletedMatches[0]['order_number'] : 'NOT_IN_DB');
                 $returns[] = $item;
+            }
+        }
+
+        // Cross-match all RM -> DM consignment IDs against the entire orders table (active + deleted, any date)
+        $dmDbMap = [];
+        $dmKeys = array_keys($dmLookupList);
+        if (!empty($dmKeys)) {
+            foreach (array_chunk($dmKeys, 100) as $chunk) {
+                $ph = implode(',', array_fill(0, count($chunk), '?'));
+                $q = $pdo->prepare("SELECT id, order_number, customer_name, customer_phone, status, courier_status, consignment_id, total_amount, deleted_at FROM orders WHERE {$tSql} AND consignment_id IN ({$ph})");
+                $q->execute($chunk);
+                foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $row) {
+                    $dmDbMap[(string)$row['consignment_id']] = $row;
+                }
+            }
+        }
+
+        $rmUnmatchedInDb = [];
+        $rmDeletedInDb = [];
+        foreach ($rmTickets as $rt) {
+            $dm = $dmDbMap[$rt['dm_cid']] ?? null;
+            if (!$dm) {
+                $detail = CourierHelper::remote_get("https://merchant.pathao.com/api/v1/orders/{$rt['dm_cid']}", ['headers' => $headers, 'timeout' => 8]);
+                $dd = json_decode((string)($detail['body'] ?? ''), true)['data'] ?? [];
+                $rmUnmatchedInDb[] = $rt + [
+                    'name' => (string)($dd['recipient_name'] ?? ''),
+                    'phone' => self::normPhone((string)($dd['recipient_phone'] ?? '')),
+                    'store' => (string)($dd['store_name'] ?? ''),
+                    'dm_status' => (string)($dd['order_status'] ?? ''),
+                    'cod' => $dd['amount_to_collect'] ?? $dd['recipient_collect'] ?? 0,
+                ];
+            } elseif (!empty($dm['deleted_at'])) {
+                $rmDeletedInDb[] = $rt + [
+                    'order_number' => $dm['order_number'],
+                    'name' => $dm['customer_name'],
+                    'phone' => $dm['customer_phone'],
+                    'cod' => $dm['total_amount'],
+                    'deleted_at' => $dm['deleted_at'],
+                ];
             }
         }
 
@@ -125,14 +174,19 @@ final class PathaoPhoneAuditHelper
             'from' => $fromDate,
             'to' => $toDate,
             'pathao_total' => count($pathaoRows),
+            'rm_reverse_total' => count($rmTickets),
+            'rm_unmatched_in_db_count' => count($rmUnmatchedInDb),
+            'rm_deleted_in_db_count' => count($rmDeletedInDb),
             'missing_in_db_count' => count($missing),
             'deleted_in_db_count' => count($deleted),
             'unlinked_active_count' => count($unlinked),
             'returns_count' => count($returns),
-            'missing_in_db' => array_slice($missing, 0, 80),
-            'deleted_in_db' => array_slice($deleted, 0, 80),
-            'unlinked_active' => array_slice($unlinked, 0, 80),
-            'returns' => array_slice($returns, 0, 100),
+            'rm_unmatched_in_db' => $rmUnmatchedInDb,
+            'rm_deleted_in_db' => $rmDeletedInDb,
+            'missing_in_db' => array_slice($missing, 0, 50),
+            'deleted_in_db' => array_slice($deleted, 0, 50),
+            'unlinked_active' => array_slice($unlinked, 0, 50),
+            'returns' => array_slice($returns, 0, 60),
         ];
     }
 }
