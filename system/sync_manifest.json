@@ -117,6 +117,7 @@
   "assets/js/modules/courier_bulk_deterministic_parser.js",
   "assets/js/modules/courier_hub_renderer.js",
   "employee/courier.php",
+  "employee/assets/js/modules/employee_instant_nav.js",
   "employee/includes/components/orders_footer_scripts.php",
   "employee/includes/components/orders_header_nav.php",
   "favicon.svg",
