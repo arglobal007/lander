@@ -196,8 +196,10 @@
 
         ['CourierModal', 'DrawerManager', 'ActionsManager', 'ModalManager', 'AssignmentManager'].forEach(m => window.OrdersHub[m]?.init());
 
-        const openOrderId = Number(new URLSearchParams(window.location.search).get('open_order') || 0);
+        const qs = new URLSearchParams(window.location.search);
+        const openOrderId = Number(qs.get('open_order') || 0);
         if (openOrderId > 0) {
+            window.OrdersHub._notifAlert = { order_id: openOrderId, type: qs.get('alert_type') || '', reason: qs.get('alert_reason') || '' };
             setTimeout(() => window.OrdersHub.DrawerManager?.openDrawerWithOrder(openOrderId), 80);
         }
 

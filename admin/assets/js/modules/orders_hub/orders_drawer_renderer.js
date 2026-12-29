@@ -70,7 +70,31 @@
                 order.customer_note ? `Note: ${order.customer_note}` : ''
             ].filter(Boolean).join('\n');
 
+            const alertCtx = window.OrdersHub._notifAlert && Number(window.OrdersHub._notifAlert.order_id) === Number(order.id) ? window.OrdersHub._notifAlert : null;
+            const isRisk = alertCtx?.type === 'return_risk';
+            const isNewOrd = alertCtx?.type === 'new_order';
+            const alertReason = alertCtx?.reason || (isRisk ? (order.courier_status || 'Hold / Risk') : 'কল ও কনফার্ম বাকি');
+            const alertEsc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+            const alertBannerHtml = alertCtx ? `
+                <div id="drawerNotifAlertBox" class="rounded-2xl border-2 p-3.5 shadow-sm space-y-2.5 ${isRisk ? 'border-rose-500 bg-rose-50 text-rose-950' : 'border-amber-500 bg-amber-50 text-amber-950'}">
+                    <div class="flex items-start gap-2.5">
+                        <span class="text-lg leading-none">${isRisk ? '⚠️' : '🛍️'}</span>
+                        <div class="flex-1 min-w-0">
+                            <div class="text-xs font-black uppercase tracking-wide ${isRisk ? 'text-rose-700' : 'text-amber-700'}">চিহ্নিত সমস্যা (${isRisk ? 'রিটার্ন ঝুঁকি' : 'নতুন অর্ডার'})</div>
+                            <div class="text-sm font-bold mt-0.5">${alertEsc(alertReason)}</div>
+                            <div class="text-[11px] opacity-85 mt-0.5">নিচে হাইলাইট করা স্ট্যাটাস ও কুরিয়ার অংশ দেখে দ্রুত সমাধান করুন।</div>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">
+                        ${isRisk ? `<button type="button" id="drawerQuickSyncBtn" class="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer"><i class="fa-solid fa-arrows-rotate mr-1"></i>স্ট্যাটাস সিঙ্ক</button>` : `<button type="button" id="drawerQuickConfirmBtn" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer"><i class="fa-solid fa-check mr-1"></i>কনফার্ম (Processing)</button>`}
+                        <a href="https://wa.me/${waPhone}" target="_blank" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-800 text-xs font-bold">💬 WhatsApp</a>
+                    </div>
+                </div>` : '';
+            const statusBoxClass = isRisk ? 'border-2 border-rose-400 bg-rose-50/70 ring-2 ring-rose-300' : (isNewOrd ? 'border-2 border-amber-400 bg-amber-50/70 ring-2 ring-amber-300' : 'border-slate-100 bg-slate-50');
+            const statusMarkTag = alertCtx ? `<span class="ml-2 px-2 py-0.5 rounded-full text-[10px] font-black ${isRisk ? 'bg-rose-600 text-white' : 'bg-amber-600 text-white'}">👈 এখানে সমস্যা</span>` : '';
+
             elements.drawerBody.innerHTML = `
+                ${alertBannerHtml}
                 <div class="space-y-2">
                     <p class="text-xs uppercase tracking-[0.3em] text-slate-400">Customer</p>
                     <h3 class="text-2xl font-semibold text-slate-900">${order.customer_name || ''}</h3>
@@ -92,7 +116,7 @@
                     </div>
                 </div>
                 ${trustHtml}
-                <section class="rounded-2xl border border-slate-100 bg-slate-50 p-4 space-y-2">
+                <section class="rounded-2xl border p-4 space-y-2 ${statusBoxClass}">
                     <div>
                         <p class="text-xs uppercase tracking-wide text-slate-400">কার অর্ডার (অ্যাসাইনড কর্মী)</p>
                         <div class="flex items-center justify-between gap-2 mt-0.5 flex-wrap">
@@ -106,7 +130,7 @@
                     <div><p class="text-xs uppercase tracking-wide text-slate-400">Order Date</p><p class="text-sm font-semibold text-slate-800 flex items-center gap-1.5"><i class="fa-regular fa-calendar-days text-indigo-500"></i>${order.order_date || '—'}</p></div>
                     <div><p class="text-xs uppercase tracking-wide text-slate-400">Shipping Address</p><p class="text-sm text-slate-700 whitespace-pre-line">${order.shipping_address || '—'}</p></div>
                     <div><p class="text-xs uppercase tracking-wide text-slate-400">Total Amount</p><p class="text-lg font-semibold text-slate-900">${order.total_amount || ''}</p></div>
-                    <div><p class="text-xs uppercase tracking-wide text-slate-400">Status</p><span class="inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-semibold ${statusMeta.badge || ''}">${lifecycle ? `<i class="fa-solid ${lifecycle.icon} text-[10px]"></i> ` : ''}${statusMeta.label}</span></div>
+                    <div><p class="text-xs uppercase tracking-wide text-slate-400">Status</p><span class="inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-semibold ${statusMeta.badge || ''}">${lifecycle ? `<i class="fa-solid ${lifecycle.icon} text-[10px]"></i> ` : ''}${statusMeta.label}</span>${statusMarkTag}</div>
                 </section>
                 <section>
                     <div class="flex items-center justify-between mb-3"><h4 class="text-sm font-semibold text-slate-900">Products</h4><span class="text-sm font-semibold text-slate-900">${order.total_amount || ''}</span></div>
@@ -122,6 +146,16 @@
                     </form>
                 </section>`;
 
+            document.getElementById('drawerQuickSyncBtn')?.addEventListener('click', async (e) => {
+                const btn = e.currentTarget; btn.disabled = true;
+                try { const r = await window.OrdersHub.fetchJSON({ action: 'sync_courier_status', order_id: Number(order.id) }); window.OrdersHub.showToast(r.message || 'সিঙ্ক হয়েছে', 'success'); window.OrdersHub.DrawerManager.openDrawerWithOrder(order.id); window.OrdersHub.refreshOrders({ silent: true }); }
+                catch (err) { window.OrdersHub.showToast(err.message || 'সিঙ্ক ব্যর্থ', 'error'); btn.disabled = false; }
+            });
+            document.getElementById('drawerQuickConfirmBtn')?.addEventListener('click', async (e) => {
+                const btn = e.currentTarget; btn.disabled = true;
+                try { const r = await window.OrdersHub.fetchJSON({ action: 'status', order_id: Number(order.id), status: 'processing' }); window.OrdersHub.showToast(r.message || 'কনফার্ম হয়েছে', 'success'); window.OrdersHub.DrawerManager.openDrawerWithOrder(order.id); window.OrdersHub.refreshOrders({ silent: true }); }
+                catch (err) { window.OrdersHub.showToast(err.message || 'ব্যর্থ', 'error'); btn.disabled = false; }
+            });
             document.getElementById('drawerNoteForm')?.addEventListener('submit', async (event) => {
                 event.preventDefault();
                 const form = event.currentTarget, message = form.message.value.trim();
