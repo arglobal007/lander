@@ -139,6 +139,15 @@ if ($action === 'delete_ad_spend_ids') {
     exit;
 }
 
+if ($action === 'pathao_phone_audit') {
+    require_once __DIR__ . '/../includes/helpers/pathao_phone_audit_helper.php';
+    $tenantId = max(1, (int)($payload['tenant_id'] ?? $_GET['tenant_id'] ?? 2));
+    $fromDate = trim((string)($payload['from_date'] ?? $_GET['from_date'] ?? date('Y-m-d', strtotime('-7 days'))));
+    $toDate = trim((string)($payload['to_date'] ?? $_GET['to_date'] ?? date('Y-m-d')));
+    echo json_encode(PathaoPhoneAuditHelper::run(baby_katha_db(), $tenantId, $fromDate, $toDate), JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
 if ($action === 'pathao_pending_list') {
     require_once __DIR__ . '/includes/courier/PathaoOmsService.php';
     require_once __DIR__ . '/includes/courier/CourierHelper.php';
