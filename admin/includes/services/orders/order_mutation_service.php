@@ -114,12 +114,12 @@ if (!function_exists('lander_orders_fetch_detail')) {
                         $createdFmt = (new DateTimeImmutable($createdRaw, $utcTz))->setTimezone($dhakaTz)->format('d M Y, h:i A');
                     } catch (Throwable $dtErr) {}
                 }
-                return $n + [
+                return array_merge($n, [
                     'author'     => $author,
                     'actor_role' => $role,
                     'message'    => $msg,
                     'created_at' => $createdFmt,
-                ];
+                ]);
             }, $rawNotes);
         } catch (Exception $e) { $notes = []; }
 
