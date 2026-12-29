@@ -78,21 +78,22 @@ if (!function_exists('lander_orders_fetch_detail')) {
 
         try {
             try {
-                $notesStmt = $pdo->prepare("SELECT n.*, DATE_FORMAT(CONVERT_TZ(n.created_at, '+00:00', '+06:00'), '%d %b %Y, %h:%i %p') AS dhaka_time, a.username AS admin_username, a.name AS admin_name, a.role AS admin_role FROM order_notes n LEFT JOIN admins a ON a.id = n.admin_id WHERE n.order_id = :order_id ORDER BY n.id DESC");
+                $notesStmt = $pdo->prepare("SELECT n.*, a.username AS admin_username FROM order_notes n LEFT JOIN admins a ON a.id = n.admin_id WHERE n.order_id = :order_id ORDER BY n.id DESC");
                 $notesStmt->execute(['order_id' => $orderId]);
                 $rawNotes = $notesStmt->fetchAll(PDO::FETCH_ASSOC);
             } catch (Exception $e2) {
-                $notesStmt = $pdo->prepare("SELECT n.*, DATE_FORMAT(CONVERT_TZ(n.created_at, '+00:00', '+06:00'), '%d %b %Y, %h:%i %p') AS dhaka_time FROM order_notes n WHERE n.order_id = :order_id ORDER BY n.id DESC");
+                $notesStmt = $pdo->prepare("SELECT n.* FROM order_notes n WHERE n.order_id = :order_id ORDER BY n.id DESC");
                 $notesStmt->execute(['order_id' => $orderId]);
                 $rawNotes = $notesStmt->fetchAll(PDO::FETCH_ASSOC);
             }
-            $notes = array_map(static function (array $n): array {
+            $utcTz = new DateTimeZone('UTC');
+            $dhakaTz = new DateTimeZone('Asia/Dhaka');
+            $notes = array_map(static function (array $n) use ($utcTz, $dhakaTz): array {
                 $msg = trim((string)($n['note'] ?? $n['message'] ?? ''));
-                $admName = trim((string)($n['admin_name'] ?? $n['admin_username'] ?? ''));
-                $admRole = trim((string)($n['admin_role'] ?? ''));
+                $admName = trim((string)($n['admin_username'] ?? ''));
                 if ($admName !== '') {
                     $author = $admName;
-                    $role = $admRole !== '' ? ucfirst($admRole) : 'Admin';
+                    $role = 'Admin';
                 } elseif (preg_match('/\(কর্মী:\s*([^)]+)\)/u', $msg, $m)) {
                     $author = trim($m[1]);
                     $role = 'Employee';
@@ -106,11 +107,18 @@ if (!function_exists('lander_orders_fetch_detail')) {
                     $author = 'System';
                     $role = 'System';
                 }
+                $createdRaw = trim((string)($n['created_at'] ?? ''));
+                $createdFmt = $createdRaw;
+                if ($createdRaw !== '') {
+                    try {
+                        $createdFmt = (new DateTimeImmutable($createdRaw, $utcTz))->setTimezone($dhakaTz)->format('d M Y, h:i A');
+                    } catch (Throwable $dtErr) {}
+                }
                 return $n + [
                     'author'     => $author,
                     'actor_role' => $role,
                     'message'    => $msg,
-                    'created_at' => (string)($n['dhaka_time'] ?? $n['created_at'] ?? ''),
+                    'created_at' => $createdFmt,
                 ];
             }, $rawNotes);
         } catch (Exception $e) { $notes = []; }
