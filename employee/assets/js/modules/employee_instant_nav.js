@@ -22,7 +22,7 @@
     let progressBar = null;
     let progressTimer = null;
     let hoverTimer = null;
-    let isNavigating = false;
+    let activeNavToken = 0;
 
     function initProgressBar() {
         if (progressBar || !document.body) return;
@@ -90,15 +90,24 @@
         const newSidebar = doc.getElementById('empSidebar');
         if (!liveSidebar || !newSidebar) return;
 
+        const liveLinks = liveSidebar.querySelectorAll('a[href]');
+        const newLinks = newSidebar.querySelectorAll('a[href]');
+        if (liveLinks.length === newLinks.length) {
+            liveLinks.forEach((liveA, idx) => {
+                const match = newLinks[idx];
+                liveA.className = match.className;
+                const liveIcon = liveA.querySelector('i');
+                const newIcon = match.querySelector('i');
+                if (liveIcon && newIcon) liveIcon.className = newIcon.className;
+            });
+            return;
+        }
         const newMap = new Map();
-        newSidebar.querySelectorAll('a[href]').forEach(a => newMap.set(a.getAttribute('href') || '', a));
-        liveSidebar.querySelectorAll('a[href]').forEach(liveA => {
+        newLinks.forEach(a => newMap.set(a.getAttribute('href') || '', a));
+        liveLinks.forEach(liveA => {
             const match = newMap.get(liveA.getAttribute('href') || '');
             if (!match) return;
             liveA.className = match.className;
-            const liveIcon = liveA.querySelector('i');
-            const newIcon = match.querySelector('i');
-            if (liveIcon && newIcon) liveIcon.className = newIcon.className;
         });
     }
 
@@ -121,7 +130,7 @@
             for (const oldS of scripts) {
                 const rawSrc = oldS.getAttribute('src') || '';
                 const baseSrc = rawSrc ? new URL(rawSrc, window.location.href).href.split('?')[0] : '';
-                if (baseSrc && SKIP_CORE.some(name => baseSrc.endsWith('/' + name))) continue;
+                if (baseSrc && (loadedSrcs.has(baseSrc) || SKIP_CORE.some(name => baseSrc.endsWith('/' + name)))) continue;
                 await new Promise((resolve) => {
                     const ns = document.createElement('script');
                     if (rawSrc) {
@@ -182,16 +191,15 @@
 
     async function navigate(url, isPushState = true) {
         const fullUrl = cleanUrl(url);
-        if (!fullUrl || isNavigating) return;
+        if (!fullUrl) return;
+        const myToken = ++activeNavToken;
         if (typeof window.toggleEmpSidebar === 'function') {
             try { window.toggleEmpSidebar(false); } catch (_) {}
         }
 
-        isNavigating = true;
         const cached = spaCache.get(fullUrl);
         if (cached && (Date.now() - cached.timestamp < CACHE_TTL_MS)) {
             await applyHtml(cached.html, fullUrl, isPushState);
-            isNavigating = false;
             fetch(fullUrl, { headers: { 'X-Requested-With': 'Turbo-SPA' }, credentials: 'same-origin' })
                 .then(r => r.ok ? r.text() : null)
                 .then(txt => { if (txt) spaCache.set(fullUrl, { html: txt, timestamp: Date.now() }); })
@@ -205,12 +213,12 @@
             if (!res.ok) throw new Error('HTTP ' + res.status);
             const html = await res.text();
             spaCache.set(fullUrl, { html, timestamp: Date.now() });
+            if (myToken !== activeNavToken) return;
             await applyHtml(html, fullUrl, isPushState);
         } catch (_) {
-            window.location.href = fullUrl;
+            if (myToken === activeNavToken) window.location.href = fullUrl;
         } finally {
-            finishProgress();
-            isNavigating = false;
+            if (myToken === activeNavToken) finishProgress();
         }
     }
 
