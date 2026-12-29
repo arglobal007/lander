@@ -15,6 +15,8 @@ var InboxDesk = {
     pollTimer: null,
     lastGraphSyncAt: 0,
     isSyncing: false,
+    _lastListSig: '',
+    _lastMsgSig: '',
 
     init() {
         if (this.pollTimer) { clearInterval(this.pollTimer); this.pollTimer = null; }
@@ -48,7 +50,9 @@ var InboxDesk = {
         } else {
             this.loadConversations();
         }
+        this.backgroundAutoSync();
         this.startPolling();
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) { this.backgroundAutoSync(); this.loadConversations(); } });
     },
 
     bindEvents() {
@@ -78,6 +82,9 @@ var InboxDesk = {
             const data = await res.json();
             if (data.success) {
                 const list = data.conversations || [];
+                const sig = list.map(c => `${c.id}:${c.last_message_at}:${c.unread_count}:${c.last_sender_type || ''}:${this.activeConvId}`).join('|');
+                if (sig === this._lastListSig) return;
+                this._lastListSig = sig;
                 const container = document.getElementById('inboxListContainer');
                 const countBadge = document.getElementById('inboxCountBadge');
                 if (countBadge && this.activeStatus === 'open' && !this.searchQuery && this.activeChannel === 'all') {
@@ -113,13 +120,9 @@ var InboxDesk = {
         if (bannerEl) bannerEl.classList.toggle('hidden', view !== 'list');
         const map = { list: 'mobTabList', chat: 'mobTabChat', dossier: 'mobTabDossier' };
         Object.entries(map).forEach(([k, id]) => {
-            const btn = document.getElementById(id);
+            const btn = document.getElementById(id), active = k === view;
             if (!btn) return;
-            const active = k === view;
-            btn.classList.toggle('bg-white', active);
-            btn.classList.toggle('text-slate-900', active);
-            btn.classList.toggle('shadow-xs', active);
-            btn.classList.toggle('text-slate-600', !active);
+            btn.classList.toggle('bg-white', active); btn.classList.toggle('text-slate-900', active); btn.classList.toggle('shadow-xs', active); btn.classList.toggle('text-slate-600', !active);
         });
         const wsEl = document.getElementById('inboxWorkspace');
         if (window.innerWidth < 1024) {
@@ -156,6 +159,10 @@ var InboxDesk = {
             const res = await fetch(`api_inbox.php?action=load_messages&conversation_id=${id}`);
             const data = await res.json();
             if (data.success) {
+                const msgs = data.messages || [];
+                const mSig = `${id}:${msgs.length}:${msgs[msgs.length - 1]?.id || 0}`;
+                if (mSig === this._lastMsgSig) return;
+                this._lastMsgSig = mSig;
                 this.activeDossier = data.dossier || {};
                 const stream = document.getElementById('inboxMessageStream');
                 const header = document.getElementById('inboxActiveHeader');
@@ -163,12 +170,12 @@ var InboxDesk = {
 
                 if (header) header.innerHTML = InboxUI.renderHeader(data.dossier?.conversation || {});
                 if (stream) {
-                    stream.innerHTML = InboxUI.renderMessages(data.messages || []);
+                    stream.innerHTML = InboxUI.renderMessages(msgs);
                     stream.scrollTop = stream.scrollHeight;
                 }
                 if (dossierContainer) dossierContainer.innerHTML = InboxUI.renderDossier(data.dossier || {});
                 if (typeof window.InboxCopilot?.onConversationLoaded === 'function') {
-                    window.InboxCopilot.onConversationLoaded(id, data.dossier?.conversation || {}, data.messages || []);
+                    window.InboxCopilot.onConversationLoaded(id, data.dossier?.conversation || {}, msgs);
                 }
             }
         } catch (e) { console.error('Failed to load messages', e); }
@@ -214,42 +221,14 @@ var InboxDesk = {
 
     async saveNote(note) {
         const res = await this.postAction('save_note', { note });
-        if (res && res.success !== false) {
-            const badge = document.getElementById('teamNoteSavedBadge');
-            if (badge) {
-                badge.classList.remove('hidden');
-                setTimeout(() => badge.classList.add('hidden'), 2000);
-            }
-        }
+        const badge = res && res.success !== false ? document.getElementById('teamNoteSavedBadge') : null;
+        if (badge) { badge.classList.remove('hidden'); setTimeout(() => badge.classList.add('hidden'), 2000); }
     },
-
-    openSnoozeModal() {
-        if (window.InboxDeskActions) InboxDeskActions.openSnoozeModal();
-    },
-
-    async applySnooze(minutes, reason) {
-        if (window.InboxDeskActions) {
-            await InboxDeskActions.applySnooze(this.postAction.bind(this), minutes, reason, () => this.loadConversations());
-        }
-    },
-
-    async pushToCrm(stage) {
-        if (window.InboxDeskActions) {
-            await InboxDeskActions.pushToCrm(this.postAction.bind(this), this.activeConvId, stage);
-        }
-    },
-
-    async seedDemo() {
-        if (window.InboxDeskActions) {
-            await InboxDeskActions.seedDemo(() => this.loadConversations());
-        }
-    },
-
-    async triggerLiveSync() {
-        if (window.InboxDeskActions) {
-            await InboxDeskActions.triggerLiveSync(() => this.loadConversations());
-        }
-    },
+    openSnoozeModal() { if (window.InboxDeskActions) InboxDeskActions.openSnoozeModal(); },
+    async applySnooze(minutes, reason) { if (window.InboxDeskActions) await InboxDeskActions.applySnooze(this.postAction.bind(this), minutes, reason, () => this.loadConversations()); },
+    async pushToCrm(stage) { if (window.InboxDeskActions) await InboxDeskActions.pushToCrm(this.postAction.bind(this), this.activeConvId, stage); },
+    async seedDemo() { if (window.InboxDeskActions) await InboxDeskActions.seedDemo(() => this.loadConversations()); },
+    async triggerLiveSync() { if (window.InboxDeskActions) await InboxDeskActions.triggerLiveSync(() => this.loadConversations()); },
 
     async backgroundAutoSync() {
         if (this.isSyncing) return;
@@ -272,12 +251,12 @@ var InboxDesk = {
     startPolling() {
         this.pollTimer = setInterval(() => {
             if (document.hidden) return;
-            if (Date.now() - this.lastGraphSyncAt >= 25000) {
+            if (Date.now() - this.lastGraphSyncAt >= 15000) {
                 this.backgroundAutoSync();
             }
             if (this.activeConvId) this.loadMessages(this.activeConvId);
             this.loadConversations();
-        }, 5000);
+        }, 4000);
     }
 };
 
