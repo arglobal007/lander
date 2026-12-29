@@ -42,7 +42,7 @@ class InboxService
         $pdo->prepare("UPDATE `inbox_conversations` SET `status` = 'open', `snoozed_until` = NULL WHERE {$tCond} AND `status` = 'snoozed' AND `snoozed_until` <= NOW()")->execute();
 
         $cTCond = self::getTenantClause('c', $tenantId);
-        $sql = "SELECT c.*, e.name as assigned_agent_name, (SELECT COUNT(*) FROM `inbox_messages` m WHERE m.conversation_id = c.id AND m.is_read = 0 AND m.sender_type = 'customer') as unread_count FROM `inbox_conversations` c LEFT JOIN `employees` e ON e.id = c.assigned_employee_id WHERE {$cTCond}";
+        $sql = "SELECT c.*, e.name as assigned_agent_name, (SELECT COUNT(*) FROM `inbox_messages` m WHERE m.conversation_id = c.id AND m.is_read = 0 AND m.sender_type = 'customer') as unread_count, (SELECT m_last.sender_type FROM `inbox_messages` m_last WHERE m_last.conversation_id = c.id ORDER BY m_last.id DESC LIMIT 1) as last_sender_type FROM `inbox_conversations` c LEFT JOIN `employees` e ON e.id = c.assigned_employee_id WHERE {$cTCond}";
         $params = [];
 
         if ($status !== 'all') { $sql .= " AND c.status = ?"; $params[] = $status; }
