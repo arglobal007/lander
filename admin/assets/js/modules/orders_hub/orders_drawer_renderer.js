@@ -14,6 +14,7 @@
         render(data, elements) {
             if (!elements?.drawerBody || !elements?.drawerTitle) return;
             const { order, items, notes } = data, tr = data.trust || order.trust || null;
+            const alertEsc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
             elements.drawerTitle.textContent = order.order_number || `Order #${order.id}`;
 
             let trustHtml = '';
@@ -77,7 +78,6 @@
                 order.customer_note ? `Note: ${order.customer_note}` : ''
             ].filter(Boolean).join('\n');
 
-            const alertEsc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
             const alertCtx = window.OrdersHub._notifAlert && Number(window.OrdersHub._notifAlert.order_id) === Number(order.id) ? window.OrdersHub._notifAlert : null;
             const isRisk = alertCtx?.type === 'return_risk';
             const isNewOrd = alertCtx?.type === 'new_order';
