@@ -34,21 +34,26 @@ var InboxUI = {
 
         return list.map(c => {
             const isActive = activeConvId == c.id, isUnread = parseInt(c.unread_count) > 0;
+            const needsReply = c.last_sender_type === 'customer';
+            const isReplied = c.last_sender_type === 'agent' || c.last_sender_type === 'ai';
             const chIcon = channelIcons[c.channel] || channelIcons.messenger;
             const aiBadge = c.ai_mode === 'ai_active' 
                 ? '<span class="px-1.5 py-0.5 rounded text-[10px] bg-emerald-100 text-emerald-800 font-bold">🤖 AI</span>'
                 : '<span class="px-1.5 py-0.5 rounded text-[10px] bg-slate-100 text-slate-700 font-bold">👤 Human</span>';
+            const replyBadge = needsReply
+                ? '<span class="px-1.5 py-0.5 rounded-full text-[9.5px] bg-rose-100 text-rose-700 font-black whitespace-nowrap">⏳ রিপ্লাই বাকি</span>'
+                : (isReplied ? '<span class="px-1.5 py-0.5 rounded-full text-[9.5px] bg-emerald-50 text-emerald-700 font-bold whitespace-nowrap">✓ রিপ্লাই হয়েছে</span>' : '');
 
             return `
-                <div onclick="InboxDesk.selectConversation(${c.id})" class="p-3.5 border-b border-slate-100 cursor-pointer transition ${isActive ? 'bg-amber-50/70 border-l-4 border-l-amber-500' : 'hover:bg-slate-50'}">
+                <div onclick="InboxDesk.selectConversation(${c.id})" class="p-3.5 border-b border-slate-100 cursor-pointer transition ${isActive ? 'bg-amber-50/70 border-l-4 border-l-amber-500' : (needsReply ? 'bg-rose-50/25 border-l-2 border-l-rose-400 hover:bg-rose-50/40' : 'hover:bg-slate-50')}">
                     <div class="flex items-start justify-between gap-2 mb-1">
-                        <div class="flex items-center gap-2">${chIcon}<strong class="text-xs font-bold text-slate-900 ${isUnread ? 'font-black' : ''}">${this.escapeHtml(c.customer_name)}</strong></div>
-                        <span class="text-[10px] text-slate-400">${this.formatTime(c.last_message_at)}</span>
+                        <div class="flex items-center gap-2 min-w-0">${chIcon}<strong class="text-xs truncate text-slate-900 ${isUnread || needsReply ? 'font-black' : 'font-bold'}">${this.escapeHtml(c.customer_name)}</strong></div>
+                        <span class="text-[10px] shrink-0 ${needsReply ? 'text-rose-600 font-bold' : 'text-slate-400'}">${this.formatTime(c.last_message_at)}</span>
                     </div>
-                    <p class="text-xs text-slate-600 line-clamp-1 mb-1.5 ${isUnread ? 'font-bold text-slate-900' : ''}">${this.escapeHtml(c.last_message_text || 'মেসেজ নেই')}</p>
+                    <p class="text-xs text-slate-600 line-clamp-1 mb-1.5 ${isUnread || needsReply ? 'font-bold text-slate-900' : ''}">${this.escapeHtml(c.last_message_text || 'মেসেজ নেই')}</p>
                     <div class="flex items-center justify-between gap-1 text-[10px]">
-                        <div class="flex items-center gap-1.5">${aiBadge}${c.assigned_agent_name ? `<span class="text-slate-400">∙ ${this.escapeHtml(c.assigned_agent_name)}</span>` : ''}</div>
-                        ${isUnread ? `<span class="w-4 h-4 rounded-full bg-rose-500 text-white flex items-center justify-center font-bold text-[9px]">${c.unread_count}</span>` : ''}
+                        <div class="flex items-center gap-1.5 flex-wrap">${aiBadge}${replyBadge}${c.assigned_agent_name ? `<span class="text-slate-400">∙ ${this.escapeHtml(c.assigned_agent_name)}</span>` : ''}</div>
+                        ${isUnread ? `<span class="w-4 h-4 rounded-full bg-rose-500 text-white flex items-center justify-center font-bold text-[9px] shrink-0">${c.unread_count}</span>` : ''}
                     </div>
                 </div>`;
         }).join('');
@@ -149,7 +154,7 @@ var InboxUI = {
                 <div class="p-3 bg-white rounded-2xl border border-slate-200 shadow-xs">
                     <div class="flex items-center justify-between gap-1 mb-2">
                         <h4 class="text-[10.5px] font-bold text-slate-500 uppercase">সাম্প্রতিক অর্ডার (${orders.length})</h4>
-                        <a href="orders.php" class="text-[10.5px] text-amber-600 font-bold hover:underline shrink-0 whitespace-nowrap">সব দেখুন ↗</a>
+                        <a href="orders.php" class="text-[10px] text-amber-600 font-bold hover:underline shrink-0 whitespace-nowrap">সব দেখুন ↗</a>
                     </div>
                     ${orders.length === 0 ? '<p class="text-xs text-slate-400">কোনো পূর্ববর্তী অর্ডার নেই।</p>' : orders.map(o => `
                         <div class="p-2 bg-slate-50 rounded-xl text-xs mb-1.5 flex items-center justify-between">
