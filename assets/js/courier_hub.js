@@ -48,8 +48,9 @@ var CourierHub = (() => {
         debounceTimer = setTimeout(() => reload(true), 280);
     }
 
-    function switchTab(tab) {
+    function switchTab(tab, keepOnHold = false) {
         activeTab = tab; currentPage = 1;
+        if (!keepOnHold && statusFilter === 'on_hold') { statusFilter = 'confirmed'; const btn = document.getElementById('hub-on-hold-btn'); if (btn) btn.className = 'px-2.5 py-1 rounded-lg text-xs font-black transition bg-amber-50 text-amber-900 hover:bg-amber-100 border border-amber-300 shadow-2xs flex items-center gap-1'; }
         document.querySelectorAll('.hub-tab-btn').forEach((b) => {
             const match = b.getAttribute('data-tab') === tab;
             b.className = match ? 'hub-tab-btn shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-xl text-[11.5px] font-black transition bg-orange-600 text-white shadow-sm flex items-center gap-1' : 'hub-tab-btn shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-xl text-[11.5px] font-bold transition bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1';
@@ -290,7 +291,7 @@ var CourierHub = (() => {
             const next = statusFilter !== 'on_hold'; statusFilter = next ? 'on_hold' : 'confirmed';
             const btn = document.getElementById('hub-on-hold-btn');
             if (btn) btn.className = next ? 'px-2.5 py-1 rounded-lg text-xs font-black transition bg-amber-600 text-white shadow-sm flex items-center gap-1 ring-2 ring-amber-400' : 'px-2.5 py-1 rounded-lg text-xs font-black transition bg-amber-50 text-amber-900 hover:bg-amber-100 border border-amber-300 shadow-2xs flex items-center gap-1';
-            if (next && activeTab !== 'in_transit') return switchTab('in_transit'); reload();
+            if (next && activeTab !== 'in_transit') return switchTab('in_transit', true); reload();
         },
         reconcileCourier: () => CourierHubHelpers.reconcileCourier(() => { cache.clear(); reload(true); }), confirmPathaoPush
     };

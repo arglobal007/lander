@@ -15,6 +15,10 @@ var WarehouseRadarManager = (function () {
     async function init() {
         searchQuery = '';
         currentTier = new URLSearchParams(window.location.search).get('tier') || 'all';
+        document.querySelectorAll('.radar-tier-btn').forEach(btn => {
+            const active = btn.dataset.tier === currentTier;
+            btn.className = active ? 'radar-tier-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-600 text-white shadow-xs' : 'radar-tier-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-stone-100 text-stone-700 hover:bg-stone-200';
+        });
         await Promise.all([loadMetrics(), loadWarehouses(), loadRadar()]);
         const inp = $('radarSearchInput');
         if (inp && !inp.dataset.radarBound) {

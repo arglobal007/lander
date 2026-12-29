@@ -380,5 +380,7 @@
   "landing/ayan-baby-shop-fb-pant-diaper.php",
   "admin/branch_audit.php",
   "admin/assets/js/modules/orders_hub/orders_hub_main.js",
-  "admin/assets/js/modules/orders_hub/orders_drawer_renderer.js"
+  "admin/assets/js/modules/orders_hub/orders_drawer_renderer.js",
+  "admin/includes/services/orders/order_mutation_service.php",
+  "assets/js/modules/courier_parser_regex_helper.js"
 ]

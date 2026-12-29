@@ -52,11 +52,18 @@
                     <p class="text-sm font-semibold text-slate-900">${item.line_total || '৳ 0.00'}</p>
                 </div>`).join('') || '<p class="text-sm text-slate-500">No items recorded.</p>';
             
-            const notesHtml = (notes || []).map((note) => `
-                <article class="rounded-2xl border border-slate-100 bg-slate-50 px-3 py-2">
-                    <p class="text-xs text-slate-500 mb-1">${note.author || 'Admin'} • ${note.created_at || ''}</p>
-                    <p class="text-sm text-slate-700">${note.message || ''}</p>
-                </article>`).join('') || '<p class="text-sm text-slate-500">No notes yet.</p>';
+            const notesHtml = (notes || []).map((note) => {
+                const role = String(note.actor_role || 'Admin');
+                const roleCls = role.toLowerCase().includes('emp') ? 'bg-indigo-100 text-indigo-800' : (role.toLowerCase().includes('sys') ? 'bg-slate-200 text-slate-700' : 'bg-amber-100 text-amber-800');
+                const bodyTxt = note.message || note.note || '';
+                return `<article class="rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2.5 space-y-1">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <span class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-800"><span class="px-1.5 py-0.5 rounded text-[10px] font-black ${roleCls}">${alertEsc(role)}</span>${alertEsc(note.author || 'Admin')}</span>
+                        <span class="text-[11px] text-slate-400">${alertEsc(note.created_at || '')}</span>
+                    </div>
+                    <p class="text-xs text-slate-700 whitespace-pre-line leading-relaxed">${alertEsc(bodyTxt) || '<span class="italic text-slate-400">বিবরণ নেই</span>'}</p>
+                </article>`;
+            }).join('') || '<p class="text-sm text-slate-500">No notes yet.</p>';
 
             const lifecycle = (order.consignment_id && window.OrdersHub.TableRenderer?.getCourierLifecycle) ? window.OrdersHub.TableRenderer.getCourierLifecycle(order) : null;
             const statusMeta = lifecycle || window.OrdersHub.TableRenderer?.getStatusMeta?.(order.status) || { label: order.status, badge: 'border-slate-200 bg-slate-50 text-slate-700' };
@@ -70,11 +77,11 @@
                 order.customer_note ? `Note: ${order.customer_note}` : ''
             ].filter(Boolean).join('\n');
 
+            const alertEsc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
             const alertCtx = window.OrdersHub._notifAlert && Number(window.OrdersHub._notifAlert.order_id) === Number(order.id) ? window.OrdersHub._notifAlert : null;
             const isRisk = alertCtx?.type === 'return_risk';
             const isNewOrd = alertCtx?.type === 'new_order';
             const alertReason = alertCtx?.reason || (isRisk ? (order.courier_status || 'Hold / Risk') : 'কল ও কনফার্ম বাকি');
-            const alertEsc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
             const alertBannerHtml = alertCtx ? `
                 <div id="drawerNotifAlertBox" class="rounded-2xl border-2 p-3.5 shadow-sm space-y-2.5 ${isRisk ? 'border-rose-500 bg-rose-50 text-rose-950' : 'border-amber-500 bg-amber-50 text-amber-950'}">
                     <div class="flex items-start gap-2.5">
@@ -91,7 +98,7 @@
                     </div>
                 </div>` : '';
             const statusBoxClass = isRisk ? 'border-2 border-rose-400 bg-rose-50/70 ring-2 ring-rose-300' : (isNewOrd ? 'border-2 border-amber-400 bg-amber-50/70 ring-2 ring-amber-300' : 'border-slate-100 bg-slate-50');
-            const statusMarkTag = alertCtx ? `<span class="ml-2 px-2 py-0.5 rounded-full text-[10px] font-black ${isRisk ? 'bg-rose-600 text-white' : 'bg-amber-600 text-white'}">👈 এখানে সমস্যা</span>` : '';
+            const statusMarkTag = alertCtx ? `<span class="whitespace-nowrap px-2 py-0.5 rounded-full text-[10px] font-black ${isRisk ? 'bg-rose-600 text-white' : 'bg-amber-600 text-white'}">👈 এখানে সমস্যা</span>` : '';
 
             elements.drawerBody.innerHTML = `
                 ${alertBannerHtml}
@@ -130,7 +137,7 @@
                     <div><p class="text-xs uppercase tracking-wide text-slate-400">Order Date</p><p class="text-sm font-semibold text-slate-800 flex items-center gap-1.5"><i class="fa-regular fa-calendar-days text-indigo-500"></i>${order.order_date || '—'}</p></div>
                     <div><p class="text-xs uppercase tracking-wide text-slate-400">Shipping Address</p><p class="text-sm text-slate-700 whitespace-pre-line">${order.shipping_address || '—'}</p></div>
                     <div><p class="text-xs uppercase tracking-wide text-slate-400">Total Amount</p><p class="text-lg font-semibold text-slate-900">${order.total_amount || ''}</p></div>
-                    <div><p class="text-xs uppercase tracking-wide text-slate-400">Status</p><span class="inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-semibold ${statusMeta.badge || ''}">${lifecycle ? `<i class="fa-solid ${lifecycle.icon} text-[10px]"></i> ` : ''}${statusMeta.label}</span>${statusMarkTag}</div>
+                    <div><p class="text-xs uppercase tracking-wide text-slate-400">Status</p><div class="flex items-center gap-2 flex-wrap mt-0.5"><span class="inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-semibold ${statusMeta.badge || ''}">${lifecycle ? `<i class="fa-solid ${lifecycle.icon} text-[10px]"></i> ` : ''}${statusMeta.label}</span>${statusMarkTag}</div></div>
                 </section>
                 <section>
                     <div class="flex items-center justify-between mb-3"><h4 class="text-sm font-semibold text-slate-900">Products</h4><span class="text-sm font-semibold text-slate-900">${order.total_amount || ''}</span></div>

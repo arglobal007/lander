@@ -77,9 +77,42 @@ if (!function_exists('lander_orders_fetch_detail')) {
         }
 
         try {
-            $notesStmt = $pdo->prepare('SELECT * FROM order_notes WHERE order_id = :order_id ORDER BY created_at DESC');
-            $notesStmt->execute(['order_id' => $orderId]);
-            $notes = $notesStmt->fetchAll(PDO::FETCH_ASSOC);
+            try {
+                $notesStmt = $pdo->prepare("SELECT n.*, DATE_FORMAT(CONVERT_TZ(n.created_at, '+00:00', '+06:00'), '%d %b %Y, %h:%i %p') AS dhaka_time, a.username AS admin_username, a.name AS admin_name, a.role AS admin_role FROM order_notes n LEFT JOIN admins a ON a.id = n.admin_id WHERE n.order_id = :order_id ORDER BY n.id DESC");
+                $notesStmt->execute(['order_id' => $orderId]);
+                $rawNotes = $notesStmt->fetchAll(PDO::FETCH_ASSOC);
+            } catch (Exception $e2) {
+                $notesStmt = $pdo->prepare("SELECT n.*, DATE_FORMAT(CONVERT_TZ(n.created_at, '+00:00', '+06:00'), '%d %b %Y, %h:%i %p') AS dhaka_time FROM order_notes n WHERE n.order_id = :order_id ORDER BY n.id DESC");
+                $notesStmt->execute(['order_id' => $orderId]);
+                $rawNotes = $notesStmt->fetchAll(PDO::FETCH_ASSOC);
+            }
+            $notes = array_map(static function (array $n): array {
+                $msg = trim((string)($n['note'] ?? $n['message'] ?? ''));
+                $admName = trim((string)($n['admin_name'] ?? $n['admin_username'] ?? ''));
+                $admRole = trim((string)($n['admin_role'] ?? ''));
+                if ($admName !== '') {
+                    $author = $admName;
+                    $role = $admRole !== '' ? ucfirst($admRole) : 'Admin';
+                } elseif (preg_match('/\(কর্মী:\s*([^)]+)\)/u', $msg, $m)) {
+                    $author = trim($m[1]);
+                    $role = 'Employee';
+                } elseif (stripos($msg, 'Courier Sync') !== false || stripos($msg, 'Pathao') !== false || stripos($msg, 'Steadfast') !== false || str_contains($msg, 'বাল্ক')) {
+                    $author = 'System / Courier';
+                    $role = 'System';
+                } elseif (!empty($n['admin_id'])) {
+                    $author = 'Admin #' . (int)$n['admin_id'];
+                    $role = 'Admin';
+                } else {
+                    $author = 'System';
+                    $role = 'System';
+                }
+                return $n + [
+                    'author'     => $author,
+                    'actor_role' => $role,
+                    'message'    => $msg,
+                    'created_at' => (string)($n['dhaka_time'] ?? $n['created_at'] ?? ''),
+                ];
+            }, $rawNotes);
         } catch (Exception $e) { $notes = []; }
 
         try {
@@ -172,7 +205,16 @@ if (!function_exists('lander_orders_add_note')) {
     {
         lander_orders_ensure_notes_table($pdo);
         $pdo->prepare("INSERT INTO order_notes (order_id, admin_id, note) VALUES (?, ?, ?)")->execute([$orderId, $adminUser['id'] ?? null, $message]);
-        return ['success' => true];
+        $author = trim((string)($adminUser['name'] ?? $adminUser['username'] ?? 'Admin')) ?: 'Admin';
+        $role = ucfirst(trim((string)($adminUser['role'] ?? 'Admin')) ?: 'Admin');
+        $dt = new DateTimeImmutable('now', new DateTimeZone('Asia/Dhaka'));
+        return [
+            'id'         => (int)$pdo->lastInsertId(),
+            'author'     => $author,
+            'actor_role' => $role,
+            'message'    => $message,
+            'created_at' => $dt->format('d M Y, h:i A'),
+        ];
     }
 }
 
