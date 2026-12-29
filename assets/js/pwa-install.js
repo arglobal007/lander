@@ -13,11 +13,11 @@
   const isInAppBrowser = /fban|fbav|instagram|messenger|musical_ly|tiktok|wv|micromessenger/.test(ua);
   const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
 
-  // 1. Service Worker Registration (Required for Storefront TWA, WebPush & Android PWA Install)
+  // 1. Service Worker Registration (Strictly Operational Portals only)
   const pathname = window.location.pathname.toLowerCase();
   const isOpsPortal = ['/employee', '/admin', '/superadmin', '/partner', 'staff.php'].some(p => pathname.includes(p));
 
-  if ('serviceWorker' in navigator) {
+  if ('serviceWorker' in navigator && isOpsPortal) {
     const registerSw = () => {
       navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' })
         .then((reg) => {
