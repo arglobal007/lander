@@ -48,7 +48,8 @@ $riskCount = (int)($r['total_risk'] ?? 0);
             <div>
                 <div class="flex items-center gap-2 flex-wrap">
                     <h3 class="text-base sm:text-lg font-black tracking-tight text-slate-900 flex items-center gap-1.5">
-                        <span>AI Morning Executive Briefing</span>
+                        <?php $h = (int)date('G'); $tod = ($h >= 5 && $h < 12) ? 'Morning' : (($h >= 12 && $h < 17) ? 'Afternoon' : (($h >= 17 && $h < 21) ? 'Evening' : 'Night')); ?>
+                        <span>AI <?= $tod ?> Executive Briefing</span>
                     </h3>
                     <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-orange-50 text-orange-700 border border-orange-200">
                         <?= htmlspecialchars($briefingData['shop_name']) ?>
