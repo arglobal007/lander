@@ -154,6 +154,14 @@ if (!class_exists('OrderSubmissionService')) {
                 'id' => $orderId,
             ]);
 
+            $customerEmail = trim((string)($input['email'] ?? ''));
+            if ($customerEmail !== '') {
+                try {
+                    $pdo->prepare('UPDATE orders SET customer_email = :email WHERE id = :id')
+                        ->execute(['email' => $customerEmail, 'id' => $orderId]);
+                } catch (Throwable $emailEx) {}
+            }
+
             if (!empty($checkoutData['order_items'])) {
                 $itemInsert = $pdo->prepare('INSERT INTO order_items (order_id, product_id, quantity, price_per_unit) VALUES (:order_id, :product_id, :quantity, :price_per_unit)');
                 $stockUpdate = $pdo->prepare('UPDATE products SET stock_quantity = GREATEST(0, stock_quantity - :qty) WHERE id = :pid');

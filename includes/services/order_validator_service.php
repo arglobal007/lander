@@ -18,6 +18,7 @@ if (!class_exists('OrderValidatorService')) {
             $input = [
                 'full_name' => baby_katha_array_string($post, 'full_name'),
                 'phone' => baby_katha_array_string($post, 'phone'),
+                'email' => strtolower(baby_katha_array_string($post, 'email')),
                 'address' => baby_katha_array_string($post, 'address', '', false),
                 'city' => baby_katha_array_string($post, 'city'),
                 'delivery_location' => strtolower(baby_katha_array_string($post, 'delivery_location', 'inside')),
@@ -67,6 +68,11 @@ if (!class_exists('OrderValidatorService')) {
 
             if (trim($input['checkout_slug']) === '') {
                 $errors['checkout_slug'] = 'Invalid checkout reference supplied.';
+            }
+
+            $emailInput = trim((string)($input['email'] ?? ''));
+            if ($emailInput !== '' && filter_var($emailInput, FILTER_VALIDATE_EMAIL) === false) {
+                $errors['email'] = 'সঠিক ইমেইল ঠিকানা লিখুন অথবা ঘরটি খালি রাখুন।';
             }
 
             if (!preg_match('/^01[0-9]{9}$/', $phoneDigits)) {

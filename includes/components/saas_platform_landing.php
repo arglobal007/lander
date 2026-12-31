@@ -164,7 +164,13 @@ $platRight = $isLegacyKbHost ? 'Bazar' : 'BD';
     <footer class="border-t border-slate-800/80 py-8 bg-slate-950">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
             <p>&copy; <?= date('Y') ?> <?= $platFull ?> Platform. সর্বস্বত্ব সংরক্ষিত। Enterprise SaaS Architecture.</p>
-            <div class="flex items-center gap-4">
+            <div class="flex flex-wrap items-center justify-center gap-4">
+                <a href="tel:+8801783764675" class="hover:text-amber-400 transition"><i class="fa-solid fa-phone mr-1"></i>01783764675</a>
+                <a href="https://wa.me/8801783764675" target="_blank" rel="noopener" class="hover:text-amber-400 transition"><i class="fa-brands fa-whatsapp mr-1"></i>WhatsApp</a>
+                <a href="mailto:Contuct.aminur@gmail.com" class="hover:text-amber-400 transition"><i class="fa-solid fa-envelope mr-1"></i>Contuct.aminur@gmail.com</a>
+                <a href="/terms.php" class="hover:text-amber-400 transition">শর্তাবলী</a>
+                <a href="/privacy-policy.php" class="hover:text-amber-400 transition">গোপনীয়তা নীতি</a>
+                <a href="/return-policy.php" class="hover:text-amber-400 transition">রিটার্ন পলিসি</a>
                 <a href="/superadmin/login.php" class="hover:text-amber-400 transition">সুপার-অ্যাডমিন হাব</a>
                 <span class="text-slate-700">&bull;</span>
                 <a href="/admin/login.php" class="hover:text-amber-400 transition">মার্চেন্ট পোর্টাল</a>

@@ -9,10 +9,13 @@ require_once dirname(__DIR__) . '/i18n_helper.php';
 
 $store = function_exists('kintecay_store_info') ? kintecay_store_info() : [
     'name' => 'BebshaBD',
-    'phone' => '01700000000',
+    'phone' => '',
     'theme_color' => '#E11D48',
 ];
 $footerTheme = $store['theme_color'] ?? '#E11D48';
+$footerPhone = trim((string)($store['phone'] ?? ''));
+if ($footerPhone === '01700000000') $footerPhone = '';
+$footerFacebook = trim((string)($store['facebook'] ?? ''));
 ?>
 <footer class="border-t border-neutral-200 bg-white pb-24 lg:pb-16">
   <div class="mx-auto grid max-w-7xl grid-cols-2 gap-8 px-4 py-8 sm:grid-cols-3 lg:grid-cols-4 lg:gap-6 lg:py-8">
@@ -37,7 +40,8 @@ $footerTheme = $store['theme_color'] ?? '#E11D48';
       </div>
       <ul class="space-y-1.5 text-xs text-neutral-600">
         <li><a href="/" data-i18n="about_us" class="hover:text-rose-600 transition-colors"><?= lander_t('about_us', 'About Us', 'আমাদের সম্পর্কে') ?></a></li>
-        <li><a href="tel:<?= htmlspecialchars($store['phone']) ?>" data-i18n="customer_support" class="hover:text-rose-600 transition-colors"><?= lander_t('customer_support', 'Customer Support', 'কাস্টমার সাপোর্ট') ?></a></li>
+        <?php if ($footerPhone !== ''): ?><li><a href="tel:<?= htmlspecialchars($footerPhone) ?>" class="hover:text-rose-600 transition-colors"><span data-i18n="customer_support"><?= lander_t('customer_support', 'Customer Support', 'কাস্টমার সাপোর্ট') ?></span>: <span class="font-semibold"><?= htmlspecialchars($footerPhone) ?></span></a></li><?php endif; ?>
+        <?php if ($footerFacebook !== ''): ?><li><a href="<?= htmlspecialchars($footerFacebook) ?>" target="_blank" rel="noopener" class="hover:text-rose-600 transition-colors">Facebook Page</a></li><?php endif; ?>
         <li><a href="track.php" data-i18n="track_order" class="hover:text-rose-600 transition-colors"><?= lander_t('track_order', 'Track Order', 'অর্ডার ট্র্যাক করুন') ?></a></li>
         <li><a href="/staff.php" class="hover:text-rose-600 transition-colors font-medium flex items-center gap-1.5 pt-0.5"><i class="fas fa-user-lock text-[11px] text-rose-500"></i> <span>স্টাফ পোর্টাল / লগইন</span></a></li>
       </ul>
@@ -64,18 +68,19 @@ $footerTheme = $store['theme_color'] ?? '#E11D48';
         <?= lander_t('hotline_sub', 'Call or WhatsApp our hotline', 'হটলাইনে কল বা হোয়াটসঅ্যাপ করুন') ?>
       </p>
       
+      <?php if ($footerPhone !== ''): ?>
       <a 
-        href="tel:<?= htmlspecialchars($store['phone']) ?>" 
+        href="tel:<?= htmlspecialchars($footerPhone) ?>" 
         class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-neutral-200 py-2 text-xs font-bold text-neutral-800 hover:border-rose-400 hover:text-rose-600 transition-colors"
       >
         <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-neutral-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
         </svg>
-        <span data-i18n="hotline_btn"><?= lander_t('hotline_btn', 'Hotline', 'হটলাইন') ?></span>
+        <span><span data-i18n="hotline_btn"><?= lander_t('hotline_btn', 'Hotline', 'হটলাইন') ?></span>: <?= htmlspecialchars($footerPhone) ?></span>
       </a>
 
       <a 
-        href="https://wa.me/88<?= preg_replace('/\D+/', '', $store['phone']) ?>" 
+        href="https://wa.me/88<?= preg_replace('/\D+/', '', $footerPhone) ?>" 
         target="_blank" 
         rel="noopener" 
         class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-rose-600 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-rose-700 active:scale-95 transition-all"
@@ -85,6 +90,7 @@ $footerTheme = $store['theme_color'] ?? '#E11D48';
         </svg>
         <span>WhatsApp</span>
       </a>
+      <?php endif; ?>
     </div>
 
   </div>

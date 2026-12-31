@@ -92,6 +92,7 @@ if (!class_exists('OrderIntelligenceService')) {
                 'order_number' => $orderResult['order_number'],
                 'full_name' => $input['full_name'],
                 'phone' => $input['clean_phone'],
+                'email' => $input['email'] ?? '',
                 'address' => $checkoutData['billing_address'],
                 'shipping_label' => $shippingLabel,
                 'subtotal' => $checkoutData['subtotal'],
@@ -124,6 +125,7 @@ if (!class_exists('OrderIntelligenceService')) {
                 'user_data' => [
                     'name' => $input['full_name'],
                     'phone' => $input['clean_phone'],
+                    'email' => $input['email'] ?? '',
                     'city' => $input['city'],
                 ],
                 'lead_context' => [

@@ -155,6 +155,8 @@ if (!function_exists('thank_you_process_order_tracking')) {
 
         $customerName = trim((string)($unmaskedCustomer['name'] ?? $orderData['full_name'] ?? ''));
         $customerPhone = preg_replace('/\D+/', '', (string)($unmaskedCustomer['phone'] ?? $orderData['phone'] ?? ''));
+        $customerEmail = strtolower(trim((string)($unmaskedCustomer['email'] ?? $orderData['email'] ?? $orderConfirmation['user_data']['email'] ?? '')));
+        if ($customerEmail !== '' && filter_var($customerEmail, FILTER_VALIDATE_EMAIL) === false) $customerEmail = '';
 
         $analyticsItems = [];
         $contents = [];
@@ -183,19 +185,19 @@ if (!function_exists('thank_you_process_order_tracking')) {
                 'transaction_id' => $orderNumber, 'value' => round($total, 2), 'currency' => $currencyCode,
                 'shipping' => round($shippingCharge, 2), 'tax' => 0.0, 'items' => $analyticsItems,
             ],
-            'user_data' => array_filter(['phone' => $customerPhone, 'name' => $customerName]),
+            'user_data' => array_filter(['phone' => $customerPhone, 'name' => $customerName, 'email' => $customerEmail]),
         ];
 
         $browserPurchasePayload = [
             'event_id' => $eventId, 'event_name' => $defaultMetaEventName,
-            'ecommerce' => $dataLayerPayload['ecommerce'], 'user_data' => array_filter(['phone' => $customerPhone]),
+            'ecommerce' => $dataLayerPayload['ecommerce'], 'user_data' => array_filter(['phone' => $customerPhone, 'email' => $customerEmail]),
         ];
 
         if ($isFirstTime) {
             require_once __DIR__ . '/thank_you_server_dispatch_helper.php';
             thank_you_dispatch_server_events(
                 $orderData, $defaultMetaEventName, $eventId, $customerPhone,
-                $customerName, $total, $shippingCharge, $currencyCode, $contents
+                $customerName, $total, $shippingCharge, $currencyCode, $contents, $customerEmail
             );
         }
 

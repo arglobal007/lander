@@ -17,7 +17,8 @@ if (!function_exists('thank_you_dispatch_server_events')) {
         float $total,
         float $shippingCharge,
         string $currencyCode,
-        array $contents
+        array $contents,
+        string $customerEmail = ''
     ): void {
         $shouldSendCapi = function_exists('baby_katha_tracking_requires_capi') ? baby_katha_tracking_requires_capi() : true;
         if ($shouldSendCapi && function_exists('baby_katha_dispatch_tracking_server_event')) {
@@ -70,7 +71,7 @@ if (!function_exists('thank_you_dispatch_server_events')) {
                     'landing_page' => basename((string)($orderData['source_filename'] ?? '')) ?: null,
                 ], fn($v) => $v !== null),
                 'user_data' => array_filter([
-                    'phone' => $e164Phone !== '' ? $e164Phone : $customerPhone, 'fn' => $firstName, 'ln' => $lastName, 'ct' => $city, 'country' => 'bd',
+                    'phone' => $e164Phone !== '' ? $e164Phone : $customerPhone, 'email' => $customerEmail !== '' ? strtolower(trim($customerEmail)) : null, 'fn' => $firstName, 'ln' => $lastName, 'ct' => $city, 'country' => 'bd',
                     'external_id' => $eventId, 'fbp' => $fbp, 'fbc' => $fbc,
                     'client_user_agent' => $_SERVER['HTTP_USER_AGENT'] ?? null, 'client_ip_address' => $clientIp !== '' ? $clientIp : null,
                 ]),

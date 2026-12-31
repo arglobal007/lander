@@ -34,6 +34,15 @@ declare(strict_types=1);
             <?php endif; ?>
         </div>
         <div>
+            <label for="email" class="block font-bold text-gray-700 text-xs sm:text-sm mb-1">ইমেইল <span class="text-gray-400 font-normal">(ঐচ্ছিক)</span></label>
+            <input type="email" id="email" name="email" placeholder="example@gmail.com" value="<?php echo htmlspecialchars($oldInput['email'] ?? ''); ?>"
+                   autocomplete="email" inputmode="email"
+                   class="block w-full rounded-lg border border-gray-300 bg-gray-50/70 px-3.5 py-2 sm:py-2.5 text-sm sm:text-base text-gray-700 placeholder-gray-400 focus:bg-white focus:border-[var(--primary-color)] focus:ring-2 focus:ring-[var(--primary-color)]/30 transition-all duration-200 <?php echo isset($errors['email']) ? 'border-red-500' : '' ?>">
+            <?php if (isset($errors['email'])): ?>
+                <p class="mt-1 text-xs text-[var(--error-color)]"><?php echo htmlspecialchars($errors['email']); ?></p>
+            <?php endif; ?>
+        </div>
+        <div>
             <label for="address" class="block font-bold text-gray-700 text-xs sm:text-sm mb-1">আপনার ঠিকানা <span class="text-red-500">*</span></label>
             <textarea id="address" name="address" rows="2" placeholder="বাসা/গ্রাম, রোড, থানা/উপজেলা, জেলা" autocomplete="street-address"
                       class="block w-full rounded-lg border border-gray-300 bg-gray-50/70 px-3.5 py-2 sm:py-2.5 text-sm sm:text-base text-gray-700 placeholder-gray-400 focus:bg-white focus:border-[var(--primary-color)] focus:ring-2 focus:ring-[var(--primary-color)]/30 transition-all duration-200 <?php echo isset($errors['address']) ? 'border-red-500' : '' ?>" required><?php echo htmlspecialchars($oldInput['address']); ?></textarea>

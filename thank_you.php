@@ -17,7 +17,7 @@ require_once __DIR__ . '/includes/helpers/thank_you_theme_helper.php';
 $pdo = baby_katha_db();
 $orderData = $_SESSION['thank_you_data'] ?? null;
 $isPublicView = false;
-$unmaskedCustomer = ['name' => '', 'phone' => ''];
+$unmaskedCustomer = ['name' => '', 'phone' => '', 'email' => ''];
 $order = null;
 
 if (is_array($orderData) && !empty($orderData['access_token']) && empty($_GET['token'])) {
@@ -28,6 +28,7 @@ if (is_array($orderData) && !empty($orderData['access_token']) && empty($_GET['t
 if (is_array($orderData) && !empty($orderData['order_id'])) {
     $unmaskedCustomer['name'] = $orderData['full_name'] ?? '';
     $unmaskedCustomer['phone'] = $orderData['phone'] ?? '';
+    $unmaskedCustomer['email'] = $orderData['email'] ?? '';
 } else {
     $token = $_GET['token'] ?? '';
     if (preg_match('/^[a-f0-9]{64}$/', $token)) {
@@ -49,6 +50,7 @@ if (is_array($orderData) && !empty($orderData['order_id'])) {
         $orderId = (int)$order['id'];
         $unmaskedCustomer['name'] = $order['customer_name'] ?? '';
         $unmaskedCustomer['phone'] = $order['customer_phone'] ?? '';
+    $unmaskedCustomer['email'] = $order['customer_email'] ?? '';
 
         $itemStmt = $pdo->prepare("SELECT oi.quantity, oi.price_per_unit, COALESCE(NULLIF(oi.product_name, ''), NULLIF(p.name, ''), 'পণ্য') as name, p.image_url FROM order_items oi LEFT JOIN products p ON oi.product_id = p.id WHERE oi.order_id = ?");
         $itemStmt->execute([$orderId]);

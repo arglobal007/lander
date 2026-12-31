@@ -19,7 +19,7 @@ if (!function_exists('kintecay_format_product')) {
         $stockQty = (int)($p['stock_quantity'] ?? 0);
         $imgUrl = trim((string)($p['image_url'] ?? ''));
         if ($imgUrl === '' || str_contains($imgUrl, 'photo-1594824813588-e25f826372d8')) {
-            $imgUrl = '/assets/icons/icon-512x512.png';
+            $imgUrl = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='600'><rect width='600' height='600' fill='%23f1f5f9'/><text x='50%25' y='52%25' font-family='sans-serif' font-size='28' fill='%2394a3b8' text-anchor='middle'>ছবি নেই</text></svg>";
         }
         return [
             'id' => (int)$p['id'], 'title' => $p['name'], 'slug' => $p['sku'] ?: 'item-' . $p['id'],
@@ -77,7 +77,7 @@ if (!function_exists('kintecay_products')) {
 
                         $thumbUrl = trim((string)($p['thumbnail_url'] ?? ''));
                         if ($thumbUrl === '' || str_contains($thumbUrl, 'photo-1594824813588-e25f826372d8')) {
-                            $thumbUrl = '/assets/icons/icon-512x512.png';
+                            $thumbUrl = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='600'><rect width='600' height='600' fill='%23f1f5f9'/><text x='50%25' y='52%25' font-family='sans-serif' font-size='28' fill='%2394a3b8' text-anchor='middle'>ছবি নেই</text></svg>";
                         }
 
                         $item = [
