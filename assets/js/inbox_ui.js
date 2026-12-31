@@ -118,12 +118,15 @@ var InboxUI = {
 
     renderDossier(dossier) {
         const conv = dossier.conversation || {}, orders = dossier.orders || [];
+        const hasTrust = dossier.trust_score !== null && dossier.trust_score !== undefined && (conv.customer_phone || dossier.total_orders > 0);
+        const trustClass = !hasTrust ? 'bg-slate-100 text-slate-600' : (dossier.trust_score >= 80 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800');
+        const trustText = !hasTrust ? (conv.customer_phone ? 'নতুন কাস্টমার' : 'নম্বর নেই') : `${dossier.trust_score}% ট্রাস্ট`;
         return `
             <div class="space-y-4">
                 <div class="p-3 bg-white rounded-2xl border border-slate-200 shadow-xs">
                     <div class="flex items-center justify-between gap-1 mb-2">
                         <span class="text-[10.5px] font-bold text-slate-500 uppercase tracking-wide">কুরিয়ার ট্রাস্ট রেডার</span>
-                        <span class="px-2 py-0.5 rounded-full text-[10px] font-black shrink-0 whitespace-nowrap ${dossier.trust_score >= 80 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${dossier.trust_score}% ট্রাস্ট</span>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-black shrink-0 whitespace-nowrap ${trustClass}">${trustText}</span>
                     </div>
                     <div class="grid grid-cols-3 gap-1 text-center text-xs">
                         <div class="p-1.5 bg-slate-50 rounded-xl"><span class="block text-[9px] text-slate-400 leading-tight whitespace-nowrap">মোট অর্ডার</span><strong class="font-bold text-slate-800">${dossier.total_orders}</strong></div>
@@ -143,7 +146,7 @@ var InboxUI = {
                 </div>
                 <div class="p-3 bg-white rounded-2xl border border-slate-200 shadow-xs space-y-2">
                     <div class="flex items-center justify-between gap-1">
-                        <span class="text-[10px] font-bold text-slate-500 uppercase flex items-center gap-1 min-w-0 truncate"><i class="fa-solid fa-square-kanban text-purple-600 shrink-0"></i> সিআরএম লিড পাইপলাইন</span>
+                        <span class="text-[10.5px] font-bold text-slate-500 uppercase flex items-center gap-1 min-w-0 truncate"><i class="fa-solid fa-square-kanban text-purple-600 shrink-0"></i> সিআরএম লিড পাইপলাইন</span>
                         <a href="crm_pipeline.php" target="_blank" class="text-[10px] text-purple-600 font-bold hover:underline shrink-0 whitespace-nowrap">বোর্ড দেখুন ↗</a>
                     </div>
                     <div class="flex flex-wrap items-center gap-1.5">
@@ -154,7 +157,7 @@ var InboxUI = {
                 <div class="p-3 bg-white rounded-2xl border border-slate-200 shadow-xs">
                     <div class="flex items-center justify-between gap-1 mb-2">
                         <h4 class="text-[10.5px] font-bold text-slate-500 uppercase">সাম্প্রতিক অর্ডার (${orders.length})</h4>
-                        <a href="orders.php" class="text-[10px] text-amber-600 font-bold hover:underline shrink-0 whitespace-nowrap">সব দেখুন ↗</a>
+                        <a href="orders.php" class="text-[10.5px] text-amber-600 font-bold hover:underline shrink-0 whitespace-nowrap">সব দেখুন ↗</a>
                     </div>
                     ${orders.length === 0 ? '<p class="text-xs text-slate-400">কোনো পূর্ববর্তী অর্ডার নেই।</p>' : orders.map(o => `
                         <div class="p-2 bg-slate-50 rounded-xl text-xs mb-1.5 flex items-center justify-between">
