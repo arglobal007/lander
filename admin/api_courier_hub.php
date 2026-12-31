@@ -62,11 +62,11 @@ try {
                 $parcels = CourierDispatchService::listParcels($pdo, $payload);
                 $teamIn = !empty($teamIds) ? implode(',', array_map('intval', $teamIds)) : '0';
                 $pLogSql = "o.assigned_employee_id IN ({$teamIn})" . ($pBranchId > 0 ? " OR o.branch_id = {$pBranchId}" : "") . ($pStoreId > 0 ? " OR o.courier_store_id = '{$pStoreId}'" : "");
-                $logsStmt = $pdo->prepare("SELECT l.*, o.order_number, o.customer_name, o.customer_phone, o.total_amount FROM courier_dispatch_logs l JOIN orders o ON o.id = l.order_id WHERE o.tenant_id = ? AND ({$pLogSql}) ORDER BY l.id DESC LIMIT 60");
+                $logsStmt = $pdo->prepare("SELECT l.*, DATE_FORMAT(CONVERT_TZ(l.created_at, '+00:00', '+06:00'), '%Y-%m-%d %H:%i:%s') AS created_at, o.order_number, o.customer_name, o.customer_phone, o.total_amount FROM courier_dispatch_logs l JOIN orders o ON o.id = l.order_id WHERE o.tenant_id = ? AND ({$pLogSql}) ORDER BY l.id DESC LIMIT 60");
             } else {
                 $summary = CourierDispatchService::getHubSummary($pdo, $activeTenantId, null, $payload);
                 $parcels = CourierDispatchService::listParcels($pdo, $payload);
-                $logsStmt = $pdo->prepare("SELECT l.*, o.order_number, o.customer_name, o.customer_phone, o.total_amount FROM courier_dispatch_logs l JOIN orders o ON o.id = l.order_id WHERE o.tenant_id = ? ORDER BY l.id DESC LIMIT 60");
+                $logsStmt = $pdo->prepare("SELECT l.*, DATE_FORMAT(CONVERT_TZ(l.created_at, '+00:00', '+06:00'), '%Y-%m-%d %H:%i:%s') AS created_at, o.order_number, o.customer_name, o.customer_phone, o.total_amount FROM courier_dispatch_logs l JOIN orders o ON o.id = l.order_id WHERE o.tenant_id = ? ORDER BY l.id DESC LIMIT 60");
             }
             $logsStmt->execute([$activeTenantId]);
             echo json_encode(['success' => true, 'summary' => $summary, 'parcels' => $parcels, 'logs' => $logsStmt ? $logsStmt->fetchAll(PDO::FETCH_ASSOC) : []]);
