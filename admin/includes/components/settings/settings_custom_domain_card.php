@@ -26,7 +26,7 @@ $serverIpHint = (string)($_SERVER['SERVER_ADDR'] ?? gethostbyname('bebshabd.com'
                 <i class="fa-solid fa-globe text-orange-500"></i>
                 <span>নিজস্ব ডোমেইন ও সাবডোমেইন কানেকশন</span>
             </h3>
-            <p class="text-xs text-slate-500 mt-0.5">আপনার নিজের `.com` ডোমেইন CNAME/A-রেকর্ড দিয়ে ১-ক্লিকে কানেক্ট করুন।</p>
+            <p class="text-xs text-slate-500 mt-0.5">আপনার নিজের <code class="px-1 py-0.5 rounded bg-slate-100 font-mono text-[11px] text-slate-700">.com</code> ডোমেইন CNAME/A-রেকর্ড দিয়ে ১-ক্লিকে কানেক্ট করুন।</p>
         </div>
         <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
             <?= $currCustom !== '' ? htmlspecialchars($currCustom) : $subUrl ?>
