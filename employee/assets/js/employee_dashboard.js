@@ -6,7 +6,7 @@
  * Rule 3 Compliant: Strict 200-300 lines limit (< 265 lines safe buffer)
  */
 
-const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
+window.csrfToken = window.csrfToken || document.querySelector('meta[name="csrf-token"]')?.content || '';
 window.currentOrder = null;
 
 let _sharedAudioCtx = null;
@@ -58,7 +58,7 @@ function playOrderChime() {
 
 async function postEmployeeFormData(url, data) {
     const fd = new FormData();
-    const token = (typeof csrfToken !== 'undefined' ? csrfToken : '') || document.querySelector('meta[name="csrf-token"]')?.content || '';
+    const token = (typeof window.csrfToken !== 'undefined' ? window.csrfToken : '') || document.querySelector('meta[name="csrf-token"]')?.content || '';
     Object.entries({ csrf_token: token, ...data }).forEach(([k, v]) => fd.append(k, String(v)));
     try {
         const res = await fetch(url, {
