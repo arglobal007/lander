@@ -36,7 +36,7 @@ $shopDomain = !empty($mTenant['custom_domain'])
                 <i class="fa-solid fa-globe mr-1"></i><?= htmlspecialchars($shopDomain) ?>
             </span>
         </div>
-        <p class="text-xs text-slate-300">নিজস্ব `.com` ডোমেইন কানেক্ট করতে বা স্টোর সেটিংস আপডেট করতে সেটিংস হাব ব্যবহার করুন।</p>
+        <p class="text-xs text-slate-300">নিজস্ব <code class="px-1 py-0.5 rounded bg-slate-800/80 font-mono text-[11px] text-amber-300">.com</code> ডোমেইন কানেক্ট করতে বা স্টোর সেটিংস আপডেট করতে সেটিংস হাব ব্যবহার করুন।</p>
     </div>
     <div class="flex items-center gap-2 shrink-0">
         <a href="https://<?= htmlspecialchars($shopDomain) ?>" target="_blank" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition">
