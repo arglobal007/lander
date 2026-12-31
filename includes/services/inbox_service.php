@@ -132,11 +132,12 @@ class InboxService
         $msgType = !empty($metadata['type']) ? (string)$metadata['type'] : 'text';
         $metaJson = !empty($metadata) ? json_encode($metadata, JSON_UNESCAPED_UNICODE) : null;
 
-        $stmt = $pdo->prepare("INSERT INTO `inbox_messages` (`tenant_id`, `conversation_id`, `sender_type`, `sender_name`, `message_type`, `message_text`, `metadata_json`, `is_read`) VALUES (?, ?, ?, ?, ?, ?, ?, 1)");
-        $stmt->execute([$tenantId, $convId, $senderType, $senderName, $msgType, $text, $metaJson]);
+        $nowDhaka = date('Y-m-d H:i:s');
+        $stmt = $pdo->prepare("INSERT INTO `inbox_messages` (`tenant_id`, `conversation_id`, `sender_type`, `sender_name`, `message_type`, `message_text`, `metadata_json`, `is_read`, `created_at`) VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)");
+        $stmt->execute([$tenantId, $convId, $senderType, $senderName, $msgType, $text, $metaJson, $nowDhaka]);
         $msgId = (int)$pdo->lastInsertId();
 
-        $pdo->prepare("UPDATE `inbox_conversations` SET `last_message_text` = ?, `last_message_at` = NOW() WHERE `id` = ? AND {$tCond}")->execute([$text, $convId]);
+        $pdo->prepare("UPDATE `inbox_conversations` SET `last_message_text` = ?, `last_message_at` = ? WHERE `id` = ? AND {$tCond}")->execute([$text, $nowDhaka, $convId]);
         if ($senderType === 'customer' && class_exists('AiKnowledgeService')) {
             self::checkAndLogUnansweredQuestion($pdo, $tenantId, $convId, $text);
         }
@@ -195,17 +196,18 @@ class InboxService
         $stmt->execute([$channel, $externalSenderId]);
         $convId = (int)$stmt->fetchColumn();
 
+        $nowDhaka = date('Y-m-d H:i:s');
         if ($convId > 0) {
-            $pdo->prepare("UPDATE `inbox_conversations` SET `last_message_text` = ?, `last_message_at` = NOW(), `status` = 'open', `snoozed_until` = NULL WHERE `id` = ? AND {$tCond}")->execute([$messageText, $convId]);
+            $pdo->prepare("UPDATE `inbox_conversations` SET `last_message_text` = ?, `last_message_at` = ?, `status` = 'open', `snoozed_until` = NULL WHERE `id` = ? AND {$tCond}")->execute([$messageText, $nowDhaka, $convId]);
         } else {
-            $ins = $pdo->prepare("INSERT INTO `inbox_conversations` (`tenant_id`, `channel`, `external_sender_id`, `customer_name`, `last_message_text`, `status`, `last_message_at`) VALUES (?, ?, ?, ?, ?, 'open', NOW())");
-            $ins->execute([$tenantId, $channel, $externalSenderId, $customerName, $messageText]);
+            $ins = $pdo->prepare("INSERT INTO `inbox_conversations` (`tenant_id`, `channel`, `external_sender_id`, `customer_name`, `last_message_text`, `status`, `last_message_at`) VALUES (?, ?, ?, ?, ?, 'open', ?)");
+            $ins->execute([$tenantId, $channel, $externalSenderId, $customerName, $messageText, $nowDhaka]);
             $convId = (int)$pdo->lastInsertId();
         }
 
         $msgType = !empty($metadata['type']) ? (string)$metadata['type'] : 'text';
         $metaJson = !empty($metadata) ? json_encode($metadata, JSON_UNESCAPED_UNICODE) : null;
-        $pdo->prepare("INSERT INTO `inbox_messages` (`tenant_id`, `conversation_id`, `sender_type`, `sender_name`, `message_type`, `message_text`, `metadata_json`, `is_read`) VALUES (?, ?, 'customer', ?, ?, ?, ?, 0)")->execute([$tenantId, $convId, $customerName, $msgType, $messageText, $metaJson]);
+        $pdo->prepare("INSERT INTO `inbox_messages` (`tenant_id`, `conversation_id`, `sender_type`, `sender_name`, `message_type`, `message_text`, `metadata_json`, `is_read`, `created_at`) VALUES (?, ?, 'customer', ?, ?, ?, ?, 0, ?)")->execute([$tenantId, $convId, $customerName, $msgType, $messageText, $metaJson, $nowDhaka]);
 
         return $convId;
     }
