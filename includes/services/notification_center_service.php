@@ -30,7 +30,7 @@ final class NotificationCenterService
                 $where[] = '(assigned_employee_id = :eid OR assigned_employee_id IS NULL OR assigned_employee_id = 0)';
                 $params['eid'] = $employeeId;
             }
-            $sql = 'SELECT id, order_number, customer_name, total_amount, order_date FROM orders WHERE '
+            $sql = "SELECT id, order_number, customer_name, total_amount, DATE_FORMAT(CONVERT_TZ(order_date, '+00:00', '+06:00'), '%Y-%m-%d %H:%i:%s') AS order_date_dhaka FROM orders WHERE "
                  . implode(' AND ', $where) . ' ORDER BY id DESC LIMIT 6';
             $stmt = $pdo->prepare($sql);
             $stmt->execute($params);
@@ -43,7 +43,7 @@ final class NotificationCenterService
                     'icon'     => '🛍️',
                     'title'    => "নতুন অর্ডার #{$ordNo} — ৳" . number_format((float)$row['total_amount']),
                     'subtitle' => trim((string)$row['customer_name']) . ' • কল ও কনফার্ম বাকি',
-                    'time'     => (string)($row['order_date'] ?? ''),
+                    'time'     => (string)($row['order_date_dhaka'] ?? $row['order_date'] ?? ''),
                     'url'      => $ordersBase . '?search=' . rawurlencode($ordNo) . '&open_order=' . (int)$row['id'] . '&alert_type=new_order&alert_reason=' . rawurlencode('নতুন অর্ডার — কল ও কনফার্ম বাকি'),
                 ];
             }
