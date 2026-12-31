@@ -17,7 +17,7 @@ class InboxDossierService
         $convStmt->execute([$convId]);
         $conv = $convStmt->fetch(PDO::FETCH_ASSOC) ?: [];
 
-        $orders = []; $totalOrders = 0; $totalDelivered = 0; $totalReturned = 0; $trustScore = 100;
+        $orders = []; $totalOrders = 0; $totalDelivered = 0; $totalReturned = 0; $trustScore = null;
         $targetPhone = $phone ?: ($conv['customer_phone'] ?? '');
 
         if ($targetPhone !== '') {
