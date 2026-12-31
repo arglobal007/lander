@@ -16,6 +16,15 @@ $footerTheme = $store['theme_color'] ?? '#E11D48';
 $footerPhone = trim((string)($store['phone'] ?? ''));
 if ($footerPhone === '01700000000') $footerPhone = '';
 $footerFacebook = trim((string)($store['facebook'] ?? ''));
+if ($footerFacebook === '') {
+    // Domain-scoped fallback: official Page for mistyrani.store only,
+    // so other tenants without a configured facebook_url stay unchanged.
+    $footerHost = strtolower((string)($_SERVER['HTTP_HOST'] ?? ''));
+    $footerHost = preg_replace('/:\d+$/', '', $footerHost);
+    if ($footerHost === 'mistyrani.store' || $footerHost === 'www.mistyrani.store') {
+        $footerFacebook = 'https://www.facebook.com/mistyranishop.com.bd';
+    }
+}
 ?>
 <footer class="border-t border-neutral-200 bg-white pb-24 lg:pb-16">
   <div class="mx-auto grid max-w-7xl grid-cols-2 gap-8 px-4 py-8 sm:grid-cols-3 lg:grid-cols-4 lg:gap-6 lg:py-8">
