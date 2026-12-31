@@ -49,6 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $customer = [
             'name'            => $_POST['customer_name'] ?? '',
             'phone'           => $_POST['customer_phone'] ?? '',
+            'email'           => $_POST['customer_email'] ?? '',
             'district'        => $_POST['district'] ?? '',
             'thana'           => $_POST['thana'] ?? '',
             'address'         => $_POST['customer_address'] ?? '',

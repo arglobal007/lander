@@ -22,6 +22,10 @@ if (!function_exists('kintecay_create_order')) {
         if (str_starts_with($phone, '880') && strlen($phone) === 13) $phone = substr($phone, 2);
         $address = trim((string)($customer['address'] ?? ''));
         $note = trim((string)($customer['note'] ?? ''));
+        $email = trim((string)($customer['email'] ?? ''));
+        if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return ['success' => false, 'error' => 'অনুগ্রহ করে সঠিক ইমেইল ঠিকানা দিন, অথবা ইমেইলের ঘরটি খালি রাখুন।'];
+        }
 
         if ($name === '' || strlen($phone) !== 11 || !preg_match('/^01[3-9]\d{8}$/', $phone) || $address === '' || empty($items)) {
             return ['success' => false, 'error' => 'অনুগ্রহ করে সঠিক ১১ ডিজিটের মোবাইল নম্বর ও তথ্য প্রদান করুন।'];
@@ -142,6 +146,13 @@ if (!function_exists('kintecay_create_order')) {
                 $orderNumber = 'AR-' . $orderId;
                 $pdo->prepare('UPDATE orders SET order_number = ? WHERE id = ?')->execute([$orderNumber, $orderId]);
 
+                if ($email !== '') {
+                    try {
+                        $pdo->prepare('UPDATE orders SET customer_email = :email WHERE id = :id')
+                            ->execute(['email' => $email, 'id' => $orderId]);
+                    } catch (Throwable $emailEx) {}
+                }
+
                 $itemStmt = $pdo->prepare('INSERT INTO order_items (order_id, product_id, quantity, price_per_unit) VALUES (?, ?, ?, ?)');
                 $formattedItems = [];
                 foreach ($items as $item) {
@@ -176,7 +187,7 @@ if (!function_exists('kintecay_create_order')) {
                 OrderPostProcessor::handle($pdo, $orderId, $phone, $name, $address, (float)$total, $appliedCouponCode, $customer, $currTenant);
 
                 $_SESSION['thank_you_data'] = [
-                    'order_id' => $orderId, 'order_number' => $orderNumber, 'full_name' => $name, 'phone' => $phone,
+                    'order_id' => $orderId, 'order_number' => $orderNumber, 'full_name' => $name, 'phone' => $phone, 'email' => $email,
                     'address' => $address, 'shipping_label' => 'ক্যাশ অন ডেলিভারি (হোম ডেলিভারি)',
                     'products' => $formattedItems, 'subtotal' => $subtotal, 'shipping_charge' => $shippingCharge,
                     'discount_amount' => $discountAmount, 'coupon_code' => $appliedCouponCode, 'total' => $total,
