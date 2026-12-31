@@ -76,7 +76,7 @@ $hubReturnedCount = number_format((int)($hubSummary['returned_count'] ?? 0)); $h
             <?php $isPathaoOnly = true; ?>
             <script>window.COURIER_HUB_PATHAO_ONLY = <?= $isPathaoOnly ? 'true' : 'false' ?>;</script>
             <div class="relative min-w-0">
-            <div class="flex flex-nowrap items-center gap-1 overflow-x-auto pb-1 pr-6 sm:pr-0 no-scrollbar" id="courier-hub-tabs">
+            <div class="flex flex-wrap items-center gap-1.5 pb-1" id="courier-hub-tabs">
                 <button type="button" data-tab="dispatch_queue" onclick="CourierHub.switchTab('dispatch_queue')" class="hub-tab-btn shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-xl text-[11.5px] font-black transition bg-orange-600 text-white shadow-sm flex items-center gap-1">
                     <i class="fa-solid fa-box-open"></i>
                     <span>১. প্যাকিং ও ডিসপ্যাচ</span>
