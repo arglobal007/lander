@@ -94,7 +94,7 @@ function img_url(string $name): string {
   <!-- Top Notice Bar (Misty Diaper Style) -->
   <div class="w-full bg-green-600 text-white text-sm sm:text-base py-2.5 px-4 text-center shadow-xs">
     <div class="max-w-6xl mx-auto flex items-center justify-center gap-3 sm:gap-6 flex-wrap font-semibold">
-      <span class="inline-flex items-center gap-1.5"><i class="fa-solid fa-truck-fast"></i> ডেলিভারি: ঢাকা ৬০৳ | বাইরে ১০০৳</span>
+      <span class="inline-flex items-center gap-1.5"><i class="fa-solid fa-truck-fast"></i> ডেলিভারি: ঢাকা ৬০৳ | বাইরে ১১০৳</span>
       <span class="hidden sm:inline">|</span>
       <span class="inline-flex items-center gap-1.5"><i class="fa-solid fa-shield-heart"></i> ১০০% ক্যাশ অন ডেলিভারি (অগ্রিম ০ টাকা)</span>
       <span class="hidden sm:inline">|</span>

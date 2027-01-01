@@ -136,7 +136,7 @@ $images = [
       <div class="text-center mb-10">
         <h2 class="text-4xl font-extrabold text-accent mb-3 animate-bounce">অর্ডার কনফার্ম করুন</h2>
         <p class="text-gray-600 text-xl font-bold">নিচের ফর্মটি পূরণ করুন</p>
-        <p class="text-brand-dark font-bold mt-2">ডেলিভারি চার্জ: ঢাকা ৬০৳ | ঢাকার বাইরে ১২০৳</p>
+        <p class="text-brand-dark font-bold mt-2">ডেলিভারি চার্জ: ঢাকা ৬০৳ | ঢাকার বাইরে ১১০৳</p>
       </div>
       
       <div class="bg-white p-6 md:p-10 rounded-2xl shadow-float border border-gray-100">

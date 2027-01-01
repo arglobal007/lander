@@ -12,6 +12,14 @@ require_once __DIR__ . '/../helpers/bd_locations_helper.php';
 $districtsMap = bd_get_district_thanas();
 $deliveryInside = 70;
 $deliveryOutside = 130;
+// Misty Rani Shop (tenant 2 / mistyrani.store) delivery policy: Dhaka 60, outside 110.
+// Other tenants keep the platform default above.
+$__orderFormTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 0;
+$__orderFormHost = strtolower((string)($_SERVER['HTTP_HOST'] ?? ''));
+if ($__orderFormTenantId === 2 || $__orderFormHost === 'mistyrani.store' || $__orderFormHost === 'www.mistyrani.store') {
+    $deliveryInside = 60;
+    $deliveryOutside = 110;
+}
 $baseProductPrice = (float)($product['price'] ?? 0);
 
 if (!empty($isOutOfStock)) {

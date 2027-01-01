@@ -82,7 +82,7 @@ function img_url($name) {
     <div class="absolute inset-0 bg-gradient-to-r from-rose-500/20 to-amber-500/20 animate-pulse"></div>
     <span class="relative z-10 flex items-center justify-center gap-2">
       <i class="fa-solid fa-gift text-rose-300 animate-bounce"></i>
-      Misty Rani Shop স্পেশাল অফার: চায়না বেবি ব্ল্যাংকেট মাত্র ৪০০৳! ডেলিভারি: ঢাকা ৬০৳ | বাইরে ১০০৳!
+      Misty Rani Shop স্পেশাল অফার: চায়না বেবি ব্ল্যাংকেট মাত্র ৪০০৳! ডেলিভারি: ঢাকা ৬০৳ | বাইরে ১১০৳!
     </span>
   </div>
 
@@ -112,7 +112,7 @@ function img_url($name) {
              <div class="text-center sm:text-left">
                 <span class="text-slate-400 line-through text-xs sm:text-sm font-bold block">পূর্বমূল্য: ৳ ৬৯০</span>
                 <div class="text-4xl sm:text-5xl font-black text-rose-600 tracking-tight">৳ ৪০০</div>
-                <div class="text-[11px] font-bold text-rose-900 mt-1 bg-rose-100 px-3 py-0.5 rounded-full inline-block">ডেলিভারি: ঢাকা ৬০৳ | বাইরে ১০০৳</div>
+                <div class="text-[11px] font-bold text-rose-900 mt-1 bg-rose-100 px-3 py-0.5 rounded-full inline-block">ডেলিভারি: ঢাকা ৬০৳ | বাইরে ১১০৳</div>
              </div>
              
              <a href="#checkout" class="btn-action text-white text-base sm:text-lg font-black px-7 py-3.5 rounded-2xl flex items-center justify-center gap-2 w-full sm:w-auto">

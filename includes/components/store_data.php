@@ -15,6 +15,10 @@ if (!function_exists('kintecay_format_product')) {
     {
         $price = (float)$p['price'];
         $regPrice = !empty($p['buying_price']) && (float)$p['buying_price'] > 0 ? round($price * 1.35) : round($price * 1.25);
+        // Tenant 2 (Misty Rani) may set an explicit regular price in DB; other tenants unchanged.
+        if ((int)($p['tenant_id'] ?? 0) === 2 && !empty($p['regular_price']) && (float)$p['regular_price'] > $price) {
+            $regPrice = (float)$p['regular_price'];
+        }
         $catVal = !empty($p['category']) ? (string)$p['category'] : 'বাচ্চাদের পণ্য';
         $stockQty = (int)($p['stock_quantity'] ?? 0);
         $imgUrl = trim((string)($p['image_url'] ?? ''));

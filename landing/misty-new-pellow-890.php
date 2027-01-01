@@ -70,7 +70,7 @@ function img_url($name) {
 
   <div class="bg-dark text-white text-center py-3 px-4 text-sm md:text-base font-bold relative overflow-hidden">
     <div class="absolute inset-0 bg-gradient-to-r from-primary/20 to-accent/20 animate-pulse"></div>
-    <span class="relative z-10">🔥 ধামাকা অফার: ডেলিভারি চার্জ ঢাকার ভিতরে ৮০৳ এবং ঢাকার বাইরে ১১০৳!</span>
+    <span class="relative z-10">🔥 ধামাকা অফার: ডেলিভারি চার্জ ঢাকার ভিতরে ৬০৳ এবং ঢাকার বাইরে ১১০৳!</span>
   </div>
 
   <header class="hero-gradient pt-16 pb-24 overflow-hidden">
@@ -96,7 +96,7 @@ function img_url($name) {
              <div class="text-center sm:text-left">
                 <span class="text-slate-400 line-through text-xl font-bold">১৬৫০৳</span>
                 <div class="text-5xl font-black text-accent tracking-tighter">৮৯০৳</div>
-                <div class="text-xs font-bold text-primaryDark mt-1 bg-primary/10 px-3 py-1 rounded-full">ডেলিভারি: ঢাকা ৮০৳ | ঢাকার বাইরে ১১০৳</div>
+                <div class="text-xs font-bold text-primaryDark mt-1 bg-primary/10 px-3 py-1 rounded-full">ডেলিভারি: ঢাকা ৬০৳ | ঢাকার বাইরে ১১০৳</div>
              </div>
              
              <a href="#checkout" class="btn-action text-white text-2xl font-black px-12 py-6 rounded-3xl flex items-center gap-4">
@@ -160,7 +160,7 @@ function img_url($name) {
   <div class="fixed bottom-0 left-0 w-full bg-white/95 backdrop-blur-md border-t border-slate-200 p-4 md:hidden flex items-center justify-between z-[100] shadow-[0_-10px_30px_rgba(0,0,0,0.1)]">
       <div>
           <div class="text-2xl font-black text-accent leading-none">৮৯০৳</div>
-          <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">ডেলিভারি ৮০-১১০৳</div>
+          <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">ডেলিভারি ৬০-১১০৳</div>
       </div>
       <a href="#checkout" class="bg-accent text-white px-8 py-4 rounded-2xl font-black text-sm shadow-lg shadow-accent/30">
           অর্ডার করুন
