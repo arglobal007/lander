@@ -51,6 +51,15 @@ class DeliveryRescueService
                 `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
                 UNIQUE KEY `idx_tenant_slot` (`tenant_id`,`slot_key`)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+            $pdo->exec("CREATE TABLE IF NOT EXISTS `delivery_rider_notifications` (
+                `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+                `tenant_id` INT NOT NULL DEFAULT 2,
+                `order_id` INT NOT NULL,
+                `rider_phone` VARCHAR(32) NOT NULL,
+                `notify_status` VARCHAR(120) NULL,
+                `notified_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                UNIQUE KEY `idx_tenant_order_rider` (`tenant_id`,`order_id`,`rider_phone`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
             foreach (['customer_notified_at' => 'DATETIME NULL', 'notify_status' => 'VARCHAR(120) NULL', 'merchant_alerted_at' => 'DATETIME NULL'] as $col => $def) {
                 if (empty($pdo->query("SHOW COLUMNS FROM `delivery_rescue_cases` LIKE '{$col}'")->fetchAll())) {
                     $pdo->exec("ALTER TABLE `delivery_rescue_cases` ADD COLUMN `{$col}` {$def}");
@@ -168,10 +177,11 @@ class DeliveryRescueService
             foreach ($pending as $case) {
                 if (self::notifyCustomer($pdo, $case)) $notified++;
             }
+            $riderNotified = self::notifyRiderAssigned($pdo);
             $pdo->prepare("UPDATE `delivery_rescue_runs` SET cases_found = ? WHERE tenant_id = ? AND slot_key = ?")
                 ->execute([$res['scanned'], self::TENANT_ID, $slot]);
             return ['status' => 'success', 'slot' => $slot, 'cases_found' => $res['scanned'],
-                    'new_cases' => count($res['new_cases'] ?? []), 'notified' => $notified];
+                    'new_cases' => count($res['new_cases'] ?? []), 'notified' => $notified, 'rider_notified' => $riderNotified];
         } catch (Throwable $e) {
             return ['status' => 'error', 'message' => $e->getMessage()];
         }
@@ -195,24 +205,66 @@ class DeliveryRescueService
         $cod = number_format((float)($case['cod_amount'] ?? $case['total_amount'] ?? 0));
         $msg = "আসসালামু আলাইকুম {$name}, Misty Rani Shop থেকে বলছি। আপনার পার্সেল (অর্ডার {$orderNo}, ৳{$cod}) ডেলিভারি হয়নি বলে রাইডার জানিয়েছেন। "
              . "আপনি কি পার্সেলটি বাতিল করেছেন, নাকি নিতে চান? নিতে চাইলে এখনই এই নম্বরে কল/রিপ্লাই করুন — রাইডার এলাকায় থাকতেই আবার পাঠানোর ব্যবস্থা করব। ধন্যবাদ।";
-        $status = [];
-
-        // WhatsApp (existing service; simulated no-send if tenant creds missing)
-        try {
-            require_once __DIR__ . '/whatsapp_cloud_service.php';
-            $wa = WhatsAppCloudService::sendInteractiveButtons($pdo, self::TENANT_ID, $phone, $msg, [
-                ['id' => 'rescue_confirm_' . $caseId, 'title' => 'পার্সেল নেব'],
-                ['id' => 'rescue_cancel_' . $caseId, 'title' => 'বাতিল করেছি'],
-            ]);
-            $status[] = 'wa:' . (!empty($wa['simulated']) ? 'not_configured' : (!empty($wa['ok']) ? 'sent' : 'failed'));
-        } catch (Throwable $e) { $status[] = 'wa:error'; }
-
-        // SMS (generic gateway from env/platform_settings; safe no-send if missing)
-        $status[] = 'sms:' . self::sendSms($pdo, $phone, $msg);
-
+        $status = self::sendBoth($pdo, $phone, $msg, $caseId);
         $pdo->prepare("UPDATE `delivery_rescue_cases` SET notify_status = ? WHERE id = ? AND tenant_id = ?")
             ->execute([mb_substr(implode(',', $status), 0, 120), $caseId, self::TENANT_ID]);
         return true;
+    }
+
+
+    /** Send WhatsApp AND SMS together immediately (no delay between channels). */
+    private static function sendBoth(PDO $pdo, string $phone, string $msg, int $refId = 0): array
+    {
+        $status = [];
+        try {
+            require_once __DIR__ . '/whatsapp_cloud_service.php';
+            $wa = WhatsAppCloudService::sendInteractiveButtons($pdo, self::TENANT_ID, $phone, $msg, [
+                ['id' => 'rescue_confirm_' . $refId, 'title' => 'পার্সেল নেব'],
+                ['id' => 'rescue_cancel_' . $refId, 'title' => 'বাতিল করেছি'],
+            ]);
+            $status[] = 'wa:' . (!empty($wa['simulated']) ? 'not_configured' : (!empty($wa['ok']) ? 'sent' : 'failed'));
+        } catch (Throwable $e) { $status[] = 'wa:error'; }
+        $status[] = 'sms:' . self::sendSms($pdo, $phone, $msg);
+        return $status;
+    }
+
+    /** Rider assigned -> instant WhatsApp+SMS with rider phone, once per order+rider. */
+    public static function notifyRiderAssigned(PDO $pdo, int $limit = 50): int
+    {
+        self::ensureSchema($pdo);
+        $stmt = $pdo->prepare("SELECT o.id, o.order_number, o.customer_name, o.customer_phone, o.total_amount,
+                o.rider_name, o.rider_phone
+            FROM `orders` o
+            LEFT JOIN `delivery_rider_notifications` n
+              ON n.tenant_id = o.tenant_id AND n.order_id = o.id AND n.rider_phone = o.rider_phone
+            WHERE o.tenant_id = :tid AND o.deleted_at IS NULL
+              AND o.rider_phone IS NOT NULL AND o.rider_phone <> ''
+              AND o.customer_phone IS NOT NULL AND o.customer_phone <> ''
+              AND LOWER(o.status) NOT IN ('delivered','returned','return_received','cancelled','canceled')
+              AND (LOWER(COALESCE(o.courier_status,'')) IN ('assigned_for_delivery','out_for_delivery','delivering','hold','on_hold','failed','delivery_failed','rescheduled','unreachable')
+                   OR o.assigned_for_delivery_at IS NOT NULL)
+              AND n.id IS NULL
+            ORDER BY o.id DESC LIMIT :lim");
+        $stmt->bindValue(':tid', self::TENANT_ID, PDO::PARAM_INT);
+        $stmt->bindValue(':lim', $limit, PDO::PARAM_INT);
+        $stmt->execute();
+        $sent = 0;
+        foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) ?: [] as $o) {
+            $claim = $pdo->prepare("INSERT IGNORE INTO `delivery_rider_notifications` (tenant_id, order_id, rider_phone) VALUES (?,?,?)");
+            $claim->execute([self::TENANT_ID, (int)$o['id'], (string)$o['rider_phone']]);
+            if ($claim->rowCount() === 0) continue;
+            $name = trim((string)($o['customer_name'] ?? '')) ?: 'প্রিয় গ্রাহক';
+            $rider = trim((string)($o['rider_name'] ?? ''));
+            $msg = "আসসালামু আলাইকুম {$name}, Misty Rani Shop-এর আপনার পার্সেল (অর্ডার " . (string)($o['order_number'] ?? $o['id'])
+                 . ", ৳" . number_format((float)($o['total_amount'] ?? 0)) . ") ডেলিভারির জন্য রাইডার"
+                 . ($rider !== '' ? " {$rider}" : '') . " নির্ধারণ করা হয়েছে। রাইডারের নম্বর: " . (string)$o['rider_phone']
+                 . " — প্রয়োজনে সরাসরি এই নম্বরে কল করুন। অনুগ্রহ করে ফোনটি কাছে রাখুন। ধন্যবাদ।";
+            $status = self::sendBoth($pdo, (string)$o['customer_phone'], $msg, (int)$o['id']);
+            $pdo->prepare("UPDATE `delivery_rider_notifications` SET notify_status = ? WHERE tenant_id = ? AND order_id = ? AND rider_phone = ?")
+                ->execute([mb_substr(implode(',', $status), 0, 120), self::TENANT_ID, (int)$o['id'], (string)$o['rider_phone']]);
+            $sent++;
+        }
+        return $sent;
     }
 
     private static function smsConfig(PDO $pdo): array
