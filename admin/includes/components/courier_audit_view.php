@@ -109,7 +109,13 @@ declare(strict_types=1);
                             </td>
                             <td class="p-3">
                                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">
-                                    <?= htmlspecialchars(strtoupper((string)($p['courier_status'] ?: 'IN_REVIEW'))) ?>
+                                    <?php $csRaw = strtolower((string)($p['courier_status'] ?: 'in_review')); echo htmlspecialchars(match($csRaw) {
+                                        'in_review', 'pending', 'pickup_requested', 'pickup_pending' => 'পিকআপ / রিভিউতে আছে',
+                                        'in_transit', 'transit', 'assigned_for_delivery', 'delivery_ongoing', 'at_the_sorting_hub' => 'পথে আছে',
+                                        'delivered' => 'ডেলিভার্ড', 'returned', 'return_received' => 'রিটার্ন',
+                                        'cancelled', 'canceled' => 'বাতিল', 'on_hold', 'hold', 'delivery_on_hold' => 'অন হোল্ড',
+                                        'not_configured' => 'সেটআপ করা নেই', default => 'কুরিয়ার স্ট্যাটাস আপডেট হচ্ছে',
+                                    }); ?>
                                 </span>
                             </td>
                             <td class="p-3 text-center">

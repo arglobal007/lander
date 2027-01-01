@@ -90,7 +90,7 @@ declare(strict_types=1);
                     <!-- Delivery Charge & Slug Info -->
                     <div class="flex items-center justify-between text-xs pt-1">
                         <div>
-                            <?php if (!empty($profile['is_free_delivery'])): ?>
+                            <?php if (!empty($profile['is_free_delivery']) || ((float)$profile['delivery_charge_inside'] <= 0 && (float)$profile['delivery_charge_outside'] <= 0)): ?>
                                 <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-black text-emerald-700 border border-emerald-200">
                                     <i class="fa-solid fa-truck-fast text-[10px]"></i> ফ্রি ডেলিভারি
                                 </span>
@@ -153,7 +153,7 @@ declare(strict_types=1);
                                 <?= htmlspecialchars($profile['product_names'] ?? '—', ENT_QUOTES, 'UTF-8'); ?>
                             </td>
                             <td class="px-2 py-3 text-slate-600 text-[11px] whitespace-nowrap">
-                                <?php if (!empty($profile['is_free_delivery'])): ?>
+                                <?php if (!empty($profile['is_free_delivery']) || ((float)$profile['delivery_charge_inside'] <= 0 && (float)$profile['delivery_charge_outside'] <= 0)): ?>
                                     <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10.5px] font-black text-emerald-700 ring-1 ring-inset ring-emerald-600/20 whitespace-nowrap">
                                         <i class="fa-solid fa-truck-fast text-[9.5px]"></i> ফ্রি ডেলিভারি
                                     </span>

@@ -134,3 +134,58 @@ if (!function_exists('lander_get_admin_categories')) {
         return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
     }
 }
+
+if (!function_exists('lander_stock_label')) {
+    /** 9999+ is the unlimited-stock placeholder used across tenants. */
+    function lander_stock_label(int $qty): string
+    {
+        if ($qty >= 9999) return 'আনলিমিটেড স্টক (∞)';
+        if ($qty > 0) return "ইন-স্টক ({$qty} টি)";
+        return 'স্টক আউট';
+    }
+}
+
+if (!function_exists('lander_suggest_category_name')) {
+    /**
+     * Keyword-based category suggestion from the product name (Bangla+English).
+     * Suggestion only — never writes to DB. Returns null when unsure.
+     */
+    function lander_suggest_category_name(string $name): ?string
+    {
+        $n = mb_strtolower($name, 'UTF-8');
+        $map = [
+            'ডায়াপার' => ['diaper', 'ডায়াপার', 'ডাইপার'],
+            'কাঁথা' => ['katha', 'কাঁথা', 'কাথা'],
+            'বালিশ' => ['pillow', 'pellow', 'balish', 'বালিশ', 'সরিষা'],
+            'বেডশিট' => ['bedsheet', 'bed sheet', 'bed-shit', 'বেডশিট', 'চাদর'],
+            'বেবি সেফটি' => ['head guard', 'headguard', 'হেড গার্ড', 'safety'],
+            'স্বাস্থ্য ও যত্ন' => ['hair oil', 'hair-oil', 'piles', 'protein', 'allergy', 'তেল', 'পাইলস', 'প্রোটিন', 'অ্যালার্জি', 'স্বাস্থ্য'],
+            'খেলনা' => ['toy', 'খেলনা'],
+            'পোশাক' => ['dress', 'পোশাক', 'জামা', 'romper', 'onesie'],
+            'ফিডিং' => ['feeding', 'feeder', 'ফিডার', 'বোতল'],
+        ];
+        foreach ($map as $category => $keywords) {
+            foreach ($keywords as $kw) {
+                if (mb_strpos($n, $kw) !== false) return $category;
+            }
+        }
+        return null;
+    }
+}
+
+if (!function_exists('lander_category_health')) {
+    /** Counts for the admin tidy-up banner: unassigned + non-toys filed under Toys. */
+    function lander_category_health(array $products): array
+    {
+        $unassigned = 0; $toysNonToy = 0; $unlimited = 0;
+        foreach ($products as $p) {
+            $cat = trim((string)($p['category_name'] ?? ''));
+            if (empty($p['category_id']) || $cat === '') $unassigned++;
+            $suggested = lander_suggest_category_name((string)($p['name'] ?? ''));
+            if ((stripos($cat, 'toy') !== false || mb_strpos($cat, 'খেলনা') !== false)
+                && $suggested !== null && $suggested !== 'খেলনা') $toysNonToy++;
+            if ((int)($p['stock_quantity'] ?? 0) >= 9999) $unlimited++;
+        }
+        return ['unassigned' => $unassigned, 'toys_non_toy' => $toysNonToy, 'unlimited' => $unlimited];
+    }
+}

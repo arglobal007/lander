@@ -87,10 +87,10 @@ class FinanceService
         $sql = "SELECT 
             COUNT(*) as total_orders,
             SUM(CASE WHEN LOWER(o.status) IN ('delivered', 'complete', 'completed') THEN 1 ELSE 0 END) as delivered_count,
-            SUM(CASE WHEN LOWER(o.status) IN ('returned') THEN 1 ELSE 0 END) as returned_count,
-            SUM(CASE WHEN LOWER(o.status) IN ('canceled', 'cancelled') THEN 1 ELSE 0 END) as cancelled_count,
+            SUM(CASE WHEN LOWER(o.status) IN ('returned', 'return', 'return_received', 'return_in_transit') THEN 1 ELSE 0 END) as returned_count,
+            SUM(CASE WHEN LOWER(o.status) IN ('canceled', 'cancelled', 'cancel') THEN 1 ELSE 0 END) as cancelled_count,
             SUM(CASE WHEN LOWER(o.status) NOT IN ('delivered', 'complete', 'completed', 'returned', 'canceled', 'cancelled') THEN 1 ELSE 0 END) as pending_count,
-            SUM(CASE WHEN LOWER(o.status) IN ('courier', 'shipped', 'assigned_for_delivery') THEN 1 ELSE 0 END) as in_transit_count,
+            SUM(CASE WHEN LOWER(o.status) IN ('courier', 'shipped', 'assigned_for_delivery', 'in_transit', 'delivering') THEN 1 ELSE 0 END) as in_transit_count,
             SUM(CASE WHEN LOWER(o.status) IN ('delivered', 'complete', 'completed') THEN o.total_amount ELSE 0 END) as delivered_revenue,
             SUM(CASE WHEN LOWER(o.status) NOT IN ('delivered', 'complete', 'completed', 'returned', 'canceled', 'cancelled') THEN o.total_amount ELSE 0 END) as pending_revenue,
             SUM(CASE WHEN LOWER(o.status) IN ('delivered', 'complete', 'completed') THEN (CASE WHEN o.courier_fee > 0 THEN o.courier_fee WHEN (o.shipping_address LIKE '%ঢাকা%' OR o.shipping_address LIKE '%dhaka%') THEN 60.0 ELSE 120.0 END) ELSE 0 END) as courier_del_cost,
@@ -111,8 +111,14 @@ class FinanceService
         $deliveredRev = (float)($raw['delivered_revenue'] ?? 0.0);
         $pendingRev = (float)($raw['pending_revenue'] ?? 0.0);
 
-        // COGS strictly for delivered orders (sold items with bundle-aware fail-safe)
+        // COGS strictly for delivered orders (sold items with bundle-aware fail-safe).
+        // Reliability flags: when buying_price is missing the 50%-of-price
+        // fallback is an ESTIMATE, not real cost — the UI must say so and
+        // must not present net profit as exact. Cost is never invented here;
+        // it is entered per product in admin/inventory.php (ক্রয়মূল্য ঘর).
         $cogs = 0.0;
+        $cogsMissingCostItems = 0;
+        $cogsNoItemOrders = 0;
         try {
             $cogsSql = "SELECT SUM(CASE WHEN p.buying_price > 0 THEN (CASE WHEN (oi.quantity * p.buying_price) > (o.total_amount * 0.75) THEN p.buying_price ELSE (oi.quantity * p.buying_price) END) ELSE (oi.price_per_unit * 0.50) END) as total_cogs FROM order_items oi JOIN orders o ON o.id = oi.order_id LEFT JOIN products p ON p.id = oi.product_id WHERE LOWER(o.status) IN ('delivered', 'complete', 'completed') AND {$ordF['where']}";
             $cogsStmt = $pdo->prepare($cogsSql);
@@ -122,6 +128,14 @@ class FinanceService
             $noItemsStmt = $pdo->prepare($noItemsSql);
             $noItemsStmt->execute($ordF['params']);
             $cogs += (float)($noItemsStmt->fetchColumn() ?: 0.0);
+            $missSql = "SELECT COUNT(*) FROM order_items oi JOIN orders o ON o.id = oi.order_id LEFT JOIN products p ON p.id = oi.product_id WHERE LOWER(o.status) IN ('delivered', 'complete', 'completed') AND {$ordF['where']} AND COALESCE(p.buying_price, 0) <= 0";
+            $missStmt = $pdo->prepare($missSql);
+            $missStmt->execute($ordF['params']);
+            $cogsMissingCostItems = (int)($missStmt->fetchColumn() ?: 0);
+            $noItemCntSql = "SELECT COUNT(DISTINCT o.id) FROM orders o LEFT JOIN order_items oi ON oi.order_id = o.id WHERE LOWER(o.status) IN ('delivered', 'complete', 'completed') AND {$ordF['where']} AND oi.id IS NULL";
+            $noItemCntStmt = $pdo->prepare($noItemCntSql);
+            $noItemCntStmt->execute($ordF['params']);
+            $cogsNoItemOrders = (int)($noItemCntStmt->fetchColumn() ?: 0);
             if ($cogs <= 0.0 && $deliveredRev > 0.0) $cogs = $deliveredRev * 0.50;
         } catch (Throwable) { $cogs = $deliveredRev * 0.50; }
 
@@ -166,6 +180,10 @@ class FinanceService
             'delivered_revenue'    => $deliveredRev,
             'pending_revenue'      => $pendingRev,
             'cogs'                 => $cogs,
+            'cogs_missing_cost_items' => $cogsMissingCostItems,
+            'cogs_no_item_orders'  => $cogsNoItemOrders,
+            'cogs_is_estimated'    => ($cogsMissingCostItems > 0 || $cogsNoItemOrders > 0 || ($cogs <= 0.0 && $deliveredCount > 0)),
+            'cogs_is_zero'         => ($cogs <= 0.0 && $deliveredCount > 0),
             'courier_del_cost'     => $courierDelCost,
             'return_cost'          => $returnCost,
             'courier_cost'         => $totalCourier,

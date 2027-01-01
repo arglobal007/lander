@@ -394,5 +394,18 @@
     "admin/comment_agent.php",
     "admin/api_comment_agent.php",
     "admin/courier_hub.php",
-    "employee/assets/js/employee_courier.js"
+    "employee/assets/js/employee_courier.js",
+    "admin/includes/components/courier_audit_view.php",
+    "admin/includes/components/dashboard_mobile_order_cards.php",
+    "admin/includes/components/dashboard_recent_order_row.php",
+    "admin/includes/components/orders_master_date_bar.php",
+    "admin/includes/components/pnl/pnl_summary_cards.php",
+    "admin/includes/services/orders/order_hub_bootstrap_helper.php",
+    "admin/includes/services/orders/order_metrics_service.php",
+    "admin/includes/services/product_service.php",
+    "admin/inventory.php",
+    "assets/js/i18n.js",
+    "includes/services/courier_hub_query_service.php",
+    "includes/services/finance_service.php",
+    "includes/services/order_materialized_state_engine.php"
 ]

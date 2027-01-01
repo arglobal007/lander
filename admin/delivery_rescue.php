@@ -7,6 +7,24 @@ $pdo = baby_katha_db();
 $summary = DeliveryRescueService::getSummary($pdo);
 $cases = DeliveryRescueService::getCases($pdo, 'open', 100);
 $notifyStatus = DeliveryRescueService::notificationStatus($pdo);
+$notifyLabels = static function (?string $raw): string {
+    if (!$raw) return '';
+    $parts = [];
+    foreach (explode(',', $raw) as $piece) {
+        $piece = trim($piece);
+        $parts[] = match ($piece) {
+            'wa:not_configured' => 'WhatsApp সেটআপ করা নেই',
+            'wa:sent' => 'WhatsApp পাঠানো হয়েছে',
+            'wa:failed' => 'WhatsApp পাঠানো ব্যর্থ',
+            'sms:not_configured' => 'SMS সেটআপ করা নেই',
+            'sms:sent' => 'SMS পাঠানো হয়েছে',
+            'sms:failed' => 'SMS পাঠানো ব্যর্থ',
+            'not_configured' => 'সেটআপ করা নেই',
+            default => 'নোটিফিকেশন স্ট্যাটাস আপডেট হচ্ছে',
+        };
+    }
+    return implode(' · ', $parts);
+};
 $labels = ['new'=>'🆕 নতুন','contacted'=>'📞 যোগাযোগ হয়েছে','customer_confirmed'=>'✅ কাস্টমার নিশ্চিত','reattempt_requested'=>'🚀 Reattempt চাওয়া হয়েছে','resolved'=>'✔️ সমাধান','returned'=>'↩️ রিটার্ন'];
 ?>
 <div class="p-4 md:p-6 pb-24 lg:pb-6 space-y-6">
@@ -24,9 +42,9 @@ $labels = ['new'=>'🆕 নতুন','contacted'=>'📞 যোগাযোগ �
   <?php if (!$notifyStatus['whatsapp_configured'] || !$notifyStatus['sms_configured']): ?>
   <div class="bg-amber-50 border border-amber-300 text-amber-900 rounded-2xl p-4 text-sm">
     <strong>⚠️ সতর্কতা: কাস্টমার notification চালু নেই।</strong>
-    <?php if (!$notifyStatus['whatsapp_configured']): ?>WhatsApp gateway configured নয়। <?php endif; ?>
-    <?php if (!$notifyStatus['sms_configured']): ?>SMS gateway configured নয়। <?php endif; ?>
-    নতুন rescue case-এ কাস্টমারকে auto WhatsApp/SMS যাবে না — staff-কে নিজে ফোন করতে হবে। Gateway setup শেষ হলে এই warning নিজে থেকেই সরে যাবে।
+    <?php if (!$notifyStatus['whatsapp_configured']): ?>WhatsApp gateway সেটআপ করা নেই। <?php endif; ?>
+    <?php if (!$notifyStatus['sms_configured']): ?>SMS gateway সেটআপ করা নেই। <?php endif; ?>
+    নতুন rescue case-এ কাস্টমারকে auto WhatsApp/SMS যাবে না — staff-কে নিজে ফোন করতে হবে। Gateway সেটআপ শেষ হলে এই warning নিজে থেকেই সরে যাবে।
   </div>
   <?php endif; ?>
   <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-x-auto">
@@ -47,7 +65,7 @@ $labels = ['new'=>'🆕 নতুন','contacted'=>'📞 যোগাযোগ �
           <td class="p-3 text-center"><?= (int)$c['delivery_attempt'] ?></td>
           <td class="p-3 text-center">৳<?= number_format((float)$c['cod_amount']) ?></td>
           <td class="p-3"><?= $labels[$c['case_status']] ?? htmlspecialchars((string)$c['case_status']) ?></td>
-          <td class="p-3"><?= !empty($c['customer_notified_at']) ? '📩 '.htmlspecialchars((string)$c['customer_notified_at']).'<br><span class="text-slate-400">'.htmlspecialchars((string)($c['notify_status'] ?? '')).'</span>' : '<span class="text-rose-600 font-bold">⏳ পাঠানো হয়নি</span>' ?></td>
+          <td class="p-3"><?= !empty($c['customer_notified_at']) ? '📩 '.htmlspecialchars((string)$c['customer_notified_at']).'<br><span class="text-slate-400">'.htmlspecialchars($notifyLabels($c['notify_status'] ?? null)).'</span>' : '<span class="text-rose-600 font-bold">⏳ পাঠানো হয়নি</span>' ?></td>
           <td class="p-3"><select onchange="updateCase(<?= (int)$c['id'] ?>, this.value)" class="border rounded-lg px-2 py-1">
             <?php foreach ($labels as $k=>$v): ?><option value="<?= $k ?>" <?= $k===$c['case_status']?'selected':'' ?>><?= $v ?></option><?php endforeach; ?>
           </select></td>

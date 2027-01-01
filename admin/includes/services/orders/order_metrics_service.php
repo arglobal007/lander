@@ -5,6 +5,12 @@ declare(strict_types=1);
 /**
  * Order Metrics Service
  * Aggregates dashboard KPI counts across multiple status criteria, Dhaka timezone, and scopes.
+ * Canonical status sets (shared with dashboard/logistics/P&L): pending=new/pending,
+ * processing=processing/confirmed, in-transit=courier/shipped/assigned_for_delivery/
+ * in_transit/delivering, delivered=delivered/delivery/complete/completed/partial_delivered,
+ * returned=returned/return/return_received/return_in_transit, cancelled=canceled/cancelled/cancel.
+ * All counts are all-time except todays_new (pending/new created today, Dhaka) and
+ * cancelled_today (cancelled, created today, Dhaka). Test/duplicate/deleted excluded.
  *
  * @package Khajurabazar
  * @version 3.119.0
@@ -39,20 +45,20 @@ if (!function_exists('lander_orders_fetch_metrics')) {
         $metricsParams['metric_cancel_today_end'] = $metricTodayEnd;
 
         $todaysNewExpr = "COUNT(DISTINCT CASE WHEN LOWER(o.status) IN ('pending', 'new') AND o.order_date >= :metric_today_start AND o.order_date <= :metric_today_end THEN o.id END)";
-        $cancelledTodayExpr = "COUNT(DISTINCT CASE WHEN LOWER(o.status) IN ('canceled', 'cancelled') AND o.order_date >= :metric_cancel_today_start AND o.order_date <= :metric_cancel_today_end THEN o.id END)";
+        $cancelledTodayExpr = "COUNT(DISTINCT CASE WHEN LOWER(o.status) IN ('canceled', 'cancelled', 'cancel') AND o.order_date >= :metric_cancel_today_start AND o.order_date <= :metric_cancel_today_end THEN o.id END)";
 
         $sql = <<<SQL
 SELECT
     COUNT(DISTINCT o.id) AS all_orders,
     {$todaysNewExpr} AS todays_new,
     COUNT(DISTINCT CASE WHEN LOWER(o.status) IN ('pending', 'new') THEN o.id END) AS pending,
-    COUNT(DISTINCT CASE WHEN LOWER(o.status) = 'processing' THEN o.id END) AS processing,
+    COUNT(DISTINCT CASE WHEN LOWER(o.status) IN ('processing', 'confirmed') THEN o.id END) AS processing,
     COUNT(DISTINCT CASE WHEN LOWER(o.status) IN ('on_hold', 'hold') THEN o.id END) AS on_hold,
-    COUNT(DISTINCT CASE WHEN LOWER(o.status) IN ('courier', 'shipped', 'assigned_for_delivery', 'in_transit') THEN o.id END) AS shipped,
-    COUNT(DISTINCT CASE WHEN LOWER(o.status) IN ('delivered', 'delivery') THEN o.id END) AS delivered,
+    COUNT(DISTINCT CASE WHEN LOWER(o.status) IN ('courier', 'shipped', 'assigned_for_delivery', 'in_transit', 'delivering') THEN o.id END) AS shipped,
+    COUNT(DISTINCT CASE WHEN LOWER(o.status) IN ('delivered', 'delivery', 'complete', 'completed', 'partial_delivered') THEN o.id END) AS delivered,
     {$cancelledTodayExpr} AS cancelled_today,
-    COUNT(DISTINCT CASE WHEN LOWER(o.status) = 'canceled' THEN o.id END) AS cancelled,
-    COUNT(DISTINCT CASE WHEN LOWER(o.status) = 'returned' THEN o.id END) AS returned
+    COUNT(DISTINCT CASE WHEN LOWER(o.status) IN ('canceled', 'cancelled', 'cancel') THEN o.id END) AS cancelled,
+    COUNT(DISTINCT CASE WHEN LOWER(o.status) IN ('returned', 'return', 'return_received', 'return_in_transit') THEN o.id END) AS returned
 FROM orders AS o
 LEFT JOIN landing_pages AS lp ON lp.id = o.source_landing_page_id
 LEFT JOIN landing_pages AS lp_fallback ON ((o.source_landing_page_id IS NULL OR o.source_landing_page_id = 0) AND lp_fallback.filename = o.source_filename AND lp_fallback.tenant_id = o.tenant_id)

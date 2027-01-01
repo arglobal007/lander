@@ -61,8 +61,12 @@ if (!isset($recentOrders) || !is_array($recentOrders) || empty($recentOrders)) {
             };
 
             $statusLabel = match($oStat) {
-                'new', 'pending' => 'নিউ অর্ডার', 'processing' => 'প্রসেসিং', 'shipped', 'courier' => 'শিপড',
-                'delivered' => 'ডেলিভার্ড', 'cancelled', 'canceled' => 'বাতিল', 'hold' => 'হোল্ড', default => strtoupper($oStat)
+                'new', 'pending' => 'নিউ অর্ডার', 'processing', 'confirmed' => 'প্রসেসিং / কনফার্ম',
+                'shipped', 'courier', 'assigned_for_delivery', 'in_transit', 'delivering' => 'পথে আছে',
+                'delivered', 'delivery', 'complete', 'completed', 'partial_delivered' => 'ডেলিভার্ড',
+                'cancelled', 'canceled', 'cancel' => 'বাতিল', 'hold', 'on_hold' => 'অন হোল্ড (কল হোল্ড)',
+                'returned', 'return', 'return_received', 'return_in_transit' => 'রিটার্ন',
+                default => 'অন্যান্য স্ট্যাটাস'
             };
 
             $provBadge = match($provider) {
@@ -73,7 +77,7 @@ if (!isset($recentOrders) || !is_array($recentOrders) || empty($recentOrders)) {
             $cStatLabel = match($cStat) {
                 'in_transit', 'transit' => 'পথে আছে (In Transit)', 'delivered' => 'ডেলিভার্ড (Delivered)',
                 'cancelled', 'canceled' => 'বাতিল (Canceled)', 'returned', 'return_received' => 'রিটার্ন (Returned)',
-                'in_review', 'pending' => 'পিকআপ রিকোয়েস্ট', default => $cStat ? ucfirst($cStat) : 'প্রসেসিং'
+                'in_review', 'pending' => 'পিকআপ রিকোয়েস্ট', 'on_hold', 'hold', 'delivery_on_hold' => 'অন হোল্ড', 'not_configured' => 'সেটআপ করা নেই', default => $cStat ? 'কুরিয়ার স্ট্যাটাস আপডেট হচ্ছে' : 'প্রসেসিং'
             };
 
             $searchStr = strtolower($orderCode . ' ' . $customerName . ' ' . $cleanPhone . ' ' . $district . ' ' . $cid . ' ' . (string)($order['employee_name'] ?? ''));

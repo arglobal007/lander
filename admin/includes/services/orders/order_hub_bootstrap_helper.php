@@ -75,15 +75,15 @@ class OrderHubBootstrapHelper
 
         $sql = "SELECT 
             COUNT(DISTINCT id) as all_orders,
-            COUNT(DISTINCT CASE WHEN order_date >= {$qTodayStart} AND order_date <= {$qTodayEnd} THEN id END) as todays_new,
+            COUNT(DISTINCT CASE WHEN LOWER(status) IN ('pending', 'new') AND order_date >= {$qTodayStart} AND order_date <= {$qTodayEnd} THEN id END) as todays_new,
             COUNT(DISTINCT CASE WHEN LOWER(status) IN ('pending', 'new') THEN id END) as pending,
             COUNT(DISTINCT CASE WHEN LOWER(status) IN ('pending', 'new') THEN id END) as new,
-            COUNT(DISTINCT CASE WHEN LOWER(status) = 'processing' THEN id END) as processing,
+            COUNT(DISTINCT CASE WHEN LOWER(status) IN ('processing', 'confirmed') THEN id END) as processing,
             COUNT(DISTINCT CASE WHEN LOWER(status) IN ('on_hold', 'hold') THEN id END) as on_hold,
-            COUNT(DISTINCT CASE WHEN LOWER(status) IN ('courier', 'shipped', 'assigned_for_delivery', 'in_transit') THEN id END) as shipped,
-            COUNT(DISTINCT CASE WHEN LOWER(status) IN ('delivered', 'delivery') THEN id END) as delivered,
-            COUNT(DISTINCT CASE WHEN LOWER(status) IN ('canceled', 'cancelled') AND order_date >= {$qTodayStart} AND order_date <= {$qTodayEnd} THEN id END) as cancelled_today,
-            COUNT(DISTINCT CASE WHEN LOWER(status) IN ('returned', 'return', 'return_received') THEN id END) as returned
+            COUNT(DISTINCT CASE WHEN LOWER(status) IN ('courier', 'shipped', 'assigned_for_delivery', 'in_transit', 'delivering') THEN id END) as shipped,
+            COUNT(DISTINCT CASE WHEN LOWER(status) IN ('delivered', 'delivery', 'complete', 'completed', 'partial_delivered') THEN id END) as delivered,
+            COUNT(DISTINCT CASE WHEN LOWER(status) IN ('canceled', 'cancelled', 'cancel') AND order_date >= {$qTodayStart} AND order_date <= {$qTodayEnd} THEN id END) as cancelled_today,
+            COUNT(DISTINCT CASE WHEN LOWER(status) IN ('returned', 'return', 'return_received', 'return_in_transit') THEN id END) as returned
         FROM orders
         WHERE {$tenantWhere} AND (deleted_at IS NULL) AND (is_duplicate = 0 OR is_duplicate IS NULL) AND {$notTestCond} {$scopeWhere}";
 

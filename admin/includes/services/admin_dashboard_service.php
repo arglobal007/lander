@@ -152,7 +152,7 @@ class AdminDashboardService
         // at the start of customer_name); real names merely containing "test"
         // (e.g. "Testina", "Latest") are NOT excluded.
         $notTestCond = "NOT (COALESCE(customer_name,'') REGEXP '(?i)^[[:space:]]*TEST([[:space:]]*\$|[[:space:]]+ORDER([[:space:]]|[-:(]|\$)|[[:space:]]*[-:][[:space:]]*CANCEL)')";
-        $stmtTot = $pdo->prepare("SELECT COUNT(*) as orders, COALESCE(SUM(total_amount), 0) as rev, SUM(CASE WHEN LOWER(status) IN ('pending', 'new') THEN 1 ELSE 0 END) as pending, SUM(CASE WHEN LOWER(status) = 'delivered' THEN 1 ELSE 0 END) as delivered, SUM(CASE WHEN LOWER(status) IN ('cancelled', 'canceled') THEN 1 ELSE 0 END) as canceled FROM orders WHERE tenant_id = ? AND deleted_at IS NULL AND {$dupCond} AND {$notTestCond} {$extraWhere}");
+        $stmtTot = $pdo->prepare("SELECT COUNT(*) as orders, COALESCE(SUM(total_amount), 0) as rev, SUM(CASE WHEN LOWER(status) IN ('pending', 'new') THEN 1 ELSE 0 END) as pending, SUM(CASE WHEN LOWER(status) IN ('delivered', 'delivery', 'complete', 'completed', 'partial_delivered') THEN 1 ELSE 0 END) as delivered, SUM(CASE WHEN LOWER(status) IN ('canceled', 'cancelled', 'cancel') THEN 1 ELSE 0 END) as canceled FROM orders WHERE tenant_id = ? AND deleted_at IS NULL AND {$dupCond} AND {$notTestCond} {$extraWhere}");
         $stmtTot->execute([$tenantId]);
         $tot = $stmtTot->fetch(PDO::FETCH_ASSOC) ?: [];
 
@@ -172,8 +172,8 @@ class AdminDashboardService
         $yestEnd    = (clone $dhaka)->modify('-1 day')->setTime(23, 59, 59)->setTimezone($utcTz)->format('Y-m-d H:i:s');
         $weekStart  = (clone $dhaka)->modify('-6 days')->setTime(0, 0, 0)->setTimezone($utcTz)->format('Y-m-d H:i:s');
 
-        $fetchWindow = function(string $start, string $end) use ($pdo, $tenantId, $extraWhere, $notTestCond): array {
-            $stmt = $pdo->prepare("SELECT COUNT(*) as orders, COALESCE(SUM(total_amount), 0) as rev, SUM(CASE WHEN LOWER(status) IN ('pending', 'new') THEN 1 ELSE 0 END) as pending, SUM(CASE WHEN LOWER(status) = 'delivered' THEN 1 ELSE 0 END) as delivered, SUM(CASE WHEN LOWER(status) IN ('cancelled', 'canceled') THEN 1 ELSE 0 END) as canceled FROM orders WHERE tenant_id = ? AND deleted_at IS NULL AND order_date >= ? AND order_date <= ? AND {$notTestCond} {$extraWhere}");
+        $fetchWindow = function(string $start, string $end) use ($pdo, $tenantId, $extraWhere, $notTestCond, $dupCond): array {
+            $stmt = $pdo->prepare("SELECT COUNT(*) as orders, COALESCE(SUM(total_amount), 0) as rev, SUM(CASE WHEN LOWER(status) IN ('pending', 'new') THEN 1 ELSE 0 END) as pending, SUM(CASE WHEN LOWER(status) IN ('delivered', 'delivery', 'complete', 'completed', 'partial_delivered') THEN 1 ELSE 0 END) as delivered, SUM(CASE WHEN LOWER(status) IN ('canceled', 'cancelled', 'cancel') THEN 1 ELSE 0 END) as canceled FROM orders WHERE tenant_id = ? AND deleted_at IS NULL AND {$dupCond} AND order_date >= ? AND order_date <= ? AND {$notTestCond} {$extraWhere}");
             $stmt->execute([$tenantId, $start, $end]);
             return $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
         };
@@ -246,10 +246,10 @@ class AdminDashboardService
         // 6. Structured Card Metrics
         $cardMetrics = [
             'revenue' => ['label' => 'মোট রেভিনিউ (Revenue)', 'total' => self::formatBdt($totalRevenue), 'today' => $todayRevenue, 'yesterday' => $yesterdayRevenue, 'icon' => 'fa-sack-dollar', 'color' => 'emerald'],
-            'orders' => ['label' => 'মোট অর্ডার (Orders)', 'total' => number_format($totalOrders), 'today' => $todayOrders, 'yesterday' => $yesterdayOrders, 'icon' => 'fa-cart-shopping', 'color' => 'indigo'],
-            'pending' => ['label' => 'নিউ অর্ডার (New Order)', 'total' => number_format($pendingOrders), 'today' => $pendingToday, 'yesterday' => $pendingYesterday, 'icon' => 'fa-hourglass-half', 'color' => 'amber'],
-            'delivered' => ['label' => 'ডেলিভার্ড অর্ডার (Delivered)', 'total' => number_format($deliveredOrders), 'today' => $deliveredToday, 'yesterday' => $deliveredYesterday, 'icon' => 'fa-truck-fast', 'color' => 'blue'],
-            'canceled' => ['label' => 'বাতিল অর্ডার (Canceled)', 'total' => number_format($canceledOrders), 'today' => $canceledToday, 'yesterday' => $canceledYesterday, 'icon' => 'fa-ban', 'color' => 'rose'],
+            'orders' => ['label' => 'মোট অর্ডার — সব সময়ের (Orders)', 'total' => number_format($totalOrders), 'today' => $todayOrders, 'yesterday' => $yesterdayOrders, 'icon' => 'fa-cart-shopping', 'color' => 'indigo'],
+            'pending' => ['label' => 'নিউ অর্ডার — বর্তমানে অপেক্ষমান (New Order)', 'total' => number_format($pendingOrders), 'today' => $pendingToday, 'yesterday' => $pendingYesterday, 'icon' => 'fa-hourglass-half', 'color' => 'amber'],
+            'delivered' => ['label' => 'ডেলিভার্ড অর্ডার — সব সময়ের মোট (Delivered)', 'total' => number_format($deliveredOrders), 'today' => $deliveredToday, 'yesterday' => $deliveredYesterday, 'icon' => 'fa-truck-fast', 'color' => 'blue'],
+            'canceled' => ['label' => 'বাতিল অর্ডার — সব সময়ের মোট (Canceled)', 'total' => number_format($canceledOrders), 'today' => $canceledToday, 'yesterday' => $canceledYesterday, 'icon' => 'fa-ban', 'color' => 'rose'],
             'landing_pages' => ['label' => 'ল্যান্ডিং পেজ (Funnels)', 'total' => number_format($landingCount), 'today' => $landingCount, 'yesterday' => $landingCount, 'icon' => 'fa-file-lines', 'color' => 'orange'],
         ];
 

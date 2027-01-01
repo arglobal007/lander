@@ -60,13 +60,13 @@ class CourierHubQueryService
 
                 $sql = "SELECT SUM(CASE WHEN LOWER(status) IN ('processing','confirmed') THEN 1 ELSE 0 END) AS ready_count,
                             SUM(CASE WHEN LOWER(status) IN ('processing','confirmed') THEN total_amount ELSE 0 END) AS ready_cod,
-                            SUM(CASE WHEN LOWER(status) IN ('courier','shipped','assigned_for_delivery') THEN 1 ELSE 0 END) AS transit_count,
-                            SUM(CASE WHEN LOWER(status) IN ('courier','shipped','assigned_for_delivery') THEN total_amount ELSE 0 END) AS transit_cod,
-                            SUM(CASE WHEN LOWER(status) = 'delivered' THEN 1 ELSE 0 END) AS delivered_count,
-                            SUM(CASE WHEN LOWER(status) = 'delivered' AND total_amount < 100000 THEN total_amount ELSE 0 END) AS delivered_cod,
-                            SUM(CASE WHEN LOWER(status) IN ('returned','return_received') THEN 1 ELSE 0 END) AS returned_count,
-                            SUM(CASE WHEN LOWER(status) IN ('returned','return_received') AND total_amount < 100000 THEN total_amount ELSE 0 END) AS returned_cod,
-                            SUM(CASE WHEN LOWER(status) IN ('delivered','returned') THEN COALESCE(courier_fee, 0) ELSE 0 END) AS total_fees,
+                            SUM(CASE WHEN LOWER(status) IN ('courier', 'shipped', 'assigned_for_delivery', 'in_transit', 'delivering') THEN 1 ELSE 0 END) AS transit_count,
+                            SUM(CASE WHEN LOWER(status) IN ('courier', 'shipped', 'assigned_for_delivery', 'in_transit', 'delivering') THEN total_amount ELSE 0 END) AS transit_cod,
+                            SUM(CASE WHEN LOWER(status) IN ('delivered', 'delivery', 'complete', 'completed', 'partial_delivered') THEN 1 ELSE 0 END) AS delivered_count,
+                            SUM(CASE WHEN LOWER(status) IN ('delivered', 'delivery', 'complete', 'completed', 'partial_delivered') AND total_amount < 100000 THEN total_amount ELSE 0 END) AS delivered_cod,
+                            SUM(CASE WHEN LOWER(status) IN ('returned', 'return', 'return_received', 'return_in_transit') THEN 1 ELSE 0 END) AS returned_count,
+                            SUM(CASE WHEN LOWER(status) IN ('returned', 'return', 'return_received', 'return_in_transit') AND total_amount < 100000 THEN total_amount ELSE 0 END) AS returned_cod,
+                            SUM(CASE WHEN LOWER(status) IN ('delivered','delivery','complete','completed','partial_delivered','returned','return','return_received','return_in_transit') THEN COALESCE(courier_fee, 0) ELSE 0 END) AS total_fees,
                             SUM(CASE WHEN label_printed_at IS NOT NULL AND (consignment_id IS NOT NULL AND consignment_id != '') THEN 1 ELSE 0 END) AS printed_count,
                             SUM(CASE WHEN LOWER(COALESCE(courier_provider,'')) = 'steadfast' THEN 1 ELSE 0 END) AS steadfast_count,
                             SUM(CASE WHEN LOWER(COALESCE(courier_provider,'')) = 'pathao' THEN 1 ELSE 0 END) AS pathao_count,
@@ -75,7 +75,7 @@ class CourierHubQueryService
                             SUM(CASE WHEN LOWER(status) IN ('processing','confirmed') AND order_date < DATE_SUB(NOW(), INTERVAL 72 HOUR) THEN 1 ELSE 0 END) AS backlog_count,
                             SUM(CASE WHEN LOWER(status) IN ('processing','confirmed') AND DATE(CONVERT_TZ(order_date, '+00:00', '+06:00')) = DATE(CONVERT_TZ(NOW(), '+00:00', '+06:00')) THEN 1 ELSE 0 END) AS today_count,
                             SUM(CASE WHEN LOWER(status) IN ('processing','confirmed') AND (shipping_address LIKE '%ঢাকা%' OR shipping_address LIKE '%dhaka%') THEN 1 ELSE 0 END) AS dhaka_count
-                        FROM orders WHERE deleted_at IS NULL" . $tenantClause . $partnerClause . $dateClause;
+                        FROM orders WHERE deleted_at IS NULL AND (is_duplicate = 0 OR is_duplicate IS NULL) AND NOT (COALESCE(customer_name,'') REGEXP '(?i)^[[:space:]]*TEST([[:space:]]*\$|[[:space:]]+ORDER([[:space:]]|[-:(]|\$)|[[:space:]]*[-:][[:space:]]*CANCEL)')" . $tenantClause . $partnerClause . $dateClause;
                 $row = $pdo->query($sql)->fetch(PDO::FETCH_ASSOC) ?: [];
                 foreach (['ready_count', 'transit_count', 'delivered_count', 'returned_count', 'printed_count', 'steadfast_count', 'pathao_count', 'new_count', 'fresh_count', 'backlog_count', 'dhaka_count', 'today_count'] as $k) {
                     $summary[$k] = (int)($row[$k] ?? 0);
@@ -127,9 +127,9 @@ class CourierHubQueryService
                     : ($statusFilter === 'all'
                         ? "LOWER(o.status) IN ('processing', 'confirmed', 'pending', 'new')"
                         : "LOWER(o.status) IN ('processing', 'confirmed')")),
-            'in_transit'     => "LOWER(o.status) IN ('courier', 'shipped', 'assigned_for_delivery')",
-            'delivered'      => "LOWER(o.status) = 'delivered'",
-            'returned'       => "LOWER(o.status) IN ('returned', 'canceled', 'cancelled', 'return_received')"
+            'in_transit'     => "LOWER(o.status) IN ('courier', 'shipped', 'assigned_for_delivery', 'in_transit', 'delivering')",
+            'delivered'      => "LOWER(o.status) IN ('delivered', 'delivery', 'complete', 'completed', 'partial_delivered')",
+            'returned'       => "LOWER(o.status) IN ('returned', 'return', 'return_received', 'return_in_transit', 'canceled', 'cancelled', 'cancel')"
         ];
         $where[] = $tabMap[$tab] ?? "LOWER(o.status) IN ('processing', 'confirmed', 'pending', 'courier', 'shipped', 'delivered', 'returned')";
 

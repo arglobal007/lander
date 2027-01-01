@@ -32,6 +32,7 @@ declare(strict_types=1);
 
 <!-- KPI CARDS SECTION (Interactive Click-to-Filter) -->
 <script>window.filterOrdersByKpi = window.filterOrdersByKpi || function(){};</script>
+<p class="text-[11px] font-bold text-slate-500 mb-2">ℹ️ KPI কার্ডের সংখ্যা <strong>সব সময়ের মোট</strong> (শুধু “Today's New” ও “Canceled Today” আজকের) — উপরের তারিখ ফিল্টার নিচের টেবিল ও এমপ্লয়ি ব্রেকডাউনের জন্য। টেস্ট/ডুপ্লিকেট/ডিলিট করা অর্ডার বাদ।</p>
 <section id="adminKpiGrid" class="hidden md:grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 2xl:grid-cols-9 gap-2.5 sm:gap-3 mb-6">
     
     <!-- 0. All Orders -->
@@ -45,7 +46,7 @@ declare(strict_types=1);
                 <i class="fas fa-boxes-stacked"></i>
             </div>
         </div>
-        <p class="text-[10px] text-slate-400 mt-2" data-i18n="kpi_all_sub"><?= lander_t('kpi_all_sub', 'All orders', 'সব অর্ডার') ?></p>
+        <p class="text-[10px] text-slate-400 mt-2" data-i18n="kpi_all_sub"><?= lander_t('kpi_all_sub', 'All orders (all time)', 'সব অর্ডার (সব সময়ের মোট)') ?></p>
     </div>
 
     <!-- 1. Today's New -->
@@ -59,7 +60,7 @@ declare(strict_types=1);
                 <i class="fas fa-cart-plus"></i>
             </div>
         </div>
-        <p class="text-[10px] text-blue-400 mt-2" data-i18n="kpi_today_sub"><?= lander_t('kpi_today_sub', "Today's orders", 'আজকের অর্ডার') ?></p>
+        <p class="text-[10px] text-blue-400 mt-2" data-i18n="kpi_today_sub"><?= lander_t('kpi_today_sub', "New today, still pending", 'আজকের নিউ (এখনো পেন্ডিং)') ?></p>
     </div>
 
     <!-- 2. New Orders (Untouched) -->
@@ -73,7 +74,7 @@ declare(strict_types=1);
                 <i class="fas fa-clock"></i>
             </div>
         </div>
-        <p class="text-[10px] text-orange-400 mt-2" data-i18n="kpi_pending_sub"><?= lander_t('kpi_pending_sub', 'Untouched / New', 'কল করা বাকি / নিউ') ?></p>
+        <p class="text-[10px] text-orange-400 mt-2" data-i18n="kpi_pending_sub"><?= lander_t('kpi_pending_sub', 'Untouched / New (all time)', 'কল করা বাকি / নিউ (সব সময়ের)') ?></p>
     </div>
 
     <!-- 3. Confirmed / Processing -->
@@ -87,7 +88,7 @@ declare(strict_types=1);
                 <i class="fas fa-rotate"></i>
             </div>
         </div>
-        <p class="text-[10px] text-indigo-400 mt-2" data-i18n="kpi_processing_sub"><?= lander_t('kpi_processing_sub', 'Confirmed / Packing', 'কনফার্ম / প্যাকিং') ?></p>
+        <p class="text-[10px] text-indigo-400 mt-2" data-i18n="kpi_processing_sub"><?= lander_t('kpi_processing_sub', 'Confirmed / Packing (all time)', 'কনফার্ম / প্যাকিং (সব সময়ের)') ?></p>
     </div>
 
     <!-- 4. On Hold / Call Hold -->
@@ -101,7 +102,7 @@ declare(strict_types=1);
                 <i class="fas fa-phone-slash"></i>
             </div>
         </div>
-        <p class="text-[10px] text-amber-500 mt-2" data-i18n="kpi_on_hold_sub"><?= lander_t('kpi_on_hold_sub', 'Call on hold', 'কল হোল্ডে রাখা') ?></p>
+        <p class="text-[10px] text-amber-500 mt-2" data-i18n="kpi_on_hold_sub"><?= lander_t('kpi_on_hold_sub', 'Call on hold (all time)', 'কল হোল্ডে রাখা (সব সময়ের)') ?></p>
     </div>
 
     <!-- 5. Shipped / In-Transit -->
@@ -115,7 +116,7 @@ declare(strict_types=1);
                 <i class="fas fa-truck-fast"></i>
             </div>
         </div>
-        <p class="text-[10px] text-purple-400 mt-2" data-i18n="kpi_shipped_sub"><?= lander_t('kpi_shipped_sub', 'In courier', 'কুরিয়ারে পাঠানো') ?></p>
+        <p class="text-[10px] text-purple-400 mt-2" data-i18n="kpi_shipped_sub"><?= lander_t('kpi_shipped_sub', 'In courier (all time)', 'কুরিয়ারে পাঠানো (সব সময়ের)') ?></p>
     </div>
 
     <!-- 6. Delivered -->
@@ -129,7 +130,7 @@ declare(strict_types=1);
                 <i class="fas fa-check-circle"></i>
             </div>
         </div>
-        <p class="text-[10px] text-emerald-500 mt-2" data-i18n="kpi_delivered_sub"><?= lander_t('kpi_delivered_sub', 'Delivered', 'সফল ডেলিভারি') ?></p>
+        <p class="text-[10px] text-emerald-500 mt-2" data-i18n="kpi_delivered_sub"><?= lander_t('kpi_delivered_sub', 'Delivered (all time)', 'সফল ডেলিভারি (সব সময়ের মোট)') ?></p>
     </div>
 
     <!-- 7. Canceled Today -->
@@ -157,7 +158,7 @@ declare(strict_types=1);
                 <i class="fas fa-undo"></i>
             </div>
         </div>
-        <p class="text-[10px] text-slate-400 mt-2" data-i18n="kpi_returned_sub"><?= lander_t('kpi_returned_sub', 'Courier returned', 'কুরিয়ার রিটার্ন') ?></p>
+        <p class="text-[10px] text-slate-400 mt-2" data-i18n="kpi_returned_sub"><?= lander_t('kpi_returned_sub', 'Courier returned (all time)', 'কুরিয়ার রিটার্ন (সব সময়ের মোট)') ?></p>
     </div>
 
 </section>

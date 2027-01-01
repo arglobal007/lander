@@ -132,7 +132,7 @@ function initAdminProducts() {
 
         const matches = (el) => {
             const okQ = !q || el.textContent.toLowerCase().includes(q);
-            const okCat = !catId || (el.dataset.categoryId || '') === catId;
+            const okCat = !catId || (catId === '__unassigned' ? !(el.dataset.categoryId || '') : (el.dataset.categoryId || '') === catId);
             const okSt = !st || (el.dataset.status || '') === st;
             return okQ && okCat && okSt;
         };

@@ -17,7 +17,6 @@ if (!$tenantRow) {
 $masterRoot = function_exists('baby_katha_master_domain') ? baby_katha_master_domain($pdo) : 'bebshabd.com';
 $subUrl = htmlspecialchars((string)($tenantRow['subdomain'] ?? '')) . '.' . htmlspecialchars($masterRoot);
 $currCustom = trim((string)($tenantRow['custom_domain'] ?? ''));
-$serverIpHint = (string)($_SERVER['SERVER_ADDR'] ?? gethostbyname('bebshabd.com'));
 ?>
 <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 sm:p-6 space-y-4">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
@@ -40,7 +39,7 @@ $serverIpHint = (string)($_SERVER['SERVER_ADDR'] ?? gethostbyname('bebshabd.com'
         </div>
         <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200">
             <span class="text-[11px] font-bold text-amber-800 block">DNS টার্গেট (CNAME / A)</span>
-            <span class="font-mono font-bold text-amber-950 mt-0.5 block">CNAME: bebshabd.com &bull; A: <?= htmlspecialchars($serverIpHint) ?></span>
+            <span class="font-mono font-bold text-amber-950 mt-0.5 block">CNAME: bebshabd.com</span><span class="text-[11px] text-amber-800 block mt-0.5">ডোমেইনের DNS-এ শুধু এই CNAME রেকর্ডটা বসালেই হবে</span>
         </div>
     </div>
 

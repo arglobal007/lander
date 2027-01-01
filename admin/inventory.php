@@ -140,7 +140,7 @@ require_once __DIR__ . '/includes/header.php';
                                 </td>
                                 <td class="py-3 px-3 text-center">
                                     <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-black border <?= $p['tier_badge'] ?>">
-                                        <?= $p['stock'] ?> পিস
+                                        <?= (int)$p['stock'] >= 9999 ? 'আনলিমিটেড (∞)' : ((int)$p['stock'] . ' পিস') ?>
                                     </span>
                                 </td>
                                 <td class="py-3 px-3 text-center font-bold text-slate-700"><?= $p['sold_30'] ?> টি</td>

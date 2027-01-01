@@ -26,20 +26,43 @@ const VoiceOrdersManager = {
             document.getElementById('kpiConversionRate').textContent = (m.conversion_rate || 0) + '%';
         } catch (err) {
             console.error('[VoiceOrdersManager] fetchMetrics failed:', err);
+            const el = document.getElementById('kpiTotalVoice');
+            if (el) el.textContent = '—';
         }
+    },
+
+    renderLoadError(message) {
+        // Never leave the desk stuck on "লোড হচ্ছে..." — show what happened
+        // and a retry button instead.
+        const html = '<div class="p-6 text-center text-rose-600 text-xs font-bold">⚠️ ' + this.escape(message || 'ভয়েস অর্ডার লোড করা যায়নি।')
+            + '<br><button type="button" onclick="VoiceOrdersManager.refreshAll()" class="mt-2 px-3 py-1.5 bg-orange-600 text-white rounded-xl text-xs font-bold">আবার চেষ্টা করুন</button></div>';
+        const tbody = document.getElementById('voiceTableBody');
+        const mob = document.getElementById('voiceMobileCards');
+        if (tbody) tbody.innerHTML = '<tr><td colspan="6">' + html + '</td></tr>';
+        if (mob) mob.innerHTML = html;
+        const badge = document.getElementById('voiceCountBadge');
+        if (badge) badge.textContent = 'লোড ব্যর্থ';
     },
 
     async fetchVoiceOrders() {
         const search = document.getElementById('searchVoiceInput')?.value.trim() || '';
+        const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timer = ctrl ? setTimeout(() => ctrl.abort(), 15000) : null;
         try {
-            const res = await fetch(`api_voice_orders.php?action=get_voice_orders&status=${encodeURIComponent(this.activeStatus)}&search=${encodeURIComponent(search)}`);
-            const data = await res.json();
-            if (!data.success) return;
+            const res = await fetch(`api_voice_orders.php?action=get_voice_orders&status=${encodeURIComponent(this.activeStatus)}&search=${encodeURIComponent(search)}`, ctrl ? { signal: ctrl.signal } : undefined);
+            const data = await res.json().catch(() => null);
+            if (!res.ok || !data || !data.success) {
+                this.renderLoadError((data && data.message) ? data.message : 'সার্ভার থেকে ভয়েস অর্ডার আসেনি (HTTP ' + res.status + ')।');
+                return;
+            }
             this.voiceOrders = data.voice_orders || [];
             document.getElementById('voiceCountBadge').textContent = this.voiceOrders.length + ' টি অডিও';
             this.renderOrders(this.voiceOrders);
         } catch (err) {
             console.error('[VoiceOrdersManager] fetchVoiceOrders failed:', err);
+            this.renderLoadError(err && err.name === 'AbortError' ? 'লোড হতে বেশি সময় লাগছে — নেটওয়ার্ক/সার্ভার যাচাই করে আবার চেষ্টা করুন।' : 'নেটওয়ার্ক ত্রুটি — ভয়েস অর্ডার লোড করা যায়নি।');
+        } finally {
+            if (timer) clearTimeout(timer);
         }
     },
 
@@ -48,8 +71,8 @@ const VoiceOrdersManager = {
         const mob = document.getElementById('voiceMobileCards');
         if (!tbody && !mob) return;
         if (!list || list.length === 0) {
-            if (tbody) tbody.innerHTML = '<tr><td colspan="6" class="p-8 text-center text-slate-400">কোনো ভয়েস অর্ডার পাওয়া যায়নি।</td></tr>';
-            if (mob) mob.innerHTML = '<div class="p-6 text-center text-slate-400 text-xs">কোনো ভয়েস অর্ডার পাওয়া যায়নি।</div>';
+            if (tbody) tbody.innerHTML = '<tr><td colspan="6" class="p-8 text-center text-slate-400">🎙️ এখনো কোনো ভয়েস অর্ডার আসেনি। কাস্টমার ভয়েস নোট পাঠালে এখানে দেখা যাবে।</td></tr>';
+            if (mob) mob.innerHTML = '<div class="p-6 text-center text-slate-400 text-xs">🎙️ এখনো কোনো ভয়েস অর্ডার আসেনি। কাস্টমার ভয়েস নোট পাঠালে এখানে দেখা যাবে।</div>';
             return;
         }
         if (mob) {

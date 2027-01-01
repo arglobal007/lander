@@ -74,6 +74,7 @@ declare(strict_types=1);
             <div class="flex flex-wrap items-center gap-2">
                 <select id="productCategoryFilter" aria-label="ক্যাটাগরি ফিল্টার" class="text-xs font-bold text-slate-700 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 focus:outline-none focus:border-orange-500">
                     <option value="">সকল ক্যাটাগরি</option>
+                    <option value="__unassigned">ক্যাটাগরি নেই ⚠️</option>
                     <?php foreach ($categories as $cat): ?>
                         <option value="<?= (int)$cat['id'] ?>"><?= htmlspecialchars((string)$cat['name'], ENT_QUOTES, 'UTF-8') ?></option>
                     <?php endforeach; ?>
@@ -87,6 +88,15 @@ declare(strict_types=1);
                 <span id="productSearchCount" class="text-[11px] font-bold text-slate-500 whitespace-nowrap shrink-0 px-1">মোট <?= count($products) ?>টি প্রোডাক্ট</span>
             </div>
         </div>
+        <?php $catHealth = lander_category_health($products); if ($catHealth['unassigned'] > 0 || $catHealth['toys_non_toy'] > 0): ?>
+        <div class="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs font-bold text-amber-900">
+            📂 ক্যাটাগরি গোছানো বাকি:
+            <?php if ($catHealth['unassigned'] > 0): ?><?= (int)$catHealth['unassigned'] ?>টি প্রোডাক্টের ক্যাটাগরি নেই। <?php endif; ?>
+            <?php if ($catHealth['toys_non_toy'] > 0): ?><?= (int)$catHealth['toys_non_toy'] ?>টি non-toy প্রোডাক্ট “Toys” ক্যাটাগরিতে আছে। <?php endif; ?>
+            প্রতিটা প্রোডাক্টে এডিট বাটনে সঠিক ক্যাটাগরি বসান — নাম দেখে প্রস্তাবিত ক্যাটাগরি কার্ডে দেখানো হয়েছে।
+            <?php if ($catHealth['unlimited'] > 0): ?>(<?= (int)$catHealth['unlimited'] ?>টি প্রোডাক্টে আনলিমিটেড স্টক ∞)<?php endif; ?>
+        </div>
+        <?php endif; ?>
         <!-- 2. Dual-View: Mobile & Tablet Product Cards Container (block lg:hidden) -->
         <div id="productCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:hidden gap-3">
             <?php foreach ($products as $product):
@@ -103,9 +113,10 @@ declare(strict_types=1);
                 $prodSizesClean = trim(preg_replace('/\s*[\r\n]+\s*/', ', ', $prodSizesText));
                 $prodPriceFmt = lander_format_price((float)$product['price'], $currencyCode);
                 $prodStockQty = (int)$product['stock_quantity'];
-                $prodStockLabel = $prodStockQty > 0 ? "ইন-স্টক ({$prodStockQty} টি)" : "স্টক আউট";
+                $prodStockLabel = lander_stock_label($prodStockQty);
                 $prodStockClass = $prodStockQty > 0 ? "text-emerald-700 bg-emerald-50 border-emerald-200" : "text-rose-700 bg-rose-50 border-rose-200";
-                $prodCategory = $product['category_name'] ?? 'Unassigned';
+                $prodCategory = !empty($product['category_name']) ? $product['category_name'] : 'ক্যাটাগরি নেই ⚠️';
+                $prodSuggestedCat = lander_suggest_category_name((string)$product['name']);
                 $prodDesc = trim(strip_tags((string)($product['description'] ?? '')));
 
                 $copyLines = [
@@ -132,7 +143,7 @@ declare(strict_types=1);
                             <h3 class="font-bold text-xs text-slate-900 leading-snug line-clamp-2"><?php echo htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8'); ?></h3>
                             <div class="flex items-center gap-1.5 mt-1">
                                 <span class="font-mono text-[10px] text-slate-400 font-bold">SKU: <?php echo htmlspecialchars($product['sku'], ENT_QUOTES, 'UTF-8'); ?></span>
-                                <span class="text-[10px] px-1.5 py-0.2 rounded bg-slate-100 text-slate-600 font-semibold truncate max-w-[100px]"><?php echo htmlspecialchars($prodCategory, ENT_QUOTES, 'UTF-8'); ?></span>
+                                <span class="text-[10px] px-1.5 py-0.2 rounded bg-slate-100 text-slate-600 font-semibold truncate max-w-[100px]"><?php echo htmlspecialchars($prodCategory, ENT_QUOTES, 'UTF-8'); ?></span><?php if ($prodSuggestedCat && mb_strpos($prodCategory, $prodSuggestedCat) === false): ?><span class="text-[10px] px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 font-bold truncate max-w-[130px]" title="নাম দেখে প্রস্তাবিত ক্যাটাগরি">প্রস্তাব: <?= htmlspecialchars($prodSuggestedCat, ENT_QUOTES, 'UTF-8') ?></span><?php endif; ?>
                             </div>
                             <div class="flex items-center justify-between mt-2">
                                 <span class="text-sm font-black text-slate-900"><?php echo htmlspecialchars($prodPriceFmt, ENT_QUOTES, 'UTF-8'); ?></span>
@@ -223,9 +234,10 @@ declare(strict_types=1);
                         $prodSizesClean = trim(preg_replace('/\s*[\r\n]+\s*/', ', ', $prodSizesText));
                         $prodPriceFmt = lander_format_price((float)$product['price'], $currencyCode);
                         $prodStockQty = (int)$product['stock_quantity'];
-                        $prodStockLabel = $prodStockQty > 0 ? "ইন-স্টক ({$prodStockQty} টি)" : "স্টক আউট";
+                        $prodStockLabel = lander_stock_label($prodStockQty);
                         $prodStockClass = $prodStockQty > 0 ? "text-emerald-700 bg-emerald-50 border-emerald-200" : "text-rose-700 bg-rose-50 border-rose-200";
-                        $prodCategory = $product['category_name'] ?? 'Unassigned';
+                        $prodCategory = !empty($product['category_name']) ? $product['category_name'] : 'ক্যাটাগরি নেই ⚠️';
+                $prodSuggestedCat = lander_suggest_category_name((string)$product['name']);
                         $prodDesc = trim(strip_tags((string)($product['description'] ?? '')));
 
                         $copyLines = [
@@ -254,7 +266,7 @@ declare(strict_types=1);
                                 <div class="text-[10px] font-mono text-slate-400 font-semibold truncate" style="max-width: 145px;">SKU: <?php echo htmlspecialchars($product['sku'], ENT_QUOTES, 'UTF-8'); ?></div>
                             </td>
                             <td class="px-1.5 py-2.5 text-slate-700 font-medium">
-                                <span class="inline-block px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-semibold truncate" style="max-width: 85px;" title="<?php echo htmlspecialchars($prodCategory, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($prodCategory, ENT_QUOTES, 'UTF-8'); ?></span>
+                                <span class="inline-block px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-semibold truncate" style="max-width: 85px;" title="<?php echo htmlspecialchars($prodCategory, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($prodCategory, ENT_QUOTES, 'UTF-8'); ?></span><?php if ($prodSuggestedCat && mb_strpos($prodCategory, $prodSuggestedCat) === false): ?><span class="block text-[9px] font-bold text-amber-700 mt-0.5" title="নাম দেখে প্রস্তাবিত ক্যাটাগরি">প্রস্তাব: <?= htmlspecialchars($prodSuggestedCat, ENT_QUOTES, 'UTF-8') ?></span><?php endif; ?>
                             </td>
                             <td class="px-2 py-2.5 font-black text-slate-900 text-xs whitespace-nowrap">
                                 <?php echo htmlspecialchars($prodPriceFmt, ENT_QUOTES, 'UTF-8'); ?>

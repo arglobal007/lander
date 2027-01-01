@@ -24,7 +24,7 @@ $hub = $hubSummary ?? [
             </span>
             <div>
                 <h3 class="font-extrabold text-sm text-slate-800">কুরিয়ার ও লজিস্টিক্স পালস (Logistics Pulse)</h3>
-                <p class="text-[11px] text-slate-400">লাইভ কুরিয়ার পার্সেল ট্র্যাকিং ও COD সামারি</p>
+                <p class="text-[11px] text-slate-400">লাইভ কুরিয়ার পার্সেল ট্র্যাকিং ও COD সামারি — সব সময়ের মোট (টেস্ট/ডুপ্লিকেট বাদ)</p>
             </div>
         </div>
         <a href="courier_hub.php" class="text-xs font-bold text-blue-600 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-xl border border-blue-200/60 transition flex items-center gap-1 whitespace-nowrap shrink-0">

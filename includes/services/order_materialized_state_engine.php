@@ -38,7 +38,7 @@ final class OrderMaterializedStateEngine
         $s = strtolower(trim($status));
         return match ($s) {
             'pending', 'new' => 'pending',
-            'processing' => 'processing',
+            'processing', 'confirmed' => 'processing',
             'on_hold', 'hold' => 'on_hold',
             'courier', 'shipped', 'assigned_for_delivery', 'in_transit', 'delivering' => 'shipped',
             'delivered', 'delivery', 'partial_delivered' => 'delivered',
@@ -65,9 +65,9 @@ final class OrderMaterializedStateEngine
                 $decoded = json_decode($raw, true);
                 if (is_array($decoded) && isset($decoded['kpis'])) {
                     // Rebuild on date rollover, or when the KPI definition
-                    // changes (v2 = explicit test orders excluded) so a stale
+                    // changes (v3 = unified status sets + todays_new = pending/new today) so a stale
                     // cached file never keeps counting test orders.
-                    if (($decoded['date'] ?? '') !== $todayDhaka || (int)($decoded['kpi_version'] ?? 1) !== 2) {
+                    if (($decoded['date'] ?? '') !== $todayDhaka || (int)($decoded['kpi_version'] ?? 1) !== 3) {
                         return self::rebuildMaterializedState($pdo, $tenantId, $todayDhaka);
                     }
                     return $decoded['kpis'];
@@ -101,15 +101,15 @@ final class OrderMaterializedStateEngine
 
         $sql = "SELECT 
             COUNT(DISTINCT id) as all_orders,
-            COUNT(DISTINCT CASE WHEN order_date >= {$qTodayStart} AND order_date <= {$qTodayEnd} THEN id END) as todays_new,
+            COUNT(DISTINCT CASE WHEN LOWER(status) IN ('pending', 'new') AND order_date >= {$qTodayStart} AND order_date <= {$qTodayEnd} THEN id END) as todays_new,
             COUNT(DISTINCT CASE WHEN LOWER(status) IN ('pending', 'new') THEN id END) as pending,
             COUNT(DISTINCT CASE WHEN LOWER(status) IN ('pending', 'new') THEN id END) as new,
-            COUNT(DISTINCT CASE WHEN LOWER(status) = 'processing' THEN id END) as processing,
+            COUNT(DISTINCT CASE WHEN LOWER(status) IN ('processing', 'confirmed') THEN id END) as processing,
             COUNT(DISTINCT CASE WHEN LOWER(status) IN ('on_hold', 'hold') THEN id END) as on_hold,
-            COUNT(DISTINCT CASE WHEN LOWER(status) IN ('courier', 'shipped', 'assigned_for_delivery', 'in_transit') THEN id END) as shipped,
-            COUNT(DISTINCT CASE WHEN LOWER(status) IN ('delivered', 'delivery') THEN id END) as delivered,
-            COUNT(DISTINCT CASE WHEN LOWER(status) = 'canceled' AND order_date >= {$qTodayStart} AND order_date <= {$qTodayEnd} THEN id END) as cancelled_today,
-            COUNT(DISTINCT CASE WHEN LOWER(status) = 'returned' THEN id END) as returned
+            COUNT(DISTINCT CASE WHEN LOWER(status) IN ('courier', 'shipped', 'assigned_for_delivery', 'in_transit', 'delivering') THEN id END) as shipped,
+            COUNT(DISTINCT CASE WHEN LOWER(status) IN ('delivered', 'delivery', 'complete', 'completed', 'partial_delivered') THEN id END) as delivered,
+            COUNT(DISTINCT CASE WHEN LOWER(status) IN ('canceled', 'cancelled', 'cancel') AND order_date >= {$qTodayStart} AND order_date <= {$qTodayEnd} THEN id END) as cancelled_today,
+            COUNT(DISTINCT CASE WHEN LOWER(status) IN ('returned', 'return', 'return_received', 'return_in_transit') THEN id END) as returned
         FROM orders
         WHERE {$tenantWhere} AND (deleted_at IS NULL) AND (is_duplicate = 0 OR is_duplicate IS NULL) AND {$notTestCond}";
 
@@ -132,7 +132,7 @@ final class OrderMaterializedStateEngine
         $kpis = array_merge($defaultKpis, is_array($row) ? array_map(fn($v) => (int)($v ?? 0), $row) : []);
 
         $payload = [
-            'kpi_version' => 2,
+            'kpi_version' => 3,
             'tenant_id'  => $tenantId,
             'date'       => $todayDhaka,
             'updated_at' => time(),
@@ -161,7 +161,7 @@ final class OrderMaterializedStateEngine
         $statusKey = self::normalizeStatus($status ?: 'pending');
 
         $data['kpis']['all_orders'] = max(0, (int)($data['kpis']['all_orders'] ?? 0) + 1);
-        $data['kpis']['todays_new'] = max(0, (int)($data['kpis']['todays_new'] ?? 0) + 1);
+        if ($statusKey === 'pending') $data['kpis']['todays_new'] = max(0, (int)($data['kpis']['todays_new'] ?? 0) + 1);
         $data['kpis'][$statusKey] = max(0, (int)($data['kpis'][$statusKey] ?? 0) + 1);
         if ($statusKey === 'pending') {
             $data['kpis']['new'] = $data['kpis']['pending'];
@@ -243,12 +243,12 @@ final class OrderMaterializedStateEngine
             COUNT(DISTINCT id) as todays_new,
             COUNT(DISTINCT CASE WHEN LOWER(status) IN ('pending', 'new') THEN id END) as pending,
             COUNT(DISTINCT CASE WHEN LOWER(status) IN ('pending', 'new') THEN id END) as new,
-            COUNT(DISTINCT CASE WHEN LOWER(status) = 'processing' THEN id END) as processing,
+            COUNT(DISTINCT CASE WHEN LOWER(status) IN ('processing', 'confirmed') THEN id END) as processing,
             COUNT(DISTINCT CASE WHEN LOWER(status) IN ('on_hold', 'hold') THEN id END) as on_hold,
-            COUNT(DISTINCT CASE WHEN LOWER(status) IN ('courier', 'shipped', 'assigned_for_delivery', 'in_transit') THEN id END) as shipped,
-            COUNT(DISTINCT CASE WHEN LOWER(status) IN ('delivered', 'delivery') THEN id END) as delivered,
-            COUNT(DISTINCT CASE WHEN LOWER(status) = 'canceled' THEN id END) as cancelled_today,
-            COUNT(DISTINCT CASE WHEN LOWER(status) = 'returned' THEN id END) as returned
+            COUNT(DISTINCT CASE WHEN LOWER(status) IN ('courier', 'shipped', 'assigned_for_delivery', 'in_transit', 'delivering') THEN id END) as shipped,
+            COUNT(DISTINCT CASE WHEN LOWER(status) IN ('delivered', 'delivery', 'complete', 'completed', 'partial_delivered') THEN id END) as delivered,
+            COUNT(DISTINCT CASE WHEN LOWER(status) IN ('canceled', 'cancelled', 'cancel') THEN id END) as cancelled_today,
+            COUNT(DISTINCT CASE WHEN LOWER(status) IN ('returned', 'return', 'return_received', 'return_in_transit') THEN id END) as returned
         FROM orders
         WHERE {$tenantWhere} AND (order_date >= {$qStart} AND order_date <= {$qEnd})
           AND (deleted_at IS NULL) AND (is_duplicate = 0 OR is_duplicate IS NULL) AND {$notTestCond}";

@@ -52,8 +52,12 @@ $badgeClass = match($oStat) {
     default => 'bg-slate-100 text-slate-700 border-slate-200'
 };
 $statusLabel = match($oStat) {
-    'new', 'pending' => 'নিউ অর্ডার', 'processing' => 'প্রসেসিং', 'shipped', 'courier' => 'শিপড',
-    'delivered' => 'ডেলিভার্ড', 'cancelled', 'canceled' => 'বাতিল', 'hold' => 'হোল্ড', default => strtoupper($oStat)
+    'new', 'pending' => 'নিউ অর্ডার', 'processing', 'confirmed' => 'প্রসেসিং / কনফার্ম',
+    'shipped', 'courier', 'assigned_for_delivery', 'in_transit', 'delivering' => 'পথে আছে',
+    'delivered', 'delivery', 'complete', 'completed', 'partial_delivered' => 'ডেলিভার্ড',
+    'cancelled', 'canceled', 'cancel' => 'বাতিল', 'hold', 'on_hold' => 'অন হোল্ড (কল হোল্ড)',
+    'returned', 'return', 'return_received', 'return_in_transit' => 'রিটার্ন',
+    default => 'অন্যান্য স্ট্যাটাস'
 };
 $provBadge = match($provider) {
     'steadfast' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
@@ -65,7 +69,7 @@ $cStatLabel = match($cStat) {
     'cancelled', 'canceled' => 'বাতিল (Canceled)',
     'returned', 'return_received' => 'রিটার্ন (Returned)',
     'in_review', 'pending', 'pickup_requested', 'pickup_pending', 'assigned_for_pickup', 'picked' => 'পিকআপ / রিকোয়েস্ট',
-    default => $cStat ? ucfirst(str_replace('_', ' ', $cStat)) : 'প্রসেসিং'
+    'on_hold', 'hold', 'delivery_on_hold' => 'অন হোল্ড', 'not_configured' => 'সেটআপ করা নেই', default => $cStat ? 'কুরিয়ার স্ট্যাটাস আপডেট হচ্ছে' : 'প্রসেসিং'
 };
 $cStatClass = match($cStat) {
     'in_transit', 'transit', 'at_the_sorting_hub', 'delivery_ongoing', 'assigned_for_delivery', 'pickup_requested', 'picked' => 'text-blue-600',

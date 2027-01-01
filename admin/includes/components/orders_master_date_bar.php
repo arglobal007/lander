@@ -47,7 +47,7 @@ $activeBadge = $rangeBadges[$currentRange] ?? $rangeBadges['today'];
                         <i class="fa-solid fa-spinner"></i>
                     </span>
                 </div>
-                <p class="text-[11px] text-slate-400">উপরের সব মেট্রিক ও নিচের টেবিল নির্বাচিত সময় অনুযায়ী আপডেট হয়</p>
+                <p class="text-[11px] text-slate-400">এই তারিখ ফিল্টার নিচের টেবিল ও এমপ্লয়ি ব্রেকডাউনের জন্য; KPI কার্ড সব সময়ের মোট (শুধু Today's New ও Canceled Today আজকের)</p>
             </div>
         </div>
 

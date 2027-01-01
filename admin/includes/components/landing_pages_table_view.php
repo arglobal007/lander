@@ -9,6 +9,49 @@ declare(strict_types=1);
  * Line limit: strictly 200 - 300 lines (FAANG Modular Rule 3)
  */
 ?>
+<?php
+// Pixel-mismatch warning (display only; assignment is never changed here):
+// detect product groups from the page filename and from each assigned
+// tracking-profile name; warn when both sides clearly name different
+// products (e.g. diaper page -> hair-oil pixel).
+if (!function_exists('lander_lp_product_groups')) {
+    function lander_lp_product_groups(string $text): array
+    {
+        $t = mb_strtolower($text, 'UTF-8');
+        $groups = [
+            'ডায়াপার' => ['diaper', 'ডায়াপার'],
+            'কাঁথা' => ['katha', 'কাঁথা'],
+            'বালিশ' => ['pillow', 'pellow', 'balish', 'বালিশ', 'সরিষা'],
+            'বেডশিট' => ['bedsheet', 'bed-shit', 'bed_sheet', 'বেডশিট'],
+            'হেয়ার অয়েল' => ['hair', 'হেয়ার'],
+            'পাইলস' => ['piles', 'পাইলস'],
+            'প্রোটিন' => ['protein', 'প্রোটিন'],
+            'অ্যালার্জি' => ['allergy', 'অ্যালার্জি'],
+            'হেড গার্ড' => ['head-guard', 'head_guard', 'headguard', 'হেড গার্ড'],
+            'খেলনা' => ['toy', 'খেলনা'],
+        ];
+        $found = [];
+        foreach ($groups as $label => $keywords) {
+            foreach ($keywords as $kw) {
+                if (mb_strpos($t, $kw) !== false) { $found[] = $label; break; }
+            }
+        }
+        return $found;
+    }
+    function lander_lp_pixel_mismatch(string $file, array $profileList): ?string
+    {
+        $pageGroups = lander_lp_product_groups($file);
+        if (!$pageGroups) return null;
+        foreach ($profileList as $tp) {
+            $profileGroups = lander_lp_product_groups((string)($tp['profile_name'] ?? ''));
+            if ($profileGroups && !array_intersect($pageGroups, $profileGroups)) {
+                return 'পেজটি ' . implode('/', $pageGroups) . ' পণ্যের, কিন্তু পিক্সেল “' . (string)$tp['profile_name'] . '” (' . implode('/', $profileGroups) . ') — ভুল পিক্সেল কিনা যাচাই করুন';
+            }
+        }
+        return null;
+    }
+}
+?>
 
 <div class="space-y-5 max-w-7xl mx-auto pb-20 sm:pb-12">
     <?php require __DIR__ . '/landing_pages_header_banner.php'; ?>
@@ -39,6 +82,8 @@ declare(strict_types=1);
                 $assignedProfileList = array_values(array_filter(array_map(static fn($pid) => $trackingProfilesById[$pid] ?? null, $assignedProfileIds)));
                 $assignedStaffList = $employeeAssignments[$file] ?? [];
                 $assignedStaffIds = array_column($assignedStaffList, 'id');
+                $pixelMismatch = lander_lp_pixel_mismatch($file, $assignedProfileList);
+                $checkoutMissing = empty($checkoutAssignments[$file]);
                 $safeFileKey = preg_replace('/[^a-zA-Z0-9_-]/', '_', $file);
             ?>
                 <div class="lp-card-item bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3">
@@ -91,7 +136,7 @@ declare(strict_types=1);
                             <select id="m_co_<?= $safeFileKey ?>" data-filename="<?= htmlspecialchars($file) ?>"
                                     aria-label="<?= htmlspecialchars($file) ?> চেকআউট প্রোফাইল"
                                     class="checkout-assign-select border border-slate-300 rounded-xl px-2 py-1.5 w-full text-[11px] font-semibold bg-white focus:ring-1 focus:ring-orange-500">
-                                <option value="0">-- None --</option>
+                                <option value="0">-- None (প্রোফাইল নেই ⚠️) --</option>
                                 <?php foreach ($checkoutProfiles as $profile): ?>
                                     <option value="<?= $profile['id'] ?>" <?= (isset($checkoutAssignments[$file]) && $checkoutAssignments[$file] == $profile['id']) ? 'selected' : '' ?>>
                                         <?= htmlspecialchars($profile['profile_name']) ?>
@@ -128,6 +173,13 @@ declare(strict_types=1);
                             </div>
                         </div>
                     </div>
+
+                    <?php if ($pixelMismatch || $checkoutMissing): ?>
+                    <div class="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-[11px] font-bold text-amber-900 space-y-0.5">
+                        <?php if ($pixelMismatch): ?><div>⚠️ <?= htmlspecialchars($pixelMismatch) ?></div><?php endif; ?>
+                        <?php if ($checkoutMissing): ?><div>⚠️ চেকআউট প্রোফাইল None — ডেলিভারি চার্জ/অফার ঠিকমতো আসবে না, প্রোফাইল বসান</div><?php endif; ?>
+                    </div>
+                    <?php endif; ?>
 
                     <!-- Action Dock -->
                     <div class="flex items-center justify-between pt-2 border-t border-slate-100">
@@ -185,16 +237,18 @@ declare(strict_types=1);
                             $assignedProfileList = array_values(array_filter(array_map(static fn($pid) => $trackingProfilesById[$pid] ?? null, $assignedProfileIds)));
                             $assignedStaffList = $employeeAssignments[$file] ?? [];
                             $assignedStaffIds = array_column($assignedStaffList, 'id');
+                $pixelMismatch = lander_lp_pixel_mismatch($file, $assignedProfileList);
+                $checkoutMissing = empty($checkoutAssignments[$file]);
                             $safeFileKey = preg_replace('/[^a-zA-Z0-9_-]/', '_', $file);
                         ?>
                             <tr class="lp-table-row hover:bg-orange-50/30 transition">
                                 <td class="px-2 py-2.5 font-bold text-slate-400 text-center"><?= $i++; ?></td>
-                                <td class="px-2 py-2.5 font-bold text-slate-900 truncate max-w-[130px] xl:max-w-[190px] 2xl:max-w-[240px]" title="<?= htmlspecialchars($file) ?>"><?= htmlspecialchars($file) ?></td>
+                                <td class="px-2 py-2.5 font-bold text-slate-900 max-w-[130px] xl:max-w-[190px] 2xl:max-w-[240px]"><span class="block truncate" title="<?= htmlspecialchars($file) ?>"><?= htmlspecialchars($file) ?></span><?php if ($pixelMismatch): ?><span class="block text-[9.5px] font-bold text-amber-700 whitespace-normal mt-0.5">⚠️ <?= htmlspecialchars($pixelMismatch) ?></span><?php endif; ?><?php if ($checkoutMissing): ?><span class="block text-[9.5px] font-bold text-amber-700 whitespace-normal mt-0.5">⚠️ চেকআউট প্রোফাইল None — প্রোফাইল বসান</span><?php endif; ?></td>
                                 <td class="px-1.5 py-2.5">
                                     <select id="d_co_<?= $safeFileKey ?>" data-filename="<?= htmlspecialchars($file) ?>"
                                             aria-label="<?= htmlspecialchars($file) ?> চেকআউট প্রোফাইল"
                                             class="checkout-assign-select w-full min-w-[160px] xl:min-w-[210px] max-w-[260px] border border-slate-300 rounded-lg px-2 py-1.5 text-[11px] font-semibold focus:ring-1 focus:ring-orange-500">
-                                        <option value="0">-- None --</option>
+                                        <option value="0">-- None (প্রোফাইল নেই ⚠️) --</option>
                                         <?php foreach ($checkoutProfiles as $profile): ?>
                                             <option value="<?= $profile['id'] ?>" <?= (isset($checkoutAssignments[$file]) && $checkoutAssignments[$file] == $profile['id']) ? 'selected' : '' ?>>
                                                 <?= htmlspecialchars($profile['profile_name']) ?>
