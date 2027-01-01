@@ -264,6 +264,7 @@ var CourierHub = (() => {
             window.CourierHubBreakdown?.render('hub-breakdown-container', parcels, () => { renderTable(); updateSelectionSummary(); });
             renderTable(); renderLogs(); updateSelectionSummary();
         } else if (qTab && qTab !== 'dispatch_queue') { switchTab(qTab); } else { reload(true); }
+        if (window.__courierHubPendingTab) { const pt = window.__courierHubPendingTab; window.__courierHubPendingTab = null; switchTab(pt); }
         if (!window.__courierHubGlobalListenersBound) {
             window.__courierHubGlobalListenersBound = true;
             if (window.OrderSyncBus) window.OrderSyncBus.subscribe(() => { cache.clear(); debouncedReload(); });
