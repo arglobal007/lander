@@ -80,6 +80,10 @@ function render_diaper_benefits_grid(string $shopName = 'আমাদের শ�
 }
 
 function render_diaper_story_step(array $step, string $assetBase): void {
+  // JS Kids Mart (tenant 3) only: story photos were full-size originals;
+  // serve 480px WebP variants. Other tenants unchanged.
+  require_once __DIR__ . '/../../../includes/helpers/jskids_image_helper.php';
+  $storyIsJskids = jskids_is_host();
 ?>
   <section class="py-10 <?php echo $step['bg'] ?? 'bg-white'; ?> border-b border-gray-100">
     <div class="max-w-4xl mx-auto px-4 sm:px-6">
@@ -114,7 +118,7 @@ function render_diaper_story_step(array $step, string $assetBase): void {
         <?php foreach ($step['images'] as $img): ?>
         <a href="<?php echo htmlspecialchars($assetBase . '/storage/uploads/media/' . $img); ?>" class="glightbox block rounded-2xl overflow-hidden bg-white shadow-xs border border-gray-200 hover:shadow-md transition" data-gallery="story-gallery">
           <div class="aspect-square w-full overflow-hidden bg-gray-50">
-            <img src="<?php echo htmlspecialchars($assetBase . '/storage/uploads/media/' . $img); ?>" alt="ডায়াপার ফিচার" class="w-full h-full object-cover hover:scale-105 transition duration-300" loading="lazy"/>
+            <img src="<?php echo htmlspecialchars($storyIsJskids ? jskids_img_url('storage/uploads/media/' . $img, 480) : $assetBase . '/storage/uploads/media/' . $img); ?>" alt="ডায়াপার ফিচার" width="480" height="480" decoding="async" fetchpriority="low" class="w-full h-full object-cover hover:scale-105 transition duration-300" loading="lazy"/>
           </div>
           <p class="text-center text-[11px] sm:text-xs text-gray-500 py-1.5 font-medium bg-gray-50">ট্যাপ করে বড় দেখুন</p>
         </a>

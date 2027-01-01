@@ -105,15 +105,15 @@ if ($heroTenantId === 3 && !str_contains($heroImg, 'images.unsplash.com')) {
     // JS Kids Mart: hero is a full-size product photo; serve mobile
     // WebP variants instead of the original (homepage LCP was 7.0s).
     require_once __DIR__ . '/../helpers/jskids_image_helper.php';
-    $heroSrcset = jskids_img_srcset($heroImg, [640, 960, 1200]);
-    if ($heroSrcset !== '') $heroImg = jskids_img_url($heroImg, 960);
+    $heroSrcset = jskids_img_srcset($heroImg, [480, 640, 800]);
+    if ($heroSrcset !== '') $heroImg = jskids_img_url($heroImg, 640);
 }
 ?>
 <section class="mx-auto max-w-7xl px-4 pt-4 lg:px-6 lg:pt-6">
   <a href="shop.php" class="relative block overflow-hidden rounded-2xl group shadow-sm">
     <img 
       src="<?= htmlspecialchars($heroImg) ?>"
-      <?php if ($heroSrcset !== ''): ?>srcset="<?= htmlspecialchars($heroSrcset) ?>" sizes="(max-width: 1023px) 100vw, 1280px"<?php endif; ?>
+      <?php if ($heroSrcset !== ''): ?>srcset="<?= htmlspecialchars($heroSrcset) ?>" sizes="<?= $heroTenantId === 3 ? '(max-width: 1023px) calc(100vw - 32px), 1280px' : '(max-width: 1023px) 100vw, 1280px' ?>"<?php endif; ?>
       alt="<?= htmlspecialchars($heroStoreName) ?>" 
       width="1280"
       height="300"

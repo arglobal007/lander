@@ -45,7 +45,7 @@ $reviewsIsJskids = jskids_is_host();
             
             <a href="<?php echo htmlspecialchars($rUrl); ?>" class="glightbox block" data-gallery="diaper-reviews">
               <div class="w-full h-80 sm:h-96 overflow-hidden bg-gray-50 flex items-center justify-center">
-                <img src="<?php echo htmlspecialchars($reviewsIsJskids ? jskids_img_url($rUrl, 480) : $rUrl); ?>" alt="কাস্টমার রিভিউ <?php echo ($idx + 1); ?>" width="480" height="640" class="w-full h-full object-cover object-center hover:scale-105 transition-transform duration-300" loading="lazy" decoding="async" fetchpriority="low" />
+                <img src="<?php echo htmlspecialchars($reviewsIsJskids ? jskids_img_url($rUrl, 400) : $rUrl); ?>" alt="কাস্টমার রিভিউ <?php echo ($idx + 1); ?>" width="480" height="640" class="w-full h-full object-cover object-center hover:scale-105 transition-transform duration-300" loading="lazy" decoding="async" fetchpriority="low" />
               </div>
             </a>
           </div>

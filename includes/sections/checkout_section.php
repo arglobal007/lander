@@ -156,7 +156,7 @@ if (!defined('BABY_KATHA_CHECKOUT_ASSETS_EMITTED')): define('BABY_KATHA_CHECKOUT
     $calcVer = (string)(filemtime(__DIR__ . '/../../assets/js/checkout_calculator.js') ?: time());
     $phoneVer = (string)(filemtime(__DIR__ . '/../../assets/js/phone_sanitizer.js') ?: time());
     ?>
-    <?php $kbDefer = ((int)($checkoutProfile['tenant_id'] ?? 0) === 2) ? ' defer' : ''; ?>
+    <?php $kbDefer = in_array((int)($checkoutProfile['tenant_id'] ?? 0), [2, 3], true) ? ' defer' : ''; /* tenant 3 round 2: same defer as tenant 2 */ ?>
     <script src="<?php echo $baseUrl; ?>/assets/js/phone_sanitizer.js?v=<?php echo $phoneVer; ?>"<?php echo $kbDefer; ?>></script>
     <script src="<?php echo $baseUrl; ?>/assets/js/modules/checkout_pixel_tracker.js?v=<?php echo $calcVer; ?>"<?php echo $kbDefer; ?>></script>
     <script src="<?php echo $baseUrl; ?>/assets/js/checkout_calculator.js?v=<?php echo $calcVer; ?>"<?php echo $kbDefer; ?>></script>
@@ -164,7 +164,7 @@ if (!defined('BABY_KATHA_CHECKOUT_ASSETS_EMITTED')): define('BABY_KATHA_CHECKOUT
     <script src="<?php echo $baseUrl; ?>/assets/js/anti_fraud.js" defer></script>
 
     <!-- FAANG-Grade Touch Ripple, Haptic Feedback & Crystal Audio for Customer Checkout -->
-    <link rel="stylesheet" href="<?php echo $baseUrl; ?>/assets/css/touch_ripple.css?v=<?php echo $calcVer; ?>" />
+    <?php if ((int)($checkoutProfile['tenant_id'] ?? 0) === 3): /* tenant 3: visual-only sheet, async */ ?><link rel="stylesheet" href="<?php echo $baseUrl; ?>/assets/css/touch_ripple.css?v=<?php echo $calcVer; ?>" media="print" onload="this.media='all'" /><noscript><link rel="stylesheet" href="<?php echo $baseUrl; ?>/assets/css/touch_ripple.css?v=<?php echo $calcVer; ?>" /></noscript><?php else: ?><link rel="stylesheet" href="<?php echo $baseUrl; ?>/assets/css/touch_ripple.css?v=<?php echo $calcVer; ?>" /><?php endif; ?>
     <script src="<?php echo $baseUrl; ?>/assets/js/haptic_feedback_manager.js?v=<?php echo $calcVer; ?>" defer></script>
     <script src="<?php echo $baseUrl; ?>/assets/js/crystal_audio_synthesizer.js?v=<?php echo $calcVer; ?>" defer></script>
     <script src="<?php echo $baseUrl; ?>/assets/js/touch_ripple_engine.js?v=<?php echo $calcVer; ?>" defer></script>

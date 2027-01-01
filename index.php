@@ -85,7 +85,7 @@ $isJskidsHome = (int)($store['id'] ?? $currentTenant['id'] ?? 0) === 3;
            pwa_meta.php above; the duplicates that were here are gone.
            Any read/strip failure falls back to the original link.
            Other tenants keep the classic external sheet below. */ ?>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Bengali:wght@400;500;600;700;800;900&display=swap">
+  <?php if ($isJskidsHome): /* tenant 3 round 2: drop unused 900 weights */ ?><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap"><?php else: ?><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Bengali:wght@400;500;600;700;800;900&display=swap"><?php endif; ?>
   <?php
     $mistyStorefrontCss = @file_get_contents(__DIR__ . '/assets/css/storefront.css');
     if (is_string($mistyStorefrontCss)) {
