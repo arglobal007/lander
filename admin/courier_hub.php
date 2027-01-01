@@ -48,6 +48,12 @@ if ($isPartnerCourier) {
 require_once __DIR__ . '/includes/header.php';
 ?>
 
+<script>
+    window.__courierHubPendingTab = null;
+    window.CourierHub = window.CourierHub || {
+        switchTab: function(t) { window.__courierHubPendingTab = t; }
+    };
+</script>
 <div class="space-y-6">
     <?php require __DIR__ . '/includes/components/courier_hub_view.php'; ?>
     <?php require __DIR__ . '/includes/components/courier_dispatch_success_modal.php'; ?>
