@@ -20,8 +20,10 @@ if (!defined('BABY_KATHA_CHECKOUT_ASSETS_EMITTED')): define('BABY_KATHA_CHECKOUT
             document.head.appendChild(twLink);
         }
     </script>
+    <?php if (empty($GLOBALS['kb_head_has_fa_and_hind'])): ?>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <?php endif; ?>
     <script>
         if (typeof tailwind !== 'undefined') {
             tailwind.config = tailwind.config || {};
@@ -154,9 +156,10 @@ if (!defined('BABY_KATHA_CHECKOUT_ASSETS_EMITTED')): define('BABY_KATHA_CHECKOUT
     $calcVer = (string)(filemtime(__DIR__ . '/../../assets/js/checkout_calculator.js') ?: time());
     $phoneVer = (string)(filemtime(__DIR__ . '/../../assets/js/phone_sanitizer.js') ?: time());
     ?>
-    <script src="<?php echo $baseUrl; ?>/assets/js/phone_sanitizer.js?v=<?php echo $phoneVer; ?>"></script>
-    <script src="<?php echo $baseUrl; ?>/assets/js/modules/checkout_pixel_tracker.js?v=<?php echo $calcVer; ?>"></script>
-    <script src="<?php echo $baseUrl; ?>/assets/js/checkout_calculator.js?v=<?php echo $calcVer; ?>"></script>
+    <?php $kbDefer = ((int)($checkoutProfile['tenant_id'] ?? 0) === 2) ? ' defer' : ''; ?>
+    <script src="<?php echo $baseUrl; ?>/assets/js/phone_sanitizer.js?v=<?php echo $phoneVer; ?>"<?php echo $kbDefer; ?>></script>
+    <script src="<?php echo $baseUrl; ?>/assets/js/modules/checkout_pixel_tracker.js?v=<?php echo $calcVer; ?>"<?php echo $kbDefer; ?>></script>
+    <script src="<?php echo $baseUrl; ?>/assets/js/checkout_calculator.js?v=<?php echo $calcVer; ?>"<?php echo $kbDefer; ?>></script>
     <script src="<?php echo $baseUrl; ?>/assets/js/abandoned_cart_beacon.js?v=<?php echo $calcVer; ?>" defer></script>
     <script src="<?php echo $baseUrl; ?>/assets/js/anti_fraud.js" defer></script>
 

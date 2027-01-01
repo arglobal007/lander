@@ -74,6 +74,11 @@ if ($heroTenantId === 2 && str_contains($heroImg, 'images.unsplash.com')) {
         . $heroVariant($heroImg, 1280) . ' 1280w';
     $heroImg = $heroVariant($heroImg, 900);
 }
+if ($heroTenantId === 2 && !str_contains($heroImg, 'images.unsplash.com')) {
+    require_once __DIR__ . '/../helpers/misty_image_helper.php';
+    $heroSrcset = misty_img_srcset($heroImg, [640, 960, 1200]);
+    if ($heroSrcset !== '') $heroImg = misty_img_url($heroImg, 960);
+}
 ?>
 <section class="mx-auto max-w-7xl px-4 pt-4 lg:px-6 lg:pt-6">
   <a href="shop.php" class="relative block overflow-hidden rounded-2xl group shadow-sm">

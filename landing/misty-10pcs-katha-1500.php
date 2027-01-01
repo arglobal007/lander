@@ -5,6 +5,9 @@ require_once __DIR__ . '/../includes/tracking_helper.php';
 $pdo = baby_katha_db();
 $current_page_filename = basename(__FILE__);
 $assetBase = rtrim(BASE_URL, '/');
+require_once __DIR__ . '/../includes/helpers/misty_image_helper.php';
+$GLOBALS['kb_head_has_fa_and_hind'] = true; // head already loads FA + Hind; checkout_section must not duplicate
+$heroImgSrc = $assetBase . '/storage/uploads/media/katha_10pcs_hero_banner.jpg';
 
 // Misty Rani Shop (tenant 2) contact — hardcoded so no other tenant's settings can leak in.
 $supportPhone = '01836291136';
@@ -18,12 +21,13 @@ $supportWhatsAppRaw = preg_replace('/[^0-9]/', '', $supportWhatsApp);
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>১০ পিস বেবি নকশী কাঁথা (ক্যাপ টাওয়াল ফ্রী) মাত্র ১৫০০৳ | Misty Rani Shop</title>
-  <link rel="preload" as="image" href="<?= htmlspecialchars($assetBase); ?>/storage/uploads/media/katha_10pcs_hero_banner.jpg" fetchpriority="high">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://connect.facebook.net" crossorigin><link rel="preconnect" href="https://www.googletagmanager.com">
+  <link rel="preload" as="image" href="<?= htmlspecialchars(misty_img_url($heroImgSrc, 768)); ?>" imagesrcset="<?= htmlspecialchars(misty_img_srcset($heroImgSrc, [480, 768, 1024])); ?>" imagesizes="(max-width: 1023px) 100vw, 560px" fetchpriority="high">
   
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3.708.0" /><link rel="alternate icon" href="/favicon.ico?v=3.708.0" /><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png?v=3.708.0" /><script src="/assets/js/brand_icon_engine.js?v=3.708.0" defer></script>
   <?php render_tracking_codes($pdo, $current_page_filename, 'head'); ?>
   
-  <link rel="stylesheet" href="<?php echo $assetBase ?: '..'; ?>/assets/css/tailwind.prod.css?v=<?php echo (string)(filemtime(__DIR__ . '/../assets/css/tailwind.prod.css') ?: time()); ?>" /><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/><link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;600;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" /><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
+  <link rel="stylesheet" href="<?php echo $assetBase ?: '..'; ?>/assets/css/tailwind.prod.css?v=<?php echo (string)(filemtime(__DIR__ . '/../assets/css/tailwind.prod.css') ?: time()); ?>" /><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" /><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
 
   <style>
     :root {
@@ -43,6 +47,7 @@ $supportWhatsAppRaw = preg_replace('/[^0-9]/', '', $supportWhatsApp);
       background-color: var(--brand-dark); transform: translateY(-2px);
       box-shadow: 0 10px 15px -3px rgba(22, 163, 74, 0.4), 0 4px 6px -2px rgba(22, 163, 74, 0.1);
     }
+    .animate__animated{animation-duration:1s;animation-fill-mode:both}@keyframes kbFadeInLeft{from{opacity:0;transform:translate3d(-100%,0,0)}to{opacity:1;transform:none}}@keyframes kbFadeInRight{from{opacity:0;transform:translate3d(100%,0,0)}to{opacity:1;transform:none}}.animate__fadeInLeft{animation-name:kbFadeInLeft}.animate__fadeInRight{animation-name:kbFadeInRight}
     .feature-box {
       background: white; border-radius: 12px; padding: 14px 18px; display: flex;
       align-items: center; gap: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.08);
@@ -102,7 +107,7 @@ $supportWhatsAppRaw = preg_replace('/[^0-9]/', '', $supportWhatsApp);
             </div>
             <div class="w-full lg:w-1/2 order-1 lg:order-2">
                 <div class="animate__animated animate__fadeInRight">
-                    <img src="<?= htmlspecialchars($assetBase); ?>/storage/uploads/media/katha_10pcs_hero_banner.jpg" alt="১০ পিস বেবি নকশী কাঁথা" width="1200" height="900" fetchpriority="high" decoding="async" class="w-full aspect-[4/3] rounded-2xl shadow-xl object-cover border-4 border-white">
+                    <img src="<?= htmlspecialchars(misty_img_url($heroImgSrc, 768)); ?>" srcset="<?= htmlspecialchars(misty_img_srcset($heroImgSrc, [480, 768, 1024])); ?>" sizes="(max-width: 1023px) 100vw, 560px" alt="১০ পিস বেবি নকশী কাঁথা" width="1200" height="900" fetchpriority="high" decoding="async" class="w-full aspect-[4/3] rounded-2xl shadow-xl object-cover border-4 border-white">
                 </div>
             </div>
         </div>

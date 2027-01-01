@@ -16,6 +16,9 @@ declare(strict_types=1);
 $mistyButtonDiaperHost = strtolower(explode(':', (string)($_SERVER['HTTP_HOST'] ?? ''))[0]);
 
 if (in_array($mistyButtonDiaperHost, ['mistyrani.store', 'www.mistyrani.store'], true)) {
+    // Head already loads FontAwesome + Hind Siliguri; stop checkout_section duplicating them.
+    $GLOBALS['kb_head_has_fa_and_hind'] = true;
+    require_once __DIR__ . '/../includes/helpers/misty_image_helper.php';
     ob_start(static function (string $html): string {
         if (!str_contains($html, '<html') || !str_contains($html, '<img')) {
             return $html;
@@ -65,6 +68,17 @@ if (in_array($mistyButtonDiaperHost, ['mistyrani.store', 'www.mistyrani.store'],
                     $heroSrc = $srcMatch[2];
                 }
 
+                // Round 2: resized WebP variants for allowlisted local images.
+                $variantSrcset = misty_img_srcset($src, $isHero ? [480, 768] : [320, 480, 768]);
+                if ($variantSrcset !== '' && !preg_match('#\bsrcset\s*=#i', $tag)) {
+                    $newSrc = misty_img_url($src, $isHero ? 768 : 480);
+                    $tag = (string)preg_replace('#\bsrc\s*=\s*([\"\'])(.*?)\1#i',
+                        'src="' . htmlspecialchars($newSrc, ENT_QUOTES, 'UTF-8') . '" srcset="'
+                        . htmlspecialchars($variantSrcset, ENT_QUOTES, 'UTF-8')
+                        . '" sizes="(max-width: 767px) 100vw, 560px"', $tag, 1);
+                    if ($isHero) $heroSrc = htmlspecialchars($newSrc, ENT_QUOTES, 'UTF-8');
+                }
+
                 $add = '';
                 $file = strtolower(basename((string)parse_url($src, PHP_URL_PATH)));
                 $hasWidth = (bool)preg_match('#\bwidth\s*=#i', $tag);
@@ -103,7 +117,10 @@ if (in_array($mistyButtonDiaperHost, ['mistyrani.store', 'www.mistyrani.store'],
 
         if ($heroSrc !== null && $heroSrc !== ''
             && !preg_match('#<link[^>]+rel=["\']preload["\'][^>]+as=["\']image["\']#i', $html)) {
-            $preload = '<link rel="preload" as="image" href="' . $heroSrc . '" fetchpriority="high">';
+            $preload = '<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>'
+                . '<link rel="preconnect" href="https://connect.facebook.net" crossorigin>'
+                . '<link rel="preconnect" href="https://www.googletagmanager.com">'
+                . '<link rel="preload" as="image" href="' . $heroSrc . '" fetchpriority="high">';
             $html = (string)preg_replace('#</head>#i', $preload . '</head>', $html, 1);
         }
 

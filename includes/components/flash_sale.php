@@ -13,6 +13,7 @@ if (empty($allProducts)) {
 }
 $flashProducts = array_filter($allProducts, static fn($p) => !empty($p['is_flash_sale']));
 $flashTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
+require_once __DIR__ . '/../helpers/misty_image_helper.php';
 if (in_array($flashTenantId, [2, 3, 5], true)) { $flashProducts = array_slice(array_values($flashProducts), 0, 4); }
 if (empty($flashProducts)) {
     $flashProducts = array_slice($allProducts, 0, 4);
@@ -69,7 +70,7 @@ $flashImgIdx = 0;
 
             <a href="product.php?id=<?= htmlspecialchars((string)$product['id']) ?>" class="block h-full w-full">
               <img 
-                src="<?= htmlspecialchars($product['image']) ?>" 
+                src="<?= htmlspecialchars($flashTenantId === 2 ? misty_img_url((string)$product['image'], 360) : (string)$product['image']) ?>" <?php if ($flashTenantId === 2): $mistySrcset = misty_img_srcset((string)$product['image'], [240, 360, 480]); if ($mistySrcset !== ''): ?>srcset="<?= htmlspecialchars($mistySrcset) ?>"<?php endif; endif; ?> 
                 alt="<?= htmlspecialchars($product['title']) ?>" 
                 width="300"
                 height="300"

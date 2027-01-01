@@ -8,6 +8,7 @@ declare(strict_types=1);
  * @version 1.0.0
  */
 $shopTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
+require_once __DIR__ . '/../helpers/misty_image_helper.php';
 $shopImgIdx = 0;
 ?>
 <main class="mx-auto max-w-7xl px-4 lg:px-6 pt-2">
@@ -39,7 +40,7 @@ $shopImgIdx = 0;
 
             <a href="product.php?id=<?= htmlspecialchars((string)$product['id']) ?>" class="block h-full w-full">
               <img 
-                src="<?= htmlspecialchars($product['image']) ?>" 
+                src="<?= htmlspecialchars($shopTenantId === 2 ? misty_img_url((string)$product['image'], 360) : (string)$product['image']) ?>" <?php if ($shopTenantId === 2): $mistySrcset = misty_img_srcset((string)$product['image'], [240, 360, 480]); if ($mistySrcset !== ''): ?>srcset="<?= htmlspecialchars($mistySrcset) ?>"<?php endif; endif; ?> 
                 alt="<?= htmlspecialchars($product['title']) ?>" 
                 width="300"
                 height="300"

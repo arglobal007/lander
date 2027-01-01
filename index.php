@@ -71,7 +71,7 @@ $isMistyHome = (int)($store['id'] ?? $currentTenant['id'] ?? 0) === 2;
   <!-- Storefront Custom Styles & Typography -->
   <link rel="stylesheet" href="assets/css/storefront.css?v=<?= (string)(filemtime(__DIR__ . '/assets/css/storefront.css') ?: time()) ?>" />
 
-  <?php if ($isMistyHome): ?>
+  <?php if ($isMistyHome): ?><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Bengali:wght@400;500;600;700;800;900&display=swap">
   <!-- Tenant 2 only: hero image host + room for sticky header / bottom nav
        and floating buttons when jumping to in-page anchors. -->
   <link rel="preconnect" href="https://images.unsplash.com" crossorigin />
@@ -83,11 +83,10 @@ $isMistyHome = (int)($store['id'] ?? $currentTenant['id'] ?? 0) === 2;
   <?php endif; ?>
 
   <!-- Universal Tri-Language Localization Engine -->
-  <?php /* i18n.js intentionally not deferred: storefront.js and inline
-           component scripts run during parsing and may expect window.kbI18n
-           to already exist; deferring i18n.js alone would reorder it after
-           them. Revisit only after auditing those scripts. */ ?>
-  <script src="assets/js/i18n.js?v=<?= (string)(filemtime(__DIR__ . '/assets/js/i18n.js') ?: time()) ?>"></script>
+  <?php /* Tenant 2: i18n.js + storefront.js both deferred (audited round 2:
+           kbI18n use is guarded / click- or DCL-time, order preserved).
+           Other tenants keep classic loading. */ ?>
+  <script src="assets/js/i18n.js?v=<?= (string)(filemtime(__DIR__ . '/assets/js/i18n.js') ?: time()) ?>"<?= $isMistyHome ? ' defer' : '' ?>></script>
 
   <!-- Tracking Scripts (Pixel / Analytics / GTM) if configured -->
   <?php if (function_exists('render_tracking_header')) { render_tracking_header(); } ?>
@@ -145,7 +144,7 @@ $isMistyHome = (int)($store['id'] ?? $currentTenant['id'] ?? 0) === 2;
   <?php require_once __DIR__ . '/includes/components/voice_order_mic.php'; ?>
 
   <!-- Interactive Storefront Script -->
-  <script src="assets/js/storefront.js?v=<?= (string)(filemtime(__DIR__ . '/assets/js/storefront.js') ?: time()) ?>"></script>
+  <script src="assets/js/storefront.js?v=<?= (string)(filemtime(__DIR__ . '/assets/js/storefront.js') ?: time()) ?>"<?= $isMistyHome ? ' defer' : '' ?>></script>
 
   <!-- Real-Time Abandoned Cart Phone Auto-Capture Beacon -->
   <script src="assets/js/abandoned_cart_beacon.js?v=<?= (string)(filemtime(__DIR__ . '/assets/js/abandoned_cart_beacon.js') ?: time()) ?>" defer></script>

@@ -4,6 +4,7 @@
  * FAANG Modular Rule 3 Compliant (< 200 lines).
  */
 $assetBase = rtrim($assetBase ?? '', '/');
+require_once __DIR__ . '/../../includes/helpers/misty_image_helper.php';
 $features = [
     ['icon' => 'fa-certificate', 'count' => '১০', 'title' => 'পিস বেবি নকশী কাঁথা', 'desc' => 'সুন্দর নকশায় নিখুঁত হাতের কাজ'],
     ['icon' => 'fa-gift', 'count' => '১', 'title' => 'পিস ক্যাপ টাওয়াল ফ্রী', 'desc' => 'সোনামণির স্পেশাল উপহার'],
@@ -59,7 +60,7 @@ $modelKathas = [
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6 reveal">
           <div class="bg-gray-50 rounded-2xl overflow-hidden border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
               <div class="relative overflow-hidden group aspect-[4/3]">
-                  <img src="<?= htmlspecialchars($assetBase); ?>/storage/uploads/media/katha_10pcs_box_banner.jpg" alt="১০ পিস কাথা গিফট বক্স প্যাকেজ" width="800" height="600" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="eager" decoding="async">
+                  <?php $boxImg = $assetBase . '/storage/uploads/media/katha_10pcs_box_banner.jpg'; ?><img src="<?= htmlspecialchars(misty_img_url($boxImg, 640)); ?>" srcset="<?= htmlspecialchars(misty_img_srcset($boxImg, [480, 800])); ?>" sizes="(max-width: 767px) 100vw, 480px" alt="১০ পিস কাথা গিফট বক্স প্যাকেজ" width="800" height="600" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async">
                   <span class="absolute top-3 left-3 bg-[#E11D48] text-white text-xs font-bold px-3 py-1 rounded-full shadow-md">গিফট বক্স কালেকশন</span>
               </div>
               <div class="p-4 text-center">
@@ -69,7 +70,7 @@ $modelKathas = [
           </div>
           <div class="bg-gray-50 rounded-2xl overflow-hidden border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
               <div class="relative overflow-hidden group aspect-[4/3]">
-                  <img src="<?= htmlspecialchars($assetBase); ?>/storage/uploads/media/katha_10pcs_vase_banner.jpg" alt="১০ পিস কাথা ভ্যারাইটি" width="800" height="600" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async">
+                  <?php $vaseImg = $assetBase . '/storage/uploads/media/katha_10pcs_vase_banner.jpg'; ?><img src="<?= htmlspecialchars(misty_img_url($vaseImg, 640)); ?>" srcset="<?= htmlspecialchars(misty_img_srcset($vaseImg, [480, 800])); ?>" sizes="(max-width: 767px) 100vw, 480px" alt="১০ পিস কাথা ভ্যারাইটি" width="800" height="600" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async">
                   <span class="absolute top-3 left-3 bg-[#E11D48] text-white text-xs font-bold px-3 py-1 rounded-full shadow-md">১০টি ভিন্ন ভিন্ন কালার</span>
               </div>
               <div class="p-4 text-center">
@@ -93,7 +94,7 @@ $modelKathas = [
           <?php foreach ($modelKathas as $mk): ?>
           <div class="bg-white rounded-2xl overflow-hidden border border-gray-200 shadow-sm hover:shadow-lg transition-all group flex flex-col">
               <div class="relative overflow-hidden aspect-[3/4] bg-gray-100">
-                  <img src="<?= htmlspecialchars($assetBase); ?>/storage/uploads/media/<?= $mk['img']; ?>" alt="<?= htmlspecialchars($mk['title']); ?>" width="600" height="800" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async">
+                  <?php $modelImg = $assetBase . '/storage/uploads/media/' . $mk['img']; ?><img src="<?= htmlspecialchars(misty_img_url($modelImg, 400)); ?>" srcset="<?= htmlspecialchars(misty_img_srcset($modelImg, [320, 480, 640])); ?>" sizes="(max-width: 639px) 100vw, 320px" alt="<?= htmlspecialchars($mk['title']); ?>" width="600" height="800" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async">
                   <span class="absolute top-2.5 right-2.5 bg-[#E11D48] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full shadow-md"><?= $mk['badge']; ?></span>
               </div>
               <div class="p-3 text-center bg-white flex-1 flex flex-col justify-center border-t border-gray-100">
@@ -107,7 +108,7 @@ $modelKathas = [
       <!-- Lifestyle Quality Banner -->
       <div class="mt-8 bg-gradient-to-r from-rose-50 via-rose-50 to-rose-50 rounded-2xl p-4 md:p-6 border border-emerald-100 flex flex-col md:flex-row items-center gap-6 shadow-sm reveal">
           <div class="w-full md:w-2/5 shrink-0 overflow-hidden rounded-xl shadow-md">
-              <img src="<?= htmlspecialchars($assetBase); ?>/storage/uploads/media/katha_10pcs_outdoor_fan.jpg" alt="রঙিন নকশী কাথা কালেকশন" width="800" height="600" class="w-full aspect-[4/3] object-cover hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async">
+              <?php $outdoorImg = $assetBase . '/storage/uploads/media/katha_10pcs_outdoor_fan.jpg'; ?><img src="<?= htmlspecialchars(misty_img_url($outdoorImg, 480)); ?>" srcset="<?= htmlspecialchars(misty_img_srcset($outdoorImg, [400, 640])); ?>" sizes="(max-width: 767px) 100vw, 400px" alt="রঙিন নকশী কাথা কালেকশন" width="800" height="600" class="w-full aspect-[4/3] object-cover hover:scale-105 transition-transform duration-500" loading="lazy" decoding="async">
           </div>
           <div class="w-full md:w-3/5 text-center md:text-left">
               <span class="inline-block bg-[#E11D48] text-white text-[11px] font-bold px-3 py-1 rounded-full mb-2">১০০% কালার গ্যারান্টি</span>

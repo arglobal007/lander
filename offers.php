@@ -326,12 +326,13 @@ if ($isMistyOffers) {
   <meta name="description" content="<?= htmlspecialchars($storeName) ?> এর সকল রানিং স্পেশাল অফার ও মেগা ডিসকাউন্ট ল্যান্ডিং পেজ।" />
   
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=3.708.0" />
+  <?php if ($activeTenantId === 2): ?><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Bengali:wght@400;500;600;700;800;900&display=swap"><?php endif; ?>
   <link rel="stylesheet" href="assets/css/tailwind.prod.css?v=<?= (string)(filemtime(__DIR__ . '/assets/css/tailwind.prod.css') ?: time()) ?>" />
   <link rel="stylesheet" href="assets/css/storefront.css?v=<?= (string)(filemtime(__DIR__ . '/assets/css/storefront.css') ?: time()) ?>" />
   <style>
     :root { --brand-color: <?= htmlspecialchars($curThemeColor) ?>; }
   </style>
-  <script src="assets/js/i18n.js?v=<?= (string)(filemtime(__DIR__ . '/assets/js/i18n.js') ?: time()) ?>"></script>
+  <script src="assets/js/i18n.js?v=<?= (string)(filemtime(__DIR__ . '/assets/js/i18n.js') ?: time()) ?>"<?= $activeTenantId === 2 ? ' defer' : '' ?>></script>
 </head>
 <body class="bg-neutral-50 text-neutral-900 antialiased selection:bg-rose-500 selection:text-white">
 
@@ -368,6 +369,7 @@ if ($isMistyOffers) {
     <?php else: ?>
       <!-- Grid of Landing Page Offer Cards -->
       <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+        <?php $offerImgIdx = 0; require_once __DIR__ . '/includes/helpers/misty_image_helper.php'; ?>
         <?php foreach ($landingPages as $lp): ?>
           <?php 
             $cleanTitle = trim((string)($lp['display_title'] ?? $lp['title'] ?? 'স্পেশাল অফার'));
@@ -375,17 +377,18 @@ if ($isMistyOffers) {
           ?>
           <div class="group flex flex-col justify-between overflow-hidden rounded-2xl border border-neutral-200 bg-white p-5 shadow-xs transition-all duration-200 hover:-translate-y-1 hover:border-neutral-300 hover:shadow-md">
             <div>
-              <?php if (!empty($lp['display_image'])): ?>
+              <?php if (!empty($lp['display_image'])): $isLcpImg = ($activeTenantId === 2 && $offerImgIdx === 0); $offerImgIdx++; $offerImgSrc = (string)$lp['display_image']; $offerSrcset = $activeTenantId === 2 ? misty_img_srcset($offerImgSrc, [320, 480, 640]) : ''; ?>
               <a href="<?= htmlspecialchars($pageUrl) ?>" class="mb-3 block overflow-hidden rounded-xl bg-neutral-100 aspect-[4/3]">
                 <img
-                  src="<?= htmlspecialchars((string)$lp['display_image']) ?>"
+                  src="<?= htmlspecialchars($activeTenantId === 2 ? misty_img_url($offerImgSrc, 400) : $offerImgSrc) ?>"
+                  <?php if ($offerSrcset !== ''): ?>srcset="<?= htmlspecialchars($offerSrcset) ?>"<?php endif; ?>
                   alt="<?= htmlspecialchars($cleanTitle) ?>"
                   width="400"
                   height="300"
                   class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-                  loading="lazy"
+                  loading="<?= $isLcpImg ? 'eager' : 'lazy' ?>"
                   decoding="async"
-                  fetchpriority="low"
+                  fetchpriority="<?= $isLcpImg ? 'high' : 'low' ?>"
                   sizes="(max-width: 639px) calc(100vw - 72px), (max-width: 767px) calc(50vw - 56px), (max-width: 1023px) calc(33vw - 56px), 260px"
                   onerror="this.parentElement.remove()"
                 />
@@ -428,6 +431,6 @@ if ($isMistyOffers) {
   <?php require_once __DIR__ . '/includes/components/footer.php'; ?>
   <?php require_once __DIR__ . '/includes/components/mobile_nav.php'; ?>
 
-  <script src="assets/js/storefront.js?v=<?= (string)(filemtime(__DIR__ . '/assets/js/storefront.js') ?: time()) ?>"></script>
+  <script src="assets/js/storefront.js?v=<?= (string)(filemtime(__DIR__ . '/assets/js/storefront.js') ?: time()) ?>"<?= $activeTenantId === 2 ? ' defer' : '' ?>></script>
 </body>
 </html>
