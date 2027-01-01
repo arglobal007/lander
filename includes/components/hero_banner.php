@@ -18,6 +18,11 @@ $heroThemeColor = $heroStoreInfo['theme_color'] ?? '#E11D48';
 $headline = !empty($heroStoreInfo['banner_headline']) 
     ? (string)$heroStoreInfo['banner_headline'] 
     : lander_t('headline', 'A New Dimension of Tradition.', 'ঐতিহ্যের নতুন রূপ।');
+$heroIsMisty = (int)($heroStoreInfo['id'] ?? 0) === 2;
+if ($heroIsMisty) {
+    $headline = 'ধোয়া যায় এমন কাপড়ের ডায়পার ও নকশী কাঁথা';
+    $heroTagline = 'বাচ্চার জন্য আরামদায়ক ওয়াশেবল ডায়পার, নকশী কাঁথা ও বেবি আইটেম। সারা দেশে ক্যাশ অন ডেলিভারি — পণ্য হাতে পেয়ে টাকা দিন।';
+}
 $heroImg = !empty($heroStoreInfo['banner_image'])
     ? (string)$heroStoreInfo['banner_image']
     : 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=2000&auto=format&fit=crop&q=85';
@@ -36,17 +41,17 @@ $heroImg = !empty($heroStoreInfo['banner_image'])
     />
     <div class="absolute inset-0" style="background: linear-gradient(90deg, <?= htmlspecialchars($heroThemeColor) ?>EA 0%, <?= htmlspecialchars($heroThemeColor) ?>88 55%, transparent 100%);"></div>
     <div class="absolute inset-0 flex flex-col justify-center gap-2 sm:gap-3 p-6 text-white lg:p-12">
-      <span data-i18n="new_collection" class="inline-flex w-fit rounded-md bg-white/20 backdrop-blur-sm px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide">
-        <?= lander_t('new_collection', 'New Collection', 'নতুন কালেকশন') ?>
+      <span <?= $heroIsMisty ? '' : 'data-i18n="new_collection"' ?> class="inline-flex w-fit rounded-md bg-white/20 backdrop-blur-sm px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide">
+        <?= $heroIsMisty ? 'বাচ্চাদের যত্নের পণ্য' : lander_t('new_collection', 'New Collection', 'নতুন কালেকশন') ?>
       </span>
       <h1 class="max-w-md text-[26px] font-bold leading-tight lg:text-[42px] tracking-tight">
         <?= htmlspecialchars($headline) ?>
       </h1>
-      <p class="hidden max-w-md text-[14px] text-white/95 sm:block leading-relaxed">
+      <p class="<?= $heroIsMisty ? '' : 'hidden sm:block' ?> max-w-md text-[14px] text-white/95 leading-relaxed">
         <?= htmlspecialchars($heroTagline) ?>
       </p>
       <span class="mt-2 inline-flex w-fit items-center gap-2 rounded-full bg-neutral-900 px-4 py-2 text-[13px] font-semibold text-white shadow-md hover:bg-neutral-800 transition-colors">
-        <span data-i18n="explore_collection"><?= lander_t('explore_collection', 'Explore Collection', 'কালেকশন দেখুন') ?></span>
+        <span <?= $heroIsMisty ? '' : 'data-i18n="explore_collection"' ?>><?= $heroIsMisty ? 'পণ্য দেখুন ও অর্ডার করুন' : lander_t('explore_collection', 'Explore Collection', 'কালেকশন দেখুন') ?></span>
         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="m9 18 6-6-6-6"/>
         </svg>

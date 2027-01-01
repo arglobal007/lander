@@ -137,7 +137,7 @@ $colorVariants = [
         💥 আজকের বিশেষ ধামাকা প্রাইস 💥
       </h2>
       <p class="text-slate-600 text-sm md:text-base mt-2">
-        ডেলিভারি চার্জ: ঢাকার ভিতরে মাত্র <strong>৬০৳</strong> এবং ঢাকার বাহিরে মাত্র <strong>১০০৳</strong>!
+        ডেলিভারি চার্জ: ঢাকার ভিতরে মাত্র <strong>৬০৳</strong> এবং ঢাকার বাহিরে মাত্র <strong>১১০৳</strong>!
       </p>
     </div>
 

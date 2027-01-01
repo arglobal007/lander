@@ -12,7 +12,7 @@ declare(strict_types=1);
     <span class="rounded-full bg-rose-50 px-3 py-1 text-[11px] font-bold text-rose-600 border border-rose-200" data-i18n-badge="<?= htmlspecialchars($product['badge']) ?>">
       <?= htmlspecialchars(lander_translate_badge($product['badge'])) ?>
     </span>
-    <span class="text-amber-500 font-bold text-xs">★ <?= htmlspecialchars((string)$product['rating']) ?> (<?= htmlspecialchars((string)$product['reviews']) ?>+ <span data-i18n="reviews_count"><?= lander_t('reviews_count', 'Reviews', 'রিভিউ') ?></span>)</span>
+    <?php if (!empty($product['rating'])): ?><span class="text-amber-500 font-bold text-xs">★ <?= htmlspecialchars((string)$product['rating']) ?> (<?= htmlspecialchars((string)$product['reviews']) ?>+ <span data-i18n="reviews_count"><?= lander_t('reviews_count', 'Reviews', 'রিভিউ') ?></span>)</span><?php endif; ?>
   </div>
 
   <h1 class="text-[20px] sm:text-[26px] font-black text-neutral-900 leading-snug">
@@ -24,7 +24,7 @@ declare(strict_types=1);
     <span class="text-[26px] sm:text-[30px] font-black text-rose-600 tabular-nums">
       ৳<?= number_format($product['price']) ?>
     </span>
-    <?php if (!empty($product['regular_price'])): ?>
+    <?php if (!empty($product['regular_price']) && $product['regular_price'] > $product['price']): ?>
       <span class="text-sm sm:text-base text-neutral-400 line-through tabular-nums">
         ৳<?= number_format($product['regular_price']) ?>
       </span>

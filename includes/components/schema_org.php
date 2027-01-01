@@ -60,7 +60,8 @@ if (isset($product) && is_array($product) && !empty($product['id'])) {
     $productRating = !empty($product['rating']) ? (float)$product['rating'] : 4.9;
     $productReviewCount = !empty($product['reviews_count']) ? (int)$product['reviews_count'] : 48;
 
-    $schemaData['@graph'][] = [
+    $schemaIsMisty = function_exists('baby_katha_current_tenant_id') && (int)baby_katha_current_tenant_id() === 2;
+    $productSchema = [
         '@type' => 'Product',
         '@id' => $schemaUrl . '/product.php?id=' . $product['id'] . '#product',
         'name' => $productTitle,
@@ -84,12 +85,15 @@ if (isset($product) && is_array($product) && !empty($product['id'])) {
                 'name' => $storeName,
             ],
         ],
-        'aggregateRating' => [
+    ];
+    if (!$schemaIsMisty) {
+        $productSchema['aggregateRating'] = [
             '@type' => 'AggregateRating',
             'ratingValue' => number_format($productRating, 1, '.', ''),
             'reviewCount' => max(1, $productReviewCount),
-        ],
-    ];
+        ];
+    }
+    $schemaData['@graph'][] = $productSchema;
 }
 ?>
 <!-- Google Search & Meta OpenGraph ISO Currency Armor -->

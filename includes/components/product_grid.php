@@ -11,15 +11,21 @@ $allProducts = kintecay_products();
 $gridStoreInfo = function_exists('kintecay_store_info') ? kintecay_store_info() : [];
 $gridStoreName = $gridStoreInfo['name'] ?? 'Online Shop';
 $gridTheme = $gridStoreInfo['theme_color'] ?? '#E11D48';
+$gridTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
 $featuredProducts = count($allProducts) > 6 ? array_slice($allProducts, 0, 12) : $allProducts;
+if ($gridTenantId === 2) {
+    // Avoid repeating the 4 flash-sale items above on the homepage.
+    $featuredProducts = array_slice($allProducts, 4, 12);
+    if (empty($featuredProducts)) $featuredProducts = array_slice($allProducts, 0, 12);
+}
 ?>
 <section id="all-products" class="mx-auto max-w-7xl px-4 pt-8 pb-4 lg:px-6 lg:pt-9">
   <div class="mb-4 flex items-end justify-between">
-    <h2 class="text-[20px] font-bold text-neutral-900 lg:text-[24px]" data-i18n="featured_title">
-      <?= lander_t('featured_title', 'Featured.', 'ফিচার্ড') ?>
+    <h2 class="text-[20px] font-bold text-neutral-900 lg:text-[24px]" <?= $gridTenantId === 2 ? '' : 'data-i18n="featured_title"' ?>>
+      <?= $gridTenantId === 2 ? 'বাচ্চাদের সেরা পণ্য' : lander_t('featured_title', 'Featured.', 'ফিচার্ড') ?>
     </h2>
-    <span class="text-xs text-neutral-500 font-medium" data-i18n="premium_collection">
-      <?= lander_t('premium_collection', 'Premium Collection', 'প্রিমিয়াম কালেকশন') ?>
+    <span class="text-xs text-neutral-500 font-medium" <?= $gridTenantId === 2 ? '' : 'data-i18n="premium_collection"' ?>>
+      <?= $gridTenantId === 2 ? 'ক্যাশ অন ডেলিভারি সারা দেশে' : lander_t('premium_collection', 'Premium Collection', 'প্রিমিয়াম কালেকশন') ?>
     </span>
   </div>
 
@@ -98,7 +104,7 @@ $featuredProducts = count($allProducts) > 6 ? array_slice($allProducts, 0, 12) :
               <span class="text-[14px] sm:text-[15px] font-bold text-neutral-900 tabular-nums">
                 ৳<?= number_format($product['price']) ?>
               </span>
-              <?php if (!empty($product['regular_price'])): ?>
+              <?php if (!empty($product['regular_price']) && $product['regular_price'] > $product['price']): ?>
                 <span class="text-[11px] text-neutral-400 line-through tabular-nums">
                   ৳<?= number_format($product['regular_price']) ?>
                 </span>

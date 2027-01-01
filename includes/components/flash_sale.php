@@ -12,6 +12,8 @@ if (empty($allProducts)) {
     return;
 }
 $flashProducts = array_filter($allProducts, static fn($p) => !empty($p['is_flash_sale']));
+$flashTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
+if ($flashTenantId === 2) { $flashProducts = array_slice(array_values($flashProducts), 0, 4); }
 if (empty($flashProducts)) {
     $flashProducts = array_slice($allProducts, 0, 4);
 }
@@ -114,7 +116,7 @@ $flashTheme = $flashStoreInfo['theme_color'] ?? '#E11D48';
               <span class="text-[14px] sm:text-[16px] font-extrabold text-neutral-900 tabular-nums">
                 ৳<?= number_format($product['price']) ?>
               </span>
-              <?php if (!empty($product['regular_price'])): ?>
+              <?php if (!empty($product['regular_price']) && $product['regular_price'] > $product['price']): ?>
                 <span class="text-[11px] text-neutral-400 line-through tabular-nums">
                   ৳<?= number_format($product['regular_price']) ?>
                 </span>

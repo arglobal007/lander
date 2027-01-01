@@ -69,9 +69,11 @@ declare(strict_types=1);
           <div class="flex flex-1 flex-col p-3 sm:p-3.5">
             <div class="flex items-center justify-between text-[11px] text-neutral-500">
               <span class="font-medium text-rose-600" data-i18n-badge="<?= htmlspecialchars($product['badge']) ?>"><?= htmlspecialchars(lander_translate_badge($product['badge'])) ?></span>
+              <?php if (!empty($product['rating'])): ?>
               <span class="flex items-center gap-0.5 text-amber-500 font-bold">
                 ★ <?= htmlspecialchars((string)$product['rating']) ?>
               </span>
+              <?php endif; ?>
             </div>
 
             <h3 class="text-[13px] sm:text-[14px] font-bold text-neutral-900 line-clamp-2 mt-1 leading-snug group-hover:text-rose-600 transition-colors">
@@ -85,7 +87,7 @@ declare(strict_types=1);
               <span class="text-[15px] sm:text-[17px] font-black text-neutral-900 tabular-nums">
                 ৳<?= number_format($product['price']) ?>
               </span>
-              <?php if (!empty($product['regular_price'])): ?>
+              <?php if (!empty($product['regular_price']) && $product['regular_price'] > $product['price']): ?>
                 <span class="text-[11px] sm:text-[12px] text-neutral-400 line-through tabular-nums">
                   ৳<?= number_format($product['regular_price']) ?>
                 </span>

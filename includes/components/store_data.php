@@ -14,10 +14,12 @@ if (!function_exists('kintecay_format_product')) {
     function kintecay_format_product(array $p): array
     {
         $price = (float)$p['price'];
+        $isMisty = (int)($p['tenant_id'] ?? 0) === 2;
         $regPrice = !empty($p['buying_price']) && (float)$p['buying_price'] > 0 ? round($price * 1.35) : round($price * 1.25);
-        // Tenant 2 (Misty Rani) may set an explicit regular price in DB; other tenants unchanged.
-        if ((int)($p['tenant_id'] ?? 0) === 2 && !empty($p['regular_price']) && (float)$p['regular_price'] > $price) {
-            $regPrice = (float)$p['regular_price'];
+        // Tenant 2 (Misty Rani): no invented regular price/discount/rating.
+        // Only an explicit DB regular_price above the sale price is shown.
+        if ($isMisty) {
+            $regPrice = (!empty($p['regular_price']) && (float)$p['regular_price'] > $price) ? (float)$p['regular_price'] : 0;
         }
         $catVal = !empty($p['category']) ? (string)$p['category'] : 'বাচ্চাদের পণ্য';
         $stockQty = (int)($p['stock_quantity'] ?? 0);
@@ -28,11 +30,11 @@ if (!function_exists('kintecay_format_product')) {
         return [
             'id' => (int)$p['id'], 'title' => $p['name'], 'slug' => $p['sku'] ?: 'item-' . $p['id'],
             'category' => $catVal, 'category_name' => $catVal, 'price' => $price, 'regular_price' => $regPrice,
-            'discount' => $regPrice > $price ? (int)round((($regPrice - $price) / $regPrice) * 100) : 15,
+            'discount' => $regPrice > $price ? (int)round((($regPrice - $price) / $regPrice) * 100) : ($isMisty ? 0 : 15),
             'stock_quantity' => $stockQty, 'is_out_of_stock' => ($stockQty <= 0),
             'image' => $imgUrl,
-            'rating' => 4.9, 'reviews' => 120 + ((int)$p['id'] % 50), 'is_flash_sale' => 1,
-            'badge' => 'হট অফার', 'description' => $p['description'] ?? '', 'landing_url' => 'product.php?id=' . (int)$p['id']
+            'rating' => $isMisty ? 0 : 4.9, 'reviews' => $isMisty ? 0 : 120 + ((int)$p['id'] % 50), 'is_flash_sale' => 1,
+            'badge' => $isMisty ? 'ক্যাশ অন ডেলিভারি' : 'হট অফার', 'description' => $p['description'] ?? '', 'landing_url' => 'product.php?id=' . (int)$p['id']
         ];
     }
 }
@@ -62,6 +64,18 @@ if (!function_exists('kintecay_products')) {
                     if ($filterCategory === null || $filterCategory === 'all' || $item['category'] === $filterCategory || $item['category_name'] === $filterCategory) {
                         $list[] = $item;
                     }
+                }
+                if ($tenantId === 2) {
+                    // Misty Rani: baby core products first, other items after.
+                    $babyKeys = ['ডায়াপার','ডায়পার','diaper','কাঁথা','katha','ব্ল্যাংকেট','blanket','বালিশ','pillow','pellow','head guard'];
+                    usort($list, static function ($a, $b) use ($babyKeys) {
+                        $score = static function ($item) use ($babyKeys) {
+                            $hay = mb_strtolower((string)$item['title'] . ' ' . (string)$item['category'], 'UTF-8');
+                            foreach ($babyKeys as $k) { if (str_contains($hay, $k)) return 0; }
+                            return 1;
+                        };
+                        return $score($a) <=> $score($b);
+                    });
                 }
                 return $list;
             } catch (Throwable $e) { return []; }

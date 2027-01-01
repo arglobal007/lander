@@ -31,12 +31,83 @@ $storeName = $store['name'] ?? 'Online Shop';
 $activeTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
 
 $landingPages = [];
+$isMistyOffers = $activeTenantId === 2;
 try {
     $pdo = baby_katha_db();
-    $stmt = $pdo->prepare("SELECT id, filename, title, created_at FROM `landing_pages` WHERE `tenant_id` = ? ORDER BY `id` DESC");
-    $stmt->execute([$activeTenantId]);
+    if ($isMistyOffers) {
+        // Tenant 2 only: attach the cheapest linked product price (tenant-2
+        // checkout profile + tenant-2 product) so every offer shows a price.
+        $stmt = $pdo->prepare(
+            "SELECT lp.id, lp.filename, lp.title, lp.created_at, MIN(pr.price) AS offer_price
+             FROM `landing_pages` lp
+             LEFT JOIN `landing_page_configs` lpc
+               ON (lpc.page_filename = lp.filename OR lpc.page_filename = CONCAT('landing/', lp.filename))
+             LEFT JOIN `checkout_profiles` cp ON cp.id = lpc.checkout_profile_id AND cp.tenant_id = 2
+             LEFT JOIN `checkout_profile_products` cpp ON cpp.checkout_profile_id = cp.id
+             LEFT JOIN `products` pr ON pr.id = cpp.product_id AND pr.tenant_id = 2 AND pr.deleted_at IS NULL
+             WHERE lp.tenant_id = 2
+             GROUP BY lp.id, lp.filename, lp.title, lp.created_at
+             ORDER BY lp.id DESC"
+        );
+        $stmt->execute();
+    } else {
+        $stmt = $pdo->prepare("SELECT id, filename, title, created_at FROM `landing_pages` WHERE `tenant_id` = ? ORDER BY `id` DESC");
+        $stmt->execute([$activeTenantId]);
+    }
     $landingPages = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
 } catch (Throwable $_) {}
+
+if ($isMistyOffers) {
+    // Customer-facing cleanup for Misty Rani only: internal campaign/person
+    // names are never shown, spelling is fixed, duplicates are hidden
+    // (display only; landing pages, tracking and orders are untouched).
+    $cleanOfferTitle = static function (string $title, string $filename): string {
+        $t = trim($title);
+        $low = mb_strtolower($t . ' ' . $filename, 'UTF-8');
+        if (str_contains($low, 'button-diaper') || str_contains($low, 'button diaper')) return 'বাটন ডায়পার (ধোয়া যায়, আবার ব্যবহারযোগ্য)';
+        if (str_contains($low, 'pant') && (str_contains($low, 'diaper') || str_contains($low, ' dp'))) return 'প্যান্ট ডায়পার (ধোয়া যায়, আবার ব্যবহারযোগ্য)';
+        if (str_contains($low, 'skirt diaper')) return 'স্কার্ট ডায়পার';
+        if (str_contains($low, 'leakage')) return 'ডাবল লিকেজ প্রোটেকশন ডায়পার';
+        if (str_contains($low, 'katha') || str_contains($low, 'কাঁথা')) return 'বেবি নকশী কাঁথা কম্বো';
+        if (str_contains($low, 'blanket')) return 'বেবি ব্ল্যাংকেট';
+        if (str_contains($low, 'head guard')) return 'Head Guard নবজাতক বালিশ';
+        if (str_contains($low, 'pellow') || str_contains($low, 'pillow')) return 'সরিষা বালিশ';
+        if (str_contains($low, 'bed shit') || str_contains($low, 'bed sheet') || str_contains($low, 'bedsheet')) return 'বেডশিট';
+        if (str_contains($low, 'intelligence') || str_contains($low, 'iqra') || str_contains($low, 'book')) return 'ইন্টেলিজেন্স বুক কম্বো';
+        if (str_contains($low, 'gain master')) return 'Gain Master Protein';
+        if (str_contains($low, 'hair')) return 'হেয়ার অয়েল';
+        if (str_contains($low, 'piles')) return 'Piles Care';
+        if (str_contains($low, 'moslin') || str_contains($low, 'muslin')) return 'মসলিন কাপড়ের পণ্য';
+        $t = str_ireplace(['Pellow','Merun','Bost','Bed Shit'], ['Pillow','Maroon','Boost','Bed Sheet'], $t);
+        $t = preg_replace('/\b(BIPRO|RANA|SHUVO|HURAYRA|HASIBUL|TIKTOK|AR FASHION|HEALTH)\b/i', '', $t);
+        $t = trim(preg_replace('/[-_\s]+/', ' ', (string)$t));
+        return $t !== '' ? $t : 'স্পেশাল অফার';
+    };
+    $offerDesc = static function (string $cleanTitle): string {
+        if (str_contains($cleanTitle, 'ডায়পার')) return 'ধুয়ে বারবার ব্যবহার করা যায়, ০–৩ বছরের বাচ্চার জন্য। ক্যাশ অন ডেলিভারি সারা দেশে।';
+        if (str_contains($cleanTitle, 'কাঁথা')) return 'নরম সুতি নকশী কাঁথার কম্বো প্যাক। ক্যাশ অন ডেলিভারি সারা দেশে।';
+        if (str_contains($cleanTitle, 'বালিশ')) return 'বাচ্চার মাথার আরামের জন্য সরিষা বালিশ। ক্যাশ অন ডেলিভারি সারা দেশে।';
+        if (str_contains($cleanTitle, 'ব্ল্যাংকেট')) return 'শীতে বাচ্চাকে উষ্ণ রাখার নরম ব্ল্যাংকেট। ক্যাশ অন ডেলিভারি সারা দেশে।';
+        if (str_contains($cleanTitle, 'বুক')) return 'বাচ্চাদের শেখার ইন্টেলিজেন্স বুক কম্বো। ক্যাশ অন ডেলিভারি সারা দেশে।';
+        return 'ক্যাশ অন ডেলিভারিতে সারা দেশে হোম ডেলিভারি। বিস্তারিত ও অর্ডার page-এ।';
+    };
+    $seenOffers = []; $cleanPages = [];
+    foreach ($landingPages as $lp) {
+        $clean = $cleanOfferTitle((string)($lp['title'] ?? ''), (string)($lp['filename'] ?? ''));
+        $price = !empty($lp['offer_price']) ? (float)$lp['offer_price'] : 0;
+        if ($price <= 0 && preg_match('/(\d{3,4})/', (string)($lp['title'] ?? '') . ' ' . (string)($lp['filename'] ?? ''), $m)) {
+            $price = (float)$m[1];
+        }
+        $key = mb_strtolower($clean, 'UTF-8') . '|' . (int)$price;
+        if (isset($seenOffers[$key])) continue;
+        $seenOffers[$key] = true;
+        $lp['display_title'] = $clean;
+        $lp['display_price'] = $price;
+        $lp['display_desc'] = $offerDesc($clean);
+        $cleanPages[] = $lp;
+    }
+    $landingPages = $cleanPages;
+}
 ?>
 <!DOCTYPE html>
 <html lang="<?= htmlspecialchars(lander_current_lang()) ?>" class="scroll-smooth">
@@ -91,7 +162,7 @@ try {
       <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
         <?php foreach ($landingPages as $lp): ?>
           <?php 
-            $cleanTitle = trim((string)($lp['title'] ?? 'স্পেশাল অফার'));
+            $cleanTitle = trim((string)($lp['display_title'] ?? $lp['title'] ?? 'স্পেশাল অফার'));
             $pageUrl = '/' . ltrim((string)$lp['filename'], '/');
           ?>
           <div class="group flex flex-col justify-between overflow-hidden rounded-2xl border border-neutral-200 bg-white p-5 shadow-xs transition-all duration-200 hover:-translate-y-1 hover:border-neutral-300 hover:shadow-md">
@@ -112,8 +183,11 @@ try {
               </h3>
               
               <p class="mt-2 text-xs text-neutral-500 line-clamp-2">
-                ক্যাশ অন ডেলিভারিতে সারাদেশে দ্রুত হোম ডেলিভারি ও আকর্ষণীয় ডিসকাউন্ট অফার।
+                <?= htmlspecialchars((string)($lp['display_desc'] ?? 'ক্যাশ অন ডেলিভারিতে সারাদেশে দ্রুত হোম ডেলিভারি ও আকর্ষণীয় ডিসকাউন্ট অফার।')) ?>
               </p>
+              <?php if (!empty($lp['display_price'])): ?>
+              <p class="mt-2 text-base font-extrabold text-neutral-900">৳<?= number_format((float)$lp['display_price']) ?> <span class="text-[11px] font-medium text-neutral-500">থেকে শুরু</span></p>
+              <?php endif; ?>
             </div>
 
             <div class="mt-5 pt-4 border-t border-neutral-100 flex items-center justify-between gap-2">
