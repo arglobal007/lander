@@ -60,7 +60,17 @@ class DeliveryRescueService
                 `notified_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
                 UNIQUE KEY `idx_tenant_order_rider` (`tenant_id`,`order_id`,`rider_phone`)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
-            foreach (['customer_notified_at' => 'DATETIME NULL', 'notify_status' => 'VARCHAR(120) NULL', 'merchant_alerted_at' => 'DATETIME NULL'] as $col => $def) {
+            $pdo->exec("CREATE TABLE IF NOT EXISTS `delivery_rescue_escalations` (
+                `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+                `tenant_id` INT NOT NULL DEFAULT 2,
+                `case_id` INT UNSIGNED NOT NULL,
+                `attempt_level` TINYINT NOT NULL,
+                `notify_status` VARCHAR(120) NULL,
+                `merchant_alerted_at` DATETIME NULL,
+                `notified_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                UNIQUE KEY `idx_case_level` (`case_id`,`attempt_level`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+            foreach (['customer_notified_at' => 'DATETIME NULL', 'notify_status' => 'VARCHAR(120) NULL', 'merchant_alerted_at' => 'DATETIME NULL', 'escalation_level' => 'TINYINT NOT NULL DEFAULT 0'] as $col => $def) {
                 if (empty($pdo->query("SHOW COLUMNS FROM `delivery_rescue_cases` LIKE '{$col}'")->fetchAll())) {
                     $pdo->exec("ALTER TABLE `delivery_rescue_cases` ADD COLUMN `{$col}` {$def}");
                 }
@@ -165,18 +175,7 @@ class DeliveryRescueService
             $ins->execute([self::TENANT_ID, $slot]);
             if ($ins->rowCount() === 0) return ['status' => 'skipped', 'message' => "Instant bucket {$slot} already ran"];
             $res = self::scan($pdo);
-            $notified = 0;
-            foreach ($res['new_cases'] ?? [] as $case) {
-                if (self::notifyCustomer($pdo, $case)) $notified++;
-            }
-            // Also catch any un-notified new cases from manual/phase-1 scans (still once per case).
-            $pending = $pdo->query("SELECT id AS case_id, order_id, order_number, customer_name, customer_phone, cod_amount, reason
-                FROM `delivery_rescue_cases` WHERE tenant_id = " . self::TENANT_ID . "
-                AND case_status = 'new' AND customer_notified_at IS NULL AND first_seen_at >= DATE_SUB(NOW(), INTERVAL 1 DAY) LIMIT 50")
-                ->fetchAll(PDO::FETCH_ASSOC) ?: [];
-            foreach ($pending as $case) {
-                if (self::notifyCustomer($pdo, $case)) $notified++;
-            }
+            $notified = self::processEscalations($pdo);
             $riderNotified = self::notifyRiderAssigned($pdo);
             $pdo->prepare("UPDATE `delivery_rescue_runs` SET cases_found = ? WHERE tenant_id = ? AND slot_key = ?")
                 ->execute([$res['scanned'], self::TENANT_ID, $slot]);
@@ -185,6 +184,51 @@ class DeliveryRescueService
         } catch (Throwable $e) {
             return ['status' => 'error', 'message' => $e->getMessage()];
         }
+    }
+
+    /**
+     * Attempt escalation, once per case per level (unique claim):
+     * level 1 first fail instant, level 2 reminder, level 3 emergency
+     * 'আজ না নিলে cancel হয়ে যাবে'. Merchant alert flag each level.
+     * Level from delivery_attempt (0/1 -> 1, 2 -> 2, >=3 -> 3); a case first
+     * seen at attempt 3 gets only the emergency message, not 1+2.
+     */
+    public static function processEscalations(PDO $pdo, int $limit = 100): int
+    {
+        self::ensureSchema($pdo);
+        $cases = $pdo->query("SELECT * FROM `delivery_rescue_cases` WHERE tenant_id = " . self::TENANT_ID . "
+            AND case_status NOT IN ('resolved','returned','customer_confirmed')
+            AND customer_phone IS NOT NULL AND customer_phone <> ''
+            AND last_seen_at >= DATE_SUB(NOW(), INTERVAL 3 DAY)
+            ORDER BY delivery_attempt DESC, id DESC LIMIT " . (int)$limit)->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        $sent = 0;
+        foreach ($cases as $case) {
+            $level = max(1, min(3, (int)($case['delivery_attempt'] ?? 0)));
+            $claim = $pdo->prepare("INSERT IGNORE INTO `delivery_rescue_escalations` (tenant_id, case_id, attempt_level, merchant_alerted_at) VALUES (?,?,?,NOW())");
+            $claim->execute([self::TENANT_ID, (int)$case['id'], $level]);
+            if ($claim->rowCount() === 0) continue; // already sent this level
+            $name = trim((string)($case['customer_name'] ?? '')) ?: 'প্রিয় গ্রাহক';
+            $orderNo = (string)($case['order_number'] ?? $case['order_id'] ?? '');
+            $cod = number_format((float)($case['cod_amount'] ?? 0));
+            if ($level === 1) {
+                $msg = "আসসালামু আলাইকুম {$name}, Misty Rani Shop থেকে বলছি। আপনার পার্সেল (অর্ডার {$orderNo}, ৳{$cod}) ডেলিভারি হয়নি বলে রাইডার জানিয়েছেন। "
+                     . "আপনি কি পার্সেলটি বাতিল করেছেন, নাকি নিতে চান? নিতে চাইলে এখনই এই নম্বরে কল/রিপ্লাই করুন — রাইডার এলাকায় থাকতেই আবার পাঠানোর ব্যবস্থা করব। ধন্যবাদ।";
+            } elseif ($level === 2) {
+                $msg = "আসসালামু আলাইকুম {$name}, মনে করিয়ে দিচ্ছি — Misty Rani Shop-এর আপনার পার্সেল (অর্ডার {$orderNo}, ৳{$cod}) দ্বিতীয়বারও ডেলিভারি হয়নি। "
+                     . "অনুগ্রহ করে ফোনটি কাছে রাখুন এবং নিতে চাইলে এখনই কল/রিপ্লাই করে জানান, আমরা আবার ডেলিভারির ব্যবস্থা করব। ধন্যবাদ।";
+            } else {
+                $msg = "জরুরি: আসসালামু আলাইকুম {$name}, Misty Rani Shop-এর আপনার পার্সেল (অর্ডার {$orderNo}, ৳{$cod}) তৃতীয়বার ডেলিভারি হয়নি। "
+                     . "আজ না নিলে অর্ডারটি cancel হয়ে যাবে এবং পার্সেল ফেরত চলে যাবে। নিতে চাইলে এখনই এই নম্বরে কল/রিপ্লাই করুন। ধন্যবাদ।";
+            }
+            $status = self::sendBoth($pdo, (string)$case['customer_phone'], $msg, (int)$case['id']);
+            $pdo->prepare("UPDATE `delivery_rescue_escalations` SET notify_status = ? WHERE case_id = ? AND attempt_level = ?")
+                ->execute([mb_substr(implode(',', $status), 0, 120), (int)$case['id'], $level]);
+            $pdo->prepare("UPDATE `delivery_rescue_cases` SET escalation_level = ?, merchant_alerted_at = NOW(),
+                customer_notified_at = COALESCE(customer_notified_at, NOW()), notify_status = ? WHERE id = ? AND tenant_id = ?")
+                ->execute([$level, mb_substr('L' . $level . ':' . implode(',', $status), 0, 120), (int)$case['id'], self::TENANT_ID]);
+            $sent++;
+        }
+        return $sent;
     }
 
     /** Instant WhatsApp+SMS to customer, exactly once per case (atomic claim). */
