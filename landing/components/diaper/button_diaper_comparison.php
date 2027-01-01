@@ -6,6 +6,7 @@
  */
 declare(strict_types=1);
 $__ayanHost = in_array(strtolower((string)($_SERVER['HTTP_HOST'] ?? '')), ['ayanbrand.com', 'www.ayanbrand.com'], true);
+$__jskidsHost = in_array(strtolower((string)($_SERVER['HTTP_HOST'] ?? '')), ['jskidsmart.com', 'www.jskidsmart.com'], true);
 
 $assetBase = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '';
 ?>
@@ -133,7 +134,7 @@ $assetBase = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '';
             </li>
             <li class="flex items-start gap-2 text-emerald-800 bg-emerald-50 p-2 rounded-xl border border-emerald-200">
               <i class="fa-solid fa-truck-fast text-emerald-600 mt-0.5 shrink-0"></i>
-              <span>সারা বাংলাদেশে হোম ডেলিভারি সম্পূর্ণ ফ্রি!</span>
+              <span><?= $__jskidsHost ? 'সারা বাংলাদেশে হোম ডেলিভারি — ঢাকায় ৳৬০, বাইরে ৳১১০!' : 'সারা বাংলাদেশে হোম ডেলিভারি সম্পূর্ণ ফ্রি!' ?></span>
             </li>
           </ul>
         </div>
