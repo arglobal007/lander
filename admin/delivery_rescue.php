@@ -24,10 +24,10 @@ $labels = ['new'=>'🆕 নতুন','contacted'=>'📞 যোগাযোগ �
     <table class="w-full text-left text-xs">
       <thead class="bg-stone-50 text-slate-600 font-bold uppercase"><tr>
         <th class="p-3">অর্ডার / Consignment</th><th class="p-3">কাস্টমার</th><th class="p-3">কারণ</th>
-        <th class="p-3 text-center">Attempt</th><th class="p-3 text-center">COD</th><th class="p-3">স্ট্যাটাস</th><th class="p-3">অ্যাকশন</th>
+        <th class="p-3 text-center">Attempt</th><th class="p-3 text-center">COD</th><th class="p-3">স্ট্যাটাস</th><th class="p-3">Instant Alert</th><th class="p-3">অ্যাকশন</th>
       </tr></thead>
       <tbody class="divide-y divide-stone-100">
-      <?php if (!$cases): ?><tr><td colspan="7" class="p-8 text-center text-slate-400">কোনো খোলা rescue case নেই 🎉</td></tr><?php endif; ?>
+      <?php if (!$cases): ?><tr><td colspan="8" class="p-8 text-center text-slate-400">কোনো খোলা rescue case নেই 🎉</td></tr><?php endif; ?>
       <?php foreach ($cases as $c): $phone = preg_replace('/\D+/', '', (string)$c['customer_phone']); $wa = str_starts_with($phone,'0') ? '88'.$phone : $phone; ?>
         <tr>
           <td class="p-3"><strong><?= htmlspecialchars((string)($c['order_number'] ?? ('#'.$c['order_id']))) ?></strong><br><span class="text-slate-400"><?= htmlspecialchars((string)($c['consignment_id'] ?? '')) ?> · <?= htmlspecialchars((string)($c['courier_provider'] ?? '')) ?></span></td>
@@ -38,6 +38,7 @@ $labels = ['new'=>'🆕 নতুন','contacted'=>'📞 যোগাযোগ �
           <td class="p-3 text-center"><?= (int)$c['delivery_attempt'] ?></td>
           <td class="p-3 text-center">৳<?= number_format((float)$c['cod_amount']) ?></td>
           <td class="p-3"><?= $labels[$c['case_status']] ?? htmlspecialchars((string)$c['case_status']) ?></td>
+          <td class="p-3"><?= !empty($c['customer_notified_at']) ? '📩 '.htmlspecialchars((string)$c['customer_notified_at']).'<br><span class="text-slate-400">'.htmlspecialchars((string)($c['notify_status'] ?? '')).'</span>' : '<span class="text-rose-600 font-bold">⏳ পাঠানো হয়নি</span>' ?></td>
           <td class="p-3"><select onchange="updateCase(<?= (int)$c['id'] ?>, this.value)" class="border rounded-lg px-2 py-1">
             <?php foreach ($labels as $k=>$v): ?><option value="<?= $k ?>" <?= $k===$c['case_status']?'selected':'' ?>><?= $v ?></option><?php endforeach; ?>
           </select></td>

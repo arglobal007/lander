@@ -2,12 +2,12 @@
 declare(strict_types=1);
 
 /**
- * DeliveryRescueService - Phase 1 of Delivery Rescue System.
- * Scheduled scans (09:00 / 14:00 / 19:00 Asia/Dhaka, via api/cron_runner.php)
+ * DeliveryRescueService - Phase 1+2 of Delivery Rescue System.
+ * Instant scans every 5 minutes (via api/cron_runner.php) + 09/14/19 summary slots
  * collect hold / return-risk parcels into delivery_rescue_cases so staff can
  * verify with the customer (rider fake-note check) and request urgent
- * reattempt. Phase 2 (auto SMS/WhatsApp) and Phase 3 (auto reattempt via
- * courier API) build on this table.
+ * reattempt. Phase 2: new case -> instant customer WhatsApp+SMS (once per case, deduped)
+ * + merchant alert flag for admin desk. Phase 3: auto reattempt via courier API.
  *
  * Scope: Mistyrani tenant (2) only for now. Other tenants untouched.
  */
@@ -51,6 +51,11 @@ class DeliveryRescueService
                 `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
                 UNIQUE KEY `idx_tenant_slot` (`tenant_id`,`slot_key`)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+            foreach (['customer_notified_at' => 'DATETIME NULL', 'notify_status' => 'VARCHAR(120) NULL', 'merchant_alerted_at' => 'DATETIME NULL'] as $col => $def) {
+                if (empty($pdo->query("SHOW COLUMNS FROM `delivery_rescue_cases` LIKE '{$col}'")->fetchAll())) {
+                    $pdo->exec("ALTER TABLE `delivery_rescue_cases` ADD COLUMN `{$col}` {$def}");
+                }
+            }
         } catch (Throwable $e) {
             error_log('[DeliveryRescueService::ensureSchema] ' . $e->getMessage());
         }
@@ -100,6 +105,7 @@ class DeliveryRescueService
               customer_phone=VALUES(customer_phone), consignment_id=VALUES(consignment_id),
               courier_provider=VALUES(courier_provider), cod_amount=VALUES(cod_amount),
               reason=VALUES(reason), delivery_attempt=VALUES(delivery_attempt), last_seen_at=NOW()");
+        $newCases = [];
         foreach ($rows as $r) {
             $reason = trim((string)($r['courier_status'] ?? '')) ?: (string)($r['status'] ?? '');
             if ((int)$r['delivery_attempt'] >= 2) $reason .= ' | attempt ' . (int)$r['delivery_attempt'];
@@ -110,8 +116,12 @@ class DeliveryRescueService
                 'cod' => (float)($r['total_amount'] ?? 0), 'reason' => mb_substr($reason, 0, 255),
                 'attempt' => (int)$r['delivery_attempt'],
             ]);
+            if ($up->rowCount() === 1) { // INSERT (update returns 2, no-change 0)
+                $r['case_id'] = (int)$pdo->lastInsertId();
+                $newCases[] = $r;
+            }
         }
-        return ['scanned' => count($rows), 'tenant_id' => $tenantId];
+        return ['scanned' => count($rows), 'tenant_id' => $tenantId, 'new_cases' => $newCases];
     }
 
     /** Cron entry: run once per scheduled slot. Returns status array for cron_runner. */
@@ -131,6 +141,119 @@ class DeliveryRescueService
         } catch (Throwable $e) {
             return ['status' => 'error', 'message' => $e->getMessage()];
         }
+    }
+
+
+    /** Phase 2 cron entry: scan every 5 minutes, instantly notify new cases. */
+    public static function runInstant(PDO $pdo): array
+    {
+        self::ensureSchema($pdo);
+        $now = new DateTimeImmutable('now', new DateTimeZone('Asia/Dhaka'));
+        $bucket = $now->format('Y-m-d-H-') . str_pad((string)(intdiv((int)$now->format('i'), 5) * 5), 2, '0', STR_PAD_LEFT);
+        $slot = 'instant-' . $bucket;
+        try {
+            $ins = $pdo->prepare("INSERT IGNORE INTO `delivery_rescue_runs` (tenant_id, slot_key) VALUES (?, ?)");
+            $ins->execute([self::TENANT_ID, $slot]);
+            if ($ins->rowCount() === 0) return ['status' => 'skipped', 'message' => "Instant bucket {$slot} already ran"];
+            $res = self::scan($pdo);
+            $notified = 0;
+            foreach ($res['new_cases'] ?? [] as $case) {
+                if (self::notifyCustomer($pdo, $case)) $notified++;
+            }
+            // Also catch any un-notified new cases from manual/phase-1 scans (still once per case).
+            $pending = $pdo->query("SELECT id AS case_id, order_id, order_number, customer_name, customer_phone, cod_amount, reason
+                FROM `delivery_rescue_cases` WHERE tenant_id = " . self::TENANT_ID . "
+                AND case_status = 'new' AND customer_notified_at IS NULL AND first_seen_at >= DATE_SUB(NOW(), INTERVAL 1 DAY) LIMIT 50")
+                ->fetchAll(PDO::FETCH_ASSOC) ?: [];
+            foreach ($pending as $case) {
+                if (self::notifyCustomer($pdo, $case)) $notified++;
+            }
+            $pdo->prepare("UPDATE `delivery_rescue_runs` SET cases_found = ? WHERE tenant_id = ? AND slot_key = ?")
+                ->execute([$res['scanned'], self::TENANT_ID, $slot]);
+            return ['status' => 'success', 'slot' => $slot, 'cases_found' => $res['scanned'],
+                    'new_cases' => count($res['new_cases'] ?? []), 'notified' => $notified];
+        } catch (Throwable $e) {
+            return ['status' => 'error', 'message' => $e->getMessage()];
+        }
+    }
+
+    /** Instant WhatsApp+SMS to customer, exactly once per case (atomic claim). */
+    public static function notifyCustomer(PDO $pdo, array $case): bool
+    {
+        self::ensureSchema($pdo);
+        $caseId = (int)($case['case_id'] ?? $case['id'] ?? 0);
+        $phone = trim((string)($case['customer_phone'] ?? ''));
+        if ($caseId <= 0 || $phone === '') return false;
+        // Claim first so parallel cron runs cannot double-message.
+        $claim = $pdo->prepare("UPDATE `delivery_rescue_cases` SET customer_notified_at = NOW(), merchant_alerted_at = NOW()
+            WHERE id = ? AND tenant_id = ? AND customer_notified_at IS NULL");
+        $claim->execute([$caseId, self::TENANT_ID]);
+        if ($claim->rowCount() === 0) return false;
+
+        $name = trim((string)($case['customer_name'] ?? '')) ?: 'প্রিয় গ্রাহক';
+        $orderNo = (string)($case['order_number'] ?? $case['order_id'] ?? '');
+        $cod = number_format((float)($case['cod_amount'] ?? $case['total_amount'] ?? 0));
+        $msg = "আসসালামু আলাইকুম {$name}, Misty Rani Shop থেকে বলছি। আপনার পার্সেল (অর্ডার {$orderNo}, ৳{$cod}) ডেলিভারি হয়নি বলে রাইডার জানিয়েছেন। "
+             . "আপনি কি পার্সেলটি বাতিল করেছেন, নাকি নিতে চান? নিতে চাইলে এখনই এই নম্বরে কল/রিপ্লাই করুন — রাইডার এলাকায় থাকতেই আবার পাঠানোর ব্যবস্থা করব। ধন্যবাদ।";
+        $status = [];
+
+        // WhatsApp (existing service; simulated no-send if tenant creds missing)
+        try {
+            require_once __DIR__ . '/whatsapp_cloud_service.php';
+            $wa = WhatsAppCloudService::sendInteractiveButtons($pdo, self::TENANT_ID, $phone, $msg, [
+                ['id' => 'rescue_confirm_' . $caseId, 'title' => 'পার্সেল নেব'],
+                ['id' => 'rescue_cancel_' . $caseId, 'title' => 'বাতিল করেছি'],
+            ]);
+            $status[] = 'wa:' . (!empty($wa['simulated']) ? 'not_configured' : (!empty($wa['ok']) ? 'sent' : 'failed'));
+        } catch (Throwable $e) { $status[] = 'wa:error'; }
+
+        // SMS (generic gateway from env/platform_settings; safe no-send if missing)
+        $status[] = 'sms:' . self::sendSms($pdo, $phone, $msg);
+
+        $pdo->prepare("UPDATE `delivery_rescue_cases` SET notify_status = ? WHERE id = ? AND tenant_id = ?")
+            ->execute([mb_substr(implode(',', $status), 0, 120), $caseId, self::TENANT_ID]);
+        return true;
+    }
+
+    private static function smsConfig(PDO $pdo): array
+    {
+        $cfg = ['url' => (string)($_ENV['SMS_GATEWAY_BASE_URL'] ?? ''), 'key' => (string)($_ENV['SMS_GATEWAY_API_KEY'] ?? ''),
+                'secret' => (string)($_ENV['SMS_GATEWAY_API_SECRET'] ?? ''), 'sender' => (string)($_ENV['SMS_GATEWAY_SENDER_ID'] ?? '')];
+        if ($cfg['url'] === '' || $cfg['key'] === '') {
+            try {
+                $rows = $pdo->query("SELECT `key_name`,`value` FROM `platform_settings` WHERE `key_name` LIKE 'sms_gateway_%'")
+                    ->fetchAll(PDO::FETCH_KEY_PAIR) ?: [];
+                $cfg['url'] = $cfg['url'] ?: (string)($rows['sms_gateway_base_url'] ?? '');
+                $cfg['key'] = $cfg['key'] ?: (string)($rows['sms_gateway_api_key'] ?? '');
+                $cfg['secret'] = $cfg['secret'] ?: (string)($rows['sms_gateway_api_secret'] ?? '');
+                $cfg['sender'] = $cfg['sender'] ?: (string)($rows['sms_gateway_sender_id'] ?? '');
+            } catch (Throwable $e) {}
+        }
+        return $cfg;
+    }
+
+    private static function sendSms(PDO $pdo, string $phone, string $msg): string
+    {
+        $cfg = self::smsConfig($pdo);
+        if ($cfg['url'] === '' || $cfg['key'] === '') return 'not_configured';
+        try {
+            $ch = curl_init($cfg['url']);
+            curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_POST => true, CURLOPT_TIMEOUT => 15,
+                CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Authorization: Bearer ' . $cfg['key']],
+                CURLOPT_POSTFIELDS => json_encode(['api_key' => $cfg['key'], 'api_secret' => $cfg['secret'],
+                    'sender_id' => $cfg['sender'], 'to' => $phone, 'message' => $msg], JSON_UNESCAPED_UNICODE)]);
+            curl_exec($ch);
+            $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            curl_close($ch);
+            $ok = $code >= 200 && $code < 300;
+            try {
+                require_once __DIR__ . '/platform_sms_service.php';
+                PlatformSmsService::ensureSchema($pdo);
+                $pdo->prepare("INSERT INTO `tenant_sms_logs` (tenant_id, recipient_phone, message_body, status) VALUES (?,?,?,?)")
+                    ->execute([self::TENANT_ID, $phone, mb_substr($msg, 0, 500), $ok ? 'sent' : 'failed']);
+            } catch (Throwable $e) {}
+            return $ok ? 'sent' : 'failed';
+        } catch (Throwable $e) { return 'error'; }
     }
 
     public static function getCases(PDO $pdo, string $status = 'open', int $limit = 100): array
