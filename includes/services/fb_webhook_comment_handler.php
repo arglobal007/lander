@@ -28,6 +28,28 @@ class FbWebhookCommentHandler
 
             if (empty($commentId) || $fromId === $fbPageId) continue;
 
+            // AI Comment Agent (public comment only; inbox = human employees):
+            // tenant 2 default ON per Page (Agent Desk toggle can turn a Page OFF);
+            // other tenants only when fb_ai_settings mode=auto/agent (unchanged).
+            // When OFF, processComment returns 'agent_off' with no reply/hide/lead,
+            // and legacy keyword rules below are NOT run for that comment.
+            $agentOn = ($tenantId === 2);
+            if (!$agentOn) {
+                try { $ms = $db->prepare("SELECT mode FROM fb_ai_settings WHERE page_id=? LIMIT 1");
+                      $ms->execute([$pageId]); $agentOn = in_array((string)$ms->fetchColumn(), ['auto','agent'], true);
+                } catch (Throwable $e) {}
+            }
+            if ($agentOn) {
+                require_once __DIR__ . '/comment_agent_service.php';
+                $status = CommentAgentService::processComment($db, $page + ['name' => $page['name'] ?? 'Page'], $val);
+                $hidden = str_starts_with($status, 'hidden') ? 1 : 0;
+                try { $db->prepare("INSERT INTO fb_comments (tenant_id, page_id, post_id, comment_id, from_id, from_name, message, is_hidden, reply_text, created_at) VALUES (?,?,?,?,?,?,?,?,?,NOW())")
+                    ->execute([$tenantId, $pageId, $postId, $commentId, $fromId, $fromName, $message, $hidden, $status]); } catch (Throwable $e) {}
+                if (class_exists('InboxService')) InboxService::recordInboundMessage($db, $tenantId, 'comment', $fromId, $fromName, $message, ['post_id' => $postId, 'comment_id' => $commentId, 'agent_status' => $status]);
+                continue;
+            }
+
+            // Legacy keyword rules for non-agent tenants
             // Auto-Hide Shield: Detect Phone Numbers
             $shouldHide = (bool)preg_match('/(?:01[3-9]\d{8})/', $message);
 
