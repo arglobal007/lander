@@ -2,6 +2,7 @@
 <?php
 require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/tracking_helper.php';
+require_once __DIR__ . '/../includes/helpers/jskids_image_helper.php';
 
 $pdo = baby_katha_db();
 $current_page_filename = basename(__FILE__);
@@ -70,13 +71,15 @@ if (isset($altPhone)) { $altPhone = '01341004204'; $altPhoneRaw = '01341004204';
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>০-২ বছরের বেবিদের ৫ পিস মসলিন কাঁথা সেট (৩২/২৮ ইঞ্চি) - ৯৯৯ টাকা</title>
+  <meta name="description" content="JS Kids Mart — ৫ পিস প্রিমিয়াম মসলিন কাঁথা সেট মাত্র ৯৯৯ টাকা, সাথে ৫ পিস রুমাল ফ্রি। সারা দেশে ক্যাশ অন ডেলিভারি।">
   
+  <?php $jskidsHeroSrcset = jskids_img_srcset(img_url($images[0]), [480, 800, 1024]); ?><link rel="preload" as="image" href="<?= htmlspecialchars(jskids_img_url(img_url($images[0]), 800)) ?>"<?php if ($jskidsHeroSrcset !== ''): ?> imagesrcset="<?= htmlspecialchars($jskidsHeroSrcset) ?>" imagesizes="(max-width: 1023px) 100vw, 560px"<?php endif; ?> fetchpriority="high" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3.708.0" /><link rel="alternate icon" href="/favicon.ico?v=3.708.0" /><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png?v=3.708.0" /><script src="/assets/js/brand_icon_engine.js?v=3.708.0" defer></script>
   <?php render_tracking_codes($pdo, $current_page_filename, 'head'); ?>
 
   <!-- Precompiled Production Tailwind CSS (Zero-Runtime Compilation) -->
   <link rel="stylesheet" href="<?php echo $assetBase ?: '..'; ?>/assets/css/tailwind.prod.css?v=<?php echo (string)(filemtime(__DIR__ . '/../assets/css/tailwind.prod.css') ?: time()); ?>" />
-  <link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css" media="print" onload="this.media='all'" /><noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css" /></noscript>
 
   <style>
     :root { --brand: #0EA5E9; --brand-dark: #0284C7; --brand-light: #E0F2FE; --accent: #F97316; --accent-hover: #EA580C; --accent-light: #FFEDD5; --dark: #1F2937; }
@@ -96,7 +99,7 @@ if (isset($altPhone)) { $altPhone = '01341004204'; $altPhoneRaw = '01341004204';
   </style>
 </head>
 
-<body class="overflow-x-hidden">
+<body class="overflow-x-hidden pb-24">
   <?php render_tracking_codes($pdo, $current_page_filename, 'body'); ?>
 
   <a href="https://wa.me/8801344054883" class="wa-float" target="_blank" aria-label="WhatsApp Contact"><i class="fa-brands fa-whatsapp"></i></a>
@@ -111,7 +114,7 @@ if (isset($altPhone)) { $altPhone = '01341004204'; $altPhoneRaw = '01341004204';
         <div class="w-full lg:w-1/2">
            <div class="sticky top-4">
                <a href="<?php echo img_url($images[0]); ?>" class="glightbox block rounded-xl overflow-hidden border border-gray-100 shadow-sm mb-3 relative group">
-                   <img src="<?php echo img_url($images[0]); ?>" alt="Muslin Katha Set" class="w-full h-auto object-cover transform transition duration-500 group-hover:scale-105">
+                   <img src="<?php echo htmlspecialchars(jskids_img_url(img_url($images[0]), 800)); ?>"<?php if ($jskidsHeroSrcset !== ''): ?> srcset="<?= htmlspecialchars($jskidsHeroSrcset) ?>" sizes="(max-width: 1023px) 100vw, 560px"<?php endif; ?> alt="৫ পিস মসলিন কাঁথা সেট" width="1000" height="1000" fetchpriority="high" decoding="async" class="w-full aspect-square object-cover transform transition duration-500 group-hover:scale-105">
                    <div class="absolute top-4 left-4 bg-red-600 text-white px-4 py-2 rounded-lg font-bold shadow-lg animate-pulse">
                        🎁 ৫ পিস রুমাল ফ্রি!
                    </div>
@@ -119,7 +122,7 @@ if (isset($altPhone)) { $altPhone = '01341004204'; $altPhoneRaw = '01341004204';
                <div class="grid grid-cols-4 gap-2">
                    <?php for($i=1; $i<5; $i++): ?>
                    <a href="<?php echo img_url($images[$i]); ?>" class="glightbox block border border-gray-200 rounded-lg overflow-hidden hover:border-brand transition">
-                       <img src="<?php echo img_url($images[$i]); ?>" alt="Katha Detail <?= $i ?>" class="w-full h-full object-cover aspect-square">
+                       <img src="<?php echo htmlspecialchars(jskids_img_url(img_url($images[$i]), 240)); ?>" alt="মসলিন কাঁথার ছবি <?= $i ?>" width="400" height="400" loading="lazy" decoding="async" fetchpriority="low" class="w-full h-full object-cover aspect-square">
                    </a>
                    <?php endfor; ?>
                </div>
@@ -214,17 +217,19 @@ if (isset($altPhone)) { $altPhone = '01341004204'; $altPhoneRaw = '01341004204';
   <p style="text-align:center;padding:8px 16px;font-size:14px;font-weight:700;">© JS Kids Mart — হটলাইন: <a href="tel:01344054883">01344054883</a>, <a href="tel:01341004204">01341004204</a></p>
 </footer>
 
-  <script src="https://cdn.jsdelivr.net/npm/glightbox/dist/js/glightbox.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/glightbox/dist/js/glightbox.min.js" defer></script>
   <script>
+    document.addEventListener('DOMContentLoaded', function() {
     const observer = new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('active'); observer.unobserve(e.target); } }), { threshold: 0.1 });
     document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
-    const lightbox = GLightbox({ touchNavigation: true, loop: true });
+    const lightbox = window.GLightbox ? GLightbox({ touchNavigation: true, loop: true }) : null;
     const stickyBar = document.getElementById('sticky-bar');
     const checkoutSec = document.getElementById('checkout');
     window.addEventListener('scroll', () => {
         if (!stickyBar || !checkoutSec) return;
         const rect = checkoutSec.getBoundingClientRect();
         stickyBar.classList.toggle('hide', rect.top <= window.innerHeight && rect.bottom >= 0);
+    });
     });
   </script>
 </body>

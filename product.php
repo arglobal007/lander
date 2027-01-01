@@ -26,6 +26,7 @@ require_once __DIR__ . '/includes/services/order_service.php';
 
 $store = kintecay_store_info();
 $productTheme = $store['theme_color'] ?? '#E11D48';
+$isJskidsProduct = (int)($store['id'] ?? 0) === 3;
 $productId = isset($_GET['id']) ? (int)$_GET['id'] : 1;
 $product = kintecay_get_product_by_id($productId);
 if (!$product) {
@@ -113,7 +114,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=3.708.0" />
   <link rel="alternate icon" href="favicon.ico?v=3.708.0" />
   <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png?v=3.708.0" />
-  <script src="/assets/js/brand_icon_engine.js?v=3.708.0" defer></script>
+  <script src="/assets/js/brand_icon_engine.js?v=3.708.0" defer<?= $isJskidsProduct ? ' fetchpriority="low"' : '' ?>></script>
   <?php require_once __DIR__ . '/includes/components/pwa_meta.php'; ?>
   <?php require_once __DIR__ . '/includes/components/schema_org.php'; ?>
 
@@ -123,8 +124,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       --brand-color: <?= htmlspecialchars($productTheme) ?>;
     }
   </style>
-  <link rel="stylesheet" href="assets/css/storefront.css?v=<?= (string)(filemtime(__DIR__ . '/assets/css/storefront.css') ?: time()) ?>" />
-  <script src="assets/js/i18n.js?v=<?= (string)(filemtime(__DIR__ . '/assets/js/i18n.js') ?: time()) ?>"></script>
+  <?php if ($isJskidsProduct): ?><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Bengali:wght@400;500;600;700;800;900&display=swap"><?php
+    // Tenant 3 only: inline storefront.css (its @import duplicates the
+    // font link above) to drop one render-blocking request + chain.
+    $jskidsCss = @file_get_contents(__DIR__ . '/assets/css/storefront.css');
+    if (is_string($jskidsCss)) $jskidsCss = preg_replace('/^\s*@import\s+url\([^)]*\)\s*;\s*/', '', $jskidsCss, 1);
+    if (!is_string($jskidsCss) || $jskidsCss === '' || stripos($jskidsCss, '@import') !== false || stripos($jskidsCss, '</style') !== false) $jskidsCss = null;
+  ?><?php if ($jskidsCss !== null): ?><style><?= $jskidsCss ?></style><?php else: ?><link rel="stylesheet" href="assets/css/storefront.css?v=<?= (string)(filemtime(__DIR__ . '/assets/css/storefront.css') ?: time()) ?>" /><?php endif; ?><?php else: ?><link rel="stylesheet" href="assets/css/storefront.css?v=<?= (string)(filemtime(__DIR__ . '/assets/css/storefront.css') ?: time()) ?>" /><?php endif; ?>
+  <script src="assets/js/i18n.js?v=<?= (string)(filemtime(__DIR__ . '/assets/js/i18n.js') ?: time()) ?>"<?= $isJskidsProduct ? ' defer' : '' ?>></script>
   <?php if (function_exists('render_tracking_header')) { render_tracking_header(); } ?>
 </head>
 
@@ -168,7 +175,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
   <?php require_once __DIR__ . '/includes/components/footer.php'; ?>
   <?php require_once __DIR__ . '/includes/components/cart_drawer.php'; ?>
-  <script src="assets/js/storefront.js?v=<?= (string)(filemtime(__DIR__ . '/assets/js/storefront.js') ?: time()) ?>"></script>
+  <script src="assets/js/storefront.js?v=<?= (string)(filemtime(__DIR__ . '/assets/js/storefront.js') ?: time()) ?>"<?= $isJskidsProduct ? ' defer' : '' ?>></script>
   <?php if (function_exists('render_tracking_footer')) { render_tracking_footer(); } ?>
 </body>
 </html>

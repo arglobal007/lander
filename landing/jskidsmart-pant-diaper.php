@@ -7,6 +7,7 @@
 
 require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/tracking_helper.php';
+require_once __DIR__ . '/../includes/helpers/jskids_image_helper.php';
 require_once __DIR__ . '/components/diaper/offer_block_helper.php';
 
 $pdo = baby_katha_db();
@@ -105,9 +106,11 @@ if (isset($altPhone)) { $altPhone = '01341004204'; $altPhoneRaw = '01341004204';
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>🎁 প্রিমিয়াম বেবি প্যান্ট ডায়াপার - JS Kids Mart | TikTok স্পেশাল অফার</title>
+  <meta name="description" content="JS Kids Mart — ধোয়া যায় এমন বেবি প্যান্ট ডায়াপার, ৩ পিস মাত্র ৪৯৯ টাকা। সারা দেশে ক্যাশ অন ডেলিভারি।">
+  <?php $jskidsHeroSrcset = jskids_img_srcset('storage/uploads/media/media_20251119_013140_bfeade39.jpg', [480, 640, 800]); ?><link rel="preload" as="image" href="<?= htmlspecialchars(jskids_img_url('storage/uploads/media/media_20251119_013140_bfeade39.jpg', 640)) ?>"<?php if ($jskidsHeroSrcset !== ''): ?> imagesrcset="<?= htmlspecialchars($jskidsHeroSrcset) ?>" imagesizes="(max-width: 639px) 100vw, 448px"<?php endif; ?> fetchpriority="high" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3.708.0" /><link rel="alternate icon" href="/favicon.ico?v=3.708.0" /><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png?v=3.708.0" /><script src="/assets/js/brand_icon_engine.js?v=3.708.0" defer></script>
   <?php render_tracking_codes($pdo, $current_page_filename, 'head'); ?>
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="<?php echo $assetBase ?: '..'; ?>/assets/css/tailwind.prod.css?v=<?php echo (string)(filemtime(__DIR__ . '/../assets/css/tailwind.prod.css') ?: time()); ?>" /><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Anek+Bangla:wght@600;700&display=swap" rel="stylesheet" /><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="<?php echo $assetBase ?: '..'; ?>/assets/css/tailwind.prod.css?v=<?php echo (string)(filemtime(__DIR__ . '/../assets/css/tailwind.prod.css') ?: time()); ?>" /><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Anek+Bangla:wght@600;700&display=swap" rel="stylesheet" /><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" media="print" onload="this.media='all'" /><noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" /></noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css" media="print" onload="this.media='all'" /><noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css" /></noscript>
   <style>
     body { font-family: 'Hind Siliguri', sans-serif; background-color: #F0F4F8; color: #37474F; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cg fill-rule='evenodd'%3E%3Cg fill='%2329B6F6' fill-opacity='0.04'%3E%3Cpath d='M0 38.59l2.83-2.83 1.41 1.41L1.41 40H0v-1.41zM0 1.4l2.83 2.83 1.41-1.41L1.41 0H0v1.41zM38.59 40l-2.83-2.83 1.41-1.41L40 38.59V40h-1.41zM40 1.41l-2.83 2.83-1.41-1.41L38.59 0H40v1.41zM20 18.6l2.83-2.83 1.41 1.41L21.41 20l2.83 2.83-1.41 1.41L20 21.41l-2.83 2.83-1.41-1.41L18.59 20l-2.83-2.83 1.41-1.41L20 18.59z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"); }
     .font-anek { font-family: 'Anek Bangla', sans-serif; }
@@ -158,7 +161,7 @@ if (isset($altPhone)) { $altPhone = '01341004204'; $altPhoneRaw = '01341004204';
         <div class="absolute inset-0 bg-green-100 rounded-full blur-3xl opacity-40 animate-pulse"></div>
         <a href="<?php echo htmlspecialchars($assetBase . '/storage/uploads/media/media_20251119_013140_bfeade39.jpg'); ?>" class="glightbox block relative z-10" data-gallery="story-gallery">
           <div class="p-3 bg-white rounded-3xl shadow-xl border border-amber-100 hover:scale-105 transition-transform duration-300">
-            <img src="<?php echo htmlspecialchars($assetBase . '/storage/uploads/media/media_20251119_013140_bfeade39.jpg'); ?>" alt="বেবি ডায়াপার প্যাক" class="w-full rounded-2xl object-cover"/>
+            <img src="<?php echo htmlspecialchars(jskids_img_url('storage/uploads/media/media_20251119_013140_bfeade39.jpg', 640)); ?>"<?php if ($jskidsHeroSrcset !== ''): ?> srcset="<?= htmlspecialchars($jskidsHeroSrcset) ?>" sizes="(max-width: 639px) 100vw, 448px"<?php endif; ?> alt="বেবি ডায়াপার প্যাক" width="800" height="800" fetchpriority="high" decoding="async" class="w-full aspect-square rounded-2xl object-cover"/>
             <p class="text-center text-xs text-gray-400 mt-2 font-medium">🔍 ট্যাপ করে ফুল স্ক্রিনে দেখুন</p>
           </div>
         </a>
@@ -189,11 +192,13 @@ if (isset($altPhone)) { $altPhone = '01341004204'; $altPhoneRaw = '01341004204';
   <!-- STICKY BOTTOM BAR (Mobile Only) -->
   <div id="stickyBar" class="fixed bottom-3 left-0 w-full px-3 z-50 md:hidden transition-transform duration-300"><div class="max-w-md mx-auto bg-white/95 backdrop-blur border border-gray-200 rounded-full shadow-lg flex items-center justify-between px-4 py-2"><a id="orderNowBtn" href="#checkout" class="inline-flex items-center gap-1.5 bg-green-600 text-white text-xs px-4 py-2 rounded-full font-bold"><i class="fa-solid fa-bag-shopping"></i> অর্ডার করুন</a><a href="tel:<?php echo $supportPhoneRaw; ?>" class="text-xs font-bold text-gray-800 hover:text-green-600"><i class="fa-solid fa-phone text-green-600"></i> <?php echo $supportPhone; ?></a></div></div>
 
-  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/glightbox/dist/js/glightbox.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/glightbox/dist/js/glightbox.min.js" defer></script>
   <script>
-    new Swiper('.reviewSlider', { loop: true, autoplay: { delay: 3500, disableOnInteraction: false }, spaceBetween: 10, slidesPerView: 1.2, centeredSlides: true, breakpoints: { 640: { slidesPerView: 2 }, 1024: { slidesPerView: 3 } }, pagination: { el: '.reviewSlider .swiper-pagination', clickable: true } });
-    const lightbox = GLightbox({ touchNavigation: true, loop: true });
+    document.addEventListener('DOMContentLoaded', function() {
+      if (window.Swiper) new Swiper('.reviewSlider', { loop: true, autoplay: { delay: 3500, disableOnInteraction: false }, spaceBetween: 10, slidesPerView: 1.2, centeredSlides: true, breakpoints: { 640: { slidesPerView: 2 }, 1024: { slidesPerView: 3 } }, pagination: { el: '.reviewSlider .swiper-pagination', clickable: true } });
+      if (window.GLightbox) GLightbox({ touchNavigation: true, loop: true });
+    });
     
     function selectOfferPackage(productId) {
       if (!productId) return;

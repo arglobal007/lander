@@ -12,6 +12,8 @@ $diaperReviews = [
     'media_20251119_031818_fbe95a96.jpg',
     'media_20251119_035805_d91a1967.jpg'
 ];
+require_once __DIR__ . '/../../../includes/helpers/jskids_image_helper.php';
+$reviewsIsJskids = jskids_is_host();
 ?>
 <section class="py-12 bg-[#F0F4F8] border-b border-gray-200">
   <div class="max-w-6xl mx-auto px-4 sm:px-6">
@@ -43,7 +45,7 @@ $diaperReviews = [
             
             <a href="<?php echo htmlspecialchars($rUrl); ?>" class="glightbox block" data-gallery="diaper-reviews">
               <div class="w-full h-80 sm:h-96 overflow-hidden bg-gray-50 flex items-center justify-center">
-                <img src="<?php echo htmlspecialchars($rUrl); ?>" alt="কাস্টমার রিভিউ <?php echo ($idx + 1); ?>" class="w-full h-full object-cover object-center hover:scale-105 transition-transform duration-300" loading="lazy" />
+                <img src="<?php echo htmlspecialchars($reviewsIsJskids ? jskids_img_url($rUrl, 480) : $rUrl); ?>" alt="কাস্টমার রিভিউ <?php echo ($idx + 1); ?>" width="480" height="640" class="w-full h-full object-cover object-center hover:scale-105 transition-transform duration-300" loading="lazy" decoding="async" fetchpriority="low" />
               </div>
             </a>
           </div>

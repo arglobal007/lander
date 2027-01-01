@@ -2,6 +2,7 @@
 <?php
 require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/tracking_helper.php';
+require_once __DIR__ . '/../includes/helpers/jskids_image_helper.php';
 
 $pdo = baby_katha_db();
 $current_page_filename = basename(__FILE__);
@@ -79,17 +80,19 @@ if (isset($altPhone)) { $altPhone = '01341004204'; $altPhoneRaw = '01341004204';
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>🎁Fast Home Delivery পাচ্ছেন! 🎁 প্রাকৃতিক সরিষার দানা (mustard seeds) দিয়ে তৈরি Head Guard Newborn Pillow</title>
+  <meta name="description" content="JS Kids Mart — প্রাকৃতিক সরিষা দানার বেবি হেড শেপিং পিলো মাত্র ৬৯০ টাকা। সারা দেশে ক্যাশ অন ডেলিভারি।">
   <meta name="facebook-domain-verification" content="wx7schlkg4q5vvgi80uc5f62evwwjj" />
+  <?php $jskidsHeroSrcset = jskids_img_srcset('storage/uploads/media/media_20260531_033248_6d35a2ec.jpg', [480, 640, 800]); ?><link rel="preload" as="image" href="<?= htmlspecialchars(jskids_img_url('storage/uploads/media/media_20260531_033248_6d35a2ec.jpg', 640)) ?>"<?php if ($jskidsHeroSrcset !== ''): ?> imagesrcset="<?= htmlspecialchars($jskidsHeroSrcset) ?>" imagesizes="(max-width: 1023px) 100vw, 448px"<?php endif; ?> fetchpriority="high" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3.708.0" /><link rel="alternate icon" href="/favicon.ico?v=3.708.0" /><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png?v=3.708.0" /><script src="/assets/js/brand_icon_engine.js?v=3.708.0" defer></script>
   <?php render_tracking_codes($pdo, $current_page_filename, 'head'); ?>
   <link rel="stylesheet" href="/assets/css/tailwind.prod.css"><script>window.tailwind = window.tailwind || { config: {} };</script>
-  <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet" /><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap" rel="stylesheet" /><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" media="print" onload="this.media='all'" /><noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" /></noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css" media="print" onload="this.media='all'" /><noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css" /></noscript>
   <style>
     :root { --brand-color: #29B6F6; } body { font-family: 'Anek Bangla', sans-serif; background-color: #F0F4F8; color: #37474F; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cg fill-rule='evenodd'%3E%3Cg fill='%2329B6F6' fill-opacity='0.05'%3E%3Cpath d='M0 38.59l2.83-2.83 1.41 1.41L1.41 40H0v-1.41zM0 1.4l2.83 2.83 1.41-1.41L1.41 0H0v1.41zM38.59 40l-2.83-2.83 1.41-1.41L40 38.59V40h-1.41zM40 1.41l-2.83 2.83-1.41-1.41L38.59 0H40v1.41zM20 18.6l2.83-2.83 1.41 1.41L21.41 20l2.83 2.83-1.41-1.41L20 21.41l-2.83 2.83-1.41-1.41L18.59 20l-2.83-2.83 1.41-1.41L20 18.59z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"); }
     h1, h2, h3, p, span, li, a, button { font-family: 'Anek Bangla', sans-serif; font-weight: 600; } .reveal { opacity: 0; transform: translateY(20px); transition: opacity .8s ease, transform .8s ease; } .reveal.show { opacity: 1; transform: translateY(0); } #stickyBar { will-change: transform; -webkit-backface-visibility: hidden; backface-visibility: hidden; } #stickyBar.hide { transform: translateY(120%); pointer-events: none; }
   </style>
 </head>
-<body class="text-base-text overflow-x-hidden">
+<body class="text-base-text overflow-x-hidden pb-24 md:pb-0">
   <?php render_tracking_codes($pdo, $current_page_filename, 'body'); ?>
 
   <div class="sticky top-0 z-[9999] w-full bg-gradient-to-r from-green-600 via-green-500 to-green-600 shadow-md">
@@ -111,7 +114,7 @@ if (isset($altPhone)) { $altPhone = '01341004204'; $altPhoneRaw = '01341004204';
             সোনামণির মাথা চ্যাপ্টা হয়ে যাওয়া নিয়ে চিন্তিত? <br class="hidden lg:block" />
             <span class="text-green-600">প্রাকৃতিক সরিষা দানার পিলো</span> ব্যবহার করুন
           </h1>
-          <div class="flex justify-center lg:justify-start mb-3"><img src="<?= htmlspecialchars($assetBase); ?>/storage/uploads/media/media_20260206_020407_44f08d55.jpeg" alt="Guarantee Card" class="w-[45%] max-w-[160px] h-auto drop-shadow-md rounded-lg" loading="lazy" /></div>
+          <div class="flex justify-center lg:justify-start mb-3"><img src="<?= htmlspecialchars(jskids_img_url('storage/uploads/media/media_20260206_020407_44f08d55.jpeg', 320)) ?>" alt="গ্যারান্টি কার্ড" width="320" height="320" class="w-[45%] max-w-[160px] h-auto aspect-square object-cover drop-shadow-md rounded-lg" loading="lazy" decoding="async" fetchpriority="low" /></div>
           <ul class="space-y-3 text-lg text-gray-600"><li class="flex items-center gap-3 justify-center lg:justify-start"><i class="fa-solid fa-check-circle text-green-500 text-xl"></i> বাচ্চার মাথার নিচে নরম সাপোর্ট দেয়</li><li class="flex items-center gap-3 justify-center lg:justify-start"><i class="fa-solid fa-check-circle text-green-500 text-xl"></i> ঘাম শুষে নিতে ও আরামদায়ক ঘুমে সাহায্য করতে পারে</li><li class="flex items-center gap-3 justify-center lg:justify-start"><i class="fa-solid fa-check-circle text-green-500 text-xl"></i> নরম ও আরামদায়ক ফেব্রিক</li></ul>
           <div class="bg-white border-2 border-green-50 rounded-xl p-5 shadow-sm inline-block w-full lg:w-auto">
               <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4"><div class="text-center sm:text-left"><span class="text-gray-400 line-through text-lg block">১৩৫০ টাকা</span><span class="text-3xl font-extrabold text-gray-900">৬৯০টাকা</span></div><div class="h-10 w-px bg-gray-200 hidden sm:block"></div><div class="text-center sm:text-left"><p class="text-green-700 font-bold text-sm">✅ ক্যাশ অন ডেলিভারি সুবিধা । পন্য হাতে পেয়ে টাকা পরিশোধ করবেন </p></div></div>
@@ -130,7 +133,7 @@ if (isset($altPhone)) { $altPhone = '01341004204'; $altPhoneRaw = '01341004204';
                 <div class="absolute -top-4 -right-4 w-24 h-24 bg-yellow-300 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob"></div>
                 <div class="absolute -bottom-4 -left-4 w-24 h-24 bg-green-300 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-2000"></div>
                 <div class="relative w-full h-full rounded-3xl overflow-hidden shadow-2xl border-4 border-white">
-                    <img id="videoThumb" src="<?= htmlspecialchars($assetBase); ?>/storage/uploads/media/media_20260531_033248_6d35a2ec.jpg" class="w-full h-full object-cover brightness-90 group-hover:brightness-75 transition-all duration-300 cursor-pointer" alt="Video Thumbnail">
+                    <img id="videoThumb" src="<?= htmlspecialchars(jskids_img_url('storage/uploads/media/media_20260531_033248_6d35a2ec.jpg', 640)) ?>"<?php if ($jskidsHeroSrcset !== ''): ?> srcset="<?= htmlspecialchars($jskidsHeroSrcset) ?>" sizes="(max-width: 1023px) 100vw, 448px"<?php endif; ?> width="720" height="1280" fetchpriority="high" decoding="async" class="w-full h-full object-cover brightness-90 group-hover:brightness-75 transition-all duration-300 cursor-pointer" alt="সরিষা বালিশের ভিডিও">
                     <div id="playButton" class="absolute inset-0 flex flex-col items-center justify-center z-20 cursor-pointer">
                          <span class="relative flex h-20 w-20">
                             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
@@ -149,7 +152,7 @@ if (isset($altPhone)) { $altPhone = '01341004204'; $altPhoneRaw = '01341004204';
     <div class="max-w-7xl mx-auto px-4 pb-10">
       <p class="text-center text-gray-500 text-sm mb-4">প্রোডাক্টের আরো ছবি</p>
       <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
-          <?php foreach ($galleryImages as $var): $img = $assetBase . '/storage/uploads/media/' . $var; ?><a href="<?= htmlspecialchars($img); ?>" class="glightbox block rounded-xl overflow-hidden bg-white border border-gray-200 shadow-md hover:shadow-lg transition-all duration-300"><div class="w-full h-36 sm:h-44 overflow-hidden bg-white flex items-center justify-center"><img src="<?= htmlspecialchars($img); ?>" class="w-full h-full object-cover transform hover:scale-105 transition-transform duration-300"></div><div class="px-3 py-2 text-center text-xs text-gray-500 font-bold">আরও দেখুন</div></a><?php endforeach; ?>
+          <?php foreach ($galleryImages as $var): $img = $assetBase . '/storage/uploads/media/' . $var; ?><a href="<?= htmlspecialchars($img); ?>" class="glightbox block rounded-xl overflow-hidden bg-white border border-gray-200 shadow-md hover:shadow-lg transition-all duration-300"><div class="w-full h-36 sm:h-44 overflow-hidden bg-white flex items-center justify-center"><img src="<?= htmlspecialchars(jskids_img_url($img, 400)); ?>" alt="সরিষা বালিশের ছবি" width="400" height="400" loading="lazy" decoding="async" fetchpriority="low" class="w-full h-full object-cover transform hover:scale-105 transition-transform duration-300"></div><div class="px-3 py-2 text-center text-xs text-gray-500 font-bold">আরও দেখুন</div></a><?php endforeach; ?>
       </div>
     </div>
   </header>
@@ -176,15 +179,15 @@ if (isset($altPhone)) { $altPhone = '01341004204'; $altPhoneRaw = '01341004204';
     <div class="max-w-7xl mx-auto"><div class="w-full bg-white/95 backdrop-blur border border-gray-200 rounded-full shadow-lg flex items-center justify-between px-3 py-2 sm:px-4 sm:py-3"><a id="orderNowBtn" href="#checkout" class="inline-flex items-center gap-2 bg-green-600 text-white px-5 py-2.5 rounded-full font-extrabold hover:bg-green-700 transition"><i class="fa-solid fa-bag-shopping"></i> এখনই অর্ডার</a><a href="tel:+8801344054883" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full font-extrabold text-gray-800 hover:bg-gray-100 transition"><i class="fa-solid fa-phone text-green-600"></i> 01344-054883</a></div></div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script><script src="https://cdn.jsdelivr.net/npm/glightbox/dist/js/glightbox.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js" defer></script><script src="https://cdn.jsdelivr.net/npm/glightbox/dist/js/glightbox.min.js" defer></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       const pb = document.getElementById("playButton");
       if (pb) pb.addEventListener("click", function () { this.parentElement.innerHTML = `<iframe class="w-full h-full rounded-3xl" src="https://www.youtube.com/embed/p5mj7wrJZ3Y?autoplay=1&mute=0&controls=1&playsinline=1&modestbranding=1&rel=0" title="Customer review video" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`; });
       const io = new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('show'); io.unobserve(e.target); } }), { threshold: .1 });
       document.querySelectorAll('.reveal').forEach(el => io.observe(el));
-      new Swiper('.reviewSlider', { loop: true, autoplay: { delay: 3000, disableOnInteraction: false }, spaceBetween: 14, slidesPerView: 1.1, centeredSlides: true, breakpoints: { 640: { slidesPerView: 2, spaceBetween: 16 }, 1024: { slidesPerView: 3, spaceBetween: 18 } }, pagination: { el: '.reviewSlider .swiper-pagination', clickable: true } });
-      GLightbox({ touchNavigation: true, loop: true, autoplayVideos: true });
+      if (window.Swiper) new Swiper('.reviewSlider', { loop: true, autoplay: { delay: 3000, disableOnInteraction: false }, spaceBetween: 14, slidesPerView: 1.1, centeredSlides: true, breakpoints: { 640: { slidesPerView: 2, spaceBetween: 16 }, 1024: { slidesPerView: 3, spaceBetween: 18 } }, pagination: { el: '.reviewSlider .swiper-pagination', clickable: true } });
+      window.GLightbox && GLightbox({ touchNavigation: true, loop: true, autoplayVideos: true });
       const sb = document.getElementById("stickyBar"), co = document.getElementById("checkout");
     if (sb && co) {
       const checkoutObserver = new IntersectionObserver(entries => {

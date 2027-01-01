@@ -367,14 +367,18 @@ $offerImgSizes = '(max-width: 639px) calc(100vw - 72px), (max-width: 767px) calc
 // exact same variant URLs here so <head> can preload it. No card image
 // means no preload link at all.
 $mistyOffersLcpPreload = null;
-if ($activeTenantId === 2) {
+if ($activeTenantId === 2 || $activeTenantId === 3) {
     require_once __DIR__ . '/includes/helpers/misty_image_helper.php';
+    require_once __DIR__ . '/includes/helpers/jskids_image_helper.php';
     foreach ($landingPages as $lp) {
         if (!empty($lp['display_image'])) {
             $lcpImgSrc = (string)$lp['display_image'];
-            $mistyOffersLcpPreload = [
+            $mistyOffersLcpPreload = $activeTenantId === 2 ? [
                 'href' => misty_img_url($lcpImgSrc, 400),
                 'srcset' => misty_img_srcset($lcpImgSrc, [320, 480, 640]),
+            ] : [
+                'href' => jskids_img_url($lcpImgSrc, 400),
+                'srcset' => jskids_img_srcset($lcpImgSrc, [320, 480, 640]),
             ];
             break;
         }
@@ -390,7 +394,7 @@ if ($activeTenantId === 2) {
   <meta name="description" content="<?= htmlspecialchars($storeName) ?> এর সকল রানিং স্পেশাল অফার ও মেগা ডিসকাউন্ট ল্যান্ডিং পেজ।" />
   <?php if ($mistyOffersLcpPreload !== null): ?><link rel="preload" as="image" href="<?= htmlspecialchars($mistyOffersLcpPreload['href']) ?>"<?php if ($mistyOffersLcpPreload['srcset'] !== ''): ?> imagesrcset="<?= htmlspecialchars($mistyOffersLcpPreload['srcset']) ?>" imagesizes="<?= htmlspecialchars($offerImgSizes) ?>"<?php endif; ?> fetchpriority="high" /><?php endif; ?>
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=3.708.0" />
-  <?php if ($activeTenantId === 2): ?><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Bengali:wght@400;500;600;700;800;900&display=swap"><?php endif; ?>
+  <?php if ($activeTenantId === 2 || $activeTenantId === 3): ?><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Bengali:wght@400;500;600;700;800;900&display=swap"><?php endif; ?>
   <link rel="stylesheet" href="assets/css/tailwind.prod.css?v=<?= (string)(filemtime(__DIR__ . '/assets/css/tailwind.prod.css') ?: time()) ?>" />
   <?php
     // Tenant 2 only (speed round 3): storefront.css is ~3.1KB, render-
@@ -402,7 +406,7 @@ if ($activeTenantId === 2) {
     // read/strip failure falls back to the original external link, which
     // is also what every other tenant keeps.
     $mistyStorefrontCss = null;
-    if ($activeTenantId === 2) {
+    if ($activeTenantId === 2 || $activeTenantId === 3) {
         $mistyStorefrontCss = @file_get_contents(__DIR__ . '/assets/css/storefront.css');
         if (is_string($mistyStorefrontCss)) {
             $mistyStorefrontCss = preg_replace('/^\s*@import\s+url\([^)]*\)\s*;\s*/', '', $mistyStorefrontCss, 1);
@@ -418,7 +422,7 @@ if ($activeTenantId === 2) {
   <style>
     :root { --brand-color: <?= htmlspecialchars($curThemeColor) ?>; }
   </style>
-  <script src="assets/js/i18n.js?v=<?= (string)(filemtime(__DIR__ . '/assets/js/i18n.js') ?: time()) ?>"<?= $activeTenantId === 2 ? ' defer' : '' ?>></script>
+  <script src="assets/js/i18n.js?v=<?= (string)(filemtime(__DIR__ . '/assets/js/i18n.js') ?: time()) ?>"<?= ($activeTenantId === 2 || $activeTenantId === 3) ? ' defer' : '' ?>></script>
 </head>
 <body class="bg-neutral-50 text-neutral-900 antialiased selection:bg-rose-500 selection:text-white">
 
@@ -455,7 +459,7 @@ if ($activeTenantId === 2) {
     <?php else: ?>
       <!-- Grid of Landing Page Offer Cards -->
       <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
-        <?php $offerImgIdx = 0; require_once __DIR__ . '/includes/helpers/misty_image_helper.php'; ?>
+        <?php $offerImgIdx = 0; require_once __DIR__ . '/includes/helpers/misty_image_helper.php'; require_once __DIR__ . '/includes/helpers/jskids_image_helper.php'; ?>
         <?php foreach ($landingPages as $lp): ?>
           <?php 
             $cleanTitle = trim((string)($lp['display_title'] ?? $lp['title'] ?? 'স্পেশাল অফার'));
@@ -463,10 +467,10 @@ if ($activeTenantId === 2) {
           ?>
           <div class="group flex flex-col justify-between overflow-hidden rounded-2xl border border-neutral-200 bg-white p-5 shadow-xs transition-all duration-200 hover:-translate-y-1 hover:border-neutral-300 hover:shadow-md">
             <div>
-              <?php if (!empty($lp['display_image'])): $isLcpImg = ($activeTenantId === 2 && $offerImgIdx === 0); $offerImgIdx++; $offerImgSrc = (string)$lp['display_image']; $offerSrcset = $activeTenantId === 2 ? misty_img_srcset($offerImgSrc, [320, 480, 640]) : ''; ?>
+              <?php if (!empty($lp['display_image'])): $isLcpImg = (($activeTenantId === 2 || $activeTenantId === 3) && $offerImgIdx === 0); $offerImgIdx++; $offerImgSrc = (string)$lp['display_image']; $offerSrcset = $activeTenantId === 2 ? misty_img_srcset($offerImgSrc, [320, 480, 640]) : ($activeTenantId === 3 ? jskids_img_srcset($offerImgSrc, [320, 480, 640]) : ''); ?>
               <a href="<?= htmlspecialchars($pageUrl) ?>" class="mb-3 block overflow-hidden rounded-xl bg-neutral-100 aspect-[4/3]">
                 <img
-                  src="<?= htmlspecialchars($activeTenantId === 2 ? misty_img_url($offerImgSrc, 400) : $offerImgSrc) ?>"
+                  src="<?= htmlspecialchars($activeTenantId === 2 ? misty_img_url($offerImgSrc, 400) : ($activeTenantId === 3 ? jskids_img_url($offerImgSrc, 400) : $offerImgSrc)) ?>"
                   <?php if ($offerSrcset !== ''): ?>srcset="<?= htmlspecialchars($offerSrcset) ?>"<?php endif; ?>
                   alt="<?= htmlspecialchars($cleanTitle) ?>"
                   width="400"
@@ -517,6 +521,6 @@ if ($activeTenantId === 2) {
   <?php require_once __DIR__ . '/includes/components/footer.php'; ?>
   <?php require_once __DIR__ . '/includes/components/mobile_nav.php'; ?>
 
-  <script src="assets/js/storefront.js?v=<?= (string)(filemtime(__DIR__ . '/assets/js/storefront.js') ?: time()) ?>"<?= $activeTenantId === 2 ? ' defer' : '' ?>></script>
+  <script src="assets/js/storefront.js?v=<?= (string)(filemtime(__DIR__ . '/assets/js/storefront.js') ?: time()) ?>"<?= ($activeTenantId === 2 || $activeTenantId === 3) ? ' defer' : '' ?>></script>
 </body>
 </html>

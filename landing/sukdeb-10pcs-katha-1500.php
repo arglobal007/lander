@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/functions.php';
 require_once __DIR__ . '/../includes/tracking_helper.php';
+require_once __DIR__ . '/../includes/helpers/jskids_image_helper.php';
 $pdo = baby_katha_db();
 $current_page_filename = basename(__FILE__);
 $assetBase = rtrim(BASE_URL, '/');
@@ -66,13 +67,15 @@ if (isset($altPhone)) { $altPhone = '01341004204'; $altPhoneRaw = '01341004204';
 <html lang="bn" class="scroll-smooth">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="JS Kids Mart — ১০ পিস বেবি নকশী কাঁথা ও ১টি ক্যাপ টাওয়েল ফ্রি, মাত্র ১৫০০ টাকা। সারা দেশে ক্যাশ অন ডেলিভারি।">
   <title>১০ পিস বেবি নকশী কাঁথা (ক্যাপ টাওয়েল ফ্রী) মাত্র ১৫০০৳ | JS Kids Mart</title>
   
+  <?php $jskidsHeroSrcset = jskids_img_srcset('storage/uploads/media/katha_10pcs_hero_banner.jpg', [480, 800, 1024]); ?><link rel="preload" as="image" href="<?= htmlspecialchars(jskids_img_url('storage/uploads/media/katha_10pcs_hero_banner.jpg', 800)) ?>"<?php if ($jskidsHeroSrcset !== ''): ?> imagesrcset="<?= htmlspecialchars($jskidsHeroSrcset) ?>" imagesizes="(max-width: 1023px) 100vw, 560px"<?php endif; ?> fetchpriority="high" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3.708.0" /><link rel="alternate icon" href="/favicon.ico?v=3.708.0" /><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png?v=3.708.0" /><script src="/assets/js/brand_icon_engine.js?v=3.708.0" defer></script>
   <?php render_tracking_codes($pdo, $current_page_filename, 'head'); ?>
   
-  <link rel="stylesheet" href="<?php echo $assetBase ?: '..'; ?>/assets/css/tailwind.prod.css?v=<?php echo (string)(filemtime(__DIR__ . '/../assets/css/tailwind.prod.css') ?: time()); ?>" /><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/><link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;600;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" /><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
+  <link rel="stylesheet" href="<?php echo $assetBase ?: '..'; ?>/assets/css/tailwind.prod.css?v=<?php echo (string)(filemtime(__DIR__ . '/../assets/css/tailwind.prod.css') ?: time()); ?>" /><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" media="print" onload="this.media='all'"/><noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/></noscript><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;600;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" /><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
 
   <style>
     :root {
@@ -142,7 +145,7 @@ if (isset($altPhone)) { $altPhone = '01341004204'; $altPhoneRaw = '01341004204';
             </div>
             <div class="w-full lg:w-1/2 order-1 lg:order-2">
                 <div class="animate__animated animate__fadeInRight">
-                    <img src="<?= htmlspecialchars($assetBase); ?>/storage/uploads/media/katha_10pcs_hero_banner.jpg" alt="১০ পিস বেবি নকশী কাঁথা" class="w-full rounded-2xl shadow-xl object-cover border-4 border-white">
+                    <img src="<?= htmlspecialchars(jskids_img_url('storage/uploads/media/katha_10pcs_hero_banner.jpg', 800)) ?>"<?php if ($jskidsHeroSrcset !== ''): ?> srcset="<?= htmlspecialchars($jskidsHeroSrcset) ?>" sizes="(max-width: 1023px) 100vw, 560px"<?php endif; ?> alt="১০ পিস বেবি নকশী কাঁথা" width="1024" height="768" fetchpriority="high" decoding="async" class="w-full aspect-[4/3] rounded-2xl shadow-xl object-cover border-4 border-white">
                 </div>
             </div>
         </div>

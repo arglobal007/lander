@@ -9,7 +9,7 @@ declare(strict_types=1);
  */
 require_once dirname(__DIR__) . '/i18n_helper.php';
 // Mistyrani (tenant 2) mobile: shrink floating trigger so it covers less card content.
-$spinIsTenant2 = function_exists('kintecay_store_info') && (int)(kintecay_store_info()['id'] ?? 0) === 2;
+$spinIsTenant2 = function_exists('kintecay_store_info') && in_array((int)(kintecay_store_info()['id'] ?? 0), [2, 3], true); // tenant 3: same smaller mobile trigger
 ?>
 <?php if ($spinIsTenant2): ?><style>@media(max-width:639px){#spinWheelTrigger{bottom:calc(4.5rem + env(safe-area-inset-bottom,0px));left:.5rem}#spinWheelTrigger button{padding:.55rem .7rem}#spinWheelTrigger .fa-dharmachakra{font-size:1rem}}</style><?php endif; ?>
 

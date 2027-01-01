@@ -9,6 +9,8 @@ $__ayanHost = in_array(strtolower((string)($_SERVER['HTTP_HOST'] ?? '')), ['ayan
 $supportPhone = $supportPhone ?? '01836-291136';
 $supportPhoneRaw = preg_replace('/[^0-9]/', '', $supportPhone);
 $assetBase = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '';
+require_once __DIR__ . '/../../../includes/helpers/jskids_image_helper.php';
+$benefitsIsJskids = jskids_is_host();
 ?>
 
 <!-- 1. COLOR & PRINT VARIANT SHOWCASE GALLERY -->
@@ -22,25 +24,25 @@ $assetBase = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '';
 
     <!-- 8-in-1 Main Showcase Banner -->
     <div class="max-w-3xl mx-auto mb-8 rounded-3xl overflow-hidden shadow-xl border-2 border-purple-200">
-      <img src="<?php echo $assetBase; ?>/assets/images/button_diaper/button_diaper_collage_8in1.jpg" alt="বাটন ডায়াপারের ৮টি কালার ভ্যারিয়েন্ট" class="w-full object-cover">
+      <img src="<?php echo htmlspecialchars($benefitsIsJskids ? jskids_img_url('assets/images/button_diaper/button_diaper_collage_8in1.jpg', 640) : $assetBase . '/assets/images/button_diaper/button_diaper_collage_8in1.jpg'); ?>" width="800" height="600" loading="lazy" decoding="async" fetchpriority="low" alt="বাটন ডায়াপারের ৮টি কালার ভ্যারিয়েন্ট" class="w-full object-cover">
     </div>
 
     <!-- Individual Variant Thumbs -->
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 max-w-4xl mx-auto">
       <div class="bg-slate-50 p-2.5 rounded-2xl border border-gray-200 text-center space-y-1.5 hover:shadow-md transition-shadow">
-        <img src="<?php echo $assetBase; ?>/assets/images/button_diaper/button_diaper_penguin_cartoon.jpg" alt="পেঙ্গুইন কার্টুন প্রিন্ট" class="w-full h-36 object-cover rounded-xl">
+        <img src="<?php echo htmlspecialchars($benefitsIsJskids ? jskids_img_url('assets/images/button_diaper/button_diaper_penguin_cartoon.jpg', 640) : $assetBase . '/assets/images/button_diaper/button_diaper_penguin_cartoon.jpg'); ?>" width="800" height="600" loading="lazy" decoding="async" fetchpriority="low" alt="পেঙ্গুইন কার্টুন প্রিন্ট" class="w-full h-36 object-cover rounded-xl">
         <span class="text-xs font-bold text-gray-800 block">🐧 কিউট পেঙ্গুইন</span>
       </div>
       <div class="bg-slate-50 p-2.5 rounded-2xl border border-gray-200 text-center space-y-1.5 hover:shadow-md transition-shadow">
-        <img src="<?php echo $assetBase; ?>/assets/images/button_diaper/button_diaper_marble_blue.jpg" alt="মার্বেল ব্লু" class="w-full h-36 object-cover rounded-xl">
+        <img src="<?php echo htmlspecialchars($benefitsIsJskids ? jskids_img_url('assets/images/button_diaper/button_diaper_marble_blue.jpg', 640) : $assetBase . '/assets/images/button_diaper/button_diaper_marble_blue.jpg'); ?>" width="800" height="600" loading="lazy" decoding="async" fetchpriority="low" alt="মার্বেল ব্লু" class="w-full h-36 object-cover rounded-xl">
         <span class="text-xs font-bold text-gray-800 block">🌊 মার্বেল ব্লু</span>
       </div>
       <div class="bg-slate-50 p-2.5 rounded-2xl border border-gray-200 text-center space-y-1.5 hover:shadow-md transition-shadow">
-        <img src="<?php echo $assetBase; ?>/assets/images/button_diaper/button_diaper_orange_polka.jpg" alt="পোলকা অরেঞ্জ" class="w-full h-36 object-cover rounded-xl">
+        <img src="<?php echo htmlspecialchars($benefitsIsJskids ? jskids_img_url('assets/images/button_diaper/button_diaper_orange_polka.jpg', 640) : $assetBase . '/assets/images/button_diaper/button_diaper_orange_polka.jpg'); ?>" width="800" height="600" loading="lazy" decoding="async" fetchpriority="low" alt="পোলকা অরেঞ্জ" class="w-full h-36 object-cover rounded-xl">
         <span class="text-xs font-bold text-gray-800 block">🍊 পোলকা অরেঞ্জ</span>
       </div>
       <div class="bg-slate-50 p-2.5 rounded-2xl border border-gray-200 text-center space-y-1.5 hover:shadow-md transition-shadow">
-        <img src="<?php echo $assetBase; ?>/assets/images/button_diaper/button_diaper_deep_teal.jpg" alt="ডিপ টিল গ্রিন" class="w-full h-36 object-cover rounded-xl">
+        <img src="<?php echo htmlspecialchars($benefitsIsJskids ? jskids_img_url('assets/images/button_diaper/button_diaper_deep_teal.jpg', 640) : $assetBase . '/assets/images/button_diaper/button_diaper_deep_teal.jpg'); ?>" width="800" height="600" loading="lazy" decoding="async" fetchpriority="low" alt="ডিপ টিল গ্রিন" class="w-full h-36 object-cover rounded-xl">
         <span class="text-xs font-bold text-gray-800 block">🌲 রয়েল টিল গ্রিন</span>
       </div>
     </div>
@@ -112,7 +114,7 @@ $assetBase = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '';
   <div class="max-w-5xl mx-auto px-4 sm:px-6">
     <div class="bg-gradient-to-r from-emerald-50 via-teal-50 to-emerald-50 border-2 border-emerald-300 rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row items-center gap-6 sm:gap-8 shadow-sm">
       <div class="w-full md:w-1/2 rounded-2xl overflow-hidden shadow-md border-2 border-white">
-        <img src="<?php echo $assetBase; ?>/assets/images/button_diaper/button_diaper_pocket_insert_demo.jpg" alt="প্যাড ব্যবহারের সহজ নিয়ম" class="w-full h-auto object-cover">
+        <img src="<?php echo htmlspecialchars($benefitsIsJskids ? jskids_img_url('assets/images/button_diaper/button_diaper_pocket_insert_demo.jpg', 640) : $assetBase . '/assets/images/button_diaper/button_diaper_pocket_insert_demo.jpg'); ?>" width="800" height="600" loading="lazy" decoding="async" fetchpriority="low" alt="প্যাড ব্যবহারের সহজ নিয়ম" class="w-full h-auto object-cover">
       </div>
       <div class="w-full md:w-1/2 space-y-3">
         <span class="bg-emerald-600 text-white text-xs font-extrabold px-3 py-1 rounded-full uppercase">প্যাড ব্যবহারের সহজ নিয়ম</span>

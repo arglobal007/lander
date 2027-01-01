@@ -26,14 +26,15 @@ if (str_starts_with($cleanWaDigits, '0')) {
 }
 
 $waIsMisty = (int)($waStore['id'] ?? 0) === 2;
+$waIsJskids = (int)($waStore['id'] ?? 0) === 3;
 $waGreeting = rawurlencode('আসসালামু আলাইকুম, ' . ($waStore['name'] ?? 'BebshaBD') . ' থেকে পণ্য ও অর্ডার সম্পর্কে জানতে চাচ্ছি।');
 $waUrl = 'https://wa.me/' . $cleanWaDigits . '?text=' . $waGreeting;
 ?>
 
 <!-- Floating WhatsApp Customer Care Action -->
-<?php if ($waIsMisty): ?>
+<?php if ($waIsMisty || $waIsJskids): ?>
 <style>
-/* Tenant 2 (mistyrani.store) only: smaller mobile WhatsApp button sitting
+/* Tenant 2 (mistyrani.store) + tenant 3 (jskidsmart.com): smaller mobile WhatsApp button sitting
    just above the mobile bottom nav, so it covers less of the cards. */
 @media (max-width: 639px) {
   #floatingWhatsAppWidget { bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px)) !important; right: 0.75rem !important; }
@@ -55,7 +56,7 @@ $waUrl = 'https://wa.me/' . $cleanWaDigits . '?text=' . $waGreeting;
         class="flex items-center gap-2.5 bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white p-3 sm:px-4 sm:py-3 rounded-full shadow-2xl transition-all duration-300 border border-emerald-400/30"
     >
         <!-- Pulse Status Beacon -->
-        <span class="<?= $waIsMisty ? 'hidden sm:flex' : 'flex' ?> relative h-3 w-3">
+        <span class="<?= ($waIsMisty || $waIsJskids) ? 'hidden sm:flex' : 'flex' ?> relative h-3 w-3">
             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-300 opacity-75"></span>
             <span class="relative inline-flex rounded-full h-3 w-3 bg-white"></span>
         </span>

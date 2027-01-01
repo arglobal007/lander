@@ -4,6 +4,8 @@
  * Extracted for FAANG Rule 3 Modular Architecture compliance.
  */
 defined('BASE_URL') || exit('Direct access not permitted');
+require_once __DIR__ . '/../../includes/helpers/jskids_image_helper.php';
+$headReviewsIsJskids = jskids_is_host();
 ?>
   <!-- Customer Review Swiper -->
   <section class="py-12 bg-base-bg">
@@ -15,7 +17,7 @@ defined('BASE_URL') || exit('Direct access not permitted');
       <div class="swiper reviewSlider p-4 rounded-3xl shadow-xl bg-white border border-gray-200">
         <div class="swiper-wrapper">
           <?php $idx = 1; foreach ($reviewImages as $imgName): $img = $assetBase . "/storage/uploads/media/" . $imgName; ?>
-          <div class="swiper-slide"><div class="rounded-2xl bg-white border border-gray-100 shadow-md hover:shadow-2xl overflow-hidden transform hover:scale-105 transition duration-300"><div class="flex items-center gap-3 px-4 pt-3 pb-2"><span class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-green-600 text-white font-semibold"><?= $idx; ?></span><span class="text-gray-900 font-semibold">রিভিউ <?= $idx; ?></span></div><a href="<?= htmlspecialchars($img); ?>" class="glightbox" data-gallery="messenger-review"><div class="w-full h-[400px] overflow-hidden rounded-b-2xl"><img src="<?= htmlspecialchars($img); ?>" alt="রিভিউ <?= $idx; ?>" class="w-full h-full object-cover object-center" /></div></a></div></div>
+          <div class="swiper-slide"><div class="rounded-2xl bg-white border border-gray-100 shadow-md hover:shadow-2xl overflow-hidden transform hover:scale-105 transition duration-300"><div class="flex items-center gap-3 px-4 pt-3 pb-2"><span class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-green-600 text-white font-semibold"><?= $idx; ?></span><span class="text-gray-900 font-semibold">রিভিউ <?= $idx; ?></span></div><a href="<?= htmlspecialchars($img); ?>" class="glightbox" data-gallery="messenger-review"><div class="w-full h-[400px] overflow-hidden rounded-b-2xl"><img src="<?= htmlspecialchars($headReviewsIsJskids ? jskids_img_url($img, 480) : $img); ?>" alt="কাস্টমার রিভিউ <?= $idx; ?>" width="480" height="640" loading="lazy" decoding="async" fetchpriority="low" class="w-full h-full object-cover object-center" /></div></a></div></div>
           <?php $idx++; endforeach; ?>
         </div>
         <div class="swiper-pagination mt-4"></div>

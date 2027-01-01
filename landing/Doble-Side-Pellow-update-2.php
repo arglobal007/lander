@@ -2,6 +2,7 @@
 <?php
 require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/tracking_helper.php';
+require_once __DIR__ . '/../includes/helpers/jskids_image_helper.php';
 
 $pdo = baby_katha_db(); 
 $current_page_filename = basename(__FILE__);
@@ -71,15 +72,17 @@ if (isset($altPhone)) { $altPhone = '01341004204'; $altPhoneRaw = '01341004204';
 <html lang="bn" class="scroll-smooth">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="JS Kids Mart — প্রিমিয়াম বেবি ডাবল হেড শেপিং কোলবালিশ মাত্র ৮৯০ টাকা, ফ্রি ডেলিভারি। ক্যাশ অন ডেলিভারি।">
   <title>প্রিমিয়াম বেবি ডাবল হেড শেপিং কোলবালিশ | নিশ্চিন্ত ঘুম</title>
   
+  <?php $jskidsHeroSrcset = jskids_img_srcset(img_url('media_20260928_021145_6c1c5bc1.jpeg'), [480, 800, 1024]); ?><link rel="preload" as="image" href="<?= htmlspecialchars(jskids_img_url(img_url('media_20260928_021145_6c1c5bc1.jpeg'), 800)) ?>"<?php if ($jskidsHeroSrcset !== ''): ?> imagesrcset="<?= htmlspecialchars($jskidsHeroSrcset) ?>" imagesizes="(max-width: 767px) 100vw, 736px"<?php endif; ?> fetchpriority="high" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3.708.0" /><link rel="alternate icon" href="/favicon.ico?v=3.708.0" /><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png?v=3.708.0" /><script src="/assets/js/brand_icon_engine.js?v=3.708.0" defer></script>
   <?php render_tracking_codes($pdo, $current_page_filename, 'head'); ?>
 
   <!-- Precompiled Production Tailwind CSS (Zero-Runtime Compilation) -->
   <link rel="stylesheet" href="<?php echo $assetBase ?: '..'; ?>/assets/css/tailwind.prod.css?v=<?php echo (string)(filemtime(__DIR__ . '/../assets/css/tailwind.prod.css') ?: time()); ?>" />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" /><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" /><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
 
   <style>
     :root {
@@ -114,7 +117,7 @@ if (isset($altPhone)) { $altPhone = '01341004204'; $altPhoneRaw = '01341004204';
   <section class="pt-6 pb-12 bg-white">
       <div class="max-w-3xl mx-auto px-4 sm:px-6">
           <div class="image-frame mb-8 relative">
-              <img src="<?php echo img_url('media_20260928_021145_6c1c5bc1.jpeg'); ?>" alt="প্রিমিয়াম বেবি ডাবল হেড শেপিং কোলবালিশ" class="w-full h-auto object-cover">
+              <img src="<?php echo htmlspecialchars(jskids_img_url(img_url('media_20260928_021145_6c1c5bc1.jpeg'), 800)); ?>"<?php if ($jskidsHeroSrcset !== ''): ?> srcset="<?= htmlspecialchars($jskidsHeroSrcset) ?>" sizes="(max-width: 767px) 100vw, 736px"<?php endif; ?> alt="প্রিমিয়াম বেবি ডাবল হেড শেপিং কোলবালিশ" width="1000" height="1000" fetchpriority="high" decoding="async" class="w-full aspect-square object-cover">
               <div class="absolute top-4 right-4 bg-accent text-white px-4 py-1.5 rounded-full text-sm font-black shadow-lg animate-pulse">
                   ৪৬% ডিসকাউন্ট
               </div>
@@ -148,7 +151,7 @@ if (isset($altPhone)) { $altPhone = '01341004204'; $altPhoneRaw = '01341004204';
   <section id="checkout" class="py-16 bg-white border-t border-slate-100 relative">
       <div class="max-w-3xl mx-auto px-4 sm:px-6">
           <div class="image-frame mb-12 max-w-lg mx-auto">
-              <img src="<?php echo img_url('media_20260928_021157_8d909c1c.jpeg'); ?>" class="w-full h-auto object-cover" alt="Final Product Look">
+              <img src="<?php echo htmlspecialchars(jskids_img_url(img_url('media_20260928_021157_8d909c1c.jpeg'), 640)); ?>" width="1000" height="1000" loading="lazy" decoding="async" fetchpriority="low" class="w-full aspect-square object-cover" alt="ডাবল হেড শেপিং কোলবালিশ">
           </div>
 
           <div class="text-center mb-10">
@@ -169,7 +172,7 @@ if (isset($altPhone)) { $altPhone = '01341004204'; $altPhoneRaw = '01341004204';
                   foreach ($variants as $var):
                   ?>
                   <div class="w-14 h-14 rounded-full border-2 border-slate-200 overflow-hidden bg-white">
-                      <img src="<?php echo htmlspecialchars(img_url($var)); ?>" alt="Color Variant" class="w-full h-full object-cover">
+                      <img src="<?php echo htmlspecialchars(jskids_img_url(img_url($var), 240)); ?>" alt="কালার ভ্যারিয়েন্ট" width="240" height="240" loading="lazy" decoding="async" fetchpriority="low" class="w-full h-full object-cover">
                   </div>
                   <?php endforeach; ?>
               </div>

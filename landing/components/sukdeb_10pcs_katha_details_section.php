@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/../../includes/helpers/jskids_image_helper.php'; ?>
 <?php
 /**
  * Sukdeb 10 Pcs Katha Combo Details Component
@@ -61,7 +62,7 @@ $modelKathas = [
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6 reveal">
           <div class="bg-gray-50 rounded-2xl overflow-hidden border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
               <div class="relative overflow-hidden group aspect-[4/3]">
-                  <img src="<?= htmlspecialchars($assetBase); ?>/storage/uploads/media/katha_10pcs_box_banner.jpg" alt="১০ পিস কাথা গিফট বক্স প্যাকেজ" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
+                  <img src="<?= htmlspecialchars(jskids_img_url('storage/uploads/media/katha_10pcs_box_banner.jpg', 640)) ?>" srcset="<?= htmlspecialchars(jskids_img_srcset('storage/uploads/media/katha_10pcs_box_banner.jpg', [400, 640, 800])) ?>" sizes="(max-width: 767px) 100vw, 560px" width="800" height="600" decoding="async" fetchpriority="low" alt="১০ পিস কাথা গিফট বক্স প্যাকেজ" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
                   <span class="absolute top-3 left-3 bg-[#E11D48] text-white text-xs font-bold px-3 py-1 rounded-full shadow-md">গিফট বক্স কালেকশন</span>
               </div>
               <div class="p-4 text-center">
@@ -71,7 +72,7 @@ $modelKathas = [
           </div>
           <div class="bg-gray-50 rounded-2xl overflow-hidden border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
               <div class="relative overflow-hidden group aspect-[4/3]">
-                  <img src="<?= htmlspecialchars($assetBase); ?>/storage/uploads/media/katha_10pcs_vase_banner.jpg" alt="১০ পিস কাথা ভ্যারাইটি" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
+                  <img src="<?= htmlspecialchars(jskids_img_url('storage/uploads/media/katha_10pcs_vase_banner.jpg', 640)) ?>" srcset="<?= htmlspecialchars(jskids_img_srcset('storage/uploads/media/katha_10pcs_vase_banner.jpg', [400, 640, 800])) ?>" sizes="(max-width: 767px) 100vw, 560px" width="800" height="600" decoding="async" fetchpriority="low" alt="১০ পিস কাথা ভ্যারাইটি" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
                   <span class="absolute top-3 left-3 bg-[#16A34A] text-white text-xs font-bold px-3 py-1 rounded-full shadow-md">১০টি ভিন্ন ভিন্ন কালার</span>
               </div>
               <div class="p-4 text-center">
@@ -95,7 +96,7 @@ $modelKathas = [
           <?php foreach ($modelKathas as $mk): ?>
           <div class="bg-white rounded-2xl overflow-hidden border border-gray-200 shadow-sm hover:shadow-lg transition-all group flex flex-col">
               <div class="relative overflow-hidden aspect-[3/4] bg-gray-100">
-                  <img src="<?= htmlspecialchars($assetBase); ?>/storage/uploads/media/<?= $mk['img']; ?>" alt="<?= htmlspecialchars($mk['title']); ?>" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
+                  <img src="<?= htmlspecialchars(jskids_img_url('storage/uploads/media/' . $mk['img'], 480)) ?>" srcset="<?= htmlspecialchars(jskids_img_srcset('storage/uploads/media/' . $mk['img'], [320, 480, 640])) ?>" sizes="(max-width: 767px) 50vw, 280px" width="640" height="480" decoding="async" fetchpriority="low" alt="<?= htmlspecialchars($mk['title']); ?>" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
                   <span class="absolute top-2.5 right-2.5 bg-[#16A34A] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full shadow-md"><?= $mk['badge']; ?></span>
               </div>
               <div class="p-3 text-center bg-white flex-1 flex flex-col justify-center border-t border-gray-100">
@@ -109,7 +110,7 @@ $modelKathas = [
       <!-- Lifestyle Quality Banner -->
       <div class="mt-8 bg-gradient-to-r from-emerald-50 via-teal-50 to-green-50 rounded-2xl p-4 md:p-6 border border-emerald-100 flex flex-col md:flex-row items-center gap-6 shadow-sm reveal">
           <div class="w-full md:w-2/5 shrink-0 overflow-hidden rounded-xl shadow-md">
-              <img src="<?= htmlspecialchars($assetBase); ?>/storage/uploads/media/katha_10pcs_outdoor_fan.jpg" alt="রঙিন নকশী কাথা কালেকশন" class="w-full aspect-[4/3] object-cover hover:scale-105 transition-transform duration-500" loading="lazy">
+              <img src="<?= htmlspecialchars(jskids_img_url('storage/uploads/media/katha_10pcs_outdoor_fan.jpg', 640)) ?>" srcset="<?= htmlspecialchars(jskids_img_srcset('storage/uploads/media/katha_10pcs_outdoor_fan.jpg', [400, 640, 800])) ?>" sizes="(max-width: 767px) 100vw, 560px" width="800" height="600" decoding="async" fetchpriority="low" alt="রঙিন নকশী কাথা কালেকশন" class="w-full aspect-[4/3] object-cover hover:scale-105 transition-transform duration-500" loading="lazy">
           </div>
           <div class="w-full md:w-3/5 text-center md:text-left">
               <span class="inline-block bg-[#16A34A] text-white text-[11px] font-bold px-3 py-1 rounded-full mb-2">১০০% কালার গ্যারান্টি</span>

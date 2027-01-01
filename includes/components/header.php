@@ -8,10 +8,11 @@ $curStoreName = $storeInfo['name'] ?? 'BebshaBD';
 $curThemeColor = $storeInfo['theme_color'] ?? '#E11D48';
 $isCustomStore = !empty($storeInfo['is_custom']);
 $headerIsMisty = (int)($storeInfo['id'] ?? 0) === 2;
+$headerIsJskids = (int)($storeInfo['id'] ?? 0) === 3;
 ?>
-<?php if ($headerIsMisty): ?>
+<?php if ($headerIsMisty || $headerIsJskids): ?>
 <style>
-/* Tenant 2 (mistyrani.store) only: bigger mobile tap targets in the header
+/* Tenant 2 + tenant 3 (jskidsmart.com): bigger mobile tap targets in the header
    category strip and cart button, without changing other tenants. */
 @media (max-width: 1023px) {
   header a[data-i18n="offers"], header a[data-i18n-cat], header a[data-i18n="all"] {

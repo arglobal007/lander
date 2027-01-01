@@ -11,6 +11,9 @@
 $skirtImg1 = (!empty($assetBase) ? $assetBase : '') . '/storage/uploads/media/media_20260129_042447_1c6a6977.jpeg';
 $skirtImg2 = (!empty($assetBase) ? $assetBase : '') . '/storage/uploads/media/media_20260514_004906_94c773b9.jpeg';
 $targetSkirtId = !empty($pkgSkirtId) ? (int)$pkgSkirtId : 235;
+require_once __DIR__ . '/../../includes/helpers/jskids_image_helper.php';
+$skirtImg1 = jskids_img_url($skirtImg1, 640);
+$skirtImg2 = jskids_img_url($skirtImg2, 640);
 ?>
 <section class="py-10 bg-gradient-to-b from-emerald-50/60 via-white to-emerald-50/40 border-y-2 border-emerald-200/80">
   <div class="max-w-4xl mx-auto px-4 sm:px-6">
@@ -33,11 +36,11 @@ $targetSkirtId = !empty($pkgSkirtId) ? (int)$pkgSkirtId : 235;
       <!-- Image Preview -->
       <div class="grid grid-cols-2 gap-3">
         <a href="<?php echo htmlspecialchars($skirtImg1); ?>" class="glightbox block relative group rounded-2xl overflow-hidden shadow-lg border-2 border-emerald-200" data-gallery="skirt-gallery">
-          <img src="<?php echo htmlspecialchars($skirtImg1); ?>" alt="ওয়াশেবল স্কার্ট ডায়াপার" class="w-full h-48 sm:h-56 object-cover group-hover:scale-105 transition-transform duration-300" />
+          <img src="<?php echo htmlspecialchars($skirtImg1); ?>" alt="ওয়াশেবল স্কার্ট ডায়াপার" width="640" height="480" loading="lazy" decoding="async" fetchpriority="low" class="w-full h-48 sm:h-56 object-cover group-hover:scale-105 transition-transform duration-300" />
           <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-semibold">🔍 জুম করে দেখুন</div>
         </a>
         <a href="<?php echo htmlspecialchars($skirtImg2); ?>" class="glightbox block relative group rounded-2xl overflow-hidden shadow-lg border-2 border-emerald-200" data-gallery="skirt-gallery">
-          <img src="<?php echo htmlspecialchars($skirtImg2); ?>" alt="স্কার্ট ডায়াপার সাইজ" class="w-full h-48 sm:h-56 object-cover group-hover:scale-105 transition-transform duration-300" />
+          <img src="<?php echo htmlspecialchars($skirtImg2); ?>" alt="স্কার্ট ডায়াপার সাইজ" width="640" height="480" loading="lazy" decoding="async" fetchpriority="low" class="w-full h-48 sm:h-56 object-cover group-hover:scale-105 transition-transform duration-300" />
           <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-semibold">🔍 জুম করে দেখুন</div>
         </a>
       </div>

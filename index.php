@@ -37,6 +37,7 @@ if ($isMasterPlatformHost && (int)($currentTenant['id'] ?? 1) === 1) {
 $store = kintecay_store_info();
 $brandColor = $store['theme_color'] ?? '#E11D48';
 $isMistyHome = (int)($store['id'] ?? $currentTenant['id'] ?? 0) === 2;
+$isJskidsHome = (int)($store['id'] ?? $currentTenant['id'] ?? 0) === 3;
 ?>
 <!DOCTYPE html>
 <html lang="<?= htmlspecialchars(lander_current_lang()) ?>" class="scroll-smooth">
@@ -51,8 +52,8 @@ $isMistyHome = (int)($store['id'] ?? $currentTenant['id'] ?? 0) === 2;
   <link rel="alternate icon" href="favicon.ico?v=3.708.0" />
   <?php /* Tenant 2: pwa_meta.php below already emits this same
            apple-touch-icon; skip the duplicate. Other tenants unchanged. */ ?>
-  <?php if (!$isMistyHome): ?><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png?v=3.708.0" /><?php endif; ?>
-  <script src="/assets/js/brand_icon_engine.js?v=3.708.0" defer<?= $isMistyHome ? ' fetchpriority="low"' : '' ?>></script>
+  <?php if (!$isMistyHome && !$isJskidsHome): ?><link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png?v=3.708.0" /><?php endif; ?>
+  <script src="/assets/js/brand_icon_engine.js?v=3.708.0" defer<?= ($isMistyHome || $isJskidsHome) ? ' fetchpriority="low"' : '' ?>></script>
   <?php require_once __DIR__ . '/includes/components/pwa_meta.php'; ?>
   <?php require_once __DIR__ . '/includes/components/schema_org.php'; ?>
   
@@ -71,8 +72,8 @@ $isMistyHome = (int)($store['id'] ?? $currentTenant['id'] ?? 0) === 2;
   </style>
 
   <!-- Storefront Custom Styles & Typography -->
-  <?php if ($isMistyHome): ?>
-  <?php /* Tenant 2 only (speed round 3): storefront.css is 3.1KB and its
+  <?php if ($isMistyHome || $isJskidsHome): ?>
+  <?php /* Tenant 2 + tenant 3 (jskidsmart.com): storefront.css is 3.1KB and its
            first line @imports the exact Google Fonts URL linked directly
            below, so the external sheet cost one render-blocking request
            plus an @import chain for a duplicate font fetch. Inline the
@@ -92,7 +93,7 @@ $isMistyHome = (int)($store['id'] ?? $currentTenant['id'] ?? 0) === 2;
     }
   ?>
   <?php if (is_string($mistyStorefrontCss) && $mistyStorefrontCss !== '' && stripos($mistyStorefrontCss, '</style') === false): ?><style><?= $mistyStorefrontCss ?></style><?php else: ?><link rel="stylesheet" href="assets/css/storefront.css?v=<?= (string)(filemtime(__DIR__ . '/assets/css/storefront.css') ?: time()) ?>" /><?php endif; ?>
-  <!-- Tenant 2 only: hero image host + room for sticky header / bottom nav
+  <!-- Tenant 2/3: room for sticky header / bottom nav
        and floating buttons when jumping to in-page anchors. -->
   <link rel="preconnect" href="https://images.unsplash.com" crossorigin />
   <style>
@@ -108,7 +109,7 @@ $isMistyHome = (int)($store['id'] ?? $currentTenant['id'] ?? 0) === 2;
   <?php /* Tenant 2: i18n.js + storefront.js both deferred (audited round 2:
            kbI18n use is guarded / click- or DCL-time, order preserved).
            Other tenants keep classic loading. */ ?>
-  <script src="assets/js/i18n.js?v=<?= (string)(filemtime(__DIR__ . '/assets/js/i18n.js') ?: time()) ?>"<?= $isMistyHome ? ' defer' : '' ?>></script>
+  <script src="assets/js/i18n.js?v=<?= (string)(filemtime(__DIR__ . '/assets/js/i18n.js') ?: time()) ?>"<?= ($isMistyHome || $isJskidsHome) ? ' defer' : '' ?>></script>
 
   <!-- Tracking Scripts (Pixel / Analytics / GTM) if configured -->
   <?php if (function_exists('render_tracking_header')) { render_tracking_header(); } ?>
@@ -166,7 +167,7 @@ $isMistyHome = (int)($store['id'] ?? $currentTenant['id'] ?? 0) === 2;
   <?php require_once __DIR__ . '/includes/components/voice_order_mic.php'; ?>
 
   <!-- Interactive Storefront Script -->
-  <script src="assets/js/storefront.js?v=<?= (string)(filemtime(__DIR__ . '/assets/js/storefront.js') ?: time()) ?>"<?= $isMistyHome ? ' defer' : '' ?>></script>
+  <script src="assets/js/storefront.js?v=<?= (string)(filemtime(__DIR__ . '/assets/js/storefront.js') ?: time()) ?>"<?= ($isMistyHome || $isJskidsHome) ? ' defer' : '' ?>></script>
 
   <!-- Real-Time Abandoned Cart Phone Auto-Capture Beacon -->
   <script src="assets/js/abandoned_cart_beacon.js?v=<?= (string)(filemtime(__DIR__ . '/assets/js/abandoned_cart_beacon.js') ?: time()) ?>" defer></script>

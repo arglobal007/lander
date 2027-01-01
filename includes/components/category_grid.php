@@ -31,7 +31,7 @@ $catTheme = $catStore['theme_color'] ?? '#E11D48';
     <h2 class="text-[20px] font-bold text-neutral-900 lg:text-[24px]" data-i18n="categories_title">
       <?= lander_t('categories_title', 'Categories', 'ক্যাটাগরি সমূহ') ?>
     </h2>
-    <a href="shop.php" class="inline-flex min-h-10 items-center gap-0.5 text-[13px] font-medium hover:underline" style="color: <?= htmlspecialchars($catTheme) ?>;">
+    <a href="shop.php" class="inline-flex <?= $catTenantId === 3 ? 'min-h-11' : 'min-h-10' ?> items-center gap-0.5 text-[13px] font-medium hover:underline" style="color: <?= htmlspecialchars($catTheme) ?>;">
       <span data-i18n="view_all"><?= lander_t('view_all', 'View All', 'সব দেখুন') ?></span>
       <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="m9 18 6-6-6-6"/>
@@ -47,7 +47,7 @@ $catTheme = $catStore['theme_color'] ?? '#E11D48';
         href="shop.php?cat=<?= htmlspecialchars($cat['id']) ?>"
         class="group flex flex-col items-center justify-center gap-2 rounded-2xl border border-neutral-200/80 bg-white p-3 sm:p-4 text-center transition-all duration-200 hover:border-neutral-300 hover:shadow-md hover:-translate-y-0.5 active:scale-95"
       >
-        <div class="grid h-12 w-12 sm:h-14 sm:w-14 place-items-center rounded-2xl bg-neutral-100/80 group-hover:bg-neutral-900 group-hover:text-white transition-all shadow-xs" style="color: <?= htmlspecialchars($catTheme) ?>;"<?= $catTenantId === 2 ? ' aria-hidden="true"' : '' ?>>
+        <div class="grid h-12 w-12 sm:h-14 sm:w-14 place-items-center rounded-2xl bg-neutral-100/80 group-hover:bg-neutral-900 group-hover:text-white transition-all shadow-xs" style="color: <?= htmlspecialchars($catTheme) ?>;"<?= ($catTenantId === 2 || $catTenantId === 3) ? ' aria-hidden="true"' : '' ?>>
           <?php if ($cat['icon'] === 'baby'): ?>
             <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M9 12h.01"/><path d="M15 12h.01"/><path d="M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5"/><path d="M19 6.3a9 9 0 0 1 1.8 3.9 2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1"/>
@@ -74,7 +74,7 @@ $catTheme = $catStore['theme_color'] ?? '#E11D48';
             </svg>
           <?php endif; ?>
         </div>
-        <span data-i18n-cat="<?= htmlspecialchars($cat['name']) ?>" class="text-[12px] sm:text-[13px] font-bold text-neutral-800 line-clamp-1 group-hover:text-rose-600 transition-colors">
+        <span data-i18n-cat="<?= htmlspecialchars($cat['name']) ?>" class="text-[12px] sm:text-[13px] font-bold text-neutral-800 <?= $catTenantId === 3 ? 'line-clamp-2 leading-tight min-h-[2.2em] flex items-center' : 'line-clamp-1' ?> group-hover:text-rose-600 transition-colors">
           <?= htmlspecialchars(lander_translate_category($cat['name'])) ?>
         </span>
       </a>

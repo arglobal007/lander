@@ -10,6 +10,10 @@ $supportPhone = $supportPhone ?? '01836-291136';
 $supportPhoneRaw = preg_replace('/[^0-9]/', '', $supportPhone);
 $assetBase = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '';
 $heroImg = $assetBase . '/assets/images/button_diaper/button_diaper_yellow_hero.jpg';
+require_once __DIR__ . '/../../../includes/helpers/jskids_image_helper.php';
+$heroIsJskids = jskids_is_host();
+$heroSrcset = $heroIsJskids ? jskids_img_srcset('assets/images/button_diaper/button_diaper_yellow_hero.jpg', [480, 640, 800]) : '';
+if ($heroIsJskids && $heroSrcset !== '') $heroImg = jskids_img_url('assets/images/button_diaper/button_diaper_yellow_hero.jpg', 640);
 ?>
 
 <!-- ZERO-RISK TOP TRUST BANNER WITH FREE DELIVERY -->
@@ -64,7 +68,7 @@ $heroImg = $assetBase . '/assets/images/button_diaper/button_diaper_yellow_hero.
     <!-- Real Button Diaper Showcase Image -->
     <div class="pt-3 max-w-md sm:max-w-lg mx-auto relative">
       <div class="p-3 bg-white rounded-3xl shadow-xl border-2 border-emerald-200">
-        <img src="<?php echo htmlspecialchars($heroImg); ?>" alt="প্রিমিয়াম বাটন ডায়াপার" fetchpriority="high" decoding="sync" class="w-full rounded-2xl object-cover shadow-sm"/>
+        <img src="<?php echo htmlspecialchars($heroImg); ?>"<?php if ($heroSrcset !== ''): ?> srcset="<?= htmlspecialchars($heroSrcset) ?>" sizes="(max-width: 639px) 100vw, 512px"<?php endif; ?> alt="প্রিমিয়াম বাটন ডায়াপার" width="800" height="800" fetchpriority="high" decoding="async" class="w-full aspect-square rounded-2xl object-cover shadow-sm"/>
         <div class="mt-2.5 p-2.5 bg-emerald-50 rounded-xl border border-emerald-200 text-center">
           <p class="text-xs sm:text-sm text-emerald-900 font-extrabold flex items-center justify-center gap-1.5">
             <i class="fa-solid fa-circle-nodes text-emerald-600"></i> সামনের স্ন্যাপ বাটন দিয়ে S, M, L যেকোনো মাপে সেট করা যায়!
@@ -100,7 +104,7 @@ $heroImg = $assetBase . '/assets/images/button_diaper/button_diaper_yellow_hero.
       <div class="bg-white border-2 border-gray-200 hover:border-emerald-500 rounded-2xl p-4 sm:p-5 shadow-sm hover:shadow-xl transition-all flex flex-col justify-between group">
         <div class="space-y-3">
           <div class="w-full h-44 rounded-xl overflow-hidden border border-gray-100 bg-gray-50 flex items-center justify-center">
-            <img src="<?php echo $assetBase; ?>/assets/images/button_diaper/bundle_3diapers_6pads.jpg" alt="৩ পিস বাটন ডায়াপার + ৬ পিস প্যাড" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+            <img src="<?php echo htmlspecialchars($heroIsJskids ? jskids_img_url('assets/images/button_diaper/bundle_3diapers_6pads.jpg', 480) : $assetBase . '/assets/images/button_diaper/bundle_3diapers_6pads.jpg'); ?>" width="600" height="600" loading="lazy" decoding="async" fetchpriority="low" alt="৩ পিস বাটন ডায়াপার + ৬ পিস প্যাড" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
           </div>
           <span class="inline-block bg-emerald-100 text-emerald-800 text-[11px] font-black px-2.5 py-0.5 rounded-full">ট্রায়াল প্যাক</span>
           <h3 class="text-base sm:text-lg font-extrabold text-gray-900 leading-snug">৩ পিস বাটন ডায়পার + ৬টা প্যাড</h3>
@@ -124,7 +128,7 @@ $heroImg = $assetBase . '/assets/images/button_diaper/button_diaper_yellow_hero.
         <span class="absolute -top-3.5 right-3 bg-gradient-to-r from-red-500 to-amber-500 text-white text-[11px] font-black px-3 py-0.5 rounded-full shadow-md">🔥 সর্বাধিক বিক্রিত</span>
         <div class="space-y-3">
           <div class="w-full h-44 rounded-xl overflow-hidden border border-amber-200 bg-white flex items-center justify-center">
-            <img src="<?php echo $assetBase; ?>/assets/images/button_diaper/bundle_4diapers_8pads.jpg" alt="৪ পিস বাটন ডায়াপার + ৮ পিস প্যাড" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
+            <img src="<?php echo htmlspecialchars($heroIsJskids ? jskids_img_url('assets/images/button_diaper/bundle_4diapers_8pads.jpg', 480) : $assetBase . '/assets/images/button_diaper/bundle_4diapers_8pads.jpg'); ?>" width="600" height="600" loading="lazy" decoding="async" fetchpriority="low" alt="৪ পিস বাটন ডায়াপার + ৮ পিস প্যাড" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
           </div>
           <span class="inline-block bg-amber-100 text-amber-900 text-[11px] font-black px-2.5 py-0.5 rounded-full">সুপার সেভার</span>
           <h3 class="text-base sm:text-lg font-extrabold text-gray-900 leading-snug">৪ পিস বাটন ডায়পার + ৮টা প্যাড</h3>
@@ -147,7 +151,7 @@ $heroImg = $assetBase . '/assets/images/button_diaper/button_diaper_yellow_hero.
       <div class="bg-white border-2 border-gray-200 hover:border-emerald-500 rounded-2xl p-4 sm:p-5 shadow-sm hover:shadow-xl transition-all flex flex-col justify-between group">
         <div class="space-y-3">
           <div class="w-full h-44 rounded-xl overflow-hidden border border-gray-100 bg-gray-50 flex items-center justify-center">
-            <img src="<?php echo $assetBase; ?>/assets/images/button_diaper/bundle_5diapers_10pads.jpg" alt="৫ পিস বাটন ডায়াপার" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+            <img src="<?php echo htmlspecialchars($heroIsJskids ? jskids_img_url('assets/images/button_diaper/bundle_5diapers_10pads.jpg', 480) : $assetBase . '/assets/images/button_diaper/bundle_5diapers_10pads.jpg'); ?>" width="600" height="600" loading="lazy" decoding="async" fetchpriority="low" alt="৫ পিস বাটন ডায়াপার" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
           </div>
           <span class="inline-block bg-teal-100 text-teal-900 text-[11px] font-black px-2.5 py-0.5 rounded-full">মেগা সেভার</span>
           <h3 class="text-base sm:text-lg font-extrabold text-gray-900 leading-snug">৫ পিস বাটন ডায়পার + ১০টা প্যাড</h3>
@@ -171,7 +175,7 @@ $heroImg = $assetBase . '/assets/images/button_diaper/button_diaper_yellow_hero.
         <span class="absolute -top-3.5 right-3 bg-gradient-to-r from-emerald-600 to-teal-700 text-white text-[11px] font-black px-3 py-0.5 rounded-full shadow-md">👑 বেস্ট ভ্যালু</span>
         <div class="space-y-3">
           <div class="w-full h-44 rounded-xl overflow-hidden border border-emerald-200 bg-white flex items-center justify-center">
-            <img src="<?php echo $assetBase; ?>/assets/images/button_diaper/bundle_6diapers_12pads.jpg" onerror="this.src='<?php echo $assetBase; ?>/assets/images/button_diaper/button_diaper_collage_8in1.jpg'" alt="৬ পিস বাটন ডায়াপার + ১২ পিস প্যাড" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
+            <img src="<?php echo htmlspecialchars($heroIsJskids ? jskids_img_url('assets/images/button_diaper/bundle_6diapers_12pads.jpg', 480) : $assetBase . '/assets/images/button_diaper/bundle_6diapers_12pads.jpg'); ?>" width="600" height="600" loading="lazy" decoding="async" fetchpriority="low" onerror="this.src='<?php echo $assetBase; ?>/assets/images/button_diaper/button_diaper_collage_8in1.jpg'" alt="৬ পিস বাটন ডায়াপার + ১২ পিস প্যাড" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
           </div>
           <span class="inline-block bg-emerald-100 text-emerald-900 text-[11px] font-black px-2.5 py-0.5 rounded-full">আলটিমেট প্যাক</span>
           <h3 class="text-base sm:text-lg font-extrabold text-gray-900 leading-snug">৬ পিস বাটন ডায়পার + ১২টা প্যাড</h3>

@@ -9,6 +9,7 @@ declare(strict_types=1);
  */
 $shopTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
 require_once __DIR__ . '/../helpers/misty_image_helper.php';
+require_once __DIR__ . '/../helpers/jskids_image_helper.php';
 $shopImgIdx = 0;
 ?>
 <main class="mx-auto max-w-7xl px-4 lg:px-6 pt-2">
@@ -40,14 +41,14 @@ $shopImgIdx = 0;
 
             <a href="product.php?id=<?= htmlspecialchars((string)$product['id']) ?>" class="block h-full w-full">
               <img 
-                src="<?= htmlspecialchars($shopTenantId === 2 ? misty_img_url((string)$product['image'], 360) : (string)$product['image']) ?>" <?php if ($shopTenantId === 2): $mistySrcset = misty_img_srcset((string)$product['image'], [240, 360, 480]); if ($mistySrcset !== ''): ?>srcset="<?= htmlspecialchars($mistySrcset) ?>"<?php endif; endif; ?> 
+                src="<?= htmlspecialchars($shopTenantId === 2 ? misty_img_url((string)$product['image'], 360) : ($shopTenantId === 3 ? jskids_img_url((string)$product['image'], 360) : (string)$product['image'])) ?>" <?php if ($shopTenantId === 2 || $shopTenantId === 3): $mistySrcset = $shopTenantId === 2 ? misty_img_srcset((string)$product['image'], [240, 360, 480]) : jskids_img_srcset((string)$product['image'], [240, 360, 480]); if ($mistySrcset !== ''): ?>srcset="<?= htmlspecialchars($mistySrcset) ?>"<?php endif; endif; ?> 
                 alt="<?= htmlspecialchars($product['title']) ?>" 
                 width="300"
                 height="300"
                 class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-                loading="<?= ($shopTenantId === 2 && $shopImgIdx < 2) ? 'eager' : 'lazy' ?>"
+                loading="<?= (($shopTenantId === 2 || $shopTenantId === 3) && $shopImgIdx < 2) ? 'eager' : 'lazy' ?>"
                 decoding="async"
-                <?php if ($shopTenantId === 2): ?><?= $shopImgIdx === 0 ? 'fetchpriority="high" ' : ($shopImgIdx >= 2 ? 'fetchpriority="low" ' : '') ?>sizes="(max-width: 767px) calc(50vw - 22px), (max-width: 1023px) calc(33vw - 27px), 296px"<?php endif; ?>
+                <?php if ($shopTenantId === 2 || $shopTenantId === 3): ?><?= $shopImgIdx === 0 ? 'fetchpriority="high" ' : ($shopImgIdx >= 2 ? 'fetchpriority="low" ' : '') ?>sizes="(max-width: 767px) calc(50vw - 22px), (max-width: 1023px) calc(33vw - 27px), 296px"<?php endif; ?>
               />
               <?php $shopImgIdx++; ?>
             </a>
@@ -55,14 +56,14 @@ $shopImgIdx = 0;
             <!-- Quick Add -->
             <button 
               type="button" 
-              class="quick-add-btn absolute top-2.5 right-2.5 grid h-9 w-9 place-items-center rounded-full bg-white/95 text-rose-600 shadow-md backdrop-blur-sm transition-all hover:bg-rose-600 hover:text-white active:scale-90"
+              class="quick-add-btn absolute top-2.5 right-2.5 grid <?= $shopTenantId === 3 ? 'h-11 w-11' : 'h-9 w-9' ?> place-items-center rounded-full bg-white/95 text-rose-600 shadow-md backdrop-blur-sm transition-all hover:bg-rose-600 hover:text-white active:scale-90"
               data-id="<?= htmlspecialchars((string)$product['id']) ?>"
               data-title="<?= htmlspecialchars($product['title']) ?>"
               data-price="<?= htmlspecialchars((string)$product['price']) ?>"
               data-image="<?= htmlspecialchars($product['image']) ?>"
               data-stock="<?= (int)($product['stock_quantity'] ?? 0) ?>"
               title="<?= htmlspecialchars(lander_t('add_to_cart', 'Add to Cart', 'কার্টে যোগ করুন')) ?>"
-              data-i18n-title="add_to_cart"
+              data-i18n-title="add_to_cart"<?php if ($shopTenantId === 3): ?> aria-label="<?= htmlspecialchars(lander_t('add_to_cart', 'Add to Cart', 'কার্টে যোগ করুন')) ?>"<?php endif; ?>
             >
               <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>

@@ -101,6 +101,13 @@ if ($heroTenantId === 2 && !str_contains($heroImg, 'images.unsplash.com')) {
     $heroSrcset = misty_img_srcset($heroImg, [640, 960, 1200]);
     if ($heroSrcset !== '') $heroImg = misty_img_url($heroImg, 960);
 }
+if ($heroTenantId === 3 && !str_contains($heroImg, 'images.unsplash.com')) {
+    // JS Kids Mart: hero is a full-size product photo; serve mobile
+    // WebP variants instead of the original (homepage LCP was 7.0s).
+    require_once __DIR__ . '/../helpers/jskids_image_helper.php';
+    $heroSrcset = jskids_img_srcset($heroImg, [640, 960, 1200]);
+    if ($heroSrcset !== '') $heroImg = jskids_img_url($heroImg, 960);
+}
 ?>
 <section class="mx-auto max-w-7xl px-4 pt-4 lg:px-6 lg:pt-6">
   <a href="shop.php" class="relative block overflow-hidden rounded-2xl group shadow-sm">
@@ -115,10 +122,10 @@ if ($heroTenantId === 2 && !str_contains($heroImg, 'images.unsplash.com')) {
       fetchpriority="high"
       decoding="async"
     />
-    <div class="absolute inset-0" style="background: <?= $heroTenantId === 2
+    <div class="absolute inset-0" style="background: <?= ($heroTenantId === 2 || $heroTenantId === 3)
         ? 'linear-gradient(90deg, rgba(0,0,0,0.48) 0%, rgba(0,0,0,0.32) 55%, rgba(0,0,0,0.12) 100%), linear-gradient(90deg, ' . htmlspecialchars($heroThemeColor) . 'CC 0%, ' . htmlspecialchars($heroThemeColor) . '66 55%, transparent 100%)'
         : 'linear-gradient(90deg, ' . htmlspecialchars($heroThemeColor) . 'EA 0%, ' . htmlspecialchars($heroThemeColor) . '88 55%, transparent 100%)' ?>;"></div>
-    <div class="absolute inset-0 flex flex-col justify-center gap-2 sm:gap-3 p-6 text-white lg:p-12"<?= $heroTenantId === 2 ? ' style="text-shadow: 0 1px 4px rgba(0,0,0,0.55);"' : '' ?>>
+    <div class="absolute inset-0 flex flex-col justify-center gap-2 sm:gap-3 p-6 text-white lg:p-12"<?= ($heroTenantId === 2 || $heroTenantId === 3) ? ' style="text-shadow: 0 1px 4px rgba(0,0,0,0.55);"' : '' ?>>
       <span <?= $heroIsMisty ? '' : 'data-i18n="new_collection"' ?> class="inline-flex w-fit rounded-md bg-white/20 backdrop-blur-sm px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide">
         <?= $heroIsMisty ? 'বাচ্চাদের যত্নের পণ্য' : lander_t('new_collection', 'New Collection', 'নতুন কালেকশন') ?>
       </span>

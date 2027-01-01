@@ -62,6 +62,7 @@ foreach ($categories as $cat) {
     }
 }
 $shopTheme = $store['theme_color'] ?? '#E11D48';
+$isJskidsShop = (int)($store['id'] ?? 0) === 3;
 ?>
 <!DOCTYPE html>
 <html lang="<?= htmlspecialchars(lander_current_lang()) ?>" class="scroll-smooth">
@@ -74,7 +75,7 @@ $shopTheme = $store['theme_color'] ?? '#E11D48';
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=3.708.0" />
   <link rel="alternate icon" href="favicon.ico?v=3.708.0" />
   <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png?v=3.708.0" />
-  <script src="/assets/js/brand_icon_engine.js?v=3.708.0" defer></script>
+  <script src="/assets/js/brand_icon_engine.js?v=3.708.0" defer<?= $isJskidsShop ? ' fetchpriority="low"' : '' ?>></script>
   <?php require_once __DIR__ . '/includes/components/pwa_meta.php'; ?>
   
   <link rel="stylesheet" href="assets/css/tailwind.prod.css?v=<?= (string)(filemtime(__DIR__ . '/assets/css/tailwind.prod.css') ?: time()) ?>" />
@@ -83,8 +84,14 @@ $shopTheme = $store['theme_color'] ?? '#E11D48';
       --brand-color: <?= htmlspecialchars($shopTheme) ?>;
     }
   </style>
-  <link rel="stylesheet" href="assets/css/storefront.css?v=<?= (string)(filemtime(__DIR__ . '/assets/css/storefront.css') ?: time()) ?>" />
-  <script src="assets/js/i18n.js?v=<?= (string)(filemtime(__DIR__ . '/assets/js/i18n.js') ?: time()) ?>"></script>
+  <?php if ($isJskidsShop): ?><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Bengali:wght@400;500;600;700;800;900&display=swap"><?php
+    // Tenant 3 only: inline storefront.css (its @import duplicates the
+    // font link above) to drop one render-blocking request + chain.
+    $jskidsCss = @file_get_contents(__DIR__ . '/assets/css/storefront.css');
+    if (is_string($jskidsCss)) $jskidsCss = preg_replace('/^\s*@import\s+url\([^)]*\)\s*;\s*/', '', $jskidsCss, 1);
+    if (!is_string($jskidsCss) || $jskidsCss === '' || stripos($jskidsCss, '@import') !== false || stripos($jskidsCss, '</style') !== false) $jskidsCss = null;
+  ?><?php if ($jskidsCss !== null): ?><style><?= $jskidsCss ?></style><?php else: ?><link rel="stylesheet" href="assets/css/storefront.css?v=<?= (string)(filemtime(__DIR__ . '/assets/css/storefront.css') ?: time()) ?>" /><?php endif; ?><?php else: ?><link rel="stylesheet" href="assets/css/storefront.css?v=<?= (string)(filemtime(__DIR__ . '/assets/css/storefront.css') ?: time()) ?>" /><?php endif; ?>
+  <script src="assets/js/i18n.js?v=<?= (string)(filemtime(__DIR__ . '/assets/js/i18n.js') ?: time()) ?>"<?= $isJskidsShop ? ' defer' : '' ?>></script>
   <?php if (function_exists('render_tracking_header')) { render_tracking_header(); } ?>
 </head>
 
@@ -125,7 +132,7 @@ $shopTheme = $store['theme_color'] ?? '#E11D48';
           name="sort" 
           aria-label="<?= htmlspecialchars(lander_t('sort_label', 'Sort by', 'সর্ট করুন')) ?>"
           onchange="this.form.submit()"
-          class="h-8 leading-normal py-0 rounded-xl border border-neutral-300 bg-white px-2.5 text-xs font-semibold text-neutral-800 focus:border-rose-500 focus:outline-none"
+          class="<?= $isJskidsShop ? 'h-11' : 'h-8' ?> leading-normal py-0 rounded-xl border border-neutral-300 bg-white px-2.5 text-xs font-semibold text-neutral-800 focus:border-rose-500 focus:outline-none"
         >
           <option value="newest" data-i18n="sort_newest" <?= $sort === 'newest' ? 'selected' : '' ?>><?= lander_t('sort_newest', 'Newest items', 'সর্বশেষ পণ্য') ?></option>
           <option value="price_low" data-i18n="sort_price_low" <?= $sort === 'price_low' ? 'selected' : '' ?>><?= lander_t('sort_price_low', 'Price: Low to High', 'মূল্য: কম থেকে বেশি') ?></option>
@@ -148,7 +155,7 @@ $shopTheme = $store['theme_color'] ?? '#E11D48';
         <a 
           href="shop.php?cat=<?= htmlspecialchars($cat['id']) ?>" 
           data-i18n-cat="<?= htmlspecialchars($cat['name']) ?>"
-          class="shrink-0 rounded-full px-4 py-1.5 text-xs font-bold transition-all <?= $currentCat === $cat['id'] ? 'bg-rose-600 text-white shadow-sm' : 'bg-white border border-neutral-200 text-neutral-700 hover:border-rose-300' ?>"
+          class="shrink-0 rounded-full px-4 <?= $isJskidsShop ? 'py-3' : 'py-1.5' ?> text-xs font-bold transition-all <?= $currentCat === $cat['id'] ? 'bg-rose-600 text-white shadow-sm' : 'bg-white border border-neutral-200 text-neutral-700 hover:border-rose-300' ?>"
         >
           <?= htmlspecialchars(lander_translate_category($cat['name'])) ?>
         </a>
@@ -162,7 +169,7 @@ $shopTheme = $store['theme_color'] ?? '#E11D48';
   <?php require_once __DIR__ . '/includes/components/footer.php'; ?>
   <?php require_once __DIR__ . '/includes/components/cart_drawer.php'; ?>
   <?php require_once __DIR__ . '/includes/components/mobile_nav.php'; ?>
-  <script src="assets/js/storefront.js?v=<?= (string)(filemtime(__DIR__ . '/assets/js/storefront.js') ?: time()) ?>"></script>
+  <script src="assets/js/storefront.js?v=<?= (string)(filemtime(__DIR__ . '/assets/js/storefront.js') ?: time()) ?>"<?= $isJskidsShop ? ' defer' : '' ?>></script>
   <?php if (function_exists('render_tracking_footer')) { render_tracking_footer(); } ?>
 </body>
 </html>

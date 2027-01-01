@@ -12,6 +12,7 @@ header("Expires: 0");
 
 require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/tracking_helper.php';
+require_once __DIR__ . '/../includes/helpers/jskids_image_helper.php';
 
 $pdo = baby_katha_db();
 $current_page_filename = basename(__FILE__);
@@ -110,6 +111,8 @@ if (isset($altPhone)) { $altPhone = '01341004204'; $altPhoneRaw = '01341004204';
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>👶 ওয়াশেবল বাটন ডায়াপার (<?= htmlspecialchars($t3DeliveryShort) ?>) - JS Kids Mart</title>
+  <meta name="description" content="JS Kids Mart — ধোয়া যায় এমন বাটন ডায়াপার, ফ্রি ডেলিভারি সারা দেশে। ক্যাশ অন ডেলিভারি।">
+  <?php $jskidsHeroSrcset = jskids_img_srcset('assets/images/button_diaper/button_diaper_yellow_hero.jpg', [480, 640, 800]); ?><link rel="preload" as="image" href="<?= htmlspecialchars(jskids_img_url('assets/images/button_diaper/button_diaper_yellow_hero.jpg', 640)) ?>"<?php if ($jskidsHeroSrcset !== ''): ?> imagesrcset="<?= htmlspecialchars($jskidsHeroSrcset) ?>" imagesizes="(max-width: 639px) 100vw, 512px"<?php endif; ?> fetchpriority="high" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3.708.0" /><link rel="alternate icon" href="/favicon.ico?v=3.708.0" />
   <meta name="page-build-time" content="<?php echo (string)(filemtime(__FILE__) ?: time()); ?>" data-page-slug="sukdeb-button-diaper" />
   <?php render_tracking_codes($pdo, $current_page_filename, 'head'); ?>

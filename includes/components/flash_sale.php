@@ -14,6 +14,7 @@ if (empty($allProducts)) {
 $flashProducts = array_filter($allProducts, static fn($p) => !empty($p['is_flash_sale']));
 $flashTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 1;
 require_once __DIR__ . '/../helpers/misty_image_helper.php';
+require_once __DIR__ . '/../helpers/jskids_image_helper.php';
 if (in_array($flashTenantId, [2, 3, 5, 6], true)) { $flashProducts = array_slice(array_values($flashProducts), 0, 4); }
 if (empty($flashProducts)) {
     $flashProducts = array_slice($allProducts, 0, 4);
@@ -72,14 +73,14 @@ $flashImgIdx = 0;
 
             <a href="product.php?id=<?= htmlspecialchars((string)$product['id']) ?>" class="block h-full w-full">
               <img 
-                src="<?= htmlspecialchars($flashTenantId === 2 ? misty_img_url((string)$product['image'], 360) : (string)$product['image']) ?>" <?php if ($flashTenantId === 2): $mistySrcset = misty_img_srcset((string)$product['image'], [240, 360, 480]); if ($mistySrcset !== ''): ?>srcset="<?= htmlspecialchars($mistySrcset) ?>"<?php endif; endif; ?> 
+                src="<?= htmlspecialchars($flashTenantId === 2 ? misty_img_url((string)$product['image'], 360) : ($flashTenantId === 3 ? jskids_img_url((string)$product['image'], 360) : (string)$product['image'])) ?>" <?php if ($flashTenantId === 2 || $flashTenantId === 3): $mistySrcset = $flashTenantId === 2 ? misty_img_srcset((string)$product['image'], [240, 360, 480]) : jskids_img_srcset((string)$product['image'], [240, 360, 480]); if ($mistySrcset !== ''): ?>srcset="<?= htmlspecialchars($mistySrcset) ?>"<?php endif; endif; ?> 
                 alt="<?= htmlspecialchars($product['title']) ?>" 
                 width="300"
                 height="300"
                 class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                 loading="lazy"
                 decoding="async"
-                <?php if ($flashTenantId === 2): ?><?= $flashImgIdx >= 2 ? 'fetchpriority="low" ' : '' ?>sizes="(max-width: 767px) calc(50vw - 58px), (max-width: 1023px) calc(33vw - 53px), 262px"<?php endif; ?>
+                <?php if ($flashTenantId === 2 || $flashTenantId === 3): ?><?= $flashImgIdx >= 2 ? 'fetchpriority="low" ' : '' ?>sizes="(max-width: 767px) calc(50vw - 58px), (max-width: 1023px) calc(33vw - 53px), 262px"<?php endif; ?>
                 itemprop="image"
               />
               <?php $flashImgIdx++; ?>
@@ -88,7 +89,7 @@ $flashImgIdx = 0;
             <!-- Quick Add to Cart -->
             <button 
               type="button" 
-              class="quick-add-btn absolute top-2 right-2 grid h-8 w-8 place-items-center rounded-full bg-white text-rose-600 shadow-md transition-transform hover:scale-110 active:scale-90"
+              class="quick-add-btn absolute top-2 right-2 grid <?= $flashTenantId === 3 ? 'h-11 w-11' : 'h-8 w-8' ?> place-items-center rounded-full bg-white text-rose-600 shadow-md transition-transform hover:scale-110 active:scale-90"
               data-id="<?= htmlspecialchars((string)$product['id']) ?>"
               data-title="<?= htmlspecialchars($product['title']) ?>"
               data-price="<?= htmlspecialchars((string)$product['price']) ?>"
@@ -96,7 +97,7 @@ $flashImgIdx = 0;
               data-image="<?= htmlspecialchars($product['image']) ?>"
               data-stock="<?= (int)($product['stock_quantity'] ?? 0) ?>"
               title="<?= htmlspecialchars(lander_t('add_to_cart', 'Add to Cart', 'কার্টে যোগ করুন')) ?>"
-              data-i18n-title="add_to_cart"
+              data-i18n-title="add_to_cart"<?php if ($flashTenantId === 3): ?> aria-label="<?= htmlspecialchars(lander_t('add_to_cart', 'Add to Cart', 'কার্টে যোগ করুন')) ?>"<?php endif; ?>
             >
               <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>

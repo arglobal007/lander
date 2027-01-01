@@ -8,7 +8,7 @@ declare(strict_types=1);
  *  original image bytes — never a broken image. Originals untouched. */
 
 $host = strtolower(explode(':', (string)($_SERVER['HTTP_HOST'] ?? ''))[0]);
-if (!in_array($host, ['mistyrani.store', 'www.mistyrani.store'], true)) {
+if (!in_array($host, ['mistyrani.store', 'www.mistyrani.store', 'jskidsmart.com', 'www.jskidsmart.com'], true)) {
     http_response_code(404); exit;
 }
 

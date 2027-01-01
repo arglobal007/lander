@@ -6,6 +6,13 @@ declare(strict_types=1);
  * Displays main product image, discount tag, and 3-pillar trust guarantee cards.
  * Strictly < 60 lines (Rule 3 compliant).
  */
+$galleryTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 0;
+$galleryImg = (string)$product['image']; $gallerySrcset = '';
+if ($galleryTenantId === 3) {
+    require_once __DIR__ . '/../helpers/jskids_image_helper.php';
+    $gallerySrcset = jskids_img_srcset($galleryImg, [480, 640, 800]);
+    if ($gallerySrcset !== '') $galleryImg = jskids_img_url($galleryImg, 640);
+}
 ?>
 <!-- Left: Product Image & Badges -->
 <div class="md:col-span-1 lg:col-span-6 space-y-4">
@@ -17,7 +24,7 @@ declare(strict_types=1);
     <?php endif; ?>
     
     <img 
-      src="<?= htmlspecialchars($product['image']) ?>" 
+      src="<?= htmlspecialchars($galleryImg) ?>"<?php if ($gallerySrcset !== ''): ?> srcset="<?= htmlspecialchars($gallerySrcset) ?>" sizes="(max-width: 767px) 100vw, 600px"<?php endif; ?> 
       alt="<?= htmlspecialchars($product['title']) ?>" 
       width="600"
       height="600"
