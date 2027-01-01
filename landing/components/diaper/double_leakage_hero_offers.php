@@ -6,6 +6,14 @@
  */
 declare(strict_types=1);
 $__ayanHost = in_array(strtolower((string)($_SERVER['HTTP_HOST'] ?? '')), ['ayanbrand.com', 'www.ayanbrand.com'], true);
+// JS Kids Mart (tenant 3) DLG prices from 2027-01-01: 3/4/5 pcs
+// 590/690/790 + delivery Dhaka 60 / outside 110 (no longer free).
+// Other tenants keep their existing prices and free-delivery wording.
+$__dlgIsJskids = in_array(strtolower((string)($_SERVER['HTTP_HOST'] ?? '')), ['jskidsmart.com', 'www.jskidsmart.com'], true);
+$__dlgPrices = $__dlgIsJskids ? [590, 690, 790] : [750, 850, 950];
+$__dlgPricesBn = $__dlgIsJskids ? ['৫৯০', '৬৯০', '৭৯০'] : ['৭৫০', '৮৫০', '৯৫০'];
+$__dlgDeliveryLi = $__dlgIsJskids ? 'ডেলিভারি ঢাকা ৳৬০ | বাইরে ৳১১০' : 'ফ্রি হোম ডেলিভারি';
+$__dlgNameSuffix = $__dlgIsJskids ? '' : ' (ফ্রি ডেলিভারি)';
 
 $supportPhone = $supportPhone ?? '01836-291136';
 $supportPhoneRaw = preg_replace('/[^0-9]/', '', $supportPhone);
@@ -17,7 +25,7 @@ $assetBase = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '';
   <div class="max-w-6xl mx-auto flex items-center justify-between flex-wrap gap-2 text-xs sm:text-sm font-bold">
     <div class="flex items-center gap-2">
       <span class="text-yellow-300 text-base animate-pulse">🚚</span>
-      <span>সারা বাংলাদেশে ক্যাশ অন ডেলিভারি সম্পূর্ণ ফ্রি! পণ্য চেক করে মূল্য পরিশোধ করবেন।</span>
+      <span><?= $__dlgIsJskids ? 'সারা বাংলাদেশে ক্যাশ অন ডেলিভারি — ঢাকায় ৳৬০, বাইরে ৳১১০! পণ্য চেক করে মূল্য পরিশোধ করবেন।' : 'সারা বাংলাদেশে ক্যাশ অন ডেলিভারি সম্পূর্ণ ফ্রি! পণ্য চেক করে মূল্য পরিশোধ করবেন।' ?></span>
     </div>
     <div class="flex items-center gap-4">
       <span class="hidden md:inline-flex items-center gap-1.5"><i class="fa-solid fa-moon text-yellow-300"></i> রাতভর ৮ ঘণ্টা নিশ্চিন্ত ঘুম</span>
@@ -67,7 +75,7 @@ $assetBase = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '';
     <div class="flex items-center justify-center gap-2 sm:gap-3 flex-wrap text-xs sm:text-sm font-bold text-gray-800">
       <span class="bg-white border-2 border-purple-400 text-purple-900 px-3.5 py-1.5 rounded-xl shadow-xs inline-flex items-center gap-1.5"><i class="fa-solid fa-shield-heart text-purple-600"></i> ৩D সাইড লিকেজ বেরিয়ার</span>
       <span class="bg-white border-2 border-pink-400 text-pink-900 px-3.5 py-1.5 rounded-xl shadow-xs inline-flex items-center gap-1.5"><i class="fa-solid fa-layer-group text-pink-600"></i> ১ ডায়াপারে ৩ প্যাড (৫০% এক্সট্রা)</span>
-      <span class="bg-white border-2 border-emerald-400 text-emerald-900 px-3.5 py-1.5 rounded-xl shadow-xs inline-flex items-center gap-1.5"><i class="fa-solid fa-truck text-emerald-600"></i> সারা দেশে ফ্রি ডেলিভারি</span>
+      <span class="bg-white border-2 border-emerald-400 text-emerald-900 px-3.5 py-1.5 rounded-xl shadow-xs inline-flex items-center gap-1.5"><i class="fa-solid fa-truck text-emerald-600"></i> <?= $__dlgIsJskids ? 'ডেলিভারি ঢাকা ৳৬০ | বাইরে ৳১১০' : 'সারা দেশে ফ্রি ডেলিভারি' ?></span>
       <span class="bg-white border-2 border-indigo-400 text-indigo-900 px-3.5 py-1.5 rounded-xl shadow-xs inline-flex items-center gap-1.5"><i class="fa-solid fa-sliders text-indigo-600"></i> ০–৩ বছর ফ্রি সাইজ বাটন</span>
     </div>
 
@@ -75,7 +83,7 @@ $assetBase = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '';
     <div class="pt-3">
       <a href="#packages-section" class="inline-flex items-center gap-2 px-8 py-3.5 dlg-cta-btn text-white font-extrabold text-sm sm:text-base rounded-2xl shadow-xl hover:shadow-2xl hover:scale-105 transition-all ring-4 ring-purple-300" style="background: linear-gradient(135deg, #6b21a8 0%, #4338ca 50%, #581c87 100%) !important; color: #ffffff !important;">
         <i class="fa-solid fa-crown text-yellow-300"></i>
-        <span>অফার প্যাকেজগুলো দেখুন (ফ্রি ডেলিভারি)</span>
+        <span>অফার প্যাকেজগুলো দেখুন (৳<?= $__dlgPricesBn[0] ?> থেকে শুরু)</span>
       </a>
     </div>
 
@@ -100,7 +108,7 @@ $assetBase = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '';
     <div class="text-center max-w-2xl mx-auto mb-10 space-y-2">
       <span class="dlg-hero-badge text-white text-xs font-black px-4 py-1 rounded-full uppercase shadow-xs inline-block" style="background: linear-gradient(135deg, #6b21a8, #4338ca) !important; color: #ffffff !important;">👑 স্পেশাল মেগা ডিসকাউন্ট অফার</span>
       <h2 class="text-2xl sm:text-4xl font-black text-gray-950">ডাবল লিকেজ গার্ড প্যাকেজসমূহ</h2>
-      <p class="text-sm sm:text-base text-purple-900 font-bold bg-purple-100/80 py-1 px-4 rounded-full inline-block border border-purple-300">🚚 প্রতিটি প্যাকেজেই সারা বাংলাদেশে হোম ডেলিভারি সম্পূর্ণ ফ্রি!</p>
+      <p class="text-sm sm:text-base text-purple-900 font-bold bg-purple-100/80 py-1 px-4 rounded-full inline-block border border-purple-300">🚚 <?= $__dlgIsJskids ? 'ডেলিভারি চার্জ: ঢাকায় ৳৬০ | ঢাকার বাইরে ৳১১০' : 'প্রতিটি প্যাকেজেই সারা বাংলাদেশে হোম ডেলিভারি সম্পূর্ণ ফ্রি!' ?></p>
     </div>
 
     <!-- Color & Assorted Print Notice Banner -->
@@ -125,14 +133,14 @@ $assetBase = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '';
           <ul class="text-xs text-gray-600 space-y-2 font-medium">
             <li class="flex items-center gap-1.5"><i class="fa-solid fa-check text-purple-600 font-bold"></i> ৩ পিস ডাবল লিকেজ গার্ড ডায়াপার</li>
             <li class="flex items-center gap-1.5"><i class="fa-solid fa-check text-purple-600 font-bold"></i> ৯ পিস সুপার থিক প্যাড (১:৩ রেশিও)</li>
-            <li class="flex items-center gap-1.5"><i class="fa-solid fa-truck-fast text-emerald-600 font-bold"></i> ফ্রি হোম ডেলিভারি</li>
+            <li class="flex items-center gap-1.5"><i class="fa-solid fa-truck-fast text-emerald-600 font-bold"></i> <?= $__dlgDeliveryLi ?></li>
           </ul>
           <div class="pt-2 flex items-baseline gap-2">
-            <span class="text-3xl font-black text-purple-700">৳ ৭৫০</span>
+            <span class="text-3xl font-black text-purple-700">৳ <?= $__dlgPricesBn[0] ?></span>
             <span class="text-xs text-gray-400 line-through">৳ ১,১৫০</span>
           </div>
         </div>
-        <button type="button" onclick="selectButtonPackage(0, 750, '৩ ডায়পার + ৯ প্যাড (ফ্রি ডেলিভারি)')" class="mt-5 w-full bg-purple-600 hover:bg-purple-700 text-white font-extrabold py-3 rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
+        <button type="button" onclick="selectButtonPackage(0, <?= $__dlgPrices[0] ?>, '৩ ডায়পার + ৯ প্যাড<?= $__dlgNameSuffix ?>')" class="mt-5 w-full bg-purple-600 hover:bg-purple-700 text-white font-extrabold py-3 rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
           <i class="fa-solid fa-bag-shopping"></i> অর্ডার করুন
         </button>
       </div>
@@ -151,14 +159,14 @@ $assetBase = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '';
           <ul class="text-xs text-gray-700 space-y-2 font-semibold">
             <li class="flex items-center gap-1.5"><i class="fa-solid fa-check text-purple-700 font-bold"></i> ৪ পিস ডাবল লিকেজ গার্ড ডায়াপার</li>
             <li class="flex items-center gap-1.5"><i class="fa-solid fa-check text-purple-700 font-bold"></i> ১২ পিস সুপার থিক প্যাড (৫০% এক্সট্রা প্যাড)</li>
-            <li class="flex items-center gap-1.5"><i class="fa-solid fa-truck-fast text-emerald-600 font-bold"></i> ফ্রি হোম ডেলিভারি</li>
+            <li class="flex items-center gap-1.5"><i class="fa-solid fa-truck-fast text-emerald-600 font-bold"></i> <?= $__dlgDeliveryLi ?></li>
           </ul>
           <div class="pt-2 flex items-baseline gap-2">
-            <span class="text-3xl font-black text-purple-700">৳ ৮৫০</span>
+            <span class="text-3xl font-black text-purple-700">৳ <?= $__dlgPricesBn[1] ?></span>
             <span class="text-xs text-gray-400 line-through">৳ ১,৪৫০</span>
           </div>
         </div>
-        <button type="button" onclick="selectButtonPackage(1, 850, '৪ ডায়পার + ১২ প্যাড (ফ্রি ডেলিভারি)')" class="mt-5 w-full dlg-cta-btn text-white font-black py-3 rounded-xl shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2" style="background: linear-gradient(135deg, #6b21a8 0%, #4338ca 50%, #581c87 100%) !important; color: #ffffff !important;">
+        <button type="button" onclick="selectButtonPackage(1, <?= $__dlgPrices[1] ?>, '৪ ডায়পার + ১২ প্যাড<?= $__dlgNameSuffix ?>')" class="mt-5 w-full dlg-cta-btn text-white font-black py-3 rounded-xl shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2" style="background: linear-gradient(135deg, #6b21a8 0%, #4338ca 50%, #581c87 100%) !important; color: #ffffff !important;">
           <i class="fa-solid fa-bolt text-yellow-300"></i> দ্রুত অর্ডার করুন
         </button>
       </div>
@@ -174,14 +182,14 @@ $assetBase = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '';
           <ul class="text-xs text-gray-600 space-y-2 font-medium">
             <li class="flex items-center gap-1.5"><i class="fa-solid fa-check text-purple-600 font-bold"></i> ৫ পিস ডাবল লিকেজ গার্ড ডায়াপার</li>
             <li class="flex items-center gap-1.5"><i class="fa-solid fa-check text-purple-600 font-bold"></i> ১৫ পিস সুপার থিক প্যাড</li>
-            <li class="flex items-center gap-1.5"><i class="fa-solid fa-truck-fast text-emerald-600 font-bold"></i> ফ্রি হোম ডেলিভারি</li>
+            <li class="flex items-center gap-1.5"><i class="fa-solid fa-truck-fast text-emerald-600 font-bold"></i> <?= $__dlgDeliveryLi ?></li>
           </ul>
           <div class="pt-2 flex items-baseline gap-2">
-            <span class="text-3xl font-black text-purple-700">৳ ৯৫০</span>
+            <span class="text-3xl font-black text-purple-700">৳ <?= $__dlgPricesBn[2] ?></span>
             <span class="text-xs text-gray-400 line-through">৳ ১,৭৫০</span>
           </div>
         </div>
-        <button type="button" onclick="selectButtonPackage(2, 950, '৫ ডায়পার + ১৫ প্যাড (ফ্রি ডেলিভারি)')" class="mt-5 w-full bg-purple-600 hover:bg-purple-700 text-white font-extrabold py-3 rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
+        <button type="button" onclick="selectButtonPackage(2, <?= $__dlgPrices[2] ?>, '৫ ডায়পার + ১৫ প্যাড<?= $__dlgNameSuffix ?>')" class="mt-5 w-full bg-purple-600 hover:bg-purple-700 text-white font-extrabold py-3 rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
           <i class="fa-solid fa-bag-shopping"></i> অর্ডার করুন
         </button>
       </div>

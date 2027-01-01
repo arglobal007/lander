@@ -136,10 +136,33 @@ if (!function_exists('tenant3_checkout_unavailable_html')) {
     }
 }
 
+if (!function_exists('tenant3_product_is_dlg_button_pack')) {
+    /**
+     * JS Kids Mart DLG / button diaper packs (diaper + pads bundle).
+     * User decision 2027-01-01: these are no longer free delivery —
+     * Dhaka 60 / outside 110 everywhere (landing, shop, cart).
+     */
+    function tenant3_product_is_dlg_button_pack(?string $name): bool
+    {
+        $name = (string)$name;
+        if (!str_contains($name, 'প্যাড') || str_contains($name, 'প্যান্ট')) {
+            return false;
+        }
+        return str_contains($name, 'বাটন')
+            || str_contains($name, 'ডাবল লিকেজ')
+            || preg_match('/\+\s*[০-৯0-9]+\s*(?:টা\s*)?প্যাড/u', $name) === 1;
+    }
+}
+
 if (!function_exists('tenant3_product_name_is_free_delivery')) {
     function tenant3_product_name_is_free_delivery(?string $name): bool
     {
         $name = (string)$name;
+        // DLG/button packs charge 60/110 even if an old DB name still
+        // carries the "(ফ্রি ডেলিভারি)" suffix.
+        if (tenant3_product_is_dlg_button_pack($name)) {
+            return false;
+        }
         return str_contains($name, 'ফ্রি ডেলিভারি')
             || stripos($name, 'free delivery') !== false;
     }

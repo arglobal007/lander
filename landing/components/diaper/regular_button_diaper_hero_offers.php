@@ -14,6 +14,13 @@ require_once __DIR__ . '/../../../includes/helpers/jskids_image_helper.php';
 $heroIsJskids = jskids_is_host();
 $heroSrcset = $heroIsJskids ? jskids_img_srcset('assets/images/button_diaper/button_diaper_yellow_hero.jpg', [480, 640, 800]) : '';
 if ($heroIsJskids && $heroSrcset !== '') $heroImg = jskids_img_url('assets/images/button_diaper/button_diaper_yellow_hero.jpg', 640);
+// JS Kids Mart (tenant 3) DLG/button prices from 2027-01-01: 3/4/5/6 pcs
+// 590/690/790/850 + delivery Dhaka 60 / outside 110 (no longer free).
+// Other tenants keep their existing prices and free-delivery wording.
+$__btnPrices = $heroIsJskids ? [590, 690, 790, 850] : [550, 700, 850, 990];
+$__btnPricesBn = $heroIsJskids ? ['৫৯০', '৬৯০', '৭৯০', '৮৫০'] : ['৫৫০', '৭০০', '৮৫০', '৯৯০'];
+$__btnDeliveryLi = $heroIsJskids ? 'ডেলিভারি ঢাকা ৳৬০ | বাইরে ৳১১০' : 'ফ্রি হোম ডেলিভারি';
+$__btnNameSuffix = $heroIsJskids ? '' : ' (ফ্রি ডেলিভারি)';
 ?>
 
 <!-- ZERO-RISK TOP TRUST BANNER WITH FREE DELIVERY -->
@@ -21,7 +28,7 @@ if ($heroIsJskids && $heroSrcset !== '') $heroImg = jskids_img_url('assets/image
   <div class="max-w-6xl mx-auto flex items-center justify-between flex-wrap gap-2 text-xs sm:text-sm font-bold">
     <div class="flex items-center gap-2">
       <span class="animate-pulse text-yellow-300 text-base">🚚</span>
-      <span>সারা বাংলাদেশে ক্যাশ অন ডেলিভারি সম্পূর্ণ ফ্রি! পণ্য চেক করে মূল্য পরিশোধ করবেন।</span>
+      <span><?= $heroIsJskids ? 'সারা বাংলাদেশে ক্যাশ অন ডেলিভারি — ঢাকায় ৳৬০, বাইরে ৳১১০! পণ্য চেক করে মূল্য পরিশোধ করবেন।' : 'সারা বাংলাদেশে ক্যাশ অন ডেলিভারি সম্পূর্ণ ফ্রি! পণ্য চেক করে মূল্য পরিশোধ করবেন।' ?></span>
     </div>
     <div class="flex items-center gap-4">
       <span class="hidden md:inline-flex items-center gap-1.5"><i class="fa-solid fa-shield-heart text-yellow-300"></i> ১০০% ওয়াশেবল ও সেফ</span>
@@ -38,7 +45,7 @@ if ($heroIsJskids && $heroSrcset !== '') $heroImg = jskids_img_url('assets/image
     
     <!-- Free Delivery Super Highlight Badge -->
     <div class="inline-flex items-center gap-2 bg-gradient-to-r from-red-600 via-rose-600 to-red-600 text-white text-xs sm:text-sm font-black px-4 py-1.5 rounded-full shadow-md animate-pulse">
-      <i class="fa-solid fa-truck-fast text-yellow-300 text-base"></i> স্পেশাল অফার: সারা বাংলাদেশে ডেলিভারি চার্জ সম্পূর্ণ ফ্রি!
+      <i class="fa-solid fa-truck-fast text-yellow-300 text-base"></i> <?= $heroIsJskids ? 'স্পেশাল অফার: ৩ পিস মাত্র ৳৫৯০ থেকে শুরু!' : 'স্পেশাল অফার: সারা বাংলাদেশে ডেলিভারি চার্জ সম্পূর্ণ ফ্রি!' ?>
     </div>
 
     <h1 class="text-3xl sm:text-5xl font-extrabold text-gray-900 leading-tight">
@@ -52,7 +59,7 @@ if ($heroIsJskids && $heroSrcset !== '') $heroImg = jskids_img_url('assets/image
     <!-- Key USP Pills -->
     <div class="flex items-center justify-center gap-2 sm:gap-3 flex-wrap text-xs sm:text-sm font-bold text-gray-700">
       <span class="bg-white border-2 border-emerald-500/40 text-emerald-800 px-3 py-1 rounded-xl shadow-2xs inline-flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-emerald-600"></i> ১০০% ফ্রি সাইজ (০–৩ বছর)</span>
-      <span class="bg-white border-2 border-red-500/40 text-red-800 px-3 py-1 rounded-xl shadow-2xs inline-flex items-center gap-1.5"><i class="fa-solid fa-truck text-red-600"></i> সারা দেশে ফ্রি ডেলিভারি</span>
+      <span class="bg-white border-2 border-red-500/40 text-red-800 px-3 py-1 rounded-xl shadow-2xs inline-flex items-center gap-1.5"><i class="fa-solid fa-truck text-red-600"></i> <?= $heroIsJskids ? 'ডেলিভারি ঢাকা ৳৬০ | বাইরে ৳১১০' : 'সারা দেশে ফ্রি ডেলিভারি' ?></span>
       <span class="bg-white border-2 border-purple-500/40 text-purple-800 px-3 py-1 rounded-xl shadow-2xs inline-flex items-center gap-1.5"><i class="fa-solid fa-hand-holding-dollar text-purple-600"></i> ক্যাশ অন ডেলিভারি</span>
       <span class="bg-white border-2 border-amber-500/40 text-amber-800 px-3 py-1 rounded-xl shadow-2xs inline-flex items-center gap-1.5"><i class="fa-solid fa-rotate-left text-amber-600"></i> ২০০+ বার ওয়াশেবল</span>
     </div>
@@ -61,7 +68,7 @@ if ($heroIsJskids && $heroSrcset !== '') $heroImg = jskids_img_url('assets/image
     <div class="pt-2">
       <a href="#packages-section" class="inline-flex items-center gap-2 px-7 py-3 bg-gradient-to-r from-emerald-600 to-teal-700 text-white font-extrabold text-sm sm:text-base rounded-2xl shadow-lg hover:shadow-xl hover:scale-105 transition-all">
         <i class="fa-solid fa-bag-shopping"></i>
-        <span>অফার প্যাকেজগুলো দেখুন (৳৫৫০ থেকে শুরু)</span>
+        <span>অফার প্যাকেজগুলো দেখুন (৳<?= $__btnPricesBn[0] ?> থেকে শুরু)</span>
       </a>
     </div>
 
@@ -84,9 +91,9 @@ if ($heroIsJskids && $heroSrcset !== '') $heroImg = jskids_img_url('assets/image
   <div class="max-w-7xl mx-auto px-4 sm:px-6">
     
     <div class="text-center max-w-2xl mx-auto mb-8 space-y-2">
-      <span class="bg-emerald-100 text-emerald-900 text-xs font-black px-4 py-1 rounded-full uppercase">স্পেশাল ফ্রি ডেলিভারি অফার</span>
+      <span class="bg-emerald-100 text-emerald-900 text-xs font-black px-4 py-1 rounded-full uppercase"><?= $heroIsJskids ? 'স্পেশাল অফার' : 'স্পেশাল ফ্রি ডেলিভারি অফার' ?></span>
       <h2 class="text-2xl sm:text-4xl font-extrabold text-gray-900">আপনার পছন্দের প্যাকেজটি বেছে নিন</h2>
-      <p class="text-sm text-emerald-800 font-bold bg-emerald-50 py-1 px-3 rounded-full inline-block border border-emerald-200">🚚 প্রতিটি প্যাকেজেই সারা বাংলাদেশে হোম ডেলিভারি সম্পূর্ণ ফ্রি!</p>
+      <p class="text-sm text-emerald-800 font-bold bg-emerald-50 py-1 px-3 rounded-full inline-block border border-emerald-200">🚚 <?= $heroIsJskids ? 'ডেলিভারি চার্জ: ঢাকায় ৳৬০ | ঢাকার বাইরে ৳১১০' : 'প্রতিটি প্যাকেজেই সারা বাংলাদেশে হোম ডেলিভারি সম্পূর্ণ ফ্রি!' ?></p>
     </div>
 
     <!-- Color & Assorted Print Notice Banner -->
@@ -111,14 +118,14 @@ if ($heroIsJskids && $heroSrcset !== '') $heroImg = jskids_img_url('assets/image
           <ul class="text-xs text-gray-600 space-y-1.5 font-medium">
             <li class="flex items-center gap-1.5"><i class="fa-solid fa-check text-emerald-600"></i> ৩ পিস বাটন ডায়াপার</li>
             <li class="flex items-center gap-1.5"><i class="fa-solid fa-check text-emerald-600"></i> ৬টি হাই অ্যাবসর্বেন্ট প্যাড</li>
-            <li class="flex items-center gap-1.5"><i class="fa-solid fa-truck-fast text-emerald-600"></i> ফ্রি হোম ডেলিভারি</li>
+            <li class="flex items-center gap-1.5"><i class="fa-solid fa-truck-fast text-emerald-600"></i> <?= $__btnDeliveryLi ?></li>
           </ul>
           <div class="pt-2 flex items-baseline gap-2">
-            <span class="text-2xl sm:text-3xl font-black text-emerald-600">৳ ৫৫০</span>
+            <span class="text-2xl sm:text-3xl font-black text-emerald-600">৳ <?= $__btnPricesBn[0] ?></span>
             <span class="text-xs text-gray-400 line-through">৳ ৮০০</span>
           </div>
         </div>
-        <button type="button" onclick="selectButtonPackage(0, 550, '৩ পিস বাটন ডায়পার + ৬টা প্যাড (ফ্রি ডেলিভারি)')" class="mt-5 w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-2.5 rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
+        <button type="button" onclick="selectButtonPackage(0, <?= $__btnPrices[0] ?>, '৩ পিস বাটন ডায়পার + ৬টা প্যাড<?= $__btnNameSuffix ?>')" class="mt-5 w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-2.5 rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
           <i class="fa-solid fa-bag-shopping"></i> অর্ডার করুন
         </button>
       </div>
@@ -135,14 +142,14 @@ if ($heroIsJskids && $heroSrcset !== '') $heroImg = jskids_img_url('assets/image
           <ul class="text-xs text-gray-600 space-y-1.5 font-medium">
             <li class="flex items-center gap-1.5"><i class="fa-solid fa-check text-amber-600"></i> ৪ পিস বাটন ডায়াপার</li>
             <li class="flex items-center gap-1.5"><i class="fa-solid fa-check text-amber-600"></i> ৮টি হাই অ্যাবসর্বেন্ট প্যাড</li>
-            <li class="flex items-center gap-1.5"><i class="fa-solid fa-truck-fast text-amber-600"></i> ফ্রি হোম ডেলিভারি</li>
+            <li class="flex items-center gap-1.5"><i class="fa-solid fa-truck-fast text-amber-600"></i> <?= $__btnDeliveryLi ?></li>
           </ul>
           <div class="pt-2 flex items-baseline gap-2">
-            <span class="text-2xl sm:text-3xl font-black text-amber-600">৳ ৭০০</span>
+            <span class="text-2xl sm:text-3xl font-black text-amber-600">৳ <?= $__btnPricesBn[1] ?></span>
             <span class="text-xs text-gray-400 line-through">৳ ১,০৫০</span>
           </div>
         </div>
-        <button type="button" onclick="selectButtonPackage(1, 700, '৪ পিস বাটন ডায়পার + ৮টা প্যাড (ফ্রি ডেলিভারি)')" class="mt-5 w-full bg-amber-500 hover:bg-amber-600 text-gray-950 font-black py-2.5 rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
+        <button type="button" onclick="selectButtonPackage(1, <?= $__btnPrices[1] ?>, '৪ পিস বাটন ডায়পার + ৮টা প্যাড<?= $__btnNameSuffix ?>')" class="mt-5 w-full bg-amber-500 hover:bg-amber-600 text-gray-950 font-black py-2.5 rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
           <i class="fa-solid fa-bolt"></i> দ্রুত অর্ডার করুন
         </button>
       </div>
@@ -158,14 +165,14 @@ if ($heroIsJskids && $heroSrcset !== '') $heroImg = jskids_img_url('assets/image
           <ul class="text-xs text-gray-600 space-y-1.5 font-medium">
             <li class="flex items-center gap-1.5"><i class="fa-solid fa-check text-emerald-600"></i> ৫ পিস বাটন ডায়াপার</li>
             <li class="flex items-center gap-1.5"><i class="fa-solid fa-check text-emerald-600"></i> ১০টি হাই অ্যাবসর্বেন্ট প্যাড</li>
-            <li class="flex items-center gap-1.5"><i class="fa-solid fa-truck-fast text-emerald-600"></i> ফ্রি হোম ডেলিভারি</li>
+            <li class="flex items-center gap-1.5"><i class="fa-solid fa-truck-fast text-emerald-600"></i> <?= $__btnDeliveryLi ?></li>
           </ul>
           <div class="pt-2 flex items-baseline gap-2">
-            <span class="text-2xl sm:text-3xl font-black text-emerald-600">৳ ৮৫০</span>
+            <span class="text-2xl sm:text-3xl font-black text-emerald-600">৳ <?= $__btnPricesBn[2] ?></span>
             <span class="text-xs text-gray-400 line-through">৳ ১,৩০০</span>
           </div>
         </div>
-        <button type="button" onclick="selectButtonPackage(2, 850, '৫ পিস বাটন ডায়পার + ১০টা প্যাড (ফ্রি ডেলিভারি)')" class="mt-5 w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-2.5 rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
+        <button type="button" onclick="selectButtonPackage(2, <?= $__btnPrices[2] ?>, '৫ পিস বাটন ডায়পার + ১০টা প্যাড<?= $__btnNameSuffix ?>')" class="mt-5 w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-2.5 rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
           <i class="fa-solid fa-bag-shopping"></i> অর্ডার করুন
         </button>
       </div>
@@ -182,14 +189,14 @@ if ($heroIsJskids && $heroSrcset !== '') $heroImg = jskids_img_url('assets/image
           <ul class="text-xs text-gray-600 space-y-1.5 font-medium">
             <li class="flex items-center gap-1.5"><i class="fa-solid fa-check text-emerald-600"></i> ৬ পিস বাটন ডায়াপার</li>
             <li class="flex items-center gap-1.5"><i class="fa-solid fa-check text-emerald-600"></i> ১২টি হাই অ্যাবসর্বেন্ট প্যাড</li>
-            <li class="flex items-center gap-1.5"><i class="fa-solid fa-truck-fast text-emerald-600"></i> ফ্রি হোম ডেলিভারি</li>
+            <li class="flex items-center gap-1.5"><i class="fa-solid fa-truck-fast text-emerald-600"></i> <?= $__btnDeliveryLi ?></li>
           </ul>
           <div class="pt-2 flex items-baseline gap-2">
-            <span class="text-2xl sm:text-3xl font-black text-emerald-700">৳ ৯৯০</span>
+            <span class="text-2xl sm:text-3xl font-black text-emerald-700">৳ <?= $__btnPricesBn[3] ?></span>
             <span class="text-xs text-gray-400 line-through">৳ ১,৬০০</span>
           </div>
         </div>
-        <button type="button" onclick="selectButtonPackage(3, 990, '৬ পিস বাটন ডায়পার + ১২টা প্যাড (ফ্রি ডেলিভারি)')" class="mt-5 w-full bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold py-2.5 rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
+        <button type="button" onclick="selectButtonPackage(3, <?= $__btnPrices[3] ?>, '৬ পিস বাটন ডায়পার + ১২টা প্যাড<?= $__btnNameSuffix ?>')" class="mt-5 w-full bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold py-2.5 rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
           <i class="fa-solid fa-bolt text-yellow-300"></i> দ্রুত অর্ডার করুন
         </button>
       </div>

@@ -7,6 +7,7 @@ declare(strict_types=1);
  * @version 2.2.1
  */
 require_once dirname(__DIR__) . '/i18n_helper.php';
+require_once dirname(__DIR__) . '/helpers/tenant3_landing_guard.php';
 require_once __DIR__ . '/../helpers/bd_locations_helper.php';
 
 $districtsMap = bd_get_district_thanas();
@@ -24,8 +25,14 @@ if ($__orderFormTenantId === 2 || $__orderFormHost === 'mistyrani.store' || $__o
 // "ফ্রি ডেলিভারি" must charge 0 delivery in the shop too, matching the
 // landing pages. (Order-processor enforcement is handled separately.)
 $__orderFormTitle = (string)($product['title'] ?? '');
-if (($__orderFormTenantId === 6 || $__orderFormHost === 'ayanbrand.com' || $__orderFormHost === 'www.ayanbrand.com'
-        || $__orderFormTenantId === 3 || $__orderFormHost === 'jskidsmart.com' || $__orderFormHost === 'www.jskidsmart.com')
+$__isJskidsForm = $__orderFormTenantId === 3 || $__orderFormHost === 'jskidsmart.com' || $__orderFormHost === 'www.jskidsmart.com';
+// JS Kids Mart DLG/button packs: delivery Dhaka 60 / outside 110 from
+// 2027-01-01 (no longer free), even if the DB title still says free.
+if ($__isJskidsForm && tenant3_product_is_dlg_button_pack($__orderFormTitle)) {
+    $deliveryInside = 60;
+    $deliveryOutside = 110;
+} elseif (($__orderFormTenantId === 6 || $__orderFormHost === 'ayanbrand.com' || $__orderFormHost === 'www.ayanbrand.com'
+        || $__isJskidsForm)
     && (str_contains($__orderFormTitle, 'ফ্রি ডেলিভারি') || stripos($__orderFormTitle, 'free delivery') !== false)) {
     $deliveryInside = 0;
     $deliveryOutside = 0;

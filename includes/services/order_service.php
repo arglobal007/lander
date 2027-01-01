@@ -38,6 +38,9 @@ if (!function_exists('kintecay_create_order')) {
         // Tenant 3 (JS Kids Mart): track whether every product in the
         // order is titled "ফ্রি ডেলিভারি" (DB name is authoritative).
         $tenant3AllFreeDelivery = $currTenant === 3 && $items !== [];
+        // JS Kids Mart DLG/button packs charge Dhaka 60 / outside 110
+        // from 2027-01-01 (no longer free delivery).
+        $tenant3HasDlgPack = false;
         // Maya Moni (tenant 5): pant-diaper-only orders ship free (landing
         // profile 49); any other product means Dhaka 60 / outside 100.
         $mayaAllPantDiaper = $currTenant === 5 && $items !== [];
@@ -58,25 +61,35 @@ if (!function_exists('kintecay_create_order')) {
                     if ((int)($prodRow['stock_quantity'] ?? 0) <= 0) {
                         return ['success' => false, 'error' => 'দুঃখিত! "' . $prodRow['name'] . '" পণ্যটি বর্তমানে স্টক আউট (Out of Stock)।'];
                     }
+                    if ($currTenant === 3 && tenant3_product_is_dlg_button_pack($prodRow['name'] ?? '')) {
+                        $tenant3HasDlgPack = true;
+                    }
                     if ($tenant3AllFreeDelivery && !tenant3_product_name_is_free_delivery($prodRow['name'] ?? '')) {
                         $tenant3AllFreeDelivery = false;
                     }
                     if ($mayaAllPantDiaper && !$mayaIsPant($prodRow['name'] ?? '')) {
                         $mayaAllPantDiaper = false;
                     }
-                } elseif ($tenant3AllFreeDelivery
-                    && !tenant3_product_name_is_free_delivery($chkItem['title'] ?? $chkItem['name'] ?? '')) {
-                    $tenant3AllFreeDelivery = false;
+                } else {
+                    if ($currTenant === 3 && tenant3_product_is_dlg_button_pack($chkItem['title'] ?? $chkItem['name'] ?? '')) {
+                        $tenant3HasDlgPack = true;
+                    }
+                    if ($tenant3AllFreeDelivery
+                        && !tenant3_product_name_is_free_delivery($chkItem['title'] ?? $chkItem['name'] ?? '')) {
+                        $tenant3AllFreeDelivery = false;
+                    }
                 }
                 if ($mayaAllPantDiaper && $cId <= 0 && !$mayaIsPant($chkItem['title'] ?? $chkItem['name'] ?? '')) {
                     $mayaAllPantDiaper = false;
                 }
             }
-        } elseif ($tenant3AllFreeDelivery) {
+        } elseif ($currTenant === 3) {
             foreach ($items as $chkItem) {
+                if (tenant3_product_is_dlg_button_pack($chkItem['title'] ?? $chkItem['name'] ?? '')) {
+                    $tenant3HasDlgPack = true;
+                }
                 if (!tenant3_product_name_is_free_delivery($chkItem['title'] ?? $chkItem['name'] ?? '')) {
                     $tenant3AllFreeDelivery = false;
-                    break;
                 }
             }
         }
@@ -145,6 +158,11 @@ if (!function_exists('kintecay_create_order')) {
         // a posted 0 cannot be turned back into 70/130.
         if ($tenant3AllFreeDelivery) {
             $shippingCharge = 0.0;
+        }
+        // Tenant 3 DLG/button pack in the order: delivery is 60/110
+        // whatever was posted (never the 70/130 platform default, never 0).
+        if ($currTenant === 3 && $tenant3HasDlgPack) {
+            $shippingCharge = $district === 'ঢাকা' ? 60.0 : 110.0;
         }
         // Maya Moni (tenant 5): server-side delivery policy, whatever was
         // posted — pant-diaper-only order free, otherwise Dhaka 60 /

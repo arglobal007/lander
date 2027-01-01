@@ -63,8 +63,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // delivery on "ফ্রি ডেলিভারি" products, whatever the client posted.
         $__prodTenantId = function_exists('baby_katha_current_tenant_id') ? (int)baby_katha_current_tenant_id() : 0;
         $__prodHost = strtolower((string)($_SERVER['HTTP_HOST'] ?? ''));
-        if (($__prodTenantId === 6 || $__prodHost === 'ayanbrand.com' || $__prodHost === 'www.ayanbrand.com'
-                || $__prodTenantId === 3 || $__prodHost === 'jskidsmart.com' || $__prodHost === 'www.jskidsmart.com')
+        $__isJskidsProd = $__prodTenantId === 3 || $__prodHost === 'jskidsmart.com' || $__prodHost === 'www.jskidsmart.com';
+        // JS Kids Mart DLG/button packs: delivery decided server-side,
+        // Dhaka 60 / outside 110 from 2027-01-01 (no longer free).
+        if ($__isJskidsProd && tenant3_product_is_dlg_button_pack((string)$product['title'])) {
+            $customer['shipping_charge'] = trim((string)$customer['district']) === 'ঢাকা' ? 60.0 : 110.0;
+        } elseif (($__prodTenantId === 6 || $__prodHost === 'ayanbrand.com' || $__prodHost === 'www.ayanbrand.com'
+                || $__isJskidsProd)
             && (str_contains((string)$product['title'], 'ফ্রি ডেলিভারি') || stripos((string)$product['title'], 'free delivery') !== false)) {
             $customer['shipping_charge'] = 0.0;
         }

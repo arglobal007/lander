@@ -28,7 +28,7 @@ if (class_exists('TenantResolverService') || file_exists(__DIR__ . '/../includes
     }
 }
 
-// 2. Resolve or Initialize Dedicated Checkout Profile for Tenant 3 (Free Delivery)
+// 2. Resolve Dedicated Checkout Profile for Tenant 3 (delivery Dhaka 60 / outside 110)
 $profileSlug = 'jskidsmart-double-leakage-offer';
 $profile_stmt = $pdo->prepare("SELECT * FROM checkout_profiles WHERE tenant_id = 3 AND slug = ? LIMIT 1");
 $profile_stmt->execute([$profileSlug]);
@@ -38,17 +38,19 @@ $checkoutProfile = $profile_stmt->fetch(PDO::FETCH_ASSOC);
 
 // 3. Hydrate 3 Double Leakage Guard Packages (1 Diaper : 3 Pads) Smallest-First for Tenant 3
 $packages = [
-    ['name' => '৫ ডায়পার + ১৫ প্যাড (ফ্রি ডেলিভারি)', 'price' => 950, 'compare_price' => 1750, 'img' => $assetBase . '/assets/images/button_diaper/bundle_5doubleguard_15pads.jpg'],
-    ['name' => '৪ ডায়পার + ১২ প্যাড (ফ্রি ডেলিভারি)', 'price' => 850, 'compare_price' => 1450, 'img' => $assetBase . '/assets/images/button_diaper/bundle_4doubleguard_12pads.jpg'],
-    ['name' => '৩ ডায়পার + ৯ প্যাড (ফ্রি ডেলিভারি)', 'price' => 750, 'compare_price' => 1150, 'img' => $assetBase . '/assets/images/button_diaper/bundle_3doubleguard_9pads.jpg'],
+    ['name' => '৫ ডায়পার + ১৫ প্যাড', 'price' => 790, 'compare_price' => 1750, 'img' => $assetBase . '/assets/images/button_diaper/bundle_5doubleguard_15pads.jpg'],
+    ['name' => '৪ ডায়পার + ১২ প্যাড', 'price' => 690, 'compare_price' => 1450, 'img' => $assetBase . '/assets/images/button_diaper/bundle_4doubleguard_12pads.jpg'],
+    ['name' => '৩ ডায়পার + ৯ প্যাড', 'price' => 590, 'compare_price' => 1150, 'img' => $assetBase . '/assets/images/button_diaper/bundle_3doubleguard_9pads.jpg'],
 ];
 $packages = array_reverse($packages); // smallest advertised pack first = pre-selected default
 
 $resolvedProducts = [];
 $t3MissingPackage = false;
 foreach ($packages as $pkg) {
-    $pStmt = $pdo->prepare("SELECT id, tenant_id, name, price, image_url, size_options FROM products WHERE tenant_id = 3 AND name = ? AND deleted_at IS NULL LIMIT 1");
-    $pStmt->execute([$pkg['name']]);
+    // Accept the pre-2027-01-01 DB name (with "(ফ্রি ডেলিভারি)") too, so
+    // code and DB renames can deploy in either order without failing closed.
+    $pStmt = $pdo->prepare("SELECT id, tenant_id, name, price, image_url, size_options FROM products WHERE tenant_id = 3 AND name IN (?, ?) AND deleted_at IS NULL LIMIT 1");
+    $pStmt->execute([$pkg['name'], $pkg['name'] . ' (ফ্রি ডেলিভারি)']);
     $prodRow = $pStmt->fetch(PDO::FETCH_ASSOC);
     if (!$prodRow) {
         // No page-load INSERT and no fake product ID: fail closed.
@@ -56,6 +58,8 @@ foreach ($packages as $pkg) {
         continue;
     }
     $prodRow['compare_price'] = $pkg['compare_price'];
+    $prodRow['price'] = $pkg['price']; // canonical user-set price, matches DB after the price update
+    $prodRow['name'] = str_replace(' (ফ্রি ডেলিভারি)', '', (string)$prodRow['name']);
     $prodRow['name'] = str_replace(['ডায়পার', 'ডায়পার'], 'ডায়াপার', (string)$prodRow['name']); // display spelling; DB lookup name unchanged
     $resolvedProducts[] = $prodRow;
 }
@@ -88,6 +92,14 @@ if (!empty($checkoutProfile)) {
         // Smallest / advertised pack first, so it is the pre-selected default.
         usort($checkoutProfile['products'], static function ($a, $b) { return (float)($a['price'] ?? 0) <=> (float)($b['price'] ?? 0); });
     }
+}
+// DLG/button diaper delivery is fixed by user decision (2027-01-01):
+// Dhaka 60 / outside 110, never free — enforced in code so page text,
+// form charge and order total match even before the DB profile update.
+if (!empty($checkoutProfile)) {
+    $checkoutProfile['delivery_charge_inside'] = 60;
+    $checkoutProfile['delivery_charge_outside'] = 110;
+    $checkoutProfile['is_free_delivery'] = 0;
 }
 $t3CheckoutReady = !empty($checkoutProfile) && !empty($checkoutProfile['products']);
 $t3DeliveryInside = $t3CheckoutReady ? (int)round((float)($checkoutProfile['delivery_charge_inside'] ?? 0)) : 0;

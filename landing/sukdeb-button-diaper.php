@@ -6,7 +6,7 @@ header("Pragma: no-cache");
 header("Expires: 0");
 /**
  * JS Kids Mart (Sukdeb) - Regular Washable Button Diaper Landing Page (1 Diaper : 2 Pads)
- * Free Delivery All Bangladesh Campaign (৳550 - ৳990)
+ * DLG button diaper: 3/4/5/6 pcs ৳590/690/790/850 + delivery Dhaka 60 / outside 110 (user decision 2027-01-01)
  * FAANG-Grade Modular Architecture (< 190 lines, Rule 3 Compliant)
  */
 
@@ -29,7 +29,7 @@ if (class_exists('TenantResolverService') || file_exists(__DIR__ . '/../includes
     }
 }
 
-// 2. Resolve Checkout Profile for Tenant 3 (Free Delivery)
+// 2. Resolve Checkout Profile for Tenant 3 (delivery Dhaka 60 / outside 110)
 $profile_stmt = $pdo->prepare("SELECT * FROM checkout_profiles WHERE tenant_id = 3 AND slug = 'sukdeb-button-diaper-offer' LIMIT 1");
 $profile_stmt->execute();
 $checkoutProfile = $profile_stmt->fetch(PDO::FETCH_ASSOC);
@@ -38,18 +38,20 @@ $checkoutProfile = $profile_stmt->fetch(PDO::FETCH_ASSOC);
 
 // 3. Hydrate 4 Packages (1 Diaper : 2 Pads)
 $packages = [
-    ['name' => '৬ পিস বাটন ডায়পার + ১২টা প্যাড (ফ্রি ডেলিভারি)', 'price' => 990, 'compare_price' => 1600, 'img' => $assetBase . '/assets/images/button_diaper/bundle_6diapers_12pads.jpg'],
-    ['name' => '৫ পিস বাটন ডায়পার + ১০টা প্যাড (ফ্রি ডেলিভারি)', 'price' => 850, 'compare_price' => 1300, 'img' => $assetBase . '/assets/images/button_diaper/bundle_5diapers_10pads.jpg'],
-    ['name' => '৪ পিস বাটন ডায়পার + ৮টা প্যাড (ফ্রি ডেলিভারি)', 'price' => 700, 'compare_price' => 1050, 'img' => $assetBase . '/assets/images/button_diaper/bundle_4diapers_8pads.jpg'],
-    ['name' => '৩ পিস বাটন ডায়পার + ৬টা প্যাড (ফ্রি ডেলিভারি)', 'price' => 550, 'compare_price' => 800, 'img' => $assetBase . '/assets/images/button_diaper/bundle_3diapers_6pads.jpg'],
+    ['name' => '৬ পিস বাটন ডায়পার + ১২টা প্যাড', 'price' => 850, 'compare_price' => 1600, 'img' => $assetBase . '/assets/images/button_diaper/bundle_6diapers_12pads.jpg'],
+    ['name' => '৫ পিস বাটন ডায়পার + ১০টা প্যাড', 'price' => 790, 'compare_price' => 1300, 'img' => $assetBase . '/assets/images/button_diaper/bundle_5diapers_10pads.jpg'],
+    ['name' => '৪ পিস বাটন ডায়পার + ৮টা প্যাড', 'price' => 690, 'compare_price' => 1050, 'img' => $assetBase . '/assets/images/button_diaper/bundle_4diapers_8pads.jpg'],
+    ['name' => '৩ পিস বাটন ডায়পার + ৬টা প্যাড', 'price' => 590, 'compare_price' => 800, 'img' => $assetBase . '/assets/images/button_diaper/bundle_3diapers_6pads.jpg'],
 ];
 $packages = array_reverse($packages); // smallest advertised pack first = pre-selected default
 
 $resolvedProducts = [];
 $t3MissingPackage = false;
 foreach ($packages as $pkg) {
-    $pStmt = $pdo->prepare("SELECT id, tenant_id, name, price, image_url, size_options FROM products WHERE tenant_id = 3 AND name = ? AND deleted_at IS NULL LIMIT 1");
-    $pStmt->execute([$pkg['name']]);
+    // Accept the pre-2027-01-01 DB name (with "(ফ্রি ডেলিভারি)") too, so
+    // code and DB renames can deploy in either order without failing closed.
+    $pStmt = $pdo->prepare("SELECT id, tenant_id, name, price, image_url, size_options FROM products WHERE tenant_id = 3 AND name IN (?, ?) AND deleted_at IS NULL LIMIT 1");
+    $pStmt->execute([$pkg['name'], $pkg['name'] . ' (ফ্রি ডেলিভারি)']);
     $prodRow = $pStmt->fetch(PDO::FETCH_ASSOC);
     if (!$prodRow) {
         // No page-load INSERT and no fake product ID: fail closed.
@@ -57,6 +59,8 @@ foreach ($packages as $pkg) {
         continue;
     }
     $prodRow['compare_price'] = $pkg['compare_price'];
+    $prodRow['price'] = $pkg['price']; // canonical user-set price, matches DB after the price update
+    $prodRow['name'] = str_replace(' (ফ্রি ডেলিভারি)', '', (string)$prodRow['name']);
     $prodRow['name'] = str_replace(['ডায়পার', 'ডায়পার'], 'ডায়াপার', (string)$prodRow['name']); // display spelling; DB lookup name unchanged
     $resolvedProducts[] = $prodRow;
 }
@@ -89,6 +93,14 @@ if (!empty($checkoutProfile)) {
         usort($checkoutProfile['products'], static function ($a, $b) { return (float)($a['price'] ?? 0) <=> (float)($b['price'] ?? 0); });
     }
 }
+// DLG/button diaper delivery is fixed by user decision (2027-01-01):
+// Dhaka 60 / outside 110, never free — enforced in code so page text,
+// form charge and order total match even before the DB profile update.
+if (!empty($checkoutProfile)) {
+    $checkoutProfile['delivery_charge_inside'] = 60;
+    $checkoutProfile['delivery_charge_outside'] = 110;
+    $checkoutProfile['is_free_delivery'] = 0;
+}
 $t3CheckoutReady = !empty($checkoutProfile) && !empty($checkoutProfile['products']);
 $t3DeliveryInside = $t3CheckoutReady ? (int)round((float)($checkoutProfile['delivery_charge_inside'] ?? 0)) : 0;
 $t3DeliveryOutside = $t3CheckoutReady ? (int)round((float)($checkoutProfile['delivery_charge_outside'] ?? 0)) : 0;
@@ -111,7 +123,7 @@ if (isset($altPhone)) { $altPhone = '01341004204'; $altPhoneRaw = '01341004204';
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>👶 ওয়াশেবল বাটন ডায়াপার (<?= htmlspecialchars($t3DeliveryShort) ?>) - JS Kids Mart</title>
-  <meta name="description" content="JS Kids Mart — ধোয়া যায় এমন বাটন ডায়াপার, ফ্রি ডেলিভারি সারা দেশে। ক্যাশ অন ডেলিভারি।">
+  <meta name="description" content="JS Kids Mart — ধোয়া যায় এমন বাটন ডায়াপার ৳৫৯০ থেকে, ডেলিভারি ঢাকায় ৳৬০, বাইরে ৳১১০। ক্যাশ অন ডেলিভারি।">
   <?php $jskidsHeroSrcset = jskids_img_srcset('assets/images/button_diaper/button_diaper_yellow_hero.jpg', [480, 640, 800]); ?><link rel="preload" as="image" href="<?= htmlspecialchars(jskids_img_url('assets/images/button_diaper/button_diaper_yellow_hero.jpg', 640)) ?>"<?php if ($jskidsHeroSrcset !== ''): ?> imagesrcset="<?= htmlspecialchars($jskidsHeroSrcset) ?>" imagesizes="(max-width: 639px) 100vw, 512px"<?php endif; ?> fetchpriority="high" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3.708.0" /><link rel="alternate icon" href="/favicon.ico?v=3.708.0" />
   <meta name="page-build-time" content="<?php echo (string)(filemtime(__FILE__) ?: time()); ?>" data-page-slug="sukdeb-button-diaper" />
